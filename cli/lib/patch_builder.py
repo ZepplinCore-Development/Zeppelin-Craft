@@ -975,6 +975,12 @@ def build_patch(letter: str, zpaks: List[Dict[str, Any]],
         if rc != 0:
             print("fdid-table failed")
             return False
+        # I-471: the retail alpha-key model list, from the same shipped set
+        _print_step_header('ALPHA-KEY-TABLE', 'zep-models')
+        rc = subprocess.call(['python3', '-m', 'cli.zep', 'wxl', 'alpha-key-table'], cwd=str(Path(__file__).resolve().parents[2]))
+        if rc != 0:
+            print("alpha-key-table failed")
+            return False
 
     # Step 2: Collect zpaks with parsed-assets
     buildable = []

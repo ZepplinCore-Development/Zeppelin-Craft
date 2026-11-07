@@ -39,6 +39,9 @@ local VIEW_QUALITY = { [0] = "Low (185 yd)", "Fair (507 yd)", "Good (727 yd)", "
 local GRASS_SHADER = { [0] = "Blizzard", "HD", "HD Classic" };
 local ALPHA_AA = { [0] = "Off", "Coverage", "Supersampled" };
 local COVERAGE_EDGES = { [0] = "Plain", "Sharp", "Analytic", "Per Sample" };
+-- Zeppelin I-471: M2 alpha-key threshold (m2AlphaKey). ALPHA_KEY_ENDS: the slider's end labels (the full names do not fit).
+local ALPHA_KEY = { [0] = "Stock (224)", "Per model (default)", "Retail (128) everywhere" };
+local ALPHA_KEY_ENDS = { "Stock", "Retail" };
 -- Zeppelin F-223E: the shadows as independent controls; the stock Shadow Quality preset (extShadowQuality) has no control
 -- any more (user, 2026-11-03): the client derives its shadow mode from these settings.
 local SHADOW_MAP = { [0] = "Off", "1024", "2048" };
@@ -329,6 +332,10 @@ local PAGES = {
 				C{ cvar = "hdCMAA", text = "Edge Smoothing (CMAA2)", vulkan = true,
 				   info = "Smooths the jagged edges multisampling leaves: the water's edge along the shore, leaves and fences against the sky. Works with or without Multisampling (with it, Multisampling 4 plus this can replace 8). Over Multisampling it shows most on foliage with Sharp or Analytic coverage edges, and little elsewhere. Does not stop the shimmer of moving grass.",
 				   cost = "about +0.2 to 0.6 ms GPU per frame at 4K." },
+				-- Zeppelin I-471: both renderers, applied as it moves (the client reads the CVar every frame).
+				S{ cvar = "m2AlphaKey", scene = "grass", text = "Leaf Cut-Out (Alpha Key)", minValue = 0, maxValue = 2, valueStep = 1, names = ALPHA_KEY, ends = ALPHA_KEY_ENDS, live = true,
+				   info = "Where model leaves, grass and fences are cut out. 3.3.5 cuts at alpha 224; Cataclysm and later models are painted for 128 and lose foliage at 224. Per model uses 128 only on models whose leaf textures come from Cataclysm or later (Twilight Highlands, Vashj'ir, HD packs). Retail (128) everywhere can draw outlines around old 3.3.5 effects, such as the Shattrath blue braziers.",
+				   cost = NO_COST },
 			},
 			{
 				-- Zeppelin F-223A: TAA (hd/HdVulkanTAA.cpp), BeforeUi before CMAA2.
@@ -803,8 +810,8 @@ local function BuildControls (panel)
 				entry.after(control);
 			end
 			local minValue, maxValue = control:GetMinMaxValues();
-			_G[control:GetName().."Low"]:SetText(FormatValue(entry, minValue));
-			_G[control:GetName().."High"]:SetText(FormatValue(entry, maxValue));
+			_G[control:GetName().."Low"]:SetText(entry.ends and entry.ends[1] or FormatValue(entry, minValue));
+			_G[control:GetName().."High"]:SetText(entry.ends and entry.ends[2] or FormatValue(entry, maxValue));
 			Slider_UpdateText(control, control:GetValue());
 		end
 	end
