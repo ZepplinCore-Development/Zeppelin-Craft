@@ -24,5 +24,55 @@
       }
     ],
     "result_sha256": "7b74c8b47ac29f6a1afbc831a2892091af5eef74440dd4270168a39b2885057a"
+  },
+  "WORLD/WMO/KALIMDOR/OGRIMMAR/OGRIMMAR_017.WMO": {
+    "note": "I-372: Open Azeroth's Orgrimmar group 017 (fortress/Drag) carries every batch in the TRANSITION range (MOGP trans 21 / int 0 / ext 0). InteriorRender draws transition batches twice (GxBlend 9 then 7, alpha ref 0) and ignores the material blend, so the alpha-key foliage (material 24, DurotarDetailDoodad atlas) draws as solid dark quads. Moved all batches to the interior range: drawn once with the material's alpha key. Opaque batches look the same (vertex alpha already 0 on ~90% of vertices). Proven in F-219 (GPU) at 1753.48,-4419.34: ~/wowtest/evidence/I-372/fix-int vs control-now.",
+    "base": {
+      "kind": "zpak",
+      "source": "zpaks/patch-open-azeroth/mpq/source-assets/WORLD/WMO/KALIMDOR/OGRIMMAR/ogrimmar_017.wmo",
+      "note": "Open Azeroth (F-036), PATCH-O"
+    },
+    "base_sha256": "ce53f1a4ea5de4b0395ee0aee15c9cb644987401720b701274541887e018165c",
+    "ops": [
+      {
+        "op": "wmo.group.batch_counts",
+        "expect": [
+          21,
+          0,
+          0
+        ],
+        "values": [
+          0,
+          21,
+          0
+        ]
+      }
+    ],
+    "result_sha256": "ab17666bd3300d5639cc8d9eca8053f5fee37358b0da082aba57599699ce09bd"
+  },
+  "WORLD/WMO/KALIMDOR/OGRIMMAR/OGRIMMAR_020.WMO": {
+    "note": "I-372: Open Azeroth's Orgrimmar group 020 (BigCanyon04, the Drag) carries every batch in the TRANSITION range (MOGP trans 23 / int 0 / ext 0). InteriorRender draws transition batches twice (GxBlend 9 then 7, alpha ref 0) and ignores the material blend, so the alpha-key foliage (material 24, DurotarDetailDoodad atlas) draws as solid dark quads. Moved all batches to the interior range: drawn once with the material's alpha key. Opaque batches look the same (vertex alpha already 0 on ~90% of vertices). Proven in F-219 (GPU) at 1753.48,-4419.34: ~/wowtest/evidence/I-372/fix-int vs control-now.",
+    "base": {
+      "kind": "zpak",
+      "source": "zpaks/patch-open-azeroth/mpq/source-assets/WORLD/WMO/KALIMDOR/OGRIMMAR/ogrimmar_020.wmo",
+      "note": "Open Azeroth (F-036), PATCH-O"
+    },
+    "base_sha256": "b0cfcf0cd4861ac47af715ab68a95ba100fe752f6d31636bcaa138377b354371",
+    "ops": [
+      {
+        "op": "wmo.group.batch_counts",
+        "expect": [
+          23,
+          0,
+          0
+        ],
+        "values": [
+          0,
+          23,
+          0
+        ]
+      }
+    ],
+    "result_sha256": "dd6c2d69a0ac7ba9a48332d4fc2bd679fc6e215d1b979e959e3bc7a65a80ab80"
   }
 }

@@ -791,6 +791,23 @@ def _op_views_count(data: bytearray, cfg: Dict[str, Any]) -> str:
 # ops that only ever APPEND to the file (allowed to grow it)
 APPEND_ONLY = {'m2.texture.set', 'm2.texture.add', 'm2.texlookup.set', 'm2.views.count'}
 
+# WMO group header (I-372): SMOGroupHeader batch counts at MOGP data + 0x28 (trans), 0x2A (int), 0x2C (ext);
+# file offset 0x3C/0x3E/0x40 after MVER (12 B) and the MOGP chunk header (8 B). Transition batches are drawn twice
+# by InteriorRender (blend 9 then 7, alpha ref 0) and ignore the material's alpha key, so foliage put in the
+# transition range by a converter draws as solid quads; moving it to `int` draws it once with its material.
+def _op_wmo_group_batch_counts(data: bytearray, cfg: Dict[str, Any]) -> str:
+    if bytes(data[12:16]) != b'PGOM':
+        raise ValueError('wmo.group.batch_counts: not a WMO group file (no MOGP at 12)')
+    cur = list(struct.unpack_from('<3H', data, 0x3C))
+    exp, new = list(cfg['expect']), list(cfg['values'])
+    if cur != exp:
+        raise ValueError(f'wmo.group.batch_counts: counts {cur} != expected {exp}')
+    if sum(new) != sum(cur):
+        raise ValueError(f'wmo.group.batch_counts: total {sum(new)} != {sum(cur)} (batches must all stay in a range)')
+    struct.pack_into('<3H', data, 0x3C, *new)
+    return f'batch counts trans/int/ext {cur} -> {new}'
+
+
 OPS: Dict[str, Callable[[bytearray, Dict[str, Any]], str]] = {
     'm2.texture.set': _op_texture_set,
     'm2.texture.add': _op_texture_add,
@@ -814,6 +831,7 @@ OPS: Dict[str, Callable[[bytearray, Dict[str, Any]], str]] = {
 from lib.blp_ops import OPS as _BLP_OPS  # noqa: E402
 
 OPS.update(_BLP_OPS)
+OPS['wmo.group.batch_counts'] = _op_wmo_group_batch_counts
 
 # ops that read another model / skin (patch_builder passes their bytes as cfg['_donor_model'] / ['_donor_skin'])
 from lib.skin_ops import import_vertices as _import_vertices, table_append as _table_append, \
