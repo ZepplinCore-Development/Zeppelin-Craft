@@ -131,6 +131,8 @@ EXE_SERVE_DIR = 'EXE64'
 # Left in a slot by the stock-exe era (Wow.exe, WarcraftXL, the stock 32-bit dlls); removed on
 # refresh so the x64 exe can't pick one up from its own directory.
 LEGACY_FILES = ['Wow.exe', 'wxl-assets']
+# Microsoft's HLSL compiler for the slots (I-442): the HD shaders only match their Vulkan translations when compiled by it.
+D3DCOMPILER = Path(os.getenv('ZEP_CLIENT_D3DCOMPILER', '/workspace/project/Zeppelin-Tools/Wow Model Viewer/D3Dcompiler_47.dll'))
 
 
 # -- environment ----------------------------------------------------------------------------------
@@ -178,7 +180,9 @@ def _wine_env(bypass_wxl=True):
     # validator faulting while handling an EARLIER exception; that earlier one is only in this log.
     env.setdefault('WINEDEBUG', 'err+all,+seh')
     # Builtin d3d9 always: the x64 client has no proxy dll (bypass_wxl kept for old callers).
-    env['WINEDLLOVERRIDES'] = "d3d9=b;mscoree,mshtml="
+    # d3dcompiler_47 native (Microsoft's, copied beside the exe by _start): Wine's own compiler never yields the bytes
+    # of the shipped HD shaders, so the Vulkan translations were refused and Blizzard's kept (I-442, 2026-11-08).
+    env['WINEDLLOVERRIDES'] = "d3d9=b;d3dcompiler_47=n,b;mscoree,mshtml="
     return env
 
 
@@ -824,6 +828,8 @@ def _start(timeout, opengl, wait):
     # default and no longer matches SCREEN (F-200 test, 2026-10-19).
     _set_cfg('gxResolution', f'{RES_W}x{RES_H}')
     # 2026-11-08 (user): frames past what the tests need only cost CPU and GPU; a cap lets 3 slots share the iGPU.
+    if D3DCOMPILER.exists() and not (CLIENT_DIR / 'D3Dcompiler_47.dll').exists():
+        shutil.copy2(D3DCOMPILER, CLIENT_DIR / 'D3Dcompiler_47.dll')
     fps = os.getenv('ZEP_CLIENT_MAXFPS', '20')
     _set_cfg('maxFPS', fps)
     _set_cfg('maxFPSBk', fps)
