@@ -16,9 +16,10 @@ log in, move around and screenshot it without a GPU, root or a user round trip.
     zep client drive OUTDIR       launch -> login -> charselect -> world, a screenshot per stage
                                   (-a ACCOUNT --char NAME --purpose "I-123 check")
 
-Two client SLOTS (MAX_SLOTS - RAM: ~0.75 GB a client in the field, ~1.1 GB in a city, 12 GB
-container cap): slot 0 = ~/wowtest, :77, ~/.wine-wowtest; slot 1 = ~/wowtest-1, :78,
-~/.wine-wowtest-1 (`zep client --slot 1 setup` once; shares Interface/ and the accounts).
+Three client SLOTS (MAX_SLOTS - RAM: ~0.75 GB a client in the field, ~1.1 GB in a city, 16 GB
+container cap): slot 0 = ~/wowtest, :77, ~/.wine-wowtest; slot N = ~/wowtest-N, :77+N,
+~/.wine-wowtest-N (`zep client --slot N setup` once; shares Interface/ and the accounts).
+Rendering: the host iGPU by default (ZEP_CLIENT_GPU: all | radv | vgl | cpu), capped at ZEP_CLIENT_MAXFPS (20).
 Without --slot a command uses the slot this session holds, and start/drive take the first free one.
 Each slot has its own client.lock: start/drive refuse while another session's client is live there
 (--force overrides; a lock with no live client is stale and taken over), and refuse an account the
@@ -63,9 +64,10 @@ from lib.env import NGINX_PATH as NGINX
 
 _HOME = Path.home()
 # Slot 0 = the original single client. Slot N>0 = <dir>-N, display :77+N, <prefix>-N.
-# Two slots max: one client is ~0.75 GB (client + Wine + Xvfb, measured 2026-10-04 in Hellfire)
-# and the container is capped at 12 GB shared with every session and its tools.
-MAX_SLOTS = 2
+# Three slots max: one client is ~0.75 GB in the field, ~1.1 GB in a city (client + Wine + Xvfb), the container
+# is capped at 16 GB shared with every session and its tools. Rendering is on the host iGPU and capped at
+# ZEP_CLIENT_MAXFPS (2026-11-08), so three clients fit in CPU and GPU too.
+MAX_SLOTS = 3
 BASE_DIR = Path(os.getenv('WOWTEST_DIR', _HOME / 'wowtest'))
 BASE_PREFIX = Path(os.getenv('WOWTEST_WINEPREFIX', _HOME / '.wine-wowtest'))
 BASE_DISPLAY = int(os.getenv('WOWTEST_DISPLAY', ':77').lstrip(':'))
@@ -128,8 +130,13 @@ def _xlib_env():
 
 def _gpu_mode():
     """ZEP_CLIENT_GPU (2026-11-08 trial, host iGPU via /dev/dri): 'vgl' = GL/D3D9 through VirtualGL,
-    'radv' = Vulkan on the iGPU through RADV, 'all' = both. Unset = the CPU renderers (llvmpipe / lavapipe)."""
-    return os.getenv('ZEP_CLIENT_GPU', '').lower()
+    'radv' = Vulkan on the iGPU through RADV, 'all' = both (the default when /dev/dri and vglrun exist),
+    'cpu' = the CPU renderers (llvmpipe / lavapipe)."""
+    mode = os.getenv('ZEP_CLIENT_GPU', '').lower()
+    if mode:
+        return mode                                  # 'cpu' = llvmpipe / lavapipe on purpose
+    # Default since 2026-11-08: the iGPU for both APIs when the device and VirtualGL are there.
+    return 'all' if Path('/dev/dri/card0').exists() and shutil.which('vglrun') else 'cpu'
 
 
 def _gpu_wrap():
@@ -760,6 +767,10 @@ def _start(timeout, opengl, wait):
     # The x64 client drops gxResolution from Config.wtf when it saves; without it the window opens at its 1024x768
     # default and no longer matches SCREEN (F-200 test, 2026-10-19).
     _set_cfg('gxResolution', '1280x800')
+    # 2026-11-08 (user): frames past what the tests need only cost CPU and GPU; a cap lets 3 slots share the iGPU.
+    fps = os.getenv('ZEP_CLIENT_MAXFPS', '20')
+    _set_cfg('maxFPS', fps)
+    _set_cfg('maxFPSBk', fps)
     log_path = _new_run_log()
     log = open(log_path, 'w')
     cmd = ['timeout', str(timeout)] + _gpu_wrap() + [str(WINE_DIR / 'bin/wine'), EXE_NAME] + (['-opengl'] if opengl else [])
