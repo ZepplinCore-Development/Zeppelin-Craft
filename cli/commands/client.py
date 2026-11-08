@@ -126,8 +126,34 @@ def _xlib_env():
     return env
 
 
+def _gpu_mode():
+    """ZEP_CLIENT_GPU (2026-11-08 trial, host iGPU via /dev/dri): 'vgl' = GL/D3D9 through VirtualGL,
+    'radv' = Vulkan on the iGPU through RADV, 'all' = both. Unset = the CPU renderers (llvmpipe / lavapipe)."""
+    return os.getenv('ZEP_CLIENT_GPU', '').lower()
+
+
+def _gpu_wrap():
+    if _gpu_mode() in ('vgl', 'all'):
+        return ['vglrun', '-d', os.getenv('ZEP_CLIENT_GPU_DEVICE', '/dev/dri/card0')]
+    return []
+
+
+def _gpu_env(env):
+    mode = _gpu_mode()
+    if mode in ('vgl', 'all'):
+        env.pop('LIBGL_ALWAYS_SOFTWARE', None)   # VirtualGL renders on the iGPU; software GL would bypass it
+    if mode in ('radv', 'all'):
+        vk = _HOME / '.local/vulkan'             # mesa-vulkan-drivers unpacked without root: lavapipe + RADV
+        env['VK_ICD_FILENAMES'] = str(vk / 'radv_icd.json')
+        env.setdefault('MESA_VK_WSI_DEBUG', 'sw')  # Xvfb has no DRI3: present by copying frames into the window
+        lib = str(vk / 'usr/lib/x86_64-linux-gnu')
+        env['LD_LIBRARY_PATH'] = lib + (':' + env['LD_LIBRARY_PATH'] if env.get('LD_LIBRARY_PATH') else '')
+    return env
+
+
 def _wine_env(bypass_wxl=True):
     env = dict(os.environ, DISPLAY=DISPLAY, WINEPREFIX=str(WINEPREFIX), LIBGL_ALWAYS_SOFTWARE='1')
+    _gpu_env(env)
     # +seh logs every exception dispatch (code + address). A #132 often reports only the CRT SEH
     # validator faulting while handling an EARLIER exception; that earlier one is only in this log.
     env.setdefault('WINEDEBUG', 'err+all,+seh')
@@ -736,7 +762,7 @@ def _start(timeout, opengl, wait):
     _set_cfg('gxResolution', '1280x800')
     log_path = _new_run_log()
     log = open(log_path, 'w')
-    cmd = ['timeout', str(timeout), str(WINE_DIR / 'bin/wine'), EXE_NAME] + (['-opengl'] if opengl else [])
+    cmd = ['timeout', str(timeout)] + _gpu_wrap() + [str(WINE_DIR / 'bin/wine'), EXE_NAME] + (['-opengl'] if opengl else [])
     subprocess.Popen(cmd, cwd=CLIENT_DIR, env=_wine_env(), stdout=log, stderr=log,
                      start_new_session=True)
     if wait and not _wait_window(wait):
