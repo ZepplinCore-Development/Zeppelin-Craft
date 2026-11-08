@@ -176,6 +176,8 @@ local PAGES = {
 				   info = "Every lamp, fire and glowing object lights the world around it per pixel, with no limit of 4 lights per object. Replaces the game's own lamp lighting while on. Works with multisampling. Light Classic Lamps gives light to the many lamps that have none of their own." },
 				S{ cvar = "hdLightPassStrength", parent = "hdLightPass", text = "Lamp Light Strength", minValue = 0, maxValue = 4, valueStep = 0.25, decimals = 2, vulkan = true,
 				   info = "How bright the lamp light is. 1 is normal." },
+				S{ cvar = "hdLightPassShape", parent = "hdLightPass", text = "Lamp Light Shape", minValue = 0, maxValue = 1, valueStep = 0.05, decimals = 2, vulkan = true,
+				   info = "How much the way a surface faces a lamp changes its light. Higher values show the edges of terrain and model triangles as flat patches. 0.25 is normal; 0 lights by distance only." },
 				-- Zeppelin F-223A: Zeppelin\LampCatalog.txt (PATCH-V); feeds both renderers' lamp lights.
 				C{ cvar = "hdLampCatalog", text = "Light Classic Lamps",
 				   info = "Lamps, lanterns, torches, braziers, candles and fires that have no light of their own light the world around them, as the game's few lit lamps do. About 400 classic models. Used by Lamp Lighting (Vulkan) and Per-Pixel Lamps (Direct3D 9)." },
