@@ -1,0 +1,180 @@
+{
+  "_comment": "I-473: Open Azeroth added an excavation camp (banner stand, 2 torches, barrels, shovel, rocks, orc skull) in Wetlands at ~(-3258,-2098) and ~(-3246,-2092) 1.3-4.0 yd above the ground. The terrain there is identical to stock; OA placed these doodads (uids not in the stock tile) too high. Each is dropped to the OA ground under its pivot minus 0.1 yd (stock convention for these models: pivot 0 to -0.2 below ground). X/Y, rotation and scale unchanged. Client-only: no server re-extraction needed.",
+  "target_zpak": "patch-open-azeroth",
+  "placements": {
+    "WORLD/MAPS/AZEROTH/AZEROTH_35_38.ADT": {
+      "base_sha256": "7b2dd9a503f84a3860a0fa53696197b5dc274118e7b03c6d9ca005b380950cdd",
+      "move_doodad": [
+        {
+          "uid": 157714,
+          "adt_pos": [
+            19164.5566,
+            28.771,
+            20324.916
+          ],
+          "rot": [
+            -8.7115,
+            147.0,
+            -0.1205
+          ],
+          "note": "I-473 banner stand: z 31.18 -> 28.77 (OA ground 28.87)"
+        },
+        {
+          "uid": 157748,
+          "adt_pos": [
+            19169.6875,
+            27.562,
+            20324.916
+          ],
+          "rot": [
+            9.6914,
+            -69.285,
+            -3.719
+          ],
+          "note": "I-473 torch W: z 28.97 -> 27.56 (OA ground 27.66)"
+        },
+        {
+          "uid": 157747,
+          "adt_pos": [
+            19158.6875,
+            25.678,
+            20312.3359
+          ],
+          "rot": [
+            9.6914,
+            -69.285,
+            -3.719
+          ],
+          "note": "I-473 torch E: z 29.21 -> 25.68 (OA ground 25.78)"
+        },
+        {
+          "uid": 157836,
+          "adt_pos": [
+            19164.707,
+            28.769,
+            20325.5762
+          ],
+          "rot": [
+            25.1666,
+            151.999,
+            -2.2559
+          ],
+          "note": "I-473 rock: z 31.53 -> 28.77 (OA ground 28.87)"
+        },
+        {
+          "uid": 157850,
+          "adt_pos": [
+            19166.6953,
+            27.874,
+            20324.1875
+          ],
+          "rot": [
+            26.2494,
+            -162.0,
+            106.978
+          ],
+          "note": "I-473 barrel: z 30.23 -> 27.87 (OA ground 27.97)"
+        },
+        {
+          "uid": 157854,
+          "adt_pos": [
+            19163.7754,
+            28.855,
+            20324.3262
+          ],
+          "rot": [
+            13.0888,
+            76.9985,
+            -19.2963
+          ],
+          "note": "I-473 rock: z 31.39 -> 28.86 (OA ground 28.96)"
+        },
+        {
+          "uid": 157858,
+          "adt_pos": [
+            19164.5176,
+            28.479,
+            20324.0352
+          ],
+          "rot": [
+            -98.0256,
+            -145.0,
+            14.6091
+          ],
+          "note": "I-473 barrel: z 30.99 -> 28.48 (OA ground 28.58)"
+        },
+        {
+          "uid": 157884,
+          "adt_pos": [
+            19158.4375,
+            25.708,
+            20311.916
+          ],
+          "rot": [
+            3.117,
+            127.999,
+            -13.5549
+          ],
+          "note": "I-473 rock: z 29.47 -> 25.71 (OA ground 25.81)"
+        },
+        {
+          "uid": 157889,
+          "adt_pos": [
+            19165.1875,
+            28.596,
+            20325.6875
+          ],
+          "rot": [
+            19.5775,
+            34.0,
+            -0.3163
+          ],
+          "note": "I-473 shovel: z 31.38 -> 28.60 (OA ground 28.70)"
+        },
+        {
+          "uid": 157978,
+          "adt_pos": [
+            19159.207,
+            25.711,
+            20312.4062
+          ],
+          "rot": [
+            14.2563,
+            167.999,
+            -5.0157
+          ],
+          "note": "I-473 rock: z 29.53 -> 25.71 (OA ground 25.81)"
+        },
+        {
+          "uid": 157983,
+          "adt_pos": [
+            19158.6562,
+            25.744,
+            20312.7676
+          ],
+          "rot": [
+            16.4203,
+            95.4985,
+            -7.3751
+          ],
+          "note": "I-473 rock: z 29.66 -> 25.74 (OA ground 25.84)"
+        },
+        {
+          "uid": 158061,
+          "adt_pos": [
+            19158.3555,
+            26.218,
+            20314.7852
+          ],
+          "rot": [
+            -10.7359,
+            73.5,
+            -9.7463
+          ],
+          "note": "I-473 orc skull: z 30.35 -> 26.22 (OA ground 26.32)"
+        }
+      ],
+      "result_sha256": "8a1f63627c2eb15365c50a367f8eddf48c4615358c6e1a013d43152a4dbb83c7"
+    }
+  }
+}
