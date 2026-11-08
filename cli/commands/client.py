@@ -19,7 +19,8 @@ log in, move around and screenshot it without a GPU, root or a user round trip.
 Three client SLOTS (MAX_SLOTS - RAM: ~0.75 GB a client in the field, ~1.1 GB in a city, 16 GB
 container cap): slot 0 = ~/wowtest, :77, ~/.wine-wowtest; slot N = ~/wowtest-N, :77+N,
 ~/.wine-wowtest-N (`zep client --slot N setup` once; shares Interface/ and the accounts).
-Rendering: the host iGPU by default (ZEP_CLIENT_GPU: all | radv | vgl | cpu), capped at ZEP_CLIENT_MAXFPS (20).
+Rendering: the host iGPU by default (ZEP_CLIENT_GPU: all | radv | vgl | cpu), capped at ZEP_CLIENT_MAXFPS (20),
+at ZEP_CLIENT_RES (1280x800; 3840x2160 = 4K shots to crop, pair with ZEP_CLIENT_MAXFPS 5-10).
 Without --slot a command uses the slot this session holds, and start/drive take the first free one.
 Each slot has its own client.lock: start/drive refuse while another session's client is live there
 (--force overrides; a lock with no live client is stale and taken over), and refuse an account the
@@ -103,9 +104,21 @@ def _use_slot(n):
     LOG_DIR = CLIENT_DIR / 'Logs/wine'
 CLIENT_ZIP_ROOT = 'ChromieCraft_3.3.5a'
 
-# Screen larger than the 1280x800 client window on purpose: at 1280x800 Wine shrinks the window
-# to 1224x765 to fit and the client frame no longer matches gxResolution.
-SCREEN = '1600x1000x24'
+# Client resolution: ZEP_CLIENT_RES (default 1280x800; e.g. 3840x2160 for 4K shots to crop at full detail).
+# The Xvfb screen is larger than the window on purpose: at the screen's own size Wine shrinks the window
+# (1280x800 -> 1224x765) and the client frame no longer matches gxResolution.
+def _res():
+    try:
+        w, h = (int(v) for v in os.getenv('ZEP_CLIENT_RES', '1280x800').lower().split('x'))
+    except ValueError:
+        click.echo('ZEP_CLIENT_RES must look like 3840x2160 - using 1280x800', err=True)
+        return 1280, 800
+    return w, h
+
+
+RES_W, RES_H = _res()
+SCREEN_W, SCREEN_H = RES_W + 320, RES_H + 200
+SCREEN = f'{SCREEN_W}x{SCREEN_H}x24'
 XKB_DIR = Path('/tmp/xkb')   # same length as /usr/bin - see _patch_xvfb
 DEBS = ['xvfb', 'xserver-common', 'x11-xkb-utils', 'libunwind8', 'x11-apps', 'xdotool', 'libxdo3']
 SPEECH_MPQS = ['speech-enUS', 'expansion-speech-enUS', 'lichking-speech-enUS']
@@ -222,8 +235,46 @@ def _ensure_xkbcomp_wrapper():
         wrapper.chmod(0o755)
 
 
+def _screen_size():
+    """(w, h) of this slot's running Xvfb screen, or None."""
+    x = _x11()
+    d = x.XOpenDisplay(DISPLAY.encode())
+    if not d:
+        return None
+    try:
+        return x.XDisplayWidth(d, 0), x.XDisplayHeight(d, 0)
+    finally:
+        x.XCloseDisplay(d)
+
+
+def _xvfb_pids():
+    pids = []
+    for proc in Path('/proc').iterdir():
+        if proc.name.isdigit():
+            try:
+                argv = (proc / 'cmdline').read_bytes().split(b'\0')
+            except OSError:
+                continue
+            if argv and argv[0].endswith(b'Xvfb') and DISPLAY.encode() in argv:
+                pids.append(int(proc.name))
+    return pids
+
+
 def _xvfb_up():
-    if _display_up():
+    size = _screen_size()
+    if size and (size[0] < SCREEN_W or size[1] < SCREEN_H):
+        # ZEP_CLIENT_RES grew past this slot's screen: restart its Xvfb (only this display, only with no client on it).
+        if _window_geom():
+            raise click.ClickException(f'{DISPLAY} screen is {size[0]}x{size[1]}, too small for {RES_W}x{RES_H}, '
+                                       'and a client is running on it - stop it first')
+        for pid in _xvfb_pids():
+            os.kill(pid, 15)
+        for _ in range(20):
+            if not _display_up():
+                break
+            time.sleep(0.25)
+        size = None
+    if size:
         return
     _ensure_xkbcomp_wrapper()
     log = open(f'/tmp/xvfb{DISPLAY.lstrip(":")}.log', 'w')
@@ -487,7 +538,7 @@ def client_setup(realm):
     cfg = CLIENT_DIR / 'WTF/Config.wtf'
     if not cfg.exists():
         cfg.write_text('\n'.join(f'SET {k} "{v}"' for k, v in [
-            ('gxWindow', 1), ('gxMaximize', 0), ('gxResolution', '1280x800'), ('readTOS', 1),
+            ('gxWindow', 1), ('gxMaximize', 0), ('gxResolution', f'{RES_W}x{RES_H}'), ('readTOS', 1),
             ('readEULA', 1), ('readTerminationWithoutNotice', 1), ('locale', 'enUS'),
             ('checkAddonVersion', 0), ('movie', 0), ('Sound_EnableAllSound', 0), ('hwDetect', 0),
             ('accounttype', 'LK'), ('realmList', realm)]) + '\n')
@@ -630,6 +681,11 @@ def _select_char(username, char, keep_addons=False):
     index = names.index(char.lower()) if char else 0
     _set_cfg('lastCharacterIndex', index)
     _set_cfg('accountName', username.upper())
+    # Without realmName a slot opens the realm list after login and drive's Enter hits Cancel (I-474, 2026-11-08).
+    if not _cfg_value('realmName'):
+        realms = _sql('SELECT name FROM realmlist ORDER BY id LIMIT 1', 'acore_auth')
+        if realms:
+            _set_cfg('realmName', realms[0]['name'])
     if not keep_addons:
         _disable_test_addons(username, chars[index]['name'])
     return chars[index]['name']
@@ -766,7 +822,7 @@ def _start(timeout, opengl, wait):
     _xvfb_up()
     # The x64 client drops gxResolution from Config.wtf when it saves; without it the window opens at its 1024x768
     # default and no longer matches SCREEN (F-200 test, 2026-10-19).
-    _set_cfg('gxResolution', '1280x800')
+    _set_cfg('gxResolution', f'{RES_W}x{RES_H}')
     # 2026-11-08 (user): frames past what the tests need only cost CPU and GPU; a cap lets 3 slots share the iGPU.
     fps = os.getenv('ZEP_CLIENT_MAXFPS', '20')
     _set_cfg('maxFPS', fps)
@@ -875,6 +931,9 @@ def _login(enter_world, charselect_wait, username=None):
     _xtool('xdotool', 'type', '--delay', '60', user)
     _xtool('xdotool', 'key', 'Tab')
     _xtool('xdotool', 'type', '--delay', '60', password)
+    # At a capped frame rate (ZEP_CLIENT_MAXFPS) a Return sent the instant typing ends was lost (I-474, 2026-11-08):
+    # let the client take the last characters first.
+    time.sleep(1.5)
     _xtool('xdotool', 'key', 'Return')
     if enter_world:
         time.sleep(charselect_wait)
