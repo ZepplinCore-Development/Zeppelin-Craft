@@ -1,0 +1,123 @@
+From c8070f287f10e576833e64ed8918411a6c9468f7 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Sat, 7 Nov 2026 14:16:40 +0000
+Subject: [PATCH] fix: Vulkan sun shadows never skip a frame silently (I-469)
+
+- A frame the HD.SunShadows stage does not composite is drawn with the
+  receivers' own colour, which is fully sunlit. Three such cases now recover
+  instead of bailing: maps not captured this frame (capture at Record),
+  a cascade not in a readable layout (transition it instead of dropping it
+  from PCSS), a frame slot still in flight (wait on it).
+- hdSunInfo counts every frame still left unshadowed, with the last reason
+  ("unshadowed frames N (last: ...)"), including frames whose stage never
+  ran after the maps were captured.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJR8BP9HUVy6jNYrppD
+---
+ .../Gx/CGxDeviceVulkan/hd/HdVulkanShadows.cpp | 49 +++++++++++++++----
+ .../Gx/CGxDeviceVulkan/hd/HdVulkanShadows.h   |  1 +
+ 2 files changed, 41 insertions(+), 9 deletions(-)
+
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanShadows.cpp b/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanShadows.cpp
+index 03887145..1cfe966c 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanShadows.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanShadows.cpp
+@@ -244,6 +244,8 @@ bool Effect::Shutdown(uint64_t completed) {
+     delete s;state_=nullptr;return true;
+ }
+ uint64_t Effect::LastUsed() const {return state_?state_->lastSerial:0;}
++PFN_vkVoidFunction Effect::DeviceProc(const char* name) const {return state_?state_->device.getDeviceProcAddr(state_->device.device,name):nullptr;}
++uint64_t Effect::SlotSerial(uint32_t frameSlot) const {return state_&&frameSlot<MaxSlots?state_->slots[frameSlot].serial:0;}
+ uint64_t Effect::ImageAllocations() const {return state_?state_->allocations:0;}
+ const char* Effect::Error() const {return state_?state_->error:"not initialized";}
+ 
+@@ -253,6 +255,10 @@ namespace {
+ Effect effect;Settings config;NativeMaps nativeMaps;
+ const WXL_VkRenderApi* renderApi=nullptr;void* registration=nullptr;bool requested=false,active=false,receiverReady=false;
+ bool oldPcf=false,pcfReload=false;
++// Zeppelin I-469: a frame the stage does not composite is drawn with the receivers' own colour, which is fully sunlit
++// (the native shadow is left to this stage). Count every such frame, with its reason, in hdSunInfo.
++uint64_t capturedSerial=0,compositedSerial=0,unshadowed=0;const char* lastMiss="";
++void Miss(const char* why){++unshadowed;lastMiss=why;}
+ CVar *enabled=nullptr,*contact=nullptr,*quality=nullptr,*debug=nullptr,*strength=nullptr,*angle=nullptr,*penumbra=nullptr,*bias=nullptr,*length=nullptr,*thickness=nullptr,*contactStrength=nullptr,*tagTolerance=nullptr,*grassShade=nullptr,*info=nullptr;
+ char lastInfo[256]{};
+ void Info(const char*s){if(info&&std::strcmp(s,lastInfo)){std::snprintf(lastInfo,sizeof lastInfo,"%s",s);info->Set(lastInfo,true,false,false,false);}}
+@@ -267,13 +273,16 @@ void Mode(bool on){
+  // HD: like the hwPCF callback, the terrain must swap Terrain2/3 <-> Terrain2/3_pcf with the flag, or it keeps
+  // sampling the R32F maps through its PCF shaders (shadow tint changing with the camera). Done at a safe point.
+  pcfReload=true;
+- active=on;Bridge::enabled=on;for(auto&id:Bridge::ids)id=0;
++ active=on;Bridge::enabled=on;for(auto&id:Bridge::ids)id=0;capturedSerial=compositedSerial=0; // Zeppelin I-469
+ }
+ }
+ bool TakePcfReload(){bool reload=pcfReload;pcfReload=false;return reload;}
+ bool FullCasters(){return active && g_theGxDevicePtr && g_theGxDevicePtr->m_api==GxApi_Vulkan;}
+ void CaptureNativeMaps(){
+- if(!FullCasters())return;nativeMaps={};nativeMaps.serial=wxlvk::native::present::Serial();for(auto&id:Bridge::ids)id=0;
++ if(!FullCasters())return;
++ // Zeppelin I-469: the previous world frame captured maps but its stage never composited (no AfterOpaqueWorld, chain skip)
++ if(capturedSerial&&capturedSerial!=compositedSerial&&capturedSerial!=wxlvk::native::present::Serial())Miss("stage not run");
++ nativeMaps={};nativeMaps.serial=capturedSerial=wxlvk::native::present::Serial();for(auto&id:Bridge::ids)id=0;
+  if(CShadowCache::s_recreateTextures||CShaderEffect::s_usePcfFiltering)return;
+  CTexture* textures[5]={CShadowCache::s_extDynShadow.m_textures[0],nullptr,nullptr,nullptr,CShadowCache::s_intDynShadow};
+  for(int i=0;i<3;++i){auto&b=CShadowCache::s_extShadowBands[i];textures[i+1]=b.m_textures[b.m_current];}
+@@ -334,14 +343,36 @@ void Resize(){
+  if(!wxlvk::native::present::BackBufferInfo(format,extent)||!effect.Resize(extent.width,extent.height))Info("shadow Resize failed");
+ }
+ void Record(const WXL_VkStageContext&ctx){WXL_VkGBuffer gb{};gb.structSize=sizeof gb;
+- // HD: layouts as they are now, after the opaque world sampled the maps. A map still not readable is left out of PCSS only.
+- for(int i=0;i<5;++i)if(nativeMaps.images[i]){auto* image=static_cast<const wxlvk::vk::texture::Image*>(nativeMaps.images[i]);nativeMaps.layouts[i]=image->layout;
+-  if(image->layout!=VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL&&image->layout!=VK_IMAGE_LAYOUT_GENERAL)nativeMaps.meta[i][2]=0;}
+- if(!renderApi->GetGBuffer(&gb)){Info("shadow G-buffer unavailable (request/MRT/format)");return;}
+- if(!effect.Record(ctx,config,nativeMaps,gb)){Info(effect.Error());return;}
+- char text[128];std::snprintf(text,sizeof text,"Vulkan sun shadows: %s, maps %u%u%u%u%u late %u%u%u%u%u",config.debug?"debug":"PCSS + contact",
++ // Zeppelin I-469: never let a frame go out unshadowed when the inputs can still be had. Each case below used to
++ // bail (or drop a cascade) for that frame, which draws it fully sunlit.
++ // 1) The maps were not captured for this frame (CShadowQuery::Update did not reach CaptureNativeMaps): capture
++ //    them now. The cascades and their matrices are the engine's current ones, so they still agree with each other.
++ if(nativeMaps.serial!=ctx.serial&&!CShadowCache::s_recreateTextures&&!CShaderEffect::s_usePcfFiltering){CaptureNativeMaps();nativeMaps.serial=ctx.serial;}
++ // 2) A map not in a readable layout (a cascade drawn this frame and not sampled since) was left out of PCSS, so its
++ //    band was lit. Make it readable instead: the stage records outside any render pass, before its dispatches.
++ for(int i=0;i<5;++i)if(nativeMaps.images[i]){auto* image=const_cast<wxlvk::vk::texture::Image*>(static_cast<const wxlvk::vk::texture::Image*>(nativeMaps.images[i]));
++  if(image->layout!=VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL&&image->layout!=VK_IMAGE_LAYOUT_GENERAL&&image->layout!=VK_IMAGE_LAYOUT_UNDEFINED&&ctx.cmd&&image->handle){
++   VkImageMemoryBarrier b{VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER};b.oldLayout=image->layout;b.newLayout=VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
++   b.srcAccessMask=VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT|VK_ACCESS_TRANSFER_WRITE_BIT|VK_ACCESS_SHADER_WRITE_BIT;b.dstAccessMask=VK_ACCESS_SHADER_READ_BIT;
++   b.srcQueueFamilyIndex=b.dstQueueFamilyIndex=VK_QUEUE_FAMILY_IGNORED;b.image=image->handle;
++   b.subresourceRange={VK_IMAGE_ASPECT_COLOR_BIT,0,image->levels,0,image->layers};
++   auto barrier=reinterpret_cast<PFN_vkCmdPipelineBarrier>(effect.DeviceProc("vkCmdPipelineBarrier"));
++   if(barrier){barrier(ctx.cmd,VK_PIPELINE_STAGE_ALL_COMMANDS_BIT,VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT|VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT,0,0,nullptr,0,nullptr,1,&b);image->layout=b.newLayout;}}
++  nativeMaps.layouts[i]=image->layout;
++  if(image->layout!=VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL&&image->layout!=VK_IMAGE_LAYOUT_GENERAL){nativeMaps.meta[i][2]=0;Miss("cascade unreadable");}}
++ // 3) This frame slot's last use not yet finished on the GPU: wait for it rather than skip the frame (EnsureFrame
++ //    already waits on the slot's fence, so this only blocks if that guarantee is ever broken).
++ if(const uint64_t used=effect.SlotSerial(ctx.frameSlot);used&&used!=ctx.serial&&used>ctx.completedSerial)wxlvk::native::present::WaitSerial(used);
++ WXL_VkStageContext now=ctx;now.completedSerial=std::max(ctx.completedSerial,wxlvk::native::present::Completed());
++ char text[200];
++ if(!renderApi->GetGBuffer(&gb)){Miss("G-buffer unavailable");std::snprintf(text,sizeof text,"shadow G-buffer unavailable (request/MRT/format); unshadowed frames %llu",(unsigned long long)unshadowed);Info(text);return;}
++ if(!effect.Record(now,config,nativeMaps,gb)){Miss(effect.Error());std::snprintf(text,sizeof text,"%s; unshadowed frames %llu",effect.Error(),(unsigned long long)unshadowed);Info(text);return;}
++ compositedSerial=ctx.serial;
++ std::snprintf(text,sizeof text,"Vulkan sun shadows: %s, maps %u%u%u%u%u late %u%u%u%u%u, unshadowed frames %llu%s%s",config.debug?"debug":"PCSS + contact",
+   nativeMaps.captured&1,nativeMaps.captured>>1&1,nativeMaps.captured>>2&1,nativeMaps.captured>>3&1,nativeMaps.captured>>4&1,
+-  nativeMaps.late&1,nativeMaps.late>>1&1,nativeMaps.late>>2&1,nativeMaps.late>>3&1,nativeMaps.late>>4&1);Info(text);}
++  nativeMaps.late&1,nativeMaps.late>>1&1,nativeMaps.late>>2&1,nativeMaps.late>>3&1,nativeMaps.late>>4&1,(unsigned long long)unshadowed,unshadowed?" (last: ":"",unshadowed?lastMiss:"");
++ if(unshadowed)std::strncat(text,")",sizeof text-std::strlen(text)-1);
++ Info(text);}
+ void SetSubpixelOffset(float x,float y){config.extraJitterX=x;config.extraJitterY=y;}
+ bool Shutdown(){
+  if(!HD::VulkanContact::Shutdown())return false; // Zeppelin I-442
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanShadows.h b/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanShadows.h
+index c6e89687..3e4bcc8c 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanShadows.h
++++ b/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanShadows.h
+@@ -37,6 +37,7 @@ public:
+  bool Record(const WXL_VkStageContext&,const Settings&,const NativeMaps&,const WXL_VkGBuffer&);
+  bool Shutdown(uint64_t completedSerial);
+  uint64_t LastUsed()const;uint64_t ImageAllocations()const;const char*Error()const;
++ uint64_t SlotSerial(uint32_t frameSlot)const;PFN_vkVoidFunction DeviceProc(const char*)const; // Zeppelin I-469: the frame that last used this slot's images
+  Effect()=default;Effect(const Effect&)=delete;Effect&operator=(const Effect&)=delete;
+ private:struct Impl;Impl*state_=nullptr;
+ };
+-- 
+2.34.1
+

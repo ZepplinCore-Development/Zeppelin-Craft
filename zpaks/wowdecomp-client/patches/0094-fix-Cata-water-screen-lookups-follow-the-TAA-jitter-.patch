@@ -1,0 +1,91 @@
+From 797e089c72fa6c8680dd86d6939371acd9b757ec Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Sat, 7 Nov 2026 14:55:08 +0000
+Subject: [PATCH] fix: Cata water screen lookups follow the TAA jitter (I-465)
+
+- The Vulkan TAA jitters every world draw (viewport shift), so the scene copy the
+  Cata water samples (s0 colour, s6 depth) is jittered, but the water finds its
+  pixel there from the unjittered projection (PS c26). The lookup was off by the
+  frame's jitter (up to 0.5 px, a new offset every frame).
+- The water bridge publishes the copy's jitter in g_gxCataWater.m_jitter at
+  BeforeLiquids; HdCataWater SetScreen adds it to c26.zw. 0 without TAA and on D3D9.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJR8BP9HUVy6jNYrppD
+---
+ .../Source/Gx/CGxDeviceVulkan/hd/CataWaterService.cpp |  8 ++++++++
+ Engine/Source/Gx/GxSeam.h                             |  2 ++
+ WoW/Source/WorldClient/HD/HdCataWater.cpp             | 11 ++++++++++-
+ 3 files changed, 20 insertions(+), 1 deletion(-)
+
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/hd/CataWaterService.cpp b/Engine/Source/Gx/CGxDeviceVulkan/hd/CataWaterService.cpp
+index ea478b9e..f6dc1bf6 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/hd/CataWaterService.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/hd/CataWaterService.cpp
+@@ -305,6 +305,7 @@ private:
+         g_gxCataWater.m_ready = 0;
+         g_gxCataWater.m_mirror = 0;
+         g_gxCataWater.m_sky = 0;
++        g_gxCataWater.m_jitter[0] = g_gxCataWater.m_jitter[1] = 0.0f;
+     }
+     // What the engine's material did with the water (WoW/Source/WorldClient/HD/HdCataWater.cpp): its status line when
+     // it changes (the first 40 changes), its counters every 600 frames.
+@@ -336,6 +337,7 @@ private:
+         g_gxCataWater.m_ready = 0;
+         g_gxCataWater.m_mirror = 0;
+         g_gxCataWater.m_sky = 0;
++        g_gxCataWater.m_jitter[0] = g_gxCataWater.m_jitter[1] = 0.0f;
+         const SceneCapture::Snapshot* snap = capture_->Get(ctx.serial, ctx.extent);
+         if (!snap || !snap->color || !snap->rawDepth || !snap->colorImage || !snap->rawDepthImage) {
+             ++missing_;
+@@ -372,6 +374,12 @@ private:
+         } else {
+             proxy::Set(4, g_gxCataWater.m_proxyBlur, color, ctx.serial);
+         }
++        // Zeppelin I-465: the copy holds the world drawn with this frame's TAA jitter, and so does the water drawn after
++        // it. Cata's water finds its pixel in the copy from the unjittered projection (PS c26), which lands up to half
++        // a pixel off; at the shore, where the depth under the water steps, that picks the bank's depth or colour and
++        // changes with every jitter step. HdCataWater.cpp adds this offset to c26.
++        g_gxCataWater.m_jitter[0] = snap->jitter[0];
++        g_gxCataWater.m_jitter[1] = snap->jitter[1];
+         g_gxCataWater.m_ready = 1;
+         ++frames_;
+     }
+diff --git a/Engine/Source/Gx/GxSeam.h b/Engine/Source/Gx/GxSeam.h
+index 5bf8ecc7..b0e29061 100644
+--- a/Engine/Source/Gx/GxSeam.h
++++ b/Engine/Source/Gx/GxSeam.h
+@@ -97,6 +97,8 @@ struct GxCataWater {
+     void* m_proxySky;     // engine: the CGxTex* standing for the sky's reflection (the water without a mirror)
+     int32_t m_sky;        // device: this frame's sky reflection is there
+     void* m_proxyBlur;    // HD: engine: the CGxTex* standing for Cata's blurred back buffer (s3 without a mirror)
++    float m_jitter[2];    // Zeppelin I-465: device: the sub-pixel jitter (back-buffer pixels, x right, y down) the world, and so
++                          // the scene copy, was drawn with this frame (TAA); 0 without it. The water's screen lookups add it.
+ };
+ 
+ extern GxCataWater g_gxCataWater;
+diff --git a/WoW/Source/WorldClient/HD/HdCataWater.cpp b/WoW/Source/WorldClient/HD/HdCataWater.cpp
+index 010504cb..15f4a545 100644
+--- a/WoW/Source/WorldClient/HD/HdCataWater.cpp
++++ b/WoW/Source/WorldClient/HD/HdCataWater.cpp
+@@ -364,7 +364,16 @@ namespace {
+         g_theGxDevicePtr->CapsWindowSize(rect);
+         screen.width = static_cast<uint32_t>(rect.maxX > 1.0f ? rect.maxX : 1.0f);
+         screen.height = static_cast<uint32_t>(rect.maxY > 1.0f ? rect.maxY : 1.0f);
+-        return cw::SetScreenConstants(k, screen, error);
++        if (!cw::SetScreenConstants(k, screen, error)) return false;
++        // Zeppelin I-465: c26 maps the water's projected position to its pixel in the scene copy (s0) and its depth
++        // (s6). Under TAA the world and the copy are drawn shifted by the frame's sub-pixel jitter while the projection
++        // is not, so the lookup is moved by the same amount (x right, y down, as the copy's texels run).
++        const float jx = g_gxCataWater.m_jitter[0], jy = g_gxCataWater.m_jitter[1];
++        if (std::isfinite(jx) && std::isfinite(jy) && std::fabs(jx) < 1.0f && std::fabs(jy) < 1.0f) {
++            k.pixel[26].z += jx / static_cast<float>(screen.width);
++            k.pixel[26].w += jy / static_cast<float>(screen.height);
++        }
++        return true;
+     }
+ }
+ 
+-- 
+2.34.1
+
