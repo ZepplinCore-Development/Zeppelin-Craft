@@ -8560,148 +8560,188 @@
   ],
   "result_sha256": "08b4064adf411d2cc9a485e7bf69745ed07d8d9d4d1cf3f125c50d47b5c77ec0"
  },
- "character/orc/male/orcmale.m2": {
-  "source": "patch-hd-creatures-mounts",
-  "note": "F-230: retail orcmale_hd facial hair grafted (same rig, same hair atlas): beards 111-115 (retail 102/103/104/112/117), sideburns 202-207 / 209-212 (retail 201-206 / 208-211), nose rings 1602-1604; rings on them draw OrcMale_Rings.blp. Skin-textured retail parts left out. NPC rows name none of them.",
-  "base_sha256": "a6422a7b67f710985970448ba38d4b894858bb69cd467bdf444f7bc70c0880c5",
-  "ops": [
-   {
-    "op": "m2.texture.add",
-    "type": 0,
-    "name": "Character\\Orc\\Male\\OrcMale_Rings.blp",
-    "expect_count": 8
-   },
-   {
-    "op": "m2.texlookup.set",
-    "expect": [
-     4,
-     2,
-     1,
-     0,
-     4,
-     6,
-     4,
-     3,
-     5,
-     7
-    ],
-    "values": [
-     4,
-     2,
-     1,
-     0,
-     4,
-     6,
-     4,
-     3,
-     5,
-     7,
-     8
-    ]
-   },
-   {
-    "op": "m2.graft",
-    "donor_fdid": 917116,
-    "donor_sha256": "6deabe5e3d5999f83f0bea4bd48d81abfbeb24128edd2058592524e68546c3e8",
-    "donor_skin_fdid": 917168,
-    "donor_skin_sha256": "fbad633d47cfb311e1245868e9a5f1d81928cc32967cc66bf64b740ffddc4d78",
-    "geosets": [
-     [
-      102,
-      111
+ "character/orc/male/orcmale.m2": [
+  {
+   "source": "patch-hd-creatures-mounts",
+   "note": "F-230: retail orcmale_hd facial hair grafted (same rig, same hair atlas): beards 111-115 (retail 102/103/104/112/117), sideburns 202-207 / 209-212 (retail 201-206 / 208-211), nose rings 1602-1604; rings on them draw OrcMale_Rings.blp. Skin-textured retail parts left out. NPC rows name none of them.",
+   "base_sha256": "a6422a7b67f710985970448ba38d4b894858bb69cd467bdf444f7bc70c0880c5",
+   "ops": [
+    {
+     "op": "m2.texture.add",
+     "type": 0,
+     "name": "Character\\Orc\\Male\\OrcMale_Rings.blp",
+     "expect_count": 8
+    },
+    {
+     "op": "m2.texlookup.set",
+     "expect": [
+      4,
+      2,
+      1,
+      0,
+      4,
+      6,
+      4,
+      3,
+      5,
+      7
      ],
-     [
-      103,
-      112
-     ],
-     [
-      104,
-      113
-     ],
-     [
-      112,
-      114
-     ],
-     [
-      117,
-      115
-     ],
-     [
-      201,
-      202
-     ],
-     [
-      202,
-      203
-     ],
-     [
-      203,
-      204
-     ],
-     [
-      204,
-      205
-     ],
-     [
-      205,
-      206
-     ],
-     [
-      206,
-      207
-     ],
-     [
-      208,
-      209
-     ],
-     [
-      209,
-      210
-     ],
-     [
-      210,
-      211
-     ],
-     [
-      211,
-      212
-     ],
-     [
-      1601,
-      1602
-     ],
-     [
-      1602,
-      1603
-     ],
-     [
-      1603,
-      1604
+     "values": [
+      4,
+      2,
+      1,
+      0,
+      4,
+      6,
+      4,
+      3,
+      5,
+      7,
+      8
      ]
-    ],
-    "template": {
-     "tex0": 102,
-     "default": 102
     },
-    "uv": {},
-    "tex_types": [
-     6,
-     0
-    ],
-    "batch": {
-     "tex0": {
-      "texcombo": 10,
-      "material": 0
-     }
+    {
+     "op": "m2.graft",
+     "donor_fdid": 917116,
+     "donor_sha256": "6deabe5e3d5999f83f0bea4bd48d81abfbeb24128edd2058592524e68546c3e8",
+     "donor_skin_fdid": 917168,
+     "donor_skin_sha256": "fbad633d47cfb311e1245868e9a5f1d81928cc32967cc66bf64b740ffddc4d78",
+     "geosets": [
+      [
+       102,
+       111
+      ],
+      [
+       103,
+       112
+      ],
+      [
+       104,
+       113
+      ],
+      [
+       112,
+       114
+      ],
+      [
+       117,
+       115
+      ],
+      [
+       201,
+       202
+      ],
+      [
+       202,
+       203
+      ],
+      [
+       203,
+       204
+      ],
+      [
+       204,
+       205
+      ],
+      [
+       205,
+       206
+      ],
+      [
+       206,
+       207
+      ],
+      [
+       208,
+       209
+      ],
+      [
+       209,
+       210
+      ],
+      [
+       210,
+       211
+      ],
+      [
+       211,
+       212
+      ],
+      [
+       1601,
+       1602
+      ],
+      [
+       1602,
+       1603
+      ],
+      [
+       1603,
+       1604
+      ]
+     ],
+     "template": {
+      "tex0": 102,
+      "default": 102
+     },
+     "uv": {},
+     "tex_types": [
+      6,
+      0
+     ],
+     "batch": {
+      "tex0": {
+       "texcombo": 10,
+       "material": 0
+      }
+     },
+     "expect_vertices": 15720,
+     "expect_bone_lookup": 897,
+     "skel_fdid": 1964411,
+     "skel_sha256": "a45034f88e915674ffed3ea55c4bbaaa5ac49d8d555f739bd20f21965e23d90a"
+    }
+   ],
+   "result_sha256": "71a6db1d77f3cb742dce4aacf68fb204059748a55570f669dde5009d458e96bf"
+  },
+  {
+   "source": "projectreforged-wotlk-1.5.5",
+   "note": "I-470: the pack labels a mirrored bone pair left-for-right (keyBoneId + boneNameCRC on the wrong side vs stock and retail). The model itself skins by index and looks fine; ZepEquipModels matches collection bones by label, so retail boot/collection pieces followed the opposite ankle (boots slipped off the feet). Swap the labels back; geometry untouched.",
+   "base_sha256": "281f7c81f432f4917bff16f6107773c50ae14770727c9d604a70d7b5fe364a88",
+   "result_sha256": "6070dba5f26a908348c7a6e9b8b5ca2e4be1e9b331f20753d4bc6717ee6b76d4",
+   "ops": [
+    {
+     "op": "m2.bone.swap_labels",
+     "a": 33,
+     "b": 35,
+     "expect_pivot_a": [
+      -0.0311,
+      0.3343,
+      0.2209
+     ],
+     "expect_pivot_b": [
+      -0.0311,
+      -0.3343,
+      0.2209
+     ]
     },
-    "expect_vertices": 15720,
-    "expect_bone_lookup": 897,
-    "skel_fdid": 1964411,
-    "skel_sha256": "a45034f88e915674ffed3ea55c4bbaaa5ac49d8d555f739bd20f21965e23d90a"
-   }
-  ],
-  "result_sha256": "71a6db1d77f3cb742dce4aacf68fb204059748a55570f669dde5009d458e96bf"
- },
+    {
+     "op": "m2.bone.swap_labels",
+     "a": 201,
+     "b": 202,
+     "expect_pivot_a": [
+      -0.0723,
+      -0.3575,
+      0.2198
+     ],
+     "expect_pivot_b": [
+      -0.0106,
+      0.3358,
+      0.2188
+     ]
+    }
+   ]
+  }
+ ],
  "character/orc/male/orcmale00.skin": {
   "source": "patch-hd-creatures-mounts",
   "note": "F-230: retail orcmale_hd facial hair grafted (same rig, same hair atlas): beards 111-115 (retail 102/103/104/112/117), sideburns 202-207 / 209-212 (retail 201-206 / 208-211), nose rings 1602-1604; rings on them draw OrcMale_Rings.blp. Skin-textured retail parts left out. NPC rows name none of them.",
@@ -9205,5 +9245,43 @@
    }
   ],
   "result_sha256": "11bd89e3aeb6922790932bcdb5246e5bcebfdddc9d425310d998958ed07ec403"
+ },
+ "character/nightelf/female/nightelffemale.m2": {
+  "source": "patch-hd-everything",
+  "note": "I-470: the pack labels a mirrored bone pair left-for-right (keyBoneId + boneNameCRC on the wrong side vs stock and retail). The model itself skins by index and looks fine; ZepEquipModels matches collection bones by label, so retail boot/collection pieces followed the opposite ankle (boots slipped off the feet). Swap the labels back; geometry untouched.",
+  "base_sha256": "6da344ac52ddc4617a63099197aca684f1afdd0897f35da575d9e1695ed07ded",
+  "result_sha256": "39f2776ac5c7c5b25f1801f41d5b42ee56bb5c5cf095dfba4c054e49fab7b61e",
+  "ops": [
+   {
+    "op": "m2.bone.swap_labels",
+    "a": 33,
+    "b": 34,
+    "expect_pivot_a": [
+     -0.1294,
+     -0.1975,
+     0.1082
+    ],
+    "expect_pivot_b": [
+     -0.1294,
+     0.1988,
+     0.1082
+    ]
+   },
+   {
+    "op": "m2.bone.swap_labels",
+    "a": 229,
+    "b": 230,
+    "expect_pivot_a": [
+     -0.1294,
+     -0.1975,
+     0.1082
+    ],
+    "expect_pivot_b": [
+     -0.1294,
+     0.1988,
+     0.1082
+    ]
+   }
+  ]
  }
 }

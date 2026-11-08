@@ -489,6 +489,58 @@ def _op_bone_keybone(data: bytearray, cfg: Dict[str, Any]) -> str:
     return f"bone[{index}].keyBoneId {before} -> {value}"
 
 
+OFS_N_KEYBONE_LOOKUP = 0x34
+OFS_OFS_KEYBONE_LOOKUP = 0x38
+BONE_CRC_OFFSET = 12        # uint32 boneNameCRC
+
+
+def _op_bone_swap_labels(data: bytearray, cfg: Dict[str, Any]) -> str:
+    """Swap the identity labels (keyBoneId + boneNameCRC) of two bones, and the key-bone
+    lookup entries that point at them. Geometry, weights and animation are untouched.
+
+    For mirrored bone pairs a pack labelled left-for-right (I-470: the Project Reforged
+    orc male's ankles). The client's own skinning uses bone indices, so the model itself
+    looks right; anything that matches bones BY LABEL - the x64 client's ZepEquipModels
+    collections (boots, gauntlets) - binds the left piece to the right bone.
+
+    `a`, `b`: bone indices; `expect_pivot_a` / `expect_pivot_b` (required): their rest
+    pivots, so a pack update that renumbers bones is refused rather than mislabelled.
+    """
+    for k in ('a', 'b', 'expect_pivot_a', 'expect_pivot_b'):
+        if k not in cfg:
+            raise M2OpError(f"m2.bone.swap_labels requires '{k}'")
+    a, b = int(cfg['a']), int(cfg['b'])
+    base = read_m2_header(data)['base_offset']
+    _require_wotlk(data, base)
+    n = struct.unpack_from('<I', data, base + OFS_N_BONES)[0]
+    ofs = base + struct.unpack_from('<I', data, base + OFS_OFS_BONES)[0]
+    if a == b or a >= n or b >= n:
+        raise M2OpError(f"bones {a}/{b} invalid for a model with {n} bone(s)")
+    tol = float(cfg.get('pivot_tolerance', 0.02))
+    for idx, want in ((a, cfg['expect_pivot_a']), (b, cfg['expect_pivot_b'])):
+        piv = struct.unpack_from('<3f', data, ofs + idx * BONE_STRIDE + BONE_PIVOT_OFFSET)
+        if any(abs(p - float(w)) > tol for p, w in zip(piv, want)):
+            raise M2OpError(f"bone {idx} pivot {tuple(round(v, 3) for v in piv)} does not match "
+                            f"expected {tuple(want)} within {tol} - wrong bone, refusing")
+    at_a, at_b = ofs + a * BONE_STRIDE, ofs + b * BONE_STRIDE
+    ka, kb = (struct.unpack_from('<i', data, x + BONE_KEYBONE_OFFSET)[0] for x in (at_a, at_b))
+    ca, cb = (struct.unpack_from('<I', data, x + BONE_CRC_OFFSET)[0] for x in (at_a, at_b))
+    struct.pack_into('<i', data, at_a + BONE_KEYBONE_OFFSET, kb)
+    struct.pack_into('<i', data, at_b + BONE_KEYBONE_OFFSET, ka)
+    struct.pack_into('<I', data, at_a + BONE_CRC_OFFSET, cb)
+    struct.pack_into('<I', data, at_b + BONE_CRC_OFFSET, ca)
+    # key-bone lookup: key -> bone index; the key that named a now names b and vice versa
+    kn = struct.unpack_from('<I', data, base + OFS_N_KEYBONE_LOOKUP)[0]
+    ko = base + struct.unpack_from('<I', data, base + OFS_OFS_KEYBONE_LOOKUP)[0]
+    fixed = []
+    for key, now in ((ka, b), (kb, a)):
+        if 0 <= key < kn:
+            struct.pack_into('<h', data, ko + 2 * key, now)
+            fixed.append(f"lookup[{key}]={now}")
+    return (f"bones {a}/{b}: keyBoneId {ka}/{kb} -> {kb}/{ka}, crc {ca:08x}/{cb:08x} swapped"
+            + (f", {' '.join(fixed)}" if fixed else ""))
+
+
 
 OFS_N_SEQUENCES = 0x1C
 OFS_OFS_SEQUENCES = 0x20
@@ -749,6 +801,7 @@ OPS: Dict[str, Callable[[bytearray, Dict[str, Any]], str]] = {
     'm2.bounds.sphere_radius': _op_bounds_sphere_radius,
     'm2.global_flags.mask': _op_global_flags_mask,
     'm2.bone.keybone': _op_bone_keybone,
+    'm2.bone.swap_labels': _op_bone_swap_labels,
     'm2.sequence.flags': _op_sequence_flags,
     'm2.particle.blend': _op_particle_blend,
     'wmo.fog.end': _op_wmo_fog_end,
