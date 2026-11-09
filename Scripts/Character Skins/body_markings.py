@@ -562,7 +562,7 @@ DARKEN = {(1, 0, 121): (0.8, 1.4), (1, 0, 122): (0.8, 1.4), (1, 1, 121): (0.8, 1
 # face paints redrawn sharp (batch-2 review, user: "get the lines sharper ... cheek lines on female in particular"):
 # (race, sex, kind) -> (alpha threshold, closing radius at x4 px)
 HIRES = {(1, 0, 121): (0.35, 4), (1, 0, 122): (0.35, 4)}   # the female paints are FLAT (redrawn shapes)
-ESRGAN = Path('/workspace/project/Zeppelin-Tools/Esteria-review/Portraits/_upscale/RealESRGAN_x4plus.pth')
+ESRGAN = Path('/workspace/project/Zeppelin-Tools/ml-models/RealESRGAN_x4plus.pth')  # generic x4 upscaler (Real-ESRGAN v0.1.0 release)
 _esrgan = []
 
 

@@ -32,7 +32,9 @@ OUT = CRAFT / 'zpaks' / 'patch-modern-login' / 'mpq' / 'source-assets' / 'Interf
 ATLAS_FDID = 1662186
 # the 130 px square portraits the Esteria creator's author shared (user, 2026-10-27), preferred over the atlas where
 # they have the race: [<faction>/]Charactercreate-races_<name>-<sex>[2].png|.gif (64 px wiki icons dropped in too)
-PACK = CRAFT.parent / 'Zeppelin-Tools' / 'Esteria-review' / 'Portraits'
+# Retired 2026-11-09 (user): the race-ring portraits are finished assets, shipped in patch-modern-login; they are
+# kept as assets, not regenerated. The Esteria portrait pack they came from is reference storage now.
+PACK = None
 PACK_NAMES = {'orc': 'orc', 'magharorc': 'maghar', 'dwarf': 'dwarf', 'darkirondwarf': 'darkirondwarf',
               'bloodelf': 'bloodelf', 'voidelf': 'voidelf', 'draenei': 'draenei', 'lightforged': 'lightforged',
               'gnome': 'gnome', 'human': 'human', 'nightelf': 'nightelf', 'undead': 'undead', 'tauren': 'tauren',
@@ -92,6 +94,8 @@ def tattoo(im):
 def pack_portrait(race, sex, own=False):
     """The pack's portrait of an atlas race name (or, own=True, of one of our icon names, e.g. felorc: a portrait
     dropped into the pack for that sub-race, used as it is), or None."""
+    if PACK is None:
+        raise SystemExit('subrace_icons.py: portrait regeneration is retired (2026-11-09) - the shipped BLPs are the source')
     name = race if own else PACK_NAMES.get(race)
     for suffix in ('', '2'):
         found = [f for ext in ('png', 'gif') for f in sorted(PACK.glob(f'**/Charactercreate-races_{name}-{sex}{suffix}.{ext}'))
@@ -207,6 +211,10 @@ def write_blp_rgba(path, im):
 
 
 def main():
+    # Retired 2026-11-09: see PACK. The helpers in this file (write_blp_rgba, round_mask, ring, ...) stay; the other
+    # Character Skins scripts import them.
+    raise SystemExit('subrace_icons.py: portrait regeneration is retired (2026-11-09) - the shipped BLPs are the source '
+                     '(zpaks/patch-modern-login/.../Interface/Glues/CharacterCreate/UI-CharacterCreate-SubRace-*.blp)')
     atlas = Image.open(io.BytesIO(retail.fetch(ATLAS_FDID))).convert('RGBA')
     members = atlas_members()
     for name, (race, shift) in ICONS.items():
