@@ -7,11 +7,11 @@
   "I-387: these are the Cataclysm doodads the LostIslesPhase1 _obj0 tiles place that no patch shipped."
  ],
  "World/Kalimdor/Stonetalon/PassiveDoodads/Volcano/StonetalonVolcanoTop.m2": {
-  "note": "I-387 - Phase1 (LostIslesPhase1) _obj0 doodad/texture that shipped in no patch; missing M2 = checkered cube.",
+  "note": "I-387 - Phase1 (LostIslesPhase1) _obj0 doodad/texture that shipped in no patch; missing M2 = checkered cube. 2026-11-09: base moved to the cata-sl-retroport pack's version (GAME ASSETS retired): same geometry/bones/sequences/textures; only the trailing retail SFID/TXID chunks are zeroed (old sha256 5aaf7431ccf81567...).",
   "base": {
    "kind": "library",
-   "source": "Zeppelin-Tools/Asset Library/GAME ASSETS/world/kalimdor/stonetalon/passivedoodads/volcano/stonetalonvolcanotop.m2",
-   "sha256": "5aaf7431ccf81567170585a9c1749d64b861bb7590762d7299aa52f6c4cebddc"
+   "source": "Zeppelin-Tools/Asset Library/COMMUNITY/cata-sl-retroport-2025-07/files/PATCH-9/WORLD/KALIMDOR/STONETALON/PASSIVEDOODADS/volcano/stonetalonvolcanotop.m2",
+   "sha256": "8a39552938f4e030eb21028728a87390a59cdbc20f0cf85235a10bd1300d2d6d"
   },
   "edits": []
  },
@@ -19,17 +19,17 @@
   "note": "I-387 - Phase1 (LostIslesPhase1) _obj0 doodad/texture that shipped in no patch; missing M2 = checkered cube.",
   "base": {
    "kind": "library",
-   "source": "Zeppelin-Tools/Asset Library/GAME ASSETS/world/kalimdor/stonetalon/passivedoodads/volcano/stonetalonvolcanotop00.skin",
+   "source": "Zeppelin-Tools/Asset Library/COMMUNITY/cata-sl-retroport-2025-07/files/PATCH-9/WORLD/KALIMDOR/STONETALON/PASSIVEDOODADS/volcano/stonetalonvolcanotop00.skin",
    "sha256": "b0a508378eb692e0847065cc938169d4369a9192b73f4ceefce6cea94ac3f846"
   },
   "edits": []
  },
  "World/Expansion03/Doodads/LostIsles/Volcano/LostIsles_VolcanoSmoke01.m2": {
-  "note": "I-387 - Phase1 (LostIslesPhase1) _obj0 doodad/texture that shipped in no patch; missing M2 = checkered cube.",
+  "note": "I-387 - Phase1 (LostIslesPhase1) _obj0 doodad/texture that shipped in no patch; missing M2 = checkered cube. 2026-11-09: base moved to the cata-sl-retroport pack's version (GAME ASSETS retired): same geometry/bones/sequences/textures; only the trailing retail SFID/TXID chunks are zeroed (old sha256 f4143686d7c8350e...).",
   "base": {
    "kind": "library",
-   "source": "Zeppelin-Tools/Asset Library/GAME ASSETS/world/expansion03/doodads/lostisles/volcano/lostisles_volcanosmoke01.m2",
-   "sha256": "f4143686d7c8350e135c88c70689bc353d2b1bd1789b2bb53de8f27357e3780e"
+   "source": "Zeppelin-Tools/Asset Library/COMMUNITY/cata-sl-retroport-2025-07/files/PATCH-9/WORLD/EXPANSION03/DOODADS/lostisles/volcano/lostisles_volcanosmoke01.m2",
+   "sha256": "d8b48adfe48ce87c5e0bddc66ab8d66dd6ac36471fe8ad041a8550f12dcf7574"
   },
   "edits": []
  },
@@ -37,7 +37,7 @@
   "note": "I-387 - Phase1 (LostIslesPhase1) _obj0 doodad/texture that shipped in no patch; missing M2 = checkered cube.",
   "base": {
    "kind": "library",
-   "source": "Zeppelin-Tools/Asset Library/GAME ASSETS/world/expansion03/doodads/lostisles/volcano/lostisles_volcanosmoke0100.skin",
+   "source": "Zeppelin-Tools/Asset Library/COMMUNITY/cata-sl-retroport-2025-07/files/PATCH-9/WORLD/EXPANSION03/DOODADS/lostisles/volcano/lostisles_volcanosmoke0100.skin",
    "sha256": "fa59e0b36ba784405303c4c3fd3fbdf2749ad21cb319241f284736181199e5af"
   },
   "edits": []
@@ -46,7 +46,7 @@
   "note": "I-387 - Phase1 (LostIslesPhase1) _obj0 doodad/texture that shipped in no patch; missing M2 = checkered cube.",
   "base": {
    "kind": "library",
-   "source": "Zeppelin-Tools/Asset Library/GAME ASSETS/world/expansion03/doodads/lostisles/volcano/LostIsles_VolcanoSmoke01.blp",
+   "source": "Zeppelin-Tools/Asset Library/COMMUNITY/cata-sl-retroport-2025-07/files/PATCH-9/WORLD/EXPANSION03/DOODADS/lostisles/volcano/lostisles_volcanosmoke01.blp",
    "sha256": "75a1aabf37c1c2bcac9f775e10be0bdee31d81bcffff33563f5393553062a878"
   },
   "edits": []
@@ -55,7 +55,7 @@
   "note": "I-387 - Phase1 (LostIslesPhase1) _obj0 doodad/texture that shipped in no patch; missing M2 = checkered cube.",
   "base": {
    "kind": "library",
-   "source": "Zeppelin-Tools/Asset Library/GAME ASSETS/world/expansion03/doodads/lostisles/volcano/LostIsles_VolcanoMask01.blp",
+   "source": "Zeppelin-Tools/Asset Library/COMMUNITY/cata-sl-retroport-2025-07/files/PATCH-9/WORLD/EXPANSION03/DOODADS/lostisles/volcano/lostisles_volcanomask01.blp",
    "sha256": "209aae7c0c9e08cd6a8d46555abeb8cc06b288f0e82da6c782c8da0aff92af60"
   },
   "edits": []
@@ -64,7 +64,7 @@
   "note": "I-387 - Phase1 (LostIslesPhase1) _obj0 doodad/texture that shipped in no patch; missing M2 = checkered cube.",
   "base": {
    "kind": "library",
-   "source": "Zeppelin-Tools/Asset Library/GAME ASSETS/world/expansion03/doodads/lostisles/volcano/Volcano_LightningA.blp",
+   "source": "Zeppelin-Tools/Asset Library/COMMUNITY/cata-sl-retroport-2025-07/files/PATCH-9/WORLD/EXPANSION03/DOODADS/lostisles/volcano/volcano_lightninga.blp",
    "sha256": "48b518d07852a30f6228fdd63029c19e3e738f85be0b362ad9ee88c4eb93b8d2"
   },
   "edits": []
@@ -73,7 +73,7 @@
   "note": "I-387 - Phase1 (LostIslesPhase1) _obj0 doodad/texture that shipped in no patch; missing M2 = checkered cube.",
   "base": {
    "kind": "library",
-   "source": "Zeppelin-Tools/Asset Library/GAME ASSETS/world/expansion03/doodads/lostisles/volcano/Volcano_LightningB.blp",
+   "source": "Zeppelin-Tools/Asset Library/COMMUNITY/cata-sl-retroport-2025-07/files/PATCH-9/WORLD/EXPANSION03/DOODADS/lostisles/volcano/volcano_lightningb.blp",
    "sha256": "d2e6ef6ce410d446d9d89c507b60b42fca5e24a5202147df353152805ea30602"
   },
   "edits": []
@@ -82,7 +82,7 @@
   "note": "I-387 - Phase1 (LostIslesPhase1) _obj0 doodad/texture that shipped in no patch; missing M2 = checkered cube.",
   "base": {
    "kind": "library",
-   "source": "Zeppelin-Tools/Asset Library/GAME ASSETS/world/expansion03/doodads/lostisles/volcano/Volcano_LightningC.blp",
+   "source": "Zeppelin-Tools/Asset Library/COMMUNITY/cata-sl-retroport-2025-07/files/PATCH-9/WORLD/EXPANSION03/DOODADS/lostisles/volcano/volcano_lightningc.blp",
    "sha256": "1809e765214d6727a3e2d69f03ae9db1da79740a5a48338c8f3d3b3df25e9089"
   },
   "edits": []
@@ -91,17 +91,17 @@
   "note": "I-387 - Phase1 (LostIslesPhase1) _obj0 doodad/texture that shipped in no patch; missing M2 = checkered cube.",
   "base": {
    "kind": "library",
-   "source": "Zeppelin-Tools/Asset Library/GAME ASSETS/world/expansion03/doodads/lostisles/volcano/Volcano_LightningFlash.blp",
+   "source": "Zeppelin-Tools/Asset Library/COMMUNITY/cata-sl-retroport-2025-07/files/PATCH-9/WORLD/EXPANSION03/DOODADS/lostisles/volcano/volcano_lightningflash.blp",
    "sha256": "034ad9446f1bdbe69b3f21497973ac055167af30d93e633e6e0003b73c55e299"
   },
   "edits": []
  },
  "World/Expansion03/Doodads/LostIsles/Waterfalls/LostIsles_LavaFall01.m2": {
-  "note": "I-387 - Phase1 (LostIslesPhase1) _obj0 doodad/texture that shipped in no patch; missing M2 = checkered cube.",
+  "note": "I-387 - Phase1 (LostIslesPhase1) _obj0 doodad/texture that shipped in no patch; missing M2 = checkered cube. 2026-11-09: base moved to the cata-sl-retroport pack's version (GAME ASSETS retired): same geometry/bones/sequences/textures; only the trailing retail SFID/TXID chunks are zeroed (old sha256 51d352e382c806ff...).",
   "base": {
    "kind": "library",
-   "source": "Zeppelin-Tools/Asset Library/GAME ASSETS/world/expansion03/doodads/lostisles/waterfalls/lostisles_lavafall01.m2",
-   "sha256": "51d352e382c806ffa15185e0d6e678736b8f1bdf0956ddeb2c359e590ee0782b"
+   "source": "Zeppelin-Tools/Asset Library/COMMUNITY/cata-sl-retroport-2025-07/files/PATCH-9/WORLD/EXPANSION03/DOODADS/lostisles/waterfalls/lostisles_lavafall01.m2",
+   "sha256": "7920f204408c313763bb06eee661c4b95aa3aed2b0c30eefd57587455df60257"
   },
   "edits": []
  },
@@ -109,17 +109,17 @@
   "note": "I-387 - Phase1 (LostIslesPhase1) _obj0 doodad/texture that shipped in no patch; missing M2 = checkered cube.",
   "base": {
    "kind": "library",
-   "source": "Zeppelin-Tools/Asset Library/GAME ASSETS/world/expansion03/doodads/lostisles/waterfalls/lostisles_lavafall0100.skin",
+   "source": "Zeppelin-Tools/Asset Library/COMMUNITY/cata-sl-retroport-2025-07/files/PATCH-9/WORLD/EXPANSION03/DOODADS/lostisles/waterfalls/lostisles_lavafall0100.skin",
    "sha256": "6415ae8b05e4452fec83c037b94f273ba383a27373d699a619ee3e35efdfaa1b"
   },
   "edits": []
  },
  "World/Kalimdor/Hyjal/LavaEffects/Hyjal_LavaAshEmber01.m2": {
-  "note": "I-387 - Phase1 (LostIslesPhase1) _obj0 doodad/texture that shipped in no patch; missing M2 = checkered cube.",
+  "note": "I-387 - Phase1 (LostIslesPhase1) _obj0 doodad/texture that shipped in no patch; missing M2 = checkered cube. 2026-11-09: base moved to the cata-sl-retroport pack's version (GAME ASSETS retired): same geometry/bones/sequences/textures; only the trailing retail SFID/TXID chunks are zeroed (old sha256 5e82d65a542d238f...).",
   "base": {
    "kind": "library",
-   "source": "Zeppelin-Tools/Asset Library/GAME ASSETS/world/kalimdor/hyjal/lavaeffects/hyjal_lavaashember01.m2",
-   "sha256": "5e82d65a542d238f5bc30dbae37676a86e7777158ab9a34ceeda513a225fc41b"
+   "source": "Zeppelin-Tools/Asset Library/COMMUNITY/cata-sl-retroport-2025-07/files/PATCH-9/WORLD/KALIMDOR/HYJAL/lavaeffects/hyjal_lavaashember01.m2",
+   "sha256": "f667c47760995a7f2f7b14ed80ff5fa70ba4bee7c2219eced1b0d5e7864b7c16"
   },
   "edits": []
  },
@@ -127,17 +127,17 @@
   "note": "I-387 - Phase1 (LostIslesPhase1) _obj0 doodad/texture that shipped in no patch; missing M2 = checkered cube.",
   "base": {
    "kind": "library",
-   "source": "Zeppelin-Tools/Asset Library/GAME ASSETS/world/kalimdor/hyjal/lavaeffects/hyjal_lavaashember0100.skin",
+   "source": "Zeppelin-Tools/Asset Library/COMMUNITY/cata-sl-retroport-2025-07/files/PATCH-9/WORLD/KALIMDOR/HYJAL/lavaeffects/hyjal_lavaashember0100.skin",
    "sha256": "ebf6d6702daa7e4953d4a7a9c05bbfa624f9cd7028df93d482707c985d12c1f7"
   },
   "edits": []
  },
  "World/Expansion03/Doodads/LostIsles/Trees/LostIsles_BambooBurnt_04.m2": {
-  "note": "I-387 - Phase1 (LostIslesPhase1) _obj0 doodad/texture that shipped in no patch; missing M2 = checkered cube.",
+  "note": "I-387 - Phase1 (LostIslesPhase1) _obj0 doodad/texture that shipped in no patch; missing M2 = checkered cube. 2026-11-09: base moved to the cata-sl-retroport pack's version (GAME ASSETS retired): same geometry/bones/sequences/textures; only the trailing retail SFID/TXID chunks are zeroed (old sha256 316bf214db56cd93...).",
   "base": {
    "kind": "library",
-   "source": "Zeppelin-Tools/Asset Library/GAME ASSETS/world/expansion03/doodads/lostisles/trees/lostisles_bambooburnt_04.m2",
-   "sha256": "316bf214db56cd93428960fa20fd062bc67c0ba4eb6cbb13de499f497c272279"
+   "source": "Zeppelin-Tools/Asset Library/COMMUNITY/cata-sl-retroport-2025-07/files/PATCH-9/WORLD/EXPANSION03/DOODADS/lostisles/trees/lostisles_bambooburnt_04.m2",
+   "sha256": "cf53174df45864e167a4dc62e6c137659952085a832696c6b7896b1d67813487"
   },
   "edits": []
  },
@@ -145,7 +145,7 @@
   "note": "I-387 - Phase1 (LostIslesPhase1) _obj0 doodad/texture that shipped in no patch; missing M2 = checkered cube.",
   "base": {
    "kind": "library",
-   "source": "Zeppelin-Tools/Asset Library/GAME ASSETS/world/expansion03/doodads/lostisles/trees/lostisles_bambooburnt_0400.skin",
+   "source": "Zeppelin-Tools/Asset Library/COMMUNITY/cata-sl-retroport-2025-07/files/PATCH-9/WORLD/EXPANSION03/DOODADS/lostisles/trees/lostisles_bambooburnt_0400.skin",
    "sha256": "33a4af664f9a99bd844cefb384b2c95f0cb3cd0710fa43758a64a169bc52e79c"
   },
   "edits": []
@@ -154,7 +154,7 @@
   "note": "I-387 - specular companion (_s) of a Phase1 tex0 layer; no patch shipped it and the Cata tex0 has no MTXF opt-out, so the client draws missing-texture GREEN with specular lighting on (52_30 lava02; 53_29 WaterBlue base layer of 4 chunks).",
   "base": {
    "kind": "library",
-   "source": "Zeppelin-Tools/Asset Library/GAME ASSETS/tileset/burningstepps/burningsteppslava02_s.blp",
+   "source": "Zeppelin-Tools/Asset Library/COMMUNITY/cata-sl-retroport-2025-07/files/PATCH-9/tileset/burningstepps/burningsteppslava02_s.blp",
    "sha256": "6e995a2270cc09469a9be30a54b861fa599c15d339cb1fd53363497a2ee18e3e"
   },
   "edits": []
@@ -163,7 +163,7 @@
   "note": "I-387 - specular companion (_s) of a Phase1 tex0 layer; no patch shipped it and the Cata tex0 has no MTXF opt-out, so the client draws missing-texture GREEN with specular lighting on (52_30 lava02; 53_29 WaterBlue base layer of 4 chunks).",
   "base": {
    "kind": "library",
-   "source": "Zeppelin-Tools/Asset Library/GAME ASSETS/tileset/generic/waterblue_s.blp",
+   "source": "Zeppelin-Tools/Asset Library/COMMUNITY/projectreforged-wotlk-1.5.5/files/PATCH-E/Tileset/generic/waterblue_s.blp",
    "sha256": "03575fa67e546829a8991f4c2cbe626d18bac1902a16ffb5a899709283690d26"
   },
   "edits": []
