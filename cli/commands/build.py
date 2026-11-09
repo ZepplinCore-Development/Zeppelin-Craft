@@ -1065,7 +1065,11 @@ def build_minimap_gen(ctx, wmo_root, wmo_rel, groups_opt, area_name, wmo_id, zcu
     from lib.blp_image import write_minimap_blp
 
     craft_root = ctx.obj['craft_root']
-    lib_root = Path('/workspace/project/Zeppelin-Tools/Asset Library/GAME ASSETS')
+    # textures for the WMO: STOCK (newest MPQ first), then the legacy retroport pack (was GAME ASSETS, 2026-11-09)
+    from lib.env import ASSET_LIBRARY_PATH, LEGACY_RETROPORT_PACK
+    _stock = ASSET_LIBRARY_PATH / 'STOCK' / 'files'
+    lib_roots = [_stock / m for m in ('patch-3', 'patch-2', 'patch', 'lichking', 'expansion', 'common-2', 'common')
+                 if (_stock / m).is_dir()] + [ASSET_LIBRARY_PATH / 'COMMUNITY' / LEGACY_RETROPORT_PACK / 'files' / 'PATCH-9']
     oa_root = (Path(craft_root) / 'zpaks' / 'patch-open-azeroth' / 'mpq' / 'source-assets')
     root = Path(wmo_root) if wmo_root else oa_root
     def _ci(base: Path, *parts) -> Path:
@@ -1137,7 +1141,7 @@ def build_minimap_gen(ctx, wmo_root, wmo_rel, groups_opt, area_name, wmo_id, zcu
     if not targets:
         raise click.ClickException("no valid target groups")
 
-    assets = AssetIndex([root, lib_root])
+    assets = AssetIndex([root] + lib_roots)
     rend = Renderer(wmo_dir, stem, assets)
 
     rel_dir = Path(str(Path(wmo_rel).parent).lower())

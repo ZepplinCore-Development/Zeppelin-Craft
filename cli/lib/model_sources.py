@@ -39,7 +39,6 @@ TOOLS_ROOT = Path('/workspace/project/Zeppelin-Tools')
 STOCK_DBC_DIR = TOOLS_ROOT / 'Original DBC Files' / 'dbc'
 # common, common-2, expansion, lichking, patch, patch-2, patch-3 (listfile) of the stock client
 STOCK_LISTFILES = TOOLS_ROOT / 'Stock Listfiles'
-STOCK_ASSETS = TOOLS_ROOT / 'Asset Library' / 'GAME ASSETS'
 # Clean 3.3.5a client, one folder per MPQ (Asset Library/STOCK/files/<mpq>/).
 # Listed lowest priority first, as the client loads them: later entries win.
 STOCK_FILES = TOOLS_ROOT / 'Asset Library' / 'STOCK' / 'files'
@@ -415,11 +414,7 @@ def _build_stock_index() -> Dict[str, Path]:
         except OSError:
             pass
         return idx
-    if STOCK_ASSETS.is_dir():
-        for p in STOCK_ASSETS.rglob('*'):
-            if p.suffix.lower() in STOCK_SUFFIXES and p.is_file():
-                idx[norm(str(p.relative_to(STOCK_ASSETS)))] = p
-    return idx
+    return idx   # (the old GAME ASSETS fallback when STOCK/files is missing was retired 2026-11-09)
 
 
 def stock_asset(path_n: str) -> Optional[Path]:
@@ -488,6 +483,9 @@ class M2Info:
     error: str = ''
     # lookup-table sizes the .skin batches index into (bad-batch-index lint)
     counts: dict = field(default_factory=dict)
+    # models particle emitters spawn (geometry / recursion model filenames, as written): a model needs them
+    # shipped too, or each spawned particle draws the missing-model cube (HD blood spurts -> Splats/, I-464)
+    spawned_models: List[str] = field(default_factory=list)
 
     def orphan_textures(self) -> List[str]:
         return [name for i, (t, name) in enumerate(self.textures)
@@ -591,7 +589,14 @@ def decode_m2(path: Path) -> M2Info:
                     used.add(t)
         n_par, o_par = arr(0x128)
         par_size = 476 if ver <= 264 else 492
+        spawned = []
         for i in range(n_par):
+            for fo in (0x18, 0x20):                   # geometry_model_filename, recursion_model_filename
+                ln, no = struct.unpack_from('<II', d, o_par + par_size * i + fo)
+                if ln and no + ln <= len(d):
+                    nm = bytes(d[no:no + ln]).split(b'\0')[0].decode('latin-1')
+                    if nm and nm not in spawned:
+                        spawned.append(nm)
             tex = struct.unpack_from('<H', d, o_par + par_size * i + 22)[0]
             if ver <= 264:
                 used.add(tex)
@@ -618,7 +623,8 @@ def decode_m2(path: Path) -> M2Info:
                     counts['bad_seq_bounds2'] = True
                     break
         counts['particle_tex'] = sorted(u for u in used if u not in counts['texlookup'])
-        return M2Info(ver, len(data), sha, n_bones, views, n_par, n_rib, textures, used, counts=counts)
+        return M2Info(ver, len(data), sha, n_bones, views, n_par, n_rib, textures, used, counts=counts,
+                      spawned_models=spawned)
     except (struct.error, ValueError) as e:
         return M2Info(0, len(data), sha, 0, 0, 0, 0, [], set(), error=f'decode: {e}')
 
