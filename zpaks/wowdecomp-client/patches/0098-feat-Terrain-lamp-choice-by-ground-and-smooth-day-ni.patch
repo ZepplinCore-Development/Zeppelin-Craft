@@ -1,0 +1,980 @@
+From 4101c22a08dad4329e691fb3002c778ee9193a95 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Mon, 9 Nov 2026 15:38:37 +0000
+Subject: [PATCH] feat: Terrain lamp choice by ground and smooth day/night
+ lighting (I-475)
+
+Ported from Mado's Azeroth Remastered 2026-11-03 drop (credit: Madominator).
+
+- hdLightsGround 1: a terrain chunk passes 5 x 5 surface points per map chunk
+  and takes its lamps one at a time, each the one that adds the most light
+  where its ground is still dark. The sphere ranking gave every slot to one
+  corner's cluster and left the rest of the chunk black. 0 = old ranking.
+- hdDayNightSmooth 1 (+ HalfLife 6, MaxRate 10, SunBlend 30): one visual clock
+  eases toward the game's time of day; light bands read float time with eased
+  keys; sky models phase-locked to it; sun/moon slerp over the dawn/dusk window;
+  terrain hemisphere ratios eased and refreshed per frame. 0 = native timing.
+- hdFogContinuousFlags 1: lerped fog layers blend their shadow and
+  relative-height features instead of popping at t = 0.5.
+- New HdDayNightMath.h; float time through DayNight, Lights.cpp, HdForever,
+  HdFog, HdTerrain, HdVulkanFog. Mado's extra-lamps, HD::Lamp, Lumen and weather
+  stub hunks left out.
+
+F-219 (iGPU Vulkan): hdTime 6 -> 12 sky snaps in 2 s with smoothing off, eases
+over ~40 s with it on; lights-only view at the Crossroads fires lights more of
+the ground with hdLightsGround 1 (diff 2.41 vs noise 1.06). Details in I-475.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJRbRVMJEBR27BT7o9N
+---
+ .../Gx/CGxDeviceVulkan/hd/HdVulkanFog.cpp     | 10 +--
+ WoW/Source/DB/DBClient/Lights.cpp             | 42 ++----------
+ WoW/Source/WorldClient/DayNight.cpp           | 52 +++++++++------
+ WoW/Source/WorldClient/DayNight.h             |  8 +--
+ WoW/Source/WorldClient/DayNight__DNInfo.h     |  2 +-
+ WoW/Source/WorldClient/HD/HdDayNightMath.h    | 65 +++++++++++++++++++
+ WoW/Source/WorldClient/HD/HdFog.cpp           |  9 +--
+ WoW/Source/WorldClient/HD/HdForever.cpp       | 44 +++++--------
+ WoW/Source/WorldClient/HD/HdForever.h         | 14 ++--
+ WoW/Source/WorldClient/HD/HdGrade.cpp         |  5 +-
+ WoW/Source/WorldClient/HD/HdLights.cpp        | 63 +++++++++++++++++-
+ WoW/Source/WorldClient/HD/HdLights.h          |  6 ++
+ WoW/Source/WorldClient/HD/HdTerrain.cpp       | 27 +++++---
+ WoW/Source/WorldClient/HD/HdTerrain.h         |  3 +-
+ WoW/Source/WorldClient/HD/HdTime.cpp          | 51 +++++++++++++--
+ WoW/Source/WorldClient/HD/HdTime.h            | 10 +++
+ WoW/Source/WorldClient/MapRenderChunk.cpp     | 13 +++-
+ 17 files changed, 303 insertions(+), 121 deletions(-)
+ create mode 100644 WoW/Source/WorldClient/HD/HdDayNightMath.h
+
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanFog.cpp b/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanFog.cpp
+index 18554de3..cc85522c 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanFog.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanFog.cpp
+@@ -17,6 +17,7 @@
+ #include "Engine/Source/Services/Texture.h"
+ #include "Engine/Source/ShaderEffect/ShadowCache.h"
+ #include "WoW/Source/WorldClient/DayNight__DNInfo.h"
++#include "WoW/Source/WorldClient/HD/HdTime.h" // Zeppelin I-475: smooth day/night clock, continuous fog flags
+ #include "WoW/Source/WorldClient/HD/HdForever.h"
+ #include "WoW/Source/WorldClient/HD/HdFog.h"
+ #include "WoW/Source/DB/Rec/LightRec.h"
+@@ -315,7 +316,7 @@ float Clamp(float x,float lo,float hi) {return std::isfinite(x)?std::clamp(x,lo,
+     }
+ 
+     // HD: Forever's fog for one light, clear weather blended to storm like the client's colours.
+-    bool LightFog(const LightRec* light, int32_t time, float storm, HD::ForeverFog& out) {
++    bool LightFog(const LightRec* light, float time, float storm, HD::ForeverFog& out) {
+         if (!HD::ForeverFogAt(light, 0, time, &out)) return false;
+         if (storm > 0.0f) {
+             HD::ForeverFog stormFog;
+@@ -331,7 +332,7 @@ float Clamp(float x,float lo,float hi) {return std::isfinite(x)?std::clamp(x,lo,
+         const DayNight::DNInfo& info = DayNight::g_dnInfo;
+         const TSGrowableArray<const LightRec*>& lights = DayNight::g_areaLights;
+         if (!lights.m_count) return 0.0f;
+-        int32_t time = static_cast<int32_t>(info.m_dayProgression * 2880.0f);
++        float time = HD::DayNightBandTime(info.m_dayProgression * 2880.0f); // Zeppelin I-475 (Mado): float band time
+         float storm = info.m_stormBlend;
+ 
+         bool have = LightFog(lights.m_data[0], time, storm, fog);
+@@ -428,8 +429,9 @@ bool BuildLive() {
+         auto& a=current.r[9+i*5];auto& b=current.r[10+i*5];auto& c=current.r[11+i*5];auto& d=current.r[12+i*5];auto& e=current.r[13+i*5];
+         a={std::pow(l.emissive[0],2.2f)*base,std::pow(l.emissive[1],2.2f)*base,std::pow(l.emissive[2],2.2f)*base,l.density*.0035f*den};
+         b={std::pow(l.diffuse[0],2.2f)*l.intensity*lit,std::pow(l.diffuse[1],2.2f)*l.intensity*lit,std::pow(l.diffuse[2],2.2f)*l.intensity*lit,l.g};
+-        c={l.start,l.strength,l.exponent,(l.flags&1)?1.0f:0};
+-        float rel=(l.flags&2)?dn.m_playerPos.z:0;
++        // Zeppelin I-475 (Mado): hdFogContinuousFlags - lerped layers blend the shadow / relative-height flags
++        c={l.start,l.strength,l.exponent,HD::SmoothFogFeatures()?HD::FogShadowWeight(l):((l.flags&1)?1.0f:0)};
++        float rel=(HD::SmoothFogFeatures()?HD::FogRelativeHeightWeight(l):((l.flags&2)?1.0f:0))*dn.m_playerPos.z;
+         d={l.topRate*.01f,l.topHeight+rel,l.bottomRate*.01f,l.bottomHeight+rel};
+         e={std::pow(l.shadow[0],2.2f)*base,std::pow(l.shadow[1],2.2f)*base,std::pow(l.shadow[2],2.2f)*base,l.shadowMul};
+     }
+diff --git a/WoW/Source/DB/DBClient/Lights.cpp b/WoW/Source/DB/DBClient/Lights.cpp
+index bb20c6b8..809132a8 100644
+--- a/WoW/Source/DB/DBClient/Lights.cpp
++++ b/WoW/Source/DB/DBClient/Lights.cpp
+@@ -1,3 +1,5 @@
++#include "WoW/Source/WorldClient/HD/HdTime.h"
++#include "WoW/Source/WorldClient/HD/HdDayNightMath.h"
+ #include <cstdint>
+ #include "Engine/Source/Tempest/CImVector.h"
+ #include "Engine/Source/Tempest/CMath.h"
+@@ -10,43 +12,13 @@
+ 
+ // VERIFY: 7c5384b3 manual
+ // OFFSET: 0x007EAE70
+-static void GetBandTimeRange(const int32_t* times, int32_t count, int32_t time, int32_t& index, float& t, int32_t& next) {
+-    next = 0;
+-    t = 0.0f;
+-    index = 0;
+-
+-    if (count <= 0) {
+-        return;
+-    }
+-
+-    do {
+-        int32_t start = times[index];
+-        next = (index + 1) % count;
+-        int32_t end = times[next];
+-
+-        if (end > start) {
+-            if (time >= start && time <= end) {
+-                t = static_cast<float>(time - start) / (end - start);
+-                return;
+-            }
+-        } else if (time <= end || time >= start) {
+-            end += 2880;
+-
+-            if (time < start) {
+-                time += 2880;
+-            }
+-
+-            t = static_cast<float>(time - start) / (end - start);
+-            return;
+-        }
+-
+-        index++;
+-    } while (index < count);
++static void GetBandTimeRange(const int32_t* times, int32_t count, float time, int32_t& index, float& t, int32_t& next) {
++    HD::DayNightMath::Range(times,count,time,index,t,next,HD::DayNightSmoothingEnabled());
+ }
+ 
+ // VERIFY: ba90e0db manual
+ // OFFSET: 0x007EB070
+-static CImVector InterpolateIntBand(const LightIntBandRec& rec, int32_t time) {
++static CImVector InterpolateIntBand(const LightIntBandRec& rec, float time) {
+     CImVector color;
+ 
+     if (!rec.m_num) {
+@@ -113,7 +85,7 @@ void InitLights(bool transform) {
+ 
+ // VERIFY: b70039a6 auto
+ // OFFSET: 0x007EBF30
+-CImVector DayNight::LoadLightIntBand(int32_t time, const LightParamsRec* params, int32_t band) {
++CImVector DayNight::LoadLightIntBand(float time, const LightParamsRec* params, int32_t band) {
+     // HD: hdForever / hdForeverLight cvars: Forever's colour, the 3.3.5 one, or a mix of both
+     CImVector forever;
+     float weight = HD::ForeverIntBand(params, band, time, &forever) ? HD::ForeverBandWeight(band) : 0.0f;
+@@ -132,7 +104,7 @@ CImVector DayNight::LoadLightIntBand(int32_t time, const LightParamsRec* params,
+ 
+ // VERIFY: 95c2a7e6 auto
+ // OFFSET: 0x007EAEF0
+-float DayNight::InterpFloatBand(const LightFloatBandRec* rec, int32_t now, int32_t bandIndex) {
++float DayNight::InterpFloatBand(const LightFloatBandRec* rec, float now, int32_t bandIndex) {
+     if (!rec->m_num) {
+         return 0.0f;
+     }
+diff --git a/WoW/Source/WorldClient/DayNight.cpp b/WoW/Source/WorldClient/DayNight.cpp
+index 34005f13..4d0571fc 100644
+--- a/WoW/Source/WorldClient/DayNight.cpp
++++ b/WoW/Source/WorldClient/DayNight.cpp
+@@ -1,3 +1,4 @@
++#include "WoW/Source/WorldClient/HD/HdDayNightMath.h"
+ #include "WoW/Source/WorldClient/DayNight__DNInfo.h"
+ #include <cmath>
+ #include <new>
+@@ -278,7 +279,7 @@ const LightParamsRec* DayNight::GetLightParams(const LightRec* light, int32_t pa
+ 
+ // VERIFY: 731bfb93 auto
+ // OFFSET: 0x007EBF90
+-float DayNight::CalcIndividualColorFromDBRec(int32_t time, const LightParamsRec* params, int32_t band) {
++float DayNight::CalcIndividualColorFromDBRec(float time, const LightParamsRec* params, int32_t band) {
+     LightFloatBandRec rec;
+     g_lightFloatBandDB.GetRecord(band + 6 * HD::RealLightParamsId(params) - 5, &rec); // HD: hdForever cvar (was: params->m_id)
+     return DayNight::InterpFloatBand(&rec, time, band);
+@@ -286,7 +287,7 @@ float DayNight::CalcIndividualColorFromDBRec(int32_t time, const LightParamsRec*
+ 
+ // VERIFY: bab367f3 auto
+ // OFFSET: 0x007EBFF0
+-void DayNight::LoadLightingBands(int32_t time, CurrentLight* light, const LightParamsRec* params) {
++void DayNight::LoadLightingBands(float time, CurrentLight* light, const LightParamsRec* params) {
+     light->m_diffuse = DayNight::LoadLightIntBand(time, params, 0);
+     light->m_ambient = DayNight::LoadLightIntBand(time, params, 1);
+     light->m_skyColors[0] = DayNight::LoadLightIntBand(time, params, 2);
+@@ -448,7 +449,7 @@ float DayNight::CalcFogRate(float fogStart, float fogEnd) {
+ 
+ // VERIFY: 71473e14 auto
+ // OFFSET: 0x007ECD80
+-void DayNight::CalcColors(int32_t time, CurrentLight* light, const LightParamsRec* params) {
++void DayNight::CalcColors(float time, CurrentLight* light, const LightParamsRec* params) {
+     DayNight::LoadLightingBands(time, light, params);
+ 
+     if (light->m_fogEnd < 10.0f) {
+@@ -542,6 +543,12 @@ void DayNight::SyncSkyAnimWithTime(DNOverrideSky* sky, int32_t minutes) {
+         return;
+     }
+ 
++    // HD: phase-lock already loaded, time-driven sky models to the same continuous visual clock.
++    // The ready bit avoids SetBoneSequenceTime's deferred-call allocation path. No sequence is recreated.
++    if(HD::DayNightSmoothingEnabled()&&(sky->m_flags&1)&&(sky->m_model->m_fFlags&1)){
++        sky->m_model->SetBoneSequenceTime(0xFFFFFFFF,HD::DayNightMath::SkyTime(length,DayNight::g_dnInfo.m_dayProgression));
++        sky->m_lastTimeOfDay=uint32_t(minutes);return;
++    }
+     if (abs(minutes - static_cast<int32_t>(sky->m_lastTimeOfDay)) >= 2 && (sky->m_flags & 1)) {
+         float speed = 0.000000011574074f * length;
+         uint32_t time = static_cast<uint32_t>(length * (minutes * 0.00069444446f));
+@@ -1040,14 +1047,14 @@ DayNight::CurrentLight::CurrentLight() {
+ // OFFSET: 0x007EE510
+ void DayNight::BlendAreaLightColors(CurrentLight* dst, const LightRec* light, int32_t underwater) {
+     float progression = DayNight::g_dnInfo.m_dayProgression * 2880.0f;
+-    int32_t time = CMath::fint_(progression - 0.5f);
++    float time = HD::DayNightBandTime(progression, CMath::fint_(progression - 0.5f));
+     const LightParamsRec* params = DayNight::GetLightParams(light, underwater != 0);
+     DayNight::CalcColors(time, dst, params);
+ 
+     if (DayNight::g_dnInfo.m_stormBlend > 0.0f) {
+         CurrentLight storm;
+         progression = DayNight::g_dnInfo.m_dayProgression * 2880.0f;
+-        time = CMath::fint_(progression - 0.5f);
++        time = HD::DayNightBandTime(progression, CMath::fint_(progression - 0.5f));
+         params = DayNight::GetLightParams(light, (underwater != 0) + 2);
+         DayNight::CalcColors(time, &storm, params);
+         DayNight::BlendColors(dst, &storm, DayNight::g_dnInfo.m_stormBlend);
+@@ -1210,12 +1217,10 @@ void DayNight::SetPlanets() {
+     float cosPhi = CMath::cos_(phi);
+     float x = cosPhi * sinTheta;
+     float y = sinTheta * sinPhi;
+-    if (HD::SunFollowsLight() && info.m_dayProgression >= 0.2013889f && info.m_dayProgression <= 0.9236111f) {
+-        // HD: hdSunPath 1, by day (4:50 to 22:10, the client's own sun/moon switch) the sun sits where the
+-        // world light comes from (SetDirection ran just before); at night it stays under the horizon
+-        x = -info.m_light1.m_dir.x;
+-        y = -info.m_light1.m_dir.y;
+-        cosTheta = -info.m_light1.m_dir.z;
++    if (HD::SunFollowsLight()) {
++        const float w=HD::DayNightSmoothingEnabled()?HD::DayNightBlendWeight():((info.m_dayProgression>=.2013889f&&info.m_dayProgression<=.9236111f)?1.f:0.f);
++        const auto dir=HD::DayNightMath::Blend({x,y,cosTheta},{-info.m_light1.m_dir.x,-info.m_light1.m_dir.y,-info.m_light1.m_dir.z},w);
++        x=float(dir.x);y=float(dir.y);cosTheta=float(dir.z);
+     }
+     float scale = 12.0f / sqrtf(x * x + cosTheta * cosTheta + y * y);
+     planets.m_sun.m_position.x = x * scale + info.m_cameraPos.x;
+@@ -1348,11 +1353,15 @@ void DayNight::DNClouds::SetupBumpMap(C3Vector* shadeColor, C3Vector* sunColor,
+     DNInfo& info = DayNight::g_dnInfo;
+     C3Vector light;
+ 
+-    if (info.m_dayProgression < 0.2013889f || info.m_dayProgression > 0.9236111f) {
+-        light = DayNight::g_planets.m_moon.m_position;
+-    } else {
+-        light = DayNight::g_planets.m_sun.m_position;
+-    }
++    if(HD::DayNightSmoothingEnabled()){
++        const float w=HD::DayNightBlendWeight();
++        if(w<=0)light=DayNight::g_planets.m_moon.m_position;
++        else if(w>=1)light=DayNight::g_planets.m_sun.m_position;
++        else{const auto&m=DayNight::g_planets.m_moon.m_position;const auto&s=DayNight::g_planets.m_sun.m_position;const auto&c=info.m_cameraPos;
++            const auto v=HD::DayNightMath::Blend({m.x-c.x,m.y-c.y,m.z-c.z},{s.x-c.x,s.y-c.y,s.z-c.z},w);
++            light=C3Vector(c.x+float(v.x)*12.f,c.y+float(v.y)*12.f,c.z+float(v.z)*12.f);}
++    }else if(info.m_dayProgression<.2013889f||info.m_dayProgression>.9236111f)light=DayNight::g_planets.m_moon.m_position;
++    else light=DayNight::g_planets.m_sun.m_position;
+ 
+     C3Vector dir(light.x - info.m_cameraPos.x, light.y - info.m_cameraPos.y, light.z - info.m_cameraPos.z);
+     C3Vector origin(0.0f, 0.0f, 0.0f);
+@@ -2520,6 +2529,7 @@ void DayNight::DNSky::GenSphere(float sphRadius) {
+ // OFFSET: 0x007F2790
+ void DayNight::LoadMap(int32_t mapId) {
+     DayNight::s_mapId = mapId;
++    HD::ResetDayNight(); // HD: no visual-clock history crosses a world load
+     DayNight::LightLoad(DayNight::g_areaLights, mapId);
+ 
+     DNInfo& info = DayNight::g_dnInfo;
+@@ -2634,19 +2644,19 @@ void DayNight::SetColors() {
+             if (liquid) {
+                 const LightParamsRec* params = g_lightParamsDB.GetRecord(liquid->m_lightID);
+                 float progression = info.m_dayProgression * 2880.0f;
+-                DayNight::CalcColors(CMath::fint_(progression - 0.5f), &info.m_bands, params);
++                DayNight::CalcColors(HD::DayNightBandTime(progression, CMath::fint_(progression - 0.5f)), &info.m_bands, params);
+             }
+         } else {
+             CurrentLight light;
+             float progression = info.m_dayProgression * 2880.0f;
+-            int32_t time = CMath::fint_(progression - 0.5f);
++            float time = HD::DayNightBandTime(progression, CMath::fint_(progression - 0.5f));
+             const LightParamsRec* params = DayNight::GetLightParams(DayNight::g_areaLights.m_data[0], liquidStatus != 0);
+             DayNight::CalcColors(time, &light, params);
+ 
+             if (info.m_stormBlend > 0.0f) {
+                 CurrentLight storm;
+                 progression = info.m_dayProgression * 2880.0f;
+-                time = CMath::fint_(progression - 0.5f);
++                time = HD::DayNightBandTime(progression, CMath::fint_(progression - 0.5f));
+                 params = DayNight::GetLightParams(DayNight::g_areaLights.m_data[0], (liquidStatus != 0) + 2);
+                 DayNight::CalcColors(time, &storm, params);
+                 DayNight::BlendColors(&light, &storm, info.m_stormBlend);
+@@ -2660,7 +2670,7 @@ void DayNight::SetColors() {
+                 info.m_bands = light;
+             } else {
+                 progression = info.m_dayProgression * 2880.0f;
+-                DayNight::CalcColors(CMath::fint_(progression - 0.5f), &info.m_bands, override);
++                DayNight::CalcColors(HD::DayNightBandTime(progression, CMath::fint_(progression - 0.5f)), &info.m_bands, override);
+                 info.m_bands.m_glow = light.m_glow;
+                 info.m_bands.m_waterShallowAlpha = light.m_waterShallowAlpha;
+                 info.m_bands.m_cloudTypeId = light.m_cloudTypeId;
+@@ -2837,7 +2847,7 @@ void DayNight::UpdateLighting() {
+         storm = 1.0f;
+     }
+ 
+-    info.m_stormBlend = storm;
++    info.m_stormBlend = storm; // HD: native weather, no added temporal filter
+     DayNight::SetColors();
+     DayNight::SetDirection();
+     DayNight::SetPlanets();
+diff --git a/WoW/Source/WorldClient/DayNight.h b/WoW/Source/WorldClient/DayNight.h
+index 3cb517ea..f7e55481 100644
+--- a/WoW/Source/WorldClient/DayNight.h
++++ b/WoW/Source/WorldClient/DayNight.h
+@@ -235,11 +235,11 @@ struct DNStars {
+ }
+ 
+ namespace DayNight {
+-    float InterpFloatBand(const LightFloatBandRec* rec, int32_t now, int32_t bandIndex);
+-    float CalcIndividualColorFromDBRec(int32_t time, const LightParamsRec* params, int32_t band);
+-    void LoadLightingBands(int32_t time, CurrentLight* light, const LightParamsRec* params);
++    float InterpFloatBand(const LightFloatBandRec* rec, float now, int32_t bandIndex);
++    float CalcIndividualColorFromDBRec(float time, const LightParamsRec* params, int32_t band);
++    void LoadLightingBands(float time, CurrentLight* light, const LightParamsRec* params);
+     float CalcFogRate(float fogStart, float fogEnd);
+-    void CalcColors(int32_t time, CurrentLight* light, const LightParamsRec* params);
++    void CalcColors(float time, CurrentLight* light, const LightParamsRec* params);
+     void BlendColors(CurrentLight* dst, const CurrentLight* src, float t);
+     const LightParamsRec* GetLightParams(const LightRec* light, int32_t param);
+     void SetLightColors();
+diff --git a/WoW/Source/WorldClient/DayNight__DNInfo.h b/WoW/Source/WorldClient/DayNight__DNInfo.h
+index de7f99e3..b75a5f6c 100644
+--- a/WoW/Source/WorldClient/DayNight__DNInfo.h
++++ b/WoW/Source/WorldClient/DayNight__DNInfo.h
+@@ -86,7 +86,7 @@ struct DNInfo {
+ extern DNInfo g_dnInfo;
+ 
+ DNInfo* GetInfo();
+-CImVector LoadLightIntBand(int32_t time, const LightParamsRec* params, int32_t band);
++CImVector LoadLightIntBand(float time, const LightParamsRec* params, int32_t band);
+ void SetFlashColor(CImVector color, float blend);
+ }
+ 
+diff --git a/WoW/Source/WorldClient/HD/HdDayNightMath.h b/WoW/Source/WorldClient/HD/HdDayNightMath.h
+new file mode 100644
+index 00000000..23d6b5a0
+--- /dev/null
++++ b/WoW/Source/WorldClient/HD/HdDayNightMath.h
+@@ -0,0 +1,65 @@
++// HD: pure, allocation-free time-of-day interpolation. Native weather is never filtered here.
++#pragma once
++#include <algorithm>
++#include <cmath>
++#include <cstdint>
++namespace HD::DayNightMath {
++constexpr double Day=2880.0;
++inline double Wrap(double x,double period=1.0){return x-std::floor(x/period)*period;}
++inline double Shortest(double d){d-=std::floor(d+.5);return d==-.5?.5:d;}
++inline float Ease(float t){t=std::clamp(t,0.f,1.f);return t*t*(3.f-2.f*t);}
++inline float AmbientRatio(float sky,float hemisphere){
++ if(!std::isfinite(sky)||!std::isfinite(hemisphere))return 1.f;
++ const float raw=std::clamp(hemisphere/std::max(sky,.001f),0.f,4.f);
++ return 1.f+(raw-1.f)*Ease(sky*(255.f/2.f));
++}
++inline uint32_t SkyTime(uint32_t length,float phase){
++ if(!length||!std::isfinite(phase))return 0;
++ return std::min(uint32_t(double(length)*Wrap(phase)),length-1);
++}
++struct Clock {
++ double phase=0,target=0,lastRaw=0;uint32_t tick=0;int32_t map=0;bool valid=false;
++ void Reset(){valid=false;}
++ float Update(float raw,uint32_t now,int32_t mapId,float halfLife,float minutesPerSecond){
++  if(!std::isfinite(raw))return valid?float(Wrap(phase)):0.f;
++  if(!valid||map!=mapId||!std::isfinite(halfLife)||halfLife<=0){phase=target=lastRaw=Wrap(raw);tick=now;map=mapId;valid=true;return halfLife>0?float(phase):raw;}
++  const double wrapped=Wrap(raw);target+=Shortest(wrapped-lastRaw);lastRaw=wrapped;
++  uint32_t elapsed=now-tick;tick=now;
++  if(elapsed>60000)return float(Wrap(phase));
++  const double dt=std::min(elapsed,250u)*.001;
++  double advance=(target-phase)*(-std::expm1(-.6931471805599453094*dt/halfLife));
++  const double rate=std::isfinite(minutesPerSecond)?std::clamp(double(minutesPerSecond),.1,120.):10.;
++  const double limit=dt*rate/1440.;phase+=std::clamp(advance,-limit,limit);
++  float result=float(Wrap(phase));return result>=1.f?std::nextafter(1.f,0.f):result;
++ }
++};
++// Retains the original interval search in diagnostic mode. Fractions and eased endpoints in smooth mode.
++inline void Range(const int32_t* times,int32_t count,float time,int32_t& index,float& t,int32_t& next,bool smooth){
++ index=next=0;t=0;if(!times||count<=0||!std::isfinite(time))return;
++ if(count==1)return;
++ if(smooth)time=float(Wrap(time,Day));
++ do{int32_t start=times[index];next=(index+1)%count;int32_t end=times[next];
++  if(end>start){if(time>=start&&time<=end){t=(time-start)/(end-start);if(smooth)t=Ease(t);return;}}
++  else if(time<=end||time>=start){end+=2880;if(time<start)time+=2880;t=(time-start)/(end-start);if(smooth)t=Ease(t);return;}
++  ++index;
++ }while(index<count);
++ index=next=0;t=0;
++}
++inline float DayWeight(float phase,float widthMinutes){
++ const float m=float(Wrap(phase))*1440.f,w=std::clamp(widthMinutes,1.f,120.f);
++ return Ease((m-(290.f-w*.5f))/w)*(1.f-Ease((m-(1330.f-w*.5f))/w));
++}
++struct Direction {double x,y,z;};
++inline double Dot(Direction a,Direction b){return a.x*b.x+a.y*b.y+a.z*b.z;}
++inline Direction Normalize(Direction v){double n=std::sqrt(Dot(v,v));return n>1e-12?Direction{v.x/n,v.y/n,v.z/n}:Direction{0,0,1};}
++inline Direction Blend(Direction from,Direction to,float weight){
++ if(weight<=0)return from;if(weight>=1)return to;
++ Direction a=Normalize(from),b=Normalize(to);double d=std::clamp(Dot(a,b),-1.,1.);
++ if(d>.9995)return Normalize({a.x+(b.x-a.x)*weight,a.y+(b.y-a.y)*weight,a.z+(b.z-a.z)*weight});
++ Direction tangent{b.x-a.x*d,b.y-a.y*d,b.z-a.z*d};double n=std::sqrt(Dot(tangent,tangent));
++ if(n<1e-8){tangent=std::abs(a.z)<.9?Direction{-a.y,a.x,0}:Direction{0,-a.z,a.y};tangent=Normalize(tangent);}
++ else tangent={tangent.x/n,tangent.y/n,tangent.z/n};
++ const double angle=std::acos(d)*weight,c=std::cos(angle),s=std::sin(angle);
++ return {a.x*c+tangent.x*s,a.y*c+tangent.y*s,a.z*c+tangent.z*s};
++}
++}
+diff --git a/WoW/Source/WorldClient/HD/HdFog.cpp b/WoW/Source/WorldClient/HD/HdFog.cpp
+index 7dd700a8..72831b30 100644
+--- a/WoW/Source/WorldClient/HD/HdFog.cpp
++++ b/WoW/Source/WorldClient/HD/HdFog.cpp
+@@ -1,3 +1,4 @@
++#include "WoW/Source/WorldClient/HD/HdTime.h"
+ #include "WoW/Source/WorldClient/HD/HdFog.h"
+ #include <cmath>
+ #include <cstdio>
+@@ -460,7 +461,7 @@ float4 main(float2 vpos : VPOS) : COLOR0 {
+     }
+ 
+     // HD: Forever's fog for one light, clear weather blended to storm like the client's colours.
+-    bool LightFog(const LightRec* light, int32_t time, float storm, HD::ForeverFog& out) {
++    bool LightFog(const LightRec* light, float time, float storm, HD::ForeverFog& out) {
+         if (!HD::ForeverFogAt(light, 0, time, &out)) return false;
+         if (storm > 0.0f) {
+             HD::ForeverFog stormFog;
+@@ -476,7 +477,7 @@ float4 main(float2 vpos : VPOS) : COLOR0 {
+         const DayNight::DNInfo& info = DayNight::g_dnInfo;
+         const TSGrowableArray<const LightRec*>& lights = DayNight::g_areaLights;
+         if (!lights.m_count) return 0.0f;
+-        int32_t time = static_cast<int32_t>(info.m_dayProgression * 2880.0f);
++        float time = HD::DayNightBandTime(info.m_dayProgression * 2880.0f);
+         float storm = info.m_stormBlend;
+ 
+         bool have = LightFog(lights.m_data[0], time, storm, fog);
+@@ -805,8 +806,8 @@ void HD::FogEndWorld() {
+         r[3] = l.density * kFogDensityScale * density;
+         r[7] = l.g;
+         r[8] = l.start; r[9] = l.strength; r[10] = l.exponent;
+-        r[11] = (l.flags & 1) ? 1.0f : 0.0f; // sun shadow: shadow maps and the sun being down
+-        float rel = (l.flags & 2) ? playerZ : 0.0f;
++        r[11] = HD::SmoothFogFeatures()?HD::FogShadowWeight(l):((l.flags & 1)?1.0f:0.0f); // sun shadow: shadow maps and the sun being down
++        float rel = (HD::SmoothFogFeatures()?HD::FogRelativeHeightWeight(l):((l.flags & 2)?1.0f:0.0f))*playerZ;
+         r[12] = l.topRate * 0.01f; r[13] = l.topHeight + rel;
+         r[14] = l.bottomRate * 0.01f; r[15] = l.bottomHeight + rel;
+         r[19] = l.shadowMul;
+diff --git a/WoW/Source/WorldClient/HD/HdForever.cpp b/WoW/Source/WorldClient/HD/HdForever.cpp
+index db050e40..e6df5ba4 100644
+--- a/WoW/Source/WorldClient/HD/HdForever.cpp
++++ b/WoW/Source/WorldClient/HD/HdForever.cpp
+@@ -1,3 +1,5 @@
++#include "WoW/Source/WorldClient/HD/HdTime.h"
++#include "WoW/Source/WorldClient/HD/HdDayNightMath.h"
+ #include "WoW/Source/WorldClient/HD/HdForever.h"
+ #include <cstdio>
+ #include <cstdlib>
+@@ -222,32 +224,12 @@ namespace {
+     }
+ 
+     // Same search as the client's GetBandTimeRange (Lights.cpp), with up to 32 keys.
+-    void BandTimeRange(const int32_t* times, int32_t count, int32_t time, int32_t& index, float& t, int32_t& next) {
+-        next = 0;
+-        t = 0.0f;
+-        index = 0;
+-        if (count <= 0) return;
+-        do {
+-            int32_t start = times[index];
+-            next = (index + 1) % count;
+-            int32_t end = times[next];
+-            if (end > start) {
+-                if (time >= start && time <= end) {
+-                    t = static_cast<float>(time - start) / (end - start);
+-                    return;
+-                }
+-            } else if (time <= end || time >= start) {
+-                end += 2880;
+-                if (time < start) time += 2880;
+-                t = static_cast<float>(time - start) / (end - start);
+-                return;
+-            }
+-            index++;
+-        } while (index < count);
+-    }
++    void BandTimeRange(const int32_t* times, int32_t count, float time, int32_t& index, float& t, int32_t& next) {
++    HD::DayNightMath::Range(times,count,time,index,t,next,HD::DayNightSmoothingEnabled());
++}
+ 
+     // A band's colour at this time (0..1), blended between its two time keys like ForeverIntBand. False when empty.
+-    bool BandColorAt(const Band& b, int32_t time, float* out) {
++    bool BandColorAt(const Band& b, float time, float* out) {
+         if (!b.count) return false;
+         int32_t index;
+         float t;
+@@ -313,7 +295,7 @@ int32_t HD::RealLightParamsId(const LightParamsRec* params) {
+     return record ? record->realId : params->m_id;
+ }
+ 
+-bool HD::ForeverIntBand(const LightParamsRec* params, int32_t band, int32_t time, CImVector* color) {
++bool HD::ForeverIntBand(const LightParamsRec* params, int32_t band, float time, CImVector* color) {
+     const HdRecord* record = FindRecord(params);
+     if (!record || band < 0 || band >= kBands) return false;
+     const Band& b = record->setting->bands[band];
+@@ -342,7 +324,7 @@ float HD::ForeverBandWeight(int32_t band) {
+     return weight < 0.0f ? 0.0f : (weight > 1.0f ? 1.0f : weight);
+ }
+ 
+-bool HD::ForeverAmbientsAt(const LightRec* light, int32_t slot, int32_t time, float* sky, float* horizon, float* ground) {
++bool HD::ForeverAmbientsAt(const LightRec* light, int32_t slot, float time, float* sky, float* horizon, float* ground) {
+     RegisterCVars();
+     if (!s_enabled || !s_enabled->m_intValue || !light || slot < 0 || slot > 7) return false;
+     if (!s_triedLoad) Load();
+@@ -361,7 +343,7 @@ bool HD::ForeverAmbientsAt(const LightRec* light, int32_t slot, int32_t time, fl
+     return true;
+ }
+ 
+-bool HD::ForeverFogAt(const LightRec* light, int32_t slot, int32_t time, ForeverFog* out) {
++bool HD::ForeverFogAt(const LightRec* light, int32_t slot, float time, ForeverFog* out) {
+     RegisterCVars();
+     if (!s_triedLoad) Load();
+     if (!light || slot < 0 || slot > 7) return false;
+@@ -405,6 +387,12 @@ void HD::LerpFogLayer(ForeverFogLayer& a, const ForeverFogLayer& b, float t) {
+         a.density = density;
+         return;
+     }
++    // HD: flags remain discrete metadata, but shader-visible shadow and height features blend continuously.
++    const float sunA=FogShadowWeight(a),sunB=FogShadowWeight(b);
++    const float relA=FogRelativeHeightWeight(a),relB=FogRelativeHeightWeight(b);
++    a.shadowWeight=sunA+(sunB-sunA)*t;
++    a.relativeHeightWeight=relA+(relB-relA)*t;
++    a.featureWeightsValid=true;
+     if (t >= 0.5f) a.flags = b.flags;
+     for (int32_t c = 0; c < 3; c++) {
+         a.diffuse[c] += (b.diffuse[c] - a.diffuse[c]) * t;
+@@ -424,7 +412,7 @@ void HD::LerpFogLayer(ForeverFogLayer& a, const ForeverFogLayer& b, float t) {
+     a.exponent += (b.exponent - a.exponent) * t;
+ }
+ 
+-bool HD::ForeverGradingAt(const LightRec* light, int32_t slot, int32_t time, int32_t* lutA, int32_t* lutB, float* t) {
++bool HD::ForeverGradingAt(const LightRec* light, int32_t slot, float time, int32_t* lutA, int32_t* lutB, float* t) {
+     RegisterCVars();
+     if (!s_triedLoad) Load();
+     if (!light || slot < 0 || slot > 7) return false;
+diff --git a/WoW/Source/WorldClient/HD/HdForever.h b/WoW/Source/WorldClient/HD/HdForever.h
+index fd62fcde..0352449e 100644
+--- a/WoW/Source/WorldClient/HD/HdForever.h
++++ b/WoW/Source/WorldClient/HD/HdForever.h
+@@ -38,7 +38,7 @@ namespace HD {
+     int32_t RealLightParamsId(const LightParamsRec* params);
+ 
+     // True (and *color set) when this band comes from Forever for this record.
+-    bool ForeverIntBand(const LightParamsRec* params, int32_t band, int32_t time, CImVector* color);
++    bool ForeverIntBand(const LightParamsRec* params, int32_t band, float time, CImVector* color);
+ 
+     // How much of Forever's colour to use for this band (0 = 3.3.5 colour, 1 = Forever's): hdForeverLight for
+     // the world light bands (0 sun, 1 ambient), 1 for the others.
+@@ -48,7 +48,7 @@ namespace HD {
+     // shader gets them: sky = LightData AmbientColor, horizon = HorizonAmbientColor, ground = GroundAmbientColor,
+     // blended between Forever's time keys. A horizon or ground colour Forever leaves black is the sky colour.
+     // False when hdForever is 0 or Forever has no setting for this light (sky/horizon/ground untouched).
+-    bool ForeverAmbientsAt(const LightRec* light, int32_t slot, int32_t time, float* sky, float* horizon, float* ground);
++    bool ForeverAmbientsAt(const LightRec* light, int32_t slot, float time, float* sky, float* horizon, float* ground);
+ 
+     // One Forever fog layer (LightDataGlobalVolumeFog), as Forever's global fog shader reads it (GlobalFogParams).
+     // Only the layers the Forever client draws (flag 8) are in the file. Colours 0..1, values unscaled.
+@@ -66,8 +66,14 @@ namespace HD {
+         float intensity;          // sun scatter strength (column 14)
+         float g;                  // phase: 0 = even, 0.9 = strongly toward the sun (column 15)
+         float strength, exponent; // denser with distance: 1 + strength * (distance share)^exponent (columns 25, 26)
++        // HD: internal interpolation metadata only; never serialized or read as client/x86 offsets.
++        float shadowWeight=0.0f, relativeHeightWeight=0.0f;
++        bool featureWeightsValid=false;
+     };
+ 
++    inline float FogShadowWeight(const ForeverFogLayer& l) {return l.featureWeightsValid?l.shadowWeight:((l.flags&1)?1.0f:0.0f);}
++    inline float FogRelativeHeightWeight(const ForeverFogLayer& l) {return l.featureWeightsValid?l.relativeHeightWeight:((l.flags&2)?1.0f:0.0f);}
++
+     // Blend two fog layers (t = 0 keeps a, 1 gives b). A missing layer (flags 0) takes the other's colours,
+     // so it only fades in by density.
+     void LerpFogLayer(ForeverFogLayer& a, const ForeverFogLayer& b, float t);
+@@ -80,12 +86,12 @@ namespace HD {
+ 
+     // Forever's fog for this light and slot at this time (0-2880 half-minutes), interpolated between
+     // Forever's time keys. False when Forever has no fog for this light (TBC, WotLK, Turtle lights).
+-    bool ForeverFogAt(const LightRec* light, int32_t slot, int32_t time, ForeverFog* out);
++    bool ForeverFogAt(const LightRec* light, int32_t slot, float time, ForeverFog* out);
+ 
+     // Forever's colour grading for this light and slot at this time (0-2880 half-minutes): the LUTs of the two
+     // time keys around it (forever_data\grading\<lut>.blp) and how far between them (0 = lutA, 1 = lutB).
+     // False when Forever has no grading for this light. Data: forever_data\hd_forever_grading.txt.
+-    bool ForeverGradingAt(const LightRec* light, int32_t slot, int32_t time, int32_t* lutA, int32_t* lutB, float* t);
++    bool ForeverGradingAt(const LightRec* light, int32_t slot, float time, int32_t* lutA, int32_t* lutB, float* t);
+ }
+ 
+ #endif
+diff --git a/WoW/Source/WorldClient/HD/HdGrade.cpp b/WoW/Source/WorldClient/HD/HdGrade.cpp
+index f690e4cf..52029c33 100644
+--- a/WoW/Source/WorldClient/HD/HdGrade.cpp
++++ b/WoW/Source/WorldClient/HD/HdGrade.cpp
+@@ -1,3 +1,4 @@
++#include "WoW/Source/WorldClient/HD/HdTime.h"
+ #include "WoW/Source/WorldClient/HD/HdGrade.h"
+ #include <cmath>
+ #include <cstdio>
+@@ -223,7 +224,7 @@ float4 main(float2 vpos : VPOS) : COLOR0 {
+     };
+ 
+     // One light's grading (clear weather blended to storm), as weights. No Forever grading = identity (0).
+-    void AddLight(LutWeights& luts, const LightRec* light, int32_t time, float storm, float weight) {
++    void AddLight(LutWeights& luts, const LightRec* light, float time, float storm, float weight) {
+         for (int32_t pass = 0; pass < 2; pass++) {
+             float w = weight * (pass == 0 ? 1.0f - storm : storm);
+             if (w <= 0.0f) continue;
+@@ -244,7 +245,7 @@ float4 main(float2 vpos : VPOS) : COLOR0 {
+         const DayNight::DNInfo& info = DayNight::g_dnInfo;
+         const TSGrowableArray<const LightRec*>& lights = DayNight::g_areaLights;
+         if (!lights.m_count) return;
+-        int32_t time = static_cast<int32_t>(info.m_dayProgression * 2880.0f);
++        float time = HD::DayNightBandTime(info.m_dayProgression * 2880.0f);
+         float storm = Clamp(info.m_stormBlend, 0.0f, 1.0f);
+         AddLight(luts, lights.m_data[0], time, storm, 1.0f);
+ 
+diff --git a/WoW/Source/WorldClient/HD/HdLights.cpp b/WoW/Source/WorldClient/HD/HdLights.cpp
+index aa9b06ee..77119c98 100644
+--- a/WoW/Source/WorldClient/HD/HdLights.cpp
++++ b/WoW/Source/WorldClient/HD/HdLights.cpp
+@@ -43,6 +43,7 @@ namespace {
+ 
+     CVar* s_mode = nullptr;
+     CVar* s_catalog = nullptr;
++    CVar* s_ground = nullptr; // Zeppelin I-475: hdLightsGround
+     CVar* s_radius = nullptr;
+     CVar* s_info = nullptr;
+ 
+@@ -70,6 +71,7 @@ namespace {
+         if (registered) return;
+         registered = true;
+         s_mode = CVar::Register("hdLights", "HD: 1 = lamps and fires light the ground per pixel (WoW Forever), 2 = light path with no light (must equal 0), 3 = test view (lights only), 0 = 3.3.5 per-vertex lights", 1, "1", nullptr, CATEGORY_GRAPHICS, false, nullptr, false);
++        s_ground = CVar::Register("hdLightsGround", "HD: 1 = terrain takes the lamps that light most of its still-dark ground, 0 = the strongest at its bounding sphere", 1, "1", nullptr, CATEGORY_GRAPHICS, false, nullptr, false); // Zeppelin I-475
+         s_catalog = CVar::Register("hdLampCatalog", "HD: 1 = lamps, torches, fires and candles with no light of their own light the world (Zeppelin\\LampCatalog.txt), 0 = only the models' own lights", 1, "1", nullptr, CATEGORY_GRAPHICS, false, nullptr, false);
+         s_radius = CVar::Register("hdLightsRadius", "HD: yards where a lamp's light ends, 0 = from its colour", 1, "0", nullptr, CATEGORY_GRAPHICS, false, nullptr, false);
+         s_info = CVar::Register("hdLightsInfo", "HD: hdLights status (read only)", 0x80, "no light yet", nullptr, CATEGORY_GRAPHICS, false, nullptr, false);
+@@ -320,6 +322,10 @@ int32_t HD::LightsMode() {
+ }
+ 
+ int32_t HD::LightsForSphere(CM2Scene* scene, const C3Vector& camera, const CAaSphere& sphere, float* out) {
++    return HD::LightsForGround(scene, camera, sphere, nullptr, 0, out);
++}
++
++int32_t HD::LightsForGround(CM2Scene* scene, const C3Vector& camera, const CAaSphere& sphere, const C3Vector* ground, int32_t groundCount, float* out) {
+     RegisterCVars();
+     if (!scene) return 0;
+     if (scene != s_frameScene || scene->m_frameStamp != s_frameStamp) {
+@@ -329,11 +335,64 @@ int32_t HD::LightsForSphere(CM2Scene* scene, const C3Vector& camera, const CAaSp
+         ShowInfo(camera);
+     }
+ 
+-    // the strongest lights at the sphere's nearest point (brightest first)
+     int32_t picked[kLightsMax];
+     float score[kLightsMax];
+     int32_t count = 0;
+-    for (size_t i = 0; i < s_frame.size(); i++) {
++    const bool byGround = ground && groundCount > 0 && (!s_ground || s_ground->m_intValue != 0);
++    if (byGround) {
++        // Zeppelin I-475 (Mado): the ground's lights one at a time, each the light that adds the most where the ground
++        // is still dark (square root of the light at each point: a point already lit gains little). Ranking by the
++        // sphere gave every slot to one corner's cluster of lamps and left the rest of the chunk black.
++        const int32_t kMaxGround = 64, kMaxCandidates = 48;
++        if (groundCount > kMaxGround) groundCount = kMaxGround;
++        static float gain[kMaxCandidates][kMaxGround];
++        int32_t candidate[kMaxCandidates];
++        int32_t candidates = 0;
++        for (size_t i = 0; i < s_frame.size() && candidates < kMaxCandidates; i++) {
++            const FrameLight& l = s_frame[i];
++            float dx = l.pos.x - sphere.c.x, dy = l.pos.y - sphere.c.y, dz = l.pos.z - sphere.c.z;
++            float reach = l.radius + sphere.r;
++            if (dx * dx + dy * dy + dz * dz >= reach * reach) continue;
++            float any = 0.0f;
++            for (int32_t p = 0; p < groundCount; p++) {
++                float gx = l.pos.x - ground[p].x, gy = l.pos.y - ground[p].y, gz = l.pos.z - ground[p].z;
++                float d = sqrtf(gx * gx + gy * gy + gz * gz);
++                float v = 0.0f;
++                if (d < l.radius) {
++                    float cut = (l.radius - d) / l.fade;
++                    if (cut > 1.0f) cut = 1.0f;
++                    if (d < 1.0f) d = 1.0f;
++                    v = l.strength * cut / (0.7f * d + 0.03f * d * d);
++                }
++                gain[candidates][p] = v;
++                any += v;
++            }
++            if (any > 0.0f) candidate[candidates++] = static_cast<int32_t>(i);
++        }
++        float lit[kMaxGround];
++        for (int32_t p = 0; p < groundCount; p++) lit[p] = 0.0f;
++        bool used[kMaxCandidates] = {};
++        while (count < kLightsMax) {
++            int32_t best = -1;
++            float bestGain = 0.0f;
++            for (int32_t k = 0; k < candidates; k++) {
++                if (used[k]) continue;
++                float g = 0.0f;
++                for (int32_t p = 0; p < groundCount; p++) {
++                    if (gain[k][p] > 0.0f) g += sqrtf(lit[p] + gain[k][p]) - sqrtf(lit[p]);
++                }
++                if (g > bestGain) { bestGain = g; best = k; }
++            }
++            if (best < 0) break;
++            used[best] = true;
++            for (int32_t p = 0; p < groundCount; p++) lit[p] += gain[best][p];
++            score[count] = bestGain;
++            picked[count++] = candidate[best];
++        }
++    }
++
++    // the strongest lights at the sphere's nearest point (brightest first)
++    for (size_t i = 0; i < s_frame.size() && !byGround; i++) {
+         const FrameLight& l = s_frame[i];
+         float dx = l.pos.x - sphere.c.x;
+         float dy = l.pos.y - sphere.c.y;
+diff --git a/WoW/Source/WorldClient/HD/HdLights.h b/WoW/Source/WorldClient/HD/HdLights.h
+index 452ac5a4..149f3866 100644
+--- a/WoW/Source/WorldClient/HD/HdLights.h
++++ b/WoW/Source/WorldClient/HD/HdLights.h
+@@ -36,6 +36,12 @@ namespace HD {
+     // `camera`. Returns how many. The frame's lights are gathered from `scene` the first time it is called in a frame.
+     int32_t LightsForSphere(CM2Scene* scene, const C3Vector& camera, const CAaSphere& sphere, float* out);
+ 
++    // Zeppelin I-475 (Mado's 2026-11-03 drop): the same for a piece of ground. `ground` holds `groundCount` points of
++    // its surface (world); lights are taken one at a time, each the one that adds the most light where that ground is
++    // still dark (the sphere only bounds the search: a chunk's sphere also holds what stands on it). hdLightsGround 0 =
++    // the sphere ranking above.
++    int32_t LightsForGround(CM2Scene* scene, const C3Vector& camera, const CAaSphere& sphere, const C3Vector* ground, int32_t groundCount, float* out);
++
+     // A model's light leaves its scene (detached or freed): forget its last animated state.
+     void LightsForget(const CM2Light* light);
+ 
+diff --git a/WoW/Source/WorldClient/HD/HdTerrain.cpp b/WoW/Source/WorldClient/HD/HdTerrain.cpp
+index 0132e031..8f145970 100644
+--- a/WoW/Source/WorldClient/HD/HdTerrain.cpp
++++ b/WoW/Source/WorldClient/HD/HdTerrain.cpp
+@@ -1,3 +1,5 @@
++#include "WoW/Source/WorldClient/HD/HdDayNightMath.h"
++#include "WoW/Source/WorldClient/HD/HdTime.h"
+ #include "WoW/Source/WorldClient/HD/HdTerrain.h"
+ #include <atomic>
+ #include <cmath>
+@@ -653,7 +655,7 @@ void main(
+     }
+ 
+     // Forever's sky, horizon and ground ambient for one light: clear weather blended to storm like hdFog does.
+-    bool LightAmbients(const LightRec* light, int32_t time, float storm, float (*amb)[3]) {
++    bool LightAmbients(const LightRec* light, float time, float storm, float (*amb)[3]) {
+         if (!HD::ForeverAmbientsAt(light, 0, time, amb[0], amb[1], amb[2])) return false;
+         float stormAmb[3][3];
+         if (storm > 0.0f && HD::ForeverAmbientsAt(light, 2, time, stormAmb[0], stormAmb[1], stormAmb[2])) {
+@@ -673,7 +675,7 @@ void main(
+         const DayNight::DNInfo& info = DayNight::g_dnInfo;
+         const TSGrowableArray<const LightRec*>& lights = DayNight::g_areaLights;
+         if (lights.m_count) {
+-            int32_t time = static_cast<int32_t>(info.m_dayProgression * 2880.0f);
++            float time = HD::DayNightBandTime(info.m_dayProgression * 2880.0f);
+             float storm = info.m_stormBlend;
+             float none[3][3] = { { 1.0f, 1.0f, 1.0f }, { 1.0f, 1.0f, 1.0f }, { 1.0f, 1.0f, 1.0f } };
+             if (!LightAmbients(lights.m_data[0], time, storm, amb)) memcpy(amb, none, sizeof(amb));
+@@ -717,21 +719,26 @@ void main(
+         }
+         for (int32_t c = 0; c < 3; c++) {
+             // a channel Forever leaves at 0 in the sky colour has no ratio: keep the sky's (1)
+-            horizon[c] = amb[0][c] > 0.001f ? Clamp(amb[1][c] / amb[0][c], 0.0f, 4.0f) : 1.0f;
+-            ground[c] = amb[0][c] > 0.001f ? Clamp(amb[2][c] / amb[0][c], 0.0f, 4.0f) : 1.0f;
++            if(HD::DayNightSmoothingEnabled()){
++                horizon[c]=HD::DayNightMath::AmbientRatio(amb[0][c],amb[1][c]);ground[c]=HD::DayNightMath::AmbientRatio(amb[0][c],amb[2][c]);
++            }else{
++                horizon[c] = amb[0][c] > 0.001f ? Clamp(amb[1][c] / amb[0][c], 0.0f, 4.0f) : 1.0f;
++                ground[c] = amb[0][c] > 0.001f ? Clamp(amb[2][c] / amb[0][c], 0.0f, 4.0f) : 1.0f;
++            }
+         }
+     }
+ 
+-    // HD: the light walk is per frame, not per chunk or per building batch: redo it at most every 50 ms
++    // HD: the light walk is per frame, not per chunk or per building batch: redo it once per visual frame in smooth mode (50 ms in diagnostic mode)
+     // (shared by the terrain and the buildings, HdMapObj.cpp)
+     ULONGLONG s_hemiTime = 0;
++    uint64_t s_hemiFrame=~uint64_t(0);
+     float s_horizonRatio[3] = { 1.0f, 1.0f, 1.0f };
+     float s_groundRatio[3] = { 1.0f, 1.0f, 1.0f };
+ 
+     void RefreshHemisphere() {
+-        ULONGLONG now = GetTickCount64();
+-        if (s_hemiTime && now - s_hemiTime < 50) return;
+-        s_hemiTime = now;
++        if(HD::DayNightSmoothingEnabled()){
++            const uint64_t frame=HD::DayNightFrameSerial();if(s_hemiFrame==frame)return;s_hemiFrame=frame;
++        }else{ULONGLONG now=GetTickCount64();if(s_hemiTime&&now-s_hemiTime<50)return;s_hemiTime=now;}
+         int32_t hemi = s_hemi ? s_hemi->m_intValue : 1;
+         if (hemi == 2) return; // HD test: keep the last ratios
+         CurrentHemisphere(s_horizonRatio, s_groundRatio);
+@@ -902,7 +909,7 @@ void HD::TerrainShader(CGxShader* shader, int32_t kind, int32_t permutation) {
+     ShowState(state);
+ }
+ 
+-void HD::TerrainVertexConstants(const CAaSphere* sphere, CM2Scene* scene, const C3Vector* camera) {
++void HD::TerrainVertexConstants(const CAaSphere* sphere, CM2Scene* scene, const C3Vector* camera, const C3Vector* ground, int32_t groundCount) {
+     RegisterCVars();
+     if (!g_theGxDevicePtr) return;
+     RefreshHemisphere(); // HD: shared with the buildings (HD::TerrainHemisphere)
+@@ -936,7 +943,7 @@ void HD::TerrainVertexConstants(const CAaSphere* sphere, CM2Scene* scene, const
+ 
+     // HD: pixel c16 = (Forever lighting, test view, point light count, lights test view), c17.. = the lights
+     float pixel[4 + 16 * HD::kLightsMax];
+-    int32_t count = perPixel ? HD::LightsForSphere(scene, *camera, *sphere, pixel + 4) : 0;
++    int32_t count = perPixel ? HD::LightsForGround(scene, *camera, *sphere, ground, groundCount, pixel + 4) : 0; // Zeppelin I-475
+     pixel[0] = constants[2];
+     pixel[1] = constants[3];
+     pixel[2] = static_cast<float>(count);
+diff --git a/WoW/Source/WorldClient/HD/HdTerrain.h b/WoW/Source/WorldClient/HD/HdTerrain.h
+index 2b802e0d..902bc119 100644
+--- a/WoW/Source/WorldClient/HD/HdTerrain.h
++++ b/WoW/Source/WorldClient/HD/HdTerrain.h
+@@ -41,7 +41,8 @@ namespace HD {
+     // Sets vertex constants c49..c53 and pixel constants c16.. for our shaders (called after the client's per-chunk
+     // terrain constants). HD: hdLights picks the point lights for the chunk's sphere from the scene's lights, with
+     // positions relative to camera (CWorldScene::s_activeWorldView).
+-    void TerrainVertexConstants(const CAaSphere* sphere, CM2Scene* scene, const C3Vector* camera);
++    // `ground` (optional, Zeppelin I-475): points of the chunk's surface, so the lights are the ones that reach its ground.
++    void TerrainVertexConstants(const CAaSphere* sphere, CM2Scene* scene, const C3Vector* camera, const C3Vector* ground = nullptr, int32_t groundCount = 0);
+ 
+     // Forever's horizon / sky and ground / sky ambient ratios (per channel) where the camera is, the ones the terrain
+     // uses (redone at most every 50 ms); also used by the buildings (HdMapObj.cpp).
+diff --git a/WoW/Source/WorldClient/HD/HdTime.cpp b/WoW/Source/WorldClient/HD/HdTime.cpp
+index b13b0163..a4afaada 100644
+--- a/WoW/Source/WorldClient/HD/HdTime.cpp
++++ b/WoW/Source/WorldClient/HD/HdTime.cpp
+@@ -1,4 +1,7 @@
+ #include "WoW/Source/WorldClient/HD/HdTime.h"
++#include "WoW/Source/WorldClient/HD/HdDayNightMath.h"
++#include "WoW/Source/WorldClient/DayNight.h"
++#include "Engine/Source/Os/TimeManager.h"
+ #include "WoW/Source/WorldClient/DayNight__DNInfo.h"
+ #include "Engine/Source/ConsoleBase/ConsoleVar.h"
+ #include "Engine/Source/ConsoleBase/Types.h"
+@@ -17,6 +20,13 @@ namespace {
+     CVar* s_hdShadowSunRefresh = nullptr;
+     CVar* s_hdShadowSunMin = nullptr;
+     CVar* s_hdSunGlareDim = nullptr;
++    // Zeppelin I-475 (Mado): continuous visual day/night clock and continuous fog feature flags
++    CVar *s_daySmooth = nullptr, *s_dayHalfLife = nullptr, *s_dayRate = nullptr, *s_dayWindow = nullptr;
++    CVar* s_hdFogContinuousFlags = nullptr;
++    HD::DayNightMath::Clock s_dayClock;
++    bool s_dayEnabled = false;
++    float s_visualDay = 0.0f;
++    uint64_t s_dayFrame = 0;
+ 
+     void RegisterCVars() {
+         static bool registered = false;
+@@ -25,7 +35,12 @@ namespace {
+         s_hdTime = CVar::Register("hdTime", "HD: -1 = real time, 0 to 24 = force this hour on this screen only", 1, "-1", nullptr, CATEGORY_GRAPHICS, false, nullptr, false);
+         s_hdSunPath = CVar::Register("hdSunPath", "HD: 0 = original sun, 1 = the sun sits where the world light comes from (like WoW Forever)", 1, "0", nullptr, CATEGORY_GRAPHICS, false, nullptr, false);
+         s_hdShadowSun = CVar::Register("hdShadowSun", "HD: 0 = original short shadows, 1 = shadows cast at the real sun height (long at dawn and dusk, like WoW Forever)", 1, "1", nullptr, CATEGORY_GRAPHICS, false, nullptr, false);
+-        // Zeppelin I-475 (Mado)
++        // Zeppelin I-475 (Mado): the visual clock eases toward the game's time of day; 0 = native integer timing exactly
++        s_daySmooth = CVar::Register("hdDayNightSmooth", "HD: 1 = light, sky and sun move continuously through the day (no steps each minute, no sun/moon snap at dawn and dusk), 0 = original timing", 1, "1", nullptr, CATEGORY_GRAPHICS, false, nullptr, false);
++        s_dayHalfLife = CVar::Register("hdDayNightHalfLife", "HD: seconds the visual clock takes to close half its gap to the game's time of day", 1, "6", nullptr, CATEGORY_GRAPHICS, false, nullptr, false);
++        s_dayRate = CVar::Register("hdDayNightMaxRate", "HD: fastest catch-up of the visual clock, game minutes per real second", 1, "10", nullptr, CATEGORY_GRAPHICS, false, nullptr, false);
++        s_dayWindow = CVar::Register("hdDayNightSunBlend", "HD: sun/moon handover width at dawn and dusk, game minutes", 1, "30", nullptr, CATEGORY_GRAPHICS, false, nullptr, false);
++        s_hdFogContinuousFlags = CVar::Register("hdFogContinuousFlags", "HD: 1 = fog layers blend their shadow and relative-height features while the time changes (no pop), 0 = original flags", 1, "1", nullptr, CATEGORY_GRAPHICS, false, nullptr, false);
+         s_hdShadowSunCacheFix = CVar::Register("hdShadowSunCacheFix", "HD: 1 = each cached sun shadow map keeps the sun direction it was drawn with (no shadow jumps while it rebuilds), 0 = original", 1, "1", nullptr, CATEGORY_GRAPHICS, false, nullptr, false);
+         s_hdShadowTexelSnap = CVar::Register("hdShadowTexelSnap", "HD: 1 = shadow map centres stay on the texel grid (shadows no longer swim when you move), 0 = original", 1, "1", nullptr, CATEGORY_GRAPHICS, false, nullptr, false);
+         s_hdShadowCasterFade = CVar::Register("hdShadowCasterFade", "HD: 1 = bushes and trees stay in the near shadow maps (their shadows no longer blink as you move), 0 = original", 1, "1", nullptr, CATEGORY_GRAPHICS, false, nullptr, false);
+@@ -49,16 +64,44 @@ namespace {
+ 
+ void HD::ApplyTimeOverride(DayNight::DNInfo* info) {
+     int32_t minutes = ForcedMinutes();
+-    if (minutes < 0 || !info) return;
+-    info->m_timeOfDay = static_cast<uint32_t>(minutes);
+-    info->m_dayProgression = minutes * (1.0f / 1440.0f);
++    if (!info) return;
++    ++s_dayFrame;
++    if (minutes >= 0) {
++        info->m_timeOfDay = static_cast<uint32_t>(minutes);
++        info->m_dayProgression = minutes * (1.0f / 1440.0f);
++    }
++    // Zeppelin I-475 (Mado): the visual clock. Native weather and the gameplay clock are left alone.
++    s_dayEnabled = s_daySmooth && s_daySmooth->m_intValue != 0;
++    const float h = s_dayHalfLife && std::isfinite(s_dayHalfLife->m_floatValue) ? std::clamp(s_dayHalfLife->m_floatValue, 0.1f, 120.0f) : 6.0f;
++    const float rate = s_dayRate && std::isfinite(s_dayRate->m_floatValue) ? std::clamp(s_dayRate->m_floatValue, 0.1f, 120.0f) : 10.0f;
++    s_visualDay = s_dayClock.Update(info->m_dayProgression, OsGetAsyncTimeMs(), DayNight::s_mapId, s_dayEnabled ? h : 0.0f, rate);
++    if (s_dayEnabled) info->m_dayProgression = s_visualDay;
+ }
+ 
+ int32_t HD::OverrideMinutes(int32_t realMinutes) {
+     int32_t minutes = ForcedMinutes();
++    if (s_dayEnabled && s_dayClock.valid) return static_cast<int32_t>(s_visualDay * 1440.0f); // Zeppelin I-475
+     return minutes < 0 ? realMinutes : minutes;
+ }
+ 
++// Zeppelin I-475 (Mado): the smooth clock's readers
++bool HD::DayNightSmoothingEnabled() { return s_dayEnabled; }
++float HD::DayNightBandTime(float ticks) {
++    if (s_dayEnabled) return std::isfinite(ticks) ? ticks : 0.0f;
++    return static_cast<float>(static_cast<int32_t>(ticks));
++}
++float HD::DayNightBandTime(float ticks, float nativeRounded) {
++    if (s_dayEnabled) return std::isfinite(ticks) ? ticks : 0.0f;
++    return nativeRounded; // the native midpoint rounding, negative at midnight included
++}
++float HD::DayNightBlendWeight() {
++    const float width = s_dayWindow && std::isfinite(s_dayWindow->m_floatValue) ? std::clamp(s_dayWindow->m_floatValue, 1.0f, 120.0f) : 30.0f;
++    return HD::DayNightMath::DayWeight(s_visualDay, width);
++}
++void HD::ResetDayNight() { s_dayClock.Reset(); s_dayEnabled = false; s_visualDay = 0.0f; ++s_dayFrame; }
++uint64_t HD::DayNightFrameSerial() { return s_dayFrame; }
++bool HD::SmoothFogFeatures() { RegisterCVars(); return s_hdFogContinuousFlags && s_hdFogContinuousFlags->m_intValue != 0; }
++
+ bool HD::SunFollowsLight() {
+     RegisterCVars();
+     return s_hdSunPath && s_hdSunPath->m_intValue != 0;
+diff --git a/WoW/Source/WorldClient/HD/HdTime.h b/WoW/Source/WorldClient/HD/HdTime.h
+index a60f9f21..a715d127 100644
+--- a/WoW/Source/WorldClient/HD/HdTime.h
++++ b/WoW/Source/WorldClient/HD/HdTime.h
+@@ -43,6 +43,16 @@ namespace HD {
+     // light's ambient and diffuse, from the sun's occlusion query). 0 = never (default: through swaying leaves the
+     // darkening flickered over the whole screen), 1 = original.
+     float SunGlareDim();
++
++    // Zeppelin I-475 (Mado): one continuous visual clock (hdDayNightSmooth). ApplyTimeOverride eases
++    // g_dnInfo.m_dayProgression toward the game's time; the light bands read float time; 0 = native timing exactly.
++    bool DayNightSmoothingEnabled();
++    float DayNightBandTime(float ticks);                     // band time (half-minutes): float when smooth, else int
++    float DayNightBandTime(float ticks, float nativeRounded); // the same where the client rounds (fint_(t - 0.5))
++    float DayNightBlendWeight();                             // 1 = sun, 0 = moon, eased over hdDayNightSunBlend
++    void ResetDayNight();                                    // world load: no clock history crosses it
++    uint64_t DayNightFrameSerial();                          // +1 per ApplyTimeOverride (once per DayNight update)
++    bool SmoothFogFeatures();                                // hdFogContinuousFlags
+ }
+ 
+ #endif
+diff --git a/WoW/Source/WorldClient/MapRenderChunk.cpp b/WoW/Source/WorldClient/MapRenderChunk.cpp
+index 10f8170f..772506b0 100644
+--- a/WoW/Source/WorldClient/MapRenderChunk.cpp
++++ b/WoW/Source/WorldClient/MapRenderChunk.cpp
+@@ -2107,7 +2107,18 @@ void CMapRenderChunk::SetVertexShader(CMapRenderChunk* renderChunk, int32_t laye
+     CGxShader* shader = CMapRenderChunk::GetVertexShader(pointLights, layerCount - 1, specular, vertexColor, a3, CShadowCache::GetShadowValue());
+     g_theGxDevicePtr->RsSet(GxRs_VertexShader, shader);
+     g_theGxDevicePtr->ShaderConstantsSet(GxSh_Vertex, 0, reinterpret_cast<const float*>(&consts), sizeof(SVertexShaderConstants) / sizeof(C4Vector));
+-    HD::TerrainVertexConstants(&renderChunk->m_sphere, World::s_m2Scene, &CWorldScene::s_activeWorldView); // HD: c49-c53 for our terrain vertex shader, pixel c16.. (Forever lighting, hdLights)
++    // Zeppelin I-475 (Mado): hdLights picks the lamps that reach the chunk's ground: 5 x 5 of its outer vertices per
++    // map chunk (its sphere also bounds what stands on it, ~50 yards, and ranked every lamp inside it as equally near)
++    C3Vector ground[50];
++    int32_t groundCount = 0;
++    for (int32_t m = 0; m < 2; m++) {
++        CMapChunk* mapChunk = renderChunk->m_mapChunks[m];
++        if (!mapChunk || !mapChunk->m_height) continue;
++        for (int32_t r = 0; r <= 8; r += 2) {
++            for (int32_t col = 0; col <= 8; col += 2) mapChunk->GetVertexPosition(r * 17 + col, &ground[groundCount++]);
++        }
++    }
++    HD::TerrainVertexConstants(&renderChunk->m_sphere, World::s_m2Scene, &CWorldScene::s_activeWorldView, ground, groundCount); // HD: c49-c53 for our terrain vertex shader, pixel c16.. (Forever lighting, hdLights)
+ }
+ 
+ // VERIFY: 2226742d manual
+-- 
+2.34.1
+
