@@ -16,6 +16,9 @@ from datetime import datetime
 from typing import Set, Dict, List, Tuple
 
 
+
+_FOLDER_CACHE = {}   # asset-root tuple -> folder index (see build_folder_cache)
+
 class ResourceParser:
     """Main parser orchestrator"""
 
@@ -28,8 +31,14 @@ class ResourceParser:
 
         # Initialize paths — caller provides what's needed, no config file
         self.paths = {}
-        if assets_source:
-            self.paths['assets_source'] = Path(assets_source)
+        # Asset roots, searched in order (first root holding a path wins). One path or a list: the COMMUNITY packs
+        # replaced the single GAME ASSETS root on 2026-11-09 (legacy retroport pack first, then the other packs).
+        if isinstance(assets_source, (list, tuple)):
+            self.asset_roots = [Path(r) for r in assets_source if r]
+        else:
+            self.asset_roots = [Path(assets_source)] if assets_source else []
+        if self.asset_roots:
+            self.paths['assets_source'] = self.asset_roots[0]
 
         self.options = options or {
             'verbose': True,
@@ -823,9 +832,9 @@ class ResourceParser:
             for file_upper, file_path in folder_contents.items():
                 if file_upper.endswith(('.M2', '.MDX')):
                     try:
-                        rel_path = file_path.relative_to(assets_dir)
+                        rel_path = self._rel(file_path)
                         normalized = str(rel_path).upper().replace('\\', '/')
-                        m2_file_map[normalized] = file_path
+                        m2_file_map.setdefault(normalized, file_path)   # first root wins
                     except ValueError:
                         pass
 
@@ -1378,9 +1387,9 @@ class ResourceParser:
         for folder_path, folder_contents in self.folder_cache.items():
             for file_upper, file_path in folder_contents.items():
                 if file_upper.endswith(('.M2', '.MDX', '.WMO', '.SKIN', '.BLP', '.ANIM')):
-                    rel_path = file_path.relative_to(assets_dir)
+                    rel_path = self._rel(file_path)
                     normalized = str(rel_path).upper().replace('\\', '/')
-                    asset_map[normalized] = file_path
+                    asset_map.setdefault(normalized, file_path)   # first root wins
 
         self.log(f'  Using cached index: {len(asset_map):,} available assets')
 
@@ -1437,7 +1446,7 @@ class ResourceParser:
 
                         if group_full_path.exists():
                             # Add to found assets
-                            group_rel_path = group_full_path.relative_to(assets_dir)
+                            group_rel_path = self._rel(group_full_path)
                             group_normalized = str(group_rel_path).upper().replace('\\', '/')
                             self.found_assets[group_normalized] = group_full_path
                             wmo_groups_found += 1
@@ -1473,7 +1482,7 @@ class ResourceParser:
                     for skin_num in ['00', '01', '02', '03']:
                         skin_full_path = Path(str(base_path_no_ext) + skin_num + '.skin')
                         if skin_full_path.exists():
-                            skin_rel_path = skin_full_path.relative_to(assets_dir)
+                            skin_rel_path = self._rel(skin_full_path)
                             skin_normalized = str(skin_rel_path).upper().replace('\\', '/')
                             self.found_assets[skin_normalized] = skin_full_path
                             m2_skins_found += 1
@@ -1486,7 +1495,7 @@ class ResourceParser:
                     anim_pattern = f"{source_path.stem}*.anim"
                     for anim_file in source_path.parent.glob(anim_pattern):
                         if anim_file.exists():
-                            anim_rel_path = anim_file.relative_to(assets_dir)
+                            anim_rel_path = self._rel(anim_file)
                             anim_normalized = str(anim_rel_path).upper().replace('\\', '/')
                             self.found_assets[anim_normalized] = anim_file
                             m2_anims_found += 1
@@ -1509,7 +1518,7 @@ class ResourceParser:
                         specular_full_path = source_path.parent / specular_name
 
                         if specular_full_path.exists():
-                            specular_rel_path = specular_full_path.relative_to(assets_dir)
+                            specular_rel_path = self._rel(specular_full_path)
                             specular_normalized = str(specular_rel_path).upper().replace('\\', '/')
                             self.found_assets[specular_normalized] = specular_full_path
                             specular_textures_found += 1
@@ -1562,7 +1571,7 @@ class ResourceParser:
                             group_filename = f"{source_path.stem}_{i:03d}{source_path.suffix}"
                             group_full_path = source_path.parent / group_filename
                             if group_full_path.exists():
-                                group_rel_path = group_full_path.relative_to(assets_dir)
+                                group_rel_path = self._rel(group_full_path)
                                 group_normalized = str(group_rel_path).upper().replace('\\', '/')
                                 self.found_assets[group_normalized] = group_full_path
                                 wmo_groups_found += 1
@@ -1593,7 +1602,7 @@ class ResourceParser:
                         for skin_num in ['00', '01', '02', '03']:
                             skin_full_path = Path(str(base_path_no_ext) + skin_num + '.skin')
                             if skin_full_path.exists():
-                                skin_rel_path = skin_full_path.relative_to(assets_dir)
+                                skin_rel_path = self._rel(skin_full_path)
                                 skin_normalized = str(skin_rel_path).upper().replace('\\', '/')
                                 self.found_assets[skin_normalized] = skin_full_path
                                 m2_skins_found += 1
@@ -1602,7 +1611,7 @@ class ResourceParser:
                         anim_pattern = f"{source_path.stem}*.anim"
                         for anim_file in source_path.parent.glob(anim_pattern):
                             if anim_file.exists():
-                                anim_rel_path = anim_file.relative_to(assets_dir)
+                                anim_rel_path = self._rel(anim_file)
                                 anim_normalized = str(anim_rel_path).upper().replace('\\', '/')
                                 self.found_assets[anim_normalized] = anim_file
                                 m2_anims_found += 1
@@ -1631,7 +1640,7 @@ class ResourceParser:
                             specular_name = f"{source_path.stem}_s{source_path.suffix}"
                             specular_full_path = source_path.parent / specular_name
                             if specular_full_path.exists():
-                                specular_rel_path = specular_full_path.relative_to(assets_dir)
+                                specular_rel_path = self._rel(specular_full_path)
                                 specular_normalized = str(specular_rel_path).upper().replace('\\', '/')
                                 self.found_assets[specular_normalized] = specular_full_path
                                 specular_textures_found += 1
@@ -1848,6 +1857,15 @@ class ResourceParser:
                     if len(fuzzy_matched_assets) > 10:
                         self.debug_log(f'    ... and {len(fuzzy_matched_assets) - 10} more fuzzy matches')
 
+    def _rel(self, file_path: Path) -> Path:
+        """A file's path relative to the asset root that holds it (the roots are searched in order)."""
+        for root in getattr(self, 'asset_roots', None) or [Path(self.paths['assets_source'])]:
+            try:
+                return file_path.relative_to(root)
+            except ValueError:
+                continue
+        raise ValueError(f'{file_path} is under no asset root')
+
     def build_folder_cache(self, assets_dir: Path):
         """
         Build a complete index of all files in the assets directory.
@@ -1859,13 +1877,22 @@ class ResourceParser:
         self.log('STEP 0: Building assets directory cache')
         self.log('='*80)
 
+        # One index per build process (2026-11-09): every zpak with source-assets runs the parser, and the COMMUNITY
+        # roots hold ~1.3M files; re-walking them per zpak cost minutes each. Keyed by the root list.
+        key = tuple(str(r) for r in (getattr(self, 'asset_roots', None) or [assets_dir]))
+        cached = _FOLDER_CACHE.get(key)
+        if cached is not None:
+            self.folder_cache = cached
+            self.log(f'  ✅ Reused the asset index from earlier in this build ({len(cached):,} folders)')
+            return
+
         file_count = 0
         folder_count = 0
         last_logged = 0
 
         try:
-            # Walk the entire assets directory tree
-            for root, dirs, files in os.walk(assets_dir):
+            # Walk every asset root, in search order (one root = the old single-root behaviour)
+            for root, dirs, files in (w for r in (getattr(self, 'asset_roots', None) or [assets_dir]) for w in os.walk(r)):
                 if files:  # Only process folders with files
                     folder_path = Path(root)
                     folder_count += 1
@@ -1888,6 +1915,7 @@ class ResourceParser:
             self.log(f'  Warning: Error building folder cache: {e}')
 
         self.log(f'  ✅ Indexed {folder_count:,} folders with {file_count:,} total files')
+        _FOLDER_CACHE[key] = self.folder_cache
 
     def find_related_assets_by_folder(self, asset_path: Path, assets_dir: Path) -> Dict[str, Path]:
         """
@@ -1927,7 +1955,7 @@ class ResourceParser:
                             continue
 
                         # Calculate normalized path
-                        rel_path = file_path.relative_to(assets_dir)
+                        rel_path = self._rel(file_path)
                         normalized = str(rel_path).upper().replace('\\', '/')
 
                         related_assets[normalized] = file_path
@@ -1950,7 +1978,7 @@ class ResourceParser:
                                 continue
 
                             # Calculate normalized path
-                            rel_path = file_path.relative_to(assets_dir)
+                            rel_path = self._rel(file_path)
                             normalized = str(rel_path).upper().replace('\\', '/')
 
                             related_assets[normalized] = file_path
@@ -2000,6 +2028,14 @@ class ResourceParser:
             # The Asset Library contains vanilla/stock textures which are lower
             # quality than the zpak's own source-assets.
             if normalized_fwd in self.source_asset_paths:
+                source_skipped += 1
+                self.extracted.append(normalized)
+                continue
+
+            # Never replace a file an earlier parse already pulled into parsed-assets (2026-11-09): the shipped
+            # bytes stay as they are, and the library is only consulted for references that are new. (The asset
+            # roots changed from GAME ASSETS to the COMMUNITY packs, which carry newer versions of some paths.)
+            if dest_path.exists():
                 source_skipped += 1
                 self.extracted.append(normalized)
                 continue
@@ -2945,7 +2981,7 @@ def main():
     if str(cli_dir) not in sys.path:
         sys.path.insert(0, str(cli_dir))
 
-    from lib.env import ASSET_LIBRARY_PATH
+    from lib.env import asset_search_roots
 
     parser = argparse.ArgumentParser(
         description='Resource Parser - Extract custom assets for patches'
@@ -2976,7 +3012,7 @@ def main():
 
     args = parser.parse_args()
 
-    rp = ResourceParser(mode=args.mode, assets_source=ASSET_LIBRARY_PATH, debug=args.debug)
+    rp = ResourceParser(mode=args.mode, assets_source=asset_search_roots(), debug=args.debug)
 
     if args.mode == 'model-scan':
         if not args.source_dir or not args.output_dir:

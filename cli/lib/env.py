@@ -49,5 +49,29 @@ SERVER_DBC_PATH = _require_path('SERVER_DBC_PATH')
 # Build paths
 DBC_EXPORT_PATH = _require_path('DBC_EXPORT_PATH')
 
-# Resource Parser
+# Asset Library root (Zeppelin-Tools/Asset Library: STOCK/ + COMMUNITY/<pack>/). Was the GAME ASSETS folder until
+# 2026-11-09; that collection is now the COMMUNITY pack cata-sl-retroport-2025-07 (unique content only).
 ASSET_LIBRARY_PATH = _require_path('ASSET_LIBRARY_PATH')
+LEGACY_RETROPORT_PACK = 'cata-sl-retroport-2025-07'
+
+
+def asset_search_roots():
+    """Roots the Resource Parser resolves missing models/textures from, in order (first root holding a path wins):
+    the legacy retroport pack (the old GAME ASSETS content, so results match), then every other COMMUNITY pack's
+    files/<MPQ> in its source.json order. Stock files never need resolving (the parser filters them out)."""
+    import json as _json
+    community = ASSET_LIBRARY_PATH / 'COMMUNITY'
+    roots = []
+    packs = sorted(p for p in community.iterdir() if (p / 'source.json').is_file()) if community.is_dir() else []
+    packs.sort(key=lambda p: p.name != LEGACY_RETROPORT_PACK)
+    for pack in packs:
+        try:
+            files = _json.loads((pack / 'source.json').read_text()).get('files') or []
+        except (OSError, ValueError):
+            files = []
+        roots += [pack / f for f in reversed(files) if (pack / f).is_dir()]   # later MPQ wins in the client
+    # stock last: a few dependencies the listfile filter misses resolve to stock bytes (as GAME ASSETS gave them)
+    stock = ASSET_LIBRARY_PATH / 'STOCK' / 'files'
+    roots += [stock / m for m in ('patch-3', 'patch-2', 'patch', 'lichking', 'expansion', 'common-2', 'common')
+              if (stock / m).is_dir()]
+    return roots

@@ -1143,7 +1143,7 @@ def _run_resource_parser(zpak: Dict[str, Any]) -> bool:
         True if parsing succeeded.
     """
     from lib.resource_parser import ResourceParser
-    from lib.env import ASSET_LIBRARY_PATH
+    from lib.env import asset_search_roots
 
     manifest = zpak.get('manifest', {})
     build_config = manifest.get('build', {})
@@ -1153,7 +1153,7 @@ def _run_resource_parser(zpak: Dict[str, Any]) -> bool:
     source_dir = zpak_path / 'mpq' / 'source-assets'
     output_dir = zpak_path / 'mpq' / 'parsed-assets'
 
-    rp = ResourceParser(mode=mode, assets_source=ASSET_LIBRARY_PATH)
+    rp = ResourceParser(mode=mode, assets_source=asset_search_roots())
 
     logger.info(f"Running resource parser for {zpak['name']} (mode={mode})")
 

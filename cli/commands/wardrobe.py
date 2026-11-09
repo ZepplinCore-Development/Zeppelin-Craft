@@ -20,7 +20,7 @@ from lib.env import ASSET_LIBRARY_PATH
 CLI_DIR = Path(__file__).parent.parent
 CRAFT_ROOT = CLI_DIR.parent
 ENV_PATH = CRAFT_ROOT / 'Scripts' / 'Patch Builder' / '.env'
-TOOLS_ROOT = ASSET_LIBRARY_PATH.parent.parent
+TOOLS_ROOT = ASSET_LIBRARY_PATH.parent
 RETAIL_BUILD = '12.1.0.69875'
 RETAIL_CACHE = TOOLS_ROOT / 'wago-retail-cache'
 LISTFILE = TOOLS_ROOT / 'Retroport' / 'retroport_tools' / 'MultiConverter2' / 'listfile.csv'
@@ -38,10 +38,10 @@ def _external_roots():
         # parsed-assets too: zep-hd-curated ships ONLY parsed-assets (curate writes them), so the HD character
         # skins / faces it carries were invisible here (I-449: HumanMaleSkin00_06 'not found in any client root')
         roots += [CRAFT_ROOT / 'zpaks' / n / 'mpq' / sub for sub in ('source-assets', 'parsed-assets')]
-    # the stock client by MPQ, newest first (Asset Library/STOCK/files/<mpq>); GAME ASSETS is a partial extraction
-    stock = ASSET_LIBRARY_PATH.parent / 'STOCK' / 'files'
+    # the stock client by MPQ, newest first (Asset Library/STOCK/files/<mpq>)
+    stock = ASSET_LIBRARY_PATH / 'STOCK' / 'files'
     roots += [stock / m for m in ('patch-3', 'patch-2', 'patch', 'lichking', 'expansion', 'common-2', 'common')]
-    return [r for r in roots if r.is_dir()] + [ASSET_LIBRARY_PATH]
+    return [r for r in roots if r.is_dir()]   # the old GAME ASSETS fallback resolved nothing these roots lack
 
 
 EXTERNAL_ROOTS = _external_roots()
