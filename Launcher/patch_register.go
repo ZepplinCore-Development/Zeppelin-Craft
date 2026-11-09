@@ -6,6 +6,7 @@ import (
 	"io"
 	"net/http"
 	"strconv"
+	"sync"
 	"time"
 )
 
@@ -47,6 +48,7 @@ type PatchRegister struct {
 }
 
 type PatchRegisterClient struct {
+	mu         sync.RWMutex // 3.3.3: Fetch (UI worker) replaces Register while the download goroutine reads it
 	Register   PatchRegister
 	fetched    bool
 	modeLogged bool
@@ -77,7 +79,9 @@ func (c *PatchRegisterClient) Fetch() bool {
 		return false
 	}
 
+	c.mu.Lock()
 	c.Register = reg
+	c.mu.Unlock()
 	c.fetched = true
 	_, source := reg.Patches[SourceClientBundle] // F-224: the register decides which client this install runs
 	if sourceClientMode.Swap(source) != source || !c.modeLogged {
@@ -87,14 +91,21 @@ func (c *PatchRegisterClient) Fetch() bool {
 	return true
 }
 
+// reg is the current register; read it through here, never c.Register, from any goroutine.
+func (c *PatchRegisterClient) reg() PatchRegister {
+	c.mu.RLock()
+	defer c.mu.RUnlock()
+	return c.Register
+}
+
 func (c *PatchRegisterClient) BuildNumber() int {
-	return c.Register.ServerMetadata.BuildNumber
+	return c.reg().ServerMetadata.BuildNumber
 }
 
 // BundleFiles returns the member files of a bundle entry (an entry carrying a non-empty Files list, e.g.
 // the "WarcraftXL" framework bundle), and ok=false for an ordinary single-file entry.
 func (c *PatchRegisterClient) BundleFiles(filename string) ([]WxlFile, bool) {
-	entry, ok := c.Register.Patches[filename]
+	entry, ok := c.reg().Patches[filename]
 	if !ok || len(entry.Files) == 0 {
 		return nil, false
 	}
@@ -113,7 +124,7 @@ func hexVersion(version string) string {
 
 func (c *PatchRegisterClient) GetAllFiles() map[string]string {
 	result := make(map[string]string)
-	for filename, entry := range c.Register.Patches {
+	for filename, entry := range c.reg().Patches {
 		if isSourceClientMode() && legacyEntry(filename) { // F-224: the x64 client replaces Wow.exe + WarcraftXL
 			continue
 		}
@@ -123,12 +134,12 @@ func (c *PatchRegisterClient) GetAllFiles() map[string]string {
 }
 
 func (c *PatchRegisterClient) GetPatchInfo(filename string) (PatchEntry, bool) {
-	entry, ok := c.Register.Patches[filename]
+	entry, ok := c.reg().Patches[filename]
 	return entry, ok
 }
 
 func (c *PatchRegisterClient) GetDisplayName(filename string) string {
-	entry, ok := c.Register.Patches[filename]
+	entry, ok := c.reg().Patches[filename]
 	if !ok || entry.Name == "" {
 		return filename
 	}

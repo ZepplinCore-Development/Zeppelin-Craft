@@ -32,6 +32,12 @@ type AppState struct {
 	progressCh chan DownloadProgress
 	resultCh   chan DownloadResult
 	cancelCh   chan struct{}
+	cancelled  bool // cancelCh of the running download is closed
+
+	// 3.3.3: a newer launcher comes before every download (see checkLauncherUpdate)
+	selfUpdating       bool             // an update is running or waiting; no download starts
+	selfUpdateWaiting  *LauncherRelease // waiting for the cancelled download to stop
+	selfUpdateFailedAt time.Time        // last failure this session; retried after selfUpdateRetry
 }
 
 // MainUI holds all UI widget references.
@@ -65,7 +71,7 @@ type MainUI struct {
 
 	state AppState
 
-	selfUpdateOnce sync.Once
+	loop *uiLoop // 3.3.3: every handler runs here, one at a time (uiloop.go)
 }
 
 func buildMainWindow(app fyne.App, engine *LauncherEngine) *MainUI {
@@ -77,6 +83,7 @@ func buildMainWindow(app fyne.App, engine *LauncherEngine) *MainUI {
 	ui := &MainUI{
 		window: w,
 		engine: engine,
+		loop:   newUILoop(),
 		state: AppState{
 			patchStates:    make(map[string]string),
 			lastKnownPatch: make(map[string]string),
@@ -92,22 +99,26 @@ func buildMainWindow(app fyne.App, engine *LauncherEngine) *MainUI {
 
 	// Confirm close during download
 	w.SetCloseIntercept(func() {
-		ui.state.mu.Lock()
-		updating := ui.state.isUpdating
-		ui.state.mu.Unlock()
+		ui.do(func() {
+			ui.state.mu.Lock()
+			updating := ui.state.isUpdating
+			ui.state.mu.Unlock()
 
-		if updating {
-			dialog.ShowConfirm("Download in Progress",
-				"Downloads are in progress. Are you sure you want to exit?",
-				func(ok bool) {
-					if ok {
-						close(ui.state.cancelCh)
-						w.Close()
-					}
-				}, w)
-		} else {
-			w.Close()
-		}
+			if updating {
+				dialog.ShowConfirm("Download in Progress",
+					"Downloads are in progress. Are you sure you want to exit?",
+					func(ok bool) {
+						if ok {
+							ui.do(func() {
+								ui.cancelDownload()
+								w.Close()
+							})
+						}
+					}, w)
+			} else {
+				w.Close()
+			}
+		})
 	})
 
 	return ui
@@ -119,7 +130,7 @@ func (ui *MainUI) buildContent() *fyne.Container {
 
 	// -- Patch list (with header row) --
 	ui.tableData = NewPatchTableData()
-	ui.patchList, ui.listContainer = CreatePatchList(ui.tableData, ui.onTableSelect)
+	ui.patchList, ui.listContainer = CreatePatchList(ui.tableData, func(i int) { ui.do(func() { ui.onTableSelect(i) }) })
 
 	// -- Description panel --
 	ui.descLabel = widget.NewLabel("Select a patch to view its description.")
@@ -131,7 +142,7 @@ func (ui *MainUI) buildContent() *fyne.Container {
 	ui.progressFrame.Hide()
 
 	// -- Launch button --
-	ui.launchButton = widget.NewButton("LAUNCH GAME", ui.onLaunchGame)
+	ui.launchButton = widget.NewButton("LAUNCH GAME", func() { ui.do(ui.onLaunchGame) })
 	ui.launchButton.Importance = widget.HighImportance
 	ui.launchButton.Disable()
 
@@ -216,22 +227,21 @@ func (ui *MainUI) startApp() {
 	// Background listener for download progress/results
 	go ui.downloadListener()
 
-	// Initial server check
-	time.AfterFunc(200*time.Millisecond, func() {
-		ui.refreshServerStatus()
-	})
+	// Initial server check; it runs a launcher self-update first when there is one
+	ui.after(200*time.Millisecond, ui.refreshServerStatus)
 
 	// Install pending patches on startup
-	time.AfterFunc(500*time.Millisecond, func() {
-		ui.checkAndInstallPending()
-	})
+	ui.after(500*time.Millisecond, ui.checkAndInstallPending)
+
+	// "Your launcher has been updated" after a self-update restart
+	ui.after(800*time.Millisecond, ui.showLauncherUpdatedNotice)
 
 	// Periodic WoW check (10s)
 	go func() {
 		ticker := time.NewTicker(time.Duration(WowCheckIntervalSec) * time.Second)
 		defer ticker.Stop()
 		for range ticker.C {
-			ui.periodicWowCheck()
+			ui.do(ui.periodicWowCheck)
 		}
 	}()
 
@@ -241,7 +251,7 @@ func (ui *MainUI) startApp() {
 			ticker := time.NewTicker(time.Duration(CheckIntervalSeconds) * time.Second)
 			defer ticker.Stop()
 			for range ticker.C {
-				ui.periodicPatchCheck()
+				ui.do(ui.periodicPatchCheck)
 			}
 		}()
 		logInfo(fmt.Sprintf("Periodic patch checks every %ds", CheckIntervalSeconds))
@@ -264,9 +274,7 @@ func (ui *MainUI) refreshServerStatus() {
 			ui.buildText.Refresh()
 		}
 
-		ui.selfUpdateOnce.Do(func() { // F-224: before anything is downloaded
-			selfUpdate(ui.engine.PatchRegister.Register.Launcher, ui.statusLabel.SetText)
-		})
+		ui.checkLauncherUpdate() // before anything is downloaded
 
 		allFiles := ui.engine.PatchRegister.GetAllFiles()
 		ui.patchCountText.Text = fmt.Sprintf("%d patches", len(allFiles))
@@ -394,7 +402,7 @@ func (ui *MainUI) populateTable() {
 
 	// Auto-download missing
 	if len(toDownload) > 0 {
-		time.AfterFunc(500*time.Millisecond, func() {
+		ui.after(500*time.Millisecond, func() {
 			ui.autoDownload(toDownload)
 		})
 	}
@@ -501,7 +509,7 @@ func (ui *MainUI) queueDownload(filename string) {
 
 func (ui *MainUI) processQueue() {
 	ui.state.mu.Lock()
-	if ui.state.isUpdating || len(ui.state.downloadQueue) == 0 {
+	if ui.state.isUpdating || ui.state.selfUpdating || len(ui.state.downloadQueue) == 0 {
 		ui.state.mu.Unlock()
 		return
 	}
@@ -519,6 +527,7 @@ func (ui *MainUI) startDownload(filename string) {
 	ui.state.dlStartTime = time.Now()
 	ui.state.patchStates[filename] = "downloading"
 	ui.state.cancelCh = make(chan struct{})
+	ui.state.cancelled = false
 	ui.state.mu.Unlock()
 
 	ui.populateTable()
@@ -530,14 +539,33 @@ func (ui *MainUI) startDownload(filename string) {
 	StartDownload(filename, ui.engine.PatchRegister, ui.state.progressCh, ui.state.resultCh, ui.state.cancelCh)
 }
 
-// downloadListener runs in a goroutine, reading progress and result channels.
+// cancelDownload stops the running download, once. An archive keeps its .part and resumes later.
+func (ui *MainUI) cancelDownload() {
+	ui.state.mu.Lock()
+	defer ui.state.mu.Unlock()
+	if ui.state.isUpdating && !ui.state.cancelled {
+		ui.state.cancelled = true
+		close(ui.state.cancelCh)
+	}
+}
+
+// progressInterval caps status-line redraws during a download; the downloader reports every 64 KB.
+const progressInterval = 100 * time.Millisecond
+
+// downloadListener runs in a goroutine, reading progress and result channels, and hands them to the UI
+// worker (3.3.3: it used to change the widgets itself, concurrently with every other goroutine).
 func (ui *MainUI) downloadListener() {
+	var last time.Time
 	for {
 		select {
 		case prog := <-ui.state.progressCh:
-			ui.handleProgress(prog)
+			if time.Since(last) < progressInterval {
+				continue
+			}
+			last = time.Now()
+			ui.do(func() { ui.handleProgress(prog) })
 		case result := <-ui.state.resultCh:
-			ui.handleResult(result)
+			ui.do(func() { ui.handleResult(result) })
 		}
 	}
 }
@@ -561,6 +589,12 @@ func sizePair(dlMB, totalMB float64) string {
 }
 
 func (ui *MainUI) handleProgress(prog DownloadProgress) {
+	ui.state.mu.Lock()
+	current := ui.state.isUpdating && ui.state.currentDL == prog.Filename
+	ui.state.mu.Unlock()
+	if !current { // queued before the result: the download is over
+		return
+	}
 	if prog.Total > 0 {
 		pct := float64(prog.Downloaded) / float64(prog.Total)
 		ui.progressBar.SetValue(pct)
@@ -612,22 +646,31 @@ func (ui *MainUI) handleResult(result DownloadResult) {
 		delete(ui.state.dlFailures, result.Filename)
 	} else {
 		ui.state.patchStates[result.Filename] = "missing"
-		ui.state.dlFailures[result.Filename]++
+		if !ui.state.cancelled { // a cancel (exit, launcher update) is not a failed download
+			ui.state.dlFailures[result.Filename]++
+		}
 	}
 
 	ui.state.isUpdating = false
 	ui.state.currentDL = ""
 	hasMore := len(ui.state.downloadQueue) > 0
+	waiting := ui.state.selfUpdateWaiting
+	ui.state.selfUpdateWaiting = nil
 	ui.state.mu.Unlock()
+
+	if waiting != nil { // the download stopped for a launcher update: run it now
+		ui.statusLabel.SetText(fmt.Sprintf("Updating launcher to v%s...", waiting.Version))
+		ui.progressFrame.Hide()
+		ui.runSelfUpdate(waiting)
+		return
+	}
 
 	ui.statusLabel.SetText(result.Message)
 	ui.progressFrame.Hide()
 	ui.populateTable()
 
 	if hasMore {
-		time.AfterFunc(300*time.Millisecond, func() {
-			ui.processQueue()
-		})
+		ui.after(300*time.Millisecond, ui.processQueue)
 	}
 }
 
@@ -722,6 +765,7 @@ func (ui *MainUI) periodicPatchCheck() {
 	if !ui.engine.PatchRegister.Fetch() {
 		return
 	}
+	ui.checkLauncherUpdate() // 3.3.3: a launcher published mid-download goes first
 
 	current := ui.engine.PatchRegister.GetAllFiles()
 

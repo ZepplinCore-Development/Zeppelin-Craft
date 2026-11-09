@@ -35,7 +35,7 @@ func (c *PatchRegisterClient) MemberChecksum(name string) string {
 	if _, ok := appBinarySubdir(name); !ok {
 		return ""
 	}
-	for _, entry := range c.Register.Patches {
+	for _, entry := range c.reg().Patches {
 		for _, f := range entry.Files {
 			if f.Name == name {
 				return strings.ToLower(f.Checksum)

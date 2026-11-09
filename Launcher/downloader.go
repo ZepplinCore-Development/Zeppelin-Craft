@@ -7,7 +7,27 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync/atomic"
 )
+
+// activeDownload is the temp_patches-relative name (slash-separated) of the file a download is writing,
+// or "" (3.3.3). stagedNames skips it, so the pending-install check never touches a half-written file.
+var activeDownload atomic.Value
+
+func activeDownloadName() string {
+	if v, ok := activeDownload.Load().(string); ok {
+		return v
+	}
+	return ""
+}
+
+func setActiveDownload(writePath string) {
+	name := ""
+	if rel, err := filepath.Rel(getTempDownloadDir(), writePath); err == nil && rel != "." && !strings.HasPrefix(rel, "..") {
+		name = filepath.ToSlash(rel)
+	}
+	activeDownload.Store(name)
+}
 
 type DownloadProgress struct {
 	Filename   string
@@ -230,6 +250,8 @@ func downloadOne(
 	// Create parent directory
 	os.MkdirAll(filepath.Dir(localPath), 0755)
 
+	setActiveDownload(writePath)
+	defer activeDownload.Store("")
 	out, err := os.OpenFile(writePath, flags, 0644)
 	if err != nil {
 		logError(fmt.Sprintf("Failed to create file %s: %v", writePath, err))
@@ -244,7 +266,9 @@ func downloadOne(
 		select {
 		case <-cancelCh:
 			out.Close()
-			os.Remove(writePath)
+			if part == "" { // 3.3.3: an archive's .part stays, so a cancel (exit, self-update) resumes later
+				os.Remove(writePath)
+			}
 			logInfo(fmt.Sprintf("Download cancelled: %s", filename))
 			return DownloadResult{filename, false, "Cancelled", "missing"}
 		default:
@@ -296,6 +320,7 @@ func downloadOne(
 		}
 	}
 	if part != "" {
+		setActiveDownload(localPath) // still ours until installOrStage has placed it
 		os.Remove(localPath)
 		if err := os.Rename(part, localPath); err != nil {
 			logError(fmt.Sprintf("Failed to move %s into place: %v", part, err))

@@ -38,7 +38,7 @@ func memberPath(name string) string {
 
 // memberEntry is a member's register record (any bundle).
 func (c *PatchRegisterClient) memberEntry(name string) (WxlFile, bool) {
-	for _, entry := range c.Register.Patches {
+	for _, entry := range c.reg().Patches {
 		for _, f := range entry.Files {
 			if f.Name == name {
 				return f, true
@@ -136,7 +136,7 @@ func orphanPieces(pr *PatchRegisterClient, dataDir string) []string {
 		return nil
 	}
 	var out []string
-	for _, entry := range pr.Register.Patches {
+	for _, entry := range pr.reg().Patches {
 		prefix, members := "", map[string]bool{}
 		for _, f := range entry.Files {
 			if m := pieceName.FindStringSubmatch(f.Name); m != nil {

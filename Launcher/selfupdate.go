@@ -19,6 +19,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"fyne.io/fyne/v2/dialog"
 )
 
 type LauncherAsset struct {
@@ -87,18 +89,28 @@ func updateAttemptFile() string {
 	return filepath.Join(getAppDirectory(), "logs", "launcher_update_attempt")
 }
 
+// launcherUpdateAvailable reports whether the register names a newer launcher for this OS that has not
+// already been installed once and come back older (the loop guard, see updateAttemptFile).
+func launcherUpdateAvailable(rel *LauncherRelease) bool {
+	a := rel.asset()
+	if a == nil || a.File == "" || !versionNewer(rel.Version, AppVersion) {
+		return false
+	}
+	if prev, err := os.ReadFile(updateAttemptFile()); err == nil && strings.TrimSpace(string(prev)) == rel.Version {
+		logWarningOnce("guard:"+rel.Version, fmt.Sprintf("Launcher update to v%s was already attempted and this is still v%s - skipping", rel.Version, AppVersion))
+		return false
+	}
+	return true
+}
+
 // selfUpdate replaces and restarts the launcher when the register names a newer release. It returns
 // without doing anything when there is none, and logs and returns when any step fails, so the current
 // launcher keeps working. On success it does not return.
 func selfUpdate(rel *LauncherRelease, status func(string)) {
+	if !launcherUpdateAvailable(rel) {
+		return
+	}
 	a := rel.asset()
-	if a == nil || a.File == "" || !versionNewer(rel.Version, AppVersion) {
-		return
-	}
-	if prev, err := os.ReadFile(updateAttemptFile()); err == nil && strings.TrimSpace(string(prev)) == rel.Version {
-		logWarning(fmt.Sprintf("Launcher update to v%s was already attempted and this is still v%s - skipping", rel.Version, AppVersion))
-		return
-	}
 	self, err := selfPath()
 	if err != nil {
 		logError(fmt.Sprintf("Launcher update: cannot locate own binary: %v", err))
@@ -174,4 +186,78 @@ func selfUpdate(rel *LauncherRelease, status func(string)) {
 	}
 	logInfo(fmt.Sprintf("Launcher update: v%s installed, restarting", rel.Version))
 	os.Exit(0)
+}
+
+// selfUpdateRetry is how long a session waits before trying a failed launcher update again: each try
+// pauses the patch downloads.
+const selfUpdateRetry = 10 * time.Minute
+
+// checkLauncherUpdate (UI worker) puts a newer launcher ahead of every download (3.3.3). It runs at
+// startup and on every register poll. A download in progress is cancelled - an archive keeps its .part
+// and resumes after the restart - and the update starts once it has stopped (handleResult).
+func (ui *MainUI) checkLauncherUpdate() {
+	rel := ui.engine.PatchRegister.reg().Launcher
+	ui.state.mu.Lock()
+	busy := ui.state.selfUpdating ||
+		(!ui.state.selfUpdateFailedAt.IsZero() && time.Since(ui.state.selfUpdateFailedAt) < selfUpdateRetry)
+	ui.state.mu.Unlock()
+	if busy || !launcherUpdateAvailable(rel) {
+		return
+	}
+
+	ui.state.mu.Lock()
+	ui.state.selfUpdating = true
+	downloading := ui.state.isUpdating
+	if downloading {
+		ui.state.selfUpdateWaiting = rel
+	}
+	ui.state.mu.Unlock()
+
+	if downloading {
+		logInfo(fmt.Sprintf("Launcher v%s available - pausing the download to update first", rel.Version))
+		ui.statusLabel.SetText(fmt.Sprintf("Launcher v%s available - pausing downloads to update...", rel.Version))
+		ui.cancelDownload()
+		return
+	}
+	ui.runSelfUpdate(rel)
+}
+
+// runSelfUpdate downloads and installs the new launcher off the UI worker. On success the process
+// restarts into it; on failure the downloads carry on and the update is tried again later.
+func (ui *MainUI) runSelfUpdate(rel *LauncherRelease) {
+	go func() {
+		selfUpdate(rel, ui.setStatus) // does not return on success
+		ui.do(func() {
+			ui.state.mu.Lock()
+			ui.state.selfUpdating = false
+			ui.state.selfUpdateFailedAt = time.Now()
+			ui.state.mu.Unlock()
+			ui.populateTable()
+			ui.processQueue()
+		})
+	}()
+}
+
+// updateNoticeFile records the version whose "launcher updated" message was shown.
+func updateNoticeFile() string {
+	return filepath.Join(getAppDirectory(), "logs", "launcher_update_noticed")
+}
+
+// showLauncherUpdatedNotice (UI worker) tells the player once that the launcher updated itself. The
+// self-update that installed this build wrote its version to updateAttemptFile (3.3.1 and 3.3.2 do so
+// as well), so the message also shows after an update from an older launcher.
+func (ui *MainUI) showLauncherUpdatedNotice() {
+	attempted, err := os.ReadFile(updateAttemptFile())
+	if err != nil || strings.TrimSpace(string(attempted)) != AppVersion {
+		return
+	}
+	if noticed, err := os.ReadFile(updateNoticeFile()); err == nil && strings.TrimSpace(string(noticed)) == AppVersion {
+		return
+	}
+	os.WriteFile(updateNoticeFile(), []byte(AppVersion), 0644)
+	logInfo(fmt.Sprintf("Launcher updated to v%s - notice shown", AppVersion))
+	ui.statusLabel.SetText(fmt.Sprintf("Launcher updated to v%s", AppVersion))
+	dialog.ShowInformation("Launcher updated",
+		fmt.Sprintf("Your launcher has been updated to version %s.\n\nDownloads carry on from where they left off.", AppVersion),
+		ui.window)
 }

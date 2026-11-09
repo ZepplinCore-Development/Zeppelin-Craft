@@ -11,7 +11,11 @@ import (
 	ps "github.com/mitchellh/go-ps"
 )
 
-func isWowRunning() bool {
+// isWowRunning reports whether the game is running. A variable so tests do not depend on the host's
+// process list (a test client running on the build machine made the resume test stage its piece).
+var isWowRunning = wowProcessRunning
+
+func wowProcessRunning() bool {
 	processes, err := ps.Processes()
 	if err != nil {
 		logWarning(fmt.Sprintf("Failed to list processes: %v", err))
@@ -32,9 +36,14 @@ func stagedNames(tempDir string) []string {
 	if err != nil {
 		return nil
 	}
+	// 3.3.3 (I-405): never the file a download is writing right now. Up to 3.3.2 the 10 s check excluded
+	// only the launcher line being downloaded ("PATCH-Q"), not the piece on disk ("PATCH-Q-02.MPQ"), so
+	// every tick of a bundle download size-checked the half-written piece, failed it and tried to delete
+	// it - and wrote the status line while the download did, which crashed the launcher.
+	active := activeDownloadName()
 	var names []string
 	for _, entry := range entries {
-		if !entry.IsDir() {
+		if !entry.IsDir() && entry.Name() != active {
 			names = append(names, entry.Name())
 		}
 	}
@@ -43,7 +52,7 @@ func stagedNames(tempDir string) []string {
 		if err != nil || d.IsDir() {
 			return nil
 		}
-		if rel, rerr := filepath.Rel(tempDir, path); rerr == nil {
+		if rel, rerr := filepath.Rel(tempDir, path); rerr == nil && filepath.ToSlash(rel) != active {
 			names = append(names, filepath.ToSlash(rel))
 		}
 		return nil
