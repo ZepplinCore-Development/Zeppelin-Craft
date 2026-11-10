@@ -325,10 +325,13 @@ def resolve(result: dict, ix: ai.AssetIndex, choices: dict, zpaks: List[dict], l
     report.setdefault('retail_displays', [])
     report.setdefault('retail_display_failed', [])
     customs = choices.get('custom') or {}
+    alt_models: Dict[Tuple[str, str], Tuple[int, str]] = {}   # (mesh path, source) -> (new model id, new path)
+    alt_paths: set = set()                                     # their files: ship even when stock (not at stock's path)
     custom_geo: set = set()          # displays whose geoset data is an edit (incl. "none (hidden)" groups)
     for did_s, dp in display_picks.items():
         if not did_s.isdigit() or not dp:
             continue
+        pick_at = str(dp.get('at') or ((customs.get(did_s) or {}).get('at')) or '')
         if str(dp.get('option') or '').startswith(('bake:', 'opt:')):
             continue                                   # a character display's bake pick: the NPC bakes pass above
         if dp.get('option') == 'fused':
@@ -376,17 +379,60 @@ def resolve(result: dict, ix: ai.AssetIndex, choices: dict, zpaks: List[dict], l
                 row.update({k: v for k, v in ro[1].items() if not k.startswith('_')})
         if not row:
             continue
-        wanted_rows[('creaturedisplayinfo', (did,))] = row
         mid = int(row.get('model_id') or 0)
         mrow = layers.state('creaturemodeldata', src).get((mid,))
         if mrow:
-            wanted_rows[('creaturemodeldata', (mid,))] = mrow
             mp = ms.norm(str(mrow.get('model_path') or '')).replace('.mdx', '.m2')
             a = ix.meshes.get(mp)
             o = a.option_of(src) if a else None
             if o is None and src != 'stock' and src in srcs and mp in srcs[src].assets:
                 o = ai.Option('d', [src], {k: v for k, v in srcs[src].assets.items()
                                           if k == mp or (k.startswith(mp[:-3]) and k.endswith(('.skin', '.anim')))})
+            # One path ships one file. A display pick for another option of a mesh the mesh layer already
+            # picked used to overwrite that mesh for EVERY display of it (I-476: display 371/373 picks of
+            # patch-hd-everything's kobold.m2 replaced the picked Reforged mesh, whose rows then named
+            # koboldmale_* skins on a model without those slots -> green Northshire kobolds). Now the display
+            # pick ships as its OWN model: the picked file + its skins/anims copied to <model>_<pack>.m2 under
+            # a new CreatureModelData row that only this display uses. Character models are left as they were.
+            cm = chosen_mesh.get(mp)
+            mine, picked = (o.files.get(mp) if o else None), (cm.files.get(mp) if cm else None)
+            if mine is not None and picked is not None and not hc._same(mine, picked) and mp.startswith('character/'):
+                # character models cannot be split per display (race model, bakes, hair geosets) and a swap here
+                # changes the PLAYABLE race for everyone: keep shipping what the display pick ships (behaviour before
+                # I-476) and list it so the picker can settle it
+                report.setdefault('character_pick_conflicts', []).append(
+                    f'{did}: display pick {src} ({pick_at[:10] or "undated"}) ships {mp} over the mesh pick '
+                    f'{"+".join(cm.sources)} - settle in the picker')
+            elif mine is not None and picked is not None and not hc._same(mine, picked) and \
+                    ((choices.get('mesh') or {}).get(mp) or {}).get('option'):
+                # only against an EXPLICIT model pick: a mesh the picker never decided is just today's winner, and the
+                # display pick keeps the path as before (amanitrollmale 665 lost its 3 skins to that default)
+                # the LATER pick is the intent: a display pick made before the model was re-picked is superseded
+                # by that model pick (all kobolds follow the 2026-10-31 Reforged pick over 2026-10-10 display
+                # picks); one made after it is a deliberate per-display swap and gets its own model
+                mesh_at = str(((choices.get('mesh') or {}).get(mp) or {}).get('at') or '')
+                disp_at = pick_at
+                if disp_at <= mesh_at:
+                    report.setdefault('display_pick_vs_mesh_pick', []).append(
+                        f'{did}: display pick {src} ({disp_at[:10] or "undated"}) superseded (older than the mesh pick) - '
+                        f'mesh {mp} is picked as {"+".join(cm.sources)} ({mesh_at[:10] or "undated"})')
+                    continue
+                new_id = _alt_model(mp, src, o, mrow, alt_models, alt_paths, want, wanted_rows, layers, srcs, result)
+                row = dict(row)
+                row['model_id'] = new_id
+                wanted_rows[('creaturedisplayinfo', (did,))] = row
+                ext = int(row.get('extended_display_info_id') or 0)
+                x = layers.state('creaturedisplayinfoextra', src).get((ext,)) if ext else None
+                if x:
+                    wanted_rows[('creaturedisplayinfoextra', (ext,))] = x
+                report.setdefault('display_own_model', []).append(
+                    f'{did}: {src} file of {mp} ships as {alt_models[(mp, src)][1]} (model {new_id}); '
+                    f'the mesh pick {"+".join(cm.sources)} keeps the path')
+                report['display_picks'] = report.get('display_picks', 0) + 1
+                continue
+        wanted_rows[('creaturedisplayinfo', (did,))] = row
+        if mrow:
+            wanted_rows[('creaturemodeldata', (mid,))] = mrow
             if o is not None:
                 for k, f in o.files.items():
                     want[k] = f
@@ -588,7 +634,8 @@ def resolve(result: dict, ix: ai.AssetIndex, choices: dict, zpaks: List[dict], l
         # a stock copy in PATCH-Q-15). Where our file is only a copy of stock (the resource parser copies the
         # stock files a zpak references: patch-open-azeroth holds hundreds), the HD pack file still ships.
         # A stock file never needs shipping: the client has it.
-        if f is None or _ours_custom(p, under) or hc._is_stock(f) or (under is not None and hc._same(under.file, f)):
+        if f is None or (p not in alt_paths and (_ours_custom(p, under) or hc._is_stock(f) or
+                                                 (under is not None and hc._same(under.file, f)))):
             if manifest.pop(p, None) is not None:
                 dropped += 1
             continue
@@ -653,6 +700,48 @@ def resolve(result: dict, ix: ai.AssetIndex, choices: dict, zpaks: List[dict], l
     report.update({'files': len(manifest), 'dropped': dropped, 'stock_copies': stock_copies,
                    'rows': len(wanted_rows)})
     return {'manifest': manifest, 'wanted_rows': wanted_rows, 'report': report}
+
+
+_MODEL_FILE_SUFFIX = re.compile(r'\d\d\.skin|\d{4}-\d\d\.anim')
+_ALT_MODEL_BASE = 950000              # CreatureModelData ids of curate's per-display model copies (I-476)
+
+
+def _alt_model(mp: str, src: str, o, mrow: dict, alt_models: dict, alt_paths: set, want: dict,
+               wanted_rows: dict, layers: 'hd.Layers', srcs: dict, result: dict) -> int:
+    """A display's own copy of the `src` option of mesh `mp` (I-476): the M2 + its skins/anims at
+    <stem>_<src>.m2 (the client derives skin and anim names from the M2 path; type 0 textures are full
+    paths and skins 11-13 resolve in the same folder, so nothing inside the file changes), and a
+    CreatureModelData row copied from `mrow` naming it, on the next free id. One copy per (mesh, source)."""
+    key = (mp, src)
+    if key in alt_models:
+        return alt_models[key][0]
+    tag = re.sub(r'[^a-z0-9]', '', src.lower())
+    stem = mp[:-3]
+    new_mp = f'{stem}_{tag}.m2'
+    for k, f in o.files.items():
+        if k == mp:
+            nk = new_mp
+        elif k.startswith(stem) and _MODEL_FILE_SUFFIX.fullmatch(k[len(stem):]):
+            nk = f'{stem}_{tag}{k[len(stem):]}'
+        else:
+            continue
+        want[nk] = f
+        alt_paths.add(nk)
+    used = set()
+    for name in ['stock', 'base']:
+        used |= {k[0] for k in layers.state('creaturemodeldata', name)}
+    used |= set(result['effective_dbc'][1])
+    for s_ in srcs.values():
+        used |= set(getattr(s_, 'cmd', None) or {})
+    used |= {k[1][0] for k in wanted_rows if k[0] == 'creaturemodeldata'}
+    # own block (950000+), clear of zep-models' hand-booked 900xxx sequence, so neither can take the other's next id
+    new_id = max([int(u) for u in used if int(u) >= _ALT_MODEL_BASE] + [_ALT_MODEL_BASE - 1]) + 1
+    nm = dict(mrow)
+    nm['id'] = new_id
+    nm['model_path'] = re.sub(r'(?i)(\.(?:mdx|m2))$', lambda m_: f'_{tag}{m_.group(1)}', str(mrow.get('model_path') or ''))
+    wanted_rows[('creaturemodeldata', (new_id,))] = nm
+    alt_models[key] = (new_id, new_mp)
+    return new_id
 
 
 def _repoint_model(did: int, cu: dict, layers: 'hd.Layers', srcs: dict, want: dict, wanted_rows: dict, ix):
