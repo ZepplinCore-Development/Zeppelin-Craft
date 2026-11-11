@@ -1,0 +1,43 @@
+From 277d299905e86046e5c7c26e37a7acfc77d3c4d1 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Wed, 11 Nov 2026 16:02:23 +0000
+Subject: [PATCH] fix: Time of Day menu changes apply at once with smooth
+ day/night (I-475)
+
+- A new hdTime value (menu slider, console, back to Real Time) resets the
+  visual clock so it snaps to the chosen hour. It used to ease there at
+  hdDayNightMaxRate (10 game minutes/s): 06:00 -> 18:00 took over a minute
+  and the sky raced through dawn/dusk on every slider move.
+- The natural minute ticks of Real Time still ease as before.
+
+F-219 slot 1 (Vulkan iGPU), clock logged every 2 s: hdTime 13 -> 1 -> -1
+each lands on the first frame; Real Time runs at 1 game min per real min
+and wraps midnight without a jump.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJUk21EC8pxY2z59wBW
+---
+ WoW/Source/WorldClient/HD/HdTime.cpp | 7 +++++++
+ 1 file changed, 7 insertions(+)
+
+diff --git a/WoW/Source/WorldClient/HD/HdTime.cpp b/WoW/Source/WorldClient/HD/HdTime.cpp
+index a4afaada..8fef6278 100644
+--- a/WoW/Source/WorldClient/HD/HdTime.cpp
++++ b/WoW/Source/WorldClient/HD/HdTime.cpp
+@@ -66,6 +66,13 @@ void HD::ApplyTimeOverride(DayNight::DNInfo* info) {
+     int32_t minutes = ForcedMinutes();
+     if (!info) return;
+     ++s_dayFrame;
++    // Zeppelin I-475: a new hdTime (menu slider, /console, back to Real Time) is a jump the player asked for, so the
++    // visual clock snaps to it. Easing it at hdDayNightMaxRate made 06:00 -> 18:00 take over a minute.
++    static int32_t s_lastForced = -2;
++    if (minutes != s_lastForced) {
++        s_lastForced = minutes;
++        s_dayClock.Reset();
++    }
+     if (minutes >= 0) {
+         info->m_timeOfDay = static_cast<uint32_t>(minutes);
+         info->m_dayProgression = minutes * (1.0f / 1440.0f);
+-- 
+2.34.1
+
