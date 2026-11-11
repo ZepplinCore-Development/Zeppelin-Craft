@@ -26,6 +26,25 @@ RACE_DIRS = {'human': 1, 'orc': 2, 'dwarf': 3, 'nightelf': 4, 'scourge': 5, 'tau
 
 
 
+def _traced_rows(log) -> dict:
+    """The wanted-rows dict. ZEP_CURATE_TRACE=10918,1454 logs every write of those displays' rows with the
+    line that made it (I-478: which stage gave a display its skin names)."""
+    import os
+    ids = {int(x) for x in os.environ.get('ZEP_CURATE_TRACE', '').replace(' ', '').split(',') if x.isdigit()}
+    if not ids:
+        return {}
+    import sys
+
+    class Traced(dict):
+        def __setitem__(self, k, v):
+            if k[0] == 'creaturedisplayinfo' and k[1][0] in ids:
+                f = sys._getframe(1)
+                log(f"  trace {k[1][0]}: {f.f_code.co_name}:{f.f_lineno} model {(v or {}).get('model_id')} skins "
+                    f"{[(v or {}).get(f'texture_variation_{i}') for i in (1, 2, 3)]}")
+            super().__setitem__(k, v)
+    return Traced()
+
+
 def _display_option(srcs: dict, did: int, name: str):
     """F-220: (zpak, CreatureDisplayInfoExtra row) of display did's option `name` (lib/wardrobe builder)."""
     import json as _json
@@ -73,7 +92,7 @@ def resolve(result: dict, ix: ai.AssetIndex, choices: dict, zpaks: List[dict], l
     base = hc.base_manifest(win)
     rest = hc.winners_excluding(zpaks, hc.COMMUNITY)
     want: Dict[str, Optional[Path]] = {}
-    wanted_rows: Dict[Tuple[str, tuple], Optional[dict]] = {}
+    wanted_rows: Dict[Tuple[str, tuple], Optional[dict]] = _traced_rows(log)
     report = {'meshes': 0, 'retail_meshes': 0, 'textures': 0, 'textures_unresolved': [], 'bakes': 0,
               'bakes_changed': 0, 'bake_no_compatible': []}
 

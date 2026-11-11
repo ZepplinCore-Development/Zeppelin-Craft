@@ -49,7 +49,7 @@ UPDATE `creaturedisplayinfo` SET `model_id` = 49, `extended_display_info_id` = 5
 UPDATE `creaturedisplayinfo` SET `model_id` = 5014, `texture_variation_1` = 'gnoll2_body_spotted_brown', `texture_variation_2` = 'gnoll2_armor_brown', `creature_geoset_data` = 572658467 WHERE `id` = 174;
 UPDATE `creaturedisplayinfo` SET `model_id` = 5013, `texture_variation_1` = 'gnoll2_body_striped_orange', `texture_variation_2` = 'gnoll2_armor_green', `creature_geoset_data` = 574824998 WHERE `id` = 175;
 UPDATE `creaturedisplayinfo` SET `model_id` = 900205, `texture_variation_1` = 'dragonspawn2_body_bronze', `texture_variation_2` = 'dragonspawn2_armor_bronze', `texture_variation_3` = 'dragonspawn2boss_armor_bronze', `creature_geoset_data` = 1450251299 WHERE `id` = 177;
-UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'kotobeast2skinbrown' WHERE `id` = 179;
+UPDATE `creaturedisplayinfo` SET `model_id` = 27, `sound_id` = 0, `extended_display_info_id` = 0, `creature_model_scale` = 1.0, `creature_model_alpha` = 255, `texture_variation_1` = 'KotoBeastSkinBrown', `texture_variation_2` = '', `texture_variation_3` = '', `portrait_texture_name` = '', `blood_level` = 3, `blood_id` = 0, `npc_sound_id` = 0, `praticle_color_id` = 0, `creature_geoset_data` = 0, `obj_effect_package_id` = 0 WHERE `id` = 179;
 UPDATE `creaturedisplayinfo` SET `model_id` = 900205, `texture_variation_1` = 'dragonspawn2_body_green', `texture_variation_2` = 'dragonspawn2_armor_green', `texture_variation_3` = 'dragonspawn2boss_armor_green', `creature_geoset_data` = 1450250531 WHERE `id` = 181;
 UPDATE `creaturedisplayinfo` SET `model_id` = 900205, `texture_variation_1` = 'dragonspawn2_body_white', `texture_variation_2` = 'dragonspawn2_armor_bronze', `texture_variation_3` = 'dragonspawn2boss_armor_bronze', `creature_geoset_data` = 1450250531 WHERE `id` = 182;
 UPDATE `creaturedisplayinfo` SET `model_id` = 49, `extended_display_info_id` = 886, `texture_variation_1` = '' WHERE `id` = 184;
@@ -265,7 +265,7 @@ UPDATE `creaturedisplayinfo` SET `model_id` = 49, `extended_display_info_id` = 4
 UPDATE `creaturedisplayinfo` SET `model_id` = 5013, `texture_variation_1` = 'gnoll2_spotted_blue', `texture_variation_2` = 'gnoll2_armor_green', `creature_geoset_data` = 574824998 WHERE `id` = 1216;
 UPDATE `creaturedisplayinfo` SET `model_id` = 5011, `texture_variation_1` = 'gnoll2caster_body_blue', `texture_variation_2` = 'gnoll2caster_armor_moldy_white' WHERE `id` = 1217;
 UPDATE `creaturedisplayinfo` SET `texture_variation_2` = 'CentaurSkin_armor' WHERE `id` = 1226;
-UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'kotobeast2skinbrown' WHERE `id` = 1232;
+UPDATE `creaturedisplayinfo` SET `model_id` = 27, `sound_id` = 0, `extended_display_info_id` = 0, `creature_model_scale` = 1.5, `creature_model_alpha` = 255, `texture_variation_1` = 'KotoBeastSkinBrown', `texture_variation_2` = '', `texture_variation_3` = '', `portrait_texture_name` = '', `blood_level` = 3, `blood_id` = 0, `npc_sound_id` = 93, `praticle_color_id` = 0, `creature_geoset_data` = 0, `obj_effect_package_id` = 0 WHERE `id` = 1232;
 UPDATE `creaturedisplayinfo` SET `model_id` = 9164, `texture_variation_1` = '' WHERE `id` = 1233;
 UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'Skeleton_mage' WHERE `id` = 1245;
 UPDATE `creaturedisplayinfo` SET `texture_variation_2` = 'CentaurSkinDarkgray_armor' WHERE `id` = 1258;
@@ -275,8 +275,8 @@ UPDATE `creaturedisplayinfo` SET `texture_variation_2` = 'CentaurSkin_armor' WHE
 UPDATE `creaturedisplayinfo` SET `texture_variation_2` = 'CentaurSkin_armor' WHERE `id` = 1349;
 UPDATE `creaturedisplayinfo` SET `texture_variation_2` = 'HydraSkinViolet1' WHERE `id` = 1397;
 UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'FireElementalSkin1', `texture_variation_2` = 'FireElementalSkin2', `texture_variation_3` = 'FireElementalSkin3' WHERE `id` = 1405;
-UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'kotobeast2skinbrown' WHERE `id` = 1453;
-UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'kotobeast2skinbrown' WHERE `id` = 1454;
+UPDATE `creaturedisplayinfo` SET `model_id` = 27, `sound_id` = 0, `extended_display_info_id` = 0, `creature_model_scale` = 1.3, `creature_model_alpha` = 255, `texture_variation_1` = 'KotoBeastSkinBrown', `texture_variation_2` = '', `texture_variation_3` = '', `portrait_texture_name` = '', `blood_level` = -1, `blood_id` = 0, `npc_sound_id` = 93, `praticle_color_id` = 0, `creature_geoset_data` = 0, `obj_effect_package_id` = 0 WHERE `id` = 1453;
+UPDATE `creaturedisplayinfo` SET `model_id` = 27, `sound_id` = 0, `extended_display_info_id` = 0, `creature_model_scale` = 0.85, `creature_model_alpha` = 255, `texture_variation_1` = 'KotoBeastSkinBrown', `texture_variation_2` = '', `texture_variation_3` = '', `portrait_texture_name` = '', `blood_level` = -1, `blood_id` = 0, `npc_sound_id` = 93, `praticle_color_id` = 0, `creature_geoset_data` = 0, `obj_effect_package_id` = 0 WHERE `id` = 1454;
 UPDATE `creaturedisplayinfo` SET `texture_variation_2` = 'AncientofWarSkin2', `texture_variation_3` = 'AncientofWarSkin3' WHERE `id` = 1461;
 UPDATE `creaturedisplayinfo` SET `model_id` = 14384, `texture_variation_1` = 'retail_5362247', `texture_variation_2` = 'retail_5362243', `texture_variation_3` = 'retail_5362245', `creature_geoset_data` = 3 WHERE `id` = 1549;
 UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'Taxi1', `texture_variation_2` = 'Taxi2', `texture_variation_3` = 'Taxi3' WHERE `id` = 1566;
@@ -368,7 +368,7 @@ UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'retail_4202232', `crea
 UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'retail_4202231', `creature_geoset_data` = 69905 WHERE `id` = 2722;
 UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'retail_4202233', `creature_geoset_data` = 69905 WHERE `id` = 2723;
 UPDATE `creaturedisplayinfo` SET `texture_variation_2` = 'Leaves3', `texture_variation_3` = 'Belt_3' WHERE `id` = 2725;
-UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'kotobeast2skinbrown' WHERE `id` = 2767;
+UPDATE `creaturedisplayinfo` SET `model_id` = 27, `sound_id` = 0, `extended_display_info_id` = 0, `creature_model_scale` = 1.75, `creature_model_alpha` = 255, `texture_variation_1` = 'KotoBeastSkinBrown', `texture_variation_2` = '', `texture_variation_3` = '', `portrait_texture_name` = '', `blood_level` = -1, `blood_id` = 0, `npc_sound_id` = 93, `praticle_color_id` = 0, `creature_geoset_data` = 0, `obj_effect_package_id` = 0 WHERE `id` = 2767;
 UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'bogbeast2_diseased', `texture_variation_2` = 'bogbeast2_plants_diseased', `texture_variation_3` = 'bogbeast2_hair_diseased', `creature_geoset_data` = 3 WHERE `id` = 2832;
 UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'PvPRidingDireWolfSkinFrostWolf', `texture_variation_2` = 'LightGrey' WHERE `id` = 2833;
 UPDATE `creaturedisplayinfo` SET `texture_variation_2` = 'HydraSkinSilver1' WHERE `id` = 2837;
@@ -726,7 +726,7 @@ UPDATE `creaturedisplayinfo` SET `texture_variation_2` = 'Hair_black' WHERE `id`
 UPDATE `creaturedisplayinfo` SET `texture_variation_2` = 'Hair_green' WHERE `id` = 10256;
 UPDATE `creaturedisplayinfo` SET `model_id` = 10074, `texture_variation_1` = 'retail_1604210', `creature_geoset_data` = 4129 WHERE `id` = 10269;
 UPDATE `creaturedisplayinfo` SET `texture_variation_2` = 'DeepTrollSkinWhite1', `texture_variation_3` = 'DeepTrollSkinWhite2', `creature_geoset_data` = 50 WHERE `id` = 10275;
-UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'kotobeast2skinbrown' WHERE `id` = 10283;
+UPDATE `creaturedisplayinfo` SET `model_id` = 27, `sound_id` = 0, `extended_display_info_id` = 0, `creature_model_scale` = 1.5, `creature_model_alpha` = 128, `texture_variation_1` = 'KotoBeastSkinBrown', `texture_variation_2` = '', `texture_variation_3` = '', `portrait_texture_name` = '', `blood_level` = 3, `blood_id` = 0, `npc_sound_id` = 93, `praticle_color_id` = 0, `creature_geoset_data` = 0, `obj_effect_package_id` = 0 WHERE `id` = 10283;
 UPDATE `creaturedisplayinfo` SET `creature_geoset_data` = 50 WHERE `id` = 10290;
 UPDATE `creaturedisplayinfo` SET `creature_geoset_data` = 2 WHERE `id` = 10445;
 UPDATE `creaturedisplayinfo` SET `model_id` = 10074, `texture_variation_1` = 'retail_1604204', `creature_geoset_data` = 4129 WHERE `id` = 10579;
@@ -794,7 +794,7 @@ UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'KotoBeastwoolyskin1', 
 UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'KotoBeastwoolyskin1', `texture_variation_2` = 'KotoBeastwoolyskin2' WHERE `id` = 10915;
 UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'KotoBeastwoolyskin1', `texture_variation_2` = 'KotoBeastwoolyskin2' WHERE `id` = 10916;
 UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'KotoBeastwoolyskin1', `texture_variation_2` = 'KotoBeastwoolyskin2' WHERE `id` = 10917;
-UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'kotobeast2skinbrown' WHERE `id` = 10918;
+UPDATE `creaturedisplayinfo` SET `model_id` = 27, `sound_id` = 0, `extended_display_info_id` = 0, `creature_model_scale` = 1.15, `creature_model_alpha` = 255, `texture_variation_1` = 'KotoBeastSkinBrown', `texture_variation_2` = '', `texture_variation_3` = '', `portrait_texture_name` = '', `blood_level` = -1, `blood_id` = 0, `npc_sound_id` = 93, `praticle_color_id` = 0, `creature_geoset_data` = 0, `obj_effect_package_id` = 0 WHERE `id` = 10918;
 UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'KotoBeastwoolyskin1', `texture_variation_2` = 'KotoBeastwoolyskin2' WHERE `id` = 10919;
 UPDATE `creaturedisplayinfo` SET `creature_geoset_data` = 2 WHERE `id` = 10928;
 UPDATE `creaturedisplayinfo` SET `creature_geoset_data` = 2 WHERE `id` = 10929;

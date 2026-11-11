@@ -1116,8 +1116,4 @@ def deploy(result: dict, out_root: Path, display_ids: Iterable[int], names: Dict
         choices.chmod(0o777)
     except OSError:
         pass
-    cf = choices / 'model_choices.json'
-    if not cf.exists():
-        cf.write_text('{}')
-        cf.chmod(0o666)
     return {'displays': len(queue), 'panes': staged_panes}

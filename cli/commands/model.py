@@ -302,7 +302,7 @@ def _print_display(did, d):
 @click.option('--apply', 'do_apply', is_flag=True,
               help='Write zpaks/zep-hd-curated (parsed-assets, dbc/, sql/, curate_manifest.json)')
 @click.option('--choices', 'choices_path', type=click.Path(exists=True, dir_okay=False), default=None,
-              help='model_choices.json (default: the picker\'s, nginx/wow/modelviewer/choices/)')
+              help='A v1 model_choices.json to resolve the old way (default: the picker\'s choices/layers.json)')
 @click.pass_context
 def model_curate(ctx, do_apply, choices_path):
     """F-216: resolve the curated HD collection from the model-viewer choices.
@@ -327,9 +327,15 @@ def model_curate(ctx, do_apply, choices_path):
     craft_root = ctx.obj['craft_root']
     logs = craft_root.parent / 'logs'
     viewer = craft_root.parent / 'nginx' / 'wow' / 'modelviewer'
-    cp = Path(choices_path) if choices_path else viewer / 'choices' / 'model_choices.json'
-    choices = json.loads(cp.read_text())['choices']
-    click.echo(f'  {len(choices):,} choices from {cp}')
+    # the picker's choices are choices/layers.json (v2). The v1 model_choices.json is read only when
+    # passed with --choices (I-478: a leftover v1 file was read for a diagnosis and showed no picks)
+    layers_path = viewer / 'choices' / 'layers.json'
+    choices = {}
+    if choices_path:
+        choices = json.loads(Path(choices_path).read_text())['choices']
+        click.echo(f'  {len(choices):,} v1 choices from {choices_path}')
+    elif not layers_path.exists():
+        raise click.ClickException(f'no picker choices at {layers_path} - run `zep model viewer` first')
 
     click.echo('  Scanning sources (all packs, incl. disabled) ...')
     cache = logs / 'model_sources_cache.pkl'
@@ -337,7 +343,6 @@ def model_curate(ctx, do_apply, choices_path):
     result['displays'] = {**result['displays'], **scan_gobjects(result, cache), **scan_items(result, cache)}
 
     zpaks = hc.apply_supersession(hc.discover(craft_root))
-    layers_path = viewer / 'choices' / 'layers.json'
     if layers_path.exists() and not choices_path:
         # F-216 layered choices: mesh -> texture -> bake (lib/hd_curate_v2.py)
         import pickle
