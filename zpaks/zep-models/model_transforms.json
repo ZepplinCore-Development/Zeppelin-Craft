@@ -74,5 +74,280 @@
       }
     ],
     "result_sha256": "dd6c2d69a0ac7ba9a48332d4fc2bd679fc6e215d1b979e959e3bc7a65a80ab80"
+  },
+  "WORLD/WMO/AZEROTH/BUILDINGS/STORMWIND/STORMWIND.WMO": {
+    "note": "I-109: Open Azeroth raised Stormwind's street terrain 0.05-0.8 yd above STORMWIND.WMO's outdoor floors, burying the bases of props placed on them (Trade District gypsy wagon wheels, barrels, Dwarven District braziers/log machines/smokestacks, fountains, signposts). Each listed MODD doodad is lifted by the most OA terrain stands above the WMO floor across its rotated M2 footprint (same floor surface only); vegetation is left planted. Generator: Scripts/oa_sweep/doodad_lift.py.",
+    "base": {
+      "kind": "zpak",
+      "source": "zpaks/patch-open-azeroth/mpq/source-assets/WORLD/WMO/AZEROTH/BUILDINGS/STORMWIND/Stormwind.wmo",
+      "note": "Open Azeroth (F-036), PATCH-O"
+    },
+    "base_sha256": "7fcee60fb7f5ed87c713f5a25784ff048feef0cbddb588de7fccf0aacb6f1f82",
+    "ops": [
+      {
+        "op": "wmo.doodad.lift",
+        "doodads": [
+          {
+            "index": 28,
+            "model": "WOODSIGNPOSTNICE01.MDX",
+            "z": -8.113,
+            "dz": 0.117
+          },
+          {
+            "index": 43,
+            "model": "WOODSIGNPOSTNICE01.MDX",
+            "z": -8.9293,
+            "dz": 0.286
+          },
+          {
+            "index": 104,
+            "model": "WOODSIGNPOSTNICE01.MDX",
+            "z": -4.2191,
+            "dz": 0.153
+          },
+          {
+            "index": 297,
+            "model": "BARRELLOWPOLY.MDX",
+            "z": -3.6978,
+            "dz": 0.129
+          },
+          {
+            "index": 1083,
+            "model": "BARRELLOWPOLY.MDX",
+            "z": -2.494,
+            "dz": 0.124
+          },
+          {
+            "index": 1084,
+            "model": "BARRELLOWPOLY.MDX",
+            "z": -2.2432,
+            "dz": 0.121
+          },
+          {
+            "index": 1088,
+            "model": "BARRELLOWPOLY.MDX",
+            "z": -2.4962,
+            "dz": 0.163
+          },
+          {
+            "index": 1090,
+            "model": "BARRELLOWPOLY.MDX",
+            "z": -2.752,
+            "dz": 0.144
+          },
+          {
+            "index": 1093,
+            "model": "BARRELLOWPOLY.MDX",
+            "z": -2.1247,
+            "dz": 0.179
+          },
+          {
+            "index": 1094,
+            "model": "BARRELLOWPOLY.MDX",
+            "z": -2.1196,
+            "dz": 0.078
+          },
+          {
+            "index": 1095,
+            "model": "BARRELLOWPOLY.MDX",
+            "z": -1.3861,
+            "dz": 0.132
+          },
+          {
+            "index": 1096,
+            "model": "BARRELLOWPOLY.MDX",
+            "z": -1.5048,
+            "dz": 0.102
+          },
+          {
+            "index": 1152,
+            "model": "STORMWINDFOUNTAIN01.MDX",
+            "z": -4.0731,
+            "dz": 0.425
+          },
+          {
+            "index": 1202,
+            "model": "BARRELLOWPOLY.MDX",
+            "z": -5.0152,
+            "dz": 0.131
+          },
+          {
+            "index": 1203,
+            "model": "BARRELLOWPOLY.MDX",
+            "z": -5.0228,
+            "dz": 0.095
+          },
+          {
+            "index": 1674,
+            "model": "BARRELLOWPOLY.MDX",
+            "z": -4.2075,
+            "dz": 0.061
+          },
+          {
+            "index": 1696,
+            "model": "LOGMACHINE01.MDX",
+            "z": -6.4809,
+            "dz": 0.332
+          },
+          {
+            "index": 1701,
+            "model": "STORMWINDDWARFBRAZIER.MDX",
+            "z": -4.2297,
+            "dz": 0.149
+          },
+          {
+            "index": 1744,
+            "model": "SMOKESTACK.MDX",
+            "z": -8.1071,
+            "dz": 0.786
+          },
+          {
+            "index": 1745,
+            "model": "SMOKESTACK.MDX",
+            "z": -6.9325,
+            "dz": 0.119
+          },
+          {
+            "index": 1749,
+            "model": "STORMWINDDWARFBRAZIER.MDX",
+            "z": -8.103,
+            "dz": 0.089
+          },
+          {
+            "index": 1753,
+            "model": "STORMWINDDWARFBRAZIER.MDX",
+            "z": -7.7088,
+            "dz": 0.295
+          },
+          {
+            "index": 1755,
+            "model": "STORMWINDDWARFBRAZIER.MDX",
+            "z": -7.2669,
+            "dz": 0.266
+          },
+          {
+            "index": 1756,
+            "model": "STORMWINDDWARFBRAZIER.MDX",
+            "z": -9.683,
+            "dz": 0.242
+          },
+          {
+            "index": 1758,
+            "model": "STORMWINDDWARFBRAZIER.MDX",
+            "z": -6.9239,
+            "dz": 0.151
+          },
+          {
+            "index": 1761,
+            "model": "STORMWINDDWARFBRAZIER.MDX",
+            "z": -6.2658,
+            "dz": 0.11
+          },
+          {
+            "index": 1763,
+            "model": "STORMWINDDWARFBRAZIER.MDX",
+            "z": -8.9123,
+            "dz": 0.065
+          },
+          {
+            "index": 1773,
+            "model": "EXCAVATIONTENT01.MDX",
+            "z": -6.4516,
+            "dz": 0.305
+          },
+          {
+            "index": 1779,
+            "model": "STORMWINDDWARFBRAZIER.MDX",
+            "z": -6.8638,
+            "dz": 0.235
+          },
+          {
+            "index": 5320,
+            "model": "STORMWINDGYPSYWAGON01.MDX",
+            "z": -7.715,
+            "dz": 0.401
+          },
+          {
+            "index": 5326,
+            "model": "BARRELLOWPOLY.MDX",
+            "z": -7.8037,
+            "dz": 0.2
+          },
+          {
+            "index": 5328,
+            "model": "BARRELLOWPOLY.MDX",
+            "z": -7.4736,
+            "dz": 0.06
+          },
+          {
+            "index": 5346,
+            "model": "BARRELLOWPOLY.MDX",
+            "z": -2.9197,
+            "dz": 0.057
+          },
+          {
+            "index": 5352,
+            "model": "BARRELLOWPOLY.MDX",
+            "z": -3.7936,
+            "dz": 0.117
+          },
+          {
+            "index": 5368,
+            "model": "STORMWINDFOUNTAIN01.MDX",
+            "z": -5.5487,
+            "dz": 0.064
+          },
+          {
+            "index": 5371,
+            "model": "BARRELLOWPOLY.MDX",
+            "z": -8.2451,
+            "dz": 0.166
+          },
+          {
+            "index": 5385,
+            "model": "BARRELLOWPOLY.MDX",
+            "z": -8.0974,
+            "dz": 0.09
+          },
+          {
+            "index": 5398,
+            "model": "FLAGPOLE01.MDX",
+            "z": -5.0445,
+            "dz": 0.101
+          },
+          {
+            "index": 5720,
+            "model": "BARRELLOWPOLY.MDX",
+            "z": -4.8078,
+            "dz": 0.287
+          },
+          {
+            "index": 5721,
+            "model": "BARRELLOWPOLY.MDX",
+            "z": -4.5912,
+            "dz": 0.429
+          },
+          {
+            "index": 5790,
+            "model": "GENERICWROUGHTGATE01.MDX",
+            "z": -16.1877,
+            "dz": 0.616
+          },
+          {
+            "index": 5873,
+            "model": "BARRELLOWPOLY.MDX",
+            "z": -1.6278,
+            "dz": 0.154
+          },
+          {
+            "index": 5895,
+            "model": "BARRELLOWPOLY.MDX",
+            "z": -3.9683,
+            "dz": 0.096
+          }
+        ]
+      }
+    ],
+    "result_sha256": "34763d0c2aaecbd1051d1df70a5e1384de71dd2719c0a885616095597f93a4f0"
   }
 }

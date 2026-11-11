@@ -20,7 +20,7 @@ bytes, never on top of themselves.
 
 import struct
 from pathlib import Path
-from typing import Any, Callable, Dict, List
+from typing import Any, Callable, Dict, List, Tuple
 
 from lib.m2_vertex_shifter import read_m2_header
 
@@ -808,7 +808,41 @@ def _op_wmo_group_batch_counts(data: bytearray, cfg: Dict[str, Any]) -> str:
     return f'batch counts trans/int/ext {cur} -> {new}'
 
 
+# WMO root doodads (I-109): MODD entries are 40 B {nameOfs:24|flags:8, pos C3Vector, rot C4Quaternion, scale, color};
+# pos is model space, z up. Open Azeroth raised Stormwind's street terrain above the WMO's outdoor floors, so
+# props placed on those floors (wagons, barrels, braziers, signposts) render with their bases in the ground.
+def _find_root_chunk(data: bytearray, magic: bytes) -> Tuple[int, int]:
+    off = 0
+    while off + 8 <= len(data):
+        m = bytes(data[off:off + 4])[::-1]
+        size = struct.unpack_from('<I', data, off + 4)[0]
+        if m == magic:
+            return off + 8, size
+        off += 8 + size
+    raise M2OpError(f'{magic.decode()} chunk not found')
+
+
+def _op_wmo_doodad_lift(data: bytearray, cfg: Dict[str, Any]) -> str:
+    """Raise MODD doodads by dz. cfg: {"doodads": [{"index", "z", "dz", "model"?}, ...]};
+    `z` is the expected model-space z before the edit (pins the recipe to the base file)."""
+    if bytes(data[12:16]) != b'DHOM':
+        raise M2OpError('wmo.doodad.lift: not a WMO root file (no MOHD at 12)')
+    ofs, size = _find_root_chunk(data, b'MODD')
+    n = size // 40
+    for d in cfg['doodads']:
+        k = int(d['index'])
+        if k >= n:
+            raise M2OpError(f'wmo.doodad.lift: index {k} but MODD has {n} entries')
+        at = ofs + k * 40 + 12
+        cur = struct.unpack_from('<f', data, at)[0]
+        if abs(cur - float(d['z'])) > 1e-3:
+            raise M2OpError(f'wmo.doodad.lift: doodad {k} z {cur:.4f} != expected {d["z"]}')
+        struct.pack_into('<f', data, at, cur + float(d['dz']))
+    return f"lifted {len(cfg['doodads'])} doodads"
+
+
 OPS: Dict[str, Callable[[bytearray, Dict[str, Any]], str]] = {
+    'wmo.doodad.lift': _op_wmo_doodad_lift,
     'm2.texture.set': _op_texture_set,
     'm2.texture.add': _op_texture_add,
     'm2.texlookup.set': _op_texlookup_set,
