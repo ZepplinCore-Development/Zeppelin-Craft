@@ -1,0 +1,249 @@
+From 8f7dcde5f00b63ed801bee83ed811e84d5fc1b8e Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Wed, 11 Nov 2026 16:38:25 +0000
+Subject: [PATCH] fix: Grass wind bends ground clutter by height and leaves
+ rocks still (I-477)
+
+- A ground-effect doodad's bend now comes from each vertex's height in the model, not its texture V: pack bushes built from several atlas cells had feet at different V, so the averaged root/tip V bent some feet in full (Badlands BadBus02/05/08, BadGra01/02; 195 of 592 live models)
+- Doodads named as rocks, bones, shells and the like never sway, however tall (BadRoc02 is 0.159 yd, over the 0.15 flat limit)
+- An override row that gives both RootV and TipV still bends by V
+- hdGrassBendInfo shows by height / rigid name
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJRGwV9BoseCpLNsryN
+---
+ WoW/Source/WorldClient/DetailDoodad.cpp   |  2 +-
+ WoW/Source/WorldClient/HD/HdGrassWind.cpp | 82 ++++++++++++++---------
+ WoW/Source/WorldClient/HD/HdGrassWind.h   | 23 ++++---
+ 3 files changed, 63 insertions(+), 44 deletions(-)
+
+diff --git a/WoW/Source/WorldClient/DetailDoodad.cpp b/WoW/Source/WorldClient/DetailDoodad.cpp
+index c255d469..17e18c85 100644
+--- a/WoW/Source/WorldClient/DetailDoodad.cpp
++++ b/WoW/Source/WorldClient/DetailDoodad.cpp
+@@ -648,7 +648,7 @@ void CDetailDoodadInstBatch::FillVertices() {
+ 
+         // Zeppelin I-447: with our grass shaders, each vertex's bend rides in the alpha next to the baked shadow
+         // (lit = 255 - code, shadowed = code; HdDetailDoodad.cpp GrassBend)
+-        const uint8_t* bend = HD::DetailDoodadBendEncoded() ? HD::GrassBendCodes(add.m_doodadId, m2Data, skin, model->m_shared) : nullptr;
++        const uint8_t* bend = HD::DetailDoodadBendEncoded() ? HD::GrassBendCodes(add.m_doodadId, m2Data, skin, model->m_shared, data->m_record ? data->m_record->m_doodadpath : nullptr) : nullptr;
+         const uint8_t lit = color.a;
+ 
+         if (data->m_record->m_flags & 1) {
+diff --git a/WoW/Source/WorldClient/HD/HdGrassWind.cpp b/WoW/Source/WorldClient/HD/HdGrassWind.cpp
+index d2f06f95..8d873b32 100644
+--- a/WoW/Source/WorldClient/HD/HdGrassWind.cpp
++++ b/WoW/Source/WorldClient/HD/HdGrassWind.cpp
+@@ -74,7 +74,8 @@ namespace {
+ 
+     // --- Zeppelin I-447: per-doodad bend (Living Azeroth features/GrassDoodads.cpp, measured here from the model the
+     // client builds the grass from instead of through its offsets) ---------------------------------------------------
+-    constexpr float kRootTipBand = 0.12f;  // lowest / highest fraction of the height = root / tip
++    constexpr float kRootTipBand = 0.12f;  // lowest / highest fraction of the height = root / tip (the V shown, and
++                                           // the V rule of an override row that names its own root / tip V)
+     constexpr float kFlatHeight = 0.15f;   // shorter than this a doodad does not sway (pebbles, flat decals)
+     constexpr uint8_t kNoWindBit = 64;
+     enum OverrideFlags : uint32_t { kNoWind = 0x01, kNoPush = 0x02, kFlip = 0x10 };
+@@ -90,13 +91,35 @@ namespace {
+         const void* modelKey = nullptr;    // the model's shared data it was measured from
+         std::vector<uint8_t> codes;        // per skin vertex
+         float height = 0.0f, rootV = 1.0f, tipV = 0.0f;
+-        bool flat = false, mapped = false, overridden = false, wind = true, push = true;
++        bool flat = false, rigid = false, overridden = false, wind = true, push = true;
+     };
+ 
++    // Zeppelin I-477: rocks, bones, shells and the like never sway, however tall their model is (0.15 to 0.9 yd, well
++    // past kFlatHeight). GroundEffectDoodad names are a zone prefix + a kind + a number ("BadRoc02.mdl",
++    // "7anpebble08.mdx"): the kind is what the name ends with once the extension and the number are off.
++    bool RigidName(const char* name) {
++        if (!name) return false;
++        const char* base = name;
++        for (const char* c = name; *c; ++c) if (*c == '\\' || *c == '/') base = c + 1;
++        std::string s(base);
++        const size_t dot = s.rfind('.');
++        if (dot != std::string::npos) s.erase(dot);
++        while (!s.empty() && ((s.back() >= '0' && s.back() <= '9') || s.back() == '_')) s.pop_back();
++        for (char& c : s) if (c >= 'A' && c <= 'Z') c = static_cast<char>(c - 'A' + 'a');
++        static const char* const kKinds[] = {"roc", "rock", "pebble", "stn", "rubble", "dirt", "bon", "bone", "she", "shl",
++            "shel", "shell", "mollusk", "barnacle", "iro", "ore", "gem", "gold", "cry", "con", "can", "gear", "metal",
++            "metalblue", "metalpipe"};
++        for (const char* kind : kKinds) {
++            const size_t n = std::strlen(kind);
++            if (s.size() >= n && s.compare(s.size() - n, n, kind) == 0) return true;
++        }
++        return false;
++    }
++
+     std::vector<Bend> s_bends;             // by GroundEffectDoodad ID
+     std::unordered_map<uint32_t, Override> s_overrides;
+     bool s_overridesTried = false;
+-    uint32_t s_measured = 0, s_flat = 0, s_unmapped = 0;
++    uint32_t s_measured = 0, s_flat = 0, s_rigid = 0;
+     CVar* s_bendShow = nullptr;
+     CVar* s_bendInfo = nullptr;
+     int32_t s_bendShown = -2;
+@@ -124,7 +147,7 @@ namespace {
+         }
+     }
+ 
+-    void Measure(uint32_t id, Bend& b, const M2Data* data, const M2SkinProfile* skin) {
++    void Measure(uint32_t id, Bend& b, const M2Data* data, const M2SkinProfile* skin, const char* name) {
+         const uint32_t count = skin->m_vertices.m_count;
+         b.codes.assign(count, 0);
+         if (!count) return;
+@@ -147,44 +170,39 @@ namespace {
+         b.rootV = rootN ? rootSum / rootN : 1.0f;
+         b.tipV = tipN ? tipSum / tipN : 0.0f;
+         b.flat = b.height < kFlatHeight;
+-        const bool valid = std::fabs(b.tipV - b.rootV) > 0.01f || b.flat;
++        b.rigid = RigidName(name);
+ 
+-        // effective values: measured, or the override row
+-        float rootV = b.rootV, tipV = b.tipV, stiffness = 0.0f;
+-        bool flip = false;
++        // Zeppelin I-477: a vertex bends by its HEIGHT in the model, 0 at the lowest vertex and 1 at the highest. The
++        // texture V (I-447) only works for a model that is one card from one atlas cell: a pack's bush built from
++        // several cells has feet at different V, so a root / tip V averaged over them bent some feet in full
++        // (Badlands BadBus02/08). An override row that names both its root V and tip V still bends by V.
++        float stiffness = 0.0f, rootV = 0.0f, tipV = 0.0f;
++        bool byV = false;
+         auto it = s_overrides.find(id);
+         b.overridden = it != s_overrides.end();
+         if (!b.overridden) {
+-            b.mapped = valid;
+-            b.wind = b.push = !b.flat;
++            b.wind = b.push = !b.flat && !b.rigid;
+         } else {
+             const Override& o = it->second;
+-            if (o.rootV >= 0.0f) rootV = o.rootV;
+-            if (o.tipV >= 0.0f) tipV = o.tipV;
+-            b.mapped = valid || (o.rootV >= 0.0f && o.tipV >= 0.0f); // a manual mapping makes it usable
+             b.wind = !(o.flags & kNoWind);
+             b.push = !(o.flags & kNoPush);
+-            flip = (o.flags & kFlip) != 0;
+             stiffness = o.stiffness < 0.0f ? 0.0f : (o.stiffness > 1.0f ? 1.0f : o.stiffness);
++            byV = o.rootV >= 0.0f && o.tipV >= 0.0f && std::fabs(o.tipV - o.rootV) > 1e-4f;
++            if (byV) {
++                rootV = o.rootV;
++                tipV = o.tipV;
++                if (o.flags & kFlip) std::swap(rootV, tipV);
++            }
+         }
+-        if (!b.mapped) {
+-            // no usable root / tip: the old rule, foot at v = 1, tip at v = 0, full wind and parting
+-            rootV = 1.0f;
+-            tipV = 0.0f;
+-            b.wind = b.push = true;
+-            flip = false;
+-            stiffness = 0.0f;
+-        }
+-        if (flip) std::swap(rootV, tipV);
+         if (!b.wind && !b.push) return; // never moves (codes stay 0)
+         // a doodad with wind but no parting cannot be told apart in the 7 bits: it keeps both
+-        const float span = tipV - rootV;
++        const float span = byV ? tipV - rootV : maxZ - minZ;
+         const float inv = std::fabs(span) > 1e-4f ? 1.0f / span : 0.0f;
+         const float flex = std::sqrt(1.0f - stiffness); // the shader squares the code: weight x (1 - stiffness)
+         const uint8_t noWind = b.wind ? 0 : kNoWindBit;
+         for (uint32_t j = 0; j < count; ++j) {
+-            const float v = data->m_vertices[skin->m_vertices[j]].m_texcoord[0].y;
+-            float t = (v - rootV) * inv;
++            const M2Vertex& v = data->m_vertices[skin->m_vertices[j]];
++            float t = byV ? (v.m_texcoord[0].y - rootV) * inv : (v.m_position.z - minZ) * inv;
+             t = t < 0.0f ? 0.0f : (t > 1.0f ? 1.0f : t);
+             float blade = (t - kAnchor) / (1.0f - kAnchor);
+             blade = blade < 0.0f ? 0.0f : (blade > 1.0f ? 1.0f : blade);
+@@ -200,8 +218,8 @@ namespace {
+         s_bendShown = show;
+         s_bendInfoMeasured = s_measured;
+         char text[400];
+-        int n = snprintf(text, sizeof(text), "%u doodads measured (%u flat, %u old rule), %u override rows", s_measured, s_flat,
+-            s_unmapped, static_cast<unsigned>(s_overrides.size()));
++        int n = snprintf(text, sizeof(text), "%u doodads measured (%u flat, %u rigid), %u override rows", s_measured, s_flat,
++            s_rigid, static_cast<unsigned>(s_overrides.size()));
+         if (show > 0) {
+             const Bend* b = static_cast<uint32_t>(show) < s_bends.size() && s_bends[show].modelKey ? &s_bends[show] : nullptr;
+             if (!b) {
+@@ -214,7 +232,7 @@ namespace {
+                     if (q > hi) hi = q;
+                 }
+                 snprintf(text + n, sizeof(text) - n, "; doodad %d: height %.3f, root v %.3f, tip v %.3f, %s%s%s%s, codes %u..%u of 63",
+-                    show, b->height, b->rootV, b->tipV, b->flat ? "flat" : (b->mapped ? "measured" : "old rule"),
++                    show, b->height, b->rootV, b->tipV, b->flat ? "flat" : (b->rigid ? "rigid name" : "by height"),
+                     b->overridden ? ", override row" : "", b->wind ? "" : ", no wind", b->push ? "" : ", no parting",
+                     b->codes.empty() ? 0u : lo, b->codes.empty() ? 0u : hi);
+             }
+@@ -242,19 +260,19 @@ void HD::GrassWindRegister() {
+     s_bendInfo = CVar::Register("hdGrassBendInfo", "HD: per-doodad grass bend status (read only)", 0x80, "none measured", nullptr, CATEGORY_GRAPHICS, false, nullptr, false);
+ }
+ 
+-const uint8_t* HD::GrassBendCodes(uint32_t doodadId, const M2Data* data, const M2SkinProfile* skin, const void* modelKey) {
++const uint8_t* HD::GrassBendCodes(uint32_t doodadId, const M2Data* data, const M2SkinProfile* skin, const void* modelKey, const char* name) {
+     if (!data || !skin || !modelKey || doodadId > 0xFFFFu) return nullptr;
+     if (!s_overridesTried) LoadOverrides();
+     if (doodadId >= s_bends.size()) s_bends.resize(doodadId + 1);
+     Bend& b = s_bends[doodadId];
+     if (b.modelKey != modelKey || b.codes.size() != skin->m_vertices.m_count) {
+         const bool first = b.modelKey == nullptr;
+-        Measure(doodadId, b, data, skin);
++        Measure(doodadId, b, data, skin, name);
+         b.modelKey = modelKey;
+         if (first) {
+             ++s_measured;
+             if (b.flat) ++s_flat;
+-            if (!b.mapped) ++s_unmapped;
++            if (b.rigid) ++s_rigid;
+         }
+     }
+     return b.codes.empty() ? nullptr : b.codes.data();
+diff --git a/WoW/Source/WorldClient/HD/HdGrassWind.h b/WoW/Source/WorldClient/HD/HdGrassWind.h
+index 5511ca6d..eb05ee59 100644
+--- a/WoW/Source/WorldClient/HD/HdGrassWind.h
++++ b/WoW/Source/WorldClient/HD/HdGrassWind.h
+@@ -10,14 +10,14 @@
+ //     roofs and lee), eased so changes blend, bilinear per blade, plus a per-blade flutter that grows in gusts;
+ //   - parting: the 16 nearest units push the blades away within their bounding radius x hdGrassReactRadius (x2 when
+ //     mounted), only near their own height;
+-//   - Zeppelin I-447 (Living Azeroth's features/GrassDoodads.cpp): each ground-effect doodad's bend comes from its own
+-//     model, scanned once: the root V = the mean texture V of its lowest 12% (by height), the tip V of its highest 12%;
+-//     a vertex bends with ((t - anchor) / (1 - anchor))^2, t = (v - rootV) / (tipV - rootV) clamped to 0..1, so the
+-//     foot never moves whatever part of an atlas the doodad uses. Doodads under 0.15 yd tall (pebbles, flat decals)
+-//     stay still. A model with no usable root/tip keeps the old rule (uv.y 1 at the foot). Per-doodad overrides in
+-//     DBFilesClient\GroundEffectDoodadWind.cdbc (Seyris's table: ID, Flags 1 = no wind / 2 = no parting / 0x10 =
+-//     root and tip swapped, Stiffness 0..1, RootV, TipV (-1 = measured)). The bend goes to the shader in each
+-//     vertex's colour alpha (HD::GrassBendCodes, CDetailDoodadInstBatch::FillVertices).
++//   - Zeppelin I-447 / I-477 (after Living Azeroth's features/GrassDoodads.cpp): each ground-effect doodad's bend
++//     comes from its own model, scanned once: a vertex bends with ((t - anchor) / (1 - anchor))^2, t = its height in
++//     the model, 0 at the lowest vertex and 1 at the highest, so the foot never moves whatever atlas cells the doodad
++//     is built from. Doodads under 0.15 yd tall (pebbles, flat decals) and those named as rocks, bones, shells and the
++//     like stay still. Per-doodad overrides in DBFilesClient\GroundEffectDoodadWind.cdbc (Seyris's table: ID, Flags
++//     1 = no wind / 2 = no parting / 0x10 = root and tip swapped, Stiffness 0..1, RootV, TipV; a row that gives both
++//     V bends by texture V between them, -1 = by height). The bend goes to the shader in each vertex's colour alpha
++//     (HD::GrassBendCodes, CDetailDoodadInstBatch::FillVertices).
+ // Constants: c53..c59 per chunk, the wind grid c96..c159 and the units c192..c207 (clear of vertex row 66, where the
+ // Vulkan device mirrors the grass pixel shader's c15).
+ //   hdGrassWind 1 = wind on (default), 0 = off
+@@ -27,7 +27,7 @@
+ //   hdGrassWindSpeed, hdGrassWindDirection: kept for HdWaterWaves (the water's waves), the grass no longer reads them
+ //   hdGrassWindInfo       read only: the wind's state
+ //   hdGrassBendShow       a GroundEffectDoodad ID: hdGrassBendInfo then also shows what was measured for it
+-//   hdGrassBendInfo       read only: doodads measured, flat ones, override rows (+ the hdGrassBendShow doodad)
++//   hdGrassBendInfo       read only: doodads measured, flat and rigid ones, override rows (+ the hdGrassBendShow doodad)
+ // Works only while our grass shaders are in place (hdGrassLight 1, 2 or 3).
+ 
+ class M2Data;
+@@ -49,8 +49,9 @@ namespace HD {
+ 
+     // Zeppelin I-447: one bend code per vertex of the doodad's skin (skin->m_vertices order), measured from its model
+     // on first use: bits 0..5 = sqrt of the bend weight x 63 (0 at the foot), bit 6 = no wind (parting only); 0 = the
+-    // vertex never moves. modelKey = the model's shared data (measured again when it changes). Null when none.
+-    const uint8_t* GrassBendCodes(uint32_t doodadId, const M2Data* data, const M2SkinProfile* skin, const void* modelKey);
++    // vertex never moves. modelKey = the model's shared data (measured again when it changes). name = the doodad's
++    // GroundEffectDoodad name (I-477: rocks and the like never move). Null when none.
++    const uint8_t* GrassBendCodes(uint32_t doodadId, const M2Data* data, const M2SkinProfile* skin, const void* modelKey, const char* name);
+ }
+ 
+ #endif
+-- 
+2.34.1
+
