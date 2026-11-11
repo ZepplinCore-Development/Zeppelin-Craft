@@ -1,0 +1,128 @@
+From 2e6f0d8f231068eac5d9b15ce7313408e11ffd33 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Wed, 11 Nov 2026 23:33:41 +0000
+Subject: [PATCH] fix: Unit names drawn after the world's post-process chain
+ under Vulkan (I-479)
+
+- PLAYERNAMEDESC::Render ran inside the model's draw, so the name was part of the jittered
+  world image and TAA / CMAA2 filtered it
+- Under the Vulkan device the name stays in its batch; PlayerNameRenderBatch draws it from
+  CGWorldFrame::RenderWorld after OnWorldRender, with the camera and viewport of the model draw
+- D3D9 unchanged
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJUXwDRmookYrUZdJSE
+---
+ WoW/Source/Game/GameClient/PlayerName.cpp | 57 ++++++++++++++++++++++-
+ WoW/Source/Game/GameClient/PlayerName.h   |  2 +
+ WoW/Source/Ui/WorldFrame.cpp              |  1 +
+ 3 files changed, 59 insertions(+), 1 deletion(-)
+
+diff --git a/WoW/Source/Game/GameClient/PlayerName.cpp b/WoW/Source/Game/GameClient/PlayerName.cpp
+index 2d96967a..0ea9bcce 100644
+--- a/WoW/Source/Game/GameClient/PlayerName.cpp
++++ b/WoW/Source/Game/GameClient/PlayerName.cpp
+@@ -1,4 +1,5 @@
+ #include "PlayerName.h"
++#include "Engine/Source/Gx/GxSeam.h" // Zeppelin I-479
+ #include <typeinfo>
+ #include "Engine/Source/Base/CDataAllocator.h"
+ #include "Engine/Source/Base/Handle.h"
+@@ -176,6 +177,48 @@ bool PlayerNameShowing(PLAYERNAMEDESC* desc) {
+     return desc && (desc->m_flags & 0x8);
+ }
+ 
++// Zeppelin I-479: the camera and viewport the deferred names were queued with this frame.
++static C44Matrix s_deferredProjection;
++static C44Matrix s_deferredView;
++static float s_deferredViewport[6];
++static bool s_deferredCamera;
++
++// Zeppelin I-479: not in the original. The Vulkan device brackets the world pass and runs its post-process stages
++// (TAA, CMAA2) at that pass's return; unit names must be drawn over the resolved image like the interface.
++bool PlayerNameBatchDeferred() {
++    return g_gxSeams[GxSeam_WorldOnRender].m_bracket != nullptr;
++}
++
++// Zeppelin I-479: not in the original. Draws the names PLAYERNAMEDESC::Render left in the batch this frame. Called by
++// CGWorldFrame::RenderWorld after OnWorldRender, while the device still holds the world camera and depth.
++void PlayerNameRenderBatch() {
++    if (!s_deferredCamera) {
++        return;
++    }
++
++    s_deferredCamera = false;
++
++    if (!s_playerNameBatch) {
++        return;
++    }
++
++    // The names are depth tested against the world: same camera, and the world's viewport (its depth range ends
++    // below the interface's).
++    C44Matrix projection;
++    C44Matrix view;
++    float vp[6] = {};
++    GxXformProjection(projection);
++    GxXformView(view);
++    GxXformViewport(vp[0], vp[1], vp[2], vp[3], vp[4], vp[5]);
++    GxXformSetProjection(s_deferredProjection);
++    GxXformSetView(s_deferredView);
++    GxXformSetViewport(s_deferredViewport[0], s_deferredViewport[1], s_deferredViewport[2], s_deferredViewport[3], s_deferredViewport[4], s_deferredViewport[5]);
++    GxuFontRenderBatch(s_playerNameBatch);
++    GxXformSetViewport(vp[0], vp[1], vp[2], vp[3], vp[4], vp[5]);
++    GxXformSetView(view);
++    GxXformSetProjection(projection);
++}
++
+ // VERIFY: d71173c9 manual
+ // OFFSET: 0x007E5580
+ void PlayerNameUpdateLate() {
+@@ -373,7 +416,19 @@ void PLAYERNAMEDESC::Render() {
+             GxuFontAddToBatch(s_playerNameBatch, this->m_string);
+             position.z = this->m_zOffset + position.z;
+             GxuFontSetStringPosition(this->m_string, position);
+-            GxuFontRenderBatch(s_playerNameBatch);
++
++            // Zeppelin I-479: under the Vulkan device the name stays in the batch and PlayerNameRenderBatch draws it
++            // after the world's post-process chain (TAA, CMAA2). Drawn here, inside the model's draw, it was part of
++            // the jittered world image and the temporal resolve smeared it.
++            if (!PlayerNameBatchDeferred()) {
++                GxuFontRenderBatch(s_playerNameBatch);
++            } else if (!s_deferredCamera) {
++                // the camera and viewport of the model draw: later world passes leave their own on the device
++                GxXformProjection(s_deferredProjection);
++                GxXformView(s_deferredView);
++                GxXformViewport(s_deferredViewport[0], s_deferredViewport[1], s_deferredViewport[2], s_deferredViewport[3], s_deferredViewport[4], s_deferredViewport[5]);
++                s_deferredCamera = true;
++            }
+         }
+     } else if (this->m_string) {
+         GxuFontDestroyString(this->m_string);
+diff --git a/WoW/Source/Game/GameClient/PlayerName.h b/WoW/Source/Game/GameClient/PlayerName.h
+index 82800316..ca5ac249 100644
+--- a/WoW/Source/Game/GameClient/PlayerName.h
++++ b/WoW/Source/Game/GameClient/PlayerName.h
+@@ -60,6 +60,8 @@ void PlayerNameInitialize();
+ void PlayerNameShutdown();
+ void PlayerNameUpdateEarly();
+ void PlayerNameUpdateLate();
++bool PlayerNameBatchDeferred(); // Zeppelin I-479
++void PlayerNameRenderBatch();   // Zeppelin I-479
+ void PlayerNameUpdateWorldText();
+ 
+ bool ObjectNameShowCallback(CVar* var, const char* oldValue, const char* value, void* arg);
+diff --git a/WoW/Source/Ui/WorldFrame.cpp b/WoW/Source/Ui/WorldFrame.cpp
+index 68015bee..d1bc4807 100644
+--- a/WoW/Source/Ui/WorldFrame.cpp
++++ b/WoW/Source/Ui/WorldFrame.cpp
+@@ -2171,6 +2171,7 @@ void CGWorldFrame::RenderWorld(void* param) {
+     worldFrame->OnWorldUpdate();
+     PlayerNameUpdateWorldText();
+     worldFrame->OnWorldRender();
++    PlayerNameRenderBatch(); // Zeppelin I-479: unit names over the resolved world (after TAA / CMAA2), Vulkan only
+     WorldTextRenderBatch();
+ 
+     // Not in the original: the world is drawn and the device still holds the world camera.
+-- 
+2.34.1
+
