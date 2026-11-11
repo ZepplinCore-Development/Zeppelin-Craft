@@ -230,25 +230,37 @@ def resolve(result: dict, ix: ai.AssetIndex, choices: dict, zpaks: List[dict], l
     fixed_dir = Path('/workspace/project/logs/curate_fixed')
     # models first: a skin recipe that runs after its model's m2.graft (F-230 facial grafts: island splits of the grafted
     # geosets) needs the GRAFTED model, and the recipe file lists skins before their models
-    for fpath in sorted(hcf.recipes(), key=lambda p_: not p_.endswith('.m2')):
-        f = want.get(fpath)
-        if f is None:
-            continue
-        mf = want.get(re.sub(r'\d\d\.skin$', '.m2', fpath)) if fpath.endswith('.skin') else None
-        fx = hcf.fixed(fpath, f.read_bytes(), log, model=mf.read_bytes() if mf else None)
-        if not fx:
-            continue
-        out_f = fixed_dir / fpath
-        out_f.parent.mkdir(parents=True, exist_ok=True)
-        out_f.write_bytes(fx[0])
-        want[fpath] = out_f
-        o = chosen_mesh.get(fpath)
-        for t in fx[1].get('ship') or []:
-            src = next((x for x in (o.sources if o else []) if t in ix._src_files(x)), None)
-            if src and want.get(t) is None:
-                want[t] = ix._src_files(src)[t]
-        report['fixed'].append(fpath)
-        fixed_src[fpath] = fx[1].get('source', '?')
+    def _apply_fixes(before=None):
+        for fpath in sorted(hcf.recipes(), key=lambda p_: not p_.endswith('.m2')):
+            f = want.get(fpath)
+            if f is None or fixed_dir in f.parents or (before is not None and before.get(fpath) == f):
+                continue
+            mf = want.get(re.sub(r'\d\d\.skin$', '.m2', fpath)) if fpath.endswith('.skin') else None
+            try:
+                fx = hcf.fixed(fpath, f.read_bytes(), log, model=mf.read_bytes() if mf else None)
+            except Exception as e:
+                if before is None:
+                    raise
+                # second pass only: a later stage paired this file with a model its recipe was not written for
+                report.setdefault('fix_failed', []).append(f'{fpath}: {e}')
+                log(f'  fix skipped (late pick): {fpath}: {e}')
+                continue
+            if not fx:
+                continue
+            out_f = fixed_dir / fpath
+            out_f.parent.mkdir(parents=True, exist_ok=True)
+            out_f.write_bytes(fx[0])
+            want[fpath] = out_f
+            o = chosen_mesh.get(fpath)
+            for t in fx[1].get('ship') or []:
+                src = next((x for x in (o.sources if o else []) if t in ix._src_files(x)), None)
+                if src and want.get(t) is None:
+                    want[t] = ix._src_files(src)[t]
+            if fpath not in report['fixed']:
+                report['fixed'].append(fpath)
+            fixed_src[fpath] = fx[1].get('source', '?')
+    _apply_fixes()
+    want_after_fixes = dict(want)
 
     # ---- displays a pack left without skins on a model that needs them (lib/skin_fill) ---
     from lib import skin_fill as sf
@@ -623,6 +635,12 @@ def resolve(result: dict, ix: ai.AssetIndex, choices: dict, zpaks: List[dict], l
                 report['textures_closed'].append(tp_)
             else:
                 report['textures_missing'].append(f'{mp_}: {tp_}')
+
+    # ---- recorded fixes, again: a later stage (display picks, alt models, closures) may have put a different pack
+    # file at a fixed path. I-470: displays 240/496/517/553 pick the Reforged orcmale.m2 over the mesh pick AFTER the
+    # first pass, so the Reforged file shipped without its ankle-label swap and retail boots slipped off again.
+    # Only paths a later stage changed are redone.
+    _apply_fixes(want_after_fixes)
 
     # ---- the manifest ------------------------------------------------------------------
     manifest = dict(base)
