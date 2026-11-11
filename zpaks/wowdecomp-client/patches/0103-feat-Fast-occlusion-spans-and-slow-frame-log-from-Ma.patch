@@ -1,0 +1,481 @@
+From 283e42fd9ec5df5a8fc84cc4b5e3d7c85f076297 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Wed, 11 Nov 2026 18:02:55 +0000
+Subject: [PATCH] feat: Fast occlusion spans and slow-frame log from Mado's
+ 2026-11-03 drop (I-480)
+
+- WOWDECOMP_FAST_CLIP_SPANS (ON): SSE spans in the CPU occlusion buffer
+  (HdClipSpans.h), same results as the scalar loops
+- hdCataRenderPerf: scheduler-pass stages (loopWait..loopPaint, idleWorld,
+  idleUi, luaGc, pollNet) through Engine/Source/Event/EvtPerf.h hooks
+- Logs/CataRenderSpikes.log: a pass over 25 ms and twice the usual pass is
+  written with every stage over 0.2 ms and its counters
+- The usual pass time follows a lasting slowdown (Mado's stayed fixed and
+  logged every frame after one)
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJVM3Qytax1QGMRh6Nz
+---
+ CMakeLists.txt                                |  6 ++
+ Engine/Source/Event/EvtPerf.h                 | 34 ++++++++++
+ Engine/Source/Event/EvtSched.cpp              | 28 ++++++++
+ WoW/Source/Client.cpp                         |  2 +
+ WoW/Source/Ui/GameUI.cpp                      |  3 +
+ WoW/Source/Ui/WorldFrame.cpp                  |  1 +
+ WoW/Source/WorldClient/CWorldOcclusion.cpp    | 23 +++++++
+ .../WorldClient/HD/HdCataRenderPerf.cpp       | 66 +++++++++++++++++--
+ WoW/Source/WorldClient/HD/HdCataRenderPerf.h  |  7 +-
+ WoW/Source/WorldClient/HD/HdClipSpans.h       | 18 +++++
+ 10 files changed, 180 insertions(+), 8 deletions(-)
+ create mode 100644 Engine/Source/Event/EvtPerf.h
+ create mode 100644 WoW/Source/WorldClient/HD/HdClipSpans.h
+
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index ff7db76f..54452599 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -35,6 +35,12 @@ else ()
+     message(FATAL_ERROR "Unsupported pointer size.")
+ endif ()
+ 
++# Zeppelin I-480 (from Mado's Azeroth Remastered 2026-11-03): SSE spans in the CPU occlusion buffer, same results.
++option(WOWDECOMP_FAST_CLIP_SPANS "Exact SIMD spans in the existing CPU occlusion buffer" ON)
++if(WOWDECOMP_FAST_CLIP_SPANS)
++    add_compile_definitions(WOWDECOMP_FAST_CLIP_SPANS=1)
++endif()
++
+ set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
+ set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
+ set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
+diff --git a/Engine/Source/Event/EvtPerf.h b/Engine/Source/Event/EvtPerf.h
+new file mode 100644
+index 00000000..09c7d541
+--- /dev/null
++++ b/Engine/Source/Event/EvtPerf.h
+@@ -0,0 +1,34 @@
++// HD (Mado, Azeroth Remastered 2026-11-03; Zeppelin I-480): hdCataRenderPerf hooks for the event loop. Engine code cannot call the WoW-side
++// recorder (other programs link Engine without WoW), so the recorder fills these in; all null = off.
++#pragma once
++#include <cstdint>
++
++enum EvtPerfPhase : uint32_t {
++    EVTPERF_WAIT,    // scheduler sleep before the pass (FPS cap, idle time)
++    EVTPERF_UPDATE,  // EVENT_ID_UPDATE handlers
++    EVTPERF_TIMER,   // timers
++    EVTPERF_INPUT,   // input events
++    EVTPERF_POLL,    // EVENT_ID_POLL handlers (network, sound, async files, textures)
++    EVTPERF_QUEUE,   // queued events
++    EVTPERF_IDLE,    // EVENT_ID_IDLE handlers (world update, UI, spells)
++    EVTPERF_PAINT,   // EVENT_ID_PAINT (UI and world drawing, present included)
++    EVTPERF_COUNT
++};
++
++struct EvtPerfHooks {
++    uint64_t (*begin)();
++    void (*end)(uint32_t phase, uint64_t start);
++    void (*loop)(); // start of a main-thread scheduler pass
++};
++
++extern EvtPerfHooks g_evtPerf;
++
++inline uint64_t EvtPerfBegin() {
++    return g_evtPerf.begin ? g_evtPerf.begin() : 0;
++}
++
++inline void EvtPerfEnd(uint32_t phase, uint64_t start) {
++    if (start && g_evtPerf.end) {
++        g_evtPerf.end(phase, start);
++    }
++}
+diff --git a/Engine/Source/Event/EvtSched.cpp b/Engine/Source/Event/EvtSched.cpp
+index 98fc81ff..19e7905b 100644
+--- a/Engine/Source/Event/EvtSched.cpp
++++ b/Engine/Source/Event/EvtSched.cpp
+@@ -4,6 +4,7 @@
+ #include "Engine/Source/Base/Prop.h"
+ #include "Engine/Source/Event/EvtContext.h"
+ #include "Engine/Source/Event/EvtInput.h"
++#include "Engine/Source/Event/EvtPerf.h" // HD: hdCataRenderPerf
+ #include "Engine/Source/Event/EvtQueue.h"
+ #include "Engine/Source/Event/EvtSched.h"
+ #include "Engine/Source/Event/EvtThread.h"
+@@ -14,6 +15,8 @@
+ #include "Engine/Source/Os/TimeManager.h"
+ #include "Engine/Source/Storm/H/storm.h"
+ 
++EvtPerfHooks g_evtPerf = {}; // HD: hdCataRenderPerf, filled in by the WoW-side recorder
++
+ namespace Event {
+     // STATIC: 0x00AC0DC0
+     volatile long s_threadListContention = -1;
+@@ -576,6 +579,14 @@ int32_t SchedulerThreadProcProcess(uint32_t hThread, int32_t* watchdogStarted) {
+     }
+ 
+     uint32_t result;
++    // HD: hdCataRenderPerf, main thread only (the recorder is not thread safe)
++    bool hdPerf = context && hThread == Event::s_mainThread && g_evtPerf.loop;
++
++    if (hdPerf) {
++        g_evtPerf.loop();
++    }
++
++    uint64_t hdPerfStart = hdPerf ? EvtPerfBegin() : 0;
+ 
+     if (Event::s_netServer) {
+         if (timeout == -1) {
+@@ -588,6 +599,8 @@ int32_t SchedulerThreadProcProcess(uint32_t hThread, int32_t* watchdogStarted) {
+         result = Event::s_threadSlots[hThread]->m_wakeEvent.Wait(timeout);
+     }
+ 
++    EvtPerfEnd(EVTPERF_WAIT, hdPerfStart);
++
+     if (!context) {
+         return 0;
+     }
+@@ -606,12 +619,19 @@ int32_t SchedulerThreadProcProcess(uint32_t hThread, int32_t* watchdogStarted) {
+         float elapsedSec = static_cast<float>(static_cast<int32_t>(currTime - context->m_schedLastIdle)) * 0.001f;
+         context->m_schedLastIdle = currTime;
+ 
++        // HD: hdCataRenderPerf, each part of the pass timed (Begin returns 0 when off or not the main thread)
++        hdPerfStart = hdPerf ? EvtPerfBegin() : 0;
+         IEvtDispatchUpdate(context, currTime, elapsedSec);
++        EvtPerfEnd(EVTPERF_UPDATE, hdPerfStart);
++        hdPerfStart = hdPerf ? EvtPerfBegin() : 0;
+         IEvtTimerDispatch(context);
++        EvtPerfEnd(EVTPERF_TIMER, hdPerfStart);
+ 
+         if (context->m_schedFlags & 2) {
+             int32_t shutdown = 0;
++            hdPerfStart = hdPerf ? EvtPerfBegin() : 0;
+             IEvtInputProcess(context, &shutdown);
++            EvtPerfEnd(EVTPERF_INPUT, hdPerfStart);
+ 
+             if (shutdown) {
+                 CloseContext(context);
+@@ -619,10 +639,18 @@ int32_t SchedulerThreadProcProcess(uint32_t hThread, int32_t* watchdogStarted) {
+             }
+         }
+ 
++        hdPerfStart = hdPerf ? EvtPerfBegin() : 0;
+         SynthesizePoll(context);
++        EvtPerfEnd(EVTPERF_POLL, hdPerfStart);
++        hdPerfStart = hdPerf ? EvtPerfBegin() : 0;
+         IEvtQueueDispatchAll(context);
++        EvtPerfEnd(EVTPERF_QUEUE, hdPerfStart);
++        hdPerfStart = hdPerf ? EvtPerfBegin() : 0;
+         SynthesizeIdle(context, currTime, elapsedSec);
++        EvtPerfEnd(EVTPERF_IDLE, hdPerfStart);
++        hdPerfStart = hdPerf ? EvtPerfBegin() : 0;
+         SynthesizePaint(context);
++        EvtPerfEnd(EVTPERF_PAINT, hdPerfStart);
+     }
+ 
+     if (hThread == Event::s_mainThread) {
+diff --git a/WoW/Source/Client.cpp b/WoW/Source/Client.cpp
+index c41c2569..9b90a3fe 100644
+--- a/WoW/Source/Client.cpp
++++ b/WoW/Source/Client.cpp
+@@ -1,3 +1,4 @@
++#include "WoW/Source/WorldClient/HD/HdCataRenderPerf.h"
+ #include <cstdint>
+ #include <cstdio>
+ #include <cstdlib>
+@@ -443,6 +444,7 @@ static void MovementInit() {
+ // VERIFY: abdc92c0 auto
+ // OFFSET: 0x00401FD0
+ static int32_t PollNet(const void* data, void* param) {
++    HD::CataRenderPerf::Scope hdPerf(HD::CataRenderPerf::Stage::PollNet); // Zeppelin I-480: slow-frame log
+     RealmConnection::PollNet(nullptr, nullptr);
+     WardenClient_Process();
+     return 1;
+diff --git a/WoW/Source/Ui/GameUI.cpp b/WoW/Source/Ui/GameUI.cpp
+index 536a5332..3f38dc02 100644
+--- a/WoW/Source/Ui/GameUI.cpp
++++ b/WoW/Source/Ui/GameUI.cpp
+@@ -1,3 +1,4 @@
++#include "WoW/Source/WorldClient/HD/HdCataRenderPerf.h"
+ #include "GameUI.h"
+ #include "WoW/Source/DB/Rec/FileDataRec.h"
+ #include "WoW/Source/DB/Rec/MovieFileDataRec.h"
+@@ -2000,6 +2001,7 @@ void CGGameUI::InitializeGame() {
+ // VERIFY: fa2430a7 manual
+ // OFFSET: 0x0052AF40
+ int32_t CGGameUI::Idle(const void* data, void* param) {
++    HD::CataRenderPerf::Scope hdPerf(HD::CataRenderPerf::Stage::IdleUi); // Zeppelin I-480: slow-frame log
+     if (g_theGxDevicePtr->StereoEnabled()) {
+         float convergence = g_theGxDevicePtr->StereoGetConvergence();
+ 
+@@ -2018,6 +2020,7 @@ int32_t CGGameUI::Idle(const void* data, void* param) {
+     CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPEMASK_PLAYER, __FILE__, __LINE__));
+ 
+     if (player && !(player->m_unit->m_unitFieldFlags & 0x80000)) {
++        HD::CataRenderPerf::Scope hdPerfGc(HD::CataRenderPerf::Stage::LuaGc); // Zeppelin I-480: slow-frame log
+         lua_gc(L, LUA_GCSTEP, 1);
+     }
+ 
+diff --git a/WoW/Source/Ui/WorldFrame.cpp b/WoW/Source/Ui/WorldFrame.cpp
+index bb1c2d65..68015bee 100644
+--- a/WoW/Source/Ui/WorldFrame.cpp
++++ b/WoW/Source/Ui/WorldFrame.cpp
+@@ -1373,6 +1373,7 @@ void CGWorldFrame::SetScreenEffect(int32_t effect) {
+ // VERIFY: 01c7ec1b manual
+ // OFFSET: 0x004F8730
+ int32_t CGWorldFrame::Update(const void* data, void* param) {
++    HD::CataRenderPerf::Scope hdPerf(HD::CataRenderPerf::Stage::IdleWorld); // Zeppelin I-480: slow-frame log
+     CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPEMASK_PLAYER, __FILE__, __LINE__));
+ 
+     if (player) {
+diff --git a/WoW/Source/WorldClient/CWorldOcclusion.cpp b/WoW/Source/WorldClient/CWorldOcclusion.cpp
+index 74ad9157..743cdc4d 100644
+--- a/WoW/Source/WorldClient/CWorldOcclusion.cpp
++++ b/WoW/Source/WorldClient/CWorldOcclusion.cpp
+@@ -1,4 +1,7 @@
+ #include "CWorldOcclusion.h"
++#ifdef WOWDECOMP_FAST_CLIP_SPANS
++#include "HD/HdClipSpans.h"
++#endif
+ #include <malloc.h>
+ #include <cmath>
+ #include <cstring>
+@@ -447,11 +450,15 @@ void CWorldOcclusion::UpdateBufferChunk(const C3Vector* verts, const float* heig
+             x1 = 383;
+         }
+ 
++#ifdef WOWDECOMP_FAST_CLIP_SPANS
++        HD::ClipSpans::Raise(CWorldScene::s_clipBuffer, x0, x1, height);
++#else
+         for (; x0 <= x1; x0++) {
+             if (height > CWorldScene::s_clipBuffer[x0]) {
+                 CWorldScene::s_clipBuffer[x0] = height;
+             }
+         }
++#endif
+     }
+ }
+ 
+@@ -508,18 +515,26 @@ void CWorldOcclusion::UpdateBuffer(const C3Vector* points, int32_t count, uint32
+             if (x0 <= x1) {
+                 memset(&CWorldScene::s_clipBufferMask[x0], 1, x1 - x0 + 1);
+ 
++#ifdef WOWDECOMP_FAST_CLIP_SPANS
++                HD::ClipSpans::Raise(CWorldScene::s_clipBuffer, x0, x1, height);
++#else
+                 for (int32_t x = x0; x <= x1; x++) {
+                     if (height > CWorldScene::s_clipBuffer[x]) {
+                         CWorldScene::s_clipBuffer[x] = height;
+                     }
+                 }
++#endif
+             }
+         } else {
++#ifdef WOWDECOMP_FAST_CLIP_SPANS
++            HD::ClipSpans::Raise(CWorldScene::s_clipBuffer, x0, x1, height);
++#else
+             for (int32_t x = x0; x <= x1; x++) {
+                 if (height > CWorldScene::s_clipBuffer[x]) {
+                     CWorldScene::s_clipBuffer[x] = height;
+                 }
+             }
++#endif
+         }
+     }
+ }
+@@ -559,11 +574,15 @@ uint32_t CWorldOcclusion::QueryBuffer(const C3Vector& center, float radius, uint
+         last = 383;
+     }
+ 
++#ifdef WOWDECOMP_FAST_CLIP_SPANS
++    if (HD::ClipSpans::AnyBelow(CWorldScene::s_clipBuffer, first, last, view.y)) return 0;
++#else
+     for (int32_t i = first; i <= last; i++) {
+         if (view.y > CWorldScene::s_clipBuffer[i]) {
+             return 0;
+         }
+     }
++#endif
+ 
+     return 2;
+ }
+@@ -628,11 +647,15 @@ uint32_t CWorldOcclusion::QueryBuffer(CAaBox* box, uint8_t flags) {
+         last = 383;
+     }
+ 
++#ifdef WOWDECOMP_FAST_CLIP_SPANS
++    if (HD::ClipSpans::AnyBelow(CWorldScene::s_clipBuffer, first, last, maxY)) return 0;
++#else
+     for (int32_t i = first; i <= last; i++) {
+         if (maxY > CWorldScene::s_clipBuffer[i]) {
+             return 0;
+         }
+     }
++#endif
+ 
+     return 2;
+ }
+diff --git a/WoW/Source/WorldClient/HD/HdCataRenderPerf.cpp b/WoW/Source/WorldClient/HD/HdCataRenderPerf.cpp
+index 14f059b3..6c2f32a0 100644
+--- a/WoW/Source/WorldClient/HD/HdCataRenderPerf.cpp
++++ b/WoW/Source/WorldClient/HD/HdCataRenderPerf.cpp
+@@ -13,6 +13,7 @@
+ #include <windows.h>
+ #include "Engine/Source/ConsoleBase/ConsoleVar.h"
+ #include "Engine/Source/ConsoleBase/Types.h"
++#include "Engine/Source/Event/EvtPerf.h"
+ #include "Engine/Source/Gx/CGxDevice/CGxDevice.h"
+ #include "Engine/Source/Gx/GxSeam.h"
+ #include "Engine/Source/Gx/Types.h"
+@@ -29,12 +30,60 @@ constexpr const char* names[NS]={"render","prepareMap","wmoPrepare","terrain","w
+  "frame","worldFrame","m2Opaque","m2Alpha","drawLists","hdOpaque","liquid","spells","postFx",
+  "grassLights","grassConstants","grassDraw","grassFill",
+  "cullVolumes","cullChunks","cullGroups","cullLiquid","cullEntitys","cullDoodads","cullOcclusion","cullHorizon","cullChunkDoodads","cullChunkPrep",
+- "uiUpdate","uiRender","present","luaEvents"};
++ "uiUpdate","uiRender","present","luaEvents",
++ "loopWait","loopUpdate","loopTimer","loopInput","loopPoll","loopQueue","loopIdle","loopPaint",
++ "idleWorld","idleUi","luaGc","pollNet"};
++static_assert(size_t(Stage::LoopPaint)-size_t(Stage::LoopWait)+1==EVTPERF_COUNT,"Stage loop order must follow EvtPerfPhase");
+ constexpr const char* counterNames[NC]={"wmoDefs","wmoGroups","rootWaits","groupWaits","asyncReads","horizonAll","horizonCandidates","horizonFallbacks","horizonMismatch","grassChunks","grassDraws","grassFills","grassSingleModel","grassMixedModels","grassInsts","grassPackVertices","grassPackAcquires","grassPackFull","grassPackIndices","grassPackIndexFull","grassPackEvicts","grassFillSkipped","cullChunksTested","cullChunksKept","cullClipUpdates","cullDoodadsTested"};
+ uint64_t Now(){return uint64_t(std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::steady_clock::now().time_since_epoch()).count());}
+ // Zeppelin F-234: each image's wall time this window, for the percentiles.
+ std::vector<float> frameMs;
+ void Reset(){timing={};counters={};frames=0;window=Now();frameMs.clear();}
++// Zeppelin I-480 (from Mado's Azeroth Remastered 2026-11-03): slow-frame recorder. Each main-thread scheduler pass keeps
++// its own stage sums and counters; a pass over 25 ms and over twice the usual pass is written to
++// Logs/CataRenderSpikes.log with every stage over 0.2 ms and every counter of that pass (kept in memory, written each window).
++std::array<uint64_t,NS> passNs{};std::array<uint64_t,NC> passCounters{};uint64_t lastPass=0,enabledAt=0;double usualMs=0.0;
++std::string spikes;unsigned spikeLines=0,spikeDropped=0;FILE*spikeFile=nullptr;
++constexpr unsigned kSpikeLinesPerWindow=40;
++void ResetPass(){passNs={};passCounters={};}
++void WriteSpikes(){
++ if(spikes.empty()&&!spikeDropped)return;
++ if(!spikeFile)spikeFile=std::fopen("Logs/CataRenderSpikes.log","ab");
++ if(spikeFile){
++  std::fputs(spikes.c_str(),spikeFile);
++  if(spikeDropped)std::fprintf(spikeFile,"(%u more slow frame(s) in this window not written)\r\n",spikeDropped);
++  std::fflush(spikeFile);
++ }
++ spikes.clear();spikeLines=0;spikeDropped=0;
++}
++void Stamp(char*out,size_t size);
++// Start of a main-thread scheduler pass: the previous pass (sleep included) is checked against the usual pass time.
++void LoopStart(){
++ if(!enabled){lastPass=0;return;}
++ const uint64_t now=Now();
++ if(lastPass){
++  const double ms=(now-lastPass)/1e6;
++  const bool sleeping=passNs[size_t(Stage::LoopWait)]>uint64_t(ms*0.5e6); // FPS cap or background: not a hitch
++  if(usualMs>0.0&&ms>25.0&&ms>2.0*usualMs&&!sleeping){
++   if(spikeLines<kSpikeLinesPerWindow){
++    char line[256],stamp[32];Stamp(stamp,sizeof stamp);
++    std::snprintf(line,sizeof line,"%s t=%.3fs pass_ms=%.2f usual_ms=%.2f |",stamp,(lastPass-enabledAt)/1e9,ms,usualMs);
++    spikes+=line;
++    for(size_t i=0;i<NS;++i)if(passNs[i]>=200000){std::snprintf(line,sizeof line," %s=%.2f",names[i],passNs[i]/1e6);spikes+=line;}
++    spikes+=" |";
++    for(size_t i=0;i<NC;++i)if(passCounters[i]){std::snprintf(line,sizeof line," %s=%llu",counterNames[i],static_cast<unsigned long long>(passCounters[i]));spikes+=line;}
++    spikes+="\r\n";++spikeLines;
++   }else ++spikeDropped;
++   // Zeppelin I-480: a slow frame raises the usual time only a little, so one hitch does not hide the next, but a lasting
++   // slowdown (a heavier scene, a setting) stops being logged after about a dozen frames. Mado's kept the usual time
++   // fixed here, and every frame after a lasting slowdown was written as a slow frame.
++   usualMs+=(ms-usualMs)*0.02;
++  }else usualMs=usualMs>0.0?usualMs*0.95+ms*0.05:ms;
++ }
++ lastPass=now;ResetPass();
++}
++uint64_t HookBegin(){return enabled?Now():0;}
++void HookEnd(uint32_t phase,uint64_t start){if(phase<EVTPERF_COUNT)End(Stage(size_t(Stage::LoopWait)+phase),start);}
+ 
+ // --- Zeppelin F-234: what the log needs to tell two runs apart ---------------------------------------------------
+ using Settings=std::map<std::string,std::string>;
+@@ -69,11 +118,11 @@ void OpenLog(){
+   g_gxGpuFrame?(std::strcmp(Renderer(),"vulkan")?"timestamps from Present to Present (CPU-bound frames include the GPU's idle wait)":"timestamps of the frame's submission, last 128 frames"):"none");
+  lastSettings=Snapshot();WriteSettings(stamp,lastSettings);
+ }
+-void CloseLog(){if(logFile){std::fclose(logFile);logFile=nullptr;}lastSettings.clear();}
++void CloseLog(){if(logFile){std::fclose(logFile);logFile=nullptr;}if(spikeFile){std::fclose(spikeFile);spikeFile=nullptr;}lastSettings.clear();}
+ bool Toggle(CVar*,const char*,const char*s,void*){
+  if(!s||!(std::strcmp(s,"0")==0||std::strcmp(s,"1")==0))return false;
+- enabled=s[0]=='1';Reset();lastFrame=0;g_gxGpuTimerWanted=enabled?1:0;
+- if(!enabled){CloseLog();if(info)info->Set("off",true,false,false,false);}return true;
++ enabled=s[0]=='1';Reset();lastFrame=0;lastPass=0;usualMs=0.0;enabledAt=Now();ResetPass();g_gxGpuTimerWanted=enabled?1:0;
++ if(!enabled){WriteSpikes();CloseLog();if(info)info->Set("off",true,false,false,false);}return true;
+ }
+ float Percentile(std::vector<float>&v,double q){if(v.empty())return 0;size_t i=std::min(v.size()-1,size_t(q*(v.size()-1)+0.5));std::nth_element(v.begin(),v.begin()+i,v.end());return v[i];}
+ double Ms(Stage s,double f){return timing[size_t(s)].ns/1e6/f;}
+@@ -117,19 +166,21 @@ void Initialize(){
+  CVar::Register("hdBenchLog","HD: a line set here is appended to Logs\\Bench.log (the menu's cost measurement)",0x80,"",BenchLog,CATEGORY_GRAPHICS,false,nullptr,false);
+  CVar*toggle=CVar::Register("hdCataRenderPerf","HD: CPU stages; Logs/CataRenderPerf.log every 2s, no FPS limit changes",1,"0",Toggle,CATEGORY_GRAPHICS,false,nullptr,false);
+  info=CVar::Register("hdCataRenderPerfInfo","HD: last CPU measurements (milliseconds per scene render)",0x80,"off",nullptr,CATEGORY_GRAPHICS,false,nullptr,false);
+- initialized=true;enabled=toggle&&toggle->m_intValue!=0;g_gxGpuTimerWanted=enabled?1:0;Reset();
++ initialized=true;enabled=toggle&&toggle->m_intValue!=0;g_gxGpuTimerWanted=enabled?1:0;Reset();enabledAt=Now();
++ g_evtPerf={HookBegin,HookEnd,LoopStart};
+ }
+-void Shutdown(){enabled=false;initialized=false;g_gxGpuTimerWanted=0;CloseLog();info=nullptr;Reset();}
++void Shutdown(){g_evtPerf={};WriteSpikes();enabled=false;initialized=false;g_gxGpuTimerWanted=0;CloseLog();info=nullptr;Reset();}
+ bool Enabled(){return enabled;}
+ uint64_t Begin(){return enabled?Now():0;}
+ void End(Stage stage,uint64_t start){
+  if(!enabled||!start||size_t(stage)>=NS)return;
+  const auto elapsed=Now()-start;auto&t=timing[size_t(stage)];t.ns+=elapsed;++t.calls;if(elapsed>t.maximum)t.maximum=elapsed;
++ passNs[size_t(stage)]+=elapsed;
+ }
+ namespace {int32_t luaDepth=0;uint64_t luaStart=0;}
+ void LuaEventEnter(){if(luaDepth++==0)luaStart=Begin();}
+ void LuaEventLeave(){if(luaDepth>0&&--luaDepth==0&&luaStart){End(Stage::LuaEvents,luaStart);luaStart=0;}}
+-void Add(Counter c,uint64_t n){if(enabled&&size_t(c)<NC)counters[size_t(c)]+=n;}
++void Add(Counter c,uint64_t n){if(enabled&&size_t(c)<NC){counters[size_t(c)]+=n;passCounters[size_t(c)]+=n;}}
+ // Wall time from one scene render to the next: everything the client does for one image, present and caps included.
+ void FrameStart(){
+  luaDepth=0;luaStart=0; // Zeppelin F-234: a dispatch left by longjmp does not stop the count for good
+@@ -171,6 +222,7 @@ void FrameEnd(){
+   for(size_t i=0;i<NC;++i)std::fprintf(logFile,"%s=%llu ",counterNames[i],static_cast<unsigned long long>(counters[i]));
+   std::fputs("\r\n",logFile);std::fflush(logFile);
+  }
++ WriteSpikes();
+  Reset();
+ }
+ }
+diff --git a/WoW/Source/WorldClient/HD/HdCataRenderPerf.h b/WoW/Source/WorldClient/HD/HdCataRenderPerf.h
+index ffbcce67..16606d83 100644
+--- a/WoW/Source/WorldClient/HD/HdCataRenderPerf.h
++++ b/WoW/Source/WorldClient/HD/HdCataRenderPerf.h
+@@ -14,7 +14,12 @@ enum class Stage:uint32_t {Render,PrepareMap,WmoPrepare,Terrain,WmoDraw,Horizon,
+  // Zeppelin F-234: outside the world. UI OnUpdate scripts and layout (CSimpleTop::OnLayerUpdate), the UI's draw (CSimpleTop::OnLayerRender,
+  // the world's render inside it), present (GxScenePresent: VSync and the maxFPS wait included), Lua event handlers (outermost
+  // FrameScript_SignalEvent).
+- UiUpdate,UiRender,Present,LuaEvents,Count};
++ UiUpdate,UiRender,Present,LuaEvents,
++ // Zeppelin I-480 (from Mado's Azeroth Remastered 2026-11-03): the main-thread scheduler pass, same order as EvtPerfPhase
++ // (Engine/Source/Event/EvtPerf.h): sleep, update, timers, input, poll handlers, queued events, idle handlers, paint.
++ LoopWait,LoopUpdate,LoopTimer,LoopInput,LoopPoll,LoopQueue,LoopIdle,LoopPaint,
++ // Inside them: CGWorldFrame::Update and CGGameUI::Idle (idle), the Lua GC step in CGGameUI::Idle, PollNet (poll).
++ IdleWorld,IdleUi,LuaGc,PollNet,Count};
+ enum class Counter:uint32_t {WmoDefs,WmoGroups,RootWaits,GroupWaits,AsyncReads,HorizonAll,HorizonCandidates,HorizonFallbacks,HorizonMismatch,GrassChunks,GrassDraws,GrassFills,
+  // Grass batches by models: one model (the Cata instancing can take them) or several sharing a texture (it cannot).
+  GrassSingleModel,GrassMixedModels,GrassInsts,
+diff --git a/WoW/Source/WorldClient/HD/HdClipSpans.h b/WoW/Source/WorldClient/HD/HdClipSpans.h
+new file mode 100644
+index 00000000..a60ad8fa
+--- /dev/null
++++ b/WoW/Source/WorldClient/HD/HdClipSpans.h
+@@ -0,0 +1,18 @@
++// SPDX-License-Identifier: GPL-3.0-or-later
++#pragma once
++#include <xmmintrin.h>
++namespace HD::ClipSpans {
++inline void Raise(float* buffer,int first,int last,float height){
++ if(last-first<7){for(int i=first;i<=last;++i)if(height>buffer[i])buffer[i]=height;return;}
++ const __m128 h=_mm_set1_ps(height);int i=first;
++ for(;i+3<=last;i+=4){__m128 old=_mm_loadu_ps(buffer+i),m=_mm_cmpgt_ps(h,old);_mm_storeu_ps(buffer+i,_mm_or_ps(_mm_and_ps(m,h),_mm_andnot_ps(m,old)));}
++ for(;i<=last;++i)if(height>buffer[i])buffer[i]=height;
++}
++inline bool AnyBelow(const float* buffer,int first,int last,float height){
++ if(first>last)return false;
++ if(height>buffer[first])return true;
++ int i=first+1;
++ if(last-first>=7){const __m128 h=_mm_set1_ps(height);for(;i+3<=last;i+=4)if(_mm_movemask_ps(_mm_cmpgt_ps(h,_mm_loadu_ps(buffer+i))))return true;}
++ for(;i<=last;++i)if(height>buffer[i])return true;return false;
++}
++}
+-- 
+2.34.1
+
