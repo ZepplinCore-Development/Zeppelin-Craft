@@ -1,0 +1,343 @@
+From 0f6c7f8122f82344f69f17b8954d156d8343cb8c Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Thu, 12 Nov 2026 01:27:13 +0000
+Subject: [PATCH] perf: Water waves off the main thread, lamp choice only where
+ a lamp reaches (I-480)
+
+- hdWaterWaves (Vulkan): the FFT waves are evaluated on a worker thread;
+  the main thread posts a time and takes the result a frame later
+  (liquid 2.06 -> 0.61 ms at Lakeshire on the test machine)
+- Terrain: a chunk outside the box of every light's reach skips the ground
+  points and the light ranking (terrain 1.67 -> 0.71 ms at Goldshire)
+- Lamp catalog: the walk over every model of the scene runs every eighth
+  frame or after 20 yards; the frames between reuse its lamps
+- Cata water mirror: the next frame's draws are not captured while no
+  liquid is queued
+- World frame CPU, user settings, test machine: Goldshire 18.1 -> 14.3 ms,
+  Stormwind 13.3 -> 10.5 ms, Lakeshire 9.4 -> 6.3 ms
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJVM3Qytax1QGMRh6Nz
+---
+ .../Gx/CGxDeviceVulkan/hd/CataMirror.cpp      |  5 +-
+ .../wxl/src/capture/Capture.cpp               |  5 +-
+ .../wxl/src/capture/Capture.hpp               |  4 +
+ WoW/Source/WorldClient/HD/HdLights.cpp        | 62 +++++++++++++-
+ WoW/Source/WorldClient/HD/HdLights.h          |  2 +
+ WoW/Source/WorldClient/HD/HdWaterWaves.cpp    | 82 ++++++++++++++++++-
+ WoW/Source/WorldClient/MapRenderChunk.cpp     |  5 +-
+ 7 files changed, 160 insertions(+), 5 deletions(-)
+
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/hd/CataMirror.cpp b/Engine/Source/Gx/CGxDeviceVulkan/hd/CataMirror.cpp
+index 27fa9b40..4c14cb99 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/hd/CataMirror.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/hd/CataMirror.cpp
+@@ -175,7 +175,10 @@ void Mirror::Enable(bool enabled) {
+ int __cdecl Mirror::Wanted(void* self) {
+     Mirror* m = static_cast<Mirror*>(self);
+     if (!m->enabled_) return 0;
+-    if (!g_gxCataPlane.m_liquid) return 0;   // Zeppelin I-480: no liquid queued this frame, nothing reads the mirror
++    // Zeppelin I-480: no liquid queued this frame: nothing reads the mirror, and the next frame's draws are not captured
++    // for it (about 7% of the device's draw time). The frame a liquid comes into view has the sky alone in its mirror.
++    wxlvk::capture::Pause(!g_gxCataPlane.m_liquid);
++    if (!g_gxCataPlane.m_liquid) return 0;
+     if (!g_gxCataPlane.m_valid) ++m->stats_.noPlane;   // the sky alone is still drawn
+     return 1;
+ }
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/capture/Capture.cpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/capture/Capture.cpp
+index 0ed96de9..6c217ef0 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/capture/Capture.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/capture/Capture.cpp
+@@ -56,6 +56,9 @@ namespace wxlvk::capture
+         else if (g.requests) --g.requests;
+     }
+ 
++    namespace { bool g_paused = false; }
++    void Pause(bool paused) { g_paused = paused; }
++
+     void BeginWorld()
+     {
+         if (!g.requests) return;
+@@ -72,7 +75,7 @@ namespace wxlvk::capture
+ 
+     bool Open()
+     {
+-        if (!g.requests || !g.inWorld || g.closed || !native::present::OnBackBuffer()) return false;
++        if (!g.requests || g_paused || !g.inWorld || g.closed || !native::present::OnBackBuffer()) return false;
+         Roll();
+         if (g.count < kMaxDraws) return true;
+         ++g.stats.overflow;
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/capture/Capture.hpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/capture/Capture.hpp
+index 4e2eb06c..c98e50fe 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/capture/Capture.hpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/capture/Capture.hpp
+@@ -64,6 +64,10 @@ namespace wxlvk::capture
+     /// A consumer asks for the capture or stops asking (counted).
+     void Request(bool wanted);
+ 
++    /// Zeppelin I-480: the consumer has no use for the coming frames' draws (the Cata water's mirror with no liquid in
++    /// view): nothing is captured while paused. The request itself stays.
++    void Pause(bool paused);
++
+     /// The world scene pass begins / ends (src/native/render/WorldPass.cpp's detour).
+     void BeginWorld();
+     void EndWorld();
+diff --git a/WoW/Source/WorldClient/HD/HdLights.cpp b/WoW/Source/WorldClient/HD/HdLights.cpp
+index 77119c98..7a69764a 100644
+--- a/WoW/Source/WorldClient/HD/HdLights.cpp
++++ b/WoW/Source/WorldClient/HD/HdLights.cpp
+@@ -193,10 +193,34 @@ namespace {
+         return 0.91f + 0.09f * wave;
+     }
+ 
++    // Zeppelin I-480: the catalog's lamps found by the last walk of the scene's models. The walk touches every model
++    // (thousands in a city: 1.1 ms of the frame on the test machine) and lamps do not move, so it runs every eighth
++    // frame, at once for a new scene, or when the camera has moved 20 yards since; the frames between add these again
++    // with their own flicker.
++    struct CatalogLight { C3Vector pos; C3Vector color; bool flicker; };
++    std::vector<CatalogLight> s_catalogFound;
++    const CM2Scene* s_catalogScene = nullptr;
++    C3Vector s_catalogCamera(0.0f, 0.0f, 0.0f);
++    uint32_t s_catalogAge = 0;
++
+     void GatherCatalog(const CM2Scene* scene, const C3Vector& camera) {
+-        if (!s_catalog || s_catalog->m_intValue == 0) return;
++        if (!s_catalog || s_catalog->m_intValue == 0) { s_catalogFound.clear(); s_catalogScene = nullptr; return; }
+         LoadCatalog();
+         if (s_catalogLamps.empty()) return;
++        float mx = camera.x - s_catalogCamera.x, my = camera.y - s_catalogCamera.y, mz = camera.z - s_catalogCamera.z;
++        if (scene == s_catalogScene && ++s_catalogAge < 8 && mx * mx + my * my + mz * mz < 20.0f * 20.0f) {
++            for (const CatalogLight& found : s_catalogFound) {
++                float k = found.flicker ? Flicker(found.pos) : 1.0f;
++                size_t before = s_frame.size();
++                AddFrameLight(found.pos, C3Vector(found.color.x * k, found.color.y * k, found.color.z * k), camera);
++                if (s_frame.size() != before) s_catalogLights++;
++            }
++            return;
++        }
++        s_catalogFound.clear();
++        s_catalogScene = scene;
++        s_catalogCamera = camera;
++        s_catalogAge = 0;
+         for (CM2Model* model = scene->m_modelList; model; model = model->m_sceneNext) {
+             const CM2Shared* shared = model->m_shared;
+             if (!shared || !shared->m_data || model->m_attachParent) continue; // loaded world props only, not held items
+@@ -213,6 +237,7 @@ namespace {
+             // a bigger model, a bigger flame: scale the light by the square root of the model's scale (capped)
+             float scale = sqrtf(m.a0 * m.a0 + m.a1 * m.a1 + m.a2 * m.a2);
+             float k = sqrtf(scale < 0.25f ? 0.25f : (scale > 4.0f ? 4.0f : scale));
++            s_catalogFound.push_back(CatalogLight{pos, C3Vector(lamp->color.x * k, lamp->color.y * k, lamp->color.z * k), lamp->flicker});
+             if (lamp->flicker) k *= Flicker(pos);
+             size_t before = s_frame.size();
+             AddFrameLight(pos, C3Vector(lamp->color.x * k, lamp->color.y * k, lamp->color.z * k), camera);
+@@ -249,6 +274,7 @@ namespace {
+         }
+     }
+ 
++    C3Vector s_reachLow(0.0f, 0.0f, 0.0f), s_reachHigh(0.0f, 0.0f, 0.0f);
+     void GatherFrame(const CM2Scene* scene, const C3Vector& camera) {
+         s_frame.clear();
+         s_rejected = 0; // Zeppelin I-475
+@@ -285,6 +311,25 @@ namespace {
+         }
+         GatherCatalog(scene, camera); // Zeppelin F-223A
+         MergeClose(); // Zeppelin I-475
++        // Zeppelin I-480: the box every light's reach lies in. Most of the terrain a frame draws is far from any lamp
++        // (lights are gathered within 300 yards of the camera, the terrain drawn for over a thousand): a sphere outside
++        // this box has no light, without walking the lights or working out the ground's points.
++        s_reachLow = C3Vector(1e30f, 1e30f, 1e30f);
++        s_reachHigh = C3Vector(-1e30f, -1e30f, -1e30f);
++        for (const FrameLight& l : s_frame) {
++            if (l.pos.x - l.radius < s_reachLow.x) s_reachLow.x = l.pos.x - l.radius;
++            if (l.pos.y - l.radius < s_reachLow.y) s_reachLow.y = l.pos.y - l.radius;
++            if (l.pos.z - l.radius < s_reachLow.z) s_reachLow.z = l.pos.z - l.radius;
++            if (l.pos.x + l.radius > s_reachHigh.x) s_reachHigh.x = l.pos.x + l.radius;
++            if (l.pos.y + l.radius > s_reachHigh.y) s_reachHigh.y = l.pos.y + l.radius;
++            if (l.pos.z + l.radius > s_reachHigh.z) s_reachHigh.z = l.pos.z + l.radius;
++        }
++    }
++    bool InReach(const CAaSphere& sphere) {
++        return !s_frame.empty() &&
++               sphere.c.x + sphere.r > s_reachLow.x && sphere.c.x - sphere.r < s_reachHigh.x &&
++               sphere.c.y + sphere.r > s_reachLow.y && sphere.c.y - sphere.r < s_reachHigh.y &&
++               sphere.c.z + sphere.r > s_reachLow.z && sphere.c.z - sphere.r < s_reachHigh.z;
+     }
+ 
+     void ShowInfo(const C3Vector& camera) {
+@@ -321,6 +366,20 @@ int32_t HD::LightsMode() {
+     return mode < 0 || mode > 3 ? 0 : mode;
+ }
+ 
++// Zeppelin I-480: can any of this frame's lights reach the sphere (false: LightsForGround would return 0).
++bool HD::LightsReach(CM2Scene* scene, const C3Vector& camera, const CAaSphere& sphere) {
++    RegisterCVars();
++    const int32_t mode = HD::LightsMode();
++    if (!scene || (mode != 1 && mode != 3)) return false; // the callers only ask for per-pixel lights
++    if (scene != s_frameScene || scene->m_frameStamp != s_frameStamp) {
++        s_frameScene = scene;
++        s_frameStamp = scene->m_frameStamp;
++        GatherFrame(scene, camera);
++        ShowInfo(camera);
++    }
++    return InReach(sphere);
++}
++
+ int32_t HD::LightsForSphere(CM2Scene* scene, const C3Vector& camera, const CAaSphere& sphere, float* out) {
+     return HD::LightsForGround(scene, camera, sphere, nullptr, 0, out);
+ }
+@@ -334,6 +393,7 @@ int32_t HD::LightsForGround(CM2Scene* scene, const C3Vector& camera, const CAaSp
+         GatherFrame(scene, camera);
+         ShowInfo(camera);
+     }
++    if (!InReach(sphere)) return 0; // Zeppelin I-480
+ 
+     int32_t picked[kLightsMax];
+     float score[kLightsMax];
+diff --git a/WoW/Source/WorldClient/HD/HdLights.h b/WoW/Source/WorldClient/HD/HdLights.h
+index 149f3866..c2aa7290 100644
+--- a/WoW/Source/WorldClient/HD/HdLights.h
++++ b/WoW/Source/WorldClient/HD/HdLights.h
+@@ -41,6 +41,8 @@ namespace HD {
+     // still dark (the sphere only bounds the search: a chunk's sphere also holds what stands on it). hdLightsGround 0 =
+     // the sphere ranking above.
+     int32_t LightsForGround(CM2Scene* scene, const C3Vector& camera, const CAaSphere& sphere, const C3Vector* ground, int32_t groundCount, float* out);
++    // Zeppelin I-480: false when no light of this frame can reach the sphere (or per-pixel lights are off)
++    bool LightsReach(CM2Scene* scene, const C3Vector& camera, const CAaSphere& sphere);
+ 
+     // A model's light leaves its scene (detached or freed): forget its last animated state.
+     void LightsForget(const CM2Light* light);
+diff --git a/WoW/Source/WorldClient/HD/HdWaterWaves.cpp b/WoW/Source/WorldClient/HD/HdWaterWaves.cpp
+index a758c89a..b4df8218 100644
+--- a/WoW/Source/WorldClient/HD/HdWaterWaves.cpp
++++ b/WoW/Source/WorldClient/HD/HdWaterWaves.cpp
+@@ -4,7 +4,10 @@
+ #include <cstdio>
+ #include <cstdlib>
+ #include <cstring>
++#include <condition_variable>
+ #include <map>
++#include <mutex>
++#include <thread>
+ #include <vector>
+ #include <windows.h>
+ #include <d3d9.h>
+@@ -395,7 +398,61 @@ namespace {
+         return w;
+     }
+ 
++    // Zeppelin I-480: the Vulkan path's waves (WaterWavesSample) are evaluated on a worker thread. The three 64 x 64
++    // FFTs a cascade cost 1.3 to 2.4 ms of the main thread every frame with water in view. The main thread posts a
++    // time, takes the finished waves on a later frame (one frame late: the sea's phase only), and never waits, except
++    // before a spectrum is freed. The state is never destroyed (the thread may outlive the statics at exit).
++    struct Worker {
++        std::mutex m;
++        std::condition_variable cv;
++        bool posted = false, busy = false, done = false, started = false;
++        const WaveType* type = nullptr;
++        double t = 0.0;
++        float scale = 1.0f;
++        std::vector<float> result;
++    };
++    Worker& TheWorker() {
++        static Worker* w = new Worker;
++        return *w;
++    }
++    void WorkerMain() {
++        Worker& k = TheWorker();
++        std::vector<float> out, one;
++        for (;;) {
++            const WaveType* type;
++            double t;
++            float scale;
++            {
++                std::unique_lock<std::mutex> lock(k.m);
++                k.cv.wait(lock, [&] { return k.posted; });
++                type = k.type; t = k.t; scale = k.scale;
++                k.posted = false;
++                k.busy = true;
++            }
++            out.resize(static_cast<size_t>(type->count) * kN * kN * 4);
++            for (int32_t i = 0; i < type->count; i++) {
++                Evaluate(type->cascades[i], t, scale, one);
++                memcpy(&out[static_cast<size_t>(i) * kN * kN * 4], one.data(), sizeof(float) * kN * kN * 4);
++            }
++            {
++                std::lock_guard<std::mutex> lock(k.m);
++                k.result.swap(out);
++                k.done = true;
++                k.busy = false;
++            }
++            k.cv.notify_all();
++        }
++    }
++    // Nothing posted or running any more, and no result kept: before a spectrum the worker may read is freed.
++    void WorkerWaitIdle() {
++        Worker& k = TheWorker();
++        std::unique_lock<std::mutex> lock(k.m);
++        k.cv.wait(lock, [&] { return !k.posted && !k.busy; });
++        k.done = false;
++    }
++
+     void Free(WaveType* w) {
++        WorkerWaitIdle(); // Zeppelin I-480
+         for (int32_t i = 0; i < kMaxTiles; i++) {
+             if (w->cascades[i].texture) w->cascades[i].texture->Release();
+         }
+@@ -493,7 +550,30 @@ int32_t HD::WaterWavesSample(int32_t pbrType, const float** data, float* tile, u
+     if (w->count == 0) return 0;
+     const uint32_t now = OsGetAsyncTimeMs();
+     const float scale = WaterWavesScale();
+-    if (s_type != pbrType || s_scale != scale || now - s_lastMs >= 8u) {
++    Worker& k = TheWorker();
++    if (s_type == pbrType && s_scale == scale) {
++        // Zeppelin I-480: the usual frame. Take what the worker finished; post the next time when it is free.
++        std::lock_guard<std::mutex> lock(k.m);
++        if (k.done && k.type == w) {
++            s_data.swap(k.result);
++            s_serial++;
++        }
++        k.done = false;
++        if (!k.posted && !k.busy && now - s_lastMs >= 8u) {
++            s_lastMs = now;
++            k.type = w;
++            k.t = (now % 3600000u) * 0.001;
++            k.scale = scale;
++            k.posted = true;
++            if (!k.started) {
++                k.started = true;
++                std::thread(WorkerMain).detach();
++            }
++            k.cv.notify_all();
++        }
++    } else {
++        // a new liquid type, spectrum or scale: nothing to show yet, evaluated here once
++        WorkerWaitIdle();
+         s_type = pbrType;
+         s_scale = scale;
+         s_lastMs = now;
+diff --git a/WoW/Source/WorldClient/MapRenderChunk.cpp b/WoW/Source/WorldClient/MapRenderChunk.cpp
+index 772506b0..85d06003 100644
+--- a/WoW/Source/WorldClient/MapRenderChunk.cpp
++++ b/WoW/Source/WorldClient/MapRenderChunk.cpp
+@@ -24,6 +24,7 @@
+ #include "WoW/Source/WorldClient/Types.h"
+ #include "WoW/Source/WorldClient/World.h"
+ #include "WoW/Source/WorldClient/HD/HdTerrain.h"
++#include "WoW/Source/WorldClient/HD/HdLights.h" // Zeppelin I-480
+ #if defined(_MSC_VER)
+ #include <malloc.h>
+ #else
+@@ -2111,7 +2112,9 @@ void CMapRenderChunk::SetVertexShader(CMapRenderChunk* renderChunk, int32_t laye
+     // map chunk (its sphere also bounds what stands on it, ~50 yards, and ranked every lamp inside it as equally near)
+     C3Vector ground[50];
+     int32_t groundCount = 0;
+-    for (int32_t m = 0; m < 2; m++) {
++    // Zeppelin I-480: only for a chunk some light can reach (most of a frame's chunks are far from every lamp)
++    const bool lit = HD::LightsReach(World::s_m2Scene, CWorldScene::s_activeWorldView, renderChunk->m_sphere);
++    for (int32_t m = 0; lit && m < 2; m++) {
+         CMapChunk* mapChunk = renderChunk->m_mapChunks[m];
+         if (!mapChunk || !mapChunk->m_height) continue;
+         for (int32_t r = 0; r <= 8; r += 2) {
+-- 
+2.34.1
+

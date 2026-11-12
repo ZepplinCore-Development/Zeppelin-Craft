@@ -1,0 +1,473 @@
+From 660be333875cd70d5b8cc6c32eaee332702f6b01 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Thu, 12 Nov 2026 01:27:13 +0000
+Subject: [PATCH] feat: CPU profiler (hdCpuProfile) and 20 more perf log timers
+ (I-480)
+
+- hdCpuProfile 1/0: samples the main thread about 1000 times a second and
+  writes Logs/CpuProfile.log (addresses; exact callers from the exe's own
+  unwind table, stack scan when stopped outside it)
+- Perf log stages: the Vulkan effect stages' CPU at each device point,
+  liquidFlush/Ripples/Plane/Begin/Fog/Sky/RippleStart, worldRender, unitPost,
+  weather, barriers, glares
+- Perf log clock from the time stamp counter: the system clock cost about
+  9% of the main thread with the log on
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJVM3Qytax1QGMRh6Nz
+---
+ Engine/Source/Event/EvtPerf.h                 |   4 +
+ .../CGxDeviceVulkan/wxl/src/stages/Chain.cpp  |  12 ++
+ WoW/Source/Ui/WorldFrame.cpp                  |  36 ++--
+ .../WorldClient/HD/HdCataRenderPerf.cpp       |  29 +++-
+ WoW/Source/WorldClient/HD/HdCataRenderPerf.h  |  11 +-
+ WoW/Source/WorldClient/HD/HdCataWater.cpp     |   5 +-
+ WoW/Source/WorldClient/HD/HdCpuProfile.cpp    | 159 ++++++++++++++++++
+ WoW/Source/WorldClient/HD/HdCpuProfile.h      |   6 +
+ WoW/Source/WorldClient/World.cpp              |  10 +-
+ 9 files changed, 244 insertions(+), 28 deletions(-)
+ create mode 100644 WoW/Source/WorldClient/HD/HdCpuProfile.cpp
+ create mode 100644 WoW/Source/WorldClient/HD/HdCpuProfile.h
+
+diff --git a/Engine/Source/Event/EvtPerf.h b/Engine/Source/Event/EvtPerf.h
+index 09c7d541..5cc4a8ec 100644
+--- a/Engine/Source/Event/EvtPerf.h
++++ b/Engine/Source/Event/EvtPerf.h
+@@ -15,6 +15,10 @@ enum EvtPerfPhase : uint32_t {
+     EVTPERF_COUNT
+ };
+ 
++// Zeppelin I-480: CPU time of the Vulkan device's effect stages at each of its points (wxl stages::chain::Run:
++// asking the stages, recording their passes), phase = EVTPERF_STAGES + the point's index (wxlvk::stages::Point).
++enum : uint32_t { EVTPERF_STAGES = EVTPERF_COUNT, EVTPERF_STAGE_POINTS = 7, EVTPERF_TOTAL = EVTPERF_STAGES + EVTPERF_STAGE_POINTS };
++
+ struct EvtPerfHooks {
+     uint64_t (*begin)();
+     void (*end)(uint32_t phase, uint64_t start);
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/stages/Chain.cpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/stages/Chain.cpp
+index 78d39f7c..4890ab21 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/stages/Chain.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/stages/Chain.cpp
+@@ -15,6 +15,7 @@
+ // You should have received a copy of the GNU General Public License
+ // along with this program. If not, see <https://www.gnu.org/licenses/>.
+ 
++#include "Engine/Source/Event/EvtPerf.h" // Zeppelin I-480
+ #include "stages/Chain.hpp"
+ 
+ #include "native/Present.hpp"
+@@ -424,9 +425,20 @@ namespace wxlvk::stages::chain
+         g.world.valid  = wxlvk::native::render::SceneNow(extent, g.world.scene, g.world.viewport, g.world.jitter);
+     }
+ 
++    // Zeppelin I-480: the CPU time of a point's run goes to the perf log (hdCataRenderPerf), 0 when it is off.
++    struct RunTimer
++    {
++        uint32_t phase;
++        uint64_t start;
++        explicit RunTimer(Point p) : phase(EVTPERF_STAGES + static_cast<uint32_t>(p)), start(EvtPerfBegin()) {}
++        ~RunTimer() { EvtPerfEnd(phase, start); }
++    };
++    static_assert(static_cast<uint32_t>(Point::Count) == EVTPERF_STAGE_POINTS, "a perf log stage per point");
++
+     void Run(Point point)
+     {
+         if (point >= Point::Count) return;
++        RunTimer timer(point);
+         if (point == Point::AfterOpaqueWorld) NoteWorld();
+         PointState& ps = g.points[static_cast<size_t>(point)];
+         if (present::FrameOpen() && ps.lastSerial == present::Serial()) return;   // once per frame
+diff --git a/WoW/Source/Ui/WorldFrame.cpp b/WoW/Source/Ui/WorldFrame.cpp
+index d1bc4807..7380e680 100644
+--- a/WoW/Source/Ui/WorldFrame.cpp
++++ b/WoW/Source/Ui/WorldFrame.cpp
+@@ -1757,17 +1757,20 @@ void CGWorldFrame::OnWorldRender() {
+     }
+ 
+     CShaderEffect::UpdateProjMatrix();
+-    CWorld::Render(this->m_camera->m_position, this->m_elapsedSec);
+-    CMap::RenderFootprints();
+-    ClntObjMgrEnumVisibleObjects(UnitPostAnimateProc, this);
+-    CGUnit_C::NamePlateSetResortAll(false);
+-    CGUnit_C::NamePlateUpdateLevels(false);
+-    CGUnit_C::NamePlateUpdateColor(false);
+-
+-    if (this->m_namePlateFlags & 0x1) {
+-        SmartScreenRectClearGrid(0);
+-        CGUnit_C::UnitNameplatesReposition(this);
+-        this->m_namePlateFlags &= ~0x1;
++    { HD::CataRenderPerf::Scope hdPerf(HD::CataRenderPerf::Stage::WorldRender); CWorld::Render(this->m_camera->m_position, this->m_elapsedSec); }
++    {
++        HD::CataRenderPerf::Scope hdPerf(HD::CataRenderPerf::Stage::UnitPost); // Zeppelin I-480
++        CMap::RenderFootprints();
++        ClntObjMgrEnumVisibleObjects(UnitPostAnimateProc, this);
++        CGUnit_C::NamePlateSetResortAll(false);
++        CGUnit_C::NamePlateUpdateLevels(false);
++        CGUnit_C::NamePlateUpdateColor(false);
++
++        if (this->m_namePlateFlags & 0x1) {
++            SmartScreenRectClearGrid(0);
++            CGUnit_C::UnitNameplatesReposition(this);
++            this->m_namePlateFlags &= ~0x1;
++        }
+     }
+ 
+     CM2Scene* scene = World::s_m2Scene;
+@@ -1797,16 +1800,16 @@ void CGWorldFrame::OnWorldRender() {
+     }
+ 
+     if (World::SceneCamLiquidStatus(nullptr)) {
+-        CWorldScene::RenderBarriers(this->m_elapsedSec);
++        { HD::CataRenderPerf::Scope hdPerf(HD::CataRenderPerf::Stage::Barriers); CWorldScene::RenderBarriers(this->m_elapsedSec); }
+         { HD::CataRenderPerf::Scope hdPerf(HD::CataRenderPerf::Stage::M2Alpha); scene->Draw(M2PASS_1); }
+-        CWorldScene::RenderWeather();
++        { HD::CataRenderPerf::Scope hdPerf(HD::CataRenderPerf::Stage::Weather); CWorldScene::RenderWeather(); }
+         { HD::CataRenderPerf::Scope hdPerf(HD::CataRenderPerf::Stage::Liquid); CWorldScene::RenderLiquidPass(); }
+         { HD::CataRenderPerf::Scope hdPerf(HD::CataRenderPerf::Stage::M2Alpha); scene->Draw(M2PASS_2); }
+     } else {
+         { HD::CataRenderPerf::Scope hdPerf(HD::CataRenderPerf::Stage::M2Alpha); scene->Draw(M2PASS_2); }
+         { HD::CataRenderPerf::Scope hdPerf(HD::CataRenderPerf::Stage::Liquid); CWorldScene::RenderLiquidPass(); }
+-        CWorldScene::RenderWeather();
+-        CWorldScene::RenderBarriers(this->m_elapsedSec);
++        { HD::CataRenderPerf::Scope hdPerf(HD::CataRenderPerf::Stage::Weather); CWorldScene::RenderWeather(); }
++        { HD::CataRenderPerf::Scope hdPerf(HD::CataRenderPerf::Stage::Barriers); CWorldScene::RenderBarriers(this->m_elapsedSec); }
+         { HD::CataRenderPerf::Scope hdPerf(HD::CataRenderPerf::Stage::M2Alpha); scene->Draw(M2PASS_1); }
+     }
+ 
+@@ -1834,8 +1837,7 @@ void CGWorldFrame::OnWorldRender() {
+         GxuSortDrawList(GxuCat_1, GxuSort_B2F, *World::GetCamPos());
+         GxuFlushDrawList(GxuCat_1, *World::GetCamPos());
+     }
+-    DayNight::RenderGlares();
+-    PlayerNameUpdateLate();
++    { HD::CataRenderPerf::Scope hdPerf(HD::CataRenderPerf::Stage::Glares); DayNight::RenderGlares(); PlayerNameUpdateLate(); }
+ #ifdef WOWDECOMP_VULKAN
+     { HD::CataRenderPerf::Scope hdPerf(HD::CataRenderPerf::Stage::PostFx); HD::VulkanBloom::World(); } // HD: hdBloom / hdRays (D3D9: BloomWorld; Vulkan: AfterWorldBloom point)
+     // Zeppelin F-223A: hdGrade (WoW Forever colour grading) removed (user, 2026-11-04: no benefit)
+diff --git a/WoW/Source/WorldClient/HD/HdCataRenderPerf.cpp b/WoW/Source/WorldClient/HD/HdCataRenderPerf.cpp
+index 6c2f32a0..8da3aa18 100644
+--- a/WoW/Source/WorldClient/HD/HdCataRenderPerf.cpp
++++ b/WoW/Source/WorldClient/HD/HdCataRenderPerf.cpp
+@@ -11,6 +11,7 @@
+ #include <string>
+ #include <vector>
+ #include <windows.h>
++#include <x86intrin.h>
+ #include "Engine/Source/ConsoleBase/ConsoleVar.h"
+ #include "Engine/Source/ConsoleBase/Types.h"
+ #include "Engine/Source/Event/EvtPerf.h"
+@@ -20,6 +21,7 @@
+ #include "Engine/Source/FrameScript/FrameScript.h"
+ #include "Engine/Source/lua-5.1/src/lua.h"
+ #include "WoW/Source/Ui/AddOns.h"
++#include "WoW/Source/WorldClient/HD/HdCpuProfile.h"
+ namespace HD::CataRenderPerf {
+ namespace {
+ constexpr size_t NS=size_t(Stage::Count),NC=size_t(Counter::Count);
+@@ -32,10 +34,27 @@ constexpr const char* names[NS]={"render","prepareMap","wmoPrepare","terrain","w
+  "cullVolumes","cullChunks","cullGroups","cullLiquid","cullEntitys","cullDoodads","cullOcclusion","cullHorizon","cullChunkDoodads","cullChunkPrep",
+  "uiUpdate","uiRender","present","luaEvents",
+  "loopWait","loopUpdate","loopTimer","loopInput","loopPoll","loopQueue","loopIdle","loopPaint",
+- "idleWorld","idleUi","luaGc","pollNet"};
++ "idleWorld","idleUi","luaGc","pollNet",
++ "stagesAfterOpaque","stagesBeforeUi","stagesAfterLiquids","stagesBeforeLiquids","stagesBeforeSpells","stagesGrade","stagesBloom",
++ "liquidFlush","liquidRipples","liquidPlane","liquidBegin","liquidFog","liquidSky","liquidRippleStart",
++ "worldRender","unitPost","weather","barriers","glares"};
++static_assert(size_t(Stage::StagesBloom)-size_t(Stage::StagesAfterOpaque)+1==EVTPERF_STAGE_POINTS,"a stage per device point");
+ static_assert(size_t(Stage::LoopPaint)-size_t(Stage::LoopWait)+1==EVTPERF_COUNT,"Stage loop order must follow EvtPerfPhase");
+ constexpr const char* counterNames[NC]={"wmoDefs","wmoGroups","rootWaits","groupWaits","asyncReads","horizonAll","horizonCandidates","horizonFallbacks","horizonMismatch","grassChunks","grassDraws","grassFills","grassSingleModel","grassMixedModels","grassInsts","grassPackVertices","grassPackAcquires","grassPackFull","grassPackIndices","grassPackIndexFull","grassPackEvicts","grassFillSkipped","cullChunksTested","cullChunksKept","cullClipUpdates","cullDoodadsTested"};
+-uint64_t Now(){return uint64_t(std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::steady_clock::now().time_since_epoch()).count());}
++// Zeppelin I-480: the processor's time stamp counter, scaled to nanoseconds once (20 ms against the system clock at the
++// first call). The system clock itself cost about 9% of the main thread with the log on: several thousand scopes a frame.
++uint64_t Clock(){return uint64_t(std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::steady_clock::now().time_since_epoch()).count());}
++double nsPerTick=0.0;uint64_t tick0=0;
++void Calibrate(){
++ const uint64_t c0=Clock(),t0=__rdtsc();uint64_t c1=c0;
++ while(c1-c0<20000000ull)c1=Clock();
++ const uint64_t t1=__rdtsc();
++ nsPerTick=t1>t0?double(c1-c0)/double(t1-t0):0.0;tick0=t0;
++}
++uint64_t Now(){
++ if(nsPerTick<=0.0){Calibrate();if(nsPerTick<=0.0)return Clock();}
++ return uint64_t(double(__rdtsc()-tick0)*nsPerTick)+1;
++}
+ // Zeppelin F-234: each image's wall time this window, for the percentiles.
+ std::vector<float> frameMs;
+ void Reset(){timing={};counters={};frames=0;window=Now();frameMs.clear();}
+@@ -83,7 +102,10 @@ void LoopStart(){
+  lastPass=now;ResetPass();
+ }
+ uint64_t HookBegin(){return enabled?Now():0;}
+-void HookEnd(uint32_t phase,uint64_t start){if(phase<EVTPERF_COUNT)End(Stage(size_t(Stage::LoopWait)+phase),start);}
++void HookEnd(uint32_t phase,uint64_t start){
++ if(phase<EVTPERF_COUNT)End(Stage(size_t(Stage::LoopWait)+phase),start);
++ else if(phase<EVTPERF_TOTAL)End(Stage(size_t(Stage::StagesAfterOpaque)+phase-EVTPERF_STAGES),start);
++}
+ 
+ // --- Zeppelin F-234: what the log needs to tell two runs apart ---------------------------------------------------
+ using Settings=std::map<std::string,std::string>;
+@@ -163,6 +185,7 @@ bool BenchLog(CVar*,const char*,const char*s,void*){
+ }
+ void Initialize(){
+  if(initialized)return;
++ HD::CpuProfile::Initialize(); // Zeppelin I-480
+  CVar::Register("hdBenchLog","HD: a line set here is appended to Logs\\Bench.log (the menu's cost measurement)",0x80,"",BenchLog,CATEGORY_GRAPHICS,false,nullptr,false);
+  CVar*toggle=CVar::Register("hdCataRenderPerf","HD: CPU stages; Logs/CataRenderPerf.log every 2s, no FPS limit changes",1,"0",Toggle,CATEGORY_GRAPHICS,false,nullptr,false);
+  info=CVar::Register("hdCataRenderPerfInfo","HD: last CPU measurements (milliseconds per scene render)",0x80,"off",nullptr,CATEGORY_GRAPHICS,false,nullptr,false);
+diff --git a/WoW/Source/WorldClient/HD/HdCataRenderPerf.h b/WoW/Source/WorldClient/HD/HdCataRenderPerf.h
+index 16606d83..bcc50c9e 100644
+--- a/WoW/Source/WorldClient/HD/HdCataRenderPerf.h
++++ b/WoW/Source/WorldClient/HD/HdCataRenderPerf.h
+@@ -19,7 +19,16 @@ enum class Stage:uint32_t {Render,PrepareMap,WmoPrepare,Terrain,WmoDraw,Horizon,
+  // (Engine/Source/Event/EvtPerf.h): sleep, update, timers, input, poll handlers, queued events, idle handlers, paint.
+  LoopWait,LoopUpdate,LoopTimer,LoopInput,LoopPoll,LoopQueue,LoopIdle,LoopPaint,
+  // Inside them: CGWorldFrame::Update and CGGameUI::Idle (idle), the Lua GC step in CGGameUI::Idle, PollNet (poll).
+- IdleWorld,IdleUi,LuaGc,PollNet,Count};
++ IdleWorld,IdleUi,LuaGc,PollNet,
++ // Zeppelin I-480: CPU time of the Vulkan effect stages at each device point (same order as wxlvk::stages::Point). The
++ // AfterOpaqueWorld run sits inside detailDoodads, the two liquid runs inside liquid, the others inside postFx.
++ StagesAfterOpaque,StagesBeforeUi,StagesAfterLiquids,StagesBeforeLiquids,StagesBeforeSpells,StagesGrade,StagesBloom,
++ // Inside liquid: the liquid renderer's flush (the water's own draws), the ripples, the reflection plane's choice
++ // (CataMirrorChoosePlane), the Cata water's per-frame start, and the fog state.
++ LiquidFlush,LiquidRipples,LiquidPlane,LiquidBegin,LiquidFog,LiquidSky,LiquidRippleStart,
++ // The world frame's other parts: CWorld::Render (render is inside it), footprints + per-unit post-animate + name plates,
++ // weather, barriers, glares + player names.
++ WorldRender,UnitPost,Weather,Barriers,Glares,Count};
+ enum class Counter:uint32_t {WmoDefs,WmoGroups,RootWaits,GroupWaits,AsyncReads,HorizonAll,HorizonCandidates,HorizonFallbacks,HorizonMismatch,GrassChunks,GrassDraws,GrassFills,
+  // Grass batches by models: one model (the Cata instancing can take them) or several sharing a texture (it cannot).
+  GrassSingleModel,GrassMixedModels,GrassInsts,
+diff --git a/WoW/Source/WorldClient/HD/HdCataWater.cpp b/WoW/Source/WorldClient/HD/HdCataWater.cpp
+index 15f4a545..450e912f 100644
+--- a/WoW/Source/WorldClient/HD/HdCataWater.cpp
++++ b/WoW/Source/WorldClient/HD/HdCataWater.cpp
+@@ -1,5 +1,6 @@
+ // HD: Cataclysm's water material under Vulkan (HdCataWater.h). The device side (the scene copy, the reflection and
+ // the bridge that hands them to the proxy textures) is Engine/Source/Gx/CGxDeviceVulkan/hd/CataWaterService.cpp.
++#include "WoW/Source/WorldClient/HD/HdCataRenderPerf.h"
+ #include "WoW/Source/WorldClient/HD/HdCataWater.h"
+ #include <cctype>
+ #include <cmath>
+@@ -505,9 +506,9 @@ void HD::CataWaterBeginLiquidPass() {
+     g_gxCataWater.m_mirror = 0;
+     g_gxCataWater.m_sky = 0;
+     FillSky();
+-    HD::CataRipplesBeginFrame(CWorldScene::s_activeWorldView);   // HD: tranche 2, before the device's stages run
++    { HD::CataRenderPerf::Scope hdPerf(HD::CataRenderPerf::Stage::LiquidRippleStart); HD::CataRipplesBeginFrame(CWorldScene::s_activeWorldView); }   // HD: tranche 2, before the device's stages run
+     s_submerged = g_gxCataWater.m_enabled && World::SceneCamLiquidStatus(nullptr) != 0;
+-    RenderMirroredSky();   // HD: tranche 3, before the device's stages (they read it)
++    { HD::CataRenderPerf::Scope hdPerf(HD::CataRenderPerf::Stage::LiquidSky); RenderMirroredSky(); }   // HD: tranche 3, before the device's stages (they read it)
+     if (!g_gxCataWater.m_enabled) SetInfo("off");
+ }
+ 
+diff --git a/WoW/Source/WorldClient/HD/HdCpuProfile.cpp b/WoW/Source/WorldClient/HD/HdCpuProfile.cpp
+new file mode 100644
+index 00000000..6fcdaf02
+--- /dev/null
++++ b/WoW/Source/WorldClient/HD/HdCpuProfile.cpp
+@@ -0,0 +1,159 @@
++// Zeppelin I-480: sampling CPU profiler (HdCpuProfile.h).
++// A second thread suspends the main thread about 1000 times a second, reads its instruction pointer and a copy of the
++// top of its stack, and resumes it. No function-table lookup of the system's is called while the main thread is
++// stopped (the locks it may hold would deadlock). Stopped inside the executable, its callers are unwound exactly from
++// the executable's own unwind table (found here, RtlVirtualUnwind only reads the stack). Stopped outside it (the
++// system, the graphics driver), the callers are the stack words that point into the executable just after a call
++// instruction, nearest first: the first is right, the ones after it may include stale return addresses. One sample costs the main thread a few microseconds. The rate
++// follows the system timer (Sleep(1)): about 1000 a second while the game holds a 1 ms timer, 64 a second otherwise.
++#include "HdCpuProfile.h"
++#include <algorithm>
++#include <atomic>
++#include <cstdio>
++#include <cstring>
++#include <thread>
++#include <unordered_map>
++#include <vector>
++#include <windows.h>
++#include "Engine/Source/ConsoleBase/ConsoleVar.h"
++#include "Engine/Source/ConsoleBase/Types.h"
++namespace HD::CpuProfile {
++namespace {
++constexpr int kCallers = 15, kStackWords = 384;
++struct Sample { uint64_t frames[1 + kCallers]; };
++struct Hash { size_t operator()(const Sample& s) const { uint64_t h = 1469598103934665603ull; for (uint64_t f : s.frames) { h ^= f; h *= 1099511628211ull; } return size_t(h); } };
++struct Equal { bool operator()(const Sample& a, const Sample& b) const { return !std::memcmp(a.frames, b.frames, sizeof a.frames); } };
++std::atomic<bool> running{false};
++std::thread worker;
++HANDLE mainThread = nullptr;
++uint64_t exeBase = 0, exeSize = 0, stackLow = 0, stackHigh = 0;
++const RUNTIME_FUNCTION* functions = nullptr;
++uint32_t functionCount = 0;
++std::unordered_map<Sample, uint32_t, Hash, Equal> stacks;
++uint64_t samples = 0, failed = 0;
++ULONGLONG startedAt = 0;
++
++// Is the word a return address into the executable: the bytes before it are a call instruction.
++bool AfterCall(uint64_t address) {
++    if (address < exeBase + 0x1000 || address >= exeBase + exeSize) return false;
++    const uint8_t* p = reinterpret_cast<const uint8_t*>(address);
++    if (p[-5] == 0xE8) return true;                                  // call rel32
++    if (p[-2] == 0xFF && (p[-1] & 0x38) == 0x10) return true;        // call reg / [reg]
++    if (p[-3] == 0xFF && (p[-2] & 0x38) == 0x10) return true;        // call [reg+disp8]
++    if (p[-6] == 0xFF && (p[-5] & 0x38) == 0x10) return true;        // call [rip+disp32] / [reg+disp32]
++    if (p[-7] == 0xFF && (p[-6] & 0x38) == 0x10) return true;        // call [sib+disp32]
++    return false;
++}
++const RUNTIME_FUNCTION* Function(uint64_t pc) {
++    if (!functions || pc < exeBase || pc >= exeBase + exeSize) return nullptr;
++    const uint32_t rva = static_cast<uint32_t>(pc - exeBase);
++    uint32_t lo = 0, hi = functionCount;
++    while (lo < hi) {
++        const uint32_t mid = (lo + hi) / 2;
++        if (rva < functions[mid].BeginAddress) hi = mid;
++        else if (rva >= functions[mid].EndAddress) lo = mid + 1;
++        else return &functions[mid];
++    }
++    return nullptr;
++}
++// The callers of a thread stopped inside the executable, into frames[1..]; the number of frames written.
++int Unwind(CONTEXT context, uint64_t* frames) {
++    int n = 1;
++    while (n <= kCallers) {
++        if (context.Rsp < stackLow || context.Rsp + 64 > stackHigh || (context.Rsp & 7)) break;
++        const RUNTIME_FUNCTION* entry = Function(context.Rip);
++        if (entry) {
++            void* handlerData = nullptr;
++            DWORD64 establisher = 0;
++            RtlVirtualUnwind(UNW_FLAG_NHANDLER, exeBase, context.Rip, const_cast<RUNTIME_FUNCTION*>(entry), &context, &handlerData, &establisher, nullptr);
++        } else {
++            context.Rip = *reinterpret_cast<const uint64_t*>(context.Rsp); // a leaf function: the return address is on top
++            context.Rsp += 8;
++        }
++        if (context.Rip < exeBase || context.Rip >= exeBase + exeSize) break;
++        frames[n++] = context.Rip;
++    }
++    return n;
++}
++void Run() {
++    std::vector<uint64_t> stack(kStackWords);
++    while (running.load(std::memory_order_relaxed)) {
++        Sleep(1);
++        if (SuspendThread(mainThread) == DWORD(-1)) { ++failed; continue; }
++        CONTEXT context{};
++        context.ContextFlags = CONTEXT_FULL;
++        SIZE_T got = 0;
++        Sample s{};
++        const bool ok = GetThreadContext(mainThread, &context) != 0;
++        if (ok) {
++            s.frames[0] = context.Rip;
++            // while it is stopped: its stack must not change under the unwinder
++            if (context.Rip >= exeBase && context.Rip < exeBase + exeSize) Unwind(context, s.frames);
++            else ReadProcessMemory(GetCurrentProcess(), reinterpret_cast<const void*>(context.Rsp), stack.data(), kStackWords * 8, &got);
++        }
++        ResumeThread(mainThread);
++        if (!ok) { ++failed; continue; }
++        int n = 1;
++        for (size_t i = 0; i < got / 8 && n <= kCallers; ++i) if (AfterCall(stack[i])) s.frames[n++] = stack[i];
++        ++samples;
++        if (stacks.size() < 400000 || stacks.count(s)) ++stacks[s];
++    }
++}
++void Write() {
++    FILE* f = std::fopen("Logs/CpuProfile.log", "wb");
++    if (!f) return;
++    std::fprintf(f, "cpuprofile 1 exe_base=%llx exe_size=%llx samples=%llu failed=%llu seconds=%.1f callers=%d\r\n",
++                 static_cast<unsigned long long>(exeBase), static_cast<unsigned long long>(exeSize),
++                 static_cast<unsigned long long>(samples), static_cast<unsigned long long>(failed),
++                 (GetTickCount64() - startedAt) / 1000.0, kCallers);
++    std::vector<std::pair<uint32_t, const Sample*>> order;
++    order.reserve(stacks.size());
++    for (const auto& kv : stacks) order.emplace_back(kv.second, &kv.first);
++    std::sort(order.begin(), order.end(), [](const auto& a, const auto& b) { return a.first > b.first; });
++    for (const auto& o : order) {
++        std::fprintf(f, "%u", o.first);
++        for (uint64_t frame : o.second->frames) if (frame) std::fprintf(f, " %llx", static_cast<unsigned long long>(frame));
++        std::fputs("\r\n", f);
++    }
++    std::fclose(f);
++}
++void Stop() {
++    if (!running.exchange(false)) return;
++    if (worker.joinable()) worker.join();
++    Write();
++    stacks.clear();
++    if (mainThread) { CloseHandle(mainThread); mainThread = nullptr; }
++}
++bool Toggle(CVar*, const char*, const char* value, void*) {
++    if (!value || !(std::strcmp(value, "0") == 0 || std::strcmp(value, "1") == 0)) return false;
++    if (value[0] == '0') { Stop(); return true; }
++    if (running.load()) return true;
++    HMODULE exe = GetModuleHandleA(nullptr);
++    const auto* dos = reinterpret_cast<const IMAGE_DOS_HEADER*>(exe);
++    const auto* nt = reinterpret_cast<const IMAGE_NT_HEADERS*>(reinterpret_cast<const uint8_t*>(exe) + dos->e_lfanew);
++    exeBase = reinterpret_cast<uint64_t>(exe);
++    exeSize = nt->OptionalHeader.SizeOfImage;
++    const IMAGE_DATA_DIRECTORY& table = nt->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_EXCEPTION];
++    functions = table.VirtualAddress ? reinterpret_cast<const RUNTIME_FUNCTION*>(exeBase + table.VirtualAddress) : nullptr;
++    functionCount = table.Size / sizeof(RUNTIME_FUNCTION);
++    // this (the main) thread's stack, for the unwinder's bounds
++    const NT_TIB* tib = reinterpret_cast<const NT_TIB*>(NtCurrentTeb());
++    stackHigh = reinterpret_cast<uint64_t>(tib->StackBase);
++    MEMORY_BASIC_INFORMATION region{};
++    stackLow = VirtualQuery(tib->StackLimit, &region, sizeof region) ? reinterpret_cast<uint64_t>(region.AllocationBase) : reinterpret_cast<uint64_t>(tib->StackLimit);
++    if (!DuplicateHandle(GetCurrentProcess(), GetCurrentThread(), GetCurrentProcess(), &mainThread, 0, FALSE, DUPLICATE_SAME_ACCESS)) return false;
++    stacks.clear();
++    samples = failed = 0;
++    startedAt = GetTickCount64();
++    running.store(true);
++    worker = std::thread(Run);
++    return true;
++}
++}
++void Initialize() {
++    static bool done = false;
++    if (done) return;
++    done = true;
++    CVar::Register("hdCpuProfile", "HD: 1 samples the main thread 1000 times a second; 0 stops and writes Logs\\CpuProfile.log (not saved)", 0x80, "0", Toggle, CATEGORY_GRAPHICS, false, nullptr, false);
++}
++}
+diff --git a/WoW/Source/WorldClient/HD/HdCpuProfile.h b/WoW/Source/WorldClient/HD/HdCpuProfile.h
+new file mode 100644
+index 00000000..a82b6fee
+--- /dev/null
++++ b/WoW/Source/WorldClient/HD/HdCpuProfile.h
+@@ -0,0 +1,6 @@
++// Zeppelin I-480: a sampling CPU profiler for the main thread (hdCpuProfile 1 starts it, 0 stops it and writes
++// Logs\CpuProfile.log). Addresses only; tools turn them into function names with the build's link map.
++#pragma once
++namespace HD::CpuProfile {
++void Initialize(); // registers the CVar; call from the main thread
++}
+diff --git a/WoW/Source/WorldClient/World.cpp b/WoW/Source/WorldClient/World.cpp
+index ed35c154..9aed521f 100644
+--- a/WoW/Source/WorldClient/World.cpp
++++ b/WoW/Source/WorldClient/World.cpp
+@@ -1970,22 +1970,22 @@ void CWorldScene::UpdateViewerLiquid() {
+ void CWorldScene::RenderLiquidPass() {
+     // HD: the Vulkan device's seam (Engine/Source/Gx/GxSeam.h): its bracket runs this function inside its own.
+     if (GxSeamEnter(GxSeam_LiquidPass)) {
+-        HD::CataMirrorChoosePlane(); // HD: Cata water (Vulkan): the reflection plane, before the device's BeforeLiquids stages
+-        HD::CataWaterBeginLiquidPass(); // HD: Cata water material: forgets last frame's device inputs
++        { HD::CataRenderPerf::Scope hdPerf(HD::CataRenderPerf::Stage::LiquidPlane); HD::CataMirrorChoosePlane(); } // HD: Cata water (Vulkan): the reflection plane, before the device's BeforeLiquids stages
++        { HD::CataRenderPerf::Scope hdPerf(HD::CataRenderPerf::Stage::LiquidBegin); HD::CataWaterBeginLiquidPass(); } // HD: Cata water material: forgets last frame's device inputs
+         GxSeamBracket<void (*)()>(GxSeam_LiquidPass)();
+         return;
+     }
+ 
+-    CWorldScene::ApplyFogState();
++    { HD::CataRenderPerf::Scope hdPerf(HD::CataRenderPerf::Stage::LiquidFog); CWorldScene::ApplyFogState(); }
+ 
+     if ((CWorld::enables & Enable_Water) && CWorldScene::s_liquidRenderer) {
+         // HD: hdWater 1: linear world depth and a copy of the world before the liquids (the camera under water keeps Blizzard's)
+         HD::WaterBeginLiquidPass(World::SceneCamLiquidStatus(nullptr) != 0);
+-        CWorldScene::s_liquidRenderer->Flush(CWorldScene::s_activeWorldView, 1);
++        { HD::CataRenderPerf::Scope hdPerf(HD::CataRenderPerf::Stage::LiquidFlush); CWorldScene::s_liquidRenderer->Flush(CWorldScene::s_activeWorldView, 1); }
+         HD::WaterEndLiquidPass(); // HD
+     }
+ 
+-    CMap::RenderWaterRipples();
++    { HD::CataRenderPerf::Scope hdPerf(HD::CataRenderPerf::Stage::LiquidRipples); CMap::RenderWaterRipples(); }
+ }
+ 
+ // VERIFY: 58728bc0 auto
+-- 
+2.34.1
+
