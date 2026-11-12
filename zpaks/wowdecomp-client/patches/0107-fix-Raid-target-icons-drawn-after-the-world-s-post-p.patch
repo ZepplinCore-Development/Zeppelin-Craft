@@ -1,0 +1,129 @@
+From b40ea60107573e25afa80b5a749640270cd9575f Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Thu, 12 Nov 2026 00:30:14 +0000
+Subject: [PATCH] fix: Raid target icons drawn after the world's post-process
+ chain under Vulkan (I-479)
+
+- The icon was drawn in the model's draw after the name, so TAA / CMAA2 still filtered it
+- Under the Vulkan device it is queued (position, target) and drawn by PlayerNameRenderBatch
+  with the names; the draw itself is split out of PLAYERNAMEDESC::Render unchanged
+- D3D9 unchanged
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJUXwDRmookYrUZdJSE
+---
+ WoW/Source/Game/GameClient/PlayerName.cpp | 70 +++++++++++++++++++----
+ 1 file changed, 59 insertions(+), 11 deletions(-)
+
+diff --git a/WoW/Source/Game/GameClient/PlayerName.cpp b/WoW/Source/Game/GameClient/PlayerName.cpp
+index 0ea9bcce..40771f65 100644
+--- a/WoW/Source/Game/GameClient/PlayerName.cpp
++++ b/WoW/Source/Game/GameClient/PlayerName.cpp
+@@ -183,6 +183,30 @@ static C44Matrix s_deferredView;
+ static float s_deferredViewport[6];
+ static bool s_deferredCamera;
+ 
++// Zeppelin I-479: the raid target icons queued this frame (8 targets exist; room to spare).
++enum { DEFERRED_ICON_MAX = 32 };
++struct DeferredIcon {
++    C3Vector position;
++    uint32_t raidTarget;
++};
++static DeferredIcon s_deferredIcons[DEFERRED_ICON_MAX];
++static uint32_t s_deferredIconCount;
++
++static void PlayerNameDrawIcon(const C3Vector& position, uint32_t raidTarget, CGxTex* gxTex);
++
++// Zeppelin I-479: the camera and viewport of the model draw, once a frame: later world passes leave their own on
++// the device.
++static void PlayerNameRecordDeferredCamera() {
++    if (s_deferredCamera) {
++        return;
++    }
++
++    GxXformProjection(s_deferredProjection);
++    GxXformView(s_deferredView);
++    GxXformViewport(s_deferredViewport[0], s_deferredViewport[1], s_deferredViewport[2], s_deferredViewport[3], s_deferredViewport[4], s_deferredViewport[5]);
++    s_deferredCamera = true;
++}
++
+ // Zeppelin I-479: not in the original. The Vulkan device brackets the world pass and runs its post-process stages
+ // (TAA, CMAA2) at that pass's return; unit names must be drawn over the resolved image like the interface.
+ bool PlayerNameBatchDeferred() {
+@@ -197,10 +221,8 @@ void PlayerNameRenderBatch() {
+     }
+ 
+     s_deferredCamera = false;
+-
+-    if (!s_playerNameBatch) {
+-        return;
+-    }
++    uint32_t iconCount = s_deferredIconCount;
++    s_deferredIconCount = 0;
+ 
+     // The names are depth tested against the world: same camera, and the world's viewport (its depth range ends
+     // below the interface's).
+@@ -213,7 +235,19 @@ void PlayerNameRenderBatch() {
+     GxXformSetProjection(s_deferredProjection);
+     GxXformSetView(s_deferredView);
+     GxXformSetViewport(s_deferredViewport[0], s_deferredViewport[1], s_deferredViewport[2], s_deferredViewport[3], s_deferredViewport[4], s_deferredViewport[5]);
+-    GxuFontRenderBatch(s_playerNameBatch);
++
++    if (s_playerNameBatch) {
++        GxuFontRenderBatch(s_playerNameBatch);
++    }
++
++    if (iconCount) {
++        if (CGxTex* gxTex = TextureGetGxTex(s_playerNameIcons, 0, nullptr)) {
++            for (uint32_t i = 0; i < iconCount; i++) {
++                PlayerNameDrawIcon(s_deferredIcons[i].position, s_deferredIcons[i].raidTarget, gxTex);
++            }
++        }
++    }
++
+     GxXformSetViewport(vp[0], vp[1], vp[2], vp[3], vp[4], vp[5]);
+     GxXformSetView(view);
+     GxXformSetProjection(projection);
+@@ -422,12 +456,8 @@ void PLAYERNAMEDESC::Render() {
+             // the jittered world image and the temporal resolve smeared it.
+             if (!PlayerNameBatchDeferred()) {
+                 GxuFontRenderBatch(s_playerNameBatch);
+-            } else if (!s_deferredCamera) {
+-                // the camera and viewport of the model draw: later world passes leave their own on the device
+-                GxXformProjection(s_deferredProjection);
+-                GxXformView(s_deferredView);
+-                GxXformViewport(s_deferredViewport[0], s_deferredViewport[1], s_deferredViewport[2], s_deferredViewport[3], s_deferredViewport[4], s_deferredViewport[5]);
+-                s_deferredCamera = true;
++            } else {
++                PlayerNameRecordDeferredCamera();
+             }
+         }
+     } else if (this->m_string) {
+@@ -450,6 +480,24 @@ void PLAYERNAMEDESC::Render() {
+         position.z = position.z + lineHeight;
+     }
+ 
++    // Zeppelin I-479: under the Vulkan device the raid target icon is drawn with the names, after the world's
++    // post-process chain (PlayerNameRenderBatch); here it was part of the jittered world image.
++    if (PlayerNameBatchDeferred()) {
++        if (s_deferredIconCount < DEFERRED_ICON_MAX) {
++            s_deferredIcons[s_deferredIconCount].position = position;
++            s_deferredIcons[s_deferredIconCount].raidTarget = raidTarget;
++            s_deferredIconCount++;
++            PlayerNameRecordDeferredCamera();
++        }
++
++        return;
++    }
++
++    PlayerNameDrawIcon(position, raidTarget, gxTex);
++}
++
++// Zeppelin I-479: the raid target icon's draw, split out of PLAYERNAMEDESC::Render (0x007E5640) unchanged.
++static void PlayerNameDrawIcon(const C3Vector& position, uint32_t raidTarget, CGxTex* gxTex) {
+     C44Matrix view;
+     GxXformView(view);
+     g_theGxDevicePtr->RsPush();
+-- 
+2.34.1
+
