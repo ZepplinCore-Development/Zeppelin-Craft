@@ -522,6 +522,7 @@ INSERT INTO `creaturemodeldata` (`id`, `flags`, `model_path`, `size_class`, `mod
 DELETE FROM `creaturemodeldata` WHERE `id` = 950002;
 INSERT INTO `creaturemodeldata` (`id`, `flags`, `model_path`, `size_class`, `model_scale`, `blood_id`, `footprint_texture_id`, `footprint_texture_length`, `footprint_texture_width`, `footprint_particle_scale`, `foley_material_id`, `footstep_shake_size`, `death_thud_shake_size`, `sound_data`, `collision_width`, `collision_height`, `mount_height`, `geo_box_min_x`, `geo_box_min_y`, `geo_box_min_z`, `geo_box_max_x`, `geo_box_max_y`, `geo_box_max_z`, `world_effect_scale`, `attached_effect_scale`, `missile_collision_radius`, `missile_collision_push`, `missile_collision_raise`) VALUES (950002, 0, 'Creature\\Dragon\\Dragon_patchhdcreaturesmounts.mdx', 0, 1.0, 4294967295, 5, 0.0, 0.0, 0.0, 0, 0, 0, 191, 0.6111, 2.031, 8.139028, '-20.1461200714111330', -9.710938, -0.694382, 9.732644, 9.767403, '13.7582998275756840', 1.0, 1.0, 0.0, 0.0, 0.0);
 DELETE FROM `creaturemodeldata` WHERE `id` = 7026;
+DELETE FROM `creaturemodeldata` WHERE `id` = 900006;
 DELETE FROM `creaturemodeldata` WHERE `id` = 950003;
 DELETE FROM `creaturemodeldata` WHERE `id` = 950004;
 DELETE FROM `creaturemodeldata` WHERE `id` = 950005;

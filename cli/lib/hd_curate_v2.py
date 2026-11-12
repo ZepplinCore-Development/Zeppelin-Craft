@@ -394,6 +394,20 @@ def resolve(result: dict, ix: ai.AssetIndex, choices: dict, zpaks: List[dict], l
                 f'{did}: {why}' if why else did)
             continue
         row = layers.state('creaturedisplayinfo', src).get((did,))
+        stock_row = layers.stock('creaturedisplayinfo').get((did,))
+        # (a source that leaves the display row alone but repoints its MODEL row in place - patch-hd-creatures-
+        # mounts' drake2 / ent2 - does serve the pick: only a source touching neither row is skipped)
+        _mid0 = int((row or {}).get('model_id') or 0)
+        if src != 'stock' and row == stock_row and layers.state('creaturemodeldata', src).get((_mid0,)) == \
+                layers.stock('creaturemodeldata').get((_mid0,)):
+            # the pick lists every pack serving that option, and a source's state is stock + its files, so a
+            # source that no longer touches the display hands back the STOCK row (I-379: 2346's sources led with
+            # zep-models, whose override was retired -> stock skins on the repointed NightmareNew model = green
+            # Felsteed). Take the first listed source that actually changes the display.
+            alt = next((x for x in (dp.get('sources') or [])[1:] if x not in ('retail', 'stock')
+                        and layers.state('creaturedisplayinfo', x).get((did,)) not in (None, stock_row)), None)
+            if alt:
+                src, row = alt, layers.state('creaturedisplayinfo', alt).get((did,))
         # a display the pack stranded on the old model: its completed row (lib/repoint_complete)
         over = next((comp[x][did] for x in (dp.get('sources') or []) if did in comp.get(x, {})), None)
         if over:

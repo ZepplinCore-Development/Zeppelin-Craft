@@ -347,7 +347,7 @@ UPDATE `creaturedisplayinfo` SET `texture_variation_2` = 'LightGrey' WHERE `id` 
 UPDATE `creaturedisplayinfo` SET `texture_variation_2` = 'ReddishBrown' WHERE `id` = 2326;
 UPDATE `creaturedisplayinfo` SET `texture_variation_2` = 'DarkGrey' WHERE `id` = 2327;
 UPDATE `creaturedisplayinfo` SET `texture_variation_2` = 'DarkBrown' WHERE `id` = 2328;
-UPDATE `creaturedisplayinfo` SET `model_id` = 6023, `texture_variation_2` = 'Glowred' WHERE `id` = 2346;
+UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'slow1HorseSkinEvil', `texture_variation_2` = 'slow2HorseSkinEvil' WHERE `id` = 2346;
 UPDATE `creaturedisplayinfo` SET `texture_variation_2` = 'HydraSkinBlack1' WHERE `id` = 2423;
 UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'ANCIENTPROTECTORPURPLE_N', `texture_variation_2` = 'AncientProtectorPurple2' WHERE `id` = 2429;
 UPDATE `creaturedisplayinfo` SET `texture_variation_2` = 'Leaves2', `texture_variation_3` = 'Belt_2' WHERE `id` = 2432;
@@ -369,6 +369,7 @@ UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'retail_4202231', `crea
 UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'retail_4202233', `creature_geoset_data` = 69905 WHERE `id` = 2723;
 UPDATE `creaturedisplayinfo` SET `texture_variation_2` = 'Leaves3', `texture_variation_3` = 'Belt_3' WHERE `id` = 2725;
 UPDATE `creaturedisplayinfo` SET `model_id` = 27, `sound_id` = 0, `extended_display_info_id` = 0, `creature_model_scale` = 1.75, `creature_model_alpha` = 255, `texture_variation_1` = 'KotoBeastSkinBrown', `texture_variation_2` = '', `texture_variation_3` = '', `portrait_texture_name` = '', `blood_level` = -1, `blood_id` = 0, `npc_sound_id` = 93, `praticle_color_id` = 0, `creature_geoset_data` = 0, `obj_effect_package_id` = 0 WHERE `id` = 2767;
+UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'slow1HorseSkinEvil', `texture_variation_2` = 'slow2HorseSkinEvil' WHERE `id` = 2830;
 UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'bogbeast2_diseased', `texture_variation_2` = 'bogbeast2_plants_diseased', `texture_variation_3` = 'bogbeast2_hair_diseased', `creature_geoset_data` = 3 WHERE `id` = 2832;
 UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'PvPRidingDireWolfSkinFrostWolf', `texture_variation_2` = 'LightGrey' WHERE `id` = 2833;
 UPDATE `creaturedisplayinfo` SET `texture_variation_2` = 'HydraSkinSilver1' WHERE `id` = 2837;
@@ -466,8 +467,16 @@ UPDATE `creaturedisplayinfo` SET `model_id` = 831, `extended_display_info_id` = 
 UPDATE `creaturedisplayinfo` SET `creature_geoset_data` = 35 WHERE `id` = 6350;
 UPDATE `creaturedisplayinfo` SET `creature_geoset_data` = 35 WHERE `id` = 6351;
 UPDATE `creaturedisplayinfo` SET `texture_variation_2` = 'AncientProtectorBlack2' WHERE `id` = 6352;
+UPDATE `creaturedisplayinfo` SET `model_id` = 571, `sound_id` = 0, `extended_display_info_id` = 0, `creature_model_scale` = 1.5, `creature_model_alpha` = 255, `texture_variation_1` = 'DrakeSkinBlack1', `texture_variation_2` = 'DrakeSkinBlack2', `texture_variation_3` = 'DrakeSkinBlack3', `portrait_texture_name` = '', `blood_level` = -1, `blood_id` = 0, `npc_sound_id` = 0, `praticle_color_id` = 0, `creature_geoset_data` = 0, `obj_effect_package_id` = 0 WHERE `id` = 6369;
+UPDATE `creaturedisplayinfo` SET `model_id` = 571, `sound_id` = 0, `extended_display_info_id` = 0, `creature_model_scale` = 1.3, `creature_model_alpha` = 255, `texture_variation_1` = 'DrakeSkinBronze1', `texture_variation_2` = 'DrakeSkinBronze2', `texture_variation_3` = 'DrakeSkinBronze3', `portrait_texture_name` = '', `blood_level` = -1, `blood_id` = 0, `npc_sound_id` = 0, `praticle_color_id` = 0, `creature_geoset_data` = 0, `obj_effect_package_id` = 0 WHERE `id` = 6370;
+UPDATE `creaturedisplayinfo` SET `model_id` = 571, `sound_id` = 191, `extended_display_info_id` = 0, `creature_model_scale` = 1.0, `creature_model_alpha` = 255, `texture_variation_1` = 'DrakeSkinRed1', `texture_variation_2` = 'DrakeSkinRed2', `texture_variation_3` = 'DrakeSkinRed3', `portrait_texture_name` = '', `blood_level` = -1, `blood_id` = 0, `npc_sound_id` = 313, `praticle_color_id` = 0, `creature_geoset_data` = 0, `obj_effect_package_id` = 0 WHERE `id` = 6371;
 UPDATE `creaturedisplayinfo` SET `model_id` = 5006, `texture_variation_1` = 'TestWhiteDrake_Skin', `texture_variation_2` = '', `texture_variation_3` = '' WHERE `id` = 6372;
+UPDATE `creaturedisplayinfo` SET `model_id` = 571, `sound_id` = 0, `extended_display_info_id` = 0, `creature_model_scale` = 1.3, `creature_model_alpha` = 255, `texture_variation_1` = 'DrakeSkinBlue1', `texture_variation_2` = 'DrakeSkinBlue2', `texture_variation_3` = 'DrakeSkinBlue3', `portrait_texture_name` = '', `blood_level` = -1, `blood_id` = 0, `npc_sound_id` = 0, `praticle_color_id` = 0, `creature_geoset_data` = 0, `obj_effect_package_id` = 0 WHERE `id` = 6373;
+UPDATE `creaturedisplayinfo` SET `model_id` = 571, `sound_id` = 0, `extended_display_info_id` = 0, `creature_model_scale` = 1.0, `creature_model_alpha` = 255, `texture_variation_1` = 'DrakeSkinBlack1', `texture_variation_2` = 'DrakeSkinBlack2', `texture_variation_3` = 'DrakeSkinBlack3', `portrait_texture_name` = '', `blood_level` = -1, `blood_id` = 0, `npc_sound_id` = 0, `praticle_color_id` = 0, `creature_geoset_data` = 0, `obj_effect_package_id` = 0 WHERE `id` = 6374;
 UPDATE `creaturedisplayinfo` SET `model_id` = 5006, `texture_variation_1` = 'TestGreenDrake_Skin', `texture_variation_2` = '', `texture_variation_3` = '' WHERE `id` = 6375;
+UPDATE `creaturedisplayinfo` SET `model_id` = 571, `sound_id` = 0, `extended_display_info_id` = 0, `creature_model_scale` = 0.85, `creature_model_alpha` = 255, `texture_variation_1` = 'DrakeSkinRed1', `texture_variation_2` = 'DrakeSkinRed2', `texture_variation_3` = 'DrakeSkinRed3', `portrait_texture_name` = '', `blood_level` = -1, `blood_id` = 0, `npc_sound_id` = 0, `praticle_color_id` = 0, `creature_geoset_data` = 0, `obj_effect_package_id` = 0 WHERE `id` = 6376;
+UPDATE `creaturedisplayinfo` SET `model_id` = 571, `sound_id` = 0, `extended_display_info_id` = 0, `creature_model_scale` = 1.3, `creature_model_alpha` = 255, `texture_variation_1` = 'DrakeSkinBlack1', `texture_variation_2` = 'DrakeSkinBlack2', `texture_variation_3` = 'DrakeSkinBlack3', `portrait_texture_name` = '', `blood_level` = -1, `blood_id` = 0, `npc_sound_id` = 0, `praticle_color_id` = 0, `creature_geoset_data` = 0, `obj_effect_package_id` = 0 WHERE `id` = 6377;
+UPDATE `creaturedisplayinfo` SET `model_id` = 571, `sound_id` = 0, `extended_display_info_id` = 0, `creature_model_scale` = 1.75, `creature_model_alpha` = 255, `texture_variation_1` = 'DrakeSkinBlack1', `texture_variation_2` = 'DrakeSkinBlack2', `texture_variation_3` = 'DrakeSkinBlack3', `portrait_texture_name` = '', `blood_level` = -1, `blood_id` = 0, `npc_sound_id` = 0, `praticle_color_id` = 0, `creature_geoset_data` = 0, `obj_effect_package_id` = 0 WHERE `id` = 6378;
 UPDATE `creaturedisplayinfo` SET `model_id` = 5006, `texture_variation_1` = 'TestGreenDrake_Skin', `texture_variation_2` = '', `texture_variation_3` = '' WHERE `id` = 6379;
 UPDATE `creaturedisplayinfo` SET `texture_variation_2` = 'SkinBlack' WHERE `id` = 6468;
 UPDATE `creaturedisplayinfo` SET `texture_variation_2` = 'SkinCrimson' WHERE `id` = 6469;
@@ -582,6 +591,8 @@ UPDATE `creaturedisplayinfo` SET `model_id` = 900205, `texture_variation_1` = 'd
 UPDATE `creaturedisplayinfo` SET `model_id` = 900205, `texture_variation_1` = 'dragonspawn2_body_black', `texture_variation_2` = 'dragonspawn2_armor_black', `texture_variation_3` = 'dragonspawn2boss_armor_black', `creature_geoset_data` = 1450251043 WHERE `id` = 8311;
 UPDATE `creaturedisplayinfo` SET `model_id` = 900205, `texture_variation_1` = 'dragonspawn2_body_red', `texture_variation_2` = 'dragonspawn2_armor_red', `texture_variation_3` = 'dragonspawn2boss_armor_red', `creature_geoset_data` = 2004291879 WHERE `id` = 8313;
 UPDATE `creaturedisplayinfo` SET `model_id` = 900205, `texture_variation_1` = 'dragonspawn2_body_red', `texture_variation_2` = 'dragonspawn2_armor_red', `texture_variation_3` = 'dragonspawn2boss_armor_red', `creature_geoset_data` = 2004291879 WHERE `id` = 8315;
+UPDATE `creaturedisplayinfo` SET `model_id` = 571, `sound_id` = 0, `extended_display_info_id` = 0, `creature_model_scale` = 1.0, `creature_model_alpha` = 255, `texture_variation_1` = 'DrakeSkinBronze1', `texture_variation_2` = 'DrakeSkinBronze2', `texture_variation_3` = 'DrakeSkinBronze3', `portrait_texture_name` = '', `blood_level` = -1, `blood_id` = 0, `npc_sound_id` = 0, `praticle_color_id` = 0, `creature_geoset_data` = 0, `obj_effect_package_id` = 0 WHERE `id` = 8317;
+UPDATE `creaturedisplayinfo` SET `model_id` = 571, `sound_id` = 0, `extended_display_info_id` = 0, `creature_model_scale` = 1.15, `creature_model_alpha` = 255, `texture_variation_1` = 'DrakeSkinBronze1', `texture_variation_2` = 'DrakeSkinBronze2', `texture_variation_3` = 'DrakeSkinBronze3', `portrait_texture_name` = '', `blood_level` = -1, `blood_id` = 0, `npc_sound_id` = 0, `praticle_color_id` = 0, `creature_geoset_data` = 0, `obj_effect_package_id` = 0 WHERE `id` = 8318;
 UPDATE `creaturedisplayinfo` SET `texture_variation_2` = 'ArmorRed' WHERE `id` = 8329;
 UPDATE `creaturedisplayinfo` SET `model_id` = 11486, `texture_variation_1` = 'retail_2621455', `creature_geoset_data` = 17 WHERE `id` = 8369;
 UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'bogbeast2_diseased', `texture_variation_2` = 'bogbeast2_plants_diseased', `texture_variation_3` = 'bogbeast2_hair_diseased', `creature_geoset_data` = 3 WHERE `id` = 8389;
@@ -680,6 +691,8 @@ UPDATE `creaturedisplayinfo` SET `texture_variation_2` = 'B' WHERE `id` = 9534;
 UPDATE `creaturedisplayinfo` SET `model_id` = 5080, `creature_model_scale` = '0.2500000000000000', `texture_variation_1` = 'frostwolfpup', `texture_variation_2` = '' WHERE `id` = 9572;
 UPDATE `creaturedisplayinfo` SET `model_id` = 900205, `texture_variation_1` = 'dragonspawn2_body_black', `texture_variation_2` = 'dragonspawn2_armor_black', `texture_variation_3` = 'dragonspawn2boss_armor_black', `creature_geoset_data` = 2004291879 WHERE `id` = 9581;
 UPDATE `creaturedisplayinfo` SET `model_id` = 5006, `texture_variation_1` = 'TestGreenDrake_Skin', `texture_variation_2` = '', `texture_variation_3` = '' WHERE `id` = 9584;
+UPDATE `creaturedisplayinfo` SET `model_id` = 571, `sound_id` = 0, `extended_display_info_id` = 0, `creature_model_scale` = 1.15, `creature_model_alpha` = 255, `texture_variation_1` = 'DrakeSkinBlack1', `texture_variation_2` = 'DrakeSkinBlack2', `texture_variation_3` = 'DrakeSkinBlack3', `portrait_texture_name` = '', `blood_level` = -1, `blood_id` = 0, `npc_sound_id` = 0, `praticle_color_id` = 0, `creature_geoset_data` = 0, `obj_effect_package_id` = 0 WHERE `id` = 9585;
+UPDATE `creaturedisplayinfo` SET `model_id` = 571, `sound_id` = 0, `extended_display_info_id` = 0, `creature_model_scale` = 0.85, `creature_model_alpha` = 255, `texture_variation_1` = 'DrakeSkinBlack1', `texture_variation_2` = 'DrakeSkinBlack2', `texture_variation_3` = 'DrakeSkinBlack3', `portrait_texture_name` = '', `blood_level` = -1, `blood_id` = 0, `npc_sound_id` = 0, `praticle_color_id` = 0, `creature_geoset_data` = 0, `obj_effect_package_id` = 0 WHERE `id` = 9586;
 UPDATE `creaturedisplayinfo` SET `texture_variation_2` = 'brown' WHERE `id` = 9587;
 UPDATE `creaturedisplayinfo` SET `texture_variation_2` = 'jade' WHERE `id` = 9588;
 UPDATE `creaturedisplayinfo` SET `texture_variation_2` = 'brown' WHERE `id` = 9589;
@@ -701,8 +714,11 @@ UPDATE `creaturedisplayinfo` SET `extended_display_info_id` = 715, `texture_vari
 UPDATE `creaturedisplayinfo` SET `extended_display_info_id` = 715, `texture_variation_1` = 'skeleton2_bog' WHERE `id` = 9789;
 UPDATE `creaturedisplayinfo` SET `extended_display_info_id` = 715, `texture_variation_1` = 'skeleton2_stained' WHERE `id` = 9790;
 UPDATE `creaturedisplayinfo` SET `texture_variation_2` = 'cryptfiend2_armor_purple' WHERE `id` = 9793;
+UPDATE `creaturedisplayinfo` SET `model_id` = 571, `sound_id` = 0, `extended_display_info_id` = 0, `creature_model_scale` = 1.0, `creature_model_alpha` = 255, `texture_variation_1` = 'DrakeSkin1', `texture_variation_2` = 'DrakeSkin2', `texture_variation_3` = 'DrakeSkin3', `portrait_texture_name` = '', `blood_level` = -1, `blood_id` = 0, `npc_sound_id` = 0, `praticle_color_id` = 0, `creature_geoset_data` = 0, `obj_effect_package_id` = 0 WHERE `id` = 9806;
 UPDATE `creaturedisplayinfo` SET `texture_variation_2` = 'ArmorRed' WHERE `id` = 9944;
 UPDATE `creaturedisplayinfo` SET `model_id` = 4002 WHERE `id` = 9958;
+UPDATE `creaturedisplayinfo` SET `model_id` = 571, `sound_id` = 0, `extended_display_info_id` = 0, `creature_model_scale` = 1.0, `creature_model_alpha` = 255, `texture_variation_1` = 'DrakeSkinBlue1', `texture_variation_2` = 'DrakeSkinBlue2', `texture_variation_3` = 'DrakeSkinBlue3', `portrait_texture_name` = '', `blood_level` = -1, `blood_id` = 0, `npc_sound_id` = 0, `praticle_color_id` = 0, `creature_geoset_data` = 0, `obj_effect_package_id` = 0 WHERE `id` = 9995;
+UPDATE `creaturedisplayinfo` SET `model_id` = 571, `sound_id` = 0, `extended_display_info_id` = 0, `creature_model_scale` = 1.15, `creature_model_alpha` = 255, `texture_variation_1` = 'DrakeSkinBlue1', `texture_variation_2` = 'DrakeSkinBlue2', `texture_variation_3` = 'DrakeSkinBlue3', `portrait_texture_name` = '', `blood_level` = -1, `blood_id` = 0, `npc_sound_id` = 0, `praticle_color_id` = 0, `creature_geoset_data` = 0, `obj_effect_package_id` = 0 WHERE `id` = 9996;
 UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'FleshGolemSkinBlue1green' WHERE `id` = 10006;
 UPDATE `creaturedisplayinfo` SET `texture_variation_2` = 'Ivory' WHERE `id` = 10015;
 UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'Slimeskingreen1', `texture_variation_2` = 'greaterslimetrailgreen' WHERE `id` = 10029;
@@ -954,6 +970,7 @@ UPDATE `creaturedisplayinfo` SET `creature_model_scale` = '0.6000000238418579', 
 UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'FleshGolemSkin1red' WHERE `id` = 12818;
 UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'FleshGolemSkinBlack1purple' WHERE `id` = 12819;
 UPDATE `creaturedisplayinfo` SET `model_id` = 5006, `texture_variation_1` = 'TestGreenDrake_Skin', `texture_variation_2` = '', `texture_variation_3` = '' WHERE `id` = 12820;
+UPDATE `creaturedisplayinfo` SET `model_id` = 571, `sound_id` = 191, `extended_display_info_id` = 0, `creature_model_scale` = 1.5, `creature_model_alpha` = 255, `texture_variation_1` = 'DrakeSkinRed1', `texture_variation_2` = 'DrakeSkinRed2', `texture_variation_3` = 'DrakeSkinRed3', `portrait_texture_name` = '', `blood_level` = -1, `blood_id` = 0, `npc_sound_id` = 0, `praticle_color_id` = 0, `creature_geoset_data` = 0, `obj_effect_package_id` = 0 WHERE `id` = 12821;
 UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'DragonSkin1Black1', `texture_variation_2` = 'DragonSkin2Black1', `texture_variation_3` = 'DragonSkin3Black1' WHERE `id` = 12869;
 UPDATE `creaturedisplayinfo` SET `model_id` = 5025, `texture_variation_1` = 'dragonspawn2_body_black', `texture_variation_2` = 'dragonspawn2_armor_red' WHERE `id` = 12890;
 UPDATE `creaturedisplayinfo` SET `model_id` = 900205, `texture_variation_1` = 'dragonspawn2_body_black', `texture_variation_2` = 'dragonspawn2_armor_black', `texture_variation_3` = 'dragonspawn2boss_armor_black', `creature_geoset_data` = 2004291879 WHERE `id` = 12891;
@@ -985,10 +1002,12 @@ UPDATE `creaturedisplayinfo` SET `texture_variation_2` = 'Leaves3', `texture_var
 UPDATE `creaturedisplayinfo` SET `model_id` = 16764, `texture_variation_1` = 'retail_7442682' WHERE `id` = 13730;
 UPDATE `creaturedisplayinfo` SET `texture_variation_2` = 'Obsidian' WHERE `id` = 13869;
 UPDATE `creaturedisplayinfo` SET `texture_variation_2` = 'Obsidian' WHERE `id` = 13929;
+UPDATE `creaturedisplayinfo` SET `model_id` = 571, `sound_id` = 0, `extended_display_info_id` = 0, `creature_model_scale` = 0.85, `creature_model_alpha` = 255, `texture_variation_1` = 'DrakeSkinBlue1', `texture_variation_2` = 'DrakeSkinBlue2', `texture_variation_3` = 'DrakeSkinBlue3', `portrait_texture_name` = '', `blood_level` = -1, `blood_id` = 0, `npc_sound_id` = 0, `praticle_color_id` = 0, `creature_geoset_data` = 0, `obj_effect_package_id` = 0 WHERE `id` = 13971;
 UPDATE `creaturedisplayinfo` SET `model_id` = 5006, `texture_variation_1` = 'TestBronzeDrake_Skin', `texture_variation_2` = '', `texture_variation_3` = '' WHERE `id` = 13972;
 UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'TrollSkinArcticFrostManeBoss_armorcolor', `texture_variation_2` = 'TrollSkinArcticFrostManeBoss_skincolor', `texture_variation_3` = 'TrollSkinArcticFrostManeBoss_haircolor' WHERE `id` = 13989;
 UPDATE `creaturedisplayinfo` SET `model_id` = 10074, `texture_variation_1` = 'retail_1604204', `creature_geoset_data` = 4129 WHERE `id` = 13990;
 UPDATE `creaturedisplayinfo` SET `model_id` = 5006, `texture_variation_1` = 'TestRedDrake_Skin', `texture_variation_2` = '', `texture_variation_3` = '' WHERE `id` = 13993;
+UPDATE `creaturedisplayinfo` SET `model_id` = 571, `sound_id` = 191, `extended_display_info_id` = 0, `creature_model_scale` = 1.3, `creature_model_alpha` = 255, `texture_variation_1` = 'DrakeSkinRed1', `texture_variation_2` = 'DrakeSkinRed2', `texture_variation_3` = 'DrakeSkinRed3', `portrait_texture_name` = '', `blood_level` = -1, `blood_id` = 0, `npc_sound_id` = 0, `praticle_color_id` = 0, `creature_geoset_data` = 0, `obj_effect_package_id` = 0 WHERE `id` = 14012;
 UPDATE `creaturedisplayinfo` SET `model_id` = 900206, `texture_variation_1` = 'orchid_white', `texture_variation_2` = 'orchid_turquoise', `texture_variation_3` = 'lasher_white', `creature_geoset_data` = 3 WHERE `id` = 14112;
 UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'retail_3088207', `texture_variation_2` = 'retail_3088210', `creature_geoset_data` = 1 WHERE `id` = 14173;
 UPDATE `creaturedisplayinfo` SET `model_id` = 900206, `texture_variation_1` = 'lasher_violet', `texture_variation_2` = 'orchid_blue', `texture_variation_3` = 'orchid_indigo', `creature_geoset_data` = 3 WHERE `id` = 14213;
@@ -1057,7 +1076,8 @@ UPDATE `creaturedisplayinfo` SET `model_id` = 5026, `texture_variation_1` = 'dra
 UPDATE `creaturedisplayinfo` SET `creature_model_scale` = '0.6000000238418579', `texture_variation_2` = 'Infernal_fx1' WHERE `id` = 14520;
 UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'FireElementalGreenSkin1', `texture_variation_2` = 'FireElementalGreenSkin2', `texture_variation_3` = 'FireElementalGreenSkin3' WHERE `id` = 14527;
 UPDATE `creaturedisplayinfo` SET `model_id` = 900205, `texture_variation_1` = 'dragonspawn2_body_black', `texture_variation_2` = 'dragonspawn2_armor_black', `texture_variation_3` = 'dragonspawn2boss_armor_black', `creature_geoset_data` = 2004291879 WHERE `id` = 14544;
-UPDATE `creaturedisplayinfo` SET `model_id` = 6024, `texture_variation_1` = 'fast1HorseSkinEvilRed' WHERE `id` = 14554;
+UPDATE `creaturedisplayinfo` SET `texture_variation_2` = 'Glowred' WHERE `id` = 14552;
+UPDATE `creaturedisplayinfo` SET `texture_variation_2` = 'Glowred' WHERE `id` = 14554;
 UPDATE `creaturedisplayinfo` SET `model_id` = 4002 WHERE `id` = 14572;
 UPDATE `creaturedisplayinfo` SET `model_id` = 3174, `texture_variation_1` = 'wolfdraenormountrusticyellow', `texture_variation_2` = 'frostwolfhowler_saddle_brown', `texture_variation_3` = '' WHERE `id` = 14573;
 UPDATE `creaturedisplayinfo` SET `model_id` = 3174, `texture_variation_1` = 'wolfdraenormountfrost', `texture_variation_2` = 'frostwolfhowler_saddle_fadedred', `texture_variation_3` = '' WHERE `id` = 14574;
@@ -1102,6 +1122,7 @@ UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'QuirajGladiatorSkin' W
 UPDATE `creaturedisplayinfo` SET `texture_variation_2` = 'HydraSkinGreen1' WHERE `id` = 15288;
 UPDATE `creaturedisplayinfo` SET `texture_variation_2` = 'SkinPurple', `texture_variation_3` = 'SkinCrimson1' WHERE `id` = 15289;
 UPDATE `creaturedisplayinfo` SET `texture_variation_3` = 'pvpridingtigerskinorange2' WHERE `id` = 15290;
+UPDATE `creaturedisplayinfo` SET `model_id` = 571, `sound_id` = 0, `extended_display_info_id` = 0, `creature_model_scale` = 0.8, `creature_model_alpha` = 255, `texture_variation_1` = 'DrakeSkin1', `texture_variation_2` = 'DrakeSkin2', `texture_variation_3` = 'DrakeSkin3', `portrait_texture_name` = '', `blood_level` = -1, `blood_id` = 0, `npc_sound_id` = 0, `praticle_color_id` = 0, `creature_geoset_data` = 0, `obj_effect_package_id` = 0 WHERE `id` = 15293;
 UPDATE `creaturedisplayinfo` SET `model_id` = 900206, `texture_variation_1` = 'lasher_natural', `texture_variation_2` = 'orchid_red', `texture_variation_3` = 'lasher_red', `creature_geoset_data` = 3 WHERE `id` = 15296;
 UPDATE `creaturedisplayinfo` SET `model_id` = 331, `sound_id` = 308, `texture_variation_1` = 'BatSkinBrown01', `texture_variation_2` = 'BatSkinBrown02', `texture_variation_3` = 'Taxi3' WHERE `id` = 15303;
 UPDATE `creaturedisplayinfo` SET `texture_variation_2` = 'ArmorRed' WHERE `id` = 15329;
@@ -1393,6 +1414,7 @@ UPDATE `creaturedisplayinfo` SET `model_id` = 1917, `texture_variation_1` = 'PvP
 UPDATE `creaturedisplayinfo` SET `model_id` = 900002, `creature_model_scale` = 2.5, `texture_variation_1` = 'thunderisleyoungbirdblue', `texture_variation_2` = '' WHERE `id` = 18094;
 UPDATE `creaturedisplayinfo` SET `extended_display_info_id` = 715, `texture_variation_1` = 'skeleton2_stained' WHERE `id` = 18138;
 UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'skeleton2_bone' WHERE `id` = 18162;
+UPDATE `creaturedisplayinfo` SET `model_id` = 2417, `sound_id` = 0, `extended_display_info_id` = 0, `creature_model_scale` = 1.0, `creature_model_alpha` = 255, `texture_variation_1` = 'DrakeSkinBronze1', `texture_variation_2` = 'DrakeSkinBronze2', `texture_variation_3` = 'DrakeSkinBronze3', `portrait_texture_name` = '', `blood_level` = -1, `blood_id` = 0, `npc_sound_id` = 0, `praticle_color_id` = 0, `creature_geoset_data` = 0, `obj_effect_package_id` = 0 WHERE `id` = 18164;
 UPDATE `creaturedisplayinfo` SET `texture_variation_3` = 'Black' WHERE `id` = 18166;
 UPDATE `creaturedisplayinfo` SET `texture_variation_3` = 'green' WHERE `id` = 18169;
 UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'arcanegolem2_pink' WHERE `id` = 18178;
@@ -1870,6 +1892,7 @@ UPDATE `creaturedisplayinfo` SET `creature_model_scale` = '0.6000000238418579' W
 UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'BatSkinNew01', `texture_variation_2` = 'BatSkinNew02' WHERE `id` = 20843;
 UPDATE `creaturedisplayinfo` SET `creature_geoset_data` = 1 WHERE `id` = 20846;
 UPDATE `creaturedisplayinfo` SET `creature_geoset_data` = 1 WHERE `id` = 20847;
+UPDATE `creaturedisplayinfo` SET `model_id` = 571, `sound_id` = 0, `extended_display_info_id` = 0, `creature_model_scale` = 2.0, `creature_model_alpha` = 255, `texture_variation_1` = 'DrakeSkinBlack1', `texture_variation_2` = 'DrakeSkinBlack2', `texture_variation_3` = 'DrakeSkinBlack3', `portrait_texture_name` = '', `blood_level` = -1, `blood_id` = 0, `npc_sound_id` = 0, `praticle_color_id` = 0, `creature_geoset_data` = 0, `obj_effect_package_id` = 0 WHERE `id` = 20851;
 UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'retail_1334436', `texture_variation_2` = 'retail_1334443', `texture_variation_3` = 'retail_1334438' WHERE `id` = 20853;
 UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'retail_1334436', `texture_variation_2` = 'retail_1334443', `texture_variation_3` = 'retail_1334438' WHERE `id` = 20854;
 UPDATE `creaturedisplayinfo` SET `model_id` = 7013 WHERE `id` = 20855;
@@ -1886,6 +1909,7 @@ UPDATE `creaturedisplayinfo` SET `texture_variation_2` = 'red' WHERE `id` = 2089
 UPDATE `creaturedisplayinfo` SET `texture_variation_3` = 'HighOgre_DraenorRed2' WHERE `id` = 20899;
 UPDATE `creaturedisplayinfo` SET `creature_model_scale` = '2.1500000953674316' WHERE `id` = 20901;
 UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'MountainGiantCrystal_Skin_Gold_a', `texture_variation_2` = 'MountainGiantCrystal_Crystal_Gold_a' WHERE `id` = 20903;
+UPDATE `creaturedisplayinfo` SET `texture_variation_2` = 'Glowred' WHERE `id` = 20904;
 UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'retail_1418497' WHERE `id` = 20907;
 UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'MountainGiantCrystal_Skin_Gold_a', `texture_variation_2` = 'MountainGiantCrystal_Crystal_Gold_a' WHERE `id` = 20908;
 UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'MountainGiantCrystal_Skin_Gold_a', `texture_variation_2` = 'MountainGiantCrystal_Crystal_Gold_a' WHERE `id` = 20909;
@@ -1894,6 +1918,8 @@ UPDATE `creaturedisplayinfo` SET `texture_variation_3` = 'Eredar_Horns_Red' WHER
 UPDATE `creaturedisplayinfo` SET `texture_variation_2` = 'TripodWhite1' WHERE `id` = 20917;
 UPDATE `creaturedisplayinfo` SET `creature_model_scale` = '2.7500000000000000', `texture_variation_3` = 'Black' WHERE `id` = 20919;
 UPDATE `creaturedisplayinfo` SET `model_id` = 7017 WHERE `id` = 20920;
+UPDATE `creaturedisplayinfo` SET `texture_variation_2` = 'Glowred' WHERE `id` = 20921;
+UPDATE `creaturedisplayinfo` SET `texture_variation_2` = 'Glowred' WHERE `id` = 20933;
 UPDATE `creaturedisplayinfo` SET `model_id` = 5032, `texture_variation_1` = 'DragonFootSoldierSkinBlack', `texture_variation_2` = 'Armor_Blue', `texture_variation_3` = 'Eye_HalfGreen' WHERE `id` = 20935;
 UPDATE `creaturedisplayinfo` SET `model_id` = 5031, `texture_variation_2` = 'Armor_Brown', `texture_variation_3` = 'Eye_Orange' WHERE `id` = 20936;
 UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'HawkStrider2_mount_rose', `texture_variation_2` = 'HawkStrider2_armor_gold_red' WHERE `id` = 20937;
@@ -2027,7 +2053,9 @@ UPDATE `creaturedisplayinfo` SET `model_id` = 14210, `texture_variation_1` = 're
 UPDATE `creaturedisplayinfo` SET `texture_variation_2` = 'MageBlack' WHERE `id` = 21967;
 UPDATE `creaturedisplayinfo` SET `texture_variation_2` = 'SpectralRidingTigerSaddle', `texture_variation_3` = 'SpectralRidingTigerArmored2' WHERE `id` = 21973;
 UPDATE `creaturedisplayinfo` SET `texture_variation_2` = 'SpectralRidingTigerSaddle', `texture_variation_3` = 'SpectralRidingTigerArmored2' WHERE `id` = 21974;
+UPDATE `creaturedisplayinfo` SET `texture_variation_2` = 'Glowred' WHERE `id` = 21998;
 UPDATE `creaturedisplayinfo` SET `model_id` = 5006, `texture_variation_1` = 'TestWhiteDrake_Skin', `texture_variation_2` = '', `texture_variation_3` = '' WHERE `id` = 22067;
+UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'slow1HorseSkinEvil', `texture_variation_2` = 'slow2HorseSkinEvil' WHERE `id` = 22103;
 UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'retail_4202164', `creature_geoset_data` = 69905 WHERE `id` = 22112;
 UPDATE `creaturedisplayinfo` SET `model_id` = 12099, `texture_variation_1` = 'retail_3197310', `creature_geoset_data` = 8738 WHERE `id` = 22124;
 UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'skeleton2_bone' WHERE `id` = 22163;
@@ -2160,6 +2188,8 @@ UPDATE `creaturedisplayinfo` SET `model_id` = 49, `extended_display_info_id` = 1
 UPDATE `creaturedisplayinfo` SET `texture_variation_2` = 'NetherWyrmSkin2' WHERE `id` = 23516;
 UPDATE `creaturedisplayinfo` SET `creature_model_scale` = '0.6999999880790710' WHERE `id` = 23519;
 UPDATE `creaturedisplayinfo` SET `creature_model_scale` = '0.7500000000000000' WHERE `id` = 23521;
+UPDATE `creaturedisplayinfo` SET `model_id` = 2710, `sound_id` = 191, `extended_display_info_id` = 0, `creature_model_scale` = 1.0, `creature_model_alpha` = 255, `texture_variation_1` = 'DrakeSkinRed1', `texture_variation_2` = 'DrakeSkinRed2', `texture_variation_3` = 'DrakeSkinRed3', `portrait_texture_name` = '', `blood_level` = -1, `blood_id` = 0, `npc_sound_id` = 0, `praticle_color_id` = 0, `creature_geoset_data` = 0, `obj_effect_package_id` = 0 WHERE `id` = 23522;
+UPDATE `creaturedisplayinfo` SET `model_id` = 2711, `sound_id` = 191, `extended_display_info_id` = 0, `creature_model_scale` = 1.0, `creature_model_alpha` = 255, `texture_variation_1` = 'DrakeSkinRed1', `texture_variation_2` = 'DrakeSkinRed2', `texture_variation_3` = 'DrakeSkinRed3', `portrait_texture_name` = '', `blood_level` = -1, `blood_id` = 0, `npc_sound_id` = 0, `praticle_color_id` = 0, `creature_geoset_data` = 0, `obj_effect_package_id` = 0 WHERE `id` = 23524;
 UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'KotoBeastwoolyskin1', `texture_variation_2` = 'KodoBeast2PackGreen3', `texture_variation_3` = 'KodoBeast2PackGreen3' WHERE `id` = 23646;
 UPDATE `creaturedisplayinfo` SET `model_id` = 15222, `texture_variation_1` = 'retail_6043842' WHERE `id` = 23647;
 UPDATE `creaturedisplayinfo` SET `model_id` = 15222, `texture_variation_1` = 'retail_6043839' WHERE `id` = 23656;
@@ -2334,6 +2364,7 @@ UPDATE `creaturedisplayinfo` SET `texture_variation_2` = 'DeepTrollSkinBlack1', 
 UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'SlimeSkinAquaBlue1', `texture_variation_2` = 'greaterslimetrailaqua' WHERE `id` = 25675;
 UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'SlimeSkinAquaBlue1', `texture_variation_2` = 'greaterslimetrailaqua' WHERE `id` = 25676;
 UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'revenant2_fire_body_yellow', `texture_variation_2` = 'revenant2_fire_glow_yellow', `texture_variation_3` = 'revenant2_fire_weapon_yellow' WHERE `id` = 25680;
+UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'slow1HorseSkinEvilSilver', `texture_variation_2` = 'slow2HorseSkinEvilSilver' WHERE `id` = 25686;
 UPDATE `creaturedisplayinfo` SET `creature_geoset_data` = 50 WHERE `id` = 25726;
 UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'FleshGolemSkinBlack1purple' WHERE `id` = 25730;
 UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'GHOST1' WHERE `id` = 25731;
@@ -2344,7 +2375,11 @@ UPDATE `creaturedisplayinfo` SET `creature_geoset_data` = 50 WHERE `id` = 25769;
 UPDATE `creaturedisplayinfo` SET `texture_variation_2` = 'DeepTrollSkinRed1', `texture_variation_3` = 'DeepTrollSkinRed2', `creature_geoset_data` = 50 WHERE `id` = 25770;
 UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'frostvrykulfemalecasterblue', `texture_variation_2` = 'frostvrykulfemalecasterblue_back', `texture_variation_3` = 'frostvrykulfemalecasterblue_hair' WHERE `id` = 25796;
 UPDATE `creaturedisplayinfo` SET `model_id` = 5008, `texture_variation_1` = 'TestChromaticDrake_Skin', `texture_variation_2` = '', `texture_variation_3` = '' WHERE `id` = 25803;
+UPDATE `creaturedisplayinfo` SET `model_id` = 2858, `sound_id` = 0, `extended_display_info_id` = 0, `creature_model_scale` = 1.0, `creature_model_alpha` = 255, `texture_variation_1` = 'DrakeSkinBronze1', `texture_variation_2` = 'DrakeSkinBronze2', `texture_variation_3` = 'DrakeSkinBronze3', `portrait_texture_name` = '', `blood_level` = 1, `blood_id` = 0, `npc_sound_id` = 0, `praticle_color_id` = 0, `creature_geoset_data` = 0, `obj_effect_package_id` = 0 WHERE `id` = 25833;
 UPDATE `creaturedisplayinfo` SET `model_id` = 5008, `texture_variation_1` = 'TestGreenDrake_Skin', `texture_variation_2` = '', `texture_variation_3` = '' WHERE `id` = 25834;
+UPDATE `creaturedisplayinfo` SET `model_id` = 2858, `sound_id` = 0, `extended_display_info_id` = 0, `creature_model_scale` = 0.75, `creature_model_alpha` = 255, `texture_variation_1` = 'DrakeSkinBronze1', `texture_variation_2` = 'DrakeSkinBronze2', `texture_variation_3` = 'DrakeSkinBronze3', `portrait_texture_name` = '', `blood_level` = 1, `blood_id` = 0, `npc_sound_id` = 0, `praticle_color_id` = 0, `creature_geoset_data` = 0, `obj_effect_package_id` = 0 WHERE `id` = 25852;
+UPDATE `creaturedisplayinfo` SET `model_id` = 2858, `sound_id` = 0, `extended_display_info_id` = 0, `creature_model_scale` = 0.75, `creature_model_alpha` = 255, `texture_variation_1` = 'DrakeSkinGreen1', `texture_variation_2` = 'DrakeSkinGreen2', `texture_variation_3` = 'DrakeSkinGreen3', `portrait_texture_name` = '', `blood_level` = 1, `blood_id` = 0, `npc_sound_id` = 0, `praticle_color_id` = 0, `creature_geoset_data` = 0, `obj_effect_package_id` = 0 WHERE `id` = 25853;
+UPDATE `creaturedisplayinfo` SET `model_id` = 2858, `sound_id` = 0, `extended_display_info_id` = 0, `creature_model_scale` = 0.75, `creature_model_alpha` = 255, `texture_variation_1` = 'DrakeSkinRed1', `texture_variation_2` = 'DrakeSkinRed2', `texture_variation_3` = 'DrakeSkinRed3', `portrait_texture_name` = '', `blood_level` = 1, `blood_id` = 0, `npc_sound_id` = 0, `praticle_color_id` = 0, `creature_geoset_data` = 0, `obj_effect_package_id` = 0 WHERE `id` = 25854;
 UPDATE `creaturedisplayinfo` SET `creature_model_scale` = '0.2500000000000000', `texture_variation_2` = 'FelBoarSkin1' WHERE `id` = 25855;
 UPDATE `creaturedisplayinfo` SET `creature_geoset_data` = 1 WHERE `id` = 25861;
 UPDATE `creaturedisplayinfo` SET `creature_geoset_data` = 1 WHERE `id` = 25862;
@@ -2437,8 +2472,10 @@ UPDATE `creaturedisplayinfo` SET `model_id` = 900205, `texture_variation_1` = 'd
 UPDATE `creaturedisplayinfo` SET `texture_variation_2` = 'drakonid2_armor_nether', `texture_variation_3` = 'drakonid2_eyes_4218484' WHERE `id` = 27033;
 UPDATE `creaturedisplayinfo` SET `model_id` = 5049, `texture_variation_1` = 'Dragon2_Black', `texture_variation_2` = '', `texture_variation_3` = '', `creature_geoset_data` = 3 WHERE `id` = 27035;
 UPDATE `creaturedisplayinfo` SET `model_id` = 5006, `texture_variation_1` = 'TestTwilightDrake_Skin', `texture_variation_2` = '', `texture_variation_3` = '' WHERE `id` = 27038;
+UPDATE `creaturedisplayinfo` SET `model_id` = 571, `sound_id` = 2804, `extended_display_info_id` = 0, `creature_model_scale` = 1.5, `creature_model_alpha` = 255, `texture_variation_1` = 'TwilightDrake1Purple', `texture_variation_2` = 'TwilightDrake2Purple', `texture_variation_3` = 'TwilightDrake3Purple', `portrait_texture_name` = '', `blood_level` = -1, `blood_id` = 0, `npc_sound_id` = 0, `praticle_color_id` = 0, `creature_geoset_data` = 0, `obj_effect_package_id` = 0 WHERE `id` = 27039;
 UPDATE `creaturedisplayinfo` SET `model_id` = 5006, `texture_variation_1` = 'TestRedTwilightDrake_Skin', `texture_variation_2` = '', `texture_variation_3` = '' WHERE `id` = 27040;
 UPDATE `creaturedisplayinfo` SET `model_id` = 13337, `texture_variation_1` = 'retail_4499267', `texture_variation_2` = '', `creature_geoset_data` = 3 WHERE `id` = 27043;
+UPDATE `creaturedisplayinfo` SET `model_id` = 571, `sound_id` = 2803, `extended_display_info_id` = 0, `creature_model_scale` = 1.5, `creature_model_alpha` = 255, `texture_variation_1` = 'TwilightDrake1Purple', `texture_variation_2` = 'TwilightDrake2Purple', `texture_variation_3` = 'TwilightDrake3Purple', `portrait_texture_name` = '', `blood_level` = -1, `blood_id` = 0, `npc_sound_id` = 0, `praticle_color_id` = 0, `creature_geoset_data` = 0, `obj_effect_package_id` = 0 WHERE `id` = 27082;
 UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'frostvrykulfemalecasterblue', `texture_variation_2` = 'frostvrykulfemalecasterblue_back', `texture_variation_3` = 'frostvrykulfemalecasterblue_hair' WHERE `id` = 27113;
 UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'frostvrykulfemalecasterblue', `texture_variation_2` = 'frostvrykulfemalecasterblue_back', `texture_variation_3` = 'frostvrykulfemalecasterblue_hair' WHERE `id` = 27116;
 UPDATE `creaturedisplayinfo` SET `texture_variation_2` = 'Snobold_Black_Snowfree2' WHERE `id` = 27170;
@@ -2481,6 +2518,7 @@ UPDATE `creaturedisplayinfo` SET `model_id` = 12099, `texture_variation_1` = 're
 UPDATE `creaturedisplayinfo` SET `texture_variation_2` = 'CryptLordSkin_Red2' WHERE `id` = 27338;
 UPDATE `creaturedisplayinfo` SET `texture_variation_2` = 'revenant2_water_weapon_rusty' WHERE `id` = 27391;
 UPDATE `creaturedisplayinfo` SET `texture_variation_2` = 'CRYPTLORDSKIN2' WHERE `id` = 27395;
+UPDATE `creaturedisplayinfo` SET `model_id` = 571, `sound_id` = 2802, `extended_display_info_id` = 0, `creature_model_scale` = 1.5, `creature_model_alpha` = 255, `texture_variation_1` = 'TwilightDrake1Purple', `texture_variation_2` = 'TwilightDrake2Purple', `texture_variation_3` = 'TwilightDrake3Purple', `portrait_texture_name` = '', `blood_level` = -1, `blood_id` = 0, `npc_sound_id` = 0, `praticle_color_id` = 0, `creature_geoset_data` = 0, `obj_effect_package_id` = 0 WHERE `id` = 27421;
 UPDATE `creaturedisplayinfo` SET `model_id` = 5072 WHERE `id` = 27422;
 UPDATE `creaturedisplayinfo` SET `model_id` = 5003, `creature_geoset_data` = 35 WHERE `id` = 27443;
 UPDATE `creaturedisplayinfo` SET `creature_geoset_data` = 35 WHERE `id` = 27451;
@@ -2512,6 +2550,7 @@ UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'FleshGolemSkinBlack1gr
 UPDATE `creaturedisplayinfo` SET `model_id` = 9858 WHERE `id` = 27785;
 UPDATE `creaturedisplayinfo` SET `model_id` = 5008, `texture_variation_1` = 'TestPurpleTwilightDrake_Skin', `texture_variation_2` = '', `texture_variation_3` = '' WHERE `id` = 27797;
 UPDATE `creaturedisplayinfo` SET `model_id` = 5008, `texture_variation_1` = 'TestRedTwilightDrake_Skin', `texture_variation_2` = '', `texture_variation_3` = '' WHERE `id` = 27798;
+UPDATE `creaturedisplayinfo` SET `model_id` = 571, `sound_id` = 0, `extended_display_info_id` = 0, `creature_model_scale` = 1.0, `creature_model_alpha` = 128, `texture_variation_1` = 'DrakeSkinBronze1', `texture_variation_2` = 'DrakeSkinBronze2', `texture_variation_3` = 'DrakeSkinBronze3', `portrait_texture_name` = '', `blood_level` = -1, `blood_id` = 0, `npc_sound_id` = 0, `praticle_color_id` = 0, `creature_geoset_data` = 0, `obj_effect_package_id` = 0 WHERE `id` = 27812;
 UPDATE `creaturedisplayinfo` SET `model_id` = 203, `texture_variation_1` = 'dragonskindarkshade1' WHERE `id` = 27813;
 UPDATE `creaturedisplayinfo` SET `model_id` = 571, `texture_variation_1` = 'drakeskincolors1darkshade' WHERE `id` = 27814;
 UPDATE `creaturedisplayinfo` SET `model_id` = 6026, `texture_variation_1` = '', `texture_variation_2` = '' WHERE `id` = 27818;
@@ -2715,6 +2754,7 @@ UPDATE `creaturedisplayinfo` SET `model_id` = 13336, `texture_variation_1` = 're
 UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'FireElementalSkin1', `texture_variation_2` = 'FireElementalSkin2', `texture_variation_3` = 'FireElementalSkin3' WHERE `id` = 31320;
 UPDATE `creaturedisplayinfo` SET `model_id` = 5050, `extended_display_info_id` = 0 WHERE `id` = 31428;
 UPDATE `creaturedisplayinfo` SET `texture_variation_2` = 'ArcaneVoidWraithBlue2' WHERE `id` = 31471;
+UPDATE `creaturedisplayinfo` SET `model_id` = 571, `sound_id` = 191, `extended_display_info_id` = 0, `creature_model_scale` = 1.75, `creature_model_alpha` = 255, `texture_variation_1` = 'DrakeSkinBlack1', `texture_variation_2` = 'DrakeSkinBlack2', `texture_variation_3` = 'DrakeSkinBlack3', `portrait_texture_name` = '', `blood_level` = -1, `blood_id` = 0, `npc_sound_id` = 0, `praticle_color_id` = 0, `creature_geoset_data` = 0, `obj_effect_package_id` = 0 WHERE `id` = 31577;
 UPDATE `creaturedisplayinfo` SET `texture_variation_2` = 'white' WHERE `id` = 31722;
 UPDATE `creaturedisplayinfo` SET `texture_variation_2` = 'white' WHERE `id` = 31723;
 UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'Taxi1', `texture_variation_2` = 'Taxi2', `texture_variation_3` = 'Taxi3' WHERE `id` = 31725;
@@ -2723,6 +2763,7 @@ UPDATE `creaturedisplayinfo` SET `texture_variation_2` = 'drakonid2_armor_nether
 UPDATE `creaturedisplayinfo` SET `model_id` = 9822, `texture_variation_1` = 'retail_1543028' WHERE `id` = 31837;
 UPDATE `creaturedisplayinfo` SET `model_id` = 900205, `texture_variation_1` = 'dragonspawn2_body_red', `texture_variation_2` = 'dragonspawn2_armor_red', `texture_variation_3` = 'dragonspawn2boss_armor_red', `creature_geoset_data` = 2004291879 WHERE `id` = 32104;
 UPDATE `creaturedisplayinfo` SET `model_id` = 5031, `texture_variation_2` = 'Armor_Black', `texture_variation_3` = 'Eye_Pink' WHERE `id` = 32105;
+UPDATE `creaturedisplayinfo` SET `model_id` = 571, `sound_id` = 191, `extended_display_info_id` = 0, `creature_model_scale` = 2.0, `creature_model_alpha` = 255, `texture_variation_1` = 'DrakeSkinRed1', `texture_variation_2` = 'DrakeSkinRed2', `texture_variation_3` = 'DrakeSkinRed3', `portrait_texture_name` = '', `blood_level` = -1, `blood_id` = 0, `npc_sound_id` = 0, `praticle_color_id` = 0, `creature_geoset_data` = 0, `obj_effect_package_id` = 0 WHERE `id` = 32106;
 UPDATE `creaturedisplayinfo` SET `model_id` = 900205, `texture_variation_1` = 'dragonspawn2_body_black', `texture_variation_2` = 'dragonspawn2_armor_black', `texture_variation_3` = 'dragonspawn2boss_armor_black', `creature_geoset_data` = 2022187303 WHERE `id` = 32179;
 DELETE FROM `creaturedisplayinfo` WHERE `id` = 32755;
 INSERT INTO `creaturedisplayinfo` (`id`, `model_id`, `sound_id`, `extended_display_info_id`, `creature_model_scale`, `creature_model_alpha`, `texture_variation_1`, `texture_variation_2`, `texture_variation_3`, `portrait_texture_name`, `blood_level`, `blood_id`, `npc_sound_id`, `praticle_color_id`, `creature_geoset_data`, `obj_effect_package_id`) VALUES (32755, 0, 0, 0, '0E-16', 0, '', '', '', '', 0, 0, 0, 0, 0, 0);
