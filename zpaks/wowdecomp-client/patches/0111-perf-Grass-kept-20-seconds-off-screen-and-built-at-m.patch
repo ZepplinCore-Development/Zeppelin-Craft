@@ -1,0 +1,79 @@
+From ddf5ca25a37484f345c1c51a7b6b04fb05bae490 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Thu, 12 Nov 2026 12:47:28 +0000
+Subject: [PATCH] perf: Grass kept 20 seconds off screen and built at most 1.5
+ ms a frame (I-480)
+
+- A chunk's grass list was freed after 20 frames off screen (a quarter of a
+  second at 80 fps) and rebuilt when the camera turned back: 12 to 23 ms
+  hitches in cullChunkPrep on the user's machine
+- It is kept for about 20 seconds; new grass beyond 80 yards is built within
+  a 1.5 ms budget a frame, nearest first
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJVM3Qytax1QGMRh6Nz
+---
+ WoW/Source/WorldClient/Map.cpp      | 12 +++++++++++-
+ WoW/Source/WorldClient/MapChunk.cpp | 16 +++++++++++++++-
+ 2 files changed, 26 insertions(+), 2 deletions(-)
+
+diff --git a/WoW/Source/WorldClient/Map.cpp b/WoW/Source/WorldClient/Map.cpp
+index 750648b1..ec84fdd6 100644
+--- a/WoW/Source/WorldClient/Map.cpp
++++ b/WoW/Source/WorldClient/Map.cpp
+@@ -1922,7 +1922,17 @@ void CMap::ProcessDetailDoodadUpdateList() {
+     CDetailDoodadInst* inst = CMap::s_detailDoodadUpdateList.Head();
+     uint32_t keep = HD::DetailDoodadKeepFrames(); // HD: hdGrassKeep, 0 = native
+     uint32_t keepBuffers = keep ? keep : 10;
+-    uint32_t keepInst = keep ? keep : 20;
++    // Not in the original (Zeppelin I-480): a chunk's grass (its list of plants, not its vertex buffers) is kept for
++    // about 20 seconds off screen instead of 20 frames. At 80 fps the original freed it after a quarter of a second
++    // and built it again (CMapChunk::CreateDetailDoodads) as soon as the camera turned back: 12 to 23 ms hitches.
++    static float s_frameSec = 1.0f / 60.0f;
++    if (FrameTime::s_tickTimeSec > 0.0005f && FrameTime::s_tickTimeSec < 0.25f) {
++        s_frameSec += (FrameTime::s_tickTimeSec - s_frameSec) * 0.05f;
++    }
++    uint32_t keepNative = static_cast<uint32_t>(20.0f / s_frameSec);
++    if (keepNative < 20) keepNative = 20;
++    if (keepNative > 6000) keepNative = 6000;
++    uint32_t keepInst = keep ? keep : keepNative;
+ 
+     while (inst) {
+         CDetailDoodadInst* next = CMap::s_detailDoodadUpdateList.Next(inst);
+diff --git a/WoW/Source/WorldClient/MapChunk.cpp b/WoW/Source/WorldClient/MapChunk.cpp
+index b0c60d8c..8e145595 100644
+--- a/WoW/Source/WorldClient/MapChunk.cpp
++++ b/WoW/Source/WorldClient/MapChunk.cpp
+@@ -4,6 +4,7 @@
+ #include "Engine/Source/Tempest/CRandom.h"
+ #include "Engine/Source/Tempest/C3Ray.h"
+ #include "Engine/Source/Tempest/NTempest.h"
++#include <chrono>
+ #include <cmath>
+ #include "Engine/Source/Base/CDataAllocator.h"
+ #include "Engine/Source/Base/RCString.h"
+@@ -1372,7 +1373,20 @@ void CMapChunk::RenderPrep() {
+ 
+     if ((CWorld::enables & Enable_DetailDoodads) && CWorld::detailDoodadDist > this->m_distToCamera) {
+         if (!this->m_detailDoodadInst) {
+-            this->CreateDetailDoodads();
++            // Not in the original (Zeppelin I-480): at most about 1.5 ms of grass is built a frame beyond 80 yards
++            // (the chunks come nearest first; one left out has no grass this frame and is asked again the next).
++            // A turn of the camera used to build every newly seen chunk's grass in one frame.
++            static int32_t s_frame = -1;
++            static int64_t s_spent = 0;
++            if (s_frame != CWorld::frameCnt) {
++                s_frame = CWorld::frameCnt;
++                s_spent = 0;
++            }
++            if (this->m_distToCamera < 80.0f || s_spent < 1500000) {
++                const auto start = std::chrono::steady_clock::now();
++                this->CreateDetailDoodads();
++                s_spent += std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::steady_clock::now() - start).count();
++            }
+         }
+ 
+         if (this->m_detailDoodadInst) {
+-- 
+2.34.1
+

@@ -1,0 +1,91 @@
+From 1127fb249feccb724f0763cc37c622b33e636aa8 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Thu, 12 Nov 2026 12:47:29 +0000
+Subject: [PATCH] perf: Mirror culling over the view's ground wedge, not its
+ bounding box (I-480)
+
+- The widened culling volume for the Cata water's mirror was a box as wide
+  at the camera as the view at the far clip: 45% more terrain chunks and 75%
+  more doodads drawn in the main pass in Stormwind
+- It is now a wedge from the eye between the far corners' ground directions
+  (40 yd margin), still 1000 yd below and 4000 yd above the frustum
+- Stormwind, test machine: Cataclysm Water's cost 5 ms -> 2 to 3 ms of the
+  world frame; chunks kept 867 -> 653
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJVM3Qytax1QGMRh6Nz
+---
+ WoW/Source/WorldClient/HD/HdCataMirror.cpp | 44 ++++++++++++++++++++--
+ 1 file changed, 41 insertions(+), 3 deletions(-)
+
+diff --git a/WoW/Source/WorldClient/HD/HdCataMirror.cpp b/WoW/Source/WorldClient/HD/HdCataMirror.cpp
+index 9ac65cf9..4b459b3a 100644
+--- a/WoW/Source/WorldClient/HD/HdCataMirror.cpp
++++ b/WoW/Source/WorldClient/HD/HdCataMirror.cpp
+@@ -24,8 +24,13 @@ namespace {
+     const float kBoxAbove = 4000.0f; // yards over the highest one (tall things far away still reflect)
+ 
+     // The widened culling volume as 8 corners in CFrustum's layout (0..3 near, 4..7 far; left-bottom, left-top,
+-    // right-top, right-bottom): a box around the main frustum, its long axis the camera's ground direction, reaching
+-    // kBoxBelow under and kBoxAbove over it. It must be corners, not planes: CFrustum::Transform (the map object groups' batches,
++    // right-top, right-bottom): a prism over the main frustum's footprint on the ground, its long axis the camera's
++    // ground direction, reaching kBoxBelow under and kBoxAbove over it.
++    // Zeppelin I-480: the footprint, not its bounding box. The mirror is horizontal, so the mirrored view covers the
++    // same ground as the main one and only differs in height. The box was as wide at the camera as the view is at the
++    // far clip: in Stormwind it kept 45% more terrain chunks and 75% more doodads than the view shows, all drawn in
++    // the main pass to be captured for the mirror (about 5 ms of the world frame on the user's machine).
++    // It must be corners, not planes: CFrustum::Transform (the map object groups' batches,
+     // CWorldScene::FrustumXform) and Translate rebuild the planes from the corners.
+     bool WidenedBox(const C3Vector* corners, float forwardX, float forwardY, C3Vector* out) {
+         float length = std::sqrt(forwardX * forwardX + forwardY * forwardY);
+@@ -41,13 +46,46 @@ namespace {
+         }
+         if (!std::isfinite(fMin + fMax + rMin + rMax + zMin + zMax)) return false;
+         zMin -= kBoxBelow; zMax += kBoxAbove;
++        // The footprint's two sides: a wedge from the eye (the middle of the near corners) between the extreme ground
++        // directions of the four far corners, with a margin. Every corner lies on a ray from the eye through a far
++        // corner, so the wedge holds the whole frustum. A far corner beside or behind the eye (looking steeply down):
++        // no wedge, the box's sides.
++        float eyeF = 0.0f, eyeR = 0.0f;
++        for (uint32_t i = 0; i < 4; i++) {
++            eyeF += 0.25f * (corners[i].x * forwardX + corners[i].y * forwardY);
++            eyeR += 0.25f * (corners[i].x * forwardY - corners[i].y * forwardX);
++        }
++        float sideNear[2] = {rMin, rMax}, sideFar[2] = {rMin, rMax}; // [0] the low-r side, [1] the high-r side
++        bool wedge = true;
++        float slopeLow = FLT_MAX, slopeHigh = -FLT_MAX;
++        for (uint32_t i = 4; i < 8 && wedge; i++) {
++            const float df = corners[i].x * forwardX + corners[i].y * forwardY - eyeF;
++            const float dr = corners[i].x * forwardY - corners[i].y * forwardX - eyeR;
++            if (!(df > 1.0f)) { wedge = false; break; }
++            slopeLow = std::min(slopeLow, dr / df);
++            slopeHigh = std::max(slopeHigh, dr / df);
++        }
++        if (wedge && std::isfinite(slopeLow + slopeHigh)) {
++            const float margin = 40.0f; // yards: a map chunk and what stands on it
++            fMin -= margin;
++            slopeLow -= 0.05f;
++            slopeHigh += 0.05f;
++            sideNear[0] = std::max(rMin, eyeR + slopeLow * (fMin - eyeF) - margin);
++            sideFar[0] = std::max(rMin, eyeR + slopeLow * (fMax - eyeF) - margin);
++            sideNear[1] = std::min(rMax, eyeR + slopeHigh * (fMin - eyeF) + margin);
++            sideFar[1] = std::min(rMax, eyeR + slopeHigh * (fMax - eyeF) + margin);
++            // behind the eye the two lines cross over: keep the margin's width there
++            if (sideNear[0] > eyeR - margin) sideNear[0] = eyeR - margin;
++            if (sideNear[1] < eyeR + margin) sideNear[1] = eyeR + margin;
++        }
+         for (uint32_t mirror = 0; mirror < 2; mirror++) {
+-            float left = mirror ? rMax : rMin, right = mirror ? rMin : rMax;
++            const uint32_t l = mirror ? 1u : 0u, r = mirror ? 0u : 1u;
+             auto at = [&](float f, float r, float z) {
+                 return C3Vector(f * forwardX + r * forwardY, f * forwardY - r * forwardX, z);
+             };
+             for (uint32_t q = 0; q < 2; q++) {
+                 float f = q ? fMax : fMin;
++                float left = q ? sideFar[l] : sideNear[l], right = q ? sideFar[r] : sideNear[r];
+                 out[4 * q + 0] = at(f, left, zMin);
+                 out[4 * q + 1] = at(f, left, zMax);
+                 out[4 * q + 2] = at(f, right, zMax);
+-- 
+2.34.1
+
