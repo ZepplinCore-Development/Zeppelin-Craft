@@ -94,6 +94,8 @@ INSERT INTO `creature_template` SET
     `unit_class` = 1,
     `type` = 4,
     `lootid` = 3784,
+    `type_flags` = 256,       -- herbable, like the Shadethicket (F-032 zz_mobs_herbable)
+    `skinloot` = 100042,      -- F-032 Azeroth 26-35 herbalism table, same as Bark Ripper 3784
     `mingold` = 900,
     `maxgold` = 1400,
     `AIName` = 'SmartAI',
@@ -121,11 +123,11 @@ INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_
     (@ELDERBARK, 0, 2, 0, 0, 0, 100, 0, 12000, 15000, 22000, 26000, 0, 0, 11, 11922,  0, 0, 0, 0, 0, 5, 0, 0, 0, 0, 0, 0, 0, 0, 'Elderbark - In Combat - Cast Entangling Roots on random attacker'),
     (@ELDERBARK, 0, 3, 0, 2, 0, 100, 1,     0,    50,     0,     0, 0, 0, 11,  6864,  0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Elderbark - At 50% HP - Cast Strength of Stone (once)');
 
--- SPAWN - one, on dry flat ground (slope < 1 yd over 12 yd, no water within
--- 12 yd: Scripts/F-094/liquid_at.py) on the river bank ~230 yd west of the
--- Warsong Lumber Camp, among the south-eastern Bark Rippers. The first spot
--- (2185 -3140, heightmap z 90.8) was the river bed under 12 yd of water - the
--- heightmap gives the floor, not the water. 5 min respawn.
+-- SPAWN - one, in the Felfire Hill stretch of the river with the stock
+-- Shadethicket (user-picked spot, 2026-11-12): river bed z 81, water surface
+-- 92.8, so the fight is underwater like the Bark Rippers around him.
+-- Earlier spots: 2185 -3140 (river bed), 2190 -3220 z 101.5 (dry bank, on
+-- the path). 5 min respawn.
 DELETE FROM `creature` WHERE `id` = @ELDERBARK OR `guid` = @GUID;
 INSERT INTO `creature` SET
     `guid` = @GUID,
@@ -133,10 +135,10 @@ INSERT INTO `creature` SET
     `map` = 1,
     `spawnMask` = 1,
     `phaseMask` = 1,
-    `position_x` = 2190.0,
-    `position_y` = -3220.0,
-    `position_z` = 101.5,
-    `orientation` = 2.0,
+    `position_x` = 2121.69,   -- in the river bed with the stock Shadethicket
+    `position_y` = -3195.72,  -- (Felfire Hill stretch, water surface 92.8)
+    `position_z` = 81.0,
+    `orientation` = 0.756,
     `spawntimesecs` = 300,
     `wander_distance` = 5,
     `MovementType` = 1,
@@ -231,8 +233,8 @@ INSERT INTO `quest_poi` (`QuestID`, `id`, `ObjectiveIndex`, `MapID`, `WorldMapAr
 
 DELETE FROM `quest_poi_points` WHERE `QuestID` = @QUESTID;
 INSERT INTO `quest_poi_points` (`QuestID`, `Idx1`, `Idx2`, `X`, `Y`, `VerifiedBuild`) VALUES
-    (@QUESTID, 0, 0, 2230, -3180, 0),
-    (@QUESTID, 0, 1, 2230, -3260, 0),
-    (@QUESTID, 0, 2, 2150, -3260, 0),
-    (@QUESTID, 0, 3, 2150, -3180, 0),
+    (@QUESTID, 0, 0, 2162, -3156, 0),
+    (@QUESTID, 0, 1, 2162, -3236, 0),
+    (@QUESTID, 0, 2, 2082, -3236, 0),
+    (@QUESTID, 0, 3, 2082, -3156, 0),
     (@QUESTID, 1, 0, 1938, -2337, 0);
