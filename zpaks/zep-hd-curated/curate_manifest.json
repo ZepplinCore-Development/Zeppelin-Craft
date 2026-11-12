@@ -2,7 +2,7 @@
 "meta":{
 "layers":true,
 "files":108236,
-"generated":"2026-11-11T23:34:21Z"
+"generated":"2026-11-12T01:12:30Z"
 },
 "files":{
 "ALLTEXTES.BLP":[
@@ -72918,8 +72918,8 @@
 "e2e417bad6c7eef9f51db5ebe5fc672c2b9f4fff"
 ],
 "CREATURE/GOLEMSTONE/GOLEMCANNONSTONE.M2":[
-"patch-hd-everything+fixed",
-"367b680ec7e56b8d2d84ec999ab1e2ffdbf7622c"
+"patch-hd-everything",
+"aa81342e707f5b6f456cef1c4309ebcea7d6f79a"
 ],
 "CREATURE/GOLEMSTONE/GOLEMCANNONSTONE00.SKIN":[
 "patch-hd-everything",
