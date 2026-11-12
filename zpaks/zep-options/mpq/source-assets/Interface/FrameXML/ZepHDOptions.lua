@@ -253,7 +253,7 @@ local PAGES = {
 				   tooltip = "Fog that fills the air in layers, lit by the sun.",
 				   cost = "about +2 to 3 ms GPU per frame." },
 				C{ cvar = "hdFogShadow", scene = "sun", text = "Light Shafts", sub = true, parent = "hdFog",
-				   tooltip = "The sun's shadows reach into the fog: beams of light through trees and windows." },
+				   tooltip = "Beams of light through trees and windows. Off, the fog keeps the same look (shaded under trees, lit in the open) without the beams. Both need Sun Shadows." },
 				S{ cvar = "hdFogDensity", parent = "hdFog", text = "Fog Density", minValue = 0, maxValue = 3, valueStep = 0.05,
 				   tooltip = "How thick the fog is. 1 is Forever's.", cost = NO_COST },
 				S{ cvar = "hdFogSun", parent = "hdFog", text = "Fog Sunlight", minValue = 0, maxValue = 3, valueStep = 0.05,
@@ -424,7 +424,7 @@ local PAGES = {
 	},
 	{
 		name = "ZepVideoPerformancePanel", title = "Performance",
-		subText = "Frame rate limits, the performance log and grass buffering.",
+		subText = "Frame rate limits, the performance log, the CPU profile and grass buffering.",
 		columns = {
 			{
 				C{ cvar = "hdCataRenderPerf", text = "Performance Log",
@@ -1248,6 +1248,55 @@ do
 	local info = { text = "Measure Costs",
 		info = "Measures what each setting on these pages costs in frames per second on this PC: each is switched between its lowest and highest value while you stand still. Takes about 3 minutes (/zepbench quick: 2). Strength and colour sliders are left out. Results show in each setting's box.",
 		cost = "nothing afterwards: every setting goes back to its own value." };
+	button:HookScript("OnEnter", function () ShowInfo(panel, info); end);
+	button:HookScript("OnLeave", function () ShowStatus(panel); end);
+end
+
+-- [[ Zeppelin I-480: Record CPU Profile ]] --
+-- One button for the client's sampling profiler (CVar hdCpuProfile): it records what the game's main thread is doing
+-- for a minute (or until pressed again) and writes Logs\CpuProfile.log. No console command needed.
+do
+	local PROFILE_SECONDS = 60;
+	local panel = ZepVideoPerformancePanel;
+	local button = CreateFrame("Button", "ZepCpuProfileButton", panel, "UIPanelButtonTemplate");
+	button:SetWidth(170);
+	button:SetHeight(22);
+	button:SetPoint("RIGHT", ZepBenchButton, "LEFT", -8, 0);
+	button:SetText("Record CPU Profile");
+	local timer = CreateFrame("Frame");
+	timer:Hide();
+	local left = 0;
+	local function Stop (cancelled)
+		timer:Hide();
+		SetCVar("hdCpuProfile", "0");
+		button:SetText("Record CPU Profile");
+		DEFAULT_CHAT_FRAME:AddMessage("|cffffd100CPU Profile:|r "..(cancelled and "stopped early; " or "done; ").."written to Logs\\CpuProfile.log in the game folder.");
+	end
+	timer:SetScript("OnUpdate", function (self, elapsed)
+		left = left - elapsed;
+		if ( left <= 0 ) then
+			Stop(false);
+		else
+			button:SetText(format("Recording... %d s", ceil(left)));
+		end
+	end);
+	button:SetScript("OnClick", function ()
+		if ( timer:IsShown() ) then
+			Stop(true);
+			return;
+		end
+		if ( GetCVar("hdCpuProfile") == nil ) then
+			DEFAULT_CHAT_FRAME:AddMessage("|cffffd100CPU Profile:|r this client version has no profiler.");
+			return;
+		end
+		SetCVar("hdCpuProfile", "1");
+		left = PROFILE_SECONDS;
+		timer:Show();
+		DEFAULT_CHAT_FRAME:AddMessage(format("|cffffd100CPU Profile:|r recording for %d seconds. Close this window and play as usual where the frame rate is poor; press the button again to stop early.", PROFILE_SECONDS));
+	end);
+	local info = { text = "Record CPU Profile",
+		info = "Records what the game's main thread spends its time on for 60 seconds (press again to stop early), then writes Logs\\CpuProfile.log. Keep playing while it records: it follows you after this window is closed. Send the file with the performance log.",
+		cost = "almost nothing while recording, nothing afterwards." };
 	button:HookScript("OnEnter", function () ShowInfo(panel, info); end);
 	button:HookScript("OnLeave", function () ShowStatus(panel); end);
 end
