@@ -257,6 +257,8 @@ local PAGES = {
 				   tooltip = "Beams of light through trees and windows. Off, the fog keeps the same look (shaded under trees, lit in the open) without the beams (Vulkan; on D3D9 off still draws the beams). Needs Sun Shadows." },
 				S{ cvar = "hdFogShaftSamples", parent = "hdFogShadow", text = "Light Shaft Quality", minValue = 1, maxValue = 4, valueStep = 1, vulkan = true,
 				   tooltip = "Sun tests per fog step for the light shafts. Higher is less grainy, most visible while the camera moves without TAA.", cost = "the fog costs about 1.2x at 2 and 1.7x at 4, against 1." },
+				S{ cvar = "hdFogSoftRadius", parent = "hdFog", text = "Shade Softness (Shafts Off)", minValue = 2, maxValue = 24, valueStep = 1, vulkan = true,
+				   tooltip = "With Light Shafts off: how many yards the shade of trees and roofs is softened over in the fog. Lower keeps more of the canopy's shape, higher is smoother.", cost = NO_COST },
 				S{ cvar = "hdFogDensity", parent = "hdFog", text = "Fog Density", minValue = 0, maxValue = 3, valueStep = 0.05,
 				   tooltip = "How thick the fog is. 1 is Forever's.", cost = NO_COST },
 				S{ cvar = "hdFogSun", parent = "hdFog", text = "Fog Sunlight", minValue = 0, maxValue = 3, valueStep = 0.05,
@@ -265,10 +267,6 @@ local PAGES = {
 				S{ cvar = "hdFogResolution", text = "Fog Resolution", minValue = 0, maxValue = 2, valueStep = 1, names = EFFECT_RES, vulkan = true, bench = true,
 				   info = "Volumetric Fog worked out at full, half or a quarter of the screen's resolution, then scaled up along the depth of the scene so tree and roof edges stay sharp. Half looks the same in most places.",
 				   cost = "Full about 2.9 ms GPU per frame at 4K; Half about a quarter of that." },
-				C{ cvar = "ffxGlow", text = "FULL_SCREEN_GLOW",
-				   info = "The original full-screen glow: a soft bloom over the whole picture." },
-				C{ cvar = "ffxDeath", scene = "dead", text = "DEATH_EFFECT",
-				   info = "The grey, blurred screen while you are a ghost." },
 			},
 			{
 				S{ cvar = "weatherDensity", scene = "weather", text = "WEATHER_DETAIL", minValue = 0, maxValue = 3, valueStep = 1,
@@ -283,6 +281,11 @@ local PAGES = {
 				   info = "Forces rain, snow, a sandstorm or a clear sky on your screen. Server follows the zone's own weather. Stays through zone changes until set back to Server." },
 				S{ cvar = "hdWeatherIntensity", text = "Weather Strength", minValue = 0, maxValue = 1, valueStep = 0.05, live = true,
 				   info = "How heavy the forced rain, snow or sand is, and how thick its fog." },
+				-- Zeppelin F-223A: moved from the left column (the fog's sliders filled it, I-440)
+				C{ cvar = "ffxGlow", text = "FULL_SCREEN_GLOW",
+				   info = "The original full-screen glow: a soft bloom over the whole picture." },
+				C{ cvar = "ffxDeath", scene = "dead", text = "DEATH_EFFECT",
+				   info = "The grey, blurred screen while you are a ghost." },
 			},
 		},
 		status = {
