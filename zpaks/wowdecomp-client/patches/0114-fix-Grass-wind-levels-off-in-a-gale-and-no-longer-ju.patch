@@ -1,0 +1,144 @@
+From 725be766a87ad2716fcd3e7d2a2b335652772f4e Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Thu, 12 Nov 2026 14:18:54 +0000
+Subject: [PATCH] fix: Grass wind levels off in a gale and no longer jumps as
+ the player walks (I-477)
+
+- The strength that reaches the grass levels off smoothly at a 0.6 yd tip displacement, and doodads under 1 yd move in proportion to their height: the Barrens profile (up to strength 8) stretched grass flat along the ground
+- Each wind grid cell fades by its distance from the player into one far wind (Wind::Far), and is all far wind before it can be an edge cell: grass past the grid took the edge cell's wind, which changed at once every time the grid followed the player
+- Grid spacing 8 -> 12 yd (wind at a cell's own spot within 18 yd, far wind from 30 yd)
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJRGwV9BoseCpLNsryN
+---
+ WoW/Source/WorldClient/HD/HdGrassWind.cpp  | 41 ++++++++++++++++++----
+ WoW/Source/WorldClient/HD/HdLivingWind.cpp | 11 ++++++
+ WoW/Source/WorldClient/HD/HdLivingWind.h   |  4 +++
+ 3 files changed, 50 insertions(+), 6 deletions(-)
+
+diff --git a/WoW/Source/WorldClient/HD/HdGrassWind.cpp b/WoW/Source/WorldClient/HD/HdGrassWind.cpp
+index 8d873b32..466332f5 100644
+--- a/WoW/Source/WorldClient/HD/HdGrassWind.cpp
++++ b/WoW/Source/WorldClient/HD/HdGrassWind.cpp
+@@ -30,13 +30,26 @@ namespace {
+     const float kFlutter = 0.08f;          // extra per-blade shimmer, yards
+     const float kFlutterSpeed = 3.0f;      // shimmer speed, radians per second
+     const float kAnchor = 0.3f;            // bottom fraction of a blade (root to tip) that never moves
++    // Zeppelin I-477: the wind moves a tip sideways and never shortens the blade, so a gale stretched grass flat along
++    // the ground (the Barrens profile reaches strength 8 in a sandstorm = 2.8 yd on a 1.5 yd blade). The strength that
++    // reaches the grass now levels off smoothly at this tip displacement, and a doodad shorter than kFullHeight moves
++    // in proportion to its height, so nothing leans past about 30 degrees.
++    const float kMaxTip = 0.6f;            // yards, the most the wind moves a tip
++    const float kFullHeight = 1.0f;        // yards, doodads this tall or taller get the whole displacement
+     const float kPushStrength = 0.5f;      // how far blades lean away from a unit, yards
+     const float kMinRadius = 0.5f;         // smallest push radius, yards
+     const float kMountedScale = 2.0f;      // extra radius factor while mounted
+ 
+     // The wind grid: kGrid x kGrid samples kSpacing yards apart, world-snapped, the player near the middle.
+     constexpr int kGrid = 8;
+-    constexpr float kSpacing = 8.0f;
++    constexpr float kSpacing = 12.0f;
++    // Zeppelin I-477: grass is drawn far past the grid (groundEffectDist up to 512 yd) and takes the value of the
++    // grid's edge there. The grid is snapped to the world and follows the player a cell at a time, so every cell the
++    // player crossed gave all that grass another edge cell's wind at once: the sway jumped every few steps. Each cell
++    // now fades, by its distance from the player, from the wind at its own spot into the far wind (Wind::Far), and is
++    // all far wind before it can be an edge cell (the nearest edge cell centre is 2.5 cells from the player).
++    constexpr float kFarStart = 1.5f * kSpacing; // yards from the player: the wind at the cell's own spot up to here
++    constexpr float kFarEnd = 2.5f * kSpacing;   // all far wind from here on
+     constexpr float kEaseSeconds = 0.35f;
+     constexpr float kGroundRecheck = 10.0f; // seconds; terrain and map objects stream in late
+     constexpr float kGroundSearch = 55.0f;
+@@ -198,7 +211,9 @@ namespace {
+         // a doodad with wind but no parting cannot be told apart in the 7 bits: it keeps both
+         const float span = byV ? tipV - rootV : maxZ - minZ;
+         const float inv = std::fabs(span) > 1e-4f ? 1.0f / span : 0.0f;
+-        const float flex = std::sqrt(1.0f - stiffness); // the shader squares the code: weight x (1 - stiffness)
++        // the shader squares the code: weight x (1 - stiffness) x the doodad's share of the displacement by its height
++        const float reach = b.height < kFullHeight ? b.height / kFullHeight : 1.0f;
++        const float flex = std::sqrt((1.0f - stiffness) * reach);
+         const uint8_t noWind = b.wind ? 0 : kNoWindBit;
+         for (uint32_t j = 0; j < count; ++j) {
+             const M2Vertex& v = data->m_vertices[skin->m_vertices[j]];
+@@ -324,6 +339,7 @@ void HD::GrassWindPrepare() {
+     s_originX = baseX * kSpacing;
+     s_originY = baseY * kSpacing;
+     const float ease = 1.0f - std::exp(-dt / kEaseSeconds);
++    const HD::Living::Wind::Sample farWind = s_windOn ? HD::Living::Wind::Far() : HD::Living::Wind::Sample{};
+     unsigned groundRays = 0;
+     for (int iy = 0; iy < kGrid; ++iy) {
+         for (int ix = 0; ix < kGrid; ++ix) {
+@@ -331,8 +347,12 @@ void HD::GrassWindPrepare() {
+             GridCell& gc = s_cells[CellKey(cx, cy)];
+             gc.lastSeen = s_time;
+             const float x = (cx + 0.5f) * kSpacing, y = (cy + 0.5f) * kSpacing;
+-            const bool groundStale = !gc.haveGround || std::fabs(s_time - gc.groundAt) > kGroundRecheck ||
+-                                     std::fabs(gc.groundZ - snap.playerPos[2]) > kGroundSearch;
++            const float fx = x - snap.playerPos[0], fy = y - snap.playerPos[1];
++            float fade = (std::sqrt(fx * fx + fy * fy) - kFarStart) / (kFarEnd - kFarStart);
++            fade = fade < 0.0f ? 0.0f : (fade > 1.0f ? 1.0f : fade);
++            fade = fade * fade * (3.0f - 2.0f * fade);
++            const bool groundStale = fade < 1.0f && (!gc.haveGround || std::fabs(s_time - gc.groundAt) > kGroundRecheck ||
++                                     std::fabs(gc.groundZ - snap.playerPos[2]) > kGroundSearch);
+             if (s_windOn && groundStale && groundRays < kGroundRayBudget) {
+                 ++groundRays;
+                 float z;
+@@ -345,8 +365,17 @@ void HD::GrassWindPrepare() {
+                 gc.groundAt = s_time;
+             }
+             const float pos[3] = { x, y, gc.haveGround ? gc.groundZ : snap.playerPos[2] };
+-            const HD::Living::Wind::Sample w = s_windOn ? HD::Living::Wind::At(pos) : HD::Living::Wind::Sample{};
+-            const float target[3] = { s_windOn ? w.dirX * w.strength : 0.0f, s_windOn ? w.dirY * w.strength : 0.0f, s_windOn ? w.gust : 0.0f };
++            HD::Living::Wind::Sample w = (s_windOn && fade < 1.0f) ? HD::Living::Wind::At(pos) : HD::Living::Wind::Sample{};
++            // I-477: fade into the far wind toward the grid's edge (as vectors, so the direction turns smoothly)
++            const float wx = w.dirX * w.strength + (farWind.dirX * farWind.strength - w.dirX * w.strength) * fade;
++            const float wy = w.dirY * w.strength + (farWind.dirY * farWind.strength - w.dirY * w.strength) * fade;
++            w.strength = std::sqrt(wx * wx + wy * wy);
++            if (w.strength > 1e-6f) {w.dirX = wx / w.strength; w.dirY = wy / w.strength;}
++            w.gust += (farWind.gust - w.gust) * fade;
++            // I-477: level the strength off (kMaxTip); light wind is unchanged, a gale no longer lays the grass flat
++            const float limit = kMaxTip / kAmplitude;
++            const float strength = limit * std::tanh(w.strength / limit);
++            const float target[3] = { s_windOn ? w.dirX * strength : 0.0f, s_windOn ? w.dirY * strength : 0.0f, s_windOn ? w.gust : 0.0f };
+             for (int k = 0; k < 3; ++k) gc.value[k] = gc.fresh ? target[k] : gc.value[k] + (target[k] - gc.value[k]) * ease;
+             gc.fresh = false;
+             float* cell = s_grid[iy * kGrid + ix];
+diff --git a/WoW/Source/WorldClient/HD/HdLivingWind.cpp b/WoW/Source/WorldClient/HD/HdLivingWind.cpp
+index ec748d26..d2f4ac6a 100644
+--- a/WoW/Source/WorldClient/HD/HdLivingWind.cpp
++++ b/WoW/Source/WorldClient/HD/HdLivingWind.cpp
+@@ -293,6 +293,17 @@ Sample At(const float pos[3], float heightAboveGround) {
+     return s;
+ }
+ 
++Sample Far() {
++    Sample s;
++    const float* p = s_current.value;
++    const float rad = s_bearing * kPi / 180.0f;
++    s.dirX = std::cos(rad);
++    s.dirY = -std::sin(rad);
++    s.gust = 0.25f; // about the mean of At()'s gust field
++    s.strength = s_steadyGround * (1.0f + p[GustStrength] * s.gust) * s_strengthMultiplier;
++    return s;
++}
++
+ const char* Info() {
+     static char text[260];
+     if (!s_loaded) return s_info;
+diff --git a/WoW/Source/WorldClient/HD/HdLivingWind.h b/WoW/Source/WorldClient/HD/HdLivingWind.h
+index bc43a00c..eb3923b7 100644
+--- a/WoW/Source/WorldClient/HD/HdLivingWind.h
++++ b/WoW/Source/WorldClient/HD/HdLivingWind.h
+@@ -29,6 +29,10 @@ namespace HD::Living::Wind {
+     // The wind at a world position (heightAboveGround blends the ground wind into the wind aloft).
+     Sample At(const float pos[3], float heightAboveGround = 0.0f);
+ 
++    // Zeppelin I-477: the wind far from the player, the same everywhere: the steady wind in its prevailing direction
++    // with an average gust and no shelter. The grass grid fades into it toward its edge (HdGrassWind).
++    Sample Far();
++
+     // For the status line.
+     const char* Info();
+ 
+-- 
+2.34.1
+
