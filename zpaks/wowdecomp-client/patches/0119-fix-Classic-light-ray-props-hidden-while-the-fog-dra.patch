@@ -1,0 +1,151 @@
+From efe1696edef8b78a3735577f9933dd61a9af348e Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Fri, 13 Nov 2026 12:37:49 +0000
+Subject: [PATCH] fix: Classic light-ray props hidden while the fog draws real
+ light shafts (I-440)
+
+- FeralasLight*, *LightRay*, *LightShaft* doodads placed in map tiles (white cones in
+  Forest Song's purple fog) are skipped while the Vulkan fog draws with Light Shafts on
+- Map object (indoor) doodads are not affected
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJVM3Qytax1QGMRh6Nz
+---
+ .../Source/Gx/CGxDeviceVulkan/hd/HdVulkanFog.cpp   |  2 ++
+ WoW/Source/WorldClient/HD/HdFog.cpp                | 14 ++++++++++++++
+ WoW/Source/WorldClient/HD/HdFog.h                  |  7 +++++++
+ WoW/Source/WorldClient/Map.cpp                     |  4 ++++
+ WoW/Source/WorldClient/MapDoodadDef.h              |  2 +-
+ WoW/Source/WorldClient/World.cpp                   |  6 ++++++
+ 6 files changed, 34 insertions(+), 1 deletion(-)
+
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanFog.cpp b/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanFog.cpp
+index aede122c..8540d7d8 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanFog.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanFog.cpp
+@@ -460,6 +460,7 @@ ShadowMaps Maps(uint64_t serial) {
+ }
+ bool BuildLive() {
+     current={};currentMaps={};wanted=enabled && enabled->m_intValue!=0;
++    HD::g_fogShaftsDrawn=false; // Zeppelin I-440: set below once this frame's fog is known to draw shafts
+     if(!wanted) {Info("off");return false;}
+     HD::ForeverFog fog{};float weight=CurrentForeverFog(fog);
+     int mode=debug?std::clamp(debug->m_intValue,0,4):0;
+@@ -500,6 +501,7 @@ bool BuildLive() {
+     static uint32_t frame=0;
+     static CVar* taa=nullptr;if(!taa) taa=CVar::LookupRegistered("hdTAA");
+     current.flags[2]=taa&&taa->m_intValue?(++frame==0?++frame:frame):0u;
++    HD::g_fogShaftsDrawn=shadow&&shadow->m_intValue&&CShadowCache::WorldShadowsActive()&&current.r[33].z>0;
+     return true;
+ }
+ }
+diff --git a/WoW/Source/WorldClient/HD/HdFog.cpp b/WoW/Source/WorldClient/HD/HdFog.cpp
+index 0b236785..c662d10d 100644
+--- a/WoW/Source/WorldClient/HD/HdFog.cpp
++++ b/WoW/Source/WorldClient/HD/HdFog.cpp
+@@ -968,3 +968,17 @@ void HD::FogInvalidateClientState() {
+     if (!g_theGxDevicePtr || g_theGxDevicePtr->DeviceApi() != GxApi_D3d9) return;
+     InvalidateClientState();
+ }
++
++// Zeppelin I-440: see HdFog.h
++bool HD::g_fogShaftsDrawn = false;
++
++bool HD::IsLightRayProp(const char* fileName) {
++    if (!fileName) return false;
++    const char* base = fileName;
++    for (const char* p = fileName; *p; p++) if (*p == '\\' || *p == '/') base = p + 1;
++    char name[96];
++    size_t n = 0;
++    for (; base[n] && n + 1 < sizeof name; n++) name[n] = static_cast<char>(base[n] >= 'a' && base[n] <= 'z' ? base[n] - 32 : base[n]);
++    name[n] = 0;
++    return strstr(name, "FERALASLIGHT") || strstr(name, "LIGHTRAY") || strstr(name, "LIGHTSHAFT");
++}
+diff --git a/WoW/Source/WorldClient/HD/HdFog.h b/WoW/Source/WorldClient/HD/HdFog.h
+index 7d5a3dfd..fe13e179 100644
+--- a/WoW/Source/WorldClient/HD/HdFog.h
++++ b/WoW/Source/WorldClient/HD/HdFog.h
+@@ -59,6 +59,13 @@ namespace HD {
+     IDirect3DTexture9* FogCopyWorldColor(IDirect3DSurface9* from, unsigned int width, unsigned int height);
+     // HD: after a raw D3D draw: makes the client send all its device state again.
+     void FogInvalidateClientState();
++    // Zeppelin I-440: the classic zones' light-ray props (FeralasLightBlue/Purple/Yellow/Green and the like: white
++    // textured cones placed in the map tiles under gaps in the canopy). With the volumetric fog drawing real light
++    // shafts they show as a second set of beams in another colour (white cones in Forest Song's purple fog), so
++    // they are not drawn while it does. g_fogShaftsDrawn: the Vulkan fog drew this frame with Light Shafts on.
++    extern bool g_fogShaftsDrawn;
++    bool IsLightRayProp(const char* fileName);
++
+ }
+ 
+ #endif
+diff --git a/WoW/Source/WorldClient/Map.cpp b/WoW/Source/WorldClient/Map.cpp
+index ec84fdd6..2451c286 100644
+--- a/WoW/Source/WorldClient/Map.cpp
++++ b/WoW/Source/WorldClient/Map.cpp
+@@ -1,3 +1,4 @@
++#include "WoW/Source/WorldClient/HD/HdFog.h" // Zeppelin I-440: IsLightRayProp
+ #include "WoW/Source/WorldClient/HD/HdCataHorizonIndex.h"
+ #include "WoW/Source/WorldClient/HD/HdCataWmoStreaming.h"
+ #include "WoW/Source/WorldClient/HD/HdCataRenderPerf.h"
+@@ -2642,6 +2643,7 @@ CMapDoodadDef* CMap::CreateDoodadDef(const char* fileName, SMDoodadDef* doodadDe
+     }
+ 
+     mapDoodadDef = CMap::AllocDoodadDef();
++    mapDoodadDef->m_hdLightRayProp = HD::IsLightRayProp(fileName) ? 1 : 0; // Zeppelin I-440: map tile doodads only
+     HASHKEY_DWORD insertKey = { 0 };
+     CMap::doodadDefHash.Insert(mapDoodadDef, doodadDef->m_uniqueId, insertKey);
+     CMap::doodadDefList.LinkToTail(mapDoodadDef);
+@@ -2702,6 +2704,7 @@ CMapDoodadDef* CMap::CreateDoodadDef(const char* fileName, const C3Vector* posit
+     HASHKEY_DWORD key = { 0 };
+     CMap::doodadDefHash.Ptr(id, key);
+     CMapDoodadDef* doodadDef = CMap::AllocDoodadDef();
++    doodadDef->m_hdLightRayProp = 0;
+     HASHKEY_DWORD insertKey = { 0 };
+     CMap::doodadDefHash.Insert(doodadDef, id, insertKey);
+     doodadDef->m_position = *position;
+@@ -2734,6 +2737,7 @@ CMapDoodadDef* CMap::CreateDoodadDef(uint32_t doodadRef, SMODoodadDef* doodadDef
+     }
+ 
+     mapDoodadDef = CMap::AllocDoodadDef();
++    mapDoodadDef->m_hdLightRayProp = 0;
+     CMap::doodadDefHash.Insert(mapDoodadDef, doodadRef, hashKey);
+     CMap::doodadDefList.LinkToTail(mapDoodadDef);
+ 
+diff --git a/WoW/Source/WorldClient/MapDoodadDef.h b/WoW/Source/WorldClient/MapDoodadDef.h
+index 002a57b3..911ec90b 100644
+--- a/WoW/Source/WorldClient/MapDoodadDef.h
++++ b/WoW/Source/WorldClient/MapDoodadDef.h
+@@ -23,7 +23,7 @@ class CMapDoodadDef : public CMapStaticEntity, public TSHashObject<CMapDoodadDef
+ 
+     /* 00A8 */ TSLink<CMapDoodadDef> m_doodadDefLink;
+     /* 00B0 */ int32_t m_cullPassStamp;
+-    /* 00B4 */ int32_t unused_00B4;
++    /* 00B4 */ int32_t m_hdLightRayProp; // Zeppelin I-440: was unused_00B4; 1 = a light-ray prop (HD::IsLightRayProp)
+     /* 00B8 */ WOWGUID m_collisionGuid;
+     /* 00C0 */ CAaBox m_bboxDoodadDef;
+     /* 00D8 */ C44Matrix m_mat;
+diff --git a/WoW/Source/WorldClient/World.cpp b/WoW/Source/WorldClient/World.cpp
+index 9aed521f..661b75ec 100644
+--- a/WoW/Source/WorldClient/World.cpp
++++ b/WoW/Source/WorldClient/World.cpp
+@@ -1,3 +1,4 @@
++#include "WoW/Source/WorldClient/HD/HdFog.h" // Zeppelin I-440: g_fogShaftsDrawn
+ #include "WoW/Source/WorldClient/HD/HdCataWmoStreaming.h"
+ #include "WoW/Source/WorldClient/HD/HdCataRenderPerf.h"
+ #include "WoW/Source/WorldClient/HD/HdTime.h" // Zeppelin I-475: hdSunGlareDim
+@@ -2194,6 +2195,11 @@ void CWorldScene::CullHorizon(CRect* rect) {
+ void CWorldScene::AddDoodadDefModelToModelScene(CMapDoodadDef* doodadDef) {
+     doodadDef->m_doodadDefLink.Unlink();
+ 
++    // Zeppelin I-440: the classic light-ray props are not drawn while the fog draws real light shafts
++    if (doodadDef->m_hdLightRayProp == 1 && HD::g_fogShaftsDrawn) {
++        return;
++    }
++
+     uint32_t flags = doodadDef->m_flags;
+ 
+     if ((flags & 0x20) || !(CWorld::enables & Enable_Doodads)) {
+-- 
+2.34.1
+
