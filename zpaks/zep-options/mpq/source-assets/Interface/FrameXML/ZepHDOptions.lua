@@ -35,7 +35,6 @@ local AO_QUALITY = { [0] = "Low (2)", "Medium (4)", "High (9)", "Ultra (27)" };
 -- Zeppelin F-223A: Cataclysm's own presets (HdCataViewDistance.h Profiles): view distance in yards; object detail
 -- distance x0.5 / 0.75 / 1 / 1.25 / 1.5.
 local VIEW_QUALITY = { [0] = "Low (185 yd)", "Fair (507 yd)", "Good (727 yd)", "High (1057 yd)", "Ultra (1250 yd)" };
-local GRASS_SHADER = { [0] = "Blizzard", "HD", "HD Classic" };
 local ALPHA_AA = { [0] = "Off", "Coverage", "Supersampled" };
 local COVERAGE_EDGES = { [0] = "Plain", "Sharp", "Analytic", "Per Sample" };
 -- Zeppelin I-471: M2 alpha-key threshold (m2AlphaKey). ALPHA_KEY_ENDS: the slider's end labels (the full names do not fit).
@@ -269,7 +268,7 @@ local PAGES = {
 				   tooltip = "Beams of light through trees and windows. Off, the fog keeps the same look (shaded under trees, lit in the open) without the beams (Vulkan; on D3D9 off still draws the beams). Needs Sun Shadows." },
 				S{ cvar = "hdFogShaftSamples", parent = "hdFogShadow", text = "Light Shaft Quality", minValue = 1, maxValue = 8, valueStep = 1, vulkan = true,
 				   tooltip = "Sun tests per fog step for the light shafts. Higher is less grainy.", cost = "the fog costs about 1.2x at 2, 1.7x at 4 and 2.6x at 8, against 1." },
-				S{ cvar = "hdFogSoftRadius", parent = "hdFog", offWhen = "hdFogShadow", text = "Shade Softness", minValue = 2, maxValue = 24, valueStep = 1, vulkan = true,
+				S{ cvar = "hdFogSoftRadius", parent = "hdFog", offWhen = "hdFogShadow", text = "Shade Softness", minValue = 1, maxValue = 24, valueStep = 1, vulkan = true,
 				   tooltip = "Only with Light Shafts off: how many yards the shade of trees and roofs is softened over in the fog. Lower keeps more of the canopy's shape, higher is smoother.", cost = NO_COST },
 			},
 			{
@@ -313,8 +312,9 @@ local PAGES = {
 				   info = "How far away grass and ground clutter are drawn, in yards." },
 			},
 			{
-				S{ cvar = "hdGrassLight", scene = "grass", text = "Grass Shader", minValue = 0, maxValue = 2, valueStep = 1, names = GRASS_SHADER,
-				   tooltip = "Blizzard: the original grass. HD: grass lit like the HD terrain, with wind and parting. HD Classic: the HD grass with the original lighting." },
+				-- Zeppelin F-223E: a tick box, HD or Blizzard (user, 2026-11-13); HD Classic (2) is console only now.
+				C{ cvar = "hdGrassLight", scene = "grass", text = "HD Grass Shader",
+				   tooltip = "Grass lit like the HD terrain, with wind and parting. Off is Blizzard's original grass." },
 				-- Zeppelin F-223E: no Grass Wind / Grass Parting check boxes: 0 is off (the client: HdGrassWind.cpp).
 				S{ cvar = "hdGrassWindStrength", scene = "grass", text = "Grass Wind", minValue = 0, maxValue = 3, valueStep = 0.1, zeroText = "Off", zeroBelow = 0.05, bench = true,
 				   tooltip = "Grass sways with the zone's wind, gusts and weather, and lies still under roofs and behind walls. 1 is the zone's wind as authored; Off is no wind. Needs the HD grass shader." },
