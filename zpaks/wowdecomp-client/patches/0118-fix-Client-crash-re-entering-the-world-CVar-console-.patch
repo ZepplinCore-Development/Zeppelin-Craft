@@ -1,0 +1,80 @@
+From 776d2dbf9574d4c201bdfbe2dd59415efa219312 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Fri, 13 Nov 2026 12:06:12 +0000
+Subject: [PATCH] fix: Client crash re-entering the world - CVar console
+ commands keyed on freed names (I-483)
+
+- CVar::Register keys each CVar's console command on the CVar's own name
+  buffer (HASHKEY_CONSTSTRI borrows the pointer). DeleteCharacterCVars,
+  DeleteAccountCVars and Destroy freed the CVar but left the command, so
+  g_consoleCommandHash kept 68 keys pointing into freed memory.
+- The next ConsoleCommandRegister walking that bucket (RegisterGameCVars on
+  world entry) compared against the freed name: ACCESS_VIOLATION in the CRT
+  string compare when the x64 heap had released the page.
+- Remove the command with the CVar, only when it is keyed on that CVar's
+  buffer (a refused duplicate name leaves the other owner's command alone).
+- F-219 A/B over 3 leave/enter-world cycles: live exe 68 dangling keys,
+  fix 0; every CVar still has its console command.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJTVPA4aFgAiQbnknha
+---
+ Engine/Source/ConsoleBase/ConsoleVar.cpp | 21 +++++++++++++++++++++
+ 1 file changed, 21 insertions(+)
+
+diff --git a/Engine/Source/ConsoleBase/ConsoleVar.cpp b/Engine/Source/ConsoleBase/ConsoleVar.cpp
+index 6d4257cd..631ccb8e 100644
+--- a/Engine/Source/ConsoleBase/ConsoleVar.cpp
++++ b/Engine/Source/ConsoleBase/ConsoleVar.cpp
+@@ -713,6 +713,20 @@ int32_t CVar::LogAll(char* buffer, uint32_t size, uint32_t category, uint32_t ex
+     return CVar::IterateForArchive(category, excludeFlags, CVar::LogCvar, &log);
+ }
+ 
++// x64 fix (I-483): CVar::Register keys the variable's console command on the CVar's own name
++// buffer (g_consoleCommandHash is HASHKEY_CONSTSTRI, which borrows the pointer). Stock never
++// removes that command when the CVar is deleted, so the hash keeps a pointer into freed memory and
++// the next lookup that walks the bucket reads it. Storm's 32-bit heap kept the page mapped; the x64
++// heap does not, and re-entering the world crashed in ConsoleCommandRegister. Only the command keyed
++// on this CVar's buffer is removed: if the name was already taken, the command is someone else's.
++static void UnregisterCVarCommand(CVar* var) {
++    CONSOLECOMMAND* cmd = g_consoleCommandHash.Ptr(var->m_key.m_str);
++
++    if (cmd && cmd->m_key.m_str == var->m_key.m_str) {
++        g_consoleCommandHash.Delete(cmd);
++    }
++}
++
+ // VERIFY: da3d65c9 manual
+ // OFFSET: 0x00767350
+ void CVar::DeleteCharacterCVars() {
+@@ -720,6 +734,7 @@ void CVar::DeleteCharacterCVars() {
+ 
+     while (var) {
+         if ((var->m_flags & 0x1) && (var->m_flags & 0x30) == 0x20) {
++            UnregisterCVarCommand(var);
+             var = s_registeredCVars.DeleteNode(var);
+         } else {
+             var = s_registeredCVars.Next(var);
+@@ -734,6 +749,7 @@ void CVar::DeleteAccountCVars() {
+ 
+     while (var) {
+         if ((var->m_flags & 0x1) && (var->m_flags & 0x30) == 0x10) {
++            UnregisterCVarCommand(var);
+             var = s_registeredCVars.DeleteNode(var);
+         } else {
+             var = s_registeredCVars.Next(var);
+@@ -750,6 +766,11 @@ void CVar::Destroy() {
+     ConsoleCommandUnregister("cvar_reset");
+     ConsoleCommandUnregister("cvar_default");
+     ConsoleCommandUnregister("cvarlist");
++
++    for (CVar* var = s_registeredCVars.m_fulllist.Head(); var; var = s_registeredCVars.m_fulllist.Next(var)) {
++        UnregisterCVarCommand(var);
++    }
++
+     s_registeredCVars.Clear();
+ }
+ 
+-- 
+2.34.1
+
