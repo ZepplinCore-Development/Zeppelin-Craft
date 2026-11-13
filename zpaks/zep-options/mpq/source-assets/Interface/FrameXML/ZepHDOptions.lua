@@ -32,7 +32,6 @@ local benchResults = {};
 
 -- Zeppelin F-223A: XeGTAO slices x steps per AO pixel (HdVulkanAO.h): 1x2, 2x2, 3x3, 9x3.
 local AO_QUALITY = { [0] = "Low (2)", "Medium (4)", "High (9)", "Ultra (27)" };
-local AO_RES = { [0] = "Full", "Three-Quarter", "Half", "Quarter" };
 -- Zeppelin F-223A: Cataclysm's own presets (HdCataViewDistance.h Profiles): view distance in yards; object detail
 -- distance x0.5 / 0.75 / 1 / 1.25 / 1.5.
 local VIEW_QUALITY = { [0] = "Low (185 yd)", "Fair (507 yd)", "Good (727 yd)", "High (1057 yd)", "Ultra (1250 yd)" };
@@ -46,7 +45,11 @@ local ALPHA_KEY_ENDS = { "Stock", "Retail" };
 -- any more (user, 2026-11-03): the client derives its shadow mode from these settings.
 local SHADOW_MAP = { [0] = "Off", "1024", "2048" };
 local SHADOW_CASTERS = { [0] = "Buildings", "Standard", "Everything" };
-local EFFECT_RES = { [0] = "Full", "Half", "Quarter" };
+-- Zeppelin I-440: an effect's resolution as a quality number, higher is better (user, 2026-11-13). The CVars keep their
+-- values (0 = full resolution), so these sliders are drawn the other way round (entry.invert): the names are by slider
+-- position, 0 = the CVar's highest value.
+local QUALITY_3 = { [0] = "1", "2", "3" };
+local QUALITY_4 = { [0] = "1", "2", "3", "4" };
 local WEATHER = { [-1] = "Server", [0] = "Clear", "Rain", "Snow", "Sandstorm" };
 local TEXTURE_FILTER = { [0] = "Bilinear", "Trilinear", "2x", "4x", "8x", "16x" };
 local LOW_HIGH = { [0] = LOW or "Low", HIGH or "High" };
@@ -133,9 +136,9 @@ local PAGES = {
 				   info = "How many samples each occlusion pixel takes (2, 4, 9 or 27): more is more accurate and less grainy. The occlusion is smoothed over several frames, so Medium or High is usually enough.",
 				   cost = "Low to Ultra about 4.1 ms GPU per frame at 4K with 4x MSAA (full resolution)." },
 				-- Zeppelin F-223A: hdAOResolution, GTAO at full, three-quarter, half or quarter resolution (HdVulkanAO).
-				S{ cvar = "hdAOResolution", parent = "hdAO", text = "Occlusion Resolution", minValue = 0, maxValue = 3, valueStep = 1, names = AO_RES, vulkan = true,
-				   info = "Occlusion worked out at full, three-quarter, half or quarter the screen's resolution (three-quarter works out 56 % of the pixels, half 25 %, quarter 6 %), then scaled up along the depth of the scene. Occlusion is soft, so Half with more samples often looks as good as Full with fewer, for less cost; Quarter is cheapest but softens thin crevices.",
-				   cost = "Full to Quarter saved about 1.7 ms GPU per frame at 4K with 8x MSAA (Wetlands)." },
+				S{ cvar = "hdAOResolution", parent = "hdAO", text = "Occlusion Quality", minValue = 0, maxValue = 3, valueStep = 1, names = QUALITY_4, invert = true, vulkan = true,
+				   info = "The resolution the occlusion is worked out at: 4 is the screen's full resolution, 3 three-quarters (56 % of the pixels), 2 half (25 %), 1 a quarter (6 %), then scaled up along the depth of the scene. Occlusion is soft, so 2 with more samples often looks as good as 4 with fewer, for less cost; 1 is cheapest but softens thin crevices.",
+				   cost = "4 to 1 saved about 1.7 ms GPU per frame at 4K with 8x MSAA (Wetlands)." },
 				S{ cvar = "hdAORadius", parent = "hdAO", vulkan = true, text = "Occlusion Radius", minValue = 0.25, maxValue = 3, valueStep = 0.25, decimals = 2,
 				   tooltip = "How far, in yards, things shade the surfaces around them." },
 				S{ cvar = "hdAOThin", parent = "hdAO", text = "Ignore Grass", minValue = 0, maxValue = 4, valueStep = 0.25, decimals = 2, vulkan = true,
@@ -182,9 +185,9 @@ local PAGES = {
 				C{ cvar = "hdLampCatalog", text = "Light Classic Lamps",
 				   info = "Lamps, lanterns, torches, braziers, candles and fires that have no light of their own light the world around them, as the game's few lit lamps do. About 400 classic models. Used by Lamp Lighting (Vulkan) and Per-Pixel Lamps (Direct3D 9)." },
 				-- Zeppelin I-480: three-quarter added, the values now in hdAOResolution's order (1 was Half, 2 Quarter).
-				S{ cvar = "hdLightPassResolution", text = "Lamp Light Resolution", minValue = 0, maxValue = 3, valueStep = 1, names = AO_RES, vulkan = true, bench = true,
-				   info = "Lamp Lighting worked out at full, three-quarter, half or a quarter of the screen's resolution, then scaled up along the depth of the scene so lamp light does not bleed onto walls in front of it. Every surface still takes the light at its own angle, so leaves swaying in the wind stay steady at the lower settings.",
-				   cost = "Full about 2.6 ms GPU per frame at 4K with many lamps; Half about half of that (Measure Costs gives yours)." },
+				S{ cvar = "hdLightPassResolution", text = "Lamp Light Quality", minValue = 0, maxValue = 3, valueStep = 1, names = QUALITY_4, invert = true, vulkan = true, bench = true,
+				   info = "The resolution Lamp Lighting is worked out at: 4 is the screen's full resolution, 3 three-quarters, 2 half, 1 a quarter, then scaled up along the depth of the scene so lamp light does not bleed onto walls in front of it. Every surface still takes the light at its own angle, so leaves swaying in the wind stay steady at the lower settings.",
+				   cost = "4 about 2.6 ms GPU per frame at 4K with many lamps (Measure Costs gives yours)." },
 				C{ cvar = "hdLights", text = "Per-Pixel Lamps", d3d9 = true,
 				   other = "On Vulkan use Lamp Lighting.",
 				   tooltip = "Lamps and fires light the ground per pixel, as in WoW Forever, instead of per vertex. Needs Forever Lighting." },
@@ -253,20 +256,21 @@ local PAGES = {
 				C{ cvar = "hdFog", text = "Volumetric Fog",
 				   tooltip = "Fog that fills the air in layers, lit by the sun.",
 				   cost = "about +2 to 3 ms GPU per frame." },
-				C{ cvar = "hdFogShadow", scene = "sun", text = "Light Shafts", sub = true, parent = "hdFog",
-				   tooltip = "Beams of light through trees and windows. Off, the fog keeps the same look (shaded under trees, lit in the open) without the beams (Vulkan; on D3D9 off still draws the beams). Needs Sun Shadows." },
-				S{ cvar = "hdFogShaftSamples", parent = "hdFogShadow", text = "Light Shaft Quality", minValue = 1, maxValue = 4, valueStep = 1, vulkan = true,
-				   tooltip = "Sun tests per fog step for the light shafts. Higher is less grainy, most visible while the camera moves without TAA.", cost = "the fog costs about 1.2x at 2 and 1.7x at 4, against 1." },
-				S{ cvar = "hdFogSoftRadius", parent = "hdFog", text = "Shade Softness (Shafts Off)", minValue = 2, maxValue = 24, valueStep = 1, vulkan = true,
-				   tooltip = "With Light Shafts off: how many yards the shade of trees and roofs is softened over in the fog. Lower keeps more of the canopy's shape, higher is smoother.", cost = NO_COST },
 				S{ cvar = "hdFogDensity", parent = "hdFog", text = "Fog Density", minValue = 0, maxValue = 3, valueStep = 0.05,
 				   tooltip = "How thick the fog is. 1 is Forever's.", cost = NO_COST },
 				S{ cvar = "hdFogSun", parent = "hdFog", text = "Fog Sunlight", minValue = 0, maxValue = 3, valueStep = 0.05,
-				   tooltip = "How much the sun lights the fog. 1 is Forever's.", cost = NO_COST },
+				   tooltip = "How much the sun lights the fog, and so how bright the light shafts are against the shade. 1 is Forever's.", cost = NO_COST },
 				-- Zeppelin F-223A: the two costliest effects at a fraction of the screen, upsampled by depth.
-				S{ cvar = "hdFogResolution", text = "Fog Resolution", minValue = 0, maxValue = 2, valueStep = 1, names = EFFECT_RES, vulkan = true, bench = true,
-				   info = "Volumetric Fog worked out at full, half or a quarter of the screen's resolution, then scaled up along the depth of the scene so tree and roof edges stay sharp. Half looks the same in most places.",
-				   cost = "Full about 2.9 ms GPU per frame at 4K; Half about a quarter of that." },
+				S{ cvar = "hdFogResolution", parent = "hdFog", text = "Fog Quality", minValue = 0, maxValue = 2, valueStep = 1, names = QUALITY_3, invert = true, vulkan = true, bench = true,
+				   info = "The resolution Volumetric Fog is worked out at: 3 is the screen's full resolution, 2 half, 1 a quarter, then scaled up along the depth of the scene so tree and roof edges stay sharp. The light shafts are drawn at full resolution at every setting.",
+				   cost = "3 about 2.9 ms GPU per frame at 4K; 2 about a quarter of that." },
+				-- Zeppelin I-440: the fog's own settings above, the shafts' below (user, 2026-11-13)
+				C{ cvar = "hdFogShadow", scene = "sun", text = "Light Shafts", sub = true, parent = "hdFog",
+				   tooltip = "Beams of light through trees and windows. Off, the fog keeps the same look (shaded under trees, lit in the open) without the beams (Vulkan; on D3D9 off still draws the beams). Needs Sun Shadows." },
+				S{ cvar = "hdFogShaftSamples", parent = "hdFogShadow", text = "Light Shaft Quality", minValue = 1, maxValue = 8, valueStep = 1, vulkan = true,
+				   tooltip = "Sun tests per fog step for the light shafts. Higher is less grainy.", cost = "the fog costs about 1.2x at 2, 1.7x at 4 and 2.6x at 8, against 1." },
+				S{ cvar = "hdFogSoftRadius", parent = "hdFog", offWhen = "hdFogShadow", text = "Shade Softness", minValue = 2, maxValue = 24, valueStep = 1, vulkan = true,
+				   tooltip = "Only with Light Shafts off: how many yards the shade of trees and roofs is softened over in the fog. Lower keeps more of the canopy's shape, higher is smoother.", cost = NO_COST },
 			},
 			{
 				S{ cvar = "weatherDensity", scene = "weather", text = "WEATHER_DETAIL", minValue = 0, maxValue = 3, valueStep = 1,
@@ -708,6 +712,15 @@ local function AddSlider (panel, entry, x, y)
 	end
 	if ( entry.setup ) then
 		entry.setup(slider);
+	elseif ( entry.invert ) then
+		-- Zeppelin I-440: the slider runs against the CVar (as BaseMipSetup): right = the CVar's lowest value.
+		slider.SetValue = function (self, value)
+			self:SetDisplayValue(value);
+			BlizzardOptionsPanel_SetCVarSafe(self.cvar, entry.maxValue - value + entry.minValue);
+		end
+		slider.GetCurrentValue = function (self)
+			return entry.minValue - BlizzardOptionsPanel_GetCVarSafe(self.cvar) + entry.maxValue;
+		end
 	end
 	slider:SetScript("OnValueChanged", Slider_OnValueChanged);
 	panel.options[entry.cvar or entry.label] = entry;
@@ -746,7 +759,7 @@ local function BuildControls (panel)
 	local def = panel.zepDef;
 	-- Setting up the sliders runs their OnValueChanged while the page is visible, which would light up Apply.
 	local applyWasEnabled = VideoOptionsFrameApply:IsEnabled() == 1 or VideoOptionsFrameApply:IsEnabled() == true;
-	local byKey, greyed, valueDeps = {}, {}, {};
+	local byKey, greyed, valueDeps, offDeps = {}, {}, {}, {};
 	for column, entries in ipairs(def.columns) do
 		local x, y = COLUMN_X[column], -10 - (def.topSpace or 0);
 		-- The running renderer's controls first, then the other renderer's greyed out at the foot of the column, so a
@@ -786,6 +799,9 @@ local function BuildControls (panel)
 				elseif ( parent ) then
 					BlizzardOptionsPanel_SetupDependentControl(byKey[parent], control);
 				end
+				if ( entry.offWhen ) then
+					tinsert(offDeps, { control = control, parent = parent, off = entry.offWhen });
+				end
 				HookExplain(panel, control, entry);
 			end
 		end
@@ -809,6 +825,25 @@ local function BuildControls (panel)
 		end
 	end
 
+	-- Zeppelin I-440: a slider that only counts while a check box is off (Shade Softness: Light Shafts off) is greyed
+	-- while that box is ticked, or its parent is not.
+	for _, dep in ipairs(offDeps) do
+		local parentCheck, offCheck = dep.parent and byKey[dep.parent], byKey[dep.off];
+		if ( offCheck ) then
+			local function Follow ()
+				if ( (not parentCheck or parentCheck:GetChecked()) and not offCheck:GetChecked() ) then
+					BlizzardOptionsPanel_Slider_Enable(dep.control);
+				else
+					BlizzardOptionsPanel_Slider_Disable(dep.control);
+				end
+			end
+			offCheck:HookScript("OnClick", Follow);
+			if ( parentCheck ) then parentCheck:HookScript("OnClick", Follow); end
+			panel:HookScript("OnShow", Follow);
+			dep.control.zepFollow = Follow;
+		end
+	end
+
 	-- The same set-up the stock panels get on PLAYER_ENTERING_WORLD (labels, tooltips, ranges, values).
 	BlizzardOptionsPanel_OnEvent(panel, "PLAYER_ENTERING_WORLD");
 	for _, control in ipairs(panel.controls) do
@@ -816,6 +851,8 @@ local function BuildControls (panel)
 		if ( entry ) then
 			if ( entry.after ) then
 				entry.after(control);
+			elseif ( entry.invert ) then
+				control.defaultValue = entry.maxValue - (tonumber(GetCVarDefault(entry.cvar)) or entry.maxValue) + entry.minValue;
 			end
 			local minValue, maxValue = control:GetMinMaxValues();
 			_G[control:GetName().."Low"]:SetText(entry.ends and entry.ends[1] or FormatValue(entry, minValue));
@@ -1050,6 +1087,7 @@ local function BenchCandidates ()
 						local continuous = e.kind == CONTROLTYPE_SLIDER and not e.names and (e.decimals or e.valueStep < 1);
 						if ( e.kind == CONTROLTYPE_SLIDER ) then
 							low, high = e.minValue, e.maxValue;
+							if ( e.invert ) then low, high = high, low; end -- from quality 1 up
 						end
 						local skip = e.scene and SceneSkip(e.scene);
 						if ( skip ) then
@@ -1069,6 +1107,7 @@ local function BenchValueName (e, value)
 	if ( e.kind == CONTROLTYPE_CHECKBOX ) then
 		return value == 0 and "Off" or "On";
 	end
+	if ( e.invert ) then value = e.maxValue - value + e.minValue; end
 	return FormatValue(e, value);
 end
 
