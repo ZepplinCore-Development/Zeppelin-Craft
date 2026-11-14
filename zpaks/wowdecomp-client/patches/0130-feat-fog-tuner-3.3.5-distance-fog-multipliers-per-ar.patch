@@ -1,0 +1,171 @@
+From 2b1d682cf4fe9ba7d2b74fe8423efdbb3afc744b Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Sat, 14 Nov 2026 14:14:22 +0000
+Subject: [PATCH] feat: fog tuner - 3.3.5 distance fog multipliers per area
+ (I-440)
+
+- FogTune gains end / start (rows D light end start); DayNight::UpdateFog applies the camera area's, eased
+- ZepFogTuneArea also returns the data's fog end, start share and the far clip; ZepFogDistance(light [, end, start])
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJVM3Qytax1QGMRh6Nz
+---
+ WoW/Source/Ui/GameUI_Scripts.cpp        | 20 +++++++++++++++-
+ WoW/Source/WorldClient/DayNight.cpp     |  9 ++++---
+ WoW/Source/WorldClient/HD/HdForever.cpp | 32 +++++++++++++++++++++++--
+ WoW/Source/WorldClient/HD/HdForever.h   |  9 ++++++-
+ 4 files changed, 63 insertions(+), 7 deletions(-)
+
+diff --git a/WoW/Source/Ui/GameUI_Scripts.cpp b/WoW/Source/Ui/GameUI_Scripts.cpp
+index c68f43b2..1bd0a83b 100644
+--- a/WoW/Source/Ui/GameUI_Scripts.cpp
++++ b/WoW/Source/Ui/GameUI_Scripts.cpp
+@@ -6044,7 +6044,24 @@ static int32_t Script_ZepFogTuneArea(lua_State* L) {
+         for (float c : l.emissive) lua_pushnumber(L, c);
+         for (float c : l.diffuse) lua_pushnumber(L, c);
+     }
+-    return 38;
++    // 39..41: the 3.3.5 distance fog now, untuned (fog end in yards, fog start as a share of it) and the far clip
++    lua_pushnumber(L, HD::g_fogTuneDataEnd); lua_pushnumber(L, HD::g_fogTuneDataStart); lua_pushnumber(L, HD::g_fogTuneFarClip);
++    return 41;
++}
++// ZepFogDistance(light [, end, start]) -> the light's distance fog multipliers (fog end, fog start share); sets them with values
++static int32_t Script_ZepFogDistance(lua_State* L) {
++    if (!lua_isnumber(L, 1)) { luaL_error(L, "Usage: ZepFogDistance(light [, end, start])"); return 0; }
++    const int32_t light = static_cast<int32_t>(lua_tonumber(L, 1));
++    HD::FogTune t;
++    HD::FogTuneGet(light, &t, nullptr);
++    if (lua_isnumber(L, 2)) {
++        t.end = static_cast<float>(lua_tonumber(L, 2));
++        if (lua_isnumber(L, 3)) t.start = static_cast<float>(lua_tonumber(L, 3));
++        HD::FogTuneSet(light, t);
++        HD::FogTuneGet(light, &t, nullptr);
++    }
++    lua_pushnumber(L, t.end); lua_pushnumber(L, t.start);
++    return 2;
+ }
+ static int32_t Script_ZepFogTune(lua_State* L) {
+     if (!lua_isnumber(L, 1) || !lua_isnumber(L, 2)) {
+@@ -6507,6 +6524,7 @@ static FrameScript_Method s_ScriptFunctions[] = {
+     { "ZepFogTuneArea", &Script_ZepFogTuneArea }, // Not in the original (I-440)
+     { "ZepFogTune", &Script_ZepFogTune },
+     { "ZepFogTuneReset", &Script_ZepFogTuneReset },
++    { "ZepFogDistance", &Script_ZepFogDistance },
+     { "ZepNativeTooltips", &Script_ZepNativeTooltips }, // Not in the original (F-227): lets the ZepTooltips addon go dormant
+     { "GetRaidDifficulty", &Script_GetRaidDifficulty },
+     { "SetRaidDifficulty", &Script_SetRaidDifficulty },
+diff --git a/WoW/Source/WorldClient/DayNight.cpp b/WoW/Source/WorldClient/DayNight.cpp
+index 4d0571fc..d7e268ea 100644
+--- a/WoW/Source/WorldClient/DayNight.cpp
++++ b/WoW/Source/WorldClient/DayNight.cpp
+@@ -2152,13 +2152,16 @@ void DayNight::UpdateFog() {
+         info.m_fog.m_start = end * s_overrideFogStart;
+         info.m_fog.m_density = s_overrideFogRate;
+     } else {
+-        if (info.m_bands.m_fogEnd < end) {
+-            end = info.m_bands.m_fogEnd;
++        // Zeppelin I-440: the fog tuner's distance fog multipliers for the area the camera is in
++        float tunedEnd = info.m_bands.m_fogEnd, tunedStart = info.m_bands.m_fogStartMul;
++        HD::FogTuneDistance(tunedEnd, tunedStart, info.m_farClip);
++        if (tunedEnd < end) {
++            end = tunedEnd;
+         }
+ 
+         info.m_fog.m_end = end;
+         info.m_fog.m_color = info.m_bands.m_skyColors[5];
+-        info.m_fog.m_start = end * info.m_bands.m_fogStartMul;
++        info.m_fog.m_start = end * tunedStart;
+         info.m_fog.m_density = info.m_bands.m_fogRate;
+     }
+ 
+diff --git a/WoW/Source/WorldClient/HD/HdForever.cpp b/WoW/Source/WorldClient/HD/HdForever.cpp
+index 62ffbad6..c871cd34 100644
+--- a/WoW/Source/WorldClient/HD/HdForever.cpp
++++ b/WoW/Source/WorldClient/HD/HdForever.cpp
+@@ -61,9 +61,17 @@ namespace {
+             if (end == std::string::npos) end = text.size();
+             std::string row = text.substr(pos, end - pos);
+             pos = end + 1;
+-            if (row.empty() || row[0] != 'T') continue;
++            if (row.empty() || (row[0] != 'T' && row[0] != 'D')) continue;
+             const char* c = row.c_str() + 1; char* p = nullptr;
+             int32_t light = strtol(c, &p, 10);
++            if (row[0] == 'D') {
++                if (light <= 0) continue;
++                char* q = p; float end = strtof(p, &q); if (q == p) continue;
++                p = q; float start = strtof(p, &q); if (q == p) continue;
++                HD::FogTune& t = table[light];
++                t.end = FogTuneClamp(end); t.start = FogTuneClamp(start);
++                continue;
++            }
+             int32_t layer = strtol(p, &p, 10);
+             if (light <= 0 || layer < 0 || layer > 2 || (*p != ' ' && *p != '\t')) continue; // (the first format had no layer)
+             HD::FogTune& t = table[light];
+@@ -514,9 +522,10 @@ static void FogTuneWrite() {
+     std::vector<int32_t> ids;
+     for (auto& e : s_fogTuneUser) ids.push_back(e.first);
+     std::sort(ids.begin(), ids.end());
+-    std::fprintf(f, "# T light layer density sun glow\r\n");
++    std::fprintf(f, "# T light layer density sun glow\r\n# D light end start (3.3.5 distance fog)\r\n");
+     for (int32_t id : ids) {
+         const HD::FogTune& t = s_fogTuneUser[id];
++        if (t.end != 1.0f || t.start != 1.0f) std::fprintf(f, "D %d %.2f %.2f\r\n", id, t.end, t.start);
+         for (int32_t l = 0; l < 3; l++) {
+             if (t.v[l][0] == 1.0f && t.v[l][1] == 1.0f && t.v[l][2] == 1.0f) continue;
+             std::fprintf(f, "T %d %d %.2f %.2f %.2f\r\n", id, l, t.v[l][0], t.v[l][1], t.v[l][2]);
+@@ -529,6 +538,7 @@ void HD::FogTuneSet(int32_t light, const FogTune& tune) {
+     if (light <= 0) return;
+     FogTune t = tune;
+     for (auto& layer : t.v) for (float& v : layer) v = FogTuneClamp(v);
++    t.end = FogTuneClamp(t.end); t.start = FogTuneClamp(t.start);
+     s_fogTuneUser[light] = t;
+     FogTuneWrite();
+ }
+@@ -538,6 +548,24 @@ void HD::FogTuneReset(int32_t light) {
+     else if (s_fogTuneUser.erase(light)) FogTuneWrite();
+ }
+ 
++float HD::g_fogTuneDataEnd = 0.0f, HD::g_fogTuneDataStart = 0.0f, HD::g_fogTuneFarClip = 0.0f;
++
++void HD::FogTuneDistance(float& end, float& startMul, float farClip) {
++    g_fogTuneFarClip = farClip;
++    static float easedEnd = 1.0f, easedStart = 1.0f;
++    g_fogTuneDataEnd = end; g_fogTuneDataStart = startMul;
++    FogTune t;
++    if (g_fogTuneArea) FogTuneGet(g_fogTuneArea, &t, nullptr);
++    easedEnd += (t.end - easedEnd) * 0.08f;
++    easedStart += (t.start - easedStart) * 0.08f;
++    if (fabsf(easedEnd - t.end) < 0.002f) easedEnd = t.end;
++    if (fabsf(easedStart - t.start) < 0.002f) easedStart = t.start;
++    end *= easedEnd;
++    if (end < 10.0f) end = 10.0f;
++    startMul *= easedStart;
++    if (startMul > 0.98f) startMul = 0.98f;
++}
++
+ HD::ForeverFog HD::g_fogTuneBase = {};
+ int32_t HD::g_fogTuneBaseLight = 0;
+ 
+diff --git a/WoW/Source/WorldClient/HD/HdForever.h b/WoW/Source/WorldClient/HD/HdForever.h
+index 7db4da69..58ab2ba4 100644
+--- a/WoW/Source/WorldClient/HD/HdForever.h
++++ b/WoW/Source/WorldClient/HD/HdForever.h
+@@ -99,7 +99,14 @@ namespace HD {
+     // (forever_data\hd_forever_fog_tune.txt, rows "T light layer density sun glow") and the player's (the ZepFogTuner
+     // addon through ZepFogTune), which replaces the shipped rows for its light. The player's table is read from
+     // ZepFogTune.txt in the game folder at start and rewritten there on every change, in the same row format.
+-    struct FogTune { float v[3][3] = {{1.0f, 1.0f, 1.0f}, {1.0f, 1.0f, 1.0f}, {1.0f, 1.0f, 1.0f}}; };
++    // end / start: the 3.3.5 distance fog every surface is drawn with (Light.dbc fog end and fog start share), as
++    // multipliers too; rows "D light end start" in the same two files. Applied to the blended fog of where the
++    // camera is, by the area light that counts most there (g_fogTuneArea), eased over about a second.
++    struct FogTune { float v[3][3] = {{1.0f, 1.0f, 1.0f}, {1.0f, 1.0f, 1.0f}, {1.0f, 1.0f, 1.0f}}; float end = 1.0f, start = 1.0f; };
++    // DayNight::UpdateFog: the data's fog end (yards) and start share in, the tuned ones out
++    void FogTuneDistance(float& end, float& startMul, float farClip);
++    // what FogTuneDistance was last given (the data's values now) and the far clip, for the tuner
++    extern float g_fogTuneDataEnd, g_fogTuneDataStart, g_fogTuneFarClip;
+     bool FogTuneGet(int32_t light, FogTune* out, bool* user);
+     void FogTuneSet(int32_t light, const FogTune& tune);
+     void FogTuneReset(int32_t light); // 0 = every light
+-- 
+2.34.1
+

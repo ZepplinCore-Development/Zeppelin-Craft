@@ -1,15 +1,18 @@
 -- Zeppelin I-440: fog tuner. Shows the fog data driving the area the camera is in (ZepFogTuneArea: the light, its fog
--- setting and each layer's values at the current time) and scales each layer's density, sunlight and glow
+-- setting and each layer's values at the current time) and scales each layer's density and sunlight and the 3.3.5 distance fog
 -- (ZepFogTune). The client keeps the scales per light and rewrites ZepFogTune.txt in the game folder on every change.
 local PARAMS = {
     { "Density",  "How thick this layer is. Data value x 0.01 = fog per yard." },
     { "Sunlight", "How much sun this layer scatters (the data's sun intensity)." },
-    { "Glow",     "The layer's own colour, lit and in shade." },
+}
+local DIST = {
+    { "Fog distance",   "Where the 3.3.5 distance fog is complete (the data's fog end). Never beyond the far clip." },
+    { "Clear distance", "Where that fog starts, as a share of the fog distance." },
 }
 local MAXV, LAYERS, PER = 4, 3, 12
 
 local f = CreateFrame("Frame", "ZepFogTunerFrame", UIParent)
-f:SetWidth(330); f:SetHeight(656)
+f:SetWidth(330); f:SetHeight(672)
 f:SetPoint("RIGHT", -40, 0)
 f:SetBackdrop({ bgFile = "Interface\\DialogFrame\\UI-DialogBox-Background", edgeFile = "Interface\\DialogFrame\\UI-DialogBox-Border",
     tile = true, tileSize = 32, edgeSize = 24, insets = { left = 6, right = 6, top = 6, bottom = 6 } })
@@ -28,6 +31,7 @@ local close = CreateFrame("Button", nil, f, "UIPanelCloseButton"); close:SetPoin
 local current, loading = 0, false
 local state = {}       -- what ZepFogTuneArea returned last
 local blocks = {}      -- per layer: head, info, swatches, sliders
+local dist = {}        -- the distance fog's two sliders
 
 local function Base(layer, i)   -- the data's value behind slider i of this layer
     local o = 2 + (layer - 1) * PER
@@ -47,19 +51,59 @@ end
 local function Push(layer)
     if loading or current == 0 or not ZepFogTune then return end
     local s = blocks[layer].sliders
-    ZepFogTune(current, layer - 1, s[1]:GetValue(), s[2]:GetValue(), s[3]:GetValue())
+    ZepFogTune(current, layer - 1, s[1]:GetValue(), s[2]:GetValue())
+end
+local function DistLabel(i)
+    local s = dist[i]
+    local m = math.floor(s:GetValue() * 20 + 0.5) / 20
+    local fogEnd, start, far = state[39], state[40], state[41]
+    if not fogEnd or fogEnd <= 0 then s.label:SetText(string.format("%s  x%.2f", DIST[i][1], m)) return end
+    local m1 = math.floor(dist[1]:GetValue() * 20 + 0.5) / 20
+    local m2 = math.floor(dist[2]:GetValue() * 20 + 0.5) / 20
+    local tuned = math.max(fogEnd * m1, 10)
+    if i == 1 then
+        s.label:SetText(string.format("%s  %d yd |cff909090in data|r  ->  |cffffffff%d yd|r  (x%.2f)", DIST[i][1], math.min(fogEnd, 99999), math.min(tuned, far or tuned), m))
+    else
+        local share = math.min(start * m2, 0.98)
+        s.label:SetText(string.format("%s  %d yd |cff909090in data|r  ->  |cffffffff%d yd|r  (x%.2f)", DIST[i][1], math.min(fogEnd, far or fogEnd) * start, math.min(tuned, far or tuned) * share, m))
+    end
+end
+local function PushDist()
+    if loading or current == 0 or not ZepFogDistance then return end
+    ZepFogDistance(current, dist[1]:GetValue(), dist[2]:GetValue())
 end
 local function Load()
     loading = true
     for layer = 1, LAYERS do
         local v = { 1, 1, 1 }
         if current ~= 0 and ZepFogTune then v = { ZepFogTune(current, layer - 1) } end
-        for i = 1, 3 do blocks[layer].sliders[i]:SetValue(v[i] or 1); Label(layer, i) end
+        for i = 1, #PARAMS do blocks[layer].sliders[i]:SetValue(v[i] or 1); Label(layer, i) end
     end
+    local d = { 1, 1 }
+    if current ~= 0 and ZepFogDistance then d = { ZepFogDistance(current) } end
+    for i = 1, 2 do dist[i]:SetValue(d[i] or 1); DistLabel(i) end
     loading = false
 end
 
 local y = -74
+do
+    local head = f:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    head:SetPoint("TOPLEFT", 18, y); head:SetText("Distance fog (3.3.5)")
+    dist.info = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    dist.info:SetPoint("TOPLEFT", 18, y - 16); dist.info:SetWidth(294); dist.info:SetJustifyH("LEFT")
+    for i, p in ipairs(DIST) do
+        local s = CreateFrame("Slider", "ZepFogTunerDist" .. i, f, "OptionsSliderTemplate")
+        s:SetWidth(270); s:SetHeight(14); s:SetPoint("TOP", 0, y - 16 - i * 34)
+        s:SetMinMaxValues(0, MAXV); s:SetValueStep(0.05); s:SetValue(1)
+        _G[s:GetName() .. "Low"]:SetText(""); _G[s:GetName() .. "High"]:SetText("")
+        s.label = _G[s:GetName() .. "Text"]
+        s.label:SetFontObject(GameFontHighlightSmall)
+        s.tooltipText = p[2]
+        s:SetScript("OnValueChanged", function() DistLabel(1); DistLabel(2); PushDist() end)
+        dist[i] = s
+    end
+    y = y - 112
+end
 for layer = 1, LAYERS do
     local b = { sliders = {} }
     b.head = f:CreateFontString(nil, "OVERLAY", "GameFontNormal")
@@ -80,7 +124,7 @@ for layer = 1, LAYERS do
         b.sliders[i] = s
     end
     blocks[layer] = b
-    y = y - 176
+    y = y - 142
 end
 
 local function Button(text, x, w, fn)
@@ -109,17 +153,20 @@ local function Refresh()
     if id == 0 or not state[2] then
         area:SetText("No HD fog here (or Volumetric Fog is off)"); source:SetText("")
         for layer = 1, LAYERS do blocks[layer].info:SetText(""); blocks[layer].glow:Hide(); blocks[layer].sun:Hide() end
+        dist.info:SetText("")
         return
     end
     local zone, sub = GetRealZoneText() or "", GetSubZoneText() or ""
     area:SetText(zone .. (sub ~= "" and sub ~= zone and (", " .. sub) or ""))
     local mine = select(4, ZepFogTune(id, 0)) and "  |cff40ff40tuned by you|r" or ""
     source:SetText(string.format("Light.dbc %d  -  fog setting %d%s", id, state[2], mine))
+    dist.info:SetText(string.format("far clip %d yd", state[41] or 0))
+    DistLabel(1); DistLabel(2)
     for layer = 1, LAYERS do
         local b, o = blocks[layer], 2 + (layer - 1) * PER
         local flags = state[o + 1] or 0
         local on = flags ~= 0
-        for i = 1, 3 do
+        for i = 1, #PARAMS do
             local s = b.sliders[i]
             if on then s:Enable(); s:SetAlpha(1) else s:Disable(); s:SetAlpha(0.35) end
             Label(layer, i)
