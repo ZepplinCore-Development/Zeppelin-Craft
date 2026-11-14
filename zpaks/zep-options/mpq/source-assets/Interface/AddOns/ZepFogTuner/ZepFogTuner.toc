@@ -1,8 +1,7 @@
 ## Interface: 30300
 ## Title: Zep Fog Tuner
-## Notes: Tune the HD fog of the area you are standing in (density, sunlight, glow, light shafts, distant haze). /fogtune. I-440.
+## Notes: Shows the HD fog data of the area you are standing in, layer by layer, and lets you scale it. /fogtune. I-440.
 ## Author: Zeppelin
-## Version: 1.0
-## SavedVariables: ZepFogTunerDB
+## Version: 2.0
 
 ZepFogTuner.lua

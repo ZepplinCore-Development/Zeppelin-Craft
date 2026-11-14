@@ -1,0 +1,233 @@
+From 3ba907d4cdecece0cce37d400b8bbf88df8c046a Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Sat, 14 Nov 2026 10:37:30 +0000
+Subject: [PATCH] feat: fog tuner per layer - data values exposed to Lua,
+ player table read from and written to ZepFogTune.txt (I-440)
+
+- FogTune is now density / sun / glow per fog layer; rows T light layer density sun glow
+- ZepFogTuneArea returns the light, its fog setting and each layer's untuned values at the current time
+- ZepFogTune.txt in the game folder is read at start and rewritten on every change
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJVM3Qytax1QGMRh6Nz
+---
+ WoW/Source/Ui/GameUI_Scripts.cpp        | 38 ++++++++++-----
+ WoW/Source/WorldClient/HD/HdForever.cpp | 61 +++++++++++++++++--------
+ WoW/Source/WorldClient/HD/HdForever.h   | 17 ++++---
+ 3 files changed, 78 insertions(+), 38 deletions(-)
+
+diff --git a/WoW/Source/Ui/GameUI_Scripts.cpp b/WoW/Source/Ui/GameUI_Scripts.cpp
+index b6a2a843..c68f43b2 100644
+--- a/WoW/Source/Ui/GameUI_Scripts.cpp
++++ b/WoW/Source/Ui/GameUI_Scripts.cpp
+@@ -6026,34 +6026,48 @@ static int32_t Script_AssistUnit(lua_State* L) {
+ }
+ // Not in the original (F-227): the x64 client renders spell numbers, modifiers and the extra tooltip lines itself, so the
+ // ZepTooltips addon (F-190) checks for this function and stays out of the way when it exists.
+-// Not in the original (I-440): the fog tuner addon (ZepFogTuner). ZepFogTuneArea() -> the light whose fog counts most
+-// where the camera is (0 = none). ZepFogTune(light) -> density, sun, ambient, shafts, haze, isPlayers.
+-// ZepFogTune(light, density, sun, ambient, shafts, haze) sets the player's values. ZepFogTuneReset(light) drops them.
++// Not in the original (I-440): the fog tuner addon (ZepFogTuner).
++// ZepFogTuneArea() -> the light whose fog counts most where the camera is (0 = none), its fog setting, and per layer
++//   (3 times): flags, start, density, sun, g, topHeight, glow r, g, b, sun colour r, g, b - the data's values now, untuned.
++// ZepFogTune(light, layer) -> density, sun, glow multipliers, isPlayers.
++// ZepFogTune(light, layer, density, sun, glow) sets the player's. ZepFogTuneReset([light]) drops them (all without one).
+ static int32_t Script_ZepFogTuneArea(lua_State* L) {
+     lua_pushnumber(L, HD::g_fogTuneArea);
+-    return 1;
++    if (!HD::g_fogTuneArea || HD::g_fogTuneBaseLight != HD::g_fogTuneArea) return 1;
++    const HD::ForeverFog& fog = HD::g_fogTuneBase;
++    lua_pushnumber(L, fog.setting);
++    for (int32_t i = 0; i < 3; i++) {
++        const HD::ForeverFogLayer& l = fog.layers[i];
++        const bool on = i < fog.count && l.flags;
++        lua_pushnumber(L, on ? l.flags : 0); lua_pushnumber(L, l.start); lua_pushnumber(L, l.density);
++        lua_pushnumber(L, l.intensity); lua_pushnumber(L, l.g); lua_pushnumber(L, l.topHeight);
++        for (float c : l.emissive) lua_pushnumber(L, c);
++        for (float c : l.diffuse) lua_pushnumber(L, c);
++    }
++    return 38;
+ }
+ static int32_t Script_ZepFogTune(lua_State* L) {
+-    if (!lua_isnumber(L, 1)) {
+-        luaL_error(L, "Usage: ZepFogTune(light [, density, sun, ambient, shafts, haze])");
++    if (!lua_isnumber(L, 1) || !lua_isnumber(L, 2)) {
++        luaL_error(L, "Usage: ZepFogTune(light, layer [, density, sun, glow])");
+         return 0;
+     }
+     const int32_t light = static_cast<int32_t>(lua_tonumber(L, 1));
++    const int32_t layer = static_cast<int32_t>(lua_tonumber(L, 2));
++    if (layer < 0 || layer > 2) return 0;
+     HD::FogTune t;
+     bool user = false;
+     HD::FogTuneGet(light, &t, &user);
+-    if (lua_isnumber(L, 2)) {
+-        float* v[5] = {&t.density, &t.sun, &t.ambient, &t.shafts, &t.haze};
+-        for (int32_t i = 0; i < 5; i++) if (lua_isnumber(L, 2 + i)) *v[i] = static_cast<float>(lua_tonumber(L, 2 + i));
++    if (lua_isnumber(L, 3)) {
++        for (int32_t i = 0; i < 3; i++) if (lua_isnumber(L, 3 + i)) t.v[layer][i] = static_cast<float>(lua_tonumber(L, 3 + i));
+         HD::FogTuneSet(light, t);
+         HD::FogTuneGet(light, &t, &user);
+     }
+-    lua_pushnumber(L, t.density); lua_pushnumber(L, t.sun); lua_pushnumber(L, t.ambient); lua_pushnumber(L, t.shafts); lua_pushnumber(L, t.haze);
++    for (int32_t i = 0; i < 3; i++) lua_pushnumber(L, t.v[layer][i]);
+     lua_pushboolean(L, user ? 1 : 0);
+-    return 6;
++    return 4;
+ }
+ static int32_t Script_ZepFogTuneReset(lua_State* L) {
+-    if (lua_isnumber(L, 1)) HD::FogTuneReset(static_cast<int32_t>(lua_tonumber(L, 1)));
++    HD::FogTuneReset(lua_isnumber(L, 1) ? static_cast<int32_t>(lua_tonumber(L, 1)) : 0);
+     return 0;
+ }
+ static int32_t Script_ZepNativeTooltips(lua_State* L) {
+diff --git a/WoW/Source/WorldClient/HD/HdForever.cpp b/WoW/Source/WorldClient/HD/HdForever.cpp
+index 22a50bec..74ee1056 100644
+--- a/WoW/Source/WorldClient/HD/HdForever.cpp
++++ b/WoW/Source/WorldClient/HD/HdForever.cpp
+@@ -52,6 +52,23 @@ namespace {
+     std::unordered_map<int32_t, std::vector<FogKey>> s_fog;
+     // Zeppelin I-440: fog tuning per light, shipped and the player's (HdForever.h)
+     std::unordered_map<int32_t, HD::FogTune> s_fogTuneShipped, s_fogTuneUser;
++    float FogTuneClamp(float v) { return (v >= 0.0f && v <= 10.0f) ? v : 1.0f; }
++    void ParseFogTune(const std::string& text, std::unordered_map<int32_t, HD::FogTune>& table) {
++        size_t pos = 0;
++        while (pos < text.size()) {
++            size_t end = text.find('\n', pos);
++            if (end == std::string::npos) end = text.size();
++            std::string row = text.substr(pos, end - pos);
++            pos = end + 1;
++            if (row.empty() || row[0] != 'T') continue;
++            const char* c = row.c_str() + 1; char* p = nullptr;
++            int32_t light = strtol(c, &p, 10);
++            int32_t layer = strtol(p, &p, 10);
++            if (light <= 0 || layer < 0 || layer > 2 || (*p != ' ' && *p != '\t')) continue; // (the first format had no layer)
++            HD::FogTune& t = table[light];
++            for (int32_t i = 0; i < 3; i++) { char* q = p; float v = strtof(p, &q); if (q == p) break; p = q; t.v[layer][i] = FogTuneClamp(v); }
++        }
++    }
+ 
+     // HD: Forever colour grading (hdGrade), one LUT per time of day
+     struct GradeKey {
+@@ -179,18 +196,14 @@ namespace {
+             if (key.count < index + 1) key.count = index + 1;
+             layers++;
+         }
+-        // Zeppelin I-440: forever_data\hd_forever_fog_tune.txt: "T light density sun ambient shafts haze"
++        // Zeppelin I-440: forever_data\hd_forever_fog_tune.txt and the player's ZepFogTune.txt: "T light layer density sun glow"
+         std::string tune;
+-        if (ReadData("hd_forever_fog_tune.txt", tune)) {
+-            pos = 0;
+-            while (HD::DataFile::Gets(tune, pos, line, sizeof(line))) {
+-                if (line[0] != 'T') continue;
+-                char* p = line + 1;
+-                int32_t light = strtol(p, &p, 10);
+-                HD::FogTune t;
+-                t.density = strtof(p, &p); t.sun = strtof(p, &p); t.ambient = strtof(p, &p); t.shafts = strtof(p, &p); t.haze = strtof(p, &p);
+-                if (light > 0) s_fogTuneShipped[light] = t;
+-            }
++        if (ReadData("hd_forever_fog_tune.txt", tune)) ParseFogTune(tune, s_fogTuneShipped);
++        if (FILE* f = std::fopen("ZepFogTune.txt", "rb")) {
++            std::string text; char buffer[1024]; size_t n;
++            while ((n = std::fread(buffer, 1, sizeof buffer, f)) > 0) text.append(buffer, n);
++            std::fclose(f);
++            ParseFogTune(text, s_fogTuneUser);
+         }
+         return layers;
+     }
+@@ -465,17 +478,20 @@ bool HD::FogTuneGet(int32_t light, FogTune* out, bool* user) {
+ }
+ 
+ // The player's tuning, rewritten whole on every change, in the row format of
+-// forever_data\\hd_forever_fog_tune.txt so the file can be handed over as is.
++// forever_data/hd_forever_fog_tune.txt so the file can be handed over as is.
+ static void FogTuneWrite() {
+     FILE* f = std::fopen("ZepFogTune.txt", "wb");
+     if (!f) return;
+     std::vector<int32_t> ids;
+     for (auto& e : s_fogTuneUser) ids.push_back(e.first);
+     std::sort(ids.begin(), ids.end());
+-    std::fprintf(f, "# T light density sun ambient shafts haze\r\n");
++    std::fprintf(f, "# T light layer density sun glow\r\n");
+     for (int32_t id : ids) {
+         const HD::FogTune& t = s_fogTuneUser[id];
+-        std::fprintf(f, "T %d %.2f %.2f %.2f %.2f %.2f\r\n", id, t.density, t.sun, t.ambient, t.shafts, t.haze);
++        for (int32_t l = 0; l < 3; l++) {
++            if (t.v[l][0] == 1.0f && t.v[l][1] == 1.0f && t.v[l][2] == 1.0f) continue;
++            std::fprintf(f, "T %d %d %.2f %.2f %.2f\r\n", id, l, t.v[l][0], t.v[l][1], t.v[l][2]);
++        }
+     }
+     std::fclose(f);
+ }
+@@ -483,22 +499,29 @@ static void FogTuneWrite() {
+ void HD::FogTuneSet(int32_t light, const FogTune& tune) {
+     if (light <= 0) return;
+     FogTune t = tune;
+-    for (float* v : {&t.density, &t.sun, &t.ambient, &t.shafts, &t.haze}) *v = (*v >= 0.0f && *v <= 10.0f) ? *v : 1.0f;
++    for (auto& layer : t.v) for (float& v : layer) v = FogTuneClamp(v);
+     s_fogTuneUser[light] = t;
+     FogTuneWrite();
+ }
+ 
+-void HD::FogTuneReset(int32_t light) { if (s_fogTuneUser.erase(light)) FogTuneWrite(); }
++void HD::FogTuneReset(int32_t light) {
++    if (light <= 0) { if (s_fogTuneUser.empty()) return; s_fogTuneUser.clear(); FogTuneWrite(); }
++    else if (s_fogTuneUser.erase(light)) FogTuneWrite();
++}
++
++HD::ForeverFog HD::g_fogTuneBase = {};
++int32_t HD::g_fogTuneBaseLight = 0;
+ 
+ void HD::FogTuneApply(int32_t light, ForeverFog& fog) {
++    if (light == g_fogTuneArea) { g_fogTuneBase = fog; g_fogTuneBaseLight = light; }
+     FogTune t;
+     if (!FogTuneGet(light, &t, nullptr)) return;
+-    const float glow = powf(t.ambient, 1.0f / 2.2f); // the colours are gamma; the fog uses them as light
+     for (int32_t i = 0; i < 3 && i < fog.count; i++) {
+         ForeverFogLayer& l = fog.layers[i];
+         if (!l.flags) continue;
+-        l.density *= t.density * (l.start >= 500.0f ? t.haze : 1.0f);
+-        l.intensity *= t.sun * ((l.flags & 1) ? t.shafts : 1.0f);
++        const float glow = powf(t.v[i][2], 1.0f / 2.2f); // the colours are gamma; the fog uses them as light
++        l.density *= t.v[i][0];
++        l.intensity *= t.v[i][1];
+         for (int32_t c = 0; c < 3; c++) { l.emissive[c] *= glow; l.shadow[c] *= glow; }
+     }
+ }
+diff --git a/WoW/Source/WorldClient/HD/HdForever.h b/WoW/Source/WorldClient/HD/HdForever.h
+index 73c0e6f1..7db4da69 100644
+--- a/WoW/Source/WorldClient/HD/HdForever.h
++++ b/WoW/Source/WorldClient/HD/HdForever.h
+@@ -94,19 +94,22 @@ namespace HD {
+     bool ForeverGradingAt(const LightRec* light, int32_t slot, float time, int32_t* lutA, int32_t* lutB, float* t);
+ 
+     // Zeppelin I-440: fog tuning per light (Light.dbc row = one area's fog, all its times and weathers). Multipliers on
+-    // the light's Forever fog, 1 = as the data has it: density (every layer), sun (every layer's sun scatter), ambient
+-    // (the layers' own glow, lit and in shadow), shafts (the sun scatter of the layers the tree shade cuts, on top of
+-    // sun), haze (the density of the layers that start 500 yards or more away, on top of density). Two tables: the
+-    // shipped one (forever_data\hd_forever_fog_tune.txt, "T light density sun ambient shafts haze") and the player's
+-    // (the ZepFogTuner addon through ZepFogTune), which replaces the shipped row for its light.
+-    struct FogTune { float density = 1.0f, sun = 1.0f, ambient = 1.0f, shafts = 1.0f, haze = 1.0f; };
++    // each layer of the light's Forever fog, 1 = as the data has it: v[layer][0] density, [1] sun scatter (intensity),
++    // [2] glow (the layer's own colour, lit and in shadow). Two tables: the shipped one
++    // (forever_data\hd_forever_fog_tune.txt, rows "T light layer density sun glow") and the player's (the ZepFogTuner
++    // addon through ZepFogTune), which replaces the shipped rows for its light. The player's table is read from
++    // ZepFogTune.txt in the game folder at start and rewritten there on every change, in the same row format.
++    struct FogTune { float v[3][3] = {{1.0f, 1.0f, 1.0f}, {1.0f, 1.0f, 1.0f}, {1.0f, 1.0f, 1.0f}}; };
+     bool FogTuneGet(int32_t light, FogTune* out, bool* user);
+     void FogTuneSet(int32_t light, const FogTune& tune);
+-    void FogTuneReset(int32_t light);
++    void FogTuneReset(int32_t light); // 0 = every light
+     void FogTuneApply(int32_t light, ForeverFog& fog);
+     // the light whose fog counts most where the camera is (the nearest area light at half weight or more, else the
+     // zone's); 0 = no Forever fog here. Set by the fog every frame it draws.
+     extern int32_t g_fogTuneArea;
++    // that light's fog at the current time as the data has it (before tuning), and which light it is of
++    extern ForeverFog g_fogTuneBase;
++    extern int32_t g_fogTuneBaseLight;
+ }
+ 
+ #endif
+-- 
+2.34.1
+
