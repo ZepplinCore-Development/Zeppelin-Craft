@@ -1,0 +1,79 @@
+From c34fea04d5b5ddfd2974fad090323e44d1f1d8f4 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Sat, 14 Nov 2026 14:06:05 +0000
+Subject: [PATCH] fix: terrain shader swap only between world renders - no more
+ missing ground (I-440)
+
+- The compile thread finishing mid-frame paired our terrain vertex code with Blizzard's pixel code for a draw;
+  the Vulkan device refuses the pair (fog0 not written) and remembers the refusal, so that terrain never drew again
+- HD::TerrainShadersFrame latches the thread's state once per CWorld::Render
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJVM3Qytax1QGMRh6Nz
+---
+ WoW/Source/WorldClient/HD/HdTerrain.cpp | 5 ++++-
+ WoW/Source/WorldClient/HD/HdTerrain.h   | 4 ++++
+ WoW/Source/WorldClient/World.cpp        | 2 ++
+ 3 files changed, 10 insertions(+), 1 deletion(-)
+
+diff --git a/WoW/Source/WorldClient/HD/HdTerrain.cpp b/WoW/Source/WorldClient/HD/HdTerrain.cpp
+index 8f145970..8c00ef4d 100644
+--- a/WoW/Source/WorldClient/HD/HdTerrain.cpp
++++ b/WoW/Source/WorldClient/HD/HdTerrain.cpp
+@@ -628,6 +628,7 @@ void main(
+     std::vector<uint8_t> s_code[4][128];     // written by the compile thread before s_state = StateReady
+     char s_threadInfo[260] = "";             // written by the compile thread before s_state changes to Ready/Failed
+     int32_t s_shownState = -1;
++    int32_t s_frameState = 0; // Zeppelin I-440: s_state as of this world render (render thread only); 0 = StateIdle
+     int32_t s_inUse = 0;                     // shaders holding our code right now (shown in hdTerrainInfo)
+ 
+     std::map<CGxShader*, std::vector<uint8_t> > s_original; // Blizzard's code of each shader we changed
+@@ -869,10 +870,12 @@ void HD::TerrainShadersStart() {
+     std::thread(CompileAll).detach();
+ }
+ 
++void HD::TerrainShadersFrame() { s_frameState = s_state.load(); }
++
+ void HD::TerrainShader(CGxShader* shader, int32_t kind, int32_t permutation) {
+     if (!shader) return;
+     RegisterCVars();
+-    int32_t state = s_state.load();
++    int32_t state = s_frameState; // Zeppelin I-440: not s_state: see TerrainShadersFrame
+     if (state != s_shownState) ShowState(state);
+ 
+     bool want = state == StateReady && s_light && s_light->m_intValue != 0;
+diff --git a/WoW/Source/WorldClient/HD/HdTerrain.h b/WoW/Source/WorldClient/HD/HdTerrain.h
+index 902bc119..f4d21274 100644
+--- a/WoW/Source/WorldClient/HD/HdTerrain.h
++++ b/WoW/Source/WorldClient/HD/HdTerrain.h
+@@ -34,6 +34,10 @@ namespace HD {
+ 
+     // Starts compiling our terrain shaders on a background thread (once; called from CMap::Initialize).
+     void TerrainShadersStart();
++    // Zeppelin I-440: once per world render, before any terrain draw: takes the compile thread's state for this
++    // render. The thread finishing between a draw's pixel shader and its vertex shader paired our vertex code with
++    // Blizzard's pixel code; the Vulkan device refuses that pair and keeps the refusal (no terrain from then on).
++    void TerrainShadersFrame();
+ 
+     // Called where the client picks a terrain shader: gives it our code or Blizzard's, to match hdTerrainLight.
+     void TerrainShader(CGxShader* shader, int32_t kind, int32_t permutation);
+diff --git a/WoW/Source/WorldClient/World.cpp b/WoW/Source/WorldClient/World.cpp
+index 661b75ec..170a18cf 100644
+--- a/WoW/Source/WorldClient/World.cpp
++++ b/WoW/Source/WorldClient/World.cpp
+@@ -1,3 +1,4 @@
++#include "WoW/Source/WorldClient/HD/HdTerrain.h" // Zeppelin I-440
+ #include "WoW/Source/WorldClient/HD/HdFog.h" // Zeppelin I-440: g_fogShaftsDrawn
+ #include "WoW/Source/WorldClient/HD/HdCataWmoStreaming.h"
+ #include "WoW/Source/WorldClient/HD/HdCataRenderPerf.h"
+@@ -769,6 +770,7 @@ int32_t World::SceneCamLiquidStatus(float* depth) {
+ // VERIFY: ac1fbe8d auto
+ // OFFSET: 0x0077EFF0
+ void CWorld::Render(const C3Vector& cameraPos, float time) {
++    HD::TerrainShadersFrame(); // Zeppelin I-440: the terrain shader swap only between world renders
+     CWorldScene::Render(cameraPos, time);
+     CheckAndSendBotDetected();
+ }
+-- 
+2.34.1
+
