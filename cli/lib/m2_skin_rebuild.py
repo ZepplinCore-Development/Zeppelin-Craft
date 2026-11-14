@@ -8,7 +8,8 @@ downported offline (zep_downport, staged bit cleared) skips it, so it reaches th
 shader 0x8000 batches (not drawn), 0x8004+ (crash at 0x836D11) and texture-coord index -1.
 
 This is a straight port of Skin::Rebuild minus the parts that only exist at runtime:
-  - the bone-budget split (WXL runs it in-client for every model, offline files included);
+  - the bone-budget split (the client runs it for every model, offline files included). It only fires for a
+    section whose boneCount is over 75, so this rebuild must keep the true count, never clamp it to 75;
   - CombinerPatch's additive-overlay marking (effects 21/33/35 keep the 0x4011 2-texture combo).
 
 All skins of a model share the header lookups, so they are rebuilt together.
@@ -168,7 +169,11 @@ def _fix_submeshes(skin: bytearray, n_bone_combos: int, extended: bool) -> List[
             bc = max(bc, 1)
             bad.append(True)
         else:
-            cap = min(75, n_bone_combos - bci if n_bone_combos > bci else 1) or 1
+            # bound by the bone-combo table only, never by the 75-bone draw budget: the client splits a
+            # section over 75 bones itself (ZepModernM2 SplitBoneBudget runs only when boneCount > 75), and a
+            # clamp here hides the overflow, so every weight on palette slot 75+ reads a bone the draw never
+            # uploads (I-xxx gnoll2caster: hands and fingers on slots 75-128 vanished)
+            cap = (n_bone_combos - bci if n_bone_combos > bci else 1) or 1
             bc = max(1, min(bc, cap))
             binf = binf or 1
             bad.append(False)

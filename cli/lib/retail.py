@@ -29,7 +29,8 @@ LISTFILE = Path('/workspace/project/Zeppelin-Tools/Retroport/retroport_tools/Mul
 CACHE = Path('/workspace/project/logs/retail_cache')
 DOWNPORT = Path('/workspace/project/Zeppelin-Tools/Retroport/zep_downport/zep_downport')
 WAGO = 'https://wago.tools/api'
-CONVERT_VERSION = 4     # 2: WXL skin rebuild (m2_skin_rebuild); 3: classic animation aliases; 4: one-view models trimmed to skin00
+CONVERT_VERSION = 5     # 2: WXL skin rebuild (m2_skin_rebuild); 3: classic animation aliases; 4: one-view models trimmed to skin00;
+                        # 5: section boneCount no longer clamped to 75 (the client's bone-budget split needs the real count)
 _UA = {'User-Agent': 'Zeppelin-F216-model-viewer/1.0 (+curl compatible)'}
 
 
