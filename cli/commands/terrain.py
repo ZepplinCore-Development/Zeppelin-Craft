@@ -1003,3 +1003,106 @@ def terrain_height(map_id, x, y, maps_dir):
         click.echo(f"World:    ({x:.4f}, {y:.4f})")
         click.echo(f"Grid:     ({grid_x}, {grid_y})")
         click.echo(f"Height:   {height:.6f}")
+
+
+def _tsv(ok_out, what: str) -> list:
+    ok, out = ok_out
+    if not ok:
+        raise click.ClickException(f"{what} query failed: {out}")
+    lines = [l for l in (out or '').strip().split('\n') if l]
+    return [l.split('\t') for l in lines[1:]]
+
+
+@terrain.command('nodes')
+@click.option('--map', '-m', 'map_id', type=int, default=None, help='Only nodes on this map ID')
+@click.option('--guid', '-g', 'guids', type=int, multiple=True, help='Only this gameobject guid (repeatable)')
+@click.option('--entry', '-e', type=int, default=None, help='Only nodes of this gameobject entry')
+@click.option('--kind', type=click.Choice(['herb', 'ore', 'both']), default='both', show_default=True)
+@click.option('--near', type=str, default=None, help='"X Y [R]": only nodes within R yd (default 60) of X Y')
+@click.option('--classes', default='INSIDE,CLIP', show_default=True,
+              help='Classes to report: INSIDE, CLIP, FOLIAGE, COLL (comma list)')
+@click.option('--out', '-o', type=click.Path(dir_okay=False), default=None, help='Write every hit to this TSV')
+@click.option('--limit', '-l', type=int, default=40, show_default=True, help='Rows printed')
+def terrain_nodes(map_id, guids, entry, kind, near, classes, out, limit):
+    """Find herb / ore nodes placed inside ADT doodad models (I-485).
+
+    Each node is tested against the M2 doodads (MDDF) of the live ADT tiles around
+    it, resolved in client load order (enabled zpak patches, then stock MPQs):
+
+    \b
+      INSIDE  node centre enclosed by the doodad's render mesh (trunk, rock, root ring);
+              (opaque triangles only); dist = clearance to the nearest wall
+      CLIP    opaque render mesh through the node (centre within 0.25 yd herb / 0.35 yd ore)
+      FOLIAGE leaf cards (alpha-key) through the node - herb tucked in a bush; off by default
+      COLL    only the collision mesh through the node (invisible wall); off by default
+
+    INSIDE and CLIP use opaque (blend 0) triangles only: leaf cards have no volume and
+    fog / lightning / waterfall (blended) models are ignored.
+
+    WMO doodad sets and other gameobjects are not checked.
+
+    \b
+    Examples:
+        zep world terrain nodes --map 1 -o /workspace/project/logs/nodes_kalimdor.tsv
+        zep world terrain nodes --near "-2554.9 -2101.1"
+    """
+    import csv
+    import time
+    from lib.env import ASSET_LIBRARY_PATH
+    from lib.node_overlap import ClientFiles, Detector
+
+    want = {c.strip().upper() for c in classes.split(',') if c.strip()}
+    lock_types = {'herb': (2,), 'ore': (3,), 'both': (2, 3)}[kind]
+    locks = {int(r[0]): ('herb' if r[1] == '2' else 'ore') for r in _tsv(_dbc_query(
+        f"SELECT id, index_1 FROM `lock` WHERE type_1 = 2 AND index_1 IN ({','.join(map(str, lock_types))})"), 'Lock')}
+    maps = {int(r[0]): r[1].upper() for r in _tsv(_dbc_query('SELECT ID, Directory FROM map'), 'Map')}
+
+    where = [f"t.type = 3 AND t.data0 IN ({','.join(map(str, locks))})"]
+    if map_id is not None:
+        where.append(f"g.map = {map_id}")
+    if guids:
+        where.append(f"g.guid IN ({','.join(map(str, guids))})")
+    if entry is not None:
+        where.append(f"g.id = {entry}")
+    if near:
+        p = [float(v) for v in near.split()]
+        rad = p[2] if len(p) > 2 else 60.0
+        where.append(f"POW(g.position_x - ({p[0]}), 2) + POW(g.position_y - ({p[1]}), 2) <= {rad * rad}")
+    rows = _tsv(run_mysql_query(
+        "SELECT g.guid, g.id, t.name, t.data0, g.map, g.position_x, g.position_y, g.position_z "
+        "FROM gameobject g JOIN gameobject_template t ON t.entry = g.id WHERE " + ' AND '.join(where)
+        + " ORDER BY g.map, g.position_x, g.position_y"), 'gameobject')
+    click.echo(f"Checking {len(rows)} node spawn(s)...", err=True)
+
+    det = Detector(ClientFiles(ASSET_LIBRARY_PATH / 'STOCK' / 'files'), maps)
+    found, t0 = [], time.time()
+    for i, (guid, gid, name, lock, m, x, y, z) in enumerate(rows):
+        for h in det.check(int(m), float(x), float(y), float(z), locks[int(lock)]):
+            if h['class'] in want:
+                found.append({'guid': int(guid), 'entry': int(gid), 'name': name, 'kind': locks[int(lock)], 'map': int(m),
+                              'x': float(x), 'y': float(y), 'z': float(z), **h})
+        if i and i % 2000 == 0:
+            click.echo(f"  {i}/{len(rows)} ({time.time() - t0:.0f}s, {len(found)} hits)", err=True)
+
+    missing = sorted(n for n, g in det.models.items() if g is None)
+    if missing:
+        click.echo(f"  {len(missing)} doodad model(s) not found in any root (skipped)", err=True)
+    order = {'INSIDE': 0, 'CLIP': 1, 'FOLIAGE': 2, 'COLL': 3}
+    found.sort(key=lambda f: (order[f['class']], f['dist'] if f['class'] != 'INSIDE' else -f['dist']))
+    per_node = {}
+    for f in found:
+        per_node.setdefault(f['guid'], f)
+    from collections import Counter
+    c = Counter(f['class'] for f in per_node.values())
+    click.echo(f"\n{len(per_node)} node(s) hit: " + ', '.join(f"{k} {c[k]}" for k in ('INSIDE', 'CLIP', 'FOLIAGE', 'COLL') if c[k]))
+    if out:
+        cols = ['class', 'dist', 'kind', 'guid', 'entry', 'name', 'map', 'x', 'y', 'z', 'model', 'uid', 'dpos', 'tile']
+        with open(out, 'w', newline='') as fh:
+            w = csv.DictWriter(fh, cols, delimiter='\t', extrasaction='ignore')
+            w.writeheader()
+            w.writerows(found)
+        click.echo(f"wrote {len(found)} hit(s) to {out}")
+    click.echo(f"\n{'Class':<7} {'Dist':>5} {'GUID':<8} {'Name':<22} {'Map':>4} {'X':>9} {'Y':>9} {'Z':>8}  Doodad")
+    for f in list(per_node.values())[:limit]:
+        click.echo(f"{f['class']:<7} {f['dist']:>5.2f} {f['guid']:<8} {f['name'][:22]:<22} {f['map']:>4} "
+                   f"{f['x']:>9.2f} {f['y']:>9.2f} {f['z']:>8.2f}  {f['model'].split('/')[-1]} (uid {f['uid']})")
