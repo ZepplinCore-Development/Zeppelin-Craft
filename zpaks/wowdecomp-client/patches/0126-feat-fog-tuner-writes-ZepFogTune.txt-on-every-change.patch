@@ -1,0 +1,62 @@
+From d3a8a0aab598d0550b0ea96a23fcab26f0cdb084 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Sat, 14 Nov 2026 10:16:49 +0000
+Subject: [PATCH] feat: fog tuner writes ZepFogTune.txt on every change (I-440)
+
+- The player's per-area fog tuning is rewritten to ZepFogTune.txt in the
+  game folder on each set or reset, in the hd_forever_fog_tune.txt row format
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJVM3Qytax1QGMRh6Nz
+---
+ WoW/Source/WorldClient/HD/HdForever.cpp | 20 +++++++++++++++++++-
+ 1 file changed, 19 insertions(+), 1 deletion(-)
+
+diff --git a/WoW/Source/WorldClient/HD/HdForever.cpp b/WoW/Source/WorldClient/HD/HdForever.cpp
+index c05fadd0..22a50bec 100644
+--- a/WoW/Source/WorldClient/HD/HdForever.cpp
++++ b/WoW/Source/WorldClient/HD/HdForever.cpp
+@@ -1,6 +1,7 @@
+ #include "WoW/Source/WorldClient/HD/HdTime.h"
+ #include "WoW/Source/WorldClient/HD/HdDayNightMath.h"
+ #include "WoW/Source/WorldClient/HD/HdForever.h"
++#include <algorithm>
+ #include <cstdio>
+ #include <cstdlib>
+ #include <cstring>
+@@ -463,14 +464,31 @@ bool HD::FogTuneGet(int32_t light, FogTune* out, bool* user) {
+     return false;
+ }
+ 
++// The player's tuning, rewritten whole on every change, in the row format of
++// forever_data\\hd_forever_fog_tune.txt so the file can be handed over as is.
++static void FogTuneWrite() {
++    FILE* f = std::fopen("ZepFogTune.txt", "wb");
++    if (!f) return;
++    std::vector<int32_t> ids;
++    for (auto& e : s_fogTuneUser) ids.push_back(e.first);
++    std::sort(ids.begin(), ids.end());
++    std::fprintf(f, "# T light density sun ambient shafts haze\r\n");
++    for (int32_t id : ids) {
++        const HD::FogTune& t = s_fogTuneUser[id];
++        std::fprintf(f, "T %d %.2f %.2f %.2f %.2f %.2f\r\n", id, t.density, t.sun, t.ambient, t.shafts, t.haze);
++    }
++    std::fclose(f);
++}
++
+ void HD::FogTuneSet(int32_t light, const FogTune& tune) {
+     if (light <= 0) return;
+     FogTune t = tune;
+     for (float* v : {&t.density, &t.sun, &t.ambient, &t.shafts, &t.haze}) *v = (*v >= 0.0f && *v <= 10.0f) ? *v : 1.0f;
+     s_fogTuneUser[light] = t;
++    FogTuneWrite();
+ }
+ 
+-void HD::FogTuneReset(int32_t light) { s_fogTuneUser.erase(light); }
++void HD::FogTuneReset(int32_t light) { if (s_fogTuneUser.erase(light)) FogTuneWrite(); }
+ 
+ void HD::FogTuneApply(int32_t light, ForeverFog& fog) {
+     FogTune t;
+-- 
+2.34.1
+
