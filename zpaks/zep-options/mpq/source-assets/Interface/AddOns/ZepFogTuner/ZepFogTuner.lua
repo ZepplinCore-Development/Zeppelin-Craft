@@ -12,7 +12,7 @@ local DIST = {
 local MAXV, LAYERS, PER = 4, 3, 12
 
 local f = CreateFrame("Frame", "ZepFogTunerFrame", UIParent)
-f:SetWidth(330); f:SetHeight(672)
+f:SetWidth(330); f:SetHeight(762); f:SetScale(0.95)
 f:SetPoint("RIGHT", -40, 0)
 f:SetBackdrop({ bgFile = "Interface\\DialogFrame\\UI-DialogBox-Background", edgeFile = "Interface\\DialogFrame\\UI-DialogBox-Border",
     tile = true, tileSize = 32, edgeSize = 24, insets = { left = 6, right = 6, top = 6, bottom = 6 } })
@@ -64,7 +64,7 @@ local function DistLabel(i)
     if i == 1 then
         s.label:SetText(string.format("%s  %d yd |cff909090in data|r  ->  |cffffffff%d yd|r  (x%.2f)", DIST[i][1], math.min(fogEnd, 99999), math.min(tuned, far or tuned), m))
     else
-        local share = math.min(start * m2, 0.98)
+        local share = start >= 0 and math.min(start * m2, 0.98) or math.max(start / math.max(m2, 0.05), -1)
         s.label:SetText(string.format("%s  %d yd |cff909090in data|r  ->  |cffffffff%d yd|r  (x%.2f)", DIST[i][1], math.min(fogEnd, far or fogEnd) * start, math.min(tuned, far or tuned) * share, m))
     end
 end
@@ -86,6 +86,46 @@ local function Load()
 end
 
 local y = -74
+-- Preview: the HD menu's Time of Day, Weather and Weather Strength (hdTime, hdWeather, hdWeatherIntensity): this
+-- screen only, not saved with the tuning
+local WEATHER = { [-1] = "Server", [0] = "Clear", "Rain", "Snow", "Sandstorm" }
+local PREVIEW = {
+    { "hdTime", "Time of Day", -1, 23.5, 0.5, "Forces the hour on your screen. Far left follows the server.", function(v)
+        if v < 0 then return "Server" end
+        return string.format("%02d:%02d", math.floor(v), (v - math.floor(v)) * 60) end },
+    { "hdWeather", "Weather", -1, 3, 1, "Forces the weather on your screen. Far left follows the server.", function(v) return WEATHER[v] or "?" end },
+    { "hdWeatherIntensity", "Weather Strength", 0, 1, 0.05, "Strength of the forced weather.", function(v) return string.format("%d%%", v * 100 + 0.5) end },
+}
+local preview = {}
+local function LoadPreview()
+    loading = true
+    for i, p in ipairs(PREVIEW) do
+        local v = tonumber(GetCVar(p[1]))
+        if v then preview[i]:SetValue(v); preview[i]:Enable() else preview[i]:Disable() end
+    end
+    loading = false
+end
+do
+    local head = f:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    head:SetPoint("TOPLEFT", 18, y); head:SetText("Preview (your screen only)")
+    for i, p in ipairs(PREVIEW) do
+        local s = CreateFrame("Slider", "ZepFogTunerPreview" .. i, f, "OptionsSliderTemplate")
+        s:SetWidth(270); s:SetHeight(14); s:SetPoint("TOP", 0, y - i * 30)
+        s:SetMinMaxValues(p[3], p[4]); s:SetValueStep(p[5]); s:SetValue(p[3])
+        _G[s:GetName() .. "Low"]:SetText(""); _G[s:GetName() .. "High"]:SetText("")
+        s.label = _G[s:GetName() .. "Text"]
+        s.label:SetFontObject(GameFontHighlightSmall)
+        s.tooltipText = p[6]
+        s:SetScript("OnValueChanged", function(self, value)
+            value = math.floor(value / p[5] + 0.5) * p[5]
+            s.label:SetText(p[2] .. "  |cffffffff" .. p[7](value) .. "|r")
+            if not loading then SetCVar(p[1], value) end
+        end)
+        s.label:SetText(p[2])
+        preview[i] = s
+    end
+    y = y - 106
+end
 do
     local head = f:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     head:SetPoint("TOPLEFT", 18, y); head:SetText("Distance fog (3.3.5)")
@@ -93,7 +133,7 @@ do
     dist.info:SetPoint("TOPLEFT", 18, y - 16); dist.info:SetWidth(294); dist.info:SetJustifyH("LEFT")
     for i, p in ipairs(DIST) do
         local s = CreateFrame("Slider", "ZepFogTunerDist" .. i, f, "OptionsSliderTemplate")
-        s:SetWidth(270); s:SetHeight(14); s:SetPoint("TOP", 0, y - 16 - i * 34)
+        s:SetWidth(270); s:SetHeight(14); s:SetPoint("TOP", 0, y - 16 - i * 30)
         s:SetMinMaxValues(0, MAXV); s:SetValueStep(0.05); s:SetValue(1)
         _G[s:GetName() .. "Low"]:SetText(""); _G[s:GetName() .. "High"]:SetText("")
         s.label = _G[s:GetName() .. "Text"]
@@ -102,7 +142,7 @@ do
         s:SetScript("OnValueChanged", function() DistLabel(1); DistLabel(2); PushDist() end)
         dist[i] = s
     end
-    y = y - 112
+    y = y - 104
 end
 for layer = 1, LAYERS do
     local b = { sliders = {} }
@@ -114,7 +154,7 @@ for layer = 1, LAYERS do
     b.info:SetPoint("TOPLEFT", 18, y - 16); b.info:SetWidth(294); b.info:SetJustifyH("LEFT")
     for i, p in ipairs(PARAMS) do
         local s = CreateFrame("Slider", "ZepFogTunerSlider" .. layer .. i, f, "OptionsSliderTemplate")
-        s:SetWidth(270); s:SetHeight(14); s:SetPoint("TOP", 0, y - 40 - i * 34)
+        s:SetWidth(270); s:SetHeight(14); s:SetPoint("TOP", 0, y - 40 - i * 30)
         s:SetMinMaxValues(0, MAXV); s:SetValueStep(0.05); s:SetValue(1)
         _G[s:GetName() .. "Low"]:SetText(""); _G[s:GetName() .. "High"]:SetText("")
         s.label = _G[s:GetName() .. "Text"]
@@ -124,7 +164,7 @@ for layer = 1, LAYERS do
         b.sliders[i] = s
     end
     blocks[layer] = b
-    y = y - 142
+    y = y - 134
 end
 
 local function Button(text, x, w, fn)
@@ -186,7 +226,7 @@ local function Refresh()
     end
 end
 
-f:SetScript("OnShow", function() current = -1; Refresh() end)
+f:SetScript("OnShow", function() current = -1; LoadPreview(); Refresh() end)
 local elapsed = 0
 f:SetScript("OnUpdate", function(self, dt)
     elapsed = elapsed + dt

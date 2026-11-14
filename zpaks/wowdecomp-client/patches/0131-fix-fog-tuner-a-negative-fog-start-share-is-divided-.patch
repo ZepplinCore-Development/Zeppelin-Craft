@@ -1,0 +1,33 @@
+From c1f68c42e3d05edfc0bd8cbd6d1154acc32231d8 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Sat, 14 Nov 2026 14:49:35 +0000
+Subject: [PATCH] fix: fog tuner - a negative fog start share is divided by the
+ Clear distance multiplier (I-440)
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJVM3Qytax1QGMRh6Nz
+---
+ WoW/Source/WorldClient/HD/HdForever.cpp | 6 +++++-
+ 1 file changed, 5 insertions(+), 1 deletion(-)
+
+diff --git a/WoW/Source/WorldClient/HD/HdForever.cpp b/WoW/Source/WorldClient/HD/HdForever.cpp
+index c871cd34..47674bbb 100644
+--- a/WoW/Source/WorldClient/HD/HdForever.cpp
++++ b/WoW/Source/WorldClient/HD/HdForever.cpp
+@@ -562,8 +562,12 @@ void HD::FogTuneDistance(float& end, float& startMul, float farClip) {
+     if (fabsf(easedStart - t.start) < 0.002f) easedStart = t.start;
+     end *= easedEnd;
+     if (end < 10.0f) end = 10.0f;
+-    startMul *= easedStart;
++    // a negative start share (fog already begun at the camera, as rain has it) is divided, so that a larger
++    // multiplier still means "clear further out"
++    if (startMul >= 0.0f) startMul *= easedStart;
++    else startMul /= easedStart > 0.05f ? easedStart : 0.05f;
+     if (startMul > 0.98f) startMul = 0.98f;
++    if (startMul < -1.0f) startMul = -1.0f;
+ }
+ 
+ HD::ForeverFog HD::g_fogTuneBase = {};
+-- 
+2.34.1
+

@@ -2,6 +2,6 @@
 ## Title: Zep Fog Tuner
 ## Notes: Shows the HD fog data of the area you are standing in, layer by layer, and lets you scale it. /fogtune. I-440.
 ## Author: Zeppelin
-## Version: 2.1
+## Version: 2.2
 
 ZepFogTuner.lua
