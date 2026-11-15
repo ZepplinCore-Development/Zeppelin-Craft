@@ -1,5 +1,6 @@
 -- I-485: herb / ore nodes moved out of the doodad M2 that hid them
--- (zep world terrain nodes: herb INSIDE at any depth, ore INSIDE >= 1 yd; calibrated in F-219).
+-- (zep world terrain nodes: herb INSIDE at any depth, ore INSIDE >= 1 yd; calibrated in F-219),
+-- plus two CLIP nodes seen half-hidden in game: Truesilver 216491, Terocone 40373.
 -- New spot = nearest client ground clear of every doodad mesh, bush leaf card and rock ledge overhead,
 -- on the navmesh, no water / WMO / gameobject within 2.5 yd (Scripts/node_overlap/relocate.py).
 -- Position only; rotation and pool membership unchanged.
@@ -150,7 +151,11 @@ UPDATE gameobject SET position_x = -2805.7846, position_y = 2689.6422, position_
 UPDATE gameobject SET position_x = -2763.8400, position_y = 2634.7400, position_z = 71.6010 WHERE guid = 214841;
 -- Bruiseweed (map 1): was -4971.19 -1936.63 -37.80, moved 1.5 yd
 UPDATE gameobject SET position_x = -4969.6900, position_y = -1936.6300, position_z = -38.1678 WHERE guid = 215599;
+-- Truesilver Deposit (map 1): was -8376.25 -3071.58 8.40, moved 3.0 yd
+UPDATE gameobject SET position_x = -8376.0616, position_y = -3074.5741, position_z = 8.6239 WHERE guid = 216491;
 -- Mountain Silversage (map 30): was -416.67 -445.32 51.35, moved 6.0 yd
 UPDATE gameobject SET position_x = -418.5211, position_y = -439.6137, position_z = 46.3233 WHERE guid = 657767;
 -- Dreaming Glory (map 530): was 2715.81 5426.46 137.30, moved 3.0 yd
 UPDATE gameobject SET position_x = 2712.8337, position_y = 5426.8360, position_z = 137.2993 WHERE guid = 21440;
+-- Terocone (map 530): was -2468.69 5333.64 0.95, moved 4.0 yd
+UPDATE gameobject SET position_x = -2468.4997, position_y = 5329.6445, position_z = 0.6000 WHERE guid = 40373;

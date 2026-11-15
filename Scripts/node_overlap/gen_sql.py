@@ -8,7 +8,8 @@ import sys
 
 nodes = sorted(json.load(open(sys.argv[1])), key=lambda n: (n['map'], n['guid']))
 out = ["-- I-485: herb / ore nodes moved out of the doodad M2 that hid them",
-       "-- (zep world terrain nodes: herb INSIDE at any depth, ore INSIDE >= 1 yd; calibrated in F-219).",
+       "-- (zep world terrain nodes: herb INSIDE at any depth, ore INSIDE >= 1 yd; calibrated in F-219),",
+       "-- plus two CLIP nodes seen half-hidden in game: Truesilver 216491, Terocone 40373.",
        "-- New spot = nearest client ground clear of every doodad mesh, bush leaf card and rock ledge overhead,",
        "-- on the navmesh, no water / WMO / gameobject within 2.5 yd (Scripts/node_overlap/relocate.py).",
        "-- Position only; rotation and pool membership unchanged.",
