@@ -925,6 +925,37 @@ def client_shot(out, full):
     click.echo(out)
 
 
+def chat(*lines, pause=1.5):
+    """Type each line into the in-game chat box (Return, line, Return): slash commands, GM dot commands,
+    /run Lua. The client must be in world on this slot."""
+    w = _xtool('xdotool', 'search', '--name', WINDOW_NAME, check=False).stdout.split()
+    if not w:
+        raise click.ClickException('client window not found - zep client drive first')
+    _xtool('xdotool', 'windowfocus', w[0], check=False)
+    for line in lines:
+        _xtool('xdotool', 'key', '--window', w[0], 'Return')
+        time.sleep(0.7)
+        _xtool('xdotool', 'type', '--window', w[0], '--delay', '40', line)
+        time.sleep(0.3)
+        _xtool('xdotool', 'key', '--window', w[0], 'Return')
+        time.sleep(pause)
+
+
+@client.command('type')
+@click.argument('lines', nargs=-1, required=True)
+@click.option('--pause', default=1.5, show_default=True, help='seconds after each line')
+def client_type(lines, pause):
+    """Type chat lines into the in-world client, one after another.
+
+    \b
+    Examples:
+        zep client type ".gm on" ".go xyz -2548.3 -2097.5 92.7 1"
+        zep client type "/run SetView(2) CameraZoomOut(12)"
+    """
+    chat(*lines, pause=pause)
+    click.echo(f'{len(lines)} line(s) typed')
+
+
 def _login(enter_world, charselect_wait, username=None):
     user, password = _creds(username)
     geom = _window_geom()

@@ -9,6 +9,7 @@ Commands:
     zep world terrain fix      Generate SQL to fix underground spawns
 """
 
+import re
 import sys
 from pathlib import Path
 
@@ -1013,6 +1014,54 @@ def _tsv(ok_out, what: str) -> list:
     return [l.split('\t') for l in lines[1:]]
 
 
+def _node_rows(map_id=None, guids=(), entry=None, kind='both', near=None):
+    """Herb / ore node spawns matching the filters, plus the map-directory table and a Detector.
+    Rows are dicts: guid entry name kind map x y z."""
+    from lib.env import ASSET_LIBRARY_PATH
+    from lib.node_overlap import ClientFiles, Detector
+
+    lock_types = {'herb': (2,), 'ore': (3,), 'both': (2, 3)}[kind]
+    locks = {int(r[0]): ('herb' if r[1] == '2' else 'ore') for r in _tsv(_dbc_query(
+        f"SELECT id, index_1 FROM `lock` WHERE type_1 = 2 AND index_1 IN ({','.join(map(str, lock_types))})"), 'Lock')}
+    maps = {int(r[0]): r[1].upper() for r in _tsv(_dbc_query('SELECT ID, Directory FROM map'), 'Map')}
+
+    where = [f"t.type = 3 AND t.data0 IN ({','.join(map(str, locks))})"]
+    if map_id is not None:
+        where.append(f"g.map = {map_id}")
+    if guids:
+        where.append(f"g.guid IN ({','.join(map(str, guids))})")
+    if entry is not None:
+        where.append(f"g.id = {entry}")
+    if near:
+        p = [float(v) for v in near.split()]
+        rad = p[2] if len(p) > 2 else 60.0
+        where.append(f"POW(g.position_x - ({p[0]}), 2) + POW(g.position_y - ({p[1]}), 2) <= {rad * rad}")
+    rows = [{'guid': int(g), 'entry': int(e), 'name': n, 'kind': locks[int(lk)], 'map': int(m),
+             'x': float(x), 'y': float(y), 'z': float(z)}
+            for g, e, n, lk, m, x, y, z in _tsv(run_mysql_query(
+                "SELECT g.guid, g.id, t.name, t.data0, g.map, g.position_x, g.position_y, g.position_z "
+                "FROM gameobject g JOIN gameobject_template t ON t.entry = g.id WHERE " + ' AND '.join(where)
+                + " ORDER BY g.map, g.position_x, g.position_y"), 'gameobject')]
+    return rows, maps, Detector(ClientFiles(ASSET_LIBRARY_PATH / 'STOCK' / 'files'), maps)
+
+
+def _node_scan(rows, det, want=('INSIDE', 'CLIP', 'FOLIAGE', 'COLL')):
+    """Detector hits (dicts: node fields + class dist model uid dpos tile) for rows, classes in want."""
+    import time
+    click.echo(f"Checking {len(rows)} node spawn(s)...", err=True)
+    found, t0 = [], time.time()
+    for i, r in enumerate(rows):
+        for h in det.check(r['map'], r['x'], r['y'], r['z'], r['kind']):
+            if h['class'] in want:
+                found.append({**r, **h})
+        if i and i % 2000 == 0:
+            click.echo(f"  {i}/{len(rows)} ({time.time() - t0:.0f}s, {len(found)} hits)", err=True)
+    missing = sorted(n for n, g in det.models.items() if g is None)
+    if missing:
+        click.echo(f"  {len(missing)} doodad model(s) not found in any root (skipped)", err=True)
+    return found
+
+
 @terrain.command('nodes')
 @click.option('--map', '-m', 'map_id', type=int, default=None, help='Only nodes on this map ID')
 @click.option('--guid', '-g', 'guids', type=int, multiple=True, help='Only this gameobject guid (repeatable)')
@@ -1047,46 +1096,9 @@ def terrain_nodes(map_id, guids, entry, kind, near, classes, out, limit):
         zep world terrain nodes --near "-2554.9 -2101.1"
     """
     import csv
-    import time
-    from lib.env import ASSET_LIBRARY_PATH
-    from lib.node_overlap import ClientFiles, Detector
-
     want = {c.strip().upper() for c in classes.split(',') if c.strip()}
-    lock_types = {'herb': (2,), 'ore': (3,), 'both': (2, 3)}[kind]
-    locks = {int(r[0]): ('herb' if r[1] == '2' else 'ore') for r in _tsv(_dbc_query(
-        f"SELECT id, index_1 FROM `lock` WHERE type_1 = 2 AND index_1 IN ({','.join(map(str, lock_types))})"), 'Lock')}
-    maps = {int(r[0]): r[1].upper() for r in _tsv(_dbc_query('SELECT ID, Directory FROM map'), 'Map')}
-
-    where = [f"t.type = 3 AND t.data0 IN ({','.join(map(str, locks))})"]
-    if map_id is not None:
-        where.append(f"g.map = {map_id}")
-    if guids:
-        where.append(f"g.guid IN ({','.join(map(str, guids))})")
-    if entry is not None:
-        where.append(f"g.id = {entry}")
-    if near:
-        p = [float(v) for v in near.split()]
-        rad = p[2] if len(p) > 2 else 60.0
-        where.append(f"POW(g.position_x - ({p[0]}), 2) + POW(g.position_y - ({p[1]}), 2) <= {rad * rad}")
-    rows = _tsv(run_mysql_query(
-        "SELECT g.guid, g.id, t.name, t.data0, g.map, g.position_x, g.position_y, g.position_z "
-        "FROM gameobject g JOIN gameobject_template t ON t.entry = g.id WHERE " + ' AND '.join(where)
-        + " ORDER BY g.map, g.position_x, g.position_y"), 'gameobject')
-    click.echo(f"Checking {len(rows)} node spawn(s)...", err=True)
-
-    det = Detector(ClientFiles(ASSET_LIBRARY_PATH / 'STOCK' / 'files'), maps)
-    found, t0 = [], time.time()
-    for i, (guid, gid, name, lock, m, x, y, z) in enumerate(rows):
-        for h in det.check(int(m), float(x), float(y), float(z), locks[int(lock)]):
-            if h['class'] in want:
-                found.append({'guid': int(guid), 'entry': int(gid), 'name': name, 'kind': locks[int(lock)], 'map': int(m),
-                              'x': float(x), 'y': float(y), 'z': float(z), **h})
-        if i and i % 2000 == 0:
-            click.echo(f"  {i}/{len(rows)} ({time.time() - t0:.0f}s, {len(found)} hits)", err=True)
-
-    missing = sorted(n for n, g in det.models.items() if g is None)
-    if missing:
-        click.echo(f"  {len(missing)} doodad model(s) not found in any root (skipped)", err=True)
+    rows, _maps, det = _node_rows(map_id, guids, entry, kind, near)
+    found = _node_scan(rows, det, want)
     order = {'INSIDE': 0, 'CLIP': 1, 'FOLIAGE': 2, 'COLL': 3}
     found.sort(key=lambda f: (order[f['class']], f['dist'] if f['class'] != 'INSIDE' else -f['dist']))
     per_node = {}
@@ -1106,3 +1118,219 @@ def terrain_nodes(map_id, guids, entry, kind, near, classes, out, limit):
     for f in list(per_node.values())[:limit]:
         click.echo(f"{f['class']:<7} {f['dist']:>5.2f} {f['guid']:<8} {f['name'][:22]:<22} {f['map']:>4} "
                    f"{f['x']:>9.2f} {f['y']:>9.2f} {f['z']:>8.2f}  {f['model'].split('/')[-1]} (uid {f['uid']})")
+
+
+_NODE_SQL_ZPAK = Path(__file__).parent.parent.parent / 'zpaks' / 'core-azerothcore' / 'sql'
+_NODE_UPDATE = re.compile(r'^UPDATE gameobject SET position_x = (\S+), position_y = (\S+), position_z = (\S+) '
+                          r'WHERE guid = (\d+);$')
+
+
+def _node_sql_blocks(path):
+    """{guid: (comment line, UPDATE line)} from a nodes-fix SQL file."""
+    out, prev = {}, ''
+    for line in path.read_text().splitlines() if path.exists() else []:
+        mm = _NODE_UPDATE.match(line)
+        if mm:
+            out[int(mm.group(4))] = (prev if prev.startswith('-- ') else '', line)
+        prev = line
+    return out
+
+
+def _node_sql_owners(guids, skip):
+    """{guid: [other sql files that set this gameobject's position]} across every zpak."""
+    hits = {}
+    want = set(guids)
+    for f in (Path(__file__).parent.parent.parent / 'zpaks').glob('*/sql/*.sql'):
+        if f == skip:
+            continue
+        txt = f.read_text(errors='replace')
+        if 'gameobject' not in txt or 'position_x' not in txt:
+            continue
+        for mm in re.finditer(r'UPDATE\s+`?gameobject`?\s+SET[^;]*position_x[^;]*WHERE\s+`?guid`?\s*=\s*(\d+)', txt, re.I):
+            g = int(mm.group(1))
+            if g in want:
+                hits.setdefault(g, []).append(f.name)
+    return hits
+
+
+@terrain.command('nodes-fix')
+@click.option('--map', '-m', 'map_id', type=int, default=None, help='Only nodes on this map ID')
+@click.option('--guid', '-g', 'guids', type=int, multiple=True,
+              help='Move this gameobject guid even if the detector rule would not (repeatable)')
+@click.option('--entry', '-e', type=int, default=None, help='Only nodes of this gameobject entry')
+@click.option('--kind', type=click.Choice(['herb', 'ore', 'both']), default='both', show_default=True)
+@click.option('--near', type=str, default=None, help='"X Y [R]": only nodes within R yd (default 60) of X Y')
+@click.option('--issue', '-i', default=None, help='Write the SQL as zz_[ISSUE]_NAME.sql (e.g. I-485); else dry run')
+@click.option('--name', 'sql_name', default='nodes_out_of_doodads', show_default=True, help='SQL file name part')
+@click.option('--json', 'json_out', type=click.Path(dir_okay=False), default=None, help='Also write the picks as JSON')
+def terrain_nodes_fix(map_id, guids, entry, kind, near, issue, sql_name, json_out):
+    """Move herb / ore nodes hidden inside doodad models to the nearest clear spot (I-485).
+
+    Runs the `nodes` detector over the filtered spawns and moves every node the F-219-calibrated
+    rule says is hidden: a herb INSIDE a model at any depth, ore INSIDE by 1 yd or more. Guids
+    given with -g are moved whatever the detector says (e.g. a node seen half buried in game).
+
+    \b
+    A new spot must have, nearest first, out to 12 yd:
+      client ground within 2 yd of the old ground, slope <= 30 deg, no water, no new WMO,
+      no gameobject (or spot picked this run) within 2.5 yd, every doodad mesh 0.8 yd (herb) /
+      1.2 yd (ore) away, no bush leaves close, no rock ledge within 4 yd overhead, a navmesh
+      poly under it, and no detector hit there in any class.
+    Nodes with no spot retry at slope 42 / dz 4, then out to 20 yd at dz 6. Pool siblings
+    stacked on one spot move together. z keeps the old height above ground.
+
+    \b
+    The SQL holds one UPDATE per guid (position only). An existing file of the same name is
+    merged: its other guids are kept, guids moved again are replaced. Apply with
+    `zep world sql changed`; live spawns move on the next worldserver restart.
+    Check the result in game with `zep world terrain nodes-shot --sql <file> <outdir>`.
+
+    \b
+    Examples:
+        zep world terrain nodes-fix --map 1                       # dry run, Kalimdor
+        zep world terrain nodes-fix --map 530 -i I-485 --json /workspace/project/logs/picks.json
+        zep world terrain nodes-fix -g 216491 -g 40373 -i I-485
+    """
+    import json
+    from lib.node_relocate import Ground, group_stacked, relocate, should_move
+
+    rows, maps, det = _node_rows(map_id, None, entry, kind, near)
+    hits = _node_scan(rows, det)
+    move = {}
+    for h in hits:
+        if should_move(h):
+            move.setdefault(h['guid'], h)
+    if guids:
+        extra, _, _ = _node_rows(None, guids, None, 'both', None)
+        for r in extra:
+            move.setdefault(r['guid'], {**r, 'class': 'ASKED', 'dist': 0.0, 'model': ''})
+        missing = set(guids) - {r['guid'] for r in extra}
+        if missing:
+            click.echo(f"  not herb/ore node spawns, skipped: {sorted(missing)}", err=True)
+    if not move:
+        click.echo('No node needs moving.')
+        return
+    click.echo(f"{len(move)} node(s) to move", err=True)
+
+    groups = group_stacked(move.values())
+    def others_near(h, r, ids):
+        return [(float(a), float(b)) for gg, a, b in _tsv(run_mysql_query(
+            f"SELECT guid, position_x, position_y FROM gameobject WHERE map = {h['map']} AND "
+            f"position_x BETWEEN {h['x'] - r} AND {h['x'] + r} AND "
+            f"position_y BETWEEN {h['y'] - r} AND {h['y'] + r}"), 'gameobject') if int(gg) not in ids]
+
+    result = relocate(det, Ground(det.f, maps), groups, others_near,
+                      log=lambda msg: click.echo(msg, err=True))
+
+    click.echo(f"\n{'GUID':<8} {'Name':<22} {'Map':>4} {'Was':<9} {'Moved':>6} {'Tier':>4}  New x y z")
+    picks = []
+    for gi, g in enumerate(groups):
+        for h in g:
+            res = result.get(gi)
+            why = f"{h['class']} {h['dist']:.2f}" if h['class'] != 'ASKED' else 'asked'
+            if res is None:
+                click.echo(f"{h['guid']:<8} {h['name'][:22]:<22} {h['map']:>4} {why:<9}   none  no clear spot")
+                picks.append({**h, 'new': None})
+                continue
+            c, tier = res
+            click.echo(f"{h['guid']:<8} {h['name'][:22]:<22} {h['map']:>4} {why:<9} {c[3]:>5.1f}y {tier:>4}  "
+                       f"{c[0]:.2f} {c[1]:.2f} {c[2]:.2f}")
+            picks.append({**h, 'new': [round(v, 4) for v in c[:3]], 'moved': c[3], 'tier': tier})
+    placed = [p for p in picks if p['new']]
+    click.echo(f"\n{len(placed)}/{len(picks)} placed")
+    if json_out:
+        Path(json_out).write_text(json.dumps(picks, indent=1, default=str))
+        click.echo(f"wrote {json_out}")
+    if not issue:
+        click.echo('Dry run - pass --issue I-xxx to write the SQL.')
+        return
+
+    path = _NODE_SQL_ZPAK / f"zz_[{issue}]_{sql_name}.sql"
+    blocks = _node_sql_blocks(path)
+    for p in placed:
+        prev = blocks.get(p['guid'])
+        was = re.search(r'was (\S+ \S+ \S+)', prev[0]) if prev else None
+        was = was.group(1) if was else f"{p['x']:.2f} {p['y']:.2f} {p['z']:.2f}"
+        x, y, z = p['new']
+        blocks[p['guid']] = (f"-- {p['name']} (map {p['map']}): was {was}, moved {p['moved']:.1f} yd",
+                             f"UPDATE gameobject SET position_x = {x:.4f}, position_y = {y:.4f}, "
+                             f"position_z = {z:.4f} WHERE guid = {p['guid']};")
+    mapof = {}
+    for g, (cm, _) in blocks.items():
+        mm = re.search(r'\(map (\d+)\)', cm)
+        mapof[g] = int(mm.group(1)) if mm else 0
+    out = [f"-- {issue}: herb / ore nodes moved out of the doodad models that hid them",
+           "-- (zep world terrain nodes-fix: herb INSIDE at any depth, ore INSIDE >= 1 yd, plus guids seen hidden in game).",
+           "-- New spot = nearest client ground clear of every doodad mesh, bush leaf card and rock ledge overhead,",
+           "-- on the navmesh, no water / WMO / gameobject within 2.5 yd, no detector hit (cli/lib/node_relocate.py).",
+           "-- Position only; rotation and pool membership unchanged. Generated - rerun nodes-fix, do not hand-edit.",
+           ""]
+    for g in sorted(blocks, key=lambda g: (mapof[g], g)):
+        cm, up = blocks[g]
+        out += [cm, up] if cm else [up]
+    path.write_text('\n'.join(out) + '\n')
+    click.echo(f"wrote {len(blocks)} UPDATE(s) to {path}")
+    owners = _node_sql_owners([p['guid'] for p in placed], path)
+    for g, fs in sorted(owners.items()):
+        click.echo(f"  WARNING guid {g} position also set in {', '.join(fs)} - one file must own it", err=True)
+    click.echo("Apply: zep world sql changed (live spawns move on the next worldserver restart)")
+
+
+@terrain.command('nodes-shot')
+@click.argument('outdir', type=click.Path(file_okay=False))
+@click.option('--guid', '-g', 'guids', type=int, multiple=True, help='Node guid to shoot (repeatable)')
+@click.option('--sql', 'sql_file', type=click.Path(exists=True, dir_okay=False), default=None,
+              help='Shoot every guid a nodes-fix SQL file moves')
+@click.option('--dist', default=6.0, show_default=True, help='Camera stand-off from the node (yd)')
+@click.option('--slot', type=int, default=None, help='F-219 client slot (default: the one this session holds)')
+@click.option('--map-wait', default=90, show_default=True, help='Seconds to wait after a map change')
+def terrain_nodes_shot(outdir, guids, sql_file, dist, slot, map_wait):
+    """Screenshot herb / ore nodes in the F-219 client at their current DB position (I-485).
+
+    The client must already be in world on a GM account (zep client drive). Per node: .go to the
+    node, .revive / .gm on (mobs kill the character between rows), shrink the character, spawn a
+    temp copy of the node (.gobject add temp - the DB row only reaches the live spawn on the next
+    worldserver restart), then stand --dist yd off on open ground, as nearly opposite the nearest
+    doodad as possible, third-person camera ~12 yd back, and shoot OUTDIR/<guid>_<name>.png.
+    Read the PNGs yourself. Battleground maps (e.g. AV 30) cannot be reached with .go.
+
+    \b
+    Examples:
+        zep world terrain nodes-shot ~/wowtest/evidence/I-485/after -g 213471 -g 216491
+        zep world terrain nodes-shot ~/wowtest/evidence/I-485/after --sql "zpaks/core-azerothcore/sql/zz_[I-485]_nodes_out_of_doodads.sql"
+    """
+    import time
+    from commands import client as cl
+    from lib.node_relocate import Ground, pick_view
+
+    want = list(guids)
+    if sql_file:
+        want += sorted(_node_sql_blocks(Path(sql_file)))
+    if not want:
+        raise click.UsageError('give --guid or --sql')
+    rows, maps, det = _node_rows(None, want, None, 'both', None)
+    gr = Ground(det.f, maps)
+    cl._use_slot(slot if slot is not None else cl._default_slot(False))
+    Path(outdir).mkdir(parents=True, exist_ok=True)
+    cl.chat("/run for _,f in pairs({ElvUIInstallFrame,TutorialFrame,AchievementFrame}) do if f and f:IsShown() then f:Hide() end end",
+            ".gm on",
+            "/run TutorialFrame_HideAllAlerts=TutorialFrame_HideAllAlerts or function() end; SetCVar('showTutorials',0); "
+            "SetCVar('cameraDistanceMax',20); SetCVar('cameraDistanceMaxFactor',1)")
+    cur = None
+    for r in sorted(rows, key=lambda r: (r['map'], r['guid'])):
+        m, x, y, z = r['map'], r['x'], r['y'], r['z']
+        cl.chat(f".go xyz {x:.3f} {y:.3f} {z + 1:.3f} {m}")
+        time.sleep(map_wait if m != cur else 15)
+        cur = m
+        cl.chat(".revive", ".gm on", ".modify scale 0.1", "/run SetView(2) CameraZoomOut(12)")
+        cl.chat(f".gobject add temp {r['entry']}")
+        time.sleep(2)
+        vx, vy, o = pick_view(det, gr, m, x, y, z, dist)
+        cl.chat(f".go xyz {vx:.2f} {vy:.2f} {z + 1:.2f} {m} {o:.3f}")
+        time.sleep(5)
+        out = Path(outdir) / f"{r['guid']}_{re.sub(r'[^A-Za-z0-9]+', '_', r['name'])}.png"
+        cl._shot(str(out))
+        click.echo(f"{r['guid']} {r['name']} map {m} -> {out}")
+    missing = set(want) - {r['guid'] for r in rows}
+    if missing:
+        click.echo(f"not herb/ore node spawns, skipped: {sorted(missing)}", err=True)

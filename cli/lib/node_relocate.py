@@ -1,0 +1,322 @@
+"""Move gathering nodes out of the doodad models that hide them (I-485).
+
+Used by `zep world terrain nodes-fix` (pick new spots, write the SQL) and `nodes-shot` (F-219 shots).
+
+A candidate spot on rings around the node (0.5 yd steps out to maxr) is kept when:
+  - client ground (ADT triangulation, client load order) exists, slope <= maxslope, and within maxdz of
+    the old spot's ground (same level, no cliff hops)
+  - no liquid above the ground there (ADT MH2O)
+  - not inside a WMO bounding box the old spot was not already in
+  - no other gameobject spawn (or spot already picked this run) within GO_GAP yd
+  - every doodad's opaque render mesh and collision mesh is at least CLEAR[kind] yd from the node axis
+    at several heights, and nothing encloses it
+  - no bush leaf cards within LEAF_GAP[kind] yd (I-485: Briarthorn 213369 landed in a bush)
+  - no opaque mesh within ROOF yd straight overhead (I-485: Earthroot 206762 landed under a rock ledge)
+  - a navmesh polygon under it (mmap_query: horizontal gap <= 0.5, z gap <= 0.6)
+  - the node detector finds nothing there in any class (INSIDE, CLIP, FOLIAGE, COLL)
+New z = new ground + the old spot's height above its own ground, clamped to [-0.15, 0.1].
+The nearest kept spot wins; a node with none is retried with the looser TIERS.
+"""
+import math
+import struct
+import subprocess
+from pathlib import Path
+
+import numpy as np
+
+from lib.adt_placement import AdtFile, world_box_from_adt_extents
+from lib.node_overlap import TILE, _inside, _point_tri_dist
+
+TIERS = ({'maxr': 12, 'maxslope': 30, 'maxdz': 2},
+         {'maxr': 12, 'maxslope': 42, 'maxdz': 4},
+         {'maxr': 20, 'maxslope': 42, 'maxdz': 6})
+GO_GAP = 2.5
+CLEAR = {'herb': 0.8, 'ore': 1.2}
+HEIGHTS = {'herb': (0.1, 0.4, 0.8, 1.2), 'ore': (0.1, 0.6, 1.2)}
+ROOF = 4.0
+LEAF_GAP = {'herb': 1.0, 'ore': 0.6}
+MMAP = Path(__file__).parent / 'navmesh_checker' / 'mmap_query'
+MMAPS = '/workspace/project/data/mmaps'
+CHUNK = TILE / 16
+
+
+def should_move(hit):
+    """F-219 calibration (I-485): a herb inside a model at any depth is hidden; ore pokes out of a model
+    until it is 1 yd or more inside. CLIP and shallow ore INSIDE stay visible."""
+    return hit['class'] == 'INSIDE' and (hit['kind'] == 'herb' or hit['dist'] >= 1.0)
+
+
+class Ground:
+    """Client ground, WMO boxes and liquid from the ADTs in client load order."""
+
+    def __init__(self, files, dirs):
+        self.f, self.dirs, self.cache = files, dirs, {}
+
+    def adt(self, m, x, y):
+        tx, ty = int(32 - y / TILE), int(32 - x / TILE)
+        k = (m, tx, ty)
+        if k not in self.cache:
+            d = self.dirs[m]
+            p = self.f.find(f'WORLD/MAPS/{d}/{d}_{tx}_{ty}.ADT')
+            a = AdtFile(p.read_bytes()) if p else None
+            self.cache[k] = (a, self._wmos(a), self._water(a))
+        return self.cache[k]
+
+    @staticmethod
+    def _wmos(a):
+        if a is None:
+            return []
+        modf = a.first('MODF')
+        out = []
+        for k in range(len(modf) // 64 if modf else 0):
+            uid = struct.unpack_from('<I', modf, k * 64 + 4)[0]
+            ext = struct.unpack_from('<6f', modf, k * 64 + 40)
+            x0, x1, y0, y1 = world_box_from_adt_extents(ext)
+            out.append((uid, x0, x1, y0, y1, min(ext[1], ext[4]), max(ext[1], ext[4])))
+        return out
+
+    @staticmethod
+    def _water(a):
+        if a is None:
+            return []
+        mh = a.first('MH2O')
+        if not mh:
+            return []
+        out = []
+        for ci, mc in enumerate(a.mcnks()):
+            off, n, _ = struct.unpack_from('<3I', mh, ci * 12)
+            px, py = struct.unpack_from('<2f', mc, 0x68)
+            for li in range(n if off else 0):
+                _t, _f, _mn, mx, xo, yo, w, h = struct.unpack_from('<HHffBBBB', mh, off + li * 24)
+                out.append((px, py, mx, xo, yo, w, h))
+        return out
+
+    def height(self, m, x, y):
+        a = self.adt(m, x, y)[0]
+        return a._terrain_triangle(x, y)[0] if a else None
+
+    def slope(self, m, x, y, gz):
+        hx = (self.height(m, x + 0.5, y) or gz) - (self.height(m, x - 0.5, y) or gz)
+        hy = (self.height(m, x, y + 0.5) or gz) - (self.height(m, x, y - 0.5) or gz)
+        return math.degrees(math.atan(math.hypot(hx, hy)))
+
+    def wet(self, m, x, y, z):
+        step = CHUNK / 8
+        for px, py, mx, xo, yo, w, h in self.adt(m, x, y)[2]:
+            fx, fy = (px - x) / step, (py - y) / step   # fx = row (world x), fy = col (world y)
+            if yo <= fx <= yo + h and xo <= fy <= xo + w and mx > z + 0.05:
+                return True
+        return False
+
+    def wmos_at(self, m, x, y, z):
+        return {u for u, x0, x1, y0, y1, z0, z1 in self.adt(m, x, y)[1]
+                if x0 <= x <= x1 and y0 <= y <= y1 and z0 - 1 <= z <= z1}
+
+
+def _doodads_near(det, m, x, y, pad):
+    tx, ty = int(32 - y / TILE), int(32 - x / TILE)
+    seen = set()
+    for ax in (tx - 1, tx, tx + 1):
+        for ay in (ty - 1, ty, ty + 1):
+            for dd in det.tile(m, ax, ay):
+                if 'R' not in dd or dd['uid'] in seen:
+                    continue
+                dx, dy = x - dd['pos'][0], y - dd['pos'][1]
+                if dx * dx + dy * dy > (dd['reach'] + pad) ** 2:
+                    continue
+                seen.add(dd['uid'])
+                yield dd, dx, dy
+
+
+def roof(det, m, x, y, z):
+    """Distance from z + 0.5 up to the nearest opaque doodad triangle straight overhead (None = open sky)."""
+    best = None
+    up = np.array([0.0, 0.0, 1.0])
+    for dd, dx, dy in _doodads_near(det, m, x, y, 1):
+        g = det.models.get(dd['name'])
+        if g is None or g.render is None or not len(g.render):
+            continue
+        o = dd['Rinv'] @ np.array([dx, dy, z + 0.5 - dd['pos'][2]])
+        d = dd['Rinv'] @ up
+        t = g.render
+        e1, e2 = t[:, 1] - t[:, 0], t[:, 2] - t[:, 0]
+        h = np.cross(d, e2)
+        a = (e1 * h).sum(1)
+        ok = np.abs(a) > 1e-12
+        f = np.where(ok, 1 / np.where(ok, a, 1), 0)
+        s = o - t[:, 0]
+        u = f * (s * h).sum(1)
+        qq = np.cross(s, e1)
+        v = f * (qq @ d)
+        tt = f * (qq * e2).sum(1)
+        hit = ok & (u >= 0) & (v >= 0) & (u + v <= 1) & (tt > 0)
+        if hit.any():
+            hz = float(tt[hit].min()) * float(np.linalg.norm(dd['R'] @ d))
+            best = hz if best is None else min(best, hz)
+    return best
+
+
+def clearance(det, m, x, y, z, kind):
+    """(min opaque/collision distance from the node axis, enclosed?, leaf cards within LEAF_GAP?)."""
+    best, enclosed, leafy = 99.0, False, False
+    for dd, dx, dy in _doodads_near(det, m, x, y, 3):
+        g = det.models[dd['name']]
+        if g is None:
+            continue
+        for hh in HEIGHTS[kind]:
+            p = dd['Rinv'] @ np.array([dx, dy, z + hh - dd['pos'][2]])
+            for tris in (g.render, g.coll):
+                if tris is not None and len(tris):
+                    best = min(best, float(_point_tri_dist(p, tris).min()) * dd['scale'])
+            if g.render is not None and len(g.render) and _inside(p, g.render):
+                enclosed = True
+            if g.foliage is not None and len(g.foliage):
+                if float(_point_tri_dist(p, g.foliage).min()) * dd['scale'] < LEAF_GAP[kind]:
+                    leafy = True
+    return best, enclosed, leafy
+
+
+def nearest_doodad(det, m, x, y):
+    """World (x, y) of the nearest doodad origin, or None."""
+    best = None
+    for dd, dx, dy in _doodads_near(det, m, x, y, 0):
+        d2 = dx * dx + dy * dy
+        if best is None or d2 < best[0]:
+            best = (d2, dd['pos'][0], dd['pos'][1])
+    return best[1:] if best else None
+
+
+def candidates(det, gr, node, others, tier):
+    """Spots passing every check but the navmesh one, nearest first: [x, y, z, r, clear]."""
+    m, (x, y, z), kind = node['map'], node['old'], node['kind']
+    g0 = gr.height(m, x, y)
+    lift = z - g0 if g0 is not None else 0.0
+    base_wmo = gr.wmos_at(m, x, y, z)
+    rej, out, rr = node.setdefault('reject', {}), [], 1.0
+    while rr <= tier['maxr']:
+        k = max(12, int(2 * math.pi * rr / 0.75))
+        for i in range(k):
+            a = 2 * math.pi * i / k
+            cx, cy = x + rr * math.cos(a), y + rr * math.sin(a)
+            gz = gr.height(m, cx, cy)
+            why = None
+            if gz is None:
+                why = 'noground'
+            elif g0 is not None and abs(gz - g0) > tier['maxdz']:
+                why = 'dz'
+            elif gr.slope(m, cx, cy, gz) > tier['maxslope']:
+                why = 'slope'
+            elif gr.wet(m, cx, cy, gz):
+                why = 'water'
+            elif gr.wmos_at(m, cx, cy, gz) - base_wmo:
+                why = 'wmo'
+            elif any((ox - cx) ** 2 + (oy - cy) ** 2 < GO_GAP ** 2 for ox, oy in others):
+                why = 'gameobject'
+            else:
+                nz = gz + max(-0.15, min(0.1, lift))
+                best, enc, leafy = clearance(det, m, cx, cy, nz, kind)
+                if enc or best < CLEAR[kind]:
+                    why = 'doodad'
+                elif leafy:
+                    why = 'leaves'
+                else:
+                    rf = roof(det, m, cx, cy, nz)
+                    if rf is not None and rf < ROOF:
+                        why = 'roof'
+            if why:
+                rej[why] = rej.get(why, 0) + 1
+                continue
+            out.append([cx, cy, nz, rr, best])
+        rr += 0.5
+    return out
+
+
+def on_navmesh(spots):
+    """[(map, x, y, z)] -> [bool]: a navmesh poly within 0.5 yd across and 0.6 yd up/down."""
+    if not spots:
+        return []
+    inp = '\n'.join(f'{m} {x:.4f} {y:.4f} {z:.4f}' for m, x, y, z in spots) + '\nQUIT\n'
+    res = subprocess.run([str(MMAP), MMAPS], input=inp, capture_output=True, text=True, timeout=3600)
+    out = []
+    for (m, x, y, z), ln in zip(spots, res.stdout.strip().split('\n')):
+        p = ln.split()
+        out.append(len(p) > 9 and p[4] == 'ON_MESH' and math.hypot(float(p[7]) - x, float(p[8]) - y) <= 0.5
+                   and abs(float(p[9]) - z) <= 0.6)
+    return out + [False] * (len(spots) - len(out))
+
+
+def pick_view(det, gr, m, x, y, z, dist=6.0):
+    """Camera spot dist yd from the node on open ground, as nearly opposite the nearest doodad as possible.
+    Returns (vx, vy, facing)."""
+    dd = nearest_doodad(det, m, x, y)
+    away = math.atan2(y - dd[1], x - dd[0]) if dd else 0.0
+    best = None
+    for i in range(16):
+        a = 2 * math.pi * i / 16
+        vx, vy = x + dist * math.cos(a), y + dist * math.sin(a)
+        gz = gr.height(m, vx, vy)
+        if gz is None or abs(gz - z) > 2.5:
+            continue
+        clear, enc, _ = clearance(det, m, vx, vy, gz + 1.0, 'ore')
+        if enc or clear < 2.0:
+            continue
+        score = abs(math.remainder(a - away, 2 * math.pi))
+        if best is None or score < best[0]:
+            best = (score, a)
+    a = best[1] if best else away
+    vx, vy = x + dist * math.cos(a), y + dist * math.sin(a)
+    return vx, vy, math.atan2(y - vy, x - vx) % (2 * math.pi)
+
+
+def relocate(det, gr, groups, others_near, log=print):
+    """Pick a spot for each group of stacked nodes (dicts: guid map x y z kind).
+    others_near(first_node, radius, guid_set) -> [(x, y)] of gameobjects to keep GO_GAP from.
+    Returns {group index: ([x, y, z, r, clear], tier number)}; groups with no spot are absent."""
+    from collections import defaultdict
+    picked, result = [], {}
+    pending = list(range(len(groups)))
+    for ti, tier in enumerate(TIERS):
+        if not pending:
+            break
+        log(f"  tier {ti + 1} {tier}: {len(pending)} group(s)")
+        cands = {}
+        for gi in pending:
+            h = groups[gi][0]
+            others = others_near(h, tier['maxr'] + 3, {n['guid'] for n in groups[gi]})
+            others += [(p[1], p[2]) for p in picked if p[0] == h['map']]
+            node = {'map': h['map'], 'old': (h['x'], h['y'], h['z']), 'kind': h['kind']}
+            cands[gi] = candidates(det, gr, node, others, tier)
+        flat = [(gi, c) for gi, cs in cands.items() for c in cs]
+        ok = on_navmesh([(groups[gi][0]['map'], c[0], c[1], c[2]) for gi, c in flat])
+        good = defaultdict(list)
+        for (gi, c), o in zip(flat, ok):
+            if o:
+                good[gi].append(c)
+        still = []
+        for gi in pending:
+            h = groups[gi][0]
+            for c in sorted(good[gi], key=lambda c: c[3]):
+                if any(p[0] == h['map'] and (p[1] - c[0]) ** 2 + (p[2] - c[1]) ** 2 < GO_GAP ** 2 for p in picked):
+                    continue
+                if any(det.check(h['map'], c[0], c[1], c[2], n['kind']) for n in groups[gi]):
+                    continue
+                picked.append((h['map'], c[0], c[1]))
+                result[gi] = (c, ti + 1)
+                break
+            else:
+                still.append(gi)
+        pending = still
+    return result
+
+
+def group_stacked(nodes):
+    """Group nodes on one spot (pool siblings, within 0.5 yd) so they move together."""
+    groups = []
+    for h in sorted(nodes, key=lambda h: (h['map'], h['guid'])):
+        for g in groups:
+            if g[0]['map'] == h['map'] and (g[0]['x'] - h['x']) ** 2 + (g[0]['y'] - h['y']) ** 2 < 0.25:
+                g.append(h)
+                break
+        else:
+            groups.append([h])
+    return groups
