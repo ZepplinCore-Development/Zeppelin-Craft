@@ -938,7 +938,7 @@ function E:UpdateAll(ignoreInstall)
 	end
 
 	if not ignoreInstall and not E.private.install_complete then
-		E:Install()
+		E:AutoInstall() -- Zeppelin: silent first-run setup, no wizard popup (see Install.lua)
 	end
 
 	Blizzard:SetWatchFrameHeight()
@@ -1292,7 +1292,7 @@ function E:Initialize()
 	end
 
 	if not self.private.install_complete then
-		self:Install()
+		self:AutoInstall() -- Zeppelin: silent first-run setup, no wizard popup (see Install.lua)
 	end
 
 	if self:HelloKittyFixCheck() then

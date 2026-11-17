@@ -889,3 +889,14 @@ function E:Install()
 	ElvUIInstallFrame:Show()
 	NextPage()
 end
+
+-- Zeppelin: a character that has never run the installer gets ElvUI's standard CVar and
+-- chat setup applied silently and is marked installed, so no install wizard pops up on
+-- first login. The profile defaults already carry the layout, theme and auras, so those
+-- steps are not replayed. SetupCVars also sets showTutorials 0 (no Blizzard tutorial
+-- popups). The wizard is still available by hand: /ec -> Install.
+function E:AutoInstall()
+	SetupCVars(true)
+	SetupChat(true)
+	E.private.install_complete = E.version
+end

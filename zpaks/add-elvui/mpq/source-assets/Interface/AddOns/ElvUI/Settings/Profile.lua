@@ -1,6 +1,7 @@
 local E, L, V, P, G = unpack(select(2, ...)); --Import: Engine, Locales, PrivateDB, ProfileDB, GlobalDB
 
 P.gridSize = 64
+P.hideTutorial = true -- Zeppelin: no ElvUI tutorial popup on login
 P.farmSize = 340
 
 --Core
