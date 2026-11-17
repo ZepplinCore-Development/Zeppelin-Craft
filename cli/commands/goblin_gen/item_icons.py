@@ -115,6 +115,39 @@ def _cape_index(ctx):
     return idx
 
 
+def _fit_texture_components(ctx):
+    """Shrink every oversize BLP under this zpak's Item\\TextureComponents to the
+    WotLK region size by dropping its top mips (I-486). Cata ships most newer
+    components at 2x; the 3.3.5a compositor draws nothing for such a region, so the
+    worn item is invisible. Idempotent: covers files shipped by earlier runs too.
+    Returns the number of files rewritten."""
+    import sys
+    cli_dir = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+    if cli_dir not in sys.path:
+        sys.path.insert(0, cli_dir)
+    from lib.blp_ops import WOTLK_COMPONENT_SIZE, drop_top_mips
+    root = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..",
+                                         "zpaks", "zep-goblin-start", "mpq", "source-assets"))
+    fixed = 0
+    for dp, _dn, fns in os.walk(root):
+        parts = dp.replace("\\", "/").lower().split("/")
+        if "texturecomponents" not in parts:
+            continue
+        size = WOTLK_COMPONENT_SIZE.get(parts[-1])
+        if not size:
+            continue
+        for fn in fns:
+            if not fn.lower().endswith(".blp"):
+                continue
+            p = os.path.join(dp, fn)
+            data = open(p, "rb").read()
+            out = drop_top_mips(data, *size)
+            if out is not None:
+                open(p, "wb").write(out)
+                fixed += 1
+    return fixed
+
+
 def _stock_icons(ctx):
     """Lowercased icon basenames the stock 3.3.5a client carries: every icon a stock
     ItemDisplayInfo or SpellIcon row names (pristine original_dbc, deterministic)."""
@@ -240,7 +273,8 @@ def emit(ctx):
         ctx.col.put("itemdisplayinfo", wid, dict({"id": wid}, **row),
                     tier="base", owner="item_icons")
 
+    fitted = _fit_texture_components(ctx)
     return ("displayid: worn=%d (rows=%d, blps=%d) stock=%d icon=%d (rows=%d) "
-            "no-icon=%d worn-fallback=%d" % (
+            "no-icon=%d worn-fallback=%d components-fitted=%d" % (
                 worn, len(worn_ids), len(shipped), stock, minted, len(icon_ids),
-                noicon, worn_skip))
+                noicon, worn_skip, fitted))

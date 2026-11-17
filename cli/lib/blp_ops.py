@@ -381,3 +381,54 @@ OPS: Dict[str, Any] = {
     'blp.alpha_bleed': _op_alpha_bleed,
     'blp.recolour': _op_recolour,
 }
+
+
+# ---------------------------------------------------------------------------
+# Mip trimming (I-486)
+# ---------------------------------------------------------------------------
+
+# Item\TextureComponents region sizes the 3.3.5a character compositor expects
+# (256x256 body atlas). Cataclysm ships most newer components at twice this size;
+# the 3.3.5a client then draws NOTHING for that region (a tabard leaves the torso
+# bare, I-486), while a component of the right size composites normally.
+WOTLK_COMPONENT_SIZE = {
+    "armuppertexture": (128, 64), "armlowertexture": (128, 64),
+    "handtexture": (128, 32), "torsouppertexture": (128, 64),
+    "torsolowertexture": (128, 32), "leguppertexture": (128, 64),
+    "leglowertexture": (128, 64), "foottexture": (128, 32),
+}
+
+
+def drop_top_mips(data: bytes, max_w: int, max_h: int) -> Optional[bytes]:
+    """Return a BLP2 whose mip 0 is the first stored mip that fits max_w x max_h,
+    or None when the file already fits (or has no smaller mip to fall back to).
+
+    Lossless: the smaller mips are the ones the artist's file already carries;
+    only the header's size, offsets and sizes change. Palette (or the unused
+    1024-byte palette block of a DXT file) is kept byte-for-byte."""
+    if data[:4] != BLP_MAGIC:
+        raise ValueError("not a BLP2 file")
+    magic, typ, comp, ad, at, hm, w, h = struct.unpack_from('<4sIBBBBII', data, 0)
+    if w <= max_w and h <= max_h:
+        return None
+    offs = struct.unpack_from('<16I', data, 20)
+    sizes = struct.unpack_from('<16I', data, 84)
+    mips = [data[o:o + n] for o, n in zip(offs, sizes) if o and n]
+    skip = 0
+    while (w >> skip) > max_w or (h >> skip) > max_h:
+        skip += 1
+    if skip >= len(mips):
+        return None
+    keep = mips[skip:]
+    pal = data[148:148 + 1024]
+    cur = 148 + 1024
+    new_offs, new_sizes = [], []
+    for m in keep:
+        new_offs.append(cur)
+        new_sizes.append(len(m))
+        cur += len(m)
+    new_offs += [0] * (16 - len(new_offs))
+    new_sizes += [0] * (16 - len(new_sizes))
+    return (struct.pack('<4sIBBBBII', magic, typ, comp, ad, at, hm, max(1, w >> skip), max(1, h >> skip))
+            + struct.pack('<16I', *new_offs) + struct.pack('<16I', *new_sizes)
+            + pal + b''.join(keep))
