@@ -5637,6 +5637,118 @@ INSERT INTO itemdisplayinfo SET
   `item_visual` = 0,
   `particle_colour_id` = 0;
 
+DELETE FROM itemdisplayinfo WHERE id = 81340;
+INSERT INTO itemdisplayinfo SET
+  `id` = 81340,
+  `left_model` = 'helm_leather_b_06.mdx',
+  `right_model` = '',
+  `left_model_texture` = 'helm_leather_a_03defiasred',
+  `right_model_texture` = '',
+  `icon_1` = 'INV_Helmet_41',
+  `icon_2` = '',
+  `geoset_group_1` = 0,
+  `geoset_group_2` = 0,
+  `geoset_group_3` = 0,
+  `flags` = 0,
+  `spell_visual_id` = 0,
+  `group_sound_index` = 7,
+  `helmet_geoset_male` = 248,
+  `helmet_geoset_female` = 306,
+  `upper_arm_texture` = '',
+  `lower_arm_texture` = '',
+  `hands_texture` = '',
+  `upper_torso_texture` = '',
+  `lower_torso_texture` = '',
+  `upper_leg_texture` = '',
+  `lower_leg_texture` = '',
+  `foot_texture` = '',
+  `item_visual` = 0,
+  `particle_colour_id` = 0;
+
+DELETE FROM itemdisplayinfo WHERE id = 81341;
+INSERT INTO itemdisplayinfo SET
+  `id` = 81341,
+  `left_model` = '',
+  `right_model` = '',
+  `left_model_texture` = '',
+  `right_model_texture` = '',
+  `icon_1` = '',
+  `icon_2` = '',
+  `geoset_group_1` = 0,
+  `geoset_group_2` = 0,
+  `geoset_group_3` = 0,
+  `flags` = 0,
+  `spell_visual_id` = 0,
+  `group_sound_index` = 0,
+  `helmet_geoset_male` = 0,
+  `helmet_geoset_female` = 0,
+  `upper_arm_texture` = 'leather_d_03red_sleeve_au',
+  `lower_arm_texture` = 'Leather_RaidRogue_B_01Red_Bracer_AL',
+  `hands_texture` = '',
+  `upper_torso_texture` = 'leather_d_03red_chest_tu',
+  `lower_torso_texture` = 'Leather_RaidRogue_B_01Red_Chest_TL',
+  `upper_leg_texture` = '',
+  `lower_leg_texture` = '',
+  `foot_texture` = '',
+  `item_visual` = 0,
+  `particle_colour_id` = 0;
+
+DELETE FROM itemdisplayinfo WHERE id = 81342;
+INSERT INTO itemdisplayinfo SET
+  `id` = 81342,
+  `left_model` = '',
+  `right_model` = '',
+  `left_model_texture` = '',
+  `right_model_texture` = '',
+  `icon_1` = 'INV_Boots_08',
+  `icon_2` = '',
+  `geoset_group_1` = 2,
+  `geoset_group_2` = 0,
+  `geoset_group_3` = 0,
+  `flags` = 0,
+  `spell_visual_id` = 0,
+  `group_sound_index` = 7,
+  `helmet_geoset_male` = 0,
+  `helmet_geoset_female` = 0,
+  `upper_arm_texture` = '',
+  `lower_arm_texture` = '',
+  `hands_texture` = '',
+  `upper_torso_texture` = '',
+  `lower_torso_texture` = '',
+  `upper_leg_texture` = '',
+  `lower_leg_texture` = 'leather_d_03red_pant_ll',
+  `foot_texture` = 'leather_d_03red_boot_fo',
+  `item_visual` = 0,
+  `particle_colour_id` = 0;
+
+DELETE FROM itemdisplayinfo WHERE id = 95666;
+INSERT INTO itemdisplayinfo SET
+  `id` = 95666,
+  `left_model` = '',
+  `right_model` = '',
+  `left_model_texture` = 'cape_goblin_a_01',
+  `right_model_texture` = '',
+  `icon_1` = '',
+  `icon_2` = '',
+  `geoset_group_1` = 1,
+  `geoset_group_2` = 0,
+  `geoset_group_3` = 0,
+  `flags` = 0,
+  `spell_visual_id` = 0,
+  `group_sound_index` = 0,
+  `helmet_geoset_male` = 0,
+  `helmet_geoset_female` = 0,
+  `upper_arm_texture` = '',
+  `lower_arm_texture` = '',
+  `hands_texture` = '',
+  `upper_torso_texture` = '',
+  `lower_torso_texture` = '',
+  `upper_leg_texture` = '',
+  `lower_leg_texture` = '',
+  `foot_texture` = '',
+  `item_visual` = 0,
+  `particle_colour_id` = 0;
+
 DELETE FROM itemdisplayinfo WHERE id = 200100;
 INSERT INTO itemdisplayinfo SET
   `id` = 200100,
@@ -6524,6 +6636,62 @@ INSERT INTO itemdisplayinfo SET
   `id` = 201027,
   `left_model` = '',
   `right_model` = '',
+  `left_model_texture` = 'Cape_Leather_A_02Yellow',
+  `right_model_texture` = '',
+  `icon_1` = 'INV_Misc_Cape_03',
+  `icon_2` = '',
+  `geoset_group_1` = 3,
+  `geoset_group_2` = 0,
+  `geoset_group_3` = 0,
+  `flags` = 0,
+  `spell_visual_id` = 0,
+  `group_sound_index` = 7,
+  `helmet_geoset_male` = 0,
+  `helmet_geoset_female` = 0,
+  `upper_arm_texture` = '',
+  `lower_arm_texture` = '',
+  `hands_texture` = '',
+  `upper_torso_texture` = '',
+  `lower_torso_texture` = '',
+  `upper_leg_texture` = '',
+  `lower_leg_texture` = '',
+  `foot_texture` = '',
+  `item_visual` = 0,
+  `particle_colour_id` = 0;
+
+DELETE FROM itemdisplayinfo WHERE id = 201028;
+INSERT INTO itemdisplayinfo SET
+  `id` = 201028,
+  `left_model` = '',
+  `right_model` = '',
+  `left_model_texture` = 'Cape_Cloth_A_02Green',
+  `right_model_texture` = '',
+  `icon_1` = 'INV_Misc_Cape_15',
+  `icon_2` = '',
+  `geoset_group_1` = 2,
+  `geoset_group_2` = 0,
+  `geoset_group_3` = 0,
+  `flags` = 0,
+  `spell_visual_id` = 0,
+  `group_sound_index` = 7,
+  `helmet_geoset_male` = 0,
+  `helmet_geoset_female` = 0,
+  `upper_arm_texture` = '',
+  `lower_arm_texture` = '',
+  `hands_texture` = '',
+  `upper_torso_texture` = '',
+  `lower_torso_texture` = '',
+  `upper_leg_texture` = '',
+  `lower_leg_texture` = '',
+  `foot_texture` = '',
+  `item_visual` = 0,
+  `particle_colour_id` = 0;
+
+DELETE FROM itemdisplayinfo WHERE id = 201029;
+INSERT INTO itemdisplayinfo SET
+  `id` = 201029,
+  `left_model` = '',
+  `right_model` = '',
   `left_model_texture` = '',
   `right_model_texture` = '',
   `icon_1` = 'inv_boots_mail_11v2',
@@ -6547,9 +6715,37 @@ INSERT INTO itemdisplayinfo SET
   `item_visual` = 0,
   `particle_colour_id` = 0;
 
-DELETE FROM itemdisplayinfo WHERE id = 201028;
+DELETE FROM itemdisplayinfo WHERE id = 201030;
 INSERT INTO itemdisplayinfo SET
-  `id` = 201028,
+  `id` = 201030,
+  `left_model` = '',
+  `right_model` = '',
+  `left_model_texture` = 'cape_cloth_a_02sky',
+  `right_model_texture` = '',
+  `icon_1` = 'INV_Misc_Cape_11',
+  `icon_2` = '',
+  `geoset_group_1` = 3,
+  `geoset_group_2` = 0,
+  `geoset_group_3` = 0,
+  `flags` = 0,
+  `spell_visual_id` = 0,
+  `group_sound_index` = 7,
+  `helmet_geoset_male` = 0,
+  `helmet_geoset_female` = 0,
+  `upper_arm_texture` = '',
+  `lower_arm_texture` = '',
+  `hands_texture` = '',
+  `upper_torso_texture` = '',
+  `lower_torso_texture` = '',
+  `upper_leg_texture` = '',
+  `lower_leg_texture` = '',
+  `foot_texture` = '',
+  `item_visual` = 0,
+  `particle_colour_id` = 0;
+
+DELETE FROM itemdisplayinfo WHERE id = 201031;
+INSERT INTO itemdisplayinfo SET
+  `id` = 201031,
   `left_model` = '',
   `right_model` = '',
   `left_model_texture` = '',
@@ -6575,9 +6771,37 @@ INSERT INTO itemdisplayinfo SET
   `item_visual` = 0,
   `particle_colour_id` = 0;
 
-DELETE FROM itemdisplayinfo WHERE id = 201029;
+DELETE FROM itemdisplayinfo WHERE id = 201032;
 INSERT INTO itemdisplayinfo SET
-  `id` = 201029,
+  `id` = 201032,
+  `left_model` = '',
+  `right_model` = '',
+  `left_model_texture` = 'cape_cloth_a_02pink',
+  `right_model_texture` = '',
+  `icon_1` = 'INV_Misc_Cape_11',
+  `icon_2` = '',
+  `geoset_group_1` = 3,
+  `geoset_group_2` = 0,
+  `geoset_group_3` = 0,
+  `flags` = 0,
+  `spell_visual_id` = 0,
+  `group_sound_index` = 7,
+  `helmet_geoset_male` = 0,
+  `helmet_geoset_female` = 0,
+  `upper_arm_texture` = '',
+  `lower_arm_texture` = '',
+  `hands_texture` = '',
+  `upper_torso_texture` = '',
+  `lower_torso_texture` = '',
+  `upper_leg_texture` = '',
+  `lower_leg_texture` = '',
+  `foot_texture` = '',
+  `item_visual` = 0,
+  `particle_colour_id` = 0;
+
+DELETE FROM itemdisplayinfo WHERE id = 201033;
+INSERT INTO itemdisplayinfo SET
+  `id` = 201033,
   `left_model` = '',
   `right_model` = '',
   `left_model_texture` = '',
@@ -6603,9 +6827,9 @@ INSERT INTO itemdisplayinfo SET
   `item_visual` = 0,
   `particle_colour_id` = 0;
 
-DELETE FROM itemdisplayinfo WHERE id = 201030;
+DELETE FROM itemdisplayinfo WHERE id = 201034;
 INSERT INTO itemdisplayinfo SET
-  `id` = 201030,
+  `id` = 201034,
   `left_model` = '',
   `right_model` = '',
   `left_model_texture` = '',
@@ -6631,9 +6855,9 @@ INSERT INTO itemdisplayinfo SET
   `item_visual` = 0,
   `particle_colour_id` = 0;
 
-DELETE FROM itemdisplayinfo WHERE id = 201031;
+DELETE FROM itemdisplayinfo WHERE id = 201035;
 INSERT INTO itemdisplayinfo SET
-  `id` = 201031,
+  `id` = 201035,
   `left_model` = '',
   `right_model` = '',
   `left_model_texture` = '',
@@ -6659,9 +6883,9 @@ INSERT INTO itemdisplayinfo SET
   `item_visual` = 0,
   `particle_colour_id` = 0;
 
-DELETE FROM itemdisplayinfo WHERE id = 201032;
+DELETE FROM itemdisplayinfo WHERE id = 201036;
 INSERT INTO itemdisplayinfo SET
-  `id` = 201032,
+  `id` = 201036,
   `left_model` = '',
   `right_model` = '',
   `left_model_texture` = '',
@@ -6687,9 +6911,9 @@ INSERT INTO itemdisplayinfo SET
   `item_visual` = 0,
   `particle_colour_id` = 0;
 
-DELETE FROM itemdisplayinfo WHERE id = 201033;
+DELETE FROM itemdisplayinfo WHERE id = 201037;
 INSERT INTO itemdisplayinfo SET
-  `id` = 201033,
+  `id` = 201037,
   `left_model` = '',
   `right_model` = '',
   `left_model_texture` = '',
@@ -6715,9 +6939,9 @@ INSERT INTO itemdisplayinfo SET
   `item_visual` = 0,
   `particle_colour_id` = 0;
 
-DELETE FROM itemdisplayinfo WHERE id = 201034;
+DELETE FROM itemdisplayinfo WHERE id = 201038;
 INSERT INTO itemdisplayinfo SET
-  `id` = 201034,
+  `id` = 201038,
   `left_model` = '',
   `right_model` = '',
   `left_model_texture` = '',
@@ -6743,9 +6967,37 @@ INSERT INTO itemdisplayinfo SET
   `item_visual` = 0,
   `particle_colour_id` = 0;
 
-DELETE FROM itemdisplayinfo WHERE id = 201035;
+DELETE FROM itemdisplayinfo WHERE id = 201039;
 INSERT INTO itemdisplayinfo SET
-  `id` = 201035,
+  `id` = 201039,
+  `left_model` = '',
+  `right_model` = '',
+  `left_model_texture` = 'Cape_Cloth_A_02Black',
+  `right_model_texture` = '',
+  `icon_1` = 'INV_Misc_Cape_11',
+  `icon_2` = '',
+  `geoset_group_1` = 2,
+  `geoset_group_2` = 0,
+  `geoset_group_3` = 0,
+  `flags` = 0,
+  `spell_visual_id` = 0,
+  `group_sound_index` = 7,
+  `helmet_geoset_male` = 0,
+  `helmet_geoset_female` = 0,
+  `upper_arm_texture` = '',
+  `lower_arm_texture` = '',
+  `hands_texture` = '',
+  `upper_torso_texture` = '',
+  `lower_torso_texture` = '',
+  `upper_leg_texture` = '',
+  `lower_leg_texture` = '',
+  `foot_texture` = '',
+  `item_visual` = 0,
+  `particle_colour_id` = 0;
+
+DELETE FROM itemdisplayinfo WHERE id = 201040;
+INSERT INTO itemdisplayinfo SET
+  `id` = 201040,
   `left_model` = '',
   `right_model` = '',
   `left_model_texture` = '',
@@ -6771,9 +7023,37 @@ INSERT INTO itemdisplayinfo SET
   `item_visual` = 0,
   `particle_colour_id` = 0;
 
-DELETE FROM itemdisplayinfo WHERE id = 201036;
+DELETE FROM itemdisplayinfo WHERE id = 201041;
 INSERT INTO itemdisplayinfo SET
-  `id` = 201036,
+  `id` = 201041,
+  `left_model` = '',
+  `right_model` = '',
+  `left_model_texture` = 'Cape_Cloth_A_02White',
+  `right_model_texture` = '',
+  `icon_1` = 'INV_Misc_Cape_11',
+  `icon_2` = '',
+  `geoset_group_1` = 3,
+  `geoset_group_2` = 0,
+  `geoset_group_3` = 0,
+  `flags` = 0,
+  `spell_visual_id` = 0,
+  `group_sound_index` = 7,
+  `helmet_geoset_male` = 0,
+  `helmet_geoset_female` = 0,
+  `upper_arm_texture` = '',
+  `lower_arm_texture` = '',
+  `hands_texture` = '',
+  `upper_torso_texture` = '',
+  `lower_torso_texture` = '',
+  `upper_leg_texture` = '',
+  `lower_leg_texture` = '',
+  `foot_texture` = '',
+  `item_visual` = 0,
+  `particle_colour_id` = 0;
+
+DELETE FROM itemdisplayinfo WHERE id = 201042;
+INSERT INTO itemdisplayinfo SET
+  `id` = 201042,
   `left_model` = '',
   `right_model` = '',
   `left_model_texture` = '',
@@ -6799,9 +7079,9 @@ INSERT INTO itemdisplayinfo SET
   `item_visual` = 0,
   `particle_colour_id` = 0;
 
-DELETE FROM itemdisplayinfo WHERE id = 201037;
+DELETE FROM itemdisplayinfo WHERE id = 201043;
 INSERT INTO itemdisplayinfo SET
-  `id` = 201037,
+  `id` = 201043,
   `left_model` = '',
   `right_model` = '',
   `left_model_texture` = '',
@@ -6827,9 +7107,9 @@ INSERT INTO itemdisplayinfo SET
   `item_visual` = 0,
   `particle_colour_id` = 0;
 
-DELETE FROM itemdisplayinfo WHERE id = 201038;
+DELETE FROM itemdisplayinfo WHERE id = 201044;
 INSERT INTO itemdisplayinfo SET
-  `id` = 201038,
+  `id` = 201044,
   `left_model` = '',
   `right_model` = '',
   `left_model_texture` = '',
@@ -6855,9 +7135,9 @@ INSERT INTO itemdisplayinfo SET
   `item_visual` = 0,
   `particle_colour_id` = 0;
 
-DELETE FROM itemdisplayinfo WHERE id = 201039;
+DELETE FROM itemdisplayinfo WHERE id = 201045;
 INSERT INTO itemdisplayinfo SET
-  `id` = 201039,
+  `id` = 201045,
   `left_model` = '',
   `right_model` = '',
   `left_model_texture` = '',
@@ -6883,9 +7163,9 @@ INSERT INTO itemdisplayinfo SET
   `item_visual` = 0,
   `particle_colour_id` = 0;
 
-DELETE FROM itemdisplayinfo WHERE id = 201040;
+DELETE FROM itemdisplayinfo WHERE id = 201046;
 INSERT INTO itemdisplayinfo SET
-  `id` = 201040,
+  `id` = 201046,
   `left_model` = '',
   `right_model` = '',
   `left_model_texture` = '',
@@ -6911,9 +7191,9 @@ INSERT INTO itemdisplayinfo SET
   `item_visual` = 0,
   `particle_colour_id` = 0;
 
-DELETE FROM itemdisplayinfo WHERE id = 201041;
+DELETE FROM itemdisplayinfo WHERE id = 201047;
 INSERT INTO itemdisplayinfo SET
-  `id` = 201041,
+  `id` = 201047,
   `left_model` = '',
   `right_model` = '',
   `left_model_texture` = '',
@@ -6939,9 +7219,9 @@ INSERT INTO itemdisplayinfo SET
   `item_visual` = 0,
   `particle_colour_id` = 0;
 
-DELETE FROM itemdisplayinfo WHERE id = 201042;
+DELETE FROM itemdisplayinfo WHERE id = 201048;
 INSERT INTO itemdisplayinfo SET
-  `id` = 201042,
+  `id` = 201048,
   `left_model` = '',
   `right_model` = '',
   `left_model_texture` = '',
@@ -6967,9 +7247,9 @@ INSERT INTO itemdisplayinfo SET
   `item_visual` = 0,
   `particle_colour_id` = 0;
 
-DELETE FROM itemdisplayinfo WHERE id = 201043;
+DELETE FROM itemdisplayinfo WHERE id = 201049;
 INSERT INTO itemdisplayinfo SET
-  `id` = 201043,
+  `id` = 201049,
   `left_model` = '',
   `right_model` = '',
   `left_model_texture` = '',
@@ -6995,9 +7275,9 @@ INSERT INTO itemdisplayinfo SET
   `item_visual` = 0,
   `particle_colour_id` = 0;
 
-DELETE FROM itemdisplayinfo WHERE id = 201044;
+DELETE FROM itemdisplayinfo WHERE id = 201050;
 INSERT INTO itemdisplayinfo SET
-  `id` = 201044,
+  `id` = 201050,
   `left_model` = '',
   `right_model` = '',
   `left_model_texture` = '',
@@ -7023,9 +7303,9 @@ INSERT INTO itemdisplayinfo SET
   `item_visual` = 0,
   `particle_colour_id` = 0;
 
-DELETE FROM itemdisplayinfo WHERE id = 201045;
+DELETE FROM itemdisplayinfo WHERE id = 201051;
 INSERT INTO itemdisplayinfo SET
-  `id` = 201045,
+  `id` = 201051,
   `left_model` = '',
   `right_model` = '',
   `left_model_texture` = '',
@@ -7051,9 +7331,9 @@ INSERT INTO itemdisplayinfo SET
   `item_visual` = 0,
   `particle_colour_id` = 0;
 
-DELETE FROM itemdisplayinfo WHERE id = 201046;
+DELETE FROM itemdisplayinfo WHERE id = 201052;
 INSERT INTO itemdisplayinfo SET
-  `id` = 201046,
+  `id` = 201052,
   `left_model` = '',
   `right_model` = '',
   `left_model_texture` = '',
@@ -7079,9 +7359,9 @@ INSERT INTO itemdisplayinfo SET
   `item_visual` = 0,
   `particle_colour_id` = 0;
 
-DELETE FROM itemdisplayinfo WHERE id = 201047;
+DELETE FROM itemdisplayinfo WHERE id = 201053;
 INSERT INTO itemdisplayinfo SET
-  `id` = 201047,
+  `id` = 201053,
   `left_model` = '',
   `right_model` = '',
   `left_model_texture` = '',
@@ -7107,9 +7387,9 @@ INSERT INTO itemdisplayinfo SET
   `item_visual` = 0,
   `particle_colour_id` = 0;
 
-DELETE FROM itemdisplayinfo WHERE id = 201048;
+DELETE FROM itemdisplayinfo WHERE id = 201054;
 INSERT INTO itemdisplayinfo SET
-  `id` = 201048,
+  `id` = 201054,
   `left_model` = '',
   `right_model` = '',
   `left_model_texture` = '',
@@ -7135,9 +7415,9 @@ INSERT INTO itemdisplayinfo SET
   `item_visual` = 0,
   `particle_colour_id` = 0;
 
-DELETE FROM itemdisplayinfo WHERE id = 201049;
+DELETE FROM itemdisplayinfo WHERE id = 201055;
 INSERT INTO itemdisplayinfo SET
-  `id` = 201049,
+  `id` = 201055,
   `left_model` = '',
   `right_model` = '',
   `left_model_texture` = '',
@@ -7163,9 +7443,9 @@ INSERT INTO itemdisplayinfo SET
   `item_visual` = 0,
   `particle_colour_id` = 0;
 
-DELETE FROM itemdisplayinfo WHERE id = 201050;
+DELETE FROM itemdisplayinfo WHERE id = 201056;
 INSERT INTO itemdisplayinfo SET
-  `id` = 201050,
+  `id` = 201056,
   `left_model` = '',
   `right_model` = '',
   `left_model_texture` = '',
@@ -7191,9 +7471,9 @@ INSERT INTO itemdisplayinfo SET
   `item_visual` = 0,
   `particle_colour_id` = 0;
 
-DELETE FROM itemdisplayinfo WHERE id = 201051;
+DELETE FROM itemdisplayinfo WHERE id = 201057;
 INSERT INTO itemdisplayinfo SET
-  `id` = 201051,
+  `id` = 201057,
   `left_model` = '',
   `right_model` = '',
   `left_model_texture` = '',
@@ -7219,9 +7499,9 @@ INSERT INTO itemdisplayinfo SET
   `item_visual` = 0,
   `particle_colour_id` = 0;
 
-DELETE FROM itemdisplayinfo WHERE id = 201052;
+DELETE FROM itemdisplayinfo WHERE id = 201058;
 INSERT INTO itemdisplayinfo SET
-  `id` = 201052,
+  `id` = 201058,
   `left_model` = '',
   `right_model` = '',
   `left_model_texture` = '',
@@ -7247,9 +7527,9 @@ INSERT INTO itemdisplayinfo SET
   `item_visual` = 0,
   `particle_colour_id` = 0;
 
-DELETE FROM itemdisplayinfo WHERE id = 201053;
+DELETE FROM itemdisplayinfo WHERE id = 201059;
 INSERT INTO itemdisplayinfo SET
-  `id` = 201053,
+  `id` = 201059,
   `left_model` = '',
   `right_model` = '',
   `left_model_texture` = '',
@@ -7275,9 +7555,9 @@ INSERT INTO itemdisplayinfo SET
   `item_visual` = 0,
   `particle_colour_id` = 0;
 
-DELETE FROM itemdisplayinfo WHERE id = 201054;
+DELETE FROM itemdisplayinfo WHERE id = 201060;
 INSERT INTO itemdisplayinfo SET
-  `id` = 201054,
+  `id` = 201060,
   `left_model` = '',
   `right_model` = '',
   `left_model_texture` = '',
@@ -7303,9 +7583,9 @@ INSERT INTO itemdisplayinfo SET
   `item_visual` = 0,
   `particle_colour_id` = 0;
 
-DELETE FROM itemdisplayinfo WHERE id = 201055;
+DELETE FROM itemdisplayinfo WHERE id = 201061;
 INSERT INTO itemdisplayinfo SET
-  `id` = 201055,
+  `id` = 201061,
   `left_model` = '',
   `right_model` = '',
   `left_model_texture` = '',
@@ -7331,9 +7611,9 @@ INSERT INTO itemdisplayinfo SET
   `item_visual` = 0,
   `particle_colour_id` = 0;
 
-DELETE FROM itemdisplayinfo WHERE id = 201056;
+DELETE FROM itemdisplayinfo WHERE id = 201062;
 INSERT INTO itemdisplayinfo SET
-  `id` = 201056,
+  `id` = 201062,
   `left_model` = '',
   `right_model` = '',
   `left_model_texture` = '',
@@ -7359,9 +7639,9 @@ INSERT INTO itemdisplayinfo SET
   `item_visual` = 0,
   `particle_colour_id` = 0;
 
-DELETE FROM itemdisplayinfo WHERE id = 201057;
+DELETE FROM itemdisplayinfo WHERE id = 201063;
 INSERT INTO itemdisplayinfo SET
-  `id` = 201057,
+  `id` = 201063,
   `left_model` = '',
   `right_model` = '',
   `left_model_texture` = '',
@@ -7387,9 +7667,9 @@ INSERT INTO itemdisplayinfo SET
   `item_visual` = 0,
   `particle_colour_id` = 0;
 
-DELETE FROM itemdisplayinfo WHERE id = 201058;
+DELETE FROM itemdisplayinfo WHERE id = 201064;
 INSERT INTO itemdisplayinfo SET
-  `id` = 201058,
+  `id` = 201064,
   `left_model` = '',
   `right_model` = '',
   `left_model_texture` = '',
@@ -7415,9 +7695,9 @@ INSERT INTO itemdisplayinfo SET
   `item_visual` = 0,
   `particle_colour_id` = 0;
 
-DELETE FROM itemdisplayinfo WHERE id = 201059;
+DELETE FROM itemdisplayinfo WHERE id = 201065;
 INSERT INTO itemdisplayinfo SET
-  `id` = 201059,
+  `id` = 201065,
   `left_model` = '',
   `right_model` = '',
   `left_model_texture` = '',
@@ -7443,9 +7723,9 @@ INSERT INTO itemdisplayinfo SET
   `item_visual` = 0,
   `particle_colour_id` = 0;
 
-DELETE FROM itemdisplayinfo WHERE id = 201060;
+DELETE FROM itemdisplayinfo WHERE id = 201066;
 INSERT INTO itemdisplayinfo SET
-  `id` = 201060,
+  `id` = 201066,
   `left_model` = '',
   `right_model` = '',
   `left_model_texture` = '',
@@ -7471,9 +7751,9 @@ INSERT INTO itemdisplayinfo SET
   `item_visual` = 0,
   `particle_colour_id` = 0;
 
-DELETE FROM itemdisplayinfo WHERE id = 201061;
+DELETE FROM itemdisplayinfo WHERE id = 201067;
 INSERT INTO itemdisplayinfo SET
-  `id` = 201061,
+  `id` = 201067,
   `left_model` = '',
   `right_model` = '',
   `left_model_texture` = '',
@@ -7499,9 +7779,9 @@ INSERT INTO itemdisplayinfo SET
   `item_visual` = 0,
   `particle_colour_id` = 0;
 
-DELETE FROM itemdisplayinfo WHERE id = 201062;
+DELETE FROM itemdisplayinfo WHERE id = 201068;
 INSERT INTO itemdisplayinfo SET
-  `id` = 201062,
+  `id` = 201068,
   `left_model` = '',
   `right_model` = '',
   `left_model_texture` = '',
@@ -7527,9 +7807,9 @@ INSERT INTO itemdisplayinfo SET
   `item_visual` = 0,
   `particle_colour_id` = 0;
 
-DELETE FROM itemdisplayinfo WHERE id = 201063;
+DELETE FROM itemdisplayinfo WHERE id = 201069;
 INSERT INTO itemdisplayinfo SET
-  `id` = 201063,
+  `id` = 201069,
   `left_model` = '',
   `right_model` = '',
   `left_model_texture` = '',
@@ -7555,9 +7835,9 @@ INSERT INTO itemdisplayinfo SET
   `item_visual` = 0,
   `particle_colour_id` = 0;
 
-DELETE FROM itemdisplayinfo WHERE id = 201064;
+DELETE FROM itemdisplayinfo WHERE id = 201070;
 INSERT INTO itemdisplayinfo SET
-  `id` = 201064,
+  `id` = 201070,
   `left_model` = '',
   `right_model` = '',
   `left_model_texture` = '',
@@ -7583,9 +7863,9 @@ INSERT INTO itemdisplayinfo SET
   `item_visual` = 0,
   `particle_colour_id` = 0;
 
-DELETE FROM itemdisplayinfo WHERE id = 201065;
+DELETE FROM itemdisplayinfo WHERE id = 201071;
 INSERT INTO itemdisplayinfo SET
-  `id` = 201065,
+  `id` = 201071,
   `left_model` = '',
   `right_model` = '',
   `left_model_texture` = '',
@@ -7611,9 +7891,9 @@ INSERT INTO itemdisplayinfo SET
   `item_visual` = 0,
   `particle_colour_id` = 0;
 
-DELETE FROM itemdisplayinfo WHERE id = 201066;
+DELETE FROM itemdisplayinfo WHERE id = 201072;
 INSERT INTO itemdisplayinfo SET
-  `id` = 201066,
+  `id` = 201072,
   `left_model` = '',
   `right_model` = '',
   `left_model_texture` = '',
@@ -7639,9 +7919,9 @@ INSERT INTO itemdisplayinfo SET
   `item_visual` = 0,
   `particle_colour_id` = 0;
 
-DELETE FROM itemdisplayinfo WHERE id = 201067;
+DELETE FROM itemdisplayinfo WHERE id = 201073;
 INSERT INTO itemdisplayinfo SET
-  `id` = 201067,
+  `id` = 201073,
   `left_model` = '',
   `right_model` = '',
   `left_model_texture` = '',
@@ -7667,9 +7947,9 @@ INSERT INTO itemdisplayinfo SET
   `item_visual` = 0,
   `particle_colour_id` = 0;
 
-DELETE FROM itemdisplayinfo WHERE id = 201068;
+DELETE FROM itemdisplayinfo WHERE id = 201074;
 INSERT INTO itemdisplayinfo SET
-  `id` = 201068,
+  `id` = 201074,
   `left_model` = '',
   `right_model` = '',
   `left_model_texture` = '',
@@ -7695,9 +7975,9 @@ INSERT INTO itemdisplayinfo SET
   `item_visual` = 0,
   `particle_colour_id` = 0;
 
-DELETE FROM itemdisplayinfo WHERE id = 201069;
+DELETE FROM itemdisplayinfo WHERE id = 201075;
 INSERT INTO itemdisplayinfo SET
-  `id` = 201069,
+  `id` = 201075,
   `left_model` = '',
   `right_model` = '',
   `left_model_texture` = '',
@@ -7723,9 +8003,9 @@ INSERT INTO itemdisplayinfo SET
   `item_visual` = 0,
   `particle_colour_id` = 0;
 
-DELETE FROM itemdisplayinfo WHERE id = 201070;
+DELETE FROM itemdisplayinfo WHERE id = 201076;
 INSERT INTO itemdisplayinfo SET
-  `id` = 201070,
+  `id` = 201076,
   `left_model` = '',
   `right_model` = '',
   `left_model_texture` = '',
@@ -7751,9 +8031,9 @@ INSERT INTO itemdisplayinfo SET
   `item_visual` = 0,
   `particle_colour_id` = 0;
 
-DELETE FROM itemdisplayinfo WHERE id = 201071;
+DELETE FROM itemdisplayinfo WHERE id = 201077;
 INSERT INTO itemdisplayinfo SET
-  `id` = 201071,
+  `id` = 201077,
   `left_model` = '',
   `right_model` = '',
   `left_model_texture` = '',
@@ -7779,9 +8059,9 @@ INSERT INTO itemdisplayinfo SET
   `item_visual` = 0,
   `particle_colour_id` = 0;
 
-DELETE FROM itemdisplayinfo WHERE id = 201072;
+DELETE FROM itemdisplayinfo WHERE id = 201078;
 INSERT INTO itemdisplayinfo SET
-  `id` = 201072,
+  `id` = 201078,
   `left_model` = '',
   `right_model` = '',
   `left_model_texture` = '',
@@ -7807,9 +8087,9 @@ INSERT INTO itemdisplayinfo SET
   `item_visual` = 0,
   `particle_colour_id` = 0;
 
-DELETE FROM itemdisplayinfo WHERE id = 201073;
+DELETE FROM itemdisplayinfo WHERE id = 201079;
 INSERT INTO itemdisplayinfo SET
-  `id` = 201073,
+  `id` = 201079,
   `left_model` = '',
   `right_model` = '',
   `left_model_texture` = '',
@@ -7835,9 +8115,9 @@ INSERT INTO itemdisplayinfo SET
   `item_visual` = 0,
   `particle_colour_id` = 0;
 
-DELETE FROM itemdisplayinfo WHERE id = 201074;
+DELETE FROM itemdisplayinfo WHERE id = 201080;
 INSERT INTO itemdisplayinfo SET
-  `id` = 201074,
+  `id` = 201080,
   `left_model` = '',
   `right_model` = '',
   `left_model_texture` = '',
@@ -7863,9 +8143,9 @@ INSERT INTO itemdisplayinfo SET
   `item_visual` = 0,
   `particle_colour_id` = 0;
 
-DELETE FROM itemdisplayinfo WHERE id = 201075;
+DELETE FROM itemdisplayinfo WHERE id = 201081;
 INSERT INTO itemdisplayinfo SET
-  `id` = 201075,
+  `id` = 201081,
   `left_model` = '',
   `right_model` = '',
   `left_model_texture` = '',
@@ -7891,9 +8171,9 @@ INSERT INTO itemdisplayinfo SET
   `item_visual` = 0,
   `particle_colour_id` = 0;
 
-DELETE FROM itemdisplayinfo WHERE id = 201076;
+DELETE FROM itemdisplayinfo WHERE id = 201082;
 INSERT INTO itemdisplayinfo SET
-  `id` = 201076,
+  `id` = 201082,
   `left_model` = '',
   `right_model` = '',
   `left_model_texture` = '',
@@ -7919,9 +8199,9 @@ INSERT INTO itemdisplayinfo SET
   `item_visual` = 0,
   `particle_colour_id` = 0;
 
-DELETE FROM itemdisplayinfo WHERE id = 201077;
+DELETE FROM itemdisplayinfo WHERE id = 201083;
 INSERT INTO itemdisplayinfo SET
-  `id` = 201077,
+  `id` = 201083,
   `left_model` = '',
   `right_model` = '',
   `left_model_texture` = '',
@@ -7947,9 +8227,9 @@ INSERT INTO itemdisplayinfo SET
   `item_visual` = 0,
   `particle_colour_id` = 0;
 
-DELETE FROM itemdisplayinfo WHERE id = 201078;
+DELETE FROM itemdisplayinfo WHERE id = 201084;
 INSERT INTO itemdisplayinfo SET
-  `id` = 201078,
+  `id` = 201084,
   `left_model` = '',
   `right_model` = '',
   `left_model_texture` = '',
@@ -7975,9 +8255,9 @@ INSERT INTO itemdisplayinfo SET
   `item_visual` = 0,
   `particle_colour_id` = 0;
 
-DELETE FROM itemdisplayinfo WHERE id = 201079;
+DELETE FROM itemdisplayinfo WHERE id = 201085;
 INSERT INTO itemdisplayinfo SET
-  `id` = 201079,
+  `id` = 201085,
   `left_model` = '',
   `right_model` = '',
   `left_model_texture` = '',
@@ -8003,9 +8283,9 @@ INSERT INTO itemdisplayinfo SET
   `item_visual` = 0,
   `particle_colour_id` = 0;
 
-DELETE FROM itemdisplayinfo WHERE id = 201080;
+DELETE FROM itemdisplayinfo WHERE id = 201086;
 INSERT INTO itemdisplayinfo SET
-  `id` = 201080,
+  `id` = 201086,
   `left_model` = '',
   `right_model` = '',
   `left_model_texture` = '',
@@ -8031,9 +8311,9 @@ INSERT INTO itemdisplayinfo SET
   `item_visual` = 0,
   `particle_colour_id` = 0;
 
-DELETE FROM itemdisplayinfo WHERE id = 201081;
+DELETE FROM itemdisplayinfo WHERE id = 201087;
 INSERT INTO itemdisplayinfo SET
-  `id` = 201081,
+  `id` = 201087,
   `left_model` = '',
   `right_model` = '',
   `left_model_texture` = '',
@@ -8059,9 +8339,9 @@ INSERT INTO itemdisplayinfo SET
   `item_visual` = 0,
   `particle_colour_id` = 0;
 
-DELETE FROM itemdisplayinfo WHERE id = 201082;
+DELETE FROM itemdisplayinfo WHERE id = 201088;
 INSERT INTO itemdisplayinfo SET
-  `id` = 201082,
+  `id` = 201088,
   `left_model` = '',
   `right_model` = '',
   `left_model_texture` = '',
@@ -8087,9 +8367,9 @@ INSERT INTO itemdisplayinfo SET
   `item_visual` = 0,
   `particle_colour_id` = 0;
 
-DELETE FROM itemdisplayinfo WHERE id = 201083;
+DELETE FROM itemdisplayinfo WHERE id = 201089;
 INSERT INTO itemdisplayinfo SET
-  `id` = 201083,
+  `id` = 201089,
   `left_model` = '',
   `right_model` = '',
   `left_model_texture` = '',
@@ -8115,9 +8395,9 @@ INSERT INTO itemdisplayinfo SET
   `item_visual` = 0,
   `particle_colour_id` = 0;
 
-DELETE FROM itemdisplayinfo WHERE id = 201084;
+DELETE FROM itemdisplayinfo WHERE id = 201090;
 INSERT INTO itemdisplayinfo SET
-  `id` = 201084,
+  `id` = 201090,
   `left_model` = '',
   `right_model` = '',
   `left_model_texture` = '',
@@ -8143,9 +8423,9 @@ INSERT INTO itemdisplayinfo SET
   `item_visual` = 0,
   `particle_colour_id` = 0;
 
-DELETE FROM itemdisplayinfo WHERE id = 201085;
+DELETE FROM itemdisplayinfo WHERE id = 201091;
 INSERT INTO itemdisplayinfo SET
-  `id` = 201085,
+  `id` = 201091,
   `left_model` = '',
   `right_model` = '',
   `left_model_texture` = '',
@@ -8171,9 +8451,9 @@ INSERT INTO itemdisplayinfo SET
   `item_visual` = 0,
   `particle_colour_id` = 0;
 
-DELETE FROM itemdisplayinfo WHERE id = 201086;
+DELETE FROM itemdisplayinfo WHERE id = 201092;
 INSERT INTO itemdisplayinfo SET
-  `id` = 201086,
+  `id` = 201092,
   `left_model` = '',
   `right_model` = '',
   `left_model_texture` = '',
@@ -8199,9 +8479,9 @@ INSERT INTO itemdisplayinfo SET
   `item_visual` = 0,
   `particle_colour_id` = 0;
 
-DELETE FROM itemdisplayinfo WHERE id = 201087;
+DELETE FROM itemdisplayinfo WHERE id = 201093;
 INSERT INTO itemdisplayinfo SET
-  `id` = 201087,
+  `id` = 201093,
   `left_model` = '',
   `right_model` = '',
   `left_model_texture` = '',
@@ -8224,6 +8504,118 @@ INSERT INTO itemdisplayinfo SET
   `upper_leg_texture` = '',
   `lower_leg_texture` = 'mail_common_a_01green_Boot_LL',
   `foot_texture` = 'mail_common_a_01green_Boot_FO',
+  `item_visual` = 0,
+  `particle_colour_id` = 0;
+
+DELETE FROM itemdisplayinfo WHERE id = 201094;
+INSERT INTO itemdisplayinfo SET
+  `id` = 201094,
+  `left_model` = '',
+  `right_model` = '',
+  `left_model_texture` = '',
+  `right_model_texture` = '',
+  `icon_1` = 'inv_misc_tabard_kezan',
+  `icon_2` = '',
+  `geoset_group_1` = 1,
+  `geoset_group_2` = 0,
+  `geoset_group_3` = 0,
+  `flags` = 0,
+  `spell_visual_id` = 0,
+  `group_sound_index` = 7,
+  `helmet_geoset_male` = 0,
+  `helmet_geoset_female` = 0,
+  `upper_arm_texture` = '',
+  `lower_arm_texture` = '',
+  `hands_texture` = '',
+  `upper_torso_texture` = 'tabard_a_55goblinarmy_chest_tu',
+  `lower_torso_texture` = 'tabard_a_55goblinarmy_Chest_TL',
+  `upper_leg_texture` = '',
+  `lower_leg_texture` = '',
+  `foot_texture` = '',
+  `item_visual` = 0,
+  `particle_colour_id` = 0;
+
+DELETE FROM itemdisplayinfo WHERE id = 201095;
+INSERT INTO itemdisplayinfo SET
+  `id` = 201095,
+  `left_model` = '',
+  `right_model` = '',
+  `left_model_texture` = 'cape_goblin_a_01',
+  `right_model_texture` = '',
+  `icon_1` = 'inv_misc_cape_17',
+  `icon_2` = '',
+  `geoset_group_1` = 2,
+  `geoset_group_2` = 0,
+  `geoset_group_3` = 0,
+  `flags` = 0,
+  `spell_visual_id` = 0,
+  `group_sound_index` = 7,
+  `helmet_geoset_male` = 0,
+  `helmet_geoset_female` = 0,
+  `upper_arm_texture` = '',
+  `lower_arm_texture` = '',
+  `hands_texture` = '',
+  `upper_torso_texture` = '',
+  `lower_torso_texture` = '',
+  `upper_leg_texture` = '',
+  `lower_leg_texture` = '',
+  `foot_texture` = '',
+  `item_visual` = 0,
+  `particle_colour_id` = 0;
+
+DELETE FROM itemdisplayinfo WHERE id = 201096;
+INSERT INTO itemdisplayinfo SET
+  `id` = 201096,
+  `left_model` = '',
+  `right_model` = '',
+  `left_model_texture` = 'cape_goblin_a_01',
+  `right_model_texture` = '',
+  `icon_1` = 'inv_misc_cape_18',
+  `icon_2` = '',
+  `geoset_group_1` = 2,
+  `geoset_group_2` = 0,
+  `geoset_group_3` = 0,
+  `flags` = 0,
+  `spell_visual_id` = 0,
+  `group_sound_index` = 7,
+  `helmet_geoset_male` = 0,
+  `helmet_geoset_female` = 0,
+  `upper_arm_texture` = '',
+  `lower_arm_texture` = '',
+  `hands_texture` = '',
+  `upper_torso_texture` = '',
+  `lower_torso_texture` = '',
+  `upper_leg_texture` = '',
+  `lower_leg_texture` = '',
+  `foot_texture` = '',
+  `item_visual` = 0,
+  `particle_colour_id` = 0;
+
+DELETE FROM itemdisplayinfo WHERE id = 201097;
+INSERT INTO itemdisplayinfo SET
+  `id` = 201097,
+  `left_model` = '',
+  `right_model` = '',
+  `left_model_texture` = 'cape_goblin_a_01',
+  `right_model_texture` = '',
+  `icon_1` = 'inv_misc_cape_16',
+  `icon_2` = '',
+  `geoset_group_1` = 2,
+  `geoset_group_2` = 0,
+  `geoset_group_3` = 0,
+  `flags` = 0,
+  `spell_visual_id` = 0,
+  `group_sound_index` = 7,
+  `helmet_geoset_male` = 0,
+  `helmet_geoset_female` = 0,
+  `upper_arm_texture` = '',
+  `lower_arm_texture` = '',
+  `hands_texture` = '',
+  `upper_torso_texture` = '',
+  `lower_torso_texture` = '',
+  `upper_leg_texture` = '',
+  `lower_leg_texture` = '',
+  `foot_texture` = '',
   `item_visual` = 0,
   `particle_colour_id` = 0;
 

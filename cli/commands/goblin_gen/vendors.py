@@ -103,6 +103,26 @@ def _read_wdb2(path):
     return recs, get_string
 
 
+_RANKS = {"hated": 0, "hostile": 1, "unfriendly": 2, "neutral": 3,
+          "friendly": 4, "honored": 5, "revered": 6, "exalted": 7}
+
+
+def _rep_from_text(ctx, desc):
+    """'Requires <Faction> - <Rank>' -> (faction id, rank) or (0, 0). The faction name
+    is looked up in Faction.dbc (stock original_dbc first, then the live DBC for the
+    factions this zpak ships, e.g. 1133)."""
+    import re
+    m = re.match(r"^Requires (.+?) - (\w+)$", desc or "")
+    if not m or m.group(2).lower() not in _RANKS:
+        return 0, 0
+    name = m.group(1)
+    for q in (ctx.stock_dbc_query, ctx.dbc_query):
+        rows = q("SELECT id FROM faction WHERE name_enus = %s", (name,))
+        if rows:
+            return int(rows[0]["id"]), _RANKS[m.group(2).lower()]
+    return 0, 0
+
+
 def _fixture_opt(ctx, name):
     """ctx.fixture(name) or None if the fixture file is absent."""
     try:
@@ -204,6 +224,18 @@ def emit(ctx):
         col["MaxDurability"] = _wi(w, "MaxDurability")
         col["bonding"] = s[_SP_BONDING]
         col["description"] = gs(s[_SP_DESC]).strip()
+        # Reputation gate (F-011A). wago carries MinFactionID/MinReputation for most
+        # items; the Bilgewater Satchel keeps its gate only as description text
+        # ("Requires Bilgewater Cartel - Revered"), so that text is parsed. The 3.3.5a
+        # client prints the requirement itself from these fields, so the text is
+        # dropped once it has become a real gate (no doubled line, cf. I-042).
+        rf, rr = _wi(w, "MinFactionID"), _wi(w, "MinReputation")
+        if not rf:
+            rf, rr = _rep_from_text(ctx, col["description"])
+            if rf:
+                col["description"] = ""
+        col["RequiredReputationFaction"] = rf
+        col["RequiredReputationRank"] = rr if rf else 0
         col["Material"] = s[_SP_MATERIAL] or (m[_IT_MATERIAL] if m else 0)
         col["sheath"] = s[_SP_SHEATHE] or (m[_IT_SHEATHE] if m else 0)
         col["BagFamily"] = s[_SP_BAGFAMILY] & 0x7FFF  # I-383: ItemBagFamily.dbc ids 1-15 only (bit 15 = Cata Fishing Supplies)

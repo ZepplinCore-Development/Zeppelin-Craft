@@ -1791,6 +1791,15 @@ INSERT INTO creature_model_info SET
   `DisplayID_Other_Gender` = 0,
   `VerifiedBuild` = 0;
 
+DELETE FROM creature_model_info WHERE DisplayID = 36169;
+INSERT INTO creature_model_info SET
+  `DisplayID` = 36169,
+  `BoundingRadius` = 0.5133,
+  `CombatReach` = 1.2736,
+  `Gender` = 2,
+  `DisplayID_Other_Gender` = 0,
+  `VerifiedBuild` = 0;
+
 DELETE FROM creature_model_info WHERE DisplayID = 36244;
 INSERT INTO creature_model_info SET
   `DisplayID` = 36244,
@@ -1958,6 +1967,15 @@ INSERT INTO creature_model_info SET
   `DisplayID` = 37365,
   `BoundingRadius` = 0.5133,
   `CombatReach` = 1.2736,
+  `Gender` = 2,
+  `DisplayID_Other_Gender` = 0,
+  `VerifiedBuild` = 0;
+
+DELETE FROM creature_model_info WHERE DisplayID = 37437;
+INSERT INTO creature_model_info SET
+  `DisplayID` = 37437,
+  `BoundingRadius` = 0.6722,
+  `CombatReach` = 1.5864,
   `Gender` = 2,
   `DisplayID_Other_Gender` = 0,
   `VerifiedBuild` = 0;

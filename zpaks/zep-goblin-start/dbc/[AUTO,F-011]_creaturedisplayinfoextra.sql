@@ -2985,6 +2985,30 @@ INSERT INTO creaturedisplayinfoextra SET
   `can_equip` = 0,
   `texture` = 'CreatureDisplayExtra-23891.blp';
 
+DELETE FROM creaturedisplayinfoextra WHERE id = 23935;
+INSERT INTO creaturedisplayinfoextra SET
+  `id` = 23935,
+  `race` = 9,
+  `gender` = 0,
+  `skin_color` = 6,
+  `face_type` = 0,
+  `hair_style` = 18,
+  `hair_color` = 0,
+  `facial_hair` = 3,
+  `helm_id` = 57338,
+  `shoulders_id` = 0,
+  `shirt_id` = 0,
+  `chest_id` = 8145,
+  `belt_id` = 7700,
+  `legs_id` = 5855,
+  `boots_id` = 8146,
+  `wrists_id` = 8147,
+  `gloves_id` = 33223,
+  `tabard_id` = 0,
+  `cape_id` = 0,
+  `can_equip` = 0,
+  `texture` = 'CreatureDisplayExtra-23935.blp';
+
 DELETE FROM creaturedisplayinfoextra WHERE id = 23983;
 INSERT INTO creaturedisplayinfoextra SET
   `id` = 23983,
@@ -3297,12 +3321,36 @@ INSERT INTO creaturedisplayinfoextra SET
   `can_equip` = 0,
   `texture` = 'CreatureDisplayExtra-24690.blp';
 
+DELETE FROM creaturedisplayinfoextra WHERE id = 24754;
+INSERT INTO creaturedisplayinfoextra SET
+  `id` = 24754,
+  `race` = 9,
+  `gender` = 1,
+  `skin_color` = 0,
+  `face_type` = 0,
+  `hair_style` = 0,
+  `hair_color` = 0,
+  `facial_hair` = 0,
+  `helm_id` = 81340,
+  `shoulders_id` = 5485,
+  `shirt_id` = 0,
+  `chest_id` = 81341,
+  `belt_id` = 4907,
+  `legs_id` = 5488,
+  `boots_id` = 81342,
+  `wrists_id` = 31127,
+  `gloves_id` = 29749,
+  `tabard_id` = 62939,
+  `cape_id` = 95666,
+  `can_equip` = 0,
+  `texture` = 'CreatureDisplayExtra-24754.blp';
+
 DELETE FROM creaturedisplayinfoextra WHERE id = 24852;
 INSERT INTO creaturedisplayinfoextra SET
   `id` = 24852,
   `race` = 9,
   `gender` = 0,
-  `skin_color` = 11,
+  `skin_color` = 0,
   `face_type` = 0,
   `hair_style` = 8,
   `hair_color` = 1,
@@ -3326,7 +3374,7 @@ INSERT INTO creaturedisplayinfoextra SET
   `id` = 24853,
   `race` = 9,
   `gender` = 0,
-  `skin_color` = 11,
+  `skin_color` = 0,
   `face_type` = 0,
   `hair_style` = 13,
   `hair_color` = 7,
@@ -3350,7 +3398,7 @@ INSERT INTO creaturedisplayinfoextra SET
   `id` = 24854,
   `race` = 9,
   `gender` = 0,
-  `skin_color` = 11,
+  `skin_color` = 0,
   `face_type` = 0,
   `hair_style` = 1,
   `hair_color` = 0,
@@ -3374,7 +3422,7 @@ INSERT INTO creaturedisplayinfoextra SET
   `id` = 24855,
   `race` = 9,
   `gender` = 0,
-  `skin_color` = 11,
+  `skin_color` = 0,
   `face_type` = 0,
   `hair_style` = 2,
   `hair_color` = 3,

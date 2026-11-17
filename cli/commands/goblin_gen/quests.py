@@ -4,7 +4,8 @@ Cata (neltharion) quest_template -> AC 3.3.5a quest_template / quest_template_ad
 / quest_offer_reward / quest_request_items / creature_queststarter / creature_questender.
 
 Emits (per zone, ctx.sfx):
-    quests_01_template   quest_template (item refs remapped, reward factions zeroed)
+    quests_01_template   quest_template (item refs remapped; reward factions kept when
+                         the faction exists in the target client, else zeroed)
     quests_02_addon      quest_template_addon (chains, prereqs, provided items)
     quests_03_text       quest_offer_reward + quest_request_items turn-in text
     quests_04_relations  creature_queststarter / creature_questender
@@ -27,6 +28,12 @@ TABLES = ["quest_template", "quest_template_addon", "quest_offer_reward",
 # nothing and the relation files are written EMPTY over the committed ones.
 READS = ["creature_template", "gameobject_template"]
 TIER = "base"
+
+# Cata factions this zpak ships into Faction.dbc itself (zep-goblin-start
+# dbc/[I-337]_faction.sql). A reward faction is kept when it is stock 3.3.5a
+# (original_dbc, deterministic) or listed here; anything else is zeroed, because
+# RewardReputation on a faction with no Faction.dbc row is a dead reward (F-011A).
+PORTED_FACTIONS = {1133}   # Bilgewater Cartel (reputation_index 105)
 
 RESV_CSV = "/workspace/project/Zeppelin-Craft/Scripts/Item Scripts/Item Reservations.csv"
 F011_LO, F011_HI = 84300, 84799
@@ -72,6 +79,8 @@ def emit(ctx):
     # as a floor. Filtering on our own collected templates is also tighter than the
     # raw donor id: a donor entry that collides with an unrelated stock 3.3.5a
     # creature is not in the set, so it can never wire a stock NPC to a ported quest.
+    valid_factions = ({int(r["id"]) for r in ctx.stock_dbc_query("SELECT id FROM faction")}
+                      | PORTED_FACTIONS)
     LI_CRE = set(scope["creatures"])
     LI_CRE |= {e for e in ctx.col.pks("creature_template", owner="creatures")
                if isinstance(e, int)}
@@ -169,7 +178,13 @@ def emit(ctx):
                     "POIPriority": gi(s, "PointOption"), "RewardTitle": gi(s, "RewardTitleId"),
                     "RewardTalents": gi(s, "RewardTalents"), "RewardArenaPoints": gi(s, "RewardArenaPoints")})
         for n in range(1, 6):
-            col["RewardFactionID%d" % n] = 0; col["RewardFactionValue%d" % n] = 0; col["RewardFactionOverride%d" % n] = 0
+            fid = gi(s, "RewardFactionId%d" % n)
+            if fid and fid in valid_factions:
+                col["RewardFactionID%d" % n] = fid
+                col["RewardFactionValue%d" % n] = gi(s, "RewardFactionValueId%d" % n)
+                col["RewardFactionOverride%d" % n] = gi(s, "RewardFactionValueIdOverride%d" % n)
+            else:
+                col["RewardFactionID%d" % n] = 0; col["RewardFactionValue%d" % n] = 0; col["RewardFactionOverride%d" % n] = 0
         col.update({"TimeAllowed": gi(s, "LimitTime"), "AllowableRaces": gi(s, "RequiredRaces"),
                     "LogTitle": gs(s, "Title"), "LogDescription": gs(s, "Objectives"),
                     "QuestDescription": gs(s, "Details"), "AreaDescription": "",

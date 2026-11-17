@@ -57,11 +57,23 @@ def _races():
 # clamp / their own curated donor sets (I-333, I-334).
 HD_RACES = frozenset(range(1, 9))
 
-# The pack's re-baked NPC composites. Env-overridable like LIVE_DBC.
-HD_BAKE_DIR = os.getenv("GOBLIN_HD_BAKE_DIR", os.path.normpath(os.path.join(
-    os.path.dirname(os.path.abspath(__file__)), "..", "..", "..",
-    "zpaks", "patch-hd-everything", "mpq", "source-assets",
-    "Textures", "BakedNPCTextures")))
+# The pack's re-baked NPC composites. Env-overridable like LIVE_DBC. Resolved through
+# model_sources.pack_dir: patch-hd-everything left zpaks/ for the Asset Library
+# (F-216, 2026-10-24), and the old hard-coded zpaks/ path then matched nothing, so
+# every race 1-8 extra silently fell back to its Cata bake (wrong faces, I-255 class).
+
+
+def _default_hd_bake_dir():
+    import sys
+    cli_dir = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+    if cli_dir not in sys.path:
+        sys.path.insert(0, cli_dir)            # model_sources imports `lib.*` (cli/ on the path)
+    from lib.model_sources import pack_dir
+    return os.path.join(str(pack_dir("patch-hd-everything")), "mpq", "source-assets",
+                        "Textures", "BakedNPCTextures")
+
+
+HD_BAKE_DIR = os.getenv("GOBLIN_HD_BAKE_DIR") or _default_hd_bake_dir()
 
 _HD_BAKE_RE = re.compile(r"(?i)^CreatureDisplayExtra-(\d+)_HD\.blp$")
 

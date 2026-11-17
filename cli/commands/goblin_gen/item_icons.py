@@ -57,7 +57,11 @@ _TEX_FIELDS = ["upper_arm_texture", "lower_arm_texture", "hands_texture", "upper
 # Armor slots whose worn appearance is driven by body texture components + geosets.
 # Head(1)/shoulder(3) are included but self-guard: if their display row carries an
 # attachment M2 (left/right_model) we fall through to the icon path (no M2 retroport).
-_WORN_SLOTS = {1, 3, 5, 6, 7, 8, 9, 10, 16, 20}
+# Tabard (19) wears through the torso texture components like a chest piece. A cloak
+# (16) carries no body components: its texture is the ItemDisplayInfo model texture
+# (left_model_texture -> Item\\ObjectComponents\\Cape\\<name>.blp), handled below (F-011A).
+_WORN_SLOTS = {1, 3, 5, 6, 7, 8, 9, 10, 16, 19, 20}
+_INV_CLOAK = 16
 _ARMOR_CLASS = 4
 
 
@@ -92,6 +96,53 @@ def _texcomp_index(ctx):
     return idx
 
 
+def _cape_index(ctx):
+    """Lowercased cape texture name -> extract-relative BLP path, for
+    Item\\ObjectComponents\\Cape (cloak textures carry no sex suffix)."""
+    idx = getattr(ctx, "_cape_idx", None)
+    if idx is not None:
+        return idx
+    root = os.path.dirname(os.path.dirname(ctx.whitemane_dbc("ItemDisplayInfo.dbc")))
+    idx = {}
+    for dp, _dn, fns in os.walk(root):
+        low = dp.lower().replace("\\", "/")
+        if "objectcomponents/cape" not in low:
+            continue
+        for fn in fns:
+            if fn.lower().endswith(".blp"):
+                idx.setdefault(fn[:-4].lower(), os.path.relpath(os.path.join(dp, fn), root))
+    ctx._cape_idx = idx
+    return idx
+
+
+def _stock_icons(ctx):
+    """Lowercased icon basenames the stock 3.3.5a client carries: every icon a stock
+    ItemDisplayInfo or SpellIcon row names (pristine original_dbc, deterministic)."""
+    icons = getattr(ctx, "_stock_icon_set", None)
+    if icons is not None:
+        return icons
+    icons = {(r["icon_1"] or "").strip().lower()
+             for r in ctx.stock_dbc_query("SELECT DISTINCT icon_1 FROM itemdisplayinfo")}
+    for r in ctx.stock_dbc_query("SELECT name FROM spellicon"):
+        icons.add((r["name"] or "").replace("\\", "/").rsplit("/", 1)[-1].strip().lower())
+    icons.discard("")
+    ctx._stock_icon_set = icons
+    return icons
+
+
+def _ship_icon(ctx, nm, shipped):
+    """Ship Interface\\Icons\\<nm>.blp from Whitemane when the icon is Cata-only.
+    Without it the item draws a black icon (F-011A: Bilgewater Cartel Tabard). The
+    first 53 Cata icons were shipped by the retired build_icons.py; this keeps every
+    newer one shipping from gen."""
+    if not nm or nm.strip().lower() in _stock_icons(ctx):
+        return
+    rel = "Interface/Icons/%s.blp" % nm.strip()
+    if rel.lower() not in shipped:
+        ctx.ship_asset(rel)
+        shipped.add(rel.lower())
+
+
 def _worn_row(wr, icon):
     """Full itemdisplayinfo column dict for a ported worn-armor display (id filled by
     caller). String fields stay strings, numeric fields stay ints; icon overridden with
@@ -114,6 +165,7 @@ def emit(ctx):
     remap = _idb.full_remap(ctx)                      # cata -> newid (all zones)
     full_idi = _load_full_idi(ctx)
     texidx = _texcomp_index(ctx)
+    capeidx = _cape_index(ctx)
 
     icon_ids = {}                                    # icon basename -> minted 200100+ id
     worn_ids = {}                                    # appearance tuple -> (201000+ id, row)
@@ -126,6 +178,7 @@ def emit(ctx):
         inv = int(meta.get("InventoryType", 0)) if meta else 0
         did_cata = int(meta.get("DisplayInfoID", 0)) if meta else 0
         nm = wm.icon_name(cata)
+        _ship_icon(ctx, nm, shipped)
 
         # ---- worn-armor branch: port the real Cata display + ship its textures ----
         if cls == _ARMOR_CLASS and inv in _WORN_SLOTS:
@@ -142,6 +195,14 @@ def emit(ctx):
                         break
                     any_tex = True
                     ship.extend(variants)
+                cape = (wr["left_model_texture"] or "").strip() if inv == _INV_CLOAK else ""
+                if ok and cape:
+                    rel = capeidx.get(cape.lower())
+                    if rel:
+                        ship.append(rel)
+                        any_tex = True
+                    else:
+                        ok = False
                 if ok and any_tex:
                     row = _worn_row(wr, nm)
                     key = tuple(str(row[c]) for c in _IDI_COLS if c != "id")

@@ -27,6 +27,8 @@ INSERT INTO `quest_template` SET
     `StartItem` = @GREASE,
     `RewardFactionID1` = 76,
     `RewardFactionValue1` = 2,
+    `RewardFactionID2` = 1133,
+    `RewardFactionValue2` = 2,  -- F-011A: Pixel is a Horde goblin; his quests pay the Bilgewater Cartel too
     `AllowableRaces` = 946,
     `RequiredItemId1` = @GREASE,
     `RequiredItemCount1` = 1,

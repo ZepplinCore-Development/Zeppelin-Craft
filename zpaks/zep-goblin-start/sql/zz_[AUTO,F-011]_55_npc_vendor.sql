@@ -9,7 +9,7 @@
 
 -- F-011 npc_vendor (one file per table; rows carry final state)
 
-DELETE FROM npc_vendor WHERE entry IN (36427,36430,36432,36464,36465,36466,36467,36501,38381,38511,39063,45286);
+DELETE FROM npc_vendor WHERE entry IN (36427,36430,36432,36464,36465,36466,36467,36501,38381,38511,39063,45286,50323);
 DELETE FROM npc_vendor WHERE entry IN (35126,35128,35130,37500,37761,37762);
 
 INSERT INTO npc_vendor (`entry`, `slot`, `item`, `maxcount`, `incrtime`, `ExtendedCost`, `VerifiedBuild`) VALUES
@@ -170,6 +170,11 @@ INSERT INTO npc_vendor (`entry`, `slot`, `item`, `maxcount`, `incrtime`, `Extend
   (38381, 0, 84438, 0, 0, 0, 0),
   (38381, 0, 84437, 0, 0, 0, 0),
   (38381, 0, 84436, 0, 0, 0, 0),
+  (50323, 0, 84521, 0, 0, 0, 0),
+  (50323, 0, 84522, 0, 0, 0, 0),
+  (50323, 0, 84523, 0, 0, 0, 0),
+  (50323, 0, 84525, 0, 0, 0, 0),
+  (50323, 0, 84524, 0, 0, 0, 0),
   (37761, 0, 84457, 0, 0, 0, 0),
   (37761, 0, 84456, 0, 0, 0, 0),
   (37761, 0, 84455, 0, 0, 0, 0),
