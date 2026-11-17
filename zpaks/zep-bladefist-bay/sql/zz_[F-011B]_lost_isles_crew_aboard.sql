@@ -1,5 +1,5 @@
 -- =============================================================================
--- F-209  The Lost Isles crew, aboard the ship at Bladefist Bay
+-- F-011B  The Lost Isles crew, aboard the ship at Bladefist Bay
 --
 -- Justin's call: goblins who finish the Lost Isles arrive on a ship that stays
 -- moored in Durotar, with the crew they sailed with still aboard.

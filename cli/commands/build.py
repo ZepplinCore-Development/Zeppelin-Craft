@@ -490,7 +490,7 @@ def skin_check_cmd(ctx, races, sexes, colours, faces, baked):
               help='Apply even if the tile no longer matches base_sha256')
 @click.pass_context
 def build_adt_place(ctx, recipe_path, dry_run, force):
-    """Apply WMO/doodad placements to ADT tiles from a tracked recipe (F-209).
+    """Apply WMO/doodad placements to ADT tiles from a tracked recipe (F-011B).
 
     ADT binaries are gitignored, so a Noggit edit leaves nothing reviewable.
     This replays placements from JSON and records the resulting sha256, the

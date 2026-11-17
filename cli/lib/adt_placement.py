@@ -1,4 +1,4 @@
-"""Deterministic WMO / doodad placement into WotLK ADT tiles (F-209).
+"""Deterministic WMO / doodad placement into WotLK ADT tiles (F-011B).
 
 ADT binaries are gitignored, so a Noggit edit leaves nothing reviewable in the
 repo. This module applies placements from a tracked JSON recipe instead, the

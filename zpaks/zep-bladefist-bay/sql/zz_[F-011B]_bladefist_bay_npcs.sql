@@ -1,5 +1,5 @@
 -- =============================================================================
--- F-209  Bladefist Bay — retail's own shore crew
+-- F-011B  Bladefist Bay — retail's own shore crew
 --
 -- Cataclysm built a dock in Durotar for the goblin arrival and staffed it. The
 -- structures are placed in KALIMDOR_41_29.ADT from `adt_placements.json`; these
@@ -193,7 +193,7 @@ INSERT INTO `creature`
     (11960010, 41621, 1, 0, 0, 1, 1, 0, 1375.65, -4912.77,  8.910, 6.0737, 300, 0, 0, 1, 0, 0, 0, 0, 0, 12340);
 
 -- -----------------------------------------------------------------------------
--- Poses and gear (I-370) — they stood frozen because F-209 built these templates
+-- Poses and gear (I-370) — they stood frozen because F-011B built these templates
 -- from scratch and emitted no addon rows at all.
 --
 -- A guid-keyed creature_addon REPLACES the template's row rather than merging

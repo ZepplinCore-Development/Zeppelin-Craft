@@ -1,5 +1,5 @@
 {
-  "_comment": "F-209 Bladefist Bay. Placements taken verbatim from Cataclysm Kalimdor_41_29_obj0.adt (whitemane-15595); world z re-sampled from our 3.3.5a heightmap for anything standing on land. Applied by `zep build adt-place`, which refuses to run if base_sha256 has moved.",
+  "_comment": "F-011B Bladefist Bay. Placements taken verbatim from Cataclysm Kalimdor_41_29_obj0.adt (whitemane-15595); world z re-sampled from our 3.3.5a heightmap for anything standing on land. Applied by `zep build adt-place`, which refuses to run if base_sha256 has moved.",
   "target_zpak": "patch-open-azeroth",
   "placements": {
     "WORLD/MAPS/KALIMDOR/KALIMDOR_41_29.ADT": {
@@ -73,7 +73,7 @@
             15726.22852
           ],
           "uid": 7900003,
-          "note": "Cata z 11.282 -> 6.5 (F-209) -> 8.5 (I-370): at 6.5 our terrain stood up to 1.64 above the tower floor, so client and server both resolved the interior as OUTDOORS (terrain beats a lower WMO floor) and the walls vanished from inside. +2.0 clears the whole floor by >= 0.36; the downhill base now floats up to 2.4 over the ground."
+          "note": "Cata z 11.282 -> 6.5 (F-011B) -> 8.5 (I-370): at 6.5 our terrain stood up to 1.64 above the tower floor, so client and server both resolved the interior as OUTDOORS (terrain beats a lower WMO floor) and the walls vanished from inside. +2.0 clears the whole floor by >= 0.36; the downhill base now floats up to 2.4 over the ground."
         }
       ],
       "doodad": [

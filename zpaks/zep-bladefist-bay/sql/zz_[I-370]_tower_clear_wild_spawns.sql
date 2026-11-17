@@ -1,7 +1,7 @@
 -- =============================================================================
 -- I-370  Clear the Bladefist Bay tower of wandering wildlife
 --
--- ORCTOWERORGRIMMAR.WMO (F-209, uid 7900003, origin 1375.65 -4912.77) was placed
+-- ORCTOWERORGRIMMAR.WMO (F-011B, uid 7900003, origin 1375.65 -4912.77) was placed
 -- on top of four stock Durotar spawns. Its ground-level footprint reaches 17.6 yd
 -- from the origin (parsed from the WMO groups), and each of these either spawned
 -- inside it or wandered into it:
@@ -14,7 +14,7 @@
 -- None is in a pool, formation, SAI script or other zpak's SQL, so each is simply
 -- moved inland (west/north-west - the sea and dock are east/south). Each new spot
 -- keeps the whole wander circle at least 4 yd outside the tower footprint, on dry
--- ground (every point of the circle z >= 2), at least wander+8 yd from the F-209
+-- ground (every point of the circle z >= 2), at least wander+8 yd from the F-011B
 -- shore camp, dock head and barricades, and 20 yd from any other spawn of the
 -- same species. z is sampled from our KALIMDOR_41_29.ADT heightmap. Wander
 -- distance and orientation are unchanged; none needed deleting.
