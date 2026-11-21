@@ -1,0 +1,64 @@
+From bdd4cfd6b235a666ae56e9dc5a2225539f709067 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Sat, 21 Nov 2026 02:51:50 +0000
+Subject: [PATCH] fix: Cata mirror plane no longer comes and goes every other
+ frame at the Marshlands (I-440)
+
+- water that vanishes the frame after it was chosen, camera still, is left out until the camera moves
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJVM3Qytax1QGMRh6Nz
+---
+ WoW/Source/WorldClient/HD/HdCataMirror.cpp | 25 ++++++++++++++++++++++
+ 1 file changed, 25 insertions(+)
+
+diff --git a/WoW/Source/WorldClient/HD/HdCataMirror.cpp b/WoW/Source/WorldClient/HD/HdCataMirror.cpp
+index 4b459b3a..fce7d282 100644
+--- a/WoW/Source/WorldClient/HD/HdCataMirror.cpp
++++ b/WoW/Source/WorldClient/HD/HdCataMirror.cpp
+@@ -170,18 +170,43 @@ void HD::CataMirrorChoosePlane() {
+             candidates[instance] = Range{box.b.z, box.t.z, dx * dx + dy * dy + dz * dz};
+         }
+     }
++    // Zeppelin I-440: a plane makes the next frame cull for the mirror too (CataMirrorWidenCulling), and that frame
++    // also puts the terrain beside the view into the horizon occlusion buffer. Water at the edge of the screen that
++    // only passed the occlusion test through the buffer's empty columns beside the view is then hidden, is not queued,
++    // the plane goes, the culling narrows, the water is queued again: the plane (and the mirror's whole pass) came and
++    // went every other frame (Un'Goro, The Marshlands). Water that vanished the frame after it was chosen, with the
++    // camera still, is left out until the camera has moved or turned a little.
++    static Liquid::CInstance* s_chosen = nullptr;     // last frame's plane's water (compared, never read through)
++    static Liquid::CInstance* s_leftOut = nullptr;
++    static C3Vector s_chosenAt, s_chosenDir, s_leftOutAt, s_leftOutDir;
++    const C3Vector& direction = CWorldScene::camVec;
++    auto moved = [&](const C3Vector& at, const C3Vector& dir, float yards, float cosine) {
++        const float dx = camera.x - at.x, dy = camera.y - at.y, dz = camera.z - at.z;
++        return dx * dx + dy * dy + dz * dz > yards * yards || direction.x * dir.x + direction.y * dir.y + direction.z * dir.z < cosine;
++    };
++    if (s_leftOut && moved(s_leftOutAt, s_leftOutDir, 2.0f, 0.9994f)) s_leftOut = nullptr; // 2 yards or 2 degrees
++    if (s_chosen && candidates.find(s_chosen) == candidates.end() && !moved(s_chosenAt, s_chosenDir, 0.01f, 0.999999f)) {
++        s_leftOut = s_chosen;
++        s_leftOutAt = camera;
++        s_leftOutDir = direction;
++    }
++    s_chosen = nullptr;
+     float best = FLT_MAX;
+     for (const auto& entry : candidates) {
+         const Range& range = entry.second;
+         if (!std::isfinite(range.low) || !std::isfinite(range.high) ||
+             range.high - range.low > kHeightTolerance || camera.z <= range.high + kClipBias) continue;
++        if (entry.first == s_leftOut) continue;
+         if (range.distance < best) {
+             best = range.distance;
+             plane.m_height = (range.low + range.high) * 0.5f;
+             plane.m_eyeZ = camera.z;
+             plane.m_valid = 1;
++            s_chosen = entry.first;
+         }
+     }
++    s_chosenAt = camera;
++    s_chosenDir = direction;
+ }
+ 
+ void HD::CataMirrorWidenCulling() {
+-- 
+2.34.1
+

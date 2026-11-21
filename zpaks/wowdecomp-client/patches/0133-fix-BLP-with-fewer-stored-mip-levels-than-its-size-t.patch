@@ -1,0 +1,406 @@
+From 23a30e340f6f7da4110e6d0b86aa650668f37ed7 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Sat, 21 Nov 2026 02:51:50 +0000
+Subject: [PATCH] fix: BLP with fewer stored mip levels than its size - the
+ missing levels are built, not read from a freed buffer (I-481)
+
+- in-place chain kept the previous texture's pointers for levels the file lacks
+- copying chains failed on the first missing level
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJVM3Qytax1QGMRh6Nz
+---
+ Engine/Source/BLPFile/blp.cpp | 342 +++++++++++++++++++++++++++++++++-
+ 1 file changed, 341 insertions(+), 1 deletion(-)
+
+diff --git a/Engine/Source/BLPFile/blp.cpp b/Engine/Source/BLPFile/blp.cpp
+index f23c9875..58369d5e 100644
+--- a/Engine/Source/BLPFile/blp.cpp
++++ b/Engine/Source/BLPFile/blp.cpp
+@@ -7,6 +7,7 @@
+ #include "Engine/Source/Storm/H/storm.h"
+ #include "Engine/Source/Storm/H/stpl.h"
+ #include "Engine/Source/Tempest/C2iVector.h"
++#include <vector>
+ 
+ // STATIC: 0x00AD90B0
+ uint8_t CBLPFile::s_eightBitAlphaLookup[16] = { 0x00, 0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88, 0x99, 0xAA, 0xBB, 0xCC, 0xDD, 0xEE, 0xFF };
+@@ -48,6 +49,289 @@ static BlitFormat GetBlitFormat(PIXEL_FORMAT format) {
+     return blitFmt[format];
+ }
+ 
++// Zeppelin I-481: a BLP that says it has mips (m_hasMips) but stores fewer levels than its size has. The
++// texture is created with the whole chain and every level is copied to the device. In place (the async
++// load) a level the file lacks kept the pointer the PREVIOUS texture left in the shared chain, into a
++// file buffer already freed: garbage mips, and an access violation once that buffer was unmapped. The
++// copying chains failed on the first missing level (white default texture). The levels the file lacks
++// are built here from its last stored one (box filter; DXT through a decode and a range-fit encode).
++namespace {
++    std::vector<uint8_t> s_genLevels; // the in-place chain's built levels, valid until the next in-place chain
++    std::vector<uint8_t> s_genWork[2];
++    std::vector<uint8_t> s_genBlocks;
++
++    uint32_t LevelDim(uint32_t size, uint32_t level) {
++        return size >> level ? size >> level : 1;
++    }
++
++    void Unpack565(uint32_t c, int32_t* out) {
++        out[0] = static_cast<int32_t>(((c >> 11) & 31) * 255 / 31);
++        out[1] = static_cast<int32_t>(((c >> 5) & 63) * 255 / 63);
++        out[2] = static_cast<int32_t>((c & 31) * 255 / 31);
++    }
++
++    uint32_t Pack565(const int32_t* c) {
++        return static_cast<uint32_t>(((c[0] * 31 + 127) / 255) << 11 | ((c[1] * 63 + 127) / 255) << 5 | ((c[2] * 31 + 127) / 255));
++    }
++
++    // DXT1 / DXT3 / DXT5 level -> 4 bytes a texel
++    void DecodeDxt(PIXEL_FORMAT format, uint32_t width, uint32_t height, const uint8_t* in, uint8_t* out) {
++        uint32_t blockBytes = format == PIXEL_DXT1 ? 8 : 16;
++        uint32_t blocksWide = (width + 3) / 4;
++        uint32_t blocksHigh = (height + 3) / 4;
++
++        for (uint32_t by = 0; by < blocksHigh; by++) {
++            for (uint32_t bx = 0; bx < blocksWide; bx++) {
++                const uint8_t* block = in + (by * blocksWide + bx) * blockBytes;
++                const uint8_t* color = format == PIXEL_DXT1 ? block : block + 8;
++                uint32_t c0 = color[0] | color[1] << 8;
++                uint32_t c1 = color[2] | color[3] << 8;
++                uint32_t bits = color[4] | color[5] << 8 | color[6] << 16 | static_cast<uint32_t>(color[7]) << 24;
++                int32_t palette[4][4];
++                Unpack565(c0, palette[0]);
++                Unpack565(c1, palette[1]);
++
++                for (int32_t c = 0; c < 3; c++) {
++                    if (c0 > c1 || format != PIXEL_DXT1) {
++                        palette[2][c] = (2 * palette[0][c] + palette[1][c]) / 3;
++                        palette[3][c] = (palette[0][c] + 2 * palette[1][c]) / 3;
++                    } else {
++                        palette[2][c] = (palette[0][c] + palette[1][c]) / 2;
++                        palette[3][c] = 0;
++                    }
++                }
++
++                palette[0][3] = palette[1][3] = palette[2][3] = 255;
++                palette[3][3] = c0 > c1 || format != PIXEL_DXT1 ? 255 : 0;
++
++                int32_t alpha[8];
++                uint64_t alphaBits = 0;
++
++                if (format == PIXEL_DXT5) {
++                    alpha[0] = block[0];
++                    alpha[1] = block[1];
++
++                    for (int32_t i = 2; i < 8; i++) {
++                        if (alpha[0] > alpha[1]) {
++                            alpha[i] = ((8 - i) * alpha[0] + (i - 1) * alpha[1]) / 7;
++                        } else {
++                            alpha[i] = i < 6 ? ((6 - i) * alpha[0] + (i - 1) * alpha[1]) / 5 : (i == 6 ? 0 : 255);
++                        }
++                    }
++
++                    for (int32_t i = 0; i < 6; i++) {
++                        alphaBits |= static_cast<uint64_t>(block[2 + i]) << (8 * i);
++                    }
++                }
++
++                for (uint32_t y = 0; y < 4; y++) {
++                    for (uint32_t x = 0; x < 4; x++) {
++                        uint32_t px = bx * 4 + x;
++                        uint32_t py = by * 4 + y;
++
++                        if (px >= width || py >= height) {
++                            continue;
++                        }
++
++                        uint32_t texel = y * 4 + x;
++                        const int32_t* entry = palette[(bits >> (2 * texel)) & 3];
++                        uint8_t* pixel = out + (py * width + px) * 4;
++                        pixel[0] = static_cast<uint8_t>(entry[0]);
++                        pixel[1] = static_cast<uint8_t>(entry[1]);
++                        pixel[2] = static_cast<uint8_t>(entry[2]);
++                        pixel[3] = static_cast<uint8_t>(entry[3]);
++
++                        if (format == PIXEL_DXT3) {
++                            pixel[3] = static_cast<uint8_t>(((block[texel / 2] >> (4 * (texel & 1))) & 15) * 17);
++                        } else if (format == PIXEL_DXT5) {
++                            pixel[3] = static_cast<uint8_t>(alpha[(alphaBits >> (3 * texel)) & 7]);
++                        }
++                    }
++                }
++            }
++        }
++    }
++
++    // 4 bytes a texel -> DXT1 / DXT3 / DXT5 level (bounding-box end points)
++    void EncodeDxt(PIXEL_FORMAT format, uint32_t width, uint32_t height, const uint8_t* in, uint8_t* out) {
++        uint32_t blockBytes = format == PIXEL_DXT1 ? 8 : 16;
++        uint32_t blocksWide = (width + 3) / 4;
++        uint32_t blocksHigh = (height + 3) / 4;
++
++        for (uint32_t by = 0; by < blocksHigh; by++) {
++            for (uint32_t bx = 0; bx < blocksWide; bx++) {
++                uint8_t texels[16][4];
++                int32_t low[4] = { 255, 255, 255, 255 };
++                int32_t high[4] = { 0, 0, 0, 0 };
++                bool holes = false;
++
++                for (uint32_t y = 0; y < 4; y++) {
++                    for (uint32_t x = 0; x < 4; x++) {
++                        uint32_t px = bx * 4 + x < width ? bx * 4 + x : width - 1;
++                        uint32_t py = by * 4 + y < height ? by * 4 + y : height - 1;
++                        memcpy(texels[y * 4 + x], in + (py * width + px) * 4, 4);
++                        const uint8_t* texel = texels[y * 4 + x];
++
++                        if (format == PIXEL_DXT1 && texel[3] < 128) {
++                            holes = true;
++                            continue;
++                        }
++
++                        for (int32_t c = 0; c < 4; c++) {
++                            low[c] = texel[c] < low[c] ? texel[c] : low[c];
++                            high[c] = texel[c] > high[c] ? texel[c] : high[c];
++                        }
++                    }
++                }
++
++                for (int32_t c = 0; c < 4; c++) {
++                    if (low[c] > high[c]) {
++                        low[c] = high[c] = 0; // DXT1: every texel a hole
++                    }
++                }
++
++                uint8_t* block = out + (by * blocksWide + bx) * blockBytes;
++                uint8_t* color = format == PIXEL_DXT1 ? block : block + 8;
++                uint32_t c0 = Pack565(high);
++                uint32_t c1 = Pack565(low);
++                int32_t axis[3] = { high[0] - low[0], high[1] - low[1], high[2] - low[2] };
++                int32_t length = axis[0] * axis[0] + axis[1] * axis[1] + axis[2] * axis[2];
++                uint32_t bits = 0;
++
++                for (uint32_t i = 0; i < 16; i++) {
++                    const uint8_t* texel = texels[i];
++                    int32_t along = (texel[0] - low[0]) * axis[0] + (texel[1] - low[1]) * axis[1] + (texel[2] - low[2]) * axis[2];
++                    uint32_t index;
++
++                    if (holes) {
++                        // c0 <= c1: low, high, their middle, hole
++                        index = texel[3] < 128 ? 3 : (length == 0 || 4 * along < length ? 0 : (4 * along < 3 * length ? 2 : 1));
++                    } else {
++                        // c0 > c1: high, low, 2/3 high, 1/3 high
++                        index = length == 0 || c0 == c1 ? 0 : (6 * along > 5 * length ? 0 : (2 * along > length ? 2 : (6 * along > length ? 3 : 1)));
++                    }
++
++                    bits |= index << (2 * i);
++                }
++
++                if (holes) {
++                    uint32_t swap = c0;
++                    c0 = c1;
++                    c1 = swap;
++                }
++
++                color[0] = static_cast<uint8_t>(c0);
++                color[1] = static_cast<uint8_t>(c0 >> 8);
++                color[2] = static_cast<uint8_t>(c1);
++                color[3] = static_cast<uint8_t>(c1 >> 8);
++                color[4] = static_cast<uint8_t>(bits);
++                color[5] = static_cast<uint8_t>(bits >> 8);
++                color[6] = static_cast<uint8_t>(bits >> 16);
++                color[7] = static_cast<uint8_t>(bits >> 24);
++
++                if (format == PIXEL_DXT3) {
++                    memset(block, 0, 8);
++
++                    for (uint32_t i = 0; i < 16; i++) {
++                        block[i / 2] |= static_cast<uint8_t>(((texels[i][3] + 8) / 17) << (4 * (i & 1)));
++                    }
++                } else if (format == PIXEL_DXT5) {
++                    uint64_t alphaBits = 0;
++                    int32_t range = high[3] - low[3];
++
++                    for (uint32_t i = 0; range && i < 16; i++) {
++                        // high, low, then six steps from high down to low
++                        int32_t step = ((high[3] - texels[i][3]) * 7 + range / 2) / range;
++                        uint64_t index = step == 0 ? 0 : (step >= 7 ? 1 : step + 1);
++                        alphaBits |= index << (3 * i);
++                    }
++
++                    block[0] = static_cast<uint8_t>(high[3]);
++                    block[1] = static_cast<uint8_t>(low[3]);
++
++                    for (int32_t i = 0; i < 6; i++) {
++                        block[2 + i] = static_cast<uint8_t>(alphaBits >> (8 * i));
++                    }
++                }
++            }
++        }
++    }
++
++    // The levels after `level` (stored in `format` at `source`), `count` of them, each written to targets[i]
++    void BuildLevels(PIXEL_FORMAT format, uint32_t width, uint32_t height, uint32_t level, const uint8_t* source, uint32_t count, uint8_t** targets) {
++        bool dxt = format == PIXEL_DXT1 || format == PIXEL_DXT3 || format == PIXEL_DXT5;
++
++        if (!dxt && format != PIXEL_ARGB8888) {
++            for (uint32_t i = 0; i < count; i++) {
++                memset(targets[i], 0, CalcLevelSize(level + 1 + i, width, height, format));
++            }
++
++            return;
++        }
++
++        uint32_t levelWidth = LevelDim(width, level);
++        uint32_t levelHeight = LevelDim(height, level);
++        s_genWork[0].resize(static_cast<size_t>(levelWidth) * levelHeight * 4);
++        s_genWork[1].resize(s_genWork[0].size());
++
++        if (dxt) {
++            DecodeDxt(format, levelWidth, levelHeight, source, &s_genWork[0][0]);
++        } else {
++            memcpy(&s_genWork[0][0], source, s_genWork[0].size());
++        }
++
++        int32_t from = 0;
++
++        for (uint32_t i = 0; i < count; i++) {
++            uint32_t nextWidth = LevelDim(width, level + 1 + i);
++            uint32_t nextHeight = LevelDim(height, level + 1 + i);
++            const uint8_t* in = &s_genWork[from][0];
++            uint8_t* next = &s_genWork[from ^ 1][0];
++
++            for (uint32_t y = 0; y < nextHeight; y++) {
++                uint32_t y0 = 2 * y < levelHeight ? 2 * y : levelHeight - 1;
++                uint32_t y1 = 2 * y + 1 < levelHeight ? 2 * y + 1 : levelHeight - 1;
++
++                for (uint32_t x = 0; x < nextWidth; x++) {
++                    uint32_t x0 = 2 * x < levelWidth ? 2 * x : levelWidth - 1;
++                    uint32_t x1 = 2 * x + 1 < levelWidth ? 2 * x + 1 : levelWidth - 1;
++
++                    for (uint32_t c = 0; c < 4; c++) {
++                        next[(y * nextWidth + x) * 4 + c] = static_cast<uint8_t>((in[(y0 * levelWidth + x0) * 4 + c] + in[(y0 * levelWidth + x1) * 4 + c] + in[(y1 * levelWidth + x0) * 4 + c] + in[(y1 * levelWidth + x1) * 4 + c] + 2) / 4);
++                    }
++                }
++            }
++
++            uint32_t size = CalcLevelSize(level + 1 + i, width, height, format);
++
++            if (dxt) {
++                uint32_t encoded = ((nextWidth + 3) / 4) * ((nextHeight + 3) / 4) * (format == PIXEL_DXT1 ? 8 : 16);
++                s_genBlocks.resize(encoded);
++                EncodeDxt(format, nextWidth, nextHeight, next, &s_genBlocks[0]);
++                memset(targets[i], 0, size);
++                memcpy(targets[i], &s_genBlocks[0], encoded < size ? encoded : size);
++            } else {
++                memcpy(targets[i], next, size < nextWidth * nextHeight * 4 ? size : nextWidth * nextHeight * 4);
++            }
++
++            levelWidth = nextWidth;
++            levelHeight = nextHeight;
++            from ^= 1;
++        }
++    }
++
++    // Levels the file stores, counted from level 0 (the chain ends at the first size of 0)
++    uint32_t StoredLevels(const BLPHeader& header, uint32_t levels) {
++        uint32_t stored = 0;
++
++        while (stored < levels && stored < 16 && header.m_mipSizes[stored]) {
++            stored++;
++        }
++
++        return stored;
++    }
++}
++
+ // VERIFY: 57cc221c manual
+ // OFFSET: 0x004B58D0
+ CBLPFile::CBLPFile() {
+@@ -798,10 +1082,25 @@ int32_t CBLPFile::LockChain(PIXEL_FORMAT format, MipBits*& images, uint32_t mipL
+         }
+     }
+ 
++    uint32_t stored = StoredLevels(this->m_header, this->m_numLevels); // Zeppelin I-481
++
+     for (uint32_t i = 0; mipLevel < this->m_numLevels; i++, mipLevel++) {
+         uint8_t* data;
+         uint32_t stride;
+ 
++        if (i && mipLevel >= stored) {
++            // Zeppelin I-481: the file stores no more levels: the rest from the last one copied
++            uint8_t* targets[16];
++            uint32_t count = this->m_numLevels - mipLevel < 16 ? this->m_numLevels - mipLevel : 16;
++
++            for (uint32_t j = 0; j < count; j++) {
++                targets[j] = reinterpret_cast<uint8_t*>(images[i + j].m_mip[0]);
++            }
++
++            BuildLevels(format, this->m_header.m_width, this->m_header.m_height, mipLevel - 1, reinterpret_cast<const uint8_t*>(images[i - 1].m_mip[0]), count, targets);
++            break;
++        }
++
+         if (!this->Lock(format, mipLevel, data, stride)) {
+             if (allocated) {
+                 SMemFree(allocated, __FILE__, __LINE__, 0);
+@@ -944,8 +1243,34 @@ int32_t CBLPFile::LockChain2(const char* fileName, PIXEL_FORMAT format, MipBits*
+         }
+ 
+         if (!setImages) {
+-            for (uint32_t i = 0; this->m_header.m_mipSizes[i]; i++) {
++            // Zeppelin I-481: i < 16 (a file with 16 sizes ran off the header), and the levels the file lacks
++            uint32_t stored = 0;
++
++            for (uint32_t i = 0; i < 16 && this->m_header.m_mipSizes[i]; i++) {
+                 images[i].m_mip[0] = reinterpret_cast<C4Pixel*>(static_cast<uint8_t*>(this->m_inMemoryImage) + this->m_header.m_mipOffsets[i]);
++                stored = i + 1;
++            }
++
++            if (stored && stored < this->m_numLevels && this->m_numLevels <= 16) {
++                PIXEL_FORMAT stored_format = this->m_header.m_colorEncoding == 2 ? format : PIXEL_ARGB8888;
++                uint32_t count = this->m_numLevels - stored;
++                uint32_t total = 0;
++
++                for (uint32_t j = 0; j < count; j++) {
++                    total += CalcLevelSize(stored + j, this->m_header.m_width, this->m_header.m_height, stored_format);
++                }
++
++                s_genLevels.resize(total + 16);
++                uint8_t* targets[16];
++                uint32_t offset = 0;
++
++                for (uint32_t j = 0; j < count; j++) {
++                    targets[j] = &s_genLevels[offset];
++                    images[stored + j].m_mip[0] = reinterpret_cast<C4Pixel*>(targets[j]);
++                    offset += CalcLevelSize(stored + j, this->m_header.m_width, this->m_header.m_height, stored_format);
++                }
++
++                BuildLevels(stored_format, this->m_header.m_width, this->m_header.m_height, stored - 1, reinterpret_cast<const uint8_t*>(images[stored - 1].m_mip[0]), count, targets);
+             }
+ 
+             this->m_inMemoryImage = nullptr;
+@@ -955,9 +1280,24 @@ int32_t CBLPFile::LockChain2(const char* fileName, PIXEL_FORMAT format, MipBits*
+         MippedImgSet(format, this->Width(mipLevel), this->Height(mipLevel), images);
+     }
+ 
++    uint32_t storedLevels = StoredLevels(this->m_header, this->m_numLevels); // Zeppelin I-481
++
+     for (uint32_t i = 0; mipLevel < this->m_numLevels; i++, mipLevel++) {
+         uint32_t stride;
+ 
++        if (i && mipLevel >= storedLevels) {
++            // Zeppelin I-481: the file stores no more levels: the rest from the last one written
++            uint8_t* targets[16];
++            uint32_t count = this->m_numLevels - mipLevel < 16 ? this->m_numLevels - mipLevel : 16;
++
++            for (uint32_t j = 0; j < count; j++) {
++                targets[j] = reinterpret_cast<uint8_t*>(images[i + j].m_mip[0]);
++            }
++
++            BuildLevels(format, this->m_header.m_width, this->m_header.m_height, mipLevel - 1, reinterpret_cast<const uint8_t*>(images[i - 1].m_mip[0]), count, targets);
++            break;
++        }
++
+         if (!this->Lock2(fileName, format, mipLevel, reinterpret_cast<uint8_t*>(images[i].m_mip[0]), stride)) {
+             return 0;
+         }
+-- 
+2.34.1
+

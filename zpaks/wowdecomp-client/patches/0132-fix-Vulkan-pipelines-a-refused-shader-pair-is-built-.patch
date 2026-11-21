@@ -1,0 +1,224 @@
+From 10696925fdd8193516c6c692a3590942304a7e75 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Sat, 21 Nov 2026 02:51:50 +0000
+Subject: [PATCH] fix: Vulkan pipelines - a refused shader pair is built again
+ when one of its shaders changes code (I-440)
+
+- translated::Epoch counts names filed under another record
+- Pipeline() rechecks an entry made before the count moved
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJVM3Qytax1QGMRh6Nz
+---
+ .../wxl/src/shaders/Translated.cpp            |  6 ++
+ .../wxl/src/shaders/Translated.hpp            | 10 +++
+ .../wxl/src/vulkan/pipelines/Internal.hpp     |  1 +
+ .../wxl/src/vulkan/pipelines/Lookup.cpp       | 69 +++++++++++++++++++
+ 4 files changed, 86 insertions(+)
+
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/shaders/Translated.cpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/shaders/Translated.cpp
+index 5d06f606..9ed3c48e 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/shaders/Translated.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/shaders/Translated.cpp
+@@ -30,6 +30,7 @@
+ #include <windows.h>
+ #include <wincrypt.h>
+ 
++#include <atomic>
+ #include <cstddef>
+ #include <cstdint>
+ #include <cstring>
+@@ -80,6 +81,8 @@ namespace
+     };
+     State s;
+ 
++    std::atomic<uint32_t> g_epoch(0); // Zeppelin I-440: see Epoch()
++
+     /**
+      * MD5 of a byte range as 32 lowercase hex characters, through the Win32 cryptographic
+      * provider rather than a hand-rolled digest: the provider is in every Windows this client runs
+@@ -205,6 +208,7 @@ namespace
+         {
+             e->md5[0] = '\0';
+         }
++        if (!fresh && e->row != row) g_epoch.fetch_add(1, std::memory_order_relaxed); // Zeppelin I-440
+         e->row   = row;
+         e->known = row != nullptr;
+ 
+@@ -295,6 +299,8 @@ namespace wxlvk::shaders::translated
+         return manifest::ByMd5(md5) != nullptr;
+     }
+ 
++    uint32_t Epoch() { return g_epoch.load(std::memory_order_relaxed); }
++
+     const manifest::Record* Resolve(const char* name, bool pixel)
+     {
+         if (!name || !*name || !manifest::Loaded()) return nullptr;
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/shaders/Translated.hpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/shaders/Translated.hpp
+index 25c3505c..9e683198 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/shaders/Translated.hpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/shaders/Translated.hpp
+@@ -64,6 +64,16 @@ namespace wxlvk::shaders::translated
+      */
+     const wxlvk::vk::manifest::Record* Resolve(const char* name, bool pixel);
+ 
++    /**
++     * Zeppelin I-440: counts the times a name already registered was filed under another record (its
++     * bytes changed: the HD materials swapping their code into a CGxShader, an IShaderReload). A
++     * pipeline is keyed by the names, so every entry built -- or refused -- before the count moved
++     * is checked against the names' records again at its next draw (pipelines::detail::Pipeline).
++     *
++     * @return uint32 epoch : the count
++     */
++    uint32_t Epoch();
++
+     /**
+      * HD: whether the manifest has a module for these DX9 bytes (the HD materials ask before they swap their
+      * code into a CGxShader, so a material the translator has not seen keeps Blizzard's shader).
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Internal.hpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Internal.hpp
+index 620c22c0..5ed975da 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Internal.hpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Internal.hpp
+@@ -435,6 +435,7 @@ namespace wxlvk::vk::pipelines::detail
+         bool         gbufNull     = false; ///< a depth-writing pipeline on a G-buffer pass WITHOUT the variants: its pixels leave no record (Build)
+         bool         constStream  = false; ///< a stride-0 binding at index `streams` feeds the attributes the layout lacks (State::constVb)
+         bool         prewarmed    = false; ///< built at bring-up from the persisted key list, not yet checked against a draw (VerifyPrewarmed)
++        uint32_t     epoch        = 0;     ///< Zeppelin I-440: translated::Epoch() when the entry was built, refused or last checked (Recheck)
+         const char*  why          = nullptr; ///< a failed entry: why the build failed (static text)
+         const ShaderRow* row      = nullptr; ///< the hand-written row, when that was the source
+         const manifest::Record* vrec = nullptr; ///< the translated vertex record, for the log
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Lookup.cpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Lookup.cpp
+index 84d0801a..9c5dc731 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Lookup.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Lookup.cpp
+@@ -32,6 +32,7 @@ namespace wxlvk::vk::pipelines::detail
+     {
+         PipelineEntry& e = s.pipelines[i];
+         e.prewarmed = false;
++        e.epoch     = translated::Epoch();
+         Sources     now;
+         const char* why = "";
+         if (Source(e.key, now.row, now.vr, now.pr, now.ffVertex, now.companion, why) && now.row == e.row
+@@ -59,6 +60,7 @@ namespace wxlvk::vk::pipelines::detail
+             e      = built;
+             e.key  = key;
+             e.pass = pass;
++            e.epoch = translated::Epoch();
+             if (e.translated) ++s.translatedCount;
+             if (e.companion) ++s.companionCount;
+         }
+@@ -68,6 +70,7 @@ namespace wxlvk::vk::pipelines::detail
+             e.key  = key;
+             e.pass = pass;
+             e.why  = why;
++            e.epoch = translated::Epoch();
+             ++s.failedCount;
+         }
+         s.stats.pipelines = s.pipelineCount - s.failedCount;
+@@ -77,6 +80,67 @@ namespace wxlvk::vk::pipelines::detail
+                             key.vs, key.ps, key.vertexFormat, ok ? "" : " and failed (skipped like any failed key)");
+     }
+ 
++    /**
++     * Zeppelin I-440: an entry made before a shader name was filed under another record
++     * (translated::Epoch moved), at its next draw. The key holds the names, not the records, so
++     * without this a pipeline kept the modules the names had when it was built, and a pair refused
++     * while one name had its new code and the other its old stayed refused for the session (the
++     * ground drawn by neither shader).
++     *
++     * A built entry whose sources are the ones Source() gives now is kept. Any other is built again
++     * once; the pipeline it had may still be in a command buffer not yet executed, so it is left to
++     * the device's teardown rather than destroyed here (a few dozen per code swap).
++     *
++     * @param uint32 i : the entry
++     */
++    void Recheck(uint32_t i)
++    {
++        PipelineEntry& e = s.pipelines[i];
++        e.epoch = translated::Epoch();
++        const bool  had = e.pipeline != VK_NULL_HANDLE;
++        const char* why = "";
++        if (had)
++        {
++            Sources now;
++            if (Source(e.key, now.row, now.vr, now.pr, now.ffVertex, now.companion, why) && now.row == e.row
++                && now.vr == e.vrec && now.pr == e.prec && now.ffVertex == e.ffVertex && now.companion == e.companion)
++                return;
++        }
++
++        PipelineEntry built;
++        LARGE_INTEGER t0 = {}, t1 = {};
++        QueryPerformanceCounter(&t0);
++        const bool ok = Build(e.key, e.pass, built, why, nullptr);
++        QueryPerformanceCounter(&t1);
++        s.buildTicks += static_cast<uint64_t>(t1.QuadPart - t0.QuadPart);
++        ++s.buildCount;
++        if (e.translated && s.translatedCount) --s.translatedCount;
++        if (e.companion && s.companionCount) --s.companionCount;
++        if (!had && s.failedCount) --s.failedCount;
++        const Key          key  = e.key;
++        const VkRenderPass pass = e.pass;
++        e      = ok ? built : PipelineEntry();
++        e.key  = key;
++        e.pass = pass;
++        e.epoch = translated::Epoch();
++        if (ok)
++        {
++            if (e.translated) ++s.translatedCount;
++            if (e.companion) ++s.companionCount;
++        }
++        else
++        {
++            e.why = why;
++            ++s.failedCount;
++        }
++        s.stats.pipelines = s.pipelineCount - s.failedCount;
++        wxl::ScriptMgr::Log(WXL_LOG_DEBUG,
++                            "vulkan: pipelines: vs=\"%s\" ps=\"%s\" format=%u: a shader of the pair changed its "
++                            "code since this key was %s; built again%s",
++                            key.vs, key.ps, key.vertexFormat, had ? "built" : "refused",
++                            ok ? "" : " and refused (skipped until a shader changes again)");
++    }
++
+     /**
+      * The cached pipeline for a key and pass, built on first use.
+      *
+@@ -89,10 +153,12 @@ namespace wxlvk::vk::pipelines::detail
+     {
+         // An in-world frame is thousands of draws over a few hundred keys, mostly in runs: one
+         // compare for the run, the scan only at a change.
++        const uint32_t epoch = translated::Epoch(); // Zeppelin I-440
+         if (s.pipelineLast < s.pipelineCount && s.pipelines[s.pipelineLast].pass == pass
+             && SameKey(s.pipelines[s.pipelineLast].key, k))
+         {
+             if (s.pipelines[s.pipelineLast].prewarmed) VerifyPrewarmed(s.pipelineLast);
++            else if (s.pipelines[s.pipelineLast].epoch != epoch) Recheck(s.pipelineLast);
+             if (s.pipelines[s.pipelineLast].pipeline == VK_NULL_HANDLE)
+             {
+                 failed = s.pipelines[s.pipelineLast].why;
+@@ -110,6 +176,7 @@ namespace wxlvk::vk::pipelines::detail
+             {
+                 s.pipelineLast = i;
+                 if (s.pipelines[i].prewarmed) VerifyPrewarmed(i);
++                else if (s.pipelines[i].epoch != epoch) Recheck(i);
+                 if (s.pipelines[i].pipeline == VK_NULL_HANDLE)
+                 {
+                     // A key whose build failed is remembered, not rebuilt per draw.
+@@ -158,6 +225,7 @@ namespace wxlvk::vk::pipelines::detail
+             f.key  = k;
+             f.pass = pass;
+             f.why  = why;
++            f.epoch = epoch;
+             uint32_t p = home;
+             while (s.pipeHash[p] != 0) p = (p + 1) & (kPipeHashSlots - 1);
+             s.pipeHash[p] = ++s.pipelineCount;
+@@ -169,6 +237,7 @@ namespace wxlvk::vk::pipelines::detail
+         e      = built;
+         e.key  = k;
+         e.pass = pass;
++        e.epoch = epoch;
+         {
+             uint32_t p = home;
+             while (s.pipeHash[p] != 0) p = (p + 1) & (kPipeHashSlots - 1);
+-- 
+2.34.1
+
