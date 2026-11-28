@@ -38,7 +38,7 @@ def guard():
     Every local compile (the x64 client, WarcraftXL, worktree builds) goes through it:
 
     \b
-      - jobs = min(half the cores, (host free - 10 GB) / 2.5 GB), at least 1
+      - jobs = min(half the cores, (host free - 10 GB) / 1 GB), at least 1
       - nice 15 + ionice idle
       - each process limited to 6 GB of address space (one runaway compiler fails alone)
       - a watchdog pauses the build below 6 GB host free, resumes above 9 GB,

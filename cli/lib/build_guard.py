@@ -5,7 +5,7 @@ available and no swap; the host went down mid-build. This container has a 15 GiB
 6 of the host's 24 threads, but its cgroup tree is read-only, so no hard sub-cap can be made here.
 The guard is therefore enforced by the runner:
 
-* jobs   = min(cpus // 2, (host MemAvailable - reserve) // per_job), at least 1.
+* jobs   = min(cpus // 2, (host MemAvailable - reserve) // per_job), at least 1 (per_job 1 GB).
 * nice 15 + ionice idle for the whole process tree, so the host's own services win.
 * RLIMIT_AS per process (ulimit -v): one runaway compiler fails alone instead of eating the host.
 * a watchdog thread reads host MemAvailable (and this container's cgroup use) every 2 s:
@@ -67,7 +67,7 @@ def cpu_count() -> int:
 @dataclass
 class Limits:
     jobs: Optional[int] = None      # None = planned from memory and cores
-    per_job_gb: float = 2.5         # what one clang job of the client may take
+    per_job_gb: float = 1.0         # one clang job of the client: whole -j1 build + link peaked at 1.65 GB container-wide (2026-11-28)
     reserve_gb: float = 10.0        # left for the host when planning jobs
     max_cpu_frac: float = 0.5       # never more than this share of our cores
     proc_mem_gb: float = 6.0        # RLIMIT_AS per process (0 = off)
