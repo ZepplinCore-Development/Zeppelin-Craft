@@ -1102,10 +1102,12 @@ from commands.build import build
 from commands.exe import exe
 from commands.launcher import launcher
 from commands.mpq import mpq
+from commands.guard import guard
 cli.add_command(build)
 build.add_command(exe)
 build.add_command(launcher)
 build.add_command(mpq, 'mpq-tools')
+build.add_command(guard)
 
 # -- model: M2 model tools ---------------------------------------------------
 from commands.model import model

@@ -336,7 +336,8 @@ def exe_source_build(ctx):
     captured = not state['dirty'] and state['ours'] == state['patches']
     click.echo(f"source {state['head']} = upstream {state['upstream']} + {state['ours']} commit(s); "
                f"{state['patches']} forge patch(es){'' if captured else ' - TEST BUILD (uncaptured source, not shippable)'}")
-    rc = subprocess.call(['bash', str(SOURCE_BUILD_DIR / 'build.sh')])
+    from lib import build_guard
+    rc = build_guard.run(['bash', str(SOURCE_BUILD_DIR / 'build.sh')], echo=click.echo).rc  # memory/core guard
     if rc != 0:
         raise click.ClickException(f"build.sh failed (exit {rc}); see {SOURCE_BUILD_DIR / 'build.log'}")
     meta = _source_members()

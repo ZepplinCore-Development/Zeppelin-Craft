@@ -173,7 +173,8 @@ def build(ship_after, activate):
     if not os.path.isfile(_WXL_BUILD_SH):
         raise click.ClickException("build.sh not found: %s" % _WXL_BUILD_SH)
     click.echo("Building WarcraftXL binaries (llvm-mingw cross-compile)...")
-    rc = subprocess.call(["bash", _WXL_BUILD_SH])
+    from lib import build_guard
+    rc = build_guard.run(["bash", _WXL_BUILD_SH], echo=click.echo).rc  # memory/core guard
     if rc != 0:
         raise click.ClickException("build.sh failed (exit %d)" % rc)
     click.echo("Build complete: %s" % _WXL_BUILD_OUT)
