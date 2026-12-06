@@ -204,7 +204,7 @@ def _gpu_env(env):
         # Any GPU mode: software GL would put Wine's GL side on llvmpipe (radv used to keep it, 2026-12-06).
         env.pop('LIBGL_ALWAYS_SOFTWARE', None)
     if mode == 'system':
-        # F-241 test host: the distro loader picks the ICD. ZEP_CLIENT_VK_ICD pins one (e.g. intel_icd.x86_64.json
+        # F-241 test host: the distro loader picks the ICD. ZEP_CLIENT_VK_ICD pins one (e.g. intel_icd.json
         # for Iris Xe, nvidia_icd.json for the MX550); MESA_VK_DEVICE_SELECT picks among Mesa devices.
         icd = os.getenv('ZEP_CLIENT_VK_ICD')
         if icd:
