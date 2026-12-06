@@ -271,7 +271,8 @@ function AtlasLoot_OnVariablesLoaded()
 			AtlasLoot.db.profile.SafeLinks = true;
 			AtlasLoot.db.profile.AllLinks = false;
 			AtlasLoot.db.profile.AtlasLootVersion = VERSION_MAJOR..VERSION_MINOR..VERSION_BOSSES;
-			StaticPopup_Show ("ATLASLOOT_SETUP");
+			-- Zeppelin: no first-run "please set your preferences" popup; the defaults above stand.
+			-- The options are still under /atlasloot.
 		end
 		--If not the expected Atlas version, nag the user once
 		if( AtlasLoot.db.profile.AtlasType == "Unknown" and AtlasLoot.db.profile.AtlasNaggedVersion ~= ATLAS_VERSION ) then
