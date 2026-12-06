@@ -19,7 +19,7 @@ log in, move around and screenshot it without a GPU, root or a user round trip.
 Three client SLOTS (MAX_SLOTS - RAM: ~0.75 GB a client in the field, ~1.1 GB in a city, 16 GB
 container cap): slot 0 = ~/wowtest, :77, ~/.wine-wowtest; slot N = ~/wowtest-N, :77+N,
 ~/.wine-wowtest-N (`zep client --slot N setup` once; shares Interface/ and the accounts).
-Rendering: the host iGPU by default (ZEP_CLIENT_GPU: all | radv | vgl | cpu), capped at ZEP_CLIENT_MAXFPS (20),
+Rendering: the host iGPU by default (ZEP_CLIENT_GPU: all | radv | vgl | cpu), capped at --fps-cap / ZEP_CLIENT_MAXFPS (20; 0 = uncapped),
 at ZEP_CLIENT_RES (1280x800; 3840x2160 = 4K shots to crop, pair with ZEP_CLIENT_MAXFPS 5-10).
 Without --slot a command uses the slot this session holds, and start/drive take the first free one.
 Each slot has its own client.lock: start/drive refuse while another session's client is live there
@@ -162,8 +162,9 @@ def _gpu_wrap():
 
 def _gpu_env(env):
     mode = _gpu_mode()
-    if mode in ('vgl', 'all'):
-        env.pop('LIBGL_ALWAYS_SOFTWARE', None)   # VirtualGL renders on the iGPU; software GL would bypass it
+    if mode != 'cpu':
+        # Any GPU mode: software GL would put Wine's GL side on llvmpipe (radv used to keep it, 2026-12-06).
+        env.pop('LIBGL_ALWAYS_SOFTWARE', None)
     if mode in ('radv', 'all'):
         vk = _HOME / '.local/vulkan'             # mesa-vulkan-drivers unpacked without root: lavapipe + RADV
         env['VK_ICD_FILENAMES'] = str(vk / 'radv_icd.json')
@@ -821,7 +822,7 @@ def _latest_crash():
     return crashes[-1] if crashes else None
 
 
-def _start(timeout, opengl, wait):
+def _start(timeout, opengl, wait, fps_cap=None):
     _require_setup()
     _xvfb_up()
     # The x64 client drops gxResolution from Config.wtf when it saves; without it the window opens at its 1024x768
@@ -830,7 +831,9 @@ def _start(timeout, opengl, wait):
     # 2026-11-08 (user): frames past what the tests need only cost CPU and GPU; a cap lets 3 slots share the iGPU.
     if D3DCOMPILER.exists() and not (CLIENT_DIR / 'D3Dcompiler_47.dll').exists():
         shutil.copy2(D3DCOMPILER, CLIENT_DIR / 'D3Dcompiler_47.dll')
-    fps = os.getenv('ZEP_CLIENT_MAXFPS', '20')
+    # No DXVK here: the x64 client renders Vulkan itself (winevulkan), so the cap is its own maxFPS CVar.
+    # --fps-cap N wins over ZEP_CLIENT_MAXFPS; 0 = unlimited (ZepCVarRanges: maxFPS 0 = no cap) for perf tests.
+    fps = str(fps_cap) if fps_cap is not None else os.getenv('ZEP_CLIENT_MAXFPS', '20')
     _set_cfg('maxFPS', fps)
     _set_cfg('maxFPSBk', fps)
     log_path = _new_run_log()
@@ -857,12 +860,14 @@ def _stop():
 @click.option('--purpose', default='', help='shown to other sessions while you hold the client')
 @click.option('--force', is_flag=True, help="take the client over from another session's live run")
 @click.option('--keep-addons', is_flag=True, help='leave TEST_DISABLED_ADDONS (Details! meter) enabled')
-def client_start(timeout, opengl, no_wxl, wait, username, char, purpose, force, keep_addons):
+@click.option('--fps-cap', type=int, default=None,
+              help='frame cap (default ZEP_CLIENT_MAXFPS, else 20); 0 = uncapped, for performance tests')
+def client_start(timeout, opengl, no_wxl, wait, username, char, purpose, force, keep_addons, fps_cap):
     """Launch the client in the background on the virtual display."""
     _take_lock(purpose, force, username)
     _stop()
     picked = _select_char(username, char, keep_addons)
-    log_path = _start(timeout, opengl, wait)
+    log_path = _start(timeout, opengl, wait, fps_cap)
     click.echo(f'slot {SLOT}: client started on {DISPLAY}, {picked} preselected (log: {log_path})')
 
 
@@ -997,7 +1002,9 @@ def client_login(enter_world, charselect_wait, username):
 @click.option('--purpose', default='', help='shown to other sessions while you hold the client')
 @click.option('--force', is_flag=True, help="take the client over from another session's live run")
 @click.option('--keep-addons', is_flag=True, help='leave TEST_DISABLED_ADDONS (Details! meter) enabled')
-def client_drive(outdir, login_wait, charselect_wait, world_wait, username, char, purpose, force, keep_addons):
+@click.option('--fps-cap', type=int, default=None,
+              help='frame cap (default ZEP_CLIENT_MAXFPS, else 20); 0 = uncapped, for performance tests')
+def client_drive(outdir, login_wait, charselect_wait, world_wait, username, char, purpose, force, keep_addons, fps_cap):
     """Launch -> login -> character select -> world, a screenshot per stage.
 
     Leaves the client running in-world; `zep client stop` when done, `zep client release` to hand
@@ -1010,7 +1017,7 @@ def client_drive(outdir, login_wait, charselect_wait, world_wait, username, char
     time.sleep(2)
     picked = _select_char(username, char, keep_addons)
     click.echo(f'slot {SLOT}: logging in {picked} on {(username or _creds()[0]).upper()}')
-    _start(3600, False, wait=120)
+    _start(3600, False, wait=120, fps_cap=fps_cap)
     stages = [('01-login', login_wait, None),
               ('02-charselect', charselect_wait, lambda: _login(False, 0, username)),
               ('03-world', world_wait, lambda: _xtool('xdotool', 'key', 'Return')),
