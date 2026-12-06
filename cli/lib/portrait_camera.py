@@ -236,3 +236,395 @@ def same_camera(a: Optional[Camera], b: Optional[Camera], tol: float = 1e-3) -> 
 
 def to_json(obj) -> str:
     return json.dumps(obj, default=lambda o: asdict(o) if hasattr(o, '__dataclass_fields__') else str(o), indent=1)
+
+
+# ---------------------------------------------------------------------------------------------------------
+# Stand pose and head-and-shoulders framing (I-490 fixes)
+#
+# Portraits show the model in its Stand animation, and retail-made meshes are bound in a pose far from it
+# (the HD turtle's rest pose puts its head where Stand has its eye), so framing is measured on the mesh
+# skinned with frame 0 of Stand (animation id 0). The head is the subtree of key bone 6 (Head); its vertices
+# (those weighted mostly to that subtree) give the head's centre and size.
+# ---------------------------------------------------------------------------------------------------------
+
+KEYBONE_HEAD = 6
+HEAD_ATTACH_SIZE = 0.3     # no Head key bone: the head is taken as this share of the model's height around attachment 11
+MIN_FRAME_SHARE = 0.3      # auto framing: the frame is at least this share of the model's height (small heads on big
+                           # shoulders, the Infernal: a head-sized frame would be a skull close-up)
+VIEW_K = 1.45              # the client's PlayerModel draws with tan(fov/2) / VIEW_K: fitted on F-219 tiles against
+                           # this module's Stand-pose renders (IoU 0.77-0.98 at 1.4-1.6 on HD and stock models)
+BONE_STRIDE = 88       # v264 M2CompBone: key id, flags, parent, submesh, crc, 3 tracks, pivot @76
+SEQ_STRIDE = 64        # v264 M2Sequence: id, variation, duration, speed, flags @12, ...
+
+
+@dataclass
+class Pose:
+    verts: List[Tuple[float, float, float]]          # skinned, Stand frame 0
+    head_center: Optional[Tuple[float, float, float]] = None
+    head_size: float = 0.0                           # largest extent of the head subtree's vertices
+    head_points: int = 0
+    note: str = ''
+    head_idx: frozenset = frozenset()                # vertex indices of the head (occlusion test)
+
+
+def _quat_mat(x, y, z, w):
+    n = math.sqrt(x * x + y * y + z * z + w * w) or 1.0
+    x, y, z, w = x / n, y / n, z / n, w / n
+    return [[1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w), 0.0],
+            [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w), 0.0],
+            [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y), 0.0],
+            [0.0, 0.0, 0.0, 1.0]]
+
+
+def _mm(a, b):
+    return [[sum(a[i][k] * b[k][j] for k in range(4)) for j in range(4)] for i in range(4)]
+
+
+def _tr(x, y, z):
+    return [[1.0, 0, 0, x], [0, 1.0, 0, y], [0, 0, 1.0, z], [0, 0, 0, 1.0]]
+
+
+def _apply(m, p):
+    return (m[0][0] * p[0] + m[0][1] * p[1] + m[0][2] * p[2] + m[0][3],
+            m[1][0] * p[0] + m[1][1] * p[1] + m[1][2] * p[2] + m[1][3],
+            m[2][0] * p[0] + m[2][1] * p[1] + m[2][2] * p[2] + m[2][3])
+
+
+def _cq(v: int) -> float:
+    return (v + 32768 if v < 0 else v - 32767) / 32767.0
+
+
+def stand_pose(data: bytes, anim_loader=None, t: float = 0.0) -> Pose:
+    """The mesh skinned with frame 0 of Stand, plus the head subtree's centre and size.
+
+    anim_loader(anim_id, variation) -> bytes of the external .anim file (None when absent): v264 keeps a
+    sequence's keys outside the M2 when its flags lack 0x20. A track without usable keys keeps its rest value.
+    """
+    d = _body(data)
+    nb, ob = struct.unpack_from('<II', d, 0x2C)
+    nk, ok_ = struct.unpack_from('<II', d, 0x34)
+    nv, ov = struct.unpack_from('<II', d, 0x3C)
+    ns, os_ = struct.unpack_from('<II', d, 0x1C)
+    note = []
+    seq, ext = None, None
+    for i in range(ns):
+        sid, var = struct.unpack_from('<HH', d, os_ + SEQ_STRIDE * i)
+        if sid == 0:
+            seq = i
+            flags = struct.unpack_from('<I', d, os_ + SEQ_STRIDE * i + 12)[0]
+            if not flags & 0x20:
+                ext = anim_loader(sid, var) if anim_loader else None
+                if ext is None:
+                    note.append('Stand keys external and missing: rest pose')
+            break
+    if seq is None:
+        note.append('no Stand: rest pose')
+
+    duration = struct.unpack_from('<I', d, os_ + SEQ_STRIDE * seq + 4)[0] if seq is not None else 0
+    tms = t * duration
+
+    def first(track_at, size, fmt):
+        """The track's value at `t` (share of Stand's duration), linear between keys (quaternions nlerp'd)."""
+        if seq is None:
+            return None
+        _interp, gs = struct.unpack_from('<Hh', d, track_at)
+        nts, ots, nvals, ovals = struct.unpack_from('<IIII', d, track_at + 4)
+        idx = 0 if gs >= 0 else seq
+        if idx >= nvals or idx >= nts:
+            return None
+        n2, o2 = struct.unpack_from('<II', d, ovals + 8 * idx)
+        m2_, mo = struct.unpack_from('<II', d, ots + 8 * idx)
+        if not n2:
+            return None
+        src = d
+        if gs < 0 and not _seq_internal(d, os_, seq):   # the keys live in the .anim file
+            if ext is None:
+                return None
+            src = memoryview(ext)
+        try:
+            k = 0
+            if gs < 0 and m2_ == n2 and n2 > 1 and tms > 0:
+                ts = struct.unpack_from(f'<{n2}I', src, mo)
+                while k + 1 < n2 and ts[k + 1] <= tms:
+                    k += 1
+                if k + 1 < n2 and ts[k + 1] > ts[k]:
+                    a = struct.unpack_from(fmt, src, o2 + size * k)
+                    b = struct.unpack_from(fmt, src, o2 + size * (k + 1))
+                    w = (tms - ts[k]) / (ts[k + 1] - ts[k])
+                    if fmt == '<4h':
+                        a = tuple(_cq(c) for c in a)
+                        b = tuple(_cq(c) for c in b)
+                        if sum(x * y for x, y in zip(a, b)) < 0:
+                            b = tuple(-c for c in b)
+                        return ('f',) + tuple(x + (y - x) * w for x, y in zip(a, b))
+                    return tuple(x + (y - x) * w for x, y in zip(a, b))
+            v = struct.unpack_from(fmt, src, o2 + size * k)
+            return ('f',) + tuple(_cq(c) for c in v) if fmt == '<4h' else v
+        except struct.error:
+            return None
+
+    pivots, parents, mats = [], [], []
+    for i in range(nb):
+        b = ob + BONE_STRIDE * i
+        parent = struct.unpack_from('<h', d, b + 8)[0]
+        pivot = struct.unpack_from('<3f', d, b + 76)
+        t = first(b + 16, 12, '<3f') or (0.0, 0.0, 0.0)
+        q = first(b + 36, 8, '<4h')
+        s = first(b + 56, 12, '<3f') or (1.0, 1.0, 1.0)
+        local = _mm(_tr(*pivot), _tr(*t))
+        if q:
+            local = _mm(local, _quat_mat(*q[1:]))
+        local = _mm(local, [[s[0], 0, 0, 0], [0, s[1], 0, 0], [0, 0, s[2], 0], [0, 0, 0, 1.0]])
+        local = _mm(local, _tr(-pivot[0], -pivot[1], -pivot[2]))
+        if 0 <= parent < i:
+            local = _mm(mats[parent], local)
+        pivots.append(pivot)
+        parents.append(parent)
+        mats.append(local)
+
+    head = None
+    hb = struct.unpack_from('<h', d, ok_ + 2 * KEYBONE_HEAD)[0] if nk > KEYBONE_HEAD else -1
+    if not 0 <= hb < nb:          # no lookup entry: a bone that names itself Head
+        hb = next((i for i in range(nb) if struct.unpack_from('<i', d, ob + BONE_STRIDE * i)[0] == KEYBONE_HEAD), -1)
+    if True:
+        if 0 <= hb < nb:
+            head = {hb}
+            for i in range(nb):           # parents come before children in M2 bone order
+                if parents[i] in head:
+                    head.add(i)
+
+    verts, hpts, hidx = [], [], []
+    for i in range(nv):
+        o = ov + 48 * i
+        p = struct.unpack_from('<3f', d, o)
+        w = struct.unpack_from('<4B', d, o + 12)
+        bi = struct.unpack_from('<4B', d, o + 16)
+        tot = sum(w)
+        if tot and all(b < nb for b, ww in zip(bi, w) if ww):
+            acc = [0.0, 0.0, 0.0]
+            for ww, b in zip(w, bi):
+                if ww:
+                    q = _apply(mats[b], p)
+                    acc[0] += q[0] * ww
+                    acc[1] += q[1] * ww
+                    acc[2] += q[2] * ww
+            p = (acc[0] / tot, acc[1] / tot, acc[2] / tot)
+        verts.append(p)
+        if head and sum(ww for ww, b in zip(w, bi) if b in head) * 2 > max(tot, 1):
+            hpts.append(p)
+            hidx.append(i)
+    pose = Pose(verts=verts, note='; '.join(note))
+    if hpts and verts:
+        zs_ = [p[2] for p in verts]
+        hz = max(zs_) - min(zs_)
+        ext = max(percentile([p[k] for p in hpts], 0.9) - percentile([p[k] for p in hpts], 0.1) for k in range(3)) * 1.25
+        if len(hpts) > 0.5 * len(verts) or ext > 0.6 * max(hz, 1e-6):
+            hpts, hidx = [], []           # a "head" that is most of the model: the skeleton hangs the body on it
+            note.append('head bone carries the body')
+    if len(hpts) < 8 and verts:
+        # no Head key bone: around attachment 11 (posed by its bone) if there is one, else the whole model
+        zs = [p[2] for p in verts]
+        hgt = max(zs) - min(zs)
+        na, oa = struct.unpack_from('<II', d, 0xF0)
+        for i in range(na):
+            aid, bone = struct.unpack_from('<IH', d, oa + 40 * i)
+            if aid == HEAD_ATTACHMENT:
+                at = struct.unpack_from('<3f', d, oa + 40 * i + 8)
+                at = _apply(mats[bone], at) if bone < nb else at
+                rad = HEAD_ATTACH_SIZE * hgt / 2
+                hidx = [k for k, p in enumerate(verts) if math.dist(p, at) <= rad]
+                pose.head_center, pose.head_size, pose.head_points = at, 2 * rad, len(hidx)
+                pose.head_idx = frozenset(hidx)
+                pose.note = (pose.note + '; ' if pose.note else '') + 'head from attachment 11'
+                return pose
+        # no head bone or attachment: no head to frame (portrait-fix falls back to the fov correction)
+        pose.note = (pose.note + '; ' if pose.note else '') + 'no head bone or attachment'
+        return pose
+    if len(hpts) >= 8:
+        # 10th-90th percentile box, widened back by 1.25: horns, braids and branches do not set the size
+        mn, mx = [], []
+        for k in range(3):
+            lo, hi = percentile([p[k] for p in hpts], 0.10), percentile([p[k] for p in hpts], 0.90)
+            mid, half = (lo + hi) / 2, (hi - lo) / 2 * 1.25
+            mn.append(mid - half)
+            mx.append(mid + half)
+        pose.head_center = tuple((a + b) / 2 for a, b in zip(mn, mx))
+        pose.head_size = max(b - a for a, b in zip(mn, mx))
+        pose.head_points = len(hpts)
+        pose.head_idx = frozenset(hidx)
+    return pose
+
+
+def _seq_internal(d, os_, seq) -> bool:
+    return bool(struct.unpack_from('<I', d, os_ + SEQ_STRIDE * seq + 12)[0] & 0x20)
+
+
+def _basis(cam: Camera):
+    f = _norm(_sub(cam.target, cam.pos))
+    if f is None:
+        return None
+    r = _norm(_cross(f, (0.0, 0.0, 1.0))) or (1.0, 0.0, 0.0)
+    return f, r, _cross(r, f)
+
+
+@dataclass
+class HeadFraming:
+    ratio: float          # frame height at the head's depth / head size (stock median ~1.3: head and shoulders)
+    y: float              # head centre's height in the frame, -1 bottom .. 1 top
+    x: float              # head centre's side position, -1 .. 1
+    in_front: bool        # the head is in front of the camera's near clip
+    occluded: float       # share of in-frame vertices nearer to the camera than the head's front
+
+
+def head_framing(cam: Camera, pose: Pose) -> Optional[HeadFraming]:
+    if pose.head_center is None or not pose.head_size:
+        return None
+    b = _basis(cam)
+    if b is None:
+        return None
+    f, r, u = b
+    th = math.tan(max(cam.fov, 1e-3) / 2.0) / VIEW_K
+    v = _sub(pose.head_center, cam.pos)
+    dz = _dot(v, f)
+    if dz <= max(cam.near, 1e-4):
+        return HeadFraming(0.0, 0.0, 0.0, False, 1.0)
+    front = dz - pose.head_size / 2
+    n = near = 0
+    step = max(1, len(pose.verts) // 4000)
+    for p in pose.verts[::step]:
+        w = _sub(p, cam.pos)
+        z = _dot(w, f)
+        if z <= 1e-4 or abs(_dot(w, r)) > z * th or abs(_dot(w, u)) > z * th:
+            continue
+        n += 1
+        if z < front:
+            near += 1
+    return HeadFraming(2 * dz * th / pose.head_size, _dot(v, u) / (dz * th), _dot(v, r) / (dz * th), True,
+                       near / n if n else 0.0)
+
+
+def occlusion(f, pose: Pose, dist: float) -> float:
+    """Share of the head's on-screen disc covered by non-head vertices in front of it, viewing along f from
+    `dist` before the head centre (vertex counts: head points vs blockers)."""
+    c = pose.head_center
+    pos = tuple(c[k] - f[k] * dist for k in range(3))
+    r = _norm(_cross(f, (0.0, 0.0, 1.0))) or (1.0, 0.0, 0.0)
+    u = _cross(r, f)
+    rad = pose.head_size / 2
+    front = dist - rad
+    step = max(1, len(pose.verts) // 6000)
+    blockers = 0
+    for k in range(0, len(pose.verts), step):
+        if k in pose.head_idx:
+            continue
+        w = _sub(pose.verts[k], pos)
+        z = _dot(w, f)
+        if z <= 1e-4 or z >= front:
+            continue
+        # inside the cone through the head's disc
+        sx, sy = _dot(w, r) / z, _dot(w, u) / z
+        if sx * sx + sy * sy <= (rad * 0.8 / dist) ** 2:
+            blockers += 1
+    return blockers * step / max(pose.head_points, 1)
+
+
+# candidate views (azimuth from straight-on, elevation), degrees; the model faces +X, so the camera sits on +X
+VIEWS = [(30, 10), (-30, 10), (0, 10), (45, 10), (-45, 10), (30, 25), (-30, 25), (60, 10), (-60, 10), (0, 30),
+         (75, 15), (-75, 15), (90, 20), (-90, 20)]
+
+
+def _view_dir(az: float, el: float):
+    a, e = math.radians(az), math.radians(el)
+    return _norm((-math.cos(e) * math.cos(a), -math.cos(e) * math.sin(a), -math.sin(e)))
+
+
+def auto_portrait(cam: Camera, pose: Pose, ratio: float, y: float, fov: Optional[float] = None,
+                  min_share: float = MIN_FRAME_SHARE) -> Optional[Tuple[Tuple[float, float, float], Tuple[float, float, float], float, str]]:
+    """(pos, target, fov, view) of a camera that frames the head at `ratio` (frame height / head size) with
+    the head centre at height `y` in the frame.
+
+    View direction: the camera's own when it looks at the model's front (+X is the model's facing) and nothing
+    blocks the head; otherwise the least blocked of VIEWS (front three-quarter views first)."""
+    if pose.head_center is None or not pose.head_size:
+        return None
+    c = pose.head_center
+    fov = fov or cam.fov
+    zs = [p[2] for p in pose.verts] or [0.0]
+    height = max(ratio * pose.head_size, min_share * (max(zs) - min(zs)))
+    dist = height / (2 * math.tan(fov / 2) / VIEW_K)
+    cands = []
+    b = _basis(cam)
+    if b and b[0][0] <= -0.2:
+        cands.append(('own', b[0]))
+    cands += [(f'az{az} el{el}', _view_dir(az, el)) for az, el in VIEWS]
+    scored = [(occlusion(f, pose, dist), n, f) for n, f in cands]
+    best = min(sc for sc, _n, _f in scored)
+    _sc, view, f = next(x for x in scored if x[0] <= best + 0.02)
+    r = _norm(_cross(f, (0.0, 0.0, 1.0))) or (1.0, 0.0, 0.0)
+    u = _cross(r, f)
+    tgt = tuple(c[k] - u[k] * y * height / 2 for k in range(3))
+    pos = tuple(tgt[k] - f[k] * dist for k in range(3))
+    return pos, tgt, fov, f'{view} blocked {_sc:.2f}'
+
+
+def render_preview(cam: Camera, verts, triangles, size: int = 120, mark=None):
+    """Flat-shaded offline render of what the portrait camera sees (PIL image, BG-blue background), with the
+    client's projection (VIEW_K). triangles: vertex index triples (skin 00). mark: a point drawn as a red ring."""
+    from PIL import Image, ImageDraw
+    im = Image.new('RGB', (size, size), (25, 30, 77))
+    dr = ImageDraw.Draw(im)
+    b = _basis(cam)
+    if b is None:
+        return im
+    f, r, u = b
+    th = math.tan(max(cam.fov, 1e-3) / 2) / VIEW_K
+    near = max(cam.near, 1e-3)
+    P = []
+    for p in verts:
+        w = _sub(p, cam.pos)
+        z = _dot(w, f)
+        P.append((z, _dot(w, r) / (z * th) if z > 1e-6 else 0.0, _dot(w, u) / (z * th) if z > 1e-6 else 0.0))
+    faces = []
+    for a, b_, c in triangles:
+        if a >= len(P) or b_ >= len(P) or c >= len(P) or min(P[a][0], P[b_][0], P[c][0]) <= near:
+            continue
+        n = _norm(_cross(_sub(verts[b_], verts[a]), _sub(verts[c], verts[a])))
+        shade = abs(_dot(n, f)) if n else 0.5
+        faces.append(((P[a][0] + P[b_][0] + P[c][0]) / 3,
+                      [((P[i][1] + 1) / 2 * size, (1 - P[i][2]) / 2 * size) for i in (a, b_, c)], shade))
+    faces.sort(key=lambda x: -x[0])
+    for _z, pts, shade in faces:
+        g = int(60 + 190 * shade)
+        dr.polygon(pts, fill=(g, g, g))
+    if mark is not None:
+        w = _sub(mark, cam.pos)
+        z = _dot(w, f)
+        if z > 1e-6:
+            x = (_dot(w, r) / (z * th) + 1) / 2 * size
+            y = (1 - _dot(w, u) / (z * th)) / 2 * size
+            dr.ellipse((x - 3, y - 3, x + 3, y + 3), outline=(255, 0, 0))
+    return im
+
+
+def skin_triangles(skin: bytes) -> List[Tuple[int, int, int]]:
+    """Vertex index triples of a v264 .skin (indices + triangles arrays)."""
+    ni, oi, nt, ot = struct.unpack_from('<IIII', skin, 4)
+    idx = struct.unpack_from(f'<{ni}H', skin, oi)
+    t = struct.unpack_from(f'<{nt}H', skin, ot)
+    return [(idx[t[i]], idx[t[i + 1]], idx[t[i + 2]]) for i in range(0, nt - 2, 3)]
+
+
+def stand_pose_range(data: bytes, anim_loader=None, samples: int = 6) -> Pose:
+    """Pose at frame 0 of Stand, with the head centre and size taken over the whole loop (`samples` evenly
+    spaced times): portraits play Stand, so a framing must hold while the head bobs and leans."""
+    poses = [stand_pose(data, anim_loader, k / samples) for k in range(samples)]
+    base = poses[0]
+    heads = [p for p in poses if p.head_center is not None]
+    if not heads:
+        return base
+    lo = [min(p.head_center[k] - p.head_size / 2 for p in heads) for k in range(3)]
+    hi = [max(p.head_center[k] + p.head_size / 2 for p in heads) for k in range(3)]
+    base.head_center = tuple(sum(p.head_center[k] for p in heads) / len(heads) for k in range(3))
+    base.head_size = max(max(b - a for a, b in zip(lo, hi)) * 0.85, max(p.head_size for p in heads))
+    base.note = '; '.join(sorted(set(p.note for p in poses if p.note)))
+    return base

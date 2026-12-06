@@ -193,6 +193,45 @@ def _op_camera_pan(data: bytearray, cfg: Dict[str, Any]) -> str:
             f"dist {d_before:.3f} -> {d_after:.3f}")
 
 
+def _op_camera_set(data: bytearray, cfg: Dict[str, Any]) -> str:
+    """Place a camera: position base, target base and (optionally) fov, all absolute (I-490).
+
+    Written by `zep model portrait-fix`, which aims a model's portrait camera at its head in the Stand pose.
+    Like m2.camera.pan, refused when the position/target tracks carry non-zero keys (the bases would not be
+    the effective values). `index` = camera array slot (the portrait camera is the one the camera lookup names).
+    """
+    try:
+        pos = tuple(float(v) for v in cfg['pos'])
+        tgt = tuple(float(v) for v in cfg['target'])
+    except (KeyError, TypeError, ValueError):
+        raise M2OpError("m2.camera.set requires 'pos' and 'target' ([x, y, z] each)")
+    if len(pos) != 3 or len(tgt) != 3:
+        raise M2OpError("m2.camera.set: 'pos' and 'target' take three numbers")
+    import math as _math
+    if _math.dist(pos, tgt) < 1e-4:
+        raise M2OpError("m2.camera.set: pos and target coincide")
+    index = int(cfg.get('index', 0))
+    n, ofs_abs = find_cameras(data)
+    if index >= n:
+        raise M2OpError(f"camera index {index} but model has {n} camera(s)")
+    cam = ofs_abs + index * CAMERA_STRIDE
+    base = read_m2_header(data)['base_offset']
+    for label, track_off in (('position', CAMERA_POSITION_TRACK_OFFSET),
+                             ('target', CAMERA_TARGET_TRACK_OFFSET)):
+        if not _track_is_zero(data, base, cam + track_off):
+            raise M2OpError(f"camera[{index}] {label} track carries non-zero keys")
+    msg = []
+    if 'fov' in cfg:
+        msg.append(_op_camera_fov(data, {'index': index, 'value': cfg['fov']}))
+    b_pos = struct.unpack_from('<3f', data, cam + CAMERA_POSITION_BASE_OFFSET)
+    b_tgt = struct.unpack_from('<3f', data, cam + CAMERA_TARGET_BASE_OFFSET)
+    struct.pack_into('<3f', data, cam + CAMERA_POSITION_BASE_OFFSET, *pos)
+    struct.pack_into('<3f', data, cam + CAMERA_TARGET_BASE_OFFSET, *tgt)
+    f = lambda v: '(' + ', '.join(f'{c:.3f}' for c in v) + ')'
+    msg.append(f"camera[{index}] pos {f(b_pos)} -> {f(pos)}, target {f(b_tgt)} -> {f(tgt)}")
+    return '; '.join(msg)
+
+
 # ---------------------------------------------------------------------------
 # WMO ops
 #
@@ -849,6 +888,7 @@ OPS: Dict[str, Callable[[bytearray, Dict[str, Any]], str]] = {
     'm2.views.count': _op_views_count,
     'm2.camera.fov': _op_camera_fov,
     'm2.camera.pan': _op_camera_pan,
+    'm2.camera.set': _op_camera_set,
     'm2.bounds.sphere_radius': _op_bounds_sphere_radius,
     'm2.global_flags.mask': _op_global_flags_mask,
     'm2.bone.keybone': _op_bone_keybone,

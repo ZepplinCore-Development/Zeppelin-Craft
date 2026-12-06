@@ -246,12 +246,19 @@ def resolve(result: dict, ix: ai.AssetIndex, choices: dict, zpaks: List[dict], l
     from lib import hd_curate_fixes as hcf
     report.setdefault('fixed', [])
     fixed_src: Dict[str, str] = {}
+    fixed_from: Dict[str, Path] = {}     # fixed path -> the pack file the recipe ran on (its owner closes its textures)
     fixed_dir = Path('/workspace/project/logs/curate_fixed')
     # models first: a skin recipe that runs after its model's m2.graft (F-230 facial grafts: island splits of the grafted
     # geosets) needs the GRAFTED model, and the recipe file lists skins before their models
     def _apply_fixes(before=None):
         for fpath in sorted(hcf.recipes(), key=lambda p_: not p_.endswith('.m2')):
             f = want.get(fpath)
+            if f is None and fpath not in want and fpath in base and not hc._is_stock(base[fpath].file) and \
+                    _recipe_flag(hcf.recipes()[fpath], 'base_winner'):
+                # today's winner, which no pick touched (it never enters `want`): a recipe marked base_winner
+                # applies to it too (I-490: the Infernal pet's infernalH.m2). Opt-in: 22 older recipes match
+                # base winners and never shipped; switching them all on is its own, tested change
+                f = base[fpath].file
             if f is None or fixed_dir in f.parents or (before is not None and before.get(fpath) == f):
                 continue
             mf = want.get(re.sub(r'\d\d\.skin$', '.m2', fpath)) if fpath.endswith('.skin') else None
@@ -269,6 +276,7 @@ def resolve(result: dict, ix: ai.AssetIndex, choices: dict, zpaks: List[dict], l
             out_f = fixed_dir / fpath
             out_f.parent.mkdir(parents=True, exist_ok=True)
             out_f.write_bytes(fx[0])
+            fixed_from[fpath] = f
             want[fpath] = out_f
             o = chosen_mesh.get(fpath)
             for t in fx[1].get('ship') or []:
@@ -658,7 +666,9 @@ def resolve(result: dict, ix: ai.AssetIndex, choices: dict, zpaks: List[dict], l
                 needed_ |= {f'{folder_}/{n_}.blp' for n_ in skins_of.get(mp_, ()) if n_}
         else:
             continue
-        owner_ = ai_owner(f_)
+        # a fixed file (logs/curate_fixed) has no owner of its own: its pack file's owner closes its textures
+        # (I-490: the 47 portrait-camera recipes dropped 14 pack-only textures, frostwurm_body_full.blp ...)
+        owner_ = ai_owner(fixed_from.get(mp_, f_) if fixed_dir in f_.parents else f_)
         for tp_ in sorted(needed_):
             if want.get(tp_) is not None or tp_ in ix.stock or tp_ in rest:
                 continue
@@ -936,6 +946,10 @@ def _new_display(did: int, cu: dict, layers: 'hd.Layers', result: dict, srcs: di
     return ''
 
 
+def _recipe_flag(rec, flag: str) -> bool:
+    return any(r.get(flag) for r in (rec if isinstance(rec, list) else [rec]))
+
+
 def _retroport_swap(manifest: dict, wanted_rows: dict, base_cdi: dict, base_cmd: dict, ix, report: dict,
                     log=print, stock_dbc=None) -> None:
     """lib/retroport: where the shipped .m2 is a pack's RETROPORT of the current retail model (same vertices,
@@ -966,9 +980,20 @@ def _retroport_swap(manifest: dict, wanted_rows: dict, base_cdi: dict, base_cmd:
         for k in [k for k in manifest if k.startswith(stem) and k.endswith(('.skin', '.anim'))
                   and k[len(stem):len(stem) + 1].isdigit() and k not in files]:
             manifest.pop(k)                            # the pack's LOD / anim files retail's conversion replaces
+        from lib import hd_curate_fixes as hcf
         for k, f in files.items():
             if k.endswith(('.m2', '.skin', '.anim')):
                 manifest[k] = hc.Entry('retail-retroport', 'Q', 0, f)
+                # a recipe written for OUR conversion (its base_sha256 is the converted file) applies to it:
+                # recipes on the pack file never reach it (I-490 portrait cameras: tyrande, snakeloa)
+                fx = hcf.fixed(k, f.read_bytes(), log) if k.endswith('.m2') else None
+                if fx:
+                    out_f = Path('/workspace/project/logs/curate_fixed') / k
+                    out_f.parent.mkdir(parents=True, exist_ok=True)
+                    out_f.write_bytes(fx[0])
+                    manifest[k] = hc.Entry('retail-retroport+fixed', 'Q', 0, out_f)
+                    if k not in report.setdefault('fixed', []):
+                        report['fixed'].append(k)
             elif k.endswith('.blp') and k not in manifest and k not in ix.stock:
                 # retail's hardcoded textures (particle / FX, named in TXID) - without them the emitters
                 # draw untextured quads (creature/imp2 fel fire); the pack's same-named skins still win

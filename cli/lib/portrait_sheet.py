@@ -84,6 +84,7 @@ for i = 1, COLS * ROWS do
 end
 local mark = solid(host, "ARTWORK", {MARK[0]}, {MARK[1]}, {MARK[2]})
 mark:SetSize(14, 14); mark:SetPoint("TOPLEFT", host, "TOPLEFT", 20, -20)
+mark:Hide()   -- shown with the first page: an all-black barcode before it would read as page 0
 for b = 1, BITS do
   local t = solid(host, "ARTWORK", 0, 0, 0)
   t:SetSize(14, 14); t:SetPoint("TOPLEFT", host, "TOPLEFT", 20 + b * 18, -20)
@@ -92,6 +93,7 @@ end
 local queue, nextCmd = {{}}, 0
 local function cmd(s) table.insert(queue, s) end
 local function barcode(page)
+  mark:Show()
   for b = 1, BITS do
     local on = math.floor(page / 2 ^ (b - 1)) % 2 == 1
     bits[b]:SetTexture(on and 1 or 0, on and 1 or 0, on and 1 or 0, 1)
@@ -211,7 +213,36 @@ def find_tiles(img) -> List[Tuple[int, int, int, int]]:
             tk += 1
         rects.append((bx0 + tk, by0 + tk, bx1 - tk, by1 - tk))
     rects.sort(key=lambda r: (round(r[1] / 20), r[0]))
-    return rects
+    return _grid(rects)
+
+
+def _grid(rects: List[Tuple[int, int, int, int]]) -> List[Tuple[int, int, int, int]]:
+    """The full COLS x ROWS grid from the rings found: a model drawing over a ring (an ear, a horn, a glow)
+    breaks it, and one missed ring used to shift every later tile onto its neighbour's model."""
+    if len(rects) < 2:
+        return rects
+    import statistics
+    w = statistics.median(r[2] - r[0] for r in rects)
+    h = statistics.median(r[3] - r[1] for r in rects)
+    xs = sorted(r[0] for r in rects)
+    ys = sorted(r[1] for r in rects)
+    steps = [b - a for a, b in zip(xs, xs[1:]) if b - a > w / 2] + [b - a for a, b in zip(ys, ys[1:]) if b - a > h / 2]
+    if not steps:
+        return rects
+    approx = min(steps)                                 # one tile + gap, to the pixel below
+    x0 = min(xs)
+    y0 = min(ys)
+
+    def fit(vals, v0):
+        ks = [(v - v0) / round((v - v0) / approx) for v in vals if round((v - v0) / approx) >= 1]
+        return statistics.median(ks) if ks else approx
+    px, py = fit(xs, x0), fit(ys, y0)
+    # every ring found must sit on the grid, else keep what was found
+    if any(abs((r[0] - x0) / px - round((r[0] - x0) / px)) > 0.15 or
+           abs((r[1] - y0) / py - round((r[1] - y0) / py)) > 0.15 for r in rects):
+        return rects
+    return [(int(round(x0 + c * px)), int(round(y0 + rw * py)), int(round(x0 + c * px + w)),
+             int(round(y0 + rw * py + h))) for rw in range(ROWS) for c in range(COLS)]
 
 
 WHITE_SHARE = 0.35     # share of model pixels that are bright and grey: an unskinned (white) model

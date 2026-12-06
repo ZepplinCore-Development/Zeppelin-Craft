@@ -868,9 +868,10 @@ def _model_viewer_run(ctx, rebuild_index, reuse_index):
 # I-490: portrait camera framing scan
 # ---------------------------------------------------------------------------------------------------------
 
-def _winning_m2_files() -> Dict[str, Tuple[str, Path]]:
-    """Normalised path -> (source, file) for every .m2 the client loads from our patches: enabled zpaks with a
-    client_patch, ordered by (patch letter, priority), later wins (the client loads patch-*.MPQ sorted)."""
+def _winning_m2_files(exts: Tuple[str, ...] = ('.m2',)) -> Dict[str, Tuple[str, Path]]:
+    """Normalised path -> (source, file) for every .m2 (or `exts`) the client loads from our patches: enabled
+    zpaks with a client_patch, ordered by (patch letter, priority), later wins (the client loads patch-*.MPQ
+    sorted)."""
     import json
     from lib.model_sources import index_zpak_assets
     root = Path(__file__).resolve().parents[2] / 'zpaks'
@@ -882,7 +883,7 @@ def _winning_m2_files() -> Dict[str, Tuple[str, Path]]:
         man = json.loads(mf.read_text())
         if not man.get('enabled', True) or not man.get('client_patch'):
             continue
-        assets = {k: v for k, v in index_zpak_assets(d / 'mpq' / 'parsed-assets').items() if k.endswith('.m2')}
+        assets = {k: v for k, v in index_zpak_assets(d / 'mpq' / 'parsed-assets').items() if k.endswith(exts)}
         if assets:
             srcs.append(((man['client_patch'].upper(), int(man.get('priority', 0) or 0)), d.name, assets))
     win: Dict[str, Tuple[str, Path]] = {}
@@ -1180,8 +1181,10 @@ def model_portrait_scan(out_path, show_all, spawned_only, limit, only):
 @click.option('--max-passes', type=int, default=2, show_default=True,
               help='Client sessions: pages a dropped/crashed session never showed are rendered again in the next')
 @click.option('--analyse-only', is_flag=True, help='Re-analyse OUTDIR/pass-*/shots without running the client')
+@click.option('--overlay', 'overlay_dir', type=click.Path(exists=True, file_okay=False), default=None,
+              help='Files to test, at their client paths (e.g. `portrait-fix --out`): packed into the probe overlay')
 def model_portrait_sheet(outdir, scope, report_path, only, slot, account, char_name, exe_path, start_delay,
-                         untextured, max_passes, analyse_only):
+                         untextured, max_passes, analyse_only, overlay_dir):
     """I-490: render every portrait in an F-219 slot and classify each one from its pixels.
 
     The probe (local PATCH-ZZ overlay, never shipped) pages through the models with PlayerModel:SetCreature +
@@ -1296,6 +1299,8 @@ def model_portrait_sheet(outdir, scope, report_path, only, slot, account, char_n
                                   not untextured, page_s)
         (ovl / 'ZepPortraitSheet.toc').write_text(toc)
         (ovl / 'ZepPortraitSheet.lua').write_text(lua)
+        if overlay_dir:
+            shutil.copytree(overlay_dir, pdir / 'ovl', dirs_exist_ok=True)
         mpq = pdir / 'PATCH-ZZ-PSHEET.MPQ'
         mpq.unlink(missing_ok=True)
         mpqcli = craft.parent / 'Zeppelin-Tools' / 'mpqcli' / 'mpqcli'
@@ -1457,3 +1462,190 @@ def model_portrait_sheet(outdir, scope, report_path, only, slot, account, char_n
             dr.text((cx + 2, cy + cell + 12), f"{r['spawns']} sp #{r['entry']}", fill=(180, 180, 180))
         sheet.save(out / f'sheet-{cls}.png')
     click.echo(f'report: {out / "report.tsv"}')
+
+
+PORTRAIT_FIX_MARK = 'I-490 portrait camera'
+
+
+@model.command('portrait-fix')
+@click.option('--sheet', 'sheet_dir', type=click.Path(exists=True, file_okay=False), default=None,
+              help='A portrait-sheet OUTDIR: fix our files whose verdict there is SUSPECT or REVIEW (not WHITE)')
+@click.option('--model', 'only', multiple=True, help='Also these model paths (substring of the path, repeatable)')
+@click.option('--ratio', type=float, default=1.6, show_default=True,
+              help='Frame height at the head / head size (stock median ~1.2 = head only; 1.6 = head and shoulders)')
+@click.option('--y', 'y_pos', type=float, default=0.2, show_default=True,
+              help='Head centre height in the frame, -1 bottom .. 1 top')
+@click.option('--preview', 'preview_png', type=click.Path(dir_okay=False), default=None,
+              help='PNG: per model the sheet tile (if any), the current camera and the new one (offline render)')
+@click.option('--out', 'out_dir', type=click.Path(file_okay=False), default=None,
+              help='Write the fixed .m2 files here at their client paths (portrait-sheet --overlay tests them)')
+@click.option('--skip', multiple=True, help='Leave these model paths out (substring, repeatable)')
+@click.option('--min-share', type=float, default=0.3, show_default=True,
+              help='Smallest frame height as a share of the model height (a small head on big shoulders)')
+@click.option('--write', is_flag=True, help='Record the fixes in zep-hd-curated/curate_transforms.json')
+def model_portrait_fix(sheet_dir, only, ratio, y_pos, preview_png, out_dir, skip, min_share, write):
+    """I-490: aim portrait cameras at the head, head and shoulders, in the Stand pose.
+
+    For each model, from the file the client loads:
+      auto  the model has a Head key bone (or Head attachment 11): the head's centre and size are taken over
+            the whole Stand loop (portraits play Stand), and the camera is placed so the frame is --ratio head
+            sizes tall (at least --min-share of the model's height: a small head on big shoulders, the Infernal) with
+            the head at --y. The view keeps the camera's own direction when it looks at the model's front and
+            nothing blocks the head, else the least blocked front three-quarter view.
+      fov   no head data, and a close-up: the camera stays put and only its fov is corrected. The HD/retroport converters wrote
+            a constant 0.70 for every camera (stock uses 0.95 / 1.14 / 0.785): the stock fov when the camera is
+            stock's, else 0.95.
+    The client draws a PlayerModel with tan(fov/2) / 1.45 (portrait_camera.VIEW_K, fitted on F-219 tiles), and
+    the previews use the same projection, so read --preview before --write, then prove it in F-219:
+
+    \b
+      zep model portrait-fix --sheet .../sheet-tex --preview fix.png --out /tmp/fix
+      zep model portrait-sheet .../fix-check --overlay /tmp/fix --model murloc --model hyena
+      zep model portrait-fix --sheet .../sheet-tex --write        # then zep model curate --apply, PATCH-Q
+
+    Recipes: an `m2.camera.set` op (absolute pos / target / fov) appended to the path's curate_transforms recipe
+    (an earlier I-490 op is replaced), result_sha256 recomputed; a path with no recipe gets one with
+    base_sha256 = the file curate ships today, and base_winner: true (curate applies it also where no pick
+    ships the file, and to its own retail conversions). Only zep-hd-curated files are written; others are listed.
+
+    \b
+    Traps:
+      - Camera tracks must be all zero (m2.camera.set refuses otherwise); every HD camera checked was.
+      - A model without a Stand sequence, or with its Stand keys in a missing .anim, is posed at rest
+        (the note column says so).
+      - The offline render shows every geoset; the client hides some (helmets, alternates).
+    """
+    import csv
+    import hashlib
+    import json
+    from PIL import Image, ImageDraw
+    from lib import m2_ops
+    from lib import portrait_camera as pc
+    from lib.model_sources import stock_asset
+
+    win = _winning_m2_files(('.m2', '.anim', '.skin'))
+
+    def read(k: str):
+        if k in win:
+            return win[k][1].read_bytes()
+        sp = stock_asset(k)
+        return sp.read_bytes() if sp else None
+
+    targets: Dict[str, dict] = {}
+    if sheet_dir:
+        for r in csv.DictReader(open(Path(sheet_dir) / 'report.tsv'), delimiter='\t'):
+            if r['source'] != 'STOCK' and r['verdict'] in ('SUSPECT', 'REVIEW') and r['class'] != 'WHITE' \
+                    and r['path'].startswith('creature/'):
+                r['_sheet'] = sheet_dir
+                targets[r['path']] = r
+    if only:
+        for p in win:
+            if p.endswith('.m2') and p.startswith(('creature/', 'character/')) and any(o.lower() in p for o in only):
+                targets.setdefault(p, {'path': p})
+    if not targets:
+        raise click.ClickException('nothing selected: give --sheet and/or --model')
+
+    results = []
+    for p in sorted(targets):
+        if any(k.lower() in p for k in skip):
+            continue
+        if p not in win:
+            click.echo(f'  {p}: stock file, skipped')
+            continue
+        src, f = win[p]
+        data = f.read_bytes()
+        mf, _v = pc.decode(data)
+        cam = mf.portrait()
+        if cam is None or mf.version != 264:
+            click.echo(f'  {p}: {"no portrait camera" if cam is None else f"v{mf.version}"}, skipped')
+            continue
+        pose = pc.stand_pose_range(data, lambda a, b: read(re.sub(r'\.m2$', f'{a:04d}-{b:02d}.anim', p)))
+        a = pc.auto_portrait(cam, pose, ratio, y_pos, min_share=min_share)
+        if a:
+            method, (pos, tgt, fov, view) = 'auto', a
+        else:
+            sp = stock_asset(p)
+            scam = pc.decode(sp.read_bytes())[0].portrait() if sp else None
+            if abs(cam.fov - 0.70) > 1e-3:
+                click.echo(f'  {p}: no head data and fov {cam.fov:.3f} (not the converter constant), skipped')
+                continue
+            if targets[p].get('class') not in (None, 'CLOSEUP'):
+                click.echo(f'  {p}: no head data and not a close-up (a wider fov would not help), skipped')
+                continue
+            fov = scam.fov if scam and pc.same_camera(cam, scam) else 0.95
+            method, pos, tgt, view = 'fov', cam.pos, cam.target, 'own'
+        new = pc.Camera(cam.index, cam.type, fov, cam.near, cam.far, tuple(pos), tuple(tgt))
+        op = {'op': 'm2.camera.set', 'index': cam.index, 'pos': [round(c, 4) for c in pos],
+              'target': [round(c, 4) for c in tgt], 'fov': round(fov, 4)}
+        try:
+            fixed, _log = m2_ops.apply_ops_bytes(data, [op])
+        except (m2_ops.M2OpError, ValueError) as e:
+            click.echo(f'  {p}: {e}, skipped')
+            continue
+        results.append(dict(path=p, src=src, file=f, data=data, fixed=fixed, op=op, method=method, view=view,
+                             cam=cam, new=new, pose=pose, row=targets[p]))
+        click.echo(f'  {p}: {method} ({view}) {pose.note}')
+
+    if preview_png:
+        S, lab = 120, 14
+        img = Image.new('RGB', (3 * (S + 4), len(results) * (S + lab)), (0, 0, 0))
+        dr = ImageDraw.Draw(img)
+        for i, r in enumerate(results):
+            y0 = i * (S + lab)
+            row = r['row']
+            if row.get('rect'):
+                x0_, y0_, x1_, y1_ = map(int, row['rect'].split(','))
+                img.paste(Image.open(Path(row['_sheet']) / row['shot']).convert('RGB')
+                          .crop((x0_, y0_, x1_ + 1, y1_ + 1)).resize((S, S)), (0, y0))
+            skin = read(re.sub(r'\.m2$', '00.skin', r['path']))
+            tris = pc.skin_triangles(skin) if skin else []
+            img.paste(pc.render_preview(r['cam'], r['pose'].verts, tris, S, r['pose'].head_center), (S + 4, y0))
+            img.paste(pc.render_preview(r['new'], r['pose'].verts, tris, S, r['pose'].head_center), (2 * (S + 4), y0))
+            dr.text((2, y0 + S), f"{r['path'].rsplit('/', 1)[-1][:-3][:24]}  {r['method']}", fill=(255, 255, 255))
+        img.save(preview_png)
+        click.echo(f'preview: {preview_png} (sheet tile | current | new)')
+
+    if out_dir:
+        for r in results:
+            dst = Path(out_dir) / r['path'].upper()
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            dst.write_bytes(r['fixed'])
+        click.echo(f'{len(results)} fixed files in {out_dir}')
+
+    if write:
+        from lib import hd_curate_fixes as hcf
+        raw = json.loads(hcf.RECIPES.read_text())
+        written = 0
+        for r in results:
+            if r['src'] != 'zep-hd-curated':
+                click.echo(f'  not written ({r["src"]} ships it): {r["path"]}')
+                continue
+            sha = hashlib.sha256(r['data']).hexdigest()
+            key = next((k for k in raw if k.lower() == r['path']), r['path'])
+            entries = raw.get(key)
+            lst = entries if isinstance(entries, list) else ([entries] if entries else [])
+            rec = next((e for e in lst if e.get('result_sha256') == sha), None) or \
+                next((e for e in lst if e.get('base_sha256') == sha and not e.get('result_sha256')), None)
+            if rec is None and lst:
+                click.echo(f'  not written: {r["path"]} has recipes, none of which produced the shipped file')
+                continue
+            if rec is None:
+                rec = {'source': '?', 'note': '', 'base_sha256': sha, 'ops': []}
+                try:
+                    man = json.loads((hcf.RECIPES.parent / 'curate_manifest.json').read_text())['files']
+                    rec['source'] = (man.get(r['path'].upper()) or ['?'])[0]
+                except (OSError, ValueError, KeyError):
+                    pass
+                lst.append(rec)
+            rec['ops'] = [o for o in rec.get('ops', []) if o.get('op') != 'm2.camera.set'] + [r['op']]
+            note = (f"{PORTRAIT_FIX_MARK}: {r['method']} framing (zep model portrait-fix, ratio {ratio}, y {y_pos}, "
+                    f"min share {min_share})")
+            rec['note'] = (re.sub(r'(\S*, y [-\d.]+(, min share [\d.]+)?\)\.\s*)?' + re.escape(PORTRAIT_FIX_MARK) +
+                                  r'.*?\)\.\s*', '', rec.get('note') or '').strip()
+                           + (' ' if rec.get('note') else '') + note + '.').strip()
+            rec['result_sha256'] = hashlib.sha256(r['fixed']).hexdigest()
+            rec['base_winner'] = True      # curate applies it even where no pick ships the file (today's winner)
+            raw[key] = lst if len(lst) > 1 or isinstance(entries, list) else lst[0]
+            written += 1
+        hcf.RECIPES.write_text(json.dumps(raw, indent=1) + '\n')
+        click.echo(f'{written} recipes written to {hcf.RECIPES}; next: zep model curate --apply, PATCH-Q build')
