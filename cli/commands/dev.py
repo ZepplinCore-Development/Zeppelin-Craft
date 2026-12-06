@@ -17,7 +17,8 @@ nginx (Justin, 2026-12-06): anything published here is downloadable by anyone wh
 
 Traps:
 - A DEV entry replaces the release entry WHOLE: a DEV WowClient64 lists both members, always.
-- The DEV version is kept above the release one; equal versions would leave a host on the release file.
+- DEV versions sit 0x80000 above release (vCF -> v800D0): a version shared by DEV and release leaves a host on
+  whichever file it fetched first. Clear a DEV entry once its change ships to release.
 - `patch-mpq --channel dev` of PATCH-Z still exports DBCs to the server's dbc dir, as a release build does:
   the server side of a DBC change is live either way.
 - Launcher groups cannot be overridden letter by letter (refused).

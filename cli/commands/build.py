@@ -191,10 +191,10 @@ def build_patch(ctx, patch_letter: Optional[str],
             entry = register['patches'][pname]
             if entry.get('group'):
                 raise click.ClickException(f"{pname} is in launcher group {entry['group']!r}: DEV cannot override one letter")
-            rel = (dev_channel.release_entry(pname) or {}).get('version', 0)
-            if entry.get('version', 0) <= rel:   # keep it distinct from release, or hosts keep the release file
+            floor = dev_channel.dev_floor(pname)
+            if entry.get('version', 0) <= floor:   # the DEV band: never a version release has used or will use
                 from lib.patch_register import next_version
-                entry['version'] = next_version(rel)
+                entry['version'] = next_version(floor)
             entry['build_source'] = 'dev'
         dev_channel.save_dev(register)
         for pname in built_patches:

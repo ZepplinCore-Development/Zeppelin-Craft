@@ -847,21 +847,62 @@ def _client_running():
     return _client_running_in(str(WINEPREFIX))
 
 
-def _client_running_in(prefix):
-    """A live (non-zombie) client exe in this Wine prefix, found via /proc - never pkill (it
-    matches the calling shell)."""
+def _client_pid_in(prefix):
+    """The pid of a live (non-zombie) client exe in this Wine prefix, found via /proc - never pkill (it
+    matches the calling shell). None when there is none."""
     want = f'WINEPREFIX={prefix}'.encode()
+    found = None
     for p in Path('/proc').iterdir():
         if not p.name.isdigit():
             continue
         try:
-            if EXE_NAME.encode() in (p / 'cmdline').read_bytes() and \
+            argv = (p / 'cmdline').read_bytes().split(b'\0')
+            if EXE_NAME.encode() in b' '.join(argv) and \
                     (p / 'stat').read_text().rsplit(')', 1)[1].split()[0] != 'Z' and \
                     want in (p / 'environ').read_bytes().split(b'\0'):
-                return True
+                if argv[0].replace(b'\\', b'/').rsplit(b'/', 1)[-1] == EXE_NAME.encode():
+                    return int(p.name)   # the client itself, not its `timeout ... wine` wrappers
+                found = found or int(p.name)
         except OSError:
             continue
-    return False
+    return found
+
+
+def _client_running_in(prefix):
+    return _client_pid_in(prefix) is not None
+
+
+# Vulkan/GL driver libraries: whichever the client has mapped is the GPU it renders on.
+_GPU_LIBS = ('libvulkan_', 'libGLX_nvidia', 'libnvidia-glcore', 'libgallium')
+
+
+def _renderer_now():
+    """What the running client renders on: the adapter line of this run's Logs/Vulkan.log, else D3D9 (wined3d GL:
+    llvmpipe on Xvfb = a CPU render)."""
+    vk, run = CLIENT_DIR / 'Logs/Vulkan.log', CLIENT_DIR / 'wine.log'
+    try:
+        # The run log is named for its start (wine-YYYYmmdd-HHMMSS.log); its mtime moves with every write.
+        started = time.mktime(time.strptime(run.resolve().name[5:20], '%Y%m%d-%H%M%S')) if run.exists() else 0
+        if vk.exists() and vk.stat().st_mtime >= started - 5:
+            chose = [l for l in vk.read_text(errors='replace').splitlines() if 'chose adapter' in l]
+            if chose:
+                return 'Vulkan, ' + chose[-1].split('chose adapter', 1)[1].split(':', 1)[0].strip()
+    except OSError:
+        pass
+    return 'D3D9 (no Vulkan.log this run): wined3d on OpenGL - llvmpipe/CPU under Xvfb'
+
+
+def _gpu_driver_libs():
+    """GPU driver libraries mapped into this slot's running client (proof of the device in use)."""
+    pid = _client_pid_in(WINEPREFIX)
+    if pid is None:
+        return []
+    try:
+        maps = Path(f'/proc/{pid}/maps').read_text()
+    except OSError:
+        return []
+    names = {line.rsplit('/', 1)[-1] for line in maps.splitlines() if '/' in line}
+    return sorted(n for n in names if n.startswith(_GPU_LIBS))
 
 
 def _read_lock_at(path):
@@ -1022,6 +1063,10 @@ def _start(timeout, opengl, wait, fps_cap=None):
     fps = str(fps_cap) if fps_cap is not None else os.getenv('ZEP_CLIENT_MAXFPS', '20')
     _set_cfg('maxFPS', fps)
     _set_cfg('maxFPSBk', fps)
+    # The client's own default renderer is D3D9 (GxDefaultApi); Vulkan is the gxApi CVar. A slot whose Config.wtf
+    # never got it runs D3D9 through wined3d, i.e. OpenGL, i.e. llvmpipe on Xvfb (no DRI3): a CPU render that still
+    # looks right (F-241, 2026-12-06: every Starscream run until then). ZEP_CLIENT_API=d3d9 for a D3D9 test.
+    _set_cfg('gxApi', os.getenv('ZEP_CLIENT_API', 'vulkan'))
     log_path = _new_run_log()
     log = open(log_path, 'w')
     cmd = ['timeout', str(timeout)] + _gpu_wrap() + [str(WINE_DIR / 'bin/wine'), EXE_NAME] + (['-opengl'] if opengl else [])
@@ -1102,6 +1147,9 @@ def _status_report(owner):
                      f"({lock.get('purpose') or 'no purpose given'}){state}")
     else:
         lines.append(f'held by: nobody{" (but a client is running unlocked)" if running else ""}')
+    if running:
+        lines.append(f"renderer: {_renderer_now()}  maxFPS {_cfg_value('maxFPS')}  gxApi {_cfg_value('gxApi')}")
+        lines.append(f"gpu libs mapped: {', '.join(_gpu_driver_libs()) or 'none'}")
     latest = CLIENT_DIR / 'wine.log'
     lines.append(f'latest wine log: {os.readlink(latest) if latest.is_symlink() else "none"}')
     crash = _latest_crash()

@@ -7,8 +7,9 @@ whole, and every file it lists comes from DEV/<folder>/. Release launchers never
 
 Rules the launcher imposes (see Launcher/channel.go):
 - A DEV bundle lists EVERY member. A member it leaves out is no longer downloaded at all.
-- A DEV entry's version must differ from the release entry's, or a host that has the release file
-  records it as current and never fetches the DEV one. dev_version() keeps it above both.
+- A DEV entry's version must never equal a release version of the same letter, past or future, or a host
+  records the file it has as current and never fetches the other one. DEV versions sit DEV_BAND (0x80000)
+  above release (dev_version / dev_floor), out of reach of release builds.
 - Launcher groups (GROUP-<name>) are refused: a DEV letter would have to replace the whole group line.
 """
 import hashlib
@@ -56,11 +57,21 @@ def release_entry(name: str) -> Optional[dict]:
     return load_register(NGINX_PATH).get('patches', {}).get(name)
 
 
+# DEV versions live DEV_BAND above release. The launcher calls a file current when the version it recorded equals
+# the served one (string compare), so a DEV vCF followed by a release vCF of the same letter left the test host
+# on the DEV file (2026-12-06, PATCH-A). Release would need 0x80000 builds of one letter to reach the band.
+DEV_BAND = 0x80000
+
+
+def dev_floor(name: str) -> int:
+    """The lowest DEV version `name` may take: its release version + DEV_BAND."""
+    return int((release_entry(name) or {}).get('version', 0) or 0) + DEV_BAND
+
+
 def dev_version(name: str, dev: dict) -> int:
-    """A version above both the release entry and the previous DEV entry of `name`."""
-    rel = (release_entry(name) or {}).get('version', 0)
-    prev = dev.get('patches', {}).get(name, {}).get('version', 0)
-    return next_version(max(int(rel or 0), int(prev or 0)))
+    """A version in the DEV band, above both the release entry and the previous DEV entry of `name`."""
+    prev = int(dev.get('patches', {}).get(name, {}).get('version', 0) or 0)
+    return next_version(max(dev_floor(name), prev))
 
 
 def refuse_grouped(name: str) -> None:

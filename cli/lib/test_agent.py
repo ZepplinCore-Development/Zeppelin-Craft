@@ -11,7 +11,9 @@ HTTP (every request needs `Authorization: Bearer <token>`; the token file is ZEP
     GET  /health   agent version, slots (set up / running / lock), load, free memory
     POST /call     {fn, slot, args, kwargs, env} -> {ok, result, stdout, error}: one @hostcall from
                    commands/client.py, run in a fresh `python3 -m lib.test_agent call` process (the module's
-                   settings are read at import, so a fresh process per call takes the caller's env cleanly)
+                   settings are read at import, so a fresh process per call takes the caller's env cleanly).
+                   A `_start` call runs a sync first (<1 s when nothing changed): every launch has the
+                   current DEV/release files, and its SYNC line is the first line of the call's stdout.
     POST /sync     launcher `--headless --channel dev` + refresh_files on every set-up slot
     POST /update   pull DEV/TOOLS (agent code, Wine, d3dcompiler) when changed, then exit: systemd restarts
                    the agent on the new code
@@ -281,7 +283,14 @@ class Handler(BaseHTTPRequestHandler):
         try:
             body = self._body()
             if self.path == '/call':
-                self._send(200, call_subprocess(body, timeout=int(body.get('timeout', 3600))))
+                pre = ''
+                if body.get('fn') == '_start':
+                    # Every launch runs the current DEV/release files: a sync is <1 s when nothing changed.
+                    s = sync()
+                    pre = f"[agent] {s.get('sync') or 'sync failed rc=%s' % s.get('rc')}\n"
+                r = call_subprocess(body, timeout=int(body.get('timeout', 3600)))
+                r['stdout'] = pre + (r.get('stdout') or '')
+                self._send(200, r)
             elif self.path == '/sync':
                 self._send(200, sync())
             elif self.path == '/update':

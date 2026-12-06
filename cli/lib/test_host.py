@@ -30,7 +30,7 @@ TOKEN_FILE = Path(os.getenv('ZEP_STARSCREAM_TOKEN_FILE', Path.home() / '.config/
 # A session's host + slot while it holds a lock, so `shot`/`type`/`stop` after `drive` reach the same client.
 SESSION_DIR = Path.home() / '.cache/zep-client/sessions'
 # Env passed with every call: the client's settings are the caller's, not the agent's.
-PASS_ENV = ('ZEP_CLIENT_RES', 'ZEP_CLIENT_MAXFPS', 'WINEDEBUG')
+PASS_ENV = ('ZEP_CLIENT_RES', 'ZEP_CLIENT_MAXFPS', 'WINEDEBUG', 'ZEP_CLIENT_VK_ICD', 'ZEP_CLIENT_API')
 CLI_ROOT = Path(__file__).resolve().parent.parent      # Zeppelin-Craft/cli
 
 
