@@ -204,11 +204,14 @@ def _gpu_env(env):
         # Any GPU mode: software GL would put Wine's GL side on llvmpipe (radv used to keep it, 2026-12-06).
         env.pop('LIBGL_ALWAYS_SOFTWARE', None)
     if mode == 'system':
-        # F-241 test host: the distro loader picks the ICD. ZEP_CLIENT_VK_ICD pins one (e.g. intel_icd.json
-        # for Iris Xe, nvidia_icd.json for the MX550); MESA_VK_DEVICE_SELECT picks among Mesa devices.
-        icd = os.getenv('ZEP_CLIENT_VK_ICD')
-        if icd:
-            env['VK_ICD_FILENAMES'] = icd if '/' in icd else f'/usr/share/vulkan/icd.d/{icd}'
+        # F-241 test host: always one pinned ICD (ZEP_CLIENT_VK_ICD, default intel_icd.json = Iris Xe). Never the
+        # NVIDIA one: with every ICD visible the client picks the MX550, and a Vulkan client on it under Xvfb took
+        # the GPU down (Xid 120 GSP kernel panic, 2026-12-06; only a reboot clears it). The MX550 is also the
+        # Pokemon session's ComfyUI card.
+        icd = os.getenv('ZEP_CLIENT_VK_ICD') or 'intel_icd.json'
+        if 'nvidia' in icd.lower():
+            raise click.ClickException(f'ZEP_CLIENT_VK_ICD={icd}: the NVIDIA GPU is off limits to test clients (F-241)')
+        env['VK_ICD_FILENAMES'] = icd if '/' in icd else f'/usr/share/vulkan/icd.d/{icd}'
         env.setdefault('MESA_VK_WSI_DEBUG', 'sw')   # Xvfb has no DRI3
     if mode in ('radv', 'all'):
         vk = _HOME / '.local/vulkan'             # mesa-vulkan-drivers unpacked without root: lavapipe + RADV

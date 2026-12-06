@@ -67,7 +67,7 @@ class Remote:
         return self._req('/health', timeout=timeout)
 
     def call(self, fn, slot, args, kwargs, timeout=1800):
-        env = {k: os.environ[k] for k in PASS_ENV if k in os.environ}
+        env = {k: os.environ[k] for k in PASS_ENV if os.environ.get(k)}   # empty = the host's own default
         r = self._req('/call', {'fn': fn, 'slot': slot, 'args': list(args), 'kwargs': kwargs, 'env': env},
                       timeout=timeout)
         if r.get('stdout'):
