@@ -8,6 +8,7 @@ Commands:
 """
 
 from typing import Dict, List, Tuple
+import math
 import re
 from pathlib import Path
 
@@ -861,3 +862,598 @@ def _model_viewer_run(ctx, rebuild_index, reuse_index):
     (logs / 'asset_index.pkl').write_bytes(pickle.dumps(ix))
     click.echo(f"  {stats['assets']:,} assets, {stats['textures']:,} textures, {stats['maps']:,} panes "
                f"({time.time() - t0:.0f}s). Open /modelviewer/")
+
+
+# ---------------------------------------------------------------------------------------------------------
+# I-490: portrait camera framing scan
+# ---------------------------------------------------------------------------------------------------------
+
+def _winning_m2_files() -> Dict[str, Tuple[str, Path]]:
+    """Normalised path -> (source, file) for every .m2 the client loads from our patches: enabled zpaks with a
+    client_patch, ordered by (patch letter, priority), later wins (the client loads patch-*.MPQ sorted)."""
+    import json
+    from lib.model_sources import index_zpak_assets
+    root = Path(__file__).resolve().parents[2] / 'zpaks'
+    srcs = []
+    for d in sorted(root.iterdir()):
+        mf = d / 'zpak.json'
+        if not mf.is_file():
+            continue
+        man = json.loads(mf.read_text())
+        if not man.get('enabled', True) or not man.get('client_patch'):
+            continue
+        assets = {k: v for k, v in index_zpak_assets(d / 'mpq' / 'parsed-assets').items() if k.endswith('.m2')}
+        if assets:
+            srcs.append(((man['client_patch'].upper(), int(man.get('priority', 0) or 0)), d.name, assets))
+    win: Dict[str, Tuple[str, Path]] = {}
+    for _, name, assets in sorted(srcs, key=lambda s: s[0]):
+        for k, v in assets.items():
+            win[k] = (name, v)
+    return win
+
+
+def _creature_model_rows() -> List[Tuple[int, str]]:
+    from commands.terrain import _dbc_query
+    ok, out = _dbc_query('SELECT id, model_path FROM creaturemodeldata')
+    if not ok:
+        raise click.ClickException(f'CreatureModelData query failed: {out}')
+    rows = []
+    for line in out.splitlines()[1:]:
+        mid, _, path = line.partition('\t')
+        if mid.isdigit() and path:
+            rows.append((int(mid), path.replace('\\\\', '\\')))
+    return rows
+
+
+BAKED_ENTRIES: set = set()     # creatures with a CreatureDisplayInfoExtra (baked) display, filled below
+
+
+def _spawns_per_model() -> Dict[int, Tuple[int, str, int]]:
+    """CreatureModelData id -> (creature spawns using it, most-spawned creature name, safe entry).
+
+    safe entry = the creature with no C++ ScriptName that shows this model for sure (its only display, else its
+    first), most-spawned first; 0 when there is none:
+    portrait-sheet .npc add temps it next to the GM to fill the client's creature cache, and a boss AI
+    spawned outside its instance is the one way that could hurt the shared worldserver."""
+    from commands.sql import run_mysql_query
+    from commands.terrain import _dbc_query
+    ok, out = _dbc_query('SELECT id, model_id, extended_display_info_id FROM creaturedisplayinfo')
+    disp_model, disp_extra = {}, {}
+    for line in (out.splitlines()[1:] if ok else []):
+        parts = line.split('\t')
+        if len(parts) == 3 and parts[0].isdigit() and parts[1].isdigit():
+            disp_model[int(parts[0])] = int(parts[1])
+            disp_extra[int(parts[0])] = int(parts[2] or 0)
+    # rank: 2 = the creature's only display, 1 = its first (Idx 0), 0 = a later one. SetCreature draws a
+    # random pick of a multi-display creature (Hired Looter: 3 humans and a gnoll), so only rank 2 is certain.
+    ok, out = run_mysql_query(
+        'SELECT ctm.CreatureDisplayID, ct.entry, ct.name, ct.ScriptName = \'\', '
+        '(SELECT COUNT(*) FROM creature c WHERE c.id = ct.entry), '
+        'IF((SELECT COUNT(*) FROM creature_template_model x WHERE x.CreatureID = ct.entry) = 1, 2, ctm.Idx = 0) '
+        'FROM creature_template_model ctm JOIN creature_template ct ON ct.entry = ctm.CreatureID')
+    res: Dict[int, Tuple[int, str, int]] = {}
+    best: Dict[int, int] = {}
+    best_safe: Dict[int, int] = {}
+    for line in (out.splitlines()[1:] if ok else []):
+        parts = line.split('\t')
+        if len(parts) != 6 or not parts[0].isdigit():
+            continue
+        mid = disp_model.get(int(parts[0]))
+        if mid is None:
+            continue
+        entry, name, safe, n, rank = int(parts[1]), parts[2], parts[3] == '1', int(parts[4]), int(parts[5])
+        if disp_extra.get(int(parts[0])):
+            BAKED_ENTRIES.add(entry)
+        total, who, sentry = res.get(mid, (0, '', 0))
+        if n > best.get(mid, -1):
+            best[mid], who = n, name
+        if safe and rank >= 1 and (rank, n) > best_safe.get(mid, (-1, -1)):
+            best_safe[mid], sentry = (rank, n), entry
+        res[mid] = (total + n, who, sentry)
+    return res
+
+
+@model.command('portrait-scan')
+@click.option('--out', 'out_path', type=click.Path(dir_okay=False), default=None,
+              help='TSV report (default: logs/portrait-camera-scan.tsv)')
+@click.option('--all', 'show_all', is_flag=True, help='Print every scanned model, not only flagged ones')
+@click.option('--spawned-only', is_flag=True, help='Only models a spawned creature uses')
+@click.option('--limit', '-n', type=int, default=60, show_default=True, help='Rows to print')
+@click.option('--model', 'only', multiple=True, help='Only these model paths (substring match, repeatable)')
+def model_portrait_scan(out_path, show_all, spawned_only, limit, only):
+    """I-490: check every creature/character model's PORTRAIT camera framing.
+
+    Reads the M2 the client actually loads for each CreatureModelData row (our enabled zpaks by patch letter
+    and priority, else the stock client), finds the portrait camera through the camera lookup (what the x64
+    client's SetCamera(0) uses since patch 0136), and projects the Head attachment and the rest-pose mesh
+    through it. Thresholds come from the STOCK files of the same rows, so a flag means "frames unlike stock".
+
+    \b
+    Flags:
+      NO_PORTRAIT_CAMERA  creature/character model with no type-0 camera: the portrait shows the whole model
+      HEAD_OFF_FRAME      the Head attachment projects outside the frame (or behind the camera)
+      TOO_CLOSE           subject zoom (frame height at the near side of what is in frame / mesh height) under
+                          stock's 2nd percentile: the HD murloc's eye close-up
+      TOO_FAR             subject zoom over stock's 98th percentile: a body shot
+      EMPTY_FRAME         no rest-pose vertex projects inside the frame: the camera looks past the model
+      TIGHTER_THAN_STOCK  our file's subject zoom is under 0.75x the stock file's at the same path (the HD
+                          murloc: stock camera kept, fov cut 0.95 -> 0.70 = eye close-up in game)
+      WIDER_THAN_STOCK    over 1.5x the stock file's
+      CLIPPED             over 5% of the rest mesh is behind the camera or inside its near clip
+      STOCK_CAM_NEW_MESH  the portrait camera is stock's, byte for byte, but the mesh height or head moved >15%
+      NO_HEAD             no Head attachment (framing judged at the camera target; informational)
+      SLOT_ORDER          camera slot 0 is not the portrait camera (retail order; the x64 client copes since 0136)
+
+    \b
+    Traps:
+      - Framing is measured on the REST pose. Retail meshes often stand differently in their Stand animation
+        (the HD murloc leans its face into the lens), so a pass here is not proof; F-219 is.
+      - The track part of a camera is ignored (static portrait cameras have all-zero tracks).
+      - Doodads, portals and vehicles used as creatures commonly have no camera; NO_PORTRAIT_CAMERA is only
+        raised for creature/ and character/ paths.
+      - Verify a flag in F-219 before editing a file: the probe kit is in
+        Zeppelin-Tools/f219-runs/i442ui/portrait (run.sh + overlay addon); fix with the m2.camera.pan recipe.
+
+    \b
+    Examples:
+      zep model portrait-scan --spawned-only
+      zep model portrait-scan --model murloc --all
+    """
+    from lib import portrait_camera as pc
+    from lib.model_sources import norm, stock_asset
+
+    rows = _creature_model_rows()
+    win = _winning_m2_files()
+    spawns = _spawns_per_model()
+    by_path: Dict[str, List[int]] = {}
+    for mid, p in rows:
+        n = norm(re.sub(r'\.(mdx|mdl)$', '.m2', p, flags=re.I))
+        by_path.setdefault(n, []).append(mid)
+
+    def load(path: Path):
+        try:
+            return pc.decode(path.read_bytes())
+        except OSError as e:
+            return pc.ModelFrame(error=str(e)), []
+
+    # calibration on stock
+    stock_zoom: List[float] = []
+    stock_frames: Dict[str, Tuple] = {}
+    for p in by_path:
+        sp = stock_asset(p)
+        if not sp:
+            continue
+        mf, verts = load(sp)
+        stock_frames[p] = (mf, verts)
+        fr = pc.measure(mf, verts)
+        if fr and fr.subject_zoom:
+            stock_zoom.append(fr.subject_zoom)
+    if only:
+        by_path = {k: v for k, v in by_path.items() if any(o.lower() in k for o in only)}
+    if len(stock_zoom) < 20:
+        raise click.ClickException(f'only {len(stock_zoom)} stock portraits to calibrate on')
+    lo, hi = pc.percentile(stock_zoom, 0.02), pc.percentile(stock_zoom, 0.98)
+    click.echo(f'calibration: {len(stock_zoom)} stock portrait cameras; subject zoom band '
+               f'{lo:.3f}..{hi:.3f} (median {pc.percentile(stock_zoom, 0.5):.3f})')
+
+    report = []
+    for p, mids in sorted(by_path.items()):
+        src, f = win.get(p, ('STOCK', stock_asset(p)))
+        if not f:
+            continue
+        if src == 'STOCK' and p in stock_frames:
+            mf, verts = stock_frames[p]
+        else:
+            mf, verts = load(f)
+        if mf.error:
+            continue
+        fr = pc.measure(mf, verts)
+        flags = []
+        creature_like = p.startswith(('creature/', 'character/'))
+        if mf.portrait() is None:
+            if creature_like and mf.n_vertices:
+                flags.append('NO_PORTRAIT_CAMERA')
+        else:
+            if mf.portrait_index != 0:
+                flags.append('SLOT_ORDER')
+            if mf.head is None:
+                flags.append('NO_HEAD')
+            if fr:
+                if mf.head is not None and (fr.head_depth is None or fr.head_depth <= 0 or fr.head_x is None
+                                            or max(abs(fr.head_x), abs(fr.head_y)) > 1.0):
+                    flags.append('HEAD_OFF_FRAME')
+                if fr.subject_zoom is None:
+                    flags.append('EMPTY_FRAME')
+                elif fr.subject_zoom < lo:
+                    flags.append('TOO_CLOSE')
+                elif fr.subject_zoom > hi:
+                    flags.append('TOO_FAR')
+                if fr.clipped > 0.05:
+                    flags.append('CLIPPED')
+            if src != 'STOCK' and p in stock_frames and fr and fr.subject_zoom:
+                sfr = pc.measure(*stock_frames[p])
+                if sfr and sfr.subject_zoom:
+                    ratio_z = fr.subject_zoom / sfr.subject_zoom
+                    if ratio_z < 0.75:
+                        flags.append('TIGHTER_THAN_STOCK')
+                    elif ratio_z > 1.5:
+                        flags.append('WIDER_THAN_STOCK')
+            if src != 'STOCK' and p in stock_frames:
+                smf = stock_frames[p][0]
+                if pc.same_camera(mf.portrait(), smf.portrait()) and smf.height > 0:
+                    ratio = mf.height / smf.height
+                    moved = (mf.head and smf.head and
+                             math.dist(mf.head, smf.head) > 0.15 * smf.height)
+                    if not (0.85 <= ratio <= 1.18) or moved:
+                        flags.append('STOCK_CAM_NEW_MESH')
+        n_sp, who, entry, best_n = 0, '', 0, -1
+        for mid in mids:
+            a, b, e = spawns.get(mid, (0, '', 0))
+            if a > best_n:
+                best_n, who, entry = a, b or who, e or entry
+            elif not entry:
+                entry = e
+            n_sp += a
+        if spawned_only and n_sp == 0:
+            continue
+        report.append({
+            'path': p, 'model_ids': ','.join(map(str, mids)), 'source': src, 'spawns': n_sp, 'creature': who,
+            'entry': entry, 'baked': int(entry in BAKED_ENTRIES),
+            'flags': ' '.join(flags), 'cam_slot': '' if mf.portrait_index is None else mf.portrait_index,
+            'zoom': '' if not fr or fr.subject_zoom is None else round(fr.subject_zoom, 3),
+            'target_zoom': '' if not fr or fr.zoom is None else round(fr.zoom, 3),
+            'in_frame': '' if not fr else round(fr.in_frame, 3),
+            'head_xy': '' if not fr or fr.head_x is None else f'{fr.head_x:.2f},{fr.head_y:.2f}',
+            'clipped': '' if not fr else round(fr.clipped, 3),
+            'height': round(mf.height, 2), 'head': '' if mf.head is None else ','.join(f'{x:.2f}' for x in mf.head),
+        })
+
+    # displays used by a creature whose CreatureDisplayInfoExtra (bake) row does not exist: the creature has no
+    # look to bake (drawn white / risk of #132, memory reference_blank_bake_needs_char_model_flag)
+    from commands.sql import run_mysql_query
+    from commands.terrain import _dbc_query
+    ok, dx = _dbc_query('SELECT d.id, d.extended_display_info_id FROM creaturedisplayinfo d LEFT JOIN '
+                        'creaturedisplayinfoextra x ON x.id = d.extended_display_info_id '
+                        'WHERE d.extended_display_info_id > 0 AND x.id IS NULL')
+    bad = {int(a): int(b) for a, b in (l.split('\t') for l in (dx.splitlines()[1:] if ok else []) if '\t' in l)}
+    missing_extra = []
+    if bad:
+        ok, cr = run_mysql_query('SELECT ctm.CreatureDisplayID, ct.entry, ct.name, '
+                                 '(SELECT COUNT(*) FROM creature c WHERE c.id = ct.entry) FROM creature_template_model ctm '
+                                 'JOIN creature_template ct ON ct.entry = ctm.CreatureID WHERE ctm.CreatureDisplayID IN ('
+                                 + ','.join(map(str, bad)) + ')')
+        for l in (cr.splitlines()[1:] if ok else []):
+            d, e, n, s = l.split('\t')
+            missing_extra.append((int(s), int(d), bad[int(d)], int(e), n))
+    mx = (Path(out_path).parent if out_path else Path(__file__).resolve().parents[2] / 'logs') \
+        / 'portrait-missing-display-extra.tsv'
+    mx.parent.mkdir(parents=True, exist_ok=True)
+    with mx.open('w') as fh:
+        fh.write('spawns\tdisplay\tmissing_extra\tentry\tcreature\n')
+        for row in sorted(missing_extra, reverse=True):
+            fh.write('\t'.join(map(str, row)) + '\n')
+
+    serious = {'NO_PORTRAIT_CAMERA', 'HEAD_OFF_FRAME', 'TOO_CLOSE', 'TOO_FAR', 'CLIPPED', 'STOCK_CAM_NEW_MESH',
+               'EMPTY_FRAME', 'TIGHTER_THAN_STOCK', 'WIDER_THAN_STOCK'}
+    flagged = [r for r in report if serious & set(r['flags'].split())]
+    out = Path(out_path) if out_path else Path(__file__).resolve().parents[2] / 'logs' / 'portrait-camera-scan.tsv'
+    out.parent.mkdir(parents=True, exist_ok=True)
+    cols = list(report[0].keys()) if report else []
+    with out.open('w') as fh:
+        fh.write('\t'.join(cols) + '\n')
+        for r in sorted(report, key=lambda r: (-r['spawns'], r['path'])):
+            fh.write('\t'.join(str(r[c]) for c in cols) + '\n')
+
+    from collections import Counter
+    counts = Counter(f for r in report for f in r['flags'].split())
+    click.echo(f'scanned {len(report)} models; flagged {len(flagged)} '
+               f'({", ".join(f"{k} {v}" for k, v in counts.most_common())})')
+    shown = report if show_all else flagged
+    shown = sorted(shown, key=lambda r: (-r['spawns'], r['path']))[:limit]
+    if shown:
+        click.echo(f'{"spawns":>6}  {"zoom":>6}  {"head x,y":>11}  {"source":<16} {"flags":<34} path (creature)')
+    for r in shown:
+        click.echo(f'{r["spawns"]:>6}  {str(r["zoom"]):>6}  {r["head_xy"]:>11}  {r["source"][:16]:<16} '
+                   f'{r["flags"][:34]:<34} {r["path"]}' + (f' ({r["creature"]})' if r['creature'] else ''))
+    click.echo(f'report: {out}')
+    if missing_extra:
+        click.echo(f'{len(missing_extra)} creatures use a display whose CreatureDisplayInfoExtra row is missing '
+                   f'(top: {missing_extra and sorted(missing_extra, reverse=True)[0][4]}): {mx}')
+
+
+@model.command('portrait-sheet')
+@click.argument('outdir', type=click.Path(file_okay=False))
+@click.option('--scope', type=click.Choice(['flagged', 'spawned', 'all']), default='spawned', show_default=True,
+              help='Models from the last portrait-scan report: its flagged rows, every spawned model, or all')
+@click.option('--report', 'report_path', type=click.Path(exists=True, dir_okay=False), default=None,
+              help='portrait-scan TSV (default: logs/portrait-camera-scan.tsv)')
+@click.option('--model', 'only', multiple=True, help='Only these model paths (substring, repeatable)')
+@click.option('--slot', type=int, default=0, show_default=True)
+@click.option('-a', '--account', default='ZEPI490', show_default=True)
+@click.option('--char', 'char_name', default='Portraitpage', show_default=True)
+@click.option('--exe', 'exe_path', type=click.Path(exists=True, dir_okay=False), default=None,
+              help='Test WowClient64.exe to copy into the slot (restored with refresh afterwards)')
+@click.option('--start-delay', type=float, default=75.0, show_default=True,
+              help='Seconds after entering the world before page 0 (drive returns ~45-60 s after world)')
+@click.option('--untextured', is_flag=True,
+              help='Bare meshes via SetModel (no spawns, faster, white silhouettes): framing only')
+@click.option('--max-passes', type=int, default=2, show_default=True,
+              help='Client sessions: pages a dropped/crashed session never showed are rendered again in the next')
+@click.option('--analyse-only', is_flag=True, help='Re-analyse OUTDIR/pass-*/shots without running the client')
+def model_portrait_sheet(outdir, scope, report_path, only, slot, account, char_name, exe_path, start_delay,
+                         untextured, max_passes, analyse_only):
+    """I-490: render every portrait in an F-219 slot and classify each one from its pixels.
+
+    The probe (local PATCH-ZZ overlay, never shipped) pages through the models with PlayerModel:SetCreature +
+    SetCamera(0), what oUF/ElvUI portraits do, so each tile shows the creature's real display: skins,
+    textures, geosets. SetCreature only draws creatures already in the client's creature cache and never
+    queries the server, so each page first `.npc add temp`s its creatures next to the GM on GM Island (the
+    character is teleported there; the temp spawns go away at the next worldserver restart). Only creatures
+    with no C++ ScriptName are spawned (a boss AI outside its instance is a worldserver risk); a model used
+    only by scripted creatures is drawn as a bare mesh with SetModel (white, no skins; textured=0 in the
+    report). Each page carries a barcode of its number, so shots map to pages whatever the timing; the last
+    shot of each page is analysed.
+
+    \b
+    Classes (lib/portrait_sheet.py):
+      EMPTY    under 2% of the tile is model: the camera looks past it, or it did not load
+      CLOSEUP  92%+ of the tile is model: the frame is filled edge to edge (the HD murloc's eye)
+      BODY     the model does not reach the tile's bottom edge: a full-body shot
+      WHITE    textured tile whose model pixels are mostly unlit white: the monster skin did not load
+               (missing/unshipped BLP, wrong CreatureDisplayInfo texture field) - a data bug. Never raised
+               for baked (character-model) NPCs: SetCreature applies no bake (stock), so they always draw
+               white here while real SetUnit portraits are fine. portrait-scan lists their real defect
+               instead: a display pointing at a missing CreatureDisplayInfoExtra row.
+      OK       reaches the bottom, background left above: a head-and-shoulders portrait
+
+    \b
+    Verdicts: SUSPECT = WHITE, or CLOSEUP on one of our files that portrait-scan measured tighter than stock
+    (a full tile alone is normal for bulky creatures: stock elementals fill it too). REVIEW = EMPTY or BODY on
+    one of our files. Stock files never get a verdict: stock framing is the reference.
+
+    \b
+    Rerunning into the same OUTDIR resumes: only models no earlier pass showed are rendered.
+    Output in OUTDIR: pass-N/ (shots, probe, drive log, the client's Logs/ and Errors/ of that session),
+    report.tsv (model, entry, class, coverage, white share, margins, shot), missing.txt (never rendered),
+    sheet-<CLASS>.png (labelled crops of every tile in that class, for review).
+    A session that loses the probe (client dropped or crashed) ends early; the pages it never showed are
+    rendered in a new session (--max-passes). A page missing from every pass points at a crashing model:
+    check pass-N/client-errors and the client-crash tag before anything else.
+
+    \b
+    Traps:
+      - Run `zep model portrait-scan` first: it writes the model list and spawn counts this reads.
+      - Uses the slot's exe: the x64 client picks the portrait camera by type only from patch 0136 on.
+        Pass --exe to test a build.
+      - A page whose shot was missed (drive returned late) is listed as missing; raise --start-delay.
+      - The probe frame has no parent: ElvUI's AFK screen (5 min without input) hides UIParent, and a probe
+        under it vanished mid-run (it looked like a dropped client; the connection log shows none).
+      - Always the LOCAL host (--host local): the overlay is copied into this container's slot. Takes the
+        slot's client lock; `zep client --slot N release` happens at the end.
+
+    \b
+    Examples:
+      zep model portrait-scan --spawned-only
+      zep model portrait-sheet /workspace/project/Zeppelin-Tools/f219-runs/portrait-sheet --scope spawned
+    """
+    import shutil
+    import subprocess
+    import time
+    from PIL import Image, ImageDraw
+    from lib import portrait_sheet as ps
+
+    out = Path(outdir).resolve()
+    craft = Path(__file__).resolve().parents[2]
+    rp = Path(report_path) if report_path else craft / 'logs' / 'portrait-camera-scan.tsv'
+    if not rp.is_file():
+        raise click.ClickException(f'{rp} missing: run `zep model portrait-scan` first')
+    lines = rp.read_text().splitlines()
+    cols = lines[0].split('\t')
+    rows = [dict(zip(cols, ln.split('\t'))) for ln in lines[1:]]
+    serious = {'NO_PORTRAIT_CAMERA', 'HEAD_OFF_FRAME', 'TOO_CLOSE', 'TOO_FAR', 'CLIPPED', 'STOCK_CAM_NEW_MESH',
+               'EMPTY_FRAME', 'TIGHTER_THAN_STOCK', 'WIDER_THAN_STOCK'}
+    if scope == 'flagged':
+        rows = [r for r in rows if serious & set(r['flags'].split())]
+    elif scope == 'spawned':
+        rows = [r for r in rows if int(r['spawns'] or 0) > 0]
+    if only:
+        rows = [r for r in rows if any(o.lower() in r['path'] for o in only)]
+    rows = [r for r in rows if r.get('cam_slot', '') != '']    # no portrait camera: nothing to frame
+    if not rows:
+        raise click.ClickException('no models to render')
+    models = [r['path'].replace('/', '\\') for r in rows]
+    entries = [int(r.get('entry') or 0) for r in rows]
+    if not untextured and 'entry' not in cols:
+        raise click.ClickException(f'{rp} has no entry column: rerun `zep model portrait-scan`')
+    page_s = ps.PAGE_SECONDS if untextured else ps.PAGE_SECONDS_TEXTURED
+    pages = (len(models) + ps.PER_PAGE - 1) // ps.PER_PAGE
+    click.echo(f'{len(models)} models ({sum(1 for e in entries if e)} with a spawn-safe creature), '
+               f'{pages} pages of {ps.PER_PAGE}, {page_s:.0f} s each')
+
+    import json
+    # --host local: the probe overlay and the shots live in this container's slot, never a remote host (F-241)
+    zep = ['python3', '-m', 'cli.zep', 'client', '--host', 'local', '--slot', str(slot)]
+    slot_dir = Path.home() / ('wowtest' if slot == 0 else f'wowtest-{slot}')
+
+    def pages_of(shot_dir: Path) -> Dict[int, Path]:
+        """page -> last shot showing it."""
+        last: Dict[int, Path] = {}
+        for f in sorted(shot_dir.glob('shot-*.png')):
+            pg = ps.read_page(Image.open(f))
+            if pg is not None:
+                last[pg] = f
+        return last
+
+    def run_pass(pdir: Path, idx: List[int]) -> None:
+        """Render the models at these indices: one client session, PATCH-ZZ probe, shots in pdir/shots."""
+        from commands.sql import run_mysql_query
+        (pdir / 'shots').mkdir(parents=True, exist_ok=True)
+        (pdir / 'models.json').write_text(json.dumps([rows[i]['path'] for i in idx]))
+        n_pages = (len(idx) + ps.PER_PAGE - 1) // ps.PER_PAGE
+        ovl = pdir / 'ovl' / 'INTERFACE' / 'ADDONS' / 'ZEPPORTRAITSHEET'
+        ovl.mkdir(parents=True, exist_ok=True)
+        toc, lua = ps.build_addon([models[i] for i in idx], [entries[i] for i in idx], start_delay,
+                                  not untextured, page_s)
+        (ovl / 'ZepPortraitSheet.toc').write_text(toc)
+        (ovl / 'ZepPortraitSheet.lua').write_text(lua)
+        mpq = pdir / 'PATCH-ZZ-PSHEET.MPQ'
+        mpq.unlink(missing_ok=True)
+        mpqcli = craft.parent / 'Zeppelin-Tools' / 'mpqcli' / 'mpqcli'
+        subprocess.run([str(mpqcli), 'create', str(pdir / 'ovl'), '-o', str(mpq), '-v', '2'], check=True,
+                       stdout=subprocess.DEVNULL)
+        data_mpq = slot_dir / 'Data' / mpq.name
+        shutil.copy(mpq, data_mpq)
+        if exe_path:
+            shutil.copy(exe_path, slot_dir / 'WowClient64.exe')
+        for _ in range(60):     # a stopped client stays online server-side for a while; drive refuses until then
+            ok, o = run_mysql_query(f"SELECT COUNT(*) FROM characters c JOIN acore_auth.account a ON a.id = c.account "
+                                    f"WHERE a.username = '{account.upper()}' AND c.online = 1", 'acore_characters')
+            if ok and o.splitlines()[-1].strip() == '0':
+                break
+            time.sleep(3)
+        t_start = time.time()
+        try:
+            r = subprocess.run(zep + ['drive', str(pdir / 'drive'), '-a', account, '--char', char_name,
+                                      '--world-wait', '30', '--purpose', 'I-490 portrait contact sheet'],
+                               cwd=craft, capture_output=True, text=True)
+            (pdir / 'drive.log').write_text(r.stdout + r.stderr)
+            if r.returncode != 0:
+                raise click.ClickException(f'drive failed, see {pdir / "drive.log"}')
+            # shoot until every page has been on screen for its whole slot (models load in its first seconds);
+            # stop early when the probe is gone for 30 s (client dropped or crashed: the rest goes to a new pass)
+            first: Dict[int, float] = {}
+            deadline, k, lost = time.time() + start_delay + n_pages * page_s + 90, 0, None
+            while time.time() < deadline:
+                f = pdir / 'shots' / f'shot-{k:04d}.png'
+                subprocess.run(zep + ['shot', str(f)], cwd=craft, capture_output=True)
+                k += 1
+                pg = ps.read_page(Image.open(f)) if f.is_file() else None
+                if pg is not None:
+                    first.setdefault(pg, time.time())
+                    lost = None
+                elif first:
+                    lost = lost or time.time()
+                    if time.time() - lost > 30:
+                        click.echo(f'  probe gone after page {max(first)} ({f.name}): client dropped or crashed')
+                        break
+                if len(first) == n_pages and time.time() - first[n_pages - 1] >= page_s - 1.5:
+                    break
+                time.sleep(2.0)
+            click.echo(f'  {pdir.name}: {k} shots, {len(first)}/{n_pages} pages seen')
+        finally:
+            subprocess.run(zep + ['stop'], cwd=craft, capture_output=True)
+            data_mpq.unlink(missing_ok=True)
+            # keep the client's own record of the session (a later run overwrites Logs/)
+            for sub in ('Logs', 'Errors'):
+                src = slot_dir / sub
+                if src.is_dir():
+                    dst = pdir / f'client-{sub.lower()}'
+                    dst.mkdir(exist_ok=True)
+                    for f in src.iterdir():
+                        if f.is_file() and f.stat().st_mtime >= t_start - 5:
+                            shutil.copy2(f, dst / f.name)
+
+    def pass_dirs() -> List[Path]:
+        return sorted(d for d in out.glob('pass-*') if (d / 'models.json').is_file())
+
+    at = {r['path']: i for i, r in enumerate(rows)}
+
+    def covered() -> Dict[int, Tuple[Path, int, int]]:
+        """model index -> (shot, page, slot), later passes win. Passes record model paths, so an earlier run
+        into the same OUTDIR counts whatever list it rendered."""
+        res = {}
+        for d in pass_dirs():
+            paths = json.loads((d / 'models.json').read_text())
+            for pg, f in pages_of(d / 'shots').items():
+                for sl in range(ps.PER_PAGE):
+                    j = pg * ps.PER_PAGE + sl
+                    if j < len(paths) and paths[j] in at:
+                        res[at[paths[j]]] = (f, pg, sl)
+        return res
+
+    if not analyse_only:
+        out.mkdir(parents=True, exist_ok=True)
+        try:
+            done0 = covered()     # resume: a rerun into the same OUTDIR renders only what no pass showed
+            todo = [i for i in range(len(models)) if i not in done0]
+            for n in range(1, max_passes + 1):
+                if not todo:
+                    break
+                click.echo(f'pass {n}: {len(todo)} models')
+                run_pass(out / f'pass-{len(pass_dirs()) + 1}', todo)
+                done = covered()
+                todo = [i for i in todo if i not in done]
+                if todo:
+                    click.echo(f'  {len(todo)} models not seen (first: {rows[todo[0]]["path"]})')
+        finally:
+            if exe_path:
+                subprocess.run(zep + ['refresh'], cwd=craft, capture_output=True)
+            subprocess.run(zep + ['release'], cwd=craft, capture_output=True)
+
+    # analyse: the last shot of each page of each pass
+    done = covered()
+    results = []
+    tiles_cache: Dict[Path, list] = {}
+    for i, (f, pg, sl) in sorted(done.items()):
+        img = Image.open(f).convert('RGB')
+        rects = tiles_cache.setdefault(f, ps.find_tiles(img))
+        if sl >= len(rects):
+            continue
+        cov, reach, top, bottom, white, cls = ps.classify(img, rects[sl])
+        row = rows[i]
+        textured = 0 if untextured or not int(row.get('entry') or 0) else 1
+        # SetCreature applies the monster skin only, never a CreatureDisplayInfoExtra bake (stock 0x00597700):
+        # a baked (character-model) NPC always draws white here, so WHITE means something only when not baked
+        if textured and not int(row.get('baked') or 0) and cls != 'EMPTY' and white >= ps.WHITE_SHARE:
+            cls = 'WHITE'
+        sflags = set(row['flags'].split())
+        # a full tile is normal for bulky creatures (stock elementals fill it too): suspect only our files that
+        # the static scan also measured tighter than stock; an unskinned textured tile is always a data bug
+        if cls == 'WHITE' or (cls == 'CLOSEUP' and row['source'] != 'STOCK'
+                              and sflags & {'TIGHTER_THAN_STOCK', 'TOO_CLOSE', 'CLIPPED'}):
+            verdict = 'SUSPECT'
+        elif cls in ('EMPTY', 'BODY') and row['source'] != 'STOCK':
+            verdict = 'REVIEW'
+        else:
+            verdict = ''
+        results.append({'path': row['path'], 'spawns': row['spawns'], 'creature': row['creature'],
+                        'entry': row.get('entry', ''), 'source': row['source'], 'verdict': verdict,
+                        'scan_flags': row['flags'], 'class': cls,
+                        'textured': textured, 'coverage': round(cov, 3), 'white': round(white, 3),
+                        'top_margin': round(top, 3), 'bottom_margin': round(bottom, 3),
+                        'shot': str(f.relative_to(out)), 'page': pg, 'slot': sl,
+                        'rect': ','.join(map(str, rects[sl]))})
+    missing = [rows[i]['path'] for i in range(len(models)) if i not in done]
+    rc = list(results[0].keys()) if results else []
+    with (out / 'report.tsv').open('w') as fh:
+        fh.write('\t'.join(rc) + '\n')
+        for r in sorted(results, key=lambda r: (r['class'], -int(r['spawns'] or 0))):
+            fh.write('\t'.join(str(r[c]) for c in rc) + '\n')
+    (out / 'missing.txt').write_text(''.join(m + '\n' for m in missing))
+    from collections import Counter
+    counts = Counter(r['class'] for r in results)
+    click.echo('classes: ' + ', '.join(f'{k} {v}' for k, v in counts.most_common()))
+    vc = Counter(r['verdict'] for r in results if r['verdict'])
+    click.echo('verdicts: ' + (', '.join(f'{k} {v}' for k, v in vc.most_common()) or 'none'))
+    if missing:
+        click.echo(f'{len(missing)} models never rendered (missing.txt; a crash/drop page repeats in every pass)')
+    # review sheets: labelled crops per class (not OK)
+    for cls in ('SUSPECT', 'REVIEW', 'CLOSEUP', 'WHITE', 'BODY', 'EMPTY'):
+        sel = sorted((r for r in results if cls in (r['class'], r['verdict'])), key=lambda r: -int(r['spawns'] or 0))
+        if not sel:
+            continue
+        cell, lab, per_row = 140, 26, 8
+        sheet = Image.new('RGB', (per_row * cell, ((len(sel) + per_row - 1) // per_row) * (cell + lab)), (0, 0, 0))
+        dr = ImageDraw.Draw(sheet)
+        cache: Dict[str, Image.Image] = {}
+        for j, r in enumerate(sel):
+            img = cache.setdefault(r['shot'], Image.open(out / r['shot']).convert('RGB'))
+            x0, y0, x1, y1 = map(int, r['rect'].split(','))
+            tile = img.crop((x0, y0, x1 + 1, y1 + 1)).resize((cell - 4, cell - 4))
+            cx, cy = (j % per_row) * cell, (j // per_row) * (cell + lab)
+            sheet.paste(tile, (cx + 2, cy + 2))
+            name = r['path'].rsplit('/', 1)[-1][:-3]
+            dr.text((cx + 2, cy + cell), name[:22], fill=(255, 255, 255))
+            dr.text((cx + 2, cy + cell + 12), f"{r['spawns']} sp #{r['entry']}", fill=(180, 180, 180))
+        sheet.save(out / f'sheet-{cls}.png')
+    click.echo(f'report: {out / "report.tsv"}')
