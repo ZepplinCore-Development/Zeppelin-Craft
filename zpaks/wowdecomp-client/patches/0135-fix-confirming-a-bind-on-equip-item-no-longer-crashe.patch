@@ -1,0 +1,43 @@
+From 85ff629c09ecbcb1867e4785d560c3ef491a07af Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Sun, 6 Dec 2026 07:26:44 +0000
+Subject: [PATCH] fix: confirming a bind-on-equip item no longer crashes - a
+ new pending equip slot starts with no item pointer (I-489)
+
+- FindEmptySwapIndex grew s_itemSwaps without initialising the new ITEMSWAP (POD), and the
+  SwapItems/AutoEquipItem callers never write m_item; ClearPendingEquip then dereferenced the
+  heap garbage (".blp" string bytes) as a CGItem_C* in AutoEquipItemToSlot (RVA 0x1C17BE)
+- Every returned entry is now fully reset
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJUA17L7fZw2NiPtk3G
+---
+ WoW/Source/Object/ObjectClient/Player_C.cpp | 12 ++++++++++++
+ 1 file changed, 12 insertions(+)
+
+diff --git a/WoW/Source/Object/ObjectClient/Player_C.cpp b/WoW/Source/Object/ObjectClient/Player_C.cpp
+index cee578bd..c993529a 100644
+--- a/WoW/Source/Object/ObjectClient/Player_C.cpp
++++ b/WoW/Source/Object/ObjectClient/Player_C.cpp
+@@ -2453,6 +2453,18 @@ uint32_t FindEmptySwapIndex() {
+         s_itemSwaps.SetCount(s_itemSwaps.m_count + 1);
+     }
+ 
++    // Zeppelin (I-489): a grown slot is uninitialised heap (ITEMSWAP is POD), and the
++    // SwapItems/AutoEquipItem callers never write m_item. ClearPendingEquip then took the
++    // garbage m_item as a CGItem_C* when the bind-on-equip popup was accepted. Hand out a
++    // fully reset entry so m_item is null unless the caller sets it.
++    ITEMSWAP& entry = s_itemSwaps.m_data[index];
++    entry.m_srcContainer = WOWGUID();
++    entry.m_dstContainer = WOWGUID();
++    entry.m_srcSlot = 0xFFFFFFFF;
++    entry.m_dstSlot = 0xFFFFFFFF;
++    entry.m_itemId = 0;
++    entry.m_item = nullptr;
++
+     return index;
+ }
+ 
+-- 
+2.34.1
+
