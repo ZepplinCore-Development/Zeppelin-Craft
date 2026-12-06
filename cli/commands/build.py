@@ -64,10 +64,12 @@ def build(ctx):
               help='Run preprocessors then pack into MPQ')
 @click.option('--dry-run', '-n', is_flag=True,
               help='Show what would be built without building')
+@click.option('--channel', type=click.Choice(['release', 'dev']), default='release', show_default=True,
+              help='dev = build into nginx DEV/ for test hosts (F-241); release MPQ/ and register untouched')
 @click.pass_context
 def build_patch(ctx, patch_letter: Optional[str],
                 build_only: bool, parse: bool, parse_build: bool,
-                dry_run: bool):
+                dry_run: bool, channel: str):
     """Build client patches (MPQ files).
 
     Interactive mode walks through patch selection and build options.
@@ -80,6 +82,7 @@ def build_patch(ctx, patch_letter: Optional[str],
         zep build patch-mpq -p Z --parse       # Run preprocessors only (no pack)
         zep build patch-mpq -p Z --parse-build # Run preprocessors then pack
         zep build patch-mpq --dry-run          # Preview what would be built
+        zep build patch-mpq -p Z --build --channel dev   # test build for test hosts (F-241, `zep build dev`)
     """
     # --parse = preprocessors only (no pack)
     # --parse-build = preprocessors + pack
@@ -91,6 +94,15 @@ def build_patch(ctx, patch_letter: Optional[str],
         parse_only = False
     craft_root = ctx.obj['craft_root']
     nginx_path = DEFAULT_NGINX_PATH
+    dev = channel == 'dev'
+    if dev:
+        # F-241: the same build into DEV/ with DEV's own register. Release MPQ/, its register, the test-client
+        # links, register regeneration and the talent browser are not touched.
+        from lib import dev_channel
+        if not patch_letter:
+            raise click.ClickException('--channel dev needs -p LETTER')
+        nginx_path = dev_channel.DEV_DIR
+        nginx_path.mkdir(parents=True, exist_ok=True)
 
     # Discover patches
     patches = discover_patches(craft_root)
@@ -172,8 +184,25 @@ def build_patch(ctx, patch_letter: Optional[str],
         else:
             failed += 1
 
-    # Save register and regenerate to keep in sync with manifests
-    if not dry_run and built > 0:
+    if dev and not dry_run and built > 0:
+        for pname in list(register.get('patches', {})):
+            if pname not in [f"PATCH-{l}.MPQ" for l in selected] + [f"PATCH-{l}" for l in selected]:
+                continue
+            entry = register['patches'][pname]
+            if entry.get('group'):
+                raise click.ClickException(f"{pname} is in launcher group {entry['group']!r}: DEV cannot override one letter")
+            rel = (dev_channel.release_entry(pname) or {}).get('version', 0)
+            if entry.get('version', 0) <= rel:   # keep it distinct from release, or hosts keep the release file
+                from lib.patch_register import next_version
+                entry['version'] = next_version(rel)
+            entry['build_source'] = 'dev'
+        dev_channel.save_dev(register)
+        for pname in built_patches:
+            v = register.get('patches', {}).get(pname, register.get('patches', {}).get(pname.replace('.MPQ', ''), {})).get('version')
+            click.echo(click.style(f"\nDEV {pname} v{format_version(v) if v else '?'} - test hosts get it on their next sync", fg='green'))
+
+    # Save register and regenerate to keep in sync with manifests (release channel only)
+    if not dry_run and built > 0 and not dev:
         if save_register(register, nginx_path):
             for pname in built_patches:
                 new_ver = register.get('patches', {}).get(pname, {}).get('version', '?')
@@ -223,7 +252,7 @@ def build_patch(ctx, patch_letter: Optional[str],
     if dry_run:
         click.echo(f"  [DRY RUN] Would build {built} patch(es)")
     elif failed == 0 and built > 0:
-        click.echo(click.style(f"  Built {built} patch(es) in {elapsed:.1f}s", fg='green'))
+        click.echo(click.style(f"  Built {built} patch(es) in {elapsed:.1f}s{' (DEV channel)' if dev else ''}", fg='green'))
     elif failed > 0:
         click.echo(click.style(
             f"  Built {built}, failed {failed} in {elapsed:.1f}s", fg='yellow'))

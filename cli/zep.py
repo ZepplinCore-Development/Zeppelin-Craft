@@ -1108,6 +1108,8 @@ build.add_command(exe)
 build.add_command(launcher)
 build.add_command(mpq, 'mpq-tools')
 build.add_command(guard)
+from commands.dev import dev as _dev_group
+build.add_command(_dev_group)
 
 # -- model: M2 model tools ---------------------------------------------------
 from commands.model import model

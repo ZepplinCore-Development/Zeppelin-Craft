@@ -59,16 +59,24 @@ import urllib.request
 import zipfile
 from pathlib import Path
 
+import base64
+import functools
+import io
+from types import SimpleNamespace
+
 import click
 
-from lib.env import NGINX_PATH as NGINX
+try:   # a test host (F-241) runs this module without the rest of zep: no cli/.env there
+    from lib.env import NGINX_PATH as NGINX
+except (ImportError, SystemExit):
+    NGINX = Path(os.getenv('NGINX_PATH', '/nonexistent-nginx'))
 
 _HOME = Path.home()
 # Slot 0 = the original single client. Slot N>0 = <dir>-N, display :77+N, <prefix>-N.
 # Three slots max: one client is ~0.75 GB in the field, ~1.1 GB in a city (client + Wine + Xvfb), the container
 # is capped at 16 GB shared with every session and its tools. Rendering is on the host iGPU and capped at
 # ZEP_CLIENT_MAXFPS (2026-11-08), so three clients fit in CPU and GPU too.
-MAX_SLOTS = 3
+MAX_SLOTS = int(os.getenv('ZEP_CLIENT_SLOTS', '3'))
 BASE_DIR = Path(os.getenv('WOWTEST_DIR', _HOME / 'wowtest'))
 BASE_PREFIX = Path(os.getenv('WOWTEST_WINEPREFIX', _HOME / '.wine-wowtest'))
 BASE_DISPLAY = int(os.getenv('WOWTEST_DISPLAY', ':77').lstrip(':'))
@@ -96,13 +104,43 @@ def _slot_paths(n):
 def _use_slot(n):
     """Point every module-level path at slot n (the helpers read these globals at call time)."""
     global SLOT, CLIENT_DIR, WINEPREFIX, DISPLAY, LOCK_FILE, LOG_DIR
-    if not 0 <= n < MAX_SLOTS:
+    if not 0 <= n < MAX_SLOTS:  # on a remote host this is its slot count (_slot_count)
         raise click.ClickException(f'slot {n} out of range - {MAX_SLOTS} slots (0..{MAX_SLOTS - 1})')
     SLOT = n
     CLIENT_DIR, WINEPREFIX, DISPLAY = _slot_paths(n)
     LOCK_FILE = CLIENT_DIR / 'client.lock'
     LOG_DIR = CLIENT_DIR / 'Logs/wine'
+
+
+# -- client host (F-241) --------------------------------------------------------------------------
+# Everything that touches the machine the client runs on (X display, xdotool, screenshots, Wine, the slot's
+# files and lock) is a @hostcall. HOST None = this machine. HOST = a lib.test_host.Remote = a test host
+# (Starscream): the call goes to its agent, which runs the same function there on the same slot and returns
+# the result. Orchestration (accounts and credentials, SQL checks, stage timing, saving PNGs) stays here.
+# Arguments and results cross as JSON: no Paths, no objects.
+HOST = None
+HOSTCALLS = {}
+
+
+def hostcall(fn):
+    HOSTCALLS[fn.__name__] = fn
+
+    @functools.wraps(fn)
+    def call(*args, **kwargs):
+        if HOST is None:
+            return fn(*args, **kwargs)
+        return HOST.call(fn.__name__, SLOT, args, kwargs)
+    return call
+
+
+def _host_name():
+    return HOST.name if HOST else 'local'
 CLIENT_ZIP_ROOT = 'ChromieCraft_3.3.5a'
+# F-241 test host: the client files come from a launcher install (`Zeppelin --headless --channel dev` keeps
+# it current) instead of nginx + the STOCK library. Its Data/ holds the stock MPQs (seeded once from
+# DEV/TOOLS/stock) and the launcher's PATCH-*.MPQ; the exe sits next to the launcher.
+FILES_SRC = Path(os.environ['ZEP_CLIENT_FILES']) if os.getenv('ZEP_CLIENT_FILES') else None
+SYSTEM_X = str(XROOT) == '/usr'   # distro Xvfb/xdotool (a test host): no .deb unpacking, no binary patch
 
 # Client resolution: ZEP_CLIENT_RES (default 1280x800; e.g. 3840x2160 for 4K shots to crop at full detail).
 # The Xvfb screen is larger than the window on purpose: at the screen's own size Wine shrinks the window
@@ -149,7 +187,7 @@ def _gpu_mode():
     'cpu' = the CPU renderers (llvmpipe / lavapipe)."""
     mode = os.getenv('ZEP_CLIENT_GPU', '').lower()
     if mode:
-        return mode                                  # 'cpu' = llvmpipe / lavapipe on purpose
+        return mode                                  # 'cpu' = llvmpipe / lavapipe on purpose; 'system' = distro Vulkan (F-241)
     # Default since 2026-11-08: the iGPU for both APIs when the device and VirtualGL are there.
     return 'all' if Path('/dev/dri/card0').exists() and shutil.which('vglrun') else 'cpu'
 
@@ -165,6 +203,13 @@ def _gpu_env(env):
     if mode != 'cpu':
         # Any GPU mode: software GL would put Wine's GL side on llvmpipe (radv used to keep it, 2026-12-06).
         env.pop('LIBGL_ALWAYS_SOFTWARE', None)
+    if mode == 'system':
+        # F-241 test host: the distro loader picks the ICD. ZEP_CLIENT_VK_ICD pins one (e.g. intel_icd.x86_64.json
+        # for Iris Xe, nvidia_icd.json for the MX550); MESA_VK_DEVICE_SELECT picks among Mesa devices.
+        icd = os.getenv('ZEP_CLIENT_VK_ICD')
+        if icd:
+            env['VK_ICD_FILENAMES'] = icd if '/' in icd else f'/usr/share/vulkan/icd.d/{icd}'
+        env.setdefault('MESA_VK_WSI_DEBUG', 'sw')   # Xvfb has no DRI3
     if mode in ('radv', 'all'):
         vk = _HOME / '.local/vulkan'             # mesa-vulkan-drivers unpacked without root: lavapipe + RADV
         env['VK_ICD_FILENAMES'] = str(vk / 'radv_icd.json')
@@ -187,11 +232,20 @@ def _wine_env(bypass_wxl=True):
     return env
 
 
+@hostcall
+def _xrun(args):
+    r = subprocess.run([str(XROOT / 'bin' / args[0]), *args[1:]], env=_xlib_env(), capture_output=True, text=True)
+    return {'rc': r.returncode, 'stdout': r.stdout, 'stderr': r.stderr}
+
+
 def _xtool(*args, check=True):
-    return subprocess.run([str(XROOT / 'bin' / args[0]), *args[1:]], env=_xlib_env(),
-                          capture_output=True, text=True, check=check)
+    r = _xrun(list(args))
+    if check and r['rc']:
+        raise subprocess.CalledProcessError(r['rc'], list(args), r['stdout'], r['stderr'])
+    return SimpleNamespace(returncode=r['rc'], stdout=r['stdout'], stderr=r['stderr'])
 
 
+@hostcall
 def _require_setup():
     if not (XROOT / 'bin/Xvfb').exists() or not (CLIENT_DIR / EXE_NAME).exists():
         raise click.ClickException('test client not set up - run: zep client setup')
@@ -222,6 +276,7 @@ def _x11():
     return x
 
 
+@hostcall
 def _display_up():
     x = _x11()
     d = x.XOpenDisplay(DISPLAY.encode())
@@ -292,6 +347,7 @@ def _xvfb_up():
     raise click.ClickException(f'Xvfb failed to start - see {log.name}')
 
 
+@hostcall
 def _window_geom():
     """(x, y, w, h) of the client window, or None."""
     r = _xtool('xdotool', 'search', '--name', WINDOW_NAME, 'getwindowgeometry', '--shell', check=False)
@@ -311,7 +367,16 @@ def _wait_window(timeout):
 
 
 def grab(out, crop=None):
-    """Save the screen (optionally cropped to (x, y, w, h)) as PNG via XGetImage."""
+    """Save the screen (optionally cropped to (x, y, w, h)) as PNG via XGetImage, on the client's host."""
+    from PIL import Image
+    data = base64.b64decode(_capture_png(list(crop) if crop else None))
+    Path(out).write_bytes(data)
+    return Image.open(io.BytesIO(data))
+
+
+@hostcall
+def _capture_png(crop=None):
+    """The screen (optionally cropped) as base64 PNG bytes."""
     from PIL import Image
     x = _x11()
     d = x.XOpenDisplay(DISPLAY.encode())
@@ -327,8 +392,9 @@ def grab(out, crop=None):
     if crop:
         cx, cy, cw, ch = crop
         img = img.crop((cx, cy, cx + cw, cy + ch))
-    img.save(out)
-    return img
+    buf = io.BytesIO()
+    img.save(buf, 'PNG')
+    return base64.b64encode(buf.getvalue()).decode()
 
 
 def measure(path):
@@ -427,11 +493,23 @@ def _sync_tree(src, dst):
     return changed
 
 
+def _patch_files():
+    """{name: file} of the PATCH-*.MPQ a slot links: nginx MPQ/, or a test host's launcher Data/."""
+    src = FILES_SRC / 'Data' if FILES_SRC else NGINX / 'MPQ'
+    return {f.name: f for f in src.glob('PATCH-*.MPQ')}
+
+
+def _exe_source(name):
+    return FILES_SRC / name if FILES_SRC else NGINX / EXE_SERVE_DIR / name
+
+
+@hostcall
 def refresh_files():
-    """Bring the client's exe copies and PATCH links in line with nginx. Returns change count."""
+    """Bring the client's exe copies and PATCH links in line with nginx (or, on a test host, with its
+    launcher install). Returns change count."""
     data = CLIENT_DIR / 'Data'
     changed = 0
-    want = {f.name: f for f in (NGINX / 'MPQ').glob('PATCH-*.MPQ')}
+    want = _patch_files()
     for f in data.glob('PATCH-*.MPQ'):
         if f.is_symlink() and (f.name not in want or os.readlink(f) != str(want[f.name])):
             f.unlink()
@@ -440,7 +518,7 @@ def refresh_files():
             _link(f, data)
             changed += 1
     for name in EXE_FILES:
-        changed += _install(NGINX / EXE_SERVE_DIR / name, CLIENT_DIR / name)
+        changed += _install(_exe_source(name), CLIENT_DIR / name)
     for name in LEGACY_FILES:
         if (CLIENT_DIR / name).exists() or (CLIENT_DIR / name).is_symlink():
             (CLIENT_DIR / name).unlink()
@@ -479,16 +557,54 @@ def _refresh_one():
 
 # -- commands -------------------------------------------------------------------------------------
 
+LAUNCHING = ('start', 'drive')
+HOSTLESS = ('account', 'chars', 'measure', 'host')   # this machine only: accounts, SQL, local PNGs, agent admin
+
+
 @click.group()
 @click.option('--slot', type=int, default=None, envvar='WOWTEST_SLOT',
-              help=f'client slot 0..{MAX_SLOTS - 1} (default: the slot this session holds, else '
+              help=f'client slot 0..N-1 on the chosen host (default: the slot this session holds, else '
                    f'start/drive take the first free one, other commands slot 0)')
+@click.option('--host', 'host_mode', default=None, envvar='ZEP_CLIENT_HOST',
+              help='auto (default: Starscream when free, else local) | starscream | local - see `zep client host`')
 @click.pass_context
-def client(ctx, slot):
-    """Offscreen test client: run, drive and screenshot the real patched client (F-219)."""
+def client(ctx, slot, host_mode):
+    """Offscreen test client: run, drive and screenshot the real patched client (F-219, F-241)."""
+    global HOST, MAX_SLOTS
+    sub = ctx.invoked_subcommand
+    if sub not in HOSTLESS:
+        from lib import test_host
+        # A slot this session locked here before F-241 (no session record) keeps it on this machine.
+        held_here = any((_read_lock_at(_slot_paths(n)[0] / 'client.lock') or {}).get('owner') == _owner()
+                        for n in range(MAX_SLOTS))
+        if held_here and (host_mode or 'auto') == 'auto' and not test_host.remembered(_owner()):
+            HOST, why = None, 'this session holds a local slot'
+        else:
+            HOST, why = test_host.choose(host_mode, _owner(), sub in LAUNCHING)
+        if HOST:
+            MAX_SLOTS = _slot_count()
+        if sub in LAUNCHING or HOST:
+            click.echo(click.style(f'client host: {_host_name()} ({why})', fg='cyan'), err=True)
     if slot is None:
-        slot = _default_slot(ctx.invoked_subcommand in ('start', 'drive'))
+        held = None
+        if sub not in HOSTLESS:
+            from lib import test_host
+            held = test_host.remembered(_owner())
+        if held and held.get('host') == _host_name():
+            slot = held['slot']
+        else:
+            slot = _default_slot(sub in LAUNCHING)
     _use_slot(slot)
+
+
+def _remember_host():
+    from lib import test_host
+    test_host.remember(_owner(), _host_name(), SLOT)
+
+
+def _forget_host():
+    from lib import test_host
+    test_host.forget(_owner())
 
 
 @client.command('setup')
@@ -498,16 +614,35 @@ def client_setup(realm):
 
     One-time per machine. After that, exe ships and patch builds refresh the client
     themselves (refresh_if_present); PATCH-*.MPQ are symlinks into nginx so rebuilds need nothing.
+    On a test host (F-241) the slot is assembled from its launcher install instead.
     """
+    _setup(realm)
+
+
+def _stock_files():
+    """(root MPQs, enUS MPQs) a slot links: the STOCK library, or a test host's launcher Data/."""
+    if FILES_SRC:
+        data = FILES_SRC / 'Data'
+        return ([f for f in sorted(data.glob('*.MPQ')) if not f.name.startswith('PATCH-')],
+                sorted((data / 'enUS').glob('*.MPQ')))
+    return sorted((STOCK / 'MPQ').glob('*.MPQ')), sorted((STOCK / 'MPQ/enUS').glob('*.MPQ'))
+
+
+@hostcall
+def _setup(realm):
     if not (WINE_DIR / 'bin/wine').exists():
         raise click.ClickException(f'Wine not found at {WINE_DIR} (Joplin: Retroport Toolchain)')
 
-    if not (XROOT / 'bin/Xvfb').exists() or not (XROOT / 'bin/xdotool').exists():
-        click.echo('== fetching Xvfb/xdotool .debs')
-        for deb in _fetch_debs():
-            subprocess.run(['dpkg-deb', '-x', str(deb), str(XROOT.parent)], check=True)
-    if _patch_xvfb():
-        click.echo('patched Xvfb xkbcomp dir -> /tmp/xkb')
+    if SYSTEM_X:
+        if not (XROOT / 'bin/Xvfb').exists() or not (XROOT / 'bin/xdotool').exists():
+            raise click.ClickException('XROOT=/usr but Xvfb/xdotool are not installed (apt: xvfb xdotool)')
+    else:
+        if not (XROOT / 'bin/Xvfb').exists() or not (XROOT / 'bin/xdotool').exists():
+            click.echo('== fetching Xvfb/xdotool .debs')
+            for deb in _fetch_debs():
+                subprocess.run(['dpkg-deb', '-x', str(deb), str(XROOT.parent)], check=True)
+        if _patch_xvfb():
+            click.echo('patched Xvfb xkbcomp dir -> /tmp/xkb')
 
     click.echo(f'== assembling {CLIENT_DIR}')
     data = CLIENT_DIR / 'Data'
@@ -515,16 +650,20 @@ def client_setup(realm):
     (CLIENT_DIR / 'WTF').mkdir(exist_ok=True)
 
     # Speech MPQs were left out when STOCK/MPQ was extracted; the client won't start without them.
-    for n in SPEECH_MPQS:
+    for n in [] if FILES_SRC else SPEECH_MPQS:
         dst = STOCK / 'MPQ/enUS' / f'{n}.MPQ'
         if not dst.exists():
             click.echo(f'   extracting {n}.MPQ from the client zip')
             with zipfile.ZipFile(STOCK / f'{CLIENT_ZIP_ROOT}.zip') as z, \
                     z.open(f'{CLIENT_ZIP_ROOT}/Data/enUS/{n}.MPQ') as a, open(dst, 'wb') as b:
                 shutil.copyfileobj(a, b, 1 << 22)
-    for f in sorted((STOCK / 'MPQ').glob('*.MPQ')):
+    root_mpqs, enus_mpqs = _stock_files()
+    if not root_mpqs or not enus_mpqs:
+        raise click.ClickException(f'no stock MPQs found ({FILES_SRC or STOCK}) - a test host seeds them with '
+                                   '`python3 -m lib.test_agent bootstrap`')
+    for f in root_mpqs:
         _link(f, data)
-    for f in sorted((STOCK / 'MPQ/enUS').glob('*.MPQ')):
+    for f in enus_mpqs:
         _link(f, data / 'enUS')
 
     # Our patches (symlinked) + the x64 exe (copied) = exactly what the launcher serves.
@@ -634,6 +773,7 @@ def _chars(username):
                 f"WHERE account = {int(acc[0]['id'])} ORDER BY COALESCE(`order`, guid)", 'acore_characters')
 
 
+@hostcall
 def _set_cfg(key, value):
     cfg = CLIENT_DIR / 'WTF/Config.wtf'
     lines = [l for l in cfg.read_text().splitlines() if not l.startswith(f'SET {key} ')]
@@ -648,6 +788,7 @@ TEST_DISABLED_ADDONS = ['Details', 'Details_3DModelsPaths', 'Details_ChartViewer
                         'Details_TimeLine', 'Details_TinyThreat']
 
 
+@hostcall
 def _cfg_value(key):
     cfg = CLIENT_DIR / 'WTF/Config.wtf'
     for line in cfg.read_text().splitlines() if cfg.exists() else []:
@@ -656,6 +797,7 @@ def _cfg_value(key):
     return None
 
 
+@hostcall
 def _disable_test_addons(username, char):
     """Mark TEST_DISABLED_ADDONS disabled in the account's and the character's AddOns.txt.
 
@@ -700,10 +842,15 @@ def _owner():
     return os.getenv('CLAUDE_CODE_SESSION_ID') or f'{os.getenv("USER", "user")}@pid{os.getppid()}'
 
 
-def _client_running(prefix=None):
-    """A live (non-zombie) client exe in this slot's Wine prefix, found via /proc - never pkill (it
+@hostcall
+def _client_running():
+    return _client_running_in(str(WINEPREFIX))
+
+
+def _client_running_in(prefix):
+    """A live (non-zombie) client exe in this Wine prefix, found via /proc - never pkill (it
     matches the calling shell)."""
-    want = f'WINEPREFIX={prefix or WINEPREFIX}'.encode()
+    want = f'WINEPREFIX={prefix}'.encode()
     for p in Path('/proc').iterdir():
         if not p.name.isdigit():
             continue
@@ -717,17 +864,53 @@ def _client_running(prefix=None):
     return False
 
 
-def _read_lock(path=None):
+def _read_lock_at(path):
     try:
-        return json.loads((path or LOCK_FILE).read_text())
+        return json.loads(Path(path).read_text())
     except (OSError, ValueError):
         return None
 
 
+@hostcall
+def _read_lock():
+    return _read_lock_at(LOCK_FILE)
+
+
+@hostcall
+def _write_lock(data):
+    LOCK_FILE.write_text(json.dumps(data))
+
+
+@hostcall
+def _drop_lock():
+    LOCK_FILE.unlink(missing_ok=True)
+
+
+@hostcall
 def _slot_state(n):
     """(lock, running) for slot n without switching to it."""
     d, prefix, _ = _slot_paths(n)
-    return _read_lock(d / 'client.lock'), _client_running(prefix)
+    return _read_lock_at(d / 'client.lock'), _client_running_in(str(prefix))
+
+
+@hostcall
+def _slot_set_up(n):
+    return (_slot_paths(n)[0] / EXE_NAME).exists()
+
+
+@hostcall
+def _slot_count():
+    return MAX_SLOTS
+
+
+@hostcall
+def _slots_overview():
+    """[{n, set_up, running, lock}] for every slot on this host (the agent's /health)."""
+    out = []
+    for n in range(MAX_SLOTS):
+        lock, running = _slot_state(n)
+        out.append({'n': n, 'set_up': (_slot_paths(n)[0] / EXE_NAME).exists(), 'running': running, 'lock': lock})
+    return out
 
 
 def _default_slot(launching):
@@ -738,7 +921,7 @@ def _default_slot(launching):
             return n
     if launching:
         for n, (lock, running) in enumerate(states):
-            if n and not (_slot_paths(n)[0] / EXE_NAME).exists():
+            if n and not _slot_set_up(n):
                 continue   # slot never set up: zep client --slot N setup
             if not running:
                 return n
@@ -769,14 +952,16 @@ def _take_lock(purpose, force, account=None):
         raise click.ClickException(f"{account} is already logged in ({', '.join(holders) or 'not by a test client - a player?'}) "
                                    f"- logging in again would kick it. Use another account "
                                    f"(zep client account ZEPTESTGM2 --gm 3) or --force")
-    LOCK_FILE.write_text(json.dumps({'owner': _owner(), 'purpose': purpose, 'account': account,
-                                     'since': time.strftime('%Y-%m-%d %H:%M:%S')}))
+    _write_lock({'owner': _owner(), 'purpose': purpose, 'account': account,
+                 'since': time.strftime('%Y-%m-%d %H:%M:%S')})
+    _remember_host()
 
 
 def _release_lock(force=False):
     lock = _read_lock()
     if lock and (force or lock.get('owner') == _owner()):
-        LOCK_FILE.unlink(missing_ok=True)
+        _drop_lock()
+        _forget_host()
         return True
     return False
 
@@ -822,6 +1007,7 @@ def _latest_crash():
     return crashes[-1] if crashes else None
 
 
+@hostcall
 def _start(timeout, opengl, wait, fps_cap=None):
     _require_setup()
     _xvfb_up()
@@ -843,9 +1029,10 @@ def _start(timeout, opengl, wait, fps_cap=None):
                      start_new_session=True)
     if wait and not _wait_window(wait):
         raise click.ClickException(f'no client window after {wait}s - see {log_path}')
-    return log_path
+    return str(log_path)
 
 
+@hostcall
 def _stop():
     subprocess.run([str(WINE_DIR / 'bin/wineserver'), '-k'], env=_wine_env(), capture_output=True)
 
@@ -883,36 +1070,70 @@ def client_stop():
 
 @client.command('status')
 def client_status():
-    """Show whether the display and the client window are up."""
-    for n in range(MAX_SLOTS):
-        lock, running = _slot_state(n)
-        set_up = (_slot_paths(n)[0] / EXE_NAME).exists()
-        who = f"{lock.get('owner')}{' (this session)' if lock.get('owner') == _owner() else ''}, " \
-              f"{lock.get('account', '?')}: {lock.get('purpose') or 'no purpose'}" if lock else 'unlocked'
-        click.echo(f"slot {n}: {'not set up' if not set_up else ('RUNNING' if running else 'idle')} - {who}")
-    click.echo(f'-- slot {SLOT} --')
-    up = _display_up()
-    click.echo(f'display {DISPLAY}: {"up" if up else "down"}')
-    geom = _window_geom() if up else None
-    click.echo(f'client window: {"%d,%d %dx%d" % geom if geom else "none"}')
-    lock = _read_lock()
-    running = _client_running()
-    if lock:
-        mine = ' (this session)' if lock.get('owner') == _owner() else ''
-        state = '' if running else ' - STALE, no client running'
-        click.echo(f"held by: {lock.get('owner')}{mine} since {lock.get('since')} "
-                   f"({lock.get('purpose') or 'no purpose given'}){state}")
-    else:
-        click.echo(f'held by: nobody{" (but a client is running unlocked)" if running else ""}')
+    """Show whether the display and the client window are up (on the client's host)."""
+    click.echo(f'== host {_host_name()}')
+    for line in _status_report(_owner()):
+        click.echo(line)
     accounts = [ACCOUNT_FILE.read_text().split()[0]] if ACCOUNT_FILE.exists() else []
     accounts += sorted(p.stem for p in ACCOUNTS_DIR.glob('*.txt'))
     click.echo(f'test accounts: {", ".join(accounts) or "none"}')
+
+
+@hostcall
+def _status_report(owner):
+    lines = []
+    for n in range(MAX_SLOTS):
+        lock, running = _slot_state(n)
+        set_up = (_slot_paths(n)[0] / EXE_NAME).exists()
+        who = f"{lock.get('owner')}{' (this session)' if lock.get('owner') == owner else ''}, " \
+              f"{lock.get('account', '?')}: {lock.get('purpose') or 'no purpose'}" if lock else 'unlocked'
+        lines.append(f"slot {n}: {'not set up' if not set_up else ('RUNNING' if running else 'idle')} - {who}")
+    lines.append(f'-- slot {SLOT} --')
+    up = _display_up()
+    lines.append(f'display {DISPLAY}: {"up" if up else "down"}')
+    geom = _window_geom() if up else None
+    lines.append(f'client window: {"%d,%d %dx%d" % tuple(geom) if geom else "none"}')
+    lock = _read_lock()
+    running = _client_running()
+    if lock:
+        mine = ' (this session)' if lock.get('owner') == owner else ''
+        state = '' if running else ' - STALE, no client running'
+        lines.append(f"held by: {lock.get('owner')}{mine} since {lock.get('since')} "
+                     f"({lock.get('purpose') or 'no purpose given'}){state}")
+    else:
+        lines.append(f'held by: nobody{" (but a client is running unlocked)" if running else ""}')
     latest = CLIENT_DIR / 'wine.log'
-    click.echo(f'latest wine log: {os.readlink(latest) if latest.is_symlink() else "none"}')
+    lines.append(f'latest wine log: {os.readlink(latest) if latest.is_symlink() else "none"}')
     crash = _latest_crash()
     if crash:
         when = time.strftime('%Y-%m-%d %H:%M:%S', time.localtime(crash.stat().st_mtime))
-        click.echo(f'latest crash: {crash} ({when}) - client crashes go to the I-381 session')
+        lines.append(f'latest crash: {crash} ({when}) - client crashes go to the I-381 session')
+    return lines
+
+
+@client.command('log')
+@click.option('--crash', is_flag=True, help='the latest crash report instead of the latest Wine log')
+@click.option('--lines', '-n', default=80, show_default=True, help='last N lines (0 = all)')
+@click.option('--out', type=click.Path(dir_okay=False), default=None, help='save the whole file here')
+def client_log(crash, lines, out):
+    """Print (or save) this slot's latest Wine log or crash report - works for a test host's slot too."""
+    name, text = _read_slot_log(crash)
+    if not name:
+        raise click.ClickException('no crash report' if crash else 'no Wine log yet')
+    if out:
+        Path(out).write_text(text)
+        click.echo(f'{name} -> {out}')
+        return
+    click.echo(f'== {_host_name()} slot {SLOT}: {name}')
+    click.echo('\n'.join(text.splitlines()[-lines:] if lines else text.splitlines()))
+
+
+@hostcall
+def _read_slot_log(crash):
+    path = _latest_crash() if crash else (CLIENT_DIR / 'wine.log')
+    if not path or not path.exists():
+        return None, ''
+    return str(path.resolve()), path.read_text(errors='replace')
 
 
 def _shot(out, full=False):
@@ -930,6 +1151,7 @@ def client_shot(out, full):
     click.echo(out)
 
 
+@hostcall
 def chat(*lines, pause=1.5):
     """Type each line into the in-game chat box (Return, line, Return): slash commands, GM dot commands,
     /run Lua. The client must be in world on this slot."""
@@ -962,7 +1184,12 @@ def client_type(lines, pause):
 
 
 def _login(enter_world, charselect_wait, username=None):
-    user, password = _creds(username)
+    user, password = _creds(username)   # credentials live here, never on a test host's disk
+    _type_login(user, password, enter_world, charselect_wait)
+
+
+@hostcall
+def _type_login(user, password, enter_world, charselect_wait):
     geom = _window_geom()
     if not geom:
         raise click.ClickException('client window not found - zep client start --wait 120')
@@ -1047,6 +1274,11 @@ def client_selftest():
     Draws known R/G/B/W bars with XPutImage into a window WITH a private colormap - the case that
     made xwd emit 24bpp - captures it with XGetImage and checks every bar. Needs no client.
     """
+    _selftest()
+
+
+@hostcall
+def _selftest():
     _require_setup()
     _xvfb_up()
     x = _x11()
