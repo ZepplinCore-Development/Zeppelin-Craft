@@ -1,0 +1,378 @@
+From 930d3eeec7e80edd3cf52b10b98fa3c1f0960e79 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Sun, 6 Dec 2026 08:04:05 +0000
+Subject: [PATCH] fix: 3D unit portraits antialiased on Vulkan and framed on
+ the face (I-442, I-490)
+
+- I-442: interface model frames (CSimpleModel::RenderModel: oUF/ElvUI 3D portraits,
+  PlayerModel, DressUpModel) open the Vulkan MSAA window for their own viewport
+  (g_gxUiModel seam -> NoteUiModel). Seeds and resolves are cut to that rectangle and
+  resolved eagerly when the frame ends, so a portrait costs its own pixels. Nested in
+  the world or the glue model scene it does nothing. D3D9 unchanged.
+- I-490: SetCamera(0/1) picks the portrait / character-info camera by type when the
+  model lists them in retail order (character-info first: 95 HD/retroported creatures).
+- I-490: CGCharacterModelBase::OnModelLoaded no longer lets ConfigureCamera's
+  character-info camera replace a SetCamera made before the model finished loading.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJV6fDqdFVsbZF8SXYM
+---
+ Engine/Source/Frame/CSimpleModel.cpp          | 28 ++++++++-
+ .../CGxDeviceVulkan/wxl/compat/src/Seams.cpp  |  8 +++
+ .../wxl/src/native/Present.cpp                |  1 +
+ .../wxl/src/native/Present.hpp                |  7 +++
+ .../wxl/src/native/Targets.cpp                |  5 +-
+ .../wxl/src/native/present/Internal.hpp       |  4 ++
+ .../wxl/src/native/present/Msaa.cpp           | 58 +++++++++++++++++--
+ Engine/Source/Gx/GxSeam.cpp                   |  1 +
+ Engine/Source/Gx/GxSeam.h                     |  5 ++
+ WoW/Source/Ui/CharacterModelBase.cpp          | 13 +++++
+ 10 files changed, 122 insertions(+), 8 deletions(-)
+
+diff --git a/Engine/Source/Frame/CSimpleModel.cpp b/Engine/Source/Frame/CSimpleModel.cpp
+index ed3deb8e..d8a4afd0 100644
+--- a/Engine/Source/Frame/CSimpleModel.cpp
++++ b/Engine/Source/Frame/CSimpleModel.cpp
+@@ -15,6 +15,7 @@
+ #include "Engine/Source/Gx/CGxDevice/CGxDevice.h"
+ #include "Engine/Source/Gx/CGxTexFlags.h"
+ #include "Engine/Source/Gx/Gx.h"
++#include "Engine/Source/Gx/GxSeam.h"
+ #include "Engine/Source/Gxu/Gxu.h"
+ #include "Engine/Source/Model2/M2Cache.h"
+ #include "Engine/Source/Model2/M2Data.h"
+@@ -390,7 +391,22 @@ void CSimpleModel::SetCameraByIndex(uint32_t index) {
+         model->WaitForLoad(nullptr);
+     }
+ 
+-    if (index < model->m_shared->m_data->m_cameras.m_count) {
++    M2Data* data = model->m_shared->m_data;
++
++    // Zeppelin I-442: SetCamera(0) is the portrait camera and SetCamera(1) the character-info one by the stock
++    // models' order (portrait first). Retail and retroported models list the character-info (full body) camera
++    // first, so a 3D unit portrait showed the whole body. When the slot asked for holds the other one of those two
++    // types and the model has a camera of the type asked for, that camera is used. Not in the original.
++    if (index < 2 && index < data->m_cameras.m_count) {
++        const uint32_t type = data->m_cameras[index].m_type;
++        if ((type == 0 || type == 1) && type != index && index < data->m_cameraIndicesById.m_count
++            && data->m_cameraIndicesById[index] != 0xFFFF && data->m_cameraIndicesById[index] < data->m_cameras.m_count) {
++            this->SetCamera(static_cast<CCamera*>(this->m_model->GetCameraById(index)));
++            return;
++        }
++    }
++
++    if (index < data->m_cameras.m_count) {
+         this->SetCamera(static_cast<CCamera*>(this->m_model->GetCameraByIndex(index)));
+         return;
+     }
+@@ -520,6 +536,12 @@ void CSimpleModel::RenderModel(void* arg) {
+ 
+     GxXformSetViewport(rect.minX * maxX, rect.maxX * maxX, rect.minY * maxY, rect.maxY * maxY, 0.0f, 1.0f);
+ 
++    // Zeppelin I-442: the Vulkan device multisamples this frame's viewport (3D portraits had no AA); null under
++    // D3D9, which multisamples the whole back buffer. Not in the original.
++    if (g_gxUiModel) {
++        g_gxUiModel(1, g_theGxDevicePtr);
++    }
++
+     CImVector clearColor;
+     clearColor.b = 0x00;
+     clearColor.g = 0x00;
+@@ -536,6 +558,10 @@ void CSimpleModel::RenderModel(void* arg) {
+         simpleModel->GetScene()->Draw(M2PASS_1);
+     }
+ 
++    if (g_gxUiModel) {
++        g_gxUiModel(0, nullptr);
++    }
++
+     g_theGxDevicePtr->XformSetProjection(projection);
+     g_theGxDevicePtr->XformSetView(view);
+     GxXformSetViewport(minX, maxX, minY, maxY, minZ, maxZ);
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/compat/src/Seams.cpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/compat/src/Seams.cpp
+index a1633d58..785aea01 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/compat/src/Seams.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/compat/src/Seams.cpp
+@@ -98,6 +98,13 @@ namespace
+         wxlvk::native::present::NoteModelScene(open != 0);
+     }
+ 
++    // Zeppelin I-442: an interface model frame (3D portraits), multisampled over its own viewport.
++    void UiModel(int32_t open, const void* device)
++    {
++        if (open) HD::VulkanAlphaAA::Update();
++        wxlvk::native::present::NoteUiModel(open != 0, device);
++    }
++
+     int32_t ShaderKnown(const void* code, uint32_t size)
+     {
+         return wxlvk::shaders::translated::Known(code, size) ? 1 : 0;
+@@ -148,6 +155,7 @@ namespace wxlcompat
+         g_enabled = on;
+         g_gxShaderKnown = on ? &ShaderKnown : nullptr;
+         g_gxModelScene  = on ? &ModelScene : nullptr;   // Zeppelin I-442
++        g_gxUiModel     = on ? &UiModel : nullptr;      // Zeppelin I-442
+         if (!on) wxlvk::native::present::NoteModelScene(false);
+         for (const Chain& c : g_chains)
+         {
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/Present.cpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/Present.cpp
+index 363fc612..f6156d0a 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/Present.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/Present.cpp
+@@ -108,6 +108,7 @@ namespace wxlvk::native::present
+         s.back1x          = 0;
+         s.msaaColourNewer = s.msaaDepthNewer = false;
+         s.msaaColourStale = s.msaaDepthStale = true;
++        s.msaaUi = s.msaaUiNested = s.msaaRegionOn = false;
+         return true;
+     }
+ 
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/Present.hpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/Present.hpp
+index 05651dd6..b6c8b702 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/Present.hpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/Present.hpp
+@@ -238,6 +238,12 @@ namespace wxlvk::native::present
+     /// g_gxModelScene in GxSeam.h): with the world scene (NoteWorld), the MSAA window.
+     void NoteModelScene(bool open);
+ 
++    /// An interface model frame (CSimpleModel::RenderModel: 3D unit portraits, PlayerModel, DressUpModel) begins
++    /// (true, with its viewport set on `device`) or ends (false), through g_gxUiModel in GxSeam.h. The MSAA
++    /// window opens for that viewport only: seeds and resolves are cut to it, and it is resolved when it ends.
++    /// Nothing happens inside the world or the glue's model scene, which are multisampled already.
++    void NoteUiModel(bool open, const void* device);
++
+     /// The open pass's sample count (1 with no pass open): what a pipeline built against RenderPass()
+     /// rasterises at.
+     uint32_t PassSamples();
+@@ -400,6 +406,7 @@ namespace wxlvk::native::present
+         uint64_t msaaDepthResolves;  ///< depth resolves (MSAA -> 1x, sample 0) before a 1x use or a reader
+         uint64_t msaaSeeds;          ///< colour seeds (1x -> MSAA): the 1x back buffer was drawn or written first
+         uint64_t msaaDepthSeeds;     ///< depth seeds (1x -> MSAA)
++        uint64_t msaaUiModels;       ///< interface model frames drawn multisampled over their viewport (NoteUiModel)
+     };
+     void GetStats(Stats& out);
+ 
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/Targets.cpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/Targets.cpp
+index 52840134..4f0cebaf 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/Targets.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/Targets.cpp
+@@ -547,12 +547,13 @@ namespace wxlvk::native::impl
+         if (f.msaaSamples > 1 || f.msaaPasses)
+             wxl::ScriptMgr::Log(WXL_LOG_INFO,
+                                 "native: MSAA: %ux; %llu multisampled pass(es), %llu colour / %llu depth resolve(s), "
+-                                "%llu colour / %llu depth seed(s)",
++                                "%llu colour / %llu depth seed(s), %llu interface model frame(s)",
+                                 f.msaaSamples, static_cast<unsigned long long>(f.msaaPasses),
+                                 static_cast<unsigned long long>(f.msaaResolves),
+                                 static_cast<unsigned long long>(f.msaaDepthResolves),
+                                 static_cast<unsigned long long>(f.msaaSeeds),
+-                                static_cast<unsigned long long>(f.msaaDepthSeeds));
++                                static_cast<unsigned long long>(f.msaaDepthSeeds),
++                                static_cast<unsigned long long>(f.msaaUiModels));
+         wxl::ScriptMgr::Log(WXL_LOG_INFO,
+                             "native: copies: slot 27 %llu, slot 59 %llu, slot 60 %llu (%llu by blit), "
+                             "%llu refused; slot 20 %llu call(s): %llu read back (%llu KiB), %llu answered "
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/present/Internal.hpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/present/Internal.hpp
+index 1c6372c8..bb2c5320 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/present/Internal.hpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/present/Internal.hpp
+@@ -291,6 +291,10 @@ namespace wxlvk::native::present::detail
+         memory::Block  msaaDepthBlock;
+         VkImageLayout  msaaDepthLayout  = VK_IMAGE_LAYOUT_UNDEFINED;
+         bool           msaaModel        = false;   ///< the glue's model scene is open (NoteModelScene)
++        bool           msaaUi           = false;   ///< an interface model frame's window is open (NoteUiModel)
++        bool           msaaUiNested     = false;   ///< that frame opened inside another window: nothing to do
++        bool           msaaRegionOn     = false;   ///< seeds and resolves are cut to msaaRegion (a UI model's viewport)
++        VkRect2D       msaaRegion       = {};
+         bool           msaaColourNewer  = false;   ///< the MSAA colour holds draws the 1x one lacks: resolve before a 1x use
+         bool           msaaDepthNewer   = false;   ///< the same for the depth
+         bool           msaaColourStale  = true;    ///< the 1x colour holds what the MSAA one lacks: seed before an MSAA use
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/present/Msaa.cpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/present/Msaa.cpp
+index 0a29c018..f5b29fe8 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/present/Msaa.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/present/Msaa.cpp
+@@ -16,6 +16,7 @@
+ // along with this program. If not, see <https://www.gnu.org/licenses/>.
+ 
+ #include "native/present/Internal.hpp"
++#include "native/Slots.hpp"
+ 
+ #include "native/present/msaa/Fullscreen.vert.spv.h"
+ #include "native/present/msaa/ResolveDepth.frag.spv.h"
+@@ -46,6 +47,10 @@
+ //   - a frame's first MSAA pass seeds only what the 1x image holds this frame: drawn (seeded), only
+ //     cleared (the MSAA copy is cleared to the same colour), untouched (cleared to black, as the 1x back
+ //     buffer's first use is) -- and nothing when the pass's own clear covers the whole image.
++// The interface's model frames (CSimpleModel::RenderModel: 3D portraits, dressing rooms, any PlayerModel) open
++// the window for their own viewport only (NoteUiModel): the seeds and the resolves are cut to that rectangle
++// (s.msaaRegion), so a portrait costs its own pixels, not a full-screen seed and resolve. The window closes
++// with an eager resolve of the rectangle; outside it the MSAA copies are left stale.
+ // A G-buffer frame (hdSunShadows, hdAONormals) stays single-sampled throughout: the G-buffer attachments
+ // are 1x and share the class with the colour. Phase 2 would multisample them.
+ 
+@@ -321,6 +326,7 @@ namespace wxlvk::native::present::detail
+             begin.renderPass        = pass;
+             begin.framebuffer       = fb;
+             begin.renderArea.extent = s.extent;
++            if (s.msaaRegionOn) begin.renderArea = s.msaaRegion;   // a UI model's viewport (NoteUiModel)
+             s.dapi->CmdBeginRenderPass(cmd, &begin, VK_SUBPASS_CONTENTS_INLINE);
+             s.dapi->CmdBindPipeline(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, pipe);
+             s.dapi->CmdBindDescriptorSets(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, s.msaaLayout, 0, 1, &s.msaaSet[which], 0, nullptr);
+@@ -330,6 +336,7 @@ namespace wxlvk::native::present::detail
+             v.maxDepth = 1.0f;
+             VkRect2D sc = {};
+             sc.extent = s.extent;
++            if (s.msaaRegionOn) sc = s.msaaRegion;
+             s.dapi->CmdSetViewport(cmd, 0, 1, &v);
+             s.dapi->CmdSetScissor(cmd, 0, 1, &sc);
+             s.dapi->CmdDraw(cmd, 3, 1, 0, 0);
+@@ -474,7 +481,7 @@ namespace wxlvk::native::present::detail
+             if (h.iapi && h.iapi->GetPhysicalDeviceProperties) h.iapi->GetPhysicalDeviceProperties(h.physical, &p);
+             wxl::ScriptMgr::Log(n > 1 || !why ? WXL_LOG_INFO : WXL_LOG_WARN,
+                                 "native: frame: MSAA: gxMultisample %u, %ux used%s%s (the device offers colour 0x%X, depth "
+-                                "0x%X, sampled depth 0x%X); the world and the glue's model scene render multisampled %ux%u",
++                                "0x%X, sampled depth 0x%X); the world, the glue's model scene and the interface's model frames render multisampled %ux%u",
+                                 s.msaaRequested, n, why ? "; " : "", why ? why : "",
+                                 static_cast<unsigned>(p.limits.framebufferColorSampleCounts),
+                                 static_cast<unsigned>(p.limits.framebufferDepthSampleCounts),
+@@ -515,7 +522,7 @@ namespace wxlvk::native::present::detail
+             return false;
+         // MSAA takes priority over the G-buffer: with the multisampled images up GBufferWanted() never opens
+         // the G-buffer class, and its consumers (hdSunShadows, hdAONormals) stay off (MultisampleCount()).
+-        return s.worldOpen || s.msaaModel;
++        return s.worldOpen || s.msaaModel || s.msaaUi;
+     }
+ 
+     void MsaaBefore1x(bool colour, bool depth)
+@@ -582,8 +589,8 @@ namespace wxlvk::native::present::detail
+         VkCommandBuffer cmd = s.slots[s.fi].main;
+         Barriers b;
+         b.Add(s.msaaColour, VK_IMAGE_ASPECT_COLOR_BIT, 1, 1, s.msaaColourLayout, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, false);
+-        // Every pixel of the 1x one is written: what it held is dropped.
+-        b.Add(s.backImage, VK_IMAGE_ASPECT_COLOR_BIT, 1, 1, s.backLayout, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, true);
++        // Every pixel of the 1x one is written: what it held is dropped -- unless only a UI model's rectangle is.
++        b.Add(s.backImage, VK_IMAGE_ASPECT_COLOR_BIT, 1, 1, s.backLayout, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, !s.msaaRegionOn);
+         b.Record(cmd);
+         s.msaaColourLayout = VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL;
+         s.backLayout       = VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL;
+@@ -592,6 +599,11 @@ namespace wxlvk::native::present::detail
+         r.srcSubresource.layerCount = 1;
+         r.dstSubresource            = r.srcSubresource;
+         r.extent                    = VkExtent3D{ s.extent.width, s.extent.height, 1 };
++        if (s.msaaRegionOn)
++        {
++            r.srcOffset = r.dstOffset = VkOffset3D{ s.msaaRegion.offset.x, s.msaaRegion.offset.y, 0 };
++            r.extent    = VkExtent3D{ s.msaaRegion.extent.width, s.msaaRegion.extent.height, 1 };
++        }
+         s.dapi->CmdResolveImage(cmd, s.msaaColour, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, s.backImage,
+                                 VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &r);
+         s.msaaColourNewer = false;
+@@ -613,7 +625,7 @@ namespace wxlvk::native::present::detail
+         const VkImageAspectFlags aspect = AspectOf(s.depthFormat);
+         Barriers b;
+         b.Add(s.msaaDepth, aspect, 1, 1, s.msaaDepthLayout, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL, false);
+-        b.Add(s.depthImage, aspect, 1, 1, s.depthLayout, VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL, true);
++        b.Add(s.depthImage, aspect, 1, 1, s.depthLayout, VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL, !s.msaaRegionOn);
+         b.Record(cmd);
+         s.msaaDepthLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
+         s.depthLayout     = VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL;
+@@ -642,6 +654,42 @@ namespace wxlvk::native::present
+ 
+     void NoteModelScene(bool open) { s.msaaModel = open; }
+ 
++    void NoteUiModel(bool open, const void* device)
++    {
++        if (open)
++        {
++            // Inside another window (the glue's model scene draws through CSimpleModel::RenderModel): that one
++            // already covers it.
++            s.msaaUiNested = s.worldOpen || s.msaaModel;
++            if (s.msaaUiNested || s.msaaUi || s.msaaSamples <= 1 || s.msaaFailed || !device) return;
++            VkViewport v = {};
++            VkRect2D   scissor = {};
++            if (!wxlvk::native::impl::PlaceD3d(device, s.extent, v, scissor)) return;
++            VkRect2D r = {};
++            r.offset = VkOffset2D{ static_cast<int32_t>(v.x), static_cast<int32_t>(v.y) };
++            r.extent = VkExtent2D{ static_cast<uint32_t>(v.width), static_cast<uint32_t>(v.height) };
++            if (r.extent.width == 0 || r.extent.height == 0) return;
++            // Anything the MSAA copies still hold that the 1x ones lack goes over whole first (none, normally:
++            // the world is resolved before the interface draws).
++            MsaaResolveColour();
++            MsaaResolveDepth();
++            s.msaaColourStale = s.msaaDepthStale = true;   // the 1x back buffer holds the interface drawn so far
++            s.msaaRegion   = r;
++            s.msaaRegionOn = true;
++            s.msaaUi       = true;
++            ++s.stats.msaaUiModels;
++            return;
++        }
++        s.msaaUiNested = false;
++        if (!s.msaaUi) return;
++        s.msaaUi = false;
++        // Eager: the model's rectangle goes back to the 1x images now, so no region outlives the window.
++        MsaaResolveColour();
++        MsaaResolveDepth();
++        s.msaaRegionOn    = false;
++        s.msaaColourStale = s.msaaDepthStale = true;   // outside the rectangle the MSAA copies are not the frame
++    }
++
+     uint32_t PassSamples() { return s.passOpen ? s.passSamples : 1u; }
+ 
+     uint32_t MultisampleCount() { return s.msaaFailed ? 1u : s.msaaSamples; }
+diff --git a/Engine/Source/Gx/GxSeam.cpp b/Engine/Source/Gx/GxSeam.cpp
+index 9e8da301..6bea2594 100644
+--- a/Engine/Source/Gx/GxSeam.cpp
++++ b/Engine/Source/Gx/GxSeam.cpp
+@@ -7,6 +7,7 @@ int32_t (*g_gxShaderKnown)(const void* code, uint32_t size) = nullptr;
+ 
+ // Zeppelin I-442: the glue's model scene bracket (GxSeam.h).
+ void (*g_gxModelScene)(int32_t open) = nullptr;
++void (*g_gxUiModel)(int32_t open, const void* device) = nullptr;   // Zeppelin I-442 (GxSeam.h)
+ 
+ // Zeppelin F-234: the GPU frame time for the perf log (GxSeam.h).
+ bool (*g_gxGpuFrame)(GxGpuFrame* out) = nullptr;
+diff --git a/Engine/Source/Gx/GxSeam.h b/Engine/Source/Gx/GxSeam.h
+index dd8467d8..25678723 100644
+--- a/Engine/Source/Gx/GxSeam.h
++++ b/Engine/Source/Gx/GxSeam.h
+@@ -50,6 +50,11 @@ extern int32_t (*g_gxShaderKnown)(const void* code, uint32_t size);
+ // (CGxDeviceVulkan/wxl/src/native/present/Msaa.cpp); null otherwise, and D3D9 multisamples the whole back buffer.
+ extern void (*g_gxModelScene)(int32_t open);
+ 
++// Zeppelin I-442: an interface model frame (CSimpleModel::RenderModel: 3D unit portraits, PlayerModel, DressUpModel)
++// begins (1, its viewport already set on `device`) or ends (0). The Vulkan device multisamples that viewport at
++// gxMultisample (CGxDeviceVulkan/wxl/src/native/present/Msaa.cpp NoteUiModel); null otherwise.
++extern void (*g_gxUiModel)(int32_t open, const void* device);
++
+ // Zeppelin F-234: the GPU's time per frame for the perf log (hdCataRenderPerf), from timestamp queries: the window's
+ // average and maximum in milliseconds since the last call, and the adapter's name. Set by the device that measures it
+ // (Vulkan: CGxDeviceVulkan/hd/HdVulkanPerf.cpp; D3D9: CGxDeviceD3d/GpuFrameTimerD3d9.cpp, armed by g_gxGpuTimerWanted);
+diff --git a/WoW/Source/Ui/CharacterModelBase.cpp b/WoW/Source/Ui/CharacterModelBase.cpp
+index 94f8d5ba..6d46ce04 100644
+--- a/WoW/Source/Ui/CharacterModelBase.cpp
++++ b/WoW/Source/Ui/CharacterModelBase.cpp
+@@ -157,8 +157,21 @@ CM2Model* CGCharacterModelBase::GetDuplicateUnitCharacterModel(CGUnit_C* unit) {
+ // VERIFY: 4219f365 auto
+ // OFFSET: 0x005977C0
+ void CGCharacterModelBase::OnModelLoaded(CM2Model* model) {
++    // Zeppelin I-442: a camera the interface asked for before the model finished loading (SetUnit then
++    // SetCamera(0): oUF/ElvUI 3D portraits) used to be replaced by ConfigureCamera's character-info camera, so
++    // a portrait of a model that loads slowly (the HD creatures) showed the whole body. The request now wins
++    // over that default. Not in the original.
++    const uint32_t pendingIndex = this->m_pendingCameraIndex;
++    const uint32_t pendingId = this->m_pendingCameraId;
++
+     CSimpleModel::OnModelLoaded(model);
+     this->ConfigureCamera();
++
++    if (pendingIndex != 0xFFFFFFFF) {
++        this->SetCameraByIndex(pendingIndex);
++    } else if (pendingId != 0xFFFFFFFF) {
++        this->SetCameraByID(pendingId);
++    }
+ }
+ 
+ // VERIFY: ab38d930 manual
+-- 
+2.34.1
+
