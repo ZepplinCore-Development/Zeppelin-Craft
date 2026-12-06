@@ -1,0 +1,164 @@
+From aaac903ac3f177ab67e376d77c2badec24a416c5 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Sun, 6 Dec 2026 10:50:45 +0000
+Subject: [PATCH] fix: PlayerModel:SetCreature dresses character-model
+ creatures (baked skin, hair, items) instead of a white mannequin (I-490)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJV6fDqdFVsbZF8SXYM
+---
+ WoW/Source/Ui/CharacterModelBase.cpp | 80 ++++++++++++++++++++++++++++
+ WoW/Source/Ui/CharacterModelBase.h   |  4 ++
+ 2 files changed, 84 insertions(+)
+
+diff --git a/WoW/Source/Ui/CharacterModelBase.cpp b/WoW/Source/Ui/CharacterModelBase.cpp
+index 6d46ce04..00c4cb35 100644
+--- a/WoW/Source/Ui/CharacterModelBase.cpp
++++ b/WoW/Source/Ui/CharacterModelBase.cpp
+@@ -18,6 +18,8 @@
+ #include "WoW/Source/DB/DBClient/DBClient.h"
+ #include "WoW/Source/DB/Rec/CreatureDisplayInfoRec.h"
+ #include "WoW/Source/DB/Rec/CreatureModelDataRec.h"
++#include "WoW/Source/DB/Rec/CreatureDisplayInfoExtraRec.h"
++#include "WoW/Source/Ui/DressUpModelFrame.h"
+ #include "Engine/Source/Services/Camera.h"
+ #include "Engine/Source/Base/Handle.h"
+ #include "Engine/Source/Tempest/CAaSphere.h"
+@@ -83,6 +85,57 @@ CSimpleFrame* CGCharacterModelBase::Create(CSimpleFrame* parent) {
+ // VERIFY: abeaac36 auto
+ // OFFSET: [0x005970B0, 0x00597280, 0x00597460]
+ CGCharacterModelBase::~CGCharacterModelBase() {
++    this->ZepFreeNpcComponent();
++}
++
++// Not in the original (I-490): the outfit of a character-model creature (CreatureDisplayInfoExtra: race, skin,
++// face, hair, baked NPC texture, item geosets), built the way DressUpModel:SetCreature builds it. Stock
++// PlayerModel:SetCreature only called ReplaceMonsterSkin, so every humanoid NPC drew as a white mannequin.
++// nullptr when the display is not a character model with a bake.
++CCharacterComponent* CGCharacterModelBase::ZepCreateNpcComponent(CM2Model* model, CreatureStats_C* stats) {
++    if (!model || !stats) {
++        return nullptr;
++    }
++
++    CreatureDisplayInfoRec* display = g_creatureDisplayInfoDB.GetRecord(stats->m_displayId[0]);
++    CreatureDisplayInfoExtraRec* extra = display ? g_creatureDisplayInfoExtraDB.GetRecord(display->m_extendedDisplayInfoID) : nullptr;
++
++    if (!extra || !extra->m_bakeName || !*extra->m_bakeName) {
++        return nullptr;
++    }
++
++    CCharacterComponent* component = CCharacterComponent::AllocComponent();
++    ComponentData data;
++    data.m_preferences.m_sexID = extra->m_displaySexID;
++    data.m_preferences.m_faceId = extra->m_faceID;
++    data.m_preferences.m_hairColorId = extra->m_hairColorID;
++    data.m_preferences.m_raceID = extra->m_displayRaceID;
++    data.m_flags |= 0x1;
++    data.m_preferences.m_skinID = extra->m_skinID;
++    data.m_preferences.m_classId = 1;
++    data.m_preferences.m_hairStyleId = extra->m_hairStyleID;
++    data.m_preferences.m_facialHairId = extra->m_facialHairID;
++    data.m_preferences.m_zepNpc = 1;    // F-230
++    data.m_model = model;
++    SStrPrintf(data.m_npcSkinTexture, sizeof(data.m_npcSkinTexture), "%s%s", "Textures\\BakedNpcTextures\\", extra->m_bakeName);
++    data.m_model->m_refCount++;
++    component->Init(&data, nullptr);
++
++    for (uint32_t i = 0; i < 11; i++) {
++        if (extra->m_npcitemDisplay[i]) {
++            component->AddItem(static_cast<ITEM_SLOT>(i), extra->m_npcitemDisplay[i], 0);
++        }
++    }
++
++    return component;
++}
++
++// Not in the original (I-490)
++void CGCharacterModelBase::ZepFreeNpcComponent() {
++    if (this->m_zepNpcComponent) {
++        CCharacterComponent::FreeComponent(this->m_zepNpcComponent);
++        this->m_zepNpcComponent = nullptr;
++    }
+ }
+ 
+ // VERIFY: e353d723 auto
+@@ -102,6 +155,24 @@ int32_t CGCharacterModelBase::GetScriptMetaTable() {
+ void CGCharacterModelBase::UpdateModel() {
+     CSimpleModel::UpdateModel();
+ 
++    // Not in the original (I-490): SetCreature's NPC outfit, prepared like DressUpModel's component; dropped once
++    // the frame shows another model (SetModel / SetUnit / Hide)
++    if (this->m_zepNpcComponent) {
++        CM2Model* npcModel = this->m_zepNpcComponent->m_data.m_model;
++
++        if (npcModel != this->m_model) {
++            this->ZepFreeNpcComponent();
++        } else {
++            uint32_t ready = this->m_zepNpcComponent->RenderPrep(0) & 1;
++            npcModel->m_fFlags = (npcModel->m_fFlags & ~0x8u) | (ready << 3);
++            npcModel->m_fFlags = (npcModel->m_fFlags & ~0x10000u) | (ready << 16);
++        }
++    }
++
++    if (!this->m_model) {
++        return;
++    }
++
+     if (!this->m_sequenceSet && OsGetAsyncTimeMs() > this->m_sequenceResetTime && this->m_model->GetBoneSequenceId(-1)) {
+         this->m_model->SetBoneSequence(-1, 0, -1, 0, 1.0f, 1, 1);
+         this->m_sequenceResetTime = 0;
+@@ -113,6 +184,7 @@ void CGCharacterModelBase::UpdateModel() {
+ // VERIFY: 156c6525 auto
+ // OFFSET: 0x00597210
+ int32_t CGCharacterModelBase::HideThis() {
++    this->ZepFreeNpcComponent();   // Not in the original (I-490)
+     this->SetModel(static_cast<CM2Model*>(nullptr));
+     return CSimpleFrame::HideThis();
+ }
+@@ -323,6 +395,14 @@ void CGCharacterModelBase::SetUpModel(CreatureStats_C* stats) {
+ 
+     CCharacterComponent::ReplaceMonsterSkin(model, displayRec, modelRec);
+     this->SetModel(model);
++
++    // Not in the original (I-490): dress a character-model creature (DressUpModel builds its own in SetModel)
++    this->ZepFreeNpcComponent();
++
++    if (!this->IsA(CGDressUpModelFrame::s_objectType)) {
++        this->m_zepNpcComponent = CGCharacterModelBase::ZepCreateNpcComponent(model, stats);
++    }
++
+     model->SetBoneSequence(0xFFFFFFFF, 0, 0xFFFFFFFF, 0, 1.0f, 1, 1);
+     model->Release();
+ }
+diff --git a/WoW/Source/Ui/CharacterModelBase.h b/WoW/Source/Ui/CharacterModelBase.h
+index 65c07ec5..94ec38a8 100644
+--- a/WoW/Source/Ui/CharacterModelBase.h
++++ b/WoW/Source/Ui/CharacterModelBase.h
+@@ -7,6 +7,7 @@
+ #include "Engine/Source/Frame/CSimpleModel.h"
+ #include "WoW/Source/Object/WGUID.h"
+ 
++class CCharacterComponent;
+ class CGUnit_C;
+ class CreatureStats_C;
+ class CM2Model;
+@@ -32,6 +33,7 @@ class CGCharacterModelBase : public CSimpleModel {
+     /* 0374 */ uint32_t m_sequenceResetTime;
+     /* 0378 */ CreatureStats_C* m_creatureStats;
+     /* 037C */ uint32_t unused_037C;
++    CCharacterComponent* m_zepNpcComponent = nullptr;   // Not in the original (I-490): SetCreature's NPC outfit
+ 
+     ~CGCharacterModelBase() override;
+     int32_t GetScriptMetaTable() override;
+@@ -52,6 +54,8 @@ class CGCharacterModelBase : public CSimpleModel {
+     void SetUpModel(CreatureStats_C* stats);
+     void SetCreature(CreatureStats_C* stats);
+     void RotateModel(float facing);
++    void ZepFreeNpcComponent();   // Not in the original (I-490)
++    static CCharacterComponent* ZepCreateNpcComponent(CM2Model* model, CreatureStats_C* stats);   // Not in the original (I-490)
+ };
+ 
+ #endif
+-- 
+2.34.1
+
