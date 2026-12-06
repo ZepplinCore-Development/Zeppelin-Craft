@@ -9652,7 +9652,7 @@
  },
  "creature/ghost/ghost.m2": {
   "source": "patch-hd-creatures-mounts",
-  "note": "I-490 portrait camera: auto framing (zep model portrait-fix, ratio 1.6, y 0.2).",
+  "note": "I-490 portrait camera: auto framing (zep model portrait-fix, ratio 1.6, y 0.2, min share 0.3).",
   "base_sha256": "5a6b0275f8bcb3bf9a5dce6e117746ce98a9e93e2426860490f3cbf5cc983844",
   "ops": [
    {
@@ -9669,9 +9669,24 @@
      2.595
     ],
     "fov": 0.7
+   },
+   {
+    "op": "m2.camera.set",
+    "index": 0,
+    "pos": [
+     2.2547,
+     -2.0436,
+     3.9313
+    ],
+    "target": [
+     0.1482,
+     -0.061,
+     2.512
+    ],
+    "fov": 0.6911
    }
   ],
-  "result_sha256": "a9927c07590aaec8f7bbc1e62b05357c606be4cea9682a0ca57fd7b3cfe8c645",
+  "result_sha256": "6e043048e5d42f2f27036c0e302be6acb57293bd74a54dc08b9f2c94d4a7b647",
   "base_winner": true
  },
  "creature/golemharvest/golemharvest.m2": {
@@ -10392,6 +10407,174 @@
    }
   ],
   "result_sha256": "c27b55ed7a45514f83f1beb3eda8ca5f8da181cde3e0862ebad874e4f336ed8b",
+  "base_winner": true
+ },
+ "creature/ancientofwar2diseased/ancientofwar2diseased.m2": {
+  "source": "retail-retroport",
+  "note": "I-490 portrait camera: auto framing (zep model portrait-fix, ratio 1.6, y 0.2, min share 0.3).",
+  "base_sha256": "505349286f2b28dfb8854931e8ce3b3f27861d44b95e260a2637179ec8671c23",
+  "ops": [
+   {
+    "op": "m2.camera.set",
+    "index": 1,
+    "pos": [
+     7.8637,
+     4.5702,
+     5.1161
+    ],
+    "target": [
+     2.2899,
+     -0.0877,
+     5.0031
+    ],
+    "fov": 0.7854
+   }
+  ],
+  "result_sha256": "288940e817400ac7085046edcaee8eedf4e58c5df0647f5e9de2063562ce2f92",
+  "base_winner": true
+ },
+ "creature/carrionbird/carrionbird.m2": {
+  "source": "patch-hd-creatures-mounts",
+  "note": "I-490 portrait camera: auto framing (zep model portrait-fix, ratio 1.6, y 0.2, min share 0.3).",
+  "base_sha256": "a856ecc82f77caa56b49eb1e04fe93132bce03d606ec811c5169c9d5cd566d00",
+  "ops": [
+   {
+    "op": "m2.camera.set",
+    "index": 0,
+    "pos": [
+     2.2186,
+     1.1085,
+     2.6322
+    ],
+    "target": [
+     0.7961,
+     0.0112,
+     2.3239
+    ],
+    "fov": 0.7
+   }
+  ],
+  "result_sha256": "7ebd66bcc9a86ab34dc3adcc2be055e28da460c30597095fdbd89f24d6af327f",
+  "base_winner": true
+ },
+ "creature/protodragonfire_boss/protodragonfire_boss.m2": {
+  "source": "retail",
+  "note": "I-490 portrait camera: auto framing (zep model portrait-fix, ratio 1.6, y 0.2, min share 0.3).",
+  "base_sha256": "b02bcbe65e76b0e283ba1ea4540534b9f54f57ff6585a64f101fd623a28f1939",
+  "ops": [
+   {
+    "op": "m2.camera.set",
+    "index": 0,
+    "pos": [
+     14.6109,
+     7.2005,
+     3.4431
+    ],
+    "target": [
+     3.077,
+     0.0263,
+     3.0634
+    ],
+    "fov": 0.7854
+   }
+  ],
+  "result_sha256": "bd590901c45070ae0fd69d477d4354f0f4a0c5a170d28d40f2d39e9794d65c44",
+  "base_winner": true
+ },
+ "creature/protodragonice/protodragonice.m2": {
+  "source": "retail",
+  "note": "I-490 portrait camera: auto framing (zep model portrait-fix, ratio 1.6, y 0.2, min share 0.3).",
+  "base_sha256": "b922a45e75200ecbab6649990dd4779385e76b5408ceb9291ca834102399d576",
+  "ops": [
+   {
+    "op": "m2.camera.set",
+    "index": 0,
+    "pos": [
+     12.4479,
+     5.8155,
+     3.0219
+    ],
+    "target": [
+     3.1409,
+     0.0264,
+     2.7155
+    ],
+    "fov": 0.7854
+   }
+  ],
+  "result_sha256": "bcf52c1494c9f4e7ce3a2f0df194010065ea365b253edee209421aa711dd65cb",
+  "base_winner": true
+ },
+ "creature/felbeastshadowmoon/felbeastshadowmoon.m2": {
+  "source": "retail",
+  "note": "I-490 portrait camera: auto framing (zep model portrait-fix, ratio 1.6, y 0.2, min share 0.0, head front 0.18).",
+  "base_sha256": "b41a5d3675ce8c1546debb74122b988cdb3301a42ccf769d292278b4ed018857",
+  "ops": [
+   {
+    "op": "m2.camera.set",
+    "index": 0,
+    "pos": [
+     7.7523,
+     0.1473,
+     3.2332
+    ],
+    "target": [
+     2.4044,
+     0.1473,
+     2.2902
+    ],
+    "fov": 0.7854
+   }
+  ],
+  "result_sha256": "d2d33642a92d323995341755a0746a17f2049dc897301e1fab939d3b848a6440",
+  "base_winner": true
+ },
+ "creature/minespider/minespiderboss.m2": {
+  "source": "patch-hd-creatures-mounts",
+  "note": "I-490 portrait camera: auto framing (zep model portrait-fix, ratio 1.6, y 0.2, min share 0.0, head front 0.18).",
+  "base_sha256": "dd0c45e83d513a018f63ef384129ab181b5e34d913fcda938703488f44c87aeb",
+  "ops": [
+   {
+    "op": "m2.camera.set",
+    "index": 0,
+    "pos": [
+     9.1864,
+     3.467,
+     2.6822
+    ],
+    "target": [
+     2.5137,
+     -0.0539,
+     0.5374
+    ],
+    "fov": 0.7
+   }
+  ],
+  "result_sha256": "6db592ca0f87a9b883ed79b7c628da424e331614b8afb1f02aa2a5289687c929",
+  "base_winner": true
+ },
+ "creature/rat/rat.m2": {
+  "source": "patch-hd-creatures-mounts",
+  "note": "I-490 portrait camera: auto framing (zep model portrait-fix, ratio 1.6, y 0.2, min share 0.0, head front 0.18).",
+  "base_sha256": "be3424b6e492fb35dfb88533fe743ed8b32ffef00f9ebe996a6717361109692d",
+  "ops": [
+   {
+    "op": "m2.camera.set",
+    "index": 0,
+    "pos": [
+     0.7993,
+     0.967,
+     0.3187
+    ],
+    "target": [
+     0.1534,
+     0.0062,
+     0.2036
+    ],
+    "fov": 0.7
+   }
+  ],
+  "result_sha256": "d8db32e59418f5db164776a22bd3f4fb6d0f4bf25263a3f1b6aefecef4c6faf6",
   "base_winner": true
  }
 }

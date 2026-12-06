@@ -115,7 +115,11 @@ def decode(data: bytes, vertices: Optional[List[Tuple[float, float, float]]] = N
                 tgt = struct.unpack_from('<3f', d, c + 64)
                 fov = _track_first_float(d, c + 96) or DEFAULT_FOV
             mf.cameras.append(Camera(i, t, fov, near, far, pos, tgt))
-        if n_lk:
+        if n_cam and mf.cameras[0].type == 0:
+            # the x64 client (patch 0136) looks through SLOT 0 when it is a portrait camera, and only follows the
+            # lookup when slot 0 is another type: ghost.m2 has two type-0 cameras, lookup -> 1, client -> 0
+            mf.portrait_index = 0
+        elif n_lk:
             idx = struct.unpack_from('<h', d, o_lk)[0]
             if 0 <= idx < n_cam:
                 mf.portrait_index = idx
@@ -294,7 +298,7 @@ def _cq(v: int) -> float:
     return (v + 32768 if v < 0 else v - 32767) / 32767.0
 
 
-def stand_pose(data: bytes, anim_loader=None, t: float = 0.0) -> Pose:
+def stand_pose(data: bytes, anim_loader=None, t: float = 0.0, variation: int = 0) -> Pose:
     """The mesh skinned with frame 0 of Stand, plus the head subtree's centre and size.
 
     anim_loader(anim_id, variation) -> bytes of the external .anim file (None when absent): v264 keeps a
@@ -309,7 +313,7 @@ def stand_pose(data: bytes, anim_loader=None, t: float = 0.0) -> Pose:
     seq, ext = None, None
     for i in range(ns):
         sid, var = struct.unpack_from('<HH', d, os_ + SEQ_STRIDE * i)
-        if sid == 0:
+        if sid == 0 and var == variation:
             seq = i
             flags = struct.unpack_from('<I', d, os_ + SEQ_STRIDE * i + 12)[0]
             if not flags & 0x20:
@@ -614,10 +618,25 @@ def skin_triangles(skin: bytes) -> List[Tuple[int, int, int]]:
     return [(idx[t[i]], idx[t[i + 1]], idx[t[i + 2]]) for i in range(0, nt - 2, 3)]
 
 
-def stand_pose_range(data: bytes, anim_loader=None, samples: int = 6) -> Pose:
+def stand_pose_range(data: bytes, anim_loader=None, samples: int = 6, head_fn=None) -> Pose:
     """Pose at frame 0 of Stand, with the head centre and size taken over the whole loop (`samples` evenly
     spaced times): portraits play Stand, so a framing must hold while the head bobs and leans."""
-    poses = [stand_pose(data, anim_loader, k / samples) for k in range(samples)]
+    # every Stand variation: the client picks them at random by frequency (the rat's second Stand sniffs
+    # upright, the fire proto-dragon boss swings its head down), so a frame must hold through all of them
+    d = _body(data)
+    ns, os_ = struct.unpack_from('<II', d, 0x1C)
+    # weighted by frequency (int16 @16): a rare fidget (the rat's 13% sniff walks off) would shrink the
+    # frame to a speck for the 87% of the time the main Stand plays; variations at 25%+ count
+    freq = {}
+    for i in range(ns):
+        sid, var = struct.unpack_from('<HH', d, os_ + SEQ_STRIDE * i)
+        if sid == 0:
+            freq[var] = max(0, struct.unpack_from('<h', d, os_ + SEQ_STRIDE * i + 16)[0])
+    tot = sum(freq.values())
+    vars_ = sorted(v for v, f in freq.items() if tot and f >= 0.25 * tot) or [min(freq) if freq else 0]
+    poses = [stand_pose(data, anim_loader, k / samples, v) for v in vars_ for k in range(samples)]
+    if head_fn:                 # another head finder (front_head), run on every sampled pose
+        poses = [head_fn(p) for p in poses]
     base = poses[0]
     heads = [p for p in poses if p.head_center is not None]
     if not heads:
@@ -628,3 +647,31 @@ def stand_pose_range(data: bytes, anim_loader=None, samples: int = 6) -> Pose:
     base.head_size = max(max(b - a for a, b in zip(lo, hi)) * 0.85, max(p.head_size for p in heads))
     base.note = '; '.join(sorted(set(p.note for p in poses if p.note)))
     return base
+
+
+def front_head(pose: Pose, share: float = 0.18) -> Pose:
+    """Head = the front tip of the mesh (models face +X): the vertices in the front `share` of the body length,
+    as a 10-90 percentile box x1.25. For beasts whose head bone is missing or sits on the body (rat: none,
+    mine spider: body centre, undead warhorse: chest, void terror / fel beast: none)."""
+    if not pose.verts:
+        return pose
+    # legs splay sideways (the mine spider's reach past its fangs): only the centreline counts as head
+    ys = [v[1] for v in pose.verts]
+    ymid = percentile(ys, 0.5)
+    half = 0.2 * (percentile(ys, 0.98) - percentile(ys, 0.02))
+    mid = [v for v in pose.verts if abs(v[1] - ymid) <= half]
+    xs = [v[0] for v in mid]
+    if not xs:
+        return pose
+    x0, x1 = min(xs), max(xs)
+    pts = [v for v in mid if v[0] >= x1 - share * (x1 - x0)]
+    if len(pts) < 8:
+        return pose
+    lo = [percentile([p[k] for p in pts], 0.10) for k in range(3)]
+    hi = [percentile([p[k] for p in pts], 0.90) for k in range(3)]
+    pose.head_center = tuple((a + b) / 2 for a, b in zip(lo, hi))
+    pose.head_size = max(b - a for a, b in zip(lo, hi)) * 1.25
+    pose.head_points = len(pts)
+    pose.note = f'front head ({len(pts)} verts, front {share:.2f})'
+    return pose
+

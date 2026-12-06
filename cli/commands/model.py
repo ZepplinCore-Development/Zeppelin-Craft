@@ -1480,10 +1480,16 @@ PORTRAIT_FIX_MARK = 'I-490 portrait camera'
 @click.option('--out', 'out_dir', type=click.Path(file_okay=False), default=None,
               help='Write the fixed .m2 files here at their client paths (portrait-sheet --overlay tests them)')
 @click.option('--skip', multiple=True, help='Leave these model paths out (substring, repeatable)')
+@click.option('--head', 'head_mode', type=click.Choice(['bone', 'front']), default='bone', show_default=True,
+              help='bone: key bone 6 / attachment 11. front: the front tip of the mesh (beasts whose head bone '
+                   'is missing or on the body: rat, mine spider, warhorse, void terror)')
+@click.option('--front-share', type=float, default=0.18, show_default=True,
+              help='--head front: share of the body length counted as head')
 @click.option('--min-share', type=float, default=0.3, show_default=True,
               help='Smallest frame height as a share of the model height (a small head on big shoulders)')
 @click.option('--write', is_flag=True, help='Record the fixes in zep-hd-curated/curate_transforms.json')
-def model_portrait_fix(sheet_dir, only, ratio, y_pos, preview_png, out_dir, skip, min_share, write):
+def model_portrait_fix(sheet_dir, only, ratio, y_pos, preview_png, out_dir, skip, head_mode, front_share, min_share,
+                       write):
     """I-490: aim portrait cameras at the head, head and shoulders, in the Stand pose.
 
     For each model, from the file the client loads:
@@ -1559,7 +1565,8 @@ def model_portrait_fix(sheet_dir, only, ratio, y_pos, preview_png, out_dir, skip
         if cam is None or mf.version != 264:
             click.echo(f'  {p}: {"no portrait camera" if cam is None else f"v{mf.version}"}, skipped')
             continue
-        pose = pc.stand_pose_range(data, lambda a, b: read(re.sub(r'\.m2$', f'{a:04d}-{b:02d}.anim', p)))
+        pose = pc.stand_pose_range(data, lambda a, b: read(re.sub(r'\.m2$', f'{a:04d}-{b:02d}.anim', p)),
+                                   head_fn=(lambda q: pc.front_head(q, front_share)) if head_mode == 'front' else None)
         a = pc.auto_portrait(cam, pose, ratio, y_pos, min_share=min_share)
         if a:
             method, (pos, tgt, fov, view) = 'auto', a
@@ -1637,9 +1644,12 @@ def model_portrait_fix(sheet_dir, only, ratio, y_pos, preview_png, out_dir, skip
                 except (OSError, ValueError, KeyError):
                     pass
                 lst.append(rec)
-            rec['ops'] = [o for o in rec.get('ops', []) if o.get('op') != 'm2.camera.set'] + [r['op']]
+            rec['ops'] = [o for o in rec.get('ops', []) if not (o.get('op') == 'm2.camera.set' and
+                                                              o.get('index') == r['op']['index'])] + [r['op']]
+            # only the same camera's op is replaced: the fixed bytes were made from today's winner, which
+            # carries the recipe's other ops (ghost.m2: camera 1 from the first pass, camera 0 now)
             note = (f"{PORTRAIT_FIX_MARK}: {r['method']} framing (zep model portrait-fix, ratio {ratio}, y {y_pos}, "
-                    f"min share {min_share})")
+                    f"min share {min_share}{', head front ' + str(front_share) if head_mode == 'front' else ''})")
             rec['note'] = (re.sub(r'(\S*, y [-\d.]+(, min share [\d.]+)?\)\.\s*)?' + re.escape(PORTRAIT_FIX_MARK) +
                                   r'.*?\)\.\s*', '', rec.get('note') or '').strip()
                            + (' ' if rec.get('note') else '') + note + '.').strip()

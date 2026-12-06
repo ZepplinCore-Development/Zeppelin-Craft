@@ -2,7 +2,7 @@
 "meta":{
 "layers":true,
 "files":108264,
-"generated":"2026-12-06T12:52:23Z"
+"generated":"2026-12-06T14:10:51Z"
 },
 "files":{
 "ALLTEXTES.BLP":[
@@ -50942,8 +50942,8 @@
 "821ff4b3648580d55bae498d91e37e90db4d4217"
 ],
 "CREATURE/ANCIENTOFWAR2DISEASED/ANCIENTOFWAR2DISEASED.M2":[
-"retail-retroport",
-"4f27ee627ca4a61472832f5feab6ac643412aeea"
+"retail-retroport+fixed",
+"a6bd0015db4dee212df53fa1520268095ce9362b"
 ],
 "CREATURE/ANCIENTOFWAR2DISEASED/ANCIENTOFWAR2DISEASED00.SKIN":[
 "retail-retroport",
@@ -55726,8 +55726,8 @@
 "2c393a71d70a4718d3d085b9f8faea24864737f9"
 ],
 "CREATURE/CARRIONBIRD/CARRIONBIRD.M2":[
-"patch-hd-creatures-mounts",
-"99c9e9cc3b832e77eafb20555cd6515a99c61ae5"
+"patch-hd-creatures-mounts+fixed",
+"17e7631cf32a1cfbd9eaefdaba16cde34d74769d"
 ],
 "CREATURE/CARRIONBIRD/CARRIONBIRD00.SKIN":[
 "patch-hd-creatures-mounts",
@@ -67438,8 +67438,8 @@
 "9e5154a9fc91df1b5c3d1c6a5954fd84aec652be"
 ],
 "CREATURE/FELBEASTSHADOWMOON/FELBEASTSHADOWMOON.M2":[
-"retail",
-"3b1ec7c89272335cd39fa8f10b0f5215a896b727"
+"retail+fixed",
+"59011d3b8dc507e465049c61ddf1f33c6c9d837b"
 ],
 "CREATURE/FELBEASTSHADOWMOON/FELBEASTSHADOWMOON00.SKIN":[
 "retail",
@@ -71739,7 +71739,7 @@
 ],
 "CREATURE/GHOST/GHOST.M2":[
 "patch-hd-creatures-mounts+fixed",
-"2d45b355ae09758aafa7c5c51aedd24369e3e96e"
+"8e8c05d43a655a7a34ffb2f1a3e4d56a4e9adb5f"
 ],
 "CREATURE/GHOST/GHOST00.SKIN":[
 "patch-hd-creatures-mounts",
@@ -85574,8 +85574,8 @@
 "c5d967d571509a28c5ee513dd5d4e23bcdc5a726"
 ],
 "CREATURE/MINESPIDER/MINESPIDERBOSS.M2":[
-"patch-hd-creatures-mounts",
-"3e894265d7770017610308bfa4877589c6adb067"
+"patch-hd-creatures-mounts+fixed",
+"9cf2b4d33dc06898feefe0c12685512b12ed8a73"
 ],
 "CREATURE/MINESPIDER/MINESPIDERBOSS00.SKIN":[
 "patch-hd-creatures-mounts",
@@ -92106,8 +92106,8 @@
 "5dec15afabf034248d123673d69a33fd82e15c52"
 ],
 "CREATURE/PROTODRAGONFIRE_BOSS/PROTODRAGONFIRE_BOSS.M2":[
-"retail",
-"b0c0ea3e144df5470bf4ad416a6cb9c3922d1ffb"
+"retail+fixed",
+"11abae2be7af86558a9019460a72546ecf8077dd"
 ],
 "CREATURE/PROTODRAGONFIRE_BOSS/PROTODRAGONFIRE_BOSS00.SKIN":[
 "retail",
@@ -92174,8 +92174,8 @@
 "bf89a2c54d5621216357cee0baef998ebbfc0ada"
 ],
 "CREATURE/PROTODRAGONICE/PROTODRAGONICE.M2":[
-"retail",
-"4f64b525782f0ba9d1991c568b504aeee99144e6"
+"retail+fixed",
+"925f808910981b99073d3726f7f590c8033b07cc"
 ],
 "CREATURE/PROTODRAGONICE/PROTODRAGONICE00.SKIN":[
 "retail",
@@ -93558,8 +93558,8 @@
 "afd47f76695a7f55bab473ab1498c748b458bfbb"
 ],
 "CREATURE/RAT/RAT.M2":[
-"patch-hd-creatures-mounts",
-"a314323222d95b54602ea8f3a3203b5e80296893"
+"patch-hd-creatures-mounts+fixed",
+"cdef80afca09e9443f39cb7adca87f49a4732e5a"
 ],
 "CREATURE/RAT/RAT00.SKIN":[
 "patch-hd-creatures-mounts",
