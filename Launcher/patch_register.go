@@ -78,6 +78,14 @@ func (c *PatchRegisterClient) Fetch() bool {
 		logError(fmt.Sprintf("Failed to parse patch register: %v", err))
 		return false
 	}
+	if devChannel() { // F-241: a DEV fetch failure fails the whole fetch, so a test host never runs release-only by accident
+		dev, err := fetchDevRegister()
+		if err != nil {
+			logError(fmt.Sprintf("Failed to fetch DEV register: %v", err))
+			return false
+		}
+		applyDevOverlay(&reg, dev)
+	}
 
 	c.mu.Lock()
 	c.Register = reg

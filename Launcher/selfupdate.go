@@ -118,7 +118,7 @@ func selfUpdate(rel *LauncherRelease, status func(string)) {
 	}
 
 	status(fmt.Sprintf("Updating launcher to v%s...", rel.Version))
-	logInfo(fmt.Sprintf("Launcher update: v%s -> v%s from %s", AppVersion, rel.Version, LauncherURL+a.File))
+	logInfo(fmt.Sprintf("Launcher update: v%s -> v%s from %s", AppVersion, rel.Version, launcherURL()+a.File))
 	// The attempt is recorded only once the new binary is installed (3.3.2). Recording it up front made a
 	// single failed download (slow link, dropped connection) skip that release for good, leaving the
 	// player on the old launcher.
@@ -131,7 +131,7 @@ func selfUpdate(rel *LauncherRelease, status func(string)) {
 	}
 
 	client := &http.Client{Timeout: 60 * time.Minute} // ~35 MB; a slow remote link needs far more than 10 min
-	resp, err := client.Get(LauncherURL + a.File)
+	resp, err := client.Get(launcherURL() + a.File)
 	if err != nil {
 		fail("download", err)
 		return
@@ -177,6 +177,13 @@ func selfUpdate(rel *LauncherRelease, status func(string)) {
 	os.MkdirAll(filepath.Dir(updateAttemptFile()), 0755)
 	os.WriteFile(updateAttemptFile(), []byte(rel.Version), 0644) // loop guard: see updateAttemptFile
 
+	if headless && runtime.GOOS != "windows" { // F-241: keep the PID, so the caller waits for the synced result
+		logInfo(fmt.Sprintf("Launcher update: v%s installed, re-executing", rel.Version))
+		if err := reexecSelf(self); err != nil {
+			logError(fmt.Sprintf("Launcher update: re-exec v%s: %v", rel.Version, err))
+		}
+		return
+	}
 	cmd := exec.Command(self, os.Args[1:]...)
 	cmd.Dir = filepath.Dir(self)
 	if err := cmd.Start(); err != nil {

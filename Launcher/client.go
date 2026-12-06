@@ -66,6 +66,13 @@ func appBinarySubdir(filename string) (string, bool) {
 
 // downloadBaseURL is the server folder a file is served from.
 func downloadBaseURL(filename string) string {
+	if devChannel() && isDevServed(filename) { // F-241
+		return devURL(releaseBaseURL(filename))
+	}
+	return releaseBaseURL(filename)
+}
+
+func releaseBaseURL(filename string) string {
 	if isClientBinary(filename) {
 		return EXE64DownloadURL
 	}

@@ -1,6 +1,7 @@
 package main
 
 import (
+	"flag"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -24,9 +25,26 @@ func main() {
 		}
 	}()
 
-	logInfo(fmt.Sprintf("Zeppelin Launcher v%s starting", AppVersion))
+	// F-241: test-host flags. Players start the launcher with no arguments.
+	flag.BoolVar(&headless, "headless", false, "no window: sync every patch, write realmlist, exit (0 ok, 1 failed, 2 no register)")
+	flag.StringVar(&channel, "channel", "", "update channel: empty = release, \"dev\" = release + the DEV/ overlay (test hosts)")
+	baseURL := flag.String("base-url", "", "patch server, e.g. http://192.168.0.55:8111/ (also sets the realmlist host)")
+	flag.Parse()
+	if *baseURL != "" {
+		setBaseURL(*baseURL)
+	}
+	if channel != "" && channel != ChannelDev {
+		fmt.Fprintf(os.Stderr, "unknown --channel %q (only \"dev\")\n", channel)
+		os.Exit(2)
+	}
+
+	logInfo(fmt.Sprintf("Zeppelin Launcher v%s starting (server %s, channel %q)", AppVersion, BaseURL, channel))
 	captureCrashOutput()
 	cleanupSelfUpdate() // F-224: the previous binary a self-update left behind
+
+	if headless {
+		exitHeadless(NewLauncherEngine())
+	}
 
 	a := app.New()
 	a.Settings().SetTheme(&zeppelinTheme{})

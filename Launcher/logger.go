@@ -40,6 +40,13 @@ func logWarning(msg string) { logMessage("WARNING", msg) }
 
 var loggedOnce sync.Map
 
+// logInfoOnce logs msg the first time key is seen this session.
+func logInfoOnce(key, msg string) {
+	if _, seen := loggedOnce.LoadOrStore(key, true); !seen {
+		logInfo(msg)
+	}
+}
+
 // logWarningOnce logs msg the first time key is seen this session (a check that repeats every poll).
 func logWarningOnce(key, msg string) {
 	if _, seen := loggedOnce.LoadOrStore(key, true); !seen {
