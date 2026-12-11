@@ -1,0 +1,27 @@
+From 884131b0bac92ebb65fc49ccf135f589c7fb8e1d Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Fri, 11 Dec 2026 23:55:13 +0000
+Subject: [PATCH] feat: hdFogBanks on by default (ACI-475)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJQxhNtG1Pn84Mf8rpy
+---
+ Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanFog.cpp | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanFog.cpp b/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanFog.cpp
+index 84d36693..d3097630 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanFog.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanFog.cpp
+@@ -872,7 +872,7 @@ bool Init() {
+     grid=Var("hdFogGrid","HD (Vulkan): 1 = the fog on a 3D grid (cells of 8 screen pixels at 1080p, steadied over frames; its cost does not follow the screen size), 0 = marched per pixel (hdFogResolution)","1"); // Zeppelin I-475: on by default (user, 2026-12-11)
+     gridSlices=Var("hdFogGridSlices","HD (Vulkan): depth slices of the fog grid, 64 / 96 / 128","128");
+     gridLamps=Var("hdFogLamps","HD (Vulkan): 0..4, how brightly lamps, fires and braziers light the fog around them (Fog Grid only; 0 = off, 1 = as their light)","1");
+-    gridBanks=Var("hdFogBanks","HD (Vulkan): 0..4, Lumenveil's fog banks over lakes, the sea and damp ground at dawn, dusk and night (Fog Grid only; 0 = off, 1 = Lumenveil's)","0");
++    gridBanks=Var("hdFogBanks","HD (Vulkan): 0..4, Lumenveil's fog banks over lakes, the sea and damp ground at dawn, dusk and night (Fog Grid only; 0 = off, 1 = Lumenveil's)","1"); // Zeppelin I-475: on by default (user, 2026-12-12)
+     gridHidden=Var("hdFogGridHidden","HD (Vulkan): 1 = the fog grid skips the cells behind every pixel of their column, 0 = fills them all","1");
+     resolution=Var("hdFogResolution","HD (Vulkan): fog resolution, 0 full / 1 half (default) / 2 quarter of the screen; the light shafts stay full","1"); // Zeppelin F-223A
+     debug=Var("hdFogDebug","HD: 1 distance, 2 depth, 3 fog alone, 4 sun shadows","0",0);info=Var("hdFogInfo","HD: fog status","off",0x80);
+-- 
+2.34.1
+
