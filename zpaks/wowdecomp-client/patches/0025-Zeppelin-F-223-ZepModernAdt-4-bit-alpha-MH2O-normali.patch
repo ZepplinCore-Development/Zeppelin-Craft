@@ -22,7 +22,7 @@ Claude-Session: https://claude.ai/code/session_01ByrZ7GxoHC9wfGdkRwtqCX
 
 diff --git a/Extensions/ZepModernAdt/src/LiquidRemapData.inc b/Extensions/ZepModernAdt/src/LiquidRemapData.inc
 new file mode 100644
-index 0000000..6d9cb6c
+index 00000000..6d9cb6cc
 --- /dev/null
 +++ b/Extensions/ZepModernAdt/src/LiquidRemapData.inc
 @@ -0,0 +1,427 @@
@@ -454,7 +454,7 @@ index 0000000..6d9cb6c
 +    {926,3}, {927,0}, {928,0}, {929,3}, {931,3}, {936,3}, {940,3}, {944,3},
 +};
 diff --git a/Extensions/ZepModernAdt/src/ZepModernAdt.cpp b/Extensions/ZepModernAdt/src/ZepModernAdt.cpp
-index 7b24980..e61f811 100644
+index 7b249807..e61f811e 100644
 --- a/Extensions/ZepModernAdt/src/ZepModernAdt.cpp
 +++ b/Extensions/ZepModernAdt/src/ZepModernAdt.cpp
 @@ -11,19 +11,35 @@

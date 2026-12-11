@@ -35,7 +35,7 @@ Subject: [PATCH] feat(hook): adding hooks for custom opcode, xml nodes, unit
  create mode 100644 WoW/Source/Extension/ScriptDefines/UnitScript.h
 
 diff --git a/Engine/Source/FrameXML/CMakeLists.txt b/Engine/Source/FrameXML/CMakeLists.txt
-index b769cee..ff76ed9 100644
+index b769ceef..ff76ed97 100644
 --- a/Engine/Source/FrameXML/CMakeLists.txt
 +++ b/Engine/Source/FrameXML/CMakeLists.txt
 @@ -12,4 +12,5 @@ target_include_directories(FrameXML
@@ -45,7 +45,7 @@ index b769cee..ff76ed9 100644
 +        Extension
  )
 diff --git a/Engine/Source/FrameXML/FrameXML.cpp b/Engine/Source/FrameXML/FrameXML.cpp
-index 7bf0813..14228d7 100644
+index 7bf08135..14228d75 100644
 --- a/Engine/Source/FrameXML/FrameXML.cpp
 +++ b/Engine/Source/FrameXML/FrameXML.cpp
 @@ -26,6 +26,7 @@
@@ -77,7 +77,7 @@ index 7bf0813..14228d7 100644
  }
  
 diff --git a/Extensions/HelloWorld/src/HelloWorld.cpp b/Extensions/HelloWorld/src/HelloWorld.cpp
-index 545ae1b..1aa6f55 100644
+index 545ae1b9..1aa6f550 100644
 --- a/Extensions/HelloWorld/src/HelloWorld.cpp
 +++ b/Extensions/HelloWorld/src/HelloWorld.cpp
 @@ -1,8 +1,9 @@
@@ -117,7 +117,7 @@ index 545ae1b..1aa6f55 100644
      AddHelloWorldWorldScripts();
  }
 diff --git a/Extensions/HelloWorld/src/HelloWorldLua.cpp b/Extensions/HelloWorld/src/HelloWorldLua.cpp
-index 6fd8d58..a66aa87 100644
+index 6fd8d587..a66aa87b 100644
 --- a/Extensions/HelloWorld/src/HelloWorldLua.cpp
 +++ b/Extensions/HelloWorld/src/HelloWorldLua.cpp
 @@ -3,20 +3,21 @@
@@ -189,7 +189,7 @@ index 6fd8d58..a66aa87 100644
      new HelloWorldLuaScript();
  }
 diff --git a/Extensions/HelloWorld/src/HelloWorldNet.cpp b/Extensions/HelloWorld/src/HelloWorldNet.cpp
-index f353a8b..aed5723 100644
+index f353a8b2..aed5723f 100644
 --- a/Extensions/HelloWorld/src/HelloWorldNet.cpp
 +++ b/Extensions/HelloWorld/src/HelloWorldNet.cpp
 @@ -1,8 +1,50 @@
@@ -253,7 +253,7 @@ index f353a8b..aed5723 100644
  }
 diff --git a/Extensions/HelloWorld/src/HelloWorldUI.cpp b/Extensions/HelloWorld/src/HelloWorldUI.cpp
 new file mode 100644
-index 0000000..a0b4c5d
+index 00000000..a0b4c5d6
 --- /dev/null
 +++ b/Extensions/HelloWorld/src/HelloWorldUI.cpp
 @@ -0,0 +1,97 @@
@@ -356,7 +356,7 @@ index 0000000..a0b4c5d
 +}
 diff --git a/Extensions/HelloWorld/src/HelloWorldUnit.cpp b/Extensions/HelloWorld/src/HelloWorldUnit.cpp
 new file mode 100644
-index 0000000..861a09b
+index 00000000..861a09b3
 --- /dev/null
 +++ b/Extensions/HelloWorld/src/HelloWorldUnit.cpp
 @@ -0,0 +1,59 @@
@@ -420,7 +420,7 @@ index 0000000..861a09b
 +    new HelloWorldUnitScript();
 +}
 diff --git a/WoW/Source/Client.cpp b/WoW/Source/Client.cpp
-index a2a968d..c41c256 100644
+index a2a968df..c41c2569 100644
 --- a/WoW/Source/Client.cpp
 +++ b/WoW/Source/Client.cpp
 @@ -1021,6 +1021,10 @@ static void InitializeClient() {
@@ -435,7 +435,7 @@ index a2a968d..c41c256 100644
      ScriptEventsInitialize();
      SpecialUnitEffectsInitialize();
 diff --git a/WoW/Source/Extension/ExtensionMgr.cpp b/WoW/Source/Extension/ExtensionMgr.cpp
-index b129826..950e81d 100644
+index b1298268..950e81db 100644
 --- a/WoW/Source/Extension/ExtensionMgr.cpp
 +++ b/WoW/Source/Extension/ExtensionMgr.cpp
 @@ -73,9 +73,15 @@ void ExtensionMgr::Unload() {
@@ -455,7 +455,7 @@ index b129826..950e81d 100644
  
      if (s_log) {
 diff --git a/WoW/Source/Extension/ExtensionMgr.h b/WoW/Source/Extension/ExtensionMgr.h
-index 3ea0202..9d3ab21 100644
+index 3ea0202f..9d3ab219 100644
 --- a/WoW/Source/Extension/ExtensionMgr.h
 +++ b/WoW/Source/Extension/ExtensionMgr.h
 @@ -5,25 +5,30 @@
@@ -590,7 +590,7 @@ index 3ea0202..9d3ab21 100644
  };
  
 diff --git a/WoW/Source/Extension/ScriptDefines/AllScriptsObjects.h b/WoW/Source/Extension/ScriptDefines/AllScriptsObjects.h
-index af31741..7d6aab1 100644
+index af31741d..7d6aab16 100644
 --- a/WoW/Source/Extension/ScriptDefines/AllScriptsObjects.h
 +++ b/WoW/Source/Extension/ScriptDefines/AllScriptsObjects.h
 @@ -13,6 +13,8 @@
@@ -603,7 +603,7 @@ index af31741..7d6aab1 100644
  
  #endif
 diff --git a/WoW/Source/Extension/ScriptDefines/LuaScript.cpp b/WoW/Source/Extension/ScriptDefines/LuaScript.cpp
-index d7cb003..5abd0db 100644
+index d7cb0036..5abd0db5 100644
 --- a/WoW/Source/Extension/ScriptDefines/LuaScript.cpp
 +++ b/WoW/Source/Extension/ScriptDefines/LuaScript.cpp
 @@ -5,12 +5,84 @@
@@ -763,7 +763,7 @@ index d7cb003..5abd0db 100644
  
  LuaScript::LuaScript(const char* name) : ScriptObject(name) {
 diff --git a/WoW/Source/Extension/ScriptDefines/LuaScript.h b/WoW/Source/Extension/ScriptDefines/LuaScript.h
-index 7841be4..df87f2f 100644
+index 7841be47..df87f2f7 100644
 --- a/WoW/Source/Extension/ScriptDefines/LuaScript.h
 +++ b/WoW/Source/Extension/ScriptDefines/LuaScript.h
 @@ -5,6 +5,7 @@
@@ -804,7 +804,7 @@ index 7841be4..df87f2f 100644
      protected:
      explicit LuaScript(const char* name);
 diff --git a/WoW/Source/Extension/ScriptDefines/NetScript.cpp b/WoW/Source/Extension/ScriptDefines/NetScript.cpp
-index be02fa8..fe5d0a6 100644
+index be02fa8a..fe5d0a61 100644
 --- a/WoW/Source/Extension/ScriptDefines/NetScript.cpp
 +++ b/WoW/Source/Extension/ScriptDefines/NetScript.cpp
 @@ -1,7 +1,112 @@
@@ -921,7 +921,7 @@ index be02fa8..fe5d0a6 100644
  void ExtensionMgr::OnConnected(NetClient* client) {
      CALL_HOOKS(NetScript, script->OnConnected(*client));
 diff --git a/WoW/Source/Extension/ScriptDefines/NetScript.h b/WoW/Source/Extension/ScriptDefines/NetScript.h
-index aedbf3d..1467e9d 100644
+index aedbf3dd..1467e9dd 100644
 --- a/WoW/Source/Extension/ScriptDefines/NetScript.h
 +++ b/WoW/Source/Extension/ScriptDefines/NetScript.h
 @@ -8,6 +8,12 @@
@@ -939,7 +939,7 @@ index aedbf3d..1467e9d 100644
  // the core restores the stream's read cursor after each hook so the engine's own handler sees
 diff --git a/WoW/Source/Extension/ScriptDefines/UIScript.cpp b/WoW/Source/Extension/ScriptDefines/UIScript.cpp
 new file mode 100644
-index 0000000..4ad52e1
+index 00000000..4ad52e14
 --- /dev/null
 +++ b/WoW/Source/Extension/ScriptDefines/UIScript.cpp
 @@ -0,0 +1,73 @@
@@ -1018,7 +1018,7 @@ index 0000000..4ad52e1
 +}
 diff --git a/WoW/Source/Extension/ScriptDefines/UIScript.h b/WoW/Source/Extension/ScriptDefines/UIScript.h
 new file mode 100644
-index 0000000..0f46390
+index 00000000..0f463909
 --- /dev/null
 +++ b/WoW/Source/Extension/ScriptDefines/UIScript.h
 @@ -0,0 +1,50 @@
@@ -1074,7 +1074,7 @@ index 0000000..0f46390
 +#endif
 diff --git a/WoW/Source/Extension/ScriptDefines/UnitScript.cpp b/WoW/Source/Extension/ScriptDefines/UnitScript.cpp
 new file mode 100644
-index 0000000..001e508
+index 00000000..001e5089
 --- /dev/null
 +++ b/WoW/Source/Extension/ScriptDefines/UnitScript.cpp
 @@ -0,0 +1,28 @@
@@ -1108,7 +1108,7 @@ index 0000000..001e508
 +}
 diff --git a/WoW/Source/Extension/ScriptDefines/UnitScript.h b/WoW/Source/Extension/ScriptDefines/UnitScript.h
 new file mode 100644
-index 0000000..8e6462d
+index 00000000..8e6462d0
 --- /dev/null
 +++ b/WoW/Source/Extension/ScriptDefines/UnitScript.h
 @@ -0,0 +1,45 @@
@@ -1158,7 +1158,7 @@ index 0000000..8e6462d
 +
 +#endif
 diff --git a/WoW/Source/Net/NetClient/NetClient.cpp b/WoW/Source/Net/NetClient/NetClient.cpp
-index eaf68ee..3305f9f 100644
+index eaf68eeb..3305f9ff 100644
 --- a/WoW/Source/Net/NetClient/NetClient.cpp
 +++ b/WoW/Source/Net/NetClient/NetClient.cpp
 @@ -291,6 +291,14 @@ int32_t NetClient::ProcessMessage(uint32_t timeReceived, CDataStore* msg, int32_
@@ -1177,7 +1177,7 @@ index eaf68ee..3305f9f 100644
  
      return 0;
 diff --git a/WoW/Source/Object/CMakeLists.txt b/WoW/Source/Object/CMakeLists.txt
-index 7051128..34a1a32 100644
+index 7051128a..34a1a320 100644
 --- a/WoW/Source/Object/CMakeLists.txt
 +++ b/WoW/Source/Object/CMakeLists.txt
 @@ -8,3 +8,8 @@ target_include_directories(Object
@@ -1190,7 +1190,7 @@ index 7051128..34a1a32 100644
 +        Extension
 +)
 diff --git a/WoW/Source/Object/ObjectClient/Unit_C.cpp b/WoW/Source/Object/ObjectClient/Unit_C.cpp
-index 5808b79..ac8685b 100644
+index 5808b797..ac8685bf 100644
 --- a/WoW/Source/Object/ObjectClient/Unit_C.cpp
 +++ b/WoW/Source/Object/ObjectClient/Unit_C.cpp
 @@ -140,6 +140,7 @@

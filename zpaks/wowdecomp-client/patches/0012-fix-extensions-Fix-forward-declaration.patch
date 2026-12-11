@@ -9,7 +9,7 @@ Subject: [PATCH] fix(extensions): Fix forward declaration
  2 files changed, 2 insertions(+), 2 deletions(-)
 
 diff --git a/WoW/Source/Extension/ExtensionMgr.h b/WoW/Source/Extension/ExtensionMgr.h
-index c237d51..5e33792 100644
+index c237d51b..5e337922 100644
 --- a/WoW/Source/Extension/ExtensionMgr.h
 +++ b/WoW/Source/Extension/ExtensionMgr.h
 @@ -18,12 +18,12 @@ class CMapObj;
@@ -27,7 +27,7 @@ index c237d51..5e33792 100644
  
  // The central script manager: loads the compiled-in extensions, holds one ScriptRegistry<T> per
 diff --git a/WoW/Source/Extension/ScriptDefines/ConsoleScript.h b/WoW/Source/Extension/ScriptDefines/ConsoleScript.h
-index 2b3b3d3..602684c 100644
+index 2b3b3d31..602684c2 100644
 --- a/WoW/Source/Extension/ScriptDefines/ConsoleScript.h
 +++ b/WoW/Source/Extension/ScriptDefines/ConsoleScript.h
 @@ -6,7 +6,7 @@

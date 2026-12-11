@@ -17,7 +17,7 @@ Claude-Session: https://claude.ai/code/session_01ByrZ7GxoHC9wfGdkRwtqCX
 
 diff --git a/Extensions/ZepModernM2/src/CombinerShaders.h b/Extensions/ZepModernM2/src/CombinerShaders.h
 new file mode 100644
-index 0000000..c84ede1
+index 00000000..c84ede16
 --- /dev/null
 +++ b/Extensions/ZepModernM2/src/CombinerShaders.h
 @@ -0,0 +1,319 @@
@@ -341,7 +341,7 @@ index 0000000..c84ede1
 +      0,   0
 +};
 diff --git a/Extensions/ZepModernM2/src/ZepModernM2.cpp b/Extensions/ZepModernM2/src/ZepModernM2.cpp
-index 713058f..9be9f76 100644
+index 713058fd..9be9f765 100644
 --- a/Extensions/ZepModernM2/src/ZepModernM2.cpp
 +++ b/Extensions/ZepModernM2/src/ZepModernM2.cpp
 @@ -24,8 +24,12 @@

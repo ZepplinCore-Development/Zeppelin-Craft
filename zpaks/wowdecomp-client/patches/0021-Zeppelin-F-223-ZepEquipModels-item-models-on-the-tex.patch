@@ -18,7 +18,7 @@ Claude-Session: https://claude.ai/code/session_01ByrZ7GxoHC9wfGdkRwtqCX
 
 diff --git a/Extensions/ZepEquipModels/src/ZepEquipModels.cpp b/Extensions/ZepEquipModels/src/ZepEquipModels.cpp
 new file mode 100644
-index 0000000..1cf2109
+index 00000000..1cf2109a
 --- /dev/null
 +++ b/Extensions/ZepEquipModels/src/ZepEquipModels.cpp
 @@ -0,0 +1,591 @@

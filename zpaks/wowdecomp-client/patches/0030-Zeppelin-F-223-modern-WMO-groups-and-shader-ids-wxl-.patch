@@ -14,7 +14,7 @@ Claude-Session: https://claude.ai/code/session_01ByrZ7GxoHC9wfGdkRwtqCX
  1 file changed, 63 insertions(+)
 
 diff --git a/WoW/Source/WorldClient/MapObjRead.cpp b/WoW/Source/WorldClient/MapObjRead.cpp
-index 5fd27bc..80bb4ca 100644
+index 5fd27bcc..80bb4caa 100644
 --- a/WoW/Source/WorldClient/MapObjRead.cpp
 +++ b/WoW/Source/WorldClient/MapObjRead.cpp
 @@ -20,6 +20,56 @@ TSList<CMapObj, TSGetExplicitLink<CMapObj> > CMapObj::s_asyncLoadQueue = TSExpli

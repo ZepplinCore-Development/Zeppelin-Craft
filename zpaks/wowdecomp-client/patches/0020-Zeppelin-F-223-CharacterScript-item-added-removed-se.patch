@@ -21,7 +21,7 @@ Claude-Session: https://claude.ai/code/session_01ByrZ7GxoHC9wfGdkRwtqCX
  create mode 100644 WoW/Source/Extension/ScriptDefines/CharacterScript.h
 
 diff --git a/WoW/Common/CMakeLists.txt b/WoW/Common/CMakeLists.txt
-index 752e8bc..b352d30 100644
+index 752e8bcf..b352d30b 100644
 --- a/WoW/Common/CMakeLists.txt
 +++ b/WoW/Common/CMakeLists.txt
 @@ -8,3 +8,8 @@ target_include_directories(WoWCommon
@@ -34,7 +34,7 @@ index 752e8bc..b352d30 100644
 +        Extension
 +)
 diff --git a/WoW/Common/ComponentCore/CharacterComponent.cpp b/WoW/Common/ComponentCore/CharacterComponent.cpp
-index e3036d5..7aeeefd 100644
+index e3036d56..7aeeefd5 100644
 --- a/WoW/Common/ComponentCore/CharacterComponent.cpp
 +++ b/WoW/Common/ComponentCore/CharacterComponent.cpp
 @@ -48,6 +48,7 @@
@@ -66,7 +66,7 @@ index e3036d5..7aeeefd 100644
  
  // VERIFY: 1692162c auto
 diff --git a/WoW/Source/Extension/ExtensionMgr.cpp b/WoW/Source/Extension/ExtensionMgr.cpp
-index 9908f51..254611e 100644
+index 9908f517..254611e0 100644
 --- a/WoW/Source/Extension/ExtensionMgr.cpp
 +++ b/WoW/Source/Extension/ExtensionMgr.cpp
 @@ -63,6 +63,7 @@ void ExtensionMgr::Unload() {
@@ -78,7 +78,7 @@ index 9908f51..254611e 100644
      ScriptRegistry<ClientScript>::Clear();
      ScriptRegistry<ConsoleScript>::Clear();
 diff --git a/WoW/Source/Extension/ExtensionMgr.h b/WoW/Source/Extension/ExtensionMgr.h
-index 679c478..76927de 100644
+index 679c4789..76927de5 100644
 --- a/WoW/Source/Extension/ExtensionMgr.h
 +++ b/WoW/Source/Extension/ExtensionMgr.h
 @@ -6,6 +6,7 @@
@@ -109,7 +109,7 @@ index 679c478..76927de 100644
      void OnModelFileRead(CM2Shared* shared, M2Data*& data, uint32_t& size);
      void OnModelSkinRead(CM2Shared* shared, M2SkinProfile*& skin, uint32_t& size);
 diff --git a/WoW/Source/Extension/ScriptDefines/AllScriptsObjects.h b/WoW/Source/Extension/ScriptDefines/AllScriptsObjects.h
-index 6f7d543..f424aa2 100644
+index 6f7d543c..f424aa2f 100644
 --- a/WoW/Source/Extension/ScriptDefines/AllScriptsObjects.h
 +++ b/WoW/Source/Extension/ScriptDefines/AllScriptsObjects.h
 @@ -3,6 +3,7 @@
@@ -122,7 +122,7 @@ index 6f7d543..f424aa2 100644
  #include "WoW/Source/Extension/ScriptDefines/ConsoleScript.h"
 diff --git a/WoW/Source/Extension/ScriptDefines/CharacterScript.cpp b/WoW/Source/Extension/ScriptDefines/CharacterScript.cpp
 new file mode 100644
-index 0000000..9ae44ac
+index 00000000..9ae44ac1
 --- /dev/null
 +++ b/WoW/Source/Extension/ScriptDefines/CharacterScript.cpp
 @@ -0,0 +1,16 @@
@@ -144,7 +144,7 @@ index 0000000..9ae44ac
 +}
 diff --git a/WoW/Source/Extension/ScriptDefines/CharacterScript.h b/WoW/Source/Extension/ScriptDefines/CharacterScript.h
 new file mode 100644
-index 0000000..bc6c54d
+index 00000000..bc6c54d7
 --- /dev/null
 +++ b/WoW/Source/Extension/ScriptDefines/CharacterScript.h
 @@ -0,0 +1,30 @@

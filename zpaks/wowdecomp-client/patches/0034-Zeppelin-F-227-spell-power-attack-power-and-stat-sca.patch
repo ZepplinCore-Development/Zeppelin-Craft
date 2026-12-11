@@ -16,7 +16,7 @@ Claude-Session: https://claude.ai/code/session_01ByrZ7GxoHC9wfGdkRwtqCX
  1 file changed, 177 insertions(+)
 
 diff --git a/WoW/Source/Magic/MagicClient/Spell_C.cpp b/WoW/Source/Magic/MagicClient/Spell_C.cpp
-index 68fa452..2a05388 100644
+index 68fa4527..2a053889 100644
 --- a/WoW/Source/Magic/MagicClient/Spell_C.cpp
 +++ b/WoW/Source/Magic/MagicClient/Spell_C.cpp
 @@ -13,7 +13,10 @@

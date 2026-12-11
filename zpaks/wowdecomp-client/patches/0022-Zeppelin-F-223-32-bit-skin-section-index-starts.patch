@@ -19,7 +19,7 @@ Claude-Session: https://claude.ai/code/session_01ByrZ7GxoHC9wfGdkRwtqCX
  5 files changed, 25 insertions(+), 13 deletions(-)
 
 diff --git a/Engine/Source/Model2/CM2SceneRender.cpp b/Engine/Source/Model2/CM2SceneRender.cpp
-index 648003e..338e8d1 100644
+index 648003e6..338e8d1c 100644
 --- a/Engine/Source/Model2/CM2SceneRender.cpp
 +++ b/Engine/Source/Model2/CM2SceneRender.cpp
 @@ -463,7 +463,7 @@ void CM2SceneRender::DrawBatch() {
@@ -41,7 +41,7 @@ index 648003e..338e8d1 100644
      batch.m_minIndex = 0;
      batch.m_maxIndex = 0;
 diff --git a/Engine/Source/Model2/M2Data.h b/Engine/Source/Model2/M2Data.h
-index d233b01..2ba772c 100644
+index d233b01e..2ba772c7 100644
 --- a/Engine/Source/Model2/M2Data.h
 +++ b/Engine/Source/Model2/M2Data.h
 @@ -299,7 +299,10 @@ class M2Batch {
@@ -72,7 +72,7 @@ index d233b01..2ba772c 100644
  
  class M2Data {
 diff --git a/Engine/Source/Model2/M2Model.cpp b/Engine/Source/Model2/M2Model.cpp
-index 7c17869..7208409 100644
+index 7c17869e..72084093 100644
 --- a/Engine/Source/Model2/M2Model.cpp
 +++ b/Engine/Source/Model2/M2Model.cpp
 @@ -2670,10 +2670,10 @@ int32_t CM2Model::SetIndices() {
@@ -131,7 +131,7 @@ index 7c17869..7208409 100644
              if (!keepVertices) {
                  target->m_vertexStart = 0;
 diff --git a/Engine/Source/Model2/M2Scene.cpp b/Engine/Source/Model2/M2Scene.cpp
-index 922b118..3ce1b45 100644
+index 922b1185..3ce1b45f 100644
 --- a/Engine/Source/Model2/M2Scene.cpp
 +++ b/Engine/Source/Model2/M2Scene.cpp
 @@ -654,7 +654,7 @@ M2HitRec* CM2Scene::HitTestGeometry(const CM2Model* model, uint32_t pass, const
@@ -144,7 +144,7 @@ index 922b118..3ce1b45 100644
      }
  
 diff --git a/Engine/Source/Model2/M2Shared.cpp b/Engine/Source/Model2/M2Shared.cpp
-index 957e83f..1c5599a 100644
+index 957e83fd..1c5599a4 100644
 --- a/Engine/Source/Model2/M2Shared.cpp
 +++ b/Engine/Source/Model2/M2Shared.cpp
 @@ -358,7 +358,7 @@ int32_t CM2Shared::SetIndices() {

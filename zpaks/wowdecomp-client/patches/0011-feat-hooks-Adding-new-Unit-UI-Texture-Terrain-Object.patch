@@ -44,7 +44,7 @@ Subject: [PATCH] feat(hooks): Adding new Unit, UI, Texture, Terrain, Object,
  create mode 100644 WoW/Source/Extension/ScriptDefines/ConsoleScript.h
 
 diff --git a/Engine/Source/Frame/CMakeLists.txt b/Engine/Source/Frame/CMakeLists.txt
-index 780c623..6889b70 100644
+index 780c6238..6889b70b 100644
 --- a/Engine/Source/Frame/CMakeLists.txt
 +++ b/Engine/Source/Frame/CMakeLists.txt
 @@ -13,4 +13,5 @@ target_link_libraries(Frame
@@ -54,7 +54,7 @@ index 780c623..6889b70 100644
 +        Extension
  )
 diff --git a/Engine/Source/Frame/CSimpleFrame.cpp b/Engine/Source/Frame/CSimpleFrame.cpp
-index 76dfc64..c2b450b 100644
+index 76dfc648..c2b450b6 100644
 --- a/Engine/Source/Frame/CSimpleFrame.cpp
 +++ b/Engine/Source/Frame/CSimpleFrame.cpp
 @@ -30,6 +30,7 @@
@@ -76,7 +76,7 @@ index 76dfc64..c2b450b 100644
      this->m_simpleTop->UnregisterFrame(this);
      this->m_simpleTop->ValidateDeletedFrame(this);
 diff --git a/Engine/Source/Services/Texture.cpp b/Engine/Source/Services/Texture.cpp
-index 57458a3..6ff2077 100644
+index 57458a3d..6ff20774 100644
 --- a/Engine/Source/Services/Texture.cpp
 +++ b/Engine/Source/Services/Texture.cpp
 @@ -1850,6 +1850,9 @@ int32_t PumpBlpTextureAsync(CTexture* texture, void* data) {
@@ -90,7 +90,7 @@ index 57458a3..6ff2077 100644
  }
  
 diff --git a/Extensions/HelloWorld/src/HelloWorld.cpp b/Extensions/HelloWorld/src/HelloWorld.cpp
-index 1aa6f55..d22bf2d 100644
+index 1aa6f550..d22bf2dd 100644
 --- a/Extensions/HelloWorld/src/HelloWorld.cpp
 +++ b/Extensions/HelloWorld/src/HelloWorld.cpp
 @@ -8,6 +8,7 @@
@@ -110,7 +110,7 @@ index 1aa6f55..d22bf2d 100644
      AddHelloWorldMapObjectScripts();
      AddHelloWorldModelScripts();
 diff --git a/Extensions/HelloWorld/src/HelloWorldAsset.cpp b/Extensions/HelloWorld/src/HelloWorldAsset.cpp
-index 2ad0d85..3c46cae 100644
+index 2ad0d85d..3c46cae2 100644
 --- a/Extensions/HelloWorld/src/HelloWorldAsset.cpp
 +++ b/Extensions/HelloWorld/src/HelloWorldAsset.cpp
 @@ -19,7 +19,7 @@ class HelloWorldAssetStartup : public ClientScript {
@@ -124,7 +124,7 @@ index 2ad0d85..3c46cae 100644
  
 diff --git a/Extensions/HelloWorld/src/HelloWorldConsole.cpp b/Extensions/HelloWorld/src/HelloWorldConsole.cpp
 new file mode 100644
-index 0000000..7fb491a
+index 00000000..7fb491a5
 --- /dev/null
 +++ b/Extensions/HelloWorld/src/HelloWorldConsole.cpp
 @@ -0,0 +1,37 @@
@@ -166,7 +166,7 @@ index 0000000..7fb491a
 +    new HelloWorldConsoleScript();
 +}
 diff --git a/Extensions/HelloWorld/src/HelloWorldObject.cpp b/Extensions/HelloWorld/src/HelloWorldObject.cpp
-index 7103825..234e24f 100644
+index 71038259..234e24f2 100644
 --- a/Extensions/HelloWorld/src/HelloWorldObject.cpp
 +++ b/Extensions/HelloWorld/src/HelloWorldObject.cpp
 @@ -33,7 +33,15 @@ class HelloWorldObjectScript : public ObjectScript {
@@ -195,7 +195,7 @@ index 7103825..234e24f 100644
  
  }
 diff --git a/Extensions/HelloWorld/src/HelloWorldTerrain.cpp b/Extensions/HelloWorld/src/HelloWorldTerrain.cpp
-index 49ac1bf..b6d7d68 100644
+index 49ac1bf8..b6d7d68d 100644
 --- a/Extensions/HelloWorld/src/HelloWorldTerrain.cpp
 +++ b/Extensions/HelloWorld/src/HelloWorldTerrain.cpp
 @@ -25,9 +25,27 @@ class HelloWorldTerrainScript : public TerrainScript {
@@ -227,7 +227,7 @@ index 49ac1bf..b6d7d68 100644
  
  }
 diff --git a/Extensions/HelloWorld/src/HelloWorldTexture.cpp b/Extensions/HelloWorld/src/HelloWorldTexture.cpp
-index 2402cb1..f74e7ec 100644
+index 2402cb19..f74e7ec7 100644
 --- a/Extensions/HelloWorld/src/HelloWorldTexture.cpp
 +++ b/Extensions/HelloWorld/src/HelloWorldTexture.cpp
 @@ -18,8 +18,17 @@ class HelloWorldTextureScript : public TextureScript {
@@ -249,7 +249,7 @@ index 2402cb1..f74e7ec 100644
  
  }
 diff --git a/Extensions/HelloWorld/src/HelloWorldUI.cpp b/Extensions/HelloWorld/src/HelloWorldUI.cpp
-index a0b4c5d..a900f9b 100644
+index a0b4c5d6..a900f9b3 100644
 --- a/Extensions/HelloWorld/src/HelloWorldUI.cpp
 +++ b/Extensions/HelloWorld/src/HelloWorldUI.cpp
 @@ -2,22 +2,27 @@
@@ -389,7 +389,7 @@ index a0b4c5d..a900f9b 100644
      new HelloWorldUIScript();
  }
 diff --git a/Extensions/HelloWorld/src/HelloWorldUnit.cpp b/Extensions/HelloWorld/src/HelloWorldUnit.cpp
-index 861a09b..d7434e0 100644
+index 861a09b3..d7434e02 100644
 --- a/Extensions/HelloWorld/src/HelloWorldUnit.cpp
 +++ b/Extensions/HelloWorld/src/HelloWorldUnit.cpp
 @@ -42,6 +42,26 @@ class HelloWorldUnitScript : public UnitScript {
@@ -430,7 +430,7 @@ index 861a09b..d7434e0 100644
  
  }
 diff --git a/WoW/Source/Console/CMakeLists.txt b/WoW/Source/Console/CMakeLists.txt
-index 0ae7151..c2b0777 100644
+index 0ae71514..c2b0777d 100644
 --- a/WoW/Source/Console/CMakeLists.txt
 +++ b/WoW/Source/Console/CMakeLists.txt
 @@ -12,4 +12,5 @@ target_include_directories(Console
@@ -440,7 +440,7 @@ index 0ae7151..c2b0777 100644
 +        Extension
  )
 diff --git a/WoW/Source/Console/ConsoleClient.cpp b/WoW/Source/Console/ConsoleClient.cpp
-index 3703dc2..3c7b19f 100644
+index 3703dc2f..3c7b19f9 100644
 --- a/WoW/Source/Console/ConsoleClient.cpp
 +++ b/WoW/Source/Console/ConsoleClient.cpp
 @@ -23,6 +23,7 @@
@@ -463,7 +463,7 @@ index 3703dc2..3c7b19f 100644
  
  done:
 diff --git a/WoW/Source/Extension/ExtensionMgr.cpp b/WoW/Source/Extension/ExtensionMgr.cpp
-index 950e81d..d44513a 100644
+index 950e81db..d44513a1 100644
 --- a/WoW/Source/Extension/ExtensionMgr.cpp
 +++ b/WoW/Source/Extension/ExtensionMgr.cpp
 @@ -65,6 +65,7 @@ void ExtensionMgr::Unload() {
@@ -483,7 +483,7 @@ index 950e81d..d44513a 100644
      Log("Extensions: unloaded");
  
 diff --git a/WoW/Source/Extension/ExtensionMgr.h b/WoW/Source/Extension/ExtensionMgr.h
-index 9d3ab21..c237d51 100644
+index 9d3ab219..c237d51b 100644
 --- a/WoW/Source/Extension/ExtensionMgr.h
 +++ b/WoW/Source/Extension/ExtensionMgr.h
 @@ -13,11 +13,14 @@ class CGUnit_C;
@@ -587,7 +587,7 @@ index 9d3ab21..c237d51 100644
      uint32_t m_scriptCount;
  };
 diff --git a/WoW/Source/Extension/ScriptDefines/AllScriptsObjects.h b/WoW/Source/Extension/ScriptDefines/AllScriptsObjects.h
-index 7d6aab1..cdb6127 100644
+index 7d6aab16..cdb6127a 100644
 --- a/WoW/Source/Extension/ScriptDefines/AllScriptsObjects.h
 +++ b/WoW/Source/Extension/ScriptDefines/AllScriptsObjects.h
 @@ -5,6 +5,7 @@
@@ -600,7 +600,7 @@ index 7d6aab1..cdb6127 100644
  #include "WoW/Source/Extension/ScriptDefines/ModelScript.h"
 diff --git a/WoW/Source/Extension/ScriptDefines/ConsoleScript.cpp b/WoW/Source/Extension/ScriptDefines/ConsoleScript.cpp
 new file mode 100644
-index 0000000..af18af5
+index 00000000..af18af54
 --- /dev/null
 +++ b/WoW/Source/Extension/ScriptDefines/ConsoleScript.cpp
 @@ -0,0 +1,72 @@
@@ -678,7 +678,7 @@ index 0000000..af18af5
 +}
 diff --git a/WoW/Source/Extension/ScriptDefines/ConsoleScript.h b/WoW/Source/Extension/ScriptDefines/ConsoleScript.h
 new file mode 100644
-index 0000000..2b3b3d3
+index 00000000..2b3b3d31
 --- /dev/null
 +++ b/WoW/Source/Extension/ScriptDefines/ConsoleScript.h
 @@ -0,0 +1,34 @@
@@ -717,7 +717,7 @@ index 0000000..2b3b3d3
 +
 +#endif
 diff --git a/WoW/Source/Extension/ScriptDefines/LuaScript.cpp b/WoW/Source/Extension/ScriptDefines/LuaScript.cpp
-index 5abd0db..4fd2713 100644
+index 5abd0db5..4fd2713b 100644
 --- a/WoW/Source/Extension/ScriptDefines/LuaScript.cpp
 +++ b/WoW/Source/Extension/ScriptDefines/LuaScript.cpp
 @@ -1,13 +1,15 @@
@@ -824,7 +824,7 @@ index 5abd0db..4fd2713 100644
  }
  
 diff --git a/WoW/Source/Extension/ScriptDefines/ObjectScript.cpp b/WoW/Source/Extension/ScriptDefines/ObjectScript.cpp
-index 43b255e..f500703 100644
+index 43b255e7..f5007037 100644
 --- a/WoW/Source/Extension/ScriptDefines/ObjectScript.cpp
 +++ b/WoW/Source/Extension/ScriptDefines/ObjectScript.cpp
 @@ -18,6 +18,10 @@ void ExtensionMgr::OnObjectDestroy(CGObject_C* object) {
@@ -839,7 +839,7 @@ index 43b255e..f500703 100644
      ScriptRegistry<ObjectScript>::AddScript(this);
      sExtensionMgr->Log("Extensions: registered ObjectScript %s", name);
 diff --git a/WoW/Source/Extension/ScriptDefines/ObjectScript.h b/WoW/Source/Extension/ScriptDefines/ObjectScript.h
-index 8395d88..628949f 100644
+index 8395d889..628949f0 100644
 --- a/WoW/Source/Extension/ScriptDefines/ObjectScript.h
 +++ b/WoW/Source/Extension/ScriptDefines/ObjectScript.h
 @@ -5,6 +5,7 @@
@@ -865,7 +865,7 @@ index 8395d88..628949f 100644
  
  #endif
 diff --git a/WoW/Source/Extension/ScriptDefines/TerrainScript.cpp b/WoW/Source/Extension/ScriptDefines/TerrainScript.cpp
-index 97e60a3..5585edc 100644
+index 97e60a34..5585edc8 100644
 --- a/WoW/Source/Extension/ScriptDefines/TerrainScript.cpp
 +++ b/WoW/Source/Extension/ScriptDefines/TerrainScript.cpp
 @@ -10,6 +10,14 @@ void ExtensionMgr::OnTerrainTileUnload(CMapArea* area) {
@@ -884,7 +884,7 @@ index 97e60a3..5585edc 100644
      ScriptRegistry<TerrainScript>::AddScript(this);
      sExtensionMgr->Log("Extensions: registered TerrainScript %s", name);
 diff --git a/WoW/Source/Extension/ScriptDefines/TerrainScript.h b/WoW/Source/Extension/ScriptDefines/TerrainScript.h
-index 0d5972d..c54bf5b 100644
+index 0d5972d9..c54bf5bb 100644
 --- a/WoW/Source/Extension/ScriptDefines/TerrainScript.h
 +++ b/WoW/Source/Extension/ScriptDefines/TerrainScript.h
 @@ -4,6 +4,7 @@
@@ -913,7 +913,7 @@ index 0d5972d..c54bf5b 100644
  
  #endif
 diff --git a/WoW/Source/Extension/ScriptDefines/TextureScript.cpp b/WoW/Source/Extension/ScriptDefines/TextureScript.cpp
-index 3c11228..44e2b24 100644
+index 3c112285..44e2b245 100644
 --- a/WoW/Source/Extension/ScriptDefines/TextureScript.cpp
 +++ b/WoW/Source/Extension/ScriptDefines/TextureScript.cpp
 @@ -6,6 +6,10 @@ void ExtensionMgr::OnTextureCreated(CTexture* texture, const char* fileName) {
@@ -928,7 +928,7 @@ index 3c11228..44e2b24 100644
      ScriptRegistry<TextureScript>::AddScript(this);
      sExtensionMgr->Log("Extensions: registered TextureScript %s", name);
 diff --git a/WoW/Source/Extension/ScriptDefines/TextureScript.h b/WoW/Source/Extension/ScriptDefines/TextureScript.h
-index 909dd8d..0d750da 100644
+index 909dd8de..0d750da9 100644
 --- a/WoW/Source/Extension/ScriptDefines/TextureScript.h
 +++ b/WoW/Source/Extension/ScriptDefines/TextureScript.h
 @@ -20,6 +20,14 @@ class TextureScript : public ScriptObject {
@@ -947,7 +947,7 @@ index 909dd8d..0d750da 100644
  
  #endif
 diff --git a/WoW/Source/Extension/ScriptDefines/UIScript.cpp b/WoW/Source/Extension/ScriptDefines/UIScript.cpp
-index 4ad52e1..75984e9 100644
+index 4ad52e14..75984e9e 100644
 --- a/WoW/Source/Extension/ScriptDefines/UIScript.cpp
 +++ b/WoW/Source/Extension/ScriptDefines/UIScript.cpp
 @@ -67,6 +67,10 @@ void ExtensionMgr::OnUnknownFrameType(const char* name, XMLNode* node) {
@@ -962,7 +962,7 @@ index 4ad52e1..75984e9 100644
      ScriptRegistry<UIScript>::AddScript(this);
      sExtensionMgr->Log("Extensions: registered UIScript %s", name);
 diff --git a/WoW/Source/Extension/ScriptDefines/UIScript.h b/WoW/Source/Extension/ScriptDefines/UIScript.h
-index 0f46390..0a55488 100644
+index 0f463909..0a554888 100644
 --- a/WoW/Source/Extension/ScriptDefines/UIScript.h
 +++ b/WoW/Source/Extension/ScriptDefines/UIScript.h
 @@ -45,6 +45,12 @@ class UIScript : public ScriptObject {
@@ -979,7 +979,7 @@ index 0f46390..0a55488 100644
  
  #endif
 diff --git a/WoW/Source/Extension/ScriptDefines/UnitScript.cpp b/WoW/Source/Extension/ScriptDefines/UnitScript.cpp
-index 001e508..4f55268 100644
+index 001e5089..4f55268c 100644
 --- a/WoW/Source/Extension/ScriptDefines/UnitScript.cpp
 +++ b/WoW/Source/Extension/ScriptDefines/UnitScript.cpp
 @@ -22,6 +22,18 @@ void ExtensionMgr::OnUnitAuraRemoved(CGUnit_C* unit, uint32_t index, AuraData* a
@@ -1002,7 +1002,7 @@ index 001e508..4f55268 100644
      ScriptRegistry<UnitScript>::AddScript(this);
      sExtensionMgr->Log("Extensions: registered UnitScript %s", name);
 diff --git a/WoW/Source/Extension/ScriptDefines/UnitScript.h b/WoW/Source/Extension/ScriptDefines/UnitScript.h
-index 8e6462d..0f8997e 100644
+index 8e6462d0..0f8997e3 100644
 --- a/WoW/Source/Extension/ScriptDefines/UnitScript.h
 +++ b/WoW/Source/Extension/ScriptDefines/UnitScript.h
 @@ -5,6 +5,7 @@
@@ -1037,7 +1037,7 @@ index 8e6462d..0f8997e 100644
  
  #endif
 diff --git a/WoW/Source/Object/ObjectClient/Object_C.cpp b/WoW/Source/Object/ObjectClient/Object_C.cpp
-index 8216049..23081be 100644
+index 8216049a..23081be6 100644
 --- a/WoW/Source/Object/ObjectClient/Object_C.cpp
 +++ b/WoW/Source/Object/ObjectClient/Object_C.cpp
 @@ -48,6 +48,7 @@
@@ -1059,7 +1059,7 @@ index 8216049..23081be 100644
      const C3Vector* position = nullptr;
  
 diff --git a/WoW/Source/Object/ObjectClient/Unit_C.cpp b/WoW/Source/Object/ObjectClient/Unit_C.cpp
-index ac8685b..ba0faa8 100644
+index ac8685bf..ba0faa8b 100644
 --- a/WoW/Source/Object/ObjectClient/Unit_C.cpp
 +++ b/WoW/Source/Object/ObjectClient/Unit_C.cpp
 @@ -8656,6 +8656,9 @@ void CGUnit_C::UpdateAuraEffectMask() {
@@ -1094,7 +1094,7 @@ index ac8685b..ba0faa8 100644
      this->m_movementData.UpdateHeartbeatTimerA(time);
      return 1;
 diff --git a/WoW/Source/WorldClient/MapArea.cpp b/WoW/Source/WorldClient/MapArea.cpp
-index 79a4143..f0f995c 100644
+index 79a4143a..f0f995c8 100644
 --- a/WoW/Source/WorldClient/MapArea.cpp
 +++ b/WoW/Source/WorldClient/MapArea.cpp
 @@ -238,6 +238,9 @@ CMapChunk* CMapArea::PrepareChunk(int32_t chunkX, int32_t chunkY) {
@@ -1108,7 +1108,7 @@ index 79a4143..f0f995c 100644
  }
  
 diff --git a/WoW/Source/WorldClient/MapChunk.cpp b/WoW/Source/WorldClient/MapChunk.cpp
-index c934e8f..b0c60d8 100644
+index c934e8f2..b0c60d8c 100644
 --- a/WoW/Source/WorldClient/MapChunk.cpp
 +++ b/WoW/Source/WorldClient/MapChunk.cpp
 @@ -24,6 +24,7 @@

@@ -37,7 +37,7 @@ Subject: [PATCH] feat(Hook): Adding M2, DBC, CVars hookpoint
  create mode 100644 WoW/Source/Extension/ScriptDefines/ModelScript.h
 
 diff --git a/Engine/Source/BlizzardCore/CMakeLists.txt b/Engine/Source/BlizzardCore/CMakeLists.txt
-index 3888d66..0fa8a57 100644
+index 3888d669..0fa8a570 100644
 --- a/Engine/Source/BlizzardCore/CMakeLists.txt
 +++ b/Engine/Source/BlizzardCore/CMakeLists.txt
 @@ -14,6 +14,7 @@ target_link_libraries(BlizzardCore
@@ -49,7 +49,7 @@ index 3888d66..0fa8a57 100644
  
  if(WIN32)
 diff --git a/Engine/Source/BlizzardCore/SFile2-Core.cpp b/Engine/Source/BlizzardCore/SFile2-Core.cpp
-index b17e3ad..c10730e 100644
+index b17e3ad0..c10730ec 100644
 --- a/Engine/Source/BlizzardCore/SFile2-Core.cpp
 +++ b/Engine/Source/BlizzardCore/SFile2-Core.cpp
 @@ -19,6 +19,7 @@
@@ -76,7 +76,7 @@ index b17e3ad..c10730e 100644
          *result = new (0u, __FILE__, __LINE__) SFileImpl(SFILE_OLD_SFILE);
  
 diff --git a/Engine/Source/Model2/CMakeLists.txt b/Engine/Source/Model2/CMakeLists.txt
-index df12704..fc23e53 100644
+index df127048..fc23e536 100644
 --- a/Engine/Source/Model2/CMakeLists.txt
 +++ b/Engine/Source/Model2/CMakeLists.txt
 @@ -8,3 +8,8 @@ target_include_directories(Model2
@@ -89,7 +89,7 @@ index df12704..fc23e53 100644
 +        Extension
 +)
 diff --git a/Engine/Source/Model2/M2Model.cpp b/Engine/Source/Model2/M2Model.cpp
-index 5928223..7c17869 100644
+index 59282237..7c17869e 100644
 --- a/Engine/Source/Model2/M2Model.cpp
 +++ b/Engine/Source/Model2/M2Model.cpp
 @@ -36,6 +36,7 @@
@@ -132,7 +132,7 @@ index 5928223..7c17869 100644
  }
  
 diff --git a/Engine/Source/Model2/M2Shared.cpp b/Engine/Source/Model2/M2Shared.cpp
-index a75e3d8..0c12025 100644
+index a75e3d8a..0c12025e 100644
 --- a/Engine/Source/Model2/M2Shared.cpp
 +++ b/Engine/Source/Model2/M2Shared.cpp
 @@ -24,6 +24,7 @@
@@ -174,7 +174,7 @@ index a75e3d8..0c12025 100644
  
      int32_t pending = 0;
 diff --git a/Extensions/HelloWorld/src/HelloWorld.cpp b/Extensions/HelloWorld/src/HelloWorld.cpp
-index afbefbc..ccaf610 100644
+index afbefbc3..ccaf610b 100644
 --- a/Extensions/HelloWorld/src/HelloWorld.cpp
 +++ b/Extensions/HelloWorld/src/HelloWorld.cpp
 @@ -1,22 +1,28 @@
@@ -216,7 +216,7 @@ index afbefbc..ccaf610 100644
  }
 diff --git a/Extensions/HelloWorld/src/HelloWorldAsset.cpp b/Extensions/HelloWorld/src/HelloWorldAsset.cpp
 new file mode 100644
-index 0000000..1df1abe
+index 00000000..1df1abe4
 --- /dev/null
 +++ b/Extensions/HelloWorld/src/HelloWorldAsset.cpp
 @@ -0,0 +1,54 @@
@@ -276,7 +276,7 @@ index 0000000..1df1abe
 +}
 diff --git a/Extensions/HelloWorld/src/HelloWorldClientDB.cpp b/Extensions/HelloWorld/src/HelloWorldClientDB.cpp
 new file mode 100644
-index 0000000..8c78f4a
+index 00000000..8c78f4a9
 --- /dev/null
 +++ b/Extensions/HelloWorld/src/HelloWorldClientDB.cpp
 @@ -0,0 +1,37 @@
@@ -319,7 +319,7 @@ index 0000000..8c78f4a
 +}
 diff --git a/Extensions/HelloWorld/src/HelloWorldModel.cpp b/Extensions/HelloWorld/src/HelloWorldModel.cpp
 new file mode 100644
-index 0000000..cc7a2af
+index 00000000..cc7a2aff
 --- /dev/null
 +++ b/Extensions/HelloWorld/src/HelloWorldModel.cpp
 @@ -0,0 +1,67 @@
@@ -391,7 +391,7 @@ index 0000000..cc7a2af
 +    new HelloWorldModelScript();
 +}
 diff --git a/WoW/Source/DB/CMakeLists.txt b/WoW/Source/DB/CMakeLists.txt
-index 39af929..0e306e8 100644
+index 39af9291..0e306e88 100644
 --- a/WoW/Source/DB/CMakeLists.txt
 +++ b/WoW/Source/DB/CMakeLists.txt
 @@ -8,3 +8,8 @@ target_include_directories(DB
@@ -404,7 +404,7 @@ index 39af929..0e306e8 100644
 +        Extension
 +)
 diff --git a/WoW/Source/DB/DBClient/DBClient.cpp b/WoW/Source/DB/DBClient/DBClient.cpp
-index 2500ef2..fc3ad4e 100644
+index 2500ef27..fc3ad4e4 100644
 --- a/WoW/Source/DB/DBClient/DBClient.cpp
 +++ b/WoW/Source/DB/DBClient/DBClient.cpp
 @@ -1085,6 +1085,9 @@ void InitTerrainTypeFlags() {
@@ -428,7 +428,7 @@ index 2500ef2..fc3ad4e 100644
  
  // VERIFY: 144a65d1 auto
 diff --git a/WoW/Source/DB/WowClientDB.h b/WoW/Source/DB/WowClientDB.h
-index 5b39711..1353cc1 100644
+index 5b397115..1353cc17 100644
 --- a/WoW/Source/DB/WowClientDB.h
 +++ b/WoW/Source/DB/WowClientDB.h
 @@ -7,6 +7,7 @@
@@ -450,7 +450,7 @@ index 5b39711..1353cc1 100644
  
  template <class T>
 diff --git a/WoW/Source/Extension/ExtensionMgr.cpp b/WoW/Source/Extension/ExtensionMgr.cpp
-index a508a99..0b7b18e 100644
+index a508a998..0b7b18ec 100644
 --- a/WoW/Source/Extension/ExtensionMgr.cpp
 +++ b/WoW/Source/Extension/ExtensionMgr.cpp
 @@ -62,11 +62,14 @@ void ExtensionMgr::Unload() {
@@ -472,7 +472,7 @@ index a508a99..0b7b18e 100644
  
      Log("Extensions: unloaded");
 diff --git a/WoW/Source/Extension/ExtensionMgr.h b/WoW/Source/Extension/ExtensionMgr.h
-index c18942a..4d69a29 100644
+index c18942a8..4d69a29f 100644
 --- a/WoW/Source/Extension/ExtensionMgr.h
 +++ b/WoW/Source/Extension/ExtensionMgr.h
 @@ -6,6 +6,9 @@
@@ -510,7 +510,7 @@ index c18942a..4d69a29 100644
      // Replaces the client's FrameScript_CreateEvents(names, count) call at each FrameScript rebuild
      // site. Fires LuaScript::OnFrameScriptInitialized for every script (where they declare their
 diff --git a/WoW/Source/Extension/ScriptDefines/AllScriptsObjects.h b/WoW/Source/Extension/ScriptDefines/AllScriptsObjects.h
-index dc936ad..7553fd5 100644
+index dc936adf..7553fd5f 100644
 --- a/WoW/Source/Extension/ScriptDefines/AllScriptsObjects.h
 +++ b/WoW/Source/Extension/ScriptDefines/AllScriptsObjects.h
 @@ -2,8 +2,11 @@
@@ -527,7 +527,7 @@ index dc936ad..7553fd5 100644
  #include "WoW/Source/Extension/ScriptDefines/WorldScript.h"
 diff --git a/WoW/Source/Extension/ScriptDefines/AssetScript.cpp b/WoW/Source/Extension/ScriptDefines/AssetScript.cpp
 new file mode 100644
-index 0000000..9543bca
+index 00000000..9543bcaa
 --- /dev/null
 +++ b/WoW/Source/Extension/ScriptDefines/AssetScript.cpp
 @@ -0,0 +1,15 @@
@@ -548,7 +548,7 @@ index 0000000..9543bca
 +}
 diff --git a/WoW/Source/Extension/ScriptDefines/AssetScript.h b/WoW/Source/Extension/ScriptDefines/AssetScript.h
 new file mode 100644
-index 0000000..2f50283
+index 00000000..2f502830
 --- /dev/null
 +++ b/WoW/Source/Extension/ScriptDefines/AssetScript.h
 @@ -0,0 +1,32 @@
@@ -586,7 +586,7 @@ index 0000000..2f50283
 +#endif
 diff --git a/WoW/Source/Extension/ScriptDefines/ClientDBScript.cpp b/WoW/Source/Extension/ScriptDefines/ClientDBScript.cpp
 new file mode 100644
-index 0000000..1dd0aa6
+index 00000000..1dd0aa68
 --- /dev/null
 +++ b/WoW/Source/Extension/ScriptDefines/ClientDBScript.cpp
 @@ -0,0 +1,20 @@
@@ -612,7 +612,7 @@ index 0000000..1dd0aa6
 +}
 diff --git a/WoW/Source/Extension/ScriptDefines/ClientDBScript.h b/WoW/Source/Extension/ScriptDefines/ClientDBScript.h
 new file mode 100644
-index 0000000..ed9a9ae
+index 00000000..ed9a9ae1
 --- /dev/null
 +++ b/WoW/Source/Extension/ScriptDefines/ClientDBScript.h
 @@ -0,0 +1,44 @@
@@ -662,7 +662,7 @@ index 0000000..ed9a9ae
 +#endif
 diff --git a/WoW/Source/Extension/ScriptDefines/ModelScript.cpp b/WoW/Source/Extension/ScriptDefines/ModelScript.cpp
 new file mode 100644
-index 0000000..71e4e62
+index 00000000..71e4e625
 --- /dev/null
 +++ b/WoW/Source/Extension/ScriptDefines/ModelScript.cpp
 @@ -0,0 +1,32 @@
@@ -700,7 +700,7 @@ index 0000000..71e4e62
 +}
 diff --git a/WoW/Source/Extension/ScriptDefines/ModelScript.h b/WoW/Source/Extension/ScriptDefines/ModelScript.h
 new file mode 100644
-index 0000000..ae79778
+index 00000000..ae797787
 --- /dev/null
 +++ b/WoW/Source/Extension/ScriptDefines/ModelScript.h
 @@ -0,0 +1,56 @@

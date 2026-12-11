@@ -20,7 +20,7 @@ Claude-Session: https://claude.ai/code/session_01ByrZ7GxoHC9wfGdkRwtqCX
  5 files changed, 321 insertions(+), 1 deletion(-)
 
 diff --git a/WoW/Source/Magic/MagicClient/Spell_C.cpp b/WoW/Source/Magic/MagicClient/Spell_C.cpp
-index 2a05388..e42c8d5 100644
+index 2a053889..e42c8d5b 100644
 --- a/WoW/Source/Magic/MagicClient/Spell_C.cpp
 +++ b/WoW/Source/Magic/MagicClient/Spell_C.cpp
 @@ -14,6 +14,7 @@
@@ -186,7 +186,7 @@ index 2a05388..e42c8d5 100644
      bool rounded;
      bool damage = GetEffectModifierType(spell->m_effect[effectIndex], &periodic, spell->m_effectAura[effectIndex], &rounded);
 diff --git a/WoW/Source/Magic/MagicClient/Spell_C.h b/WoW/Source/Magic/MagicClient/Spell_C.h
-index 0def843..cd68dd8 100644
+index 0def843e..cd68dd8b 100644
 --- a/WoW/Source/Magic/MagicClient/Spell_C.h
 +++ b/WoW/Source/Magic/MagicClient/Spell_C.h
 @@ -161,6 +161,11 @@ int32_t Packet_SMSG_PLAY_SPELL_VISUAL(void* param, NETMESSAGE msgId, uint32_t ti
@@ -202,7 +202,7 @@ index 0def843..cd68dd8 100644
  int32_t Packet_SMSG_FEIGN_DEATH_RESISTED(void* param, NETMESSAGE msgId, uint32_t time, CDataStore* msg);
  int32_t Packet_SMSG_SPELL_UPDATE_CHAIN_TARGETS(void* param, NETMESSAGE msgId, uint32_t time, CDataStore* msg);
 diff --git a/WoW/Source/Net/Types.h b/WoW/Source/Net/Types.h
-index ddd8955..5c663d3 100644
+index ddd89552..5c663d34 100644
 --- a/WoW/Source/Net/Types.h
 +++ b/WoW/Source/Net/Types.h
 @@ -937,6 +937,7 @@ enum NETMESSAGE {
@@ -214,7 +214,7 @@ index ddd8955..5c663d3 100644
      SMSG_ZEP_FAMILY_SPELL_MODIFIER = 0x3A4, // Not in the original (F-226): reuses the unused 0x3A4; spell modifiers for one spell family (server Player::AddSpellMod)
      SMSG_SET_EXTRA_AURA_INFO_NEED_UPDATE_OBSOLETE = 0x3A5,
 diff --git a/WoW/Source/UIUtil/Tooltip.cpp b/WoW/Source/UIUtil/Tooltip.cpp
-index 4605fb9..0461642 100644
+index 4605fb95..0461642c 100644
 --- a/WoW/Source/UIUtil/Tooltip.cpp
 +++ b/WoW/Source/UIUtil/Tooltip.cpp
 @@ -3144,6 +3144,178 @@ void CGTooltip::AddColoredItemStat(int32_t value, const char* name, int32_t* fir
@@ -435,7 +435,7 @@ index 4605fb9..0461642 100644
  
              if (aura && aura->m_duration > 0) {
 diff --git a/WoW/Source/Ui/GameUI_Scripts.cpp b/WoW/Source/Ui/GameUI_Scripts.cpp
-index 3d85816..4de3290 100644
+index 3d85816f..4de3290a 100644
 --- a/WoW/Source/Ui/GameUI_Scripts.cpp
 +++ b/WoW/Source/Ui/GameUI_Scripts.cpp
 @@ -6004,6 +6004,13 @@ static int32_t Script_AssistUnit(lua_State* L) {

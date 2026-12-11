@@ -49,7 +49,7 @@ Subject: [PATCH] feat(hook): Adding more new hooks
  create mode 100644 WoW/Source/Extension/ScriptDefines/TextureScript.h
 
 diff --git a/Engine/Source/BlizzardCore/SFile2-Core.cpp b/Engine/Source/BlizzardCore/SFile2-Core.cpp
-index c10730e..9d1aca8 100644
+index c10730ec..9d1aca80 100644
 --- a/Engine/Source/BlizzardCore/SFile2-Core.cpp
 +++ b/Engine/Source/BlizzardCore/SFile2-Core.cpp
 @@ -1022,6 +1022,13 @@ int32_t STORMAPI SFile::FileExistsEx(const char* name, uint32_t flags) {
@@ -81,7 +81,7 @@ index c10730e..9d1aca8 100644
  }
  
 diff --git a/Engine/Source/FrameScript/FrameScript.cpp b/Engine/Source/FrameScript/FrameScript.cpp
-index a9db490..9705676 100644
+index a9db490d..9705676f 100644
 --- a/Engine/Source/FrameScript/FrameScript.cpp
 +++ b/Engine/Source/FrameScript/FrameScript.cpp
 @@ -13,6 +13,7 @@
@@ -105,7 +105,7 @@ index a9db490..9705676 100644
      s_context = nullptr;
      luaM_freePool(s_mempool);
 diff --git a/Engine/Source/Model2/M2Scene.cpp b/Engine/Source/Model2/M2Scene.cpp
-index 3f2b9e1..922b118 100644
+index 3f2b9e16..922b1185 100644
 --- a/Engine/Source/Model2/M2Scene.cpp
 +++ b/Engine/Source/Model2/M2Scene.cpp
 @@ -21,6 +21,7 @@
@@ -134,7 +134,7 @@ index 3f2b9e1..922b118 100644
          CM2Model* model = this->m_animateList;
          this->m_animateList = model->m_animateNext;
 diff --git a/Engine/Source/Model2/M2Shared.cpp b/Engine/Source/Model2/M2Shared.cpp
-index 0c12025..df84de6 100644
+index 0c12025e..df84de60 100644
 --- a/Engine/Source/Model2/M2Shared.cpp
 +++ b/Engine/Source/Model2/M2Shared.cpp
 @@ -1570,6 +1570,9 @@ int32_t CM2Shared::FinishLoadingLowPrioritySequence(uint32_t sequenceIndex, uint
@@ -158,7 +158,7 @@ index 0c12025..df84de6 100644
          if (this->m_data->m_bones[i].m_flags & 0x2F8) {
              this->m_billboardBoneCount++;
 diff --git a/Engine/Source/Services/Texture.cpp b/Engine/Source/Services/Texture.cpp
-index 00115b9..57458a3 100644
+index 00115b92..57458a3d 100644
 --- a/Engine/Source/Services/Texture.cpp
 +++ b/Engine/Source/Services/Texture.cpp
 @@ -18,6 +18,7 @@
@@ -181,7 +181,7 @@ index 00115b9..57458a3 100644
          }
  
 diff --git a/WoW/Source/Client.cpp b/WoW/Source/Client.cpp
-index 293df85..a2a968d 100644
+index 293df851..a2a968df 100644
 --- a/WoW/Source/Client.cpp
 +++ b/WoW/Source/Client.cpp
 @@ -984,6 +984,9 @@ static int32_t Packet_SMSG_LOGIN_VERIFY_WORLD(void* param, NETMESSAGE msgId, uin
@@ -195,7 +195,7 @@ index 293df85..a2a968d 100644
          return 1;
      }
 diff --git a/WoW/Source/Extension/ExtensionMgr.cpp b/WoW/Source/Extension/ExtensionMgr.cpp
-index 0b7b18e..b129826 100644
+index 0b7b18ec..b1298268 100644
 --- a/WoW/Source/Extension/ExtensionMgr.cpp
 +++ b/WoW/Source/Extension/ExtensionMgr.cpp
 @@ -66,9 +66,13 @@ void ExtensionMgr::Unload() {
@@ -213,7 +213,7 @@ index 0b7b18e..b129826 100644
      m_scriptCount = 0;
  
 diff --git a/WoW/Source/Extension/ExtensionMgr.h b/WoW/Source/Extension/ExtensionMgr.h
-index 4d69a29..3ea0202 100644
+index 4d69a29f..3ea0202f 100644
 --- a/WoW/Source/Extension/ExtensionMgr.h
 +++ b/WoW/Source/Extension/ExtensionMgr.h
 @@ -5,9 +5,17 @@
@@ -298,7 +298,7 @@ index 4d69a29..3ea0202 100644
      // Service for LuaScript::OnFrameScriptInitialized only: returns the index name will have in the
      // event array being built, usable with FrameScript_SignalEvent once the hook has returned. An
 diff --git a/WoW/Source/Extension/ScriptDefines/AllScriptsObjects.h b/WoW/Source/Extension/ScriptDefines/AllScriptsObjects.h
-index 7553fd5..af31741 100644
+index 7553fd5f..af31741d 100644
 --- a/WoW/Source/Extension/ScriptDefines/AllScriptsObjects.h
 +++ b/WoW/Source/Extension/ScriptDefines/AllScriptsObjects.h
 @@ -6,9 +6,13 @@
@@ -316,7 +316,7 @@ index 7553fd5..af31741 100644
  
  #endif
 diff --git a/WoW/Source/Extension/ScriptDefines/AssetScript.cpp b/WoW/Source/Extension/ScriptDefines/AssetScript.cpp
-index 9543bca..1908b6e 100644
+index 9543bcaa..1908b6e6 100644
 --- a/WoW/Source/Extension/ScriptDefines/AssetScript.cpp
 +++ b/WoW/Source/Extension/ScriptDefines/AssetScript.cpp
 @@ -9,6 +9,10 @@ bool ExtensionMgr::OnFileOpen(const char* name, char* redirect, uint32_t redirec
@@ -331,7 +331,7 @@ index 9543bca..1908b6e 100644
      ScriptRegistry<AssetScript>::AddScript(this);
      sExtensionMgr->Log("Extensions: registered AssetScript %s", name);
 diff --git a/WoW/Source/Extension/ScriptDefines/AssetScript.h b/WoW/Source/Extension/ScriptDefines/AssetScript.h
-index 2f50283..68c8cc4 100644
+index 2f502830..68c8cc41 100644
 --- a/WoW/Source/Extension/ScriptDefines/AssetScript.h
 +++ b/WoW/Source/Extension/ScriptDefines/AssetScript.h
 @@ -4,6 +4,8 @@
@@ -361,7 +361,7 @@ index 2f50283..68c8cc4 100644
  
  #endif
 diff --git a/WoW/Source/Extension/ScriptDefines/LuaScript.cpp b/WoW/Source/Extension/ScriptDefines/LuaScript.cpp
-index a2d1340..d7cb003 100644
+index a2d13401..d7cb0036 100644
 --- a/WoW/Source/Extension/ScriptDefines/LuaScript.cpp
 +++ b/WoW/Source/Extension/ScriptDefines/LuaScript.cpp
 @@ -50,6 +50,10 @@ void ExtensionMgr::OnFrameScriptInitialized(FrameScriptContext context, const ch
@@ -376,7 +376,7 @@ index a2d1340..d7cb003 100644
      ScriptRegistry<LuaScript>::AddScript(this);
      sExtensionMgr->Log("Extensions: registered LuaScript %s", name);
 diff --git a/WoW/Source/Extension/ScriptDefines/LuaScript.h b/WoW/Source/Extension/ScriptDefines/LuaScript.h
-index 3c2c550..7841be4 100644
+index 3c2c5504..7841be47 100644
 --- a/WoW/Source/Extension/ScriptDefines/LuaScript.h
 +++ b/WoW/Source/Extension/ScriptDefines/LuaScript.h
 @@ -37,6 +37,13 @@ class LuaScript : public ScriptObject {
@@ -395,7 +395,7 @@ index 3c2c550..7841be4 100644
  #endif
 diff --git a/WoW/Source/Extension/ScriptDefines/MapObjectScript.cpp b/WoW/Source/Extension/ScriptDefines/MapObjectScript.cpp
 new file mode 100644
-index 0000000..88a6fb3
+index 00000000..88a6fb3e
 --- /dev/null
 +++ b/WoW/Source/Extension/ScriptDefines/MapObjectScript.cpp
 @@ -0,0 +1,16 @@
@@ -417,7 +417,7 @@ index 0000000..88a6fb3
 +}
 diff --git a/WoW/Source/Extension/ScriptDefines/MapObjectScript.h b/WoW/Source/Extension/ScriptDefines/MapObjectScript.h
 new file mode 100644
-index 0000000..f8b305c
+index 00000000..f8b305c9
 --- /dev/null
 +++ b/WoW/Source/Extension/ScriptDefines/MapObjectScript.h
 @@ -0,0 +1,32 @@
@@ -454,7 +454,7 @@ index 0000000..f8b305c
 +
 +#endif
 diff --git a/WoW/Source/Extension/ScriptDefines/ModelScript.cpp b/WoW/Source/Extension/ScriptDefines/ModelScript.cpp
-index 71e4e62..625a079 100644
+index 71e4e625..625a079c 100644
 --- a/WoW/Source/Extension/ScriptDefines/ModelScript.cpp
 +++ b/WoW/Source/Extension/ScriptDefines/ModelScript.cpp
 @@ -10,6 +10,18 @@ void ExtensionMgr::OnModelSkinLoaded(CM2Shared* shared) {
@@ -477,7 +477,7 @@ index 71e4e62..625a079 100644
      CALL_HOOKS(ModelScript, script->OnModelSharedDestroy(*shared));
  }
 diff --git a/WoW/Source/Extension/ScriptDefines/ModelScript.h b/WoW/Source/Extension/ScriptDefines/ModelScript.h
-index ae79778..5296baf 100644
+index ae797787..5296baf8 100644
 --- a/WoW/Source/Extension/ScriptDefines/ModelScript.h
 +++ b/WoW/Source/Extension/ScriptDefines/ModelScript.h
 @@ -1,6 +1,7 @@
@@ -523,7 +523,7 @@ index ae79778..5296baf 100644
      // everything is still valid for reading.
      virtual void OnModelDestroy(CM2Model& model) {}
 diff --git a/WoW/Source/Extension/ScriptDefines/NetScript.cpp b/WoW/Source/Extension/ScriptDefines/NetScript.cpp
-index 264ea44..be02fa8 100644
+index 264ea445..be02fa8a 100644
 --- a/WoW/Source/Extension/ScriptDefines/NetScript.cpp
 +++ b/WoW/Source/Extension/ScriptDefines/NetScript.cpp
 @@ -3,6 +3,14 @@
@@ -572,7 +572,7 @@ index 264ea44..be02fa8 100644
      if (ScriptRegistry<NetScript>::ScriptPointerList.empty()) {
          return;
 diff --git a/WoW/Source/Extension/ScriptDefines/NetScript.h b/WoW/Source/Extension/ScriptDefines/NetScript.h
-index f8c8aeb..aedbf3d 100644
+index f8c8aebd..aedbf3dd 100644
 --- a/WoW/Source/Extension/ScriptDefines/NetScript.h
 +++ b/WoW/Source/Extension/ScriptDefines/NetScript.h
 @@ -6,17 +6,36 @@
@@ -619,7 +619,7 @@ index f8c8aeb..aedbf3d 100644
      // is at the payload, where a handler starts reading. Fires for every message of a connected
 diff --git a/WoW/Source/Extension/ScriptDefines/ObjectScript.cpp b/WoW/Source/Extension/ScriptDefines/ObjectScript.cpp
 new file mode 100644
-index 0000000..43b255e
+index 00000000..43b255e7
 --- /dev/null
 +++ b/WoW/Source/Extension/ScriptDefines/ObjectScript.cpp
 @@ -0,0 +1,24 @@
@@ -649,7 +649,7 @@ index 0000000..43b255e
 +}
 diff --git a/WoW/Source/Extension/ScriptDefines/ObjectScript.h b/WoW/Source/Extension/ScriptDefines/ObjectScript.h
 new file mode 100644
-index 0000000..8395d88
+index 00000000..8395d889
 --- /dev/null
 +++ b/WoW/Source/Extension/ScriptDefines/ObjectScript.h
 @@ -0,0 +1,47 @@
@@ -702,7 +702,7 @@ index 0000000..8395d88
 +#endif
 diff --git a/WoW/Source/Extension/ScriptDefines/TerrainScript.cpp b/WoW/Source/Extension/ScriptDefines/TerrainScript.cpp
 new file mode 100644
-index 0000000..97e60a3
+index 00000000..97e60a34
 --- /dev/null
 +++ b/WoW/Source/Extension/ScriptDefines/TerrainScript.cpp
 @@ -0,0 +1,16 @@
@@ -724,7 +724,7 @@ index 0000000..97e60a3
 +}
 diff --git a/WoW/Source/Extension/ScriptDefines/TerrainScript.h b/WoW/Source/Extension/ScriptDefines/TerrainScript.h
 new file mode 100644
-index 0000000..0d5972d
+index 00000000..0d5972d9
 --- /dev/null
 +++ b/WoW/Source/Extension/ScriptDefines/TerrainScript.h
 @@ -0,0 +1,32 @@
@@ -762,7 +762,7 @@ index 0000000..0d5972d
 +#endif
 diff --git a/WoW/Source/Extension/ScriptDefines/TextureScript.cpp b/WoW/Source/Extension/ScriptDefines/TextureScript.cpp
 new file mode 100644
-index 0000000..3c11228
+index 00000000..3c112285
 --- /dev/null
 +++ b/WoW/Source/Extension/ScriptDefines/TextureScript.cpp
 @@ -0,0 +1,12 @@
@@ -780,7 +780,7 @@ index 0000000..3c11228
 +}
 diff --git a/WoW/Source/Extension/ScriptDefines/TextureScript.h b/WoW/Source/Extension/ScriptDefines/TextureScript.h
 new file mode 100644
-index 0000000..909dd8d
+index 00000000..909dd8de
 --- /dev/null
 +++ b/WoW/Source/Extension/ScriptDefines/TextureScript.h
 @@ -0,0 +1,25 @@
@@ -810,7 +810,7 @@ index 0000000..909dd8d
 +
 +#endif
 diff --git a/WoW/Source/Extension/ScriptDefines/WorldScript.cpp b/WoW/Source/Extension/ScriptDefines/WorldScript.cpp
-index 502353c..b1cd5a3 100644
+index 502353cd..b1cd5a38 100644
 --- a/WoW/Source/Extension/ScriptDefines/WorldScript.cpp
 +++ b/WoW/Source/Extension/ScriptDefines/WorldScript.cpp
 @@ -2,6 +2,14 @@
@@ -829,7 +829,7 @@ index 502353c..b1cd5a3 100644
      CALL_HOOKS(WorldScript, script->OnMapLoaded(mapId, mapName));
  }
 diff --git a/WoW/Source/Extension/ScriptDefines/WorldScript.h b/WoW/Source/Extension/ScriptDefines/WorldScript.h
-index d9a485d..b6cba6a 100644
+index d9a485d0..b6cba6aa 100644
 --- a/WoW/Source/Extension/ScriptDefines/WorldScript.h
 +++ b/WoW/Source/Extension/ScriptDefines/WorldScript.h
 @@ -4,15 +4,30 @@
@@ -867,7 +867,7 @@ index d9a485d..b6cba6a 100644
      // settings and the clip planes are set up. mapId is the Map.dbc id, mapName its directory
      // name (Map.dbc m_directory). Fires on world entry and on every map transfer.
 diff --git a/WoW/Source/Net/NetClient/NetClient.cpp b/WoW/Source/Net/NetClient/NetClient.cpp
-index e9bbf69..eaf68ee 100644
+index e9bbf69e..eaf68eeb 100644
 --- a/WoW/Source/Net/NetClient/NetClient.cpp
 +++ b/WoW/Source/Net/NetClient/NetClient.cpp
 @@ -278,9 +278,15 @@ int32_t NetClient::ProcessMessage(uint32_t timeReceived, CDataStore* msg, int32_
@@ -910,7 +910,7 @@ index e9bbf69..eaf68ee 100644
      NetClient::PopObjMgr();
  
 diff --git a/WoW/Source/ObjectMgrClient/CMakeLists.txt b/WoW/Source/ObjectMgrClient/CMakeLists.txt
-index 4ae3342..1f144ee 100644
+index 4ae3342f..1f144ee4 100644
 --- a/WoW/Source/ObjectMgrClient/CMakeLists.txt
 +++ b/WoW/Source/ObjectMgrClient/CMakeLists.txt
 @@ -8,3 +8,8 @@ target_include_directories(ObjectMgrClient
@@ -923,7 +923,7 @@ index 4ae3342..1f144ee 100644
 +        Extension
 +)
 diff --git a/WoW/Source/ObjectMgrClient/ObjectMgrClient.cpp b/WoW/Source/ObjectMgrClient/ObjectMgrClient.cpp
-index 2019fa9..893d342 100644
+index 2019fa9a..893d3427 100644
 --- a/WoW/Source/ObjectMgrClient/ObjectMgrClient.cpp
 +++ b/WoW/Source/ObjectMgrClient/ObjectMgrClient.cpp
 @@ -24,6 +24,7 @@
@@ -966,7 +966,7 @@ index 2019fa9..893d342 100644
  
      ObjectMgr* mgr = s_curMgr;
 diff --git a/WoW/Source/Ui/WorldFrame.cpp b/WoW/Source/Ui/WorldFrame.cpp
-index b52f89f..380902f 100644
+index b52f89f9..380902fb 100644
 --- a/WoW/Source/Ui/WorldFrame.cpp
 +++ b/WoW/Source/Ui/WorldFrame.cpp
 @@ -1477,6 +1477,9 @@ static int32_t UnitUpdateProc(WOWGUID guid, void* param) {
@@ -980,7 +980,7 @@ index b52f89f..380902f 100644
  }
  
 diff --git a/WoW/Source/WorldClient/MapArea.cpp b/WoW/Source/WorldClient/MapArea.cpp
-index 3d49259..79a4143 100644
+index 3d49259e..79a4143a 100644
 --- a/WoW/Source/WorldClient/MapArea.cpp
 +++ b/WoW/Source/WorldClient/MapArea.cpp
 @@ -11,6 +11,7 @@
@@ -1013,7 +1013,7 @@ index 3d49259..79a4143 100644
      area->m_asyncObject = nullptr;
      area->m_file = nullptr;
 diff --git a/WoW/Source/WorldClient/MapObjRead.cpp b/WoW/Source/WorldClient/MapObjRead.cpp
-index 4913da5..5fd27bc 100644
+index 4913da53..5fd27bcc 100644
 --- a/WoW/Source/WorldClient/MapObjRead.cpp
 +++ b/WoW/Source/WorldClient/MapObjRead.cpp
 @@ -9,6 +9,7 @@
@@ -1056,7 +1056,7 @@ index 4913da5..5fd27bc 100644
          return;
      }
 diff --git a/WoW/Source/WowSvcs/WowSvcsClient/ClientServices.cpp b/WoW/Source/WowSvcs/WowSvcsClient/ClientServices.cpp
-index ad08abe..50b6056 100644
+index ad08abe8..50b6056b 100644
 --- a/WoW/Source/WowSvcs/WowSvcsClient/ClientServices.cpp
 +++ b/WoW/Source/WowSvcs/WowSvcsClient/ClientServices.cpp
 @@ -14,6 +14,7 @@

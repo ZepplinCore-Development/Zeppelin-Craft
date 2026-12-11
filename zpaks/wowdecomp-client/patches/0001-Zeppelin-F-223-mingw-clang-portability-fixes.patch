@@ -11,7 +11,7 @@ Subject: [PATCH] Zeppelin F-223: mingw/clang portability fixes
  2 files changed, 31 insertions(+), 31 deletions(-)
 
 diff --git a/Engine/Source/Base/CDataStore.h b/Engine/Source/Base/CDataStore.h
-index 178ec06..fe5d00e 100644
+index 178ec062..fe5d00ec 100644
 --- a/Engine/Source/Base/CDataStore.h
 +++ b/Engine/Source/Base/CDataStore.h
 @@ -67,7 +67,7 @@ class CDataStoreCache : public CDataStore {
@@ -24,7 +24,7 @@ index 178ec06..fe5d00e 100644
      CDataStoreCache();
  };
 diff --git a/WoW/Source/Battlenet/BSN/BSNEncodeInterface.cpp b/WoW/Source/Battlenet/BSN/BSNEncodeInterface.cpp
-index 1fc28e3..b1a82d8 100644
+index 1fc28e3e..b1a82d86 100644
 --- a/WoW/Source/Battlenet/BSN/BSNEncodeInterface.cpp
 +++ b/WoW/Source/Battlenet/BSN/BSNEncodeInterface.cpp
 @@ -111,7 +111,7 @@ uint32_t BSN::BSNPrimitiveEncoder::GetFourCC(const EncodeContext* context) const

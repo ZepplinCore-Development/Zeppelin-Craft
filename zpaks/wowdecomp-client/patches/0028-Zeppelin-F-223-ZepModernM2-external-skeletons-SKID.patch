@@ -17,7 +17,7 @@ Claude-Session: https://claude.ai/code/session_01ByrZ7GxoHC9wfGdkRwtqCX
  1 file changed, 244 insertions(+), 6 deletions(-)
 
 diff --git a/Extensions/ZepModernM2/src/ZepModernM2.cpp b/Extensions/ZepModernM2/src/ZepModernM2.cpp
-index 9be9f76..19c4d92 100644
+index 9be9f765..19c4d92c 100644
 --- a/Extensions/ZepModernM2/src/ZepModernM2.cpp
 +++ b/Extensions/ZepModernM2/src/ZepModernM2.cpp
 @@ -28,8 +28,12 @@

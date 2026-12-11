@@ -14,7 +14,7 @@ Subject: [PATCH] Zeppelin F-223: mingw link/startup portability
  4 files changed, 17 insertions(+), 3 deletions(-)
 
 diff --git a/Engine/Source/SoundEngine/fmodex/win32/src/fmod_channel_dsound.cpp b/Engine/Source/SoundEngine/fmodex/win32/src/fmod_channel_dsound.cpp
-index a31b562..0424fd6 100644
+index a31b562e..0424fd66 100644
 --- a/Engine/Source/SoundEngine/fmodex/win32/src/fmod_channel_dsound.cpp
 +++ b/Engine/Source/SoundEngine/fmodex/win32/src/fmod_channel_dsound.cpp
 @@ -156,7 +156,7 @@ FMOD_RESULT ChannelDSound::alloc()
@@ -27,7 +27,7 @@ index a31b562..0424fd6 100644
  		{
  			return FMOD_ERR_OUTPUT_DRIVERCALL; 
 diff --git a/Tools/WowClient/CMakeLists.txt b/Tools/WowClient/CMakeLists.txt
-index 131001f..a86a5de 100644
+index 131001fb..a86a5ded 100644
 --- a/Tools/WowClient/CMakeLists.txt
 +++ b/Tools/WowClient/CMakeLists.txt
 @@ -36,7 +36,11 @@ target_include_directories(WowClient
@@ -44,7 +44,7 @@ index 131001f..a86a5de 100644
  target_link_libraries(WowClient
      PRIVATE
 diff --git a/WoW/Source/CMakeLists.txt b/WoW/Source/CMakeLists.txt
-index 1a4cb7b..30bfe51 100644
+index 1a4cb7b7..30bfe51b 100644
 --- a/WoW/Source/CMakeLists.txt
 +++ b/WoW/Source/CMakeLists.txt
 @@ -29,7 +29,11 @@ target_include_directories(Wow
@@ -61,7 +61,7 @@ index 1a4cb7b..30bfe51 100644
  target_link_libraries(Wow
      PRIVATE
 diff --git a/WoW/Source/Win64/WinMain.cpp b/WoW/Source/Win64/WinMain.cpp
-index f5b3859..c29df27 100644
+index f5b38598..c29df274 100644
 --- a/WoW/Source/Win64/WinMain.cpp
 +++ b/WoW/Source/Win64/WinMain.cpp
 @@ -6,6 +6,12 @@

@@ -17,7 +17,7 @@ Claude-Session: https://claude.ai/code/session_01ByrZ7GxoHC9wfGdkRwtqCX
  4 files changed, 48 insertions(+), 1 deletion(-)
 
 diff --git a/Engine/Source/Model2/M2Shared.cpp b/Engine/Source/Model2/M2Shared.cpp
-index df84de6..957e83f 100644
+index df84de60..957e83fd 100644
 --- a/Engine/Source/Model2/M2Shared.cpp
 +++ b/Engine/Source/Model2/M2Shared.cpp
 @@ -742,7 +742,9 @@ CShaderEffect* CM2Shared::GetEffect(M2Batch* batch) {
@@ -62,7 +62,7 @@ index df84de6..957e83f 100644
          DebugLog("Corrupt model data: %s", this->m_fileName);
          return 0;
 diff --git a/WoW/Source/Extension/ExtensionMgr.h b/WoW/Source/Extension/ExtensionMgr.h
-index 7f88fe8..679c478 100644
+index 7f88fe8a..679c4789 100644
 --- a/WoW/Source/Extension/ExtensionMgr.h
 +++ b/WoW/Source/Extension/ExtensionMgr.h
 @@ -13,6 +13,8 @@ class CGUnit_C;
@@ -85,7 +85,7 @@ index 7f88fe8..679c478 100644
      void OnModelSkinLoaded(CM2Shared* shared);
      void OnModelTexturesCreated(CM2Shared* shared);
 diff --git a/WoW/Source/Extension/ScriptDefines/ModelScript.cpp b/WoW/Source/Extension/ScriptDefines/ModelScript.cpp
-index 625a079..bbb194c 100644
+index 625a079c..bbb194c4 100644
 --- a/WoW/Source/Extension/ScriptDefines/ModelScript.cpp
 +++ b/WoW/Source/Extension/ScriptDefines/ModelScript.cpp
 @@ -2,6 +2,18 @@
@@ -108,7 +108,7 @@ index 625a079..bbb194c 100644
      CALL_HOOKS(ModelScript, script->OnModelSharedLoaded(*shared));
  }
 diff --git a/WoW/Source/Extension/ScriptDefines/ModelScript.h b/WoW/Source/Extension/ScriptDefines/ModelScript.h
-index 5296baf..108b821 100644
+index 5296baf8..108b8210 100644
 --- a/WoW/Source/Extension/ScriptDefines/ModelScript.h
 +++ b/WoW/Source/Extension/ScriptDefines/ModelScript.h
 @@ -6,6 +6,8 @@

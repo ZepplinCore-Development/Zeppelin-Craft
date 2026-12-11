@@ -29,7 +29,7 @@ Subject: [PATCH] feat(extensions): adding extensions/modules basic system
  create mode 100644 WoW/Source/Extension/ExtensionScript.h
 
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index 468c8c4..734e437 100644
+index 468c8c4a..734e4370 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
 @@ -89,6 +89,7 @@ add_subdirectory(WoW/Source/Battlenet)
@@ -50,10 +50,10 @@ index 468c8c4..734e437 100644
  endif ()
 diff --git a/Extensions/.gitkeep b/Extensions/.gitkeep
 new file mode 100644
-index 0000000..e69de29
+index 00000000..e69de29b
 diff --git a/Extensions/CMakeLists.txt b/Extensions/CMakeLists.txt
 new file mode 100644
-index 0000000..649541e
+index 00000000..649541e3
 --- /dev/null
 +++ b/Extensions/CMakeLists.txt
 @@ -0,0 +1,57 @@
@@ -117,7 +117,7 @@ index 0000000..649541e
 \ No newline at end of file
 diff --git "a/Extensions/ExtensionsLoader.cpp.in\342\200\216" "b/Extensions/ExtensionsLoader.cpp.in\342\200\216"
 new file mode 100644
-index 0000000..9999154
+index 00000000..99991546
 --- /dev/null
 +++ "b/Extensions/ExtensionsLoader.cpp.in\342\200\216"
 @@ -0,0 +1,9 @@
@@ -133,7 +133,7 @@ index 0000000..9999154
 \ No newline at end of file
 diff --git a/Extensions/HelloWorld/src/HelloWorld.cpp b/Extensions/HelloWorld/src/HelloWorld.cpp
 new file mode 100644
-index 0000000..ff898bf
+index 00000000..ff898bf4
 --- /dev/null
 +++ b/Extensions/HelloWorld/src/HelloWorld.cpp
 @@ -0,0 +1,36 @@
@@ -175,7 +175,7 @@ index 0000000..ff898bf
 +}
 \ No newline at end of file
 diff --git a/Tools/WowClient/CMakeLists.txt b/Tools/WowClient/CMakeLists.txt
-index a86a5de..834cec5 100644
+index a86a5ded..834cec5c 100644
 --- a/Tools/WowClient/CMakeLists.txt
 +++ b/Tools/WowClient/CMakeLists.txt
 @@ -72,6 +72,7 @@ target_link_libraries(WowClient
@@ -194,7 +194,7 @@ index a86a5de..834cec5 100644
          dbghelp
  )
 diff --git a/WoW/Source/CMakeLists.txt b/WoW/Source/CMakeLists.txt
-index 30bfe51..192d75c 100644
+index 30bfe51b..192d75ca 100644
 --- a/WoW/Source/CMakeLists.txt
 +++ b/WoW/Source/CMakeLists.txt
 @@ -65,6 +65,7 @@ target_link_libraries(Wow
@@ -212,7 +212,7 @@ index 30bfe51..192d75c 100644
 +        WowExtensions
  )
 diff --git a/WoW/Source/Client.cpp b/WoW/Source/Client.cpp
-index 1207fb9..89ef27c 100644
+index 1207fb9c..89ef27ca 100644
 --- a/WoW/Source/Client.cpp
 +++ b/WoW/Source/Client.cpp
 @@ -51,6 +51,7 @@
@@ -261,7 +261,7 @@ index 1207fb9..89ef27c 100644
      OsTimeShutdown();
 diff --git a/WoW/Source/Extension/CMakeLists.txt b/WoW/Source/Extension/CMakeLists.txt
 new file mode 100644
-index 0000000..f1d3f8d
+index 00000000..f1d3f8db
 --- /dev/null
 +++ b/WoW/Source/Extension/CMakeLists.txt
 @@ -0,0 +1,10 @@
@@ -278,7 +278,7 @@ index 0000000..f1d3f8d
 \ No newline at end of file
 diff --git a/WoW/Source/Extension/ExtensionLoader.h b/WoW/Source/Extension/ExtensionLoader.h
 new file mode 100644
-index 0000000..76ede2e
+index 00000000..76ede2e6
 --- /dev/null
 +++ b/WoW/Source/Extension/ExtensionLoader.h
 @@ -0,0 +1,15 @@
@@ -300,7 +300,7 @@ index 0000000..76ede2e
 \ No newline at end of file
 diff --git a/WoW/Source/Extension/ExtensionMgr.cpp b/WoW/Source/Extension/ExtensionMgr.cpp
 new file mode 100644
-index 0000000..1c16066
+index 00000000..1c160669
 --- /dev/null
 +++ b/WoW/Source/Extension/ExtensionMgr.cpp
 @@ -0,0 +1,108 @@
@@ -415,7 +415,7 @@ index 0000000..1c16066
 \ No newline at end of file
 diff --git a/WoW/Source/Extension/ExtensionMgr.h b/WoW/Source/Extension/ExtensionMgr.h
 new file mode 100644
-index 0000000..8f88e68
+index 00000000..8f88e685
 --- /dev/null
 +++ b/WoW/Source/Extension/ExtensionMgr.h
 @@ -0,0 +1,49 @@
@@ -471,7 +471,7 @@ index 0000000..8f88e68
 \ No newline at end of file
 diff --git a/WoW/Source/Extension/ExtensionScript.h b/WoW/Source/Extension/ExtensionScript.h
 new file mode 100644
-index 0000000..0b1437b
+index 00000000..0b1437b2
 --- /dev/null
 +++ b/WoW/Source/Extension/ExtensionScript.h
 @@ -0,0 +1,34 @@

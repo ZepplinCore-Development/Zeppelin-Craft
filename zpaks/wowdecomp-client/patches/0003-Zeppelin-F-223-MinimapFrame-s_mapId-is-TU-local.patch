@@ -10,7 +10,7 @@ clang -fms-extensions keeps external linkage and the link fails on a duplicate. 
  1 file changed, 13 insertions(+), 13 deletions(-)
 
 diff --git a/WoW/Source/Ui/MinimapFrame.cpp b/WoW/Source/Ui/MinimapFrame.cpp
-index 5a6cac4..a0eba8c 100644
+index 5a6cac47..a0eba8c3 100644
 --- a/WoW/Source/Ui/MinimapFrame.cpp
 +++ b/WoW/Source/Ui/MinimapFrame.cpp
 @@ -197,7 +197,7 @@ static const uint32_t s_outdoorZoomTiles[6] = { 14, 12, 10, 8, 6, 4 };

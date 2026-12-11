@@ -32,7 +32,7 @@ Claude-Session: https://claude.ai/code/session_01ByrZ7GxoHC9wfGdkRwtqCX
  create mode 100644 WoW/Source/Extension/ScriptDefines/ItemScript.h
 
 diff --git a/WoW/Source/Extension/ExtensionMgr.cpp b/WoW/Source/Extension/ExtensionMgr.cpp
-index d44513a..9908f51 100644
+index d44513a1..9908f517 100644
 --- a/WoW/Source/Extension/ExtensionMgr.cpp
 +++ b/WoW/Source/Extension/ExtensionMgr.cpp
 @@ -66,6 +66,7 @@ void ExtensionMgr::Unload() {
@@ -44,7 +44,7 @@ index d44513a..9908f51 100644
      ScriptRegistry<MapObjectScript>::Clear();
      ScriptRegistry<ModelScript>::Clear();
 diff --git a/WoW/Source/Extension/ExtensionMgr.h b/WoW/Source/Extension/ExtensionMgr.h
-index 5e33792..82301ab 100644
+index 5e337922..82301ab9 100644
 --- a/WoW/Source/Extension/ExtensionMgr.h
 +++ b/WoW/Source/Extension/ExtensionMgr.h
 @@ -20,6 +20,7 @@ class CSimpleFrame;
@@ -83,7 +83,7 @@ index 5e33792..82301ab 100644
      // Registration API. A function registered here is a global in every FrameScript state of the
      // contexts in the mask (FrameScriptContexts), registered through FrameScript_RegisterFunction
 diff --git a/WoW/Source/Extension/ScriptDefines/AllScriptsObjects.h b/WoW/Source/Extension/ScriptDefines/AllScriptsObjects.h
-index cdb6127..6f7d543 100644
+index cdb6127a..6f7d543c 100644
 --- a/WoW/Source/Extension/ScriptDefines/AllScriptsObjects.h
 +++ b/WoW/Source/Extension/ScriptDefines/AllScriptsObjects.h
 @@ -6,6 +6,7 @@
@@ -96,7 +96,7 @@ index cdb6127..6f7d543 100644
  #include "WoW/Source/Extension/ScriptDefines/ModelScript.h"
 diff --git a/WoW/Source/Extension/ScriptDefines/ItemScript.cpp b/WoW/Source/Extension/ScriptDefines/ItemScript.cpp
 new file mode 100644
-index 0000000..7f1e544
+index 00000000..7f1e544d
 --- /dev/null
 +++ b/WoW/Source/Extension/ScriptDefines/ItemScript.cpp
 @@ -0,0 +1,13 @@
@@ -115,7 +115,7 @@ index 0000000..7f1e544
 +}
 diff --git a/WoW/Source/Extension/ScriptDefines/ItemScript.h b/WoW/Source/Extension/ScriptDefines/ItemScript.h
 new file mode 100644
-index 0000000..28d4da9
+index 00000000..28d4da94
 --- /dev/null
 +++ b/WoW/Source/Extension/ScriptDefines/ItemScript.h
 @@ -0,0 +1,25 @@
@@ -145,7 +145,7 @@ index 0000000..28d4da9
 +
 +#endif
 diff --git a/WoW/Source/Extension/ScriptDefines/TerrainScript.cpp b/WoW/Source/Extension/ScriptDefines/TerrainScript.cpp
-index 5585edc..4d3d165 100644
+index 5585edc8..4d3d165f 100644
 --- a/WoW/Source/Extension/ScriptDefines/TerrainScript.cpp
 +++ b/WoW/Source/Extension/ScriptDefines/TerrainScript.cpp
 @@ -14,6 +14,10 @@ void ExtensionMgr::OnTerrainChunkCreated(CMapChunk* chunk) {
@@ -160,7 +160,7 @@ index 5585edc..4d3d165 100644
      CALL_HOOKS(TerrainScript, script->OnTerrainChunkPurge(*chunk));
  }
 diff --git a/WoW/Source/Extension/ScriptDefines/TerrainScript.h b/WoW/Source/Extension/ScriptDefines/TerrainScript.h
-index c54bf5b..4875e7d 100644
+index c54bf5bb..4875e7d2 100644
 --- a/WoW/Source/Extension/ScriptDefines/TerrainScript.h
 +++ b/WoW/Source/Extension/ScriptDefines/TerrainScript.h
 @@ -1,6 +1,7 @@
@@ -186,7 +186,7 @@ index c54bf5b..4875e7d 100644
  
  #endif
 diff --git a/WoW/Source/Extension/ScriptDefines/WorldScript.cpp b/WoW/Source/Extension/ScriptDefines/WorldScript.cpp
-index b1cd5a3..c015ebb 100644
+index b1cd5a38..c015ebb9 100644
 --- a/WoW/Source/Extension/ScriptDefines/WorldScript.cpp
 +++ b/WoW/Source/Extension/ScriptDefines/WorldScript.cpp
 @@ -18,6 +18,10 @@ void ExtensionMgr::OnMapUnload() {
@@ -201,7 +201,7 @@ index b1cd5a3..c015ebb 100644
      CALL_HOOKS(WorldScript, script->OnWorldUpdate(elapsedSec));
  }
 diff --git a/WoW/Source/Extension/ScriptDefines/WorldScript.h b/WoW/Source/Extension/ScriptDefines/WorldScript.h
-index b6cba6a..ff4a745 100644
+index b6cba6aa..ff4a7454 100644
 --- a/WoW/Source/Extension/ScriptDefines/WorldScript.h
 +++ b/WoW/Source/Extension/ScriptDefines/WorldScript.h
 @@ -43,6 +43,14 @@ class WorldScript : public ScriptObject {
@@ -220,7 +220,7 @@ index b6cba6a..ff4a745 100644
  
  #endif
 diff --git a/WoW/Source/UIUtil/CMakeLists.txt b/WoW/Source/UIUtil/CMakeLists.txt
-index 3cad7a4..12f3d72 100644
+index 3cad7a44..12f3d728 100644
 --- a/WoW/Source/UIUtil/CMakeLists.txt
 +++ b/WoW/Source/UIUtil/CMakeLists.txt
 @@ -8,3 +8,8 @@ target_include_directories(UIUtil
@@ -233,7 +233,7 @@ index 3cad7a4..12f3d72 100644
 +        Extension
 +)
 diff --git a/WoW/Source/UIUtil/Tooltip.cpp b/WoW/Source/UIUtil/Tooltip.cpp
-index ee42699..30acee3 100644
+index ee426997..30acee31 100644
 --- a/WoW/Source/UIUtil/Tooltip.cpp
 +++ b/WoW/Source/UIUtil/Tooltip.cpp
 @@ -14,6 +14,7 @@
@@ -304,7 +304,7 @@ index ee42699..30acee3 100644
  
  // VERIFY: 716dc312 auto
 diff --git a/WoW/Source/Ui/MinimapFrame.cpp b/WoW/Source/Ui/MinimapFrame.cpp
-index a0eba8c..469d28f 100644
+index a0eba8c3..469d28f5 100644
 --- a/WoW/Source/Ui/MinimapFrame.cpp
 +++ b/WoW/Source/Ui/MinimapFrame.cpp
 @@ -56,6 +56,7 @@
@@ -367,7 +367,7 @@ index a0eba8c..469d28f 100644
      s_minimapMapId = mapId;
      UpdatePointsOfInterest();
 diff --git a/WoW/Source/Ui/MinimapFrame.h b/WoW/Source/Ui/MinimapFrame.h
-index 346ef25..590bfa6 100644
+index 346ef25d..590bfa6d 100644
 --- a/WoW/Source/Ui/MinimapFrame.h
 +++ b/WoW/Source/Ui/MinimapFrame.h
 @@ -222,6 +222,7 @@ TSGrowableArray<AreaPOIRec*>* MinimapGetPOI(int32_t* changed);
@@ -379,7 +379,7 @@ index 346ef25..590bfa6 100644
  void MinimapShutdown();
  void MinimapSetDynamicPOI(int32_t index, int32_t flags, float x, float y, int32_t icon, int32_t importance, const char* name);
 diff --git a/WoW/Source/WorldClient/Map.cpp b/WoW/Source/WorldClient/Map.cpp
-index 2761afb..3aff808 100644
+index 2761afbc..3aff8083 100644
 --- a/WoW/Source/WorldClient/Map.cpp
 +++ b/WoW/Source/WorldClient/Map.cpp
 @@ -83,6 +83,7 @@
@@ -436,7 +436,7 @@ index 2761afb..3aff808 100644
  }
  
 diff --git a/WoW/Source/WorldClient/Map.h b/WoW/Source/WorldClient/Map.h
-index fe8cd31..2aa0344 100644
+index fe8cd31b..2aa0344a 100644
 --- a/WoW/Source/WorldClient/Map.h
 +++ b/WoW/Source/WorldClient/Map.h
 @@ -290,6 +290,9 @@ class CMap {

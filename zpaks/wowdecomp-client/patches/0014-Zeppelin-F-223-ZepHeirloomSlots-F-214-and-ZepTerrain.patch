@@ -19,7 +19,7 @@ Claude-Session: https://claude.ai/code/session_01ByrZ7GxoHC9wfGdkRwtqCX
 
 diff --git a/Extensions/ZepHeirloomSlots/src/ZepHeirloomSlots.cpp b/Extensions/ZepHeirloomSlots/src/ZepHeirloomSlots.cpp
 new file mode 100644
-index 0000000..4eb45f7
+index 00000000..4eb45f7a
 --- /dev/null
 +++ b/Extensions/ZepHeirloomSlots/src/ZepHeirloomSlots.cpp
 @@ -0,0 +1,46 @@
@@ -71,7 +71,7 @@ index 0000000..4eb45f7
 +}
 diff --git a/Extensions/ZepTerrainPhase/src/ZepTerrainPhase.cpp b/Extensions/ZepTerrainPhase/src/ZepTerrainPhase.cpp
 new file mode 100644
-index 0000000..6bb8585
+index 00000000..6bb85852
 --- /dev/null
 +++ b/Extensions/ZepTerrainPhase/src/ZepTerrainPhase.cpp
 @@ -0,0 +1,205 @@

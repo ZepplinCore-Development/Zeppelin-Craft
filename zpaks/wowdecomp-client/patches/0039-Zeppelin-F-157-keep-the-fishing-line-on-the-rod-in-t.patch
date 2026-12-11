@@ -18,7 +18,7 @@ Claude-Session: https://claude.ai/code/session_01ByrZ7GxoHC9wfGdkRwtqCX
  3 files changed, 45 insertions(+), 2 deletions(-)
 
 diff --git a/WoW/Source/Object/ObjectClient/Effect_C.cpp b/WoW/Source/Object/ObjectClient/Effect_C.cpp
-index ad8d7f1..f74f044 100644
+index ad8d7f13..f74f044f 100644
 --- a/WoW/Source/Object/ObjectClient/Effect_C.cpp
 +++ b/WoW/Source/Object/ObjectClient/Effect_C.cpp
 @@ -258,6 +258,39 @@ void CEffect::AddFishingLine(CGObject_C* object, const WOWGUID& target) {
@@ -78,7 +78,7 @@ index ad8d7f1..f74f044 100644
      }
  
 diff --git a/WoW/Source/Object/ObjectClient/Effect_C.h b/WoW/Source/Object/ObjectClient/Effect_C.h
-index 4754419..0374974 100644
+index 4754419a..03749744 100644
 --- a/WoW/Source/Object/ObjectClient/Effect_C.h
 +++ b/WoW/Source/Object/ObjectClient/Effect_C.h
 @@ -87,6 +87,7 @@ class CEffect {
@@ -90,7 +90,7 @@ index 4754419..0374974 100644
      void AddAnimKitEffect(int32_t spellId, const SpellVisualKitRec* kit, const WOWGUID* guid, uint32_t flags, uint32_t fadeTime);
      void AddSoundEffect(int32_t soundId, int32_t expireTime, int32_t spellId, const C3Vector* position, CGObject_C* object, uint32_t fadeTime);
 diff --git a/WoW/Source/Object/ObjectClient/Unit_C.cpp b/WoW/Source/Object/ObjectClient/Unit_C.cpp
-index 1e956be..9b6f170 100644
+index 1e956be9..9b6f1701 100644
 --- a/WoW/Source/Object/ObjectClient/Unit_C.cpp
 +++ b/WoW/Source/Object/ObjectClient/Unit_C.cpp
 @@ -1393,6 +1393,10 @@ void CGUnit_C::ModelLoaded(CM2Model* model) {

@@ -37,6 +37,8 @@ local AO_QUALITY = { [0] = "Low (2)", "Medium (4)", "High (9)", "Ultra (27)" };
 local VIEW_QUALITY = { [0] = "Low (185 yd)", "Fair (507 yd)", "Good (727 yd)", "High (1057 yd)", "Ultra (1250 yd)" };
 local ALPHA_AA = { [0] = "Off", "Coverage", "Supersampled" };
 local COVERAGE_EDGES = { [0] = "Plain", "Sharp", "Analytic", "Per Sample" };
+-- Zeppelin I-442: TAA object motion vectors (hdTAAMotion).
+local TAA_MOTION = { [0] = "Camera Only", "Characters", "All Models" };
 -- Zeppelin I-471: M2 alpha-key threshold (m2AlphaKey). ALPHA_KEY_ENDS: the slider's end labels (the full names do not fit).
 local ALPHA_KEY = { [0] = "Stock (224)", "Per model (default)", "Retail (128) everywhere" };
 local ALPHA_KEY_ENDS = { "Stock", "Retail" };
@@ -358,6 +360,10 @@ local PAGES = {
 				   info = "Sharpens the blended image, which TAA softens slightly. Kept within each pixel's neighbours, so it adds no halos.", cost = NO_COST },
 				S{ cvar = "hdTAABlend", parent = "hdTAA", text = "TAA Frame Weight", minValue = 0.05, maxValue = 0.5, valueStep = 0.01, decimals = 2, vulkan = true,
 				   info = "How much each new frame counts. Lower is smoother and calmer (more frames blended), higher reacts faster and blurs moving things less. 0.10 blends about ten frames.", cost = NO_COST },
+				-- Zeppelin I-442: per-object motion vectors (vulkan/pipelines/Motion.cpp).
+				S{ cvar = "hdTAAMotion", parent = "hdTAA", text = "TAA Object Motion", minValue = 0, maxValue = 2, valueStep = 1, names = TAA_MOTION, vulkan = true,
+				   info = "Tells TAA how each moving model moved, so a running character, a walking guard or a swinging arm keeps its own history instead of the camera's and does not leave a ghost behind it. Characters covers players, creatures and their gear; All Models adds every animated model (doodads, banners). Camera Only is the old behaviour. Trees and grass swaying in the wind are not tracked yet.",
+				   cost = "about +1 ms GPU and +0.3 ms CPU per frame when another effect already uses the G-buffer (Sun Shadows, AO normals); on its own it turns the G-buffer on, which costs much more on a weak GPU." },
 			},
 		},
 		status = {

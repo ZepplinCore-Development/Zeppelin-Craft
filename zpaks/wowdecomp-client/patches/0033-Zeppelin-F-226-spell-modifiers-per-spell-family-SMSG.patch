@@ -18,7 +18,7 @@ Claude-Session: https://claude.ai/code/session_01ByrZ7GxoHC9wfGdkRwtqCX
  3 files changed, 75 insertions(+), 9 deletions(-)
 
 diff --git a/WoW/Source/Magic/MagicClient/Spell_C.cpp b/WoW/Source/Magic/MagicClient/Spell_C.cpp
-index 0494926..68fa452 100644
+index 04949261..68fa4527 100644
 --- a/WoW/Source/Magic/MagicClient/Spell_C.cpp
 +++ b/WoW/Source/Magic/MagicClient/Spell_C.cpp
 @@ -148,6 +148,17 @@ static int32_t s_spellPctModifiers[96][31];
@@ -152,7 +152,7 @@ index 0494926..68fa452 100644
  // OFFSET: 0x00805FC0
  bool Spell_C_IsCurrentItem(int32_t itemId) {
 diff --git a/WoW/Source/Magic/MagicClient/Spell_C.h b/WoW/Source/Magic/MagicClient/Spell_C.h
-index 72aac92..0def843 100644
+index 72aac924..0def843e 100644
 --- a/WoW/Source/Magic/MagicClient/Spell_C.h
 +++ b/WoW/Source/Magic/MagicClient/Spell_C.h
 @@ -160,6 +160,7 @@ int32_t Packet_MSG_CHANNEL_UPDATE(void* param, NETMESSAGE msgId, uint32_t time,
@@ -164,7 +164,7 @@ index 72aac92..0def843 100644
  int32_t Packet_SMSG_FEIGN_DEATH_RESISTED(void* param, NETMESSAGE msgId, uint32_t time, CDataStore* msg);
  int32_t Packet_SMSG_SPELL_UPDATE_CHAIN_TARGETS(void* param, NETMESSAGE msgId, uint32_t time, CDataStore* msg);
 diff --git a/WoW/Source/Net/Types.h b/WoW/Source/Net/Types.h
-index 598c8b9..ddd8955 100644
+index 598c8b91..ddd89552 100644
 --- a/WoW/Source/Net/Types.h
 +++ b/WoW/Source/Net/Types.h
 @@ -938,6 +938,7 @@ enum NETMESSAGE {

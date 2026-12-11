@@ -13,7 +13,7 @@ Claude-Session: https://claude.ai/code/session_01ByrZ7GxoHC9wfGdkRwtqCX
  1 file changed, 61 insertions(+), 6 deletions(-)
 
 diff --git a/Engine/Source/Frame/CSimpleMovieFrame.cpp b/Engine/Source/Frame/CSimpleMovieFrame.cpp
-index dd20c1d..855b679 100644
+index dd20c1d7..855b679b 100644
 --- a/Engine/Source/Frame/CSimpleMovieFrame.cpp
 +++ b/Engine/Source/Frame/CSimpleMovieFrame.cpp
 @@ -216,6 +216,35 @@ static uint32_t s_frameOffset[6] = { 0x4B00, 0x18000, 0x19000, 0, 0x10680, 0x260

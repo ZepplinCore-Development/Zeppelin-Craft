@@ -22,7 +22,7 @@ Claude-Session: https://claude.ai/code/session_01ByrZ7GxoHC9wfGdkRwtqCX
  9 files changed, 175 insertions(+), 94 deletions(-)
 
 diff --git a/WoW/Source/Object/ObjectClient/GameObject_C.cpp b/WoW/Source/Object/ObjectClient/GameObject_C.cpp
-index c5f027a..867917b 100644
+index c5f027a0..867917b2 100644
 --- a/WoW/Source/Object/ObjectClient/GameObject_C.cpp
 +++ b/WoW/Source/Object/ObjectClient/GameObject_C.cpp
 @@ -3809,8 +3809,8 @@ int32_t CGGameObject_C::CanHighlight() const {
@@ -37,7 +37,7 @@ index c5f027a..867917b 100644
          }
      }
 diff --git a/WoW/Source/Object/ObjectClient/Player_C.cpp b/WoW/Source/Object/ObjectClient/Player_C.cpp
-index fcdf563..fd98084 100644
+index fcdf563c..fd98084d 100644
 --- a/WoW/Source/Object/ObjectClient/Player_C.cpp
 +++ b/WoW/Source/Object/ObjectClient/Player_C.cpp
 @@ -2799,7 +2799,7 @@ CGPlayer_C::CGPlayer_C(uint32_t time, const CClientObjCreate& create)
@@ -123,7 +123,7 @@ index fcdf563..fd98084 100644
      }
  
 diff --git a/WoW/Source/Object/Player.cpp b/WoW/Source/Object/Player.cpp
-index a302dc7..3b58ade 100644
+index a302dc76..3b58ade0 100644
 --- a/WoW/Source/Object/Player.cpp
 +++ b/WoW/Source/Object/Player.cpp
 @@ -17,7 +17,7 @@ const uint32_t CGPlayer::s_mirrorFields[173] = {
@@ -205,7 +205,7 @@ index a302dc7..3b58ade 100644
 +    return nullptr;
 +}
 diff --git a/WoW/Source/Object/Player.h b/WoW/Source/Object/Player.h
-index dff9daf..72f6a09 100644
+index dff9dafa..72f6a09f 100644
 --- a/WoW/Source/Object/Player.h
 +++ b/WoW/Source/Object/Player.h
 @@ -27,11 +27,15 @@ struct PlayerSkillInfo {
@@ -236,7 +236,7 @@ index dff9daf..72f6a09 100644
  
  #endif
 diff --git a/WoW/Source/ObjectMgrClient/ObjectMgrClient.cpp b/WoW/Source/ObjectMgrClient/ObjectMgrClient.cpp
-index 893d342..008e574 100644
+index 893d3427..008e5744 100644
 --- a/WoW/Source/ObjectMgrClient/ObjectMgrClient.cpp
 +++ b/WoW/Source/ObjectMgrClient/ObjectMgrClient.cpp
 @@ -40,8 +40,16 @@ static thread_local ObjectMgr* s_curMgr;
@@ -350,7 +350,7 @@ index 893d342..008e574 100644
  
              for (CMirrorHandler* handler = list->Head(); handler; handler = list->Head()) {
 diff --git a/WoW/Source/Ui/GameUI.cpp b/WoW/Source/Ui/GameUI.cpp
-index d46ead2..9ca6809 100644
+index d46ead24..9ca68099 100644
 --- a/WoW/Source/Ui/GameUI.cpp
 +++ b/WoW/Source/Ui/GameUI.cpp
 @@ -1778,6 +1778,9 @@ void CGGameUI::InitializeFrameXML() {
@@ -364,7 +364,7 @@ index d46ead2..9ca6809 100644
      if (SFile::FileExistsEx("Interface\\FrameXML\\Bindings.xml", 1)) {
          CGUIBindings::s_bindings->Load("Interface\\FrameXML\\Bindings.xml", &md5, &status);
 diff --git a/WoW/Source/Ui/QuestLog.cpp b/WoW/Source/Ui/QuestLog.cpp
-index db0bec8..304a6d9 100644
+index db0bec8c..304a6d99 100644
 --- a/WoW/Source/Ui/QuestLog.cpp
 +++ b/WoW/Source/Ui/QuestLog.cpp
 @@ -39,7 +39,7 @@
@@ -762,7 +762,7 @@ index db0bec8..304a6d9 100644
  
          for (uint32_t j = 0; j < poi->m_blobs.m_count; j++) {
 diff --git a/WoW/Source/Ui/QuestLog.h b/WoW/Source/Ui/QuestLog.h
-index 74b5ce5..82a85d2 100644
+index 74b5ce51..82a85d29 100644
 --- a/WoW/Source/Ui/QuestLog.h
 +++ b/WoW/Source/Ui/QuestLog.h
 @@ -73,6 +73,12 @@ int32_t CalculateExperience(int32_t questId, int32_t level);
@@ -799,7 +799,7 @@ index 74b5ce5..82a85d2 100644
      static uint32_t m_numQuestWatches;
      static int32_t m_timeOffset;
 diff --git a/WoW/Source/Ui/QuestLog_Scripts.cpp b/WoW/Source/Ui/QuestLog_Scripts.cpp
-index 4efd362..61fad68 100644
+index 4efd3622..61fad683 100644
 --- a/WoW/Source/Ui/QuestLog_Scripts.cpp
 +++ b/WoW/Source/Ui/QuestLog_Scripts.cpp
 @@ -266,11 +266,11 @@ static int32_t Script_GetQuestTimers(lua_State* L) {

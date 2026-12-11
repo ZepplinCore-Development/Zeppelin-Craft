@@ -17,7 +17,7 @@ Claude-Session: https://claude.ai/code/session_01ByrZ7GxoHC9wfGdkRwtqCX
  1 file changed, 50 insertions(+), 78 deletions(-)
 
 diff --git a/WoW/Common/ComponentCore/ComponentUtils.cpp b/WoW/Common/ComponentCore/ComponentUtils.cpp
-index 5531cb2..1ade09a 100644
+index 5531cb25..1ade09a2 100644
 --- a/WoW/Common/ComponentCore/ComponentUtils.cpp
 +++ b/WoW/Common/ComponentCore/ComponentUtils.cpp
 @@ -245,111 +245,83 @@ int32_t BuildComponentArray(uint32_t count, st_race** lookupOut) {

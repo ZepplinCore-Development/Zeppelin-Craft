@@ -17,7 +17,7 @@ Claude-Session: https://claude.ai/code/session_01ByrZ7GxoHC9wfGdkRwtqCX
 
 diff --git a/Extensions/ZepModernAdt/src/ZepModernAdt.cpp b/Extensions/ZepModernAdt/src/ZepModernAdt.cpp
 new file mode 100644
-index 0000000..7b24980
+index 00000000..7b249807
 --- /dev/null
 +++ b/Extensions/ZepModernAdt/src/ZepModernAdt.cpp
 @@ -0,0 +1,350 @@

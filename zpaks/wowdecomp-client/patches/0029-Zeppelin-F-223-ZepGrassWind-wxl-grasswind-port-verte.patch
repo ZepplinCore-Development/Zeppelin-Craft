@@ -24,7 +24,7 @@ Claude-Session: https://claude.ai/code/session_01ByrZ7GxoHC9wfGdkRwtqCX
  create mode 100644 Extensions/ZepGrassWind/src/ZepGrassWind.cpp
 
 diff --git a/Engine/Source/Gx/CGxDeviceD3d/CGxDeviceD3d.cpp b/Engine/Source/Gx/CGxDeviceD3d/CGxDeviceD3d.cpp
-index 440ec74..ee905d7 100644
+index 440ec749..ee905d71 100644
 --- a/Engine/Source/Gx/CGxDeviceD3d/CGxDeviceD3d.cpp
 +++ b/Engine/Source/Gx/CGxDeviceD3d/CGxDeviceD3d.cpp
 @@ -12,6 +12,7 @@
@@ -50,7 +50,7 @@ index 440ec74..ee905d7 100644
          shader->m_valid = 1;
      }
 diff --git a/Engine/Source/Gx/CGxDeviceD3d9Ex/CGxDeviceD3d9Ex.cpp b/Engine/Source/Gx/CGxDeviceD3d9Ex/CGxDeviceD3d9Ex.cpp
-index 291b108..86041b1 100644
+index 291b1081..86041b12 100644
 --- a/Engine/Source/Gx/CGxDeviceD3d9Ex/CGxDeviceD3d9Ex.cpp
 +++ b/Engine/Source/Gx/CGxDeviceD3d9Ex/CGxDeviceD3d9Ex.cpp
 @@ -13,6 +13,7 @@
@@ -76,7 +76,7 @@ index 291b108..86041b1 100644
          shader->m_valid = 1;
      }
 diff --git a/Engine/Source/Gx/CMakeLists.txt b/Engine/Source/Gx/CMakeLists.txt
-index fa1bc0f..5b8abff 100644
+index fa1bc0f1..5b8abffe 100644
 --- a/Engine/Source/Gx/CMakeLists.txt
 +++ b/Engine/Source/Gx/CMakeLists.txt
 @@ -25,3 +25,8 @@ if (WIN32)
@@ -90,7 +90,7 @@ index fa1bc0f..5b8abff 100644
 +)
 diff --git a/Extensions/ZepGrassWind/src/ZepGrassWind.cpp b/Extensions/ZepGrassWind/src/ZepGrassWind.cpp
 new file mode 100644
-index 0000000..eda75c2
+index 00000000..eda75c28
 --- /dev/null
 +++ b/Extensions/ZepGrassWind/src/ZepGrassWind.cpp
 @@ -0,0 +1,334 @@
@@ -429,7 +429,7 @@ index 0000000..eda75c2
 +    new ZepGrassWindRenderScript();
 +}
 diff --git a/WoW/Source/Extension/ExtensionMgr.h b/WoW/Source/Extension/ExtensionMgr.h
-index 82b9350..ec461f0 100644
+index 82b9350b..ec461f03 100644
 --- a/WoW/Source/Extension/ExtensionMgr.h
 +++ b/WoW/Source/Extension/ExtensionMgr.h
 @@ -11,6 +11,7 @@ class C3Vector;
@@ -450,7 +450,7 @@ index 82b9350..ec461f0 100644
      void OnWorldRendered();
      void OnFrameEnd();
 diff --git a/WoW/Source/Extension/ScriptDefines/RenderScript.cpp b/WoW/Source/Extension/ScriptDefines/RenderScript.cpp
-index 15e4f29..f92ec6a 100644
+index 15e4f294..f92ec6af 100644
 --- a/WoW/Source/Extension/ScriptDefines/RenderScript.cpp
 +++ b/WoW/Source/Extension/ScriptDefines/RenderScript.cpp
 @@ -14,6 +14,14 @@ void ExtensionMgr::OnFrameEnd() {
@@ -469,7 +469,7 @@ index 15e4f29..f92ec6a 100644
      ScriptRegistry<RenderScript>::AddScript(this);
      sExtensionMgr->Log("Extensions: registered RenderScript %s", name);
 diff --git a/WoW/Source/Extension/ScriptDefines/RenderScript.h b/WoW/Source/Extension/ScriptDefines/RenderScript.h
-index 1afd0ec..93a6895 100644
+index 1afd0ecd..93a6895f 100644
 --- a/WoW/Source/Extension/ScriptDefines/RenderScript.h
 +++ b/WoW/Source/Extension/ScriptDefines/RenderScript.h
 @@ -1,8 +1,11 @@
@@ -503,7 +503,7 @@ index 1afd0ec..93a6895 100644
  
  #endif
 diff --git a/WoW/Source/WorldClient/DetailDoodad.cpp b/WoW/Source/WorldClient/DetailDoodad.cpp
-index e5b8dcf..e1de3f2 100644
+index e5b8dcf8..e1de3f22 100644
 --- a/WoW/Source/WorldClient/DetailDoodad.cpp
 +++ b/WoW/Source/WorldClient/DetailDoodad.cpp
 @@ -30,6 +30,7 @@

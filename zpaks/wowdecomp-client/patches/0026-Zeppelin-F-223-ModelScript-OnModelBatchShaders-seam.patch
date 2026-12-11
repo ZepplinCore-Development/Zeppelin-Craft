@@ -16,7 +16,7 @@ Claude-Session: https://claude.ai/code/session_01ByrZ7GxoHC9wfGdkRwtqCX
  4 files changed, 21 insertions(+)
 
 diff --git a/Engine/Source/Model2/CM2SceneRender.cpp b/Engine/Source/Model2/CM2SceneRender.cpp
-index 338e8d1..2944409 100644
+index 338e8d1c..29444097 100644
 --- a/Engine/Source/Model2/CM2SceneRender.cpp
 +++ b/Engine/Source/Model2/CM2SceneRender.cpp
 @@ -8,6 +8,7 @@
@@ -48,7 +48,7 @@ index 338e8d1..2944409 100644
              batch.m_maxIndex = static_cast<uint16_t>(instances * this->m_curShared->m_skinData->m_vertices.m_count - 1);
              g_theGxDevicePtr->Draw(&batch, 1);
 diff --git a/WoW/Source/Extension/ExtensionMgr.h b/WoW/Source/Extension/ExtensionMgr.h
-index 2c5c912..82b9350 100644
+index 2c5c9126..82b9350b 100644
 --- a/WoW/Source/Extension/ExtensionMgr.h
 +++ b/WoW/Source/Extension/ExtensionMgr.h
 @@ -15,8 +15,10 @@ class CM2Model;
@@ -71,7 +71,7 @@ index 2c5c912..82b9350 100644
      void OnModelSequenceRead(CM2Shared* shared, uint32_t sequenceIndex, void* buffer, uint32_t& size);
      void OnModelSharedLoaded(CM2Shared* shared);
 diff --git a/WoW/Source/Extension/ScriptDefines/ModelScript.cpp b/WoW/Source/Extension/ScriptDefines/ModelScript.cpp
-index bbb194c..42123d7 100644
+index bbb194c4..42123d74 100644
 --- a/WoW/Source/Extension/ScriptDefines/ModelScript.cpp
 +++ b/WoW/Source/Extension/ScriptDefines/ModelScript.cpp
 @@ -14,6 +14,10 @@ void ExtensionMgr::OnModelSequenceRead(CM2Shared* shared, uint32_t sequenceIndex
@@ -86,7 +86,7 @@ index bbb194c..42123d7 100644
      CALL_HOOKS(ModelScript, script->OnModelSharedLoaded(*shared));
  }
 diff --git a/WoW/Source/Extension/ScriptDefines/ModelScript.h b/WoW/Source/Extension/ScriptDefines/ModelScript.h
-index 108b821..9877cab 100644
+index 108b8210..9877cab3 100644
 --- a/WoW/Source/Extension/ScriptDefines/ModelScript.h
 +++ b/WoW/Source/Extension/ScriptDefines/ModelScript.h
 @@ -6,8 +6,10 @@

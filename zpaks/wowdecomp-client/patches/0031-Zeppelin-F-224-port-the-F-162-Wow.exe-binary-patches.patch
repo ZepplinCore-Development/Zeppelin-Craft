@@ -45,7 +45,7 @@ Claude-Session: https://claude.ai/code/session_01ByrZ7GxoHC9wfGdkRwtqCX
  31 files changed, 182 insertions(+), 106 deletions(-)
 
 diff --git a/WoW/Source/Client_CVar.cpp b/WoW/Source/Client_CVar.cpp
-index f7f0319..8dc8c71 100644
+index f7f0319f..8dc8c711 100644
 --- a/WoW/Source/Client_CVar.cpp
 +++ b/WoW/Source/Client_CVar.cpp
 @@ -376,7 +376,7 @@ static bool GammaCallback(CVar* var, const char* oldValue, const char* value, vo
@@ -58,7 +58,7 @@ index f7f0319..8dc8c71 100644
  
      float gamma = s_gammaCvar ? s_gammaCvar->m_floatValue : 1.0f;
 diff --git a/WoW/Source/DB/DBClient/DBCache.h b/WoW/Source/DB/DBClient/DBCache.h
-index 644f346..cd19a18 100644
+index 644f346b..cd19a18e 100644
 --- a/WoW/Source/DB/DBClient/DBCache.h
 +++ b/WoW/Source/DB/DBClient/DBCache.h
 @@ -151,6 +151,8 @@ void DBCache<T, TKey, THashKey>::Load() {
@@ -80,7 +80,7 @@ index 644f346..cd19a18 100644
      GetCacheDirectory(cacheDirectory);
  
 diff --git a/WoW/Source/Object/ObjectClient/Item_C.cpp b/WoW/Source/Object/ObjectClient/Item_C.cpp
-index 3b7d0e3..ec1817d 100644
+index 3b7d0e38..ec1817d5 100644
 --- a/WoW/Source/Object/ObjectClient/Item_C.cpp
 +++ b/WoW/Source/Object/ObjectClient/Item_C.cpp
 @@ -48,6 +48,7 @@
@@ -160,7 +160,7 @@ index 3b7d0e3..ec1817d 100644
  
  // VERIFY: 61c58006 manual
 diff --git a/WoW/Source/Object/ObjectClient/Player_C.cpp b/WoW/Source/Object/ObjectClient/Player_C.cpp
-index 583d3ad..fcdf563 100644
+index 583d3ad6..fcdf563c 100644
 --- a/WoW/Source/Object/ObjectClient/Player_C.cpp
 +++ b/WoW/Source/Object/ObjectClient/Player_C.cpp
 @@ -8324,7 +8324,7 @@ void CGPlayer_C::MeleeModeEnter(const WOWGUID& target) {
@@ -182,7 +182,7 @@ index 583d3ad..fcdf563 100644
  
      if (!player || player->m_unit->m_unitFieldHealth <= 0) {
 diff --git a/WoW/Source/Object/ObjectClient/Unit_C.cpp b/WoW/Source/Object/ObjectClient/Unit_C.cpp
-index ba0faa8..1e956be 100644
+index ba0faa8b..1e956be9 100644
 --- a/WoW/Source/Object/ObjectClient/Unit_C.cpp
 +++ b/WoW/Source/Object/ObjectClient/Unit_C.cpp
 @@ -1596,7 +1596,7 @@ void CGUnit_C::PreAnimate(CGWorldFrame* frame) {
@@ -225,7 +225,7 @@ index ba0faa8..1e956be 100644
              }
  
 diff --git a/WoW/Source/Object/ObjectClient/VisibleItem_C.cpp b/WoW/Source/Object/ObjectClient/VisibleItem_C.cpp
-index 08c2885..d24c346 100644
+index 08c28859..d24c346a 100644
 --- a/WoW/Source/Object/ObjectClient/VisibleItem_C.cpp
 +++ b/WoW/Source/Object/ObjectClient/VisibleItem_C.cpp
 @@ -19,7 +19,13 @@ uint32_t VisibleItem_C::GetClassID() {
@@ -259,7 +259,7 @@ index 08c2885..d24c346 100644
  
  // VERIFY: 0eef7107 auto
 diff --git a/WoW/Source/Object/ObjectClient/VisibleItem_C.h b/WoW/Source/Object/ObjectClient/VisibleItem_C.h
-index d73e852..69381ed 100644
+index d73e8527..69381ed7 100644
 --- a/WoW/Source/Object/ObjectClient/VisibleItem_C.h
 +++ b/WoW/Source/Object/ObjectClient/VisibleItem_C.h
 @@ -9,6 +9,14 @@ class VisibleItem_C {
@@ -278,7 +278,7 @@ index d73e852..69381ed 100644
      uint32_t GetSubtypeID();
      uint32_t GetInventoryType();
 diff --git a/WoW/Source/SoundInterface/SoundInterface2.cpp b/WoW/Source/SoundInterface/SoundInterface2.cpp
-index 3323d7c..de0040d 100644
+index 3323d7c1..de0040df 100644
 --- a/WoW/Source/SoundInterface/SoundInterface2.cpp
 +++ b/WoW/Source/SoundInterface/SoundInterface2.cpp
 @@ -1320,9 +1320,7 @@ int32_t SI2::Init(int32_t restart) {
@@ -293,7 +293,7 @@ index 3323d7c..de0040d 100644
      int32_t outputDriverIndex = 0;
      const char* outputDriverName = "";
 diff --git a/WoW/Source/SoundInterface/SoundInterface2_CVar.cpp b/WoW/Source/SoundInterface/SoundInterface2_CVar.cpp
-index f0f0a1e..f4e5d63 100644
+index f0f0a1ee..f4e5d63a 100644
 --- a/WoW/Source/SoundInterface/SoundInterface2_CVar.cpp
 +++ b/WoW/Source/SoundInterface/SoundInterface2_CVar.cpp
 @@ -154,9 +154,9 @@ void SI2::RegisterSoundEngineCVars() {
@@ -319,7 +319,7 @@ index f0f0a1e..f4e5d63 100644
      CVar::Register("Sound_EnableMixMode2", "test", 0, "0", nullptr, 7, false, nullptr, false);
  }
 diff --git a/WoW/Source/UIUtil/AddOns.cpp b/WoW/Source/UIUtil/AddOns.cpp
-index 78f9a47..1a45dce 100644
+index 78f9a47f..1a45dceb 100644
 --- a/WoW/Source/UIUtil/AddOns.cpp
 +++ b/WoW/Source/UIUtil/AddOns.cpp
 @@ -155,7 +155,8 @@ void DeleteInterfaceFiles() {
@@ -333,7 +333,7 @@ index 78f9a47..1a45dce 100644
              SStrPrintf(oldPath, sizeof(oldPath), "%s.old", directory);
              OsRemoveDirectoryRecurse(oldPath, 1);
 diff --git a/WoW/Source/UIUtil/BannedAddOns.cpp b/WoW/Source/UIUtil/BannedAddOns.cpp
-index a3f6bec..9659063 100644
+index a3f6becb..96590636 100644
 --- a/WoW/Source/UIUtil/BannedAddOns.cpp
 +++ b/WoW/Source/UIUtil/BannedAddOns.cpp
 @@ -109,6 +109,7 @@ static bool WriteCacheRecord(HOSFILE file, const BannedAddOnCache* record, uint3
@@ -353,7 +353,7 @@ index a3f6bec..9659063 100644
      if (CheckDataFilesExist()) {
          SStrPrintf(directory, sizeof(directory), "Cache/%s/%s", "WDB", s_localeCode);
 diff --git a/WoW/Source/UIUtil/Tooltip.cpp b/WoW/Source/UIUtil/Tooltip.cpp
-index 30acee3..4605fb9 100644
+index 30acee31..4605fb95 100644
 --- a/WoW/Source/UIUtil/Tooltip.cpp
 +++ b/WoW/Source/UIUtil/Tooltip.cpp
 @@ -4154,6 +4154,8 @@ static void AddItemNameLines(CGTooltip* tooltip, const ItemStats_C* stats, int32
@@ -366,7 +366,7 @@ index 30acee3..4605fb9 100644
          tooltip->AddLine(FrameScript_GetText("ITEM_HEROIC", -1, GENDER_NOT_APPLICABLE), nullptr, greenColor, greenColor, 0);
      }
 diff --git a/WoW/Source/Ui/ActionBarFrame.cpp b/WoW/Source/Ui/ActionBarFrame.cpp
-index b2bd408..96f9fbc 100644
+index b2bd408d..96f9fbcc 100644
 --- a/WoW/Source/Ui/ActionBarFrame.cpp
 +++ b/WoW/Source/Ui/ActionBarFrame.cpp
 @@ -28,6 +28,7 @@
@@ -497,7 +497,7 @@ index b2bd408..96f9fbc 100644
          CGActionBar::RemoveAction(slot);
      } else if (CGActionBar::IsSpell(slot)) {
 diff --git a/WoW/Source/Ui/ChatFrame_Scripts.cpp b/WoW/Source/Ui/ChatFrame_Scripts.cpp
-index c18fa5b..85a09e0 100644
+index c18fa5b9..85a09e06 100644
 --- a/WoW/Source/Ui/ChatFrame_Scripts.cpp
 +++ b/WoW/Source/Ui/ChatFrame_Scripts.cpp
 @@ -182,7 +182,8 @@ static int32_t Script_SendChatMessage(lua_State* L) {
@@ -511,7 +511,7 @@ index c18fa5b..85a09e0 100644
          return 0;
      }
 diff --git a/WoW/Source/Ui/GameUI.cpp b/WoW/Source/Ui/GameUI.cpp
-index 846ea73..d46ead2 100644
+index 846ea731..d46ead24 100644
 --- a/WoW/Source/Ui/GameUI.cpp
 +++ b/WoW/Source/Ui/GameUI.cpp
 @@ -2693,7 +2693,7 @@ void CGGameUI::ClearTarget(WOWGUID guid, int32_t a2) {
@@ -542,7 +542,7 @@ index 846ea73..d46ead2 100644
      CGTabardCreationFrame::Close();
      CGGuildRegistrar::CloseRegistrar();
 diff --git a/WoW/Source/Ui/GameUI_CVar.cpp b/WoW/Source/Ui/GameUI_CVar.cpp
-index 2b34076..16cefb9 100644
+index 2b34076e..16cefb94 100644
 --- a/WoW/Source/Ui/GameUI_CVar.cpp
 +++ b/WoW/Source/Ui/GameUI_CVar.cpp
 @@ -500,10 +500,10 @@ void CGGameUI::RegisterGameCVars() {
@@ -559,7 +559,7 @@ index 2b34076..16cefb9 100644
      g_profanityFilterCVar = CVar::Register("profanityFilter", "Whether to enable mature language filtering", 0x10, "1", nullptr, CATEGORY_GAME, false, nullptr, false);
      g_spamFilterCVar = CVar::Register("spamFilter", "Whether to enable spam filtering", 0x10, "1", nullptr, CATEGORY_GAME, false, nullptr, false);
 diff --git a/WoW/Source/Ui/GameUI_Scripts.cpp b/WoW/Source/Ui/GameUI_Scripts.cpp
-index b6f3a81..3d85816 100644
+index b6f3a811..3d85816f 100644
 --- a/WoW/Source/Ui/GameUI_Scripts.cpp
 +++ b/WoW/Source/Ui/GameUI_Scripts.cpp
 @@ -166,6 +166,7 @@
@@ -612,7 +612,7 @@ index b6f3a81..3d85816 100644
      }
  
 diff --git a/WoW/Source/Ui/GuildBankFrame_Scripts.cpp b/WoW/Source/Ui/GuildBankFrame_Scripts.cpp
-index e2f4608..01c3a27 100644
+index e2f46086..01c3a27c 100644
 --- a/WoW/Source/Ui/GuildBankFrame_Scripts.cpp
 +++ b/WoW/Source/Ui/GuildBankFrame_Scripts.cpp
 @@ -29,6 +29,7 @@
@@ -659,7 +659,7 @@ index e2f4608..01c3a27 100644
          }
      }
 diff --git a/WoW/Source/Ui/MailInfo_Scripts.cpp b/WoW/Source/Ui/MailInfo_Scripts.cpp
-index 1c717d6..954f6e3 100644
+index 1c717d67..954f6e37 100644
 --- a/WoW/Source/Ui/MailInfo_Scripts.cpp
 +++ b/WoW/Source/Ui/MailInfo_Scripts.cpp
 @@ -125,7 +125,7 @@ static int32_t Script_CheckInbox(lua_State* L) {
@@ -672,7 +672,7 @@ index 1c717d6..954f6e3 100644
      CDataStore msg;
      msg.Put(static_cast<uint32_t>(CMSG_MAIL_GET_LIST));
 diff --git a/WoW/Source/Ui/MathState.cpp b/WoW/Source/Ui/MathState.cpp
-index feeafcd..d9c94e0 100644
+index feeafcd7..d9c94e0e 100644
 --- a/WoW/Source/Ui/MathState.cpp
 +++ b/WoW/Source/Ui/MathState.cpp
 @@ -72,6 +72,19 @@ static uint8_t LookupMathVariable(const char* name) {
@@ -718,7 +718,7 @@ index feeafcd..d9c94e0 100644
                  value = 0.0f;
                  this->m_status = 1;
 diff --git a/WoW/Source/Ui/MathState.h b/WoW/Source/Ui/MathState.h
-index 7117c5c..c412a7a 100644
+index 7117c5cd..c412a7a1 100644
 --- a/WoW/Source/Ui/MathState.h
 +++ b/WoW/Source/Ui/MathState.h
 @@ -169,6 +169,9 @@ enum MATHOP {
@@ -732,7 +732,7 @@ index 7117c5c..c412a7a 100644
  
  struct MathStack {
 diff --git a/WoW/Source/Ui/QuestTextParser.cpp b/WoW/Source/Ui/QuestTextParser.cpp
-index 62dcea7..9b4dea7 100644
+index 62dcea70..9b4dea73 100644
 --- a/WoW/Source/Ui/QuestTextParser.cpp
 +++ b/WoW/Source/Ui/QuestTextParser.cpp
 @@ -1045,6 +1045,16 @@ static int32_t SpellParserReplaceText(const SpellRec* spell, char* buffer, uint3
@@ -753,7 +753,7 @@ index 62dcea7..9b4dea7 100644
              return 0;
      }
 diff --git a/WoW/Source/Ui/UIMacros_Scripts.cpp b/WoW/Source/Ui/UIMacros_Scripts.cpp
-index d548bb2..df4de95 100644
+index d548bb2b..df4de953 100644
 --- a/WoW/Source/Ui/UIMacros_Scripts.cpp
 +++ b/WoW/Source/Ui/UIMacros_Scripts.cpp
 @@ -356,6 +356,9 @@ static int32_t Script_EditMacro(lua_State* L) {
@@ -796,7 +796,7 @@ index d548bb2..df4de95 100644
  
      const char* body = lua_isstring(L, 3) ? lua_tolstring(L, 3, nullptr) : nullptr;
 diff --git a/WoW/Source/WorldClient/CWorldOcclusion.cpp b/WoW/Source/WorldClient/CWorldOcclusion.cpp
-index 3e94745..c7ea44f 100644
+index 3e94745f..c7ea44f9 100644
 --- a/WoW/Source/WorldClient/CWorldOcclusion.cpp
 +++ b/WoW/Source/WorldClient/CWorldOcclusion.cpp
 @@ -233,7 +233,7 @@ static C3Vector s_occlusionVolumeVerts61[4] = { C3Vector(-475.600006f, 2173.8000
@@ -809,7 +809,7 @@ index 3e94745..c7ea44f 100644
      { 571, 2, { CAaBox(C3Vector(0.0f, 0.0f, 0.0f), C3Vector(0.0f, 0.0f, 0.0f)), s_occlusionVolumeVerts2, 6 } },
      { 571, 0, { CAaBox(C3Vector(0.0f, 0.0f, 0.0f), C3Vector(0.0f, 0.0f, 0.0f)), s_occlusionVolumeVerts3, 4 } },
 diff --git a/WoW/Source/WorldClient/DayNight.cpp b/WoW/Source/WorldClient/DayNight.cpp
-index 500a2a7..41d4e20 100644
+index 500a2a71..41d4e201 100644
 --- a/WoW/Source/WorldClient/DayNight.cpp
 +++ b/WoW/Source/WorldClient/DayNight.cpp
 @@ -78,6 +78,9 @@ DayNight::DNClouds DayNight::g_clouds;
@@ -823,7 +823,7 @@ index 500a2a7..41d4e20 100644
  DayNight::DNSunGlare DayNight::g_sunGlare;
  
 diff --git a/WoW/Source/WorldClient/World.cpp b/WoW/Source/WorldClient/World.cpp
-index eef9ce4..bc78b0e 100644
+index eef9ce42..bc78b0ed 100644
 --- a/WoW/Source/WorldClient/World.cpp
 +++ b/WoW/Source/WorldClient/World.cpp
 @@ -1318,14 +1318,14 @@ void World::SetDetailDoodadDist(float dist) {
@@ -845,7 +845,7 @@ index eef9ce4..bc78b0e 100644
  
      if (farClip < 550.0f / 3.0f) {
 diff --git a/WoW/Source/WorldClient/WorldParam_CVar.cpp b/WoW/Source/WorldClient/WorldParam_CVar.cpp
-index c29a8be..a3ac7c9 100644
+index c29a8beb..a3ac7c94 100644
 --- a/WoW/Source/WorldClient/WorldParam_CVar.cpp
 +++ b/WoW/Source/WorldClient/WorldParam_CVar.cpp
 @@ -222,8 +222,8 @@ bool CWorldParam::HorizonFarClipScaleCallback(CVar* var, const char* oldValue, c
@@ -880,7 +880,7 @@ index c29a8be..a3ac7c9 100644
      CWorldScene::ScaleFadeDist(detail);
  
 diff --git a/WoW/Source/WorldClient/WorldScene.cpp b/WoW/Source/WorldClient/WorldScene.cpp
-index 0ddf757..a634c0e 100644
+index 0ddf7573..a634c0ef 100644
 --- a/WoW/Source/WorldClient/WorldScene.cpp
 +++ b/WoW/Source/WorldClient/WorldScene.cpp
 @@ -22,19 +22,19 @@
@@ -926,7 +926,7 @@ index 0ddf757..a634c0e 100644
      CWorldView::s_fadeDistSqr[4] = CWorldScene::s_fadeDist[4] * CWorldScene::s_fadeDist[4];
      CWorldScene::s_fadeDistMinSqr[4] = CWorldScene::s_fadeDistMin[4] * CWorldScene::s_fadeDistMin[4];
 diff --git a/WoW/Source/WorldClient/WorldView.cpp b/WoW/Source/WorldClient/WorldView.cpp
-index eb131e2..63c4a5a 100644
+index eb131e2d..63c4a5a4 100644
 --- a/WoW/Source/WorldClient/WorldView.cpp
 +++ b/WoW/Source/WorldClient/WorldView.cpp
 @@ -8,7 +8,7 @@
@@ -939,7 +939,7 @@ index eb131e2..63c4a5a 100644
  // VERIFY: 54af8fd2 manual
  // OFFSET: 0x0078FB60
 diff --git a/WoW/Source/WowServices/PatchFiles.cpp b/WoW/Source/WowServices/PatchFiles.cpp
-index ac8f886..01aa24c 100644
+index ac8f8864..01aa24cb 100644
 --- a/WoW/Source/WowServices/PatchFiles.cpp
 +++ b/WoW/Source/WowServices/PatchFiles.cpp
 @@ -28,8 +28,8 @@ int32_t PatchFiles::EnumPatchArchives(OS_FILE_DATA& data, void* param) {
@@ -954,7 +954,7 @@ index ac8f886..01aa24c 100644
          { 1, 0, false, "Data\\%s\\", "patch-%s.MPQ" },
          { 1, 1, false, "Data\\", "patch-4.MPQ" },
 diff --git a/WoW/Source/WowServices/RealmConnection.cpp b/WoW/Source/WowServices/RealmConnection.cpp
-index b6a0687..ed49c17 100644
+index b6a0687f..ed49c174 100644
 --- a/WoW/Source/WowServices/RealmConnection.cpp
 +++ b/WoW/Source/WowServices/RealmConnection.cpp
 @@ -31,10 +31,7 @@ int32_t RealmConnection::HandleCharEnum(uint32_t msgId, uint32_t time, CDataStor

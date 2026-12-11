@@ -16,7 +16,7 @@ Claude-Session: https://claude.ai/code/session_01ByrZ7GxoHC9wfGdkRwtqCX
  4 files changed, 17 insertions(+)
 
 diff --git a/WoW/Source/Extension/ExtensionMgr.h b/WoW/Source/Extension/ExtensionMgr.h
-index 82301ab..7f88fe8 100644
+index 82301ab9..7f88fe8a 100644
 --- a/WoW/Source/Extension/ExtensionMgr.h
 +++ b/WoW/Source/Extension/ExtensionMgr.h
 @@ -169,6 +169,7 @@ class ExtensionMgr {
@@ -28,7 +28,7 @@ index 82301ab..7f88fe8 100644
      public: /* MapObjectScript */
      void OnMapObjLoaded(CMapObj* mapObj);
 diff --git a/WoW/Source/Extension/ScriptDefines/TerrainScript.cpp b/WoW/Source/Extension/ScriptDefines/TerrainScript.cpp
-index 4d3d165..9d9c4e7 100644
+index 4d3d165f..9d9c4e7f 100644
 --- a/WoW/Source/Extension/ScriptDefines/TerrainScript.cpp
 +++ b/WoW/Source/Extension/ScriptDefines/TerrainScript.cpp
 @@ -18,6 +18,10 @@ void ExtensionMgr::OnTerrainTileFile(CMapArea* area, char* fileName, uint32_t fi
@@ -43,7 +43,7 @@ index 4d3d165..9d9c4e7 100644
      CALL_HOOKS(TerrainScript, script->OnTerrainChunkPurge(*chunk));
  }
 diff --git a/WoW/Source/Extension/ScriptDefines/TerrainScript.h b/WoW/Source/Extension/ScriptDefines/TerrainScript.h
-index 4875e7d..eda0e11 100644
+index 4875e7d2..eda0e110 100644
 --- a/WoW/Source/Extension/ScriptDefines/TerrainScript.h
 +++ b/WoW/Source/Extension/ScriptDefines/TerrainScript.h
 @@ -46,6 +46,15 @@ class TerrainScript : public ScriptObject {
@@ -63,7 +63,7 @@ index 4875e7d..eda0e11 100644
  
  #endif
 diff --git a/WoW/Source/WorldClient/MapArea.cpp b/WoW/Source/WorldClient/MapArea.cpp
-index f0f995c..f0ac04d 100644
+index f0f995c8..f0ac04da 100644
 --- a/WoW/Source/WorldClient/MapArea.cpp
 +++ b/WoW/Source/WorldClient/MapArea.cpp
 @@ -350,6 +350,9 @@ void CMapArea::ProcessIffChunks() {

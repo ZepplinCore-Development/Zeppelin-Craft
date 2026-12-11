@@ -15,7 +15,7 @@ Claude-Session: https://claude.ai/code/session_01ByrZ7GxoHC9wfGdkRwtqCX
  1 file changed, 3 insertions(+), 1 deletion(-)
 
 diff --git a/Engine/Source/Model2/M2Scene.cpp b/Engine/Source/Model2/M2Scene.cpp
-index 3ce1b45..80b096f 100644
+index 3ce1b45f..80b096f4 100644
 --- a/Engine/Source/Model2/M2Scene.cpp
 +++ b/Engine/Source/Model2/M2Scene.cpp
 @@ -1850,7 +1850,9 @@ int32_t CM2Scene::Animate(const C3Vector& cameraPos) {

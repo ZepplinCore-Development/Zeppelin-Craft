@@ -26,7 +26,7 @@ Subject: [PATCH] feat(extensions): update HelloWorld first example extension
  create mode 100644 Extensions/HelloWorld/src/HelloWorldTexture.cpp
 
 diff --git a/Engine/Source/BlizzardCore/SFile2-Core.cpp b/Engine/Source/BlizzardCore/SFile2-Core.cpp
-index 9d1aca8..838e2e4 100644
+index 9d1aca80..838e2e45 100644
 --- a/Engine/Source/BlizzardCore/SFile2-Core.cpp
 +++ b/Engine/Source/BlizzardCore/SFile2-Core.cpp
 @@ -1121,6 +1121,9 @@ int32_t STORMAPI SFile::OpenEx(SArchive* archive, const char* name, uint32_t fla
@@ -50,7 +50,7 @@ index 9d1aca8..838e2e4 100644
  
  fail:
 diff --git a/Engine/Source/FrameScript/CMakeLists.txt b/Engine/Source/FrameScript/CMakeLists.txt
-index 97bf9c0..e4a81de 100644
+index 97bf9c05..e4a81def 100644
 --- a/Engine/Source/FrameScript/CMakeLists.txt
 +++ b/Engine/Source/FrameScript/CMakeLists.txt
 @@ -8,3 +8,8 @@ target_include_directories(FrameScript
@@ -63,7 +63,7 @@ index 97bf9c0..e4a81de 100644
 +        Extension
 +)
 diff --git a/Engine/Source/Services/CMakeLists.txt b/Engine/Source/Services/CMakeLists.txt
-index be82da1..63ae3a2 100644
+index be82da18..63ae3a27 100644
 --- a/Engine/Source/Services/CMakeLists.txt
 +++ b/Engine/Source/Services/CMakeLists.txt
 @@ -12,4 +12,5 @@ target_include_directories(Services
@@ -73,7 +73,7 @@ index be82da1..63ae3a2 100644
 +        Extension
  )
 diff --git a/Extensions/HelloWorld/src/HelloWorld.cpp b/Extensions/HelloWorld/src/HelloWorld.cpp
-index ccaf610..545ae1b 100644
+index ccaf610b..545ae1b9 100644
 --- a/Extensions/HelloWorld/src/HelloWorld.cpp
 +++ b/Extensions/HelloWorld/src/HelloWorld.cpp
 @@ -8,9 +8,13 @@ void AddHelloWorldAssetScripts();
@@ -104,7 +104,7 @@ index ccaf610..545ae1b 100644
      AddHelloWorldWorldScripts();
  }
 diff --git a/Extensions/HelloWorld/src/HelloWorldAsset.cpp b/Extensions/HelloWorld/src/HelloWorldAsset.cpp
-index 1df1abe..2ad0d85 100644
+index 1df1abe4..2ad0d85d 100644
 --- a/Extensions/HelloWorld/src/HelloWorldAsset.cpp
 +++ b/Extensions/HelloWorld/src/HelloWorldAsset.cpp
 @@ -1,3 +1,4 @@
@@ -131,7 +131,7 @@ index 1df1abe..2ad0d85 100644
  
  }
 diff --git a/Extensions/HelloWorld/src/HelloWorldLua.cpp b/Extensions/HelloWorld/src/HelloWorldLua.cpp
-index 7ee4686..6fd8d58 100644
+index 7ee46860..6fd8d587 100644
 --- a/Extensions/HelloWorld/src/HelloWorldLua.cpp
 +++ b/Extensions/HelloWorld/src/HelloWorldLua.cpp
 @@ -34,6 +34,12 @@ class HelloWorldLuaScript : public LuaScript {
@@ -149,7 +149,7 @@ index 7ee4686..6fd8d58 100644
  }
 diff --git a/Extensions/HelloWorld/src/HelloWorldMapObject.cpp b/Extensions/HelloWorld/src/HelloWorldMapObject.cpp
 new file mode 100644
-index 0000000..bf618d6
+index 00000000..bf618d6a
 --- /dev/null
 +++ b/Extensions/HelloWorld/src/HelloWorldMapObject.cpp
 @@ -0,0 +1,39 @@
@@ -193,7 +193,7 @@ index 0000000..bf618d6
 +    new HelloWorldMapObjectScript();
 +}
 diff --git a/Extensions/HelloWorld/src/HelloWorldModel.cpp b/Extensions/HelloWorld/src/HelloWorldModel.cpp
-index cc7a2af..8de7c34 100644
+index cc7a2aff..8de7c34c 100644
 --- a/Extensions/HelloWorld/src/HelloWorldModel.cpp
 +++ b/Extensions/HelloWorld/src/HelloWorldModel.cpp
 @@ -27,6 +27,26 @@ class HelloWorldModelScript : public ModelScript {
@@ -242,7 +242,7 @@ index cc7a2af..8de7c34 100644
      uint32_t m_created = 0;
      uint32_t m_loaded = 0;
 diff --git a/Extensions/HelloWorld/src/HelloWorldNet.cpp b/Extensions/HelloWorld/src/HelloWorldNet.cpp
-index afe087f..f353a8b 100644
+index afe087f7..f353a8b2 100644
 --- a/Extensions/HelloWorld/src/HelloWorldNet.cpp
 +++ b/Extensions/HelloWorld/src/HelloWorldNet.cpp
 @@ -9,6 +9,19 @@ class HelloWorldNetScript : public NetScript {
@@ -267,7 +267,7 @@ index afe087f..f353a8b 100644
  
 diff --git a/Extensions/HelloWorld/src/HelloWorldObject.cpp b/Extensions/HelloWorld/src/HelloWorldObject.cpp
 new file mode 100644
-index 0000000..7103825
+index 00000000..71038259
 --- /dev/null
 +++ b/Extensions/HelloWorld/src/HelloWorldObject.cpp
 @@ -0,0 +1,51 @@
@@ -324,7 +324,7 @@ index 0000000..7103825
 +}
 diff --git a/Extensions/HelloWorld/src/HelloWorldTerrain.cpp b/Extensions/HelloWorld/src/HelloWorldTerrain.cpp
 new file mode 100644
-index 0000000..49ac1bf
+index 00000000..49ac1bf8
 --- /dev/null
 +++ b/Extensions/HelloWorld/src/HelloWorldTerrain.cpp
 @@ -0,0 +1,37 @@
@@ -367,7 +367,7 @@ index 0000000..49ac1bf
 +}
 diff --git a/Extensions/HelloWorld/src/HelloWorldTexture.cpp b/Extensions/HelloWorld/src/HelloWorldTexture.cpp
 new file mode 100644
-index 0000000..2402cb1
+index 00000000..2402cb19
 --- /dev/null
 +++ b/Extensions/HelloWorld/src/HelloWorldTexture.cpp
 @@ -0,0 +1,29 @@
@@ -401,7 +401,7 @@ index 0000000..2402cb1
 +    new HelloWorldTextureScript();
 +}
 diff --git a/Extensions/HelloWorld/src/HelloWorldWorld.cpp b/Extensions/HelloWorld/src/HelloWorldWorld.cpp
-index 03c2356..bb3f963 100644
+index 03c23562..bb3f963c 100644
 --- a/Extensions/HelloWorld/src/HelloWorldWorld.cpp
 +++ b/Extensions/HelloWorld/src/HelloWorldWorld.cpp
 @@ -1,3 +1,4 @@
@@ -425,7 +425,7 @@ index 03c2356..bb3f963 100644
          m_worldUpdates = 0;
          sExtensionMgr->Log("HelloWorld: OnMapLoaded (map %u, %s)", mapId, mapName);
 diff --git a/WoW/Source/WowSvcs/CMakeLists.txt b/WoW/Source/WowSvcs/CMakeLists.txt
-index db05247..bab6f80 100644
+index db052474..bab6f80a 100644
 --- a/WoW/Source/WowSvcs/CMakeLists.txt
 +++ b/WoW/Source/WowSvcs/CMakeLists.txt
 @@ -8,3 +8,8 @@ target_include_directories(WowSvcs
