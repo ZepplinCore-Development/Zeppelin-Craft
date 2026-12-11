@@ -1,0 +1,411 @@
+From 2241fc2701619c1735d90c312ff9518be48e1894 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Fri, 11 Dec 2026 10:02:15 +0000
+Subject: [PATCH] feat: fog stops at the water surface each pixel sees,
+ hdFogWaterDepth (ACI-475)
+
+After Mado's EAUPROF1 / LV27 (Lumenveil water lamps, cleared for use):
+- the Cata water writes its depth during the liquid pass (seen from above)
+- the device keeps the scene depth before the liquids and puts it back after
+  (1x, plus the multisampled copy when current), so later passes are unchanged
+- the depth with the water is copied for the fog (present::WaterDepth)
+- CVar hdFogWaterDepth (default 1), gated on hdFog and a liquid in view
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJQxhNtG1Pn84Mf8rpy
+---
+ .../Gx/CGxDeviceVulkan/hd/HdVulkanFog.cpp     |  14 +-
+ .../wxl/src/native/Present.hpp                |  11 ++
+ .../wxl/src/native/api/Points.cpp             |  15 ++
+ .../wxl/src/native/present/Images.cpp         |  18 ++-
+ .../wxl/src/native/present/Internal.hpp       |  20 +++
+ .../wxl/src/native/present/Msaa.cpp           |  11 +-
+ .../wxl/src/native/present/ReadBack.cpp       | 128 ++++++++++++++++++
+ Engine/Source/Gx/GxSeam.h                     |   3 +
+ WoW/Source/WorldClient/HD/HdCataWater.cpp     |  13 +-
+ 9 files changed, 227 insertions(+), 6 deletions(-)
+
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanFog.cpp b/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanFog.cpp
+index 83cf1f31..61deab14 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanFog.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanFog.cpp
+@@ -255,12 +255,19 @@ bool Effect::Record(const WXL_VkStageContext& ctx,const Parameters& parameters,c
+     for(int i=0;i<3;++i) shadows=shadows && maps.view[i] && (maps.layout[i]==VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL ||
+         maps.layout[i]==VK_IMAGE_LAYOUT_GENERAL || maps.layout[i]==VK_IMAGE_LAYOUT_DEPTH_STENCIL_READ_ONLY_OPTIMAL);
+     p.r[33].x=shadows?1.0f:0;p.r[33].y=shadows&&maps.comparison?1.0f:0;
+-    // HD (Claude): this frame's water plane (the liquids write no depth): the fog stops at the surface.
++    // HD (Claude): this frame's water plane: the fog stops at the surface where the depth buffer holds the sky.
+     const bool plane=g_gxCataPlane.m_valid&&std::isfinite(g_gxCataPlane.m_height);
+     p.extra.z=plane?g_gxCataPlane.m_height:0;p.extra.w=plane?1.0f:0;
++    // Zeppelin I-475 (after Mado's EAUPROF1): the fog stops at the water surface each pixel sees. The Cata water wrote
++    // its depth during the liquid pass (hdFogWaterDepth 1) and the device kept that depth (present::WaterDepth); the
++    // scene depth everyone else reads was put back. Without it (no Cata water this frame, the camera under water,
++    // hdFogWaterDepth 0) the fog reads the scene depth and runs on to the lake or sea floor, as before.
++    VkImageView depthView=ctx.depthView;VkImageLayout depthLayout=ctx.depthLayout;
++    {VkImageView wv=VK_NULL_HANDLE;VkImageLayout wl{};
++     if(wxlvk::native::present::WaterDepth(wv,wl)) {depthView=wv;depthLayout=wl;}}
+     VkDescriptorBufferInfo uniform{slot.buffer.buffer,0,sizeof p};
+     std::array<VkDescriptorImageInfo,9> images{};
+-    images[1]={s->point,ctx.depthView,ctx.depthLayout};images[2]={VK_NULL_HANDLE,ctx.colorView,ctx.colorLayout};
++    images[1]={s->point,depthView,depthLayout};images[2]={VK_NULL_HANDLE,ctx.colorView,ctx.colorLayout};
+     // Zeppelin F-223A: Light Shafts off (r[33].w = the blur radius): the opacity passes read the cascades' raw depth,
+     // so Raw0..2 get the maps also when the fog itself compares (a depth view samples with a plain sampler too)
+     const bool soft=shadows && p.r[33].w>0 && slot.mom[0] && slot.mom[1];
+@@ -408,7 +415,7 @@ namespace {
+ Effect effect;
+ const WXL_VkRenderApi* api=nullptr;
+ void* stage=nullptr;
+-CVar *resolution=nullptr,*enabled=nullptr,*density=nullptr,*sunScale=nullptr,*ambient=nullptr,*shadow=nullptr,*softRadius=nullptr,*shaftSamplesVar=nullptr,*debug=nullptr,*info=nullptr;
++CVar *waterDepth=nullptr,*resolution=nullptr,*enabled=nullptr,*density=nullptr,*sunScale=nullptr,*ambient=nullptr,*shadow=nullptr,*softRadius=nullptr,*shaftSamplesVar=nullptr,*debug=nullptr,*info=nullptr;
+ Parameters current;
+ ShadowMaps currentMaps;
+ bool wanted=false;
+@@ -576,6 +583,7 @@ bool Init() {
+     ambient=Var("hdFogAmbient","HD: ambient fog multiplier, 0..5","1");shadow=Var("hdFogShadow","HD: 1 = light shafts in the fog, 0 = the same fog without the beams","1");
+     shaftSamplesVar=Var("hdFogShaftSamples","HD (Vulkan): sun tests per fog step for the light shafts, 1..8 (more = less grain)","2");
+     softRadius=Var("hdFogSoftRadius","HD: yards the fog's sun test is spread over with the light shafts off (hdFogShadow 0)","8");
++    waterDepth=Var("hdFogWaterDepth","HD (Vulkan): 1 = the fog stops at the water surface each pixel sees (the Cata water writes its depth), 0 = the fog runs on to the lake or sea floor","1"); // Zeppelin I-475
+     resolution=Var("hdFogResolution","HD (Vulkan): fog resolution, 0 full / 1 half (default) / 2 quarter of the screen; the light shafts stay full","1"); // Zeppelin F-223A
+     debug=Var("hdFogDebug","HD: 1 distance, 2 depth, 3 fog alone, 4 sun shadows","0",0);info=Var("hdFogInfo","HD: fog status","off",0x80);
+     api=wxl::ScriptMgr::GetInterface<const WXL_VkRenderApi>(WXL_VK_RENDER_API_NAME,WXL_VK_RENDER_API_VERSION);
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/Present.hpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/Present.hpp
+index b91b8d5a..b5171eb5 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/Present.hpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/Present.hpp
+@@ -485,6 +485,17 @@ namespace wxlvk::native::present
+      */
+     bool SceneDepth(VkCommandBuffer cmd, VkImageLayout layout, VkImageView& view, VkFormat& format);
+ 
++    /**
++     * Zeppelin I-475: the scene depth kept before the liquid pass (the Cata water then writes its depth), the depth
++     * with the water copied after it, and the scene depth put back, so every later pass reads what it read before.
++     * Outside a pass. Save returns false when nothing can be kept (the water then writes no depth this frame).
++     */
++    bool SaveSceneDepth(VkCommandBuffer cmd);
++    bool KeepWaterDepth(VkCommandBuffer cmd);
++    bool RestoreSceneDepth(VkCommandBuffer cmd);
++    /// This frame's depth with the water (SHADER_READ_ONLY), from KeepWaterDepth. False when there is none.
++    bool WaterDepth(VkImageView& view, VkImageLayout& layout);
++
+     /// A tracked texture image to `to` (whole image), outside a pass. A no-op when it is there.
+     void Transition(VkCommandBuffer cmd, wxlvk::vk::texture::Image& image, VkImageLayout to);
+ 
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/api/Points.cpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/api/Points.cpp
+index d94cf144..4266d1a8 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/api/Points.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/api/Points.cpp
+@@ -16,6 +16,7 @@
+ 
+ 
+ #include "native/api/Internal.hpp"
++#include "Engine/Source/Gx/GxSeam.h"   // Zeppelin I-475: g_gxCataWater.m_keepDepth
+ 
+ namespace wxlvk::native::render::detail
+ {
+@@ -231,9 +232,23 @@ namespace wxlvk::native::render::detail
+     {
+         // HD/Cata: an empty stage chain emits no GPU work; the original pass still runs exactly once.
+         wxlvk::stages::chain::Run(wxlvk::stages::Point::BeforeLiquids);
++        // Zeppelin I-475 (after Mado's LV27 / EAUPROF1): the engine asked for the Cata water to write its depth (the
++        // fog stops at the surface each pixel sees). The scene depth is kept here and put back after AfterLiquids,
++        // so every later pass reads the depth it read before; the depth with the water is copied for the fog.
++        bool kept = false;
++        if (g_gxCataWater.m_keepDepth && g_gxCataPlane.m_liquid)
++            if (VkCommandBuffer cmd = present::Outside()) kept = present::SaveSceneDepth(cmd);
++        g_gxCataWater.m_depthKept = kept ? 1 : 0;   // read by the Cata water's draws: no depth write without it
+         g.liquidPass();
+         // The water is drawn (and its depth written): the stages that read the depth find its surface. Stages
+         // only: no pass of a consumer is fired here (the depth history and the capture belong to AfterOpaqueWorld).
+         wxlvk::stages::chain::Run(wxlvk::stages::Point::AfterLiquids);
++        if (kept)
++            if (VkCommandBuffer cmd = present::Outside())
++            {
++                present::KeepWaterDepth(cmd);
++                present::RestoreSceneDepth(cmd);
++            }
++        g_gxCataWater.m_depthKept = 0;
+     }
+ }
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/present/Images.cpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/present/Images.cpp
+index 6f15cd10..5837343a 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/present/Images.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/present/Images.cpp
+@@ -103,6 +103,20 @@ namespace wxlvk::native::present::detail
+         if (s.depthView != VK_NULL_HANDLE) d.DestroyImageView(s.device, s.depthView, nullptr);
+         if (s.depthImage != VK_NULL_HANDLE) d.DestroyImage(s.device, s.depthImage, nullptr);
+         memory::Free(s.depthBlock);
++        // Zeppelin I-475: the kept scene depth and the depth with the water, sized with it.
++        for (auto* k : { &s.depthSaved, &s.depthWater })
++            if (*k != VK_NULL_HANDLE) d.DestroyImage(s.device, *k, nullptr);
++        if (s.depthSavedView != VK_NULL_HANDLE) d.DestroyImageView(s.device, s.depthSavedView, nullptr);
++        if (s.depthWaterView != VK_NULL_HANDLE) d.DestroyImageView(s.device, s.depthWaterView, nullptr);
++        memory::Free(s.depthSavedBlock);
++        memory::Free(s.depthWaterBlock);
++        s.depthSaved = s.depthWater = VK_NULL_HANDLE;
++        s.depthSavedView = s.depthWaterView = VK_NULL_HANDLE;
++        s.depthSavedBlock = memory::Block();
++        s.depthWaterBlock = memory::Block();
++        s.depthSavedLayout = s.depthWaterLayout = VK_IMAGE_LAYOUT_UNDEFINED;
++        s.depthSavedKind = 0;
++        s.depthWaterSerial = 0;
+         if (s.backView != VK_NULL_HANDLE) d.DestroyImageView(s.device, s.backView, nullptr);
+         if (s.backImage != VK_NULL_HANDLE) d.DestroyImage(s.device, s.backImage, nullptr);
+         memory::Free(s.backBlock);
+@@ -169,7 +183,9 @@ namespace wxlvk::native::present::detail
+ 
+         // SAMPLED as well where the format allows it, so a post-process effect can read the scene's
+         // depth (SceneDepth).
+-        VkImageUsageFlags depthUsage = VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT;
++        // Zeppelin I-475: TRANSFER both ways, for the scene depth kept around the liquid pass (ReadBack.cpp).
++        VkImageUsageFlags depthUsage = VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT | VK_IMAGE_USAGE_TRANSFER_SRC_BIT
++                                       | VK_IMAGE_USAGE_TRANSFER_DST_BIT;
+         s.depthSampled = false;
+         if (s.depthFormat != VK_FORMAT_UNDEFINED && h.iapi && h.iapi->GetPhysicalDeviceFormatProperties)
+         {
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/present/Internal.hpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/present/Internal.hpp
+index b4257ffc..d475cc0f 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/present/Internal.hpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/present/Internal.hpp
+@@ -303,6 +303,26 @@ namespace wxlvk::native::present::detail
+         bool           msaaDepthNewer   = false;   ///< the same for the depth
+         bool           msaaColourStale  = true;    ///< the 1x colour holds what the MSAA one lacks: seed before an MSAA use
+         bool           msaaDepthStale   = true;    ///< the same for the depth
++        // Zeppelin I-475 (fog at the water, after Mado's EAUPROF1 / LV27): around the liquid pass the Cata water writes
++        // its depth. The scene depth is kept before (SaveSceneDepth) and put back after (RestoreSceneDepth), so every
++        // later pass reads the depth it read before; in between the depth with the water is copied (KeepWaterDepth)
++        // for the fog to stop at the surface each pixel sees (WaterDepth). Made at first use, sized with the back depth.
++        // Under MSAA the copy that holds the scene is the one kept: the multisampled one when it is current (a second
++        // N-sample image), the 1x one when the MSAA copy is stale (the water's pass seeds it from the 1x one).
++        VkImage        depthSaved        = VK_NULL_HANDLE;   ///< 1x, the scene depth before the liquids
++        VkImageView    depthSavedView    = VK_NULL_HANDLE;
++        memory::Block  depthSavedBlock;
++        VkImageLayout  depthSavedLayout  = VK_IMAGE_LAYOUT_UNDEFINED;
++        VkImage        msaaDepthSaved       = VK_NULL_HANDLE;   ///< N-sample, the same under MSAA
++        VkImageView    msaaDepthSavedView   = VK_NULL_HANDLE;
++        memory::Block  msaaDepthSavedBlock;
++        VkImageLayout  msaaDepthSavedLayout = VK_IMAGE_LAYOUT_UNDEFINED;
++        uint8_t        depthSavedKind    = 0;   ///< 0 nothing kept, 1 the 1x depth, 2 the MSAA depth
++        VkImage        depthWater        = VK_NULL_HANDLE;   ///< 1x, SAMPLED: the depth with the water, this frame
++        VkImageView    depthWaterView    = VK_NULL_HANDLE;
++        memory::Block  depthWaterBlock;
++        VkImageLayout  depthWaterLayout  = VK_IMAGE_LAYOUT_UNDEFINED;
++        uint64_t       depthWaterSerial  = 0;
+         /// This frame's 1x back colour, for the seed: 0 untouched (the MSAA one starts black), 1 only cleared
+         /// over the whole image (it starts cleared to back1xClear), 2 drawn (it is seeded from the 1x one).
+         uint8_t        back1x = 0;
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/present/Msaa.cpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/present/Msaa.cpp
+index f5b29fe8..6a648df5 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/present/Msaa.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/present/Msaa.cpp
+@@ -460,7 +460,8 @@ namespace wxlvk::native::present::detail
+         {
+             if (!MakeRaw(s.colourFormat, s.extent, VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_TRANSFER_SRC_BIT,
+                          s.msaaColour, s.msaaColourView, s.msaaColourBlock, "multisampled back buffer", n)
+-                || !MakeRaw(s.depthFormat, s.extent, VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT | VK_IMAGE_USAGE_SAMPLED_BIT,
++                || !MakeRaw(s.depthFormat, s.extent, VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT | VK_IMAGE_USAGE_SAMPLED_BIT
++                                | VK_IMAGE_USAGE_TRANSFER_SRC_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT,   // I-475: kept around the liquids
+                             s.msaaDepth, s.msaaDepthView, s.msaaDepthBlock, "multisampled back depth", n))
+             {
+                 DropMsaaImages();
+@@ -502,6 +503,14 @@ namespace wxlvk::native::present::detail
+         if (s.msaaDepthView != VK_NULL_HANDLE) d.DestroyImageView(s.device, s.msaaDepthView, nullptr);
+         if (s.msaaDepth != VK_NULL_HANDLE) d.DestroyImage(s.device, s.msaaDepth, nullptr);
+         memory::Free(s.msaaDepthBlock);
++        if (s.msaaDepthSavedView != VK_NULL_HANDLE) d.DestroyImageView(s.device, s.msaaDepthSavedView, nullptr);   // I-475
++        if (s.msaaDepthSaved != VK_NULL_HANDLE) d.DestroyImage(s.device, s.msaaDepthSaved, nullptr);
++        memory::Free(s.msaaDepthSavedBlock);
++        s.msaaDepthSavedView   = VK_NULL_HANDLE;
++        s.msaaDepthSaved       = VK_NULL_HANDLE;
++        s.msaaDepthSavedBlock  = memory::Block();
++        s.msaaDepthSavedLayout = VK_IMAGE_LAYOUT_UNDEFINED;
++        if (s.depthSavedKind == 2) s.depthSavedKind = 0;
+         s.msaaColourView   = VK_NULL_HANDLE;
+         s.msaaColour       = VK_NULL_HANDLE;
+         s.msaaColourBlock  = memory::Block();
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/present/ReadBack.cpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/present/ReadBack.cpp
+index 017e247c..ced26252 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/present/ReadBack.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/present/ReadBack.cpp
+@@ -160,6 +160,134 @@ namespace wxlvk::native::present
+         return true;
+     }
+ 
++    // Zeppelin I-475 (after Mado's LV27 / EAUPROF1, Lumenveil water lamps): the scene depth kept around the liquid
++    // pass so the Cata water can write its depth, and the depth with the water copied for the fog in between.
++    namespace
++    {
++        void CopyWhole(VkCommandBuffer cmd, VkImage from, VkImage to)
++        {
++            VkImageCopy c = {};
++            c.srcSubresource.aspectMask = AspectOf(s.depthFormat);
++            c.srcSubresource.layerCount = 1;
++            c.dstSubresource            = c.srcSubresource;
++            c.extent                    = VkExtent3D{ s.extent.width, s.extent.height, 1 };
++            s.dapi->CmdCopyImage(cmd, from, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, to, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &c);
++        }
++
++        /// `from` (tracked in `fromLayout`, put back there) copied into `to` (tracked in `toLayout`, left TRANSFER_DST).
++        void CopyKeep(VkCommandBuffer cmd, VkImage from, VkImageLayout fromLayout, VkImage to, VkImageLayout& toLayout)
++        {
++            const VkImageAspectFlags aspect = AspectOf(s.depthFormat);
++            Barrier(cmd, from, aspect, 1, 1, fromLayout, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, false);
++            Barrier(cmd, to, aspect, 1, 1, toLayout, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, true);
++            CopyWhole(cmd, from, to);
++            Barrier(cmd, from, aspect, 1, 1, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, fromLayout, false);
++            toLayout = VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL;
++        }
++
++        /// A kept copy (TRANSFER_DST or SRC, tracked in `fromLayout`) written back over `to` (tracked, put back there).
++        void CopyBack(VkCommandBuffer cmd, VkImage from, VkImageLayout& fromLayout, VkImage to, VkImageLayout toLayout)
++        {
++            const VkImageAspectFlags aspect = AspectOf(s.depthFormat);
++            Barrier(cmd, from, aspect, 1, 1, fromLayout, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, false);
++            Barrier(cmd, to, aspect, 1, 1, toLayout, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, true);
++            CopyWhole(cmd, from, to);
++            Barrier(cmd, to, aspect, 1, 1, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, toLayout, false);
++            fromLayout = VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL;
++        }
++    }
++
++    bool SaveSceneDepth(VkCommandBuffer cmd)
++    {
++        s.depthSavedKind = 0;
++        if (!cmd || !s.depthSampled || s.depthImage == VK_NULL_HANDLE || !s.extent.width || !s.extent.height) return false;
++        // The MSAA copy current (not stale): the water may draw into it. Resolved first, so the 1x one holds the
++        // scene as well and both are kept; put back as equal copies.
++        const bool msaa = s.msaaSamples > 1 && s.msaaDepth != VK_NULL_HANDLE && !s.msaaDepthStale
++                          && s.msaaDepthLayout != VK_IMAGE_LAYOUT_UNDEFINED;
++        if (msaa) MsaaResolveDepth();
++        if (s.depthFresh || s.depthLayout == VK_IMAGE_LAYOUT_UNDEFINED) return false;
++        if (s.depthSaved == VK_NULL_HANDLE
++            && !MakeRaw(s.depthFormat, s.extent, VK_IMAGE_USAGE_TRANSFER_SRC_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT
++                            | VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT,   // a view needs a view usage
++                        s.depthSaved, s.depthSavedView, s.depthSavedBlock, "kept scene depth"))
++        {
++            s.depthSaved = VK_NULL_HANDLE;
++            return false;
++        }
++        if (msaa && s.msaaDepthSaved == VK_NULL_HANDLE
++            && !MakeRaw(s.depthFormat, s.extent, VK_IMAGE_USAGE_TRANSFER_SRC_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT
++                            | VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT,
++                        s.msaaDepthSaved, s.msaaDepthSavedView, s.msaaDepthSavedBlock, "kept multisampled scene depth",
++                        s.msaaSamples))
++        {
++            s.msaaDepthSaved = VK_NULL_HANDLE;
++            return false;
++        }
++        if (s.passOpen) EndPass();
++        CopyKeep(cmd, s.depthImage, s.depthLayout, s.depthSaved, s.depthSavedLayout);
++        if (msaa) CopyKeep(cmd, s.msaaDepth, s.msaaDepthLayout, s.msaaDepthSaved, s.msaaDepthSavedLayout);
++        s.depthSavedKind = msaa ? 2 : 1;
++        s.backTouched    = true;
++        return true;
++    }
++
++    bool KeepWaterDepth(VkCommandBuffer cmd)
++    {
++        if (!s.depthSavedKind || !cmd) return false;
++        MsaaResolveDepth();   // the water drawn multisampled: into the 1x one first
++        if (s.depthLayout == VK_IMAGE_LAYOUT_UNDEFINED) return false;
++        if (s.depthWater == VK_NULL_HANDLE
++            && !MakeRaw(s.depthFormat, s.extent, VK_IMAGE_USAGE_TRANSFER_DST_BIT | VK_IMAGE_USAGE_SAMPLED_BIT,
++                        s.depthWater, s.depthWaterView, s.depthWaterBlock, "depth with the water"))
++        {
++            s.depthWater = VK_NULL_HANDLE;
++            return false;
++        }
++        if (s.passOpen) EndPass();
++        CopyKeep(cmd, s.depthImage, s.depthLayout, s.depthWater, s.depthWaterLayout);
++        Barrier(cmd, s.depthWater, AspectOf(s.depthFormat), 1, 1, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
++                VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL, false);
++        s.depthWaterLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
++        s.depthWaterSerial = s.serial;
++        s.backTouched      = true;
++        return true;
++    }
++
++    bool WaterDepth(VkImageView& view, VkImageLayout& layout)
++    {
++        if (s.depthWaterView == VK_NULL_HANDLE || s.depthWaterSerial != s.serial
++            || s.depthWaterLayout != VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL) return false;
++        view   = s.depthWaterView;
++        layout = s.depthWaterLayout;
++        return true;
++    }
++
++    bool RestoreSceneDepth(VkCommandBuffer cmd)
++    {
++        const uint8_t kind = s.depthSavedKind;
++        s.depthSavedKind = 0;
++        if (!kind || !cmd || s.depthImage == VK_NULL_HANDLE) return false;
++        if (s.passOpen) EndPass();
++        if (s.depthLayout == VK_IMAGE_LAYOUT_UNDEFINED) s.depthLayout = VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL;
++        CopyBack(cmd, s.depthSaved, s.depthSavedLayout, s.depthImage, s.depthLayout);
++        if (kind == 2 && s.msaaDepth != VK_NULL_HANDLE)
++        {
++            if (s.msaaDepthLayout == VK_IMAGE_LAYOUT_UNDEFINED) s.msaaDepthLayout = VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL;
++            CopyBack(cmd, s.msaaDepthSaved, s.msaaDepthSavedLayout, s.msaaDepth, s.msaaDepthLayout);
++            s.msaaDepthNewer = false;   // both hold the scene again
++            s.msaaDepthStale = false;
++        }
++        else if (s.msaaSamples > 1)
++        {
++            s.msaaDepthNewer = false;   // the 1x one is the scene: an MSAA pass re-seeds from it
++            s.msaaDepthStale = true;
++        }
++        s.depthFresh  = false;
++        s.backTouched = true;
++        return true;
++    }
++
+     void Transition(VkCommandBuffer cmd, texture::Image& image, VkImageLayout to)
+     {
+         if (!cmd || image.handle == VK_NULL_HANDLE || image.layout == to) return;
+diff --git a/Engine/Source/Gx/GxSeam.h b/Engine/Source/Gx/GxSeam.h
+index de56a0a1..bd156e36 100644
+--- a/Engine/Source/Gx/GxSeam.h
++++ b/Engine/Source/Gx/GxSeam.h
+@@ -114,6 +114,9 @@ struct GxCataWater {
+     void* m_proxyBlur;    // HD: engine: the CGxTex* standing for Cata's blurred back buffer (s3 without a mirror)
+     float m_jitter[2];    // Zeppelin I-465: device: the sub-pixel jitter (back-buffer pixels, x right, y down) the world, and so
+                           // the scene copy, was drawn with this frame (TAA); 0 without it. The water's screen lookups add it.
++    int32_t m_keepDepth;  // Zeppelin I-475: engine: this frame the Cata water should write its depth (the fog's stop at the
++                          // water, hdFogWaterDepth); the device keeps the scene depth around the liquid pass
++    int32_t m_depthKept;  // Zeppelin I-475: device: during the liquid pass, the scene depth is kept: the water may write depth
+ };
+ 
+ extern GxCataWater g_gxCataWater;
+diff --git a/WoW/Source/WorldClient/HD/HdCataWater.cpp b/WoW/Source/WorldClient/HD/HdCataWater.cpp
+index 450e912f..e288063a 100644
+--- a/WoW/Source/WorldClient/HD/HdCataWater.cpp
++++ b/WoW/Source/WorldClient/HD/HdCataWater.cpp
+@@ -508,6 +508,16 @@ void HD::CataWaterBeginLiquidPass() {
+     FillSky();
+     { HD::CataRenderPerf::Scope hdPerf(HD::CataRenderPerf::Stage::LiquidRippleStart); HD::CataRipplesBeginFrame(CWorldScene::s_activeWorldView); }   // HD: tranche 2, before the device's stages run
+     s_submerged = g_gxCataWater.m_enabled && World::SceneCamLiquidStatus(nullptr) != 0;
++    {   // Zeppelin I-475 (after Mado's EAUPROF1): seen from above, the Cata water writes its depth for the fog's stop at
++        // the water (hdFogWaterDepth, hd/HdVulkanFog.cpp); the device keeps the scene depth around the liquid pass and
++        // puts it back after it, so nothing after the liquids sees the water's depth.
++        static CVar* fog = nullptr;
++        static CVar* fogWater = nullptr;
++        if (!fog) fog = CVar::LookupRegistered("hdFog");
++        if (!fogWater) fogWater = CVar::LookupRegistered("hdFogWaterDepth");
++        const bool wanted = fog && fog->m_intValue != 0 && fogWater && fogWater->m_intValue != 0;
++        g_gxCataWater.m_keepDepth = (g_gxCataWater.m_enabled && !s_submerged && wanted) ? 1 : 0;
++    }
+     { HD::CataRenderPerf::Scope hdPerf(HD::CataRenderPerf::Stage::LiquidSky); RenderMirroredSky(); }   // HD: tranche 3, before the device's stages (they read it)
+     if (!g_gxCataWater.m_enabled) SetInfo("off");
+ }
+@@ -609,7 +619,8 @@ bool HD::CataWaterRender(Liquid::IEnvironment* environment, Liquid::IGeomFactory
+     g_theGxDevicePtr->PrimIndexPtr(indexBuf);
+ 
+     g_theGxDevicePtr->RsSet(GxRs_Culling, 0);
+-    g_theGxDevicePtr->RsSet(GxRs_DepthWrite, 0);
++    // Zeppelin I-475: the water's depth only while the device keeps the scene depth (put back after the liquids)
++    g_theGxDevicePtr->RsSet(GxRs_DepthWrite, g_gxCataWater.m_depthKept && !s_submerged ? 1 : 0);
+     g_theGxDevicePtr->RsSet(GxRs_BlendingMode, 2);
+     GxUpdateAlphaRef(GxRs_AlphaRef);
+     g_theGxDevicePtr->RsSet(GxRs_Fog, 1);
+-- 
+2.34.1
+

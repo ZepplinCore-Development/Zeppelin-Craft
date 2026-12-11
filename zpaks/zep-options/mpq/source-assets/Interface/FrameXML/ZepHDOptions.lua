@@ -391,6 +391,10 @@ local PAGES = {
 				   tooltip = "Rings spread on the water around players and creatures in it." },
 				C{ cvar = "hdWaterWaves", scene = "water", text = "Waves", sub = true, parent = "hdWater", parentVulkan = "hdCataWater",
 				   tooltip = "Moving waves on the water instead of the original flat normal maps. On Vulkan they reach about 250 yards around you; water further away keeps Cataclysm's own small waves." },
+				-- Zeppelin I-475: the fog stops at the water surface (after Mado's EAUPROF1)
+				C{ cvar = "hdFogWaterDepth", scene = "water", text = "Fog Stops at Water", sub = true, parent = "hdCataWater", vulkan = true,
+				   tooltip = "The fog ends at the surface of lakes and the sea instead of running on to the bottom, so deep water is not fogged over. Needs Volumetric Fog.",
+				   cost = "no measurable cost (three depth copies per frame while water is in view)." },
 			},
 			{
 				S{ cvar = "hdWaterRippleStrength", parent = "hdWaterRipples", text = "Ripple Strength", minValue = 0, maxValue = 2, valueStep = 0.05,
