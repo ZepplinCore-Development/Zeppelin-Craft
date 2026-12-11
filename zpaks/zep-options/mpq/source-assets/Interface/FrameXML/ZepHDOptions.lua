@@ -278,6 +278,10 @@ local PAGES = {
 				C{ cvar = "hdFogGrid", parent = "hdFog", text = "Fog Grid", vulkan = true, bench = true,
 				   tooltip = "Works the fog out on a 3D grid that follows the view and settles over a few frames, instead of along every pixel's line of sight. It looks nearly the same, with slightly softer light shafts, and its cost no longer grows with the screen's resolution. Fog Quality has no effect while it is on.",
 				   cost = "about half of the fog's cost: on an integrated GPU at 1080p, 32 ms against 70 ms for Fog Quality 2." },
+				-- Zeppelin I-475 (after Mado's LAMPES1): lamps light the grid's fog; Death Effect moved to Textures & Effects for room
+				S{ cvar = "hdFogLamps", parent = "hdFogGrid", text = "Lamp Glow in Fog", minValue = 0, maxValue = 4, valueStep = 0.25, vulkan = true, live = true,
+				   tooltip = "How brightly lamps, torches, fires and braziers light the fog around them, as a glow that fades with distance. There is no glow where there is no fog. Needs Fog Grid. 0 is off.",
+				   cost = "about 3 ms on an integrated GPU at 1080p in a lamp-lit town at night (Darkshire, 49 lamps), against 28 ms for the fog without it." },
 				S{ cvar = "weatherDensity", scene = "weather", text = "WEATHER_DETAIL", minValue = 0, maxValue = 3, valueStep = 1,
 				   info = "How much rain, snow and dust is drawn when the zone has weather." },
 				-- Zeppelin F-223E: the Time & Weather page folded in here (user, 2026-11-04). Client-side only (hdTime, hdWeather).
@@ -291,8 +295,6 @@ local PAGES = {
 				-- Zeppelin F-223A: moved from the left column (the fog's sliders filled it, I-440)
 				C{ cvar = "ffxGlow", text = "FULL_SCREEN_GLOW",
 				   info = "The original full-screen glow: a soft bloom over the whole picture." },
-				C{ cvar = "ffxDeath", scene = "dead", text = "DEATH_EFFECT",
-				   info = "The grey, blurred screen while you are a ghost." },
 			},
 		},
 		status = {
@@ -436,6 +438,8 @@ local PAGES = {
 				   info = "How many particles fires, smoke, sparks and other effects in the world emit." },
 				C{ cvar = "ffxNetherWorld", scene = "invisible", text = "Invisibility Effect",
 				   tooltip = "Tints the screen while you are invisible or in the spirit world." },
+				C{ cvar = "ffxDeath", scene = "dead", text = "DEATH_EFFECT",
+				   info = "The grey, blurred screen while you are a ghost." },
 				C{ cvar = "projectedTextures", text = "PROJECTED_TEXTURES",
 				   info = "Spell circles and other effects painted onto the ground under them." },
 				C{ cvar = "showfootprints", scene = "moving", text = "Footprints",
