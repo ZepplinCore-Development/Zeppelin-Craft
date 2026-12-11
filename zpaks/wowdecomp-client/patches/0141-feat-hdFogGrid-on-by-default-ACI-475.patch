@@ -1,0 +1,27 @@
+From 31f825c7d3eb7a78cea9e9242b1533ac47122c53 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Fri, 11 Dec 2026 12:45:50 +0000
+Subject: [PATCH] feat: hdFogGrid on by default (ACI-475)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJQxhNtG1Pn84Mf8rpy
+---
+ Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanFog.cpp | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanFog.cpp b/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanFog.cpp
+index 4713b072..dced6a2e 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanFog.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanFog.cpp
+@@ -749,7 +749,7 @@ bool Init() {
+     softRadius=Var("hdFogSoftRadius","HD: yards the fog's sun test is spread over with the light shafts off (hdFogShadow 0)","8");
+     waterDepth=Var("hdFogWaterDepth","HD (Vulkan): 1 = the fog stops at the water surface each pixel sees (the Cata water writes its depth), 0 = the fog runs on to the lake or sea floor","1"); // Zeppelin I-475
+     // Zeppelin I-475 (after Mado's GRILLE1 / CASES1)
+-    grid=Var("hdFogGrid","HD (Vulkan): 1 = the fog on a 3D grid (cells of 8 screen pixels at 1080p, steadied over frames; its cost does not follow the screen size), 0 = marched per pixel (hdFogResolution)","0");
++    grid=Var("hdFogGrid","HD (Vulkan): 1 = the fog on a 3D grid (cells of 8 screen pixels at 1080p, steadied over frames; its cost does not follow the screen size), 0 = marched per pixel (hdFogResolution)","1"); // Zeppelin I-475: on by default (user, 2026-12-11)
+     gridSlices=Var("hdFogGridSlices","HD (Vulkan): depth slices of the fog grid, 64 / 96 / 128","128");
+     gridHidden=Var("hdFogGridHidden","HD (Vulkan): 1 = the fog grid skips the cells behind every pixel of their column, 0 = fills them all","1");
+     resolution=Var("hdFogResolution","HD (Vulkan): fog resolution, 0 full / 1 half (default) / 2 quarter of the screen; the light shafts stay full","1"); // Zeppelin F-223A
+-- 
+2.34.1
+
