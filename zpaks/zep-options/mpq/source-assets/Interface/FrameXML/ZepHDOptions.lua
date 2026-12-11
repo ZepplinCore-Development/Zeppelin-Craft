@@ -282,8 +282,10 @@ local PAGES = {
 				S{ cvar = "hdFogLamps", parent = "hdFogGrid", text = "Lamp Glow in Fog", minValue = 0, maxValue = 4, valueStep = 0.25, vulkan = true, live = true,
 				   tooltip = "How brightly lamps, torches, fires and braziers light the fog around them, as a glow that fades with distance. There is no glow where there is no fog. Needs Fog Grid. 0 is off.",
 				   cost = "about 3 ms on an integrated GPU at 1080p in a lamp-lit town at night (Darkshire, 49 lamps), against 28 ms for the fog without it." },
-				S{ cvar = "weatherDensity", scene = "weather", text = "WEATHER_DETAIL", minValue = 0, maxValue = 3, valueStep = 1,
-				   info = "How much rain, snow and dust is drawn when the zone has weather." },
+				-- Zeppelin I-475 (after Mado's BANC3): Lumenveil's fog banks in the grid; Full-Screen Glow moved to Textures & Effects for room
+				S{ cvar = "hdFogBanks", parent = "hdFogGrid", text = "Fog Banks", minValue = 0, maxValue = 4, valueStep = 0.25, vulkan = true, live = true,
+				   tooltip = "Low banks of mist that gather over lakes, the sea and damp ground at dawn, dusk and night, drifting with the wind (Lumenveil's fog banks). Higher is thicker. Needs Fog Grid. 0 is off.",
+				   cost = "about 3 ms on an integrated GPU at 1080p (Menethil Harbor at dawn), against 29 ms for the fog without them, and 0.3 ms of CPU." },
 				-- Zeppelin F-223E: the Time & Weather page folded in here (user, 2026-11-04). Client-side only (hdTime, hdWeather).
 				S{ cvar = "hdTime", text = "Time of Day", minValue = -1, maxValue = 23.5, valueStep = 0.5, clock = true, live = true,
 				   info = "Forces the hour on your screen, so you can see an area by day, at dusk or at night. Real Time follows the server's clock. The server and other players do not change.",
@@ -292,9 +294,6 @@ local PAGES = {
 				   info = "Forces rain, snow, a sandstorm or a clear sky on your screen. Server follows the zone's own weather. Stays through zone changes until set back to Server." },
 				S{ cvar = "hdWeatherIntensity", text = "Weather Strength", minValue = 0, maxValue = 1, valueStep = 0.05, live = true,
 				   info = "How heavy the forced rain, snow or sand is, and how thick its fog." },
-				-- Zeppelin F-223A: moved from the left column (the fog's sliders filled it, I-440)
-				C{ cvar = "ffxGlow", text = "FULL_SCREEN_GLOW",
-				   info = "The original full-screen glow: a soft bloom over the whole picture." },
 			},
 		},
 		status = {
@@ -430,6 +429,9 @@ local PAGES = {
 				   info = "The resolution of character textures (skin, hair and armour). Takes effect after a restart." },
 				S{ cvar = "SkyCloudLOD", text = "Cloud Detail", minValue = 0, maxValue = 3, valueStep = 1,
 				   tooltip = "Resolution of the sky's cloud layer (128 to 1024 pixels)." },
+				-- Zeppelin I-475: moved from Atmosphere (the fog grid's sliders filled its right column)
+				S{ cvar = "weatherDensity", scene = "weather", text = "WEATHER_DETAIL", minValue = 0, maxValue = 3, valueStep = 1,
+				   info = "How much rain, snow and dust is drawn when the zone has weather." },
 			},
 			{
 				S{ cvar = "spellEffectLevel", text = "Spell Detail", minValue = 0, maxValue = 9, valueStep = 1,
@@ -438,6 +440,8 @@ local PAGES = {
 				   info = "How many particles fires, smoke, sparks and other effects in the world emit." },
 				C{ cvar = "ffxNetherWorld", scene = "invisible", text = "Invisibility Effect",
 				   tooltip = "Tints the screen while you are invisible or in the spirit world." },
+				C{ cvar = "ffxGlow", text = "FULL_SCREEN_GLOW",
+				   info = "The original full-screen glow: a soft bloom over the whole picture." },
 				C{ cvar = "ffxDeath", scene = "dead", text = "DEATH_EFFECT",
 				   info = "The grey, blurred screen while you are a ghost." },
 				C{ cvar = "projectedTextures", text = "PROJECTED_TEXTURES",
