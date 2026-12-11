@@ -262,7 +262,7 @@ local PAGES = {
 				S{ cvar = "hdFogSun", parent = "hdFog", text = "Fog Sunlight", minValue = 0, maxValue = 3, valueStep = 0.05,
 				   tooltip = "How much the sun lights the fog, and so how bright the light shafts are against the shade. 1 is Forever's.", cost = NO_COST },
 				-- Zeppelin F-223A: the two costliest effects at a fraction of the screen, upsampled by depth.
-				S{ cvar = "hdFogResolution", parent = "hdFog", text = "Fog Quality", minValue = 0, maxValue = 2, valueStep = 1, names = QUALITY_3, invert = true, vulkan = true, bench = true,
+				S{ cvar = "hdFogResolution", parent = "hdFog", offWhen = "hdFogGrid", text = "Fog Quality", minValue = 0, maxValue = 2, valueStep = 1, names = QUALITY_3, invert = true, vulkan = true, bench = true,
 				   info = "The resolution Volumetric Fog is worked out at: 3 is the screen's full resolution, 2 half, 1 a quarter, then scaled up along the depth of the scene so tree and roof edges stay sharp. The light shafts are drawn at full resolution at every setting.",
 				   cost = "3 about 2.9 ms GPU per frame at 4K; 2 about a quarter of that." },
 				-- Zeppelin I-440: the fog's own settings above, the shafts' below (user, 2026-11-13)
@@ -274,10 +274,12 @@ local PAGES = {
 				   tooltip = "Only with Light Shafts off: how many yards the shade of trees and roofs is softened over in the fog. Lower keeps more of the canopy's shape, higher is smoother.", cost = NO_COST },
 			},
 			{
+				-- Zeppelin I-475 (after Mado's GRILLE1): the fog on a 3D grid; Invisibility Effect moved to Textures & Effects for room
+				C{ cvar = "hdFogGrid", parent = "hdFog", text = "Fog Grid", vulkan = true, bench = true,
+				   tooltip = "Works the fog out on a 3D grid that follows the view and settles over a few frames, instead of along every pixel's line of sight. It looks nearly the same, with slightly softer light shafts, and its cost no longer grows with the screen's resolution. Fog Quality has no effect while it is on.",
+				   cost = "about half of the fog's cost: on an integrated GPU at 1080p, 32 ms against 70 ms for Fog Quality 2." },
 				S{ cvar = "weatherDensity", scene = "weather", text = "WEATHER_DETAIL", minValue = 0, maxValue = 3, valueStep = 1,
 				   info = "How much rain, snow and dust is drawn when the zone has weather." },
-				C{ cvar = "ffxNetherWorld", scene = "invisible", text = "Invisibility Effect",
-				   tooltip = "Tints the screen while you are invisible or in the spirit world." },
 				-- Zeppelin F-223E: the Time & Weather page folded in here (user, 2026-11-04). Client-side only (hdTime, hdWeather).
 				S{ cvar = "hdTime", text = "Time of Day", minValue = -1, maxValue = 23.5, valueStep = 0.5, clock = true, live = true,
 				   info = "Forces the hour on your screen, so you can see an area by day, at dusk or at night. Real Time follows the server's clock. The server and other players do not change.",
@@ -432,6 +434,8 @@ local PAGES = {
 				   tooltip = "How many particles spell effects emit. 9 is full detail." },
 				S{ cvar = "particleDensity", text = "PARTICLE_DENSITY", minValue = 0.1, maxValue = 1, valueStep = 0.1,
 				   info = "How many particles fires, smoke, sparks and other effects in the world emit." },
+				C{ cvar = "ffxNetherWorld", scene = "invisible", text = "Invisibility Effect",
+				   tooltip = "Tints the screen while you are invisible or in the spirit world." },
 				C{ cvar = "projectedTextures", text = "PROJECTED_TEXTURES",
 				   info = "Spell circles and other effects painted onto the ground under them." },
 				C{ cvar = "showfootprints", scene = "moving", text = "Footprints",
