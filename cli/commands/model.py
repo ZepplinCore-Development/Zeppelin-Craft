@@ -651,6 +651,7 @@ def model_library_dbc(pack, task):
     """
     import json
     from lib import hd_curate_dbc as hdb, model_sources as ms
+    from lib.task_ids import file_tag
     d = ms.library_dirs().get(pack)
     if d is None:
         raise click.ClickException(f'no Asset Library pack named {pack}')
@@ -661,7 +662,7 @@ def model_library_dbc(pack, task):
         return
     (d / 'dbc').mkdir(exist_ok=True)
     for table, stmts in out.items():
-        f = d / 'dbc' / f'[BASE,{task}]_{table}.sql'
+        f = d / 'dbc' / f'[BASE,{file_tag(task)}]_{table}.sql'  # bare tag in filenames
         f.write_text(f'-- {pack}: its {table} WDBC as a stock diff (zep model library-dbc)\n' + '\n'.join(stmts) + '\n')
         click.echo(f'  {f.name}: {len(stmts):,} statements')
 

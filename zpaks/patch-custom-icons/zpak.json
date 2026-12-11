@@ -1,7 +1,7 @@
 {
   "$schema": "../../schemas/zpak.schema.json",
   "name": "patch-custom-icons",
-  "feature_id": "F-142",
+  "feature_id": "ACF-142",
   "version": "0.1.0",
   "description": "Custom spell, item, and ability icons",
   "author": "Zeppelin Team",

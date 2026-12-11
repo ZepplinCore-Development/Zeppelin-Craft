@@ -165,7 +165,7 @@ class Registry:
         return self._data.get('feature_index', {})
 
     def get_zpak_for_feature(self, feature_id: str) -> Optional[str]:
-        """Get zpak name for a feature ID (F-XXX or I-XXX).
+        """Get zpak name for a feature ID (ACF-XXX / ACI-XXX; legacy F-XXX / I-XXX keys still found).
 
         Args:
             feature_id: Feature or issue ID
@@ -173,23 +173,30 @@ class Registry:
         Returns:
             Zpak name or None if not found
         """
-        return self.feature_index.get(feature_id)
+        from lib.task_ids import spellings
+        for key in spellings(feature_id):
+            if key in self.feature_index:
+                return self.feature_index[key]
+        return None
 
     def register_feature(self, feature_id: str, zpak_name: str) -> bool:
         """Register a feature ID to zpak mapping.
 
         Args:
-            feature_id: Feature or issue ID (F-XXX or I-XXX)
+            feature_id: Feature or issue ID (ACF-XXX / ACI-XXX, legacy F-XXX / I-XXX accepted)
             zpak_name: Name of the zpak
 
         Returns:
             True if registered, False if already exists with different zpak
         """
-        existing = self.feature_index.get(feature_id)
+        from lib.task_ids import normalize, legacy
+        existing = self.get_zpak_for_feature(feature_id)
         if existing and existing != zpak_name:
             return False
 
-        self._data.setdefault('feature_index', {})[feature_id] = zpak_name
+        index = self._data.setdefault('feature_index', {})
+        index.pop(legacy(feature_id), None)  # one key per ID: the legacy key moves to the prefixed one
+        index[normalize(feature_id) or feature_id] = zpak_name
         return True
 
     def unregister_feature(self, feature_id: str) -> bool:
@@ -201,10 +208,14 @@ class Registry:
         Returns:
             True if removed, False if not found
         """
-        if feature_id in self._data.get('feature_index', {}):
-            del self._data['feature_index'][feature_id]
-            return True
-        return False
+        from lib.task_ids import spellings
+        index = self._data.get('feature_index', {})
+        removed = False
+        for key in spellings(feature_id):
+            if key in index:
+                del index[key]
+                removed = True
+        return removed
 
     # =========================================================================
     # DBC Configuration Methods

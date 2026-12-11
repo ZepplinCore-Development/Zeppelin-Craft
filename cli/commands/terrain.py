@@ -1245,7 +1245,8 @@ def terrain_nodes_fix(map_id, guids, entry, kind, near, issue, sql_name, json_ou
         click.echo('Dry run - pass --issue I-xxx to write the SQL.')
         return
 
-    path = _NODE_SQL_ZPAK / f"zz_[{issue}]_{sql_name}.sql"
+    from lib.task_ids import file_tag  # bare tag in filenames
+    path = _NODE_SQL_ZPAK / f"zz_[{file_tag(issue)}]_{sql_name}.sql"
     blocks = _node_sql_blocks(path)
     for p in placed:
         prev = blocks.get(p['guid'])

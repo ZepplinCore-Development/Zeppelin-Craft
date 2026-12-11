@@ -22,7 +22,7 @@
     "auto_update": false,
     "requires": []
   },
-  "feature_id": "F-030",
+  "feature_id": "ACF-030",
   "contents": {
     "dbc": ["dbc/*.sql"],
     "patches": ["patches/*.patch"],

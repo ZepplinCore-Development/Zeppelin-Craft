@@ -1,7 +1,7 @@
 {
   "$schema": "../../schemas/zpak.schema.json",
   "name": "patch-character-creator",
-  "feature_id": "F-143",
+  "feature_id": "ACF-143",
   "version": "0.1.0",
   "description": "HD character creation and login screens",
   "author": "Zeppelin Team",

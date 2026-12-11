@@ -1,7 +1,7 @@
 {
   "$schema": "../../schemas/zpak.schema.json",
   "name": "mod-gobject-editor",
-  "feature_id": "F-208",
+  "feature_id": "ACF-208",
   "version": "0.1.0",
   "description": "In-game spawn transform editor - AzerothCore module + addon; edits are journalled to zep_edit_journal and emitted as tagged SQL by `zep world edits`",
   "author": "Grimoire (upstream), Zeppelin Team (fork)",

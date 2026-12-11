@@ -1,7 +1,7 @@
 {
   "$schema": "../../schemas/zpak.schema.json",
   "name": "patch-music",
-  "feature_id": "F-144",
+  "feature_id": "ACF-144",
   "version": "0.1.0",
   "description": "Additional music tracks",
   "author": "Zeppelin Team",

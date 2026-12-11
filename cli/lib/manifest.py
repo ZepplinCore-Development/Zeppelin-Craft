@@ -9,6 +9,8 @@ import re
 from pathlib import Path
 from typing import Optional, Tuple, Dict, Any, List, Set
 
+from lib.task_ids import find_ids as _find_ids, parent as _parent_id, normalize as _normalize_id
+
 
 def load_manifest(path: Path) -> Optional[Dict[str, Any]]:
     """Load and parse a zpak.json manifest file.
@@ -95,8 +97,9 @@ def validate_manifest(path: Path) -> Tuple[bool, str]:
 
     # Validate feature_id format if present
     feature_id = manifest.get('feature_id')
-    if feature_id and not re.match(r'^F-\d{3}[A-Z]?$', feature_id):
-        return False, f"Invalid feature_id format: {feature_id} (must be F-XXX or sub-feature F-XXXL)"
+    if feature_id and not re.match(r'^(AC)?F-\d{3}[A-Z]?$', feature_id):
+        return False, (f"Invalid feature_id format: {feature_id} "
+                       "(must be ACF-XXX or sub-feature ACF-XXXL; legacy F-XXX still accepted)")
 
     # Validate priority is integer if present
     priority = manifest.get('priority')
@@ -125,47 +128,39 @@ def get_manifest_path(craft_root: Path, name: str) -> Optional[Path]:
     return None
 
 
-# Feature ID pattern: F-001, I-002, etc. inside brackets.
-# Optional trailing letter = sub-feature (e.g. F-164D split from parent F-164).
-_FEATURE_ID_RE = re.compile(r'[FI]-\d{3}[A-Z]?')
-
+# Tracker IDs in filenames, in either spelling: zz_[ACF-034]_x.sql or legacy zz_[F-034]_x.sql.
+# Returned IDs are always canonical (ACF-034), see lib/task_ids.py.
 
 def extract_feature_ids(filename: str) -> Set[str]:
-    """Extract feature/issue IDs from a filename.
+    """Extract feature/issue IDs from a filename, canonical prefixed form.
 
     Handles patterns like:
-      zz_[F-034]_cthun.sql           -> {'F-034'}
-      zz_[F-061,F-064]_lfg.sql       -> {'F-061', 'F-064'}
-      [BASE,F-044]_spell.sql         -> {'F-044'}
-      [F-001]_spell.sql              -> {'F-001'}
-      zz_riding_crops_[F-005].sql    -> {'F-005'}
+      zz_[F-034]_cthun.sql           -> {'ACF-034'}
+      zz_[ACF-061,F-064]_lfg.sql     -> {'ACF-061', 'ACF-064'}
+      [BASE,F-044]_spell.sql         -> {'ACF-044'}
+      [ACF-001]_spell.sql            -> {'ACF-001'}
+      zz_riding_crops_[F-005].sql    -> {'ACF-005'}
 
     Args:
         filename: The filename (not full path) to extract from
 
     Returns:
-        Set of feature IDs found, e.g. {'F-034', 'F-064'}
+        Set of feature IDs found, e.g. {'ACF-034', 'ACF-064'}
     """
-    return set(_FEATURE_ID_RE.findall(filename))
-
-
-# Sub-feature suffix: a trailing uppercase letter on a base ID (e.g. F-164C)
-_SUBFEATURE_RE = re.compile(r'^([FI]-\d{3})[A-Z]$')
+    return _find_ids(filename)
 
 
 def parent_feature_id(feature_id: str) -> str:
-    """Return the parent feature ID of a sub-feature.
+    """Return the parent feature ID of a sub-feature, canonical.
 
     Sub-features use a trailing uppercase letter on the parent ID, so
-    'F-164C' is sub-feature C of 'F-164'. A base feature ID (no trailing
-    letter) is returned unchanged.
+    'ACF-164C' (or legacy 'F-164C') is sub-feature C of 'ACF-164'.
 
-      F-164C -> F-164
-      F-164  -> F-164
-      I-042B -> I-042
+      F-164C   -> ACF-164
+      ACF-164  -> ACF-164
+      I-042B   -> ACI-042
     """
-    m = _SUBFEATURE_RE.match(feature_id)
-    return m.group(1) if m else feature_id
+    return _parent_id(feature_id)
 
 
 def is_feature_disabled(filename: str, disabled_features: Set[str]) -> bool:
@@ -195,5 +190,8 @@ def feature_id_covered(feature_id: str, id_set: Set[str]) -> bool:
     """True if feature_id — or its parent feature — is in id_set.
 
     Sub-features roll up to their parent, so F-164 in id_set covers F-164C.
+    Either spelling matches (F-164 in id_set covers ACF-164C).
     """
-    return feature_id in id_set or parent_feature_id(feature_id) in id_set
+    ids = {_normalize_id(i) or i for i in (id_set or ())}
+    fid = _normalize_id(feature_id) or feature_id
+    return fid in ids or parent_feature_id(fid) in ids

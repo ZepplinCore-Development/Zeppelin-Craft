@@ -1,7 +1,7 @@
 {
   "$schema": "../../schemas/zpak.schema.json",
   "name": "patch-modern-login",
-  "feature_id": "F-151",
+  "feature_id": "ACF-151",
   "version": "1.0.0",
   "description": "Modern login UI with custom loading screens",
   "author": "Zeppelin Team",

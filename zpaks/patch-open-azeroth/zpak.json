@@ -19,7 +19,7 @@
     "auto_update": false,
     "requires": []
   },
-  "feature_id": "F-036",
+  "feature_id": "ACF-036",
   "contents": {
     "mpq": [
       "mpq/**/*"

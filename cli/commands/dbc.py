@@ -62,6 +62,7 @@ from lib.dbc_utils import (
 )
 from lib.registry import Registry
 from lib.manifest import load_manifest, is_feature_disabled, extract_feature_ids
+from lib import task_ids
 from lib.logging_config import get_logger, log_subprocess, log_sql, log_command
 
 from lib.env import DBCTOOL_PATH
@@ -111,12 +112,12 @@ def _task_matches_file(task_id: str, filename: str) -> bool:
 
     Matches an exact task tag ("[<task_id>]_...") and, when task_id is a base
     feature (no trailing letter), any of its lettered sub-features
-    ("[<task_id><A-Z>]_..."), so --task F-164 rolls up to F-164C / F-164R / etc.
-    A sub-feature task_id (e.g. F-164C) matches only its own files.
+    ("[<task_id><A-Z>]_..."), so --task ACF-164 rolls up to ACF-164C / F-164R / etc.
+    A sub-feature task_id (e.g. ACF-164C) matches only its own files.
+    Either spelling matches either spelling: --task F-164 finds [ACF-164C]_* and
+    --task ACF-164 finds the legacy [F-164C]_* (lib/task_ids.py).
     """
-    if filename.startswith(f"[{task_id}]_"):
-        return True
-    return bool(re.match(rf"^\[{re.escape(task_id)}[A-Z]\]_", filename))
+    return task_ids.task_matches_file(task_id, filename)
 
 
 def find_zpak_for_feature(craft_root: Path, feature_id: str, registry: Registry) -> Optional[Path]:
@@ -125,11 +126,11 @@ def find_zpak_for_feature(craft_root: Path, feature_id: str, registry: Registry)
     Priority order:
     1. Zpak with matching feature_id in zpak.json manifest (authoritative)
     2. Registry cache (from previous lookups)
-    3. Zpak with matching [F-XXX] in DBC/SQL filenames (fallback)
+    3. Zpak with matching [ACF-XXX] / legacy [F-XXX] in DBC/SQL filenames (fallback)
 
     Args:
         craft_root: Path to Zeppelin-Craft
-        feature_id: Feature ID (F-XXX or I-XXX)
+        feature_id: Feature ID (ACF-XXX or ACI-XXX; legacy F-XXX / I-XXX accepted)
         registry: Registry instance
 
     Returns:
@@ -154,7 +155,7 @@ def find_zpak_for_feature(craft_root: Path, feature_id: str, registry: Registry)
                 continue
 
             # Manifest feature_id is authoritative — return immediately
-            if manifest.get('feature_id') == feature_id:
+            if task_ids.same(manifest.get('feature_id'), feature_id):
                 registry.register_feature(feature_id, pkg_dir.name)
                 registry.save()
                 return pkg_dir
@@ -164,7 +165,7 @@ def find_zpak_for_feature(craft_root: Path, feature_id: str, registry: Registry)
                 dbc_dir = pkg_dir / 'dbc'
                 if dbc_dir.exists():
                     for f in dbc_dir.glob('*.sql'):
-                        if feature_id in extract_feature_ids(f.name):
+                        if task_ids.normalize(feature_id) in extract_feature_ids(f.name):
                             filename_match = pkg_dir
                             break
 
@@ -427,7 +428,7 @@ def dbc_export_talents(ctx, output: str, database: str, pretty: bool,
 @edit.command('modify')
 @click.argument('sql_file', type=click.Path(exists=True))
 @click.option('--task', '-t', 'task_id',
-              help='Task ID (F-XXX or I-XXX) — auto-detected from filename if not given')
+              help='Task ID (ACF-XXX or ACI-XXX) — auto-detected from filename if not given')
 @click.option('--no-cascade', is_flag=True,
               help='Skip the I-244 cascade (re-apply of later-sorting, previously-applied '
                    'zpak files) — later overrides on this file\'s rows may be reverted')
@@ -472,20 +473,17 @@ def dbc_modify(ctx, sql_file: str, task_id: Optional[str], no_cascade: bool):
 
     # Auto-detect task ID from filename if not provided
     if not task_id:
-        import re as _re
-        match = _re.search(r'\[([FI]-\d+[A-Z]?)\]', sql_path.name)
-        if match:
-            task_id = match.group(1)
-        else:
+        task_id = task_ids.filename_task(sql_path.name)
+        if not task_id:
             raise click.ClickException(
                 "Could not detect task ID from filename.\n"
-                "Use --task/-t to specify, or name file like [F-XXX]_table.sql"
+                "Use --task/-t to specify, or name file like [F-XXX]_table.sql (bare tag in filenames)"
             )
 
     if not validate_task_id(task_id):
         raise click.ClickException(
             f"Invalid task ID: {task_id}\n"
-            "Must be in format F-XXX or I-XXX"
+            "Must be in format ACF-XXX or ACI-XXX (legacy F-XXX / I-XXX accepted)"
         )
 
     config = get_dbc_config(ctx)
@@ -593,7 +591,7 @@ def _cascade_after_modify(config, sql_path: Path, no_cascade: bool):
 @click.argument('source_id', type=int)
 @click.argument('new_id', type=int)
 @click.option('--task', '-t', 'task_id', required=True,
-              help='Task ID (F-XXX or I-XXX)')
+              help='Task ID (ACF-XXX or ACI-XXX)')
 @click.option('--name', '-n', 'new_name',
               help='Custom name for cloned spell')
 @click.pass_context
@@ -852,7 +850,7 @@ def _print_talent_audit(config, talent_ids: List[int]) -> None:
 @click.option('--save', 'save_to_zpak', is_flag=True,
               help='Save diff SQL to a zpak and sync expected_dbc')
 @click.option('--task', 'task_id',
-              help='Task ID for --save (F-XXX or I-XXX)')
+              help='Task ID for --save (ACF-XXX or ACI-XXX)')
 @click.option('--zpak', '-z', 'zpak_name',
               help='Target zpak for --save')
 @click.pass_context
@@ -871,7 +869,7 @@ def dbc_diff(ctx, output_sql: bool, table_name: Optional[str],
     # --save mode: write diff SQL to zpak and sync expected_dbc
     if save_to_zpak:
         if not task_id:
-            task_id = click.prompt("Task ID (F-XXX or I-XXX)")
+            task_id = click.prompt("Task ID (ACF-XXX or ACI-XXX)")
         if not validate_task_id(task_id):
             raise click.ClickException(f"Invalid task ID: {task_id}")
 
@@ -1706,13 +1704,13 @@ def dbc_strip_base(ctx, zpak_name: Optional[str], table_name: Optional[str],
         fname = sql_file.name
         if fname.startswith('[BASE,') or fname.startswith('[AUTO,'):
             base_files[tbl] = sql_file
-        elif fname.startswith('[F-') or fname.startswith('[I-'):
+        elif re.match(r'^\[(?:AC)?[FI]-', fname):
             feat_files.setdefault(tbl, []).append(sql_file)
 
     # ── Find overlapping tables ─────────────────────────────────────────
     tables_with_both = sorted(set(base_files) & set(feat_files))
     if not tables_with_both:
-        log("No tables have both [BASE,*] and [F-*] files — nothing to strip.")
+        log("No tables have both [BASE,*] and [ACF-*]/[F-*] files — nothing to strip.")
         _write_log(log_path, log_lines)
         return
 
@@ -2371,7 +2369,7 @@ def _check_apply_conflicts(changed_files: List[Tuple[Path, str, str]],
 @db.command('apply')
 @click.argument('target', required=False)
 @click.option('--task', '-t', 'task_id',
-              help='Apply only files for specific task (F-XXX or I-XXX)')
+              help='Apply only files for specific task (ACF-XXX or ACI-XXX)')
 @click.option('--zpak', '-z', 'zpak_name',
               help='Apply from specific zpak only')
 @click.option('--changed', '-c', is_flag=True,
@@ -2430,9 +2428,9 @@ def dbc_apply(ctx, target: Optional[str], task_id: Optional[str], zpak_name: Opt
             if zpak_name and name != zpak_name:
                 continue
 
-            # Filter by task ID if specified (uses [F-XXX]_ format).
+            # Filter by task ID if specified (uses [ACF-XXX]_ / legacy [F-XXX]_ format).
             # A base feature rolls up to its lettered sub-features, so
-            # --task F-164 also matches [F-164C]_*, [F-164R]_*, etc.
+            # --task ACF-164 also matches [ACF-164C]_*, [F-164R]_*, etc.
             if task_id:
                 sql_files = [f for f in sql_files if _task_matches_file(task_id, f.name)]
 
@@ -2605,7 +2603,7 @@ def dbc_apply(ctx, target: Optional[str], task_id: Optional[str], zpak_name: Opt
 @click.option('--name', '-n', required=True,
               help='Name for the extracted source (zpak name)')
 @click.option('--task', '-t', 'task_id', required=True,
-              help='Task ID (F-XXX or I-XXX) - REQUIRED for file naming')
+              help='Task ID (ACF-XXX or ACI-XXX) - REQUIRED for file naming')
 @click.option('--priority', '-p', type=int, default=100,
               help='Priority (default: 100)')
 @click.option('--zpak', '-z', 'zpak_name',
@@ -2764,7 +2762,7 @@ def dbc_extract(ctx, name: str, task_id: str, priority: int,
                                         row_filter=table_filter)
 
                 # All DBC files require feature ID prefix
-                sql_file = dbc_dir / f"[{task_id}]_{table}.sql"
+                sql_file = dbc_dir / f"[{task_ids.file_tag(task_id)}]_{table}.sql"  # bare tag in filenames
 
                 with open(sql_file, 'w') as f:
                     f.write(f"-- [{task_id}] {name}: {table}\n")
@@ -2846,32 +2844,12 @@ def _discover_zpaks_with_info(craft_root: Path) -> List[Dict[str, Any]]:
 
 
 def _normalize_feature_id(value: str) -> str:
-    """Normalize feature ID input to F-XXX format.
+    """Normalize feature ID input to the canonical ACF-XXX form (lib/task_ids.py).
 
-    Accepts: '004', '4', 'F-004', 'f-004', 'F004'
-    Returns: 'F-004'
+    Accepts: '004', '4', 'F-004', 'f-004', 'F004', 'ACF-004', 'I-12'
+    Returns: 'ACF-004' (or 'ACI-012')
     """
-    if not value:
-        return None
-
-    value = value.strip().upper()
-
-    # Already in correct format
-    if value.startswith('F-') or value.startswith('I-'):
-        return value
-
-    # Handle F004 format (no dash)
-    if value.startswith('F') or value.startswith('I'):
-        prefix = value[0]
-        num = value[1:]
-        if num.isdigit():
-            return f"{prefix}-{num.zfill(3)}"
-
-    # Just a number - assume Feature
-    if value.isdigit():
-        return f"F-{value.zfill(3)}"
-
-    return None
+    return task_ids.normalize(value)
 
 
 def _get_existing_dbc_files(zpak_path: Path, feature_id: Optional[str] = None) -> List[Path]:
@@ -2882,15 +2860,15 @@ def _get_existing_dbc_files(zpak_path: Path, feature_id: Optional[str] = None) -
         feature_id: Feature ID to look for (e.g., 'F-049')
 
     Returns:
-        List of existing [BASE,F-XXX]_*.sql file paths for the feature
+        List of existing [BASE,F-XXX]_*.sql file paths for the feature (either spelling)
     """
     dbc_dir = zpak_path / 'dbc'
     if not dbc_dir.exists():
         return []
 
     # Note: glob treats [...] as a character class, so we must filter manually
-    prefix = f"[BASE,{feature_id}]_" if feature_id else "[BASE,"
-    return [f for f in dbc_dir.iterdir() if f.name.startswith(prefix) and f.suffix == '.sql']
+    prefixes = task_ids.tag_variants(feature_id, "[BASE,{}]_") if feature_id else ("[BASE,",)
+    return [f for f in dbc_dir.iterdir() if f.name.startswith(prefixes) and f.suffix == '.sql']
 
 
 def _import_single_module(ctx, zpak_path: Path, craft_root: Path) -> bool:
@@ -3136,12 +3114,13 @@ def _import_single_module(ctx, zpak_path: Path, craft_root: Path) -> bool:
                 sql = generate_diff_sql(db_conn, table, config.scratch, config.original,
                                         skip_text=skip_text)
 
-                sql_filename = f"[BASE,{task_id}]_{table}.sql"
+                # Bare tag in filenames (lib/task_ids.py): [BASE,ACF- would sort after [ACF- overrides
+                sql_filename = f"[BASE,{task_ids.file_tag(task_id)}]_{table}.sql"
                 sql_file = dbc_dir / sql_filename
                 with open(sql_file, 'w') as f:
                     f.write(f"-- [BASE,{task_id}] {name}: {table}\n")
                     f.write(f"-- Imported by zep dbc import-module - DO NOT EDIT\n")
-                    f.write(f"-- To customize, create [{task_id}]_{table}.sql with overrides\n\n")
+                    f.write(f"-- To customize, create [{task_ids.file_tag(task_id)}]_{table}.sql with overrides\n\n")
                     f.write(sql)
 
                 line_count = sql.count('\n') + 1
@@ -3550,8 +3529,8 @@ def trs_import_original(ctx, trs_file: str, force: bool):
 @click.argument('trs_file', type=click.Path(exists=True))
 @click.option('--output', '-o', 'output', type=click.Path(), required=True,
               help='Output SQL file (zpak dbc/ path)')
-@click.option('--task', '-t', 'task_id', default='F-201',
-              help='Tracking ID for the header (default: F-201)')
+@click.option('--task', '-t', 'task_id', default='ACF-201',
+              help='Tracking ID for the header (default: ACF-201)')
 @click.pass_context
 def trs_diff(ctx, trs_file: str, output: str, task_id: str):
     """Diff a whole .trs file against the stock layer, emit zpak SQL.

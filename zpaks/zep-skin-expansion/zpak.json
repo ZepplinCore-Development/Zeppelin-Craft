@@ -22,7 +22,7 @@
   "client_patch": "PATCH-L",
   "enabled": true,
   "priority": 320,
-  "feature_id": "F-230",
+  "feature_id": "ACF-230",
   "launcher": {
     "mandatory": true,
     "enabled_by_default": true,

@@ -36,6 +36,7 @@ except ImportError:
 
 from lib.registry import Registry
 from lib.manifest import load_manifest, save_manifest, validate_manifest, extract_feature_ids, is_feature_disabled
+from lib import task_ids
 from lib.logging_config import setup_logging, get_logger
 
 # Initialize logging at startup
@@ -866,7 +867,7 @@ def zpak_feature(ctx, name):
                     continue
                 features = _collect_zpak_feature_files(craft_root, pkg_dir, manifest)
                 if features:
-                    disabled_count = len(set(manifest.get('disabled_features', [])) & set(features.keys()))
+                    disabled_count = len(task_ids.normalize_set(manifest.get('disabled_features', [])) & set(features.keys()))
                     zpaks.append({
                         'name': manifest.get('name', pkg_dir.name),
                         'path': pkg_dir,
@@ -927,7 +928,7 @@ def zpak_feature(ctx, name):
             click.echo(f"No feature IDs found in {name}")
             return
 
-        disabled = set(manifest.get('disabled_features', []))
+        disabled = task_ids.normalize_set(manifest.get('disabled_features', []))
         click.echo(f"\nFeatures in {name}:\n")
 
         disabled_count = 0
@@ -960,7 +961,7 @@ def zpak_feature(ctx, name):
             click.echo(f"No feature IDs found in {name}")
             return
 
-        disabled = set(manifest.get('disabled_features', []))
+        disabled = task_ids.normalize_set(manifest.get('disabled_features', []))
         feature_ids = sorted(features.keys())
 
         options = []
@@ -992,7 +993,8 @@ def zpak_feature(ctx, name):
         selected_fid = feature_ids[result]
         manifest_path = zpak_path / 'zpak.json'
 
-        disabled_list = manifest.get('disabled_features', [])
+        # Stored canonical (ACF-xxx); legacy F-xxx entries are normalised on the way through.
+        disabled_list = sorted(task_ids.normalize_set(manifest.get('disabled_features', [])))
         if selected_fid in disabled_list:
             disabled_list.remove(selected_fid)
             if disabled_list:

@@ -12,7 +12,7 @@ half of the hand-off.
     zep world edits emit  --task I-359 --zpak zep-goblin-start
     zep world edits drain --task I-359
 
-`emit` writes one idempotent `zz_[<task>]_<slug>.sql` per task, following the
+`emit` writes one idempotent `zz_[<bare task tag, e.g. I-359>]_<slug>.sql` per task, following the
 project's SQL conventions: a single consolidated UPDATE per row we do not own, a
 DELETE + INSERT for rows we do, one column per line.
 """
@@ -27,6 +27,7 @@ from typing import Dict, List, Optional, Tuple
 import click
 
 from commands.sql import run_mysql_query
+from lib import task_ids
 
 # Spawn tables the editor can journal, with the columns we are willing to emit.
 EMITTABLE = {
@@ -35,7 +36,7 @@ EMITTABLE = {
     'creature': ['position_x', 'position_y', 'position_z', 'orientation'],
 }
 
-TASK_RE = re.compile(r'^[FI]-\d{3}[A-Z]?$')
+TASK_RE = re.compile(r'^(AC)?[FI]-\d{3}[A-Z]?$')
 
 
 def _rows(query: str) -> List[Dict[str, str]]:
@@ -62,11 +63,18 @@ def _sql_str(value: str) -> str:
 
 
 def _validate_task(task: str) -> str:
+    """Canonical ACF-/ACI- id; the legacy bare F-/I- form is accepted (lib/task_ids.py)."""
     task = task.strip().upper()
     if not TASK_RE.match(task):
         raise click.ClickException(
-            f"'{task}' is not a valid task id — expected F-xxx or I-xxx (e.g. I-359, F-164D)")
-    return task
+            f"'{task}' is not a valid task id — expected ACF-xxx or ACI-xxx (e.g. ACI-359, ACF-164D; "
+            "legacy I-359 accepted)")
+    return task_ids.normalize(task)
+
+
+def _task_clause(task: str) -> str:
+    """WHERE fragment matching a task in either spelling (the in-game editor may have stored I-359 or ACI-359)."""
+    return " AND `task_id` IN (" + ", ".join(_sql_str(t) for t in task_ids.spellings(task)) + ")"
 
 
 def _pending_clause(pending_only: bool) -> str:
@@ -77,7 +85,7 @@ def _fetch(task: Optional[str], pending_only: bool, entry_id: Optional[int] = No
            ) -> List[Dict[str, str]]:
     where = "1=1"
     if task:
-        where += f" AND `task_id` = {_sql_str(task)}"
+        where += _task_clause(task)
     if entry_id:
         where += f" AND `id` = {int(entry_id)}"
     where += _pending_clause(pending_only)
@@ -128,7 +136,7 @@ def edits():
 
 
 @edits.command('list')
-@click.option('--task', '-t', help='Only this F-xxx / I-xxx')
+@click.option('--task', '-t', help='Only this ACF-xxx / ACI-xxx (legacy F-/I- accepted)')
 @click.option('--pending', '-p', is_flag=True, help='Only edits not yet emitted')
 def edits_list(task: Optional[str], pending: bool):
     """List journalled edits."""
@@ -139,13 +147,13 @@ def edits_list(task: Optional[str], pending: bool):
         return
 
     click.echo(f"\n{len(entries)} edit(s):\n")
-    click.echo(f"{'id':>5}  {'task':<7} {'op':<7} {'target':<28} {'column':<12} "
+    click.echo(f"{'id':>5}  {'task':<9} {'op':<7} {'target':<28} {'column':<12} "
                f"{'old':>12} -> {'new':<12} {'by':<14} state")
     click.echo("-" * 122)
     for e in entries:
         target = f"{e['table_name']}#{e['pk_value']}"
         state = 'pending' if not e['emitted_at'] else f"emitted {e['emitted_file']}"
-        click.echo(f"{e['id']:>5}  {e['task_id']:<7} {e['op']:<7} {target:<28} "
+        click.echo(f"{e['id']:>5}  {e['task_id']:<9} {e['op']:<7} {target:<28} "
                    f"{e['column_name']:<12} {e['old_value']:>12} -> {e['new_value']:<12} "
                    f"{e['character_name']:<14} {state}")
 
@@ -154,7 +162,7 @@ def edits_list(task: Optional[str], pending: bool):
 
 
 @edits.command('diff')
-@click.option('--task', '-t', help='Only this F-xxx / I-xxx')
+@click.option('--task', '-t', help='Only this ACF-xxx / ACI-xxx (legacy F-/I- accepted)')
 @click.option('--id', 'entry_id', type=int, help='A single journal row')
 @click.option('--pending/--all', default=True, help='Pending only (default) or everything')
 def edits_diff(task: Optional[str], entry_id: Optional[int], pending: bool):
@@ -205,7 +213,7 @@ def _isfloat(value: str) -> bool:
 
 
 @edits.command('emit')
-@click.option('--task', '-t', required=True, help='F-xxx / I-xxx to emit')
+@click.option('--task', '-t', required=True, help='ACF-xxx / ACI-xxx to emit (legacy F-/I- accepted)')
 @click.option('--zpak', '-z', 'zpak_name', required=True, help='Target zpak (file lands in its sql/)')
 @click.option('--file', 'filename', help='Override the generated filename')
 @click.option('--slug', default='spawn_transforms', help='Filename slug (default: spawn_transforms)')
@@ -236,7 +244,7 @@ def edits_emit(ctx, task: str, zpak_name: str, filename: Optional[str], slug: st
         click.echo("Nothing emittable (all edits were on columns outside the allow-list).")
         return
 
-    out_name = filename or f"zz_[{task}]_{slug}.sql"
+    out_name = filename or f"zz_[{task_ids.file_tag(task)}]_{slug}.sql"  # bare tag in filenames
     out_path = sql_dir / out_name
 
     header = [
@@ -391,7 +399,7 @@ def _build_sql(task: str, targets) -> Tuple[str, List[int], int, List[str]]:
 
 
 @edits.command('drain')
-@click.option('--task', '-t', help='Only this F-xxx / I-xxx')
+@click.option('--task', '-t', help='Only this ACF-xxx / ACI-xxx (legacy F-/I- accepted)')
 @click.option('--purge', is_flag=True, help='Delete the rows instead of marking them emitted')
 @click.option('--force', '-f', is_flag=True, help='Skip confirmation')
 def edits_drain(task: Optional[str], purge: bool, force: bool):
@@ -414,7 +422,7 @@ def edits_drain(task: Optional[str], purge: bool, force: bool):
 
     where = "`emitted_at` IS NULL"
     if task:
-        where += f" AND `task_id` = {_sql_str(task)}"
+        where += _task_clause(task)
     query = (f"DELETE FROM `zep_edit_journal` WHERE {where}" if purge
              else f"UPDATE `zep_edit_journal` SET `emitted_at` = NOW(), "
                   f"`emitted_file` = 'drained-by-hand' WHERE {where}")

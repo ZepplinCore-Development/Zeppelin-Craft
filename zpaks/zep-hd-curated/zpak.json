@@ -9,7 +9,7 @@
  "enabled": true,
  "priority": 30,
  "patch_display_name": "HD Models (curated)",
- "feature_id": "F-216",
+ "feature_id": "ACF-216",
  "build": {
   "split": [
    {

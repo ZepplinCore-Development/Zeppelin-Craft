@@ -945,7 +945,8 @@ def append_to_zpak_dbc(zpak_path: Path, table: str, sql: str,
         zpak_path: Path to zpak directory
         table: Table name
         sql: SQL to append
-        feature_id: Feature ID (F-XXX or I-XXX) - REQUIRED
+        feature_id: Feature ID (ACF-XXX / ACI-XXX, legacy F-XXX / I-XXX accepted) - REQUIRED.
+            The filename always carries the bare tag ([F-XXX]_table.sql), see lib/task_ids.py.
 
     Returns:
         Path to the modified SQL file
@@ -959,7 +960,8 @@ def append_to_zpak_dbc(zpak_path: Path, table: str, sql: str,
     dbc_dir = zpak_path / 'dbc'
     dbc_dir.mkdir(parents=True, exist_ok=True)
 
-    sql_file = dbc_dir / f"[{feature_id}]_{table}.sql"
+    from lib.task_ids import file_tag
+    sql_file = dbc_dir / f"[{file_tag(feature_id)}]_{table}.sql"
 
     # Ensure SQL ends with semicolon
     sql_stripped = sql.rstrip()
@@ -979,7 +981,7 @@ def append_to_zpak_dbc(zpak_path: Path, table: str, sql: str,
 
 def validate_task_id(task_id: str) -> bool:
     """
-    Validate task ID format (F-XXX or I-XXX).
+    Validate task ID format: ACF-XXX / ACI-XXX (sub-feature ACF-XXXL), or legacy F-XXX / I-XXX.
 
     Args:
         task_id: Task ID to validate
@@ -987,7 +989,7 @@ def validate_task_id(task_id: str) -> bool:
     Returns:
         True if valid format
     """
-    return bool(re.match(r'^[FI]-\d+[A-Z]?$', task_id))
+    return bool(re.match(r'^(AC)?[FI]-\d+[A-Z]?$', task_id or ''))
 
 
 # =============================================================================
@@ -1311,7 +1313,7 @@ def extract_table_from_filename(filename: str) -> Optional[str]:
     """
     name = filename.replace('.sql', '')
 
-    # Check for [F-XXX,BASE]_ or [F-XXX]_ or [I-XXX]_ prefix
+    # Check for [F-XXX,BASE]_ or [F-XXX]_ or [I-XXX]_ prefix (or a prefixed [ACF-XXX]_)
     # Pattern: [F-004,BASE]_table or [F-004]_table
     bracket_match = re.match(r'\[[^\]]+\]_(.+)', name)
     if bracket_match:
@@ -1320,7 +1322,7 @@ def extract_table_from_filename(filename: str) -> Optional[str]:
     # Check for legacy F-XXX_ prefix (no brackets)
     if '_' in name:
         parts = name.split('_', 1)
-        if parts[0].startswith(('F-', 'I-')) or parts[0].isdigit():
+        if parts[0].startswith(('F-', 'I-', 'ACF-', 'ACI-')) or parts[0].isdigit():
             return parts[1].lower()
 
     return name.lower()

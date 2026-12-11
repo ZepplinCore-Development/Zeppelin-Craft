@@ -14,7 +14,7 @@
       "dbc/*.sql"
     ]
   },
-  "feature_id": "F-072",
+  "feature_id": "ACF-072",
   "enabled": true,
   "priority": 560
 }

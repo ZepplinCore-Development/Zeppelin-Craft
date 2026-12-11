@@ -10,7 +10,7 @@
   "launcher": {
     "requires": []
   },
-  "feature_id": "F-044",
+  "feature_id": "ACF-044",
   "build": {
     "preprocessors": [
       "model-transforms",
@@ -34,6 +34,6 @@
   "enabled": true,
   "priority": 480,
   "disabled_features": [
-    "F-049"
+    "ACF-049"
   ]
 }
