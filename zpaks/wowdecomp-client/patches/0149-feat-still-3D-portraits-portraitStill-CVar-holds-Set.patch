@@ -1,0 +1,144 @@
+From 669311915d578e9c3ffc609a8db76d0574cb6818 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Sat, 12 Dec 2026 08:46:46 +0000
+Subject: [PATCH] feat: still 3D portraits - portraitStill CVar holds
+ SetCamera(0) models after 500 ms (ACI-490)
+
+- Script_SetCamera marks a portrait request (m_flags 0x40000000)
+- OnLayerUpdate advances such a scene 0 ms once settled when portraitStill=1 (default 1, saved)
+- character frame / dressing room and models without SetCamera(0) keep animating
+- toggle lives in ElvUI UnitFrames > Portrait (PATCH-A)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJTYywmNMtKzRaRoAc9
+---
+ Engine/Source/Frame/CSimpleModel.cpp         | 49 +++++++++++++++++++-
+ Engine/Source/Frame/CSimpleModel.h           |  2 +-
+ Engine/Source/Frame/CSimpleModel_Scripts.cpp |  9 ++++
+ 3 files changed, 58 insertions(+), 2 deletions(-)
+
+diff --git a/Engine/Source/Frame/CSimpleModel.cpp b/Engine/Source/Frame/CSimpleModel.cpp
+index d8a4afd0..c2473b42 100644
+--- a/Engine/Source/Frame/CSimpleModel.cpp
++++ b/Engine/Source/Frame/CSimpleModel.cpp
+@@ -6,6 +6,8 @@
+ #include "Engine/Source/Base/Coordinate.h"
+ #include "Engine/Source/Base/Handle.h"
+ #include "Engine/Source/Base/Status.h"
++#include "Engine/Source/ConsoleBase/ConsoleVar.h"
++#include "Engine/Source/ConsoleBase/Types.h"
+ #include "Engine/Source/Frame/CRenderBatch.h"
+ #include "Engine/Source/Frame/CScriptObject.h"
+ #include "Engine/Source/Frame/CScriptRegion.h"
+@@ -115,6 +117,50 @@ struct ZepCameraZoom {
+ };
+ 
+ static std::unordered_map<const CSimpleModel*, ZepCameraZoom> s_zepCameraZoom;
++
++// Not in the original (Zeppelin I-490): still 3D portraits. A frame whose last Lua SetCamera was 0 (the portrait
++// camera; m_flags 0x40000000, set by Script_SetCamera) plays its model for ZEP_PORTRAIT_SETTLE_MS after each model
++// change, so the Stand blend settles, then stops advancing its scene time: the camera is fixed in model space and
++// a busy Stand (wolves, spiders) swung the head in and out of the frame. CVar portraitStill (1 = on, the default).
++// The character frame and the dressing room never call SetCamera and keep animating.
++struct ZepPortraitSettle {
++    const CM2Model* model;
++    int64_t elapsedMs;
++};
++
++static std::unordered_map<const CSimpleModel*, ZepPortraitSettle> s_zepPortraitSettle;
++static CVar* s_zepPortraitStill = nullptr;
++static const int64_t ZEP_PORTRAIT_SETTLE_MS = 500;
++
++void ZepRegisterPortraitCVars() {
++    if (!s_zepPortraitStill) {
++        s_zepPortraitStill = CVar::Register("portraitStill", "3D portraits (SetCamera(0)) hold their pose instead of playing the creature's idle animation: 1 = on, 0 = animated", 1, "1", nullptr, CATEGORY_GAME, false, nullptr, false);
++    }
++}
++
++// Milliseconds of scene time this frame may advance: 0 once a still portrait has settled.
++static int64_t ZepPortraitAdvance(CSimpleModel* frame, int64_t ms) {
++    const bool still = s_zepPortraitStill && s_zepPortraitStill->m_intValue != 0 && (frame->m_flags & 0x40000000u);
++
++    if (!still || !frame->m_model || !frame->m_model->IsLoaded(0, 0) || frame->m_pendingCameraIndex != 0xFFFFFFFF) {
++        s_zepPortraitSettle.erase(frame);
++        return ms;
++    }
++
++    ZepPortraitSettle& settle = s_zepPortraitSettle[frame];
++
++    if (settle.model != frame->m_model) {
++        settle.model = frame->m_model;
++        settle.elapsedMs = 0;
++    }
++
++    if (settle.elapsedMs >= ZEP_PORTRAIT_SETTLE_MS) {
++        return 0;
++    }
++
++    settle.elapsedMs += ms;
++    return ms;
++}
+ static const float ZOOM_FOCUS_MAX = 0.75f;
+ 
+ void ZepSetCameraZoomFocus(CSimpleModel* model, float zoom, bool (*focus)(C3Vector& point)) {
+@@ -155,6 +201,7 @@ static void ZepApplyCameraZoom(const CSimpleModel* model, CCamera* camera) {
+ // OFFSET: [0x0095F3A0, 0x0095F670, 0x0095F7D0]
+ CSimpleModel::~CSimpleModel() {
+     s_zepCameraZoom.erase(this);   // Not in the original (F-151)
++    s_zepPortraitSettle.erase(this);   // Not in the original (I-490)
+ 
+     if (this->m_camera) {
+         HandleClose(reinterpret_cast<HOBJECT>(this->m_camera));
+@@ -659,7 +706,7 @@ void CSimpleModel::OnLayerUpdate(float elapsedSec) {
+         this->m_scene = M2CreateScene();
+     }
+ 
+-    this->m_scene->AdvanceTime(FloatToInt64(elapsedSec * 1000.0f));
++    this->m_scene->AdvanceTime(static_cast<uint32_t>(ZepPortraitAdvance(this, FloatToInt64(elapsedSec * 1000.0f))));   // Zeppelin I-490: still portraits
+ }
+ 
+ // VERIFY: d7661726 manual
+diff --git a/Engine/Source/Frame/CSimpleModel.h b/Engine/Source/Frame/CSimpleModel.h
+index 42731347..147463a8 100644
+--- a/Engine/Source/Frame/CSimpleModel.h
++++ b/Engine/Source/Frame/CSimpleModel.h
+@@ -45,7 +45,7 @@ class CSimpleModel : public CSimpleFrame {
+     /* 031C */ C3Vector m_position;
+     /* 0328 */ float m_facing;
+     /* 032C */ float m_modelScale;
+-    /* 0330 */ uint32_t m_flags;   ///< 0x1 stock; 0x80000000 Zeppelin I-490: Lua SetCamera made while the model loads
++    /* 0330 */ uint32_t m_flags;   ///< 0x1 stock; 0x80000000 Zeppelin I-490: Lua SetCamera made while the model loads; 0x40000000: last Lua SetCamera was 0 (portrait)
+     /* 0334 */ CImVector m_fogColor;
+     /* 0338 */ float m_fogNear;
+     /* 033C */ float m_fogFar;
+diff --git a/Engine/Source/Frame/CSimpleModel_Scripts.cpp b/Engine/Source/Frame/CSimpleModel_Scripts.cpp
+index 029a7a44..722b1a4a 100644
+--- a/Engine/Source/Frame/CSimpleModel_Scripts.cpp
++++ b/Engine/Source/Frame/CSimpleModel_Scripts.cpp
+@@ -213,6 +213,12 @@ static int32_t Script_SetCamera(lua_State* L) {
+         } else {
+             model->m_flags &= ~0x80000000u;
+         }
++        // Zeppelin I-490: the frame shows the portrait camera, so it may hold still (portraitStill, CSimpleModel.cpp).
++        if (static_cast<uint32_t>(lua_tonumber(L, 2)) == 0) {
++            model->m_flags |= 0x40000000u;
++        } else {
++            model->m_flags &= ~0x40000000u;
++        }
+         return 0;
+     }
+ 
+@@ -533,7 +539,10 @@ static int32_t Script_SetGlow(lua_State* L) {
+ 
+ // VERIFY: 7cc86a8e auto
+ // OFFSET: 0x00961540
++void ZepRegisterPortraitCVars();   // CSimpleModel.cpp, Zeppelin I-490
++
+ void CSimpleModel::CreateScriptMetaTable() {
++    ZepRegisterPortraitCVars();   // Not in the original (I-490)
+     CSimpleModel::s_metatable = FrameScript_Object::CreateScriptMetaTable(FrameScript_GetContext(), &CSimpleModel::RegisterScriptMethods);
+ }
+ 
+-- 
+2.34.1
+
