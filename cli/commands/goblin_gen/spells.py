@@ -491,7 +491,7 @@ def emit(ctx):
     def _missing(table, ids):
         ids = set(ids) - set(ctx.col.pks(table))
         if table == "creature_template":
-            ids -= _sibling("creatures").stock_creature_entries()
+            ids -= _sibling("creatures").stock_creature_entries(ctx)
         if not ids:
             return set()
         import subprocess, sys

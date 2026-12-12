@@ -121,6 +121,8 @@ def emit(ctx):
                 return True                   # stock WotLK item, present in the client
             if F011_LO <= item <= F011_HI and item in our_items:
                 return True
+            if any(lo <= item <= hi for lo, hi in ctx.earlier_item_blocks):
+                return True                   # an earlier port's item (ACF-242 reuse)
             skipped.append((entry, item))
             return False
 

@@ -98,7 +98,7 @@ STOCK_COLLIDE = {4075, 6827, 13321, 31688}   # exist in AC world -> reuse stock,
 _STOCK_CACHE = None
 
 
-def stock_creature_entries():
+def stock_creature_entries(ctx=None):
     """Entries in stock AzerothCore's base creature_template (I-383).
 
     Donor spawns of a stock creature (6491 Spirit Healer, 4075 Rat, 2110 Black Rat ...)
@@ -108,6 +108,10 @@ def stock_creature_entries():
     scopes creatures subtracts this set; spawns keep their stock entry.
     """
     global _STOCK_CACHE
+    if ctx is not None and ctx.earlier_owned("creature_template"):
+        # ACF-242: an earlier port's creature (shared Cata summon/vehicle) is "stock"
+        # to a later port: its spawns are ported, its template rows are not.
+        return stock_creature_entries() | ctx.earlier_owned("creature_template")
     if _STOCK_CACHE is None:
         base = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "..",
                             "Zeppelin-Core", "data", "sql", "base", "db_world",
@@ -330,7 +334,7 @@ def emit(ctx):
                   + ctx.map_clause(), (zone,))]
     # e < 1000000: Neltharion donor dev/test NPCs use placeholder/leet entries
     # (1234567 Gnomey, 1337016 XP Rates) — never real Cata content (I-233).
-    stock = stock_creature_entries()
+    stock = stock_creature_entries(ctx)
     eligible = [e for e in ents
                 if e in tmpl and e < 1000000
                 and (e in NOISE_KEEP

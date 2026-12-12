@@ -53,7 +53,13 @@ def emit(ctx):
     sfx = ctx.sfx
     scope = ctx.fixture("item_scope" + sfx)
     qids = scope["quests"]
-    imported = set(scope["creatures"])   # creatures already spawned in-zone (main import)
+    # creatures spawned in ANY zone of the port get their full template from
+    # creatures.py on that zone's pass; a proxy row here would fight it for
+    # creature_template ownership (Gilneas: Gilneas City quest targets spawned
+    # in Gilneas, ACF-242).
+    imported = set()
+    for zc in ctx.profile.zones:
+        imported |= set(ctx.fixture("item_scope" + zc.sfx)["creatures"])
     # Hand-placed spawns (manual_spawns fixture, I-246) get a FULL template from
     # creatures.py — a second template-only proxy row here would fight it for
     # creature_template ownership (Bilgewater Buccaneer 37179 lost its VehicleId
@@ -65,6 +71,7 @@ def emit(ctx):
     # are both a quest target AND a spell summon). Zone-independent set, so exclude
     # on both passes.
     imported |= set(_sibling("_summons").summoned_entries(ctx))
+    imported |= ctx.earlier_owned("creature_template")   # ACF-242: earlier port ships them
 
     # unremapped Cata factions with no 3.3.5a DBC row would crash the server
     try:

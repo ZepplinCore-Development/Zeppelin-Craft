@@ -13,8 +13,9 @@ Rules
   * Pass order matters: domains that need every zone collected run on the LAST
     pass (`ctx.is_last`), single-file emitters on the FIRST (`ctx.is_first`).
     Never test `ctx.sfx == "_K"` for that: it only meant "last pass" for goblins.
-  * `domains` = None runs every discovered domain; a set limits the port to those
-    (port-specific domains such as kajamite/faceless only exist for goblins).
+  * `domains` = None runs every discovered domain; a set limits the port to those.
+    `exclude_domains` drops port-specific domains (kajamite, faceless, fallback646
+    only exist for goblins).
 """
 import os
 from dataclasses import dataclass, field
@@ -59,7 +60,12 @@ class PortProfile:
     attach_block: tuple = (0, 0)   # SpellVisualKitModelAttach ids, owned wholesale
     immunity_base: int = 0   # creature_immunities ID block
     immunity_comment: str = ""     # % mask
-    domains: frozenset = None
+    domains: frozenset = None        # None = every discovered domain ...
+    exclude_domains: frozenset = frozenset()   # ... minus these (port-specific ones)
+    # Treat EVERY stock AC gameobject_template entry as stock (keep its template,
+    # port only spawns), not just gameobjects.STOCK_GO. False for goblin until its
+    # three stock GOs (181886, 185319, 202361) are re-checked in game (ACF-242 note).
+    protect_stock_gos: bool = True
 
     # ---- derived -------------------------------------------------------
     @property
@@ -104,15 +110,44 @@ GOBLIN = PortProfile(
     npc_text_base=500000, gossip_menu_base=510000,
     idi_icon_base=200100, idi_worn_base=201000,
     attach_block=(90001, 90999),
+    protect_stock_gos=False,
     immunity_base=91100, immunity_comment="F-011 goblin boss immunities 0x%X",
+)
+
+GILNEAS = PortProfile(
+    key="gilneas", feature="F-242", zpak="zep-gilneas-start", fixtures="gilneas/fixtures",
+    # OA's map-0 Gilneas tiles ARE the Gilneas2 (map 654) ADTs: offset 0 (ACF-242).
+    src_map=654, dst_map=0, dx=0.0, dy=0.0, poi_dx=0.0,
+    # 655 = Duskhaven flood terrain-swap map (phase spawns, same coordinates).
+    # 638 (older Gilneas map, 141 creature / 204 GO rows in zones 4714/4755) is
+    # left out until checked against 654 for duplicates.
+    extra_src_maps=(655,),
+    spawn_maps=(654, 655),
+    zones=(
+        ZoneCfg("gilneas-city", "", 4755, "Gilneas City", 13000000, 7000000, 6800),
+        ZoneCfg("gilneas", "_G", 4714, "Gilneas", 14000000, 7500000, 6900),
+    ),
+    item_lo=85100, item_hi=85499,      # refs 85500-85599 (Item Reservations.csv)
+    npc_text_base=520000, gossip_menu_base=530000,
+    idi_icon_base=202100, idi_worn_base=203000,
+    attach_block=(92001, 92999),
+    immunity_base=91110, immunity_comment="F-242 worgen boss immunities 0x%X",
+    # spell_scripts = the goblin C++ ScriptName list (zeppelin_goblin_start.cpp).
+    exclude_domains=frozenset({"kajamite", "faceless", "fallback646", "spell_scripts"}),
 )
 
 # Order = precedence. An earlier port owns rows it shares with a later one (a Cata
 # spell both zones use ships from the earlier port's zpak); a later port treats the
 # earlier port's AUTO files as foreign, never the other way round, so adding a port
 # can never change an earlier port's output.
-PORT_ORDER = (GOBLIN,)
+PORT_ORDER = (GOBLIN, GILNEAS)
 PROFILES = {p.key: p for p in PORT_ORDER}
+
+
+def earlier_ports(profile):
+    """Ports before `profile` in precedence order (their items may be reused)."""
+    keys = [p.key for p in PORT_ORDER]
+    return PORT_ORDER[:keys.index(profile.key)]
 
 
 def later_ports(profile):

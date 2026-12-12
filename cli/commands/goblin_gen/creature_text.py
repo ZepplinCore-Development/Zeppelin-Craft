@@ -105,7 +105,9 @@ def emit(ctx):
     # Plus the summons the closure cannot derive (GO data-field spells, I-277) —
     # 34748 Goblin Survivor's actionlist 3474800 TALKs group 0 (I-383).
     gob = sorted(set(gob) | set(_sibling("_summons").summoned_entries(ctx))
-                 | _sibling("creature_addon").SUMMON_ONLY_EXTRA)
+                 | _sibling("creature_addon").summon_only_extra(ctx))
+    # ACF-242: creatures an earlier port ships keep that port's text rows.
+    gob = sorted(set(gob) - ctx.earlier_owned("creature_template"))
     gset = ",".join(str(e) for e in gob)
     rows = ctx.q(
         "SELECT * FROM creature_text WHERE CAST(TRIM(entry) AS SIGNED) IN (%s) "

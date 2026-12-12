@@ -124,10 +124,15 @@ def summoned_entries(ctx):
     out = {}
     for sid, entry, _props in _summon_effects(ctx):
         out.setdefault(entry, sid)
-    if CPP_SUMMONS or SAI_SUMMONS:
+    # CPP_SUMMONS / SAI_SUMMONS name goblin C++/SmartAI summons (ACF-011 only).
+    if (CPP_SUMMONS or SAI_SUMMONS) and getattr(getattr(ctx, "profile", None), "key", "goblin") == "goblin":
         ids = ",".join(str(int(e)) for e in sorted(set(CPP_SUMMONS) | set(SAI_SUMMONS)))
         for r in ctx.q("SELECT entry FROM creature_template WHERE entry IN (%s)" % ids):
             out.setdefault(int(r["entry"]), 0)
+    # ACF-242: creatures an earlier port already ships are not this port's to emit.
+    earlier = ctx.earlier_owned("creature_template") if hasattr(ctx, "earlier_owned") else set()
+    if earlier:
+        out = {e: sid for e, sid in out.items() if e not in earlier}
     ctx._summoned_entries_cache = out
     return out
 

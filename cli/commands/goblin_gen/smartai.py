@@ -417,8 +417,8 @@ def emit(ctx):
                 elif at in (TAL_CALL, TAL_RANDOM, TAL_RANGE):
                     spellhit_tal.add(sp)
 
-    qids = sorted(set(ctx.fixture("item_scope").get("quests", []))
-                  | set(ctx.fixture("item_scope_K").get("quests", [])))
+    qids = sorted({q for zc in ctx.profile.zones
+                   for q in ctx.fixture("item_scope" + zc.sfx).get("quests", [])})
     sc_cols = ", ".join("RequiredNpcOrGo%d, RequiredSpellCast%d" % (n, n) for n in (1, 2, 3, 4))
     sc_quests = ctx.q(
         "SELECT Id, Title, " + sc_cols + " FROM quest_template"

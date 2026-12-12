@@ -417,8 +417,8 @@ def _spell_refs(ctx, scope=None):
                      "vehicle bar on %d" % _num(r["entry"]))
 
     # 3. quest RequiredSpellCast objectives (I-247) — the cast that grants credit
-    qids = sorted(set(ctx.fixture("item_scope").get("quests", []))
-                  | set(ctx.fixture("item_scope_K").get("quests", [])))
+    qids = sorted({q for zc in ctx.profile.zones
+                   for q in ctx.fixture("item_scope" + zc.sfx).get("quests", [])})
     if qids:
         cols = ", ".join("RequiredSpellCast%d" % n for n in (1, 2, 3, 4))
         q = ("SELECT Id, " + cols + " FROM quest_template WHERE Id IN (%s)"

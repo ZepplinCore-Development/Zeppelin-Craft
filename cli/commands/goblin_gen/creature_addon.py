@@ -39,6 +39,11 @@ SUMMON_ONLY_EXTRA = {
 }
 
 
+def summon_only_extra(ctx):
+    """SUMMON_ONLY_EXTRA is goblin content (ACF-011); other ports have none yet."""
+    return SUMMON_ONLY_EXTRA if ctx.profile.key == "goblin" else set()
+
+
 def _i(v, d=0):
     try:
         return int(str(v).strip())
@@ -100,12 +105,12 @@ def emit(ctx):
     gob -= {_i(r["entry"]) for r in ctx.q("SELECT entry, name FROM creature_template")
             if _i(r["entry"]) in gob and _i(r["entry"]) not in _cr.NOISE_KEEP
             and any(k in str(r["name"] or "").lower() for k in _cr.NOISE)}
-    gob -= _cr.stock_creature_entries()   # stock creatures keep their stock addon
+    gob -= _cr.stock_creature_entries(ctx)   # stock creatures keep their stock addon
     # I-277: summon-only NPCs have no spawn row — pull their addons in too.
     _p = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "_summons.py")
     _s = _ilu.spec_from_file_location("goblin_gen__summons", _p)
     _m = _ilu.module_from_spec(_s); _s.loader.exec_module(_m)
-    gob |= set(_m.summoned_entries(ctx)) | SUMMON_ONLY_EXTRA
+    gob |= set(_m.summoned_entries(ctx)) | summon_only_extra(ctx)
     present = ctx.dbc_spell_ids()
     # I-246: a ported spell can still be unusable — see _undetectable_invisibility.
     blind = _undetectable_invisibility(ctx)

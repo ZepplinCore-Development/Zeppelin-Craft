@@ -60,7 +60,7 @@ def emit(ctx):
     gob -= {_i(r["entry"]) for r in ctx.q("SELECT entry, name FROM creature_template")
             if _i(r["entry"]) in gob and _i(r["entry"]) not in _cr.NOISE_KEEP
             and any(k in str(r["name"] or "").lower() for k in _cr.NOISE)}
-    gob -= _cr.stock_creature_entries()   # stock creatures keep their stock rows
+    gob -= _cr.stock_creature_entries(ctx)   # stock creatures keep their stock rows
 
     # summon-only creatures (I-310 blind spot, hit again as I-311): never in the
     # source `creature` table, so the zone-spawn scope misses them — the

@@ -81,7 +81,7 @@ def emit(ctx):
     # the same hole I-277 hit for creature_addon and I-288 for creature_text.
     gob |= set(_sibling("_summons").summoned_entries(ctx))
     # I-383: never re-equip a stock creature (2110 Black Rat, 4075 Rat carried donor gear).
-    gob -= _sibling("creatures").stock_creature_entries()
+    gob -= _sibling("creatures").stock_creature_entries(ctx)
     gset = ",".join(map(str, sorted(gob)))
     rows = [(_i(r["entry"]), _i(r["itemEntry1"]), _i(r["itemEntry2"]), _i(r["itemEntry3"]))
             for r in ctx.q("SELECT entry,itemEntry1,itemEntry2,itemEntry3 "

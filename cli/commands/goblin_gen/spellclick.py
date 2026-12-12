@@ -119,6 +119,7 @@ def emit(ctx):
     # sweep like spawned ones — the Bilgewater Buccaneer 37179 carries the 70016
     # ride-vehicle spellclick that boards the shredder for quest 24502.
     zone_ids |= _sibling("_manual").manual_entries(ctx)
+    zone_ids -= ctx.earlier_owned("creature_template")   # ACF-242: earlier port owns them
 
     # An entry can land in BOTH passes' scope — manual_spawns is per-pass while the
     # summon closure is zone-independent, and `present` widens between passes because

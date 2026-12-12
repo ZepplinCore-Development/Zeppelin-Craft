@@ -85,7 +85,8 @@ def emit(ctx):
             if item <= 0:
                 continue
             newitem = remap.get(item, item)   # custom -> 84300+, stock unchanged
-            if newitem >= CUSTOM_FLOOR and not (F011_LO <= newitem <= F011_HI):
+            if newitem >= CUSTOM_FLOOR and not (F011_LO <= newitem <= F011_HI) \
+                    and not any(lo <= newitem <= hi for lo, hi in ctx.earlier_item_blocks):
                 conflicts.append((lid, item, newitem, owner(newitem)))
             chance = float(r['ChanceOrQuestChance'] or 0)
             quest = 1 if chance < 0 else 0

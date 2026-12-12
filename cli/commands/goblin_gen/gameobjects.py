@@ -27,6 +27,7 @@ step is out of scope here (this module only emits SQL/DBC).
 """
 import importlib.util
 import math
+import re
 import os
 
 NAME = "gameobjects"
@@ -51,6 +52,20 @@ ICONNAME_MAP = _sibling_const("creatures", "ICONNAME_MAP")
 # Stock herb/mining nodes that already exist in AC — spawn them, but reuse AC's
 # template + loot rather than overwriting them.
 STOCK_GO = {1617, 1618, 1619, 1731}
+_STOCK_GO_CACHE = None
+
+
+def stock_gameobject_entries():
+    """Entries in stock AzerothCore's base gameobject_template (ACF-242, the GO
+    counterpart of creatures.stock_creature_entries / I-383)."""
+    global _STOCK_GO_CACHE
+    if _STOCK_GO_CACHE is None:
+        base = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "..",
+                            "Zeppelin-Core", "data", "sql", "base", "db_world",
+                            "gameobject_template.sql")
+        with open(base, encoding="utf-8", errors="ignore") as f:
+            _STOCK_GO_CACHE = {int(m) for m in re.findall(r"^\((\d+),", f.read(), re.M)}
+    return _STOCK_GO_CACHE
 
 # Kezan PoolElevator GOs are type 11 (TRANSPORT) in the Cata source, but the
 # WotLK model (9135) has no TransportAnimation -> StaticTransport::Create fails
@@ -360,6 +375,10 @@ def emit(ctx):
     zone_name = ctx.zcfg.label
     guid_base = ctx.zcfg.go_guid_base
     gen_tag = _GEN_TAG % (P.feature, zone_name)
+    # Stock (and earlier-port) GOs keep their template + loot; only spawns are ported.
+    STOCK_GO_SET = set(STOCK_GO) | ctx.earlier_owned("gameobject_template")
+    if P.protect_stock_gos:
+        STOCK_GO_SET |= stock_gameobject_entries()
     disp_paths = {int(k): v for k, v in ctx.fixture("go_disp_paths" + sfx).items()}
     remap = {int(k): v for k, v in ctx.fixture("item_remap").items()}
     scope = ctx.fixture("go_scope" + sfx)
@@ -369,7 +388,7 @@ def emit(ctx):
 
     # ---- 01 gameobject_template (skip stock collisions) -> collector ----
     for e in sorted(ents):
-        if e in STOCK_GO:
+        if e in STOCK_GO_SET:
             continue
         ctx.col.put("gameobject_template", e, _template_cols(e, gt[e], _focus_ids(ctx)),
                     tier="base", zone=sfx, owner="gameobjects")
@@ -436,7 +455,7 @@ def emit(ctx):
                     float(best["rotation2"] or 0), float(best["rotation3"] or 0))
         return 0.0, 0.0, math.sin(o / 2.0), math.cos(o / 2.0)
 
-    scope_set = set(scope["ents"]) | STOCK_GO
+    scope_set = set(scope["ents"]) | set(STOCK_GO)
     spawns = [s for s in spawns if int(s["id"]) in gt and int(s["id"]) in scope_set]
     ctx.col.delete("gameobject", "Comment LIKE '%s%%'" % gen_tag)
     g = guid_base
@@ -464,7 +483,7 @@ def emit(ctx):
                      ctx.q("SELECT DISTINCT TRIM(entry) AS entry FROM gameobject_loot_template"))
     loot_rows, loot_tables = [], set()
     for e in ents:
-        if e in STOCK_GO:
+        if e in STOCK_GO_SET:
             continue
         t = gt[e]
         if _gi(t, "type") == 3:
@@ -519,5 +538,5 @@ def emit(ctx):
                     tier="base", zone=sfx, owner="gameobjects")
 
     return ("templates=%d spawns=%d loot=%d/%d(rows/tables) quest_go=%d dbc_disp=%d"
-            % (len([e for e in ents if e not in STOCK_GO]), len(spawns),
+            % (len([e for e in ents if e not in STOCK_GO_SET]), len(spawns),
                len(loot_rows), len(loot_tables), len(quest_go), len(needed)))

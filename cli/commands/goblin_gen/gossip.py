@@ -39,7 +39,8 @@ TIER = "base"
 # Text IDs are NOT hardcoded — they are read from the live gossip_menu remap
 # (the menu's two texts in order: first = before, second = after). Only the 3
 # high-confidence menus are gated (510023 ambiguous / 510087 ambient deferred).
-_DERIVED = [
+# Keyed by port (goblin_gen/_profile.py key): the menu ids are that port's remapped ids.
+_DERIVED_BY_PORT = {"goblin": [
     # (remapped MenuID, gating quest, header note, before-comment, after-comment)
     (510013, 14075, '510013 Foreman Dampwick (mine) — gate by 14075 "Trouble in the Mines"',
      'before: not yet helped', 'after: mine quest done'),
@@ -47,7 +48,7 @@ _DERIVED = [
      'before', 'after'),
     (510053, 14013, '510053 Warrior-Matic NX-01 (warrior trainer) — gate by 14013 "Charge"',
      'before: offline', 'after: online'),
-]
+]}
 
 
 # Sub-menus the action_menu_id closure must NOT drag in (I-286). These are the
@@ -342,10 +343,12 @@ def emit(ctx):
     # before/after greeting pair but no source condition -> AC last-match-wins
     # showed the "after" text unconditionally. before = NOT rewarded, after = rewarded.
     inv_menu = {v: k for k, v in menu_remap.items()}
+    _DERIVED = _DERIVED_BY_PORT.get(ctx.profile.key, [])
     dmenus = [d[0] for d in _DERIVED]
-    ctx.col.delete("conditions",
-                   "SourceTypeOrReferenceId=14 AND SourceGroup IN (%s)"
-                   % ",".join(map(str, dmenus)))
+    if dmenus:
+        ctx.col.delete("conditions",
+                       "SourceTypeOrReferenceId=14 AND SourceGroup IN (%s)"
+                       % ",".join(map(str, dmenus)))
     for menu, quest, _note, cb, ca in _DERIVED:
         orig = inv_menu[menu]
         texts = [text_remap[t] for e, t in gm if e == orig and t > 0]

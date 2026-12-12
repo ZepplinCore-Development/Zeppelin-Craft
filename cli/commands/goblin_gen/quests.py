@@ -123,7 +123,8 @@ def emit(ctx):
     def scan_conflicts(qid, col):
         for k in ITEM_COLS:
             v = col.get(k, 0) or 0
-            if v >= CUSTOM_FLOOR and not (F011_LO <= v <= F011_HI):
+            if v >= CUSTOM_FLOOR and not (F011_LO <= v <= F011_HI) \
+                    and not any(lo <= v <= hi for lo, hi in ctx.earlier_item_blocks):
                 CONFLICTS.append((qid, k, v, _owner(v)))
 
     qt = {int(r["Id"]): r for r in ctx.q(

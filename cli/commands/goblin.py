@@ -640,6 +640,10 @@ class _GenCtx:
         self.is_first = sfx == sfxs[0]       # single-file emitters run here
         self.is_last = sfx == sfxs[-1]       # domains needing every zone collected run here
         self.zpak_dir = self.profile.zpak_dir
+        # Item blocks a reference may legitimately point into: our own block plus
+        # earlier ports' (a later port reuses an item an earlier one created).
+        self.earlier_item_blocks = tuple(
+            (p.item_lo, p.item_hi) for p in _PROFILES.earlier_ports(self.profile))
         self.nel = mysql.connector.connect(
             host=DB_HOST, port=DB_PORT, user=DB_ROOT_USER, password=DB_ROOT_PASS,
             database=NELTHARION_DB, autocommit=False)
@@ -708,8 +712,39 @@ class _GenCtx:
 
     def stock_dbc_query(self, sql, params=None):
         """Query the pristine stock DBC (original_dbc). Use this for STOCK references
-        so generation is deterministic and independent of what has been applied live."""
-        return self.dbc_query(sql, params, db=STOCK_DBC_NAME)
+        so generation is deterministic and independent of what has been applied live.
+
+        For a later port (ACF-242), a bare `SELECT id FROM <table>` also returns the
+        ids an EARLIER port's AUTO files own: to a later port, rows another port
+        already ships are "present", exactly like stock, so they are referenced and
+        never emitted twice. No-op for the first port (goblin)."""
+        rows = self.dbc_query(sql, params, db=STOCK_DBC_NAME)
+        m = re.match(r"\s*SELECT\s+id\s+FROM\s+(\w+)\s*$", sql, re.I)
+        if m and not params:
+            have = {r["id"] for r in rows}
+            rows = rows + [{"id": i} for i in sorted(self.earlier_owned(m.group(1).lower()))
+                           if i not in have]
+        return rows
+
+    def earlier_owned(self, table):
+        """Primary keys of `table` that earlier ports' generated files own, parsed from
+        their Kind-A `DELETE FROM <table> WHERE <pk> = <v>;` lines (cached)."""
+        cache = self.__dict__.setdefault("_earlier_owned", {})
+        if table in cache:
+            return cache[table]
+        ids = set()
+        pat = re.compile(r"^DELETE FROM %s WHERE \w+ = (-?\d+);" % re.escape(table), re.M)
+        for p in _PROFILES.earlier_ports(self.profile):
+            for sub, pre in (("sql", "zz_"), ("dbc", "")):
+                d = os.path.join(p.zpak_dir, sub)
+                for base in (sorted(os.listdir(d)) if os.path.isdir(d) else []):
+                    path = os.path.join(d, base)
+                    if not re.match(r"^%s\[%s\]_(\d+_)?%s\.sql$" % (re.escape(pre), re.escape(p.auto_tag),
+                                                                    re.escape(table)), base):
+                        continue
+                    ids |= {int(x) for x in pat.findall(open(path, encoding="utf-8").read())}
+        cache[table] = ids
+        return ids
 
     def whitemane_dbc(self, name):
         """Path to an extracted (fully patched) Whitemane Cata DBC/DB2 file."""
@@ -870,6 +905,128 @@ def _contributor_closure(requested):
     return closure
 
 
+@goblin.command("scope")
+@click.option("--port", "port", type=click.Choice(sorted(_PROFILES.PROFILES)), required=True,
+              help="Port whose scope fixtures to derive (goblin_gen/_profile.py).")
+@click.option("--force", is_flag=True,
+              help="Overwrite fixtures that already exist (they may hold curation).")
+@click.option("--check", is_flag=True,
+              help="Derive and compare against the existing fixtures; write nothing.")
+def scope(port, force, check):
+    """Derive a port's scope fixtures from the Neltharion donor (ACF-242).
+
+    \b
+    Per zone pass: item_scope, go_scope, go_disp_paths, trainer_scope,
+    vendor_scope, missing_items, vendor_new_items. Port-wide: item_remap
+    (stable: existing ids never renumber) and item_spell_wm (wago ItemEffect).
+    Curated fixtures the gen also needs (fb_plan, missing_spells, smartai_*,
+    text_overrides, trainer_stock_profiles, manual_spawns, ...) are created
+    EMPTY when absent and never touched afterwards.
+
+    \b
+    Rules / traps:
+      * Validated on the goblin port: quests, quest items, trainers, vendors and
+        GO displays match the committed goblin fixtures; the residue is known
+        curation (I-233 dev NPC Gnomey, I-236 recovered items, ACF-011A goods).
+      * A Cata item an EARLIER port (PORT_ORDER) already created keeps that
+        port's id: it goes into item_remap, never into missing_items.
+      * Existing fixtures are curation. Without --force only missing files are
+        written; use --check to see what a re-derive would change.
+
+    \b
+    Examples:
+      zep goblin scope --port gilneas            # first cut of the Gilneas scope
+      zep goblin scope --port goblin --check     # drift check vs goblin fixtures
+    """
+    import importlib.util
+    import json
+    import mysql.connector
+    profile = _PROFILES.get(port)
+    spec = importlib.util.spec_from_file_location(
+        "goblin_gen__scope", os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                          "goblin_gen", "_scope.py"))
+    S = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(S)
+
+    def world_query(sql):
+        con = mysql.connector.connect(host=DB_HOST, port=DB_PORT, user=DB_ROOT_USER,
+                                      password=DB_ROOT_PASS, database="acore_world")
+        cur = con.cursor(dictionary=True)
+        cur.execute(sql)
+        rows = cur.fetchall()
+        con.close()
+        return rows
+
+    data, effects = S.derive(lambda sfx: _GenCtx(sfx, None, profile), profile, world_query)
+
+    # cross-port reuse, then the stable remap over this port's own new items
+    earlier = S.earlier_port_items(profile, _PROFILES)
+    reused = {}
+    for zc in profile.zones:
+        for name in ("missing_items" + zc.sfx, "vendor_new_items" + zc.sfx):
+            keep = []
+            for c in data[name]:
+                if c in earlier:
+                    reused[c] = earlier[c]
+                else:
+                    keep.append(c)
+            data[name] = keep
+    own = [c for zc in profile.zones
+           for c in data["missing_items" + zc.sfx] + data["vendor_new_items" + zc.sfx]]
+    rpath = os.path.join(profile.fixtures_dir, "item_remap.json")
+    existing = json.load(open(rpath)) if os.path.exists(rpath) else {}
+    existing = {k: v for k, v in existing.items() if int(k) not in reused}
+    remap = S.stable_remap(existing, own, profile.item_lo, profile.item_hi)
+    for c, v in reused.items():
+        remap[str(c)] = v
+    remap = {k: remap[k] for k in sorted(remap, key=int)}
+    data["item_remap"] = remap
+    own_remap = {k: v for k, v in remap.items() if int(k) not in reused}
+    data["item_spell_wm"] = S.item_spells(effects, own_remap)
+
+    empties = {
+        "fb_plan": {"repoint": [], "needmodel": []},
+        "missing_spells": [], "npc_equip_missing": [], "my_baked_extras": [],
+        "smartai_castflags": {"_comment": "donor smart_scripts castFlags repairs (I-316 pattern)", "rows": []},
+        "smartai_exclude": {"cre": [], "go": []},
+        "spell_target_position": {"_comment": "TARGET_DEST_DB rows tdb434 lacks", "rows": []},
+        "text_overrides": {"_comment": "enUS strings tdb434 cannot key (I-302 pattern)",
+                           "gossip_menu_option": {}, "npc_text": {}, "creature_text": {}},
+        "trainer_stock_profiles": {"_note": "creature entry lists per STOCK trainer id (I-260 pattern)",
+                                   "profiles": {}},
+    }
+    for zc in profile.zones:
+        empties["manual_spawns" + zc.sfx] = []
+
+    click.echo(f"Port {port}: {len(profile.zones)} zone pass(es), fixtures {profile.fixtures_dir}")
+    for zc in profile.zones:
+        sc = data["item_scope" + zc.sfx]
+        click.echo(f"  [{zc.label}] creatures={len(sc['creatures'])} quests={len(sc['quests'])} "
+                   f"quest_items={len(sc['quest'])} loot_items={len(sc['loot'])} "
+                   f"gos={len(data['go_scope' + zc.sfx]['ents'])} "
+                   f"trainers={len(data['trainer_scope' + zc.sfx]['trainers'])} "
+                   f"vendors={len(data['vendor_scope' + zc.sfx]['vendors'])} "
+                   f"new_items={len(data['missing_items' + zc.sfx])}+{len(data['vendor_new_items' + zc.sfx])}")
+    click.echo(f"  item_remap: {len(remap)} ({len(reused)} reused from earlier ports) "
+               f"item_spell_wm: {len(data['item_spell_wm'])}")
+
+    if check:
+        for name, val in sorted(data.items()):
+            path = os.path.join(profile.fixtures_dir, name + ".json")
+            if not os.path.exists(path):
+                click.echo(f"  {name}: (absent)")
+                continue
+            cur = json.load(open(path))
+            if cur != val:
+                click.echo(f"  {name}: DIFFERS from the committed fixture")
+        return
+
+    written, kept = S.write_fixtures(profile.fixtures_dir, data, force=force)
+    w2, _ = S.write_fixtures(profile.fixtures_dir, empties, force=False)
+    click.echo(f"Wrote {len(written)} derived + {len(w2)} empty curated fixture(s); "
+               f"kept {len(kept)} existing (use --force to overwrite).")
+
+
 @goblin.command("gen")
 @click.argument("domains", nargs=-1)
 @click.option("--port", "port", type=click.Choice(sorted(_PROFILES.PROFILES)), default="goblin",
@@ -897,7 +1054,9 @@ def gen(domains, port, zone):
       zep goblin gen --port gilneas creatures quests
     """
     profile = _PROFILES.get(port)
-    enabled = [d for d in _GEN_DOMAINS if profile.domains is None or d in profile.domains]
+    enabled = [d for d in _GEN_DOMAINS
+               if (profile.domains is None or d in profile.domains)
+               and d not in profile.exclude_domains]
     if domains:
         off = [d for d in domains if d in _GEN_DOMAINS and d not in enabled]
         if off:
