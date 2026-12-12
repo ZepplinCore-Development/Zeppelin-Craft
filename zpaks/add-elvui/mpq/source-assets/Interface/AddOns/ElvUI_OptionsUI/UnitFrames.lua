@@ -1161,6 +1161,18 @@ local function GetOptionsTable_Portrait(updateFunc, groupName, numUnits)
 				desc = L["Set the alpha level of portrait when frame is overlayed."],
 				min = 0.01, max = 1, step = 0.01,
 				disabled = function() return not E.db.unitframe.units[groupName].portrait.overlay end,
+			},
+			-- Zeppelin I-490: the x64 client's portraitStill CVar. A 3D portrait's camera is fixed on the head, so a
+			-- busy idle (wolves) swung the face in and out of the frame. One client setting for every 3D portrait.
+			still = {
+				order = 8,
+				type = "toggle",
+				name = "Still Portrait",
+				desc = "3D portraits hold their pose instead of playing the creature's idle animation, so the face stays in the frame. Applies to every 3D portrait, not only this unit's.",
+				get = function() return GetCVar("portraitStill") == "1" end,
+				set = function(_, value) SetCVar("portraitStill", value and "1" or "0") end,
+				hidden = function() return not GetCVar("portraitStill") or E.db.unitframe.units[groupName].portrait.style ~= "3D" end,
+				disabled = function() return not E.db.unitframe.units[groupName].portrait.enable end
 			}
 		}
 	}
