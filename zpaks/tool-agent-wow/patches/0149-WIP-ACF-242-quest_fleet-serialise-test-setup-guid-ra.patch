@@ -1,0 +1,46 @@
+From ab3cf08f1ab3d2ac060788018c102f22b07adce1 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Sat, 12 Dec 2026 09:54:58 +0000
+Subject: [PATCH] WIP: ACF-242 - quest_fleet: serialise test-setup (guid race),
+ move chars off other slots
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJTszCPe7S31Jed8ChX
+---
+ zeppelin/tests/quest_fleet.py | 13 ++++++++++++-
+ 1 file changed, 12 insertions(+), 1 deletion(-)
+
+diff --git a/zeppelin/tests/quest_fleet.py b/zeppelin/tests/quest_fleet.py
+index 2c7fa33..b7f3808 100644
+--- a/zeppelin/tests/quest_fleet.py
++++ b/zeppelin/tests/quest_fleet.py
+@@ -46,6 +46,8 @@ CLASSES = {1: "warrior", 2: "paladin", 3: "hunter", 4: "rogue", 5: "priest", 6:
+            7: "shaman", 8: "mage", 9: "warlock", 11: "druid"}
+ CLASS_IDS = {v: k for k, v in CLASSES.items()}
+ _print_lock = threading.Lock()
++# test-setup allocates the character guid as MAX(guid)+1: two at once collide (ERROR 1062).
++_setup_lock = threading.Lock()
+ 
+ 
+ def say(*a):
+@@ -142,7 +144,16 @@ def run_one(qid, slot, a, runner_dir):
+     setup = ["world", "char", "test-setup", name, "-r", a.race, "-c", plan["cls"], "-l", str(plan["level"]),
+              "-a", acct, "--before", str(qid), "--map", str(a.map), "--replace"]
+     setup += ["--near-creature", str(plan["giver"])] if plan["giver"] else ["--pos", plan["pos"]]
+-    r = zep(*setup, check=False)
++    with _setup_lock:
++        # a quest's character is reused across runs; one left on another fleet slot's account is
++        # deleted there first (test-setup --replace refuses a character owned by another account)
++        owner = sql(f"SELECT account FROM characters WHERE name='{name}'", "characters")
++        if owner:
++            uname = sql(f"SELECT username FROM account WHERE id={owner[0]['account']}", "auth")
++            uname = uname[0]["username"] if uname else ""
++            if uname != acct and uname.startswith("ZEPQ"):   # only ever another fleet slot's copy
++                zep("world", "char", "delete", name, "-a", uname, check=False)
++        r = zep(*setup, check=False)
+     if r.returncode:
+         return qid, "SETUP", plan["title"], [(r.stderr or r.stdout).strip().splitlines()[-1][:160]]
+     env = dict(os.environ, AGENT_WOW_RPC_PORT=str(port))
+-- 
+2.34.1
+
