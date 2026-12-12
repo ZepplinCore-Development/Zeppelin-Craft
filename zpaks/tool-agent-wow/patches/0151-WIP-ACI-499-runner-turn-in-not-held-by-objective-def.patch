@@ -1,0 +1,116 @@
+From dd2fed86a57a270816cafd346ba9de2758bbc2e5 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Sat, 12 Dec 2026 13:10:05 +0000
+Subject: [PATCH] WIP: ACI-499 - runner: turn-in not held by objective defer;
+ idle check reads live log; fleet: info logs, 8 wide, --level-bonus
+
+- Last Stand 14222 sat complete 8/8 under the objective's level-7 dense-camp
+  defer: turn-ins now have their own gate (guarded route to the ender only).
+- The idle recheck read character_queststatus only; a quest accepted this
+  session is not saved yet, so a fresh fleet character's run ended silently.
+- Debug packet logs on 10 bots starved module health checks (4 CRASH).
+- --level-bonus (default 1): chain players arrive above QuestLevel.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJTszCPe7S31Jed8ChX
+---
+ zeppelin/tests/quest_fleet.py | 15 +++++++++++----
+ zeppelin/tests/start_area.py  | 15 ++++++++++++++-
+ 2 files changed, 25 insertions(+), 5 deletions(-)
+
+diff --git a/zeppelin/tests/quest_fleet.py b/zeppelin/tests/quest_fleet.py
+index b7f3808..edad6b9 100644
+--- a/zeppelin/tests/quest_fleet.py
++++ b/zeppelin/tests/quest_fleet.py
+@@ -94,6 +94,9 @@ def ensure_slot(n):
+     os.makedirs(os.path.join(d, "data"), exist_ok=True)
+     cfg = open(os.path.join(TEMPLATE, "config.yaml")).read()
+     cfg = re.sub(r"(worldrpc:\s*\n(?:\s+\w+:.*\n)*?\s+port:\s*)\d+", r"\g<1>%d" % (PORT0 + n), cfg)
++    # debug logs every packet: 10 bots on a shared 6-core box starved the module health checks
++    # ("health check: context deadline exceeded" -> session exit -> 4 CRASH verdicts, run 5)
++    cfg = re.sub(r"(?m)^log_level:\s*\w+", "log_level: info", cfg)
+     open(os.path.join(d, "config.yaml"), "w").write(cfg)
+     shutil.copy(os.path.join(TEMPLATE, "config", "realm.json"), os.path.join(d, "config", "realm.json"))
+     if not os.path.isdir(os.path.join(d, "config", "modules")):
+@@ -109,13 +112,15 @@ def ensure_slot(n):
+     return acct, d, PORT0 + n
+ 
+ 
+-def quest_plan(qid, want_class, mapid):
++def quest_plan(qid, want_class, mapid, level_bonus=0):
+     q = sql(f"SELECT q.ID, q.LogTitle, q.QuestLevel, q.MinLevel, IFNULL(a.AllowableClasses, 0) AllowableClasses "
+             f"FROM quest_template q LEFT JOIN quest_template_addon a ON a.ID = q.ID WHERE q.ID={qid}")
+     if not q:
+         return None
+     q = q[0]
+-    level = max(1, int(q["MinLevel"] or 0), int(q["QuestLevel"] or 0))
++    # a player reaching Q through its chain has the chain's XP: at exactly QuestLevel the runner
++    # defers half the camps as "dense - back at level N+2" and the quest times out (ACI-499 run 2)
++    level = min(80, max(1, int(q["MinLevel"] or 0), int(q["QuestLevel"] or 0)) + level_bonus)
+     classes = int(q["AllowableClasses"] or 0)
+     cls = CLASS_IDS[want_class]
+     if classes and not classes & (1 << (cls - 1)):
+@@ -134,7 +139,7 @@ def quest_plan(qid, want_class, mapid):
+ 
+ def run_one(qid, slot, a, runner_dir):
+     acct, d, port = slot
+-    plan = quest_plan(qid, a.cls, a.map)
++    plan = quest_plan(qid, a.cls, a.map, a.level_bonus)
+     log_path = os.path.join(a.out, "%d.log" % qid)
+     if plan is None:
+         return qid, "NOQUEST", "?", ["not in quest_template"]
+@@ -210,8 +215,10 @@ def main():
+     ap.add_argument("--box", type=float, nargs=4, required=True, metavar=("X1", "Y1", "X2", "Y2"))
+     ap.add_argument("--quests", type=int, nargs="*", default=[])
+     ap.add_argument("--zones", type=int, nargs="*", default=[], help="every quest with this ZoneOrSort")
+-    ap.add_argument("--wave", type=int, default=10, help="bots in parallel")
++    ap.add_argument("--wave", type=int, default=8, help="bots in parallel")
+     ap.add_argument("--minutes", type=float, default=20, help="per quest")
++    ap.add_argument("--level-bonus", type=int, default=1,
++                    help="levels above the quest's level (a chain player arrives with spare XP)")
+     ap.add_argument("--out", default=None)
+     a = ap.parse_args()
+     quests = list(a.quests)
+diff --git a/zeppelin/tests/start_area.py b/zeppelin/tests/start_area.py
+index 1842735..70e2eaf 100644
+--- a/zeppelin/tests/start_area.py
++++ b/zeppelin/tests/start_area.py
+@@ -5022,14 +5022,22 @@ class Runner:
+             # only quests handed in HERE: one whose ender stands outside the area (Sunstrider's 9704
+             # Slain by the Wretched -> 17849) crashed turn_in with a KeyError and ended the run
+             lv_now = call("interact.self").get("level", 1)
++            # defer_until is the OBJECTIVE's level gate (its camp is dense): it must not hold back the
++            # hand-in - Gilneas' Last Stand 14222 sat complete (8/8) at level 5 under a level-7 defer
++            # from its stalkers and the run ended without turning it in. A guarded road to the ENDER
++            # has its own gate, turnin_defer, set below.
++            tdefer = self.__dict__.setdefault("turnin_defer", {})
+             ready = [q for q, e in log.items() if q in self.w.quests and e.get("state") == 1 and q not in self.blocked
+-                     and self.w.enders.get(q) and lv_now >= self.defer_until.get(q, 0)]
++                     and self.w.enders.get(q) and lv_now >= tdefer.get(q, 0)]
+             if ready:
+                 try:
+                     self.current_qid = ready[0]
+                     self.turn_in(ready[0])
+                 except StepFailed as e:  # cannot reach the ender right now: not a run-ender
+                     print(f"  ~ turn in {ready[0]}: {e}", flush=True)
++                    m = re.search(r"back at level (\d+)", str(e))
++                    if m:
++                        tdefer[ready[0]] = int(m.group(1))
+                     if "back at level" not in str(e):  # a guarded route waits for the level instead
+                         self.blocked.add(ready[0])
+                         self.refused.add(ready[0])
+@@ -5162,6 +5170,11 @@ class Runner:
+                 open_q = [int(r["quest"]) for r in sql(
+                     f"SELECT quest FROM character_queststatus WHERE guid={self.w.guid} AND status=3", "characters")
+                     if int(r["quest"]) in self.w.quests]
++                # ...and the live log: the server saves a character every few minutes, so a quest
++                # accepted this session is not in character_queststatus yet - a quest_fleet run
++                # (fresh character, one quest) ended at 6 min with Last Stand 5/8 and no reason given
++                open_q = sorted(set(open_q) | {q for q in log if q in self.w.quests and q not in self.w.rewarded
++                                               and (not ONLY_QUESTS or q in ONLY_QUESTS)})
+                 if open_q and self.idle_rechecks < 20:
+                     self.idle_rechecks += 1
+                     # the usual reason nothing is workable: we cleared the targets and they are
+-- 
+2.34.1
+
