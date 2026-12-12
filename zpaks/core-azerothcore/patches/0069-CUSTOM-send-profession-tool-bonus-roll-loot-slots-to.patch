@@ -1,0 +1,148 @@
+From 2a3effb276ddc0c4df58f543e3645ab050a29206 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Sat, 12 Dec 2026 06:12:18 +0000
+Subject: [PATCH] CUSTOM: send profession tool bonus-roll loot slots to the
+ client (ACI-494)
+
+- Loot::SendZepBonusLoot: a loot item gated by a non-negated CONDITION_AURA on a
+  family-14 spell (the ACF-001 tool buffs) is a bonus-roll item
+- SMSG_ZEP_BONUS_LOOT (0x3A5, unused SET_EXTRA_AURA_INFO_NEED_UPDATE_OBSOLETE):
+  guid, n, n x {slot, tool spell, item, count}; sent before SMSG_LOOT_RESPONSE when n > 0
+- Read by the x64 client's ZepBonusLoot extension (ACF-001)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJT981JvpUmb1RRYq1X
+---
+ src/server/game/Entities/Player/Player.cpp |  3 +
+ src/server/game/Loot/LootMgr.cpp           | 64 ++++++++++++++++++++++
+ src/server/game/Loot/LootMgr.h             |  4 ++
+ src/server/game/Server/Protocol/Opcodes.h  |  2 +
+ 4 files changed, 73 insertions(+)
+
+diff --git a/src/server/game/Entities/Player/Player.cpp b/src/server/game/Entities/Player/Player.cpp
+index 84777ee88..f17b764ae 100644
+--- a/src/server/game/Entities/Player/Player.cpp
++++ b/src/server/game/Entities/Player/Player.cpp
+@@ -8459,6 +8459,9 @@ void Player::SendLoot(ObjectGuid guid, LootType loot_type)
+ 
+         sScriptMgr->OnPlayerBeforeSendLoot(this, guid, loot);
+ 
++        // CUSTOM (F-001): tool bonus-roll slots first, so the x64 client has them when the loot window opens
++        loot->SendZepBonusLoot(this, guid);
++
+         WorldPacket data(SMSG_LOOT_RESPONSE, (9 + 50));         // we guess size
+         data << guid;
+         data << uint8(loot_type);
+diff --git a/src/server/game/Loot/LootMgr.cpp b/src/server/game/Loot/LootMgr.cpp
+index a40c4818f..ab2fd207c 100644
+--- a/src/server/game/Loot/LootMgr.cpp
++++ b/src/server/game/Loot/LootMgr.cpp
+@@ -29,6 +29,7 @@
+ #include "SpellMgr.h"
+ #include "Util.h"
+ #include "World.h"
++#include "WorldPacket.h"
+ 
+ ServerConfigs const qualityToRate[] =
+ {
+@@ -997,6 +998,69 @@ bool Loot::hasOverThresholdItem() const
+     return false;
+ }
+ 
++// CUSTOM (F-001): the profession tools' bonus roll (ACF-001) is pure loot data: a mirrored
++// reference table whose plain item rows carry a CONDITION_AURA on the tool's buff, a spell of
++// family 14. Those items sit in the viewer's conditional (or FFA) list; this tells the x64 client
++// which slots they are, so it can mark them and announce the bonus.
++// SMSG_ZEP_BONUS_LOOT = uint64 loot guid, uint8 n, n x { uint8 slot, uint32 tool spell, uint32 item, uint32 count }.
++// Sent only when n > 0, and before SMSG_LOOT_RESPONSE so the client has it when the window opens.
++static constexpr uint32 ZEP_SPELLFAMILY_PROFESSION_TOOLS = 14;
++
++static uint32 GetZepBonusToolSpell(LootItem const& item)
++{
++    for (Condition const* condition : item.conditions)
++    {
++        if (condition->ConditionType != CONDITION_AURA || condition->NegativeCondition)
++            continue;
++
++        SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(condition->ConditionValue1);
++        if (spellInfo && spellInfo->SpellFamilyName == ZEP_SPELLFAMILY_PROFESSION_TOOLS)
++            return spellInfo->Id;
++    }
++
++    return 0;
++}
++
++void Loot::SendZepBonusLoot(Player* viewer, ObjectGuid lootGuid) const
++{
++    struct BonusEntry { uint8 slot; uint32 tool; uint32 item; uint32 count; };
++    std::vector<BonusEntry> entries;
++
++    auto collect = [&](QuestItemMap const& map)
++    {
++        QuestItemMap::const_iterator itr = map.find(viewer->GetGUID());
++        if (itr == map.end())
++            return;
++
++        for (QuestItem const& qi : *itr->second)
++        {
++            if (qi.is_looted || qi.index >= items.size())
++                continue;
++
++            LootItem const& item = items[qi.index];
++            if (item.is_looted || item.conditions.empty())
++                continue;
++
++            if (uint32 tool = GetZepBonusToolSpell(item))
++                entries.push_back({ qi.index, tool, item.itemid, item.count });
++        }
++    };
++
++    collect(PlayerNonQuestNonFFAConditionalItems);
++    collect(PlayerFFAItems);
++
++    if (entries.empty())
++        return;
++
++    WorldPacket data(SMSG_ZEP_BONUS_LOOT, 8 + 1 + entries.size() * 13);
++    data << lootGuid;
++    data << uint8(entries.size());
++    for (BonusEntry const& entry : entries)
++        data << uint8(entry.slot) << uint32(entry.tool) << uint32(entry.item) << uint32(entry.count);
++
++    viewer->SendDirectMessage(&data);
++}
++
+ ByteBuffer& operator<<(ByteBuffer& b, LootItem const& li)
+ {
+     b << uint32(li.itemid);
+diff --git a/src/server/game/Loot/LootMgr.h b/src/server/game/Loot/LootMgr.h
+index 959191d6e..d5c8e5f92 100644
+--- a/src/server/game/Loot/LootMgr.h
++++ b/src/server/game/Loot/LootMgr.h
+@@ -321,6 +321,10 @@ struct Loot
+     [[nodiscard]] QuestItemMap const& GetPlayerFFAItems() const { return PlayerFFAItems; }
+     [[nodiscard]] QuestItemMap const& GetPlayerNonQuestNonFFAConditionalItems() const { return PlayerNonQuestNonFFAConditionalItems; }
+ 
++    // CUSTOM (F-001): sends SMSG_ZEP_BONUS_LOOT to viewer when loot holds items a profession tool's
++    // bonus roll added for them (a plain item gated by a CONDITION_AURA on a family-14 tool buff).
++    void SendZepBonusLoot(Player* viewer, ObjectGuid lootGuid) const;
++
+     std::vector<LootItem> items;
+     std::vector<LootItem> quest_items;
+     uint32 gold;
+diff --git a/src/server/game/Server/Protocol/Opcodes.h b/src/server/game/Server/Protocol/Opcodes.h
+index 9ee30713a..5c36799fd 100644
+--- a/src/server/game/Server/Protocol/Opcodes.h
++++ b/src/server/game/Server/Protocol/Opcodes.h
+@@ -965,6 +965,8 @@ enum Opcodes : uint16
+     // CUSTOM (F-226): reuses the unused 0x3A4 for family-tagged spell modifiers (Zeppelin x64 client)
+     SMSG_ZEP_FAMILY_SPELL_MODIFIER                  = 0x3A4,
+     SMSG_SET_EXTRA_AURA_INFO_NEED_UPDATE_OBSOLETE   = 0x3A5,
++    // CUSTOM (F-001): reuses the unused 0x3A5 for the loot slots a profession tool's bonus roll added (Zeppelin x64 client)
++    SMSG_ZEP_BONUS_LOOT                             = 0x3A5,
+     SMSG_CLEAR_EXTRA_AURA_INFO_OBSOLETE             = 0x3A6,
+     MSG_MOVE_START_DESCEND                          = 0x3A7,
+     CMSG_IGNORE_REQUIREMENTS_CHEAT                  = 0x3A8,
+-- 
+2.34.1
+
