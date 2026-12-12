@@ -20,8 +20,18 @@ Filters:
      loot table (or creature_questitem) dropping from <= --max-spread tables. Family
      trade-good drops, commodities, references and broad turn-ins don't count.
   6. scope: creature minlevel <= --max-level (default 60)
+  7. INDIRECT coverage: a quest gameobject the side can use (a chest/egg/plant whose own loot
+     has a targeted quest-class item a quest needs, or a GO that is itself a RequiredNpcOrGo
+     objective) within --go-radius yards (3D, default 30) of >= --go-near spawns (default 2)
+     of the group. Wind Rider eggs sit in the Highperch Wyvern nests: the wyverns are covered.
+     The GO's loot must be ALL quest-class items: herb/ore nodes (Root Samples from Earthroot,
+     Khorium for Gaining the Advantage) and treasure chests don't count; nor do items turned in
+     for > --max-go-quests distinct quest titles (Blood of Heroes feeds 3: the EPL libram and
+     chromatic crafting quests).
+     --keep-indirect lists them anyway, with the GO quests in the `indirect_quests` column.
 
 Run from Zeppelin-Craft:  python3 "Scripts/F-094/quest_gap_scan.py" [--min 10] [--maps 0,1,530] [--max-level 60] [--max-spread 15] [--min-hub 3]
+       [--go-radius 30] [--go-near 2] [--max-go-quests 2] [--keep-indirect]
 Writes Scripts/F-094/quest_gap_candidates.csv
 """
 import argparse
@@ -57,6 +67,10 @@ def main():
     ap.add_argument('--max-level', type=int, default=60)
     ap.add_argument('--min-hub', type=int, default=3, help='a side needs >= N quest givers it can use in a zone')
     ap.add_argument('--max-spread', type=int, default=15, help='a quest item dropping from more than N loot tables is a broad turn-in, not a targeted quest')
+    ap.add_argument('--go-radius', type=float, default=30, help='quest gameobject within N yards of a spawn = indirect coverage')
+    ap.add_argument('--go-near', type=int, default=2, help='indirect coverage needs >= N spawns of the group near a quest gameobject')
+    ap.add_argument('--max-go-quests', type=int, default=2, help='a gameobject item turned in for more than N distinct quest titles is a broad pickup, not area coverage')
+    ap.add_argument('--keep-indirect', action='store_true', help='keep indirectly covered groups in the CSV (indirect_quests column)')
     ap.add_argument('--out', default=str(Path(__file__).parent / 'quest_gap_candidates.csv'))
     a = ap.parse_args()
 
@@ -118,6 +132,7 @@ def main():
             sides &= starter_sides[qid]
         q_side[qid] = sides
 
+    q_title = {int(r[0]): r[1] for r in _q("SELECT ID, LogTitle FROM quest_template")}
     by_npc = defaultdict(set)   # creature entry -> quest ids
     by_item = defaultdict(set)  # item -> quest ids
     for r in _q("SELECT ID, RequiredNpcOrGo1, RequiredNpcOrGo2, RequiredNpcOrGo3, RequiredNpcOrGo4, "
@@ -159,6 +174,45 @@ def main():
     for r in _q("SELECT entryorguid, action_param1 FROM smart_scripts WHERE source_type = 0 AND action_type = 33 AND entryorguid > 0"):
         sai_credit[int(r[0])].add(int(r[1]))
 
+    # --- quest gameobjects (filter 7) ---
+    g_items = defaultdict(set)  # GO loot id -> items listed directly
+    for r in _q("SELECT Entry, Item FROM gameobject_loot_template WHERE Reference = 0"):
+        g_items[int(r[0])].add(int(r[1]))
+    for items in g_items.values():
+        for it in items:
+            spread[it] += 1
+    go_quests = defaultdict(set)  # GO entry -> quests it serves
+    for r in _q("SELECT entry, type, data1 FROM gameobject_template"):
+        ge, gtype, data1 = int(r[0]), int(r[1]), int(r[2])
+        go_quests[ge] |= by_npc.get(-ge, set())  # RequiredNpcOrGo < 0 = gameobject objective
+        # chest whose loot is ALL quest items (egg, agave, manuscript); herb/ore nodes and treasure
+        # chests carry trade goods too and are gathering, not a quest aimed at the area
+        if gtype == 3 and data1 and g_items.get(data1) and g_items[data1] <= quest_class:
+            for it in g_items[data1]:
+                # Blood of Heroes (EPL, 124 spawns) feeds 10+ libram/crafting turn-ins: broad, not targeted
+                # distinct titles: an Alliance/Horde mirror pair (Secure the Cargo 11207/11208) is one quest
+                if spread[it] <= a.max_spread and len({q_title.get(q) for q in by_item.get(it, ())}) <= a.max_go_quests:
+                    go_quests[ge] |= by_item.get(it, set())
+    cell = a.go_radius
+    go_grid = defaultdict(list)  # (map, cx, cy) -> [(x, y, z, quests)]
+    for r in _q(f"SELECT g.id, g.map, g.position_x, g.position_y, g.position_z FROM gameobject g "
+                f"LEFT JOIN game_event_gameobject e ON e.guid = g.guid "
+                f"WHERE g.map IN ({a.maps}) AND (g.phaseMask & 1) AND e.guid IS NULL"):
+        qs = go_quests.get(int(r[0]))
+        if qs:
+            x, y, z = float(r[2]), float(r[3]), float(r[4])
+            go_grid[(int(r[1]), int(x // cell), int(y // cell))].append((x, y, z, qs))
+
+    def near_go_quests(m, x, y, z):
+        qs = set()
+        cx, cy, r2 = int(x // cell), int(y // cell), a.go_radius ** 2
+        for dx in (-1, 0, 1):
+            for dy in (-1, 0, 1):
+                for gx, gy, gz, gq in go_grid.get((m, cx + dx, cy + dy), ()):
+                    if (gx - x) ** 2 + (gy - y) ** 2 + (gz - z) ** 2 <= r2:
+                        qs |= gq
+        return qs
+
     def quests_for(e):
         t = tmpl[e]
         qs = set()
@@ -192,10 +246,11 @@ def main():
 
     # --- spawns: phase 1 (filter 4), no event spawns (filter 1) ---
     reader = MapHeightReader(CRAFT.parent / 'data' / 'maps', cache_size=256)
-    spawns = _q(f"SELECT c.id, c.map, c.position_x, c.position_y FROM creature c "
+    spawns = _q(f"SELECT c.id, c.map, c.position_x, c.position_y, c.position_z FROM creature c "
                 f"LEFT JOIN game_event_creature g ON g.guid = c.guid "
                 f"WHERE c.map IN ({a.maps}) AND (c.phaseMask & 1) AND g.guid IS NULL")
     groups = defaultdict(int)
+    near = defaultdict(lambda: defaultdict(int))  # (entry, zone) -> GO quest -> spawns near it
     for r in sorted(spawns, key=lambda r: (r[1], reader.world_to_grid(float(r[2]), float(r[3]))[:2])):
         e = int(r[0])
         if e not in tmpl and e not in giver_quests:
@@ -203,11 +258,14 @@ def main():
         z = top_zone(reader.get_area(int(r[1]), float(r[2]), float(r[3])))
         if e in tmpl:
             groups[(e, z)] += 1
+            for q in near_go_quests(int(r[1]), float(r[2]), float(r[3]), float(r[4])):
+                near[(e, z)][q] += 1
         for side in ('A', 'H'):
             if side in giver_sides(all_fac.get(e, 0)) and any(side in q_side.get(q, ()) for q in giver_quests.get(e, ())):
                 hub[(z, side)].add(e)
 
     rows = []
+    n_indirect = 0
     for (e, z), n in groups.items():
         if n < a.min or z == 0:
             continue
@@ -221,15 +279,21 @@ def main():
                 continue
             if any(side in q_side.get(q, ()) for q in qs):
                 continue
+            ind = sorted(q for q, k in near[(e, z)].items() if k >= a.go_near and side in q_side.get(q, ()))
+            if ind and not a.keep_indirect:
+                n_indirect += 1
+                continue
             rows.append(dict(side=side, zone_id=z, zone=area.get(z, (0, '?'))[1], entry=e, name=t['name'],
                              level=t['lvl'], rank=t['rank'], spawns=n,
-                             other_side_quests=' '.join(str(q) for q in sorted(qs) if OTHER[side] in q_side.get(q, ()))))
+                             other_side_quests=' '.join(str(q) for q in sorted(qs) if OTHER[side] in q_side.get(q, ())),
+                             indirect_quests=' '.join(str(q) for q in ind)))
     rows.sort(key=lambda r: (r['zone'], r['side'], -r['spawns']))
     with open(a.out, 'w', newline='') as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0].keys()) if rows else ['side'])
         w.writeheader()
         w.writerows(rows)
-    print(f"{len(rows)} candidate (side, zone, mob) groups -> {a.out}")
+    print(f"{len(rows)} candidate (side, zone, mob) groups -> {a.out}"
+          f" ({n_indirect} dropped as covered by a quest gameobject within {a.go_radius:g}y)")
 
 
 if __name__ == '__main__':
