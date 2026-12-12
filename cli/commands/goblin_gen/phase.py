@@ -288,6 +288,15 @@ def emit(ctx):
         "  PRIMARY KEY (`zoneId`,`entry`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;\n",
     ]))
     ctx.col.delete("phase_definitions", "zoneId IN (%s)" % ",".join(map(str, ZONES)))
+    # ACF-242: keep a terrain swap only when the server HAS that map's terrain. Gilneas City's
+    # rows swap to 638 (and Gilneas to 655/656): none of them has data/maps files, and the
+    # donor's own map (654 = our map 0) is no swap at all. A dangling swap id sent the bot's
+    # path planner to a missing 638.mmap ("cannot reach giver" on every Gilneas City NPC) and
+    # points the F-196 client terrain driver at terrain we do not ship (ACF-223L).
+    maps_dir = os.path.join(os.getenv("SERVER_DATA_PATH", "/workspace/project/data"), "maps")
+    have_maps = {int(f[:3]) for f in os.listdir(maps_dir) if f.endswith(".map")} if os.path.isdir(maps_dir) else set()
+    dropped = sorted({d[4] for d in defs if d[4] and (d[4] in ctx.profile.src_maps or d[4] not in have_maps)})
+    defs = [(z, e, pm, om, 0 if tsm in dropped else tsm, fl, cm) for z, e, pm, om, tsm, fl, cm in defs]
     for z, e, pm, om, tsm, fl, cm in defs:
         ctx.col.add("phase_definitions", {
             "zoneId": z, "entry": e, "phaseMask": pm, "phaseId": 0,
@@ -315,6 +324,8 @@ def emit(ctx):
     per_zone = ", ".join("%d %s" % (sum(1 for d in defs if d[0] == zc.zone_id), zc.label)
                          for zc in ctx.profile.zones)
     out = "phase_definitions=%d (%s) conditions=%d" % (len(defs), per_zone, len(conds))
+    if dropped:
+        out += " terrainswapmap dropped (no server terrain / donor map): %s" % dropped
     if sa:
         out += " spell_area=%d (spells %s)" % (len(sa), spell_area_spells(ctx))
     return out

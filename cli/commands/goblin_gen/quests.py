@@ -291,9 +291,66 @@ def emit(ctx):
         for i, q2 in sorted(set(go_enders)):
             ctx.col.add("gameobject_questender", {"id": i, "quest": q2})
 
+    # ---- quest availability conditions (source type 19) ----
+    # Cata gates many quests with PrevQuestID 0 by these instead (Royal Orders 14099: 14093,
+    # 14094 and 14098 rewarded; Old Divisions 14157: any one class's Safety in Numbers).
+    # Without them the quest is offered too early and test-setup --before cannot see its
+    # prerequisites. Neltharion's rows, plus TDB 4.3.4's for quests Neltharion has none for.
+    # Kept: types whose values are quests in scope or in AC, gender, class, race (mask remapped).
+    nconds = 0
+    if getattr(ctx.profile, "port_quest_conditions", False):
+        QUEST_TYPES, OK_TYPES = {8, 9, 14, 28, 47}, {8, 9, 14, 15, 16, 20, 28, 47}
+        def gi19(v):
+            try:
+                return int(float(str(v).strip()))
+            except (TypeError, ValueError):
+                return 0
+        cols = ("SourceEntry", "SourceId", "ElseGroup", "ConditionTypeOrReference", "ConditionTarget",
+                "ConditionValue1", "ConditionValue2", "ConditionValue3", "NegativeCondition")
+        nel = [tuple(gi19(r[c]) for c in cols) for r in ctx.q(
+            "SELECT * FROM conditions WHERE TRIM(SourceTypeOrReferenceId)='19'") if gi19(r["SourceEntry"]) in QIDS]
+        have = {r[0] for r in nel}
+        tdb = [tuple(gi19(r[c]) for c in cols) for r in ctx.tdb_q(
+            "SELECT * FROM conditions WHERE SourceTypeOrReferenceId=19")
+            if gi19(r["SourceEntry"]) in QIDS and gi19(r["SourceEntry"]) not in have]
+        rows19, dropped19 = [], []
+        for r in nel + tdb:
+            se, sid, eg, ct, ctg, v1, v2, v3, neg = r
+            if ct not in OK_TYPES or (ct in QUEST_TYPES and v1 not in QIDS
+                                       and not _stock_quest_exists(ctx, v1)):
+                dropped19.append(r)
+                continue
+            if ct == 16:
+                v1 = _races.map_race_mask(v1)
+            rows19.append((se, sid, eg, ct, ctg, v1, v2, v3, neg))
+        if rows19:
+            ctx.col.delete("conditions", "SourceTypeOrReferenceId=19 AND SourceEntry IN (%s)"
+                           % ",".join(str(q) for q in sorted({r[0] for r in rows19})))
+            for se, sid, eg, ct, ctg, v1, v2, v3, neg in sorted(set(rows19)):
+                ctx.col.add("conditions", {
+                    "SourceTypeOrReferenceId": 19, "SourceGroup": 0, "SourceEntry": se,
+                    "SourceId": sid, "ElseGroup": eg, "ConditionTypeOrReference": ct,
+                    "ConditionTarget": ctg, "ConditionValue1": v1, "ConditionValue2": v2,
+                    "ConditionValue3": v3, "NegativeCondition": neg,
+                    "ErrorType": 0, "ErrorTextId": 0, "ScriptName": "", "Comment": "quest available",
+                })
+        nconds = len(set(rows19))
+        if dropped19:
+            print("  quest conditions dropped (type/ref not portable): %s" % sorted(set(dropped19))[:10])
+
     print("quest_template: %d, addon: %d, starters: %d (+%d go), enders: %d (+%d go)"
           % (len(qids), len(qids), len(set(starters)), len(set(go_starters)),
              len(set(enders)), len(set(go_enders))))
     return "quests=%d addon=%d starters=%d/%dgo enders=%d/%dgo conflicts=%d" % (
         len(qids), len(qids), len(set(starters)), len(set(go_starters)),
-        len(set(enders)), len(set(go_enders)), len(CONFLICTS))
+        len(set(enders)), len(set(go_enders)), len(CONFLICTS)) + (" quest_conditions=%d" % nconds if nconds else "")
+
+
+def _stock_quest_exists(ctx, qid, _cache={}):
+    """A quest outside the port's scope that a condition may name: it must exist in AC."""
+    import subprocess, sys as _sys
+    if "ids" not in _cache:
+        out = subprocess.run([_sys.executable, "-m", "cli.zep", "world", "sql", "query",
+                              "SELECT ID FROM quest_template"], capture_output=True, text=True).stdout
+        _cache["ids"] = {int(l) for l in out.split() if l.isdigit()}
+    return qid in _cache["ids"]

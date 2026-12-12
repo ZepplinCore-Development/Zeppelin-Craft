@@ -77,6 +77,10 @@ class PortProfile:
     # invisibility DETECTION lives there. Off for goblin: its rows are hand-written
     # per issue (I-242, I-254, I-257, I-262) and its output must not change.
     port_spell_area: bool = True
+    # Port CONDITION_SOURCE_TYPE_QUEST_AVAILABLE (19) rows: Cata stages quests that have
+    # PrevQuestID 0 with these (Royal Orders 14099 needs 14093+14094+14098 rewarded). Goblin's
+    # are hand-ported in zz_[F-011]_quests_05_conditions.sql, so the goblin profile leaves it off.
+    port_quest_conditions: bool = True
 
     # ---- derived -------------------------------------------------------
     @property
@@ -124,6 +128,7 @@ GOBLIN = PortProfile(
     protect_stock_gos=False,
     port_factions=False,
     port_spell_area=False,
+    port_quest_conditions=False,
     immunity_base=91100, immunity_comment="F-011 goblin boss immunities 0x%X",
 )
 
