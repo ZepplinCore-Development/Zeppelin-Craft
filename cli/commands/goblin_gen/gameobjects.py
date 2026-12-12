@@ -334,7 +334,35 @@ def _focus_ids(ctx):
     return _FOCUS
 
 
-def _template_cols(e, t, focus_ids=None):
+# Lock field per GO type (AC GameObjectTemplate union): door/button Data1, fishing hole
+# Data4, the rest Data0.
+LOCK_FIELD = {0: 1, 1: 1, 2: 0, 3: 0, 6: 0, 9: 0, 10: 0, 13: 0, 24: 0, 25: 4, 26: 0}
+_LOCKMAP = None
+
+
+def _lock_map(ctx):
+    """ACI-499: Cata Lock ids our 3.3.5a Lock.dbc lacks -> a live lock with the same 32
+    fields (Gilneas' Old Journal Page 201607 uses Cata lock 1852 = stock 1691 field for
+    field; unmapped, AC logs 'lock not found' and every open fails with cast result 12).
+    A Cata lock with no identical live row maps to None and is reported, not guessed."""
+    global _LOCKMAP
+    if _LOCKMAP is None:
+        cols = ["type_%d" % i for i in range(1, 9)] + ["index_%d" % i for i in range(1, 9)] + \
+               ["skill_%d" % i for i in range(1, 9)] + ["action_%d" % i for i in range(1, 9)]
+        live = {}
+        for r in ctx.dbc_query("SELECT id,%s FROM `lock`" % ",".join(cols)):
+            live.setdefault(tuple(int(r[c]) for c in cols), int(r["id"]))
+        live_ids = set(live.values()) | {int(r["id"]) for r in ctx.dbc_query("SELECT id FROM `lock`")}
+        recs, _ = ctx.read_wdbc(ctx.whitemane_dbc("Lock.dbc"))
+        _LOCKMAP = {}
+        for r in recs:
+            if r[0] not in live_ids:
+                _LOCKMAP[r[0]] = live.get(tuple(r[1:33]))
+        _LOCKMAP["_live"] = live_ids
+    return _LOCKMAP
+
+
+def _template_cols(e, t, focus_ids=None, lock_map=None):
     """Build the ordered gameobject_template column dict for one GO entry."""
     typ = TYPE_OVERRIDE.get(e, _gi(t, "type"))
     icon = (t["IconName"] or "").strip()
@@ -357,6 +385,14 @@ def _template_cols(e, t, focus_ids=None):
         # I-383: a Cata SpellFocusObject id (412000 "Entra": 1648) that our DBC lacks —
         # AC logs it at load; no ported spell needs the focus.
         col["Data0"] = 0
+    lf = LOCK_FIELD.get(typ)
+    if lock_map is not None and lf is not None:
+        lk = col["Data%d" % lf]
+        if lk and lk not in lock_map["_live"]:
+            if lock_map.get(lk):
+                col["Data%d" % lf] = lock_map[lk]
+            else:
+                print("  ! GO %d: Cata lock %d has no identical 3.3.5 lock - left as is" % (e, lk))
     # I-277 corrections last, so they win over both the verbatim copy and the
     # gossip zeroing above.
     col.update(DATA_OVERRIDE.get(e, {}))
@@ -390,7 +426,7 @@ def emit(ctx):
     for e in sorted(ents):
         if e in STOCK_GO_SET:
             continue
-        ctx.col.put("gameobject_template", e, _template_cols(e, gt[e], _focus_ids(ctx)),
+        ctx.col.put("gameobject_template", e, _template_cols(e, gt[e], _focus_ids(ctx), _lock_map(ctx)),
                     tier="base", zone=sfx, owner="gameobjects")
         addon = _addon_cols(e, gt[e])
         if addon:
@@ -526,7 +562,7 @@ def emit(ctx):
     spawned = set(scope["ents"])
     quest_go = sorted(g for g in refgo if g not in spawned and g in gt)
     for e in quest_go:
-        ctx.col.put("gameobject_template", e, _template_cols(e, gt[e], _focus_ids(ctx)),
+        ctx.col.put("gameobject_template", e, _template_cols(e, gt[e], _focus_ids(ctx), _lock_map(ctx)),
                     tier="base", zone=sfx, owner="gameobjects")
 
     # ---- DBC: GameObjectDisplayInfo additions (models absent from 3.3.5a) ----
