@@ -1,0 +1,47 @@
+From f6257d82b97ce2b3dfc181469691a9291c568b20 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Sat, 12 Dec 2026 12:01:50 +0000
+Subject: [PATCH] fix: still portraits hold Stand variation 0 so a frozen wolf
+ never howls or sniffs out of frame (ACI-490)
+
+- ZepPortraitAdvance pins a fresh Stand model to variation 0 before it settles
+- probe: live exe 31/192 wolf tiles off the main pose, this build 0/192
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJTYywmNMtKzRaRoAc9
+---
+ Engine/Source/Frame/CSimpleModel.cpp | 11 ++++++++++-
+ 1 file changed, 10 insertions(+), 1 deletion(-)
+
+diff --git a/Engine/Source/Frame/CSimpleModel.cpp b/Engine/Source/Frame/CSimpleModel.cpp
+index c2473b42..fa061606 100644
+--- a/Engine/Source/Frame/CSimpleModel.cpp
++++ b/Engine/Source/Frame/CSimpleModel.cpp
+@@ -120,7 +120,7 @@ static std::unordered_map<const CSimpleModel*, ZepCameraZoom> s_zepCameraZoom;
+ 
+ // Not in the original (Zeppelin I-490): still 3D portraits. A frame whose last Lua SetCamera was 0 (the portrait
+ // camera; m_flags 0x40000000, set by Script_SetCamera) plays its model for ZEP_PORTRAIT_SETTLE_MS after each model
+-// change, so the Stand blend settles, then stops advancing its scene time: the camera is fixed in model space and
++// change in Stand variation 0, so the Stand blend settles, then stops advancing its scene time: the camera is fixed in model space and
+ // a busy Stand (wolves, spiders) swung the head in and out of the frame. CVar portraitStill (1 = on, the default).
+ // The character frame and the dressing room never call SetCamera and keep animating.
+ struct ZepPortraitSettle {
+@@ -152,6 +152,15 @@ static int64_t ZepPortraitAdvance(CSimpleModel* frame, int64_t ms) {
+     if (settle.model != frame->m_model) {
+         settle.model = frame->m_model;
+         settle.elapsedMs = 0;
++
++        // Hold the main Stand: a random Stand variation would freeze mid-fidget (the wolf's howl lifts the head
++        // out of the top of the frame, its sniff drops it out of the bottom). An explicit variation also stops
++        // the random re-pick at the loop end. A model an addon set to another animation is left alone.
++        uint32_t variation = 0;
++
++        if (frame->m_model->GetBoneSequenceAnimId(0xFFFFFFFF, &variation) == 0) {
++            frame->m_model->SetBoneSequence(0xFFFFFFFF, 0, 0, 0, 1.0f, 0, 1);
++        }
+     }
+ 
+     if (settle.elapsedMs >= ZEP_PORTRAIT_SETTLE_MS) {
+-- 
+2.34.1
+
