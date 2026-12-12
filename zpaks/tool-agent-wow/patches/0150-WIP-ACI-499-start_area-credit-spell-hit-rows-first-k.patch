@@ -1,0 +1,51 @@
+From 5f6a3639be9a3c8c3f2e9cb0589d315dd527a408 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Sat, 12 Dec 2026 11:27:52 +0000
+Subject: [PATCH] WIP: ACI-499 - start_area: credit spell-hit rows first; kill
+ a hostile spell-hit target when no spell is known
+
+Gilneas Bloodfang Worgen 35118: its own 98914 ATTACK_START row was taken as the
+objective spell; class quests 14266/14274/14281/24930 all 'needs spell 98914'.
+Rerun: 14274, 24930 PASS.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJTszCPe7S31Jed8ChX
+---
+ zeppelin/tests/start_area.py | 14 ++++++++++++++
+ 1 file changed, 14 insertions(+)
+
+diff --git a/zeppelin/tests/start_area.py b/zeppelin/tests/start_area.py
+index 9335edd..1842735 100644
+--- a/zeppelin/tests/start_area.py
++++ b/zeppelin/tests/start_area.py
+@@ -499,6 +499,11 @@ class World:
+                 for e, m in (("e1", "m1"), ("e2", "m2"), ("e3", "m3")):
+                     if int(r[e]) in (90, 134) and int(r[m]):
+                         credit_of[int(r["id"])] = int(r[m])
++        # a reaction that CREDITS the creature itself goes first: Gilneas' Bloodfang Worgen 35118
++        # answers its own 98914 with ATTACK_START (no credit) on a lower id than the class quests'
++        # credit rows (100 Charge, 348 Immolate, ...) - taking the first row told every class
++        # "needs spell 98914 we do not know" and no class quest was attempted
++        hits.sort(key=lambda r: not (int(r["a"]) == 33 and int(r["p"]) in (0, int(r["e"]))))
+         for r in hits:
+             e, a, p = int(r["e"]), int(r["a"]), int(r["p"])
+             other = (a == 33 and p not in (0, e)) or (a in (11, 85, 86, 134) and credit_of.get(p, e) != e)
+@@ -4731,6 +4736,15 @@ class Runner:
+                 uncastable = sp not in set(call("interact.spells").get("spells", [])) and not any(
+                     isp == sp for isp in self.w.item_spell.values()) and sp not in self.w.vehicle_spell \
+                     and sp not in self.w.vehicle_launch
++            if target > 0 and target in self.w.spellhit and not uncastable and self.hostile(target):
++                # a hostile objective credits on its KILL too (the objective names the creature): when
++                # this class knows none of its spell-hit spells (a level-2 warrior has no Charge in
++                # 3.3.5, Gilneas' 14266 expects Cata's level-1 Charge), kill it instead of training
++                known0 = set(call("interact.spells").get("spells", []))
++                if not any(sp in known0 or sp in self.w.vehicle_spell or sp in self.w.vehicle_launch
++                           or any(isp == sp for isp in self.w.item_spell.values())
++                           for sp in self.w.spellhit_all.get(target, [self.w.spellhit[target]])):
++                    uncastable = True
+             if target > 0 and target in self.w.spellhit and not uncastable:
+                 spell = self.w.spellhit[target]
+                 if spell in self.w.vehicle_launch:  # a siege shot from a vehicle bar: lob it at them
+-- 
+2.34.1
+
