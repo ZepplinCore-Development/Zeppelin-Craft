@@ -1,0 +1,88 @@
+From 46ac5876bb7ea1446a1322281b7884bd0c9e8e10 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Sat, 12 Dec 2026 03:49:15 +0000
+Subject: [PATCH] fix: character frame and dressing room keep the full-body
+ camera (ACI-490)
+
+- The I-490 OnModelLoaded change re-applied any pending camera index after
+  ConfigureCamera. CSimpleModel's constructor leaves the pending index at 0,
+  so a PlayerModel/DressUpModel that never called SetCamera (paperdoll,
+  dressing room) got the portrait camera on its first load.
+- Script_SetCamera now flags (m_flags 0x80000000) a request that is still
+  pending; OnModelLoaded re-applies only a flagged request.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJTYywmNMtKzRaRoAc9
+---
+ Engine/Source/Frame/CSimpleModel.h           |  2 +-
+ Engine/Source/Frame/CSimpleModel_Scripts.cpp |  7 +++++++
+ WoW/Source/Ui/CharacterModelBase.cpp         | 15 ++++++++-------
+ 3 files changed, 16 insertions(+), 8 deletions(-)
+
+diff --git a/Engine/Source/Frame/CSimpleModel.h b/Engine/Source/Frame/CSimpleModel.h
+index 1bd02e1b..42731347 100644
+--- a/Engine/Source/Frame/CSimpleModel.h
++++ b/Engine/Source/Frame/CSimpleModel.h
+@@ -45,7 +45,7 @@ class CSimpleModel : public CSimpleFrame {
+     /* 031C */ C3Vector m_position;
+     /* 0328 */ float m_facing;
+     /* 032C */ float m_modelScale;
+-    /* 0330 */ uint32_t m_flags;
++    /* 0330 */ uint32_t m_flags;   ///< 0x1 stock; 0x80000000 Zeppelin I-490: Lua SetCamera made while the model loads
+     /* 0334 */ CImVector m_fogColor;
+     /* 0338 */ float m_fogNear;
+     /* 033C */ float m_fogFar;
+diff --git a/Engine/Source/Frame/CSimpleModel_Scripts.cpp b/Engine/Source/Frame/CSimpleModel_Scripts.cpp
+index aa1cc323..029a7a44 100644
+--- a/Engine/Source/Frame/CSimpleModel_Scripts.cpp
++++ b/Engine/Source/Frame/CSimpleModel_Scripts.cpp
+@@ -206,6 +206,13 @@ static int32_t Script_SetCamera(lua_State* L) {
+ 
+     if (lua_isnumber(L, 2)) {
+         model->SetCameraByIndex(static_cast<uint32_t>(lua_tonumber(L, 2)));
++        // Zeppelin I-490: mark a request that is still pending (the model is loading), so
++        // CGCharacterModelBase::OnModelLoaded can tell it from the constructor's default index 0. Not in the original.
++        if (model->m_pendingCameraIndex != 0xFFFFFFFF) {
++            model->m_flags |= 0x80000000u;
++        } else {
++            model->m_flags &= ~0x80000000u;
++        }
+         return 0;
+     }
+ 
+diff --git a/WoW/Source/Ui/CharacterModelBase.cpp b/WoW/Source/Ui/CharacterModelBase.cpp
+index 00c4cb35..b2dd925b 100644
+--- a/WoW/Source/Ui/CharacterModelBase.cpp
++++ b/WoW/Source/Ui/CharacterModelBase.cpp
+@@ -229,20 +229,21 @@ CM2Model* CGCharacterModelBase::GetDuplicateUnitCharacterModel(CGUnit_C* unit) {
+ // VERIFY: 4219f365 auto
+ // OFFSET: 0x005977C0
+ void CGCharacterModelBase::OnModelLoaded(CM2Model* model) {
+-    // Zeppelin I-442: a camera the interface asked for before the model finished loading (SetUnit then
++    // Zeppelin I-442/I-490: a camera the interface asked for before the model finished loading (SetUnit then
+     // SetCamera(0): oUF/ElvUI 3D portraits) used to be replaced by ConfigureCamera's character-info camera, so
+-    // a portrait of a model that loads slowly (the HD creatures) showed the whole body. The request now wins
+-    // over that default. Not in the original.
++    // a portrait of a model that loads slowly (the HD creatures) showed the whole body. A Lua SetCamera request
++    // (flag 0x80000000, set by Script_SetCamera) now wins over that default. The constructor's pending index 0
++    // is NOT a request: the paperdoll and dressing room never call SetCamera and keep the character-info camera.
++    // Not in the original.
++    const bool requested = (this->m_flags & 0x80000000u) != 0;
+     const uint32_t pendingIndex = this->m_pendingCameraIndex;
+-    const uint32_t pendingId = this->m_pendingCameraId;
++    this->m_flags &= ~0x80000000u;
+ 
+     CSimpleModel::OnModelLoaded(model);
+     this->ConfigureCamera();
+ 
+-    if (pendingIndex != 0xFFFFFFFF) {
++    if (requested && pendingIndex != 0xFFFFFFFF) {
+         this->SetCameraByIndex(pendingIndex);
+-    } else if (pendingId != 0xFFFFFFFF) {
+-        this->SetCameraByID(pendingId);
+     }
+ }
+ 
+-- 
+2.34.1
+
