@@ -277,7 +277,7 @@ def presweep_scope(ctx):
     def sweep(spawn_table, tmpl_table):
         spawned = {_num(r["id"]) for r in ctx.q(
             "SELECT DISTINCT TRIM(id) AS id FROM %s WHERE %s"
-            % (spawn_table, ctx.zone_where()))}
+            % (spawn_table, ctx.zone_where(table=spawn_table)))}
         # e < 1000000: Neltharion dev/test NPCs use leet/placeholder entries (I-233).
         known = {_num(r["entry"]) for r in ctx.q(
             "SELECT entry FROM %s WHERE entry < 1000000" % tmpl_table)}

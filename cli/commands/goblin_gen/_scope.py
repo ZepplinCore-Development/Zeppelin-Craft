@@ -87,7 +87,7 @@ def derive_zone(ctx, zc, all_zone_ids, stock_items, wago_items, stock_go_disp):
         "SELECT entry, npcflag, lootid, name FROM creature_template")}
     creatures = sorted(e for e in _ids(ctx.q(
         "SELECT DISTINCT TRIM(id) AS id FROM creature WHERE TRIM(zone)=%s" + mc, (z,)), "id")
-        if e < DEV_ENTRY_CEIL and e in tmpl
+        if e < DEV_ENTRY_CEIL and e in tmpl and e not in P.exclude_creatures
         and (e in NOISE_KEEP or not any(k in (tmpl[e]["name"] or "").lower() for k in NOISE)))
     gos = sorted(_ids(ctx.q(
         "SELECT DISTINCT TRIM(id) AS id FROM gameobject WHERE TRIM(zone)=%s" + mc, (z,)), "id"))

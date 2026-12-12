@@ -66,6 +66,9 @@ class PortProfile:
     # port only spawns), not just gameobjects.STOCK_GO. False for goblin until its
     # three stock GOs (181886, 185319, 202361) are re-checked in game (ACF-242 note).
     protect_stock_gos: bool = True
+    # Donor creatures `zep goblin scope` never takes into this port (stray donor
+    # spawns: Gilneas 56002 = a level-85 Well of Eternity Felguard on map 655).
+    exclude_creatures: frozenset = frozenset()
 
     # ---- derived -------------------------------------------------------
     @property
@@ -134,6 +137,7 @@ GILNEAS = PortProfile(
     immunity_base=91110, immunity_comment="F-242 worgen boss immunities 0x%X",
     # spell_scripts = the goblin C++ ScriptName list (zeppelin_goblin_start.cpp).
     exclude_domains=frozenset({"kajamite", "faceless", "fallback646", "spell_scripts"}),
+    exclude_creatures=frozenset({56002}),
 )
 
 # Order = precedence. An earlier port owns rows it shares with a later one (a Cata

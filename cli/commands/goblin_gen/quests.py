@@ -18,6 +18,10 @@ space or F-011's own 84300-84799 reserved block.
 """
 import os
 import csv as _csv
+import importlib.util as _ilu
+
+_rs = _ilu.spec_from_file_location("goblin_gen__races_q", os.path.join(os.path.dirname(os.path.abspath(__file__)), "_races.py"))
+_races = _ilu.module_from_spec(_rs); _rs.loader.exec_module(_races)
 
 NAME = "quests"
 TABLES = ["quest_template", "quest_template_addon", "quest_offer_reward",
@@ -187,7 +191,7 @@ def emit(ctx):
                 col["RewardFactionOverride%d" % n] = gi(s, "RewardFactionValueIdOverride%d" % n)
             else:
                 col["RewardFactionID%d" % n] = 0; col["RewardFactionValue%d" % n] = 0; col["RewardFactionOverride%d" % n] = 0
-        col.update({"TimeAllowed": gi(s, "LimitTime"), "AllowableRaces": gi(s, "RequiredRaces"),
+        col.update({"TimeAllowed": gi(s, "LimitTime"), "AllowableRaces": _races.map_race_mask(gi(s, "RequiredRaces")),   # Cata Worgen 22 -> 12
                     "LogTitle": gs(s, "Title"), "LogDescription": gs(s, "Objectives"),
                     "QuestDescription": gs(s, "Details"), "AreaDescription": "",
                     "QuestCompletionLog": gs(s, "EndText")})

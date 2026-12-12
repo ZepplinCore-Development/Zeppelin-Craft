@@ -692,11 +692,16 @@ class _GenCtx:
             return ""
         return " AND TRIM(%s) IN (%s)" % (col, ",".join("'%d'" % m for m in maps))
 
-    def zone_where(self, col="zone"):
+    def zone_where(self, col="zone", table="creature"):
         """`TRIM(zone) IN ('4720','4737')` over every zone of the port, plus the
-        port's spawn-map filter. For combined (all-zone) donor spawn sweeps."""
+        port's spawn-map filter. For combined (all-zone) donor spawn sweeps. A
+        `creature` sweep also drops the profile's exclude_creatures."""
         zones = ",".join("'%d'" % z for z in self.profile.zone_ids)
-        return "TRIM(%s) IN (%s)" % (col, zones) + self.map_clause()
+        out = "TRIM(%s) IN (%s)" % (col, zones) + self.map_clause()
+        if table == "creature" and self.profile.exclude_creatures:
+            out += " AND TRIM(id) NOT IN (%s)" % ",".join(
+                "'%d'" % e for e in sorted(self.profile.exclude_creatures))
+        return out
 
     def has_fixture(self, name):
         return os.path.exists(os.path.join(self.profile.fixtures_dir, name + ".json"))

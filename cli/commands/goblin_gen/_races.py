@@ -44,3 +44,15 @@ def map_race(raw):
     """(mapped_race, ok) -- ok is False when the result is not a race our client has."""
     race = CATA_TO_LIVE.get(raw, raw)
     return race, race in live_race_ids()
+
+
+def map_race_mask(mask):
+    """Remap a Cata race BITMASK (quest AllowableRaces etc.) to our race ids:
+    bit (race-1) of every CATA_TO_LIVE race moves to its live race's bit.
+    Gilneas quests carry 2097152 (Cata Worgen 22) -> 2048 (our Worgen 12)."""
+    mask = int(mask or 0)
+    for cata, live in CATA_TO_LIVE.items():
+        bit = 1 << (cata - 1)
+        if mask & bit:
+            mask = (mask & ~bit) | (1 << (live - 1))
+    return mask

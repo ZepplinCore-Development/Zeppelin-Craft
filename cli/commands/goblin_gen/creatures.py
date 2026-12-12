@@ -336,7 +336,7 @@ def emit(ctx):
     # (1234567 Gnomey, 1337016 XP Rates) — never real Cata content (I-233).
     stock = stock_creature_entries(ctx)
     eligible = [e for e in ents
-                if e in tmpl and e < 1000000
+                if e in tmpl and e < 1000000 and e not in ctx.profile.exclude_creatures
                 and (e in NOISE_KEEP
                      or not any(k in (tmpl[e]["name"] or "").lower() for k in NOISE))]
     # stock entries keep their (stock) template; only their spawns are ported
