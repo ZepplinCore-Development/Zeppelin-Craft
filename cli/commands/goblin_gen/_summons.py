@@ -129,6 +129,18 @@ def summoned_entries(ctx):
         ids = ",".join(str(int(e)) for e in sorted(set(CPP_SUMMONS) | set(SAI_SUMMONS)))
         for r in ctx.q("SELECT entry FROM creature_template WHERE entry IN (%s)" % ids):
             out.setdefault(int(r["entry"]), 0)
+    # ACF-242: a later port names its SmartAI-only summons in its own `sai_summons` fixture
+    # (entry -> the donor row that summons it), e.g. Gilneas' Lucius the Cruel 36461 from
+    # Chance's actionlist 3645900 (I-499, quest 14401).
+    if getattr(getattr(ctx, "profile", None), "key", "goblin") != "goblin":
+        try:
+            fx = ctx.fixture("sai_summons")
+        except FileNotFoundError:
+            fx = {}
+        if fx:
+            ids = ",".join(str(int(e)) for e in sorted(fx))
+            for r in ctx.q("SELECT entry FROM creature_template WHERE entry IN (%s)" % ids):
+                out.setdefault(int(r["entry"]), 0)
     # ACF-242: creatures an earlier port already ships are not this port's to emit.
     earlier = ctx.earlier_owned("creature_template") if hasattr(ctx, "earlier_owned") else set()
     if earlier:

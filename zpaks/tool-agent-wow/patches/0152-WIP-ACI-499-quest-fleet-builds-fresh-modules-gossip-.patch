@@ -1,0 +1,154 @@
+From 2390695ad97e5d61cc5e80914ec18c07546af46d Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Sat, 12 Dec 2026 15:16:13 +0000
+Subject: [PATCH] WIP: ACI-499 - quest fleet builds fresh modules; gossip
+ credit; skip 0-guid attackers
+
+- quest_fleet.py: build move/interact/combat/vehicle from source into agent-wow-qfleet/modules each run (--no-build skips); slots symlink it (they ran 2026-10-29 copies)
+- start_area.py: gossip_credit - an NPC whose menu option pays a kill credit (direct or via actionlist) is talked to, never fought (24677 Lord Hewell)
+- combat: never record a 0 guid as an attacker
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJTszCPe7S31Jed8ChX
+---
+ zeppelin/modules/combat/main.go |  6 ++++--
+ zeppelin/tests/quest_fleet.py   | 28 +++++++++++++++++++++++++---
+ zeppelin/tests/start_area.py    | 24 ++++++++++++++++++++++++
+ 3 files changed, 53 insertions(+), 5 deletions(-)
+
+diff --git a/zeppelin/modules/combat/main.go b/zeppelin/modules/combat/main.go
+index faaf3d4..f2c6fc3 100644
+--- a/zeppelin/modules/combat/main.go
++++ b/zeppelin/modules/combat/main.go
+@@ -174,7 +174,7 @@ func (s *service) OnPacket(ctx context.Context, p *modv1.WorldPacket) (*emptypb.
+ 	switch p.GetOpcode() {
+ 	case opcode.SMSGAttackstart: // attacker u64, victim u64
+ 		attacker, victim := r.U64(), r.U64()
+-		if victim == me && attacker != me {
++		if victim == me && attacker != me && attacker != 0 { // a 0 guid cannot be fought back
+ 			s.attackers[attacker] = time.Now()
+ 		}
+ 	case opcode.SMSGAttackstop: // packed attacker, packed victim, u32
+@@ -219,7 +219,9 @@ func (s *service) OnPacket(ctx context.Context, p *modv1.WorldPacket) (*emptypb.
+ 			s.swings++
+ 			s.dmgDone += dmg
+ 		} else if victim == me {
+-			s.attackers[attacker] = time.Now()
++			if attacker != 0 {
++				s.attackers[attacker] = time.Now()
++			}
+ 			s.dmgTaken += dmg
+ 		}
+ 	case opcode.SMSGSpellnonmeleedamagelog: // packed target, packed caster, u32 spell, u32 damage, ...
+diff --git a/zeppelin/tests/quest_fleet.py b/zeppelin/tests/quest_fleet.py
+index edad6b9..ccac82b 100644
+--- a/zeppelin/tests/quest_fleet.py
++++ b/zeppelin/tests/quest_fleet.py
+@@ -39,7 +39,9 @@ TOOLS = os.path.abspath(os.path.join(HERE, "..", "..", ".."))           # Zeppel
+ BIN = os.path.join(TOOLS, "agent-wow", "bin", "agent-wow")
+ CRAFT = os.path.abspath(os.path.join(TOOLS, "..", "Zeppelin-Craft"))
+ ROOT = os.path.join(TOOLS, "agent-wow-qfleet")
+-TEMPLATE = os.path.join(TOOLS, "agent-wow-run")                         # config.yaml + config/modules
++TEMPLATE = os.path.join(TOOLS, "agent-wow-run")                         # config.yaml + realm.json
++MODS = os.path.join(ROOT, "modules")                                     # shared by every slot
++MODULES = ["move", "interact", "combat", "vehicle"]                      # as fleet.py
+ ACCOUNTS = os.path.expanduser("~/wowtest/accounts")
+ PORT0 = 8150
+ CLASSES = {1: "warrior", 2: "paladin", 3: "hunter", 4: "rogue", 5: "priest", 6: "death-knight",
+@@ -83,6 +85,16 @@ def rpc(port, method, params=None, timeout=10):
+         return json.load(r).get("result") or {}
+ 
+ 
++def install_modules():
++    """Build the bot modules from source into MODS (go's build cache makes a no-change run quick)."""
++    os.makedirs(MODS, exist_ok=True)
++    r = subprocess.run([os.path.join(TOOLS, "agent-wow", "zeppelin", "install.sh"), MODS, *MODULES],
++                       cwd=os.path.join(TOOLS, "agent-wow"), capture_output=True, text=True)
++    if r.returncode:
++        raise SystemExit(f"module install failed: {r.stderr[-400:]}")
++    print(f"modules built: {' '.join(MODULES)} -> {MODS}", flush=True)
++
++
+ def ensure_slot(n):
+     """Account ZEPQ<NN> + instance dir sNN, logged in to the auth server once."""
+     acct = "ZEPQ%02d" % n
+@@ -99,8 +111,15 @@ def ensure_slot(n):
+     cfg = re.sub(r"(?m)^log_level:\s*\w+", "log_level: info", cfg)
+     open(os.path.join(d, "config.yaml"), "w").write(cfg)
+     shutil.copy(os.path.join(TEMPLATE, "config", "realm.json"), os.path.join(d, "config", "realm.json"))
+-    if not os.path.isdir(os.path.join(d, "config", "modules")):
+-        shutil.copytree(os.path.join(TEMPLATE, "config", "modules"), os.path.join(d, "config", "modules"))
++    # modules come from MODS, built from source at the start of every run (install_modules). A
++    # slot once kept its own copy of agent-wow-run's modules - frozen at 2026-10-29, so every quest
++    # fleet run fought with month-old combat code whose descriptor refused the drag fields
++    # (InvalidArgument on each defend call, runs 1-7)
++    link = os.path.join(d, "config", "modules")
++    if os.path.isdir(link) and not os.path.islink(link):
++        shutil.rmtree(link)
++    if not os.path.islink(link):
++        os.symlink(os.path.join("..", "..", "modules"), link)
+     words = re.split(r"[\s:=]+", open(cred).read().strip())
+     pw = [w for w in words if w and w.upper() != acct and w.lower() not in ("username", "password", "user", "pass")][0]
+     auth = os.path.join(d, "config", "auth.json")
+@@ -220,6 +239,7 @@ def main():
+     ap.add_argument("--level-bonus", type=int, default=1,
+                     help="levels above the quest's level (a chain player arrives with spare XP)")
+     ap.add_argument("--out", default=None)
++    ap.add_argument("--no-build", action="store_true", help="keep the modules already in MODS")
+     a = ap.parse_args()
+     quests = list(a.quests)
+     if a.zones:
+@@ -235,6 +255,8 @@ def main():
+     os.makedirs(runner_dir, exist_ok=True)
+     for f in ("start_area.py", "rpc.py", "rpc.sh", "zonemap.py"):
+         shutil.copy(os.path.join(HERE, f), runner_dir)
++    if not a.no_build:
++        install_modules()
+     slots = [ensure_slot(n) for n in range(1, min(a.wave, len(quests)) + 1)]
+     say(f"quest_fleet: {len(quests)} quest(s), {len(slots)} bot(s) in parallel, {a.minutes:g} min each -> {a.out}")
+     todo = queue.Queue()
+diff --git a/zeppelin/tests/start_area.py b/zeppelin/tests/start_area.py
+index 70e2eaf..2c7c497 100644
+--- a/zeppelin/tests/start_area.py
++++ b/zeppelin/tests/start_area.py
+@@ -741,6 +741,17 @@ class World:
+                 v = int(x["v"])
+                 if v and sql(f"SELECT 1 x FROM creature_template WHERE entry={v} AND VehicleId>0"):
+                     self.gossip_vehicle.setdefault(int(r["n"]), []).append((int(r["m"]), v))
++        # gossip credit: an NPC whose menu option pays a kill credit, directly (event 62 -> 33) or from
++        # the actionlist it calls (Flank the Forsaken: Lord Hewell 38764 menu 530028 -> list 3876400 ->
++        # credit 38764, then a horse ride). The credit NPC is often hostile-flagged: it must be talked
++        # to, never fought. credit entry -> (npc, menu)
++        self.gossip_credit = {}
++        for r in sql("SELECT s.entryorguid n,s.event_param1 m,COALESCE(l.action_param1,s.action_param1) c "
++                     "FROM smart_scripts s LEFT JOIN smart_scripts l ON s.action_type=80 AND l.source_type=9 AND "
++                     "l.entryorguid=s.action_param1 AND l.action_type=33 WHERE s.source_type=0 AND s.event_type=62 "
++                     "AND (s.action_type=33 OR l.action_type=33)"):
++            if int(r["n"]) in self.cspawn and int(r["c"]) in targets:
++                self.gossip_credit.setdefault(int(r["c"]), (int(r["n"]), int(r["m"])))
+         # bar spells of those gossip vehicles: a SPELLHIT objective whose spell is one of them is
+         # earned from the vehicle (Pride of Kezan: 73477 Wild Weasel Rockets on 39039 fighters)
+         self.gossip_bar = {}  # spell -> (npc, menu, vehicle)
+@@ -4713,6 +4724,19 @@ class Runner:
+             if target > 0 and target in self.w.credit_proxy and (not self.hostile(target) or not call(
+                     "interact.find", entry=target, limit=1).get("objects")):
+                 return self.proxy_credit(qid, i - 1, target, counts[i - 1])
++            if target > 0 and target in self.w.gossip_credit:
++                npc, menu = self.w.gossip_credit[target]
++                if not self.reach_npc("c", npc):
++                    raise StepFailed(f"gossip credit {target}: {npc} not reachable")
++                self.close_in(npc)
++                call("interact.gossip_hello", entry=npc)
++                m = call("interact.gossip_select", target={"entry": npc}, menu_id=menu, option=0)
++                time.sleep(3)
++                now = self.log().get(qid, {}).get("counts", [0, 0, 0, 0])[i - 1]
++                print(f"  gossip {menu} at {npc} for {target}: {m.get('kind')} ({now}/{need})", flush=True)
++                if now < need:
++                    raise StepFailed(f"gossip {menu} at {npc} paid no credit {target}")
++                return True
+             if target > 0 and target in self.w.spellhit and self.w.spellhit[target] in self.w.gossip_bar:
+                 spell = self.w.spellhit[target]
+                 if spell not in call("vehicle.state").get("spells", []):
+-- 
+2.34.1
+

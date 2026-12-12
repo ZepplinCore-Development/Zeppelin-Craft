@@ -108,6 +108,10 @@ def emit(ctx):
     scope = _SCOPE
     excl = ctx.fixture("smartai_exclude")
     excl_cre, excl_go = set(excl.get("cre", [])), set(excl.get("go", []))
+    # single donor rows a zz_[I-xxx] override replaces: [source_type, entry, id]. Dropping
+    # the row here (not deleting it in the override) keeps one owner per row while the
+    # entry's other donor rows still flow through (I-499: Crowley 35077 id 1, a dummy cast).
+    excl_rows = {tuple(int(v) for v in k) for k in excl.get("rows", [])}
     cre_scope, go_scope = scope.sai_scope(ctx)
     # I-274: the spells the port emits count as present. Previously this was the
     # live DBC alone, so every Cata-only spell reached from SmartAI failed the
@@ -320,6 +324,8 @@ def emit(ctx):
         nonlocal skipped, spell_skipped
         out = []
         for r in fetch(source_type, entry):
+            if (source_type, entry, int(float(_val(r["id"])))) in excl_rows:
+                continue
             et = int(float(_val(r["event_type"]))); at = int(float(_val(r["action_type"])))
             if et > MAX_EVENT or at > MAX_ACTION:
                 skipped += 1; continue
