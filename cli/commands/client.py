@@ -26,6 +26,10 @@ Each slot has its own client.lock: start/drive refuse while another session's cl
 (--force overrides; a lock with no live client is stale and taken over), and refuse an account the
 server reports online - a second login kicks the first client. Character choice =
 lastCharacterIndex written to the slot's Config.wtf before launch.
+Test builds: `drive --exe FILE --overlay PATCH-ZZ-X.MPQ --cvar NAME=VALUE` stages them into the slot AFTER the lock
+is taken and records them in the lock; `release`, and any session taking over the stale lock, puts the live exe back,
+deletes the overlays and the CVar lines. Never copy test files into a slot by hand: an idle slot's lock reads as
+stale, so another session can launch on top of them (I-490, 2026-12-12: a mado run started on a test exe).
     zep client measure PNG...     colour sanity numbers for captures
     zep client selftest           prove the capture path isn't garbling colour (I-380)
     zep client refresh            re-sync exe/patch links (setup minus the downloads)
@@ -541,6 +545,9 @@ def refresh_if_present():
     a failed refresh must not fail the build that called it."""
     for slot in range(MAX_SLOTS):
         if (_slot_paths(slot)[0] / EXE_NAME).exists():
+            lock, running = _slot_state(slot)
+            if lock and lock.get('staged') and running:
+                continue   # a session is testing its own build here; release restores live
             _use_slot(slot)
             _refresh_one()
     _use_slot(0)
@@ -972,6 +979,51 @@ def _default_slot(launching):
     return 0
 
 
+def _stage(exe=None, overlays=(), cvars=()):
+    """Copy a test exe and overlay MPQs into this slot and set CVar lines; returns the lock's 'staged' record.
+    Call only with the lock held (drive does it after _take_lock and _stop)."""
+    if HOST is not None:
+        raise click.ClickException('--exe/--overlay/--cvar stage local files: use --host local')
+    staged = {'exe': False, 'overlays': [], 'cvars': []}
+    if exe:
+        shutil.copy2(exe, CLIENT_DIR / EXE_NAME)
+        staged['exe'] = True
+    for ov in overlays:
+        name = Path(ov).name
+        if not name.upper().startswith('PATCH-ZZ-') or not name.upper().endswith('.MPQ'):
+            raise click.ClickException(f'{name}: an overlay must be named PATCH-ZZ-<ID>.MPQ (it sorts above every letter)')
+        dst = CLIENT_DIR / 'Data' / name
+        if dst.is_symlink():
+            dst.unlink()
+        shutil.copy2(ov, dst)
+        staged['overlays'].append(name)
+    for kv in cvars:
+        key, _, value = kv.partition('=')
+        if not key or not _:
+            raise click.ClickException(f'--cvar {kv}: use NAME=VALUE')
+        _set_cfg(key, value)
+        staged['cvars'].append(key)
+    return staged
+
+
+def _unstage(lock):
+    """Undo a lock's staged test files: overlays deleted, CVar lines removed, live exe restored."""
+    staged = (lock or {}).get('staged')
+    if not staged:
+        return
+    for name in staged.get('overlays', []):
+        f = CLIENT_DIR / 'Data' / name
+        if f.exists() and not f.is_symlink():
+            f.unlink()
+    cfg = CLIENT_DIR / 'WTF/Config.wtf'
+    if staged.get('cvars') and cfg.exists():
+        keys = tuple(f'SET {k} ' for k in staged['cvars'])
+        lines = [l for l in cfg.read_text().splitlines() if not l.startswith(keys)]
+        cfg.write_text('\n'.join(lines) + '\n')
+    if staged.get('exe'):
+        refresh_files()
+
+
 def _take_lock(purpose, force, account=None):
     """The client is shared and single-instance. Refuse to (re)launch over another session's live
     client; a lock whose client is gone is stale and simply taken over."""
@@ -996,6 +1048,8 @@ def _take_lock(purpose, force, account=None):
         raise click.ClickException(f"{account} is already logged in ({', '.join(holders) or 'not by a test client - a player?'}) "
                                    f"- logging in again would kick it. Use another account "
                                    f"(zep client account ZEPTESTGM2 --gm 3) or --force")
+    if lock and lock.get('staged') and HOST is None:
+        _unstage(lock)   # a stale lock's test exe/overlays/CVars must not leak into this run
     _write_lock({'owner': _owner(), 'purpose': purpose, 'account': account,
                  'since': time.strftime('%Y-%m-%d %H:%M:%S')})
     _remember_host()
@@ -1004,6 +1058,9 @@ def _take_lock(purpose, force, account=None):
 def _release_lock(force=False):
     lock = _read_lock()
     if lock and (force or lock.get('owner') == _owner()):
+        if lock.get('staged') and HOST is None:
+            _stop()   # the staged exe is the one running
+            _unstage(lock)
         _drop_lock()
         _forget_host()
         return True
@@ -1282,17 +1339,36 @@ def client_login(enter_world, charselect_wait, username):
 @click.option('--keep-addons', is_flag=True, help='leave TEST_DISABLED_ADDONS (Details! meter) enabled')
 @click.option('--fps-cap', type=int, default=None,
               help='frame cap (default ZEP_CLIENT_MAXFPS, else 20); 0 = uncapped, for performance tests')
-def client_drive(outdir, login_wait, charselect_wait, world_wait, username, char, purpose, force, keep_addons, fps_cap):
+@click.option('--exe', 'test_exe', type=click.Path(exists=True, dir_okay=False), default=None,
+              help='run this WowClient64.exe (a test build); release puts the live one back')
+@click.option('--overlay', 'overlays', multiple=True, type=click.Path(exists=True, dir_okay=False),
+              help='PATCH-ZZ-<ID>.MPQ to load above every patch (repeatable); release deletes it')
+@click.option('--cvar', 'cvars', multiple=True, help='NAME=VALUE written to Config.wtf (repeatable); release removes the line')
+def client_drive(outdir, login_wait, charselect_wait, world_wait, username, char, purpose, force, keep_addons, fps_cap,
+                 test_exe, overlays, cvars):
     """Launch -> login -> character select -> world, a screenshot per stage.
 
     Leaves the client running in-world; `zep client stop` when done, `zep client release` to hand
     it back. Refuses while another session's client is live. Waits are generous: llvmpipe is slow.
+
+    Test builds: --exe, --overlay and --cvar are staged after the lock is taken and recorded in it.
+    `release` (or a session taking over the stale lock) restores the live exe and deletes them.
+    Local host only. Example (I-490):
+        zep client --host local drive OUT -a ZEPI442 --char Portraitchk --exe build/WowClient64.exe \
+            --overlay probe/PATCH-ZZ-I490S.MPQ --cvar portraitStill=1 --purpose "I-490 still portraits"
     """
     _take_lock(purpose, force, username)
     out = Path(outdir)
     out.mkdir(parents=True, exist_ok=True)
     _stop()
     time.sleep(2)
+    if test_exe or overlays or cvars:
+        lock = _read_lock() or {}
+        _unstage(lock)   # an earlier drive of ours in this slot
+        lock['staged'] = _stage(test_exe, overlays, cvars)
+        _write_lock(lock)
+        click.echo(f"slot {SLOT}: staged {'test exe, ' if test_exe else ''}{len(overlays)} overlay(s), "
+                   f"{len(cvars)} CVar(s) - `zep client release` restores live")
     picked = _select_char(username, char, keep_addons)
     click.echo(f'slot {SLOT}: logging in {picked} on {(username or _creds()[0]).upper()}')
     _start(3600, False, wait=120, fps_cap=fps_cap)
