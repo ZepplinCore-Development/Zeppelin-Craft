@@ -1306,6 +1306,9 @@ def sql_changed(ctx, dry_run: bool, continue_on_error: bool):
         if error_count == 0:
             if success_count > 0:
                 click.echo(click.style(f"✓ All {success_count} file(s) executed successfully", fg='green'))
+            # ACF-243: render new/changed custom quests (offline quest log panels; never fails the apply)
+            from lib.quest_render import on_sql_applied
+            on_sql_applied(click.echo)
         else:
             click.echo(click.style(f"Completed: {success_count} succeeded, {error_count} failed", fg='yellow'))
             sys.exit(1)
