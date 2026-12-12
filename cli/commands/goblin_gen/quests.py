@@ -36,7 +36,7 @@ TIER = "base"
 PORTED_FACTIONS = {1133}   # Bilgewater Cartel (reputation_index 105)
 
 RESV_CSV = "/workspace/project/Zeppelin-Craft/Scripts/Item Scripts/Item Reservations.csv"
-F011_LO, F011_HI = 84300, 84799
+# Own item block = ctx.profile.item_lo..item_hi (goblin 84300-84799).
 CUSTOM_FLOOR = 56900  # first custom-reservation id; stock WotLK item ids are below this
 
 ITEM_COLS = (["StartItem"] + ["RewardItem%d" % n for n in range(1, 5)]
@@ -61,6 +61,7 @@ def _load_reservations():
 
 def emit(ctx):
     sfx = ctx.sfx
+    F011_LO, F011_HI = ctx.profile.item_lo, ctx.profile.item_hi
     remap = {int(k): v for k, v in ctx.fixture("item_remap").items()}
     scope = ctx.fixture("item_scope" + sfx)
     QIDS = set(scope["quests"])
@@ -134,7 +135,7 @@ def emit(ctx):
     #   QuestSortID 4707 is the Cata map-1 copy of the Lost Isles zone (map-648 4720 here);
     #   RewardDisplaySpell is a client "Quest Complete" visual the port does not carry;
     #   RewardNextQuest 25267 "Message for Garrosh" is an Orgrimmar quest, out of scope.
-    ZONE_SORT_REMAP = {4707: 4720}
+    ZONE_SORT_REMAP = ctx.profile.quest_sort_remap   # goblin {4707: 4720}
     present_spells = ctx.dbc_spell_ids()
     next_ids = {gi(qt[q], "NextQuestIdChain") for q in qids} - set(QIDS) - {0}
     stock_next = set()

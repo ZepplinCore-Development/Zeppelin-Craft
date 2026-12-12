@@ -261,7 +261,6 @@ def sai_scope(ctx):
 # entry that carries a summoning script. Being wider than sai_scope() is safe here
 # — an extra reference only means an extra template offered to the sweep, and the
 # sweep drops entries the source does not have.
-ZONE_IDS = ("4720", "4737")
 
 
 def presweep_scope(ctx):
@@ -274,12 +273,11 @@ def presweep_scope(ctx):
     cached = getattr(ctx.col, "_spellscope_presweep_scope", None)
     if cached is not None:
         return cached
-    zones = ",".join("'%s'" % z for z in ZONE_IDS)
 
     def sweep(spawn_table, tmpl_table):
         spawned = {_num(r["id"]) for r in ctx.q(
-            "SELECT DISTINCT TRIM(id) AS id FROM %s WHERE TRIM(zone) IN (%s)"
-            % (spawn_table, zones))}
+            "SELECT DISTINCT TRIM(id) AS id FROM %s WHERE %s"
+            % (spawn_table, ctx.zone_where()))}
         # e < 1000000: Neltharion dev/test NPCs use leet/placeholder entries (I-233).
         known = {_num(r["entry"]) for r in ctx.q(
             "SELECT entry FROM %s WHERE entry < 1000000" % tmpl_table)}
@@ -492,8 +490,7 @@ def whitemane_spells(ctx):
     return have, eff
 
 
-SRC_MAP, DST_MAP = 648, 1
-DX, DY = -533.3333, -12800.0   # map648 -> map1 offset (mirrors gameobjects.py)
+# Donor map, target map and offset come from the port profile (ctx.profile).
 
 
 def dest_positions(ctx):
@@ -512,12 +509,13 @@ def dest_positions(ctx):
     if cached is not None:
         return cached
     out = {}
+    P = ctx.profile
     for r in ctx.tdb_q("SELECT ID, EffectIndex, MapID, PositionX, PositionY, "
                        "PositionZ, Orientation FROM spell_target_position"):
         m = _num(r["MapID"])
         x, y = float(r["PositionX"]), float(r["PositionY"])
-        if m == SRC_MAP:
-            m, x, y = DST_MAP, x + DX, y + DY
+        if m in P.src_maps:
+            m, x, y = P.dst_map, x + P.dx, y + P.dy
         out.setdefault(_num(r["ID"]), {})[_num(r["EffectIndex"])] = dict(
             MapID=m, PositionX=x, PositionY=y,
             PositionZ=float(r["PositionZ"]), Orientation=float(r["Orientation"]))
@@ -573,7 +571,15 @@ def foreign_spell_ids(ctx):
     import re
     craft = os.path.dirname(os.path.dirname(os.path.dirname(
         os.path.dirname(os.path.abspath(__file__)))))
-    ours = os.path.join("zep-goblin-start", "dbc", "[AUTO,F-011]_spell.sql")
+    # Our own AUTO file, and the AUTO files of ports that rank AFTER this one
+    # (goblin_gen/_profile.py PORT_ORDER), are not foreign: a later port must
+    # never change an earlier port's output.
+    import importlib.util as _ilu
+    _ps = _ilu.spec_from_file_location("goblin_gen__profile",
+                                       os.path.join(os.path.dirname(os.path.abspath(__file__)), "_profile.py"))
+    _pm = _ilu.module_from_spec(_ps); _ps.loader.exec_module(_pm)
+    ours = tuple(os.path.join(p.zpak, "dbc", "[%s]_spell.sql" % p.auto_tag)
+                 for p in (ctx.profile,) + tuple(_pm.later_ports(_pm.get(ctx.profile.key))))
     single = re.compile(r"DELETE\s+FROM\s+spell\s+WHERE\s+id\s*=\s*(\d+)", re.I)
     inlist = re.compile(r"DELETE\s+FROM\s+spell\s+WHERE\s+id\s+IN\s*\(([\d,\s]+)\)", re.I)
     between = re.compile(r"DELETE\s+FROM\s+spell\s+WHERE\s+id\s+BETWEEN\s+(\d+)\s+AND\s+(\d+)", re.I)

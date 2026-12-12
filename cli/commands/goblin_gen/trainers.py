@@ -20,7 +20,7 @@ def emit(ctx):
     sfx = ctx.sfx
     trainers = sorted(ctx.fixture("trainer_scope" + sfx)["trainers"])
     present = ctx.dbc_spell_ids()
-    base = {"": 6600, "_K": 6700}[sfx]   # per-zone TrainerId block (Lost Isles / Kezan)
+    base = ctx.zcfg.trainer_base   # per-zone TrainerId block (profile)
 
     # I-260: class/first-aid trainers point at STOCK 3.3.5a trainer profiles so
     # goblins get WotLK spell ranks/levels, not the rank-less Cata npc_trainer

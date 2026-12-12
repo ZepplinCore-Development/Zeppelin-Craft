@@ -30,9 +30,8 @@ TABLES = ["npc_text", "gossip_menu", "gossip_menu_option", "conditions",
           "creature_template", "gameobject_template"]
 TIER = "base"
 
-TXT_BASE = 500000
-MENU_BASE = 510000
-GOB_ZONES = ("4720", "4737")   # Lost Isles + Kezan
+# npc_text / gossip_menu blocks (10000 ids each) = ctx.profile.npc_text_base /
+# gossip_menu_base (goblin 500000 / 510000).
 
 # Hand-curated greeting gating (gossip_conditions_derived). Each menu has a
 # before/after greeting pair but no source condition; inferred from the NPC's
@@ -99,7 +98,7 @@ def _entext():
 
 def emit(ctx):
     # Combined file, both zones queried together -> emit once on the "" pass.
-    if ctx.sfx == "_K":
+    if not ctx.is_first:
         return "skipped (combined file emitted on the Lost Isles pass)"
 
     q = ctx.q
@@ -107,13 +106,12 @@ def emit(ctx):
     # throughout. Every string that leaves this domain goes through `en` first.
     et = _entext()
     en = et.EnglishText(ctx)
-    zone_in = ",".join("'%s'" % z for z in GOB_ZONES)
 
     # Goblin NPCs (both zones) and their gossip menus.
     gob = set(_i(r["c"]) for r in
               q("SELECT DISTINCT CAST(TRIM(id) AS SIGNED) AS c FROM creature "
-                "WHERE TRIM(zone) IN (%s)"
-                " AND CAST(TRIM(id) AS SIGNED) < 1000000" % zone_in))  # no dev/leet NPCs (I-233)
+                "WHERE " + ctx.zone_where() +
+                " AND CAST(TRIM(id) AS SIGNED) < 1000000"))  # no dev/leet NPCs (I-233)
     cre_menu = {}
     for r in q("SELECT CAST(TRIM(entry) AS SIGNED) AS e, gossip_menu_id AS gm "
                "FROM creature_template"):
@@ -133,7 +131,7 @@ def emit(ctx):
         202108,  # Mechashark X-Steam Controller: same vestigial 11013 ref
     }
     go_ents = set()
-    for z in ("", "_K"):
+    for z in (zc.sfx for zc in ctx.profile.zones):
         go_ents |= set(ctx.fixture("go_scope" + z)["ents"])
         quests = ctx.fixture("item_scope" + z)["quests"]
         if quests:
@@ -200,6 +198,7 @@ def emit(ctx):
     closure_textids = sorted({t for e, t in gm if t > 0}
                              - set(cre_textids) - set(go_textids))
     textids = cre_textids + go_textids + closure_textids
+    TXT_BASE, MENU_BASE = ctx.profile.npc_text_base, ctx.profile.gossip_menu_base
     menu_remap = {m: MENU_BASE + ix for ix, m in enumerate(menus)}
     text_remap = {t: TXT_BASE + ix for ix, t in enumerate(textids)}
     # stash for later domains (smartai remaps SMART_EVENT_GOSSIP_SELECT menu ids);

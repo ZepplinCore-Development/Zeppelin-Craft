@@ -19,7 +19,6 @@ NAME = "profession_loot"
 TABLES = ["creature_template", "skinning_loot_template", "pickpocketing_loot_template"]
 TIER = "overlay"
 
-_ZONES = ('4720', '4737')
 
 
 def _i(v, d=0):
@@ -54,13 +53,12 @@ def _world_item_entries(item_ids):
 
 def emit(ctx):
     # Combined file over both zones; only emit once (Lost Isles pass).
-    if ctx.sfx != "":
+    if not ctx.is_first:
         return "profession_loot: combined skinning/pickpocket files emitted on the lost-isles pass (skipped)"
 
-    zone_list = ",".join("'%s'" % z for z in _ZONES)
     gob = set(_i(r['e']) for r in ctx.q(
-        "SELECT DISTINCT CAST(TRIM(id) AS SIGNED) AS e FROM creature WHERE TRIM(zone) IN (%s)"
-        " AND CAST(TRIM(id) AS SIGNED) < 1000000" % zone_list))  # no dev/leet NPCs (I-233)
+        "SELECT DISTINCT CAST(TRIM(id) AS SIGNED) AS e FROM creature WHERE " + ctx.zone_where() +
+        " AND CAST(TRIM(id) AS SIGNED) < 1000000"))  # no dev/leet NPCs (I-233)
 
     def valid_items(tbl, idset):
         items = set(_i(r['item']) for r in ctx.q(

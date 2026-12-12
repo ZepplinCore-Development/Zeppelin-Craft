@@ -52,14 +52,13 @@ def _sibling_const(modname, attr):
     spec.loader.exec_module(mod)
     return getattr(mod, attr)
 
-DX, DY = -533.3333, -12800.0                 # map648 -> map1 offset
-ZONE = {"": "4720", "_K": "4737"}            # Lost Isles / Kezan
-GUID_BASE = {"": 11000000, "_K": 12000000}   # per-zone spawn guid block
+# Donor->target offset, zone ids and per-zone guid blocks come from the port
+# profile (ctx.profile / ctx.zcfg, goblin_gen/_profile.py).
 # Rows this generator owns are stamped in `creature`.`Comment`, and the wipe keys on
 # that stamp rather than on the guid block alone. Zone/area/bbox cannot be the
 # discriminator: the rows that MUST survive a gen run (hand [I-xxx] spawns, I-285
 # mining spots, I-286 orbs) sit in the same zone by definition. Ownership is the axis.
-GEN_TAG = "[gen F-011 %s]"
+GEN_TAG = "[gen %s %s]"      # % (feature, zone label)
 # The generator allocates guids from base..base+949999 (generated, then the
 # manual_spawns fixture at +900000). base+950000..+999999 is reserved for hand
 # [I-xxx] spawn files. Guid is the LINKAGE mechanism (creature_addon.guid is a FK,
@@ -293,9 +292,12 @@ AI_NAME_PORTS = {
 
 def emit(ctx):
     sfx = ctx.sfx
-    zone = ZONE[sfx]
-    zone_name = "Kezan" if sfx else "Lost Isles"
-    guid_base = GUID_BASE[sfx]
+    P = ctx.profile
+    DX, DY = P.dx, P.dy
+    zone = str(ctx.zcfg.zone_id)
+    zone_name = ctx.zcfg.label
+    guid_base = ctx.zcfg.guid_base
+    gen_tag = GEN_TAG % (P.feature, zone_name)
 
     # STOCK display/model sets (pristine original_dbc, never the live/edited dbc) so
     # ship-vs-stock classification is deterministic and independent of apply state.
@@ -324,7 +326,8 @@ def emit(ctx):
     tmpl = {int(r["entry"]): r for r in ctx.q("SELECT * FROM creature_template")}
     valid_families = {int(r["id"]) for r in ctx.dbc_query("SELECT id FROM creaturefamily")}
     ents = [int(r["id"]) for r in
-            ctx.q("SELECT DISTINCT TRIM(id) AS id FROM creature WHERE TRIM(zone)=%s", (zone,))]
+            ctx.q("SELECT DISTINCT TRIM(id) AS id FROM creature WHERE TRIM(zone)=%s"
+                  + ctx.map_clause(), (zone,))]
     # e < 1000000: Neltharion donor dev/test NPCs use placeholder/leet entries
     # (1234567 Gnomey, 1337016 XP Rates) — never real Cata content (I-233).
     stock = stock_creature_entries()
@@ -341,7 +344,7 @@ def emit(ctx):
     # once, on the Lost Isles pass, like the zone-independent spells domain; they
     # get template/model rows below but never spawn rows (spawns stay spawn-driven).
     summoned = {}
-    if not sfx:
+    if ctx.is_first:
         summoned = _sibling_const("_summons", "summoned_entries")(ctx)
         for e in sorted(summoned):
             if e not in real_set and e in tmpl and e not in stock:
@@ -531,7 +534,8 @@ def emit(ctx):
         }, tier="base", zone=sfx, owner="creatures")
 
     # ---- spawns ----
-    spawns = ctx.q("SELECT * FROM creature WHERE TRIM(zone)=%s ORDER BY CAST(guid AS UNSIGNED)", (zone,))
+    spawns = ctx.q("SELECT * FROM creature WHERE TRIM(zone)=%s" + ctx.map_clause()
+                   + " ORDER BY CAST(guid AS UNSIGNED)", (zone,))
     spawns = [s for s in spawns if int(s["id"]) in real_set
               or int(s["id"]) in STOCK_COLLIDE or int(s["id"]) in stock_spawned]
 
@@ -549,7 +553,8 @@ def emit(ctx):
         "SELECT c.guid, c.id, c.position_x x, c.position_y y, c.MovementType mt, "
         "c.spawndist wd, a.mount, a.bytes1, a.bytes2, a.emote, a.auras, "
         "a.visibilityDistanceType vdt, a.waypointPathId wp "
-        "FROM creature c LEFT JOIN creature_addon a ON a.guid = c.guid WHERE c.map = 648 "
+        "FROM creature c LEFT JOIN creature_addon a ON a.guid = c.guid WHERE c.map IN (%s) "
+        % ",".join(str(m) for m in P.src_maps) +
         # ORDER BY is load-bearing, not cosmetic: the nearest-neighbour matcher below
         # breaks ties on FIRST-row-wins over a greedy `consumed` set, so an unordered
         # read made two identical gen runs emit different wander_distance/MovementType
@@ -565,7 +570,8 @@ def emit(ctx):
     # emitted rows use visibilityDistanceType 0.
     nel_addons = {int(r["guid"]): r for r in ctx.q(
         "SELECT a.guid, a.mount, a.bytes1, a.bytes2, a.emote, a.auras "
-        "FROM creature_addon a JOIN creature c ON c.guid = a.guid WHERE c.map = 648")}
+        "FROM creature_addon a JOIN creature c ON c.guid = a.guid WHERE c.map IN (%s)"
+        % ",".join(str(m) for m in P.src_maps))}
     tdb_by_id = {}
     for r in tdb_rows:
         tdb_by_id.setdefault(int(r["id"]), []).append(r)
@@ -657,7 +663,6 @@ def emit(ctx):
     # write. Every table keys on the same stamp — no guid predicate anywhere, so a
     # foreign row inside the guid block is no longer collateral.
     # (equipment_id patched by equipment.py)
-    gen_tag = GEN_TAG % zone_name
     ctx.col.ddl("creature_addon", _comment_col_ddl("creature_addon"))
     ctx.col.ddl("waypoint_data", _comment_col_ddl("waypoint_data"))
     ctx.col.delete("creature", "Comment LIKE '%s%%'" % gen_tag)
@@ -771,7 +776,7 @@ def emit(ctx):
         # AC clamps anything over max in SetHealth.
         regen = int(_or((tmpl.get(int(s["id"])) or {}).get("RegenHealth"), 1))
         ctx.col.add("creature", {
-            "guid": g, "id": int(s["id"]), "map": 1, "zoneId": 0, "areaId": 0, "spawnMask": 1,
+            "guid": g, "id": int(s["id"]), "map": P.dst_map, "zoneId": 0, "areaId": 0, "spawnMask": 1,
             "phaseMask": pmask, "equipment_id": 0, "position_x": x, "position_y": y,
             "position_z": z, "orientation": o, "spawntimesecs": st, "wander_distance": wd,
             "currentwaypoint": 0, "curhealth": 1 if regen else int(s["curhealth"] or 0),
@@ -781,7 +786,7 @@ def emit(ctx):
             # pool-party aftermath: dynamicflags 0x20 DEAD + NOT_SELECTABLE|IMMUNE_TO_PC
             "npcflag": int(s["npcflag"] or 0), "unit_flags": int(s["unit_flags"] or 0),
             "dynamicflags": int(s["dynamicflags"] or 0), "ScriptName": "", "VerifiedBuild": 0,
-            "CreateObject": 1, "Comment": GEN_TAG % zone_name,
+            "CreateObject": 1, "Comment": gen_tag,
         }, sort_key=g)
 
     # hand-placed spawns (manual_spawns fixture, I-246): FINAL map-1 coords, explicit
@@ -792,7 +797,7 @@ def emit(ctx):
             "manual spawn guid %d outside reserved block [%d, %d] (base+950000+ is " \
             "for hand [I-xxx] spawn files)" % (mg, guid_base + 900000, guid_base + 949999)
         ctx.col.add("creature", {
-            "guid": mg, "id": int(m["entry"]), "map": 1, "zoneId": 0, "areaId": 0,
+            "guid": mg, "id": int(m["entry"]), "map": P.dst_map, "zoneId": 0, "areaId": 0,
             "spawnMask": 1, "phaseMask": int(m.get("phaseMask", 1)), "equipment_id": 0,
             "position_x": float(m["x"]), "position_y": float(m["y"]),
             "position_z": float(m["z"]), "orientation": float(m["o"]),
@@ -804,7 +809,7 @@ def emit(ctx):
             # fixture prose keeps its detail but must carry the ownership stamp, or
             # the wipe above would leave these five rows behind and the re-insert
             # would collide on the primary key.
-            "Comment": "%s %s" % (GEN_TAG % zone_name,
+            "Comment": "%s %s" % (gen_tag,
                                   str(m.get("comment", "manual spawn"))),
         }, sort_key=mg)
 

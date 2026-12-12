@@ -30,7 +30,7 @@ NAME = "waypoints"
 TABLES = ["waypoints"]
 TIER = "overlay"   # derived scope needs smartai's imported row set
 
-DX, DY = -533.3333, -12800.0   # map648 -> map1 offset (mirrors creatures.py)
+# Offset = ctx.profile.dx / dy (same as creature spawns).
 
 
 def _sibling(modname):
@@ -42,8 +42,9 @@ def _sibling(modname):
 
 
 def emit(ctx):
-    if not ctx.sfx:
+    if not ctx.is_last:
         return "deferred (derived scope needs both zones' templates; emitted on the _K pass)"
+    DX, DY = ctx.profile.dx, ctx.profile.dy
     scope = _sibling("_spellscope")
     wanted = scope.escort_paths(ctx)
     if not wanted:
@@ -71,7 +72,7 @@ def emit(ctx):
                 "position_z": float(r["position_z"]),
                 "orientation": None,
                 "delay": 0,
-                "point_comment": (r["point_comment"] or "").strip() or "F-011 escort path",
+                "point_comment": (r["point_comment"] or "").strip() or "%s escort path" % ctx.profile.feature,
             }, sort_key=(pid, int(r["pointid"])))
             n += 1
 

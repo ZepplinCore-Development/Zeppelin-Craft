@@ -46,7 +46,7 @@ RETIRED = [67917, 71170]
 
 
 def emit(ctx):
-    if ctx.sfx:
+    if not ctx.is_first:
         return "skipped (zone-independent; emitted on Lost Isles pass)"
     ctx.col.delete("spell_script_names",
                    "spell_id IN (%s)" % ",".join(

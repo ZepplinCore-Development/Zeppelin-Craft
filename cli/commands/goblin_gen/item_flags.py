@@ -32,7 +32,7 @@ def emit(ctx):
     # WotLK-valid bits (0x7FFFFFFF drops the Cata sign bit). Covers the full remap
     # (Lost Isles + Kezan + vendor) in one pass on Lost Isles; overlay-wins merge
     # means it lands on Kezan base rows added on the later zone pass.
-    if ctx.sfx:
+    if not ctx.is_first:
         return "skipped (full remap covered on Lost Isles pass)"
     wm = _idb.WhitemaneItems(ctx)
     remap = _idb.full_remap(ctx)

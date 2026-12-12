@@ -19,7 +19,7 @@ raw source provides -- see the emitter notes.
 """
 import struct
 
-RESERVE_BASE = 84300
+# Item ids are allocated from ctx.profile.item_lo (goblin 84300).
 
 # ---------------------------------------------------------------------------
 # Disenchant tiers
@@ -181,7 +181,7 @@ class WhitemaneItems:
 def remap(ctx):
     """missing_items -> reserved 84300+ block (sorted; matches migrate_items snapshot)."""
     missing = sorted(ctx.fixture("missing_items"))
-    return missing, {cata: RESERVE_BASE + i for i, cata in enumerate(missing)}
+    return missing, {cata: ctx.profile.item_lo + i for i, cata in enumerate(missing)}
 
 
 def full_remap(ctx):

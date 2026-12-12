@@ -17,13 +17,11 @@ TABLES = ["item_template"]
 TIER = "overlay"
 
 # cli/commands/goblin_gen/item_spells.py -> zpak dbc dir
-_ZPAK = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(
-    os.path.dirname(os.path.abspath(__file__))))), "zpaks", "zep-goblin-start")
 
 
-def _ported_spells():
+def _ported_spells(ctx):
     """Spell ids newly added by the zpak DBC (leading '-- <id> ' lines of [F-011]_spell.sql)."""
-    path = os.path.join(_ZPAK, "dbc", "[F-011]_spell.sql")
+    path = os.path.join(ctx.zpak_dir, "dbc", "[%s]_spell.sql" % ctx.profile.feature)
     out = set()
     if os.path.exists(path):
         for line in open(path):
@@ -37,10 +35,10 @@ def emit(ctx):
     # Overlay: on-use spell wiring. The fixture is keyed by final id and spans all
     # zones, so it's applied once on the Lost Isles pass (overlay-wins merge lands
     # it on Kezan base rows added on the later zone pass).
-    if ctx.sfx:
+    if not ctx.is_first:
         return "skipped (fixture spans all zones; applied on Lost Isles pass)"
     item_spell = ctx.fixture("item_spell_wm")          # newid -> [[spell, trigger], ...]
-    usable = ctx.dbc_spell_ids() | _ported_spells()    # present in 3.3.5a OR ported by F-011
+    usable = ctx.dbc_spell_ids() | _ported_spells(ctx)    # present in 3.3.5a OR ported by F-011
 
     n = 0
     for newid, pairs in item_spell.items():

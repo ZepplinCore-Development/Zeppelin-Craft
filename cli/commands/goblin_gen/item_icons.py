@@ -40,8 +40,8 @@ _spec.loader.exec_module(_idb)
 NAME = "item_icons"
 TABLES = ["item_template", "itemdisplayinfo"]
 TIER = "overlay"
-IDI_ICON_BASE = 200100     # icon-only rows (items with no worn body model)
-IDI_WORN_BASE = 201000     # full worn-armor rows (geosets + texture components)
+# ItemDisplayInfo blocks = ctx.profile.idi_icon_base (icon-only rows) and
+# idi_worn_base (worn rows: geosets + texture components); goblin 200100 / 201000.
 
 # ItemDisplayInfo column order (3.3.5a and 4.3.4 share this string layout) and which
 # field indices are string offsets (resolved via get_string) when read from a WDBC.
@@ -126,8 +126,7 @@ def _fit_texture_components(ctx):
     if cli_dir not in sys.path:
         sys.path.insert(0, cli_dir)
     from lib.blp_ops import WOTLK_COMPONENT_SIZE, drop_top_mips
-    root = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..",
-                                         "zpaks", "zep-goblin-start", "mpq", "source-assets"))
+    root = os.path.join(ctx.zpak_dir, "mpq", "source-assets")
     fixed = 0
     for dp, _dn, fns in os.walk(root):
         parts = dp.replace("\\", "/").lower().split("/")
@@ -192,7 +191,7 @@ def _worn_row(wr, icon):
 
 
 def emit(ctx):
-    if ctx.sfx:
+    if not ctx.is_first:
         return "skipped (full remap covered on Lost Isles pass)"
     wm = _idb.WhitemaneItems(ctx)
     remap = _idb.full_remap(ctx)                      # cata -> newid (all zones)
@@ -240,7 +239,7 @@ def emit(ctx):
                     row = _worn_row(wr, nm)
                     key = tuple(str(row[c]) for c in _IDI_COLS if c != "id")
                     if key not in worn_ids:
-                        worn_ids[key] = (IDI_WORN_BASE + len(worn_ids), row)
+                        worn_ids[key] = (ctx.profile.idi_worn_base + len(worn_ids), row)
                     wid = worn_ids[key][0]
                     for rel in ship:
                         if rel not in shipped:
@@ -261,7 +260,7 @@ def emit(ctx):
         else:
             k = nm.strip().lower()
             if k not in icon_ids:
-                icon_ids[k] = (IDI_ICON_BASE + len(icon_ids), nm)
+                icon_ids[k] = (ctx.profile.idi_icon_base + len(icon_ids), nm)
             did = icon_ids[k][0]
             minted += 1
         ctx.col.put("item_template", newid, {"displayid": did}, tier="overlay")

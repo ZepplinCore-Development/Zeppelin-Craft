@@ -17,7 +17,6 @@ NAME = "creature_addon"
 TABLES = ["creature_template_addon"]
 TIER = "base"
 
-ZONES = ("4720", "4737")   # Lost Isles + Kezan (one combined file)
 
 # I-277: summon-only NPCs whose addon the spawn-driven sweep above cannot see.
 # Same hole _summons.py documents for templates (I-242 Hot Rod), one table over:
@@ -83,13 +82,13 @@ def _undetectable_invisibility(ctx):
 
 
 def emit(ctx):
-    if ctx.sfx == "_K":
+    if not ctx.is_first:
         return "creature_addon: skipped (single combined file, emitted on the Lost Isles pass)"
 
     gob = {_i(r["id"]) for r in ctx.q(
         "SELECT DISTINCT CAST(TRIM(id) AS SIGNED) AS id FROM creature "
-        "WHERE TRIM(zone) IN ('%s','%s')"
-        " AND CAST(TRIM(id) AS SIGNED) < 1000000" % ZONES)}  # no dev/leet NPCs (I-233)
+        "WHERE " + ctx.zone_where() +
+        " AND CAST(TRIM(id) AS SIGNED) < 1000000")}  # no dev/leet NPCs (I-233)
     import importlib.util as _ilu
     import os as _os
     # I-383: same NOISE filter as creatures.py's spawn sweep. Without it the ELM /

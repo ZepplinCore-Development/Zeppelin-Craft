@@ -14,7 +14,7 @@ NAME = "quest_poi"
 TABLES = ["quest_poi", "quest_poi_points"]
 TIER = "base"
 
-DX, DY = -533.33, -12800.0
+# Offset = ctx.profile.poi_dx / dy (goblin -533.33, -12800.0: rounded X, historical).
 
 # The 3.3.5a client's quest-POI renderer has a fixed 12-point-per-POI buffer; a
 # quest_poi group (QuestID+Idx1) with more than 12 quest_poi_points rows overflows
@@ -56,14 +56,18 @@ def _cap_ring(pts, limit=MAX_POI_POINTS):
 
 
 def emit(ctx):
-    if ctx.sfx:
+    if not ctx.is_first:
         return "skipped (covers both zones; emitted on Lost Isles pass)"
-    scope = ctx.fixture("item_scope")
-    try:
-        sk = ctx.fixture("item_scope_K")
-    except Exception:
-        sk = {"quests": []}
-    qids = sorted(set(scope["quests"]) | set(sk.get("quests", [])))
+    P = ctx.profile
+    DX, DY = P.poi_dx, P.dy
+    qids = set()
+    for zc in P.zones:
+        try:
+            qids |= set(ctx.fixture("item_scope" + zc.sfx).get("quests", []))
+        except Exception:
+            if zc is P.zones[0]:
+                raise
+    qids = sorted(qids)
     qset = set(str(q) for q in qids)
 
     # quest_poi headers
@@ -72,9 +76,9 @@ def emit(ctx):
         if str(r["questId"]).strip() not in qset:
             continue
         mapid = _gi(r["mapid"])
-        ac_map = 1 if mapid == 648 else mapid
+        ac_map = P.dst_map if mapid in P.src_maps else mapid
         poi_rows.append((_gi(r["questId"]), _gi(r["id"]), _gi(r["objIndex"]), ac_map,
-                         _gi(r["WorldMapAreaId"]), _gi(r["FloorId"]), mapid == 648))
+                         _gi(r["WorldMapAreaId"]), _gi(r["FloorId"]), mapid in P.src_maps))
 
     # points (apply the Lost Isles map-648 coord transform per its owning header)
     xf = {(_gi(p[0]), _gi(p[1])): p[6] for p in poi_rows}   # (quest,id)->is648

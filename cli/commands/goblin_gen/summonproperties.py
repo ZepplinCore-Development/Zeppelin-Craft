@@ -58,7 +58,7 @@ def _sibling(modname):
 def emit(ctx):
     # Zone-independent set (like spells) -> emit once, on the last pass, so the
     # derived walk has seen both zones.
-    if ctx.sfx != "_K":
+    if not ctx.is_last:
         return "skipped (emits on the Kezan pass)"
 
     # The scope is derived from the COLLECTED templates (via _spellscope), so a run

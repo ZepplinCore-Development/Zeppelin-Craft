@@ -71,14 +71,28 @@ DBC_NAME = os.getenv("LIVE_DBC_NAME", "dbc")   # the live DBC data db (not the s
 # (not the live/edited db) keeps generation deterministic regardless of applied state.
 STOCK_DBC_NAME = os.getenv("BACKUP_DBC_NAME", "original_dbc")
 _CLI_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ZPAK_DIR = os.path.join(os.path.dirname(_CLI_DIR), "zpaks", "zep-goblin-start")
-FIXTURES_DIR = os.path.join(_CLI_DIR, "data", "goblin", "fixtures")
+
+def _load_profiles():
+    """Load goblin_gen/_profile.py (port profiles: goblin = ACF-011, gilneas = ACF-242)."""
+    import importlib.util
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "goblin_gen", "_profile.py")
+    spec = importlib.util.spec_from_file_location("goblin_gen__profile", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+_PROFILES = _load_profiles()
+# Default port (goblin). Kept as module constants for callers that predate profiles;
+# gen code reads ctx.profile instead.
+ZPAK_DIR = _PROFILES.GOBLIN.zpak_dir
+FIXTURES_DIR = _PROFILES.GOBLIN.fixtures_dir
 
 # Banner stamped onto generated [AUTO,F-011] output (matches the pipeline banner).
 _AUTO_BANNER = (
     "-- ============================================================\n"
     "-- AUTO-GENERATED FILE -- DO NOT EDIT BY HAND.\n"
-    "-- Produced by `zep goblin gen` (F-011 translation layer).\n"
+    "-- Produced by `zep goblin gen` (%s translation layer).\n"
     "-- Any manual edit here is overwritten the next time gen runs.\n"
     "--   * To change this output: edit the gen emitter or a fixture.\n"
     "--   * For a one-off manual fix: add a separate zz_[I-xxx]_*.sql file\n"
@@ -605,20 +619,27 @@ def extract_whitemane(data_dir, out_dir, include_cache):
 # DBC db (target client data), extracted Whitemane DBCs, and committed fixtures.
 # Emits [AUTO,F-011]-tagged SQL/DBC into the zpak. Each domain is a _gen_* fn.
 # --------------------------------------------------------------------------
-def _zpak_write(rel_name, body):
-    path = os.path.join(ZPAK_DIR, rel_name)
+def _zpak_write(rel_name, body, profile=None):
+    profile = profile or _PROFILES.GOBLIN
+    path = os.path.join(profile.zpak_dir, rel_name)
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8") as f:
-        f.write(_AUTO_BANNER + body)
+        f.write((_AUTO_BANNER % profile.feature) + body)
     return path
 
 
 class _GenCtx:
-    def __init__(self, sfx, col=None):
+    def __init__(self, sfx, col=None, profile=None):
         import mysql.connector
-        self.sfx = sfx                       # "" (Lost Isles) or "_K" (Kezan)
+        self.profile = profile or _PROFILES.GOBLIN   # the port (zones, maps, id blocks, zpak)
+        self.zcfg = self.profile.zone(sfx)   # the zone of this pass
+        self.sfx = sfx                       # pass suffix: goblin "" (Lost Isles) / "_K" (Kezan)
         self.zone = sfx                      # alias used by collector-aware domains
         self.col = col                       # shared cross-zone Collector (or None pre-migration)
+        sfxs = [z.sfx for z in self.profile.zones]
+        self.is_first = sfx == sfxs[0]       # single-file emitters run here
+        self.is_last = sfx == sfxs[-1]       # domains needing every zone collected run here
+        self.zpak_dir = self.profile.zpak_dir
         self.nel = mysql.connector.connect(
             host=DB_HOST, port=DB_PORT, user=DB_ROOT_USER, password=DB_ROOT_PASS,
             database=NELTHARION_DB, autocommit=False)
@@ -657,7 +678,24 @@ class _GenCtx:
 
     def fixture(self, name):
         import json
-        return json.load(open(os.path.join(FIXTURES_DIR, name + ".json")))
+        return json.load(open(os.path.join(self.profile.fixtures_dir, name + ".json")))
+
+    def map_clause(self, col="map"):
+        """SQL fragment limiting a donor spawn sweep to the port's spawn maps
+        (" AND TRIM(map) IN (654,655)"), or "" when the port accepts any map."""
+        maps = self.profile.spawn_maps
+        if not maps:
+            return ""
+        return " AND TRIM(%s) IN (%s)" % (col, ",".join("'%d'" % m for m in maps))
+
+    def zone_where(self, col="zone"):
+        """`TRIM(zone) IN ('4720','4737')` over every zone of the port, plus the
+        port's spawn-map filter. For combined (all-zone) donor spawn sweeps."""
+        zones = ",".join("'%d'" % z for z in self.profile.zone_ids)
+        return "TRIM(%s) IN (%s)" % (col, zones) + self.map_clause()
+
+    def has_fixture(self, name):
+        return os.path.exists(os.path.join(self.profile.fixtures_dir, name + ".json"))
 
     def dbc_query(self, sql, params=None, db=None):
         """Query the live 3.3.5a DBC database (target client data), or `db` if given."""
@@ -690,7 +728,7 @@ class _GenCtx:
         displays whose texture files this step now closes the loop on)."""
         rel = rel.replace("\\", "/").strip("/")
         key = rel.lower()
-        assets_root = os.path.join(ZPAK_DIR, "mpq", "source-assets")
+        assets_root = os.path.join(self.zpak_dir, "mpq", "source-assets")
         if self._zpak_assets is None:
             idx = set()
             for dp, _dn, fns in os.walk(assets_root):
@@ -743,7 +781,7 @@ class _GenCtx:
         return str(v)
 
     def write(self, rel_name, body):
-        return _zpak_write(rel_name, body)
+        return _zpak_write(rel_name, body, self.profile)
 
     def close(self):
         try: self.nel.close()
@@ -834,15 +872,39 @@ def _contributor_closure(requested):
 
 @goblin.command("gen")
 @click.argument("domains", nargs=-1)
-@click.option("--zone", type=click.Choice(["lost-isles", "kezan", "both"]), default="both",
-              show_default=True, help="Which zone(s) to emit.")
-def gen(domains, zone):
-    """Translate Neltharion + Whitemane -> [AUTO,F-011] SQL/DBC (per domain).
+@click.option("--port", "port", type=click.Choice(sorted(_PROFILES.PROFILES)), default="goblin",
+              show_default=True,
+              help="Which port to generate: goblin (ACF-011 Kezan/Lost Isles) or "
+                   "gilneas (ACF-242 worgen start). Profiles live in goblin_gen/_profile.py.")
+@click.option("--zone", default="all", show_default=True,
+              help="Zone pass(es) to emit: a zone key of the port (goblin: lost-isles, "
+                   "kezan; gilneas: gilneas-city, gilneas), 'all', or 'both' (= all).")
+def gen(domains, port, zone):
+    """Translate Neltharion + Whitemane -> [AUTO,<feature>] SQL/DBC (per domain).
 
-    DOMAINS: one or more emitter names (default: all discovered domains in
-    goblin_gen/). Run `zep goblin gen <bad>` to see the available list.
+    DOMAINS: one or more emitter names (default: every domain the port enables).
+    Run `zep goblin gen <bad>` to see the available list.
+
+    \b
+    Each port is a profile (goblin_gen/_profile.py): donor map + offset onto our
+    map, zones in pass order, zpak, fixtures dir, file tag and its id blocks.
+    Domains that need every zone collected run on the LAST zone pass, so a
+    partial --zone run is only valid for per-zone domains.
+
+    \b
+    Examples:
+      zep goblin gen                          # goblin port, all domains, both zones
+      zep goblin gen --port gilneas creatures quests
     """
-    requested = list(domains) if domains else list(_GEN_DOMAINS)
+    profile = _PROFILES.get(port)
+    enabled = [d for d in _GEN_DOMAINS if profile.domains is None or d in profile.domains]
+    if domains:
+        off = [d for d in domains if d in _GEN_DOMAINS and d not in enabled]
+        if off:
+            raise click.ClickException(
+                f"Domain(s) not enabled for port {port}: {', '.join(off)}. "
+                f"Enabled: {', '.join(enabled)}.")
+    requested = list(domains) if domains else list(enabled)
     unknown = [d for d in requested if d not in _GEN_DOMAINS]
     if unknown:
         raise click.ClickException(
@@ -852,23 +914,30 @@ def gen(domains, zone):
     # per-table files (a lone overlay would otherwise clobber a table's file with
     # a base-less version), then keep discovery order.
     closure = _contributor_closure(requested)
-    todo = [d for d in _GEN_DOMAINS if d in closure]
+    todo = [d for d in enabled if d in closure]
     if set(todo) != set(requested):
         pulled = sorted(set(todo) - set(requested))
         if pulled:
             click.echo(f"(+ pulled in co-table domains: {', '.join(pulled)})")
-    sfxs = {"lost-isles": [""], "kezan": ["_K"], "both": ["", "_K"]}[zone]
+    zkeys = {z.key: z.sfx for z in profile.zones}
+    if zone in ("all", "both"):
+        sfxs = [z.sfx for z in profile.zones]
+    elif zone in zkeys:
+        sfxs = [zkeys[zone]]
+    else:
+        raise click.ClickException(f"Unknown zone {zone!r} for port {port}; have: "
+                                   f"{', '.join(zkeys)}, all.")
 
     # Two-wave execution: all base-tier domains, then all overlay-tier domains,
     # so overlays may read already-collected base rows (col.get / col.pks).
     base_domains = [d for d in todo if _domain_tier(d) == "base"]
     overlay_domains = [d for d in todo if _domain_tier(d) == "overlay"]
 
-    col = _load_collector().Collector()
+    col = _load_collector().Collector(profile)
     failed = []
     for sfx in sfxs:
-        label = "Kezan" if sfx == "_K" else "Lost Isles"
-        ctx = _GenCtx(sfx, col)
+        label = profile.zone(sfx).label
+        ctx = _GenCtx(sfx, col, profile)
         try:
             for d in base_domains + overlay_domains:
                 try:
@@ -881,7 +950,7 @@ def gen(domains, zone):
 
     # Single flush after both zone passes: one file per touched table.
     try:
-        written = col.flush(_zpak_write)
+        written = col.flush(lambda rel, body: _zpak_write(rel, body, profile))
         if written:
             click.echo(f"\nCollector flushed {len(written)} per-table file(s):")
             for rel in written:
@@ -894,4 +963,4 @@ def gen(domains, zone):
         click.echo(f"\n{len(failed)} domain run(s) failed:")
         for lbl, d, e in failed:
             click.echo(f"  [{lbl}] {d}: {e}")
-    click.echo("\nDone. Review the emitted zz_[AUTO,F-011]_* files.")
+    click.echo(f"\nDone. Review the emitted zz_[{profile.auto_tag}]_* files.")

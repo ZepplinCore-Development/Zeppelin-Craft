@@ -28,7 +28,6 @@ NAME = "immunities_movement"
 TABLES = ["creature_template", "creature_immunities", "creature_template_movement"]
 TIER = "overlay"
 
-ZONES = ("4720", "4737")   # Lost Isles + Kezan (one combined file)
 
 
 def _sibling(modname):
@@ -48,13 +47,13 @@ def _i(v, d=0):
 
 
 def emit(ctx):
-    if ctx.sfx == "_K":
+    if not ctx.is_first:
         return "immunities_movement: skipped (single combined files, emitted on the Lost Isles pass)"
 
     gob = {_i(r["id"]) for r in ctx.q(
         "SELECT DISTINCT CAST(TRIM(id) AS SIGNED) AS id FROM creature "
-        "WHERE TRIM(zone) IN ('%s','%s')"
-        " AND CAST(TRIM(id) AS SIGNED) < 1000000" % ZONES)}  # no dev/leet NPCs (I-233)
+        "WHERE " + ctx.zone_where() +
+        " AND CAST(TRIM(id) AS SIGNED) < 1000000")}  # no dev/leet NPCs (I-233)
     # I-383: creatures.py drops NOISE-named spawns (bunnies, stalkers) — so must we, or
     # their movement rows ship for templates that do not exist.
     _cr = _sibling("creatures")
@@ -85,13 +84,13 @@ def emit(ctx):
             dummies.append((e, _i(r["unit_flags"])))
 
     # --- creature_immunities (one row per distinct mask, ID block 91100+) ---
-    base = 91100
+    base = ctx.profile.immunity_base
     for idx, (mask, ents) in enumerate(sorted(imm.items())):
         iid = base + idx
         ctx.col.put("creature_immunities", iid, {
             "ID": iid, "SchoolMask": 0, "DispelTypeMask": 0, "MechanicsMask": mask,
             "Effects": 0, "Auras": 0, "ImmuneAoE": 0, "ImmuneChain": 0,
-            "Comment": "F-011 goblin boss immunities 0x%X" % mask,
+            "Comment": ctx.profile.immunity_comment % mask,
         }, tier="base", owner="immunities_movement")
         # fold creature_template.CreatureImmunitiesId into the collector INSERT (was clobbered)
         for e in sorted(ents):

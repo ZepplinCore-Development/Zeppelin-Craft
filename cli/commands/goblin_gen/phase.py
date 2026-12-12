@@ -27,7 +27,7 @@ NAME = "phase"
 TABLES = ["phase_definitions", "conditions"]
 TIER = "base"
 
-ZONES = (4720, 4737)
+# Zones come from the port profile (ctx.profile.zone_ids).
 
 # world.zip dump path (same resolution as `zep goblin extract-neltharion`).
 _TOOLS = "/workspace/project/Zeppelin-Tools"
@@ -127,7 +127,7 @@ def _parse_values(s):
     return rows
 
 
-def _load_phase_definitions():
+def _load_phase_definitions(zones):
     """(zoneId, entry, phaseMask, originmap, terrainswapmap, flags, comment), dump order."""
     if not os.path.exists(_DEFAULT_WORLD_ZIP):
         raise RuntimeError("Neltharion world dump not found: %s "
@@ -145,7 +145,7 @@ def _load_phase_definitions():
                 if len(r) != len(cols):
                     continue
                 z = int(r[idx["zoneId"]])
-                if z not in ZONES:
+                if z not in zones:
                     continue
                 out.append((z, int(r[idx["entry"]]), int(r[idx["phaseMask"]]),
                             int(r[idx["originmap"]]), int(r[idx["terrainswapmap"]]),
@@ -156,10 +156,11 @@ def _load_phase_definitions():
 
 
 def emit(ctx):
-    if ctx.sfx:                       # single non-SFX file; emit on the Lost Isles pass only
+    if not ctx.is_first:                       # single non-SFX file; emit on the Lost Isles pass only
         return "skipped (emitted on Lost Isles pass)"
 
-    defs = _load_phase_definitions()
+    ZONES = ctx.profile.zone_ids
+    defs = _load_phase_definitions(ZONES)
 
     def gi(v, d=0):
         try:
@@ -212,5 +213,6 @@ def emit(ctx):
             "ConditionValue3": cv3, "NegativeCondition": neg,
             "ErrorType": 0, "ErrorTextId": 0, "ScriptName": "", "Comment": "F-194 phase",
         })
-    return "phase_definitions=%d (%d LI, %d Kezan) conditions=%d" % (
-        len(defs), sum(1 for d in defs if d[0] == 4720), sum(1 for d in defs if d[0] == 4737), len(conds))
+    per_zone = ", ".join("%d %s" % (sum(1 for d in defs if d[0] == zc.zone_id), zc.label)
+                         for zc in ctx.profile.zones)
+    return "phase_definitions=%d (%s) conditions=%d" % (len(defs), per_zone, len(conds))

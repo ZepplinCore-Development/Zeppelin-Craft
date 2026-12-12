@@ -23,7 +23,6 @@ NAME = "spellclick"
 TABLES = ["npc_spellclick_spells", "conditions"]
 TIER = "base"
 
-ZONE = {"": "4720", "_K": "4737"}   # Lost Isles / Kezan (matches creatures.py)
 
 
 def _sibling(modname):
@@ -100,7 +99,7 @@ def _fix_clicker_selfcast(ctx, clicks):
 
 def emit(ctx):
     sfx = ctx.sfx
-    zone = ZONE[sfx]
+    zone = str(ctx.zcfg.zone_id)
     # live DBC (catches [I-xxx] clones like 66306) UNION the ported Cata spell set
     # — a spell generated this very run isn't applied to live yet, and its click
     # row must not silently drop on a fresh regen (I-242: 34840/66392).
@@ -110,9 +109,9 @@ def emit(ctx):
     present = ctx.dbc_spell_ids() | _sibling("_spellscope").ported(ctx)
 
     zone_ids = {int(r["id"]) for r in
-                ctx.q("SELECT DISTINCT TRIM(id) AS id FROM creature WHERE TRIM(zone)=%s"
+                ctx.q("SELECT DISTINCT TRIM(id) AS id FROM creature WHERE TRIM(zone)=%s" + ctx.map_clause() +
                       " AND CAST(TRIM(id) AS SIGNED) < 1000000", (zone,))}  # no dev/leet NPCs (I-233)
-    if not sfx:
+    if ctx.is_first:
         # Summon-only creatures (I-242 Hot Rod 34840) have no spawn row but still
         # carry spellclicks (e.g. 66392 ride-vehicle); once per run, like creatures.py.
         zone_ids |= set(_sibling("_summons").summoned_entries(ctx))

@@ -51,7 +51,7 @@ READS = ['item_template']
 TIER = "overlay"
 
 CUSTOM_FLOOR = 56900      # first custom-reservation id; stock WotLK ids are below
-F011_LO, F011_HI = 84300, 84799
+# Own item block = ctx.profile.item_lo..item_hi (goblin 84300-84799).
 MAX_QUEST_ITEMS = 6       # SMSG_CREATURE_QUERY_RESPONSE packs exactly six slots
 DERIVED_MIN_CHANCE = 50.0
 
@@ -79,7 +79,7 @@ def _required_items(ctx, remap):
     if cached is not None:
         return cached
     qids = set()
-    for sfx in ("", "_K"):
+    for sfx in (z.sfx for z in ctx.profile.zones):
         try:
             qids |= {int(q) for q in ctx.fixture("item_scope" + sfx)["quests"]}
         except (FileNotFoundError, KeyError):
@@ -102,6 +102,7 @@ def _required_items(ctx, remap):
 
 
 def emit(ctx):
+    F011_LO, F011_HI = ctx.profile.item_lo, ctx.profile.item_hi
     remap = {int(k): v for k, v in ctx.fixture("item_remap").items()}
     our_items = set(ctx.col.pks("item_template"))
     req = _required_items(ctx, remap)

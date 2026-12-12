@@ -134,7 +134,7 @@ CUSTOM_BLOCK = 90000
 # Attach ids are referenced by NOTHING, so they are ours to allocate rather than
 # carry over (Cata 4151/4152/8349 are live stock rows here). Whole-block DELETE
 # + re-INSERT, so a shrinking scope cannot leave orphans behind.
-ATTACH_BLOCK = (90001, 90999)
+# Attach block = ctx.profile.attach_block (goblin 90001-90999).
 
 
 def _f(u):
@@ -207,9 +207,10 @@ class _Resolver:
 
 
 def emit(ctx):
+    ATTACH_BLOCK = ctx.profile.attach_block
     # Zone-independent set (like spells/summonproperties) -> emit once, on the
     # last pass, so the derived scope has seen both zones.
-    if ctx.sfx != "_K":
+    if not ctx.is_last:
         return "skipped (emits on the Kezan pass)"
 
     # Scope is derived from the COLLECTED spell rows. A run that skipped spells.py

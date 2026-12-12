@@ -49,7 +49,7 @@ DI_COLS = ["id", "model_id", "sound_id", "extended_display_info_id", "creature_m
 
 
 def emit(ctx):
-    if ctx.sfx == "_K":
+    if not ctx.is_first:
         return "skipped (zone-independent; emitted on Lost Isles pass)"
 
     # ---- DBC: model + display (owned rows) ----

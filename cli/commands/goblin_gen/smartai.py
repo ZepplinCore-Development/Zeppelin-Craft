@@ -100,7 +100,7 @@ _tal_refs = _SCOPE.tal_refs
 
 
 def emit(ctx):
-    if not ctx.sfx:
+    if not ctx.is_last:
         return "deferred (derived scope needs both zones' templates; emitted on the _K pass)"
     if not getattr(ctx.col, "gossip_menu_remap", None):
         raise RuntimeError("gossip menu remap not collected — smartai needs a full "
@@ -458,7 +458,7 @@ def emit(ctx):
                     "id": max((_num(r["id"]) for r in rws), default=-1) + 1,
                     "event_type": 8, "event_chance": 100, "event_param1": spell,
                     "action_type": 33, "action_param1": cred, "target_type": 7,
-                    "comment": "F-011 - On Spell Hit %d - Quest %d Credit %d "
+                    "comment": ctx.profile.feature + " - On Spell Hit %d - Quest %d Credit %d "
                                "(RequiredSpellCast port, I-247)" % (spell, qid, cred),
                 })
                 rws.append(row)

@@ -253,16 +253,12 @@ DATA_OVERRIDE = {
     # against the client DBC. Left alone rather than reworked on inference.
 }
 
-# map648 (Cata Lost Isles/Kezan) -> map1 (Kalimdor) coordinate offset.
-DX, DY = -533.3333, -12800.0
-
-# Per-zone source zone id + emitted guid block base.
-_ZONE = {"": "4720", "_K": "4737"}
-_GUID = {"": 6000000, "_K": 6500000}
+# Donor->target offset, zone ids and per-zone GO guid blocks come from the port
+# profile (ctx.profile / ctx.zcfg, goblin_gen/_profile.py).
 # Ownership stamp written into `gameobject`.`Comment`; the wipe keys on it rather than
 # on the guid block alone, so hand [I-xxx] GO files in the same zone survive a gen run.
 # See creatures.py for why zone/area/bbox cannot serve as the discriminator.
-_GEN_TAG = "[gen F-011 %s]"
+_GEN_TAG = "[gen %s %s]"      # % (feature, zone label)
 # The generator allocates base..base+449999; base+450000..+499999 is the hand band
 # (F-199 / F-202 / I-286 nodes at 6950000+). That split is a guid ALLOCATION
 # convention only — the wipe keys on the ownership stamp, not on the band.
@@ -358,9 +354,12 @@ def _template_cols(e, t, focus_ids=None):
 
 def emit(ctx):
     sfx = ctx.sfx
-    zone = _ZONE[sfx]
-    zone_name = "Kezan" if sfx else "Lost Isles"
-    guid_base = _GUID[sfx]
+    P = ctx.profile
+    DX, DY = P.dx, P.dy
+    zone = str(ctx.zcfg.zone_id)
+    zone_name = ctx.zcfg.label
+    guid_base = ctx.zcfg.go_guid_base
+    gen_tag = _GEN_TAG % (P.feature, zone_name)
     disp_paths = {int(k): v for k, v in ctx.fixture("go_disp_paths" + sfx).items()}
     remap = {int(k): v for k, v in ctx.fixture("item_remap").items()}
     scope = ctx.fixture("go_scope" + sfx)
@@ -385,7 +384,8 @@ def emit(ctx):
     # current count are always cleared; kajamite's chunk guids live inside the Kezan
     # block and re-insert from the same collected file. The guid clause is the
     # migration path for rows written before the stamp existed. ----
-    spawns = ctx.q("SELECT * FROM gameobject WHERE TRIM(zone)=%s ORDER BY CAST(guid AS UNSIGNED)", (zone,))
+    spawns = ctx.q("SELECT * FROM gameobject WHERE TRIM(zone)=%s" + ctx.map_clause()
+                   + " ORDER BY CAST(guid AS UNSIGNED)", (zone,))
 
     # ---- rotation overlay (I-359) -------------------------------------------
     # Neltharion ships `rotation0..3` = 0,0,0,1 for 9420 of its gameobject rows.
@@ -408,7 +408,8 @@ def emit(ctx):
     # would also render correctly, but logs an sql.sql error per row per startup.
     tdb_rot = {}
     for r in ctx.tdb_q("SELECT id, position_x, position_y, rotation0, rotation1, "
-                       "rotation2, rotation3 FROM gameobject WHERE map = 648"):
+                       "rotation2, rotation3 FROM gameobject WHERE map IN (%s)"
+                       % ",".join(str(m) for m in P.src_maps)):
         tdb_rot.setdefault(int(r["id"]), []).append(r)
 
     def _rotation(src):
@@ -437,7 +438,7 @@ def emit(ctx):
 
     scope_set = set(scope["ents"]) | STOCK_GO
     spawns = [s for s in spawns if int(s["id"]) in gt and int(s["id"]) in scope_set]
-    ctx.col.delete("gameobject", "Comment LIKE '%s%%'" % (_GEN_TAG % zone_name))
+    ctx.col.delete("gameobject", "Comment LIKE '%s%%'" % gen_tag)
     g = guid_base
     for s in spawns:
         g += 1
@@ -446,7 +447,7 @@ def emit(ctx):
         pmask = _gi(s, "phaseMask", 1) or 1   # F-194 preserve Cata phaseMask
         rot = _rotation(s)                    # I-359
         ctx.col.add("gameobject", {
-            "guid": g, "id": int(s["id"]), "map": 1, "zoneId": 0, "areaId": 0,
+            "guid": g, "id": int(s["id"]), "map": P.dst_map, "zoneId": 0, "areaId": 0,
             "spawnMask": 1, "phaseMask": pmask,
             "position_x": x, "position_y": y, "position_z": float(s["position_z"]),
             "orientation": float(s["orientation"]),
@@ -455,7 +456,7 @@ def emit(ctx):
             "spawntimesecs": _gi(s, "spawntimesecs", 300),
             "animprogress": _gi(s, "animprogress", 255), "state": _gi(s, "state"),
             "ScriptName": "", "VerifiedBuild": 0,
-            "Comment": _GEN_TAG % zone_name,
+            "Comment": gen_tag,
         }, sort_key=g)
 
     # ---- 03 gameobject_loot_template (chest GOs, remap custom items) ----

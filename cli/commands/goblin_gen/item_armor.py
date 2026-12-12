@@ -18,7 +18,7 @@ NAME = "item_armor"
 TABLES = ["item_template"]
 TIER = "overlay"
 
-CUSTOM_LO, CUSTOM_HI = 84300, 84799
+# Own item block = ctx.profile.item_lo..item_hi (goblin 84300-84799).
 ARMOR_SLOTS = "(1,3,5,6,7,8,9,10,14,16,20)"  # head/shoulder/chest/waist/legs/feet/wrist/hands/shield/back/robe
 ARMOR_SUBCLASSES = "(1,2,3,4,6)"        # cloth/leather/mail/plate/shield
 _ARMOR_SLOT_SET = {1, 3, 5, 6, 7, 8, 9, 10, 14, 16, 20}
@@ -57,7 +57,7 @@ def emit(ctx):
         "WHERE class=4 AND armor>0 AND entry NOT BETWEEN %d AND %d "
         "AND subclass IN %s AND InventoryType IN %s "
         "GROUP BY subclass,InventoryType,ItemLevel"
-        % (CUSTOM_LO, CUSTOM_HI, ARMOR_SUBCLASSES, ARMOR_SLOTS))
+        % (ctx.profile.item_lo, ctx.profile.item_hi, ARMOR_SUBCLASSES, ARMOR_SLOTS))
     lookup = {}
     for sc, it, ilvl, arm in stock:
         lookup.setdefault((int(sc), int(it)), {})[int(ilvl)] = int(float(arm))
@@ -72,4 +72,4 @@ def emit(ctx):
         ctx.col.put("item_template", entry, {"armor": table[near]}, tier="overlay")
         applied += 1
     return "armor=%d no-analog=%d (%s)" % (
-        applied, missing, "Kezan" if ctx.sfx else "Lost Isles")
+        applied, missing, ctx.zcfg.label)

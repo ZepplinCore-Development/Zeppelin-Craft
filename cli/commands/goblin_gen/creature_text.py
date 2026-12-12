@@ -26,7 +26,6 @@ NAME = "creature_text"
 TABLES = ["creature_text", "soundentries"]
 TIER = "base"
 
-ZONES = ("4720", "4737")   # Lost Isles + Kezan (one combined file)
 
 # 3.3.5a SoundEntries.dbc field order = Cata 4.3.4 fields 0..29 (Cata appends 5).
 SOUND_FIELDS = (["id", "sound_type", "name"]
@@ -95,13 +94,13 @@ def _port_sounds(ctx, wanted):
 
 
 def emit(ctx):
-    if ctx.sfx == "_K":
+    if not ctx.is_first:
         return "creature_text: skipped (single combined file, emitted on the Lost Isles pass)"
 
     gob = sorted({_i(r["id"]) for r in ctx.q(
         "SELECT DISTINCT CAST(TRIM(id) AS SIGNED) AS id FROM creature "
-        "WHERE TRIM(zone) IN ('%s','%s')"
-        " AND CAST(TRIM(id) AS SIGNED) < 1000000" % ZONES)})  # no dev/leet NPCs (I-233)
+        "WHERE " + ctx.zone_where() +
+        " AND CAST(TRIM(id) AS SIGNED) < 1000000")})  # no dev/leet NPCs (I-233)
     # Summon-only creatures have no spawn row -> invisible to the sweep (I-288).
     # Plus the summons the closure cannot derive (GO data-field spells, I-277) —
     # 34748 Goblin Survivor's actionlist 3474800 TALKs group 0 (I-383).

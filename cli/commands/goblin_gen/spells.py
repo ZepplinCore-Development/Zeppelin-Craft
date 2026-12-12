@@ -321,7 +321,7 @@ def _rd(path):
 
 
 def emit(ctx):
-    if not ctx.sfx:
+    if not ctx.is_last:
         return "deferred (derived scope needs both zones' templates; emitted on the _K pass)"
     scope = _scope()
     port_map, dropped_effects, rejected = scope.analyse(ctx)

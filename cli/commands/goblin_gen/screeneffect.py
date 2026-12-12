@@ -52,7 +52,7 @@ def _sibling(modname):
 
 
 def emit(ctx):
-    if ctx.sfx != "_K":
+    if not ctx.is_last:
         return "skipped (emits on the Kezan pass)"
 
     # Same partial-run guard as summonproperties: the scope comes from the

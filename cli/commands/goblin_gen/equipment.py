@@ -22,7 +22,6 @@ NAME = "equipment"
 TABLES = ["creature", "creature_equip_template"]
 TIER = "overlay"
 
-ZONES = ("4720", "4737")   # Lost Isles + Kezan (one combined file)
 _REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(
     os.path.dirname(os.path.abspath(__file__)))))
 
@@ -69,13 +68,13 @@ def _item_template_present(item_ids):
 
 
 def emit(ctx):
-    if ctx.sfx == "_K":
+    if not ctx.is_first:
         return "equipment: skipped (single combined file, emitted on the Lost Isles pass)"
 
     gob = {_i(r["id"]) for r in ctx.q(
         "SELECT DISTINCT CAST(TRIM(id) AS SIGNED) AS id FROM creature "
-        "WHERE TRIM(zone) IN ('%s','%s')"
-        " AND CAST(TRIM(id) AS SIGNED) < 1000000" % ZONES)}  # no dev/leet NPCs (I-233)
+        "WHERE " + ctx.zone_where() +
+        " AND CAST(TRIM(id) AS SIGNED) < 1000000")}  # no dev/leet NPCs (I-233)
     # Summon-only creatures have no spawn row -> invisible to the sweep (I-290).
     # 35813 Frightened Miner's source equip set is item 1910 "Monster - Item, Pick";
     # without it he mines bare-handed. Spawn-driven scoping dropped the whole set,

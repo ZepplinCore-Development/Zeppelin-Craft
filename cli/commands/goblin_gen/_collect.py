@@ -181,7 +181,8 @@ class _RowA:
 class Collector:
     Raw = Raw   # so domains can wrap pre-rendered literals via ctx.col.Raw(...)
 
-    def __init__(self):
+    def __init__(self, profile=None):
+        self.profile = profile          # port profile (tag + feature for file names)
         self._a = {}      # table -> {pk -> _RowA}
         self._b = {}      # table -> {"deletes": [where], "rows": [(sortkey, cols)], "patches": []}
         self._ddl = {}    # table -> [create_sql]
@@ -340,7 +341,8 @@ class Collector:
         return "\n".join(out) + "\n"
 
     def _dest(self, table, cfg):
-        tag = cfg.get("tag", "AUTO,F-011")
+        feature = self.profile.feature if self.profile else "F-011"
+        tag = cfg.get("tag", "AUTO," + feature)
         if cfg["dest"] == "dbc":
             return "dbc/[%s]_%s.sql" % (tag, table)
         return "sql/zz_[%s]_%02d_%s.sql" % (tag, cfg["order"], table)
@@ -358,7 +360,8 @@ class Collector:
                 parts.append(self._render_a(table, cfg))
             else:
                 parts.append(self._render_b(table))
-            body = ("-- F-011 %s (one file per table; rows carry final state)\n\n" % table) + "\n".join(parts)
+            feature = self.profile.feature if self.profile else "F-011"
+            body = ("-- %s %s (one file per table; rows carry final state)\n\n" % (feature, table)) + "\n".join(parts)
             rel = self._dest(table, cfg)
             write(rel, body)
             written.append(rel)

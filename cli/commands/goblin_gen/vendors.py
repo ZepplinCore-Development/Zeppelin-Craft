@@ -149,7 +149,7 @@ def emit(ctx):
     new_items = _fixture_opt(ctx, "vendor_new_items" + sfx)
     if new_items is None:                       # no zone-specific list -> shared fixture
         new_items = _fixture_opt(ctx, "vendor_new_items") or []
-    nextid = (max(remap.values()) + 1) if remap else 84300
+    nextid = (max(remap.values()) + 1) if remap else ctx.profile.item_lo
     for cata in sorted(new_items):
         if cata not in remap:
             remap[cata] = nextid

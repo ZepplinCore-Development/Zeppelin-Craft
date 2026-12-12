@@ -40,7 +40,7 @@ STRF = {1, 2, 3, 4, 5, 6, 15, 16, 17, 18, 19, 20, 21, 22}   # string field indic
 
 
 def emit(ctx):
-    if ctx.sfx != "_K":
+    if not ctx.is_last:
         return "deferred (emits on the final pass, after both zones' extras are collected)"
 
     # Belt-and-braces on top of the READS declaration: npc_appearance always collects

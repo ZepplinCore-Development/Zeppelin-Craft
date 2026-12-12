@@ -18,7 +18,6 @@ _spec.loader.exec_module(_idb)
 NAME = "items"
 TABLES = ["item_template"]
 TIER = "base"
-RESERVE_BASE = 84300
 
 _CLI_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 if _CLI_DIR not in sys.path:
@@ -147,4 +146,4 @@ def emit(ctx):
         ctx.col.put("item_template", newid, cols, tier="base", zone=ctx.sfx,
                     owner="items", note="Cata %d -> %d  (%s)" % (cata, newid, cols["name"]))
     return "items=%d (wago ItemSparse 4.4.2, %s)" % (
-        len(rows_out), "Kezan" if ctx.sfx else "Lost Isles")
+        len(rows_out), ctx.zcfg.label)

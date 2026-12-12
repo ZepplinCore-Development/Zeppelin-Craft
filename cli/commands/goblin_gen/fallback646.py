@@ -84,7 +84,7 @@ def _idset(ctx, path):
 
 
 def emit(ctx):
-    if ctx.sfx != "_K":
+    if not ctx.is_last:
         return "skipped (zone-independent; emitted on final pass, collector complete)"
 
     # --- Whitemane display + extra ---

@@ -22,9 +22,8 @@ TABLES = ["creature_template", "creature_loot_template"]
 TIER = "overlay"
 
 RESV_CSV = "/workspace/project/Zeppelin-Craft/Scripts/Item Scripts/Item Reservations.csv"
-F011_LO, F011_HI = 84300, 84799
+# Own item block = ctx.profile.item_lo..item_hi (goblin 84300-84799).
 CUSTOM_FLOOR = 56900   # first custom-reservation id; stock WotLK item ids are below this
-_ZONE = {"": "4720", "_K": "4737"}   # Lost Isles / Kezan
 NOISE = ('bunny', 'invisible stalker', 'generateur', 'elm general', 'wondi', 'purpose bunny')
 
 
@@ -50,7 +49,8 @@ def _esc(v):
 
 def emit(ctx):
     sfx = ctx.sfx
-    zone = _ZONE[sfx]
+    zone = str(ctx.zcfg.zone_id)
+    F011_LO, F011_HI = ctx.profile.item_lo, ctx.profile.item_hi
     remap = {int(k): v for k, v in ctx.fixture("item_remap").items()}
     resv = _load_reservations()
 
@@ -59,7 +59,7 @@ def emit(ctx):
 
     tmpl = {int(r['entry']): r for r in ctx.q("SELECT entry,name,lootid FROM creature_template")}
     spawned = [int(r['id']) for r in
-               ctx.q("SELECT DISTINCT TRIM(id) AS id FROM creature WHERE TRIM(zone)=%s"
+               ctx.q("SELECT DISTINCT TRIM(id) AS id FROM creature WHERE TRIM(zone)=%s" + ctx.map_clause() +
                      " AND CAST(TRIM(id) AS SIGNED) < 1000000", (zone,))]  # no dev/leet NPCs (I-233)
     li = [e for e in spawned if e in tmpl
           and not any(k in (tmpl[e]['name'] or '').lower() for k in NOISE)]
@@ -117,6 +117,6 @@ def emit(ctx):
             "QuestRequired": q, "LootMode": lm, "GroupId": gid,
             "MinCount": mn, "MaxCount": mx, "Comment": (nm or '')[:40],
         })
-    custom = sum(1 for r in loot_rows if r[1] >= 84300)
+    custom = sum(1 for r in loot_rows if r[1] >= F011_LO)
     return ("loot_tables=%d rows=%d deferred_refs=%d custom_items=%d conflicts=%d"
             % (len(entries), len(loot_rows), ref_skipped, custom, len(set(conflicts))))
