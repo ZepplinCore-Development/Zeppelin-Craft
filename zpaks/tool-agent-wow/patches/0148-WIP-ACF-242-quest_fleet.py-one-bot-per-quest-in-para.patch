@@ -1,0 +1,353 @@
+From 7b0d6e64de256d771d0ae6596143131680a96a2d Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Sat, 12 Dec 2026 09:34:26 +0000
+Subject: [PATCH] WIP: ACF-242 - quest_fleet.py: one bot per quest in parallel;
+ start_area --quests
+
+- start_area.py --quests Q...: play only these quests, stop once they are
+  rewarded, verdict + QUEST <id> PASS|FAIL|REFUSED lines cover only them.
+- quest_fleet.py: per quest a test-setup --before Q character at the giver
+  on its own ZEPQnn account/instance (RPC 8150+n), --wave bots at a time,
+  summary.tsv. Smoke: 14078 Lockdown! PASS in 1.0 min.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJTszCPe7S31Jed8ChX
+---
+ zeppelin/tests/quest_fleet.py | 257 ++++++++++++++++++++++++++++++++++
+ zeppelin/tests/start_area.py  |  20 ++-
+ 2 files changed, 276 insertions(+), 1 deletion(-)
+ create mode 100644 zeppelin/tests/quest_fleet.py
+
+diff --git a/zeppelin/tests/quest_fleet.py b/zeppelin/tests/quest_fleet.py
+new file mode 100644
+index 0000000..2c7fa33
+--- /dev/null
++++ b/zeppelin/tests/quest_fleet.py
+@@ -0,0 +1,257 @@
++#!/usr/bin/env python3
++"""quest_fleet.py - one headless bot PER QUEST, in parallel waves (ACF-219 Track A, ACF-242).
++
++A start-area run plays a chain in order, so one broken quest stalls everything behind it and
++a 120-quest zone takes hours. This puts a fresh character in front of every quest at once:
++
++  for each quest Q (a worker pool of --wave slots):
++    1. character "Q<letters of the id>" built by `zep world char test-setup --before Q`
++       (every prerequisite rewarded -> the server phases it like a player who got there),
++       standing at Q's giver spawn, at Q's level, a class Q allows (--class if it can).
++    2. `agent-wow char play` on the slot's own account, then
++       `start_area.py --quests Q` - the same engine as the area runs, playing only Q.
++    3. verdict from the runner's "QUEST Q PASS|FAIL|REFUSED" line; logout.
++
++Accounts/instances: slot N = account ZEPQ<NN> (`zep client account`, created when missing),
++instance Zeppelin-Tools/agent-wow-qfleet/sNN (config.yaml with worldrpc port 8150+N). Never the
++area fleet's ZEPF* accounts or ZEPPKT: an in-world login on those kicks someone else's bot.
++
++  python3 quest_fleet.py --race worgen --class warrior --map 0 \\
++      --box -2632 293 -533 3440 --zones 4755 4714 --wave 10 --minutes 20
++  python3 quest_fleet.py ... --quests 14093 14098 14094      # just these
++
++Output: <out>/<quest>.log per quest and <out>/summary.tsv (quest, verdict, title, reasons).
++Memory: ~100 MB per bot + runner; the container is shared - keep --wave modest (default 10).
++"""
++import argparse
++import json
++import os
++import queue
++import re
++import shutil
++import subprocess
++import sys
++import threading
++import time
++
++HERE = os.path.dirname(os.path.abspath(__file__))
++TOOLS = os.path.abspath(os.path.join(HERE, "..", "..", ".."))           # Zeppelin-Tools
++BIN = os.path.join(TOOLS, "agent-wow", "bin", "agent-wow")
++CRAFT = os.path.abspath(os.path.join(TOOLS, "..", "Zeppelin-Craft"))
++ROOT = os.path.join(TOOLS, "agent-wow-qfleet")
++TEMPLATE = os.path.join(TOOLS, "agent-wow-run")                         # config.yaml + config/modules
++ACCOUNTS = os.path.expanduser("~/wowtest/accounts")
++PORT0 = 8150
++CLASSES = {1: "warrior", 2: "paladin", 3: "hunter", 4: "rogue", 5: "priest", 6: "death-knight",
++           7: "shaman", 8: "mage", 9: "warlock", 11: "druid"}
++CLASS_IDS = {v: k for k, v in CLASSES.items()}
++_print_lock = threading.Lock()
++
++
++def say(*a):
++    with _print_lock:
++        print(*a, flush=True)
++
++
++def zep(*args, check=True):
++    return subprocess.run([sys.executable, "-m", "cli.zep", *args], cwd=CRAFT,
++                          capture_output=True, text=True, check=check)
++
++
++def sql(q, db="world"):
++    out = zep("world", "sql", "query", q, "-d", db).stdout
++    lines = [l for l in out.splitlines() if l.strip() and not l.startswith("Query completed")]
++    if not lines:
++        return []
++    head = lines[0].split("\t")
++    return [dict(zip(head, l.split("\t"))) for l in lines[1:]]
++
++
++def char_name(qid):
++    """Letters only (no digits in a WoW name), never three equal letters in a row."""
++    cons, vow = "bcdfghklmn", "aeiou"
++    return "Q" + "".join(cons[int(d)] + vow[int(d) % 5] for d in str(qid))
++
++
++def rpc(port, method, params=None, timeout=10):
++    import urllib.request
++    body = json.dumps({"jsonrpc": "2.0", "id": 1, "method": method, "params": params or {}}).encode()
++    req = urllib.request.Request(f"http://127.0.0.1:{port}/rpc", body, {"Content-Type": "application/json"})
++    with urllib.request.urlopen(req, timeout=timeout) as r:
++        return json.load(r).get("result") or {}
++
++
++def ensure_slot(n):
++    """Account ZEPQ<NN> + instance dir sNN, logged in to the auth server once."""
++    acct = "ZEPQ%02d" % n
++    d = os.path.join(ROOT, "s%02d" % n)
++    cred = os.path.join(ACCOUNTS, acct + ".txt")
++    if not os.path.exists(cred):
++        zep("client", "account", acct)
++    os.makedirs(os.path.join(d, "config"), exist_ok=True)
++    os.makedirs(os.path.join(d, "data"), exist_ok=True)
++    cfg = open(os.path.join(TEMPLATE, "config.yaml")).read()
++    cfg = re.sub(r"(worldrpc:\s*\n(?:\s+\w+:.*\n)*?\s+port:\s*)\d+", r"\g<1>%d" % (PORT0 + n), cfg)
++    open(os.path.join(d, "config.yaml"), "w").write(cfg)
++    shutil.copy(os.path.join(TEMPLATE, "config", "realm.json"), os.path.join(d, "config", "realm.json"))
++    if not os.path.isdir(os.path.join(d, "config", "modules")):
++        shutil.copytree(os.path.join(TEMPLATE, "config", "modules"), os.path.join(d, "config", "modules"))
++    words = re.split(r"[\s:=]+", open(cred).read().strip())
++    pw = [w for w in words if w and w.upper() != acct and w.lower() not in ("username", "password", "user", "pass")][0]
++    auth = os.path.join(d, "config", "auth.json")
++    json.dump({"username": acct, "password": pw}, open(auth, "w"))
++    os.chmod(auth, 0o600)
++    if not os.path.exists(os.path.join(d, ".logged_in")):
++        subprocess.run([BIN, "auth", "login"], cwd=d, capture_output=True, timeout=60, stdin=subprocess.DEVNULL)
++        open(os.path.join(d, ".logged_in"), "w").close()
++    return acct, d, PORT0 + n
++
++
++def quest_plan(qid, want_class, mapid):
++    q = sql(f"SELECT q.ID, q.LogTitle, q.QuestLevel, q.MinLevel, IFNULL(a.AllowableClasses, 0) AllowableClasses "
++            f"FROM quest_template q LEFT JOIN quest_template_addon a ON a.ID = q.ID WHERE q.ID={qid}")
++    if not q:
++        return None
++    q = q[0]
++    level = max(1, int(q["MinLevel"] or 0), int(q["QuestLevel"] or 0))
++    classes = int(q["AllowableClasses"] or 0)
++    cls = CLASS_IDS[want_class]
++    if classes and not classes & (1 << (cls - 1)):
++        cls = next(c for c in sorted(CLASSES) if classes & (1 << (c - 1)) and c != 6)
++    giver = sql(f"SELECT c.guid FROM creature_queststarter s JOIN creature c ON c.id=s.id "
++                f"WHERE s.quest={qid} AND c.map={mapid} ORDER BY c.guid LIMIT 1")
++    pos = None
++    if not giver:
++        go = sql(f"SELECT g.position_x x, g.position_y y, g.position_z z FROM gameobject_queststarter s "
++                 f"JOIN gameobject g ON g.id=s.id WHERE s.quest={qid} AND g.map={mapid} LIMIT 1")
++        if go:
++            pos = "%s %s %s" % (go[0]["x"], go[0]["y"], go[0]["z"])
++    return dict(title=q["LogTitle"], level=level, cls=CLASSES[cls],
++                giver=int(giver[0]["guid"]) if giver else None, pos=pos)
++
++
++def run_one(qid, slot, a, runner_dir):
++    acct, d, port = slot
++    plan = quest_plan(qid, a.cls, a.map)
++    log_path = os.path.join(a.out, "%d.log" % qid)
++    if plan is None:
++        return qid, "NOQUEST", "?", ["not in quest_template"]
++    if plan["giver"] is None and plan["pos"] is None:
++        return qid, "NOGIVER", plan["title"], ["no creature/GO giver spawned on this map"]
++    name = char_name(qid)
++    setup = ["world", "char", "test-setup", name, "-r", a.race, "-c", plan["cls"], "-l", str(plan["level"]),
++             "-a", acct, "--before", str(qid), "--map", str(a.map), "--replace"]
++    setup += ["--near-creature", str(plan["giver"])] if plan["giver"] else ["--pos", plan["pos"]]
++    r = zep(*setup, check=False)
++    if r.returncode:
++        return qid, "SETUP", plan["title"], [(r.stderr or r.stdout).strip().splitlines()[-1][:160]]
++    env = dict(os.environ, AGENT_WOW_RPC_PORT=str(port))
++    play = subprocess.Popen([BIN, "char", "play", name], cwd=d, stdin=subprocess.DEVNULL,
++                            stdout=open(os.path.join(d, "session-%s.log" % name), "w"),
++                            stderr=subprocess.STDOUT, start_new_session=True)
++    try:
++        up = False
++        for _ in range(36):
++            time.sleep(5)
++            try:
++                if rpc(port, "interact.self").get("guid"):
++                    up = True
++                    break
++            except Exception:
++                pass
++        if not up:
++            return qid, "LOGIN", plan["title"], ["session never came up"]
++        with open(log_path, "w") as fh:
++            subprocess.run([sys.executable, "-u", "start_area.py", "--char", name, "--map", str(a.map),
++                            "--box", *map(str, a.box), "--minutes", str(a.minutes), "--quests", str(qid)],
++                           cwd=runner_dir, env=env, stdout=fh, stderr=subprocess.STDOUT,
++                           timeout=a.minutes * 60 + 600)
++    except subprocess.TimeoutExpired:
++        pass
++    finally:
++        try:
++            rpc(port, "session.logout", timeout=15)
++            time.sleep(3)
++        except Exception:
++            pass
++        if play.poll() is None:
++            play.terminate()
++            try:
++                play.wait(20)
++            except subprocess.TimeoutExpired:
++                play.kill()
++    text = open(log_path, errors="replace").read() if os.path.exists(log_path) else ""
++    m = re.search(r"^QUEST %d (\w+)" % qid, text, re.M)
++    verdict = m.group(1) if m else ("CRASH" if "Traceback" in text else "FAIL")
++    reasons = []
++    for line in text.splitlines():
++        line = line.strip()
++        if line.startswith(("~ ", "[SKIP]", "[FAIL]", "RESULT: FAIL")) and line not in reasons:
++            reasons.append(line)
++    return qid, verdict, plan["title"], reasons[:4]
++
++
++def main():
++    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
++    ap.add_argument("--race", required=True)
++    ap.add_argument("--class", dest="cls", default="warrior", choices=sorted(CLASS_IDS))
++    ap.add_argument("--map", type=int, required=True)
++    ap.add_argument("--box", type=float, nargs=4, required=True, metavar=("X1", "Y1", "X2", "Y2"))
++    ap.add_argument("--quests", type=int, nargs="*", default=[])
++    ap.add_argument("--zones", type=int, nargs="*", default=[], help="every quest with this ZoneOrSort")
++    ap.add_argument("--wave", type=int, default=10, help="bots in parallel")
++    ap.add_argument("--minutes", type=float, default=20, help="per quest")
++    ap.add_argument("--out", default=None)
++    a = ap.parse_args()
++    quests = list(a.quests)
++    if a.zones:
++        quests += [int(r["ID"]) for r in sql("SELECT ID FROM quest_template WHERE QuestSortID IN (%s) ORDER BY ID"
++                                              % ",".join(map(str, a.zones)))]
++    quests = sorted(set(quests))
++    if not quests:
++        ap.error("no quests (give --quests or --zones)")
++    a.out = a.out or os.path.join(ROOT, "runs", time.strftime("%Y%m%d-%H%M%S"))
++    os.makedirs(a.out, exist_ok=True)
++    # freeze the runner for this run (a mid-run commit must not change what later quests run)
++    runner_dir = os.path.join(a.out, "runner")
++    os.makedirs(runner_dir, exist_ok=True)
++    for f in ("start_area.py", "rpc.py", "rpc.sh", "zonemap.py"):
++        shutil.copy(os.path.join(HERE, f), runner_dir)
++    slots = [ensure_slot(n) for n in range(1, min(a.wave, len(quests)) + 1)]
++    say(f"quest_fleet: {len(quests)} quest(s), {len(slots)} bot(s) in parallel, {a.minutes:g} min each -> {a.out}")
++    todo = queue.Queue()
++    for q in quests:
++        todo.put(q)
++    results = []
++
++    def worker(slot):
++        while True:
++            try:
++                q = todo.get_nowait()
++            except queue.Empty:
++                return
++            t = time.time()
++            res = run_one(q, slot, a, runner_dir)
++            results.append(res)
++            say(f"  {res[0]:6d} {res[1]:8s} {(time.time() - t) / 60:5.1f} min  {res[2][:40]:40s} "
++                f"{res[3][0][:90] if res[3] else ''}")
++
++    threads = [threading.Thread(target=worker, args=(s,), daemon=True) for s in slots]
++    for t in threads:
++        t.start()
++    for t in threads:
++        t.join()
++    results.sort()
++    with open(os.path.join(a.out, "summary.tsv"), "w") as fh:
++        fh.write("quest\tverdict\ttitle\treasons\n")
++        for q, v, title, reasons in results:
++            fh.write(f"{q}\t{v}\t{title}\t{' | '.join(reasons)}\n")
++    counts = {}
++    for _, v, _, _ in results:
++        counts[v] = counts.get(v, 0) + 1
++    say("SUMMARY " + ", ".join(f"{v} {n}" for v, n in sorted(counts.items())) + f"  ({a.out}/summary.tsv)")
++    return 0 if counts.get("PASS", 0) == len(results) else 1
++
++
++if __name__ == "__main__":
++    sys.exit(main())
+diff --git a/zeppelin/tests/start_area.py b/zeppelin/tests/start_area.py
+index c9a9b6a..9335edd 100644
+--- a/zeppelin/tests/start_area.py
++++ b/zeppelin/tests/start_area.py
+@@ -255,6 +255,11 @@ def inlist(values):
+ # row is missing or points elsewhere here (Northshire 9 has no row; Valley of Trials 363 -> 6451)
+ ZONE_CAPITAL = {12: 1519, 14: 1637, 215: 1638, 85: 1497, 141: 1657, 1: 1537, 3430: 3487, 3524: 3557}
+ VALLEY_ZONE = {9: 12, 363: 14, 132: 1, 188: 141, 154: 85, 220: 215, 3431: 3430, 3526: 3524}
++# --quests: play ONLY these quests (quest_fleet.py runs one bot per quest, its character built by
++# `zep world char test-setup --before Q`); the run ends once they are all rewarded and the verdict
++# covers only them. Empty = the whole area.
++ONLY_QUESTS = set()
++
+ UNBOTABLE_SORTS = {-24, -101, -121, -181, -182, -201, -264, -304, -324, -371, -373,       # professions
+                    -22, -41, -364, -366, -369, -370, -374, -375, -376, -1001, -1002, -1003, -1005,  # holidays
+                    -25, 2597, 2839, 3277, 3358, 3820, 4384, 4710}  # battlegrounds / PvP calls to arms
+@@ -1097,6 +1102,8 @@ class World:
+         return lv if lv > 0 else int(q.get("MinLevel") or 1)
+ 
+     def eligible(self, qid, level, in_log):
++        if ONLY_QUESTS and qid not in ONLY_QUESTS:
++            return False
+         q = self.quests[qid]
+         if qid in self.rewarded or qid in in_log or qid not in self.enders:
+             return False  # no ender in the area = an exit quest; out of scope here
+@@ -4952,6 +4959,8 @@ class Runner:
+         # sell its starting gun, died on the way and never reached the trainer that loads it
+         self.refresh_abilities()
+         while time.time() - t0 < minutes * 60:
++            if ONLY_QUESTS and ONLY_QUESTS <= self.w.rewarded:
++                break  # every quest this run was given is turned in
+             self.safe()
+             if not self.reviving:
+                 # displaced far outside the area (Kezan's Hot Rod summon has twice put a level-2 goblin
+@@ -5184,7 +5193,10 @@ def main():
+     ap.add_argument("--box", type=float, nargs=4, required=True, metavar=("X1", "Y1", "X2", "Y2"))
+     ap.add_argument("--minutes", type=float, default=60)
+     ap.add_argument("--zone", type=int, default=0, help="AreaTable zone id: keep only that zone's quests")
++    ap.add_argument("--quests", type=int, nargs="+", default=[],
++                    help="play only these quests; the verdict covers only them (quest_fleet.py)")
+     a = ap.parse_args()
++    ONLY_QUESTS.update(a.quests)
+     w = World(a.map, a.box, a.char, a.zone)
+     print(f"area: {sum(map(len, w.cspawn.values()))} creature + {sum(map(len, w.gspawn.values()))} GO spawns, "
+           f"{len(w.starters)} quests started here ({w.objective_spawns_outside} objective spawns beyond the box); "
+@@ -5201,7 +5213,8 @@ def main():
+     level = call("interact.self").get("level")
+     log = r.log()
+     # independent of eligible(): a prerequisite bug must not be able to hide a quest
+-    todo = [q for q in w.starters if w.for_char(q) and q not in r.refused and q not in w.rewarded]
++    todo = [q for q in w.starters if w.for_char(q) and q not in r.refused and q not in w.rewarded
++            and (not ONLY_QUESTS or q in ONLY_QUESTS)]
+     # quests the conditions table forbids right now (28607: not while holding the unique keys) are
+     # correct content, not unfinished work - list them, but keep them out of the verdict
+     w.inventory = r.inventory()
+@@ -5247,6 +5260,11 @@ def main():
+         if qs:
+             print(f"{name}:", ", ".join(f"{q} {w.quests[q]['LogTitle']}" for q in qs if q in w.quests))
+     blocked = sorted(((r.blocked - r.refused) | {q for q in r.stuck if isinstance(q, int) and r.stuck[q] > 25}) - skip)
++    if ONLY_QUESTS:
++        blocked = [q for q in blocked if q in ONLY_QUESTS]
++        for q in sorted(ONLY_QUESTS):
++            st = "PASS" if q in w.rewarded else ("REFUSED" if q in r.refused else "FAIL")
++            print(f"QUEST {q} {st} {w.quests[q]['LogTitle'] if q in w.quests else '?'}", flush=True)
+     if blocked:
+         print("blocked/stuck:", ", ".join(f"{q} {w.quests[q]['LogTitle']}" for q in blocked if q in w.quests))
+     print("RESULT: PASS" if not todo and not blocked else "RESULT: INCOMPLETE")
+-- 
+2.34.1
+
