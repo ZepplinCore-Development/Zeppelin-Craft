@@ -278,6 +278,10 @@ local PAGES = {
 				C{ cvar = "hdFogGrid", parent = "hdFog", text = "Fog Grid", vulkan = true, bench = true,
 				   tooltip = "Works the fog out on a 3D grid that follows the view and settles over a few frames, instead of along every pixel's line of sight. It looks nearly the same, with slightly softer light shafts, and its cost no longer grows with the screen's resolution. Fog Quality has no effect while it is on.",
 				   cost = "about half of the fog's cost: on an integrated GPU at 1080p, 32 ms against 70 ms for Fog Quality 2." },
+				-- Zeppelin I-475 (after Mado's PAGES1): hills and mountains shade the grid fog's sunlight
+				C{ cvar = "hdFogTerrainShadow", parent = "hdFogGrid", text = "Hills Shade the Fog", vulkan = true, live = true,
+				   tooltip = "Hills and mountains cast their shadow into the fog, so the fog behind a hill stays dark when the sun is low behind it. Without it the sun lights the fog straight through the terrain (the sun's shadow maps hold models and buildings only). Needs Fog Grid.",
+				   cost = "about 1 ms on an integrated GPU at 1080p (Rocktusk Farm, Durotar, at sunset), against 28 ms for the fog without it." },
 				-- Zeppelin I-475 (after Mado's LAMPES1): lamps light the grid's fog; Death Effect moved to Textures & Effects for room
 				S{ cvar = "hdFogLamps", parent = "hdFogGrid", text = "Lamp Glow in Fog", minValue = 0, maxValue = 4, valueStep = 0.25, vulkan = true, live = true,
 				   tooltip = "How brightly lamps, torches, fires and braziers light the fog around them, as a glow that fades with distance. There is no glow where there is no fog. Needs Fog Grid. 0 is off.",
