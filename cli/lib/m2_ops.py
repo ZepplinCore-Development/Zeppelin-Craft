@@ -78,7 +78,7 @@ def find_cameras(data: bytes) -> tuple:
 
     Returns (n_cameras, ofs_cameras_abs).
     """
-    base = read_m2_header(data)['base_offset']
+    base = read_m2_header(data, allow_no_vertices=True)['base_offset']
     _require_wotlk(data, base)
 
     n = struct.unpack_from('<I', data, base + OFS_N_CAMERAS)[0]
@@ -166,7 +166,7 @@ def _op_camera_pan(data: bytearray, cfg: Dict[str, Any]) -> str:
     if index >= n:
         raise M2OpError(f"camera index {index} but model has {n} camera(s)")
     cam = ofs_abs + index * CAMERA_STRIDE
-    base = read_m2_header(data)['base_offset']
+    base = read_m2_header(data, allow_no_vertices=True)['base_offset']
 
     # The base vector is only the effective aim if the track adds nothing.
     for label, track_off in (('position', CAMERA_POSITION_TRACK_OFFSET),
@@ -215,7 +215,7 @@ def _op_camera_set(data: bytearray, cfg: Dict[str, Any]) -> str:
     if index >= n:
         raise M2OpError(f"camera index {index} but model has {n} camera(s)")
     cam = ofs_abs + index * CAMERA_STRIDE
-    base = read_m2_header(data)['base_offset']
+    base = read_m2_header(data, allow_no_vertices=True)['base_offset']
     for label, track_off in (('position', CAMERA_POSITION_TRACK_OFFSET),
                              ('target', CAMERA_TARGET_TRACK_OFFSET)):
         if not _track_is_zero(data, base, cam + track_off):
@@ -468,7 +468,7 @@ def _op_global_flags_mask(data: bytearray, cfg: Dict[str, Any]) -> str:
     if 'mask' not in cfg:
         raise M2OpError("m2.global_flags.mask requires 'mask'")
     mask = int(cfg['mask'])
-    base = read_m2_header(data)['base_offset']
+    base = read_m2_header(data, allow_no_vertices=True)['base_offset']
     _require_wotlk(data, base)
 
     at = base + OFS_GLOBAL_FLAGS
@@ -490,7 +490,7 @@ def _op_bone_keybone(data: bytearray, cfg: Dict[str, Any]) -> str:
         raise M2OpError("m2.bone.keybone requires 'index' and 'value'")
     index, value = int(cfg['index']), int(cfg['value'])
 
-    base = read_m2_header(data)['base_offset']
+    base = read_m2_header(data, allow_no_vertices=True)['base_offset']
     _require_wotlk(data, base)
     n = struct.unpack_from('<I', data, base + OFS_N_BONES)[0]
     ofs = base + struct.unpack_from('<I', data, base + OFS_OFS_BONES)[0]
@@ -549,7 +549,7 @@ def _op_bone_swap_labels(data: bytearray, cfg: Dict[str, Any]) -> str:
         if k not in cfg:
             raise M2OpError(f"m2.bone.swap_labels requires '{k}'")
     a, b = int(cfg['a']), int(cfg['b'])
-    base = read_m2_header(data)['base_offset']
+    base = read_m2_header(data, allow_no_vertices=True)['base_offset']
     _require_wotlk(data, base)
     n = struct.unpack_from('<I', data, base + OFS_N_BONES)[0]
     ofs = base + struct.unpack_from('<I', data, base + OFS_OFS_BONES)[0]
@@ -617,7 +617,7 @@ def _op_sequence_flags(data: bytearray, cfg: Dict[str, Any]) -> str:
         raise M2OpError("m2.sequence.flags requires 'index' and 'value'")
     index, value = int(cfg['index']), int(cfg['value'])
 
-    base = read_m2_header(data)['base_offset']
+    base = read_m2_header(data, allow_no_vertices=True)['base_offset']
     _require_wotlk(data, base)
     n = struct.unpack_from('<I', data, base + OFS_N_SEQUENCES)[0]
     ofs = base + struct.unpack_from('<I', data, base + OFS_OFS_SEQUENCES)[0]
@@ -665,7 +665,7 @@ def _op_texture_set(data: bytearray, cfg: Dict[str, Any]) -> str:
     if 'index' not in cfg or ('type' not in cfg and 'name' not in cfg):
         raise M2OpError("m2.texture.set requires 'index' and 'type' and/or 'name'")
     index = int(cfg['index'])
-    base = read_m2_header(data)['base_offset']
+    base = read_m2_header(data, allow_no_vertices=True)['base_offset']
     _require_wotlk(data, base)
     n, ofs = struct.unpack_from('<II', data, base + OFS_N_TEXTURES)
     if index >= n:
@@ -703,7 +703,7 @@ def _op_particle_blend(data: bytearray, cfg: Dict[str, Any]) -> str:
     WXL conversion keeps retail's blend (7 BlendAdd -> 3). `values` (one per emitter) or `value` with
     `indices` (default: every emitter); `expect` (a value or a per-emitter list) guards the write.
     """
-    base = read_m2_header(data)['base_offset']
+    base = read_m2_header(data, allow_no_vertices=True)['base_offset']
     _require_wotlk(data, base)
     n, ofs = struct.unpack_from('<II', data, base + OFS_N_PARTICLES)
     if 'values' in cfg:                               # one value per emitter (the whole table)
@@ -731,6 +731,45 @@ def _op_particle_blend(data: bytearray, cfg: Dict[str, Any]) -> str:
     return 'particle blend ' + (', '.join(out) or 'unchanged')
 
 
+PARTICLE_MODEL_AT = {'geometry': 0x18, 'recursion': 0x20}   # M2Array<char> in M2ParticleOld
+
+
+def _op_particle_model(data: bytearray, cfg: Dict[str, Any]) -> str:
+    """Repoint one emitter's spawned model: {"index": i, "name": "...m2", "field": "geometry"|"recursion"}.
+
+    ACI-495: the HD blood spurts colour by texture AND by the splat model their emitter #5 spawns
+    (geometry_model_filename); a purple spurt cloned from the green one must spawn the purple splat.
+    The name is APPENDED at the end of the file (nothing moves). The donor's length convention is
+    kept: HD pack spurts count the characters without the NUL, stock models count it.
+    `expect_name` guards the write.
+    """
+    if 'index' not in cfg or 'name' not in cfg:
+        raise M2OpError("m2.particle.model requires 'index' and 'name'")
+    field = cfg.get('field', 'geometry')
+    if field not in PARTICLE_MODEL_AT:
+        raise M2OpError(f"m2.particle.model field must be one of {sorted(PARTICLE_MODEL_AT)}")
+    i = int(cfg['index'])
+    base = read_m2_header(data, allow_no_vertices=True)['base_offset']
+    _require_wotlk(data, base)
+    n, ofs = struct.unpack_from('<II', data, base + OFS_N_PARTICLES)
+    if i >= n:
+        raise M2OpError(f"emitter {i} but model has {n} emitter(s)")
+    at = base + ofs + PARTICLE_STRIDE * i + PARTICLE_MODEL_AT[field]
+    ln, no = struct.unpack_from('<II', data, at)
+    raw_old = bytes(data[base + no:base + no + ln]) if ln else b''
+    with_nul = raw_old.endswith(b'\0')
+    old = raw_old.rstrip(b'\0').decode('latin1')
+    if 'expect_name' in cfg and old != str(cfg['expect_name']):
+        raise M2OpError(f"emitter {i} {field} model is {old!r}, expected {cfg['expect_name']!r} — refusing")
+    name = str(cfg['name']).encode('latin1')
+    while (len(data) - base) % 16:
+        data.append(0)
+    name_at = len(data) - base
+    data += name + b'\0'
+    struct.pack_into('<II', data, at, len(name) + (1 if with_nul else 0), name_at)
+    return f"emitter[{i}] {field} model {old!r} -> {cfg['name']!r}"
+
+
 OFS_N_REPLACEABLE_LOOKUP = 0x68
 OFS_N_TEXTURE_LOOKUP = 0x80
 
@@ -754,7 +793,7 @@ def _op_texture_add(data: bytearray, cfg: Dict[str, Any]) -> str:
     if 'type' not in cfg:
         raise M2OpError("m2.texture.add requires 'type'")
     typ, flags = int(cfg['type']), int(cfg.get('flags', 0))
-    base = read_m2_header(data)['base_offset']
+    base = read_m2_header(data, allow_no_vertices=True)['base_offset']
     _require_wotlk(data, base)
     n, ofs = struct.unpack_from('<II', data, base + OFS_N_TEXTURES)
     if 'expect_count' in cfg and n != int(cfg['expect_count']):
@@ -790,7 +829,7 @@ def _op_texlookup_set(data: bytearray, cfg: Dict[str, Any]) -> str:
     if 'values' not in cfg:
         raise M2OpError("m2.texlookup.set requires 'values'")
     values = [int(v) for v in cfg['values']]
-    base = read_m2_header(data)['base_offset']
+    base = read_m2_header(data, allow_no_vertices=True)['base_offset']
     _require_wotlk(data, base)
     n, ofs = struct.unpack_from('<II', data, base + OFS_N_TEXTURE_LOOKUP)
     before = list(struct.unpack_from('<%dH' % n, data, base + ofs))
@@ -816,7 +855,7 @@ def _op_views_count(data: bytearray, cfg: Dict[str, Any]) -> str:
     if 'value' not in cfg:
         raise M2OpError("m2.views.count requires 'value'")
     value = int(cfg['value'])
-    base = read_m2_header(data)['base_offset']
+    base = read_m2_header(data, allow_no_vertices=True)['base_offset']
     _require_wotlk(data, base)
     before = struct.unpack_from('<I', data, base + OFS_N_VIEWS)[0]
     if 'expect' in cfg and before != int(cfg['expect']):
@@ -828,7 +867,7 @@ def _op_views_count(data: bytearray, cfg: Dict[str, Any]) -> str:
 
 
 # ops that only ever APPEND to the file (allowed to grow it)
-APPEND_ONLY = {'m2.texture.set', 'm2.texture.add', 'm2.texlookup.set', 'm2.views.count'}
+APPEND_ONLY = {'m2.texture.set', 'm2.particle.model', 'm2.texture.add', 'm2.texlookup.set', 'm2.views.count'}
 
 # WMO group header (I-372): SMOGroupHeader batch counts at MOGP data + 0x28 (trans), 0x2A (int), 0x2C (ext);
 # file offset 0x3C/0x3E/0x40 after MVER (12 B) and the MOGP chunk header (8 B). Transition batches are drawn twice
@@ -895,6 +934,7 @@ OPS: Dict[str, Callable[[bytearray, Dict[str, Any]], str]] = {
     'm2.bone.swap_labels': _op_bone_swap_labels,
     'm2.sequence.flags': _op_sequence_flags,
     'm2.particle.blend': _op_particle_blend,
+    'm2.particle.model': _op_particle_model,
     'wmo.fog.end': _op_wmo_fog_end,
     'wmo.fog.start_scalar': _op_wmo_fog_start_scalar,
     'wmo.group.drop_chunk': _op_wmo_group_drop_chunk,

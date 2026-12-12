@@ -1,7 +1,7 @@
 From b0d039fed366ce221b9b3b4c8053f67c53863094 Mon Sep 17 00:00:00 2001
 From: Claude <claude@buttzeppelin>
 Date: Sun, 1 Feb 2026 10:03:44 +0000
-Subject: [PATCH 1/8] feat: Add tableName mappings for lowercase MySQL tables
+Subject: [PATCH 1/9] feat: Add tableName mappings for lowercase MySQL tables
 
 - Added tableName field to all 97 meta files
 - Maps PascalCase DBC filenames to lowercase MySQL table names
@@ -6590,7 +6590,7 @@ index ebaf309..a47342c 100644
 From 2cf386951090d41b36b6270b0289ca7f5dd66d0f Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Sun, 1 Feb 2026 13:25:53 +0000
-Subject: [PATCH 2/8] feat: Add spelleditor_meta for talent and chrclasses
+Subject: [PATCH 2/9] feat: Add spelleditor_meta for talent and chrclasses
  (F-045)
 
 Added meta files matching WoW Spell Editor's column naming convention:
@@ -6735,7 +6735,7 @@ index 0000000..fb74958
 From ffc96a11a0aac2817a4ae1bbb5dad1a93415dcee Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Sat, 7 Feb 2026 12:37:04 +0000
-Subject: [PATCH 3/8] fix: Correct groundeffectdoodad internal_id type from
+Subject: [PATCH 3/9] fix: Correct groundeffectdoodad internal_id type from
  uint32 to string (I-115)
 
 - internal_id is a DBC string offset pointing to model paths, not a numeric ID
@@ -6790,7 +6790,7 @@ index 0000000..36e5c46
 From cc255b7d15ac0e8b4348b86c106f0529eab4c029 Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Sat, 7 Feb 2026 12:37:13 +0000
-Subject: [PATCH 4/8] chore: Add generated meta files and snake_case
+Subject: [PATCH 4/9] chore: Add generated meta files and snake_case
  normalization (I-115)
 
 - Added all new meta files for remaining DBC tables (groundeffect, light, dungeon, etc.)
@@ -26956,7 +26956,7 @@ index 0000000..a89f3f6
 From 4c21e08926a7df79a3083f7503fa664df22c7865 Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Wed, 11 Feb 2026 09:45:26 +0000
-Subject: [PATCH 5/8] fix: Add sortOrder to WMOAreaTable meta matching stock
+Subject: [PATCH 5/9] fix: Add sortOrder to WMOAreaTable meta matching stock
  Blizzard format (I-128, I-129)
 
 The 3.3.5a client expects WMOAreaTable.dbc records sorted by
@@ -27003,7 +27003,7 @@ index 46835ac..cbb1aa6 100644
 From eb3eb80745dca67173a9a8cf4cc0bf5dd6a11ad4 Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Thu, 12 Feb 2026 13:47:36 +0000
-Subject: [PATCH 6/8] fix: Correct sortOrder for DungeonMap and DungeonMapChunk
+Subject: [PATCH 6/9] fix: Correct sortOrder for DungeonMap and DungeonMapChunk
  meta files (I-132)
 
 - DungeonMap.dbc: changed from id ASC to (map_id, floor_index) ASC
@@ -27062,7 +27062,7 @@ index 251f89d..b3c8fcf 100644
 From 46e5b1496c02a6c6c4f217dfa4dfd5aa8d3885ec Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Sun, 16 Aug 2026 03:13:04 +0000
-Subject: [PATCH 7/8] fix: Restore WorldStateUI extended_ui string field
+Subject: [PATCH 7/9] fix: Restore WorldStateUI extended_ui string field
  (I-166)
 
 DBC col 59 (extendedUI, string) was missing from both meta files; the trailing
@@ -27136,7 +27136,7 @@ index 13bcb97..42c9c9d 100644
 From 49eaafad6a4ab50114a473f9c1d0d0bc5bd39832 Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Sun, 16 Aug 2026 03:13:21 +0000
-Subject: [PATCH 8/8] feat: Zeppelin DBCTool customizations - column defaults,
+Subject: [PATCH 8/9] feat: Zeppelin DBCTool customizations - column defaults,
  extra metas, 3.3.5 bindings (F-206)
 
 - src/db_import.go: createTable emits DEFAULT 0 on every numeric column (INT,
@@ -30802,6 +30802,94 @@ index 522bc27..bfc391e 100644
                      } else {
                          columns = append(columns, fmt.Sprintf("`%s` TEXT", locCol))
                      }
+-- 
+2.34.1
+
+
+From 0ed98e65000893180847d0d7a0410fb380ad95c4 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Sat, 12 Dec 2026 04:52:10 +0000
+Subject: [PATCH 9/9] feat: UnitBlood and UnitBloodLevels metas (ACI-495)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJTf1bFWbN54rfbzTeH
+---
+ meta/unitblood.meta.json       | 34 ++++++++++++++++++++++++++++++++++
+ meta/unitbloodlevels.meta.json | 24 ++++++++++++++++++++++++
+ 2 files changed, 58 insertions(+)
+ create mode 100644 meta/unitblood.meta.json
+ create mode 100644 meta/unitbloodlevels.meta.json
+
+diff --git a/meta/unitblood.meta.json b/meta/unitblood.meta.json
+new file mode 100644
+index 0000000..3a5731c
+--- /dev/null
++++ b/meta/unitblood.meta.json
+@@ -0,0 +1,34 @@
++{
++  "file": "UnitBlood.dbc",
++  "primaryKeys": [
++    "id"
++  ],
++  "sortOrder": [
++    {
++      "name": "id",
++      "direction": "ASC"
++    }
++  ],
++  "fields": [
++    {
++      "name": "id",
++      "type": "uint32"
++    },
++    {
++      "name": "combat_blood_spurt_front",
++      "type": "uint32",
++      "count": 2
++    },
++    {
++      "name": "combat_blood_spurt_back",
++      "type": "uint32",
++      "count": 2
++    },
++    {
++      "name": "ground_blood",
++      "type": "string",
++      "count": 5
++    }
++  ],
++  "tableName": "unitblood"
++}
+diff --git a/meta/unitbloodlevels.meta.json b/meta/unitbloodlevels.meta.json
+new file mode 100644
+index 0000000..342ad17
+--- /dev/null
++++ b/meta/unitbloodlevels.meta.json
+@@ -0,0 +1,24 @@
++{
++  "file": "UnitBloodLevels.dbc",
++  "primaryKeys": [
++    "id"
++  ],
++  "sortOrder": [
++    {
++      "name": "id",
++      "direction": "ASC"
++    }
++  ],
++  "fields": [
++    {
++      "name": "id",
++      "type": "uint32"
++    },
++    {
++      "name": "violence_level",
++      "type": "uint32",
++      "count": 3
++    }
++  ],
++  "tableName": "unitbloodlevels"
++}
 -- 
 2.34.1
 

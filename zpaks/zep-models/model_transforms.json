@@ -349,5 +349,251 @@
       }
     ],
     "result_sha256": "34763d0c2aaecbd1051d1df70a5e1384de71dd2719c0a885616095597f93a4f0"
+  },
+  "PARTICLES/BLOODSPURTS/BLOODSPURTPURPLE.M2": {
+    "note": "ACI-495: purple combat blood for voidwalkers (UnitBlood row 5). The HD pack's green spurt with its two colour textures swapped to the pack's own BloodSplatNew_Purple(2) art and emitter #5 spawning the pack's purple splat model instead of the green one. Colour tracks are identical across red/green/blue spurts, so textures + splat model are the whole colour.",
+    "copy_from": "donors/PARTICLES/BloodSpurts/BloodSpurtGreen.m2",
+    "base_sha256": "feae8ac2a5419e316fb1e0d77eb9cae94b4d939b297df0519a3777bc2374c90c",
+    "ops": [
+      {
+        "op": "m2.texture.set",
+        "index": 0,
+        "expect_name": "PARTICLES\\BloodSpurts\\BloodSplatNew_Green.blp",
+        "name": "PARTICLES\\BloodSpurts\\BloodSplatNew_Purple.blp"
+      },
+      {
+        "op": "m2.texture.set",
+        "index": 3,
+        "expect_name": "PARTICLES\\BloodSpurts\\BloodSplatNew_Green2.blp",
+        "name": "PARTICLES\\BloodSpurts\\BloodSplatNew_Purple2.blp"
+      },
+      {
+        "op": "m2.particle.model",
+        "index": 5,
+        "expect_name": "PARTICLES\\BloodSpurts\\Splats\\BloodSplatGreen01.m2",
+        "name": "PARTICLES\\BloodSpurts\\Splats\\BloodSplatPurple01.m2"
+      }
+    ]
+  },
+  "PARTICLES/BLOODSPURTS/BLOODSPURTPURPLE00.SKIN": {
+    "note": "ACI-495: skin of the purple spurt = the green spurt skin unchanged (particle-only).",
+    "copy_from": "donors/PARTICLES/BloodSpurts/BloodSpurtGreen00.skin",
+    "base_sha256": "c9d744c6f5a895558adf21fefb624f5adac87cbbb81eb9dda3b6fa354662dad1"
+  },
+  "PARTICLES/BLOODSPURTS/BLOODSPURTPURPLELARGE.M2": {
+    "note": "ACI-495: purple combat blood for voidwalkers (UnitBlood row 5). The HD pack's green spurt with its two colour textures swapped to the pack's own BloodSplatNew_Purple(2) art and emitter #5 spawning the pack's purple splat model instead of the green one. Colour tracks are identical across red/green/blue spurts, so textures + splat model are the whole colour.",
+    "copy_from": "donors/PARTICLES/BloodSpurts/BloodSpurtGreenLarge.m2",
+    "base_sha256": "1e8e16200e4804f71b86547ec3dd9668cecd4236a930b5684fd1660c8a8a4e35",
+    "ops": [
+      {
+        "op": "m2.texture.set",
+        "index": 0,
+        "expect_name": "PARTICLES\\BloodSpurts\\BloodSplatNew_Green.blp",
+        "name": "PARTICLES\\BloodSpurts\\BloodSplatNew_Purple.blp"
+      },
+      {
+        "op": "m2.texture.set",
+        "index": 3,
+        "expect_name": "PARTICLES\\BloodSpurts\\BloodSplatNew_Green2.blp",
+        "name": "PARTICLES\\BloodSpurts\\BloodSplatNew_Purple2.blp"
+      },
+      {
+        "op": "m2.particle.model",
+        "index": 5,
+        "expect_name": "PARTICLES\\BloodSpurts\\Splats\\BloodSplatGreen01.m2",
+        "name": "PARTICLES\\BloodSpurts\\Splats\\BloodSplatPurple01.m2"
+      }
+    ]
+  },
+  "PARTICLES/BLOODSPURTS/BLOODSPURTPURPLELARGE00.SKIN": {
+    "note": "ACI-495: skin of the purple spurt = the green spurt skin unchanged (particle-only).",
+    "copy_from": "donors/PARTICLES/BloodSpurts/BloodSpurtGreenLarge00.skin",
+    "base_sha256": "c9d744c6f5a895558adf21fefb624f5adac87cbbb81eb9dda3b6fa354662dad1"
+  },
+  "TEXTURES/BLOODSPLATS/BLOODSPLATPURPLE01.BLP": {
+    "note": "ACI-495: purple ground blood decal (UnitBlood row 5). patch-hd-everything green decal through a linear map out=(200g, 0, 233g), fitted to the HD pack BloodSplatPurple03 (mean 81,0,95 vs green mean g~0.4). Alpha untouched. 03 ships as the pack art.",
+    "copy_from": "donors/textures/BloodSplats/BloodSplatGreen01.blp",
+    "base_sha256": "b4dd81977562e73d7bc0c26c4c83d1a596c70e604f38884bdd60bcdde73f6bd4",
+    "ops": [
+      {
+        "op": "blp.recolour",
+        "weights": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            200,
+            0,
+            233
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ]
+      }
+    ]
+  },
+  "TEXTURES/BLOODSPLATS/BLOODSPLATPURPLE02.BLP": {
+    "note": "ACI-495: purple ground blood decal (UnitBlood row 5). patch-hd-everything green decal through a linear map out=(200g, 0, 233g), fitted to the HD pack BloodSplatPurple03 (mean 81,0,95 vs green mean g~0.4). Alpha untouched. 03 ships as the pack art.",
+    "copy_from": "donors/textures/BloodSplats/BloodSplatGreen02.blp",
+    "base_sha256": "1f49a287923d940789b0e2cea2eddcb5d639553ad53208139f87cc0fc1334898",
+    "ops": [
+      {
+        "op": "blp.recolour",
+        "weights": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            200,
+            0,
+            233
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ]
+      }
+    ]
+  },
+  "TEXTURES/BLOODSPLATS/BLOODSPLATPURPLE04.BLP": {
+    "note": "ACI-495: purple ground blood decal (UnitBlood row 5). patch-hd-everything green decal through a linear map out=(200g, 0, 233g), fitted to the HD pack BloodSplatPurple03 (mean 81,0,95 vs green mean g~0.4). Alpha untouched. 03 ships as the pack art.",
+    "copy_from": "donors/textures/BloodSplats/BloodSplatGreen04.blp",
+    "base_sha256": "6952c4ff0151a25120b7097fa5b9556ff1b43913d98e91b215a61acd5a6d7656",
+    "ops": [
+      {
+        "op": "blp.recolour",
+        "weights": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            200,
+            0,
+            233
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ]
+      }
+    ]
   }
 }

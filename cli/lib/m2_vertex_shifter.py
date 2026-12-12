@@ -31,9 +31,12 @@ MIN_VALID_VERTICES = 5
 COORD_LIMIT = 100_000.0
 
 
-def read_m2_header(data: bytes) -> dict:
+def read_m2_header(data: bytes, allow_no_vertices: bool = False) -> dict:
     """
     Locate the MD20/MD21 header and parse vertex block metadata.
+
+    allow_no_vertices: accept particle-only models (blood spurts, ACI-495) for callers that only
+    need base_offset; the vertex shifter itself keeps refusing them.
 
     MD21 wraps MD20 with an 8-byte prefix (tag + size), so the actual
     MD20 header starts at md21_pos + 8.
@@ -63,7 +66,7 @@ def read_m2_header(data: bytes) -> dict:
     n_vertices = fields[15]   # index 15 = offset 60
     ofs_vertices = fields[16]  # index 16 = offset 64
 
-    if n_vertices == 0:
+    if n_vertices == 0 and not allow_no_vertices:
         raise ValueError("M2 has 0 vertices")
 
     ofs_vertices_abs = base + ofs_vertices
