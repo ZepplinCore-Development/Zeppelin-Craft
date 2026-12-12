@@ -316,6 +316,9 @@ def emit(ctx):
                       "SELECT d.id, d.creature_model_scale, m.model_path FROM creaturedisplayinfo d "
                       "LEFT JOIN creaturemodeldata m ON m.id = d.model_id")}
     valid_factions = _valid_faction_ids()
+    # ACF-242: a port with port_factions keeps Cata templates; the factions domain ships them
+    cata_factions = (set(_sibling_const("factions", "cata_templates")(ctx))
+                     if ctx.profile.port_factions else set())
     disp = _read_typed(ctx, "CreatureDisplayInfo.dbc", 16, {6, 7, 8, 9}, {4})
     mdl = _read_typed(ctx, "CreatureModelData.dbc", 28, {2},
                       {4, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27})
@@ -452,8 +455,9 @@ def emit(ctx):
         exp = min(int(t["exp"] or 0), 2)
         faction = int(t["faction_A"] or 0) or int(t["faction_H"] or 0)
         faction = FACTION_REMAP.get(faction, faction)
-        if valid_factions and faction not in valid_factions:
-            faction = FACTION_FALLBACK
+        if valid_factions and faction not in valid_factions \
+                and faction not in cata_factions:
+            faction = FACTION_FALLBACK      # ACF-242: port_factions ships it instead
         mtype = int(t["MovementType"] or 0)
         if mtype == 2:
             mtype = 0                      # waypoint -> idle (no waypoints imported yet)

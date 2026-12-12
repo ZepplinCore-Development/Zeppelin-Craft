@@ -139,6 +139,7 @@ TABLES = {
     "spell_target_position":      dict(order=61, kind="B", dest="sql"),
     "smart_scripts":              dict(order=65, kind="B", dest="sql"),
     "conditions":                 dict(order=70, kind="B", dest="sql"),
+    "spell_area":                 dict(order=62, kind="B", dest="sql"),
     "phase_definitions":          dict(order=90, kind="C", dest="sql", tag="AUTO,F-194"),
     # ---- DBC (client data; applied by id, cross-file order can't clobber) ----
     "creaturemodeldata":          dict(order=0, kind="A", pk="id", dest="dbc"),
@@ -150,6 +151,8 @@ TABLES = {
     "soundentries":               dict(order=0, kind="A", pk="id", dest="dbc"),
     "spell":                      dict(order=0, kind="A", pk="id", dest="dbc"),
     "summonproperties":           dict(order=0, kind="A", pk="id", dest="dbc"),
+    "factiontemplate":            dict(order=0, kind="A", pk="id", dest="dbc"),
+    "faction":                    dict(order=0, kind="A", pk="id", dest="dbc"),
     "spellvisual":                dict(order=0, kind="A", pk="id", dest="dbc"),
     "spellvisualkit":             dict(order=0, kind="A", pk="id", dest="dbc"),
     # Attach ids are referenced by nothing, so spellvisuals.py allocates them from

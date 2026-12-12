@@ -678,7 +678,9 @@ class _GenCtx:
                                       password=DBC_PASS, database=DBC_NAME)
         cur = con.cursor(); cur.execute("SELECT ID FROM spell")
         ids = set(r[0] for r in cur.fetchall()); cur.close(); con.close()
-        return ids
+        # Port precedence: a LATER port's shipped spells never count as present to
+        # this one (goblin output must not depend on Gilneas being live, ACF-242).
+        return ids - self.later_owned("spell")
 
     def fixture(self, name):
         import json
@@ -713,6 +715,13 @@ class _GenCtx:
                                       password=DBC_PASS, database=db or DBC_NAME)
         cur = con.cursor(dictionary=True); cur.execute(sql, params or ())
         rows = cur.fetchall(); cur.close(); con.close()
+        # A bare live `SELECT id FROM <table>` is a presence check: hide the rows a
+        # LATER port owns, so this port's output never depends on it being applied.
+        m = re.match(r"\s*SELECT\s+id\s+FROM\s+(\w+)\s*$", sql, re.I)
+        if m and not params and db is None:
+            later = self.later_owned(m.group(1).lower())
+            if later:
+                rows = [r for r in rows if int(list(r.values())[0]) not in later]
         return rows
 
     def stock_dbc_query(self, sql, params=None):
@@ -734,12 +743,20 @@ class _GenCtx:
     def earlier_owned(self, table):
         """Primary keys of `table` that earlier ports' generated files own, parsed from
         their Kind-A `DELETE FROM <table> WHERE <pk> = <v>;` lines (cached)."""
-        cache = self.__dict__.setdefault("_earlier_owned", {})
+        return self._ports_owned(table, "earlier")
+
+    def later_owned(self, table):
+        """Same for LATER ports: rows that must never look present to this port."""
+        return self._ports_owned(table, "later")
+
+    def _ports_owned(self, table, which):
+        cache = self.__dict__.setdefault("_%s_owned" % which, {})
         if table in cache:
             return cache[table]
         ids = set()
         pat = re.compile(r"^DELETE FROM %s WHERE \w+ = (-?\d+);" % re.escape(table), re.M)
-        for p in _PROFILES.earlier_ports(self.profile):
+        ports = (_PROFILES.earlier_ports if which == "earlier" else _PROFILES.later_ports)(self.profile)
+        for p in ports:
             for sub, pre in (("sql", "zz_"), ("dbc", "")):
                 d = os.path.join(p.zpak_dir, sub)
                 for base in (sorted(os.listdir(d)) if os.path.isdir(d) else []):

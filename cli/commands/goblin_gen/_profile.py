@@ -69,6 +69,14 @@ class PortProfile:
     # Donor creatures `zep goblin scope` never takes into this port (stray donor
     # spawns: Gilneas 56002 = a level-85 Well of Eternity Felguard on map 655).
     exclude_creatures: frozenset = frozenset()
+    # Keep Cata faction templates (and ship them via the factions domain) instead
+    # of flattening every faction our client lacks to 35. Off for goblin: its
+    # factions were fixed by hand (I-337) and its output must not change.
+    port_factions: bool = True
+    # Ship the donor spell_area rows for the port's areas (phase domain): quest
+    # invisibility DETECTION lives there. Off for goblin: its rows are hand-written
+    # per issue (I-242, I-254, I-257, I-262) and its output must not change.
+    port_spell_area: bool = True
 
     # ---- derived -------------------------------------------------------
     @property
@@ -114,6 +122,8 @@ GOBLIN = PortProfile(
     idi_icon_base=200100, idi_worn_base=201000,
     attach_block=(90001, 90999),
     protect_stock_gos=False,
+    port_factions=False,
+    port_spell_area=False,
     immunity_base=91100, immunity_comment="F-011 goblin boss immunities 0x%X",
 )
 

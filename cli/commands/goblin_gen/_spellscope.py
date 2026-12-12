@@ -59,7 +59,17 @@ reference site can reach, e.g. hand-authored substitutes), unioned in by
 `required()`. It is no longer the source of truth.
 """
 
+import importlib.util
 import os
+
+
+def _sibling(modname):
+    """Load a sibling gen module (domains are file-loaded, not a package)."""
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), modname + ".py")
+    spec = importlib.util.spec_from_file_location("goblin_gen_ss_" + modname, path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
 
 # --- SmartAI constants (shared with smartai.py so the two agree by construction) ---
 # SMART_ACTION types whose action_param1 is a spellId. A cast/aura action whose
@@ -463,6 +473,10 @@ def _spell_refs(ctx, scope=None):
     # 5. explicit additions the reference walk cannot reach
     for sid in ctx.fixture("missing_spells"):
         note(int(sid), "missing_spells fixture")
+
+    # 6. spells the phase domain ships as spell_area rows (ACF-242: quest invisibility detection)
+    for sid in _sibling("phase").spell_area_spells(ctx):
+        note(int(sid), "spell_area")
     return refs
 
 

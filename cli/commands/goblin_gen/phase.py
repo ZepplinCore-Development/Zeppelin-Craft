@@ -24,7 +24,7 @@ import re
 import zipfile
 
 NAME = "phase"
-TABLES = ["phase_definitions", "conditions"]
+TABLES = ["phase_definitions", "conditions", "spell_area"]
 TIER = "base"
 
 # Zones come from the port profile (ctx.profile.zone_ids).
@@ -155,6 +155,99 @@ def _load_phase_definitions(zones):
     return out
 
 
+SPELL_AURA_PHASE = 261
+SPELL_AREA_COLS = ("spell", "area", "quest_start", "quest_end", "aura_spell", "racemask",
+                   "gender", "autocast", "quest_start_status", "quest_end_status")
+
+
+def _port_areas(ctx):
+    """The port's zones plus every 4.3.4 AreaTable sub-area under them."""
+    recs, _ = ctx.read_wdbc(ctx.whitemane_dbc("AreaTable.dbc"))
+    zones = set(ctx.profile.zone_ids)
+    return {r[0] for r in recs if r[0] in zones or r[2] in zones}
+
+
+def _phase_aura_spells(ctx, spells):
+    """Of `spells`, those with a SPELL_AURA_PHASE effect in the 4.3.4 client (SpellEffect.dbc:
+    field 3 = aura, field 24 = SpellID)."""
+    recs, _ = ctx.read_wdbc(ctx.whitemane_dbc("SpellEffect.dbc"))
+    return {r[24] for r in recs if r[3] == SPELL_AURA_PHASE and r[24] in spells}
+
+
+def spell_area_rows(ctx):
+    """spell_area rows to ship for the port's areas (cached; [] when port_spell_area is off).
+
+    ACF-242: Gilneas NPCs that a quest reveals (Gwen Armstead 34936, quest 14094) spawn with
+    aura 49414 "Generic Quest Invisibility 1"; players see them through 49416 "Detection 1",
+    which the donors grant ONLY via spell_area. With no spell_area ported every such NPC was
+    invisible to everyone. Rules:
+      * Neltharion's rows (world dump) are the source; TDB 4.3.4 adds the (spell, area) pairs
+        Neltharion lacks - e.g. 49416 in Merchant Square 4756 from Lockdown! (14078), which is
+        where Gwen stands on our map-0 terrain (Neltharion grants it in 4757 only).
+      * Rows naming a spell the 4.3.4 client lacks (Neltharion customs 151xxx) are dropped.
+      * Phase auras (aura 261) are dropped: PhaseMgr (F-194 phase_definitions) owns the
+        phasemask in these zones and overwrites it on every recalc.
+      * racemask: Cata Worgen bit 22 -> our race 12. TDB `flags` bit 0 = autocast.
+    """
+    cache = ctx.__dict__.get("_phase_spell_area")
+    if cache is not None:
+        return cache
+    out = []
+    if ctx.profile.port_spell_area:
+        areas = _port_areas(ctx)
+        rows, seen = [], set()
+        fh = _open_world_sql(_DEFAULT_WORLD_ZIP)
+        try:
+            for stmt in _statements(fh):
+                m = _HDR.match(stmt)
+                if not m or m.group(1) != "spell_area":
+                    continue
+                cols = [c.strip().strip('`') for c in m.group(2).split(',')]
+                for r in _parse_values(stmt[m.end():]):
+                    if len(r) != len(cols):
+                        continue
+                    d = {k: int(str(v).strip() or 0) for k, v in zip(cols, r)}
+                    if d["area"] in areas:
+                        rows.append(d); seen.add((d["spell"], d["area"]))
+        finally:
+            fh.close()
+        for r in ctx.tdb_q("SELECT * FROM spell_area WHERE area IN (%s)" % ",".join(map(str, sorted(areas)))):
+            if (int(r["spell"]), int(r["area"])) in seen:
+                continue
+            d = {k: int(r[k]) for k in ("spell", "area", "quest_start", "quest_end", "aura_spell",
+                                        "racemask", "gender", "quest_start_status", "quest_end_status")}
+            d["autocast"] = int(r["flags"]) & 1
+            rows.append(d)
+        phase = _phase_aura_spells(ctx, {r["spell"] for r in rows})
+        # Neltharion custom spells (151xxx) exist in no client: their rows are dead
+        cata_spells = {r[0] for r in ctx.read_wdbc(ctx.whitemane_dbc("Spell.dbc"))[0]}
+        races = _races()
+        for d in rows:
+            if d["spell"] in phase or d["spell"] not in cata_spells \
+                    or (d["aura_spell"] > 0 and d["aura_spell"] not in cata_spells):
+                continue
+            d["racemask"] = races.map_race_mask(d["racemask"])
+            out.append({c: d[c] for c in SPELL_AREA_COLS})
+        out.sort(key=lambda d: (d["spell"], d["area"], d["quest_start"]))
+    ctx.__dict__["_phase_spell_area"] = out
+    return out
+
+
+def spell_area_spells(ctx):
+    """Spells the shipped spell_area rows apply (fed into _spellscope's reference walk)."""
+    rows = spell_area_rows(ctx)
+    return sorted({r["spell"] for r in rows} | {r["aura_spell"] for r in rows if r["aura_spell"] > 0})
+
+
+def _races():
+    import importlib.util
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "_races.py")
+    spec = importlib.util.spec_from_file_location("goblin_gen__races_p", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
 def emit(ctx):
     if not ctx.is_first:                       # single non-SFX file; emit on the Lost Isles pass only
         return "skipped (emitted on Lost Isles pass)"
@@ -213,6 +306,15 @@ def emit(ctx):
             "ConditionValue3": cv3, "NegativeCondition": neg,
             "ErrorType": 0, "ErrorTextId": 0, "ScriptName": "", "Comment": "F-194 phase",
         })
+    sa = spell_area_rows(ctx)
+    if sa:
+        ctx.col.delete("spell_area", "area IN (%s)" % ",".join(
+            str(a) for a in sorted({r["area"] for r in sa})))
+        for r in sa:
+            ctx.col.add("spell_area", r, sort_key=(r["spell"], r["area"], r["quest_start"]))
     per_zone = ", ".join("%d %s" % (sum(1 for d in defs if d[0] == zc.zone_id), zc.label)
                          for zc in ctx.profile.zones)
-    return "phase_definitions=%d (%s) conditions=%d" % (len(defs), per_zone, len(conds))
+    out = "phase_definitions=%d (%s) conditions=%d" % (len(defs), per_zone, len(conds))
+    if sa:
+        out += " spell_area=%d (spells %s)" % (len(sa), spell_area_spells(ctx))
+    return out
