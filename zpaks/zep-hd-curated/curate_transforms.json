@@ -10576,5 +10576,53 @@
   ],
   "result_sha256": "d8db32e59418f5db164776a22bd3f4fb6d0f4bf25263a3f1b6aefecef4c6faf6",
   "base_winner": true
+ },
+ "creature/direwolf/direwolf.m2": {
+  "source": "patch-hd-creatures-mounts",
+  "note": "I-490 portrait camera: auto framing (zep model portrait-fix, ratio 1.6, y -0.3, min share 0.75).",
+  "base_sha256": "3ee26a7e5bd659b938cbaf34b9c867d1d6ad517ad77a9935ee1c085f7a2761d3",
+  "ops": [
+   {
+    "op": "m2.camera.set",
+    "index": 0,
+    "pos": [
+     2.7122,
+     2.1606,
+     0.9082
+    ],
+    "target": [
+     1.2861,
+     -0.0084,
+     0.897
+    ],
+    "fov": 0.7
+   }
+  ],
+  "result_sha256": "10803db1e3c0e46e81cc681b592ba38c7ca58b0a55ad20d6b9f1eeca808dd408",
+  "base_winner": true
+ },
+ "creature/wolf/wolf.m2": {
+  "source": "patch-hd-creatures-mounts",
+  "note": "I-490 portrait camera: auto framing (zep model portrait-fix, ratio 1.6, y -0.3, min share 0.75).",
+  "base_sha256": "1cd0d225da83d4c61f95cb6d62975a30e1dae41cff402280b5dca4f395662767",
+  "ops": [
+   {
+    "op": "m2.camera.set",
+    "index": 0,
+    "pos": [
+     2.6828,
+     2.1506,
+     0.9769
+    ],
+    "target": [
+     1.2677,
+     -0.0016,
+     0.9659
+    ],
+    "fov": 0.7
+   }
+  ],
+  "result_sha256": "f08592d7e0e23b02d26a42248cb3570ec57349783c87fbb152df486504f6fc63",
+  "base_winner": true
  }
 }

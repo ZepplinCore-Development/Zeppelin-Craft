@@ -59394,8 +59394,8 @@
 "ec2f697670cb7f0ac4dda629569b845c64855a94"
 ],
 "CREATURE/DIREWOLF/DIREWOLF.M2":[
-"patch-hd-creatures-mounts",
-"2a598ab3ebe93c0a4ab12d59b3f570495ef5c959"
+"patch-hd-creatures-mounts+fixed",
+"6b6d47008fc10eaabd724b1ec1340b2813c1bd70"
 ],
 "CREATURE/DIREWOLF/DIREWOLF00.SKIN":[
 "patch-hd-creatures-mounts",
@@ -107026,8 +107026,8 @@
 "114b2025ac7dc8b83f7066c1cb6732fda6381b77"
 ],
 "CREATURE/WOLF/WOLF.M2":[
-"patch-hd-creatures-mounts",
-"205c4bf3cdcdfe268831892f992c5e17dd4115ca"
+"patch-hd-creatures-mounts+fixed",
+"361b62e393f1fd6ffca90ee9c37171532b4dacde"
 ],
 "CREATURE/WOLF/WOLF00.SKIN":[
 "patch-hd-creatures-mounts",
