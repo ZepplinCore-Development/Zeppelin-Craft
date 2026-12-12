@@ -1,0 +1,121 @@
+From 0fc54c49a2f8a7e0aa913c0995c7c93515162016 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Sat, 12 Dec 2026 06:13:41 +0000
+Subject: [PATCH] feat: ZepBonusLoot extension - profession tool bonus-roll
+ loot (ACI-494)
+
+- SMSG_ZEP_BONUS_LOOT (0x3A5) handler: server slot -> tool spell table per loot object
+- Lua: event ZEP_BONUS_LOOT(toolSpellId, itemId, count), GetLootSlotZepBonus(slot)
+- UI lives in zep-options ZepBonusLoot.lua (ACF-001)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJT981JvpUmb1RRYq1X
+---
+ Extensions/ZepBonusLoot/src/ZepBonusLoot.cpp | 95 ++++++++++++++++++++
+ 1 file changed, 95 insertions(+)
+ create mode 100644 Extensions/ZepBonusLoot/src/ZepBonusLoot.cpp
+
+diff --git a/Extensions/ZepBonusLoot/src/ZepBonusLoot.cpp b/Extensions/ZepBonusLoot/src/ZepBonusLoot.cpp
+new file mode 100644
+index 00000000..fe6bb517
+--- /dev/null
++++ b/Extensions/ZepBonusLoot/src/ZepBonusLoot.cpp
+@@ -0,0 +1,95 @@
++// ZepBonusLoot: profession tool bonus-roll loot (Zeppelin ACF-001).
++//
++// A profession tool's bonus roll is pure server loot data: a mirrored reference table whose items are
++// gated by a condition on the tool's buff (a spell of family 14). The server finds those items in a
++// loot window and sends SMSG_ZEP_BONUS_LOOT (0x3A5, the unused SET_EXTRA_AURA_INFO_NEED_UPDATE_OBSOLETE)
++// just before SMSG_LOOT_RESPONSE:
++//   uint64 loot guid, uint8 n, n x { uint8 server slot, uint32 tool spell, uint32 item, uint32 count }
++// It is sent only when n > 0.
++//
++// Lua (game state):
++//   event ZEP_BONUS_LOOT(toolSpellId, itemId, count)  once per bonus item, when the packet arrives
++//                                                      (also with auto-loot, which opens no window)
++//   GetLootSlotZepBonus(slot)                          the tool spell that added loot-window slot
++//                                                      `slot` (1-based, as LootSlot/GetLootSlotInfo),
++//                                                      or nil when the slot is not a bonus item
++// The UI that uses them is ZepBonusLoot.lua in zep-options (Interface\FrameXML via ZepFrameXML.toc).
++
++#include <cstring>
++#include "Engine/Source/Base/CDataStore.h"
++#include "Engine/Source/FrameScript/FrameScript.h"
++#include "Engine/Source/lua-5.1/src/lua.h"
++#include "WoW/Source/Extension/ExtensionMgr.h"
++#include "WoW/Source/Ui/LootFrame.h"
++
++namespace {
++
++const uint32_t SMSG_ZEP_BONUS_LOOT = 0x3A5;
++const uint32_t MAX_SERVER_SLOTS = 256;  // the server slot is a uint8
++
++WOWGUID s_bonusLoot;                       // the loot object the table below belongs to
++uint32_t s_bonusTool[MAX_SERVER_SLOTS];    // tool spell per server loot slot, 0 = not a bonus item
++
++int32_t HandleZepBonusLoot(void* param, NETMESSAGE msgId, uint32_t time, CDataStore* msg) {
++    uint64_t guid = 0;
++    uint8_t count = 0;
++    msg->Get(guid);
++    msg->Get(count);
++
++    s_bonusLoot.m_guid = guid;
++    std::memset(s_bonusTool, 0, sizeof(s_bonusTool));
++
++    uint32_t event = sExtensionMgr->GetFrameScriptEventIndex("ZEP_BONUS_LOOT");
++
++    for (uint32_t i = 0; i < count; i++) {
++        uint8_t slot = 0;
++        uint32_t tool = 0;
++        uint32_t item = 0;
++        uint32_t itemCount = 0;
++        msg->Get(slot);
++        msg->Get(tool);
++        msg->Get(item);
++        msg->Get(itemCount);
++
++        s_bonusTool[slot] = tool;
++        sExtensionMgr->Log("ZepBonusLoot: slot %u item %u x%u from tool spell %u", slot, item, itemCount, tool);
++
++        if (event != UINT32_MAX) {
++            FrameScript_SignalEvent(event, "%d%d%d", static_cast<int32_t>(tool), static_cast<int32_t>(item), static_cast<int32_t>(itemCount));
++        }
++    }
++
++    return 1;
++}
++
++// Loot-window slot (1-based; slot 1 is the coins when there are any, as in the stock Lua API) to the
++// server's slot number, through the window's own slot table.
++int32_t Script_GetLootSlotZepBonus(lua_State* L) {
++    int32_t slot = static_cast<int32_t>(lua_tonumber(L, 1)) - 1;
++
++    if (CGLootInfo::m_lootObj && CGLootInfo::m_lootObj == s_bonusLoot) {
++        if (CGLootInfo::m_coins) {
++            slot--;
++        }
++
++        if (slot >= 0 && slot < 18 && CGLootInfo::m_slots[slot].m_itemID) {
++            uint32_t tool = s_bonusTool[CGLootInfo::m_slots[slot].m_slot];
++
++            if (tool) {
++                lua_pushnumber(L, tool);
++                return 1;
++            }
++        }
++    }
++
++    lua_pushnil(L);
++    return 1;
++}
++
++}
++
++void AddZepBonusLootExtension() {
++    sExtensionMgr->RegisterMessageHandler(SMSG_ZEP_BONUS_LOOT, HandleZepBonusLoot, nullptr);
++    sExtensionMgr->RegisterFrameScriptEvent("ZEP_BONUS_LOOT", FRAMESCRIPT_CONTEXTS_GAME);
++    sExtensionMgr->RegisterLuaFunction("GetLootSlotZepBonus", Script_GetLootSlotZepBonus, FRAMESCRIPT_CONTEXTS_GAME);
++}
+-- 
+2.34.1
+
