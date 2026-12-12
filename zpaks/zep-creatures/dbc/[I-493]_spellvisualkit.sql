@@ -1,0 +1,46 @@
+-- [I-493] Sickly Critter Aura (19502): own state kit without the colour tint.
+-- Stock kit 221 has char_proc_1 = 1, a colour tint that MULTIPLIES the model colour
+-- by char_param_0_1 = 0x00FF00, so the critters render neon green. 58 SpellVisuals
+-- share kit 221, so we copy it to 90200 and drop only the tint (char_proc_1 = -1,
+-- params 0). A darker tint colour just made the model muddy (tested in ACF-219).
+-- Kept from stock 221: chest_effect 276 BestowDisease_Impact_Chest, sound 5335.
+DELETE FROM spellvisualkit WHERE id = 90200;
+INSERT INTO spellvisualkit SET
+  id = 90200,
+  start_anim_id = 4294967295,
+  anim_id = 4294967295,
+  head_effect = 0,
+  chest_effect = 276,
+  base_effect = 0,
+  left_hand_effect = 0,
+  right_hand_effect = 0,
+  breath_effect = 0,
+  left_weapon_effect = 0,
+  right_weapon_effect = 0,
+  special_effect_1 = 0,
+  special_effect_2 = 0,
+  special_effect_3 = 0,
+  world_effect = 0,
+  sound_id = 5335,
+  shake_id = 0,
+  char_proc_1 = 4294967295,
+  char_proc_2 = 4294967295,
+  char_proc_3 = 4294967295,
+  char_proc_4 = 4294967295,
+  char_param_0_1 = 0,
+  char_param_0_2 = 0,
+  char_param_0_3 = 0,
+  char_param_0_4 = 0,
+  char_param_1_1 = 0,
+  char_param_1_2 = 0,
+  char_param_1_3 = 0,
+  char_param_1_4 = 0,
+  char_param_2_1 = 0,
+  char_param_2_2 = 0,
+  char_param_2_3 = 0,
+  char_param_2_4 = 0,
+  char_param_3_1 = 0,
+  char_param_3_2 = 0,
+  char_param_3_3 = 0,
+  char_param_3_4 = 0,
+  flags = 0;
