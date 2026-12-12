@@ -570,7 +570,8 @@ def build_adt_place(ctx, recipe_path, dry_run, force):
             continue
 
         click.echo(f'  {rel}: +{stats["wmos_added"]} WMO, +{stats["doodads_added"]} doodad, '
-                   f'{stats["chunks_touched"]} MCNK updated, {stats["size_delta"]:+d} bytes')
+                   f'{stats["chunks_touched"]} MCNK updated, {stats.get("doodad_refs_added", 0)} doodad refs added, '
+                   f'{stats["size_delta"]:+d} bytes')
         for cl in stats.get('terrain_cleared', []):
             click.echo(f'    terrain under WMO uid {cl["uid"]}: {cl["vertices_lowered"]} vertices lowered '
                        f'(max {cl["max_lower"]}), {cl["samples"]} floor samples, min floor-ground gap now '

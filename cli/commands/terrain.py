@@ -1335,3 +1335,78 @@ def terrain_nodes_shot(outdir, guids, sql_file, dist, slot, map_wait):
     missing = set(want) - {r['guid'] for r in rows}
     if missing:
         click.echo(f"not herb/ore node spawns, skipped: {sorted(missing)}", err=True)
+
+
+@terrain.command('refs')
+@click.argument('tiles', nargs=-1)
+@click.option('--zpak', default='patch-open-azeroth', show_default=True,
+              help='Zpak whose parsed-assets ADTs are audited (TILES are globs under its WORLD/MAPS)')
+@click.option('--write-recipe', 'recipe_out', type=click.Path(dir_okay=False), default=None,
+              help='Write (or merge into) an adt-place recipe with a doodad_refs step per tile')
+@click.option('--json', 'json_out', type=click.Path(dir_okay=False), default=None,
+              help='Also dump the full findings as JSON')
+def terrain_refs(tiles, zpak, recipe_out, json_out):
+    """Find ADT doodads with no client collision in part of their footprint (missing MCRF refs, ACI-496).
+
+    The client only tests a unit against the doodads listed in the MCRF of the map chunk (33.3 yd
+    cell) it stands over (CMapChunk::CreateRefs / GetDoodadDefFacets). A doodad missing from a
+    chunk's list still renders, but the player walks or FALLS THROUGH it there. The server's vmaps
+    are unaffected, so `.gps` shows a FloorZ on the deck while the client drops through it.
+
+    A chunk must list a doodad when one of the doodad's collision triangles overlaps the chunk's
+    cell (stock Blizzard tiles pass: 0-2 misses, all tree canopies). Collision that spills over the
+    tile edge is the neighbour tile's job (its own copy of the doodad, same uid) and is not fixed.
+
+    \b
+    Examples:
+      zep world terrain refs 'KALIMDOR/KALIMDOR_35_41.ADT'
+      zep world terrain refs 'KALIMDOR/*.ADT' --json /path/findings.json
+      zep world terrain refs 'KALIMDOR/KALIMDOR_35_41.ADT' \\
+          --write-recipe zpaks/patch-open-azeroth/adt_refs.json
+      zep build adt-place -r zpaks/patch-open-azeroth/adt_refs.json   # then patch-mpq -p O --build
+
+    Trap: an adt-place recipe entry is pinned to the tile's base_sha256, so write refs fixes into
+    their own recipe file (base = the tile as it is now), never into an entry already applied.
+    """
+    import json
+    from lib.adt_placement import sha256
+    from lib.adt_refs import audit_tile, detector
+
+    craft = Path(__file__).resolve().parents[2]
+    root = craft / 'zpaks' / zpak / 'mpq' / 'parsed-assets'
+    maps = root / 'WORLD' / 'MAPS'
+    paths = sorted({p for pat in (tiles or ('*/*.ADT',)) for p in maps.glob(pat.upper())})
+    paths = [p for p in paths if re.fullmatch(r'[A-Z0-9_]+_\d+_\d+\.ADT', p.name)]
+    if not paths:
+        raise click.ClickException(f'no ADT tiles matched under {maps}')
+    det = detector()
+    findings = []
+    for p in paths:
+        r = audit_tile(det, p)
+        if len(det.models) > 3000:
+            det.models.clear()
+        if r['missing']:
+            findings.append(r)
+            click.echo(f"{p.relative_to(root)}: {len(r['missing'])} doodads lack refs")
+            for m in r['missing']:
+                click.echo(f"    uid {m['uid']:>7} {m['model'].rsplit('/', 1)[-1]:<40} at {m['pos']} "
+                           f"chunks {m['chunks']}")
+    total = sum(len(f['missing']) for f in findings)
+    click.echo(f'{len(paths)} tiles scanned, {len(findings)} with missing refs, {total} doodads')
+    if json_out:
+        Path(json_out).write_text(json.dumps(findings, indent=1) + '\n')
+    if recipe_out and findings:
+        rp = Path(recipe_out)
+        recipe = json.loads(rp.read_text()) if rp.exists() else {
+            '_comment': 'Doodad MCRF refs: list each doodad in every chunk its collision mesh overlaps, '
+                        'so the client collides with it there (zep world terrain refs, ACI-496).',
+            'target_zpak': zpak, 'placements': {}}
+        for f in findings:
+            p = Path(f['tile'])
+            rel = str(p.relative_to(root))
+            recipe['placements'][rel] = {
+                'base_sha256': sha256(p.read_bytes()),
+                'doodad_refs': [{'uid': m['uid'], 'chunks': m['chunks'],
+                                 'note': m['model'].rsplit('/', 1)[-1]} for m in f['missing']]}
+        rp.write_text(json.dumps(recipe, indent=2) + '\n')
+        click.echo(f'recipe written: {rp} ({len(findings)} tiles)')

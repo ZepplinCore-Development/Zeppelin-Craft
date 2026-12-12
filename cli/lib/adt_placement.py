@@ -678,6 +678,15 @@ def apply_recipe(adt_path: Path, entry: Dict, *, strict: bool = True) -> Tuple[b
     stats = adt.add_refs(wmo_boxes, doodad_points)
     stats['doodads_moved'] = moved
 
+    # doodad_refs: list an existing doodad in more chunks' MCRF. The client only collides with
+    # doodads its chunk lists (CMapChunk::CreateRefs), so a doodad listed only near its origin has
+    # no collision in the rest of its footprint (ACI-496). `zep world terrain refs` writes these.
+    linked = 0
+    for dr in entry.get('doodad_refs', []):
+        from .adt_refs import add_doodad_refs
+        linked += add_doodad_refs(adt, dr['uid'], dr['chunks'])
+    stats['doodad_refs_added'] = linked
+
     raised = 0
     for tr in entry.get('terrain_raise', []):
         r = adt.raise_terrain(tr['center'], tr['z'], tr['inner_radius'], tr['outer_radius'])
