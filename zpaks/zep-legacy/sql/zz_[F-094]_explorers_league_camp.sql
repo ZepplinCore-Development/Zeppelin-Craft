@@ -21,7 +21,7 @@
 -- female, lantern 2714) and Prospector Ryedol 2910 (display 4900, male).
 -- The tent reuses stock template 193799 (ExcavationTent01, display 7211,
 -- type 5); the fire is Basic Campfire 29784 (type 8, a cooking fire). Supplies
--- by the tent: two Stormwind crates 179972, a barrel 179967 and a grain sack
+-- by the tent: two Stormwind crates 179972 with a barrel 179967 beside them, and a grain sack
 -- 195197 (all stock type 5 with no script). Dig gear: stock Shovel 180651 (type 5).
 -- Rope, harpy feather and banner have no decoration template in stock (rope pile
 -- 186905 is a type 10 goober, the feathers 153239/186591 are type 3 chests), so
@@ -180,7 +180,7 @@ INSERT INTO `gameobject` (`guid`, `id`, `map`, `zoneId`, `areaId`, `spawnMask`, 
     (@FIRE_GUID, @FIRE, 1, 0, 0, 1, 1, -5307.9, -2842.8, -55.98, 0.0, 0, 0, 0, 1, 120, 255, 1, '', 0, 'F-094 I-510 Explorers'' League camp fire'),
     (@CRATE1_GUID, @CRATE, 1, 0, 0, 1, 1, -5295.5, -2842.5, -55.93, 0.6, 0, 0, 0.29552, 0.955336, 120, 255, 1, '', 0, 'F-094 I-510 Explorers'' League camp crate'),
     (@CRATE2_GUID, @CRATE, 1, 0, 0, 1, 1, -5293.5, -2839.5, -55.47, 1.1, 0, 0, 0.522687, 0.852525, 120, 255, 1, '', 0, 'F-094 I-510 Explorers'' League camp crate'),
-    (@BARREL_GUID, @BARREL, 1, 0, 0, 1, 1, -5309.5, -2831.5, -54.87, 0.0, 0, 0, 0, 1, 120, 255, 1, '', 0, 'F-094 I-510 Explorers'' League camp barrel'),
+    (@BARREL_GUID, @BARREL, 1, 0, 0, 1, 1, -5296.5, -2839.6, -55.73, 0.0, 0, 0, 0, 1, 120, 255, 1, '', 0, 'F-094 I-510 Explorers'' League camp barrel'),
     (@SACK_GUID, @SACK, 1, 0, 0, 1, 1, -5297.5, -2846.0, -56.29, 2.3, 0, 0, 0.912764, 0.408487, 120, 255, 1, '', 0, 'F-094 I-510 Explorers'' League camp grain sack'),
     (@SHOVEL_GUID, @SHOVEL, 1, 0, 0, 1, 1, -5297.5, -2833.5, -55.18, 2.0, 0, 0, 0.841471, 0.540302, 120, 255, 1, '', 0, 'F-094 I-510 Explorers'' League camp shovel'),
     (@ROPE_GUID, @ROPE, 1, 0, 0, 1, 1, -5292.5, -2843.0, -55.61, 0.4, 0, 0, 0.198669, 0.980067, 120, 255, 1, '', 0, 'F-094 I-510 Explorers'' League camp rope'),
