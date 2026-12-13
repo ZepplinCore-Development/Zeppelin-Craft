@@ -1,0 +1,36 @@
+From ef59d4bf9f28550cfffbfb6c1f472d2bfdce34db Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Sun, 13 Dec 2026 09:25:53 +0000
+Subject: [PATCH] fix: emote sound lookups no longer kept as dangling pointers
+ into a growing array (ACI-475)
+
+SI2::InitEmoteSounds reserves the lookup array before New(); our EmotesTextSound has 43 emotes in 457
+runs, so ids were written into freed memory (lost emote sounds, heap damage, AV at +0x5842B8 on login).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJQxhNtG1Pn84Mf8rpy
+---
+ WoW/Source/SoundInterface/SoundInterface2Emotes.cpp | 7 +++++++
+ 1 file changed, 7 insertions(+)
+
+diff --git a/WoW/Source/SoundInterface/SoundInterface2Emotes.cpp b/WoW/Source/SoundInterface/SoundInterface2Emotes.cpp
+index 83617af2..fb0bcb86 100644
+--- a/WoW/Source/SoundInterface/SoundInterface2Emotes.cpp
++++ b/WoW/Source/SoundInterface/SoundInterface2Emotes.cpp
+@@ -81,6 +81,13 @@ void SI2::InitEmoteSounds() {
+ 
+     s_numTextEmotes = count;
+ 
++    // Zeppelin (ACI-475 crash triage 2026-12-13): New() reallocates s_textEmoteLookups, which leaves the
++    // pointers already stored in s_textEmoteLookupById dangling. Stock data keeps each emote's rows together,
++    // so only the newest pointer was ever reused; our EmotesTextSound has 43 emotes in 457 runs (race rows
++    // appended), so sound ids were written into freed memory: lost emote sounds, heap damage, and an
++    // ACCESS_VIOLATION at +0x5842B8 when Wine had unmapped the old block. Reserve once: count >= emotes.
++    s_textEmoteLookups.Reserve(static_cast<uint32_t>(count), 0);
++
+     for (int32_t i = 0; i < g_emotesTextSoundDB.m_numRecords; i++) {
+         EmotesTextSoundRec* rec = (i < 0 || i >= g_emotesTextSoundDB.m_numRecords) ? nullptr : &g_emotesTextSoundDB.m_records[i];
+         uint32_t id = rec->m_emotesTextID;
+-- 
+2.34.1
+
