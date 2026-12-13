@@ -1329,6 +1329,167 @@ def client_type(lines, pause):
     click.echo(f'{len(lines)} line(s) typed')
 
 
+@hostcall
+def press(*keys):
+    """xdotool key names (e.g. alt+z, Escape) sent to the client window."""
+    w = _xtool('xdotool', 'search', '--name', WINDOW_NAME, check=False).stdout.split()
+    if not w:
+        raise click.ClickException('client window not found - zep client drive first')
+    _xtool('xdotool', 'windowfocus', w[0], check=False)
+    for k in keys:
+        _xtool('xdotool', 'key', '--window', w[0], k)
+        time.sleep(0.4)
+
+
+@client.command('key')
+@click.argument('keys', nargs=-1, required=True)
+def client_key(keys):
+    """Press keys in the client window (xdotool names): `zep client key alt+z` toggles the UI back."""
+    press(*keys)
+    click.echo(f'{len(keys)} key(s) sent')
+
+
+@hostcall
+def _capture_gif(seconds, fps, width, colours=192, max_mb=0):
+    """Grab the client window for `seconds` at `fps`, downscale to `width` and return an animated GIF as
+    base64 (built on the client's host: full frames never cross the wire). One palette for every frame,
+    taken from a strip of sampled frames, so colours don't shimmer between frames."""
+    from PIL import Image
+    geom = _window_geom()
+    if not geom:
+        raise click.ClickException('client window not found')
+    gx, gy, gw, gh = geom
+    x = _x11()
+    x.XFree.argtypes = [ctypes.c_void_p]
+    d = x.XOpenDisplay(DISPLAY.encode())
+    root = x.XDefaultRootWindow(d)
+    h = round(gh * width / gw)
+    frames, t0, n = [], time.time(), max(2, round(seconds * fps))
+    for i in range(n):
+        ptr = x.XGetImage(d, root, gx, gy, gw, gh, 0xFFFFFFFF, 2)
+        im = ptr.contents
+        raw = ctypes.string_at(im.data, im.bytes_per_line * gh)
+        x.XFree(im.data)                                                         # XDestroyImage is a macro:
+        x.XFree(ctypes.cast(ptr, ctypes.c_void_p))                               # free pixels, then struct
+        frames.append(Image.frombuffer('RGBX', (gw, gh), raw, 'raw', 'BGRX', im.bytes_per_line, 1)
+                      .convert('RGB').resize((width, h), Image.LANCZOS))
+        wait = t0 + (i + 1) / fps - time.time()
+        if wait > 0:
+            time.sleep(wait)
+    took = time.time() - t0
+    x.XCloseDisplay(d)
+    picks = frames[::max(1, len(frames) // 8)][:8]
+    strip = Image.new('RGB', (width, h * len(picks)))
+    for k, f in enumerate(picks):
+        strip.paste(f, (0, k * h))
+    step, scale = 1, 1.0
+    while True:   # over max_mb: fewer colours, then every other frame, then smaller - until it fits
+        use = frames[::step]
+        if scale < 1:
+            use = [f.resize((round(width * scale), round(h * scale)), Image.LANCZOS) for f in use]
+            s2 = strip.resize((round(width * scale), round(strip.height * scale)), Image.LANCZOS)
+        else:
+            s2 = strip
+        pal = s2.quantize(colours, method=Image.Quantize.MEDIANCUT)
+        out = [f.quantize(palette=pal, dither=Image.Dither.FLOYDSTEINBERG) for f in use]
+        buf = io.BytesIO()
+        out[0].save(buf, 'GIF', save_all=True, append_images=out[1:], loop=0,
+                    duration=round(1000 * took / len(use)), optimize=False, disposal=1)
+        if not max_mb or buf.tell() <= max_mb * 1e6 or (scale < 0.45 and step >= 2):
+            break
+        if colours > 96:
+            colours = 96
+        elif step == 1:
+            step = 2
+        else:
+            scale *= 0.8
+    return dict(gif=base64.b64encode(buf.getvalue()).decode(), frames=len(use), seconds=round(took, 2),
+                size=list(out[0].size), colours=colours, step=step)
+
+
+SCENE_HIDE_NAMES = ('UnitNameOwn', 'UnitNameNPC', 'UnitNamePlayerGuild', 'UnitNamePlayerPVPTitle',
+                    'UnitNameFriendlyPlayerName', 'UnitNameEnemyPlayerName', 'UnitNameFriendlyPetName',
+                    'UnitNameEnemyPetName', 'UnitNameNonCombatCreatureName')
+
+
+@client.command('scene')
+@click.argument('out', type=click.Path(dir_okay=False))
+@click.option('--at', 'at', required=True, help='"X Y Z" centre of the scene (the camera orbits it)')
+@click.option('--map', 'map_id', type=int, default=1, show_default=True)
+@click.option('--facing', type=float, default=0.0, show_default=True,
+              help='radians: the camera starts behind this facing, looking along it')
+@click.option('--distance', type=float, default=22, show_default=True, help='camera distance (yd, max ~50)')
+@click.option('--pitch', type=float, default=20, show_default=True,
+              help='degrees the camera looks down on the scene (cameraSavedPitch: 0 = level, 88 = top-down)')
+@click.option('--turn', type=float, default=360, show_default=True, help='degrees the camera orbits')
+@click.option('--seconds', type=float, default=12, show_default=True, help='length of the orbit / GIF')
+@click.option('--fps', type=float, default=10, show_default=True, help='GIF frame rate')
+@click.option('--width', type=int, default=640, show_default=True, help='GIF width in pixels')
+@click.option('--max-mb', type=float, default=9.5, show_default=True,
+              help='shrink the GIF until it fits (Discord bot uploads cap at 10 MB; 0 = no limit)')
+@click.option('--keep-char', is_flag=True, help='leave the camera character visible (no invisible morph)')
+@click.option('--settle', type=float, default=6, show_default=True, help='seconds after the teleport before recording')
+def client_scene(out, at, map_id, facing, distance, pitch, turn, seconds, fps, width, max_mb, keep_char, settle):
+    """Record an orbiting-camera GIF of a spot in the REAL client: terrain, lighting, spawned NPCs (animated)
+    and gameobjects exactly as players see them (ACF-247).
+
+    \b
+    Needs the client in world on a GM character (the dedicated one: account ZEPSCENE, char Scenecam):
+        zep client drive DIR -a ZEPSCENE --char Scenecam --purpose "ACF-247 scene"
+        zep client scene camp.gif --at "-5307 -2845 -56" --facing 4.0 --distance 24
+        zep client release
+    What it does: .gm on, .morph target 11686 on self (invisible: the camera orbits the character), .go xyz to the spot,
+    hides unit names (CVars) and fades UIParent to alpha 0, zooms to --distance (cameraDistanceMax 50 while recording), sets the pitch through
+    cameraSavedPitch + SetView(2), unequips the weapon slots
+    (an invisible morph still draws held weapons), then
+    MoveViewLeft at --turn/--seconds deg/s while grabbing frames; afterwards restores names, UI, the player's camera CVars and .morph reset.
+    Camera facts (2026-12-13): cameraDistanceMax defaults 15 and CameraZoomOut clamps there, and
+    CameraZoomIn + CameraZoomOut on one line cancel out (zoom in fully, then zoom out on a second line);
+    MoveViewUp/Down timing is unreliable for pitch - cameraSavedPitch + SetView(2) is exact; MoveViewLeft
+    orbits at cameraYawMoveSpeed deg/s. The GIF is built on the client's host and shrunk to --max-mb
+    (96 colours, then every other frame, then 80 % size steps).
+    Traps: never UIParent:Hide() - the chat box goes with it and no later typed line arrives (alpha 0 keeps
+    it working; `zep client key alt+z` recovers a hidden UI, and lines typed meanwhile land as keybinds:
+    M opens the map, so `zep client key Escape` after). Discord bot uploads cap at 10 MB: lower
+    --width / --fps / --seconds if the GIF is bigger. Server time sets the light: it is whatever hour it is.
+    """
+    x, y, z = (float(v) for v in at.split())
+    lines = ['.gm on', '.gm fly on']
+    if not keep_char:
+        lines += ['/run ClearTarget()', '.morph target 11686',   # no target = self
+                  '/run for s=16,18 do PickupInventoryItem(s) PutItemInBackpack() end']   # weapons stay visible
+    lines.append(f'.go xyz {x:.2f} {y:.2f} {z:.2f} {map_id} {facing:.3f}')
+    chat(*lines, pause=1.2)
+    time.sleep(settle)
+    names = ';'.join(f"SetCVar('{c}',0)" for c in SCENE_HIDE_NAMES)
+    chat(f"/run {names}",
+         "/run ZEPCAM={GetCVar('cameraDistanceMax'),GetCVar('cameraDistanceMaxFactor'),GetCVar('cameraSmoothStyle'),"
+         "GetCVar('cameraYawMoveSpeed'),GetCVar('cameraSavedPitch'),GetCVar('cameraSavedDistance')}",
+         "/run UIParent:SetAlpha(0) SetCVar('cameraDistanceMax',50) SetCVar('cameraDistanceMaxFactor',1) "
+         "SetCVar('cameraSmoothStyle',0)",
+         f"/run SetCVar('cameraSavedPitch',{pitch:.1f}) SetView(2)",   # pitch: absolute, via the saved view
+         '/run CameraZoomIn(60)', pause=1.5)
+    chat(f'/run CameraZoomOut({distance:.1f})', pause=0.5)   # its own line: In+Out in one frame cancel out
+    time.sleep(1.5)
+    chat(f"/run SetCVar('cameraYawMoveSpeed',{turn / seconds:.3f}) MoveViewLeftStart(1)", pause=0)
+    try:
+        r = _capture_gif(seconds, fps, width, max_mb=max_mb)
+    finally:
+        chat('/run MoveViewLeftStop()', pause=0.3)
+        names = ';'.join(f"SetCVar('{c}',1)" for c in SCENE_HIDE_NAMES)
+        chat(f'/run {names}', '/run UIParent:SetAlpha(1)',
+             "/run if ZEPCAM then SetCVar('cameraDistanceMax',ZEPCAM[1]) SetCVar('cameraDistanceMaxFactor',ZEPCAM[2]) "
+             "SetCVar('cameraSmoothStyle',ZEPCAM[3]) SetCVar('cameraYawMoveSpeed',ZEPCAM[4]) "
+             "SetCVar('cameraSavedPitch',ZEPCAM[5]) SetCVar('cameraSavedDistance',ZEPCAM[6]) end",
+             *(['.morph reset'] if not keep_char else []), pause=0.8)
+    data = base64.b64decode(r['gif'])
+    Path(out).write_bytes(data)
+    mb = len(data) / 1e6
+    click.echo(f"{out}: {r['frames']} frames from {r['seconds']} s, {r['size'][0]}x{r['size'][1]}, "
+               f"{r['colours']} colours, {mb:.1f} MB" + (f"  (frame step {r['step']} to fit --max-mb)" if r['step'] > 1 else '')
+               + ('  (still over the 10 MB Discord bot limit)' if mb > 10 else ''))
+
+
 def _login(enter_world, charselect_wait, username=None):
     user, password = _creds(username)   # credentials live here, never on a test host's disk
     _type_login(user, password, enter_world, charselect_wait)
@@ -1501,3 +1662,34 @@ def _selftest():
     if got != bars:
         raise click.ClickException(f'capture garbled: expected {bars}, got {got} (see I-380)')
     click.echo(click.style('capture path OK (private-colormap window reads back exact R/G/B/W)', fg='green'))
+
+
+@client.command('bot-ports')
+@click.option('--allocate', 'alloc_dir', type=click.Path(file_okay=False), help='instance dir to give a port (prints it)')
+@click.option('--owner', default='', help='feature/session owning the instance, e.g. "ACF-244 rare tests"')
+@click.option('--account', default='', help='auth account the instance logs in with')
+@click.option('--release', 'release_dir', type=click.Path(file_okay=False), help='instance dir to free')
+def client_bot_ports(alloc_dir, owner, account, release_dir):
+    """Shared worldrpc port registry for agent-wow packet-client instances (ACF-219 Track A).
+
+    \b
+    Every bot instance needs its own RPC port. Copying another instance's config.yaml copies its
+    port too: on 2026-12-13, 13 ports were configured in two instances each. Allocate instead:
+      zep client bot-ports                                  list ports; CLASH = configured twice
+      zep client bot-ports --allocate DIR --owner ACF-xxx --account NAME   -> prints the port
+      zep client bot-ports --release DIR
+    The port is never one that is registered, in any agent-wow*/ config.yaml or bound right now;
+    8086 stays the shared ZEPPKT bot. Write the printed port into DIR/config.yaml (worldrpc.port)
+    and AGENT_WOW_RPC_PORT. Registry: Zeppelin-Tools/agent-wow-ports.json (flock).
+    Python: `from lib import bot_ports; bot_ports.allocate(dir, owner, account)`.
+    """
+    from lib import bot_ports
+    if alloc_dir:
+        click.echo(bot_ports.allocate(alloc_dir, owner or 'unknown', account))
+        return
+    if release_dir:
+        bot_ports.release(release_dir)
+        click.echo(f'released {release_dir}')
+        return
+    for line in bot_ports.report():
+        click.echo(line)

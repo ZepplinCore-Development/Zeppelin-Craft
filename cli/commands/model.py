@@ -1668,3 +1668,29 @@ def model_portrait_fix(sheet_dir, only, ratio, y_pos, preview_png, out_dir, skip
             written += 1
         hcf.RECIPES.write_text(json.dumps(raw, indent=1) + '\n')
         click.echo(f'{written} recipes written to {hcf.RECIPES}; next: zep model curate --apply, PATCH-Q build')
+
+
+@model.command('render')
+@click.argument('specs', nargs=-1, required=True)
+@click.option('--out', '-o', type=click.Path(file_okay=False), required=True, help='output folder (a PNG per model)')
+@click.option('--sheet', 'sheet_name', default='sheet.png', show_default=True, help='labelled sheet file in --out ("" = none)')
+@click.option('--cols', type=int, default=5, show_default=True)
+def model_render(specs, out, sheet_name, cols):
+    """Render models in the ACF-216 model viewer (headless Chromium) and lay them out on a labelled sheet (ACF-247).
+
+    \b
+    SPEC = go:<GameObjectDisplayInfo id> | creature:<CreatureDisplayInfo id> | an M2/MDX path,
+    optionally prefixed "Label=":
+        zep model render -o renders/camp "Banner=go:10510" "Rope=go:7538" go:6479 \\
+            "world/generic/passivedoodads/feathers/featherbigbrown.m2" creature:4900
+    Props/paths use the pane of the model option that ships (viewer pick, else current); creature displays get
+    their own skins mapped (lib.rare_render.pane_url). Tiles are cropped to the model: NOT to scale.
+    For a whole scene (terrain, NPCs, lighting, animation) use `zep client scene` - the real client.
+    """
+    from lib import model_render as mr
+    parsed = [tuple(s.split('=', 1)) if '=' in s and not s.startswith(('go:', 'creature:')) else ('', s) for s in specs]
+    rows = mr.render(parsed, Path(out), log=click.echo)
+    for r in rows:
+        click.echo(f"  {r['label']:24s} {r['png']}  ({r['path']})")
+    if sheet_name:
+        click.echo(mr.sheet(rows, Path(out) / sheet_name, cols=cols))
