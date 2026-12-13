@@ -106,4 +106,4 @@ INSERT INTO `quest_poi_points` (`QuestID`, `Idx1`, `Idx2`, `X`, `Y`, `VerifiedBu
     (@QUESTID, 1, 1, -5415, -2247, 0),
     (@QUESTID, 1, 2, -5512, -1853, 0),
     (@QUESTID, 1, 3, -5569, -1930, 0),
-    (@QUESTID, 2, 0, -5307, -2849, 0);
+    (@QUESTID, 2, 0, -5306, -2845, 0);

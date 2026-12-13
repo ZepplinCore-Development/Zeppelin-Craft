@@ -12,6 +12,9 @@
 -- over a 10 yd ring). Nearest camp or NPC 107 yd (Prate Cloudseer, on a ledge
 -- 48 yd up); nearest Galak at Splithoof ~200 yd north. Cloud serpents are
 -- faction 14 (enemies: players only), so they leave the dwarves alone.
+-- Layout: everything sits off the tent's opening (tent o 4.0 faces south-west):
+-- campfire 9 yd out front, a dwarf either side of it facing the fire, banner
+-- by the front corner, supplies along the east side.
 --
 -- Looks reuse stock Explorers' League dwarves whose baked skins already ship
 -- (zep-hd-curated BAKEDNPCTEXTURES): Archaeologist Hollee 2913 (display 1286,
@@ -137,10 +140,10 @@ INSERT INTO `creature` SET
     `spawnMask` = 1,
     `phaseMask` = 1,
     `equipment_id` = 1,
-    `position_x` = -5307.0,
-    `position_y` = -2849.0,
-    `position_z` = -56.6,
-    `orientation` = 1.2,
+    `position_x` = -5305.8,
+    `position_y` = -2844.6,
+    `position_z` = -56.18,
+    `orientation` = 2.43,
     `spawntimesecs` = 300,
     `wander_distance` = 0,
     `MovementType` = 0,
@@ -154,10 +157,10 @@ INSERT INTO `creature` SET
     `spawnMask` = 1,
     `phaseMask` = 1,
     `equipment_id` = 1,
-    `position_x` = -5318.0,
+    `position_x` = -5310.0,
     `position_y` = -2841.0,
-    `position_z` = -55.7,
-    `orientation` = 5.3,
+    `position_z` = -55.79,
+    `orientation` = 5.57,
     `spawntimesecs` = 300,
     `wander_distance` = 0,
     `MovementType` = 0,
@@ -174,7 +177,7 @@ DELETE FROM `gameobject` WHERE `guid` IN (@TENT_GUID, @FIRE_GUID, @CRATE1_GUID, 
     @SHOVEL_GUID, @ROPE_GUID, @FEATHER_GUID, @BANNER_GUID);
 INSERT INTO `gameobject` (`guid`, `id`, `map`, `zoneId`, `areaId`, `spawnMask`, `phaseMask`, `position_x`, `position_y`, `position_z`, `orientation`, `rotation0`, `rotation1`, `rotation2`, `rotation3`, `spawntimesecs`, `animprogress`, `state`, `ScriptName`, `VerifiedBuild`, `Comment`) VALUES
     (@TENT_GUID, @TENT, 1, 0, 0, 1, 1, -5302.0, -2836.0, -55.4, 4.0, 0, 0, 0.909297, -0.416147, 120, 255, 1, '', 0, 'F-094 I-510 Explorers'' League camp tent'),
-    (@FIRE_GUID, @FIRE, 1, 0, 0, 1, 1, -5313.0, -2847.0, -56.35, 0.0, 0, 0, 0, 1, 120, 255, 1, '', 0, 'F-094 I-510 Explorers'' League camp fire'),
+    (@FIRE_GUID, @FIRE, 1, 0, 0, 1, 1, -5307.9, -2842.8, -55.98, 0.0, 0, 0, 0, 1, 120, 255, 1, '', 0, 'F-094 I-510 Explorers'' League camp fire'),
     (@CRATE1_GUID, @CRATE, 1, 0, 0, 1, 1, -5295.5, -2842.5, -55.93, 0.6, 0, 0, 0.29552, 0.955336, 120, 255, 1, '', 0, 'F-094 I-510 Explorers'' League camp crate'),
     (@CRATE2_GUID, @CRATE, 1, 0, 0, 1, 1, -5293.5, -2839.5, -55.47, 1.1, 0, 0, 0.522687, 0.852525, 120, 255, 1, '', 0, 'F-094 I-510 Explorers'' League camp crate'),
     (@BARREL_GUID, @BARREL, 1, 0, 0, 1, 1, -5309.5, -2831.5, -54.87, 0.0, 0, 0, 0, 1, 120, 255, 1, '', 0, 'F-094 I-510 Explorers'' League camp barrel'),
@@ -182,4 +185,4 @@ INSERT INTO `gameobject` (`guid`, `id`, `map`, `zoneId`, `areaId`, `spawnMask`, 
     (@SHOVEL_GUID, @SHOVEL, 1, 0, 0, 1, 1, -5297.5, -2833.5, -55.18, 2.0, 0, 0, 0.841471, 0.540302, 120, 255, 1, '', 0, 'F-094 I-510 Explorers'' League camp shovel'),
     (@ROPE_GUID, @ROPE, 1, 0, 0, 1, 1, -5292.5, -2843.0, -55.61, 0.4, 0, 0, 0.198669, 0.980067, 120, 255, 1, '', 0, 'F-094 I-510 Explorers'' League camp rope'),
     (@FEATHER_GUID, @FEATHER, 1, 0, 0, 1, 1, -5295.5, -2842.5, -54.69, 1.6, 0, 0, 0.717356, 0.696707, 120, 255, 1, '', 0, 'F-094 I-510 Explorers'' League camp feather on crate'),
-    (@BANNER_GUID, @BANNER, 1, 0, 0, 1, 1, -5312.5, -2840.0, -55.67, 4.0, 0, 0, 0.909297, -0.416147, 120, 255, 1, '', 0, 'F-094 I-510 Explorers'' League camp banner');
+    (@BANNER_GUID, @BANNER, 1, 0, 0, 1, 1, -5307.6, -2836.4, -55.36, 4.0, 0, 0, 0.909297, -0.416147, 120, 255, 1, '', 0, 'F-094 I-510 Explorers'' League camp banner');
