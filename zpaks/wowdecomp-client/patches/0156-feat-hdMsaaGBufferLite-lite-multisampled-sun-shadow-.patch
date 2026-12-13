@@ -1,0 +1,720 @@
+From abc46bb9e244429e91c6caa99ef5ca3cb43394c9 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Sun, 13 Dec 2026 06:54:59 +0000
+Subject: [PATCH] feat: hdMsaaGBufferLite - lite multisampled sun shadow record
+ (ACI-475)
+
+- hdMsaaGBufferLite 1: MSAA G-buffer draws use a SPIR-V patched pixel module
+  (motion_spirv::PatchGBufLite) that draws the actual colour sunlit and drops the
+  third (sunlit endpoint) run of the translated body; the sunlit endpoint write
+  mask is 0 and the resolve writes it as zero with the shaded endpoint's tag.
+- Per-sample (hdAlphaAA 2) lite modules take the shaded endpoint branch at
+  gl_SampleID 0 only (PatchGBufSample0); the resolve reads sample 0.
+- Pipeline key bit kKeyGBufLiteHigh; resolve push constant carries the bits.
+- Perf log: World= and GBufResolve= GPU lanes in gpu_stages_ms.
+- Default 0 (full record); MSAA off unaffected.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJQxhNtG1Pn84Mf8rpy
+---
+ .../Gx/CGxDeviceVulkan/hd/HdVulkanAlphaAA.cpp |   7 +
+ .../wxl/src/native/Present.cpp                |  10 +-
+ .../wxl/src/native/Present.hpp                |  13 +-
+ .../wxl/src/native/present/FrameGpu.cpp       |  17 ++
+ .../wxl/src/native/present/Internal.hpp       |   1 +
+ .../wxl/src/native/present/Msaa.cpp           |  11 ++
+ .../native/present/msaa/ResolveGBuffer.frag   |   7 +-
+ .../present/msaa/ResolveGBuffer.frag.spv.h    |  92 ++++++-----
+ .../CGxDeviceVulkan/wxl/src/stages/Chain.cpp  |  12 ++
+ .../wxl/src/vulkan/MotionSpirv.cpp            | 149 ++++++++++++++++++
+ .../wxl/src/vulkan/MotionSpirv.hpp            |  14 ++
+ .../wxl/src/vulkan/Pipelines.cpp              |   2 +
+ .../wxl/src/vulkan/Pipelines.hpp              |   4 +
+ .../wxl/src/vulkan/Shaders.cpp                |  29 ++++
+ .../wxl/src/vulkan/Shaders.hpp                |   3 +
+ .../wxl/src/vulkan/pipelines/Build.cpp        |   7 +
+ .../wxl/src/vulkan/pipelines/Internal.hpp     |   8 +
+ .../wxl/src/vulkan/pipelines/Keys.cpp         |   2 +
+ 18 files changed, 346 insertions(+), 42 deletions(-)
+
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanAlphaAA.cpp b/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanAlphaAA.cpp
+index 16d6f903..642f4b25 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanAlphaAA.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanAlphaAA.cpp
+@@ -47,6 +47,13 @@ void UpdateMsaaGBuffer() {
+         gbuffer = Var("hdMsaaGBuffer", "HD (Vulkan): under MSAA, 1 draws the G-buffer multisampled with the world (resolved by sample 0) so its effects "
+                       "(soft sun shadows, AO normals, TAA object motion) run; 0 keeps the G-buffer and those effects off under MSAA", "1"); // Zeppelin: on by default (user, 2026-12-13)
+     wxlvk::native::present::SetMsaaGBuffer(gbuffer && gbuffer->m_intValue != 0);
++    // Zeppelin ACI-475: hdMsaaGBufferLite - the multisampled G-buffer's per-sample record made smaller
++    static CVar* lite = nullptr;
++    if (!lite)
++        lite = Var("hdMsaaGBufferLite", "HD (Vulkan): the multisampled G-buffer's sun shadow record (hdMsaaGBuffer): 0 full (the world shaded three "
++                   "times: as drawn, shaded, sunlit), 1 lite (drawn sunlit, shaded once more -- at sample 0 only for per-sample foliage; "
++                   "same picture)", "0");
++    wxlvk::native::present::SetMsaaGBufferLite(lite && lite->m_intValue > 0 ? 1u : 0u);
+ }
+ 
+ void Update() {
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/Present.cpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/Present.cpp
+index 4e3c9ec7..fbe4a190 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/Present.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/Present.cpp
+@@ -229,6 +229,8 @@ namespace wxlvk::native::present
+     {
+         s.worldOpen = open;
+         if (open) s.opaqueDone = false;
++        // Zeppelin ACI-475: the opaque world's GPU time (the perf log's World=), to AfterOpaqueWorld
++        if (open && s.open) GpuLaneBegin(s.slots[s.fi].main, kGpuWorld);
+     }
+ 
+     void NoteOpaqueEnd()
+@@ -236,7 +238,13 @@ namespace wxlvk::native::present
+         s.opaqueDone = true;
+         // Zeppelin I-442 (hdMsaaGBuffer): the opaque world is complete: its multisampled G-buffer goes into the 1x one
+         // now, before any consumer of this point (a MidPass, a Record, a stage) reads it.
+-        if (s.gbufMsNewer) GBufferMsaaResolve();
++        if (s.gbufMsNewer)
++        {
++            if (s.open) GpuLaneBegin(s.slots[s.fi].main, kGpuGBufResolve);   // Zeppelin ACI-475: GBufResolve=
++            GBufferMsaaResolve();
++            if (s.open) GpuLaneEnd(s.slots[s.fi].main, kGpuGBufResolve);
++        }
++        if (s.open) GpuLaneEnd(s.slots[s.fi].main, kGpuWorld);
+     }
+ 
+     void RequestGBuffer(bool wanted)
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/Present.hpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/Present.hpp
+index 2d105f04..b3c7c06c 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/Present.hpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/Present.hpp
+@@ -255,6 +255,10 @@ namespace wxlvk::native::present
+     /// Zeppelin I-442 (hdMsaaGBuffer): let the G-buffer be drawn under MSAA (its attachments multisampled with the
+     /// world's colour and depth, resolved by sample 0 at AfterOpaqueWorld). Off: MSAA keeps the G-buffer off.
+     void SetMsaaGBuffer(bool allowed);
++    /// Zeppelin ACI-475 (hdMsaaGBufferLite): bit 0 -- the multisampled G-buffer's draws colour their pixels sunlit (no
++    /// native shadow: the HD stage's shaded endpoint darkens them) and leave the sunlit endpoint, now zero, out of their
++    /// per-sample record; the resolve writes it as zero with the shaded endpoint's depth tag. Per frame, before the world.
++    void SetMsaaGBufferLite(uint32_t bits);
+ 
+     /// Whether the G-buffer's consumers may run under MSAA: MSAA is up, hdMsaaGBuffer allows the G-buffer there and
+     /// its multisampled images were not refused. With MSAA off it is false (and the G-buffer is the 1x one as ever).
+@@ -568,6 +572,8 @@ namespace wxlvk::native::present
+     {
+         kGpuDepthCopy = 0,   ///< the opaque depth copy (src/native/render/DepthHistory.cpp)
+         kGpuPyramid,         ///< the depth pyramid (src/native/render/DepthPyramid.cpp)
++        kGpuWorld,           ///< Zeppelin ACI-475: the world scene's start to AfterOpaqueWorld (the opaque world, its G-buffer and resolve)
++        kGpuGBufResolve,     ///< Zeppelin ACI-475: the multisampled G-buffer's resolve (hdMsaaGBuffer)
+         kGpuLaneCount
+     };
+ 
+@@ -588,9 +594,12 @@ namespace wxlvk::native::present
+         double frameSessionAvg = -1.0;   ///< every harvested frame of the session
+         double frameSessionMax = -1.0;
+         uint64_t frameSessionCount = 0;
+-        double laneAvg[kGpuLaneCount] = { -1.0, -1.0 };
+-        double laneLast[kGpuLaneCount] = { -1.0, -1.0 };
++        double laneAvg[kGpuLaneCount] = { -1.0, -1.0, -1.0, -1.0 };
++        double laneLast[kGpuLaneCount] = { -1.0, -1.0, -1.0, -1.0 };
+         uint32_t passBreaks = 0;   ///< the latest submitted frame's
+     };
+     void GetGpuTimes(GpuTimes& out);
++    /// Zeppelin ACI-475: a lane's average over the frames harvested since the last call (the perf log's window), and how
++    /// many; 0 frames -> -1.
++    double GpuLaneWindowTake(uint32_t lane, uint64_t& frames);
+ }
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/present/FrameGpu.cpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/present/FrameGpu.cpp
+index a63c6f54..f3636e20 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/present/FrameGpu.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/present/FrameGpu.cpp
+@@ -53,9 +53,13 @@ namespace wxlvk::native::present::detail
+             uint32_t count = 0, next = 0;
+             double   last  = -1.0;
+             uint64_t at    = 0;   ///< the harvest that noted the latest value
++            double   winSum = 0.0;   ///< Zeppelin ACI-475: since the last GpuLaneWindowTake
++            uint64_t winCount = 0;
+             void Note(double v, uint64_t harvest)
+             {
+                 at = harvest;
++                winSum += v;
++                ++winCount;
+                 ms[next] = v;
+                 next     = (next + 1) % kGpuWindow;
+                 if (count < kGpuWindow) ++count;
+@@ -222,6 +226,19 @@ namespace wxlvk::native::present
+         sl.lanes |= 1u << lane;
+     }
+ 
++    double GpuLaneWindowTake(uint32_t lane, uint64_t& frames)
++    {
++        using namespace detail;
++        frames = 0;
++        if (!t.available || lane >= kGpuLaneCount) return -1.0;
++        Ring& r = t.lanes[lane];
++        frames = r.winCount;
++        const double avg = r.winCount ? r.winSum / static_cast<double>(r.winCount) : -1.0;
++        r.winSum   = 0.0;
++        r.winCount = 0;
++        return avg;
++    }
++
+     void GetGpuTimes(GpuTimes& out)
+     {
+         using namespace detail;
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/present/Internal.hpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/present/Internal.hpp
+index a4d2b83a..413876db 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/present/Internal.hpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/present/Internal.hpp
+@@ -368,6 +368,7 @@ namespace wxlvk::native::present::detail
+         // read (GBufferMsaaResolve). Off (gbufMsaaAllowed false): MSAA keeps the G-buffer off, as before.
+         bool                  gbufMsaaAllowed = false;   ///< hdMsaaGBuffer (SetMsaaGBuffer)
+         bool                  gbufMsFailed    = false;   ///< the images or the resolve could not be made: off for the session
++        uint32_t              gbufMsLite      = 0;       ///< Zeppelin ACI-475: hdMsaaGBufferLite (SetMsaaGBufferLite), this frame's
+         bool                  gbufMsNewer     = false;   ///< a multisampled G-buffer pass ran since the last resolve
+         uint32_t              gbufMsSamples   = 0;       ///< the count the images were made with
+         VkImage               gbufMsImage[kGBufferAttachments] = {};
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/present/Msaa.cpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/present/Msaa.cpp
+index fda17a4d..70644820 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/present/Msaa.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/present/Msaa.cpp
+@@ -484,6 +484,10 @@ namespace wxlvk::native::present::detail
+                 pl.sType          = VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO;
+                 pl.setLayoutCount = 1;
+                 pl.pSetLayouts    = &s.gbufResolveDsl;
++                // Zeppelin ACI-475 (hdMsaaGBufferLite): the frame's lite bits (ResolveGBuffer.frag)
++                VkPushConstantRange pcr = { VK_SHADER_STAGE_FRAGMENT_BIT, 0, sizeof(uint32_t) };
++                pl.pushConstantRangeCount = 1;
++                pl.pPushConstantRanges    = &pcr;
+                 r = d.CreatePipelineLayout(s.device, &pl, nullptr, &s.gbufResolveLayout);
+                 if (r != VK_SUCCESS) return RefuseGBuffer("vkCreatePipelineLayout", r);
+                 VkDescriptorPoolSize size = { VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, kMsaaGBufferCount };
+@@ -730,6 +734,8 @@ namespace wxlvk::native::present::detail
+         s.dapi->CmdBeginRenderPass(cmd, &begin, VK_SUBPASS_CONTENTS_INLINE);
+         s.dapi->CmdBindPipeline(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, s.gbufResolvePipe);
+         s.dapi->CmdBindDescriptorSets(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, s.gbufResolveLayout, 0, 1, &s.gbufResolveSet, 0, nullptr);
++        const uint32_t lite = s.gbufMsLite;   // Zeppelin ACI-475: what this frame's draws left out of the record
++        s.dapi->CmdPushConstants(cmd, s.gbufResolveLayout, VK_SHADER_STAGE_FRAGMENT_BIT, 0, sizeof lite, &lite);
+         VkViewport v = {};
+         v.width    = static_cast<float>(s.extent.width);
+         v.height   = static_cast<float>(s.extent.height);
+@@ -1017,6 +1023,11 @@ namespace wxlvk::native::present
+     uint32_t MultisampleCount() { return s.msaaFailed ? 1u : s.msaaSamples; }
+ 
+     void SetMsaaGBuffer(bool allowed) { s.gbufMsaaAllowed = allowed; }
++    void SetMsaaGBufferLite(uint32_t bits)   // Zeppelin ACI-475
++    {
++        s.gbufMsLite = bits & 1u;
++        wxlvk::vk::pipelines::SetGBufferLite(s.gbufMsLite);
++    }
+ 
+     bool GBufferMultisampled() { return GBufferMsaaOn(); }
+ }
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/present/msaa/ResolveGBuffer.frag b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/present/msaa/ResolveGBuffer.frag
+index 9297f049..2c28529f 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/present/msaa/ResolveGBuffer.frag
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/present/msaa/ResolveGBuffer.frag
+@@ -29,11 +29,16 @@ layout(location = 1) out vec4 outShadowLow;
+ layout(location = 2) out vec4 outShadowHigh;
+ layout(location = 3) out vec4 outMotion;
+ 
++// Zeppelin ACI-475 (hdMsaaGBufferLite, Msaa.cpp SetMsaaGBufferLite): bit 0 -- this frame's draws coloured their pixels
++// sunlit and left the sunlit endpoint out (motion_spirv::PatchGBufLite): it is zero, with the shaded endpoint's depth tag
++// as the full record carries it.
++layout(push_constant) uniform Lite { uint bits; } lite;
++
+ void main()
+ {
+     const ivec2 p = ivec2(gl_FragCoord.xy);
+     outNormal     = texelFetch(normal, p, 0);
+     outShadowLow  = texelFetch(shadowLow, p, 0);
+-    outShadowHigh = texelFetch(shadowHigh, p, 0);
++    outShadowHigh = (lite.bits & 1u) != 0u ? vec4(0.0, 0.0, 0.0, outShadowLow.a) : texelFetch(shadowHigh, p, 0);
+     outMotion     = texelFetch(motion, p, 0);
+ }
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/present/msaa/ResolveGBuffer.frag.spv.h b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/present/msaa/ResolveGBuffer.frag.spv.h
+index 4bf1c8f6..0bfeeff6 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/present/msaa/ResolveGBuffer.frag.spv.h
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/present/msaa/ResolveGBuffer.frag.spv.h
+@@ -1,48 +1,64 @@
+ 	// 1116.6.0
+ 	 #pragma once
+ const uint32_t kMsaaResolveGBufferFrag[] = {
+-	0x07230203,0x00010000,0x0008000b,0x0000002f,0x00000000,0x00020011,0x00000001,0x0006000b,
++	0x07230203,0x00010000,0x0008000b,0x00000047,0x00000000,0x00020011,0x00000001,0x0006000b,
+ 	0x00000001,0x4c534c47,0x6474732e,0x3035342e,0x00000000,0x0003000e,0x00000000,0x00000001,
+ 	0x000a000f,0x00000004,0x00000004,0x6e69616d,0x00000000,0x0000000d,0x00000013,0x0000001d,
+-	0x00000023,0x00000029,0x00030010,0x00000004,0x00000007,0x00030003,0x00000002,0x000001c2,
++	0x00000023,0x00000041,0x00030010,0x00000004,0x00000007,0x00030003,0x00000002,0x000001c2,
+ 	0x00040005,0x00000004,0x6e69616d,0x00000000,0x00030005,0x00000009,0x00000070,0x00060005,
+ 	0x0000000d,0x465f6c67,0x43676172,0x64726f6f,0x00000000,0x00050005,0x00000013,0x4e74756f,
+ 	0x616d726f,0x0000006c,0x00040005,0x00000017,0x6d726f6e,0x00006c61,0x00060005,0x0000001d,
+ 	0x5374756f,0x6f646168,0x776f4c77,0x00000000,0x00050005,0x0000001e,0x64616873,0x6f4c776f,
+-	0x00000077,0x00060005,0x00000023,0x5374756f,0x6f646168,0x67694877,0x00000068,0x00050005,
+-	0x00000024,0x64616873,0x6948776f,0x00006867,0x00050005,0x00000029,0x4d74756f,0x6f69746f,
+-	0x0000006e,0x00040005,0x0000002a,0x69746f6d,0x00006e6f,0x00040047,0x0000000d,0x0000000b,
+-	0x0000000f,0x00040047,0x00000013,0x0000001e,0x00000000,0x00040047,0x00000017,0x00000021,
+-	0x00000000,0x00040047,0x00000017,0x00000022,0x00000000,0x00040047,0x0000001d,0x0000001e,
+-	0x00000001,0x00040047,0x0000001e,0x00000021,0x00000001,0x00040047,0x0000001e,0x00000022,
+-	0x00000000,0x00040047,0x00000023,0x0000001e,0x00000002,0x00040047,0x00000024,0x00000021,
+-	0x00000002,0x00040047,0x00000024,0x00000022,0x00000000,0x00040047,0x00000029,0x0000001e,
+-	0x00000003,0x00040047,0x0000002a,0x00000021,0x00000003,0x00040047,0x0000002a,0x00000022,
+-	0x00000000,0x00020013,0x00000002,0x00030021,0x00000003,0x00000002,0x00040015,0x00000006,
+-	0x00000020,0x00000001,0x00040017,0x00000007,0x00000006,0x00000002,0x00040020,0x00000008,
+-	0x00000007,0x00000007,0x00030016,0x0000000a,0x00000020,0x00040017,0x0000000b,0x0000000a,
+-	0x00000004,0x00040020,0x0000000c,0x00000001,0x0000000b,0x0004003b,0x0000000c,0x0000000d,
+-	0x00000001,0x00040017,0x0000000e,0x0000000a,0x00000002,0x00040020,0x00000012,0x00000003,
+-	0x0000000b,0x0004003b,0x00000012,0x00000013,0x00000003,0x00090019,0x00000014,0x0000000a,
+-	0x00000001,0x00000000,0x00000000,0x00000001,0x00000001,0x00000000,0x0003001b,0x00000015,
+-	0x00000014,0x00040020,0x00000016,0x00000000,0x00000015,0x0004003b,0x00000016,0x00000017,
+-	0x00000000,0x0004002b,0x00000006,0x0000001a,0x00000000,0x0004003b,0x00000012,0x0000001d,
+-	0x00000003,0x0004003b,0x00000016,0x0000001e,0x00000000,0x0004003b,0x00000012,0x00000023,
+-	0x00000003,0x0004003b,0x00000016,0x00000024,0x00000000,0x0004003b,0x00000012,0x00000029,
+-	0x00000003,0x0004003b,0x00000016,0x0000002a,0x00000000,0x00050036,0x00000002,0x00000004,
+-	0x00000000,0x00000003,0x000200f8,0x00000005,0x0004003b,0x00000008,0x00000009,0x00000007,
+-	0x0004003d,0x0000000b,0x0000000f,0x0000000d,0x0007004f,0x0000000e,0x00000010,0x0000000f,
+-	0x0000000f,0x00000000,0x00000001,0x0004006e,0x00000007,0x00000011,0x00000010,0x0003003e,
+-	0x00000009,0x00000011,0x0004003d,0x00000015,0x00000018,0x00000017,0x0004003d,0x00000007,
+-	0x00000019,0x00000009,0x00040064,0x00000014,0x0000001b,0x00000018,0x0007005f,0x0000000b,
+-	0x0000001c,0x0000001b,0x00000019,0x00000040,0x0000001a,0x0003003e,0x00000013,0x0000001c,
+-	0x0004003d,0x00000015,0x0000001f,0x0000001e,0x0004003d,0x00000007,0x00000020,0x00000009,
+-	0x00040064,0x00000014,0x00000021,0x0000001f,0x0007005f,0x0000000b,0x00000022,0x00000021,
+-	0x00000020,0x00000040,0x0000001a,0x0003003e,0x0000001d,0x00000022,0x0004003d,0x00000015,
+-	0x00000025,0x00000024,0x0004003d,0x00000007,0x00000026,0x00000009,0x00040064,0x00000014,
+-	0x00000027,0x00000025,0x0007005f,0x0000000b,0x00000028,0x00000027,0x00000026,0x00000040,
+-	0x0000001a,0x0003003e,0x00000023,0x00000028,0x0004003d,0x00000015,0x0000002b,0x0000002a,
+-	0x0004003d,0x00000007,0x0000002c,0x00000009,0x00040064,0x00000014,0x0000002d,0x0000002b,
+-	0x0007005f,0x0000000b,0x0000002e,0x0000002d,0x0000002c,0x00000040,0x0000001a,0x0003003e,
+-	0x00000029,0x0000002e,0x000100fd,0x00010038
++	0x00000077,0x00060005,0x00000023,0x5374756f,0x6f646168,0x67694877,0x00000068,0x00040005,
++	0x00000025,0x6574694c,0x00000000,0x00050006,0x00000025,0x00000000,0x73746962,0x00000000,
++	0x00040005,0x00000027,0x6574696c,0x00000000,0x00050005,0x0000003b,0x64616873,0x6948776f,
++	0x00006867,0x00050005,0x00000041,0x4d74756f,0x6f69746f,0x0000006e,0x00040005,0x00000042,
++	0x69746f6d,0x00006e6f,0x00040047,0x0000000d,0x0000000b,0x0000000f,0x00040047,0x00000013,
++	0x0000001e,0x00000000,0x00040047,0x00000017,0x00000021,0x00000000,0x00040047,0x00000017,
++	0x00000022,0x00000000,0x00040047,0x0000001d,0x0000001e,0x00000001,0x00040047,0x0000001e,
++	0x00000021,0x00000001,0x00040047,0x0000001e,0x00000022,0x00000000,0x00040047,0x00000023,
++	0x0000001e,0x00000002,0x00030047,0x00000025,0x00000002,0x00050048,0x00000025,0x00000000,
++	0x00000023,0x00000000,0x00040047,0x0000003b,0x00000021,0x00000002,0x00040047,0x0000003b,
++	0x00000022,0x00000000,0x00040047,0x00000041,0x0000001e,0x00000003,0x00040047,0x00000042,
++	0x00000021,0x00000003,0x00040047,0x00000042,0x00000022,0x00000000,0x00020013,0x00000002,
++	0x00030021,0x00000003,0x00000002,0x00040015,0x00000006,0x00000020,0x00000001,0x00040017,
++	0x00000007,0x00000006,0x00000002,0x00040020,0x00000008,0x00000007,0x00000007,0x00030016,
++	0x0000000a,0x00000020,0x00040017,0x0000000b,0x0000000a,0x00000004,0x00040020,0x0000000c,
++	0x00000001,0x0000000b,0x0004003b,0x0000000c,0x0000000d,0x00000001,0x00040017,0x0000000e,
++	0x0000000a,0x00000002,0x00040020,0x00000012,0x00000003,0x0000000b,0x0004003b,0x00000012,
++	0x00000013,0x00000003,0x00090019,0x00000014,0x0000000a,0x00000001,0x00000000,0x00000000,
++	0x00000001,0x00000001,0x00000000,0x0003001b,0x00000015,0x00000014,0x00040020,0x00000016,
++	0x00000000,0x00000015,0x0004003b,0x00000016,0x00000017,0x00000000,0x0004002b,0x00000006,
++	0x0000001a,0x00000000,0x0004003b,0x00000012,0x0000001d,0x00000003,0x0004003b,0x00000016,
++	0x0000001e,0x00000000,0x0004003b,0x00000012,0x00000023,0x00000003,0x00040015,0x00000024,
++	0x00000020,0x00000000,0x0003001e,0x00000025,0x00000024,0x00040020,0x00000026,0x00000009,
++	0x00000025,0x0004003b,0x00000026,0x00000027,0x00000009,0x00040020,0x00000028,0x00000009,
++	0x00000024,0x0004002b,0x00000024,0x0000002b,0x00000001,0x0004002b,0x00000024,0x0000002d,
++	0x00000000,0x00020014,0x0000002e,0x00040020,0x00000030,0x00000007,0x0000000b,0x0004002b,
++	0x0000000a,0x00000034,0x00000000,0x0004002b,0x00000024,0x00000035,0x00000003,0x00040020,
++	0x00000036,0x00000003,0x0000000a,0x0004003b,0x00000016,0x0000003b,0x00000000,0x0004003b,
++	0x00000012,0x00000041,0x00000003,0x0004003b,0x00000016,0x00000042,0x00000000,0x00050036,
++	0x00000002,0x00000004,0x00000000,0x00000003,0x000200f8,0x00000005,0x0004003b,0x00000008,
++	0x00000009,0x00000007,0x0004003b,0x00000030,0x00000031,0x00000007,0x0004003d,0x0000000b,
++	0x0000000f,0x0000000d,0x0007004f,0x0000000e,0x00000010,0x0000000f,0x0000000f,0x00000000,
++	0x00000001,0x0004006e,0x00000007,0x00000011,0x00000010,0x0003003e,0x00000009,0x00000011,
++	0x0004003d,0x00000015,0x00000018,0x00000017,0x0004003d,0x00000007,0x00000019,0x00000009,
++	0x00040064,0x00000014,0x0000001b,0x00000018,0x0007005f,0x0000000b,0x0000001c,0x0000001b,
++	0x00000019,0x00000040,0x0000001a,0x0003003e,0x00000013,0x0000001c,0x0004003d,0x00000015,
++	0x0000001f,0x0000001e,0x0004003d,0x00000007,0x00000020,0x00000009,0x00040064,0x00000014,
++	0x00000021,0x0000001f,0x0007005f,0x0000000b,0x00000022,0x00000021,0x00000020,0x00000040,
++	0x0000001a,0x0003003e,0x0000001d,0x00000022,0x00050041,0x00000028,0x00000029,0x00000027,
++	0x0000001a,0x0004003d,0x00000024,0x0000002a,0x00000029,0x000500c7,0x00000024,0x0000002c,
++	0x0000002a,0x0000002b,0x000500ab,0x0000002e,0x0000002f,0x0000002c,0x0000002d,0x000300f7,
++	0x00000033,0x00000000,0x000400fa,0x0000002f,0x00000032,0x0000003a,0x000200f8,0x00000032,
++	0x00050041,0x00000036,0x00000037,0x0000001d,0x00000035,0x0004003d,0x0000000a,0x00000038,
++	0x00000037,0x00070050,0x0000000b,0x00000039,0x00000034,0x00000034,0x00000034,0x00000038,
++	0x0003003e,0x00000031,0x00000039,0x000200f9,0x00000033,0x000200f8,0x0000003a,0x0004003d,
++	0x00000015,0x0000003c,0x0000003b,0x0004003d,0x00000007,0x0000003d,0x00000009,0x00040064,
++	0x00000014,0x0000003e,0x0000003c,0x0007005f,0x0000000b,0x0000003f,0x0000003e,0x0000003d,
++	0x00000040,0x0000001a,0x0003003e,0x00000031,0x0000003f,0x000200f9,0x00000033,0x000200f8,
++	0x00000033,0x0004003d,0x0000000b,0x00000040,0x00000031,0x0003003e,0x00000023,0x00000040,
++	0x0004003d,0x00000015,0x00000043,0x00000042,0x0004003d,0x00000007,0x00000044,0x00000009,
++	0x00040064,0x00000014,0x00000045,0x00000043,0x0007005f,0x0000000b,0x00000046,0x00000045,
++	0x00000044,0x00000040,0x0000001a,0x0003003e,0x00000041,0x00000046,0x000100fd,0x00010038
+ };
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/stages/Chain.cpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/stages/Chain.cpp
+index 4890ab21..4c98c554 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/stages/Chain.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/stages/Chain.cpp
+@@ -478,6 +478,18 @@ namespace wxlvk::stages::chain
+             if (n < 0 || static_cast<size_t>(n) >= size - used) break;
+             used += static_cast<size_t>(n);
+         }
++        // Zeppelin ACI-475: the opaque world (start to AfterOpaqueWorld) and the multisampled G-buffer's resolve.
++        static const struct { uint32_t lane; const char* name; } kLanes[] = { { present::kGpuWorld, "World" },
++                                                                               { present::kGpuGBufResolve, "GBufResolve" } };
++        for (const auto& l : kLanes)
++        {
++            uint64_t frames = 0;
++            const double ms = present::GpuLaneWindowTake(l.lane, frames);
++            if (!frames || used + 1 >= size) continue;
++            const int n = std::snprintf(out + used, size - used, " %s=%.3f", l.name, ms);
++            if (n < 0 || static_cast<size_t>(n) >= size - used) break;
++            used += static_cast<size_t>(n);
++        }
+         return used;
+     }
+ 
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/MotionSpirv.cpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/MotionSpirv.cpp
+index b7595d2b..e78978cb 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/MotionSpirv.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/MotionSpirv.cpp
+@@ -928,4 +928,153 @@ bool PatchModelForever(std::vector<uint32_t>& words, const char*& why)
+     m.Write(words, functions);
+     return true;
+ }
++
++// Zeppelin ACI-475 (hdMsaaGBufferLite): the G-buffer pixel module's main() runs the translated body three times --
++// HDActual (the engine's colour, the native shadow map read as it is), then HDEndpoint with the shadow override 0
++// (shaded) and 1 (sunlit), each into a delta from the actual colour. Here the actual run takes the sunlit override,
++// so its colour IS the sunlit endpoint (that delta is zero) and the sunlit run is dropped. Found by shape, not by
++// name: exactly three calls in the entry function, the last two to the same function; the override is the one
++// variable the third call's prologue stores a different value to than the first call's prologue does.
++bool PatchGBufLite(std::vector<uint32_t>& words, const char*& why)
++{
++    struct At { size_t at; uint16_t op; uint32_t n; };
++    if (words.size() < 5 || words[0] != 0x07230203u) { why = "not SPIR-V"; return false; }
++    std::vector<At> ins;
++    uint32_t entry = 0;
++    bool fragment = false;
++    for (size_t i = 5; i < words.size();)
++    {
++        const uint32_t n = words[i] >> 16;
++        if (!n || i + n > words.size()) { why = "truncated instruction"; return false; }
++        const uint16_t op = static_cast<uint16_t>(words[i] & 0xFFFFu);
++        if (op == opEntryPoint && n >= 3) { entry = words[i + 2]; fragment = words[i + 1] == modelFragment; }
++        ins.push_back({i, op, n});
++        i += n;
++    }
++    if (!entry || !fragment) { why = "not a fragment module"; return false; }
++    size_t begin = ins.size(), end = ins.size();
++    for (size_t k = 0; k < ins.size(); ++k)
++    {
++        if (begin == ins.size() && ins[k].op == opFunction && ins[k].n >= 5 && words[ins[k].at + 2] == entry) begin = k;
++        else if (begin != ins.size() && ins[k].op == opFunctionEnd) { end = k; break; }
++    }
++    if (end == ins.size()) { why = "no entry function"; return false; }
++    std::vector<size_t> calls;
++    for (size_t k = begin; k < end; ++k)
++        if (ins[k].op == opFunctionCall) calls.push_back(k);
++    if (calls.size() != 3) { why = "not three calls in main (no HD endpoints)"; return false; }
++    auto callee = [&](size_t k) { return words[ins[k].at + 3]; };
++    if (callee(calls[1]) != callee(calls[2]) || callee(calls[0]) == callee(calls[1])) { why = "calls not actual + endpoint x2"; return false; }
++    // The stores before the first call and between the second and the third: (pointer, value).
++    auto stores = [&](size_t from, size_t to) {
++        std::vector<std::pair<uint32_t, uint32_t>> out;
++        for (size_t k = from; k < to; ++k)
++            if (ins[k].op == opStore && ins[k].n >= 3) out.push_back({words[ins[k].at + 1], words[ins[k].at + 2]});
++        return out;
++    };
++    const auto first = stores(begin, calls[0]), third = stores(calls[1] + 1, calls[2]);
++    // The last value each prologue stores to each pointer; the override is the one pointer they disagree on.
++    auto last = [](const std::vector<std::pair<uint32_t, uint32_t>>& v) {
++        std::map<uint32_t, uint32_t> out;
++        for (const auto& s : v) out[s.first] = s.second;
++        return out;
++    };
++    const auto l0 = last(first), l3 = last(third);
++    uint32_t ovr = 0, sunlit = 0;
++    int found = 0;
++    for (const auto& s : l3)
++    {
++        auto it = l0.find(s.first);
++        if (it != l0.end() && it->second != s.second) { ovr = s.first; sunlit = s.second; ++found; }
++    }
++    if (found != 1) { why = "no single shadow override variable"; return false; }
++    for (size_t k = begin; k < calls[0]; ++k)
++        if (ins[k].op == opStore && ins[k].n >= 3 && words[ins[k].at + 1] == ovr) words[ins[k].at + 2] = sunlit;
++    // The sunlit run goes (its void result is never used).
++    const size_t at = ins[calls[2]].at, n = ins[calls[2]].n;
++    words.erase(words.begin() + static_cast<std::ptrdiff_t>(at), words.begin() + static_cast<std::ptrdiff_t>(at + n));
++    return true;
++}
++
++// Zeppelin ACI-475 (hdMsaaGBufferLite, per-sample modules): a draw shaded per sample (hdAlphaAA 2) runs the shaded
++// endpoint's body once per sample, but the resolve reads sample 0 alone (ResolveGBuffer.frag). The endpoints' branch
++// in main() is taken only by the invocation of sample 0 (gl_SampleID == 0); the others write the "no endpoints" record
++// their prologue stored, which nobody reads. Applied after PatchGBufLite and the per-sample patch.
++bool PatchGBufSample0(std::vector<uint32_t>& words, const char*& why)
++{
++    struct At { size_t at; uint16_t op; uint32_t n; };
++    constexpr uint16_t opCapability = 17, opTypeBool = 20, opIEqual = 170, opLogicalAnd = 167, opPhi = 245;
++    constexpr uint32_t capSampleRateShading = 35, builtInSampleId = 18;
++    if (words.size() < 5 || words[0] != 0x07230203u) { why = "not SPIR-V"; return false; }
++    std::vector<At> ins;
++    uint32_t entry = 0, bound = words[3];
++    size_t entryAt = 0, firstFunction = 0, firstAnnotation = 0, lastCapEnd = 0;
++    bool hasCap = false;
++    uint32_t intType = 0, boolType = 0;
++    std::unordered_map<uint32_t, uint32_t> resultType;   // id -> its type (function-scope values)
++    for (size_t i = 5; i < words.size();)
++    {
++        const uint32_t n = words[i] >> 16;
++        if (!n || i + n > words.size()) { why = "truncated instruction"; return false; }
++        const uint16_t op = static_cast<uint16_t>(words[i] & 0xFFFFu);
++        if (op == opCapability) { lastCapEnd = i + n; if (words[i + 1] == capSampleRateShading) hasCap = true; }
++        if (op == opEntryPoint && n >= 3) { entry = words[i + 2]; entryAt = i; if (words[i + 1] != modelFragment) { why = "not a fragment module"; return false; } }
++        if ((op == opDecorate || op == opMemberDecorate) && !firstAnnotation) firstAnnotation = i;
++        if (op == opFunction && !firstFunction) firstFunction = i;
++        if (!firstFunction && op == opTypeInt && n == 4 && words[i + 2] == 32 && (!intType || words[i + 3] == 1)) intType = words[i + 1];
++        if (!firstFunction && op == opTypeBool && n == 2) boolType = words[i + 1];
++        if (firstFunction && Shape(op) == 1 && n >= 3) resultType[words[i + 2]] = words[i + 1];
++        ins.push_back({i, op, n});
++        i += n;
++    }
++    if (!entry || !entryAt || !firstFunction || !firstAnnotation || !lastCapEnd || !intType || !boolType) { why = "module shape"; return false; }
++    size_t begin = ins.size(), end = ins.size();
++    for (size_t k = 0; k < ins.size(); ++k)
++    {
++        if (begin == ins.size() && ins[k].op == opFunction && words[ins[k].at + 2] == entry) begin = k;
++        else if (begin != ins.size() && ins[k].op == opFunctionEnd) { end = k; break; }
++    }
++    if (end == ins.size()) { why = "no entry function"; return false; }
++    std::vector<size_t> calls;
++    for (size_t k = begin; k < end; ++k)
++        if (ins[k].op == opFunctionCall) calls.push_back(k);
++    if (calls.size() != 2) { why = "not the lite shape (actual + one endpoint)"; return false; }
++    // The block of the endpoint's call, and the conditional branch into it (selection merge right before).
++    size_t label = calls[1];
++    while (label > begin && ins[label].op != opLabel) --label;
++    if (ins[label].op != opLabel) { why = "no block"; return false; }
++    const uint32_t blockId = words[ins[label].at + 1];
++    size_t branch = ins.size();
++    for (size_t k = begin; k < label; ++k)
++        if (ins[k].op == opBranchConditional && ins[k].n >= 4 && words[ins[k].at + 2] == blockId) branch = k;
++    if (branch == ins.size() || ins[branch - 1].op != opSelectionMerge) { why = "no endpoint branch"; return false; }
++    const uint32_t cond = words[ins[branch].at + 1];
++    auto rt = resultType.find(cond);
++    if (rt == resultType.end() || rt->second != boolType) { why = "branch condition not a bool value"; return false; }
++
++    const uint32_t ptrType = bound++, var = bound++, zero = bound++, sid = bound++, is0 = bound++, both = bound++;
++    // Back to front, so the earlier offsets hold.
++    words[ins[branch].at + 1] = both;
++    const uint32_t body[] = { (4u << 16) | opLoad, intType, sid, var,
++                              (5u << 16) | opIEqual, boolType, is0, sid, zero,
++                              (5u << 16) | opLogicalAnd, boolType, both, cond, is0 };
++    words.insert(words.begin() + static_cast<std::ptrdiff_t>(ins[branch - 1].at), body, body + sizeof body / 4);
++    const uint32_t globals[] = { (4u << 16) | opTypePointer, ptrType, scInput, intType,
++                                 (4u << 16) | opVariable, ptrType, var, scInput,
++                                 (4u << 16) | opConstant, intType, zero, 0u };
++    words.insert(words.begin() + static_cast<std::ptrdiff_t>(firstFunction), globals, globals + sizeof globals / 4);
++    const uint32_t decoration[] = { (4u << 16) | opDecorate, var, decBuiltIn, builtInSampleId };
++    words.insert(words.begin() + static_cast<std::ptrdiff_t>(firstAnnotation), decoration, decoration + 4);
++    const uint32_t entryWords = words[entryAt] >> 16;
++    words.insert(words.begin() + static_cast<std::ptrdiff_t>(entryAt + entryWords), var);
++    words[entryAt] = ((entryWords + 1) << 16) | opEntryPoint;
++    if (!hasCap)
++    {
++        const uint32_t cap[2] = { (2u << 16) | opCapability, capSampleRateShading };
++        words.insert(words.begin() + static_cast<std::ptrdiff_t>(lastCapEnd), cap, cap + 2);
++    }
++    words[3] = bound;
++    (void)opPhi;
++    return true;
++}
+ }
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/MotionSpirv.hpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/MotionSpirv.hpp
+index 8b0c1a3f..87f2ca17 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/MotionSpirv.hpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/MotionSpirv.hpp
+@@ -51,4 +51,18 @@ namespace wxlvk::vk::motion_spirv
+      * False (untouched, `why` set) when it is not a fragment module with color0.
+      */
+     bool PatchModelForever(std::vector<uint32_t>& words, const char*& why);
++
++    /**
++     * Zeppelin ACI-475 (hdMsaaGBufferLite): a G-buffer pixel module whose actual colour is the sunlit endpoint (the HD
++     * shadow override 1 in its first run) and without the sunlit endpoint's run; its sunlit delta output is then
++     * meaningless (the pipeline masks it, the resolve writes zero). False (untouched, `why` set) when main() is not the
++     * HDActual + 2 x HDEndpoint shape.
++     */
++    bool PatchGBufLite(std::vector<uint32_t>& words, const char*& why);
++
++    /**
++     * Zeppelin ACI-475 (hdMsaaGBufferLite, per-sample modules): after PatchGBufLite, the endpoint's branch is taken by
++     * the invocation of sample 0 only (the resolve reads sample 0). False (untouched) when the shape is not the lite one.
++     */
++    bool PatchGBufSample0(std::vector<uint32_t>& words, const char*& why);
+ }
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/Pipelines.cpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/Pipelines.cpp
+index 3f401d11..f4896123 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/Pipelines.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/Pipelines.cpp
+@@ -91,6 +91,8 @@ namespace wxlvk::vk::pipelines
+ 
+     void SetAlphaAASharp(uint32_t style) {s.alphaAASharp = style > 3u ? 3u : style;} // Zeppelin F-223A
+ 
++    void SetGBufferLite(uint32_t bits) { s.gbufLite = bits & 1u; }   // Zeppelin ACI-475 (hdMsaaGBufferLite)
++
+     VkPipelineCache PipelineCache() { return s.ready ? s.cache : VK_NULL_HANDLE; }
+ 
+     // Zeppelin (after Mado's SAUV1): the save runs on a thread of its own. vkGetPipelineCacheData needs no
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/Pipelines.hpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/Pipelines.hpp
+index b80a4dcb..28f05ca4 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/Pipelines.hpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/Pipelines.hpp
+@@ -168,6 +168,10 @@ namespace wxlvk::vk::pipelines
+     /// there, plain alpha to coverage. Takes effect at the next draw (no new pipeline). 2 = analytic coverage: the
+     /// "#an<N>" module writes gl_SampleMask from the alpha's slope at each sample, alpha to coverage off (key bit 5).
+     void SetAlphaAASharp(uint32_t style);
++    /// Zeppelin ACI-475: hdMsaaGBufferLite -- on a multisampled G-buffer class, bit 0: the G-buffer draws take the lite
++    /// pixel module (drawn sunlit, no sunlit endpoint run; key bit kKeyGBufLiteHigh: new pipelines). The resolve fills the
++    /// 1x sunlit endpoint (native::present::SetMsaaGBufferLite).
++    void SetGBufferLite(uint32_t bits);
+     /// Zeppelin F-223A: alpha-tested draws on a multisampled pass since the last call, with the foliage AA's key bits
+     /// (taken) and without (missed); resets both.
+     void TakeAlphaAADraws(uint32_t& taken, uint32_t& missed);
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/Shaders.cpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/Shaders.cpp
+index 65024de4..0721a392 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/Shaders.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/Shaders.cpp
+@@ -74,6 +74,7 @@ namespace
+         uint32_t count                = 0;
+ 
+         bool     fullLogged  = false;
++        bool     gbufLite    = false;   ///< Zeppelin ACI-475: SetGBufLitePatch -- Load patches the next modules with PatchGBufLite
+         bool     ready       = false;
+     };
+     State s;
+@@ -561,6 +562,15 @@ namespace
+     // (motion_spirv::PatchModelForever); a module it refuses is refused here, the build then takes the plain one.
+     VkShaderModule Load(const char* key, const char* relative, int variant = 0, uint32_t samples = 0, bool forever = false)
+     {
++        // Zeppelin ACI-475 (hdMsaaGBufferLite): the lite G-buffer module under its own name
++        char liteKey[kMaxName + 1];
++        const bool lite = s.gbufLite;
++        if (lite)
++        {
++            if (std::strlen(key) + 3 > kMaxName) return VK_NULL_HANDLE;
++            std::snprintf(liteKey, sizeof liteKey, "%s#lt", key);
++            key = liteKey;
++        }
+         if (Entry* e = Find(key)) return e->module; // VK_NULL_HANDLE when it failed before
+ 
+         if (s.count >= kMaxModules)
+@@ -634,6 +644,15 @@ namespace
+             return VK_NULL_HANDLE;
+         }
+         std::memcpy(words.data(), bytes.data(), bytes.size());
++        if (lite)   // Zeppelin ACI-475: first, on the module as translated (main's three runs)
++        {
++            const char* refusal = "";
++            if (!wxlvk::vk::motion_spirv::PatchGBufLite(words, refusal))
++            {
++                wxl::ScriptMgr::Log(WXL_LOG_DEBUG, "vulkan: shaders: \"%s\": no lite G-buffer variant (%s)", key, refusal);
++                return VK_NULL_HANDLE;
++            }
++        }
+         if (forever)
+         {
+             const char* refusal = "";
+@@ -651,6 +670,14 @@ namespace
+         const uint32_t patched = variant == 1 ? PatchSampleInterpolation(words) : variant == 2 ? PatchSharpCoverage(words)
+                                 : variant == 3 ? PatchSharpCoverage(words, samples)
+                                 : variant == 4 ? PatchSharpCoverage(words, samples, true) : 0u;
++        // Zeppelin ACI-475 (hdMsaaGBufferLite): a lite module shaded per sample takes its endpoint branch at sample 0 only
++        // (the resolve reads sample 0); a module it refuses stays as it is (right, only slower).
++        if (lite && perSample)
++        {
++            const char* refusal = "";
++            if (!wxlvk::vk::motion_spirv::PatchGBufSample0(words, refusal))
++                wxl::ScriptMgr::Log(WXL_LOG_DEBUG, "vulkan: shaders: \"%s\": endpoints left per sample (%s)", key, refusal);
++        }
+         // Zeppelin I-442: motion vectors -- 5 = vertex (both clip positions out), 6 = pixel (the motion out), 7 = pixel
+         // none (kNoMotion out). A module the transform refuses is refused here: the draw keeps its motion-less pipeline.
+         if (motionVariant >= 5 && motionVariant <= 7)
+@@ -846,6 +873,8 @@ namespace wxlvk::vk::shaders
+         return Load(key, relative, aa | ((5 + kind) << 4), samples, forever);
+     }
+ 
++    void SetGBufLitePatch(bool on) { s.gbufLite = on; }   // Zeppelin ACI-475
++
+     VkShaderModule GetPathForever(const char* path)
+     {
+         if (!s.ready || !path || !*path || std::strlen(path) + 3 > kMaxName) return VK_NULL_HANDLE;
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/Shaders.hpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/Shaders.hpp
+index 289de08d..73f33bad 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/Shaders.hpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/Shaders.hpp
+@@ -93,4 +93,7 @@ namespace wxlvk::vk::shaders
+     /// the models per pixel (MotionSpirv.hpp PatchModelForever), cached as "path#fe"; VK_NULL_HANDLE when the module
+     /// cannot take it (the caller takes the plain one).
+     VkShaderModule GetPathForever(const char* path);
++    /// Zeppelin ACI-475 (hdMsaaGBufferLite): while on, every module asked for is the lite G-buffer variant (key suffix
++    /// "#lt", motion_spirv::PatchGBufLite first): the pipeline build brackets a lite G-buffer draw's pixel module with it.
++    void SetGBufLitePatch(bool on);
+ }
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Build.cpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Build.cpp
+index 7b57996c..a7b22b97 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Build.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Build.cpp
+@@ -262,8 +262,13 @@ namespace wxlvk::vk::pipelines::detail
+         const bool combiners = fromModules && std::strncmp(k.ps, "Combiners", 9) == 0;
+         const bool forever = gbufVar && combiners;
+         bool fragAnalytic = false;
++        // Zeppelin ACI-475 (hdMsaaGBufferLite): a lite draw's G-buffer pixel module computes the sunlit colour as its own and
++        // drops the sunlit endpoint's run (shaders::SetGBufLitePatch); refused -> no module, the draw falls back (Record.cpp).
++        const bool litePatch = gbufVar && (k.bones & kKeyGBufLiteHigh) && SamplesOf(pass) != VK_SAMPLE_COUNT_1_BIT;
++        if (litePatch) shaders::SetGBufLitePatch(true);
+         VkShaderModule frag = forever ? pickFrag(fragPath, true, true, fragAnalytic) : VK_NULL_HANDLE;
+         if (frag == VK_NULL_HANDLE) frag = pickFrag(fragName, fragIsPath, false, fragAnalytic);
++        if (litePatch) shaders::SetGBufLitePatch(false);
+         if (vert == VK_NULL_HANDLE || frag == VK_NULL_HANDLE)
+         {
+             why = "a SPIR-V module did not load (see the shaders line above)";
+@@ -458,6 +463,8 @@ namespace wxlvk::vk::pipelines::detail
+             blends[i].blendEnable    = VK_FALSE;
+             blends[i].colorWriteMask = gbufVar ? all : 0u;
+         }
++        // Zeppelin ACI-475 (hdMsaaGBufferLite): the sunlit endpoint, which the resolve fills itself (kKeyGBufLiteHigh)
++        if (gbufVar && (k.bones & kKeyGBufLiteHigh) && SamplesOf(pass) != VK_SAMPLE_COUNT_1_BIT) blends[5].colorWriteMask = 0u;
+         // Zeppelin I-442: the motion attachment, written only by the motion variants (vector or "none").
+         blends[6].colorWriteMask = (motionVel || motionNone) ? (VK_COLOR_COMPONENT_R_BIT | VK_COLOR_COMPONENT_G_BIT) : 0u;
+         if (gbufNull)
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Internal.hpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Internal.hpp
+index 4926633f..8d7688be 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Internal.hpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Internal.hpp
+@@ -523,6 +523,9 @@ namespace wxlvk::vk::pipelines::detail
+         uint32_t              alphaAA     = 0;
+         uint32_t              alphaAATaken = 0;   // Zeppelin F-223A: alpha-tested draws on a multisampled pass with bit 3 or 4, since the last take
+         uint32_t              alphaAAMissed = 0;  // ... and those without either (the foliage AA did not reach them)
++        /// Zeppelin ACI-475: hdMsaaGBufferLite (SetGBufferLite): the multisampled G-buffer's draws take the lite record
++        /// (MakeKey: kKeyGBufLiteHigh).
++        uint32_t              gbufLite     = 0;
+         uint32_t              alphaAASharp = 3;   // Zeppelin F-223A: hdAlphaAASharp 0 plain / 1 sharp / 2 analytic / 3 per-sample texture alpha (coverage draws: misc.x = -ref)
+         VkDescriptorSetLayout bonesLayout = VK_NULL_HANDLE;
+         VkDescriptorPool      bonesPool   = VK_NULL_HANDLE;
+@@ -827,6 +830,11 @@ namespace wxlvk::vk::pipelines::detail
+     // the draw takes no G-buffer variant and writes none of the record (normal, shadow endpoints, albedo, light) --
+     // the colour and the motion only. Under MSAA that record is 24 bytes a sample nobody reads.
+     constexpr uint32_t kKeyGBufMotionOnly = 512u;
++    // Zeppelin ACI-475 (hdMsaaGBufferLite): on the multisampled G-buffer class a G-buffer draw's pixel module is the lite
++    // variant (motion_spirv::PatchGBufLite): the colour it draws is the sunlit one, so the sunlit endpoint is zero and its
++    // run is gone -- two runs of the translated body instead of three, the shaded one at sample 0 only when the draw is
++    // shaded per sample (PatchGBufSample0). That endpoint's write mask is zero; the resolve writes the 1x one itself.
++    constexpr uint32_t kKeyGBufLiteHigh   = 1024u;
+     void SkipUnsupported(const Key& k, const char* why);
+     void RefusePair(const Key& k, const char* what, const char* semantic);
+     void CountSkip(uint32_t bucket, const Key& k, const Cmd& c, const PipelineEntry* e, int32_t slot, uint32_t detail,
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Keys.cpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Keys.cpp
+index 3e8eaa32..e5bd40b1 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Keys.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Keys.cpp
+@@ -77,6 +77,8 @@ namespace wxlvk::vk::pipelines::detail
+         // alpha-keyed (blend 0 / 1), colour written -- the capture's own rule for a world draw.
+         if (gbuffer && !c.fixedFunction && c.depthTest && c.depthWrite && c.blend <= 1u && c.colorWrite != 0u)
+             k.bones |= 4u;
++        // Zeppelin ACI-475 (hdMsaaGBufferLite): the multisampled record drawn sunlit, without the sunlit endpoint
++        if ((k.bones & 4u) && samples > 1 && s.gbufLite) k.bones |= kKeyGBufLiteHigh;
+         // Zeppelin I-442: the alpha test antialiased on a multisampled pass -- an alpha-tested draw, colour
+         // written, that either does not blend (opaque with the test on, or the AlphaKey blend: leaves, fences) or
+         // blends but writes depth like a solid (the ground clutter: DetailDoodad draws with blend 2, the
+-- 
+2.34.1
+
