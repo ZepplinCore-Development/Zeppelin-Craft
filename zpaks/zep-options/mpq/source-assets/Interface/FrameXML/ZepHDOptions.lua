@@ -40,7 +40,7 @@ local COVERAGE_EDGES = { [0] = "Plain", "Sharp", "Analytic", "Per Sample" };
 -- Zeppelin I-442: TAA object motion vectors (hdTAAMotion).
 local TAA_MOTION = { [0] = "Camera Only", "Characters", "All Models" };
 -- Zeppelin I-471: M2 alpha-key threshold (m2AlphaKey). ALPHA_KEY_ENDS: the slider's end labels (the full names do not fit).
-local ALPHA_KEY = { [0] = "Stock (224)", "Per model (default)", "Retail (128) everywhere" };
+local ALPHA_KEY = { [0] = "Stock (224)", "Per model", "Retail (128) everywhere" };
 local ALPHA_KEY_ENDS = { "Stock", "Retail" };
 -- Zeppelin F-223E: the shadows as independent controls; the stock Shadow Quality preset (extShadowQuality) has no control
 -- any more (user, 2026-11-03): the client derives its shadow mode from these settings.
@@ -316,7 +316,7 @@ local PAGES = {
 				   cost = NO_COST },
 				-- Zeppelin ACI-475 (after Mado's BRUIT1): For Ever's drifting fog noise (forever_data\\hd_forever_fognoise.txt).
 				S{ cvar = "hdFogNoise", parent = "hdFog", text = "Drifting Fog", minValue = 0, maxValue = 1, valueStep = 0.25, decimals = 2, zeroText = "Off", zeroBelow = 0.05, vulkan = true,
-				   info = "Breaks the fog layers WoW Forever marks as patchy into thicker and thinner wisps drifting with the wind. Off is even fog, the look our fog was tuned for; 1 is Forever's full strength.",
+				   info = "Breaks the fog layers WoW Forever marks as patchy into thicker and thinner wisps drifting with the wind. Off is even fog; 1 (default) is Forever's full strength.",
 				   cost = "no measurable cost (F-219 iGPU, 1080p)." },
 			},
 		},
