@@ -1,0 +1,349 @@
+"""ACF-247 offline scene renderer: a map scene - terrain, ADT doodads/WMOs, and the world DB's gameobject and creature
+spawns - drawn by the ACF-216 viewer engine (WebWowViewerCpp) in headless Chromium, from our own files. No client,
+no worldserver: a spawn shows as soon as its SQL is applied, before any restart.
+
+A local HTTP server presents one virtual client folder to the viewer page (cli/assets/modelviewer/pane.html,
+?scene=map):
+
+  /mv/files/scene/<path>   any client file in client load order (lib.node_overlap.ClientFiles: enabled zpaks'
+                           parsed-assets, highest patch letter first, then STOCK patch-3..common)
+  /mv/<anything else>      the page and engine: cli/assets/modelviewer, else the deployed viewer
+
+Engine facts the server works around (each cost a probe):
+  * setScene(2, name) wants an ADT file name and locks to that one tile; setMap(mapId, wdtFileId, x, y, z) streams
+    tiles around the camera. The page calls setMap with a fake WDT id (WDT_FDID + map); the server answers it with
+    the map's .wdt, and the tile names the engine then asks for come with NO map name ("world/maps//_37_41.adt").
+  * The engine loads five files per tile and drops the tile on any 404: lib.adt_split makes them from the 3.3.5
+    root, and adds our spawns to _obj0 as doodads.
+  * Creature skins are display data (texture types 11-13), which a doodad never gets: a creature is placed as
+    zepscene/creature/<display>/model.m2, a copy of its model with those textures rewritten to the skin files.
+  * Character-model NPCs (CreatureDisplayInfoExtra: baked skin, hair, geosets) are NOT drawn yet: they are
+    returned as skipped.
+  * No lighting data: the web build has no database (apiContainer->databaseHandler = nullptr), so there is no zone
+    light, sky or fog - one default light.
+"""
+from __future__ import annotations
+
+import json
+import math
+import mimetypes
+import re
+import struct
+import subprocess
+import threading
+import time
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import unquote, urlencode, urlparse
+
+from lib import adt_split
+from lib.node_overlap import ClientFiles
+
+CRAFT = Path(__file__).resolve().parents[2]
+ASSETS = CRAFT / 'cli' / 'assets' / 'modelviewer'
+DEPLOYED = CRAFT.parent / 'nginx' / 'wow' / 'modelviewer'
+STOCK = CRAFT.parent / 'Zeppelin-Tools' / 'Asset Library' / 'STOCK' / 'files'
+FILES = '/mv/files/scene/'
+WDT_FDID = 2000000000          # + map id: the fake WDT file id the page passes to setMap
+CREATURE_DIR = 'zepscene/creature/'
+DRIVER = Path(__file__).with_name('scene_render.js')
+
+
+def _q(sql, dbc=False):
+    from lib.display_reach import _q as q
+    return q(sql, dbc=dbc)
+
+
+def _path(p: str) -> str:
+    return p.replace('\\\\', '/').replace('\\', '/')
+
+
+_MAP_DIRS: dict = {}
+
+
+def map_dir(map_id: int) -> str:
+    if map_id not in _MAP_DIRS:
+        r = _q(f"SELECT ID, Directory FROM map WHERE ID = {map_id}", dbc=True)
+        if not r:
+            raise LookupError(f'map {map_id}: no Map.dbc row')
+        _MAP_DIRS[map_id] = r[0][1]
+    return _MAP_DIRS[map_id]
+
+
+# --------------------------------------------------------------------------- spawns
+
+def gameobject_spawns(map_id: int, x: float, y: float, radius: float) -> list[dict]:
+    """World-DB gameobject spawns near (x, y) whose display is an M2 (WMO displays are skipped)."""
+    rows = _q(f"SELECT g.guid, t.displayId, t.size, g.position_x, g.position_y, g.position_z, g.orientation "
+              f"FROM gameobject g JOIN gameobject_template t ON t.entry = g.id WHERE g.map = {map_id} "
+              f"AND POW(g.position_x - ({x}), 2) + POW(g.position_y - ({y}), 2) < {radius * radius}")
+    disp = {}
+    ids = sorted({int(r[1]) for r in rows})
+    if ids:
+        for r in _q(f"SELECT id, model_name FROM gameobjectdisplayinfo WHERE id IN ({','.join(map(str, ids))})", dbc=True):
+            disp[int(r[0])] = _path(r[1])
+    out = []
+    for g, d, size, px, py, pz, o in rows:
+        m = disp.get(int(d), '')
+        if m.lower().endswith(('.mdx', '.m2')):
+            out.append(dict(kind='go', guid=int(g), display=int(d), model=m, x=float(px), y=float(py), z=float(pz),
+                            o=float(o), scale=float(size)))
+    return out
+
+
+def creature_displays(ids) -> dict:
+    """{display id: {model, skins, scale, character}} from the DBC database."""
+    ids = sorted(set(ids))
+    if not ids:
+        return {}
+    rows = _q("SELECT d.id, d.extended_display_info_id, d.creature_model_scale, m.model_path, d.texture_variation_1, "
+              "d.texture_variation_2, d.texture_variation_3 FROM creaturedisplayinfo d JOIN creaturemodeldata m "
+              f"ON m.id = d.model_id WHERE d.id IN ({','.join(map(str, ids))})", dbc=True)
+    out = {}
+    for r in rows:
+        r += [''] * (7 - len(r))
+        model = _path(r[3])
+        out[int(r[0])] = dict(model=model, skins=[s for s in r[4:7]], scale=float(r[2] or 1),
+                              character=int(r[1] or 0) > 0 or model.lower().startswith('character/'))
+    return out
+
+
+def creature_spawns(map_id: int, x: float, y: float, radius: float) -> tuple[list[dict], list[dict]]:
+    """(placed, skipped) creature spawns near (x, y). Model = the template's first display (Idx 0)."""
+    rows = _q(f"SELECT c.guid, c.id, c.position_x, c.position_y, c.position_z, c.orientation, m.CreatureDisplayID, "
+              f"m.DisplayScale FROM creature c JOIN creature_template_model m ON m.CreatureID = c.id AND m.Idx = 0 "
+              f"WHERE c.map = {map_id} AND POW(c.position_x - ({x}), 2) + POW(c.position_y - ({y}), 2) < {radius * radius}")
+    disp = creature_displays(int(r[6]) for r in rows)
+    placed, skipped = [], []
+    for g, entry, px, py, pz, o, d, dscale in rows:
+        info = disp.get(int(d))
+        s = dict(kind='creature', guid=int(g), entry=int(entry), display=int(d), x=float(px), y=float(py),
+                 z=float(pz), o=float(o))
+        if info is None or info['character']:
+            skipped.append(dict(s, why='no display row' if info is None else 'character model (bake) - not drawn yet'))
+            continue
+        placed.append(dict(s, model=f'{CREATURE_DIR}{int(d)}/model.m2', scale=info['scale'] * float(dscale or 1)))
+    return placed, skipped
+
+
+def creature_m2(data: bytes, model_dir: str, skins: list[str]) -> bytes:
+    """The model with its creature-skin textures (types 11, 12, 13) rewritten to hardcoded skin files."""
+    if len(data) < 0x58 or data[:4] != b'MD20':
+        return data
+    n, ofs = struct.unpack_from('<II', data, 0x50)
+    out = bytearray(data)
+    for i in range(n):
+        at = ofs + 16 * i
+        ttype = struct.unpack_from('<I', out, at)[0]
+        if ttype in (11, 12, 13) and skins[ttype - 11]:
+            name = f'{model_dir}/{skins[ttype - 11]}.blp'.encode('latin1') + b'\0'
+            while len(out) % 16:
+                out.append(0)
+            pos = len(out)
+            out += name
+            struct.pack_into('<IIII', out, at, 0, struct.unpack_from('<I', out, at + 4)[0], len(name), pos)
+    return bytes(out)
+
+
+def _tile_of(d: dict) -> tuple[int, int]:
+    ax, _, az = adt_split.adt_pos(d['x'], d['y'], d['z'])
+    return int(ax // adt_split.TILE), int(az // adt_split.TILE)
+
+
+# --------------------------------------------------------------------------- server
+
+class _Handler(SimpleHTTPRequestHandler):
+    files: ClientFiles = None
+    log: list = None
+    map_id: int = 0
+    spawns: list = []
+    displays: dict = {}
+    splits: dict = None
+    last: list = None
+
+    def log_message(self, *a):
+        pass
+
+    def _send(self, data: bytes, ctype: str = 'application/octet-stream'):
+        self.send_response(200)
+        self.send_header('Content-Type', ctype)
+        self.send_header('Content-Length', str(len(data)))
+        self.send_header('Access-Control-Allow-Origin', '*')
+        self.end_headers()
+        self.wfile.write(data)
+
+    def _creature(self, rel: str):
+        """zepscene/creature/<display>/model<suffix> -> bytes: the model's own file (<model>00.skin, .anim...),
+        the .m2 with skins hardcoded. A folder per display: the engine asks for <name>00.skin, which would run
+        into a bare display id."""
+        m = re.match(r'(\d+)/model(.*)$', rel[len(CREATURE_DIR):])
+        info = m and self.displays.get(int(m[1]))
+        if not info:
+            return None
+        base = info['model'][:-4] if info['model'].lower().endswith(('.mdx', '.mdl')) else info['model'][:-3]
+        suffix = m[2]
+        f = self.files.find(base + suffix)
+        if f is None:
+            return None
+        data = f.read_bytes()
+        if suffix.lower() == '.m2':
+            data = creature_m2(data, base.rsplit('/', 1)[0], info['skins'])
+        return data
+
+    def do_GET(self):
+        path = unquote(urlparse(self.path).path)
+        if path == '/mv/__stats':   # the driver's load gate: file requests so far, seconds since the last one
+            return self._send(json.dumps(dict(n=len(self.log), idle=time.time() - self.last[0])).encode(),
+                              'application/json')
+        self.last[0] = time.time()
+        hit = data = None
+        if path.startswith(FILES):
+            rel = path[len(FILES):]
+            mdir = map_dir(self.map_id)
+            if re.fullmatch(rf'fdid/{WDT_FDID + self.map_id}', rel):
+                rel = f'world/maps/{mdir}/{mdir}.wdt'
+            e = re.match(r'(?i)world/(maps|maptextures)//(_.*)$', rel)     # setMap tiles come without a map name
+            if e:
+                rel = f'world/{e[1]}/{mdir}/{mdir}{e[2]}'
+            if rel.lower().endswith(('.mdx', '.mdl')):
+                rel = rel[:-4] + '.m2'
+            sp = re.match(r'(?i)(.*)_(tex0|obj0|obj1|lod)\.adt$', rel)
+            if rel.lower().startswith(CREATURE_DIR):
+                data = self._creature(rel.lower())
+            elif sp:
+                root = self.files.find(sp[1] + '.adt')
+                if root:
+                    parts = self.splits.get(root)
+                    if parts is None:
+                        t = re.search(r'_(\d+)_(\d+)$', sp[1])
+                        tile = (int(t[1]), int(t[2])) if t else None
+                        mine = [d for d in self.spawns if tile and _tile_of(d) == tile]
+                        parts = self.splits[root] = adt_split.split(root.read_bytes(), tile, mine)
+                    data = parts[sp[2].lower()]
+            else:
+                hit = self.files.find(rel)
+        elif path.startswith('/mv/'):
+            rel = path[4:] or 'index.html'
+            for root in (ASSETS, DEPLOYED):
+                if (root / rel).is_file():
+                    hit = root / rel
+                    break
+        self.log.append((path, bool(hit or data)))
+        if data is not None:
+            return self._send(data)
+        if not hit:
+            return self.send_error(404)
+        ctype = 'application/wasm' if str(hit).endswith('.wasm') else (mimetypes.guess_type(str(hit))[0] or
+                                                                        'application/octet-stream')
+        self._send(hit.read_bytes(), ctype)
+
+
+def serve(map_id: int, spawns: list, displays: dict | None = None, port: int = 0):
+    """Start the server in a thread -> (server, base url, request log [(path, found)])."""
+    log: list = []
+    h = type('H', (_Handler,), dict(files=ClientFiles(STOCK), log=log, map_id=map_id, spawns=spawns,
+                                    displays=displays or {}, splits={}, last=[time.time()]))
+    srv = ThreadingHTTPServer(('127.0.0.1', port), h)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    return srv, f'http://127.0.0.1:{srv.server_address[1]}/mv/', log
+
+
+# --------------------------------------------------------------------------- render
+
+def arc_yaws(facing: float, turn_deg: float, frames: int, bounce: bool) -> list[float]:
+    """Camera yaws (pane convention: direction target -> camera = view direction + pi) for an eased arc of
+    turn_deg centred on `facing` (the direction the camera looks, as `zep client scene --facing`)."""
+    centre, turn = facing + math.pi, math.radians(turn_deg)
+    out = []
+    for k in range(frames):
+        ph = k / frames if bounce else k / max(1, frames - 1)   # bounce loops: the last frame leads back to the first
+        s = (ph * 2 if ph < 0.5 else 2 - ph * 2) if bounce else ph
+        out.append(centre - turn / 2 + turn * (0.5 - 0.5 * math.cos(math.pi * s)))
+    return out
+
+
+def write_gif(pngs: list[Path], out: Path, fps: int, max_mb: float, colours: int = 192) -> dict:
+    """GIF with one shared palette (sampled frames); over max_mb it drops colours, then every other frame, then
+    scales by 0.85 until it fits."""
+    from PIL import Image
+    frames = [Image.open(p).convert('RGB') for p in pngs]
+    step, scale = 1, 1.0
+    while True:
+        fr = frames[::step]
+        if scale < 1:
+            fr = [f.resize((int(f.width * scale), int(f.height * scale)), Image.LANCZOS) for f in fr]
+        picks = fr[::max(1, len(fr) // 8)][:8]
+        sample = Image.new('RGB', (fr[0].width, fr[0].height * len(picks)))
+        for i, f in enumerate(picks):
+            sample.paste(f, (0, i * f.height))
+        pal = sample.quantize(colors=colours, method=Image.Quantize.MEDIANCUT)
+        q = [f.quantize(palette=pal, dither=Image.Dither.NONE) for f in fr]
+        q[0].save(out, save_all=True, append_images=q[1:], duration=round(1000 * step / fps), loop=0, optimize=True)
+        size = out.stat().st_size
+        if not max_mb or size <= max_mb * 1e6 or fr[0].width < 200:
+            return dict(gif=str(out), frames=len(fr), size=size, colours=colours, step=step,
+                        width=fr[0].width, height=fr[0].height)
+        if colours > 96:
+            colours = 96
+        elif step == 1 and len(frames) > 16:
+            step = 2
+        else:
+            scale *= 0.85
+
+
+def render(map_id: int, at: tuple[float, float, float], out: Path, *, facing: float = 0.0, distance: float = 22,
+           pitch_deg: float = 20, turn_deg: float = 90, bounce: bool = True, seconds: float = 4, fps: int = 8,
+           width: int = 800, height: int = 500, radius: float = 150, still: bool = False, max_mb: float = 9.5,
+           load_timeout: int = 180, creatures: bool = True, log=print) -> dict:
+    """Render the scene around `at` to a GIF (or one PNG with still=True). Returns a report dict."""
+    x, y, z = at
+    spawns = gameobject_spawns(map_id, x, y, radius)
+    skipped, displays = [], {}
+    if creatures:
+        placed, skipped = creature_spawns(map_id, x, y, radius)
+        displays = creature_displays(c['display'] for c in placed)
+        spawns += placed
+    log(f'{sum(s["kind"] == "go" for s in spawns)} gameobjects, {sum(s["kind"] == "creature" for s in spawns)} '
+        f'creatures placed; {len(skipped)} creatures skipped')
+    out = Path(out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    fdir = out.parent / (out.stem + '_frames')
+    fdir.mkdir(exist_ok=True)
+    for f in fdir.glob('f*.png'):
+        f.unlink()
+    n = 1 if still else max(2, round(seconds * fps))
+    yaws = [facing + math.pi] if still else arc_yaws(facing, turn_deg, n, bounce)
+    srv, base, reqlog = serve(map_id, spawns, displays)
+    jf = fdir / 'job.json'
+    try:
+        # pane's ?cam dist is multiplied by 1.15 (its square-pane margin); ?view sets yaw, pitch, dist outright
+        url = base + 'pane.html?' + urlencode(dict(src='scene', scene='map', model=str(map_id), stepped='1',
+                                                   setmap=str(WDT_FDID + map_id), cam=f'{x},{y},{z},{distance}',
+                                                   view=f'{yaws[0]},{math.radians(pitch_deg)},{distance}'))
+        jf.write_text(json.dumps(dict(url=url, outdir=str(fdir), width=width, height=height, yaws=yaws, dt=1 / fps,
+                                      load_timeout=load_timeout)))
+        from lib.rare_render import CHROME
+        res = subprocess.run(['node', str(DRIVER), CHROME, str(jf)], capture_output=True, text=True,
+                             timeout=load_timeout + 120 + 10 * n)
+        if res.returncode:
+            raise RuntimeError(f'scene render failed: {res.stderr[-1200:]}')
+        info = json.loads([ln for ln in res.stdout.splitlines() if ln.startswith('{')][-1])
+    finally:
+        srv.shutdown()
+    pngs = sorted(fdir.glob('f*.png'))
+    missing = sorted({p[len(FILES):] for p, ok in reqlog if not ok and p.startswith(FILES)
+                      and not re.search(r'(?i)maptextures/|\.anim$', p)})
+    rep = dict(spawns=spawns, skipped=skipped, missing=missing, load=info, requests=len(reqlog))
+    if still:
+        out.write_bytes(pngs[0].read_bytes())
+        rep.update(png=str(out), size=out.stat().st_size)
+    else:
+        rep.update(write_gif(pngs, out, fps, max_mb))
+    for f in pngs:
+        f.unlink()
+    jf.unlink(missing_ok=True)
+    try:
+        fdir.rmdir()
+    except OSError:
+        pass
+    return rep

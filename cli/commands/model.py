@@ -1694,3 +1694,59 @@ def model_render(specs, out, sheet_name, cols):
         click.echo(f"  {r['label']:24s} {r['png']}  ({r['path']})")
     if sheet_name:
         click.echo(mr.sheet(rows, Path(out) / sheet_name, cols=cols))
+
+
+@model.command('scene')
+@click.option('--at', 'at', required=True, help='scene centre "x y z" (world coordinates, as .gps)')
+@click.option('--map', 'map_id', type=int, default=1, show_default=True)
+@click.option('--out', '-o', type=click.Path(dir_okay=False), required=True, help='output .gif (or .png with --still)')
+@click.option('--facing', type=float, default=0.0, show_default=True, help='direction the camera looks (radians, as an orientation)')
+@click.option('--distance', type=float, default=22, show_default=True, help='camera distance from the centre (yd)')
+@click.option('--pitch', type=float, default=20, show_default=True, help='camera height angle (degrees)')
+@click.option('--turn', type=float, default=90, show_default=True, help='arc swept (degrees), centred on --facing')
+@click.option('--bounce/--no-bounce', default=True, show_default=True, help='sweep there and back (loops cleanly)')
+@click.option('--seconds', type=float, default=4, show_default=True)
+@click.option('--fps', type=int, default=8, show_default=True)
+@click.option('--width', type=int, default=800, show_default=True)
+@click.option('--height', type=int, default=500, show_default=True)
+@click.option('--radius', type=float, default=150, show_default=True, help='spawns within this many yd are placed')
+@click.option('--still', is_flag=True, help='one PNG at --facing instead of a GIF')
+@click.option('--no-creatures', is_flag=True, help='gameobjects only')
+@click.option('--max-mb', type=float, default=9.5, show_default=True, help='GIF size budget (Discord: 10 MB)')
+def model_scene(at, map_id, out, facing, distance, pitch, turn, bounce, seconds, fps, width, height, radius, still,
+                no_creatures, max_mb):
+    """Render a map scene OFFLINE - terrain, ADT doodads and WMOs, plus the world DB's gameobject and creature
+    spawns - to a GIF with a panning camera, or a still PNG (ACF-247). No client, no worldserver, no restart: a
+    spawn shows as soon as its SQL is applied. Use it to check placement before handing content back.
+
+    \b
+        zep model scene --at "-5304 -2840 -55" --facing 0.75 --distance 24 -o camp.gif
+        zep model scene --at "-5304 -2840 -55" --facing 0.75 --still -o camp.png
+
+    \b
+    Files resolve in client load order (enabled zpaks' parsed-assets, then STOCK), so it shows what ships.
+    Drawn by the ACF-216 viewer engine in headless Chromium (lib/scene_offline.py has the engine traps):
+      * creatures wear their display skins and play their default (Stand) animation; doodads animate
+      * NOT drawn yet: character-model NPCs (bakes - dwarves, tauren, ...): listed as skipped
+      * no zone lighting, sky or fog (the web engine has no light data): one default light. For a post-quality
+        GIF with real lighting use `zep client scene` (the real client; needs the spawns live)
+      * WMO gameobject displays are skipped; GO/creature rotation is yaw only
+    Takes ~1-2 min: ~30-60 s to stream the area, ~1.3 s a frame (software WebGL).
+    """
+    from lib import scene_offline as so
+    x, y, z = (float(v) for v in at.replace(',', ' ').split())
+    rep = so.render(map_id, (x, y, z), Path(out), facing=facing, distance=distance, pitch_deg=pitch, turn_deg=turn,
+                    bounce=bounce, seconds=seconds, fps=fps, width=width, height=height, radius=radius, still=still,
+                    max_mb=max_mb, creatures=not no_creatures, log=click.echo)
+    for s in rep['skipped']:
+        click.echo(f"  skipped creature guid {s['guid']} entry {s['entry']} display {s['display']}: {s['why']}")
+    for m in rep['missing'][:20]:
+        click.echo(f'  missing file: {m}')
+    ld = rep['load']
+    click.echo(f"loaded in {ld['load_s']:.0f} s ({rep['requests']} files, {ld['pending']} still pending), "
+               f"{ld['frames']} frames in {ld['render_s']:.0f} s" + (f"; page errors: {ld['errors']}" if ld['errors'] else ''))
+    if still:
+        click.echo(f"{rep['png']}  ({rep['size'] // 1024} KB)")
+    else:
+        click.echo(f"{rep['gif']}  {rep['frames']} frames {rep['width']}x{rep['height']}, {rep['colours']} colours, "
+                   f"{rep['size'] / 1e6:.1f} MB")

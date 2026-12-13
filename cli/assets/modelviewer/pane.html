@@ -1061,7 +1061,10 @@ const panOff = [0, 0];   // accumulated engine view offset, undone on reset
 // gaze to its default (+x, level), and a view-dir call turns the gaze by exactly its value (degrees, negated)
 // on the next frame with dt > 0 (FirstPersonCamera::tick, spring share 1 - 0.5^(300 ms)); a dt = 0 frame
 // drops it. So each frame: set the position, then turn from the default by the full angle.
-const WMO = q.get('scene') === 'wmo';
+// ?scene=map&model=<map id>&setmap=<WDT file id> (ACF-247 offline scenes, lib/scene_offline.py serves the files): the
+// engine's map scene, same first-person camera as a WMO scene, target in world coordinates (?cam=x,y,z,dist)
+const MAPSCENE = q.get('scene') === 'map';
+const WMO = q.get('scene') === 'wmo' || MAPSCENE;
 let frameDt = 0;                          // the dt the coming _gameloop call will pass
 function wmoPlace() {
   const cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch), cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw);
@@ -1069,7 +1072,7 @@ function wmoPlace() {
   // the WMO scene places the root like an ADT map object at a fixed spot (WmoScene: position 17064.66, 0, 17066.67,
   // rotation 0): file (x, y, z) lands at (-x - 0.0072, -y + 2.0045, z). The target is in file coordinates, so map it
   // (I-444: wallpiece01's centre at y 24 drew at y -22 and the camera orbited empty space)
-  const t0 = [-CAM0.target[0] - 0.0072, -CAM0.target[1] + 2.0045, CAM0.target[2]];
+  const t0 = MAPSCENE ? CAM0.target.slice() : [-CAM0.target[0] - 0.0072, -CAM0.target[1] + 2.0045, CAM0.target[2]];
   const t = t0.map((v, i) => v + right[i] * panOff[0] + up[i] * panOff[1]);
   if (!(frameDt > 0)) return;           // the turn would be dropped: keep last frame's view
   Module._setScenePos(t[0] + cam.dist * cp * cy, t[1] + cam.dist * cp * sy, t[2] + cam.dist * sp);
@@ -1337,9 +1340,11 @@ function startScene_() {
       // Retail, live: the engine loads the modern model by FileDataID and asks for its
       // skins/anims/textures by id; mapUrl() sends those straight to wago.tools.
       Module._setSceneFileDataId(0, RETAIL_FDID, -1);
+    } else if (MAPSCENE && q.has('setmap')) {
+      Module._setMap(+MODEL, +q.get('setmap'), CAM0.target[0], CAM0.target[1], CAM0.target[2]);
     } else {
       const pModel = cstr(MODEL);
-      Module._setScene(q.get('scene') === 'wmo' ? 1 : 0, pModel, -1);   // 1 = WMO scene
+      Module._setScene(MAPSCENE ? 2 : q.get('scene') === 'wmo' ? 1 : 0, pModel, -1);   // 1 = WMO scene, 2 = map by name
       Module._free(pModel);
     }
     // Display skins: slots are texture types, creature skins are types 11-13.
@@ -1359,8 +1364,16 @@ function startScene_() {
     syncSize();
     if (WMO) placeStart();      // no animation list arrives for a WMO scene (the M2 path places the camera from it)
     let last;
+    // ?stepped (ACF-247 scene GIFs): the page runs live while files stream; the driver then sets
+    // window.sceneHold and advances time itself with sceneStep(dt, sub) - exact animation time per GIF frame,
+    // however slow the software renderer is
+    if (q.has('stepped')) window.sceneStep = (dt, sub) => {
+      for (let i = 0; i < sub; i++) { frameDt = dt / sub; camStep(); Module._gameloop(dt / sub); }
+      if (LENT) SHOW.transferFromImageBitmap(LENT.off.transferToImageBitmap());
+    };
     const loop = (now) => {
       if (gone) return;
+      if (window.sceneHold) { last = undefined; requestAnimationFrame(loop); return; }
       frameDt = last === undefined ? 0 : (now - last) / 1000;
       camStep();
       const tf = DIAG && performance.now();
