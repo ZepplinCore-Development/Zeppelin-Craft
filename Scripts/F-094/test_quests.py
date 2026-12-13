@@ -21,7 +21,22 @@ import time
 
 TESTS = "/workspace/project/Zeppelin-Tools/agent-wow/zeppelin/tests"
 sys.path.insert(0, TESTS)
-from rpc import StepFailed, call  # noqa: E402
+from rpc import StepFailed, call as _rpc_call  # noqa: E402
+
+TRANSIENT = ("Canceled", "DeadlineExceeded", "rpc timeout")
+
+
+def call(method, **params):
+    """rpc.call, retried when a module call is cancelled or times out. A container near its memory
+    limit (several bots at once) cancels gRPC module calls mid-fight; that is not a quest failure,
+    and without a retry it killed 3 of 7 parallel runners (I-500, 2026-12-13)."""
+    for attempt in range(4):
+        try:
+            return _rpc_call(method, **params)
+        except StepFailed as e:
+            if attempt == 3 or not any(s in str(e) for s in TRANSIENT):
+                raise
+            time.sleep(5)
 
 CRAFT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -166,19 +181,23 @@ class Tester:
             f"SELECT position_x x, position_y y, position_z z FROM creature WHERE map=1 AND phaseMask & 1 "
             f"AND id IN ({','.join(map(str, entries))})")]
         visited, kills, t0 = [], 0, time.time()
+        skip = set()   # guids the bot cannot hurt (melee can't reach the spot: I-500 Stormer 21003)
         while not done():
             if time.time() - t0 > minutes * 60:
                 return log(False, f"{label}", f"timeout after {kills} kills")
             near = []
             for e in entries:
                 for o in call("interact.find", entry=e, radius=70, limit=8).get("objects", []):
-                    if o.get("health", 0) > 0 and not (o.get("dynFlags", 0) & 1):
+                    if o.get("health", 0) > 0 and not (o.get("dynFlags", 0) & 1) and int(o["guid"]) not in skip:
                         near.append(o)
             if near:
                 o = min(near, key=lambda o: o.get("distance", 999))
                 r = self.fight(guid=int(o["guid"]))
                 if r.get("killed"):
                     kills += 1
+                elif not r.get("damageDone") and r.get("reason") in ("budget", "no damage (friendly or immune?)"):
+                    skip.add(int(o["guid"]))
+                    print(f"    skip {o['guid']} (entry {o.get('entry')}): no damage dealt, {r.get('reason')}", flush=True)
                 continue
             m = self.me()
             todo = [s for s in spawns if all(math.dist(s[:2], v) > 40 for v in visited)]

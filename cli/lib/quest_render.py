@@ -275,7 +275,7 @@ def quest_data(qid: int) -> dict:
     item_ids = {int(v) for k, v in q.items()
                 if re.match(r'(RewardChoiceItemID|RewardItem|RequiredItemId)\d$', k) and v not in ('0', '')}
     items = {int(r['entry']): r for r in _dicts(
-        f"SELECT entry, name, Quality, displayid FROM item_template WHERE entry IN ({_ids_sql(item_ids)})")}
+        f"SELECT entry, name, Quality, displayid, InventoryType FROM item_template WHERE entry IN ({_ids_sql(item_ids)})")}
     npc_ids = [int(q[f'RequiredNpcOrGo{i}']) for i in range(1, 5)]
     names = {}
     pos = [n for n in npc_ids if n > 0]
@@ -592,24 +592,80 @@ def draw_quest(data: dict, out: Path) -> Path:
         block('Reputation: ' + ', '.join(data['reps']), f_small, GREY)
     y += pad - 3 * S
     body = img.crop((0, 0, W, y))
-    framed = Image.new('RGB', (W + 4 * S, y + 4 * S), EDGE)
-    framed.paste(Image.new('RGB', (W + 2 * S, y + 2 * S), INNER), (S, S))
-    framed.paste(body, (2 * S, 2 * S))
+
+    def frame(h):
+        """The log panel framed, its background run down to height h (the card's full height)."""
+        f = Image.new('RGB', (W + 4 * S, h), EDGE)
+        f.paste(Image.new('RGB', (W + 2 * S, h - 2 * S), INNER), (S, S))
+        f.paste(Image.new('RGB', (W, h - 4 * S), PANEL), (2 * S, 2 * S))
+        f.paste(body, (2 * S, 2 * S))
+        return f
+    framed = frame(y + 4 * S)
     card = framed
     mp = data.get('map')
-    if mp is not None:
+    tips = reward_tooltips(data)
+    if mp is not None or tips:
         gap = 10 * S
-        mw = int(MAP_W * framed.height / MAP_H) if framed.height > MAP_H * 1.2 else MAP_W * 6 // 5
-        mh = mw * MAP_H // MAP_W
-        mpi = mp.convert('RGB').resize((mw, mh), Image.LANCZOS)
-        card = Image.new('RGB', (framed.width + gap + mw + 4 * S, max(framed.height, mh + 4 * S)), BOX)
+        if tips or framed.height <= MAP_H * 1.2:
+            mw = MAP_W * 6 // 5
+        else:
+            mw = int(MAP_W * framed.height / MAP_H)
+        mh = mw * MAP_H // MAP_W if mp is not None else 0
+        strip = tooltip_strip(tips, mw + 4 * S) if tips else None
+        right_h = (mh + 4 * S if mp is not None else 0) + ((gap if mp is not None else 0) + strip.height if strip else 0)
+        H = max(framed.height, right_h)
+        framed = frame(H)                       # the log runs the card's full height
+        card = Image.new('RGB', (framed.width + gap + mw + 4 * S, H), BOX)
         card.paste(framed, (0, 0))
-        card.paste(Image.new('RGB', (mw + 4 * S, mh + 4 * S), EDGE), (framed.width + gap, 0))
-        card.paste(Image.new('RGB', (mw + 2 * S, mh + 2 * S), INNER), (framed.width + gap + S, S))
-        card.paste(mpi, (framed.width + gap + 2 * S, 2 * S))
+        x0, ty = framed.width + gap, 0
+        if mp is not None:
+            mpi = mp.convert('RGB').resize((mw, mh), Image.LANCZOS)
+            card.paste(Image.new('RGB', (mw + 4 * S, mh + 4 * S), EDGE), (x0, 0))
+            card.paste(Image.new('RGB', (mw + 2 * S, mh + 2 * S), INNER), (x0 + S, S))
+            card.paste(mpi, (x0 + 2 * S, 2 * S))
+            ty = mh + 4 * S + gap
+        if strip:
+            card.paste(strip, (x0, ty))
     out.parent.mkdir(parents=True, exist_ok=True)
     card.save(out)
     return out
+
+
+CUSTOM_ITEM_MIN = 56900   # hand-made items: no outside database page, so the render carries their tooltip
+
+
+def reward_tooltips(data: dict) -> list[tuple[int, object]]:
+    """(entry, icon) for each custom equippable reward (choice + fixed), in reward order. Quest items,
+    bags of loot and other non-equip rewards get no tooltip (user rule, 2026-12-13)."""
+    q = data['q']
+    ids = [int(q[f'RewardChoiceItemID{i}']) for i in range(1, 7)] + [int(q[f'RewardItem{i}']) for i in range(1, 5)]
+    out = []
+    for e in ids:
+        row = data['items'].get(e, {})
+        if e >= CUSTOM_ITEM_MIN and int(row.get('InventoryType', 0) or 0) and e not in [x for x, _ in out]:
+            out.append((e, _icon(data['icons'].get(int(row.get('displayid', 0) or 0)))))
+    return out
+
+
+def tooltip_strip(tips, width):
+    """The reward tooltips side by side across `width`, each with its icon at the top left
+    (as on database sites); the strip is as tall as the tallest tooltip."""
+    from PIL import Image
+    from lib.rare_render import item_tooltip
+    S = SCALE
+    gap, ic = 8 * S, 36 * S
+    n = len(tips)
+    slot = (width - gap * (n - 1)) // n
+    tw = slot - ic - 4 * S
+    imgs = [item_tooltip(e, width=tw) for e, _ in tips]
+    h = max(i.height for i in imgs)
+    strip = Image.new('RGB', (width, h), BOX)
+    for k, ((e, icon), t) in enumerate(zip(tips, imgs)):
+        x = k * (slot + gap)
+        strip.paste(Image.new('RGB', (ic, ic), EDGE), (x, 0))
+        strip.paste(icon.convert('RGB').resize((ic - 2 * S, ic - 2 * S), Image.LANCZOS), (x + S, S))
+        strip.paste(t, (x + ic + 4 * S, 0))
+    return strip
 
 
 def _slug(title):
