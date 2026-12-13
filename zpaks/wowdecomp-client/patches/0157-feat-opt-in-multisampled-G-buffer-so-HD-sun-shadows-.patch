@@ -1,0 +1,888 @@
+From 4ec913e1bec6c99f10feb47b53329de6998bad0a Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Sat, 12 Dec 2026 11:57:56 +0000
+Subject: [PATCH] feat: opt-in multisampled G-buffer so HD sun shadows run
+ under MSAA on Vulkan (ACI-475)
+
+- hdMsaaGBuffer (default 0 = old behaviour): under MSAA the world pass also
+  writes a lean multisampled G-buffer (normal+tag, shadow low/high endpoints;
+  albedo/light/motion are VK_ATTACHMENT_UNUSED), resolved by sample 0 into the
+  1x G-buffer at AfterOpaqueWorld (msaa/ResolveGBuffer.frag)
+- HdVulkanShadows: PCSS sun shadows run under MSAA when the G-buffer is
+  multisampled (info "(MSAA G-buffer)"); depth-only contact stays the fallback
+- HdVulkanAO: G-buffer normals used under MSAA when available
+- HdVulkanTAA: no G-buffer request under MSAA (motion variants are refused there)
+- 199 MiB extra at 1920x1080 4x; F-219: Vulkan errors 0, edges stay MSAA-smooth,
+  alpha-AA counts unchanged, sun look matches the MSAA-off path
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJQxhNtG1Pn84Mf8rpy
+---
+ .../Gx/CGxDeviceVulkan/hd/HdVulkanAO.cpp      |   3 +-
+ .../Gx/CGxDeviceVulkan/hd/HdVulkanAlphaAA.cpp |   9 +
+ .../Gx/CGxDeviceVulkan/hd/HdVulkanAlphaAA.h   |   3 +
+ .../Gx/CGxDeviceVulkan/hd/HdVulkanShadows.cpp |   9 +-
+ .../Gx/CGxDeviceVulkan/hd/HdVulkanTAA.cpp     |   4 +-
+ .../wxl/src/native/Present.cpp                |  19 +-
+ .../wxl/src/native/Present.hpp                |  10 +
+ .../wxl/src/native/Targets.cpp                |   7 +-
+ .../wxl/src/native/present/Images.cpp         |   1 +
+ .../wxl/src/native/present/Internal.hpp       |  36 ++
+ .../wxl/src/native/present/Msaa.cpp           | 319 +++++++++++++++++-
+ .../wxl/src/native/present/Pass.cpp           |  31 +-
+ .../wxl/src/native/present/Passes.cpp         |  20 +-
+ .../native/present/msaa/ResolveGBuffer.frag   |  36 ++
+ .../present/msaa/ResolveGBuffer.frag.spv.h    |  41 +++
+ .../wxl/src/native/render/WorldPass.cpp       |   1 +
+ 16 files changed, 529 insertions(+), 20 deletions(-)
+ create mode 100644 Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/present/msaa/ResolveGBuffer.frag
+ create mode 100644 Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/present/msaa/ResolveGBuffer.frag.spv.h
+
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanAO.cpp b/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanAO.cpp
+index 4bb3f29d..43dfbffb 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanAO.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanAO.cpp
+@@ -321,7 +321,8 @@ void Resize() {
+     config.useGBufferNormals=normals && normals->m_intValue!=0;
+     // Zeppelin I-442: MSAA takes priority. With the multisampled back buffer up the device never draws the G-buffer:
+     // hdAONormals falls back to depth normals and the G-buffer is not asked for.
+-    msaaNormals=config.useGBufferNormals?wxlvk::native::present::MultisampleCount():1u;
++    // Zeppelin I-442 (hdMsaaGBuffer): unless the G-buffer is drawn multisampled with the world.
++    msaaNormals=config.useGBufferNormals&&!wxlvk::native::present::GBufferMultisampled()?wxlvk::native::present::MultisampleCount():1u;
+     if(msaaNormals>1)config.useGBufferNormals=false;
+     bool want=config.enabled && config.useGBufferNormals;
+     bool gbApi=renderApi->structSize>=offsetof(WXL_VkRenderApi,RequestGBuffer)+sizeof(renderApi->RequestGBuffer) && renderApi->RequestGBuffer;
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanAlphaAA.cpp b/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanAlphaAA.cpp
+index 21cfa309..f49a3fc7 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanAlphaAA.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanAlphaAA.cpp
+@@ -40,6 +40,15 @@ void Info(const char* value) {
+ }
+ }
+ 
++// Zeppelin (ACI-475): hdMsaaGBuffer - opt-in multisampled G-buffer so the G-buffer effects run under MSAA
++void UpdateMsaaGBuffer() {
++    static CVar* gbuffer = nullptr;
++    if (!gbuffer)
++        gbuffer = Var("hdMsaaGBuffer", "HD (Vulkan): under MSAA, 1 draws the G-buffer multisampled with the world (resolved by sample 0) so its effects "
++                      "(soft sun shadows, AO normals) run; 0 keeps the G-buffer and those effects off under MSAA", "0");
++    wxlvk::native::present::SetMsaaGBuffer(gbuffer && gbuffer->m_intValue != 0);
++}
++
+ void Update() {
+     if (!mode) {
+         mode = Var("hdAlphaAA", "HD: Vulkan MSAA on alpha-tested grass/leaves: 0 off, 1 alpha to coverage, 2 supersampled alpha test", "2");
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanAlphaAA.h b/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanAlphaAA.h
+index 7f7d54f4..82572ab4 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanAlphaAA.h
++++ b/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanAlphaAA.h
+@@ -5,4 +5,7 @@ namespace HD::VulkanAlphaAA {
+ // Reads hdAlphaAA (registering it on first use) and hands it to the pipelines (wxlvk::vk::pipelines::SetAlphaAA);
+ // sets hdAlphaAAInfo. Called before the world scene and the glue's model scene, so a change applies next frame.
+ void Update();
++// Zeppelin I-442: reads hdMsaaGBuffer (registering it on first use) and hands it to the device
++// (wxlvk::native::present::SetMsaaGBuffer). Called before the world scene, before the G-buffer's consumers decide.
++void UpdateMsaaGBuffer();
+ }
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanShadows.cpp b/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanShadows.cpp
+index c3b694bb..f7f5d2d4 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanShadows.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanShadows.cpp
+@@ -329,8 +329,10 @@ void Resize(){
+  // never draws the G-buffer these shadows read, so they stay off: no receiver swap, no request.
+  const uint32_t msaa=wxlvk::native::present::MultisampleCount();
+  // Zeppelin F-223A: under MSAA the contact detail follows hdSunContact alone (the menu greys Soft Sun Shadows out there).
+- const bool msaaBlocks=msaa>1;
+- if(msaa>1)config.enabled=false;
++ // Zeppelin I-442 (hdMsaaGBuffer): unless the G-buffer is drawn multisampled with the world (resolved by sample 0).
++ const bool msaaGBuffer=msaa>1&&wxlvk::native::present::GBufferMultisampled();
++ const bool msaaBlocks=msaa>1&&!msaaGBuffer;
++ if(msaaBlocks)config.enabled=false;
+  config.farFix=!farFix||farFix->m_intValue!=0;config.farBias=farBias?farBias->m_floatValue:.25f; // Zeppelin I-475
+  Mode(config.enabled);
+  if(config.enabled!=requested){renderApi->RequestGBuffer(config.enabled?1:0);requested=config.enabled;}
+@@ -373,7 +375,8 @@ void Record(const WXL_VkStageContext&ctx){WXL_VkGBuffer gb{};gb.structSize=sizeo
+  if(!renderApi->GetGBuffer(&gb)){Miss("G-buffer unavailable");std::snprintf(text,sizeof text,"shadow G-buffer unavailable (request/MRT/format); unshadowed frames %llu",(unsigned long long)unshadowed);Info(text);return;}
+  if(!effect.Record(now,config,nativeMaps,gb)){Miss(effect.Error());std::snprintf(text,sizeof text,"%s; unshadowed frames %llu",effect.Error(),(unsigned long long)unshadowed);Info(text);return;}
+  compositedSerial=ctx.serial;
+- std::snprintf(text,sizeof text,"Vulkan sun shadows: %s, maps %u%u%u%u%u late %u%u%u%u%u, unshadowed frames %llu%s%s",config.debug?"debug":"PCSS + contact",
++ const uint32_t msaa=wxlvk::native::present::MultisampleCount(); // Zeppelin I-442 (hdMsaaGBuffer)
++ std::snprintf(text,sizeof text,"Vulkan sun shadows: %s%s, maps %u%u%u%u%u late %u%u%u%u%u, unshadowed frames %llu%s%s",config.debug?"debug":"PCSS + contact",msaa>1?" (MSAA G-buffer)":"",
+   nativeMaps.captured&1,nativeMaps.captured>>1&1,nativeMaps.captured>>2&1,nativeMaps.captured>>3&1,nativeMaps.captured>>4&1,
+   nativeMaps.late&1,nativeMaps.late>>1&1,nativeMaps.late>>2&1,nativeMaps.late>>3&1,nativeMaps.late>>4&1,(unsigned long long)unshadowed,unshadowed?" (last: ":"",unshadowed?lastMiss:"");
+  if(unshadowed)std::strncat(text,")",sizeof text-std::strlen(text)-1);
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanTAA.cpp b/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanTAA.cpp
+index fcd41038..e1247e27 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanTAA.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanTAA.cpp
+@@ -264,7 +264,9 @@ int __cdecl Wanted(void*) {
+     if (!on) {Info("off"); if (s) s->havePrevious = false;}
+     // Zeppelin I-442: object motion (hdTAAMotion) needs the G-buffer's motion attachment: asked for while both are on.
+     const int mode = on && motion ? std::clamp(motion->m_intValue, 0, 2) : 0;
+-    const bool wantGBuffer = mode != 0;
++    // Zeppelin I-442 (hdMsaaGBuffer): the motion variants draw on the single-sampled G-buffer class only, so under MSAA the
++    // request would only turn a multisampled G-buffer on for nothing.
++    const bool wantGBuffer = mode != 0 && wxlvk::native::present::MultisampleCount() <= 1;
+     if (s && wantGBuffer != s->gbufAsked && s->api->structSize >= offsetof(WXL_VkRenderApi, RequestGBuffer) + sizeof(s->api->RequestGBuffer) &&
+         s->api->RequestGBuffer) {
+         s->api->RequestGBuffer(wantGBuffer ? 1 : 0);
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/Present.cpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/Present.cpp
+index f6156d0a..3aa9d911 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/Present.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/Present.cpp
+@@ -104,6 +104,7 @@ namespace wxlvk::native::present
+         s.gbufFresh       = true;
+         s.gbufDrawn       = false;
+         s.passGBuffer     = false;
++        s.gbufMsNewer     = false;   // Zeppelin I-442 (hdMsaaGBuffer)
+         // Zeppelin I-442: a new frame -- neither back copy holds anything of it yet (Msaa.cpp).
+         s.back1x          = 0;
+         s.msaaColourNewer = s.msaaDepthNewer = false;
+@@ -125,7 +126,7 @@ namespace wxlvk::native::present
+         const bool backDepth = s.passHasDepth && s.passDepth.back;
+         if ((MsaaWanted() && (!s.passHasDepth || backDepth)) != s.passMsaa) return true;
+         if (!backDepth) return false;
+-        return (GBufferWanted() && EnsureGBufferImages()) != s.passGBuffer;
++        return (GBufferWanted() && EnsureGBufferImages() && (!s.passMsaa || EnsureGBufferMsaaImages())) != s.passGBuffer;
+     }
+ 
+     /// Ends the open pass so the next one takes the class the draws want now: a break, counted.
+@@ -230,7 +231,13 @@ namespace wxlvk::native::present
+         if (open) s.opaqueDone = false;
+     }
+ 
+-    void NoteOpaqueEnd() { s.opaqueDone = true; }
++    void NoteOpaqueEnd()
++    {
++        s.opaqueDone = true;
++        // Zeppelin I-442 (hdMsaaGBuffer): the opaque world is complete: its multisampled G-buffer goes into the 1x one
++        // now, before any consumer of this point (a MidPass, a Record, a stage) reads it.
++        if (s.gbufMsNewer) GBufferMsaaResolve();
++    }
+ 
+     void RequestGBuffer(bool wanted)
+     {
+@@ -244,11 +251,15 @@ namespace wxlvk::native::present
+         if (s.gbufImage[0] == VK_NULL_HANDLE) return false;
+         // Valid once the frame's opaque world was drawn into them and that pass is over: never while a
+         // pass of the class is still writing them.
+-        out.valid  = s.open && s.gbufDrawn && s.gbufSerial == s.serial && !s.passGBuffer;
++        // Zeppelin I-442 (hdMsaaGBuffer): a multisampled one only once resolved into these.
++        if (s.gbufMsNewer && !s.passOpen) GBufferMsaaResolve();
++        out.valid  = s.open && s.gbufDrawn && s.gbufSerial == s.serial && !s.passGBuffer && !s.gbufMsNewer;
+         out.serial = s.gbufSerial;
++        // Zeppelin I-442 (hdMsaaGBuffer): a frame drawn multisampled filled only kMsaaGBufferMask's attachments.
++        const bool multi = s.gbufMsSerial == s.serial && s.gbufMsSerial != 0;
+         for (uint32_t i = 0; i < kGBufferAttachments; ++i)
+         {
+-            out.views[i]   = s.gbufView[i];
++            out.views[i]   = multi && !(kMsaaGBufferMask & (1u << i)) ? VK_NULL_HANDLE : s.gbufView[i];
+             out.formats[i] = s.gbufFormat[i];
+         }
+         out.layout = VK_IMAGE_LAYOUT_GENERAL;
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/Present.hpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/Present.hpp
+index b5171eb5..452d9f6f 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/Present.hpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/Present.hpp
+@@ -252,6 +252,14 @@ namespace wxlvk::native::present
+     /// never drawn: its consumers (hdSunShadows, hdAONormals) treat it as unavailable.
+     uint32_t MultisampleCount();
+ 
++    /// Zeppelin I-442 (hdMsaaGBuffer): let the G-buffer be drawn under MSAA (its attachments multisampled with the
++    /// world's colour and depth, resolved by sample 0 at AfterOpaqueWorld). Off: MSAA keeps the G-buffer off.
++    void SetMsaaGBuffer(bool allowed);
++
++    /// Whether the G-buffer's consumers may run under MSAA: MSAA is up, hdMsaaGBuffer allows the G-buffer there and
++    /// its multisampled images were not refused. With MSAA off it is false (and the G-buffer is the 1x one as ever).
++    bool GBufferMultisampled();
++
+     /// A consumer asks for the G-buffer (`wanted`) or stops asking. Counted.
+     void RequestGBuffer(bool wanted);
+ 
+@@ -407,6 +415,8 @@ namespace wxlvk::native::present
+         uint64_t msaaSeeds;          ///< colour seeds (1x -> MSAA): the 1x back buffer was drawn or written first
+         uint64_t msaaDepthSeeds;     ///< depth seeds (1x -> MSAA)
+         uint64_t msaaUiModels;       ///< interface model frames drawn multisampled over their viewport (NoteUiModel)
++        uint64_t msaaGBufferPasses;   ///< Zeppelin I-442 (hdMsaaGBuffer): G-buffer passes drawn multisampled
++        uint64_t msaaGBufferResolves; ///< their sample-0 resolves into the 1x G-buffer
+     };
+     void GetStats(Stats& out);
+ 
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/Targets.cpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/Targets.cpp
+index 4f0cebaf..7d959226 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/Targets.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/Targets.cpp
+@@ -547,13 +547,16 @@ namespace wxlvk::native::impl
+         if (f.msaaSamples > 1 || f.msaaPasses)
+             wxl::ScriptMgr::Log(WXL_LOG_INFO,
+                                 "native: MSAA: %ux; %llu multisampled pass(es), %llu colour / %llu depth resolve(s), "
+-                                "%llu colour / %llu depth seed(s), %llu interface model frame(s)",
++                                "%llu colour / %llu depth seed(s), %llu interface model frame(s), %llu G-buffer pass(es) / "  // Zeppelin (ACI-475): MSAA G-buffer stats
++                                "%llu G-buffer resolve(s)",
+                                 f.msaaSamples, static_cast<unsigned long long>(f.msaaPasses),
+                                 static_cast<unsigned long long>(f.msaaResolves),
+                                 static_cast<unsigned long long>(f.msaaDepthResolves),
+                                 static_cast<unsigned long long>(f.msaaSeeds),
+                                 static_cast<unsigned long long>(f.msaaDepthSeeds),
+-                                static_cast<unsigned long long>(f.msaaUiModels));
++                                static_cast<unsigned long long>(f.msaaUiModels),
++                                static_cast<unsigned long long>(f.msaaGBufferPasses),
++                                static_cast<unsigned long long>(f.msaaGBufferResolves));
+         wxl::ScriptMgr::Log(WXL_LOG_INFO,
+                             "native: copies: slot 27 %llu, slot 59 %llu, slot 60 %llu (%llu by blit), "
+                             "%llu refused; slot 20 %llu call(s): %llu read back (%llu KiB), %llu answered "
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/present/Images.cpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/present/Images.cpp
+index 5837343a..2a777950 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/present/Images.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/present/Images.cpp
+@@ -344,6 +344,7 @@ namespace wxlvk::native::present::detail
+     {
+         if (!s.dapi || !s.device) return;
+         const loader::Device& d = *s.dapi;
++        DropGBufferMsaaImages();   // Zeppelin I-442 (hdMsaaGBuffer): their resolve's framebuffer names these
+         for (uint32_t i = 0; i < kGBufferAttachments; ++i)
+         {
+             if (s.gbufView[i] != VK_NULL_HANDLE) d.DestroyImageView(s.device, s.gbufView[i], nullptr);
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/present/Internal.hpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/present/Internal.hpp
+index d475cc0f..a62ec67d 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/present/Internal.hpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/present/Internal.hpp
+@@ -131,6 +131,13 @@ namespace wxlvk::native::present::detail
+     /// motion variants (vulkan/MotionSpirv.hpp), cleared to kGBufferNoMotion (no vector: the TAA reprojects by depth).
+     constexpr uint32_t kGBufferMotion       = 5;
+     constexpr float    kGBufferNoMotion     = 1000.0f;
++    /// Zeppelin I-442 (hdMsaaGBuffer): the attachments the multisampled G-buffer carries -- the normal (and its depth tag)
++    /// and the sun shadows' two endpoints, what every consumer that runs under MSAA reads (hdSunShadows, hdAONormals).
++    /// The others (albedo, light, motion) are VK_ATTACHMENT_UNUSED on the multisampled class: no memory, no bandwidth,
++    /// and GetGBuffer hands out no view for them on such a frame. A consumer of one under MSAA adds its bit here.
++    constexpr uint32_t kMsaaGBufferMask     = (1u << 1) | (1u << 3) | (1u << 4);
++    constexpr uint32_t kMsaaGBufferCount    = 3;
++    static_assert(kMsaaGBufferMask == 0x1Au, "ResolveGBuffer.frag's bindings and outputs follow this mask: change both");
+     constexpr VkFormat kGBufferAlbedoFormat = VK_FORMAT_R8G8B8A8_UNORM;
+     constexpr VkFormat kGBufferNormalFormat = VK_FORMAT_R16G16B16A16_SNORM;   ///< R16G16B16A16_SFLOAT when SNORM cannot be attached
+     constexpr VkFormat kGBufferLightFormat  = VK_FORMAT_R8G8B8A8_UNORM;
+@@ -346,6 +353,28 @@ namespace wxlvk::native::present::detail
+         VkImageView           msaaSetView[3] = {};       ///< what each set was last written with
+         VkSampler             msaaSampler = VK_NULL_HANDLE;
+         bool                  msaaFailed  = false;       ///< a helper could not be made: MSAA off for the session
++        // Zeppelin I-442 (hdMsaaGBuffer): the G-buffer under MSAA. The opaque world's pass keeps its multisampled colour
++        // and depth and carries the G-buffer's six attachments at the same count (these images); at AfterOpaqueWorld
++        // they are resolved by sample 0 -- the sample the depth resolve takes -- into the 1x G-buffer the consumers
++        // read (GBufferMsaaResolve). Off (gbufMsaaAllowed false): MSAA keeps the G-buffer off, as before.
++        bool                  gbufMsaaAllowed = false;   ///< hdMsaaGBuffer (SetMsaaGBuffer)
++        bool                  gbufMsFailed    = false;   ///< the images or the resolve could not be made: off for the session
++        bool                  gbufMsNewer     = false;   ///< a multisampled G-buffer pass ran since the last resolve
++        uint32_t              gbufMsSamples   = 0;       ///< the count the images were made with
++        VkImage               gbufMsImage[kGBufferAttachments] = {};
++        VkImageView           gbufMsView[kGBufferAttachments]  = {};
++        memory::Block         gbufMsBlock[kGBufferAttachments];
++        VkImageLayout         gbufMsLayout    = VK_IMAGE_LAYOUT_UNDEFINED;   ///< GENERAL from their first pass on
++        VkRenderPass          gbufResolvePass = VK_NULL_HANDLE;
++        VkFramebuffer         gbufResolveFb   = VK_NULL_HANDLE;
++        VkPipeline            gbufResolvePipe = VK_NULL_HANDLE;
++        VkShaderModule        gbufResolveFrag = VK_NULL_HANDLE;
++        VkDescriptorSetLayout gbufResolveDsl  = VK_NULL_HANDLE;
++        VkPipelineLayout      gbufResolveLayout = VK_NULL_HANDLE;
++        VkDescriptorPool      gbufResolvePool = VK_NULL_HANDLE;
++        VkDescriptorSet       gbufResolveSet  = VK_NULL_HANDLE;
++        bool                  gbufResolveSetOk = false;  ///< the set names the images that stand now
++        uint64_t              gbufMsSerial     = 0;      ///< the frame a multisampled G-buffer pass last ran in
+ 
+         // --- the shared offscreen depth (colour targets without a depth texture) -----------------------
+         VkImage        offImage  = VK_NULL_HANDLE;
+@@ -577,6 +606,13 @@ namespace wxlvk::native::present::detail
+     /// off (logged); the frame goes on single-sampled.
+     void EnsureMsaaImages(const context::Handles& h);
+     void DropMsaaImages();   ///< the caller has waited for the device
++    /// Zeppelin I-442 (hdMsaaGBuffer): whether the G-buffer may be drawn multisampled now (the setting, MSAA up).
++    bool GBufferMsaaOn();
++    /// The multisampled G-buffer images (made at first use; false when they cannot be had: off for the session).
++    bool EnsureGBufferMsaaImages();
++    void DropGBufferMsaaImages();   ///< the caller has waited for the device
++    /// Sample 0 of the multisampled G-buffer into the 1x one, when a multisampled G-buffer pass ran since the last.
++    void GBufferMsaaResolve();
+     /// Whether a back pass begun now draws multisampled: the window is open (the world, the glue's model) and
+     /// this is not a G-buffer frame.
+     bool MsaaWanted();
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/present/Msaa.cpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/present/Msaa.cpp
+index 6a648df5..562ed892 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/present/Msaa.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/present/Msaa.cpp
+@@ -22,6 +22,7 @@
+ #include "native/present/msaa/ResolveDepth.frag.spv.h"
+ #include "native/present/msaa/SeedColour.frag.spv.h"
+ #include "native/present/msaa/SeedDepth.frag.spv.h"
++#include "native/present/msaa/ResolveGBuffer.frag.spv.h"   // Zeppelin I-442 (hdMsaaGBuffer)
+ 
+ // How MSAA works on this device (I-442, F-234).
+ //
+@@ -52,7 +53,12 @@
+ // (s.msaaRegion), so a portrait costs its own pixels, not a full-screen seed and resolve. The window closes
+ // with an eager resolve of the rectangle; outside it the MSAA copies are left stale.
+ // A G-buffer frame (hdSunShadows, hdAONormals) stays single-sampled throughout: the G-buffer attachments
+-// are 1x and share the class with the colour. Phase 2 would multisample them.
++// are 1x and share the class with the colour -- unless hdMsaaGBuffer (SetMsaaGBuffer) is on: then the G-buffer's six
++// attachments the MSAA consumers read (kMsaaGBufferMask) are multisampled too, in the world's MSAA pass class, and
++// resolved by sample 0 into the 1x G-buffer at
++// AfterOpaqueWorld (GBufferMsaaResolve), where the consumers find them as before. The world keeps its MSAA edges; a
++// consumer that rewrites the frame (the sun shadows) reads the resolved colour and the sample-0 record, so at an edge
++// pixel the record is the surface of sample 0, as the resolved depth is.
+ 
+ namespace wxlvk::native::present::detail
+ {
+@@ -432,6 +438,312 @@ namespace wxlvk::native::present::detail
+         }
+     }
+ 
++    // --- Zeppelin I-442 (hdMsaaGBuffer): the multisampled G-buffer and its sample-0 resolve ----------------------
++
++    bool GBufferMsaaOn()
++    {
++        return s.gbufMsaaAllowed && !s.gbufMsFailed && s.msaaSamples > 1 && !s.msaaFailed;
++    }
++
++    namespace
++    {
++        bool RefuseGBuffer(const char* what, VkResult r)
++        {
++            s.gbufMsFailed = true;
++            wxl::ScriptMgr::Log(WXL_LOG_WARN, "native: frame: MSAA G-buffer: %s failed (%s); the G-buffer stays off under MSAA "
++                                "for the session", what, ResultName(r));
++            return false;
++        }
++
++        /// The resolve's session objects (module, set layout, pipeline layout, pool, set) and, for the images that
++        /// stand now, its pass, framebuffer and pipeline.
++        bool EnsureGBufferResolve()
++        {
++            if (s.gbufMsFailed || !EnsureShared()) return false;
++            const loader::Device& d = *s.dapi;
++            VkResult r = VK_SUCCESS;
++            if (s.gbufResolveFrag == VK_NULL_HANDLE)
++            {
++                s.gbufResolveFrag = Module(kMsaaResolveGBufferFrag, sizeof kMsaaResolveGBufferFrag);
++                if (s.gbufResolveFrag == VK_NULL_HANDLE) return RefuseGBuffer("vkCreateShaderModule (the resolve)", VK_ERROR_INITIALIZATION_FAILED);
++                VkDescriptorSetLayoutBinding b[kMsaaGBufferCount] = {};
++                for (uint32_t i = 0; i < kMsaaGBufferCount; ++i)
++                {
++                    b[i].binding         = i;
++                    b[i].descriptorType  = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
++                    b[i].descriptorCount = 1;
++                    b[i].stageFlags      = VK_SHADER_STAGE_FRAGMENT_BIT;
++                }
++                VkDescriptorSetLayoutCreateInfo li = {};
++                li.sType        = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_CREATE_INFO;
++                li.bindingCount = kMsaaGBufferCount;
++                li.pBindings    = b;
++                r = d.CreateDescriptorSetLayout(s.device, &li, nullptr, &s.gbufResolveDsl);
++                if (r != VK_SUCCESS) return RefuseGBuffer("vkCreateDescriptorSetLayout", r);
++                VkPipelineLayoutCreateInfo pl = {};
++                pl.sType          = VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO;
++                pl.setLayoutCount = 1;
++                pl.pSetLayouts    = &s.gbufResolveDsl;
++                r = d.CreatePipelineLayout(s.device, &pl, nullptr, &s.gbufResolveLayout);
++                if (r != VK_SUCCESS) return RefuseGBuffer("vkCreatePipelineLayout", r);
++                VkDescriptorPoolSize size = { VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, kMsaaGBufferCount };
++                VkDescriptorPoolCreateInfo pi = {};
++                pi.sType         = VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO;
++                pi.maxSets       = 1;
++                pi.poolSizeCount = 1;
++                pi.pPoolSizes    = &size;
++                r = d.CreateDescriptorPool(s.device, &pi, nullptr, &s.gbufResolvePool);
++                if (r != VK_SUCCESS) return RefuseGBuffer("vkCreateDescriptorPool", r);
++                VkDescriptorSetAllocateInfo ai = {};
++                ai.sType              = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_ALLOCATE_INFO;
++                ai.descriptorPool     = s.gbufResolvePool;
++                ai.descriptorSetCount = 1;
++                ai.pSetLayouts        = &s.gbufResolveDsl;
++                r = d.AllocateDescriptorSets(s.device, &ai, &s.gbufResolveSet);
++                if (r != VK_SUCCESS) return RefuseGBuffer("vkAllocateDescriptorSets", r);
++            }
++            if (!s.gbufResolveSetOk)
++            {
++                // The views change only across a swapchain rebuild, after a device wait.
++                VkDescriptorImageInfo ii[kMsaaGBufferCount] = {};
++                VkWriteDescriptorSet  w[kMsaaGBufferCount]  = {};
++                for (uint32_t i = 0, k = 0; i < kGBufferAttachments; ++i)
++                    if (kMsaaGBufferMask & (1u << i)) ii[k++] = { s.msaaSampler, s.gbufMsView[i], VK_IMAGE_LAYOUT_GENERAL };
++                for (uint32_t i = 0; i < kMsaaGBufferCount; ++i)
++                {
++                    w[i].sType           = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
++                    w[i].dstSet          = s.gbufResolveSet;
++                    w[i].dstBinding      = i;
++                    w[i].descriptorCount = 1;
++                    w[i].descriptorType  = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
++                    w[i].pImageInfo      = &ii[i];
++                }
++                d.UpdateDescriptorSets(s.device, kMsaaGBufferCount, w, 0, nullptr);
++                s.gbufResolveSetOk = true;
++            }
++            if (s.gbufResolvePipe != VK_NULL_HANDLE) return true;
++
++            // The pass: the six 1x images, every pixel written (UNDEFINED in, DONT_CARE), GENERAL out as the consumers
++            // read them. The dependency orders it after the last frame's reads of them and the MSAA G-buffer's writes.
++            VkAttachmentDescription a[kMsaaGBufferCount] = {};
++            VkAttachmentReference   refs[kMsaaGBufferCount] = {};
++            VkImageView             views[kMsaaGBufferCount] = {};
++            for (uint32_t j = 0, i = 0; j < kGBufferAttachments; ++j)
++            {
++                if (!(kMsaaGBufferMask & (1u << j))) continue;
++                views[i]            = s.gbufView[j];
++                a[i].format         = s.gbufFormat[j];
++                a[i].samples        = VK_SAMPLE_COUNT_1_BIT;
++                a[i].loadOp         = VK_ATTACHMENT_LOAD_OP_DONT_CARE;
++                a[i].storeOp        = VK_ATTACHMENT_STORE_OP_STORE;
++                a[i].stencilLoadOp  = VK_ATTACHMENT_LOAD_OP_DONT_CARE;
++                a[i].stencilStoreOp = VK_ATTACHMENT_STORE_OP_DONT_CARE;
++                a[i].initialLayout  = VK_IMAGE_LAYOUT_UNDEFINED;
++                a[i].finalLayout    = VK_IMAGE_LAYOUT_GENERAL;
++                refs[i]             = { i, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL };
++                ++i;
++            }
++            VkSubpassDescription sub = {};
++            sub.pipelineBindPoint    = VK_PIPELINE_BIND_POINT_GRAPHICS;
++            sub.colorAttachmentCount = kMsaaGBufferCount;
++            sub.pColorAttachments    = refs;
++            VkSubpassDependency dep[2] = {};
++            dep[0].srcSubpass    = VK_SUBPASS_EXTERNAL;
++            dep[0].dstSubpass    = 0;
++            dep[0].srcStageMask  = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT | VK_PIPELINE_STAGE_VERTEX_SHADER_BIT |
++                                   VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT | VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT;
++            dep[0].srcAccessMask = VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT;
++            dep[0].dstStageMask  = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT | VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT;
++            dep[0].dstAccessMask = VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT | VK_ACCESS_COLOR_ATTACHMENT_READ_BIT | VK_ACCESS_SHADER_READ_BIT;
++            // Out: visible to the consumers (a MidPass, a stage: vertex, fragment, compute).
++            dep[1].srcSubpass    = 0;
++            dep[1].dstSubpass    = VK_SUBPASS_EXTERNAL;
++            dep[1].srcStageMask  = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT;
++            dep[1].srcAccessMask = VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT;
++            dep[1].dstStageMask  = VK_PIPELINE_STAGE_VERTEX_SHADER_BIT | VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT |
++                                   VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT;
++            dep[1].dstAccessMask = VK_ACCESS_SHADER_READ_BIT;
++            VkRenderPassCreateInfo info = {};
++            info.sType           = VK_STRUCTURE_TYPE_RENDER_PASS_CREATE_INFO;
++            info.attachmentCount = kMsaaGBufferCount;
++            info.pAttachments    = a;
++            info.subpassCount    = 1;
++            info.pSubpasses      = &sub;
++            info.dependencyCount = 2;
++            info.pDependencies   = dep;
++            r = d.CreateRenderPass(s.device, &info, nullptr, &s.gbufResolvePass);
++            if (r != VK_SUCCESS) return RefuseGBuffer("vkCreateRenderPass (the resolve)", r);
++
++            VkFramebufferCreateInfo fi = {};
++            fi.sType           = VK_STRUCTURE_TYPE_FRAMEBUFFER_CREATE_INFO;
++            fi.renderPass      = s.gbufResolvePass;
++            fi.attachmentCount = kMsaaGBufferCount;
++            fi.pAttachments    = views;
++            fi.width           = s.extent.width;
++            fi.height          = s.extent.height;
++            fi.layers          = 1;
++            r = d.CreateFramebuffer(s.device, &fi, nullptr, &s.gbufResolveFb);
++            if (r != VK_SUCCESS) return RefuseGBuffer("vkCreateFramebuffer (the resolve)", r);
++
++            VkPipelineShaderStageCreateInfo st[2] = {};
++            st[0].sType  = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO;
++            st[0].stage  = VK_SHADER_STAGE_VERTEX_BIT;
++            st[0].module = s.msaaModules[0];
++            st[0].pName  = "main";
++            st[1]        = st[0];
++            st[1].stage  = VK_SHADER_STAGE_FRAGMENT_BIT;
++            st[1].module = s.gbufResolveFrag;
++            VkPipelineVertexInputStateCreateInfo vi = {};
++            vi.sType = VK_STRUCTURE_TYPE_PIPELINE_VERTEX_INPUT_STATE_CREATE_INFO;
++            VkPipelineInputAssemblyStateCreateInfo ia = {};
++            ia.sType    = VK_STRUCTURE_TYPE_PIPELINE_INPUT_ASSEMBLY_STATE_CREATE_INFO;
++            ia.topology = VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST;
++            VkPipelineViewportStateCreateInfo vp = {};
++            vp.sType         = VK_STRUCTURE_TYPE_PIPELINE_VIEWPORT_STATE_CREATE_INFO;
++            vp.viewportCount = 1;
++            vp.scissorCount  = 1;
++            VkPipelineRasterizationStateCreateInfo rs = {};
++            rs.sType       = VK_STRUCTURE_TYPE_PIPELINE_RASTERIZATION_STATE_CREATE_INFO;
++            rs.polygonMode = VK_POLYGON_MODE_FILL;
++            rs.cullMode    = VK_CULL_MODE_NONE;
++            rs.frontFace   = VK_FRONT_FACE_COUNTER_CLOCKWISE;
++            rs.lineWidth   = 1.0f;
++            VkPipelineMultisampleStateCreateInfo ms = {};
++            ms.sType                = VK_STRUCTURE_TYPE_PIPELINE_MULTISAMPLE_STATE_CREATE_INFO;
++            ms.rasterizationSamples = VK_SAMPLE_COUNT_1_BIT;
++            VkPipelineDepthStencilStateCreateInfo ds = {};
++            ds.sType = VK_STRUCTURE_TYPE_PIPELINE_DEPTH_STENCIL_STATE_CREATE_INFO;
++            VkPipelineColorBlendAttachmentState cba[kMsaaGBufferCount] = {};
++            for (auto& c : cba)
++                c.colorWriteMask = VK_COLOR_COMPONENT_R_BIT | VK_COLOR_COMPONENT_G_BIT | VK_COLOR_COMPONENT_B_BIT | VK_COLOR_COMPONENT_A_BIT;
++            VkPipelineColorBlendStateCreateInfo cb = {};
++            cb.sType           = VK_STRUCTURE_TYPE_PIPELINE_COLOR_BLEND_STATE_CREATE_INFO;
++            cb.attachmentCount = kMsaaGBufferCount;
++            cb.pAttachments    = cba;
++            const VkDynamicState dyn[2] = { VK_DYNAMIC_STATE_VIEWPORT, VK_DYNAMIC_STATE_SCISSOR };
++            VkPipelineDynamicStateCreateInfo dy = {};
++            dy.sType             = VK_STRUCTURE_TYPE_PIPELINE_DYNAMIC_STATE_CREATE_INFO;
++            dy.dynamicStateCount = 2;
++            dy.pDynamicStates    = dyn;
++            VkGraphicsPipelineCreateInfo gp = {};
++            gp.sType               = VK_STRUCTURE_TYPE_GRAPHICS_PIPELINE_CREATE_INFO;
++            gp.stageCount          = 2;
++            gp.pStages             = st;
++            gp.pVertexInputState   = &vi;
++            gp.pInputAssemblyState = &ia;
++            gp.pViewportState      = &vp;
++            gp.pRasterizationState = &rs;
++            gp.pMultisampleState   = &ms;
++            gp.pDepthStencilState  = &ds;
++            gp.pColorBlendState    = &cb;
++            gp.pDynamicState       = &dy;
++            gp.layout              = s.gbufResolveLayout;
++            gp.renderPass          = s.gbufResolvePass;
++            r = d.CreateGraphicsPipelines(s.device, VK_NULL_HANDLE, 1, &gp, nullptr, &s.gbufResolvePipe);
++            if (r != VK_SUCCESS)
++            {
++                s.gbufResolvePipe = VK_NULL_HANDLE;
++                return RefuseGBuffer("vkCreateGraphicsPipelines (the resolve)", r);
++            }
++            return true;
++        }
++    }
++
++    bool EnsureGBufferMsaaImages()
++    {
++        if (!GBufferMsaaOn()) return false;
++        if (s.gbufMsImage[1] != VK_NULL_HANDLE && s.gbufMsSamples == s.msaaSamples) return true;
++        if (s.gbufMsImage[1] != VK_NULL_HANDLE) return false;   // made at another count: the rebuild drops them first
++        const context::Handles* h = context::Get();
++        if (!h || !h->iapi || s.gbufImage[0] == VK_NULL_HANDLE) return false;
++        VkPhysicalDeviceProperties p = {};
++        h->iapi->GetPhysicalDeviceProperties(h->physical, &p);
++        // Attached at the count with the colour, and sampled at it (the resolve reads every attachment's sample 0).
++        if (!(p.limits.framebufferColorSampleCounts & s.msaaSamples) || !(p.limits.sampledImageColorSampleCounts & s.msaaSamples))
++            return RefuseGBuffer("the device's colour sample counts", VK_ERROR_FORMAT_NOT_SUPPORTED);
++        static const char* const kWhat[kGBufferAttachments] = { "", "MSAA G-buffer normal", "", "MSAA HD shadow low endpoint",
++                                                                "MSAA HD shadow high endpoint", "" };
++        uint64_t bytes = 0;
++        for (uint32_t i = 0; i < kGBufferAttachments; ++i)
++        {
++            if (!(kMsaaGBufferMask & (1u << i))) continue;   // VK_ATTACHMENT_UNUSED on the multisampled class
++            if (!MakeRaw(s.gbufFormat[i], s.extent, VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_SAMPLED_BIT,
++                         s.gbufMsImage[i], s.gbufMsView[i], s.gbufMsBlock[i], kWhat[i], s.msaaSamples))
++            {
++                DropGBufferMsaaImages();
++                return RefuseGBuffer(kWhat[i], VK_ERROR_OUT_OF_DEVICE_MEMORY);
++            }
++            bytes += s.gbufMsBlock[i].size;
++        }
++        s.gbufMsSamples    = s.msaaSamples;
++        s.gbufMsLayout     = VK_IMAGE_LAYOUT_UNDEFINED;
++        s.gbufMsNewer      = false;
++        s.gbufResolveSetOk = false;
++        if (!EnsureGBufferResolve())
++        {
++            DropGBufferMsaaImages();
++            return false;
++        }
++        wxl::ScriptMgr::Log(WXL_LOG_INFO, "native: frame: MSAA G-buffer %ux%u at %ux (%llu MiB), normal + shadow endpoints, resolved by sample 0 at AfterOpaqueWorld",
++                            s.extent.width, s.extent.height, s.msaaSamples, static_cast<unsigned long long>(bytes >> 20));
++        return true;
++    }
++
++    void DropGBufferMsaaImages()
++    {
++        if (!s.dapi || !s.device) return;
++        const loader::Device& d = *s.dapi;
++        // The world's framebuffers that name these are keyed by the MSAA colour: DropMsaaImages drops them first.
++        if (s.gbufResolvePipe != VK_NULL_HANDLE) d.DestroyPipeline(s.device, s.gbufResolvePipe, nullptr);
++        if (s.gbufResolveFb != VK_NULL_HANDLE) d.DestroyFramebuffer(s.device, s.gbufResolveFb, nullptr);
++        if (s.gbufResolvePass != VK_NULL_HANDLE) d.DestroyRenderPass(s.device, s.gbufResolvePass, nullptr);
++        s.gbufResolvePipe = VK_NULL_HANDLE;
++        s.gbufResolveFb   = VK_NULL_HANDLE;
++        s.gbufResolvePass = VK_NULL_HANDLE;
++        for (uint32_t i = 0; i < kGBufferAttachments; ++i)
++        {
++            if (s.gbufMsView[i] != VK_NULL_HANDLE) d.DestroyImageView(s.device, s.gbufMsView[i], nullptr);
++            if (s.gbufMsImage[i] != VK_NULL_HANDLE) d.DestroyImage(s.device, s.gbufMsImage[i], nullptr);
++            memory::Free(s.gbufMsBlock[i]);
++            s.gbufMsView[i]  = VK_NULL_HANDLE;
++            s.gbufMsImage[i] = VK_NULL_HANDLE;
++            s.gbufMsBlock[i] = memory::Block();
++        }
++        s.gbufMsSamples    = 0;
++        s.gbufMsLayout     = VK_IMAGE_LAYOUT_UNDEFINED;
++        s.gbufMsNewer      = false;
++        s.gbufResolveSetOk = false;
++    }
++
++    void GBufferMsaaResolve()
++    {
++        if (!s.gbufMsNewer) return;
++        s.gbufMsNewer = false;
++        if (s.gbufMsImage[1] == VK_NULL_HANDLE || s.gbufImage[1] == VK_NULL_HANDLE || !EnsureGBufferResolve()) return;
++        if (s.passOpen) EndPass();   // its barrier makes the multisampled G-buffer's writes visible to the resolve
++        VkCommandBuffer cmd = s.slots[s.fi].main;
++        VkRenderPassBeginInfo begin = {};
++        begin.sType             = VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO;
++        begin.renderPass        = s.gbufResolvePass;
++        begin.framebuffer       = s.gbufResolveFb;
++        begin.renderArea.extent = s.extent;
++        s.dapi->CmdBeginRenderPass(cmd, &begin, VK_SUBPASS_CONTENTS_INLINE);
++        s.dapi->CmdBindPipeline(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, s.gbufResolvePipe);
++        s.dapi->CmdBindDescriptorSets(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, s.gbufResolveLayout, 0, 1, &s.gbufResolveSet, 0, nullptr);
++        VkViewport v = {};
++        v.width    = static_cast<float>(s.extent.width);
++        v.height   = static_cast<float>(s.extent.height);
++        v.maxDepth = 1.0f;
++        VkRect2D sc = {};
++        sc.extent = s.extent;
++        s.dapi->CmdSetViewport(cmd, 0, 1, &v);
++        s.dapi->CmdSetScissor(cmd, 0, 1, &sc);
++        s.dapi->CmdDraw(cmd, 3, 1, 0, 0);
++        s.dapi->CmdEndRenderPass(cmd);
++        pipelines::InvalidateBindings();
++        ++s.stats.msaaGBufferResolves;
++    }
++
+     uint32_t MsaaClamp(const context::Handles& h, uint32_t requested)
+     {
+         if (requested <= 1 || !h.iapi || !h.iapi->GetPhysicalDeviceProperties) return 1;
+@@ -497,6 +809,7 @@ namespace wxlvk::native::present::detail
+         DropHelpers();
+         DropFramebuffersNaming(s.msaaColourView, 0, true);
+         DropFramebuffersNaming(s.msaaDepthView, 0, true);
++        DropGBufferMsaaImages();   // Zeppelin I-442 (hdMsaaGBuffer): made at this count; its framebuffers went above
+         if (s.msaaColourView != VK_NULL_HANDLE) d.DestroyImageView(s.device, s.msaaColourView, nullptr);
+         if (s.msaaColour != VK_NULL_HANDLE) d.DestroyImage(s.device, s.msaaColour, nullptr);
+         memory::Free(s.msaaColourBlock);
+@@ -702,4 +1015,8 @@ namespace wxlvk::native::present
+     uint32_t PassSamples() { return s.passOpen ? s.passSamples : 1u; }
+ 
+     uint32_t MultisampleCount() { return s.msaaFailed ? 1u : s.msaaSamples; }
++
++    void SetMsaaGBuffer(bool allowed) { s.gbufMsaaAllowed = allowed; }
++
++    bool GBufferMultisampled() { return GBufferMsaaOn(); }
+ }
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/present/Pass.cpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/present/Pass.cpp
+index 16360346..5dab416f 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/present/Pass.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/present/Pass.cpp
+@@ -28,7 +28,8 @@ namespace wxlvk::native::present::detail
+         // the consumers' own draws, the interface): the plain class, whose pipelines name one attachment.
+         // Zeppelin I-442: MSAA takes priority -- with the multisampled back images up the G-buffer class is never
+         // opened (its consumers see MultisampleCount() > 1 and stay off), so gxMultisample 1 is today's path.
+-        if (s.msaaSamples > 1 && !s.msaaFailed) return false;
++        // Zeppelin I-442 (hdMsaaGBuffer): unless the setting lets the G-buffer be multisampled with them.
++        if (s.msaaSamples > 1 && !s.msaaFailed && !GBufferMsaaOn()) return false;
+         return s.gbufRequests > 0 && !s.gbufFailed && s.worldOpen && !s.opaqueDone && wxlvk::settings::GBufferAllowed();
+     }
+ 
+@@ -156,7 +157,10 @@ namespace wxlvk::native::present::detail
+         // The G-buffer class for the opaque world's pass on the back buffer, while a consumer asks and the
+         // images can be had (docs/architecture.md "The G-buffer"). Never multisampled: MsaaWanted() is
+         // false whenever the G-buffer is asked for.
+-        const bool gbuffer = !msaa && c.back && hasDepth && d.back && GBufferWanted() && EnsureGBufferImages();
++        // Zeppelin I-442 (hdMsaaGBuffer): on the multisampled pass too while the setting allows it -- its attachments are
++        // then the multisampled G-buffer (Msaa.cpp), resolved into the 1x one at AfterOpaqueWorld.
++        const bool gbuffer = c.back && hasDepth && d.back && GBufferWanted() && EnsureGBufferImages()
++                             && (!msaa || EnsureGBufferMsaaImages());
+         const uint32_t samples = msaa ? s.msaaSamples : 1u;
+         const VkRenderPass pass = ClassPass(c.format, hasDepth ? d.format : VK_FORMAT_UNDEFINED, gbuffer, samples);
+         if (pass == VK_NULL_HANDLE) return nullptr;
+@@ -164,7 +168,17 @@ namespace wxlvk::native::present::detail
+         if (fb == VK_NULL_HANDLE) return nullptr;
+ 
+         Barriers in;
+-        if (gbuffer && (s.gbufLayout == VK_IMAGE_LAYOUT_UNDEFINED || s.gbufFresh))
++        if (gbuffer && msaa && (s.gbufMsLayout == VK_IMAGE_LAYOUT_UNDEFINED || s.gbufFresh))
++        {
++            // Zeppelin I-442 (hdMsaaGBuffer): the multisampled attachments, as the 1x ones below.
++            const bool first = s.gbufMsLayout == VK_IMAGE_LAYOUT_UNDEFINED;
++            for (uint32_t i = 0; i < kGBufferAttachments; ++i)
++                if (s.gbufMsImage[i] != VK_NULL_HANDLE)
++                in.Add(s.gbufMsImage[i], VK_IMAGE_ASPECT_COLOR_BIT, 1, 1,
++                       first ? VK_IMAGE_LAYOUT_UNDEFINED : VK_IMAGE_LAYOUT_GENERAL, VK_IMAGE_LAYOUT_GENERAL, first);
++            s.gbufMsLayout = VK_IMAGE_LAYOUT_GENERAL;
++        }
++        else if (gbuffer && (s.gbufLayout == VK_IMAGE_LAYOUT_UNDEFINED || s.gbufFresh))
+         {
+             // The G-buffer's attachments stay in GENERAL: their first pass takes them from UNDEFINED (the
+             // load op clears what they hold); the frame's first G-buffer pass orders itself after the reads
+@@ -198,13 +212,14 @@ namespace wxlvk::native::present::detail
+         // The clear values follow the class's attachment order: the colour, a G-buffer class's three
+         // (zero: class 0, no normal), the depth. The G-buffer is cleared by the frame's first pass of
+         // its class and kept by the later ones.
+-        const uint32_t depthAt = gbuffer ? 1 + kGBufferAttachments : 1;
++        // Zeppelin I-442 (hdMsaaGBuffer): the multisampled class carries kMsaaGBufferCount of them (no motion).
++        const uint32_t depthAt = gbuffer ? 1 + (msaa ? kMsaaGBufferCount : kGBufferAttachments) : 1;
+         VkClearValue values[2 + kGBufferAttachments] = {};
+         // Black unless MsaaPrepare carried a clear over into the multisampled back buffer (Zeppelin I-442).
+         for (uint32_t i = 0; i < 4; ++i) values[0].color.float32[i] = c.clearColour[i];
+         values[depthAt].depthStencil.depth = 1.0f;
+         // Zeppelin I-442: the motion's clear is "no vector here".
+-        if (gbuffer)
++        if (gbuffer && !msaa)
+             for (uint32_t i = 0; i < 4; ++i) values[1 + kGBufferMotion].color.float32[i] = i < 2 ? kGBufferNoMotion : 0.0f;
+         bool clearColour  = c.clear;
+         bool clearDepth   = hasDepth && d.clear && depthPlain;
+@@ -305,6 +320,12 @@ namespace wxlvk::native::present::detail
+             s.gbufDrawn  = true;
+             s.gbufSerial = s.serial;
+             ++s.stats.gbufferPasses;
++            if (msaa)
++            {
++                s.gbufMsNewer  = true;   // the 1x G-buffer takes it at AfterOpaqueWorld (GBufferMsaaResolve)
++                s.gbufMsSerial = s.serial;
++                ++s.stats.msaaGBufferPasses;
++            }
+         }
+         if (t.colour) ++s.stats.targetPasses;
+         if (msaa) ++s.stats.msaaPasses;
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/present/Passes.cpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/present/Passes.cpp
+index 48ccfa56..87b41097 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/present/Passes.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/present/Passes.cpp
+@@ -83,10 +83,17 @@ namespace wxlvk::native::present::detail
+         colourRefs[0] = { 0, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL };
+         if (gbuffer)
+         {
+-            for (uint32_t i = 0; i < kGBufferAttachments; ++i, ++n)
++            for (uint32_t i = 0; i < kGBufferAttachments; ++i)
+             {
++                // Zeppelin I-442 (hdMsaaGBuffer): the multisampled class carries only kMsaaGBufferMask's attachments;
++                // the others stay in the subpass as VK_ATTACHMENT_UNUSED (the pipelines' seven blend states still fit).
++                if (sampleBits != VK_SAMPLE_COUNT_1_BIT && !(kMsaaGBufferMask & (1u << i)))
++                {
++                    colourRefs[1 + i] = { VK_ATTACHMENT_UNUSED, VK_IMAGE_LAYOUT_GENERAL };
++                    continue;
++                }
+                 a[n].format         = s.gbufFormat[i];
+-                a[n].samples        = VK_SAMPLE_COUNT_1_BIT;
++                a[n].samples        = sampleBits;   // Zeppelin I-442 (hdMsaaGBuffer): the class's count, 1 but under MSAA
+                 a[n].loadOp         = clearGBuffer ? VK_ATTACHMENT_LOAD_OP_CLEAR : VK_ATTACHMENT_LOAD_OP_LOAD;
+                 a[n].storeOp        = VK_ATTACHMENT_STORE_OP_STORE;
+                 a[n].stencilLoadOp  = VK_ATTACHMENT_LOAD_OP_DONT_CARE;
+@@ -94,6 +101,7 @@ namespace wxlvk::native::present::detail
+                 a[n].initialLayout  = VK_IMAGE_LAYOUT_GENERAL;
+                 a[n].finalLayout    = VK_IMAGE_LAYOUT_GENERAL;
+                 colourRefs[1 + i]   = { n, VK_IMAGE_LAYOUT_GENERAL };
++                ++n;
+             }
+         }
+ 
+@@ -292,7 +300,13 @@ namespace wxlvk::native::present::detail
+         uint32_t    count = 0;
+         attachments[count++] = colour;
+         if (IsGBufferPass(pass))
+-            for (uint32_t i = 0; i < kGBufferAttachments; ++i) attachments[count++] = s.gbufView[i];
++        {
++            // Zeppelin I-442 (hdMsaaGBuffer): a multisampled class names the multisampled G-buffer.
++            const bool multi = ClassSamples(pass) > 1;
++            for (uint32_t i = 0; i < kGBufferAttachments; ++i)
++                if (!multi) attachments[count++] = s.gbufView[i];
++                else if (kMsaaGBufferMask & (1u << i)) attachments[count++] = s.gbufMsView[i];
++        }
+         if (depth != VK_NULL_HANDLE) attachments[count++] = depth;
+         VkFramebufferCreateInfo info = {};
+         info.sType           = VK_STRUCTURE_TYPE_FRAMEBUFFER_CREATE_INFO;
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/present/msaa/ResolveGBuffer.frag b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/present/msaa/ResolveGBuffer.frag
+new file mode 100644
+index 00000000..5746a826
+--- /dev/null
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/present/msaa/ResolveGBuffer.frag
+@@ -0,0 +1,36 @@
++// Zeppelin I-442 (hdMsaaGBuffer): the multisampled G-buffer resolved into the single-sampled one the consumers read
++// (Msaa.cpp GBufferMsaaResolve). Sample 0 of each attachment, as the depth resolve takes sample 0: the record, its
++// depth tag and the resolved depth then describe the same surface at every pixel, edges included (an average would
++// mix two surfaces' tags, normals and material bytes into a record of neither).
++// Copyright (C) 2026 WarcraftXL
++//
++// This program is free software: you can redistribute it and/or modify
++// it under the terms of the GNU General Public License as published by
++// the Free Software Foundation, either version 3 of the License, or
++// (at your option) any later version.
++//
++// This program is distributed in the hope that it will be useful,
++// but WITHOUT ANY WARRANTY; without even the implied warranty of
++// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
++// GNU General Public License for more details.
++//
++// You should have received a copy of the GNU General Public License
++// along with this program. If not, see <https://www.gnu.org/licenses/>.
++#version 450
++
++// kMsaaGBufferMask (Internal.hpp): the attachments the multisampled G-buffer carries, in order.
++layout(set = 0, binding = 0) uniform sampler2DMS normal;
++layout(set = 0, binding = 1) uniform sampler2DMS shadowLow;
++layout(set = 0, binding = 2) uniform sampler2DMS shadowHigh;
++
++layout(location = 0) out vec4 outNormal;
++layout(location = 1) out vec4 outShadowLow;
++layout(location = 2) out vec4 outShadowHigh;
++
++void main()
++{
++    const ivec2 p = ivec2(gl_FragCoord.xy);
++    outNormal     = texelFetch(normal, p, 0);
++    outShadowLow  = texelFetch(shadowLow, p, 0);
++    outShadowHigh = texelFetch(shadowHigh, p, 0);
++}
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/present/msaa/ResolveGBuffer.frag.spv.h b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/present/msaa/ResolveGBuffer.frag.spv.h
+new file mode 100644
+index 00000000..f13f09c9
+--- /dev/null
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/present/msaa/ResolveGBuffer.frag.spv.h
+@@ -0,0 +1,41 @@
++	// 1116.6.0
++	 #pragma once
++const uint32_t kMsaaResolveGBufferFrag[] = {
++	0x07230203,0x00010000,0x0008000b,0x00000029,0x00000000,0x00020011,0x00000001,0x0006000b,
++	0x00000001,0x4c534c47,0x6474732e,0x3035342e,0x00000000,0x0003000e,0x00000000,0x00000001,
++	0x0009000f,0x00000004,0x00000004,0x6e69616d,0x00000000,0x0000000d,0x00000013,0x0000001d,
++	0x00000023,0x00030010,0x00000004,0x00000007,0x00030003,0x00000002,0x000001c2,0x00040005,
++	0x00000004,0x6e69616d,0x00000000,0x00030005,0x00000009,0x00000070,0x00060005,0x0000000d,
++	0x465f6c67,0x43676172,0x64726f6f,0x00000000,0x00050005,0x00000013,0x4e74756f,0x616d726f,
++	0x0000006c,0x00040005,0x00000017,0x6d726f6e,0x00006c61,0x00060005,0x0000001d,0x5374756f,
++	0x6f646168,0x776f4c77,0x00000000,0x00050005,0x0000001e,0x64616873,0x6f4c776f,0x00000077,
++	0x00060005,0x00000023,0x5374756f,0x6f646168,0x67694877,0x00000068,0x00050005,0x00000024,
++	0x64616873,0x6948776f,0x00006867,0x00040047,0x0000000d,0x0000000b,0x0000000f,0x00040047,
++	0x00000013,0x0000001e,0x00000000,0x00040047,0x00000017,0x00000021,0x00000000,0x00040047,
++	0x00000017,0x00000022,0x00000000,0x00040047,0x0000001d,0x0000001e,0x00000001,0x00040047,
++	0x0000001e,0x00000021,0x00000001,0x00040047,0x0000001e,0x00000022,0x00000000,0x00040047,
++	0x00000023,0x0000001e,0x00000002,0x00040047,0x00000024,0x00000021,0x00000002,0x00040047,
++	0x00000024,0x00000022,0x00000000,0x00020013,0x00000002,0x00030021,0x00000003,0x00000002,
++	0x00040015,0x00000006,0x00000020,0x00000001,0x00040017,0x00000007,0x00000006,0x00000002,
++	0x00040020,0x00000008,0x00000007,0x00000007,0x00030016,0x0000000a,0x00000020,0x00040017,
++	0x0000000b,0x0000000a,0x00000004,0x00040020,0x0000000c,0x00000001,0x0000000b,0x0004003b,
++	0x0000000c,0x0000000d,0x00000001,0x00040017,0x0000000e,0x0000000a,0x00000002,0x00040020,
++	0x00000012,0x00000003,0x0000000b,0x0004003b,0x00000012,0x00000013,0x00000003,0x00090019,
++	0x00000014,0x0000000a,0x00000001,0x00000000,0x00000000,0x00000001,0x00000001,0x00000000,
++	0x0003001b,0x00000015,0x00000014,0x00040020,0x00000016,0x00000000,0x00000015,0x0004003b,
++	0x00000016,0x00000017,0x00000000,0x0004002b,0x00000006,0x0000001a,0x00000000,0x0004003b,
++	0x00000012,0x0000001d,0x00000003,0x0004003b,0x00000016,0x0000001e,0x00000000,0x0004003b,
++	0x00000012,0x00000023,0x00000003,0x0004003b,0x00000016,0x00000024,0x00000000,0x00050036,
++	0x00000002,0x00000004,0x00000000,0x00000003,0x000200f8,0x00000005,0x0004003b,0x00000008,
++	0x00000009,0x00000007,0x0004003d,0x0000000b,0x0000000f,0x0000000d,0x0007004f,0x0000000e,
++	0x00000010,0x0000000f,0x0000000f,0x00000000,0x00000001,0x0004006e,0x00000007,0x00000011,
++	0x00000010,0x0003003e,0x00000009,0x00000011,0x0004003d,0x00000015,0x00000018,0x00000017,
++	0x0004003d,0x00000007,0x00000019,0x00000009,0x00040064,0x00000014,0x0000001b,0x00000018,
++	0x0007005f,0x0000000b,0x0000001c,0x0000001b,0x00000019,0x00000040,0x0000001a,0x0003003e,
++	0x00000013,0x0000001c,0x0004003d,0x00000015,0x0000001f,0x0000001e,0x0004003d,0x00000007,
++	0x00000020,0x00000009,0x00040064,0x00000014,0x00000021,0x0000001f,0x0007005f,0x0000000b,
++	0x00000022,0x00000021,0x00000020,0x00000040,0x0000001a,0x0003003e,0x0000001d,0x00000022,
++	0x0004003d,0x00000015,0x00000025,0x00000024,0x0004003d,0x00000007,0x00000026,0x00000009,
++	0x00040064,0x00000014,0x00000027,0x00000025,0x0007005f,0x0000000b,0x00000028,0x00000027,
++	0x00000026,0x00000040,0x0000001a,0x0003003e,0x00000023,0x00000028,0x000100fd,0x00010038
++};
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/render/WorldPass.cpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/render/WorldPass.cpp
+index efd843ab..1064377c 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/render/WorldPass.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/render/WorldPass.cpp
+@@ -39,6 +39,7 @@ namespace
+ 
+     void __fastcall WorldScene(void* worldFrame, void* edx)
+     {
++        HD::VulkanAlphaAA::UpdateMsaaGBuffer(); // Zeppelin I-442: hdMsaaGBuffer, before the G-buffer's consumers decide
+         HD::VulkanShadows::Resize(); // HD step 4: hdSunShadows cvars + G-buffer request, before the world
+         HD::VulkanAO::Resize(); // HD: reads the hdAO cvars and asks for the G-buffer before the world is drawn
+         HD::VulkanLightPass::Resize(); // Zeppelin F-223A: hdLightPass cvars; from here the engine's point lights are the pass's
+-- 
+2.34.1
+

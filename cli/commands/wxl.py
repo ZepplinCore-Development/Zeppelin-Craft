@@ -378,3 +378,66 @@ def alpha_key_table(check, why):
     if not stale:
         click.echo("table unchanged")
 
+
+
+# ACI-475 (after Mado's BRUIT1): For Ever's drifting fog noise table of the HD fog (hdFogNoise). Logic in lib/hd_fog_noise.py.
+FOG_NOISE_ZPAK = "zep-vulkan-shaders"
+FOG_NOISE_PATH = ("forever_data", "hd_forever_fognoise.txt")
+
+
+@wxl.command("fog-noise-table")
+@click.option("--fog-csv", default=None, help="For Ever's LightDataGlobalVolumeFog CSV (wago, build 1.60.1.70707). "
+              "Default: Zeppelin-Tools/classic-light-probe/LightDataGlobalVolumeFog.1.60.1.70707.csv")
+@click.option("--data-csv", default=None, help="The same build's LightData CSV (setting + time of each row). "
+              "Default: Zeppelin-Tools/classic-light-probe/LightData.1.60.1.70707.csv")
+@click.option("--check", is_flag=True, help="Report only; exit non-zero when the table is stale.")
+def fog_noise_table(fog_csv, data_csv, check):
+    """Generate forever_data\\hd_forever_fognoise.txt for the x64 client's fog noise (ACI-475, hdFogNoise).
+
+    \b
+    Sources (wago.tools CSV exports of WoW Classic 1.60.1.70707, the For Ever build Mado read):
+      /workspace/project/Zeppelin-Tools/classic-light-probe/LightDataGlobalVolumeFog.1.60.1.70707.csv
+      /workspace/project/Zeppelin-Tools/classic-light-probe/LightData.1.60.1.70707.csv
+    plus OUR zep-vulkan-shaders source-assets/forever_data/hd_forever_fog.txt (only its flag-4 layers get noise).
+
+    \b
+    Rules and traps:
+      - One "N setting time layer colour d0xyz d1xyz strength tile0 tile1 speed0 speed1" line per noise layer whose
+        For Ever row is the SAME layer (same flags and colours). Our fog file is from a slightly different For Ever
+        build (~2.6 % of rows differ); a mismatched layer is skipped, never given another layer's noise.
+      - Re-run after anything rewrites hd_forever_fog.txt (stage_hd_data.py, gen_retail_light.py).
+      - forever_data is git-ignored (staged data): this command is its source. It writes source-assets and the
+        uppercase parsed-assets copy, so `zep build patch-mpq --build -p V` packs it.
+      - The client applies it only with hdFogNoise > 0 (default 0: our fog densities were tuned without noise).
+
+    \b
+    Example:
+      zep wxl fog-noise-table --check
+      zep wxl fog-noise-table
+    """
+    from pathlib import Path
+    from lib import hd_fog_noise as fn
+
+    zp = Path(ZPAKS_DIR) / FOG_NOISE_ZPAK / "mpq"
+    our_fog = zp / "source-assets" / "forever_data" / "hd_forever_fog.txt"
+    if not our_fog.is_file():
+        raise click.ClickException("missing %s (stage the HD data first: stage_hd_data.py)" % our_fog)
+    text, total, written, skipped = fn.build(fog_csv or fn.DEFAULT_FOG_CSV, data_csv or fn.DEFAULT_DATA_CSV, our_fog)
+    click.echo("%d noise layers in hd_forever_fog.txt: %d written, %d skipped (no identical For Ever row)"
+               % (total, written, skipped))
+    data = text.replace("\n", "\r\n").encode()
+    targets = [zp / "source-assets" / Path(*FOG_NOISE_PATH),
+               zp / "parsed-assets" / Path(*(p.upper() for p in FOG_NOISE_PATH))]
+    stale = [t for t in targets if not t.is_file() or t.read_bytes() != data]
+    if check:
+        if stale:
+            click.echo("STALE: %s" % ", ".join(str(t.relative_to(_CRAFT)) for t in stale), err=True)
+            raise SystemExit(1)
+        click.echo("up to date")
+        return
+    for t in stale:
+        t.parent.mkdir(parents=True, exist_ok=True)
+        t.write_bytes(data)
+        click.echo("wrote %s" % t.relative_to(_CRAFT))
+    if not stale:
+        click.echo("table unchanged")

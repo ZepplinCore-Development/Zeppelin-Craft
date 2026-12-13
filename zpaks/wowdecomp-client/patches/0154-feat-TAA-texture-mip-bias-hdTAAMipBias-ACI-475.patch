@@ -1,0 +1,291 @@
+From ac142d808ee0c48404ae9904380149247a1eed1b Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Sat, 12 Dec 2026 09:15:10 +0000
+Subject: [PATCH] feat: TAA texture mip bias, hdTAAMipBias (ACI-475)
+
+- Zeppelin (after Mado's DLSSC1, native/TAA part only): pipelines::SetWorldMipBias files each
+  distinct world mip LOD bias as a level in bits 16-19 of the sampler key (16 levels, sampler
+  table and cache sized for them), so a bias change makes new samplers and new set-cache keys
+- hdTAA asks for hdTAAMipBias (default -1, AMD's native-AA formula) while it jitters the world;
+  off = the native bias (WXL_VK_MIP_BIAS, -0.3); a WXL_VK_MIP_BIAS set by hand still wins
+- F-219 1080p: -1 restores the wall/cobble detail TAA softened at -0.3 with no extra frame-to-frame
+  flicker; about +0.6 ms GPU (27.8 -> 28.4); -1.5 adds +1.2 ms and visibly more flicker
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJQxhNtG1Pn84Mf8rpy
+---
+ .../Gx/CGxDeviceVulkan/hd/HdVulkanTAA.cpp     |  9 ++++
+ .../Gx/CGxDeviceVulkan/hd/HdVulkanTAA.h       |  1 +
+ .../wxl/src/common/Settings.hpp               | 18 ++++++++
+ .../wxl/src/vulkan/Pipelines.cpp              | 43 ++++++++++++++++++-
+ .../wxl/src/vulkan/Pipelines.hpp              |  8 ++++
+ .../wxl/src/vulkan/pipelines/Internal.hpp     | 22 +++++++---
+ .../wxl/src/vulkan/pipelines/RecordInputs.cpp |  2 +-
+ .../wxl/src/vulkan/pipelines/Samplers.cpp     |  5 ++-
+ 8 files changed, 99 insertions(+), 9 deletions(-)
+
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanTAA.cpp b/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanTAA.cpp
+index fcd41038..f96cd92f 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanTAA.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanTAA.cpp
+@@ -67,6 +67,7 @@ struct State {
+ State* s = nullptr;
+ void* registration = nullptr;
+ CVar *enabled = nullptr, *blend = nullptr, *sharpen = nullptr, *debug = nullptr, *info = nullptr, *motion = nullptr;
++CVar* mipBias = nullptr;   // Zeppelin (after Mado's DLSSC1): hdTAAMipBias
+ char lastInfo[200] = "";
+ 
+ CVar* Var(const char* name, const char* help, const char* value, uint32_t flags = 1) {
+@@ -271,6 +272,12 @@ int __cdecl Wanted(void*) {
+         s->gbufAsked = wantGBuffer;
+     }
+     wxlvk::vk::pipelines::SetMotion(s && s->gbufAsked ? static_cast<uint32_t>(mode) : 0u);
++    // Zeppelin (after Mado's DLSSC1): the jittered world's texture bias. The resolve gathers several jittered
++    // samples per pixel, so the world's textures can take a sharper mip level without the shimmer it would bring
++    // to a still image (AMD's native-AA formula: log2(render / display) - 1 = -1). Off: the native bias.
++    float bias = NAN;
++    if (on && mipBias && std::isfinite(mipBias->m_floatValue)) bias = std::clamp(mipBias->m_floatValue, -2.0f, 1.0f);
++    wxlvk::vk::pipelines::SetWorldMipBias(bias);
+     return on ? 1 : 0;
+ }
+ void __cdecl Stage(void*, const WXL_VkStageContext* ctx) {if (ctx && s) Record(*ctx);}
+@@ -280,6 +287,7 @@ void Destroy() {
+     if (s->jitterAsked && s->api->RequestJitter) {s->api->RequestJitter(0); s->jitterAsked = false;}
+     if (s->gbufAsked && s->api->RequestGBuffer) {s->api->RequestGBuffer(0); s->gbufAsked = false;}
+     wxlvk::vk::pipelines::SetMotion(0);
++    wxlvk::vk::pipelines::SetWorldMipBias(NAN);   // Zeppelin (after Mado's DLSSC1): back to the native bias
+     ReleaseHistory(s->last);
+     if (s->pipeline) s->DestroyPipeline(s->device.device, s->pipeline, nullptr);
+     if (s->nearest) s->DestroySampler(s->device.device, s->nearest, nullptr);
+@@ -354,6 +362,7 @@ bool Init() {
+     sharpen = Var("hdTAASharpen", "HD (Vulkan): TAA sharpening of the resolved image, 0 .. 1", "0.3");
+     debug = Var("hdTAADebug", "HD (Vulkan): 1 shows the TAA reprojection (red/green motion, blue = no history, half blue = an object's own motion)", "0", 0);
+     motion = Var("hdTAAMotion", "HD (Vulkan): TAA object motion vectors, 0 off (camera only) / 1 units / 2 every model", "1");
++    mipBias = Var("hdTAAMipBias", "HD (Vulkan): mip LOD bias of the world's textures while TAA is on, -2 .. 1 (lower = sharper; -0.3 = the bias without TAA)", "-1");
+     info = Var("hdTAAInfo", "HD (Vulkan): TAA status (read only)", "off", 0x80);
+     if (s) return true;
+     const WXL_VkRenderApi* api = wxl::ScriptMgr::GetInterface<const WXL_VkRenderApi>(WXL_VK_RENDER_API_NAME, WXL_VK_RENDER_API_VERSION);
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanTAA.h b/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanTAA.h
+index 6c34ce0b..f32e7f52 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanTAA.h
++++ b/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanTAA.h
+@@ -7,6 +7,7 @@
+ //   hdTAA          0 off (default) / 1 on
+ //   hdTAABlend     the current frame's weight, 0.04 .. 1 (default 0.1: about ten frames of history)
+ //   hdTAASharpen   0 .. 1 (default 0.3): sharpening of the resolved image, clamped to the neighbourhood
++//   hdTAAMipBias   mip LOD bias of the world's textures while on, -2 .. 1 (default -1; off = WXL_VK_MIP_BIAS, -0.3)
+ //   hdTAADebug     1 shows the reprojection (red/green = motion in x/y, blue = no history)
+ //   hdTAAInfo      status (read only)
+ #pragma once
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/common/Settings.hpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/common/Settings.hpp
+index 3b654467..0fbd7eee 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/common/Settings.hpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/common/Settings.hpp
+@@ -300,6 +300,24 @@ namespace wxlvk::settings
+         return wanted;
+     }
+ 
++    /**
++     * Zeppelin (after Mado's DLSSC1): WXL_VK_MIP_BIAS was set by hand (a number or an off word). Then it is the
++     * bias of every frame; otherwise the engine sets its own (pipelines::SetWorldMipBias: hdTAAMipBias while the
++     * world is jittered, MipBiasWanted's default otherwise).
++     */
++    inline bool MipBiasExplicit()
++    {
++        static const bool given = [] () -> bool {
++            char value[32] = {};
++            if (!detail::Raw(kMipBiasKey, value, sizeof value)) return false;
++            if (detail::OffWord(value)) return true;
++            char* end = nullptr;
++            std::strtod(value, &end);
++            return end != value;
++        }();
++        return given;
++    }
++
+     // --- WXL_VK_CAPS -----------------------------------------------------------------------------
+ 
+     /// The device's optional capabilities (src/vulkan/context/Caps.cpp): an instance and a device
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/Pipelines.cpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/Pipelines.cpp
+index 928e557c..3f401d11 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/Pipelines.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/Pipelines.cpp
+@@ -19,6 +19,7 @@
+ 
+ #include <intrin.h>
+ 
++#include <cmath>    // Zeppelin (after Mado's DLSSC1): SetWorldMipBias
+ #include <atomic>   // Zeppelin (after Mado's SAUV1): the background save
+ #include <thread>
+ 
+@@ -204,6 +205,41 @@ namespace wxlvk::vk::pipelines
+         }).detach();
+     }
+ 
++    // Zeppelin (after Mado's DLSSC1): the world textures' mip LOD bias of the frames drawn from here on.
++    void SetWorldMipBias(float bias)
++    {
++        if (!s.ready) return;
++        // A bias given by hand (WXL_VK_MIP_BIAS) is the bias of every frame; NaN: the native one.
++        if (settings::MipBiasExplicit() || !std::isfinite(bias)) bias = s.worldBias;
++        bias = bias < -2.0f ? -2.0f : (bias > 1.0f ? 1.0f : bias);
++        uint32_t level = 0;
++        for (; level < s.worldBiasCount; ++level)
++            if (std::fabs(s.worldBiasLevels[level] - bias) < 1e-4f) break;
++        if (level == s.worldBiasCount)
++        {
++            if (s.worldBiasCount >= kSamplerBiasLevels)
++            {
++                // Every level is taken (sixteen distinct biases in one session): the nearest one already filed.
++                uint32_t best = 0;
++                for (uint32_t i = 1; i < s.worldBiasCount; ++i)
++                    if (std::fabs(s.worldBiasLevels[i] - bias) < std::fabs(s.worldBiasLevels[best] - bias)) best = i;
++                level = best;
++            }
++            else
++            {
++                s.worldBiasLevels[level] = bias;
++                ++s.worldBiasCount;
++                wxl::ScriptMgr::Log(WXL_LOG_INFO, "vulkan: pipelines: world mip LOD bias level %u = %+.3f", level,
++                                    static_cast<double>(bias));
++            }
++        }
++        s.worldBiasKey = level << kSamplerBiasShift;
++    }
++
++    float WorldMipBias() { return s.worldBiasLevels[(s.worldBiasKey & kSamplerBiasMask) >> kSamplerBiasShift]; }
++
++    float NativeMipBias() { return s.worldBias; }
++
+     bool Init()
+     {
+         const context::Handles* h = context::Get();
+@@ -369,7 +405,12 @@ namespace wxlvk::vk::pipelines
+             s.worldAniso  = asked > 1.0f ? (asked < s.anisoMax ? asked : s.anisoMax) : 0.0f;
+             if (s.worldAniso <= 1.0f) s.worldAniso = 0.0f;
+             s.worldBias   = settings::MipBiasWanted();
+-            s.worldFilter = s.worldAniso > 1.0f || s.worldBias != 0.0f;
++            // Zeppelin (after Mado's DLSSC1): level 0 = the native bias; the world variant always, since a
++            // jittered frame (hdTAA) may ask for a bias of its own on any frame (SetWorldMipBias).
++            s.worldBiasLevels[0] = s.worldBias;
++            s.worldBiasCount     = 1;
++            s.worldBiasKey       = 0;
++            s.worldFilter = true;
+             char aniso[96];
+             if (s.worldAniso > 1.0f)
+                 std::snprintf(aniso, sizeof aniso, "anisotropy %.0fx (%s %.0f, the adapter's limit %.0f)",
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/Pipelines.hpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/Pipelines.hpp
+index 2cf8855b..b80a4dcb 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/Pipelines.hpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/Pipelines.hpp
+@@ -357,6 +357,14 @@ namespace wxlvk::vk::pipelines
+      */
+     void SavePipelineCache(bool background = false);
+ 
++    /// Zeppelin (after Mado's DLSSC1): the mip LOD bias of the world's mipmapped textures for the frames drawn
++    /// from here on (the world sampler variant). NaN = the native bias (WXL_VK_MIP_BIAS, default -0.3). A bias
++    /// set by hand in WXL_VK_MIP_BIAS wins over every call. Clamped to -2 .. 1; each distinct bias is filed once as
++    /// a level of the sampler key (16 at most, then the nearest filed one).
++    void SetWorldMipBias(float bias);
++    float WorldMipBias();    ///< the bias of the current level
++    float NativeMipBias();   ///< WXL_VK_MIP_BIAS as resolved (the bias when nothing asks for another)
++
+     /// The persisted VkPipelineCache, for pipelines built outside this module (the rendering API's
+     /// consumers); VK_NULL_HANDLE before Init() or when it could not be made.
+     VkPipelineCache PipelineCache();
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Internal.hpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Internal.hpp
+index ead4591b..5873b69b 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Internal.hpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Internal.hpp
+@@ -120,7 +120,7 @@ namespace wxlvk::vk::pipelines::detail
+     /// The most samplers the cache holds. The key below has 6 filters x 4 wrap combinations x the
+     /// anisotropy bits, and the world variant of the mipmapped ones; the UI uses two or three of them,
+     /// the scene perhaps a dozen and their world variants.
+-    constexpr uint32_t kMaxSamplers = 64;
++    constexpr uint32_t kMaxSamplers = 256;   // Zeppelin (after Mado's DLSSC1): x the world bias levels (was 64)
+ 
+     /// The most distinct set-0 layouts: one per distinct set of sampler slots a pixel module
+     /// declares. The client's modules use {0}, {0,1}, {0..3}, {0..8} and a few others; sixteen was ample.
+@@ -180,6 +180,14 @@ namespace wxlvk::vk::pipelines::detail
+     constexpr uint32_t kSamplerWorldBit = 0x8000u;
+     static_assert((kSamplerWorldBit & kSamplerKeyMask) == 0, "the world bit is not one of the engine's");
+ 
++    /// Zeppelin (after Mado's DLSSC1): the world variant's mip LOD bias level, bits 16-19 of the key (with the
++    /// world bit only). Level n is State::worldBiasLevels[n]: the bias each frame asks for (SetWorldMipBias) is
++    /// filed once as a level, so a new bias is a new sampler and a new key -- the set cache (keyed by the sampler
++    /// key) then writes the new sampler, never a stale one.
++    constexpr uint32_t kSamplerBiasShift  = 16;
++    constexpr uint32_t kSamplerBiasLevels = 16;
++    constexpr uint32_t kSamplerBiasMask   = (kSamplerBiasLevels - 1u) << kSamplerBiasShift;
++
+     /// A draw of the world: its viewport's depth range ends below this (the world's is 0 .. 0.94). The
+     /// interface, the text and the engine's full-screen passes draw over the whole range -- the rule
+     /// the jitter follows (src/native/render/Jitter.cpp).
+@@ -187,12 +195,13 @@ namespace wxlvk::vk::pipelines::detail
+ 
+     /// The direct table from a masked key to its sampler (State::samplerByKey): the eleven key bits
+     /// packed into an index, so the draw path's lookup is one load and no scan.
+-    constexpr uint32_t kSamplerSlots = 2048;
++    constexpr uint32_t kSamplerSlots = 2048u * kSamplerBiasLevels;   // Zeppelin (after Mado's DLSSC1): x the bias levels
+     constexpr uint32_t SamplerSlot(uint32_t key)
+     {
+-        return (key & 0x1Fu) | ((key >> 4) & 0x3E0u) | ((key >> 5) & 0x400u);
++        return (key & 0x1Fu) | ((key >> 4) & 0x3E0u) | ((key >> 5) & 0x400u)
++               | (((key & kSamplerBiasMask) >> kSamplerBiasShift) << 11);
+     }
+-    static_assert(SamplerSlot(kSamplerKeyMask | kSamplerWorldBit) < kSamplerSlots, "every masked key has a slot");
++    static_assert(SamplerSlot(kSamplerKeyMask | kSamplerWorldBit | kSamplerBiasMask) < kSamplerSlots, "every masked key has a slot");
+ 
+     /// Push-constant range: the four vec4 registers ui.vert reads, c0..c3 -- the first 64 bytes of
+     /// Cmd::vertexConst. The static_assert ties the shader's declaration to the Cmd's field: the
+@@ -541,7 +550,10 @@ namespace wxlvk::vk::pipelines::detail
+         float        anisoMax               = 0.0f; ///< maxSamplerAnisotropy with the feature enabled, 0 without
+         float        worldAniso             = 0.0f; ///< the world variant's anisotropy (WXL_VK_ANISOTROPY within anisoMax), 0 none
+         float        worldBias              = 0.0f; ///< the world variant's mip LOD bias (WXL_VK_MIP_BIAS)
+-        bool         worldFilter            = false; ///< either is on: the draw path keys world samplers
++        bool         worldFilter            = false; ///< the draw path keys world samplers (always once Init ran)
++        float        worldBiasLevels[kSamplerBiasLevels] = {}; ///< Zeppelin (after Mado's DLSSC1): the bias of each level filed
++        uint32_t     worldBiasCount         = 0;    ///< levels filed (level 0 = worldBias, from Init)
++        uint32_t     worldBiasKey           = 0;    ///< this frame's level, already shifted into the key
+         VkSampler    samplerByKey[kSamplerSlots] = {}; ///< the draw path's lookup: by SamplerSlot(key), VK_NULL_HANDLE until made
+ 
+         Key      skipped[kMaxSkippedKeys] = {};
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/RecordInputs.cpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/RecordInputs.cpp
+index 3d52b1d8..3a65f868 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/RecordInputs.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/RecordInputs.cpp
+@@ -183,7 +183,7 @@ namespace wxlvk::vk::pipelines::detail
+             // full-screen passes never do -- reading an image with mip levels (a render target has one)
+             // through a linear mip filter (3 .. 7). The bit is part of the set cache's key word below.
+             if (s.worldFilter && image->levels > 1 && (samplerKey & 0x7u) >= 3u && c.viewport.maxDepth < kWorldDepthMax)
+-                samplerKey |= kSamplerWorldBit;
++                samplerKey |= kSamplerWorldBit | s.worldBiasKey;   // Zeppelin (after Mado's DLSSC1): + this frame's bias level
+             VkSampler sampler = s.samplerByKey[SamplerSlot(samplerKey)];
+             if (sampler == VK_NULL_HANDLE)
+             {
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Samplers.cpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Samplers.cpp
+index 64343f2c..bf04a339 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Samplers.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Samplers.cpp
+@@ -94,7 +94,8 @@ namespace wxlvk::vk::pipelines::detail
+                                         : VK_SAMPLER_MIPMAP_MODE_NEAREST;
+         info.minLod     = 0.0f;
+         info.maxLod     = noMip ? 0.0f : VK_LOD_CLAMP_NONE;
+-        info.mipLodBias = world && !noMip ? s.worldBias : 0.0f;
++        // Zeppelin (after Mado's DLSSC1): the level carried by the key (SetWorldMipBias); level 0 is the native bias.
++        info.mipLodBias = world && !noMip ? s.worldBiasLevels[(key & kSamplerBiasMask) >> kSamplerBiasShift] : 0.0f;
+ 
+         info.addressModeU = wrapU ? VK_SAMPLER_ADDRESS_MODE_REPEAT : VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE;
+         info.addressModeV = wrapV ? VK_SAMPLER_ADDRESS_MODE_REPEAT : VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE;
+@@ -129,7 +130,7 @@ namespace wxlvk::vk::pipelines::detail
+         wxl::ScriptMgr::Log(WXL_LOG_DEBUG,
+                             "vulkan: pipelines: sampler #%u for flags 0x%04X%s: filter %u -> %s/%s, "
+                             "mip %s, anisotropy %u%s, LOD bias %+.2f, wrap %s/%s",
+-                            s.samplerCount, key & ~kSamplerWorldBit, world ? " (world)" : "", filter,
++                            s.samplerCount, key & ~(kSamplerWorldBit | kSamplerBiasMask), world ? " (world)" : "", filter,
+                             linear ? "LINEAR" : "NEAREST", linear ? "LINEAR" : "NEAREST",
+                             noMip ? "none (maxLod 0)" : (filter >= 4 ? "LINEAR" : "NEAREST"),
+                             aniso > 1 ? aniso : 1u,
+-- 
+2.34.1
+

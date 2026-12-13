@@ -14,6 +14,7 @@ optim-cata\\ (nothing reads it), the exe, the installer and the WaystoneHD addon
 
 Then hd_blobs.py adds the HD materials' prebuilt bytecode (hd-blobs/, Vulkan\\hd-blobs\\...) and its translation.
 Last, gen_retail_light.py (F-239) appends retail's Outland / Northrend / dungeon lights to forever_data.
+Then `zep wxl fog-noise-table` (ACI-475) writes forever_data\\hd_forever_fognoise.txt from the staged fog layers.
 
 Usage: stage_hd_data.py [--pack /workspace/project/Zeppelin-Tools/wow-hd-2026-10-28]
 """

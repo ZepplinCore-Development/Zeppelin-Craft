@@ -1,0 +1,28 @@
+From 4cd4d4520cee25ccaa06293dc625cc58ca48fd37 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Sun, 13 Dec 2026 02:02:41 +0000
+Subject: [PATCH] feat: Drifting Fog (hdFogNoise) on by default - Forever's fog
+ data as it comes (ACI-475)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJQxhNtG1Pn84Mf8rpy
+---
+ Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanFog.cpp | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanFog.cpp b/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanFog.cpp
+index e00b7124..36504afd 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanFog.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanFog.cpp
+@@ -1228,7 +1228,7 @@ bool Init() {
+     gridHidden=Var("hdFogGridHidden","HD (Vulkan): 1 = the fog grid skips the cells behind every pixel of their column, 0 = fills them all","1");
+     resolution=Var("hdFogResolution","HD (Vulkan): fog resolution, 0 full / 1 half (default) / 2 quarter of the screen; the light shafts stay full","1"); // Zeppelin F-223A
+     HD::FogRegisterGlare(); // Zeppelin (after Mado's SOLEIL1): hdFogGlare
+-    noiseVar=Var("hdFogNoise","HD (Vulkan): 0..1, For Ever's drifting fog noise (its layers with noise break up into thick and thin patches that move with the wind; after Mado's BRUIT1); 0 = even fog (default: our fog densities were tuned without it, I-440)","0"); // Zeppelin (after Mado's BRUIT1)
++    noiseVar=Var("hdFogNoise","HD (Vulkan): 0..1, For Ever's drifting fog noise (its layers with noise break up into thick and thin patches that move with the wind; after Mado's BRUIT1); 0 = even fog (default: our fog densities were tuned without it, I-440)","1"); // Zeppelin (after Mado's BRUIT1)
+     debug=Var("hdFogDebug","HD: 1 distance, 2 depth, 3 fog alone, 4 sun shadows","0",0);info=Var("hdFogInfo","HD: fog status","off",0x80);
+     api=wxl::ScriptMgr::GetInterface<const WXL_VkRenderApi>(WXL_VK_RENDER_API_NAME,WXL_VK_RENDER_API_VERSION);
+     if(!api || api->structSize<offsetof(WXL_VkRenderApi,UnregisterStage)+sizeof(api->UnregisterStage) || !api->RegisterStage || !api->UnregisterStage || !effect.Init(api)) {Info("Vulkan fog: Init failed");return false;}
+-- 
+2.34.1
+

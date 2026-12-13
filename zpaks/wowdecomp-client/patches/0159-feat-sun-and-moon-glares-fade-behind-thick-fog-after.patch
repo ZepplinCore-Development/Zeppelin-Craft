@@ -1,0 +1,226 @@
+From 79dde61b2bf5cc50e4ca265c3653b5ab66dfb56c Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Sat, 12 Dec 2026 12:43:53 +0000
+Subject: [PATCH] feat: sun and moon glares fade behind thick fog, after Mado's
+ SOLEIL1 (ACI-475)
+
+- HdFog.cpp: FogGlareTransmittance sums our fog layers (StepBase density, height
+  fades, shadow-density sun term) along the ray toward each glare over the fog
+  range, on the CPU; both fogs hand over their c0..c33 rows each frame
+  (Vulkan BuildLive grid + march, D3D9 FogEndWorld), cleared when no fog draws
+- DayNight DNGlare::Update multiplies the glare's fade target by it (sun and
+  moon, each toward its own direction), so Vulkan and D3D9 share the hook
+- hdFogGlare (1), hdFogGlareClear (0.55: sky transmittance that counts as clear;
+  below it the glare scales down linearly), hdFogGlareInfo (read only)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJQxhNtG1Pn84Mf8rpy
+---
+ .../Gx/CGxDeviceVulkan/hd/HdVulkanFog.cpp     |  4 +
+ WoW/Source/WorldClient/DayNight.cpp           |  4 +
+ WoW/Source/WorldClient/HD/HdFog.cpp           | 97 +++++++++++++++++++
+ WoW/Source/WorldClient/HD/HdFog.h             |  8 ++
+ 4 files changed, 113 insertions(+)
+
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanFog.cpp b/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanFog.cpp
+index 6d1e700a..e5b68946 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanFog.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanFog.cpp
+@@ -1057,6 +1057,7 @@ ShadowMaps Maps(uint64_t serial) {
+ }
+ bool BuildLive() {
+     current={};currentMaps={};wanted=enabled && enabled->m_intValue!=0;
++    HD::FogClearSkyRows(); // Zeppelin (after Mado's SOLEIL1): set below once this frame's fog is known to draw
+     HD::g_fogShaftsDrawn=false; // Zeppelin I-440: set below once this frame's fog is known to draw shafts
+     if(!wanted) {Info("off");return false;}
+     HD::ForeverFog fog{};float weight=CurrentForeverFog(fog);
+@@ -1101,6 +1102,8 @@ bool BuildLive() {
+     // by the setting, not the sun's height: at night the fog has no shafts to draw, and the props coming back then (white
+     // cones in the dark at Forest Song) is no better than by day
+     HD::g_fogShaftsDrawn=shadow&&shadow->m_intValue&&CShadowCache::WorldShadowsActive();
++    // Zeppelin (after Mado's SOLEIL1): the glares fade with this fog (HdFog.cpp FogGlareTransmittance, the sky's sum)
++    HD::FogSetSkyRows(&current.r[0].x);
+     return true;
+ }
+ }
+@@ -1120,6 +1123,7 @@ bool Init() {
+     gridBanks=Var("hdFogBanks","HD (Vulkan): 0..4, Lumenveil's fog banks over lakes, the sea and damp ground at dawn, dusk and night (Fog Grid only; 0 = off, 1 = Lumenveil's)","1"); // Zeppelin I-475: on by default (user, 2026-12-12)
+     gridHidden=Var("hdFogGridHidden","HD (Vulkan): 1 = the fog grid skips the cells behind every pixel of their column, 0 = fills them all","1");
+     resolution=Var("hdFogResolution","HD (Vulkan): fog resolution, 0 full / 1 half (default) / 2 quarter of the screen; the light shafts stay full","1"); // Zeppelin F-223A
++    HD::FogRegisterGlare(); // Zeppelin (after Mado's SOLEIL1): hdFogGlare
+     debug=Var("hdFogDebug","HD: 1 distance, 2 depth, 3 fog alone, 4 sun shadows","0",0);info=Var("hdFogInfo","HD: fog status","off",0x80);
+     api=wxl::ScriptMgr::GetInterface<const WXL_VkRenderApi>(WXL_VK_RENDER_API_NAME,WXL_VK_RENDER_API_VERSION);
+     if(!api || api->structSize<offsetof(WXL_VkRenderApi,UnregisterStage)+sizeof(api->UnregisterStage) || !api->RegisterStage || !api->UnregisterStage || !effect.Init(api)) {Info("Vulkan fog: Init failed");return false;}
+diff --git a/WoW/Source/WorldClient/DayNight.cpp b/WoW/Source/WorldClient/DayNight.cpp
+index d7e268ea..69ac7b2a 100644
+--- a/WoW/Source/WorldClient/DayNight.cpp
++++ b/WoW/Source/WorldClient/DayNight.cpp
+@@ -35,6 +35,7 @@
+ #include "WoW/Source/Ui/WorldFrame.h"
+ #include "WoW/Source/WorldClient/HD/HdForever.h" // HD: hdForever cvar
+ #include "WoW/Source/WorldClient/HD/HdTime.h" // HD: hdTime cvar
++#include "WoW/Source/WorldClient/HD/HdFog.h" // Zeppelin (after Mado's SOLEIL1): the glares fade with the fog
+ 
+ // STATIC: 0x00AF4C20
+ static C2Vector s_starFadeTable[4] = { C2Vector(0.125f, 1.0f), C2Vector(0.1875f, 0.0f), C2Vector(0.9375f, 0.0f), C2Vector(1.0f, 1.0f) };
+@@ -2987,6 +2988,9 @@ void DayNight::DNGlare::Update(float deltaSec) {
+ 
+     if (this->m_fadeTarget != 0.0f) {
+         this->m_fadeTarget = this->GetOcclusionFade() * this->m_fadeTarget;
++        // Zeppelin (after Mado's SOLEIL1): the fog in front of the glare cuts it, like For Ever's glare shader (alpha x
++        // the fog's transmittance at the sun's pixel); 1 with the fog off or hdFogGlare 0
++        this->m_fadeTarget = HD::FogGlareTransmittance(dirX, dirY, dirZ, this == &DayNight::g_sunGlare ? 0 : 1) * this->m_fadeTarget;
+     }
+ 
+     if (this->m_fade < this->m_fadeTarget) {
+diff --git a/WoW/Source/WorldClient/HD/HdFog.cpp b/WoW/Source/WorldClient/HD/HdFog.cpp
+index cbcb55c6..8a310012 100644
+--- a/WoW/Source/WorldClient/HD/HdFog.cpp
++++ b/WoW/Source/WorldClient/HD/HdFog.cpp
+@@ -344,6 +344,7 @@ float4 main(float2 vpos : VPOS) : COLOR0 {
+         s_ambient = CVar::Register("hdFogAmbient", "HD: base colour of the fog, 1 = Forever", 1, "1", nullptr, CATEGORY_GRAPHICS, false, nullptr, false);
+         s_shadow = CVar::Register("hdFogShadow", "HD: 1 = light shafts in the fog (like Forever), 0 = the same fog without the beams (Vulkan)", 1, "1", nullptr, CATEGORY_GRAPHICS, false, nullptr, false);
+         // HD: hdFogDebug 1 = distance in grey, 2 = raw depth, 3 = the fog alone on black
++        HD::FogRegisterGlare(); // Zeppelin (after Mado's SOLEIL1)
+         s_debug = CVar::Register("hdFogDebug", "HD: 1 = distance, 2 = depth, 3 = fog alone, 4 = sun shadow (test views)", 0, "0", nullptr, CATEGORY_GRAPHICS, false, nullptr, false);
+         g_hdBeforeReleaseD3d = &HD::FogReleaseDeviceResources;
+         g_hdDepthOverride = &DepthOverride;
+@@ -675,6 +676,7 @@ void HD::FogBeginWorld() {
+ }
+ 
+ void HD::FogEndWorld() {
++    HD::FogClearSkyRows(); // Zeppelin (after Mado's SOLEIL1): set again below once this frame's fog is known
+     if (!s_active) return;
+ 
+     IDirect3DDevice9* device = Device();
+@@ -831,6 +833,8 @@ void HD::FogEndWorld() {
+         snprintf(layerInfo[i], sizeof(layerInfo[i]), "f%d d%.2f s%.0f g%.2f i%.1f", l.flags, l.density, l.start, l.g, l.intensity);
+     }
+ 
++    c[134] = sunUp; // also set below; the glare's transmittance reads it (FogSetSkyRows)
++    HD::FogSetSkyRows(c); // Zeppelin (after Mado's SOLEIL1): the glares fade with this fog
+     // HD: the client's sun shadow cascades (view space -> map, rows 3..11), for the light shafts
+     IDirect3DBaseTexture9* shadowTex[3] = { nullptr, nullptr, nullptr };
+     bool depthCompare = false;
+@@ -973,6 +977,99 @@ void HD::FogInvalidateClientState() {
+ // Zeppelin I-440: see HdFog.h
+ bool HD::g_fogShaftsDrawn = false;
+ 
++// Zeppelin (after Mado's SOLEIL1, Claude 2026-11-29 there): the fog's transmittance along the ray toward a glare.
++// Mado sums his For Ever exact volume (64 cubic slices over the view depth, no height fades). Here: OUR layers, the
++// density both our fogs use (Vulkan grid and march, D3D9 march: StepBase's density x its sun term), height fades
++// included, 64 steps spaced as u^2, over the whole fog range (5000 yd): as the sky pixel under the glare is fogged.
++// Forever's layers mostly do not thin upward, so even a clear midday sky keeps some haze (measured 0.49..0.58 in
++// Elwynn, Menethil, Tirisfal, Duskwood at noon; 0.67..0.75 Ashenvale, the Barrens) against 0.06..0.27 in thick
++// morning / evening fog (Menethil 07:00..08:00 and 18:00, Tirisfal 09:00 and 18:00, Duskwood 09:00). hdFogGlareClear
++// (0.55) is the transmittance that counts as clear (glare untouched); below it the glare scales down linearly.
++// Summing only up to the far clip told the two apart no better (0.73..0.80 for both). Lumenveil's fog banks (grid only) are left out: they lie on the ground.
++namespace {
++    float s_skyRows[34 * 4];
++    bool s_skyValid = false;
++    CVar* s_glare = nullptr;
++    CVar* s_glareClear = nullptr;
++    CVar* s_glareInfo = nullptr;
++    float s_glareT[2][2] = { { 1.0f, 1.0f }, { 1.0f, 1.0f } };
++    void GlareInfo(int which, float factor, float sky) {
++        if (which < 0 || which > 1 || !s_glareInfo) return;
++        if (fabsf(s_glareT[which][0] - factor) < 0.0005f && fabsf(s_glareT[which][1] - sky) < 0.0005f) return;
++        s_glareT[which][0] = factor;
++        s_glareT[which][1] = sky;
++        char text[128];
++        snprintf(text, sizeof(text), "sun glare x %.3f (sky %.3f), moon glare x %.3f (sky %.3f)", s_glareT[0][0], s_glareT[0][1], s_glareT[1][0], s_glareT[1][1]);
++        s_glareInfo->Set(text, true, false, false, false);
++    }
++    // the optical depth toward dz from the camera to 'reach' yards (rows as FogSetSkyRows)
++    float GlareDepth(const float* r, float dz, float reach) {
++        const float camZ = r[5 * 4 + 2], farClip = r[5 * 4 + 3];
++        const float range = r[8 * 4] > 0.0f ? r[8 * 4] : 5000.0f;
++        const float sunUp = r[33 * 4 + 2];
++        const float hit = farClip < range ? farClip : range; // a downward ray goes on level past the far clip (I-472)
++        float tau = 0.0f;
++        for (int i = 0; i < 3; i++) {
++            const float* a = r + (9 + i * 5) * 4; // colour, density
++            const float* c = a + 4 * 2;           // start, strength, exponent, shadow flag
++            const float* f = a + 4 * 3;           // top rate, top height, bottom rate, bottom height
++            const float* e = a + 4 * 4;           // shadow colour, shadow density factor
++            const float density = a[3];
++            if (!(density > 0.0f)) continue;
++            // the sun term on open sky: only the sun being up (r[33].z)
++            const float S = 1.0f + (sunUp - 1.0f) * c[3];
++            const float dimmed = e[3] + (1.0f - e[3]) * S;
++            float t0 = 0.0f, sum = 0.0f;
++            for (int s = 1; s <= 64; s++) {
++                const float u = s / 64.0f;
++                const float t1 = reach * u * u;
++                const float seg = t1 - t0 > 1e-3f ? t1 - t0 : 1e-3f;
++                const float tm = 0.5f * (t0 + t1);
++                t0 = t1;
++                const float cov = Clamp((t1 - c[0]) / seg, 0.0f, 1.0f);
++                if (cov <= 0.0f) continue;
++                const float x = Clamp((tm - c[0]) / range, 0.0f, 1.0f);
++                const float ramp = 1.0f + c[1] * powf(x > 1e-6f ? x : 1e-6f, c[2]);
++                const float h = camZ + dz * (dz < 0.0f && tm > hit ? hit : tm);
++                const float top = -f[0] * (h - f[1]), bottom = f[2] * (h - f[3]);
++                const float fade = expf((top < 0.0f ? top : 0.0f) + (bottom < 0.0f ? bottom : 0.0f));
++                sum += cov * ramp * fade * seg;
++            }
++            tau += density * dimmed * sum;
++        }
++        const float T = expf(-tau);
++        return std::isfinite(T) ? Clamp(T, 0.0f, 1.0f) : 1.0f;
++    }
++}
++void HD::FogSetSkyRows(const float* rows) {
++    if (!rows) { s_skyValid = false; return; }
++    memcpy(s_skyRows, rows, sizeof(s_skyRows));
++    s_skyValid = true;
++}
++void HD::FogClearSkyRows() { s_skyValid = false; }
++void HD::FogRegisterGlare() {
++    if (s_glare) return;
++    s_glare = CVar::LookupRegistered("hdFogGlare");
++    if (!s_glare) s_glare = CVar::Register("hdFogGlare", "HD: 1 = the sun and moon glares fade behind thick fog (the fog's transmittance toward them, after Mado's SOLEIL1), 0 = the glare at full strength in any fog", 1, "1", nullptr, CATEGORY_GRAPHICS, false, nullptr, false);
++    s_glareClear = CVar::LookupRegistered("hdFogGlareClear");
++    if (!s_glareClear) s_glareClear = CVar::Register("hdFogGlareClear", "HD: hdFogGlare: the fog's transmittance toward the glare that counts as clear sky, 0..1 (at or above it the glare is untouched, below it the glare scales down to 0; 1 = the raw transmittance)", 1, "0.55", nullptr, CATEGORY_GRAPHICS, false, nullptr, false);
++    s_glareInfo = CVar::LookupRegistered("hdFogGlareInfo");
++    if (!s_glareInfo) s_glareInfo = CVar::Register("hdFogGlareInfo", "HD: read only, the glares' factor and the fog's transmittance toward them (hdFogGlare)", 0x80, "", nullptr, CATEGORY_GRAPHICS, false, nullptr, false);
++}
++float HD::FogGlareTransmittance(float dx, float dy, float dz, int which) {
++    HD::FogRegisterGlare();
++    if (!s_skyValid || !s_glare || !s_glare->m_intValue) { GlareInfo(which, 1.0f, 1.0f); return 1.0f; }
++    const float l = sqrtf(dx * dx + dy * dy + dz * dz);
++    if (!(l > 1e-6f)) return 1.0f;
++    dz /= l;
++    const float range = s_skyRows[8 * 4] > 0.0f ? s_skyRows[8 * 4] : 5000.0f;
++    const float sky = GlareDepth(s_skyRows, dz, range);
++    const float clear = s_glareClear ? Clamp(s_glareClear->m_floatValue, 0.01f, 1.0f) : 0.55f;
++    const float factor = Clamp(sky / clear, 0.0f, 1.0f);
++    GlareInfo(which, factor, sky);
++    return factor;
++}
++
+ bool HD::IsLightRayProp(const char* fileName) {
+     if (!fileName) return false;
+     const char* base = fileName;
+diff --git a/WoW/Source/WorldClient/HD/HdFog.h b/WoW/Source/WorldClient/HD/HdFog.h
+index fe13e179..552ab7e3 100644
+--- a/WoW/Source/WorldClient/HD/HdFog.h
++++ b/WoW/Source/WorldClient/HD/HdFog.h
+@@ -65,6 +65,14 @@ namespace HD {
+     // they are not drawn while it does. g_fogShaftsDrawn: the Vulkan fog drew this frame with Light Shafts on.
+     extern bool g_fogShaftsDrawn;
+     bool IsLightRayProp(const char* fileName);
++    // Zeppelin (after Mado's SOLEIL1): the sun and moon glares fade with the fog in front of them, as For Ever's glare
++    // shader does (its alpha x the fog's transmittance at the sun's pixel). Each renderer's fog hands over the frame's
++    // shader rows (c0..c33 / Parameters::r, same layout) once it knows it draws, and clears them first thing each frame;
++    // DNGlare::Update asks for the transmittance toward its glare. 1 when the fog is off or hdFogGlare is 0.
++    void FogRegisterGlare(); // hdFogGlare (1 = on, default), hdFogGlareClear (0.55), hdFogGlareInfo
++    void FogSetSkyRows(const float* rows);
++    void FogClearSkyRows();
++    float FogGlareTransmittance(float dirX, float dirY, float dirZ, int which); // which: 0 sun, 1 moon (hdFogGlareInfo)
+ 
+ }
+ 
+-- 
+2.34.1
+

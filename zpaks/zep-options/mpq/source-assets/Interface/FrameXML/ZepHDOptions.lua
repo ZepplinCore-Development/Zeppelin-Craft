@@ -146,6 +146,10 @@ local PAGES = {
 				   tooltip = "How much grass, leaves and other thin things are left out of the occlusion, so the ground under them is not darkened. 0 is the old look." },
 			},
 			{
+				-- Zeppelin ACI-475 (after Mado's MODELES1): WoW Forever's lighting of the models per pixel (HdVulkanModelLights).
+				C{ cvar = "hdModelForever", text = "Forever Model Lighting", vulkan = true,
+				   info = "Lights characters, creatures and objects per pixel as WoW Forever does: light from the sky, horizon and ground, and the sun wrapping round their shape. Off is the original per-vertex light. Works with Multisampling.",
+				   cost = "under 1% of the frame (F-219 iGPU, 1080p, 4x MSAA)." },
 				C{ cvar = "specular", text = "TERRAIN_HIGHLIGHTS", logout = 1, tooltipRequirement = OPTION_LOGOUT_REQUIREMENT,
 				   info = "Shiny highlights on terrain and objects where the light catches them. Takes effect after you log out." },
 				C{ cvar = "hdBloom", text = "Bloom",
@@ -158,6 +162,10 @@ local PAGES = {
 				   tooltip = "Shafts of light from the sun. Only drawn while the sun is on screen." },
 				S{ cvar = "hdRaysStrength", parent = "hdRays", text = "Sun Rays", minValue = 0, maxValue = 3, valueStep = 0.05,
 				   tooltip = "How strong the sun rays are. 1 is normal." },
+				-- Zeppelin ACI-475 (after Mado's TRAME1): dither before the 8-bit stores of the fog and the bloom.
+				C{ cvar = "hdDither", text = "Smooth Gradients", vulkan = true,
+				   info = "Adds an invisible grain of one colour step to the fog and the bloom, so soft gradients such as the glow round the sun in fog, or a dusk sky, do not show bands or rings.",
+				   cost = NO_COST },
 				C{ cvar = "hdGI", text = "Global Illumination", d3d9 = true,
 				   tooltip = "Light bounces once off nearby surfaces and picks up their colour." },
 				S{ cvar = "hdGIStrength", parent = "hdGI", d3d9 = true, text = "Bounce Light", minValue = 0, maxValue = 2, valueStep = 0.05,
@@ -166,13 +174,14 @@ local PAGES = {
 		},
 		status = {
 			{ "Occlusion", "hdAOInfo", vulkan = true },
+			{ "Model Lighting", "hdModelForeverInfo", vulkan = true },
 			{ "Global Illumination", "hdGIInfo", d3d9 = true },
 		},
 	},
 	{
 		-- Zeppelin F-223A: everything about lamps on its own page (user, 2026-11-04).
 		name = "ZepVideoLampsPanel", title = "Lamps",
-		subText = "Lamps, lanterns, torches, braziers and fires lighting the world around them.",
+		subText = "Lamps, torches and fires lighting the world; time of day and weather.",
 		columns = {
 			{
 				C{ cvar = "hdLightPass", text = "Lamp Lighting (experimental)", vulkan = true,
@@ -192,6 +201,17 @@ local PAGES = {
 				C{ cvar = "hdLights", text = "Per-Pixel Lamps", d3d9 = true,
 				   other = "On Vulkan use Lamp Lighting.",
 				   tooltip = "Lamps and fires light the ground per pixel, as in WoW Forever, instead of per vertex. Needs Forever Lighting." },
+			},
+			{
+				-- Zeppelin F-223E: the Time & Weather page folded into Atmosphere (user, 2026-11-04); ACI-475: moved on here when the
+				-- fog's own settings filled Atmosphere (lamps are seen at night). Client-side only (hdTime, hdWeather).
+				S{ cvar = "hdTime", text = "Time of Day", minValue = -1, maxValue = 23.5, valueStep = 0.5, clock = true, live = true,
+				   info = "Forces the hour on your screen, so you can see an area by day, at dusk or at night. Real Time follows the server's clock. The server and other players do not change.",
+				   cost = NO_COST },
+				S{ cvar = "hdWeather", text = "Weather", minValue = -1, maxValue = 3, valueStep = 1, names = WEATHER, live = true,
+				   info = "Forces rain, snow, a sandstorm or a clear sky on your screen. Server follows the zone's own weather. Stays through zone changes until set back to Server." },
+				S{ cvar = "hdWeatherIntensity", text = "Weather Strength", minValue = 0, maxValue = 1, valueStep = 0.05, live = true,
+				   info = "How heavy the forced rain, snow or sand is, and how thick its fog." },
 			},
 		},
 		status = {
@@ -251,7 +271,7 @@ local PAGES = {
 	},
 	{
 		name = "ZepVideoAtmospherePanel", title = "Atmosphere",
-		subText = "Fog, glow, weather, time of day and screen effects. Time of Day and the forced Weather change only your screen.",
+		subText = "Volumetric fog, the fog grid and how the fog meets the sun.",
 		columns = {
 			{
 				C{ cvar = "hdFog", text = "Volumetric Fog",
@@ -290,14 +310,14 @@ local PAGES = {
 				S{ cvar = "hdFogBanks", parent = "hdFogGrid", text = "Fog Banks", minValue = 0, maxValue = 4, valueStep = 0.25, vulkan = true, live = true,
 				   tooltip = "Low banks of mist that gather over lakes, the sea and damp ground at dawn, dusk and night, drifting with the wind (Lumenveil's fog banks). Higher is thicker. Needs Fog Grid. 0 is off.",
 				   cost = "about 3 ms on an integrated GPU at 1080p (Menethil Harbor at dawn), against 29 ms for the fog without them, and 0.3 ms of CPU." },
-				-- Zeppelin F-223E: the Time & Weather page folded in here (user, 2026-11-04). Client-side only (hdTime, hdWeather).
-				S{ cvar = "hdTime", text = "Time of Day", minValue = -1, maxValue = 23.5, valueStep = 0.5, clock = true, live = true,
-				   info = "Forces the hour on your screen, so you can see an area by day, at dusk or at night. Real Time follows the server's clock. The server and other players do not change.",
+				-- Zeppelin ACI-475 (after Mado's SOLEIL1): the sun and moon glares fade behind thick fog (HdFog.cpp).
+				C{ cvar = "hdFogGlare", parent = "hdFog", scene = "sun", text = "Fog Dims the Sun Glare",
+				   info = "The glare round the sun and moon fades when thick fog lies between you and them, so a foggy dawn has no full-strength sun disc. Clear air leaves it unchanged. Needs Volumetric Fog.",
 				   cost = NO_COST },
-				S{ cvar = "hdWeather", text = "Weather", minValue = -1, maxValue = 3, valueStep = 1, names = WEATHER, live = true,
-				   info = "Forces rain, snow, a sandstorm or a clear sky on your screen. Server follows the zone's own weather. Stays through zone changes until set back to Server." },
-				S{ cvar = "hdWeatherIntensity", text = "Weather Strength", minValue = 0, maxValue = 1, valueStep = 0.05, live = true,
-				   info = "How heavy the forced rain, snow or sand is, and how thick its fog." },
+				-- Zeppelin ACI-475 (after Mado's BRUIT1): For Ever's drifting fog noise (forever_data\\hd_forever_fognoise.txt).
+				S{ cvar = "hdFogNoise", parent = "hdFog", text = "Drifting Fog", minValue = 0, maxValue = 1, valueStep = 0.25, decimals = 2, zeroText = "Off", zeroBelow = 0.05, vulkan = true,
+				   info = "Breaks the fog layers WoW Forever marks as patchy into thicker and thinner wisps drifting with the wind. Off is even fog, the look our fog was tuned for; 1 is Forever's full strength.",
+				   cost = "no measurable cost (F-219 iGPU, 1080p)." },
 			},
 		},
 		status = {
@@ -343,6 +363,10 @@ local PAGES = {
 		subText = "Multisampling, smoothing of foliage and edges, and temporal anti-aliasing.",
 		columns = {
 			{
+				-- Zeppelin ACI-475 (I-442): the G-buffer drawn multisampled with the world (HdVulkanAlphaAA.cpp UpdateMsaaGBuffer).
+				C{ cvar = "hdMsaaGBuffer", text = "Effects With Multisampling", vulkan = true,
+				   info = "Lets Soft Sun Shadows, the occlusion's surface normals and TAA Object Motion work with Multisampling, by drawing the G-buffer multisampled. Off, they are greyed out under Multisampling.",
+				   cost = "high: about 230 MB GPU memory at 1080p 4x, and the frame took 2.1x as long on the F-219 iGPU (Soft Sun Shadows back on + the G-buffer)." },
 				S{ cvar = "hdAlphaAA", scene = "grass", text = "Foliage Anti-Aliasing", minValue = 0, maxValue = 2, valueStep = 1, names = ALPHA_AA, vulkan = true,
 				   info = "Smooths the cut-out edges of grass, leaves, ferns and fences, which multisampling alone leaves jagged. Coverage works the edge out from one shading per pixel, at almost no cost (its style is Coverage Edges below); Supersampled shades every sample, the most exact and much more expensive. Needs Multisampling above 1 (top of this page).",
 				   cost = "Supersampled about 1.4 to 3.1 ms GPU per frame at 4K with 4x MSAA; Coverage a small fraction of that." },
@@ -368,9 +392,13 @@ local PAGES = {
 				S{ cvar = "hdTAABlend", parent = "hdTAA", text = "TAA Frame Weight", minValue = 0.05, maxValue = 0.5, valueStep = 0.01, decimals = 2, vulkan = true,
 				   info = "How much each new frame counts. Lower is smoother and calmer (more frames blended), higher reacts faster and blurs moving things less. 0.10 blends about ten frames.", cost = NO_COST },
 				-- Zeppelin I-442: per-object motion vectors (vulkan/pipelines/Motion.cpp).
-				S{ cvar = "hdTAAMotion", parent = "hdTAA", text = "TAA Object Motion", minValue = 0, maxValue = 2, valueStep = 1, names = TAA_MOTION, vulkan = true,
+				S{ cvar = "hdTAAMotion", parent = "hdTAA", text = "TAA Object Motion", minValue = 0, maxValue = 2, valueStep = 1, names = TAA_MOTION, vulkan = true, noMsaa = true,
 				   info = "Tells TAA how each moving model moved, so a running character, a walking guard or a swinging arm keeps its own history instead of the camera's and does not leave a ghost behind it. Characters covers players, creatures and their gear; All Models adds every animated model (doodads, banners). Camera Only is the old behaviour. Trees and grass swaying in the wind are not tracked yet.",
 				   cost = "about +1 ms GPU and +0.3 ms CPU per frame when another effect already uses the G-buffer (Sun Shadows, AO normals); on its own it turns the G-buffer on, which costs much more on a weak GPU." },
+				-- Zeppelin ACI-475 (after Mado): mip bias of the world's textures while TAA runs (HdVulkanTAA.cpp).
+				S{ cvar = "hdTAAMipBias", parent = "hdTAA", text = "TAA Texture Sharpness", minValue = -2, maxValue = 0, valueStep = 0.05, decimals = 2, vulkan = true,
+				   info = "How sharp the world's textures stay with TAA on: TAA calms the shimmer of sharper textures, so they can be sharper than without it. Lower is sharper; 0 is the same as without TAA.",
+				   cost = NO_COST },
 			},
 		},
 		status = {
@@ -501,7 +529,8 @@ local function ForRenderer (entry)
 end
 
 -- Zeppelin F-223A: the client reports it in hdSunInfo ("... MSAA is on ..."), so this is the running state, not a
--- Multisampling value still waiting for a restart.
+-- Multisampling value still waiting for a restart. ACI-475: hdSunInfo says so only while Multisampling blocks the G-buffer
+-- effects, so Effects With Multisampling (hdMsaaGBuffer) on un-greys every noMsaa entry.
 local function MsaaRunning ()
 	return VulkanRunning() and strfind(GetCVar("hdSunInfo") or "", "MSAA is on", 1, true) ~= nil;
 end
@@ -518,7 +547,8 @@ local function Resolve (entry)
 	return resolved;
 end
 
--- Usable now: the running renderer has it, and Multisampling does not switch it off (entry.noMsaa).
+-- Usable now: the running renderer has it, and Multisampling does not switch it off (entry.noMsaa: needs the G-buffer,
+-- which Multisampling blocks unless Effects With Multisampling is on).
 local function Usable (entry)
 	return ForRenderer(entry) and not (entry.noMsaa and MsaaRunning());
 end
@@ -581,7 +611,7 @@ local function Needs (entry)
 	if ( Usable(entry) ) then
 		return "";
 	elseif ( ForRenderer(entry) ) then
-		return "|cffff2020Needs Multisampling off|r (Anti-Aliasing page).";
+		return "|cffff2020Needs Multisampling off or Effects With Multisampling on|r (Anti-Aliasing page).";
 	end
 	local text = "|cffff2020Needs "..(entry.vulkan and "Vulkan" or "Direct3D 9")..".|r";
 	return entry.other and (text.." "..entry.other) or text;

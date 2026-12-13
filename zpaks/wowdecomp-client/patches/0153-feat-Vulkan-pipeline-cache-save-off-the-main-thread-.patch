@@ -1,0 +1,281 @@
+From 47a9028e4317c22039113cb3366d09ee8c7bf384 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Sat, 12 Dec 2026 09:14:55 +0000
+Subject: [PATCH] feat: Vulkan pipeline-cache save off the main thread
+ (ACI-475)
+
+- Zeppelin (after Mado's SAUV1): the save every 3600 presents gathers the key list on the caller,
+  then reads vkGetPipelineCacheData and writes both files on a detached below-normal thread;
+  device destroy and a device change wait for a running save first
+- F-219 (RADV, 3.5 MB cache, 1306 pipelines): 6.7 ms on the present that saved -> 0.24 ms
+- Not ported: Mado's B3 (cache over the limit deleted / 256 MiB limit); over 64 MiB is still skipped
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJQxhNtG1Pn84Mf8rpy
+---
+ .../CGxDeviceVulkan/wxl/src/native/Stats.cpp  |   2 +-
+ .../wxl/src/vulkan/Pipelines.cpp              | 135 ++++++++++++++----
+ .../wxl/src/vulkan/Pipelines.hpp              |   5 +-
+ .../wxl/src/vulkan/pipelines/Cache.cpp        |  25 ++--
+ .../wxl/src/vulkan/pipelines/Internal.hpp     |   3 +-
+ 5 files changed, 123 insertions(+), 47 deletions(-)
+
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/Stats.cpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/Stats.cpp
+index fcec763e..94d22599 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/Stats.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/Stats.cpp
+@@ -108,7 +108,7 @@ namespace wxlvk::native
+             LogStats();
+             wxlvk::vk::context::LogValidationSummary();
+         }
+-        pipelines::SavePipelineCache();
++        pipelines::SavePipelineCache(true);   // Zeppelin (after Mado's SAUV1): off the main thread
+     }
+ 
+     void OnDeviceDestroy()
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/Pipelines.cpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/Pipelines.cpp
+index 71a676a1..928e557c 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/Pipelines.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/Pipelines.cpp
+@@ -19,6 +19,9 @@
+ 
+ #include <intrin.h>
+ 
++#include <atomic>   // Zeppelin (after Mado's SAUV1): the background save
++#include <thread>
++
+ using namespace wxlvk::vk::pipelines::detail;
+ 
+ namespace wxlvk::vk::pipelines
+@@ -89,39 +92,116 @@ namespace wxlvk::vk::pipelines
+ 
+     VkPipelineCache PipelineCache() { return s.ready ? s.cache : VK_NULL_HANDLE; }
+ 
+-    void SavePipelineCache()
++    // Zeppelin (after Mado's SAUV1): the save runs on a thread of its own. vkGetPipelineCacheData needs no
++    // host synchronization of the cache (it is not made EXTERNALLY_SYNCHRONIZED), so pipelines may be built
++    // meanwhile; the key list is gathered on the caller, only the reading of the cache and the writing move.
++    namespace
++    {
++        // Detached, not a global std::thread: one still joinable when the process ends would abort it.
++        std::atomic<bool>     g_saveBusy{false};
++        std::atomic<uint32_t> g_saveFailed{0};   ///< bit 0: the cache, bit 1: the key list
++        std::atomic<uint64_t> g_saveBytes{0};    ///< the last cache written, for the next call's debug line
++
++        bool WriteAtomic(const std::string& path, const void* data, size_t size)
++        {
++            const std::string tmp = path + ".tmp";
++            bool ok = false;
++            if (FILE* f = std::fopen(tmp.c_str(), "wb"))
++            {
++                ok = std::fwrite(data, 1, size, f) == size;
++                ok = std::fclose(f) == 0 && ok;
++            }
++            ok = ok && MoveFileExA(tmp.c_str(), path.c_str(), MOVEFILE_REPLACE_EXISTING) != 0;
++            if (!ok) DeleteFileA(tmp.c_str());
++            return ok;
++        }
++
++        struct SaveJob
++        {
++            VkDevice                   device = VK_NULL_HANDLE;
++            VkPipelineCache            cache  = VK_NULL_HANDLE;
++            PFN_vkGetPipelineCacheData get    = nullptr;
++            std::vector<uint8_t>       keys;
++            bool                       wantKeys = false;
++            std::string                cachePath, keysPath;
++
++            void Run() const
++            {
++                uint32_t failed = 0;
++                if (wantKeys && !WriteAtomic(keysPath, keys.data(), keys.size())) failed |= 2u;
++                if (cache != VK_NULL_HANDLE && get)
++                {
++                    size_t size = 0;
++                    VkResult r = get(device, cache, &size, nullptr);
++                    if (r == VK_SUCCESS && size && size <= kCacheMaxBytes)   // over the limit: not written (as before)
++                    {
++                        std::vector<uint8_t> data(size);
++                        r = get(device, cache, &size, data.data());
++                        if ((r != VK_SUCCESS && r != VK_INCOMPLETE) || size == 0 || !WriteAtomic(cachePath, data.data(), size))
++                            failed |= 1u;
++                        else
++                            g_saveBytes.store(size);
++                    }
++                }
++                if (failed) g_saveFailed.fetch_or(failed);
++            }
++        };
++
++        void ReportSave()
++        {
++            const uint32_t f = g_saveFailed.exchange(0);
++            if (f & 1u) wxl::ScriptMgr::Log(WXL_LOG_WARN, "vulkan: pipelines: the pipeline cache could not be written");
++            if (f & 2u) wxl::ScriptMgr::Log(WXL_LOG_WARN, "vulkan: pipelines: the key list could not be written");
++            if (const uint64_t bytes = g_saveBytes.exchange(0))
++                wxl::ScriptMgr::Log(WXL_LOG_DEBUG, "vulkan: pipelines: pipeline cache saved: %llu byte(s), %u pipeline(s) "
++                                    "live (%llu byte(s) were loaded at bring-up)",
++                                    static_cast<unsigned long long>(bytes), s.pipelineCount - s.failedCount,
++                                    static_cast<unsigned long long>(s.cacheLoaded));
++        }
++
++        void WaitForSave()
++        {
++            while (g_saveBusy.load(std::memory_order_acquire)) Sleep(1);
++        }
++    }
++
++    void SavePipelineCache(bool background)
+     {
+-        if (s.ready && s.buildCount != s.keysSavedAt) SaveKeys();
+-        if (!s.ready || s.cache == VK_NULL_HANDLE || !s.dapi->GetPipelineCacheData) return;
+-        if (s.buildCount == s.cacheSavedAt) return;   // nothing new since the load or the last save
+-        size_t size = 0;
+-        VkResult r = s.dapi->GetPipelineCacheData(s.device, s.cache, &size, nullptr);
+-        if (r != VK_SUCCESS || size == 0 || size > kCacheMaxBytes) return;
+-        std::vector<uint8_t> data(size);
+-        r = s.dapi->GetPipelineCacheData(s.device, s.cache, &size, data.data());
+-        if ((r != VK_SUCCESS && r != VK_INCOMPLETE) || size == 0) return;
+-        const std::string path = wxlvk::path::Resolve(kCacheFile);
+-        const std::string tmp  = path + ".tmp";
+-        bool ok = false;
+-        if (FILE* f = std::fopen(tmp.c_str(), "wb"))
++        ReportSave();
++        if (background && g_saveBusy.load(std::memory_order_acquire)) return;   // the last one still writing: next line
++        WaitForSave();   // device destroy: the running save first
++        ReportSave();
++        if (!s.ready) return;
++        const bool canCache = s.cache != VK_NULL_HANDLE && s.dapi->GetPipelineCacheData;
++        if (s.buildCount == s.keysSavedAt && (!canCache || s.buildCount == s.cacheSavedAt)) return;   // nothing new
++        SaveJob job;
++        job.device = s.device;
++        if (s.buildCount != s.keysSavedAt)
++        {
++            BuildKeys(job.keys);
++            job.wantKeys = true;
++            job.keysPath = wxlvk::path::Resolve(KeysFile());
++        }
++        if (canCache && s.buildCount != s.cacheSavedAt)
+         {
+-            ok = std::fwrite(data.data(), 1, size, f) == size;
+-            ok = std::fclose(f) == 0 && ok;
++            job.cache      = s.cache;
++            job.get        = s.dapi->GetPipelineCacheData;
++            job.cachePath  = wxlvk::path::Resolve(kCacheFile);
++            s.cacheSavedAt = s.buildCount;   // not retried every line when it fails
+         }
+-        ok = ok && MoveFileExA(tmp.c_str(), path.c_str(), MOVEFILE_REPLACE_EXISTING) != 0;
+-        if (!ok)
++        if (!job.wantKeys && job.cache == VK_NULL_HANDLE) return;
++        if (!background)
+         {
+-            DeleteFileA(tmp.c_str());
+-            wxl::ScriptMgr::Log(WXL_LOG_WARN, "vulkan: pipelines: the pipeline cache could not be written to %s",
+-                                path.c_str());
+-            s.cacheSavedAt = s.buildCount;   // not retried every line
++            job.Run();
++            ReportSave();
+             return;
+         }
+-        s.cacheSavedAt = s.buildCount;
+-        wxl::ScriptMgr::Log(WXL_LOG_DEBUG, "vulkan: pipelines: pipeline cache saved: %llu byte(s), %u pipeline(s) "
+-                            "live (%llu byte(s) were loaded at bring-up)",
+-                            static_cast<unsigned long long>(size), s.pipelineCount - s.failedCount,
+-                            static_cast<unsigned long long>(s.cacheLoaded));
++        g_saveBusy.store(true, std::memory_order_release);
++        std::thread([job = std::move(job)] {
++            SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_BELOW_NORMAL);
++            job.Run();
++            g_saveBusy.store(false, std::memory_order_release);
++        }).detach();
+     }
+ 
+     bool Init()
+@@ -138,6 +218,7 @@ namespace wxlvk::vk::pipelines
+             if (s.device == h->device) return true;
+ 
+             // As in texture::Init(): a different VkDevice means ours is gone.
++            WaitForSave();   // Zeppelin (after Mado's SAUV1): a background save may still read the old cache
+             wxl::ScriptMgr::Log(WXL_LOG_WARN,
+                                 "vulkan: pipelines: the context reports a different VkDevice than "
+                                 "the one these objects were built on; forgetting %u pipeline(s) and "
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/Pipelines.hpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/Pipelines.hpp
+index c42ff729..2cf8855b 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/Pipelines.hpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/Pipelines.hpp
+@@ -351,8 +351,11 @@ namespace wxlvk::vk::pipelines
+      * temporary file and a rename) when pipelines were built since the last save or the load, and
+      * the list of built keys beside it (pipeline-keys.bin, the pre-warm's input). Cheap when
+      * nothing changed.
++     * Zeppelin (after Mado's SAUV1): background = true (the stats line, every 3600 presents) reads and
++     * writes both files on a thread of their own, so the save is no longer a hitch on the present that
++     * makes it. false (device destroy) waits for a running save, then saves on the caller.
+      */
+-    void SavePipelineCache();
++    void SavePipelineCache(bool background = false);
+ 
+     /// The persisted VkPipelineCache, for pipelines built outside this module (the rendering API's
+     /// consumers); VK_NULL_HANDLE before Init() or when it could not be made.
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Cache.cpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Cache.cpp
+index 42b61372..028e10cf 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Cache.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Cache.cpp
+@@ -178,8 +178,9 @@ namespace wxlvk::vk::pipelines::detail
+                             path.c_str(), s.stats.keysLoaded, why ? "; not used: " : "", why ? why : "");
+     }
+ 
+-    /// Writes the built keys (failed ones excepted) through a temporary file and a rename.
+-    void SaveKeys()
++    /// The built keys (failed ones excepted), header first, as pipeline-keys.bin holds them.
++    /// Zeppelin (after Mado's SAUV1): only the bytes; SavePipelineCache writes them, on a thread of its own.
++    void BuildKeys(std::vector<uint8_t>& blob)
+     {
+         std::vector<PersistedKey> out;
+         out.reserve(s.pipelineCount);
+@@ -211,24 +212,14 @@ namespace wxlvk::vk::pipelines::detail
+         h.count      = static_cast<uint32_t>(out.size());
+         h.mode       = s.mode;
+         h.records    = ManifestRecords();
+-        const std::string path = wxlvk::path::Resolve(kKeysFile);
+-        const std::string tmp  = path + ".tmp";
+-        bool ok = false;
+-        if (FILE* f = std::fopen(tmp.c_str(), "wb"))
+-        {
+-            ok = std::fwrite(&h, sizeof h, 1, f) == 1
+-                 && (out.empty() || std::fwrite(out.data(), sizeof(PersistedKey), out.size(), f) == out.size());
+-            ok = std::fclose(f) == 0 && ok;
+-        }
+-        ok = ok && MoveFileExA(tmp.c_str(), path.c_str(), MOVEFILE_REPLACE_EXISTING) != 0;
+-        if (!ok)
+-        {
+-            DeleteFileA(tmp.c_str());
+-            wxl::ScriptMgr::Log(WXL_LOG_WARN, "vulkan: pipelines: the key list could not be written to %s", path.c_str());
+-        }
++        blob.resize(sizeof h + out.size() * sizeof(PersistedKey));
++        std::memcpy(blob.data(), &h, sizeof h);
++        if (!out.empty()) std::memcpy(blob.data() + sizeof h, out.data(), out.size() * sizeof(PersistedKey));
+         s.keysSavedAt = s.buildCount;
+     }
+ 
++    const char* KeysFile() { return kKeysFile; }
++
+     /**
+      * The sources a persisted key was built from, by md5.
+      *
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Internal.hpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Internal.hpp
+index a1749a54..ead4591b 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Internal.hpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Internal.hpp
+@@ -866,7 +866,8 @@ namespace wxlvk::vk::pipelines::detail
+     // Cache.cpp
+     void LoadPipelineCache(const context::Handles& h);
+     void LoadKeys();
+-    void SaveKeys();
++    void BuildKeys(std::vector<uint8_t>& blob);   // Zeppelin (after Mado's SAUV1): the bytes of pipeline-keys.bin
++    const char* KeysFile();
+     void Prewarm(VkRenderPass pass, uint32_t colour, uint32_t depth, bool gbuffer, uint32_t samples);
+ 
+     // --- one draw's record, in phases (Record.cpp, RecordInputs.cpp) -----------------------------
+-- 
+2.34.1
+

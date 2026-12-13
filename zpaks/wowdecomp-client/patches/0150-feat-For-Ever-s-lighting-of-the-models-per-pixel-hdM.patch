@@ -1,0 +1,561 @@
+From 7b9a9ff3599935093771a28c70fcf7977ff268a9 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Sat, 12 Dec 2026 07:44:22 +0000
+Subject: [PATCH] feat: For Ever's lighting of the models per pixel,
+ hdModelForever (ACI-475)
+
+After Mado's MODELES1: M2 (Combiners_*) G-buffer pixel modules relit per pixel
+(sky/horizon/ground hemisphere wrapped by the sun, plus the sun) from the
+G-buffer view normal, the draw's c10/c11/c12 and a packed p[13] row (Mado's
+layout, our ground's hemisphere ratios). Mado's shader binaries are not in his
+source drop, so the modules are patched at load time (MotionSpirv
+PatchModelForever, chained with the motion variant); nothing ships in PATCH-V.
+hdModelForever 0 by default; asks for the G-buffer while on; no effect under
+MSAA (hdModelForeverInfo says so).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJQxhNtG1Pn84Mf8rpy
+---
+ .../hd/HdVulkanModelLights.cpp                |  62 ++++-
+ .../CGxDeviceVulkan/hd/HdVulkanModelLights.h  |   8 +
+ .../CGxDeviceVulkan/wxl/src/draw/Reader.cpp   |   6 +
+ .../wxl/src/vulkan/MotionSpirv.cpp            | 243 ++++++++++++++++++
+ .../wxl/src/vulkan/MotionSpirv.hpp            |  13 +
+ .../wxl/src/vulkan/Shaders.cpp                |  36 ++-
+ .../wxl/src/vulkan/Shaders.hpp                |   7 +-
+ .../wxl/src/vulkan/pipelines/Build.cpp        |  11 +-
+ 8 files changed, 374 insertions(+), 12 deletions(-)
+
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanModelLights.cpp b/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanModelLights.cpp
+index c7cafb5b..f767fc7e 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanModelLights.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanModelLights.cpp
+@@ -11,6 +11,10 @@
+ #include "Engine/Source/Gx/CGxDevice/CGxDevice.h"
+ #include "Engine/Source/Gx/Types.h"
+ #include "Engine/Source/ShaderEffect/ShaderEffect.h"
++#include "WoW/Source/WorldClient/HD/HdTerrain.h" // Zeppelin (after Mado's MODELES1): HD::TerrainHemisphere
++#include "native/Present.hpp"                     // MultisampleCount
++#include "wxl/Script.hpp"
++#include "wxl/VkRenderApi.h"
+ #endif
+ namespace HD::VulkanModelLights {
+ void Process(Block& b,uint32_t selected,Mode mode,float gain,Stats& stats){
+@@ -37,7 +41,10 @@ static_assert(offsetof(LocalLights,m_constantAttenuation)==offsetof(Block,consta
+ static_assert(offsetof(LocalLights,m_linearAttenuation)==offsetof(Block,linear),"native attenuation layout changed");
+ static_assert(offsetof(LocalLights,m_quadraticAttenuation)==offsetof(Block,quadratic),"native attenuation layout changed");
+ namespace {
+-CVar *mode=nullptr,*gain=nullptr,*info=nullptr;Stats window;bool active=false;ULONGLONG lastReport=0;uint32_t lastMode=0;char lastInfo[256]{};
++CVar *mode=nullptr,*gain=nullptr,*info=nullptr;
++// Zeppelin (after Mado's MODELES1): For Ever's lighting of the models per pixel, its status, and the G-buffer it asks for
++CVar *forever=nullptr,*foreverInfo=nullptr;const WXL_VkRenderApi* renderApi=nullptr;bool gbufAsked=false;char lastForeverInfo[96]{};
++Stats window;bool active=false;ULONGLONG lastReport=0;uint32_t lastMode=0;char lastInfo[256]{};
+ CVar* Var(const char*name,const char*help,const char*value,uint32_t flags){if(auto*old=CVar::LookupRegistered(name))return old;return CVar::Register(name,help,flags,value,nullptr,CATEGORY_GRAPHICS,false,nullptr,false);}
+ void Info(const char*value){if(info && std::strcmp(lastInfo,value)){std::snprintf(lastInfo,sizeof lastInfo,"%s",value);info->Set(lastInfo,true,false,false,false);}}
+ uint32_t CurrentMode(){int value=mode?mode->m_intValue:0;return value>=0&&value<=3?uint32_t(value):0;}
+@@ -47,6 +54,8 @@ void Init(){
+     mode=Var("hdModelLightTest","HD: existing M2 point-light diagnostic: 0 off, 1 observe, 2 cut lamps, 3 gain","0",0);
+     gain=Var("hdModelLightGain","HD: diagnostic gain in mode 3, 0..4 (1 unchanged)","1",0);
+     info=Var("hdModelLightInfo","HD: local model-light diagnostics (constant blocks, not draw counts)","off",0x80);
++    forever=Var("hdModelForever","HD (Vulkan): 1 = WoW Forever's lighting of the models (NPCs, players, doodads) per pixel: sky / horizon / ground ambient, a wrap of the sun, the sun (after Mado's MODELES1); needs the G-buffer, so not under MSAA; 0 = the 3.3.5 per-vertex lighting","0",0);
++    foreverInfo=Var("hdModelForeverInfo","HD (Vulkan): read only, the state of hdModelForever","off",0x80);
+     active=true;window={};lastReport=0;lastMode=0;Info("off");
+ }
+ void InspectAndFilter(LocalLights& native,uint32_t selected){
+@@ -54,8 +63,24 @@ void InspectAndFilter(LocalLights& native,uint32_t selected){
+     Block copy;std::memcpy(&copy,&native,sizeof copy);Process(copy,selected,Mode(value),gain?gain->m_floatValue:1,window);
+     if(value==2 || value==3)for(uint32_t i=0;i<std::min(selected,4u);++i){native.m_color[i].x=copy.color[i].x;native.m_color[i].y=copy.color[i].y;native.m_color[i].z=copy.color[i].z;}
+ }
++namespace {
++// Zeppelin (after Mado's MODELES1): the per-pixel model light is in the M2 G-buffer pixel modules, so it needs the
++// G-buffer pass: asked for while on, and MSAA (which never opens that pass) leaves the models as before.
++void ForeverTick(){
++    const bool on=forever&&forever->m_intValue!=0;
++    const uint32_t msaa=wxlvk::native::present::MultisampleCount();
++    const bool want=on&&msaa<=1;
++    if(!renderApi&&want){
++        renderApi=wxl::ScriptMgr::GetInterface<const WXL_VkRenderApi>(WXL_VK_RENDER_API_NAME,WXL_VK_RENDER_API_VERSION);
++        if(renderApi&&(renderApi->structSize<offsetof(WXL_VkRenderApi,RequestGBuffer)+sizeof(renderApi->RequestGBuffer)||!renderApi->RequestGBuffer))renderApi=nullptr;
++    }
++    if(renderApi&&want!=gbufAsked){renderApi->RequestGBuffer(want?1:0);gbufAsked=want;}
++    const char* text=!on?"off":(msaa>1?"off: MSAA is on (the models keep the 3.3.5 lighting)":(gbufAsked?"on (G-buffer models, per pixel)":"off: no G-buffer"));
++    if(foreverInfo&&std::strcmp(lastForeverInfo,text)){std::snprintf(lastForeverInfo,sizeof lastForeverInfo,"%s",text);foreverInfo->Set(lastForeverInfo,true,false,false,false);}
++}
++}
+ void Tick(){
+-    if(!Vulkan())return;auto value=CurrentMode();ULONGLONG now=GetTickCount64();
++    if(!Vulkan())return;ForeverTick();auto value=CurrentMode();ULONGLONG now=GetTickCount64();
+     if(!value){window={};lastMode=0;lastReport=now;Info("off");return;}
+     if(value!=lastMode){window={};lastMode=value;lastReport=now;Info("M2 lamps: collecting 500ms of constant blocks");return;}
+     if(now-lastReport<500)return;lastReport=now;
+@@ -63,6 +88,37 @@ void Tick(){
+     std::snprintf(text,sizeof text,"M2 %s: %llu blocks, %llu with lamps, max %u selected, peak %.3f, invalid %llu; GPU passes +0",name,
+         static_cast<unsigned long long>(window.blocks),static_cast<unsigned long long>(window.litBlocks),window.maxSelected,window.peak,static_cast<unsigned long long>(window.invalid));Info(text);window={};
+ }
+-void Shutdown(){active=false;window={};lastReport=0;lastMode=0;Info("off");}
++void Shutdown(){
++    if(gbufAsked&&renderApi&&renderApi->RequestGBuffer)renderApi->RequestGBuffer(0);
++    gbufAsked=false;renderApi=nullptr;lastForeverInfo[0]=0;
++    active=false;window={};lastReport=0;lastMode=0;Info("off");
++}
++// Zeppelin (after Mado's MODELES1): see the header. Mado's packing; the ratios are our ground's (HD::TerrainHemisphere).
++namespace {
++float Q(float v,float lo,float hi){float t=(v-lo)/(hi-lo);t=t<0?0:(t>1?1:t);return std::floor(t*4095.0f+0.5f);}
++}
++void ForeverRow(float row[4]){
++    row[0]=row[1]=row[2]=row[3]=0.0f;
++    if(!active||!g_theGxDevicePtr||!forever||forever->m_intValue==0)return;
++    CGxMatrixStack& stack=g_theGxDevicePtr->m_xforms[GxXform_View];
++    const C44Matrix& view=stack.m_mtx[stack.m_level];
++    float h[3]={1,1,1},g[3]={1,1,1};
++    HD::TerrainHemisphere(h,g); // once per frame inside; then a copy
++    struct Cache {float c0=0,c1=0,c2=0,h[3]{},g[3]{};bool valid=false;float row[4]{};};
++    thread_local Cache cache;
++    if(cache.valid&&cache.c0==view.c0&&cache.c1==view.c1&&cache.c2==view.c2&&!std::memcmp(cache.h,h,sizeof h)&&!std::memcmp(cache.g,g,sizeof g)){
++        std::memcpy(row,cache.row,sizeof cache.row);return;
++    }
++    // the world's +z in view space: the view matrix's third row (row vectors)
++    float ux=view.c0,uy=view.c1,uz=view.c2;const float len=std::sqrt(ux*ux+uy*uy+uz*uz);
++    if(!(len>1e-6f))return;
++    ux/=len;uy/=len;uz/=len;
++    cache.row[0]=(uz<0?-1.0f:1.0f)*(1.0f+Q(ux,-1,1)+4096.0f*Q(uy,-1,1));
++    cache.row[1]=1.0f+Q(h[0],0,4)+4096.0f*Q(h[1],0,4); // + : Mado's "linear" sign, unused by our modules
++    cache.row[2]=Q(h[2],0,4)+4096.0f*Q(g[0],0,4);
++    cache.row[3]=Q(g[1],0,4)+4096.0f*Q(g[2],0,4);
++    cache.c0=view.c0;cache.c1=view.c1;cache.c2=view.c2;std::memcpy(cache.h,h,sizeof h);std::memcpy(cache.g,g,sizeof g);cache.valid=true;
++    std::memcpy(row,cache.row,sizeof cache.row);
++}
+ #endif
+ }
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanModelLights.h b/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanModelLights.h
+index 868232cc..06b2a5a7 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanModelLights.h
++++ b/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanModelLights.h
+@@ -23,4 +23,12 @@ void Init();
+ void InspectAndFilter(::LocalLights& block,uint32_t selected); // immediately before the existing c17..c27 upload
+ void Tick(); // immediately before the normal ScenePresent; throttled status, no rendering
+ void Shutdown();
++// Zeppelin (after Mado's MODELES1, Claude 2026-12-07): For Ever's lighting of the models, per pixel, in the M2 G-buffer
++// pixel modules (wxl vulkan/MotionSpirv.hpp PatchModelForever, made at load time: no shader file shipped). The row p[13]
++// of a Combiners_* draw (draw/Reader.cpp; no shipped pixel record reads c13): x = +-(1 + up.x + 4096 up.y) (the world's
++// up in view space, 12 bits each over -1..1, the sign of x = the sign of up.z), y = 1 + H.r + 4096 H.g, z = H.b + 4096
++// G.r, w = G.g + 4096 G.b (H, G = the horizon and ground ambient over the sky ambient, 12 bits each over 0..4, the
++// ground's ratios, HD::TerrainHemisphere). All zero = off (hdModelForever 0): the modules as before. Tick() asks for the
++// G-buffer while it is on and MSAA is off (hdModelForeverInfo says which).
++void ForeverRow(float row[4]);
+ }
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/draw/Reader.cpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/draw/Reader.cpp
+index 0792dfd8..37e0a2fd 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/draw/Reader.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/draw/Reader.cpp
+@@ -16,6 +16,7 @@
+ 
+ #include "draw/Reader.hpp"
+ #include "../../../hd/HdVulkanShadowBridge.h"
++#include "../../../hd/HdVulkanModelLights.h" // Zeppelin (after Mado's MODELES1): the model lighting row p[13]
+ 
+ #include "common/Simd.hpp"
+ #include "device/Slots.hpp"
+@@ -949,6 +950,11 @@ namespace wxlvk::draw
+         wxlvk::simd::CopyRows(c.pixelConst, resolver.pixelRegs, Cmd::kPixelRegs);
+         WriteFogRow(device, table, c);
+         WriteMoverRow(c);
++        // Zeppelin (after Mado's MODELES1): an M2 draw's pixel modules (Combiners_*) read p[13] for For Ever's lighting of
++        // the models per pixel (their G-buffer variants, vulkan/MotionSpirv.hpp PatchModelForever); no shipped pixel
++        // record reads c13, so only these draws get it. Zero = off.
++        if (std::strncmp(c.ps, "Combiners", 9) == 0)
++            HD::VulkanModelLights::ForeverRow(c.pixelConst[13]);
+ 
+         // The slice class came with the vertex shader (ReadMaterial): 256 when its module indexes
+         // the bone palette or reads the shadow matrices, 64 for every other shader, the
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/MotionSpirv.cpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/MotionSpirv.cpp
+index b46e49c1..28ba688f 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/MotionSpirv.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/MotionSpirv.cpp
+@@ -677,3 +677,246 @@ bool PatchPixel(std::vector<uint32_t>& words, bool none, const char*& why)
+     return true;
+ }
+ }
++
++// Zeppelin (after Mado's MODELES1): For Ever's lighting of the models, per pixel (MotionSpirv.hpp PatchModelForever).
++namespace wxlvk::vk::motion_spirv
++{
++namespace
++{
++    enum : uint16_t
++    {
++        opExtInstImport = 11, opTypeArray = 28, opTypeBool = 20, opFNegate = 127, opFAdd = 129, opFMul = 133,
++        opVectorTimesScalar = 142, opDot = 148, opLogicalAnd = 167, opFOrdNotEqual = 182, opFOrdGreaterThan = 186,
++        opBranch = 249
++    };
++    enum : uint32_t { decArrayStride = 6, decOffset = 35 };
++    // GLSL.std.450
++    enum : uint32_t { glslFAbs = 4, glslFSign = 6, glslFloor = 8, glslSqrt = 31, glslFMin = 37, glslFMax = 40, glslFClamp = 43,
++                      glslNormalize = 69 };
++}
++
++bool PatchModelForever(std::vector<uint32_t>& words, const char*& why)
++{
++    Module m;
++    if (!m.Parse(words)) { why = "not a module with annotations and a function"; return false; }
++    Entry e;
++    if (!FindEntry(m, e) || e.model != modelFragment) { why = "not a fragment module"; return false; }
++    if (!KnownFunctions(m, why)) return false;
++    const Decorations dec(m);
++    const auto vars = GlobalVariables(m);
++
++    // GLSL.std.450 (the translated modules all import it: their saturate is FClamp).
++    uint32_t glsl = 0;
++    for (size_t i = 0; i < m.firstFunction && !glsl; ++i)
++        if (m.ins[i].op == opExtInstImport && m.ins[i].a.size() >= 2)
++        {
++            const char* name = reinterpret_cast<const char*>(&m.ins[i].a[1]);
++            if (std::strncmp(name, "GLSL.std.450", 12) == 0) glsl = m.ins[i].a[0];
++        }
++    if (!glsl) { why = "no GLSL.std.450 import"; return false; }
++
++    const uint32_t f32 = m.TypeFloat(), v3 = m.TypeVector(f32, 3), v4 = m.TypeVector(f32, 4);
++    // color0 (location 0) and the G-buffer's view normal wxlGBuf (location 13), both vec4 inputs; the regs block.
++    uint32_t color0 = 0, gbuf = 0, regs = 0;
++    for (const auto& [id, v] : vars)
++    {
++        uint32_t storage = 0, pointee = 0, loc = 0, set = 99, binding = 99;
++        if (!m.Pointer(v.first, storage, pointee)) continue;
++        if (v.second == scInput && dec.Value(id, decLocation, loc) && pointee == v4)
++        {
++            if (loc == 0) color0 = id;
++            if (loc == 13) gbuf = id;
++        }
++        if (v.second == scUniform && dec.Value(id, decDescriptorSet, set) && dec.Value(id, decBinding, binding) && set == 1 && binding == 0)
++            regs = id;
++    }
++    if (!color0 || !gbuf) { why = "no color0 or no G-buffer normal input"; return false; }
++    if (!regs) { why = "no regs block in set 1"; return false; }
++
++    // The regs struct: p[16] (member 0), misc (1), and v[] (2) -- the pack's pixel modules declare no v[]: add v[64] at
++    // byte 272 (the slice holds at least 64 vertex rows, manifest `vconst=`).
++    uint32_t regsPtr = vars.at(regs).first, st = 0, storageRegs = 0;
++    if (!m.Pointer(regsPtr, storageRegs, st)) { why = "regs without a pointer type"; return false; }
++    size_t stIndex = m.firstFunction;
++    for (size_t i = 0; i < m.firstFunction; ++i)
++        if (m.ins[i].op == opTypeStruct && m.ins[i].a[0] == st) { stIndex = i; break; }
++    if (stIndex == m.firstFunction || m.ins[stIndex].a.size() < 3) { why = "regs is not a struct of p and misc"; return false; }
++    const uint32_t pArray = m.ins[stIndex].a[1];
++    const Ins* pa = m.FindGlobal(opTypeArray, [&](const std::vector<uint32_t>& a) { return a[0] == pArray; });
++    if (!pa || pa->a[1] != v4) { why = "regs.p is not an array of vec4"; return false; }
++    const Ins* plen = m.FindGlobal(opConstant, [&](const std::vector<uint32_t>& a) { return a.size() == 3 && a[1] == pa->a[2]; });
++    if (!plen) { why = "regs.p has no constant length"; return false; }
++    const uint32_t lenType = plen->a[0];
++    uint32_t vArray = 0;
++    if (m.ins[stIndex].a.size() >= 4)
++    {
++        vArray = m.ins[stIndex].a[3];
++        const Ins* va = m.FindGlobal(opTypeArray, [&](const std::vector<uint32_t>& a) { return a[0] == vArray; });
++        if (!va || va->a[1] != v4) { why = "regs member 2 is not an array of vec4"; return false; }
++    }
++    else
++    {
++        // The new length and array go right before the struct (no forward reference).
++        const uint32_t len = m.NewId();
++        vArray = m.NewId();
++        Ins c64, arr;
++        c64.op = opConstant;
++        c64.a  = {lenType, len, 64u};
++        arr.op = opTypeArray;
++        arr.a  = {vArray, v4, len};
++        m.ins.insert(m.ins.begin() + static_cast<std::ptrdiff_t>(stIndex), {c64, arr});
++        stIndex += 2;
++        m.firstFunction += 2;
++        m.ins[stIndex].a.push_back(vArray);
++        m.Decorate(vArray, decArrayStride, 16);
++        Ins md;
++        md.op = opMemberDecorate;
++        md.a  = {st, 2u, decOffset, 272u};
++        m.annotations.push_back(md);
++    }
++
++    const uint32_t boolT = [&] {
++        if (const Ins* t = m.FindGlobal(opTypeBool, [](const std::vector<uint32_t>&) { return true; })) return t->a[0];
++        const uint32_t id = m.NewId();
++        m.Add(opTypeBool, {id});
++        return id;
++    }();
++    const uint32_t uniV4 = m.TypePointer(scUniform, v4);
++    const uint32_t privV4 = m.TypePointer(scPrivate, v4);
++    const uint32_t lit = m.Variable(privV4, scPrivate);   // color0, relit
++    const uint32_t i0 = m.ConstInt(0), i2 = m.ConstInt(2), i10 = m.ConstInt(10), i11 = m.ConstInt(11), i12 = m.ConstInt(12),
++                   i13 = m.ConstInt(13);
++    const uint32_t k0 = m.ConstFloat(0.0f), k1 = m.ConstFloat(1.0f), k4096 = m.ConstFloat(4096.0f),
++                   kInv4096 = m.ConstFloat(1.0f / 4096.0f), kUp = m.ConstFloat(2.0f / 4095.0f), kRatio = m.ConstFloat(4.0f / 4095.0f),
++                   k02 = m.ConstFloat(0.2f), k09 = m.ConstFloat(0.9f), kEps = m.ConstFloat(1e-8f), kLumEps = m.ConstFloat(1e-3f),
++                   kLr = m.ConstFloat(0.299f), kLg = m.ConstFloat(0.587f), kLb = m.ConstFloat(0.114f);
++    auto splat3 = [&](uint32_t s) {
++        const uint32_t id = m.NewId();
++        m.Add(opConstantComposite, {v3, id, s, s, s});
++        return id;
++    };
++    const uint32_t z3 = splat3(k0), o3 = splat3(k1);
++    const uint32_t lumW = m.NewId();
++    m.Add(opConstantComposite, {v3, lumW, kLr, kLg, kLb});
++
++    // --- the code, at the head of main's first block (after its variables) ----------------------------------------
++    size_t mainBegin = 0, mainEnd = 0;
++    if (!FunctionRange(m, e.function, mainBegin, mainEnd)) { why = "no entry function"; return false; }
++    size_t at = mainBegin + 1;
++    while (at < mainEnd && m.ins[at].op != opLabel) ++at;
++    if (at >= mainEnd) { why = "entry function without a block"; return false; }
++    // The entry block is split: it keeps its variables and the new code under a new label, and the rest of it goes on
++    // under its OLD label (the merge block), so every OpPhi naming it as a predecessor stays right.
++    const size_t entryLabel = at;
++    const uint32_t lblMerge = m.ins[entryLabel].a[0];
++    m.ins[entryLabel].a[0] = m.NewId();
++    ++at;
++    while (at < mainEnd && (m.ins[at].op == opVariable || m.ins[at].op == opLine || m.ins[at].op == opNoLine)) ++at;
++
++    std::vector<Ins> code;
++    auto op = [&](uint16_t o, uint32_t type, std::vector<uint32_t> args) {
++        const uint32_t id = m.NewId();
++        std::vector<uint32_t> a = {type, id};
++        a.insert(a.end(), args.begin(), args.end());
++        code.push_back({o, std::move(a)});
++        return id;
++    };
++    auto ext = [&](uint32_t type, uint32_t fn, std::vector<uint32_t> args) {
++        std::vector<uint32_t> a = {glsl, fn};
++        a.insert(a.end(), args.begin(), args.end());
++        return op(opExtInst, type, std::move(a));
++    };
++    auto row = [&](uint32_t member, uint32_t index) {
++        const uint32_t p = op(opAccessChain, uniV4, {regs, member, index});
++        return op(opLoad, v4, {p});
++    };
++    auto xyz = [&](uint32_t v) { return op(opVectorShuffle, v3, {v, v, 0, 1, 2}); };
++    auto sat = [&](uint32_t type, uint32_t v, uint32_t lo, uint32_t hi) { return ext(type, glslFClamp, {v, lo, hi}); };
++    // a packed pair (Mado's row): lo + 4096 hi, each 0..4095
++    auto pair = [&](uint32_t f, uint32_t& lo, uint32_t& hi) {
++        hi = ext(f32, glslFloor, {op(opFMul, f32, {f, kInv4096})});
++        lo = op(opFSub, f32, {f, op(opFMul, f32, {hi, k4096})});
++    };
++
++    const uint32_t c = op(opLoad, v4, {color0});
++    code.push_back({opStore, {lit, c}});
++    const uint32_t r13 = row(i0, i13);
++    const uint32_t rx = op(opCompositeExtract, f32, {r13, 0});
++    const uint32_t g = xyz(op(opLoad, v4, {gbuf}));
++    const uint32_t on = op(opLogicalAnd, boolT, {op(opFOrdNotEqual, boolT, {rx, k0}),
++                                                   op(opFOrdGreaterThan, boolT, {op(opDot, f32, {g, g}), kEps})});
++    const uint32_t lblDo = m.NewId();
++    code.push_back({opSelectionMerge, {lblMerge, 0}});
++    code.push_back({opBranchConditional, {on, lblDo, lblMerge}});
++    code.push_back({opLabel, {lblDo}});
++    // the world's up in view space
++    uint32_t qx = 0, qy = 0;
++    pair(op(opFSub, f32, {ext(f32, glslFAbs, {rx}), k1}), qx, qy);
++    const uint32_t ux = op(opFSub, f32, {op(opFMul, f32, {qx, kUp}), k1});
++    const uint32_t uy = op(opFSub, f32, {op(opFMul, f32, {qy, kUp}), k1});
++    const uint32_t uzz = op(opFSub, f32, {k1, op(opFAdd, f32, {op(opFMul, f32, {ux, ux}), op(opFMul, f32, {uy, uy})})});
++    const uint32_t uz = op(opFMul, f32, {ext(f32, glslFSign, {rx}), ext(f32, glslSqrt, {ext(f32, glslFMax, {uzz, k0})})});
++    const uint32_t up = op(opCompositeConstruct, v3, {ux, uy, uz});
++    // the horizon and ground ratios
++    const uint32_t ry = op(opFSub, f32, {ext(f32, glslFAbs, {op(opCompositeExtract, f32, {r13, 1})}), k1});
++    uint32_t hr = 0, hg = 0, hb = 0, gr = 0, gg = 0, gb = 0;
++    pair(ry, hr, hg);
++    pair(op(opCompositeExtract, f32, {r13, 2}), hb, gr);
++    pair(op(opCompositeExtract, f32, {r13, 3}), gg, gb);
++    const uint32_t hor = op(opVectorTimesScalar, v3, {op(opCompositeConstruct, v3, {hr, hg, hb}), kRatio});
++    const uint32_t gnd = op(opVectorTimesScalar, v3, {op(opCompositeConstruct, v3, {gr, gg, gb}), kRatio});
++    // the engine's light of this draw: c10 sun colour, c11 ambient (the sky), c12 the sun's direction (view space)
++    const uint32_t diffuse = xyz(row(i2, i10)), sky = xyz(row(i2, i11));
++    const uint32_t toSun = op(opFNegate, v3, {xyz(row(i2, i12))});
++    const uint32_t n = ext(v3, glslNormalize, {g});
++    const uint32_t nl = op(opDot, f32, {toSun, n});
++    const uint32_t nup = op(opDot, f32, {up, n});
++    // For Ever (HdMapObj.cpp): hemi = horizon + (sky - horizon) sat(up) + (ground - horizon) sat(-up), wrapped by the sun
++    const uint32_t horizon = op(opFMul, v3, {sky, hor}), ground = op(opFMul, v3, {sky, gnd});
++    const uint32_t upP = sat(f32, nup, k0, k1), upN = sat(f32, op(opFNegate, f32, {nup}), k0, k1);
++    const uint32_t hemi = op(opFAdd, v3, {op(opFAdd, v3, {horizon, op(opVectorTimesScalar, v3, {op(opFSub, v3, {sky, horizon}), upP})}),
++                                          op(opVectorTimesScalar, v3, {op(opFSub, v3, {ground, horizon}), upN})});
++    const uint32_t wrap = op(opFAdd, f32, {op(opFMul, f32, {nl, k02}), k09});
++    const uint32_t ambient = op(opVectorTimesScalar, v3, {hemi, wrap});
++    const uint32_t direct = op(opVectorTimesScalar, v3, {diffuse, sat(f32, nl, k0, k1)});
++    const uint32_t total = op(opFAdd, v3, {ambient, direct});
++    const uint32_t perPixel = op(opFDiv, v3, {total, ext(v3, glslFMax, {total, o3})});   // a channel never over 1
++    // what the vertex stage gave this pixel, estimated: its sun term is linear in the interpolated normal
++    const uint32_t vertexLight = sat(v3, op(opFAdd, v3, {op(opVectorTimesScalar, v3, {diffuse, sat(f32, op(opDot, f32, {toSun, g}), k0, k1)}), sky}), z3, o3);
++    // the model's own colour (vertex colour, geoset colour) scales the change; lamps and glow stay as they were
++    const uint32_t cRgb = xyz(c);
++    const uint32_t lumC = op(opDot, f32, {cRgb, lumW}), lumV = op(opDot, f32, {vertexLight, lumW});
++    const uint32_t scale = sat(f32, op(opFDiv, f32, {lumC, ext(f32, glslFMax, {lumV, kLumEps})}), k0, k1);
++    const uint32_t rgb = sat(v3, op(opFAdd, v3, {cRgb, op(opVectorTimesScalar, v3, {op(opFSub, v3, {perPixel, vertexLight}), scale})}), z3, o3);
++    const uint32_t a = op(opCompositeExtract, f32, {c, 3});
++    const uint32_t out = op(opCompositeConstruct, v4, {op(opCompositeExtract, f32, {rgb, 0}), op(opCompositeExtract, f32, {rgb, 1}),
++                                                       op(opCompositeExtract, f32, {rgb, 2}), a});
++    code.push_back({opStore, {lit, out}});
++    code.push_back({opBranch, {lblMerge}});
++    code.push_back({opLabel, {lblMerge}});
++
++    // --- every other read of color0 reads the relit one ----------------------------------------------------------
++    std::vector<Ins> functions;
++    functions.reserve(m.ins.size() - m.firstFunction + code.size());
++    size_t loads = 0;
++    for (size_t i = m.firstFunction; i < m.ins.size(); ++i)
++    {
++        if (i == at) functions.insert(functions.end(), code.begin(), code.end());
++        Ins in = m.ins[i];
++        if (in.op == opLoad && in.a.size() >= 3 && in.a[2] == color0) { in.a[2] = lit; ++loads; }
++        else if ((in.op == opAccessChain || in.op == opInBoundsAccessChain) && in.a.size() >= 3 && in.a[2] == color0)
++        {
++            // color0.w and the like: the same chain into the private copy, its pointer type the private one
++            uint32_t storage = 0, pointee = 0;
++            if (!m.Pointer(in.a[0], storage, pointee) || storage != scInput) { why = "color0 chained to an unknown type"; return false; }
++            in.a[0] = m.TypePointer(scPrivate, pointee);
++            in.a[2] = lit;
++            ++loads;
++        }
++        functions.push_back(std::move(in));
++    }
++    if (!loads) { why = "color0 never read"; return false; }
++    m.Write(words, functions);
++    return true;
++}
++}
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/MotionSpirv.hpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/MotionSpirv.hpp
+index 393dbd7f..b42c73d0 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/MotionSpirv.hpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/MotionSpirv.hpp
+@@ -36,4 +36,17 @@ namespace wxlvk::vk::motion_spirv
+      * False (untouched, `why` set) when it is not a fragment module or already writes location 6 / reads 16 or 17.
+      */
+     bool PatchPixel(std::vector<uint32_t>& words, bool none, const char*& why);
++
++    /**
++     * Zeppelin (after Mado's MODELES1): For Ever's lighting of the models, per pixel, in an M2 (Combiners_*) G-buffer
++     * pixel module. Every read of color0 (the vertex stage's lit colour) reads it relit instead: the sky / horizon /
++     * ground hemisphere wrapped by the sun, and the sun, from the G-buffer's interpolated view normal (location 13), the
++     * draw's own light (vertex rows c10 sun colour, c11 ambient, c12 sun direction) and p[13] (Mado's packed row: the
++     * world's up in view space, the horizon and ground ratios; HD::VulkanModelLights::ForeverRow). The vertex stage's
++     * sun and ambient are taken out (estimated from the same normal before normalisation, which interpolates linearly),
++     * the per-pixel ones put in, scaled by the model's own colour: lamps, glow and vertex colour stay. p[13].x == 0 (the
++     * row's off state) or no normal: color0 as it was, behind one uniform branch.
++     * False (untouched, `why` set) when it is not a fragment module with color0 and the G-buffer normal.
++     */
++    bool PatchModelForever(std::vector<uint32_t>& words, const char*& why);
+ }
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/Shaders.cpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/Shaders.cpp
+index e807e8f5..ca753b1a 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/Shaders.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/Shaders.cpp
+@@ -557,7 +557,9 @@ namespace
+      */
+     // Zeppelin F-223A: variant 1 = per sample (hdAlphaAA 2), 2 = sharpened coverage (hdAlphaAA 1)
+     // Zeppelin F-223A: variant 3 = analytic coverage (hdAlphaAASharp 2), 4 = per-sample texture alpha (3), for `samples`
+-    VkShaderModule Load(const char* key, const char* relative, int variant = 0, uint32_t samples = 0)
++    // Zeppelin (after Mado's MODELES1): `forever` = the M2 G-buffer pixel module relit per pixel first
++    // (motion_spirv::PatchModelForever); a module it refuses is refused here, the build then takes the plain one.
++    VkShaderModule Load(const char* key, const char* relative, int variant = 0, uint32_t samples = 0, bool forever = false)
+     {
+         if (Entry* e = Find(key)) return e->module; // VK_NULL_HANDLE when it failed before
+ 
+@@ -632,6 +634,15 @@ namespace
+             return VK_NULL_HANDLE;
+         }
+         std::memcpy(words.data(), bytes.data(), bytes.size());
++        if (forever)
++        {
++            const char* refusal = "";
++            if (!wxlvk::vk::motion_spirv::PatchModelForever(words, refusal))
++            {
++                wxl::ScriptMgr::Log(WXL_LOG_DEBUG, "vulkan: shaders: \"%s\": no per-pixel model light (%s)", key, refusal);
++                return VK_NULL_HANDLE;
++            }
++        }
+         // Zeppelin I-442: the per-sample variant (hdAlphaAA 2).
+         const bool perSample = variant == 1;
+         const uint32_t patched = variant == 1 ? PatchSampleInterpolation(words) : variant == 2 ? PatchSharpCoverage(words)
+@@ -677,12 +688,13 @@ namespace
+         e.module = module;
+         e.failed = false;
+ 
+-        wxl::ScriptMgr::Log(WXL_LOG_DEBUG, "vulkan: shaders: loaded \"%s\": %llu bytes of SPIR-V%s",
++        wxl::ScriptMgr::Log(WXL_LOG_DEBUG, "vulkan: shaders: loaded \"%s\": %llu bytes of SPIR-V%s%s",
+                             key, static_cast<unsigned long long>(bytes.size()),
+                             perSample ? (patched ? ", inputs per sample" : ", per sample (nothing to patch)")
+                             : variant == 2 ? (patched ? ", sharpened coverage" : ", sharpened coverage (not applicable: plain)")
+                             : variant == 3 ? ", analytic coverage" : variant == 4 ? ", per-sample texture alpha"
+-                            : variant == 5 ? ", motion (vertex)" : variant == 6 ? ", motion (pixel)" : variant == 7 ? ", motion (none)" : "");
++                            : variant == 5 ? ", motion (vertex)" : variant == 6 ? ", motion (pixel)" : variant == 7 ? ", motion (none)" : "",
++                            forever ? ", per-pixel model light" : "");
+         return module;
+     }
+ }
+@@ -809,15 +821,25 @@ namespace wxlvk::vk::shaders
+         return Load(key, relative, 4, samples);
+     }
+ 
+-    VkShaderModule GetMotion(const char* name, bool isPath, int kind)
++    VkShaderModule GetMotion(const char* name, bool isPath, int kind, bool forever)
+     {
+-        if (!s.ready || !name || !*name || std::strlen(name) + 4 > kMaxName || kind < 0 || kind > 2) return VK_NULL_HANDLE;
++        if (!s.ready || !name || !*name || std::strlen(name) + 7 > kMaxName || kind < 0 || kind > 2) return VK_NULL_HANDLE;
+         static const char* const kSuffix[3] = {"#mv", "#mp", "#mn"};
+         char key[kMaxName + 1];
+-        std::snprintf(key, sizeof key, "%s%s", name, kSuffix[kind]);
++        std::snprintf(key, sizeof key, "%s%s%s", name, forever ? "#fe" : "", kSuffix[kind]);
+         char relative[8 + kMaxName + 5];
+         if (isPath) std::snprintf(relative, sizeof relative, "shaders\\%s", name);
+         else        std::snprintf(relative, sizeof relative, "shaders\\%s.spv", name);
+-        return Load(key, relative, 5 + kind);
++        return Load(key, relative, 5 + kind, 0, forever);
++    }
++
++    VkShaderModule GetPathForever(const char* path)
++    {
++        if (!s.ready || !path || !*path || std::strlen(path) + 3 > kMaxName) return VK_NULL_HANDLE;
++        char key[kMaxName + 1];
++        std::snprintf(key, sizeof key, "%s#fe", path);
++        char relative[8 + kMaxName + 1];
++        std::snprintf(relative, sizeof relative, "shaders\\%s", path);
++        return Load(key, relative, 0, 0, true);
+     }
+ }
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/Shaders.hpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/Shaders.hpp
+index 4eab26eb..5a311c03 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/Shaders.hpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/Shaders.hpp
+@@ -85,5 +85,10 @@ namespace wxlvk::vk::shaders
+     VkShaderModule GetSampleAlphaCoverage(const char* name, bool isPath, uint32_t samples);
+     /// Zeppelin I-442: a motion-vector variant (MotionSpirv.hpp): kind 0 = vertex, 1 = pixel, 2 = pixel none, cached as
+     /// "name#mv" / "#mp" / "#mn"; VK_NULL_HANDLE when the module cannot take it (the draw keeps its plain pipeline).
+-    VkShaderModule GetMotion(const char* name, bool isPath, int kind);
++    /// Zeppelin (after Mado's MODELES1): `forever` = of the module relit per pixel (GetPathForever), cached "name#fe#m.".
++    VkShaderModule GetMotion(const char* name, bool isPath, int kind, bool forever = false);
++    /// Zeppelin (after Mado's MODELES1): an M2 G-buffer pixel module (a GetPath spelling) with For Ever's lighting of
++    /// the models per pixel (MotionSpirv.hpp PatchModelForever), cached as "path#fe"; VK_NULL_HANDLE when the module
++    /// cannot take it (the caller takes the plain one).
++    VkShaderModule GetPathForever(const char* path);
+ }
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Build.cpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Build.cpp
+index c52f8d97..b68fdbb7 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Build.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Build.cpp
+@@ -231,7 +231,16 @@ namespace wxlvk::vk::pipelines::detail
+         if (sharp && (k.bones & kKeyAlphaAnalytic) && analyticFrag == VK_NULL_HANDLE)
+             analyticFrag = (fromModules || ffVertex) ? shaders::GetAnalyticCoverage(fragPath, true, static_cast<uint32_t>(SamplesOf(pass)))
+                                                      : shaders::GetAnalyticCoverage(row->fragSpv, false, static_cast<uint32_t>(SamplesOf(pass)));
+-        const VkShaderModule frag = (motionVel || motionNone)
++        // Zeppelin (after Mado's MODELES1): an M2 draw's G-buffer pixel module (Combiners_*) relit per pixel, For Ever's
++        // lighting of the models (hdModelForever; off = p[13] zero, the module's colour as before behind one uniform branch).
++        // A module the patch refuses keeps the plain one.
++        const bool forever = gbufVar && fromModules && std::strncmp(k.ps, "Combiners", 9) == 0;
++        VkShaderModule foreverFrag = VK_NULL_HANDLE;
++        if (forever)
++            foreverFrag = (motionVel || motionNone) ? shaders::GetMotion(fragPath, true, motionVel ? 1 : 2, true)
++                                                    : shaders::GetPathForever(fragPath);
++        const VkShaderModule frag = foreverFrag != VK_NULL_HANDLE ? foreverFrag
++                                  : (motionVel || motionNone)
+                                         ? ((fromModules || ffVertex) ? shaders::GetMotion(fragPath, true, motionVel ? 1 : 2)
+                                                                      : shaders::GetMotion(row->fragSpv, false, 2))
+                                   : perSample
+-- 
+2.34.1
+

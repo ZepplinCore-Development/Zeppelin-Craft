@@ -1,0 +1,122 @@
+From c4c9b1cdabf33a3ef965e2c9983168b86487d22c Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Sat, 12 Dec 2026 09:14:33 +0000
+Subject: [PATCH] feat: frame cap keeps exact cadence on the performance
+ counter (ACI-475)
+
+- Zeppelin (after Mado's HD P1 / OsWaitUntilQpc): CGxDevice::WaitForFPSCap on x64 waits for each
+  frame's QPC slot with a high-resolution waitable timer and a 1 ms spin, keeping the cadence
+  (no more whole-millisecond Sleep that restarts from a late wake-up)
+- maxFPS 60 now gives 60.0 FPS instead of 62.2 (1000/60 rounded down), 30 gives 30.0 instead of 30.2
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJQxhNtG1Pn84Mf8rpy
+---
+ Engine/Source/Gx/CGxDevice/CGxDevice.cpp | 19 ++++++++++++
+ Engine/Source/Os/TimeManager.h           |  5 +++
+ Engine/Source/Os/Win64/TimeManager.cpp   | 39 ++++++++++++++++++++++++
+ 3 files changed, 63 insertions(+)
+
+diff --git a/Engine/Source/Gx/CGxDevice/CGxDevice.cpp b/Engine/Source/Gx/CGxDevice/CGxDevice.cpp
+index 7a33d0a0..bc62b754 100644
+--- a/Engine/Source/Gx/CGxDevice/CGxDevice.cpp
++++ b/Engine/Source/Gx/CGxDevice/CGxDevice.cpp
+@@ -1884,6 +1884,24 @@ void CGxDevice::WaitForFPSCap() {
+         return;
+     }
+ 
++#if defined(WOWDECOMP_ARCH_64)
++    // Zeppelin (after Mado's HD P1): the cap kept to the performance counter. The original sleeps whole milliseconds
++    // (Sleep, ~1-16 ms granularity) and restarts from the late wake-up, so a capped frame rate wobbles. Here each
++    // frame waits for its exact slot and the cadence is kept; a frame later than its slot starts the cadence again.
++    static int64_t s_nextFrameQpc = 0;
++    const int64_t frequency = OsQpcFrequency();
++    const int64_t period = frequency / maxFps;
++    const int64_t now = OsQpcNow();
++    if (s_nextFrameQpc - now > 0 && s_nextFrameQpc - now <= frequency) {
++        OsWaitUntilQpc(s_nextFrameQpc);
++        const int64_t woke = OsQpcNow();
++        // A wake-up more than 1 ms late (the system took the thread) starts again from it: no short frame to catch up.
++        s_nextFrameQpc = woke - s_nextFrameQpc > frequency / 1000 ? woke + period : s_nextFrameQpc + period;
++    } else {
++        s_nextFrameQpc = now + period;
++    }
++    (void)s_nextFrameTime;
++#else
+     uint32_t frameMs = 1000 / maxFps;
+     uint32_t now = OsGetAsyncTimeMs();
+ 
+@@ -1893,6 +1911,7 @@ void CGxDevice::WaitForFPSCap() {
+     }
+ 
+     s_nextFrameTime = now + frameMs;
++#endif
+ }
+ 
+ // VERIFY: c1bc4801 manual
+diff --git a/Engine/Source/Os/TimeManager.h b/Engine/Source/Os/TimeManager.h
+index c3ada4d5..ac4fd3b5 100644
+--- a/Engine/Source/Os/TimeManager.h
++++ b/Engine/Source/Os/TimeManager.h
+@@ -32,5 +32,10 @@ int64_t OsGetAsyncClocksPerSecond();
+ void OsTimeManagerCreate(OsTimeManager::TimingMethod method);
+ void OsTimeManagerDestroy();
+ void OsSleep(uint32_t milliseconds);
++// Zeppelin (after Mado's HD P1): the precise frame cap (x64). The performance counter, and a wait until one of its
++// values (high-resolution waitable timer, then a short spin), so a capped frame lasts its period to a fraction of a ms.
++int64_t OsQpcNow();
++int64_t OsQpcFrequency();
++void OsWaitUntilQpc(int64_t deadline);
+ 
+ #endif
+diff --git a/Engine/Source/Os/Win64/TimeManager.cpp b/Engine/Source/Os/Win64/TimeManager.cpp
+index bdc745ee..be3b8da8 100644
+--- a/Engine/Source/Os/Win64/TimeManager.cpp
++++ b/Engine/Source/Os/Win64/TimeManager.cpp
+@@ -238,4 +238,43 @@ void OsSleep(uint32_t milliseconds) {
+     Sleep(milliseconds);
+ }
+ 
++// Zeppelin (after Mado's HD P1): see TimeManager.h.
++int64_t OsQpcNow() {
++    LARGE_INTEGER count;
++    QueryPerformanceCounter(&count);
++    return count.QuadPart;
++}
++
++int64_t OsQpcFrequency() {
++    static int64_t frequency = 0;
++    if (!frequency) {
++        LARGE_INTEGER f;
++        frequency = QueryPerformanceFrequency(&f) && f.QuadPart > 0 ? f.QuadPart : 1000;
++    }
++    return frequency;
++}
++
++void OsWaitUntilQpc(int64_t deadline) {
++    const int64_t frequency = OsQpcFrequency();
++    const int64_t spin = frequency / 1000;   // the last millisecond is spun: the timer wakes within ~0.5 ms
++    // Windows 10 1803+: a high-resolution waitable timer, without changing the process timer resolution.
++    static HANDLE timer = CreateWaitableTimerExW(nullptr, nullptr, 0x00000002 /* CREATE_WAITABLE_TIMER_HIGH_RESOLUTION */, TIMER_ALL_ACCESS);
++    for (;;) {
++        const int64_t left = deadline - OsQpcNow();
++        if (left <= 0) return;
++        if (left > spin + spin / 2) {
++            if (timer) {
++                LARGE_INTEGER due;
++                due.QuadPart = -((left - spin) * 10000000 / frequency);   // relative, 100 ns units
++                if (SetWaitableTimer(timer, &due, 0, nullptr, nullptr, FALSE)) {
++                    WaitForSingleObject(timer, INFINITE);
++                    continue;
++                }
++            }
++            if (left > 20 * spin) { Sleep(1); continue; }   // no high-resolution timer: Sleep only when far away
++        }
++        YieldProcessor();
++    }
++}
++
+ #endif
+-- 
+2.34.1
+
