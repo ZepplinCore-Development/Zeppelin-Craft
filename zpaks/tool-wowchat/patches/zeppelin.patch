@@ -1,8 +1,8 @@
-From 87282ee54e36debc28fdaa7c2b3b988c85e94156 Mon Sep 17 00:00:00 2001
+From bd943282733438253a3827156cf95aa5c90c60be Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Sun, 13 Dec 2026 04:09:35 +0000
 Subject: [PATCH] Zeppelin: names override, link regex fix, daily post queue,
- message-content switch, GM achievement parse, Dockerfile (ACF-246)
+ message-content switch, GM achievements skipped, Dockerfile (ACF-246)
 
 - discord.achievement_names: URL or file of id,name rows overriding the
   bundled achievements.csv, loaded and logged at start-up; falls back to the
@@ -17,8 +17,10 @@ Subject: [PATCH] Zeppelin: names override, link regex fix, daily post queue,
   MESSAGE_CONTENT intent (Discord refuses the gateway with 4014 when it is not
   enabled in the developer portal); Discord->WoW relay and dot commands are off
 - SMSG_GM_MESSAGECHAT achievement types carry no GM name (AzerothCore
-  BuildChatPacket, same as the client); skipping one threw and dropped every
-  guild achievement earned by a GM
+  BuildChatPacket, same as the client); skipping one threw. Guild achievements
+  that arrive as SMSG_GM_MESSAGECHAT (earner's account has GM chat permission)
+  are now parsed and deliberately not relayed: staff achievements stay out of
+  Discord (logged at INFO)
 - Dockerfile (JDK 11 build, JRE 11 alpine) with the nope01/wowchat-docker
   layout: /wowchat.conf mount and run.sh entrypoint
 
@@ -33,9 +35,9 @@ Claude-Session: https://claude.ai/code/session_01UHcJJRLNcXkuGDcY5xaM9d
  src/main/scala/wowchat/discord/Discord.scala  |  25 ++-
  .../wowchat/discord/MessageResolver.scala     |  28 ++--
  .../scala/wowchat/discord/PostQueue.scala     | 156 ++++++++++++++++++
- .../wowchat/game/GamePacketHandlerWotLK.scala |   5 +-
+ .../wowchat/game/GamePacketHandlerWotLK.scala |  14 +-
  .../scala/wowchat/game/GameResources.scala    |  63 +++++--
- 10 files changed, 291 insertions(+), 33 deletions(-)
+ 10 files changed, 299 insertions(+), 34 deletions(-)
  create mode 100644 .dockerignore
  create mode 100644 Dockerfile
  create mode 100644 src/main/scala/wowchat/discord/PostQueue.scala
@@ -420,7 +422,7 @@ index 0000000..3fc86ce
 +  }
 +}
 diff --git a/src/main/scala/wowchat/game/GamePacketHandlerWotLK.scala b/src/main/scala/wowchat/game/GamePacketHandlerWotLK.scala
-index 5084d6e..9c3462c 100644
+index 5084d6e..71b3d0e 100644
 --- a/src/main/scala/wowchat/game/GamePacketHandlerWotLK.scala
 +++ b/src/main/scala/wowchat/game/GamePacketHandlerWotLK.scala
 @@ -136,7 +136,10 @@ class GamePacketHandlerWotLK(realmId: Int, realmName: String, sessionKey: Array[
@@ -435,6 +437,22 @@ index 5084d6e..9c3462c 100644
        msg.byteBuf.skipBytes(4)
        msg.skipString
      }
+@@ -160,7 +163,14 @@ class GamePacketHandlerWotLK(realmId: Int, realmName: String, sessionKey: Array[
+     msg.byteBuf.skipBytes(1) // chat tag
+ 
+     if (tp == ChatEvents.CHAT_MSG_GUILD_ACHIEVEMENT) {
+-      handleAchievementEvent(guid, msg.byteBuf.readIntLE)
++      val achievementId = msg.byteBuf.readIntLE
++      // Zeppelin: SMSG_GM_MESSAGECHAT = the earner's account has GM chat permission
++      // (Chat.cpp BuildChatPacket, regardless of .gm on). GM/staff achievements stay out of Discord.
++      if (msg.id == SMSG_GM_MESSAGECHAT) {
++        logger.info(s"Not relaying guild achievement $achievementId earned by a GM account (guid $guid)")
++      } else {
++        handleAchievementEvent(guid, achievementId)
++      }
+       None
+     } else {
+       Some(ChatMessage(guid, tp, txt, channelName))
 diff --git a/src/main/scala/wowchat/game/GameResources.scala b/src/main/scala/wowchat/game/GameResources.scala
 index 779bd5d..2196c1b 100644
 --- a/src/main/scala/wowchat/game/GameResources.scala
