@@ -20,4 +20,5 @@
 ## X-Curse-Repository-ID: wow/atlasloot-enhanced/mainline
 
 worldevents.lua
+rares.lua
 localization.lua

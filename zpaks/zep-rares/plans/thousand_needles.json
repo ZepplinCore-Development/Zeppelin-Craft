@@ -1,0 +1,742 @@
+{
+  "zone": 400,
+  "map": 1,
+  "zone_name": "Thousand Needles",
+  "slot": 0,
+  "items_first": 85600,
+  "world_map_area": 61,
+  "hubs": {
+    "A": {
+      "falfindel": {
+        "npc": 4048,
+        "name": "Falfindel Waywarder",
+        "place": "Thalanaar in Feralas",
+        "x": -4524.1,
+        "y": -787.9
+      },
+      "ysaria": {
+        "npc": 9000015,
+        "name": "Sentinel Ysaria Duskleaf",
+        "place": "Thalanaar in Feralas",
+        "x": -4516.0,
+        "y": -797.0
+      },
+      "rendow": {
+        "npc": 1695,
+        "name": "Rendow",
+        "place": "Thalanaar in Feralas",
+        "x": -4491.6,
+        "y": -768.0
+      }
+    },
+    "H": {
+      "longhorn": {
+        "npc": 10537,
+        "name": "Cliffwatcher Longhorn",
+        "place": "Freewind Post in Thousand Needles",
+        "x": -5455.0,
+        "y": -2442.8
+      },
+      "hagar": {
+        "npc": 10539,
+        "name": "Hagar Lightninghoof",
+        "place": "Freewind Post in Thousand Needles",
+        "x": -5441.8,
+        "y": -2397.5
+      },
+      "elu": {
+        "npc": 10377,
+        "name": "Elu",
+        "place": "Freewind Post in Thousand Needles",
+        "x": -5401.7,
+        "y": -2410.2
+      }
+    }
+  },
+  "reward": {
+    "xp_difficulty": 5,
+    "money": 2200,
+    "rep_value": 5
+  },
+  "demote": [
+    5934,
+    5935,
+    5937
+  ],
+  "rares": [
+    {
+      "key": "grakhoof",
+      "source": 4095,
+      "name": "Grakhoof the Bloodmane",
+      "subname": "",
+      "level": 29,
+      "display": 9428,
+      "respawn": 10800,
+      "shape": "camp",
+      "trophy": {
+        "name": "Grakhoof's Warbraid",
+        "display": 6698,
+        "description": "Braided from the manes of the rivals he has killed."
+      },
+      "quests": {
+        "A": {
+          "ender_key": "falfindel",
+          "title": "The Bloodmane's Braid",
+          "details": "This thick braid of mane hair is knotted with bone beads and the teeth of slain Kolkar. The Galak cut a braid like this from a warlord only when he has fallen in battle.$B$BFalfindel Waywarder has been watching the Galak raiders from Thalanaar. He will want proof that Grakhoof the Bloodmane is dead.",
+          "objectives": "Bring Grakhoof's Warbraid to Falfindel Waywarder at Thalanaar.",
+          "request": "You carry something that smells of the Galak camps, $N.",
+          "offer": "Grakhoof's braid! The Bloodmane led every raid the Galak sent across our border. Without him the warband will tear itself apart over who leads it next.$B$BThalanaar owes you a debt, $N."
+        },
+        "H": {
+          "ender_key": "longhorn",
+          "title": "The Bloodmane's Braid",
+          "details": "This thick braid of mane hair is knotted with bone beads and the teeth of slain Kolkar. The Galak cut a braid like this from a warlord only when he has fallen in battle.$B$BCliffwatcher Longhorn keeps watch over the Galak from Freewind Post. He will want proof that Grakhoof the Bloodmane is dead.",
+          "objectives": "Bring Grakhoof's Warbraid to Cliffwatcher Longhorn at Freewind Post.",
+          "request": "I can smell the Galak camps on you, $N.",
+          "offer": "The Bloodmane's own braid. From the mesas I have watched that one lead his warriors down on our caravans more times than I can count.$B$BWith Grakhoof gone the Galak will fight each other for his place, and leave our roads alone for a while. Well done, $N."
+        }
+      },
+      "green": {
+        "base": 6722,
+        "name": "Bloodmane Bracers",
+        "ilvl": 31,
+        "req": 26,
+        "stats": {
+          "str": 3,
+          "sta": 5
+        },
+        "chance": 60
+      },
+      "blue": {
+        "base": 13087,
+        "name": "Grakhoof's Trophy Cord",
+        "ilvl": 31,
+        "req": 26,
+        "stats": {
+          "str": 4,
+          "agi": 4,
+          "sta": 5
+        },
+        "chance": 10
+      },
+      "points": [
+        [
+          -4518.94,
+          -1189.15,
+          -57.76,
+          4.688
+        ],
+        [
+          -4677.09,
+          -1249.26,
+          -51.22,
+          0.096
+        ],
+        [
+          -5006.1,
+          -2376.11,
+          -57.24,
+          0.738
+        ],
+        [
+          -4917.63,
+          -2266.17,
+          -69.98,
+          4.288
+        ]
+      ],
+      "area": "Camp E'thok, Splithoof Crag",
+      "size": 1.15
+    },
+    {
+      "key": "kreeshala",
+      "source": 4104,
+      "name": "Kreeshala the Windmother",
+      "subname": "",
+      "level": 31,
+      "display": 967,
+      "respawn": 14400,
+      "shape": "camp",
+      "trophy": {
+        "name": "Windmother's Crest Feather",
+        "display": 19528,
+        "description": "The feather hums with trapped wind."
+      },
+      "quests": {
+        "A": {
+          "ender_key": "ysaria",
+          "title": "The Windmother's Feather",
+          "details": "This long blue feather hums faintly, as if the wind were caught inside it. It belonged to Kreeshala, the harpy matriarch who called the storms over the Screeching Canyon.$B$BSentinel Ysaria Duskleaf at Thalanaar watches the upper Needles for the Sentinels. Take the feather to her.",
+          "objectives": "Bring the Windmother's Crest Feather to Sentinel Ysaria Duskleaf at Thalanaar.",
+          "request": "That feather is still humming, $N. What have you brought me?",
+          "offer": "The Windmother's crest. Our scouts would not go near the Screeching Canyon while she was calling the winds there.$B$BI will send word to Darnassus. Elune guide you, $N."
+        },
+        "H": {
+          "ender_key": "hagar",
+          "title": "The Windmother's Feather",
+          "details": "This long blue feather hums faintly, as if the wind were caught inside it. It belonged to Kreeshala, the harpy matriarch who called the storms over the Screeching Canyon.$B$BHagar Lightninghoof at Freewind Post will want to hear that the Windmother has fallen.",
+          "objectives": "Bring the Windmother's Crest Feather to Hagar Lightninghoof at Freewind Post.",
+          "request": "The wind has been quieter today, $N. Is that your doing?",
+          "offer": "Kreeshala's crest feather! Her storms have driven our wind riders off the canyon for many moons.$B$BThe Earth Mother sends us the wind, not the harpies. Take this, $N, and my thanks."
+        }
+      },
+      "green": {
+        "base": 7106,
+        "name": "Windcaller Gloves",
+        "ilvl": 33,
+        "req": 28,
+        "stats": {
+          "int": 6,
+          "spi": 5
+        },
+        "chance": 60
+      },
+      "blue": {
+        "base": 2043,
+        "name": "Band of the Screeching Wind",
+        "ilvl": 33,
+        "req": 28,
+        "stats": {
+          "int": 4,
+          "spi": 4,
+          "sta": 5
+        },
+        "chance": 10
+      },
+      "points": [
+        [
+          -5498.9,
+          -1628.65,
+          26.92,
+          4.629
+        ],
+        [
+          -5356.59,
+          -1638.98,
+          -54.78,
+          4.494
+        ],
+        [
+          -5615.5,
+          -1584.23,
+          12.49,
+          3.573
+        ],
+        [
+          -5440.37,
+          -1685.69,
+          -38.41,
+          1.645
+        ]
+      ],
+      "area": "The Screeching Canyon",
+      "size": 1.15
+    },
+    {
+      "key": "sunpelt",
+      "source": 4124,
+      "name": "Sunpelt the Stalker",
+      "subname": "",
+      "level": 29,
+      "display": 1933,
+      "respawn": 18000,
+      "shape": "roaming",
+      "trophy": {
+        "name": "Sunpelt's Fang",
+        "display": 7186,
+        "description": "A long golden fang, still sharp."
+      },
+      "quests": {
+        "A": {
+          "ender_key": "rendow",
+          "title": "The Golden Stalker",
+          "details": "This long golden fang came from Sunpelt, the great cougar that stalks the whole length of the Needles. Hunters have talked about the golden cat for years, but few have seen it, and fewer have lived to tell of it.$B$BRendow buys cougar pelts at Thalanaar. She will want to see this.",
+          "objectives": "Bring Sunpelt's Fang to Rendow at Thalanaar.",
+          "request": "Is that what I think it is, $N?",
+          "offer": "Sunpelt's fang! I have bought a hundred cougar pelts from hunters who swore they saw the golden cat. Not one of them brought me proof.$B$BYou are a better hunter than all of them, $N."
+        },
+        "H": {
+          "ender_key": "elu",
+          "title": "The Golden Stalker",
+          "details": "This long golden fang came from Sunpelt, the great cougar that stalks the whole length of the Needles. Hunters have talked about the golden cat for years, but few have seen it, and fewer have lived to tell of it.$B$BElu feeds the wind riders at Freewind Post and knows every cougar in the Needles. He will want to see this.",
+          "objectives": "Bring Sunpelt's Fang to Elu at Freewind Post.",
+          "request": "The wind riders are restless, $N. They smell something on you.",
+          "offer": "Sunpelt! The wind riders would not fly the canyons when the golden cat was hunting below them.$B$BYou have done what many hunters could not, $N. Take this."
+        }
+      },
+      "green": {
+        "base": 14579,
+        "name": "Sunpelt Treads",
+        "ilvl": 31,
+        "req": 26,
+        "stats": {
+          "agi": 5,
+          "sta": 6
+        },
+        "chance": 60
+      },
+      "blue": {
+        "base": 6901,
+        "name": "Cloak of the Golden Stalker",
+        "ilvl": 31,
+        "req": 26,
+        "stats": {
+          "agi": 6,
+          "sta": 8
+        },
+        "armor": 24,
+        "chance": 10
+      },
+      "path": [
+        [
+          -5262.67,
+          -2675.38,
+          -42.42
+        ],
+        [
+          -5343.92,
+          -2815.69,
+          -51.92
+        ],
+        [
+          -5462.52,
+          -3020.73,
+          -47.79
+        ],
+        [
+          -5489.41,
+          -3029.92,
+          -46.39
+        ],
+        [
+          -5388.39,
+          -3059.14,
+          -26.96
+        ],
+        [
+          -5325.56,
+          -3088.03,
+          -49.04
+        ],
+        [
+          -5332.68,
+          -3141.96,
+          -41.66
+        ],
+        [
+          -5355.03,
+          -3250.66,
+          -44.44
+        ],
+        [
+          -5388.68,
+          -3247.72,
+          -37.37
+        ],
+        [
+          -5418.58,
+          -3252.31,
+          -34.06
+        ],
+        [
+          -5597.98,
+          -3284.3,
+          -40.29
+        ],
+        [
+          -5722.22,
+          -3405.77,
+          -43.74
+        ],
+        [
+          -5793.41,
+          -3367.74,
+          -45.62
+        ],
+        [
+          -5767.77,
+          -3288.08,
+          -26.74
+        ],
+        [
+          -5721.71,
+          -3232.89,
+          -41.15
+        ],
+        [
+          -5729.76,
+          -3145.24,
+          -35.58
+        ],
+        [
+          -5691.02,
+          -3056.86,
+          -45.85
+        ],
+        [
+          -5590.43,
+          -2978.51,
+          -45.42
+        ],
+        [
+          -5603.38,
+          -2575.9,
+          -53.81
+        ],
+        [
+          -5525.23,
+          -2359.53,
+          -49.28
+        ],
+        [
+          -5447.08,
+          -2143.17,
+          -56.11
+        ],
+        [
+          -5341.63,
+          -2036.46,
+          -60.68
+        ],
+        [
+          -5367.37,
+          -2028.78,
+          -59.62
+        ],
+        [
+          -5554.26,
+          -1931.93,
+          -59.47
+        ],
+        [
+          -5355.17,
+          -1797.76,
+          -51.2
+        ],
+        [
+          -5223.6,
+          -1662.88,
+          -52.36
+        ],
+        [
+          -5222.18,
+          -1523.25,
+          -51.48
+        ],
+        [
+          -5194.71,
+          -1379.88,
+          -52.36
+        ],
+        [
+          -5116.86,
+          -1315.64,
+          -49.89
+        ],
+        [
+          -4997.68,
+          -1134.89,
+          -50.84
+        ],
+        [
+          -4922.49,
+          -1099.28,
+          -51.98
+        ],
+        [
+          -4749.74,
+          -1053.13,
+          -56.99
+        ],
+        [
+          -4446.6,
+          -924.2,
+          -55.73
+        ],
+        [
+          -4222.91,
+          -910.4,
+          -49.46
+        ],
+        [
+          -4358.08,
+          -969.63,
+          -53.82
+        ],
+        [
+          -4454.72,
+          -1126.7,
+          -49.5
+        ],
+        [
+          -4540.05,
+          -1090.7,
+          -48.81
+        ],
+        [
+          -4746.94,
+          -1083.62,
+          -52.3
+        ],
+        [
+          -5044.18,
+          -1396.97,
+          -50.19
+        ],
+        [
+          -5081.17,
+          -1417.08,
+          -51.94
+        ],
+        [
+          -4839.8,
+          -1534.3,
+          -47.64
+        ],
+        [
+          -4800.04,
+          -1571.32,
+          -50.48
+        ],
+        [
+          -4839.8,
+          -1534.3,
+          -47.64
+        ],
+        [
+          -5081.17,
+          -1417.08,
+          -51.94
+        ],
+        [
+          -5044.18,
+          -1396.97,
+          -50.19
+        ],
+        [
+          -4746.94,
+          -1083.62,
+          -52.3
+        ],
+        [
+          -4540.05,
+          -1090.7,
+          -48.81
+        ],
+        [
+          -4454.72,
+          -1126.7,
+          -49.5
+        ],
+        [
+          -4358.08,
+          -969.63,
+          -53.82
+        ],
+        [
+          -4222.91,
+          -910.4,
+          -49.46
+        ],
+        [
+          -4446.6,
+          -924.2,
+          -55.73
+        ],
+        [
+          -4749.74,
+          -1053.13,
+          -56.99
+        ],
+        [
+          -4922.49,
+          -1099.28,
+          -51.98
+        ],
+        [
+          -4997.68,
+          -1134.89,
+          -50.84
+        ],
+        [
+          -5116.86,
+          -1315.64,
+          -49.89
+        ],
+        [
+          -5194.71,
+          -1379.88,
+          -52.36
+        ],
+        [
+          -5222.18,
+          -1523.25,
+          -51.48
+        ],
+        [
+          -5223.6,
+          -1662.88,
+          -52.36
+        ],
+        [
+          -5355.17,
+          -1797.76,
+          -51.2
+        ],
+        [
+          -5554.26,
+          -1931.93,
+          -59.47
+        ],
+        [
+          -5367.37,
+          -2028.78,
+          -59.62
+        ],
+        [
+          -5341.63,
+          -2036.46,
+          -60.68
+        ],
+        [
+          -5447.08,
+          -2143.17,
+          -56.11
+        ],
+        [
+          -5525.23,
+          -2359.53,
+          -49.28
+        ],
+        [
+          -5603.38,
+          -2575.9,
+          -53.81
+        ],
+        [
+          -5590.43,
+          -2978.51,
+          -45.42
+        ],
+        [
+          -5691.02,
+          -3056.86,
+          -45.85
+        ],
+        [
+          -5729.76,
+          -3145.24,
+          -35.58
+        ],
+        [
+          -5721.71,
+          -3232.89,
+          -41.15
+        ],
+        [
+          -5767.77,
+          -3288.08,
+          -26.74
+        ],
+        [
+          -5793.41,
+          -3367.74,
+          -45.62
+        ],
+        [
+          -5722.22,
+          -3405.77,
+          -43.74
+        ],
+        [
+          -5597.98,
+          -3284.3,
+          -40.29
+        ],
+        [
+          -5418.58,
+          -3252.31,
+          -34.06
+        ],
+        [
+          -5388.68,
+          -3247.72,
+          -37.37
+        ],
+        [
+          -5355.03,
+          -3250.66,
+          -44.44
+        ],
+        [
+          -5332.68,
+          -3141.96,
+          -41.66
+        ],
+        [
+          -5325.56,
+          -3088.03,
+          -49.04
+        ],
+        [
+          -5388.39,
+          -3059.14,
+          -26.96
+        ],
+        [
+          -5489.41,
+          -3029.92,
+          -46.39
+        ],
+        [
+          -5462.52,
+          -3020.73,
+          -47.79
+        ],
+        [
+          -5343.92,
+          -2815.69,
+          -51.92
+        ]
+      ],
+      "long_legs": [
+        [
+          17,
+          403
+        ],
+        [
+          31,
+          329
+        ],
+        [
+          37,
+          432
+        ],
+        [
+          39,
+          268
+        ]
+      ],
+      "area": "Roams the length of the Needles",
+      "size": 1.15
+    }
+  ],
+  "stock": [
+    4132,
+    5933,
+    5934,
+    5935,
+    5937,
+    14426,
+    14427
+  ],
+  "stock_areas": {
+    "4132": "The Rustmaul Dig Site",
+    "5933": "Thousand Needles",
+    "5934": "Highperch",
+    "5935": "The Shimmering Flats",
+    "5937": "The Shimmering Flats",
+    "14426": "Darkcloud Pinnacle",
+    "14427": "Windbreak Canyon"
+  }
+}

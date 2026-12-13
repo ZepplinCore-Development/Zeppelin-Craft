@@ -257,6 +257,9 @@ AtlasLoot_DewDropDown = {
 	[9] = {
 		{ AL["World Events"], "WORLDEVENTMENU", "Table" },
 	},
+	[10] = {
+		{ "Rare Spawns", "RAREMENU", "Table" },
+	},
 };
 
 --This table defines all the subtables needed for the full menu

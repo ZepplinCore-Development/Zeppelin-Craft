@@ -1,0 +1,19 @@
+{
+  "$schema": "../../schemas/zpak.schema.json",
+  "name": "zep-rares",
+  "version": "0.1.0",
+  "description": "ACF-244 generated rare spawns per classic zone: rare templates, pooled/roaming spawns, quest-starter drops, unique gear, stock rare-elite demotions",
+  "author": "Zeppelin Team",
+  "type": "native",
+  "contents": {
+    "sql": [
+      "sql/*.sql"
+    ],
+    "dbc": [
+      "dbc/*.sql"
+    ]
+  },
+  "enabled": true,
+  "priority": 520,
+  "feature_id": "ACF-244"
+}

@@ -1,0 +1,240 @@
+"""zep world rare - ACF-244 Rare Spawn Generator (scan / plan / build per classic zone)."""
+import json
+
+import click
+
+from lib import rare as rl
+
+
+@click.group()
+def rare():
+    """ACF-244 generated rare spawns: about 10 rares per classic zone (stock rares count).
+
+    \b
+    Flow per zone:
+      zep world rare scan  --zone 400 --map 1           mob types, spawn shape, stock rares
+      zep world rare plan  "Thousand Needles" --init --zone 400 --map 1 --slot 0 \\
+                           --pick camp:4095,4097,4099 --pick roaming:4124
+      (edit zpaks/zep-rares/plans/<zone>.json: names, text, loot, hubs)
+      zep world rare build "Thousand Needles"           -> zpaks/zep-rares/sql/zz_[F-244]_rares_<zone>.sql
+      zep world sql changed                             apply; new items need PATCH-Z + worldserver restart
+
+    \b
+    Rules / traps:
+      - A rare = a copy of its source template (SAI, spells, equipment, loot, quest items) at rank 4
+        with named_solo_fight multipliers; KillCredit1 = source, so it counts for the source's kill quests.
+      - Stock rare elites (rank 2) in the zone are demoted to rank 4 by the same file.
+      - Camp rare = a pool of spawn spots of its source mobs (one active); roaming rare = one spawn on
+        an out-and-back patrol through the source's own spawn spots (navmesh ground, legs <= 260 yd).
+      - Quest starters: one item per side, team-gated by `conditions` (type 6), each starting that side's
+        deliver quest to its hub. AC stops a starter dropping once its quest was taken or done.
+      - IDs per zone slot: entries 9440000+100*slot, guids 24400000+100*slot, pools/quests 244000+20*slot,
+        items items_first..+39 (Item Reservations CSV row 85600-87599).
+    """
+
+
+@rare.command('scan')
+@click.option('--zone', type=int, required=True, help='AreaTable zone id (Thousand Needles = 400)')
+@click.option('--map', 'map_id', type=int, required=True)
+def rare_scan(zone, map_id):
+    """List the zone's mob types (rare candidates) and its stock rares."""
+    mobs, stock = rl.scan(zone, map_id)
+    click.echo(f"{'entry':>7}  {'name':28} {'lvl':6} {'n':>3}  {'shape':8} {'clusters':18} {'rad':>5}  area")
+    for m in mobs:
+        if m['rank'] != 0 or m['n'] < 3:
+            continue
+        cl = ','.join(str(len(c)) for c in m['clusters'][:5])
+        click.echo(f"{m['entry']:>7}  {m['name'][:28]:28} {m['minlevel']}-{m['maxlevel']:<3} {m['n']:>3}  "
+                   f"{m['shape']:8} {cl:18} {m['radius']:>5}  {m['area']}")
+    click.echo('\nStock rares (rank 2 = rare elite, demoted to rank 4 by build):')
+    for m in stock:
+        click.echo(f"{m['entry']:>7}  {m['name'][:28]:28} rank {m['rank']}  health {m['health']} damage {m['damage']}  "
+                   f"{m['area']}")
+
+
+@rare.command('plan')
+@click.argument('zone_name')
+@click.option('--init', is_flag=True, help='seed a new plan from the scan (refuses to overwrite)')
+@click.option('--zone', type=int)
+@click.option('--map', 'map_id', type=int)
+@click.option('--slot', type=int, help='zone slot: picks the ID block (Thousand Needles = 0)')
+@click.option('--pick', multiple=True, help='shape:entry[,entry...]  first entry = template source; the rest add spawn spots')
+@click.option('--restyle', is_flag=True, help='fill null `display` fields with a zone-unique skin (and size 1.15)')
+def rare_plan(zone_name, init, zone, map_id, slot, pick, restyle):
+    """Show a zone plan, seed one with --init, or fill its rares' looks with --restyle.
+
+    \b
+    Look rules: `display` = a stock display of the source's model whose skin no creature in the
+    zone wears (null = auto-pick; set it by hand to override). `size` = in-game size relative to
+    the source mob (default 1.15); DisplayScale is derived so a display's own DBC scale cancels.
+    """
+    p = rl.plan_path(zone_name)
+    if restyle:
+        plan = json.loads(p.read_text())
+        for key, did in rl.restyle(plan):
+            click.echo(f"{key}: display {did if did else 'none free - keeps the source look'}")
+        p.write_text(json.dumps(plan, indent=2) + '\n')
+        return
+    if init:
+        if p.exists():
+            raise click.ClickException(f'{p} exists - edit it')
+        picks = [(x.split(':')[0], [int(v) for v in x.split(':')[1].split(',')]) for x in pick]
+        plan = rl.plan_init(zone, map_id, zone_name, slot, picks)
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(json.dumps(plan, indent=2) + '\n')
+        click.echo(f'wrote {p} - fill the TODO fields, hubs and world_map_area')
+        return
+    plan = json.loads(p.read_text())
+    for i, r in enumerate(plan['rares']):
+        I = rl.ids(plan, i)
+        spots = len(r.get('points', [])) or f"{len(r.get('path', []))}-point patrol"
+        click.echo(f"{I['entry']}  {r['name']} (lvl {r['level']}, {r['shape']}, {spots}) from {r['source']}; "
+                   f"quests {I['quest']['A']}/{I['quest']['H']}, items {I['trophy']['A']}-{I['blue']}")
+
+
+@rare.command('build')
+@click.argument('zone_name')
+def rare_build(zone_name):
+    """Write the zone's SQL from its plan (then `zep world sql changed`)."""
+    import re
+    plan = json.loads(rl.plan_path(zone_name).read_text())
+    todo = re.findall(r'"([^"]+)": "TODO"', json.dumps(plan))
+    if todo:
+        raise click.ClickException(f'plan has TODO fields: {sorted(set(todo))}')
+    out = rl.sql_path(plan)
+    out.write_text(rl.build(plan))
+    click.echo(f'wrote {out}')
+
+
+def _plan_rares(zone_name, keys):
+    plan = json.loads(rl.plan_path(zone_name).read_text())
+    idx = [i for i, r in enumerate(plan['rares']) if not keys or r['key'] in keys]
+    if keys and len(idx) != len(set(keys)):
+        raise click.ClickException(f"unknown rare key; plan has {[r['key'] for r in plan['rares']]}")
+    return plan, idx
+
+
+@rare.command('render')
+@click.argument('zone_name')
+@click.argument('keys', nargs=-1)
+def rare_render_cmd(zone_name, keys):
+    """Draw Discord cards (model-viewer render + drops + both quest logs) to quest-renders/rares/.
+
+    \b
+    The model is drawn as it ships: OUR DBC's model for the display (HD packs repoint displays),
+    the viewer's mesh pick or the catalog's current option, the display's skins mapped by name,
+    and the creature's own creature_equip_template weapons. Needs the viewer (nginx) and
+    headless Chromium (ZEP_CHROME); ~20 s per rare. Read the PNG before posting it.
+    """
+    from lib import rare_render as rr
+    plan, idx = _plan_rares(zone_name, keys)
+    for i in idx:
+        click.echo(rr.card(plan, i, log=click.echo))
+
+
+@rare.command('post')
+@click.argument('zone_name')
+@click.argument('keys', nargs=-1, required=True)
+@click.option('--dry-run', is_flag=True)
+@click.option('--channel', help='channel name or id (default ~/.config/zep/discord_quests.channel)')
+@click.option('--now', is_flag=True, help='send immediately instead of queueing (takes no queue day)')
+def rare_post_cmd(zone_name, keys, dry_run, channel, now):
+    """Queue rares for the daily 08:00 AWST Discord release (`zep world post`), or --now send them
+    at once - only after their ACF-219 test. Re-renders a card whose plan changed.
+    """
+    from lib import post_queue as pq
+    from lib import rare_render as rr
+    plan, idx = _plan_rares(zone_name, keys)
+    if dry_run:
+        for i in idx:
+            rr.post(plan, i, dry_run=True, channel=channel, log=click.echo)
+        return
+    try:
+        items = [pq.rare_item(zone_name, plan['rares'][i]['key']) for i in idx]
+        if now:
+            for it in items:
+                pq.post_now(it, channel=channel, log=click.echo)
+        else:
+            pq.add(items)
+            ids = {it['id'] for it in items}
+            for it in pq.load()['items']:
+                if it['id'] in ids:
+                    click.echo(f"{it['embed']['title']}: queued for {it['date']} 08:00 AWST")
+    except (RuntimeError, ValueError) as e:
+        raise click.ClickException(str(e))
+
+
+@rare.command('test')
+@click.argument('zone_name')
+@click.argument('key')
+@click.option('--side', type=click.Choice(['A', 'H']), required=True)
+@click.option('--char', required=True, help='ZEPPKT character of that side (zep world char test-setup NAME -a ZEPPKT)')
+@click.option('--minutes', default=30, help='budget for finding the rare')
+@click.option('--instance', type=int, help='own agent-wow instance n (account ZEPRARE<n>, port 8170+n); '
+              'with it --char is (re)built fresh at the rare')
+@click.option('--ready', is_flag=True, help='with --instance: the character is already built (test-all does it)')
+def rare_test_cmd(zone_name, key, side, char, minutes, instance, ready):
+    """ACF-219 Track A test of one rare: find -> kill -> loot -> item quest -> turn in.
+
+    \b
+    Uses the agent-wow session on AGENT_WOW_RPC_PORT (default 8086, account ZEPPKT) and starts it
+    for --char if it is not running. A rare dies once per run (respawn 3-5 h; the bot is not a GM),
+    so test each rare on one side and alternate the sides across the zone's rares. The turn-in step
+    moves the character to the hub offline (Freewind Post is up a lift the navmesh cannot ride).
+    \b
+    Example (level 34 warriors placed at the zone):
+      zep world char test-setup Rarehorde -r tauren -c warrior -l 34 -a ZEPPKT --pos "-4519 -1189"
+      zep world rare test "Thousand Needles" grakhoof --side H --char Rarehorde
+    """
+    from lib import rare_test as rt
+    plan, idx = _plan_rares(zone_name, [key])
+    if instance:
+        acct = rt.ensure_instance(instance, log=click.echo)
+        if not ready:
+            rt.setup_char(plan, idx[0], side, char, acct, log=click.echo)
+    try:
+        ok = rt.run(plan, idx[0], side, char, log=click.echo, minutes=minutes)
+    finally:
+        rt.session_down(char)   # a bot left playing keeps the character online: the next setup refuses
+    raise SystemExit(0 if ok else 1)
+
+
+@rare.command('test-all')
+@click.argument('zone_name')
+@click.argument('keys', nargs=-1)
+@click.option('--minutes', default=30, help='budget for finding each rare')
+def rare_test_all(zone_name, keys, minutes):
+    """Test every rare of a zone IN PARALLEL: one bot per rare on its own instance, sides alternating.
+
+    \b
+    Rare n -> account ZEPRARE<n+1>, port 8171+n, character Rt<Key>, side H for even n, A for odd n
+    (a rare dies once per run, so each rare is tested on one side). Logs: logs/f244_test_<key>.log.
+    Prints each rare's step lines on completion and exits non-zero if any failed.
+    """
+    import subprocess
+    import sys as _sys
+    from pathlib import Path
+    plan, idx = _plan_rares(zone_name, keys)
+    logs = Path(rl.CRAFT).parent / 'logs' if hasattr(rl, 'CRAFT') else Path('/workspace/project/logs')
+    from lib import rare_test as rt
+    procs, jobs = [], []
+    for n, i in enumerate(idx):        # accounts + characters one at a time: parallel test-setup collides
+        r = plan['rares'][i]
+        side = 'H' if n % 2 == 0 else 'A'
+        char = 'Rt' + ''.join(ch for ch in r['key'].title() if ch.isalpha())[:10]
+        acct = rt.ensure_instance(i + 1, log=click.echo)
+        rt.setup_char(plan, i, side, char, acct, log=click.echo)
+        jobs.append((n, i, r, side, char))
+    for n, i, r, side, char in jobs:
+        log = logs / f"f244_test_{r['key']}.log"
+        cmd = [_sys.executable, '-u', '-m', 'cli.zep', 'world', 'rare', 'test', zone_name, r['key'], '--side', side,
+               '--char', char, '--instance', str(i + 1), '--ready', '--minutes', str(minutes)]
+        procs.append((r, side, char, log, subprocess.Popen(cmd, stdout=log.open('w'), stderr=subprocess.STDOUT)))
+        click.echo(f"{r['name']}: side {side}, {char} on ZEPRARE{i + 1}, log {log}")
+    bad = 0
+    for r, side, char, log, p in procs:
+        p.wait()
+        bad += p.returncode != 0
+        click.echo(f"\n== {r['name']} ({side}) exit {p.returncode}")
+        click.echo(''.join(l for l in log.read_text().splitlines(True) if l.startswith(('[PASS', '[FAIL', 'RESULT'))))
+    raise SystemExit(1 if bad else 0)

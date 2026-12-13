@@ -3,5 +3,6 @@
     <Script file="PvPMenus.lua"/>
     <Script file="SetMenus.lua"/>
     <Script file="WorldEventMenus.lua"/>
+    <Script file="RareMenus.lua"/>
     <Script file="RepMenus.lua"/>
 </Ui>

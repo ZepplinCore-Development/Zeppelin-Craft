@@ -72,15 +72,18 @@ def quest_render(ids, changed, out):
 @click.option('--mark-posted', is_flag=True, help='record the quests as posted WITHOUT sending (ported Blizzard / test quests)')
 @click.option('--yes', is_flag=True, help='allow posting more than 5 quests in one go')
 @click.option('--channel', default=None, help='channel name or id when posting as the chat bot (default: ~/.config/zep/discord_quests.channel)')
-def quest_post(ids, new, dry_run, mark_posted, yes, channel):
-    """Post new quests to the server Discord (channel webhook): one message per quest with the
-    heading "New quest in <zone>", the quest log panel and the world map with POI areas in one image.
-    Re-renders first if the quest changed since its last render, so `post ID` alone is enough.
+@click.option('--now', is_flag=True, help='send immediately instead of queueing (takes no queue day)')
+def quest_post(ids, new, dry_run, mark_posted, yes, channel, now):
+    """Queue new quests for the daily 08:00 AWST Discord release (`zep world post`), or --now send
+    them at once: one message per quest with the heading "New quest in <zone>", the quest log panel
+    and the world map with POI areas in one image. Re-renders first if the quest changed since its
+    last render, so `post ID` alone is enough. Queue only quests that passed their ACF-219 test.
 
     \b
     Examples:
       zep world quest post --new --dry-run
-      zep world quest post 91237 91238
+      zep world quest post 91237 91238          (queued: one a day)
+      zep world quest post 91237 --now          (sent immediately)
 
     \b
     Setup (once), either:
@@ -93,7 +96,11 @@ def quest_post(ids, new, dry_run, mark_posted, yes, channel):
     A quest is "posted" for the render hash it was posted with; edit the quest and --new offers it again.
     Ported retail quests (Gilneas 14xxx/24xxx, Kezan) render too: --mark-posted them so --new skips them.
     """
-    todo = list(ids) or (qr.unposted() if new else None)
+    from lib import post_queue as pq
+    queued = {int(r) for r in pq.pending_ids('quest')}
+    from lib import rare as rl              # rare trophy quests ride on the rare's card (ACF-244)
+    rare_q = range(rl.QUEST_BASE, rl.QUEST_BASE + 1000)
+    todo = list(ids) or ([q for q in qr.unposted() if q not in queued and q not in rare_q] if new else None)
     if todo is None:
         raise click.UsageError('give quest IDS or --new')
     if not todo:
@@ -103,14 +110,24 @@ def quest_post(ids, new, dry_run, mark_posted, yes, channel):
         qr.mark_posted(todo)
         click.echo(f'{len(todo)} marked posted (nothing sent)')
         return
-    if len(todo) > 5 and not dry_run and not yes:
-        raise click.UsageError(f'{len(todo)} quests: check with --dry-run, then add --yes (or --mark-posted the ones to skip)')
+    if dry_run:
+        qr.post(todo, echo=click.echo, dry_run=True, channel=channel)
+        click.echo('(--now sends these immediately; without it they join the daily queue)')
+        return
     try:
-        done = qr.post(todo, echo=click.echo, dry_run=dry_run, channel=channel)
-    except RuntimeError as e:
+        if now:
+            if len(todo) > 5 and not yes:
+                raise click.UsageError(f'{len(todo)} quests now: check with --dry-run, then add --yes')
+            for q in todo:
+                pq.post_now(pq.quest_item(q), channel=channel, log=click.echo)
+            click.echo(f'{len(todo)} posted now')
+        else:
+            pq.add([pq.quest_item(q) for q in todo])
+            for it in pq.load()['items']:
+                if it['kind'] == 'quest' and int(it['ref']) in todo:
+                    click.echo(f"{it['ref']}: queued for {it['date']} 08:00 AWST")
+    except (RuntimeError, ValueError) as e:
         raise click.ClickException(str(e))
-    if not dry_run:
-        click.echo(f'{len(done)} posted')
 
 
 @quest.command('loremaster')

@@ -1180,6 +1180,15 @@ def run(addon_base_dir: Path, dry_run: bool = False,
     # Disconnect database
     db.disconnect()
 
+    # ACF-244 Rare Spawns menu + per-zone pages (own files, from zpaks/zep-rares/plans)
+    try:
+        from .rares import generate as generate_rares
+        total_count += 1
+        if generate_rares(addon_base_dir, dry_run=dry_run, log=logger.info) >= 0:
+            success_count += 1
+    except Exception as e:  # never let the rares pages break the stock sections
+        logger.error(f"ACF-244 Rare Spawns pages failed: {e}")
+
     # Summary
     fail_count = total_count - success_count
     logger.info("=" * 60)
