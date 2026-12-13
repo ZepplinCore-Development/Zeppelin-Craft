@@ -1,0 +1,44 @@
+From 20cfc0d2bbd719671f86c04a103aa641ca22cad8 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Sun, 13 Dec 2026 12:10:22 +0000
+Subject: [PATCH] fix: still portraits only in world - glue backdrops (login,
+ char select/create) call SetCamera(0) and froze after 500 ms (ACI-490)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ Engine/Source/Frame/CSimpleModel.cpp | 5 ++++-
+ 1 file changed, 4 insertions(+), 1 deletion(-)
+
+diff --git a/Engine/Source/Frame/CSimpleModel.cpp b/Engine/Source/Frame/CSimpleModel.cpp
+index fa061606..30e5ed47 100644
+--- a/Engine/Source/Frame/CSimpleModel.cpp
++++ b/Engine/Source/Frame/CSimpleModel.cpp
+@@ -34,6 +34,7 @@
+ #include "Engine/Source/Tempest/CMath.h"
+ #include "Engine/Source/Tempest/CRect.h"
+ #include "Engine/Source/lua-5.1/src/lauxlib.h"
++#include "WoW/Source/Ui/GameUI.h" // Zeppelin I-490: still portraits only in world
+ 
+ // STATIC: 0x00B2CB0C
+ const char* CSimpleModel::s_objectTypeName = "Model";
+@@ -123,6 +124,8 @@ static std::unordered_map<const CSimpleModel*, ZepCameraZoom> s_zepCameraZoom;
+ // change in Stand variation 0, so the Stand blend settles, then stops advancing its scene time: the camera is fixed in model space and
+ // a busy Stand (wolves, spiders) swung the head in and out of the frame. CVar portraitStill (1 = on, the default).
+ // The character frame and the dressing room never call SetCamera and keep animating.
++// Only in world: every glue backdrop (AccountLogin, CharacterSelect, CharacterCreate, RealmWizard, GlueParent's
++// SetBackground) also calls SetCamera(0), and froze 500 ms after it loaded when this ran out of world.
+ struct ZepPortraitSettle {
+     const CM2Model* model;
+     int64_t elapsedMs;
+@@ -140,7 +143,7 @@ void ZepRegisterPortraitCVars() {
+ 
+ // Milliseconds of scene time this frame may advance: 0 once a still portrait has settled.
+ static int64_t ZepPortraitAdvance(CSimpleModel* frame, int64_t ms) {
+-    const bool still = s_zepPortraitStill && s_zepPortraitStill->m_intValue != 0 && (frame->m_flags & 0x40000000u);
++    const bool still = CGGameUI::s_inWorld && s_zepPortraitStill && s_zepPortraitStill->m_intValue != 0 && (frame->m_flags & 0x40000000u);
+ 
+     if (!still || !frame->m_model || !frame->m_model->IsLoaded(0, 0) || frame->m_pendingCameraIndex != 0xFFFFFFFF) {
+         s_zepPortraitSettle.erase(frame);
+-- 
+2.34.1
+
