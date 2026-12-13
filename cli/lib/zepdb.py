@@ -133,7 +133,9 @@ def category_path(cats: Dict[int, dict], cat_id: int) -> List[dict]:
 def _page(title: str, body: str, *, depth: int, og: Optional[Dict[str, str]] = None,
           canonical: Optional[str] = None) -> str:
     """Shared shell. depth = directory levels below /db/ (for relative links)."""
-    up = '../' * depth
+    # Absolute paths: nginx serves /db/?achievement=N as the page itself (internal
+    # rewrite), so relative URLs would resolve against /db/, not /db/achievement/.
+    up = SITE_PATH
     meta = []
     if og:
         meta.append(f'<meta property="og:site_name" content="{esc(SITE_NAME)}">')
@@ -154,7 +156,7 @@ def _page(title: str, body: str, *, depth: int, og: Optional[Dict[str, str]] = N
 <link rel="stylesheet" href="{up}static/zepdb.css">
 </head><body>
 <header class="top"><a class="brand" href="{up}">{esc(SITE_NAME)}</a>
-<nav><a href="{up}achievement/">Achievements</a><a href="{up}../talents/">Talents</a></nav>
+<nav><a href="{up}achievement/">Achievements</a><a href="/talents/">Talents</a></nav>
 <form class="search" action="{up}" method="get"><input name="q" placeholder="Search..." autocomplete="off"></form>
 </header>
 <main>
@@ -167,8 +169,8 @@ def _page(title: str, body: str, *, depth: int, og: Optional[Dict[str, str]] = N
 
 
 def _ach_link(a: dict, up: str = '') -> str:
-    return (f'<a class="ach" href="{up}{a["id"]}.html">'
-            f'<img class="ico s" src="{up}../icons/{esc(a["icon"])}.png" alt="">'
+    return (f'<a class="ach" href="{SITE_PATH}achievement/{a["id"]}.html">'
+            f'<img class="ico s" src="{SITE_PATH}icons/{esc(a["icon"])}.png" alt="">'
             f'{esc(a["name_enus"])}</a>')
 
 
@@ -198,7 +200,7 @@ def achievement_page(a: dict, achs: Dict[int, dict], cats: Dict[int, dict]) -> s
     desc = _clean_text(a['desc_enus'])
     reward = _clean_text(a['reward_enus'])
     path = category_path(cats, a['category'])
-    crumbs = ' / '.join(f'<a href="index.html#c{c["id"]}">{esc(c["name_enus"])}</a>' for c in path)
+    crumbs = ' / '.join(f'<a href="{SITE_PATH}achievement/index.html#c{c["id"]}">{esc(c["name_enus"])}</a>' for c in path)
     faction = FACTIONS.get(a['faction'])
     tags = []
     if faction:
@@ -217,7 +219,7 @@ def achievement_page(a: dict, achs: Dict[int, dict], cats: Dict[int, dict]) -> s
 
     body = f"""<div class="crumbs">{crumbs}</div>
 <article class="card">
-<div class="head"><img class="ico l" src="../icons/{esc(a['icon'])}.png" alt="">
+<div class="head"><img class="ico l" src="{SITE_PATH}icons/{esc(a['icon'])}.png" alt="">
 <div><h1>{esc(name)}</h1>{''.join(tags)}<p class="desc">{_para(desc)}</p></div>{pts}</div>
 {f'<p class="reward">{_para(reward)}</p>' if reward else ''}
 {_criteria_html(a, achs)}
@@ -271,8 +273,8 @@ def landing_page() -> str:
 <p class="desc">Achievements, talents and more, generated from Zeppelin's own game data.</p>
 <div id="results"></div>
 <ul class="modules">
-<li><a href="achievement/">Achievements</a></li>
-<li><a href="../talents/">Talent calculator</a></li>
+<li><a href="{SITE_PATH}achievement/">Achievements</a></li>
+<li><a href="/talents/">Talent calculator</a></li>
 </ul>
 <script>window.ZEPDB_FALLBACK = {json.dumps(FALLBACK_SITE)};</script>"""
     return _page('Home', body, depth=0,
