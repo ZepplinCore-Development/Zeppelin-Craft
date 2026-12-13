@@ -1,7 +1,7 @@
-From cdd7b73e3ff779c73d2a61df40a6581da7e7b36d Mon Sep 17 00:00:00 2001
+From c61be56a4ef622c7a40b794c1afa5baa0dd3ecbc Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Sun, 13 Dec 2026 04:09:35 +0000
-Subject: [PATCH] Zeppelin: achievement_names override, link regex fix,
+Subject: [PATCH] Zeppelin: names override, link regex fix, daily post queue,
  Dockerfile (ACF-246)
 
 - discord.achievement_names: URL or file of id,name rows overriding the
@@ -9,22 +9,29 @@ Subject: [PATCH] Zeppelin: achievement_names override, link regex fix,
   bundled names on any error
 - Link regexes start at the link's own colour code; the old leading .+?
   swallowed an earlier link of another type in the same message
+- discord.post_queue_url / post_queue_channel: daily post queue (queue.json v1).
+  From post_time (tz) to midnight, every 5 min, posts the item dated today
+  unless a bot message with the same embed footer is in the last 50; no local
+  state, 404 = nothing queued, channel pinned in config
 - Dockerfile (JDK 11 build, JRE 11 alpine) with the nope01/wowchat-docker
   layout: /wowchat.conf mount and run.sh entrypoint
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01UHcJJRLNcXkuGDcY5xaM9d
 ---
- .dockerignore                                 |  3 +
- Dockerfile                                    | 17 +++++
- src/main/resources/wowchat.conf               |  5 ++
- src/main/scala/wowchat/WoWChat.scala          |  1 +
- src/main/scala/wowchat/common/Config.scala    |  5 +-
- .../wowchat/discord/MessageResolver.scala     | 28 ++++-----
- .../scala/wowchat/game/GameResources.scala    | 63 ++++++++++++++++---
- 7 files changed, 96 insertions(+), 26 deletions(-)
+ .dockerignore                                 |   3 +
+ Dockerfile                                    |  17 ++
+ src/main/resources/wowchat.conf               |  13 ++
+ src/main/scala/wowchat/WoWChat.scala          |   1 +
+ src/main/scala/wowchat/common/Config.scala    |   7 +-
+ src/main/scala/wowchat/discord/Discord.scala  |   3 +
+ .../wowchat/discord/MessageResolver.scala     |  28 ++--
+ .../scala/wowchat/discord/PostQueue.scala     | 156 ++++++++++++++++++
+ .../scala/wowchat/game/GameResources.scala    |  63 +++++--
+ 9 files changed, 265 insertions(+), 26 deletions(-)
  create mode 100644 .dockerignore
  create mode 100644 Dockerfile
+ create mode 100644 src/main/scala/wowchat/discord/PostQueue.scala
 
 diff --git a/.dockerignore b/.dockerignore
 new file mode 100644
@@ -59,10 +66,10 @@ index 0000000..2e49956
 +COPY src/main/resources/logback.xml src/main/resources/run.sh src/main/resources/wowchat.conf /
 +ENTRYPOINT ["bash", "run.sh"]
 diff --git a/src/main/resources/wowchat.conf b/src/main/resources/wowchat.conf
-index 60bf2ff..627a74a 100644
+index 60bf2ff..ab59ac9 100644
 --- a/src/main/resources/wowchat.conf
 +++ b/src/main/resources/wowchat.conf
-@@ -33,6 +33,11 @@ discord {
+@@ -33,6 +33,19 @@ discord {
    #  Cataclysm - http://cata-twinhead.twinstar.cz
    #  MoP       - http://mop-shoot.tauri.hu
    item_database=""
@@ -71,6 +78,14 @@ index 60bf2ff..627a74a 100644
 +  # list in the same "id,name" format as the bundled achievements.csv. Entries
 +  # override the bundled names (for custom or renamed achievements). Read at start-up.
 +  achievement_names=""
++
++  # Daily post queue: URL of a queue.json (version 1). From post_time (in tz) until
++  # midnight the bot checks every 5 minutes and posts the item dated today to
++  # post_queue_channel (a channel id), unless a message whose embed footer equals the
++  # item's "footer" is already among the channel's last 50 messages. At most one post
++  # a day; never a past day's item. Empty = off.
++  post_queue_url=""
++  post_queue_channel=""
  }
  
  # Global WoW Configurations
@@ -87,7 +102,7 @@ index 57f8d54..8a35e5b 100644
      try {
        checkForNewVersion
 diff --git a/src/main/scala/wowchat/common/Config.scala b/src/main/scala/wowchat/common/Config.scala
-index fa99882..b56ae93 100644
+index fa99882..1fa984f 100644
 --- a/src/main/scala/wowchat/common/Config.scala
 +++ b/src/main/scala/wowchat/common/Config.scala
 @@ -12,7 +12,7 @@ import scala.collection.JavaConverters._
@@ -95,20 +110,36 @@ index fa99882..b56ae93 100644
  
  case class WowChatConfig(discord: DiscordConfig, wow: Wow, guildConfig: GuildConfig, channels: Seq[ChannelConfig], filters: Option[FiltersConfig])
 -case class DiscordConfig(token: String, enableDotCommands: Boolean, dotCommandsWhitelist: Set[String], enableCommandsChannels: Set[String], enableTagFailedNotifications: Boolean, itemDatabase: Option[String])
-+case class DiscordConfig(token: String, enableDotCommands: Boolean, dotCommandsWhitelist: Set[String], enableCommandsChannels: Set[String], enableTagFailedNotifications: Boolean, itemDatabase: Option[String], achievementNames: Option[String])
++case class DiscordConfig(token: String, enableDotCommands: Boolean, dotCommandsWhitelist: Set[String], enableCommandsChannels: Set[String], enableTagFailedNotifications: Boolean, itemDatabase: Option[String], achievementNames: Option[String], postQueueUrl: Option[String], postQueueChannel: Option[String])
  case class Wow(locale: String, platform: Platform.Value, realmBuild: Option[Int], gameBuild: Option[Int], realmlist: RealmListConfig, account: Array[Byte], password: String, character: String, enableServerMotd: Boolean)
  case class RealmListConfig(name: String, host: String, port: Int)
  case class GuildConfig(notificationConfigs: Map[String, GuildNotificationConfig])
-@@ -54,7 +54,8 @@ object WowChatConfig extends GamePackets {
+@@ -54,7 +54,10 @@ object WowChatConfig extends GamePackets {
          getOpt[util.List[String]](discordConf, "enable_commands_channels")
            .getOrElse(new util.ArrayList[String]()).asScala.map(_.toLowerCase).toSet,
          getOpt[Boolean](discordConf, "enable_tag_failed_notifications").getOrElse(true),
 -        getOpt[String](discordConf, "item_database")
 +        getOpt[String](discordConf, "item_database"),
-+        getOpt[String](discordConf, "achievement_names").filter(_.nonEmpty)
++        getOpt[String](discordConf, "achievement_names").filter(_.nonEmpty),
++        getOpt[String](discordConf, "post_queue_url").filter(_.nonEmpty),
++        getOpt[String](discordConf, "post_queue_channel").filter(_.nonEmpty)
        ),
        Wow(
          getOpt[String](wowConf, "locale").getOrElse("enUS"),
+diff --git a/src/main/scala/wowchat/discord/Discord.scala b/src/main/scala/wowchat/discord/Discord.scala
+index 0f8f036..b8d21a6 100644
+--- a/src/main/scala/wowchat/discord/Discord.scala
++++ b/src/main/scala/wowchat/discord/Discord.scala
+@@ -93,6 +93,9 @@ class Discord(discordConnectionCallback: CommonConnectionCallback) extends Liste
+ 
+   private val messageResolver = MessageResolver(jda)
+ 
++  // Zeppelin: daily post queue (discord.post_queue_url), off when not configured
++  PostQueue.start(jda)
++
+   private var lastStatus: Option[Activity] = None
+   private var firstConnect = true
+ 
 diff --git a/src/main/scala/wowchat/discord/MessageResolver.scala b/src/main/scala/wowchat/discord/MessageResolver.scala
 index 7c433b9..4cbda60 100644
 --- a/src/main/scala/wowchat/discord/MessageResolver.scala
@@ -169,6 +200,168 @@ index 7c433b9..4cbda60 100644
      "spell" -> "\\|Htrade:.+?:(\\d+):.+?\\|h\\[(.+?)]\\|h".r
    )
  
+diff --git a/src/main/scala/wowchat/discord/PostQueue.scala b/src/main/scala/wowchat/discord/PostQueue.scala
+new file mode 100644
+index 0000000..3fc86ce
+--- /dev/null
++++ b/src/main/scala/wowchat/discord/PostQueue.scala
+@@ -0,0 +1,156 @@
++package wowchat.discord
++
++import java.io.ByteArrayOutputStream
++import java.net.URL
++import java.nio.charset.StandardCharsets
++import java.time.{LocalTime, ZoneId, ZonedDateTime}
++import java.util.concurrent.{Executors, TimeUnit}
++
++import com.typesafe.scalalogging.StrictLogging
++import net.dv8tion.jda.api.{EmbedBuilder, JDA}
++import net.dv8tion.jda.api.utils.FileUpload
++import net.dv8tion.jda.api.utils.data.DataObject
++import wowchat.common.Global
++
++import scala.collection.JavaConverters._
++import scala.util.Try
++
++/** Zeppelin daily post queue (ACF-243 quest cards, ACF-244 rare cards).
++  *
++  * queue.json (version 1), published by `zep post queue`:
++  *   {"version":1, "channel_id":"<id>", "tz":"Australia/Perth", "post_time":"08:00",
++  *    "items":[{"id":"rare-9440000", "date":"2026-12-15", "footer":"Rare 9440000",
++  *              "content":"...", "embed":{Discord embed JSON}, "image":"rare-9440000.png"}]}
++  *
++  * No local state: the channel is the record. An item counts as posted when one of the
++  * channel's last 50 messages from this bot has an embed whose footer text equals the
++  * item's "footer". So a restart, or a bot that was down at post_time, posts today's
++  * item late the same day, and a past day's item is never posted.
++  */
++object PostQueue extends StrictLogging {
++
++  case class Item(id: String, date: String, footer: String, content: String,
++                  embed: DataObject, image: Option[String])
++
++  val TickMinutes = 5
++  val HistoryDepth = 50
++
++  def start(jda: JDA): Unit = {
++    val cfg = Global.config.discord
++    (cfg.postQueueUrl, cfg.postQueueChannel) match {
++      case (Some(url), Some(channel)) =>
++        logger.info(s"Post queue on: $url -> channel $channel, checked every $TickMinutes min")
++        val exec = Executors.newSingleThreadScheduledExecutor(r => {
++          val t = new Thread(r, "post-queue"); t.setDaemon(true); t
++        })
++        exec.scheduleWithFixedDelay(() => {
++          try tick(jda, url, channel)
++          catch { case e: Throwable => logger.error("Post queue tick failed", e) }
++        }, 1, TickMinutes, TimeUnit.MINUTES)
++      case (Some(_), None) | (None, Some(_)) =>
++        logger.error("Post queue needs both post_queue_url and post_queue_channel; it is off")
++      case _ =>
++    }
++  }
++
++  /** What to post now, from the queue text alone. Right(None) = nothing due. */
++  def decide(queueJson: String, now: ZonedDateTime => ZonedDateTime,
++             configuredChannel: String): Either[String, Option[Item]] = {
++    Try(DataObject.fromJson(queueJson)).toEither.left.map(e => s"queue.json does not parse: $e").flatMap(q => {
++      if (q.getInt("version", 0) != 1) {
++        Left(s"unsupported queue version ${q.getInt("version", 0)}")
++      } else if (q.hasKey("channel_id") && !q.isNull("channel_id") && q.getString("channel_id") != configuredChannel) {
++        Left(s"queue channel_id ${q.getString("channel_id")} differs from post_queue_channel $configuredChannel; not posting")
++      } else {
++        val tz = Try(ZoneId.of(q.getString("tz", "Australia/Perth"))).toEither.left.map(e => s"bad tz: $e")
++        val postTime = Try(LocalTime.parse(q.getString("post_time", "08:00"))).toEither.left.map(e => s"bad post_time: $e")
++        for {
++          zone <- tz
++          at <- postTime
++          result <- {
++            val local = now(ZonedDateTime.now(zone)).withZoneSameInstant(zone)
++            if (local.toLocalTime.isBefore(at)) Right(None)
++            else {
++              val today = local.toLocalDate.toString
++              val arr = q.optArray("items").orElse(null)
++              val all = if (arr == null) Seq.empty else (0 until arr.length).map(arr.getObject)
++              val due = all.filter(_.getString("date", "") == today)
++              if (due.isEmpty) Right(None)
++              else {
++                if (due.size > 1) logger.error(s"Post queue has ${due.size} items dated $today; posting only the first")
++                parseItem(due.head).map(Some(_))
++              }
++            }
++          }
++        } yield result
++      }
++    })
++  }
++
++  def parseItem(o: DataObject): Either[String, Item] = {
++    val id = o.getString("id", "")
++    val footer = o.getString("footer", "")
++    val content = o.getString("content", "")
++    val embed = o.optObject("embed").orElse(null)
++    if (id.isEmpty) Left("item without id")
++    else if (footer.isEmpty) Left(s"item $id has no footer (needed to tell whether it was posted)")
++    else if (content.length > 2000) Left(s"item $id content is ${content.length} chars (Discord max 2000)")
++    else if (embed == null) Left(s"item $id has no embed")
++    else {
++      val embedFooter = embed.optObject("footer").map[String](f => f.getString("text", "")).orElse("")
++      if (embedFooter != footer) Left(s"item $id embed footer '$embedFooter' differs from footer '$footer'")
++      else Right(Item(id, o.getString("date", ""), footer, content, embed,
++        Option(o.getString("image", null)).filter(_.nonEmpty)))
++    }
++  }
++
++  private def tick(jda: JDA, url: String, channelId: String): Unit = {
++    if (jda.getStatus != JDA.Status.CONNECTED) return
++    // No queue file yet (404) = nothing to post, not an error.
++    val text = try new String(download(url, 1 << 20), StandardCharsets.UTF_8)
++      catch { case _: java.io.FileNotFoundException => return }
++    decide(text, identity, channelId) match {
++      case Left(error) => logger.error(s"Post queue: $error")
++      case Right(None) =>
++      case Right(Some(item)) =>
++        val channel = jda.getTextChannelById(channelId)
++        if (channel == null) {
++          logger.error(s"Post queue: channel $channelId not found or not visible to the bot")
++          return
++        }
++        val selfId = jda.getSelfUser.getIdLong
++        val history = channel.getHistory.retrievePast(HistoryDepth).complete.asScala
++        val posted = history.exists(m => m.getAuthor.getIdLong == selfId &&
++          m.getEmbeds.asScala.exists(e => e.getFooter != null && e.getFooter.getText == item.footer))
++        if (posted) return
++        val embed = EmbedBuilder.fromData(item.embed).build
++        var action = channel.sendMessage(item.content).setEmbeds(embed)
++        item.image.foreach(image => {
++          val imageUrl = new URL(new URL(url), image)
++          val name = image.substring(image.lastIndexOf('/') + 1)
++          action = action.addFiles(FileUpload.fromData(download(imageUrl.toString, 24 << 20), name))
++        })
++        action.complete
++        logger.info(s"Post queue: posted ${item.id} (${item.date}) to channel $channelId")
++    }
++  }
++
++  private def download(url: String, maxBytes: Int): Array[Byte] = {
++    val conn = new URL(url).openConnection
++    conn.setConnectTimeout(5000)
++    conn.setReadTimeout(20000)
++    conn.setUseCaches(false)
++    val in = conn.getInputStream
++    try {
++      val out = new ByteArrayOutputStream
++      val buf = new Array[Byte](65536)
++      var n = in.read(buf)
++      while (n >= 0) {
++        if (out.size + n > maxBytes) throw new IllegalStateException(s"$url is larger than $maxBytes bytes")
++        out.write(buf, 0, n)
++        n = in.read(buf)
++      }
++      out.toByteArray
++    } finally in.close()
++  }
++}
 diff --git a/src/main/scala/wowchat/game/GameResources.scala b/src/main/scala/wowchat/game/GameResources.scala
 index 779bd5d..2196c1b 100644
 --- a/src/main/scala/wowchat/game/GameResources.scala
