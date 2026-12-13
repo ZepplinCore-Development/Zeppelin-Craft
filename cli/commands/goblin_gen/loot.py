@@ -64,6 +64,16 @@ def emit(ctx):
     li = [e for e in spawned if e in tmpl
           and not any(k in (tmpl[e]['name'] or '').lower() for k in NOISE)]
 
+    # ACF-242: SmartAI-only summons a later port names in its `sai_summons` fixture drop their loot
+    # too (Lucius the Cruel 36461 carries Chance the Cat for 14401, I-499). Emitted once, on the
+    # first zone pass, like their templates in creatures.py.
+    if ctx.is_first and getattr(getattr(ctx, "profile", None), "key", "goblin") != "goblin":
+        try:
+            fx = ctx.fixture("sai_summons")
+        except FileNotFoundError:
+            fx = {}
+        li += [int(e) for e in sorted(fx) if int(e) in tmpl and int(e) not in li]
+
     # collect distinct lootids used by the zone's creatures
     lootids = {}
     for e in li:
