@@ -1,0 +1,128 @@
+From 529a4c5c185db537271875734fd758ccc6c82009 Mon Sep 17 00:00:00 2001
+From: Medviten <medviten@protonmail.com>
+Date: Sun, 13 Dec 2026 13:23:11 +0000
+Subject: [PATCH] CUSTOM: SMART_EVENT_RESPAWN fires once, at AI init (ACI-513)
+
+ACI-338 deferred the respawn event to the first-tick JustRespawned to stop
+double summons. Until that tick a creature kept its template faction and
+flags, and its neighbours aggroed on it: the Stockade's Defias Prisoners
+(faction 290 until their respawn event sets 17) were attacked by the other
+Defias.
+
+- InitializeAI fires the event again; for a non-summon with the first-tick
+  JustRespawned still pending (new Creature::IsJustRespawnedPending) it sets
+  mRespawnEventRanAtInit
+- JustRespawned skips itself once while that flag is set (its RestoreFaction
+  and OnReset would undo the event), so summons on respawn still happen once
+- JustDied clears the flag so a creature killed before its first tick keeps
+  its next real respawn
+
+Mechanism from Medviten's WHE-256-bit 1d6465b2, rewritten against our tree
+without its GoblinStartZone config gate.
+
+Tested (ACF-219 agent-wow, fresh Stockade instance, 45 s idle): 0/84 Defias
+hurt, 0 SMSG_ATTACKSTART (old build: 21/84 hurt, 34). Free the Captives:
+16 captives, 16 Oomlot Shamans, one each.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJVH1KNqiyXUfF22Cvm
+---
+ src/server/game/AI/SmartScripts/SmartAI.cpp  | 33 +++++++++++++++-----
+ src/server/game/AI/SmartScripts/SmartAI.h    |  2 ++
+ src/server/game/Entities/Creature/Creature.h |  2 ++
+ 3 files changed, 29 insertions(+), 8 deletions(-)
+
+diff --git a/src/server/game/AI/SmartScripts/SmartAI.cpp b/src/server/game/AI/SmartScripts/SmartAI.cpp
+index d32eed64f..012b8cb90 100644
+--- a/src/server/game/AI/SmartScripts/SmartAI.cpp
++++ b/src/server/game/AI/SmartScripts/SmartAI.cpp
+@@ -70,6 +70,7 @@ SmartAI::SmartAI(Creature* c) : CreatureAI(c)
+     mInvincibilityHpLevel = 0;
+ 
+     mJustReset = false;
++    mRespawnEventRanAtInit = false;
+ 
+     mcanSpawn = true;
+ 
+@@ -868,6 +869,15 @@ bool SmartAI::AssistPlayerInCombatAgainst(Unit* who)
+ 
+ void SmartAI::JustRespawned()
+ {
++    // Custom (ACI-338): the first-tick call for a freshly added creature whose respawn event already
++    // ran in InitializeAI. Its reset (template faction, event phase 0) would undo what that event set,
++    // and running the event again would duplicate summons.
++    if (mRespawnEventRanAtInit)
++    {
++        mRespawnEventRanAtInit = false;
++        return;
++    }
++
+     mDespawnTime = 0;
+     mDespawnState = 0;
+     mEscortState = SMART_ESCORT_NONE;
+@@ -926,6 +936,8 @@ void SmartAI::JustEngagedWith(Unit* enemy)
+ 
+ void SmartAI::JustDied(Unit* killer)
+ {
++    // Custom (ACI-338): died before its first tick, so the InitializeAI skip must not eat the next real respawn
++    mRespawnEventRanAtInit = false;
+     GetScript()->ProcessEventsFor(SMART_EVENT_DEATH, killer);
+     if (HasEscortState(SMART_ESCORT_ESCORTING))
+         EndPath(true);
+@@ -1114,14 +1126,19 @@ void SmartAI::InitializeAI()
+         mJustReset = true;
+         JustReachedHome();
+ 
+-        // Every freshly created creature now has TriggerJustRespawned set (#25482), so
+-        // Creature::Update delivers JustRespawned - and with it SMART_EVENT_RESPAWN - on its
+-        // first tick. Firing the event here as well would run every respawn action twice, which
+-        // is invisible for idempotent actions (flags, morphs, auras) but duplicates anything
+-        // that spawns state: a summon on respawn produces two creatures stacked on each other.
+-        // Temp summons skip the JustRespawned path (#25533), so they still need the event here.
+-        if (me->IsSummon())
+-            GetScript()->ProcessEventsFor(SMART_EVENT_RESPAWN);
++        GetScript()->ProcessEventsFor(SMART_EVENT_RESPAWN);
++
++        // Custom (ACI-338): every freshly created creature has TriggerJustRespawned set (#25482), so
++        // Creature::Update also delivers JustRespawned - and with it SMART_EVENT_RESPAWN - on its
++        // first tick. Running it twice duplicates anything that spawns state (a summon on respawn
++        // gives two creatures stacked on each other), so that first JustRespawned is skipped.
++        // The event must run HERE, not on the first tick: until it has run the creature has its
++        // template faction and flags, and its neighbours see it with them (the Stockade's Defias
++        // Prisoners, faction 290 until their respawn event sets 17, were attacked by the other
++        // Defias). Temp summons skip the JustRespawned path (#25533). Only while that tick is
++        // pending: InitializeAI runs again later (a charm ending) and a real respawn must not be skipped.
++        if (!me->IsSummon() && me->IsJustRespawnedPending())
++            mRespawnEventRanAtInit = true;
+     }
+ }
+ 
+diff --git a/src/server/game/AI/SmartScripts/SmartAI.h b/src/server/game/AI/SmartScripts/SmartAI.h
+index b3ca394bf..092418ffb 100644
+--- a/src/server/game/AI/SmartScripts/SmartAI.h
++++ b/src/server/game/AI/SmartScripts/SmartAI.h
+@@ -270,6 +270,8 @@ private:
+     void UpdateMeleeStance();
+     uint32 mEscortInvokerCheckTimer;
+     bool mJustReset;
++    // Custom (ACI-338): SMART_EVENT_RESPAWN already ran in InitializeAI; skip the pending first-tick JustRespawned
++    bool mRespawnEventRanAtInit;
+ 
+     bool mcanSpawn;
+ 
+diff --git a/src/server/game/Entities/Creature/Creature.h b/src/server/game/Entities/Creature/Creature.h
+index b8b3701e5..9d2b650d2 100644
+--- a/src/server/game/Entities/Creature/Creature.h
++++ b/src/server/game/Entities/Creature/Creature.h
+@@ -77,6 +77,8 @@ public:
+     [[nodiscard]] bool HasFlagsExtra(uint32 flag) const { return GetCreatureTemplate()->HasFlagsExtra(flag); }
+     [[nodiscard]] bool IsRacialLeader() const { return GetCreatureTemplate()->RacialLeader; }
+     [[nodiscard]] bool IsCivilian() const { return HasFlagsExtra(CREATURE_FLAG_EXTRA_CIVILIAN); }
++    // Custom: Update will call AI()->JustRespawned on the next tick (read by SmartAI::InitializeAI, ACI-338)
++    [[nodiscard]] bool IsJustRespawnedPending() const { return TriggerJustRespawned; }
+     [[nodiscard]] bool IsTrigger() const { return HasFlagsExtra(CREATURE_FLAG_EXTRA_TRIGGER); }
+     [[nodiscard]] bool IsGuard() const { return HasFlagsExtra(CREATURE_FLAG_EXTRA_GUARD); }
+     CreatureMovementData const& GetMovementTemplate() const;
+-- 
+2.34.1
+
