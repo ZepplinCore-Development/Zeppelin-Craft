@@ -11,7 +11,9 @@ const fs = require('fs');
   const [exe, jobFile] = process.argv.slice(2);
   const job = JSON.parse(fs.readFileSync(jobFile, 'utf8'));
   const b = await puppeteer.launch({ executablePath: exe, headless: 'new',
-    args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--no-sandbox'] });
+    args: [...(process.env.ZEP_SCENE_GPU === 'cpu' ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader']
+                                                    : ['--use-angle=vulkan', '--enable-features=Vulkan']),
+           '--ignore-gpu-blocklist', '--no-sandbox'] });
   const errs = [];
   try {
     const p = await b.newPage();

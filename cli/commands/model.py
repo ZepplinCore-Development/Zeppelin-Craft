@@ -1745,7 +1745,8 @@ def model_scene(at, map_id, out, facing, distance, pitch, turn, slide, bounce, s
       * zone light and fog from Light.dbc at --time (the client's light blend for the spot); no shadows, no sun or
         moon, no weather. `zep client scene` is still the exact in-game look (needs the spawns live)
       * WMO gameobject displays are skipped; GO/creature rotation is yaw only
-    Takes ~1-4 min: 30-180 s to stream the area (host load), a settle phase, ~1 s a frame (software WebGL).
+    Takes ~2 min on the host iGPU (WebGL on RADV via ANGLE Vulkan): ~30 s to stream the area, a settle phase,
+    ~0.6 s a 720p frame incl. capture. ZEP_SCENE_GPU=cpu = SwiftShader, ~10x slower (~1 s a frame + slow load).
     """
     from lib import scene_offline as so
     x, y, z = (float(v) for v in at.replace(',', ' ').split())

@@ -28,6 +28,9 @@ Engine facts the server works around (each cost a probe):
     the zero matrix pinned every pixel to texel (0,0). The server patches engine/project.data (the shader bundle)
     as it serves it: tcLayerN = chunk UV, padded to the same byte length (the packager's file offsets are fixed).
     Terrain texture animation is lost, but the engine never applied it anyway.
+  * Sunlit ground glared white (looked like bloom; the engine's glow pass is not the cause): the ADT shader adds
+    specular weighted by each layer texture's alpha, which in 3.3.5 tilesets is not a specular mask. engine_data
+    zeroes the ADT specTerm (28% of pixels clipped -> 0.3%).
   * No lighting data: the web build has no database (apiContainer->databaseHandler = nullptr), so it has one
     default light and no fog. lib.scene_light computes the zone's Light.dbc blend for a time of day and the served
     shader bundle reads those values as constants instead of the scene uniform block.
@@ -243,9 +246,15 @@ def character_skin(data: bytes, mesh: list[int], scalp: bool = False) -> bytes:
 _ANIM_UV = re.compile(rb'\((_\d+[._]animationMat\[\d\]) \* vec4\(vTexCoord, 0\.0, 1\.0\)\)\.xy')
 
 
+_ADT_SPEC = re.compile(rb'vec3 specTerm = \(vec3\(specBlend\) \* lSpecular\) \* _\d+[._]scene[._]extLight[._]adtSpecMult\.x;')
+
+
 def engine_data(data: bytes) -> bytes:
-    """project.data with the ADT layer UVs freed from the never-filled animationMat (same length)."""
-    return _ANIM_UV.sub(lambda m: b'vTexCoord'.ljust(len(m[0])), data)
+    """project.data with the ADT layer UVs freed from the never-filled animationMat, and no terrain specular
+    (the shader reads each layer texture's alpha as a specular mask; 3.3.5 tileset alpha is not one, so sunlit
+    ground blew out to white glare). Same length."""
+    data = _ANIM_UV.sub(lambda m: b'vTexCoord'.ljust(len(m[0])), data)
+    return _ADT_SPEC.sub(lambda m: b'vec3 specTerm = vec3(0.0);'.ljust(len(m[0])), data)
 
 
 def _tile_of(d: dict) -> tuple[int, int]:
@@ -416,6 +425,21 @@ def camera_path(at: tuple[float, float, float], facing: float, turn_deg: float, 
     return yaws, out
 
 
+RADV_ICD = Path.home() / '.local' / 'vulkan' / 'radv_icd.json'
+
+
+def gpu_env() -> dict:
+    """Environment for the Chromium driver. Default: WebGL on the host iGPU (ANGLE Vulkan on RADV, the Radeon 610M;
+    scene_render.js picks the flags). ZEP_SCENE_GPU=cpu = SwiftShader (software, ~1 s a 720p frame on a busy host).
+    Only the RADV ICD is offered: never an nvidia one (an MX550 Vulkan client crashed its GPU, ACF-219)."""
+    env = dict(os.environ)
+    if env.get('ZEP_SCENE_GPU') != 'cpu' and RADV_ICD.is_file():
+        env['VK_ICD_FILENAMES'] = str(RADV_ICD)
+    else:
+        env['ZEP_SCENE_GPU'] = 'cpu'
+    return env
+
+
 FFMPEG = Path.home() / '.cache' / 'ms-playwright' / 'ffmpeg-1011' / 'ffmpeg-linux'   # Playwright's build: VP8 only
 
 
@@ -517,11 +541,11 @@ def render(map_id: int, at: tuple[float, float, float], out: Path, *, facing: fl
         jf.write_text(json.dumps(dict(url=url, outdir=str(fdir), width=width, height=height, yaws=yaws, targets=targets, dt=1 / fps,
                                       load_timeout=load_timeout)))
         from lib.rare_render import CHROME
-        # settle: up to 30 rounds of 10 engine frames + 1.5 s; a busy host runs SwiftShader at ~1-2 fps
+        # settle: up to 30 rounds of 10 engine frames + 1.5 s; SwiftShader (ZEP_SCENE_GPU=cpu) runs ~1-2 fps on a busy host
         # on a timeout: SIGTERM first - puppeteer's handler closes Chromium, which it launches DETACHED (its own
         # process group); a SIGKILL to node alone orphans the browser (~0.8 GB each)
         proc = subprocess.Popen(['node', str(DRIVER), CHROME, str(jf)], stdout=subprocess.PIPE,
-                                stderr=subprocess.PIPE, text=True)
+                                stderr=subprocess.PIPE, text=True, env=gpu_env())
         try:
             stdout, stderr = proc.communicate(timeout=load_timeout + 480 + 10 * n)
         except subprocess.TimeoutExpired:
