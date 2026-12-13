@@ -17,8 +17,17 @@ Engine facts the server works around (each cost a probe):
     root, and adds our spawns to _obj0 as doodads.
   * Creature skins are display data (texture types 11-13), which a doodad never gets: a creature is placed as
     zepscene/creature/<display>/model.m2, a copy of its model with those textures rewritten to the skin files.
-  * Character-model NPCs (CreatureDisplayInfoExtra: baked skin, hair, geosets) are NOT drawn yet: they are
-    returned as skipped.
+  * Character-model NPCs (character/<race>/<sex>/*.m2 + CreatureDisplayInfoExtra) get the same treatment: the .m2
+    has texture types 1 (NPC bake), 2 (cape), 6 (hair) and 8 (extra skin) rewritten to their files, and the
+    00.skin has the submeshes of unchosen geosets cut to 0 indices (the engine's own geoset filter, m_meshIds,
+    only exists for a page's main model). Textures and geosets come from the ACF-216 picker's rules
+    (lib.model_viewer_deploy._char_mesh / CharSections). Attached items - helmet, shoulders, weapons - are not
+    drawn.
+  * Terrain layers drew as flat colour: the prebuilt engine's GL2 ADT shader samples each layer at
+    animationMat[i] * chunkUV, and the engine never fills animationMat (adtObject.cpp:1008 is commented out), so
+    the zero matrix pinned every pixel to texel (0,0). The server patches engine/project.data (the shader bundle)
+    as it serves it: tcLayerN = chunk UV, padded to the same byte length (the packager's file offsets are fixed).
+    Terrain texture animation is lost, but the engine never applied it anyway.
   * No lighting data: the web build has no database (apiContainer->databaseHandler = nullptr), so there is no zone
     light, sky or fog - one default light.
 """
@@ -26,6 +35,7 @@ from __future__ import annotations
 
 import json
 import math
+import os
 import mimetypes
 import re
 import struct
@@ -92,7 +102,9 @@ def gameobject_spawns(map_id: int, x: float, y: float, radius: float) -> list[di
 
 
 def creature_displays(ids) -> dict:
-    """{display id: {model, skins, scale, character}} from the DBC database."""
+    """{display id: {model, skins, scale, character, tex, mesh, scalp}} from the DBC database. A character-model
+    display with a CreatureDisplayInfoExtra row gets tex {M2 texture type: file} and mesh (visible geoset per
+    group); one without (character model, no extra) has character=True and no tex."""
     ids = sorted(set(ids))
     if not ids:
         return {}
@@ -103,8 +115,64 @@ def creature_displays(ids) -> dict:
     for r in rows:
         r += [''] * (7 - len(r))
         model = _path(r[3])
-        out[int(r[0])] = dict(model=model, skins=[s for s in r[4:7]], scale=float(r[2] or 1),
+        out[int(r[0])] = dict(model=model, skins=[s for s in r[4:7]], scale=float(r[2] or 1), extra=int(r[1] or 0),
                               character=int(r[1] or 0) > 0 or model.lower().startswith('character/'))
+    extras = {d['extra'] for d in out.values() if d['character'] and d['extra']}
+    looks = character_looks(extras)
+    for d in out.values():
+        if d['character'] and d['extra'] in looks:
+            d.update(looks[d['extra']])
+    return out
+
+
+_EXTRA_COLS = ('id', 'race', 'gender', 'skin_color', 'face_type', 'hair_style', 'hair_color', 'facial_hair', 'helm_id',
+               'shoulders_id', 'shirt_id', 'chest_id', 'belt_id', 'legs_id', 'boots_id', 'wrists_id', 'gloves_id',
+               'tabard_id', 'cape_id', 'texture')
+
+
+def character_looks(extra_ids) -> dict:
+    """{extra id: {tex, mesh, scalp}} for CreatureDisplayInfoExtra rows (live DBC database).
+    tex = M2 texture type -> client path: 1 bake, 2 cape, 6 hair (CharSections hair row texture_1),
+    8 extra skin (CharSections skin row texture_2). mesh = visible geoset (0-99) per group 0-19, by the picker's
+    rules (hair style, facial hair, gear geoset groups, helmet hiding)."""
+    extra_ids = sorted(set(extra_ids))
+    if not extra_ids:
+        return {}
+    from lib import model_viewer_deploy as mvd
+    xs = {}
+    for r in _q(f"SELECT {', '.join(_EXTRA_COLS)} FROM creaturedisplayinfoextra WHERE id IN "
+                f"({','.join(map(str, extra_ids))})", dbc=True):
+        r += [''] * (len(_EXTRA_COLS) - len(r))
+        x = dict(zip(_EXTRA_COLS, r))
+        for k in _EXTRA_COLS[:-1]:
+            x[k] = int(x[k] or 0)
+        xs[x['id']] = x
+    pairs = {(x['race'], x['gender']) for x in xs.values()}
+    secs = []
+    if pairs:
+        cond = ' OR '.join(f'(race = {a} AND gender = {b})' for a, b in pairs)
+        secs = _q(f"SELECT race, gender, base_section, type, color_index, texture_1, texture_2 FROM charsections "
+                  f"WHERE base_section IN (0, 3) AND ({cond})", dbc=True)
+    out = {}
+    for eid, x in xs.items():
+        tex = {}
+        if x['texture']:
+            tex[1] = 'textures/bakednpctextures/' + x['texture'].lower()
+        cape = mvd._load_char_lookups()[3].get(x['cape_id']) if x['cape_id'] else None
+        if cape:
+            tex[2] = 'item/objectcomponents/cape/' + cape.lower() + '.blp'
+        for r in secs:
+            r += [''] * (7 - len(r))
+            race, sex, base, typ, col = (int(v or 0) for v in r[:5])
+            if (race, sex) != (x['race'], x['gender']):
+                continue
+            if base == 3 and typ == x['hair_style'] and col == x['hair_color'] and r[5]:
+                tex.setdefault(6, _path(r[5]))
+            if base == 0 and typ == 0 and col == x['skin_color'] and r[6]:
+                tex.setdefault(8, _path(r[6]))
+        pane = {}
+        mesh = mvd._char_mesh(x, 'effective', pane)
+        out[eid] = dict(tex=tex, mesh=mesh, scalp=bool(pane.get('scalp')))
     return out
 
 
@@ -119,15 +187,17 @@ def creature_spawns(map_id: int, x: float, y: float, radius: float) -> tuple[lis
         info = disp.get(int(d))
         s = dict(kind='creature', guid=int(g), entry=int(entry), display=int(d), x=float(px), y=float(py),
                  z=float(pz), o=float(o))
-        if info is None or info['character']:
-            skipped.append(dict(s, why='no display row' if info is None else 'character model (bake) - not drawn yet'))
+        if info is None or (info['character'] and 'tex' not in info):
+            skipped.append(dict(s, why='no display row' if info is None else 'character model without a '
+                                'CreatureDisplayInfoExtra row'))
             continue
         placed.append(dict(s, model=f'{CREATURE_DIR}{int(d)}/model.m2', scale=info['scale'] * float(dscale or 1)))
     return placed, skipped
 
 
-def creature_m2(data: bytes, model_dir: str, skins: list[str]) -> bytes:
-    """The model with its creature-skin textures (types 11, 12, 13) rewritten to hardcoded skin files."""
+def creature_m2(data: bytes, model_dir: str, skins: list[str], tex: dict | None = None) -> bytes:
+    """The model with its display textures rewritten to hardcoded files: creature skins (types 11, 12, 13 ->
+    <model_dir>/<skin>.blp), and for a character model tex {type: client path} (1 bake, 2 cape, 6 hair, 8 extra)."""
     if len(data) < 0x58 or data[:4] != b'MD20':
         return data
     n, ofs = struct.unpack_from('<II', data, 0x50)
@@ -136,13 +206,45 @@ def creature_m2(data: bytes, model_dir: str, skins: list[str]) -> bytes:
         at = ofs + 16 * i
         ttype = struct.unpack_from('<I', out, at)[0]
         if ttype in (11, 12, 13) and skins[ttype - 11]:
-            name = f'{model_dir}/{skins[ttype - 11]}.blp'.encode('latin1') + b'\0'
-            while len(out) % 16:
-                out.append(0)
-            pos = len(out)
-            out += name
-            struct.pack_into('<IIII', out, at, 0, struct.unpack_from('<I', out, at + 4)[0], len(name), pos)
+            file = f'{model_dir}/{skins[ttype - 11]}.blp'
+        elif tex and ttype in tex:
+            file = tex[ttype]
+        else:
+            continue
+        name = file.encode('latin1') + b'\0'
+        while len(out) % 16:
+            out.append(0)
+        pos = len(out)
+        out += name
+        struct.pack_into('<IIII', out, at, 0, struct.unpack_from('<I', out, at + 4)[0], len(name), pos)
     return bytes(out)
+
+
+def character_skin(data: bytes, mesh: list[int], scalp: bool = False) -> bytes:
+    """The .skin with every submesh of an unchosen geoset cut to 0 indices. Submesh id g*100+v is drawn when v is
+    mesh[g] (the engine's own rule, m2Object.cpp prepearMaterial); id 0 always; id 1 too under a show_scalp hair
+    style. 3.3.5 skin: 'SKIN', M2Arrays vertices/indices/bones/submeshes at 4/12/20/28; submesh 48 bytes, id at 0,
+    indexCount at 10."""
+    if data[:4] != b'SKIN':
+        return data
+    n, ofs = struct.unpack_from('<II', data, 28)
+    out = bytearray(data)
+    for i in range(n):
+        at = ofs + 48 * i
+        sid = struct.unpack_from('<H', out, at)[0]
+        g, v = divmod(sid, 100)
+        show = sid == 0 or (scalp and sid == 1) or g >= len(mesh) or mesh[g] == v
+        if not show:
+            struct.pack_into('<H', out, at + 10, 0)
+    return bytes(out)
+
+
+_ANIM_UV = re.compile(rb'\((_\d+[._]animationMat\[\d\]) \* vec4\(vTexCoord, 0\.0, 1\.0\)\)\.xy')
+
+
+def engine_data(data: bytes) -> bytes:
+    """project.data with the ADT layer UVs freed from the never-filled animationMat (same length)."""
+    return _ANIM_UV.sub(lambda m: b'vTexCoord'.ljust(len(m[0])), data)
 
 
 def _tile_of(d: dict) -> tuple[int, int]:
@@ -187,7 +289,9 @@ class _Handler(SimpleHTTPRequestHandler):
             return None
         data = f.read_bytes()
         if suffix.lower() == '.m2':
-            data = creature_m2(data, base.rsplit('/', 1)[0], info['skins'])
+            data = creature_m2(data, base.rsplit('/', 1)[0], info['skins'], info.get('tex'))
+        elif suffix.lower().endswith('.skin') and 'mesh' in info:
+            data = character_skin(data, info['mesh'], info.get('scalp', False))
         return data
 
     def do_GET(self):
@@ -233,6 +337,8 @@ class _Handler(SimpleHTTPRequestHandler):
             return self._send(data)
         if not hit:
             return self.send_error(404)
+        if hit.name == 'project.data':
+            return self._send(engine_data(hit.read_bytes()))
         ctype = 'application/wasm' if str(hit).endswith('.wasm') else (mimetypes.guess_type(str(hit))[0] or
                                                                         'application/octet-stream')
         self._send(hit.read_bytes(), ctype)
@@ -294,8 +400,9 @@ def write_gif(pngs: list[Path], out: Path, fps: int, max_mb: float, colours: int
 def render(map_id: int, at: tuple[float, float, float], out: Path, *, facing: float = 0.0, distance: float = 22,
            pitch_deg: float = 20, turn_deg: float = 90, bounce: bool = True, seconds: float = 4, fps: int = 8,
            width: int = 800, height: int = 500, radius: float = 150, still: bool = False, max_mb: float = 9.5,
-           load_timeout: int = 180, creatures: bool = True, log=print) -> dict:
-    """Render the scene around `at` to a GIF (or one PNG with still=True). Returns a report dict."""
+           load_timeout: int = 180, creatures: bool = True, pane_args: dict | None = None, log=print) -> dict:
+    """Render the scene around `at` to a GIF (or one PNG with still=True). Returns a report dict.
+    pane_args: extra pane.html query flags (debug switches such as nomips)."""
     x, y, z = at
     spawns = gameobject_spawns(map_id, x, y, radius)
     skipped, displays = [], {}
@@ -319,12 +426,29 @@ def render(map_id: int, at: tuple[float, float, float], out: Path, *, facing: fl
         # pane's ?cam dist is multiplied by 1.15 (its square-pane margin); ?view sets yaw, pitch, dist outright
         url = base + 'pane.html?' + urlencode(dict(src='scene', scene='map', model=str(map_id), stepped='1',
                                                    setmap=str(WDT_FDID + map_id), cam=f'{x},{y},{z},{distance}',
-                                                   view=f'{yaws[0]},{math.radians(pitch_deg)},{distance}'))
+                                                   view=f'{yaws[0]},{math.radians(pitch_deg)},{distance}', **(pane_args or {})))
         jf.write_text(json.dumps(dict(url=url, outdir=str(fdir), width=width, height=height, yaws=yaws, dt=1 / fps,
                                       load_timeout=load_timeout)))
         from lib.rare_render import CHROME
-        res = subprocess.run(['node', str(DRIVER), CHROME, str(jf)], capture_output=True, text=True,
-                             timeout=load_timeout + 120 + 10 * n)
+        # settle: up to 30 rounds of 10 engine frames + 1.5 s; a busy host runs SwiftShader at ~1-2 fps
+        # on a timeout: SIGTERM first - puppeteer's handler closes Chromium, which it launches DETACHED (its own
+        # process group); a SIGKILL to node alone orphans the browser (~0.8 GB each)
+        proc = subprocess.Popen(['node', str(DRIVER), CHROME, str(jf)], stdout=subprocess.PIPE,
+                                stderr=subprocess.PIPE, text=True)
+        try:
+            stdout, stderr = proc.communicate(timeout=load_timeout + 480 + 10 * n)
+        except subprocess.TimeoutExpired:
+            proc.terminate()
+            try:
+                proc.communicate(timeout=20)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+                proc.wait()
+            raise RuntimeError(f'scene render timed out (load gate {load_timeout} s + settle + {n} frames); the '
+                               f'host may be overloaded - see /proc/loadavg')
+        res = subprocess.CompletedProcess(proc.args, proc.returncode, stdout, stderr)
+        if os.environ.get('SCENE_DEBUG'):
+            log(stderr[-4000:])
         if res.returncode:
             raise RuntimeError(f'scene render failed: {res.stderr[-1200:]}')
         info = json.loads([ln for ln in res.stdout.splitlines() if ln.startswith('{')][-1])

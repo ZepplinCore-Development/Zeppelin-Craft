@@ -3,7 +3,7 @@
 //   job = {url, outdir, width, height, yaws: [camera yaw per frame], dt: seconds per frame, load_timeout: s}
 // Waits until the page has no file request in flight for 4 s (files stream while the engine runs live), then
 // holds the page's own loop and, per frame: sets the camera yaw, advances the engine dt in 3 sub-steps, screenshots.
-// Prints one JSON line: {pos0, pos, load_s, settle, frames, render_s, pending, errors}.
+// Prints one JSON line: {dark (near-black pixel share at the end of settle), pos0, pos, load_s, settle, frames, render_s, pending, errors}.
 // SCENE_DEBUG=1 also saves <outdir>/../prehold.png (the live frame at the moment the load gate opened).
 const puppeteer = require(process.env.ZEP_PUPPETEER || '/opt/claude-tools/lib/node_modules/puppeteer');
 const fs = require('fs');
@@ -38,18 +38,39 @@ const fs = require('fs');
     if (process.env.SCENE_DEBUG) await p.screenshot({ path: `${job.outdir}/../prehold.png` });
     // then hold the page loop; the first frame's camera may still pull in models: step until a round adds none
     await p.evaluate((y) => { window.sceneHold = true; cam.yaw = y; }, job.yaws[0]);
-    let calm = 0, settle = 0;
-    for (; settle < 30 && calm < 2; settle++) {
+    // Calm = a round adds no file requests AND the share of near-black pixels holds: the engine uploads fetched
+    // textures a few per frame, and an un-textured model draws black - no new requests alone left the tent, a
+    // dwarf or the campfire black in stills.
+    const dark = async () => {
+      const png = await p.screenshot({ encoding: 'base64' });
+      return p.evaluate(async (b64) => {
+        const img = new Image(); img.src = 'data:image/png;base64,' + b64; await img.decode();
+        const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+        const g = c.getContext('2d'); g.drawImage(img, 0, 0);
+        const d = g.getImageData(0, 0, c.width, c.height).data;
+        let n = 0;
+        for (let i = 0; i < d.length; i += 4) if (d[i] < 6 && d[i + 1] < 6 && d[i + 2] < 6) n++;
+        return n / (d.length / 4);
+      }, png);
+    };
+    let calm = 0, settle = 0, lastDark = await dark(), darkShare = lastDark;
+    const minRounds = +(process.env.SCENE_SETTLE_MIN || 0);   // debug: force at least this many rounds
+    // at least 4 rounds and 3 calm in a row: uploads can stall on a plateau for 2 rounds (7.7% black held, then cleared)
+    for (; settle < 30 && (calm < 3 || settle < Math.max(4, minRounds)); settle++) {
       const before = (await stats()).n;
       await p.evaluate(() => sceneStep(1, 10));
       await new Promise(r => setTimeout(r, 1500));
-      calm = (await stats()).n === before ? calm + 1 : 0;
+      darkShare = await dark();
+      if (process.env.SCENE_DEBUG) console.error(`settle ${settle}: dark ${darkShare.toFixed(4)}`);
+      const still = Math.abs(darkShare - lastDark) < 0.002;
+      lastDark = darkShare;
+      calm = (await stats()).n === before && still ? calm + 1 : 0;
     }
     const t1 = Date.now();
     for (let k = 0; k < job.yaws.length; k++) {
       await p.evaluate((y, dt) => { cam.yaw = y; sceneStep(dt, 3); }, job.yaws[k], job.dt);
       await p.screenshot({ path: `${job.outdir}/f${String(k).padStart(4, '0')}.png` });
     }
-    console.log(JSON.stringify({ pos0, pos: await p.evaluate(() => enginePos()), load_s, settle, frames: job.yaws.length, render_s: (Date.now() - t1) / 1000, pending, errors: errs.slice(0, 5) }));
+    console.log(JSON.stringify({ dark: darkShare, pos0, pos: await p.evaluate(() => enginePos()), load_s, settle, frames: job.yaws.length, render_s: (Date.now() - t1) / 1000, pending, errors: errs.slice(0, 5) }));
   } finally { await b.close(); }
 })().catch(e => { console.error(String(e && e.stack || e)); process.exit(1); });

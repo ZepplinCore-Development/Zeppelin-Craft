@@ -1713,8 +1713,9 @@ def model_render(specs, out, sheet_name, cols):
 @click.option('--still', is_flag=True, help='one PNG at --facing instead of a GIF')
 @click.option('--no-creatures', is_flag=True, help='gameobjects only')
 @click.option('--max-mb', type=float, default=9.5, show_default=True, help='GIF size budget (Discord: 10 MB)')
+@click.option('--pane-arg', 'pane_args', multiple=True, help='extra pane.html flag k=v (debug, e.g. nomips=1)')
 def model_scene(at, map_id, out, facing, distance, pitch, turn, bounce, seconds, fps, width, height, radius, still,
-                no_creatures, max_mb):
+                no_creatures, max_mb, pane_args):
     """Render a map scene OFFLINE - terrain, ADT doodads and WMOs, plus the world DB's gameobject and creature
     spawns - to a GIF with a panning camera, or a still PNG (ACF-247). No client, no worldserver, no restart: a
     spawn shows as soon as its SQL is applied. Use it to check placement before handing content back.
@@ -1727,23 +1728,27 @@ def model_scene(at, map_id, out, facing, distance, pitch, turn, bounce, seconds,
     Files resolve in client load order (enabled zpaks' parsed-assets, then STOCK), so it shows what ships.
     Drawn by the ACF-216 viewer engine in headless Chromium (lib/scene_offline.py has the engine traps):
       * creatures wear their display skins and play their default (Stand) animation; doodads animate
-      * NOT drawn yet: character-model NPCs (bakes - dwarves, tauren, ...): listed as skipped
+      * character-model NPCs (dwarves, tauren, ...) wear their NPC bake, hair and gear geosets; their helmets,
+        shoulders and weapons (attached models) are not drawn
+      * every NPC stands idle: emote states (work, sit, talk) are not played
       * no zone lighting, sky or fog (the web engine has no light data): one default light. For a post-quality
         GIF with real lighting use `zep client scene` (the real client; needs the spawns live)
       * WMO gameobject displays are skipped; GO/creature rotation is yaw only
-    Takes ~1-2 min: ~30-60 s to stream the area, ~1.3 s a frame (software WebGL).
+    Takes ~1-4 min: 30-180 s to stream the area (host load), a settle phase, ~1 s a frame (software WebGL).
     """
     from lib import scene_offline as so
     x, y, z = (float(v) for v in at.replace(',', ' ').split())
     rep = so.render(map_id, (x, y, z), Path(out), facing=facing, distance=distance, pitch_deg=pitch, turn_deg=turn,
                     bounce=bounce, seconds=seconds, fps=fps, width=width, height=height, radius=radius, still=still,
-                    max_mb=max_mb, creatures=not no_creatures, log=click.echo)
+                    max_mb=max_mb, creatures=not no_creatures,
+                    pane_args=dict(a.split('=', 1) for a in pane_args), log=click.echo)
     for s in rep['skipped']:
         click.echo(f"  skipped creature guid {s['guid']} entry {s['entry']} display {s['display']}: {s['why']}")
     for m in rep['missing'][:20]:
         click.echo(f'  missing file: {m}')
     ld = rep['load']
     click.echo(f"loaded in {ld['load_s']:.0f} s ({rep['requests']} files, {ld['pending']} still pending), "
+               f"settled in {ld['settle']} rounds ({100 * ld.get('dark', 0):.1f}% black pixels), "
                f"{ld['frames']} frames in {ld['render_s']:.0f} s" + (f"; page errors: {ld['errors']}" if ld['errors'] else ''))
     if still:
         click.echo(f"{rep['png']}  ({rep['size'] // 1024} KB)")
