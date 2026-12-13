@@ -751,17 +751,13 @@ TEST_ACCOUNT_RBAC = (9,)
 
 
 def _grant_test_flags(account_ids):
-    ids = sorted({int(i) for i in account_ids})
-    if not ids:
-        return
-    values = ', '.join(f'({a}, {p}, 1, -1)' for a in ids for p in TEST_ACCOUNT_RBAC)
-    _sql(f"REPLACE INTO rbac_account_permissions (accountId, permissionId, granted, realmId) VALUES {values}",
-         'acore_auth')
+    from lib import test_accounts
+    test_accounts.grant(account_ids)
 
 
 @client.command('test-flags')
 def client_test_flags():
-    """Grant the test-account RBAC flags to every harness account (back-fill).
+    """Grant the test-account RBAC flags to every harness account and every ZEP* account (back-fill).
 
     Covers account.txt and accounts/*.txt. The flag is RBAC 9: the account can never earn a Realm
     First! achievement (core change ACI-507), so `.achievement checkall` on a lvl-80 test char does
@@ -774,6 +770,11 @@ def client_test_flags():
     quoted = ','.join("'" + n.replace("'", "") + "'" for n in sorted(names))
     rows = _sql(f"SELECT id, username FROM account WHERE username IN ({quoted})", 'acore_auth')
     _grant_test_flags([r['id'] for r in rows])
+    from lib import test_accounts
+    fixed = test_accounts.ensure()  # every ZEP* account too (fleet, ad-hoc, .account create)
+    if fixed:
+        click.echo(f"RBAC {','.join(map(str, TEST_ACCOUNT_RBAC))} granted to ZEP* accounts without it: "
+                   + ', '.join(sorted(fixed)))
     missing = names - {r['username'].upper() for r in rows}
     click.echo(f"RBAC {','.join(map(str, TEST_ACCOUNT_RBAC))} granted to {len(rows)} test account(s)"
                + (f"; no auth account for: {', '.join(sorted(missing))}" if missing else ''))

@@ -82,10 +82,15 @@ def create_account(username: str, password: str) -> str:
         f"SELECT id FROM account WHERE username = '{username.upper()}'",
         'acore_auth'
     )
+    account_id = '?'
     if success and result:
         lines = result.strip().split('\n')
-        return lines[1].strip() if len(lines) > 1 else '?'
-    return '?'
+        account_id = lines[1].strip() if len(lines) > 1 else '?'
+    # ACI-507: a ZEP* account is a test account and can never earn a Realm First!
+    from lib import test_accounts
+    if test_accounts.is_test_name(username) and account_id.isdigit():
+        test_accounts.grant([int(account_id)])
+    return account_id
 
 
 @account.command('create')
@@ -93,6 +98,9 @@ def create_account(username: str, password: str) -> str:
 @click.argument('password')
 def account_create(username, password):
     """Create a new game account.
+
+    A username starting with ZEP is a test account: it gets RBAC 9 (no Realm First!
+    achievements, ACI-507) at creation. Test-harness accounts: prefer `zep client account`.
 
     Examples:
         zep account create myuser mypass
