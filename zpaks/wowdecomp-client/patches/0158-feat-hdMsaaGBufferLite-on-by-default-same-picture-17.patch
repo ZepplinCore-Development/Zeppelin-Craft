@@ -1,0 +1,30 @@
+From 85f054fc461559c416e5da950b42a6b92134f8b3 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Sun, 13 Dec 2026 12:26:08 +0000
+Subject: [PATCH] feat: hdMsaaGBufferLite on by default - same picture, 17-28
+ ms cheaper under MSAA 4x (ACI-475)
+
+F-219 iGPU 1080p MSAA 4x, live toggles 2 rounds x 2 scenes: World 69 -> 52.5 ms Stormwind, 144 -> 115.5 ms Elwynn.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJQxhNtG1Pn84Mf8rpy
+---
+ Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanAlphaAA.cpp | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanAlphaAA.cpp b/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanAlphaAA.cpp
+index 642f4b25..172b99fc 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanAlphaAA.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanAlphaAA.cpp
+@@ -52,7 +52,7 @@ void UpdateMsaaGBuffer() {
+     if (!lite)
+         lite = Var("hdMsaaGBufferLite", "HD (Vulkan): the multisampled G-buffer's sun shadow record (hdMsaaGBuffer): 0 full (the world shaded three "
+                    "times: as drawn, shaded, sunlit), 1 lite (drawn sunlit, shaded once more -- at sample 0 only for per-sample foliage; "
+-                   "same picture)", "0");
++                   "same picture)", "1");
+     wxlvk::native::present::SetMsaaGBufferLite(lite && lite->m_intValue > 0 ? 1u : 0u);
+ }
+ 
+-- 
+2.34.1
+
