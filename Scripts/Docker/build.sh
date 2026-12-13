@@ -6,11 +6,11 @@
 # BuildKit build of a target in apps/docker/Dockerfile, with the same context, args and tags
 # docker-compose.yml used.
 #
-# Usage: ./build.sh                     build every AzerothCore image
+# Usage: ./build.sh                     build every image (AzerothCore + wowchat)
 #        ./build.sh worldserver         build only the named image(s)
-#        ./build.sh wowchat             build the WoWChat Discord bridge (ACF-246) from
+#        ./build.sh wowchat             only the WoWChat Discord bridge (ACF-246): built from
 #                                       Zeppelin-Tools/wowchat (forge zpak tool-wowchat) as
-#                                       zeppelin/wowchat:latest_local; only when named
+#                                       zeppelin/wowchat:latest_local
 #
 # Needs BuildKit (the Dockerfile uses RUN --mount for ccache and the .git bind):
 #   - `docker buildx` when the plugin is installed, else
@@ -42,13 +42,13 @@ LOG="$ZEPPELIN_CORE/build.log"
 
 # image name -> Dockerfile target (as in docker-compose.yml; worldserver first, the others then
 # reuse its compiled build stage from the layer cache)
-IMAGES=(worldserver authserver db-import client-data tools)
+IMAGES=(worldserver authserver db-import client-data tools wowchat)
 declare -A TARGETS=([worldserver]=worldserver [authserver]=authserver [db-import]=db-import [client-data]=client-data [tools]=tools [wowchat]=wowchat)
 
 if [ $# -gt 0 ]; then
     for image in "$@"; do
         if [ -z "${TARGETS[$image]}" ]; then
-            echo -e "${RED}ERROR: unknown image '$image' (known: ${IMAGES[*]} wowchat)${NC}"
+            echo -e "${RED}ERROR: unknown image '$image' (known: ${IMAGES[*]})${NC}"
             exit 1
         fi
     done
