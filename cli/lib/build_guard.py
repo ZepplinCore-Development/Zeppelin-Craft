@@ -45,7 +45,14 @@ def cgroup_headroom() -> Optional[int]:
         cap = (CGROUP / 'memory.max').read_text().strip()
         if cap == 'max':
             return None
-        return int(cap) - int((CGROUP / 'memory.current').read_text())
+        used = int((CGROUP / 'memory.current').read_text())
+        # memory.current counts page cache; inactive file pages are dropped before the cgroup OOMs,
+        # so they are headroom (2026-12-13: 3.8 GB of cache made the guard stop builds at "2.8 GB free").
+        for line in (CGROUP / 'memory.stat').read_text().splitlines():
+            if line.startswith('inactive_file '):
+                used -= int(line.split()[1])
+                break
+        return int(cap) - used
     except (OSError, ValueError):
         return None
 
