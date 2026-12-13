@@ -640,8 +640,18 @@ def resolve(result: dict, ix: ai.AssetIndex, choices: dict, zpaks: List[dict], l
             skins_of.setdefault(mp_, set()).update(
                 str(r_.get(f'texture_variation_{i}') or '').lower() for i in (1, 2, 3))
     from lib.model_viewer_deploy import client_texture_name
+    from lib.retail import CACHE as _RETAIL_CACHE
     for mp_, f_ in list(want.items()):
-        if f_ is None or hc._is_stock(f_) or '/retail_cache/' in str(f_):
+        if f_ is None or hc._is_stock(f_):
+            continue
+        # a fixed file (logs/curate_fixed) has no owner of its own: its pack file's owner closes its textures
+        # (I-490: the 47 portrait-camera recipes dropped 14 pack-only textures, frostwurm_body_full.blp ...)
+        orig_ = fixed_from.get(mp_, f_) if fixed_dir in f_.parents else f_
+        # our retail conversions close from the converter's own output (logs/retail_cache/out/<path>): the same
+        # retail model's textures, never another model's. Skipped before, so their hardcoded textures shipped
+        # nowhere: void terror solid green, darkhound / naga lord / prairie dog without reflection maps (I-438)
+        retail_ = '/retail_cache/' in str(orig_)
+        if retail_ and not mp_.endswith('.m2'):
             continue
         if mp_.endswith('.wmo'):
             # WMO roots read their textures from MOTX. The closure used to skip WMOs entirely, so a pack
@@ -666,13 +676,15 @@ def resolve(result: dict, ix: ai.AssetIndex, choices: dict, zpaks: List[dict], l
                 needed_ |= {f'{folder_}/{n_}.blp' for n_ in skins_of.get(mp_, ()) if n_}
         else:
             continue
-        # a fixed file (logs/curate_fixed) has no owner of its own: its pack file's owner closes its textures
-        # (I-490: the 47 portrait-camera recipes dropped 14 pack-only textures, frostwurm_body_full.blp ...)
-        owner_ = ai_owner(fixed_from.get(mp_, f_) if fixed_dir in f_.parents else f_)
+        owner_ = ai_owner(orig_)
         for tp_ in sorted(needed_):
             if want.get(tp_) is not None or tp_ in ix.stock or tp_ in rest:
                 continue
-            src_f = ix._src_files(owner_).get(tp_) if owner_ in srcs else None
+            if retail_:
+                src_f = _RETAIL_CACHE / 'out' / tp_
+                src_f = src_f if src_f.is_file() else None
+            else:
+                src_f = ix._src_files(owner_).get(tp_) if owner_ in srcs else None
             if src_f is not None:
                 want[tp_] = src_f
                 report['textures_closed'].append(tp_)
