@@ -1,8 +1,8 @@
-From d91406d3a8cda59df5ea6192b9adba7e991334ea Mon Sep 17 00:00:00 2001
+From 87282ee54e36debc28fdaa7c2b3b988c85e94156 Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Sun, 13 Dec 2026 04:09:35 +0000
 Subject: [PATCH] Zeppelin: names override, link regex fix, daily post queue,
- message-content switch, Dockerfile (ACF-246)
+ message-content switch, GM achievement parse, Dockerfile (ACF-246)
 
 - discord.achievement_names: URL or file of id,name rows overriding the
   bundled achievements.csv, loaded and logged at start-up; falls back to the
@@ -16,6 +16,9 @@ Subject: [PATCH] Zeppelin: names override, link regex fix, daily post queue,
 - discord.enable_message_content (default 1): 0 leaves out the privileged
   MESSAGE_CONTENT intent (Discord refuses the gateway with 4014 when it is not
   enabled in the developer portal); Discord->WoW relay and dot commands are off
+- SMSG_GM_MESSAGECHAT achievement types carry no GM name (AzerothCore
+  BuildChatPacket, same as the client); skipping one threw and dropped every
+  guild achievement earned by a GM
 - Dockerfile (JDK 11 build, JRE 11 alpine) with the nope01/wowchat-docker
   layout: /wowchat.conf mount and run.sh entrypoint
 
@@ -30,8 +33,9 @@ Claude-Session: https://claude.ai/code/session_01UHcJJRLNcXkuGDcY5xaM9d
  src/main/scala/wowchat/discord/Discord.scala  |  25 ++-
  .../wowchat/discord/MessageResolver.scala     |  28 ++--
  .../scala/wowchat/discord/PostQueue.scala     | 156 ++++++++++++++++++
+ .../wowchat/game/GamePacketHandlerWotLK.scala |   5 +-
  .../scala/wowchat/game/GameResources.scala    |  63 +++++--
- 9 files changed, 287 insertions(+), 32 deletions(-)
+ 10 files changed, 291 insertions(+), 33 deletions(-)
  create mode 100644 .dockerignore
  create mode 100644 Dockerfile
  create mode 100644 src/main/scala/wowchat/discord/PostQueue.scala
@@ -415,6 +419,22 @@ index 0000000..3fc86ce
 +    } finally in.close()
 +  }
 +}
+diff --git a/src/main/scala/wowchat/game/GamePacketHandlerWotLK.scala b/src/main/scala/wowchat/game/GamePacketHandlerWotLK.scala
+index 5084d6e..9c3462c 100644
+--- a/src/main/scala/wowchat/game/GamePacketHandlerWotLK.scala
++++ b/src/main/scala/wowchat/game/GamePacketHandlerWotLK.scala
+@@ -136,7 +136,10 @@ class GamePacketHandlerWotLK(realmId: Int, realmName: String, sessionKey: Array[
+ 
+     msg.byteBuf.skipBytes(4)
+ 
+-    if (msg.id == SMSG_GM_MESSAGECHAT) {
++    // Zeppelin: a GM sender gets SMSG_GM_MESSAGECHAT, but achievement types carry no GM name
++    // (Chat.cpp BuildChatPacket; the client reads it the same way). Skipping one there
++    // misaligned the packet and a GM's guild achievement was silently dropped.
++    if (msg.id == SMSG_GM_MESSAGECHAT && tp != ChatEvents.CHAT_MSG_ACHIEVEMENT && tp != ChatEvents.CHAT_MSG_GUILD_ACHIEVEMENT) {
+       msg.byteBuf.skipBytes(4)
+       msg.skipString
+     }
 diff --git a/src/main/scala/wowchat/game/GameResources.scala b/src/main/scala/wowchat/game/GameResources.scala
 index 779bd5d..2196c1b 100644
 --- a/src/main/scala/wowchat/game/GameResources.scala
