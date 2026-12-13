@@ -28,8 +28,9 @@ Engine facts the server works around (each cost a probe):
     the zero matrix pinned every pixel to texel (0,0). The server patches engine/project.data (the shader bundle)
     as it serves it: tcLayerN = chunk UV, padded to the same byte length (the packager's file offsets are fixed).
     Terrain texture animation is lost, but the engine never applied it anyway.
-  * No lighting data: the web build has no database (apiContainer->databaseHandler = nullptr), so there is no zone
-    light, sky or fog - one default light.
+  * No lighting data: the web build has no database (apiContainer->databaseHandler = nullptr), so it has one
+    default light and no fog. lib.scene_light computes the zone's Light.dbc blend for a time of day and the served
+    shader bundle reads those values as constants instead of the scene uniform block.
 """
 from __future__ import annotations
 
@@ -263,6 +264,21 @@ class _Handler(SimpleHTTPRequestHandler):
     splits: dict = None
     last: list = None
 
+    light: dict | None = None
+    bundle: list = None
+    busy: list = None
+    lock = None
+
+    def _bundle(self, engine_dir: Path):
+        """(project.data, project.js) with the terrain UV fix and, with a zone light, its shader constants
+        (lib.scene_light.patch_bundle). Built once per server."""
+        if not self.bundle:
+            from lib import scene_light
+            self.bundle.append(scene_light.patch_bundle((engine_dir / 'project.data').read_bytes(),
+                                                        (engine_dir / 'project.js').read_text('latin1'),
+                                                        self.light, also=engine_data))
+        return self.bundle[0]
+
     def log_message(self, *a):
         pass
 
@@ -296,10 +312,22 @@ class _Handler(SimpleHTTPRequestHandler):
 
     def do_GET(self):
         path = unquote(urlparse(self.path).path)
-        if path == '/mv/__stats':   # the driver's load gate: file requests so far, seconds since the last one
-            return self._send(json.dumps(dict(n=len(self.log), idle=time.time() - self.last[0])).encode(),
-                              'application/json')
-        self.last[0] = time.time()
+        if path == '/mv/__stats':   # the driver's gate: requests so far, seconds idle, responses still sending
+            return self._send(json.dumps(dict(n=len(self.log), idle=time.time() - self.last[0],
+                                              busy=self.busy[0])).encode(), 'application/json')
+        # a request counts as busy until its response is fully written: big HD bakes were still in transfer
+        # while the request count looked settled, and stills caught the dwarves black
+        with self.lock:
+            self.busy[0] += 1
+            self.last[0] = time.time()
+        try:
+            self._get(path)
+        finally:
+            with self.lock:
+                self.busy[0] -= 1
+                self.last[0] = time.time()
+
+    def _get(self, path: str):
         hit = data = None
         if path.startswith(FILES):
             rel = path[len(FILES):]
@@ -337,18 +365,21 @@ class _Handler(SimpleHTTPRequestHandler):
             return self._send(data)
         if not hit:
             return self.send_error(404)
-        if hit.name == 'project.data':
-            return self._send(engine_data(hit.read_bytes()))
+        if hit.parent.name == 'engine' and hit.name in ('project.data', 'project.js'):
+            data, js = self._bundle(hit.parent)
+            return self._send(data) if hit.name == 'project.data' else self._send(js.encode('latin1'),
+                                                                                    'application/javascript')
         ctype = 'application/wasm' if str(hit).endswith('.wasm') else (mimetypes.guess_type(str(hit))[0] or
                                                                         'application/octet-stream')
         self._send(hit.read_bytes(), ctype)
 
 
-def serve(map_id: int, spawns: list, displays: dict | None = None, port: int = 0):
+def serve(map_id: int, spawns: list, displays: dict | None = None, port: int = 0, light: dict | None = None):
     """Start the server in a thread -> (server, base url, request log [(path, found)])."""
     log: list = []
     h = type('H', (_Handler,), dict(files=ClientFiles(STOCK), log=log, map_id=map_id, spawns=spawns,
-                                    displays=displays or {}, splits={}, last=[time.time()]))
+                                    displays=displays or {}, splits={}, last=[time.time()],
+                                    light=light, bundle=[], busy=[0], lock=threading.Lock()))
     srv = ThreadingHTTPServer(('127.0.0.1', port), h)
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     return srv, f'http://127.0.0.1:{srv.server_address[1]}/mv/', log
@@ -366,6 +397,50 @@ def arc_yaws(facing: float, turn_deg: float, frames: int, bounce: bool) -> list[
         s = (ph * 2 if ph < 0.5 else 2 - ph * 2) if bounce else ph
         out.append(centre - turn / 2 + turn * (0.5 - 0.5 * math.cos(math.pi * s)))
     return out
+
+
+def camera_path(at: tuple[float, float, float], facing: float, turn_deg: float, slide: float, frames: int,
+                bounce: bool) -> tuple[list[float], list[list[float]]]:
+    """(yaws, targets) per frame: the eased arc of arc_yaws plus a slide of the orbit target by `slide` yd along the
+    view's right-hand side at the centre yaw (centred on `at`, so the middle frame frames `at`). The slide runs
+    AGAINST the orbit: the camera's path flattens towards a dolly while the view still turns, and the subject stays
+    framed (with both the same way the camp drifted off the edge by the last frame)."""
+    yaws = arc_yaws(facing, turn_deg, frames, bounce)
+    centre = facing + math.pi
+    rx, ry = -math.sin(centre), math.cos(centre)          # pane's right vector at the centre yaw
+    turn = math.radians(turn_deg) or 1.0
+    out = []
+    for yw in yaws:
+        f = (yw - (centre - math.radians(turn_deg) / 2)) / turn - 0.5 if turn_deg else 0.0   # -0.5 .. 0.5, eased
+        out.append([at[0] - rx * slide * f, at[1] - ry * slide * f, at[2]])
+    return yaws, out
+
+
+FFMPEG = Path.home() / '.cache' / 'ms-playwright' / 'ffmpeg-1011' / 'ffmpeg-linux'   # Playwright's build: VP8 only
+
+
+def write_webm(pngs: list[Path], out: Path, fps: int, max_mb: float) -> dict:
+    """VP8 WebM from the frames (Playwright's ffmpeg has libvpx VP8 and no H.264). Bitrate = the size budget spread
+    over the clip (at most 12 Mbit/s); full colour, no palette. Discord plays WebM inline."""
+    secs = len(pngs) / fps
+    kbps = int(min(12000, max_mb * 8000 * 0.9 / max(secs, 0.1)))
+    # Playwright's ffmpeg has no image2 file demuxer and no PNG/raw decoder - only image2pipe + MJPEG: frames go in
+    # on stdin as quality-95 JPEGs
+    import io
+    from PIL import Image
+    cmd = [str(FFMPEG), '-y', '-loglevel', 'error', '-f', 'image2pipe', '-c:v', 'mjpeg', '-framerate', str(fps),
+           '-i', 'pipe:0', '-c:v', 'libvpx', '-b:v', f'{kbps}k', '-crf', '6', '-qmin', '0', '-qmax', '40',
+           '-deadline', 'good', '-cpu-used', '1', '-auto-alt-ref', '0', '-pix_fmt', 'yuv420p', '-an', str(out)]
+    feed = bytearray()
+    for f in pngs:
+        b = io.BytesIO()
+        Image.open(f).convert('RGB').save(b, 'JPEG', quality=95, subsampling=0)
+        feed += b.getvalue()
+    r = subprocess.run(cmd, input=bytes(feed), capture_output=True)
+    if r.returncode:
+        raise RuntimeError(f'ffmpeg failed: {r.stderr.decode(errors="replace")[-800:]}')
+    w, h = Image.open(pngs[0]).size
+    return dict(video=str(out), frames=len(pngs), width=w, height=h, size=out.stat().st_size, kbps=kbps)
 
 
 def write_gif(pngs: list[Path], out: Path, fps: int, max_mb: float, colours: int = 192) -> dict:
@@ -399,9 +474,12 @@ def write_gif(pngs: list[Path], out: Path, fps: int, max_mb: float, colours: int
 
 def render(map_id: int, at: tuple[float, float, float], out: Path, *, facing: float = 0.0, distance: float = 22,
            pitch_deg: float = 20, turn_deg: float = 90, bounce: bool = True, seconds: float = 4, fps: int = 8,
+           slide: float = 0.0, light_time: str | None = '12:00',
            width: int = 800, height: int = 500, radius: float = 150, still: bool = False, max_mb: float = 9.5,
            load_timeout: int = 180, creatures: bool = True, pane_args: dict | None = None, log=print) -> dict:
-    """Render the scene around `at` to a GIF (or one PNG with still=True). Returns a report dict.
+    """Render the scene around `at` to a GIF, a WebM (out ends .webm) or one PNG (still=True). Returns a report dict.
+    light_time: 'HH:MM' for the zone's Light.dbc light and fog (lib.scene_light), None = the engine's default light.
+    slide: yd the camera target travels sideways over the clip, with the orbit (camera_path).
     pane_args: extra pane.html query flags (debug switches such as nomips)."""
     x, y, z = at
     spawns = gameobject_spawns(map_id, x, y, radius)
@@ -419,15 +497,24 @@ def render(map_id: int, at: tuple[float, float, float], out: Path, *, facing: fl
     for f in fdir.glob('f*.png'):
         f.unlink()
     n = 1 if still else max(2, round(seconds * fps))
-    yaws = [facing + math.pi] if still else arc_yaws(facing, turn_deg, n, bounce)
-    srv, base, reqlog = serve(map_id, spawns, displays)
+    if still:
+        yaws, targets = [facing + math.pi], [[x, y, z]]
+    else:
+        yaws, targets = camera_path((x, y, z), facing, turn_deg, slide, n, bounce)
+    light = None
+    if light_time:
+        from lib import scene_light
+        light = scene_light.zone_light(map_id, x, y, light_time)
+        log(f"zone light {light_time}: Light {', '.join(map(str, light['lights']))}; fog {light['fog_start']:.0f}-"
+            f"{light['fog_end']:.0f} yd")
+    srv, base, reqlog = serve(map_id, spawns, displays, light=light)
     jf = fdir / 'job.json'
     try:
         # pane's ?cam dist is multiplied by 1.15 (its square-pane margin); ?view sets yaw, pitch, dist outright
         url = base + 'pane.html?' + urlencode(dict(src='scene', scene='map', model=str(map_id), stepped='1',
                                                    setmap=str(WDT_FDID + map_id), cam=f'{x},{y},{z},{distance}',
                                                    view=f'{yaws[0]},{math.radians(pitch_deg)},{distance}', **(pane_args or {})))
-        jf.write_text(json.dumps(dict(url=url, outdir=str(fdir), width=width, height=height, yaws=yaws, dt=1 / fps,
+        jf.write_text(json.dumps(dict(url=url, outdir=str(fdir), width=width, height=height, yaws=yaws, targets=targets, dt=1 / fps,
                                       load_timeout=load_timeout)))
         from lib.rare_render import CHROME
         # settle: up to 30 rounds of 10 engine frames + 1.5 s; a busy host runs SwiftShader at ~1-2 fps
@@ -457,12 +544,15 @@ def render(map_id: int, at: tuple[float, float, float], out: Path, *, facing: fl
     pngs = sorted(fdir.glob('f*.png'))
     missing = sorted({p[len(FILES):] for p, ok in reqlog if not ok and p.startswith(FILES)
                       and not re.search(r'(?i)maptextures/|\.anim$', p)})
-    rep = dict(spawns=spawns, skipped=skipped, missing=missing, load=info, requests=len(reqlog))
+    rep = dict(spawns=spawns, skipped=skipped, missing=missing, load=info, requests=len(reqlog), light=light)
+    if os.environ.get('SCENE_DEBUG'):
+        rep['reqlog'] = list(reqlog)
     if still:
         out.write_bytes(pngs[0].read_bytes())
         rep.update(png=str(out), size=out.stat().st_size)
     else:
-        rep.update(write_gif(pngs, out, fps, max_mb))
+        rep.update(write_webm(pngs, out, fps, max_mb) if out.suffix.lower() == '.webm'
+                   else write_gif(pngs, out, fps, max_mb))
     for f in pngs:
         f.unlink()
     jf.unlink(missing_ok=True)

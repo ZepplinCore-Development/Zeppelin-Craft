@@ -1699,30 +1699,41 @@ def model_render(specs, out, sheet_name, cols):
 @model.command('scene')
 @click.option('--at', 'at', required=True, help='scene centre "x y z" (world coordinates, as .gps)')
 @click.option('--map', 'map_id', type=int, default=1, show_default=True)
-@click.option('--out', '-o', type=click.Path(dir_okay=False), required=True, help='output .gif (or .png with --still)')
+@click.option('--out', '-o', type=click.Path(dir_okay=False), required=True, help='output .webm (video, full colour), .gif, or .png with --still')
 @click.option('--facing', type=float, default=0.0, show_default=True, help='direction the camera looks (radians, as an orientation)')
 @click.option('--distance', type=float, default=22, show_default=True, help='camera distance from the centre (yd)')
 @click.option('--pitch', type=float, default=20, show_default=True, help='camera height angle (degrees)')
-@click.option('--turn', type=float, default=90, show_default=True, help='arc swept (degrees), centred on --facing')
-@click.option('--bounce/--no-bounce', default=True, show_default=True, help='sweep there and back (loops cleanly)')
+@click.option('--turn', type=float, default=40, show_default=True, help='orbit swept (degrees), centred on --facing')
+@click.option('--slide', type=float, default=6, show_default=True,
+              help='yd the camera slides sideways over the clip, with the orbit (0 = orbit only)')
+@click.option('--bounce/--no-bounce', default=False, show_default=True, help='go there and back (a clean loop)')
 @click.option('--seconds', type=float, default=4, show_default=True)
-@click.option('--fps', type=int, default=8, show_default=True)
+@click.option('--fps', type=int, default=None, help='frames a second [default: 24 for .webm, 8 for .gif]')
 @click.option('--width', type=int, default=800, show_default=True)
 @click.option('--height', type=int, default=500, show_default=True)
 @click.option('--radius', type=float, default=150, show_default=True, help='spawns within this many yd are placed')
 @click.option('--still', is_flag=True, help='one PNG at --facing instead of a GIF')
 @click.option('--no-creatures', is_flag=True, help='gameobjects only')
 @click.option('--max-mb', type=float, default=9.5, show_default=True, help='GIF size budget (Discord: 10 MB)')
+@click.option('--time', 'light_time', default='12:00', show_default=True,
+              help="time of day HH:MM for the zone's Light.dbc light and fog")
+@click.option('--no-light', is_flag=True, help="the engine's default light, no fog (as before ACF-247 step 3)")
 @click.option('--pane-arg', 'pane_args', multiple=True, help='extra pane.html flag k=v (debug, e.g. nomips=1)')
-def model_scene(at, map_id, out, facing, distance, pitch, turn, bounce, seconds, fps, width, height, radius, still,
-                no_creatures, max_mb, pane_args):
+def model_scene(at, map_id, out, facing, distance, pitch, turn, slide, bounce, seconds, fps, width, height, radius, still,
+                no_creatures, max_mb, light_time, no_light, pane_args):
     """Render a map scene OFFLINE - terrain, ADT doodads and WMOs, plus the world DB's gameobject and creature
-    spawns - to a GIF with a panning camera, or a still PNG (ACF-247). No client, no worldserver, no restart: a
+    spawns - to a WebM video or GIF with a moving camera, or a still PNG (ACF-247). No client, no worldserver, no restart: a
     spawn shows as soon as its SQL is applied. Use it to check placement before handing content back.
 
     \b
+        zep model scene --at "-5304 -2840 -55" --facing 0.75 --distance 18 -o camp.webm
         zep model scene --at "-5304 -2840 -55" --facing 0.75 --distance 24 -o camp.gif
         zep model scene --at "-5304 -2840 -55" --facing 0.75 --still -o camp.png
+
+    \b
+    Camera: one eased move over --seconds: an orbit of --turn degrees plus a sideways slide of --slide yd
+    (the middle frame frames --at). WebM = VP8 at the bitrate that fits --max-mb, full colour (Discord plays it
+    inline); GIF = 96-192 colours, autoplays everywhere but bands on terrain.
 
     \b
     Files resolve in client load order (enabled zpaks' parsed-assets, then STOCK), so it shows what ships.
@@ -1731,14 +1742,16 @@ def model_scene(at, map_id, out, facing, distance, pitch, turn, bounce, seconds,
       * character-model NPCs (dwarves, tauren, ...) wear their NPC bake, hair and gear geosets; their helmets,
         shoulders and weapons (attached models) are not drawn
       * every NPC stands idle: emote states (work, sit, talk) are not played
-      * no zone lighting, sky or fog (the web engine has no light data): one default light. For a post-quality
-        GIF with real lighting use `zep client scene` (the real client; needs the spawns live)
+      * zone light and fog from Light.dbc at --time (the client's light blend for the spot); no shadows, no sun or
+        moon, no weather. `zep client scene` is still the exact in-game look (needs the spawns live)
       * WMO gameobject displays are skipped; GO/creature rotation is yaw only
     Takes ~1-4 min: 30-180 s to stream the area (host load), a settle phase, ~1 s a frame (software WebGL).
     """
     from lib import scene_offline as so
     x, y, z = (float(v) for v in at.replace(',', ' ').split())
-    rep = so.render(map_id, (x, y, z), Path(out), facing=facing, distance=distance, pitch_deg=pitch, turn_deg=turn,
+    fps = fps or (24 if str(out).lower().endswith('.webm') else 8)
+    rep = so.render(map_id, (x, y, z), Path(out), facing=facing, distance=distance, pitch_deg=pitch, turn_deg=turn, slide=slide,
+                    light_time=None if no_light else light_time,
                     bounce=bounce, seconds=seconds, fps=fps, width=width, height=height, radius=radius, still=still,
                     max_mb=max_mb, creatures=not no_creatures,
                     pane_args=dict(a.split('=', 1) for a in pane_args), log=click.echo)
@@ -1752,6 +1765,9 @@ def model_scene(at, map_id, out, facing, distance, pitch, turn, bounce, seconds,
                f"{ld['frames']} frames in {ld['render_s']:.0f} s" + (f"; page errors: {ld['errors']}" if ld['errors'] else ''))
     if still:
         click.echo(f"{rep['png']}  ({rep['size'] // 1024} KB)")
+    elif 'video' in rep:
+        click.echo(f"{rep['video']}  {rep['frames']} frames {rep['width']}x{rep['height']}, VP8 {rep['kbps']} kbit/s, "
+                   f"{rep['size'] / 1e6:.1f} MB")
     else:
         click.echo(f"{rep['gif']}  {rep['frames']} frames {rep['width']}x{rep['height']}, {rep['colours']} colours, "
                    f"{rep['size'] / 1e6:.1f} MB")
