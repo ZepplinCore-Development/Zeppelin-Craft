@@ -512,6 +512,7 @@ def _run_named_preprocessor(name: str, zpak: Dict[str, Any]) -> bool:
     """
     dispatch = {
         'item-dbc-sync': _preprocess_item_dbc_sync,
+        'loremaster-sync': _preprocess_loremaster_sync,
         'dbc-export': _preprocess_dbc_export,
         'dbc-reorder': _preprocess_dbc_reorder,
         'trs-generate': _preprocess_trs_generate,
@@ -684,6 +685,24 @@ def _preprocess_item_dbc_sync(zpak: Dict[str, Any]) -> bool:
 
     print(f"Synced {len(rows)} custom items to item.dbc")
     return _sync_start_outfit_items(zpak_path, dbc_config)
+
+
+def _preprocess_loremaster_sync(zpak: Dict[str, Any]) -> bool:
+    """ACF-245: regenerate the per-zone Loremaster achievements from acore_world and apply them to
+    the DBC database, so a PATCH-Z build never ships stale quest counts. Must run before dbc-export.
+    Same as `zep world quest loremaster` + applying both [AUTO,F-245] files (lib/loremaster.py)."""
+    from commands.sql import run_mysql_query
+    from lib import loremaster
+
+    dbc_config = DBCConfig.from_env(Path(zpak['path']).parent.parent / 'cli' / '.env')
+    try:
+        ok, message = loremaster.sync(run_mysql_query,
+                                      lambda sql: run_sql(sql, dbc_config, dbc_config.live),
+                                      lambda sql: run_sql(sql, dbc_config))
+    except RuntimeError as e:
+        ok, message = False, f"loremaster-sync: {e}"
+    print(message)
+    return ok
 
 
 def _sync_start_outfit_items(zpak_path: Path, dbc_config: DBCConfig) -> bool:

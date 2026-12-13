@@ -123,9 +123,14 @@ def quest_loremaster(dry_run):
     ids stable in zpaks/zep-legacy/loremaster_ids.json (character progress is keyed on them).
     One achievement per zone and side (type 11, zone id = QuestSortID), stock 1676/1677/1678/1680
     become type 8 metas over them; The Loremaster 1681/1682 is untouched.
-    Rerun after adding or removing quests, then:
+    Runs AUTOMATICALLY in every PATCH-Z parse build (zep-legacy preprocessor `loremaster-sync`,
+    before dbc-export): it regenerates from the live world DB and applies the SQL to the DBC DB.
+    Run it by hand to preview (--dry-run) or outside a build; then apply with
       zep dbc edit modify "zpaks/zep-legacy/dbc/[AUTO,F-245]_achievement.sql"   (and _criteria)
-      zep build patch-mpq --parse-build -p Z   (client DBC + server data/dbc)
+    An issued achievement is never dropped (the worldserver deletes every character's row of an
+    achievement missing from the DBC at startup): one the rules stop producing is kept, out of the
+    meta, and listed as RETAINED. To really retire one, remove its key from loremaster_ids.json
+    after checking no character holds it.
     Traps: side comes from the quest giver's faction, never AllowableRaces alone (mostly 0);
     requirement = 90% of achievable quests (stock Outland/Northrend level) so one broken quest never blocks a zone.
     """
@@ -135,11 +140,13 @@ def quest_loremaster(dry_run):
     from lib import loremaster as lm
 
     cfg = DBCConfig.from_env(_P(__file__).parent.parent / '.env')
-    rows, _, metas = lm.generate(run_mysql_query, lambda s: run_sql(s, cfg, cfg.live), write=not dry_run)
+    rows, _, metas, changed = lm.generate(run_mysql_query, lambda s: run_sql(s, cfg, cfg.live), write=not dry_run)
     side = {-1: 'both', 0: 'Horde', 1: 'Alliance'}
     for r in rows:
+        tag = 'RETAINED, not in meta' if r['retained'] else ('' if r['in_meta'] else 'race-only, not in meta')
         click.echo(f"{r['continent']:<17} {r['zone']:>5} {r['name']:<34} {side[r['faction']]:<8} "
-                   f"{r['required']:>4}/{r['available']:<4} {'' if r['in_meta'] else 'race-only, not in meta'}")
-    click.echo(f"{len(rows)} zone achievements; meta children: {metas}")
-    if not dry_run:
-        click.echo(f'wrote {lm.SQL_ACH.name}, {lm.SQL_CRIT.name}, {lm.ID_FILE.name}')
+                   f"{r['required']:>4}/{r['available']:<4} {tag}")
+    click.echo(f"{len(rows)} zone achievements; meta children: {metas}; "
+               f"{'SQL changed' if changed else 'SQL unchanged'}")
+    if not dry_run and changed:
+        click.echo(f'wrote {lm.SQL_ACH.name}, {lm.SQL_CRIT.name}')

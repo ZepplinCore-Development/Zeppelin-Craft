@@ -802,8 +802,8 @@ INSERT INTO `achievement_criteria` SET
   `achievement_id` = 5273,
   `type` = 11,
   `req_asset_id` = 400,
-  `req_asset_count` = 55,
-  `desc_enus` = 'Complete 55 quests in Thousand Needles',
+  `req_asset_count` = 58,
+  `desc_enus` = 'Complete 58 quests in Thousand Needles',
   `desc_flags` = 16712190,
   `flags` = 1,
   `ui_order` = 1;
@@ -813,8 +813,8 @@ INSERT INTO `achievement_criteria` SET
   `achievement_id` = 5274,
   `type` = 11,
   `req_asset_id` = 400,
-  `req_asset_count` = 36,
-  `desc_enus` = 'Complete 36 quests in Thousand Needles',
+  `req_asset_count` = 38,
+  `desc_enus` = 'Complete 38 quests in Thousand Needles',
   `desc_flags` = 16712190,
   `flags` = 1,
   `ui_order` = 1;

@@ -178,8 +178,11 @@ def achievable(world_query, dbc_query, zone_ids):
     return keys, ids
 
 
-def plan(world_query, dbc_query):
-    """Zone achievements to emit: dicts (continent, zone, name, faction, available, required, in_meta).
+def plan(world_query, dbc_query, issued=()):
+    """Zone achievements to emit: dicts (continent, zone, name, faction, available, required, in_meta,
+    retained). `issued` = zone:faction keys that already have an id (loremaster_ids.json): one the
+    rules no longer produce is still emitted (retained, out of the meta), because the worldserver
+    DELETES every character's row of an achievement that vanished from the DBC at startup.
     Every zone counts the quests open to every race of the side and is in the continent meta,
     except RACE_LOCKED zones (goblin Kezan / Lost Isles, worgen Gilneas): those get an achievement
     over their race-only quests but stay out of the meta. Starter zones like Elwynn stay in."""
@@ -201,7 +204,18 @@ def plan(world_query, dbc_query):
             groups = [(s, *v) for s, v in per.items()]
         for faction, ks, in_meta in groups:
             out.append(dict(continent=cont, zone=zone, name=name, faction=faction, available=len(ks),
-                            required=max(1, math.floor(len(ks) * REQUIRE_SHARE)), in_meta=in_meta))
+                            required=max(1, math.floor(len(ks) * REQUIRE_SHARE)), in_meta=in_meta,
+                            retained=False))
+    emitted = {f"{r['zone']}:{r['faction']}" for r in out}
+    for key in sorted(set(issued) - emitted):
+        zone, faction = map(int, key.split(':'))
+        if zone not in zs:
+            continue
+        side = 0 if faction == -1 else faction
+        ks = keys[zone][side]['any' if zone in RACE_LOCKED else 'open']
+        cont, name = zs[zone]
+        out.append(dict(continent=cont, zone=zone, name=name, faction=faction, available=len(ks),
+                        required=max(1, math.floor(len(ks) * REQUIRE_SHARE)), in_meta=False, retained=True))
     out.sort(key=lambda r: (r['continent'], not r['in_meta'], r['name'], r['faction']))
     return out
 
@@ -227,9 +241,11 @@ def _q(s):
 
 
 def generate(world_query, dbc_query, write=True):
-    rows = plan(world_query, dbc_query)
-    icons = _icons(dbc_query)
+    """Regenerate the SQL + id map. Returns (rows, achievement ids, meta child counts, changed):
+    changed = the SQL files differ from what is on disk (nothing to apply when False)."""
     ids = json.loads(ID_FILE.read_text()) if ID_FILE.exists() else {'achievement': {}, 'criteria': {}}
+    rows = plan(world_query, dbc_query, issued=[k for k in ids['achievement'] if not k.startswith('meta:')])
+    icons = _icons(dbc_query)
     used_a, used_c = set(ids['achievement'].values()), set(ids['criteria'].values())
 
     ach, crit = [], []
@@ -306,8 +322,27 @@ WHERE `id` = {meta};""")
                     f"-- stock summed type 11 criteria of the continent metas, replaced by type 8 below\n"
                     f"DELETE FROM `achievement_criteria` WHERE `achievement_id` IN ({','.join(map(str, metas))});\n\n")
     c_sql += '\n\n'.join(s for _, s in sorted(crit + meta_crit)) + '\n'
-    if write:
+    old = tuple(f.read_text() if f.exists() else '' for f in (SQL_ACH, SQL_CRIT))
+    changed = old != (a_sql, c_sql)
+    if write and changed:
         SQL_ACH.write_text(a_sql)
         SQL_CRIT.write_text(c_sql)
+    if write:
         ID_FILE.write_text(json.dumps(ids, indent=1, sort_keys=True) + '\n')
-    return rows, all_ach, {m: len(meta_children[m]) for m in metas}
+    return rows, all_ach, {m: len(meta_children[m]) for m in metas}, changed
+
+
+def sync(world_query, dbc_query, apply_sql):
+    """PATCH-Z preprocessor `loremaster-sync` (zep-legacy, runs before dbc-export): regenerate from
+    the live world DB and ALWAYS apply both files to the live DBC database with apply_sql(text) ->
+    (ok, out): they are idempotent and take <1 s, and "changed on disk" is no proof the DBC DB has
+    them (a manual `zep world quest loremaster` writes without applying). Returns (ok, message)."""
+    rows, _, metas, changed = generate(world_query, dbc_query)
+    kept = [r for r in rows if r['retained']]
+    note = f"{len(rows)} zone achievements, metas {metas}, SQL {'changed' if changed else 'unchanged'}" + (
+        f"; RETAINED (rules no longer produce them): {', '.join(r['name'] for r in kept)}" if kept else '')
+    for f in (SQL_ACH, SQL_CRIT):
+        ok, out = apply_sql(f.read_text())
+        if not ok:
+            return False, f"loremaster-sync: applying {f.name} failed: {out.strip()}"
+    return True, f"loremaster-sync: applied ({note})"

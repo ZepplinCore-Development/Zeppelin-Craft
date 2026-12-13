@@ -15,6 +15,7 @@
     "preprocessors": [
       "model-transforms",
       "item-dbc-sync",
+      "loremaster-sync",
       "dbc-export",
       "trs-generate"
     ],
