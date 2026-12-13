@@ -7,8 +7,9 @@
   var MODULES = {achievement: true};
   var types = ['achievement', 'item', 'spell', 'quest', 'npc', 'object'];
   for (var i = 0; i < types.length; i++) {
-    var v = p.get(types[i]);
-    if (v && /^\d+$/.test(v)) {
+    // Leading digits only: Discord's unfurler keeps trailing text, e.g. "?achievement=5104)!"
+    var m = /^(\d+)/.exec(p.get(types[i]) || ''), v = m && m[1];
+    if (v) {
       location.replace(MODULES[types[i]] ? base + types[i] + '/' + v + '.html'
         : (window.ZEPDB_FALLBACK || '') + '?' + types[i] + '=' + v);
       return;
