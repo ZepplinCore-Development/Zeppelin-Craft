@@ -379,6 +379,12 @@ def model_curate(ctx, do_apply, choices_path):
         click.echo(f"  unresolved: {len(rep['textures_unresolved']):,} textures with no compatible option, "
                    f"{len(rep['bake_no_compatible']):,} displays with no compatible bake (kept as today)")
         click.echo(f"  dbc: {rep['rows']:,} rows -> {sum(map(len, sql.values())):,} stock-diff statements")
+        za, zy = rep.get('zone_art') or [], rep.get('zpak_yield') or {}
+        nq = sum(1 for z in za if z['ships'].startswith('PATCH-Q'))
+        click.echo(f"  zpak overrides: {len(za):,} paths where our zpak's own art meets a PATCH-Q file ({len(za) - nq:,} ours, "
+                   f"{nq:,} PATCH-Q by pick; decide on the picker's texture cards); "
+                   f"{sum(map(len, zy.values())):,} zpak copies yield to PATCH-Q"
+                   + (f" ({', '.join(f'{z} {len(v)}' for z, v in sorted(zy.items()))})" if zy else ''))
         (logs / 'hd_curate_report.json').write_text(json.dumps(rep, indent=1, default=str))
         if not do_apply:
             click.echo(f'  dry run ({time.time() - t0:.0f}s). Re-run with --apply to write {hc.CURATED_ZPAK}.')
@@ -392,6 +398,8 @@ def model_curate(ctx, do_apply, choices_path):
         mf = hc.write_manifest(manifest, zdir, {'layers': True, 'files': len(manifest),
                                                  'generated': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())})
         click.echo(f'    manifest: {mf}')
+        yf = hc.write_yield(zy, zdir)
+        click.echo(f'    zpak yield: {yf} (zep build patch-mpq leaves these copies out of their patch)')
         if rep.get('outfits') or any(f.name.startswith('custom_') for f in (craft_root / 'zpaks' / 'zep-npc-wardrobe' / 'outfits').glob('*.json')):
             from lib.hd_curate_outfits import write_manifests
             from commands.sql import run_mysql_query

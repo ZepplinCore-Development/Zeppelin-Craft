@@ -367,3 +367,18 @@ def write_manifest(manifest: Dict[str, Entry], zpak_dir: Path, meta: dict) -> Pa
     rows = {_arc(p): [e.zpak, _sha1(e.file)] for p, e in sorted(manifest.items())}
     out.write_text(json.dumps({'meta': meta, 'files': rows}, indent=0, separators=(',', ':')))
     return out
+
+
+YIELD_FILE = 'zpak_yield.json'
+
+
+def write_yield(zpak_yield: Dict[str, Dict[str, str]], zpak_dir: Path) -> Path:
+    """zpak_yield.json (git-tracked, ACI-490): zpak -> {archive path: sha1 of that zpak's copy} for the copies
+    PATCH-Q's file must win over although the zpak packs into a later patch letter. `zep build patch-mpq` leaves
+    a listed copy out of its patch while the zpak's file still has that sha1 (a changed file is re-decided by
+    the next curate, and until then the build refuses it as a PATCH-Q shadow)."""
+    import json
+    out = zpak_dir / YIELD_FILE
+    out.write_text(json.dumps({z: dict(sorted(v.items())) for z, v in sorted(zpak_yield.items())},
+                              indent=0, separators=(',', ':')) + '\n')
+    return out

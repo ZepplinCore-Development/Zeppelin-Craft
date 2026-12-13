@@ -1169,9 +1169,20 @@ class Deployer:
         (map) of a model using it and the map key to swap for each option."""
         out = []
         multi = sorted(p for p, a in self.ix.textures.items() if len(a.options) > 1)
+        # ACI-490: our enabled zpaks (zone content, zep-models ...) are options too. Where one ships its OWN art at a
+        # path a community pack also ships, it is a decision: undecided, our zpak's file is what the game shows
+        # (curate leaves the path out of PATCH-Q); a pick of another option makes PATCH-Q's file win, and the
+        # zpak's copy is left out of its patch (zep-hd-curated/zpak_yield.json).
+        ours = {s.name: s for s in self.ix.sources if s.kind == 'zpak' and s.enabled and s.client_patch}
+        packs = {s.name for s in self.ix.sources if s.kind == 'library'}
+        rank = lambda o: max(((ours[x].client_patch, ours[x].priority) for x in o.sources if x in ours), default=('', 0))
         for i, p in enumerate(multi):
             a = self.ix.textures[p]
             cur, why = self.picks.texture(p, {})
+            zone_opts = [o for o in a.options if 'stock' not in o.sources and any(x in ours for x in o.sources)]
+            zone = bool(zone_opts) and any(x in packs for o in a.options for x in o.sources)
+            if zone and p not in self.picks.tex_choice:
+                cur = max(zone_opts, key=rank)                       # what the game shows until someone decides
             refs = sorted(self.ix.tex_refs.get(p, set()))
             opts = []
             meshes = [m for k, m in refs if k == 'mesh']
@@ -1197,9 +1208,16 @@ class Deployer:
                 opts.append({'key': o.key, 'sources': srcs_, 'size': o.size, 'cas': self.store.put(o.files[p]),
                              'compatible': comp, 'dupes': len(group) - 1,
                              **{k: o.meta.get(k) for k in ('w', 'h', 'fmt', 'alpha', 'mips')}})
-            # only a real choice is offered: 2+ distinct options that fit the picked mesh(es)
-            if sum(1 for x in opts if x['compatible']) < 2:
+            # only a real choice is offered: 2+ distinct options that fit the picked mesh(es) - or our zpak's own
+            # art against a pack's, even when it does not fit (the stock-layout ogre skin on the HD ogre mesh)
+            if sum(1 for x in opts if x['compatible']) < 2 and not zone:
                 continue
+            flags = []
+            if zone:
+                zk = {alias.get(o.key, o.key) for o in zone_opts}
+                flags.append('zone art: ' + ', '.join(sorted({x for o in zone_opts for x in o.sources if x in ours})))
+                if any(x['key'] in zk and not x['compatible'] for x in opts):
+                    flags.append('zone art does not fit the mesh')
             if cur is not None:
                 cur = next((x for x in a.options if x.key == alias.get(cur.key, cur.key)), cur)
             view = self._texture_view(p, meshes, asset_panes)
@@ -1207,7 +1225,8 @@ class Deployer:
             out.append({'path': p, 'options': opts, 'current': cur.key if cur else None,
                         'explicit': p in self.picks.tex_choice, 'why': why,
                         'largest_compatible': bool(cur and cur.key == biggest.key),
-                        'refs': [f'{k}:{m}' for k, m in refs[:12]], 'nrefs': len(refs), 'view': view})
+                        'refs': [f'{k}:{m}' for k, m in refs[:12]], 'nrefs': len(refs), 'view': view,
+                        'flags': flags})
             if i % 5000 == 4999:
                 self.log(f'    textures {i + 1:,}/{len(multi):,} ...')
                 self.ix.hash.save()
@@ -3192,7 +3211,7 @@ def deploy_v2(result: dict, ix: ai.AssetIndex, out_root: Path, choices: dict, na
         chunk = textures[i:i + CH]
         (v2 / 'tex' / f'{i // CH}.json').write_text(json.dumps(chunk, separators=(',', ':')))
         for t in chunk:
-            flags = []
+            flags = list(t.get('flags') or [])
             # only a real choice needs deciding: a larger option that does not fit the picked mesh is no option
             # (the mesh pick decides it - user, 2026-11-01), so 'largest-incompatible' no longer queues a texture
             if not t['current']:

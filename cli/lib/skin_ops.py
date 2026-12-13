@@ -1222,12 +1222,22 @@ def _op_batch_set(sk: _Skin, model: bytes, cfg: Dict[str, Any]) -> str:
 def _retail_bytes(fdid: int, sha: str = None) -> bytes:
     import hashlib
     from lib import retail
+    # A pinned graft keeps the donor bytes it was made from (retail_cache/pins/<sha256>): a retail store update
+    # replaces the file at that FileDataID (12.1.5 -> 12.1.7 changed draeneimale_hd, 1005887, ACI-490), and the
+    # graft must still rebuild the exact shipped file.
+    pin = retail.CACHE / 'pins' / sha if sha else None
+    if pin is not None and pin.is_file():
+        return pin.read_bytes()
     b = retail.fetch(int(fdid))
     if not b:
         raise ValueError(f'graft: retail file {fdid} not available (zep model retail-casc)')
     if sha and hashlib.sha256(b).hexdigest() != sha:
         raise ValueError(f'graft: retail file {fdid} changed (sha256 {hashlib.sha256(b).hexdigest()}), '
-                         f'expected {sha}: re-check the graft and re-pin')
+                         f'expected {sha}: fetch the pinned build into {pin} (wago.tools casc/<fdid>?version=<old '
+                         f'build>), or re-check the graft and re-pin')
+    if pin is not None:
+        pin.parent.mkdir(parents=True, exist_ok=True)
+        pin.write_bytes(b)
     return b
 
 

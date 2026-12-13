@@ -8,6 +8,9 @@
   "client_patch": "PATCH-V",
   "enabled": true,
   "priority": 100,
+  "q_shadow_keep": [
+    "XTEXTURES/"
+  ],
   "features": [
     "F-234"
   ]

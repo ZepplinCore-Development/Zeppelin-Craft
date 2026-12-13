@@ -688,26 +688,96 @@ def resolve(result: dict, ix: ai.AssetIndex, choices: dict, zpaks: List[dict], l
     # ---- the manifest ------------------------------------------------------------------
     manifest = dict(base)
     dropped = stock_copies = 0
+    # ACI-490 zpak overrides: where one of OUR enabled zpaks ships a path PATCH-Q also ships, one of them wins.
+    # - our OWN art (not a byte copy of stock): ours wins by default (patch-modern-login's green glue buttons came
+    #   out blue from a stock copy in PATCH-Q-15); an explicit model-viewer texture pick of another option makes
+    #   PATCH-Q's file win instead (case by case: zep-gilneas-start's stock-layout Ogre02SkinYellow512 on the HD
+    #   ogre mesh). Every such path is listed in report['zone_art'] and flagged on its picker card.
+    # - a byte copy of stock (the resource parser copies the stock files a zpak references): PATCH-Q's HD file wins.
+    # A zpak in a patch lettered AFTER Q (T, V, X, Z) would still hide PATCH-Q's file, so where PATCH-Q wins its
+    # copy is recorded in zpak_yield (zep-hd-curated/zpak_yield.json) and `zep build patch-mpq` leaves it out of
+    # that patch; the build refuses any other file that would hide a different PATCH-Q file.
+    zpak_yield: Dict[str, Dict[str, str]] = {}
+    zone_art: List[dict] = []
+    # zpak.json "q_shadow_keep": archive-path prefixes where that zpak's copy always wins, byte copy of stock or
+    # not (zep-vulkan-shaders' XTEXTURES/: the Vulkan renderer's liquids, decided on their own)
+    keep_ = {z['name']: tuple(x.upper() for x in ((ms.load_manifest(z['path'] / 'zpak.json') or {}).get('q_shadow_keep') or []))
+             for z in zpaks if z.get('path') is not None and (z['path'] / 'zpak.json').is_file()}
+    packs_ = {s.name for s in ix.sources if s.kind == 'library'}
+
+    def _custom(p_, under_):
+        return hc._arc(p_).startswith(keep_.get(under_.zpak) or ('\0',)) or _ours_custom(p_, under_)
+
+    def _card(p_):                                                 # a texture with a community pack option
+        a_ = ix.textures.get(p_)
+        return bool(a_) and any(x_ in packs_ for o_ in a_.options for x_ in o_.sources)
+
+    # every zpak in a later letter that ships a path, not only the top one (zep-gilneas-start and zep-goblin-start
+    # both ship 19 of the same item textures: the lower copy packs into PATCH-Z too)
+    late_ = {z['name']: hc._index(z['parsed']) for z in zpaks
+             if z['letter'] > 'Q' and z.get('parsed') is not None and z['parsed'].is_dir()}
+
+    def _yield(p_, under_, f_=None):
+        for zn_, files_ in late_.items():
+            zf_ = files_.get(p_)
+            if zf_ is None or (f_ is not None and hc._same(zf_, f_)):
+                continue
+            if hc._arc(p_).startswith(keep_.get(zn_) or ('\0',)):
+                continue
+            zpak_yield.setdefault(zn_, {})[hc._arc(p_)] = hc._sha1(zf_)
+
+    def _explicit(p_):                                             # a texture pick whose option still exists
+        k_, a_ = picks.tex_choice.get(p_), ix.textures.get(p_)
+        return bool(k_ and a_ and any(o_.key == k_ for o_ in a_.options))
+
+    def _zone(p_, under_, ships):
+        if _card(p_):
+            zone_art.append({'path': hc._arc(p_), 'zpak': under_.zpak, 'patch': under_.letter, 'ships': ships})
+
     for p, f in want.items():
         under = rest.get(p)
-        # one of OUR enabled zpaks ships its OWN art at this path: it wins - PATCH-Q loads after nearly all of
-        # them, so a curated copy would override it (patch-modern-login's green glue buttons came out blue from
-        # a stock copy in PATCH-Q-15). Where our file is only a copy of stock (the resource parser copies the
-        # stock files a zpak references: patch-open-azeroth holds hundreds), the HD pack file still ships.
         # A stock file never needs shipping: the client has it.
-        if f is None or (p not in alt_paths and (_ours_custom(p, under) or hc._is_stock(f) or
-                                                 (under is not None and hc._same(under.file, f)))):
+        if f is None or (p not in alt_paths and hc._is_stock(f)):
             if manifest.pop(p, None) is not None:
                 dropped += 1
             continue
+        if p not in alt_paths and under is not None:
+            custom_ = _custom(p, under)
+            if hc._same(under.file, f):                            # our zpak ships this exact file already
+                if custom_:
+                    _zone(p, under, f'{under.zpak} (picked)' if _explicit(p) else under.zpak)
+                if manifest.pop(p, None) is not None:
+                    dropped += 1
+                continue
+            if custom_ and not _explicit(p):
+                _zone(p, under, under.zpak)
+                if manifest.pop(p, None) is not None:
+                    dropped += 1
+                continue
+            if custom_:
+                _zone(p, under, 'PATCH-Q (picked)')
+            _yield(p, under, f)
         owner = ('stock' if hc._is_stock(f) else 'retail' if '/retail_cache/' in str(f)
                  else f"{fixed_src.get(p, '?')}+fixed" if '/curate_fixed/' in str(f) else ai_owner(f))
         manifest[p] = hc.Entry(owner, 'Q', 0, f)
         if owner == 'stock':
             stock_copies += 1
-    for p in [p for p in manifest if _ours_custom(p, rest.get(p))]:   # base winners under our own art: ours win
-        manifest.pop(p)
-        dropped += 1
+    for p in [p for p in manifest if p not in want]:               # base winners nobody picked
+        under = rest.get(p)
+        if under is None or hc._same(under.file, manifest[p].file):
+            continue
+        if _custom(p, under):
+            if _explicit(p):
+                _zone(p, under, 'PATCH-Q (picked)')
+                _yield(p, under, manifest[p].file)
+            else:                                                  # our own art: ours wins
+                _zone(p, under, under.zpak)
+                manifest.pop(p)
+                dropped += 1
+        else:
+            _yield(p, under, manifest[p].file)
+    report['zpak_yield'] = zpak_yield
+    report['zone_art'] = zone_art
     # ---- retroports: a pack model that is retail's downported ships OUR conversion of retail's ----------
     stock_dbc = ({k[0]: v for k, v in layers.state('creaturedisplayinfo', 'stock').items()},
                  {k[0]: v for k, v in layers.state('creaturemodeldata', 'stock').items()})

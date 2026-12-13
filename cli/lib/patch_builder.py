@@ -904,6 +904,65 @@ def _preprocess_tooltip_data(zpak: Dict[str, Any]) -> bool:
 # Patch Build (unified for all patches)
 # =============================================================================
 
+def _q_shadow_check(letter: str, buildable: List[Tuple[Dict[str, Any], Path]]) -> Optional[Dict[str, set]]:
+    """ACI-490: files of a patch lettered after Q that would hide a DIFFERENT PATCH-Q file.
+
+    The client reads the later letter, so PATCH-Z's stock copy of OGRE02SKINYELLOW512.BLP put the stock-layout
+    skin on PATCH-Q's HD ogre mesh. Curate decides each such path (zep-hd-curated/zpak_yield.json lists the zpak
+    copies PATCH-Q's file wins over, by sha1; our own art wins unless a model-viewer texture pick says
+    otherwise, and then curate leaves the path out of PATCH-Q). Returns {zpak: {archive paths to leave out}},
+    or None when an undecided shadow remains: the build stops and names it. ZEP_Q_SHADOW=warn packs anyway.
+    """
+    if letter <= 'Q':
+        return {}
+    cdir = Path(__file__).resolve().parents[2] / 'zpaks' / 'zep-hd-curated'
+    try:
+        man = load_manifest(cdir / 'zpak.json') or {}
+        if not man.get('enabled', True):
+            return {}
+        q = json.loads((cdir / 'curate_manifest.json').read_text())['files']
+    except (OSError, ValueError, KeyError):
+        return {}
+    try:
+        yld = json.loads((cdir / 'zpak_yield.json').read_text())
+    except (OSError, ValueError):
+        yld = {}
+    import hashlib
+    skip: Dict[str, set] = {}
+    shadows = []
+    for zpak, parsed in buildable:
+        mine = yld.get(zpak['name']) or {}
+        for f in parsed.rglob('*'):
+            if not f.is_file():
+                continue
+            rel = str(f.relative_to(parsed)).replace('\\', '/').upper()
+            e = q.get(rel)
+            if e is None:
+                continue
+            sha = hashlib.sha1(f.read_bytes()).hexdigest()
+            if sha == e[1]:
+                continue                                    # the same bytes PATCH-Q ships
+            if mine.get(rel) == sha:
+                skip.setdefault(zpak['name'], set()).add(str(f.relative_to(parsed)))
+            else:
+                shadows.append((zpak['name'], rel, e[0]))
+    if skip:
+        print(f"  PATCH-Q wins (zpak_yield.json): leaving out {sum(map(len, skip.values()))} file(s): "
+              + ', '.join(f'{z} {len(v)}' for z, v in sorted(skip.items())))
+    if shadows:
+        print(f"\n  {len(shadows)} file(s) would hide a different PATCH-Q file (no curate decision):")
+        for z, rel, src in shadows[:40]:
+            print(f"    {rel}  ({z} over PATCH-Q's {src})")
+        if len(shadows) > 40:
+            print(f"    ... {len(shadows) - 40} more")
+        print("  Decide each on its model-viewer texture card, then `zep model curate --apply` and "
+              "`zep build patch-mpq -p Q --build` (it writes zep-hd-curated/zpak_yield.json).")
+        if os.environ.get('ZEP_Q_SHADOW') != 'warn':
+            print(f"  A build of PATCH-{letter} stops here. ZEP_Q_SHADOW=warn packs anyway.")
+            return None
+    return skip
+
+
 def build_patch(letter: str, zpaks: List[Dict[str, Any]],
                 nginx_path: Path, register: Dict[str, Any],
                 parse: bool = False,
@@ -1013,6 +1072,12 @@ def build_patch(letter: str, zpaks: List[Dict[str, Any]],
             bump_build_number(register)
         return ok
 
+    _print_step_header('Q-SHADOW', f'PATCH-{letter}')
+    skip = _q_shadow_check(letter, buildable)
+    if skip is None and not dry_run:
+        return False
+    skip = skip or {}
+
     if dry_run:
         _print_step_header('PACK', patch_name)
         print(f"[DRY RUN] Would build {patch_name}")
@@ -1039,7 +1104,7 @@ def build_patch(letter: str, zpaks: List[Dict[str, Any]],
     zpak_names_list = [z['name'] for z, _ in buildable]
     _print_step_header('PACK', patch_name)
 
-    if len(buildable) == 1:
+    if len(buildable) == 1 and not skip:
         zpak, parsed = buildable[0]
         priority = zpak['manifest'].get('priority', 100)
         print(f"Packing {zpak['name']} [{priority}] into {patch_name}...")
@@ -1061,6 +1126,8 @@ def build_patch(letter: str, zpaks: List[Dict[str, Any]],
                     if src_file.name in ('.gitkeep', '.gitignore'):
                         continue
                     rel = src_file.relative_to(parsed)
+                    if str(rel) in skip.get(zpak['name'], ()):
+                        continue                    # PATCH-Q's file wins (zpak_yield.json, ACI-490)
                     dest = merged_dir / rel
                     if dest.exists():
                         # Higher priority overwrites lower — record the conflict
