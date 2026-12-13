@@ -1,0 +1,27 @@
+/* Zeppelin Database (ACF-246) - shared styles */
+:root{--bg:#121417;--panel:#1b1e23;--line:#2c3038;--text:#d8d8d8;--dim:#8d929b;--gold:#e6b422;--link:#6fb6ff;--horde:#c0392b;--alliance:#3a78c9}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.top{display:flex;flex-wrap:wrap;align-items:center;gap:16px;padding:10px 20px;background:#0b0c0e;border-bottom:1px solid var(--line)}
+.brand{color:var(--gold);font-weight:700;font-size:18px}
+header nav a{margin-right:14px;color:var(--text)}
+.search{margin-left:auto}.search input{background:var(--panel);border:1px solid var(--line);color:var(--text);padding:6px 10px;border-radius:4px;width:240px}
+main{max-width:980px;margin:0 auto;padding:20px}
+footer{text-align:center;color:var(--dim);font-size:12px;padding:30px 0}
+h1{margin:0 0 4px;font-size:24px}h2{font-size:18px;margin:22px 0 8px;color:var(--gold)}h3{font-size:15px;margin:14px 0 6px}
+.crumbs{color:var(--dim);font-size:13px;margin-bottom:10px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:20px}
+.head{display:flex;gap:16px;align-items:flex-start}.head>div{flex:1}.head>.pts{flex:none;width:52px}
+.ico{border-radius:4px;border:1px solid #000;vertical-align:middle}.ico.l{width:56px;height:56px}.ico.s{width:18px;height:18px;margin-right:6px}
+.pts{min-width:52px;height:52px;border-radius:50%;background:radial-gradient(#5a4310,#2b1f05);border:2px solid var(--gold);color:var(--gold);font-weight:700;font-size:18px;display:flex;align-items:center;justify-content:center}
+.desc{margin:6px 0;color:var(--text)}.reward{color:#ffd100;margin:12px 0 0}
+.tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:3px;margin-right:6px;background:#333}
+.tag.horde{background:var(--horde)}.tag.alliance{background:var(--alliance)}.tag.first{background:#7a4ad0}
+ul.crit,ul.list{list-style:none;padding:0;margin:0}ul.crit li,ul.list li{padding:3px 0}
+ul.crit.cols{columns:2}@media(max-width:640px){ul.crit.cols{columns:1}.search input{width:100%}.search{margin-left:0;width:100%}}
+.n{color:var(--dim)}aside{border-top:1px solid var(--line);margin-top:16px;padding-top:6px}aside a{display:block}
+.id{color:var(--dim);font-size:12px;margin:16px 0 0}
+section section{margin-left:16px}
+ul.modules{padding-left:18px}
+#results ul{list-style:none;padding:0}#results li{padding:3px 0}

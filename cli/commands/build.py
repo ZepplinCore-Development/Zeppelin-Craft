@@ -233,6 +233,14 @@ def build_patch(ctx, patch_letter: Optional[str],
             except Exception as e:
                 click.echo(click.style(
                     f"  Talent browser regen failed (patch build OK): {e}", fg='yellow'))
+            click.echo(f"\n{'=' * 60}")
+            click.echo("  Zeppelin Database (F-246)")
+            click.echo(f"{'=' * 60}")
+            try:
+                _deploy_db_site(ctx, nginx_path / 'db')
+            except Exception as e:
+                click.echo(click.style(
+                    f"  Database site regen failed (patch build OK): {e}", fg='yellow'))
 
         # PATCH-I carries the custom icons; sync them into the desktop TalentEditor's
         # on-disk overlay so new custom talent icons show there (no editor rebuild).
@@ -774,6 +782,32 @@ def _deploy_talent_browser(ctx, dest: Path, database: str = 'live',
     return True
 
 
+
+def _deploy_db_site(ctx, dest: Path, database: str = 'live',
+                    overwrite_icons: bool = False) -> bool:
+    """Build + deploy the Zeppelin Database site (ACF-246) to dest. Shared by
+    `zep build db-site` and the PATCH-Z post-build hook."""
+    from lib.zepdb import deploy_site, PUBLIC_BASE_URL, SITE_PATH
+    from commands.dbc import get_dbc_config
+
+    src = ctx.obj['craft_root'] / 'web' / 'zepdb'
+    if not src.is_dir():
+        click.echo(click.style(f"  Database site source not found: {src}", fg='yellow'))
+        return False
+    res = deploy_site(src, Path(dest), get_dbc_config(ctx), database=database,
+                      overwrite_icons=overwrite_icons)
+    icons = res['icons']
+    click.echo(click.style(
+        f"  {res['achievements']} achievement pages ({res['statistics_skipped']} statistics skipped, "
+        f"{res['removed_pages']} stale removed), {len(icons['converted'])} icons -> {dest}", fg='green'))
+    if icons['missing']:
+        click.echo(click.style(f"  Icons with no source BLP (question mark used): "
+                               f"{', '.join(icons['missing'][:10])}", fg='yellow'))
+    if icons['failed']:
+        click.echo(click.style(f"  Icons failed to decode: {', '.join(icons['failed'][:10])}", fg='yellow'))
+    click.echo(f"  Public: {PUBLIC_BASE_URL}{SITE_PATH}")
+    return True
+
 def _sync_talent_editor_icons(ctx, overwrite: bool = False) -> bool:
     """Convert custom-zpak icons to PNG into the desktop TalentEditor overlay.
 
@@ -840,6 +874,36 @@ def build_talent_browser(ctx, target, database, overwrite_icons):
         raise click.ClickException("Talent browser deploy failed")
     click.echo(click.style(f"\nDeployed to {dest}", fg='green'))
     click.echo("Served at <site>/talents/  (ensure nginx /talents/ location is configured)")
+
+
+
+@build.command('db-site')
+@click.option('--target', '-t', 'target', type=click.Path(), default=None,
+              help='Deploy directory (default: <NGINX_PATH>/db)')
+@click.option('--database', '-d', 'database',
+              type=click.Choice(['live', 'original', 'expected', 'scratch']),
+              default='live', help='Source DBC database (default: live)')
+@click.option('--overwrite-icons', is_flag=True, help='Re-convert icons even if a PNG exists')
+@click.pass_context
+def build_db_site(ctx, target, database, overwrite_icons):
+    """Deploy the Zeppelin Database static site (ACF-246) to <NGINX_PATH>/db.
+
+    Our own small wowhead: one static page per achievement (OpenGraph tags, so a
+    Discord link unfurls), a category index, a search box, and
+    db/wowchat/achievements.csv (our names, for the WoWChat bot).
+    Also runs automatically at the end of a PATCH-Z build.
+
+    \b
+    Served at <site>/db/; WoWChat links <site>/db/?achievement=N, which nginx
+    rewrites to /db/achievement/N.html. ?item= / ?spell= / ?quest= go to the old
+    twinhead site until those modules exist (nginx.conf, location = /db/).
+    Public base for og:url/og:image: env ZEPDB_PUBLIC_URL (default the patch host).
+    """
+    from lib.env import NGINX_PATH
+
+    dest = Path(target) if target else (NGINX_PATH / 'db')
+    if not _deploy_db_site(ctx, dest, database, overwrite_icons):
+        raise click.ClickException("Database site deploy failed")
 
 
 # =============================================================================
