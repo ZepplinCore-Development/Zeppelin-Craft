@@ -719,6 +719,8 @@ def client_refresh():
 def client_account(username, gmlevel):
     """Create a test account and store its credentials in the client dir.
 
+    Every test account gets RBAC 9 (cannot earn Realm First! achievements, ACI-507), so a test
+    character never takes a realm first from a real player - GM or not.
     ZEPTEST (the default, account.txt) is non-GM on purpose: GMs in `.gm on` see every phase,
     which masks wrong-phase bugs. Extra accounts - e.g. `ZEPTESTGM --gm 3` for .go/.gm/.tele
     staging - go to accounts/<NAME>.txt. Passwords are random, 0600, untracked.
@@ -734,12 +736,47 @@ def client_account(username, gmlevel):
         _sql(f"DELETE FROM account_access WHERE id = {int(account_id)}; "
              f"INSERT INTO account_access (id, gmlevel, RealmID, comment) "
              f"VALUES ({int(account_id)}, {gmlevel}, -1, 'F-219 test client GM account')", 'acore_auth')
+    _grant_test_flags([int(account_id)])
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(f'{username}\n{password}\n')
     path.chmod(0o600)
     gm = f', GM level {gmlevel}' if gmlevel else ''
     click.echo(click.style(f'created {username} (id {account_id}{gm}); credentials in {path}', fg='green'))
 
+
+
+# RBAC 9 = "Cannot earn realm first achievements". The core (ACI-507) skips a realm-first grant
+# entirely for accounts holding it; GM roles 1-3 carry it via role 194, test accounts get it here.
+TEST_ACCOUNT_RBAC = (9,)
+
+
+def _grant_test_flags(account_ids):
+    ids = sorted({int(i) for i in account_ids})
+    if not ids:
+        return
+    values = ', '.join(f'({a}, {p}, 1, -1)' for a in ids for p in TEST_ACCOUNT_RBAC)
+    _sql(f"REPLACE INTO rbac_account_permissions (accountId, permissionId, granted, realmId) VALUES {values}",
+         'acore_auth')
+
+
+@client.command('test-flags')
+def client_test_flags():
+    """Grant the test-account RBAC flags to every harness account (back-fill).
+
+    Covers account.txt and accounts/*.txt. The flag is RBAC 9: the account can never earn a Realm
+    First! achievement (core change ACI-507), so `.achievement checkall` on a lvl-80 test char does
+    not take one from a player. New accounts made by `zep client account` get it automatically.
+    """
+    names = set()
+    if ACCOUNT_FILE.exists():
+        names.add(ACCOUNT_FILE.read_text().split()[0].upper())
+    names |= {p.stem.upper() for p in ACCOUNTS_DIR.glob('*.txt')}
+    quoted = ','.join("'" + n.replace("'", "") + "'" for n in sorted(names))
+    rows = _sql(f"SELECT id, username FROM account WHERE username IN ({quoted})", 'acore_auth')
+    _grant_test_flags([r['id'] for r in rows])
+    missing = names - {r['username'].upper() for r in rows}
+    click.echo(f"RBAC {','.join(map(str, TEST_ACCOUNT_RBAC))} granted to {len(rows)} test account(s)"
+               + (f"; no auth account for: {', '.join(sorted(missing))}" if missing else ''))
 
 # -- accounts, characters, lock -------------------------------------------------------------------
 
