@@ -1,8 +1,8 @@
-From c61be56a4ef622c7a40b794c1afa5baa0dd3ecbc Mon Sep 17 00:00:00 2001
+From d91406d3a8cda59df5ea6192b9adba7e991334ea Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Sun, 13 Dec 2026 04:09:35 +0000
 Subject: [PATCH] Zeppelin: names override, link regex fix, daily post queue,
- Dockerfile (ACF-246)
+ message-content switch, Dockerfile (ACF-246)
 
 - discord.achievement_names: URL or file of id,name rows overriding the
   bundled achievements.csv, loaded and logged at start-up; falls back to the
@@ -13,6 +13,9 @@ Subject: [PATCH] Zeppelin: names override, link regex fix, daily post queue,
   From post_time (tz) to midnight, every 5 min, posts the item dated today
   unless a bot message with the same embed footer is in the last 50; no local
   state, 404 = nothing queued, channel pinned in config
+- discord.enable_message_content (default 1): 0 leaves out the privileged
+  MESSAGE_CONTENT intent (Discord refuses the gateway with 4014 when it is not
+  enabled in the developer portal); Discord->WoW relay and dot commands are off
 - Dockerfile (JDK 11 build, JRE 11 alpine) with the nope01/wowchat-docker
   layout: /wowchat.conf mount and run.sh entrypoint
 
@@ -21,14 +24,14 @@ Claude-Session: https://claude.ai/code/session_01UHcJJRLNcXkuGDcY5xaM9d
 ---
  .dockerignore                                 |   3 +
  Dockerfile                                    |  17 ++
- src/main/resources/wowchat.conf               |  13 ++
+ src/main/resources/wowchat.conf               |  18 ++
  src/main/scala/wowchat/WoWChat.scala          |   1 +
- src/main/scala/wowchat/common/Config.scala    |   7 +-
- src/main/scala/wowchat/discord/Discord.scala  |   3 +
+ src/main/scala/wowchat/common/Config.scala    |   8 +-
+ src/main/scala/wowchat/discord/Discord.scala  |  25 ++-
  .../wowchat/discord/MessageResolver.scala     |  28 ++--
  .../scala/wowchat/discord/PostQueue.scala     | 156 ++++++++++++++++++
  .../scala/wowchat/game/GameResources.scala    |  63 +++++--
- 9 files changed, 265 insertions(+), 26 deletions(-)
+ 9 files changed, 287 insertions(+), 32 deletions(-)
  create mode 100644 .dockerignore
  create mode 100644 Dockerfile
  create mode 100644 src/main/scala/wowchat/discord/PostQueue.scala
@@ -66,10 +69,22 @@ index 0000000..2e49956
 +COPY src/main/resources/logback.xml src/main/resources/run.sh src/main/resources/wowchat.conf /
 +ENTRYPOINT ["bash", "run.sh"]
 diff --git a/src/main/resources/wowchat.conf b/src/main/resources/wowchat.conf
-index 60bf2ff..ab59ac9 100644
+index 60bf2ff..144a3ba 100644
 --- a/src/main/resources/wowchat.conf
 +++ b/src/main/resources/wowchat.conf
-@@ -33,6 +33,19 @@ discord {
+@@ -25,6 +25,11 @@ discord {
+   # the bot will whisper back notifying so.
+   enable_tag_failed_notifications=1
+ 
++  # Request the privileged MESSAGE CONTENT intent (must be enabled for the bot in the
++  # Discord developer portal, or Discord refuses the connection with 4014). 0 = leave it
++  # out: Discord->WoW relay and dot commands are off; WoW->Discord still works.
++  enable_message_content=1
++
+   # Database to use when sending messages to Discord when items are linked in chat
+   # Defaults if not set:
+   #  Vanilla   - http://classicdb.ch
+@@ -33,6 +38,19 @@ discord {
    #  Cataclysm - http://cata-twinhead.twinstar.cz
    #  MoP       - http://mop-shoot.tauri.hu
    item_database=""
@@ -102,7 +117,7 @@ index 57f8d54..8a35e5b 100644
      try {
        checkForNewVersion
 diff --git a/src/main/scala/wowchat/common/Config.scala b/src/main/scala/wowchat/common/Config.scala
-index fa99882..1fa984f 100644
+index fa99882..a8787fe 100644
 --- a/src/main/scala/wowchat/common/Config.scala
 +++ b/src/main/scala/wowchat/common/Config.scala
 @@ -12,7 +12,7 @@ import scala.collection.JavaConverters._
@@ -110,11 +125,11 @@ index fa99882..1fa984f 100644
  
  case class WowChatConfig(discord: DiscordConfig, wow: Wow, guildConfig: GuildConfig, channels: Seq[ChannelConfig], filters: Option[FiltersConfig])
 -case class DiscordConfig(token: String, enableDotCommands: Boolean, dotCommandsWhitelist: Set[String], enableCommandsChannels: Set[String], enableTagFailedNotifications: Boolean, itemDatabase: Option[String])
-+case class DiscordConfig(token: String, enableDotCommands: Boolean, dotCommandsWhitelist: Set[String], enableCommandsChannels: Set[String], enableTagFailedNotifications: Boolean, itemDatabase: Option[String], achievementNames: Option[String], postQueueUrl: Option[String], postQueueChannel: Option[String])
++case class DiscordConfig(token: String, enableDotCommands: Boolean, dotCommandsWhitelist: Set[String], enableCommandsChannels: Set[String], enableTagFailedNotifications: Boolean, itemDatabase: Option[String], achievementNames: Option[String], postQueueUrl: Option[String], postQueueChannel: Option[String], enableMessageContent: Boolean)
  case class Wow(locale: String, platform: Platform.Value, realmBuild: Option[Int], gameBuild: Option[Int], realmlist: RealmListConfig, account: Array[Byte], password: String, character: String, enableServerMotd: Boolean)
  case class RealmListConfig(name: String, host: String, port: Int)
  case class GuildConfig(notificationConfigs: Map[String, GuildNotificationConfig])
-@@ -54,7 +54,10 @@ object WowChatConfig extends GamePackets {
+@@ -54,7 +54,11 @@ object WowChatConfig extends GamePackets {
          getOpt[util.List[String]](discordConf, "enable_commands_channels")
            .getOrElse(new util.ArrayList[String]()).asScala.map(_.toLowerCase).toSet,
          getOpt[Boolean](discordConf, "enable_tag_failed_notifications").getOrElse(true),
@@ -122,15 +137,41 @@ index fa99882..1fa984f 100644
 +        getOpt[String](discordConf, "item_database"),
 +        getOpt[String](discordConf, "achievement_names").filter(_.nonEmpty),
 +        getOpt[String](discordConf, "post_queue_url").filter(_.nonEmpty),
-+        getOpt[String](discordConf, "post_queue_channel").filter(_.nonEmpty)
++        getOpt[String](discordConf, "post_queue_channel").filter(_.nonEmpty),
++        getOpt[Boolean](discordConf, "enable_message_content").getOrElse(true)
        ),
        Wow(
          getOpt[String](wowConf, "locale").getOrElse("enUS"),
 diff --git a/src/main/scala/wowchat/discord/Discord.scala b/src/main/scala/wowchat/discord/Discord.scala
-index 0f8f036..b8d21a6 100644
+index 0f8f036..c82e872 100644
 --- a/src/main/scala/wowchat/discord/Discord.scala
 +++ b/src/main/scala/wowchat/discord/Discord.scala
-@@ -93,6 +93,9 @@ class Discord(discordConnectionCallback: CommonConnectionCallback) extends Liste
+@@ -78,13 +78,18 @@ object Discord {
+ class Discord(discordConnectionCallback: CommonConnectionCallback) extends ListenerAdapter
+   with GamePackets with StrictLogging {
+ 
++  // Zeppelin: MESSAGE_CONTENT is privileged; without it in the developer portal Discord
++  // closes the gateway (4014). enable_message_content=0 leaves it out and turns off
++  // Discord->WoW relay and dot commands (they need the text). WoW->Discord is unaffected.
++  private val intents = Seq(
++    GatewayIntent.GUILD_EXPRESSIONS,
++    GatewayIntent.GUILD_MEMBERS,
++    GatewayIntent.GUILD_MESSAGES,
++    GatewayIntent.GUILD_PRESENCES) ++
++    (if (Global.config.discord.enableMessageContent) Seq(GatewayIntent.MESSAGE_CONTENT) else Seq.empty)
++
+   private val jda = JDABuilder
+-    .createDefault(Global.config.discord.token,
+-      GatewayIntent.GUILD_EXPRESSIONS,
+-      GatewayIntent.GUILD_MEMBERS,
+-      GatewayIntent.GUILD_MESSAGES,
+-      GatewayIntent.GUILD_PRESENCES,
+-      GatewayIntent.MESSAGE_CONTENT)
++    .createDefault(Global.config.discord.token, intents.asJava)
+     .setMemberCachePolicy(MemberCachePolicy.ALL)
+     .disableCache(CacheFlag.SCHEDULED_EVENTS,
+       CacheFlag.VOICE_STATE)
+@@ -93,6 +98,9 @@ class Discord(discordConnectionCallback: CommonConnectionCallback) extends Liste
  
    private val messageResolver = MessageResolver(jda)
  
@@ -140,6 +181,18 @@ index 0f8f036..b8d21a6 100644
    private var lastStatus: Option[Activity] = None
    private var firstConnect = true
  
+@@ -283,6 +291,11 @@ class Discord(discordConnectionCallback: CommonConnectionCallback) extends Liste
+       return
+     }
+ 
++    // Zeppelin: no MESSAGE_CONTENT intent = no text to relay (enable_message_content=0)
++    if (!Global.config.discord.enableMessageContent) {
++      return
++    }
++
+     // ignore messages from non-text channels
+     if (event.getChannelType != ChannelType.TEXT) {
+       return
 diff --git a/src/main/scala/wowchat/discord/MessageResolver.scala b/src/main/scala/wowchat/discord/MessageResolver.scala
 index 7c433b9..4cbda60 100644
 --- a/src/main/scala/wowchat/discord/MessageResolver.scala
