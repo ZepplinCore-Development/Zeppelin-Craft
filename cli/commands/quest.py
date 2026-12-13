@@ -111,3 +111,35 @@ def quest_post(ids, new, dry_run, mark_posted, yes, channel):
         raise click.ClickException(str(e))
     if not dry_run:
         click.echo(f'{len(done)} posted')
+
+
+@quest.command('loremaster')
+@click.option('--dry-run', is_flag=True, help='print the per-zone plan, write nothing')
+def quest_loremaster(dry_run):
+    """Regenerate the ACF-245 per-zone Loremaster achievements (Eastern Kingdoms + Kalimdor).
+
+    \b
+    Writes zpaks/zep-legacy/dbc/[AUTO,F-245]_achievement.sql + _achievement_criteria.sql and keeps
+    ids stable in zpaks/zep-legacy/loremaster_ids.json (character progress is keyed on them).
+    One achievement per zone and side (type 11, zone id = QuestSortID), stock 1676/1677/1678/1680
+    become type 8 metas over them; The Loremaster 1681/1682 is untouched.
+    Rerun after adding or removing quests, then:
+      zep dbc edit modify "zpaks/zep-legacy/dbc/[AUTO,F-245]_achievement.sql"   (and _criteria)
+      zep build patch-mpq --parse-build -p Z   (client DBC + server data/dbc)
+    Traps: side comes from the quest giver's faction, never AllowableRaces alone (mostly 0);
+    requirement = 90% of achievable quests (stock Outland/Northrend level) so one broken quest never blocks a zone.
+    """
+    from pathlib import Path as _P
+    from commands.sql import run_mysql_query
+    from lib.dbc_utils import run_sql, DBCConfig
+    from lib import loremaster as lm
+
+    cfg = DBCConfig.from_env(_P(__file__).parent.parent / '.env')
+    rows, _, metas = lm.generate(run_mysql_query, lambda s: run_sql(s, cfg, cfg.live), write=not dry_run)
+    side = {-1: 'both', 0: 'Horde', 1: 'Alliance'}
+    for r in rows:
+        click.echo(f"{r['continent']:<17} {r['zone']:>5} {r['name']:<34} {side[r['faction']]:<8} "
+                   f"{r['required']:>4}/{r['available']:<4} {'' if r['in_meta'] else 'race-only, not in meta'}")
+    click.echo(f"{len(rows)} zone achievements; meta children: {metas}")
+    if not dry_run:
+        click.echo(f'wrote {lm.SQL_ACH.name}, {lm.SQL_CRIT.name}, {lm.ID_FILE.name}')
