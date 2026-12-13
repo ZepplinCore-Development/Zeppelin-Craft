@@ -6,8 +6,11 @@
 # BuildKit build of a target in apps/docker/Dockerfile, with the same context, args and tags
 # docker-compose.yml used.
 #
-# Usage: ./build.sh                     build every image
+# Usage: ./build.sh                     build every AzerothCore image
 #        ./build.sh worldserver         build only the named image(s)
+#        ./build.sh wowchat             build the WoWChat Discord bridge (ACF-246) from
+#                                       Zeppelin-Tools/wowchat (forge zpak tool-wowchat) as
+#                                       zeppelin/wowchat:latest_local; only when named
 #
 # Needs BuildKit (the Dockerfile uses RUN --mount for ccache and the .git bind):
 #   - `docker buildx` when the plugin is installed, else
@@ -40,12 +43,12 @@ LOG="$ZEPPELIN_CORE/build.log"
 # image name -> Dockerfile target (as in docker-compose.yml; worldserver first, the others then
 # reuse its compiled build stage from the layer cache)
 IMAGES=(worldserver authserver db-import client-data tools)
-declare -A TARGETS=([worldserver]=worldserver [authserver]=authserver [db-import]=db-import [client-data]=client-data [tools]=tools)
+declare -A TARGETS=([worldserver]=worldserver [authserver]=authserver [db-import]=db-import [client-data]=client-data [tools]=tools [wowchat]=wowchat)
 
 if [ $# -gt 0 ]; then
     for image in "$@"; do
         if [ -z "${TARGETS[$image]}" ]; then
-            echo -e "${RED}ERROR: unknown image '$image' (known: ${IMAGES[*]})${NC}"
+            echo -e "${RED}ERROR: unknown image '$image' (known: ${IMAGES[*]} wowchat)${NC}"
             exit 1
         fi
     done
@@ -133,6 +136,16 @@ find "$ZEPPELIN_CORE" -name "*.sh" -exec chmod +x {} +
 cd "$ZEPPELIN_CORE"
 : > "$LOG"
 for image in "${IMAGES[@]}"; do
+    if [ "$image" = "wowchat" ]; then
+        # ACF-246: own Dockerfile in its own repo, not the AzerothCore multi-target one
+        echo -e "${YELLOW}Building zeppelin/wowchat from $ZEPPELIN_TOOLS/wowchat...${NC}" | tee -a "$LOG"
+        if ! "${BUILDER[@]}" -t "zeppelin/wowchat:latest_local" "$ZEPPELIN_TOOLS/wowchat" 2>&1 | tee -a "$LOG"; then
+            echo -e "${RED}BUILD FAILED: zeppelin/wowchat (see $LOG)${NC}" | tee -a "$LOG"
+            exit 1
+        fi
+        echo -e "zeppelin/wowchat: Built" | tee -a "$LOG"
+        continue
+    fi
     echo -e "${YELLOW}Building acore/ac-wotlk-$image (target ${TARGETS[$image]})...${NC}" | tee -a "$LOG"
     if ! "${BUILDER[@]}" \
         -f apps/docker/Dockerfile \
@@ -156,7 +169,11 @@ echo -e "Build log: $LOG"
 echo ""
 echo -e "Tagged images:"
 for image in "${IMAGES[@]}"; do
-    echo -e "  - acore/ac-wotlk-$image:latest_local"
+    if [ "$image" = "wowchat" ]; then
+        echo -e "  - zeppelin/wowchat:latest_local  (UNRAID wowchat template: Repository = zeppelin/wowchat:latest_local)"
+    else
+        echo -e "  - acore/ac-wotlk-$image:latest_local"
+    fi
 done
 echo ""
 echo -e "${CYAN}Next: recreate the container (UNRAID Docker tab -> ac-worldserver -> Edit -> Apply); a restart keeps the old image.${NC}"

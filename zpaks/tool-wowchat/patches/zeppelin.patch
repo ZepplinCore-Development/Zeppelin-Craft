@@ -1,0 +1,258 @@
+From cdd7b73e3ff779c73d2a61df40a6581da7e7b36d Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Sun, 13 Dec 2026 04:09:35 +0000
+Subject: [PATCH] Zeppelin: achievement_names override, link regex fix,
+ Dockerfile (ACF-246)
+
+- discord.achievement_names: URL or file of id,name rows overriding the
+  bundled achievements.csv, loaded and logged at start-up; falls back to the
+  bundled names on any error
+- Link regexes start at the link's own colour code; the old leading .+?
+  swallowed an earlier link of another type in the same message
+- Dockerfile (JDK 11 build, JRE 11 alpine) with the nope01/wowchat-docker
+  layout: /wowchat.conf mount and run.sh entrypoint
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJRLNcXkuGDcY5xaM9d
+---
+ .dockerignore                                 |  3 +
+ Dockerfile                                    | 17 +++++
+ src/main/resources/wowchat.conf               |  5 ++
+ src/main/scala/wowchat/WoWChat.scala          |  1 +
+ src/main/scala/wowchat/common/Config.scala    |  5 +-
+ .../wowchat/discord/MessageResolver.scala     | 28 ++++-----
+ .../scala/wowchat/game/GameResources.scala    | 63 ++++++++++++++++---
+ 7 files changed, 96 insertions(+), 26 deletions(-)
+ create mode 100644 .dockerignore
+ create mode 100644 Dockerfile
+
+diff --git a/.dockerignore b/.dockerignore
+new file mode 100644
+index 0000000..f3f3e07
+--- /dev/null
++++ b/.dockerignore
+@@ -0,0 +1,3 @@
++target
++.git
++images
+diff --git a/Dockerfile b/Dockerfile
+new file mode 100644
+index 0000000..2e49956
+--- /dev/null
++++ b/Dockerfile
+@@ -0,0 +1,17 @@
++# Zeppelin WoWChat image (ACF-246). Built by Zeppelin-Craft/Scripts/Docker/build.sh wowchat
++# as zeppelin/wowchat:latest_local. Replaces nope01/wowchat-docker (which ran the v1.3.8
++# release zip): same layout, so the UNRAID mount /wowchat.conf and the TOKEN env still work.
++# JDK 11: scala 2.12.12 does not support compiling on 17.
++FROM maven:3.9-eclipse-temurin-11 AS build
++WORKDIR /src
++COPY pom.xml .
++RUN mvn -B -q dependency:go-offline
++COPY src src
++RUN mvn -B -q package
++
++FROM eclipse-temurin:11-jre-alpine
++RUN apk add --no-cache bash
++WORKDIR /
++COPY --from=build /src/target/wowchat.jar /wowchat.jar
++COPY src/main/resources/logback.xml src/main/resources/run.sh src/main/resources/wowchat.conf /
++ENTRYPOINT ["bash", "run.sh"]
+diff --git a/src/main/resources/wowchat.conf b/src/main/resources/wowchat.conf
+index 60bf2ff..627a74a 100644
+--- a/src/main/resources/wowchat.conf
++++ b/src/main/resources/wowchat.conf
+@@ -33,6 +33,11 @@ discord {
+   #  Cataclysm - http://cata-twinhead.twinstar.cz
+   #  MoP       - http://mop-shoot.tauri.hu
+   item_database=""
++
++  # Achievement names used in achievement notifications: a URL or file path to a
++  # list in the same "id,name" format as the bundled achievements.csv. Entries
++  # override the bundled names (for custom or renamed achievements). Read at start-up.
++  achievement_names=""
+ }
+ 
+ # Global WoW Configurations
+diff --git a/src/main/scala/wowchat/WoWChat.scala b/src/main/scala/wowchat/WoWChat.scala
+index 57f8d54..8a35e5b 100644
+--- a/src/main/scala/wowchat/WoWChat.scala
++++ b/src/main/scala/wowchat/WoWChat.scala
+@@ -24,6 +24,7 @@ object WoWChat extends StrictLogging {
+       "wowchat.conf"
+     }
+     Global.config = WowChatConfig(confFile)
++    wowchat.game.GameResources.ACHIEVEMENT // load (and log) custom achievement names at start-up
+ 
+     try {
+       checkForNewVersion
+diff --git a/src/main/scala/wowchat/common/Config.scala b/src/main/scala/wowchat/common/Config.scala
+index fa99882..b56ae93 100644
+--- a/src/main/scala/wowchat/common/Config.scala
++++ b/src/main/scala/wowchat/common/Config.scala
+@@ -12,7 +12,7 @@ import scala.collection.JavaConverters._
+ import scala.reflect.runtime.universe.{TypeTag, typeOf}
+ 
+ case class WowChatConfig(discord: DiscordConfig, wow: Wow, guildConfig: GuildConfig, channels: Seq[ChannelConfig], filters: Option[FiltersConfig])
+-case class DiscordConfig(token: String, enableDotCommands: Boolean, dotCommandsWhitelist: Set[String], enableCommandsChannels: Set[String], enableTagFailedNotifications: Boolean, itemDatabase: Option[String])
++case class DiscordConfig(token: String, enableDotCommands: Boolean, dotCommandsWhitelist: Set[String], enableCommandsChannels: Set[String], enableTagFailedNotifications: Boolean, itemDatabase: Option[String], achievementNames: Option[String])
+ case class Wow(locale: String, platform: Platform.Value, realmBuild: Option[Int], gameBuild: Option[Int], realmlist: RealmListConfig, account: Array[Byte], password: String, character: String, enableServerMotd: Boolean)
+ case class RealmListConfig(name: String, host: String, port: Int)
+ case class GuildConfig(notificationConfigs: Map[String, GuildNotificationConfig])
+@@ -54,7 +54,8 @@ object WowChatConfig extends GamePackets {
+         getOpt[util.List[String]](discordConf, "enable_commands_channels")
+           .getOrElse(new util.ArrayList[String]()).asScala.map(_.toLowerCase).toSet,
+         getOpt[Boolean](discordConf, "enable_tag_failed_notifications").getOrElse(true),
+-        getOpt[String](discordConf, "item_database")
++        getOpt[String](discordConf, "item_database"),
++        getOpt[String](discordConf, "achievement_names").filter(_.nonEmpty)
+       ),
+       Wow(
+         getOpt[String](wowConf, "locale").getOrElse("enUS"),
+diff --git a/src/main/scala/wowchat/discord/MessageResolver.scala b/src/main/scala/wowchat/discord/MessageResolver.scala
+index 7c433b9..4cbda60 100644
+--- a/src/main/scala/wowchat/discord/MessageResolver.scala
++++ b/src/main/scala/wowchat/discord/MessageResolver.scala
+@@ -24,9 +24,9 @@ object MessageResolver {
+ class MessageResolver(jda: JDA) {
+ 
+   protected val linkRegexes = Seq(
+-    "item" -> "\\|.+?\\|Hitem:(\\d+):.+?\\|h\\[(.+?)]\\|h\\|r".r,
+-    "spell" -> "\\|.+?\\|(?:Hspell|Henchant)?:(\\d+).*?\\|h\\[(.+?)]\\|h\\|r".r,
+-    "quest" -> "\\|.+?\\|Hquest:(\\d+):.+?\\|h\\[(.+?)]\\|h\\|r".r
++    "item" -> "\\|c[0-9a-fA-F]{8}\\|Hitem:(\\d+):.+?\\|h\\[(.+?)]\\|h\\|r".r,
++    "spell" -> "\\|c[0-9a-fA-F]{8}\\|(?:Hspell|Henchant)?:(\\d+).*?\\|h\\[(.+?)]\\|h\\|r".r,
++    "quest" -> "\\|c[0-9a-fA-F]{8}\\|Hquest:(\\d+):.+?\\|h\\[(.+?)]\\|h\\|r".r
+   )
+ 
+   protected val defaultLinkSite = "http://classicdb.ch"
+@@ -177,9 +177,9 @@ class MessageResolver(jda: JDA) {
+ class MessageResolverTBC(jda: JDA) extends MessageResolver(jda) {
+ 
+   override protected val linkRegexes = Seq(
+-    "item" -> "\\|.+?\\|Hitem:(\\d+):.+?\\|h\\[(.+?)]\\|h\\|r".r,
+-    "spell" -> "\\|.+?\\|(?:Hspell|Henchant|Htalent)?:(\\d+).*?\\|h\\[(.+?)]\\|h\\|r".r,
+-    "quest" -> "\\|.+?\\|Hquest:(\\d+):.+?\\|h\\[(.+?)]\\|h\\|r".r
++    "item" -> "\\|c[0-9a-fA-F]{8}\\|Hitem:(\\d+):.+?\\|h\\[(.+?)]\\|h\\|r".r,
++    "spell" -> "\\|c[0-9a-fA-F]{8}\\|(?:Hspell|Henchant|Htalent)?:(\\d+).*?\\|h\\[(.+?)]\\|h\\|r".r,
++    "quest" -> "\\|c[0-9a-fA-F]{8}\\|Hquest:(\\d+):.+?\\|h\\[(.+?)]\\|h\\|r".r
+   )
+ 
+   override protected val defaultLinkSite = "http://tbc-twinhead.twinstar.cz"
+@@ -188,10 +188,10 @@ class MessageResolverTBC(jda: JDA) extends MessageResolver(jda) {
+ class MessageResolverWotLK(jda: JDA) extends MessageResolverTBC(jda) {
+ 
+   override protected val linkRegexes = Seq(
+-    "item" -> "\\|.+?\\|Hitem:(\\d+):.+?\\|h\\[(.+?)]\\|h\\|r".r,
+-    "spell" -> "\\|.+?\\|(?:Hspell|Henchant|Htalent)?:(\\d+).*?\\|h\\[(.+?)]\\|h\\|r".r,
+-    "quest" -> "\\|.+?\\|Hquest:(\\d+):.+?\\|h\\[(.+?)]\\|h\\|r".r,
+-    "achievement" -> "\\|.+?\\|Hachievement:(\\d+):.+?\\|h\\[(.+?)]\\|h\\|r".r,
++    "item" -> "\\|c[0-9a-fA-F]{8}\\|Hitem:(\\d+):.+?\\|h\\[(.+?)]\\|h\\|r".r,
++    "spell" -> "\\|c[0-9a-fA-F]{8}\\|(?:Hspell|Henchant|Htalent)?:(\\d+).*?\\|h\\[(.+?)]\\|h\\|r".r,
++    "quest" -> "\\|c[0-9a-fA-F]{8}\\|Hquest:(\\d+):.+?\\|h\\[(.+?)]\\|h\\|r".r,
++    "achievement" -> "\\|c[0-9a-fA-F]{8}\\|Hachievement:(\\d+):.+?\\|h\\[(.+?)]\\|h\\|r".r,
+     "spell" -> "\\|Htrade:(\\d+):.+?\\|h\\[(.+?)]\\|h".r
+   )
+ 
+@@ -206,10 +206,10 @@ class MessageResolverCataclysm(jda: JDA) extends MessageResolverWotLK(jda) {
+ class MessageResolverMoP(jda: JDA) extends MessageResolverCataclysm(jda) {
+ 
+   override protected val linkRegexes = Seq(
+-    "item" -> "\\|.+?\\|Hitem:(\\d+):.+?\\|h\\[(.+?)]\\|h\\|r".r,
+-    "spell" -> "\\|.+?\\|(?:Hspell|Henchant|Htalent)?:(\\d+).*?\\|h\\[(.+?)]\\|h\\|r".r,
+-    "quest" -> "\\|.+?\\|Hquest:(\\d+):.+?\\|h\\[(.+?)]\\|h\\|r".r,
+-    "achievement" -> "\\|.+?\\|Hachievement:(\\d+):.+?\\|h\\[(.+?)]\\|h\\|r".r,
++    "item" -> "\\|c[0-9a-fA-F]{8}\\|Hitem:(\\d+):.+?\\|h\\[(.+?)]\\|h\\|r".r,
++    "spell" -> "\\|c[0-9a-fA-F]{8}\\|(?:Hspell|Henchant|Htalent)?:(\\d+).*?\\|h\\[(.+?)]\\|h\\|r".r,
++    "quest" -> "\\|c[0-9a-fA-F]{8}\\|Hquest:(\\d+):.+?\\|h\\[(.+?)]\\|h\\|r".r,
++    "achievement" -> "\\|c[0-9a-fA-F]{8}\\|Hachievement:(\\d+):.+?\\|h\\[(.+?)]\\|h\\|r".r,
+     "spell" -> "\\|Htrade:.+?:(\\d+):.+?\\|h\\[(.+?)]\\|h".r
+   )
+ 
+diff --git a/src/main/scala/wowchat/game/GameResources.scala b/src/main/scala/wowchat/game/GameResources.scala
+index 779bd5d..2196c1b 100644
+--- a/src/main/scala/wowchat/game/GameResources.scala
++++ b/src/main/scala/wowchat/game/GameResources.scala
+@@ -1,26 +1,69 @@
+ package wowchat.game
+ 
+-import wowchat.common.{WowChatConfig, WowExpansion}
++import java.io.File
++import java.net.URL
++import java.nio.charset.StandardCharsets
++
++import com.typesafe.scalalogging.StrictLogging
++import wowchat.common.{Global, WowChatConfig, WowExpansion}
+ 
+ import scala.io.Source
++import scala.util.Try
+ 
+-object GameResources {
++object GameResources extends StrictLogging {
+ 
+   lazy val AREA: Map[Int, String] = readIDNameFile(WowChatConfig.getExpansion match {
+     case WowExpansion.Vanilla | WowExpansion.TBC | WowExpansion.WotLK => "pre_cata_areas.csv"
+     case _ => "post_cata_areas.csv"
+   })
+ 
+-  lazy val ACHIEVEMENT: Map[Int, String] = readIDNameFile("achievements.csv")
++  // Built-in names, overridden by discord.achievement_names (a URL or a file in the
++  // same id,name format) so a server with custom or renamed achievements can supply
++  // its own list without rebuilding the bot. Read once, at start-up.
++  lazy val ACHIEVEMENT: Map[Int, String] = {
++    val builtIn = readIDNameFile("achievements.csv")
++    Option(Global.config).flatMap(_.discord.achievementNames) match {
++      case Some(source) =>
++        loadExternalIDNames(source) match {
++          case Right(names) =>
++            logger.info(s"Loaded ${names.size} achievement names from $source")
++            builtIn ++ names
++          case Left(error) =>
++            logger.error(s"Failed to load achievement names from $source, using built-in names: $error")
++            builtIn
++        }
++      case None => builtIn
++    }
++  }
+ 
+   private def readIDNameFile(file: String) = {
+-    Source
+-      .fromResource(file)
+-      .getLines
+-      .map(str => {
+-        val splt = str.split(",", 2)
+-        splt(0).toInt -> splt(1)
+-      })
++    parseIDNames(Source.fromResource(file).getLines)
++  }
++
++  def parseIDNames(lines: Iterator[String]): Map[Int, String] = {
++    lines
++      .map(_.stripLineEnd.split(",", 2))
++      .flatMap {
++        case Array(id, name) => Try(id.trim.toInt -> name).toOption
++        case _ => None
++      }
+       .toMap
+   }
++
++  def loadExternalIDNames(source: String): Either[String, Map[Int, String]] = {
++    Try {
++      val text = if (source.matches("(?i)^https?://.*")) {
++        val conn = new URL(source).openConnection
++        conn.setConnectTimeout(5000)
++        conn.setReadTimeout(10000)
++        val in = conn.getInputStream
++        try Source.fromInputStream(in, StandardCharsets.UTF_8.name).mkString finally in.close()
++      } else {
++        val src = Source.fromFile(new File(source), StandardCharsets.UTF_8.name)
++        try src.mkString finally src.close()
++      }
++      parseIDNames(text.linesIterator)
++    }.toEither.left.map(e => e.toString).flatMap(names =>
++      if (names.isEmpty) Left("no id,name rows") else Right(names))
++  }
+ }
+-- 
+2.34.1
+

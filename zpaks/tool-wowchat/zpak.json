@@ -1,0 +1,23 @@
+{
+  "$schema": "../../schemas/zpak.schema.json",
+  "name": "tool-wowchat",
+  "version": "0.1.0",
+  "description": "fjaros/wowchat Discord bridge - forge-tracked source + Zeppelin patches and Docker image (F-246)",
+  "author": "Zeppelin Team",
+  "type": "acore-extension",
+  "contents": {
+    "patches": [
+      "patches/*.patch"
+    ]
+  },
+  "acore": {
+    "module": "wowchat",
+    "source": "https://github.com/fjaros/wowchat.git",
+    "branch": "master",
+    "path": "Zeppelin-Tools/wowchat",
+    "patch_mode": "single"
+  },
+  "enabled": true,
+  "priority": 360,
+  "feature_id": "ACF-246"
+}
