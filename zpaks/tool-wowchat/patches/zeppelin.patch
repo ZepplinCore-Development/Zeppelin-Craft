@@ -1,8 +1,8 @@
-From bd943282733438253a3827156cf95aa5c90c60be Mon Sep 17 00:00:00 2001
+From 15ef2978cee6e9a754cfb85c685acd2460a3b831 Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Sun, 13 Dec 2026 04:09:35 +0000
 Subject: [PATCH] Zeppelin: names override, link regex fix, daily post queue,
- message-content switch, GM achievements skipped, Dockerfile (ACF-246)
+ message-content switch, GM/test achievements skipped, Dockerfile (ACF-246)
 
 - discord.achievement_names: URL or file of id,name rows overriding the
   bundled achievements.csv, loaded and logged at start-up; falls back to the
@@ -21,6 +21,9 @@ Subject: [PATCH] Zeppelin: names override, link regex fix, daily post queue,
   that arrive as SMSG_GM_MESSAGECHAT (earner's account has GM chat permission)
   are now parsed and deliberately not relayed: staff achievements stay out of
   Discord (logged at INFO)
+- discord.exclude_characters: URL or file of character names (test
+  characters) whose guild achievements are never relayed; re-read every
+  5 min, a failed read keeps the previous list
 - Dockerfile (JDK 11 build, JRE 11 alpine) with the nope01/wowchat-docker
   layout: /wowchat.conf mount and run.sh entrypoint
 
@@ -29,18 +32,20 @@ Claude-Session: https://claude.ai/code/session_01UHcJJRLNcXkuGDcY5xaM9d
 ---
  .dockerignore                                 |   3 +
  Dockerfile                                    |  17 ++
- src/main/resources/wowchat.conf               |  18 ++
- src/main/scala/wowchat/WoWChat.scala          |   1 +
- src/main/scala/wowchat/common/Config.scala    |   8 +-
+ src/main/resources/wowchat.conf               |  24 +++
+ src/main/scala/wowchat/WoWChat.scala          |   2 +
+ src/main/scala/wowchat/common/Config.scala    |   9 +-
  src/main/scala/wowchat/discord/Discord.scala  |  25 ++-
  .../wowchat/discord/MessageResolver.scala     |  28 ++--
  .../scala/wowchat/discord/PostQueue.scala     | 156 ++++++++++++++++++
- .../wowchat/game/GamePacketHandlerWotLK.scala |  14 +-
- .../scala/wowchat/game/GameResources.scala    |  63 +++++--
- 10 files changed, 299 insertions(+), 34 deletions(-)
+ .../wowchat/game/ExcludedCharacters.scala     |  41 +++++
+ .../wowchat/game/GamePacketHandlerWotLK.scala |  21 ++-
+ .../scala/wowchat/game/GameResources.scala    |  67 ++++++--
+ 11 files changed, 358 insertions(+), 35 deletions(-)
  create mode 100644 .dockerignore
  create mode 100644 Dockerfile
  create mode 100644 src/main/scala/wowchat/discord/PostQueue.scala
+ create mode 100644 src/main/scala/wowchat/game/ExcludedCharacters.scala
 
 diff --git a/.dockerignore b/.dockerignore
 new file mode 100644
@@ -75,7 +80,7 @@ index 0000000..2e49956
 +COPY src/main/resources/logback.xml src/main/resources/run.sh src/main/resources/wowchat.conf /
 +ENTRYPOINT ["bash", "run.sh"]
 diff --git a/src/main/resources/wowchat.conf b/src/main/resources/wowchat.conf
-index 60bf2ff..144a3ba 100644
+index 60bf2ff..abf145f 100644
 --- a/src/main/resources/wowchat.conf
 +++ b/src/main/resources/wowchat.conf
 @@ -25,6 +25,11 @@ discord {
@@ -90,7 +95,7 @@ index 60bf2ff..144a3ba 100644
    # Database to use when sending messages to Discord when items are linked in chat
    # Defaults if not set:
    #  Vanilla   - http://classicdb.ch
-@@ -33,6 +38,19 @@ discord {
+@@ -33,6 +38,25 @@ discord {
    #  Cataclysm - http://cata-twinhead.twinstar.cz
    #  MoP       - http://mop-shoot.tauri.hu
    item_database=""
@@ -107,23 +112,30 @@ index 60bf2ff..144a3ba 100644
 +  # a day; never a past day's item. Empty = off.
 +  post_queue_url=""
 +  post_queue_channel=""
++
++  # Characters whose guild achievements are never posted (e.g. test characters): a URL
++  # or file with one name per line, '#' comments. Re-read every 5 minutes; a failed read
++  # keeps the previous list. Achievements earned on GM accounts (SMSG_GM_MESSAGECHAT)
++  # are never posted either. Empty = off.
++  exclude_characters=""
  }
  
  # Global WoW Configurations
 diff --git a/src/main/scala/wowchat/WoWChat.scala b/src/main/scala/wowchat/WoWChat.scala
-index 57f8d54..8a35e5b 100644
+index 57f8d54..10e60bd 100644
 --- a/src/main/scala/wowchat/WoWChat.scala
 +++ b/src/main/scala/wowchat/WoWChat.scala
-@@ -24,6 +24,7 @@ object WoWChat extends StrictLogging {
+@@ -24,6 +24,8 @@ object WoWChat extends StrictLogging {
        "wowchat.conf"
      }
      Global.config = WowChatConfig(confFile)
 +    wowchat.game.GameResources.ACHIEVEMENT // load (and log) custom achievement names at start-up
++    wowchat.game.ExcludedCharacters.start() // test characters never posted
  
      try {
        checkForNewVersion
 diff --git a/src/main/scala/wowchat/common/Config.scala b/src/main/scala/wowchat/common/Config.scala
-index fa99882..a8787fe 100644
+index fa99882..8dd7031 100644
 --- a/src/main/scala/wowchat/common/Config.scala
 +++ b/src/main/scala/wowchat/common/Config.scala
 @@ -12,7 +12,7 @@ import scala.collection.JavaConverters._
@@ -131,11 +143,11 @@ index fa99882..a8787fe 100644
  
  case class WowChatConfig(discord: DiscordConfig, wow: Wow, guildConfig: GuildConfig, channels: Seq[ChannelConfig], filters: Option[FiltersConfig])
 -case class DiscordConfig(token: String, enableDotCommands: Boolean, dotCommandsWhitelist: Set[String], enableCommandsChannels: Set[String], enableTagFailedNotifications: Boolean, itemDatabase: Option[String])
-+case class DiscordConfig(token: String, enableDotCommands: Boolean, dotCommandsWhitelist: Set[String], enableCommandsChannels: Set[String], enableTagFailedNotifications: Boolean, itemDatabase: Option[String], achievementNames: Option[String], postQueueUrl: Option[String], postQueueChannel: Option[String], enableMessageContent: Boolean)
++case class DiscordConfig(token: String, enableDotCommands: Boolean, dotCommandsWhitelist: Set[String], enableCommandsChannels: Set[String], enableTagFailedNotifications: Boolean, itemDatabase: Option[String], achievementNames: Option[String], postQueueUrl: Option[String], postQueueChannel: Option[String], enableMessageContent: Boolean, excludeCharacters: Option[String])
  case class Wow(locale: String, platform: Platform.Value, realmBuild: Option[Int], gameBuild: Option[Int], realmlist: RealmListConfig, account: Array[Byte], password: String, character: String, enableServerMotd: Boolean)
  case class RealmListConfig(name: String, host: String, port: Int)
  case class GuildConfig(notificationConfigs: Map[String, GuildNotificationConfig])
-@@ -54,7 +54,11 @@ object WowChatConfig extends GamePackets {
+@@ -54,7 +54,12 @@ object WowChatConfig extends GamePackets {
          getOpt[util.List[String]](discordConf, "enable_commands_channels")
            .getOrElse(new util.ArrayList[String]()).asScala.map(_.toLowerCase).toSet,
          getOpt[Boolean](discordConf, "enable_tag_failed_notifications").getOrElse(true),
@@ -144,7 +156,8 @@ index fa99882..a8787fe 100644
 +        getOpt[String](discordConf, "achievement_names").filter(_.nonEmpty),
 +        getOpt[String](discordConf, "post_queue_url").filter(_.nonEmpty),
 +        getOpt[String](discordConf, "post_queue_channel").filter(_.nonEmpty),
-+        getOpt[Boolean](discordConf, "enable_message_content").getOrElse(true)
++        getOpt[Boolean](discordConf, "enable_message_content").getOrElse(true),
++        getOpt[String](discordConf, "exclude_characters").filter(_.nonEmpty)
        ),
        Wow(
          getOpt[String](wowConf, "locale").getOrElse("enUS"),
@@ -421,8 +434,55 @@ index 0000000..3fc86ce
 +    } finally in.close()
 +  }
 +}
+diff --git a/src/main/scala/wowchat/game/ExcludedCharacters.scala b/src/main/scala/wowchat/game/ExcludedCharacters.scala
+new file mode 100644
+index 0000000..883b96e
+--- /dev/null
++++ b/src/main/scala/wowchat/game/ExcludedCharacters.scala
+@@ -0,0 +1,41 @@
++package wowchat.game
++
++import java.util.concurrent.{Executors, TimeUnit}
++
++import com.typesafe.scalalogging.StrictLogging
++import wowchat.common.Global
++
++import scala.util.{Failure, Success, Try}
++
++// Zeppelin (ACF-246): characters whose guild achievements are never relayed to Discord - test
++// characters (accounts with RBAC 9). discord.exclude_characters is a URL or file with one name per
++// line ('#' comments). Re-read every 5 minutes so new test characters are picked up without a
++// restart; a failed read keeps the previous list.
++object ExcludedCharacters extends StrictLogging {
++
++  @volatile private var names: Set[String] = Set.empty
++  @volatile private var source: Option[String] = None
++
++  def parse(text: String): Set[String] =
++    text.linesIterator.map(_.trim).filter(l => l.nonEmpty && !l.startsWith("#")).map(_.toLowerCase).toSet
++
++  def contains(name: String): Boolean = names.contains(name.toLowerCase)
++
++  def reload(): Unit = source.foreach(src => Try(parse(GameResources.readSource(src))) match {
++    case Success(loaded) =>
++      if (loaded != names) logger.info(s"Loaded ${loaded.size} excluded characters from $src")
++      names = loaded
++    case Failure(e) =>
++      logger.error(s"Could not read excluded characters from $src ($e); keeping ${names.size}")
++  })
++
++  def start(): Unit = {
++    source = Option(Global.config).flatMap(_.discord.excludeCharacters)
++    if (source.isEmpty) return
++    reload()
++    val ex = Executors.newSingleThreadScheduledExecutor((r: Runnable) => {
++      val t = new Thread(r, "excluded-characters"); t.setDaemon(true); t
++    })
++    ex.scheduleWithFixedDelay(() => reload(), 5, 5, TimeUnit.MINUTES)
++  }
++}
 diff --git a/src/main/scala/wowchat/game/GamePacketHandlerWotLK.scala b/src/main/scala/wowchat/game/GamePacketHandlerWotLK.scala
-index 5084d6e..71b3d0e 100644
+index 5084d6e..e816c62 100644
 --- a/src/main/scala/wowchat/game/GamePacketHandlerWotLK.scala
 +++ b/src/main/scala/wowchat/game/GamePacketHandlerWotLK.scala
 @@ -136,7 +136,10 @@ class GamePacketHandlerWotLK(realmId: Int, realmName: String, sessionKey: Array[
@@ -453,11 +513,25 @@ index 5084d6e..71b3d0e 100644
        None
      } else {
        Some(ChatMessage(guid, tp, txt, channelName))
+@@ -171,7 +181,12 @@ class GamePacketHandlerWotLK(realmId: Int, realmName: String, sessionKey: Array[
+     // This is a guild event so guid MUST be in roster already
+     // (unless some weird edge case -> achievement came before roster update)
+     guildRoster.get(guid).foreach(player => {
+-      Global.discord.sendAchievementNotification(player.name, achievementId)
++      // Zeppelin: test characters stay out of Discord (discord.exclude_characters)
++      if (ExcludedCharacters.contains(player.name)) {
++        logger.info(s"Not relaying guild achievement $achievementId earned by test character ${player.name}")
++      } else {
++        Global.discord.sendAchievementNotification(player.name, achievementId)
++      }
+     })
+   }
+ 
 diff --git a/src/main/scala/wowchat/game/GameResources.scala b/src/main/scala/wowchat/game/GameResources.scala
-index 779bd5d..2196c1b 100644
+index 779bd5d..6cd8582 100644
 --- a/src/main/scala/wowchat/game/GameResources.scala
 +++ b/src/main/scala/wowchat/game/GameResources.scala
-@@ -1,26 +1,69 @@
+@@ -1,26 +1,73 @@
  package wowchat.game
  
 -import wowchat.common.{WowChatConfig, WowExpansion}
@@ -520,19 +594,23 @@ index 779bd5d..2196c1b 100644
        .toMap
    }
 +
++  // Zeppelin: text of a URL (5 s connect / 10 s read) or a local file.
++  def readSource(source: String): String = {
++    if (source.matches("(?i)^https?://.*")) {
++      val conn = new URL(source).openConnection
++      conn.setConnectTimeout(5000)
++      conn.setReadTimeout(10000)
++      val in = conn.getInputStream
++      try Source.fromInputStream(in, StandardCharsets.UTF_8.name).mkString finally in.close()
++    } else {
++      val src = Source.fromFile(new File(source), StandardCharsets.UTF_8.name)
++      try src.mkString finally src.close()
++    }
++  }
++
 +  def loadExternalIDNames(source: String): Either[String, Map[Int, String]] = {
 +    Try {
-+      val text = if (source.matches("(?i)^https?://.*")) {
-+        val conn = new URL(source).openConnection
-+        conn.setConnectTimeout(5000)
-+        conn.setReadTimeout(10000)
-+        val in = conn.getInputStream
-+        try Source.fromInputStream(in, StandardCharsets.UTF_8.name).mkString finally in.close()
-+      } else {
-+        val src = Source.fromFile(new File(source), StandardCharsets.UTF_8.name)
-+        try src.mkString finally src.close()
-+      }
-+      parseIDNames(text.linesIterator)
++      parseIDNames(readSource(source).linesIterator)
 +    }.toEither.left.map(e => e.toString).flatMap(names =>
 +      if (names.isEmpty) Left("no id,name rows") else Right(names))
 +  }

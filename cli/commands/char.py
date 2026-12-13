@@ -1176,6 +1176,11 @@ def char_test_setup(name, race, cls, gender, level, account, before, done, take,
         f"AND deleteDate IS NULL) WHERE acctid = {account_id};")
     if not ok:
         click.echo(f"  warning: realmcharacters not updated: {out}")
+    try:  # ACF-246: keep the new test character out of WoWChat's achievement posts
+        from lib import wowchat_exclusions
+        click.echo(f"  WoWChat excluded test characters: {wowchat_exclusions.write()}")
+    except Exception as e:
+        click.echo(click.style(f"  WoWChat test-character list not updated: {e}", fg='yellow'))
     click.echo(f"  done — log in as '{account}'.")
 
 

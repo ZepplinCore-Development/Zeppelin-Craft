@@ -806,7 +806,36 @@ def _deploy_db_site(ctx, dest: Path, database: str = 'live',
     if icons['failed']:
         click.echo(click.style(f"  Icons failed to decode: {', '.join(icons['failed'][:10])}", fg='yellow'))
     click.echo(f"  Public: {PUBLIC_BASE_URL}{SITE_PATH}")
+    _write_wowchat_exclusions(Path(dest) / 'wowchat' / 'excluded_characters.txt')
     return True
+
+
+def _write_wowchat_exclusions(path: Path) -> bool:
+    from lib import wowchat_exclusions
+    try:
+        n = wowchat_exclusions.write(path)
+    except Exception as e:
+        click.echo(click.style(f"  WoWChat test-character list not written: {e}", fg='yellow'))
+        return False
+    click.echo(f"  WoWChat excluded test characters: {n} -> {path}")
+    return True
+
+
+@build.command('wowchat-exclusions')
+@click.option('-o', '--output', type=click.Path(path_type=Path), default=None,
+              help='default: <nginx>/db/wowchat/excluded_characters.txt')
+def wowchat_exclusions_cmd(output):
+    """Write the test characters WoWChat never posts achievements for (ACF-246).
+
+    Names of every character on a test account (RBAC 9, or a username starting with
+    ZEP) to /db/wowchat/excluded_characters.txt; the bot (discord.exclude_characters)
+    re-reads it every 5 minutes. Also written by `zep build db-site` and
+    `zep world char test-setup`, so this is only needed after creating test characters
+    some other way (agent-wow `char create`, the fleet).
+    """
+    from lib import wowchat_exclusions
+    if not _write_wowchat_exclusions(output or wowchat_exclusions.DEFAULT_PATH):
+        raise SystemExit(1)
 
 def _sync_talent_editor_icons(ctx, overwrite: bool = False) -> bool:
     """Convert custom-zpak icons to PNG into the desktop TalentEditor overlay.
