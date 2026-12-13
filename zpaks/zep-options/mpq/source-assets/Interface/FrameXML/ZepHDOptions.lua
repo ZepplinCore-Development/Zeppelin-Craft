@@ -30,27 +30,16 @@ local NO_COST = "no measurable cost.";
 -- Zeppelin F-223A: this session's measured costs (Performance page, Measure Costs), by CVar: { text = "..." }.
 local benchResults = {};
 
--- Zeppelin F-223A: XeGTAO slices x steps per AO pixel (HdVulkanAO.h): 1x2, 2x2, 3x3, 9x3.
-local AO_QUALITY = { [0] = "Low (2)", "Medium (4)", "High (9)", "Ultra (27)" };
 -- Zeppelin F-223A: Cataclysm's own presets (HdCataViewDistance.h Profiles): view distance in yards; object detail
 -- distance x0.5 / 0.75 / 1 / 1.25 / 1.5.
 local VIEW_QUALITY = { [0] = "Low (185 yd)", "Fair (507 yd)", "Good (727 yd)", "High (1057 yd)", "Ultra (1250 yd)" };
-local ALPHA_AA = { [0] = "Off", "Coverage", "Supersampled" };
-local COVERAGE_EDGES = { [0] = "Plain", "Sharp", "Analytic", "Per Sample" };
--- Zeppelin I-442: TAA object motion vectors (hdTAAMotion).
-local TAA_MOTION = { [0] = "Camera Only", "Characters", "All Models" };
 -- Zeppelin I-471: M2 alpha-key threshold (m2AlphaKey). ALPHA_KEY_ENDS: the slider's end labels (the full names do not fit).
 local ALPHA_KEY = { [0] = "Stock (224)", "Per model", "Retail (128) everywhere" };
 local ALPHA_KEY_ENDS = { "Stock", "Retail" };
--- Zeppelin F-223E: the shadows as independent controls; the stock Shadow Quality preset (extShadowQuality) has no control
--- any more (user, 2026-11-03): the client derives its shadow mode from these settings.
-local SHADOW_MAP = { [0] = "Off", "1024", "2048" };
-local SHADOW_CASTERS = { [0] = "Buildings", "Standard", "Everything" };
--- Zeppelin I-440: an effect's resolution as a quality number, higher is better (user, 2026-11-13). The CVars keep their
--- values (0 = full resolution), so these sliders are drawn the other way round (entry.invert): the names are by slider
--- position, 0 = the CVar's highest value.
-local QUALITY_3 = { [0] = "1", "2", "3" };
-local QUALITY_4 = { [0] = "1", "2", "3", "4" };
+-- Zeppelin ACI-475: the preset sliders' steps (user, 2026-12-13). The stock Shadow Quality preset (extShadowQuality) has
+-- no control (user, 2026-11-03): the client derives its shadow mode from the hdShadow* settings.
+local QUALITY_OFF_HIGH = { [0] = "Off", "Low", "Medium", "High" };
+local QUALITY_OFF_ULTRA = { [0] = "Off", "Low", "Medium", "High", "Ultra" };
 local WEATHER = { [-1] = "Server", [0] = "Clear", "Rain", "Snow", "Sandstorm" };
 local TEXTURE_FILTER = { [0] = "Bilinear", "Trilinear", "2x", "4x", "8x", "16x" };
 local LOW_HIGH = { [0] = LOW or "Low", HIGH or "High" };
@@ -58,6 +47,167 @@ local PLAYER_TEXTURE = { [8] = LOW or "Low", [9] = HIGH or "High" };
 
 local function C (entry) entry.kind = CONTROLTYPE_CHECKBOX; return entry; end
 local function S (entry) entry.kind = CONTROLTYPE_SLIDER; return entry; end
+
+-- Defined further down (they read the running renderer); the preset sliders below call them.
+local VulkanRunning, MsaaRunning;
+
+-- [[ Zeppelin ACI-475: preset sliders (user, 2026-12-13) ]] --
+-- Only what the player sees gets a control. P{} is one slider whose steps each set several CVars:
+--   key    the control's id (no CVar of its own); needs = a CVar that must exist for it to be shown
+--   steps  [position] = { cvar = value, ... }: written when the slider moves; toggle = the on/off CVar of step 0
+--   read   (get) -> position, or derived from steps: the step nearest to the CVars as they are (weights per CVar)
+--   write  (position, panel), or the step's values
+-- The position is derived from the CVars each time the page opens, and nothing is written unless the player moves the
+-- slider, so an old config keeps its picture until then. Children (parent = key) are greyed below parentMin (1).
+local function Put (cvar, value)
+	if ( GetCVar(cvar) ~= nil ) then SetCVar(cvar, value); end
+end
+
+local function StepRead (entry, get)
+	if ( entry.toggle and get(entry.toggle) == "0" ) then
+		return 0;
+	end
+	local best, bestScore = entry.minValue, nil;
+	for position = entry.minValue, entry.maxValue do
+		local step = entry.steps[position];
+		if ( step and not (entry.toggle and position == 0) ) then
+			local score = 0;
+			for cvar, value in pairs(step) do
+				local now = tonumber(get(cvar) or "");
+				if ( now ) then
+					score = score + abs(now - value) * (entry.weights and entry.weights[cvar] or 1);
+				end
+			end
+			-- ties go to the higher step: it keeps or improves the picture
+			if ( not bestScore or score <= bestScore ) then
+				best, bestScore = position, score;
+			end
+		end
+	end
+	return best;
+end
+
+local function P (entry)
+	entry.kind = CONTROLTYPE_SLIDER;
+	entry.label = entry.key;
+	entry.read = entry.read or function (get) return StepRead(entry, get); end
+	entry.write = entry.write or function (position)
+		for cvar, value in pairs(entry.steps[floor(position + 0.5)] or {}) do Put(cvar, value); end
+	end
+	return entry;
+end
+
+-- A strength slider whose 0 is Off: 0 writes the on/off CVar (toggle) 0, anything else 1 plus the strength.
+local function OffSlider (entry)
+	entry.needs = entry.needs or entry.toggle;
+	entry.zeroText = entry.zeroText or "Off";
+	entry.zeroBelow = entry.zeroBelow or entry.valueStep / 2;
+	entry.read = function (get)
+		if ( get(entry.toggle) == "0" ) then return entry.minValue; end
+		return tonumber(get(entry.strength) or "") or 1;
+	end
+	entry.write = function (value)
+		if ( value < entry.zeroBelow ) then
+			Put(entry.toggle, 0);
+		else
+			Put(entry.strength, value);
+			Put(entry.toggle, 1);
+		end
+	end
+	return P(entry);
+end
+
+-- Character shadows: one map covers the whole range, so the client sizes it from hdShadowCharQuality and the range to
+-- keep each step's sharpness (texels per yard; Medium = 2048 over 20 yd, the old default). A config from before it
+-- (hdShadowCharQuality -1: hdShadowChar 0..2 = off / 1024 / 2048) shows the quality whose density is nearest.
+local CHAR_DENSITY = { 25.6, 51.2, 102.4 };
+local function Log2 (x) return math.log(x) / math.log(2); end
+local function CharShadowsRead (get)
+	local quality = tonumber(get("hdShadowCharQuality") or "");
+	if ( quality and quality >= 0 ) then return quality; end
+	local size = tonumber(get("hdShadowChar") or "") or 0;
+	if ( size <= 0 ) then return 0; end
+	local density = 512 * 2 ^ size / (2 * (tonumber(get("hdShadowCharRadius") or "") or 20));
+	local best, bestScore = 1, nil;
+	for q, want in ipairs(CHAR_DENSITY) do
+		local score = abs(Log2(density / want));
+		if ( not bestScore or score <= bestScore + 1e-3 ) then best, bestScore = q, score; end
+	end
+	return best;
+end
+local function CharShadowsWrite (quality)
+	quality = floor(quality + 0.5);
+	-- Darken Characters in Shade is automatic: only while characters cast no live shadow (the original Lowest and Low)
+	Put("hdShadowUnitDim", quality == 0 and 1 or 0);
+	if ( GetCVar("hdShadowCharQuality") ~= nil ) then
+		Put("hdShadowCharQuality", quality);
+	else
+		Put("hdShadowChar", min(quality, 2)); -- a client without it: Low 1024, Medium and High 2048
+	end
+end
+
+-- Contact shadows. Vulkan without Multisampling: part of the soft sun shadows (World Shadows Medium and up), Off / On.
+-- Vulkan under Multisampling (Effects With Multisampling off): on their own, Off / Half (hdSunContactHalf, half
+-- resolution) / Full. Direct3D 9: hdContactShadow, Off / On.
+local CONTACT_3 = { [0] = "Off", "Half", "Full" };
+local OFF_ON = { [0] = "Off", "On" };
+local function ContactPrepare (entry)
+	entry.parent, entry.parentMin = nil, nil;
+	entry.maxValue, entry.names = 1, OFF_ON;
+	if ( not VulkanRunning() ) then
+		entry.needs = "hdContactShadow";
+	elseif ( MsaaRunning() ) then
+		entry.needs = "hdSunContact";
+		entry.maxValue, entry.names = 2, CONTACT_3;
+	else
+		entry.needs = "hdSunContact";
+		entry.parent, entry.parentMin = "zepWorldShadows", 2;
+	end
+end
+local function ContactRead (get)
+	if ( not VulkanRunning() ) then return get("hdContactShadow") == "1" and 1 or 0; end
+	if ( get("hdSunContact") == "0" ) then return 0; end
+	if ( MsaaRunning() ) then return get("hdSunContactHalf") == "1" and 1 or 2; end
+	return 1;
+end
+local function ContactWrite (position)
+	position = floor(position + 0.5);
+	if ( not VulkanRunning() ) then Put("hdContactShadow", position > 0 and 1 or 0); return; end
+	Put("hdSunContact", position > 0 and 1 or 0);
+	if ( position > 0 and MsaaRunning() ) then Put("hdSunContactHalf", position == 1 and 1 or 0); end
+end
+
+-- One darkness for the soft sun shadows and the contact shadows of both renderers.
+local function DarknessRead (get)
+	return tonumber(get("hdSunStrength") or get("hdContactShadowStrength") or "") or 1;
+end
+local function DarknessWrite (value)
+	Put("hdSunStrength", value);
+	Put("hdSunContactStrength", value);
+	Put("hdContactShadowStrength", value);
+end
+
+-- World shadows: Off, then Low / Medium / High as hard + buildings + tiles, soft + standard + tiles, soft + everything
+-- + every frame. hdShadowWorld (the cascades' size) is 2048 at every step; the soft shadows weigh most in the match.
+local WORLD_STEPS = {
+	[1] = { hdShadowWorld = 2, hdShadowWorldCasters = 0, hdShadowWorldUpdate = 0, hdSunShadows = 0 },
+	[2] = { hdShadowWorld = 2, hdShadowWorldCasters = 1, hdShadowWorldUpdate = 0, hdSunShadows = 1 },
+	[3] = { hdShadowWorld = 2, hdShadowWorldCasters = 2, hdShadowWorldUpdate = 1, hdSunShadows = 1 },
+};
+local WORLD_WEIGHTS = { hdShadowWorld = 0, hdShadowWorldCasters = 1, hdShadowWorldUpdate = 2, hdSunShadows = 4 };
+local function WorldShadowsRead (get)
+	if ( get("hdShadowWorld") == "0" and get("hdSunShadows") ~= "1" ) then return 0; end
+	return StepRead({ minValue = 1, maxValue = 3, steps = WORLD_STEPS, weights = WORLD_WEIGHTS }, get);
+end
+local function WorldShadowsWrite (quality)
+	quality = floor(quality + 0.5);
+	if ( quality <= 0 ) then
+		Put("hdShadowWorld", 0);
+		Put("hdSunShadows", 0);
+		return;
+	end
+	for cvar, value in pairs(WORLD_STEPS[quality]) do Put(cvar, value); end
+end
 
 -- Stock controls that need more than "slider on a CVar".
 local function BaseMipSetup (slider)
@@ -97,7 +247,7 @@ end
 local PAGES = {
 	{
 		name = "ZepVideoViewPanel", title = "View Distance",
-		subText = "How far the world is drawn, and how distant buildings load.",
+		subText = "How far the world is drawn.",
 		columns = {
 			{
 				S{ cvar = "farclip", text = "FARCLIP", minValue = 177, maxValue = 1277, valueStep = 50,
@@ -112,10 +262,6 @@ local PAGES = {
 				   info = "Cataclysm's preset: how far the world is drawn (185, 507, 727, 1057 or 1250 yards) and how far small and medium objects stay visible (half, three quarters, normal, 1.25 or 1.5 times the normal distance). The low-detail horizon always reaches four times the view distance, large buildings 2050 yards." },
 			},
 			{
-				C{ cvar = "hdCataWmoStreaming", text = "Background Building Loading",
-				   tooltip = "Load buildings in the background, as Cataclysm does, and wait only for those close to you." },
-				C{ cvar = "hdCataHorizonIndex", text = "Fast Horizon Culling",
-				   tooltip = "Pick the distant buildings to draw from a spatial index built when the map loads, instead of testing each one." },
 			},
 		},
 		status = {
@@ -129,21 +275,19 @@ local PAGES = {
 		subText = "Ambient occlusion, highlights, bloom and sun rays.",
 		columns = {
 			{
-				C{ cvar = "hdAO", text = "Ambient Occlusion", vulkan = true,
-				   tooltip = "Soft shadowing where objects meet and in creases and corners." },
-				S{ cvar = "hdAOStrength", parent = "hdAO", vulkan = true, text = "Occlusion", minValue = 0, maxValue = 2, valueStep = 0.05,
+				-- Zeppelin ACI-475 (user, 2026-12-13): on/off, samples (hdAOQuality) and resolution (hdAOResolution) as one slider.
+				P{ key = "zepAO", needs = "hdAOQuality", toggle = "hdAO", text = "Ambient Occlusion", minValue = 0, maxValue = 4, valueStep = 1, names = QUALITY_OFF_ULTRA, vulkan = true,
+				   steps = { [0] = { hdAO = 0 }, { hdAO = 1, hdAOQuality = 1, hdAOResolution = 3 }, { hdAO = 1, hdAOQuality = 1, hdAOResolution = 2 },
+				             { hdAO = 1, hdAOQuality = 2, hdAOResolution = 0 }, { hdAO = 1, hdAOQuality = 3, hdAOResolution = 0 } },
+				   info = "Soft shading where objects meet the ground and each other, and in creases and corners. Higher steps keep the shading of thin crevices and small objects finer and less grainy.",
+				   cost = "Low to Ultra about 4 ms GPU per frame at 4K with 4x MSAA; Medium (the default) about 1.5 ms." },
+				S{ cvar = "hdAOStrength", parent = "zepAO", vulkan = true, text = "Occlusion Strength", minValue = 0, maxValue = 2, valueStep = 0.05,
 				   tooltip = "How dark the ambient occlusion is." },
-				S{ cvar = "hdAOQuality", parent = "hdAO", text = "Occlusion Samples", minValue = 0, maxValue = 3, valueStep = 1, names = AO_QUALITY, vulkan = true,
-				   info = "How many samples each occlusion pixel takes (2, 4, 9 or 27): more is more accurate and less grainy. The occlusion is smoothed over several frames, so Medium or High is usually enough.",
-				   cost = "Low to Ultra about 4.1 ms GPU per frame at 4K with 4x MSAA (full resolution)." },
-				-- Zeppelin F-223A: hdAOResolution, GTAO at full, three-quarter, half or quarter resolution (HdVulkanAO).
-				S{ cvar = "hdAOResolution", parent = "hdAO", text = "Occlusion Quality", minValue = 0, maxValue = 3, valueStep = 1, names = QUALITY_4, invert = true, vulkan = true,
-				   info = "The resolution the occlusion is worked out at: 4 is the screen's full resolution, 3 three-quarters (56 % of the pixels), 2 half (25 %), 1 a quarter (6 %), then scaled up along the depth of the scene. Occlusion is soft, so 2 with more samples often looks as good as 4 with fewer, for less cost; 1 is cheapest but softens thin crevices.",
-				   cost = "4 to 1 saved about 1.7 ms GPU per frame at 4K with 8x MSAA (Wetlands)." },
-				S{ cvar = "hdAORadius", parent = "hdAO", vulkan = true, text = "Occlusion Radius", minValue = 0.25, maxValue = 3, valueStep = 0.25, decimals = 2,
-				   tooltip = "How far, in yards, things shade the surfaces around them." },
-				S{ cvar = "hdAOThin", parent = "hdAO", text = "Ignore Grass", minValue = 0, maxValue = 4, valueStep = 0.25, decimals = 2, vulkan = true,
-				   tooltip = "How much grass, leaves and other thin things are left out of the occlusion, so the ground under them is not darkened. 0 is the old look." },
+				-- Zeppelin ACI-475: on/off + strength as one slider; the threshold (hdBloomThreshold) has no control any more.
+				OffSlider{ key = "zepBloom", toggle = "hdBloom", strength = "hdBloomStrength", text = "Bloom", minValue = 0, maxValue = 3, valueStep = 0.05,
+				   info = "A soft glow around the brightest parts of the world: the sky, lamps, snow in sunlight. 1 is normal.", cost = NO_COST },
+				OffSlider{ key = "zepRays", toggle = "hdRays", strength = "hdRaysStrength", scene = "sun", text = "Sun Rays", minValue = 0, maxValue = 3, valueStep = 0.05,
+				   info = "Shafts of light streaming from the sun, drawn while the sun is on screen. 1 is normal." },
 			},
 			{
 				-- Zeppelin ACI-475 (after Mado's MODELES1): WoW Forever's lighting of the models per pixel (HdVulkanModelLights).
@@ -152,24 +296,12 @@ local PAGES = {
 				   cost = "under 1% of the frame (F-219 iGPU, 1080p, 4x MSAA)." },
 				C{ cvar = "specular", text = "TERRAIN_HIGHLIGHTS", logout = 1, tooltipRequirement = OPTION_LOGOUT_REQUIREMENT,
 				   info = "Shiny highlights on terrain and objects where the light catches them. Takes effect after you log out." },
-				C{ cvar = "hdBloom", text = "Bloom",
-				   tooltip = "A soft glow around the brightest parts of the world." },
-				S{ cvar = "hdBloomStrength", parent = "hdBloom", text = "Bloom", minValue = 0, maxValue = 3, valueStep = 0.05,
-				   tooltip = "How strong the glow is. 1 is normal." },
-				S{ cvar = "hdBloomThreshold", parent = "hdBloom", text = "Bloom Threshold", minValue = 0, maxValue = 1, valueStep = 0.01,
-				   tooltip = "How bright a pixel must be before it glows. Lower values make more of the world glow.", cost = NO_COST },
-				C{ cvar = "hdRays", scene = "sun", text = "Sun Rays",
-				   tooltip = "Shafts of light from the sun. Only drawn while the sun is on screen." },
-				S{ cvar = "hdRaysStrength", parent = "hdRays", text = "Sun Rays", minValue = 0, maxValue = 3, valueStep = 0.05,
-				   tooltip = "How strong the sun rays are. 1 is normal." },
 				-- Zeppelin ACI-475 (after Mado's TRAME1): dither before the 8-bit stores of the fog and the bloom.
 				C{ cvar = "hdDither", text = "Smooth Gradients", vulkan = true,
 				   info = "Adds an invisible grain of one colour step to the fog and the bloom, so soft gradients such as the glow round the sun in fog, or a dusk sky, do not show bands or rings.",
 				   cost = NO_COST },
-				C{ cvar = "hdGI", text = "Global Illumination", d3d9 = true,
-				   tooltip = "Light bounces once off nearby surfaces and picks up their colour." },
-				S{ cvar = "hdGIStrength", parent = "hdGI", d3d9 = true, text = "Bounce Light", minValue = 0, maxValue = 2, valueStep = 0.05,
-				   tooltip = "How bright the bounced light is. 1 is normal." },
+				OffSlider{ key = "zepGI", toggle = "hdGI", strength = "hdGIStrength", d3d9 = true, text = "Bounce Light", minValue = 0, maxValue = 2, valueStep = 0.05,
+				   info = "Light bounces once off nearby surfaces and picks up their colour: a red wall tints the ground in front of it. 1 is normal." },
 			},
 		},
 		status = {
@@ -184,20 +316,18 @@ local PAGES = {
 		subText = "Lamps, torches and fires lighting the world; time of day and weather.",
 		columns = {
 			{
-				C{ cvar = "hdLightPass", text = "Lamp Lighting (experimental)", vulkan = true,
+				-- Zeppelin ACI-475 (user, 2026-12-13): on/off + resolution (hdLightPassResolution) as one slider; the shape
+				-- (hdLightPassShape 0.25) has no control any more.
+				P{ key = "zepLamps", needs = "hdLightPass", toggle = "hdLightPass", text = "Lamp Lighting", minValue = 0, maxValue = 3, valueStep = 1, names = QUALITY_OFF_HIGH, vulkan = true,
 				   other = "On Direct3D 9 use Per-Pixel Lamps.",
-				   info = "Every lamp, fire and glowing object lights the world around it per pixel, with no limit of 4 lights per object. Replaces the game's own lamp lighting while on. Works with multisampling. Light Classic Lamps gives light to the many lamps that have none of their own." },
-				S{ cvar = "hdLightPassStrength", parent = "hdLightPass", text = "Lamp Light Strength", minValue = 0, maxValue = 4, valueStep = 0.25, decimals = 2, vulkan = true,
-				   info = "How bright the lamp light is. 1 is normal." },
-				S{ cvar = "hdLightPassShape", parent = "hdLightPass", text = "Lamp Light Shape", minValue = 0, maxValue = 1, valueStep = 0.05, decimals = 2, vulkan = true,
-				   info = "How much the way a surface faces a lamp changes its light. Higher values show the edges of terrain and model triangles as flat patches. 0.25 is normal; 0 lights by distance only." },
+				   steps = { [0] = { hdLightPass = 0 }, { hdLightPass = 1, hdLightPassResolution = 3 }, { hdLightPass = 1, hdLightPassResolution = 2 }, { hdLightPass = 1, hdLightPassResolution = 0 } },
+				   info = "Every lamp, fire and glowing object lights the world around it, with no limit per object. Low and Medium draw the light softer; High gives the crispest pools of light.",
+				   cost = "High about 2.6 ms GPU per frame at 4K with many lamps; Low about a sixth of that." },
+				S{ cvar = "hdLightPassStrength", parent = "zepLamps", text = "Lamp Brightness", minValue = 0, maxValue = 4, valueStep = 0.25, decimals = 2, vulkan = true,
+				   info = "How bright the lamp light is. 1 is normal.", cost = NO_COST },
 				-- Zeppelin F-223A: Zeppelin\LampCatalog.txt (PATCH-V); feeds both renderers' lamp lights.
 				C{ cvar = "hdLampCatalog", text = "Light Classic Lamps",
 				   info = "Lamps, lanterns, torches, braziers, candles and fires that have no light of their own light the world around them, as the game's few lit lamps do. About 400 classic models. Used by Lamp Lighting (Vulkan) and Per-Pixel Lamps (Direct3D 9)." },
-				-- Zeppelin I-480: three-quarter added, the values now in hdAOResolution's order (1 was Half, 2 Quarter).
-				S{ cvar = "hdLightPassResolution", text = "Lamp Light Quality", minValue = 0, maxValue = 3, valueStep = 1, names = QUALITY_4, invert = true, vulkan = true, bench = true,
-				   info = "The resolution Lamp Lighting is worked out at: 4 is the screen's full resolution, 3 three-quarters, 2 half, 1 a quarter, then scaled up along the depth of the scene so lamp light does not bleed onto walls in front of it. Every surface still takes the light at its own angle, so leaves swaying in the wind stay steady at the lower settings.",
-				   cost = "4 about 2.6 ms GPU per frame at 4K with many lamps (Measure Costs gives yours)." },
 				C{ cvar = "hdLights", text = "Per-Pixel Lamps", d3d9 = true,
 				   other = "On Vulkan use Lamp Lighting.",
 				   tooltip = "Lamps and fires light the ground per pixel, as in WoW Forever, instead of per vertex. Needs Forever Lighting." },
@@ -220,48 +350,42 @@ local PAGES = {
 		},
 	},
 	{
-		-- Zeppelin F-223E: Shadows, split into character shadows, world (sun) shadows and the dimming of characters in
-		-- baked shade, each on its own.
+		-- Zeppelin ACI-475 (user, 2026-12-13): one Quality slider per kind of shadow plus its range; the CVars behind
+		-- each step are in the preset helpers above (CharShadows*, WorldShadows*, Contact*, Darkness*).
 		name = "ZepVideoShadowPanel", title = "Shadows",
-		subText = "Character and world shadows, each set on its own.",
+		subText = "Shadows of characters, of the world, and where things touch the ground.",
 		columns = {
 			{
-				S{ cvar = "hdShadowChar", text = "Character Shadows", minValue = 0, maxValue = 2, valueStep = 1, names = SHADOW_MAP,
-				   info = "Live shadows of characters and creatures around you. 1024 or 2048 is the shadow map's resolution: sharper at 2048. Off: a round blob under each one instead." },
-				S{ cvar = "hdShadowCharRadius", text = "Character Shadow Range", minValue = 10, maxValue = 40, valueStep = 5,
-				   info = "How many yards around you characters cast live shadows. One map covers the whole range, so a longer range is blurrier. The original is 20." },
-				C{ cvar = "hdShadowUnitDim", text = "Darken Characters in Shade",
-				   info = "Characters standing in the terrain's baked shadow are drawn darker. The original does this at Lowest and Low, where nothing else shades them.",
+				P{ key = "zepCharShadows", needs = "hdShadowChar", text = "Character Shadows", minValue = 0, maxValue = 3, valueStep = 1, names = QUALITY_OFF_HIGH,
+				   read = CharShadowsRead, write = CharShadowsWrite,
+				   info = "Live shadows of characters and creatures around you. Higher is sharper, and keeps the same sharpness whatever the range below. Off: a round blob under each one, and characters standing in shade are drawn darker instead.",
+				   cost = "on the F-219 iGPU at 1080p 4x: Off to High within 4 ms GPU per frame." },
+				S{ cvar = "hdShadowCharRadius", parent = "zepCharShadows", text = "Character Shadow Range", minValue = 10, maxValue = 40, valueStep = 5,
+				   -- an old config (hdShadowCharQuality -1) takes its shown quality, so the sharpness holds over the new range
+				   onSet = function (panel)
+					   if ( GetCVar("hdShadowCharQuality") == "-1" ) then CharShadowsWrite(panel.zepByKey.zepCharShadows:GetValue()); end
+				   end,
+				   info = "How many yards around you characters and creatures cast live shadows. The original is 20.",
+				   cost = "on the F-219 iGPU at 1080p 4x: 40 yards about +4 ms GPU per frame over 20." },
+				P{ key = "zepShadowDarkness", text = "Shadow Darkness", minValue = 0, maxValue = 1, valueStep = 0.05, decimals = 2,
+				   read = DarknessRead, write = DarknessWrite,
+				   info = "How dark the soft sun shadows and the contact shadows are. 1 is full; lower lets more light into the shade.",
 				   cost = NO_COST },
-				C{ cvar = "hdSunShadows", text = "Soft Sun Shadows", vulkan = true, noMsaa = true,
-				   other = "On Direct3D 9 the world shadows stay hard.",
-				   tooltip = "Sun shadows that soften with distance from what casts them, like real sunlight.",
-				   info = "Sun shadows that soften with distance from what casts them. Turns World Shadows on (at least 1024).",
-				   cost = "about +3 to 4 ms GPU per frame, the most expensive setting." },
-				S{ cvar = "hdSunStrength", parent = "hdSunShadows", text = "Sun Shadow Strength", minValue = 0, maxValue = 1, valueStep = 0.05, vulkan = true, noMsaa = true,
-				   tooltip = "How dark the soft sun shadows are. 1 is full." },
 			},
 			{
-				S{ cvar = "hdShadowWorld", text = "World Shadows", minValue = 0, maxValue = 2, valueStep = 1, names = SHADOW_MAP,
-				   info = "Sun shadows of buildings, trees and objects, in three maps out to about 640 yards. 1024 or 2048 is each map's resolution. Soft Sun Shadows, fog light shafts and Contact Shadows need it (Soft Sun Shadows turn it on).",
-				   cost = "1.8 ms CPU per frame at High (2048, drawn in tiles)." },
-				C{ cvar = "hdShadowWorldUpdate", text = "Redraw Every Frame",
-				   info = "Redraws the world shadows every frame (the original Ultra). Off: each map is redrawn in tiles only after you move, so shadows of moving things can lag.",
-				   cost = "Ultra (with Everything) 3.6 ms CPU per frame, against 1.8 ms at High." },
-				S{ cvar = "hdShadowWorldCasters", text = "World Shadow Detail", minValue = 0, maxValue = 2, valueStep = 1, names = SHADOW_CASTERS,
-				   info = "What casts world shadows. Buildings: buildings, solid objects and terrain. Standard (original High): plus trees and foliage near you. Everything (original Ultra): plus foliage at all distances, and far characters when redrawn every frame." },
-				S{ cvar = "hdShadowWorldDistance", text = "World Shadow Distance", minValue = 0.5, maxValue = 2, valueStep = 0.25, decimals = 2, bench = true,
-				   info = "Scales how far the three world shadow maps reach (1 = the original 40, 160 and 640 yards). Further is blurrier, as the maps keep their resolution." },
-				-- Zeppelin F-223E: one contact shadow control per concept; vulkanAs swaps in the Vulkan setting (hdSunContact,
-				-- part of the soft sun shadows, or on its own under Multisampling) for the Direct3D 9 one.
-				C{ cvar = "hdContactShadow", text = "Contact Shadows",
-				   vulkanAs = { cvar = "hdSunContact", parent = "hdSunShadows", msaaAlone = true },
-				   tooltip = "Fine shadows where small things touch the ground, too small for the shadow maps." },
-				C{ cvar = "hdContactShadowUnits", text = "Characters Too", sub = true, parent = "hdContactShadow", d3d9 = true,
-				   tooltip = "Characters and creatures cast contact shadows as well as receiving them." },
-				S{ cvar = "hdContactShadowStrength", parent = "hdContactShadow", text = "Contact Strength", minValue = 0, maxValue = 1, valueStep = 0.05,
-				   vulkanAs = { cvar = "hdSunContactStrength", parent = "hdSunContact" },
-				   tooltip = "How dark the contact shadows are. 1 is full, 0 is none." },
+				P{ key = "zepWorldShadows", needs = "hdShadowWorld", text = "World Shadows", minValue = 0, maxValue = 3, valueStep = 1, names = QUALITY_OFF_HIGH,
+				   read = WorldShadowsRead, write = WorldShadowsWrite,
+				   msaaNote = "Soft edges need Effects With Multisampling (Anti-Aliasing page).",
+				   info = "Sun shadows of buildings, trees and objects. Low: hard edges, buildings only. Medium: soft edges, trees too. High: everything, and moving things far away (windmill blades, birds) cast shadows that keep up with them.",
+				   cost = "F-219 iGPU 1080p 4x, against Off: Low +7, Medium +52, High +66 ms GPU." },
+				S{ cvar = "hdShadowWorldDistance", parent = "zepWorldShadows", text = "World Shadow Range", minValue = 0.5, maxValue = 2, valueStep = 0.25, decimals = 2, bench = true,
+				   info = "How far the world's shadows reach: 1 is the original, about 640 yards. Further is softer and blurrier, as the same detail is spread wider.",
+				   cost = "on the F-219 iGPU at 1080p 4x: 2 cost no more than 1 (within 4 ms)." },
+				-- after World Shadows: on Vulkan without Multisampling the contact shadows are part of the soft sun shadows
+				P{ key = "zepContactShadows", text = "Contact Shadows", minValue = 0, maxValue = 1, valueStep = 1, names = OFF_ON,
+				   prepare = ContactPrepare, read = ContactRead, write = ContactWrite,
+				   info = "Small, sharp shadows where things touch the ground and each other: feet, stones, grass, the foot of a wall. Half draws them a little coarser (offered under Multisampling).",
+				   cost = "on the F-219 iGPU at 1080p 4x: about +12 ms GPU per frame." },
 			},
 		},
 		status = {
@@ -271,51 +395,40 @@ local PAGES = {
 	},
 	{
 		name = "ZepVideoAtmospherePanel", title = "Atmosphere",
-		subText = "Volumetric fog, the fog grid and how the fog meets the sun.",
+		subText = "Volumetric fog, and how it meets the sun, the hills and the lamps.",
 		columns = {
 			{
-				C{ cvar = "hdFog", text = "Volumetric Fog",
-				   tooltip = "Fog that fills the air in layers, lit by the sun.",
-				   cost = "about +2 to 3 ms GPU per frame." },
-				S{ cvar = "hdFogDensity", parent = "hdFog", text = "Fog Density", minValue = 0, maxValue = 3, valueStep = 0.05,
+				-- Zeppelin ACI-475 (user, 2026-12-13): fog on/off, light shafts and their samples as one slider; the fog grid
+				-- (hdFogGrid 1), its resolution and Shade Softness have no control any more.
+				P{ key = "zepFog", needs = "hdFog", toggle = "hdFog", text = "Volumetric Fog", minValue = 0, maxValue = 3, valueStep = 1, names = QUALITY_OFF_HIGH,
+				   steps = { [0] = { hdFog = 0 }, { hdFog = 1, hdFogShadow = 0 }, { hdFog = 1, hdFogShadow = 1, hdFogShaftSamples = 2 }, { hdFog = 1, hdFogShadow = 1, hdFogShaftSamples = 4 } },
+				   weights = { hdFogShadow = 4 },
+				   info = "Fog that fills the air in layers, lit by the sun. Low: the fog darkens under trees and roofs but draws no beams. Medium: beams of light through trees and windows. High: finer, less grainy beams.",
+				   cost = "Low about 28 ms on the F-219 iGPU at 1080p; Medium about 1.2x that, High about 1.7x." },
+				S{ cvar = "hdFogDensity", parent = "zepFog", text = "Fog Density", minValue = 0, maxValue = 3, valueStep = 0.05,
 				   tooltip = "How thick the fog is. 1 is Forever's.", cost = NO_COST },
-				S{ cvar = "hdFogSun", parent = "hdFog", text = "Fog Sunlight", minValue = 0, maxValue = 3, valueStep = 0.05,
+				S{ cvar = "hdFogSun", parent = "zepFog", text = "Fog Sunlight", minValue = 0, maxValue = 3, valueStep = 0.05,
 				   tooltip = "How much the sun lights the fog, and so how bright the light shafts are against the shade. 1 is Forever's.", cost = NO_COST },
-				-- Zeppelin F-223A: the two costliest effects at a fraction of the screen, upsampled by depth.
-				S{ cvar = "hdFogResolution", parent = "hdFog", offWhen = "hdFogGrid", text = "Fog Quality", minValue = 0, maxValue = 2, valueStep = 1, names = QUALITY_3, invert = true, vulkan = true, bench = true,
-				   info = "The resolution Volumetric Fog is worked out at: 3 is the screen's full resolution, 2 half, 1 a quarter, then scaled up along the depth of the scene so tree and roof edges stay sharp. The light shafts are drawn at full resolution at every setting.",
-				   cost = "3 about 2.9 ms GPU per frame at 4K; 2 about a quarter of that." },
-				-- Zeppelin I-440: the fog's own settings above, the shafts' below (user, 2026-11-13)
-				C{ cvar = "hdFogShadow", scene = "sun", text = "Light Shafts", sub = true, parent = "hdFog",
-				   tooltip = "Beams of light through trees and windows. Off, the fog keeps the same look (shaded under trees, lit in the open) without the beams (Vulkan; on D3D9 off still draws the beams). Needs Sun Shadows." },
-				S{ cvar = "hdFogShaftSamples", parent = "hdFogShadow", text = "Light Shaft Quality", minValue = 1, maxValue = 8, valueStep = 1, vulkan = true,
-				   tooltip = "Sun tests per fog step for the light shafts. Higher is less grainy.", cost = "the fog costs about 1.2x at 2, 1.7x at 4 and 2.6x at 8, against 1." },
-				S{ cvar = "hdFogSoftRadius", parent = "hdFog", offWhen = "hdFogShadow", text = "Shade Softness", minValue = 1, maxValue = 24, valueStep = 1, vulkan = true,
-				   tooltip = "Only with Light Shafts off: how many yards the shade of trees and roofs is softened over in the fog. Lower keeps more of the canopy's shape, higher is smoother.", cost = NO_COST },
 			},
 			{
-				-- Zeppelin I-475 (after Mado's GRILLE1): the fog on a 3D grid; Invisibility Effect moved to Textures & Effects for room
-				C{ cvar = "hdFogGrid", parent = "hdFog", text = "Fog Grid", vulkan = true, bench = true,
-				   tooltip = "Works the fog out on a 3D grid that follows the view and settles over a few frames, instead of along every pixel's line of sight. It looks nearly the same, with slightly softer light shafts, and its cost no longer grows with the screen's resolution. Fog Quality has no effect while it is on.",
-				   cost = "about half of the fog's cost: on an integrated GPU at 1080p, 32 ms against 70 ms for Fog Quality 2." },
 				-- Zeppelin I-475 (after Mado's PAGES1): hills and mountains shade the grid fog's sunlight
-				C{ cvar = "hdFogTerrainShadow", parent = "hdFogGrid", text = "Hills Shade the Fog", vulkan = true, live = true,
-				   tooltip = "Hills and mountains cast their shadow into the fog, so the fog behind a hill stays dark when the sun is low behind it. Without it the sun lights the fog straight through the terrain (the sun's shadow maps hold models and buildings only). Needs Fog Grid.",
+				C{ cvar = "hdFogTerrainShadow", parent = "zepFog", text = "Hills Shade the Fog", vulkan = true, live = true,
+				   tooltip = "Hills and mountains cast their shadow into the fog, so the fog behind a hill stays dark when the sun is low behind it. Without it the sun lights the fog straight through the terrain (the sun's shadow maps hold models and buildings only). Needs Volumetric Fog.",
 				   cost = "about 1 ms on an integrated GPU at 1080p (Rocktusk Farm, Durotar, at sunset), against 28 ms for the fog without it." },
 				-- Zeppelin I-475 (after Mado's LAMPES1): lamps light the grid's fog; Death Effect moved to Textures & Effects for room
-				S{ cvar = "hdFogLamps", parent = "hdFogGrid", text = "Lamp Glow in Fog", minValue = 0, maxValue = 4, valueStep = 0.25, vulkan = true, live = true,
-				   tooltip = "How brightly lamps, torches, fires and braziers light the fog around them, as a glow that fades with distance. There is no glow where there is no fog. Needs Fog Grid. 0 is off.",
+				S{ cvar = "hdFogLamps", parent = "zepFog", text = "Lamp Glow in Fog", minValue = 0, maxValue = 4, valueStep = 0.25, vulkan = true, live = true,
+				   tooltip = "How brightly lamps, torches, fires and braziers light the fog around them, as a glow that fades with distance. There is no glow where there is no fog. 0 is off.",
 				   cost = "about 3 ms on an integrated GPU at 1080p in a lamp-lit town at night (Darkshire, 49 lamps), against 28 ms for the fog without it." },
 				-- Zeppelin I-475 (after Mado's BANC3): Lumenveil's fog banks in the grid; Full-Screen Glow moved to Textures & Effects for room
-				S{ cvar = "hdFogBanks", parent = "hdFogGrid", text = "Fog Banks", minValue = 0, maxValue = 4, valueStep = 0.25, vulkan = true, live = true,
-				   tooltip = "Low banks of mist that gather over lakes, the sea and damp ground at dawn, dusk and night, drifting with the wind (Lumenveil's fog banks). Higher is thicker. Needs Fog Grid. 0 is off.",
+				S{ cvar = "hdFogBanks", parent = "zepFog", text = "Fog Banks", minValue = 0, maxValue = 4, valueStep = 0.25, vulkan = true, live = true,
+				   tooltip = "Low banks of mist that gather over lakes, the sea and damp ground at dawn, dusk and night, drifting with the wind (Lumenveil's fog banks). Higher is thicker. 0 is off.",
 				   cost = "about 3 ms on an integrated GPU at 1080p (Menethil Harbor at dawn), against 29 ms for the fog without them, and 0.3 ms of CPU." },
 				-- Zeppelin ACI-475 (after Mado's SOLEIL1): the sun and moon glares fade behind thick fog (HdFog.cpp).
-				C{ cvar = "hdFogGlare", parent = "hdFog", scene = "sun", text = "Fog Dims the Sun Glare",
+				C{ cvar = "hdFogGlare", parent = "zepFog", scene = "sun", text = "Fog Dims the Sun Glare",
 				   info = "The glare round the sun and moon fades when thick fog lies between you and them, so a foggy dawn has no full-strength sun disc. Clear air leaves it unchanged. Needs Volumetric Fog.",
 				   cost = NO_COST },
 				-- Zeppelin ACI-475 (after Mado's BRUIT1): For Ever's drifting fog noise (forever_data\\hd_forever_fognoise.txt).
-				S{ cvar = "hdFogNoise", parent = "hdFog", text = "Drifting Fog", minValue = 0, maxValue = 1, valueStep = 0.25, decimals = 2, zeroText = "Off", zeroBelow = 0.05, vulkan = true,
+				S{ cvar = "hdFogNoise", parent = "zepFog", text = "Drifting Fog", minValue = 0, maxValue = 1, valueStep = 0.25, decimals = 2, zeroText = "Off", zeroBelow = 0.05, vulkan = true,
 				   info = "Breaks the fog layers WoW Forever marks as patchy into thicker and thinner wisps drifting with the wind. Off is even fog; 1 (default) is Forever's full strength.",
 				   cost = "no measurable cost (F-219 iGPU, 1080p)." },
 			},
@@ -365,40 +478,37 @@ local PAGES = {
 			{
 				-- Zeppelin ACI-475 (I-442): the G-buffer drawn multisampled with the world (HdVulkanAlphaAA.cpp UpdateMsaaGBuffer).
 				C{ cvar = "hdMsaaGBuffer", text = "Effects With Multisampling", vulkan = true,
-				   info = "Lets Soft Sun Shadows, the occlusion's surface normals and TAA Object Motion work with Multisampling, by drawing the G-buffer multisampled. Off, they are greyed out under Multisampling.",
-				   cost = "high: about 230 MB GPU memory at 1080p 4x, and the frame took 2.1x as long on the F-219 iGPU (Soft Sun Shadows back on + the G-buffer)." },
-				S{ cvar = "hdAlphaAA", scene = "grass", text = "Foliage Anti-Aliasing", minValue = 0, maxValue = 2, valueStep = 1, names = ALPHA_AA, vulkan = true,
-				   info = "Smooths the cut-out edges of grass, leaves, ferns and fences, which multisampling alone leaves jagged. Coverage works the edge out from one shading per pixel, at almost no cost (its style is Coverage Edges below); Supersampled shades every sample, the most exact and much more expensive. Needs Multisampling above 1 (top of this page).",
-				   cost = "Supersampled about 1.4 to 3.1 ms GPU per frame at 4K with 4x MSAA; Coverage a small fraction of that." },
-				S{ cvar = "hdAlphaAASharp", parent = "hdAlphaAA", parentValue = 1, scene = "grass", text = "Coverage Edges", minValue = 0, maxValue = 3, valueStep = 1, names = COVERAGE_EDGES, vulkan = true,
-				   info = "How Coverage turns a leaf's edge into multisamples (no effect with Supersampled). Plain: the texture's own soft alpha, dithered. Sharp: the edge squeezed to a crisp one-pixel blend. Analytic: the edge's direction and position worked out from one texture read. Per Sample: the leaf texture read again at every sample, which keeps blades thinner than a pixel -- the closest to Supersampled without shading every sample.",
-				   cost = "Plain, Sharp and Analytic cost about the same; Per Sample adds one texture read per sample on foliage pixels only." },
+				   info = "Lets soft sun shadows, finer ambient occlusion and Temporal AA Medium and High work with Multisampling. Off, they are greyed out or simpler while Multisampling is on.",
+				   cost = "about 230 MB GPU memory at 1080p 4x; 2.1x the frame time on the F-219 iGPU." },
+				-- Zeppelin ACI-475 (user, 2026-12-13): Foliage AA and Coverage Edges folded into one quality slider.
+				P{ key = "zepFoliageAA", needs = "hdAlphaAA", scene = "grass", text = "Foliage Smoothing", minValue = 0, maxValue = 3, valueStep = 1, names = QUALITY_OFF_HIGH, vulkan = true,
+				   steps = { [0] = { hdAlphaAA = 0 }, { hdAlphaAA = 1, hdAlphaAASharp = 1 }, { hdAlphaAA = 1, hdAlphaAASharp = 3 }, { hdAlphaAA = 2 } },
+				   read = function (get)
+					   local mode = get("hdAlphaAA");
+					   if ( mode == "0" ) then return 0; elseif ( mode == "1" ) then return get("hdAlphaAASharp") == "3" and 2 or 1; end
+					   return 3;
+				   end,
+				   info = "Smooths the jagged edges of grass, leaves and fences. Low: crisp edges. Medium: thin blades stay fine. High: the most exact. Needs Multisampling above 1 (top of this page).",
+				   cost = "High about 1.4 to 3.1 ms GPU per frame at 4K with 4x MSAA; Low and Medium a small fraction of that." },
 				-- Zeppelin F-223A: CMAA2 (Intel, Apache-2.0) on the finished world, after MSAA (hd/HdVulkanCMAA2.cpp).
 				C{ cvar = "hdCMAA", text = "Edge Smoothing (CMAA2)", vulkan = true,
-				   info = "Smooths the jagged edges multisampling leaves: the water's edge along the shore, leaves and fences against the sky. Works with or without Multisampling (with it, Multisampling 4 plus this can replace 8). Over Multisampling it shows most on foliage with Sharp or Analytic coverage edges, and little elsewhere. Does not stop the shimmer of moving grass.",
+				   info = "Smooths the jagged edges Multisampling leaves: the water's edge along the shore, leaves and fences against the sky. Works with or without Multisampling. Does not stop the shimmer of moving grass.",
 				   cost = "about +0.2 to 0.6 ms GPU per frame at 4K." },
 				-- Zeppelin I-471: both renderers, applied as it moves (the client reads the CVar every frame).
 				S{ cvar = "m2AlphaKey", scene = "grass", text = "Leaf Cut-Out (Alpha Key)", minValue = 0, maxValue = 2, valueStep = 1, names = ALPHA_KEY, ends = ALPHA_KEY_ENDS, live = true,
-				   info = "Where model leaves, grass and fences are cut out. 3.3.5 cuts at alpha 224; Cataclysm and later models are painted for 128 and lose foliage at 224. Per model uses 128 only on models whose leaf textures come from Cataclysm or later (Twilight Highlands, Vashj'ir, HD packs). Retail (128) everywhere can draw outlines around old 3.3.5 effects, such as the Shattrath blue braziers.",
+				   info = "Where leaves, grass and fences are cut out. Newer models (Cataclysm and later) lose leaves at the original cut. Per model gives only them the lower cut; Retail everywhere can outline some old effects (Shattrath braziers).",
 				   cost = NO_COST },
 			},
 			{
-				-- Zeppelin F-223A: TAA (hd/HdVulkanTAA.cpp), BeforeUi before CMAA2.
-				C{ cvar = "hdTAA", text = "Temporal Anti-Aliasing (TAA)", vulkan = true,
-				   info = "Jitters the world by a fraction of a pixel each frame and blends the frames together along the camera's motion, so edges, thin grass, reeds and lamp halos stop crawling and shimmering. Works with or without Multisampling (2x plus TAA is a good pairing). Moving grass and characters can blur a little: the history is held to the colours around each pixel to keep that small.",
-				   cost = "about +0.5 to 1 ms GPU per frame at 4K (estimate; Measure Costs gives yours)." },
-				S{ cvar = "hdTAASharpen", parent = "hdTAA", text = "TAA Sharpening", minValue = 0, maxValue = 1, valueStep = 0.05, vulkan = true,
-				   info = "Sharpens the blended image, which TAA softens slightly. Kept within each pixel's neighbours, so it adds no halos.", cost = NO_COST },
-				S{ cvar = "hdTAABlend", parent = "hdTAA", text = "TAA Frame Weight", minValue = 0.05, maxValue = 0.5, valueStep = 0.01, decimals = 2, vulkan = true,
-				   info = "How much each new frame counts. Lower is smoother and calmer (more frames blended), higher reacts faster and blurs moving things less. 0.10 blends about ten frames.", cost = NO_COST },
-				-- Zeppelin I-442: per-object motion vectors (vulkan/pipelines/Motion.cpp).
-				S{ cvar = "hdTAAMotion", parent = "hdTAA", text = "TAA Object Motion", minValue = 0, maxValue = 2, valueStep = 1, names = TAA_MOTION, vulkan = true, noMsaa = true,
-				   info = "Tells TAA how each moving model moved, so a running character, a walking guard or a swinging arm keeps its own history instead of the camera's and does not leave a ghost behind it. Characters covers players, creatures and their gear; All Models adds every animated model (doodads, banners). Camera Only is the old behaviour. Trees and grass swaying in the wind are not tracked yet.",
-				   cost = "about +1 ms GPU and +0.3 ms CPU per frame when another effect already uses the G-buffer (Sun Shadows, AO normals); on its own it turns the G-buffer on, which costs much more on a weak GPU." },
-				-- Zeppelin ACI-475 (after Mado): mip bias of the world's textures while TAA runs (HdVulkanTAA.cpp).
-				S{ cvar = "hdTAAMipBias", parent = "hdTAA", text = "TAA Texture Sharpness", minValue = -2, maxValue = 0, valueStep = 0.05, decimals = 2, vulkan = true,
-				   info = "How sharp the world's textures stay with TAA on: TAA calms the shimmer of sharper textures, so they can be sharper than without it. Lower is sharper; 0 is the same as without TAA.",
-				   cost = NO_COST },
+				-- Zeppelin ACI-475 (user, 2026-12-13): TAA + Object Motion folded into one quality slider; Frame Weight (0.1) and
+				-- Texture Sharpness (hdTAAMipBias -1) have no control any more.
+				P{ key = "zepTAA", needs = "hdTAA", toggle = "hdTAA", text = "Temporal AA", minValue = 0, maxValue = 3, valueStep = 1, names = QUALITY_OFF_HIGH, vulkan = true,
+				   steps = { [0] = { hdTAA = 0 }, { hdTAA = 1, hdTAAMotion = 0 }, { hdTAA = 1, hdTAAMotion = 1 }, { hdTAA = 1, hdTAAMotion = 2 } },
+				   msaaNote = "Medium and High need Effects With Multisampling, else look Low.",
+				   info = "Stops edges, grass and lamp halos shimmering by blending frames. Low: moving characters may leave a faint ghost. Medium: no ghost behind characters. High: none behind moving objects either.",
+				   cost = "Low about +0.5 to 1 ms GPU per frame at 4K; Medium and High about +1 ms GPU and +0.3 ms CPU more." },
+				S{ cvar = "hdTAASharpen", parent = "zepTAA", text = "Temporal AA Sharpness", minValue = 0, maxValue = 1, valueStep = 0.05, vulkan = true,
+				   info = "Sharpens the picture, which Temporal AA softens slightly, without adding halos.", cost = NO_COST },
 			},
 		},
 		status = {
@@ -422,20 +532,18 @@ local PAGES = {
 				   other = "On Vulkan use Cataclysm Water.",
 				   tooltip = "WoW Forever's water: depth colour, reflections of the world and foam." },
 				-- Zeppelin F-234: both renderers; on Vulkan they hang under Cataclysm Water (parentVulkan).
-				C{ cvar = "hdWaterRipples", scene = "water", text = "Ripples", sub = true, parent = "hdWater", parentVulkan = "hdCataWater",
-				   tooltip = "Rings spread on the water around players and creatures in it." },
-				C{ cvar = "hdWaterWaves", scene = "water", text = "Waves", sub = true, parent = "hdWater", parentVulkan = "hdCataWater",
-				   tooltip = "Moving waves on the water instead of the original flat normal maps. On Vulkan they reach about 250 yards around you; water further away keeps Cataclysm's own small waves." },
+				OffSlider{ key = "zepRipples", toggle = "hdWaterRipples", strength = "hdWaterRippleStrength", scene = "water", text = "Ripples", minValue = 0, maxValue = 2, valueStep = 0.05,
+				   parent = "hdWater", parentVulkan = "hdCataWater",
+				   info = "Rings spread on the water around players and creatures in it. 1 is normal." },
+				OffSlider{ key = "zepWaves", toggle = "hdWaterWaves", strength = "hdWaterWaveScale", scene = "water", text = "Waves", minValue = 0, maxValue = 4, valueStep = 0.05,
+				   parent = "hdWater", parentVulkan = "hdCataWater",
+				   info = "Moving waves on the water instead of flat ripples; how high they are (1 is the water's own). On Vulkan they reach about 250 yards around you." },
 				-- Zeppelin I-475: the fog stops at the water surface (after Mado's EAUPROF1)
 				C{ cvar = "hdFogWaterDepth", scene = "water", text = "Fog Stops at Water", sub = true, parent = "hdCataWater", vulkan = true,
 				   tooltip = "The fog ends at the surface of lakes and the sea instead of running on to the bottom, so deep water is not fogged over. Needs Volumetric Fog.",
 				   cost = "no measurable cost (three depth copies per frame while water is in view)." },
 			},
 			{
-				S{ cvar = "hdWaterRippleStrength", parent = "hdWaterRipples", text = "Ripple Strength", minValue = 0, maxValue = 2, valueStep = 0.05,
-				   tooltip = "How strong the ripples are. 1 is normal." },
-				S{ cvar = "hdWaterWaveScale", parent = "hdWaterWaves", text = "Wave Height", minValue = 0, maxValue = 4, valueStep = 0.05,
-				   tooltip = "How high the waves are. 1 is the water's own." },
 			},
 		},
 		status = {
@@ -488,7 +596,7 @@ local PAGES = {
 	},
 	{
 		name = "ZepVideoPerformancePanel", title = "Performance",
-		subText = "Frame rate limits, the performance log, the CPU profile and grass buffering.",
+		subText = "Frame rate limits, the performance log and the CPU profile.",
 		columns = {
 			{
 				C{ cvar = "hdCataRenderPerf", text = "Performance Log",
@@ -497,10 +605,6 @@ local PAGES = {
 				C{ cvar = "scriptProfile", text = "Addon CPU in Log", sub = true, parent = "hdCataRenderPerf",
 				   tooltip = "Also write each addon's CPU time to the performance log. Takes effect after a /reload or relog. Costs a little CPU while on, so turn it off when you are done.",
 				   info = "Also writes each addon's CPU time to the performance log, after a /reload or relog. Costs a little CPU while on: turn it off when done." },
-				S{ cvar = "hdGrassBuffers", text = "Grass Kept Ready", minValue = 0, maxValue = 4096, valueStep = 256, zeroText = "Off",
-				   tooltip = "How many patches of grass are kept loaded on the graphics card instead of being rebuilt every frame. Higher is faster when there is a lot of grass. Off rebuilds it every frame.",
-				   info = "How many patches of grass stay loaded on the graphics card instead of being rebuilt every frame. Higher is faster in thick grass.",
-				   cost = "Off about +0.5 to 0.9 ms CPU per frame (grass rebuilt every frame)." },
 			},
 			{
 				S{ cvar = "maxFPS", text = "Max Frame Rate", minValue = 0, maxValue = 300, valueStep = 10, zeroText = "Unlimited",
@@ -516,7 +620,7 @@ local PAGES = {
 };
 
 -- The Vulkan effects register their CVars only when Vulkan runs (hdAOQuality is one of them).
-local function VulkanRunning ()
+function VulkanRunning ()
 	return GetCVar("hdAOQuality") ~= nil;
 end
 
@@ -531,12 +635,15 @@ end
 -- Zeppelin F-223A: the client reports it in hdSunInfo ("... MSAA is on ..."), so this is the running state, not a
 -- Multisampling value still waiting for a restart. ACI-475: hdSunInfo says so only while Multisampling blocks the G-buffer
 -- effects, so Effects With Multisampling (hdMsaaGBuffer) on un-greys every noMsaa entry.
-local function MsaaRunning ()
+function MsaaRunning ()
 	return VulkanRunning() and strfind(GetCVar("hdSunInfo") or "", "MSAA is on", 1, true) ~= nil;
 end
 
 -- Zeppelin F-223E: an entry with vulkanAs stands for another setting under Vulkan (same control, the Vulkan CVar).
 local function Resolve (entry)
+	if ( entry.prepare ) then
+		entry.prepare(entry); -- Zeppelin ACI-475: a preset slider that depends on the renderer and Multisampling
+	end
 	if ( not entry.vulkanAs or not VulkanRunning() ) then
 		return entry;
 	end
@@ -556,6 +663,9 @@ end
 local function Exists (entry)
 	if ( not ForRenderer(entry) ) then
 		return false;
+	end
+	if ( entry.needs ) then
+		return GetCVar(entry.needs) ~= nil; -- Zeppelin ACI-475: a preset slider, shown when its CVars exist
 	end
 	return entry.label or entry.key or GetCVar(entry.cvar) ~= nil;
 end
@@ -609,7 +719,8 @@ end
 -- Only a greyed-out control (one for the other renderer, or one Multisampling switches off) gets this line.
 local function Needs (entry)
 	if ( Usable(entry) ) then
-		return "";
+		-- Zeppelin ACI-475: a control that works under Multisampling with less than its full effect says so
+		return (entry.msaaNote and MsaaRunning()) and ("|cffffd100"..entry.msaaNote.."|r") or "";
 	elseif ( ForRenderer(entry) ) then
 		return "|cffff2020Needs Multisampling off or Effects With Multisampling on|r (Anti-Aliasing page).";
 	end
@@ -766,7 +877,16 @@ local function AddSlider (panel, entry, x, y)
 		self:SetDisplayValue(value);
 		BlizzardOptionsPanel_SetCVarSafe(self.cvar, value);
 	end
-	if ( entry.setup ) then
+	if ( entry.key ) then
+		-- Zeppelin ACI-475: a preset slider writes its step's CVars and reads its position back from them
+		slider.cvar = nil;
+		slider.SetValue = function (self, value)
+			self:SetDisplayValue(value);
+			entry.write(value, panel);
+		end
+		slider.GetCurrentValue = function () return entry.read(GetCVar); end
+		slider.defaultValue = entry.read(function (cvar) return GetCVar(cvar) ~= nil and GetCVarDefault(cvar) or nil; end);
+	elseif ( entry.setup ) then
 		entry.setup(slider);
 	elseif ( entry.invert ) then
 		-- Zeppelin I-440: the slider runs against the CVar (as BaseMipSetup): right = the CVar's lowest value.
@@ -777,6 +897,11 @@ local function AddSlider (panel, entry, x, y)
 		slider.GetCurrentValue = function (self)
 			return entry.minValue - BlizzardOptionsPanel_GetCVarSafe(self.cvar) + entry.maxValue;
 		end
+	end
+	if ( entry.onSet ) then
+		-- Zeppelin ACI-475: a range that other settings follow (Character Shadow Range: the map size)
+		local set = slider.SetValue;
+		slider.SetValue = function (self, value) set(self, value); entry.onSet(panel); end
 	end
 	slider:SetScript("OnValueChanged", Slider_OnValueChanged);
 	panel.options[entry.cvar or entry.label] = entry;
@@ -847,7 +972,8 @@ local function BuildControls (panel)
 				end
 				byKey[entry.cvar or entry.label] = control;
 				if ( entry.baseCvar ) then byKey[entry.baseCvar] = control; end -- children name the Direct3D 9 setting
-				if ( parent and entry.parentValue ) then
+				control.zepDep = entry;
+				if ( parent and (entry.parentValue or byKey[parent].type == CONTROLTYPE_SLIDER) ) then
 					-- Zeppelin F-223A: usable only while the parent slider sits on parentValue (Coverage Edges needs
 					-- Foliage AA = Coverage): greyed by the parent's value, not its on/off state.
 					valueDeps[parent] = valueDeps[parent] or {};
@@ -868,8 +994,14 @@ local function BuildControls (panel)
 		if ( parentControl ) then
 			local function Follow (self, value)
 				value = value or self:GetValue();
+				-- Zeppelin ACI-475: under a preset slider a child works from parentMin (1) up
+				local position = floor(value + 0.5);
 				for _, dep in ipairs(deps) do
-					if ( floor(value + 0.5) == dep.zepEntry.parentValue ) then
+					local e = dep.zepDep;
+					local on = (e.parentValue and position == e.parentValue) or (not e.parentValue and position >= (e.parentMin or 1));
+					if ( dep.type == CONTROLTYPE_CHECKBOX ) then
+						if ( on ) then BlizzardOptionsPanel_CheckButton_Enable(dep, true); else BlizzardOptionsPanel_CheckButton_Disable(dep); end
+					elseif ( on ) then
 						BlizzardOptionsPanel_Slider_Enable(dep);
 					else
 						BlizzardOptionsPanel_Slider_Disable(dep);
