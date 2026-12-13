@@ -1,0 +1,193 @@
+From 6404d5b91e2a35452615740450466beb5c843911 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Sun, 13 Dec 2026 14:49:51 +0000
+Subject: [PATCH] fix: one live shadow per windmill/flag/bird near you - near
+ cascade redrawn every frame (ACI-475)
+
+With the world shadows drawn in tiles (hdShadowWorldUpdate 0) the near cascade (40 yd x
+hdShadowWorldDistance) kept animated doodads (windmill blades, flags, birds) frozen in the
+pose of the tile they were drawn in; with casters 2 (Everything) the player map drew the
+same doodad again live, and PCSS takes min(near cascade, player map): two shadows, one
+frozen (user clips 2026-12-13, Thunder Bluff windmill).
+
+- hdShadowNearLive 1 (default): cascade 0 is drawn whole every frame into its current
+  texture, without QUERY_CACHED_BAND, published with the current sun; the sun cache skips
+  it; cascade 1 is no longer culled by it (it moves every frame, no holes behind you)
+- cascades 1 and 2 stay tiled: beyond the near cascade a far animated doodad still casts
+  one frozen shadow until its tile is redrawn (only one map covers it there)
+- F-219 (Westfall windmill, sun-only view, casters 2): ~5900 px of frozen blade shadow
+  before, none after; cost about +1 ms GPU (iGPU 1080p 4x MSAA, 170.0 -> 171.1 ms)
+- hdShadowNearLive 0 = previous behaviour
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJQxhNtG1Pn84Mf8rpy
+---
+ Engine/Source/ShaderEffect/ShadowCache.cpp | 48 +++++++++++++++++++++-
+ Engine/Source/ShaderEffect/ShadowCache.h   |  2 +
+ WoW/Source/WorldClient/HD/HdTime.cpp       |  3 ++
+ WoW/Source/WorldClient/HD/HdTime.h         |  1 +
+ WoW/Source/WorldClient/ShadowQuery.cpp     |  1 +
+ 5 files changed, 54 insertions(+), 1 deletion(-)
+
+diff --git a/Engine/Source/ShaderEffect/ShadowCache.cpp b/Engine/Source/ShaderEffect/ShadowCache.cpp
+index e4326895..d05122fb 100644
+--- a/Engine/Source/ShaderEffect/ShadowCache.cpp
++++ b/Engine/Source/ShaderEffect/ShadowCache.cpp
+@@ -25,6 +25,7 @@ namespace {
+     float s_refreshDegrees = 0.5f;
+     int32_t s_nextSunBand = 0;
+     bool s_texelSnap = true;
++    bool s_liveNearBand = true; // Zeppelin ACI-475: hdShadowNearLive
+ 
+     // The light-space axes GxuXformCreateLookAtXXX builds for a band (z toward the light's travel, x = cross(up, z),
+     // y = cross(z, x)). False when degenerate.
+@@ -86,6 +87,7 @@ namespace {
+         }
+         for (int32_t n = 0; n < 3; ++n) {
+             const int32_t i = (s_nextSunBand + n) % 3;
++            if (i == 0 && s_liveNearBand) continue; // Zeppelin ACI-475: the near band is redrawn every frame
+             auto& b = CShadowCache::s_extShadowBands[i];
+             auto& meta = s_sunBands[i];
+             const float x = b.m_lastPos.x - pos.x, y = b.m_lastPos.y - pos.y, z = b.m_lastPos.z - pos.z;
+@@ -106,6 +108,20 @@ void CShadowCache::ConfigureSunCache(bool enabled, float degrees) {
+     }
+ }
+ 
++// Zeppelin ACI-475 (hdShadowNearLive): with the cascades drawn in tiles, the near one (40 yards x hdShadowWorldDistance)
++// is still redrawn whole every frame. A turning windmill, a flag or a bird kept its shadow frozen in the tile it was
++// drawn in, and with World Shadow Detail Everything the player map drew it again live: two shadows, one frozen.
++// Now every caster near you is drawn live in both maps (they coincide); only beyond the near band is a far
++// shadow frozen until its tile is redrawn, as before.
++void CShadowCache::ConfigureLiveNearBand(bool enabled) {
++    if (enabled != s_liveNearBand) {
++        s_liveNearBand = enabled;
++        s_sunBands[0] = SunBandState{};
++        s_extShadowBands[0].m_updateCount = 0;
++        s_extShadowBands[0].m_lastPos = C3Vector(0.0f, 0.0f, 0.0f);
++    }
++}
++
+ C3Vector CShadowCache::BandSunDirection(int32_t band) {
+     return band >= 0 && band < 3 ? ReadSun(band) : s_sunDir;
+ }
+@@ -677,6 +693,27 @@ void CShadowCache::GatherBands(CShadowCacheQueryData& data, const C3Vector& pos,
+             data.m_textureIndex[i] = band.m_current == 0;
+             data.m_active[i] = 0;
+ 
++            if (i == 0 && s_liveNearBand) { // Zeppelin ACI-475: the near band whole, into the map in use, every frame
++                data.m_textureIndex[0] = static_cast<uint8_t>(band.m_current);
++                data.m_radius[0] = band.m_radius;
++                band.m_pos = SnapToTexels(pos, s_sunDir, band.m_dir, band.m_radius);
++                data.m_pos[0] = band.m_pos;
++                data.m_bounds[0][0] = data.m_bounds[0][2] = -band.m_radius;
++                data.m_bounds[0][1] = data.m_bounds[0][3] = band.m_radius;
++                data.m_texBounds[0][0] = 0.0f;
++                data.m_texBounds[0][1] = 1.0f;
++                data.m_texBounds[0][2] = 0.0f;
++                data.m_texBounds[0][3] = 1.0f;
++                s_sunBands[0].building = false;
++                CShadowCache::s_frustumCallback(data.m_frustums[0], data.m_matrices[0], band.m_dir, data, 0, s_sunDir);
++                data.m_frustums[0].Extents(data.m_extents[0]);
++                data.m_useCullFrustum[0] = 0;
++                data.m_queryFlags[0] = CShadowCache::BandQueryFlags() & ~CShadowCache::QUERY_CACHED_BAND;
++                data.m_active[0] = 1;
++                data.m_lastBand = 0;
++                continue;
++            }
++
+             // Zeppelin I-475: with the sun cache, one band is built at a time (moves included), its sun frozen
+             if (s_sunCache && i != static_cast<uint32_t>(sunBand)) {
+                 continue;
+@@ -736,7 +773,8 @@ void CShadowCache::GatherBands(CShadowCacheQueryData& data, const C3Vector& pos,
+             CShadowCache::s_frustumCallback(data.m_frustums[i], data.m_matrices[i], band.m_dir, data, i, RenderSun(i));
+             data.m_frustums[i].Extents(data.m_extents[i]);
+ 
+-            if (i && data.m_active[i - 1]) {
++            // Zeppelin ACI-475: band 1 keeps what the live near band holds, which moves on every frame (no holes behind you)
++            if (i && data.m_active[i - 1] && !(i == 1 && s_liveNearBand)) {
+                 data.m_cullFrustums[i] = frustum;
+                 data.m_useCullFrustum[i] = 1;
+             } else {
+@@ -871,6 +909,14 @@ void CShadowCache::RenderBands(CShadowCacheQueryData& data) {
+ 
+         const int32_t rendered = CShadowCache::s_renderCallback(data, i, target, colorTarget, band.m_dir, RenderSun(i));
+ 
++        if (!everyFrame && i == 0 && s_liveNearBand) { // Zeppelin ACI-475: the near band, drawn whole this frame
++            s_sunBands[0].texture[band.m_current] = s_sunDir;
++            s_sunBands[0].valid[band.m_current] = true;
++            band.m_lastPos = band.m_pos;
++            band.m_updateCount = 0;
++            continue;
++        }
++
+         // Zeppelin I-475: sun cache - count the tile, and publish the band with its direction after the last one
+         if (s_sunCache && rendered) {
+             auto& meta = s_sunBands[i];
+diff --git a/Engine/Source/ShaderEffect/ShadowCache.h b/Engine/Source/ShaderEffect/ShadowCache.h
+index 44ae29e0..e5f49f34 100644
+--- a/Engine/Source/ShaderEffect/ShadowCache.h
++++ b/Engine/Source/ShaderEffect/ShadowCache.h
+@@ -126,6 +126,8 @@ class CShadowCache {
+     // with. Without it the tiles of one map mixed sun directions and the matrix used the current sun, not the map's.
+     static void ConfigureSunCache(bool enabled, float refreshDegrees);
+     static C3Vector BandSunDirection(int32_t band);
++    // Zeppelin ACI-475 (hdShadowNearLive): the near cascade redrawn whole every frame while the others are drawn in tiles.
++    static void ConfigureLiveNearBand(bool enabled);
+     // hdShadowTexelSnap: band centres on the light-space texel grid of the map (edges no longer swim while walking).
+     static void ConfigureTexelSnap(bool enabled);
+ 
+diff --git a/WoW/Source/WorldClient/HD/HdTime.cpp b/WoW/Source/WorldClient/HD/HdTime.cpp
+index 8fef6278..27dc6a87 100644
+--- a/WoW/Source/WorldClient/HD/HdTime.cpp
++++ b/WoW/Source/WorldClient/HD/HdTime.cpp
+@@ -16,6 +16,7 @@ namespace {
+     // Zeppelin I-475: Mado's 2026-11-03 shadow and sun-glare fixes
+     CVar* s_hdShadowSunCacheFix = nullptr;
+     CVar* s_hdShadowTexelSnap = nullptr;
++    CVar* s_hdShadowNearLive = nullptr; // Zeppelin ACI-475
+     CVar* s_hdShadowCasterFade = nullptr;
+     CVar* s_hdShadowSunRefresh = nullptr;
+     CVar* s_hdShadowSunMin = nullptr;
+@@ -43,6 +44,7 @@ namespace {
+         s_hdFogContinuousFlags = CVar::Register("hdFogContinuousFlags", "HD: 1 = fog layers blend their shadow and relative-height features while the time changes (no pop), 0 = original flags", 1, "1", nullptr, CATEGORY_GRAPHICS, false, nullptr, false);
+         s_hdShadowSunCacheFix = CVar::Register("hdShadowSunCacheFix", "HD: 1 = each cached sun shadow map keeps the sun direction it was drawn with (no shadow jumps while it rebuilds), 0 = original", 1, "1", nullptr, CATEGORY_GRAPHICS, false, nullptr, false);
+         s_hdShadowTexelSnap = CVar::Register("hdShadowTexelSnap", "HD: 1 = shadow map centres stay on the texel grid (shadows no longer swim when you move), 0 = original", 1, "1", nullptr, CATEGORY_GRAPHICS, false, nullptr, false);
++        s_hdShadowNearLive = CVar::Register("hdShadowNearLive", "HD: 1 = with the world shadows drawn in tiles, the near shadow map (40 yards) is still redrawn every frame, so turning windmills, flags and birds cast one shadow that moves with them (no frozen copy), 0 = original", 1, "1", nullptr, CATEGORY_GRAPHICS, false, nullptr, false);
+         s_hdShadowCasterFade = CVar::Register("hdShadowCasterFade", "HD: 1 = bushes and trees stay in the near shadow maps (their shadows no longer blink as you move), 0 = original", 1, "1", nullptr, CATEGORY_GRAPHICS, false, nullptr, false);
+         s_hdShadowSunRefresh = CVar::Register("hdShadowSunRefresh", "HD: rebuild a cached sun shadow map once the sun has turned this many degrees (.01 to 5)", 1, "0.5", nullptr, CATEGORY_GRAPHICS, false, nullptr, false);
+         s_hdShadowSunMin = CVar::Register("hdShadowSunMin", "HD: with hdShadowSun 1, the lowest sun height in degrees above the horizon for the shadow maps (0 = no limit)", 1, "0", nullptr, CATEGORY_GRAPHICS, false, nullptr, false);
+@@ -126,6 +128,7 @@ int32_t HD::ShadowBillboardMode() {
+ 
+ // Zeppelin I-475 (Mado). Read once per CShadowQuery::Update / DayNight update, not per tile or vertex.
+ bool HD::ShadowSunCacheFix() { RegisterCVars(); return s_hdShadowSunCacheFix && s_hdShadowSunCacheFix->m_intValue != 0; }
++bool HD::ShadowNearLive() { RegisterCVars(); return !s_hdShadowNearLive || s_hdShadowNearLive->m_intValue != 0; }
+ bool HD::ShadowTexelSnap() { RegisterCVars(); return !s_hdShadowTexelSnap || s_hdShadowTexelSnap->m_intValue != 0; }
+ bool HD::ShadowCasterFade() { RegisterCVars(); return !s_hdShadowCasterFade || s_hdShadowCasterFade->m_intValue != 0; }
+ 
+diff --git a/WoW/Source/WorldClient/HD/HdTime.h b/WoW/Source/WorldClient/HD/HdTime.h
+index a715d127..a8d80289 100644
+--- a/WoW/Source/WorldClient/HD/HdTime.h
++++ b/WoW/Source/WorldClient/HD/HdTime.h
+@@ -35,6 +35,7 @@ namespace HD {
+ 
+     // Zeppelin I-475: Mado's 2026-11-03 shadow fixes (see CShadowCache::ConfigureSunCache / ConfigureTexelSnap)
+     bool ShadowSunCacheFix();        // hdShadowSunCacheFix: cached maps keep the sun direction they were drawn with
++    bool ShadowNearLive();           // hdShadowNearLive (ACI-475): the near cascade redrawn every frame while the others use tiles
+     bool ShadowTexelSnap();          // hdShadowTexelSnap: band centres on the shadow map texel grid
+     bool ShadowCasterFade();         // hdShadowCasterFade: near bands keep casters past the fade distance (Vulkan)
+     float ShadowSunRefreshDegrees(); // hdShadowSunRefresh: sun turn that rebuilds a cached map
+diff --git a/WoW/Source/WorldClient/ShadowQuery.cpp b/WoW/Source/WorldClient/ShadowQuery.cpp
+index f255c26e..c717170a 100644
+--- a/WoW/Source/WorldClient/ShadowQuery.cpp
++++ b/WoW/Source/WorldClient/ShadowQuery.cpp
+@@ -132,6 +132,7 @@ void CShadowQuery::Update() {
+     }
+     CShadowCache::ConfigureSunCache(HD::ShadowHeightScale()==1.0f && HD::ShadowSunCacheFix(), HD::ShadowSunRefreshDegrees()); // HD
+     CShadowCache::ConfigureTexelSnap(HD::ShadowTexelSnap()); // HD: hdShadowTexelSnap
++    CShadowCache::ConfigureLiveNearBand(HD::ShadowNearLive()); // Zeppelin ACI-475: hdShadowNearLive
+     CShadowCache::PreUpdate(direction);
+     C3Vector viewer(0.0f, 0.0f, 0.0f);
+     GetViewerPosition(&viewer);
+-- 
+2.34.1
+

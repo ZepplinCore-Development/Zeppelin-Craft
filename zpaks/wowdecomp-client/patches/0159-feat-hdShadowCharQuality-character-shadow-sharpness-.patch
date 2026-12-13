@@ -1,0 +1,171 @@
+From 1f7c52817b919e21a8bf64475f5ea861bb3c280f Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Sun, 13 Dec 2026 14:49:40 +0000
+Subject: [PATCH] feat: hdShadowCharQuality - character shadow sharpness held
+ over the range, 4096 map (ACI-475)
+
+- hdShadowCharQuality -1..3: -1 = hdShadowChar decides (old configs untouched), 0 off,
+  1..3 = constant texel density (25.6/51.2/102.4 texels per yard) over hdShadowCharRadius;
+  the engine picks the nearest power-of-two map, 1024..4096, capped by the GPU's max texture
+- hdShadowChar accepts 3 (4096); the player map is made at 4096 when the GPU allows
+- the preset (extShadowQuality) resets hdShadowCharQuality to -1
+- Video Options Character Shadows Off/Low/Medium/High writes it (zep-options, separate)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJQxhNtG1Pn84Mf8rpy
+---
+ Engine/Source/ShaderEffect/ShadowCache.cpp | 25 ++++++++++++++++++-
+ Engine/Source/ShaderEffect/ShadowCache.h   |  6 ++++-
+ WoW/Source/WorldClient/WorldParam_CVar.cpp | 28 ++++++++++++++++++----
+ 3 files changed, 52 insertions(+), 7 deletions(-)
+
+diff --git a/Engine/Source/ShaderEffect/ShadowCache.cpp b/Engine/Source/ShaderEffect/ShadowCache.cpp
+index 29dd1e7f..e4326895 100644
+--- a/Engine/Source/ShaderEffect/ShadowCache.cpp
++++ b/Engine/Source/ShaderEffect/ShadowCache.cpp
+@@ -223,7 +223,26 @@ uint32_t CShadowCache::s_bandMapSize = 1024;
+ // Zeppelin F-223B: the effective mode the split settings stand for. Every stock test of s_shadowMode (shader value,
+ // band textures, tile or full updates) then follows the settings. Falls back like the stock slider when the device
+ // cannot do the cascades.
++int32_t CShadowCache::s_charQuality = -1;
++
++// Zeppelin ACI-475: hdShadowCharQuality 1..3 holds the player map at 25.6 / 51.2 / 102.4 texels per yard (Medium = the
++// old 2048 over 20 yards), so a longer hdShadowCharRadius no longer blurs the character shadows: the map size is the
++// power of two nearest to density x 2 x radius, 1024 to 4096 (Init holds it to the device's largest texture).
++uint32_t CShadowCache::CharSizeForQuality(int32_t quality, float radius) {
++    static const float density[3] = { 25.6f, 51.2f, 102.4f };
++    const float want = density[quality < 1 ? 0 : (quality > 3 ? 2 : quality - 1)] * 2.0f * radius;
++    const int32_t step = static_cast<int32_t>(std::floor(std::log2(want / 1024.0f) + 0.5f));
++    return step <= 0 ? 1024 : (step == 1 ? 2048 : 4096);
++}
++
+ void CShadowCache::ApplySplitSettings() {
++    if (CShadowCache::s_charQuality >= 0) { // Zeppelin ACI-475: the quality decides on/off and the size (hdShadowChar ignored)
++        CShadowCache::s_split.charShadows = CShadowCache::s_charQuality > 0;
++        if (CShadowCache::s_charQuality > 0) {
++            CShadowCache::s_split.charSize = CShadowCache::CharSizeForQuality(CShadowCache::s_charQuality, CShadowCache::s_split.charRadius);
++        }
++    }
++
+     const SplitSettings& split = CShadowCache::s_split;
+     EShadowMode mode = SHADOW_LOWEST;
+ 
+@@ -1100,7 +1119,11 @@ void CShadowCache::Init() {
+     // Zeppelin F-223B: the player map and the cascades take their own sizes (stock: one size, 2048 at MEDIUM and
+     // >= HIGH, else 1024). The PCF offsets and the half-texel offset are shared shader constants: they follow the
+     // cascades when they are on.
+-    CShadowCache::s_charMapSize = CShadowCache::s_split.charSize >= 2048 ? 2048 : 1024;
++    // Zeppelin ACI-475: hdShadowChar 3 = 4096, so the menu's Character Shadows quality keeps its sharpness over a longer
++    // range (one map covers the whole range); held to the device's largest 2D texture.
++    uint32_t charSize = CShadowCache::s_split.charSize >= 4096 ? 4096 : (CShadowCache::s_split.charSize >= 2048 ? 2048 : 1024);
++    while (charSize > 1024 && g_theGxDevicePtr && g_theGxDevicePtr->Caps().m_texMaxSize[GxTex_2d] && charSize > g_theGxDevicePtr->Caps().m_texMaxSize[GxTex_2d]) charSize >>= 1;
++    CShadowCache::s_charMapSize = charSize;
+     CShadowCache::s_bandMapSize = CShadowCache::s_split.worldSize >= 2048 ? 2048 : 1024;
+     CShadowCache::s_shadowSize = CShadowCache::WorldShadows() ? CShadowCache::s_bandMapSize : CShadowCache::s_charMapSize;
+ 
+diff --git a/Engine/Source/ShaderEffect/ShadowCache.h b/Engine/Source/ShaderEffect/ShadowCache.h
+index d3344b32..44ae29e0 100644
+--- a/Engine/Source/ShaderEffect/ShadowCache.h
++++ b/Engine/Source/ShaderEffect/ShadowCache.h
+@@ -90,7 +90,7 @@ class CShadowCache {
+     // cascades redrawn every frame. Read it through the helpers below, not with mode comparisons.
+     struct SplitSettings {
+         int32_t charShadows;    // units cast into the player map (s_extDynShadow, s_intDynShadow)
+-        uint32_t charSize;      // player map resolution
++        uint32_t charSize;      // player map resolution (1024, 2048 or 4096)
+         float charRadius;       // player map half size, yards (stock 20)
+         int32_t worldShadows;   // sun cascades (s_extShadowBands)
+         uint32_t worldSize;     // cascade resolution
+@@ -105,6 +105,10 @@ class CShadowCache {
+     static uint32_t s_charMapSize;  // sizes of the textures Init made
+     static uint32_t s_bandMapSize;
+     static const SplitSettings s_presets[NUM_SHADOW_MODES];
++    // Zeppelin ACI-475: hdShadowCharQuality; -1 = hdShadowChar sets the player map (old configs), 0 off, 1..3 = constant
++    // sharpness over hdShadowCharRadius (CharSizeForQuality)
++    static int32_t s_charQuality;
++    static uint32_t CharSizeForQuality(int32_t quality, float radius);
+     static void ApplySplitSettings();
+     static void SetWorldShadowsForced(int32_t forced);
+     static bool CharacterShadows() { return s_shadowMode != SHADOW_LOWEST && s_split.charShadows; }
+diff --git a/WoW/Source/WorldClient/WorldParam_CVar.cpp b/WoW/Source/WorldClient/WorldParam_CVar.cpp
+index 13b333f3..f6dbbe26 100644
+--- a/WoW/Source/WorldClient/WorldParam_CVar.cpp
++++ b/WoW/Source/WorldClient/WorldParam_CVar.cpp
+@@ -455,7 +455,7 @@ bool CWorldParam::EnvironmentDetailCallback(CVar* var, const char* oldValue, con
+ // Zeppelin F-223B: the stock shadow levels split into independent CVars. extShadowQuality stays as the preset: changing
+ // it writes these to the stock combination, after which each one can be changed on its own.
+ enum ShadowSplitVar {
+-    SHADOW_SPLIT_CHAR,           // hdShadowChar          0 off, 1 = 1024, 2 = 2048
++    SHADOW_SPLIT_CHAR,           // hdShadowChar          0 off, 1 = 1024, 2 = 2048, 3 = 4096
+     SHADOW_SPLIT_CHAR_RADIUS,    // hdShadowCharRadius    yards
+     SHADOW_SPLIT_WORLD,          // hdShadowWorld         0 off, 1 = 1024, 2 = 2048
+     SHADOW_SPLIT_WORLD_UPDATE,   // hdShadowWorldUpdate   0 tiles after moving, 1 every frame
+@@ -471,7 +471,7 @@ static void ShadowPresetValue(uint32_t which, uint32_t mode, char* buffer, size_
+     const CShadowCache::SplitSettings& preset = CShadowCache::s_presets[mode];
+ 
+     switch (which) {
+-        case SHADOW_SPLIT_CHAR: SStrPrintf(buffer, size, "%d", preset.charShadows ? (preset.charSize >= 2048 ? 2 : 1) : 0); break;
++        case SHADOW_SPLIT_CHAR: SStrPrintf(buffer, size, "%d", preset.charShadows ? (preset.charSize >= 4096 ? 3 : (preset.charSize >= 2048 ? 2 : 1)) : 0); break;
+         case SHADOW_SPLIT_CHAR_RADIUS: SStrPrintf(buffer, size, "%g", preset.charRadius); break;
+         case SHADOW_SPLIT_WORLD: SStrPrintf(buffer, size, "%d", preset.worldShadows ? (preset.worldSize >= 2048 ? 2 : 1) : 0); break;
+         case SHADOW_SPLIT_WORLD_UPDATE: SStrPrintf(buffer, size, "%d", preset.worldEveryFrame); break;
+@@ -481,10 +481,25 @@ static void ShadowPresetValue(uint32_t which, uint32_t mode, char* buffer, size_
+     }
+ }
+ 
++static CVar* s_shadowCharQuality; // Zeppelin ACI-475
++
++// Zeppelin ACI-475: hdShadowCharQuality, the menu's Character Shadows (-1 = hdShadowChar decides, as before).
++static bool ShadowCharQualityCallback(CVar* var, const char* oldValue, const char* value, void* arg) {
++    int32_t number = SStrToInt(value);
++    if (number < -1 || number > 3) return false;
++    CShadowCache::s_charQuality = number;
++    CShadowCache::ApplySplitSettings();
++    return true;
++}
++
+ // Writes the preset into the registered hdShadow* CVars (their callbacks fill CShadowCache::s_split).
+ static void WriteShadowPreset(uint32_t mode) {
+     char value[32];
+ 
++    if (s_shadowCharQuality) {
++        s_shadowCharQuality->Set("-1", true, false, false, true); // Zeppelin ACI-475: the preset's hdShadowChar stands
++    }
++
+     for (uint32_t i = 0; i < NUM_SHADOW_SPLIT_VARS; i++) {
+         if (s_shadowSplitVars[i]) {
+             ShadowPresetValue(i, mode, value, sizeof(value));
+@@ -500,9 +515,9 @@ static bool ShadowSplitCallback(CVar* var, const char* oldValue, const char* val
+ 
+     switch (static_cast<uint32_t>(reinterpret_cast<uintptr_t>(arg))) {
+         case SHADOW_SPLIT_CHAR:
+-            if (number < 0 || number > 2) return false;
++            if (number < 0 || number > 3) return false; // Zeppelin ACI-475: 3 = 4096 (was 0..2)
+             split.charShadows = number > 0;
+-            split.charSize = number >= 2 ? 2048 : 1024;
++            split.charSize = number >= 3 ? 4096 : (number >= 2 ? 2048 : 1024);
+             break;
+         case SHADOW_SPLIT_CHAR_RADIUS:
+             if (scale < 5.0f || scale > 80.0f) return false;
+@@ -540,7 +555,7 @@ static void RegisterShadowSplitCVars() {
+         const char* name;
+         const char* help;
+     } s_vars[NUM_SHADOW_SPLIT_VARS] = {
+-        { "hdShadowChar", "Character shadows (the live map around you): 0 off, 1 = 1024, 2 = 2048" },
++        { "hdShadowChar", "Character shadows (the live map around you): 0 off, 1 = 1024, 2 = 2048, 3 = 4096" },
+         { "hdShadowCharRadius", "Yards around you the character shadow map covers (stock 20)" },
+         { "hdShadowWorld", "World sun shadows (3 cascades): 0 off, 1 = 1024, 2 = 2048" },
+         { "hdShadowWorldUpdate", "World sun shadows: 0 = redrawn in tiles after you move, 1 = every frame" },
+@@ -571,6 +586,9 @@ static void RegisterShadowSplitCVars() {
+     if (missing) {
+         WriteShadowPreset(preset);
+     }
++
++    // Zeppelin ACI-475: registered after the preset so a saved quality is the one that stands
++    s_shadowCharQuality = CVar::Register("hdShadowCharQuality", "Character shadows by quality: -1 = hdShadowChar decides, 0 off, 1 low, 2 medium, 3 high (the map grows with hdShadowCharRadius to keep the sharpness)", 1, "-1", ShadowCharQualityCallback, CATEGORY_GRAPHICS, false, nullptr, false);
+ }
+ 
+ // VERIFY: 782f4c26 manual
+-- 
+2.34.1
+
