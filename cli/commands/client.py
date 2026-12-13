@@ -50,6 +50,7 @@ Captures use XGetImage. NEVER xwd (I-380): with a private-colormap window open -
 one - xwd writes 24bpp, and a 32bpp decode looks like a grey, vertically striped, 3/4-width render.
 """
 import colorsys
+import math
 import ctypes
 import ctypes.util
 import gzip
@@ -1382,8 +1383,10 @@ def _capture_gif(seconds, fps, width, colours=192, max_mb=0):
     strip = Image.new('RGB', (width, h * len(picks)))
     for k, f in enumerate(picks):
         strip.paste(f, (0, k * h))
-    step, scale = 1, 1.0
-    while True:   # over max_mb: fewer colours, then every other frame, then smaller - until it fits
+    # Over max_mb, shrink in the order that costs the picture least: dithering off, fewer colours, every
+    # other frame, and only then smaller. Pixels go last (2026-12-13: Justin - a short rebound arc beats shaving pixels).
+    step, scale, dither = 1, 1.0, Image.Dither.FLOYDSTEINBERG
+    while True:
         use = frames[::step]
         if scale < 1:
             use = [f.resize((round(width * scale), round(h * scale)), Image.LANCZOS) for f in use]
@@ -1391,25 +1394,49 @@ def _capture_gif(seconds, fps, width, colours=192, max_mb=0):
         else:
             s2 = strip
         pal = s2.quantize(colours, method=Image.Quantize.MEDIANCUT)
-        out = [f.quantize(palette=pal, dither=Image.Dither.FLOYDSTEINBERG) for f in use]
+        out = [f.quantize(palette=pal, dither=dither) for f in use]
         buf = io.BytesIO()
         out[0].save(buf, 'GIF', save_all=True, append_images=out[1:], loop=0,
                     duration=round(1000 * took / len(use)), optimize=False, disposal=1)
         if not max_mb or buf.tell() <= max_mb * 1e6 or (scale < 0.45 and step >= 2):
             break
-        if colours > 96:
+        if dither != Image.Dither.NONE:
+            dither = Image.Dither.NONE
+        elif colours > 96:
             colours = 96
         elif step == 1:
             step = 2
         else:
-            scale *= 0.8
+            scale *= 0.85
     return dict(gif=base64.b64encode(buf.getvalue()).decode(), frames=len(use), seconds=round(took, 2),
-                size=list(out[0].size), colours=colours, step=step)
+                size=list(out[0].size), colours=colours, step=step, dither=dither != Image.Dither.NONE)
 
 
 SCENE_HIDE_NAMES = ('UnitNameOwn', 'UnitNameNPC', 'UnitNamePlayerGuild', 'UnitNamePlayerPVPTitle',
                     'UnitNameFriendlyPlayerName', 'UnitNameEnemyPlayerName', 'UnitNameFriendlyPetName',
                     'UnitNameEnemyPetName', 'UnitNameNonCombatCreatureName')
+
+
+CHAT_MAX = 255   # the chat edit box drops everything past 255 characters: a longer /run line is cut mid-Lua
+
+
+def _names_lines(v):
+    """/run lines setting every unit-name CVar to v, each under CHAT_MAX."""
+    out, cur = [], []
+    for c in SCENE_HIDE_NAMES:
+        cur.append(c)
+        if len("/run for _,c in ipairs({" + ','.join(f"'{n}'" for n in cur) + f"}}) do SetCVar(c,{v}) end") > CHAT_MAX - 10:
+            out.append(cur[:-1])
+            cur = [c]
+    out.append(cur)
+    return ["/run for _,c in ipairs({" + ','.join(f"'{n}'" for n in grp) + f"}}) do SetCVar(c,{v}) end" for grp in out]
+
+
+def _chat_checked(*lines, pause=1.5):
+    long = [ln for ln in lines if len(ln) > CHAT_MAX]
+    if long:
+        raise click.ClickException(f'chat line over {CHAT_MAX} characters (the client cuts it): {long[0][:80]}...')
+    chat(*lines, pause=pause)
 
 
 @client.command('scene')
@@ -1421,33 +1448,37 @@ SCENE_HIDE_NAMES = ('UnitNameOwn', 'UnitNameNPC', 'UnitNamePlayerGuild', 'UnitNa
 @click.option('--distance', type=float, default=22, show_default=True, help='camera distance (yd, max ~50)')
 @click.option('--pitch', type=float, default=20, show_default=True,
               help='degrees the camera looks down on the scene (cameraSavedPitch: 0 = level, 88 = top-down)')
-@click.option('--turn', type=float, default=360, show_default=True, help='degrees the camera orbits')
-@click.option('--seconds', type=float, default=12, show_default=True, help='length of the orbit / GIF')
-@click.option('--fps', type=float, default=10, show_default=True, help='GIF frame rate')
-@click.option('--width', type=int, default=640, show_default=True, help='GIF width in pixels')
+@click.option('--turn', type=float, default=90, show_default=True,
+              help='degrees of arc, centred on --facing (360 + --no-bounce = full orbit)')
+@click.option('--bounce/--no-bounce', default=True, show_default=True,
+              help='sweep the arc and back (a 90 degree rebound spends the size budget on pixels, not frames)')
+@click.option('--seconds', type=float, default=8, show_default=True, help='length of the GIF (both legs)')
+@click.option('--fps', type=float, default=8, show_default=True, help='GIF frame rate')
+@click.option('--width', type=int, default=800, show_default=True, help='GIF width in pixels')
 @click.option('--max-mb', type=float, default=9.5, show_default=True,
               help='shrink the GIF until it fits (Discord bot uploads cap at 10 MB; 0 = no limit)')
 @click.option('--keep-char', is_flag=True, help='leave the camera character visible (no invisible morph)')
 @click.option('--settle', type=float, default=6, show_default=True, help='seconds after the teleport before recording')
-def client_scene(out, at, map_id, facing, distance, pitch, turn, seconds, fps, width, max_mb, keep_char, settle):
+def client_scene(out, at, map_id, facing, distance, pitch, turn, bounce, seconds, fps, width, max_mb, keep_char, settle):
     """Record an orbiting-camera GIF of a spot in the REAL client: terrain, lighting, spawned NPCs (animated)
     and gameobjects exactly as players see them (ACF-247).
 
     \b
     Needs the client in world on a GM character (the dedicated one: account ZEPSCENE, char Scenecam):
         zep client drive DIR -a ZEPSCENE --char Scenecam --purpose "ACF-247 scene"
-        zep client scene camp.gif --at "-5307 -2845 -56" --facing 4.0 --distance 24
+        zep client scene camp.gif --at "-5306 -2842 -56" --facing 0.75 --distance 26   (90 degree rebound)
         zep client release
     What it does: .gm on, .morph target 11686 on self (invisible: the camera orbits the character), .go xyz to the spot,
     hides unit names (CVars) and fades UIParent to alpha 0, zooms to --distance (cameraDistanceMax 50 while recording), sets the pitch through
     cameraSavedPitch + SetView(2), unequips the weapon slots
     (an invisible morph still draws held weapons), then
-    MoveViewLeft at --turn/--seconds deg/s while grabbing frames; afterwards restores names, UI, the player's camera CVars and .morph reset.
+    swings to one end of the --turn arc (centred on --facing), sweeps it and back (--bounce, an OnUpdate timer
+    in the client flips direction) while grabbing frames; afterwards restores names, UI, the player's camera CVars and .morph reset.
     Camera facts (2026-12-13): cameraDistanceMax defaults 15 and CameraZoomOut clamps there, and
     CameraZoomIn + CameraZoomOut on one line cancel out (zoom in fully, then zoom out on a second line);
     MoveViewUp/Down timing is unreliable for pitch - cameraSavedPitch + SetView(2) is exact; MoveViewLeft
     orbits at cameraYawMoveSpeed deg/s. The GIF is built on the client's host and shrunk to --max-mb
-    (96 colours, then every other frame, then 80 % size steps).
+    (dithering off, 96 colours, every other frame, then 85 % size steps: pixels last).
     Traps: never UIParent:Hide() - the chat box goes with it and no later typed line arrives (alpha 0 keeps
     it working; `zep client key alt+z` recovers a hidden UI, and lines typed meanwhile land as keybinds:
     M opens the map, so `zep client key Escape` after). Discord bot uploads cap at 10 MB: lower
@@ -1459,34 +1490,49 @@ def client_scene(out, at, map_id, facing, distance, pitch, turn, seconds, fps, w
         lines += ['/run ClearTarget()', '.morph target 11686',   # no target = self
                   '/run for s=16,18 do PickupInventoryItem(s) PutItemInBackpack() end']   # weapons stay visible
     lines.append(f'.go xyz {x:.2f} {y:.2f} {z:.2f} {map_id} {facing:.3f}')
-    chat(*lines, pause=1.2)
+    _chat_checked(*lines, pause=1.2)
     time.sleep(settle)
-    names = ';'.join(f"SetCVar('{c}',0)" for c in SCENE_HIDE_NAMES)
-    chat(f"/run {names}",
+    _chat_checked(*_names_lines(0),
          "/run ZEPCAM={GetCVar('cameraDistanceMax'),GetCVar('cameraDistanceMaxFactor'),GetCVar('cameraSmoothStyle'),"
          "GetCVar('cameraYawMoveSpeed'),GetCVar('cameraSavedPitch'),GetCVar('cameraSavedDistance')}",
          "/run UIParent:SetAlpha(0) SetCVar('cameraDistanceMax',50) SetCVar('cameraDistanceMaxFactor',1) "
          "SetCVar('cameraSmoothStyle',0)",
          f"/run SetCVar('cameraSavedPitch',{pitch:.1f}) SetView(2)",   # pitch: absolute, via the saved view
          '/run CameraZoomIn(60)', pause=1.5)
-    chat(f'/run CameraZoomOut({distance:.1f})', pause=0.5)   # its own line: In+Out in one frame cancel out
-    time.sleep(1.5)
-    chat(f"/run SetCVar('cameraYawMoveSpeed',{turn / seconds:.3f}) MoveViewLeftStart(1)", pause=0)
+    _chat_checked(f'/run CameraZoomOut({distance:.1f})', pause=0.5)   # its own line: In+Out in one frame cancel out
+    leg = seconds / 2 if bounce else seconds
+    start = facing - math.radians(turn) / 2 if turn < 360 else facing   # the sweep runs leftwards (CCW)
+    _chat_checked(f"/run ZT,ZL,ZS,ZB,ZV=0,{leg:.2f},{seconds:.2f},{'true' if bounce else 'false'},{turn / leg:.3f} "
+                  "ZF=ZF or CreateFrame('Frame') ZF.g,ZF.r=nil,nil ZX=function() MoveViewLeftStop() MoveViewRightStop() end "
+                  "SetCVar('cameraYawMoveSpeed',90)", pause=0.3)
+    # .go xyz ignores its orientation: the camera sits behind wherever the character faced, so turn it by
+    # (start - GetPlayerFacing()) at 90 deg/s, timed by the client; MoveViewLeft raises the view heading
+    _chat_checked(f"/run ZD=({start:.4f}-GetPlayerFacing()+3.1416)%6.2832-3.1416 "
+                  "ZM=function() if ZD>0 then MoveViewLeftStart(1) else MoveViewRightStart(1) end end", pause=0.3)
+    _chat_checked("/run CreateFrame('Frame'):SetScript('OnUpdate',function(s,e) if not s.t then s.t=GetTime() ZM() end "
+                  "if GetTime()-s.t>abs(ZD)*.6366 then ZX() SetCVar('cameraYawMoveSpeed',ZV) s:SetScript('OnUpdate',nil) "
+                  "end end)", pause=0)   # the turn starts and stops inside the timer: typing lag can't skew it
+    time.sleep(3.5)
+    # the sweep: an OnUpdate timer in the client, exact, no typing pause at the turn; it starts on its first
+    # frame, so typing lag doesn't skew it. Lines stay under the chat box's 255 characters.
+    _chat_checked("/run ZF:SetScript('OnUpdate',function(s,e) ZT=ZT+e if not s.g then s.g=1 MoveViewLeftStart(1) end "
+         "if ZB and ZT>ZL and not s.r then s.r=1 ZX() MoveViewRightStart(1) end "
+         "if ZT>ZS then ZX() s:SetScript('OnUpdate',nil) end end)", pause=0)
     try:
         r = _capture_gif(seconds, fps, width, max_mb=max_mb)
     finally:
-        chat('/run MoveViewLeftStop()', pause=0.3)
-        names = ';'.join(f"SetCVar('{c}',1)" for c in SCENE_HIDE_NAMES)
-        chat(f'/run {names}', '/run UIParent:SetAlpha(1)',
+        _chat_checked('/run MoveViewLeftStop() MoveViewRightStop()', pause=0.3)
+        _chat_checked(*_names_lines(1), '/run UIParent:SetAlpha(1)',
              "/run if ZEPCAM then SetCVar('cameraDistanceMax',ZEPCAM[1]) SetCVar('cameraDistanceMaxFactor',ZEPCAM[2]) "
-             "SetCVar('cameraSmoothStyle',ZEPCAM[3]) SetCVar('cameraYawMoveSpeed',ZEPCAM[4]) "
-             "SetCVar('cameraSavedPitch',ZEPCAM[5]) SetCVar('cameraSavedDistance',ZEPCAM[6]) end",
+             "SetCVar('cameraSmoothStyle',ZEPCAM[3]) end",
+             "/run if ZEPCAM then SetCVar('cameraYawMoveSpeed',ZEPCAM[4]) SetCVar('cameraSavedPitch',ZEPCAM[5]) "
+             "SetCVar('cameraSavedDistance',ZEPCAM[6]) end",
              *(['.morph reset'] if not keep_char else []), pause=0.8)
     data = base64.b64decode(r['gif'])
     Path(out).write_bytes(data)
     mb = len(data) / 1e6
     click.echo(f"{out}: {r['frames']} frames from {r['seconds']} s, {r['size'][0]}x{r['size'][1]}, "
-               f"{r['colours']} colours, {mb:.1f} MB" + (f"  (frame step {r['step']} to fit --max-mb)" if r['step'] > 1 else '')
+               f"{r['colours']} colours{'' if r.get('dither', True) else ', no dither'}, {mb:.1f} MB" + (f"  (frame step {r['step']} to fit --max-mb)" if r['step'] > 1 else '')
                + ('  (still over the 10 MB Discord bot limit)' if mb > 10 else ''))
 
 
