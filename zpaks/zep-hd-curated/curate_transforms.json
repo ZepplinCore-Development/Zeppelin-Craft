@@ -2317,37 +2317,63 @@
    }
   ]
  },
- "creature/viciouswarkodo/viciouswarkodo.m2": {
-  "source": "patch-hd-creatures-mounts",
-  "note": "Downport of retail's model with its particle emitters forced additive (4); restore the blend our WXL conversion keeps (retail's, 7 BlendAdd -> 3) so smoke / dust / glow match retail.",
-  "base_sha256": "c18cce42b41cbd5a5b3d578148c406890c3f164056b029f04a5b7b71ed8560a5",
-  "result_sha256": "a0c0408402ce93721238e037df023546b617dbafc21838ec07700d6af3026c15",
-  "ops": [
-   {
-    "op": "m2.particle.blend",
-    "expect": [
-     4,
-     4,
-     4,
-     4,
-     4,
-     4,
-     4,
-     4
-    ],
-    "values": [
-     3,
-     4,
-     4,
-     4,
-     4,
-     3,
-     4,
-     4
-    ]
-   }
-  ]
- },
+ "creature/viciouswarkodo/viciouswarkodo.m2": [
+  {
+   "source": "patch-hd-creatures-mounts",
+   "note": "Downport of retail's model with its particle emitters forced additive (4); restore the blend our WXL conversion keeps (retail's, 7 BlendAdd -> 3) so smoke / dust / glow match retail.",
+   "base_sha256": "c18cce42b41cbd5a5b3d578148c406890c3f164056b029f04a5b7b71ed8560a5",
+   "result_sha256": "a0c0408402ce93721238e037df023546b617dbafc21838ec07700d6af3026c15",
+   "ops": [
+    {
+     "op": "m2.particle.blend",
+     "expect": [
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4
+     ],
+     "values": [
+      3,
+      4,
+      4,
+      4,
+      4,
+      3,
+      4,
+      4
+     ]
+    }
+   ]
+  },
+  {
+   "source": "retail-retroport",
+   "note": "I-490 portrait camera: auto framing (zep model portrait-fix, ratio 1.4, y 0.2, min share 0.3, view 40,15).",
+   "base_sha256": "b66ef693b1db92d5040f6a9f8e4cb79c5b8eac5d8d6b93839dcc5de21254debd",
+   "ops": [
+    {
+     "op": "m2.camera.set",
+     "index": 0,
+     "pos": [
+      5.9981,
+      3.2446,
+      2.2247
+     ],
+     "target": [
+      2.3311,
+      0.1676,
+      0.942
+     ],
+     "fov": 0.7854
+    }
+   ],
+   "result_sha256": "a3c16ef1def093f42ec99aadf1da64038fc59b56bfef9c160e0cf2a441014301",
+   "base_winner": true
+  }
+ ],
  "creature/voidcaller2/voidcaller2.m2": {
   "source": "patch-hd-creatures-mounts",
   "note": "Downport of retail's model with its particle emitters forced additive (4); restore the blend our WXL conversion keeps (retail's, 7 BlendAdd -> 3) so smoke / dust / glow match retail.",
@@ -9532,26 +9558,26 @@
  },
  "creature/felgolem/felgolem.m2": {
   "source": "projectreforged-wotlk-1.5.5",
-  "note": "I-490 portrait camera: fov framing (zep model portrait-fix, ratio 1.6, y 0.2).",
+  "note": "I-490 portrait camera: auto framing (zep model portrait-fix, ratio 1.6, y 0.2, min share 0.3, head at 0.45,0,2.85,1.0, view az0 el10 (set) blocked 0.00).",
   "base_sha256": "7c6402094a07292ce9267967e1b1993d0a6541c6c6e04d0d6c13b77fac948261",
   "ops": [
    {
     "op": "m2.camera.set",
     "index": 0,
     "pos": [
-     1.4292,
-     0.5733,
-     2.7088
+     2.6991,
+     0.0,
+     3.0841
     ],
     "target": [
-     0.5107,
-     0.0499,
-     2.6691
+     0.4778,
+     0.0,
+     2.6924
     ],
     "fov": 0.95
    }
   ],
-  "result_sha256": "df74ac2c665634fb588294da9ebdb9f36e3b8c84c70608f58c26b4c572f24ffb",
+  "result_sha256": "30465b30ed75ba874a602150e34325179508b7dcb475473d76785dbf4fd88b6a",
   "base_winner": true
  },
  "creature/fireelemental/fireelemental.m2": {
@@ -10863,6 +10889,126 @@
    }
   ],
   "result_sha256": "42712ee6cf3ffe601f821a098fde2e6eb56fc18b9a946606bb2ec0805ef88155",
+  "base_winner": true
+ },
+ "creature/nian/nian.m2": {
+  "source": "patch-hd-everything",
+  "note": "I-490 portrait camera: auto framing (zep model portrait-fix, ratio 1.2, y 0.2, min share 0.3, head bones [19, 20], view 0,10).",
+  "base_sha256": "f555deeb47aae4c59bd76f1c48c9bd17b8c7c891d2d62be312a91a19bc7f13c2",
+  "ops": [
+   {
+    "op": "m2.camera.set",
+    "index": 0,
+    "pos": [
+     11.0202,
+     0.1242,
+     2.8012
+    ],
+    "target": [
+     2.4061,
+     0.1242,
+     1.2823
+    ],
+    "fov": 0.7
+   }
+  ],
+  "result_sha256": "e68ef948b1ba68d278b48a1235c8f628005c3b490b9063fe1e8444dfb605b0e6",
+  "base_winner": true
+ },
+ "creature/elitewyvern/elitewyvern_patchhdcreaturesmounts.m2": {
+  "source": "patch-hd-creatures-mounts",
+  "note": "I-490 portrait camera: auto framing (zep model portrait-fix, ratio 0.7, y 0.2, min share 0.3).",
+  "base_sha256": "72e47f35c43d3f89e895ba358066c3f9fb8ccd0f21c4264b5afb21b6ed070de2",
+  "ops": [
+   {
+    "op": "m2.camera.set",
+    "index": 0,
+    "pos": [
+     3.679,
+     1.4528,
+     1.0832
+    ],
+    "target": [
+     1.4382,
+     -0.0422,
+     0.9846
+    ],
+    "fov": 0.7
+   }
+  ],
+  "result_sha256": "46b6643505c52ea8d6c760bab00dc5be95f419e1fd6036b1e0bd02652d1eaa5d",
+  "base_winner": true
+ },
+ "creature/voidwalker2/manafiendgreen2.m2": {
+  "source": "patch-hd-creatures-mounts",
+  "note": "I-490 portrait camera: auto framing (zep model portrait-fix, ratio 2.4, y 0.2, min share 0.3, view 25,10).",
+  "base_sha256": "70a8e0d8c4a5ef38a627ad333e0d140120975bf231d7069c298b8b4658e055f9",
+  "ops": [
+   {
+    "op": "m2.camera.set",
+    "index": 0,
+    "pos": [
+     2.8218,
+     0.9193,
+     2.2352
+    ],
+    "target": [
+     0.8723,
+     0.0103,
+     1.8559
+    ],
+    "fov": 0.7
+   }
+  ],
+  "result_sha256": "800e8c03791240f934579b751c056948af1207e92a36c3a068df5ef2e718e877",
+  "base_winner": true
+ },
+ "creature/spider/spider.m2": {
+  "source": "patch-hd-creatures-mounts",
+  "note": "I-490 portrait camera: auto framing (zep model portrait-fix, ratio 1.4, y 0.2, min share 0.3, view 0,15).",
+  "base_sha256": "d544858229a89a1ed109ae93170ce33c0b43d5229853801456865bbbd75c1fb9",
+  "ops": [
+   {
+    "op": "m2.camera.set",
+    "index": 0,
+    "pos": [
+     3.2054,
+     -0.0126,
+     1.3022
+    ],
+    "target": [
+     0.2625,
+     -0.0126,
+     0.5137
+    ],
+    "fov": 0.7
+   }
+  ],
+  "result_sha256": "653a3129a297bb055c02e9dabd8785b56dca1e2bc522f3f0936ca8683721f9ec",
+  "base_winner": true
+ },
+ "creature/mounteddeathknight2/ridingundeadwarhorse2.m2": {
+  "source": "patch-hd-everything",
+  "note": "I-490 portrait camera: auto framing (zep model portrait-fix, ratio 2.6, y 0.2, min share 0.3, view 50,10).",
+  "base_sha256": "66dc08fb6baf39e29c712cdf3f6dc43e96585d166994e973ce58c8a06ab8a049",
+  "ops": [
+   {
+    "op": "m2.camera.set",
+    "index": 0,
+    "pos": [
+     5.0207,
+     3.7984,
+     2.5775
+    ],
+    "target": [
+     1.8166,
+     -0.0202,
+     1.6985
+    ],
+    "fov": 0.7
+   }
+  ],
+  "result_sha256": "fe070aa0e0cac27176d01fd48f5c70d067e2f448d8c331d7d2e9f131eacf89c0",
   "base_winner": true
  }
 }

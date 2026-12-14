@@ -65746,8 +65746,8 @@
 "69d500a4152fc4907f7d94733c02ce8829823c58"
 ],
 "CREATURE/ELITEWYVERN/ELITEWYVERN_PATCHHDCREATURESMOUNTS.M2":[
-"patch-hd-creatures-mounts",
-"c2cf667870c5e9cbeff436b82d812c9cf5c367da"
+"patch-hd-creatures-mounts+fixed",
+"b1d32f82ebd00e0e5d070fc0d839d1a9b5fccc51"
 ],
 "CREATURE/ELITEWYVERN/ELITEWYVERN_PATCHHDCREATURESMOUNTS00.SKIN":[
 "patch-hd-creatures-mounts",
@@ -67595,7 +67595,7 @@
 ],
 "CREATURE/FELGOLEM/FELGOLEM.M2":[
 "projectreforged-wotlk-1.5.5+fixed",
-"c8f33a28a6ec230bbbedc47627d6b83b3c17b305"
+"8efb708dca72c0bd371fa13b6c182c0a5c1c8b11"
 ],
 "CREATURE/FELGOLEM/FELGOLEM00.SKIN":[
 "projectreforged-wotlk-1.5.5",
@@ -86754,8 +86754,8 @@
 "2a47d55f0b8917808e61950b2a526b16a1a155e2"
 ],
 "CREATURE/MOUNTEDDEATHKNIGHT2/RIDINGUNDEADWARHORSE2.M2":[
-"patch-hd-everything",
-"60a4601288eb10d611222c18dbfa5181dfa6a705"
+"patch-hd-everything+fixed",
+"a219fe48e8ec6f830881ca981352e1eeb9082e8e"
 ],
 "CREATURE/MOUNTEDDEATHKNIGHT2/RIDINGUNDEADWARHORSE200.SKIN":[
 "patch-hd-everything",
@@ -88530,8 +88530,8 @@
 "4e246e7f25b0992c81e2ab81c4fe1f6305147ec0"
 ],
 "CREATURE/NIAN/NIAN.M2":[
-"patch-hd-everything",
-"1ea59b8f6626394bb1e157f9a12fc34f190aaa12"
+"patch-hd-everything+fixed",
+"3e1f32428628ff204f277dee448e6c14bd87e39e"
 ],
 "CREATURE/NIAN/NIAN00.SKIN":[
 "patch-hd-everything",
@@ -98610,8 +98610,8 @@
 "a8ed7cd504b5ac461e4918442049881f37cddef6"
 ],
 "CREATURE/SPIDER/SPIDER.M2":[
-"patch-hd-creatures-mounts",
-"dd688bbb140e00bc1907b45ed591f47326a7ca3e"
+"patch-hd-creatures-mounts+fixed",
+"09fbbeff451ef6b89737a74c5cc661dbf4fad2bd"
 ],
 "CREATURE/SPIDER/SPIDER00.SKIN":[
 "patch-hd-creatures-mounts",
@@ -105010,8 +105010,8 @@
 "db8ed9d942552e7f2b5555574f90586a5f74859f"
 ],
 "CREATURE/VICIOUSWARKODO/VICIOUSWARKODO.M2":[
-"retail-retroport",
-"38325f6d50363207339bae84d3851e154e21207c"
+"retail-retroport+fixed",
+"73f4c5a603bea15576f2035495a7e3ece95ba0e1"
 ],
 "CREATURE/VICIOUSWARKODO/VICIOUSWARKODO00.SKIN":[
 "retail-retroport",
@@ -105354,8 +105354,8 @@
 "e7c5f5b7a024a3de3a2d7b55d51e3df4bd5bb80a"
 ],
 "CREATURE/VOIDWALKER2/MANAFIENDGREEN2.M2":[
-"patch-hd-creatures-mounts",
-"7467067c73fa7675693aa92fc69923132a5489ed"
+"patch-hd-creatures-mounts+fixed",
+"02c12bb38282ec127380d2c7481615adbac73b77"
 ],
 "CREATURE/VOIDWALKER2/MANAFIENDGREEN200.SKIN":[
 "patch-hd-creatures-mounts",

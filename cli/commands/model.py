@@ -1496,9 +1496,18 @@ PORTRAIT_FIX_MARK = 'I-490 portrait camera'
               help='--head front: share of the body length counted as head')
 @click.option('--min-share', type=float, default=0.3, show_default=True,
               help='Smallest frame height as a share of the model height (a small head on big shoulders)')
+@click.option('--head-bone', 'head_bones', type=int, multiple=True,
+              help='The head is these bones\' subtrees (bone index, repeatable), in place of key bone 6: the '
+                   'nian\'s two heads. One model per run')
+@click.option('--head-at', 'head_at', default=None,
+              help='"X,Y,Z,SIZE": the head is this ball (model coordinates, Stand pose), for a face that is part of '
+                   'a body bone (fel golem). One model per run')
+@click.option('--view', 'view_opt', default=None,
+              help='"AZ,EL": look from this azimuth / elevation (degrees; 0,0 = straight at the face) instead of '
+                   'the least blocked view')
 @click.option('--write', is_flag=True, help='Record the fixes in zep-hd-curated/curate_transforms.json')
 def model_portrait_fix(sheet_dir, only, ratio, y_pos, preview_png, out_dir, skip, head_mode, front_share, min_share,
-                       write):
+                       head_bones, head_at, view_opt, write):
     """I-490: aim portrait cameras at the head, head and shoulders, in the Stand pose.
 
     For each model, from the file the client loads:
@@ -1519,11 +1528,17 @@ def model_portrait_fix(sheet_dir, only, ratio, y_pos, preview_png, out_dir, skip
       zep model portrait-fix --sheet .../sheet-tex --write        # then zep model curate --apply, PATCH-Q
 
     Recipes: an `m2.camera.set` op (absolute pos / target / fov) appended to the path's curate_transforms recipe
-    (an earlier I-490 op is replaced), result_sha256 recomputed; a path with no recipe gets one with
-    base_sha256 = the file curate ships today, and base_winner: true (curate applies it also where no pick
+    (an earlier I-490 op is replaced), result_sha256 recomputed; a path with no recipe for the shipped file (none at all, or
+    only recipes for another source's file) gets one with base_sha256 = the file curate ships today, and base_winner: true (curate applies it also where no pick
     ships the file, and to its own retail conversions). Only zep-hd-curated files are written; others are listed.
 
     \b
+    Hand framing, for a model the head finders miss (one model per run; read --preview, then F-219):
+      --head-bone N [--head-bone M]  the head is these bones' subtrees (list them with the bone table in I-490)
+      --head-at X,Y,Z,SIZE           the head is a ball given by hand
+      --view AZ,EL                   a fixed view; with --ratio below 1.6 when the measured head carries horns
+                                     or a mane (elite wyvern 0.7)
+
     Traps:
       - Camera tracks must be all zero (m2.camera.set refuses otherwise); every HD camera checked was.
       - A model without a Stand sequence, or with its Stand keys in a missing .anim, is posed at rest
@@ -1559,6 +1574,21 @@ def model_portrait_fix(sheet_dir, only, ratio, y_pos, preview_png, out_dir, skip
                 targets.setdefault(p, {'path': p})
     if not targets:
         raise click.ClickException('nothing selected: give --sheet and/or --model')
+    if (head_bones or head_at) and len([p for p in targets if not any(k.lower() in p for k in skip)]) > 1:
+        raise click.ClickException(f'--head-bone / --head-at fit one model; this selects {len(targets)}: '
+                                   + ', '.join(sorted(targets)))
+    try:
+        at = tuple(float(v) for v in head_at.split(',')) if head_at else None
+        vw = tuple(float(v) for v in view_opt.split(',')) if view_opt else None
+    except ValueError:
+        raise click.ClickException('--head-at takes X,Y,Z,SIZE and --view AZ,EL (numbers)')
+    if (at and len(at) != 4) or (vw and len(vw) != 2):
+        raise click.ClickException('--head-at takes X,Y,Z,SIZE and --view AZ,EL')
+    head_fn = None
+    if at:
+        head_fn = lambda q: pc.fixed_head(q, at[:3], at[3])      # noqa: E731
+    elif head_mode == 'front':
+        head_fn = lambda q: pc.front_head(q, front_share)        # noqa: E731
 
     results = []
     for p in sorted(targets):
@@ -1575,8 +1605,8 @@ def model_portrait_fix(sheet_dir, only, ratio, y_pos, preview_png, out_dir, skip
             click.echo(f'  {p}: {"no portrait camera" if cam is None else f"v{mf.version}"}, skipped')
             continue
         pose = pc.stand_pose_range(data, lambda a, b: read(re.sub(r'\.m2$', f'{a:04d}-{b:02d}.anim', p)),
-                                   head_fn=(lambda q: pc.front_head(q, front_share)) if head_mode == 'front' else None)
-        a = pc.auto_portrait(cam, pose, ratio, y_pos, min_share=min_share)
+                                   head_fn=head_fn, head_bones=list(head_bones) or None)
+        a = pc.auto_portrait(cam, pose, ratio, y_pos, min_share=min_share, view=vw)
         if a:
             method, (pos, tgt, fov, view) = 'auto', a
         else:
@@ -1642,10 +1672,23 @@ def model_portrait_fix(sheet_dir, only, ratio, y_pos, preview_png, out_dir, skip
             lst = entries if isinstance(entries, list) else ([entries] if entries else [])
             rec = next((e for e in lst if e.get('result_sha256') == sha), None) or \
                 next((e for e in lst if e.get('base_sha256') == sha and not e.get('result_sha256')), None)
-            if rec is None and lst:
-                click.echo(f'  not written: {r["path"]} has recipes, none of which produced the shipped file')
+            pending = next((e for e in lst if e.get('base_sha256') == sha), None)
+            if rec is None and pending is not None:
+                # written but not applied by curate yet: a camera-only recipe is rewritten (a rerun before curate);
+                # one with other ops would lose them, since the fixed bytes carry only the camera
+                if any(o.get('op') != 'm2.camera.set' for o in pending.get('ops', [])):
+                    click.echo(f'  not written: {r["path"]} ships the unapplied base of a recipe with other ops '
+                               '(run curate first)')
+                    continue
+                rec = pending
+            if rec is None and any(PORTRAIT_FIX_MARK in (e.get('note') or '') for e in lst):
+                # the camera recipe already exists for another file: today's winner is still the output of an older
+                # write (a rerun before curate --apply); a second recipe on that stale file would never apply
+                click.echo(f'  not written: {r["path"]} has an I-490 recipe for another file (run curate --apply first)')
                 continue
             if rec is None:
+                # no recipe, or recipes for another source's file only (viciouswarkodo: the pack file has a particle
+                # recipe, the retail-retroport conversion ships): a recipe of its own, matched by base_sha256
                 rec = {'source': '?', 'note': '', 'base_sha256': sha, 'ops': []}
                 try:
                     man = json.loads((hcf.RECIPES.parent / 'curate_manifest.json').read_text())['files']
@@ -1657,8 +1700,12 @@ def model_portrait_fix(sheet_dir, only, ratio, y_pos, preview_png, out_dir, skip
                                                               o.get('index') == r['op']['index'])] + [r['op']]
             # only the same camera's op is replaced: the fixed bytes were made from today's winner, which
             # carries the recipe's other ops (ghost.m2: camera 1 from the first pass, camera 0 now)
+            hand = ''.join([f', head bones {list(head_bones)}' if head_bones else '',
+                            f', head at {head_at}' if head_at else '',
+                            ', head front ' + str(front_share) if head_mode == 'front' and not head_at else '',
+                            f', view {view_opt}' if view_opt else ''])
             note = (f"{PORTRAIT_FIX_MARK}: {r['method']} framing (zep model portrait-fix, ratio {ratio}, y {y_pos}, "
-                    f"min share {min_share}{', head front ' + str(front_share) if head_mode == 'front' else ''})")
+                    f"min share {min_share}{hand})")
             rec['note'] = (re.sub(r'(\S*, y [-\d.]+(, min share [\d.]+)?\)\.\s*)?' + re.escape(PORTRAIT_FIX_MARK) +
                                   r'.*?\)\.\s*', '', rec.get('note') or '').strip()
                            + (' ' if rec.get('note') else '') + note + '.').strip()

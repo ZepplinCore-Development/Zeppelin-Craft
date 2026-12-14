@@ -298,11 +298,14 @@ def _cq(v: int) -> float:
     return (v + 32768 if v < 0 else v - 32767) / 32767.0
 
 
-def stand_pose(data: bytes, anim_loader=None, t: float = 0.0, variation: int = 0) -> Pose:
+def stand_pose(data: bytes, anim_loader=None, t: float = 0.0, variation: int = 0,
+               head_bones: Optional[List[int]] = None) -> Pose:
     """The mesh skinned with frame 0 of Stand, plus the head subtree's centre and size.
 
     anim_loader(anim_id, variation) -> bytes of the external .anim file (None when absent): v264 keeps a
     sequence's keys outside the M2 when its flags lack 0x20. A track without usable keys keeps its rest value.
+    head_bones: bone indices whose subtrees are the head, in place of key bone 6 (two-headed nian, a head bone
+    that sits on the chest).
     """
     d = _body(data)
     nb, ob = struct.unpack_from('<II', d, 0x2C)
@@ -390,9 +393,10 @@ def stand_pose(data: bytes, anim_loader=None, t: float = 0.0, variation: int = 0
     hb = struct.unpack_from('<h', d, ok_ + 2 * KEYBONE_HEAD)[0] if nk > KEYBONE_HEAD else -1
     if not 0 <= hb < nb:          # no lookup entry: a bone that names itself Head
         hb = next((i for i in range(nb) if struct.unpack_from('<i', d, ob + BONE_STRIDE * i)[0] == KEYBONE_HEAD), -1)
+    roots = [b for b in head_bones if 0 <= b < nb] if head_bones else ([hb] if 0 <= hb < nb else [])
     if True:
-        if 0 <= hb < nb:
-            head = {hb}
+        if roots:
+            head = set(roots)
             for i in range(nb):           # parents come before children in M2 bone order
                 if parents[i] in head:
                     head.add(i)
@@ -422,7 +426,7 @@ def stand_pose(data: bytes, anim_loader=None, t: float = 0.0, variation: int = 0
         zs_ = [p[2] for p in verts]
         hz = max(zs_) - min(zs_)
         ext = max(percentile([p[k] for p in hpts], 0.9) - percentile([p[k] for p in hpts], 0.1) for k in range(3)) * 1.25
-        if len(hpts) > 0.5 * len(verts) or ext > 0.6 * max(hz, 1e-6):
+        if not head_bones and (len(hpts) > 0.5 * len(verts) or ext > 0.6 * max(hz, 1e-6)):
             hpts, hidx = [], []           # a "head" that is most of the model: the skeleton hangs the body on it
             note.append('head bone carries the body')
     if len(hpts) < 8 and verts:
@@ -543,12 +547,13 @@ def _view_dir(az: float, el: float):
 
 
 def auto_portrait(cam: Camera, pose: Pose, ratio: float, y: float, fov: Optional[float] = None,
-                  min_share: float = MIN_FRAME_SHARE) -> Optional[Tuple[Tuple[float, float, float], Tuple[float, float, float], float, str]]:
+                  min_share: float = MIN_FRAME_SHARE, view: Optional[Tuple[float, float]] = None) -> Optional[Tuple[Tuple[float, float, float], Tuple[float, float, float], float, str]]:
     """(pos, target, fov, view) of a camera that frames the head at `ratio` (frame height / head size) with
     the head centre at height `y` in the frame.
 
     View direction: the camera's own when it looks at the model's front (+X is the model's facing) and nothing
-    blocks the head; otherwise the least blocked of VIEWS (front three-quarter views first)."""
+    blocks the head; otherwise the least blocked of VIEWS (front three-quarter views first). view: (azimuth,
+    elevation) in degrees forces that one view."""
     if pose.head_center is None or not pose.head_size:
         return None
     c = pose.head_center
@@ -558,9 +563,12 @@ def auto_portrait(cam: Camera, pose: Pose, ratio: float, y: float, fov: Optional
     dist = height / (2 * math.tan(fov / 2) / VIEW_K)
     cands = []
     b = _basis(cam)
-    if b and b[0][0] <= -0.2:
-        cands.append(('own', b[0]))
-    cands += [(f'az{az} el{el}', _view_dir(az, el)) for az, el in VIEWS]
+    if view is not None:
+        cands.append((f'az{view[0]:g} el{view[1]:g} (set)', _view_dir(*view)))
+    else:
+        if b and b[0][0] <= -0.2:
+            cands.append(('own', b[0]))
+        cands += [(f'az{az} el{el}', _view_dir(az, el)) for az, el in VIEWS]
     scored = [(occlusion(f, pose, dist), n, f) for n, f in cands]
     best = min(sc for sc, _n, _f in scored)
     _sc, view, f = next(x for x in scored if x[0] <= best + 0.02)
@@ -618,7 +626,8 @@ def skin_triangles(skin: bytes) -> List[Tuple[int, int, int]]:
     return [(idx[t[i]], idx[t[i + 1]], idx[t[i + 2]]) for i in range(0, nt - 2, 3)]
 
 
-def stand_pose_range(data: bytes, anim_loader=None, samples: int = 6, head_fn=None) -> Pose:
+def stand_pose_range(data: bytes, anim_loader=None, samples: int = 6, head_fn=None,
+                     head_bones: Optional[List[int]] = None) -> Pose:
     """Pose at frame 0 of Stand, with the head centre and size taken over the whole loop (`samples` evenly
     spaced times): portraits play Stand, so a framing must hold while the head bobs and leans."""
     # every Stand variation: the client picks them at random by frequency (the rat's second Stand sniffs
@@ -634,7 +643,7 @@ def stand_pose_range(data: bytes, anim_loader=None, samples: int = 6, head_fn=No
             freq[var] = max(0, struct.unpack_from('<h', d, os_ + SEQ_STRIDE * i + 16)[0])
     tot = sum(freq.values())
     vars_ = sorted(v for v, f in freq.items() if tot and f >= 0.25 * tot) or [min(freq) if freq else 0]
-    poses = [stand_pose(data, anim_loader, k / samples, v) for v in vars_ for k in range(samples)]
+    poses = [stand_pose(data, anim_loader, k / samples, v, head_bones) for v in vars_ for k in range(samples)]
     if head_fn:                 # another head finder (front_head), run on every sampled pose
         poses = [head_fn(p) for p in poses]
     base = poses[0]
@@ -675,3 +684,13 @@ def front_head(pose: Pose, share: float = 0.18) -> Pose:
     pose.note = f'front head ({len(pts)} verts, front {share:.2f})'
     return pose
 
+
+def fixed_head(pose: Pose, center: Tuple[float, float, float], size: float) -> Pose:
+    """Head = a ball given by hand (model coordinates, Stand pose): for a model whose head is part of a body
+    bone (the fel golem's face on its torso). The occlusion test counts the vertices inside the ball as head."""
+    rad = size / 2
+    idx = [k for k, p in enumerate(pose.verts) if math.dist(p, center) <= rad]
+    pose.head_center, pose.head_size, pose.head_points = tuple(center), size, len(idx)
+    pose.head_idx = frozenset(idx)
+    pose.note = f'head set at {tuple(round(c, 2) for c in center)} size {size:g}'
+    return pose
