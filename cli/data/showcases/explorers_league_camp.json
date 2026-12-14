@@ -1,0 +1,33 @@
+{
+ "key": "explorers_league_camp",
+ "type": "hub",
+ "name": "Explorers' League Camp",
+ "zone": "Thousand Needles",
+ "where": "Windbreak Canyon",
+ "side": "Alliance",
+ "blurb": "Alliance adventurers in Thousand Needles finally have a foothold: the dwarves of the Explorers' League have pitched camp in Windbreak Canyon, between the cloud serpents and the Roguefeather harpies, with the silithid of the Shimmering Flats not far off.",
+ "npcs": [
+  9000016,
+  9000017
+ ],
+ "quests": [],
+ "features": [],
+ "issue": "ACI-510",
+ "camera": {
+  "map": 1,
+  "facing": 0.75,
+  "distance": 18,
+  "pitch": 16,
+  "turn": 40,
+  "slide": 6,
+  "seconds": 4,
+  "time": "12:00",
+  "width": 1280,
+  "height": 720,
+  "at": [
+   -5301,
+   -2839,
+   -55
+  ]
+ }
+}

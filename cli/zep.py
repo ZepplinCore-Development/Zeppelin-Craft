@@ -1145,6 +1145,7 @@ from commands.mythics import mythics
 from commands.edits import edits
 from commands.quest import quest
 from commands.rare import rare
+from commands.showcase import showcase
 from commands.post import post as post_queue
 cli.add_command(world)
 world.add_command(sql)
@@ -1161,6 +1162,7 @@ world.add_command(mythics)
 world.add_command(edits)
 world.add_command(quest)
 world.add_command(rare)
+world.add_command(showcase)
 world.add_command(post_queue)
 
 # -- dbc: DBC database + outfit ---------------------------------------------

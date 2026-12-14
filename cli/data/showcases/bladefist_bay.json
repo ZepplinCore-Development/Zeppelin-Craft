@@ -1,0 +1,36 @@
+{
+ "key": "bladefist_bay",
+ "type": "place",
+ "name": "Bladefist Bay",
+ "zone": "Durotar",
+ "where": "",
+ "side": "Horde",
+ "blurb": "The Bilgewater Cartel's ship has made port for good. Goblins who finish the Lost Isles now arrive on the deck at Bladefist Bay, just outside Orgrimmar, with their old crew still aboard.",
+ "npcs": [],
+ "quests": [],
+ "features": [
+  "Bilgewater ship moored at a new orc dock, with a Kor'kron watchtower on the shore",
+  "Your Lost Isles crew aboard: trainers, vendors and familiar faces",
+  "Frizzo Villamar, Bilgewater Cartel Quartermaster: tabard, satchel and cloaks",
+  "Kall Worthaton, Trike Dealer: Goblin Trike and Turbo-Trike",
+  "Commander Thorak and the Dranosh'ar dock crew"
+ ],
+ "issue": "ACF-011B",
+ "camera": {
+  "map": 1,
+  "facing": 5.6,
+  "distance": 70,
+  "pitch": 18,
+  "turn": 40,
+  "slide": 10,
+  "seconds": 4,
+  "time": "12:00",
+  "width": 1280,
+  "height": 720,
+  "at": [
+   1440.0,
+   -4965.0,
+   9.0
+  ]
+ }
+}

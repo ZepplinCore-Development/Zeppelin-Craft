@@ -1,4 +1,4 @@
-"""Discord release queue: one new quest (ACF-243) or rare (ACF-244) a day at 08:00 AWST.
+"""Discord release queue: one new quest (ACF-243), rare (ACF-244) or showcase video (ACF-247) a day at 08:00 AWST.
 
 zep owns the queue and publishes it as static files; WoWChat (ACF-246, discord.post_queue_url) is the
 scheduler. Every 5 min from post_time to midnight AWST it fetches queue.json and, unless an item's exact
@@ -86,7 +86,7 @@ def save(q: dict):
 
 def _item(kind: str, ref: str, payload: dict, png: Path) -> dict:
     iid = f'{kind}-{ref}'
-    img = f'{iid}.png'
+    img = f'{iid}{png.suffix.lower()}'      # .png card, or a showcase's .webm (WoWChat attaches it by name)
     QUEUE_DIR.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(png, QUEUE_DIR / img)
     payload = json.loads(json.dumps(payload).replace(f'attachment://{png.name}', f'attachment://{img}'))
@@ -115,6 +115,12 @@ def rare_item(zone_name: str, key: str) -> dict:
     it = _item('rare', str(rl.ids(plan, i)['entry']), payload, png)
     it['plan'] = dict(zone=zone_name, key=key)
     return it
+
+
+def showcase_item(key: str) -> dict:
+    from lib import showcase as sc
+    payload, vid = sc.payload(key)
+    return _item('showcase', key, payload, vid)
 
 
 def add(items: list[dict], refresh=False) -> list[dict]:
@@ -213,6 +219,10 @@ def _record(it: dict, mid: str):
         rr.mark_posted(it['ref'], plan, i, at=it['posted'], message_id=mid)
 
 
+def _mime(name: str) -> str:
+    return {'.webm': 'video/webm', '.mp4': 'video/mp4', '.gif': 'image/gif'}.get(Path(name).suffix.lower(), 'image/png')
+
+
 def pending_ids(kind: str | None = None) -> set[str]:
     return {i['ref'] for i in load()['items'] if not i.get('posted') and (kind is None or i['kind'] == kind)}
 
@@ -240,7 +250,7 @@ def post_now(item: dict | str, channel=None, log=print) -> dict:
     with (QUEUE_DIR / it['image']).open('rb') as fh:
         resp = requests.post(f"{qr.DISCORD_API}/channels/{bot[1]}/messages", timeout=30,
                              headers={'Authorization': f'Bot {bot[0]}'}, data={'payload_json': json.dumps(payload)},
-                             files={'files[0]': (it['image'], fh, 'image/png')})
+                             files={'files[0]': (it['image'], fh, _mime(it['image']))})
     if resp.status_code >= 300:
         raise RuntimeError(f"{iid}: Discord answered {resp.status_code} {resp.text[:200]}")
     now = _now()
