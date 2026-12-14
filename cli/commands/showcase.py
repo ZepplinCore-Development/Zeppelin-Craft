@@ -8,7 +8,8 @@ from lib import showcase as sc
 
 @click.group('showcase')
 def showcase():
-    """Release posts for new quest hubs and new places: a 4 s WebM fly-by plus a Discord card.
+    """Release posts for new quest hubs and new places: ONE WebM - the 4 s scene fly-by on top, the card
+    (title, blurb, givers + quests or features, zone map with the spot) static beneath it.
 
     \b
     One spec per showcase in cli/data/showcases/<key>.json is the template: copy the flow below
@@ -21,8 +22,8 @@ def showcase():
           --npc 9000016 --npc 9000017 --where "Windbreak Canyon" --issue ACI-510
       (edit the spec: blurb, camera facing/distance until the still frames the spot)
       zep world showcase still explorers_league_camp      one PNG at the middle of the move
-      zep world showcase render explorers_league_camp     the WebM (quest-renders/showcases/)
-      zep world showcase card explorers_league_camp       the card as text
+      zep world showcase render explorers_league_camp     the scene WebM (quest-renders/showcases/KEY.webm)
+      zep world showcase card explorers_league_camp       builds KEY_post.webm (scene + card) and prints the message
       zep world post add showcase explorers_league_camp   queue it (only content tested in ACF-219)
     \b
     Camera (spec `camera`): at [x y z] is the centre, facing = direction the camera looks (radians,
@@ -82,7 +83,7 @@ def showcase_render(key):
 @click.argument('key')
 @click.option('--json', 'as_json', is_flag=True, help='the Discord payload')
 def showcase_card(key, as_json):
-    """Show the Discord card (text layout, or --json)."""
+    """Build the post video (KEY_card.png + KEY_post.webm) and show the Discord message (or --json)."""
     try:
         click.echo(json.dumps(sc.payload(key)[0], indent=1, ensure_ascii=False) if as_json else sc.text_preview(key))
     except ValueError as e:

@@ -1,4 +1,6 @@
-"""Showcase posts (ACF-247): a release video + Discord card for a new quest hub or a new place.
+"""Showcase posts (ACF-247): ONE WebM per new quest hub or place - the scene fly-by playing in the top section,
+the card (title, blurb, givers/quests or features, zone map with the spot) static beneath it - posted with a
+short text embed.
 
 One JSON spec per showcase in cli/data/showcases/<key>.json - the template every future hub or
 place reuses. The video is `zep model scene` (lib.scene_offline, offline, no restart); the card is
@@ -127,24 +129,25 @@ def render(key: str, log=print, **override) -> Path:
     return out
 
 
-UPLOAD_MB = 9.5        # Discord bot uploads: 10 MB a message; card PNG + video share it
-VIDEO_MB = 5.5
+UPLOAD_MB = 9.5        # Discord bot uploads: 10 MB a message
+VIDEO_MB = 9.5         # the scene render; post_video re-encodes it with the card under UPLOAD_MB
 
 
 def payload(key: str) -> tuple[dict, Path, list[Path]]:
-    """(Discord message, card PNG, [video]): the card is the embed image (title, footer); the WebM rides along
-    as a second attachment - Discord shows no video inside an embed, so it plays inline in the same message."""
+    """(Discord message, the one-file post WebM, []): post_video holds the scene AND the card, so the message
+    is that video plus a text embed (title, where/side/levels, footer 'Showcase <key>' = WoWChat's guard).
+    Rebuilt when the spec, the scene video or this code is newer."""
     s = load(key)
     vid = video_path(s)
     if not vid.exists():
         raise ValueError(f'{key}: no video yet - zep world showcase render {key}')
-    png = OUT_DIR / f'{key}_card.png'
-    if not png.exists() or png.stat().st_mtime < max(Path(__file__).stat().st_mtime, spec_path(key).stat().st_mtime):
-        card(key)
-    mb = (png.stat().st_size + vid.stat().st_size) / 1e6
+    post = OUT_DIR / f'{key}_post.webm'
+    newest = max(Path(__file__).stat().st_mtime, spec_path(key).stat().st_mtime, vid.stat().st_mtime)
+    if not post.exists() or post.stat().st_mtime < newest:
+        post_video(key, log=lambda m: None)
+    mb = post.stat().st_size / 1e6
     if mb > UPLOAD_MB:
-        raise ValueError(f'{key}: card + video = {mb:.1f} MB, over the {UPLOAD_MB} MB Discord budget '
-                         f'(re-render the video: zep world showcase render {key})')
+        raise ValueError(f'{key}: {post.name} is {mb:.1f} MB, over the {UPLOAD_MB} MB Discord budget')
     zone = s.get('zone') or ''
     if s['type'] == 'hub':
         heading = f'**New quest hub in {zone}**' if zone else '**New quest hub**'
@@ -158,15 +161,15 @@ def payload(key: str) -> tuple[dict, Path, list[Path]]:
         lo, hi = min(q['min'] or q['level'] for q in qs), max(q['level'] for q in qs)
         meta.append(f'levels {lo}-{hi}' if lo != hi else f'level {hi}')
     embed = {'title': s['name'], 'description': ' · '.join(x for x in meta if x),
-             'color': COLOUR.get(s.get('side', ''), 0xFFD100), 'image': {'url': f'attachment://{png.name}'},
-             'footer': {'text': f"Showcase {s['key']}"}}
-    return {'content': heading, 'embeds': [embed]}, png, [vid]
+             'color': COLOUR.get(s.get('side', ''), 0xFFD100), 'footer': {'text': f"Showcase {s['key']}"}}
+    return {'content': heading, 'embeds': [embed]}, post, []
 
 
 def text_preview(key: str) -> str:
     p, png, extra = payload(key)
     e = p['embeds'][0]
-    return '\n'.join([p['content'], f"| {e['title']}", f"| {e['description']}", f'| [card: {png}]',
+    return '\n'.join([p['content'], f'[video: {png.name}, {png.stat().st_size / 1e6:.1f} MB - scene + card]',
+                      f"| {e['title']}", f"| {e['description']}",
                       f"| -- {e['footer']['text']}"] + [f'[video: {v.name}, {v.stat().st_size / 1e6:.1f} MB]' for v in extra])
 
 
@@ -297,3 +300,45 @@ def card(key: str) -> Path:
     f = OUT_DIR / f'{key}_card.png'
     out.save(f)
     return f
+
+
+# --------------------------------------------------------------------------- one-file post (scene + card in a WebM)
+POST_W = 1280
+
+
+def post_video(key: str, log=print) -> Path:
+    """OUT_DIR/<key>_post.webm: ONE video holding the whole post - the scene playing in the top section
+    (the render, 1280x720) and the card (title, blurb, givers/quests or features, map) static beneath it.
+    VP8 spends almost nothing on the unchanging card, so the budget goes to the scene; the paused first frame
+    is Discord's thumbnail, so the whole card shows before play."""
+    import subprocess
+    import tempfile
+    from PIL import Image
+    from lib import scene_offline as so
+    s = load(key)
+    vid = video_path(s)
+    if not vid.exists():
+        raise ValueError(f'{key}: no scene video yet - zep world showcase render {key}')
+    cardimg = Image.open(card(key)).convert('RGB')
+    cardimg = cardimg.resize((POST_W, round(cardimg.height * POST_W / cardimg.width)), Image.LANCZOS)
+    out = OUT_DIR / f'{key}_post.webm'
+    with tempfile.TemporaryDirectory() as td:
+        subprocess.run([str(so.FFMPEG), '-loglevel', 'error', '-y', '-i', str(vid), '-c:v', 'png', '-f', 'image2',
+                        f'{td}/s%04d.png'], check=True)
+        scenes = sorted(Path(td).glob('s*.png'))
+        sw, sh = Image.open(scenes[0]).size
+        sh = round(sh * POST_W / sw)
+        H = sh + cardimg.height
+        H += H % 2                                   # yuv420p needs even sides
+        frames = []
+        for n, f in enumerate(scenes):
+            fr = Image.new('RGB', (POST_W, H), (20, 20, 20))
+            fr.paste(Image.open(f).convert('RGB').resize((POST_W, sh), Image.LANCZOS), (0, 0))
+            fr.paste(cardimg, (0, sh))
+            p = Path(td) / f'p{n:04d}.png'
+            fr.save(p)
+            frames.append(p)
+        info = so.write_webm(frames, out, fps=24, max_mb=UPLOAD_MB)
+    log(f"{out}: {info['frames']} frames {info['width']}x{info['height']}, {info['kbps']} kbit/s, "
+        f"{out.stat().st_size / 1e6:.1f} MB")
+    return out
