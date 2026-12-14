@@ -1,6 +1,6 @@
-"""Showcase posts (ACF-247): ONE WebM per new quest hub or place - the scene fly-by playing in the top section,
-the card (title, blurb, givers/quests or features, zone map with the spot) static beneath it - posted with a
-short text embed.
+"""Showcase posts (ACF-247) for a new quest hub or place: a static card PNG (title, blurb, givers/quests or
+features, zone map with the spot) as the embed image, plus the scene fly-by WebM as a second attachment.
+post_video (scene + card in one WebM) was tried and posted once (2026-12-14); Justin prefers them split.
 
 One JSON spec per showcase in cli/data/showcases/<key>.json - the template every future hub or
 place reuses. The video is `zep model scene` (lib.scene_offline, offline, no restart); the card is
@@ -130,24 +130,24 @@ def render(key: str, log=print, **override) -> Path:
 
 
 UPLOAD_MB = 9.5        # Discord bot uploads: 10 MB a message
-VIDEO_MB = 9.5         # the scene render; post_video re-encodes it with the card under UPLOAD_MB
+VIDEO_MB = 6.0         # the scene render; the card PNG (~2.5-3 MB) shares the message
 
 
 def payload(key: str) -> tuple[dict, Path, list[Path]]:
-    """(Discord message, the one-file post WebM, []): post_video holds the scene AND the card, so the message
-    is that video plus a text embed (title, where/side/levels, footer 'Showcase <key>' = WoWChat's guard).
-    Rebuilt when the spec, the scene video or this code is newer."""
+    """(Discord message, card PNG, [scene WebM]): the static card is the embed image (title, footer
+    'Showcase <key>' = WoWChat's guard); the scene video rides as a second attachment and plays inline - Discord
+    shows no video inside an embed. Card rebuilt when the spec or this code is newer; both fit UPLOAD_MB."""
     s = load(key)
     vid = video_path(s)
     if not vid.exists():
         raise ValueError(f'{key}: no video yet - zep world showcase render {key}')
-    post = OUT_DIR / f'{key}_post.webm'
-    newest = max(Path(__file__).stat().st_mtime, spec_path(key).stat().st_mtime, vid.stat().st_mtime)
-    if not post.exists() or post.stat().st_mtime < newest:
-        post_video(key, log=lambda m: None)
-    mb = post.stat().st_size / 1e6
+    png = OUT_DIR / f'{key}_card.png'
+    if not png.exists() or png.stat().st_mtime < max(Path(__file__).stat().st_mtime, spec_path(key).stat().st_mtime):
+        card(key)
+    mb = (png.stat().st_size + vid.stat().st_size) / 1e6
     if mb > UPLOAD_MB:
-        raise ValueError(f'{key}: {post.name} is {mb:.1f} MB, over the {UPLOAD_MB} MB Discord budget')
+        raise ValueError(f'{key}: card + video = {mb:.1f} MB, over the {UPLOAD_MB} MB Discord budget '
+                         f'(zep world showcase render {key} renders to {VIDEO_MB} MB)')
     zone = s.get('zone') or ''
     if s['type'] == 'hub':
         heading = f'**New quest hub in {zone}**' if zone else '**New quest hub**'
@@ -161,15 +161,16 @@ def payload(key: str) -> tuple[dict, Path, list[Path]]:
         lo, hi = min(q['min'] or q['level'] for q in qs), max(q['level'] for q in qs)
         meta.append(f'levels {lo}-{hi}' if lo != hi else f'level {hi}')
     embed = {'title': s['name'], 'description': ' · '.join(x for x in meta if x),
-             'color': COLOUR.get(s.get('side', ''), 0xFFD100), 'footer': {'text': f"Showcase {s['key']}"}}
-    return {'content': heading, 'embeds': [embed]}, post, []
+             'color': COLOUR.get(s.get('side', ''), 0xFFD100), 'image': {'url': f'attachment://{png.name}'},
+             'footer': {'text': f"Showcase {s['key']}"}}
+    return {'content': heading, 'embeds': [embed]}, png, [vid]
 
 
 def text_preview(key: str) -> str:
     p, png, extra = payload(key)
     e = p['embeds'][0]
-    return '\n'.join([p['content'], f'[video: {png.name}, {png.stat().st_size / 1e6:.1f} MB - scene + card]',
-                      f"| {e['title']}", f"| {e['description']}",
+    return '\n'.join([p['content'], f"| {e['title']}", f"| {e['description']}",
+                      f'| [card: {png.name}, {png.stat().st_size / 1e6:.1f} MB]',
                       f"| -- {e['footer']['text']}"] + [f'[video: {v.name}, {v.stat().st_size / 1e6:.1f} MB]' for v in extra])
 
 
