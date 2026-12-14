@@ -118,9 +118,16 @@ def rare_item(zone_name: str, key: str) -> dict:
 
 
 def showcase_item(key: str) -> dict:
+    """Card PNG as the embed image + the WebM as `files` (WoWChat attaches each after the image)."""
     from lib import showcase as sc
-    payload, vid = sc.payload(key)
-    return _item('showcase', key, payload, vid)
+    payload, png, extra = sc.payload(key)
+    it = _item('showcase', key, payload, png)
+    it['files'] = []
+    for n, f in enumerate(extra):
+        name = f"{it['id']}-{n + 1}{f.suffix.lower()}"
+        shutil.copyfile(f, QUEUE_DIR / name)
+        it['files'].append(name)
+    return it
 
 
 def add(items: list[dict], refresh=False) -> list[dict]:
@@ -161,7 +168,8 @@ def drop(iid: str):
     if not it:
         raise ValueError(f'{iid} is not waiting in the queue')
     q['items'].remove(it)
-    (QUEUE_DIR / it['image']).unlink(missing_ok=True)
+    for n in [it['image']] + it.get('files', []):
+        (QUEUE_DIR / n).unlink(missing_ok=True)
     save(q)
 
 
@@ -247,10 +255,15 @@ def post_now(item: dict | str, channel=None, log=print) -> dict:
     if not bot:
         raise RuntimeError(f'no bot token: {qr.BOT_TOKEN_FILE}')
     payload = {'content': it['content'], 'embeds': [it['embed']]}
-    with (QUEUE_DIR / it['image']).open('rb') as fh:
-        resp = requests.post(f"{qr.DISCORD_API}/channels/{bot[1]}/messages", timeout=30,
+    names = [it['image']] + it.get('files', [])
+    handles = [(QUEUE_DIR / n).open('rb') for n in names]
+    try:
+        resp = requests.post(f"{qr.DISCORD_API}/channels/{bot[1]}/messages", timeout=60,
                              headers={'Authorization': f'Bot {bot[0]}'}, data={'payload_json': json.dumps(payload)},
-                             files={'files[0]': (it['image'], fh, _mime(it['image']))})
+                             files={f'files[{k}]': (n, fh, _mime(n)) for k, (n, fh) in enumerate(zip(names, handles))})
+    finally:
+        for fh in handles:
+            fh.close()
     if resp.status_code >= 300:
         raise RuntimeError(f"{iid}: Discord answered {resp.status_code} {resp.text[:200]}")
     now = _now()

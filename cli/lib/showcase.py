@@ -119,59 +119,212 @@ def render(key: str, log=print, **override) -> Path:
     out = video_path(s)
     rep = so.render(int(c['map']), tuple(c['at']), out, facing=c['facing'], distance=c['distance'],
                     pitch_deg=c['pitch'], turn_deg=c['turn'], slide=c['slide'], seconds=c['seconds'], fps=24,
-                    bounce=False, light_time=c['time'], width=c['width'], height=c['height'], log=log)
+                    bounce=False, light_time=c['time'], width=c['width'], height=c['height'], max_mb=VIDEO_MB,
+                    log=log)
     ld = rep['load']
     log(f"{out}: {ld['frames']} frames, loaded {ld['load_s']:.0f} s, drawn {ld['render_s']:.0f} s, "
         f"{out.stat().st_size / 1e6:.1f} MB")
     return out
 
 
-def payload(key: str) -> tuple[dict, Path]:
-    """Discord message for the showcase: heading + embed (text) + the WebM as an attachment.
-    The video is NOT referenced from the embed (Discord shows no video in an embed image); unreferenced, it plays
-    inline above the card."""
+UPLOAD_MB = 9.5        # Discord bot uploads: 10 MB a message; card PNG + video share it
+VIDEO_MB = 5.5
+
+
+def payload(key: str) -> tuple[dict, Path, list[Path]]:
+    """(Discord message, card PNG, [video]): the card is the embed image (title, footer); the WebM rides along
+    as a second attachment - Discord shows no video inside an embed, so it plays inline in the same message."""
     s = load(key)
     vid = video_path(s)
     if not vid.exists():
         raise ValueError(f'{key}: no video yet - zep world showcase render {key}')
+    png = OUT_DIR / f'{key}_card.png'
+    if not png.exists() or png.stat().st_mtime < max(vid.stat().st_mtime, spec_path(key).stat().st_mtime):
+        card(key)
+    mb = (png.stat().st_size + vid.stat().st_size) / 1e6
+    if mb > UPLOAD_MB:
+        raise ValueError(f'{key}: card + video = {mb:.1f} MB, over the {UPLOAD_MB} MB Discord budget '
+                         f'(re-render the video: zep world showcase render {key})')
     zone = s.get('zone') or ''
-    where = ', '.join(x for x in (s.get('where'), zone) if x)
     if s['type'] == 'hub':
         heading = f'**New quest hub in {zone}**' if zone else '**New quest hub**'
     else:
         heading = f'**Now open in {zone}: {s["name"]}**' if zone else f'**Now open: {s["name"]}**'
     qs = quests(s)
-    meta = [where] if where else []
+    meta = [', '.join(x for x in (s.get('where'), zone) if x)]
     if s.get('side'):
         meta.append(s['side'])
     if qs:
         lo, hi = min(q['min'] or q['level'] for q in qs), max(q['level'] for q in qs)
         meta.append(f'levels {lo}-{hi}' if lo != hi else f'level {hi}')
-    desc = ' · '.join(meta)
-    if s.get('blurb'):
-        desc = f"{desc}\n\n{s['blurb']}" if desc else s['blurb']
-    fields = []
-    g = givers(s)
-    if g:
-        fields.append({'name': 'Quest givers' if len(g) > 1 else 'Quest giver', 'value': '\n'.join(g), 'inline': True})
-    if qs:
-        fields.append({'name': f'Quests ({len(qs)})', 'inline': True,
-                       'value': '\n'.join(f"[{q['level']}] {q['title']}" for q in qs)[:1024]})
-    if s.get('features'):
-        fields.append({'name': "What's there", 'value': '\n'.join(f'• {f}' for f in s['features'])[:1024],
-                       'inline': False})
-    embed = {'title': s['name'], 'description': desc[:4096], 'color': COLOUR.get(s.get('side', ''), 0xFFD100),
-             'fields': fields, 'footer': {'text': f"Showcase {s['key']}"}}
-    return {'content': heading, 'embeds': [embed]}, vid
+    embed = {'title': s['name'], 'description': ' · '.join(x for x in meta if x),
+             'color': COLOUR.get(s.get('side', ''), 0xFFD100), 'image': {'url': f'attachment://{png.name}'},
+             'footer': {'text': f"Showcase {s['key']}"}}
+    return {'content': heading, 'embeds': [embed]}, png, [vid]
 
 
 def text_preview(key: str) -> str:
-    """The card as plain text, roughly as Discord lays it out."""
-    p, vid = payload(key)
+    p, png, extra = payload(key)
     e = p['embeds'][0]
-    lines = [p['content'], f'[video: {vid.name}, {vid.stat().st_size / 1e6:.1f} MB]', f"| {e['title']}"]
-    lines += [f'| {ln}' for ln in e['description'].splitlines()]
-    for f in e['fields']:
-        lines += ['|', f"| {f['name']}"] + [f'|   {ln}' for ln in f['value'].splitlines()]
-    lines.append(f"| -- {e['footer']['text']}")
-    return '\n'.join(lines)
+    return '\n'.join([p['content'], f"| {e['title']}", f"| {e['description']}", f'| [card: {png}]',
+                      f"| -- {e['footer']['text']}"] + [f'[video: {v.name}, {v.stat().st_size / 1e6:.1f} MB]' for v in extra])
+
+
+# --------------------------------------------------------------------------- card (PNG)
+SIDE_RGB = {'Alliance': (60, 140, 255), 'Horde': (230, 50, 40), '': (255, 209, 0)}
+
+
+def hero_frame(s: dict) -> 'Image':
+    """The video's middle frame (the shot framed on camera.at), decoded with Playwright's ffmpeg."""
+    import subprocess
+    import tempfile
+    from PIL import Image
+    from lib import scene_offline as so
+    vid = video_path(s)
+    with tempfile.TemporaryDirectory() as td:
+        n = int(s['camera']['seconds'] * 24)
+        subprocess.run([str(so.FFMPEG), '-loglevel', 'error', '-y', '-i', str(vid), '-c:v', 'png', '-f', 'image2',
+                        f'{td}/f%03d.png'], check=True)
+        frames = sorted(Path(td).glob('f*.png'))
+        return Image.open(frames[min(len(frames) - 1, n // 2)]).convert('RGB')
+
+
+def _wma(s: dict, qs: list[dict]):
+    """quest_render.map_data for the showcase: the zone's world map, every listed quest's POI areas and
+    givers. None without map art."""
+    from lib import quest_render as qr
+    m = None
+    for q in qs:
+        d = qr.map_data(q['id'], qr._dicts(f"SELECT QuestSortID FROM quest_template WHERE ID = {q['id']}")[0])
+        if d is None:
+            continue
+        if m is None:
+            m = d
+        elif d['dir'] == m['dir']:
+            m['polys'] += d['polys']
+            m['spots'] += [sp for sp in d['spots'] if sp not in m['spots']]
+    if m is None and s.get('zone'):
+        r = qr._dbc(f"SELECT w.id FROM worldmaparea w JOIN areatable a ON a.id = w.area_id "
+                    f"WHERE a.name_enus = '{s['zone'].replace(chr(39), chr(39) * 2)}' LIMIT 1")
+        if r:
+            a = qr._dbc(f"SELECT * FROM worldmaparea WHERE id = {int(r[0]['id'])}")[0]
+            ov = qr._dbc(f"SELECT texture_name, texture_width, texture_height, offset_x, offset_y FROM worldmapoverlay "
+                         f"WHERE map_area_id = {int(r[0]['id'])}")
+            m = dict(dir=a['area_name'], left=float(a['loc_left']), right=float(a['loc_right']), top=float(a['loc_top']),
+                     bottom=float(a['loc_bottom']), overlays=ov, polys=[], spots=[])
+    return m
+
+
+def _map_panel(s: dict, qs: list[dict], width: int):
+    """World map with the hub/place marked in its side's colour, plus a legend."""
+    from PIL import Image, ImageDraw, ImageFont
+    from lib import quest_render as qr
+    m = _wma(s, qs)
+    if m is None:
+        return None
+    m['spots'], m['polys'] = [], []                             # the card marks the hub only, no quest areas
+    img = qr.draw_map(m)
+    if img is None:
+        return None
+    S, W, H = qr.SCALE, img.width, img.height
+    col = SIDE_RGB.get(s.get('side', ''), qr.GOLD)
+    x0, y0 = s['camera']['at'][:2]
+    hx = (m['left'] - y0) / (m['left'] - m['right']) * W
+    hy = (m['top'] - x0) / (m['top'] - m['bottom']) * H
+    d = ImageDraw.Draw(img)
+    d.ellipse([hx - 22, hy - 22, hx + 22, hy + 22], outline=(0, 0, 0, 255), width=9)
+    d.ellipse([hx - 22, hy - 22, hx + 22, hy + 22], outline=col + (255,), width=5)
+    d.ellipse([hx - 7, hy - 7, hx + 7, hy + 7], fill=col + (255,), outline=(0, 0, 0, 255), width=2)
+    out = Image.new('RGB', (width, H), qr.PANEL)
+    out.paste(img.convert('RGB'), (0, 0))
+    d = ImageDraw.Draw(out)
+    fh, fb, fs = (ImageFont.truetype(str(qr.FONT), n * S) for n in (15, 11, 9))
+    lx, y, LW = W + 16 * S, 14 * S, width - W - 28 * S
+    d.text((lx, y), 'Where', font=fh, fill=qr.GOLD)
+    y += 28 * S
+    d.ellipse([lx, y + 2 * S, lx + 16 * S, y + 18 * S], outline=col, width=3 * S)
+    for line in qr._wrap(d, s['name'], fb, LW - 26 * S):
+        d.text((lx + 24 * S, y), line, font=fb, fill=qr.TEXT)
+        y += 18 * S
+    for line in qr._wrap(d, ', '.join(x for x in (s.get('where'), s.get('zone')) if x), fs, LW - 26 * S):
+        d.text((lx + 24 * S, y), line, font=fs, fill=qr.GREY)
+        y += 15 * S
+    return out
+
+
+def card(key: str) -> Path:
+    """The showcase card PNG (OUT_DIR/<key>_card.png), in the quest/rare card style: the video's hero frame,
+    title, where/side/levels, blurb, quest givers + quest list or features, and the zone map with the spot marked
+    (no quest areas, no quest panels: the card ends at the map)."""
+    from PIL import Image, ImageDraw, ImageFont
+    from lib import quest_render as qr
+    s = load(key)
+    S = qr.SCALE
+    W = 380 * S * 2 + 16 * S
+    pad = 16 * S
+    font = lambda n: ImageFont.truetype(str(qr.FONT), n * S)  # noqa: E731
+    qs = quests(s)
+    hero = hero_frame(s)
+    hero = hero.resize((W, round(hero.height * W / hero.width)), Image.LANCZOS)
+
+    head = Image.new('RGB', (W, 2000 * S), qr.PANEL)
+    d = ImageDraw.Draw(head)
+    col = SIDE_RGB.get(s.get('side', ''), qr.GOLD)
+    y = pad
+    kind = 'New quest hub' if s['type'] == 'hub' else 'Now open'
+    d.text((pad, y), kind.upper(), font=font(10), fill=col)
+    y += 20 * S
+    d.text((pad, y), s['name'], font=font(24), fill=qr.GOLD)
+    y += 36 * S
+    meta = [', '.join(x for x in (s.get('where'), s.get('zone')) if x)]
+    if s.get('side'):
+        meta.append(s['side'])
+    if qs:
+        lo, hi = min(q['min'] or q['level'] for q in qs), max(q['level'] for q in qs)
+        meta.append(f'Levels {lo}-{hi}' if lo != hi else f'Level {hi}')
+    d.text((pad, y), '  -  '.join(x for x in meta if x), font=font(12), fill=qr.TEXT)
+    y += 26 * S
+    for line in qr._wrap(d, s.get('blurb', ''), font(12), W - 2 * pad):
+        d.text((pad, y), line, font=font(12), fill=qr.GREY)
+        y += 19 * S
+    cols = []
+    g = givers(s)
+    if g:
+        cols.append(('Quest givers' if len(g) > 1 else 'Quest giver', g))
+    if qs:
+        cols.append((f'Quests ({len(qs)})', [f"[{q['level']}]  {q['title']}" for q in qs]))
+    if s.get('features'):
+        cols = cols + [("What's there", s['features'])]
+    if cols:
+        y += 14 * S
+        cw = (W - 2 * pad) // len(cols) if len(cols) < 3 else (W - 2 * pad) // 2
+        ys = []
+        for n, (title, lines) in enumerate(cols):
+            x = pad + (n % 2) * cw if len(cols) >= 3 else pad + n * cw
+            yy = y if n < 2 else max(ys) + 14 * S
+            d.text((x, yy), title, font=font(15), fill=qr.GOLD)
+            yy += 26 * S
+            for ln in lines:
+                for k, w in enumerate(qr._wrap(d, ln, font(12), (cw if len(cols) > 1 and title != "What's there" or len(cols) < 3 else W - 2 * pad) - 24 * S)):
+                    if k == 0 and title == "What's there":
+                        d.ellipse([x + 2 * S, yy + 6 * S, x + 8 * S, yy + 12 * S], fill=col)
+                    d.text((x + (16 * S if title == "What's there" else 0), yy), w, font=font(12), fill=qr.TEXT)
+                    yy += 20 * S
+            ys.append(yy)
+        y = max(ys)
+    head = head.crop((0, 0, W, y + pad))
+
+    parts = [hero, head]
+    mp = _map_panel(s, qs, W)
+    if mp is not None:
+        parts.append(mp)
+    gap = 12 * S
+    out = Image.new('RGB', (W, sum(p.height for p in parts) + gap * (len(parts) - 2)), qr.BOX)
+    y = 0
+    for n, p in enumerate(parts):
+        out.paste(p, (0, y))
+        y += p.height + (gap if n >= 1 else 0)
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    f = OUT_DIR / f'{key}_card.png'
+    out.save(f)
+    return f

@@ -1,8 +1,9 @@
 From 15ef2978cee6e9a754cfb85c685acd2460a3b831 Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Sun, 13 Dec 2026 04:09:35 +0000
-Subject: [PATCH] Zeppelin: names override, link regex fix, daily post queue,
- message-content switch, GM/test achievements skipped, Dockerfile (ACF-246)
+Subject: [PATCH 1/2] Zeppelin: names override, link regex fix, daily post
+ queue, message-content switch, GM/test achievements skipped, Dockerfile
+ (ACF-246)
 
 - discord.achievement_names: URL or file of id,name rows overriding the
   bundled achievements.csv, loaded and logged at start-up; falls back to the
@@ -615,6 +616,72 @@ index 779bd5d..6cd8582 100644
 +      if (names.isEmpty) Left("no id,name rows") else Right(names))
 +  }
  }
+-- 
+2.34.1
+
+
+From 082a5783321b836734c20d346d14b613a511a77c Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Mon, 14 Dec 2026 08:11:50 +0000
+Subject: [PATCH 2/2] Zeppelin: post queue items may carry extra attachments
+ (files), e.g. a showcase video (ACF-247)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJTppSWBy6rcgxbyT2j
+---
+ src/main/scala/wowchat/discord/PostQueue.scala | 18 +++++++++++-------
+ 1 file changed, 11 insertions(+), 7 deletions(-)
+
+diff --git a/src/main/scala/wowchat/discord/PostQueue.scala b/src/main/scala/wowchat/discord/PostQueue.scala
+index 3fc86ce..7c7c6c3 100644
+--- a/src/main/scala/wowchat/discord/PostQueue.scala
++++ b/src/main/scala/wowchat/discord/PostQueue.scala
+@@ -20,7 +20,9 @@ import scala.util.Try
+   * queue.json (version 1), published by `zep post queue`:
+   *   {"version":1, "channel_id":"<id>", "tz":"Australia/Perth", "post_time":"08:00",
+   *    "items":[{"id":"rare-9440000", "date":"2026-12-15", "footer":"Rare 9440000",
+-  *              "content":"...", "embed":{Discord embed JSON}, "image":"rare-9440000.png"}]}
++  *              "content":"...", "embed":{Discord embed JSON}, "image":"rare-9440000.png",
++  *              "files":["showcase-x-1.webm"]}]}     (files: optional extra attachments, after the image;
++  *                                                    a showcase's video - Discord plays it inline)
+   *
+   * No local state: the channel is the record. An item counts as posted when one of the
+   * channel's last 50 messages from this bot has an embed whose footer text equals the
+@@ -30,7 +32,7 @@ import scala.util.Try
+ object PostQueue extends StrictLogging {
+ 
+   case class Item(id: String, date: String, footer: String, content: String,
+-                  embed: DataObject, image: Option[String])
++                  embed: DataObject, image: Option[String], files: Seq[String] = Nil)
+ 
+   val TickMinutes = 5
+   val HistoryDepth = 50
+@@ -100,7 +102,9 @@ object PostQueue extends StrictLogging {
+       val embedFooter = embed.optObject("footer").map[String](f => f.getString("text", "")).orElse("")
+       if (embedFooter != footer) Left(s"item $id embed footer '$embedFooter' differs from footer '$footer'")
+       else Right(Item(id, o.getString("date", ""), footer, content, embed,
+-        Option(o.getString("image", null)).filter(_.nonEmpty)))
++        Option(o.getString("image", null)).filter(_.nonEmpty),
++        o.optArray("files").map[Seq[String]](a => (0 until a.length).map(a.getString(_)).filter(_.nonEmpty))
++          .orElse(Nil)))
+     }
+   }
+ 
+@@ -125,10 +129,10 @@ object PostQueue extends StrictLogging {
+         if (posted) return
+         val embed = EmbedBuilder.fromData(item.embed).build
+         var action = channel.sendMessage(item.content).setEmbeds(embed)
+-        item.image.foreach(image => {
+-          val imageUrl = new URL(new URL(url), image)
+-          val name = image.substring(image.lastIndexOf('/') + 1)
+-          action = action.addFiles(FileUpload.fromData(download(imageUrl.toString, 24 << 20), name))
++        (item.image.toSeq ++ item.files).foreach(file => {
++          val fileUrl = new URL(new URL(url), file)
++          val name = file.substring(file.lastIndexOf('/') + 1)
++          action = action.addFiles(FileUpload.fromData(download(fileUrl.toString, 24 << 20), name))
+         })
+         action.complete
+         logger.info(s"Post queue: posted ${item.id} (${item.date}) to channel $channelId")
 -- 
 2.34.1
 
