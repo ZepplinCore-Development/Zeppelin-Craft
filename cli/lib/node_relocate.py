@@ -75,7 +75,7 @@ def mesh_probe(spots):
     out = []
     for ln in res.stdout.strip().split('\n'):
         p = ln.split()
-        if 10 < len(p) < 15:
+        if 10 < len(p) < 15 and float(p[5]) >= 0:     # a no-poly line is 11 columns with dist -1 by design
             raise RuntimeError(f"{MMAP} predates the raw* columns (2026-12-14): rebuild it with "
                                f"{MMAP.parent / 'build.sh'}")
         if len(p) < 15 or float(p[5]) < 0:

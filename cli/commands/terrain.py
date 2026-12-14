@@ -1194,7 +1194,9 @@ def _node_sql_owners(guids, skip):
 @click.option('--issue', '-i', default=None, help='Write the SQL as zz_[ISSUE]_NAME.sql (e.g. I-485); else dry run')
 @click.option('--name', 'sql_name', default='nodes_out_of_doodads', show_default=True, help='SQL file name part')
 @click.option('--json', 'json_out', type=click.Path(dir_okay=False), default=None, help='Also write the picks as JSON')
-def terrain_nodes_fix(map_id, guids, entry, kind, near, issue, sql_name, json_out):
+@click.option('--max-climb', type=float, default=10.0, show_default=True,
+              help='Hold (list, do not write) picks whose z changes more than this; FLOAT drops are exempt')
+def terrain_nodes_fix(map_id, guids, entry, kind, near, issue, sql_name, json_out, max_climb):
     """Move hidden, floating or unreachable herb / ore nodes to the nearest clear spot (I-485).
 
     Runs the `nodes` detector over the filtered spawns and moves every BURIED, FLOAT and UNREACH
@@ -1210,6 +1212,11 @@ def terrain_nodes_fix(map_id, guids, entry, kind, near, issue, sql_name, json_ou
       poly under it, and no detector hit there in any class.
     Nodes with no spot retry at slope 42 / dz 4, then out to 20 yd at dz 6. Pool siblings
     stacked on one spot move together. z keeps the old height above ground.
+    The spot straight above a deep burial passes every rule, so a pick whose z changes more than
+    --max-climb (default 10 yd) is HELD: listed, not written (Uldaman veins 59 yd inside rock would
+    land on the mountain top). FLOAT nodes may drop any distance onto the ground below.
+    A '-- keep: <guid> <guid> (why)' line in the target SQL file pins those guids: a pick that
+    looked worse in F-219 than the original stays out on every rerun.
 
     \b
     The SQL holds one UPDATE per guid (position only). An existing file of the same name is
@@ -1228,10 +1235,19 @@ def terrain_nodes_fix(map_id, guids, entry, kind, near, issue, sql_name, json_ou
 
     rows, maps, det = _node_rows(map_id, None, entry, kind, near)
     hits = _node_scan(rows, det, maps)
+    keep = set()
+    if issue:
+        from lib.task_ids import file_tag
+        kp = _NODE_SQL_ZPAK / f"zz_[{file_tag(issue)}]_{sql_name}.sql"
+        for line in kp.read_text().splitlines() if kp.exists() else []:
+            if line.startswith('-- keep:'):
+                keep |= {int(g) for g in re.match(r'-- keep:([\d\s]*)', line).group(1).split()}
     move = {}
     for h in hits:
-        if should_move(h):
+        if should_move(h) and h['guid'] not in keep:
             move.setdefault(h['guid'], h)
+    if keep:
+        click.echo(f"  {len(keep)} guid(s) on the file's '-- keep:' line left where they are", err=True)
     if guids:
         extra, _, _ = _node_rows(None, guids, None, 'both', None)
         for r in extra:
@@ -1265,11 +1281,18 @@ def terrain_nodes_fix(map_id, guids, entry, kind, near, issue, sql_name, json_ou
                 picks.append({**h, 'new': None})
                 continue
             c, tier = res
+            dz = c[2] - h['z']
+            held = abs(dz) > max_climb and not (h['class'] == 'FLOAT' and dz < 0)
             click.echo(f"{h['guid']:<8} {h['name'][:22]:<22} {h['map']:>4} {why:<9} {c[3]:>5.1f}y {tier:>4}  "
-                       f"{c[0]:.2f} {c[1]:.2f} {c[2]:.2f}")
+                       f"{c[0]:.2f} {c[1]:.2f} {c[2]:.2f}" + (f"  HELD dz {dz:+.1f}" if held else ''))
+            if held:
+                picks.append({**h, 'new': None, 'held': [round(v, 4) for v in c[:3]], 'dz': dz})
+                continue
             picks.append({**h, 'new': [round(v, 4) for v in c[:3]], 'moved': c[3], 'tier': tier})
     placed = [p for p in picks if p['new']]
-    click.echo(f"\n{len(placed)}/{len(picks)} placed")
+    held = [p for p in picks if p.get('held')]
+    click.echo(f"\n{len(placed)}/{len(picks)} placed" + (f", {len(held)} held (z change > {max_climb} yd: a deep "
+               "burial is usually missing cave content or a mountain-top landing; review by hand)" if held else ''))
     if json_out:
         Path(json_out).write_text(json.dumps(picks, indent=1, default=str))
         click.echo(f"wrote {json_out}")
@@ -1292,12 +1315,15 @@ def terrain_nodes_fix(map_id, guids, entry, kind, near, issue, sql_name, json_ou
     for g, (cm, _) in blocks.items():
         mm = re.search(r'\(map (\d+)\)', cm)
         mapof[g] = int(mm.group(1)) if mm else 0
+    keeps = [ln for ln in (path.read_text().splitlines() if path.exists() else []) if ln.startswith('-- keep:')]
     out = [f"-- {issue}: herb / ore nodes moved out of the ground, doodad models and mid-air, back within reach",
            "-- (zep world terrain nodes-fix: BURIED / FLOAT / UNREACH, herb INSIDE at any depth, ore INSIDE >= 1 yd,",
            "--  plus guids seen hidden in game).",
            "-- New spot = nearest client ground clear of every doodad mesh, bush leaf card and rock ledge overhead,",
            "-- on the navmesh, no water / WMO / gameobject within 2.5 yd, no detector hit (cli/lib/node_relocate.py).",
-           "-- Position only; rotation and pool membership unchanged. Generated - rerun nodes-fix, do not hand-edit.",
+           "-- Position only; rotation and pool membership unchanged. Generated - rerun nodes-fix, do not hand-edit",
+           "-- (except '-- keep: <guid> ... (why)' lines: nodes-fix never moves those guids).",
+           *keeps,
            ""]
     for g in sorted(blocks, key=lambda g: (mapof[g], g)):
         cm, up = blocks[g]
