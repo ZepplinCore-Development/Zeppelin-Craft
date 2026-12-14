@@ -224,6 +224,33 @@ class AdtFile:
         nw = world_from_adt(adt_pos)
         return ((ow[0], ow[1]), (nw[0], nw[1]))
 
+    def delete_doodad(self, index: int) -> int:
+        """Remove one MDDF entry and re-index every chunk's MCRF doodad list.
+
+        MCRF stores MDDF *indices*, so every reference above the removed entry
+        shifts down by one; references to the entry itself are dropped. The
+        model name stays in MMDX/MMID (harmless: unused names are never loaded).
+        Returns the number of MCRF references dropped.
+        """
+        mddf = self.first('MDDF')
+        del mddf[index * 36:(index + 1) * 36]
+        dropped = 0
+        for payload in self.mcnks():
+            n_doodad = struct.unpack_from('<I', payload, 0x10)[0]
+            ofs_refs = struct.unpack_from('<I', payload, 0x20)[0]
+            if ofs_refs == 0 or n_doodad == 0:
+                continue
+            data_at = ofs_refs - 8 + 8
+            refs = [struct.unpack_from('<I', payload, data_at + i * 4)[0] for i in range(n_doodad)]
+            if index in refs:
+                self._drop_doodad_ref(payload, index)
+                dropped += 1
+                refs.remove(index)
+            for i, r in enumerate(refs):
+                if r > index:
+                    struct.pack_into('<I', payload, data_at + i * 4, r - 1)
+        return dropped
+
     def retarget_doodad_refs(self, index: int, old_xy, new_xy, radius: float) -> Dict:
         """Move a doodad's MCRF references from the cells it left to the ones it entered."""
         stats = {'refs_added': 0, 'refs_removed': 0}
@@ -677,6 +704,17 @@ def apply_recipe(adt_path: Path, entry: Dict, *, strict: bool = True) -> Tuple[b
 
     stats = adt.add_refs(wmo_boxes, doodad_points)
     stats['doodads_moved'] = moved
+
+    # delete_doodad: [{uid, note}] removes a placed doodad (ACI-515). A doodad that crosses a tile
+    # edge is stored in each tile under the same uid, so list it in every tile's entry.
+    deleted = 0
+    for dl in entry.get('delete_doodad', []):
+        idx = adt.find_doodad(dl['uid'])
+        if idx is None:
+            raise ValueError(f"no doodad with uid {dl['uid']} in {adt_path.name}")
+        adt.delete_doodad(idx)
+        deleted += 1
+    stats['doodads_deleted'] = deleted
 
     # doodad_refs: list an existing doodad in more chunks' MCRF. The client only collides with
     # doodads its chunk lists (CMapChunk::CreateRefs), so a doodad listed only near its origin has

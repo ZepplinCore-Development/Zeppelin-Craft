@@ -525,14 +525,25 @@ def skin_check_cmd(ctx, races, sexes, colours, faces, baked):
 @click.option('--dry-run', '-n', is_flag=True, help='Report what would change, write nothing')
 @click.option('--force', is_flag=True,
               help='Apply even if the tile no longer matches base_sha256')
+@click.option('--tile', '-t', 'tiles', multiple=True,
+              help='Only apply entries whose path contains this (repeatable), e.g. KALIMDOR_33_41')
 @click.pass_context
-def build_adt_place(ctx, recipe_path, dry_run, force):
+def build_adt_place(ctx, recipe_path, dry_run, force, tiles):
     """Apply WMO/doodad placements to ADT tiles from a tracked recipe (F-011B).
 
     ADT binaries are gitignored, so a Noggit edit leaves nothing reviewable.
     This replays placements from JSON and records the resulting sha256, the
     same provenance model as model_transforms.json (F-203). A recipe's `wdt`
     section sets or clears WDT MPHD flags the same way (I-119).
+
+    \b
+    Per-tile steps: wmo, doodad (add), move_doodad, delete_doodad [{uid, note}] (ACI-515),
+    doodad_refs, terrain_raise, terrain_clear_wmo, no_effect_doodads.
+    Traps: an entry is pinned to the tile's base_sha256, so a new edit to a tile that an
+    entry already changed goes in a new entry/recipe whose base is the tile as it is now.
+    A doodad crossing a tile edge is stored in each tile under one uid: delete it in every tile.
+    An entry whose tile a later recipe changed (e.g. adt_refs.json) fails its base check on a
+    re-run; use --tile to apply only the new entries.
     """
     from lib.adt_placement import apply_recipe, apply_wdt_recipe, load_recipe, sha256
 
@@ -543,6 +554,8 @@ def build_adt_place(ctx, recipe_path, dry_run, force):
 
     changed = False
     for rel, entry in recipe.get('wdt', {}).items():
+        if tiles and not any(t.upper() in rel.upper() for t in tiles):
+            continue
         wdt = target / rel
         if not wdt.exists():
             raise click.ClickException(f'WDT not found: {wdt}')
@@ -565,6 +578,8 @@ def build_adt_place(ctx, recipe_path, dry_run, force):
             changed = True
 
     for rel, entry in recipe.get('placements', {}).items():
+        if tiles and not any(t.upper() in rel.upper() for t in tiles):
+            continue
         adt = target / rel
         if not adt.exists():
             raise click.ClickException(f'tile not found: {adt}')
@@ -578,6 +593,7 @@ def build_adt_place(ctx, recipe_path, dry_run, force):
             continue
 
         click.echo(f'  {rel}: +{stats["wmos_added"]} WMO, +{stats["doodads_added"]} doodad, '
+                   f'{stats.get("doodads_moved", 0)} moved, {stats.get("doodads_deleted", 0)} deleted, '
                    f'{stats["chunks_touched"]} MCNK updated, {stats.get("doodad_refs_added", 0)} doodad refs added, '
                    f'{stats["size_delta"]:+d} bytes')
         for cl in stats.get('terrain_cleared', []):

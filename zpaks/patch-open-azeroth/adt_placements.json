@@ -1,5 +1,8 @@
 {
-  "_comment": "I-473: Open Azeroth added an excavation camp (banner stand, 2 torches, barrels, shovel, rocks, orc skull) in Wetlands at ~(-3258,-2098) and ~(-3246,-2092) 1.3-4.0 yd above the ground. The terrain there is identical to stock; OA placed these doodads (uids not in the stock tile) too high. Each is dropped to the OA ground under its pivot minus 0.1 yd (stock convention for these models: pivot 0 to -0.2 below ground). X/Y, rotation and scale unchanged. Client-only: no server re-extraction needed.",
+  "_comment": {
+    "I-473": "I-473: Open Azeroth added an excavation camp (banner stand, 2 torches, barrels, shovel, rocks, orc skull) in Wetlands at ~(-3258,-2098) and ~(-3246,-2092) 1.3-4.0 yd above the ground. The terrain there is identical to stock; OA placed these doodads (uids not in the stock tile) too high. Each is dropped to the OA ground under its pivot minus 0.1 yd (stock convention for these models: pivot 0 to -0.2 below ground). X/Y, rotation and scale unchanged. Client-only: no server re-extraction needed.",
+    "ACI-515": "Thousand Needles: OA kept a Cata flood-era canoe camp (canoe, sack, bowl, jug) and a TaurenTotem09_Floating that sat on the Cata flood water. OA has no water in this canyon, so they hung 5-48 yd above the dry ground. Deleted (user decision 2026-12-14). The totem crosses the 33_41/34_41 edge and is stored in both tiles. Entries are based on the tile after adt_refs.json (ACI-496)."
+  },
   "target_zpak": "patch-open-azeroth",
   "placements": {
     "WORLD/MAPS/AZEROTH/AZEROTH_35_38.ADT": {
@@ -175,6 +178,42 @@
         }
       ],
       "result_sha256": "8a1f63627c2eb15365c50a367f8eddf48c4615358c6e1a013d43152a4dbb83c7"
+    },
+    "WORLD/MAPS/KALIMDOR/KALIMDOR_33_41.ADT": {
+      "base_sha256": "14d6bfebf9a5549f7e16275677b4512f1d8b91f6fd4bf4b27ee2c55822469b6b",
+      "delete_doodad": [
+        {
+          "uid": 63208,
+          "note": "TAURENCANOE.M2 (-4948,-1041) +4.9 yd"
+        },
+        {
+          "uid": 63404,
+          "note": "TAURENSACK02.M2 in the canoe"
+        },
+        {
+          "uid": 63416,
+          "note": "TAURENBOWL01.M2 in the canoe"
+        },
+        {
+          "uid": 63448,
+          "note": "JUG02.M2 in the canoe"
+        },
+        {
+          "uid": 62901,
+          "note": "TAURENTOTEM09_FLOATING.M2 (-4958,-1085) +48 yd"
+        }
+      ],
+      "result_sha256": "36b9953f9170698a9b89129081bda494a741f8dbabb47aa5e538e15e3b1b1a86"
+    },
+    "WORLD/MAPS/KALIMDOR/KALIMDOR_34_41.ADT": {
+      "base_sha256": "c424f4964134e477a5ccba969b5eef358c58c95805b456b2dbdb1b9e9094a742",
+      "delete_doodad": [
+        {
+          "uid": 62901,
+          "note": "TAURENTOTEM09_FLOATING.M2, same doodad as in 33_41"
+        }
+      ],
+      "result_sha256": "61d5f2b329e27b5c3765ead6325a538e476b469ff3926430f6b4950725aa4582"
     }
   }
 }
