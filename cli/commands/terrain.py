@@ -501,12 +501,14 @@ def terrain(ctx):
               help='Limit number of results shown')
 @click.option('--entry', '-e', type=int, default=None,
               help='Only check spawns with this entry ID')
+@click.option('--guid', '-g', 'guids', type=int, multiple=True,
+              help='Only check this spawn guid (repeatable)')
 @click.option('--maps-dir', type=click.Path(exists=True), default=str(MAPS_DIR),
               help='Path to extracted maps directory')
 @click.option('--mmaps-dir', type=click.Path(exists=True), default=str(MMAPS_DIR),
               help='Path to mmaps directory')
 @click.pass_context
-def terrain_check(ctx, spawn_type, map_id, limit, entry, zone_name, maps_dir, mmaps_dir):
+def terrain_check(ctx, spawn_type, map_id, limit, entry, guids, zone_name, maps_dir, mmaps_dir):
     """Scan spawns for navmesh accessibility.
 
     Checks every spawn in a zone against the navigation mesh. Any spawn
@@ -549,6 +551,8 @@ def terrain_check(ctx, spawn_type, map_id, limit, entry, zone_name, maps_dir, mm
             where_parts.append(f"c.{map_col} = {map_id}")
         if entry is not None:
             where_parts.append(f"c.{entry_col} = {entry}")
+        if guids:
+            where_parts.append(f"c.{guid_col} IN ({','.join(str(int(g)) for g in guids)})")
         if zone_bbox:
             where_parts.append(f"c.{x_col} BETWEEN {zone_bbox['min_x']:.2f} AND {zone_bbox['max_x']:.2f}")
             where_parts.append(f"c.{y_col} BETWEEN {zone_bbox['min_y']:.2f} AND {zone_bbox['max_y']:.2f}")
@@ -675,12 +679,14 @@ def terrain_check(ctx, spawn_type, map_id, limit, entry, zone_name, maps_dir, mm
               help='Z offset above terrain (default: 0.5 for gameobjects, 0.0 for creatures)')
 @click.option('--entry', '-e', type=int, default=None,
               help='Only fix spawns with this entry ID')
+@click.option('--guid', '-g', 'guids', type=int, multiple=True,
+              help='Only fix this spawn guid (repeatable); the rest of the zone stays as it is')
 @click.option('--maps-dir', type=click.Path(exists=True), default=str(MAPS_DIR),
               help='Path to extracted maps directory')
 @click.option('--mmaps-dir', type=click.Path(exists=True), default=str(MMAPS_DIR),
               help='Path to mmaps directory')
 @click.pass_context
-def terrain_fix(ctx, spawn_type, map_id, offset, entry, zone_name, maps_dir, mmaps_dir):
+def terrain_fix(ctx, spawn_type, map_id, offset, entry, guids, zone_name, maps_dir, mmaps_dir):
     """Fix off-mesh spawns by moving them to nearest walkable navmesh point.
 
     Generates two SQL files per zone/type in open-azeroth zpak:
@@ -689,9 +695,16 @@ def terrain_fix(ctx, spawn_type, map_id, offset, entry, zone_name, maps_dir, mma
 
     Re-running automatically resets to stock first, then re-scans.
 
+    --guid limits the scan to those spawns. The zone's fix file is REWRITTEN
+    from this run's picks, so a --guid run replaces every guid a previous run
+    wrote there. Pass the whole set each time. Most OFF_MESH spawns are only a
+    few yards from the walkable mesh with Delta ~0 and are already visible;
+    pick out the real burials (Delta < -0.5, not in a cave) with `check` first.
+
     Examples:
         zep world terrain fix --zone "Un'Goro Crater"
         zep world terrain fix --type gameobject --zone Elwynn
+        zep world terrain fix -t gameobject -z "Thousand Needles" -g 215912 -g 216000
     """
     import re as _re
 
@@ -750,6 +763,8 @@ def terrain_fix(ctx, spawn_type, map_id, offset, entry, zone_name, maps_dir, mma
             where_parts.append(f"c.{map_col} = {map_id}")
         if entry is not None:
             where_parts.append(f"c.{entry_col} = {entry}")
+        if guids:
+            where_parts.append(f"c.{guid_col} IN ({','.join(str(int(g)) for g in guids)})")
         if zone_bbox:
             where_parts.append(f"c.{x_col} BETWEEN {zone_bbox['min_x']:.2f} AND {zone_bbox['max_x']:.2f}")
             where_parts.append(f"c.{y_col} BETWEEN {zone_bbox['min_y']:.2f} AND {zone_bbox['max_y']:.2f}")
