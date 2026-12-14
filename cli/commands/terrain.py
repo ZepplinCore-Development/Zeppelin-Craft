@@ -1476,3 +1476,215 @@ def terrain_refs(tiles, zpak, recipe_out, json_out):
                                  'note': m['model'].rsplit('/', 1)[-1]} for m in f['missing']]}
         rp.write_text(json.dumps(recipe, indent=2) + '\n')
         click.echo(f'recipe written: {rp} ({len(findings)} tiles)')
+
+
+def _route_map(source: str, key: int):
+    """Map id of the creature(s) that walk a route, or None."""
+    q = {'script': f"SELECT map FROM creature WHERE id = {key} LIMIT 1",
+         'smart': f"SELECT map FROM creature WHERE id = {key} LIMIT 1",
+         'path': (f"SELECT c.map FROM creature_addon a JOIN creature c ON c.guid = a.guid "
+                  f"WHERE a.path_id = {key} UNION SELECT c.map FROM creature_template_addon a "
+                  f"JOIN creature c ON c.id = a.entry WHERE a.path_id = {key} LIMIT 1")}[source]
+    rows = _tsv(run_mysql_query(q), 'route map')
+    return int(rows[0][0]) if rows else None
+
+
+def _route_walker(source: str, key: int) -> str:
+    """'name (entry)' of who walks the route, marked when it may fly or hover (then OVER is expected)."""
+    if source == 'path':
+        q = (f"SELECT t.entry, t.name, IFNULL(m.Flight, 0), IFNULL(m.Ground, 1) FROM creature_addon a "
+             f"JOIN creature c ON c.guid = a.guid JOIN creature_template t ON t.entry = c.id "
+             f"LEFT JOIN creature_template_movement m ON m.CreatureId = t.entry WHERE a.path_id = {key} "
+             f"UNION SELECT t.entry, t.name, IFNULL(m.Flight, 0), IFNULL(m.Ground, 1) FROM creature_template_addon a "
+             f"JOIN creature_template t ON t.entry = a.entry LEFT JOIN creature_template_movement m "
+             f"ON m.CreatureId = t.entry WHERE a.path_id = {key} LIMIT 1")
+    else:
+        q = (f"SELECT t.entry, t.name, IFNULL(m.Flight, 0), IFNULL(m.Ground, 1) FROM creature_template t "
+             f"LEFT JOIN creature_template_movement m ON m.CreatureId = t.entry WHERE t.entry = {key}")
+    rows = _tsv(run_mysql_query(q), 'walker')
+    if not rows:
+        return 'no walker (orphan path or SAI-started)'
+    e, name, flight, ground = rows[0]
+    tag = ' FLIES' if flight not in ('0', 'NULL') else (' HOVERS' if ground == '2' else '')
+    return f"{name} ({e}){tag}"
+
+
+def _route_points(source: str, key: int):
+    """[(id, x, y, z, extra)] in walk order.
+
+    extra = (waittime, comment) for script routes, smoothTransition (0/1) for path routes, None for smart.
+    """
+    from lib.route_ground import SOURCES
+    table, kcol, pcol, xc, yc, zc = SOURCES[source]
+    extra = {'script': ", waittime, IFNULL(point_comment, '')", 'path': ', smoothTransition'}.get(source, '')
+    rows = _tsv(run_mysql_query(f"SELECT {pcol}, {xc}, {yc}, {zc}{extra} FROM {table} "
+                                f"WHERE {kcol} = {key} ORDER BY {pcol}"), 'route')
+    ex = {'script': lambda r: (int(r[4]), r[5] if len(r) > 5 else ''),
+          'path': lambda r: int(r[4])}.get(source, lambda r: None)
+    return [(int(r[0]), float(r[1]), float(r[2]), float(r[3]), ex(r)) for r in rows]
+
+
+def _route_unpathed(source: str, pts) -> set:
+    """Destination point ids whose incoming leg is a raw spline (no pathfinding).
+
+    script_waypoint escorts: every leg (npc_escortAI -> MovebyPath, straight lines).
+    waypoint_data: legs into a smoothTransition=1 point (Catmull-Rom spline, node Z
+    snapped with UpdateAllowedPositionZ at run time); smoothTransition=0 legs are
+    pathfound (MoveSplineInit::MoveTo generatePath). SAI `waypoints`: pathfound.
+    """
+    if source == 'script':
+        return {p[0] for p in pts}
+    if source == 'path':
+        return {p[0] for p in pts if p[4]} if len(pts) > 2 else set()
+    return set()
+
+
+@terrain.command('route')
+@click.option('--source', '-s', type=click.Choice(['script', 'path', 'smart']), default='script',
+              show_default=True, help='script = script_waypoint (C++ escorts), path = waypoint_data, '
+              'smart = waypoints (SAI)')
+@click.option('--id', 'ids', type=int, multiple=True, help='Route key: escort entry / path id (repeatable)')
+@click.option('--near', type=str, default=None,
+              help='"X Y [R]": every route of every source with a point within R yd (default 150); needs --map')
+@click.option('--map', '-m', 'map_id', type=int, default=None, help='Map id (default: from the walker\'s spawn)')
+@click.option('--over', type=float, default=1.0, show_default=True, help='Flag a segment this far above the floor')
+@click.option('--under', type=float, default=0.5, show_default=True, help='Flag a segment this far under the floor')
+@click.option('--fix', 'fix_out', type=click.Path(), default=None,
+              help='Write refit SQL for the --id routes to this file (one route source per run)')
+@click.option('--lift', type=float, default=0.02, show_default=True,
+              help='Height above the floor for refit points (ground walkers: origin at the feet)')
+@click.option('--tol', type=float, default=0.25, show_default=True,
+              help='Densify until no segment strays more than this from the floor')
+@click.option('--no-densify', is_flag=True, help='Refit only the Z of existing points (keeps point ids)')
+@click.option('--all', 'show_all', is_flag=True, help='List every segment, not only flagged ones')
+@click.option('--decks', is_flag=True,
+              help='Use the navmesh as the floor where it runs >=1 yd over the heightmap (real bridges / WMO floors)')
+@click.option('--maps-dir', type=click.Path(exists=True), default=str(MAPS_DIR))
+@click.option('--mmaps-dir', type=click.Path(exists=True), default=str(MMAPS_DIR))
+def terrain_route(source, ids, near, map_id, over, under, fix_out, lift, tol, no_densify, show_all,
+                  decks, maps_dir, mmaps_dir):
+    """Check waypoint routes against the ground, segment by segment (ACI-228).
+
+    A route is ONE spline through its points: straight lines, no pathfinding,
+    no ground following. So the ground is sampled every yard BETWEEN points,
+    not just at them. A segment flagged UNDER walks through the hill (and a
+    unit below the floor reads as "in air" server-side); OVER walks on air.
+    Typical after the Open Azeroth terrain changed under stock routes.
+
+    Floor = server .map heightmap (== client .gps GroundZ). It cannot see
+    WMO decks / bridges. "decks N" = N yd where the navmesh runs >= 1 yd over
+    the heightmap: a HINT (Recast also bulges over dips and rocks). If the
+    route really crosses a bridge, rerun with --decks (floor = navmesh - 0.3).
+
+    --fix writes idempotent SQL that puts every point on the floor (+--lift)
+    and, unless --no-densify, adds ground points until each segment stays
+    within --tol of the floor:
+      script  DELETE + INSERT of the whole route, renumbered 0..N. The C++
+              escort's WaypointReached cases use the OLD ids: the old->new
+              map is printed; move every case to its new id (same commit).
+              Waittimes and comments stay on the original points.
+      path/smart  Z-only UPDATE per point (ids are referenced by SAI;
+              densify is not offered for them).
+
+    Which legs are checked: only legs that are raw splines. script_waypoint
+    escorts: every leg (straight lines). waypoint_data: legs into a
+    smoothTransition=1 point (Catmull-Rom curve, sampled here as a straight
+    line: close, not exact). smoothTransition=0 waypoint_data legs and SAI
+    `waypoints` are pathfound on the navmesh: for those only points are
+    checked (under by --under, or over by --over + 1).
+
+    Traps:
+      - Hand-placed cliff/air routes and flyers (CanFly/DisableGravity
+        escorts) must stay off the ground: check the walker first.
+      - Waypoint data loads at worldserver start: the fix needs a restart.
+      - Ground units only. Lift for hover/model-origin-above-feet creatures
+        (wyverns, ACI-228: +1.0) must be given with --lift.
+
+    Examples:
+        zep world terrain route --id 10427
+        zep world terrain route --near "-5000 -1000 300" -m 1
+        zep world terrain route --id 10427 --fix 'zpaks/x/sql/zz_[I-228]_paoka_route.sql'
+        zep world terrain route -s path --id 211490 --fix out.sql --no-densify --lift 1.0
+    """
+    from lib.route_ground import Floor, SOURCES, scan, refit
+
+    routes = []                                   # (source, key)
+    if near:
+        if map_id is None:
+            raise click.ClickException('--near needs --map')
+        parts = [float(v) for v in near.split()]
+        nx, ny, nr = parts[0], parts[1], parts[2] if len(parts) > 2 else 150.0
+        for src, (table, kcol, _p, xc, yc, _z) in SOURCES.items():
+            rows = _tsv(run_mysql_query(
+                f"SELECT DISTINCT {kcol} FROM {table} WHERE {xc} BETWEEN {nx - nr} AND {nx + nr} "
+                f"AND {yc} BETWEEN {ny - nr} AND {ny + nr}"), src)
+            for r in rows:
+                m = _route_map(src, int(r[0]))
+                if m in (None, map_id):
+                    routes.append((src, int(r[0])))
+    routes += [(source, i) for i in ids]
+    if not routes:
+        raise click.ClickException('Give --id or --near')
+    if fix_out and (near or len({s for s, _ in routes}) > 1):
+        raise click.ClickException('--fix works on --id routes of one --source')
+
+    floors, flagged, sql = {}, 0, []
+    for src, key in routes:
+        m = map_id if map_id is not None else _route_map(src, key)
+        if m is None:
+            click.echo(f"{src} {key}: no spawn to take the map from - give --map", err=True)
+            continue
+        pts = _route_points(src, key)
+        if len(pts) < 2:
+            continue
+        if m not in floors:
+            floors[m] = Floor(Path(maps_dir), Path(mmaps_dir), MMAP_QUERY_BIN, m, use_decks=decks)
+        fl = floors[m]
+        prow, srow = scan([p[:4] for p in pts], fl)
+        raw = _route_unpathed(src, pts)
+        srow = [s for s in srow if s[1] in raw]
+        bad = [s for s in srow if s[3] > over or s[5] < -under]
+        badpt = [] if raw else [p for p in prow if p[3] is not None and (p[3] > over + 1.0 or p[3] < -under)]
+        flagged += bool(bad or badpt)
+        legs = f"{len(bad)} flagged segment(s)" if raw else f"pathfound legs, {len(badpt)} flagged point(s)"
+        click.echo(f"{src} {key} (map {m}) {_route_walker(src, key)}: {len(pts)} points, {legs}")
+        for p in badpt:
+            click.echo(f"  point {p[0]:>4}  z {p[1]:8.2f}  floor {p[2]:8.2f}  dz {p[3]:6.2f}")
+        for s in (srow if show_all else bad):
+            tag = ('  UNDER' if s[5] < -under else '') + ('  OVER' if s[3] > over else '')
+            click.echo(f"  {s[0]:>4} -> {s[1]:<4} {s[2]:6.1f} yd   over {s[3]:5.2f} @{s[4]:5.1f}   "
+                       f"under {s[5]:6.2f} @{s[6]:5.1f}{'   decks ' + str(s[7]) if s[7] else ''}{tag}")
+        if fix_out:
+            sql.append(_route_fix_sql(src, key, pts, refit(pts, fl, lift=lift, tol=tol,
+                                                         densify=(src == 'script' and not no_densify))))
+    if fix_out:
+        Path(fix_out).write_text('\n'.join(sql))
+        click.echo(f"SQL written: {fix_out}")
+    click.echo(f"{flagged}/{len(routes)} route(s) flagged")
+
+
+def _route_fix_sql(src, key, pts, new):
+    """SQL for one refit route; prints the old->new id map for script routes."""
+    from lib.route_ground import SOURCES
+    table, kcol, pcol, _x, _y, zc = SOURCES[src]
+    if src != 'script':
+        return '\n'.join(f"UPDATE `{table}` SET `{zc}` = {z:.3f} WHERE `{kcol}` = {key} AND `{pcol}` = {pid};"
+                         for (pid, _x2, _y2, z, _e) in new) + '\n'
+    lines = [f"-- script_waypoint {key}: {len(pts)} points refit to the floor, {len(new)} after densify",
+             f"-- old pointid -> new pointid (move the C++ WaypointReached cases):"]
+    remap = [(o, n) for n, (o, *_r) in enumerate(new) if o is not None]
+    lines.append('--   ' + ', '.join(f"{o}->{n}" for o, n in remap))
+    click.echo('  id map: ' + ', '.join(f"{o}->{n}" for o, n in remap if o != n or True))
+    lines.append(f"DELETE FROM `script_waypoint` WHERE `entry` = {key};")
+    lines.append("INSERT INTO `script_waypoint` (`entry`, `pointid`, `location_x`, `location_y`, "
+                 "`location_z`, `waittime`, `point_comment`) VALUES")
+    vals = []
+    for n, (o, x, y, z, extra) in enumerate(new):
+        wait, comment = extra if extra else (0, '')
+        if o is None:
+            comment = 'ground point'
+        elif o != n:
+            comment = (f"was {o}" + (f" - {comment}" if comment else ''))
+        vals.append(f"({key}, {n}, {x:.3f}, {y:.3f}, {z:.3f}, {wait}, '{comment.replace(chr(39), chr(39) * 2)}')")
+    lines.append(',\n'.join(vals) + ';')
+    return '\n'.join(lines) + '\n'
