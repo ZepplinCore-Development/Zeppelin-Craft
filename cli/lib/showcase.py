@@ -139,7 +139,7 @@ def payload(key: str) -> tuple[dict, Path, list[Path]]:
     if not vid.exists():
         raise ValueError(f'{key}: no video yet - zep world showcase render {key}')
     png = OUT_DIR / f'{key}_card.png'
-    if not png.exists() or png.stat().st_mtime < max(vid.stat().st_mtime, spec_path(key).stat().st_mtime):
+    if not png.exists() or png.stat().st_mtime < max(Path(__file__).stat().st_mtime, spec_path(key).stat().st_mtime):
         card(key)
     mb = (png.stat().st_size + vid.stat().st_size) / 1e6
     if mb > UPLOAD_MB:
@@ -174,21 +174,6 @@ def text_preview(key: str) -> str:
 SIDE_RGB = {'Alliance': (60, 140, 255), 'Horde': (230, 50, 40), '': (255, 209, 0)}
 
 
-def hero_frame(s: dict) -> 'Image':
-    """The video's middle frame (the shot framed on camera.at), decoded with Playwright's ffmpeg."""
-    import subprocess
-    import tempfile
-    from PIL import Image
-    from lib import scene_offline as so
-    vid = video_path(s)
-    with tempfile.TemporaryDirectory() as td:
-        n = int(s['camera']['seconds'] * 24)
-        subprocess.run([str(so.FFMPEG), '-loglevel', 'error', '-y', '-i', str(vid), '-c:v', 'png', '-f', 'image2',
-                        f'{td}/f%03d.png'], check=True)
-        frames = sorted(Path(td).glob('f*.png'))
-        return Image.open(frames[min(len(frames) - 1, n // 2)]).convert('RGB')
-
-
 def _wma(s: dict, qs: list[dict]):
     """quest_render.map_data for the showcase: the zone's world map, every listed quest's POI areas and
     givers. None without map art."""
@@ -216,7 +201,7 @@ def _wma(s: dict, qs: list[dict]):
 
 
 def _map_panel(s: dict, qs: list[dict], width: int):
-    """World map with the hub/place marked in its side's colour, plus a legend."""
+    """World map at card width with the hub/place marked in its side's colour; no legend."""
     from PIL import Image, ImageDraw, ImageFont
     from lib import quest_render as qr
     m = _wma(s, qs)
@@ -235,26 +220,12 @@ def _map_panel(s: dict, qs: list[dict], width: int):
     d.ellipse([hx - 22, hy - 22, hx + 22, hy + 22], outline=(0, 0, 0, 255), width=9)
     d.ellipse([hx - 22, hy - 22, hx + 22, hy + 22], outline=col + (255,), width=5)
     d.ellipse([hx - 7, hy - 7, hx + 7, hy + 7], fill=col + (255,), outline=(0, 0, 0, 255), width=2)
-    out = Image.new('RGB', (width, H), qr.PANEL)
-    out.paste(img.convert('RGB'), (0, 0))
-    d = ImageDraw.Draw(out)
-    fh, fb, fs = (ImageFont.truetype(str(qr.FONT), n * S) for n in (15, 11, 9))
-    lx, y, LW = W + 16 * S, 14 * S, width - W - 28 * S
-    d.text((lx, y), 'Where', font=fh, fill=qr.GOLD)
-    y += 28 * S
-    d.ellipse([lx, y + 2 * S, lx + 16 * S, y + 18 * S], outline=col, width=3 * S)
-    for line in qr._wrap(d, s['name'], fb, LW - 26 * S):
-        d.text((lx + 24 * S, y), line, font=fb, fill=qr.TEXT)
-        y += 18 * S
-    for line in qr._wrap(d, ', '.join(x for x in (s.get('where'), s.get('zone')) if x), fs, LW - 26 * S):
-        d.text((lx + 24 * S, y), line, font=fs, fill=qr.GREY)
-        y += 15 * S
-    return out
+    return img.convert('RGB').resize((width, round(H * width / W)), Image.LANCZOS)
 
 
 def card(key: str) -> Path:
-    """The showcase card PNG (OUT_DIR/<key>_card.png), in the quest/rare card style: the video's hero frame,
-    title, where/side/levels, blurb, quest givers + quest list or features, and the zone map with the spot marked
+    """The showcase card PNG (OUT_DIR/<key>_card.png), in the quest/rare card style (the scene itself is the
+    WebM posted beside it): title, where/side/levels, blurb, quest givers + quest list or features, and the zone map with the spot marked
     (no quest areas, no quest panels: the card ends at the map)."""
     from PIL import Image, ImageDraw, ImageFont
     from lib import quest_render as qr
@@ -264,8 +235,6 @@ def card(key: str) -> Path:
     pad = 16 * S
     font = lambda n: ImageFont.truetype(str(qr.FONT), n * S)  # noqa: E731
     qs = quests(s)
-    hero = hero_frame(s)
-    hero = hero.resize((W, round(hero.height * W / hero.width)), Image.LANCZOS)
 
     head = Image.new('RGB', (W, 2000 * S), qr.PANEL)
     d = ImageDraw.Draw(head)
@@ -314,16 +283,16 @@ def card(key: str) -> Path:
         y = max(ys)
     head = head.crop((0, 0, W, y + pad))
 
-    parts = [hero, head]
+    parts = [head]
     mp = _map_panel(s, qs, W)
     if mp is not None:
         parts.append(mp)
     gap = 12 * S
-    out = Image.new('RGB', (W, sum(p.height for p in parts) + gap * (len(parts) - 2)), qr.BOX)
+    out = Image.new('RGB', (W, sum(p.height for p in parts) + gap * (len(parts) - 1)), qr.BOX)
     y = 0
-    for n, p in enumerate(parts):
+    for p in parts:
         out.paste(p, (0, y))
-        y += p.height + (gap if n >= 1 else 0)
+        y += p.height + gap
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     f = OUT_DIR / f'{key}_card.png'
     out.save(f)
