@@ -35,6 +35,7 @@
   </button>
 </div>
 <script src="glcache.js?v=__GLC_V__"></script>
+<script src="water.js"></script>
 <script>
 // One WebWowViewerCpp instance per iframe (the emscripten Module is global).
 // ?src=<source>&model=<path.m2>&skins=<id,id,id>
@@ -1066,6 +1067,9 @@ const panOff = [0, 0];   // accumulated engine view offset, undone on reset
 const MAPSCENE = q.get('scene') === 'map';
 const WMO = q.get('scene') === 'wmo' || MAPSCENE;
 let frameDt = 0;                          // the dt the coming _gameloop call will pass
+// ?water (ACF-247): water.js draws the MH2O liquids the engine never draws; it is told where each frame starts and ends
+const waterFrame = (dt) => { if (window.mvWater) mvWater.frame(dt); };
+const waterAfter = () => { if (window.mvWater) { const c = Module.canvas; mvWater.after(c.getContext('webgl2')); } };
 function wmoPlace() {
   const cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch), cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw);
   const right = [-sy, cy, 0], up = [-sp * cy, -sp * sy, cp];
@@ -1368,7 +1372,7 @@ function startScene_() {
     // window.sceneHold and advances time itself with sceneStep(dt, sub) - exact animation time per GIF frame,
     // however slow the software renderer is
     if (q.has('stepped')) window.sceneStep = (dt, sub) => {
-      for (let i = 0; i < sub; i++) { frameDt = dt / sub; camStep(); Module._gameloop(dt / sub); }
+      for (let i = 0; i < sub; i++) { frameDt = dt / sub; camStep(); waterFrame(dt / sub); Module._gameloop(dt / sub); waterAfter(); }
       if (LENT) SHOW.transferFromImageBitmap(LENT.off.transferToImageBitmap());
     };
     const loop = (now) => {
@@ -1378,7 +1382,9 @@ function startScene_() {
       camStep();
       const tf = DIAG && performance.now();
       if (LENT && (LENT.off.width !== c.width || LENT.off.height !== c.height)) { LENT.off.width = c.width; LENT.off.height = c.height; }
+      waterFrame(last === undefined ? 0 : (now - last) / 1000);
       Module._gameloop(last === undefined ? 0 : (now - last) / 1000);
+      waterAfter();
       if (LENT) { const tp = DIAG && performance.now(); SHOW.transferFromImageBitmap(LENT.off.transferToImageBitmap()); if (DIAG) DIAG.present += performance.now() - tp; }
       if (DIAG) { const d = performance.now() - tf; DIAG.frame += d; DIAG.frameMax = Math.max(DIAG.frameMax, d);
         if (!pending && now - DIAG.t0 > 3000 && !DIAG.idle) DIAG.idle = now; if (DIAG.idle && now - DIAG.idle > 2000 && !DIAG.done) { parent.postMessage({ type: 'pane-diag', src: SRC, d: DIAG }, '*'); DIAG.done = 1; } }

@@ -1765,9 +1765,10 @@ def model_render(specs, out, sheet_name, cols):
 @click.option('--time', 'light_time', default='12:00', show_default=True,
               help="time of day HH:MM for the zone's Light.dbc light and fog")
 @click.option('--no-light', is_flag=True, help="the engine's default light, no fog (as before ACF-247 step 3)")
+@click.option('--no-water', is_flag=True, help='skip the liquids (water.js draws MH2O water, ocean, lava, slime)')
 @click.option('--pane-arg', 'pane_args', multiple=True, help='extra pane.html flag k=v (debug, e.g. nomips=1)')
 def model_scene(at, map_id, out, facing, distance, pitch, turn, slide, bounce, seconds, fps, width, height, radius, still,
-                no_creatures, max_mb, light_time, no_light, pane_args):
+                no_creatures, max_mb, light_time, no_light, no_water, pane_args):
     """Render a map scene OFFLINE - terrain, ADT doodads and WMOs, plus the world DB's gameobject and creature
     spawns - to a WebM video or GIF with a moving camera, or a still PNG (ACF-247). No client, no worldserver, no restart: a
     spawn shows as soon as its SQL is applied. Use it to check placement before handing content back.
@@ -1790,7 +1791,10 @@ def model_scene(at, map_id, out, facing, distance, pitch, turn, slide, bounce, s
         shoulders and weapons (attached models) are not drawn
       * every NPC stands idle: emote states (work, sit, talk) are not played
       * zone light and fog from Light.dbc at --time (the client's light blend for the spot); no shadows, no sun or
-        moon, no weather. `zep client scene` is still the exact in-game look (needs the spawns live)
+        moon, no weather.
+      * water, ocean, lava and slime from the tiles' MH2O, drawn by the page (cli/assets/modelviewer/water.js: the
+        engine itself never draws liquids): zone river/ocean colours and alphas by depth, animated surface
+        texture, zone fog; no reflections, waves or shore foam. `zep client scene` is still the exact in-game look (needs the spawns live)
       * WMO gameobject displays are skipped; GO/creature rotation is yaw only
     Takes ~2 min on the host iGPU (WebGL on RADV via ANGLE Vulkan): ~30 s to stream the area, a settle phase,
     ~0.6 s a 720p frame incl. capture. ZEP_SCENE_GPU=cpu = SwiftShader, ~10x slower (~1 s a frame + slow load).
@@ -1799,7 +1803,7 @@ def model_scene(at, map_id, out, facing, distance, pitch, turn, slide, bounce, s
     x, y, z = (float(v) for v in at.replace(',', ' ').split())
     fps = fps or (24 if str(out).lower().endswith('.webm') else 8)
     rep = so.render(map_id, (x, y, z), Path(out), facing=facing, distance=distance, pitch_deg=pitch, turn_deg=turn, slide=slide,
-                    light_time=None if no_light else light_time,
+                    light_time=None if no_light else light_time, water=not no_water,
                     bounce=bounce, seconds=seconds, fps=fps, width=width, height=height, radius=radius, still=still,
                     max_mb=max_mb, creatures=not no_creatures,
                     pane_args=dict(a.split('=', 1) for a in pane_args), log=click.echo)

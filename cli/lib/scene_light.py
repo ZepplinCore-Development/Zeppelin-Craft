@@ -76,8 +76,14 @@ def _params(pid: int, t: int) -> dict:
     ints = _bands('lightintband', pid * 18 - 17, 18, t, True)
     floats = _bands('lightfloatband', pid * 6 - 5, 6, t, False)
     end = floats[0] / 36 if floats[0] else 1000.0
+    lp = _q(f"SELECT water_shallow_alpha, water_deep_alpha, ocean_shallow_alpha, ocean_deep_alpha FROM lightparams "
+            f"WHERE id = {int(pid)}")
+    wa = [float(v) for v in lp[0]] if lp else [0.5, 1.0, 0.75, 1.0]
     return dict(direct=ints[0], ambient=ints[1], sky=ints[2:7], fog_colour=ints[7], fog_end=end,
-                fog_start=end * (floats[1] if 0 < floats[1] < 1 else 0.25))
+                fog_start=end * (floats[1] if 0 < floats[1] < 1 else 0.25),
+                # LightIntBand 14-17 = ocean close / far, river close / far (lib.scene_water draws them)
+                ocean_close=ints[14], ocean_far=ints[15], river_close=ints[16], river_far=ints[17],
+                water_alpha=(wa[0], wa[1]), ocean_alpha=(wa[2], wa[3]))
 
 
 def _lerp(a, b, f):

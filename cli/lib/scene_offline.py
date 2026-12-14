@@ -274,6 +274,8 @@ class _Handler(SimpleHTTPRequestHandler):
     last: list = None
 
     light: dict | None = None
+    water_at: tuple | None = None
+    water: dict = None
     bundle: list = None
     busy: list = None
     lock = None
@@ -287,6 +289,21 @@ class _Handler(SimpleHTTPRequestHandler):
                                                         (engine_dir / 'project.js').read_text('latin1'),
                                                         self.light, also=engine_data))
         return self.bundle[0]
+
+    def _water(self, rest: str):
+        """water.js data (lib.scene_water): .json = meshes + colours + fog, /<n>.bin = a mesh, /tex/<path>.png."""
+        from lib import scene_water
+        if self.water_at is None:
+            return None
+        with self.lock:
+            if 'meta' not in self.water:
+                meta, bins = scene_water.payload(self.files, self.map_id, self.water_at, self.light)
+                self.water.update(meta=json.dumps(meta).encode(), bins=bins)
+        if rest == '.json':
+            return self.water['meta']
+        if rest.startswith('/tex/') and rest.endswith('.png'):
+            return scene_water.texture_png(self.files, rest[5:-4])
+        return self.water['bins'].get(rest.lstrip('/'))
 
     def log_message(self, *a):
         pass
@@ -363,6 +380,11 @@ class _Handler(SimpleHTTPRequestHandler):
                     data = parts[sp[2].lower()]
             else:
                 hit = self.files.find(rel)
+        elif path.startswith('/mv/__water'):
+            data = self._water(path[len('/mv/__water'):])
+            if data is not None and path.endswith('.json'):
+                self.log.append((path, True))
+                return self._send(data, 'application/json')
         elif path.startswith('/mv/'):
             rel = path[4:] or 'index.html'
             for root in (ASSETS, DEPLOYED):
@@ -383,12 +405,14 @@ class _Handler(SimpleHTTPRequestHandler):
         self._send(hit.read_bytes(), ctype)
 
 
-def serve(map_id: int, spawns: list, displays: dict | None = None, port: int = 0, light: dict | None = None):
+def serve(map_id: int, spawns: list, displays: dict | None = None, port: int = 0, light: dict | None = None,
+          water_at: tuple | None = None):
     """Start the server in a thread -> (server, base url, request log [(path, found)])."""
     log: list = []
     h = type('H', (_Handler,), dict(files=ClientFiles(STOCK), log=log, map_id=map_id, spawns=spawns,
                                     displays=displays or {}, splits={}, last=[time.time()],
-                                    light=light, bundle=[], busy=[0], lock=threading.Lock()))
+                                    light=light, water_at=water_at, water={}, bundle=[], busy=[0],
+                                    lock=threading.Lock()))
     srv = ThreadingHTTPServer(('127.0.0.1', port), h)
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     return srv, f'http://127.0.0.1:{srv.server_address[1]}/mv/', log
@@ -498,7 +522,7 @@ def write_gif(pngs: list[Path], out: Path, fps: int, max_mb: float, colours: int
 
 def render(map_id: int, at: tuple[float, float, float], out: Path, *, facing: float = 0.0, distance: float = 22,
            pitch_deg: float = 20, turn_deg: float = 90, bounce: bool = True, seconds: float = 4, fps: int = 8,
-           slide: float = 0.0, light_time: str | None = '12:00',
+           slide: float = 0.0, light_time: str | None = '12:00', water: bool = True,
            width: int = 800, height: int = 500, radius: float = 150, still: bool = False, max_mb: float = 9.5,
            load_timeout: int = 180, creatures: bool = True, pane_args: dict | None = None, log=print) -> dict:
     """Render the scene around `at` to a GIF, a WebM (out ends .webm) or one PNG (still=True). Returns a report dict.
@@ -531,13 +555,14 @@ def render(map_id: int, at: tuple[float, float, float], out: Path, *, facing: fl
         light = scene_light.zone_light(map_id, x, y, light_time)
         log(f"zone light {light_time}: Light {', '.join(map(str, light['lights']))}; fog {light['fog_start']:.0f}-"
             f"{light['fog_end']:.0f} yd")
-    srv, base, reqlog = serve(map_id, spawns, displays, light=light)
+    srv, base, reqlog = serve(map_id, spawns, displays, light=light, water_at=(x, y, z) if water else None)
     jf = fdir / 'job.json'
     try:
         # pane's ?cam dist is multiplied by 1.15 (its square-pane margin); ?view sets yaw, pitch, dist outright
         url = base + 'pane.html?' + urlencode(dict(src='scene', scene='map', model=str(map_id), stepped='1',
                                                    setmap=str(WDT_FDID + map_id), cam=f'{x},{y},{z},{distance}',
-                                                   view=f'{yaws[0]},{math.radians(pitch_deg)},{distance}', **(pane_args or {})))
+                                                   view=f'{yaws[0]},{math.radians(pitch_deg)},{distance}',
+                                                   **({'water': '1'} if water else {}), **(pane_args or {})))
         jf.write_text(json.dumps(dict(url=url, outdir=str(fdir), width=width, height=height, yaws=yaws, targets=targets, dt=1 / fps,
                                       load_timeout=load_timeout)))
         from lib.rare_render import CHROME
