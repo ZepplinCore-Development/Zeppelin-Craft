@@ -1158,18 +1158,82 @@ display:HookScript("OnEvent", function (self, event)
 end);
 
 -- [[ Multisampling on the Anti-Aliasing page ]] --
--- Zeppelin F-223A (user, 2026-11-05): the stock drop-down moves to the Anti-Aliasing page. It stays registered with the
--- Display panel, so Okay / Apply / Cancel / Defaults and the restart alert work as before; only where it sits changes.
--- Use UI Scale took its place on the Display page (it hung under the drop-down).
+-- Zeppelin F-223A (user, 2026-11-05): Multisampling lives on the Anti-Aliasing page. ACI-475 (user, 2026-12-14): a slider
+-- Off / 2x / 4x / 8x instead of the stock drop-down of colour/depth/sample formats. The stock drop-down stays registered
+-- with the Display panel, hidden: the slider only sets its newValue, so Okay / Cancel / Defaults and the graphics restart
+-- run exactly as before. Each step is the format with the running colour/depth bits (else the deepest) for that count;
+-- only counts the GPU offers are steps.
 do
 	local msaa = VideoOptionsResolutionPanelMultiSampleDropDown;
 	local aa = ZepVideoAAPanel;
 	if ( msaa and aa ) then
-		msaa:SetParent(aa);
-		msaa:ClearAllPoints();
-		msaa:SetPoint("TOPLEFT", aa.subText, "BOTTOMLEFT", COLUMN_X[1] - 16, -24);
+		msaa:Hide();
+		msaa.Show = function () end;
 		VideoOptionsResolutionPanelUseUIScale:ClearAllPoints();
 		VideoOptionsResolutionPanelUseUIScale:SetPoint("TOPLEFT", VideoOptionsResolutionPanelResolutionDropDown, "BOTTOMRIGHT", 16, -2);
+
+		local steps, stepOf = {}, {};
+		local function Formats ()
+			wipe(steps); wipe(stepOf);
+			local list = { GetMultisampleFormats() };
+			local cur = GetCurrentMultisampleFormat() or 1;
+			local curColor, curDepth = list[cur * 3 - 2], list[cur * 3 - 1];
+			local best = {};
+			for i = 1, #list, 3 do
+				local index, color, depth, count = (i + 2) / 3, list[i], list[i + 1], list[i + 2];
+				local b = best[count];
+				local score = ((color == curColor and depth == curDepth) and 10000 or 0) + color * 10 + depth;
+				if ( not b or score > b.score ) then best[count] = { index = index, score = score }; end
+			end
+			for count in pairs(best) do tinsert(steps, count); end
+			sort(steps);
+			for i, count in ipairs(steps) do stepOf[best[count].index] = i; steps[i] = { count = count, index = best[count].index }; end
+			for i = 1, #list, 3 do
+				local index, count = (i + 2) / 3, list[i + 2];
+				if ( not stepOf[index] ) then
+					for k, step in ipairs(steps) do if ( step.count == count ) then stepOf[index] = k; end end
+				end
+			end
+		end
+		local function StepName (i)
+			local count = steps[i] and steps[i].count or 1;
+			return count <= 1 and "Off" or (count.."x");
+		end
+
+		local entry = { text = "Multisampling",
+			info = "Smooths the jagged edges of everything drawn: characters, buildings, terrain. Higher is smoother. Applies when you press Okay (the screen flickers once).",
+			cost = "4x about 2x the frame time with Effects With Multisampling on the F-219 iGPU at 1080p; 8x more again, and more GPU memory." };
+		local slider = CreateFrame("Slider", "ZepVideoAAPanelMultisample", aa, "OptionsSliderTemplate");
+		slider:SetWidth(SLIDER_WIDTH);
+		slider:SetPoint("TOPLEFT", aa.subText, "BOTTOMLEFT", COLUMN_X[1] + 4, -10 - SLIDER_LABEL);
+		slider:SetValueStep(1);
+		local label, low, high = _G[slider:GetName().."Text"], _G[slider:GetName().."Low"], _G[slider:GetName().."High"];
+		local busy;
+		local function Show (i)
+			label:SetText("Multisampling: "..StepName(i));
+		end
+		local function Refresh ()
+			Formats();
+			busy = true;
+			slider:SetMinMaxValues(1, max(#steps, 1));
+			low:SetText(StepName(1)); high:SetText(StepName(#steps));
+			local i = stepOf[msaa.newValue or GetCurrentMultisampleFormat() or 1] or 1;
+			slider:SetValue(i); Show(i);
+			busy = nil;
+			if ( #steps < 2 ) then slider:Disable(); else slider:Enable(); end
+		end
+		slider:SetScript("OnValueChanged", function (self, value)
+			local i = floor(value + 0.5);
+			Show(i);
+			if ( busy or not steps[i] ) then return; end
+			local index = steps[i].index;
+			UIDropDownMenu_SetSelectedID(msaa, index);
+			msaa.newValue = (index ~= msaa.value) and index or nil;
+		end);
+		HookExplain(aa, slider, entry);
+		aa:HookScript("OnShow", Refresh);
+		hooksecurefunc(msaa, "RefreshValue", function () if ( aa:IsShown() ) then Refresh(); end end);
+		Refresh();
 	end
 end
 
