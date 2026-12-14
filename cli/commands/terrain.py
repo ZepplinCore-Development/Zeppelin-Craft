@@ -1060,8 +1060,9 @@ def _node_rows(map_id=None, guids=(), entry=None, kind='both', near=None):
     return rows, maps, Detector(ClientFiles(ASSET_LIBRARY_PATH / 'STOCK' / 'files'), maps)
 
 
-def _node_scan(rows, det, want=('INSIDE', 'CLIP', 'FOLIAGE', 'COLL')):
-    """Detector hits (dicts: node fields + class dist model uid dpos tile) for rows, classes in want."""
+def _node_scan(rows, det, maps, want=('BURIED', 'FLOAT', 'UNREACH', 'INSIDE', 'CLIP', 'FOLIAGE', 'COLL')):
+    """Detector hits (dicts: node fields + class dist model uid dpos tile) for rows, classes in want.
+    Ground classes (BURIED FLOAT UNREACH) carry model = terrain / navmesh and no uid."""
     import time
     click.echo(f"Checking {len(rows)} node spawn(s)...", err=True)
     found, t0 = [], time.time()
@@ -1074,6 +1075,11 @@ def _node_scan(rows, det, want=('INSIDE', 'CLIP', 'FOLIAGE', 'COLL')):
     missing = sorted(n for n, g in det.models.items() if g is None)
     if missing:
         click.echo(f"  {len(missing)} doodad model(s) not found in any root (skipped)", err=True)
+    gwant = [c for c in ('BURIED', 'FLOAT', 'UNREACH') if c in want]
+    if gwant and rows:
+        from lib.node_relocate import Ground, ground_hits
+        click.echo("  ground / navmesh pass...", err=True)
+        found += [h for h in ground_hits(rows, Ground(det.f, maps)) if h['class'] in gwant]
     return found
 
 
@@ -1083,17 +1089,23 @@ def _node_scan(rows, det, want=('INSIDE', 'CLIP', 'FOLIAGE', 'COLL')):
 @click.option('--entry', '-e', type=int, default=None, help='Only nodes of this gameobject entry')
 @click.option('--kind', type=click.Choice(['herb', 'ore', 'both']), default='both', show_default=True)
 @click.option('--near', type=str, default=None, help='"X Y [R]": only nodes within R yd (default 60) of X Y')
-@click.option('--classes', default='INSIDE,CLIP', show_default=True,
-              help='Classes to report: INSIDE, CLIP, FOLIAGE, COLL (comma list)')
+@click.option('--classes', default='BURIED,FLOAT,UNREACH,INSIDE,CLIP', show_default=True,
+              help='Classes to report: BURIED, FLOAT, UNREACH, INSIDE, CLIP, FOLIAGE, COLL (comma list)')
 @click.option('--out', '-o', type=click.Path(dir_okay=False), default=None, help='Write every hit to this TSV')
 @click.option('--limit', '-l', type=int, default=40, show_default=True, help='Rows printed')
 def terrain_nodes(map_id, guids, entry, kind, near, classes, out, limit):
-    """Find herb / ore nodes placed inside ADT doodad models (I-485).
+    """Find herb / ore nodes a player cannot see or reach: under the ground, in mid-air,
+    away from walkable ground, or inside ADT doodad models (I-485 + the F-170 check).
 
-    Each node is tested against the M2 doodads (MDDF) of the live ADT tiles around
-    it, resolved in client load order (enabled zpak patches, then stock MPQs):
+    Ground and doodads come from the live ADT tiles in client load order (enabled zpak
+    patches such as Open Azeroth, then stock MPQs); walkable ground from the server navmesh:
 
     \b
+      BURIED  centre under the lowest terrain of its footprint (ore 1 yd, herb 0.4 yd), or
+              > 2.5 yd under a cave / WMO walkable floor; dist = depth
+      FLOAT   > 0.5 yd over the highest terrain, no walkable floor within 2.5 yd under; dist = height
+      UNREACH no walkable ground within 5.5 yd (loot range); dist = yards to it. A navmesh island
+              (mesa top, sealed cave) still counts as reachable.
       INSIDE  node centre enclosed by the doodad's render mesh (trunk, rock, root ring);
               (opaque triangles only); dist = clearance to the nearest wall
       CLIP    opaque render mesh through the node (centre within 0.25 yd herb / 0.35 yd ore)
@@ -1103,7 +1115,9 @@ def terrain_nodes(map_id, guids, entry, kind, near, classes, out, limit):
     INSIDE and CLIP use opaque (blend 0) triangles only: leaf cards have no volume and
     fog / lightning / waterfall (blended) models are ignored.
 
-    WMO doodad sets and other gameobjects are not checked.
+    The navmesh sits up to ~2 yd above true ground, so it only judges cave / WMO floors and
+    rock tops (a node on a rock is not FLOAT). WMO doodad sets and other gameobjects are not
+    checked. `zep world terrain check` remains the any-spawn (creature / object) navmesh scan.
 
     \b
     Examples:
@@ -1112,16 +1126,16 @@ def terrain_nodes(map_id, guids, entry, kind, near, classes, out, limit):
     """
     import csv
     want = {c.strip().upper() for c in classes.split(',') if c.strip()}
-    rows, _maps, det = _node_rows(map_id, guids, entry, kind, near)
-    found = _node_scan(rows, det, want)
-    order = {'INSIDE': 0, 'CLIP': 1, 'FOLIAGE': 2, 'COLL': 3}
-    found.sort(key=lambda f: (order[f['class']], f['dist'] if f['class'] != 'INSIDE' else -f['dist']))
+    rows, maps, det = _node_rows(map_id, guids, entry, kind, near)
+    found = _node_scan(rows, det, maps, want)
+    order = {c: i for i, c in enumerate(_NODE_CLASSES)}
+    found.sort(key=lambda f: (order[f['class']], f['dist'] if f['class'] in ('CLIP', 'FOLIAGE', 'COLL') else -f['dist']))
     per_node = {}
     for f in found:
         per_node.setdefault(f['guid'], f)
     from collections import Counter
     c = Counter(f['class'] for f in per_node.values())
-    click.echo(f"\n{len(per_node)} node(s) hit: " + ', '.join(f"{k} {c[k]}" for k in ('INSIDE', 'CLIP', 'FOLIAGE', 'COLL') if c[k]))
+    click.echo(f"\n{len(per_node)} node(s) hit: " + ', '.join(f"{k} {c[k]}" for k in _NODE_CLASSES if c[k]))
     if out:
         cols = ['class', 'dist', 'kind', 'guid', 'entry', 'name', 'map', 'x', 'y', 'z', 'model', 'uid', 'dpos', 'tile']
         with open(out, 'w', newline='') as fh:
@@ -1132,9 +1146,11 @@ def terrain_nodes(map_id, guids, entry, kind, near, classes, out, limit):
     click.echo(f"\n{'Class':<7} {'Dist':>5} {'GUID':<8} {'Name':<22} {'Map':>4} {'X':>9} {'Y':>9} {'Z':>8}  Doodad")
     for f in list(per_node.values())[:limit]:
         click.echo(f"{f['class']:<7} {f['dist']:>5.2f} {f['guid']:<8} {f['name'][:22]:<22} {f['map']:>4} "
-                   f"{f['x']:>9.2f} {f['y']:>9.2f} {f['z']:>8.2f}  {f['model'].split('/')[-1]} (uid {f['uid']})")
+                   f"{f['x']:>9.2f} {f['y']:>9.2f} {f['z']:>8.2f}  {f['model'].split('/')[-1]}"
+                   + (f" (uid {f['uid']})" if f.get('uid') is not None else ''))
 
 
+_NODE_CLASSES = ('BURIED', 'FLOAT', 'UNREACH', 'INSIDE', 'CLIP', 'FOLIAGE', 'COLL')
 _NODE_SQL_ZPAK = Path(__file__).parent.parent.parent / 'zpaks' / 'core-azerothcore' / 'sql'
 _NODE_UPDATE = re.compile(r'^UPDATE gameobject SET position_x = (\S+), position_y = (\S+), position_z = (\S+) '
                           r'WHERE guid = (\d+);$')
@@ -1179,10 +1195,11 @@ def _node_sql_owners(guids, skip):
 @click.option('--name', 'sql_name', default='nodes_out_of_doodads', show_default=True, help='SQL file name part')
 @click.option('--json', 'json_out', type=click.Path(dir_okay=False), default=None, help='Also write the picks as JSON')
 def terrain_nodes_fix(map_id, guids, entry, kind, near, issue, sql_name, json_out):
-    """Move herb / ore nodes hidden inside doodad models to the nearest clear spot (I-485).
+    """Move hidden, floating or unreachable herb / ore nodes to the nearest clear spot (I-485).
 
-    Runs the `nodes` detector over the filtered spawns and moves every node the F-219-calibrated
-    rule says is hidden: a herb INSIDE a model at any depth, ore INSIDE by 1 yd or more. Guids
+    Runs the `nodes` detector over the filtered spawns and moves every BURIED, FLOAT and UNREACH
+    node, plus what the F-219-calibrated rule says is hidden in a model: a herb INSIDE a model at
+    any depth, ore INSIDE by 1 yd or more. The spot straight above / below is tried first. Guids
     given with -g are moved whatever the detector says (e.g. a node seen half buried in game).
 
     \b
@@ -1210,7 +1227,7 @@ def terrain_nodes_fix(map_id, guids, entry, kind, near, issue, sql_name, json_ou
     from lib.node_relocate import Ground, group_stacked, relocate, should_move
 
     rows, maps, det = _node_rows(map_id, None, entry, kind, near)
-    hits = _node_scan(rows, det)
+    hits = _node_scan(rows, det, maps)
     move = {}
     for h in hits:
         if should_move(h):
@@ -1275,8 +1292,9 @@ def terrain_nodes_fix(map_id, guids, entry, kind, near, issue, sql_name, json_ou
     for g, (cm, _) in blocks.items():
         mm = re.search(r'\(map (\d+)\)', cm)
         mapof[g] = int(mm.group(1)) if mm else 0
-    out = [f"-- {issue}: herb / ore nodes moved out of the doodad models that hid them",
-           "-- (zep world terrain nodes-fix: herb INSIDE at any depth, ore INSIDE >= 1 yd, plus guids seen hidden in game).",
+    out = [f"-- {issue}: herb / ore nodes moved out of the ground, doodad models and mid-air, back within reach",
+           "-- (zep world terrain nodes-fix: BURIED / FLOAT / UNREACH, herb INSIDE at any depth, ore INSIDE >= 1 yd,",
+           "--  plus guids seen hidden in game).",
            "-- New spot = nearest client ground clear of every doodad mesh, bush leaf card and rock ledge overhead,",
            "-- on the navmesh, no water / WMO / gameobject within 2.5 yd, no detector hit (cli/lib/node_relocate.py).",
            "-- Position only; rotation and pool membership unchanged. Generated - rerun nodes-fix, do not hand-edit.",
@@ -1303,8 +1321,10 @@ def terrain_nodes_fix(map_id, guids, entry, kind, near, issue, sql_name, json_ou
 def terrain_nodes_shot(outdir, guids, sql_file, dist, slot, map_wait):
     """Screenshot herb / ore nodes in the F-219 client at their current DB position (I-485).
 
-    The client must already be in world on a GM account (zep client drive). Per node: .go to the
-    node, .revive / .gm on (mobs kill the character between rows), shrink the character, spawn a
+    The client must already be in world on a GM account (zep client drive). Per node: .gm fly on and
+    .go to the node's exact xyz (the temp copy spawns AT the character, so without fly a buried node's
+    copy lands on the floor the character falls to), .revive / .gm on (mobs kill the character between
+    rows), shrink the character, spawn a
     temp copy of the node (.gobject add temp - the DB row only reaches the live spawn on the next
     worldserver restart), then stand --dist yd off on open ground, as nearly opposite the nearest
     doodad as possible, third-person camera ~12 yd back, and shoot OUTDIR/<guid>_<name>.png.
@@ -1335,10 +1355,14 @@ def terrain_nodes_shot(outdir, guids, sql_file, dist, slot, map_wait):
     cur = None
     for r in sorted(rows, key=lambda r: (r['map'], r['guid'])):
         m, x, y, z = r['map'], r['x'], r['y'], r['z']
-        cl.chat(f".go xyz {x:.3f} {y:.3f} {z + 1:.3f} {m}")
+        # fly mode holds the character at the node's own z: .gobject add temp spawns at the character,
+        # and without it a buried node's copy lands on whatever floor the character falls to (Uldaman 204943)
+        cl.chat(".gm fly on", f".go xyz {x:.3f} {y:.3f} {z:.3f} {m}")
         time.sleep(map_wait if m != cur else 15)
         cur = m
-        cl.chat(".revive", ".gm on", ".modify scale 0.1", "/run SetView(2) CameraZoomOut(12)")
+        cl.chat(".revive", ".gm on", ".gm fly on", ".modify scale 0.1", "/run SetView(2) CameraZoomOut(12)")
+        cl.chat(f".go xyz {x:.3f} {y:.3f} {z:.3f} {m}")
+        time.sleep(2)
         cl.chat(f".gobject add temp {r['entry']}")
         time.sleep(2)
         vx, vy, o = pick_view(det, gr, m, x, y, z, dist)
@@ -1347,6 +1371,7 @@ def terrain_nodes_shot(outdir, guids, sql_file, dist, slot, map_wait):
         out = Path(outdir) / f"{r['guid']}_{re.sub(r'[^A-Za-z0-9]+', '_', r['name'])}.png"
         cl._shot(str(out))
         click.echo(f"{r['guid']} {r['name']} map {m} -> {out}")
+    cl.chat(".gm fly off")
     missing = set(want) - {r['guid'] for r in rows}
     if missing:
         click.echo(f"not herb/ore node spawns, skipped: {sorted(missing)}", err=True)

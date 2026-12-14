@@ -1,8 +1,9 @@
-"""Move gathering nodes out of the doodad models that hide them (I-485).
+"""Move gathering nodes out of the doodad models that hide them (I-485), out of the ground, down from
+mid-air and back within reach of walkable ground (ground_hits, merged from the F-170 check).
 
 Used by `zep world terrain nodes-fix` (pick new spots, write the SQL) and `nodes-shot` (F-219 shots).
 
-A candidate spot on rings around the node (0.5 yd steps out to maxr) is kept when:
+A candidate spot on rings around the node (the spot itself, then 0.5 yd steps out to maxr) is kept when:
   - client ground (ADT triangulation, client load order) exists, slope <= maxslope, and within maxdz of
     the old spot's ground (same level, no cliff hops)
   - no liquid above the ground there (ADT MH2O)
@@ -42,8 +43,94 @@ CHUNK = TILE / 16
 
 def should_move(hit):
     """F-219 calibration (I-485): a herb inside a model at any depth is hidden; ore pokes out of a model
-    until it is 1 yd or more inside. CLIP and shallow ore INSIDE stay visible."""
+    until it is 1 yd or more inside. CLIP and shallow ore INSIDE stay visible.
+    BURIED / FLOAT / UNREACH (ground_hits) always move."""
+    if hit['class'] in GROUND_CLASSES:
+        return True
     return hit['class'] == 'INSIDE' and (hit['kind'] == 'herb' or hit['dist'] >= 1.0)
+
+
+# Ground / reach classes (merged F-170 check into the node detector, 2026-12-14).
+# The navmesh sits up to ~2 yd ABOVE true ground (Thousand Needles: 95% of on-ground nodes within
+# 1.2 yd, max 1.96), so it is only trusted as a floor with NAV_SLACK of give.
+GROUND_CLASSES = ('BURIED', 'FLOAT', 'UNREACH')
+FOOT = {'herb': 0.5, 'ore': 1.0}          # node footprint radius for the terrain min / max
+BURY = {'herb': 1.0, 'ore': 1.0}          # centre this far under the LOWEST footprint terrain = hidden
+                                          # (F-219: Silverleaf 0.8 and Purple Lotus 0.45 down still show)
+FLOAT_GAP = 0.5                           # centre this far over the HIGHEST footprint terrain = floating
+NAV_SLACK = 2.5
+UNDERGROUND = 3.0                         # navmesh floor this far under terrain = cave / WMO floor
+REACH = 5.5                               # gameobject interaction range from walkable ground
+FLY_MAPS = {530, 571}                     # Outland / Northrend: peak nodes are reached by flying, no UNREACH
+
+
+def mesh_probe(spots):
+    """[(map, x, y, z)] -> [(dist3d, mesh_x, mesh_y, mesh_z) or None]: nearest walkable poly of ANY
+    slope (mmap_query raw* columns; its mesh* columns skip polys over 40 deg, which put nodes at cliff
+    feet 6-20 yd "away"). None = no poly within 5 yd."""
+    if not spots:
+        return []
+    inp = '\n'.join(f'{m} {x:.4f} {y:.4f} {z:.4f}' for m, x, y, z in spots) + '\nQUIT\n'
+    res = subprocess.run([str(MMAP), MMAPS], input=inp, capture_output=True, text=True, timeout=3600)
+    out = []
+    for ln in res.stdout.strip().split('\n'):
+        p = ln.split()
+        if 10 < len(p) < 15:
+            raise RuntimeError(f"{MMAP} predates the raw* columns (2026-12-14): rebuild it with "
+                               f"{MMAP.parent / 'build.sh'}")
+        if len(p) < 15 or float(p[5]) < 0:
+            out.append(None)
+        else:
+            out.append((float(p[11]), float(p[12]), float(p[13]), float(p[14])))
+    return out + [None] * (len(spots) - len(out))
+
+
+def ground_hits(rows, gr):
+    """BURIED / FLOAT / UNREACH hits for node rows (dicts: guid map x y z kind), at most one per node.
+    dist = depth under ground, height over it, or yards to the nearest walkable ground.
+
+      BURIED  centre under the lowest client terrain in the footprint (client load order, so OA ground),
+              or, on a cave / WMO floor (navmesh UNDERGROUND yd below terrain), under that floor by NAV_SLACK
+      FLOAT   centre over the highest footprint terrain and no walkable floor within NAV_SLACK under it
+      UNREACH no walkable ground within REACH yd - cannot be looted on foot. Disconnected navmesh
+              (mesa tops, sealed caves) is not detected.
+    """
+    mesh = mesh_probe([(r['map'], r['x'], r['y'], r['z']) for r in rows])
+    hits = []
+    for r, mp in zip(rows, mesh):
+        hit = _ground_class(r, mp, gr)
+        if hit is None and (mp is None or mp[0] > REACH) and r['map'] not in FLY_MAPS \
+                and not gr.wet(r['map'], r['x'], r['y'], r['z']):
+            hit = ('UNREACH', mp[0] if mp else 99.0, 'navmesh')   # under water = swim to it (Stranglekelp)
+        if hit:
+            hits.append({**r, 'class': hit[0], 'dist': hit[1], 'model': hit[2]})
+    return hits
+
+
+def _ground_class(r, mp, gr):
+    """(BURIED | FLOAT, dist, what) or None. BURIED / FLOAT win over UNREACH: they name the cause."""
+    m, x, y, z, kind = r['map'], r['x'], r['y'], r['z'], r['kind']
+    over = mp is not None and math.hypot(mp[1] - x, mp[2] - y) <= 1.5
+    floor = mp[3] if over else None
+    fr = FOOT[kind]
+    gs = [g for g in (gr.height(m, x + dx * fr, y + dy * fr)
+                      for dx, dy in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1))) if g is not None]
+    g0 = gs[0] if gs else None
+    indoors = g0 is not None and z < g0 - UNDERGROUND and gr.wmos_at(m, x, y, z)   # mine / cave WMO under terrain
+    if any(gr.hole(m, x + dx * fr, y + dy * fr) for dx, dy in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1))):
+        indoors = True                                  # terrain hole: the floor is a WMO
+    if indoors or (mp is not None and (g0 is None or mp[3] < g0 - UNDERGROUND)):  # floor well under terrain
+        if over and floor - z > NAV_SLACK:
+            return ('BURIED', floor - z, 'navmesh floor')
+        return None
+    if not gs:
+        return None
+    if z < min(gs) - BURY[kind]:
+        return ('BURIED', min(gs) - z, 'terrain')
+    if z > max(gs) + FLOAT_GAP and (floor is None or z - floor > NAV_SLACK) \
+            and not gr.wmos_at(m, x, y, z) and not gr.wet(m, x, y, z):   # WMO floors / water sit over terrain
+        return ('FLOAT', z - max(gs), 'terrain')
+    return None
 
 
 class Ground:
@@ -94,6 +181,21 @@ class Ground:
     def height(self, m, x, y):
         a = self.adt(m, x, y)[0]
         return a._terrain_triangle(x, y)[0] if a else None
+
+    def hole(self, m, x, y):
+        """True where the ADT cuts a terrain hole (MCNK 0x3C low-res bitmap, 2x2 quads a bit): the client
+        draws a WMO floor there (Uldaman dig site, mine mouths), so terrain height means nothing."""
+        a = self.adt(m, x, y)[0]
+        if a is None:
+            return False
+        step = CHUNK / 8
+        for mc in a.mcnks():
+            px, py = struct.unpack_from('<2f', mc, 0x68)
+            fx, fy = (px - x) / step, (py - y) / step
+            if 0 <= fx <= 8 and 0 <= fy <= 8:
+                r, c = min(int(fx), 7), min(int(fy), 7)
+                return bool(struct.unpack_from('<H', mc, 0x3C)[0] >> ((r // 2) * 4 + c // 2) & 1)
+        return False
 
     def slope(self, m, x, y, gz):
         hx = (self.height(m, x + 0.5, y) or gz) - (self.height(m, x - 0.5, y) or gz)
@@ -192,9 +294,9 @@ def candidates(det, gr, node, others, tier):
     g0 = gr.height(m, x, y)
     lift = z - g0 if g0 is not None else 0.0
     base_wmo = gr.wmos_at(m, x, y, z)
-    rej, out, rr = node.setdefault('reject', {}), [], 1.0
+    rej, out, rr = node.setdefault('reject', {}), [], 0.0   # r 0 = straight up / down (BURIED, FLOAT)
     while rr <= tier['maxr']:
-        k = max(12, int(2 * math.pi * rr / 0.75))
+        k = 1 if rr == 0 else max(12, int(2 * math.pi * rr / 0.75))
         for i in range(k):
             a = 2 * math.pi * i / k
             cx, cy = x + rr * math.cos(a), y + rr * math.sin(a)

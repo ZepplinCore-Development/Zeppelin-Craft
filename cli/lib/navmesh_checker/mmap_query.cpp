@@ -12,6 +12,10 @@
  *
  * Outputs one line per input:
  *   <mapId> <x> <y> <z> <ON_MESH|OFF_MESH> <dist> <zDiff> <meshX> <meshY> <meshZ> <slopeAngle>
+ *     <rawDist> <rawX> <rawY> <rawZ>
+ *
+ * mesh* = nearest poly no steeper than 40 deg (widens to 30 yd past cliff faces);
+ * raw*  = plain nearest walkable poly within 5 yd, any slope (what a player can stand on).
  *
  * Send "QUIT" or EOF to exit.
  *
@@ -287,6 +291,9 @@ static void checkPoint(uint32_t mapId, float x, float y, float z) {
     };
 
     float slopeAngle = calcSlope(polyRef);
+    float rawDist = dtVdist(point, closestPoint);
+    float rawPoint[3];
+    dtVcopy(rawPoint, closestPoint);
 
     // If nearest poly is too steep (cliff face), search wider for a flat surface
     const float MAX_SLOPE = 40.0f;
@@ -361,8 +368,9 @@ static void checkPoint(uint32_t mapId, float x, float y, float z) {
     // ON_MESH if 3D distance is small AND vertical gap is small
     bool onMesh = (dist <= 3.0f) && (fabsf(zDiff) <= 3.0f);
     const char* result = onMesh ? "ON_MESH" : "OFF_MESH";
-    printf("%u %.4f %.4f %.4f %s %.2f %.2f %.4f %.4f %.4f %.1f\n",
-           mapId, x, y, z, result, dist, zDiff, meshX, meshY, meshZ, slopeAngle);
+    printf("%u %.4f %.4f %.4f %s %.2f %.2f %.4f %.4f %.4f %.1f %.2f %.4f %.4f %.4f\n",
+           mapId, x, y, z, result, dist, zDiff, meshX, meshY, meshZ, slopeAngle,
+           rawDist, rawPoint[2], rawPoint[0], rawPoint[1]);
 }
 
 // ── Main ────────────────────────────────────────────────────────────────────
