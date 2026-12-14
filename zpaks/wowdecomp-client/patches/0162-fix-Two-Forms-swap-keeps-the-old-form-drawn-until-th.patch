@@ -1,0 +1,431 @@
+From 9463bba2f03a6c71ee2d3330980fdda3eecff473 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Mon, 14 Dec 2026 14:09:34 +0000
+Subject: [PATCH] fix: Two Forms swap keeps the old form drawn until the new
+ one is ready (ACI-437)
+
+- ZepFormSwap: on the altered-form bit flip, build the new form's model and a
+  throw-away texture copy off-screen; swap in one frame once loaded (3 s fallback)
+- Player_C look handlers skip the old form's appearance while a swap is pending
+- Removes the ~0.8 s invisible gap both ways; display-id swaps (Cat Form) unchanged
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJTszCPe7S31Jed8ChX
+---
+ WoW/Source/Object/ObjectClient/Player_C.cpp  |  31 ++-
+ WoW/Source/Object/ObjectClient/Unit_C.cpp    | 243 ++++++++++++++++++-
+ WoW/Source/Object/ObjectClient/ZepFormSwap.h |  39 +++
+ 3 files changed, 307 insertions(+), 6 deletions(-)
+ create mode 100644 WoW/Source/Object/ObjectClient/ZepFormSwap.h
+
+diff --git a/WoW/Source/Object/ObjectClient/Player_C.cpp b/WoW/Source/Object/ObjectClient/Player_C.cpp
+index c993529a..65bfa0b7 100644
+--- a/WoW/Source/Object/ObjectClient/Player_C.cpp
++++ b/WoW/Source/Object/ObjectClient/Player_C.cpp
+@@ -1,4 +1,5 @@
+ #include "Player_C.h"
++#include "WoW/Source/Object/ObjectClient/ZepFormSwap.h"    // Not in the original (ACI-437)
+ #include <malloc.h>
+ #include "Engine/Source/Base/CDataStore.h"
+ #include "Engine/Source/BlizzardCore/SFile2-Core.h"
+@@ -512,6 +513,11 @@ static int32_t OnUpdateInebriation(WOWGUID guid, uint32_t fieldOffset, uint32_t
+ static int32_t OnUpdatePlayerHairColor(WOWGUID guid, uint32_t fieldOffset, uint32_t fieldSize, const void* oldValue, void* param) {
+     CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(guid, TYPEMASK_PLAYER, __FILE__, __LINE__));
+ 
++    // Not in the original (ACI-437): the look fields already hold the other form's values while a form swap is pending
++    if (player && ZepFormSwap::ComponentIsOtherForm(player)) {
++        return 1;
++    }
++
+     if (player) {
+         if (player->m_characterComponent) {
+             player->m_characterComponent->SetHairColor(player->m_player->m_playerBytes[3], true, nullptr);
+@@ -533,6 +539,11 @@ static int32_t OnUpdatePlayerHairColor(WOWGUID guid, uint32_t fieldOffset, uint3
+ static int32_t OnUpdatePlayerSkinID(WOWGUID guid, uint32_t fieldOffset, uint32_t fieldSize, const void* oldValue, void* param) {
+     CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(guid, TYPEMASK_PLAYER, __FILE__, __LINE__));
+ 
++    // Not in the original (ACI-437): the look fields already hold the other form's values while a form swap is pending
++    if (player && ZepFormSwap::ComponentIsOtherForm(player)) {
++        return 1;
++    }
++
+     if (player) {
+         if (player->m_characterComponent) {
+             player->m_characterComponent->SetSkinColor(player->m_player->m_playerBytes[0], true, false, nullptr);
+@@ -554,6 +565,11 @@ static int32_t OnUpdatePlayerSkinID(WOWGUID guid, uint32_t fieldOffset, uint32_t
+ static int32_t OnUpdatePlayerHairStyle(WOWGUID guid, uint32_t fieldOffset, uint32_t fieldSize, const void* oldValue, void* param) {
+     CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(guid, TYPEMASK_PLAYER, __FILE__, __LINE__));
+ 
++    // Not in the original (ACI-437): the look fields already hold the other form's values while a form swap is pending
++    if (player && ZepFormSwap::ComponentIsOtherForm(player)) {
++        return 1;
++    }
++
+     if (player) {
+         bool activePlayer = ClntObjMgrGetActivePlayer() == guid;
+         CCharacterComponent* component = player->m_characterComponent;
+@@ -586,6 +602,11 @@ static int32_t OnUpdatePlayerHairStyle(WOWGUID guid, uint32_t fieldOffset, uint3
+ static int32_t OnUpdatePlayerFacialStyle(WOWGUID guid, uint32_t fieldOffset, uint32_t fieldSize, const void* oldValue, void* param) {
+     CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(guid, TYPEMASK_PLAYER, __FILE__, __LINE__));
+ 
++    // Not in the original (ACI-437): the look fields already hold the other form's values while a form swap is pending
++    if (player && ZepFormSwap::ComponentIsOtherForm(player)) {
++        return 1;
++    }
++
+     if (player) {
+         bool activePlayer = ClntObjMgrGetActivePlayer() == guid;
+         CCharacterComponent* component = player->m_characterComponent;
+@@ -624,13 +645,13 @@ static int32_t OnUpdatePlayerZepSlots(WOWGUID guid, uint32_t fieldOffset, uint32
+ 
+     // Zeppelin F-236: bit 31 = the worgen human form. The server writes the form's look into the appearance fields in
+     // the same update, so a flip rebuilds the character as the other race (GetLocalDisplayID / InitializeComponent)
++    // ACI-437: the old form keeps drawing until the new one is loaded and baked (ZepFormSwap), then swaps in one frame
+     if (oldValue && ((*static_cast<const uint32_t*>(oldValue) ^ player->m_obj->m_pad) & 0x80000000u)) {
+-        player->UpdateDisplayInfo(0);
+-
+-        if (ClntObjMgrGetActivePlayer() != guid) {
+-            CGGameUI::UnitModelUpdate(guid, 3);
+-        }
++        ZepFormSwap::Begin(player);
++        return 1;
++    }
+ 
++    if (ZepFormSwap::ComponentIsOtherForm(player)) {
+         return 1;
+     }
+ 
+diff --git a/WoW/Source/Object/ObjectClient/Unit_C.cpp b/WoW/Source/Object/ObjectClient/Unit_C.cpp
+index 71477b0e..2857d9a8 100644
+--- a/WoW/Source/Object/ObjectClient/Unit_C.cpp
++++ b/WoW/Source/Object/ObjectClient/Unit_C.cpp
+@@ -17,6 +17,8 @@
+ #include "Engine/Source/Tempest/CRandom.h"
+ #include "WoW/Common/ComponentCore/CharacterComponent.h"
+ #include "WoW/Common/ComponentCore/ZepCustomizations.h"    // Not in the original (F-230)
++#include "WoW/Source/Object/ObjectClient/ZepFormSwap.h"         // Not in the original (ACI-437)
++#include <vector>
+ #include "WoW/Source/DB/DBClient/CreatureStats_C.h"
+ #include "WoW/Source/DB/DBClient/DBCacheInstances.h"
+ #include "WoW/Source/DB/DBClient/DBClient.h"
+@@ -813,6 +815,7 @@ void CGUnit_C::PostAnimate(CGWorldFrame* worldFrame) {
+ // VERIFY: ad7e4a0e manual
+ // OFFSET: 0x00734390
+ void CGUnit_C::UpdateDisplay(uint32_t time) {
++    ZepFormSwap::Tick(this);    // Not in the original (ACI-437): swap to a prepared form once it is ready
+     this->UpdateCritterDisplay();
+ 
+     if ((this->m_modelFlags & 0x200000) && this->GetObjectModel()->IsLoaded(0, 0)) {
+@@ -1073,7 +1076,12 @@ void CGUnit_C::UpdateDisplayInfo(int32_t force) {
+     const char* fileName;
+     this->GetModelFileName(&fileName);
+ 
+-    CM2Model* model = World::s_m2Scene->CreateModel(fileName, 0);
++    // Not in the original (ACI-437): a form swap hands over the model it prepared (already loaded)
++    CM2Model* model = ZepFormSwap::TakeModel(this, fileName);
++
++    if (!model) {
++        model = World::s_m2Scene->CreateModel(fileName, 0);
++    }
+ 
+     if (!model) {
+         return;
+@@ -10504,6 +10512,8 @@ void CGUnit_C::ClearWeaponTrailHandles() {
+ // VERIFY: e7c232db manual
+ // OFFSET: [0x00734B50, 0x00737BA0]
+ CGUnit_C::~CGUnit_C() {
++    ZepFormSwap::Drop(this);    // Not in the original (ACI-437)
++
+     while (this->m_missiles) {
+         this->m_missiles->DeleteSelf();
+     }
+@@ -10610,6 +10620,7 @@ CGUnit_C::~CGUnit_C() {
+ // OFFSET: 0x00734FD0
+ void CGUnit_C::Disable() {
+     CGObject_C::Disable();
++    ZepFormSwap::Drop(this);    // Not in the original (ACI-437)
+     CMissileCollision::RemoveUnitFromSystem(this);
+ 
+     VehicleRec* vehicleRec = this->m_vehicle ? this->m_vehicle->m_vehicleRec : nullptr;
+@@ -24189,3 +24200,233 @@ void CGUnit_C::CleanUpVehicleBoneAnimsBeforeObjectModelChange() {
+     vehicle->m_flags &= ~0x1;
+     vehicle->m_forceFacingGuid = WOWGUID();
+ }
++
++// Not in the original (Zeppelin ACI-437): see ZepFormSwap.h
++namespace ZepFormSwap {
++    static const uint32_t kTimeoutMs = 3000;
++
++    struct Prep {
++        CGUnit_C* unit;
++        uint64_t guid;
++        const char* fileName;               // the target CreatureModelData file (DBC string, stable)
++        CM2Model* model;                    // the new form's model, one reference held
++        CM2Model* warmModel;                // a second instance of it for the warm component, so the component's
++                                            // helm / shoulder / ZepEquipModels attachments never land on `model`
++        CCharacterComponent* component;     // warms the new form's textures; built once the model is loaded
++        uint32_t start;
++    };
++
++    static std::vector<Prep> s_preps;
++    static Prep* Find(const CGUnit_C* unit) {
++        for (Prep& prep : s_preps) {
++            if (prep.unit == unit && prep.guid == unit->m_obj->m_guid.m_guid) {
++                return &prep;
++            }
++        }
++
++        return nullptr;
++    }
++
++    static void Free(Prep& prep) {
++        if (prep.component) {
++            CCharacterComponent::FreeComponent(prep.component);     // releases its model reference
++            prep.component = nullptr;
++        }
++
++        if (prep.warmModel) {
++            prep.warmModel->Release();
++            prep.warmModel = nullptr;
++        }
++
++        if (prep.model) {
++            prep.model->Release();
++            prep.model = nullptr;
++        }
++    }
++
++    static void Erase(const CGUnit_C* unit) {
++        for (size_t i = 0; i < s_preps.size(); i++) {
++            if (s_preps[i].unit == unit) {
++                Free(s_preps[i]);
++                s_preps.erase(s_preps.begin() + i);
++                return;
++            }
++        }
++    }
++
++    // A component for the new form on the prepared model, as InitializeComponent would build it (InitializeExtendedDisplay
++    // reads only m_worldModel and the look fields), plus the armour, so every texture of the new form starts loading
++    static CCharacterComponent* BuildComponent(CGUnit_C* unit, CM2Model* model) {
++        CGPlayer_C* player = static_cast<CGPlayer_C*>(unit);
++        CM2Model* keptModel = unit->m_worldModel;
++        CCharacterComponent* keptComponent = unit->m_characterComponent;
++        unit->m_worldModel = model;
++        unit->m_characterComponent = nullptr;
++        unit->InitializeExtendedDisplay(player, 0);
++        CCharacterComponent* component = unit->m_characterComponent;
++        unit->m_worldModel = keptModel;
++        unit->m_characterComponent = keptComponent;
++
++        if (!component) {
++            return nullptr;
++        }
++
++        if (player->CanEquipItemsInThisForm()) {
++            for (uint32_t slot = 0; slot <= 18; slot++) {
++                if (slot >= 15 && slot <= 17) {
++                    continue;                               // hand items are models the swap re-attaches
++                }
++
++                uint32_t displayId = player->m_player->m_playerVisibleItems[slot].GetDisplayID();
++
++                if (displayId) {
++                    component->AddItemBySlot(static_cast<INVENTORY_SLOTS>(slot), displayId, 0);
++                }
++            }
++        }
++
++        component->RenderPrep(0);   // queue it: CCharacterComponent::Update loads and bakes it like any other
++        return component;
++    }
++
++    static void Commit(CGUnit_C* unit, Prep* prep) {
++        CM2Model* prepared = prep->model;
++        CCharacterComponent* warm = prep->component;
++        CM2Model* warmModel = prep->warmModel;
++        prep->component = nullptr;      // kept alive (its textures stay resident) until the real component has baked
++        prep->warmModel = nullptr;
++
++        unit->UpdateDisplayInfo(0);     // takes the prepared model through TakeModel, which ends the swap
++
++        if (unit->m_worldModel == prepared && (unit->m_clientFlags & 0x400000) && unit->InitializeComponent() && unit->m_characterComponent) {
++            unit->m_characterComponent->RenderPrep(1);      // bake now from the warm textures: no hidden frame
++        }
++
++        if (warm) {
++            CCharacterComponent::FreeComponent(warm);
++        }
++
++        if (warmModel) {
++            warmModel->Release();
++        }
++    }
++
++    void Begin(CGUnit_C* unit) {
++        Erase(unit);
++
++        // A flip back to the form still drawn (before a swap finished) needs nothing
++        if (!unit->DisplayInfoNeedsUpdate()) {
++            return;
++        }
++
++        CreatureDisplayInfoRec* displayRec = g_creatureDisplayInfoDB.GetRecord(unit->GetLocalDisplayID());
++        CreatureModelDataRec* modelData = displayRec ? g_creatureModelDataDB.GetRecord(displayRec->m_modelID) : nullptr;
++        CM2Model* model = nullptr;
++
++        // Only a player character model built from the look fields can be prepared like this; anything else (an NPC
++        // display, a mirror image) swaps the stock way
++        if ((unit->m_obj->m_type & TYPEMASK_PLAYER) && modelData && modelData->m_modelName && (modelData->m_flags & 0x4) && !displayRec->m_extendedDisplayInfoID && !(unit->m_unit->m_unitFieldFlags2 & 0x10)) {
++            model = World::s_m2Scene->CreateModel(modelData->m_modelName, 0);
++        }
++
++        CM2Model* warmModel = model ? World::s_m2Scene->CreateModel(modelData->m_modelName, 0) : nullptr;
++
++        if (!warmModel) {
++            if (model) {
++                model->Release();
++            }
++
++            unit->UpdateDisplayInfo(0);
++            return;
++        }
++
++        Prep prep = {};
++        prep.unit = unit;
++        prep.guid = unit->m_obj->m_guid.m_guid;
++        prep.fileName = modelData->m_modelName;
++        prep.model = model;
++        prep.warmModel = warmModel;
++        prep.start = OsGetAsyncTimeMs();
++        s_preps.push_back(prep);
++    }
++
++    void Tick(CGUnit_C* unit) {
++        if (s_preps.empty()) {
++            return;
++        }
++
++        Prep* prep = Find(unit);
++
++        if (!prep) {
++            return;
++        }
++
++        uint32_t elapsed = OsGetAsyncTimeMs() - prep->start;
++
++        if (elapsed >= kTimeoutMs) {
++            Commit(unit, prep);
++            return;
++        }
++
++        if (!prep->component) {
++            if (!prep->model->IsLoaded(0, 0) || !prep->warmModel->IsLoaded(0, 0)) {
++                return;
++            }
++
++            prep->component = BuildComponent(unit, prep->warmModel);
++
++            if (!prep->component) {
++                Commit(unit, prep);
++            }
++
++            return;
++        }
++
++        if (prep->component->RenderPrep(0) && prep->warmModel->IsDrawable(0, 1)) {
++            Commit(unit, prep);
++        }
++    }
++
++    CM2Model* TakeModel(CGUnit_C* unit, const char* fileName) {
++        Prep* prep = Find(unit);
++
++        if (!prep) {
++            return nullptr;
++        }
++
++        CM2Model* model = nullptr;
++
++        if (prep->model && fileName && !SStrCmpI(prep->fileName, fileName, STORM_MAX_STR)) {
++            model = prep->model;
++            prep->model = nullptr;
++        }
++
++        Erase(unit);
++        return model;
++    }
++
++    void Drop(CGUnit_C* unit) {
++        if (!s_preps.empty()) {
++            Erase(unit);
++        }
++    }
++
++    bool ComponentIsOtherForm(CGPlayer_C* player) {
++        CCharacterComponent* component = player->m_characterComponent;
++
++        if (!component) {
++            return false;
++        }
++
++        uint32_t race = player->m_unit->m_unitFieldBytes0[0];
++        uint32_t altered = ClientGetAlteredFormRace(race);
++
++        if (!altered) {
++            return false;
++        }
++
++        uint32_t built = component->m_data.m_preferences.m_raceID;
++        uint32_t drawn = player->IsInAlteredForm() ? altered : race;
++        return (built == race || built == altered) && built != drawn;
++    }
++}
+diff --git a/WoW/Source/Object/ObjectClient/ZepFormSwap.h b/WoW/Source/Object/ObjectClient/ZepFormSwap.h
+new file mode 100644
+index 00000000..4f7337d3
+--- /dev/null
++++ b/WoW/Source/Object/ObjectClient/ZepFormSwap.h
+@@ -0,0 +1,39 @@
++#ifndef WOW_SOURCE_OBJECT_OBJECTCLIENT_ZEPFORMSWAP_H
++#define WOW_SOURCE_OBJECT_OBJECTCLIENT_ZEPFORMSWAP_H
++
++// Not in the original (Zeppelin ACI-437): a seamless Two Forms swap (worgen <-> human, ACF-236).
++//
++// Stock UpdateDisplayInfo swaps in a brand-new CM2Model and frees the character component in the same frame, and
++// CGUnit_C::ShouldRender hides the unit until that model has loaded and the new component has baked its textures:
++// the character vanished for ~0.8 s on every form change. Here the new form is built off-screen first (its model,
++// and a throw-away component that loads the skin, face, hair and armour textures); the old form keeps drawing; once
++// the new one is ready the stock swap runs on the prepared model and bakes synchronously from the warm textures, so
++// the old form is replaced by the new one in a single frame. A swap that is not ready after kTimeoutMs falls back
++// to the stock behaviour.
++
++#include <cstdint>
++
++class CGUnit_C;
++class CGPlayer_C;
++class CM2Model;
++
++namespace ZepFormSwap {
++    // The OBJECT_FIELD_PADDING form bit flipped (the look fields arrived in the same update): start the swap
++    void Begin(CGUnit_C* unit);
++
++    // Every frame from CGUnit_C::ShouldRender: finish the swap once the new form is ready
++    void Tick(CGUnit_C* unit);
++
++    // From UpdateDisplayInfo: the prepared model when it is for fileName (the caller takes the reference), else null.
++    // Any pending swap of this unit ends here: the display is being rebuilt now.
++    CM2Model* TakeModel(CGUnit_C* unit, const char* fileName);
++
++    // The unit is going away: free anything prepared for it
++    void Drop(CGUnit_C* unit);
++
++    // True while the player's component still draws the other form of a two-form race (the look fields already hold
++    // the new form's values): appearance field handlers must not apply them to it
++    bool ComponentIsOtherForm(CGPlayer_C* player);
++}
++
++#endif
+-- 
+2.34.1
+
