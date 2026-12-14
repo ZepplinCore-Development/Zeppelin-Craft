@@ -118,7 +118,7 @@ def rare_item(zone_name: str, key: str) -> dict:
 
 
 def showcase_item(key: str) -> dict:
-    """Card PNG as the embed image + the WebM as `files` (WoWChat attaches each after the image)."""
+    """Card PNG as the embed image; the WebM as `files` = a second message right under it (WoWChat and post_now)."""
     from lib import showcase as sc
     payload, png, extra = sc.payload(key)
     it = _item('showcase', key, payload, png)
@@ -255,17 +255,23 @@ def post_now(item: dict | str, channel=None, log=print) -> dict:
     if not bot:
         raise RuntimeError(f'no bot token: {qr.BOT_TOKEN_FILE}')
     payload = {'content': it['content'], 'embeds': [it['embed']]}
-    names = [it['image']] + it.get('files', [])
-    handles = [(QUEUE_DIR / n).open('rb') for n in names]
-    try:
-        resp = requests.post(f"{qr.DISCORD_API}/channels/{bot[1]}/messages", timeout=60,
-                             headers={'Authorization': f'Bot {bot[0]}'}, data={'payload_json': json.dumps(payload)},
-                             files={f'files[{k}]': (n, fh, _mime(n)) for k, (n, fh) in enumerate(zip(names, handles))})
-    finally:
-        for fh in handles:
-            fh.close()
+    url, auth = f"{qr.DISCORD_API}/channels/{bot[1]}/messages", {'Authorization': f'Bot {bot[0]}'}
+
+    def send(names, data):
+        handles = [(QUEUE_DIR / n).open('rb') for n in names]
+        try:
+            return requests.post(url, timeout=60, headers=auth, data=data,
+                                 files={f'files[{k}]': (n, fh, _mime(n)) for k, (n, fh) in enumerate(zip(names, handles))})
+        finally:
+            for fh in handles:
+                fh.close()
+    resp = send([it['image']], {'payload_json': json.dumps(payload)})
     if resp.status_code >= 300:
         raise RuntimeError(f"{iid}: Discord answered {resp.status_code} {resp.text[:200]}")
+    if it.get('files'):              # follow-up message right under the card: a message's attachments draw above
+        r2 = send(it['files'], {})       # its embed (same as WoWChat)
+        if r2.status_code >= 300:
+            raise RuntimeError(f"{iid}: card posted, but Discord answered {r2.status_code} to the video: {r2.text[:200]}")
     now = _now()
     it.update(posted=now.strftime('%Y-%m-%d %H:%M:%S'), message=resp.json().get('id'), date=now.date().isoformat(),
               forced=True)

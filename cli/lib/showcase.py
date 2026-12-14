@@ -1,5 +1,5 @@
 """Showcase posts (ACF-247) for a new quest hub or place: a static card PNG (title, blurb, givers/quests or
-features, zone map with the spot) as the embed image, plus the scene fly-by WebM as a second attachment.
+features, zone map with the spot) as the embed image, then the scene fly-by WebM as a message right under it.
 post_video (scene + card in one WebM) was tried and posted once (2026-12-14); Justin prefers them split.
 
 One JSON spec per showcase in cli/data/showcases/<key>.json - the template every future hub or
@@ -135,8 +135,8 @@ VIDEO_MB = 6.0         # the scene render; the card PNG (~2.5-3 MB) shares the m
 
 def payload(key: str) -> tuple[dict, Path, list[Path]]:
     """(Discord message, card PNG, [scene WebM]): the static card is the embed image (title, footer
-    'Showcase <key>' = WoWChat's guard); the scene video rides as a second attachment and plays inline - Discord
-    shows no video inside an embed. Card rebuilt when the spec or this code is newer; both fit UPLOAD_MB."""
+    'Showcase <key>' = WoWChat's guard); the scene video follows as a SECOND MESSAGE straight after - in one
+    message Discord draws attachments above the embed, so the video would sit over the card. Card rebuilt when the spec or this code is newer; both fit UPLOAD_MB."""
     s = load(key)
     vid = video_path(s)
     if not vid.exists():
