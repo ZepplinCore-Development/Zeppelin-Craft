@@ -896,6 +896,30 @@ def build_talent_editor_icons(ctx, overwrite):
         raise click.ClickException("TalentEditor icon sync failed")
 
 
+@build.command('tracking-icons')
+@click.option('--preview', type=click.Path(), default=None, help='Also write a 3x PNG of the atlas here')
+def build_tracking_icons(preview):
+    """Generate the minimap tracking icons (ACF-075 / ACI-520) into zep-options (PATCH-A).
+
+    Writes Interface\\Minimap\\ZepTrackingIcons.blp (8x4 cells of 32 px) and the menu icon
+    Interface\\Minimap\\Tracking\\Rare.blp as uncompressed BLP2.
+
+    Traps:
+      - Cell numbers are fixed by the x64 client (MinimapFrame.cpp ZEP_ICON_*): herbs 0,
+        minerals 1, treasure 2, fish 3, gas 4, rare 5, mailbox 6, town type n -> 8 + n.
+        Change both sides together.
+      - Town icons are the stock tracking-menu art from the Asset Library STOCK extract.
+      - After regenerating, delete the parsed-assets copies (same byte size = skipped)
+        and run `zep build patch-mpq --parse-build -p A`.
+
+    Example: zep build tracking-icons --preview /tmp/atlas.png
+    """
+    from lib.tracking_icons import build as build_icons
+    res = build_icons(preview=Path(preview) if preview else None)
+    click.echo(f"atlas {res['atlas']}  cells {res['cells']}")
+    click.echo(f"menu  {res['menu']}")
+
+
 @build.command('talent-browser')
 @click.option('--target', '-t', 'target', type=click.Path(), default=None,
               help='Deploy directory (default: <NGINX_PATH>/talents)')

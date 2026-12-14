@@ -1,5 +1,7 @@
 -- Legacy starting-spells grab-bag (professions, hearthstone, mage extras, banking).
 -- Lockpicking (1804) moved to zep-professions/sql/zz_[F-031]_lockpicking_grant.sql.
+-- Find Minerals and Herbs 91049 retired (ACI-520): tracking is multi-select, so everyone gets the two stock spells.
+DELETE FROM playercreateinfo_spell_custom WHERE Spell = 91049;
 REPLACE INTO playercreateinfo_spell_custom (racemask,classmask,Spell,Note)
     VALUES
     (0,0,10768,'Skinning'),
@@ -14,7 +16,8 @@ REPLACE INTO playercreateinfo_spell_custom (racemask,classmask,Spell,Note)
     (0,0,25229,'jewelcrafting'),
     (0,0,45357,'inscription'),
     (0,0,8690,'Hearthstone'),
-    (0,0,91049,'Find Minerals and Herbs'),
+    (0,0,2383,'Find Herbs'),
+    (0,0,2580,'Find Minerals'),
     (0,128,91056,'Magical Attunement'),
     (0,128,91058,'Mind Freak'),
     (0,128,91057,'Conjure Arcane Ward'),

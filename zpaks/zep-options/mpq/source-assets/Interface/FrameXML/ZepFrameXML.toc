@@ -2,7 +2,9 @@
 ## One owner: zpak zep-options. Add further Zeppelin FrameXML files here.
 ## ZepHDOptions.lua builds the themed Video Options pages (F-234); it absorbed the F-232 Advanced page.
 ## ZepBonusLoot.lua announces and marks profession tool bonus-roll loot (ACF-001, needs the ZepBonusLoot exe extension).
+## ZepTracking.lua makes the minimap tracking menu multi-select (ACF-075 / ACI-520).
 
 ZepHDOptions.lua
 ZepLootBeamOptions.lua
 ZepBonusLoot.lua
+ZepTracking.lua
