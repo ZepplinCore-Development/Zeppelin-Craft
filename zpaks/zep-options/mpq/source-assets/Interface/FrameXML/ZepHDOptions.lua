@@ -33,9 +33,10 @@ local benchResults = {};
 -- Zeppelin F-223A: Cataclysm's own presets (HdCataViewDistance.h Profiles): view distance in yards; object detail
 -- distance x0.5 / 0.75 / 1 / 1.25 / 1.5.
 local CATA_VIEW = { [0] = "Off", "Low (185 yd)", "Fair (507 yd)", "Good (727 yd)", "High (1057 yd)", "Ultra (1250 yd)" };
--- Zeppelin I-471: M2 alpha-key threshold (m2AlphaKey). ALPHA_KEY_ENDS: the slider's end labels (the full names do not fit).
-local ALPHA_KEY = { [0] = "Stock (224)", "Per model", "Retail (128) everywhere" };
-local ALPHA_KEY_ENDS = { "Stock", "Retail" };
+-- Zeppelin I-471 (user, 2026-12-14): the M2 alpha-key threshold is always per model (m2AlphaKey 1); Stock and Retail
+-- everywhere only ever lost leaves or outlined old effects, so the menu has no control for it. A value saved from the
+-- old Leaf Cut-Out slider is put back to 1 here; the CVar stays for console A/B.
+if ( GetCVar("m2AlphaKey") ~= nil and GetCVar("m2AlphaKey") ~= "1" ) then SetCVar("m2AlphaKey", 1); end
 -- Zeppelin ACI-475: the preset sliders' steps (user, 2026-12-13). The stock Shadow Quality preset (extShadowQuality) has
 -- no control (user, 2026-11-03): the client derives its shadow mode from the hdShadow* settings.
 local QUALITY_OFF_HIGH = { [0] = "Off", "Low", "Medium", "High" };
@@ -471,10 +472,6 @@ local PAGES = {
 				C{ cvar = "hdCMAA", text = "Edge Smoothing (CMAA2)", vulkan = true,
 				   info = "Smooths the jagged edges Multisampling leaves: the water's edge along the shore, leaves and fences against the sky. Works with or without Multisampling. Does not stop the shimmer of moving grass.",
 				   cost = "about +0.2 to 0.6 ms GPU per frame at 4K." },
-				-- Zeppelin I-471: both renderers, applied as it moves (the client reads the CVar every frame).
-				S{ cvar = "m2AlphaKey", scene = "grass", text = "Leaf Cut-Out (Alpha Key)", minValue = 0, maxValue = 2, valueStep = 1, names = ALPHA_KEY, ends = ALPHA_KEY_ENDS, live = true,
-				   info = "Where leaves, grass and fences are cut out. Newer models (Cataclysm and later) lose leaves at the original cut. Per model gives only them the lower cut; Retail everywhere can outline some old effects (Shattrath braziers).",
-				   cost = NO_COST },
 			},
 			{
 				-- Zeppelin ACI-475 (user, 2026-12-13): TAA + Object Motion folded into one quality slider; Frame Weight (0.1) and
