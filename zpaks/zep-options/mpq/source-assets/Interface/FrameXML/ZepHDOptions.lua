@@ -32,7 +32,7 @@ local benchResults = {};
 
 -- Zeppelin F-223A: Cataclysm's own presets (HdCataViewDistance.h Profiles): view distance in yards; object detail
 -- distance x0.5 / 0.75 / 1 / 1.25 / 1.5.
-local VIEW_QUALITY = { [0] = "Low (185 yd)", "Fair (507 yd)", "Good (727 yd)", "High (1057 yd)", "Ultra (1250 yd)" };
+local CATA_VIEW = { [0] = "Off", "Low (185 yd)", "Fair (507 yd)", "Good (727 yd)", "High (1057 yd)", "Ultra (1250 yd)" };
 -- Zeppelin I-471: M2 alpha-key threshold (m2AlphaKey). ALPHA_KEY_ENDS: the slider's end labels (the full names do not fit).
 local ALPHA_KEY = { [0] = "Stock (224)", "Per model", "Retail (128) everywhere" };
 local ALPHA_KEY_ENDS = { "Stock", "Retail" };
@@ -146,37 +146,6 @@ local function CharShadowsWrite (quality)
 	end
 end
 
--- Contact shadows. Vulkan without Multisampling: part of the soft sun shadows (World Shadows Medium and up), Off / On.
--- Vulkan under Multisampling (Effects With Multisampling off): on their own, Off / Half (hdSunContactHalf, half
--- resolution) / Full. Direct3D 9: hdContactShadow, Off / On.
-local CONTACT_3 = { [0] = "Off", "Half", "Full" };
-local OFF_ON = { [0] = "Off", "On" };
-local function ContactPrepare (entry)
-	entry.parent, entry.parentMin = nil, nil;
-	entry.maxValue, entry.names = 1, OFF_ON;
-	if ( not VulkanRunning() ) then
-		entry.needs = "hdContactShadow";
-	elseif ( MsaaRunning() ) then
-		entry.needs = "hdSunContact";
-		entry.maxValue, entry.names = 2, CONTACT_3;
-	else
-		entry.needs = "hdSunContact";
-		entry.parent, entry.parentMin = "zepWorldShadows", 2;
-	end
-end
-local function ContactRead (get)
-	if ( not VulkanRunning() ) then return get("hdContactShadow") == "1" and 1 or 0; end
-	if ( get("hdSunContact") == "0" ) then return 0; end
-	if ( MsaaRunning() ) then return get("hdSunContactHalf") == "1" and 1 or 2; end
-	return 1;
-end
-local function ContactWrite (position)
-	position = floor(position + 0.5);
-	if ( not VulkanRunning() ) then Put("hdContactShadow", position > 0 and 1 or 0); return; end
-	Put("hdSunContact", position > 0 and 1 or 0);
-	if ( position > 0 and MsaaRunning() ) then Put("hdSunContactHalf", position == 1 and 1 or 0); end
-end
-
 -- One darkness for the soft sun shadows and the contact shadows of both renderers.
 local function DarknessRead (get)
 	return tonumber(get("hdSunStrength") or get("hdContactShadowStrength") or "") or 1;
@@ -251,15 +220,20 @@ local PAGES = {
 		columns = {
 			{
 				S{ cvar = "farclip", text = "FARCLIP", minValue = 177, maxValue = 1277, valueStep = 50,
-				   info = "How far away terrain and objects are drawn, in yards. Higher shows more of the world. Greyed out while Cataclysm View Distance is on." },
+				   info = "How far away terrain and objects are drawn, in yards. Higher shows more of the world. Greyed out unless Cataclysm View Distance is Off." },
 				S{ cvar = "horizonFarclipScale", text = "Horizon Distance", minValue = 3, maxValue = 12, valueStep = 0.5, bench = true,
 				   tooltip = "How far past the view distance the low-detail horizon terrain is drawn, as a multiple of the view distance.",
-				   info = "How far past the view distance the low-detail horizon is drawn, as a multiple of it. Greyed out while Cataclysm View Distance is on." },
-				C{ cvar = "hdCataViewDistance", text = "Cataclysm View Distance",
-				   tooltip = "Draw terrain, the horizon and large objects with Cataclysm's distance rules instead of the original ones.",
-				   info = "Cataclysm's distance rules for terrain, the horizon and large objects. While on, View Quality sets the distance and the sliders above grey out." },
-				S{ cvar = "hdCataViewQuality", parent = "hdCataViewDistance", text = "View Quality", minValue = 0, maxValue = 4, valueStep = 1, names = VIEW_QUALITY,
-				   info = "Cataclysm's preset: how far the world is drawn (185, 507, 727, 1057 or 1250 yards) and how far small and medium objects stay visible (half, three quarters, normal, 1.25 or 1.5 times the normal distance). The low-detail horizon always reaches four times the view distance, large buildings 2050 yards." },
+				   info = "How far past the view distance the low-detail horizon is drawn, as a multiple of it. Greyed out unless Cataclysm View Distance is Off." },
+				-- Zeppelin ACI-475 (user, 2026-12-14): a setting that can be switched off is one slider with Off at the left
+				-- (was a Cataclysm View Distance check box + a View Quality slider).
+				P{ key = "zepCataView", needs = "hdCataViewDistance", text = "Cataclysm View Distance", minValue = 0, maxValue = 5, valueStep = 1, names = CATA_VIEW,
+				   steps = { [0] = { hdCataViewDistance = 0 }, { hdCataViewDistance = 1, hdCataViewQuality = 0 }, { hdCataViewDistance = 1, hdCataViewQuality = 1 },
+				             { hdCataViewDistance = 1, hdCataViewQuality = 2 }, { hdCataViewDistance = 1, hdCataViewQuality = 3 }, { hdCataViewDistance = 1, hdCataViewQuality = 4 } },
+				   read = function (get)
+					   if ( get("hdCataViewDistance") ~= "1" ) then return 0; end
+					   return min(max(floor((tonumber(get("hdCataViewQuality") or "") or 4) + 0.5), 0), 4) + 1;
+				   end,
+				   info = "Off: the original distance rules (the sliders above), which grey out otherwise. Low to Ultra: Cataclysm's preset: how far the world is drawn (185, 507, 727, 1057 or 1250 yards) and how far small and medium objects stay visible (half, three quarters, normal, 1.25 or 1.5 times the normal distance). The low-detail horizon always reaches four times the view distance, large buildings 2050 yards." },
 			},
 			{
 			},
@@ -381,11 +355,14 @@ local PAGES = {
 				S{ cvar = "hdShadowWorldDistance", parent = "zepWorldShadows", text = "World Shadow Range", minValue = 0.5, maxValue = 2, valueStep = 0.25, decimals = 2, bench = true,
 				   info = "How far the world's shadows reach: 1 is the original, about 640 yards. Further is softer and blurrier, as the same detail is spread wider.",
 				   cost = "on the F-219 iGPU at 1080p 4x: 2 cost no more than 1 (within 4 ms)." },
-				-- after World Shadows: on Vulkan without Multisampling the contact shadows are part of the soft sun shadows
-				P{ key = "zepContactShadows", text = "Contact Shadows", minValue = 0, maxValue = 1, valueStep = 1, names = OFF_ON,
-				   prepare = ContactPrepare, read = ContactRead, write = ContactWrite,
-				   info = "Small, sharp shadows where things touch the ground and each other: feet, stones, grass, the foot of a wall. Half draws them a little coarser (offered under Multisampling).",
+				-- Zeppelin ACI-475 (user, 2026-12-14): on/off settings are check boxes. Vulkan: part of the soft sun shadows
+				-- (World Shadows Medium and up), on their own under Multisampling alone; Direct3D 9: hdContactShadow.
+				C{ cvar = "hdSunContact", text = "Contact Shadows", vulkan = true, parent = "zepWorldShadows", parentMin = 2, msaaAlone = true,
+				   info = "Small, sharp shadows where things touch the ground and each other: feet, stones, grass, the foot of a wall.",
 				   cost = "on the F-219 iGPU at 1080p 4x: about +12 ms GPU per frame." },
+				C{ cvar = "hdContactShadow", text = "Contact Shadows", d3d9 = true,
+				   info = "Small, sharp shadows where things touch the ground and each other: feet, stones, grass, the foot of a wall.",
+				   cost = "not measured on Direct3D 9." },
 			},
 		},
 		status = {
@@ -1103,8 +1080,8 @@ local function LockViewDistance (panel)
 	if ( not byKey ) then
 		return;
 	end
-	local cata = byKey.hdCataViewDistance;
-	local locked = cata and cata:GetChecked() and true or false;
+	local cata = byKey.zepCataView;
+	local locked = cata and floor(cata:GetValue() + 0.5) > 0 or false;
 	for _, key in ipairs({ "farclip", "horizonFarclipScale" }) do
 		local slider = byKey[key];
 		if ( slider ) then
@@ -1117,7 +1094,7 @@ local function LockViewDistance (panel)
 	end
 	if ( cata and not cata.zepLockHooked ) then
 		cata.zepLockHooked = true;
-		cata:HookScript("OnClick", function () LockViewDistance(panel); end);
+		cata:HookScript("OnValueChanged", function () LockViewDistance(panel); end);
 	end
 end
 
