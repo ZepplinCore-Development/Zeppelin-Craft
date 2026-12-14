@@ -37,6 +37,92 @@ def quest_diff(show_all):
     click.echo(f"{len(rows)} custom quests: " + ', '.join(f'{v} {k}' for k, v in sorted(counts.items())))
 
 
+@quest.command('gates')
+@click.option('--source', default=None, help='only changes whose source path contains this (e.g. individual-progression)')
+@click.option('--field', default=None, help='only this gate field (e.g. PrevQuestID, MinLevel)')
+@click.option('--id', 'qids', type=int, multiple=True, help='only these quest IDs (repeatable)')
+@click.option('--all', 'show_all', is_flag=True, help='also list the mod-worgoblin race bits (4500+ rows)')
+@click.option('--tsv', type=click.Path(dir_okay=False), default=None, help='also write every row to this TSV')
+def quest_gates(source, field, qids, show_all, tsv):
+    """Stock quests whose availability gates differ from stock AzerothCore, and the file responsible.
+
+    \b
+    Gates: quest_template MinLevel / AllowableRaces; quest_template_addon PrevQuestID,
+    NextQuestID, ExclusiveGroup, BreadcrumbForQuestId, MaxLevel, AllowableClasses,
+    RequiredSkillID/Points, Required{Min,Max}Rep{Faction,Value}.
+
+    \b
+    How: replays every world SQL file `zep world sql` applies, in apply order (~15 s). The state
+    after the core-azerothcore base + AC update files is stock; each later write is credited to
+    its file; the live DB is the truth. `unexplained` = a live value no replayed file produces
+    (C++, a generator, a statement the parser skips - listed at the end - or a hand edit).
+    Also lists "put back to stock": gates a module changed that a later zpak override restored.
+
+    \b
+    Reading the values:
+      PrevQuestID  >0 = that quest must be rewarded first; <0 = it must be in the quest log
+      NextQuestID  makes THIS quest a prerequisite of that one (trap: not "the next quest")
+      ExclusiveGroup >0 = only one of the group; <0 = all of the group first
+    mod-worgoblin's bulk `AllowableRaces | 256` (goblin with orc) and `| 2048` (worgen with human)
+    is intended and hidden unless --all.
+
+    \b
+    Examples:
+      zep world quest gates                                   # summary + every non-race change
+      zep world quest gates --source individual-progression --field PrevQuestID
+      zep world quest gates --id 1130 --id 1131
+      zep world quest gates --tsv /tmp/gates.tsv
+    """
+    from collections import Counter
+    from lib import quest_gates as g
+
+    stock, rp, live, titles = g.audit(echo=click.echo)
+    rows = g.changes(stock, rp, live, titles)
+    if tsv:
+        with open(tsv, 'w') as fh:
+            fh.write('id\ttitle\ttable\tfield\tstock\tlive\tgroup\tsource\n')
+            for r in rows:
+                fh.write('\t'.join(str(r[k]) for k in ('id', 'title', 'table', 'field', 'stock', 'live', 'group', 'source')) + '\n')
+        click.echo(f'wrote {len(rows)} rows to {tsv}')
+
+    def keep(r):
+        return ((not source or source in r['source'])
+                and (not field or r['field'].lower() == field.lower())
+                and (not qids or r['id'] in qids))
+    rows = [r for r in rows if keep(r)]
+
+    click.echo('\nChanged gates on stock quests, by source:')
+    for (grp, f), n in sorted(Counter((r['group'], r['field']) for r in rows).items()):
+        click.echo(f'  {n:>5}  {grp:<28} {f}')
+
+    prev = {q: v.get('PrevQuestID', 0) for q, v in live[g.QA].items()}
+    sprev = {q: v.get('PrevQuestID', 0) for q, v in stock[g.QA].items()}
+    shown = [r for r in rows if show_all or not (r['group'] == 'mod-worgoblin' and r['field'] == 'AllowableRaces')]
+    last = None
+    for r in sorted(shown, key=lambda r: (r['group'], r['field'], r['source'], r['id'])):
+        if (r['group'], r['field']) != last:
+            last = (r['group'], r['field'])
+            click.echo(click.style(f'\n{r["group"]} - {r["field"]}', bold=True))
+        extra = ''
+        if r['field'] == 'PrevQuestID':
+            extra = f'  chain {g.chain_depth(r["id"], sprev)} -> {g.chain_depth(r["id"], prev)} quests before it'
+        click.echo(f'  {r["id"]:>6}  {str(r["stock"]):>8} -> {str(r["live"]):<8} {r["title"][:40]:<40} '
+                   f'{r["source"].split("/")[-1]}{extra}')
+
+    ov = [o for o in g.overrides(stock, rp, live, titles)
+          if (not field or o['field'].lower() == field.lower()) and (not qids or o['id'] in qids)]
+    if ov:
+        click.echo(click.style('\nPut back to stock by a later file:', bold=True))
+        for o in ov:
+            click.echo(f'  {o["id"]:>6}  {o["field"]:<14} {o["title"][:34]:<34} '
+                       f'{o["changed_by"].split("/")[-1]} set {o["changed_to"]}, '
+                       f'{o["restored_by"].split("/")[-1]} restored {o["stock"]}')
+    if rp.skipped:
+        click.echo(click.style(f'\n{len(rp.skipped)} quest statements not understood (custom quests are harmless):', bold=True))
+        for src, st in rp.skipped:
+            click.echo(f'  {src}: {" ".join(st.split())[:110]}')
+
+
 @quest.command('render')
 @click.argument('ids', nargs=-1, type=int)
 @click.option('--changed', is_flag=True, help='render every new/changed custom quest (what sql changed runs)')
@@ -99,7 +185,7 @@ def quest_post(ids, new, dry_run, mark_posted, yes, channel, now):
     from lib import post_queue as pq
     queued = {int(r) for r in pq.pending_ids('quest')}
     from lib import rare as rl              # rare trophy quests ride on the rare's card (ACF-244)
-    rare_q = range(rl.QUEST_BASE, rl.QUEST_BASE + 1000)
+    rare_q = range(rl.QUEST_BASE, rl.QUEST_BASE + rl.QUEST_SPAN)
     todo = list(ids) or ([q for q in qr.unposted() if q not in queued and q not in rare_q] if new else None)
     if todo is None:
         raise click.UsageError('give quest IDS or --new')
@@ -167,3 +253,39 @@ def quest_loremaster(dry_run):
                f"{'SQL changed' if changed else 'SQL unchanged'}")
     if not dry_run and changed:
         click.echo(f'wrote {lm.SQL_ACH.name}, {lm.SQL_CRIT.name}')
+
+
+@quest.command('escort-test')
+@click.argument('quest_id', type=int)
+@click.option('--giver', type=int, required=True, help='Escort NPC entry (walks its script_waypoint route)')
+@click.option('--ambush', type=int, default=None, help='Entry the script summons as an ambush')
+@click.option('--ambush-wp', type=int, default=None, help='script_waypoint id the ambush fires at')
+@click.option('--credit-wp', type=int, default=None, help='script_waypoint id the credit fires at')
+@click.option('--char', default='Escortpk', show_default=True)
+@click.option('--instance', type=int, default=7, show_default=True,
+              help='Own agent-wow instance n (account ZEPRARE<n>, GM; port from `zep client bot-ports`)')
+@click.option('--race', default='tauren', show_default=True)
+@click.option('--level', type=int, default=32, show_default=True)
+@click.option('--dz', 'dz_max', type=float, default=0.6, show_default=True,
+              help='Max |giver z - floor| for a sample')
+@click.option('--minutes', type=int, default=12, show_default=True)
+def quest_escort_test(quest_id, giver, ambush, ambush_wp, credit_wp, char, instance, race, level, dz_max, minutes):
+    """ACF-219 Track A test of a C++ escort: accept -> follow -> ambush -> credit (ACI-228).
+
+    \b
+    Rebuilds --char fresh at the giver, god mode on (.gm off), follows the
+    giver and fights what attacks it. Checks: the giver's sampled positions
+    on the floor (heightmap), every --ambush summon on the floor, the ambush
+    and credit firing at the named waypoints, and the quest completing.
+    Samples are spline start points as the client receives them, not a
+    continuous track: pair with `zep world terrain route --id GIVER` for the
+    legs, and a Track B shot for animations.
+    \b
+    Example (Homeward Bound):
+      zep world quest escort-test 4770 --giver 10427 --ambush 4107 --ambush-wp 37 --credit-wp 58
+    """
+    import sys
+    from lib import escort_test
+    ok = escort_test.run(quest_id, giver, ambush, ambush_wp, credit_wp, char, instance, race=race,
+                         level=level, dz_max=dz_max, minutes=minutes, log=click.echo)
+    sys.exit(0 if ok else 1)
