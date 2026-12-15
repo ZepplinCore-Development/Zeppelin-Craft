@@ -2,7 +2,11 @@
 -- stored human look while the form bit is set (Player::SetZepAlteredForm). Was a transform (56) into the Human Male /
 -- Female Illusion NPCs 20707 / 20708. The world spell_dbc shadow rows are changed in step:
 -- zpaks/mod-worgoblin/sql/zz_[F-236]_worgen_two_forms.sql
-UPDATE `spell` SET `effect_apply_aura_name_1` = 302, `effect_misc_value_a_1` = 0 WHERE `id` IN (68995, 68996);
+-- ACI-499: Two Forms cannot be cast while the forced Gilnean Human Form 900952 is up (excluded caster aura).
+UPDATE `spell` SET `effect_apply_aura_name_1` = 302, `effect_misc_value_a_1` = 0, `excluded_caster_aura_spell` = 900952 WHERE `id` = 68995;
+-- I-499: the Cata toggle has no visual (its 68995 visual id 13107 is Lightning Shock in 3.3.5), so the swap
+-- was silent. Ghost Wolf's shapeshift puff + sound (SpellVisual 311) marks the change.
+UPDATE `spell` SET `effect_apply_aura_name_1` = 302, `effect_misc_value_a_1` = 0, `spell_visual_1` = 311, `excluded_caster_aura_spell` = 900952 WHERE `id` = 68996;
 
 -- F-236: Running Wild (Cataclysm id 87840) - a ground mount whose display is the worgen's own, cloned from Brown Horse 458.
 -- No creature (misc 0): spell_worgen_running_wild_aura mounts the native display and sets 60% / 100% from riding skill.
@@ -243,3 +247,69 @@ INSERT INTO `spell` SET
   `effect_bonus_multiplier_3` = 0.0000000000000000,
   `spell_desc_variable_id` = 0,
   `spell_difficulty_id` = 0;
+
+-- ACI-499 / ACF-236: Gilnean Human Form - the forced human form of a worgen in the Gilneas start zone until the bite
+-- (14222 Last Stand rewarded). Same marker as Two Forms (aura 302) and the same aura script (spell_worgen_two_forms),
+-- applied by spell_area (zep-gilneas-start zz_[I-499]_gilnean_human_form.sql). Only 68995 / 68996 are removed by
+-- combat, shapeshift and Darkflight in mod-worgoblin, so this one stays.
+-- attributes 0x88040000: ALLOW_WHILE_SITTING | DO_NOT_SHEATH | NO_AURA_CANCEL (no right-click off); Two Forms'
+-- NOT_SHAPESHIFTED / NOT_IN_COMBAT dropped (spell_area recasts on an area change, in combat or not).
+-- attributes_ex_3 0x10100000: Two Forms' bit 28 | ALLOW_AURA_WHILE_DEAD (spell_area would not recast it after a
+-- resurrection in the same area). No cast visual: it is applied at login, not chosen.
+DELETE FROM `spell` WHERE `id` = 900952;
+
+INSERT INTO `spell` SET
+    `id` = 900952,
+    `attributes` = 2281963520,
+    `attributes_ex_3` = 269484032,
+    `cast_time_index` = 1,
+    `proc_chance` = 101,
+    `duration_index` = 21,
+    `range_index` = 1,
+    `equipped_item_class` = -1,
+    `effect_1` = 6,
+    `effect_implicit_target_a_1` = 1,
+    `effect_apply_aura_name_1` = 302,
+    `effect_amplitude_3` = 2000,
+    `spell_icon_id` = 463876,
+    `spell_name_enus` = 'Gilnean Human Form',
+    `spell_name_flags` = 16712190,
+    `spell_subtext_flags` = 16712190,
+    `spell_desc_enus` = 'You are still human. The curse has not taken you yet.',
+    `spell_desc_flags` = 16712190,
+    `spell_tooltip_enus` = 'Human. The worgen curse has not taken you yet.',
+    `spell_tooltip_flags` = 16712190,
+    `effect_damage_multiplier_1` = 1.0,
+    `effect_damage_multiplier_2` = 1.0,
+    `effect_damage_multiplier_3` = 1.0,
+    `school_mask` = 1;
+
+-- ACI-499 / ACF-236: teaches Two Forms 68996 - the reward cast of 24593 Neither Human Nor Beast (as Cata's 72829 ->
+-- 72857, which 3.3.5 does not have). Cloned from Learning 55884.
+DELETE FROM `spell` WHERE `id` = 900953;
+
+INSERT INTO `spell` SET
+    `id` = 900953,
+    `attributes` = 256,
+    `attributes_ex_1` = 1024,
+    `attributes_ex_5` = 134217728,
+    `cast_time_index` = 1,
+    `interrupt_flags` = 15,
+    `proc_chance` = 101,
+    `range_index` = 1,
+    `equipped_item_class` = -1,
+    `effect_1` = 36,
+    `effect_implicit_target_a_1` = 1,
+    `effect_trigger_spell_1` = 68996,
+    `spell_visual_1` = 222,
+    `spell_icon_id` = 463876,
+    `spell_name_enus` = 'Learn Two Forms',
+    `spell_name_flags` = 16712190,
+    `spell_subtext_flags` = 16712172,
+    `spell_desc_flags` = 16712188,
+    `spell_tooltip_flags` = 16712188,
+    `stance_bar_order` = 4294967295,
+    `effect_damage_multiplier_1` = 1.0,
+    `effect_damage_multiplier_2` = 1.0,
+    `effect_damage_multiplier_3` = 1.0,
+    `school_mask` = 1;

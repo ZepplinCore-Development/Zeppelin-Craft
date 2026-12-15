@@ -63,6 +63,60 @@ _TEX_FIELDS = ["upper_arm_texture", "lower_arm_texture", "hands_texture", "upper
 _WORN_SLOTS = {1, 3, 5, 6, 7, 8, 9, 10, 16, 19, 20}
 _INV_CLOAK = 16
 _ARMOR_CLASS = 4
+_WEAPON_CLASS = 2
+_MODEL_KEYS = ("left_model", "left_model_texture", "right_model", "right_model_texture")
+
+
+def _stock_weapon_displays(ctx):
+    """(models+textures lowercased) -> lowest stock ItemDisplayInfo id carrying them."""
+    idx = getattr(ctx, "_stock_weapon_disp", None)
+    if idx is None:
+        idx = {}
+        for r in ctx.stock_dbc_query("SELECT id, left_model, left_model_texture, right_model, "
+                                     "right_model_texture FROM itemdisplayinfo WHERE id < 200000 "
+                                     "AND left_model <> '' ORDER BY id"):
+            idx.setdefault(tuple((r[k] or "").strip().lower() for k in _MODEL_KEYS), r["id"])
+        ctx._stock_weapon_disp = idx
+    return idx
+
+
+def _stock_file(ctx, rel):
+    files = getattr(ctx, "_stock_files", None)
+    if files is None:
+        here = os.path.dirname(os.path.dirname(os.path.dirname(__file__)))
+        p = os.path.join(here, "lib", "resource_parser", "data", "wotlk_335a_merged.txt")
+        files = {l.strip().upper().replace("/", "\\") for l in open(p, errors="ignore")}
+        ctx._stock_files = files
+    return rel.upper().replace("/", "\\") in files
+
+
+def _weapon_display(ctx, wr, icon, worn_ids):
+    """A weapon's Cata display -> a 3.3.5 display drawing the same model: a stock row
+    with the same model+texture strings, else a full copy of the Cata row (keeps its
+    spell_visual_id: wand bolts, enchant glows) when every model/texture is stock.
+    0 = no match (caller falls back to the icon path)."""
+    key = tuple((wr[k] or "").strip().lower() for k in _MODEL_KEYS)
+    if not key[0]:
+        return 0
+    did = _stock_weapon_displays(ctx).get(key)
+    if did:
+        return did
+    for m, t in ((key[0], key[1]), (key[2], key[3])):
+        if not m:
+            continue
+        for sub in ("Weapon", "Shield"):
+            base = "ITEM\\OBJECTCOMPONENTS\\%s\\" % sub
+            if _stock_file(ctx, base + m.rsplit(".", 1)[0] + ".m2"):
+                break
+        else:
+            return 0
+        if t and not _stock_file(ctx, base + t + ".blp"):
+            return 0
+    row = _worn_row(wr, icon)
+    k = tuple(str(row[c]) for c in _IDI_COLS if c != "id")
+    if k not in worn_ids:
+        worn_ids[k] = (ctx.profile.idi_worn_base + len(worn_ids), row)
+    return worn_ids[k][0]
 
 
 def _load_full_idi(ctx):
@@ -202,7 +256,7 @@ def emit(ctx):
     icon_ids = {}                                    # icon basename -> minted 200100+ id
     worn_ids = {}                                    # appearance tuple -> (201000+ id, row)
     shipped = set()
-    stock = minted = noicon = worn = worn_skip = 0
+    stock = minted = noicon = worn = worn_skip = weapon = 0
 
     for cata, newid in sorted(remap.items(), key=lambda kv: kv[1]):
         meta = wm.meta(cata)
@@ -250,6 +304,15 @@ def emit(ctx):
                     continue
                 worn_skip += 1                       # unshippable/model-bearing -> icon path
 
+        # ---- weapon model match (profile opt-in): the Cata display's own model ----
+        if cls == _WEAPON_CLASS and getattr(ctx.profile, "weapon_model_match", False):
+            wr = full_idi.get(did_cata)
+            wid = _weapon_display(ctx, wr, nm, worn_ids) if wr else 0
+            if wid:
+                ctx.col.put("item_template", newid, {"displayid": wid}, tier="overlay")
+                weapon += 1
+                continue
+
         # ---- icon path (non-worn items, and worn fallbacks) ----
         if not nm:
             noicon += 1
@@ -274,6 +337,6 @@ def emit(ctx):
 
     fitted = _fit_texture_components(ctx)
     return ("displayid: worn=%d (rows=%d, blps=%d) stock=%d icon=%d (rows=%d) "
-            "no-icon=%d worn-fallback=%d components-fitted=%d" % (
+            "no-icon=%d worn-fallback=%d components-fitted=%d weapon-model=%d" % (
                 worn, len(worn_ids), len(shipped), stock, minted, len(icon_ids),
-                noicon, worn_skip, fitted))
+                noicon, worn_skip, fitted, weapon))

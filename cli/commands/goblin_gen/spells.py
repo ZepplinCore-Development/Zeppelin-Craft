@@ -486,7 +486,8 @@ def emit(ctx):
     # drops the donor's bunnies (44775 "Generic Bunny - PRK", 75047/75123 Wondi's), and
     # GO 202463 has no donor spawn. The quests these spells serve were verified working
     # without the rows, so drop them rather than resurrect the markers (that would move
-    # where the 447 summons land). To make a marker real, add it to creatures.NOISE_KEEP.
+    # where the 447 summons land). To make a marker real, add it to creatures.NOISE_KEEP
+    # (or the port profile's keep_creatures).
     # "Exists" = stock AC, collected by this run, or already in the live world.
     def _missing(table, ids):
         ids = set(ids) - set(ctx.col.pks(table))

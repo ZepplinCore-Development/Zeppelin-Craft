@@ -1,7 +1,8 @@
 -- Legacy starting-spells grab-bag (professions, hearthstone, mage extras, banking).
 -- Lockpicking (1804) moved to zep-professions/sql/zz_[F-031]_lockpicking_grant.sql.
+-- Mind Freak 91057 is trainer-taught at 6 (zz_[F-014]_mage_taunt_trainer.sql), not a start spell.
 -- Find Minerals and Herbs 91049 retired (ACI-520): tracking is multi-select, so everyone gets the two stock spells.
-DELETE FROM playercreateinfo_spell_custom WHERE Spell = 91049;
+DELETE FROM playercreateinfo_spell_custom WHERE Spell IN (91057, 91049);
 REPLACE INTO playercreateinfo_spell_custom (racemask,classmask,Spell,Note)
     VALUES
     (0,0,10768,'Skinning'),
@@ -19,7 +20,6 @@ REPLACE INTO playercreateinfo_spell_custom (racemask,classmask,Spell,Note)
     (0,0,2383,'Find Herbs'),
     (0,0,2580,'Find Minerals'),
     (0,128,91056,'Magical Attunement'),
-    (0,128,91058,'Mind Freak'),
-    (0,128,91057,'Conjure Arcane Ward'),
+    (0,128,91058,'Conjure Arcane Ward'),
     (0,0,75136,'Reagent Banker'),
     (0,0,42766,'Guild Bank');

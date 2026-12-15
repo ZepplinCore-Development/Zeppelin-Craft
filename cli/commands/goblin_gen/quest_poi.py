@@ -77,8 +77,13 @@ def emit(ctx):
             continue
         mapid = _gi(r["mapid"])
         ac_map = P.dst_map if mapid in P.src_maps else mapid
+        # ACI-499: a Cata WorldMapArea id our client numbers differently (Gilneas 545 ->
+        # 539; GilneasCity 611 kept its id) - left as-is the marker went to a map that does
+        # not exist (Brothers In Arms 26129, and 167 more Gilneas POIs)
+        wma = _gi(r["WorldMapAreaId"])
+        wma = getattr(P, "poi_wma_remap", {}).get(wma, wma)
         poi_rows.append((_gi(r["questId"]), _gi(r["id"]), _gi(r["objIndex"]), ac_map,
-                         _gi(r["WorldMapAreaId"]), _gi(r["FloorId"]), mapid in P.src_maps))
+                         wma, _gi(r["FloorId"]), mapid in P.src_maps))
 
     # points (apply the Lost Isles map-648 coord transform per its owning header)
     xf = {(_gi(p[0]), _gi(p[1])): p[6] for p in poi_rows}   # (quest,id)->is648

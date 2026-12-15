@@ -37,6 +37,12 @@ emitting half coverage.
 import os
 import importlib.util
 
+# conditions columns, as spellclick.py / spells.py port them
+_COND_COLS = ("SourceTypeOrReferenceId", "SourceGroup", "SourceEntry", "SourceId",
+              "ElseGroup", "ConditionTypeOrReference", "ConditionTarget",
+              "ConditionValue1", "ConditionValue2", "ConditionValue3",
+              "NegativeCondition", "ErrorType", "ErrorTextId", "ScriptName", "Comment")
+
 NAME = "smartai"
 TABLES = ["smart_scripts", "creature_template", "gameobject_template"]
 TIER = "overlay"   # AIName overlays need the template base rows collected first
@@ -291,6 +297,7 @@ def emit(ctx):
                       28, 31, 32, 33, 35, 38, 42, 45, 46, 53, 54, 62, 64, 65, 67, 70, 72, 73,
                       74, 75, 82, 101, 105, 106, 107, 110, 111, 112, 113}   # EventHasInvoker
     params_zeroed = []
+    P = ctx.profile
 
     def normalize_params(r, source_type, entry, et, at):
         rid = int(float(_val(r["id"])))
@@ -313,6 +320,46 @@ def emit(ctx):
                 and int(float(_val(r["target_type"]))) == 7):
             r["target_type"] = 1
             params_zeroed.append((source_type, entry, rid, "target 7->1 (event has no invoker)"))
+        # ACI-499: a donor CREATURE_GUID (10) / GAMEOBJECT_GUID (14) target names the
+        # DONOR's spawn guid; ours are allocated fresh, so it hit nothing (or another
+        # creature that happens to own the number - AC then fails the entry check).
+        # The row's param2 carries the entry: aim at the closest spawn of it instead
+        # (CLOSEST_CREATURE 19 / CLOSEST_GAMEOBJECT 20: entry, max distance). Cost:
+        # 14348 - the Abomination's keg actionlist told Prince Liam (donor guid 176164)
+        # to shoot the keg, and he never did.
+        tt = int(float(_val(r["target_type"])))
+        if tt in (10, 14) and int(float(_val(r["target_param2"]))):
+            r["target_type"] = 19 if tt == 10 else 20
+            r["target_param1"] = int(float(_val(r["target_param2"])))
+            r["target_param2"] = 200
+            r["target_param3"] = 0
+            params_zeroed.append((source_type, entry, rid, "target %d->%d (donor guid)" % (tt, r["target_type"])))
+        # ACI-499: a CAST (11) / INVOKER_CAST (134) with target NONE (0) casts nothing in AC
+        # (GetTargets returns no unit and the action breaks); the donor core aimed it at the
+        # invoker. 75135 "Summon Scout Trigger" (24616) never cast 70794 on the player in LOS,
+        # so the Dark Scout never came. Aim it at the invoker when the event has one, else self.
+        # ACI-499: JUMP_TO_POS (97) with target POSITION (8) does nothing in AC: the action
+        # jumps each target UNIT to e.target.x/y/z and POSITION yields no unit. The donor
+        # meant "jump self to x,y,z" - target SELF keeps the coordinates (14154 roof worgen).
+        # The jump point is a donor coordinate: fold it with the pass offset like TELEPORT
+        # (Kezan 38448's dock jump; Gilneas and the Lost Isles have offset 0).
+        if at == 97 and int(float(_val(r["target_type"]))) == 8:
+            r["target_type"] = 1
+            r["target_x"] = round(float(_val(r["target_x"])) + P.dx, 4)
+            r["target_y"] = round(float(_val(r["target_y"])) + P.dy, 4)
+            params_zeroed.append((source_type, entry, rid, "jump target 8->1"))
+        if at in (11, 134) and int(float(_val(r["target_type"]))) == 0:
+            r["target_type"] = 7 if (source_type == 9 or et in INVOKER_EVENTS) else 1
+            params_zeroed.append((source_type, entry, rid, "cast target 0->%d" % r["target_type"]))
+        # ACI-499: TELEPORT (62) names the DONOR map in param1 and donor coordinates in
+        # target_x/y. Left as-is it sends the player to map 654/648, which this server
+        # does not have (24902 Summon Actors, the Kezan 38448 actionlist): fold it onto
+        # the target map with the port's offset, like every spawn.
+        if at == 62 and int(float(_val(r["action_param1"]))) in (P.src_map,) + tuple(P.extra_src_maps):
+            r["action_param1"] = P.dst_map
+            r["target_x"] = round(float(_val(r["target_x"])) + P.dx, 4)
+            r["target_y"] = round(float(_val(r["target_y"])) + P.dy, 4)
+            params_zeroed.append((source_type, entry, rid, "teleport map -> %d" % P.dst_map))
         if et == TEXT_OVER and source_type == 0 and not int(float(_val(r["event_param2"]))):
             r["event_param2"] = entry      # "creature entry who talks": the script owner
             params_zeroed.append((source_type, entry, rid, "event_param2=entry"))
@@ -589,6 +636,36 @@ def emit(ctx):
                         {c2: ctx.col.Raw(_esc(r[c2])) for c2 in cols})
     tal = sorted(set(e for (st, e) in rows_by_key if st == 9))
 
+    # --- SmartAI conditions (SourceType 22, I-499) ------------------------------
+    # SourceGroup = row id + 1, SourceEntry = entryorguid, SourceId = source_type.
+    # Only rows whose SAI row ships; an aura condition on a spell the port lacks is
+    # dropped and reported (AC would refuse it at load anyway). zz_[I-xxx] overrides
+    # of the same key sort after this file and replace it.
+    sai_conds, sai_cond_drops = [], []
+    if getattr(ctx.profile, "port_sai_conditions", False) and rows_by_key:
+        shipped = {(st, e, int(float(_val(r["id"])))) for (st, e), rws in rows_by_key.items()
+                   for r in rws}
+        ents = sorted({e for (st, e) in rows_by_key if st in (0, 1)})
+        crow = ctx.q("SELECT * FROM conditions WHERE SourceTypeOrReferenceId=22 AND SourceEntry IN (%s) "
+                     "ORDER BY SourceEntry,SourceId,SourceGroup,ElseGroup" % ",".join(map(str, ents)))
+        for r in crow:
+            row = {}
+            for col in _COND_COLS:
+                v = r[col]
+                row[col] = (v or "").strip() if col in ("ScriptName", "Comment") else int(v or 0)
+            key = (row["SourceId"], row["SourceEntry"], row["SourceGroup"] - 1)
+            if key not in shipped:
+                continue
+            if row["ConditionTypeOrReference"] == 1 and row["ConditionValue1"] not in valid_spells:
+                sai_cond_drops.append((key, row["ConditionValue1"]))
+                continue
+            sai_conds.append(row)
+        for st, e in sorted({(c["SourceId"], c["SourceEntry"]) for c in sai_conds}):
+            ctx.col.delete("conditions", "SourceTypeOrReferenceId=22 AND SourceEntry=%d AND SourceId=%d"
+                           % (e, st))
+        for c in sai_conds:
+            ctx.col.add("conditions", c)
+
     # --- dropped-row report (I-274) ------------------------------------------
     # Two failure shapes a bare skip counter used to hide:
     #   * an entry that lost EVERY row -> an inert creature/GO (the three quest
@@ -672,6 +749,13 @@ def emit(ctx):
     for (st, e, rid, what) in params_zeroed:
         drop_lines.append("    param fix %s %d row %d: %s"
                           % ({0: "creature", 1: "GO", 9: "actionlist"}.get(st, st), e, rid, what))
+    if sai_conds or sai_cond_drops:
+        drop_lines.append("  SmartAI conditions (type 22): %d row(s) on %d entr(ies)"
+                          % (len(sai_conds), len({(c["SourceId"], c["SourceEntry"]) for c in sai_conds})))
+        for (st, e, rid), sp in sai_cond_drops:
+            drop_lines.append("    WARN %s %d row %d: aura condition on unported spell %d dropped "
+                              "- the event now fires without it"
+                              % ({0: "creature", 1: "GO"}.get(st, st), e, rid, sp))
     if ai_blanked:
         drop_lines.append("  AIName blanked on %d creature(s) with no shipped SmartAI: %s"
                           % (len(ai_blanked), ",".join(map(str, sorted(ai_blanked)))))

@@ -14,4 +14,7 @@ INSERT INTO smart_scripts (entryorguid, source_type, id, link, event_type, event
   (35631, 0, 0, 0, 63, 0, 100, 0, 0, 0, 0, 0, 29, 2, 0, 0, 0, 0, 0, 23, 0, 0, 0, 0, 0, 0, 0, 'Gilnean Mastiff - On created - Follow owner (I-499)'),
   (35631, 0, 1, 2, 1, 0, 100, 0, 1000, 1000, 2000, 2000, 28, 5916, 0, 0, 0, 0, 0, 19, 35463, 30, 0, 0, 0, 0, 0, 'Gilnean Mastiff - OOC - Strip stealth from nearest Bloodfang Lurker (I-499)'),
   (35631, 0, 2, 0, 61, 0, 100, 0, 0, 0, 0, 0, 49, 0, 0, 0, 0, 0, 0, 19, 35463, 30, 0, 0, 0, 0, 0, 'Gilnean Mastiff - Linked - Attack it (I-499)'),
-  (35631, 0, 3, 0, 7, 0, 100, 0, 0, 0, 0, 0, 29, 2, 0, 0, 0, 0, 0, 23, 0, 0, 0, 0, 0, 0, 0, 'Gilnean Mastiff - On evade - Follow owner again (I-499)');
+  (35631, 0, 3, 0, 7, 0, 100, 0, 0, 0, 0, 0, 29, 2, 0, 0, 0, 0, 0, 23, 0, 0, 0, 0, 0, 0, 0, 'Gilnean Mastiff - On evade - Follow owner again (I-499)'),
+  -- Retail mastiffs fight alongside the player, not only unmask lurkers. SmartAI has no
+  -- owner-assist hook, so the dog picks up any visible hostile within 15 yd (the owner's fights).
+  (35631, 0, 4, 0, 1, 0, 100, 0, 1500, 1500, 1500, 1500, 49, 0, 0, 0, 0, 0, 0, 25, 15, 0, 0, 0, 0, 0, 0, 'Gilnean Mastiff - OOC - Attack nearest visible enemy (I-499)');

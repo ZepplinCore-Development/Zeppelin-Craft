@@ -94,6 +94,12 @@ NOISE = ("bunny", "invisible stalker", "generateur", "elm general", "wondi", "pu
 #   75113 "Wondi's Bunny - Trading Up - Spell Item Target" — the 24 Raptor Rise trap
 #         markers for quest 24741; condition 13/1/56576 -> 31/0/3/75113.
 NOISE_KEEP = {75113}
+
+
+def noise_keep(profile):
+    """NOISE_KEEP plus the port profile's keep_creatures (I-499). Every NOISE
+    filter (creatures, scope, addon, movement) must use this one set."""
+    return set(NOISE_KEEP) | set(getattr(profile, "keep_creatures", ()) or ())
 STOCK_COLLIDE = {4075, 6827, 13321, 31688}   # exist in AC world -> reuse stock, spawn only
 _STOCK_CACHE = None
 
@@ -291,6 +297,16 @@ AI_NAME_PORTS = {
     # them when smartai.py started blanking AIName on entries it emits no rows for):
     38187: ("SmartAI", "I-320"),   # Spiny Raptor — Trading Up lure/spring
     38457: ("SmartAI", "I-336"),   # Naga Hatchling — Surrender or Else followers
+    # I-499, quest 14293 "Save Krennan Aranas" (Gilneas, ACF-242) - npc_king_greymanes_horse
+    # (gilneas.cpp:489) re-authored as SmartAI + two hand `waypoints` paths in
+    # zz_[I-499]_krennan_rescue_ride.sql; 35907 is the rescued Krennan who boards the horse.
+    35905: ("SmartAI", "I-499"),
+    35907: ("SmartAI", "I-499"),
+    # I-499, quest 14212 "Sacrifices" - npc_crowleys_horse_vehicle (gilneas.cpp:752) re-authored
+    # as SmartAI + three hand `waypoints` legs in zz_[I-499]_sacrifices.sql; 35230 is Lord
+    # Darius Crowley, summoned by the horse, who boards it himself (profile extra_creatures).
+    35230: ("SmartAI", "I-499"),
+    35231: ("SmartAI", "I-499"),
 }
 
 
@@ -320,6 +336,10 @@ def emit(ctx):
     cata_factions = (set(_sibling_const("factions", "cata_templates")(ctx))
                      if ctx.profile.port_factions else set())
     disp = _read_typed(ctx, "CreatureDisplayInfo.dbc", 16, {6, 7, 8, 9}, {4})
+    # extra id -> gender (field 2), for creature_model_info.Gender (profile model_info_gender)
+    extra_gender = ({k: v[2] for k, v in _read_typed(ctx, "CreatureDisplayInfoExtra.dbc", 3,
+                                                     set(), set()).items()}
+                    if getattr(ctx.profile, "model_info_gender", False) else {})
     mdl = _read_typed(ctx, "CreatureModelData.dbc", 28, {2},
                       {4, 7, 8, 9, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27})
     fb = ctx.fixture("fb_plan")
@@ -340,7 +360,7 @@ def emit(ctx):
     stock = stock_creature_entries(ctx)
     eligible = [e for e in ents
                 if e in tmpl and e < 1000000 and e not in ctx.profile.exclude_creatures
-                and (e in NOISE_KEEP
+                and (e in noise_keep(ctx.profile)
                      or not any(k in (tmpl[e]["name"] or "").lower() for k in NOISE))]
     # stock entries keep their (stock) template; only their spawns are ported
     stock_spawned = {e for e in eligible if e in stock}
@@ -363,6 +383,14 @@ def emit(ctx):
     # from the fixture below.
     manual_spawn_rows = _sibling_const("_manual", "manual_rows")(ctx)
     for e in sorted({int(r["entry"]) for r in manual_spawn_rows}):
+        if e not in real_set and e in tmpl and e not in stock:
+            real.append(e)
+            real_set.add(e)
+    # ACI-499: visible quest targets nobody spawns (script summons) get a full template
+    # and their real display here, not a quest_npcs proxy on placeholder 646 (profile
+    # flag quest_targets_full; Gilneas). Template/model/DBC only - no spawn rows.
+    for e in sorted(set(_sibling_const("quest_npcs", "full_targets")(ctx))
+                    | (set(getattr(ctx.profile, "extra_creatures", ())) if ctx.is_first else set())):
         if e not in real_set and e in tmpl and e not in stock:
             real.append(e)
             real_set.add(e)
@@ -398,8 +426,10 @@ def emit(ctx):
         scale = di[4] or 1.0
         cw = mrow[14] or 0.0
         ch = mrow[15] or 0.0
+        g = extra_gender.get(di[3], 2) if di[3] else 2
         model_info_needed[d] = (round((cw * scale) or 0.306, 4),
-                                round((ch * scale) or 1.5, 4))
+                                round((ch * scale) or 1.5, 4),
+                                g if g in (0, 1) else 2)
         # ship the display's texture-variation BLPs (I-249: a shipped display row
         # whose skin BLP isn't in the client renders solid green). BLPs only —
         # the model mesh itself is stock/retroported, never raw-copied here.
@@ -498,7 +528,10 @@ def emit(ctx):
             # ScriptName: blank unless we have re-implemented the donor script for
             # this entry (I-313). Never carry the donor's own name through — it is a
             # SkyFire class that does not exist in AC.
-            "flags_extra": 0, "ScriptName": SCRIPT_NAME_PORTS.get(e, ""), "VerifiedBuild": 0,
+            # ACI-499: keep the donor TRIGGER bit (0x80) - AC's ChooseDisplayId then shows the
+            # invisible model; zeroed, Generic Trigger LAB 35374 stood in Josiah's cellar as an imp
+            "flags_extra": (int(t["flags_extra"] or 0) & 0x80) if getattr(ctx.profile, "keep_trigger_flag", False) else 0,
+            "ScriptName": SCRIPT_NAME_PORTS.get(e, ""), "VerifiedBuild": 0,
         }
         ctx.col.put("creature_template", e, cols, tier="base", zone=sfx, owner="creatures")
 
@@ -535,10 +568,10 @@ def emit(ctx):
             }, tier="base", zone=sfx, owner="creatures")
 
     # ---- server creature_model_info (custom displays) ----
-    for d, (br, cr) in model_info_needed.items():
+    for d, (br, cr, gender) in model_info_needed.items():
         ctx.col.put("creature_model_info", d, {
             "DisplayID": d, "BoundingRadius": br, "CombatReach": cr,
-            "Gender": 2, "DisplayID_Other_Gender": 0, "VerifiedBuild": 0,
+            "Gender": gender, "DisplayID_Other_Gender": 0, "VerifiedBuild": 0,
         }, tier="base", zone=sfx, owner="creatures")
 
     # ---- spawns ----

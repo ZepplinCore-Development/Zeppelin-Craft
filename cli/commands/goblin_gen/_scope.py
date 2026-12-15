@@ -74,13 +74,14 @@ def _noise():
     spec = importlib.util.spec_from_file_location("goblin_gen_creatures_noise", path)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
-    return mod.NOISE, mod.NOISE_KEEP
+    return mod.NOISE, mod.noise_keep
 
 
 def derive_zone(ctx, zc, all_zone_ids, stock_items, wago_items, stock_go_disp):
     """Scope fixtures for one zone pass. Returns {fixture_name: data}."""
     P = ctx.profile
-    NOISE, NOISE_KEEP = _noise()
+    NOISE, _keep = _noise()
+    NOISE_KEEP = _keep(P)
     mc = ctx.map_clause()
     z = str(zc.zone_id)
     tmpl = {_i(r["entry"]): r for r in ctx.q(

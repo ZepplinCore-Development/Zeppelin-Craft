@@ -1,4 +1,12 @@
 {
- "_note": "creature entry lists per STOCK trainer id (I-260 pattern)",
- "profiles": {}
+ "_note": "I-260 pattern, ACI-499: Gilneas class trainers teach the stock 3.3.5a lists (WotLK ranks and learn levels), not the Cata npc_trainer lists, which gave Steady Shot/Flash Heal at 3 and taught demons and pets that 3.3.5a hands out by class quest. Profiles: 1=warrior 7=hunter 9=rogue 11=priest 16=mage 31=warlock 33=druid. Profession trainers (50247, 50567, 50570, 50574) keep their gen-built profiles.",
+ "profiles": {
+  "1": [35839, 36651, 38793, 44455],
+  "7": [35874, 36629, 38798, 44461],
+  "9": [35871, 36630, 38796, 44464],
+  "11": [35870, 36632, 38795, 44468],
+  "16": [35872, 36631, 38794, 44465],
+  "31": [35869, 36652, 38797, 44469],
+  "33": [35873, 36628, 38799, 44459]
+ }
 }

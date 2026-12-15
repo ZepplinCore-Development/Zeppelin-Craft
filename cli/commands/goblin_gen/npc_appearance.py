@@ -28,6 +28,13 @@ as `CreatureDisplayExtra-<id>_HD.blp`; we repoint each race 1-8 extra at the clo
 such donor instead of shipping the Cata bake. Donor pool = the HD pack's own BLP listing
 intersected with the pristine `original_dbc` rows, so every pick is deterministic and
 guaranteed to exist in the client.
+
+Profile `rebake_extras` (Gilneas, ACI-499): the donor bake carries ANOTHER NPC's clothes
+while the geosets come from our row's items (a dress skirt painted as bare skin). With the
+flag on, every race 1-8 extra is instead composed from its own row (live HD CharSections +
+the row's ItemDisplayInfo texture components, F-198 compositor, see `_Rebaker`) into
+`Textures/BakedNpcTextures/ZepNpcBake-<id>.blp` in the zpak, and `texture` names it. A row
+whose CharSections layer is missing falls back to the donor (reported `rebake_failed=`).
 """
 import os
 import re
@@ -122,6 +129,85 @@ def _hd_match(pool, ints):
                                        c[0]["id"]))[0][1]
 
 
+# ---- own-row rebake (ACI-499) ---------------------------------------
+REBAKE_NAME = "ZepNpcBake-%d.blp"     # never a stock / HD-pack name: CreatureDisplayExtra-*
+
+
+class _Rebaker:
+    """Compose race 1-8 extras from their own rows (profile.rebake_extras).
+
+    Item rows: original_dbc first (what the stock client has), else the Whitemane
+    ItemDisplayInfo row npc_armor ships. Item textures resolve through the client roots
+    (enabled zpaks, stock, HD pack) and then the Whitemane extract, where the Cata
+    TextureComponents live (they ship nowhere: the bake is the only consumer).
+    """
+
+    def __init__(self, ctx):
+        import sys
+        cli_dir = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+        if cli_dir not in sys.path:
+            sys.path.insert(0, cli_dir)
+        from pathlib import Path
+        from commands.wardrobe import _external_roots
+        from lib.wardrobe.compositor import FileResolver
+        from lib.wardrobe import extra_bake, blp
+        # the Whitemane extract root (ctx.whitemane_dbc = <root>/DBFilesClient/<name>)
+        whitemane_root = os.path.dirname(os.path.dirname(ctx.whitemane_dbc("x")))
+        self.ctx, self.eb, self.blp = ctx, extra_bake, blp
+        self.res = FileResolver(list(_external_roots()) + [Path(whitemane_root)])
+        self.stock_db = os.getenv("BACKUP_DBC_NAME", "original_dbc")   # = goblin.STOCK_DBC_NAME
+        self._cs = {}
+        self._idi = {}
+        recs, gs = ctx.read_wdbc(ctx.whitemane_dbc("ItemDisplayInfo.dbc"))
+        self._wm = {r[0]: r for r in recs}
+        self._wm_gs = gs
+        self.assets = os.path.join(ctx.zpak_dir, "mpq", "source-assets")
+        self.parsed = os.path.join(ctx.zpak_dir, "mpq", "parsed-assets")
+        self.png_dir = os.getenv("GOBLIN_REBAKE_PNG")   # optional: also write each bake as PNG
+
+    def idi(self, did):
+        if did not in self._idi:
+            rows = self.ctx.dbc_query("SELECT * FROM itemdisplayinfo WHERE id = %d" % did, db=self.stock_db)
+            row = rows[0] if rows else None
+            if row is None and did in self._wm:
+                r = self._wm[did]
+                # Whitemane ItemDisplayInfo: region texture strings at fields 15-22 (npc_armor COLS)
+                row = {c: self._wm_gs(r[15 + i]) for i, c in enumerate(self.eb.IDI_REGION_COLS.values())}
+            self._idi[did] = row
+        return self._idi[did]
+
+    def charsection(self, race, gender):
+        k = (race, gender)
+        if k not in self._cs:
+            self._cs[k] = self.eb.charsection_fn(self.ctx.dbc_query, race, gender)
+        return self._cs[k]
+
+    def bake(self, row):
+        """row dict (EXTRA_COLS) -> (bake file name, item problems). Raises on a missing layer."""
+        img, _log, problems = self.eb.bake_extra(row, self.charsection(row["race"], row["gender"]),
+                                                 self.idi, self.res)
+        name = REBAKE_NAME % row["id"]
+        rel = os.path.join("Textures", "BakedNpcTextures", name)
+        dest = os.path.join(self.assets, rel)
+        os.makedirs(os.path.dirname(dest), exist_ok=True)
+        tmp = dest + ".tmp"
+        self.blp.write_blp_dxt(img, tmp)
+        new = open(tmp, "rb").read()
+        if os.path.exists(dest) and open(dest, "rb").read() == new:
+            os.remove(tmp)
+        else:
+            os.replace(tmp, dest)
+            # a rebake keeps the byte count (512 DXT1 + mips): --parse-build would keep the
+            # stale parsed copy, so drop it
+            stale = os.path.join(self.parsed, rel.upper())
+            if os.path.exists(stale):
+                os.remove(stale)
+        if self.png_dir:
+            os.makedirs(self.png_dir, exist_ok=True)
+            img.save(os.path.join(self.png_dir, "%d.png" % row["id"]))
+        return name, problems
+
+
 EXTRA_COLS = ["id", "race", "gender", "skin_color", "face_type", "hair_style",
               "hair_color", "facial_hair", "helm_id", "shoulders_id", "shirt_id",
               "chest_id", "belt_id", "legs_id", "boots_id", "wrists_id", "gloves_id",
@@ -201,6 +287,8 @@ def emit(ctx):
     hd_fixed = 0
     hd_nodonor = []
     bakes = {"present": 0, "shipped": 0, "missing": 0}
+    rebaker = _Rebaker(ctx) if getattr(ctx.profile, "rebake_extras", False) else None
+    rebaked, rebake_partial, rebake_failed = 0, [], []
     for eid in sorted(need_extra):
         if eid not in extra:
             warn += 1
@@ -220,6 +308,15 @@ def emit(ctx):
         # Race 1-8: the Cata bake is unusable on the re-UV'd HD mesh -- repoint at the
         # pack's own re-bake, which already ships in PATCH-Q (no art to copy).
         hd_tex = _hd_match(hd_pool, ints) if ints[1] in HD_RACES else None
+        if rebaker is not None and ints[1] in HD_RACES:
+            try:
+                own, problems = rebaker.bake(dict(zip(EXTRA_COLS, ints + [tex])))
+                hd_tex = own
+                rebaked += 1
+                if problems:
+                    rebake_partial.append("%d(%s)" % (eid, "; ".join(problems)))
+            except (ValueError, FileNotFoundError) as ex:
+                rebake_failed.append("%d(%s)" % (eid, ex))
         if hd_tex:
             tex = hd_tex
             hd_fixed += 1
@@ -245,6 +342,12 @@ def emit(ctx):
         note = " badrace=%s" % ",".join("%d(race %d)" % t for t in sorted(badrace))
     if hd_nodonor:
         note += " hdface_nodonor=%s" % ",".join(str(e) for e in sorted(hd_nodonor))
+    if rebaker is not None:
+        note += " rebaked=%d" % rebaked
+        if rebake_partial:
+            note += " rebake_partial=%s" % ",".join(rebake_partial)
+        if rebake_failed:
+            note += " rebake_failed=%s" % ",".join(rebake_failed)
     return ("displays_extfix=%d extra=%d warn=%d hdface=%d bakes_shipped=%d "
             "bakes_missing=%d%s" %
             (len(updates) - len(dropped), len(need_extra), warn, hd_fixed,

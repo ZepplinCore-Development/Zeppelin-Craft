@@ -49,7 +49,63 @@ def _esc(v):
     return str(v)
 
 
+def _is_credit(name):
+    low = (name or "").strip().lower()
+    return "credit" in low or "bunny" in low or "trigger" in low
+
+
+def full_targets(ctx):
+    """ACI-499: quest targets a port hands to creatures.py for a FULL template + real
+    display instead of a template-only proxy on placeholder 646. In Gilneas they are
+    visible, script-summoned NPCs (Frightened Citizen 34981 out of the Merchant Square
+    doors, Rampaging Worgen 35660, Sylvanas 38530): the proxy showed them as ghouls.
+    Credit/trigger proxies stay here (invisible stalker display). Off unless the
+    profile sets `quest_targets_full` (goblin output unchanged)."""
+    if not getattr(ctx.profile, "quest_targets_full", False):
+        return []
+    missing, _absent, tmpl = _missing(ctx)
+    return [e for e in missing if not _is_credit(tmpl[e]["name"])]
+
+
 def emit(ctx):
+    missing, absent, tmpl = _missing(ctx)
+    targets_n = _missing.last_targets
+    sfx = ctx.sfx
+    handed = set(full_targets(ctx))
+    for e in missing:
+        if e in handed:
+            continue
+        t = tmpl[e]
+        exp = min(int(_n(t["exp"], 0)), 2)
+        faction = int(_n(t["faction_A"], 0)) or int(_n(t["faction_H"], 0))
+        faction = FACTION_REMAP.get(faction, faction)
+        if _missing.valid_factions and faction not in _missing.valid_factions:
+            faction = 35   # invalid Cata faction -> friendly (no crash)
+        name = (t["name"] or "").strip()
+        disp = CREDIT_DISPLAY if _is_credit(name) else FALLBACK_DISPLAY
+        col = {
+            "entry": e, "name": name, "subname": (t["subname"] or "").strip() or None,
+            "minlevel": int(_n(t["minlevel"], 1)), "maxlevel": int(_n(t["maxlevel"], 1)),
+            "exp": exp, "faction": faction or 35, "npcflag": int(_n(t["npcflag"], 0)),
+            "unit_class": int(_n(t["unit_class"], 1)), "type": int(_n(t["type"], 0)),
+            "type_flags": int(_n(t["type_flags"], 0)), "rank": int(_n(t["rank"], 0)),
+            "DamageModifier": float(_n(t["dmg_multiplier"], 1)), "BaseVariance": 1, "RangeVariance": 1,
+            "HealthModifier": float(_n(t["Health_mod"], 1)), "ManaModifier": float(_n(t["Mana_mod"], 1)),
+            "ArmorModifier": float(_n(t["Armor_mod"], 1)),
+            "RegenHealth": int(_n(t["RegenHealth"], 1)), "MovementType": 0, "unit_flags": int(_n(t["unit_flags"], 0)),
+            "AIName": "", "flags_extra": 0, "lootid": 0, "VerifiedBuild": 0,
+        }
+        ctx.col.put("creature_template", e, col, tier="base", zone=sfx, owner="quest_npcs")
+        ctx.col.put("creature_template_model", e, {
+            "CreatureID": e, "Idx": 0, "CreatureDisplayID": disp, "DisplayScale": 1,
+            "Probability": 1, "VerifiedBuild": 0,
+        }, tier="base", zone=sfx, owner="quest_npcs")
+
+    return ("quest-npc templates=%d (targets=%d, absent-from-source=%d, full via creatures=%d)"
+            % (len(missing) - len(handed), targets_n, len(absent), len(handed)))
+
+
+def _missing(ctx):
     sfx = ctx.sfx
     scope = ctx.fixture("item_scope" + sfx)
     qids = scope["quests"]
@@ -101,34 +157,6 @@ def emit(ctx):
     missing = sorted(t for t in targets if t not in imported and t in tmpl)
     absent = sorted(t for t in targets if t not in tmpl)   # not even in source
 
-    for e in missing:
-        t = tmpl[e]
-        exp = min(int(_n(t["exp"], 0)), 2)
-        faction = int(_n(t["faction_A"], 0)) or int(_n(t["faction_H"], 0))
-        faction = FACTION_REMAP.get(faction, faction)
-        if valid_factions and faction not in valid_factions:
-            faction = 35   # invalid Cata faction -> friendly (no crash)
-        name = (t["name"] or "").strip()
-        low = name.lower()
-        is_credit = "credit" in low or "bunny" in low or "trigger" in low
-        disp = CREDIT_DISPLAY if is_credit else FALLBACK_DISPLAY
-        col = {
-            "entry": e, "name": name, "subname": (t["subname"] or "").strip() or None,
-            "minlevel": int(_n(t["minlevel"], 1)), "maxlevel": int(_n(t["maxlevel"], 1)),
-            "exp": exp, "faction": faction or 35, "npcflag": int(_n(t["npcflag"], 0)),
-            "unit_class": int(_n(t["unit_class"], 1)), "type": int(_n(t["type"], 0)),
-            "type_flags": int(_n(t["type_flags"], 0)), "rank": int(_n(t["rank"], 0)),
-            "DamageModifier": float(_n(t["dmg_multiplier"], 1)), "BaseVariance": 1, "RangeVariance": 1,
-            "HealthModifier": float(_n(t["Health_mod"], 1)), "ManaModifier": float(_n(t["Mana_mod"], 1)),
-            "ArmorModifier": float(_n(t["Armor_mod"], 1)),
-            "RegenHealth": int(_n(t["RegenHealth"], 1)), "MovementType": 0, "unit_flags": int(_n(t["unit_flags"], 0)),
-            "AIName": "", "flags_extra": 0, "lootid": 0, "VerifiedBuild": 0,
-        }
-        ctx.col.put("creature_template", e, col, tier="base", zone=sfx, owner="quest_npcs")
-        ctx.col.put("creature_template_model", e, {
-            "CreatureID": e, "Idx": 0, "CreatureDisplayID": disp, "DisplayScale": 1,
-            "Probability": 1, "VerifiedBuild": 0,
-        }, tier="base", zone=sfx, owner="quest_npcs")
-
-    return ("quest-npc templates=%d (targets=%d, absent-from-source=%d)"
-            % (len(missing), len(targets), len(absent)))
+    _missing.valid_factions = valid_factions
+    _missing.last_targets = len(targets)
+    return missing, absent, tmpl

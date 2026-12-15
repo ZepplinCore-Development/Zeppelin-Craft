@@ -223,7 +223,10 @@ def spell_area_rows(ctx):
         cata_spells = {r[0] for r in ctx.read_wdbc(ctx.whitemane_dbc("Spell.dbc"))[0]}
         races = _races()
         for d in rows:
-            if d["spell"] in phase or d["spell"] not in cata_spells \
+            # aura_spell 8326 = Ghost: Cata gives flyable zones a ghost-only spell (55164
+            # Spectral Gryphon). The port lands on a 3.3.5 map with no flying, so a dead
+            # player riding a gryphon is wrong (ACI-499); ghost rules stay stock.
+            if d["spell"] in phase or d["spell"] not in cata_spells or d["aura_spell"] == 8326 \
                     or (d["aura_spell"] > 0 and d["aura_spell"] not in cata_spells):
                 continue
             d["racemask"] = races.map_race_mask(d["racemask"])
@@ -317,8 +320,11 @@ def emit(ctx):
         })
     sa = spell_area_rows(ctx)
     if sa:
-        ctx.col.delete("spell_area", "area IN (%s)" % ",".join(
-            str(a) for a in sorted({r["area"] for r in sa})))
+        # Delete over every port-only area (not just those that still have rows), or a
+        # row the filter drops later stays live (I-499: 55164 on 4755 survived regen).
+        stock_areas = {int(r["id"]) for r in ctx.stock_dbc_query("SELECT id FROM areatable")}
+        areas = {r["area"] for r in sa} | (_port_areas(ctx) - stock_areas)
+        ctx.col.delete("spell_area", "area IN (%s)" % ",".join(str(a) for a in sorted(areas)))
         for r in sa:
             ctx.col.add("spell_area", r, sort_key=(r["spell"], r["area"], r["quest_start"]))
     per_zone = ", ".join("%d %s" % (sum(1 for d in defs if d[0] == zc.zone_id), zc.label)

@@ -57,7 +57,7 @@ def emit(ctx):
     def owner(i):
         return next((nm for lo, hi, nm in resv if lo <= i <= hi), "UNRESERVED gap")
 
-    tmpl = {int(r['entry']): r for r in ctx.q("SELECT entry,name,lootid FROM creature_template")}
+    tmpl = {int(r['entry']): r for r in ctx.q("SELECT entry,name,lootid,type,minlevel,maxlevel FROM creature_template")}
     spawned = [int(r['id']) for r in
                ctx.q("SELECT DISTINCT TRIM(id) AS id FROM creature WHERE TRIM(zone)=%s" + ctx.map_clause() +
                      " AND CAST(TRIM(id) AS SIGNED) < 1000000", (zone,))]  # no dev/leet NPCs (I-233)
@@ -107,6 +107,29 @@ def emit(ctx):
                               int(r['groupid'] or 0), mn, mx, tmpl[e]['name']))
             entries.add(lid)
 
+    # I-499 (profile loot_topup): the donor's loot is the sniffed direct drops only - its shared
+    # reference rows (greys, world drops) are deferred above and Cata worgen cannot be skinned,
+    # so Gilneas mobs dropped almost nothing. Add the stock WotLK pattern: a grey/world-drop
+    # reference by level (20000 "Grey 1-5"; 1000100+level "World Loot Level N" from 6), and cloth
+    # on humanoids. No money: F-073 bans sub-1g drops (creatures.py zeroes mingold/maxgold).
+    topped = 0
+    if getattr(ctx.profile, "loot_topup", False):
+        have = {(r[0], r[1]) for r in loot_rows}
+        stats = {}
+        for e, lid in sorted(lootids.items()):
+            if lid in entries and lid not in stats:
+                stats[lid] = (int(tmpl[e]['type'] or 0), int(tmpl[e]['maxlevel'] or 1), tmpl[e]['name'])
+        for lid, (ctype, lvl, nm) in sorted(stats.items()):
+            if lvl <= 5:
+                loot_rows.append((lid, 0, 20000, 30.0, 0, 1, 1, 1, 1, "%s - Grey 1-5" % nm))
+            elif lvl <= 80:
+                loot_rows.append((lid, 0, 1000100 + lvl, 0.0, 0, 1, 5, 1, 1, "%s - World Loot Level %d" % (nm, lvl)))
+            if ctype == 7:
+                cloth = 2589 if lvl <= 20 else 2592   # Linen / Wool
+                loot_rows = [r for r in loot_rows if (r[0], r[1]) != (lid, cloth)]
+                loot_rows.append((lid, cloth, 0, 30.0, 0, 1, 0, 1, 2, "%s - cloth" % nm))
+            topped += 1
+
     # conflict guard: warn (do not abort) if any loot item-ref lands outside stock or F-011's block
     if conflicts:
         print("\n!!! WARNING: %d loot item-ref(s) point into reserved space F-011 does not own:"
@@ -129,5 +152,5 @@ def emit(ctx):
             "MinCount": mn, "MaxCount": mx, "Comment": (nm or '')[:40],
         })
     custom = sum(1 for r in loot_rows if r[1] >= F011_LO)
-    return ("loot_tables=%d rows=%d deferred_refs=%d custom_items=%d conflicts=%d"
-            % (len(entries), len(loot_rows), ref_skipped, custom, len(set(conflicts))))
+    return ("loot_tables=%d rows=%d deferred_refs=%d custom_items=%d conflicts=%d topped_up=%d"
+            % (len(entries), len(loot_rows), ref_skipped, custom, len(set(conflicts)), topped))

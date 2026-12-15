@@ -67,6 +67,35 @@ def _item_template_present(item_ids):
     return out
 
 
+def _stand_ins(ctx, missing):
+    """{donor item: stock Monster item} by (class 2 weapon / 4 armour shield, subclass, InventoryType)."""
+    if not missing:
+        return {}
+    # Cata keeps Item in a WDB2 (Item.db2, 48-byte header; no id index while max_id is 0).
+    # Record = id, class, subclass, sound, material, display, invtype, sheath.
+    import struct
+    b = open(ctx.whitemane_dbc("Item.db2"), "rb").read()
+    n, fc, rs = struct.unpack_from("<3I", b, 4)
+    min_id, max_id = struct.unpack_from("<2I", b, 32)
+    base = 48 + ((max_id - min_id + 1) * 6 if max_id else 0)
+    src = {}
+    for k in range(n):
+        r = struct.unpack_from("<%dI" % fc, b, base + k * rs)
+        if r[0] in missing:
+            src[r[0]] = (r[1], r[2], r[6])
+    r = subprocess.run(
+        [sys.executable, "-m", "cli.zep", "world", "sql", "query",
+         "SELECT MIN(entry), class, subclass, InventoryType FROM item_template "
+         "WHERE name LIKE 'Monster - %' AND entry < 50000 GROUP BY class, subclass, InventoryType"],
+        capture_output=True, text=True, cwd=_REPO_ROOT)
+    pick = {}
+    for line in r.stdout.splitlines():
+        f = line.split("\t")
+        if len(f) == 4 and f[0].strip().isdigit():
+            pick[(int(f[1]), int(f[2]), int(f[3]))] = int(f[0])
+    return {i: pick[k] for i, k in src.items() if k in pick and k[2] in HAND_INVTYPES}
+
+
 def emit(ctx):
     if not ctx.is_first:
         return "equipment: skipped (single combined file, emitted on the Lost Isles pass)"
@@ -102,9 +131,17 @@ def emit(ctx):
         else:
             collided.append(v)
 
+    # I-499: a Cata-only weapon (Gilneas guards' gun 52052) used to be zeroed, leaving the
+    # guard in a rifle pose with empty hands. Swap it for a stock "Monster - " item of the
+    # same weapon subclass and InventoryType, read from the donor's Item.dbc. Profile opt-in
+    # so the shipped goblin output is unchanged.
+    stand_in = {}
+    if getattr(ctx.profile, "equip_stand_ins", False):
+        stand_in = _stand_ins(ctx, items - have - set(collided))
+
     emit_rows = []
     for e, a, b, d in sorted(rows):
-        it = [v if v in have else 0 for v in (a, b, d)]
+        it = [v if v in have else stand_in.get(v, 0) for v in (a, b, d)]
         if any(it):
             emit_rows.append((e, it))
 
@@ -121,7 +158,7 @@ def emit(ctx):
 
     # fold creature.equipment_id onto the collected spawn rows (entry-keyed -> guid rows)
     ctx.col.patch("creature", "id", ents, {"equipment_id": 1})
-    return "equipment: armed %d creatures (%d/%d source items present in item_template)%s" % (
-        len(emit_rows), len(have), len(items),
+    return "equipment: armed %d creatures (%d/%d source items present in item_template; stand-ins %s)%s" % (
+        len(emit_rows), len(have), len(items), stand_in or "none",
         "; id collides with a non-weapon 3.3.5 item, zeroed: %s" % ",".join(
             map(str, sorted(collided))) if collided else "")

@@ -103,7 +103,7 @@ def emit(ctx):
     _sc = _ilu.spec_from_file_location("goblin_gen_creatures", _pc)
     _cr = _ilu.module_from_spec(_sc); _sc.loader.exec_module(_cr)
     gob -= {_i(r["entry"]) for r in ctx.q("SELECT entry, name FROM creature_template")
-            if _i(r["entry"]) in gob and _i(r["entry"]) not in _cr.NOISE_KEEP
+            if _i(r["entry"]) in gob and _i(r["entry"]) not in _cr.noise_keep(ctx.profile)
             and any(k in str(r["name"] or "").lower() for k in _cr.NOISE)}
     gob -= _cr.stock_creature_entries(ctx)   # stock creatures keep their stock addon
     # I-277: summon-only NPCs have no spawn row — pull their addons in too.

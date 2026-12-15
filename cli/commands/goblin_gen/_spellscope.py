@@ -470,6 +470,16 @@ def _spell_refs(ctx, scope=None):
             for tok in str(r["auras"] or "").split():
                 note(_num(tok), "creature_template_addon aura on %d" % _num(r["entry"]))
 
+    # 4c. on-use spells of the port's items (ACI-499). `item_spells.py` wires an item
+    #     only to spells that exist, and nothing told this walk the item's spell was
+    #     needed, so the item shipped inert. Cost: 14348 You Can't Take 'Em Alone -
+    #     the Black Gunpowder Keg's 69094 Toss Keg (TRIGGER_MISSILE -> 68555 Keg
+    #     Placed) never ported, so the keg did nothing and the Abomination's SPELLHIT
+    #     68555 row was dropped as a dead gate: no abomination ever paid credit.
+    for pairs in ctx.fixture("item_spell_wm").values():
+        for sp, _tr in pairs:
+            note(_num(sp), "item on-use spell")
+
     # 5. explicit additions the reference walk cannot reach
     for sid in ctx.fixture("missing_spells"):
         note(int(sid), "missing_spells fixture")

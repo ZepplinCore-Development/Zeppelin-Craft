@@ -69,6 +69,11 @@ class PortProfile:
     # Donor creatures `zep goblin scope` never takes into this port (stray donor
     # spawns: Gilneas 56002 = a level-85 Well of Eternity Felguard on map 655).
     exclude_creatures: frozenset = frozenset()
+    # NOISE-named donor entries (bunnies, triggers) this port DOES ship, on top of
+    # creatures.NOISE_KEEP: Wondi's bunnies that run their own SmartAI are quest
+    # logic, not decor (I-499: 24616's scout summoner, 24902's actor summoner).
+    # Per port so an earlier port's output never changes.
+    keep_creatures: frozenset = frozenset()
     # Keep Cata faction templates (and ship them via the factions domain) instead
     # of flattening every faction our client lacks to 35. Off for goblin: its
     # factions were fixed by hand (I-337) and its output must not change.
@@ -77,6 +82,42 @@ class PortProfile:
     # invisibility DETECTION lives there. Off for goblin: its rows are hand-written
     # per issue (I-242, I-254, I-257, I-262) and its output must not change.
     port_spell_area: bool = True
+    # Ship the donor's SmartAI conditions (SourceType 22) for the SAI rows the port
+    # ships. Without them a gated event fires for anyone: 75135's scout summon would
+    # repeat every second for every player in range (I-499). Off for goblin: its
+    # type-22 rows are hand-written per issue and its output must not change.
+    port_sai_conditions: bool = True
+    # Quest targets nobody spawns (script summons) get a FULL template + real display from
+    # creatures.py instead of a quest_npcs proxy on ghoul placeholder 646 (I-499: the
+    # Merchant Square citizens came out of their doors as ghouls). Off for goblin, whose
+    # proxies are credit stand-ins and whose output must not change.
+    quest_targets_full: bool = False
+    # Creatures nobody spawns and no ported script/spell summons, but a hand file does (I-499:
+    # the 14154 prison-roof worgen waves; the donor summoned them from its own dev-range
+    # controller 3871204, which the e < 1000000 filter drops). Full template + display + SAI.
+    extra_creatures: frozenset = frozenset()
+    # Cata WorldMapArea id -> ours, for quest_poi (I-499: Gilneas 545 -> 539).
+    poi_wma_remap: dict = field(default_factory=dict)
+    # Keep the donor creature_template TRIGGER flag (flags_extra 0x80) so AC shows trigger
+    # NPCs on the invisible model (I-499: Generic Trigger LAB rendered as an imp).
+    keep_trigger_flag: bool = False
+    # Cata-only NPC weapons -> stock Monster item of the same kind (I-499 guards' gun)
+    equip_stand_ins: bool = False
+    # Add stock grey/world-drop refs by level + cloth on humanoids to ported loot (I-499)
+    loot_topup: bool = False
+    # Weapons whose Cata display uses a stock model+texture get that stock display (or a
+    # full copy of the Cata row) instead of the first stock row sharing the icon (I-499:
+    # Mastiff Trainer's Wand drew as a cane with no wand bolt)
+    weapon_model_match: bool = False
+    # creature_model_info.Gender of a shipped display = its CreatureDisplayInfoExtra gender
+    # (0/1) instead of 2 for all (I-499: gendered human NPCs had Gender 2 / none)
+    model_info_gender: bool = False
+    # Bake every race 1-8 CreatureDisplayInfoExtra from the row itself (HD CharSections + the
+    # row's item texture components, F-198 compositor) into Textures/BakedNpcTextures/
+    # ZepNpcBake-<id>.blp, instead of repointing it at an unrelated stock NPC's HD-pack bake
+    # (ACI-499: that bake paints the other NPC's clothes over our row's geosets - a dress
+    # skirt drawn as bare skin). Off for goblin: its output must not change.
+    rebake_extras: bool = False
     # Port CONDITION_SOURCE_TYPE_QUEST_AVAILABLE (19) rows: Cata stages quests that have
     # PrevQuestID 0 with these (Royal Orders 14099 needs 14093+14094+14098 rewarded). Goblin's
     # are hand-ported in zz_[F-011]_quests_05_conditions.sql, so the goblin profile leaves it off.
@@ -128,8 +169,11 @@ GOBLIN = PortProfile(
     protect_stock_gos=False,
     port_factions=False,
     port_spell_area=False,
+    port_sai_conditions=False,
     port_quest_conditions=False,
     immunity_base=91100, immunity_comment="F-011 goblin boss immunities 0x%X",
+    # npc_sounds (I-499) is new and not yet checked against the shipped goblin port
+    exclude_domains=frozenset({"npc_sounds"}),
 )
 
 GILNEAS = PortProfile(
@@ -145,7 +189,7 @@ GILNEAS = PortProfile(
         ZoneCfg("gilneas-city", "", 4755, "Gilneas City", 13000000, 7000000, 6800),
         ZoneCfg("gilneas", "_G", 4714, "Gilneas", 14000000, 7500000, 6900),
     ),
-    item_lo=85100, item_hi=85499,      # refs 85500-85599 (Item Reservations.csv)
+    item_lo=85100, item_hi=85479,      # 85480-85499 hand items (ACI-504..506); refs 85500-85599 (Item Reservations.csv)
     npc_text_base=520000, gossip_menu_base=530000,
     idi_icon_base=202100, idi_worn_base=203000,
     attach_block=(92001, 92999),
@@ -153,6 +197,21 @@ GILNEAS = PortProfile(
     # spell_scripts = the goblin C++ ScriptName list (zeppelin_goblin_start.cpp).
     exclude_domains=frozenset({"kajamite", "faceless", "fallback646", "spell_scripts"}),
     exclude_creatures=frozenset({56002}),
+    # 75133 Summon Harness (43336), 75134 Introductions Are in Order reward event,
+    # 75135 Losing Your Tail scout trigger (70794 -> 70795), 75137 The Hunt For
+    # Sylvanas actor summoner (I-499).
+    keep_creatures=frozenset({75133, 75134, 75135, 75137}),
+    quest_targets_full=True,
+    # 35230 = Lord Darius Crowley riding Crowley's Horse 35231 (14212 Sacrifices): the donor
+    # C++ summoned him into seat 1; the horse's SmartAI does now (zz_[I-499]_sacrifices.sql).
+    extra_creatures=frozenset({35167, 35170, 35188, 35230, 35456}),
+    poi_wma_remap={545: 539},
+    keep_trigger_flag=True,
+    equip_stand_ins=True,
+    loot_topup=True,
+    weapon_model_match=True,
+    model_info_gender=True,
+    rebake_extras=True,
 )
 
 # Order = precedence. An earlier port owns rows it shares with a later one (a Cata

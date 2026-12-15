@@ -1,4 +1,12 @@
 {
  "_comment": "donor smart_scripts castFlags repairs (I-316 pattern)",
- "rows": []
+ "rows": [
+  {
+   "source_type": 0,
+   "entryorguid": 44468,
+   "id": 0,
+   "flags": 33,
+   "why": "Sister Almyra (Gilneas, ACI-499) - UPDATE_OOC every 10s casts Power Word: Fortitude (74973) on players within 15yd with castFlags 1 (INTERRUPT_PREVIOUS) and no gate: re-buffs forever, same defect as Sister Goldskimmer 34692/38516. 33 = INTERRUPT_PREVIOUS|AURA_NOT_PRESENT."
+  }
+ ]
 }

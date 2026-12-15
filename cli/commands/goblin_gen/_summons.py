@@ -42,6 +42,7 @@ SPELLEFFECT_SPELLID = 24    # SpellEffect.dbc: SpellID field
 SPELLEFFECT_EFFECT = 1      # Effect kind
 SPELLEFFECT_MISC_A = 12     # EffectMiscValueA (creature entry for effect 28)
 SPELLEFFECT_MISC_B = 13     # EffectMiscValueB (SummonProperties id for effect 28)
+SPELLEFFECT_TRIGGER = 21    # EffectTriggerSpell
 EFFECT_SUMMON = 28
 
 # Creatures a donor C++ script summons with `me->SummonCreature(...)` instead of a
@@ -100,12 +101,42 @@ def _summon_effects(ctx):
     recs, _ = ctx.read_wdbc(ctx.whitemane_dbc("SpellEffect.dbc"))
     known = {int(r["entry"]) for r in
              ctx.q("SELECT entry FROM creature_template WHERE entry < 1000000")}
-    out = []
+    # A summon's OWN spells summon too (I-499, quest 14293): Genn's accept summons King
+    # Greymane's Horse 35905, whose bar spell 68219 Rescue Krennan triggers 68228, which
+    # summons Krennan Aranas (saved) 35907. The horse enters the sweep only as a summon, so
+    # its spell1-8 never reached the scope and 35907 had no template. Walk to a fixpoint:
+    # summoned entries -> their donor spell1-8 -> trigger closure -> more summons.
+    trig = {}
     for r in recs:
-        if r[SPELLEFFECT_SPELLID] in scope and r[SPELLEFFECT_EFFECT] == EFFECT_SUMMON:
-            entry = r[SPELLEFFECT_MISC_A]
-            if entry in known:
-                out.append((r[SPELLEFFECT_SPELLID], entry, r[SPELLEFFECT_MISC_B]))
+        t = r[SPELLEFFECT_TRIGGER]
+        if t:
+            trig.setdefault(r[SPELLEFFECT_SPELLID], set()).add(t)
+    out, seen_entries = [], set()
+    while True:
+        new = []
+        for r in recs:
+            if r[SPELLEFFECT_SPELLID] in scope and r[SPELLEFFECT_EFFECT] == EFFECT_SUMMON:
+                entry = r[SPELLEFFECT_MISC_A]
+                key = (r[SPELLEFFECT_SPELLID], entry, r[SPELLEFFECT_MISC_B])
+                if entry in known and key not in out:
+                    out.append(key)
+                    new.append(entry)
+        fresh = set(new) - seen_entries
+        if not fresh:
+            break
+        seen_entries |= fresh
+        cols = ",".join("spell%d" % i for i in range(1, 9))
+        more = set()
+        for r in ctx.q("SELECT %s FROM creature_template WHERE entry IN (%s)"
+                       % (cols, ",".join(str(e) for e in sorted(fresh)))):
+            more |= {int(v) for v in r.values() if v and int(v) > 0}
+        pending = list(more - scope)
+        while pending:
+            s = pending.pop()
+            if s in scope:
+                continue
+            scope.add(s)
+            pending.extend(trig.get(s, ()))
     out.sort()
     ctx.col._summon_effects_cache = out
     return out

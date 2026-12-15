@@ -2,33 +2,27 @@
 
 Wire each custom item to its on-use spell (item_template.spellid_N / spelltrigger_N) from
 the curated `item_spell_wm` fixture (newid -> [(spell, trigger)], sourced from Whitemane).
-Only wires spells that actually exist now -- stock 3.3.5a (live DBC) or newly ported in the
-zpak dbc/[F-011]_spell.sql. Port of Scripts/Goblin Zone Port/wire_item_spells.py.
+Only wires spells that exist -- stock 3.3.5a (live DBC) or ported by this run
+(_spellscope.ported, which walks these same item spells). Port of Scripts/Goblin Zone Port/wire_item_spells.py.
 
 The fixture is keyed by final F-011 item id and already spans all zones, so this reproduces
 the full committed file independently of the remap. Single combined file, emitted on the
 Lost Isles (empty-suffix) pass only.
 """
 import os
-import re
 
 NAME = "item_spells"
 TABLES = ["item_template"]
 TIER = "overlay"
 
-# cli/commands/goblin_gen/item_spells.py -> zpak dbc dir
-
-
-def _ported_spells(ctx):
-    """Spell ids newly added by the zpak DBC (leading '-- <id> ' lines of [F-011]_spell.sql)."""
-    path = os.path.join(ctx.zpak_dir, "dbc", "[%s]_spell.sql" % ctx.profile.feature)
-    out = set()
-    if os.path.exists(path):
-        for line in open(path):
-            m = re.match(r"-- (\d+) ", line)
-            if m:
-                out.add(int(m.group(1)))
-    return out
+def _scope():
+    """The shared derived-spell-scope helper (same loader as smartai.py)."""
+    import importlib.util
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "_spellscope.py")
+    spec = importlib.util.spec_from_file_location("goblin_gen__spellscope", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
 
 
 def emit(ctx):
@@ -38,7 +32,12 @@ def emit(ctx):
     if not ctx.is_first:
         return "skipped (fixture spans all zones; applied on Lost Isles pass)"
     item_spell = ctx.fixture("item_spell_wm")          # newid -> [[spell, trigger], ...]
-    usable = ctx.dbc_spell_ids() | _ported_spells(ctx)    # present in 3.3.5a OR ported by F-011
+    # present in 3.3.5a OR ported by this gen run. ACI-499: this used to read the
+    # spell ids out of dbc/[<feature>]_spell.sql, a name the porter never writes
+    # ([AUTO,<feature>]_spell.sql), so an item whose spell was new in this run
+    # shipped inert until a second gen after the DBC apply (the Gilneas Black
+    # Gunpowder Keg, 69094 Toss Keg). Same source as smartai.py's valid_spells.
+    usable = ctx.dbc_spell_ids() | _scope().ported(ctx)
 
     n = 0
     for newid, pairs in item_spell.items():
