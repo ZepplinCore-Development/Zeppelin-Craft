@@ -32,7 +32,7 @@ import os
 
 NAME = "gameobjects"
 TABLES = ["gameobject_template", "gameobject_template_addon", "gameobjectdisplayinfo",
-          "gameobject", "gameobject_loot_template", "lock"]
+          "gameobject", "gameobject_loot_template", "lock", "spellfocusobject"]
 TIER = "base"
 
 
@@ -334,6 +334,73 @@ def _focus_ids(ctx):
     return _FOCUS
 
 
+_PFOCUS = None
+SPELLFOCUS_TYPE = 8
+# Spell effects whose MiscValueA is a gameobject entry the spell places: 50 TRANS_DOOR,
+# 76 SUMMON_OBJECT_WILD, 104-107 SUMMON_OBJECT_SLOT1-4.
+GO_SUMMON_EFFECTS = {50, 76, 104, 105, 106, 107}
+
+
+def ported_focus(ctx):
+    """ACI-499 (profile port_spell_focus): {Cata SpellFocusObject id: name} for every type-8
+    GO the port ships (all zones' go_scope) whose focus stock 3.3.5a (or an earlier port)
+    lacks. These rows ship in dbc spellfocusobject under the Cata id, the GO keeps its Data0,
+    and spells.py keeps a ported spell's RequiresSpellFocus when it is stock or in here.
+    A Cata id that the live DBC already holds under ANOTHER name (goblin's hand row 1651
+    'Lost Isles Summoning Circle' vs Cata 1651 "Lycanthoth's Altar") is reported and left
+    out, never overwritten. {} when the profile flag is off."""
+    global _PFOCUS
+    if _PFOCUS is not None:
+        return _PFOCUS
+    _PFOCUS = {}
+    if not getattr(ctx.profile, "port_spell_focus", False):
+        return _PFOCUS
+    recs, gs = ctx.read_wdbc(ctx.whitemane_dbc("SpellFocusObject.dbc"))
+    cata = {r[0]: gs(r[1]) for r in recs}
+    stock = {int(r["id"]) for r in ctx.stock_dbc_query("SELECT id FROM spellfocusobject")}
+    live = {int(r["id"]): (r["name_enus"] or "") for r in
+            ctx.dbc_query("SELECT id, name_enus FROM spellfocusobject")}
+    skip = set(STOCK_GO) | ctx.earlier_owned("gameobject_template")
+    if ctx.profile.protect_stock_gos:
+        skip |= stock_gameobject_entries()
+    ents = sorted({int(e) for z in ctx.profile.zones for e in ctx.fixture("go_scope" + z.sfx)["ents"]}
+                  - skip)
+    if not ents:
+        return _PFOCUS
+    for r in ctx.q("SELECT entry, type, data0 FROM gameobject_template WHERE entry IN (%s)"
+                   % ",".join(str(e) for e in ents)):
+        e = int(r["entry"])
+        fid = _gi(r, "data0")
+        if TYPE_OVERRIDE.get(e, _gi(r, "type")) != SPELLFOCUS_TYPE or "Data0" in DATA_OVERRIDE.get(e, {}):
+            continue
+        if not fid or fid in stock or fid not in cata:
+            continue
+        if fid in live and live[fid] != cata[fid]:
+            print("  ! GO %d: Cata spell focus %d %r is taken in our DBC by %r - focus not ported"
+                  % (e, fid, cata[fid], live[fid]))
+            continue
+        _PFOCUS[fid] = cata[fid]
+    return _PFOCUS
+
+
+def _summoned_gos(ctx):
+    """ACI-499 (profile port_spell_summoned_gos): {GO entry: spell id} for every GO a ported
+    spell places (GO_SUMMON_EFFECTS, on an effect the spell actually ships)."""
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "_spellscope.py")
+    spec = importlib.util.spec_from_file_location("goblin_gen__spellscope", path)
+    sc = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(sc)
+    port_map = sc.analyse(ctx)[0]
+    _have, eff = sc.whitemane_spells(ctx)
+    out = {}
+    for sid in sorted(port_map):
+        for i in sorted(port_map[sid]):
+            e = eff.get(sid, {}).get(i)
+            if e and e[1] in GO_SUMMON_EFFECTS and e[12] > 0:
+                out.setdefault(int(e[12]), sid)
+    return out
+
+
 # Lock field per GO type (AC GameObjectTemplate union): door/button Data1, fishing hole
 # Data4, the rest Data0.
 LOCK_FIELD = {0: 1, 1: 1, 2: 0, 3: 0, 6: 0, 9: 0, 10: 0, 13: 0, 24: 0, 25: 4, 26: 0}
@@ -459,12 +526,20 @@ def emit(ctx):
 
     # ---- 01 gameobject_template (skip stock collisions) -> collector ----
     key_locks = _key_locks(ctx, remap)
+    pfocus = ported_focus(ctx)
+    focus_ok = _focus_ids(ctx) | set(pfocus)
     for e in sorted(ents):
         if e in STOCK_GO_SET:
             continue
-        tcols = _template_cols(e, gt[e], _focus_ids(ctx), _lock_map(ctx))
+        tcols = _template_cols(e, gt[e], focus_ok, _lock_map(ctx))
         ctx.col.put("gameobject_template", e, tcols,
                     tier="base", zone=sfx, owner="gameobjects")
+        if tcols["type"] == SPELLFOCUS_TYPE and tcols["Data0"] in pfocus:
+            fid = tcols["Data0"]
+            ctx.col.put("spellfocusobject", fid,
+                        {"id": fid, "name_enus": pfocus[fid], "name_flags": 16712190},
+                        tier="base", owner="gameobjects",
+                        note="%d <- GO %d %s (Cata spell focus)" % (fid, e, tcols["name"]))
         lf = LOCK_FIELD.get(tcols["type"])
         lk = tcols.get("Data%d" % lf) if lf is not None else 0
         if lk in key_locks:
@@ -604,8 +679,30 @@ def emit(ctx):
     spawned = set(scope["ents"])
     quest_go = sorted(g for g in refgo if g not in spawned and g in gt)
     for e in quest_go:
-        ctx.col.put("gameobject_template", e, _template_cols(e, gt[e], _focus_ids(ctx), _lock_map(ctx)),
+        ctx.col.put("gameobject_template", e, _template_cols(e, gt[e], focus_ok, _lock_map(ctx)),
                     tier="base", zone=sfx, owner="gameobjects")
+
+    # ---- 05 spell-placed GO templates (ACI-499: 72853 places Blessed Offerings 202319) ----
+    # On the last pass: the spell scope needs both zones' templates collected first.
+    spell_go = []
+    if ctx.is_last and getattr(P, "port_spell_summoned_gos", False):
+        owned = {int(x) for x in ctx.col.pks("gameobject_template", owned=True)}
+        stock_disp = {int(r["id"]) for r in ctx.stock_dbc_query("SELECT id FROM gameobjectdisplayinfo")}
+        for e, sid in sorted(_summoned_gos(ctx).items()):
+            if e in STOCK_GO_SET or e in owned or e not in gt:
+                continue
+            tcols = _template_cols(e, gt[e], focus_ok, _lock_map(ctx))
+            if tcols["displayId"] and tcols["displayId"] not in stock_disp \
+                    and tcols["displayId"] not in disp_paths:
+                print("  ! GO %d (placed by spell %d): display %d is not in 3.3.5a - template skipped"
+                      % (e, sid, tcols["displayId"]))
+                continue
+            ctx.col.put("gameobject_template", e, tcols, tier="base", zone=sfx, owner="gameobjects")
+            addon = _addon_cols(e, gt[e])
+            if addon:
+                ctx.col.put("gameobject_template_addon", e, addon,
+                            tier="base", zone=sfx, owner="gameobjects")
+            spell_go.append(e)
 
     # ---- DBC: GameObjectDisplayInfo additions (models absent from 3.3.5a) ----
     needed = sorted(set(_gi(gt[e], "displayId") for e in ents
@@ -615,6 +712,6 @@ def emit(ctx):
                     {"id": did, "model_name": disp_paths[did]},
                     tier="base", zone=sfx, owner="gameobjects")
 
-    return ("templates=%d spawns=%d loot=%d/%d(rows/tables) quest_go=%d dbc_disp=%d"
+    return ("templates=%d spawns=%d loot=%d/%d(rows/tables) quest_go=%d spell_go=%d dbc_disp=%d"
             % (len([e for e in ents if e not in STOCK_GO_SET]), len(spawns),
-               len(loot_rows), len(loot_tables), len(quest_go), len(needed)))
+               len(loot_rows), len(loot_tables), len(quest_go), len(spell_go), len(needed)))

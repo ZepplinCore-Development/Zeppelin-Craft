@@ -1,0 +1,17 @@
+-- [I-499] Worgen intro cinematic - server-side sequence id
+--
+-- The client chain (ChrRaces 12 -> CinematicSequences 170 -> CinematicCamera 253,
+-- FlyByWorgen) is fixed in dbc/[I-499]_worgen_intro_cinematic.sql and proven in
+-- game with `.debug play cinematic 170` (Gilneas City throughout).
+--
+-- But the SERVER picks the sequence it sends in SMSG_TRIGGER_CINEMATIC on first
+-- login (CharacterHandler -> ChrRacesEntry::CinematicSequence), and AzerothCore
+-- loads ChrRaces.dbc and then overrides it row by row from world table
+-- `chrraces_dbc` (DBCStores.cpp LOAD_DBC(..., "chrraces_dbc")). mod-worgoblin's
+-- data/sql/db-world/workflow/chrraces_dbc.sql inserts row 12 with stock
+-- CinematicSequenceID 61 (Night Elf / Teldrassil), so a new worgen still flew the
+-- Teldrassil camera over empty map-0 coordinates: grey sky for ~75 s.
+--
+-- Stock-ish row owned by the module: one consolidated UPDATE. Needs a worldserver
+-- restart (DBC stores load at boot).
+UPDATE `chrraces_dbc` SET `CinematicSequenceID` = 170 WHERE `ID` = 12;

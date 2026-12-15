@@ -132,6 +132,20 @@ class PortProfile:
     # 28517). Off for goblin: its one case (25266 -> 25267) is zeroed by zz_[I-367] and its
     # output must not change.
     drop_dangling_next_quest: bool = False
+    # Port spell focus requirements (ACI-499, 24679 Patriarch's Blessing): Cata keeps
+    # RequiresSpellFocus in SpellCastingRequirements.dbc, which the spell porter never read,
+    # and gameobjects zeroed a type-8 GO's Data0 whenever our SpellFocusObject.dbc lacked the
+    # Cata id - so 72853 worked anywhere and Aderic's Tomb 201964 focused nothing. On: the
+    # Cata SpellFocusObject row of every ported type-8 GO ships (dbc spellfocusobject), the GO
+    # keeps its Data0, and a ported spell keeps a focus that stock or one of those GOs gives.
+    # Off for goblin: its focus rows are hand-written per issue (I-375) and its output must
+    # not change.
+    port_spell_focus: bool = True
+    # Templates for GOs only a ported spell summons (effects 50 TRANS_DOOR, 76 SUMMON_OBJECT_
+    # WILD, 104-107 SUMMON_OBJECT_SLOT): scope only holds spawned and quest-objective GOs, so
+    # 72853's Blessed Offerings 202319 had no template and nothing appeared (ACI-499). Off for
+    # goblin: its output must not change.
+    port_spell_summoned_gos: bool = True
 
     # ---- derived -------------------------------------------------------
     @property
@@ -181,6 +195,8 @@ GOBLIN = PortProfile(
     port_spell_area=False,
     port_sai_conditions=False,
     port_quest_conditions=False,
+    port_spell_focus=False,
+    port_spell_summoned_gos=False,
     immunity_base=91100, immunity_comment="F-011 goblin boss immunities 0x%X",
     # npc_sounds (I-499) is new and not yet checked against the shipped goblin port
     exclude_domains=frozenset({"npc_sounds"}),

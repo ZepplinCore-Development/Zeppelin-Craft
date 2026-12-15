@@ -286,7 +286,7 @@ UMASK = {"attributes", "attributes_ex_1", "attributes_ex_2", "attributes_ex_3", 
 # Spell.dbc field indices (4.3.4 layout)
 F = dict(cast=12, dur=13, power=14, rng=15, speed=16, vis=17, icon=19, active=20,
          name=21, desc=23, tip=24, school=25, categories=35, classopt=36, cooldowns=37,
-         equipped=39, interrupts=40, levels=41, targetres=45, auraopt=32)
+         equipped=39, interrupts=40, levels=41, targetres=45, auraopt=32, castreq=34)
 
 
 def _sibling(modname):
@@ -368,6 +368,15 @@ def emit(ctx):
     interrupts = load_by_id("SpellInterrupts.dbc")
     targetres = load_by_id("SpellTargetRestrictions.dbc")
     levels = load_by_id("SpellLevels.dbc")
+    # ACI-499 (profile port_spell_focus): SpellCastingRequirements@6 RequiresSpellFocus. Kept
+    # only when the focus exists for us - stock 3.3.5a, or a Cata focus row gameobjects.py ships
+    # with the type-8 GO that provides it; a focus nothing provides would make the spell
+    # uncastable, so it stays 0 (the old behaviour for every spell).
+    castreq, focus_ok = {}, set()
+    if getattr(ctx.profile, "port_spell_focus", False):
+        castreq = load_by_id("SpellCastingRequirements.dbc")
+        focus_ok = ({int(r["id"]) for r in ctx.stock_dbc_query("SELECT id FROM spellfocusobject")}
+                    | set(_sibling("gameobjects").ported_focus(ctx)))
 
     sql_rows = []
     for sid in sorted(spell):
@@ -437,6 +446,12 @@ def emit(ctx):
         lv = levels.get(row[F['levels']])
         if lv:
             c["base_level"] = lv[1]; c["max_level"] = lv[2]; c["spell_level"] = lv[3]
+        cr = castreq.get(row[F['castreq']])
+        if cr and cr[6]:
+            if cr[6] in focus_ok:
+                c["spell_focus_object"] = cr[6]
+            else:
+                print("  ! spell %d: focus %d is provided by nothing we ship - left out" % (sid, cr[6]))
         # effects (up to 3) — SpellEffect: Effect@1, EffectAura@3, AuraPeriod@4, BasePoints@5,
         #   DieSides@9, ItemType@10, Mechanic@11, MiscA@12, MiscB@13, RadiusIndex@15,
         #   RealPointsPerLevel(float)@17, ClassMask@18-20, Trigger@21, TargetA@22, TargetB@23

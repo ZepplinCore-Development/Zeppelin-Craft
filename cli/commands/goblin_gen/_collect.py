@@ -164,6 +164,8 @@ TABLES = {
     "vehicleseat":                dict(order=0, kind="A", pk="id", dest="dbc"),
     # Cata key locks our Lock.dbc lacks, item index remapped (gameobjects.py, ACI-499).
     "lock":                       dict(order=0, kind="A", pk="id", dest="dbc", quote=True),
+    # Cata spell focus objects of ported type-8 GOs (gameobjects.py, ACI-499).
+    "spellfocusobject":           dict(order=0, kind="A", pk="id", dest="dbc"),
 }
 
 

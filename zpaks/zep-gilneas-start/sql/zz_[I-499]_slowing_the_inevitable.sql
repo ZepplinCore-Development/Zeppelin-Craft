@@ -20,6 +20,10 @@
 -- Forsaken Catapult 38287 keeps donor unit_flags 768: Iron Bomb (72247, area at a dest) still kills
 -- them - proved in fleet run gilneas-28 (6/6 catapults, one bomb each, live flags 768).
 -- The empty creature_template_addon DELETE clears a trial row (spawn aura) from 2026-12-15.
+-- Aura swaps ADD the next Flight aura before they REMOVE the old one: both carry aura 201 FLY, and
+-- removing the last FLY aura from a creature calls MoveFall (AuraEffect::HandleAuraAllowFlight) in
+-- the CONTROLLED motion slot, above the waypoint path - the bat dropped from z 54 to the river
+-- (z 15) before the return path took over (Fly Back mid-loop, and the climb->loop hand-over).
 
 UPDATE creature_template SET AIName = 'SmartAI' WHERE entry = 38540;
 
@@ -181,10 +185,10 @@ INSERT INTO smart_scripts SET
   link = 0,
   event_type = 0,
   event_flags = 512,
-  action_type = 28,
-  action_param1 = 50345,
+  action_type = 75,
+  action_param1 = 47433,
   target_type = 1,
-  comment = 'Captured Riding Bat - Actionlist - Remove aura Flight 280%';
+  comment = 'Captured Riding Bat - Actionlist - Add aura Flight 180% (before the 280% one goes: no MoveFall)';
 INSERT INTO smart_scripts SET
   entryorguid = 3854002,
   source_type = 9,
@@ -192,10 +196,10 @@ INSERT INTO smart_scripts SET
   link = 0,
   event_type = 0,
   event_flags = 512,
-  action_type = 75,
-  action_param1 = 47433,
+  action_type = 28,
+  action_param1 = 50345,
   target_type = 1,
-  comment = 'Captured Riding Bat - Actionlist - Add aura Flight 180%';
+  comment = 'Captured Riding Bat - Actionlist - Remove aura Flight 280%';
 INSERT INTO smart_scripts SET
   entryorguid = 3854002,
   source_type = 9,
@@ -215,10 +219,10 @@ INSERT INTO smart_scripts SET
   link = 0,
   event_type = 0,
   event_flags = 512,
-  action_type = 28,
-  action_param1 = 47433,
+  action_type = 75,
+  action_param1 = 50345,
   target_type = 1,
-  comment = 'Captured Riding Bat - Actionlist - Remove aura Flight 180%';
+  comment = 'Captured Riding Bat - Actionlist - Add aura Flight 280% (before the 180% one goes: no MoveFall)';
 INSERT INTO smart_scripts SET
   entryorguid = 3854001,
   source_type = 9,
@@ -226,10 +230,10 @@ INSERT INTO smart_scripts SET
   link = 0,
   event_type = 0,
   event_flags = 512,
-  action_type = 75,
-  action_param1 = 50345,
+  action_type = 28,
+  action_param1 = 47433,
   target_type = 1,
-  comment = 'Captured Riding Bat - Actionlist - Add aura Flight 280%';
+  comment = 'Captured Riding Bat - Actionlist - Remove aura Flight 180%';
 INSERT INTO smart_scripts SET
   entryorguid = 3854001,
   source_type = 9,
