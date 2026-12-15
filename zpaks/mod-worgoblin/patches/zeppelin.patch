@@ -1,7 +1,7 @@
 From a23f6f745acaf6289bed9176d9362661dc03cc8b Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Fri, 20 Feb 2026 12:08:57 +0000
-Subject: [PATCH 1/3] chore: Accept upstream trainer column removal, apply
+Subject: [PATCH 1/4] chore: Accept upstream trainer column removal, apply
  dk-quests fix (I-092)
 
 - worgoblin.sql trainer column removal now handled by upstream
@@ -34,7 +34,7 @@ index 912f0a2..de973ab 100644
 From ba5adefce2ebeb26b30e4ca8e7b21ba82d4443e4 Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Sun, 12 Apr 2026 05:48:36 +0000
-Subject: [PATCH 2/3] I-167: Add DELETE before INSERT for idempotent
+Subject: [PATCH 2/4] I-167: Add DELETE before INSERT for idempotent
  skillraceclassinfo_dbc
 
 ---
@@ -57,7 +57,7 @@ index 0ccf81f..919fabd 100644
 From 77b91bbf1bcb4be5fbd0001885b177e9760809f7 Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Fri, 30 Oct 2026 23:09:15 +0000
-Subject: [PATCH 3/3] feat: Two Forms human form and Running Wild scripts
+Subject: [PATCH 3/4] feat: Two Forms human form and Running Wild scripts
  (F-236)
 
 - spell_worgen_two_forms: casting again ends the human form; aura 302 apply/remove calls
@@ -267,6 +267,112 @@ index 732c7ab..3a129da 100644
 +    new player_worgen_forms();
 +    new unit_worgen_forms();
  }
+-- 
+2.34.1
+
+
+From dd8999097bcb0e66671e8bfeaf9016e6b7275449 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Tue, 15 Dec 2026 02:03:40 +0000
+Subject: [PATCH 4/4] feat: Gilnean Human Form 900952 - forced human look until
+ Last Stand, Two Forms withheld (ACI-499)
+
+- form toggle check by spell id (68995/68996 only)
+- keep the human look while any other form aura is still up
+- Two Forms withheld in Gilneas (4755/4714) until 24593 is rewarded
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJTszCPe7S31Jed8ChX
+---
+ src/Worgoblin.cpp | 40 +++++++++++++++++++++++++++++++++++-----
+ 1 file changed, 35 insertions(+), 5 deletions(-)
+
+diff --git a/src/Worgoblin.cpp b/src/Worgoblin.cpp
+index 3a129da..9cdabf3 100644
+--- a/src/Worgoblin.cpp
++++ b/src/Worgoblin.cpp
+@@ -61,6 +61,11 @@ enum WorgenForms
+     SPELL_TWO_FORMS_FEMALE   = 68995,   // same spell since F-236 (was the female illusion); not taught
+     SPELL_DARKFLIGHT         = 68992,
+     SPELL_RUNNING_WILD       = 87840,
++    SPELL_GILNEAN_HUMAN_FORM = 900952,  // ACI-499: forced human form in the Gilneas start zone until 14222 (spell_area)
++
++    QUEST_NEITHER_HUMAN_NOR_BEAST = 24593, // teaches Two Forms (reward cast 900953)
++    ZONE_GILNEAS             = 4714,
++    ZONE_GILNEAS_CITY        = 4755,    // parent 4714; its sub-areas report zone 4755
+ 
+     RUNNING_WILD_LEVEL       = 20,
+     RIDING_SKILL_APPRENTICE  = 75,
+@@ -83,6 +88,10 @@ class spell_worgen_two_forms : public SpellScript
+ 
+     SpellCastResult CheckToggle()
+     {
++        // the aura script is shared with Gilnean Human Form 900952 (same marker); only Two Forms toggles
++        if (GetSpellInfo()->Id != SPELL_TWO_FORMS && GetSpellInfo()->Id != SPELL_TWO_FORMS_FEMALE)
++            return SPELL_CAST_OK;
++
+         Unit* caster = GetCaster();
+         if (caster && (caster->HasAura(SPELL_TWO_FORMS) || caster->HasAura(SPELL_TWO_FORMS_FEMALE)))
+         {
+@@ -115,8 +124,17 @@ class spell_worgen_two_forms_aura : public AuraScript
+ 
+     void HandleRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+     {
+-        if (Player* player = GetTarget()->ToPlayer())
+-            player->SetZepAlteredForm(false);
++        Player* player = GetTarget()->ToPlayer();
++        if (!player)
++            return;
++
++        // ACI-499: Two Forms and Gilnean Human Form share the marker; the human form lasts while either is still up
++        uint32 const self = GetId();
++        for (uint32 spellId : { uint32(SPELL_TWO_FORMS), uint32(SPELL_TWO_FORMS_FEMALE), uint32(SPELL_GILNEAN_HUMAN_FORM) })
++            if (spellId != self && player->HasAura(spellId))
++                return;
++
++        player->SetZepAlteredForm(false);
+     }
+ 
+     void Register() override
+@@ -178,7 +196,9 @@ class spell_worgen_running_wild_aura : public AuraScript
+     }
+ };
+ 
+-// teaches Two Forms (level 1) and Running Wild (level 20) to every worgen; entering combat ends the human form
++// teaches Two Forms (level 1) and Running Wild (level 20) to every worgen; entering combat ends the human form.
++// ACI-499: in the Gilneas start zone (4755 / 4714) Two Forms waits for 24593 Neither Human Nor Beast (which teaches
++// it, as in Cata); a worgen anywhere else, or past 24593, gets it at login / level-up as before.
+ class player_worgen_forms : public PlayerScript
+ {
+ public:
+@@ -194,15 +214,25 @@ private:
+         if (player->getRace(true) != RACE_WORGEN)
+             return;
+ 
+-        if (!player->HasSpell(SPELL_TWO_FORMS))
++        if (!player->HasSpell(SPELL_TWO_FORMS) && !InGilneasStartChain(player))
+             player->learnSpell(SPELL_TWO_FORMS);
+ 
+         if (player->GetLevel() >= RUNNING_WILD_LEVEL && !player->HasSpell(SPELL_RUNNING_WILD))
+             player->learnSpell(SPELL_RUNNING_WILD);
+     }
++
++    static bool InGilneasStartChain(Player* player)
++    {
++        if (player->GetQuestRewardStatus(QUEST_NEITHER_HUMAN_NOR_BEAST))
++            return false;
++
++        uint32 const zone = player->GetZoneId();
++        return player->GetMapId() == 0 && (zone == ZONE_GILNEAS || zone == ZONE_GILNEAS_CITY);
++    }
+ };
+ 
+-// druid / shaman shapeshifts and Darkflight end the human form
++// druid / shaman shapeshifts and Darkflight end the human form (Two Forms only: CancelWorgenHumanForm leaves the
++// forced Gilnean Human Form 900952, which only 14222's reward or leaving Gilneas removes)
+ class unit_worgen_forms : public UnitScript
+ {
+ public:
 -- 
 2.34.1
 
