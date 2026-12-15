@@ -20,6 +20,8 @@ def post():
     Rules:
       - Queue only content that passed its ACF-219 test (same rule as posting now).
       - Dates are re-packed on every change: one item a day, no gaps.
+      - Features before content: announcements always post before waiting quests, rares and
+        showcases (PRIORITY in lib/post_queue.py); `move` orders items within a priority.
       - `sync` marks items posted from the channel history and updates the quest/rare manifests.
       - `zep world quest post` / `zep world rare post` QUEUE by default; `--now` (or
         `zep world post now ITEM`) sends immediately and takes no queue day: corrections, urgent news.

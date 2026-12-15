@@ -10,6 +10,10 @@ back: `sync` reads the channel history with the bot token and marks items whose 
 Dates: every unposted item gets one day, in queue order, from the first free slot (today if it is
 still before post_time AWST and nothing went out today, else tomorrow). They are re-packed on every
 change, so dropping or moving an item never leaves a gap and never puts two on a day.
+
+Priority: features before content. Waiting items are kept sorted by PRIORITY (feature announcements 0,
+everything else - quests, rares, showcases - 1), stable, so `move` orders items within a priority but can
+never put content ahead of a waiting feature announcement.
 """
 from __future__ import annotations
 
@@ -27,6 +31,11 @@ QUEUE = QUEUE_DIR / 'queue.json'
 PUBLIC_URL = 'http://159.196.84.172:8111/db/posts/queue.json'
 TZ = 'Australia/Perth'
 POST_TIME = '08:00'
+PRIORITY = {'announce': 0}                  # lower posts first; kinds not listed = 1 (content)
+
+
+def priority(it: dict) -> int:
+    return PRIORITY.get(it['kind'], 1)
 
 
 def load() -> dict:
@@ -58,7 +67,10 @@ def first_slot(q: dict) -> dt.date:
 
 
 def repack(q: dict) -> dict:
-    """Give unposted items consecutive days from the first free slot, skipping days already used."""
+    """Sort unposted items by priority (stable: queue order within a priority), then give them consecutive
+    days from the first free slot, skipping days already used."""
+    q['items'] = ([i for i in q['items'] if i.get('posted')] +
+                  sorted((i for i in q['items'] if not i.get('posted')), key=priority))
     used = {i['date'] for i in q['items'] if i.get('posted') and i.get('date') and not i.get('forced')}
     d = first_slot(q)
     for it in q['items']:
