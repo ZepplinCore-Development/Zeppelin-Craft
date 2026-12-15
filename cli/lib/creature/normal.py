@@ -37,12 +37,14 @@ CHALLENGE_TYPES = {
     "named_group_fight": ChallengeType("named_group_fight", 1.7, 2.0, 1.5, 2.0, 0),
     "normal": ChallengeType("normal", 1.0, 1.2, 1.0, 1.1, 0),
     "rare": ChallengeType("rare", 1.7, 2.0, 1.5, 2.0, 2),
+    # ACF-244 Rare Hunts: a stock rare elite becomes a rank 4 rare with named_solo_fight multipliers
+    "rare_solo": ChallengeType("rare_solo", 2.0, 2.5, 2.0, 2.3, 4),
 }
 
 _SEED = 0
 
 # Ordered processing sequence
-CHALLENGE_ORDER = ["named_solo_fight", "named_group_fight", "normal", "rare"]
+CHALLENGE_ORDER = ["named_solo_fight", "named_group_fight", "normal", "rare", "rare_solo"]
 
 
 def load_creatures() -> Dict:

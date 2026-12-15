@@ -2,7 +2,6 @@
  "key": "rare_hunts",
  "kicker": "New feature",
  "title": "Rare Hunts",
- "meta": "First zone: Thousand Needles",
  "blurb": "Each zone now has one rare out at a time, and your world map shows where it is. Hunt it down, and before long a different rare turns up somewhere else in the zone.",
  "points": [
   "One rare per zone is out at any time; everyone in the zone gets an alert when a new one appears.",
@@ -20,7 +19,7 @@
     2302,
     1374
    ],
-   "caption": "The live rare on the Thousand Needles map"
+   "caption": "The live rare on your world map"
   }
  ],
  "issue": "ACF-244",

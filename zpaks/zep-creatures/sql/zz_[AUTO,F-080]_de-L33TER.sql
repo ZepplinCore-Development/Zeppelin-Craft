@@ -369,30 +369,6 @@ UPDATE `creature_template` SET
     `Rank` = 0
 WHERE `entry` = 4872;
 
--- Processing: Anathemus as rare
-
-UPDATE `creature_template` SET
-    `DamageModifier` = 1.65,
-    `HealthModifier` = 1.92,
-    `Rank` = 2
-WHERE `entry` = 2754;
-
--- Processing: Zaricotl as rare
-
-UPDATE `creature_template` SET
-    `DamageModifier` = 1.71,
-    `HealthModifier` = 2.0,
-    `Rank` = 2
-WHERE `entry` = 2931;
-
--- Processing: Siege Golem as rare
-
-UPDATE `creature_template` SET
-    `DamageModifier` = 1.62,
-    `HealthModifier` = 1.76,
-    `Rank` = 2
-WHERE `entry` = 2749;
-
 -- Stromgarde
 
 -- Processing: Marez Cowl as named_group_fight
@@ -988,4 +964,670 @@ UPDATE `creature_template` SET
     `HealthModifier` = 1.07,
     `Rank` = 0
 WHERE `entry` = 7874;
+
+-- Rare_Hunts
+
+-- Processing: Brainwashed Noble as rare_solo
+
+UPDATE `creature_template` SET
+    `DamageModifier` = 2.26,
+    `HealthModifier` = 2.19,
+    `Rank` = 4
+WHERE `entry` = 596;
+
+-- Processing: Marisa du'Paige as rare_solo
+
+UPDATE `creature_template` SET
+    `DamageModifier` = 2.06,
+    `HealthModifier` = 2.33,
+    `Rank` = 4
+WHERE `entry` = 599;
+
+-- Processing: Jade as rare_solo
+
+UPDATE `creature_template` SET
+    `DamageModifier` = 2.22,
+    `HealthModifier` = 2.24,
+    `Rank` = 4
+WHERE `entry` = 1063;
+
+-- Processing: Scarlet Interrogator as rare_solo
+
+UPDATE `creature_template` SET
+    `DamageModifier` = 2.14,
+    `HealthModifier` = 2.39,
+    `Rank` = 4
+WHERE `entry` = 1838;
+
+-- Processing: Scarlet High Clerist as rare_solo
+
+UPDATE `creature_template` SET
+    `DamageModifier` = 2.22,
+    `HealthModifier` = 2.31,
+    `Rank` = 4
+WHERE `entry` = 1839;
+
+-- Processing: Scarlet Executioner as rare_solo
+
+UPDATE `creature_template` SET
+    `DamageModifier` = 2.04,
+    `HealthModifier` = 2.03,
+    `Rank` = 4
+WHERE `entry` = 1841;
+
+-- Processing: Foreman Jerris as rare_solo
+
+UPDATE `creature_template` SET
+    `DamageModifier` = 2.09,
+    `HealthModifier` = 2.22,
+    `Rank` = 4
+WHERE `entry` = 1843;
+
+-- Processing: Putridius as rare_solo
+
+UPDATE `creature_template` SET
+    `DamageModifier` = 2.12,
+    `HealthModifier` = 2.24,
+    `Rank` = 4
+WHERE `entry` = 1850;
+
+-- Processing: Narillasanz as rare_solo
+
+UPDATE `creature_template` SET
+    `DamageModifier` = 2.18,
+    `HealthModifier` = 2.46,
+    `Rank` = 4
+WHERE `entry` = 2447;
+
+-- Processing: Siege Golem as rare_solo
+
+UPDATE `creature_template` SET
+    `DamageModifier` = 2.07,
+    `HealthModifier` = 2.1,
+    `Rank` = 4
+WHERE `entry` = 2749;
+
+-- Processing: Anathemus as rare_solo
+
+UPDATE `creature_template` SET
+    `DamageModifier` = 2.09,
+    `HealthModifier` = 2.37,
+    `Rank` = 4
+WHERE `entry` = 2754;
+
+-- Processing: Zaricotl as rare_solo
+
+UPDATE `creature_template` SET
+    `DamageModifier` = 2.13,
+    `HealthModifier` = 2.5,
+    `Rank` = 4
+WHERE `entry` = 2931;
+
+-- Processing: Elder Mystic Razorsnout as rare_solo
+
+UPDATE `creature_template` SET
+    `DamageModifier` = 2.21,
+    `HealthModifier` = 2.38,
+    `Rank` = 4
+WHERE `entry` = 3270;
+
+-- Processing: Gesharahan as rare_solo
+
+UPDATE `creature_template` SET
+    `DamageModifier` = 2.14,
+    `HealthModifier` = 2.16,
+    `Rank` = 4
+WHERE `entry` = 3398;
+
+-- Processing: Nal'taszar as rare_solo
+
+UPDATE `creature_template` SET
+    `DamageModifier` = 2.25,
+    `HealthModifier` = 2.07,
+    `Rank` = 4
+WHERE `entry` = 4066;
+
+-- Processing: Brimgore as rare_solo
+
+UPDATE `creature_template` SET
+    `DamageModifier` = 2.29,
+    `HealthModifier` = 2.1,
+    `Rank` = 4
+WHERE `entry` = 4339;
+
+-- Processing: Veyzhak the Cannibal as rare_solo
+
+UPDATE `creature_template` SET
+    `DamageModifier` = 2.21,
+    `HealthModifier` = 2.27,
+    `Rank` = 4
+WHERE `entry` = 5399;
+
+-- Processing: Zekkis as rare_solo
+
+UPDATE `creature_template` SET
+    `DamageModifier` = 2.0,
+    `HealthModifier` = 2.3,
+    `Rank` = 4
+WHERE `entry` = 5400;
+
+-- Processing: Sister Hatelash as rare_solo
+
+UPDATE `creature_template` SET
+    `DamageModifier` = 2.0,
+    `HealthModifier` = 2.02,
+    `Rank` = 4
+WHERE `entry` = 5785;
+
+-- Processing: Felweaver Scornn as rare_solo
+
+UPDATE `creature_template` SET
+    `DamageModifier` = 2.26,
+    `HealthModifier` = 2.41,
+    `Rank` = 4
+WHERE `entry` = 5822;
+
+-- Processing: Captain Flat Tusk as rare_solo
+
+UPDATE `creature_template` SET
+    `DamageModifier` = 2.11,
+    `HealthModifier` = 2.08,
+    `Rank` = 4
+WHERE `entry` = 5824;
+
+-- Processing: Humar the Pridelord as rare_solo
+
+UPDATE `creature_template` SET
+    `DamageModifier` = 2.04,
+    `HealthModifier` = 2.09,
+    `Rank` = 4
+WHERE `entry` = 5828;
+
+-- Processing: Sister Rathtalon as rare_solo
+
+UPDATE `creature_template` SET
+    `DamageModifier` = 2.05,
+    `HealthModifier` = 2.42,
+    `Rank` = 4
+WHERE `entry` = 5830;
+
+-- Processing: Swiftmane as rare_solo
+
+UPDATE `creature_template` SET
+    `DamageModifier` = 2.2,
+    `HealthModifier` = 2.35,
+    `Rank` = 4
+WHERE `entry` = 5831;
+
+-- Processing: Rocklance as rare_solo
+
+UPDATE `creature_template` SET
+    `DamageModifier` = 2.01,
+    `HealthModifier` = 2.03,
+    `Rank` = 4
+WHERE `entry` = 5841;
+
+-- Processing: Takk the Leaper as rare_solo
+
+UPDATE `creature_template` SET
+    `DamageModifier` = 2.09,
+    `HealthModifier` = 2.47,
+    `Rank` = 4
+WHERE `entry` = 5842;
+
+-- Processing: Hagg Taurenbane as rare_solo
+
+UPDATE `creature_template` SET
+    `DamageModifier` = 2.26,
+    `HealthModifier` = 2.26,
+    `Rank` = 4
+WHERE `entry` = 5859;
+
+-- Processing: Swinegart Spearhide as rare_solo
+
+UPDATE `creature_template` SET
+    `DamageModifier` = 2.16,
+    `HealthModifier` = 2.38,
+    `Rank` = 4
+WHERE `entry` = 5864;
+
+-- Processing: Sorrow Wing as rare_solo
+
+UPDATE `creature_template` SET
+    `DamageModifier` = 2.19,
+    `HealthModifier` = 2.04,
+    `Rank` = 4
+WHERE `entry` = 5928;
+
+-- Processing: Sister Riven as rare_solo
+
+UPDATE `creature_template` SET
+    `DamageModifier` = 2.11,
+    `HealthModifier` = 2.08,
+    `Rank` = 4
+WHERE `entry` = 5930;
+
+-- Processing: Foreman Rigger as rare_solo
+
+UPDATE `creature_template` SET
+    `DamageModifier` = 2.12,
+    `HealthModifier` = 2.28,
+    `Rank` = 4
+WHERE `entry` = 5931;
+
+-- Processing: Taskmaster Whipfang as rare_solo
+
+UPDATE `creature_template` SET
+    `DamageModifier` = 2.12,
+    `HealthModifier` = 2.2,
+    `Rank` = 4
+WHERE `entry` = 5932;
+
+-- Processing: Gruff as rare_solo
+
+UPDATE `creature_template` SET
+    `DamageModifier` = 2.25,
+    `HealthModifier` = 2.08,
+    `Rank` = 4
+WHERE `entry` = 6583;
+
+-- Processing: King Mosh as rare_solo
+
+UPDATE `creature_template` SET
+    `DamageModifier` = 2.09,
+    `HealthModifier` = 2.07,
+    `Rank` = 4
+WHERE `entry` = 6584;
+
+-- Processing: Monnos the Elder as rare_solo
+
+UPDATE `creature_template` SET
+    `DamageModifier` = 2.13,
+    `HealthModifier` = 2.47,
+    `Rank` = 4
+WHERE `entry` = 6646;
+
+-- Processing: Digmaster Shovelphlange as rare_solo
+
+UPDATE `creature_template` SET
+    `DamageModifier` = 2.08,
+    `HealthModifier` = 2.21,
+    `Rank` = 4
+WHERE `entry` = 7057;
+
+-- Processing: Dessecus as rare_solo
+
+UPDATE `creature_template` SET
+    `DamageModifier` = 2.16,
+    `HealthModifier` = 2.33,
+    `Rank` = 4
+WHERE `entry` = 7104;
+
+-- Processing: Immolatus as rare_solo
+
+UPDATE `creature_template` SET
+    `DamageModifier` = 2.26,
+    `HealthModifier` = 2.06,
+    `Rank` = 4
+WHERE `entry` = 7137;
+
+-- Processing: Ambassador Bloodrage as rare_solo
+
+UPDATE `creature_template` SET
+    `DamageModifier` = 2.17,
+    `HealthModifier` = 2.2,
+    `Rank` = 4
+WHERE `entry` = 7895;
+
+-- Processing: Warleader Krazzilak as rare_solo
+
+UPDATE `creature_template` SET
+    `DamageModifier` = 2.02,
+    `HealthModifier` = 2.46,
+    `Rank` = 4
+WHERE `entry` = 8199;
+
+-- Processing: Jin'Zallah the Sandbringer as rare_solo
+
+UPDATE `creature_template` SET
+    `DamageModifier` = 2.25,
+    `HealthModifier` = 2.37,
+    `Rank` = 4
+WHERE `entry` = 8200;
+
+-- Processing: Grimungous as rare_solo
+
+UPDATE `creature_template` SET
+    `DamageModifier` = 2.07,
+    `HealthModifier` = 2.18,
+    `Rank` = 4
+WHERE `entry` = 8215;
+
+-- Processing: The Behemoth as rare_solo
+
+UPDATE `creature_template` SET
+    `DamageModifier` = 2.28,
+    `HealthModifier` = 2.4,
+    `Rank` = 4
+WHERE `entry` = 8924;
+
+-- Processing: Hematos as rare_solo
+
+UPDATE `creature_template` SET
+    `DamageModifier` = 2.07,
+    `HealthModifier` = 2.28,
+    `Rank` = 4
+WHERE `entry` = 8976;
+
+-- Processing: Scarshield Quartermaster as rare_solo
+
+UPDATE `creature_template` SET
+    `DamageModifier` = 2.18,
+    `HealthModifier` = 2.47,
+    `Rank` = 4
+WHERE `entry` = 9046;
+
+-- Processing: Volchan as rare_solo
+
+UPDATE `creature_template` SET
+    `DamageModifier` = 2.15,
+    `HealthModifier` = 2.39,
+    `Rank` = 4
+WHERE `entry` = 10119;
+
+-- Processing: General Colbatann as rare_solo
+
+UPDATE `creature_template` SET
+    `DamageModifier` = 2.29,
+    `HealthModifier` = 2.28,
+    `Rank` = 4
+WHERE `entry` = 10196;
+
+-- Processing: Kashoch the Reaver as rare_solo
+
+UPDATE `creature_template` SET
+    `DamageModifier` = 2.04,
+    `HealthModifier` = 2.21,
+    `Rank` = 4
+WHERE `entry` = 10198;
+
+-- Processing: Lady Hederine as rare_solo
+
+UPDATE `creature_template` SET
+    `DamageModifier` = 2.06,
+    `HealthModifier` = 2.2,
+    `Rank` = 4
+WHERE `entry` = 10201;
+
+-- Processing: Azurous as rare_solo
+
+UPDATE `creature_template` SET
+    `DamageModifier` = 2.24,
+    `HealthModifier` = 2.43,
+    `Rank` = 4
+WHERE `entry` = 10202;
+
+-- Processing: High General Abbendis as rare_solo
+
+UPDATE `creature_template` SET
+    `DamageModifier` = 2.09,
+    `HealthModifier` = 2.48,
+    `Rank` = 4
+WHERE `entry` = 10828;
+
+-- Processing: Scalebeard as rare_solo
+
+UPDATE `creature_template` SET
+    `DamageModifier` = 2.01,
+    `HealthModifier` = 2.34,
+    `Rank` = 4
+WHERE `entry` = 13896;
+
+-- Processing: Emogg the Crusher as rare_solo
+
+UPDATE `creature_template` SET
+    `DamageModifier` = 2.21,
+    `HealthModifier` = 2.48,
+    `Rank` = 4
+WHERE `entry` = 14267;
+
+-- Processing: Lord Captain Wyrmak as rare_solo
+
+UPDATE `creature_template` SET
+    `DamageModifier` = 2.27,
+    `HealthModifier` = 2.25,
+    `Rank` = 4
+WHERE `entry` = 14445;
+
+-- Processing: Setis as rare_solo
+
+UPDATE `creature_template` SET
+    `DamageModifier` = 2.1,
+    `HealthModifier` = 2.31,
+    `Rank` = 4
+WHERE `entry` = 14471;
+
+-- Processing: Lapress as rare_solo
+
+UPDATE `creature_template` SET
+    `DamageModifier` = 2.25,
+    `HealthModifier` = 2.25,
+    `Rank` = 4
+WHERE `entry` = 14473;
+
+-- Processing: Zora as rare_solo
+
+UPDATE `creature_template` SET
+    `DamageModifier` = 2.02,
+    `HealthModifier` = 2.19,
+    `Rank` = 4
+WHERE `entry` = 14474;
+
+-- Processing: Rex Ashil as rare_solo
+
+UPDATE `creature_template` SET
+    `DamageModifier` = 2.19,
+    `HealthModifier` = 2.06,
+    `Rank` = 4
+WHERE `entry` = 14475;
+
+-- Processing: Nuramoc as rare_solo
+
+UPDATE `creature_template` SET
+    `DamageModifier` = 2.11,
+    `HealthModifier` = 2.45,
+    `Rank` = 4
+WHERE `entry` = 20932;
+
+-- Processing: Old Crystalbark as rare_solo
+
+UPDATE `creature_template` SET
+    `DamageModifier` = 2.28,
+    `HealthModifier` = 2.09,
+    `Rank` = 4
+WHERE `entry` = 32357;
+
+-- Processing: Fumblub Gearwind as rare_solo
+
+UPDATE `creature_template` SET
+    `DamageModifier` = 2.07,
+    `HealthModifier` = 2.39,
+    `Rank` = 4
+WHERE `entry` = 32358;
+
+-- Processing: Perobas the Bloodthirster as rare_solo
+
+UPDATE `creature_template` SET
+    `DamageModifier` = 2.25,
+    `HealthModifier` = 2.23,
+    `Rank` = 4
+WHERE `entry` = 32377;
+
+-- Processing: Vigdis the War Maiden as rare_solo
+
+UPDATE `creature_template` SET
+    `DamageModifier` = 2.24,
+    `HealthModifier` = 2.36,
+    `Rank` = 4
+WHERE `entry` = 32386;
+
+-- Processing: King Ping as rare_solo
+
+UPDATE `creature_template` SET
+    `DamageModifier` = 2.24,
+    `HealthModifier` = 2.07,
+    `Rank` = 4
+WHERE `entry` = 32398;
+
+-- Processing: Tukemuth as rare_solo
+
+UPDATE `creature_template` SET
+    `DamageModifier` = 2.26,
+    `HealthModifier` = 2.42,
+    `Rank` = 4
+WHERE `entry` = 32400;
+
+-- Processing: Crazed Indu'le Survivor as rare_solo
+
+UPDATE `creature_template` SET
+    `DamageModifier` = 2.16,
+    `HealthModifier` = 2.38,
+    `Rank` = 4
+WHERE `entry` = 32409;
+
+-- Processing: Scarlet Highlord Daion as rare_solo
+
+UPDATE `creature_template` SET
+    `DamageModifier` = 2.23,
+    `HealthModifier` = 2.06,
+    `Rank` = 4
+WHERE `entry` = 32417;
+
+-- Processing: Grocklar as rare_solo
+
+UPDATE `creature_template` SET
+    `DamageModifier` = 2.08,
+    `HealthModifier` = 2.25,
+    `Rank` = 4
+WHERE `entry` = 32422;
+
+-- Processing: Seething Hate as rare_solo
+
+UPDATE `creature_template` SET
+    `DamageModifier` = 2.16,
+    `HealthModifier` = 2.19,
+    `Rank` = 4
+WHERE `entry` = 32429;
+
+-- Processing: Syreian the Bonecarver as rare_solo
+
+UPDATE `creature_template` SET
+    `DamageModifier` = 2.04,
+    `HealthModifier` = 2.42,
+    `Rank` = 4
+WHERE `entry` = 32438;
+
+-- Processing: Zul'drak Sentinel as rare_solo
+
+UPDATE `creature_template` SET
+    `DamageModifier` = 2.16,
+    `HealthModifier` = 2.06,
+    `Rank` = 4
+WHERE `entry` = 32447;
+
+-- Processing: Griegen as rare_solo
+
+UPDATE `creature_template` SET
+    `DamageModifier` = 2.26,
+    `HealthModifier` = 2.5,
+    `Rank` = 4
+WHERE `entry` = 32471;
+
+-- Processing: Terror Spinner as rare_solo
+
+UPDATE `creature_template` SET
+    `DamageModifier` = 2.22,
+    `HealthModifier` = 2.47,
+    `Rank` = 4
+WHERE `entry` = 32475;
+
+-- Processing: Aotona as rare_solo
+
+UPDATE `creature_template` SET
+    `DamageModifier` = 2.27,
+    `HealthModifier` = 2.08,
+    `Rank` = 4
+WHERE `entry` = 32481;
+
+-- Processing: King Krush as rare_solo
+
+UPDATE `creature_template` SET
+    `DamageModifier` = 2.19,
+    `HealthModifier` = 2.45,
+    `Rank` = 4
+WHERE `entry` = 32485;
+
+-- Processing: Putridus the Ancient as rare_solo
+
+UPDATE `creature_template` SET
+    `DamageModifier` = 2.26,
+    `HealthModifier` = 2.05,
+    `Rank` = 4
+WHERE `entry` = 32487;
+
+-- Processing: Hildana Deathstealer as rare_solo
+
+UPDATE `creature_template` SET
+    `DamageModifier` = 2.24,
+    `HealthModifier` = 2.4,
+    `Rank` = 4
+WHERE `entry` = 32495;
+
+-- Processing: Dirkee as rare_solo
+
+UPDATE `creature_template` SET
+    `DamageModifier` = 2.04,
+    `HealthModifier` = 2.12,
+    `Rank` = 4
+WHERE `entry` = 32500;
+
+-- Processing: High Thane Jorfus as rare_solo
+
+UPDATE `creature_template` SET
+    `DamageModifier` = 2.02,
+    `HealthModifier` = 2.33,
+    `Rank` = 4
+WHERE `entry` = 32501;
+
+-- Processing: Loque'nahak as rare_solo
+
+UPDATE `creature_template` SET
+    `DamageModifier` = 2.02,
+    `HealthModifier` = 2.24,
+    `Rank` = 4
+WHERE `entry` = 32517;
+
+-- Processing: Gondria as rare_solo
+
+UPDATE `creature_template` SET
+    `DamageModifier` = 2.2,
+    `HealthModifier` = 2.37,
+    `Rank` = 4
+WHERE `entry` = 33776;
+
+-- Processing: Skoll as rare_solo
+
+UPDATE `creature_template` SET
+    `DamageModifier` = 2.17,
+    `HealthModifier` = 2.31,
+    `Rank` = 4
+WHERE `entry` = 35189;
+
+-- Processing: Arcturis as rare_solo
+
+UPDATE `creature_template` SET
+    `DamageModifier` = 2.28,
+    `HealthModifier` = 2.37,
+    `Rank` = 4
+WHERE `entry` = 38453;
 

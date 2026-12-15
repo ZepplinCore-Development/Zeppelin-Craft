@@ -259,3 +259,37 @@ def rare_test_all(zone_name, keys, minutes):
         click.echo(f"\n== {r['name']} ({side}) exit {p.returncode}")
         click.echo(''.join(l for l in log.read_text().splitlines(True) if l.startswith(('[PASS', '[FAIL', 'RESULT'))))
     raise SystemExit(1 if bad else 0)
+
+
+@rare.command('zones')
+@click.option('--build', 'do_build', is_flag=True, help='write zz_[F-244]_rare_zones.sql, zones.json, the '
+              'creatures.json Rare_Hunts block and the map data')
+def rare_zones_cmd(do_build):
+    """Rare Hunts in every zone (ACF-244): the zone event for the STOCK rares + rare elites of every open-world
+    zone on the four continents - no loot changes (trophies / green / blue stay per-zone plan work).
+
+    \b
+    Survey (default): zones with their rares; per zone ok / flag (fewer than 2 usable rares: needs new rares
+    via `rare plan --init`) / plan (owned by its rare plan) / city / nomap. A rare is left out (stock timer)
+    when it is a quest kill target, its stock pool is already nested, spans zones or holds several rares.
+    \b
+    --build then, in order:
+      zep world creature normal          (rare elites -> rank 4 rare: de-L33TER, creatures.json Rare_Hunts)
+      zep world sql changed              (pools + 300 s respawn; the core loads ZEPRARE pools at BOOT: reboot)
+      zep build patch-mpq -p A --parse-build   (ZepRaresData.lua: map bounds of every rare zone)
+    Pools 247000-247999 (zone pools 247000+, one-rare pools 247100+).
+    """
+    from lib import rare_zones as rz
+    if do_build:
+        zones = rz.build(log=click.echo)
+        from lib import rare_map
+        click.echo(f'wrote {rare_map.write()}')
+    else:
+        zones = rz.classify(rz.survey())
+    for zid, z in zones.items():
+        out = '; '.join('%s (%s)' % (r['name'], why) for r, why in z['excluded'])
+        click.echo(f"{rz.CONTINENTS[z['map']][:2]} {zid:5} {z['name'][:24]:24} {z['verdict']:5} "
+                   f"{len(z['ok'])} ok" + (f"; out: {out}" if out else ''))
+    flagged = [z['name'] for z in zones.values() if z['verdict'] == 'flag']
+    click.echo(f"\nFLAGGED (need new rares): {', '.join(flagged) or '-'}")
+    click.echo('NO STOCK RARE: ' + ', '.join(n for n, _ in rz.unrared_zones(zones)))

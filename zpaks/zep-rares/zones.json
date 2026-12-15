@@ -1,0 +1,939 @@
+{
+ "zones": [
+  {
+   "zone": 36,
+   "name": "Alterac Mountains",
+   "map": 0,
+   "wma": 15,
+   "pool": 247000,
+   "rares": [
+    "Stone Fury",
+    "Narillasanz",
+    "Skhowl",
+    "Lo'Grosh",
+    "Gravis Slipknot",
+    "Araga",
+    "Cranky Benj",
+    "Jimmy the Bleeder"
+   ]
+  },
+  {
+   "zone": 45,
+   "name": "Arathi Highlands",
+   "map": 0,
+   "wma": 16,
+   "pool": 247001,
+   "rares": [
+    "Singer",
+    "Kovork",
+    "Molok the Crusher",
+    "Zalas Witherbark",
+    "Nimar the Slayer",
+    "Geomancer Flintdagger",
+    "Prince Nazjak"
+   ]
+  },
+  {
+   "zone": 3,
+   "name": "Badlands",
+   "map": 0,
+   "wma": 17,
+   "pool": 247002,
+   "rares": [
+    "Shadowforge Commander",
+    "Siege Golem",
+    "War Golem",
+    "Rumbler",
+    "Barnabus",
+    "Anathemus",
+    "Broken Tooth",
+    "Zaricotl",
+    "Digmaster Shovelphlange",
+    "7:XT"
+   ]
+  },
+  {
+   "zone": 4,
+   "name": "Blasted Lands",
+   "map": 0,
+   "wma": 19,
+   "pool": 247003,
+   "rares": [
+    "Mojo the Twisted",
+    "Magronos the Unyielding",
+    "Akubar the Seer",
+    "Spiteflayer",
+    "Ravage",
+    "Clack the Reaver",
+    "Deatheye",
+    "Grunter",
+    "Dreadscorn"
+   ]
+  },
+  {
+   "zone": 46,
+   "name": "Burning Steppes",
+   "map": 0,
+   "wma": 29,
+   "pool": 247004,
+   "rares": [
+    "Hematos",
+    "Thauris Balgarr",
+    "Gruklash",
+    "Malfunctioning Reaver",
+    "Scarshield Quartermaster",
+    "Hahk'Zor",
+    "Gorgon'och",
+    "Deathmaw",
+    "Terrorspark",
+    "Volchan"
+   ]
+  },
+  {
+   "zone": 1,
+   "name": "Dun Morogh",
+   "map": 0,
+   "wma": 27,
+   "pool": 247005,
+   "rares": [
+    "Hammerspine",
+    "Bjarn",
+    "Timber",
+    "Edan the Howler",
+    "Great Father Arctikus",
+    "Gibblewilt"
+   ]
+  },
+  {
+   "zone": 10,
+   "name": "Duskwood",
+   "map": 0,
+   "wma": 34,
+   "pool": 247006,
+   "rares": [
+    "Lord Malathrom",
+    "Fenros",
+    "Lupos",
+    "Nefaru",
+    "Naraxis",
+    "Commander Felstrom"
+   ]
+  },
+  {
+   "zone": 139,
+   "name": "Eastern Plaguelands",
+   "map": 0,
+   "wma": 23,
+   "pool": 247007,
+   "rares": [
+    "Duggan Wildhammer",
+    "Hed'mush the Rotting",
+    "Warlord Thresh'jin",
+    "Zul'Brin Warpbranch",
+    "Gish the Unmoving",
+    "Lord Darkscythe",
+    "Deathspeaker Selendre",
+    "High General Abbendis"
+   ]
+  },
+  {
+   "zone": 12,
+   "name": "Elwynn Forest",
+   "map": 0,
+   "wma": 30,
+   "pool": 247008,
+   "rares": [
+    "Thuros Lightfingers",
+    "Narg the Taskmaster",
+    "Morgaine the Sly",
+    "Gruff Swiftbite",
+    "Mother Fang",
+    "Fedfennel"
+   ]
+  },
+  {
+   "zone": 3430,
+   "name": "Eversong Woods",
+   "map": 0,
+   "wma": 462,
+   "pool": 247009,
+   "rares": [
+    "Eldinarcus",
+    "Tregla"
+   ]
+  },
+  {
+   "zone": 267,
+   "name": "Hillsbrad Foothills",
+   "map": 0,
+   "wma": 24,
+   "pool": 247010,
+   "rares": [
+    "Scargil",
+    "Lady Zephris",
+    "Ro'Bark",
+    "Creepthess",
+    "Big Samras"
+   ]
+  },
+  {
+   "zone": 38,
+   "name": "Loch Modan",
+   "map": 0,
+   "wma": 35,
+   "pool": 247011,
+   "rares": [
+    "Boss Galgosh",
+    "Magosh",
+    "Grizlak",
+    "Large Loch Crocolisk",
+    "Shanda the Spinner",
+    "Emogg the Crusher",
+    "Lord Condar"
+   ]
+  },
+  {
+   "zone": 44,
+   "name": "Redridge Mountains",
+   "map": 0,
+   "wma": 36,
+   "pool": 247012,
+   "rares": [
+    "Kazon",
+    "Chatter",
+    "Rohh the Silent",
+    "Seeker Aqualon",
+    "Squiddic",
+    "Ribchaser",
+    "Snarlflare",
+    "Boulderheart"
+   ]
+  },
+  {
+   "zone": 51,
+   "name": "Searing Gorge",
+   "map": 0,
+   "wma": 28,
+   "pool": 247013,
+   "rares": [
+    "Rekk'tilac",
+    "Smoldar",
+    "Faulty War Golem",
+    "Shleipnarr",
+    "Scald",
+    "Slave Master Blackheart",
+    "The Behemoth"
+   ]
+  },
+  {
+   "zone": 130,
+   "name": "Silverpine Forest",
+   "map": 0,
+   "wma": 21,
+   "pool": 247014,
+   "rares": [
+    "Rot Hide Bruiser",
+    "Snarlmane",
+    "Ravenclaw Regent",
+    "Gorefang",
+    "Old Vicejaw",
+    "Krethis Shadowspinner"
+   ]
+  },
+  {
+   "zone": 33,
+   "name": "Stranglethorn Vale",
+   "map": 0,
+   "wma": 37,
+   "pool": 247015,
+   "rares": [
+    "Scale Belly",
+    "Lord Sakrasis",
+    "Gluggle",
+    "Roloch",
+    "Rippa",
+    "Kurmokk",
+    "Verifonix"
+   ]
+  },
+  {
+   "zone": 8,
+   "name": "Swamp of Sorrows",
+   "map": 0,
+   "wma": 38,
+   "pool": 247016,
+   "rares": [
+    "Lost One Chieftain",
+    "Jade",
+    "Lost One Cook",
+    "Veyzhak the Cannibal",
+    "Zekkis",
+    "Lord Captain Wyrmak",
+    "Gilmorian",
+    "Molt Thorn"
+   ]
+  },
+  {
+   "zone": 47,
+   "name": "The Hinterlands",
+   "map": 0,
+   "wma": 26,
+   "pool": 247017,
+   "rares": [
+    "Razortalon",
+    "Old Cliff Jumper",
+    "The Reak",
+    "Ironback",
+    "Grimungous",
+    "Retherokk the Berserker",
+    "Witherheart the Stalker",
+    "Zul'arek Hatefowler"
+   ]
+  },
+  {
+   "zone": 85,
+   "name": "Tirisfal Glades",
+   "map": 0,
+   "wma": 20,
+   "pool": 247018,
+   "rares": [
+    "Lost Soul",
+    "Tormented Spirit",
+    "Muad",
+    "Deeb",
+    "Farmer Solliden",
+    "Bayne",
+    "Ressan the Needler",
+    "Fellicent's Shade",
+    "Sri'skulk"
+   ]
+  },
+  {
+   "zone": 28,
+   "name": "Western Plaguelands",
+   "map": 0,
+   "wma": 22,
+   "pool": 247019,
+   "rares": [
+    "Scarlet Judge",
+    "Scarlet Interrogator",
+    "Scarlet High Clerist",
+    "Scarlet Executioner",
+    "Foreman Jerris",
+    "Foreman Marcrid",
+    "Foulmane",
+    "Lord Maldazzar",
+    "Putridius",
+    "The Husk",
+    "Scarlet Smith"
+   ]
+  },
+  {
+   "zone": 40,
+   "name": "Westfall",
+   "map": 0,
+   "wma": 39,
+   "pool": 247020,
+   "rares": [
+    "Vultros",
+    "Sergeant Brashclaw",
+    "Slark",
+    "Brack",
+    "Foe Reaper 4000",
+    "Brainwashed Noble",
+    "Marisa du'Paige",
+    "Master Digger"
+   ]
+  },
+  {
+   "zone": 11,
+   "name": "Wetlands",
+   "map": 0,
+   "wma": 40,
+   "pool": 247021,
+   "rares": [
+    "Leech Widow",
+    "Garneg Charskull",
+    "Mirelow",
+    "Gnawbone",
+    "Sludginn"
+   ]
+  },
+  {
+   "zone": 331,
+   "name": "Ashenvale",
+   "map": 1,
+   "wma": 43,
+   "pool": 247022,
+   "rares": [
+    "Akkrilus",
+    "Terrowulf Packlord",
+    "Lady Vespia",
+    "Rorgish Jowl",
+    "Oakpaw",
+    "Branch Snapper",
+    "Eck'alom",
+    "Mugglefin",
+    "Mist Howler",
+    "Prince Raze",
+    "Ursol'lok"
+   ]
+  },
+  {
+   "zone": 16,
+   "name": "Azshara",
+   "map": 1,
+   "wma": 181,
+   "pool": 247023,
+   "rares": [
+    "Varo'then's Ghost",
+    "Monnos the Elder",
+    "Magister Hawkhelm",
+    "Antilos",
+    "Lady Sesspira",
+    "General Fangferror",
+    "Gatekeeper Rageroar",
+    "Master Feardred",
+    "The Evalcharr",
+    "Scalebeard"
+   ]
+  },
+  {
+   "zone": 148,
+   "name": "Darkshore",
+   "map": 1,
+   "wma": 42,
+   "pool": 247024,
+   "rares": [
+    "Strider Clutchmother",
+    "Shadowclaw",
+    "Lady Moongazer",
+    "Carnivous the Breaker",
+    "Licillin",
+    "Firecaller Radison",
+    "Flagglemurk the Cruel",
+    "Lady Vespira",
+    "Lord Sinslayer"
+   ]
+  },
+  {
+   "zone": 405,
+   "name": "Desolace",
+   "map": 1,
+   "wma": 101,
+   "pool": 247025,
+   "rares": [
+    "Cursed Centaur",
+    "Prince Kellen",
+    "Kaskk",
+    "Hissperak",
+    "Giggler",
+    "Accursed Slitherblade",
+    "Crusty"
+   ]
+  },
+  {
+   "zone": 14,
+   "name": "Durotar",
+   "map": 1,
+   "wma": 4,
+   "pool": 247026,
+   "rares": [
+    "Warlord Kolkanis",
+    "Felweaver Scornn",
+    "Death Flayer",
+    "Captain Flat Tusk",
+    "Geolord Mottle"
+   ]
+  },
+  {
+   "zone": 15,
+   "name": "Dustwallow Marsh",
+   "map": 1,
+   "wma": 141,
+   "pool": 247027,
+   "rares": [
+    "Brimgore",
+    "Burgle Eye",
+    "Drogoth the Roamer",
+    "Dart",
+    "Ripscale",
+    "Hayoc",
+    "The Rot",
+    "Lord Angler",
+    "Oozeworm"
+   ]
+  },
+  {
+   "zone": 361,
+   "name": "Felwood",
+   "map": 1,
+   "wma": 182,
+   "pool": 247028,
+   "rares": [
+    "Dessecus",
+    "Immolatus",
+    "Death Howl",
+    "Alshirr Banebreath",
+    "Ragepaw",
+    "Mongress",
+    "The Ongar"
+   ]
+  },
+  {
+   "zone": 357,
+   "name": "Feralas",
+   "map": 1,
+   "wma": 121,
+   "pool": 247029,
+   "rares": [
+    "Lady Szallah",
+    "Diamond Head",
+    "Bloodroar the Stalker",
+    "Antilus the Soarer",
+    "Arash-ethis",
+    "Qirot",
+    "Gnarl Leafbrother",
+    "Snarler"
+   ]
+  },
+  {
+   "zone": 215,
+   "name": "Mulgore",
+   "map": 1,
+   "wma": 9,
+   "pool": 247030,
+   "rares": [
+    "Ghost Howl",
+    "Mazzranache",
+    "Sister Hatelash",
+    "Snagglespear",
+    "Enforcer Emilgund",
+    "The Rake"
+   ]
+  },
+  {
+   "zone": 1377,
+   "name": "Silithus",
+   "map": 1,
+   "wma": 261,
+   "pool": 247031,
+   "rares": [
+    "Setis",
+    "Gretheer",
+    "Lapress",
+    "Zora",
+    "Rex Ashil",
+    "Krellack",
+    "Grubthor",
+    "Huricanian",
+    "Twilight Lord Everun"
+   ]
+  },
+  {
+   "zone": 406,
+   "name": "Stonetalon Mountains",
+   "map": 1,
+   "wma": 81,
+   "pool": 247032,
+   "rares": [
+    "Pridewing Patriarch",
+    "Vengeful Ancient",
+    "Nal'taszar",
+    "Sorrow Wing",
+    "Foreman Rigger",
+    "Taskmaster Whipfang"
+   ]
+  },
+  {
+   "zone": 440,
+   "name": "Tanaris",
+   "map": 1,
+   "wma": 161,
+   "pool": 247033,
+   "rares": [
+    "Warleader Krazzilak",
+    "Jin'Zallah the Sandbringer",
+    "Omgorn the Lost",
+    "Cyclok the Mad",
+    "Kregg Keelhaul",
+    "Soriid the Devourer",
+    "Haarka the Ravenous",
+    "Greater Firebird",
+    "Murderous Blisterpaw"
+   ]
+  },
+  {
+   "zone": 141,
+   "name": "Teldrassil",
+   "map": 1,
+   "wma": 41,
+   "pool": 247034,
+   "rares": [
+    "Blackmoss the Fetid",
+    "Uruson",
+    "Grimmaw",
+    "Duskstalker",
+    "Fury Shelda",
+    "Threggil"
+   ]
+  },
+  {
+   "zone": 17,
+   "name": "The Barrens",
+   "map": 1,
+   "wma": 11,
+   "pool": 247035,
+   "rares": [
+    "Silithid Harvester",
+    "Elder Mystic Razorsnout",
+    "Sludge Beast",
+    "Gesharahan",
+    "Rathorian",
+    "Trigore the Lasher",
+    "Boahn",
+    "Darkmist Widow",
+    "Humar the Pridelord",
+    "Snort the Heckler",
+    "Sister Rathtalon",
+    "Swiftmane",
+    "Thunderstomp",
+    "Azzere the Skyblade",
+    "Engineer Whirleygig",
+    "Stonearm",
+    "Brokespear",
+    "Rocklance",
+    "Takk the Leaper",
+    "Hagg Taurenbane",
+    "Geopriest Gukk'rok",
+    "Swinegart Spearhide",
+    "Dishu",
+    "Ambassador Bloodrage"
+   ]
+  },
+  {
+   "zone": 490,
+   "name": "Un'Goro Crater",
+   "map": 1,
+   "wma": 201,
+   "pool": 247036,
+   "rares": [
+    "Ravasaur Matriarch",
+    "Clutchmother Zavas",
+    "Gruff",
+    "King Mosh",
+    "Uhk'loc"
+   ]
+  },
+  {
+   "zone": 618,
+   "name": "Winterspring",
+   "map": 1,
+   "wma": 281,
+   "pool": 247037,
+   "rares": [
+    "General Colbatann",
+    "Mezzir the Howler",
+    "Kashoch the Reaver",
+    "Grizzle Snowpaw",
+    "Rak'shiri",
+    "Lady Hederine",
+    "Azurous"
+   ]
+  },
+  {
+   "zone": 3522,
+   "name": "Blade's Edge Mountains",
+   "map": 530,
+   "wma": 475,
+   "pool": 247038,
+   "rares": [
+    "Morcrush",
+    "Hemathion",
+    "Speaker Mar'grom"
+   ]
+  },
+  {
+   "zone": 3483,
+   "name": "Hellfire Peninsula",
+   "map": 530,
+   "wma": 465,
+   "pool": 247039,
+   "rares": [
+    "Mekthorg the Wild",
+    "Fulgorge",
+    "Vorakem Doomspeaker"
+   ]
+  },
+  {
+   "zone": 3518,
+   "name": "Nagrand",
+   "map": 530,
+   "wma": 477,
+   "pool": 247040,
+   "rares": [
+    "Goretooth",
+    "Voidhunter Yar",
+    "Bro'Gaz the Clanless"
+   ]
+  },
+  {
+   "zone": 3523,
+   "name": "Netherstorm",
+   "map": 530,
+   "wma": 479,
+   "pool": 247041,
+   "rares": [
+    "Chief Engineer Lorthander",
+    "Ever-Core the Punisher",
+    "Nuramoc"
+   ]
+  },
+  {
+   "zone": 3520,
+   "name": "Shadowmoon Valley",
+   "map": 530,
+   "wma": 473,
+   "pool": 247042,
+   "rares": [
+    "Collidus the Warp-Watcher",
+    "Ambassador Jerrikar",
+    "Kraator"
+   ]
+  },
+  {
+   "zone": 3519,
+   "name": "Terokkar Forest",
+   "map": 530,
+   "wma": 478,
+   "pool": 247043,
+   "rares": [
+    "Okrek",
+    "Crippler"
+   ]
+  },
+  {
+   "zone": 3521,
+   "name": "Zangarmarsh",
+   "map": 530,
+   "wma": 467,
+   "pool": 247044,
+   "rares": [
+    "Marticar",
+    "Coilfang Emissary",
+    "Bog Lurker"
+   ]
+  },
+  {
+   "zone": 3537,
+   "name": "Borean Tundra",
+   "map": 571,
+   "wma": 486,
+   "pool": 247045,
+   "rares": [
+    "Old Crystalbark",
+    "Fumblub Gearwind",
+    "Icehorn"
+   ]
+  },
+  {
+   "zone": 65,
+   "name": "Dragonblight",
+   "map": 571,
+   "wma": 488,
+   "pool": 247046,
+   "rares": [
+    "Tukemuth",
+    "Crazed Indu'le Survivor",
+    "Scarlet Highlord Daion"
+   ]
+  },
+  {
+   "zone": 394,
+   "name": "Grizzly Hills",
+   "map": 571,
+   "wma": 490,
+   "pool": 247047,
+   "rares": [
+    "Grocklar",
+    "Seething Hate",
+    "Syreian the Bonecarver",
+    "Arcturis"
+   ]
+  },
+  {
+   "zone": 495,
+   "name": "Howling Fjord",
+   "map": 571,
+   "wma": 491,
+   "pool": 247048,
+   "rares": [
+    "Perobas the Bloodthirster",
+    "Vigdis the War Maiden",
+    "King Ping"
+   ]
+  },
+  {
+   "zone": 210,
+   "name": "Icecrown",
+   "map": 571,
+   "wma": 492,
+   "pool": 247049,
+   "rares": [
+    "Putridus the Ancient",
+    "Hildana Deathstealer",
+    "High Thane Jorfus"
+   ]
+  },
+  {
+   "zone": 3711,
+   "name": "Sholazar Basin",
+   "map": 571,
+   "wma": 493,
+   "pool": 247050,
+   "rares": [
+    "Aotona",
+    "King Krush",
+    "Loque'nahak"
+   ]
+  },
+  {
+   "zone": 67,
+   "name": "The Storm Peaks",
+   "map": 571,
+   "wma": 495,
+   "pool": 247051,
+   "rares": [
+    "Dirkee",
+    "Skoll"
+   ]
+  },
+  {
+   "zone": 66,
+   "name": "Zul'Drak",
+   "map": 571,
+   "wma": 496,
+   "pool": 247052,
+   "rares": [
+    "Zul'drak Sentinel",
+    "Griegen",
+    "Terror Spinner",
+    "Gondria"
+   ]
+  }
+ ],
+ "rare_elites": [
+  596,
+  599,
+  1063,
+  1838,
+  1839,
+  1841,
+  1843,
+  1850,
+  2447,
+  2749,
+  2754,
+  2931,
+  3270,
+  3398,
+  4066,
+  4339,
+  5399,
+  5400,
+  5785,
+  5822,
+  5824,
+  5828,
+  5830,
+  5831,
+  5841,
+  5842,
+  5859,
+  5864,
+  5928,
+  5930,
+  5931,
+  5932,
+  6583,
+  6584,
+  6646,
+  7057,
+  7104,
+  7137,
+  7895,
+  8199,
+  8200,
+  8215,
+  8924,
+  8976,
+  9046,
+  10119,
+  10196,
+  10198,
+  10201,
+  10202,
+  10828,
+  13896,
+  14267,
+  14445,
+  14471,
+  14473,
+  14474,
+  14475,
+  20932,
+  32357,
+  32358,
+  32377,
+  32386,
+  32398,
+  32400,
+  32409,
+  32417,
+  32422,
+  32429,
+  32438,
+  32447,
+  32471,
+  32475,
+  32481,
+  32485,
+  32487,
+  32495,
+  32500,
+  32501,
+  32517,
+  33776,
+  35189,
+  38453
+ ],
+ "flagged": [
+  {
+   "zone": 3433,
+   "name": "Ghostlands",
+   "rares": [
+    "Dr. Whitherlimb"
+   ]
+  },
+  {
+   "zone": 3525,
+   "name": "Bloodmyst Isle",
+   "rares": [
+    "Fenissa the Assassin"
+   ]
+  },
+  {
+   "zone": 2817,
+   "name": "Crystalsong Forest",
+   "rares": [
+    "Vern"
+   ]
+  }
+ ],
+ "no_rares": [
+  {
+   "zone": 3524,
+   "name": "Azuremyst Isle"
+  }
+ ]
+}
