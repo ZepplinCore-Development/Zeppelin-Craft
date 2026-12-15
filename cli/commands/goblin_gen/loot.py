@@ -47,6 +47,41 @@ def _esc(v):
     return str(v)
 
 
+def _quest_source_items(ctx, remap):
+    """Items an in-scope quest lists as a source item (Cata RequiredSourceItemId1-4 ->
+    AC ItemDrop1-4), post-remap.
+
+    ACI-499: the donor drops some of these at a positive chance (Slaver's Key 49881 ->
+    85115 from Forsaken Slavedriver 37701 at 90%), so they kept dropping after the quest
+    was done and piled up. With QuestRequired 1, AC's HasQuestForItem drops a source item
+    only while the quest is in the log and the player holds fewer than ItemDropQuantity
+    (or MaxCount); turn-in then removes them. Cached on the collector for both zone passes.
+    """
+    cached = getattr(ctx.col, "_loot_quest_source_items", None)
+    if cached is not None:
+        return cached
+    qids = set()
+    for z in ctx.profile.zones:
+        try:
+            qids |= {int(q) for q in ctx.fixture("item_scope" + z.sfx)["quests"]}
+        except (FileNotFoundError, KeyError):
+            pass
+    out = set()
+    if qids:
+        cols = ",".join("RequiredSourceItemId%d" % i for i in range(1, 5))
+        for r in ctx.q("SELECT %s FROM quest_template WHERE TRIM(Id) IN (%s)"
+                       % (cols, ",".join(str(q) for q in sorted(qids)))):
+            for v in r.values():
+                try:
+                    v = int(v or 0)
+                except (TypeError, ValueError):
+                    continue
+                if v > 0:
+                    out.add(remap.get(v, v))
+    ctx.col._loot_quest_source_items = out
+    return out
+
+
 def emit(ctx):
     sfx = ctx.sfx
     zone = str(ctx.zcfg.zone_id)
@@ -81,9 +116,12 @@ def emit(ctx):
         if lid:
             lootids[e] = lid
 
+    src_items = _quest_source_items(ctx, remap)
+
     loot_rows = []
     entries = set()
     ref_skipped = 0
+    src_fixed = 0
     conflicts = []
     for e, lid in lootids.items():
         for r in ctx.q("SELECT * FROM creature_loot_template WHERE TRIM(entry)=%s", (str(lid),)):
@@ -100,6 +138,9 @@ def emit(ctx):
                 conflicts.append((lid, item, newitem, owner(newitem)))
             chance = float(r['ChanceOrQuestChance'] or 0)
             quest = 1 if chance < 0 else 0
+            if not quest and newitem in src_items:
+                quest = 1          # quest source item: drop only while the quest wants it
+                src_fixed += 1
             ch = abs(chance)
             mn = max(mcr, 1)
             mx = max(int(r['maxcount'] or 1), mn)
@@ -153,4 +194,6 @@ def emit(ctx):
         })
     custom = sum(1 for r in loot_rows if r[1] >= F011_LO)
     return ("loot_tables=%d rows=%d deferred_refs=%d custom_items=%d conflicts=%d topped_up=%d"
-            % (len(entries), len(loot_rows), ref_skipped, custom, len(set(conflicts)), topped))
+            " source_item_quest_req=%d"
+            % (len(entries), len(loot_rows), ref_skipped, custom, len(set(conflicts)), topped,
+               src_fixed))
