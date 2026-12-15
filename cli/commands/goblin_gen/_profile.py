@@ -122,6 +122,16 @@ class PortProfile:
     # PrevQuestID 0 with these (Royal Orders 14099 needs 14093+14094+14098 rewarded). Goblin's
     # are hand-ported in zz_[F-011]_quests_05_conditions.sql, so the goblin profile leaves it off.
     port_quest_conditions: bool = True
+    # Gen-built trainer profiles (entries not mapped to a stock class profile) are profession
+    # trainers: ship them as Type 2 (tradeskill, Requirement 0 = anyone). Type 0 is a CLASS
+    # trainer and AC rejects Requirement 0 at boot (ACI-499: 6918-6921). Off for goblin: its
+    # output must not change.
+    gen_trainer_tradeskill: bool = False
+    # Zero quest_template_addon.NextQuestID when it names a quest that exists nowhere (not
+    # ported, not in the world DB); AC logs it every boot (ACI-499: 13984 -> 14000, 14434 ->
+    # 28517). Off for goblin: its one case (25266 -> 25267) is zeroed by zz_[I-367] and its
+    # output must not change.
+    drop_dangling_next_quest: bool = False
 
     # ---- derived -------------------------------------------------------
     @property
@@ -204,7 +214,12 @@ GILNEAS = PortProfile(
     quest_targets_full=True,
     # 35230 = Lord Darius Crowley riding Crowley's Horse 35231 (14212 Sacrifices): the donor
     # C++ summoned him into seat 1; the horse's SmartAI does now (zz_[I-499]_sacrifices.sql).
-    extra_creatures=frozenset({35167, 35170, 35188, 35230, 35456}),
+    # 36405 Attack Mastiff (Dark Ranger Thyala 36312 SET_DATA target); 38507/38533/38537 the
+    # 24902 Hunt For Sylvanas actors (Sylvanas' actionlist and 75137's conditions name them;
+    # the scene that summons them is still to be built); 38779 King Genn Greymane = the
+    # model of transform 86141. Without templates AC drops each reference at boot (ACI-499).
+    extra_creatures=frozenset({35167, 35170, 35188, 35230, 35456,
+                               36405, 38507, 38533, 38537, 38779}),
     poi_wma_remap={545: 539},
     keep_trigger_flag=True,
     equip_stand_ins=True,
@@ -212,6 +227,8 @@ GILNEAS = PortProfile(
     weapon_model_match=True,
     model_info_gender=True,
     rebake_extras=True,
+    gen_trainer_tradeskill=True,
+    drop_dangling_next_quest=True,
 )
 
 # Order = precedence. An earlier port owns rows it shares with a later one (a Cata

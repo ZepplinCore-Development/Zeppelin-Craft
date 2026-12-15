@@ -69,8 +69,9 @@ def emit(ctx):
     ctx.col.delete("creature_default_trainer",
                    "CreatureId IN (%s)" % ",".join(str(e) for e in trainers))
     ctx.col.delete("trainer", "Id %s" % blk)
+    ttype = 2 if getattr(ctx.profile, "gen_trainer_tradeskill", False) else 0
     for t in trainer_rows:
-        ctx.col.add("trainer", {"Id": t, "Type": 0, "Requirement": 0,
+        ctx.col.add("trainer", {"Id": t, "Type": ttype, "Requirement": 0,
                                 "Greeting": "Ready to learn, ?", "VerifiedBuild": 0})
     for cid, t in cdt_rows:
         ctx.col.add("creature_default_trainer", {"CreatureId": cid, "TrainerId": t})

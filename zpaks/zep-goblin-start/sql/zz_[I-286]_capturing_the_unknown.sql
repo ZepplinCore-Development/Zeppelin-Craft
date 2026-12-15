@@ -218,3 +218,5 @@ DELETE FROM `gameobject_template` WHERE `entry` IN (902101, 902102);
 -- ---------------------------------------------------------------
 DELETE FROM `smart_scripts` WHERE `entryorguid` = 35837 AND `source_type` = 0 AND `id` IN (0, 1, 2, 3)
   AND `action_type` = 28 AND `action_param1` IN (70661, 70678, 70680, 70681);
+-- Those were its only rows: a SmartAI AIName with no rows is an Errors.log line every boot.
+UPDATE `creature_template` SET `AIName` = '' WHERE `entry` = 35837;

@@ -32,7 +32,7 @@ import os
 
 NAME = "gameobjects"
 TABLES = ["gameobject_template", "gameobject_template_addon", "gameobjectdisplayinfo",
-          "gameobject", "gameobject_loot_template"]
+          "gameobject", "gameobject_loot_template", "lock"]
 TIER = "base"
 
 
@@ -362,6 +362,41 @@ def _lock_map(ctx):
     return _LOCKMAP
 
 
+_LOCK_COLS = (["type_%d" % i for i in range(1, 9)] + ["index_%d" % i for i in range(1, 9)]
+              + ["skill_%d" % i for i in range(1, 9)] + ["action_%d" % i for i in range(1, 9)])
+_KEYLOCKS = None
+
+
+def _key_locks(ctx, remap):
+    """ACI-499: Cata key locks (every used slot LOCK_KEY_ITEM = type 1) that stock 3.3.5a
+    Lock.dbc lacks and _lock_map could not match, with each Cata key item translated
+    through item_remap -> {lock id: dbc row}. The row ships under the Cata id (free in
+    3.3.5a). Gilneas 201775 Ball and Chain (24575 Liberation Day) uses Cata lock 1851 =
+    key 49881 Slaver's Key (ours 85115); without it AC logs 'lock not found' each boot and
+    the chain opens with no key. Membership is decided against STOCK (plus earlier ports'
+    rows), never live, so the row does not vanish once it is applied (I-274)."""
+    global _KEYLOCKS
+    if _KEYLOCKS is None:
+        stock = {int(r["id"]) for r in ctx.stock_dbc_query("SELECT id FROM `lock`")}
+        stock |= set(ctx.earlier_owned("lock"))
+        recs, _ = ctx.read_wdbc(ctx.whitemane_dbc("Lock.dbc"))
+        _KEYLOCKS = {}
+        for r in recs:
+            if r[0] in stock:
+                continue
+            f = dict(zip(_LOCK_COLS, (int(v) for v in r[1:33])))
+            used = [i for i in range(1, 9) if f["type_%d" % i]]
+            if not used or any(f["type_%d" % i] != 1 for i in used):
+                continue          # skill / spell locks: _lock_map's identical-row match only
+            # every key must be a ported item; a key we never ship leaves the lock unusable
+            ok = all(f["index_%d" % i] in remap for i in used)
+            for i in used:
+                f["index_%d" % i] = remap.get(f["index_%d" % i], f["index_%d" % i])
+            if ok:
+                _KEYLOCKS[r[0]] = dict({"id": r[0]}, **f)
+    return _KEYLOCKS
+
+
 def _template_cols(e, t, focus_ids=None, lock_map=None):
     """Build the ordered gameobject_template column dict for one GO entry."""
     typ = TYPE_OVERRIDE.get(e, _gi(t, "type"))
@@ -423,11 +458,18 @@ def emit(ctx):
     ents = [e for e in scope["ents"] if e in gt]
 
     # ---- 01 gameobject_template (skip stock collisions) -> collector ----
+    key_locks = _key_locks(ctx, remap)
     for e in sorted(ents):
         if e in STOCK_GO_SET:
             continue
-        ctx.col.put("gameobject_template", e, _template_cols(e, gt[e], _focus_ids(ctx), _lock_map(ctx)),
+        tcols = _template_cols(e, gt[e], _focus_ids(ctx), _lock_map(ctx))
+        ctx.col.put("gameobject_template", e, tcols,
                     tier="base", zone=sfx, owner="gameobjects")
+        lf = LOCK_FIELD.get(tcols["type"])
+        lk = tcols.get("Data%d" % lf) if lf is not None else 0
+        if lk in key_locks:
+            ctx.col.put("lock", lk, key_locks[lk], tier="base", owner="gameobjects",
+                        note="%d <- GO %d %s (Cata key lock, item remapped)" % (lk, e, tcols["name"]))
         addon = _addon_cols(e, gt[e])
         if addon:
             ctx.col.put("gameobject_template_addon", e, addon,

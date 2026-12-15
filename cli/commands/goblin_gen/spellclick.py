@@ -119,6 +119,13 @@ def emit(ctx):
     # sweep like spawned ones — the Bilgewater Buccaneer 37179 carries the 70016
     # ride-vehicle spellclick that boards the shredder for quest 24502.
     zone_ids |= _sibling("_manual").manual_entries(ctx)
+    # Templates creatures.py ships without a spawn (ACI-499): script-summoned quest targets
+    # (quest_targets_full) and the profile's extra_creatures. Without this the Stagecoach
+    # Harness 43353 (24438 Exodus) kept its SPELLCLICK npcflag but lost its 46598 ride click,
+    # and AC stripped the flag at boot. Both are empty for goblin (output unchanged).
+    zone_ids |= set(_sibling("quest_npcs").full_targets(ctx))
+    if ctx.is_first:
+        zone_ids |= set(getattr(ctx.profile, "extra_creatures", ()))
     zone_ids -= ctx.earlier_owned("creature_template")   # ACF-242: earlier port owns them
 
     # An entry can land in BOTH passes' scope — manual_spawns is per-pass while the

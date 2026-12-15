@@ -251,6 +251,40 @@ def _races():
     return mod
 
 
+_QUEST_CONDS = (8, 9, 14, 28, 47)   # rewarded, taken, none, complete, queststate
+
+
+def _drop_missing_quest_negations(ctx, conds):
+    """(see the call site) -> (kept conds, dropped quest ids)."""
+    qids = {cv1 for (_z, _se, _sid, _eg, ct, _ctg, cv1, _cv2, _cv3, neg) in conds
+            if ct in _QUEST_CONDS}
+    if not qids:
+        return conds, []
+    have = set()
+    for z in ctx.profile.zones:
+        have |= set(ctx.fixture("item_scope" + z.sfx)["quests"]) & qids
+    ask = sorted(qids - have)
+    if ask:
+        import subprocess, sys
+        craft = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+        r = subprocess.run([sys.executable, "-m", "cli.zep", "world", "sql", "query",
+                            "SELECT ID FROM quest_template WHERE ID IN (%s)" % ",".join(map(str, ask))],
+                           capture_output=True, text=True, cwd=craft)
+        if r.returncode != 0:
+            raise RuntimeError("world query failed: %s" % r.stderr[-300:])
+        have |= {int(x) for x in r.stdout.split() if x.strip().isdigit()}
+    kept, gone = [], set()
+    for c in conds:
+        ct, cv1, neg = c[4], c[6], c[9]
+        if ct in _QUEST_CONDS and cv1 not in have:
+            if neg:
+                gone.add(cv1)
+                continue
+            print("  ! phase condition needs quest %d, which exists nowhere (phase never applies)" % cv1)
+        kept.append(c)
+    return kept, sorted(gone)
+
+
 def emit(ctx):
     if not ctx.is_first:                       # single non-SFX file; emit on the Lost Isles pass only
         return "skipped (emitted on Lost Isles pass)"
@@ -307,6 +341,14 @@ def emit(ctx):
         })
 
     # phase conditions (CONDITION_SOURCE_TYPE_PHASE = 26; SourceGroup=zoneId)
+    # ACI-499: a NEGATED quest condition on a quest that exists nowhere (not ported, not in
+    # the world DB) is always true; AC skips the row with a boot error, so drop it here.
+    # (Gilneas 4755 phase 2: "14159 rewarded AND NOT 26266 rewarded", 26266 = Cata-only.)
+    # A non-negated one would mean "never", so it is reported, not dropped.
+    conds, gone_q = _drop_missing_quest_negations(ctx, conds)
+    if gone_q:
+        print("phase: negated conditions on non-existent quests dropped: %s"
+              % ", ".join(str(q) for q in gone_q))
     ids = ",".join(map(str, ZONES))
     ctx.col.delete("conditions",
                    "SourceTypeOrReferenceId=26 AND SourceGroup IN (%s)" % ids)

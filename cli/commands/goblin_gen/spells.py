@@ -550,6 +550,12 @@ def emit(ctx):
                                   for n in (1, 2, 3)):
             cond_ignored.append((row["SourceEntry"], row["SourceGroup"]))
             continue
+        # ACI-499: a RELATION_TO (33) row comparing a target with itself is rejected by AC
+        # at load ("set to self") and never applies; dropping it changes nothing in game
+        # and ends the boot error (Gilneas 70797 effect 2: target 0 vs 0, OWNED_BY).
+        if row["ConditionTypeOrReference"] == 33 and row["ConditionValue1"] == row["ConditionTarget"]:
+            cond_ignored.append((row["SourceEntry"], row["SourceGroup"]))
+            continue
         ctx.col.add("conditions", row)
     if cond_unshipped:
         print("spells: conditions naming an unshipped entry, dropped: %s"

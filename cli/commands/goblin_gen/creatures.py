@@ -519,7 +519,10 @@ def emit(ctx):
             "PetSpellDataId": int(t["PetSpellDataId"] or 0), "VehicleId": int(t["VehicleId"] or 0),
             "mingold": 0, "maxgold": 0,   # F-073 compliance: no sub-1g money drops. Source Cata values are all well under 1g, and F-073's sweep lives in zep-legacy (prio 900) which the I-244 cascade can't reach from this zpak — so zero at the source instead of relying on apply order.
             # carry source AI (mostly 'SmartAI') — blank = SmartAI never runs, scripts dead
-            "AIName": AI_NAME_PORTS[e][0] if e in AI_NAME_PORTS else (t["AIName"] or "").strip(),
+            # The donor stores a literal '0' on some rows (Gilneas 35081 Sean Dempsey): AC has no
+            # such AI and clears it with an Errors.log line every boot, so ship '' (ACI-499).
+            "AIName": AI_NAME_PORTS[e][0] if e in AI_NAME_PORTS else (
+                lambda a: "" if a == "0" else a)((t["AIName"] or "").strip()),
             "MovementType": mtype, "HoverHeight": float(_or(t["HoverHeight"], 1)),
             "HealthModifier": float(_or(t["Health_mod"], 1)), "ManaModifier": float(_or(t["Mana_mod"], 1)),
             "ArmorModifier": float(_or(t["Armor_mod"], 1)), "ExperienceModifier": 1.0,

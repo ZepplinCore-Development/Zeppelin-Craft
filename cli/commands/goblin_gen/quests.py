@@ -142,8 +142,21 @@ def emit(ctx):
     #   RewardNextQuest 25267 "Message for Garrosh" is an Orgrimmar quest, out of scope.
     ZONE_SORT_REMAP = ctx.profile.quest_sort_remap   # goblin {4707: 4720}
     present_spells = ctx.dbc_spell_ids()
-    next_ids = {gi(qt[q], "NextQuestIdChain") for q in qids} - set(QIDS) - {0}
-    stock_next = set()
+    # NextQuestId (addon) gets the same filter as RewardNextQuest: AC drops a pointer to a
+    # quest that does not exist with an Errors.log line every boot (ACI-499: 13984 -> 14000,
+    # a retired Grimmburg quest; 14434 -> 28517, a Cata-only Darnassus quest).
+    # A pointer into the port's OTHER zone pass is kept without asking the live DB, so a
+    # fresh rebuild (other pass not applied yet) never drops a real cross-zone link.
+    port_qids = set()
+    for z in ctx.profile.zones:
+        port_qids |= set(ctx.fixture("item_scope" + z.sfx)["quests"])
+    if port_qids:   # only scope quests the donor really has (those are the ones emitted)
+        port_qids = {int(r["Id"]) for r in ctx.q(
+            "SELECT Id FROM quest_template WHERE Id IN (%s)" % ",".join("%d" % q for q in sorted(port_qids)))}
+    drop_next = getattr(ctx.profile, "drop_dangling_next_quest", False)
+    next_ids = ({gi(qt[q], "NextQuestIdChain") for q in qids}
+                | {abs(gi(qt[q], "NextQuestId")) for q in qids}) - port_qids - {0}
+    stock_next = set(port_qids)
     if next_ids:
         import subprocess, sys
         r = subprocess.run(
@@ -151,7 +164,7 @@ def emit(ctx):
              "SELECT ID FROM quest_template WHERE ID IN (%s)" % ",".join(map(str, sorted(next_ids)))],
             capture_output=True, text=True,
             cwd=os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))))
-        stock_next = {int(x) for x in r.stdout.split() if x.strip().isdigit()}
+        stock_next |= {int(x) for x in r.stdout.split() if x.strip().isdigit()}
 
     # ---- quest_template ----
     for qid in qids:
@@ -218,7 +231,9 @@ def emit(ctx):
         s = qt[qid]
         a = {"ID": qid, "MaxLevel": gi(s, "MaxLevel"), "AllowableClasses": gi(s, "RequiredClasses"),
              "SourceSpellID": gi(s, "SourceSpellId"), "PrevQuestID": gi(s, "PrevQuestId"),
-             "NextQuestID": gi(s, "NextQuestId"), "ExclusiveGroup": gi(s, "ExclusiveGroup"),
+             "NextQuestID": (lambda n: n if not drop_next or abs(n) in QIDS or abs(n) in stock_next
+                             else 0)(gi(s, "NextQuestId")),
+             "ExclusiveGroup": gi(s, "ExclusiveGroup"),
              "BreadcrumbForQuestId": 0, "RewardMailTemplateID": gi(s, "RewardMailTemplateId"),
              "RewardMailDelay": gi(s, "RewardMailDelay"), "RequiredSkillID": gi(s, "RequiredSkillId"),
              "RequiredSkillPoints": gi(s, "RequiredSkillPoints"),

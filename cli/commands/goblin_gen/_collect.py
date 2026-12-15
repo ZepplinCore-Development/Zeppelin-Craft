@@ -162,6 +162,8 @@ TABLES = {
     "spellvisualkitmodelattach":  dict(order=0, kind="B", dest="dbc"),
     "vehicle":                    dict(order=0, kind="A", pk="id", dest="dbc"),
     "vehicleseat":                dict(order=0, kind="A", pk="id", dest="dbc"),
+    # Cata key locks our Lock.dbc lacks, item index remapped (gameobjects.py, ACI-499).
+    "lock":                       dict(order=0, kind="A", pk="id", dest="dbc", quote=True),
 }
 
 
@@ -274,6 +276,9 @@ class Collector:
 
     # ---- render + flush ---------------------------------------------------
     def _render_a(self, table, cfg):
+        # `quote`: the table name is a MySQL reserved word (`lock`). Opt-in per table so
+        # every existing file stays byte-identical.
+        tn = "`%s`" % table if cfg.get("quote") else table
         pk = cfg["pk"]
         pk2 = cfg.get("pk2")
         out = []
@@ -291,7 +296,7 @@ class Collector:
                     if pk2:
                         where += " AND %s = %s" % (pk2, _esc(k2))
                     out.append("UPDATE %s SET %s WHERE %s;\n" % (
-                        table,
+                        tn,
                         ", ".join("`%s` = %s" % (k, _esc(v)) for k, v in rec.overlay.items()),
                         where))
                     updates += 1
@@ -308,11 +313,11 @@ class Collector:
                 out.append("-- %s" % rec.note)
             if pk2:
                 if k1 != last_del:
-                    out.append("DELETE FROM %s WHERE %s = %s;" % (table, pk, _esc(k1)))
+                    out.append("DELETE FROM %s WHERE %s = %s;" % (tn, pk, _esc(k1)))
                     last_del = k1
             else:
-                out.append("DELETE FROM %s WHERE %s = %s;" % (table, pk, _esc(key)))
-            out.append("INSERT INTO %s SET" % table)
+                out.append("DELETE FROM %s WHERE %s = %s;" % (tn, pk, _esc(key)))
+            out.append("INSERT INTO %s SET" % tn)
             out.append(",\n".join("  `%s` = %s" % (k, _esc(v)) for k, v in row.items()) + ";\n")
         if updates:
             out.insert(0, "-- note: %d row(s) not owned here (no base contributor) -> consolidated UPDATE\n" % updates)
