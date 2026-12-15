@@ -104,8 +104,7 @@
         "stats": {
           "str": 3,
           "sta": 5
-        },
-        "chance": 60
+        }
       },
       "blue": {
         "base": 13087,
@@ -116,8 +115,7 @@
           "str": 4,
           "agi": 4,
           "sta": 5
-        },
-        "chance": 10
+        }
       },
       "points": [
         [
@@ -188,8 +186,7 @@
         "stats": {
           "int": 6,
           "spi": 5
-        },
-        "chance": 60
+        }
       },
       "blue": {
         "base": 2043,
@@ -200,8 +197,7 @@
           "int": 4,
           "spi": 4,
           "sta": 5
-        },
-        "chance": 10
+        }
       },
       "points": [
         [
@@ -272,8 +268,7 @@
         "stats": {
           "agi": 5,
           "sta": 6
-        },
-        "chance": 60
+        }
       },
       "blue": {
         "base": 6901,
@@ -284,8 +279,7 @@
           "agi": 6,
           "sta": 8
         },
-        "armor": 24,
-        "chance": 10
+        "armor": 24
       },
       "path": [
         [
@@ -738,5 +732,302 @@
     "5937": "The Shimmering Flats",
     "14426": "Darkcloud Pinnacle",
     "14427": "Windbreak Canyon"
-  }
+  },
+  "stock_trophies": [
+    {
+      "key": "achellios",
+      "entry": 5933,
+      "trophy": {
+        "name": "Brand of the Banished",
+        "display": 3026,
+        "description": "A bone charm burned with the exile mark of the centaur khans."
+      },
+      "quests": {
+        "A": {
+          "ender_key": "falfindel",
+          "title": "The Banished One",
+          "details": "This bone charm hung from the neck of Achellios the Banished. The mark burned into it is the sign the centaur khans give to one of their own when they drive him out of the clans forever.$B$BNo clan would take Achellios back, so he hunted alone in the canyons, and he killed anyone he found there.$B$BFalfindel Waywarder at Thalanaar keeps a record of every centaur who crosses the border. He will want to know this one is dead.",
+          "objectives": "Bring the Brand of the Banished to Falfindel Waywarder at Thalanaar.",
+          "request": "Another centaur charm, $N?",
+          "offer": "The Brand of the Banished. Even the Galak feared that one, and the Galak fear very little.$B$BI will strike his name from my list. Thalanaar thanks you, $N."
+        },
+        "H": {
+          "ender_key": "longhorn",
+          "title": "The Banished One",
+          "details": "This bone charm hung from the neck of Achellios the Banished. The mark burned into it is the sign the centaur khans give to one of their own when they drive him out of the clans forever.$B$BNo clan would take Achellios back, so he hunted alone in the canyons, and he killed anyone he found there.$B$BCliffwatcher Longhorn at Freewind Post has watched the exile hunt the canyon floor for years. Take the charm to him.",
+          "objectives": "Bring the Brand of the Banished to Cliffwatcher Longhorn at Freewind Post.",
+          "request": "What have you found down in the canyon, $N?",
+          "offer": "So the exile is dead. Even his own kind would not stand near him.$B$BOur hunters can walk the canyon floor again. You have my thanks, $N."
+        }
+      },
+      "green": {
+        "base": 3753,
+        "name": "Exile's Hide Belt",
+        "ilvl": 33,
+        "req": 28,
+        "stats": {
+          "agi": 5,
+          "sta": 8
+        }
+      },
+      "blue": {
+        "base": 13131,
+        "name": "Brand-Scarred Mantle",
+        "ilvl": 33,
+        "req": 28,
+        "stats": {
+          "str": 8,
+          "sta": 12
+        }
+      }
+    },
+    {
+      "key": "heartrazor",
+      "entry": 5934,
+      "trophy": {
+        "name": "Heartrazor's Talon",
+        "display": 1496,
+        "description": "Long, hooked and very sharp."
+      },
+      "quests": {
+        "A": {
+          "ender_key": "ysaria",
+          "title": "Heartrazor's Talon",
+          "details": "This hooked talon belonged to Heartrazor, the wild wyvern that nested above Highperch. It struck from the sky without warning and carried off anything that walked the mesa tops.$B$BSentinel Ysaria Duskleaf at Thalanaar has lost scouts on the mesas. She will want to know the wyvern is dead.",
+          "objectives": "Bring Heartrazor's Talon to Sentinel Ysaria Duskleaf at Thalanaar.",
+          "request": "You look like you have climbed a long way, $N.",
+          "offer": "Heartrazor's talon. Two of my scouts never came back from the mesas, and now I know why.$B$BTheir families will hear that the beast is dead. Elune guide you, $N."
+        },
+        "H": {
+          "ender_key": "elu",
+          "title": "Heartrazor's Talon",
+          "details": "This hooked talon belonged to Heartrazor, the wild wyvern that nested above Highperch. It struck from the sky without warning and carried off anything that walked the mesa tops.$B$BElu raises the wind riders at Freewind Post. A wild wyvern like Heartrazor has been driving his young riders off the mesas. Take him the talon.",
+          "objectives": "Bring Heartrazor's Talon to Elu at Freewind Post.",
+          "request": "The wind riders are watching you, $N. What have you brought?",
+          "offer": "Heartrazor! That wild one attacked my wind riders every time they flew near Highperch.$B$BNow my young riders can fly the mesas without fear. Thank you, $N."
+        }
+      },
+      "green": {
+        "base": 5004,
+        "name": "Highperch Talon Necklace",
+        "ilvl": 34,
+        "req": 29,
+        "stats": {
+          "agi": 4,
+          "sta": 5
+        }
+      },
+      "blue": {
+        "base": 2276,
+        "name": "Skyhide Boots of Heartrazor",
+        "ilvl": 34,
+        "req": 29,
+        "stats": {
+          "agi": 8,
+          "sta": 11
+        }
+      }
+    },
+    {
+      "key": "ironeye",
+      "entry": 5935,
+      "trophy": {
+        "name": "Ironeye's Eye",
+        "display": 920,
+        "description": "Heavy and cold, like a ball of grey iron."
+      },
+      "quests": {
+        "A": {
+          "ender_key": "rendow",
+          "title": "Not So Invincible",
+          "details": "This heavy grey eye came from Ironeye the Invincible, the old basilisk of the Shimmering Flats. The goblins of the Mirage Raceway say its stare turned two of their drivers to stone, and their bullets bounced off its hide.$B$BRendow trades in hides at Thalanaar. She has heard the stories about Ironeye, and she will pay to see proof.",
+          "objectives": "Bring Ironeye's Eye to Rendow at Thalanaar.",
+          "request": "Is that... an eye, $N?",
+          "offer": "Ironeye the Invincible! The goblins at the raceway swore nothing could kill it.$B$BI will tell every trader who passes through Thalanaar that they were wrong. Here, $N, you have earned this."
+        },
+        "H": {
+          "ender_key": "longhorn",
+          "title": "Not So Invincible",
+          "details": "This heavy grey eye came from Ironeye the Invincible, the old basilisk of the Shimmering Flats. The goblins of the Mirage Raceway say its stare turned two of their drivers to stone, and their bullets bounced off its hide.$B$BFrom his post on the cliffs, Cliffwatcher Longhorn has watched Ironeye wander the salt flats for years. He will be glad to hear the basilisk is dead.",
+          "objectives": "Bring Ironeye's Eye to Cliffwatcher Longhorn at Freewind Post.",
+          "request": "That stone stare is not so frightening now, $N.",
+          "offer": "So the old basilisk was not invincible after all.$B$BThe goblins will be pleased, and so am I. Take this, $N."
+        }
+      },
+      "green": {
+        "base": 6040,
+        "name": "Basilisk Scale Bracers",
+        "ilvl": 39,
+        "req": 34,
+        "stats": {
+          "str": 5,
+          "sta": 7
+        }
+      },
+      "blue": {
+        "own": 8223
+      }
+    },
+    {
+      "key": "vile_sting",
+      "entry": 5937,
+      "trophy": {
+        "name": "Vile Sting's Stinger",
+        "display": 18095,
+        "description": "A drop of venom still beads on the tip."
+      },
+      "quests": {
+        "A": {
+          "ender_key": "ysaria",
+          "title": "The Vile Sting",
+          "details": "This black stinger is still wet with venom. It belonged to Vile Sting, the great scorpid that hunted the Shimmering Flats. Racers who broke down on the salt never made it back to the raceway.$B$BSentinel Ysaria Duskleaf at Thalanaar will want to hear that the Flats are safer now.",
+          "objectives": "Bring Vile Sting's Stinger to Sentinel Ysaria Duskleaf at Thalanaar.",
+          "request": "Careful with that, $N. Is it still dripping?",
+          "offer": "Vile Sting's stinger. Merchants on the road south have talked about that beast for years.$B$BI will send word to the caravans. Thank you, $N."
+        },
+        "H": {
+          "ender_key": "elu",
+          "title": "The Vile Sting",
+          "details": "This black stinger is still wet with venom. It belonged to Vile Sting, the great scorpid that hunted the Shimmering Flats. Racers who broke down on the salt never made it back to the raceway.$B$BElu at Freewind Post lost a wind rider to Vile Sting's venom when it landed on the salt. Take him the stinger.",
+          "objectives": "Bring Vile Sting's Stinger to Elu at Freewind Post.",
+          "request": "That smell... you have been out on the salt, $N.",
+          "offer": "Vile Sting! My wind rider never woke up after that sting.$B$BNow the beast is gone. I will not forget this, $N."
+        }
+      },
+      "green": {
+        "base": 4107,
+        "name": "Venom-Stained Gloves",
+        "ilvl": 37,
+        "req": 32,
+        "stats": {
+          "agi": 6,
+          "sta": 9
+        }
+      },
+      "blue": {
+        "base": 2262,
+        "name": "Ring of the Vile Sting",
+        "ilvl": 37,
+        "req": 32,
+        "stats": {
+          "agi": 7,
+          "sta": 10
+        }
+      }
+    },
+    {
+      "key": "harb",
+      "entry": 14426,
+      "trophy": {
+        "name": "Harb's Grimtotem Necklace",
+        "display": 32073,
+        "description": "Teeth and black stones, strung on braided hair."
+      },
+      "quests": {
+        "A": {
+          "ender_key": "falfindel",
+          "title": "Foulmountain Falls",
+          "details": "This necklace of teeth and black stones belonged to Harb Foulmountain, a Grimtotem brute who ruled Darkcloud Pinnacle. The Grimtotem say the stones are taken from the graves of their enemies.$B$BFalfindel Waywarder at Thalanaar has been watching the Grimtotem grow bolder. He will want this proof that Harb is dead.",
+          "objectives": "Bring Harb's Grimtotem Necklace to Falfindel Waywarder at Thalanaar.",
+          "request": "Grimtotem work, $N. Where did you get that?",
+          "offer": "Harb Foulmountain. The Grimtotem on Darkcloud Pinnacle grew bolder every season while he led them.$B$BThey will be slower to come down from their peaks now. Well done, $N."
+        },
+        "H": {
+          "ender_key": "hagar",
+          "title": "Foulmountain Falls",
+          "details": "This necklace of teeth and black stones belonged to Harb Foulmountain, a Grimtotem brute who ruled Darkcloud Pinnacle. The Grimtotem say the stones are taken from the graves of their enemies.$B$BHagar Lightninghoof at Freewind Post fights the Grimtotem for the tauren of Thunder Bluff. Take him Harb's necklace.",
+          "objectives": "Bring Harb's Grimtotem Necklace to Hagar Lightninghoof at Freewind Post.",
+          "request": "That is a Grimtotem necklace, $N. Tell me whose.",
+          "offer": "Harb Foulmountain's! That traitor shamed every tauren who walks under the Earth Mother.$B$BThe Grimtotem on Darkcloud Pinnacle have lost their strongest arm. Thunder Bluff will hear of this, $N."
+        }
+      },
+      "green": {
+        "base": 6200,
+        "name": "Foulmountain War Belt",
+        "ilvl": 29,
+        "req": 24,
+        "stats": {
+          "str": 4,
+          "sta": 6
+        }
+      },
+      "blue": {
+        "base": 6901,
+        "name": "Darkcloud Shroud",
+        "ilvl": 29,
+        "req": 24,
+        "stats": {
+          "int": 4,
+          "spi": 3,
+          "sta": 5
+        }
+      }
+    },
+    {
+      "key": "gibblesnik",
+      "entry": 14427,
+      "trophy": {
+        "name": "Gibblesnik's Candle",
+        "display": 1119,
+        "description": "It still smells of kobold."
+      },
+      "quests": {
+        "A": {
+          "ender_key": "rendow",
+          "title": "Gibblesnik's Candle",
+          "details": "Gibblesnik wore this stub of candle on his head as he led the kobolds through the tunnels of Windbreak Canyon. Kobolds say \"You no take candle!\", but Gibblesnik will not be needing it any more.$B$BRendow at Thalanaar has lost more than one shipment of hides to the kobolds of Windbreak Canyon. She will laugh to see this.",
+          "objectives": "Bring Gibblesnik's Candle to Rendow at Thalanaar.",
+          "request": "Why are you carrying a candle stub, $N?",
+          "offer": "Gibblesnik's candle! That little thief raided my hide wagons all last season.$B$BI will hang this over my stall. Thank you, $N."
+        },
+        "H": {
+          "ender_key": "longhorn",
+          "title": "Gibblesnik's Candle",
+          "details": "Gibblesnik wore this stub of candle on his head as he led the kobolds through the tunnels of Windbreak Canyon. Kobolds say \"You no take candle!\", but Gibblesnik will not be needing it any more.$B$BCliffwatcher Longhorn at Freewind Post keeps watch over the whole canyon, kobolds included. Show him the candle.",
+          "objectives": "Bring Gibblesnik's Candle to Cliffwatcher Longhorn at Freewind Post.",
+          "request": "Is that a candle, $N? Kobold work?",
+          "offer": "Gibblesnik's candle. That one led the kobolds of Windbreak Canyon out to rob our caravans.$B$BWithout him they will stay in their tunnels for a while. Good work, $N."
+        }
+      },
+      "green": {
+        "base": 4319,
+        "name": "Candlewax Gloves",
+        "ilvl": 30,
+        "req": 25,
+        "stats": {
+          "int": 5,
+          "spi": 5
+        }
+      },
+      "blue": {
+        "base": 2933,
+        "name": "Gibblesnik's Tunnel Band",
+        "ilvl": 30,
+        "req": 25,
+        "stats": {
+          "int": 5,
+          "sta": 8
+        }
+      }
+    },
+    {
+      "key": "silithid_ravager",
+      "entry": 4132,
+      "trophy": null,
+      "quests": null,
+      "green": {
+        "own": 8224
+      },
+      "blue": {
+        "base": 7759,
+        "name": "Ravager Carapace Hauberk",
+        "ilvl": 38,
+        "req": 33,
+        "stats": {
+          "str": 12,
+          "sta": 18
+        }
+      }
+    }
+  ]
 }

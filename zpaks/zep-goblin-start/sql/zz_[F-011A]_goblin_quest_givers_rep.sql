@@ -29,7 +29,7 @@ UPDATE quest_template SET RewardFactionID1 = 1133, RewardFactionValue1 = 5, Rewa
 UPDATE quest_template SET RewardFactionID3 = 1133, RewardFactionValue3 = 6, RewardFactionOverride3 = 0 WHERE ID = 3924;  -- Samophlange Manual
 
 -- Wizlo Bearingshiner (10941), Thousand Needles
-UPDATE quest_template SET RewardFactionID1 = 1133, RewardFactionValue1 = 5, RewardFactionOverride1 = 0 WHERE ID = 5151;  -- Hypercapacitor Gizmo
+UPDATE quest_template SET RewardFactionID1 = 1133, RewardFactionValue1 = 5, RewardFactionOverride1 = 0, QuestInfoID = 0 WHERE ID = 5151;  -- Hypercapacitor Gizmo (QuestInfoID 0: solo, its Enraged Panther 10992 is named_solo_fight in de-L33TER, ACF-080)
 UPDATE quest_template SET RewardFactionID2 = 1133, RewardFactionValue2 = 4, RewardFactionOverride2 = 0 WHERE ID = 9433;  -- A Dip in the Moonwell
 UPDATE quest_template SET RewardFactionID2 = 1133, RewardFactionValue2 = 5, RewardFactionOverride2 = 0 WHERE ID = 9434;  -- Testing the Tonic
 

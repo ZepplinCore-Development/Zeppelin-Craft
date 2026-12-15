@@ -216,6 +216,41 @@ def quest_post(ids, new, dry_run, mark_posted, yes, channel, now):
         raise click.ClickException(str(e))
 
 
+@quest.command('poi-area')
+@click.argument('quest_id', type=int)
+@click.option('--idx', 'idx1', type=int, required=True, help='quest_poi id (Idx1) whose points are replaced')
+@click.option('--entry', type=int, required=True, help='creature entry whose spawns + waypoint path make the area')
+@click.option('--pad', type=float, default=40.0, show_default=True, help='yards around the outermost points')
+@click.option('--out', type=click.Path(dir_okay=False), default=None, help='write the SQL here (else print it)')
+def quest_poi_area(quest_id, idx1, entry, pad, out):
+    """Rebuild a quest POI polygon from where its creature really is: spawns plus waypoint path.
+
+    \b
+    Hull padded --pad yd, capped at 12 points (more = client #132 when the map draws it), every
+    spawn/path point stays inside. Only quest_poi_points of QuestID+Idx1 are replaced; the quest_poi
+    header (ObjectiveIndex, WorldMapAreaId) stays as it is. Use it for roaming targets whose stock
+    POI is a single point.
+    \b
+    Example (Steelsnap patrols a ~390 x 340 yd loop; stock POI was one dot on its edge):
+      zep world quest poi-area 1131 --idx 1 --entry 4548 \\
+          --out "zpaks/core-azerothcore/sql/zz_[I-518]_steelsnap_poi.sql"
+    """
+    from pathlib import Path
+    from lib import quest_poi_area as pa
+    pts = pa.creature_points(entry)
+    if not pts:
+        raise click.ClickException(f'creature {entry} has no spawns')
+    ring = pa.area(pts, pad=pad)
+    text = pa.sql(quest_id, idx1, ring, f'quest {quest_id} POI {idx1}: hull of creature {entry} spawns + path '
+                                        f'({len(pts)} points), padded {pad:g} yd, {len(ring)} vertices '
+                                        f'(zep world quest poi-area)')
+    if out:
+        Path(out).write_text(text)
+        click.echo(f'wrote {out} ({len(ring)} points from {len(pts)})')
+    else:
+        click.echo(text)
+
+
 @quest.command('loremaster')
 @click.option('--dry-run', is_flag=True, help='print the per-zone plan, write nothing')
 def quest_loremaster(dry_run):

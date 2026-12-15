@@ -39,6 +39,8 @@ CHALLENGE_TYPES = {
     "rare": ChallengeType("rare", 1.7, 2.0, 1.5, 2.0, 2),
 }
 
+_SEED = 0
+
 # Ordered processing sequence
 CHALLENGE_ORDER = ["named_solo_fight", "named_group_fight", "normal", "rare"]
 
@@ -85,9 +87,12 @@ def generate_update(entry: int, creature: Dict, challenge: ChallengeType) -> Lis
     lines.append(f"-- Processing: {creature['name']} as {challenge.name}")
     lines.append("")
 
+    # Per-entry RNG: a creature's roll depends only on its entry (and the run seed), so adding an area
+    # to creatures.json no longer re-rolls every other creature in the generated file.
+    rng = random.Random(f"{_SEED}:{entry}")
     modified = {
-        "DamageModifier": round(random.uniform(challenge.damage_min, challenge.damage_max), 2),
-        "HealthModifier": round(random.uniform(challenge.health_min, challenge.health_max), 2),
+        "DamageModifier": round(rng.uniform(challenge.damage_min, challenge.damage_max), 2),
+        "HealthModifier": round(rng.uniform(challenge.health_min, challenge.health_max), 2),
         "Rank": challenge.rank,
     }
 
@@ -118,6 +123,8 @@ def run(output_path: Path, seed: Optional[int] = None, verbose: bool = True) -> 
     Returns:
         Tuple of (creatures_processed, creatures_not_found).
     """
+    global _SEED
+    _SEED = 0 if seed is None else seed
     seed_random(seed)
     area_data = load_creatures()
     all_queries = []

@@ -28,8 +28,15 @@ def rare():
         an out-and-back patrol through the source's own spawn spots (navmesh ground, legs <= 260 yd).
       - Quest starters: one item per side, team-gated by `conditions` (type 6), each starting that side's
         deliver quest to its hub. AC stops a starter dropping once its quest was taken or done.
-      - IDs per zone slot: entries 9440000+100*slot, guids 24400000+100*slot, pools/quests 244000+20*slot,
-        items items_first..+39 (Item Reservations CSV row 85600-87599).
+      - Standard recipe for EVERY rare: quest starter + one unique green + one unique blue.
+      - Stock rares (plan "stock_trophies": entry, key, trophy, quests, green, blue; null trophy / {"own": id}
+        = keeps its stock starter / unique item) keep their template and
+        spawns; build adds trophies + gear to their own loot table (refused if the lootid is unset or
+        shared) and the same deliver quests. Leave out a stock rare that already drops its own starter.
+      - IDs per zone slot: entries 9440000+100*slot, guids 14400000+100*slot, pools 244000+20*slot,
+        quests 244000+40*slot (generated +2i, stock +20+2j), items items_first..+79 (generated +4i,
+        stock +40+4j; new zones items_first = 85600+80*slot; Item Reservations CSV row 85600-87599).
+      - test / test-all take stock keys too (trophy, quest, turn-in; no green/blue).
     """
 
 
@@ -95,7 +102,15 @@ def rare_plan(zone_name, init, zone, map_id, slot, pick, restyle):
 @rare.command('build')
 @click.argument('zone_name')
 def rare_build(zone_name):
-    """Write the zone's SQL from its plan (then `zep world sql changed`)."""
+    """Write the zone's SQL from its plan (then `zep world sql changed`), and the world map data of every zone.
+
+    \b
+    Zone event (core ZepRares): every rare of the zone sits in one zone pool (pool_template
+    "ZEPRARE <zoneId>", max_limit 1); a kill brings a different rare 5 min later, announced to the
+    zone. The live rare shows as a skull on the world map at its current position (the UI polls the
+    server every 30 s). The map data (zep-options .../FrameXML/ZepRaresData.lua: each rare zone's map
+    file and world bounds) is rewritten too: rebuild PATCH-A with --parse-build to ship it.
+    """
     import re
     plan = json.loads(rl.plan_path(zone_name).read_text())
     todo = re.findall(r'"([^"]+)": "TODO"', json.dumps(plan))
@@ -104,13 +119,18 @@ def rare_build(zone_name):
     out = rl.sql_path(plan)
     out.write_text(rl.build(plan))
     click.echo(f'wrote {out}')
+    from lib import rare_map
+    click.echo(f'wrote {rare_map.write()}')
 
 
-def _plan_rares(zone_name, keys):
+def _plan_rares(zone_name, keys, stock=False):
+    """(plan, indexes). Indexes count plan['rares'] then, with stock=True, plan['stock_trophies'] (rl.entries order)."""
     plan = json.loads(rl.plan_path(zone_name).read_text())
-    idx = [i for i, r in enumerate(plan['rares']) if not keys or r['key'] in keys]
+    allk = [r['key'] for r in plan['rares']] + ([s['key'] for s in plan.get('stock_trophies', []) if s.get('trophy')]
+                                                if stock else [])   # = rl.entries order
+    idx = [i for i, k in enumerate(allk) if not keys or k in keys]
     if keys and len(idx) != len(set(keys)):
-        raise click.ClickException(f"unknown rare key; plan has {[r['key'] for r in plan['rares']]}")
+        raise click.ClickException(f"unknown rare key; plan has {allk}")
     return plan, idx
 
 
@@ -127,7 +147,7 @@ def rare_render_cmd(zone_name, keys):
     headless Chromium (ZEP_CHROME); ~20 s per rare. Read the PNG before posting it.
     """
     from lib import rare_render as rr
-    plan, idx = _plan_rares(zone_name, keys)
+    plan, idx = _plan_rares(zone_name, keys, stock=True)
     for i in idx:
         click.echo(rr.card(plan, i, log=click.echo))
 
@@ -144,13 +164,13 @@ def rare_post_cmd(zone_name, keys, dry_run, channel, now):
     """
     from lib import post_queue as pq
     from lib import rare_render as rr
-    plan, idx = _plan_rares(zone_name, keys)
+    plan, idx = _plan_rares(zone_name, keys, stock=True)
     if dry_run:
         for i in idx:
             rr.post(plan, i, dry_run=True, channel=channel, log=click.echo)
         return
     try:
-        items = [pq.rare_item(zone_name, plan['rares'][i]['key']) for i in idx]
+        items = [pq.rare_item(zone_name, rl.entries(plan)[i][0]) for i in idx]
         if now:
             for it in items:
                 pq.post_now(it, channel=channel, log=click.echo)
@@ -187,7 +207,7 @@ def rare_test_cmd(zone_name, key, side, char, minutes, instance, ready):
       zep world rare test "Thousand Needles" grakhoof --side H --char Rarehorde
     """
     from lib import rare_test as rt
-    plan, idx = _plan_rares(zone_name, [key])
+    plan, idx = _plan_rares(zone_name, [key], stock=True)
     if instance:
         acct = rt.ensure_instance(instance, log=click.echo)
         if not ready:
@@ -214,12 +234,13 @@ def rare_test_all(zone_name, keys, minutes):
     import subprocess
     import sys as _sys
     from pathlib import Path
-    plan, idx = _plan_rares(zone_name, keys)
+    plan, idx = _plan_rares(zone_name, keys, stock=True)
+    view = rl.entries(plan)
     logs = Path(rl.CRAFT).parent / 'logs' if hasattr(rl, 'CRAFT') else Path('/workspace/project/logs')
     from lib import rare_test as rt
     procs, jobs = [], []
     for n, i in enumerate(idx):        # accounts + characters one at a time: parallel test-setup collides
-        r = plan['rares'][i]
+        r = view[i][1]
         side = 'H' if n % 2 == 0 else 'A'
         char = 'Rt' + ''.join(ch for ch in r['key'].title() if ch.isalpha())[:10]
         acct = rt.ensure_instance(i + 1, log=click.echo)

@@ -32,8 +32,16 @@ GUID_BASE = 14400000      # creature guids 14400000-14499999 (waypoint path = gu
 # 24400000 and did exactly that (2026-12-13); build() still deletes that legacy block.
 LEGACY_GUID_BASE = 24400000
 SPAWN_ID_MAX = 0xFFFFFF
-POOL_BASE = 244000        # pool_template entries 244000-244999
-QUEST_BASE = 244000       # quest ids 244000-244999
+POOL_BASE = 244000        # pool_template entries 244000-244999: 20 per zone slot
+STOCK_POOL_OFF = 10       # stock rare j: pool POOL_BASE + 20*slot + 10 + j (generated rares + i, i < 10)
+ZONE_POOL_OFF = 19        # the zone pool: POOL_BASE + 20*slot + 19, description "ZEPRARE <zoneId> ..." (core ZepRares)
+ZONE_RESPAWN = 300        # every zone rare respawns 5 min after a kill: the zone pool then rolls a DIFFERENT rare
+QUEST_BASE = 244000       # quest ids 244000-246999: 40 per zone slot (generated rares 2i/2i+1, stock rares +20)
+QUEST_SPAN = 3000
+QUEST_STRIDE = 40
+STOCK_QUEST_OFF = 20      # stock rare j: quests QUEST_BASE + 40*slot + 20 + 2j (A), +1 (H)
+ITEM_STRIDE = 80          # items_first of a new zone = 85600 + 80*slot (generated rares +0..39, stock rares +40..79)
+STOCK_ITEM_OFF = 40       # stock rare j: items_first + 40 + 4j = trophy A, trophy H, green, blue (as generated rares)
 SIDE_GROUP = {'A': 2, 'H': 4}
 
 # named_solo_fight (cli/lib/creature/normal.py): health 2.0-2.5, damage 2.0-2.3, rank 4 here
@@ -323,9 +331,28 @@ def plan_init(zone_id, map_id, zone_name, slot, picks):
     used = zone_skins([m['entry'] for m in mobs + stock])
     for r in rares:
         r['display'] = pick_display(r['source'], used)
-    return dict(zone=zone_id, map=map_id, zone_name=zone_name, slot=slot, items_first=85600 + slot * 40,
+    own_starter = {int(r[0]) for r in _q(
+        "SELECT DISTINCT ct.entry FROM creature_template ct JOIN creature_loot_template l ON l.Entry = ct.lootid "
+        "JOIN item_template it ON it.entry = l.Item WHERE it.startquest > 0 AND it.Quality > 0 AND ct.entry IN ("
+        + ','.join(str(m['entry']) for m in stock or [{'entry': 0}]) + ")")}
+    def own_gear(entry, q):
+        """An item of quality q that only this creature drops (its own loot table, no reference), or None."""
+        r = _q(f"SELECT it.entry FROM creature_template ct JOIN creature_loot_template l ON l.Entry = ct.lootid "
+               f"AND l.Reference = 0 JOIN item_template it ON it.entry = l.Item WHERE ct.entry = {entry} AND "
+               f"it.Quality = {q} AND it.class IN (2, 4) AND (SELECT COUNT(DISTINCT x.Entry) FROM creature_loot_template x "
+               f"WHERE x.Item = it.entry) = 1 AND NOT EXISTS (SELECT 1 FROM reference_loot_template rl WHERE rl.Item = it.entry)")
+        return dict(own=int(r[0][0])) if r else dict(base=0, name='TODO', ilvl=0, req=0, stats={})
+    stock_rows = [dict(key=m['name'].split()[0].lower().strip("'"), entry=m['entry'],
+                       trophy=None if m['entry'] in own_starter else dict(name='TODO', display=0, description=''),
+                       quests=None if m['entry'] in own_starter else
+                       {s: dict(ender_key='TODO', title='TODO', details='TODO', objectives='TODO',
+                                request='TODO', offer='TODO') for s in 'AH'},
+                       green=own_gear(m['entry'], 2), blue=own_gear(m['entry'], 3))
+                  for m in stock]
+    return dict(zone=zone_id, map=map_id, zone_name=zone_name, slot=slot, items_first=85600 + slot * ITEM_STRIDE,
                 world_map_area=0, hubs={}, reward=dict(xp_difficulty=5, money=2200, rep_value=5),
-                demote=[m['entry'] for m in stock if m['rank'] == 2], rares=rares)
+                demote=[m['entry'] for m in stock if m['rank'] == 2], rares=rares,
+                stock=[m['entry'] for m in stock], stock_trophies=stock_rows)
 
 
 # --------------------------------------------------------------------------- build
@@ -406,9 +433,53 @@ def ids(plan, i):
     s = plan['slot']
     it = plan['items_first'] + i * 4
     return dict(entry=ENTRY_BASE + s * 100 + i, pool=POOL_BASE + s * 20 + i,
-                guid=GUID_BASE + s * 100 + i * 10, quest={'A': QUEST_BASE + s * 20 + i * 2,
-                                                          'H': QUEST_BASE + s * 20 + i * 2 + 1},
+                guid=GUID_BASE + s * 100 + i * 10, quest={'A': QUEST_BASE + s * QUEST_STRIDE + i * 2,
+                                                          'H': QUEST_BASE + s * QUEST_STRIDE + i * 2 + 1},
                 trophy={'A': it, 'H': it + 1}, green=it + 2, blue=it + 3)
+
+
+def stock_ids(plan, j):
+    """IDs of plan['stock_trophies'][j]: the stock entry keeps its own template, loot table and spawns."""
+    q = QUEST_BASE + plan['slot'] * QUEST_STRIDE + STOCK_QUEST_OFF + j * 2
+    it = plan['items_first'] + STOCK_ITEM_OFF + j * 4
+    st = plan['stock_trophies'][j]
+    out = dict(entry=st['entry'], lootid=t_lootid(st['entry']))
+    if st.get('trophy'):
+        out.update(quest={'A': q, 'H': q + 1}, trophy={'A': it, 'H': it + 1})
+    for k, n in (('green', 2), ('blue', 3)):
+        g = st.get(k)
+        out[k] = g['own'] if g and 'own' in g else it + n
+    return out
+
+
+def stock_view(plan, j):
+    """plan['stock_trophies'][j] as a rare dict (name, level, shape + points/path, quests, trophy) for test/render.
+    Shape: a stock spawn on a waypoint path is 'roaming' (path = its waypoints), else 'camp' (points = spawns)."""
+    st = plan['stock_trophies'][j]
+    e = st['entry']
+    _, name, lvl = _q(f"SELECT entry, name, maxlevel FROM creature_template WHERE entry = {e}")[0]   # _q keeps numeric-first rows
+    sp = _q(f"SELECT c.guid, c.position_x, c.position_y, c.position_z, c.orientation, c.MovementType, "
+            f"IFNULL(ca.path_id, 0) FROM creature c LEFT JOIN creature_addon ca ON ca.guid = c.guid "
+            f"WHERE c.id = {e} AND c.map = {plan['map']} ORDER BY c.guid")
+    r = dict(st, name=name, level=int(lvl), stock=True, area=plan.get('stock_areas', {}).get(str(e), ''),
+             respawn=int(_q(f"SELECT spawntimesecs FROM creature WHERE id = {e} ORDER BY guid")[0][0]))
+    path_id = next((int(x[6]) for x in sp if int(x[5]) == 2 and int(x[6])), 0)
+    if path_id:
+        r['shape'] = 'roaming'
+        r['path'] = [[float(w[1]), float(w[2]), float(w[3])] for w in _q(
+            f"SELECT point, position_x, position_y, position_z FROM waypoint_data WHERE id = {path_id} ORDER BY point")]
+    else:
+        r['shape'] = 'camp'
+        r['points'] = [[float(x[1]), float(x[2]), float(x[3]), float(x[4])] for x in sp]
+    return r
+
+
+def entries(plan):
+    """Every rare of the plan as [(key, rare dict, ids)]: generated rares, then stock rares with trophies."""
+    out = [(r['key'], r, ids(plan, i)) for i, r in enumerate(plan['rares'])]
+    out += [(st['key'], stock_view(plan, j), stock_ids(plan, j)) for j, st in enumerate(plan.get('stock_trophies', []))
+            if st.get('trophy')]   # a stock rare with its own stock starter has no trophy quest to test
+    return out
 
 
 def _item(base_id, entry, spec, quality):
@@ -441,8 +512,8 @@ def build(plan):
     if g1 >= SPAWN_ID_MAX:
         raise ValueError(f'guid {g1} >= 0xFFFFFF: AzerothCore halts at boot (TCE00007)')
     p0, p1 = POOL_BASE + s * 20, POOL_BASE + s * 20 + 19
-    q0, q1 = QUEST_BASE + s * 20, QUEST_BASE + s * 20 + 19
-    i0, i1 = plan['items_first'], plan['items_first'] + 39
+    q0, q1 = QUEST_BASE + s * QUEST_STRIDE, QUEST_BASE + s * QUEST_STRIDE + QUEST_STRIDE - 1
+    i0, i1 = plan['items_first'], plan['items_first'] + ITEM_STRIDE - 1
     out = [f"-- ACF-244 Rare Spawn Generator: {plan['zone_name']} (zone {plan['zone']}, slot {s})\n"
            f"-- GENERATED by `zep world rare build` from zpaks/zep-rares/plans/{_slug(plan)}.json - edit the plan, not this file.\n"
            f"-- Owned ranges: entries {e0}-{e1}, guids {g0}-{g1}, pools {p0}-{p1}, quests {q0}-{q1}, items {i0}-{i1}.\n\n"]
@@ -472,7 +543,10 @@ def build(plan):
     a(f"DELETE FROM `waypoint_data` WHERE `id` BETWEEN {l0 * 10} AND {l1 * 10 + 9};\n")
     a(f"DELETE FROM `pool_creature` WHERE `guid` BETWEEN {l0} AND {l1};\n")
     a(f"DELETE FROM `pool_template` WHERE `entry` BETWEEN {p0} AND {p1};\n")
+    a(f"DELETE FROM `pool_pool` WHERE `pool_id` BETWEEN {p0} AND {p1} OR `mother_pool` BETWEEN {p0} AND {p1};\n")
     a(f"DELETE FROM `item_template` WHERE `entry` BETWEEN {i0} AND {i1};\n")
+    a(f"DELETE FROM `creature_loot_template` WHERE `Item` BETWEEN {i0} AND {i1};\n")
+    a(f"DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId` = 1 AND `SourceEntry` BETWEEN {i0} AND {i1};\n")
     for tbl in ('quest_template', 'quest_template_addon', 'quest_request_items', 'quest_offer_reward'):
         a(f"DELETE FROM `{tbl}` WHERE `ID` BETWEEN {q0} AND {q1};\n")
     a(f"DELETE FROM `creature_questender` WHERE `quest` BETWEEN {q0} AND {q1};\n")
@@ -514,68 +588,29 @@ def build(plan):
         loot = _rows('creature_loot_template', f'Entry = {t_lootid(src)}')
         for x in loot:
             x['Entry'] = e
-        own = [dict(Entry=e, Item=I['trophy'][sd], Reference=0, Chance=100, QuestRequired=0, LootMode=1, GroupId=0,
-                    MinCount=1, MaxCount=1, Comment=f"{r['name']} - quest starter ({sd})") for sd in 'AH']
-        own += [dict(Entry=e, Item=I['green'], Reference=0, Chance=r['green'].get('chance', 60), QuestRequired=0,
-                     LootMode=1, GroupId=0, MinCount=1, MaxCount=1, Comment=f"{r['name']} - {r['green']['name']}"),
-                dict(Entry=e, Item=I['blue'], Reference=0, Chance=r['blue'].get('chance', 10), QuestRequired=0,
-                     LootMode=1, GroupId=0, MinCount=1, MaxCount=1, Comment=f"{r['name']} - {r['blue']['name']}")]
+        own = _trophy_loot(e, r, I)
+        grp = max([int(x['GroupId']) for x in loot] + [0]) + 1
+        ch = gear_chances(e)
+        own += [dict(Entry=e, Item=I[k], Reference=0, Chance=ch[k], QuestRequired=0, LootMode=1, GroupId=grp,
+                     MinCount=1, MaxCount=1, Comment=f"{r['name']} - {r[k]['name']}") for k in ('green', 'blue')]
         for x in own:
             x['Comment'] = x['Comment'][:255]
         a(_insert_values('creature_loot_template', loot + own))
-        a(_insert_values('conditions', [dict(
-            SourceTypeOrReferenceId=1, SourceGroup=e, SourceEntry=I['trophy'][sd], SourceId=0, ElseGroup=0,
-            ConditionTypeOrReference=6, ConditionTarget=0, ConditionValue1=TEAM[sd], ConditionValue2=0,
-            ConditionValue3=0, NegativeCondition=0, ErrorType=0, ErrorTextId=0, ScriptName='',
-            Comment=f"ACF-244 {r['name']}: {'Alliance' if sd == 'A' else 'Horde'} quest starter") for sd in 'AH']))
+        a(_trophy_conditions(e, r, I))
 
         # items
-        for sd in 'AH':
-            it = _rows('item_template', f'entry = {TROPHY_TEMPLATE}')[0]
-            it.update(entry=I['trophy'][sd], name=r['trophy']['name'], displayid=r['trophy']['display'],
-                      startquest=I['quest'][sd], ItemLevel=r['level'], RequiredLevel=0,
-                      description=r['trophy'].get('description', ''), VerifiedBuild=0,
-                      # FlagsExtra 1/2 = ITEM_FLAG2_FACTION_HORDE/ALLIANCE: the template (5877) is a
-                      # Horde starter, and loot hides an item flagged for the other faction - copied
-                      # as-is, no Alliance player ever saw an Alliance starter. Set it per side.
-                      FlagsExtra=(int(it['FlagsExtra']) & ~3) | (2 if sd == 'A' else 1))
-            a(_insert_set('item_template', it))
+        a(_trophy_items(r, I))
         a(_insert_set('item_template', _item(r['green']['base'], I['green'], r['green'], 2)))
         a(_insert_set('item_template', _item(r['blue']['base'], I['blue'], r['blue'], 3)))
 
-        # quests: one per side, started by the side's trophy, ended at the side's hub
-        for sd in 'AH':
-            q, hub, qid = r['quests'][sd], plan['hubs'][sd][r['quests'][sd]['ender_key']], I['quest'][sd]
-            rw = plan['reward']
-            a(_insert_set('quest_template', dict(
-                ID=qid, QuestType=2, QuestLevel=r['level'], MinLevel=max(1, r['level'] - 5), QuestSortID=plan['zone'],
-                QuestInfoID=0, SuggestedGroupNum=0, RewardXPDifficulty=rw['xp_difficulty'], RewardMoney=rw['money'],
-                Flags=0, AllowableRaces=RACES[sd], RequiredItemId1=I['trophy'][sd], RequiredItemCount1=1,
-                RewardFactionID1=REP[sd], RewardFactionValue1=rw['rep_value'], LogTitle=q['title'],
-                LogDescription=q['objectives'], QuestDescription=q['details'], AreaDescription='',
-                QuestCompletionLog=f"Return to {hub['name']} at {hub['place']}.", ObjectiveText1='',
-                ObjectiveText2='', ObjectiveText3='', ObjectiveText4='', VerifiedBuild=0)))
-            a(_insert_values('quest_template_addon', [dict(ID=qid, MaxLevel=0, AllowableClasses=0, SourceSpellID=0,
-                                                           PrevQuestID=0, NextQuestID=0, ExclusiveGroup=0,
-                                                           SpecialFlags=0)]))
-            a(_insert_values('quest_request_items', [dict(ID=qid, EmoteOnComplete=1, EmoteOnIncomplete=1,
-                                                          CompletionText=q['request'], VerifiedBuild=0)]))
-            a(_insert_values('quest_offer_reward', [dict(ID=qid, Emote1=1, Emote2=0, Emote3=0, Emote4=0,
-                                                         EmoteDelay1=0, EmoteDelay2=0, EmoteDelay3=0, EmoteDelay4=0,
-                                                         RewardText=q['offer'], VerifiedBuild=0)]))
-            a(_insert_values('creature_questender', [dict(id=hub['npc'], quest=qid)]))
-            a(_insert_values('quest_poi', [dict(QuestID=qid, id=0, ObjectiveIndex=-1, MapID=plan['map'],
-                                                WorldMapAreaId=plan['world_map_area'], Floor=0, Priority=0, Flags=1,
-                                                VerifiedBuild=0)]))
-            a(_insert_values('quest_poi_points', [dict(QuestID=qid, Idx1=0, Idx2=0, X=round(hub['x']),
-                                                       Y=round(hub['y']), VerifiedBuild=0)]))
+        a(_trophy_quests(plan, r, I))
 
         # spawns
         def spawn(guid, x, y, z, o, move):
             aid = reader.get_area(plan['map'], x, y)
             return dict(guid=guid, id=e, map=plan['map'], zoneId=top_zone(area, aid), areaId=aid, spawnMask=1,
                         phaseMask=1, equipment_id=1 if _rows('creature_equip_template', f'CreatureID = {src}') else 0,
-                        position_x=x, position_y=y, position_z=z, orientation=o, spawntimesecs=r['respawn'],
+                        position_x=x, position_y=y, position_z=z, orientation=o, spawntimesecs=ZONE_RESPAWN,
                         wander_distance=5 if move == 1 else 0, currentwaypoint=0, curhealth=1, curmana=0,
                         MovementType=move, npcflag=0, unit_flags=0, dynamicflags=0, ScriptName='', VerifiedBuild=0,
                         CreateObject=0, Comment=f"ACF-244 rare {r['name']}")
@@ -590,12 +625,153 @@ def build(plan):
         else:
             g, path = I['guid'], r['path']
             a(_insert_values('creature', [spawn(g, *path[0][:3], 0, 2)]))
+            a(_insert_values('pool_template', [dict(entry=I['pool'], max_limit=1,
+                                                    description=f"ACF-244 rare {r['name']} ({plan['zone_name']})")]))
+            a(_insert_values('pool_creature', [dict(guid=g, pool_entry=I['pool'], chance=0,
+                                                    description=f"ACF-244 {r['name']} patrol")]))
             a(_insert_values('creature_addon', [dict(guid=g, path_id=g * 10, mount=0, bytes1=0, bytes2=0, emote=0,
                                                      visibilityDistanceType=0, auras='', Comment='ACF-244 patrol')]))
             a(_insert_values('waypoint_data', [dict(id=g * 10, point=k + 1, position_x=p[0], position_y=p[1],
                                                     position_z=p[2], orientation=None, velocity=0, delay=0,
                                                     smoothTransition=0, move_type=0, action=0, action_chance=100,
                                                     wpguid=0, Comment=None) for k, p in enumerate(path)]))
+
+    for j, st in enumerate(plan.get('stock_trophies', [])):
+        I = stock_ids(plan, j)
+        _, name, lvl = _q(f"SELECT entry, name, maxlevel FROM creature_template WHERE entry = {st['entry']}")[0]
+        r = dict(st, name=name, level=int(lvl))
+        lid = I['lootid']
+        sharers = int(_q(f"SELECT COUNT(*) FROM creature_template WHERE lootid = {lid}")[0][0]) if lid else 0
+        if not lid or sharers != 1:
+            raise ValueError(f"stock rare {st['entry']} {r['name']}: lootid {lid} is "
+                             f"{'unset' if not lid else f'shared by {sharers} templates'} - its trophy would drop elsewhere")
+        a(f"\n-- ======== stock rare {r['name']} ({st['entry']}): quest starter + unique green/blue in its own loot table {lid}\n")
+        loot = _trophy_loot(lid, r, I) if st.get('trophy') else []
+        gear = [(k, q) for k, q in (('green', 2), ('blue', 3)) if st.get(k) and 'own' not in st[k]]
+        owned = [k for k in ('green', 'blue') if st.get(k) and 'own' in st[k]]
+        # the gear group: next free group of the stock table, ignoring our rows and the rare's own items
+        skip = ','.join(str(I[k]) for k in owned) or '0'
+        grp = int(_q(f"SELECT IFNULL(MAX(GroupId), 0) AS g FROM creature_loot_template WHERE Entry = {lid} "
+                     f"AND Item NOT BETWEEN {i0} AND {i1} AND Item NOT IN ({skip})")[0][0]) + 1
+        ch = gear_chances(st['entry'])
+        loot += [dict(Entry=lid, Item=I[k], Reference=0, Chance=ch[k], QuestRequired=0, LootMode=1, GroupId=grp,
+                      MinCount=1, MaxCount=1, Comment=f"{r['name']} - {st[k]['name']}"[:255]) for k, q in gear]
+        a(_insert_values('creature_loot_template', loot))
+        for k in owned:   # a stock unique item joins the same green-or-blue group at the standard odds
+            a(f"UPDATE `creature_loot_template` SET `Chance` = {ch[k]}, `GroupId` = {grp} "
+              f"WHERE `Entry` = {lid} AND `Item` = {I[k]};\n")
+        if st.get('trophy'):
+            a(_trophy_conditions(lid, r, I))
+            a(_trophy_items(r, I))
+        for k, q in gear:
+            a(_insert_set('item_template', _item(st[k]['base'], I[k], st[k], q)))
+        if st.get('trophy'):
+            a(_trophy_quests(plan, r, I))
+    a(_zone_pool(plan, p0))
+    return ''.join(out)
+
+
+def _zone_pool(plan, p0):
+    """One rare alive per zone (core ZepRares): every rare's pool is a child of the zone pool (max_limit 1). A stock
+    rare gets a one-spawn pool of its own; every zone rare respawns ZONE_RESPAWN s after a kill."""
+    if len(plan['rares']) > STOCK_POOL_OFF or len(plan.get('stock_trophies', [])) > ZONE_POOL_OFF - STOCK_POOL_OFF:
+        raise ValueError('pool block full: at most 10 generated and 9 stock rares per zone')
+    out = [f"\n-- ======== zone event: one rare alive in {plan['zone_name']} at a time, the next one 5 min after a kill\n"]
+    zp = p0 + ZONE_POOL_OFF
+    out.append(_insert_values('pool_template', [dict(entry=zp, max_limit=1,
+                                                     description=f"ZEPRARE {plan['zone']} {plan['zone_name']} rare zone (ACF-244)")]))
+    kids = [(ids(plan, i)['pool'], r['name']) for i, r in enumerate(plan['rares'])]
+    stock_guids = []
+    for j, st in enumerate(plan.get('stock_trophies', [])):
+        pid = p0 + STOCK_POOL_OFF + j
+        guids = [int(g[0]) for g in _q(f"SELECT guid FROM creature WHERE id = {st['entry']} ORDER BY guid")]
+        if not guids:
+            raise ValueError(f"stock rare {st['entry']} has no spawn")
+        other = _q(f"SELECT guid, pool_entry FROM pool_creature WHERE guid IN ({','.join(map(str, guids))}) "
+                   f"AND pool_entry NOT BETWEEN {p0} AND {p0 + 19}")
+        if other:
+            raise ValueError(f"stock rare {st['entry']} spawn already pooled elsewhere: {other}")
+        name = _q(f"SELECT entry, name FROM creature_template WHERE entry = {st['entry']}")[0][1]
+        out.append(_insert_values('pool_template', [dict(entry=pid, max_limit=1,
+                                                         description=f"ACF-244 stock rare {name} ({plan['zone_name']})")]))
+        out.append(_insert_values('pool_creature', [dict(guid=g, pool_entry=pid, chance=0,
+                                                         description=f"ACF-244 {name}") for g in guids]))
+        kids.append((pid, name))
+        stock_guids += guids
+    out.append(_insert_values('pool_pool', [dict(pool_id=pid, mother_pool=zp, chance=0,
+                                                 description=f"ACF-244 {name} in the {plan['zone_name']} rare zone")
+                                            for pid, name in kids]))
+    if stock_guids:
+        out.append(f"UPDATE `creature` SET `spawntimesecs` = {ZONE_RESPAWN} WHERE `guid` IN ({', '.join(map(str, stock_guids))});\n")
+    return ''.join(out)
+
+
+def gear_chances(entry):
+    """Drop odds of a rare's gear: ONE of green or blue per kill (same loot group, chances sum to 100).
+    Blue = 15.0-25.0 % to one decimal, fixed per creature entry (noise, but stable across rebuilds); green = the rest."""
+    import random
+    blue = random.Random(f'rare-blue:{entry}').randint(150, 250) / 10
+    return dict(green=round(100 - blue, 1), blue=blue)
+
+
+def _trophy_loot(lootid, r, I):
+    return [dict(Entry=lootid, Item=I['trophy'][sd], Reference=0, Chance=100, QuestRequired=0, LootMode=1, GroupId=0,
+                 MinCount=1, MaxCount=1, Comment=f"{r['name']} - quest starter ({sd})"[:255]) for sd in 'AH']
+
+
+def _trophy_conditions(lootid, r, I):
+    return _insert_values('conditions', [dict(
+        SourceTypeOrReferenceId=1, SourceGroup=lootid, SourceEntry=I['trophy'][sd], SourceId=0, ElseGroup=0,
+        ConditionTypeOrReference=6, ConditionTarget=0, ConditionValue1=TEAM[sd], ConditionValue2=0,
+        ConditionValue3=0, NegativeCondition=0, ErrorType=0, ErrorTextId=0, ScriptName='',
+        Comment=f"ACF-244 {r['name']}: {'Alliance' if sd == 'A' else 'Horde'} quest starter") for sd in 'AH'])
+
+
+def _trophy_items(r, I):
+    out = []
+    for sd in 'AH':
+        it = _rows('item_template', f'entry = {TROPHY_TEMPLATE}')[0]
+        it.update(entry=I['trophy'][sd], name=r['trophy']['name'], displayid=r['trophy']['display'],
+                  startquest=I['quest'][sd], ItemLevel=r['level'], RequiredLevel=0,
+                  description=r['trophy'].get('description', ''), VerifiedBuild=0,
+                  # FlagsExtra 1/2 = ITEM_FLAG2_FACTION_HORDE/ALLIANCE: the template (5877) is a
+                  # Horde starter, and loot hides an item flagged for the other faction - copied
+                  # as-is, no Alliance player ever saw an Alliance starter. Set it per side.
+                  FlagsExtra=(int(it['FlagsExtra']) & ~3) | (2 if sd == 'A' else 1))
+        out.append(_insert_set('item_template', it))
+    return ''.join(out)
+
+
+def _trophy_quests(plan, r, I):
+    """One quest per side, started by the side's trophy, ended at the side's hub."""
+    out = []
+    a = out.append
+    for sd in 'AH':
+        q, hub, qid = r['quests'][sd], plan['hubs'][sd][r['quests'][sd]['ender_key']], I['quest'][sd]
+        rw = plan['reward']
+        a(_insert_set('quest_template', dict(
+            ID=qid, QuestType=2, QuestLevel=r['level'], MinLevel=max(1, r['level'] - 5), QuestSortID=plan['zone'],
+            QuestInfoID=0, SuggestedGroupNum=0, RewardXPDifficulty=rw['xp_difficulty'], RewardMoney=rw['money'],
+            Flags=0, AllowableRaces=RACES[sd], RequiredItemId1=I['trophy'][sd], RequiredItemCount1=1,
+            RewardFactionID1=REP[sd], RewardFactionValue1=rw['rep_value'], LogTitle=q['title'],
+            LogDescription=q['objectives'], QuestDescription=q['details'], AreaDescription='',
+            QuestCompletionLog=f"Return to {hub['name']} at {hub['place']}.", ObjectiveText1='',
+            ObjectiveText2='', ObjectiveText3='', ObjectiveText4='', VerifiedBuild=0)))
+        a(_insert_values('quest_template_addon', [dict(ID=qid, MaxLevel=0, AllowableClasses=0, SourceSpellID=0,
+                                                       PrevQuestID=0, NextQuestID=0, ExclusiveGroup=0,
+                                                       SpecialFlags=0)]))
+        a(_insert_values('quest_request_items', [dict(ID=qid, EmoteOnComplete=1, EmoteOnIncomplete=1,
+                                                      CompletionText=q['request'], VerifiedBuild=0)]))
+        a(_insert_values('quest_offer_reward', [dict(ID=qid, Emote1=1, Emote2=0, Emote3=0, Emote4=0,
+                                                     EmoteDelay1=0, EmoteDelay2=0, EmoteDelay3=0, EmoteDelay4=0,
+                                                     RewardText=q['offer'], VerifiedBuild=0)]))
+        a(_insert_values('creature_questender', [dict(id=hub['npc'], quest=qid)]))
+        a(_insert_values('quest_poi', [dict(QuestID=qid, id=0, ObjectiveIndex=-1, MapID=plan['map'],
+                                            WorldMapAreaId=plan['world_map_area'], Floor=0, Priority=0, Flags=1,
+                                            VerifiedBuild=0)]))
+        a(_insert_values('quest_poi_points', [dict(QuestID=qid, Idx1=0, Idx2=0, X=round(hub['x']),
+                                                   Y=round(hub['y']), VerifiedBuild=0)]))
+
     return ''.join(out)
 
 

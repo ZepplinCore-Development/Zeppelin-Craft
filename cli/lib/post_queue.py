@@ -108,11 +108,12 @@ def rare_item(zone_name: str, key: str) -> dict:
     from lib import rare as rl
     from lib import rare_render as rr
     plan = json.loads(rl.plan_path(zone_name).read_text())
-    i = next((n for n, r in enumerate(plan['rares']) if r['key'] == key), None)
+    ent = rl.entries(plan)   # generated rares, then stock rares with a trophy quest
+    i = next((n for n, e in enumerate(ent) if e[0] == key), None)
     if i is None:
-        raise ValueError(f"no rare '{key}' in {zone_name}: {[r['key'] for r in plan['rares']]}")
+        raise ValueError(f"no rare '{key}' in {zone_name}: {[e[0] for e in ent]}")
     payload, png = rr.payload(plan, i, log=lambda s: None)
-    it = _item('rare', str(rl.ids(plan, i)['entry']), payload, png)
+    it = _item('rare', str(ent[i][2]['entry']), payload, png)
     it['plan'] = dict(zone=zone_name, key=key)
     return it
 
@@ -223,7 +224,7 @@ def _record(it: dict, mid: str):
         from lib import rare as rl
         from lib import rare_render as rr
         plan = json.loads(rl.plan_path(it['plan']['zone']).read_text())
-        i = next(n for n, r in enumerate(plan['rares']) if r['key'] == it['plan']['key'])
+        i = next(n for n, e in enumerate(rl.entries(plan)) if e[0] == it['plan']['key'])
         rr.mark_posted(it['ref'], plan, i, at=it['posted'], message_id=mid)
 
 

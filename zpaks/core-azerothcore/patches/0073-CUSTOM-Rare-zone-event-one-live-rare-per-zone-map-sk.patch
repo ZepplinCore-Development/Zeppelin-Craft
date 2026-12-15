@@ -1,0 +1,479 @@
+From 6669bdb563625f9b92a405b6fd04a72bb96c8209 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Tue, 15 Dec 2026 00:34:34 +0000
+Subject: [PATCH] CUSTOM: Rare zone event - one live rare per zone, map skull
+ (ACF-244)
+
+- ZepRares (game/Pools): pool_template "ZEPRARE <zoneId>" marks a zone pool; a kill
+  rolls a different rare, announced to the zone as a raid-boss emote
+- Pushes the zone's rare state (alive/dead/none, live x/y, name) to the built-in UI as
+  a ZEPRARE addon whisper; the world map draws a skull there, polled every 30 s
+- zeppelin_rares.cpp: zone-entry chat line, death hook, player command .zeprare
+  (login line sent on the client's first .zeprare so chat exists)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJU6ynuhUbVGaBPF1TR
+---
+ src/server/game/Pools/PoolMgr.cpp             |  11 +
+ src/server/game/Pools/ZepRares.cpp            | 209 ++++++++++++++++++
+ src/server/game/Pools/ZepRares.h              |  52 +++++
+ .../scripts/Custom/custom_script_loader.cpp   |   2 +
+ src/server/scripts/Custom/zeppelin_rares.cpp  | 105 +++++++++
+ 5 files changed, 379 insertions(+)
+ create mode 100644 src/server/game/Pools/ZepRares.cpp
+ create mode 100644 src/server/game/Pools/ZepRares.h
+ create mode 100644 src/server/scripts/Custom/zeppelin_rares.cpp
+
+diff --git a/src/server/game/Pools/PoolMgr.cpp b/src/server/game/Pools/PoolMgr.cpp
+index fca88f934..28840d735 100644
+--- a/src/server/game/Pools/PoolMgr.cpp
++++ b/src/server/game/Pools/PoolMgr.cpp
+@@ -17,11 +17,13 @@
+ 
+ #include "PoolMgr.h"
+ #include "Containers.h"
++#include <algorithm>
+ #include "Log.h"
+ #include "MapMgr.h"
+ #include "ObjectMgr.h"
+ #include "QueryResult.h"
+ #include "Transport.h"
++#include "ZepRares.h"
+ 
+ ////////////////////////////////////////////////////////////
+ // template class SpawnedPoolData
+@@ -371,6 +373,11 @@ void PoolGroup<T>::SpawnObject(SpawnedPoolData& spawns, uint32 limit, uint32 tri
+                  return object.guid == triggerFrom || (!spawns.IsSpawnedObject<T>(object.guid) && IsSpawnableOnMap(object.guid, spawns.GetMap()));
+             });
+ 
++            // ACF-244: a rare zone pool never re-rolls the rare that just died while another rare can spawn
++            if (triggerFrom && rolledObjects.size() > 1 && ZepRares::ZoneOfPool(poolId))
++                rolledObjects.erase(std::remove_if(rolledObjects.begin(), rolledObjects.end(),
++                    [triggerFrom](PoolObject const& object) { return object.guid == triggerFrom; }), rolledObjects.end());
++
+             Acore::Containers::RandomResize(rolledObjects, count);
+         }
+ 
+@@ -405,6 +412,8 @@ void PoolGroup<Creature>::Spawn1Object(SpawnedPoolData& spawns, PoolObject* obj)
+     {
+         Map* map = spawns.GetMap();
+ 
++        ZepRares::OnPoolSpawn(map, obj->guid);   // ACF-244: a zone rare is up - tell the zone (grid loaded or not)
++
+         // Spawn if necessary (loaded grids only)
+         // We use spawn coords to spawn
+         if (map->IsGridLoaded(data->posX, data->posY))
+@@ -1035,6 +1044,8 @@ void PoolMgr::LoadFromDB()
+             LOG_INFO("server.loading", " ");
+         }
+     }
++
++    ZepRares::Load();   // ACF-244 rare zone pools
+ }
+ 
+ void PoolMgr::LoadQuestPools()
+diff --git a/src/server/game/Pools/ZepRares.cpp b/src/server/game/Pools/ZepRares.cpp
+new file mode 100644
+index 000000000..32e8b9d9d
+--- /dev/null
++++ b/src/server/game/Pools/ZepRares.cpp
+@@ -0,0 +1,209 @@
++/*
++ * Zeppelin (ACF-244) - rare zone event. See ZepRares.h.
++ */
++
++#include "ZepRares.h"
++#include "Chat.h"
++#include "Creature.h"
++#include "DBCStores.h"
++#include "DatabaseEnv.h"
++#include "GameTime.h"
++#include "Log.h"
++#include "Map.h"
++#include "ObjectMgr.h"
++#include "Player.h"
++#include "PoolMgr.h"
++#include "QueryResult.h"
++#include "WorldPacket.h"
++#include "StringFormat.h"
++#include "WorldSession.h"
++
++#include <algorithm>
++#include <cstdlib>
++#include <unordered_map>
++#include <vector>
++
++namespace
++{
++    std::unordered_map<uint32, uint32> sZonePools;                              // zone pool id -> zone id
++    std::unordered_map<ObjectGuid::LowType, uint32> sRareZone;                  // rare spawn id -> zone id
++    std::unordered_map<uint32, std::vector<ObjectGuid::LowType>> sZoneRares;    // zone id -> rare spawn ids
++
++    std::string ZoneName(uint32 zoneId, Player* player)
++    {
++        AreaTableEntry const* area = sAreaTableStore.LookupEntry(zoneId);
++        if (!area)
++            return "this zone";
++        int loc = player ? player->GetSession()->GetSessionDbcLocale() : 0;
++        char const* name = area->area_name[loc];
++        return (name && *name) ? name : area->area_name[0];
++    }
++
++    std::string RareName(ObjectGuid::LowType spawnId)
++    {
++        CreatureData const* data = sObjectMgr->GetCreatureData(spawnId);
++        CreatureTemplate const* tmpl = data ? sObjectMgr->GetCreatureTemplate(data->id) : nullptr;
++        return tmpl ? tmpl->Name : "A rare";
++    }
++
++    void SendAddon(Player* player, std::string const& body)
++    {
++        WorldPacket data;
++        ChatHandler::BuildChatPacket(data, CHAT_MSG_WHISPER, LANG_ADDON, player, player, "ZEPRARE\t" + body);
++        player->SendDirectMessage(&data);
++    }
++
++    // 'A' alive, 'D' dead and waiting for the zone pool to roll the next one, 'N' none spawned.
++    char State(Map* map, ObjectGuid::LowType spawnId)
++    {
++        if (!map || !map->GetPoolData().IsSpawnedObject<Creature>(spawnId))
++            return 'N';
++        return map->GetCreatureRespawnTime(spawnId) > GameTime::GetGameTime().count() ? 'D' : 'A';
++    }
++
++    // The zone's spawned rare on `map` (0 if none) and its state.
++    ObjectGuid::LowType Live(Map* map, uint32 zoneId, char& state)
++    {
++        state = 'N';
++        auto it = sZoneRares.find(zoneId);
++        if (it == sZoneRares.end())
++            return 0;
++        for (ObjectGuid::LowType spawnId : it->second)
++        {
++            char s = State(map, spawnId);
++            if (s != 'N')
++            {
++                state = s;
++                return spawnId;
++            }
++        }
++        return 0;
++    }
++
++    // "<state> <zone> <entry> <spawnId> <x> <y> <name>": x/y = where the rare is now (world yards), so the map
++    // skull follows a wanderer; the client polls every 30 s. Spawn point when its grid is not loaded (it is not moving).
++    std::string StateBody(Map* map, char state, uint32 zoneId, ObjectGuid::LowType spawnId)
++    {
++        CreatureData const* data = spawnId ? sObjectMgr->GetCreatureData(spawnId) : nullptr;
++        if (!data)
++            return Acore::StringFormat("{} {} 0 0 0 0", state, zoneId);
++        float x = data->posX, y = data->posY;
++        if (map)
++        {
++            auto range = map->GetCreatureBySpawnIdStore().equal_range(spawnId);
++            for (auto it = range.first; it != range.second; ++it)
++                if (it->second->IsInWorld())
++                {
++                    x = it->second->GetPositionX();
++                    y = it->second->GetPositionY();
++                    break;
++                }
++        }
++        return Acore::StringFormat("{} {} {} {} {:.0f} {:.0f} {}", state, zoneId, data->id, spawnId, x, y, RareName(spawnId));
++    }
++
++    void PushToZone(Map* map, uint32 zoneId, std::string const& body)
++    {
++        map->DoForAllPlayers([&](Player* player)
++        {
++            if (player->GetZoneId() == zoneId)
++                SendAddon(player, body);
++        });
++    }
++}
++
++void ZepRares::Load()
++{
++    sZonePools.clear();
++    sRareZone.clear();
++    sZoneRares.clear();
++
++    if (QueryResult result = WorldDatabase.Query("SELECT entry, description FROM pool_template WHERE description LIKE 'ZEPRARE %'"))
++    {
++        do
++        {
++            Field* fields = result->Fetch();
++            uint32 zone = uint32(std::strtoul(fields[1].Get<std::string>().c_str() + 8, nullptr, 10));
++            if (zone)
++                sZonePools[fields[0].Get<uint32>()] = zone;
++        } while (result->NextRow());
++    }
++
++    if (QueryResult result = WorldDatabase.Query("SELECT pc.guid, pp.mother_pool FROM pool_creature pc "
++                                                 "JOIN pool_pool pp ON pp.pool_id = pc.pool_entry"))
++    {
++        do
++        {
++            Field* fields = result->Fetch();
++            auto it = sZonePools.find(fields[1].Get<uint32>());
++            if (it == sZonePools.end())
++                continue;
++            ObjectGuid::LowType spawnId = fields[0].Get<uint32>();
++            sRareZone[spawnId] = it->second;
++            sZoneRares[it->second].push_back(spawnId);
++        } while (result->NextRow());
++    }
++
++    LOG_INFO("server.loading", ">> Loaded {} rare zone pools with {} rare spawns (ACF-244)", sZonePools.size(), sRareZone.size());
++}
++
++uint32 ZepRares::ZoneOfPool(uint32 poolId)
++{
++    auto it = sZonePools.find(poolId);
++    return it == sZonePools.end() ? 0 : it->second;
++}
++
++void ZepRares::OnPoolSpawn(Map* map, ObjectGuid::LowType spawnId)
++{
++    auto it = sRareZone.find(spawnId);
++    if (!map || it == sRareZone.end())
++        return;
++    uint32 zoneId = it->second;
++    std::string name = RareName(spawnId);
++    std::string body = StateBody(map, 'A', zoneId, spawnId);
++    map->DoForAllPlayers([&](Player* player)
++    {
++        if (player->GetZoneId() != zoneId)
++            return;
++        // raid-boss emote: centre of the screen and the chat frame, "%s" = the rare's name
++        WorldPacket data;
++        ChatHandler::BuildChatPacket(data, CHAT_MSG_RAID_BOSS_EMOTE, LANG_UNIVERSAL, ObjectGuid::Empty, player->GetGUID(),
++            Acore::StringFormat("%s has been sighted in {}! It is marked on your map with a skull.", ZoneName(zoneId, player)),
++            0, name);
++        player->SendDirectMessage(&data);
++        SendAddon(player, body);
++    });
++}
++
++void ZepRares::OnDeath(Creature* creature)
++{
++    if (!creature || !creature->GetSpawnId())
++        return;
++    auto it = sRareZone.find(creature->GetSpawnId());
++    if (it == sRareZone.end())
++        return;
++    PushToZone(creature->GetMap(), it->second, StateBody(creature->GetMap(), 'D', it->second, creature->GetSpawnId()));
++}
++
++void ZepRares::OnEnterZone(Player* player, uint32 zoneId)
++{
++    if (!player || !sZoneRares.count(zoneId))
++        return;
++    char state;
++    ObjectGuid::LowType spawnId = Live(player->GetMap(), zoneId, state);
++    if (state == 'A')
++        ChatHandler(player->GetSession()).PSendSysMessage(
++            "|cffff8000Rare hunt:|r {} is active in {}. It is marked on your map with a skull.",
++            RareName(spawnId), ZoneName(zoneId, player));
++    SendAddon(player, StateBody(player->GetMap(), state, zoneId, spawnId));
++}
++
++void ZepRares::SendState(Player* player)
++{
++    if (!player)
++        return;
++    uint32 zoneId = player->GetZoneId();
++    char state = 'N';
++    ObjectGuid::LowType spawnId = sZoneRares.count(zoneId) ? Live(player->GetMap(), zoneId, state) : 0;
++    SendAddon(player, StateBody(player->GetMap(), state, zoneId, spawnId));
++}
+diff --git a/src/server/game/Pools/ZepRares.h b/src/server/game/Pools/ZepRares.h
+new file mode 100644
+index 000000000..ec01a3014
+--- /dev/null
++++ b/src/server/game/Pools/ZepRares.h
+@@ -0,0 +1,52 @@
++/*
++ * Zeppelin (ACF-244) - rare zone event: one rare alive per zone.
++ *
++ * A pool_template whose description starts "ZEPRARE <zoneId>" is a ZONE POOL (max_limit 1). Its
++ * pool_pool children are one pool per rare: a generated rare's camp pool, or a single-spawn pool
++ * for a stock rare. When the live rare dies, its respawn timer (spawntimesecs, 300 s) runs out,
++ * the zone pool re-rolls and a DIFFERENT rare spawns (PoolGroup::SpawnObject skips the one that
++ * just died while another can spawn).
++ *
++ * Players see it as:
++ *   - a raid-boss style emote to everyone in the zone when a rare spawns;
++ *   - a chat line on entering the zone naming the live rare;
++ *   - a skull on the world map where the rare is now: the server pushes the state to the built-in UI
++ *     (Interface/FrameXML/ZepRares.lua) as an addon whisper, prefix ZEPRARE:
++ *         "ZEPRARE\t<A|D|N> <zoneId> <entry> <spawnId> <x> <y> <name>"   A alive, D dead (next one soon), N none
++ *     x/y = the rare's current world position. The UI asks for it on world entry and every 30 s while in
++ *     a rare zone (so the skull follows a wanderer) with the player command ".zeprare" over AzerothCore's
++ *     addon command channel.
++ */
++
++#ifndef ZEP_RARES_H
++#define ZEP_RARES_H
++
++#include "Define.h"
++#include "ObjectGuid.h"
++
++class Creature;
++class Map;
++class Player;
++
++namespace ZepRares
++{
++    // (Re)load the zone pools and their rare spawns; called at the end of PoolMgr::LoadFromDB.
++    void Load();
++
++    // Zone id of a ZEPRARE zone pool, else 0.
++    uint32 ZoneOfPool(uint32 poolId);
++
++    // A rare spawn was just placed by its pool: announce it to the zone, push the map state.
++    void OnPoolSpawn(Map* map, ObjectGuid::LowType spawnId);
++
++    // A creature died: a zone rare pushes the "dead" state to the zone.
++    void OnDeath(Creature* creature);
++
++    // Player entered a zone: chat line for the live rare, map state push.
++    void OnEnterZone(Player* player, uint32 zoneId);
++
++    // Map state push for the player's current zone (".zeprare").
++    void SendState(Player* player);
++}
++
++#endif
+diff --git a/src/server/scripts/Custom/custom_script_loader.cpp b/src/server/scripts/Custom/custom_script_loader.cpp
+index b7b61e254..565deb1f5 100644
+--- a/src/server/scripts/Custom/custom_script_loader.cpp
++++ b/src/server/scripts/Custom/custom_script_loader.cpp
+@@ -19,6 +19,7 @@
+ // void MyExampleScript()
+ void AddSC_zeppelin_goblin_start();
+ void AddSC_zeppelin_goblin_creatures();
++void AddSC_zeppelin_rares();
+ 
+ // The name of this function should match:
+ // void Add${NameOfDirectory}Scripts()
+@@ -27,4 +28,5 @@ void AddCustomScripts()
+     // MyExampleScript()
+     AddSC_zeppelin_goblin_start();
+     AddSC_zeppelin_goblin_creatures();
++    AddSC_zeppelin_rares();
+ }
+diff --git a/src/server/scripts/Custom/zeppelin_rares.cpp b/src/server/scripts/Custom/zeppelin_rares.cpp
+new file mode 100644
+index 000000000..091569de2
+--- /dev/null
++++ b/src/server/scripts/Custom/zeppelin_rares.cpp
+@@ -0,0 +1,105 @@
++/*
++ * Zeppelin (ACF-244) - rare zone event: the player-facing hooks. The logic lives in
++ * src/server/game/Pools/ZepRares.cpp (it is called from the pool system too).
++ *
++ *   - entering a zone with a rare zone pool: chat line for the live rare + map state push
++ *   - a zone rare dies: "dead" map state pushed to the zone (the next rare spawns 5 min later)
++ *   - ".zeprare": the built-in map UI asks for its zone's state (AzerothCore addon command channel). The UI asks
++ *     on PLAYER_ENTERING_WORLD, so the first ask after a login also prints the zone line: the one sent from the
++ *     login's own zone update arrives before the client has a chat frame and is lost.
++ */
++
++#include "Chat.h"
++#include "CommandScript.h"
++#include "Creature.h"
++#include "Player.h"
++#include "PlayerScript.h"
++#include "UnitScript.h"
++#include "ZepRares.h"
++
++#include <unordered_map>
++#include <unordered_set>
++
++using namespace Acore::ChatCommands;
++
++namespace
++{
++    // last zone each player was told about: a teleport inside the zone must not repeat the line
++    std::unordered_map<ObjectGuid, uint32> sToldZone;
++    // logged in, zone line not shown yet (the UI's first ".zeprare" shows it)
++    std::unordered_set<ObjectGuid> sLoginPending;
++}
++
++class player_zep_rares : public PlayerScript
++{
++public:
++    player_zep_rares() : PlayerScript("player_zep_rares", { PLAYERHOOK_ON_UPDATE_ZONE, PLAYERHOOK_ON_LOGIN, PLAYERHOOK_ON_LOGOUT }) { }
++
++    void OnPlayerUpdateZone(Player* player, uint32 newZone, uint32 /*newArea*/) override
++    {
++        uint32& told = sToldZone[player->GetGUID()];
++        if (told == newZone)
++        {
++            ZepRares::SendState(player);
++            return;
++        }
++        told = newZone;
++        ZepRares::OnEnterZone(player, newZone);
++    }
++
++    void OnPlayerLogin(Player* player) override
++    {
++        sLoginPending.insert(player->GetGUID());
++    }
++
++    void OnPlayerLogout(Player* player) override
++    {
++        sToldZone.erase(player->GetGUID());
++        sLoginPending.erase(player->GetGUID());
++    }
++};
++
++class unit_zep_rares : public UnitScript
++{
++public:
++    unit_zep_rares() : UnitScript("unit_zep_rares", true, { UNITHOOK_ON_UNIT_DEATH }) { }
++
++    void OnUnitDeath(Unit* unit, Unit* /*killer*/) override
++    {
++        if (Creature* creature = unit->ToCreature())
++            ZepRares::OnDeath(creature);
++    }
++};
++
++class command_zep_rares : public CommandScript
++{
++public:
++    command_zep_rares() : CommandScript("command_zep_rares") { }
++
++    ChatCommandTable GetCommands() const override
++    {
++        static ChatCommandTable commands =
++        {
++            { "zeprare", HandleZepRare, SEC_PLAYER, Console::No }
++        };
++        return commands;
++    }
++
++    // Silent: the answer is the ZEPRARE addon whisper, read by Interface/FrameXML/ZepRares.lua.
++    static bool HandleZepRare(ChatHandler* handler)
++    {
++        Player* player = handler->GetPlayer();
++        if (player && sLoginPending.erase(player->GetGUID()))
++            ZepRares::OnEnterZone(player, player->GetZoneId());
++        else
++            ZepRares::SendState(player);
++        return true;
++    }
++};
++
++void AddSC_zeppelin_rares()
++{
++    new player_zep_rares();
++    new unit_zep_rares();
++    new command_zep_rares();
++}
+-- 
+2.34.1
+

@@ -132,7 +132,8 @@ def wait_offline(char, secs=120):
 
 def setup_char(plan, i, side, char, acct, log=print):
     """Fresh level-LEVEL warrior of the side at the rare's first spot (camp spot 0 / patrol start)."""
-    r = plan['rares'][i]
+    from lib import rare as rl
+    r = rl.entries(plan)[i][1]
     p = (r.get('points') or r.get('path'))[0]
     if not wait_offline(char):
         raise RuntimeError(f'{char} still online after 120 s - cannot rebuild it')
@@ -266,7 +267,7 @@ def relocate(char, x, y, z, map_id, log=print):
 def run(plan, i, side, char, log=print, minutes=30):
     from lib import rare as rl
     tq = _tq()
-    r, I = plan['rares'][i], rl.ids(plan, i)
+    _, r, I = rl.entries(plan)[i]
     entry, qid = I['entry'], I['quest'][side]
     mine, theirs = I['trophy'][side], I['trophy']['H' if side == 'A' else 'A']
     ok_all = True
@@ -393,9 +394,9 @@ def run(plan, i, side, char, log=print, minutes=30):
     have = {it['entry']: it for it in tq.call('interact.inventory').get('items', [])}
     step(mine in have, f'starter {mine} for side {side} looted')
     step(theirs not in have, f'other side starter {theirs} NOT looted')
-    for kind in ('green', 'blue'):
+    for kind in [k for k in ('green', 'blue') if k in I]:   # stock rares keep their own loot (trophy only)
         e = I[kind]
-        tq.log(True, f'{kind} {e} {r[kind]["name"]}', 'dropped' if e in have else 'not this kill (chance drop)')
+        tq.log(True, f'{kind} {e} {r[kind].get("name", "(own stock item)")}', 'dropped' if e in have else 'not this kill (chance drop)')
 
     # 4. accept from the item
     if mine in have:

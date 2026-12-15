@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import os
 import subprocess
 from pathlib import Path
@@ -34,10 +35,11 @@ def _json(rel):
 
 def _display(did):
     r = _q(f"SELECT d.id, m.model_path, d.texture_variation_1, d.texture_variation_2, d.texture_variation_3, "
-           f"d.creature_model_scale, d.model_id FROM creaturedisplayinfo d JOIN creaturemodeldata m ON m.id = d.model_id "
+           f"d.creature_model_scale, d.model_id, d.extended_display_info_id FROM creaturedisplayinfo d JOIN creaturemodeldata m ON m.id = d.model_id "
            f"WHERE d.id = {did}", dbc=True)[0]
     return dict(id=int(r[0]), model=r[1].replace('\\\\', '/').replace('\\', '/').lower().replace('.mdx', '.m2'),
-                skins=[(x or '').lower() for x in r[2:5]], scale=float(r[5]), model_id=int(r[6]))
+                skins=[(x or '').lower() for x in r[2:5]], scale=float(r[5]), model_id=int(r[6]),
+                extra=int(r[7] or 0))
 
 
 def _stock_pane(did):
@@ -108,6 +110,12 @@ def pane_url(display_id, object_scale=1.0, entry=None):
     model = d['model']
     p = _model_pane(model)
     stock = _stock_pane(display_id)
+    # A character-model display (player-race body, CreatureDisplayInfoExtra) gets its whole look from its
+    # bake + hair/beard geosets + armor items: only its own per-display pane carries those (tex/mesh/items).
+    # The model pane is a sample of some other display - drawn without a bake it renders black (Harb 14426).
+    char = bool(d.get('extra')) and stock is not None and stock.get('tex')
+    if char:
+        p = stock
     if p is None:
         if not stock or stock['model'] != model:
             raise LookupError(f"display {display_id}: no viewer pane for {model} - run `zep model viewer`")
@@ -132,9 +140,15 @@ def pane_url(display_id, object_scale=1.0, entry=None):
     if p.get('mesh'):
         prm['mesh'] = ','.join(map(str, p['mesh']))
         prm['g0all'] = '1'
+    if char:
+        prm['tex'] = ','.join(f'{k}:{v}' for k, v in sorted(p['tex'].items(), key=lambda kv: int(kv[0])))
+        if p.get('scalp'):
+            prm['scalp'] = '1'
     if entry:
         items, eq_ovr = equip_items(entry)   # the creature's own weapons, never the sample display's
         ovr.update(eq_ovr)
+        if char:   # worn armor comes from the display's extra (helm, shoulders...); weapons from the creature
+            items = [it for it in (p.get('items') or []) if it.get('a') not in (1, 2)] + list(items or [])
     else:
         items = (stock or {}).get('items') if stock and stock.get('model') == model else p.get('items')
     if items:
@@ -177,7 +191,9 @@ def crop_to_model(png, pad=24):
 
 
 def plan_hash(plan, i):
-    return hashlib.md5(json.dumps(plan['rares'][i], sort_keys=True).encode()).hexdigest()[:12]
+    """Hash of the rare's plan row (generated rares, then stock rares with a trophy: rl.entries order)."""
+    rows = plan['rares'] + [st for st in plan.get('stock_trophies', []) if st.get('trophy')]
+    return hashlib.md5(json.dumps(rows[i], sort_keys=True).encode()).hexdigest()[:12]
 
 
 # --------------------------------------------------------------------------- card + Discord
@@ -209,6 +225,11 @@ RESIST = (('holy_res', 'Holy'), ('fire_res', 'Fire'), ('nature_res', 'Nature'), 
 TT_BG, TT_EDGE, TT_YELLOW, TT_GREEN = (9, 10, 26), (150, 150, 160), (255, 209, 0), (30, 255, 0)
 
 
+# One type scale for the whole card (pt, x quest_render.SCALE): title, headings/tooltip names, body, small notes.
+TYPE = dict(title=26, head=19, body=16, small=16)   # body and notes share 16, the smallest text (owner, 2026-12-14)
+LINE = dict(head=32, body=23, small=23)   # line advance per size
+
+
 def item_tooltip(entry, width=None):
     """The item's in-game tooltip (3.3.5 layout) drawn from item_template, at quest_render.SCALE."""
     from PIL import Image, ImageDraw, ImageFont
@@ -220,7 +241,7 @@ def item_tooltip(entry, width=None):
     r = _q(f"SELECT 1 AS zep_row, {', '.join('`%s`' % c for c in cols)} FROM item_template WHERE entry = {int(entry)}")[0]
     r = dict(zip(cols, (list(r[1:]) + [''] * len(cols))[:len(cols)]))
     n = lambda k: int(float(r[k])) if r[k] not in ('', 'NULL', None) else 0  # noqa: E731  (hand-written items leave resist NULL)
-    big, f = ImageFont.truetype(str(qr.FONT), 14 * S), ImageFont.truetype(str(qr.FONT), 12 * S)
+    big, f = (ImageFont.truetype(str(qr.FONT), TYPE[k] * S) for k in ('head', 'body'))
     qcol = QUALITY.get(n('Quality'), qr.TEXT)
     lines = [((r['name'], qcol), None, big)]
     if width:   # a fixed-width box wraps a long name onto more lines, as the game does
@@ -318,7 +339,7 @@ def zone_map(plan, i, width):
     from PIL import Image, ImageDraw, ImageFont
     from lib import quest_render as qr
     from lib import rare as rl
-    r, I = plan['rares'][i], rl.ids(plan, i)
+    _, r, I = rl.entries(plan)[i]
     m = qr.map_data(I['quest']['H'], {'QuestSortID': plan['zone']})
     if not m:
         return None
@@ -365,41 +386,49 @@ def zone_map(plan, i, width):
     out = Image.new('RGB', (width, H), qr.PANEL)
     out.paste(img.convert('RGB'), (0, 0))
     d = ImageDraw.Draw(out)
-    fh, fb, fs = (ImageFont.truetype(str(qr.FONT), n * S) for n in (15, 11, 9))
+    fh, fb, fs = (ImageFont.truetype(str(qr.FONT), TYPE[k] * S) for k in ('head', 'body', 'small'))
     x0, y = W + 16 * S, 14 * S
     d.text((x0, y), 'Where to find it', font=fh, fill=qr.GOLD)
-    y += 28 * S
+    y += LINE['head'] * S
     d.ellipse([x0, y + 3 * S, x0 + 14 * S, y + 17 * S], fill=(20, 10, 0), outline=RARE_MARK, width=2 * S)
-    lines = (['Patrols the yellow route,', 'end to end and back'] if r.get('path')
-             else [f"Spawns at one of {len(spots)} spots", '(one at a time)'])
+    lines = (['Patrols the yellow route'] if r.get('path')
+             else [f"Spawns at one of {len(spots)} spots", '(one at a time)'] if len(spots) > 1
+             else ['Spawns at this spot'])
     for n, line in enumerate(lines):
         d.text((x0 + 22 * S, y), line, font=fb if n == 0 else fs, fill=qr.TEXT if n == 0 else qr.GREY)
-        y += (18 if n == 0 else 16) * S
+        y += (LINE['body'] if n == 0 else LINE['small']) * S
     y += 14 * S
     d.text((x0, y), 'Turn in the trophy', font=fh, fill=qr.GOLD)
-    y += 28 * S
+    y += LINE['head'] * S
     for sd, col, h in hubs:
         d.ellipse([x0, y + 2 * S, x0 + 16 * S, y + 18 * S], fill=(10, 10, 10), outline=col, width=2 * S)
         d.text((x0 + 8 * S, y + 10 * S), '?', font=fs, fill=qr.GOLD, anchor='mm')
         d.text((x0 + 24 * S, y), 'Alliance' if sd == 'A' else 'Horde', font=fb, fill=col)
-        y += 18 * S
-        for line in qr._wrap(d, h['name'], fb, LW - 26 * S):
+        y += LINE['body'] * S
+        for line in qr._wrap(d, h['name'], fb, LW - 40 * S):
             d.text((x0 + 24 * S, y), line, font=fb, fill=qr.TEXT)
-            y += 18 * S
-        place = h['place']
-        for line in qr._wrap(d, place, fs, LW - 26 * S):
-            d.text((x0 + 24 * S, y), line, font=fs, fill=qr.GREY)
-            y += 15 * S
+            y += LINE['body'] * S
         y += 10 * S
     return out
 
 
+def _route_note(r):
+    """Movement line under the respawn line: patrol spread from the real route (Heartrazor's stock path
+    spans ~100 yd: 'long patrol' was wrong), else camps / nothing for a fixed spot."""
+    if r.get('path'):
+        pts = r['path']   # spread, not walked length: a short path walked back and forth is still short
+        yd = max(math.dist(a[:2], b[:2]) for a in pts for b in pts)
+        return 'Roams a long patrol' if yd >= 500 else 'Patrols a short route'
+    return 'Turns up at one of several camps' if len(r.get('points') or []) > 1 else ''
+
+
 def card(plan, i, log=print):
-    """Discord card for rare i of a zone plan: model render + drops (top), both sides' quest logs (bottom)."""
+    """Discord card for rare i of a zone plan: model render + drops, item tooltips, zone map (ends at the map;
+    the quest logs were dropped 2026-12-14 - the trophy line and map's turn-in NPCs say enough)."""
     from PIL import Image, ImageDraw, ImageFont
     from lib import quest_render as qr
     from lib import rare as rl
-    r, I = plan['rares'][i], rl.ids(plan, i)
+    _, r, I = rl.entries(plan)[i]
     S = qr.SCALE
     CARDS.mkdir(parents=True, exist_ok=True)
     shot = CARDS / f"{I['entry']}_model.png"
@@ -417,37 +446,30 @@ def card(plan, i, log=print):
     m = model.resize((top_h - 16 * S, top_h - 16 * S), Image.LANCZOS)
     img.paste(m, (8 * S, 8 * S))
     x, y = top_h + 8 * S, 16 * S
-    d.text((x, y), r['name'], font=font(22), fill=qr.GOLD)
-    y += 32 * S
+    d.text((x, y), r['name'], font=font(TYPE['title']), fill=qr.GOLD)
+    y += 38 * S
     for line in (f"Level {r['level']} Rare  -  {plan['zone_name']}", r.get('area', ''),
-                 f"Respawns about every {_hours(r['respawn'])}" + ('  -  roams a long patrol' if r['shape'] == 'roaming'
-                                                                   else '  -  turns up at one of several camps')):
+
+                 _route_note(r)):
         if line:
-            d.text((x, y), line, font=font(11), fill=qr.TEXT if y < 60 * S else qr.GREY)
-            y += 18 * S
+            d.text((x, y), line, font=font(TYPE['body']), fill=qr.TEXT if y < 60 * S else qr.GREY)
+            y += LINE['body'] * S
     y += 10 * S
-    d.text((x, y), 'Drops', font=font(15), fill=qr.GOLD)
-    y += 24 * S
+    d.text((x, y), 'Drops', font=font(TYPE['head']), fill=qr.GOLD)
+    y += LINE['head'] * S
     rows = _q("SELECT it.entry, it.name, it.Quality, clt.Chance, it.displayid, it.startquest FROM creature_loot_template clt "
-              f"JOIN item_template it ON it.entry = clt.Item WHERE clt.Entry = {I['entry']} AND clt.Reference = 0 "
+              f"JOIN item_template it ON it.entry = clt.Item WHERE clt.Entry = {I.get('lootid', I['entry'])} AND clt.Reference = 0 "
               f"AND clt.Item IN ({I['trophy']['A']}, {I['green']}, {I['blue']}) ORDER BY it.Quality DESC")
     for row in rows:
         icon = _q(f"SELECT id, icon_1 FROM itemdisplayinfo WHERE id = {row[4]}", dbc=True)
-        ic = qr._icon(icon[0][1] if icon and len(icon[0]) > 1 else None).resize((34 * S, 34 * S))
+        ic = qr._icon(icon[0][1] if icon and len(icon[0]) > 1 else None).resize((42 * S, 42 * S))
         img.paste(ic, (x, y))
-        d.rectangle([x, y, x + 34 * S - 1, y + 34 * S - 1], outline=QUALITY.get(int(row[2]), qr.TEXT), width=S)
-        d.text((x + 42 * S, y + 2 * S), row[1], font=font(12), fill=QUALITY.get(int(row[2]), qr.TEXT))
+        d.rectangle([x, y, x + 42 * S - 1, y + 42 * S - 1], outline=QUALITY.get(int(row[2]), qr.TEXT), width=S)
+        d.text((x + 50 * S, y), row[1], font=font(TYPE['body']), fill=QUALITY.get(int(row[2]), qr.TEXT))
         note = 'Starts a quest (one for each side)' if int(row[5]) else f"{float(row[3]):g}% chance"
-        d.text((x + 42 * S, y + 19 * S), note, font=font(9), fill=qr.GREY)
-        y += 42 * S
+        d.text((x + 50 * S, y + 23 * S), note, font=font(TYPE['small']), fill=qr.GREY)
+        y += 50 * S
 
-    panels = []
-    for sd in 'AH':
-        data = qr.quest_data(I['quest'][sd])
-        data['map'] = None
-        p = CARDS / f"{I['quest'][sd]}_panel.png"
-        qr.draw_quest(data, p)
-        panels.append(Image.open(p).convert('RGB'))
     tw = (W - 4 * 12 * S) // 3
     tips = [item_tooltip(e, width=tw) for e in (I['blue'], I['green'], I['trophy']['A'])]
     th = max(tp.height for tp in tips)
@@ -460,26 +482,27 @@ def card(plan, i, log=print):
         nb.paste(band, (0, 0))
         nb.paste(zm, (0, band.height))
         band = nb
-    ph = max(p.height for p in panels)
-    out = Image.new('RGB', (W, top_h + band.height + 12 * S + ph), qr.BOX)
+    out = Image.new('RGB', (W, top_h + band.height), qr.BOX)
     out.paste(img, (0, 0))
     out.paste(band, (0, top_h))
-    out.paste(panels[0], (0, top_h + band.height + 12 * S))
-    out.paste(panels[1], (W - panels[1].width, top_h + band.height + 12 * S))
     f = CARDS / f"{I['entry']}_{r['key']}.png"
     out.save(f)
-    for p in [shot] + [CARDS / f"{I['quest'][sd]}_panel.png" for sd in 'AH']:
-        p.unlink(missing_ok=True)
+    shot.unlink(missing_ok=True)
     man = json.loads(MANIFEST.read_text()) if MANIFEST.exists() else {}
     man.setdefault(str(I['entry']), {}).update(file=str(f), hash=plan_hash(plan, i), model=info)
     MANIFEST.write_text(json.dumps(man, indent=1))
     return f
 
 
+def _item_name(entry):
+    """item_template name (a stock rare's own unique item has no name in the plan)."""
+    return _q(f"SELECT entry, name FROM item_template WHERE entry = {int(entry)}")[0][1]
+
+
 def payload(plan, i, log=print):
     """(Discord message, card PNG) for rare i; re-renders a card whose plan changed."""
     from lib import rare as rl
-    r, I = plan['rares'][i], rl.ids(plan, i)
+    _, r, I = rl.entries(plan)[i]
     man = json.loads(MANIFEST.read_text()) if MANIFEST.exists() else {}
     ent = man.get(str(I['entry']), {})
     if ent.get('hash') != plan_hash(plan, i) or not Path(ent.get('file', '')).exists():
@@ -488,13 +511,15 @@ def payload(plan, i, log=print):
     png = Path(ent['file'])
     hubs = plan['hubs']
     qa, qh = r['quests']['A'], r['quests']['H']
+    stock = I['entry'] in {st['entry'] for st in plan.get('stock_trophies', [])}
     embed = {'title': r['name'], 'color': 0x0070DD, 'image': {'url': f'attachment://{png.name}'},
              'description': (f"Level {r['level']} rare - {r.get('area', '')}\n"
-                             f"Drops **{r['blue']['name']}** (rare), **{r['green']['name']}** and **{r['trophy']['name']}**, "
-                             f"which starts *{qh['title']}* (Horde: {hubs['H'][qh['ender_key']]['name']}, "
-                             f"Alliance: {hubs['A'][qa['ender_key']]['name']})."),
+                             f"{'Now drops' if stock else 'Drops'} **{r['trophy']['name']}**, which starts a trophy quest "
+                             f"(Alliance: {hubs['A'][qa['ender_key']]['name']}, Horde: {hubs['H'][qh['ender_key']]['name']}), "
+                             f"plus either **{_item_name(I['green'])}** or, more rarely, **{_item_name(I['blue'])}**."),
              'footer': {'text': f"Rare {I['entry']}"}}
-    return {'content': f"**New rare in {plan['zone_name']}**", 'embeds': [embed]}, png
+    head = 'Updated rare' if stock else 'New rare'   # stock rare given the standard recipe vs a generated one
+    return {'content': f"**{head} in {plan['zone_name']}**", 'embeds': [embed]}, png
 
 
 def mark_posted(entry, plan, i, at=None, message_id=None):
@@ -509,10 +534,10 @@ def post(plan, i, dry_run=False, channel=None, log=print):
     import requests
     from lib import quest_render as qr
     from lib import rare as rl
-    I = rl.ids(plan, i)
+    _, _, I = rl.entries(plan)[i]
     payload_, png = payload(plan, i, log=log)
     payload_ = dict(payload_)
-    r = plan['rares'][i]
+    r = rl.entries(plan)[i][1]
     if dry_run:
         log(f"{I['entry']}: would post {payload_['content']} / {r['name']} + {png}")
         return False

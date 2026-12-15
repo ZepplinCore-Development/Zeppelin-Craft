@@ -391,7 +391,10 @@ def map_data(qid: int, q: dict) -> dict | None:
     pts = {}
     for r in _q(f"SELECT Idx1, X, Y FROM quest_poi_points WHERE QuestID = {int(qid)} ORDER BY Idx1, Idx2"):
         pts.setdefault(int(r[0]), []).append((float(r[1]), float(r[2])))
-    wma = int(poi[0]['WorldMapAreaId']) if poi else 0
+    # the objective's map, not the turn-in's: a hunt in another zone (Steelsnap 1131: turn-in Mulgore,
+    # objective Thousand Needles) drew the turn-in map and never showed the area
+    obj = [r for r in poi if int(r['ObjectiveIndex']) >= 0]
+    wma = int((obj or poi)[0]['WorldMapAreaId']) if poi else 0
     if not wma and int(q['QuestSortID']) > 0:
         r = _dbc(f"SELECT id FROM worldmaparea WHERE area_id = {int(q['QuestSortID'])}")
         wma = int(r[0]['id']) if r else 0
@@ -410,7 +413,8 @@ def map_data(qid: int, q: dict) -> dict | None:
                     f"WHERE map_area_id = {wma}")
     return dict(dir=a['area_name'], left=float(a['loc_left']), right=float(a['loc_right']),
                 top=float(a['loc_top']), bottom=float(a['loc_bottom']), overlays=overlays,
-                polys=[(int(r['ObjectiveIndex']), pts.get(int(r['id']), [])) for r in poi], spots=spots)
+                polys=[(int(r['ObjectiveIndex']), pts.get(int(r['id']), [])) for r in poi
+                       if int(r['WorldMapAreaId']) == wma], spots=spots)
 
 
 def draw_map(m: dict):
@@ -458,6 +462,7 @@ def draw_map(m: dict):
     if turnin:                          # the POI turn-in point is where the client draws the ?
         marks = [mk for mk in marks if mk[0] != '?'] + [('?', *turnin[0])]
     r = 13
+    marks = [mk for mk in marks if 0 <= mk[1] <= MAP_W and 0 <= mk[2] <= MAP_H]   # giver/ender in another zone
     for k, x, y in sorted(marks, key=lambda t: t[0] == '?'):
         if k == '!' and any(abs(x - mx) < 2 * r and abs(y - my) < 2 * r for kk, mx, my in marks if kk == '?'):
             x -= 2 * r + 4              # giver and ender side by side, not on top of each other
