@@ -16,5 +16,14 @@
    "caption": "Several trackers on at once, each with its own minimap icon"
   }
  ],
- "issue": "ACI-520"
+ "issue": "ACI-520",
+ "card": {
+  "blurb": "Track as many things as you like at once, each with its own minimap icon.",
+  "points": [
+   "Tick several trackers; the menu stays open.",
+   "Find Herbs and Find Minerals run together.",
+   "Rare Creatures: a skull marks nearby rares, for every class.",
+   "Hunter tracks still replace each other."
+  ]
+ }
 }
