@@ -1,0 +1,20 @@
+{
+ "key": "minimap_tracking",
+ "kicker": "New feature",
+ "title": "Minimap Tracking, Upgraded",
+ "meta": "Multi-select tracking, rare skulls, new icons",
+ "blurb": "Track as many things as you like at once, each with its own minimap icon.",
+ "points": [
+  "Tick several trackers in the menu; it stays open while you pick.",
+  "Find Herbs and Find Minerals run together. The combined spell is gone; if you had it, you now know both.",
+  "New for every class: Rare Creatures marks nearby rares with a skull.",
+  "Hunter tracks still replace each other."
+ ],
+ "shots": [
+  {
+   "file": "/workspace/project/Zeppelin-Tools/f219-runs/acf075-tracking/card/menu_and_minimap.png",
+   "caption": "Several trackers on at once, each with its own minimap icon"
+  }
+ ],
+ "issue": "ACI-520"
+}
