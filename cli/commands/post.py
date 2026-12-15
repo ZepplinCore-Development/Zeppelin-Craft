@@ -28,6 +28,7 @@ def post():
       zep world post add quest 244100 244101
       zep world post add rare "Thousand Needles" grakhoof kreeshala sunpelt
       zep world post add showcase explorers_league_camp      (video; zep world showcase)
+      zep world post add announce rare_hunts                 (feature card + text; zep world announce)
       zep world post list
       zep world post move rare-9440002 1
       zep world post drop quest-244100
@@ -37,16 +38,16 @@ def post():
 
 
 @post.command('add')
-@click.argument('kind', type=click.Choice(['quest', 'rare', 'showcase']))
+@click.argument('kind', type=click.Choice(['quest', 'rare', 'showcase', 'announce']))
 @click.argument('refs', nargs=-1, required=True)
 @click.option('--refresh', is_flag=True, help='re-render an item already queued, keeping its day')
 def post_add(kind, refs, refresh):
-    """Queue quests (IDS), rares (ZONE_NAME KEY...) or showcases (KEY...) in the order given."""
+    """Queue quests (IDS), rares (ZONE_NAME KEY...), showcases or announcements (KEY...) in the order given."""
     if kind == 'quest':
         items = [pq.quest_item(int(r)) for r in refs]
-    elif kind == 'showcase':
+    elif kind in ('showcase', 'announce'):
         try:
-            items = [pq.showcase_item(r) for r in refs]
+            items = [(pq.showcase_item if kind == 'showcase' else pq.announce_item)(r) for r in refs]
         except ValueError as e:
             raise click.ClickException(str(e))
     else:

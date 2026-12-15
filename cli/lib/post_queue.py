@@ -118,6 +118,13 @@ def rare_item(zone_name: str, key: str) -> dict:
     return it
 
 
+def announce_item(key: str) -> dict:
+    """Feature announcement: the whole text in the message content (searchable), the card as the embed image."""
+    from lib import announce as an
+    payload, png = an.payload(key)
+    return _item('announce', key, payload, png)
+
+
 def showcase_item(key: str) -> dict:
     """Card PNG as the embed image; the WebM as `files` = a second message right under it (WoWChat and post_now)."""
     from lib import showcase as sc

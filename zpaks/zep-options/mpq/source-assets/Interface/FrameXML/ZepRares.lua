@@ -25,13 +25,23 @@ icon.tex = icon:CreateTexture(nil, "OVERLAY");
 icon.tex:SetAllPoints(icon);
 icon.tex:SetTexture(SKULL);
 icon:Hide();
+-- WorldMapBlobFrame_OnUpdate hides WorldMapTooltip every frame the mouse is over no quest area, unless
+-- WorldMapPOIFrame.allowBlobTooltip is false - stock quest POI buttons switch it off while hovered, so do we.
 icon:SetScript("OnEnter", function (self)
+	if ( WorldMapPOIFrame ) then
+		WorldMapPOIFrame.allowBlobTooltip = false;
+	end
 	WorldMapTooltip:SetOwner(self, "ANCHOR_RIGHT");
 	WorldMapTooltip:SetText(self.name or "Rare", 1, 0.5, 0);
 	WorldMapTooltip:AddLine("Rare hunt: last seen here.", 1, 1, 1, true);
 	WorldMapTooltip:Show();
 end);
-icon:SetScript("OnLeave", function () WorldMapTooltip:Hide(); end);
+icon:SetScript("OnLeave", function ()
+	if ( WorldMapPOIFrame ) then
+		WorldMapPOIFrame.allowBlobTooltip = true;
+	end
+	WorldMapTooltip:Hide();
+end);
 
 local function Draw ()
 	icon:Hide();

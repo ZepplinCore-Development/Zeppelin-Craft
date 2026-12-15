@@ -1,0 +1,37 @@
+{
+ "key": "rare_hunts",
+ "kicker": "New feature",
+ "title": "Rare Hunts",
+ "meta": "First zone: Thousand Needles",
+ "blurb": "Each zone now has one rare out at a time, and your world map shows where it is. Hunt it down, and before long a different rare turns up somewhere else in the zone.",
+ "points": [
+  "One rare per zone is out at any time; everyone in the zone gets an alert when a new one appears.",
+  "A skull on your world map marks it. It updates every 30 seconds, so you can follow rares that roam. Hover the skull for its name.",
+  "When you enter the zone, a chat line tells you which rare is out.",
+  "Kill it, and about 5 minutes later a different rare appears somewhere in the zone.",
+  "Rares drop a trophy that starts a quest, plus either a green or, more rarely, a blue."
+ ],
+ "shots": [
+  {
+   "file": "/workspace/project/Zeppelin-Tools/f219-runs/f244-raremap/card4k2/map_tooltip.png",
+   "crop": [
+    915,
+    452,
+    2302,
+    1374
+   ],
+   "caption": "The live rare on the Thousand Needles map"
+  },
+  {
+   "file": "/workspace/project/Zeppelin-Tools/f219-runs/f244-raremap/card4k2/spawn_alert2.jpg",
+   "crop": [
+    1000,
+    250,
+    2840,
+    1050
+   ],
+   "caption": "The whole zone is alerted when a new rare appears"
+  }
+ ],
+ "issue": "ACF-244"
+}
