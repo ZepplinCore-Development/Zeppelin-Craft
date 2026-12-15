@@ -5,6 +5,26 @@
 
 MINIMAP_TRACKING_RARE = "Rare Creatures";
 
+-- Tracking spells show their minimap icon (cells of Interface\Minimap\ZepTrackingIcons, 8x4 grid of
+-- 32 px; cell numbers are fixed by the client, see `zep build tracking-icons`), so the menu
+-- doubles as the legend. Town entries already use the same art on both.
+local ZEP_ICONS = "Interface\\Minimap\\ZepTrackingIcons";
+local ZEP_SPELL_CELLS = { [2383] = 0, [2580] = 1, [2481] = 2, [43308] = 3, [30645] = 4 };
+local zepCellByName;
+
+local function ZepTracking_Cell(name)
+	if ( not zepCellByName ) then
+		zepCellByName = {};
+		for spellId, cell in pairs(ZEP_SPELL_CELLS) do
+			local spellName = GetSpellInfo(spellId);
+			if ( spellName ) then
+				zepCellByName[spellName] = cell;
+			end
+		end
+	end
+	return zepCellByName[name];
+end
+
 local function ZepTracking_Toggle(self, id)
 	SetTracking(id);
 end
@@ -25,7 +45,12 @@ function MiniMapTrackingDropDown_Initialize()
 		info.arg1 = id;
 		info.icon = texture;
 		info.keepShownOnClick = 1;
-		if ( category == "spell" ) then
+		local cell = ZepTracking_Cell(name);
+		if ( cell ) then
+			local col, row = cell % 8, floor(cell / 8);
+			info.icon = ZEP_ICONS;
+			info.tCoordLeft, info.tCoordRight, info.tCoordTop, info.tCoordBottom = col / 8, (col + 1) / 8, row / 4, (row + 1) / 4;
+		elseif ( category == "spell" ) then
 			info.tCoordLeft, info.tCoordRight, info.tCoordTop, info.tCoordBottom = 0.0625, 0.9, 0.0625, 0.9;
 		else
 			info.tCoordLeft, info.tCoordRight, info.tCoordTop, info.tCoordBottom = 0, 1, 0, 1;
