@@ -1,0 +1,136 @@
+From 0f07606cbd86a2663632a111b554ca464d5d0918 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Tue, 15 Dec 2026 00:51:21 +0000
+Subject: [PATCH] feat: character select shows a worgen's saved human form
+ (ACI-437)
+
+- CHARACTER_INFO m_zepForm / m_zepFormLook[16] from the SMSG_CHAR_ENUM ZEPD trailer (n=28)
+- CCharacterSelection::ShowCharacter builds the altered-form race with the stored look when saved in human form; race stays worgen
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJTszCPe7S31Jed8ChX
+---
+ WoW/Source/Glue/CharacterSelection.cpp     | 27 +++++++++++++++++++++-
+ WoW/Source/WowServices/RealmConnection.cpp | 15 ++++++++++--
+ WoW/Source/WowServices/RealmConnection.h   |  7 +++++-
+ 3 files changed, 45 insertions(+), 4 deletions(-)
+
+diff --git a/WoW/Source/Glue/CharacterSelection.cpp b/WoW/Source/Glue/CharacterSelection.cpp
+index 1df6a172..000a63fd 100644
+--- a/WoW/Source/Glue/CharacterSelection.cpp
++++ b/WoW/Source/Glue/CharacterSelection.cpp
+@@ -434,7 +434,15 @@ void CCharacterSelection::ShowCharacter() {
+     if (!CCharacterSelection::s_characterList[CCharacterSelection::s_selectionIndex].m_component) {
+         newComponent = 1;
+ 
+-        CreatureModelDataRec* playerRec = GetModelDataRec(CCharacterSelection::s_characterList[CCharacterSelection::s_selectionIndex].m_characterInfo.m_raceID, CCharacterSelection::s_characterList[CCharacterSelection::s_selectionIndex].m_characterInfo.m_sexID);
++        // Not in the original (Zeppelin F-236): a character saved in its race's altered form (a worgen in the human form,
++        // ZEPD m_zepForm) is drawn as that race with the stored look. m_characterInfo keeps the native race: s_displayId,
++        // the glue scene and customize use it, and InitializeActivePlayerComponent reuses this component at enter world
++        // only when the server draws the same race (the form bit), else it builds the right one
++        CHARACTER_INFO& shown = CCharacterSelection::s_characterList[CCharacterSelection::s_selectionIndex].m_characterInfo;
++        uint32_t alteredRace = shown.m_zepForm == 1 ? ClientGetAlteredFormRace(shown.m_raceID) : 0;
++        uint32_t drawnRace = alteredRace ? alteredRace : shown.m_raceID;
++
++        CreatureModelDataRec* playerRec = GetModelDataRec(drawnRace, shown.m_sexID);
+ 
+         if (!playerRec || !playerRec->m_modelName) {
+             return;
+@@ -457,6 +465,23 @@ void CCharacterSelection::ShowCharacter() {
+         data.m_preferences.m_warPaintId = info.m_warPaintID;
+         data.m_preferences.m_jewelleryId = info.m_jewelleryID;     // Not in the original (F-230)
+         memcpy(data.m_preferences.m_zepSlot, info.m_zepSlot, sizeof(data.m_preferences.m_zepSlot));
++
++        if (alteredRace) {      // Not in the original (Zeppelin F-236): see above
++            const uint8_t* look = info.m_zepFormLook;
++            data.m_preferences.m_raceID = alteredRace;
++            data.m_preferences.m_skinID = look[0];
++            data.m_preferences.m_faceId = look[1];
++            data.m_preferences.m_hairStyleId = look[2];
++            data.m_preferences.m_hairColorId = look[3];
++            data.m_preferences.m_facialHairId = look[4];
++            data.m_preferences.m_eyeId = look[5];
++            data.m_preferences.m_markingId = look[6];
++            data.m_preferences.m_bodyMarkingId = look[7];
++            data.m_preferences.m_warPaintId = look[8];
++            data.m_preferences.m_jewelleryId = look[9];
++            memcpy(data.m_preferences.m_zepSlot, &look[10], sizeof(data.m_preferences.m_zepSlot));
++        }
++
+         data.m_model = CCharacterSelection::m_modelFrame->GetScene()->CreateModel(playerRec->m_modelName, 0);
+         data.m_flags |= 0x2;
+ 
+diff --git a/WoW/Source/WowServices/RealmConnection.cpp b/WoW/Source/WowServices/RealmConnection.cpp
+index 9f35a148..a249b45a 100644
+--- a/WoW/Source/WowServices/RealmConnection.cpp
++++ b/WoW/Source/WowServices/RealmConnection.cpp
+@@ -80,12 +80,15 @@ int32_t RealmConnection::HandleCharEnum(uint32_t msgId, uint32_t time, CDataStor
+         info->m_warPaintID = 0;
+         info->m_jewelleryID = 0;    // Not in the original (F-230)
+         memset(info->m_zepSlot, 0, sizeof(info->m_zepSlot));
++        info->m_zepForm = 0;        // Not in the original (Zeppelin F-236)
++        memset(info->m_zepFormLook, 0, sizeof(info->m_zepFormLook));
+     }
+ 
+     // Not in the original (F-151): Zeppelin's server appends its character_customizations after the list:
+     //   'ZEPC', count, per character: guid, eye colour, marking
+     //   'ZEPD', count, per character: guid, n, then n choices (customization 1 eye, 2 tattoo, 3 scars, 4 war paint)
+     //   Not in the original (F-230): n = 11 adds c[4] = 5 jewellery and c[5..10] = 10..15 geoset slots 0..5
++    //   Not in the original (Zeppelin F-236): n = 28 adds c[11] = the saved form (1 = altered) and c[12..27] = its look
+     // Without either magic the read position is put back for the stock tail.
+     if (msg->m_size - msg->m_read >= 5) {
+         uint32_t start = msg->m_read;
+@@ -98,7 +101,7 @@ int32_t RealmConnection::HandleCharEnum(uint32_t msgId, uint32_t time, CDataStor
+ 
+             for (uint8_t i = 0; i < extra; i++) {
+                 uint64_t guid = 0;
+-                uint8_t choices[11] = {};     // Not in the original (F-230): was 4
++                uint8_t choices[28] = {};     // Not in the original (F-230 / Zeppelin F-236): was 4
+                 uint8_t n = 2;
+                 msg->Get(guid);
+ 
+@@ -110,7 +113,7 @@ int32_t RealmConnection::HandleCharEnum(uint32_t msgId, uint32_t time, CDataStor
+                     uint8_t choice = 0;
+                     msg->Get(choice);
+ 
+-                    if (k < 11) {   // Not in the original (F-230): was 4
++                    if (k < 28) {   // Not in the original (F-230 / Zeppelin F-236): was 4
+                         choices[k] = choice;
+                     }
+                 }
+@@ -126,6 +129,14 @@ int32_t RealmConnection::HandleCharEnum(uint32_t msgId, uint32_t time, CDataStor
+                         for (int32_t s = 0; s < 6; s++) {
+                             this->m_characterList.m_data[c].m_zepSlot[s] = choices[5 + s] <= 15 ? choices[5 + s] : 0;
+                         }
++                        // Not in the original (Zeppelin F-236): saved form + altered form look (n < 28 reads 0 = native)
++                        this->m_characterList.m_data[c].m_zepForm = choices[11];
++                        memcpy(this->m_characterList.m_data[c].m_zepFormLook, &choices[12], 16);
++                        for (int32_t s = 10; s < 16; s++) {
++                            if (this->m_characterList.m_data[c].m_zepFormLook[s] > 15) {
++                                this->m_characterList.m_data[c].m_zepFormLook[s] = 0;
++                            }
++                        }
+                     }
+                 }
+             }
+diff --git a/WoW/Source/WowServices/RealmConnection.h b/WoW/Source/WowServices/RealmConnection.h
+index fd30ee49..e2c6fe75 100644
+--- a/WoW/Source/WowServices/RealmConnection.h
++++ b/WoW/Source/WowServices/RealmConnection.h
+@@ -48,7 +48,12 @@ class CHARACTER_INFO {
+     // Not in the original (F-230): ZEPD c[4] (jewellery, id 5) and c[5..10] (geoset slots, ids 10..15)
+     /* 0186 */ uint8_t m_jewelleryID;
+     /* 0187 */ uint8_t m_zepSlot[6];
+-    /* 018D */ uint8_t unused_018D[1];
++    // Not in the original (Zeppelin F-236): ZEPD c[11] = the form the character was saved in (1 = the altered form of its
++    // race, ClientGetAlteredFormRace) and c[12..27] = that form's look (skin, face, hair style, hair colour, facial hair,
++    // eye, marking, body marking, war paint, accessories, geoset slots 0..5). Character select draws the saved form.
++    /* 018D */ uint8_t m_zepForm;
++    /* 018E */ uint8_t m_zepFormLook[16];
++    /* 019E */ uint8_t unused_019E[2];
+ };
+ 
+ class RealmConnection : public NetClient {
+-- 
+2.34.1
+
