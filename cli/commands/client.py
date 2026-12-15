@@ -1351,6 +1351,95 @@ def client_key(keys):
 
 
 @hostcall
+def _burst_frames(line, seconds, fps, crop_frac=None):
+    """Type `line` into chat, then grab the client window at `fps` for `seconds`, starting the moment the final
+    Return is sent. Returns [(t_ms, base64 PNG)], t measured from that Return. `crop_frac` = (x, y, w, h) as
+    fractions of the window, cut before encoding."""
+    from PIL import Image
+    geom = _window_geom()
+    w = _xtool('xdotool', 'search', '--name', WINDOW_NAME, check=False).stdout.split()
+    if not geom or not w:
+        raise click.ClickException('client window not found - zep client drive first')
+    gx, gy, gw, gh = geom
+    x = _x11()
+    x.XFree.argtypes = [ctypes.c_void_p]
+    d = x.XOpenDisplay(DISPLAY.encode())
+    root = x.XDefaultRootWindow(d)
+    _xtool('xdotool', 'windowfocus', w[0], check=False)
+    if line:
+        _xtool('xdotool', 'key', '--window', w[0], 'Return')
+        time.sleep(0.7)
+        _xtool('xdotool', 'type', '--window', w[0], '--delay', '40', line)
+        time.sleep(0.3)
+        _xtool('xdotool', 'key', '--window', w[0], 'Return')
+    raws, t0, n = [], time.time(), max(1, round(seconds * fps))
+    for i in range(n):
+        t = time.time()
+        ptr = x.XGetImage(d, root, gx, gy, gw, gh, 0xFFFFFFFF, 2)
+        im = ptr.contents
+        raws.append((round((t - t0) * 1000), ctypes.string_at(im.data, im.bytes_per_line * gh), im.bytes_per_line))
+        x.XFree(im.data)
+        x.XFree(ctypes.cast(ptr, ctypes.c_void_p))
+        wait = t0 + (i + 1) / fps - time.time()
+        if wait > 0:
+            time.sleep(wait)
+    x.XCloseDisplay(d)
+    out = []
+    for t, raw, stride in raws:                                 # encode after the burst: keeps the grab rate
+        img = Image.frombuffer('RGBX', (gw, gh), raw, 'raw', 'BGRX', stride, 1).convert('RGB')
+        if crop_frac:
+            fx, fy, fw, fh = crop_frac
+            img = img.crop((round(fx * gw), round(fy * gh), round((fx + fw) * gw), round((fy + fh) * gh)))
+        buf = io.BytesIO()
+        img.save(buf, 'PNG')
+        out.append((t, base64.b64encode(buf.getvalue()).decode()))
+    return out
+
+
+@client.command('burst')
+@click.argument('outdir', type=click.Path(file_okay=False))
+@click.option('--line', default='', help='chat line typed first (/cast, .aura, /run ...); capture starts at its Return')
+@click.option('--seconds', default=3.0, show_default=True, type=float)
+@click.option('--fps', default=10.0, show_default=True, type=float, help='grab rate (the client renders at its own cap)')
+@click.option('--crop', default=None, help='"x y w h" as fractions of the window, e.g. "0.3 0.25 0.4 0.6"')
+@click.option('--sheet-cols', default=6, show_default=True, help='columns of the contact sheet')
+def client_burst(outdir, line, seconds, fps, crop, sheet_cols):
+    """Frame-by-frame capture across an in-game change: a transition, a model swap, a spell visual.
+
+    Types LINE, then grabs the window every 1/FPS s for SECONDS. Writes OUTDIR/fNN_<ms>ms.png (ms from the
+    Return) and OUTDIR/sheet.png (all frames, labelled), so one Read shows the whole sequence.
+    Grab rate is real time; set the client frame cap (--fps-cap on drive) at or above FPS or frames repeat.
+
+    \b
+    Example (ACI-437 Two Forms swap):
+        zep client burst ~/wowtest/evidence/I-437/to-human --line "/cast Two Forms" --seconds 3 --fps 10 \\
+            --crop "0.3 0.2 0.4 0.65"
+    """
+    from PIL import Image, ImageDraw
+    crop_frac = tuple(float(v) for v in crop.split()) if crop else None
+    frames = _burst_frames(line, seconds, fps, crop_frac)
+    out = Path(outdir).expanduser()
+    out.mkdir(parents=True, exist_ok=True)
+    imgs = []
+    for i, (t, b64) in enumerate(frames):
+        p = out / f'f{i:02d}_{t:05d}ms.png'
+        p.write_bytes(base64.b64decode(b64))
+        imgs.append((t, Image.open(p).convert('RGB')))
+    tw = 320
+    th = round(imgs[0][1].height * tw / imgs[0][1].width)
+    cols = max(1, min(sheet_cols, len(imgs)))
+    rows = (len(imgs) + cols - 1) // cols
+    sheet = Image.new('RGB', (cols * tw, rows * (th + 16)), 'black')
+    draw = ImageDraw.Draw(sheet)
+    for i, (t, img) in enumerate(imgs):
+        cx, cy = (i % cols) * tw, (i // cols) * (th + 16)
+        sheet.paste(img.resize((tw, th)), (cx, cy + 16))
+        draw.text((cx + 4, cy + 2), f'#{i}  {t} ms', fill='yellow')
+    sheet.save(out / 'sheet.png')
+    click.echo(f'{len(imgs)} frames -> {out} (sheet.png)')
+
+
+@hostcall
 def _capture_gif(seconds, fps, width, colours=192, max_mb=0):
     """Grab the client window for `seconds` at `fps`, downscale to `width` and return an animated GIF as
     base64 (built on the client's host: full frames never cross the wire). One palette for every frame,
