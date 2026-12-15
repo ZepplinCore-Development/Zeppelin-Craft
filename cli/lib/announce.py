@@ -11,6 +11,8 @@ One JSON spec per announcement in cli/data/announcements/<key>.json:
   blurb     2-3 sentences, players' view            points ['how it works' bullets] - the same lines go in the text
   shots     [{file, crop: [x0, y0, x1, y1] px of the PNG, caption}] - real client shots (ACF-219 Track B, 4K:
             ZEP_CLIENT_RES=3840x2160), stacked under the text, each with its caption
+  card      optional {blurb, points}: shorter wording for the CARD only (keep the card succinct; the full
+            blurb + points stay in the searchable message text)
   issue     tracker (ACF-/ACI-), shown top right on the card and after the heading in the text; the post
             rule: announce only what passed its ACF-219 test
 """
@@ -95,13 +97,14 @@ def card(key: str) -> Path:
     if s.get('meta'):
         d.text((pad, y), s['meta'], font=font(16), fill=qr.TEXT)
         y += 30 * S
-    for line in qr._wrap(d, s['blurb'], font(16), W - 2 * pad):
+    short = s.get('card', {})
+    for line in qr._wrap(d, short.get('blurb', s['blurb']), font(16), W - 2 * pad):
         d.text((pad, y), line, font=font(16), fill=qr.GREY)
         y += 23 * S
     y += 14 * S
     d.text((pad, y), 'How it works', font=font(19), fill=qr.GOLD)
     y += 32 * S
-    for p in s['points']:
+    for p in short.get('points', s['points']):
         for k, w in enumerate(qr._wrap(d, p, font(16), W - 2 * pad - 20 * S)):
             if k == 0:
                 d.ellipse([pad + 2 * S, y + 7 * S, pad + 9 * S, y + 14 * S], fill=ACCENT)

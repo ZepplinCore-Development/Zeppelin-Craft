@@ -21,17 +21,16 @@
     1374
    ],
    "caption": "The live rare on the Thousand Needles map"
-  },
-  {
-   "file": "/workspace/project/Zeppelin-Tools/f219-runs/f244-raremap/card4k2/spawn_alert2.jpg",
-   "crop": [
-    1000,
-    250,
-    2840,
-    1050
-   ],
-   "caption": "The whole zone is alerted when a new rare appears"
   }
  ],
- "issue": "ACF-244"
+ "issue": "ACF-244",
+ "card": {
+  "blurb": "One rare per zone, live on your world map.",
+  "points": [
+   "Zone-wide alert when a new rare appears",
+   "Skull on your map, updated every 30 seconds",
+   "Kill it: a different rare appears in about 5 minutes",
+   "Drops a trophy quest, plus a green or a rarer blue"
+  ]
+ }
 }
