@@ -1,0 +1,57 @@
+From a2dfc94448e80a8f3c727fe0aea735f10e06bd72 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Tue, 15 Dec 2026 00:09:48 +0000
+Subject: [PATCH] fix: crowded scenes no longer blank the Vulkan world - bigger
+ bone ring and uniform spills (ACI-521)
+
+World Shadows High (casters 2, every frame) in Gilneas City (~300 NPCs within 100 yd) drew every
+skinned NPC into every sun cascade every frame. The 4 MiB bone-palette ring ran dry, the remaining
+skinned draws fell back to 256-row slices (3x the uniform cost), and the 8 MiB uniform ring plus
+its 3 spills (32 MiB) filled. Every later draw of the frame was skipped, and the cascades record
+before the world: black world and minimap, UI drawn.
+
+- kBoneRingBytes 4 -> 16 MiB per slot (~4600 palette changes a frame)
+- kRingSpill 3 -> 15 (up to 128 MiB of uniforms a frame; a spill buffer is only made the first
+  time a frame needs it)
+- F-219 (Gilneas City, GM = all phases, High): before 1.3M draws skipped for uniforms, black world;
+  after 0 skipped, at most 10 ring buffers in one frame, world renders
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJQxYhv3N7GiHVNXbUR
+---
+ .../wxl/src/vulkan/pipelines/Internal.hpp            | 12 +++++++++---
+ 1 file changed, 9 insertions(+), 3 deletions(-)
+
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Internal.hpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Internal.hpp
+index 8d7688be..f92a0b4d 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Internal.hpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Internal.hpp
+@@ -262,7 +262,10 @@ namespace wxlvk::vk::pipelines::detail
+     /// into when a frame outgrows the first. Every draw of a frame is recorded as it arrives, so an
+     /// in-world frame -- several thousand draws, about a third of them in the 256-row class -- would
+     /// otherwise skip its tail. Made on first use, kept for the session, rewound with the slot.
+-    constexpr uint32_t kRingSpill = 3;
++    // Zeppelin ACI-521: was 3 (32 MiB a frame in all). Past the last spill every further draw of the frame is skipped,
++    // and the shadow cascades record before the world, so a crowded scene lost the whole visible world. 15 = up to
++    // 128 MiB a frame; a spill buffer is only made the first time a frame needs it.
++    constexpr uint32_t kRingSpill = 15;
+     constexpr uint32_t kPoolSpill = 3;
+ 
+     // --- the bone-palette ring ----------------------------------------------------------------
+@@ -277,8 +280,11 @@ namespace wxlvk::vk::pipelines::detail
+     // last one the slot wrote, and every draw until the next change binds that offset. The range is
+     // the whole b[] (kBoneRange), so a write needs that much room ahead of the cursor; a frame that
+     // runs the ring dry draws its remaining 256-row draws through the 256-row modules (the key's
+-    // `bones` bit is 0 then). 4 MiB per slot holds about 1100 palette changes a frame.
+-    constexpr uint32_t kBoneRingBytes = 4u * 1024u * 1024u;
++    // `bones` bit is 0 then). 16 MiB per slot holds about 4600 palette changes a frame.
++    // Zeppelin ACI-521: was 4 MiB (~1100). A crowd of skinned NPCs drawn into every sun shadow cascade every frame
++    // (World Shadows High, Gilneas City: ~300 NPCs within 100 yd) ran it dry; the fallback 256-row slices cost 3x the
++    // uniform ring, which then ran dry too and the frame's world draws were skipped (black world).
++    constexpr uint32_t kBoneRingBytes = 16u * 1024u * 1024u;
+     constexpr uint32_t kBoneRange     = manifest::kBoneRows * 16u;
+     static_assert(Cmd::kPaletteBase == manifest::kBoneBase, "the reader's palette base is the variant's b[0]");
+ 
+-- 
+2.34.1
+
