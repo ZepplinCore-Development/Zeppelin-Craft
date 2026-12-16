@@ -24,6 +24,10 @@
 -- removing the last FLY aura from a creature calls MoveFall (AuraEffect::HandleAuraAllowFlight) in
 -- the CONTROLLED motion slot, above the waypoint path - the bat dropped from z 54 to the river
 -- (z 15) before the return path took over (Fly Back mid-loop, and the climb->loop hand-over).
+-- Fly Back pressed on the CLIMB (50345 already on, no 47433 to swap) still fell z 75 -> 50 before the
+-- return climbed (24920 Track B + battrace 2026-12-16; mechanism not pinned). So the bat keeps event
+-- phases - 1 climb (50345 on), 2 loop (47433 on), 3 returning - and Fly Back / QUEST_COMPLETED run
+-- 3854003 (path only) in phase 1 and 3854001 (swap + path) in phase 2.
 
 UPDATE creature_template SET AIName = 'SmartAI' WHERE entry = 38540;
 
@@ -119,6 +123,7 @@ INSERT INTO smart_scripts SET
   source_type = 0,
   id = 3,
   link = 0,
+  event_phase_mask = 2,
   event_type = 112,
   event_flags = 512,
   event_param1 = 24920,
@@ -127,12 +132,13 @@ INSERT INTO smart_scripts SET
   action_param1 = 3854001,
   action_param2 = 2,
   target_type = 1,
-  comment = 'Captured Riding Bat - On Slowing the Inevitable completed (own summoner) - Run actionlist (fly back)';
+  comment = 'Captured Riding Bat - (loop, phase 2) On Slowing the Inevitable completed (own summoner) - Run actionlist (fly back)';
 INSERT INTO smart_scripts SET
   entryorguid = 38540,
   source_type = 0,
   id = 4,
   link = 0,
+  event_phase_mask = 2,
   event_type = 8,
   event_flags = 512,
   event_param1 = 72849,
@@ -140,7 +146,7 @@ INSERT INTO smart_scripts SET
   action_param1 = 3854001,
   action_param2 = 2,
   target_type = 1,
-  comment = 'Captured Riding Bat - On Fly Back hit - Run actionlist (fly back)';
+  comment = 'Captured Riding Bat - (loop, phase 2) On Fly Back hit - Run actionlist (fly back)';
 INSERT INTO smart_scripts SET
   entryorguid = 38540,
   source_type = 0,
@@ -152,8 +158,37 @@ INSERT INTO smart_scripts SET
   action_type = 203,
   target_type = 29,
   comment = 'Captured Riding Bat - On return path 385402 ended (roost by Genn) - Rider exits vehicle';
+INSERT INTO smart_scripts SET
+  entryorguid = 38540,
+  source_type = 0,
+  id = 6,
+  link = 0,
+  event_type = 112,
+  event_phase_mask = 1,
+  event_flags = 512,
+  event_param1 = 24920,
+  event_param2 = 1,
+  action_type = 80,
+  action_param1 = 3854003,
+  action_param2 = 2,
+  target_type = 1,
+  comment = 'Captured Riding Bat - (climb, phase 1) On Slowing the Inevitable completed - Run actionlist (fly back, auras kept)';
+INSERT INTO smart_scripts SET
+  entryorguid = 38540,
+  source_type = 0,
+  id = 7,
+  link = 0,
+  event_type = 8,
+  event_phase_mask = 1,
+  event_flags = 512,
+  event_param1 = 72849,
+  action_type = 80,
+  action_param1 = 3854003,
+  action_param2 = 2,
+  target_type = 1,
+  comment = 'Captured Riding Bat - (climb, phase 1) On Fly Back hit - Run actionlist (fly back, auras kept)';
 
-DELETE FROM smart_scripts WHERE entryorguid IN (3854000, 3854001, 3854002) AND source_type = 9;
+DELETE FROM smart_scripts WHERE entryorguid IN (3854000, 3854001, 3854002, 3854003) AND source_type = 9;
 INSERT INTO smart_scripts SET
   entryorguid = 3854000,
   source_type = 9,
@@ -245,3 +280,58 @@ INSERT INTO smart_scripts SET
   action_param1 = 385402,
   target_type = 1,
   comment = 'Captured Riding Bat - Actionlist - Start return path 385402 to the roost';
+INSERT INTO smart_scripts SET
+  entryorguid = 3854000,
+  source_type = 9,
+  id = 2,
+  link = 0,
+  event_type = 0,
+  event_flags = 512,
+  action_type = 22,
+  action_param1 = 1,
+  target_type = 1,
+  comment = 'Captured Riding Bat - Actionlist - Set event phase 1 (climb: Fly Back keeps the 280% aura)';
+INSERT INTO smart_scripts SET
+  entryorguid = 3854002,
+  source_type = 9,
+  id = 3,
+  link = 0,
+  event_type = 0,
+  event_flags = 512,
+  action_type = 22,
+  action_param1 = 2,
+  target_type = 1,
+  comment = 'Captured Riding Bat - Actionlist - Set event phase 2 (loop: Fly Back swaps 180% -> 280%)';
+INSERT INTO smart_scripts SET
+  entryorguid = 3854001,
+  source_type = 9,
+  id = 3,
+  link = 0,
+  event_type = 0,
+  event_flags = 512,
+  action_type = 22,
+  action_param1 = 3,
+  target_type = 1,
+  comment = 'Captured Riding Bat - Actionlist - Set event phase 3 (returning: no second Fly Back)';
+INSERT INTO smart_scripts SET
+  entryorguid = 3854003,
+  source_type = 9,
+  id = 0,
+  link = 0,
+  event_type = 0,
+  event_flags = 512,
+  action_type = 232,
+  action_param1 = 385402,
+  target_type = 1,
+  comment = 'Captured Riding Bat - Actionlist - (from the climb) Start return path 385402, Flight 280% already on';
+INSERT INTO smart_scripts SET
+  entryorguid = 3854003,
+  source_type = 9,
+  id = 1,
+  link = 0,
+  event_type = 0,
+  event_flags = 512,
+  action_type = 22,
+  action_param1 = 3,
+  target_type = 1,
+  comment = 'Captured Riding Bat - Actionlist - Set event phase 3 (returning: no second Fly Back)';
