@@ -289,7 +289,17 @@ def emit(ctx):
     bakes = {"present": 0, "shipped": 0, "missing": 0}
     rebaker = _Rebaker(ctx) if getattr(ctx.profile, "rebake_extras", False) else None
     rebaked, rebake_partial, rebake_failed = 0, [], []
+    # A Cata display can point at a STOCK 3.3.5 extra row (Walt Hayward's 37377 -> 1262,
+    # Aldwin Laughlin's stock bake, ACI-537). Owning that id would repaint every stock NPC
+    # on it (the rebake replaced Aldwin's look in Stormwind), so stock ids are never
+    # emitted: the display keeps pointing at the stock row as it is.
+    stock_ext = {int(r["id"]) for r in ctx.stock_dbc_query(
+        "SELECT id FROM creaturedisplayinfoextra")}
+    stock_kept = []
     for eid in sorted(need_extra):
+        if eid in stock_ext:
+            stock_kept.append(eid)
+            continue
         if eid not in extra:
             warn += 1
             continue
@@ -342,6 +352,8 @@ def emit(ctx):
         note = " badrace=%s" % ",".join("%d(race %d)" % t for t in sorted(badrace))
     if hd_nodonor:
         note += " hdface_nodonor=%s" % ",".join(str(e) for e in sorted(hd_nodonor))
+    if stock_kept:
+        note += " stock_kept=%s" % ",".join(map(str, stock_kept))
     if rebaker is not None:
         note += " rebaked=%d" % rebaked
         if rebake_partial:
