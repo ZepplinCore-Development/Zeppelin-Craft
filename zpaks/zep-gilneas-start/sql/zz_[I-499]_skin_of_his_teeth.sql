@@ -71,6 +71,14 @@ INSERT INTO smart_scripts (entryorguid, source_type, id, link, event_type, event
 --    with selfJump 0 jumps the creature to target_x/y/z. Rows below come from the AUTO port.
 UPDATE smart_scripts SET target_type = 1
  WHERE source_type = 9 AND entryorguid IN (3517000, 3517001, 3517002) AND id = 0 AND action_type = 97;
+--    3517001 id 1 (AUTO row, overridden here; ACI-530): the walk-in MOVE_TO_POS ran 1 s after the jump
+--    with action_param3 (controlled) = 1, i.e. in the CONTROLLED motion slot - the same slot as
+--    MoveJump. The jump to (-1701.67, 1473.38) is ~67-69 yd at speed 20 = ~3.4 s, so the move replaced
+--    it mid-air ~20 yd out, and the path built from that mid-air spot (-1652, 1479, z ~66) snapped to
+--    the courtyard below: those 35170s dropped to (-1657, 1462, z 28). 3517000/02 already use the
+--    ACTIVE slot (0), which waits under the jump until it lands. Same here, and wait out the jump.
+UPDATE smart_scripts SET event_param1 = 4000, event_param2 = 4000, action_param3 = 0
+ WHERE source_type = 9 AND entryorguid = 3517001 AND id = 1 AND action_type = 69;
 -- 2) 35170 Worgen Alpha / 35188 Worgen Runt only leave the roof through DATA_SET 1 = 1/2/3 ->
 --    actionlists 3517000-02 (jump down beside Crowley, walk in, attack). The donor's C++ controller
 --    sent that data; nothing does here. Run one of the three at random as soon as they are summoned.
