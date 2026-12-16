@@ -1,0 +1,72 @@
+From 718b1d2081a817bd183e240f94ee4c25abc7c47c Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Wed, 16 Dec 2026 08:09:57 +0000
+Subject: [PATCH] fix: personal summon of a personal summon is visible to the
+ same player (ACI-312)
+
+- SUMMON_PROP_FLAG_ONLY_VISIBLE_TO_SUMMONER checked only the direct summoner, so a personal
+  summon made by a creature that is itself a player's personal summon was visible to no one
+  (Kezan 14244: Gallywix 36513, summoned for the player, summons his Sling Rocket 36514)
+- TempSummon keeps a personal viewer GUID inherited from a personal summoner; CanSeeOrDetect
+  checks it (falls back to the summoner GUID)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJTszCPe7S31Jed8ChX
+---
+ src/server/game/Entities/Creature/TemporarySummon.h | 6 ++++++
+ src/server/game/Entities/Object/Object.cpp          | 8 +++++++-
+ 2 files changed, 13 insertions(+), 1 deletion(-)
+
+diff --git a/src/server/game/Entities/Creature/TemporarySummon.h b/src/server/game/Entities/Creature/TemporarySummon.h
+index ed5947140..d6ed102b0 100644
+--- a/src/server/game/Entities/Creature/TemporarySummon.h
++++ b/src/server/game/Entities/Creature/TemporarySummon.h
+@@ -70,6 +70,11 @@ public:
+ 
+     void SetVisibleBySummonerOnly(bool visibleBySummonerOnly) { _visibleBySummonerOnly = visibleBySummonerOnly; }
+     [[nodiscard]] bool IsVisibleBySummonerOnly() const { return _visibleBySummonerOnly; }
++    // Zeppelin (ACI-312): the one viewer of a personal summon. A personal summon made by a creature
++    // that is itself a personal summon inherits that creature's viewer (Gallywix -> his Sling Rocket),
++    // otherwise it is the summoner. Empty = fall back to the summoner GUID.
++    void SetPersonalViewerGUID(ObjectGuid guid) { _personalViewerGUID = guid; }
++    [[nodiscard]] ObjectGuid GetPersonalViewerGUID() const { return _personalViewerGUID ? _personalViewerGUID : m_summonerGUID; }
+ 
+     SummonPropertiesEntry const* const m_Properties;
+ 
+@@ -81,6 +86,7 @@ private:
+     uint32 m_lifetime;
+     ObjectGuid m_summonerGUID;
+     bool _visibleBySummonerOnly;
++    ObjectGuid _personalViewerGUID;
+ };
+ 
+ class Minion : public TempSummon
+diff --git a/src/server/game/Entities/Object/Object.cpp b/src/server/game/Entities/Object/Object.cpp
+index cffada5d2..4dd477ff9 100644
+--- a/src/server/game/Entities/Object/Object.cpp
++++ b/src/server/game/Entities/Object/Object.cpp
+@@ -1867,7 +1867,7 @@ bool WorldObject::CanSeeOrDetect(WorldObject const* obj, bool ignoreStealth, boo
+             {
+                 if (TempSummon const* tempSummon = creature->ToTempSummon())
+                 {
+-                    if (tempSummon->IsVisibleBySummonerOnly() && GetGUID() != tempSummon->GetSummonerGUID())
++                    if (tempSummon->IsVisibleBySummonerOnly() && GetGUID() != tempSummon->GetPersonalViewerGUID())
+                     {
+                         return false;
+                     }
+@@ -2335,6 +2335,12 @@ TempSummon* Map::SummonCreature(uint32 entry, Position const& pos, SummonPropert
+     summon->InitStats(duration);
+ 
+     summon->SetVisibleBySummonerOnly(visibleBySummonerOnly);
++    // Zeppelin (ACI-312): a personal summon of a personal summon belongs to the same viewer.
++    if (visibleBySummonerOnly && summoner)
++        if (Creature const* summonerCreature = summoner->ToCreature())
++            if (TempSummon const* summonerSummon = summonerCreature->ToTempSummon())
++                if (summonerSummon->IsVisibleBySummonerOnly())
++                    summon->SetPersonalViewerGUID(summonerSummon->GetPersonalViewerGUID());
+ 
+     bool summonerHasTransport = summoner && summoner->GetTransport();
+     bool summonerIsVehicle = summoner && summoner->IsUnit() && summoner->ToUnit()->IsVehicle();
+-- 
+2.34.1
+
