@@ -1,0 +1,61 @@
+From 3e8a63d7e8f9b01c7a44b255d3741bd7a44405d5 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Wed, 16 Dec 2026 00:09:16 +0000
+Subject: [PATCH] fix: .respawn creature/gameobject guid crashed the
+ worldserver (ACI-499)
+
+- the second pass called Respawn() while walking the spawn-id store's equal_range;
+  Respawn re-keys that store, so the iterator was invalidated (SIGSEGV, gdb
+  2026-12-15, cs_misc.cpp HandleRespawnCreatureByGuidCommand). Collect first, then
+  respawn - as the by-entry commands already do. Same for gameobjects.
+- upstream/master has the same loop
+- verified: 17 rare-test respawn cycles on the new core, no crash
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJTszCPe7S31Jed8ChX
+---
+ src/server/scripts/Commands/cs_misc.cpp | 18 ++++++++++++------
+ 1 file changed, 12 insertions(+), 6 deletions(-)
+
+diff --git a/src/server/scripts/Commands/cs_misc.cpp b/src/server/scripts/Commands/cs_misc.cpp
+index 647a38069..e60f0aad8 100644
+--- a/src/server/scripts/Commands/cs_misc.cpp
++++ b/src/server/scripts/Commands/cs_misc.cpp
+@@ -2577,12 +2577,15 @@ public:
+             return true;
+         }
+ 
+-        // Second pass: respawn any dead corpses in the world
++        // Second pass: respawn any dead corpses in the world. Collect first: Respawn(true)
++        // can re-key the spawn-id store we are walking, so iterating it while respawning
++        // crashed the worldserver (ACI-499, gdb 2026-12-15: .respawn creature guid 21564).
++        std::vector<Creature*> dead;
+         for (auto itr = creBounds.first; itr != creBounds.second; ++itr)
+-        {
+             if (itr->second->isDead())
+-                itr->second->Respawn(true);
+-        }
++                dead.push_back(itr->second);
++        for (Creature* creature : dead)
++            creature->Respawn(true);
+         // Also trigger via respawn time queue for fully-removed spawns
+         if (map->GetCreatureRespawnTime(spawnId) > 0)
+             map->ForceCreatureRespawn(spawnId);
+@@ -2633,9 +2636,12 @@ public:
+             return true;
+         }
+ 
+-        // Second pass: respawn inactive objects in the world
++        // Second pass: respawn inactive objects in the world (collected first, as for creatures)
++        std::vector<GameObject*> inactive;
+         for (auto itr = goBounds.first; itr != goBounds.second; ++itr)
+-            itr->second->Respawn();
++            inactive.push_back(itr->second);
++        for (GameObject* go : inactive)
++            go->Respawn();
+         // Also trigger via respawn time queue for fully-removed spawns
+         if (map->GetGORespawnTime(spawnId) > 0)
+         {
+-- 
+2.34.1
+
