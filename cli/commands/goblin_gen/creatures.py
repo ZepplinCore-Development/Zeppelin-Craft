@@ -44,6 +44,15 @@ TABLES = ["creature_template", "creature_template_model", "creature",
 TIER = "base"
 
 
+def _sibling_module(modname):
+    """Load a sibling helper module (domains are file-loaded, not a package)."""
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), modname + ".py")
+    spec = importlib.util.spec_from_file_location("goblin_gen_" + modname, path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
 def _sibling_const(modname, attr):
     """Read a constant from a sibling gen-domain module (single source of truth)."""
     path = os.path.join(os.path.dirname(os.path.abspath(__file__)), modname + ".py")
@@ -314,6 +323,7 @@ def emit(ctx):
     sfx = ctx.sfx
     P = ctx.profile
     DX, DY = P.dx, P.dy
+    f080 = _sibling_module("_f080")
     zone = str(ctx.zcfg.zone_id)
     zone_name = ctx.zcfg.label
     guid_base = ctx.zcfg.guid_base
@@ -536,6 +546,8 @@ def emit(ctx):
             "flags_extra": (int(t["flags_extra"] or 0) & 0x80) if getattr(ctx.profile, "keep_trigger_flag", False) else 0,
             "ScriptName": SCRIPT_NAME_PORTS.get(e, ""), "VerifiedBuild": 0,
         }
+        # ACF-080 Solo World (ACI-554): no open-world elites; hostile ex-elites get de-L33TER caps
+        f080.apply(ctx, cols)
         ctx.col.put("creature_template", e, cols, tier="base", zone=sfx, owner="creatures")
 
     # ---- creature_template_model (Idx 0..n, equal-weight variants) ----

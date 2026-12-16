@@ -72,6 +72,7 @@ def emit(ctx):
     targets_n = _missing.last_targets
     sfx = ctx.sfx
     handed = set(full_targets(ctx))
+    f080 = _sibling("_f080")
     for e in missing:
         if e in handed:
             continue
@@ -95,6 +96,7 @@ def emit(ctx):
             "RegenHealth": int(_n(t["RegenHealth"], 1)), "MovementType": 0, "unit_flags": int(_n(t["unit_flags"], 0)),
             "AIName": "", "flags_extra": 0, "lootid": 0, "VerifiedBuild": 0,
         }
+        f080.apply(ctx, col)   # ACF-080 (ACI-554): no open-world elites
         ctx.col.put("creature_template", e, col, tier="base", zone=sfx, owner="quest_npcs")
         ctx.col.put("creature_template_model", e, {
             "CreatureID": e, "Idx": 0, "CreatureDisplayID": disp, "DisplayScale": 1,
