@@ -1,0 +1,47 @@
+-- ACI-506 Gilneas warlock Voidwalker chain: Summon Voidwalker for the Gilneas Summoning Circle.
+-- Clone of stock 7728 (Bloodstone Choker, quest 1689 The Binding): same Summoning Circle focus
+-- (83), but SEND_EVENT 900950, whose event_scripts row (zz_[I-506]_warlock_voidwalker.sql) summons
+-- the Summoned Voidwalker 5676 at the circle placed beside Vitus Darkwalker at Stormglen.
+
+DELETE FROM spell WHERE id = 900950;
+INSERT INTO spell SET
+  `id` = 900950,
+  `spell_focus_object` = 83,
+  `cast_time_index` = 7,
+  `interrupt_flags` = 13,
+  `proc_chance` = 101,
+  `base_level` = 1,
+  `spell_level` = 1,
+  `range_index` = 7,
+  `speed` = 40.0000000000000000,
+  `equipped_item_class` = -1,
+  `effect_1` = 61,
+  `effect_2` = 86,
+  `effect_real_points_per_level_1` = 0.0000000000000000,
+  `effect_real_points_per_level_2` = 0.0000000000000000,
+  `effect_real_points_per_level_3` = 0.0000000000000000,
+  `effect_implicit_target_a_2` = 40,
+  `effect_multiple_value_1` = 0.0000000000000000,
+  `effect_multiple_value_2` = 0.0000000000000000,
+  `effect_multiple_value_3` = 0.0000000000000000,
+  `effect_misc_value_a_1` = 900950,
+  `effect_misc_value_a_2` = 1,
+  `effect_points_per_combo_point_1` = 0.0000000000000000,
+  `effect_points_per_combo_point_2` = 0.0000000000000000,
+  `effect_points_per_combo_point_3` = 0.0000000000000000,
+  `spell_visual_1` = 74,
+  `spell_icon_id` = 217,
+  `spell_name_enus` = 'Summon Voidwalker',
+  `spell_name_flags` = 16712190,
+  `spell_subtext_enus` = 'Rank 1',
+  `spell_subtext_flags` = 16712190,
+  `spell_desc_enus` = 'Call forth a voidwalker using the summoning circle.',
+  `spell_desc_flags` = 16712190,
+  `spell_tooltip_flags` = 16712188,
+  `effect_damage_multiplier_1` = 1.0000000000000000,
+  `effect_damage_multiplier_2` = 1.0000000000000000,
+  `effect_damage_multiplier_3` = 1.0000000000000000,
+  `school_mask` = 1,
+  `effect_bonus_multiplier_1` = 0.0000000000000000,
+  `effect_bonus_multiplier_2` = 0.0000000000000000,
+  `effect_bonus_multiplier_3` = 0.0000000000000000;
