@@ -587,6 +587,101 @@ def _cascade_after_modify(config, sql_path: Path, no_cascade: bool):
 # Clone Command
 # =============================================================================
 
+@edit.command('light-port')
+@click.argument('lights')
+@click.option('--zpak', required=True, help='Zpak to write dbc/[TASK]_<table>.sql into')
+@click.option('--task', 'task_id', required=True, help='Issue/feature ID (bare tag goes into the file names)')
+@click.option('--from-map', type=int, required=True, help='Cata/retail map the lights are on (e.g. 654)')
+@click.option('--to-map', type=int, required=True, help='Our map (e.g. 0)')
+@click.option('--offset', default='0,0', help='World x,y added to each position (port offset), default 0,0')
+@click.option('--ids', 'new_ids', default=None, help='Our IDs, same order (default: keep the retail IDs)')
+@click.option('--fog-end-ref', type=int, default=None,
+              help='Our (OA-imported) LightParams whose Cata Classic values the new params copy: sets the fog-end '
+                   'scale and float bands 2/4/5. Required when a new LightParams must be ported.')
+@click.option('--drop-fog-keys', default='', help='P:T[,P:T] - leave time key T out of params P\'s fog end/start bands '
+              '(a degenerate key, e.g. 869:1440 = FogEnd 0 at noon)')
+@click.option('--dry-run', is_flag=True)
+@click.pass_context
+def dbc_light_port(ctx, lights, zpak, task_id, from_map, to_map, offset, new_ids, fog_end_ref, drop_fog_keys, dry_run):
+    """Port Cataclysm Light rows (+ LightParams/IntBand/FloatBand they need) into zpak DBC SQL (ACI-553).
+
+    \b
+    LIGHTS = retail Light IDs, e.g. 1966,2788-2793. Positions come from retail Light.csv (12.1.5.70688, the file
+    gen_retail_light.py matches against); missing LightParams come from Cata Classic LightParams/LightData.
+    Writes [TASK]_light.sql (+ _lightparams/_lightintband/_lightfloatband.sql when params are new), DELETE+INSERT
+    SET. Apply with `zep dbc edit modify <file>`, then PATCH-Z (--parse-build) and gen_retail_light.py (HD fog L rows).
+
+    \b
+    Rules and traps (full conversion notes in cli/lib/light_port.py):
+      - Refuses IDs that already exist in the DBC database (light, lightparams, band id ranges).
+      - Cata Classic re-authored FogEnd (OA 4.3.4 / classic = 1.1-3.5 per params): give --fog-end-ref = our params
+        with the same classic values; its OA/classic ratio scales the fog end. Int bands are 1:1.
+      - A FogEnd of 0 (e.g. 869 at noon) is clamped to 10 by the client (DayNight::CalcColors): a solid fog wall.
+        Drop such a key with --drop-fog-keys P:T (and add P: (T,) to gen_retail_light.py FOG_KEY_DROP for the HD fog).
+      - Lights on our map change stock zones inside their falloff: check the area at each position first.
+
+    \b
+    Example (ACI-553, Cata Gilneas 654 coast lights onto map 0):
+      zep dbc edit light-port 1966,2788-2793 --zpak zep-gilneas-start --task I-553 --from-map 654 --to-map 0 \\
+          --fog-end-ref 832 --drop-fog-keys 869:1440
+    """
+    from lib import light_port as lpt
+    drops = {}
+    for pair in filter(None, drop_fog_keys.split(',')):
+        p_, t_ = pair.split(':')
+        drops.setdefault(int(p_), set()).add(int(t_))
+    config = get_dbc_config(ctx)
+    craft_root = ctx.obj['craft_root']
+    ids = lpt.parse_ids(lights)
+    ours = lpt.parse_ids(new_ids) if new_ids else ids
+    if len(ours) != len(ids):
+        raise click.ClickException('--ids must list as many IDs as LIGHTS')
+    dx, dy = (float(v) for v in offset.split(','))
+
+    def q(sql):
+        ok, out = run_sql(sql, config, config.live)
+        if not ok:
+            raise click.ClickException(out)
+        return [ln.split('\t') for ln in out.splitlines()[1:] if ln.strip()]
+
+    taken = q('SELECT id FROM light WHERE id IN (%s)' % ','.join(map(str, ours)))
+    if taken:
+        raise click.ClickException('Light IDs already in the DBC database: %s' % ', '.join(r[0] for r in taken))
+    rows = lpt.retail_lights(ids, from_map)
+    params = sorted({int(r['LightParamsID_%d' % i]) for r in rows for i in range(5)} - {0})
+    have = {int(r[0]) for r in q('SELECT id FROM lightparams WHERE id IN (%s)' % ','.join(map(str, params)))}
+    new_params = [p for p in params if p not in have]
+    files = {'light': ['-- [%s] Light rows ported from retail map %d -> our map %d (zep dbc edit light-port)'
+                       % (task_id, from_map, to_map)] + lpt.light_sql(rows, ours, to_map, dx, dy)}
+    for p in new_params:
+        if fog_end_ref is None:
+            raise click.ClickException('LightParams %d is not in the DBC database: give --fog-end-ref' % p)
+        b0, f0 = (p - 1) * 18 + 1, (p - 1) * 6 + 1
+        if q('SELECT id FROM lightintband WHERE id BETWEEN %d AND %d UNION ALL '
+             'SELECT id FROM lightfloatband WHERE id BETWEEN %d AND %d' % (b0, b0 + 17, f0, f0 + 5)):
+            raise click.ClickException('band rows for LightParams %d already exist' % p)
+        rb = (fog_end_ref - 1) * 6 + 1
+        ref = {}
+        for r in q('SELECT * FROM lightfloatband WHERE id BETWEEN %d AND %d' % (rb, rb + 5)):
+            n = int(r[1])
+            ref[int(r[0]) - rb] = list(zip([int(t) for t in r[2:2 + n]], [float(v) for v in r[18:18 + n]]))
+        cref = lpt.cata_light_data(fog_end_ref)
+        ratio = ref[0][0][1] / float(cref[0]['FogEnd'])
+        click.echo('LightParams %d: new; fog end x %.4f (ref %d: ours %.1f / classic %s)'
+                   % (p, ratio, fog_end_ref, ref[0][0][1], cref[0]['FogEnd']))
+        for table, lines in lpt.params_sql(p, ref, ratio, drops.get(p, ())).items():
+            files.setdefault(table, ['-- [%s] LightParams ported from Cata Classic (zep dbc edit light-port)'
+                                     % task_id]).extend(lines)
+    tag = task_ids.file_tag(task_id)
+    out_dir = Path(craft_root) / 'zpaks' / zpak / 'dbc'
+    for table, lines in files.items():
+        path = out_dir / ('[%s]_%s.sql' % (tag, table))
+        click.echo('%s %s (%d statements)' % ('would write' if dry_run else 'wrote', path,
+                                             sum(1 for ln in lines if ln.endswith(';'))))
+        if not dry_run:
+            path.write_text('\n'.join(lines) + '\n')
+
+
 @edit.command('clone')
 @click.argument('source_id', type=int)
 @click.argument('new_id', type=int)

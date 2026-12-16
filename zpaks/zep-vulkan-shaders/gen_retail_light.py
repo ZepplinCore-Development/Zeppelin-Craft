@@ -9,6 +9,16 @@ Light / LightData tables (wago.tools CSV, default build 12.1.5.70688):
   scope   every Light.dbc row (ours) that has no Forever L row and is not on map 0 or 1 (old-world lights moved with
           Cataclysm; they need position matching, F-239 plan 3). Our positions and falloffs stay; only the values
           come from retail.
+          PLUS, on map 0/1, the lights inside a reviewed REGION (ACF-223D plan 2: Cataclysm zones ported onto
+          map 0/1 by Open Azeroth / ACF-011 / ACF-242 - Gilneas, Lost Isles, Kezan). Their Light rows were imported
+          from Cata with NEW IDs (our 2692 = retail 1866, our 2765-2783 = retail map 648 1886-2487), so retail Light
+          is matched by POSITION, not ID: a retail light on one of the region's source continents whose position,
+          moved by the port's offset (Lost Isles/Kezan: Cata map 648 -> our map 1 = x - 533.333, y - 12800;
+          Gilneas: 0 / 654 at offset 0), lies within MATCH_YARDS of ours. The match is only reported (params agree or
+          not); the values still come from OUR LightParams, as for every other light. Unmatched lights in a region
+          (Open Azeroth's own, e.g. 2765/2781 = map 648's global light 1886 re-centred on each island) are kept too.
+          --regions picks the regions (default: all of REGIONS, so a plain re-run keeps them); --lights adds explicit
+          map 0/1 light IDs for a trial (not kept by a plain re-run: add a REGION once reviewed in game).
   slots   OUR Light.dbc LightParams IDs (params_clear, _clear_underwater, _storm, _storm_underwater, _death), looked
           up in retail LightData. LightParams IDs are stable: of 457 lights that also exist in retail Light by ID on
           the same continent, 451 have the same clear-weather LightParams; the 6 others point at newer retail art
@@ -54,7 +64,8 @@ Generated rows live between the F-239 marker lines at the end of each file; a re
 drops any stray row with a setting >= OFFSET), so it is idempotent. stage_hd_data.py re-stages forever_data from the
 pack and then runs this script.
 
-Usage: gen_retail_light.py [--build 12.1.5.70688] [--light-tsv our_light.tsv] [--dry-run]
+Usage: gen_retail_light.py [--build 12.1.5.70688] [--light-tsv our_light.tsv] [--regions gilneas,lost-isles,kezan|none]
+                           [--lights 2692,2693] [--dry-run]
 """
 import argparse
 import csv
@@ -73,6 +84,19 @@ OFFSET = 1000000
 SKIP_MAPS = {0, 1}
 MAX_KEYS = 32                      # kMaxKeys in HdForever.cpp
 
+# Reviewed map 0/1 regions (ACF-223D plan 2): Cata zones whose Light rows are Cata's, ported with new IDs.
+#   map   our Light.dbc map;  box   (x0, x1, y0, y1) world yards on that map
+#   retail  [(retail ContinentID, dx, dy)]: our position = retail position + (dx, dy)
+REGIONS = {
+    'gilneas':    dict(map=0, box=(-3500, -1000, 0, 3500),          # ACF-242: Gilneas / Gilneas City (Cata map 0 + 654)
+                       retail=[(0, 0.0, 0.0), (654, 0.0, 0.0)]),
+    'lost-isles': dict(map=1, box=(-1600, 4000, -13500, -7500),     # ACF-011: The Lost Isles (Cata map 648)
+                       retail=[(648, -533.3333, -12800.0), (659, -533.3333, -12800.0), (661, -533.3333, -12800.0)]),
+    'kezan':      dict(map=1, box=(-10500, -8000, -12500, -10500),  # ACF-011: Kezan (Cata map 648)
+                       retail=[(648, -533.3333, -12800.0)]),
+}
+MATCH_YARDS = 2.0
+
 LIGHT_BANDS = [(0, 'DirectColor'), (1, 'AmbientColor'), (2, 'SkyTopColor'), (3, 'SkyMiddleColor'),
                (4, 'SkyBand1Color'), (5, 'SkyBand2Color'), (6, 'SkySmogColor'), (7, 'SkyFogColor'),
                (9, 'SunColor'), (10, 'CloudSunColor'), (11, 'CloudLayer1AmbientColor')]
@@ -89,6 +113,11 @@ SKY_FADE_RATE = 0.5                # ... by exp(-0.005 per yard)
 LN2 = 0.6931471805599453
 MAX_FOG_DENSITY = 100.0            # retail FogDensity above this (557: 1000, Old Hillsbrad) is not drawable fog: no layers
 FOG_SLOTS = (0, 2)                 # HdFog reads only the clear (0) and storm (2) slots
+# Fog time keys left out (the client interpolates across them from the neighbouring keys). ACI-553: LightParams 869
+# (Cata map-654 coast lights ported to map 0) has FogEnd 0 / FogScaler 0 / FogDensity 14 at 12:00 - Cata's wall at
+# the instanced map's edge; on our open map it is a solid fog wall at midday. The same key is dropped from its
+# LightFloatBand bands 0/1 (zep dbc edit light-port --drop-fog-keys 869:1440).
+FOG_KEY_DROP = {869: (1440,)}
 
 BEGIN = '# --- F-239 retail lights {build} (gen_retail_light.py; re-run replaces this section) ---'   # < 127 chars: Gets() buffers
 BEGIN_TAG = '# --- F-239 retail lights'
@@ -110,11 +139,12 @@ def fetch_csv(build: str, table: str) -> Path:
 
 
 LIGHT_SQL = ('SELECT id, map_id, params_clear, params_clear_underwater, params_storm, params_storm_underwater, '
-             'params_death FROM light')
+             'params_death, pos_x, pos_z FROM light')
 
 
 def our_lights(tsv: Path = None):
-    """[(id, map, [5 LightParams])] from our Light.dbc (DBC database)."""
+    """[(id, map, [5 LightParams], (world x, world y))] from our Light.dbc (DBC database).
+    Light.dbc stores positions x 36 on swapped axes: world x = 17066.666 - pos_z / 36, world y = 17066.666 - pos_x / 36."""
     if tsv:
         text = tsv.read_text()
     else:
@@ -123,8 +153,9 @@ def our_lights(tsv: Path = None):
     out = []
     for ln in text.splitlines():
         p = ln.split('\t')
-        if len(p) >= 7 and p[0].strip().isdigit():
-            out.append((int(p[0]), int(p[1]), [int(x) for x in p[2:7]]))
+        if len(p) >= 9 and p[0].strip().isdigit():
+            xy = (17066.666 - float(p[8]) / 36.0, 17066.666 - float(p[7]) / 36.0)
+            out.append((int(p[0]), int(p[1]), [int(x) for x in p[2:7]], xy))
     if not out:
         raise SystemExit('no Light rows read')
     return out
@@ -212,6 +243,39 @@ def fog_rows(setting: int, keys):
     return out
 
 
+def region_of(mp, xy, regions):
+    for name in regions:
+        rg = REGIONS[name]
+        x0, x1, y0, y1 = rg['box']
+        if mp == rg['map'] and x0 <= xy[0] <= x1 and y0 <= xy[1] <= y1:
+            return name
+    return None
+
+
+def retail_match(name, xy, retail_light):
+    """Retail Light rows on the region's source continents at our light's position (after the port offset)."""
+    out = []
+    for cont, dx, dy in REGIONS[name]['retail']:
+        for r in retail_light.values():
+            if int(r['ContinentID']) != cont:
+                continue
+            x, y = float(r['GameCoords_0']) + dx, float(r['GameCoords_1']) + dy
+            if abs(x - xy[0]) <= MATCH_YARDS and abs(y - xy[1]) <= MATCH_YARDS:
+                out.append(r)
+    return out
+
+
+def retail_global(name, params0, retail_light):
+    """The source continent's global light (at 0,0,0) with our clear params: Open Azeroth re-centred Cata's map-wide
+    light on the ported island (our 2765 / 2781 = retail 1886)."""
+    for cont, _, _ in REGIONS[name]['retail']:
+        for r in retail_light.values():
+            if (int(r['ContinentID']) == cont and int(r['LightParamsID_0']) == params0 and
+                    not any(float(r[f'GameCoords_{k}']) for k in range(3))):
+                return r
+    return None
+
+
 def strip_generated(lines, kind):
     """The file without the F-239 section and without stray rows owned by it."""
     out, inside = [], False
@@ -239,8 +303,16 @@ def main():
     ap.add_argument('--build', default=DEFAULT_BUILD, help='retail build on wago.tools')
     ap.add_argument('--light-tsv', type=Path, help='rows of LIGHT_SQL (tab separated) instead of querying the DBC database')
     ap.add_argument('--data', type=Path, default=DATA, help='forever_data directory to update')
+    ap.add_argument('--regions', default=','.join(REGIONS),
+                    help=f'map 0/1 regions to fill, comma separated, or none (default all: {",".join(REGIONS)})')
+    ap.add_argument('--lights', default='', help='extra map 0/1 light IDs, comma separated (trial; not kept by a plain re-run)')
     ap.add_argument('--dry-run', action='store_true')
     args = ap.parse_args()
+    regions = [] if args.regions in ('', 'none') else [r.strip() for r in args.regions.split(',')]
+    for r in regions:
+        if r not in REGIONS:
+            raise SystemExit(f'unknown region {r!r} (known: {", ".join(REGIONS)})')
+    extra_ids = {int(x) for x in args.lights.split(',') if x.strip()}
 
     light_csv = fetch_csv(args.build, 'Light')
     data_csv = fetch_csv(args.build, 'LightData')
@@ -264,15 +336,32 @@ def main():
 
     L, settings, fog_settings = [], set(), set()
     stats = defaultdict(lambda: [0, 0, 0, 0])      # group -> [ours, forever, generated, generated + same ID in retail]
-    for lid, mp, params in sorted(our_lights(args.light_tsv)):
+    region_report = []
+    for lid, mp, params, xy in sorted(our_lights(args.light_tsv)):
         group = {0: 'Eastern Kingdoms', 1: 'Kalimdor', 530: 'Outland', 571: 'Northrend'}.get(mp, 'Other maps')
         st = stats[group]
         st[0] += 1
         if forever.get(lid) == mp:
             st[1] += 1
             continue
-        if mp in SKIP_MAPS or lid in forever:
+        if lid in forever:
             continue
+        region = None
+        if mp in SKIP_MAPS:
+            region = region_of(mp, xy, regions) or ('lights' if lid in extra_ids else None)
+            if not region:
+                continue
+            m = retail_match(region, xy, retail_light) if region in REGIONS else []
+            how = ('; '.join(f"retail {r['ID']} (map {r['ContinentID']}, params {r['LightParamsID_0']}"
+                             f"{'' if int(r['LightParamsID_0']) == params[0] else ' != ours'})" for r in m)
+                   or 'no retail light at this position')
+            if not m and region in REGIONS:
+                g = retail_global(region, params[0], retail_light)
+                if g:
+                    how = f"retail {g['ID']} = map {g['ContinentID']}'s global light (0,0,0), same params, re-centred here"
+            elif not m:
+                how = 'explicit --lights id'
+            region_report.append(f'  {region:10s} light {lid:5d} ({xy[0]:8.1f},{xy[1]:8.1f}) params {params[0]:5d}: {how}')
         slots = []
         for k, p in enumerate(params):
             if p and keys.get(p):
@@ -289,7 +378,9 @@ def main():
         L.append(f'L {lid} {mp} ' + ' '.join(map(str, slots + [0, 0, 0])))
         st[2] += 1
         r = retail_light.get(lid)
-        if r and int(r['ContinentID']) == mp:
+        if r and int(r['ContinentID']) == mp and not region:
+            st[3] += 1
+        elif region and 'retail ' in region_report[-1].split(':', 1)[1]:
             st[3] += 1
 
     out = {n: [] for n in files}
@@ -300,7 +391,7 @@ def main():
         out['hd_forever_ambient.txt'] += band_rows(s, k, AMBIENT_BANDS)
         out['hd_forever_sky.txt'] += band_rows(s, k, SKY_BANDS)
         if p in fog_settings:
-            out['hd_forever_fog.txt'] += fog_rows(s, k)
+            out['hd_forever_fog.txt'] += fog_rows(s, [r for r in k if int(r['Time'] or 0) not in FOG_KEY_DROP.get(p, ())])
         if any(int(r['ColorGradingFileDataID'] or 0) for r in k):
             grading += 1
     out['hd_forever_light.txt'] = L + out['hd_forever_light.txt']
@@ -309,8 +400,11 @@ def main():
 
     for group in ('Eastern Kingdoms', 'Kalimdor', 'Outland', 'Northrend', 'Other maps'):
         o, f, g, same = stats[group]
-        print(f'{group:17s} lights {o:4d}  Forever {f:4d}  F-239 {g:4d} ({same} also in retail Light by ID)  '
+        print(f'{group:17s} lights {o:4d}  Forever {f:4d}  F-239 {g:4d} ({same} in retail Light by ID or region position)  '
               f'none {o - f - g:4d}')
+    if region_report:
+        print(f'map 0/1 region lights ({", ".join(regions)}{", --lights" if extra_ids else ""}), matched by position:')
+        print('\n'.join(region_report))
     print(f'{len(settings)} retail LightParams -> settings {OFFSET}+id; rows: ' +
           ', '.join(f'{n} {len(v)}' for n, v in out.items()))
     if args.dry_run:
