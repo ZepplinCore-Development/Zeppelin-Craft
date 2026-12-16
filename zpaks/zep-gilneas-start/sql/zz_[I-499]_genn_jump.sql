@@ -1,0 +1,35 @@
+-- [I-499] 24904 The Battle for Gilneas City - King Genn Greymane 38470 charges Sylvanas
+--
+-- Genn 38470 (phase 1024, Light's Dawn Cathedral square) carries the generated donor rows
+-- (zz_[AUTO,F-242]_65_smart_scripts.sql):
+--   id 1  DATA_SET 0 1 -> WP_START 3847000 (run), link 30 -> talk 0 "SYLVANAS!!"
+--   id 28 WAYPOINT_ENDED 3847000 -> JUMP_TO_POS beside Sylvanas 38469 (-1679.88, 1613.69, 20.49),
+--         link 29 -> talk 1 "LIAM!! NO!!!"
+-- Neither the donor SAI nor Neltharion gilneas.cpp ever sends that DATA_SET.
+--
+-- The trigger is Lorna Crowley 38611's OOC_LOS row, id 1. It lives in
+-- zz_[I-499]_hunt_for_sylvanas.sql, section 1b, because that file owns Lorna's smart_scripts.
+-- This file keeps only Genn's own reset:
+--   * Genn 38470 id 31: 20 s after the leap he despawns, and he respawns at his post 30 s
+--     later. He is a shared spawn, so this resets the scene for the next player.
+--   * Genn 38470 id 32: on the same DATA_SET 0 1 he goes passive for the charge. Without it the
+--     Soultethered Banshees 38473 round Sylvanas pulled him into combat mid-leap and combat
+--     movement replaced the jump: he landed ~10 yd short (live test 2026-12-16). Row 1's
+--     WP_START sets react state 2 (aggressive, action_param6); id 32 runs after it. The respawn
+--     after id 31 re-initializes his react state.
+--
+-- Retired attempts, deleted here so the DB matches:
+--   * 3855300 id 7 (Krennan's battle-skip actionlist, SET_DATA after the teleport): never runs,
+--     because Krennan's cell stops updating once the player has been teleported away.
+--   * Sylvanas 38469 id 5 (OOC_LOS) and id 6 (AGGRO), with conditions 22/6 and 22/7: she is
+--     hostile and engaged as soon as the player nears her, so neither event fired.
+-- Reload: `.reload smart_scripts` + `.reload conditions`.
+
+DELETE FROM `smart_scripts` WHERE (`entryorguid` = 3855300 AND `source_type` = 9 AND `id` = 7)
+                               OR (`entryorguid` = 38469 AND `source_type` = 0 AND `id` IN (5, 6))
+                               OR (`entryorguid` = 38470 AND `source_type` = 0 AND `id` IN (31, 32));
+INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_type`, `event_phase_mask`, `event_chance`, `event_flags`, `event_param1`, `event_param2`, `event_param3`, `event_param4`, `event_param5`, `action_type`, `action_param1`, `action_param2`, `action_param3`, `action_param4`, `action_param5`, `action_param6`, `target_type`, `target_param1`, `target_param2`, `target_param3`, `target_param4`, `target_x`, `target_y`, `target_z`, `target_o`, `comment`) VALUES
+  (38470, 0, 31, 0, 58, 0, 100, 0, 1, 3847000, 0, 0, 0, 41, 20000, 30, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'King Genn Greymane - after the leap: despawn 20 s, respawn 30 s (reset the scene) (I-499)'),
+  (38470, 0, 32, 0, 38, 0, 100, 0, 0, 1, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'King Genn Greymane - charge starts: passive, so the banshees cannot pull him out of the leap (I-499)');
+
+DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId` = 22 AND `SourceGroup` IN (6, 7) AND `SourceEntry` = 38469 AND `SourceId` = 0;
