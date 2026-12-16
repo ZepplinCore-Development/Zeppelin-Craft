@@ -22,9 +22,14 @@
 --     never target 7: every accessory's PASSENGER_BOARDED rewrites the last invoker, so 7 is
 --     whichever accessory boarded last; carriage seat 0 = VehicleSeat 8198, no
 --     CAN_CONTROL: no charm, SAI keeps running), credit 43353, open the gate, waypoint_data
---     433530 (donor StageCoachPath, run); close the gate 10 s later. WAYPOINT_ENDED 433530 ->
---     player EXIT_VEHICLE, waypoint_data 433531 (StageCoachPath2); WAYPOINT_ENDED 433531 ->
---     despawn. Summon type 3 (timed) 240 s as a stall net (the ride is about 80 s).
+--     433530 (donor StageCoachPath, run); close the gate 10 s later; 82 s after boarding (the
+--     road's end) the player EXIT_VEHICLEs and is set down at the donor drop point (TELEPORT),
+--     the harness drives on along 433531 (StageCoachPath2) and despawns 15 s later.
+--     The drop is TIMED, never on WAYPOINT_ENDED: on this smooth flying path ENDED fired early
+--     (75 yd short) or never (the harness turned home, re-seated the player and replayed the
+--     road until the 240 s timer); WAYPOINT_REACHED never fired at all (ACI-548). An actionlist
+--     cannot start another actionlist, so the whole ride is one list. Summon type 3 (timed)
+--     240 s stays as a stall net.
 --   The donor's 72764 Ride Stagecoach (Cata-only) is replaced by stock 46598.
 --   Credit is paid when the ride starts, as the donor did; the click works while the quest is
 --     incomplete or complete, so a broken ride can be retaken before the turn-in.
@@ -442,25 +447,13 @@ INSERT INTO smart_scripts SET
 INSERT INTO smart_scripts SET
   entryorguid = 43353,
   source_type = 0,
-  id = 4,
-  link = 0,
-  event_type = 109,
-  event_param2 = 433530,
-  action_type = 80,
-  action_param1 = 4335301,
-  action_param2 = 2,
-  target_type = 1,
-  comment = 'Stagecoach Harness - On road 433530 ended (Stormglen) - Run actionlist (unseat the player, drive off)';
-INSERT INTO smart_scripts SET
-  entryorguid = 43353,
-  source_type = 0,
   id = 5,
   link = 0,
   event_type = 109,
   event_param2 = 433531,
   action_type = 41,
   target_type = 1,
-  comment = 'Stagecoach Harness - On path 433531 ended - Despawn';
+  comment = 'Stagecoach Harness - On path 433531 ended - Despawn (the actionlist despawns it 15 s after the drop anyway)';
 
 DELETE FROM smart_scripts WHERE entryorguid IN (4335300, 4335301) AND source_type = 9;
 INSERT INTO smart_scripts SET
@@ -527,18 +520,34 @@ INSERT INTO smart_scripts SET
   target_param2 = 250,
   comment = 'Stagecoach Harness - Actionlist - After 10 s close Gilneas Gate 2 196401 again';
 INSERT INTO smart_scripts SET
-  entryorguid = 4335301,
+  entryorguid = 4335300,
   source_type = 9,
-  id = 0,
+  id = 5,
   link = 0,
   event_type = 0,
+  event_param1 = 69500,
+  event_param2 = 69500,
   action_type = 203,
   target_type = 23,
-  comment = 'Stagecoach Harness - Actionlist - The player leaves the carriage at Stormglen';
+  comment = 'Stagecoach Harness - Actionlist - 82 s after boarding (end of road 433530) the player leaves the carriage';
 INSERT INTO smart_scripts SET
-  entryorguid = 4335301,
+  entryorguid = 4335300,
   source_type = 9,
-  id = 1,
+  id = 6,
+  link = 0,
+  event_type = 0,
+  action_type = 62,
+  action_param1 = 0,
+  target_type = 23,
+  target_x = -2216.7,
+  target_y = 1817.4,
+  target_z = 11.8,
+  target_o = 3.9,
+  comment = 'Stagecoach Harness - Actionlist - Set the player down at the Stormglen drop point (donor jump target)';
+INSERT INTO smart_scripts SET
+  entryorguid = 4335300,
+  source_type = 9,
+  id = 7,
   link = 0,
   event_type = 0,
   event_param1 = 1000,
@@ -547,3 +556,14 @@ INSERT INTO smart_scripts SET
   action_param1 = 433531,
   target_type = 1,
   comment = 'Stagecoach Harness - Actionlist - After 1 s drive on along 433531';
+INSERT INTO smart_scripts SET
+  entryorguid = 4335300,
+  source_type = 9,
+  id = 8,
+  link = 0,
+  event_type = 0,
+  event_param1 = 15000,
+  event_param2 = 15000,
+  action_type = 41,
+  target_type = 1,
+  comment = 'Stagecoach Harness - Actionlist - Despawn 15 s later (path 433531 is about 10 s)';
