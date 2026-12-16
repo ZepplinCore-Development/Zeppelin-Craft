@@ -1,11 +1,14 @@
--- ACI-499 / quest 14416 "The Hungry Ettin": bring 5 Mountain Horses to Lorna Crowley 36457
+-- ACI-499 / ACI-534 quest 14416 "The Hungry Ettin": bring 5 Mountain Horses to Lorna Crowley 36457
 -- (credit 36560). Ride a Mountain Horse 36540 (vehicle 527); its bar spell 68903 Round Up Horse
 -- on a wild Mountain Horse 36555 triggers 68908 Rope in Horse, which summons a roped 36555
--- (SummonProperties 2501). Lorna pulses 68916 Mountain Horse Dummy every 3 s (AUTO SAI). In both
--- donors the horses were C++ (npc_mountain_horse_worgen / npc_summoned_mountain_horse_worgen).
+-- (SummonProperties 2501, a guardian whose owner/summoner is the RIDER, not the ridden horse).
+-- Lorna pulses 68916 Mountain Horse Dummy (15 yd) every 3 s (AUTO SAI). In both donors the horses
+-- were C++ (npc_mountain_horse_worgen / npc_summoned_mountain_horse_worgen).
 -- Replacement on 36555 only (the ridden 36540 needs no script: spellclick 46598 + its bar):
---   summoned -> follow the summoner (the ridden horse);
---   hit by Lorna's dummy -> credit 36560 to the summoner's charmer (the rider) and despawn;
+--   summoned -> event phase 1; in phase 1, every 1.5 s, move to within 3 yd of the rider.
+--     NOT SAI FOLLOW (29): a follower whose target rides a vehicle never moves once the vehicle
+--     drives off (ACI-534 Track A, both with the rider and with the owner-of-owner as target);
+--   hit by Lorna's dummy -> credit 36560 to the summoner (the rider) and despawn;
 --   a wild one hit by Rope in Horse -> despawn (it respawns on its spawn timer).
 -- Wild spawns stand 77 yd or more from Lorna, out of the dummy's reach.
 -- 68916 is conditioned to 36540 in the donor (C++ credited through the ridden horse); the
@@ -16,8 +19,9 @@ UPDATE creature_template SET AIName = 'SmartAI' WHERE entry = 36555;
 
 DELETE FROM smart_scripts WHERE source_type = 0 AND entryorguid = 36555;
 INSERT INTO smart_scripts (entryorguid, source_type, id, link, event_type, event_phase_mask, event_chance, event_flags, event_param1, event_param2, event_param3, event_param4, action_type, action_param1, action_param2, action_param3, action_param4, action_param5, action_param6, target_type, target_param1, target_param2, target_param3, target_x, target_y, target_z, target_o, comment) VALUES
-  (36555, 0, 0, 0, 54, 0, 100, 0, 0, 0, 0, 0, 29, 3, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 'Mountain Horse - On summoned - Follow summoner (I-499)'),
-  (36555, 0, 1, 2, 8, 0, 100, 0, 68916, 0, 0, 0, 33, 36560, 0, 0, 0, 0, 0, 23, 0, 0, 0, 0, 0, 0, 0, 'Mountain Horse - On Lorna dummy hit - Credit 36560 to rider (I-499)'),
+  (36555, 0, 0, 0, 54, 0, 100, 0, 0, 0, 0, 0, 22, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 'Mountain Horse - On summoned - Event phase 1 (roped, I-534)'),
+  (36555, 0, 4, 0, 60, 1, 100, 0, 500, 500, 1500, 1500, 69, 0, 0, 0, 3, 0, 0, 23, 0, 0, 0, 0, 0, 0, 0, 'Mountain Horse - Roped, every 1.5 s - Move to the rider (I-534)'),
+  (36555, 0, 1, 2, 8, 0, 100, 0, 68916, 0, 0, 0, 33, 36560, 0, 0, 0, 0, 0, 23, 0, 0, 0, 0, 0, 0, 0, 'Mountain Horse - On Lorna dummy hit - Credit 36560 to the summoner (rider) (I-499)'),
   (36555, 0, 2, 0, 61, 0, 100, 0, 0, 0, 0, 0, 41, 1000, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 'Mountain Horse - Linked - Despawn (I-499)'),
   (36555, 0, 3, 0, 8, 0, 100, 0, 68908, 0, 0, 0, 41, 500, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 'Mountain Horse - On roped (wild) - Despawn (I-499)');
 
