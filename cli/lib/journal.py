@@ -116,6 +116,8 @@ class _Loot:
                       "FROM reference_loot_template"):
             self.ref[r['Entry']].append(r)
         self.items: Dict[int, dict] = {}
+        # item -> "one of these" pool of the last creature()/gameobject() call: (table, entry, GroupId)
+        self.pool_of: Dict[int, tuple] = {}
 
     @staticmethod
     def _group_chances(rows: List[dict]) -> List[Tuple[dict, float]]:
@@ -135,38 +137,55 @@ class _Loot:
             out += [(r, float(r['Chance']) if r['Chance'] > 0 else share) for r in rs]
         return out
 
-    def resolve(self, rows: List[dict], scale: float = 1.0, depth: int = 0) -> Dict[int, float]:
+    def resolve(self, rows: List[dict], scale: float = 1.0, depth: int = 0, table: tuple = (),
+                picks: int = 1) -> Dict[int, float]:
         """item id -> drop chance (percent) from loot rows; references followed when they always roll
-        (Chance >= 100, or Chance 0 outside a group: the ACF-007 rule that skips world-drop tables)."""
+        (Chance >= 100, or Chance 0 outside a group: the ACF-007 rule that skips world-drop tables).
+        Records in pool_of the items of a "one of these" pool: a group of 2+ item rows whose chances total
+        90-110% (the ACF-007 AtlasLoot rule) in a table that always rolls; picks = how many times it rolls
+        (a reference with MaxCount 2 = "two of these"), 0 when it may not roll at all."""
         res: Dict[int, float] = {}
         if depth > 4:
             return res
-        for r, ch in self._group_chances(rows):
+        chances = self._group_chances(rows)
+        totals, sizes = defaultdict(float), defaultdict(int)
+        for r, ch in chances:
+            if r['GroupId'] and r['Item'] > 0 and not r['Reference']:
+                totals[r['GroupId']] += ch
+                sizes[r['GroupId']] += 1
+        for r, ch in chances:
             if r['Reference']:
                 if not (r['Chance'] >= 100 or (r['Chance'] == 0 and r['GroupId'] == 0)):
                     continue
                 rolls = max(1, r['MaxCount'] or 1)
-                sub = self.resolve(self.ref.get(r['Reference'], []), 1.0, depth + 1)
+                sub = self.resolve(self.ref.get(r['Reference'], []), 1.0, depth + 1, ('ref', r['Reference']),
+                                   picks * rolls if ch >= 100 and (r['MinCount'] or 1) == rolls else 0)
                 for iid, c in sub.items():
                     p = min(100.0, c * rolls) * scale * min(ch, 100.0) / 100.0
                     res[iid] = max(res.get(iid, 0.0), p)
             elif r['Item'] > 0:
                 p = min(100.0, ch) * scale
                 res[r['Item']] = max(res.get(r['Item'], 0.0), p)
+                g = r['GroupId']
+                if g and picks and sizes[g] > picks and 90 <= totals[g] <= 110:
+                    self.pool_of.setdefault(r['Item'], (table + (g,), picks))
         return res
 
     def creature(self, lootid: int) -> Dict[int, float]:
+        self.pool_of = {}
         if not lootid:
             return {}
         return self.resolve(self.db.w("SELECT Item, Reference, Chance, GroupId, MinCount, MaxCount "
-                                      "FROM creature_loot_template WHERE Entry=%s", (lootid,)))
+                                      "FROM creature_loot_template WHERE Entry=%s", (lootid,)), table=('c', lootid))
 
     def gameobject(self, go_entry: int) -> Dict[int, float]:
+        self.pool_of = {}
         row = self.db.w("SELECT type, data1 FROM gameobject_template WHERE entry=%s", (go_entry,))
         if not row or row[0]['type'] != 3 or not row[0]['data1']:
             return {}
         return self.resolve(self.db.w("SELECT Item, Reference, Chance, GroupId, MinCount, MaxCount "
-                                      "FROM gameobject_loot_template WHERE Entry=%s", (row[0]['data1'],)))
+                                      "FROM gameobject_loot_template WHERE Entry=%s", (row[0]['data1'],)),
+                            table=('g', row[0]['data1']))
 
 
 def _load_chests() -> List[dict]:
@@ -539,7 +558,7 @@ def build(report: Optional[list] = None, refresh_retail: bool = False) -> Tuple[
             for c in chest_list:
                 if not base and c.get('creature') in ct:
                     base = c['creature']
-            loot_by_d = {}
+            loot_by_d, pools_by_d = {}, {}
             creature_for_model = base
             for d in sorted(rows):
                 cre = None
@@ -551,32 +570,54 @@ def build(report: Optional[list] = None, refresh_retail: bool = False) -> Tuple[
                         cre = base
                 creature_for_model = creature_for_model or cre
                 items: Dict[int, float] = {}
+                pools: Dict[int, tuple] = {}
                 if cre and cre in ct:
                     items.update(loot.creature(ct[cre]['lootid']))
+                    pools.update(loot.pool_of)
                 for c in chest_list:
                     for e in c.get('creatures', []):
                         e = e if d == 0 else (ct.get(e, {}).get(f'difficulty_entry_{d}') if d <= MAX_DIFF else None)
                         if e in ct:
                             for iid, p in loot.creature(ct[e]['lootid']).items():
                                 items[iid] = max(items.get(iid, 0.0), p)
+                            for iid, k in loot.pool_of.items():
+                                pools.setdefault(iid, k)
                             creature_for_model = creature_for_model or e
                     gos = (c.get('gameobject_by_difficulty') or {}).get(str(d), c.get('gameobject_id'))
                     for goid in (gos if isinstance(gos, list) else [gos] if gos else []):
                         for iid, p in loot.gameobject(goid).items():
                             items[iid] = max(items.get(iid, 0.0), p)
+                        for iid, k in loot.pool_of.items():
+                            pools.setdefault(iid, k)
                 loot_by_d[d] = items
+                pools_by_d[d] = pools
                 if not cre and not chest_list:
                     report.append(f"  no creature: {name} [{d}] {ename}")
             # item details + notability filter
             all_ids = {i for it in loot_by_d.values() for i in it}
             _load_items(db, loot.items, all_ids - set(loot.items))
-            enc_loot = {}
+            enc_loot, enc_picks = {}, {}
             for d, items in loot_by_d.items():
                 keep = [(i, p) for i, p in items.items() if i in loot.items and _notable(loot.items[i], p)]
                 keep.sort(key=lambda ip: (-loot.items[ip[0]]['Quality'], loot.items[ip[0]]['InventoryType'] or 99,
                                           loot.items[ip[0]]['name']))
+                # pool numbers (1..n in order of first item) for pools with 2+ items left after the filter
+                pk = pools_by_d.get(d, {})
+                shown = defaultdict(int)
+                for i, _ in keep:
+                    if i in pk:
+                        shown[pk[i]] += 1
+                num, picks = {}, []
+                for i, _ in keep:
+                    k = pk.get(i)
+                    if k and shown[k] > k[1] and k not in num:
+                        num[k] = len(num) + 1
+                        picks.append(k[1])
+                keep = [(i, p, num.get(pk.get(i), 0)) for i, p in keep]
+                stats['loot_pools'] += len(num)
                 enc_loot[d] = keep
-                used_items.update(i for i, _ in keep)
+                enc_picks[d] = picks
+                used_items.update(i for i, _, _ in keep)
                 stats['loot_rows'] += len(keep)
                 if not keep and (m, d) in lfg:
                     stats['empty'] += 1
@@ -585,7 +626,7 @@ def build(report: Optional[list] = None, refresh_retail: bool = False) -> Tuple[
             if je:
                 matched.append(je)
                 stats['text_matched'] += 1
-            out_enc.append({'name': ename, 'creature': creature_for_model or 0, 'loot': enc_loot,
+            out_enc.append({'name': ename, 'creature': creature_for_model or 0, 'loot': enc_loot, 'picks': enc_picks,
                             '_je': je, 'desc': '', 'sections': []})
             enc_ids.append(len(out_enc))
             stats['encounters'] += 1
@@ -686,7 +727,7 @@ def _emit(instances, encounters, items, icons) -> str:
          '--   instances[i] = { map, name, mname (Map.dbc = GetInstanceInfo name), exp (1-based tier), raid, tex (LFG art), diffs = { {d, label, levels} },'
          ' enc = { encounter index } }',
          '--   instances[i].lore = retail journal instance text; dmap/floors = Interface\\WorldMap\\<dmap>\\<dmap><floor>_<1..12> tiles',
-         '--   encounters[i] = { name, creature, loot = { [difficulty] = { itemId, chance x10, ... } }, desc,'
+         '--   encounters[i] = { name, creature, loot = { [difficulty] = { itemId, chance x10, pool, ... } } (pool 0 = rolls alone, n = pool n), picks = { [difficulty] = { items pool n drops } }, desc,'
          ' sections = { { depth, kind (1 creature, 2 ability, 3 overview), title, body, icon, spellId } } }',
          '--   ZepJournalItems[id] = { name, quality, icon, inventoryType, class, subclass, allowableClass, itemLevel }',
          'ZepJournalData = {',
@@ -703,11 +744,12 @@ def _emit(instances, encounters, items, icons) -> str:
     for e in encounters:
         parts = []
         for d, keep in sorted(e['loot'].items()):
-            flat = ', '.join(f'{i}, {max(1, round(p * 10))}' for i, p in keep)
+            flat = ', '.join(f'{i}, {max(1, round(p * 10))}, {g}' for i, p, g in keep)
             parts.append(f'[{d}] = {{ {flat} }}')
+        picks = ', '.join(f"[{d}] = {{ {', '.join(map(str, pk))} }}" for d, pk in sorted(e['picks'].items()) if pk)
         secs = ', '.join(f"{{ {d}, {k}, {_lua_str(t)}, {_lua_str(b)}, {_lua_str(ic)}, {sid} }}"
                          for d, k, t, b, ic, sid in e['sections'])
-        L.append(f"\t\t{{ name = {_lua_str(e['name'])}, creature = {e['creature']}, loot = {{ {', '.join(parts)} }}, "
+        L.append(f"\t\t{{ name = {_lua_str(e['name'])}, creature = {e['creature']}, loot = {{ {', '.join(parts)} }}, picks = {{ {picks} }}, "
                  f"desc = {_lua_str(e['desc'])}, sections = {{ {secs} }} }},")
     L += ['\t},', '};', 'ZepJournalItems = {']
     for iid in sorted(items):
