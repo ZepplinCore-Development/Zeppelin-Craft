@@ -55,15 +55,50 @@ def _stock_pane(did):
 def _model_pane(model):
     """The pane of the model option that ships: the viewer pick (choices/layers.json mesh), else the
     catalog's current option (no pick = today's winner, i.e. what PATCH-Q ships), else None (stock)."""
-    pick = ((_json('choices/layers.json').get('mesh') or {}).get(model) or {}).get('option')
+    pk = (_json('choices/layers.json').get('mesh') or {}).get(model) or {}
+    # a pick names the mesh option + its skin set ('4a265bcdfe58+r16qmg3l'); panes are keyed by the mesh option
+    # alone (file_option) - an exact match only missed every such pick and drew stock (crypt fiend 6841, Anub'kesh)
+    picks = [o for o in (pk.get('option'), pk.get('file_option'), (pk.get('option') or '').split('+')[0]) if o]
     entries = [a for a in _json('data/v2/assets.json')['assets'] if a.get('path') == model]
     entries += [a for a in _json('data/v2/catalog.json')['stock'] if a.get('path') == model]
-    for e in entries:
-        want = pick or e.get('current')
-        for p in e.get('panes', []):
-            if p.get('option') == want:
-                return p
+    for want in picks or [None]:
+        for e in entries:
+            for p in e.get('panes', []):
+                if p.get('option') == (want or e.get('current')):
+                    return p
     return None
+
+
+_FILE_INDEX = None
+
+
+def _shipped_file(logical):
+    """The file a client would load for a logical path (lower case, '/'): a zpak's parsed-assets copy (the
+    highest-priority zpak that has it is not resolved here - any shipped copy beats stock), else the stock
+    extract (Asset Library STOCK, patch MPQs first). None when neither has it."""
+    global _FILE_INDEX
+    if _FILE_INDEX is None:
+        import os
+        _FILE_INDEX = {}
+        stock = CRAFT.parent / 'Zeppelin-Tools' / 'Asset Library' / 'STOCK' / 'files'
+        roots = sorted(stock.glob('patch*'), reverse=True) + sorted(stock.glob('common*')) + sorted(stock.glob('*'))
+        roots = list(CRAFT.glob('zpaks/*/mpq/parsed-assets')) + roots
+        for root in roots:
+            for d, _, fs in os.walk(root):
+                rel = os.path.relpath(d, root).replace(os.sep, '/').lower()
+                for f in fs:
+                    _FILE_INDEX.setdefault(f'{rel}/{f.lower()}', Path(d) / f)
+    return _FILE_INDEX.get(logical.lower())
+
+
+def _store(path):
+    """Copy a file into the viewer's content store (files/cas, sha1-named as viewer_v2.Store) -> its store name."""
+    data = Path(path).read_bytes()
+    name = hashlib.sha1(data).hexdigest()[:20] + Path(path).suffix.lower()
+    dest = VIEWER / 'files' / 'cas' / name
+    if not dest.exists():
+        dest.write_bytes(data)
+    return name
 
 
 def equip_items(entry):
@@ -97,6 +132,11 @@ def equip_items(entry):
             fm = _json(f'data/maps/{src}.json')
             stem = m[:-3]
             ovr.update({k: v for k, v in fm.items() if k == m or k == tx or (k.startswith(stem) and k.endswith('.skin'))})
+        # the borrowing pane may wield the same model in another colour (Brrglok's orange fish: only green/blue
+        # panes) - a file it does not map comes from the shipped/stock files, else it draws black
+        for k in (m, m[:-3] + '00.skin', tx):
+            if k not in ovr and _shipped_file(k):
+                ovr[k] = _store(_shipped_file(k))
         items.append(dict(a=attach, m=m, t=tx))
     return items, ovr
 
@@ -133,13 +173,14 @@ def pane_url(display_id, object_scale=1.0, entry=None):
             skins[k] = skins[k] if p is stock else 0
     scale = d['scale'] * object_scale
     cam = p.get('camera')
-    r = scale / (p.get('scale') or 1)
+    r = scale   # the pane camera is in the model's unscaled units (= its bbox); /pane scale put mine spider 9829 (0.1) 7x too far
     prm = dict(src='v2', model=model, map=p['map'], skins=','.join(map(str, skins)), scale=round(scale, 3))
     if cam:
         prm['cam'] = ','.join(str(round(v * r, 3)) for v in cam['target'] + [cam['dist']])
     if p.get('mesh'):
         prm['mesh'] = ','.join(map(str, p['mesh']))
-        prm['g0all'] = '1'
+        if not model.startswith('character/'):   # creature rule: group 0 always drawn, all variants. On a character
+            prm['g0all'] = '1'                   # body group 0 is the hair: every hairstyle at once (Sedrael 17115)
     if char:
         prm['tex'] = ','.join(f'{k}:{v}' for k, v in sorted(p['tex'].items(), key=lambda kv: int(kv[0])))
         if p.get('scalp'):
@@ -186,7 +227,11 @@ def crop_to_model(png, pad=24):
     s = max(x1 - x0, y1 - y0) + 2 * pad
     cx, cy = (x0 + x1) // 2, (y0 + y1) // 2
     out = Image.new('RGB', (s, s), im.getpixel((2, 2)))
-    out.paste(im.crop((cx - s // 2, cy - s // 2, cx + s // 2, cy + s // 2)), (0, 0))
+    # crop only inside the shot: past its edge PIL fills black (the strips on Ithelas/Gravewing/Brrglok, whose
+    # models touch the shot's edge); the square's overhang keeps the background colour
+    l, t = cx - s // 2, cy - s // 2
+    L, T, R, B = max(l, 0), max(t, 0), min(l + s, im.width), min(t + s, im.height)
+    out.paste(im.crop((L, T, R, B)), (L - l, T - t))
     return out
 
 
@@ -268,6 +313,8 @@ def item_tooltip(entry, width=None):
         lines.append(((SLOT.get(inv, ''), qr.TEXT), (right, qr.TEXT) if right else None, f))
     if n('dmg_max1'):
         lines.append(((f"{n('dmg_min1')} - {n('dmg_max1')} Damage", qr.TEXT), (f"Speed {n('delay') / 1000:.2f}", qr.TEXT), f))
+        if n('delay'):   # the game's DPS line under the damage line
+            W(f"({(n('dmg_min1') + n('dmg_max1')) / 2 / (n('delay') / 1000):.1f} damage per second)")
     if n('armor'):
         W(f"{n('armor')} Armor")
     equip = []
@@ -288,8 +335,6 @@ def item_tooltip(entry, width=None):
         W(f"Requires Level {n('RequiredLevel')}")
     if inv:
         W(f"Item Level {n('ItemLevel')}", TT_YELLOW)
-    for e in equip:
-        W(e, TT_GREEN)
     flavour = f'"{r["description"]}"' if r['description'] else ''
     money = n('SellPrice')
     pad, gap = 9 * S, 4 * S
@@ -297,6 +342,15 @@ def item_tooltip(entry, width=None):
     need = max(probe.textlength(a[0], font=fo) + (probe.textlength(b[0], font=fo) + 24 * S if b else 0)
                for a, b, fo in lines)
     w = int(width or max(need + 2 * pad, 200 * S))
+    for e in equip:   # "Equip: ..." lines wrap to the box like the flavour text (they never set the width)
+        cur = ''
+        for wd in e.split():
+            if cur and probe.textlength(cur + ' ' + wd, font=f) > w - 2 * pad:
+                W(cur, TT_GREEN)
+                cur = wd
+            else:
+                cur = (cur + ' ' + wd).strip()
+        W(cur, TT_GREEN)
     if flavour:   # the flavour line wraps to the box; it never sets the width
         cur = ''
         for wd in flavour.split():
@@ -306,6 +360,27 @@ def item_tooltip(entry, width=None):
             else:
                 cur = (cur + ' ' + wd).strip()
         W(cur, TT_YELLOW)
+    # a fixed-width box never overflows: a left/right pair that does not fit (damage + speed) puts the right part on
+    # its own line, and any line still too long word-wraps
+    room, flowed = w - 2 * pad, []
+    for a_, b_, fo in lines:
+        if b_ and probe.textlength(a_[0], font=fo) + probe.textlength(b_[0], font=fo) + 12 * S > room:
+            parts = [(a_, None), (b_, None)]
+        else:
+            parts = [(a_, b_)]
+        for pa, pb in parts:
+            if pb or probe.textlength(pa[0], font=fo) <= room:
+                flowed.append((pa, pb, fo))
+                continue
+            cur = ''
+            for wd in pa[0].split():
+                if cur and probe.textlength(cur + ' ' + wd, font=fo) > room:
+                    flowed.append(((cur, pa[1]), None, fo))
+                    cur = wd
+                else:
+                    cur = (cur + ' ' + wd).strip()
+            flowed.append(((cur, pa[1]), None, fo))
+    lines = flowed
     h = pad * 2 + sum(fo.size + gap for _, _, fo in lines) + (f.size + gap if money else 0)
     img = Image.new('RGB', (w, h), TT_BG)
     d = ImageDraw.Draw(img)
@@ -340,7 +415,7 @@ def zone_map(plan, i, width):
     from lib import quest_render as qr
     from lib import rare as rl
     _, r, I = rl.entries(plan)[i]
-    m = qr.map_data(I['quest']['H'], {'QuestSortID': plan['zone']})
+    m = qr.map_data(I['quest'][rl.sides(plan)[-1]], {'QuestSortID': plan['zone']})
     if not m:
         return None
     m.update(polys=[], spots=[])
@@ -374,7 +449,7 @@ def zone_map(plan, i, width):
     for x, y in spots:                              # skull-ish rare marker
         d.ellipse([x - 9, y - 9, x + 9, y + 9], fill=(20, 10, 0), outline=RARE_MARK, width=3)
     hubs = []
-    for sd, col in (('A', A_BLUE), ('H', H_RED)):
+    for sd, col in [(s_, c_) for s_, c_ in (('A', A_BLUE), ('H', H_RED)) if s_ in rl.sides(plan)]:
         h = plan['hubs'][sd][r['quests'][sd]['ender_key']]
         x, y = xy(h['x'], h['y'])
         x, y = min(max(x, 16), W - 16), min(max(y, 16), H - 16)
@@ -459,19 +534,20 @@ def card(plan, i, log=print):
     y += LINE['head'] * S
     rows = _q("SELECT it.entry, it.name, it.Quality, clt.Chance, it.displayid, it.startquest FROM creature_loot_template clt "
               f"JOIN item_template it ON it.entry = clt.Item WHERE clt.Entry = {I.get('lootid', I['entry'])} AND clt.Reference = 0 "
-              f"AND clt.Item IN ({I['trophy']['A']}, {I['green']}, {I['blue']}) ORDER BY it.Quality DESC")
+              f"AND clt.Item IN ({I['trophy'][rl.sides(plan)[0]]}, {I['green']}, {I['blue']}) ORDER BY it.Quality DESC")
     for row in rows:
         icon = _q(f"SELECT id, icon_1 FROM itemdisplayinfo WHERE id = {row[4]}", dbc=True)
         ic = qr._icon(icon[0][1] if icon and len(icon[0]) > 1 else None).resize((42 * S, 42 * S))
         img.paste(ic, (x, y))
         d.rectangle([x, y, x + 42 * S - 1, y + 42 * S - 1], outline=QUALITY.get(int(row[2]), qr.TEXT), width=S)
         d.text((x + 50 * S, y), row[1], font=font(TYPE['body']), fill=QUALITY.get(int(row[2]), qr.TEXT))
-        note = 'Starts a quest (one for each side)' if int(row[5]) else f"{float(row[3]):g}% chance"
+        note = ('Starts a quest (one for each side)' if len(rl.sides(plan)) == 2 else 'Starts a quest') if int(row[5]) else f"{float(row[3]):g}% chance"
         d.text((x + 50 * S, y + 23 * S), note, font=font(TYPE['small']), fill=qr.GREY)
         y += 50 * S
 
-    tw = (W - 4 * 12 * S) // 3
-    tips = [item_tooltip(e, width=tw) for e in (I['blue'], I['green'], I['trophy']['A'])]
+    # the two gear tooltips at half the card each; the trophy needs none (the drops list says it starts a quest)
+    tw = (W - 3 * 12 * S) // 2
+    tips = [item_tooltip(e, width=tw) for e in (I['blue'], I['green'])]
     th = max(tp.height for tp in tips)
     band = Image.new('RGB', (W, th + 24 * S), qr.PANEL)
     for k, tp in enumerate(tips):
@@ -494,6 +570,11 @@ def card(plan, i, log=print):
     return f
 
 
+def _item_quality(entry):
+    r = _q(f"SELECT entry, Quality FROM item_template WHERE entry = {int(entry)}")
+    return int(r[0][1]) if r else 3
+
+
 def _item_name(entry):
     """item_template name (a stock rare's own unique item has no name in the plan)."""
     return _q(f"SELECT entry, name FROM item_template WHERE entry = {int(entry)}")[0][1]
@@ -510,13 +591,16 @@ def payload(plan, i, log=print):
         ent = json.loads(MANIFEST.read_text())[str(I['entry'])]
     png = Path(ent['file'])
     hubs = plan['hubs']
-    qa, qh = r['quests']['A'], r['quests']['H']
+    from lib import rare as rl
+    who = ', '.join(f"{'Alliance' if sd == 'A' else 'Horde'}: {hubs[sd][r['quests'][sd]['ender_key']]['name']}"
+                    for sd in rl.sides(plan))
     stock = I['entry'] in {st['entry'] for st in plan.get('stock_trophies', [])}
     embed = {'title': r['name'], 'color': 0x0070DD, 'image': {'url': f'attachment://{png.name}'},
              'description': (f"Level {r['level']} rare - {r.get('area', '')}\n"
                              f"{'Now drops' if stock else 'Drops'} **{r['trophy']['name']}**, which starts a trophy quest "
-                             f"(Alliance: {hubs['A'][qa['ender_key']]['name']}, Horde: {hubs['H'][qh['ender_key']]['name']}), "
-                             f"plus either **{_item_name(I['green'])}** or, more rarely, **{_item_name(I['blue'])}**."),
+                             f"({who}), " +
+                             (f"plus either **{_item_name(I['green'])}** or **{_item_name(I['blue'])}**." if _item_quality(I['blue']) == 2 else
+                              f"plus either **{_item_name(I['green'])}** or, more rarely, **{_item_name(I['blue'])}**.")),
              'footer': {'text': f"Rare {I['entry']}"}}
     head = 'Updated rare' if stock else 'New rare'   # stock rare given the standard recipe vs a generated one
     return {'content': f"**{head} in {plan['zone_name']}**", 'embeds': [embed]}, png

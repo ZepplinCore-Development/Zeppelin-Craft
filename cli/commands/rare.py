@@ -96,7 +96,7 @@ def rare_plan(zone_name, init, zone, map_id, slot, pick, restyle):
         I = rl.ids(plan, i)
         spots = len(r.get('points', [])) or f"{len(r.get('path', []))}-point patrol"
         click.echo(f"{I['entry']}  {r['name']} (lvl {r['level']}, {r['shape']}, {spots}) from {r['source']}; "
-                   f"quests {I['quest']['A']}/{I['quest']['H']}, items {I['trophy']['A']}-{I['blue']}")
+                   f"quests {'/'.join(str(I['quest'][x]) for x in rl.sides(plan))}, items {I['trophy']['A']}-{I['blue']}")
 
 
 @rare.command('build')
@@ -208,6 +208,8 @@ def rare_test_cmd(zone_name, key, side, char, minutes, instance, ready):
     """
     from lib import rare_test as rt
     plan, idx = _plan_rares(zone_name, [key], stock=True)
+    if side not in rl.sides(plan):
+        raise click.ClickException(f"{plan['zone_name']} serves side {rl.sides(plan)} only")
     if instance:
         acct = rt.ensure_instance(instance, log=click.echo)
         if not ready:
@@ -223,13 +225,17 @@ def rare_test_cmd(zone_name, key, side, char, minutes, instance, ready):
 @click.argument('zone_name')
 @click.argument('keys', nargs=-1)
 @click.option('--minutes', default=30, help='budget for finding each rare')
-def rare_test_all(zone_name, keys, minutes):
-    """Test every rare of a zone IN PARALLEL: one bot per rare on its own instance, sides alternating.
+@click.option('--base', default=0, help='instance offset: rare n runs on instance base+n+1 (account ZEPRARE<base+n+1>). '
+              'Give each zone its own block (0, 10, 20 ...) to test several zones at once')
+def rare_test_all(zone_name, keys, minutes, base):
+    """Test every rare of a zone, ONE AFTER ANOTHER: one bot per rare on its own instance, sides alternating.
 
     \b
-    Rare n -> account ZEPRARE<n+1>, port 8171+n, character Rt<Key>, side H for even n, A for odd n
-    (a rare dies once per run, so each rare is tested on one side). Logs: logs/f244_test_<key>.log.
-    Prints each rare's step lines on completion and exits non-zero if any failed.
+    Rare n -> account ZEPRARE<base+n+1>, character Rt<Key>, side H for even n, A for odd n (a one-faction zone:
+    its side). Sequential because Rare Hunts keep ONE rare alive per zone: each test cycles the zone event as a
+    GM (`.zeprare` = the live rare and where it is; teleport, kill it, `.respawn` its spawn = the zone rolls
+    again) until its rare is live, then plays it with `.gm off`. Zones are independent: run them in parallel
+    with different --base. Logs: logs/f244_test_<key>.log. Exits non-zero if any failed.
     """
     import subprocess
     import sys as _sys
@@ -241,19 +247,19 @@ def rare_test_all(zone_name, keys, minutes):
     procs, jobs = [], []
     for n, i in enumerate(idx):        # accounts + characters one at a time: parallel test-setup collides
         r = view[i][1]
-        side = 'H' if n % 2 == 0 else 'A'
+        sd = rl.sides(plan)
+        side = sd[0] if len(sd) == 1 else ('H' if n % 2 == 0 else 'A')   # one-faction zone: every bot on its side
         char = 'Rt' + ''.join(ch for ch in r['key'].title() if ch.isalpha())[:10]
-        acct = rt.ensure_instance(i + 1, log=click.echo)
+        acct = rt.ensure_instance(base + i + 1, log=click.echo)
         rt.setup_char(plan, i, side, char, acct, log=click.echo)
         jobs.append((n, i, r, side, char))
+    bad = 0
     for n, i, r, side, char in jobs:
         log = logs / f"f244_test_{r['key']}.log"
         cmd = [_sys.executable, '-u', '-m', 'cli.zep', 'world', 'rare', 'test', zone_name, r['key'], '--side', side,
-               '--char', char, '--instance', str(i + 1), '--ready', '--minutes', str(minutes)]
-        procs.append((r, side, char, log, subprocess.Popen(cmd, stdout=log.open('w'), stderr=subprocess.STDOUT)))
-        click.echo(f"{r['name']}: side {side}, {char} on ZEPRARE{i + 1}, log {log}")
-    bad = 0
-    for r, side, char, log, p in procs:
+               '--char', char, '--instance', str(base + i + 1), '--ready', '--minutes', str(minutes)]
+        click.echo(f"{r['name']}: side {side}, {char} on ZEPRARE{base + i + 1}, log {log}")
+        p = subprocess.Popen(cmd, stdout=log.open('w'), stderr=subprocess.STDOUT)
         p.wait()
         bad += p.returncode != 0
         click.echo(f"\n== {r['name']} ({side}) exit {p.returncode}")

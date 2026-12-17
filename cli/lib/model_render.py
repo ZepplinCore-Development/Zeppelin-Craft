@@ -41,7 +41,8 @@ def pane_url_for_model(path: str) -> str:
         prm['cam'] = ','.join(str(round(v, 3)) for v in cam['target'] + [cam['dist']])
     if p.get('mesh'):
         prm['mesh'] = ','.join(map(str, p['mesh']))
-        prm['g0all'] = '1'
+        if not path.startswith('character/'):   # group 0 of a character body = hair (see rare_render.pane_url)
+            prm['g0all'] = '1'
     if p.get('items'):
         prm['items'] = json.dumps(p['items'], separators=(',', ':'))
     return rr.VIEWER_URL + 'pane.html?' + urlencode(prm)

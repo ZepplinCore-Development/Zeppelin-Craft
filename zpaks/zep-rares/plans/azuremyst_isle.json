@@ -1,0 +1,2033 @@
+{
+ "zone": 3524,
+ "map": 1,
+ "zone_name": "Azuremyst Isle",
+ "slot": 4,
+ "items_first": 85920,
+ "world_map_area": 464,
+ "hubs": {
+  "A": {
+   "menelaous": {
+    "npc": 17116,
+    "name": "Exarch Menelaous",
+    "place": "Azure Watch",
+    "x": 5432.5,
+    "y": 5715.4
+   },
+   "acteon": {
+    "npc": 17110,
+    "name": "Acteon",
+    "place": "Azure Watch",
+    "x": 5396.4,
+    "y": 5606.8
+   },
+   "arugoo": {
+    "npc": 17114,
+    "name": "Arugoo of the Stillpine",
+    "place": "Azure Watch",
+    "x": 5419.5,
+    "y": 5623.7
+   }
+  },
+  "H": {}
+ },
+ "reward": {
+  "xp_difficulty": 5,
+  "money": 2200,
+  "rep_value": 5
+ },
+ "demote": [],
+ "rares": [
+  {
+   "key": "vashreen",
+   "source": 17194,
+   "name": "Vashreen the Tideblade",
+   "subname": "",
+   "level": 9,
+   "size": 1.15,
+   "display": 4764,
+   "respawn": 14400,
+   "shape": "camp",
+   "trophy": {
+    "name": "Vashreen's Crest Scale",
+    "display": 20952,
+    "description": "A broad crest scale, edged sharp as a blade."
+   },
+   "quests": {
+    "A": {
+     "ender_key": "menelaous",
+     "title": "The Tideblade's Scale",
+     "details": "This broad scale was torn from the crest of Vashreen the Tideblade, champion of the Wrathscale naga. The naga at Wrathscale Point took his orders as if they came from Queen Azshara herself.$B$BExarch Menelaous leads the draenei at Azure Watch. He will want to know that the naga have lost their champion.",
+     "objectives": "Bring Vashreen's Crest Scale to Exarch Menelaous at Azure Watch.",
+     "request": "The tide brings us more naga every day, $N. What news do you carry?",
+     "offer": "Vashreen's crest scale! The Tideblade led every raid the Wrathscale made on our survivors along the coast.$B$BWithout him the naga will hold back, and our people can search the wreckage in peace. The Light has guided your blade, $N."
+    }
+   },
+   "green": {
+    "base": 28143,
+    "name": "Tideblade Girdle",
+    "ilvl": 11,
+    "req": 6,
+    "class": "warrior",
+    "role": "melee"
+   },
+   "blue": {
+    "base": 28148,
+    "name": "Vashreen's Scaled Bracers",
+    "ilvl": 11,
+    "req": 6,
+    "class": "warrior",
+    "role": "melee"
+   },
+   "points": [
+    [
+     4702.99,
+     6351.63,
+     25.56,
+     4.386
+    ],
+    [
+     4704.07,
+     5954.23,
+     -1.52,
+     3.921
+    ],
+    [
+     4779.63,
+     6665.83,
+     -37.0,
+     4.859
+    ],
+    [
+     4558.43,
+     6158.43,
+     -0.34,
+     4.412
+    ]
+   ],
+   "area": "Wrathscale Point"
+  },
+  {
+   "key": "brrglok",
+   "source": 17191,
+   "name": "Brrglok the Siltcaller",
+   "subname": "",
+   "level": 10,
+   "size": 1.15,
+   "display": 31,
+   "respawn": 14400,
+   "shape": "camp",
+   "trophy": {
+    "name": "Brrglok's Tide Charm",
+    "display": 8047,
+    "description": "A spiral shell strung on kelp. It hums like the sea."
+   },
+   "quests": {
+    "A": {
+     "ender_key": "menelaous",
+     "title": "The Siltcaller",
+     "details": "This spiral shell hung on a kelp cord around the neck of Brrglok the Siltcaller, the oldest oracle of the Siltfin murlocs. When he sang into it, the tide rose and the whole tribe came running.$B$BExarch Menelaous has lost supply crates to the Siltfin raids on the shore. He will be glad to hear that the Siltcaller is silent.",
+     "objectives": "Bring Brrglok's Tide Charm to Exarch Menelaous at Azure Watch.",
+     "request": "Have the murlocs struck at the shore again, $N?",
+     "offer": "The Siltcaller's charm. My people heard his song from the beach every night, and every morning another crate was gone.$B$BThe Siltfin will scatter without him. You have our thanks, $N."
+    }
+   },
+   "green": {
+    "base": 28146,
+    "name": "Siltfin Kelp Wraps",
+    "ilvl": 12,
+    "req": 7,
+    "class": "mage",
+    "role": "caster"
+   },
+   "blue": {
+    "base": 21931,
+    "name": "Brrglok's Black Pearl",
+    "ilvl": 12,
+    "req": 7,
+    "displayid": 9837,
+    "class": "priest",
+    "role": "healer"
+   },
+   "points": [
+    [
+     4819.26,
+     7186.13,
+     2.08,
+     0.963
+    ],
+    [
+     6516.88,
+     6184.73,
+     -4.89,
+     5.964
+    ],
+    [
+     4249.57,
+     7119.83,
+     0.35,
+     0.324
+    ],
+    [
+     6092.64,
+     6410.03,
+     -2.46,
+     4.893
+    ]
+   ],
+   "area": "Silting Shore, Silvermyst Isle coast"
+  },
+  {
+   "key": "grimbristle",
+   "source": 17185,
+   "name": "Grimbristle the Maddened",
+   "subname": "",
+   "level": 10,
+   "size": 1.15,
+   "display": 145,
+   "respawn": 14400,
+   "shape": "camp",
+   "trophy": {
+    "name": "Grimbristle's Tainted Pelt",
+    "display": 8794,
+    "description": "Matted fur, stiff with crystal dust."
+   },
+   "quests": {
+    "A": {
+     "ender_key": "arugoo",
+     "title": "The Maddened Ursa",
+     "details": "This patch of fur came from Grimbristle the Maddened, the largest of the Bristlelimb furbolgs. The crystal dust from the crashed Exodar is ground deep into the pelt. It drove him mad before it drove the rest of his tribe to war.$B$BArugoo of the Stillpine waits at Azure Watch. His people were the Bristlelimb's brothers once. He will want to see this.",
+     "objectives": "Bring Grimbristle's Tainted Pelt to Arugoo of the Stillpine at Azure Watch.",
+     "request": "Arugoo smells Bristlelimb on you, $N.",
+     "offer": "Grimbristle... Arugoo knew him once, before the red crystals fell. Strong, kind. Then the madness came, and Grimbristle led the Bristlelimb against their brothers.$B$BNow he can rest. Arugoo thanks you, $N."
+    }
+   },
+   "green": {
+    "base": 4239,
+    "name": "Bristlelimb Mauler Gloves",
+    "ilvl": 12,
+    "req": 7,
+    "class": "rogue",
+    "role": "melee"
+   },
+   "blue": {
+    "base": 5254,
+    "name": "Grimbristle's Pelt Spaulders",
+    "ilvl": 12,
+    "req": 7,
+    "class": "warrior",
+    "role": "melee"
+   },
+   "points": [
+    [
+     5043.85,
+     6551.13,
+     12.49,
+     5.395
+    ],
+    [
+     4906.94,
+     6587.33,
+     26.17,
+     2.818
+    ],
+    [
+     4950.95,
+     6449.63,
+     26.25,
+     2.205
+    ],
+    [
+     5160.87,
+     6511.03,
+     9.97,
+     0.019
+    ]
+   ],
+   "area": "Bristlelimb Village"
+  },
+  {
+   "key": "clackjaw",
+   "source": 17217,
+   "name": "Clackjaw the Barbed",
+   "subname": "",
+   "level": 10,
+   "size": 1.15,
+   "display": 979,
+   "respawn": 14400,
+   "shape": "camp",
+   "trophy": {
+    "name": "Clackjaw's Barbed Claw",
+    "display": 1496,
+    "description": "A huge crab claw, bristling with spines."
+   },
+   "quests": {
+    "A": {
+     "ender_key": "acteon",
+     "title": "Clackjaw",
+     "details": "This spiny claw belonged to Clackjaw the Barbed, an old crawler as big as a cart. It has snapped fishing lines and fishermen's fingers all along the coast of Azuremyst Isle.$B$BActeon the hunter trainer at Azure Watch has heard plenty of stories about the giant crab. He will want proof.",
+     "objectives": "Bring Clackjaw's Barbed Claw to Acteon at Azure Watch.",
+     "request": "That's a fine claw you have there, $N.",
+     "offer": "So Clackjaw was real! I sent three young hunters after him, and every one came back with a story and no claw.$B$BYou will make a fine hunter, $N. Keep the shell, I keep the claw."
+    }
+   },
+   "green": {
+    "base": 24107,
+    "name": "Barbed Carapace Hauberk",
+    "ilvl": 12,
+    "req": 7,
+    "class": "warrior",
+    "role": "melee"
+   },
+   "blue": {
+    "base": 27399,
+    "name": "Clackjaw's Shell",
+    "ilvl": 12,
+    "req": 7,
+    "displayid": 18650,
+    "class": "warrior",
+    "role": "tank"
+   },
+   "points": [
+    [
+     5573.5,
+     5187.83,
+     -2.19,
+     2.271
+    ],
+    [
+     4830.97,
+     6748.13,
+     -5.38,
+     3.089
+    ],
+    [
+     6720.77,
+     5784.33,
+     -5.01,
+     6.105
+    ],
+    [
+     6325.42,
+     5126.73,
+     0.75,
+     0.755
+    ]
+   ],
+   "area": "The shores of Azuremyst Isle"
+  },
+  {
+   "key": "sunthief",
+   "source": 17591,
+   "name": "Sedrael Sunthief",
+   "subname": "",
+   "level": 8,
+   "size": 1.15,
+   "display": null,
+   "respawn": 14400,
+   "shape": "camp",
+   "trophy": {
+    "name": "Sunthief's Crystal Pouch",
+    "display": 1168,
+    "description": "Heavy with power crystals stolen from the draenei pods."
+   },
+   "quests": {
+    "A": {
+     "ender_key": "menelaous",
+     "title": "The Sunthief",
+     "details": "This pouch is full of power crystals pried from the draenei escape pods. Sedrael Sunthief led the blood elf bandits who stripped the wreckage while the survivors were still crawling from the pods.$B$BExarch Menelaous needs every crystal he can find to repair the Exodar. He will want these back.",
+     "objectives": "Bring Sunthief's Crystal Pouch to Exarch Menelaous at Azure Watch.",
+     "request": "Is that one of our crystals I see, $N?",
+     "offer": "Our crystals! The Sunthief took these from the pods of the wounded, and left them without light or warmth.$B$BThe Exodar will shine with them again. Thank you, $N."
+    }
+   },
+   "green": {
+    "base": 23404,
+    "name": "Sunthief's Soft Boots",
+    "ilvl": 10,
+    "req": 5,
+    "class": "rogue",
+    "role": "melee"
+   },
+   "blue": {
+    "base": 25438,
+    "name": "Pilfered Draenic Pendant",
+    "ilvl": 10,
+    "req": 5,
+    "class": "priest",
+    "role": "healer"
+   },
+   "points": [
+    [
+     5214.22,
+     6174.63,
+     15.86,
+     1.42
+    ],
+    [
+     6333.07,
+     5432.13,
+     22.09,
+     3.556
+    ],
+    [
+     6135.38,
+     6166.53,
+     13.35,
+     5.61
+    ],
+    [
+     5160.81,
+     5470.43,
+     19.37,
+     0.756
+    ]
+   ],
+   "area": "Pod Cluster, Pod Wreckage, Menagerie Wreckage"
+  },
+  {
+   "key": "duskfang",
+   "source": 17203,
+   "name": "Duskfang the Prowler",
+   "subname": "",
+   "level": 10,
+   "size": 1.15,
+   "display": 599,
+   "respawn": 14400,
+   "shape": "roaming",
+   "trophy": {
+    "name": "Duskfang's Fang",
+    "display": 959,
+    "description": "A long black fang, still sharp."
+   },
+   "quests": {
+    "A": {
+     "ender_key": "acteon",
+     "title": "The Black Prowler",
+     "details": "This long black fang came from Duskfang, the great nightstalker that prowls from Moongraze Woods to the hills below Stillpine Hold. The moongraze herds scatter whenever it is near.$B$BActeon trains the hunters at Azure Watch. He has been tracking the black cat for weeks.",
+     "objectives": "Bring Duskfang's Fang to Acteon at Azure Watch.",
+     "request": "You have the look of a hunter who has seen something, $N.",
+     "offer": "Duskfang's fang! I found its tracks every morning and never once saw the cat.$B$BYou have done what I could not, $N. The moongraze herds can rest now."
+    }
+   },
+   "green": {
+    "base": 24108,
+    "name": "Nightstalker Hide Leggings",
+    "ilvl": 12,
+    "req": 7,
+    "class": "rogue",
+    "role": "melee"
+   },
+   "blue": {
+    "base": 28150,
+    "name": "Duskfang Shadowcloak",
+    "ilvl": 12,
+    "req": 7,
+    "class": "rogue",
+    "role": "melee"
+   },
+   "path": [
+    [
+     5716.04,
+     6122.73,
+     0.84
+    ],
+    [
+     5746.28,
+     6097.13,
+     1.89
+    ],
+    [
+     5736.81,
+     6088.63,
+     1.37
+    ],
+    [
+     5743.31,
+     6012.93,
+     3.07
+    ],
+    [
+     5757.4,
+     5979.13,
+     6.38
+    ],
+    [
+     5732.35,
+     5962.23,
+     6.12
+    ],
+    [
+     5723.65,
+     5940.13,
+     4.4
+    ],
+    [
+     5733.99,
+     5919.53,
+     5.15
+    ],
+    [
+     5756.21,
+     5925.63,
+     7.34
+    ],
+    [
+     5770.5,
+     5923.63,
+     6.88
+    ],
+    [
+     5827.29,
+     5908.53,
+     3.4
+    ],
+    [
+     5877.7,
+     5948.23,
+     8.42
+    ],
+    [
+     5921.71,
+     5913.03,
+     3.06
+    ],
+    [
+     5965.58,
+     5870.73,
+     1.46
+    ],
+    [
+     5945.59,
+     5852.33,
+     4.24
+    ],
+    [
+     5950.44,
+     5821.03,
+     2.64
+    ],
+    [
+     5878.02,
+     5821.33,
+     4.98
+    ],
+    [
+     5808.11,
+     5793.13,
+     3.92
+    ],
+    [
+     5801.43,
+     5784.03,
+     4.45
+    ],
+    [
+     5797.62,
+     5803.23,
+     2.44
+    ],
+    [
+     5749.45,
+     5786.53,
+     4.66
+    ],
+    [
+     5739.54,
+     5759.73,
+     1.71
+    ],
+    [
+     5725.96,
+     5814.43,
+     4.0
+    ],
+    [
+     5715.83,
+     5814.63,
+     2.68
+    ],
+    [
+     5696.02,
+     5798.53,
+     1.82
+    ],
+    [
+     5681.15,
+     5851.03,
+     2.35
+    ],
+    [
+     5668.6,
+     5874.03,
+     3.94
+    ],
+    [
+     5651.14,
+     5851.33,
+     1.89
+    ],
+    [
+     5647.87,
+     5850.23,
+     1.88
+    ],
+    [
+     5579.18,
+     5895.43,
+     3.78
+    ],
+    [
+     5506.99,
+     5853.93,
+     0.07
+    ],
+    [
+     5570.85,
+     5843.83,
+     3.52
+    ],
+    [
+     5582.35,
+     5785.33,
+     2.02
+    ],
+    [
+     5661.86,
+     5744.33,
+     15.9
+    ],
+    [
+     5683.99,
+     5741.83,
+     16.01
+    ],
+    [
+     5688.12,
+     5662.93,
+     16.06
+    ],
+    [
+     5683.3,
+     5653.33,
+     20.09
+    ],
+    [
+     5672.29,
+     5575.33,
+     44.95
+    ],
+    [
+     5614.29,
+     5544.13,
+     55.0
+    ],
+    [
+     5675.97,
+     5556.73,
+     52.87
+    ],
+    [
+     5717.48,
+     5580.33,
+     44.62
+    ],
+    [
+     5716.81,
+     5589.23,
+     40.56
+    ],
+    [
+     5819.66,
+     5551.33,
+     3.83
+    ],
+    [
+     5842.36,
+     5555.03,
+     4.23
+    ],
+    [
+     5814.82,
+     5621.13,
+     5.44
+    ],
+    [
+     5845.32,
+     5621.93,
+     7.86
+    ],
+    [
+     5853.3,
+     5651.83,
+     7.11
+    ],
+    [
+     5941.05,
+     5588.03,
+     13.72
+    ],
+    [
+     6004.68,
+     5507.53,
+     20.22
+    ],
+    [
+     6027.42,
+     5509.13,
+     21.54
+    ],
+    [
+     6023.37,
+     5482.73,
+     17.06
+    ],
+    [
+     6034.28,
+     5431.33,
+     15.83
+    ],
+    [
+     6009.17,
+     5412.63,
+     8.76
+    ],
+    [
+     5946.35,
+     5407.93,
+     3.91
+    ],
+    [
+     5944.03,
+     5459.53,
+     7.16
+    ],
+    [
+     5937.25,
+     5458.23,
+     6.12
+    ],
+    [
+     5873.84,
+     5438.13,
+     4.62
+    ],
+    [
+     5844.95,
+     5449.53,
+     5.52
+    ],
+    [
+     5798.94,
+     5427.83,
+     11.18
+    ],
+    [
+     5813.18,
+     5414.23,
+     8.35
+    ],
+    [
+     5785.12,
+     5336.73,
+     8.0
+    ],
+    [
+     5784.38,
+     5315.03,
+     5.9
+    ],
+    [
+     5918.69,
+     5316.23,
+     -5.29
+    ],
+    [
+     6053.0,
+     5317.43,
+     3.74
+    ],
+    [
+     6080.84,
+     5318.13,
+     4.56
+    ],
+    [
+     6177.6,
+     5247.83,
+     4.56
+    ],
+    [
+     6143.03,
+     5373.58,
+     13.73
+    ],
+    [
+     6108.47,
+     5499.33,
+     29.43
+    ],
+    [
+     6210.72,
+     5616.43,
+     49.46
+    ],
+    [
+     6148.86,
+     5612.73,
+     33.79
+    ],
+    [
+     6054.14,
+     5586.53,
+     21.6
+    ],
+    [
+     6049.09,
+     5715.53,
+     5.8
+    ],
+    [
+     6047.52,
+     5718.53,
+     6.05
+    ],
+    [
+     5950.43,
+     5729.93,
+     2.75
+    ],
+    [
+     6045.6,
+     5827.63,
+     5.78
+    ],
+    [
+     6049.39,
+     5846.83,
+     5.15
+    ],
+    [
+     6001.53,
+     5892.43,
+     2.13
+    ],
+    [
+     6044.75,
+     5911.93,
+     4.14
+    ],
+    [
+     6052.28,
+     5937.83,
+     6.05
+    ],
+    [
+     6120.88,
+     5911.03,
+     10.05
+    ],
+    [
+     6127.24,
+     5906.53,
+     10.87
+    ],
+    [
+     6120.88,
+     5911.03,
+     10.05
+    ],
+    [
+     6052.28,
+     5937.83,
+     6.05
+    ],
+    [
+     6044.75,
+     5911.93,
+     4.14
+    ],
+    [
+     6001.53,
+     5892.43,
+     2.13
+    ],
+    [
+     6049.39,
+     5846.83,
+     5.15
+    ],
+    [
+     6045.6,
+     5827.63,
+     5.78
+    ],
+    [
+     5950.43,
+     5729.93,
+     2.75
+    ],
+    [
+     6047.52,
+     5718.53,
+     6.05
+    ],
+    [
+     6049.09,
+     5715.53,
+     5.8
+    ],
+    [
+     6054.14,
+     5586.53,
+     21.6
+    ],
+    [
+     6148.86,
+     5612.73,
+     33.79
+    ],
+    [
+     6210.72,
+     5616.43,
+     49.46
+    ],
+    [
+     6108.47,
+     5499.33,
+     29.43
+    ],
+    [
+     6143.03,
+     5373.58,
+     13.73
+    ],
+    [
+     6177.6,
+     5247.83,
+     4.56
+    ],
+    [
+     6080.84,
+     5318.13,
+     4.56
+    ],
+    [
+     6053.0,
+     5317.43,
+     3.74
+    ],
+    [
+     5918.69,
+     5316.23,
+     -5.29
+    ],
+    [
+     5784.38,
+     5315.03,
+     5.9
+    ],
+    [
+     5785.12,
+     5336.73,
+     8.0
+    ],
+    [
+     5813.18,
+     5414.23,
+     8.35
+    ],
+    [
+     5798.94,
+     5427.83,
+     11.18
+    ],
+    [
+     5844.95,
+     5449.53,
+     5.52
+    ],
+    [
+     5873.84,
+     5438.13,
+     4.62
+    ],
+    [
+     5937.25,
+     5458.23,
+     6.12
+    ],
+    [
+     5944.03,
+     5459.53,
+     7.16
+    ],
+    [
+     5946.35,
+     5407.93,
+     3.91
+    ],
+    [
+     6009.17,
+     5412.63,
+     8.76
+    ],
+    [
+     6034.28,
+     5431.33,
+     15.83
+    ],
+    [
+     6023.37,
+     5482.73,
+     17.06
+    ],
+    [
+     6027.42,
+     5509.13,
+     21.54
+    ],
+    [
+     6004.68,
+     5507.53,
+     20.22
+    ],
+    [
+     5941.05,
+     5588.03,
+     13.72
+    ],
+    [
+     5853.3,
+     5651.83,
+     7.11
+    ],
+    [
+     5845.32,
+     5621.93,
+     7.86
+    ],
+    [
+     5814.82,
+     5621.13,
+     5.44
+    ],
+    [
+     5842.36,
+     5555.03,
+     4.23
+    ],
+    [
+     5819.66,
+     5551.33,
+     3.83
+    ],
+    [
+     5716.81,
+     5589.23,
+     40.56
+    ],
+    [
+     5717.48,
+     5580.33,
+     44.62
+    ],
+    [
+     5675.97,
+     5556.73,
+     52.87
+    ],
+    [
+     5614.29,
+     5544.13,
+     55.0
+    ],
+    [
+     5672.29,
+     5575.33,
+     44.95
+    ],
+    [
+     5683.3,
+     5653.33,
+     20.09
+    ],
+    [
+     5688.12,
+     5662.93,
+     16.06
+    ],
+    [
+     5683.99,
+     5741.83,
+     16.01
+    ],
+    [
+     5661.86,
+     5744.33,
+     15.9
+    ],
+    [
+     5582.35,
+     5785.33,
+     2.02
+    ],
+    [
+     5570.85,
+     5843.83,
+     3.52
+    ],
+    [
+     5506.99,
+     5853.93,
+     0.07
+    ],
+    [
+     5579.18,
+     5895.43,
+     3.78
+    ],
+    [
+     5647.87,
+     5850.23,
+     1.88
+    ],
+    [
+     5651.14,
+     5851.33,
+     1.89
+    ],
+    [
+     5668.6,
+     5874.03,
+     3.94
+    ],
+    [
+     5681.15,
+     5851.03,
+     2.35
+    ],
+    [
+     5696.02,
+     5798.53,
+     1.82
+    ],
+    [
+     5715.83,
+     5814.63,
+     2.68
+    ],
+    [
+     5725.96,
+     5814.43,
+     4.0
+    ],
+    [
+     5739.54,
+     5759.73,
+     1.71
+    ],
+    [
+     5749.45,
+     5786.53,
+     4.66
+    ],
+    [
+     5797.62,
+     5803.23,
+     2.44
+    ],
+    [
+     5801.43,
+     5784.03,
+     4.45
+    ],
+    [
+     5808.11,
+     5793.13,
+     3.92
+    ],
+    [
+     5878.02,
+     5821.33,
+     4.98
+    ],
+    [
+     5950.44,
+     5821.03,
+     2.64
+    ],
+    [
+     5945.59,
+     5852.33,
+     4.24
+    ],
+    [
+     5965.58,
+     5870.73,
+     1.46
+    ],
+    [
+     5921.71,
+     5913.03,
+     3.06
+    ],
+    [
+     5877.7,
+     5948.23,
+     8.42
+    ],
+    [
+     5827.29,
+     5908.53,
+     3.4
+    ],
+    [
+     5770.5,
+     5923.63,
+     6.88
+    ],
+    [
+     5756.21,
+     5925.63,
+     7.34
+    ],
+    [
+     5733.99,
+     5919.53,
+     5.15
+    ],
+    [
+     5723.65,
+     5940.13,
+     4.4
+    ],
+    [
+     5732.35,
+     5962.23,
+     6.12
+    ],
+    [
+     5757.4,
+     5979.13,
+     6.38
+    ],
+    [
+     5743.31,
+     6012.93,
+     3.07
+    ],
+    [
+     5736.81,
+     6088.63,
+     1.37
+    ],
+    [
+     5746.28,
+     6097.13,
+     1.89
+    ]
+   ],
+   "long_legs": [],
+   "area": "Moongraze Woods to Stillpine Hold"
+  },
+  {
+   "key": "hollowhoot",
+   "source": 17188,
+   "name": "Hollowhoot the Raving",
+   "subname": "",
+   "level": 10,
+   "size": 1.15,
+   "display": 12235,
+   "respawn": 14400,
+   "shape": "roaming",
+   "trophy": {
+    "name": "Hollowhoot's Talon",
+    "display": 940,
+    "description": "A long talon, glowing faintly with crystal light."
+   },
+   "quests": {
+    "A": {
+     "ender_key": "arugoo",
+     "title": "The Raving Owlbeast",
+     "details": "This talon came from Hollowhoot the Raving, the oldest owlbeast of Silvermyst Isle. Crystal shards from the crashed Exodar have grown into its claws. It screamed at the moon every night until the whole isle went mad with it.$B$BArugoo of the Stillpine waits at Azure Watch. The Stillpine shamans have long watched the owlbeasts of the isle.",
+     "objectives": "Bring Hollowhoot's Talon to Arugoo of the Stillpine at Azure Watch.",
+     "request": "Arugoo hears you have been to Silvermyst, $N.",
+     "offer": "The crystal grew into Hollowhoot's claws. Arugoo's shamans saw it in dreams. Now the screaming will stop, and the isle can sleep.$B$BArugoo thanks you, $N."
+    }
+   },
+   "green": {
+    "base": 28141,
+    "name": "Moonwing Feathered Sash",
+    "ilvl": 12,
+    "req": 7,
+    "class": "priest",
+    "role": "healer"
+   },
+   "blue": {
+    "base": 34107,
+    "name": "Hollowhoot's Feathered Mantle",
+    "ilvl": 12,
+    "req": 7,
+    "class": "priest",
+    "role": "healer"
+   },
+   "path": [
+    [
+     4429.91,
+     7290.73,
+     7.7
+    ],
+    [
+     4397.07,
+     7229.23,
+     11.14
+    ],
+    [
+     4411.62,
+     7226.83,
+     14.43
+    ],
+    [
+     4479.49,
+     7214.93,
+     15.41
+    ],
+    [
+     4503.56,
+     7219.63,
+     15.67
+    ],
+    [
+     4494.83,
+     7154.83,
+     26.84
+    ],
+    [
+     4502.74,
+     7123.13,
+     27.43
+    ],
+    [
+     4451.33,
+     7085.43,
+     29.98
+    ],
+    [
+     4452.58,
+     7145.93,
+     22.45
+    ],
+    [
+     4430.38,
+     7182.13,
+     15.64
+    ],
+    [
+     4386.54,
+     7141.03,
+     17.05
+    ],
+    [
+     4397.38,
+     7092.63,
+     26.98
+    ],
+    [
+     4375.12,
+     7074.83,
+     21.77
+    ],
+    [
+     4373.48,
+     7111.63,
+     21.88
+    ],
+    [
+     4339.69,
+     7104.83,
+     18.67
+    ],
+    [
+     4318.01,
+     7080.73,
+     13.12
+    ],
+    [
+     4343.93,
+     7076.43,
+     18.82
+    ],
+    [
+     4347.05,
+     7050.03,
+     17.92
+    ],
+    [
+     4379.21,
+     7018.93,
+     16.85
+    ],
+    [
+     4414.74,
+     7045.13,
+     20.73
+    ],
+    [
+     4445.68,
+     7011.13,
+     27.18
+    ],
+    [
+     4454.47,
+     6951.03,
+     30.25
+    ],
+    [
+     4498.89,
+     6987.73,
+     26.07
+    ],
+    [
+     4554.28,
+     6971.03,
+     19.2
+    ],
+    [
+     4563.28,
+     6964.93,
+     20.08
+    ],
+    [
+     4585.15,
+     7002.93,
+     19.92
+    ],
+    [
+     4548.97,
+     7042.93,
+     27.35
+    ],
+    [
+     4524.96,
+     7019.43,
+     25.5
+    ],
+    [
+     4506.96,
+     7051.53,
+     29.0
+    ],
+    [
+     4533.23,
+     7077.83,
+     27.93
+    ],
+    [
+     4557.22,
+     7137.23,
+     23.5
+    ],
+    [
+     4571.57,
+     7093.43,
+     25.32
+    ],
+    [
+     4602.65,
+     7060.43,
+     23.3
+    ],
+    [
+     4622.71,
+     6989.83,
+     17.82
+    ],
+    [
+     4621.19,
+     6940.63,
+     16.93
+    ],
+    [
+     4632.06,
+     6883.13,
+     24.58
+    ],
+    [
+     4678.46,
+     6952.13,
+     26.52
+    ],
+    [
+     4652.52,
+     7016.03,
+     24.19
+    ],
+    [
+     4658.19,
+     7082.33,
+     13.73
+    ],
+    [
+     4651.2,
+     7099.23,
+     13.51
+    ],
+    [
+     4635.87,
+     7133.93,
+     20.9
+    ],
+    [
+     4660.42,
+     7127.03,
+     17.23
+    ],
+    [
+     4719.33,
+     7139.23,
+     9.47
+    ],
+    [
+     4698.82,
+     7181.93,
+     12.66
+    ],
+    [
+     4620.56,
+     7182.53,
+     13.76
+    ],
+    [
+     4573.11,
+     7155.73,
+     21.73
+    ],
+    [
+     4560.02,
+     7195.83,
+     20.02
+    ],
+    [
+     4579.46,
+     7228.03,
+     12.34
+    ],
+    [
+     4565.06,
+     7251.73,
+     9.61
+    ],
+    [
+     4574.69,
+     7290.03,
+     4.05
+    ],
+    [
+     4513.3,
+     7282.23,
+     8.9
+    ],
+    [
+     4574.69,
+     7290.03,
+     4.05
+    ],
+    [
+     4565.06,
+     7251.73,
+     9.61
+    ],
+    [
+     4579.46,
+     7228.03,
+     12.34
+    ],
+    [
+     4560.02,
+     7195.83,
+     20.02
+    ],
+    [
+     4573.11,
+     7155.73,
+     21.73
+    ],
+    [
+     4620.56,
+     7182.53,
+     13.76
+    ],
+    [
+     4698.82,
+     7181.93,
+     12.66
+    ],
+    [
+     4719.33,
+     7139.23,
+     9.47
+    ],
+    [
+     4660.42,
+     7127.03,
+     17.23
+    ],
+    [
+     4635.87,
+     7133.93,
+     20.9
+    ],
+    [
+     4651.2,
+     7099.23,
+     13.51
+    ],
+    [
+     4658.19,
+     7082.33,
+     13.73
+    ],
+    [
+     4652.52,
+     7016.03,
+     24.19
+    ],
+    [
+     4678.46,
+     6952.13,
+     26.52
+    ],
+    [
+     4632.06,
+     6883.13,
+     24.58
+    ],
+    [
+     4621.19,
+     6940.63,
+     16.93
+    ],
+    [
+     4622.71,
+     6989.83,
+     17.82
+    ],
+    [
+     4602.65,
+     7060.43,
+     23.3
+    ],
+    [
+     4571.57,
+     7093.43,
+     25.32
+    ],
+    [
+     4557.22,
+     7137.23,
+     23.5
+    ],
+    [
+     4533.23,
+     7077.83,
+     27.93
+    ],
+    [
+     4506.96,
+     7051.53,
+     29.0
+    ],
+    [
+     4524.96,
+     7019.43,
+     25.5
+    ],
+    [
+     4548.97,
+     7042.93,
+     27.35
+    ],
+    [
+     4585.15,
+     7002.93,
+     19.92
+    ],
+    [
+     4563.28,
+     6964.93,
+     20.08
+    ],
+    [
+     4554.28,
+     6971.03,
+     19.2
+    ],
+    [
+     4498.89,
+     6987.73,
+     26.07
+    ],
+    [
+     4454.47,
+     6951.03,
+     30.25
+    ],
+    [
+     4445.68,
+     7011.13,
+     27.18
+    ],
+    [
+     4414.74,
+     7045.13,
+     20.73
+    ],
+    [
+     4379.21,
+     7018.93,
+     16.85
+    ],
+    [
+     4347.05,
+     7050.03,
+     17.92
+    ],
+    [
+     4343.93,
+     7076.43,
+     18.82
+    ],
+    [
+     4318.01,
+     7080.73,
+     13.12
+    ],
+    [
+     4339.69,
+     7104.83,
+     18.67
+    ],
+    [
+     4373.48,
+     7111.63,
+     21.88
+    ],
+    [
+     4375.12,
+     7074.83,
+     21.77
+    ],
+    [
+     4397.38,
+     7092.63,
+     26.98
+    ],
+    [
+     4386.54,
+     7141.03,
+     17.05
+    ],
+    [
+     4430.38,
+     7182.13,
+     15.64
+    ],
+    [
+     4452.58,
+     7145.93,
+     22.45
+    ],
+    [
+     4451.33,
+     7085.43,
+     29.98
+    ],
+    [
+     4502.74,
+     7123.13,
+     27.43
+    ],
+    [
+     4494.83,
+     7154.83,
+     26.84
+    ],
+    [
+     4503.56,
+     7219.63,
+     15.67
+    ],
+    [
+     4479.49,
+     7214.93,
+     15.41
+    ],
+    [
+     4411.62,
+     7226.83,
+     14.43
+    ],
+    [
+     4397.07,
+     7229.23,
+     11.14
+    ]
+   ],
+   "long_legs": [],
+   "area": "Silvermyst Isle, Moonwing Den"
+  },
+  {
+   "key": "longshanks",
+   "source": 17374,
+   "name": "Old Longshanks",
+   "subname": "",
+   "level": 10,
+   "size": 1.15,
+   "display": 1220,
+   "respawn": 14400,
+   "shape": "roaming",
+   "trophy": {
+    "name": "Longshanks' Hide Plate",
+    "display": 28878,
+    "description": "A thick, scaled plate of strider hide."
+   },
+   "quests": {
+    "A": {
+     "ender_key": "acteon",
+     "title": "Old Longshanks",
+     "details": "This thick plate of scaled hide came from Old Longshanks, the oldest timberstrider on Azuremyst Isle. It stood twice as tall as the others and could kick down a tree.$B$BActeon at Azure Watch knows every beast on the isle. He will want to hear about this one.",
+     "objectives": "Bring Longshanks' Hide Plate to Acteon at Azure Watch.",
+     "request": "Have you been hunting in the hills, $N?",
+     "offer": "Old Longshanks! The young hunters swore it was taller than the Exodar's doors. It seems they were not far wrong.$B$BA fine kill, $N."
+    }
+   },
+   "green": {
+    "base": 26036,
+    "name": "Timberstrider Treads",
+    "ilvl": 12,
+    "req": 7,
+    "class": "warrior",
+    "role": "melee"
+   },
+   "blue": {
+    "base": 24440,
+    "name": "Longshanks' Scaled Legguards",
+    "ilvl": 12,
+    "req": 7,
+    "class": "warrior",
+    "role": "melee"
+   },
+   "path": [
+    [
+     6095.2,
+     5889.03,
+     9.88
+    ],
+    [
+     6109.58,
+     5962.23,
+     19.78
+    ],
+    [
+     6095.74,
+     5957.43,
+     16.54
+    ],
+    [
+     6081.68,
+     5978.13,
+     19.57
+    ],
+    [
+     6051.59,
+     5968.93,
+     16.56
+    ],
+    [
+     5999.24,
+     6028.13,
+     24.21
+    ],
+    [
+     6017.3,
+     6061.53,
+     23.0
+    ],
+    [
+     5851.52,
+     6206.03,
+     4.97
+    ],
+    [
+     5819.16,
+     6283.13,
+     9.17
+    ],
+    [
+     5979.77,
+     6217.23,
+     9.08
+    ],
+    [
+     5974.49,
+     6192.03,
+     8.05
+    ],
+    [
+     6127.1,
+     6185.43,
+     6.67
+    ],
+    [
+     6080.45,
+     6034.43,
+     29.49
+    ],
+    [
+     6142.92,
+     6060.73,
+     25.58
+    ],
+    [
+     6285.11,
+     6094.63,
+     18.8
+    ],
+    [
+     6384.38,
+     6180.23,
+     7.56
+    ],
+    [
+     6496.78,
+     6006.73,
+     14.79
+    ],
+    [
+     6501.01,
+     5999.93,
+     15.0
+    ],
+    [
+     6466.87,
+     6005.33,
+     16.95
+    ],
+    [
+     6418.36,
+     5918.03,
+     34.48
+    ],
+    [
+     6546.53,
+     5798.13,
+     20.87
+    ],
+    [
+     6418.36,
+     5918.03,
+     34.48
+    ],
+    [
+     6466.87,
+     6005.33,
+     16.95
+    ],
+    [
+     6501.01,
+     5999.93,
+     15.0
+    ],
+    [
+     6496.78,
+     6006.73,
+     14.79
+    ],
+    [
+     6384.38,
+     6180.23,
+     7.56
+    ],
+    [
+     6285.11,
+     6094.63,
+     18.8
+    ],
+    [
+     6142.92,
+     6060.73,
+     25.58
+    ],
+    [
+     6080.45,
+     6034.43,
+     29.49
+    ],
+    [
+     6127.1,
+     6185.43,
+     6.67
+    ],
+    [
+     5974.49,
+     6192.03,
+     8.05
+    ],
+    [
+     5979.77,
+     6217.23,
+     9.08
+    ],
+    [
+     5819.16,
+     6283.13,
+     9.17
+    ],
+    [
+     5851.52,
+     6206.03,
+     4.97
+    ],
+    [
+     6017.3,
+     6061.53,
+     23.0
+    ],
+    [
+     5999.24,
+     6028.13,
+     24.21
+    ],
+    [
+     6051.59,
+     5968.93,
+     16.56
+    ],
+    [
+     6081.68,
+     5978.13,
+     19.57
+    ],
+    [
+     6095.74,
+     5957.43,
+     16.54
+    ],
+    [
+     6109.58,
+     5962.23,
+     19.78
+    ]
+   ],
+   "long_legs": [],
+   "area": "Hills between the Exodar and Stillpine Hold"
+  }
+ ],
+ "stock": [],
+ "stock_trophies": [],
+ "rep": {
+  "A": 930
+ },
+ "sides": "A"
+}

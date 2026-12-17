@@ -17,12 +17,18 @@
  * mesh* = nearest poly no steeper than 40 deg (widens to 30 yd past cliff faces);
  * raw*  = plain nearest walkable poly within 5 yd, any slope (what a player can stand on).
  *
+ * Path mode (ACF-244 rare patrols: AC pathfinds each waypoint leg, and a leg the server cannot path
+ * becomes a straight line through the hills):
+ *   PATH <mapId> <x1> <y1> <z1> <x2> <y2> <z2>
+ *   -> PATH <COMPLETE|PARTIAL|NONE> <n> <x y z> * n      (straight-path corners, WoW coords)
+ *
  * Send "QUIT" or EOF to exit.
  *
  * Build:
  *   ./build.sh
  */
 
+#include <algorithm>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -375,6 +381,38 @@ static void checkPoint(uint32_t mapId, float x, float y, float z) {
 
 // ── Main ────────────────────────────────────────────────────────────────────
 
+// ── Path between two points (findPath + findStraightPath) ──────────────────
+
+static void findPathCmd(uint32_t mapId, float x1, float y1, float z1, float x2, float y2, float z2) {
+    MapData* mapData = loadMapData(mapId);
+    if (!mapData) { printf("PATH NONE 0\n"); return; }
+    int ax, ay, bx, by;
+    worldToGrid(x1, y1, ax, ay);
+    worldToGrid(x2, y2, bx, by);
+    for (int gx = std::min(ax, bx) - 1; gx <= std::max(ax, bx) + 1; ++gx)
+        for (int gy = std::min(ay, by) - 1; gy <= std::max(ay, by) + 1; ++gy)
+            loadTile(mapData, mapId, gx, gy);
+    float s[3] = { y1, z1, x1 }, e[3] = { y2, z2, x2 };
+    float ext[3] = { 5.0f, 10.0f, 5.0f }, sp[3], ep[3];
+    dtQueryFilter filter;
+    dtPolyRef sr = 0, er = 0;
+    mapData->query->findNearestPoly(s, ext, &filter, &sr, sp);
+    mapData->query->findNearestPoly(e, ext, &filter, &er, ep);
+    if (!sr || !er) { printf("PATH NONE 0\n"); return; }
+    static dtPolyRef polys[4096];
+    int npolys = 0;
+    dtStatus st = mapData->query->findPath(sr, er, sp, ep, &filter, polys, &npolys, 4096);
+    if (dtStatusFailed(st) || npolys == 0) { printf("PATH NONE 0\n"); return; }
+    bool partial = dtStatusDetail(st, DT_PARTIAL_RESULT) || polys[npolys - 1] != er;
+    static float pts[2048 * 3];
+    int npts = 0;
+    mapData->query->findStraightPath(sp, ep, polys, npolys, pts, nullptr, nullptr, &npts, 2048);
+    printf("PATH %s %d", partial ? "PARTIAL" : "COMPLETE", npts);
+    for (int i = 0; i < npts; ++i)
+        printf(" %.2f %.2f %.2f", pts[i * 3 + 2], pts[i * 3], pts[i * 3 + 1]);
+    printf("\n");
+}
+
 int main(int argc, char* argv[]) {
     if (argc < 2) {
         fprintf(stderr, "Usage: mmap_query <mmaps_dir>\n");
@@ -400,6 +438,14 @@ int main(int argc, char* argv[]) {
 
         uint32_t mapId;
         float x, y, z;
+        if (strncmp(line, "PATH ", 5) == 0) {
+            float x2, y2, z2;
+            if (sscanf(line + 5, "%u %f %f %f %f %f %f", &mapId, &x, &y, &z, &x2, &y2, &z2) == 7)
+                findPathCmd(mapId, x, y, z, x2, y2, z2);
+            else
+                printf("PATH NONE 0\n");
+            continue;
+        }
         if (sscanf(line, "%u %f %f %f", &mapId, &x, &y, &z) != 4) {
             fprintf(stderr, "WARN: Bad input: %s\n", line);
             continue;

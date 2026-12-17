@@ -9,7 +9,7 @@ except four anchors it keeps in step:
   AtlasLoot/TableRegister/loottables.en.lua block between the ACF-244 marker lines (page names)
   AtlasLoot/DefaultFrame/DewDropDown.lua    top-level "Rare Spawns" entry
 
-Per zone: its stock rares (plan "stock") then its generated rares; per rare a header (name, level, area)
+Per zone: its stock rares (plan "stock") then its generated rares; per rare a header (name, level)
 and its quest-starter / uncommon+ drops with chances. 30 slots a page, Next/Prev across a zone's pages.
 """
 from __future__ import annotations
@@ -55,19 +55,16 @@ def _drops(entry):
     return out
 
 
-def _icon(displayid):
-    r = _q(f"SELECT id, icon_1 FROM itemdisplayinfo WHERE id = {displayid}", dbc=True)
-    return r[0][1] if r and len(r[0]) > 1 and r[0][1] not in ('', 'NULL') else 'INV_Misc_Head_Dragon_01'
-
 
 def _zone_rares(plan):
     from lib import rare as rl
     out = []
     for e in plan.get('stock', []):
         r = _q(f"SELECT entry, name, maxlevel FROM creature_template WHERE entry = {e}")[0]
-        out.append(dict(entry=e, name=r[1], level=int(r[2]), area=plan.get('stock_areas', {}).get(str(e), '')))
+        out.append(dict(entry=e, name=r[1], level=int(r[2])))
     for i, r in enumerate(plan['rares']):
-        out.append(dict(entry=rl.ids(plan, i)['entry'], name=r['name'], level=r['level'], area=r.get('area', '')))
+        e = rl.ids(plan, i)['entry']
+        out.append(dict(entry=e, name=r['name'], level=r['level']))
     return out
 
 
@@ -76,9 +73,8 @@ def zone_pages(plan):
     blocks = []
     for r in _zone_rares(plan):
         drops = _drops(r['entry'])  # a rare with no notable drop still gets its header line
-        icon = _icon(next((d['display'] for d in drops if d['quality'] >= 2), drops[0]['display'])) if drops \
-            else 'INV_Misc_Head_Dragon_01'
-        sub = f"Level {r['level']}" + (f" - {r['area']}" if r['area'] else '')
+        icon = 'INV_Box_01'   # stock AtlasLoot's section-header icon; never an item icon (it reads as a drop)
+        sub = f"Level {r['level']}"   # level only: area text spilled past the line, and a roamer has no one area
         blocks.append((r['name'], icon, sub, drops))
     pages, cur, n = [], [], 1
 

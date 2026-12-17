@@ -1,0 +1,1045 @@
+{
+ "zone": 3433,
+ "map": 0,
+ "zone_name": "Ghostlands",
+ "slot": 1,
+ "items_first": 85680,
+ "world_map_area": 463,
+ "hubs": {
+  "A": {},
+  "H": {
+   "sedina": {
+    "npc": 16202,
+    "name": "Farstrider Sedina",
+    "place": "the Farstrider Enclave in the Ghostlands",
+    "x": 5426.36,
+    "y": -5542.3
+   },
+   "mouldier": {
+    "npc": 16253,
+    "name": "Master Chef Mouldier",
+    "place": "Tranquillien",
+    "x": 5452.77,
+    "y": -4748.09
+   },
+   "renzithen": {
+    "npc": 16198,
+    "name": "Apothecary Renzithen",
+    "place": "Tranquillien",
+    "x": 5366.32,
+    "y": -4722.91
+   },
+   "solanna": {
+    "npc": 16463,
+    "name": "Farstrider Solanna",
+    "place": "the Farstrider Enclave in the Ghostlands",
+    "x": 5445.9,
+    "y": -5536.74
+   },
+   "maltendis": {
+    "npc": 16251,
+    "name": "Deathstalker Maltendis",
+    "place": "Tranquillien",
+    "x": 5423.13,
+    "y": -4626.62
+   },
+   "vandril": {
+    "npc": 16197,
+    "name": "Arcanist Vandril",
+    "place": "Tranquillien",
+    "x": 5508.89,
+    "y": -4686.04
+   },
+   "idonis": {
+    "npc": 16204,
+    "name": "Magister Idonis",
+    "place": "the Sanctum of the Sun in the Ghostlands",
+    "x": 5065.19,
+    "y": -4960.63
+   },
+   "mavren": {
+    "npc": 16252,
+    "name": "High Executor Mavren",
+    "place": "Tranquillien",
+    "x": 5419.47,
+    "y": -4627.55
+   }
+  }
+ },
+ "reward": {
+  "xp_difficulty": 5,
+  "money": 2200,
+  "rep_value": 5
+ },
+ "demote": [],
+ "rares": [
+  {
+   "key": "mournclaw",
+   "source": 16349,
+   "name": "Mournclaw",
+   "subname": "",
+   "level": 18,
+   "size": 1.15,
+   "display": 15506,
+   "respawn": 14400,
+   "shape": "roaming",
+   "trophy": {
+    "name": "Mournclaw's Claw",
+    "display": 6671,
+    "description": "Stained the colour of old blood, and longer than a dagger."
+   },
+   "quests": {
+    "H": {
+     "ender_key": "sedina",
+     "title": "The Red Hunter",
+     "details": "This long red-stained claw came from Mournclaw, the great plagued lynx that hunts the whole southern Ghostlands. The plague turned the Ghostclaw pride pale and hungry, but Mournclaw fed so well on the dead that its pelt turned the red of old blood.$B$BFarstrider Sedina at the Farstrider Enclave has been culling the plagued lynxes. She will want to see this.",
+     "objectives": "Bring Mournclaw's Claw to Farstrider Sedina at the Farstrider Enclave.",
+     "request": "You smell of lynx, $N. And of plague.",
+     "offer": "Mournclaw's claw! That cat has killed three of my scouts and carried the plague to every pride in the Ghostlands.$B$BThe Farstriders are in your debt, $N."
+    }
+   },
+   "green": {
+    "base": 14560,
+    "name": "Ghostclaw Prowlers",
+    "ilvl": 20,
+    "req": 15,
+    "class": "rogue",
+    "role": "melee"
+   },
+   "blue": {
+    "base": 6632,
+    "name": "Mournclaw Hide Cloak",
+    "ilvl": 20,
+    "req": 15,
+    "class": "rogue",
+    "role": "melee"
+   },
+   "path": [
+    [
+     4760.81,
+     -4504.43,
+     22.17
+    ],
+    [
+     4729.46,
+     -4519.94,
+     29.21
+    ],
+    [
+     4662.6,
+     -4540.74,
+     43.69
+    ],
+    [
+     4517.46,
+     -4724.47,
+     114.31
+    ],
+    [
+     4564.4,
+     -4701.45,
+     102.75
+    ],
+    [
+     4587.81,
+     -4705.55,
+     103.27
+    ],
+    [
+     4681.35,
+     -4749.35,
+     88.09
+    ],
+    [
+     4761.7,
+     -4779.04,
+     47.21
+    ],
+    [
+     4763.8,
+     -4838.26,
+     47.18
+    ],
+    [
+     4703.62,
+     -4864.88,
+     89.51
+    ],
+    [
+     4510.45,
+     -5060.42,
+     54.54
+    ],
+    [
+     4412.69,
+     -5151.66,
+     56.26
+    ],
+    [
+     4546.21,
+     -5092.57,
+     45.35
+    ],
+    [
+     4709.51,
+     -5170.1,
+     54.17
+    ],
+    [
+     4755.82,
+     -5219.91,
+     48.22
+    ],
+    [
+     4830.03,
+     -5020.07,
+     47.54
+    ],
+    [
+     4829.81,
+     -4948.96,
+     49.01
+    ],
+    [
+     4851.18,
+     -4914.53,
+     51.65
+    ],
+    [
+     4788.69,
+     -4907.38,
+     43.91
+    ],
+    [
+     4816.71,
+     -4755.39,
+     49.81
+    ],
+    [
+     4815.78,
+     -4685.33,
+     48.41
+    ],
+    [
+     4852.41,
+     -4581.38,
+     25.91
+    ],
+    [
+     4906.44,
+     -4590.72,
+     31.42
+    ],
+    [
+     4948.89,
+     -4546.84,
+     41.69
+    ],
+    [
+     4920.09,
+     -4521.46,
+     30.34
+    ],
+    [
+     4838.68,
+     -4301.48,
+     28.91
+    ],
+    [
+     4813.66,
+     -4251.45,
+     39.43
+    ],
+    [
+     4779.64,
+     -4230.53,
+     34.73
+    ],
+    [
+     4714.73,
+     -4209.78,
+     31.1
+    ],
+    [
+     4782.58,
+     -4121.23,
+     28.25
+    ],
+    [
+     4812.9,
+     -4114.54,
+     32.41
+    ],
+    [
+     4848.65,
+     -4146.53,
+     46.39
+    ],
+    [
+     4850.96,
+     -4084.77,
+     39.44
+    ],
+    [
+     4850.84,
+     -4014.58,
+     26.74
+    ],
+    [
+     4783.04,
+     -4007.88,
+     26.19
+    ],
+    [
+     4848.31,
+     -3954.5,
+     15.08
+    ],
+    [
+     4820.96,
+     -3917.55,
+     11.94
+    ],
+    [
+     4805.03,
+     -3840.07,
+     12.46
+    ],
+    [
+     4760.79,
+     -3779.1,
+     13.79
+    ],
+    [
+     4681.73,
+     -3704.01,
+     12.91
+    ],
+    [
+     4610.99,
+     -3723.69,
+     45.67
+    ],
+    [
+     4677.31,
+     -3821.59,
+     53.78
+    ],
+    [
+     4748.58,
+     -3906.62,
+     30.61
+    ],
+    [
+     4659.01,
+     -3928.07,
+     74.23
+    ],
+    [
+     4655.23,
+     -3932.29,
+     76.43
+    ],
+    [
+     4711.8,
+     -4079.27,
+     29.79
+    ],
+    [
+     4633.46,
+     -4230.15,
+     39.55
+    ],
+    [
+     4711.8,
+     -4079.27,
+     29.79
+    ],
+    [
+     4655.23,
+     -3932.29,
+     76.43
+    ],
+    [
+     4659.01,
+     -3928.07,
+     74.23
+    ],
+    [
+     4748.58,
+     -3906.62,
+     30.61
+    ],
+    [
+     4677.31,
+     -3821.59,
+     53.78
+    ],
+    [
+     4610.99,
+     -3723.69,
+     45.67
+    ],
+    [
+     4681.73,
+     -3704.01,
+     12.91
+    ],
+    [
+     4760.79,
+     -3779.1,
+     13.79
+    ],
+    [
+     4805.03,
+     -3840.07,
+     12.46
+    ],
+    [
+     4820.96,
+     -3917.55,
+     11.94
+    ],
+    [
+     4848.31,
+     -3954.5,
+     15.08
+    ],
+    [
+     4783.04,
+     -4007.88,
+     26.19
+    ],
+    [
+     4850.84,
+     -4014.58,
+     26.74
+    ],
+    [
+     4850.96,
+     -4084.77,
+     39.44
+    ],
+    [
+     4848.65,
+     -4146.53,
+     46.39
+    ],
+    [
+     4812.9,
+     -4114.54,
+     32.41
+    ],
+    [
+     4782.58,
+     -4121.23,
+     28.25
+    ],
+    [
+     4714.73,
+     -4209.78,
+     31.1
+    ],
+    [
+     4779.64,
+     -4230.53,
+     34.73
+    ],
+    [
+     4813.66,
+     -4251.45,
+     39.43
+    ],
+    [
+     4838.68,
+     -4301.48,
+     28.91
+    ],
+    [
+     4920.09,
+     -4521.46,
+     30.34
+    ],
+    [
+     4948.89,
+     -4546.84,
+     41.69
+    ],
+    [
+     4906.44,
+     -4590.72,
+     31.42
+    ],
+    [
+     4852.41,
+     -4581.38,
+     25.91
+    ],
+    [
+     4815.78,
+     -4685.33,
+     48.41
+    ],
+    [
+     4816.71,
+     -4755.39,
+     49.81
+    ],
+    [
+     4788.69,
+     -4907.38,
+     43.91
+    ],
+    [
+     4851.18,
+     -4914.53,
+     51.65
+    ],
+    [
+     4829.81,
+     -4948.96,
+     49.01
+    ],
+    [
+     4830.03,
+     -5020.07,
+     47.54
+    ],
+    [
+     4755.82,
+     -5219.91,
+     48.22
+    ],
+    [
+     4709.51,
+     -5170.1,
+     54.17
+    ],
+    [
+     4546.21,
+     -5092.57,
+     45.35
+    ],
+    [
+     4412.69,
+     -5151.66,
+     56.26
+    ],
+    [
+     4510.45,
+     -5060.42,
+     54.54
+    ],
+    [
+     4703.62,
+     -4864.88,
+     89.51
+    ],
+    [
+     4763.8,
+     -4838.26,
+     47.18
+    ],
+    [
+     4761.7,
+     -4779.04,
+     47.21
+    ],
+    [
+     4681.35,
+     -4749.35,
+     88.09
+    ],
+    [
+     4587.81,
+     -4705.55,
+     103.27
+    ],
+    [
+     4564.4,
+     -4701.45,
+     102.75
+    ],
+    [
+     4517.46,
+     -4724.47,
+     114.31
+    ],
+    [
+     4662.6,
+     -4540.74,
+     43.69
+    ],
+    [
+     4729.46,
+     -4519.94,
+     29.21
+    ]
+   ],
+   "long_legs": [
+    [
+     9,
+     275
+    ]
+   ],
+   "area": "Roams from the Dead Scar to Zeb'Nowa"
+  },
+  {
+   "key": "ithissa",
+   "source": 16352,
+   "name": "Ithissa the Gravesilk",
+   "subname": "",
+   "level": 19,
+   "size": 1.15,
+   "display": 13111,
+   "respawn": 14400,
+   "shape": "camp",
+   "trophy": {
+    "name": "Ithissa's Venom Sac",
+    "display": 4826,
+    "description": "It still twitches."
+   },
+   "quests": {
+    "H": {
+     "ender_key": "mouldier",
+     "title": "The Gravesilk",
+     "details": "This swollen venom sac belonged to Ithissa, the oldest of the Spindleweb spiders. She spun her webs over the dead along the Dead Scar and fed on the plague that soaked into the ground there.$B$BMaster Chef Mouldier in Tranquillien has been asking hunters for the biggest spider he can get. He will want to see this.",
+     "objectives": "Bring Ithissa's Venom Sac to Master Chef Mouldier in Tranquillien.",
+     "request": "Is that for my kitchen, $N? It is very large.",
+     "offer": "The Gravesilk herself! I cannot cook the sac, of course. Even I am not that brave. But now I know where the big ones come from, and so do the hunters.$B$BHere, take this. You have earned it."
+    }
+   },
+   "green": {
+    "base": 1304,
+    "name": "Gravesilk Handwraps",
+    "ilvl": 21,
+    "req": 16,
+    "class": "priest",
+    "role": "healer"
+   },
+   "blue": {
+    "base": 6332,
+    "name": "Band of the Gravesilk",
+    "ilvl": 21,
+    "req": 16,
+    "class": "mage",
+    "role": "caster"
+   },
+   "points": [
+    [
+     4797.29,
+     -4152.12,
+     33.32,
+     4.915
+    ],
+    [
+     4752.34,
+     -4888.89,
+     48.71,
+     1.793
+    ],
+    [
+     4645.17,
+     -3695.59,
+     11.91,
+     5.836
+    ],
+    [
+     4887.08,
+     -4552.66,
+     26.73,
+     5.709
+    ]
+   ],
+   "area": "The webbed woods around the Dead Scar"
+  },
+  {
+   "key": "grulgrim",
+   "source": 16403,
+   "name": "Grulgrim the Withered",
+   "subname": "",
+   "level": 14,
+   "size": 1.15,
+   "display": 346,
+   "respawn": 14400,
+   "shape": "camp",
+   "trophy": {
+    "name": "Head of Grulgrim",
+    "display": 9585,
+    "description": "Grey and dried out. It smells awful."
+   },
+   "quests": {
+    "H": {
+     "ender_key": "renzithen",
+     "title": "The Withered King",
+     "details": "Grulgrim led the Grimscale murlocs on the northern coast long before the Scourge came. When the plague reached the shore it killed him, and then raised him again. He still leads his dead tribe from Windrunner Village to Shalandis Isle.$B$BApothecary Renzithen in Tranquillien is studying the plague in the coastal murlocs. He will want this head.",
+     "objectives": "Bring the Head of Grulgrim to Apothecary Renzithen in Tranquillien.",
+     "request": "Is that what I think it is, $N? Put it here. Gently.",
+     "offer": "Grulgrim! The plague in him is older than in any of the others. A fine specimen.$B$BThe Royal Apothecary Society thanks you, $N."
+    }
+   },
+   "green": {
+    "base": 2974,
+    "name": "Brinerot Leggings",
+    "ilvl": 16,
+    "req": 11,
+    "class": "rogue",
+    "role": "melee"
+   },
+   "blue": {
+    "base": 25438,
+    "name": "Pearl of the Drowned Coast",
+    "ilvl": 16,
+    "req": 11,
+    "class": "priest",
+    "role": "healer"
+   },
+   "points": [
+    [
+     5558.86,
+     -3748.44,
+     0.39,
+     0.95
+    ],
+    [
+     5085.04,
+     -3619.44,
+     0.27,
+     3.652
+    ],
+    [
+     6010.48,
+     -3764.34,
+     0.16,
+     0.376
+    ],
+    [
+     5353.47,
+     -3575.32,
+     0.61,
+     0.96
+    ]
+   ],
+   "area": "The plagued coast by Windrunner Village"
+  },
+  {
+   "key": "zanjabu",
+   "source": 16345,
+   "name": "Zan'jabu the Pridelord",
+   "subname": "",
+   "level": 20,
+   "size": 1.15,
+   "display": 16406,
+   "respawn": 14400,
+   "shape": "camp",
+   "trophy": {
+    "name": "Head of Zan'jabu",
+    "display": 10546,
+    "description": "The tusks are painted with blood."
+   },
+   "quests": {
+    "H": {
+     "ender_key": "solanna",
+     "title": "The Pridelord",
+     "details": "Zan'jabu was the greatest of the Shadowpine catlords. The Amani say the war-cats of Zeb'Nowa would follow no one else.$B$BFarstrider Solanna at the Farstrider Enclave leads the attacks on Zeb'Nowa. She will want this head.",
+     "objectives": "Bring the Head of Zan'jabu to Farstrider Solanna at the Farstrider Enclave.",
+     "request": "You have been to Zeb'Nowa, $N? You came back. Good.",
+     "offer": "The Pridelord! His cats have killed more of my rangers than every other troll in Zeb'Nowa together.$B$BWithout him the cats will run wild, and the trolls will have to fight them too. Well done, $N."
+    }
+   },
+   "green": {
+    "base": 1215,
+    "name": "Zeb'Nowa Pridebelt",
+    "ilvl": 22,
+    "req": 17,
+    "class": "rogue",
+    "role": "melee"
+   },
+   "blue": {
+    "base": 6448,
+    "name": "Zan'jabu's Ritual Claw",
+    "ilvl": 22,
+    "req": 17,
+    "class": "rogue",
+    "role": "melee"
+   },
+   "points": [
+    [
+     4697.36,
+     -5303.39,
+     46.85,
+     1.902
+    ],
+    [
+     5051.55,
+     -5413.14,
+     49.16,
+     2.766
+    ],
+    [
+     4367.25,
+     -5322.5,
+     86.24,
+     2.234
+    ],
+    [
+     4515.9,
+     -5153.42,
+     52.23,
+     1.879
+    ]
+   ],
+   "area": "Zeb'Nowa"
+  },
+  {
+   "key": "gnashfur",
+   "source": 16337,
+   "name": "Gnashfur the Deepcaller",
+   "subname": "",
+   "level": 15,
+   "size": 1.15,
+   "display": 3197,
+   "respawn": 14400,
+   "shape": "camp",
+   "trophy": {
+    "name": "Gnashfur's Spirit Stone",
+    "display": 7122,
+    "description": "It glows a dull red in the dark."
+   },
+   "quests": {
+    "H": {
+     "ender_key": "maltendis",
+     "title": "The Deepcaller",
+     "details": "This red stone was Gnashfur's spirit stone. The old gnoll shaman of the Blackpaw led his tribe into the Underlight Mines, and called on the spirits of the deep earth to keep the miners out.$B$BDeathstalker Maltendis in Tranquillien is clearing the gnolls out of the mines. Take the stone to him.",
+     "objectives": "Bring Gnashfur's Spirit Stone to Deathstalker Maltendis in Tranquillien.",
+     "request": "The Underlight Mines. Tell me, $N.",
+     "offer": "Gnashfur. The Blackpaw will be lost in the dark without their Deepcaller.$B$BThe Forsaken thank you, $N. Take this."
+    }
+   },
+   "green": {
+    "base": 4676,
+    "name": "Deepcaller's Grips",
+    "ilvl": 17,
+    "req": 12,
+    "class": "shaman",
+    "role": "caster"
+   },
+   "blue": {
+    "base": 6341,
+    "name": "Underlight Seer's Lantern",
+    "ilvl": 17,
+    "req": 12,
+    "class": "priest",
+    "role": "healer"
+   },
+   "points": [
+    [
+     5032.78,
+     -4106.24,
+     21.87,
+     2.601
+    ],
+    [
+     4862.66,
+     -4131.6,
+     6.49,
+     5.061
+    ],
+    [
+     5180.13,
+     -4144.9,
+     51.4,
+     3.108
+    ],
+    [
+     5059.41,
+     -3989.4,
+     16.28,
+     6.22
+    ]
+   ],
+   "area": "Around the Underlight Mines"
+  },
+  {
+   "key": "gravewing",
+   "source": 16324,
+   "name": "Gravewing",
+   "subname": "",
+   "level": 15,
+   "size": 1.15,
+   "display": 7534,
+   "respawn": 14400,
+   "shape": "camp",
+   "trophy": {
+    "name": "Gravewing's Stone Heart",
+    "display": 4689,
+    "description": "Cold, heavy grey stone, shaped like a heart."
+   },
+   "quests": {
+    "H": {
+     "ender_key": "vandril",
+     "title": "Heart of Stone",
+     "details": "This heavy grey stone was the heart of Gravewing, the oldest gargoyle of the Stonewing flight. It has kept watch over the ruins of Windrunner Village since the Scourge took it, and hunted anyone who came to mourn there.$B$BArcanist Vandril in Tranquillien sends people to Windrunner Village. Take the heart to him.",
+     "objectives": "Bring Gravewing's Stone Heart to Arcanist Vandril in Tranquillien.",
+     "request": "That is heavy, $N. What is it?",
+     "offer": "The heart of Gravewing! The Stonewing gargoyles will not be as bold without it.$B$BWindrunner Village is a little safer now. You have my thanks, $N."
+    }
+   },
+   "green": {
+    "base": 14723,
+    "name": "Stonewing Vambraces",
+    "ilvl": 17,
+    "req": 12,
+    "class": "warrior",
+    "role": "melee"
+   },
+   "blue": {
+    "base": 14145,
+    "name": "Gravewing's Granite Edge",
+    "ilvl": 17,
+    "req": 12,
+    "class": "warrior",
+    "role": "melee"
+   },
+   "points": [
+    [
+     5115.88,
+     -3885.2,
+     19.28,
+     3.639
+    ],
+    [
+     4985.94,
+     -4516.22,
+     45.16,
+     3.392
+    ],
+    [
+     5084.12,
+     -4220.62,
+     42.8,
+     0.251
+    ],
+    [
+     4926.94,
+     -3721.64,
+     19.1,
+     3.873
+    ]
+   ],
+   "area": "Windrunner Village and the Dead Scar"
+  },
+  {
+   "key": "anubkesh",
+   "source": 16319,
+   "name": "Centurion Anub'kesh",
+   "subname": "",
+   "level": 20,
+   "size": 1.15,
+   "display": 6841,
+   "respawn": 14400,
+   "shape": "camp",
+   "trophy": {
+    "name": "Anub'kesh's Carapace Plate",
+    "display": 56645,
+    "description": "Black chitin, carved with Scourge runes."
+   },
+   "quests": {
+    "H": {
+     "ender_key": "idonis",
+     "title": "The Hollow Centurion",
+     "details": "This black plate of chitin was torn from Anub'kesh, the nerubian centurion who commanded Deatholme's guards for Dar'Khan Drathir. The Scourge runes carved in it still glow faintly.$B$BMagister Idonis at the Sanctum of the Sun leads the war on Deatholme. Take the plate to him.",
+     "objectives": "Bring Anub'kesh's Carapace Plate to Magister Idonis at the Sanctum of the Sun.",
+     "request": "Deatholme? You look as if you have seen it up close, $N.",
+     "offer": "Centurion Anub'kesh! His nerubians held the gates of Deatholme against every attack we made.$B$BThis is a great blow against Dar'Khan, $N. Quel'Thalas will remember it."
+    }
+   },
+   "green": {
+    "base": 3480,
+    "name": "Chitin-Plated Spaulders",
+    "ilvl": 22,
+    "req": 17,
+    "class": "warrior",
+    "role": "melee"
+   },
+   "blue": {
+    "base": 5196,
+    "name": "Centurion's Chitin Reaver",
+    "ilvl": 22,
+    "req": 17,
+    "class": "warrior",
+    "role": "melee"
+   },
+   "points": [
+    [
+     4251.15,
+     -4348.22,
+     67.04,
+     2.161
+    ],
+    [
+     4452.54,
+     -4055.81,
+     55.14,
+     5.561
+    ],
+    [
+     4137.58,
+     -4101.8,
+     80.71,
+     4.918
+    ],
+    [
+     4479.26,
+     -4380.33,
+     39.64,
+     1.85
+    ]
+   ],
+   "area": "Deatholme"
+  }
+ ],
+ "stock": [
+  22062
+ ],
+ "stock_areas": {
+  "22062": "Deatholme"
+ },
+ "stock_trophies": [
+  {
+   "key": "whitherlimb",
+   "entry": 22062,
+   "trophy": {
+    "name": "Dr. Whitherlimb's Journal",
+    "display": 7138,
+    "description": "Stained pages of notes on the dead, and how to sew them together."
+   },
+   "quests": {
+    "H": {
+     "ender_key": "mavren",
+     "title": "The Doctor's Notes",
+     "details": "This stained journal belonged to Dr. Whitherlimb, the Scourge surgeon of Deatholme. Page after page is full of notes on stitching dead bodies together into abominations.$B$BHigh Executor Mavren in Tranquillien commands the Forsaken in the Ghostlands. He will want this.",
+     "objectives": "Bring Dr. Whitherlimb's Journal to High Executor Mavren in Tranquillien.",
+     "request": "What have you brought me, $N?",
+     "offer": "The doctor's journal. Whitherlimb sewed together half the abominations in Deatholme.$B$BThe Dark Lady will want to read this herself. Well done, $N."
+    }
+   },
+   "green": {
+    "own": [
+     31268,
+     31269,
+     31270
+    ]
+   },
+   "blue": {
+    "base": 6226,
+    "name": "Whitherlimb's Stitching Apron",
+    "ilvl": 20,
+    "req": 15,
+    "class": "priest",
+    "role": "healer"
+   }
+  }
+ ],
+ "sides": "H"
+}

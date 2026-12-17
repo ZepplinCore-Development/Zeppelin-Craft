@@ -48,7 +48,9 @@ ZepRaresData = {
 	[495] = { map = "HowlingFjord", left = -1397.9, right = -7443.7, top = 3116.7, bottom = -914.6 },
 	[618] = { map = "Winterspring", left = -316.7, right = -7416.7, top = 8533.3, bottom = 3800.0 },
 	[1377] = { map = "Silithus", left = 2537.5, right = -945.8, top = -5958.3, bottom = -8281.2 },
+	[2817] = { map = "CrystalsongForest", left = 1443.8, right = -1279.2, top = 6502.1, bottom = 4687.5 },
 	[3430] = { map = "EversongWoods", left = -2354.2, right = -7279.2, top = 8908.3, bottom = 5625.0 },
+	[3433] = { map = "Ghostlands", left = -3150.0, right = -6450.0, top = 6133.3, bottom = 3933.3 },
 	[3483] = { map = "Hellfire", left = 5539.6, right = 375.0, top = 1481.2, bottom = -1962.5 },
 	[3518] = { map = "Nagrand", left = 10295.8, right = 4770.8, top = 41.7, bottom = -3641.7 },
 	[3519] = { map = "TerokkarForest", left = 7083.3, right = 1683.3, top = -1000.0, bottom = -4600.0 },
@@ -56,6 +58,8 @@ ZepRaresData = {
 	[3521] = { map = "Zangarmarsh", left = 9475.0, right = 4447.9, top = 1935.4, bottom = -1416.7 },
 	[3522] = { map = "BladesEdgeMountains", left = 8845.8, right = 3420.8, top = 4408.3, bottom = 791.7 },
 	[3523] = { map = "Netherstorm", left = 5483.3, right = -91.7, top = 5456.2, bottom = 1739.6 },
+	[3524] = { map = "AzuremystIsle", left = 7633.3, right = 3562.5, top = 6806.2, bottom = 4091.7 },
+	[3525] = { map = "BloodmystIsle", left = 8058.3, right = 4795.8, top = 8841.7, bottom = 6666.7 },
 	[3537] = { map = "BoreanTundra", left = 8570.8, right = 2806.2, top = 4897.9, bottom = 1054.2 },
 	[3711] = { map = "SholazarBasin", left = 6929.2, right = 2572.9, top = 7287.5, bottom = 4383.3 },
 }

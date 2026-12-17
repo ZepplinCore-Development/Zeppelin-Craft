@@ -2292,6 +2292,13 @@ end
 	AtlasLoot_TableNames["RAREMENU"] = { "Rare Spawns", "Menu" };
 	AtlasLoot_TableNames["RaresThousandNeedles"] = { "Thousand Needles Rares", "AtlasLootWorldEvents" };
 	AtlasLoot_TableNames["RaresThousandNeedles2"] = { "Thousand Needles Rares", "AtlasLootWorldEvents" };
+	AtlasLoot_TableNames["RaresGhostlands"] = { "Ghostlands Rares", "AtlasLootWorldEvents" };
+	AtlasLoot_TableNames["RaresGhostlands2"] = { "Ghostlands Rares", "AtlasLootWorldEvents" };
+	AtlasLoot_TableNames["RaresBloodmystIsle"] = { "Bloodmyst Isle Rares", "AtlasLootWorldEvents" };
+	AtlasLoot_TableNames["RaresBloodmystIsle2"] = { "Bloodmyst Isle Rares", "AtlasLootWorldEvents" };
+	AtlasLoot_TableNames["RaresCrystalsongForest"] = { "Crystalsong Forest Rares", "AtlasLootWorldEvents" };
+	AtlasLoot_TableNames["RaresAzuremystIsle"] = { "Azuremyst Isle Rares", "AtlasLootWorldEvents" };
+	AtlasLoot_TableNames["RaresAzuremystIsle2"] = { "Azuremyst Isle Rares", "AtlasLootWorldEvents" };
 	-- ACF-244 rare spawns END
 	AtlasLoot_TableNames["WORLDEVENTMENU"] = { AL["World Events"], "Menu" };
 	AtlasLoot_TableNames["ABYSSALMENU"] = { AL["Abyssal Council"], "Menu" };

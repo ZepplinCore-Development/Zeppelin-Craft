@@ -3,4 +3,8 @@ local AL = LibStub("AceLocale-3.0"):GetLocale("AtlasLoot");
 
 	AtlasLoot_Data["RAREMENU"] = {
 		{ 2, "RaresThousandNeedles", "INV_Misc_Head_Dragon_01", "=ds=Thousand Needles", "=q5=Level 27-37"};
+		{ 3, "RaresGhostlands", "INV_Misc_Head_Dragon_01", "=ds=Ghostlands", "=q5=Level 14-20"};
+		{ 4, "RaresBloodmystIsle", "INV_Misc_Head_Dragon_01", "=ds=Bloodmyst Isle", "=q5=Level 12-19"};
+		{ 5, "RaresCrystalsongForest", "INV_Misc_Head_Dragon_01", "=ds=Crystalsong Forest", "=q5=Level 79-80"};
+		{ 6, "RaresAzuremystIsle", "INV_Misc_Head_Dragon_01", "=ds=Azuremyst Isle", "=q5=Level 8-10"};
 	};

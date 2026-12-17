@@ -151,7 +151,13 @@ def showcase_item(key: str) -> dict:
 
 
 def add(items: list[dict], refresh=False) -> list[dict]:
-    """Append items (refresh=True re-renders an unposted one in place, keeping its slot)."""
+    """Append items (refresh=True re-renders an unposted one in place, keeping its slot).
+    Syncs from the channel first: an item that went out at 08:00 but is not marked posted yet looks unposted,
+    and a refresh would re-date it and post it AGAIN (Rare Hunts announcement, 2026-12-16)."""
+    try:
+        sync(log=lambda *_: None)
+    except Exception as e:   # noqa: BLE001 - offline: say so, the caller decides
+        print(f'warning: could not sync posted items from the channel ({e}); run `zep world post sync`')
     q = load()
     have = {i['id']: n for n, i in enumerate(q['items'])}
     out = []

@@ -1,0 +1,1433 @@
+{
+ "zone": 3525,
+ "map": 1,
+ "zone_name": "Bloodmyst Isle",
+ "slot": 2,
+ "items_first": 85760,
+ "world_map_area": 476,
+ "hubs": {
+  "A": {
+   "boros": {
+    "npc": 17684,
+    "name": "Vindicator Boros",
+    "place": "Blood Watch in Bloodmyst Isle",
+    "x": 7639.6,
+    "y": 6250.1
+   },
+   "lyceon": {
+    "npc": 17642,
+    "name": "Tracker Lyceon",
+    "place": "Blood Watch in Bloodmyst Isle",
+    "x": 7601.9,
+    "y": 6235.8
+   },
+   "aalesia": {
+    "npc": 17433,
+    "name": "Vindicator Aalesia",
+    "place": "Blood Watch in Bloodmyst Isle",
+    "x": 7580.3,
+    "y": 6261.2
+   },
+   "frasaboo": {
+    "npc": 18803,
+    "name": "Stillpine Ambassador Frasaboo",
+    "place": "Blood Watch in Bloodmyst Isle",
+    "x": 7624.8,
+    "y": 6258.8
+   },
+   "toreth": {
+    "npc": 17674,
+    "name": "Prince Toreth",
+    "place": "Wyrmscar Island in Bloodmyst Isle",
+    "x": 8092.9,
+    "y": 5607.9
+   },
+   "hanes": {
+    "npc": 17712,
+    "name": "Captain Edward Hanes",
+    "place": "the Bloodcursed Reef in Bloodmyst Isle",
+    "x": 8348.9,
+    "y": 5476.0
+   },
+   "corin": {
+    "npc": 17986,
+    "name": "Vindicator Corin",
+    "place": "Vindicator's Rest in Bloodmyst Isle",
+    "x": 7822.8,
+    "y": 7055.1
+   },
+   "jorli": {
+    "npc": 17927,
+    "name": "Scout Jorli",
+    "place": "Vindicator's Rest in Bloodmyst Isle",
+    "x": 7842.9,
+    "y": 7071.1
+   },
+   "clopper": {
+    "npc": 17421,
+    "name": "Clopper Wizbang",
+    "place": "the Bloodwash in Bloodmyst Isle",
+    "x": 8380.1,
+    "y": 6683.3
+   }
+  },
+  "H": {}
+ },
+ "reward": {
+  "xp_difficulty": 5,
+  "money": 1100,
+  "rep_value": 5
+ },
+ "demote": [],
+ "rares": [
+  {
+   "key": "enraged_ravager",
+   "source": 17527,
+   "name": "Skreeshak the Shardbacked",
+   "subname": "",
+   "level": 18,
+   "size": 1.15,
+   "display": 16885,
+   "respawn": 14400,
+   "shape": "camp",
+   "trophy": {
+    "name": "Skreeshak's Crystal Claw",
+    "display": 1496,
+    "description": "Shards of violet crystal have grown right through the bone."
+   },
+   "quests": {
+    "A": {
+     "ender_key": "jorli",
+     "title": "The Shardbacked",
+     "details": "This ravager claw is studded with shards of violet crystal, grown into the bone as if they were part of the beast. Skreeshak fed on the crystal fragments that rained down on the isle when the Exodar fell, and grew larger and madder with every one.$B$BScout Jorli at Vindicator's Rest has been clearing the ravager packs from the road. She will want to know their leader is dead.",
+     "objectives": "Bring Skreeshak's Crystal Claw to Scout Jorli at Vindicator's Rest.",
+     "request": "You have the look of someone who has been fighting ravagers, $N.",
+     "offer": "Skreeshak's claw! That brute led every pack that blocked our road north. The crystal in it still hums... I will have the anchorites look at it.$B$BThe path is safer because of you, $N."
+    }
+   },
+   "green": {
+    "base": 5629,
+    "name": "Shardhide Grips",
+    "ilvl": 20,
+    "req": 15,
+    "class": "rogue",
+    "role": "melee"
+   },
+   "blue": {
+    "base": 5426,
+    "name": "Shardback Cleaver",
+    "ilvl": 20,
+    "req": 15,
+    "class": "warrior",
+    "role": "melee"
+   },
+   "points": [
+    [
+     7753.42,
+     7137.93,
+     65.71,
+     2.472
+    ],
+    [
+     8205.38,
+     7516.03,
+     110.77,
+     4.013
+    ],
+    [
+     7284.99,
+     7051.03,
+     2.84,
+     4.373
+    ],
+    [
+     7500.37,
+     7294.93,
+     70.46,
+     5.414
+    ]
+   ],
+   "area": "Amberweb Pass, Blacksilt Shore"
+  },
+  {
+   "key": "veridian_broodling",
+   "source": 17589,
+   "name": "Cindrax the Blackscale",
+   "subname": "",
+   "level": 19,
+   "size": 1.15,
+   "display": 387,
+   "respawn": 14400,
+   "shape": "roaming",
+   "trophy": {
+    "name": "Blackened Whelp Scale",
+    "display": 6646,
+    "description": "Black as soot, and still warm to the touch."
+   },
+   "quests": {
+    "A": {
+     "ender_key": "toreth",
+     "title": "The Blackscale",
+     "details": "This scale is black as soot, though it came from one of the Veridian brood. Cindrax hatched among the green whelps of Wyrmscar Island, but the crystal-poisoned water turned its scales black and its temper vicious. It hunted its own broodmates along the shore.$B$BPrince Toreth of the dragon riders watches over the Veridian brood. He should know that Cindrax is dead.",
+     "objectives": "Bring the Blackened Whelp Scale to Prince Toreth on Wyrmscar Island.",
+     "request": "You have been among the brood, $N. I can see it on your boots.",
+     "offer": "So the black one is dead. It was born one of ours, and the poison of this place made it a killer of its own kind.$B$BI take no joy in it, but the brood will sleep easier. Thank you, $N."
+    }
+   },
+   "green": {
+    "base": 3559,
+    "name": "Wyrmscar Scale Gauntlets",
+    "ilvl": 21,
+    "req": 16,
+    "class": "hunter",
+    "role": "melee"
+   },
+   "blue": {
+    "base": 6632,
+    "name": "Blackscale Wingcloak",
+    "ilvl": 21,
+    "req": 16,
+    "class": "priest",
+    "role": "healer"
+   },
+   "path": [
+    [
+     8352.02,
+     5518.53,
+     8.79
+    ],
+    [
+     8389.14,
+     5546.63,
+     10.16
+    ],
+    [
+     8417.29,
+     5547.73,
+     7.9
+    ],
+    [
+     8386.58,
+     5656.53,
+     95.82
+    ],
+    [
+     8419.18,
+     5687.93,
+     90.76
+    ],
+    [
+     8481.44,
+     5618.93,
+     20.53
+    ],
+    [
+     8552.1,
+     5614.83,
+     18.13
+    ],
+    [
+     8582.84,
+     5529.93,
+     9.95
+    ],
+    [
+     8649.72,
+     5510.23,
+     4.37
+    ],
+    [
+     8670.66,
+     5544.03,
+     5.18
+    ],
+    [
+     8658.28,
+     5574.83,
+     11.31
+    ],
+    [
+     8594.29,
+     5603.43,
+     14.55
+    ],
+    [
+     8613.83,
+     5679.23,
+     9.77
+    ],
+    [
+     8541.86,
+     5646.63,
+     22.43
+    ],
+    [
+     8515.81,
+     5713.43,
+     22.46
+    ],
+    [
+     8516.41,
+     5782.63,
+     11.63
+    ],
+    [
+     8489.85,
+     5762.43,
+     22.98
+    ],
+    [
+     8437.37,
+     5807.03,
+     10.49
+    ],
+    [
+     8352.28,
+     5821.83,
+     18.62
+    ],
+    [
+     8247.97,
+     5846.23,
+     11.94
+    ],
+    [
+     8235.42,
+     5812.53,
+     11.68
+    ],
+    [
+     8244.13,
+     5791.23,
+     15.3
+    ],
+    [
+     8252.05,
+     5719.13,
+     18.89
+    ],
+    [
+     8265.11,
+     5713.63,
+     30.97
+    ],
+    [
+     8208.12,
+     5655.63,
+     15.2
+    ],
+    [
+     8125.53,
+     5575.03,
+     5.88
+    ],
+    [
+     8179.79,
+     5589.33,
+     12.49
+    ],
+    [
+     8125.53,
+     5575.03,
+     5.88
+    ],
+    [
+     8208.12,
+     5655.63,
+     15.2
+    ],
+    [
+     8265.11,
+     5713.63,
+     30.97
+    ],
+    [
+     8252.05,
+     5719.13,
+     18.89
+    ],
+    [
+     8244.13,
+     5791.23,
+     15.3
+    ],
+    [
+     8235.42,
+     5812.53,
+     11.68
+    ],
+    [
+     8247.97,
+     5846.23,
+     11.94
+    ],
+    [
+     8352.28,
+     5821.83,
+     18.62
+    ],
+    [
+     8437.37,
+     5807.03,
+     10.49
+    ],
+    [
+     8489.85,
+     5762.43,
+     22.98
+    ],
+    [
+     8516.41,
+     5782.63,
+     11.63
+    ],
+    [
+     8515.81,
+     5713.43,
+     22.46
+    ],
+    [
+     8541.86,
+     5646.63,
+     22.43
+    ],
+    [
+     8613.83,
+     5679.23,
+     9.77
+    ],
+    [
+     8594.29,
+     5603.43,
+     14.55
+    ],
+    [
+     8658.28,
+     5574.83,
+     11.31
+    ],
+    [
+     8670.66,
+     5544.03,
+     5.18
+    ],
+    [
+     8649.72,
+     5510.23,
+     4.37
+    ],
+    [
+     8582.84,
+     5529.93,
+     9.95
+    ],
+    [
+     8552.1,
+     5614.83,
+     18.13
+    ],
+    [
+     8481.44,
+     5618.93,
+     20.53
+    ],
+    [
+     8419.18,
+     5687.93,
+     90.76
+    ],
+    [
+     8386.58,
+     5656.53,
+     95.82
+    ],
+    [
+     8417.29,
+     5547.73,
+     7.9
+    ],
+    [
+     8389.14,
+     5546.63,
+     10.16
+    ]
+   ],
+   "area": "Wyrmscar Island, Veridian Point"
+  },
+  {
+   "key": "grizzled_brown_bear",
+   "source": 17347,
+   "name": "Old Paleclaw",
+   "subname": "",
+   "level": 14,
+   "size": 1.15,
+   "display": 865,
+   "respawn": 14400,
+   "shape": "roaming",
+   "trophy": {
+    "name": "Paleclaw's White Pelt",
+    "display": 7169,
+    "description": "Thick white fur, with a reddish stain at the roots."
+   },
+   "quests": {
+    "A": {
+     "ender_key": "lyceon",
+     "title": "Old Paleclaw",
+     "details": "This thick pelt is pure white, which is rare among the brown bears of Bloodmyst. Old Paleclaw roamed the whole isle, from the Mystwood to the slopes below Blood Watch, and no hunter's trap ever held it.$B$BTracker Lyceon has been hunting this bear since the draenei first came to the isle. He will want to see the pelt.",
+     "objectives": "Bring Paleclaw's White Pelt to Tracker Lyceon at Blood Watch.",
+     "request": "Is that... a white pelt, $N?",
+     "offer": "Old Paleclaw! I tracked that bear across half the isle and never caught more than a glimpse of white between the trees.$B$BYou have a hunter's instinct, $N. Keep it sharp."
+    }
+   },
+   "green": {
+    "base": 15012,
+    "name": "Paleclaw Treads",
+    "ilvl": 16,
+    "req": 11,
+    "class": "rogue",
+    "role": "melee"
+   },
+   "blue": {
+    "base": 25438,
+    "name": "Paleclaw Fang Necklace",
+    "ilvl": 16,
+    "req": 11,
+    "class": "warrior",
+    "role": "melee"
+   },
+   "path": [
+    [
+     7483.14,
+     6517.13,
+     48.39
+    ],
+    [
+     7362.51,
+     6528.53,
+     26.36
+    ],
+    [
+     7349.83,
+     6547.43,
+     23.49
+    ],
+    [
+     7273.61,
+     6636.93,
+     22.47
+    ],
+    [
+     7308.54,
+     6686.63,
+     32.64
+    ],
+    [
+     7217.45,
+     6682.33,
+     22.8
+    ],
+    [
+     7132.31,
+     6623.03,
+     31.69
+    ],
+    [
+     7046.39,
+     6629.43,
+     30.56
+    ],
+    [
+     7169.57,
+     6436.53,
+     15.89
+    ],
+    [
+     7261.35,
+     6379.73,
+     17.31
+    ],
+    [
+     7176.84,
+     6394.33,
+     15.28
+    ],
+    [
+     7039.52,
+     6435.03,
+     12.76
+    ],
+    [
+     6974.69,
+     6509.33,
+     17.81
+    ],
+    [
+     6997.76,
+     6674.33,
+     29.36
+    ],
+    [
+     7005.12,
+     6839.63,
+     38.16
+    ],
+    [
+     6922.92,
+     6885.13,
+     4.13
+    ],
+    [
+     6915.93,
+     6815.53,
+     11.1
+    ],
+    [
+     6853.58,
+     6794.03,
+     8.75
+    ],
+    [
+     6841.16,
+     6723.23,
+     14.27
+    ],
+    [
+     6879.57,
+     6623.13,
+     14.09
+    ],
+    [
+     6886.55,
+     6524.43,
+     16.67
+    ],
+    [
+     6891.3,
+     6466.33,
+     14.98
+    ],
+    [
+     6919.67,
+     6412.13,
+     15.0
+    ],
+    [
+     7043.68,
+     6380.13,
+     10.44
+    ],
+    [
+     7084.61,
+     6333.93,
+     13.76
+    ],
+    [
+     7150.92,
+     6275.93,
+     22.86
+    ],
+    [
+     7246.6,
+     6245.33,
+     23.2
+    ],
+    [
+     7290.17,
+     6250.03,
+     24.01
+    ],
+    [
+     7229.68,
+     6305.33,
+     20.39
+    ],
+    [
+     7318.14,
+     6350.73,
+     20.18
+    ],
+    [
+     7398.63,
+     6377.33,
+     40.91
+    ],
+    [
+     7477.71,
+     6209.23,
+     34.31
+    ],
+    [
+     7442.47,
+     6182.03,
+     33.29
+    ],
+    [
+     7372.82,
+     6169.83,
+     33.53
+    ],
+    [
+     7489.8,
+     6060.33,
+     34.99
+    ],
+    [
+     7526.32,
+     6067.63,
+     32.98
+    ],
+    [
+     7605.08,
+     6017.23,
+     20.12
+    ],
+    [
+     7554.13,
+     5934.73,
+     29.12
+    ],
+    [
+     7673.6,
+     5927.63,
+     7.2
+    ],
+    [
+     7662.84,
+     6104.53,
+     18.18
+    ],
+    [
+     7695.9,
+     6111.53,
+     18.85
+    ],
+    [
+     7726.43,
+     6142.63,
+     17.86
+    ],
+    [
+     7739.68,
+     6146.33,
+     17.37
+    ],
+    [
+     7816.92,
+     6142.33,
+     19.6
+    ],
+    [
+     7750.07,
+     6208.93,
+     22.39
+    ],
+    [
+     7825.51,
+     6279.03,
+     20.66
+    ],
+    [
+     7764.61,
+     6335.93,
+     33.08
+    ],
+    [
+     7752.6,
+     6346.93,
+     34.11
+    ],
+    [
+     7764.61,
+     6335.93,
+     33.08
+    ],
+    [
+     7825.51,
+     6279.03,
+     20.66
+    ],
+    [
+     7750.07,
+     6208.93,
+     22.39
+    ],
+    [
+     7816.92,
+     6142.33,
+     19.6
+    ],
+    [
+     7739.68,
+     6146.33,
+     17.37
+    ],
+    [
+     7726.43,
+     6142.63,
+     17.86
+    ],
+    [
+     7695.9,
+     6111.53,
+     18.85
+    ],
+    [
+     7662.84,
+     6104.53,
+     18.18
+    ],
+    [
+     7673.6,
+     5927.63,
+     7.2
+    ],
+    [
+     7554.13,
+     5934.73,
+     29.12
+    ],
+    [
+     7605.08,
+     6017.23,
+     20.12
+    ],
+    [
+     7526.32,
+     6067.63,
+     32.98
+    ],
+    [
+     7489.8,
+     6060.33,
+     34.99
+    ],
+    [
+     7372.82,
+     6169.83,
+     33.53
+    ],
+    [
+     7442.47,
+     6182.03,
+     33.29
+    ],
+    [
+     7477.71,
+     6209.23,
+     34.31
+    ],
+    [
+     7398.63,
+     6377.33,
+     40.91
+    ],
+    [
+     7318.14,
+     6350.73,
+     20.18
+    ],
+    [
+     7229.68,
+     6305.33,
+     20.39
+    ],
+    [
+     7290.17,
+     6250.03,
+     24.01
+    ],
+    [
+     7246.6,
+     6245.33,
+     23.2
+    ],
+    [
+     7150.92,
+     6275.93,
+     22.86
+    ],
+    [
+     7084.61,
+     6333.93,
+     13.76
+    ],
+    [
+     7043.68,
+     6380.13,
+     10.44
+    ],
+    [
+     6919.67,
+     6412.13,
+     15.0
+    ],
+    [
+     6891.3,
+     6466.33,
+     14.98
+    ],
+    [
+     6886.55,
+     6524.43,
+     16.67
+    ],
+    [
+     6879.57,
+     6623.13,
+     14.09
+    ],
+    [
+     6841.16,
+     6723.23,
+     14.27
+    ],
+    [
+     6853.58,
+     6794.03,
+     8.75
+    ],
+    [
+     6915.93,
+     6815.53,
+     11.1
+    ],
+    [
+     6922.92,
+     6885.13,
+     4.13
+    ],
+    [
+     7005.12,
+     6839.63,
+     38.16
+    ],
+    [
+     6997.76,
+     6674.33,
+     29.36
+    ],
+    [
+     6974.69,
+     6509.33,
+     17.81
+    ],
+    [
+     7039.52,
+     6435.03,
+     12.76
+    ],
+    [
+     7176.84,
+     6394.33,
+     15.28
+    ],
+    [
+     7261.35,
+     6379.73,
+     17.31
+    ],
+    [
+     7169.57,
+     6436.53,
+     15.89
+    ],
+    [
+     7046.39,
+     6629.43,
+     30.56
+    ],
+    [
+     7132.31,
+     6623.03,
+     31.69
+    ],
+    [
+     7217.45,
+     6682.33,
+     22.8
+    ],
+    [
+     7308.54,
+     6686.63,
+     32.64
+    ],
+    [
+     7273.61,
+     6636.93,
+     22.47
+    ],
+    [
+     7349.83,
+     6547.43,
+     23.49
+    ],
+    [
+     7362.51,
+     6528.53,
+     26.36
+    ]
+   ],
+   "area": "Mystwood, Middenvale, Nazzivian"
+  },
+  {
+   "key": "bloodcursed_naga",
+   "source": 17713,
+   "name": "Sszalith the Bloodbound",
+   "subname": "",
+   "level": 17,
+   "size": 1.15,
+   "display": 4974,
+   "respawn": 14400,
+   "shape": "camp",
+   "trophy": {
+    "name": "Sszalith's Bloodied Scale",
+    "display": 3668,
+    "description": "The scale is stained a deep red that will not wash out."
+   },
+   "quests": {
+    "A": {
+     "ender_key": "hanes",
+     "title": "The Bloodbound",
+     "details": "This naga scale is stained a deep red that will not wash out. Sszalith drank deepest of the red water around the Bloodcursed Reef, and the curse bound her more tightly than any of her kin. The others followed her from reef to reef.$B$BCaptain Edward Hanes lost his crew to the Bloodcursed naga. He will want to know that Sszalith is dead.",
+     "objectives": "Bring Sszalith's Bloodied Scale to Captain Edward Hanes at the Bloodcursed Reef.",
+     "request": "You look like you have been in the water, $N.",
+     "offer": "Sszalith. She was the one who led them onto my ship that night. I can still hear her hissing.$B$BMy crew can rest now. Thank you, $N."
+    }
+   },
+   "green": {
+    "base": 14131,
+    "name": "Bloodbound Sash",
+    "ilvl": 19,
+    "req": 14,
+    "class": "priest",
+    "role": "healer"
+   },
+   "blue": {
+    "base": 6332,
+    "name": "Siren's Blood Pearl",
+    "ilvl": 19,
+    "req": 14,
+    "class": "priest",
+    "role": "healer"
+   },
+   "points": [
+    [
+     8284.21,
+     5359.83,
+     -18.83,
+     0.332
+    ],
+    [
+     7590.0,
+     5266.83,
+     41.66,
+     0.855
+    ],
+    [
+     8615.63,
+     5447.73,
+     -6.28,
+     5.616
+    ],
+    [
+     7809.73,
+     5369.03,
+     3.25,
+     4.705
+    ]
+   ],
+   "area": "The Bloodcursed Reef, Bloodcurse Isle"
+  },
+  {
+   "key": "nazzivus_felsworn",
+   "source": 17339,
+   "name": "Vel'thazz the Hollowhorn",
+   "subname": "",
+   "level": 15,
+   "size": 1.15,
+   "display": 467,
+   "respawn": 14400,
+   "shape": "camp",
+   "trophy": {
+    "name": "Vel'thazz's Hollow Horns",
+    "display": 7999,
+    "description": "Hollowed out and carved with fel runes."
+   },
+   "quests": {
+    "A": {
+     "ender_key": "aalesia",
+     "title": "The Hollowhorn",
+     "details": "These satyr horns have been hollowed out and carved with burning fel runes. Vel'thazz called the Legion's fire down on the Nazzivian ruins, and the other satyrs obeyed him out of fear.$B$BVindicator Aalesia leads the fight against the Legion's servants on the isle. Take the horns to her at Blood Watch.",
+     "objectives": "Bring Vel'thazz's Hollow Horns to Vindicator Aalesia at Blood Watch.",
+     "request": "The stench of fel is on you, $N.",
+     "offer": "Vel'thazz's horns. The Legion followed us across worlds, and it will keep finding servants like him. But today we have one less to face.$B$BThe Light guides your hand, $N."
+    }
+   },
+   "green": {
+    "base": 2984,
+    "name": "Hollowhorn Handwraps",
+    "ilvl": 17,
+    "req": 12,
+    "class": "mage",
+    "role": "caster"
+   },
+   "blue": {
+    "base": 1405,
+    "name": "Felsworn Ritual Staff",
+    "ilvl": 17,
+    "req": 12,
+    "class": "priest",
+    "role": "healer"
+   },
+   "points": [
+    [
+     7164.17,
+     6890.33,
+     24.34,
+     1.169
+    ],
+    [
+     7138.99,
+     6740.53,
+     37.37,
+     4.084
+    ],
+    [
+     7048.13,
+     6858.03,
+     36.86,
+     1.265
+    ],
+    [
+     7253.24,
+     6954.83,
+     14.07,
+     5.707
+    ]
+   ],
+   "area": "Nazzivian"
+  },
+  {
+   "key": "irradiated_wildkin",
+   "source": 17324,
+   "name": "Hoothrak the Ragefeather",
+   "subname": "",
+   "level": 17,
+   "size": 1.15,
+   "display": 5927,
+   "respawn": 14400,
+   "shape": "camp",
+   "trophy": {
+    "name": "Glowing Ragefeather",
+    "display": 19529,
+    "description": "It gives off a faint, sickly light."
+   },
+   "quests": {
+    "A": {
+     "ender_key": "lyceon",
+     "title": "The Ragefeather",
+     "details": "This great feather gives off a faint, sickly light. Hoothrak was the eldest wildkin of Ragefeather Ridge, and he roosted beside a fallen crystal until the light got into his blood. Now the whole ridge follows his rage.$B$BTracker Lyceon has been watching the wildkin of Ragefeather Ridge. Show him the feather.",
+     "objectives": "Bring the Glowing Ragefeather to Tracker Lyceon at Blood Watch.",
+     "request": "What have you found up on the ridge, $N?",
+     "offer": "This feather still glows. Hoothrak must have taken more of the crystal's light than any of them.$B$BWith the old one gone, perhaps the rest of the flock will calm. Well done, $N."
+    }
+   },
+   "green": {
+    "base": 1306,
+    "name": "Ragefeather Wristwraps",
+    "ilvl": 19,
+    "req": 14,
+    "class": "rogue",
+    "role": "melee"
+   },
+   "blue": {
+    "base": 9783,
+    "name": "Crystal-Laced Hauberk",
+    "ilvl": 19,
+    "req": 14,
+    "class": "warrior",
+    "role": "melee"
+   },
+   "points": [
+    [
+     8089.09,
+     6213.63,
+     19.13,
+     5.323
+    ],
+    [
+     7929.95,
+     6245.63,
+     10.44,
+     5.039
+    ],
+    [
+     8211.26,
+     6153.03,
+     14.99,
+     2.286
+    ],
+    [
+     8052.34,
+     6113.53,
+     10.84,
+     5.533
+    ]
+   ],
+   "area": "Ragefeather Ridge"
+  },
+  {
+   "key": "sunhawk_pyromancer",
+   "source": 17608,
+   "name": "Pyromancer Ithelas Sunflare",
+   "subname": "",
+   "level": 19,
+   "size": 1.15,
+   "display": 19385,
+   "respawn": 14400,
+   "shape": "camp",
+   "trophy": {
+    "name": "Sunhawk Command Signet",
+    "display": 34382,
+    "description": "Engraved with the phoenix of the Sunhawks."
+   },
+   "quests": {
+    "A": {
+     "ender_key": "corin",
+     "title": "The Sunflare",
+     "details": "This signet bears the phoenix of the Sunhawks. Pyromancer Ithelas Sunflare commanded the blood elf camps near Vindicator's Rest, and his fire burned every draenei scout who came near.$B$BVindicator Corin at Vindicator's Rest has lost many scouts to the Sunhawks. Take the signet to him.",
+     "objectives": "Bring the Sunhawk Command Signet to Vindicator Corin at Vindicator's Rest.",
+     "request": "Have you been near the Sunhawk camps, $N?",
+     "offer": "Sunflare's signet. He burned three of my scouts alive. The Sunhawks will be lost without him, for a while at least.$B$BThank you, $N. My scouts will be safer now."
+    }
+   },
+   "green": {
+    "base": 28303,
+    "name": "Sunhawk Signet",
+    "ilvl": 21,
+    "req": 16,
+    "class": "priest",
+    "role": "healer"
+   },
+   "blue": {
+    "base": 6465,
+    "name": "Robes of the Sunhawk Pyromancer",
+    "ilvl": 21,
+    "req": 16,
+    "class": "priest",
+    "role": "healer"
+   },
+   "points": [
+    [
+     7585.7,
+     7275.63,
+     61.93,
+     5.679
+    ],
+    [
+     7711.18,
+     7287.63,
+     66.72,
+     5.675
+    ],
+    [
+     7524.24,
+     7368.33,
+     69.38,
+     3.558
+    ],
+    [
+     7488.57,
+     7284.33,
+     70.85,
+     1.643
+    ]
+   ],
+   "area": "Sunhawk camps by Vindicator's Rest"
+  },
+  {
+   "key": "blacksilt_seer",
+   "source": 17330,
+   "name": "Mrrglosh the Tide-Seer",
+   "subname": "",
+   "level": 18,
+   "size": 1.15,
+   "display": 31,
+   "respawn": 14400,
+   "shape": "camp",
+   "trophy": {
+    "name": "Mrrglosh's Coral Idol",
+    "display": 36567,
+    "description": "A crude idol of red coral, slick with sea water."
+   },
+   "quests": {
+    "A": {
+     "ender_key": "clopper",
+     "title": "The Tide-Seer",
+     "details": "This crude idol is carved from red coral and slick with sea water. Mrrglosh was the eldest seer of the Blacksilt murlocs, and he rallied them against anyone who came near the Bloodwash.$B$BClopper Wizbang of the Explorers' League has had his dig at the Bloodwash raided again and again. He will want to see this.",
+     "objectives": "Bring Mrrglosh's Coral Idol to Clopper Wizbang at the Bloodwash.",
+     "request": "Is that a murloc thing? Let me see, let me see!",
+     "offer": "Mrrglosh's idol! That old fish sent wave after wave of murlocs at my dig. Now maybe I can finish a day's work without being bitten.$B$BThe Explorers' League thanks you, $N!"
+    }
+   },
+   "green": {
+    "base": 26038,
+    "name": "Bloodwash Scale Girdle",
+    "ilvl": 20,
+    "req": 15,
+    "class": "shaman",
+    "role": "caster"
+   },
+   "blue": {
+    "base": 6447,
+    "name": "Blacksilt Shell Shield",
+    "ilvl": 20,
+    "req": 15,
+    "class": "warrior",
+    "role": "tank"
+   },
+   "points": [
+    [
+     8407.98,
+     6775.53,
+     -2.69,
+     5.53
+    ],
+    [
+     8424.41,
+     6545.93,
+     -3.49,
+     1.745
+    ],
+    [
+     8261.36,
+     6906.23,
+     1.37,
+     3.122
+    ],
+    [
+     8392.54,
+     6663.73,
+     -1.54,
+     0.852
+    ]
+   ],
+   "area": "The Bloodwash"
+  },
+  {
+   "key": "bristlelimb_warrior",
+   "source": 17321,
+   "name": "Grumhide Bristlemane",
+   "subname": "",
+   "level": 12,
+   "size": 1.15,
+   "display": 145,
+   "respawn": 14400,
+   "shape": "camp",
+   "trophy": {
+    "name": "Grumhide's Medicine Pouch",
+    "display": 28187,
+    "description": "The herbs inside smell of rot and fel."
+   },
+   "quests": {
+    "A": {
+     "ender_key": "frasaboo",
+     "title": "The Bristlemane",
+     "details": "This pouch holds the herbs of a Bristlelimb war-leader, rotted and stinking of fel. Grumhide Bristlemane led the raids on the Stillpine furbolgs and carried off many of their young.$B$BStillpine Ambassador Frasaboo at Blood Watch will want to know that Grumhide is dead.",
+     "objectives": "Bring Grumhide's Medicine Pouch to Stillpine Ambassador Frasaboo at Blood Watch.",
+     "request": "Frasaboo smells Bristlelimb on you.",
+     "offer": "Grumhide's pouch! Grumhide was the meanest of the Bristlelimb. Stillpine children are safe from him now.$B$BFrasaboo thanks friend $N. All Stillpine thank friend $N!"
+    }
+   },
+   "green": {
+    "base": 9763,
+    "name": "Bristlemane Legguards",
+    "ilvl": 14,
+    "req": 9,
+    "class": "warrior",
+    "role": "melee"
+   },
+   "blue": {
+    "base": 4570,
+    "name": "Stillpine-Breaker Maul",
+    "ilvl": 14,
+    "req": 9,
+    "class": "warrior",
+    "role": "melee"
+   },
+   "points": [
+    [
+     7123.62,
+     5916.73,
+     31.27,
+     4.559
+    ],
+    [
+     7119.91,
+     5772.13,
+     19.37,
+     3.899
+    ],
+    [
+     7229.64,
+     5995.33,
+     30.82,
+     0.633
+    ],
+    [
+     7025.48,
+     5855.43,
+     15.08,
+     1.436
+    ]
+   ],
+   "area": "Bristlelimb Enclave"
+  }
+ ],
+ "stock": [
+  22060
+ ],
+ "stock_trophies": [
+  {
+   "key": "fenissa",
+   "entry": 22060,
+   "trophy": {
+    "name": "Fenissa's Sealed Orders",
+    "display": 34749,
+    "description": "Sealed with the phoenix of the Sunhawks."
+   },
+   "quests": {
+    "A": {
+     "ender_key": "boros",
+     "title": "The Assassin's Orders",
+     "details": "These sealed orders were carried by Fenissa the Assassin. The seal is the phoenix of the Sunhawks, and the orders inside name draenei officers at Blood Watch as her targets.$B$BVindicator Boros must see these orders at once.",
+     "objectives": "Bring Fenissa's Sealed Orders to Vindicator Boros at Blood Watch.",
+     "request": "You have something urgent for me, $N?",
+     "offer": "Our own names, written in a blood elf hand. Fenissa was sent to kill the leaders of Blood Watch, one by one.$B$BYou may have saved more lives today than you know, $N. The Triumvirate of the Hand is in your debt."
+    }
+   },
+   "green": {
+    "own": [
+     31256,
+     31263,
+     31264
+    ]
+   },
+   "blue": {
+    "base": 2169,
+    "name": "Fenissa's Venomkiss",
+    "ilvl": 20,
+    "req": 15,
+    "class": "rogue",
+    "role": "melee"
+   }
+  }
+ ],
+ "stock_areas": {
+  "22060": "The Cryo-Core, The Vector Coil"
+ },
+ "rep": {
+  "A": 930
+ },
+ "sides": "A"
+}

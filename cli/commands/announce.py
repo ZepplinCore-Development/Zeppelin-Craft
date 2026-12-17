@@ -10,7 +10,8 @@ def announce():
     rare or place (those are quest / rare / showcase posts).
 
     \b
-    A post = the whole announcement as message TEXT (Discord search indexes it; it cannot read images)
+    A post = message TEXT of the heading plus ONE opener sentence (spec 'opener', else the blurb's first
+    sentence; the card carries the description, never repeat it in the text)
     + a CARD as the embed image showing what it looks like in game: kicker, title, meta, blurb, the
     'how it works' bullets, then real client screenshots with captions.
     \b

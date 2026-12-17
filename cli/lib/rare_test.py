@@ -60,6 +60,159 @@ def respawn_dead(entry, log=print):
     return len(rows)
 
 
+# Bambina's Vengeance: +2000% damage done (stock aura). Cycling the zone means killing rares a naked test warrior
+# barely scratches (Gravewing took 7 x 25 s). Worn for the tested kill too (re-applied each try: a revive strips it):
+# ungeared test chars died to Crystalsong elites; the test proves spawn, loot and quest, not balance.
+CYCLE_BUFF = 48869
+
+
+ZONE_PTS = []   # (x, y, z) of every rare spot/path point in the zone under test: set by run()
+
+
+def go_near(x, y, map_id, log=print):
+    """`.go xyz` with a height: the z of the zone plan's nearest rare point. Without z the server picks the top
+    surface, and in Crystalsong that is Dalaran's floor 500 yd above the forest (rare out of sight)."""
+    if ZONE_PTS:
+        p = min(ZONE_PTS, key=lambda q: (q[0] - x) ** 2 + (q[1] - y) ** 2)
+        if (p[0] - x) ** 2 + (p[1] - y) ** 2 < 150 ** 2:
+            return gm(f".go xyz {x:.1f} {y:.1f} {p[2] + 2:.1f} {map_id}", log=log)
+    return gm(f".go xyz {x:.1f} {y:.1f} {map_id}", log=log)
+
+
+def zone_live(log=print, wait=4):
+    """The zone's live rare from the core's own `.zeprare` answer (the ZEPRARE addon whisper the map UI reads):
+    dict(state 'A' alive / 'D' dead, waiting for the zone pool / 'N' none, entry, spawn, x, y) or None.
+    The bot's chat module returns only system lines from chat.say: the whisper comes from chat.events."""
+    tq = _tq()
+    r0 = tq.call('chat.events', since=0)
+    seq = int(r0.get('lastSeq') or r0.get('last_seq') or 0)
+    gm('.zeprare', log=log)
+    t0 = time.time()
+    while time.time() - t0 < wait:
+        for l in tq.call('chat.events', since=seq).get('lines', []):
+            t = l.get('text', '')
+            if t.startswith('ZEPRARE\t'):
+                f = t.split('\t', 1)[1].split(' ', 6)
+                return dict(state=f[0], zone=int(f[1]), entry=int(f[2]), spawn=int(f[3]), x=float(f[4]),
+                            y=float(f[5]), name=f[6] if len(f) > 6 else '')
+        time.sleep(0.5)
+    return None
+
+
+def bring_up(entry, map_id, zone=None, home=None, log=print, budget=1500):
+    """Cycle the zone event until `entry` is the live rare (ACF-244 Rare Hunts: one rare per zone at a time).
+
+    In GM mode (.gm on: creatures ignore the bot, its swings still land) read the live rare (`.zeprare`),
+    teleport to it (`.go xyz` = its CURRENT position, so a patroller is met too), kill it with the bot's own
+    attacks, then `.respawn creature guid` its spawn so the zone pool rolls the next rare at once instead of
+    after 300 s. `.die` is no use: chat.say runs after combat.kill returns, and that clears the selection.
+    `.zeprare` answers for the zone the GM STANDS IN: a character outside the plan's zone (`zone`) is first sent
+    to `home` (x, y, z: the rare's own spawn point), else it cycles another zone's rare forever.
+    `.go xyz x y` without z lands on the lowest ground (a canyon floor under a mesa rare: "too far" every kill),
+    so once the rare is in sight the GM hops onto its exact x, y, z.
+    Returns the live state dict, or None at the budget."""
+    tq = _tq()
+    gm('.gm on', log=log)
+    t0, kills = time.time(), 0
+    while time.time() - t0 < budget:
+        st = zone_live(log=log)
+        if st is None:
+            log('    .zeprare gave no answer')
+            time.sleep(3)
+            continue
+        if zone and st['zone'] != zone:
+            if home is None:
+                log(f"    standing in zone {st['zone']}, not {zone}, and no home point")
+                return None
+            log(f"    standing in zone {st['zone']}, not {zone} - going to the rare's spawn point")
+            gm(f".go xyz {home[0]:.1f} {home[1]:.1f} {home[2] + 1:.1f} {map_id}", log=log)
+            time.sleep(3)
+            continue
+        if st['state'] == 'A' and st['entry'] == entry:
+            log(f"    live: {st['name']} (spawn {st['spawn']}) after cycling {kills} other rare(s), "
+                f"{time.time() - t0:.0f} s")
+            return st
+        if st['state'] == 'A':
+            go_near(st['x'], st['y'], map_id, log=log)
+            o = None
+            for _ in range(8):
+                time.sleep(2)
+                hits = [x for x in tq.call('interact.find', entry=st['entry'], radius=150, limit=3).get('objects', [])
+                        if x.get('health', 0) > 0]
+                if hits:
+                    o = hits[0]
+                    break
+            if o is None and st['spawn']:
+                # .go xyz without z = the ground: a rare above it (Crystalsong tree tops, a flier) stays out of
+                # sight. `.go creature <spawn>` = its stored spawn point, z included
+                gm(f".go creature {st['spawn']}", log=log)
+                for _ in range(5):
+                    time.sleep(2)
+                    hits = [x for x in tq.call('interact.find', entry=st['entry'], radius=150, limit=3)
+                            .get('objects', []) if x.get('health', 0) > 0]
+                    if hits:
+                        o = hits[0]
+                        break
+            if o is None:
+                log(f"    {st['name']} not in sight at its reported spot - asking again")
+                continue
+            gm(f".go xyz {o['x']:.1f} {o['y']:.1f} {o['z'] + 1:.1f} {map_id}", log=log)   # same height as it
+            time.sleep(1)
+            gm(f'.aura {CYCLE_BUFF}', log=log)   # no selection: on the bot itself (re-applied: it may have run out)
+            for _ in range(8):
+                try:
+                    res = tq.call('combat.kill', guid=int(o['guid']))
+                except Exception as e:   # noqa: BLE001 - a dropped call: re-sight and go on
+                    res = {'reason': str(e)}
+                if res.get('killed'):
+                    break
+            kills += 1
+            log(f"    cycled {st['name']} ({st['entry']}): {res.get('reason') or 'killed'}")
+        if st['spawn']:
+            gm(f".respawn creature guid {st['spawn']}", log=log)
+        time.sleep(3)
+    gm(f'.unaura {CYCLE_BUFF}', log=log)
+    return None
+
+
+def meet(entry, map_id, log=print):
+    """GM-teleport onto the LIVE rare `entry` (its current x, y from `.zeprare`, then its exact x, y, z once in
+    sight), put the damage aura on, `.gm off`. Returns the sighted object or None. Walking in is not part of the
+    test (it found no navmesh to Fenissa 88 yd up, and lost patrollers on the way): the fight, loot and quest are."""
+    tq = _tq()
+    gm('.gm on', log=log)
+    o, st = None, None
+    for _ in range(3):
+        st = zone_live(log=log)
+        if not st or st['state'] != 'A' or st['entry'] != entry:
+            log(f"    meet: {entry} is not the live rare ({st and (st['state'], st['entry'])})")
+            break
+        go_near(st['x'], st['y'], map_id, log=log)
+        for cmd in (None, f".go creature {st['spawn']}"):
+            if cmd:
+                gm(cmd, log=log)
+            for _ in range(5):
+                time.sleep(2)
+                hits = [x for x in tq.call('interact.find', entry=entry, radius=150, limit=3).get('objects', [])
+                        if x.get('health', 0) > 0]
+                if hits:
+                    o = hits[0]
+                    break
+            if o:
+                break
+        if o:
+            break
+        log(f"    meet: {st['name']} reported alive at {st['x']:.0f},{st['y']:.0f} but not in sight")
+    if o:
+        gm(f".go xyz {o['x']:.1f} {o['y']:.1f} {o['z'] + 1:.1f} {map_id}", log=log)
+        time.sleep(2)
+        o = next((x for x in tq.call('interact.find', entry=entry, radius=60, limit=3).get('objects', [])
+                  if x.get('health', 0) > 0), o)
+    gm(f'.aura {CYCLE_BUFF}', log=log)
+    gm('.gm off', log=log)
+    return o
+
+
 def ensure_instance(n, log=print):
     """Own agent-wow instance n (account ZEPRARE<n>, port from the shared registry `zep client bot-ports`):
     never borrow ZEPPKT/8086 or a fleet slot, other sessions restart those. Sets RUN and AGENT_WOW_RPC_PORT."""
@@ -137,8 +290,20 @@ def setup_char(plan, i, side, char, acct, log=print):
     p = (r.get('points') or r.get('path'))[0]
     if not wait_offline(char):
         raise RuntimeError(f'{char} still online after 120 s - cannot rebuild it')
+    # a test-all run with another --base left this name on another rare-test account: delete it there first
+    tq = _tq()
+    own = tq.sql(f"SELECT account FROM characters WHERE name='{db_name(char)}'", 'characters')
+    if own:
+        user = tq.sql(f"SELECT username FROM account WHERE id={own[0]['account']}", 'auth')
+        user = user[0]['username'] if user else ''
+        if user.startswith('ZEPRARE') and user != acct:
+            subprocess.run([sys.executable, '-m', 'cli.zep', 'world', 'char', 'delete', db_name(char), '-a', user],
+                           cwd=CRAFT, check=True, stdout=subprocess.DEVNULL)
+    # the zone's top rare level sets the floor: the GM cycle kills every rare of the zone (Crystalsong is 79-80)
+    level = max(LEVEL, max(int(x[1].get('level') or 0) for x in rl.entries(plan)) + 2)
+    level = min(level, 80)
     subprocess.run([sys.executable, '-m', 'cli.zep', 'world', 'char', 'test-setup', char, '-r', RACE[side],
-                    '-c', 'warrior', '-g', 'male', '-l', str(LEVEL), '-a', acct, '--replace',
+                    '-c', 'warrior', '-g', 'male', '-l', str(level), '-a', acct, '--replace',
                     '--pos', f'{p[0]} {p[1]} {p[2]}'], cwd=CRAFT, check=True, stdout=subprocess.DEVNULL)
 
 
@@ -272,6 +437,7 @@ def run(plan, i, side, char, log=print, minutes=30):
     mine, theirs = I['trophy'][side], I['trophy']['H' if side == 'A' else 'A']
     ok_all = True
     _RESUME.update(char=char, log=log)
+    ZONE_PTS[:] = [tuple(q[:3]) for _, rr, _ in rl.entries(plan) for q in (rr.get('points') or []) + (rr.get('path') or [])]
 
     def step(ok, name, detail=''):
         nonlocal ok_all
@@ -302,6 +468,14 @@ def run(plan, i, side, char, log=print, minutes=30):
     # (a lone bot died 4x walking Galak camps), so hop between spots with an offline relocate.
     map_id = plan.get('map', 1)
     t0, rare = time.time(), sight(wait=20)   # just logged in: creatures are still streaming in
+    if rare is None:
+        # Rare Hunts keep ONE rare alive per zone: cycle the zone event (GM) until this one is live, then go to
+        # where it is now and play it as a player (.gm off). The spot-by-spot search below is the fallback.
+        home = (r.get('points') or r.get('path'))[0][:3]
+        st = bring_up(entry, map_id, zone=plan.get('zone'), home=home, log=log)
+        if st is not None:
+            rare = meet(entry, map_id, log=log)
+        gm('.gm off', log=log)
     if r['shape'] == 'camp':
         spots = [tuple(p[:3]) for p in r['points']]
         while rare is None and spots and time.time() - t0 < minutes * 60:
@@ -352,6 +526,15 @@ def run(plan, i, side, char, log=print, minutes=30):
         # a rare found far from its spawn point has walked there: proof enough when it engages us
         # before a clean movement sample (Sunpelt runs at 10 yd/s and jumps the bot on arrival)
         home = math.dist(p0, tuple(r['path'][0][:2]))
+        if moved <= 3 and home <= 30:
+            # the bot's copy of a walker can sit still (it only learns spline end points, and drops updates
+            # after a teleport): ask the SERVER where the live rare is, twice, 15 s apart
+            a1 = zone_live(log=log)
+            time.sleep(15)
+            a2 = zone_live(log=log)
+            if a1 and a2 and a1['entry'] == a2['entry'] == entry and a1['state'] == a2['state'] == 'A':
+                moved = math.dist((a1['x'], a1['y']), (a2['x'], a2['y']))
+                log(f"    server position: {moved:.0f} yd in 15 s")
         step(moved > 3 or home > 30, 'patrol: rare moves along its path',
              f"{moved:.0f} yd in {time.time() - t1:.0f} s; seen {home:.0f} yd from its spawn point")
         rare = o or rare
@@ -374,17 +557,25 @@ def run(plan, i, side, char, log=print, minutes=30):
         rare = sight() or rare
     res = {}
     for _ in range(3):   # a patrolling rare can leave the walk-in point: re-sight and retry
+        gm(f'.aura {CYCLE_BUFF}', log=log)   # again each try: a death and revive strip it
         res = T.fight(guid=int(rare['guid']))
         if res.get('killed') or not any(s in str(res.get('reason')) for s in
-                                        ('target gone', 'too far', 'no damage')):
+                                        ('target gone', 'too far', 'no damage', 'died')):
             break
         log(f"    kill: {res.get('reason')} - re-sighting")
-        o = sight(wait=10)
+        if 'died' in str(res.get('reason')):
+            st = tq.call('combat.state')
+            if st.get('dead') or st.get('ghost'):
+                T.revive()
+        o = sight(wait=10) if 'target gone' not in str(res.get('reason')) else None
+        if o is None:
+            o = meet(entry, map_id, log=log)   # the bot's copy went stale: ask the server where it is now
         if o is None:
             break
         rare = o
         T.walk(o['x'], o['y'], o['z'], within=10, calls=6)
     step(res.get('killed'), f'kill {r["name"]}', f"{res.get('reason', '')} dmg {res.get('damageDone', '?')}")
+    gm(f'.unaura {CYCLE_BUFF}', log=log)   # kept from the cycle: an ungeared test char lost even fights (Kalythos)
     time.sleep(2)
     st = tq.call('combat.state')
     if st.get('dead') or st.get('ghost'):
@@ -406,9 +597,13 @@ def run(plan, i, side, char, log=print, minutes=30):
         step(e.get('state') == 1, f'{qid} complete on accept', f"state {e.get('state')}")
         # 5. turn in at the hub
         hub = plan['hubs'][side][r['quests'][side]['ender_key']]
-        npc = T.npc_pos.get(hub['npc'])
+        # the F-094 Tester reads NPC spawns on map 1 only (Ghostlands is map 0, Crystalsong 571): read the plan's map
+        pos = tq.sql(f"SELECT position_x x, position_y y, position_z z FROM creature WHERE id={int(hub['npc'])} "
+                     f"AND map={int(plan['map'])} AND phaseMask & 1 LIMIT 1")
+        npc = (float(pos[0]['x']), float(pos[0]['y']), float(pos[0]['z'])) if pos else None
         if npc and relocate(char, npc[0] + 2, npc[1] + 2, npc[2] + 0.5, plan['map'], log=log):
             T = tq.Tester([qid], reach=1e9)
+            T.npc_pos[int(hub['npc'])] = npc   # its turn_in walks by this table (map 1 only, see above)
             step(T.turn_in(qid), f'turn in {qid} at {hub["name"]}')
         else:
             step(False, f'reach {hub["name"]}', 'no spawn or session failed')

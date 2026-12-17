@@ -22,6 +22,8 @@ from lib.terrain_reader import MapHeightReader
 
 CRAFT = Path(__file__).resolve().parents[2]
 DATA_MAPS = CRAFT.parent / 'data' / 'maps'
+DATA_MMAPS = CRAFT.parent / 'data' / 'mmaps'
+MMAP_QUERY = CRAFT / 'cli' / 'lib' / 'navmesh_checker' / 'mmap_query'
 ZPAK = CRAFT / 'zpaks' / 'zep-rares'
 
 # ID blocks (ACF-244 note, IDs section). Per zone: an offset of 100 per zone slot.
@@ -225,6 +227,63 @@ def patrol(path, map_id, max_hop=260.0, max_dz=12.0):
     return out + out[-2:0:-1], legs
 
 
+def navmesh_follow(path, map_id, hop=50.0):
+    """The patrol as the waypoints the SERVER can walk: every leg replaced by its navmesh path corners,
+    then split into hops of at most `hop` yards, z on the navmesh.
+
+    AC pathfinds each waypoint leg (smoothTransition 0) with a short poly budget. A long leg (Sunpelt:
+    up to 430 yd, 21 corners) comes back incomplete and the creature walks the straight line through the
+    mesas, under the ground (seen in game 2026-12-16). Short hops along the navmesh always path.
+    A leg the navmesh cannot join (PARTIAL / NONE) is kept as it is and listed in the return value.
+    Returns (points, bad legs as (index, yards))."""
+    import subprocess
+    q = subprocess.Popen([str(MMAP_QUERY), str(DATA_MMAPS)], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                         stderr=subprocess.DEVNULL, text=True)
+
+    def ask(line):
+        q.stdin.write(line + '\n')
+        q.stdin.flush()
+        return q.stdout.readline().split()
+
+    def mesh_z(x, y, z):
+        f = ask(f'{map_id} {x:.2f} {y:.2f} {z:.2f}')
+        return float(f[10]) if len(f) > 10 and f[4] == 'ON_MESH' else z
+
+    out, bad, n = [], [], len(path)
+    try:
+        for i in range(n):
+            a, b = path[i][:3], path[(i + 1) % n][:3]
+            if math.dist(a[:2], b[:2]) < 1:   # a repeated point (out-and-back turn): nothing to walk
+                if not out or math.dist(a[:2], out[-1][:2]) > 2:
+                    out.append([round(v, 2) for v in a])
+                continue
+            f = ask(f'PATH {map_id} {a[0]} {a[1]} {a[2]} {b[0]} {b[1]} {b[2]}')
+            corners = [tuple(map(float, f[3 + 3 * j:6 + 3 * j])) for j in range(int(f[2]))] if f[1] != 'NONE' else []
+            if f[1] != 'COMPLETE' or len(corners) < 2:
+                bad.append((i, round(math.dist(a[:2], b[:2]))))
+                corners = [tuple(a), tuple(b)]
+            out.append([round(v, 2) for v in a])
+            for c0, c1 in zip(corners, corners[1:]):
+                d = math.dist(c0[:2], c1[:2])
+                k = max(1, math.ceil(d / hop))
+                for j in range(1, k + 1):
+                    t = j / k
+                    x, y = c0[0] + (c1[0] - c0[0]) * t, c0[1] + (c1[1] - c0[1]) * t
+                    z = c0[2] + (c1[2] - c0[2]) * t
+                    if j < k:
+                        z = mesh_z(x, y, z)
+                    if c1 is corners[-1] and j == k:
+                        break   # b itself starts the next leg
+                    pt = [round(x, 2), round(y, 2), round(z, 2)]
+                    if math.dist(pt[:2], out[-1][:2]) > 2:
+                        out.append(pt)
+    finally:
+        q.stdin.write('QUIT\n')
+        q.stdin.close()
+        q.wait()
+    return out, bad
+
+
 def open_tour(spawns):
     """roam_path's loop opened at its longest leg, so the patrol never takes that leg."""
     loop, _ = roam_path(spawns)
@@ -315,7 +374,7 @@ def plan_init(zone_id, map_id, zone_name, slot, picks):
         src = by[entries[0]]
         sp = [s for e in entries for s in by[e]['spawns']]
         r = dict(key=src['name'].lower().replace(' ', '_'), source=entries[0], name='TODO', subname='',
-                 level=src['maxlevel'] + 1, size=RARE_SIZE, display=None, respawn=4 * 3600, shape=shape,
+                 level=min(src['maxlevel'] + 1, MAX_PLAYER_LEVEL), size=RARE_SIZE, display=None, respawn=4 * 3600, shape=shape,
                  trophy=dict(name='TODO', display=0),
                  quests={s: dict(ender=0, title='TODO', details='TODO', objectives='TODO', request='TODO',
                                  offer='TODO') for s in 'AH'},
@@ -422,10 +481,49 @@ def _insert_values(table, rows):
     return f"INSERT INTO `{table}` ({', '.join(f'`{c}`' for c in cols)}) VALUES\n{vals};\n"
 
 
-STAT = {'str': 4, 'agi': 3, 'sta': 7, 'int': 5, 'spi': 6}
+def _stat_id(name) -> int:
+    """Plan stat key -> ItemModType: the same names as `zep world item budget --stats` (str agi int spi sta ap sp
+    hit crit haste exp arp mp5 def dodge parry block resil ...) or a numeric id. Price the split with that command."""
+    from commands.item import _STAT_ALIASES
+    return int(name) if str(name).isdigit() else _STAT_ALIASES[str(name).lower()]
 TEAM = {'A': 469, 'H': 67}
 RACES = {'A': 3149, 'H': 946}  # incl. goblin / worgen (Quests guidance note)
-REP = {'A': 69, 'H': 81}       # Darnassus / Thunder Bluff, as the zone's ACF-094 quests
+MAX_PLAYER_LEVEL = 80                # a rare is source max + 1, never above the level cap (no miss penalty)
+REP_FALLBACK = {'A': 72, 'H': 76}   # Stormwind / Orgrimmar: only when neither the hub, its NPC nor the plan names one
+
+
+def _rep_of_npc(npc: int) -> int | None:
+    """Reputation faction of a creature: its FactionTemplate's Faction, walked up ParentFactionID until one with a
+    reputation_index (a guard's 'Ambient' / 'Horde Generic' template has none -> None)."""
+    r = _q(f"SELECT faction FROM creature_template WHERE entry = {int(npc)}")
+    if not r:
+        return None
+    ft = _q(f"SELECT faction FROM factiontemplate WHERE id = {int(r[0][0])}", dbc=True)
+    f = int(ft[0][0]) if ft else 0
+    for _ in range(4):
+        if not f:
+            return None
+        row = _q(f"SELECT reputation_index, parent_faction_id FROM faction WHERE id = {f}", dbc=True)
+        if not row:
+            return None
+        if int(row[0][0]) >= 0:
+            return f
+        f = int(row[0][1])
+    return None
+
+
+def quest_rep(plan, sd: str, hub: dict) -> int:
+    """Reward reputation of a trophy quest = whom the trophy is handed to:
+    1. hub "rep" in the plan (explicit faction id, 0 = none),
+    2. the turn-in NPC's own reputation faction (Vereesa -> Silver Covenant, Falfindel -> Darnassus),
+    3. plan "rep" {"A": .., "H": ..} - the zone's default for NPCs without one (guards, ambient questgivers),
+    4. Stormwind / Orgrimmar."""
+    if 'rep' in hub:
+        return int(hub['rep'])
+    f = _rep_of_npc(hub['npc'])
+    if f:
+        return f
+    return int(plan.get('rep', {}).get(sd) or REP_FALLBACK[sd])
 TROPHY_TEMPLATE = 5877         # Cracked Silithid Carapace: stock rare-drop quest starter (Silithid Ravager)
 
 
@@ -448,7 +546,8 @@ def stock_ids(plan, j):
         out.update(quest={'A': q, 'H': q + 1}, trophy={'A': it, 'H': it + 1})
     for k, n in (('green', 2), ('blue', 3)):
         g = st.get(k)
-        out[k] = g['own'] if g and 'own' in g else it + n
+        own = g.get('own') if g else None   # an item id, or a list of the rare's stock items that share the slot
+        out[k] = (own[0] if isinstance(own, list) else own) if own else it + n
     return out
 
 
@@ -482,22 +581,133 @@ def entries(plan):
     return out
 
 
+GEAR_ROLES = ('caster', 'healer', 'melee', 'tank')
+
+
+def _budget(inv, ilvl, quality, subclass):
+    """Item-library stat budget (cli/lib/item/scaler.py). Outside a quality's fitted ilvl range (blue below ~18-21,
+    green above 174) it is NOT clamped: the other quality's curve is used, scaled by the two curves' ratio at the
+    edge of the fitted range - so a level-10 blue stays the stock blue:green ratio above a level-10 green."""
+    import warnings
+    from lib.item import scaler
+    with warnings.catch_warnings():
+        warnings.simplefilter('ignore')
+        d = scaler.budget_details(inv, ilvl, quality, subclass=subclass)
+        if not d['clamped'] or quality not in (2, 3):
+            return d['budget']
+        other = 5 - quality
+        edge = d['ilvl_used']
+        o = scaler.budget_details(inv, ilvl, other, subclass=subclass)
+        ratio = d['budget'] / scaler.budget_details(inv, edge, other, subclass=subclass)['budget']
+        if o['clamped']:   # both curves end before this ilvl: scale linearly from the edge
+            return o['budget'] * ratio * ilvl / o['ilvl_used']
+        return o['budget'] * ratio
+
+
+def _stat_picks(spec, quality, ilvl, slot_type, rng):
+    """Stat ids for a generated rare item: the class/role primaries of cli/lib/item/data/class_stats.json, then the
+    role's secondaries, kept to stats that stock gear of that era and role actually carries (stat_shares.json)."""
+    from lib.item import generator as g
+    role = spec['role']
+    shares = g._stat_shares().get(role, {})
+    leaf = (shares.get(slot_type) or shares.get('armor') or {})
+    leaf = leaf.get(g._share_era(ilvl)) or leaf.get('all') or {}
+    have = {int(k) for k in leaf.get('shares', {})}
+    ent = g._class_stat_table()[spec['class']][role]
+    prim = [x for x in ent['primary'] if not have or x in have] or list(ent['primary'])
+    sec = [x for x in ent['secondary'] if x in have and x not in prim]
+    lo, hi = (1, 2) if ilvl < 20 else (2, 3) if ilvl < 60 else (3, 4)   # stock: low-level gear carries 1-2 stats
+    n = rng.randint(lo, hi)
+    picks = prim[:n]
+    rng.shuffle(sec)
+    picks += sec[:n - len(picks)]
+    return picks, leaf
+
+
+def _stock_avg(expr, cls, sub, quality, il, inv=None, extra=''):
+    """Average of `expr` over stock items of this class/subclass(/slot)/quality within +-2 item levels (widened to +-5,
+    then any quality 2-3) - the reference for armor, shield block and weapon DPS, which the item library's linear
+    fits (made for heroic/mythic ilvls) overshoot at low level (shield 1,700 armor at ilvl 15; DPS +40 %)."""
+    slot = f"AND InventoryType = {inv} " if inv is not None else ''
+    for span, q in ((2, f'= {quality}'), (5, f'= {quality}'), (5, 'IN (2, 3)')):
+        r = _q(f"SELECT COUNT(*), ROUND(AVG({expr}), 2) FROM item_template WHERE class = {cls} AND subclass = {sub} "
+               f"{slot}AND Quality {q} AND entry < 60000 AND ItemLevel BETWEEN {max(1, il - span)} AND {il + span} {extra}")
+        if r and int(r[0][0]) >= 3:
+            return float(r[0][1])
+    return None
+
+
+def _disenchant(cls, quality, ilvl):
+    """DisenchantID / skill of stock items of the same class and quality at the nearest item level."""
+    r = _q(f"SELECT DisenchantID, RequiredDisenchantSkill FROM item_template WHERE class = {cls} AND Quality = {quality} "
+           f"AND DisenchantID > 0 AND entry < 60000 ORDER BY ABS(CAST(ItemLevel AS SIGNED) - {ilvl}), entry LIMIT 1")
+    return (int(r[0][0]), int(r[0][1])) if r else (0, -1)
+
+
 def _item(base_id, entry, spec, quality):
+    """A rare's unique green/blue. The base item gives the kind (class, subclass, slot, look, material, sheath);
+    everything that scales comes from the item generator library (`zep world item`): stat budget, stat picks and
+    split by role, armor, weapon damage/speed, shield block - plus the stock disenchant for that class/quality/ilvl.
+    Plan spec: base, name, ilvl, req, class (warrior..druid), role (caster/healer/melee/tank); optional `stats`
+    {name: value} overrides the generated split (any `zep world item budget` stat name)."""
+    import random
+    from lib.item import scaler, generator as g
     row = _rows('item_template', f'entry = {base_id}')[0]
-    row.update(entry=entry, name=spec['name'], Quality=quality, ItemLevel=spec['ilvl'], RequiredLevel=spec['req'],
+    il = int(spec['ilvl'])
+    row.update(entry=entry, name=spec['name'], Quality=quality, ItemLevel=il, RequiredLevel=spec['req'],
                bonding=2, maxcount=0, startquest=0, itemset=0, RandomProperty=0, RandomSuffix=0, description='',
-               BuyPrice=spec.get('buy', row['BuyPrice']), SellPrice=spec.get('sell', row['SellPrice']),
                VerifiedBuild=0)
-    for k in ('displayid', 'armor', 'Material'):
+    for k in ('displayid', 'Material'):
         if k in spec:
             row[k] = spec[k]
+    cls, sub, inv = int(row['class']), int(row['subclass']), int(row['InventoryType'])
+    role = spec.get('role')
+    if not spec.get('stats') and (role not in GEAR_ROLES or not spec.get('class')):
+        raise ValueError(f"{spec['name']}: needs class + role (caster/healer/melee/tank) or explicit stats")
+    rng = random.Random(f'rare-item:{entry}')
+    budget = _budget(inv, il, quality, sub)
+    weapon = scaler.compute_weapon_damage(cls, sub, il, role or 'melee')
+    if weapon:   # library delay, stock DPS; the budget curves include DPS x DPS_BUDGET_WEIGHT, so take it off
+        delay = weapon[2]
+        dps = _stock_avg('(dmg_min1 + dmg_max1) / 2 / (delay / 1000)', cls, sub, quality, il, extra='AND delay > 0') \
+            or scaler.compute_weapon_dps(cls, sub, il, role or 'melee')
+        avg = dps * delay / 1000
+        row['dmg_min1'], row['dmg_max1'], row['delay'] = max(1, round(avg * scaler.DMG_SPREAD_LOW)), \
+            max(2, round(avg * scaler.DMG_SPREAD_HIGH)), delay
+        # low-level curves are noisy: DPS x 5 can eat the whole budget, but stock greens/blues always carry stats
+        # floor = what stock weapons of this level actually carry: a one-hander ~ a neck's budget, a two-hander ~ a
+        # chest's (stock blue 1H ilvl 18-24: +3..+7 stats; 2H: +10..+13)
+        floor = _budget(5 if inv == 17 else 2, il, quality, None)
+        budget = min(floor * 1.5, max(floor, budget - dps * scaler.DPS_BUDGET_WEIGHT))   # and at most 1.5x that
+    armor = 0
+    if cls == 4 and scaler.compute_armor(cls, sub, inv, il) > 0:
+        armor = round(_stock_avg('armor', cls, sub, quality, il, inv=inv, extra='AND armor > 0')
+                      or scaler.compute_armor(cls, sub, inv, il))
+    row['armor'] = spec.get('armor', armor)
+    row['block'] = round(_stock_avg('block', cls, sub, quality, il, extra='AND block > 0')
+                         or scaler.compute_shield_block(sub, il)) if cls == 4 and sub == 6 else 0
+    if spec.get('stats'):
+        stats = [(_stat_id(k), int(v)) for k, v in spec['stats'].items()]
+    else:
+        picks, leaf = _stat_picks(spec, quality, il, 'weapon' if cls == 2 else 'armor', rng)
+        stats = scaler.distribute_stats(picks, budget, rng, stat_shares=leaf.get('shares'),
+                                        share_caps=leaf.get('caps'), min_value=1)
     for n in range(1, 11):
         row[f'stat_type{n}'] = 0
         row[f'stat_value{n}'] = 0
-    for n, (st, v) in enumerate(spec['stats'].items(), 1):
-        row[f'stat_type{n}'] = STAT[st]
-        row[f'stat_value{n}'] = v
-    row['StatsCount'] = len(spec['stats'])
+    for n, (st, v) in enumerate(stats, 1):
+        row[f'stat_type{n}'] = int(st)
+        row[f'stat_value{n}'] = int(v)
+    row['StatsCount'] = len(stats)
+    row['DisenchantID'], row['RequiredDisenchantSkill'] = _disenchant(cls, quality, il)
+    # price from the stock items of the same class/quality/ilvl (the base item's price is for its own level)
+    pr = _q(f"SELECT ROUND(AVG(SellPrice)), ROUND(AVG(BuyPrice)) FROM item_template WHERE class = {cls} AND "
+            f"Quality = {quality} AND InventoryType = {inv} AND ItemLevel BETWEEN {il - 2} AND {il + 2} AND SellPrice > 0")
+    if pr and pr[0][0] not in (None, '', 'NULL'):
+        row['SellPrice'], row['BuyPrice'] = int(float(pr[0][0])), int(float(pr[0][1]))
+    for k in ('buy', 'sell'):
+        if k in spec:
+            row['BuyPrice' if k == 'buy' else 'SellPrice'] = spec[k]
     for n in range(1, 6):
         row[f'spellid_{n}'] = 0
         row[f'spelltrigger_{n}'] = 0
@@ -588,20 +798,20 @@ def build(plan):
         loot = _rows('creature_loot_template', f'Entry = {t_lootid(src)}')
         for x in loot:
             x['Entry'] = e
-        own = _trophy_loot(e, r, I)
+        own = _trophy_loot(plan, e, r, I)
         grp = max([int(x['GroupId']) for x in loot] + [0]) + 1
-        ch = gear_chances(e)
+        ch = gear_chances(e, second_quality(r['blue']) == 2)
         own += [dict(Entry=e, Item=I[k], Reference=0, Chance=ch[k], QuestRequired=0, LootMode=1, GroupId=grp,
                      MinCount=1, MaxCount=1, Comment=f"{r['name']} - {r[k]['name']}") for k in ('green', 'blue')]
         for x in own:
             x['Comment'] = x['Comment'][:255]
         a(_insert_values('creature_loot_template', loot + own))
-        a(_trophy_conditions(e, r, I))
+        a(_trophy_conditions(plan, e, r, I))
 
         # items
-        a(_trophy_items(r, I))
+        a(_trophy_items(plan, r, I))
         a(_insert_set('item_template', _item(r['green']['base'], I['green'], r['green'], 2)))
-        a(_insert_set('item_template', _item(r['blue']['base'], I['blue'], r['blue'], 3)))
+        a(_insert_set('item_template', _item(r['blue']['base'], I['blue'], r['blue'], second_quality(r['blue']))))
 
         a(_trophy_quests(plan, r, I))
 
@@ -623,7 +833,10 @@ def build(plan):
                                                     description=f"ACF-244 {r['name']} point {j + 1}")
                                                for j, x in enumerate(rows)]))
         else:
-            g, path = I['guid'], r['path']
+            g = I['guid']
+            path, bad = navmesh_follow(r['path'], plan.get('map', 1))
+            if bad:
+                print(f"  warning: {r['name']}: {len(bad)} patrol leg(s) not joined on the navmesh: {bad[:5]}")
             a(_insert_values('creature', [spawn(g, *path[0][:3], 0, 2)]))
             a(_insert_values('pool_template', [dict(entry=I['pool'], max_limit=1,
                                                     description=f"ACF-244 rare {r['name']} ({plan['zone_name']})")]))
@@ -646,23 +859,29 @@ def build(plan):
             raise ValueError(f"stock rare {st['entry']} {r['name']}: lootid {lid} is "
                              f"{'unset' if not lid else f'shared by {sharers} templates'} - its trophy would drop elsewhere")
         a(f"\n-- ======== stock rare {r['name']} ({st['entry']}): quest starter + unique green/blue in its own loot table {lid}\n")
-        loot = _trophy_loot(lid, r, I) if st.get('trophy') else []
+        loot = _trophy_loot(plan, lid, r, I) if st.get('trophy') else []
         gear = [(k, q) for k, q in (('green', 2), ('blue', 3)) if st.get(k) and 'own' not in st[k]]
+        gear = [(k, second_quality(st[k]) if k == 'blue' else q) for k, q in gear]
+        two_greens = any(k == 'blue' and q == 2 for k, q in gear)
         owned = [k for k in ('green', 'blue') if st.get(k) and 'own' in st[k]]
         # the gear group: next free group of the stock table, ignoring our rows and the rare's own items
-        skip = ','.join(str(I[k]) for k in owned) or '0'
+        own_items = {k: [int(x) for x in (st[k]['own'] if isinstance(st[k]['own'], list) else [st[k]['own']])]
+                     for k in owned}
+        skip = ','.join(str(x) for k in owned for x in own_items[k]) or '0'
         grp = int(_q(f"SELECT IFNULL(MAX(GroupId), 0) AS g FROM creature_loot_template WHERE Entry = {lid} "
                      f"AND Item NOT BETWEEN {i0} AND {i1} AND Item NOT IN ({skip})")[0][0]) + 1
-        ch = gear_chances(st['entry'])
+        ch = gear_chances(st['entry'], two_greens)
         loot += [dict(Entry=lid, Item=I[k], Reference=0, Chance=ch[k], QuestRequired=0, LootMode=1, GroupId=grp,
                       MinCount=1, MaxCount=1, Comment=f"{r['name']} - {st[k]['name']}"[:255]) for k, q in gear]
         a(_insert_values('creature_loot_template', loot))
-        for k in owned:   # a stock unique item joins the same green-or-blue group at the standard odds
-            a(f"UPDATE `creature_loot_template` SET `Chance` = {ch[k]}, `GroupId` = {grp} "
-              f"WHERE `Entry` = {lid} AND `Item` = {I[k]};\n")
+        for k in owned:   # stock unique items join the same green-or-blue group; several share the slot's odds
+            share = round(ch[k] / len(own_items[k]), 2)
+            for x in own_items[k]:
+                a(f"UPDATE `creature_loot_template` SET `Chance` = {share}, `GroupId` = {grp} "
+                  f"WHERE `Entry` = {lid} AND `Item` = {x};\n")
         if st.get('trophy'):
-            a(_trophy_conditions(lid, r, I))
-            a(_trophy_items(r, I))
+            a(_trophy_conditions(plan, lid, r, I))
+            a(_trophy_items(plan, r, I))
         for k, q in gear:
             a(_insert_set('item_template', _item(st[k]['base'], I[k], st[k], q)))
         if st.get('trophy'):
@@ -689,9 +908,25 @@ def _zone_pool(plan, p0):
             raise ValueError(f"stock rare {st['entry']} has no spawn")
         other = _q(f"SELECT guid, pool_entry FROM pool_creature WHERE guid IN ({','.join(map(str, guids))}) "
                    f"AND pool_entry NOT BETWEEN {p0} AND {p0 + 19}")
-        if other:
-            raise ValueError(f"stock rare {st['entry']} spawn already pooled elsewhere: {other}")
         name = _q(f"SELECT entry, name FROM creature_template WHERE entry = {st['entry']}")[0][1]
+        if other:
+            # a stock rare already in a stock pool of its own (e.g. Dr. Whitherlimb, AC pool 1114): nest that pool
+            # under the zone pool as it is, if every spawn is in it and it holds nothing else (as `rare zones` does)
+            sp = {int(o[1]) for o in other}
+            own = sp.pop() if len(sp) == 1 and len(other) == len(guids) else None
+            if own is not None:
+                n_other = int(_q(f"SELECT COUNT(*) FROM pool_creature pc JOIN creature c ON c.guid = pc.guid "
+                                 f"WHERE pc.pool_entry = {own} AND c.id <> {st['entry']}")[0][0])
+                n_misc = int(_q(f"SELECT (SELECT COUNT(*) FROM pool_gameobject WHERE pool_entry = {own}) + "
+                                f"(SELECT COUNT(*) FROM pool_quest WHERE pool_entry = {own}) + "
+                                f"(SELECT COUNT(*) FROM pool_pool WHERE (pool_id = {own} AND mother_pool NOT BETWEEN {p0} AND {p0 + 19}) "
+                                f"OR mother_pool = {own})")[0][0])
+                if not n_other and not n_misc:
+                    kids.append((own, name))
+                    stock_guids += guids
+                    continue
+            raise ValueError(f"stock rare {st['entry']} spawn already pooled elsewhere (not a one-rare stock pool "
+                             f"that can be nested): {other}")
         out.append(_insert_values('pool_template', [dict(entry=pid, max_limit=1,
                                                          description=f"ACF-244 stock rare {name} ({plan['zone_name']})")]))
         out.append(_insert_values('pool_creature', [dict(guid=g, pool_entry=pid, chance=0,
@@ -706,30 +941,54 @@ def _zone_pool(plan, p0):
     return ''.join(out)
 
 
-def gear_chances(entry):
+BLUE_MIN_ILVL = 18   # first stock blues: ilvl 18 Ragefire Chasm, 19 Deadmines / Wailing Caverns; none at 10-17
+
+
+def second_quality(spec) -> int:
+    """Quality of a rare's second gear piece (plan key `blue`): blue from item level 20, else a second green - a
+    low-level rare drops one of two greens, so it never adds blues where the stock power curve has none."""
+    return 3 if int(spec['ilvl']) >= BLUE_MIN_ILVL else 2
+
+
+def gear_chances(entry, two_greens=False):
     """Drop odds of a rare's gear: ONE of green or blue per kill (same loot group, chances sum to 100).
     Blue = 15.0-25.0 % to one decimal, fixed per creature entry (noise, but stable across rebuilds); green = the rest."""
     import random
+    if two_greens:   # two greens: a fixed 40-46 / 54-60 % split per rare (one decimal) - never (near) 50/50
+        rng = random.Random(f'rare-greens:{entry}')
+        first = rng.randint(400, 460) / 10
+        first = first if rng.random() < 0.5 else round(100 - first, 1)
+        return dict(green=first, blue=round(100 - first, 1))
     blue = random.Random(f'rare-blue:{entry}').randint(150, 250) / 10
     return dict(green=round(100 - blue, 1), blue=blue)
 
 
-def _trophy_loot(lootid, r, I):
+def sides(plan) -> str:
+    """The factions a zone's rares serve: plan "sides" = "A" / "H" for a one-faction zone (Azuremyst Isle, Bloodmyst
+    Isle = Alliance; Ghostlands = Horde - as Elwynn Forest has no Horde quests), default "AH". A one-side rare drops
+    only that side's starter and has only that side's quest; the other side's ids stay reserved and unused."""
+    sd = plan.get('sides', 'AH')
+    if not sd or set(sd) - set('AH'):
+        raise ValueError(f"plan sides {sd!r}: use \"A\", \"H\" or \"AH\"")
+    return sd
+
+
+def _trophy_loot(plan, lootid, r, I):
     return [dict(Entry=lootid, Item=I['trophy'][sd], Reference=0, Chance=100, QuestRequired=0, LootMode=1, GroupId=0,
-                 MinCount=1, MaxCount=1, Comment=f"{r['name']} - quest starter ({sd})"[:255]) for sd in 'AH']
+                 MinCount=1, MaxCount=1, Comment=f"{r['name']} - quest starter ({sd})"[:255]) for sd in sides(plan)]
 
 
-def _trophy_conditions(lootid, r, I):
+def _trophy_conditions(plan, lootid, r, I):
     return _insert_values('conditions', [dict(
         SourceTypeOrReferenceId=1, SourceGroup=lootid, SourceEntry=I['trophy'][sd], SourceId=0, ElseGroup=0,
         ConditionTypeOrReference=6, ConditionTarget=0, ConditionValue1=TEAM[sd], ConditionValue2=0,
         ConditionValue3=0, NegativeCondition=0, ErrorType=0, ErrorTextId=0, ScriptName='',
-        Comment=f"ACF-244 {r['name']}: {'Alliance' if sd == 'A' else 'Horde'} quest starter") for sd in 'AH'])
+        Comment=f"ACF-244 {r['name']}: {'Alliance' if sd == 'A' else 'Horde'} quest starter") for sd in sides(plan)])
 
 
-def _trophy_items(r, I):
+def _trophy_items(plan, r, I):
     out = []
-    for sd in 'AH':
+    for sd in sides(plan):
         it = _rows('item_template', f'entry = {TROPHY_TEMPLATE}')[0]
         it.update(entry=I['trophy'][sd], name=r['trophy']['name'], displayid=r['trophy']['display'],
                   startquest=I['quest'][sd], ItemLevel=r['level'], RequiredLevel=0,
@@ -746,14 +1005,14 @@ def _trophy_quests(plan, r, I):
     """One quest per side, started by the side's trophy, ended at the side's hub."""
     out = []
     a = out.append
-    for sd in 'AH':
+    for sd in sides(plan):
         q, hub, qid = r['quests'][sd], plan['hubs'][sd][r['quests'][sd]['ender_key']], I['quest'][sd]
         rw = plan['reward']
         a(_insert_set('quest_template', dict(
             ID=qid, QuestType=2, QuestLevel=r['level'], MinLevel=max(1, r['level'] - 5), QuestSortID=plan['zone'],
             QuestInfoID=0, SuggestedGroupNum=0, RewardXPDifficulty=rw['xp_difficulty'], RewardMoney=rw['money'],
             Flags=0, AllowableRaces=RACES[sd], RequiredItemId1=I['trophy'][sd], RequiredItemCount1=1,
-            RewardFactionID1=REP[sd], RewardFactionValue1=rw['rep_value'], LogTitle=q['title'],
+            RewardFactionID1=quest_rep(plan, sd, hub), RewardFactionValue1=rw['rep_value'], LogTitle=q['title'],
             LogDescription=q['objectives'], QuestDescription=q['details'], AreaDescription='',
             QuestCompletionLog=f"Return to {hub['name']} at {hub['place']}.", ObjectiveText1='',
             ObjectiveText2='', ObjectiveText3='', ObjectiveText4='', VerifiedBuild=0)))

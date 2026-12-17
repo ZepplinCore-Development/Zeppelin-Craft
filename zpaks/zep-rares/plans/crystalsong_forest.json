@@ -1,0 +1,804 @@
+{
+ "zone": 2817,
+ "map": 571,
+ "zone_name": "Crystalsong Forest",
+ "slot": 3,
+ "items_first": 85840,
+ "world_map_area": 510,
+ "hubs": {
+  "A": {
+   "vereesa": {
+    "npc": 30115,
+    "name": "Vereesa Windrunner",
+    "place": "the Violet Citadel in Dalaran",
+    "x": 5796.4,
+    "y": 799.4
+   },
+   "tybalin": {
+    "npc": 36669,
+    "name": "Arcanist Tybalin",
+    "place": "the Silver Enclave in Dalaran",
+    "x": 5745.5,
+    "y": 720.5
+   },
+   "daros": {
+    "npc": 36506,
+    "name": "Daros Moonlance",
+    "place": "the Silver Enclave in Dalaran",
+    "x": 5729.3,
+    "y": 750.4,
+    "rep": 1094
+   }
+  },
+  "H": {
+   "aethas": {
+    "npc": 30116,
+    "name": "Archmage Aethas Sunreaver",
+    "place": "the Violet Citadel in Dalaran",
+    "x": 5800.6,
+    "y": 792.8,
+    "rep": 1124
+   },
+   "hathorel": {
+    "npc": 36670,
+    "name": "Magister Hathorel",
+    "place": "Sunreaver's Sanctuary in Dalaran",
+    "x": 5892.6,
+    "y": 471.1
+   },
+   "vorel": {
+    "npc": 37780,
+    "name": "Dark Ranger Vorel",
+    "place": "Sunreaver's Sanctuary in Dalaran",
+    "x": 5915.8,
+    "y": 626.7
+   }
+  }
+ },
+ "reward": {
+  "xp_difficulty": 5,
+  "money": 73000,
+  "rep_value": 5
+ },
+ "demote": [],
+ "rares": [
+  {
+   "key": "gnarlwither",
+   "source": 30862,
+   "name": "Gnarlwither the Unbound",
+   "subname": "",
+   "level": 79,
+   "size": 1.15,
+   "display": 2078,
+   "respawn": 14400,
+   "shape": "roaming",
+   "trophy": {
+    "name": "Gnarlwither's Heartwood",
+    "display": 35851,
+    "description": "The wood is cold and glitters with dead crystal."
+   },
+   "quests": {
+    "A": {
+     "ender_key": "vereesa",
+     "title": "Rot at the Heart",
+     "details": "This lump of heartwood came out of Gnarlwither, the oldest of the ents that went wild in the Unbound Thicket. The crystal that grows through it has gone dull and grey, and the wood smells of rot.$B$BThe scouts at Windrunner's Overlook have watched Gnarlwither drag the corruption from tree to tree for months. Take the heartwood to Vereesa Windrunner in the Violet Citadel of Dalaran.",
+     "objectives": "Bring Gnarlwither's Heartwood to Vereesa Windrunner in the Violet Citadel in Dalaran.",
+     "request": "My scouts said that ent could not be felled, $N.",
+     "offer": "Gnarlwither's heartwood. My rangers lost two good scouts in that thicket, and the rot spread a little further every week.$B$BWith the old ent gone, the forest below the city may yet heal. The Silver Covenant thanks you, $N."
+    },
+    "H": {
+     "ender_key": "aethas",
+     "title": "Rot at the Heart",
+     "details": "This lump of heartwood came out of Gnarlwither, the oldest of the ents that went wild in the Unbound Thicket. The crystal that grows through it has gone dull and grey, and the wood smells of rot.$B$BThe Sunreavers at Sunreaver's Command have watched Gnarlwither drag the corruption from tree to tree for months. Take the heartwood to Archmage Aethas Sunreaver in the Violet Citadel of Dalaran.",
+     "objectives": "Bring Gnarlwither's Heartwood to Archmage Aethas Sunreaver in the Violet Citadel in Dalaran.",
+     "request": "That wood is still cold, $N. Where did you find it?",
+     "offer": "So Gnarlwither is gone. My magisters wanted to study it, but it killed the first ones I sent.$B$BThis heartwood will tell them what they need to know. The Sunreavers are in your debt, $N."
+    }
+   },
+   "green": {
+    "base": 36178,
+    "name": "Witherbark Bindings",
+    "ilvl": 182,
+    "req": 78,
+    "class": "druid",
+    "role": "healer"
+   },
+   "blue": {
+    "base": 36943,
+    "name": "Seed of the Unbound Thicket",
+    "ilvl": 182,
+    "req": 78,
+    "class": "mage",
+    "role": "caster"
+   },
+   "path": [
+    [
+     5258.57,
+     -810.27,
+     175.49
+    ],
+    [
+     5189.26,
+     -746.2,
+     171.42
+    ],
+    [
+     5208.83,
+     -623.84,
+     159.87
+    ],
+    [
+     5202.59,
+     -508.76,
+     160.69
+    ],
+    [
+     5241.87,
+     -475.02,
+     165.26
+    ],
+    [
+     5278.82,
+     -487.11,
+     166.61
+    ],
+    [
+     5229.61,
+     -416.32,
+     165.13
+    ],
+    [
+     5284.45,
+     -377.74,
+     176.57
+    ],
+    [
+     5247.81,
+     -327.14,
+     168.17
+    ],
+    [
+     5268.05,
+     -256.44,
+     165.87
+    ],
+    [
+     5314.33,
+     -239.48,
+     167.88
+    ],
+    [
+     5344.32,
+     -162.64,
+     157.88
+    ],
+    [
+     5423.17,
+     -163.94,
+     152.33
+    ],
+    [
+     5504.39,
+     -270.89,
+     168.41
+    ],
+    [
+     5536.34,
+     -341.66,
+     166.64
+    ],
+    [
+     5521.29,
+     -342.13,
+     169.8
+    ],
+    [
+     5320.96,
+     -420.61,
+     182.18
+    ],
+    [
+     5405.78,
+     -522.38,
+     168.21
+    ],
+    [
+     5490.6,
+     -624.15,
+     152.21
+    ],
+    [
+     5478.42,
+     -629.33,
+     152.68
+    ],
+    [
+     5475.5,
+     -673.67,
+     151.92
+    ],
+    [
+     5490.13,
+     -700.11,
+     150.64
+    ],
+    [
+     5459.63,
+     -946.43,
+     163.42
+    ],
+    [
+     5459.17,
+     -962.65,
+     166.09
+    ],
+    [
+     5538.66,
+     -984.98,
+     192.42
+    ],
+    [
+     5538.64,
+     -991.11,
+     194.36
+    ],
+    [
+     5494.74,
+     -1030.66,
+     186.81
+    ],
+    [
+     5493.85,
+     -1026.48,
+     185.91
+    ],
+    [
+     5494.74,
+     -1030.66,
+     186.81
+    ],
+    [
+     5538.64,
+     -991.11,
+     194.36
+    ],
+    [
+     5538.66,
+     -984.98,
+     192.42
+    ],
+    [
+     5459.17,
+     -962.65,
+     166.09
+    ],
+    [
+     5459.63,
+     -946.43,
+     163.42
+    ],
+    [
+     5490.13,
+     -700.11,
+     150.64
+    ],
+    [
+     5475.5,
+     -673.67,
+     151.92
+    ],
+    [
+     5478.42,
+     -629.33,
+     152.68
+    ],
+    [
+     5490.6,
+     -624.15,
+     152.21
+    ],
+    [
+     5405.78,
+     -522.38,
+     168.21
+    ],
+    [
+     5320.96,
+     -420.61,
+     182.18
+    ],
+    [
+     5521.29,
+     -342.13,
+     169.8
+    ],
+    [
+     5536.34,
+     -341.66,
+     166.64
+    ],
+    [
+     5504.39,
+     -270.89,
+     168.41
+    ],
+    [
+     5423.17,
+     -163.94,
+     152.33
+    ],
+    [
+     5344.32,
+     -162.64,
+     157.88
+    ],
+    [
+     5314.33,
+     -239.48,
+     167.88
+    ],
+    [
+     5268.05,
+     -256.44,
+     165.87
+    ],
+    [
+     5247.81,
+     -327.14,
+     168.17
+    ],
+    [
+     5284.45,
+     -377.74,
+     176.57
+    ],
+    [
+     5229.61,
+     -416.32,
+     165.13
+    ],
+    [
+     5278.82,
+     -487.11,
+     166.61
+    ],
+    [
+     5241.87,
+     -475.02,
+     165.26
+    ],
+    [
+     5202.59,
+     -508.76,
+     160.69
+    ],
+    [
+     5208.83,
+     -623.84,
+     159.87
+    ],
+    [
+     5189.26,
+     -746.2,
+     171.42
+    ]
+   ],
+   "long_legs": [],
+   "area": "Roams the Unbound Thicket"
+  },
+  {
+   "key": "ilvaris",
+   "source": 30865,
+   "name": "Ilvaris the Unresting",
+   "subname": "",
+   "level": 80,
+   "size": 1.15,
+   "display": null,
+   "respawn": 14400,
+   "shape": "camp",
+   "trophy": {
+    "name": "Seal of the Shandaral Watch",
+    "display": 7572,
+    "description": "A moonstone seal, older than the city above it."
+   },
+   "quests": {
+    "A": {
+     "ender_key": "daros",
+     "title": "The Last Watch of Shandaral",
+     "details": "This moonstone seal was worn by Ilvaris, the captain of the watch of Shandaral. The city fell long ago, but its captain never stopped guarding the ruins, and he cut down every living thing that came near.$B$BDaros Moonlance of the Highborne lives in the Silver Enclave of Dalaran. He will know what to do with the seal of a fallen Highborne city.",
+     "objectives": "Bring the Seal of the Shandaral Watch to Daros Moonlance in the Silver Enclave in Dalaran.",
+     "request": "That seal... where did you find it, $N?",
+     "offer": "The seal of the Shandaral watch. I knew captains who wore this, long before the Sundering.$B$BIlvaris guarded his city for ten thousand years. Now he can rest. Thank you, $N."
+    },
+    "H": {
+     "ender_key": "hathorel",
+     "title": "The Last Watch of Shandaral",
+     "details": "This moonstone seal was worn by Ilvaris, the captain of the watch of Shandaral. The city fell long ago, but its captain never stopped guarding the ruins, and he cut down every living thing that came near.$B$BMagister Hathorel of the Sunreavers has sent many scouts into the ruins to look for Highborne magic. Take the seal to him in Sunreaver's Sanctuary.",
+     "objectives": "Bring the Seal of the Shandaral Watch to Magister Hathorel in Sunreaver's Sanctuary in Dalaran.",
+     "request": "Is that moonstone, $N?",
+     "offer": "The captain's seal! Ilvaris killed every scout we sent into Shandaral, and now my magisters can study the ruins at last.$B$BThe Sunreavers will remember this, $N."
+    }
+   },
+   "green": {
+    "base": 36398,
+    "name": "Gauntlets of the Restless Watch",
+    "ilvl": 182,
+    "req": 78,
+    "class": "warrior",
+    "role": "melee"
+   },
+   "blue": {
+    "base": 37109,
+    "name": "Pauldrons of Fallen Shandaral",
+    "ilvl": 187,
+    "req": 80,
+    "class": "warrior",
+    "role": "melee"
+   },
+   "points": [
+    [
+     5390.1,
+     -753.65,
+     156.88,
+     1.733
+    ],
+    [
+     5499.51,
+     -512.95,
+     162.29,
+     5.438
+    ],
+    [
+     5304.41,
+     -567.68,
+     166.74,
+     1.763
+    ],
+    [
+     5417.21,
+     -931.17,
+     163.03,
+     4.082
+    ]
+   ],
+   "area": "Ruins of Shandaral"
+  },
+  {
+   "key": "crystalfang",
+   "source": 31233,
+   "name": "Crystalfang",
+   "subname": "",
+   "level": 79,
+   "size": 1.15,
+   "display": 22089,
+   "respawn": 14400,
+   "shape": "roaming",
+   "trophy": {
+    "name": "Crystalfang's Fang",
+    "display": 53485,
+    "description": "Clear as glass, and harder than steel."
+   },
+   "quests": {
+    "A": {
+     "ender_key": "vereesa",
+     "title": "Glass Teeth",
+     "details": "This long fang is as clear as crystal. It belonged to Crystalfang, the white wolf that hunted the Forlorn Woods below Dalaran. Its pack has fed on the crystal of the forest for so long that the crystal has grown into their teeth.$B$BVereesa Windrunner has put a price on the beast after it killed a Silver Covenant patrol. Take the fang to her in the Violet Citadel of Dalaran.",
+     "objectives": "Bring Crystalfang's Fang to Vereesa Windrunner in the Violet Citadel in Dalaran.",
+     "request": "You have the look of a hunter today, $N.",
+     "offer": "Crystalfang. That wolf took three of my horsemen on the forest road.$B$BWell hunted, $N. Any ranger of Quel'Thalas would be proud of a kill like this."
+    },
+    "H": {
+     "ender_key": "vorel",
+     "title": "Glass Teeth",
+     "details": "This long fang is as clear as crystal. It belonged to Crystalfang, the white wolf that hunted the Forlorn Woods below Dalaran. Its pack has fed on the crystal of the forest for so long that the crystal has grown into their teeth.$B$BDark Ranger Vorel in Sunreaver's Sanctuary has been tracking the wolf for weeks. Take him the fang.",
+     "objectives": "Bring Crystalfang's Fang to Dark Ranger Vorel in Sunreaver's Sanctuary in Dalaran.",
+     "request": "You smell of the forest floor, $N.",
+     "offer": "Crystalfang. I followed that wolf through the Forlorn Woods for weeks and never got a clear shot.$B$BYou did better than I did, $N. Take this."
+    }
+   },
+   "green": {
+    "base": 36284,
+    "name": "Crystalfang Treads",
+    "ilvl": 182,
+    "req": 78,
+    "class": "hunter",
+    "role": "melee"
+   },
+   "blue": {
+    "base": 43482,
+    "name": "Band of the Crystal Pack",
+    "ilvl": 182,
+    "req": 78,
+    "class": "rogue",
+    "role": "melee"
+   },
+   "path": [
+    [
+     5402.95,
+     184.41,
+     156.23
+    ],
+    [
+     5444.9,
+     -12.31,
+     150.1
+    ],
+    [
+     5607.4,
+     -57.4,
+     155.35
+    ],
+    [
+     5658.24,
+     41.85,
+     163.51
+    ],
+    [
+     5740.04,
+     25.6,
+     178.36
+    ],
+    [
+     5665.59,
+     221.16,
+     166.56
+    ],
+    [
+     5704.36,
+     333.35,
+     161.5
+    ],
+    [
+     5724.5,
+     324.17,
+     164.64
+    ],
+    [
+     5734.15,
+     329.79,
+     165.39
+    ],
+    [
+     5784.76,
+     341.8,
+     179.55
+    ],
+    [
+     5778.72,
+     351.74,
+     178.36
+    ],
+    [
+     5724.96,
+     452.6,
+     158.88
+    ],
+    [
+     5751.46,
+     460.77,
+     159.65
+    ],
+    [
+     5849.48,
+     637.71,
+     171.5
+    ],
+    [
+     5971.44,
+     780.48,
+     163.95
+    ],
+    [
+     5855.63,
+     758.34,
+     159.98
+    ],
+    [
+     5790.33,
+     840.11,
+     154.92
+    ],
+    [
+     5643.44,
+     787.43,
+     153.88
+    ],
+    [
+     5660.36,
+     645.28,
+     150.38
+    ],
+    [
+     5512.1,
+     474.75,
+     161.95
+    ],
+    [
+     5477.77,
+     495.51,
+     164.59
+    ],
+    [
+     5512.1,
+     474.75,
+     161.95
+    ],
+    [
+     5660.36,
+     645.28,
+     150.38
+    ],
+    [
+     5643.44,
+     787.43,
+     153.88
+    ],
+    [
+     5790.33,
+     840.11,
+     154.92
+    ],
+    [
+     5855.63,
+     758.34,
+     159.98
+    ],
+    [
+     5971.44,
+     780.48,
+     163.95
+    ],
+    [
+     5849.48,
+     637.71,
+     171.5
+    ],
+    [
+     5751.46,
+     460.77,
+     159.65
+    ],
+    [
+     5724.96,
+     452.6,
+     158.88
+    ],
+    [
+     5778.72,
+     351.74,
+     178.36
+    ],
+    [
+     5784.76,
+     341.8,
+     179.55
+    ],
+    [
+     5734.15,
+     329.79,
+     165.39
+    ],
+    [
+     5724.5,
+     324.17,
+     164.64
+    ],
+    [
+     5704.36,
+     333.35,
+     161.5
+    ],
+    [
+     5665.59,
+     221.16,
+     166.56
+    ],
+    [
+     5740.04,
+     25.6,
+     178.36
+    ],
+    [
+     5658.24,
+     41.85,
+     163.51
+    ],
+    [
+     5607.4,
+     -57.4,
+     155.35
+    ],
+    [
+     5444.9,
+     -12.31,
+     150.1
+    ]
+   ],
+   "long_legs": [],
+   "area": "Roams the Forlorn Woods"
+  },
+  {
+   "key": "kalythos",
+   "source": 31402,
+   "name": "Kalythos the Spellscale",
+   "subname": "",
+   "level": 80,
+   "size": 1.15,
+   "display": 6760,
+   "respawn": 14400,
+   "shape": "camp",
+   "trophy": {
+    "name": "Kalythos's Spellscale",
+    "display": 26375,
+    "description": "Runes of the blue flight are cut into the scale."
+   },
+   "quests": {
+    "A": {
+     "ender_key": "tybalin",
+     "title": "The Spellscale",
+     "details": "This large blue scale is cut with runes of the blue dragonflight. It came from Kalythos, the dragonspawn who led Malygos's forces on the Azure Front below the Violet Stand.$B$BArcanist Tybalin of the Silver Covenant has been studying how the blue flight fights the Kirin Tor. Take the scale to him in the Silver Enclave of Dalaran.",
+     "objectives": "Bring Kalythos's Spellscale to Arcanist Tybalin in the Silver Enclave in Dalaran.",
+     "request": "Those runes are the blue flight's work, $N.",
+     "offer": "Kalythos's own scale! The Spellscale broke every ward our mages put up on the Azure Front.$B$BWith these runes we will learn how he did it. Well done, $N."
+    },
+    "H": {
+     "ender_key": "hathorel",
+     "title": "The Spellscale",
+     "details": "This large blue scale is cut with runes of the blue dragonflight. It came from Kalythos, the dragonspawn who led Malygos's forces on the Azure Front below the Violet Stand.$B$BMagister Hathorel of the Sunreavers will pay well for the runes of the blue flight. Take the scale to him in Sunreaver's Sanctuary.",
+     "objectives": "Bring Kalythos's Spellscale to Magister Hathorel in Sunreaver's Sanctuary in Dalaran.",
+     "request": "Those runes are the blue flight's work, $N.",
+     "offer": "The Spellscale is dead? Then the blue flight has lost its best commander on the Azure Front.$B$BMy magisters will study these runes for weeks. You have done the Sunreavers a great service, $N."
+    }
+   },
+   "green": {
+    "base": 36059,
+    "name": "Spellscale Cord",
+    "ilvl": 182,
+    "req": 78,
+    "class": "mage",
+    "role": "caster"
+   },
+   "blue": {
+    "base": 43453,
+    "name": "Hauberk of the Azure Front",
+    "ilvl": 187,
+    "req": 80,
+    "class": "shaman",
+    "role": "healer"
+   },
+   "points": [
+    [
+     5434.4,
+     783.97,
+     182.77,
+     0.573
+    ],
+    [
+     5715.94,
+     1004.29,
+     174.56,
+     2.478
+    ],
+    [
+     5327.01,
+     555.27,
+     221.1,
+     0.681
+    ],
+    [
+     5540.9,
+     941.6,
+     227.98,
+     0.259
+    ]
+   ],
+   "area": "The Azure Front"
+  }
+ ],
+ "stock": [],
+ "stock_trophies": [],
+ "rep": {
+  "A": 1094,
+  "H": 1124
+ }
+}

@@ -1,18 +1,18 @@
 """Feature announcements (ACF-244 first): a Discord post for a new GAME FEATURE (a system, not one quest/rare/place).
 
-Post = message text + card. The TEXT carries the whole announcement (heading, blurb, how-it-works bullets) in the
-message content, because Discord search indexes message text and cannot read an image; the CARD (embed image) shows
-what it looks like in game: title, blurb, the bullets, then real ACF-219 client screenshots with captions.
+Post = message text + card. The TEXT is the heading plus ONE opener sentence (user rule 2026-12-16: the card carries
+the description; repeating the blurb and bullets in the message is noise). The CARD (embed image) shows what it
+looks like in game: title, blurb, the bullets, then real ACF-219 client screenshots with captions.
 
 One JSON spec per announcement in cli/data/announcements/<key>.json:
   key       file name and queue id (announce-<key>); footer 'Announcement <key>' (WoWChat matches on it)
   kicker    small line above the title, e.g. 'New feature'
   title     card + embed title                      meta   one line under the title ('First zone: Thousand Needles')
-  blurb     2-3 sentences, players' view            points ['how it works' bullets] - the same lines go in the text
+  blurb     2-3 sentences, players' view            points ['how it works' bullets] - card only
+  opener    optional: the ONE sentence the message text carries (default: the blurb's first sentence)
   shots     [{file, crop: [x0, y0, x1, y1] px of the PNG, caption}] - real client shots (ACF-219 Track B, 4K:
             ZEP_CLIENT_RES=3840x2160), stacked under the text, each with its caption
-  card      optional {blurb, points}: shorter wording for the CARD only (keep the card succinct; the full
-            blurb + points stay in the searchable message text)
+  card      optional {blurb, points}: shorter wording for the CARD (keep the card succinct)
   issue     tracker (ACF-/ACI-), shown top right on the card and after the heading in the text; the post
             rule: announce only what passed its ACF-219 test
 """
@@ -47,13 +47,20 @@ def load(key: str) -> dict:
     return s
 
 
+def opener(s: dict) -> str:
+    """The one sentence the message carries: spec 'opener', else the blurb's first sentence."""
+    if s.get('opener'):
+        return s['opener']
+    import re
+    return re.split(r'(?<=[.!?])\s+', s['blurb'].strip(), maxsplit=1)[0]
+
+
 def text(s: dict) -> str:
-    """The message content: everything a player would search for."""
+    """The message content: heading + one opener sentence; the card carries the rest."""
     lines = [f"**{s.get('kicker', 'New feature')}: {s['title']}**" + (f" ({s['issue']})" if s.get('issue') else '')]
     if s.get('meta'):
         lines.append(f"*{s['meta']}*")
-    lines += ['', s['blurb'], '']
-    lines += [f'- {p}' for p in s['points']]
+    lines += ['', opener(s)]
     return '\n'.join(lines)
 
 
