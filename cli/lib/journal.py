@@ -249,6 +249,8 @@ class _Text:
         if not raw:
             return ''
         txt = raw.replace('$bullet;', '\u2022 ').replace('\r', '')
+        # retail difficulty blocks "$[!2,4 In Heroic Difficulty ...$]": the text says which difficulty it is for
+        txt = re.sub(r'\$\[!?[\d,]*', ' ', txt).replace('$]', ' ')
         txt = re.sub(r'\$@spell(?:desc|tooltip)(\d+)',
                      lambda m: self.spell_desc(int(m.group(1))), txt)
         txt = _LINK.sub(lambda m: m.group(1), txt)          # |Hspell:..|h[Name]|h -> Name (keeps the |c colour)
@@ -344,8 +346,19 @@ class _Text:
         insts.sort(key=lambda i: (-votes.get(i['ID'], 0), not i['Description_lang'], int(i['ID'])))
         return self.render(insts[0]['Description_lang']) if insts else ''
 
-    def sections(self, enc: dict) -> List[tuple]:
-        """Depth-first (depth, kind, title, body, icon, spellId); kind 1 creature, 2 ability, 3 overview."""
+    def find_section(self, enc: dict, name: str) -> Optional[dict]:
+        """The header section in enc's retail tree titled like name (no spell): retail files a boss that we
+        run as its own encounter under another one (Cata SFK puts Odo, Razorclaw, Rethilgore and Nandos inside
+        Baron Silverlaine as summoned Worgen Spirits)."""
+        key = _norm(name)
+        for r in self.sec_by_enc.get(enc['ID'], []):
+            if r['SpellID'] in ('', '0') and _norm(r['Title_lang']) == key:
+                return r
+        return None
+
+    def sections(self, enc: dict, root: str = '0', skip: frozenset = frozenset()) -> List[tuple]:
+        """Depth-first (depth, kind, title, body, icon, spellId); kind 1 creature, 2 ability, 3 overview.
+        root: start below this section; skip: section ids whose subtree moved to another encounter."""
         out = []
         rows = self.sec_by_enc.get(enc['ID'], [])
         children = defaultdict(list)
@@ -356,6 +369,8 @@ class _Text:
 
         def walk(parent: str, depth: int):
             for r in children.get(parent, []):
+                if r['ID'] in skip:
+                    continue
                 kind = int(r['Type'] or 0)
                 sid = int(r['SpellID'] or 0)
                 raw = self._known_sentences(r['BodyText_lang'])
@@ -376,7 +391,7 @@ class _Text:
                     continue
                 out.append((depth, kind, title, body, icon, sid))
                 walk(r['ID'], depth + 1)
-        walk('0', 0)
+        walk(root, 0)
         return out
 
 
@@ -469,6 +484,20 @@ def build(report: Optional[list] = None, refresh_retail: bool = False) -> Tuple[
         inst[(m, exp)][_norm(r['name_enus'])][d] = r
 
     out_inst, out_enc, used_items = [], [], set()
+    map_floors = _dungeon_map_floors()
+    wma = defaultdict(list)
+    for r in db.d("SELECT map_id, area_name FROM worldmaparea WHERE area_id <> 0 ORDER BY id"):
+        wma[r['map_id']].append(r['area_name'])
+
+    def dungeon_map(m: int):
+        """(folder, floors) for the instance's dungeon map art, floors = those with all 12 tiles."""
+        for area in wma.get(m, []):
+            fl = map_floors.get((area or '').lower())
+            full = sorted(f for f, n in (fl or {}).items() if n >= 12)
+            if full:
+                return area, full
+        return None
+
     stats = defaultdict(int)
     for (m, exp), encs in sorted(inst.items(), key=lambda kv: (kv[0][1], _inst_sort(kv[0], lfg), kv[0][0])):
         mp = maps.get(m, {})
@@ -557,12 +586,37 @@ def build(report: Optional[list] = None, refresh_retail: bool = False) -> Tuple[
                 matched.append(je)
                 stats['text_matched'] += 1
             out_enc.append({'name': ename, 'creature': creature_for_model or 0, 'loot': enc_loot,
-                            'desc': text.render(je['Description_lang']) if je else '',
-                            'sections': text.sections(je) if je else []})
+                            '_je': je, 'desc': '', 'sections': []})
             enc_ids.append(len(out_enc))
             stats['encounters'] += 1
+        # text: a boss retail has no entry for may sit as a header inside a sibling's entry -> move it over
+        moved = defaultdict(set)
+        here = [out_enc[i - 1] for i in enc_ids]
+        for e in here:
+            if e['_je']:
+                continue
+            for o in here:
+                sec = o['_je'] and text.find_section(o['_je'], e['name'])
+                if sec:
+                    e['_from'] = (o['_je'], sec)
+                    moved[o['_je']['ID']].add(sec['ID'])
+                    stats['text_moved_from_sibling'] += 1
+                    break
+        for e in here:
+            je = e.pop('_je')
+            src = e.pop('_from', None)
+            if je:
+                e['desc'] = text.render(je['Description_lang'])
+                e['sections'] = text.sections(je, skip=frozenset(moved.get(je['ID'], ())))
+            elif src:
+                pje, sec = src
+                e['desc'] = text.render(text._known_sentences(sec['BodyText_lang']) or '', 0)
+                e['sections'] = text.sections(pje, root=sec['ID'])
         out_inst.append({'lore': text.instance_lore(m, matched), 'map': m, 'name': name, 'mname': mp.get('name_enus') or '', 'exp': min(exp, len(EXPANSIONS) - 1), 'raid': raid,
-                         'tex': lf0.get('texture') or '', 'diffs': dlist, 'enc': enc_ids})
+                         'tex': lf0.get('texture') or '', 'diffs': dlist, 'enc': enc_ids, 'dmap': dungeon_map(m)})
+        if not out_inst[-1]['dmap']:
+            report.append(f"  no dungeon map art: {name} (map {m})")
+        stats['dungeon_maps'] += 1 if out_inst[-1]['dmap'] else 0
         stats['instances'] += 1
 
     lua = _emit(out_inst, out_enc, {i: loot.items[i] for i in used_items}, icons)
@@ -573,6 +627,37 @@ def build(report: Optional[list] = None, refresh_retail: bool = False) -> Tuple[
     stats['sections_trimmed_retail_only'] = text.partial
     report += [f'  unresolved text token: {t!r}' for t in text.unresolved_samples]
     return lua, dict(stats)
+
+
+STOCK_FILES = Path('/workspace/project/Zeppelin-Tools/Asset Library/STOCK/files')
+
+
+def _dungeon_map_floors() -> Dict[str, Dict[int, int]]:
+    """{folder (lower): {floor: tiles}} for every Interface\\WorldMap\\<folder>\\<folder><floor>_<tile>.blp the client
+    gets: enabled zpak source-assets (patch-open-azeroth ships the Classic/TBC dungeon maps) plus stock (Wrath)."""
+    import os
+    roots = [p for p in (CLI_DIR.parent / 'zpaks').glob('*/mpq/source-assets')]
+    roots += [STOCK_FILES / d for d in ('patch', 'patch-2', 'patch-3', 'patch-enUS', 'patch-enUS-2', 'patch-enUS-3',
+                                        'common', 'common-2', 'expansion', 'lichking', 'locale-enUS')]
+    floors: Dict[str, Dict[int, int]] = defaultdict(lambda: defaultdict(int))
+    for root in roots:
+        if not root.is_dir():
+            continue
+        for sub in root.iterdir():
+            if sub.name.lower() != 'interface':
+                continue
+            for wm in sub.iterdir():
+                if wm.name.lower() != 'worldmap':
+                    continue
+                for folder in wm.iterdir():
+                    if not folder.is_dir():
+                        continue
+                    f = folder.name.lower()
+                    for fn in os.listdir(folder):
+                        mt = re.fullmatch(re.escape(f) + r'(\d+)_(\d+)\.blp', fn.lower())
+                        if mt:
+                            floors[f][int(mt.group(1))] += 1
+    return floors
 
 
 def _inst_sort(key, lfg):
@@ -600,7 +685,7 @@ def _emit(instances, encounters, items, icons) -> str:
          '-- ACF-248 Encounter Journal data, read by ZepJournal.lua.',
          '--   instances[i] = { map, name, mname (Map.dbc = GetInstanceInfo name), exp (1-based tier), raid, tex (LFG art), diffs = { {d, label, levels} },'
          ' enc = { encounter index } }',
-         '--   instances[i].lore = retail journal instance text',
+         '--   instances[i].lore = retail journal instance text; dmap/floors = Interface\\WorldMap\\<dmap>\\<dmap><floor>_<1..12> tiles',
          '--   encounters[i] = { name, creature, loot = { [difficulty] = { itemId, chance x10, ... } }, desc,'
          ' sections = { { depth, kind (1 creature, 2 ability, 3 overview), title, body, icon, spellId } } }',
          '--   ZepJournalItems[id] = { name, quality, icon, inventoryType, class, subclass, allowableClass, itemLevel }',
@@ -611,7 +696,9 @@ def _emit(instances, encounters, items, icons) -> str:
         diffs = ', '.join(f'{{ {d}, {_lua_str(lab)}, {_lua_str(lv)} }}' for d, lab, lv in i['diffs'])
         L.append(f"\t\t{{ map = {i['map']}, name = {_lua_str(i['name'])}, mname = {_lua_str(i['mname'])}, exp = {i['exp'] + 1}, "
                  f"raid = {'true' if i['raid'] else 'false'}, tex = {_lua_str(i['tex'])}, diffs = {{ {diffs} }}, "
-                 f"enc = {{ {', '.join(map(str, i['enc']))} }}, lore = {_lua_str(i['lore'])} }},")
+                 f"enc = {{ {', '.join(map(str, i['enc']))} }}, lore = {_lua_str(i['lore'])}"
+                 + (f", dmap = {_lua_str(i['dmap'][0])}, floors = {{ {', '.join(map(str, i['dmap'][1]))} }}" if i['dmap'] else '')
+                 + " },")
     L += ['\t},', '\tencounters = {']
     for e in encounters:
         parts = []
