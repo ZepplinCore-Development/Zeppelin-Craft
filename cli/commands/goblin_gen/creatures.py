@@ -489,6 +489,19 @@ def emit(ctx):
                     plan.append(d)         # unresolvable variants are dropped, never 646'd
         models_plan[e] = plan
 
+    # ACI-538: donor SAI SET_INVINCIBILITY_HP_LEVEL (42) clips every hit after the damage
+    # log went out, so the 3.3.5 client's predicted health (UnitHealth, floor 1) drains while
+    # the server health never moves: nameplate full, target frame "1 - 0.7%" in every
+    # NPC-vs-NPC battle. UNIT_FLAG2_DISABLE_PRED_STATS (0x100) makes the client ignore logged
+    # damage for the unit; the server never reads it.
+    no_pred = set()
+    if entries_sorted:
+        ph = ",".join(["%s"] * len(entries_sorted))
+        no_pred = {int(r["entryorguid"]) for r in ctx.q(
+            "SELECT DISTINCT entryorguid FROM smart_scripts WHERE source_type = 0 AND action_type = 42 "
+            "AND (action_param1 > 0 OR action_param2 > 0) AND entryorguid IN (%s)" % ph,
+            tuple(entries_sorted))}
+
     # ---- creature_template ----
     for e in entries_sorted:
         t = tmpl[e]
@@ -519,7 +532,7 @@ def emit(ctx):
             "RangeAttackTime": int(_or(t["rangeattacktime"], 2000)),
             "BaseVariance": 1.0, "RangeVariance": 1.0,
             "unit_class": int(_or(t["unit_class"], 1)), "unit_flags": int(t["unit_flags"] or 0),
-            "unit_flags2": int(t["unit_flags2"] or 0), "dynamicflags": int(t["dynamicflags"] or 0),
+            "unit_flags2": int(t["unit_flags2"] or 0) | (0x100 if e in no_pred else 0), "dynamicflags": int(t["dynamicflags"] or 0),
             # I-383: Cata-only families (51 on the Kezan monkeys) are reset to 0 by AC
             # with a load error; ship what AC would end up with.
             "family": (lambda f: f if f in valid_families else 0)(int(t["family"] or 0)),
@@ -727,12 +740,25 @@ def emit(ctx):
     g = guid_base
     present_spells = None   # lazy: only loaded if a matched TDB addon carries auras
     n_addon = n_wp = 0
+    # ACI-549: donor spots our terrain buries (flooded Cata Duskhaven = dry OA farmland) are
+    # moved or dropped by the spawn_moves fixture (_ground.py). A drop keeps its guid slot.
+    moves = _sibling_module("_ground").spawn_moves(ctx)
+    n_moved = n_dropped = 0
+    emitted = []            # final creature rows, for the buried-spawn WARN below
     for i, s in enumerate(spawns):
         g += 1
+        mv = moves.get(int(s["guid"]))
+        if mv is not None and mv.get("drop"):
+            n_dropped += 1
+            continue
         x = float(s["position_x"]) + DX
         y = float(s["position_y"]) + DY
         z = float(s["position_z"])
         o = float(s["orientation"])
+        if mv is not None:
+            n_moved += 1
+            x, y, z = float(mv["x"]), float(mv["y"]), float(mv["z"])
+            o = float(mv.get("o", o))
         mt = int(s["MovementType"] or 0)
         if mt == 2:
             mt = 0                         # nel waypoint refs unavailable (paths not in its dump)
@@ -844,6 +870,8 @@ def emit(ctx):
             "dynamicflags": int(s["dynamicflags"] or 0), "ScriptName": "", "VerifiedBuild": 0,
             "CreateObject": 1, "Comment": gen_tag,
         }, sort_key=g)
+        emitted.append({"guid": g, "id": int(s["id"]), "map": P.dst_map, "donor": int(s["guid"]),
+                        "phaseMask": pmask, "position_x": x, "position_y": y, "position_z": z})
 
     # hand-placed spawns (manual_spawns fixture, I-246): FINAL map-1 coords, explicit
     # guids high in the zone block (cleared by the same block DELETE above)
@@ -902,6 +930,21 @@ def emit(ctx):
             sum(len(p) - 1 for p in models_plan.values()), len(tdb_match),
             len(wander_fill), n_addon, n_wp, tex_ship["shipped"], tex_ship["missing"],
             sum(1 for e in entries_sorted if e in SCRIPT_NAME_PORTS)))
+
+    out += " spawn_moves=%d spawn_drops=%d" % (n_moved, n_dropped)
+    # ACI-549: spawns still under OUR ground (heightmap, no water, no cave/WMO floor at their feet)
+    sunk = _sibling_module("_ground").buried(emitted)
+    if sunk:
+        by_e = {}
+        for sg, se, sd in sunk:
+            by_e.setdefault(se, []).append((sg, sd))
+        donor_of = {r["guid"]: r["donor"] for r in emitted}
+        out += ("\n    WARN %d spawn(s) under our terrain (fix with a spawn_moves%s fixture entry, "
+                "keyed by the donor guid in brackets, ACI-549):" % (len(sunk), sfx))
+        for se, lst in sorted(by_e.items()):
+            out += "\n      %6d x%-3d deepest %5.1f  guid %s" % (
+                se, len(lst), max(d for _g, d in lst),
+                " ".join("%s[%s]" % (gg, donor_of[gg]) for gg, _d in lst))
 
     if unported:
         out += ("\n    WARN %d creature(s) had a donor C++ script that is NOT ported — "

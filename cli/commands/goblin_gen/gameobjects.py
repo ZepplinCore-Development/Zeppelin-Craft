@@ -36,6 +36,15 @@ TABLES = ["gameobject_template", "gameobject_template_addon", "gameobjectdisplay
 TIER = "base"
 
 
+def _sibling_module(modname):
+    """Load a sibling helper module (domains are file-loaded, not a package)."""
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), modname + ".py")
+    spec = importlib.util.spec_from_file_location("goblin_gen_" + modname, path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
 def _sibling_const(modname, attr):
     """Read a constant from a sibling gen-domain module (single source of truth)."""
     path = os.path.join(os.path.dirname(os.path.abspath(__file__)), modname + ".py")
@@ -629,10 +638,24 @@ def emit(ctx):
     all_phase_utility = getattr(P, "utility_go_all_phases", False)
     ctx.col.delete("gameobject", "Comment LIKE '%s%%'" % gen_tag)
     g = guid_base
+    # ACI-549: donor spots our terrain buries are moved or dropped by the go_spawn_moves
+    # fixture (_ground.py), same as creature spawns. A drop keeps its guid slot.
+    _ground = _sibling_module("_ground")
+    moves = _ground.spawn_moves(ctx, "go_spawn_moves")
+    n_moved = n_dropped = 0
+    emitted = []            # final gameobject rows, for the buried-spawn WARN below
     for s in spawns:
         g += 1
+        mv = moves.get(int(s["guid"]))
+        if mv is not None and mv.get("drop"):
+            n_dropped += 1
+            continue
         x = float(s["position_x"]) + DX
         y = float(s["position_y"]) + DY
+        z = float(s["position_z"])
+        if mv is not None:
+            n_moved += 1
+            x, y, z = float(mv["x"]), float(mv["y"]), float(mv["z"])
         pmask = _gi(s, "phaseMask", 1) or 1   # F-194 preserve Cata phaseMask
         # I-557: gathering nodes are seen in EVERY phase. The donor ships the Gilneas
         # Copper Veins at phaseMask 1 (its herbs at 65535), and the Duskhaven player is
@@ -644,7 +667,7 @@ def emit(ctx):
         ctx.col.add("gameobject", {
             "guid": g, "id": int(s["id"]), "map": P.dst_map, "zoneId": 0, "areaId": 0,
             "spawnMask": 1, "phaseMask": pmask,
-            "position_x": x, "position_y": y, "position_z": float(s["position_z"]),
+            "position_x": x, "position_y": y, "position_z": z,
             "orientation": float(s["orientation"]),
             "rotation0": rot[0], "rotation1": rot[1],
             "rotation2": rot[2], "rotation3": rot[3],
@@ -653,6 +676,25 @@ def emit(ctx):
             "ScriptName": "", "VerifiedBuild": 0,
             "Comment": gen_tag,
         }, sort_key=g)
+        emitted.append({"guid": g, "id": int(s["id"]), "map": P.dst_map, "donor": int(s["guid"]),
+                        "phaseMask": pmask, "position_x": x, "position_y": y, "position_z": z})
+    # ACI-549: spawns still under OUR ground (same probe as creatures.py; a GO's origin is its
+    # base, so 2+ yd under the heightmap with no floor at it is out of sight)
+    sunk = _ground.buried(emitted)
+    warn = ""
+    if moves:
+        warn += " go_spawn_moves=%d go_spawn_drops=%d" % (n_moved, n_dropped)
+    if sunk:
+        donor_of = {r["guid"]: r["donor"] for r in emitted}
+        by_e = {}
+        for sg, se, sd in sunk:
+            by_e.setdefault(se, []).append((sg, sd))
+        warn += ("\n    WARN %d gameobject spawn(s) under our terrain (fix with a go_spawn_moves%s "
+                 "fixture entry, keyed by the donor guid in brackets, ACI-549):" % (len(sunk), sfx))
+        for se, lst in sorted(by_e.items()):
+            warn += "\n      %6d x%-3d deepest %5.1f  guid %s" % (
+                se, len(lst), max(d for _g, d in lst),
+                " ".join("%s[%s]" % (gg, donor_of[gg]) for gg, _d in lst))
 
     # ---- 03 gameobject_loot_template (chest GOs, remap custom items) ----
     gl_entries = set(int(r["entry"]) for r in
@@ -737,4 +779,5 @@ def emit(ctx):
 
     return ("templates=%d spawns=%d loot=%d/%d(rows/tables) quest_go=%d spell_go=%d dbc_disp=%d"
             % (len([e for e in ents if e not in STOCK_GO_SET]), len(spawns),
-               len(loot_rows), len(loot_tables), len(quest_go), len(spell_go), len(needed)))
+               len(loot_rows), len(loot_tables), len(quest_go), len(spell_go), len(needed))
+            + warn)

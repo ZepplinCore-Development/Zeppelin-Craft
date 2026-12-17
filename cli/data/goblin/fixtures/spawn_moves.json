@@ -1,0 +1,9 @@
+{
+ "_doc": "ACI-549: Lost Isles (\"\" pass) spawn moves, keyed by Neltharion donor guid; x/y/z are FINAL map-1 coords (after the 648->1 offset) or drop. Read by goblin_gen/_ground.py from creatures.py. Jungle Panther 40064: donor z 0.083 (a placeholder z, not a real spot) put it 38 yd under our island; same x y, z = our navmesh floor.",
+ "193602": {
+  "x": 1556.4467,
+  "y": -10136.12,
+  "z": 39.28,
+  "why": "40064 Jungle Panther phase 14342, donor z 0.08333 under our ground 38.4 (base terrain: 14342 resolves to no swap map)"
+ }
+}
