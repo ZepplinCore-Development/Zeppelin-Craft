@@ -617,6 +617,12 @@ def emit(ctx):
         x = float(s["position_x"]) + DX
         y = float(s["position_y"]) + DY
         pmask = _gi(s, "phaseMask", 1) or 1   # F-194 preserve Cata phaseMask
+        # I-557: gathering nodes are seen in EVERY phase. The donor ships the Gilneas
+        # Copper Veins at phaseMask 1 (its herbs at 65535), and the Duskhaven player is
+        # in phase 2/4/8/1024/2048 for the whole 4714 chain (phase_definitions OVERWRITE),
+        # so all 43 veins were invisible there. Goblin donor nodes are already 65535.
+        if int(s["id"]) in STOCK_GO:
+            pmask = 65535
         rot = _rotation(s)                    # I-359
         ctx.col.add("gameobject", {
             "guid": g, "id": int(s["id"]), "map": P.dst_map, "zoneId": 0, "areaId": 0,
