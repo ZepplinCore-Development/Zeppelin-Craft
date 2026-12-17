@@ -1,0 +1,104 @@
+From c1c43857ad636069a7262b82d97d3f0c1981a035 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Thu, 17 Dec 2026 12:22:24 +0000
+Subject: [PATCH] fix: a weapon's light no longer stays on the ground after the
+ weapon is put away (ACF-223A)
+
+- hdLights keeps an off-screen lamp at its last animated state (s_known). A model hung on another (a wand
+  in the hand) also stops animating when its attachment point is hidden, so its light was kept where the
+  hand had been (user report: wand light left on the ground after the wand was put away).
+- CM2Model::Animate reports per light whether its model is attached (HD::LightsAttached); attached models'
+  lights are never kept, free-standing lamps are kept as before.
+- F-219 (Vulkan, Elwynn night, Branding Rod 5356): drawn wand lights the ground and the light follows the
+  character; put away = no light, also after moving; Goldshire lamps unchanged.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJSEfLzN1Sjrza4Ysq6
+---
+ Engine/Source/Model2/M2Model.cpp       |  1 +
+ WoW/Source/WorldClient/HD/HdLights.cpp | 15 ++++++++++++++-
+ WoW/Source/WorldClient/HD/HdLights.h   |  4 ++++
+ 3 files changed, 19 insertions(+), 1 deletion(-)
+
+diff --git a/Engine/Source/Model2/M2Model.cpp b/Engine/Source/Model2/M2Model.cpp
+index d43e89dd..3b9b4f62 100644
+--- a/Engine/Source/Model2/M2Model.cpp
++++ b/Engine/Source/Model2/M2Model.cpp
+@@ -2564,6 +2564,7 @@ void CM2Model::AnimateST() {
+ 
+         light->m_light.SetVisible(visible);
+         light->m_light.m_stamp = this->m_scene->m_frameStamp;
++        HD::LightsAttached(&light->m_light, this->m_attachParent != nullptr); // HD: hdLights keeps no last state for it
+     }
+ 
+     for (uint32_t i = 0; i < data->m_cameras.m_count; i++) {
+diff --git a/WoW/Source/WorldClient/HD/HdLights.cpp b/WoW/Source/WorldClient/HD/HdLights.cpp
+index 7a69764a..c0795de1 100644
+--- a/WoW/Source/WorldClient/HD/HdLights.cpp
++++ b/WoW/Source/WorldClient/HD/HdLights.cpp
+@@ -2,6 +2,7 @@
+ #include <cmath>
+ #include <cstdio>
+ #include <unordered_map>
++#include <unordered_set>
+ #include <vector>
+ #include <windows.h>
+ #include "Engine/Source/ConsoleBase/ConsoleVar.h"
+@@ -59,6 +60,7 @@ namespace {
+     };
+     std::unordered_map<const CM2Light*, KnownLight> s_known;
+     const CM2Scene* s_knownScene = nullptr;
++    std::unordered_set<const CM2Light*> s_attached; // Zeppelin F-223A: lights of attached models, never in s_known
+     const CM2Scene* s_frameScene = nullptr;
+     uint32_t s_frameStamp = kNoFrame;
+     int32_t s_otherFalloff = 0;
+@@ -283,6 +285,7 @@ namespace {
+         s_catalogLights = 0;
+         if (scene != s_knownScene) {
+             s_known.clear();
++            s_attached.clear();
+             s_knownScene = scene;
+         }
+         uint32_t frame = scene->m_frameStamp;
+@@ -291,7 +294,7 @@ namespace {
+                 for (const CM2Light* light = scene->m_lightGrid[cell]; light; light = light->m_lightNext) {
+                     if (light->m_scene && light->m_stamp != frame) continue; // stale: from s_known below
+                     if (!light->m_visible || light->m_type != M2LIGHT_POINT) continue;
+-                    if (light->m_scene) {
++                    if (light->m_scene && !s_attached.count(light)) {
+                         KnownLight& known = s_known[light];
+                         known.pos = light->m_pos;
+                         known.color = light->m_dirColor;
+@@ -513,4 +516,14 @@ uint32_t HD::LightsGather(CM2Scene* scene, const C3Vector& camera, const FrameLa
+ 
+ void HD::LightsForget(const CM2Light* light) {
+     s_known.erase(light);
++    s_attached.erase(light);
++}
++
++void HD::LightsAttached(const CM2Light* light, bool attached) {
++    if (!attached) {
++        if (!s_attached.empty()) s_attached.erase(light);
++        return;
++    }
++    s_attached.insert(light);
++    s_known.erase(light);
+ }
+diff --git a/WoW/Source/WorldClient/HD/HdLights.h b/WoW/Source/WorldClient/HD/HdLights.h
+index c2aa7290..a3d8667a 100644
+--- a/WoW/Source/WorldClient/HD/HdLights.h
++++ b/WoW/Source/WorldClient/HD/HdLights.h
+@@ -46,6 +46,10 @@ namespace HD {
+ 
+     // A model's light leaves its scene (detached or freed): forget its last animated state.
+     void LightsForget(const CM2Light* light);
++    // Zeppelin F-223A: the light's model hangs on another (a weapon, a held item). Such a light is never kept at its
++    // last state: its model stops animating when its attachment point is hidden (a wand put away), not because it
++    // left the view, and the kept light stayed on the ground where the hand had been.
++    void LightsAttached(const CM2Light* light, bool attached);
+ 
+     // Zeppelin F-223A: one of this frame's lights for the Vulkan screen-space light pass (hd/HdVulkanLightPass), which
+     // takes them all, not kLightsMax per draw. World position, colour (CM2Light::m_dirColor), brightest channel,
+-- 
+2.34.1
+
