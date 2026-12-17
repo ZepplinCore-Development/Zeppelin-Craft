@@ -84,3 +84,10 @@ UPDATE spell SET `attributes_ex_6` = 4096 WHERE id = 67063;  -- was 266240 (0x41
 -- PhaseMgr already grants mask 4 after 14159 (phase_definitions 4755/2), so the bite stays a
 -- debuff marker only.
 UPDATE spell SET `effect_apply_aura_name_1` = 4, `effect_misc_value_a_1` = 0 WHERE id = 72870;  -- was 261 / 4
+
+-- I-499 / ACI-541, quest 14375 "Last Chance at Humanity": 69123 summons the personal Krennan 36331
+-- for the stocks scene. Donor target 46 DEST_NEARBY_ENTRY has no target-entry condition here, so the
+-- dest fell back to the caster and Krennan spawned inside the player in the stocks (user, 2026-12-16).
+-- Target 47 DEST_CASTER_FRONT at radius 7 (2 yd): the player faces west from the stocks (68630 dest
+-- -1818.4 2294.25 o 3.25), so Krennan stands 2 yd in front, between Genn and Godfrey (3 yd out).
+UPDATE spell SET `effect_implicit_target_a_1` = 47, `effect_radius_index_1` = 7 WHERE id = 69123;
