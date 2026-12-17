@@ -314,7 +314,17 @@ def stand_pose(data: bytes, anim_loader=None, t: float = 0.0, variation: int = 0
     ns, os_ = struct.unpack_from('<II', d, 0x1C)
     note = []
     seq, ext = None, None
-    for i in range(ns):
+    # The client plays the sequence the animation lookup table names (lookup[0] = Stand, then the
+    # variationNext chain at +60), not the first id-0 entry: retail retroports carry a dozen id-0
+    # sequences (retail anims remapped to Stand) whose first one can be a hunched pose (HD harpy, I-490).
+    order = []
+    nl, ol = struct.unpack_from('<II', d, 0x24)
+    k = struct.unpack_from('<h', d, ol)[0] if nl else -1
+    while 0 <= k < ns and k not in order:
+        order.append(k)
+        k = struct.unpack_from('<h', d, os_ + SEQ_STRIDE * k + 60)[0]
+    order += [i for i in range(ns) if i not in order]
+    for i in order:
         sid, var = struct.unpack_from('<HH', d, os_ + SEQ_STRIDE * i)
         if sid == 0 and var == variation:
             seq = i
@@ -558,6 +568,8 @@ def auto_portrait(cam: Camera, pose: Pose, ratio: float, y: float, fov: Optional
         return None
     c = pose.head_center
     fov = fov or cam.fov
+    if not fov or fov <= 0.01:
+        fov = 0.95                    # a camera with fov 0 (troglodyte-style converter output): stock default
     zs = [p[2] for p in pose.verts] or [0.0]
     height = max(ratio * pose.head_size, min_share * (max(zs) - min(zs)))
     dist = height / (2 * math.tan(fov / 2) / VIEW_K)
