@@ -15,11 +15,19 @@ Counting rules (they mirror what AchievementMgr counts, see COMPLETE_QUESTS_IN_Z
 - RACE_LOCKED zones (goblin Kezan / Lost Isles, worgen Gilneas) get an achievement but stay out
   of the continent meta, or it would be impossible for every other race (decision 2026-12-13).
   All other starter zones (Elwynn, Tirisfal, Azuremyst, Eversong...) are in the meta.
+- CITIES AND SUB-AREAS COUNT TOWARD THEIR ZONE (decision 2026-12-17): a quest sort that is a capital
+  (CITY_PARENT, areatable gives it no parent) or a sub-area of a zone (areatable.zone_id chain:
+  Northshire Valley 9 -> Northshire 6170 -> Elwynn 12, Booty Bay 35 -> Stranglethorn, Gilneas City
+  4755 -> Gilneas) is folded into the zone's achievement. The core's type 11 criterion matches ONE
+  QuestSortID, so a merged zone gets one type 11 criterion per member sort and the stock summed
+  form: achievement flags SUMM|BAR (0x88), every criterion carries the full requirement as its count
+  and flags 3 (bar, hidden) - exactly stock 1676's shape. Dungeon / raid / battleground sub-areas
+  (same name as an instance Map row: Gnomeregan, Zul'Gurub, Alterac Valley...) are not folded in.
 - quests handed out only during a game event (Darkmoon Faire, holidays) are left out.
 - an ExclusiveGroup > 0 counts once (only one quest of the group can be done).
 - the requirement is REQUIRE_SHARE (90%, as stock Outland/Northrend) of the achievable count (rounded down), so one broken or
   chain-exclusive quest never blocks the zone. Zones with fewer than MIN_QUESTS achievable
-  quests for a side get no achievement for that side.
+  quests for a side, or under MIN_SIDE_SHARE of the other side's count, get none for that side.
 
 IDs are kept stable across regenerations in loremaster_ids.json next to the SQL: a character's
 progress is keyed on the achievement / criteria id, so a regenerated zone keeps its id.
@@ -41,6 +49,8 @@ CRIT_RANGE = (13700, 13999)
 CATEGORY = 14861          # Quests > Classic
 REQUIRE_SHARE = 0.90     # stock Outland/Northrend zones sit at 89-94% of achievable quests
 MIN_QUESTS = 5
+MIN_SIDE_SHARE = 0.10    # a side with under 10% of the other side's count gets none (Durotar Alliance: 6 stray
+                         # neutral / holiday quests vs 88 Horde once Orgrimmar is folded in)
 DEFAULT_ICON = 3490       # stock Loremaster of Eastern Kingdoms icon
 LOC_FLAGS = 16712190
 
@@ -53,6 +63,12 @@ CONTINENTS = {
 EXTRA_ZONES = {4298: 0}   # Plaguelands: The Scarlet Enclave (death knight start, map 609)
 # race-locked starter zones: own achievement over their race-only quests, never in the continent meta
 RACE_LOCKED = {4737: 'goblin', 4720: 'goblin', 4714: 'worgen', 4755: 'worgen'}  # Kezan, Lost Isles, Gilneas, Gilneas City
+
+# capitals: areatable gives them no parent zone, so their zone is named here
+CITY_PARENT = {1637: 14, 1638: 215, 1497: 85, 3487: 3430,      # Orgrimmar, Thunder Bluff, Undercity, Silvermoon
+               1519: 12, 1537: 1, 1657: 141, 3557: 3524}      # Stormwind, Ironforge, Darnassus, The Exodar
+ACH_FLAGS_SUMM = 0x8 | 0x80                 # ACHIEVEMENT_FLAG_SUMM | BAR, as stock 1676 (136)
+CRIT_FLAGS_SUMM = 0x1 | 0x2                 # progress bar + hidden, as stock 1676's criteria
 
 RACES = {1: 1 | 4 | 8 | 64 | 1024 | 2048,   # human dwarf nightelf gnome draenei worgen
          0: 2 | 16 | 32 | 128 | 256 | 512}  # orc undead tauren troll goblin bloodelf
@@ -85,6 +101,39 @@ def zones(dbc_query):
     names = {int(i): n for i, n in _rows(dbc_query(
         f"SELECT id, name_enus FROM areatable WHERE id IN ({','.join(map(str, out))})"), 'areatable')}
     return {z: (c, names.get(z, str(z))) for z, c in out.items()}
+
+
+def members(world_query, dbc_query, zs):
+    """{zone: [quest sorts counted for it]}: the zone itself, its capital (CITY_PARENT) and every
+    sub-area whose areatable.zone_id chain reaches it, except dungeon / raid / battleground areas
+    (an instance Map row with the area's name). A zone that is itself folded into another zone
+    (Gilneas City, the Cata start valleys 6170...) is no zone of its own."""
+    areas = {int(i): (int(z), n) for i, z, n in _rows(dbc_query(
+        'SELECT id, zone_id, name_enus FROM areatable'), 'areatable')}
+    instances = {n for (n,) in _rows(dbc_query(
+        'SELECT name_enus FROM map WHERE instance_type IN (1, 2, 3)'), 'map')}
+    sorts = {int(s) for (s,) in _rows(world_query(
+        'SELECT DISTINCT QuestSortID FROM quest_template WHERE QuestSortID > 0'), 'quest sorts')}
+
+    def root(a):
+        top, seen = None, set()
+        while a and a not in seen:
+            seen.add(a)
+            if a in zs:
+                top = a
+            a = CITY_PARENT.get(a) or areas.get(a, (0, ''))[0]
+        return top
+
+    out = {z: [z] for z in zs}
+    for s in sorted(sorts | set(zs)):
+        r = root(s)
+        if r is None or r == s:
+            continue
+        if s not in zs and s not in CITY_PARENT and areas.get(s, (0, ''))[1] in instances:
+            continue
+        out[r].append(s)
+        out.pop(s, None)
+    return {z: m for z, m in out.items() if root(z) == z}
 
 
 def _faction_templates(dbc_query):
@@ -187,17 +236,25 @@ def plan(world_query, dbc_query, issued=()):
     except RACE_LOCKED zones (goblin Kezan / Lost Isles, worgen Gilneas): those get an achievement
     over their race-only quests but stay out of the meta. Starter zones like Elwynn stay in."""
     zs = zones(dbc_query)
-    keys, _ = achievable(world_query, dbc_query, list(zs))
+    mem = members(world_query, dbc_query, zs)
+    keys, _ = achievable(world_query, dbc_query, [s for m in mem.values() for s in m])
+    merged = {z: {s: {k: set().union(*(keys[m][s][k] for m in mem[z])) for k in ('open', 'any')}
+                  for s in (0, 1)} for z in mem}
     out = []
-    for zone, (cont, name) in zs.items():
+    for zone in mem:
+        cont, name = zs[zone]
         per = {}
         for side in (0, 1):
-            k = keys[zone][side]
+            k = merged[zone][side]
             if zone in RACE_LOCKED:
                 if len(k['any']) >= MIN_QUESTS:
                     per[side] = (k['any'], False)
             elif len(k['open']) >= MIN_QUESTS:
                 per[side] = (k['open'], True)
+        if len(per) == 2:
+            small = min(per, key=lambda sd: len(per[sd][0]))
+            if len(per[small][0]) < MIN_SIDE_SHARE * len(per[1 - small][0]):
+                del per[small]
         if len(per) == 2 and per[0] == per[1]:
             groups = [(-1, *per[0])]
         else:
@@ -205,17 +262,19 @@ def plan(world_query, dbc_query, issued=()):
         for faction, ks, in_meta in groups:
             out.append(dict(continent=cont, zone=zone, name=name, faction=faction, available=len(ks),
                             required=max(1, math.floor(len(ks) * REQUIRE_SHARE)), in_meta=in_meta,
-                            retained=False))
+                            retained=False, sorts=mem[zone],
+                            cities=[zs[s][1] for s in mem[zone][1:] if s in zs]))
     emitted = {f"{r['zone']}:{r['faction']}" for r in out}
     for key in sorted(set(issued) - emitted):
         zone, faction = map(int, key.split(':'))
-        if zone not in zs:
+        if zone not in mem:     # gone, or folded into another zone: see loremaster_ids.json retirement
             continue
         side = 0 if faction == -1 else faction
-        ks = keys[zone][side]['any' if zone in RACE_LOCKED else 'open']
+        ks = merged[zone][side]['any' if zone in RACE_LOCKED else 'open']
         cont, name = zs[zone]
         out.append(dict(continent=cont, zone=zone, name=name, faction=faction, available=len(ks),
-                        required=max(1, math.floor(len(ks) * REQUIRE_SHARE)), in_meta=False, retained=True))
+                        required=max(1, math.floor(len(ks) * REQUIRE_SHARE)), in_meta=False, retained=True,
+                        sorts=mem[zone], cities=[zs[s][1] for s in mem[zone][1:] if s in zs]))
     out.sort(key=lambda r: (r['continent'], not r['in_meta'], r['name'], r['faction']))
     return out
 
@@ -257,6 +316,8 @@ def generate(world_query, dbc_query, write=True):
         cid = _alloc(ids['criteria'], key, CRIT_RANGE, used_c)
         title = f"{r['name']} Quests"
         icon = icons.get(r['name'], DEFAULT_ICON)
+        summ = len(r['sorts']) > 1
+        where = r['name'] + (f" (including {' and '.join(r['cities'])})" if r['cities'] else '')
         ach.append((aid, f"""INSERT INTO `achievement` SET
   `id` = {aid},
   `faction` = {r['faction']},
@@ -264,28 +325,31 @@ def generate(world_query, dbc_query, write=True):
   `previous` = 0,
   `name_enus` = {_q(title)},
   `name_flags` = {LOC_FLAGS},
-  `desc_enus` = {_q(f"Complete {r['required']} quests in {r['name']}.")},
+  `desc_enus` = {_q(f"Complete {r['required']} quests in {where}.")},
   `desc_flags` = {LOC_FLAGS},
   `category` = {CATEGORY},
   `points` = 10,
   `order_in_category` = {order},
-  `flags` = 0,
+  `flags` = {ACH_FLAGS_SUMM if summ else 0},
   `spell_icon` = {icon},
   `reward_enus` = '',
   `reward_flags` = {LOC_FLAGS},
   `min_criteria_demand` = 0,
   `linked_achievement` = 0;""", r))
         order += 1
-        crit.append((cid, f"""INSERT INTO `achievement_criteria` SET
+        # one type 11 criterion per member sort; the zone's own keeps the zone's original key/id
+        for i, sort in enumerate(r['sorts'], 1):
+            cid = _alloc(ids['criteria'], key if sort == r['zone'] else f'{key}:{sort}', CRIT_RANGE, used_c)
+            crit.append((cid, f"""INSERT INTO `achievement_criteria` SET
   `id` = {cid},
   `achievement_id` = {aid},
   `type` = 11,
-  `req_asset_id` = {r['zone']},
+  `req_asset_id` = {sort},
   `req_asset_count` = {r['required']},
-  `desc_enus` = {_q(f"Complete {r['required']} quests in {r['name']}")},
+  `desc_enus` = {_q(f"Complete {r['required']} quests in {where}")},
   `desc_flags` = {LOC_FLAGS},
-  `flags` = 1,
-  `ui_order` = 1;"""))
+  `flags` = {CRIT_FLAGS_SUMM if summ else 1},
+  `ui_order` = {i};"""))
         metas = CONTINENTS[r['continent']][1]
         for side, meta in metas.items():
             if r['in_meta'] and r['faction'] in (-1, side):

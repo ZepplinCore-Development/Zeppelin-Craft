@@ -10,10 +10,10 @@ INSERT INTO `achievement_criteria` SET
   `achievement_id` = 5200,
   `type` = 11,
   `req_asset_id` = 36,
-  `req_asset_count` = 11,
-  `desc_enus` = 'Complete 11 quests in Alterac Mountains',
+  `req_asset_count` = 13,
+  `desc_enus` = 'Complete 13 quests in Alterac Mountains',
   `desc_flags` = 16712190,
-  `flags` = 1,
+  `flags` = 3,
   `ui_order` = 1;
 
 INSERT INTO `achievement_criteria` SET
@@ -109,10 +109,10 @@ INSERT INTO `achievement_criteria` SET
   `achievement_id` = 5209,
   `type` = 11,
   `req_asset_id` = 1,
-  `req_asset_count` = 25,
-  `desc_enus` = 'Complete 25 quests in Dun Morogh',
+  `req_asset_count` = 74,
+  `desc_enus` = 'Complete 74 quests in Dun Morogh (including Ironforge and Coldridge Valley)',
   `desc_flags` = 16712190,
-  `flags` = 1,
+  `flags` = 3,
   `ui_order` = 1;
 
 INSERT INTO `achievement_criteria` SET
@@ -153,10 +153,10 @@ INSERT INTO `achievement_criteria` SET
   `achievement_id` = 5213,
   `type` = 11,
   `req_asset_id` = 12,
-  `req_asset_count` = 30,
-  `desc_enus` = 'Complete 30 quests in Elwynn Forest',
+  `req_asset_count` = 107,
+  `desc_enus` = 'Complete 107 quests in Elwynn Forest (including Stormwind City and Northshire)',
   `desc_flags` = 16712190,
-  `flags` = 1,
+  `flags` = 3,
   `ui_order` = 1;
 
 INSERT INTO `achievement_criteria` SET
@@ -164,10 +164,10 @@ INSERT INTO `achievement_criteria` SET
   `achievement_id` = 5214,
   `type` = 11,
   `req_asset_id` = 3430,
-  `req_asset_count` = 45,
-  `desc_enus` = 'Complete 45 quests in Eversong Woods',
+  `req_asset_count` = 52,
+  `desc_enus` = 'Complete 52 quests in Eversong Woods (including Silvermoon City and Sunstrider Isle)',
   `desc_flags` = 16712190,
-  `flags` = 1,
+  `flags` = 3,
   `ui_order` = 1;
 
 INSERT INTO `achievement_criteria` SET
@@ -175,8 +175,8 @@ INSERT INTO `achievement_criteria` SET
   `achievement_id` = 5215,
   `type` = 11,
   `req_asset_id` = 3433,
-  `req_asset_count` = 47,
-  `desc_enus` = 'Complete 47 quests in Ghostlands',
+  `req_asset_count` = 54,
+  `desc_enus` = 'Complete 54 quests in Ghostlands',
   `desc_flags` = 16712190,
   `flags` = 1,
   `ui_order` = 1;
@@ -199,17 +199,6 @@ INSERT INTO `achievement_criteria` SET
   `req_asset_id` = 267,
   `req_asset_count` = 13,
   `desc_enus` = 'Complete 13 quests in Hillsbrad Foothills',
-  `desc_flags` = 16712190,
-  `flags` = 1,
-  `ui_order` = 1;
-
-INSERT INTO `achievement_criteria` SET
-  `id` = 13718,
-  `achievement_id` = 5218,
-  `type` = 11,
-  `req_asset_id` = 1537,
-  `req_asset_count` = 37,
-  `desc_enus` = 'Complete 37 quests in Ironforge',
   `desc_flags` = 16712190,
   `flags` = 1,
   `ui_order` = 1;
@@ -292,25 +281,14 @@ INSERT INTO `achievement_criteria` SET
   `ui_order` = 1;
 
 INSERT INTO `achievement_criteria` SET
-  `id` = 13726,
-  `achievement_id` = 5226,
-  `type` = 11,
-  `req_asset_id` = 1519,
-  `req_asset_count` = 65,
-  `desc_enus` = 'Complete 65 quests in Stormwind City',
-  `desc_flags` = 16712190,
-  `flags` = 1,
-  `ui_order` = 1;
-
-INSERT INTO `achievement_criteria` SET
   `id` = 13727,
   `achievement_id` = 5227,
   `type` = 11,
   `req_asset_id` = 33,
-  `req_asset_count` = 71,
-  `desc_enus` = 'Complete 71 quests in Stranglethorn Vale',
+  `req_asset_count` = 72,
+  `desc_enus` = 'Complete 72 quests in Stranglethorn Vale',
   `desc_flags` = 16712190,
-  `flags` = 1,
+  `flags` = 3,
   `ui_order` = 1;
 
 INSERT INTO `achievement_criteria` SET
@@ -318,10 +296,10 @@ INSERT INTO `achievement_criteria` SET
   `achievement_id` = 5228,
   `type` = 11,
   `req_asset_id` = 33,
-  `req_asset_count` = 74,
-  `desc_enus` = 'Complete 74 quests in Stranglethorn Vale',
+  `req_asset_count` = 75,
+  `desc_enus` = 'Complete 75 quests in Stranglethorn Vale',
   `desc_flags` = 16712190,
-  `flags` = 1,
+  `flags` = 3,
   `ui_order` = 1;
 
 INSERT INTO `achievement_criteria` SET
@@ -373,21 +351,10 @@ INSERT INTO `achievement_criteria` SET
   `achievement_id` = 5233,
   `type` = 11,
   `req_asset_id` = 85,
-  `req_asset_count` = 29,
-  `desc_enus` = 'Complete 29 quests in Tirisfal Glades',
+  `req_asset_count` = 63,
+  `desc_enus` = 'Complete 63 quests in Tirisfal Glades (including Undercity and Deathknell)',
   `desc_flags` = 16712190,
-  `flags` = 1,
-  `ui_order` = 1;
-
-INSERT INTO `achievement_criteria` SET
-  `id` = 13734,
-  `achievement_id` = 5234,
-  `type` = 11,
-  `req_asset_id` = 1497,
-  `req_asset_count` = 23,
-  `desc_enus` = 'Complete 23 quests in Undercity',
-  `desc_flags` = 16712190,
-  `flags` = 1,
+  `flags` = 3,
   `ui_order` = 1;
 
 INSERT INTO `achievement_criteria` SET
@@ -450,21 +417,10 @@ INSERT INTO `achievement_criteria` SET
   `achievement_id` = 5240,
   `type` = 11,
   `req_asset_id` = 4714,
-  `req_asset_count` = 53,
-  `desc_enus` = 'Complete 53 quests in Gilneas',
+  `req_asset_count` = 72,
+  `desc_enus` = 'Complete 72 quests in Gilneas (including Gilneas City)',
   `desc_flags` = 16712190,
-  `flags` = 1,
-  `ui_order` = 1;
-
-INSERT INTO `achievement_criteria` SET
-  `id` = 13741,
-  `achievement_id` = 5241,
-  `type` = 11,
-  `req_asset_id` = 4755,
-  `req_asset_count` = 18,
-  `desc_enus` = 'Complete 18 quests in Gilneas City',
-  `desc_flags` = 16712190,
-  `flags` = 1,
+  `flags` = 3,
   `ui_order` = 1;
 
 INSERT INTO `achievement_criteria` SET
@@ -516,10 +472,10 @@ INSERT INTO `achievement_criteria` SET
   `achievement_id` = 5247,
   `type` = 11,
   `req_asset_id` = 3524,
-  `req_asset_count` = 36,
-  `desc_enus` = 'Complete 36 quests in Azuremyst Isle',
+  `req_asset_count` = 63,
+  `desc_enus` = 'Complete 63 quests in Azuremyst Isle (including The Exodar and Ammen Vale)',
   `desc_flags` = 16712190,
-  `flags` = 1,
+  `flags` = 3,
   `ui_order` = 1;
 
 INSERT INTO `achievement_criteria` SET
@@ -527,8 +483,8 @@ INSERT INTO `achievement_criteria` SET
   `achievement_id` = 5248,
   `type` = 11,
   `req_asset_id` = 3525,
-  `req_asset_count` = 56,
-  `desc_enus` = 'Complete 56 quests in Bloodmyst Isle',
+  `req_asset_count` = 65,
+  `desc_enus` = 'Complete 65 quests in Bloodmyst Isle',
   `desc_flags` = 16712190,
   `flags` = 1,
   `ui_order` = 1;
@@ -540,17 +496,6 @@ INSERT INTO `achievement_criteria` SET
   `req_asset_id` = 148,
   `req_asset_count` = 60,
   `desc_enus` = 'Complete 60 quests in Darkshore',
-  `desc_flags` = 16712190,
-  `flags` = 1,
-  `ui_order` = 1;
-
-INSERT INTO `achievement_criteria` SET
-  `id` = 13750,
-  `achievement_id` = 5250,
-  `type` = 11,
-  `req_asset_id` = 1657,
-  `req_asset_count` = 18,
-  `desc_enus` = 'Complete 18 quests in Darnassus',
   `desc_flags` = 16712190,
   `flags` = 1,
   `ui_order` = 1;
@@ -582,10 +527,10 @@ INSERT INTO `achievement_criteria` SET
   `achievement_id` = 5253,
   `type` = 11,
   `req_asset_id` = 14,
-  `req_asset_count` = 25,
-  `desc_enus` = 'Complete 25 quests in Durotar',
+  `req_asset_count` = 79,
+  `desc_enus` = 'Complete 79 quests in Durotar (including Orgrimmar and Valley of Trials)',
   `desc_flags` = 16712190,
-  `flags` = 1,
+  `flags` = 3,
   `ui_order` = 1;
 
 INSERT INTO `achievement_criteria` SET
@@ -593,10 +538,10 @@ INSERT INTO `achievement_criteria` SET
   `achievement_id` = 5254,
   `type` = 11,
   `req_asset_id` = 15,
-  `req_asset_count` = 58,
-  `desc_enus` = 'Complete 58 quests in Dustwallow Marsh',
+  `req_asset_count` = 59,
+  `desc_enus` = 'Complete 59 quests in Dustwallow Marsh',
   `desc_flags` = 16712190,
-  `flags` = 1,
+  `flags` = 3,
   `ui_order` = 1;
 
 INSERT INTO `achievement_criteria` SET
@@ -604,10 +549,10 @@ INSERT INTO `achievement_criteria` SET
   `achievement_id` = 5255,
   `type` = 11,
   `req_asset_id` = 15,
-  `req_asset_count` = 67,
-  `desc_enus` = 'Complete 67 quests in Dustwallow Marsh',
+  `req_asset_count` = 68,
+  `desc_enus` = 'Complete 68 quests in Dustwallow Marsh',
   `desc_flags` = 16712190,
-  `flags` = 1,
+  `flags` = 3,
   `ui_order` = 1;
 
 INSERT INTO `achievement_criteria` SET
@@ -615,10 +560,10 @@ INSERT INTO `achievement_criteria` SET
   `achievement_id` = 5256,
   `type` = 11,
   `req_asset_id` = 361,
-  `req_asset_count` = 24,
-  `desc_enus` = 'Complete 24 quests in Felwood',
+  `req_asset_count` = 29,
+  `desc_enus` = 'Complete 29 quests in Felwood',
   `desc_flags` = 16712190,
-  `flags` = 1,
+  `flags` = 3,
   `ui_order` = 1;
 
 INSERT INTO `achievement_criteria` SET
@@ -626,10 +571,10 @@ INSERT INTO `achievement_criteria` SET
   `achievement_id` = 5257,
   `type` = 11,
   `req_asset_id` = 361,
-  `req_asset_count` = 24,
-  `desc_enus` = 'Complete 24 quests in Felwood',
+  `req_asset_count` = 29,
+  `desc_enus` = 'Complete 29 quests in Felwood',
   `desc_flags` = 16712190,
-  `flags` = 1,
+  `flags` = 3,
   `ui_order` = 1;
 
 INSERT INTO `achievement_criteria` SET
@@ -640,7 +585,7 @@ INSERT INTO `achievement_criteria` SET
   `req_asset_count` = 30,
   `desc_enus` = 'Complete 30 quests in Feralas',
   `desc_flags` = 16712190,
-  `flags` = 1,
+  `flags` = 3,
   `ui_order` = 1;
 
 INSERT INTO `achievement_criteria` SET
@@ -648,10 +593,10 @@ INSERT INTO `achievement_criteria` SET
   `achievement_id` = 5259,
   `type` = 11,
   `req_asset_id` = 357,
-  `req_asset_count` = 37,
-  `desc_enus` = 'Complete 37 quests in Feralas',
+  `req_asset_count` = 39,
+  `desc_enus` = 'Complete 39 quests in Feralas',
   `desc_flags` = 16712190,
-  `flags` = 1,
+  `flags` = 3,
   `ui_order` = 1;
 
 INSERT INTO `achievement_criteria` SET
@@ -670,21 +615,10 @@ INSERT INTO `achievement_criteria` SET
   `achievement_id` = 5261,
   `type` = 11,
   `req_asset_id` = 215,
-  `req_asset_count` = 20,
-  `desc_enus` = 'Complete 20 quests in Mulgore',
+  `req_asset_count` = 59,
+  `desc_enus` = 'Complete 59 quests in Mulgore (including Thunder Bluff)',
   `desc_flags` = 16712190,
-  `flags` = 1,
-  `ui_order` = 1;
-
-INSERT INTO `achievement_criteria` SET
-  `id` = 13762,
-  `achievement_id` = 5262,
-  `type` = 11,
-  `req_asset_id` = 1637,
-  `req_asset_count` = 44,
-  `desc_enus` = 'Complete 44 quests in Orgrimmar',
-  `desc_flags` = 16712190,
-  `flags` = 1,
+  `flags` = 3,
   `ui_order` = 1;
 
 INSERT INTO `achievement_criteria` SET
@@ -739,7 +673,7 @@ INSERT INTO `achievement_criteria` SET
   `req_asset_count` = 66,
   `desc_enus` = 'Complete 66 quests in Tanaris',
   `desc_flags` = 16712190,
-  `flags` = 1,
+  `flags` = 3,
   `ui_order` = 1;
 
 INSERT INTO `achievement_criteria` SET
@@ -750,7 +684,7 @@ INSERT INTO `achievement_criteria` SET
   `req_asset_count` = 63,
   `desc_enus` = 'Complete 63 quests in Tanaris',
   `desc_flags` = 16712190,
-  `flags` = 1,
+  `flags` = 3,
   `ui_order` = 1;
 
 INSERT INTO `achievement_criteria` SET
@@ -758,10 +692,10 @@ INSERT INTO `achievement_criteria` SET
   `achievement_id` = 5269,
   `type` = 11,
   `req_asset_id` = 141,
-  `req_asset_count` = 28,
-  `desc_enus` = 'Complete 28 quests in Teldrassil',
+  `req_asset_count` = 62,
+  `desc_enus` = 'Complete 62 quests in Teldrassil (including Darnassus and Shadowglen)',
   `desc_flags` = 16712190,
-  `flags` = 1,
+  `flags` = 3,
   `ui_order` = 1;
 
 INSERT INTO `achievement_criteria` SET
@@ -787,23 +721,12 @@ INSERT INTO `achievement_criteria` SET
   `ui_order` = 1;
 
 INSERT INTO `achievement_criteria` SET
-  `id` = 13772,
-  `achievement_id` = 5272,
-  `type` = 11,
-  `req_asset_id` = 3557,
-  `req_asset_count` = 5,
-  `desc_enus` = 'Complete 5 quests in The Exodar',
-  `desc_flags` = 16712190,
-  `flags` = 1,
-  `ui_order` = 1;
-
-INSERT INTO `achievement_criteria` SET
   `id` = 13773,
   `achievement_id` = 5273,
   `type` = 11,
   `req_asset_id` = 400,
-  `req_asset_count` = 58,
-  `desc_enus` = 'Complete 58 quests in Thousand Needles',
+  `req_asset_count` = 63,
+  `desc_enus` = 'Complete 63 quests in Thousand Needles',
   `desc_flags` = 16712190,
   `flags` = 1,
   `ui_order` = 1;
@@ -813,19 +736,8 @@ INSERT INTO `achievement_criteria` SET
   `achievement_id` = 5274,
   `type` = 11,
   `req_asset_id` = 400,
-  `req_asset_count` = 38,
-  `desc_enus` = 'Complete 38 quests in Thousand Needles',
-  `desc_flags` = 16712190,
-  `flags` = 1,
-  `ui_order` = 1;
-
-INSERT INTO `achievement_criteria` SET
-  `id` = 13775,
-  `achievement_id` = 5275,
-  `type` = 11,
-  `req_asset_id` = 1638,
-  `req_asset_count` = 28,
-  `desc_enus` = 'Complete 28 quests in Thunder Bluff',
+  `req_asset_count` = 46,
+  `desc_enus` = 'Complete 46 quests in Thousand Needles',
   `desc_flags` = 16712190,
   `flags` = 1,
   `ui_order` = 1;
@@ -1062,17 +974,6 @@ INSERT INTO `achievement_criteria` SET
   `ui_order` = 15;
 
 INSERT INTO `achievement_criteria` SET
-  `id` = 13797,
-  `achievement_id` = 1677,
-  `type` = 8,
-  `req_asset_id` = 5234,
-  `req_asset_count` = 0,
-  `desc_enus` = 'Undercity Quests',
-  `desc_flags` = 16712190,
-  `flags` = 0,
-  `ui_order` = 16;
-
-INSERT INTO `achievement_criteria` SET
   `id` = 13798,
   `achievement_id` = 1677,
   `type` = 8,
@@ -1081,7 +982,7 @@ INSERT INTO `achievement_criteria` SET
   `desc_enus` = 'Western Plaguelands Quests',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 17;
+  `ui_order` = 16;
 
 INSERT INTO `achievement_criteria` SET
   `id` = 13799,
@@ -1092,7 +993,7 @@ INSERT INTO `achievement_criteria` SET
   `desc_enus` = 'Westfall Quests',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 18;
+  `ui_order` = 17;
 
 INSERT INTO `achievement_criteria` SET
   `id` = 13800,
@@ -1205,17 +1106,6 @@ INSERT INTO `achievement_criteria` SET
   `ui_order` = 10;
 
 INSERT INTO `achievement_criteria` SET
-  `id` = 13810,
-  `achievement_id` = 1676,
-  `type` = 8,
-  `req_asset_id` = 5218,
-  `req_asset_count` = 0,
-  `desc_enus` = 'Ironforge Quests',
-  `desc_flags` = 16712190,
-  `flags` = 0,
-  `ui_order` = 11;
-
-INSERT INTO `achievement_criteria` SET
   `id` = 13811,
   `achievement_id` = 1676,
   `type` = 8,
@@ -1224,7 +1114,7 @@ INSERT INTO `achievement_criteria` SET
   `desc_enus` = 'Isle of Quel''Danas Quests',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 12;
+  `ui_order` = 11;
 
 INSERT INTO `achievement_criteria` SET
   `id` = 13812,
@@ -1235,7 +1125,7 @@ INSERT INTO `achievement_criteria` SET
   `desc_enus` = 'Loch Modan Quests',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 13;
+  `ui_order` = 12;
 
 INSERT INTO `achievement_criteria` SET
   `id` = 13813,
@@ -1246,7 +1136,7 @@ INSERT INTO `achievement_criteria` SET
   `desc_enus` = 'Redridge Mountains Quests',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 14;
+  `ui_order` = 13;
 
 INSERT INTO `achievement_criteria` SET
   `id` = 13814,
@@ -1257,18 +1147,7 @@ INSERT INTO `achievement_criteria` SET
   `desc_enus` = 'Searing Gorge Quests',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 15;
-
-INSERT INTO `achievement_criteria` SET
-  `id` = 13815,
-  `achievement_id` = 1676,
-  `type` = 8,
-  `req_asset_id` = 5226,
-  `req_asset_count` = 0,
-  `desc_enus` = 'Stormwind City Quests',
-  `desc_flags` = 16712190,
-  `flags` = 0,
-  `ui_order` = 16;
+  `ui_order` = 14;
 
 INSERT INTO `achievement_criteria` SET
   `id` = 13816,
@@ -1279,7 +1158,7 @@ INSERT INTO `achievement_criteria` SET
   `desc_enus` = 'Stranglethorn Vale Quests',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 17;
+  `ui_order` = 15;
 
 INSERT INTO `achievement_criteria` SET
   `id` = 13817,
@@ -1290,7 +1169,7 @@ INSERT INTO `achievement_criteria` SET
   `desc_enus` = 'Swamp of Sorrows Quests',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 18;
+  `ui_order` = 16;
 
 INSERT INTO `achievement_criteria` SET
   `id` = 13818,
@@ -1301,7 +1180,7 @@ INSERT INTO `achievement_criteria` SET
   `desc_enus` = 'The Hinterlands Quests',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 19;
+  `ui_order` = 17;
 
 INSERT INTO `achievement_criteria` SET
   `id` = 13819,
@@ -1312,7 +1191,7 @@ INSERT INTO `achievement_criteria` SET
   `desc_enus` = 'Western Plaguelands Quests',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 20;
+  `ui_order` = 18;
 
 INSERT INTO `achievement_criteria` SET
   `id` = 13820,
@@ -1323,7 +1202,7 @@ INSERT INTO `achievement_criteria` SET
   `desc_enus` = 'Westfall Quests',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 21;
+  `ui_order` = 19;
 
 INSERT INTO `achievement_criteria` SET
   `id` = 13821,
@@ -1334,7 +1213,7 @@ INSERT INTO `achievement_criteria` SET
   `desc_enus` = 'Wetlands Quests',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 22;
+  `ui_order` = 20;
 
 INSERT INTO `achievement_criteria` SET
   `id` = 13822,
@@ -1436,17 +1315,6 @@ INSERT INTO `achievement_criteria` SET
   `ui_order` = 9;
 
 INSERT INTO `achievement_criteria` SET
-  `id` = 13831,
-  `achievement_id` = 1680,
-  `type` = 8,
-  `req_asset_id` = 5262,
-  `req_asset_count` = 0,
-  `desc_enus` = 'Orgrimmar Quests',
-  `desc_flags` = 16712190,
-  `flags` = 0,
-  `ui_order` = 10;
-
-INSERT INTO `achievement_criteria` SET
   `id` = 13832,
   `achievement_id` = 1680,
   `type` = 8,
@@ -1455,7 +1323,7 @@ INSERT INTO `achievement_criteria` SET
   `desc_enus` = 'Silithus Quests',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 11;
+  `ui_order` = 10;
 
 INSERT INTO `achievement_criteria` SET
   `id` = 13833,
@@ -1466,7 +1334,7 @@ INSERT INTO `achievement_criteria` SET
   `desc_enus` = 'Stonetalon Mountains Quests',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 12;
+  `ui_order` = 11;
 
 INSERT INTO `achievement_criteria` SET
   `id` = 13834,
@@ -1477,7 +1345,7 @@ INSERT INTO `achievement_criteria` SET
   `desc_enus` = 'Tanaris Quests',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 13;
+  `ui_order` = 12;
 
 INSERT INTO `achievement_criteria` SET
   `id` = 13835,
@@ -1488,7 +1356,7 @@ INSERT INTO `achievement_criteria` SET
   `desc_enus` = 'The Barrens Quests',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 14;
+  `ui_order` = 13;
 
 INSERT INTO `achievement_criteria` SET
   `id` = 13836,
@@ -1499,18 +1367,7 @@ INSERT INTO `achievement_criteria` SET
   `desc_enus` = 'Thousand Needles Quests',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 15;
-
-INSERT INTO `achievement_criteria` SET
-  `id` = 13837,
-  `achievement_id` = 1680,
-  `type` = 8,
-  `req_asset_id` = 5275,
-  `req_asset_count` = 0,
-  `desc_enus` = 'Thunder Bluff Quests',
-  `desc_flags` = 16712190,
-  `flags` = 0,
-  `ui_order` = 16;
+  `ui_order` = 14;
 
 INSERT INTO `achievement_criteria` SET
   `id` = 13838,
@@ -1521,7 +1378,7 @@ INSERT INTO `achievement_criteria` SET
   `desc_enus` = 'Un''Goro Crater Quests',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 17;
+  `ui_order` = 15;
 
 INSERT INTO `achievement_criteria` SET
   `id` = 13839,
@@ -1532,7 +1389,7 @@ INSERT INTO `achievement_criteria` SET
   `desc_enus` = 'Winterspring Quests',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 18;
+  `ui_order` = 16;
 
 INSERT INTO `achievement_criteria` SET
   `id` = 13840,
@@ -1590,17 +1447,6 @@ INSERT INTO `achievement_criteria` SET
   `ui_order` = 5;
 
 INSERT INTO `achievement_criteria` SET
-  `id` = 13845,
-  `achievement_id` = 1678,
-  `type` = 8,
-  `req_asset_id` = 5250,
-  `req_asset_count` = 0,
-  `desc_enus` = 'Darnassus Quests',
-  `desc_flags` = 16712190,
-  `flags` = 0,
-  `ui_order` = 6;
-
-INSERT INTO `achievement_criteria` SET
   `id` = 13846,
   `achievement_id` = 1678,
   `type` = 8,
@@ -1609,7 +1455,7 @@ INSERT INTO `achievement_criteria` SET
   `desc_enus` = 'Desolace Quests',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 7;
+  `ui_order` = 6;
 
 INSERT INTO `achievement_criteria` SET
   `id` = 13847,
@@ -1620,7 +1466,7 @@ INSERT INTO `achievement_criteria` SET
   `desc_enus` = 'Dustwallow Marsh Quests',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 8;
+  `ui_order` = 7;
 
 INSERT INTO `achievement_criteria` SET
   `id` = 13848,
@@ -1631,7 +1477,7 @@ INSERT INTO `achievement_criteria` SET
   `desc_enus` = 'Felwood Quests',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 9;
+  `ui_order` = 8;
 
 INSERT INTO `achievement_criteria` SET
   `id` = 13849,
@@ -1642,7 +1488,7 @@ INSERT INTO `achievement_criteria` SET
   `desc_enus` = 'Feralas Quests',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 10;
+  `ui_order` = 9;
 
 INSERT INTO `achievement_criteria` SET
   `id` = 13850,
@@ -1653,7 +1499,7 @@ INSERT INTO `achievement_criteria` SET
   `desc_enus` = 'Moonglade Quests',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 11;
+  `ui_order` = 10;
 
 INSERT INTO `achievement_criteria` SET
   `id` = 13851,
@@ -1664,7 +1510,7 @@ INSERT INTO `achievement_criteria` SET
   `desc_enus` = 'Silithus Quests',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 12;
+  `ui_order` = 11;
 
 INSERT INTO `achievement_criteria` SET
   `id` = 13852,
@@ -1675,7 +1521,7 @@ INSERT INTO `achievement_criteria` SET
   `desc_enus` = 'Stonetalon Mountains Quests',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 13;
+  `ui_order` = 12;
 
 INSERT INTO `achievement_criteria` SET
   `id` = 13853,
@@ -1686,7 +1532,7 @@ INSERT INTO `achievement_criteria` SET
   `desc_enus` = 'Tanaris Quests',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 14;
+  `ui_order` = 13;
 
 INSERT INTO `achievement_criteria` SET
   `id` = 13854,
@@ -1697,7 +1543,7 @@ INSERT INTO `achievement_criteria` SET
   `desc_enus` = 'Teldrassil Quests',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 15;
+  `ui_order` = 14;
 
 INSERT INTO `achievement_criteria` SET
   `id` = 13855,
@@ -1708,18 +1554,7 @@ INSERT INTO `achievement_criteria` SET
   `desc_enus` = 'The Barrens Quests',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 16;
-
-INSERT INTO `achievement_criteria` SET
-  `id` = 13856,
-  `achievement_id` = 1678,
-  `type` = 8,
-  `req_asset_id` = 5272,
-  `req_asset_count` = 0,
-  `desc_enus` = 'The Exodar Quests',
-  `desc_flags` = 16712190,
-  `flags` = 0,
-  `ui_order` = 17;
+  `ui_order` = 15;
 
 INSERT INTO `achievement_criteria` SET
   `id` = 13857,
@@ -1730,7 +1565,7 @@ INSERT INTO `achievement_criteria` SET
   `desc_enus` = 'Thousand Needles Quests',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 18;
+  `ui_order` = 16;
 
 INSERT INTO `achievement_criteria` SET
   `id` = 13858,
@@ -1741,7 +1576,7 @@ INSERT INTO `achievement_criteria` SET
   `desc_enus` = 'Un''Goro Crater Quests',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 19;
+  `ui_order` = 17;
 
 INSERT INTO `achievement_criteria` SET
   `id` = 13859,
@@ -1752,4 +1587,488 @@ INSERT INTO `achievement_criteria` SET
   `desc_enus` = 'Winterspring Quests',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 20;
+  `ui_order` = 18;
+
+INSERT INTO `achievement_criteria` SET
+  `id` = 13860,
+  `achievement_id` = 5200,
+  `type` = 11,
+  `req_asset_id` = 279,
+  `req_asset_count` = 13,
+  `desc_enus` = 'Complete 13 quests in Alterac Mountains',
+  `desc_flags` = 16712190,
+  `flags` = 3,
+  `ui_order` = 2;
+
+INSERT INTO `achievement_criteria` SET
+  `id` = 13861,
+  `achievement_id` = 5209,
+  `type` = 11,
+  `req_asset_id` = 131,
+  `req_asset_count` = 74,
+  `desc_enus` = 'Complete 74 quests in Dun Morogh (including Ironforge and Coldridge Valley)',
+  `desc_flags` = 16712190,
+  `flags` = 3,
+  `ui_order` = 2;
+
+INSERT INTO `achievement_criteria` SET
+  `id` = 13862,
+  `achievement_id` = 5209,
+  `type` = 11,
+  `req_asset_id` = 132,
+  `req_asset_count` = 74,
+  `desc_enus` = 'Complete 74 quests in Dun Morogh (including Ironforge and Coldridge Valley)',
+  `desc_flags` = 16712190,
+  `flags` = 3,
+  `ui_order` = 3;
+
+INSERT INTO `achievement_criteria` SET
+  `id` = 13863,
+  `achievement_id` = 5209,
+  `type` = 11,
+  `req_asset_id` = 1537,
+  `req_asset_count` = 74,
+  `desc_enus` = 'Complete 74 quests in Dun Morogh (including Ironforge and Coldridge Valley)',
+  `desc_flags` = 16712190,
+  `flags` = 3,
+  `ui_order` = 4;
+
+INSERT INTO `achievement_criteria` SET
+  `id` = 13864,
+  `achievement_id` = 5209,
+  `type` = 11,
+  `req_asset_id` = 6176,
+  `req_asset_count` = 74,
+  `desc_enus` = 'Complete 74 quests in Dun Morogh (including Ironforge and Coldridge Valley)',
+  `desc_flags` = 16712190,
+  `flags` = 3,
+  `ui_order` = 5;
+
+INSERT INTO `achievement_criteria` SET
+  `id` = 13865,
+  `achievement_id` = 5213,
+  `type` = 11,
+  `req_asset_id` = 9,
+  `req_asset_count` = 107,
+  `desc_enus` = 'Complete 107 quests in Elwynn Forest (including Stormwind City and Northshire)',
+  `desc_flags` = 16712190,
+  `flags` = 3,
+  `ui_order` = 2;
+
+INSERT INTO `achievement_criteria` SET
+  `id` = 13866,
+  `achievement_id` = 5213,
+  `type` = 11,
+  `req_asset_id` = 24,
+  `req_asset_count` = 107,
+  `desc_enus` = 'Complete 107 quests in Elwynn Forest (including Stormwind City and Northshire)',
+  `desc_flags` = 16712190,
+  `flags` = 3,
+  `ui_order` = 3;
+
+INSERT INTO `achievement_criteria` SET
+  `id` = 13867,
+  `achievement_id` = 5213,
+  `type` = 11,
+  `req_asset_id` = 1519,
+  `req_asset_count` = 107,
+  `desc_enus` = 'Complete 107 quests in Elwynn Forest (including Stormwind City and Northshire)',
+  `desc_flags` = 16712190,
+  `flags` = 3,
+  `ui_order` = 4;
+
+INSERT INTO `achievement_criteria` SET
+  `id` = 13868,
+  `achievement_id` = 5213,
+  `type` = 11,
+  `req_asset_id` = 6170,
+  `req_asset_count` = 107,
+  `desc_enus` = 'Complete 107 quests in Elwynn Forest (including Stormwind City and Northshire)',
+  `desc_flags` = 16712190,
+  `flags` = 3,
+  `ui_order` = 5;
+
+INSERT INTO `achievement_criteria` SET
+  `id` = 13869,
+  `achievement_id` = 5214,
+  `type` = 11,
+  `req_asset_id` = 3431,
+  `req_asset_count` = 52,
+  `desc_enus` = 'Complete 52 quests in Eversong Woods (including Silvermoon City and Sunstrider Isle)',
+  `desc_flags` = 16712190,
+  `flags` = 3,
+  `ui_order` = 2;
+
+INSERT INTO `achievement_criteria` SET
+  `id` = 13870,
+  `achievement_id` = 5214,
+  `type` = 11,
+  `req_asset_id` = 3487,
+  `req_asset_count` = 52,
+  `desc_enus` = 'Complete 52 quests in Eversong Woods (including Silvermoon City and Sunstrider Isle)',
+  `desc_flags` = 16712190,
+  `flags` = 3,
+  `ui_order` = 3;
+
+INSERT INTO `achievement_criteria` SET
+  `id` = 13871,
+  `achievement_id` = 5214,
+  `type` = 11,
+  `req_asset_id` = 6455,
+  `req_asset_count` = 52,
+  `desc_enus` = 'Complete 52 quests in Eversong Woods (including Silvermoon City and Sunstrider Isle)',
+  `desc_flags` = 16712190,
+  `flags` = 3,
+  `ui_order` = 4;
+
+INSERT INTO `achievement_criteria` SET
+  `id` = 13872,
+  `achievement_id` = 5227,
+  `type` = 11,
+  `req_asset_id` = 35,
+  `req_asset_count` = 72,
+  `desc_enus` = 'Complete 72 quests in Stranglethorn Vale',
+  `desc_flags` = 16712190,
+  `flags` = 3,
+  `ui_order` = 2;
+
+INSERT INTO `achievement_criteria` SET
+  `id` = 13873,
+  `achievement_id` = 5228,
+  `type` = 11,
+  `req_asset_id` = 35,
+  `req_asset_count` = 75,
+  `desc_enus` = 'Complete 75 quests in Stranglethorn Vale',
+  `desc_flags` = 16712190,
+  `flags` = 3,
+  `ui_order` = 2;
+
+INSERT INTO `achievement_criteria` SET
+  `id` = 13874,
+  `achievement_id` = 5233,
+  `type` = 11,
+  `req_asset_id` = 153,
+  `req_asset_count` = 63,
+  `desc_enus` = 'Complete 63 quests in Tirisfal Glades (including Undercity and Deathknell)',
+  `desc_flags` = 16712190,
+  `flags` = 3,
+  `ui_order` = 2;
+
+INSERT INTO `achievement_criteria` SET
+  `id` = 13875,
+  `achievement_id` = 5233,
+  `type` = 11,
+  `req_asset_id` = 154,
+  `req_asset_count` = 63,
+  `desc_enus` = 'Complete 63 quests in Tirisfal Glades (including Undercity and Deathknell)',
+  `desc_flags` = 16712190,
+  `flags` = 3,
+  `ui_order` = 3;
+
+INSERT INTO `achievement_criteria` SET
+  `id` = 13876,
+  `achievement_id` = 5233,
+  `type` = 11,
+  `req_asset_id` = 1497,
+  `req_asset_count` = 63,
+  `desc_enus` = 'Complete 63 quests in Tirisfal Glades (including Undercity and Deathknell)',
+  `desc_flags` = 16712190,
+  `flags` = 3,
+  `ui_order` = 4;
+
+INSERT INTO `achievement_criteria` SET
+  `id` = 13877,
+  `achievement_id` = 5233,
+  `type` = 11,
+  `req_asset_id` = 6454,
+  `req_asset_count` = 63,
+  `desc_enus` = 'Complete 63 quests in Tirisfal Glades (including Undercity and Deathknell)',
+  `desc_flags` = 16712190,
+  `flags` = 3,
+  `ui_order` = 5;
+
+INSERT INTO `achievement_criteria` SET
+  `id` = 13878,
+  `achievement_id` = 5240,
+  `type` = 11,
+  `req_asset_id` = 4706,
+  `req_asset_count` = 72,
+  `desc_enus` = 'Complete 72 quests in Gilneas (including Gilneas City)',
+  `desc_flags` = 16712190,
+  `flags` = 3,
+  `ui_order` = 2;
+
+INSERT INTO `achievement_criteria` SET
+  `id` = 13879,
+  `achievement_id` = 5240,
+  `type` = 11,
+  `req_asset_id` = 4755,
+  `req_asset_count` = 72,
+  `desc_enus` = 'Complete 72 quests in Gilneas (including Gilneas City)',
+  `desc_flags` = 16712190,
+  `flags` = 3,
+  `ui_order` = 3;
+
+INSERT INTO `achievement_criteria` SET
+  `id` = 13880,
+  `achievement_id` = 5247,
+  `type` = 11,
+  `req_asset_id` = 3526,
+  `req_asset_count` = 63,
+  `desc_enus` = 'Complete 63 quests in Azuremyst Isle (including The Exodar and Ammen Vale)',
+  `desc_flags` = 16712190,
+  `flags` = 3,
+  `ui_order` = 2;
+
+INSERT INTO `achievement_criteria` SET
+  `id` = 13881,
+  `achievement_id` = 5247,
+  `type` = 11,
+  `req_asset_id` = 3557,
+  `req_asset_count` = 63,
+  `desc_enus` = 'Complete 63 quests in Azuremyst Isle (including The Exodar and Ammen Vale)',
+  `desc_flags` = 16712190,
+  `flags` = 3,
+  `ui_order` = 3;
+
+INSERT INTO `achievement_criteria` SET
+  `id` = 13882,
+  `achievement_id` = 5247,
+  `type` = 11,
+  `req_asset_id` = 6456,
+  `req_asset_count` = 63,
+  `desc_enus` = 'Complete 63 quests in Azuremyst Isle (including The Exodar and Ammen Vale)',
+  `desc_flags` = 16712190,
+  `flags` = 3,
+  `ui_order` = 4;
+
+INSERT INTO `achievement_criteria` SET
+  `id` = 13883,
+  `achievement_id` = 5253,
+  `type` = 11,
+  `req_asset_id` = 363,
+  `req_asset_count` = 79,
+  `desc_enus` = 'Complete 79 quests in Durotar (including Orgrimmar and Valley of Trials)',
+  `desc_flags` = 16712190,
+  `flags` = 3,
+  `ui_order` = 2;
+
+INSERT INTO `achievement_criteria` SET
+  `id` = 13884,
+  `achievement_id` = 5253,
+  `type` = 11,
+  `req_asset_id` = 393,
+  `req_asset_count` = 79,
+  `desc_enus` = 'Complete 79 quests in Durotar (including Orgrimmar and Valley of Trials)',
+  `desc_flags` = 16712190,
+  `flags` = 3,
+  `ui_order` = 3;
+
+INSERT INTO `achievement_criteria` SET
+  `id` = 13885,
+  `achievement_id` = 5253,
+  `type` = 11,
+  `req_asset_id` = 1637,
+  `req_asset_count` = 79,
+  `desc_enus` = 'Complete 79 quests in Durotar (including Orgrimmar and Valley of Trials)',
+  `desc_flags` = 16712190,
+  `flags` = 3,
+  `ui_order` = 4;
+
+INSERT INTO `achievement_criteria` SET
+  `id` = 13886,
+  `achievement_id` = 5253,
+  `type` = 11,
+  `req_asset_id` = 6451,
+  `req_asset_count` = 79,
+  `desc_enus` = 'Complete 79 quests in Durotar (including Orgrimmar and Valley of Trials)',
+  `desc_flags` = 16712190,
+  `flags` = 3,
+  `ui_order` = 5;
+
+INSERT INTO `achievement_criteria` SET
+  `id` = 13887,
+  `achievement_id` = 5254,
+  `type` = 11,
+  `req_asset_id` = 2079,
+  `req_asset_count` = 59,
+  `desc_enus` = 'Complete 59 quests in Dustwallow Marsh',
+  `desc_flags` = 16712190,
+  `flags` = 3,
+  `ui_order` = 2;
+
+INSERT INTO `achievement_criteria` SET
+  `id` = 13888,
+  `achievement_id` = 5255,
+  `type` = 11,
+  `req_asset_id` = 2079,
+  `req_asset_count` = 68,
+  `desc_enus` = 'Complete 68 quests in Dustwallow Marsh',
+  `desc_flags` = 16712190,
+  `flags` = 3,
+  `ui_order` = 2;
+
+INSERT INTO `achievement_criteria` SET
+  `id` = 13889,
+  `achievement_id` = 5256,
+  `type` = 11,
+  `req_asset_id` = 1769,
+  `req_asset_count` = 29,
+  `desc_enus` = 'Complete 29 quests in Felwood',
+  `desc_flags` = 16712190,
+  `flags` = 3,
+  `ui_order` = 2;
+
+INSERT INTO `achievement_criteria` SET
+  `id` = 13890,
+  `achievement_id` = 5257,
+  `type` = 11,
+  `req_asset_id` = 1769,
+  `req_asset_count` = 29,
+  `desc_enus` = 'Complete 29 quests in Felwood',
+  `desc_flags` = 16712190,
+  `flags` = 3,
+  `ui_order` = 2;
+
+INSERT INTO `achievement_criteria` SET
+  `id` = 13891,
+  `achievement_id` = 5258,
+  `type` = 11,
+  `req_asset_id` = 1116,
+  `req_asset_count` = 30,
+  `desc_enus` = 'Complete 30 quests in Feralas',
+  `desc_flags` = 16712190,
+  `flags` = 3,
+  `ui_order` = 2;
+
+INSERT INTO `achievement_criteria` SET
+  `id` = 13892,
+  `achievement_id` = 5259,
+  `type` = 11,
+  `req_asset_id` = 1116,
+  `req_asset_count` = 39,
+  `desc_enus` = 'Complete 39 quests in Feralas',
+  `desc_flags` = 16712190,
+  `flags` = 3,
+  `ui_order` = 2;
+
+INSERT INTO `achievement_criteria` SET
+  `id` = 13893,
+  `achievement_id` = 5261,
+  `type` = 11,
+  `req_asset_id` = 220,
+  `req_asset_count` = 59,
+  `desc_enus` = 'Complete 59 quests in Mulgore (including Thunder Bluff)',
+  `desc_flags` = 16712190,
+  `flags` = 3,
+  `ui_order` = 2;
+
+INSERT INTO `achievement_criteria` SET
+  `id` = 13894,
+  `achievement_id` = 5261,
+  `type` = 11,
+  `req_asset_id` = 221,
+  `req_asset_count` = 59,
+  `desc_enus` = 'Complete 59 quests in Mulgore (including Thunder Bluff)',
+  `desc_flags` = 16712190,
+  `flags` = 3,
+  `ui_order` = 3;
+
+INSERT INTO `achievement_criteria` SET
+  `id` = 13895,
+  `achievement_id` = 5261,
+  `type` = 11,
+  `req_asset_id` = 1638,
+  `req_asset_count` = 59,
+  `desc_enus` = 'Complete 59 quests in Mulgore (including Thunder Bluff)',
+  `desc_flags` = 16712190,
+  `flags` = 3,
+  `ui_order` = 4;
+
+INSERT INTO `achievement_criteria` SET
+  `id` = 13896,
+  `achievement_id` = 5267,
+  `type` = 11,
+  `req_asset_id` = 1939,
+  `req_asset_count` = 66,
+  `desc_enus` = 'Complete 66 quests in Tanaris',
+  `desc_flags` = 16712190,
+  `flags` = 3,
+  `ui_order` = 2;
+
+INSERT INTO `achievement_criteria` SET
+  `id` = 13897,
+  `achievement_id` = 5267,
+  `type` = 11,
+  `req_asset_id` = 2300,
+  `req_asset_count` = 66,
+  `desc_enus` = 'Complete 66 quests in Tanaris',
+  `desc_flags` = 16712190,
+  `flags` = 3,
+  `ui_order` = 3;
+
+INSERT INTO `achievement_criteria` SET
+  `id` = 13898,
+  `achievement_id` = 5268,
+  `type` = 11,
+  `req_asset_id` = 1939,
+  `req_asset_count` = 63,
+  `desc_enus` = 'Complete 63 quests in Tanaris',
+  `desc_flags` = 16712190,
+  `flags` = 3,
+  `ui_order` = 2;
+
+INSERT INTO `achievement_criteria` SET
+  `id` = 13899,
+  `achievement_id` = 5268,
+  `type` = 11,
+  `req_asset_id` = 2300,
+  `req_asset_count` = 63,
+  `desc_enus` = 'Complete 63 quests in Tanaris',
+  `desc_flags` = 16712190,
+  `flags` = 3,
+  `ui_order` = 3;
+
+INSERT INTO `achievement_criteria` SET
+  `id` = 13900,
+  `achievement_id` = 5269,
+  `type` = 11,
+  `req_asset_id` = 188,
+  `req_asset_count` = 62,
+  `desc_enus` = 'Complete 62 quests in Teldrassil (including Darnassus and Shadowglen)',
+  `desc_flags` = 16712190,
+  `flags` = 3,
+  `ui_order` = 2;
+
+INSERT INTO `achievement_criteria` SET
+  `id` = 13901,
+  `achievement_id` = 5269,
+  `type` = 11,
+  `req_asset_id` = 702,
+  `req_asset_count` = 62,
+  `desc_enus` = 'Complete 62 quests in Teldrassil (including Darnassus and Shadowglen)',
+  `desc_flags` = 16712190,
+  `flags` = 3,
+  `ui_order` = 3;
+
+INSERT INTO `achievement_criteria` SET
+  `id` = 13902,
+  `achievement_id` = 5269,
+  `type` = 11,
+  `req_asset_id` = 1657,
+  `req_asset_count` = 62,
+  `desc_enus` = 'Complete 62 quests in Teldrassil (including Darnassus and Shadowglen)',
+  `desc_flags` = 16712190,
+  `flags` = 3,
+  `ui_order` = 4;
+
+INSERT INTO `achievement_criteria` SET
+  `id` = 13903,
+  `achievement_id` = 5269,
+  `type` = 11,
+  `req_asset_id` = 6450,
+  `req_asset_count` = 62,
+  `desc_enus` = 'Complete 62 quests in Teldrassil (including Darnassus and Shadowglen)',
+  `desc_flags` = 16712190,
+  `flags` = 3,
+  `ui_order` = 5;
