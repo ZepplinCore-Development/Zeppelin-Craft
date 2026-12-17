@@ -1,0 +1,181 @@
+From d65edcea31bec9919f1bd9559f58cf786953bbf0 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Thu, 17 Dec 2026 11:01:02 +0000
+Subject: [PATCH] perf: soft sun shadow cascades culled to the view and skip
+ inner casters under every-frame bands (ACI-475)
+
+- hdShadowViewCull (default 1): with the Vulkan soft sun shadows (FullCasters) a band drawn
+  every frame takes only casters whose shadow can reach the view: the clip frustum's
+  light-space footprint padded by 25% / 12 yd, full depth; scissor and texel window stay whole.
+- hdShadowInnerSkip (default 1): an outer every-frame band skips casters wholly inside the band
+  before it shrunk to .85 (the shader's blend start) less 4 yd, instead of redrawing them all.
+- F-219 iGPU 1080p MSAA 4x, World Shadows High, range 2: CPU shadows 5.6-6.0 -> 3.5-4.5 ms
+  (Goldshire), 7.3 -> 4.2-5.5 ms (Stormwind); GPU world pass -6 ms. Shot pairs at 4 headings in
+  2 scenes match within the noise control.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJSEfLzN1Sjrza4Ysq6
+---
+ WoW/Source/WorldClient/HD/HdTime.cpp   |  6 +++
+ WoW/Source/WorldClient/HD/HdTime.h     |  2 +
+ WoW/Source/WorldClient/ShadowQuery.cpp | 65 +++++++++++++++++++++++++-
+ 3 files changed, 71 insertions(+), 2 deletions(-)
+
+diff --git a/WoW/Source/WorldClient/HD/HdTime.cpp b/WoW/Source/WorldClient/HD/HdTime.cpp
+index 27dc6a87..47dca656 100644
+--- a/WoW/Source/WorldClient/HD/HdTime.cpp
++++ b/WoW/Source/WorldClient/HD/HdTime.cpp
+@@ -17,6 +17,8 @@ namespace {
+     CVar* s_hdShadowSunCacheFix = nullptr;
+     CVar* s_hdShadowTexelSnap = nullptr;
+     CVar* s_hdShadowNearLive = nullptr; // Zeppelin ACI-475
++    CVar* s_hdShadowViewCull = nullptr; // Zeppelin ACI-475
++    CVar* s_hdShadowInnerSkip = nullptr; // Zeppelin ACI-475
+     CVar* s_hdShadowCasterFade = nullptr;
+     CVar* s_hdShadowSunRefresh = nullptr;
+     CVar* s_hdShadowSunMin = nullptr;
+@@ -45,6 +47,8 @@ namespace {
+         s_hdShadowSunCacheFix = CVar::Register("hdShadowSunCacheFix", "HD: 1 = each cached sun shadow map keeps the sun direction it was drawn with (no shadow jumps while it rebuilds), 0 = original", 1, "1", nullptr, CATEGORY_GRAPHICS, false, nullptr, false);
+         s_hdShadowTexelSnap = CVar::Register("hdShadowTexelSnap", "HD: 1 = shadow map centres stay on the texel grid (shadows no longer swim when you move), 0 = original", 1, "1", nullptr, CATEGORY_GRAPHICS, false, nullptr, false);
+         s_hdShadowNearLive = CVar::Register("hdShadowNearLive", "HD: 1 = with the world shadows drawn in tiles, the near shadow map (40 yards) is still redrawn every frame, so turning windmills, flags and birds cast one shadow that moves with them (no frozen copy), 0 = original", 1, "1", nullptr, CATEGORY_GRAPHICS, false, nullptr, false);
++        s_hdShadowViewCull = CVar::Register("hdShadowViewCull", "HD: 1 = with the Vulkan soft sun shadows, a cascade drawn every frame takes only the casters whose shadow can reach the view (a padded footprint, so turning never uncovers a missing one), 0 = every caster in the cascade (A/B)", 1, "1", nullptr, CATEGORY_GRAPHICS, false, nullptr, false);
++        s_hdShadowInnerSkip = CVar::Register("hdShadowInnerSkip", "HD: 1 = with the Vulkan soft sun shadows, a cascade drawn every frame leaves out the casters deep inside the cascade before it (inside its blend zone less 4 yards, where the outer one is never read), 0 = every cascade draws them all again (A/B)", 1, "1", nullptr, CATEGORY_GRAPHICS, false, nullptr, false);
+         s_hdShadowCasterFade = CVar::Register("hdShadowCasterFade", "HD: 1 = bushes and trees stay in the near shadow maps (their shadows no longer blink as you move), 0 = original", 1, "1", nullptr, CATEGORY_GRAPHICS, false, nullptr, false);
+         s_hdShadowSunRefresh = CVar::Register("hdShadowSunRefresh", "HD: rebuild a cached sun shadow map once the sun has turned this many degrees (.01 to 5)", 1, "0.5", nullptr, CATEGORY_GRAPHICS, false, nullptr, false);
+         s_hdShadowSunMin = CVar::Register("hdShadowSunMin", "HD: with hdShadowSun 1, the lowest sun height in degrees above the horizon for the shadow maps (0 = no limit)", 1, "0", nullptr, CATEGORY_GRAPHICS, false, nullptr, false);
+@@ -128,6 +132,8 @@ int32_t HD::ShadowBillboardMode() {
+ 
+ // Zeppelin I-475 (Mado). Read once per CShadowQuery::Update / DayNight update, not per tile or vertex.
+ bool HD::ShadowSunCacheFix() { RegisterCVars(); return s_hdShadowSunCacheFix && s_hdShadowSunCacheFix->m_intValue != 0; }
++bool HD::ShadowInnerSkip() { RegisterCVars(); return !s_hdShadowInnerSkip || s_hdShadowInnerSkip->m_intValue != 0; }
++bool HD::ShadowViewCull() { RegisterCVars(); return !s_hdShadowViewCull || s_hdShadowViewCull->m_intValue != 0; }
+ bool HD::ShadowNearLive() { RegisterCVars(); return !s_hdShadowNearLive || s_hdShadowNearLive->m_intValue != 0; }
+ bool HD::ShadowTexelSnap() { RegisterCVars(); return !s_hdShadowTexelSnap || s_hdShadowTexelSnap->m_intValue != 0; }
+ bool HD::ShadowCasterFade() { RegisterCVars(); return !s_hdShadowCasterFade || s_hdShadowCasterFade->m_intValue != 0; }
+diff --git a/WoW/Source/WorldClient/HD/HdTime.h b/WoW/Source/WorldClient/HD/HdTime.h
+index a8d80289..4c829486 100644
+--- a/WoW/Source/WorldClient/HD/HdTime.h
++++ b/WoW/Source/WorldClient/HD/HdTime.h
+@@ -35,6 +35,8 @@ namespace HD {
+ 
+     // Zeppelin I-475: Mado's 2026-11-03 shadow fixes (see CShadowCache::ConfigureSunCache / ConfigureTexelSnap)
+     bool ShadowSunCacheFix();        // hdShadowSunCacheFix: cached maps keep the sun direction they were drawn with
++    bool ShadowInnerSkip();          // hdShadowInnerSkip (ACI-475): outer cascades skip casters deep inside the inner one
++    bool ShadowViewCull();           // hdShadowViewCull (ACI-475): every-frame cascades culled to a padded view footprint
+     bool ShadowNearLive();           // hdShadowNearLive (ACI-475): the near cascade redrawn every frame while the others use tiles
+     bool ShadowTexelSnap();          // hdShadowTexelSnap: band centres on the shadow map texel grid
+     bool ShadowCasterFade();         // hdShadowCasterFade: near bands keep casters past the fade distance (Vulkan)
+diff --git a/WoW/Source/WorldClient/ShadowQuery.cpp b/WoW/Source/WorldClient/ShadowQuery.cpp
+index c717170a..2ef0402d 100644
+--- a/WoW/Source/WorldClient/ShadowQuery.cpp
++++ b/WoW/Source/WorldClient/ShadowQuery.cpp
+@@ -205,6 +205,12 @@ void CShadowQuery::MatrixCallback(C3Vector& center, float radius, C44Matrix& mat
+     matrix.d2 = depth.d2 - (bias + scale * 0.2f);
+ }
+ 
++#ifdef WOWDECOMP_VULKAN
++// Zeppelin ACI-475 (hdShadowInnerSkip): each band's inner keep-out box in the cull form, from FrustumCallback.
++static CFrustum s_innerSkip[3];
++static bool s_innerSkipValid[3] = {};
++#endif
++
+ // VERIFY: de87a831 manual
+ // OFFSET: 0x007BAFD0
+ void CShadowQuery::FrustumCallback(CFrustum& frustum, C44Matrix& matrix, const C3Vector& direction, CShadowCacheQueryData& data, int32_t band, const C3Vector& sun) {
+@@ -230,6 +236,30 @@ void CShadowQuery::FrustumCallback(CFrustum& frustum, C44Matrix& matrix, const C
+     frustum.InvertPlanes();
+     frustum.SwapCorners();
+ 
++#ifdef WOWDECOMP_VULKAN
++    // Zeppelin ACI-475 (hdShadowInnerSkip): this band's box shrunk to where the next band out is never read: the sun
++    // shader (HdSunCommon environment) blends a band out from .85 of its half size, and a PCSS kernel reaches ~1.5 yd,
++    // so a caster wholly inside .85 less 4 yd shadows only pixels that take this band. Built in the cull form
++    // (CalcPlanesFromCorners + SwapCorners = the band frustum's planes inverted, as GatherBands' m_cullFrustums).
++    // Only for a whole band around its centre (a tile is not symmetric and is never culled this way).
++    s_innerSkipValid[band] = false;
++    if (band >= 0 && band < 3) {
++        const float half = 0.5f * (bounds[1] - bounds[0]);
++        if (half > 8.0f && std::fabs(bounds[0] + bounds[1]) < 0.01f * half && std::fabs(bounds[2] + bounds[3]) < 0.01f * half) {
++            const float scale = 0.85f - 4.0f / half;
++            if (scale > 0.1f) {
++                C44Matrix inner;
++                C3Vector innerCorners[8];
++                GxuXformCreateOrtho(bounds[0] * scale, bounds[1] * scale, bounds[2] * scale, bounds[3] * scale, 1.0f, 4000.0f, inner);
++                GxuXformCalcFrustumCorners(view, inner, innerCorners);
++                s_innerSkip[band].CalcPlanesFromCorners(innerCorners);
++                s_innerSkip[band].SwapCorners();
++                s_innerSkipValid[band] = true;
++            }
++        }
++    }
++#endif
++
+     float* rect = data.m_cullRects[band];
+     rect[0] = -1.0f;
+     rect[1] = -1.0f;
+@@ -246,7 +276,12 @@ void CShadowQuery::FrustumCallback(CFrustum& frustum, C44Matrix& matrix, const C
+ #ifdef WOWDECOMP_VULKAN
+     // HD: full band with the Vulkan shadows: the camera's view no longer narrows which casters a band takes (the
+     // narrowed band changed with every camera move and the shadows on screen flickered with it)
+-    if (HD::VulkanShadows::FullCasters()) {
++    // Zeppelin ACI-475 (hdShadowViewCull): a band drawn this frame (never a kept tile, returned above) may still drop the
++    // casters whose shadow cannot reach the view: the footprint is padded on every side and the map's scissor and
++    // texel window stay whole, so a turning camera or a PCSS kernel at the screen edge never meets a missing caster.
++    // With World Shadows High at range 2 every caster in a 2560-yard square was drawn each frame (ACI-475 perf).
++    const bool fullCasters = HD::VulkanShadows::FullCasters();
++    if (fullCasters && !HD::ShadowViewCull()) {
+         return;
+     }
+ #endif
+@@ -254,6 +289,18 @@ void CShadowQuery::FrustumCallback(CFrustum& frustum, C44Matrix& matrix, const C
+     CFrustum clip = CWorldScene::s_clipFrustum;
+     clip.Transform(view * matrix);
+     CAaBox box = CAaBox::Bounding(clip.corners, 8);
++#ifdef WOWDECOMP_VULKAN
++    if (fullCasters) {
++        // Pad by a quarter of the footprint (a fast turn between the clip frustum's update and this frame) and at
++        // least 12 yards (PCSS blocker search, the band blend, TAA jitter); full depth along the light.
++        const float halfX = 0.5f * (bounds[1] - bounds[0]), halfY = 0.5f * (bounds[3] - bounds[2]);
++        const float padX = std::max(0.25f * (box.t.x - box.b.x), halfX > 0.0f ? 12.0f / halfX : 2.0f);
++        const float padY = std::max(0.25f * (box.t.y - box.b.y), halfY > 0.0f ? 12.0f / halfY : 2.0f);
++        box.b.x -= padX; box.t.x += padX;
++        box.b.y -= padY; box.t.y += padY;
++        box.b.z = -1.0f; box.t.z = 1.0f;
++    }
++#endif
+     box.b = C3Vector::Max(box.b, C3Vector(-1.0f, -1.0f, -1.0f));
+     box.b = C3Vector::Min(box.b, C3Vector(1.0f, 1.0f, 1.0f));
+     box.t = C3Vector::Max(box.t, C3Vector(-1.0f, -1.0f, -1.0f));
+@@ -266,6 +313,11 @@ void CShadowQuery::FrustumCallback(CFrustum& frustum, C44Matrix& matrix, const C
+         cull.CalcPlanesFromCorners(corners);
+         cull.InvertPlanes();
+         cull.SwapCorners();
++#ifdef WOWDECOMP_VULKAN
++        if (fullCasters) {
++            return; // Zeppelin ACI-475: casters culled; the scissor / cull rect stays the whole map
++        }
++#endif
+         rect[1] = box.b.x;
+         rect[3] = box.t.x;
+         rect[0] = -box.t.y;
+@@ -308,7 +360,16 @@ int32_t CShadowQuery::QueryCallback(CShadowCacheQueryData& data, uint32_t frame)
+ #ifdef WOWDECOMP_VULKAN
+     if (HD::VulkanShadows::FullCasters()) {
+         data.m_useFrustum = 0;
+-        for (int i=0; i<3; ++i) data.m_useCullFrustum[i] = 0;
++        // Zeppelin ACI-475 (hdShadowInnerSkip): where the band before is drawn this frame too (every-frame bands), skip
++        // only the casters deep inside it (s_innerSkip) instead of none: each near caster was drawn into all three maps.
++        const bool innerSkip = HD::ShadowInnerSkip() && CShadowCache::BandsEveryFrame();
++        for (int i=0; i<3; ++i) {
++            if (innerSkip && i >= 1 && data.m_useCullFrustum[i] && data.m_active[i - 1] && s_innerSkipValid[i - 1]) {
++                data.m_cullFrustums[i] = s_innerSkip[i - 1];
++            } else {
++                data.m_useCullFrustum[i] = 0;
++            }
++        }
+     }
+ #endif
+     CShadowQuery::AllocBuffers();
+-- 
+2.34.1
+
