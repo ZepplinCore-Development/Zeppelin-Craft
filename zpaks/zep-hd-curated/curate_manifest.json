@@ -56938,8 +56938,8 @@
 "52a39d6250c725b38b8925fc96cb0a94f4d84e08"
 ],
 "CREATURE/CHIMERA/CHIMERA.M2":[
-"projectreforged-wotlk-1.5.5",
-"555c5265471f496e177c25fedca47f4360f8b080"
+"projectreforged-wotlk-1.5.5+fixed",
+"46ec1bb676d053e6a4fcd8653925969c82aab9d4"
 ],
 "CREATURE/CHIMERA/CHIMERA00.SKIN":[
 "projectreforged-wotlk-1.5.5",
@@ -57538,8 +57538,8 @@
 "f3fdc4e466c0baa04ac4bcb5c786b260884a886b"
 ],
 "CREATURE/COCKROACH2/COCKROACH2.M2":[
-"retail-retroport",
-"dce9ba7d74047519bd04e1c56f87ecc535bae58b"
+"retail-retroport+fixed",
+"16481d50a60d23a086fd9eb73b3dd18a7e65de42"
 ],
 "CREATURE/COCKROACH2/COCKROACH200.SKIN":[
 "retail-retroport",
@@ -57906,8 +57906,8 @@
 "f111adb37b3a83baaf07d96584dc50310307d85f"
 ],
 "CREATURE/CRAB/CRAB.M2":[
-"patch-hd-creatures-mounts",
-"5bc5072ec9433cf3abbd37dfca39c203e4ec76ae"
+"patch-hd-creatures-mounts+fixed",
+"d44484a7b5fadad5bc6549ef3b40b9679cf5e65d"
 ],
 "CREATURE/CRAB/CRAB00.SKIN":[
 "patch-hd-creatures-mounts",
@@ -81010,8 +81010,8 @@
 "cfa1172a4db576a61da26f6e5f245c2006837a6a"
 ],
 "CREATURE/LARVA/LARVA.M2":[
-"patch-hd-creatures-mounts",
-"1398d148b4f3687b46c78c25627b5a8950d1d325"
+"patch-hd-creatures-mounts+fixed",
+"98f1c048f89daa5207d0064b9db22ba0e2e2e033"
 ],
 "CREATURE/LARVA/LARVA00.SKIN":[
 "patch-hd-creatures-mounts",
@@ -85550,8 +85550,8 @@
 "c7866c2de5b42c67600a13f70a41a86014ae66ca"
 ],
 "CREATURE/MINESPIDER/MINESPIDER.M2":[
-"patch-hd-creatures-mounts",
-"b807e22b0336e5a738e21428e7cd527cf24597f3"
+"patch-hd-creatures-mounts+fixed",
+"cee6fbcd024b423def367f2c69e6213731130286"
 ],
 "CREATURE/MINESPIDER/MINESPIDER00.SKIN":[
 "patch-hd-creatures-mounts",
@@ -85790,8 +85790,8 @@
 "6623f1bb165a2a8011677bdd40cacee03670d745"
 ],
 "CREATURE/MOTHUNDERLIGHT/MOTHUNDERLIGHT.M2":[
-"retail-retroport",
-"1d44ed2765e2505744008db45be8ac08ffcfa333"
+"retail-retroport+fixed",
+"f4bbf8e3483e217b723a43a13f7f667d0a0e2f4c"
 ],
 "CREATURE/MOTHUNDERLIGHT/MOTHUNDERLIGHT00.SKIN":[
 "retail-retroport",
@@ -96030,8 +96030,8 @@
 "0d7cdd51e5e1d646d96c72d6f6966847ba5dcfd5"
 ],
 "CREATURE/SCORPION/SCORPION.M2":[
-"patch-hd-creatures-mounts",
-"87c30e26cb0a4cf7d8ed2e4c4ac49fb7194ddaa0"
+"patch-hd-creatures-mounts+fixed",
+"995c5c706e1d8b05cb39a69f3ba7c05cdb53e4bf"
 ],
 "CREATURE/SCORPION/SCORPION00.SKIN":[
 "patch-hd-creatures-mounts",
@@ -99254,8 +99254,8 @@
 "ce696f4424daf5074bee3246df65ce64179b1d1e"
 ],
 "CREATURE/TARANTULA/TARANTULA.M2":[
-"patch-hd-creatures-mounts",
-"37a4cd3e47d5e46cc889f413727cad219e0c60be"
+"patch-hd-creatures-mounts+fixed",
+"64bc758a2a67c10747f77d929b9f874e3f691f5a"
 ],
 "CREATURE/TARANTULA/TARANTULA00.SKIN":[
 "patch-hd-creatures-mounts",
@@ -105327,7 +105327,7 @@
 ],
 "CREATURE/VOIDWALKER/VOIDWALKER.M2":[
 "patch-hd-creatures-mounts + patch-hd-everything+fixed",
-"6d71dedfe493570a18faa8a17a132c3d1bd5f905"
+"ce023caec24e40fde9af7b20853381f45e9f2d30"
 ],
 "CREATURE/VOIDWALKER/VOIDWALKER00.SKIN":[
 "patch-hd-creatures-mounts",
