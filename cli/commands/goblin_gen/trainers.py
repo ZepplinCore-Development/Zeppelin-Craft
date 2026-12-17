@@ -15,6 +15,8 @@ NAME = "trainers"
 TABLES = ["trainer", "creature_default_trainer", "trainer_spell"]
 TIER = "base"
 
+import os
+
 
 def emit(ctx):
     sfx = ctx.sfx
@@ -28,6 +30,17 @@ def emit(ctx):
     stock = {int(e): int(tid)
              for tid, entries in ctx.fixture("trainer_stock_profiles")["profiles"].items()
              for e in entries}
+
+    # ACI-560 (Duskhaven secondary trainers, same tier as ACI-552 Jack): optional per-port tier cap for
+    # gen-built profession profiles. fixtures/trainer_skill_caps.json:
+    #   {"caps": [{"creatures": [..], "max_skill": 150, "drop_spells": [..]}]}
+    # keeps spells with ReqSkillRank <= max_skill and drops the listed spells (the
+    # next rank's "learn" spell, e.g. Expert Cooking 3413 at ReqSkillRank 125).
+    caps = {}
+    if os.path.exists(os.path.join(ctx.profile.fixtures_dir, "trainer_skill_caps.json")):
+        for c in ctx.fixture("trainer_skill_caps")["caps"]:
+            for e in c["creatures"]:
+                caps[int(e)] = (int(c["max_skill"]), {int(s) for s in c.get("drop_spells", [])})
 
     def spells_for(entry, seen):
         if entry in seen:
@@ -43,7 +56,7 @@ def emit(ctx):
                             int(r["reqskillvalue"] or 0), int(r["reqlevel"] or 0)))
         return out
 
-    trainer_rows, cdt_rows, ts_rows, skipped = [], [], [], 0
+    trainer_rows, cdt_rows, ts_rows, skipped, capped = [], [], [], 0, 0
     tid = base
     for e in trainers:
         tid += 1   # slot stays reserved even when stock-mapped, so gen'd ids are stable
@@ -58,6 +71,9 @@ def emit(ctx):
                 skipped += 1
                 continue
             if sp in added:
+                continue
+            if e in caps and (rskv > caps[e][0] or sp in caps[e][1]):
+                capped += 1
                 continue
             added.add(sp)
             ts_rows.append((tid, sp, cost, rsk, rskv, rlv))
@@ -82,4 +98,4 @@ def emit(ctx):
             "ReqLevel": rlv, "VerifiedBuild": 0,
         })
     return (f"trainers={len(trainer_rows)} stock_mapped={len(cdt_rows) - len(trainer_rows)} "
-            f"trainer_spell={len(ts_rows)} skipped={skipped}")
+            f"trainer_spell={len(ts_rows)} skipped={skipped} capped={capped}")

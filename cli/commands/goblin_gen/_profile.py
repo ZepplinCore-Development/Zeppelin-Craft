@@ -132,6 +132,11 @@ class PortProfile:
     # 28517). Off for goblin: its one case (25266 -> 25267) is zeroed by zz_[I-367] and its
     # output must not change.
     drop_dangling_next_quest: bool = False
+    # ACI-560: town utility objects (mailbox, forge/anvil/cooking-fire spell focus 1/3/4) spawn at
+    # phaseMask 65535, like the gathering nodes (Duskhaven forge/anvil/cookpot were donor
+    # phase 1 and invisible for most of the 4714 chain). Off for goblin: its Lost Isles camp
+    # bonfires are phase-staged scene props and its output must not change.
+    utility_go_all_phases: bool = False
     # Port spell focus requirements (ACI-499, 24679 Patriarch's Blessing): Cata keeps
     # RequiresSpellFocus in SpellCastingRequirements.dbc, which the spell porter never read,
     # and gameobjects zeroed a type-8 GO's Data0 whenever our SpellFocusObject.dbc lacked the
@@ -276,6 +281,7 @@ GILNEAS = PortProfile(
     rebake_extras=True,
     gen_trainer_tradeskill=True,
     drop_dangling_next_quest=True,
+    utility_go_all_phases=True,
 )
 
 # Order = precedence. An earlier port owns rows it shares with a later one (a Cata

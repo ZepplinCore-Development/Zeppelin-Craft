@@ -290,6 +290,22 @@ def _esc(v):
     return str(v)
 
 
+# ACI-560 Duskhaven forge/anvil/cookpot: town utility objects are seen in EVERY phase, like
+# the gathering nodes (I-557). The donor spawns profession spell-focus objects and
+# mailboxes at phaseMask 1, and PhaseMgr OVERWRITEs the Duskhaven player's mask per
+# quest stage (2/4/8/1024/2048), so a phase-1 forge was invisible for most of the
+# 4714 chain. User decision 2026-12-17: utility GOs go in all phases (65535), no
+# per-town phase matching. Quest spell-focus objects (Moonkin Stone, Summoning
+# Circle, focus ids other than 1/3/4) keep the donor mask. Profile flag
+# utility_go_all_phases (gilneas on, goblin off: its camp bonfires are phase-staged props).
+UTILITY_FOCUS = {1, 3, 4}            # SpellFocusObject 1 Anvil, 3 Forge, 4 Cooking Fire
+
+
+def _is_utility_go(t):
+    ty = _gi(t, "type")
+    return ty == 19 or (ty == 8 and _gi(t, "data0") in UTILITY_FOCUS)
+
+
 def _gi(r, k, d=0):
     try:
         return int(float(r[k])) if r[k] not in (None, "") else d
@@ -610,6 +626,7 @@ def emit(ctx):
 
     scope_set = set(scope["ents"]) | set(STOCK_GO)
     spawns = [s for s in spawns if int(s["id"]) in gt and int(s["id"]) in scope_set]
+    all_phase_utility = getattr(P, "utility_go_all_phases", False)
     ctx.col.delete("gameobject", "Comment LIKE '%s%%'" % gen_tag)
     g = guid_base
     for s in spawns:
@@ -621,7 +638,7 @@ def emit(ctx):
         # Copper Veins at phaseMask 1 (its herbs at 65535), and the Duskhaven player is
         # in phase 2/4/8/1024/2048 for the whole 4714 chain (phase_definitions OVERWRITE),
         # so all 43 veins were invisible there. Goblin donor nodes are already 65535.
-        if int(s["id"]) in STOCK_GO:
+        if int(s["id"]) in STOCK_GO or (all_phase_utility and _is_utility_go(gt[int(s["id"])])):
             pmask = 65535
         rot = _rotation(s)                    # I-359
         ctx.col.add("gameobject", {

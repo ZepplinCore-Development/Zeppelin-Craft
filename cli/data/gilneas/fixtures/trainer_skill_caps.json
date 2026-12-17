@@ -1,0 +1,6 @@
+{
+ "_note": "ACI-560: Duskhaven secondary-skill trainers (Cooking Fielding Chesterhill 50567, Fishing Whilsey Bottomtooth 50570, First Aid Amelia Atherton 50574) teach the basics only, like Jack 50247 (ACI-552): Apprentice + Journeyman rank and recipes to skill 150, no Expert/Artisan rank. drop_spells = the Expert 'learn' spells (ReqSkillRank 125): Cooking 3413, Fishing 7732, First Aid 7924. Read by cli/commands/goblin_gen/trainers.py.",
+ "caps": [
+  {"creatures": [50567, 50570, 50574], "max_skill": 150, "drop_spells": [3413, 7732, 7924]}
+ ]
+}
