@@ -28,6 +28,7 @@ Output is split per owning zpak so the I-244 apply-cascade keeps the flags
 live when a zpak regenerates its item INSERTs:
   - stock entries           -> zpaks/zep-items/sql/zz_[F-081]_purge_whites.sql
   - goblin zone (84300-799) -> zpaks/zep-goblin-start/sql/zz_[I-243]_purge_whites.sql
+  - gilneas zone (85100-499) -> zpaks/zep-gilneas-start/sql/zz_[I-499]_purge_whites.sql
 Entries in an unmapped custom range are skipped with a warning — add the
 range to CUSTOM_ZPAK_RANGES (and reserve it in Item Reservations.csv).
 
@@ -57,11 +58,13 @@ STOCK_MAX_ENTRY = 56899  # below the custom reservation blocks
 # the I-244 cascade re-applies it on regen.
 CUSTOM_ZPAK_RANGES = {
     "zep-goblin-start": [(84300, 84799)],
+    "zep-gilneas-start": [(85100, 85499)],
 }
 
 ZPAK_OUTPUT_FILES = {
     "zep-items": "zz_[F-081]_purge_whites.sql",
     "zep-goblin-start": "zz_[I-243]_purge_whites.sql",
+    "zep-gilneas-start": "zz_[I-499]_purge_whites.sql",
 }
 
 # Weapon subclass -> loadout weapon token (inverse of matrix.WEAPON_TOKEN_CONFIG)
