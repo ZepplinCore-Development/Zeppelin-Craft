@@ -1351,6 +1351,39 @@ def client_key(keys):
 
 
 @hostcall
+def mouse(x, y, button=0, move_only=False):
+    """Move the pointer to (x, y) in client-window pixels; click `button` (1 left, 3 right) unless move_only."""
+    w = _xtool('xdotool', 'search', '--name', WINDOW_NAME, check=False).stdout.split()
+    if not w:
+        raise click.ClickException('client window not found - zep client drive first')
+    _xtool('xdotool', 'windowfocus', w[0], check=False)
+    _xtool('xdotool', 'mousemove', '--window', w[0], str(x), str(y))
+    time.sleep(0.5)  # let the client see the hover (mouseover unit, button highlight) before the press
+    if not move_only:
+        _xtool('xdotool', 'mousedown', '--window', w[0], str(button))
+        time.sleep(0.15)
+        _xtool('xdotool', 'mouseup', '--window', w[0], str(button))
+
+
+@client.command('click')
+@click.argument('x', type=int)
+@click.argument('y', type=int)
+@click.option('--right', is_flag=True, help='right-click (interact with an NPC / object)')
+@click.option('--move', 'move_only', is_flag=True, help='only move the pointer (hover), no click')
+def client_click(x, y, right, move_only):
+    """Click in the client window at X Y (window pixels, same as `zep client shot`; 0,0 = top left).
+
+    `--right` = right-click, e.g. interact with an NPC standing at that spot: `zep client click 640 380 --right`.
+    `--move` only hovers, so a probe addon can report UnitName("mouseover") or a tooltip before you commit.
+    Traps: the press is held 0.15 s and the pointer settles 0.5 s first - at the 20 FPS cap a quicker click
+    can land before the client registers the hover and is ignored. Screen-space UI positions under ElvUI
+    differ from stock: read a button's spot from a probe (GetCenter() * GetEffectiveScale()) or a shot.
+    """
+    mouse(x, y, 3 if right else 1, move_only)
+    click.echo('moved' if move_only else f'{"right" if right else "left"}-clicked {x},{y}')
+
+
+@hostcall
 def _burst_frames(line, seconds, fps, crop_frac=None):
     """Type `line` into chat, then grab the client window at `fps` for `seconds`, starting the moment the final
     Return is sent. Returns [(t_ms, base64 PNG)], t measured from that Return. `crop_frac` = (x, y, w, h) as
