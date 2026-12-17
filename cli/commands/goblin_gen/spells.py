@@ -132,6 +132,15 @@ EFFECT_OVERRIDE = {
     # nothing. Same class as 71648 / 72889 — a seat/id effect value poisoned by the +1.
     98707: {"effect_die_sides_1": 0},
 
+    # 69434 "Ride Forsaken Catapult" (spellclick of 36283) and 96114 "Launch [INTERNAL]"
+    # (force-cast by 68659 Launch), quest 14382 "Two By Sea" (ACI-558). Same aura-236
+    # seat drift as 98707: source BasePoints 1 = seat 0, the CAN_CONTROL seat 5887 whose
+    # rider gets the Launch bar and whom 68659's TARGET_UNIT_PASSENGER_0 flings; emitted
+    # as 1/1 it seated the clicker in passenger seat 1 (no control, no bar). 96114: 2 =
+    # seat 1, not 2.
+    69434: {"effect_die_sides_1": 0},
+    96114: {"effect_die_sides_1": 0},
+
     # 71091 "It's A Town-In-A-Box: Town-In-A-Box Plunger - Effect 2" (I-315).
     # Effect 0 is 140 FORCE_CAST -> 68750 "Quest Phase 05", whose only effect is
     # aura 261 SPELL_AURA_PHASE with MiscValue 2048 and DurationIndex 21 (-1,

@@ -271,13 +271,16 @@ GILNEAS = PortProfile(
     # the scene that summons them is still to be built); 38779 King Genn Greymane = the
     # model of transform 86141. Without templates AC drops each reference at boot (ACI-499).
     extra_creatures=frozenset({35167, 35170, 35188, 35230, 35456,
-                               36405, 38507, 38533, 38537, 38779}),
+                               36292, 36405, 38507, 38533, 38537, 38779}),
     poi_wma_remap={545: 539},
     keep_trigger_flag=True,
     equip_stand_ins=True,
     loot_topup=True,
     weapon_model_match=True,
     model_info_gender=True,
+    # 36292 Forsaken Machinist = vehicle accessory of the 14382 Forsaken Catapult 36283
+    # (TDB 4.3.4 vehicle_template_accessory; Neltharion has no accessory table and no
+    # spawn, so scope never saw it; zz_[I-558]_two_by_sea.sql seats it).
     rebake_extras=True,
     gen_trainer_tradeskill=True,
     drop_dangling_next_quest=True,
