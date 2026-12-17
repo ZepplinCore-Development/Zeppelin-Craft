@@ -1,0 +1,41 @@
+From aa473ccc8ab6cd81a62928bb64435bd411394bc2 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Thu, 17 Dec 2026 09:06:28 +0000
+Subject: [PATCH] fix: TAA motion no longer writes past the uniform ring on
+ GPUs with a coarse alignment (ACI-442)
+
+- MotionKey reserved 2 x kRingRange, but WriteSlice advances by the padded slice first; reserve padded256 + kRingRange (bone ring: rounded kBoneRange + kBoneRange)
+- user crash: AV writing 1 row past the 8 MiB ring in MotionWrite
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJTbLLaDwgktew9u69j
+---
+ .../wxl/src/vulkan/pipelines/Motion.cpp              | 12 +++++++++---
+ 1 file changed, 9 insertions(+), 3 deletions(-)
+
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Motion.cpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Motion.cpp
+index 9ea55a8c..f7bf8290 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Motion.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Motion.cpp
+@@ -160,9 +160,15 @@ namespace wxlvk::vk::pipelines::detail
+         if (h->frame == g.frame) return;   // drawn already this frame: its copy is this frame's now
+         if (!Usable(h)) return;
+         // Room for last frame's slice and palette beside this frame's: else this frame without a vector.
+-        const uint32_t slot = dr.frameSlot;
+-        if (s.ringCursor[slot] + 2 * kRingRange > kRingBytes && !SpillRing(slot)) return;
+-        if (h->bones && s.boneCursor[slot] + 2 * kBoneRange > kBoneRingBytes) return;
++        // This frame's slice advances the cursor by its PADDED size (WriteSlice; up to s.padded256, which is above
++        // kRingRange whenever the device's alignment is above 16), and last frame's copy then needs kRingRange more
++        // (its rows, and the bind's offset + range). 2 * kRingRange let the copy run up to padded256 - kRingRange
++        // bytes past the end of the ring: an access violation in MotionWrite when the ring's mapping ended there.
++        // The palette ring the same way, with this frame's palette rounded up to the storage alignment.
++        const uint32_t slot     = dr.frameSlot;
++        const uint32_t boneStep = (kBoneRange + s.boneAlign - 1) / s.boneAlign * s.boneAlign;
++        if (s.ringCursor[slot] + s.padded256 + kRingRange > kRingBytes && !SpillRing(slot)) return;
++        if (h->bones && s.boneCursor[slot] + boneStep + kBoneRange > kBoneRingBytes) return;
+         k.bones = (k.bones & ~kKeyMotionNone) | kKeyMotionVel;
+     }
+ 
+-- 
+2.34.1
+
