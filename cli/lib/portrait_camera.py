@@ -269,6 +269,7 @@ class Pose:
     head_points: int = 0
     note: str = ''
     head_idx: frozenset = frozenset()                # vertex indices of the head (occlusion test)
+    mats: list = field(default_factory=list)         # bone matrices of the pose (4x4 row lists; normals, renders)
 
 
 def _quat_mat(x, y, z, w):
@@ -432,6 +433,7 @@ def stand_pose(data: bytes, anim_loader=None, t: float = 0.0, variation: int = 0
             hpts.append(p)
             hidx.append(i)
     pose = Pose(verts=verts, note='; '.join(note))
+    pose.mats = mats
     if hpts and verts:
         zs_ = [p[2] for p in verts]
         hz = max(zs_) - min(zs_)
@@ -640,8 +642,9 @@ def skin_triangles(skin: bytes) -> List[Tuple[int, int, int]]:
 
 def stand_pose_range(data: bytes, anim_loader=None, samples: int = 6, head_fn=None,
                      head_bones: Optional[List[int]] = None) -> Pose:
-    """Pose at frame 0 of Stand, with the head centre and size taken over the whole loop (`samples` evenly
-    spaced times): portraits play Stand, so a framing must hold while the head bobs and leans."""
+    """Pose at frame 0 of Stand variation 0 (the still portrait's frame), with the head centred on that frame and
+    sized over the whole loop (`samples` evenly spaced times), so an animated portrait (portraitStill 0) still holds
+    the head while it bobs and leans."""
     # every Stand variation: the client picks them at random by frequency (the rat's second Stand sniffs
     # upright, the fire proto-dragon boss swings its head down), so a frame must hold through all of them
     d = _body(data)
@@ -655,6 +658,9 @@ def stand_pose_range(data: bytes, anim_loader=None, samples: int = 6, head_fn=No
             freq[var] = max(0, struct.unpack_from('<h', d, os_ + SEQ_STRIDE * i + 16)[0])
     tot = sum(freq.values())
     vars_ = sorted(v for v, f in freq.items() if tot and f >= 0.25 * tot) or [min(freq) if freq else 0]
+    if 0 in freq and 0 not in vars_:
+        vars_ = [0] + vars_
+    # poses[0] = variation 0 at t=0: the frame a still portrait freezes on (client patch 0170, v67)
     poses = [stand_pose(data, anim_loader, k / samples, v, head_bones) for v in vars_ for k in range(samples)]
     if head_fn:                 # another head finder (front_head), run on every sampled pose
         poses = [head_fn(p) for p in poses]
@@ -664,7 +670,10 @@ def stand_pose_range(data: bytes, anim_loader=None, samples: int = 6, head_fn=No
         return base
     lo = [min(p.head_center[k] - p.head_size / 2 for p in heads) for k in range(3)]
     hi = [max(p.head_center[k] + p.head_size / 2 for p in heads) for k in range(3)]
-    base.head_center = tuple(sum(p.head_center[k] for p in heads) / len(heads) for k in range(3))
+    # centred on the still frame (Stand t=0, what portraitStill 1 - the default - shows); sized over the loop so an
+    # animated portrait (portraitStill 0) keeps the head in frame
+    base.head_center = (base.head_center if base.head_center is not None
+                        else tuple(sum(p.head_center[k] for p in heads) / len(heads) for k in range(3)))
     base.head_size = max(max(b - a for a, b in zip(lo, hi)) * 0.85, max(p.head_size for p in heads))
     base.note = '; '.join(sorted(set(p.note for p in poses if p.note)))
     return base

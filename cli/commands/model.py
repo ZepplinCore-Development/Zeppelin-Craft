@@ -1519,8 +1519,9 @@ def model_portrait_fix(sheet_dir, only, ratio, y_pos, preview_png, out_dir, skip
       fov   no head data, and a close-up: the camera stays put and only its fov is corrected. The HD/retroport converters wrote
             a constant 0.70 for every camera (stock uses 0.95 / 1.14 / 0.785): the stock fov when the camera is
             stock's, else 0.95.
-    The client draws a PlayerModel with tan(fov/2) / 1.45 (portrait_camera.VIEW_K, fitted on F-219 tiles), and
-    the previews use the same projection, so read --preview before --write, then prove it in F-219:
+    The previews are textured offline renders of the frame the client freezes on (Stand t=0, v67; lib/portrait_render,
+    `zep model portrait-render` - checked against the client): read --preview before --write. A whole batch
+    gets one F-219 portrait-sheet confirmation before it ships:
 
     \b
       zep model portrait-fix --sheet .../sheet-tex --preview fix.png --out /tmp/fix
@@ -1543,7 +1544,8 @@ def model_portrait_fix(sheet_dir, only, ratio, y_pos, preview_png, out_dir, skip
       - Camera tracks must be all zero (m2.camera.set refuses otherwise); every HD camera checked was.
       - A model without a Stand sequence, or with its Stand keys in a missing .anim, is posed at rest
         (the note column says so).
-      - The offline render shows every geoset; the client hides some (helmets, alternates).
+      - The head is centred on the still frame (Stand variation 0, t=0) and sized over the Stand loop, so an
+        animated portrait (portraitStill 0) keeps it in frame too.
     """
     import csv
     import hashlib
@@ -1633,6 +1635,8 @@ def model_portrait_fix(sheet_dir, only, ratio, y_pos, preview_png, out_dir, skip
         click.echo(f'  {p}: {method} ({view}) {pose.note}')
 
     if preview_png:
+        from lib import portrait_render as pr
+        prf = pr.Files()
         S, lab = 120, 14
         img = Image.new('RGB', (3 * (S + 4), len(results) * (S + lab)), (0, 0, 0))
         dr = ImageDraw.Draw(img)
@@ -1643,10 +1647,16 @@ def model_portrait_fix(sheet_dir, only, ratio, y_pos, preview_png, out_dir, skip
                 x0_, y0_, x1_, y1_ = map(int, row['rect'].split(','))
                 img.paste(Image.open(Path(row['_sheet']) / row['shot']).convert('RGB')
                           .crop((x0_, y0_, x1_ + 1, y1_ + 1)).resize((S, S)), (0, y0))
-            skin = read(re.sub(r'\.m2$', '00.skin', r['path']))
-            tris = pc.skin_triangles(skin) if skin else []
-            img.paste(pc.render_preview(r['cam'], r['pose'].verts, tris, S, r['pose'].head_center), (S + 4, y0))
-            img.paste(pc.render_preview(r['new'], r['pose'].verts, tris, S, r['pose'].head_center), (2 * (S + 4), y0))
+            try:   # textured, as the client draws it since v67 (lib/portrait_render.py)
+                for col, m2b in ((1, r['data']), (2, r['fixed'])):
+                    tile, _info, _row = pr.render_display(prf, model=r['path'], size=(S, S), m2_override=m2b)
+                    img.paste(tile, (col * (S + 4), y0))
+            except LookupError as e:
+                click.echo(f"  {r['path']}: flat preview ({e})")
+                skin = read(re.sub(r'\.m2$', '00.skin', r['path']))
+                tris = pc.skin_triangles(skin) if skin else []
+                img.paste(pc.render_preview(r['cam'], r['pose'].verts, tris, S, r['pose'].head_center), (S + 4, y0))
+                img.paste(pc.render_preview(r['new'], r['pose'].verts, tris, S, r['pose'].head_center), (2 * (S + 4), y0))
             dr.text((2, y0 + S), f"{r['path'].rsplit('/', 1)[-1][:-3][:24]}  {r['method']}", fill=(255, 255, 255))
         img.save(preview_png)
         click.echo(f'preview: {preview_png} (sheet tile | current | new)')
@@ -1715,6 +1725,124 @@ def model_portrait_fix(sheet_dir, only, ratio, y_pos, preview_png, out_dir, skip
             written += 1
         hcf.RECIPES.write_text(json.dumps(raw, indent=1) + '\n')
         click.echo(f'{written} recipes written to {hcf.RECIPES}; next: zep model curate --apply, PATCH-Q build')
+
+
+@model.command('portrait-render')
+@click.argument('specs', nargs=-1, required=True)
+@click.option('-o', '--out', 'out_dir', type=click.Path(file_okay=False), required=True,
+              help='Output folder: a PNG per spec and sheet.png')
+@click.option('--size', default='120x120', show_default=True,
+              help='Frame size WxH in pixels: the aspect decides the view (the M2 fov is diagonal). ElvUI target '
+                   'portrait ~78x76, portrait-sheet tiles 120x120')
+@click.option('--overlay', type=click.Path(exists=True, file_okay=False), default=None,
+              help='Files at their client paths that win over the shipped ones (`portrait-fix --out`): render a '
+                   'candidate fix before writing or shipping it')
+@click.option('--compare', 'sheet_dir', type=click.Path(exists=True, file_okay=False), default=None,
+              help='A portrait-sheet OUTDIR: put the client tile beside each render and print the silhouette IoU')
+@click.option('--before', is_flag=True, help='With --overlay: also render the shipped file, beside the candidate')
+def model_portrait_render(specs, out_dir, size, overlay, sheet_dir, before):
+    """I-490: textured OFFLINE render of 3D unit portraits, as the client draws them since WowClient64 v67.
+
+    \b
+    SPEC = display:<CreatureDisplayInfo id> | entry:<creature entry> | an M2 path (creature/wolf/wolf.m2;
+    drawn with the skins of its lowest display), optionally "Label=SPEC".
+      zep model portrait-render -o /tmp/pr display:1132 entry:1860 creature/scorpion/scorpion.m2
+      zep model portrait-fix --model scorpion --out /tmp/fix ...      # a candidate camera
+      zep model portrait-render -o /tmp/pr --overlay /tmp/fix --before creature/scorpion/scorpion.m2
+
+    Follows the client source (lib/portrait_render.py has the full list): Stand variation 0 at t=0 (the still
+    portrait's frame since v67), the camera SetCameraByIndex(0) picks (I-442 rule, camera tracks at t=0), the
+    DIAGONAL M2 fov with the frame's aspect, near-plane clipping, the display's skins and geoset data, materials
+    (alpha key 224/255 or 128/255 per M2AlphaKey.txt, translucent, additive), skin 00.
+
+    Traps:
+      - Lighting is approximate: judge framing and textures, not shading.
+      - Not drawn: particles/ribbons (none at the freeze anyway), attached weapons/helmets, texture animation.
+      - Character-model displays (player races, extended display info) are refused.
+      - A missing or unreadable texture draws magenta and is listed: that is a renderer or data fault, never
+        "how it looks". Chase it.
+      - portraitStill 0 (animated portraits) plays the whole Stand loop: this shows its first frame only.
+    """
+    import csv
+    from PIL import Image, ImageDraw
+    from lib import portrait_render as pr
+    from lib.display_reach import _q
+
+    try:
+        W, H = (int(v) for v in size.lower().split('x'))
+    except ValueError:
+        raise click.ClickException('--size takes WxH, e.g. 120x120')
+    out = Path(out_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    shipped = pr.Files()
+    cand = pr.Files(Path(overlay)) if overlay else shipped
+    client = {}
+    if sheet_dir:
+        for r in csv.DictReader(open(Path(sheet_dir) / 'report.tsv'), delimiter='\t'):
+            if r.get('rect') and r.get('shot'):
+                client[r['path']] = r
+
+    rows = []
+    for i, raw in enumerate(specs):
+        label, spec = raw.split('=', 1) if '=' in raw and not raw.startswith(('display:', 'entry:')) else ('', raw)
+        did, model = None, None
+        try:
+            if spec.startswith('display:'):
+                did = int(spec[8:])
+            elif spec.startswith('entry:'):
+                r = _q(f'SELECT CreatureDisplayID FROM creature_template_model WHERE CreatureID = {int(spec[6:])} '
+                       f'ORDER BY Idx LIMIT 1')
+                if not r:
+                    raise LookupError(f'{spec}: no creature_template_model row')
+                did = int(r[0][0])
+            else:
+                model = spec.replace('\\', '/').lower()
+            tiles = []
+            if overlay and before:
+                img0, info0, row = pr.render_display(shipped, did, model, (W, H))
+                tiles.append(('shipped', img0, info0))
+            img, info, row = pr.render_display(cand, did, model, (W, H))
+            tiles.append(('overlay' if overlay else 'offline', img, info))
+        except (LookupError, ValueError) as e:
+            click.echo(f'  {spec}: {e}')
+            continue
+        mp = row['model']
+        ct = None
+        if mp in client:
+            r = client[mp]
+            x0, y0, x1, y1 = map(int, r['rect'].split(','))
+            ct = Image.open(Path(sheet_dir) / r['shot']).convert('RGB').crop((x0, y0, x1 + 1, y1 + 1)).resize((W, H), Image.LANCZOS)
+        name = f'{i:02d}-{mp.rsplit("/", 1)[-1][:-3]}'
+        for tag, im, inf in tiles:
+            im.save(out / f'{name}-{tag}.png')
+        score = pr.iou(pr.coverage(ct), pr.coverage(tiles[-1][1])) if ct is not None else None
+        missing = sorted({m for _t, _im, inf in tiles for m in inf.missing})
+        notes = sorted({n for _t, _im, inf in tiles for n in inf.notes})
+        rows.append(dict(label=label or (f'display {row["id"]}' if row['id'] else mp.rsplit('/', 1)[-1]), model=mp,
+                         source=cand.source(mp), tiles=tiles, client=ct, iou=score, missing=missing, notes=notes))
+        click.echo(f'  {name}: display {row["id"]} {cand.source(mp)} cam {tiles[-1][2].camera_index} '
+                   f'fov {tiles[-1][2].fov:.3f}' + (f' IoU {score:.2f}' if score is not None else '')
+                   + (f'  MISSING {", ".join(missing)}' if missing else '') + (f'  ({"; ".join(notes)})' if notes else ''))
+    if not rows:
+        raise click.ClickException('nothing rendered')
+    S, lab = 200, 34
+    cols = max(len(r['tiles']) + (r['client'] is not None) for r in rows)
+    sheet = Image.new('RGB', (cols * (S + 4), len(rows) * (S + lab)), (14, 14, 18))
+    dr = ImageDraw.Draw(sheet)
+    for k, r in enumerate(rows):
+        y = k * (S + lab)
+        cells = ([('client v67', r['client'])] if r['client'] is not None else []) + [(t, im) for t, im, _ in r['tiles']]
+        for c, (tag, im) in enumerate(cells):
+            sheet.paste(im.resize((S, int(S * H / W)), Image.LANCZOS), (c * (S + 4), y))
+            dr.text((c * (S + 4) + 3, y + 3), tag, fill=(255, 255, 255))
+        txt = f"{r['label']}  {r['model'].rsplit('/', 1)[-1]}  [{r['source']}]"
+        if r['iou'] is not None:
+            txt += f"  IoU {r['iou']:.2f}"
+        dr.text((3, y + S + 2), txt, fill=(255, 209, 0))
+        if r['missing']:
+            dr.text((3, y + S + 17), 'MISSING ' + ', '.join(r['missing'])[:80], fill=(255, 80, 80))
+    sheet.save(out / 'sheet.png')
+    click.echo(f'sheet: {out / "sheet.png"}')
 
 
 @model.command('render')
