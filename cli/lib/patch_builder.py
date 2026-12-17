@@ -517,6 +517,7 @@ def _run_named_preprocessor(name: str, zpak: Dict[str, Any]) -> bool:
         'dbc-reorder': _preprocess_dbc_reorder,
         'trs-generate': _preprocess_trs_generate,
         'atlasloot-generator': _preprocess_atlasloot,
+        'journal-data': _preprocess_journal_data,
         'model-transforms': _preprocess_model_transforms,
         'block-data': _preprocess_block_data,
         'tooltip-data': _preprocess_tooltip_data,
@@ -856,6 +857,19 @@ def _preprocess_block_data(zpak: Dict[str, Any]) -> bool:
         target.write_text(content)
     print(f"    ZepBlockData.lua generated (percentMode={percent_mode}, {len(per_pct)} levels) -> {len(targets)} file(s)")
     return True
+
+
+def _preprocess_journal_data(zpak: Dict[str, Any]) -> bool:
+    """Write Interface/FrameXML/ZepJournalData.lua (ACF-248 Encounter Journal) from the live world + DBC DBs."""
+    try:
+        from lib import journal
+        stats = journal.write(Path(zpak['path']))
+        print(f"    ZepJournalData.lua: {stats['instances']} instances, {stats['encounters']} encounters, "
+              f"{stats['items']} items")
+        return True
+    except Exception as e:
+        print(f"    journal-data error: {e}")
+        return False
 
 
 def _preprocess_atlasloot(zpak: Dict[str, Any]) -> bool:

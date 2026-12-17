@@ -74,6 +74,25 @@ def _max_rank(ranks: List[int]) -> int:
 #   $a1               radius (yards)    $t1 $T1     periodic tick (seconds)
 #   $x1               chain targets     $d $D       duration
 #   $h $n $i $u       chance/charges/max-targets/stacks   $12721s1  cross-spell
+# Spell columns the token resolver reads (build_spell_ctx).
+_NUMERIC_COLS = """
+    effect_base_points_1, effect_base_points_2, effect_base_points_3,
+    effect_die_sides_1, effect_die_sides_2, effect_die_sides_3,
+    effect_radius_index_1, effect_radius_index_2, effect_radius_index_3,
+    effect_amplitude_1, effect_amplitude_2, effect_amplitude_3,
+    effect_chain_target_1, effect_chain_target_2, effect_chain_target_3,
+    effect_points_per_combo_point_1, effect_points_per_combo_point_2,
+    effect_points_per_combo_point_3,
+    max_affected_targets, proc_charges, stack_amount,
+    duration_index, proc_chance, spell_desc_variable_id,
+    effect_real_points_per_level_1, effect_real_points_per_level_2,
+    effect_real_points_per_level_3, base_level,
+    effect_1, effect_2, effect_3,
+    effect_apply_aura_name_1, effect_apply_aura_name_2, effect_apply_aura_name_3,
+    effect_misc_value_a_1, effect_misc_value_a_2, effect_misc_value_a_3,
+    effect_misc_value_b_1, effect_misc_value_b_2, effect_misc_value_b_3
+"""
+
 _TOKEN_RE = re.compile(
     r"\$(?:/(\d+);)?(\d*)(?:([sSmMoOaAtTxXb])([123])|([dD])|([hniu]))"
 )
@@ -597,6 +616,129 @@ def _resolve_tokens(text: Optional[str], self_id: int,
     return _TOKEN_RE.sub(repl, text)
 
 
+def build_spell_ctx(cur, spell_text: Dict[int, Dict[str, Any]]) -> Dict[int, Dict[str, Any]]:
+    """Token-resolution context for spell rows (id -> row with spell_desc/_tooltip + _NUMERIC_COLS) and every
+    spell their text references. cur = a dictionary cursor on the DBC database. Shared by the talent browser
+    and the ACF-248 Encounter Journal; resolve text with resolve_spell_text()."""
+    # 3b. SpellDescriptionVariables ($<name> blocks) for rank spells that
+    #     reference them (e.g. custom Earthwarden talents).
+    dv_ids = {
+        s["spell_desc_variable_id"] for s in spell_text.values()
+        if s.get("spell_desc_variable_id")
+    }
+    descvar_assigns: Dict[int, Dict[str, str]] = {}
+    if dv_ids:
+        id_list = ",".join(str(i) for i in sorted(dv_ids))
+        cur.execute(
+            f"SELECT id, `var` FROM spelldescriptionvariables WHERE id IN ({id_list})"
+        )
+        for d in cur.fetchall():
+            descvar_assigns[d["id"]] = _parse_descvars(d["var"])
+
+    # 3c. Cross-spell references ($<id>X, $/N;<id>X) in rank text OR inside
+    #     a descvar definition: load those spells' numeric data too.
+    ref_re = re.compile(r"\$(?:/\d+;)?(\d+)[a-zA-Z]")
+    ref_ids = set()
+    for s in spell_text.values():
+        for fld in ("spell_desc_enus", "spell_tooltip_enus"):
+            ref_ids.update(int(x) for x in ref_re.findall(s.get(fld) or ""))
+    for assigns in descvar_assigns.values():
+        for expr in assigns.values():
+            ref_ids.update(int(x) for x in ref_re.findall(expr))
+    ref_ids -= set(spell_text)
+    ref_spells: Dict[int, Dict[str, Any]] = {}
+    if ref_ids:
+        id_list = ",".join(str(i) for i in sorted(ref_ids))
+        cur.execute(
+            f"SELECT id, {_NUMERIC_COLS} FROM spell WHERE id IN ({id_list})"
+        )
+        for s in cur.fetchall():
+            ref_spells[s["id"]] = s
+
+    # 3d. Resolve duration_index -> base_duration (ms) for everything loaded.
+    dur_indices = {
+        s["duration_index"]
+        for s in list(spell_text.values()) + list(ref_spells.values())
+        if s.get("duration_index")
+    }
+    dur_ms: Dict[int, int] = {}
+    if dur_indices:
+        id_list = ",".join(str(i) for i in sorted(dur_indices))
+        cur.execute(
+            f"SELECT id, base_duration FROM spellduration WHERE id IN ({id_list})"
+        )
+        for d in cur.fetchall():
+            dur_ms[d["id"]] = d["base_duration"]
+
+    # 3e. Resolve effect_radius_index -> radius (yards) for $a tokens.
+    rad_indices = {
+        s[f"effect_radius_index_{i}"]
+        for s in list(spell_text.values()) + list(ref_spells.values())
+        for i in (1, 2, 3) if s.get(f"effect_radius_index_{i}")
+    }
+    radius_yd: Dict[int, float] = {}
+    if rad_indices:
+        id_list = ",".join(str(i) for i in sorted(rad_indices))
+        cur.execute(
+            f"SELECT id, radius FROM spellradius WHERE id IN ({id_list})"
+        )
+        for d in cur.fetchall():
+            radius_yd[d["id"]] = float(d["radius"])
+
+
+    # Stock spell_bonus_data (acore_world) SP/AP coeffs for everything loaded.
+    bonus_rows = _world_bonus_data(set(spell_text) | set(ref_spells))
+
+    # Token-resolution context for every spell we loaded (ranks + cross-refs).
+    spell_ctx: Dict[int, Dict[str, Any]] = {}
+    for sid, s in {**ref_spells, **spell_text}.items():
+        di = s.get("duration_index")
+        dv = s.get("spell_desc_variable_id")
+        spell_ctx[sid] = {
+            "eff": {
+                idx: (s.get(f"effect_base_points_{idx}") or 0,
+                      s.get(f"effect_die_sides_{idx}") or 0)
+                for idx in (1, 2, 3)
+            },
+            "ppl": {
+                idx: (s.get(f"effect_real_points_per_level_{idx}") or 0.0)
+                for idx in (1, 2, 3)
+            },
+            "base_level": s.get("base_level") or 0,
+            "scale": _build_scale(s, bonus_rows.get(sid)),
+            "radius": {
+                idx: radius_yd[ri] for idx in (1, 2, 3)
+                if (ri := s.get(f"effect_radius_index_{idx}")) in radius_yd
+            },
+            "amp": {
+                idx: s[f"effect_amplitude_{idx}"] for idx in (1, 2, 3)
+                if s.get(f"effect_amplitude_{idx}")
+            },
+            "chain": {
+                idx: s[f"effect_chain_target_{idx}"] for idx in (1, 2, 3)
+                if s.get(f"effect_chain_target_{idx}")
+            },
+            "combo": {
+                idx: s[f"effect_points_per_combo_point_{idx}"] for idx in (1, 2, 3)
+                if s.get(f"effect_points_per_combo_point_{idx}")
+            },
+            "max_targets": s.get("max_affected_targets"),
+            "charges": s.get("proc_charges"),
+            "stacks": s.get("stack_amount"),
+            "duration": dur_ms.get(di) if di else None,
+            "proc": s.get("proc_chance"),
+            "assigns": descvar_assigns.get(dv, {}) if dv else {},
+        }
+    return spell_ctx
+
+
+def resolve_spell_text(raw: Optional[str], sid: int, spell_ctx: Dict[int, Dict[str, Any]]) -> Optional[str]:
+    """Render a spell description/tooltip: conditionals, $tokens, descvars, grammar (talent browser rules)."""
+    ctx = spell_ctx.get(sid, {})
+    return _resolve_grammar(_resolve_descvars(
+        _resolve_tokens(_resolve_conditionals(raw), sid, spell_ctx), ctx, spell_ctx, ctx.get("assigns", {})))
+
+
 def build_talent_data(config: DBCConfig, database: str = "live") -> Dict[str, Any]:
     """Query the DBC database and return the full talent-browser document.
 
@@ -671,23 +813,6 @@ def build_talent_data(config: DBCConfig, database: str = "live") -> Dict[str, An
         top_rank = _resolve_top_ranks(rank_spell_ids)
         rank_spell_ids |= set(top_rank.values())
 
-        _NUMERIC_COLS = """
-            effect_base_points_1, effect_base_points_2, effect_base_points_3,
-            effect_die_sides_1, effect_die_sides_2, effect_die_sides_3,
-            effect_radius_index_1, effect_radius_index_2, effect_radius_index_3,
-            effect_amplitude_1, effect_amplitude_2, effect_amplitude_3,
-            effect_chain_target_1, effect_chain_target_2, effect_chain_target_3,
-            effect_points_per_combo_point_1, effect_points_per_combo_point_2,
-            effect_points_per_combo_point_3,
-            max_affected_targets, proc_charges, stack_amount,
-            duration_index, proc_chance, spell_desc_variable_id,
-            effect_real_points_per_level_1, effect_real_points_per_level_2,
-            effect_real_points_per_level_3, base_level,
-            effect_1, effect_2, effect_3,
-            effect_apply_aura_name_1, effect_apply_aura_name_2, effect_apply_aura_name_3,
-            effect_misc_value_a_1, effect_misc_value_a_2, effect_misc_value_a_3,
-            effect_misc_value_b_1, effect_misc_value_b_2, effect_misc_value_b_3
-        """
 
         spell_text: Dict[int, Dict[str, Any]] = {}
         if rank_spell_ids:
@@ -702,116 +827,8 @@ def build_talent_data(config: DBCConfig, database: str = "live") -> Dict[str, An
             for s in cur.fetchall():
                 spell_text[s["id"]] = s
 
-        # 3b. SpellDescriptionVariables ($<name> blocks) for rank spells that
-        #     reference them (e.g. custom Earthwarden talents).
-        dv_ids = {
-            s["spell_desc_variable_id"] for s in spell_text.values()
-            if s.get("spell_desc_variable_id")
-        }
-        descvar_assigns: Dict[int, Dict[str, str]] = {}
-        if dv_ids:
-            id_list = ",".join(str(i) for i in sorted(dv_ids))
-            cur.execute(
-                f"SELECT id, `var` FROM spelldescriptionvariables WHERE id IN ({id_list})"
-            )
-            for d in cur.fetchall():
-                descvar_assigns[d["id"]] = _parse_descvars(d["var"])
-
-        # 3c. Cross-spell references ($<id>X, $/N;<id>X) in rank text OR inside
-        #     a descvar definition: load those spells' numeric data too.
-        ref_re = re.compile(r"\$(?:/\d+;)?(\d+)[a-zA-Z]")
-        ref_ids = set()
-        for s in spell_text.values():
-            for fld in ("spell_desc_enus", "spell_tooltip_enus"):
-                ref_ids.update(int(x) for x in ref_re.findall(s.get(fld) or ""))
-        for assigns in descvar_assigns.values():
-            for expr in assigns.values():
-                ref_ids.update(int(x) for x in ref_re.findall(expr))
-        ref_ids -= set(spell_text)
-        ref_spells: Dict[int, Dict[str, Any]] = {}
-        if ref_ids:
-            id_list = ",".join(str(i) for i in sorted(ref_ids))
-            cur.execute(
-                f"SELECT id, {_NUMERIC_COLS} FROM spell WHERE id IN ({id_list})"
-            )
-            for s in cur.fetchall():
-                ref_spells[s["id"]] = s
-
-        # 3d. Resolve duration_index -> base_duration (ms) for everything loaded.
-        dur_indices = {
-            s["duration_index"]
-            for s in list(spell_text.values()) + list(ref_spells.values())
-            if s.get("duration_index")
-        }
-        dur_ms: Dict[int, int] = {}
-        if dur_indices:
-            id_list = ",".join(str(i) for i in sorted(dur_indices))
-            cur.execute(
-                f"SELECT id, base_duration FROM spellduration WHERE id IN ({id_list})"
-            )
-            for d in cur.fetchall():
-                dur_ms[d["id"]] = d["base_duration"]
-
-        # 3e. Resolve effect_radius_index -> radius (yards) for $a tokens.
-        rad_indices = {
-            s[f"effect_radius_index_{i}"]
-            for s in list(spell_text.values()) + list(ref_spells.values())
-            for i in (1, 2, 3) if s.get(f"effect_radius_index_{i}")
-        }
-        radius_yd: Dict[int, float] = {}
-        if rad_indices:
-            id_list = ",".join(str(i) for i in sorted(rad_indices))
-            cur.execute(
-                f"SELECT id, radius FROM spellradius WHERE id IN ({id_list})"
-            )
-            for d in cur.fetchall():
-                radius_yd[d["id"]] = float(d["radius"])
-
+        spell_ctx = build_spell_ctx(cur, spell_text)
         cur.close()
-
-    # Stock spell_bonus_data (acore_world) SP/AP coeffs for everything loaded.
-    bonus_rows = _world_bonus_data(set(spell_text) | set(ref_spells))
-
-    # Token-resolution context for every spell we loaded (ranks + cross-refs).
-    spell_ctx: Dict[int, Dict[str, Any]] = {}
-    for sid, s in {**ref_spells, **spell_text}.items():
-        di = s.get("duration_index")
-        dv = s.get("spell_desc_variable_id")
-        spell_ctx[sid] = {
-            "eff": {
-                idx: (s.get(f"effect_base_points_{idx}") or 0,
-                      s.get(f"effect_die_sides_{idx}") or 0)
-                for idx in (1, 2, 3)
-            },
-            "ppl": {
-                idx: (s.get(f"effect_real_points_per_level_{idx}") or 0.0)
-                for idx in (1, 2, 3)
-            },
-            "base_level": s.get("base_level") or 0,
-            "scale": _build_scale(s, bonus_rows.get(sid)),
-            "radius": {
-                idx: radius_yd[ri] for idx in (1, 2, 3)
-                if (ri := s.get(f"effect_radius_index_{idx}")) in radius_yd
-            },
-            "amp": {
-                idx: s[f"effect_amplitude_{idx}"] for idx in (1, 2, 3)
-                if s.get(f"effect_amplitude_{idx}")
-            },
-            "chain": {
-                idx: s[f"effect_chain_target_{idx}"] for idx in (1, 2, 3)
-                if s.get(f"effect_chain_target_{idx}")
-            },
-            "combo": {
-                idx: s[f"effect_points_per_combo_point_{idx}"] for idx in (1, 2, 3)
-                if s.get(f"effect_points_per_combo_point_{idx}")
-            },
-            "max_targets": s.get("max_affected_targets"),
-            "charges": s.get("proc_charges"),
-            "stacks": s.get("stack_amount"),
-            "duration": dur_ms.get(di) if di else None,
-            "proc": s.get("proc_chance"),
-            "assigns": descvar_assigns.get(dv, {}) if dv else {},
-        }
 
     # Group talents by tree.
     talents_by_tree: Dict[int, List[dict]] = {}

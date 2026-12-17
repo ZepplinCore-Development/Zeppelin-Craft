@@ -1,0 +1,645 @@
+"""ACF-248 Encounter Journal: generate ZepJournalData.lua for the native journal (ZepJournal.lua, zep-options).
+
+Data model (all from live data, nothing hand-listed except the chest registry):
+  instance   = one (map, LFGDungeons expansion) pair, so Naxxramas 40 (expansion 0) and Naxxramas 10/25 (expansion 2)
+               are two journal instances. Name, level range and background art come from LFGDungeons; maps with no
+               LFG row fall back to Map.dbc.
+  encounter  = DungeonEncounter rows of that instance grouped by name across difficulties, ordered by the
+               lowest difficulty's OrderIndex.
+  creature   = per difficulty: difficulty 0 = the base boss (instance_encounters credit, else a creature of that
+               name spawned on the map); difficulty d > 0 = base difficulty_entry_d, else a same-named creature
+               spawned on the map with spawnMask bit d (custom Naxx40 351xxx bosses), else the encounter's own
+               instance_encounters credit.
+  loot       = creature_template.lootid (NOT entry: 935 creatures differ), direct rows + references, with the
+               ACF-007 notability filter (section_mappings.json thresholds / white- and blacklist). Encounters whose
+               reward is a chest take it from cli/lib/loot/data/encounter_chests.json (+ data/journal_chests.json).
+
+  text       = the retail Encounter Journal (wago.tools DB2 csv, cached in Zeppelin-Tools/wago-retail-cache/journal):
+               instance lore, boss descriptions and ability sections, matched by map + boss name. Ability sections
+               that name a spell take that spell's name, icon and description from OUR DBC (the retail client fills
+               them from its own Spell table); sections whose spell we do not have are dropped.
+
+Traps:
+  * retail can hold two journal entries for one boss on one map (BRD 228 = original, 1301 = the 11.x revamp whose
+    46xxxx spells we lack); the entry whose spells exist in our DBC wins.
+  * retail Deadmines / Shadowfang Keep are the Cataclysm versions: only bosses that kept their name match.
+  * Classic/TBC/WotLK raids have names but almost no text in retail (Ulduar and Black Temple are the exceptions).
+  * instance_encounters ids above the stock range can collide with custom DungeonEncounter ids (entry 1001 credits
+    Naxx40 Anub'Rekhan 351009, DungeonEncounter 1001 is SFK heroic Wolf Master Nandos). A credit is only trusted when
+    the creature is named like the encounter or is spawned on the encounter's map.
+  * Item names, quality and icons are baked into the data so the journal draws without item queries; tooltips still
+    use the server (GameTooltip:SetHyperlink).
+"""
+from __future__ import annotations
+
+import json
+import re
+from collections import defaultdict
+from pathlib import Path
+from typing import Dict, List, Optional, Tuple
+
+import pymysql
+
+from lib.atlasloot.loot_query import LootDatabase, ITEM_BLACKLIST, ITEM_WHITELIST, THRESHOLDS
+from lib.dbc_utils import DBCConfig
+
+CLI_DIR = Path(__file__).resolve().parent.parent
+CHESTS_FILE = CLI_DIR / 'lib' / 'loot' / 'data' / 'encounter_chests.json'
+EXTRA_CHESTS_FILE = CLI_DIR / 'data' / 'journal_chests.json'
+DATA_REL = Path('Interface') / 'FrameXML' / 'ZepJournalData.lua'
+RETAIL_DIR = Path('/workspace/project/Zeppelin-Tools/wago-retail-cache/journal')
+RETAIL_TABLES = ('JournalInstance', 'JournalEncounter', 'JournalEncounterSection')
+EXPANSIONS = ['Classic', 'Burning Crusade', 'Wrath of the Lich King']
+MAX_DIFF = 3
+
+
+def _norm(name: str) -> str:
+    return re.sub(r'[^a-z0-9]', '', (name or '').lower())
+
+
+def _lua_str(s: str) -> str:
+    return '"' + (s or '').replace('\\', '\\\\').replace('"', '\\"').replace('\n', '\\n') + '"'
+
+
+class _Db:
+    def __init__(self):
+        p = LootDatabase().connection_params
+        self.world = pymysql.connect(**p)
+        cfg = DBCConfig.from_env(CLI_DIR / '.env')
+        self.dbc = pymysql.connect(host=cfg.host, port=int(cfg.port), user=cfg.user, passwd=cfg.password,
+                                   db=cfg.live)
+        self.original_db = cfg.original
+
+    def q(self, conn, sql, args=None):
+        cur = conn.cursor(pymysql.cursors.DictCursor)
+        cur.execute(sql, args)
+        rows = list(cur.fetchall())
+        cur.close()
+        return rows
+
+    def w(self, sql, args=None):
+        return self.q(self.world, sql, args)
+
+    def d(self, sql, args=None):
+        return self.q(self.dbc, sql, args)
+
+
+def _notable(item: dict, chance: float) -> bool:
+    """ACF-007 filter: what a loot browser shows (same thresholds as AtlasLoot)."""
+    iid, q, cls, sub = item['entry'], item['Quality'], item['class'], item['subclass']
+    if iid in ITEM_BLACKLIST:
+        return False
+    if iid in ITEM_WHITELIST or iid >= THRESHOLDS['custom_item_min_id']:
+        return True
+    if cls == 12:
+        return chance >= THRESHOLDS['quest_item_min_chance'] or chance >= 100
+    if cls == 15 and sub == 5:
+        return True
+    if cls == 9:
+        return chance >= THRESHOLDS['recipe_min_chance']
+    if q >= 4:
+        return chance >= THRESHOLDS['epic_min_chance']
+    if q == 3:
+        return chance >= THRESHOLDS['rare_min_chance']
+    if q == 2:
+        return chance >= THRESHOLDS['uncommon_min_chance']
+    return False
+
+
+class _Loot:
+    """Loot table resolver over preloaded creature/gameobject/reference loot rows."""
+
+    def __init__(self, db: _Db):
+        self.db = db
+        self.ref: Dict[int, List[dict]] = defaultdict(list)
+        for r in db.w("SELECT Entry, Item, Reference, Chance, GroupId, MinCount, MaxCount "
+                      "FROM reference_loot_template"):
+            self.ref[r['Entry']].append(r)
+        self.items: Dict[int, dict] = {}
+
+    @staticmethod
+    def _group_chances(rows: List[dict]) -> List[Tuple[dict, float]]:
+        """AzerothCore group maths: GroupId 0 rolls each row (Chance 0 = 100%); a group drops one row, its
+        Chance-0 rows share what the explicit chances leave."""
+        out = []
+        groups = defaultdict(list)
+        for r in rows:
+            groups[r['GroupId']].append(r)
+        for gid, rs in groups.items():
+            if gid == 0:
+                out += [(r, float(r['Chance']) or 100.0) for r in rs]
+                continue
+            explicit = sum(float(r['Chance']) for r in rs if r['Chance'] > 0)
+            zero = [r for r in rs if r['Chance'] == 0]
+            share = max(0.0, 100.0 - explicit) / len(zero) if zero else 0.0
+            out += [(r, float(r['Chance']) if r['Chance'] > 0 else share) for r in rs]
+        return out
+
+    def resolve(self, rows: List[dict], scale: float = 1.0, depth: int = 0) -> Dict[int, float]:
+        """item id -> drop chance (percent) from loot rows; references followed when they always roll
+        (Chance >= 100, or Chance 0 outside a group: the ACF-007 rule that skips world-drop tables)."""
+        res: Dict[int, float] = {}
+        if depth > 4:
+            return res
+        for r, ch in self._group_chances(rows):
+            if r['Reference']:
+                if not (r['Chance'] >= 100 or (r['Chance'] == 0 and r['GroupId'] == 0)):
+                    continue
+                rolls = max(1, r['MaxCount'] or 1)
+                sub = self.resolve(self.ref.get(r['Reference'], []), 1.0, depth + 1)
+                for iid, c in sub.items():
+                    p = min(100.0, c * rolls) * scale * min(ch, 100.0) / 100.0
+                    res[iid] = max(res.get(iid, 0.0), p)
+            elif r['Item'] > 0:
+                p = min(100.0, ch) * scale
+                res[r['Item']] = max(res.get(r['Item'], 0.0), p)
+        return res
+
+    def creature(self, lootid: int) -> Dict[int, float]:
+        if not lootid:
+            return {}
+        return self.resolve(self.db.w("SELECT Item, Reference, Chance, GroupId, MinCount, MaxCount "
+                                      "FROM creature_loot_template WHERE Entry=%s", (lootid,)))
+
+    def gameobject(self, go_entry: int) -> Dict[int, float]:
+        row = self.db.w("SELECT type, data1 FROM gameobject_template WHERE entry=%s", (go_entry,))
+        if not row or row[0]['type'] != 3 or not row[0]['data1']:
+            return {}
+        return self.resolve(self.db.w("SELECT Item, Reference, Chance, GroupId, MinCount, MaxCount "
+                                      "FROM gameobject_loot_template WHERE Entry=%s", (row[0]['data1'],)))
+
+
+def _load_chests() -> List[dict]:
+    chests = []
+    for f in (CHESTS_FILE, EXTRA_CHESTS_FILE):
+        if f.exists():
+            chests += [c for c in json.loads(f.read_text()).get('chests', []) if isinstance(c, dict)]
+    return chests
+
+
+
+def _retail_tables(refresh: bool = False) -> Dict[str, List[dict]]:
+    """Retail journal tables, fetched once from wago.tools and cached as csv."""
+    import csv
+    RETAIL_DIR.mkdir(parents=True, exist_ok=True)
+    out = {}
+    for t in RETAIL_TABLES:
+        f = RETAIL_DIR / f'{t}.csv'
+        if refresh or not f.exists():
+            from lib import retail
+            rows = list(retail._csv(t))
+            with open(f, 'w', newline='') as fh:
+                w = csv.DictWriter(fh, fieldnames=list(rows[0].keys()))
+                w.writeheader()
+                w.writerows(rows)
+        with open(f, newline='') as fh:
+            out[t] = list(csv.DictReader(fh))
+    return out
+
+
+_SPELL_REF = re.compile(r'\$(?:/\d+;)?(\d+)[a-zA-Z]|\|Hspell:(\d+)|\$@spell(?:desc|tooltip)(\d+)')
+_LINK = re.compile(r'\|H[^|]*\|h\[?([^\]|]*)\]?\|h')
+
+
+class _Text:
+    """Retail journal text rendered against our DBC spells."""
+
+    def __init__(self, db: _Db, refresh: bool = False):
+        from lib import talent_export as te
+        self.te = te
+        t = _retail_tables(refresh)
+        self.ji = {r['ID']: r for r in t['JournalInstance']}
+        self.je_by_map = defaultdict(list)
+        for e in t['JournalEncounter']:
+            inst = self.ji.get(e['JournalInstanceID'])
+            if inst:
+                self.je_by_map[int(inst['MapID'])].append(e)
+        self.sec = {r['ID']: r for r in t['JournalEncounterSection']}
+        self.sec_by_enc = defaultdict(list)
+        for r in t['JournalEncounterSection']:
+            self.sec_by_enc[r['JournalEncounterID']].append(r)
+        ids = set()
+        for r in t['JournalEncounterSection']:
+            if r['SpellID'] and r['SpellID'] != '0':
+                ids.add(int(r['SpellID']))
+            for a, b, c in _SPELL_REF.findall(r['BodyText_lang']):
+                ids.add(int(a or b or c))
+        self.spells = {}
+        cur = db.dbc.cursor(pymysql.cursors.DictCursor)
+        for chunk in _chunks(sorted(ids), 2000):
+            cur.execute(f"SELECT id, spell_name_enus, spell_desc_enus, spell_tooltip_enus, spell_icon_id, range_index, "
+                        f"{te._NUMERIC_COLS} FROM spell WHERE id IN ({','.join(map(str, chunk))})")
+            for r in cur.fetchall():
+                self.spells[r['id']] = r
+        ranges = {r['id']: r['max_range_hostile'] for r in db.d("SELECT id, max_range_hostile FROM spellrange")}
+        self.range_of = {sid: ranges.get(r['range_index']) or 0 for sid, r in self.spells.items()}
+        icons = {r['id']: r['name'] for r in db.d("SELECT id, name FROM spellicon")}
+        self.icon_of = {sid: icons.get(r['spell_icon_id']) or '' for sid, r in self.spells.items()}
+        self.ctx = te.build_spell_ctx(_DictCur(cur), self.spells)
+        cur.close()
+        self.known_icons = {(v or '').lower().split('\\')[-1] for v in icons.values()}
+        self.unresolved = 0
+        self.dropped = 0
+        self.partial = 0
+        self.emptied = 0
+        self.unresolved_samples = []
+        self._by_id = None
+
+    def render(self, raw: str, sid: int = 0) -> str:
+        if not raw:
+            return ''
+        txt = raw.replace('$bullet;', '\u2022 ').replace('\r', '')
+        txt = re.sub(r'\$@spell(?:desc|tooltip)(\d+)',
+                     lambda m: self.spell_desc(int(m.group(1))), txt)
+        txt = _LINK.sub(lambda m: m.group(1), txt)          # |Hspell:..|h[Name]|h -> Name (keeps the |c colour)
+        txt = self.te.resolve_spell_text(txt, sid, self.ctx) or ''
+        txt = re.sub(r'\$(\d*)([rRuUtT])(\d?)', lambda m: self._extra(m, sid), txt)
+        if re.search(r'\$[\w/@<{]', txt):
+            self.unresolved += 1
+            if len(self.unresolved_samples) < 40:
+                self.unresolved_samples.append(txt[:160])
+            # drop the sentences we cannot fill; strip the token if that would leave nothing
+            kept = [x for x in re.split(r'(?<=[.!])\s+', txt) if not re.search(r'\$[\w/@<{]', x)]
+            txt = ' '.join(kept) if kept else re.sub(r'\$\{[^}]*\}|\$[/\w@<>;]+', '', txt)
+        # a token that resolved to nothing leaves "for ." / "by %": drop that sentence
+        parts = re.split(r'(?<=[.!])\s+', txt)
+        kept = [x for x in parts if not re.search(r'\b(?:for|by|of|within|every|to|than|up to|deals|inflicting)\s*[.,;:%]', x)]
+        if len(kept) != len(parts):
+            self.emptied += 1
+        txt = ' '.join(kept)
+        return re.sub(r'[ \t]{2,}', ' ', txt).strip()
+
+    def _known_sentences(self, raw: str) -> Optional[str]:
+        """Body text without the sentences that reference spells we lack (retail-only mechanics);
+        None when there was text and none of it survives."""
+        if not raw:
+            return raw
+        parts = re.split(r'(?<=[.!])\s+', raw)
+        kept = [x for x in parts
+                if all(int(a or b or c) in self.spells for a, b, c in _SPELL_REF.findall(x))]
+        if len(kept) != len(parts):
+            self.partial += 1
+        return ' '.join(kept) if kept else None
+
+    def _extra(self, m, self_id: int) -> str:
+        """Tokens the talent resolver leaves: $r range, $U/$u max stacks, $t with no index or an index whose
+        effect has no period (retail moved periods between effects)."""
+        sid = int(m.group(1)) if m.group(1) else self_id
+        ctx = self.ctx.get(sid)
+        if not ctx:
+            return m.group(0)
+        k = m.group(2).lower()
+        if k == 'r' and self.range_of.get(sid):
+            return self.te._fmt_num(self.range_of[sid])
+        if k == 'u' and ctx.get('stacks'):
+            return str(ctx['stacks'])
+        if k == 't':
+            amps = ctx.get('amp') or {}
+            ms = amps.get(int(m.group(3))) if m.group(3) else None
+            ms = ms or next((v for v in amps.values() if v), None)
+            if ms:
+                return self.te._fmt_num(ms / 1000.0)
+        return m.group(0)
+
+    def retail_icon(self, fdid: str) -> str:
+        """A retail icon FileDataID -> our icon name when the client ships an icon of that name, else ''."""
+        if not fdid or fdid == '0':
+            return ''
+        if self._by_id is None:
+            from lib import retail
+            self._by_id = retail.listfile()[1]
+        path = self._by_id.get(int(fdid), '')
+        name = path.replace('/', '\\').split('\\')[-1].rsplit('.', 1)[0]
+        return name if path.lower().startswith('interface/icons/') and name.lower() in self.known_icons else ''
+
+    def spell_desc(self, sid: int) -> str:
+        r = self.spells.get(sid)
+        return self.render(r['spell_desc_enus'], sid) if r and r['spell_desc_enus'] else ''
+
+    def _score(self, enc: dict) -> int:
+        score = 0
+        for r in self.sec_by_enc.get(enc['ID'], []):
+            refs = [int(a or b or c) for a, b, c in _SPELL_REF.findall(r['BodyText_lang'])]
+            if r['SpellID'] not in ('', '0'):
+                refs.append(int(r['SpellID']))
+            score += sum(1 if x in self.spells else -1 for x in refs) + (1 if r['BodyText_lang'] else 0)
+        return score + (2 if enc['Description_lang'] else 0)
+
+    def match(self, m: int, name: str) -> Optional[dict]:
+        import difflib
+        key = _norm(name)
+        cands = [e for e in self.je_by_map.get(m, []) if _norm(e['Name_lang']) == key]
+        if not cands:
+            cands = [e for e in self.je_by_map.get(m, [])
+                     if difflib.SequenceMatcher(None, _norm(e['Name_lang']), key).ratio() >= 0.85]
+        if not cands:
+            return None
+        return max(cands, key=lambda e: (self._score(e), -int(e['ID'])))
+
+    def instance_lore(self, m: int, matched: List[dict]) -> str:
+        votes = defaultdict(int)
+        for e in matched:
+            votes[e['JournalInstanceID']] += 1
+        insts = [i for i in self.ji.values() if int(i['MapID']) == m]
+        insts.sort(key=lambda i: (-votes.get(i['ID'], 0), not i['Description_lang'], int(i['ID'])))
+        return self.render(insts[0]['Description_lang']) if insts else ''
+
+    def sections(self, enc: dict) -> List[tuple]:
+        """Depth-first (depth, kind, title, body, icon, spellId); kind 1 creature, 2 ability, 3 overview."""
+        out = []
+        rows = self.sec_by_enc.get(enc['ID'], [])
+        children = defaultdict(list)
+        for r in rows:
+            children[r['ParentSectionID']].append(r)
+        for v in children.values():
+            v.sort(key=lambda r: (int(r['OrderIndex'] or 0), int(r['ID'])))
+
+        def walk(parent: str, depth: int):
+            for r in children.get(parent, []):
+                kind = int(r['Type'] or 0)
+                sid = int(r['SpellID'] or 0)
+                raw = self._known_sentences(r['BodyText_lang'])
+                if raw is None:
+                    self.dropped += 1                   # only describes retail-only mechanics our boss lacks
+                    walk(r['ID'], depth)
+                    continue
+                title, body, icon = r['Title_lang'], self.render(raw), self.retail_icon(r['IconFileDataID'])
+                if sid:
+                    sp = self.spells.get(sid)
+                    if not sp:
+                        walk(r['ID'], depth)            # spell we lack: drop the row, keep its children
+                        continue
+                    title = sp['spell_name_enus'] or title
+                    body = body or self.spell_desc(sid)
+                    icon = self.icon_of.get(sid, '')
+                if not title and not body:
+                    continue
+                out.append((depth, kind, title, body, icon, sid))
+                walk(r['ID'], depth + 1)
+        walk('0', 0)
+        return out
+
+
+class _DictCur:
+    """Adapts a pymysql DictCursor to the mysql.connector dictionary-cursor calls build_spell_ctx makes."""
+
+    def __init__(self, cur):
+        self.cur = cur
+
+    def execute(self, sql, args=None):
+        self.cur.execute(sql, args)
+
+    def fetchall(self):
+        return list(self.cur.fetchall())
+
+
+def build(report: Optional[list] = None, refresh_retail: bool = False) -> Tuple[str, dict]:
+    """Return (lua text, stats). report, if given, collects human-readable gap lines."""
+    db = _Db()
+    report = report if report is not None else []
+    loot = _Loot(db)
+    text = _Text(db, refresh_retail)
+
+    enc_rows = db.d("SELECT id, map_id, difficulty, order_index, name_enus FROM dungeonencounter")
+    maps = {r['id']: r for r in db.d("SELECT id, name_enus, instance_type, expansion, max_players FROM map")}
+    mapdiff = {(r['map_id'], r['difficulty']): r for r in
+               db.d("SELECT map_id, difficulty, max_players, difficulty_string FROM mapdifficulty")}
+    lfg = {}  # group 11 = holiday bosses (Headless Horseman, Ahune, Coren Direbrew, Crown Chemical: 78-82)
+    for r in db.d("SELECT id, name_enus, min_level, max_level, map_id, difficulty, type_id, expansion, texture "
+                  "FROM lfgdungeons WHERE map_id > 0 AND type_id IN (1, 2, 5) AND group_id <> 11 ORDER BY id"):
+        k = (r['map_id'], r['difficulty'])
+        if k not in lfg:
+            lfg[k] = dict(r, names={r['name_enus']})
+        else:  # several wings on one map (BRD, Dire Maul, Stratholme): one instance, the widest level range
+            lfg[k]['names'].add(r['name_enus'])
+            lfg[k]['min_level'] = min(lfg[k]['min_level'], r['min_level'])
+            lfg[k]['max_level'] = max(lfg[k]['max_level'], r['max_level'])
+    icons = {r['id']: r['icon_1'] for r in db.d("SELECT id, icon_1 FROM itemdisplayinfo")}
+
+    stock_enc = {(r['id'], r['map_id']) for r in
+                 db.d(f"SELECT id, map_id FROM `{db.original_db}`.dungeonencounter")}
+    credit = {r['entry']: r['creditEntry'] for r in
+              db.w("SELECT entry, creditEntry FROM instance_encounters WHERE creditType = 0")}
+    enc_maps = sorted({r['map_id'] for r in enc_rows})
+    fmt = ','.join(str(m) for m in enc_maps)
+    spawns = defaultdict(int)          # (map, entry) -> OR of spawnMask
+    for r in db.w(f"SELECT map, id, spawnMask FROM creature WHERE map IN ({fmt})"):
+        spawns[(r['map'], r['id'])] |= r['spawnMask']
+    spawned_entries = {e for (_, e) in spawns}
+    ct = {}
+    chests = _load_chests()
+    need = set(credit.values()) | spawned_entries | {c['creature'] for c in chests if c.get('creature')} |\
+        {e for c in chests for e in c.get('creatures', [])}
+    for chunk in _chunks(sorted(need), 2000):
+        for r in db.w("SELECT entry, name, lootid, difficulty_entry_1, difficulty_entry_2, difficulty_entry_3 "
+                      f"FROM creature_template WHERE entry IN ({','.join(map(str, chunk))})"):
+            ct[r['entry']] = r
+    clones = {r[k] for r in ct.values() for k in ('difficulty_entry_1', 'difficulty_entry_2', 'difficulty_entry_3')
+              if r[k] and r[k] not in ct}
+    for chunk in _chunks(sorted(clones), 2000):
+        for r in db.w("SELECT entry, name, lootid, difficulty_entry_1, difficulty_entry_2, difficulty_entry_3 "
+                      f"FROM creature_template WHERE entry IN ({','.join(map(str, chunk))})"):
+            ct[r['entry']] = r
+    by_name_on_map = defaultdict(list)  # (map, norm name) -> [(entry, mask)]
+    for (m, e), mask in spawns.items():
+        if e in ct:
+            by_name_on_map[(m, _norm(ct[e]['name']))].append((e, mask))
+
+    def trusted_credit(de_id: int, m: int, name: str) -> Optional[int]:
+        c = credit.get(de_id)
+        if not c or c not in ct:
+            return None
+        if (de_id, m) in stock_enc or _norm(ct[c]['name']) == _norm(name) or (m, c) in spawns:
+            return c
+        report.append(f"  ignored instance_encounters {de_id} -> {c} {ct[c]['name']!r} (encounter {name!r}, map {m})")
+        return None
+
+    def spawned_named(m: int, name: str, bit: Optional[int] = None) -> Optional[int]:
+        cands = by_name_on_map.get((m, _norm(name)), [])
+        if bit is not None:
+            cands = [c for c in cands if c[1] & (1 << bit)]
+        return min(cands)[0] if cands else None
+
+    # Group encounter rows: instance key (map, expansion) -> encounter name -> {difficulty: row}
+    inst: Dict[Tuple[int, int], Dict[str, Dict[int, dict]]] = defaultdict(lambda: defaultdict(dict))
+    for r in enc_rows:
+        m, d = r['map_id'], r['difficulty']
+        lf = lfg.get((m, d)) or lfg.get((m, 0))
+        exp = lf['expansion'] if lf else maps.get(m, {}).get('expansion', 0)
+        inst[(m, exp)][_norm(r['name_enus'])][d] = r
+
+    out_inst, out_enc, used_items = [], [], set()
+    stats = defaultdict(int)
+    for (m, exp), encs in sorted(inst.items(), key=lambda kv: (kv[0][1], _inst_sort(kv[0], lfg), kv[0][0])):
+        mp = maps.get(m, {})
+        diffs = sorted({d for rows in encs.values() for d in rows})
+        lf0 = lfg.get((m, diffs[0])) or {}
+        raid = mp.get('instance_type') == 2
+        lfg_name = lf0.get('name_enus') if len(lf0.get('names', ())) == 1 else None
+        name = re.sub(r'\s*\((Heroic|Mythic)\)$', '', lfg_name or mp.get('name_enus') or f'Map {m}')
+        dlist = []
+        for d in diffs:
+            lf = lfg.get((m, d)) or {}
+            md = mapdiff.get((m, d)) or {}
+            if raid:
+                label = f"{md.get('max_players') or mp.get('max_players') or ''} Player"
+                if 'HEROIC' in (md.get('difficulty_string') or '') and (md.get('max_players') or 0) < 40:
+                    label += ' Heroic'
+            else:
+                label = ['Normal', 'Heroic', 'Mythic', 'Mythic+'][min(d, 3)]
+            lv = f"{lf['min_level']}-{lf['max_level']}" if lf else ''
+            dlist.append((d, label, lv))
+        enc_ids, matched = [], []
+        for key, rows in sorted(encs.items(), key=lambda kv: min(r['order_index'] for r in kv[1].values())
+                                if diffs[0] not in kv[1] else kv[1][diffs[0]]['order_index']):
+            first = rows[min(rows)]
+            ename = first['name_enus'].strip()
+            base = None
+            for d in sorted(rows):
+                base = trusted_credit(rows[d]['id'], m, ename)
+                if base:
+                    # a credit on a higher difficulty may be that difficulty's own creature: walk to its base
+                    for e, row in ct.items():
+                        if base in (row['difficulty_entry_1'], row['difficulty_entry_2'], row['difficulty_entry_3']):
+                            base = e
+                            break
+                    break
+            base = base or spawned_named(m, ename)
+            chest_list = [c for c in chests if c.get('map', m) == m and (
+                _norm(c.get('encounter_label', '')) == key or (base and base in (c.get('encounter_bosses') or [])))]
+            for c in chest_list:
+                if not base and c.get('creature') in ct:
+                    base = c['creature']
+            loot_by_d = {}
+            creature_for_model = base
+            for d in sorted(rows):
+                cre = None
+                if base:
+                    cre = base if d == 0 else (ct[base].get(f'difficulty_entry_{d}') if d <= MAX_DIFF else None)
+                if not cre:
+                    cre = spawned_named(m, ename, d) or trusted_credit(rows[d]['id'], m, ename)
+                    if not cre and base and d == min(rows):
+                        cre = base
+                creature_for_model = creature_for_model or cre
+                items: Dict[int, float] = {}
+                if cre and cre in ct:
+                    items.update(loot.creature(ct[cre]['lootid']))
+                for c in chest_list:
+                    for e in c.get('creatures', []):
+                        e = e if d == 0 else (ct.get(e, {}).get(f'difficulty_entry_{d}') if d <= MAX_DIFF else None)
+                        if e in ct:
+                            for iid, p in loot.creature(ct[e]['lootid']).items():
+                                items[iid] = max(items.get(iid, 0.0), p)
+                            creature_for_model = creature_for_model or e
+                    gos = (c.get('gameobject_by_difficulty') or {}).get(str(d), c.get('gameobject_id'))
+                    for goid in (gos if isinstance(gos, list) else [gos] if gos else []):
+                        for iid, p in loot.gameobject(goid).items():
+                            items[iid] = max(items.get(iid, 0.0), p)
+                loot_by_d[d] = items
+                if not cre and not chest_list:
+                    report.append(f"  no creature: {name} [{d}] {ename}")
+            # item details + notability filter
+            all_ids = {i for it in loot_by_d.values() for i in it}
+            _load_items(db, loot.items, all_ids - set(loot.items))
+            enc_loot = {}
+            for d, items in loot_by_d.items():
+                keep = [(i, p) for i, p in items.items() if i in loot.items and _notable(loot.items[i], p)]
+                keep.sort(key=lambda ip: (-loot.items[ip[0]]['Quality'], loot.items[ip[0]]['InventoryType'] or 99,
+                                          loot.items[ip[0]]['name']))
+                enc_loot[d] = keep
+                used_items.update(i for i, _ in keep)
+                stats['loot_rows'] += len(keep)
+                if not keep and (m, d) in lfg:
+                    stats['empty'] += 1
+                    report.append(f"  empty loot: {name} [{d}] {ename}")
+            je = text.match(m, ename)
+            if je:
+                matched.append(je)
+                stats['text_matched'] += 1
+            out_enc.append({'name': ename, 'creature': creature_for_model or 0, 'loot': enc_loot,
+                            'desc': text.render(je['Description_lang']) if je else '',
+                            'sections': text.sections(je) if je else []})
+            enc_ids.append(len(out_enc))
+            stats['encounters'] += 1
+        out_inst.append({'lore': text.instance_lore(m, matched), 'map': m, 'name': name, 'mname': mp.get('name_enus') or '', 'exp': min(exp, len(EXPANSIONS) - 1), 'raid': raid,
+                         'tex': lf0.get('texture') or '', 'diffs': dlist, 'enc': enc_ids})
+        stats['instances'] += 1
+
+    lua = _emit(out_inst, out_enc, {i: loot.items[i] for i in used_items}, icons)
+    stats['items'] = len(used_items)
+    stats['text_unresolved'] = text.unresolved
+    stats['sections_dropped_retail_only'] = text.dropped
+    stats['sentences_dropped_empty_token'] = text.emptied
+    stats['sections_trimmed_retail_only'] = text.partial
+    report += [f'  unresolved text token: {t!r}' for t in text.unresolved_samples]
+    return lua, dict(stats)
+
+
+def _inst_sort(key, lfg):
+    m = key[0]
+    for d in range(0, 4):
+        if (m, d) in lfg:
+            return lfg[(m, d)]['min_level']
+    return 999
+
+
+def _chunks(seq, n):
+    for i in range(0, len(seq), n):
+        yield seq[i:i + n]
+
+
+def _load_items(db: _Db, cache: dict, ids):
+    for chunk in _chunks(sorted(ids), 2000):
+        for r in db.w("SELECT entry, name, Quality, class, subclass, InventoryType, displayid, AllowableClass, "
+                      f"ItemLevel FROM item_template WHERE entry IN ({','.join(map(str, chunk))})"):
+            cache[r['entry']] = r
+
+
+def _emit(instances, encounters, items, icons) -> str:
+    L = ['-- GENERATED by `zep build journal` (cli/lib/journal.py) from the live world + DBC databases - do not edit.',
+         '-- ACF-248 Encounter Journal data, read by ZepJournal.lua.',
+         '--   instances[i] = { map, name, mname (Map.dbc = GetInstanceInfo name), exp (1-based tier), raid, tex (LFG art), diffs = { {d, label, levels} },'
+         ' enc = { encounter index } }',
+         '--   instances[i].lore = retail journal instance text',
+         '--   encounters[i] = { name, creature, loot = { [difficulty] = { itemId, chance x10, ... } }, desc,'
+         ' sections = { { depth, kind (1 creature, 2 ability, 3 overview), title, body, icon, spellId } } }',
+         '--   ZepJournalItems[id] = { name, quality, icon, inventoryType, class, subclass, allowableClass, itemLevel }',
+         'ZepJournalData = {',
+         '\ttiers = { ' + ', '.join(_lua_str(e) for e in EXPANSIONS) + ' },',
+         '\tinstances = {']
+    for i in instances:
+        diffs = ', '.join(f'{{ {d}, {_lua_str(lab)}, {_lua_str(lv)} }}' for d, lab, lv in i['diffs'])
+        L.append(f"\t\t{{ map = {i['map']}, name = {_lua_str(i['name'])}, mname = {_lua_str(i['mname'])}, exp = {i['exp'] + 1}, "
+                 f"raid = {'true' if i['raid'] else 'false'}, tex = {_lua_str(i['tex'])}, diffs = {{ {diffs} }}, "
+                 f"enc = {{ {', '.join(map(str, i['enc']))} }}, lore = {_lua_str(i['lore'])} }},")
+    L += ['\t},', '\tencounters = {']
+    for e in encounters:
+        parts = []
+        for d, keep in sorted(e['loot'].items()):
+            flat = ', '.join(f'{i}, {max(1, round(p * 10))}' for i, p in keep)
+            parts.append(f'[{d}] = {{ {flat} }}')
+        secs = ', '.join(f"{{ {d}, {k}, {_lua_str(t)}, {_lua_str(b)}, {_lua_str(ic)}, {sid} }}"
+                         for d, k, t, b, ic, sid in e['sections'])
+        L.append(f"\t\t{{ name = {_lua_str(e['name'])}, creature = {e['creature']}, loot = {{ {', '.join(parts)} }}, "
+                 f"desc = {_lua_str(e['desc'])}, sections = {{ {secs} }} }},")
+    L += ['\t},', '};', 'ZepJournalItems = {']
+    for iid in sorted(items):
+        it = items[iid]
+        icon = icons.get(it['displayid']) or 'INV_Misc_QuestionMark'
+        L.append(f"\t[{iid}] = {{ {_lua_str(it['name'])}, {it['Quality']}, {_lua_str(icon)}, {it['InventoryType']}, "
+                 f"{it['class']}, {it['subclass']}, {it['AllowableClass'] & 0xFFFFFFFF if it['AllowableClass'] != -1 else -1}, "
+                 f"{it['ItemLevel']} }},")
+    L.append('};')
+    return '\n'.join(L) + '\n'
+
+
+def write(zpak_dir: Path, report: Optional[list] = None, refresh_retail: bool = False) -> dict:
+    """Generate and write ZepJournalData.lua into zpak_dir's source- and parsed-assets."""
+    lua, stats = build(report, refresh_retail)
+    src = zpak_dir / 'mpq' / 'source-assets' / DATA_REL
+    parsed = zpak_dir / 'mpq' / 'parsed-assets' / Path(*(p.upper() for p in DATA_REL.parts))
+    for t in (src, parsed):
+        t.parent.mkdir(parents=True, exist_ok=True)
+        t.write_text(lua)
+    stats['bytes'] = len(lua.encode())
+    return stats

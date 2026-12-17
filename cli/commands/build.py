@@ -761,6 +761,49 @@ def build_atlasloot(ctx, dry_run, verbose, rep):
 
 
 # =============================================================================
+# build journal (ACF-248)
+# =============================================================================
+
+@build.command('journal')
+@click.option('--report', '-r', is_flag=True, help='List encounters with no creature or no notable loot')
+@click.pass_context
+def build_journal(ctx, report):
+    """Generate ZepJournalData.lua for the native Encounter Journal (ACF-248).
+
+    Writes Interface/FrameXML/ZepJournalData.lua into zpak zep-options (source- and parsed-assets); it also runs
+    on every PATCH-A parse build (preprocessor `journal-data`). Pack with `zep build patch-mpq -p A --build`.
+
+    \b
+    Sources (all live): DungeonEncounter + LFGDungeons + Map/MapDifficulty (DBC database), instance_encounters,
+    creature spawns, difficulty_entry_N, creature_template.lootid, creature/gameobject/reference loot (world DB).
+    Chest-reward and multi-boss encounters: cli/data/journal_chests.json (+ cli/lib/loot/data/encounter_chests.json).
+    Loot is filtered with the ACF-007 AtlasLoot thresholds (cli/lib/atlasloot/data/section_mappings.json).
+
+    \b
+    Traps:
+      * loot follows creature_template.lootid, not entry (935 creatures differ).
+      * an instance_encounters credit on a custom DungeonEncounter id is only trusted when the creature is named
+        like the encounter or spawned on its map (custom ids collide: 1001 = SFK heroic Nandos vs Naxx40 Anub'Rekhan).
+      * a new chest-reward boss shows "no notable loot" until its chest ids are in journal_chests.json: run --report.
+
+    \b
+    Example:
+      zep build journal --report
+    """
+    from lib import journal
+    zpak_dir = ctx.obj['craft_root'] / 'zpaks' / 'zep-options'
+    lines = []
+    stats = journal.write(zpak_dir, lines)
+    click.echo(f"ZepJournalData.lua: {stats['instances']} instances, {stats['encounters']} encounters, "
+               f"{stats['items']} items, {stats['loot_rows']} loot rows, {stats['bytes'] // 1024} KiB")
+    if report:
+        for l in sorted(set(lines)):
+            click.echo(l)
+    elif lines:
+        click.echo(f"  {len(set(lines))} gap line(s); see --report")
+
+
+# =============================================================================
 # Talent Tree Browser deploy (F-185)
 # =============================================================================
 

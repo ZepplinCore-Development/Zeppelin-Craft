@@ -1,0 +1,306 @@
+{
+  "_comment": "ACF-248 Encounter Journal: encounters whose reward is a summoned chest, or whose boss is never spawned, keyed by the DungeonEncounter name. gameobject_by_difficulty = DungeonEncounter difficulty -> chest gameobject entries (all of them are merged, so hard-mode chests show too). Ids come from the core instance headers (ulduar.h, icecrown_citadel.h, trial_of_the_crusader.h, trial_of_the_champion.h, naxxramas.h, halls_of_stone.h, halls_of_reflection.h, culling_of_stratholme.h, eye_of_eternity.h, karazhan.h). creature = the boss whose loot the encounter shows when no spawn or credit resolves it. Read by cli/lib/journal.py together with cli/lib/loot/data/encounter_chests.json. creatures = several bosses whose loot is merged (council fights, the Opera's rotating play, the Ring of Law's random challenger); their difficulty_entry_N clones are followed.",
+  "chests": [
+    {
+      "encounter_label": "The Four Horsemen",
+      "map": 533,
+      "gameobject_by_difficulty": {
+        "0": [
+          181366
+        ],
+        "1": [
+          193426
+        ],
+        "2": [
+          361000
+        ]
+      }
+    },
+    {
+      "encounter_label": "Kologarn",
+      "map": 603,
+      "gameobject_by_difficulty": {
+        "0": [
+          195046
+        ],
+        "1": [
+          195047
+        ]
+      }
+    },
+    {
+      "encounter_label": "Hodir",
+      "map": 603,
+      "gameobject_by_difficulty": {
+        "0": [
+          194307,
+          194200
+        ],
+        "1": [
+          194308,
+          194201
+        ]
+      }
+    },
+    {
+      "encounter_label": "Thorim",
+      "map": 603,
+      "gameobject_by_difficulty": {
+        "0": [
+          194312,
+          194313
+        ],
+        "1": [
+          194314,
+          194315
+        ]
+      }
+    },
+    {
+      "encounter_label": "Freya",
+      "map": 603,
+      "gameobject_by_difficulty": {
+        "0": [
+          194324,
+          194325,
+          194326,
+          194327
+        ],
+        "1": [
+          194328,
+          194329,
+          194330,
+          194331
+        ]
+      }
+    },
+    {
+      "encounter_label": "Mimiron",
+      "map": 603,
+      "gameobject_by_difficulty": {
+        "0": [
+          194789,
+          194957
+        ],
+        "1": [
+          194956,
+          194958
+        ]
+      }
+    },
+    {
+      "encounter_label": "Algalon the Observer",
+      "map": 603,
+      "gameobject_by_difficulty": {
+        "0": [
+          194821
+        ],
+        "1": [
+          194822
+        ]
+      }
+    },
+    {
+      "encounter_label": "The Iron Council",
+      "map": 603,
+      "creature": 32867
+    },
+    {
+      "encounter_label": "Malygos",
+      "map": 616,
+      "gameobject_by_difficulty": {
+        "0": [
+          193905
+        ],
+        "1": [
+          193967
+        ]
+      }
+    },
+    {
+      "encounter_label": "Icecrown Gunship Battle",
+      "map": 631,
+      "gameobject_by_difficulty": {
+        "0": [
+          201873,
+          202178
+        ],
+        "1": [
+          201874,
+          202180
+        ],
+        "2": [
+          201872,
+          202177
+        ],
+        "3": [
+          201875,
+          202179
+        ]
+      }
+    },
+    {
+      "encounter_label": "Deathbringer Saurfang",
+      "map": 631,
+      "gameobject_by_difficulty": {
+        "0": [
+          202239
+        ],
+        "1": [
+          202240
+        ],
+        "2": [
+          202238
+        ],
+        "3": [
+          202241
+        ]
+      }
+    },
+    {
+      "encounter_label": "Valithria Dreamwalker",
+      "map": 631,
+      "gameobject_by_difficulty": {
+        "0": [
+          201959
+        ],
+        "1": [
+          202339
+        ],
+        "2": [
+          202338
+        ],
+        "3": [
+          202340
+        ]
+      }
+    },
+    {
+      "encounter_label": "Faction Champions",
+      "map": 649,
+      "gameobject_by_difficulty": {
+        "0": [
+          195631
+        ],
+        "1": [
+          195632
+        ],
+        "2": [
+          195633
+        ],
+        "3": [
+          195635
+        ]
+      }
+    },
+    {
+      "encounter_label": "Grand Champions",
+      "map": 650,
+      "gameobject_by_difficulty": {
+        "0": [
+          195709
+        ],
+        "1": [
+          195710
+        ]
+      }
+    },
+    {
+      "encounter_label": "Argent Champion",
+      "map": 650,
+      "gameobject_by_difficulty": {
+        "0": [
+          195374,
+          195323
+        ],
+        "1": [
+          195375,
+          195324
+        ]
+      }
+    },
+    {
+      "encounter_label": "The Black Knight",
+      "map": 650,
+      "creature": 35451
+    },
+    {
+      "encounter_label": "Tribunal of Ages",
+      "map": 599,
+      "gameobject_by_difficulty": {
+        "0": [
+          190586
+        ],
+        "1": [
+          193996
+        ]
+      }
+    },
+    {
+      "encounter_label": "Escaped from Arthas",
+      "map": 668,
+      "gameobject_by_difficulty": {
+        "0": [
+          201710
+        ],
+        "1": [
+          202336
+        ]
+      }
+    },
+    {
+      "encounter_label": "Mal'ganis",
+      "map": 595,
+      "creature": 26533,
+      "gameobject_by_difficulty": {
+        "0": [
+          190663
+        ],
+        "1": [
+          193597
+        ]
+      }
+    },
+    {
+      "encounter_label": "Chess Event",
+      "map": 532,
+      "gameobject_by_difficulty": {
+        "0": [
+          185119
+        ]
+      }
+    },
+    {
+      "encounter_label": "The Illidari Council",
+      "map": 564,
+      "creatures": [
+        22949,
+        22950,
+        22951,
+        22952
+      ]
+    },
+    {
+      "encounter_label": "Opera Event",
+      "map": 532,
+      "creatures": [
+        17521,
+        17533,
+        17534,
+        18168
+      ]
+    },
+    {
+      "encounter_label": "Ring of Law",
+      "map": 230,
+      "creatures": [
+        9027,
+        9028,
+        9029,
+        9030,
+        9031,
+        9032
+      ]
+    }
+  ]
+}
