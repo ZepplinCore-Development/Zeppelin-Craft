@@ -252,7 +252,8 @@ INSERT INTO `spell` SET
 -- (14222 Last Stand rewarded). Same marker as Two Forms (aura 302) and the same aura script (spell_worgen_two_forms),
 -- applied by spell_area (zep-gilneas-start zz_[I-499]_gilnean_human_form.sql). Only 68995 / 68996 are removed by
 -- combat, shapeshift and Darkflight in mod-worgoblin, so this one stays.
--- attributes 0x88040000: ALLOW_WHILE_SITTING | DO_NOT_SHEATH | NO_AURA_CANCEL (no right-click off); Two Forms'
+-- attributes 0x88040080: DO_NOT_DISPLAY (no buff icon; user 2026-12-16) | ALLOW_WHILE_SITTING | DO_NOT_SHEATH |
+-- NO_AURA_CANCEL (no right-click off); Two Forms'
 -- NOT_SHAPESHIFTED / NOT_IN_COMBAT dropped (spell_area recasts on an area change, in combat or not).
 -- attributes_ex_3 0x10100000: Two Forms' bit 28 | ALLOW_AURA_WHILE_DEAD (spell_area would not recast it after a
 -- resurrection in the same area). No cast visual: it is applied at login, not chosen.
@@ -260,7 +261,7 @@ DELETE FROM `spell` WHERE `id` = 900952;
 
 INSERT INTO `spell` SET
     `id` = 900952,
-    `attributes` = 2281963520,
+    `attributes` = 2281963648,
     `attributes_ex_3` = 269484032,
     `cast_time_index` = 1,
     `proc_chance` = 101,
