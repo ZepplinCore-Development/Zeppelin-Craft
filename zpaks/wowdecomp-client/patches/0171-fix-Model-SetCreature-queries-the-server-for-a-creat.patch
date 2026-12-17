@@ -1,0 +1,42 @@
+From 07da5d195f4df7a971520850dff6920351541ab6 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Thu, 17 Dec 2026 23:32:19 +0000
+Subject: [PATCH] fix: Model:SetCreature queries the server for a creature the
+ cache has not seen (ACI-561)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJSE6s6jRDCDJWcevft
+---
+ WoW/Source/Ui/CharacterModelBase_Scripts.cpp | 9 ++++++++-
+ 1 file changed, 8 insertions(+), 1 deletion(-)
+
+diff --git a/WoW/Source/Ui/CharacterModelBase_Scripts.cpp b/WoW/Source/Ui/CharacterModelBase_Scripts.cpp
+index f0f22347..f933ab19 100644
+--- a/WoW/Source/Ui/CharacterModelBase_Scripts.cpp
++++ b/WoW/Source/Ui/CharacterModelBase_Scripts.cpp
+@@ -21,6 +21,13 @@ void CGCharacterModelBase::CreateScriptMetaTable() {
+     CGCharacterModelBase::s_metatable = FrameScript_Object::CreateScriptMetaTable(FrameScript_GetContext(), &CGCharacterModelBase::RegisterScriptMethods);
+ }
+ 
++// Zeppelin (ACI-561): SetCreature on a creature the cache has not seen asks the server for it. Stock passes no
++// callback, and DBCache::GetRecord only queries when given one, so the model stayed blank until something else
++// cached the creature. The callback does nothing: frames can be destroyed (UI reload) before the answer arrives, so
++// it keeps no pointer; the caller calls SetCreature again once the record is in (ZepJournal retries for 2 s).
++static void SetCreatureQueryCallback(int32_t, const WOWGUID&, void*, bool) {
++}
++
+ // VERIFY: 8f11348e manual
+ // OFFSET: 0x00597960
+ static int32_t Script_SetCreature(lua_State* L) {
+@@ -32,7 +39,7 @@ static int32_t Script_SetCreature(lua_State* L) {
+     }
+ 
+     WOWGUID guid = WOWGUID();
+-    CreatureStats_C* stats = g_creatureDBCache.GetRecord(lua_tointeger(L, 2), guid, nullptr, nullptr, false);
++    CreatureStats_C* stats = g_creatureDBCache.GetRecord(lua_tointeger(L, 2), guid, &SetCreatureQueryCallback, nullptr, true);
+ 
+     if (stats) {
+         model->m_unitGuid = WOWGUID();
+-- 
+2.34.1
+

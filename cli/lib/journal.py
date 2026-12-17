@@ -288,6 +288,9 @@ class _Text:
         if len(kept) != len(parts):
             self.emptied += 1
         txt = ' '.join(kept)
+        # an amount that resolved to 0 or nothing: "inflicting 0 Physical damage", "to up to targets"
+        txt = re.sub(r'\b(inflicting|dealing|deals|absorbing|heals? for)\s+0\s+', r'\1 ', txt)
+        txt = re.sub(r'\bup to\s+(targets|enemies|players|allies)\b', r'\1', txt)
         return re.sub(r'[ \t]{2,}', ' ', txt).strip()
 
     def _known_sentences(self, raw: str) -> Optional[str]:

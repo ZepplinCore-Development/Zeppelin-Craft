@@ -319,19 +319,25 @@ model.rotation = 0.6;
 model:EnableMouse(true);
 model:SetScript("OnMouseDown", function (self) self.dragX = GetCursorPosition(); end);
 model:SetScript("OnMouseUp", function (self) self.dragX = nil; end);
--- SetCreature draws only a creature the client has cached (it never queries the server on a miss), so keep
--- retrying for a few seconds: a boss seen this session, or one the cache learns meanwhile, then appears.
+-- SetCreature draws only a creature the client has cached (the stock client never queries the server on a miss),
+-- so retry for 2 s; a boss that still has no model gives its column back to the text (noModel, this session).
+local noModel = {};
+local MODEL_TRIES = 4;
 model:SetScript("OnUpdate", function (self, elapsed)
-	if ( self.creature and self.tries < 20 ) then
+	if ( self.creature and self.tries < MODEL_TRIES ) then
 		self.wait = (self.wait or 0) + elapsed;
 		if ( self.wait > 0.5 ) then
 			self.wait, self.tries = 0, self.tries + 1;
 			local file = self:GetModel();
-			if ( type(file) ~= "string" or file == "" ) then
+			if ( type(file) == "string" and file ~= "" ) then
+				self.tries = MODEL_TRIES;
+			elseif ( self.tries >= MODEL_TRIES ) then
+				noModel[self.creature] = true;
+				self.creature = nil;
+				Refresh(true);
+			else
 				self:SetCreature(self.creature);
 				self:SetFacing(self.rotation);
-			else
-				self.tries = 20;
 			end
 		end
 	end
@@ -402,10 +408,12 @@ local function TakeLootRow ()
 		b.icon:SetPoint("LEFT", b, "LEFT", 2, 0);
 		b.name = b:CreateFontString(nil, "OVERLAY", "GameFontNormal");
 		b.name:SetPoint("TOPLEFT", b.icon, "TOPRIGHT", 6, -2);
-		b.name:SetPoint("RIGHT", b, "RIGHT", -60, 0);
+		b.name:SetPoint("RIGHT", b, "RIGHT", -42, 0);
 		b.name:SetJustifyH("LEFT");
 		b.kind = b:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall");
 		b.kind:SetPoint("BOTTOMLEFT", b.icon, "BOTTOMRIGHT", 6, 2);
+		b.kind:SetPoint("RIGHT", b, "RIGHT", -42, 0);
+		b.kind:SetJustifyH("LEFT");
 		b.kind:SetTextColor(0.7, 0.7, 0.7);
 		b.chance = b:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall");
 		b.chance:SetPoint("RIGHT", b, "RIGHT", -6, 0);
@@ -549,15 +557,19 @@ local function DrawLoot (encounter)
 		end
 	end
 	local y, shown = 0, 0;
+	local cols = (contentW >= 2 * 270) and 2 or 1;
+	local colW = math.floor((contentW - (cols - 1) * 8) / cols);
 	local function Block (title, rows)
 		if ( #rows == 0 ) then return; end
 		y = AddText(y + (shown > 0 and 6 or 2), title, GameFontNormal, 2);
-		for _, i in ipairs(rows) do
+		for k, i in ipairs(rows) do
 			local id, chance = list[i], list[i + 1];
 			local item = ITEMS[id];
 			local row = TakeLootRow();
+			local col = (k - 1) % cols;
 			row.id = id;
-			row:SetPoint("TOPLEFT", content, "TOPLEFT", 0, -y);
+			row:SetWidth(colW);
+			row:SetPoint("TOPLEFT", content, "TOPLEFT", col * (colW + 8), -y);
 			row.icon:SetTexture("Interface\\Icons\\" .. item[3]);
 			local c = ITEM_QUALITY_COLORS[item[2]];
 			row.name:SetText(item[1]);
@@ -566,7 +578,9 @@ local function DrawLoot (encounter)
 			local pct = chance / 10;
 			row.chance:SetText(pct >= 100 and "100%" or (pct >= 10 and string.format("%d%%", pct + 0.5)
 				or string.format("%.1f%%", pct)));
-			y = y + ROW_H;
+			if ( col == cols - 1 or k == #rows ) then
+				y = y + ROW_H;
+			end
 			shown = shown + 1;
 		end
 	end
@@ -625,7 +639,7 @@ local function SetArt (tex, instance)
 	end
 end
 
-Refresh = function ()
+Refresh = function (keepScroll)
 	if ( not state.inst ) then
 		inst:Hide();
 		home:Show();
@@ -692,8 +706,11 @@ Refresh = function ()
 		end
 	end
 
-	-- detail: the dungeon page spreads over the model's column (map + lore), a boss page leaves it to the model
-	contentW = encounter and PANE_W or (PANE_W + MODEL_W);
+	-- detail: the model's column belongs to the boss model on the Abilities tab only; the dungeon page (map + lore),
+	-- the Loot tab (two columns) and a boss without a model use the full width
+	local showLoot = encounter and state.tab == "loot";
+	local showModel = encounter and not showLoot and (encounter.creature or 0) > 0 and not noModel[encounter.creature];
+	contentW = showModel and PANE_W or (PANE_W + MODEL_W);
 	pane:SetWidth(contentW + 24);
 	content:SetWidth(contentW);
 	if ( state.floorInst ~= state.inst ) then state.floor, state.floorInst = 1, state.inst; end
@@ -709,7 +726,6 @@ Refresh = function ()
 	UIDropDownMenu_Initialize(diffDrop, InitDifficulty);
 	UIDropDownMenu_SetText(diffDrop, diffLabel);
 	if ( #instance.diffs > 1 ) then diffDrop:Show(); else diffDrop:Hide(); end
-	local showLoot = encounter and state.tab == "loot";
 	if ( encounter ) then
 		abilitiesTab:Show();
 		lootTab:Show();
@@ -722,12 +738,16 @@ Refresh = function ()
 	scroll:SetPoint("TOPLEFT", pane, "TOPLEFT", 0, -64);
 	local h = showLoot and DrawLoot(encounter) or DrawAbilities(encounter, instance);
 	content:SetHeight(math.max(h, 10));
+	local offset = keepScroll and scroll:GetVerticalScroll() or 0;
 	scroll:UpdateScrollChildRect();
-	scroll:SetVerticalScroll(0);
+	scroll:SetVerticalScroll(math.min(offset, scroll:GetVerticalScrollRange()));
 
 	-- model
-	if ( encounter and encounter.creature and encounter.creature > 0 ) then
+	if ( showModel and keepScroll and model:IsShown() and model.creature == encounter.creature ) then
+		-- a keepScroll redraw leaves a model that is still loading alone
+	elseif ( showModel ) then
 		model:Show();
+		modelBg:Show();
 		model:ClearModel();
 		model.creature, model.tries = encounter.creature, 0;
 		model:SetCreature(encounter.creature);
@@ -736,6 +756,7 @@ Refresh = function ()
 	else
 		model.creature = nil;
 		model:Hide();
+		modelBg:Hide();
 		modelName:SetText("");
 	end
 end
