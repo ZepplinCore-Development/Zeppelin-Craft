@@ -40,7 +40,28 @@ VALUES
   (530032,  5, 3, 'Train me in Inscription.',    0, 5, 16, 6511, 0, 0, 0, '', 0),
   (530032,  7, 3, 'Train me in Leatherworking.', 0, 5, 16,  632, 0, 0, 0, '', 0),
   (530032,  9, 3, 'Train me in Skinning.',       0, 5, 16, 6514, 0, 0, 0, '', 0),
-  (530032, 10, 3, 'Train me in Tailoring.',      0, 5, 16,  637, 0, 0, 0, '', 0);
+  (530032, 10, 3, 'Train me in Tailoring.',      0, 5, 16,  637, 0, 0, 0, '', 0),
+  -- OptionIcon 1 = vendor, OptionType 3 = VENDOR, OptionNpcFlag 128 (supplies, below)
+  (530032, 11, 1, 'Let me browse your supplies.', 0, 3, 128, 0, 0, 0, 0, '', 0);
+
+-- ------------------------------------------------------------
+-- Profession supplies (user, 2026-12-17: a worgen could not level Inscription in
+-- Duskhaven - no Virtuoso Inking Set anywhere in Gilneas). Jack sells the same
+-- basic supply list as the goblin KTC Train-a-Tron Deluxe 45286 (tools, thread,
+-- flux, vials, dyes, parchment, inking set, ...). npcflag 17 -> 145 (+ VENDOR 128).
+UPDATE creature_template SET npcflag = 145 WHERE entry = 50247;
+DELETE FROM npc_vendor WHERE entry = 50247;
+INSERT INTO npc_vendor (`entry`, `slot`, `item`, `maxcount`, `incrtime`, `ExtendedCost`) VALUES
+  (50247, 0,  2901, 0, 0, 0), (50247, 0,  5956, 0, 0, 0), (50247, 0,  7005, 0, 0, 0),
+  (50247, 0, 39505, 0, 0, 0), (50247, 0, 39354, 0, 0, 0), (50247, 0, 20815, 0, 0, 0),
+  (50247, 0,  6256, 0, 0, 0), (50247, 0,  6530, 0, 0, 0), (50247, 0,  6532, 0, 0, 0),
+  (50247, 0,  6529, 0, 0, 0), (50247, 0,  2320, 0, 0, 0), (50247, 0,  2321, 0, 0, 0),
+  (50247, 0,  4291, 0, 0, 0), (50247, 0,  2324, 0, 0, 0), (50247, 0,  2604, 0, 0, 0),
+  (50247, 0,  2605, 0, 0, 0), (50247, 0,  6260, 0, 0, 0), (50247, 0,  2880, 0, 0, 0),
+  (50247, 0,  3466, 0, 0, 0), (50247, 0,  3857, 0, 0, 0), (50247, 0,  3371, 0, 0, 0),
+  (50247, 0,  4399, 0, 0, 0), (50247, 0,  4400, 0, 0, 0), (50247, 0,  4470, 0, 0, 0),
+  (50247, 0,  6217, 0, 0, 0), (50247, 0,  2678, 0, 0, 0), (50247, 0,  4289, 0, 0, 0),
+  (50247, 0, 30817, 0, 0, 0), (50247, 0,   159, 0, 0, 0);
 
 -- ------------------------------------------------------------
 -- Journeyman trainer profiles 6510-6514 (owned here; 6500/6501 = zep-professions
