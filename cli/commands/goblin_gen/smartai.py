@@ -63,6 +63,8 @@ def _scope():
 _SCOPE = _scope()
 MAX_EVENT, MAX_ACTION = _SCOPE.MAX_EVENT, _SCOPE.MAX_ACTION
 SPELL_ACTION_TYPES = _SCOPE.SPELL_ACTION_TYPES
+PLAY_MOVIE = 68                    # SMART_ACTION_PLAY_MOVIE (both cores)
+MOVIE_CAST_ACTIONS = {11, 134}     # CAST / INVOKER_CAST, post ACTION_REMAP (ACI-551)
 # Opcode numbering differs between the 4.3.4 source core and AC 3.3.5a — see the
 # audit in _spellscope. Rows are imported verbatim apart from these.
 ACTION_REMAP = _SCOPE.ACTION_REMAP
@@ -134,7 +136,14 @@ def emit(ctx):
     cf_fix = {(int(f["source_type"]), int(f["entryorguid"]), int(f["id"])): int(f["flags"])
               for f in ctx.fixture("smartai_castflags")["rows"]}
 
+    # ACI-551: 4.3.4 spells that play a movie (effect 45 PLAY_MOVIE, which is
+    # ADD_HONOR in AC and is dropped from the spell by _spellscope.EFFECT_DIVERGENT).
+    movie_spells = scope.movie_spells(ctx)
+    movie_converted = []  # (source_type, entry, id, spell, movie): unported cast -> PLAY_MOVIE
+    movie_spliced = []    # (source_type, entry, cast row id, new row id, spell, movie)
+
     rows_by_key = {}
+    excl_tal = set()      # actionlists called by excluded rows (still shipped, ACI-551)
     skipped = 0
     spell_skipped = 0
     spell_drops = {}      # spellId -> [(source_type, entryorguid, row id)] (I-274)
@@ -372,11 +381,26 @@ def emit(ctx):
         out = []
         for r in fetch(source_type, entry):
             if (source_type, entry, int(float(_val(r["id"])))) in excl_rows:
+                # ACI-551: the override that replaces this row usually still calls the
+                # donor's actionlist (Krennan 36331 row 0 -> 3633100), so keep following it.
+                excl_tal.update(_tal_refs([r]))
                 continue
             et = int(float(_val(r["event_type"]))); at = int(float(_val(r["action_type"])))
             if et > MAX_EVENT or at > MAX_ACTION:
                 skipped += 1; continue
             substitute_donor_custom(r, at)
+            sp0 = int(float(_val(r["action_param1"])))
+            if ACTION_REMAP.get(at, at) in MOVIE_CAST_ACTIONS and sp0 in movie_spells \
+                    and sp0 not in valid_spells:
+                # ACI-551: a movie-only spell (nothing else portable) -> the row itself
+                # becomes SMART_ACTION_PLAY_MOVIE on the same targets.
+                r["action_type"] = PLAY_MOVIE
+                r["action_param1"] = movie_spells[sp0]
+                for n in (2, 3, 4, 5, 6):
+                    r["action_param%d" % n] = 0
+                movie_converted.append((source_type, entry, int(float(_val(r["id"]))),
+                                        sp0, movie_spells[sp0]))
+                at = PLAY_MOVIE
             if at in SPELL_ACTION_TYPES and int(float(_val(r["action_param1"]))) not in valid_spells:
                 # I-230: unported spell -> NULL SpellInfo crash on fire. This
                 # emit-time filter is the ONLY guard now; the hand-authored
@@ -424,7 +448,7 @@ def emit(ctx):
 
     # timed action-list closure: follow actionlist calls out of the imported rows
     # (and out of the actionlists themselves) to a fixpoint.
-    pending = set()
+    pending = set(excl_tal)
     for rws in rows_by_key.values():
         pending |= _tal_refs(rws)
     done = set()
@@ -574,6 +598,38 @@ def emit(ctx):
             relinked.append((st, e, _num(r["id"]), _num(r["link"]), nxt))
             r["link"] = nxt
 
+    # ACI-551: a cast of a spell that also plays a movie (93477 "Play Movie" = learn
+    # 94293 + movie 21, cast by Crowley 35566 on the 14222 reward) keeps its portable
+    # effects, and a SMART_ACTION_PLAY_MOVIE row on the same targets is spliced into
+    # the link chain right after it, so the movie starts with the cast (before the
+    # teleport that follows in the chain). Actionlists (source 9) have no links; a
+    # movie cast there is reported, not spliced.
+    for (st, e), rws in rows_by_key.items():
+        for r in list(rws):
+            sp = _num(r["action_param1"])
+            if _num(r["action_type"]) not in MOVIE_CAST_ACTIONS or sp not in movie_spells:
+                continue
+            if st == 9:
+                movie_spliced.append((st, e, _num(r["id"]), None, sp, movie_spells[sp]))
+                continue
+            nid = max(_num(x["id"]) for x in rws) + 1
+            row = {c2: 0 for c2 in COLS}
+            row.update({
+                "entryorguid": e, "source_type": st, "id": nid, "link": _num(r["link"]),
+                "event_type": 61, "event_chance": 100,
+                "action_type": PLAY_MOVIE, "action_param1": movie_spells[sp],
+                "target_type": r["target_type"],
+                "target_param1": r["target_param1"], "target_param2": r["target_param2"],
+                "target_param3": r["target_param3"],
+                "comment": ctx.profile.feature + " - Play movie %d (4.3.4 spell %d effect "
+                           "PLAY_MOVIE, ACI-551)" % (movie_spells[sp], sp),
+            })
+            if "target_param4" in COLS:
+                row["target_param4"] = r.get("target_param4", 0)
+            r["link"] = nid
+            rws.append(row)
+            movie_spliced.append((st, e, _num(r["id"]), nid, sp, movie_spells[sp]))
+
     # I-383: SMART_EVENT_OOC_LOS / IC_LOS fire for ANY unit that comes into view. When
     # the chain TALKs at the invoker (target 7), a creature invoker becomes the talker
     # (SmartScript.cpp SMART_ACTION_TALK) and has no such text group — Gallywix 36403
@@ -678,6 +734,18 @@ def emit(ctx):
         drop_lines.append("  opcode remap (source -> AC): "
                           + ", ".join("%d->%d x%d" % (a, ACTION_REMAP[a], n)
                                       for a, n in sorted(remapped.items())))
+    for (st, e, rid, sp, mv) in movie_converted:
+        drop_lines.append("  movie (ACI-551): %s %d row %d cast %d -> PLAY_MOVIE %d"
+                          % ("GO" if st == 1 else "creature" if st == 0 else "actionlist",
+                             e, rid, sp, mv))
+    for (st, e, rid, nid, sp, mv) in movie_spliced:
+        if nid is None:
+            drop_lines.append("    WARN actionlist %d row %d casts %d, which plays movie %d: "
+                              "not spliced (no links in actionlists), the movie is lost"
+                              % (e, rid, sp, mv))
+        else:
+            drop_lines.append("  movie (ACI-551): %s %d row %d cast %d + row %d PLAY_MOVIE %d"
+                              % ("GO" if st == 1 else "creature", e, rid, sp, nid, mv))
     for (st, e, rid, was, now) in cf_applied:
         drop_lines.append("  castFlags repair (I-316): %s %d row %d %d -> %d"
                           % ("GO" if st == 1 else "creature" if st == 0 else "actionlist",

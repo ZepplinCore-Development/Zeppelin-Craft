@@ -1122,9 +1122,19 @@ def cinematic_check(files, any_resolution):
               help='Width variant(s) to emit; repeatable. Default: 1024 and 800')
 @click.option('--fps', type=float, default=None, help='Force output frame rate')
 @click.option('--bitrate', '-b', default=None, help='Video bitrate (e.g. 3M)')
+@click.option('--audio', '-a', default=None, type=click.Path(exists=True, dir_okay=False, path_type=Path),
+              help='Separate soundtrack to mux (Blizzard movies keep it in <Name>.mp3, the .avi has none)')
 @click.pass_context
-def cinematic_convert(ctx, source, name, out_dir, widths, fps, bitrate):
-    """Convert any video (MP4, MKV, ...) into client-playable .avi variants."""
+def cinematic_convert(ctx, source, name, out_dir, widths, fps, bitrate, audio):
+    """Convert any video (MP4, MKV, ...) into client-playable .avi variants.
+
+    \b
+    Retail source (see `fetch-retail`): the video .avi has no sound; pass the
+    movie's .mp3 with --audio:
+      zep build cinematic convert worgen_1280.avi -a worgen.mp3 -n Worgen -w 1280 -w 1024
+    Don't emit widths above the source's own. Each width needs FileData /
+    MovieFileData / MovieVariation rows (ACF-200).
+    """
     from lib.cinematic import (
         convert_all, find_ffmpeg, read_avi_info, validate,
     )
@@ -1142,7 +1152,7 @@ def cinematic_convert(ctx, source, name, out_dir, widths, fps, bitrate):
     try:
         results = convert_all(source, out_dir, name,
                               widths=list(widths) or None,
-                              fps=fps, bitrate=bitrate)
+                              fps=fps, bitrate=bitrate, audio=audio)
     except (RuntimeError, ValueError) as exc:
         raise click.ClickException(str(exc))
 
@@ -1161,6 +1171,31 @@ def cinematic_convert(ctx, source, name, out_dir, widths, fps, bitrate):
     else:
         click.echo(click.style('\nConversion produced a non-conforming file.',
                                fg='red'))
+
+
+@build_cinematic.command('fetch-retail')
+@click.argument('movie_id', type=int)
+@click.option('--out', '-o', 'out_dir', required=True, type=click.Path(file_okay=False, path_type=Path),
+              help='Directory for the downloaded files (keep it out of source-assets)')
+def cinematic_fetch_retail(movie_id, out_dir):
+    """Download a movie's source files from Blizzard's retail CDN by Movie id.
+
+    \b
+    Retail Movie.db2 id -> MovieVariation video .avi(s) + AudioFileDataID .mp3
+    (+ subtitle .sbt). Retail movies are VP9, unencrypted (KeyID 0), so ffmpeg
+    reads them; the 4.3.4 Whitemane copies (PMVX) are encrypted and cannot be
+    used. Movie ids match 4.3.4 (21/32 Worgen, 22/33 Goblin).
+    \b
+    Example (ACI-499, Worgen movie 21):
+      zep build cinematic fetch-retail 21 -o zpaks/zep-gilneas-start/cinematic-source
+      zep build cinematic convert .../worgen_1280.avi -a .../worgen.mp3 -n Worgen -w 1280 -w 1024
+    """
+    from lib.cinematic import fetch_retail
+    try:
+        got = fetch_retail(movie_id, out_dir, log=click.echo)
+    except ValueError as exc:
+        raise click.ClickException(str(exc))
+    click.echo(f'{len(got)} file(s): ' + ', '.join(sorted(got)))
 
 
 # =============================================================================

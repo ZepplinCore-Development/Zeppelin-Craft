@@ -114,6 +114,18 @@ EVENT_DIVERGENT = {
     78: "source DISTANCE_PLAYER; AC 78 is SCENE_START",
 }
 
+# EFFECT_DIVERGENT: SpellEffect numbers that mean something ELSE in 3.3.5a. The effect
+# is dropped (the spell ships without it); a spell left with no other effect is rejected.
+#   45: 4.3.4 PLAY_MOVIE (MiscValue = Movie id) is AC's SPELL_EFFECT_ADD_HONOR. Ported
+#       verbatim, 93477 "Play Movie" (14222 Last Stand reward, ACI-551) handed out honor
+#       and the worgen movie never played. smartai.py plays the movie instead: a SmartAI
+#       cast of such a spell gets a SMART_ACTION_PLAY_MOVIE row spliced into its link
+#       chain (movie_spells() below is the map it uses).
+EFFECT_PLAY_MOVIE = 45
+EFFECT_DIVERGENT = {
+    EFFECT_PLAY_MOVIE: "source PLAY_MOVIE; AC 45 is ADD_HONOR (smartai plays the movie)",
+}
+
 # --- 3.3.5a core ceilings -------------------------------------------------
 # Mirrors the ASSERT block in SpellMgr::LoadSpellInfoCustomAttributes. Keep in
 # step with TOTAL_SPELL_EFFECTS / TOTAL_AURAS / TOTAL_SPELL_TARGETS in the core
@@ -128,6 +140,7 @@ E_EFFECT, E_AURA, E_RADIUS = 1, 3, 15
 E_RADIUS_MAX = 16          # 4.3.4 only: EffectRadiusMaxIndex (see radius_index())
 E_TRIGGER, E_TARGET_A, E_TARGET_B = 21, 22, 23
 E_SPELLID, E_INDEX = 24, 25
+E_MISC = 12               # MiscValue (PLAY_MOVIE: the Movie id)
 
 
 def radius_index(e):
@@ -696,6 +709,8 @@ def _problems(ctx, sid, stock_radius, dests):
         if TARGET_DEST_DB in (e[E_TARGET_A], e[E_TARGET_B]) and idx not in dests.get(sid, {}):
             why.append("TARGET_DEST_DB but no spell_target_position row for effect "
                        "%d in any held source" % (idx + 1))
+        if e[E_EFFECT] in EFFECT_DIVERGENT:
+            why.append("Effect %d: %s" % (e[E_EFFECT], EFFECT_DIVERGENT[e[E_EFFECT]]))
         if e[E_EFFECT] >= TOTAL_SPELL_EFFECTS:
             why.append("Effect %d >= %d" % (e[E_EFFECT], TOTAL_SPELL_EFFECTS))
         if e[E_AURA] >= TOTAL_AURAS:
@@ -748,6 +763,21 @@ def _build_analysis(ctx):
         if bad:
             dropped[sid] = bad
     return (ported, dropped, rejected)
+
+
+def movie_spells(ctx):
+    """{spell_id: Movie id} for every 4.3.4 spell with a PLAY_MOVIE effect (ACI-551).
+
+    3.3.5a has no spell effect for it (EFFECT_DIVERGENT), so smartai.py turns a cast
+    of one of these into SMART_ACTION_PLAY_MOVIE on the same targets.
+    """
+    _have, eff = whitemane_spells(ctx)
+    out = {}
+    for sid, effects in eff.items():
+        for e in effects.values():
+            if e[E_EFFECT] == EFFECT_PLAY_MOVIE and e[E_MISC]:
+                out[sid] = e[E_MISC]
+    return out
 
 
 def ported(ctx):

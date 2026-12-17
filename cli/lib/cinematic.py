@@ -371,12 +371,17 @@ def probe_source(path: Path) -> dict:
 
 def convert(source: Path, dest: Path, width: int, height: int,
             fps: Optional[float] = None, bitrate: Optional[str] = None,
-            has_audio: bool = True, overwrite: bool = True) -> Path:
+            has_audio: bool = True, overwrite: bool = True,
+            audio: Optional[Path] = None) -> Path:
     """
     Encode `source` (any format ffmpeg reads, incl. MP4/H.264) into a WotLK AVI.
 
     Video is letterboxed rather than stretched, so a 16:9 source lands correctly
     in 1024x576 and gets thin bars in 800x448.
+
+    `audio`: a separate soundtrack to mux instead of the source's own. Blizzard
+    ships a movie's sound as its own file (Movie.AudioFileDataID, e.g.
+    Interface/Cinematics/Worgen.mp3) and the video .avi carries none.
     """
     ffmpeg = require_ffmpeg()
     dest = Path(dest)
@@ -388,14 +393,16 @@ def convert(source: Path, dest: Path, width: int, height: int,
     cmd = [ffmpeg, '-hide_banner', '-loglevel', 'error',
            '-y' if overwrite else '-n', '-i', str(source)]
 
-    if not has_audio:
+    if audio is not None:
+        cmd += ['-i', str(audio)]
+    elif not has_audio:
         # The client expects two streams; give it a silent one rather than a
         # single-stream file.
         cmd += ['-f', 'lavfi', '-i',
                 f'anullsrc=channel_layout=stereo:sample_rate={AUDIO_SAMPLE_RATE}',
                 '-shortest']
 
-    cmd += ['-map', '0:v:0', '-map', '0:a:0' if has_audio else '1:a:0',
+    cmd += ['-map', '0:v:0', '-map', '0:a:0' if (has_audio and audio is None) else '1:a:0',
             '-c:v', 'mpeg4',
             '-vtag', VIDEO_HANDLER.decode(),
             '-pix_fmt', 'yuv420p',
@@ -424,7 +431,8 @@ def convert(source: Path, dest: Path, width: int, height: int,
 def convert_all(source: Path, out_dir: Path, base_name: str,
                 widths: Optional[List[int]] = None,
                 fps: Optional[float] = None,
-                bitrate: Optional[str] = None) -> List[Tuple[int, Path]]:
+                bitrate: Optional[str] = None,
+                audio: Optional[Path] = None) -> List[Tuple[int, Path]]:
     """Produce every client-resolvable variant: <base_name>_<width>.avi."""
     widths = widths or sorted(WOTLK_VARIANTS.keys(), reverse=True)
     probe = probe_source(source)
@@ -438,7 +446,73 @@ def convert_all(source: Path, out_dir: Path, base_name: str,
         w, h = CLIENT_VARIANTS[width]
         dest = Path(out_dir) / f'{base_name}_{width}.avi'
         convert(source, dest, w, h, fps=fps, bitrate=bitrate,
-                has_audio=probe['has_audio'])
+                has_audio=probe['has_audio'], audio=audio)
         results.append((width, dest))
 
     return results
+
+
+# =============================================================================
+# Retail source (ACI-499 / F-200)
+# =============================================================================
+
+def fetch_retail(movie_id: int, out_dir: Path, log=print) -> Dict[str, Path]:
+    """Download a movie's files from Blizzard's retail CDN into `out_dir`.
+
+    Retail Movie.db2 -> MovieVariation (video FileDataIDs) + Movie.AudioFileDataID
+    (+ SubtitleFileDataID). Retail movies are VP9 .avi with KeyID 0 (unencrypted)
+    and a separate .mp3 soundtrack, so ffmpeg reads both: feed them to `convert`
+    as SOURCE + --audio. The 4.3.4 Whitemane copies (codec PMVX) are encrypted and
+    unreadable, and the 4.3.4 .mp3 reads as 0 channels -- use these instead.
+
+    Reads the CDN tables directly and writes only into `out_dir`: it never touches
+    the casc_store index (casc_store.sync with a small fdid set would rewrite it).
+
+    Returns {'video_<width>': path, 'audio': path, 'subtitle': path}.
+    """
+    from lib import casc_store as cs, retail
+
+    movies = {r['ID']: r for r in retail._csv('Movie')}
+    row = movies.get(str(movie_id))
+    if row is None:
+        raise ValueError(f'retail Movie.db2 has no row {movie_id}')
+    want: Dict[int, str] = {}
+    for v in retail._csv('MovieVariation'):
+        if v['MovieID'] == str(movie_id):
+            want[int(v['FileDataID'])] = 'video'
+    for col, kind in (('AudioFileDataID', 'audio'), ('SubtitleFileDataID', 'subtitle')):
+        if int(row.get(col) or 0):
+            want[int(row[col])] = kind
+    _, by_id = retail.listfile()
+    cdn = cs.CDN()
+    log(f'  retail {cdn.version}: movie {movie_id} KeyID {row.get("KeyID")} -> '
+        + ', '.join(f'{f} {by_id.get(f, "?")}' for f in want))
+    cs.refresh_keys(lambda *a: None)
+    rt = cs.root(cdn)
+    cks = {f: rt[f] for f in want if f in rt}
+    enc = cs.encoding(cdn, set(cks.values()))
+    loc = cs.archive_index(cdn, set(enc.values()))
+    out_dir = Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    got: Dict[str, Path] = {}
+    for f, ck in cks.items():
+        ek = enc.get(ck)
+        if ek is None:
+            log(f'  {f}: not in encoding, skipped')
+            continue
+        if ek in loc:
+            a, off, size = loc[ek]
+            blob = cdn.get('data', a, rng=(off, size))
+        else:
+            blob = cdn.get('data', ek.hex())
+        data = cs.blte(blob)
+        name = (by_id.get(f) or f'{f}.bin').split('/')[-1]
+        dest = out_dir / name
+        dest.write_bytes(data)
+        kind = want[f]
+        if kind == 'video':
+            w = name.rsplit('_', 1)[-1].split('.')[0]
+            kind = f'video_{w}'
+        got[kind] = dest
+        log(f'  {dest}  ({len(data) / 1048576:.1f} MB)')
+    return got
