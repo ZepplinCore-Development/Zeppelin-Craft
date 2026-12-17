@@ -12,8 +12,8 @@
 --   ActionMenuID to 0 and emitted two options that render fine and do nothing.
 --   AC 3.3.5a has no per-option trainer table (no `gossip_menu_option_trainer`),
 --   so one creature = one trainer (creature_default_trainer 45286 -> 6623).
---   Re-creating the 14-option sub-menus would give 14 buttons all opening the
---   same list; instead the root menu gets one working OptionType-5 entry.
+--   (ACI-552: the core now reads ActionMenuID on a TRAINER option as the
+--   TrainerId, and the gen ports the 14-option sub-menus with one list each.)
 --
 -- ROOT CAUSE (professions missing / capped)
 --   Trainer 6623 was built from the Cata dump and shipped no entry spell at all
@@ -26,19 +26,14 @@
 --   MaxPrimaryTradeSkill = 11 (all 11 primaries learnable simultaneously).
 -- ============================================================
 
--- ---------- gossip: make the training option actually open the trainer ----------
--- This file now owns the final state of menu 510082.
-DELETE FROM gossip_menu_option WHERE MenuID = 510082;
-INSERT INTO gossip_menu_option
-  (`MenuID`, `OptionID`, `OptionIcon`, `OptionText`, `OptionBroadcastTextID`, `OptionType`,
-   `OptionNpcFlag`, `ActionMenuID`, `ActionPoiID`, `BoxCoded`, `BoxMoney`, `BoxText`, `BoxBroadcastTextID`)
-VALUES
-  -- OptionIcon 0 = chat bubble, OptionType 3 = GOSSIP_OPTION_VENDOR (npcflag 128)
-  (510082, 0, 0, 'Access profession vending machine', 0, 3, 128, 0, 0, 0, 0, '', 0),
-  -- OptionIcon 3 = trainer, OptionType 5 = GOSSIP_OPTION_TRAINER (npcflag 16).
-  -- Replaces the two dead primary/secondary options: trainer 6623 carries every
-  -- profession, so a single entry point lists all of them.
-  (510082, 1, 3, 'I''d like to purchase profession training.', 0, 5, 16, 0, 0, 0, 0, '', 0);
+-- ---------- gossip ----------
+-- ACI-552 superseded the single "purchase profession training" option this file
+-- used to write on menu 510082: the gen now ports the primary/secondary
+-- sub-menus (510104 / 510105) and gives each profession option ActionMenuID =
+-- its own stock trainer (cli/data/goblin/fixtures/profession_trainer_profiles.json),
+-- which the core lists instead of the default 6623. Menu 510082 is owned by
+-- zz_[AUTO,F-011]_27_gossip_menu_option.sql again; trainer 6623 below stays the
+-- creature_default_trainer (direct trainer-list opens).
 
 -- ---------- trainer profile ----------
 -- Stock row is emitted by zz_[AUTO,F-011]_58_trainer.sql, so edit it in place.

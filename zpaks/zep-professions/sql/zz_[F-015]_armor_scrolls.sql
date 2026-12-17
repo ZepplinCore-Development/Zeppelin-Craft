@@ -41,7 +41,7 @@ UPDATE `item_template` SET `name` = 'Scroll of Armor Warding VIII' WHERE `entry`
 -- INSCRIPTION TRAINER ENTRIES (Starter Ranks Only)
 -- =====================================================
 -- Only starter ranks are trainer-taught (same as resistance schools):
---   Rank I  (103348, skill 40)  - all trainers (121, 120, 119)
+--   Rank I  (103348, skill 40)  - all trainers (121, 120, 119) + 6511 (Jack Derrington journeyman list, ACI-552)
 --   Rank V  (103352, skill 325) - Master + Grand Master (120, 119)
 --   Rank VII(103354, skill 395) - Grand Master only (119)
 -- Progression ranks (II, III, IV, VI, VIII) are dungeon recipe drops.
@@ -52,7 +52,8 @@ DELETE FROM `trainer_spell` WHERE `SpellId` IN (103348, 103352, 103354);
 INSERT INTO `trainer_spell` (`TrainerId`, `SpellId`, `MoneyCost`, `ReqSkillLine`, `ReqSkillRank`, `ReqAbility1`, `ReqAbility2`, `ReqAbility3`, `ReqLevel`) VALUES
 (121, 103348, 50, 773, 40, 0, 0, 0, 0),    -- Armor Warding I (Artisan)
 (120, 103348, 50, 773, 40, 0, 0, 0, 0),    -- Armor Warding I (Master)
-(119, 103348, 50, 773, 40, 0, 0, 0, 0);    -- Armor Warding I (Grand Master)
+(119, 103348, 50, 773, 40, 0, 0, 0, 0),    -- Armor Warding I (Grand Master)
+(6511, 103348, 50, 773, 40, 0, 0, 0, 0);   -- Armor Warding I (Jack Derrington journeyman, ACI-552)
 
 -- Rank V - TBC starter (skill 325, cost 1g 50s)
 INSERT INTO `trainer_spell` (`TrainerId`, `SpellId`, `MoneyCost`, `ReqSkillLine`, `ReqSkillRank`, `ReqAbility1`, `ReqAbility2`, `ReqAbility3`, `ReqLevel`) VALUES

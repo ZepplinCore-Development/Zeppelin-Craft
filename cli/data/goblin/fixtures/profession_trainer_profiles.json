@@ -1,0 +1,19 @@
+{
+ "_note": "ACI-552 / ACI-317: goblin_gen gossip gives every option that trains ONE profession (OptionType 5, English text names it) ActionMenuID = the TrainerId below; the Zeppelin core (ACI-552, PlayerGossip.cpp / NPCHandler.cpp) lists that trainer instead of the creature's single creature_default_trainer. Goblin port = KTC Train-a-Tron Deluxe 45286, 'teaches every trade, no limits' (I-317): stock 3.3.5a trainers with the full Apprentice->Grand Master ladder, incl. the ACF-001 tool recipes on 59/89/94/111. Per port: the Gilneas fixture uses town-tier lists.",
+ "profiles": {
+  "Alchemy": 65,
+  "Blacksmithing": 59,
+  "Enchanting": 94,
+  "Engineering": 89,
+  "Herbalism": 71,
+  "Inscription": 119,
+  "Jewelcrafting": 111,
+  "Leatherworking": 63,
+  "Mining": 78,
+  "Skinning": 102,
+  "Tailoring": 72,
+  "Cooking": 75,
+  "Fishing": 97,
+  "First Aid": 81
+ }
+}

@@ -123,12 +123,13 @@ INSERT INTO `trainer_spell` (`TrainerId`, `SpellId`, `MoneyCost`, `ReqSkillLine`
 
 -- =====================================================
 -- JC TRAINER SPELLS (Fastener + Assembly recipes)
--- Trainers: 111 (GM), 112 (Master), 113 (city)
+-- Trainers: 111 (GM), 112 (Master), 113 (city), 6512 (Journeyman list of Jack
+-- Derrington 50247, ACI-552: recipes to skill 150 only)
 -- =====================================================
 
 -- Copper Fasteners (91256) - skill 75 - all JC trainers
 INSERT INTO `trainer_spell` (`TrainerId`, `SpellId`, `MoneyCost`, `ReqSkillLine`, `ReqSkillRank`) VALUES
-(111, 91256, 500, 755, 75), (112, 91256, 500, 755, 75), (113, 91256, 500, 755, 75);
+(111, 91256, 500, 755, 75), (112, 91256, 500, 755, 75), (113, 91256, 500, 755, 75), (6512, 91256, 500, 755, 75);
 
 -- Truesilver Fasteners (91257) - skill 225
 INSERT INTO `trainer_spell` (`TrainerId`, `SpellId`, `MoneyCost`, `ReqSkillLine`, `ReqSkillRank`) VALUES
@@ -144,7 +145,7 @@ INSERT INTO `trainer_spell` (`TrainerId`, `SpellId`, `MoneyCost`, `ReqSkillLine`
 
 -- Journeyman Jeweler's Kit (91267) - skill 75 - all JC trainers
 INSERT INTO `trainer_spell` (`TrainerId`, `SpellId`, `MoneyCost`, `ReqSkillLine`, `ReqSkillRank`) VALUES
-(111, 91267, 1000, 755, 75), (112, 91267, 1000, 755, 75), (113, 91267, 1000, 755, 75);
+(111, 91267, 1000, 755, 75), (112, 91267, 1000, 755, 75), (113, 91267, 1000, 755, 75), (6512, 91267, 1000, 755, 75);
 
 -- Artisan Jeweler's Kit (91268) - skill 225
 INSERT INTO `trainer_spell` (`TrainerId`, `SpellId`, `MoneyCost`, `ReqSkillLine`, `ReqSkillRank`) VALUES

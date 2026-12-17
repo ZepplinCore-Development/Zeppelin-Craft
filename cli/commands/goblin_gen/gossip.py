@@ -61,16 +61,44 @@ MENU_CLOSURE_SKIP = {
     1221,   # stock innkeeper "What can I do at an inn?" — AC answers this natively
     10371,  # Dual Talent Specialization info; AC drives it from OptionType 18
     23620,  # "Back." page of the dual-spec menu above
-    # I-317: 12045/12046 are the Train-a-Tron's primary/secondary profession
-    # sub-menus reached from 12002 — NOT vendor scaffolding, as this entry
-    # previously claimed. Their rows are per-profession OptionType-5 entries, but
-    # AC 3.3.5a has no `gossip_menu_option_trainer`, so every one of them would
-    # open the same creature_default_trainer list (6623, all professions). They
-    # stay skipped on purpose; zz_[I-317]_train_a_tron_professions.sql replaces
-    # the two dead parent options with one working OptionType-5 entry on 510082.
-    12045,
-    12046,
+    # I-317 / ACI-552: 12045/12046 (Train-a-Tron primary/secondary profession
+    # sub-menus) are no longer skipped: per-profession options now open their own
+    # trainer list (see _profession_trainer below), so they ship.
 }
+
+# ACI-552: AC 3.3.5a has no `gossip_menu_option_trainer`; a TRAINER option opened
+# the creature's one creature_default_trainer whatever was clicked. Our core reads
+# ActionMenuID on an OptionType-5 option as the TrainerId to list (the same way
+# stock AC reads it as the vendor entry on a VENDOR option). An option that trains
+# exactly one profession gets that profession's stock 3.3.5a trainer profile from
+# the port's fixtures/profession_trainer_profiles.json (per port: goblin = full
+# Grand Master ladders for the Train-a-Tron, gilneas = town-tier lists for Jack).
+GOSSIP_OPTION_GOSSIP, GOSSIP_OPTION_VENDOR, GOSSIP_OPTION_TRAINER = 1, 3, 5
+
+
+def _profession_profiles(ctx):
+    import os
+    if not os.path.exists(os.path.join(ctx.profile.fixtures_dir,
+                                       "profession_trainer_profiles.json")):
+        return {}
+    return ctx.fixture("profession_trainer_profiles")["profiles"]
+
+
+def _profession_trainer(profiles, text, otype, amid):
+    """(OptionType, OptionIcon, OptionNpcFlag, TrainerId) for a one-profession
+    training option, else None. Matches an OptionType-5 option whose English text
+    names exactly one profession ("Train me in Mining.", "Alchemy"), and also a
+    bare profession name left as a dead OptionType-1 row with no action (donor
+    Train-a-Tron menu 12046 "First Aid")."""
+    t = (text or "").strip().rstrip(".").lower()
+    hits = [p for p in profiles if p.lower() in t]
+    if len(hits) != 1:
+        return None
+    if otype == GOSSIP_OPTION_TRAINER:
+        return (GOSSIP_OPTION_TRAINER, None, None, profiles[hits[0]])
+    if otype == GOSSIP_OPTION_GOSSIP and amid <= 0 and t == hits[0].lower():
+        return (GOSSIP_OPTION_TRAINER, 3, 16, profiles[hits[0]])   # icon 3 = trainer, npcflag 16
+    return None
 
 
 def _i(v, d=0):
@@ -251,22 +279,38 @@ def emit(ctx):
              "WHERE CAST(TRIM(menu_id) AS SIGNED) IN (%s)" % mset)
     ctx.col.delete("gossip_menu_option", "MenuID BETWEEN %d AND %d" % (MENU_BASE, MENU_BASE + 9999))
     dead_clicks = []
+    prof_profiles, prof_trainers = _profession_profiles(ctx), 0
     for r in opts:
         amid = _i(r["action_menu_id"])
-        amid2 = menu_remap.get(amid, 0) if amid > 0 else 0
+        otype, oicon, oflag = _i(r["option_id"]), _i(r["option_icon"]), _i(r["npc_option_npcflag"])
+        src_menu, oidx = _i(r["menu_id"]), _i(r["id"])
+        otext = en.gossip_option(src_menu, oidx, r["option_text"])
+        pt = _profession_trainer(prof_profiles, otext, otype, amid)
+        if pt:
+            # ACI-552: ActionMenuID = TrainerId of this profession's list
+            otype, oicon, oflag, amid2 = (pt[0], pt[1] if pt[1] is not None else oicon,
+                                          pt[2] if pt[2] is not None else oflag, pt[3])
+            prof_trainers += 1
+            amid = 0
+        elif otype == GOSSIP_OPTION_VENDOR:
+            # AC reads ActionMenuID on a VENDOR option as the vendor entry to list
+            # (PlayerGossip SendListInventory); the donor's value there is a menu id
+            # (Train-a-Tron 12002/0 -> 12045), never a vendor. 0 = the NPC's own.
+            amid = amid2 = 0
+        else:
+            amid2 = menu_remap.get(amid, 0) if amid > 0 else 0
         if amid > 0 and not amid2:
             # An OptionType-1 option with an unresolved ActionMenuID renders fine and
             # does nothing when clicked. That must never be a silent 0 again (I-286).
             dead_clicks.append((menu_remap[_i(r["menu_id"])], _i(r["id"]), amid,
                                 (r["option_text"] or "").strip()[:40]))
-        src_menu, oidx = _i(r["menu_id"]), _i(r["id"])
         ctx.col.add("gossip_menu_option", {
             "MenuID": menu_remap[src_menu], "OptionID": oidx,
-            "OptionIcon": _i(r["option_icon"]),
+            "OptionIcon": oicon,
             # I-302: keyed on the SOURCE menu id, which tdb434 shares with the dump.
-            "OptionText": R(_esc(en.gossip_option(src_menu, oidx, r["option_text"]))),
-            "OptionBroadcastTextID": 0, "OptionType": _i(r["option_id"]),
-            "OptionNpcFlag": _i(r["npc_option_npcflag"]), "ActionMenuID": amid2,
+            "OptionText": R(_esc(otext)),
+            "OptionBroadcastTextID": 0, "OptionType": otype,
+            "OptionNpcFlag": oflag, "ActionMenuID": amid2,
             "ActionPoiID": _i(r["action_poi_id"]), "BoxCoded": _i(r["box_coded"]),
             "BoxMoney": _i(r["box_money"]),
             # No BoxText in the port is localised; demojibake only (I-302).
@@ -363,10 +407,11 @@ def emit(ctx):
             })
 
     out = ("gossip: %d menus (+%d chained sub-menus), %d npc_text, %d options, "
-           "%d NPCs + %d GOs repointed; conditions=%d (%d dropped); derived=%d menus"
+           "%d NPCs + %d GOs repointed; conditions=%d (%d dropped); derived=%d menus; "
+           "profession trainer options=%d"
            "\n  %s"
            % (len(menus), len(closure_only), len(ntrows), len(opts), len(cre_menu),
-              go_repointed, len(kept), dropped, len(_DERIVED), en.summary()))
+              go_repointed, len(kept), dropped, len(_DERIVED), prof_trainers, en.summary()))
     if dead_clicks:
         out += "\n  %d option(s) keep ActionMenuID=0 -> DEAD CLICK:" % len(dead_clicks)
         for mm, oid, src, txt in dead_clicks:

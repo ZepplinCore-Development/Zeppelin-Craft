@@ -1832,6 +1832,40 @@ def _selftest():
     click.echo(click.style('capture path OK (private-colormap window reads back exact R/G/B/W)', fg='green'))
 
 
+@client.command('trainer-options')
+@click.argument('instance', type=click.Path(exists=True, file_okay=False))
+@click.argument('entry', type=int)
+@click.option('--option', 'options', type=int, multiple=True, help='only these OptionIDs (repeatable)')
+@click.option('--via', type=int, multiple=True, help='root-menu OptionIDs to click first to reach the trainer sub-menu (repeatable, in order)')
+def client_trainer_options(instance, entry, options, via):
+    """Check that each trainer gossip option of NPC ENTRY opens its own trainer list (ACI-552).
+
+    \b
+    Drives a RUNNING agent-wow instance (Track A) standing next to the NPC: gossip hello,
+    select every OptionType-5 option, and size up the SMSG_TRAINER_LIST that comes back
+    (the instance must log at `log_level: debug`, which prints `bytes=` per packet).
+    Expected profile per option = gossip_menu_option.ActionMenuID when a `trainer` row has
+    that id, else creature_default_trainer (core rule, ACI-552). The packet size gives the
+    spell count for a given greeting; class/race-filtered spells make it <= the row count.
+      zep client trainer-options Zeppelin-Tools/agent-wow-i552 50247   # Gilneas Jack
+      zep client trainer-options DIR 45286 --via 1                     # Kezan Train-a-Tron primary
+      zep client trainer-options DIR 45286 --via 2                     # ... secondary
+    OK = the expected profile matches and the default list (in full) does not. Before the ACI-552 core build every
+    option matches only the default trainer (the bug). GM bots: `.gm on` sees every phase.
+    """
+    from lib import trainer_options as tro
+    rows = tro.check(Path(instance), entry, set(options) or None, via)
+    bad = 0
+    for r in rows:
+        m = ', '.join(f'{t} ({n}/{rows_})' for t, n, rows_ in r['matches']) or '-'
+        bad += not r['ok']
+        click.echo(f"{'OK ' if r['ok'] else 'BAD'} option {r['option']:>2} {r['text'][:34]:<34} "
+                   f"expect {r['trainer']:<5} bytes={r['bytes']} matches: {m}")
+    click.echo(f'{len(rows) - bad}/{len(rows)} options open their own trainer list')
+    if bad:
+        raise SystemExit(1)
+
+
 @client.command('bot-ports')
 @click.option('--allocate', 'alloc_dir', type=click.Path(file_okay=False), help='instance dir to give a port (prints it)')
 @click.option('--owner', default='', help='feature/session owning the instance, e.g. "ACF-244 rare tests"')

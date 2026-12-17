@@ -1,0 +1,169 @@
+From 1eb816d395263b65223b177bf1a1d63132ee6e85 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Thu, 17 Dec 2026 02:37:22 +0000
+Subject: [PATCH] feat: gossip trainer option opens the trainer named in
+ ActionMenuID; buys use the list on screen (ACI-552)
+
+- PlayerGossip: GOSSIP_OPTION_TRAINER with ActionMenuID>0 sends that TrainerId
+- ObjectMgr::GetTrainerById; SendTrainerList(npc, trainerId)
+- WorldSession m_currentTrainerGUID/Id so CMSG_TRAINER_BUY_SPELL checks the shown list
+- Verified on live: Jack 50247 11/11 lists, Train-a-Tron 11/11 + 3/3, buy from list 622
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJTszCPe7S31Jed8ChX
+---
+ .../game/Entities/Player/PlayerGossip.cpp      |  8 ++++++--
+ src/server/game/Globals/ObjectMgr.cpp          |  6 ++++++
+ src/server/game/Globals/ObjectMgr.h            |  1 +
+ src/server/game/Handlers/NPCHandler.cpp        | 18 +++++++++++++++---
+ src/server/game/Server/WorldSession.cpp        |  1 +
+ src/server/game/Server/WorldSession.h          | 11 ++++++++++-
+ 6 files changed, 39 insertions(+), 6 deletions(-)
+
+diff --git a/src/server/game/Entities/Player/PlayerGossip.cpp b/src/server/game/Entities/Player/PlayerGossip.cpp
+index dc6a48924..cce379c80 100644
+--- a/src/server/game/Entities/Player/PlayerGossip.cpp
++++ b/src/server/game/Entities/Player/PlayerGossip.cpp
+@@ -118,7 +118,10 @@ void Player::PrepareGossipMenu(WorldObject* source, uint32 menuId /*= 0*/, bool
+                     break;
+                 case GOSSIP_OPTION_TRAINER:
+                 {
+-                    Trainer::Trainer const* trainer = sObjectMgr->GetTrainer(creature->GetEntry());
++                    // ACI-552: ActionMenuID on a TRAINER option = TrainerId of the list it opens
++                    Trainer::Trainer const* trainer = itr->second.ActionMenuID ? sObjectMgr->GetTrainerById(itr->second.ActionMenuID) : nullptr;
++                    if (!trainer)
++                        trainer = sObjectMgr->GetTrainer(creature->GetEntry());
+                     if (!trainer || !trainer->IsTrainerValidForPlayer(this))
+                     {
+                         LOG_ERROR("sql.sql", "GOSSIP_OPTION_TRAINER:: Player {} (GUID: {}) requested wrong gossip menu: {} at Creature: {} (Entry: {})",
+@@ -333,7 +336,8 @@ void Player::OnGossipSelect(WorldObject* source, uint32 gossipListId, uint32 men
+             GetSession()->SendStablePet(guid);
+             break;
+         case GOSSIP_OPTION_TRAINER:
+-            GetSession()->SendTrainerList(source->ToCreature());
++            // ACI-552: ActionMenuID = TrainerId (0 = creature_default_trainer), like VENDOR's vendor entry
++            GetSession()->SendTrainerList(source->ToCreature(), menuItemData->GossipActionMenuId);
+             break;
+         case GOSSIP_OPTION_LEARNDUALSPEC:
+             if (GetSpecsCount() == 1 && GetLevel() >= sWorld->getIntConfig(CONFIG_MIN_DUALSPEC_LEVEL))
+diff --git a/src/server/game/Globals/ObjectMgr.cpp b/src/server/game/Globals/ObjectMgr.cpp
+index bd617771e..f8c0467d3 100644
+--- a/src/server/game/Globals/ObjectMgr.cpp
++++ b/src/server/game/Globals/ObjectMgr.cpp
+@@ -10213,6 +10213,12 @@ Trainer::Trainer* ObjectMgr::GetTrainer(uint32 creatureId)
+     return nullptr;
+ }
+ 
++// ACI-552: a trainer profile by `trainer`.Id, for gossip options that open a specific list
++Trainer::Trainer* ObjectMgr::GetTrainerById(uint32 trainerId)
++{
++    return Acore::Containers::MapGetValuePtr(_trainers, trainerId);
++}
++
+ int ObjectMgr::LoadReferenceVendor(int32 vendor, int32 item, std::set<uint32>* skip_vendors)
+ {
+     // find all items from the reference vendor
+diff --git a/src/server/game/Globals/ObjectMgr.h b/src/server/game/Globals/ObjectMgr.h
+index 3a0325512..e020d9120 100644
+--- a/src/server/game/Globals/ObjectMgr.h
++++ b/src/server/game/Globals/ObjectMgr.h
+@@ -1453,6 +1453,7 @@ public:
+     bool DeleteGameTele(std::string_view name);
+ 
+     Trainer::Trainer* GetTrainer(uint32 creatureId);
++    Trainer::Trainer* GetTrainerById(uint32 trainerId); // ACI-552
+     std::vector<Trainer::Trainer const*> const& GetClassTrainers(uint8 classId) const { return _classTrainers.at(classId); }
+ 
+     [[nodiscard]] VendorItemData const* GetNpcVendorItemList(uint32 entry) const
+diff --git a/src/server/game/Handlers/NPCHandler.cpp b/src/server/game/Handlers/NPCHandler.cpp
+index 62f117b9d..46b2dd8cd 100644
+--- a/src/server/game/Handlers/NPCHandler.cpp
++++ b/src/server/game/Handlers/NPCHandler.cpp
+@@ -90,13 +90,20 @@ void WorldSession::HandleTrainerListOpcode(WorldPackets::NPC::Hello& packet)
+     SendTrainerList(npc);
+ }
+ 
+-void WorldSession::SendTrainerList(Creature* npc)
++void WorldSession::SendTrainerList(Creature* npc, uint32 trainerId /*= 0*/)
+ {
+     // remove fake death
+     if (GetPlayer()->HasUnitState(UNIT_STATE_DIED))
+         GetPlayer()->RemoveAurasByType(SPELL_AURA_FEIGN_DEATH);
+ 
+-    Trainer::Trainer const* trainer = sObjectMgr->GetTrainer(npc->GetEntry());
++    // ACI-552: a per-option trainer (gossip ActionMenuID = TrainerId) when it names an
++    // existing profile, else the creature's default trainer as before.
++    Trainer::Trainer const* trainer = trainerId ? sObjectMgr->GetTrainerById(trainerId) : nullptr;
++    if (!trainer)
++        trainerId = 0;
++    SetCurrentTrainer(npc->GetGUID(), trainerId);
++    if (!trainer)
++        trainer = sObjectMgr->GetTrainer(npc->GetEntry());
+     if (!trainer)
+     {
+         LOG_DEBUG("network", "WorldSession: SendTrainerList - trainer spells not found for {}", npc->GetGUID().ToString().c_str());
+@@ -129,7 +136,12 @@ void WorldSession::HandleTrainerBuySpellOpcode(WorldPackets::NPC::TrainerBuySpel
+     if (GetPlayer()->HasUnitState(UNIT_STATE_DIED))
+         GetPlayer()->RemoveAurasByType(SPELL_AURA_FEIGN_DEATH);
+ 
+-    Trainer::Trainer* trainer = sObjectMgr->GetTrainer(npc->GetEntry());
++    // ACI-552: teach from the per-option trainer list this npc last showed, if any.
++    Trainer::Trainer* trainer = nullptr;
++    if (uint32 trainerId = GetCurrentTrainer(npc->GetGUID()))
++        trainer = sObjectMgr->GetTrainerById(trainerId);
++    if (!trainer)
++        trainer = sObjectMgr->GetTrainer(npc->GetEntry());
+     if (!trainer)
+         return;
+ 
+diff --git a/src/server/game/Server/WorldSession.cpp b/src/server/game/Server/WorldSession.cpp
+index fc9639807..b3f160add 100644
+--- a/src/server/game/Server/WorldSession.cpp
++++ b/src/server/game/Server/WorldSession.cpp
+@@ -139,6 +139,7 @@ WorldSession::WorldSession(uint32 id, std::string&& name, uint32 accountFlags, s
+     recruiterId(recruiter),
+     isRecruiter(isARecruiter),
+     m_currentVendorEntry(0),
++    m_currentTrainerId(0),
+     _calendarEventCreationCooldown(0),
+     _addonMessageReceiveCount(0),
+     _timeSyncClockDeltaQueue(6),
+diff --git a/src/server/game/Server/WorldSession.h b/src/server/game/Server/WorldSession.h
+index f6ebbc36d..8bab5c9e7 100644
+--- a/src/server/game/Server/WorldSession.h
++++ b/src/server/game/Server/WorldSession.h
+@@ -524,6 +524,11 @@ public:
+     uint32 GetCurrentVendor() const { return m_currentVendorEntry; }
+     void SetCurrentVendor(uint32 vendorEntry) { m_currentVendorEntry = vendorEntry; }
+ 
++    // ACI-552: the trainer profile last listed by a per-option trainer gossip, so
++    // CMSG_TRAINER_BUY_SPELL teaches from the list the player is looking at.
++    uint32 GetCurrentTrainer(ObjectGuid npcGuid) const { return npcGuid == m_currentTrainerGUID ? m_currentTrainerId : 0; }
++    void SetCurrentTrainer(ObjectGuid npcGuid, uint32 trainerId) { m_currentTrainerGUID = npcGuid; m_currentTrainerId = trainerId; }
++
+     ObjectGuid::LowType GetGuidLow() const;
+     void SetSecurity(AccountTypes security) { _security = security; }
+     std::string const& GetRemoteAddress() { return m_Address; }
+@@ -584,7 +589,9 @@ public:
+     //void SendTestCreatureQueryOpcode(uint32 entry, ObjectGuid guid, uint32 testvalue);
+     void SendNameQueryOpcode(ObjectGuid guid);
+ 
+-    void SendTrainerList(Creature* npc);
++    // ACI-552: trainerId != 0 lists that `trainer` profile instead of the creature's
++    // creature_default_trainer (gossip_menu_option OptionType 5 + ActionMenuID = TrainerId).
++    void SendTrainerList(Creature* npc, uint32 trainerId = 0);
+     void SendListInventory(ObjectGuid guid, uint32 vendorEntry = 0);
+     void SendShowBank(ObjectGuid guid);
+     bool CanOpenMailBox(ObjectGuid guid);
+@@ -1346,6 +1353,8 @@ private:
+     bool isRecruiter;
+     LockedQueue<WorldPacket*> _recvQueue;
+     uint32 m_currentVendorEntry;
++    ObjectGuid m_currentTrainerGUID;   // ACI-552
++    uint32 m_currentTrainerId;         // ACI-552
+     ObjectGuid m_currentBankerGUID;
+     uint32 _offlineTime;
+     bool _kicked;
+-- 
+2.34.1
+

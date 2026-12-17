@@ -1,0 +1,19 @@
+{
+ "_note": "ACI-552: Jack 'All-Trades' Derrington 50247 ('I can teach you the basics of any gathering or production profession, but that's all'): each 'Train me in X' option opens a JOURNEYMAN-tier list (Apprentice + Journeyman rank, recipes to skill 150, no Expert/Artisan). Crafts = the stock 3.3.5a journeyman profiles 612/617/622/627/632/637 (unassigned since IPP consolidation repointed their NPCs). Stock has no journeyman-capped Herbalism/Inscription/Jewelcrafting/Mining/Skinning list, so 6510-6514 are custom copies of the stock town trainers 641/121/113/642/643 cut at skill 150, owned by zpaks/zep-gilneas-start/sql/zz_[I-552]_jack_derrington_trainer_options.sql. Cooking/Fishing/First Aid: Jack has no option for them. See the goblin fixture for the mechanism.",
+ "profiles": {
+  "Alchemy": 612,
+  "Blacksmithing": 617,
+  "Enchanting": 622,
+  "Engineering": 627,
+  "Herbalism": 6510,
+  "Inscription": 6511,
+  "Jewelcrafting": 6512,
+  "Leatherworking": 632,
+  "Mining": 6513,
+  "Skinning": 6514,
+  "Tailoring": 637,
+  "Cooking": 644,
+  "Fishing": 647,
+  "First Aid": 645
+ }
+}

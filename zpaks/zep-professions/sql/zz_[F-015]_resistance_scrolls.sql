@@ -1346,7 +1346,8 @@ DELETE FROM `trainer_spell` WHERE `SpellId` = 103340;
 DELETE FROM `trainer_spell` WHERE `SpellId` = 103341;
 
 -- Rank I - Vanilla starter (Skill 25-35, cost 50c)
--- ReqSkillRank <= 315: All trainers (121, 120, 119)
+-- ReqSkillRank <= 315: All trainers (121, 120, 119) + 6511 (Jack Derrington
+-- 50247 journeyman list, ACI-552)
 INSERT INTO `trainer_spell` (`TrainerId`, `SpellId`, `MoneyCost`, `ReqSkillLine`, `ReqSkillRank`, `ReqAbility1`, `ReqAbility2`, `ReqAbility3`, `ReqLevel`) VALUES
 (121, 103300, 50, 773, 25, 0, 0, 0, 0),    -- Fire Warding I (Artisan)
 (120, 103300, 50, 773, 25, 0, 0, 0, 0),    -- Fire Warding I (Master)
@@ -1365,7 +1366,13 @@ INSERT INTO `trainer_spell` (`TrainerId`, `SpellId`, `MoneyCost`, `ReqSkillLine`
 (119, 103304, 50, 773, 35, 0, 0, 0, 0),    -- Nature Warding I (Grand Master)
 (121, 103305, 50, 773, 35, 0, 0, 0, 0),    -- Holy Warding I (Artisan)
 (120, 103305, 50, 773, 35, 0, 0, 0, 0),    -- Holy Warding I (Master)
-(119, 103305, 50, 773, 35, 0, 0, 0, 0);    -- Holy Warding I (Grand Master)
+(119, 103305, 50, 773, 35, 0, 0, 0, 0),    -- Holy Warding I (Grand Master)
+(6511, 103300, 50, 773, 25, 0, 0, 0, 0),   -- Fire Warding I (Jack Derrington journeyman, ACI-552)
+(6511, 103301, 50, 773, 25, 0, 0, 0, 0),   -- Frost Warding I (Jack Derrington journeyman, ACI-552)
+(6511, 103302, 50, 773, 30, 0, 0, 0, 0),   -- Arcane Warding I (Jack Derrington journeyman, ACI-552)
+(6511, 103303, 50, 773, 30, 0, 0, 0, 0),   -- Shadow Warding I (Jack Derrington journeyman, ACI-552)
+(6511, 103304, 50, 773, 35, 0, 0, 0, 0),   -- Nature Warding I (Jack Derrington journeyman, ACI-552)
+(6511, 103305, 50, 773, 35, 0, 0, 0, 0);   -- Holy Warding I (Jack Derrington journeyman, ACI-552)
 
 -- Rank V - TBC starter (Skill 310-320, cost 1g 50s)
 -- ReqSkillRank 316-350: Master and Grand Master trainers (120, 119)
