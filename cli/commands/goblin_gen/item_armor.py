@@ -39,6 +39,13 @@ def _world_query(sql):
     return rows
 
 
+# Stock WotLK items end at 56806; every custom range (Item Reservations.csv) starts at 56900.
+# Analogs must be stock only: excluding just this port's own range let the OTHER port's
+# items into the averages, so a goblin regen drifted 5 goblin armor values once the
+# Gilneas items were applied (12->13, 37->39, 115->120 ...), and vice versa (ACI-527).
+STOCK_ITEM_CEILING = 56900
+
+
 def emit(ctx):
     # Overlay: read this zone's custom armor pieces straight from the collector's
     # base rows (no dependency on the item SQL being applied first), and derive
@@ -54,10 +61,10 @@ def emit(ctx):
 
     stock = _world_query(
         "SELECT subclass,InventoryType,ItemLevel,ROUND(AVG(armor)) FROM item_template "
-        "WHERE class=4 AND armor>0 AND entry NOT BETWEEN %d AND %d "
+        "WHERE class=4 AND armor>0 AND entry < %d "
         "AND subclass IN %s AND InventoryType IN %s "
         "GROUP BY subclass,InventoryType,ItemLevel"
-        % (ctx.profile.item_lo, ctx.profile.item_hi, ARMOR_SUBCLASSES, ARMOR_SLOTS))
+        % (STOCK_ITEM_CEILING, ARMOR_SUBCLASSES, ARMOR_SLOTS))
     lookup = {}
     for sc, it, ilvl, arm in stock:
         lookup.setdefault((int(sc), int(it)), {})[int(ilvl)] = int(float(arm))
