@@ -209,7 +209,52 @@ def emit(ctx):
         closure |= frontier
     closure_only = sorted(closure)
 
-    menus = cre_menus + go_only + closure_only
+    # ---- TDB 4.3.4 option actions (ACI-499 Chris Moller "Why pie over cake?") --
+    # Neltharion's dump lost most option links: its gossip_menu_option rows carry
+    # action_menu_id 0 even where the sub-menu itself is in the dump (11794/1 ->
+    # 11795, the pie answer). TDB 4.3.4 keeps the link in its own table,
+    # gossip_menu_option_action (MenuId, OptionIndex) -> ActionMenuId. Use it for
+    # a GOSSIP-type option the donor left at 0. Menus reached only through these
+    # links are a 4th tier appended after closure_only, so adding the tier never
+    # renumbers an id an older tier (or a hand-owned zz_ file) already uses.
+    tdb_act = {(_i(r["m"]), _i(r["o"])): _i(r["a"]) for r in ctx.tdb_q(
+        "SELECT MenuId AS m, OptionIndex AS o, ActionMenuId AS a "
+        "FROM gossip_menu_option_action WHERE ActionMenuId > 0")}
+    nel_has_menu = {_i(r["e"]) for r in q(
+        "SELECT DISTINCT CAST(TRIM(entry) AS SIGNED) AS e FROM gossip_menu")}
+
+    prof_profiles = _profession_profiles(ctx)
+
+    def _tdb_action(src_menu, oidx, otype, amid, text):
+        """TDB sub-menu for a donor GOSSIP option left at ActionMenuID 0, else 0.
+        Only targets the Neltharion dump actually has (its text is what ships).
+        Never for an option the ACI-552 profession rule turns into a trainer list
+        (Train-a-Tron 12046/1 "First Aid" -> TDB 12047, an error-text page)."""
+        if otype != GOSSIP_OPTION_GOSSIP or amid > 0:
+            return 0
+        if _profession_trainer(prof_profiles, en.gossip_option(src_menu, oidx, text),
+                               otype, amid):
+            return 0
+        a = tdb_act.get((src_menu, oidx), 0)
+        return a if a in nel_has_menu and a not in MENU_CLOSURE_SKIP else 0
+
+    known = set(cre_menus) | set(go_only) | closure
+    tdb_closure, frontier = set(), set(known)
+    while frontier:
+        nxt = set()
+        for r in q("SELECT CAST(TRIM(menu_id) AS SIGNED) AS m, CAST(TRIM(id) AS SIGNED) AS o, "
+                   "CAST(TRIM(option_id) AS SIGNED) AS t, option_text AS x, "
+                   "CAST(TRIM(action_menu_id) AS SIGNED) AS a FROM gossip_menu_option "
+                   "WHERE CAST(TRIM(menu_id) AS SIGNED) IN (%s)" % ",".join(map(str, frontier))):
+            a = _i(r["a"]) if _i(r["a"]) > 0 else _tdb_action(
+                _i(r["m"]), _i(r["o"]), _i(r["t"]), _i(r["a"]), r["x"])
+            if a > 0:
+                nxt.add(a)
+        frontier = nxt - known - tdb_closure - MENU_CLOSURE_SKIP
+        tdb_closure |= frontier
+    tdb_closure_only = sorted(tdb_closure)
+
+    menus = cre_menus + go_only + closure_only + tdb_closure_only
     mset = ",".join(map(str, menus))
 
     gm = [(_i(r["e"]), _i(r["t"])) for r in
@@ -224,9 +269,12 @@ def emit(ctx):
     cre_textids = sorted({t for e, t in gm if t > 0 and e in cre_menu_set})
     go_textids = sorted({t for e, t in gm if t > 0 and e in go_menu_set}
                         - set(cre_textids))
-    closure_textids = sorted({t for e, t in gm if t > 0}
+    closure_menu_set = set(closure_only)
+    closure_textids = sorted({t for e, t in gm if t > 0 and e in closure_menu_set}
                              - set(cre_textids) - set(go_textids))
-    textids = cre_textids + go_textids + closure_textids
+    tdb_textids = sorted({t for e, t in gm if t > 0}
+                         - set(cre_textids) - set(go_textids) - set(closure_textids))
+    textids = cre_textids + go_textids + closure_textids + tdb_textids
     TXT_BASE, MENU_BASE = ctx.profile.npc_text_base, ctx.profile.gossip_menu_base
     menu_remap = {m: MENU_BASE + ix for ix, m in enumerate(menus)}
     text_remap = {t: TXT_BASE + ix for ix, t in enumerate(textids)}
@@ -279,7 +327,7 @@ def emit(ctx):
              "WHERE CAST(TRIM(menu_id) AS SIGNED) IN (%s)" % mset)
     ctx.col.delete("gossip_menu_option", "MenuID BETWEEN %d AND %d" % (MENU_BASE, MENU_BASE + 9999))
     dead_clicks = []
-    prof_profiles, prof_trainers = _profession_profiles(ctx), 0
+    prof_trainers, tdb_linked = 0, 0
     for r in opts:
         amid = _i(r["action_menu_id"])
         otype, oicon, oflag = _i(r["option_id"]), _i(r["option_icon"]), _i(r["npc_option_npcflag"])
@@ -298,6 +346,9 @@ def emit(ctx):
             # (Train-a-Tron 12002/0 -> 12045), never a vendor. 0 = the NPC's own.
             amid = amid2 = 0
         else:
+            ta = _tdb_action(src_menu, oidx, otype, amid, r["option_text"])
+            if ta:
+                amid, tdb_linked = ta, tdb_linked + 1
             amid2 = menu_remap.get(amid, 0) if amid > 0 else 0
         if amid > 0 and not amid2:
             # An OptionType-1 option with an unresolved ActionMenuID renders fine and
@@ -408,10 +459,11 @@ def emit(ctx):
 
     out = ("gossip: %d menus (+%d chained sub-menus), %d npc_text, %d options, "
            "%d NPCs + %d GOs repointed; conditions=%d (%d dropped); derived=%d menus; "
-           "profession trainer options=%d"
+           "profession trainer options=%d; TDB-linked options=%d (+%d TDB sub-menus)"
            "\n  %s"
            % (len(menus), len(closure_only), len(ntrows), len(opts), len(cre_menu),
-              go_repointed, len(kept), dropped, len(_DERIVED), prof_trainers, en.summary()))
+              go_repointed, len(kept), dropped, len(_DERIVED), prof_trainers,
+              tdb_linked, len(tdb_closure_only), en.summary()))
     if dead_clicks:
         out += "\n  %d option(s) keep ActionMenuID=0 -> DEAD CLICK:" % len(dead_clicks)
         for mm, oid, src, txt in dead_clicks:
