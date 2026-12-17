@@ -69,7 +69,8 @@ the derived scope needs both zones walked.
 import struct
 
 NAME = "spellvisuals"
-TABLES = ["spellvisual", "spellvisualkit", "spellvisualkitmodelattach"]
+TABLES = ["spellvisual", "spellvisualkit", "spellvisualkitmodelattach",
+          "spellvisualeffectname"]
 # Collector tables this domain READS but does not write -- the contributor
 # closure must pull their producers into any partial `gen` run or the read
 # comes back empty and this file ships under-populated (see I-267).
@@ -152,6 +153,31 @@ def _norm_model(p):
     return p
 
 
+def _asset_index(ctx):
+    """Predicate: does the client ship this normalised model path (.mdx -> .m2)?
+    Stock 3.3.5a file list, or this port's own zpak (source- or parsed-assets).
+    Case-folded both ways: DBC paths are lowercase, the trees are mixed/upper case."""
+    import os
+    here = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    lst = os.path.join(here, "lib", "resource_parser", "data", "wotlk_335a_merged.txt")
+    have = {l.strip().lower().replace("\\", "/") for l in open(lst, errors="ignore")}
+    zdirs = [ctx.profile.zpak_dir] + [os.path.join(os.path.dirname(ctx.profile.zpak_dir), z)
+                                      for z in getattr(ctx.profile, "asset_zpaks", ())]
+    for zdir, sub in ((z, s) for z in zdirs for s in ("source-assets", "parsed-assets")):
+        root = os.path.join(zdir, "mpq", sub)
+        for dp, _dn, fns in os.walk(root):
+            for fn in fns:
+                have.add(os.path.relpath(os.path.join(dp, fn), root)
+                         .replace("\\", "/").lower())
+
+    def ships(path):
+        if not path:
+            return False
+        stem = path[:-4] if path.endswith((".mdx", ".m2")) else path
+        return (stem + ".m2") in have
+    return ships
+
+
 def _norm_sound(p):
     """Sound files compare on the STEM, because the two builds disagree on the
     container for the very same clip: 3.3.5a's SoundEntries says `CallLightning.wav`
@@ -171,9 +197,14 @@ class _Resolver:
     absent is recorded in `.missing` and the caller zeroes the slot.
     """
 
-    def __init__(self, stock_rows, cata_rows):
+    def __init__(self, stock_rows, cata_rows, ships=None, block=(0, 0)):
         # {id -> asset identity}; a falsy identity means "row carries no asset"
         self._stock_key = dict(stock_rows)
+        # Optional (profile effectname_block): an asset no stock row names but the
+        # client does ship (stock file, or this port's zpak) gets a new row id from
+        # `block` instead of a zeroed slot. {new id -> cata id}; one id per asset.
+        self._ships, self._next, self._hi = ships, block[0], block[1]
+        self.shipped, self._shipped_key = {}, {}
         self._by_key = {}
         for i in sorted(stock_rows):
             k = stock_rows[i]
@@ -183,6 +214,16 @@ class _Resolver:
         self.missing = {}                    # cata id -> asset identity
         self.missing_refs = {}               # cata id -> {referrer, ...}
         self.remapped = {}                   # cata id -> stock id (id changed)
+
+    def stock_hit(self, cid):
+        """Stock id for this Cata effect (same id or same asset), else None. No side effects."""
+        cid = int(cid)
+        want = self._cata.get(cid)
+        if want is None:
+            return None
+        if self._stock_key.get(cid) == want:
+            return cid
+        return self._by_key.get(want)
 
     def resolve(self, cid, referrer):
         cid = int(cid)
@@ -201,6 +242,14 @@ class _Resolver:
             if hit != cid:
                 self.remapped[cid] = hit
             return hit
+        if want in self._shipped_key:
+            return self._shipped_key[want]
+        if self._ships is not None and self._next and self._next <= self._hi \
+                and self._ships(want):
+            nid, self._next = self._next, self._next + 1
+            self.shipped[nid] = cid
+            self._shipped_key[want] = nid
+            return nid
         self.missing.setdefault(cid, want)
         self.missing_refs.setdefault(cid, set()).add(referrer)
         return 0
@@ -264,10 +313,13 @@ def emit(ctx):
     for r in arecs:
         cata_attach.setdefault(r[1], []).append(r)
 
+    eblock = tuple(getattr(ctx.profile, "effectname_block", (0, 0)) or (0, 0))
     effects = _Resolver(
         {int(r["id"]): _norm_model(r["file_name"]) for r in ctx.stock_dbc_query(
             "SELECT id, file_name FROM spellvisualeffectname")},
-        {r[0]: _norm_model(egs(r[2])) for r in erecs})
+        {r[0]: _norm_model(egs(r[2])) for r in erecs},
+        ships=_asset_index(ctx) if eblock[0] else None, block=eblock)
+    cata_effect = {r[0]: r for r in erecs}
     sounds = _Resolver(
         {int(r["id"]): _norm_sound(r["file_1"]) for r in ctx.stock_dbc_query(
             "SELECT id, file_1 FROM soundentries")},
@@ -308,6 +360,7 @@ def emit(ctx):
                 return True
         return False
 
+    missile_off = []
     for vid in missing_visuals:
         src = cata_visual.get(vid)
         if src is None:
@@ -326,6 +379,13 @@ def emit(ctx):
                 cols[col] = sounds.resolve(raw, "visual %d" % vid)
             else:
                 cols[col] = int(raw)
+        if eblock[0] and cols.get("has_missile") and not cols.get("missile_model"):
+            # has_missile 1 + missile_model 0 draws the placeholder CUBE, never nothing
+            # (I-323). Whatever is left unresolved after the shipped-asset pass has no
+            # model in this client (Cata 14457 even names an effectname 4.3.4 lacks), so
+            # fly no model at all (ACI-527: Prince Liam's Shoot 68559).
+            cols["has_missile"] = 0
+            missile_off.append(vid)
         ctx.col.put("spellvisual", vid, cols, tier="base", owner=NAME,
                     note="%d <- spell %s" % (
                         vid, ", ".join(str(s) for s in sorted(wanted[vid]))))
@@ -379,10 +439,18 @@ def emit(ctx):
     ctx.col.delete("spellvisualkitmodelattach",
                    "id BETWEEN %d AND %d" % ATTACH_BLOCK)
     next_id, attach_rows, attach_overflow = ATTACH_BLOCK[0], 0, 0
+    hand_kits = frozenset(getattr(ctx.profile, "hand_attach_kits", ()) or ())
+    hand_skipped = []
+
     for kid in sorted(ported_kits):
         for src in sorted(cata_attach.get(kid, []), key=lambda r: r[0]):
             if next_id > ATTACH_BLOCK[1]:
                 attach_overflow += 1
+                continue
+            if kid in hand_kits and effects.stock_hit(src[2]) is None:
+                # an [I-xxx] file bolts this prop on by hand (profile hand_attach_kits);
+                # a block-id row here would draw it a second time at the Cata offsets
+                hand_skipped.append(kid)
                 continue
             eff = effects.resolve(src[2], "kit %d attach" % kid)
             if not eff:
@@ -401,12 +469,37 @@ def emit(ctx):
             next_id += 1
             attach_rows += 1
 
+    # ---- effect names whose asset ships (profile effectname_block) ----------
+    # Cata rows verbatim (id, name, file, area size, scale, min/max scale; the 2 Cata
+    # extras dropped) under a block id; whole-block DELETE so a shrinking scope
+    # leaves no orphans. Without these a missile slot reads 0 = placeholder cube.
+    if eblock[0]:
+        ctx.col.delete("spellvisualeffectname", "id BETWEEN %d AND %d" % eblock)
+        for nid in sorted(effects.shipped):
+            src = cata_effect[effects.shipped[nid]]
+            ctx.col.add("spellvisualeffectname", {
+                "id": nid, "name": egs(src[1]), "file_name": egs(src[2]),
+                "area_effect_size": _f(src[3]), "scale": _f(src[4]),
+                "min_allowed_scale": _f(src[5]) or 0.01,
+                "max_allowed_scale": _f(src[6]) or 100.0,
+            }, sort_key=nid)
+
     # ---- report -----------------------------------------------------------
     out = ["spellvisual=%d/%d referenced (%d stock)" % (
         len(missing_visuals) - len(absent_visuals), len(wanted),
         len(wanted) - len(missing_visuals))]
     out.append("spellvisualkit=%d" % len(ported_kits))
     out.append("modelattach=%d" % attach_rows)
+    if hand_skipped:
+        out.append("hand-attached kits skipped (profile hand_attach_kits): %s" % ", ".join(
+            str(k) for k in sorted(set(hand_skipped))))
+    if missile_off:
+        out.append("has_missile cleared (no model in this client): %s" % ", ".join(
+            str(v) for v in missile_off))
+    if effects.shipped:
+        out.append("effectname=%d (shipped asset, Cata %s)" % (
+            len(effects.shipped), ", ".join(
+                "%d->%d" % (c, n) for n, c in sorted(effects.shipped.items()))))
     if stock_kit_hits:
         out.append("%d kit refs already stock (%d differ from 4.3.4 — WotLK "
                    "version kept)" % (stock_kit_hits, len(set(stock_kit_diverged))))

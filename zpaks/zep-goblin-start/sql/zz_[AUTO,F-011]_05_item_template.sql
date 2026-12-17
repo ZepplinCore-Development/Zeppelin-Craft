@@ -221,7 +221,7 @@ INSERT INTO item_template SET
   `spelltrigger_1` = 0,
   `spellcharges_1` = 0,
   `spellppmRate_1` = 0,
-  `spellcooldown_1` = -1,
+  `spellcooldown_1` = 1000,
   `spellcategory_1` = 0,
   `spellcategorycooldown_1` = -1,
   `spellid_2` = 0,
@@ -503,7 +503,7 @@ INSERT INTO item_template SET
   `spelltrigger_1` = 0,
   `spellcharges_1` = 0,
   `spellppmRate_1` = 0,
-  `spellcooldown_1` = -1,
+  `spellcooldown_1` = 1500,
   `spellcategory_1` = 0,
   `spellcategorycooldown_1` = -1,
   `spellid_2` = 0,
@@ -1349,7 +1349,7 @@ INSERT INTO item_template SET
   `spelltrigger_1` = 0,
   `spellcharges_1` = 0,
   `spellppmRate_1` = 0,
-  `spellcooldown_1` = -1,
+  `spellcooldown_1` = 5000,
   `spellcategory_1` = 0,
   `spellcategorycooldown_1` = -1,
   `spellid_2` = 0,
@@ -1631,7 +1631,7 @@ INSERT INTO item_template SET
   `spelltrigger_1` = 0,
   `spellcharges_1` = 0,
   `spellppmRate_1` = 0,
-  `spellcooldown_1` = -1,
+  `spellcooldown_1` = 5000,
   `spellcategory_1` = 0,
   `spellcategorycooldown_1` = -1,
   `spellid_2` = 0,
@@ -2618,7 +2618,7 @@ INSERT INTO item_template SET
   `spelltrigger_1` = 0,
   `spellcharges_1` = 0,
   `spellppmRate_1` = 0,
-  `spellcooldown_1` = -1,
+  `spellcooldown_1` = 5000,
   `spellcategory_1` = 0,
   `spellcategorycooldown_1` = -1,
   `spellid_2` = 0,
@@ -2900,7 +2900,7 @@ INSERT INTO item_template SET
   `spelltrigger_1` = 0,
   `spellcharges_1` = 0,
   `spellppmRate_1` = 0,
-  `spellcooldown_1` = -1,
+  `spellcooldown_1` = 1500,
   `spellcategory_1` = 0,
   `spellcategorycooldown_1` = -1,
   `spellid_2` = 0,
@@ -3182,7 +3182,7 @@ INSERT INTO item_template SET
   `spelltrigger_1` = 0,
   `spellcharges_1` = 0,
   `spellppmRate_1` = 0,
-  `spellcooldown_1` = -1,
+  `spellcooldown_1` = 1500,
   `spellcategory_1` = 0,
   `spellcategorycooldown_1` = -1,
   `spellid_2` = 0,
@@ -3746,7 +3746,7 @@ INSERT INTO item_template SET
   `spelltrigger_1` = 0,
   `spellcharges_1` = 0,
   `spellppmRate_1` = 0,
-  `spellcooldown_1` = -1,
+  `spellcooldown_1` = 1500,
   `spellcategory_1` = 0,
   `spellcategorycooldown_1` = -1,
   `spellid_2` = 0,
@@ -4308,7 +4308,7 @@ INSERT INTO item_template SET
   `RangedModRange` = 0,
   `spellid_1` = 73702,
   `spelltrigger_1` = 0,
-  `spellcharges_1` = 0,
+  `spellcharges_1` = -1,
   `spellppmRate_1` = 0,
   `spellcooldown_1` = -1,
   `spellcategory_1` = 0,
@@ -4590,9 +4590,9 @@ INSERT INTO item_template SET
   `RangedModRange` = 0,
   `spellid_1` = 73583,
   `spelltrigger_1` = 0,
-  `spellcharges_1` = 0,
+  `spellcharges_1` = -1,
   `spellppmRate_1` = 0,
-  `spellcooldown_1` = -1,
+  `spellcooldown_1` = 1500,
   `spellcategory_1` = 0,
   `spellcategorycooldown_1` = -1,
   `spellid_2` = 0,
@@ -5720,7 +5720,7 @@ INSERT INTO item_template SET
   `spelltrigger_1` = 0,
   `spellcharges_1` = 0,
   `spellppmRate_1` = 0,
-  `spellcooldown_1` = -1,
+  `spellcooldown_1` = 1000,
   `spellcategory_1` = 0,
   `spellcategorycooldown_1` = -1,
   `spellid_2` = 0,
@@ -18298,7 +18298,11 @@ INSERT INTO item_template SET
   `RequiredDisenchantSkill` = -1,
   `duration` = 0,
   `spellid_1` = 433,
-  `spelltrigger_1` = 0;
+  `spelltrigger_1` = 0,
+  `spellcharges_1` = -1,
+  `spellcooldown_1` = 0,
+  `spellcategory_1` = 11,
+  `spellcategorycooldown_1` = 1000;
 
 -- Cata 49254 -> 84437 (Tarp Collected Dew)  [vendor]
 DELETE FROM item_template WHERE entry = 84437;
@@ -18361,7 +18365,11 @@ INSERT INTO item_template SET
   `RequiredDisenchantSkill` = -1,
   `duration` = 0,
   `spellid_1` = 430,
-  `spelltrigger_1` = 0;
+  `spelltrigger_1` = 0,
+  `spellcharges_1` = -1,
+  `spellcooldown_1` = 0,
+  `spellcategory_1` = 59,
+  `spellcategorycooldown_1` = 1000;
 
 -- Cata 49257 -> 84438 (Seashell Throwing Axe)  [vendor]
 DELETE FROM item_template WHERE entry = 84438;
@@ -19662,7 +19670,11 @@ INSERT INTO item_template SET
   `RequiredDisenchantSkill` = -1,
   `duration` = 0,
   `spellid_1` = 434,
-  `spelltrigger_1` = 0;
+  `spelltrigger_1` = 0,
+  `spellcharges_1` = -1,
+  `spellcooldown_1` = 0,
+  `spellcategory_1` = 11,
+  `spellcategorycooldown_1` = 1000;
 
 -- Cata 49601 -> 84459 (Volcanic Spring Water)  [vendor]
 DELETE FROM item_template WHERE entry = 84459;
@@ -19725,7 +19737,11 @@ INSERT INTO item_template SET
   `RequiredDisenchantSkill` = -1,
   `duration` = 0,
   `spellid_1` = 431,
-  `spelltrigger_1` = 0;
+  `spelltrigger_1` = 0,
+  `spellcharges_1` = -1,
+  `spellcooldown_1` = 0,
+  `spellcategory_1` = 59,
+  `spellcategorycooldown_1` = 1000;
 
 -- Cata 46856 -> 84460  (Keys to the Hot Rod)
 DELETE FROM item_template WHERE entry = 84460;
@@ -19798,7 +19814,7 @@ INSERT INTO item_template SET
   `spelltrigger_1` = 0,
   `spellcharges_1` = 0,
   `spellppmRate_1` = 0,
-  `spellcooldown_1` = -1,
+  `spellcooldown_1` = 5000,
   `spellcategory_1` = 0,
   `spellcategorycooldown_1` = -1,
   `spellid_2` = 0,
@@ -20926,7 +20942,7 @@ INSERT INTO item_template SET
   `spelltrigger_1` = 0,
   `spellcharges_1` = 0,
   `spellppmRate_1` = 0,
-  `spellcooldown_1` = -1,
+  `spellcooldown_1` = 5000,
   `spellcategory_1` = 0,
   `spellcategorycooldown_1` = -1,
   `spellid_2` = 0,
@@ -21770,9 +21786,9 @@ INSERT INTO item_template SET
   `RangedModRange` = 0,
   `spellid_1` = 70478,
   `spelltrigger_1` = 0,
-  `spellcharges_1` = 0,
+  `spellcharges_1` = -1,
   `spellppmRate_1` = 0,
-  `spellcooldown_1` = -1,
+  `spellcooldown_1` = 1500,
   `spellcategory_1` = 0,
   `spellcategorycooldown_1` = -1,
   `spellid_2` = 0,
@@ -24582,7 +24598,11 @@ INSERT INTO item_template SET
   `RequiredDisenchantSkill` = -1,
   `duration` = 0,
   `spellid_1` = 78990,
-  `spelltrigger_1` = 0;
+  `spelltrigger_1` = 0,
+  `spellcharges_1` = -1,
+  `spellcooldown_1` = 0,
+  `spellcategory_1` = 4,
+  `spellcategorycooldown_1` = 60000;
 
 -- Cata 57194 -> 84495 (Potion of Concentration)  [vendor]
 DELETE FROM item_template WHERE entry = 84495;
@@ -24645,7 +24665,11 @@ INSERT INTO item_template SET
   `RequiredDisenchantSkill` = -1,
   `duration` = 0,
   `spellid_1` = 78993,
-  `spelltrigger_1` = 0;
+  `spelltrigger_1` = 0,
+  `spellcharges_1` = -1,
+  `spellcooldown_1` = 0,
+  `spellcategory_1` = 4,
+  `spellcategorycooldown_1` = 60000;
 
 -- Cata 58085 -> 84496 (Flask of Steelskin)  [vendor]
 DELETE FROM item_template WHERE entry = 84496;
@@ -24708,7 +24732,11 @@ INSERT INTO item_template SET
   `RequiredDisenchantSkill` = -1,
   `duration` = 0,
   `spellid_1` = 79469,
-  `spelltrigger_1` = 0;
+  `spelltrigger_1` = 0,
+  `spellcharges_1` = -1,
+  `spellcooldown_1` = 0,
+  `spellcategory_1` = 79,
+  `spellcategorycooldown_1` = 3000;
 
 -- Cata 58086 -> 84497 (Flask of the Draconic Mind)  [vendor]
 DELETE FROM item_template WHERE entry = 84497;
@@ -24771,7 +24799,11 @@ INSERT INTO item_template SET
   `RequiredDisenchantSkill` = -1,
   `duration` = 0,
   `spellid_1` = 79470,
-  `spelltrigger_1` = 0;
+  `spelltrigger_1` = 0,
+  `spellcharges_1` = -1,
+  `spellcooldown_1` = 0,
+  `spellcategory_1` = 79,
+  `spellcategorycooldown_1` = 3000;
 
 -- Cata 58087 -> 84498 (Flask of the Winds)  [vendor]
 DELETE FROM item_template WHERE entry = 84498;
@@ -24834,7 +24866,11 @@ INSERT INTO item_template SET
   `RequiredDisenchantSkill` = -1,
   `duration` = 0,
   `spellid_1` = 79471,
-  `spelltrigger_1` = 0;
+  `spelltrigger_1` = 0,
+  `spellcharges_1` = -1,
+  `spellcooldown_1` = 0,
+  `spellcategory_1` = 79,
+  `spellcategorycooldown_1` = 3000;
 
 -- Cata 58088 -> 84499 (Flask of Titanic Strength)  [vendor]
 DELETE FROM item_template WHERE entry = 84499;
@@ -24897,7 +24933,11 @@ INSERT INTO item_template SET
   `RequiredDisenchantSkill` = -1,
   `duration` = 0,
   `spellid_1` = 79472,
-  `spelltrigger_1` = 0;
+  `spelltrigger_1` = 0,
+  `spellcharges_1` = -1,
+  `spellcooldown_1` = 0,
+  `spellcategory_1` = 79,
+  `spellcategorycooldown_1` = 3000;
 
 -- Cata 58091 -> 84500 (Volcanic Potion)  [vendor]
 DELETE FROM item_template WHERE entry = 84500;
@@ -24960,7 +25000,11 @@ INSERT INTO item_template SET
   `RequiredDisenchantSkill` = -1,
   `duration` = 0,
   `spellid_1` = 79476,
-  `spelltrigger_1` = 0;
+  `spelltrigger_1` = 0,
+  `spellcharges_1` = -1,
+  `spellcooldown_1` = 0,
+  `spellcategory_1` = 4,
+  `spellcategorycooldown_1` = 60000;
 
 -- Cata 58145 -> 84501 (Potion of the Tol'vir)  [vendor]
 DELETE FROM item_template WHERE entry = 84501;
@@ -25023,7 +25067,11 @@ INSERT INTO item_template SET
   `RequiredDisenchantSkill` = -1,
   `duration` = 0,
   `spellid_1` = 79633,
-  `spelltrigger_1` = 0;
+  `spelltrigger_1` = 0,
+  `spellcharges_1` = -1,
+  `spellcooldown_1` = 0,
+  `spellcategory_1` = 4,
+  `spellcategorycooldown_1` = 60000;
 
 -- Cata 58146 -> 84502 (Golemblood Potion)  [vendor]
 DELETE FROM item_template WHERE entry = 84502;
@@ -25086,7 +25134,11 @@ INSERT INTO item_template SET
   `RequiredDisenchantSkill` = -1,
   `duration` = 0,
   `spellid_1` = 79634,
-  `spelltrigger_1` = 0;
+  `spelltrigger_1` = 0,
+  `spellcharges_1` = -1,
+  `spellcooldown_1` = 0,
+  `spellcategory_1` = 4,
+  `spellcategorycooldown_1` = 60000;
 
 -- Cata 62649 -> 84503 (Fortune Cookie)  [vendor]
 DELETE FROM item_template WHERE entry = 84503;
@@ -25149,7 +25201,11 @@ INSERT INTO item_template SET
   `RequiredDisenchantSkill` = -1,
   `duration` = 0,
   `spellid_1` = 87604,
-  `spelltrigger_1` = 0;
+  `spelltrigger_1` = 0,
+  `spellcharges_1` = -1,
+  `spellcooldown_1` = 0,
+  `spellcategory_1` = 11,
+  `spellcategorycooldown_1` = 1000;
 
 -- Cata 64670 -> 84504 (Vanishing Powder)  [vendor]
 DELETE FROM item_template WHERE entry = 84504;

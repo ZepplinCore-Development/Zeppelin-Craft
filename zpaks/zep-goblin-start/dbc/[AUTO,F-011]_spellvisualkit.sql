@@ -647,7 +647,7 @@ INSERT INTO spellvisualkit SET
   `anim_id` = 4294967295,
   `head_effect` = 0,
   `chest_effect` = 0,
-  `base_effect` = 0,
+  `base_effect` = 93007,
   `left_hand_effect` = 0,
   `right_hand_effect` = 0,
   `breath_effect` = 0,

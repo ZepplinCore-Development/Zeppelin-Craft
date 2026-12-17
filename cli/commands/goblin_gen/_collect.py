@@ -160,6 +160,9 @@ TABLES = {
     # a custom block and owns the block wholesale — Kind B (block DELETE + rows)
     # so a shrinking scope can't strand orphans the way per-id DELETEs would.
     "spellvisualkitmodelattach":  dict(order=0, kind="B", dest="dbc"),
+    # Effect names for assets the client ships but no stock row names (spellvisuals.py,
+    # profile effectname_block, ACI-527): block-owned like the attach rows.
+    "spellvisualeffectname":      dict(order=0, kind="B", dest="dbc"),
     "vehicle":                    dict(order=0, kind="A", pk="id", dest="dbc"),
     "vehicleseat":                dict(order=0, kind="A", pk="id", dest="dbc"),
     # Cata key locks our Lock.dbc lacks, item index remapped (gameobjects.py, ACI-499).

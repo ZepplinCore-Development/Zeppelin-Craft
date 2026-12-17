@@ -146,6 +146,30 @@ class PortProfile:
     # 72853's Blessed Offerings 202319 had no template and nothing appeared (ACI-499). Off for
     # goblin: its output must not change.
     port_spell_summoned_gos: bool = True
+    # Port each wired on-use spell's charges / cooldown / category / category cooldown
+    # from Item-sparse.db2 (item_spells.py). item_cols hardcodes charges 0 = never consumed
+    # and cooldown -1 = none, so the Black Gunpowder Keg (14348) never left the bag and could
+    # be spammed (ACI-527). On for both ports (goblin since 2026-12-16).
+    port_item_spell_stats: bool = True
+    # Effect names (missile models, model-attach props) whose asset this port's zpak or the
+    # stock client ships, although no stock SpellVisualEffectName row names it: spellvisuals.py
+    # ships the Cata row under an id from this block and points the slot at it, instead of
+    # zeroing it (has_missile 1 + missile_model 0 = a flying placeholder cube; a dropped attach
+    # = no keg on the abomination's head, ACI-527). (0, 0) = off. Goblin 93001-93999,
+    # Gilneas 92001-92999; goblin's older hand rows (90xxx, I-323..I-362) still win by sort order.
+    effectname_block: tuple = (0, 0)
+    # Further zpaks whose packed assets count as "the client ships it" for effectname_block
+    # (goblin: Kezan/Lost Isles doodads ship in PATCH-O patch-open-azeroth, not its own zpak;
+    # without it 75775's spinning gear flew no model, ACI-527 goblin pass).
+    asset_zpaks: tuple = ()
+    # Kits whose props an [I-xxx] file already bolts on by hand (own effectname + tuned
+    # offsets). effectname_block attaches for these kits are skipped, or the prop draws twice
+    # at the Cata offsets next to the tuned one (goblin: I-328 periscope lights, I-335 pool
+    # pony, I-336 banner, I-343 rope ladder, I-352 helmet, I-357 mine cart, I-362 cage).
+    hand_attach_kits: frozenset = frozenset()
+    # Port the donor's SourceType-17 spell cast conditions for ported spells (spells.py):
+    # 69094 Toss Keg = target Horrid Abomination + quest 14348 (ACI-527). On for both ports.
+    port_spell_cast_conditions: bool = True
 
     # ---- derived -------------------------------------------------------
     @property
@@ -197,6 +221,12 @@ GOBLIN = PortProfile(
     port_quest_conditions=False,
     port_spell_focus=False,
     port_spell_summoned_gos=False,
+    # ACI-527 goblin pass (2026-12-16): item charges/cooldowns, type-17 cast conditions
+    # and shipped-asset effect names (93001-93999; 90xxx = hand rows, 92xxx = Gilneas).
+    effectname_block=(93001, 93999),
+    asset_zpaks=("patch-open-azeroth",),
+    # I-328 14016, I-335 14052, I-336 14089, I-343 14268, I-362 14379, I-352 16429, I-357 17829
+    hand_attach_kits=frozenset({14016, 14052, 14089, 14268, 14379, 16429, 17829}),
     immunity_base=91100, immunity_comment="F-011 goblin boss immunities 0x%X",
     # npc_sounds (I-499) is new and not yet checked against the shipped goblin port
     exclude_domains=frozenset({"npc_sounds"}),
@@ -219,6 +249,7 @@ GILNEAS = PortProfile(
     npc_text_base=520000, gossip_menu_base=530000,
     idi_icon_base=202100, idi_worn_base=203000,
     attach_block=(92001, 92999),
+    effectname_block=(92001, 92999),
     immunity_base=91110, immunity_comment="F-242 worgen boss immunities 0x%X",
     # spell_scripts = the goblin C++ ScriptName list (zeppelin_goblin_start.cpp).
     exclude_domains=frozenset({"kajamite", "faceless", "fallback646", "spell_scripts"}),

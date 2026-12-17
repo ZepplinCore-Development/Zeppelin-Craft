@@ -572,6 +572,43 @@ def emit(ctx):
             cond_ignored.append((row["SourceEntry"], row["SourceGroup"]))
             continue
         ctx.col.add("conditions", row)
+
+    # world-side: SourceType-17 (SPELL) cast conditions of the ported spells (profile
+    # port_spell_cast_conditions). Without them an item spell casts on anything: the Black
+    # Gunpowder Keg 69094 needs target = Horrid Abomination 36231 + quest 14348, and since
+    # ACI-527 a keg thrown at any other NPC is consumed for nothing. On for both ports; goblin
+    # (2026-12-16) keeps its hand-written per-issue rows, which sort later and win. Was: its
+    # cast conditions are hand-written per issue and its output must not change.
+    if getattr(ctx.profile, "port_spell_cast_conditions", False):
+        c17 = ctx.q("SELECT * FROM conditions WHERE SourceTypeOrReferenceId=17 "
+                    "AND SourceEntry IN (%s) ORDER BY SourceEntry,ElseGroup,"
+                    "ConditionTypeOrReference,ConditionValue1" % sin)
+        ctx.col.delete("conditions", "SourceTypeOrReferenceId=17 AND SourceEntry IN (%s)" % sin)
+        # An entry we never ship can't be the target (31) or be near (29 creature / 30 GO):
+        # such a row would make the spell uncastable for good (71061 Horn of Tal'doren
+        # names donor dev creature 75047). Drop it, as the type-13 port does.
+        def _ref(r):
+            t, v1, v2 = (int(r[k] or 0) for k in ("ConditionTypeOrReference",
+                                                   "ConditionValue1", "ConditionValue2"))
+            if t == 31 and v1 in (3, 5):
+                return v1, v2
+            if t == 29:
+                return 3, v1
+            if t == 30:
+                return 5, v1
+            return None, None
+        _refs = [_ref(r) for r in c17]
+        _gone17 = {3: _missing("creature_template", {e for k, e in _refs if k == 3}),
+                   5: _missing("gameobject_template", {e for k, e in _refs if k == 5})}
+        for r, (kind, ent) in zip(c17, _refs):
+            row = {}
+            for col in _COND_COLS:
+                v = r[col]
+                row[col] = (v or "").strip() if col in ("ScriptName", "Comment") else int(v or 0)
+            if kind and ent in _gone17.get(kind, ()):
+                cond_unshipped.append((row["SourceEntry"], ent))
+                continue
+            ctx.col.add("conditions", row)
     if cond_unshipped:
         print("spells: conditions naming an unshipped entry, dropped: %s"
               % ", ".join("%d/%d" % c for c in cond_unshipped))
