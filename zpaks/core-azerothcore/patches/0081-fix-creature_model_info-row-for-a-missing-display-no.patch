@@ -1,0 +1,36 @@
+From cdb6894f85e4215436ac67fef95b5fca7ae7fb38 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Thu, 17 Dec 2026 23:22:20 +0000
+Subject: [PATCH] fix: creature_model_info row for a missing display no longer
+ crashes the worldserver at boot (ACI-563)
+
+LoadCreatureModelInfo logged the missing display, then read creatureDisplay->ModelId of the null entry
+(display 28823, 2026-12-17: two boots died at 'Loading Creature Model Based Info Data'). The model data is
+looked up only when the display exists. Upstream master has the same unguarded read.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJUe8HXZ2gu4TbEtwXX
+---
+ src/server/game/Globals/ObjectMgr.cpp | 6 +++++-
+ 1 file changed, 5 insertions(+), 1 deletion(-)
+
+diff --git a/src/server/game/Globals/ObjectMgr.cpp b/src/server/game/Globals/ObjectMgr.cpp
+index f8c0467d3..03d2ebe10 100644
+--- a/src/server/game/Globals/ObjectMgr.cpp
++++ b/src/server/game/Globals/ObjectMgr.cpp
+@@ -1763,7 +1763,11 @@ void ObjectMgr::LoadCreatureModelInfo()
+         if (modelInfo.combat_reach < 0.1f)
+             modelInfo.combat_reach = DEFAULT_COMBAT_REACH;
+ 
+-        if (CreatureModelDataEntry const* modelData = sCreatureModelDataStore.LookupEntry(creatureDisplay->ModelId))
++        // Zeppelin: a row for a display the server DBC lacks (logged above) read a null display here and the
++        // worldserver crashed at boot (display 28823, 2026-12-17); upstream has the same unguarded read
++        CreatureModelDataEntry const* modelData =
++            creatureDisplay ? sCreatureModelDataStore.LookupEntry(creatureDisplay->ModelId) : nullptr;
++        if (modelData)
+         {
+             for (uint32 i = 0; i < 14; i++)
+             {
+-- 
+2.34.1
+
