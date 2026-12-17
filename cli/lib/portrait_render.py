@@ -496,13 +496,14 @@ def render(m2: bytes, skin: bytes, read: Reader, model_path: str, skins: List[st
 # --------------------------------------------------------------------------------------------- shipped files
 
 class Files:
-    """Files as the client loads them: enabled zpaks' parsed-assets in patch order (later wins), then STOCK."""
+    """Files as the client loads them: enabled zpaks' parsed-assets in patch order (later wins), then STOCK.
+    Only files the served MPQ of the zpak's letter really packs count (`_winning_m2_files(shipped=True)`)."""
 
     def __init__(self, overlay: Optional[Path] = None):
         """overlay = a folder of files at their client paths (any case; `portrait-fix --out`) that win over
         everything: candidate fixes render without a build."""
         from commands.model import _winning_m2_files
-        self.win = _winning_m2_files(('.m2', '.skin', '.anim', '.blp', '.txt'))
+        self.win = _winning_m2_files(('.m2', '.skin', '.anim', '.blp', '.txt'), shipped=True)
         self.overlay: Dict[str, Path] = {}
         if overlay:
             for f in Path(overlay).rglob('*'):

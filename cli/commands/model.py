@@ -877,10 +877,33 @@ def _model_viewer_run(ctx, rebuild_index, reuse_index):
 # I-490: portrait camera framing scan
 # ---------------------------------------------------------------------------------------------------------
 
-def _winning_m2_files(exts: Tuple[str, ...] = ('.m2',)) -> Dict[str, Tuple[str, Path]]:
+_SHIPPED_LISTING: Dict[str, "set | None"] = {}
+
+
+def _shipped_listing(letter: str) -> "set | None":
+    """Normalised paths packed in the served PATCH-<letter> MPQ(s) (split pieces included); None when no MPQ
+    for the letter is served. Cached per process."""
+    if letter not in _SHIPPED_LISTING:
+        from lib.env import NGINX_PATH
+        from lib.hd_curate import mpq_listing
+        mpqs = [f for f in (NGINX_PATH / 'MPQ').glob(f'{letter}*.MPQ')
+                if f.stem.upper() == letter or f.stem.upper()[len(letter):].lstrip('-').isdigit()]
+        got = None
+        for f in mpqs:
+            lst = mpq_listing(f)
+            if lst is not None:
+                got = (got or set()) | lst
+        _SHIPPED_LISTING[letter] = got
+    return _SHIPPED_LISTING[letter]
+
+
+def _winning_m2_files(exts: Tuple[str, ...] = ('.m2',), shipped: bool = False) -> Dict[str, Tuple[str, Path]]:
     """Normalised path -> (source, file) for every .m2 (or `exts`) the client loads from our patches: enabled
     zpaks with a client_patch, ordered by (patch letter, priority), later wins (the client loads patch-*.MPQ
-    sorted)."""
+    sorted).
+    shipped=True keeps a zpak's file only when its letter's served MPQ lists it: parsed-assets can hold files
+    the build never packs (2026-12-17: zep-gilneas-start's MineSpiderSkinCave.blp is in parsed-assets, not in
+    PATCH-Z.MPQ, so the client draws PATCH-Q's). A letter with no served MPQ keeps all its files."""
     import json
     from lib.model_sources import index_zpak_assets
     root = Path(__file__).resolve().parents[2] / 'zpaks'
@@ -893,6 +916,10 @@ def _winning_m2_files(exts: Tuple[str, ...] = ('.m2',)) -> Dict[str, Tuple[str, 
         if not man.get('enabled', True) or not man.get('client_patch'):
             continue
         assets = {k: v for k, v in index_zpak_assets(d / 'mpq' / 'parsed-assets').items() if k.endswith(exts)}
+        if assets and shipped:
+            lst = _shipped_listing(man['client_patch'].upper())
+            if lst is not None:
+                assets = {k: v for k, v in assets.items() if k in lst}
         if assets:
             srcs.append(((man['client_patch'].upper(), int(man.get('priority', 0) or 0)), d.name, assets))
     win: Dict[str, Tuple[str, Path]] = {}
