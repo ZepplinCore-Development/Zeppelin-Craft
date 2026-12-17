@@ -1,6 +1,7 @@
 -- ACF-248 Encounter Journal: a Cataclysm-style journal of every dungeon and raid boss, built into the client UI
 -- (loaded from ZepFrameXML.toc, not an addon). /ej or /journal opens it; inside an instance it opens on that instance;
--- /ej <name> opens the instance or boss of that name, /ej loot <name> on its loot tab.
+-- /ej <name> opens the instance or boss of that name, /ej loot <name> on its loot tab. Shift-J toggles (bound at login
+-- when the key is free, see below).
 --   Home       tiers (Classic, Burning Crusade, Wrath) x Dungeons / Raids, a grid of instance buttons (LFG art)
 --   Instance   boss list on the left; the instance lore until a boss is picked
 --   Boss       Abilities (retail journal text rendered against our spells) and Loot (difficulty, class and slot
@@ -793,6 +794,31 @@ frame:SetScript("OnShow", function ()
 	Refresh();
 end);
 frame:SetScript("OnHide", function () PlaySound("igCharacterInfoClose"); end);
+
+-- Shift-J, as in Cataclysm. FrameXML can add no Bindings.xml entry (the stock file is not ours to override), so the
+-- key is bound to a click on this button the first time the player's bindings load with Shift-J free and the journal
+-- unbound. A key the player gave the journal, or gave Shift-J to, is never touched; we only bind a free Shift-J.
+local DEFAULT_KEY = "SHIFT-J";
+local toggleButton = CreateFrame("Button", "ZepJournalToggleButton", UIParent);
+toggleButton:SetScript("OnClick", function () ZepJournal_Toggle(); end);
+local CLICK = "CLICK ZepJournalToggleButton:LeftButton";
+local binder = CreateFrame("Frame");
+binder:RegisterEvent("UPDATE_BINDINGS");
+binder:SetScript("OnEvent", function (self)
+	if ( InCombatLockdown() or not GetCurrentBindingSet ) then
+		return;
+	end
+	self:UnregisterEvent("UPDATE_BINDINGS");
+	if ( GetBindingKey(CLICK) ) then
+		return;
+	end
+	local action = GetBindingAction(DEFAULT_KEY);
+	if ( action == nil or action == "" ) then
+		if ( SetBindingClick(DEFAULT_KEY, "ZepJournalToggleButton") ) then
+			SaveBindings(GetCurrentBindingSet());
+		end
+	end
+end);
 
 SLASH_ZEPJOURNAL1 = "/ej";
 SLASH_ZEPJOURNAL2 = "/journal";
