@@ -1,0 +1,115 @@
+From 6eb7daa96dfeadf204bcf9eba581e3f1497d8e1f Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Thu, 17 Dec 2026 14:01:27 +0000
+Subject: [PATCH] fix: still portraits freeze on the first frame of Stand, the
+ same for every frame and every show (ACI-490)
+
+- each model set on the frame restarts Stand variation 0 at time 0 with no blend, whatever was playing
+  or copied from the unit's world model, then the scene clock stops (1 ms step to run the queued call)
+- the settle state is cleared in SetModel, not by comparing model pointers: an ElvUI hide/show
+  allocated the SetUnit duplicate at the freed address and froze it on the copied world pose
+- no 500 ms settle any more: the motion before the freeze is gone
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJUe8HXZ2gu4TbEtwXX
+---
+ Engine/Source/Frame/CSimpleModel.cpp | 49 ++++++++++++++--------------
+ 1 file changed, 24 insertions(+), 25 deletions(-)
+
+diff --git a/Engine/Source/Frame/CSimpleModel.cpp b/Engine/Source/Frame/CSimpleModel.cpp
+index 30e5ed47..4fd95624 100644
+--- a/Engine/Source/Frame/CSimpleModel.cpp
++++ b/Engine/Source/Frame/CSimpleModel.cpp
+@@ -120,20 +120,21 @@ struct ZepCameraZoom {
+ static std::unordered_map<const CSimpleModel*, ZepCameraZoom> s_zepCameraZoom;
+ 
+ // Not in the original (Zeppelin I-490): still 3D portraits. A frame whose last Lua SetCamera was 0 (the portrait
+-// camera; m_flags 0x40000000, set by Script_SetCamera) plays its model for ZEP_PORTRAIT_SETTLE_MS after each model
+-// change in Stand variation 0, so the Stand blend settles, then stops advancing its scene time: the camera is fixed in model space and
+-// a busy Stand (wolves, spiders) swung the head in and out of the frame. CVar portraitStill (1 = on, the default).
++// camera; m_flags 0x40000000, set by Script_SetCamera) shows its model frozen on the first frame of Stand variation 0:
++// the camera is fixed in model space and a busy Stand (wolves, spiders, a bobbing voidwalker) swung the head in and
++// out of the frame. On each model change (SetModel; SetUnit/SetCreature and the hide/show of a unit model) the main
++// Stand is restarted at time 0 with no blend, whatever was playing or copied from the world model, and the scene
++// clock stops there. Every portrait of a creature therefore shows the identical pose, the one `zep model portrait-fix` previews
++// (Stand t=0). Particles get no time to spawn; accepted. CVar portraitStill (1 = on, the default).
+ // The character frame and the dressing room never call SetCamera and keep animating.
+ // Only in world: every glue backdrop (AccountLogin, CharacterSelect, CharacterCreate, RealmWizard, GlueParent's
+-// SetBackground) also calls SetCamera(0), and froze 500 ms after it loaded when this ran out of world.
++// SetBackground) also calls SetCamera(0), and froze when this ran out of world.
+ struct ZepPortraitSettle {
+-    const CM2Model* model;
+-    int64_t elapsedMs;
++    bool started = false;   // Stand restarted for the frame's current model; cleared by SetModel
+ };
+ 
+ static std::unordered_map<const CSimpleModel*, ZepPortraitSettle> s_zepPortraitSettle;
+ static CVar* s_zepPortraitStill = nullptr;
+-static const int64_t ZEP_PORTRAIT_SETTLE_MS = 500;
+ 
+ void ZepRegisterPortraitCVars() {
+     if (!s_zepPortraitStill) {
+@@ -141,37 +142,30 @@ void ZepRegisterPortraitCVars() {
+     }
+ }
+ 
+-// Milliseconds of scene time this frame may advance: 0 once a still portrait has settled.
++// Milliseconds of scene time this frame may advance: 1 on the frame a still portrait (re)starts Stand, then 0.
+ static int64_t ZepPortraitAdvance(CSimpleModel* frame, int64_t ms) {
+     const bool still = CGGameUI::s_inWorld && s_zepPortraitStill && s_zepPortraitStill->m_intValue != 0 && (frame->m_flags & 0x40000000u);
+ 
+-    if (!still || !frame->m_model || !frame->m_model->IsLoaded(0, 0) || frame->m_pendingCameraIndex != 0xFFFFFFFF) {
++    // m_fFlags 1 = the instance is set up: before it, IsLoaded can already say 1 (shared file loaded, m_flags 0x20)
++    // while SetBoneSequence would only queue a call, and a queued call never runs on a stopped clock.
++    if (!still || !frame->m_model || !frame->m_model->IsLoaded(0, 0) || !(frame->m_model->m_fFlags & 1) || frame->m_pendingCameraIndex != 0xFFFFFFFF) {
+         s_zepPortraitSettle.erase(frame);
+         return ms;
+     }
+ 
+     ZepPortraitSettle& settle = s_zepPortraitSettle[frame];
+ 
+-    if (settle.model != frame->m_model) {
+-        settle.model = frame->m_model;
+-        settle.elapsedMs = 0;
++    if (!settle.started) {
++        settle.started = true;
+ 
+-        // Hold the main Stand: a random Stand variation would freeze mid-fidget (the wolf's howl lifts the head
+-        // out of the top of the frame, its sniff drops it out of the bottom). An explicit variation also stops
+-        // the random re-pick at the loop end. A model an addon set to another animation is left alone.
+-        uint32_t variation = 0;
++        // Stand (0), variation 0, time 0, speed 1, no blend, primary: the first frame of the main Stand.
++        frame->m_model->SetBoneSequence(0xFFFFFFFF, 0, 0, 0, 1.0f, 0, 1);
+ 
+-        if (frame->m_model->GetBoneSequenceAnimId(0xFFFFFFFF, &variation) == 0) {
+-            frame->m_model->SetBoneSequence(0xFFFFFFFF, 0, 0, 0, 1.0f, 0, 1);
+-        }
+-    }
+-
+-    if (settle.elapsedMs >= ZEP_PORTRAIT_SETTLE_MS) {
+-        return 0;
++        // One 1 ms step: CM2Scene::AdvanceTime runs the models' queued calls only for a non-zero delta.
++        return 1;
+     }
+ 
+-    settle.elapsedMs += ms;
+-    return ms;
++    return 0;
+ }
+ static const float ZOOM_FOCUS_MAX = 0.75f;
+ 
+@@ -644,6 +638,11 @@ void CSimpleModel::LightingCallback(CM2Model* model, CM2Lighting* lighting, void
+ // VERIFY: 45e34e76 manual
+ // OFFSET: 0x009600E0
+ void CSimpleModel::SetModel(CM2Model* model) {
++    // Zeppelin I-490: a new model always restarts the still portrait. Comparing the model pointer missed a
++    // SetUnit duplicate allocated at the freed one's address (ElvUI hide/show), which then kept the world pose
++    // it was copied with. Not in the original.
++    s_zepPortraitSettle.erase(this);
++
+     if (model) {
+         model->m_refCount++;
+     }
+-- 
+2.34.1
+
