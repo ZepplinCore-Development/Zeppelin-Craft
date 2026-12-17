@@ -11578,5 +11578,77 @@
   ],
   "result_sha256": "71239ca14dce222c71a075701700a827fd4dc5ce92ef8518b4035970b7e3a34e",
   "base_winner": true
+ },
+ "creature/windserpent/windserpent.m2": {
+  "source": "patch-hd-creatures-mounts",
+  "note": "I-490 portrait camera: auto framing (zep model portrait-fix, ratio 1.8, y 0.2, min share 0.3, head at 0.5,0,3.85,1.2, view 0,10).",
+  "base_sha256": "66f0c50ddce6fcfd54dc5f8bdd035fa49dd4961e85c02f154f2342e88085ffbd",
+  "ops": [
+   {
+    "op": "m2.camera.set",
+    "index": 0,
+    "pos": [
+     4.7624,
+     0.0,
+     4.3822
+    ],
+    "target": [
+     0.5375,
+     0.0,
+     3.6373
+    ],
+    "fov": 0.7
+   }
+  ],
+  "result_sha256": "ab85070f7ab8cc037ad4878439c71c3a5286621a73980e6c0a67dcbda18e8073",
+  "base_winner": true
+ },
+ "creature/basilisk/basilisk.m2": {
+  "source": "patch-hd-creatures-mounts",
+  "note": "I-490 portrait camera: auto framing (zep model portrait-fix, ratio 1.6, y 0.2, min share 0.3).",
+  "base_sha256": "19df9a56319f67735d23edb9329d7c3fa5ac6626237214e248b7cd17aaee90cc",
+  "ops": [
+   {
+    "op": "m2.camera.set",
+    "index": 0,
+    "pos": [
+     5.0364,
+     2.1152,
+     0.4315
+    ],
+    "target": [
+     2.4448,
+     0.0103,
+     0.2407
+    ],
+    "fov": 0.7
+   }
+  ],
+  "result_sha256": "c29fdae2d8d6006c1afe1a7a13840058627b7a619ccb4bcf0d2d43ceeb1d0ba5",
+  "base_winner": true
+ },
+ "creature/silithidtank/silithidtank.m2": {
+  "source": "patch-hd-creatures-mounts",
+  "note": "I-490 portrait camera: auto framing (zep model portrait-fix, ratio 1.8, y 0.2, min share 0.3, head at 0.8,0,1.0,1.0, view 30,15).",
+  "base_sha256": "c610968c33de4fa60b1df9d9b2c14915bd244171112e3e8bd247a8fb6097a6fe",
+  "ops": [
+   {
+    "op": "m2.camera.set",
+    "index": 0,
+    "pos": [
+     2.5385,
+     1.0037,
+     1.3515
+    ],
+    "target": [
+     0.8403,
+     0.0233,
+     0.8261
+    ],
+    "fov": 1.1427
+   }
+  ],
+  "result_sha256": "08b11cc7b88907bd0ca65360657165a7b3f5e2adda2393ae1e855fec22451e66",
+  "base_winner": true
  }
 }

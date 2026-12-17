@@ -53650,8 +53650,8 @@
 "1ec2088cf8818e5c95795210c18054aa8438c947"
 ],
 "CREATURE/BASILISK/BASILISK.M2":[
-"patch-hd-creatures-mounts",
-"f2aebf7ad98c07071fd5e786ad2811c249cad797"
+"patch-hd-creatures-mounts+fixed",
+"64903bebf66320e8917f374a737684b9239dbdac"
 ],
 "CREATURE/BASILISK/BASILISK00.SKIN":[
 "patch-hd-creatures-mounts",
@@ -97150,8 +97150,8 @@
 "bbaaee0cbdd2ff60669d4b464a9167dd20a85a99"
 ],
 "CREATURE/SILITHIDTANK/SILITHIDTANK.M2":[
-"patch-hd-creatures-mounts",
-"4f79cb343edf1a198377a4cadeabba2406abc6c9"
+"patch-hd-creatures-mounts+fixed",
+"4f7ac390124dc6312b08814b86d4d48f28eabf9c"
 ],
 "CREATURE/SILITHIDTANK/SILITHIDTANK00.SKIN":[
 "patch-hd-creatures-mounts",
@@ -106786,8 +106786,8 @@
 "e80c745f25b32bd41b3c45ff31700ebb2abb5c69"
 ],
 "CREATURE/WINDSERPENT/WINDSERPENT.M2":[
-"patch-hd-creatures-mounts",
-"4272d888f9d0d62be7a6f687816fd23c9bb39ed9"
+"patch-hd-creatures-mounts+fixed",
+"0fa145995884ab12324814efbeb49af69148f91c"
 ],
 "CREATURE/WINDSERPENT/WINDSERPENT00.SKIN":[
 "patch-hd-creatures-mounts",
