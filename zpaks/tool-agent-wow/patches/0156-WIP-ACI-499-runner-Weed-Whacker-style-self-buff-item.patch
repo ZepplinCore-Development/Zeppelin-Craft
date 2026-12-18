@@ -1,0 +1,171 @@
+From ecea0faaa08771aa8d9001fe8f46d545346eaad4 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Fri, 18 Dec 2026 19:12:12 +0000
+Subject: [PATCH] WIP: ACI-499 - runner: Weed Whacker style self-buff items,
+ crate spawns outside dense camps, skip unreachable grind mobs; fleet:
+ AW_FLEET_SKIP_LEGS
+
+- self_buff_item: a hostile-kill quest's StartItem used on ourselves once; the aura it gives
+  is remembered and re-applied when gone, no aura = never again (Weed Whacker 84303: 100 plants
+  35 -> 92 in 5 min instead of one by one)
+- GO loot: a dense camp around the nearest spawn no longer parks the whole quest when another
+  spawn is open (Get Our Stuff Back! sat at 5/8 waiting two levels)
+- grind: a 'too far' target is left 5 min (same 36719 picked 11x in 40 min)
+- fleet.py AW_FLEET_SKIP_LEGS: resume a one-off run on a later leg
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJTszCPe7S31Jed8ChX
+---
+ zeppelin/tests/fleet.py      |  4 ++
+ zeppelin/tests/start_area.py | 82 +++++++++++++++++++++++++++++++++++-
+ 2 files changed, 85 insertions(+), 1 deletion(-)
+
+diff --git a/zeppelin/tests/fleet.py b/zeppelin/tests/fleet.py
+index fcdb229..94ceafe 100755
+--- a/zeppelin/tests/fleet.py
++++ b/zeppelin/tests/fleet.py
+@@ -240,7 +240,11 @@ def cmd_drive(name):
+         mins = [int(m) for m in os.environ["AW_FLEET_LEG_MINUTES"].split(",")]
+         legs = [(m, b, mins[i] if i < len(mins) else t, z) for i, (m, b, t, z) in enumerate(legs)]
+     flog = os.path.join(area_dir(name), "fleet.log")
++    skip = int(os.environ.get("AW_FLEET_SKIP_LEGS", "0"))  # resume a run on a later leg (its char is there)
+     for i, (mapid, bx, minutes, zone) in enumerate(legs, 1):
++        if i <= skip:
++            log(name, f"leg {i}/{len(legs)} skipped (AW_FLEET_SKIP_LEGS={skip})")
++            continue
+         log(name, f"leg {i}/{len(legs)} map {mapid} box {bx} zone {zone} ({minutes} min)")
+         start = os.path.getsize(flog)
+         env = env_for(name)
+diff --git a/zeppelin/tests/start_area.py b/zeppelin/tests/start_area.py
+index 65f5bf2..f25e9db 100644
+--- a/zeppelin/tests/start_area.py
++++ b/zeppelin/tests/start_area.py
+@@ -1192,6 +1192,8 @@ class Runner:
+         self.camp_deaths = {}    # camp (20 yd cell) -> deaths there
+         self.death_log = []      # (x, y, our level, time) of every death, defends included
+         self.defer_until = {}    # quest -> level it waits for (a camp too strong for us)
++        self.dense_skip = set()  # (x, y) spawns undense_spawn found empty
++        self.item_buffs = {}     # StartItem -> auras its self-use gave (frozenset() = none: never again)
+         self.last_death_on = {}  # quest -> time it last killed us
+         self.visited = {}  # spawn point -> when we last went to look for a living one
+         self.refused = set()  # accept answered QUESTGIVER_QUEST_INVALID
+@@ -2351,6 +2353,10 @@ class Runner:
+             # this kind killed us (Coldridge: Frostmane Troll Whelps 706 three times - they come in
+             # packs): never grind it again this run
+             self.grind_skip.add(t["entry"])
++        if r.get("reason") == "too far" and not r.get("killed"):
++            # the kill RPC would not chase it (on a ledge, in water, beyond a leash): leave THAT mob
++            # 5 min - the Lost Isles goblin asked for the same 36719 eleven times in 40 min (ACI-499)
++            self.immune[int(t["guid"])] = time.time() + 180
+         if r.get("reason") == "budget":  # outlasted a whole kill call: not worth grinding
+             self.grind_slow[t["entry"]] = self.grind_slow.get(t["entry"], 0) + 1
+             if self.grind_slow[t["entry"]] >= 3:
+@@ -2911,6 +2917,23 @@ class Runner:
+                 return
+             time.sleep(1.5)
+ 
++    def undense_spawn(self, kind, entry, dense_spot, scan=12):
++        """The nearest in-phase spawn of entry (inside the area first) that is neither in a dense camp
++        for our level nor within 40 yd of dense_spot, nor one whose object we found gone: None if
++        every spawn near us is in such a camp. dense_level per spawn, the closest `scan` only."""
++        level = call("interact.self").get("level", 1)
++        me = self.me()
++        pts = self.w.in_phase(kind, (self.w.cspawn if kind == "c" else self.w.gspawn).get(entry, []),
++                              self.phase_mask())
++        pts = sorted(pts, key=lambda p: (p in self.w.beyond, math.dist(p[:2], (me["x"], me["y"]))))
++        for p in pts[:scan]:
++            if math.dist(p[:2], dense_spot[:2]) < 40 or tuple(p[:2]) in self.dense_skip:
++                continue
++            d = self.dense_level(p)
++            if not d or level >= d:
++                return p
++        return None
++
+     def dense_level(self, p, radius=40, count=5):
+         """A cave, mine or packed camp: `count`+ hostile spawns within `radius` yd of p (phase-filtered,
+         their max levels). Returns the level to wait for - TWO above the toughest of them (the priest
+@@ -4518,6 +4541,32 @@ class Runner:
+             call("vehicle.exit")
+             time.sleep(2)
+ 
++    def self_buff_item(self, qid):
++        """A kill quest whose StartItem is used on ourselves for a fighting state (Lost Isles Weed
++        Whacker 84303: its dummy 68211 toggles whirlwind aura 68212 that mows 100 Deadly Jungle
++        Plants; the bot killed them one by one, 7 deaths - ACI-499 2026-12-19). Use it once and
++        learn which aura it gave; later passes re-use it only when that aura is gone (a death drops
++        it). No new aura = not a buff item: never used again (a second use would toggle it off)."""
++        item = int(self.w.quests[qid].get("StartItem") or 0)
++        if not item or not self.w.item_spell.get(item) or self.item_buffs.get(item) == frozenset():
++            return False
++        if item in {it for it, _ in self.w.summon_item.values()} or self.w.item_spell[item] in self.w.item_spell_target:
++            return False  # a summon / a spell meant for a target: the quest's own branches use those
++        auras = set(call("combat.state").get("auras", []))
++        known = self.item_buffs.get(item)
++        if known and known & auras:
++            return False
++        if not any(it.get("entry") == item for it in call("interact.inventory").get("items", [])):
++            return False
++        r = call("interact.use_item", entry=item, spell_id=self.w.item_spell[item])
++        time.sleep(1.5)
++        new = frozenset(set(call("combat.state").get("auras", [])) - auras)
++        if known is None:
++            self.item_buffs[item] = new
++        print(f"  self-buff {item} ({self.w.item_spell[item]}) for {qid}: {r.get('detail')} -> "
++              f"auras {sorted(new) or 'none (not a buff item)'}", flush=True)
++        return bool(new)
++
+     def quest_item(self, q):
+         """The quest-supplied item with an on-use spell, if any."""
+         for k in ("StartItem", "ItemDrop1", "ItemDrop2", "ItemDrop3", "ItemDrop4"):
+@@ -4568,6 +4617,8 @@ class Runner:
+             target, need = int(q[f"RequiredNpcOrGo{i}"]), int(q[f"RequiredNpcOrGoCount{i}"])
+             if not target or counts[i - 1] >= need:
+                 continue
++            if target > 0 and target in self.w.cspawn and self.hostile(target):
++                self.self_buff_item(qid)  # a fighting-state item (Weed Whacker) before the kills
+             if target > 0 and target not in self.w.cspawn and target in self.w.summoned_near \
+                     and target not in self.w.summon_credit_go:
+                 # kill one already in sight, else go to a host (its summon stands beside it)
+@@ -4956,9 +5007,38 @@ class Runner:
+                         return True
+                     continue
+                 spot = self.w.nearest("g", go, self.me(), self.phase_mask())
++                q = getattr(self, "current_qid", None)
++                held = self.defer_until.get(q) if q else None
+                 cleared = self.clear_camp(spot) if spot else False
+                 if cleared == "later":
+-                    return False  # parked until we level - no progress, let other quests run
++                    # only THIS spawn is in a dense camp: a crate spread over many spawns is still
++                    # open elsewhere (Lost Isles Get Our Stuff Back!: 33 Crates, the nearest in a
++                    # packed camp parked the whole chain two levels at 5/8 - ACI-499 2026-12-19)
++                    alt = self.undense_spawn("g", go, spot)
++                    if alt:
++                        if q:
++                            if held is None:
++                                self.defer_until.pop(q, None)
++                            else:
++                                self.defer_until[q] = held
++                        print(f"  g{go}: dense camp at ({spot[0]:.0f},{spot[1]:.0f}) - the spawn at "
++                              f"({alt[0]:.0f},{alt[1]:.0f}) instead", flush=True)
++                        try:
++                            self.travel(*alt[:3], within=6)
++                        except StepFailed as e:
++                            print(f"  ~ g{go} spawn ({alt[0]:.0f},{alt[1]:.0f}): {str(e)[:90]}", flush=True)
++                            self.dense_skip.add(tuple(alt[:2]))
++                            return False
++                        # its object already looted (no usable one within 25 yd): not this spawn again.
++                        # Otherwise the next pass finds this spawn nearest and clears/opens it as usual
++                        now = time.time()
++                        if not any(now - self.used.get(int(o["guid"]), 0) > 180 and
++                                   math.dist((o["x"], o.get("y", 0)), alt[:2]) < 25
++                                   for o in call("interact.find", entry=go, limit=15).get("objects", [])):
++                            self.dense_skip.add(tuple(alt[:2]))
++                        return True
++                    else:
++                        return False  # parked until we level - no progress, let other quests run
+                 if cleared:
+                     return True  # pulled one camp mob; the crate waits until the camp is clear
+                 o = self.go_near("g", go, usable_only=True)
+-- 
+2.34.1
+
