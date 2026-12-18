@@ -608,6 +608,38 @@ class AdtFile:
         payload[0x50:0x58] = mask
         return f"chunk {chunk_index} noEffectDoodad {before.hex()} -> {mask_hex}"
 
+    def texture_layers(self) -> List[List[Tuple[str, int, int]]]:
+        """Per MCNK, its MCLY layers as (texture path, flags, effectId)."""
+        return [self.texture_layers_of(i) for i in range(len(self.mcnks()))]
+
+    def set_layer_effect(self, chunk_index: int, layer: int, texture: str, old: int, new: int) -> str:
+        """Set one MCLY layer's ground-effect id (GroundEffectTexture.dbc row) (ACI-568).
+
+        Refuses unless the layer still has `texture` and effect `old`, so a recipe made for
+        another revision of the tile cannot write onto the wrong layer."""
+        payload = self.mcnks()[chunk_index]
+        n = struct.unpack_from('<I', payload, 0x0C)[0]
+        if not 0 <= layer < n:
+            raise ValueError(f"chunk {chunk_index} has {n} layers, no layer {layer}")
+        tex, _, eff = self.texture_layers_of(chunk_index)[layer]
+        if tex.lower().replace('\\', '/') != texture.lower().replace('\\', '/') or eff != old:
+            raise ValueError(f"chunk {chunk_index} layer {layer} is {tex} effect {eff}, recipe expects "
+                             f"{texture} effect {old}")
+        at = struct.unpack_from('<I', payload, 0x1C)[0] + layer * 16 + 12
+        struct.pack_into('<i', payload, at, new)
+        return f"chunk {chunk_index} layer {layer} effect {old} -> {new}"
+
+    def texture_layers_of(self, chunk_index: int) -> List[Tuple[str, int, int]]:
+        tex = self._names('MTEX')
+        payload = self.mcnks()[chunk_index]
+        n = struct.unpack_from('<I', payload, 0x0C)[0]
+        at = struct.unpack_from('<I', payload, 0x1C)[0]
+        out = []
+        for k in range(n):
+            tid, flags, _, eff = struct.unpack_from('<IIIi', payload, at + k * 16)
+            out.append((tex[tid] if tid < len(tex) else f'#{tid}', flags, eff))
+        return out
+
     # -- serialise ---------------------------------------------------------
     def to_bytes(self) -> bytes:
         # First pass: chunk offsets with final sizes.
@@ -766,6 +798,10 @@ def apply_recipe(adt_path: Path, entry: Dict, *, strict: bool = True) -> Tuple[b
     for gd in entry.get('no_effect_doodads', []):
         masks.append(adt.set_no_effect_doodad(gd['chunk_index'], gd['mask']))
     stats['ground_effect_masks'] = masks
+    effects = []
+    for le in entry.get('layer_effects', []):
+        effects.append(adt.set_layer_effect(le['chunk'], le['layer'], le['texture'], le['from'], le['to']))
+    stats['layer_effects'] = effects
     out = adt.to_bytes()
     stats.update({'wmos_added': len(wmo_boxes), 'doodads_added': len(doodad_points),
                   'base_sha256': base, 'result_sha256': sha256(out),

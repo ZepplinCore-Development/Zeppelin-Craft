@@ -538,7 +538,8 @@ def build_adt_place(ctx, recipe_path, dry_run, force, tiles):
 
     \b
     Per-tile steps: wmo, doodad (add), move_doodad, delete_doodad [{uid, note}] (ACI-515),
-    doodad_refs, terrain_raise, terrain_clear_wmo, no_effect_doodads.
+    doodad_refs, terrain_raise, terrain_clear_wmo, no_effect_doodads,
+    layer_effects [{chunk, layer, texture, from, to}] (MCLY ground-effect id, ACI-568; adt-effect-diff).
     Traps: an entry is pinned to the tile's base_sha256, so a new edit to a tile that an
     entry already changed goes in a new entry/recipe whose base is the tile as it is now.
     A doodad crossing a tile edge is stored in each tile under one uid: delete it in every tile.
@@ -595,7 +596,8 @@ def build_adt_place(ctx, recipe_path, dry_run, force, tiles):
         click.echo(f'  {rel}: +{stats["wmos_added"]} WMO, +{stats["doodads_added"]} doodad, '
                    f'{stats.get("doodads_moved", 0)} moved, {stats.get("doodads_deleted", 0)} deleted, '
                    f'{stats["chunks_touched"]} MCNK updated, {stats.get("doodad_refs_added", 0)} doodad refs added, '
-                   f'{stats["size_delta"]:+d} bytes')
+                   f'{stats["size_delta"]:+d} bytes'
+                   + (f', {len(stats["layer_effects"])} layer effects' if stats.get('layer_effects') else ''))
         for cl in stats.get('terrain_cleared', []):
             click.echo(f'    terrain under WMO uid {cl["uid"]}: {cl["vertices_lowered"]} vertices lowered '
                        f'(max {cl["max_lower"]}), {cl["samples"]} floor samples, min floor-ground gap now '
@@ -763,6 +765,128 @@ def build_adt_donor_diff(tiles, donor_dir, donor_mpq, target_dir, zpak, map_id, 
     if report_out:
         Path(report_out).write_text(_json.dumps(rep, indent=1))
         click.echo(f'report: {report_out}')
+
+
+@build.command('adt-effect-diff')
+@click.argument('tiles', nargs=-1)
+@click.option('--donor-dir', default='Gilneas2', show_default=True, help='Donor map directory (Cata map 654 = Gilneas2)')
+@click.option('--donor-mpq', default='expansion3.MPQ', show_default=True,
+              help='MPQ in whitemane-15595/Data to extract missing donor _tex0 tiles from')
+@click.option('--target-dir', default='Azeroth', show_default=True, help='Our map directory (offset 0 only)')
+@click.option('--zpak', default='patch-open-azeroth', show_default=True, help='zpak whose parsed-assets hold our tiles')
+@click.option('--zone', 'zones', multiple=True, type=int, default=(4714,), show_default=True,
+              help='Only chunks over these zones (AreaTable children included)')
+@click.option('--no-texture-fallback', is_flag=True, help='Only take the donor chunk\'s own effect, never the map majority')
+@click.option('--recipe', '-r', 'recipe_out', type=click.Path(dir_okay=False),
+              help='Write the adt-place recipe here (its own file; applied tiles are kept)')
+@click.option('--issue', default='ACI-568', show_default=True, help='Recipe _comment key')
+def build_adt_effect_diff(tiles, donor_dir, donor_mpq, target_dir, zpak, zones, no_texture_fallback, recipe_out, issue):
+    """Give our tiles' dead ground-clutter layers the Cata donor's effect ids (ACI-568).
+
+    Ground clutter = per cell, the dominant MCLY layer's effectId -> GroundEffectTexture -> GroundEffectDoodad
+    -> WORLD\\NODXT\\DETAIL\\<model>.M2. An id with no row, density 0 or no model in load order draws nothing.
+    TILES are X_Y (e.g. 29_35); none = every tile of ours with a chunk over --zone. Prints per tile the share of
+    clutter-capable cells that draw clutter, now and after the recipe.
+
+    \b
+    Rules (lib/adt_ground_effects.py): a live layer is never changed (the port only adds clutter);
+    a dead layer takes the live effect of the donor chunk's layer with the same texture (same chunk index;
+    offset-0 donors only); failing that, the live effect the donor map uses most for that texture
+    (--no-texture-fallback turns that off); a texture with no live effect anywhere in the donor
+    (Gilneas dirt, rock, cobble, sand) stays bare, as in Cata.
+    Traps: OA Gilneas came from Cata map 638, whose ids (18230-18826) are in NO client DBC, Cata 4.3.4
+    included; compare with the dry base 654, never the flood swaps 655/656. Effect validity is read from
+    the DBCs and models the client loads (enabled zpaks' parsed-assets, then STOCK), not the dbc database.
+    Client-only: the server never reads ground effects.
+
+    \b
+        zep build adt-effect-diff -r zpaks/patch-open-azeroth/adt_effects_gilneas.json
+        zep build adt-place -r zpaks/patch-open-azeroth/adt_effects_gilneas.json
+        zep build patch-mpq -p O --build
+    """
+    import hashlib
+    import json as _json
+    import re as _re
+    import struct
+    from lib.adt_donor_diff import DonorSource
+    from lib.adt_ground_effects import (EffectTable, donor_layers, plan_tile, result_sha, texture_majority,
+                                        write_recipe as write_effect_recipe)
+    from lib.adt_placement import AdtFile
+    from lib.node_overlap import ClientFiles
+    from lib.env import ASSET_LIBRARY_PATH
+    from commands.mpq import MPQCLI_PATH, run_mpqcli
+    from commands.terrain import _dbc_query
+
+    craft_root = Path(__file__).resolve().parents[2]
+    tools = craft_root.parent / 'Zeppelin-Tools' / 'whitemane-15595'
+    donor = DonorSource(tools / 'extracted' / 'World' / 'Maps' / donor_dir, tools / 'Data' / donor_mpq,
+                        donor_dir, MPQCLI_PATH)
+    target_root = craft_root / 'zpaks' / zpak / 'mpq' / 'parsed-assets'
+    tile_dir = target_root / 'WORLD' / 'MAPS' / target_dir.upper()
+
+    zl = ','.join(map(str, zones))
+    ok, out = _dbc_query('SELECT a.id FROM areatable a LEFT JOIN areatable p ON p.id = a.zone_id '
+                         f'WHERE a.id IN ({zl}) OR a.zone_id IN ({zl}) OR p.zone_id IN ({zl})')
+    if not ok:
+        raise click.ClickException(f'AreaTable query failed: {out}')
+    areas = {int(v) for v in out.split()[1:]}
+    table = EffectTable(ClientFiles(ASSET_LIBRARY_PATH / 'STOCK' / 'files'))
+    click.echo(f'effects from {table.sources[0]}')
+
+    r = run_mpqcli(['list', str(tools / 'Data' / donor_mpq)], capture_output=True)
+    pat = _re.compile(rf'\\{donor_dir}_(\d+)_(\d+)_tex0\.adt$', _re.I)
+    donor_tiles = sorted({(int(m.group(1)), int(m.group(2))) for m in map(pat.search, r.stdout.splitlines()) if m})
+    dl = {}
+    for x, y in donor_tiles:
+        data = donor.get(f'{donor_dir}_{x}_{y}_tex0.adt')
+        if data:
+            dl[(x, y)] = donor_layers(data)
+    majority = texture_majority(dl.values(), table)
+    click.echo(f'{len(dl)} donor tiles, {len(majority)} textures with a live donor effect')
+
+    if tiles:
+        tile_list = [tuple(int(v) for v in t.split('_')[-2:]) for t in tiles]
+    else:
+        tile_list = []
+        for p in sorted(tile_dir.glob(f'{target_dir.upper()}_*_*.ADT')):
+            parts = p.stem.split('_')
+            if len(parts) != 3:
+                continue
+            a = AdtFile(p.read_bytes())
+            if any(struct.unpack_from('<I', c, 0x34)[0] in areas for c in a.mcnks()):
+                tile_list.append((int(parts[1]), int(parts[2])))
+
+    entries, tot_b, tot_a = {}, [0, 0], [0, 0]
+    for x, y in tile_list:
+        rel = f'WORLD/MAPS/{target_dir.upper()}/{target_dir.upper()}_{x}_{y}.ADT'
+        data = (target_root / rel).read_bytes()
+        plan = plan_tile(AdtFile(data), dl.get((x, y)), table, areas, majority, not no_texture_fallback)
+        (lb, nb), (la, na) = plan['coverage_before'], plan['coverage_after']
+        tot_b = [tot_b[0] + lb, tot_b[1] + nb]
+        tot_a = [tot_a[0] + la, tot_a[1] + na]
+        pct = lambda a, n: f'{100 * a / n:5.1f}%' if n else '  -  '
+        click.echo(f'  {x}_{y}: clutter cells {pct(lb, nb)} -> {pct(la, na)}  '
+                   + ', '.join(f'{k} {v}' for k, v in sorted(plan['counts'].items()))
+                   + ('' if (x, y) in dl else '  (no donor tile)'))
+        if plan['steps']:
+            entries[rel] = {'base_sha256': hashlib.sha256(data).hexdigest(), 'layer_effects': plan['steps'],
+                            'result_sha256': result_sha(data, plan['steps'])}
+    if tot_b[1]:
+        click.echo(f'TOTAL clutter cells {100 * tot_b[0] / tot_b[1]:.1f}% -> {100 * tot_a[0] / tot_a[1]:.1f}% '
+                   f'of {tot_b[1]}; {sum(len(e["layer_effects"]) for e in entries.values())} layers on {len(entries)} tiles')
+
+    if recipe_out:
+        path = Path(recipe_out)
+        if path.exists():
+            for rel, e in _json.loads(path.read_text()).get('placements', {}).items():
+                cur = target_root / rel
+                if cur.exists() and hashlib.sha256(cur.read_bytes()).hexdigest() == e.get('result_sha256'):
+                    entries[rel] = e          # already applied: keep the entry as is
+        write_effect_recipe(path, zpak, issue,
+                            f'{issue}: dead MCLY ground-effect ids on our {target_dir} tiles replaced by the live '
+                            f'ids {donor_dir} ({donor_mpq}) uses for the same texture, by `zep build '
+                            f'adt-effect-diff` (rules in its --help). Client-only.', entries)
+        click.echo(f'recipe: {path} ({len(entries)} tiles)')
 
 
 @build.command('patch-register')
