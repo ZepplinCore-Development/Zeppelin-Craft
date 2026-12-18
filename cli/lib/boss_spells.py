@@ -405,3 +405,35 @@ def spell_variants(db) -> Dict[int, List[int]]:
             if x > 0:
                 out[x] = eff
     return out
+
+
+def dump(db, collected: dict, name: str) -> List[str]:
+    """The raw read of every boss of instances whose name contains `name`, for checking against a hand read of the
+    scripts before the map goes into journal_boss_spells.json (`zep build journal --abilities -i NAME`).
+    Line per cast: spell id, name, source (sai/cpp/aura), timing, SmartAI difficulty set, HEROIC (IsHeroic())."""
+    out, encs = [], collected['encounters']
+    for inst in collected['instances']:
+        if name.lower() not in inst['name'].lower():
+            continue
+        out.append(f"##### {inst['name']} map {inst['map']} {[d[1] for d in inst['diffs']]}")
+        bosses = [encs[i - 1] for i in inst['enc'] if not encs[i - 1].get('trash')]
+        base = {id(e): next((x for _, x in sorted((e.get('cres') or {}).items()) if x), e['creature']) for e in bosses}
+        ents = set(base.values()) | {x for e in bosses for x in e.get('group') or []}
+        ab = boss_abilities(db, ents)
+        ids = {a.spell for v in ab.values() for a in v} or {0}
+        nm = {r['id']: r['spell_name_enus'] for r in db.d(
+            f"SELECT id, spell_name_enus FROM spell WHERE id IN ({','.join(map(str, ids))})")}
+        ct = {r['entry']: r for r in db.w(
+            "SELECT entry, name, AIName, ScriptName, difficulty_entry_1 FROM creature_template "
+            f"WHERE entry IN ({','.join(map(str, ents or {0}))})")}
+        for e in bosses:
+            out.append(f"{e['name']}" + (' (optional)' if e.get('optional') else '') + f"  cres={e.get('cres')}")
+            for c in (e.get('group') or [base[id(e)]]):
+                r = ct.get(c, {})
+                out.append(f"  [{c} {r.get('name', '')}: {r.get('AIName') or ''}{r.get('ScriptName') or ''} "
+                           f"heroic={r.get('difficulty_entry_1')}]")
+                for a in ab.get(c, []):
+                    out.append(f"    {a.spell} {nm.get(a.spell)} [{a.source}] {', '.join(a.when) or '-'}"
+                               f"{' diffs=' + str(sorted(a.diffs)) if a.diffs else ''}{' HEROIC' if a.heroic else ''}")
+    return out
+

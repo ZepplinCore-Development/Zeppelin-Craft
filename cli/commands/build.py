@@ -1045,8 +1045,10 @@ def build_atlasloot(ctx, dry_run, verbose, rep):
 @click.option('--gaps-tsv', type=click.Path(dir_okay=False), help='Write every gap row (instance, boss, difficulty, '
               'kind, detail) to this TSV')
 @click.option('--instance', '-i', help='With --gaps: print the rows of instances whose name contains this')
+@click.option('--abilities', is_flag=True, help='With -i: print what boss_spells reads for each boss (check it '
+              'against the scripts before adding the map to cli/data/journal_boss_spells.json)')
 @click.pass_context
-def build_journal(ctx, report, gaps, gaps_tsv, instance):
+def build_journal(ctx, report, gaps, gaps_tsv, instance, abilities):
     """Generate ZepJournalData.lua for the native Encounter Journal (ACF-248).
 
     Writes Interface/FrameXML/ZepJournalData.lua into zpak zep-options (source- and parsed-assets); it also runs
@@ -1067,11 +1069,13 @@ def build_journal(ctx, report, gaps, gaps_tsv, instance):
 
     \b
     Gap report (--gaps, cli/lib/journal_gaps.py): what our bosses lack next to what the journal shows.
-    NO_MECHANICS = casts nothing we can find; RETAIL_ONLY = a journal ability (spell in our DBC) the boss never
-    casts; UNLISTED = a spell it casts that the journal does not show; NO_TEXT; NO_LOOT / SAME_LOOT per
-    difficulty; NO_CREATURE. Casts = creature_template_spell + SmartAI (and its action lists) + SPELL_ constants
-    in the C++ file of its ScriptName (whole file: multi-boss files over-credit), widened by spelldifficulty_dbc
-    and triggered spells. ALE Lua scripts are not read.
+    NO_MECHANICS = casts nothing we can find (also per difficulty); SAME_MECHANICS = a harder difficulty casts
+    exactly the easier one's abilities; WEAK_VARIANT = 5-man Mythic falls back to the Normal spell (no
+    spelldifficulty slot 3); RETAIL_ONLY = a journal ability the boss never casts; UNLISTED = a cast the journal
+    does not show; NO_TEXT; NO_LOOT / LOW_LOOT (< 2 on the first difficulty, < 4 on Classic dungeon
+    Heroic/Mythic) / SAME_LOOT per difficulty; NO_CREATURE. Casts = cli/lib/boss_spells.py: SmartAI (and its
+    action lists), cast calls by me/this in the ScriptName's C++ class, template auras; NOT creature_template_spell
+    (the charm bar). Summons' casts and ALE Lua scripts are not read.
 
     \b
     Example:
@@ -1079,11 +1083,17 @@ def build_journal(ctx, report, gaps, gaps_tsv, instance):
       zep build journal --gaps                       # per-instance summary
       zep build journal --gaps -i Deadmines          # + that instance's rows
       zep build journal --gaps-tsv /path/gaps.tsv    # every row
+      zep build journal --abilities -i "Utgarde Keep"   # raw boss casts, for a hand check of a new dungeon
+
+    \b
+    Adding a dungeon to the cast-built journal: run --abilities -i NAME, compare every boss with its SmartAI rows
+    and C++ script by hand, fix boss_spells until they match, then add the map to journal_boss_spells.json and
+    open one gap issue for the dungeon from --gaps -i NAME (ACF-248 / ACF-252).
     """
     from lib import journal
     zpak_dir = ctx.obj['craft_root'] / 'zpaks' / 'zep-options'
     lines = []
-    collected = {} if (gaps or gaps_tsv) else None
+    collected = {} if (gaps or gaps_tsv or abilities) else None
     stats = journal.write(zpak_dir, lines, collect=collected)
     click.echo(f"ZepJournalData.lua: {stats['instances']} instances, {stats['encounters']} encounters, "
                f"{stats['items']} items, {stats['loot_rows']} loot rows, {stats['bytes'] // 1024} KiB")
@@ -1092,6 +1102,11 @@ def build_journal(ctx, report, gaps, gaps_tsv, instance):
             click.echo(l)
     elif lines:
         click.echo(f"  {len(set(lines))} gap line(s); see --report")
+    if abilities:
+        from lib import boss_spells
+        for l in boss_spells.dump(journal._Db(), collected, instance or ''):
+            click.echo(l)
+        return
     if collected is not None:
         from lib import journal_gaps
         rows = journal_gaps.report(journal._Db(), collected)
