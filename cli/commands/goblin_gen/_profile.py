@@ -276,7 +276,10 @@ GILNEAS = PortProfile(
     immunity_base=91110, immunity_comment="F-242 worgen boss immunities 0x%X",
     # spell_scripts = the goblin C++ ScriptName list (zeppelin_goblin_start.cpp).
     exclude_domains=frozenset({"kajamite", "faceless", "fallback646", "spell_scripts"}),
-    exclude_creatures=frozenset({56002}),
+    # 129990 World Invisible Trigger: the donor's parked-coach summoner (every 3 s, 43336 when
+    # none within 100 yd). Bunny 75133 + zz_[I-499]_exodus.sql own the parked coach; both
+    # summoners together left two coaches at the stables (ACI-548).
+    exclude_creatures=frozenset({56002, 129990}),
     # 75133 Summon Harness (43336), 75134 Introductions Are in Order reward event,
     # 75135 Losing Your Tail scout trigger (70794 -> 70795), 75137 The Hunt For
     # Sylvanas actor summoner (I-499).
