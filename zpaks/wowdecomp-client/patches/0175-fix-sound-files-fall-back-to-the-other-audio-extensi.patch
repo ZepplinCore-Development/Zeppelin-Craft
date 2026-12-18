@@ -1,0 +1,161 @@
+From cbc56b447b610e575ffc0fe2c312edf93d2fdb0e Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Fri, 18 Dec 2026 15:35:38 +0000
+Subject: [PATCH] fix: sound files fall back to the other audio extensions when
+ the named one does not open (ACI-574)
+
+SE2::CreateWaveData opened only the exact SoundEntries/ZoneMusic/Lua name, so
+rows naming .wav files that ship as .ogg/.mp3 were silent. On an open failure
+the same path is tried as .wav/.ogg/.mp3; the result (or the miss) is cached per
+name, and the type hint, cache key and name follow the file that opened.
+Logged once per name in Logs\SESound.log.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJTszCPe7S31Jed8ChX
+---
+ Engine/Source/SoundEngine/SoundEngine.cpp | 99 +++++++++++++++++++++++
+ 1 file changed, 99 insertions(+)
+
+diff --git a/Engine/Source/SoundEngine/SoundEngine.cpp b/Engine/Source/SoundEngine/SoundEngine.cpp
+index af9a4e17..54b7cdf7 100644
+--- a/Engine/Source/SoundEngine/SoundEngine.cpp
++++ b/Engine/Source/SoundEngine/SoundEngine.cpp
+@@ -1,8 +1,11 @@
++#include <cctype>
+ #include <cstdarg>
+ #include <cstddef>
+ #include <cstdint>
+ #include <cstring>
+ #include <limits>
++#include <string>
++#include <unordered_map>
+ #include "Engine/Source/SoundEngine/SoundEngine.h"
+ #include "Engine/Source/BlizzardCore/SFile2-Core.h"
+ #include "Engine/Source/ConsoleBase/ConsoleVar.h"
+@@ -2785,6 +2788,82 @@ void SE2::StopAllSounds(int32_t restart) {
+     SE2::HeartBeat(nullptr, nullptr);
+ }
+ 
++// Not in the original (Zeppelin ACI-574): sound file extension fallback. Content often names a sound file
++// with one audio extension while the file ships with another (SoundEntries/ZoneMusic rows naming .wav files
++// that ship as .ogg or .mp3), and the stock engine opens only the exact name, so the sound is silent. When
++// a .wav/.ogg/.mp3 name does not open, the same path is tried with the other two extensions. Each name that
++// needed it is remembered with its result (empty = no extension opened), so only the first play of such a
++// name pays the extra lookups and names that open are never looked up twice. Used under s_createCritSect.
++static std::unordered_map<std::string, std::string> s_soundFileFallback;
++
++static std::string SESoundFileKey(const char* filename) {
++    std::string key(filename);
++
++    for (char& c : key) {
++        c = c == '/' ? '\\' : static_cast<char>(toupper(static_cast<unsigned char>(c)));
++    }
++
++    return key;
++}
++
++// The name to open for filename: the name an earlier fallback found, else filename itself.
++static const char* SEResolveSoundFileName(const char* filename) {
++    if (s_soundFileFallback.empty()) {
++        return filename;
++    }
++
++    auto it = s_soundFileFallback.find(SESoundFileKey(filename));
++
++    return it != s_soundFileFallback.end() && !it->second.empty() ? it->second.c_str() : filename;
++}
++
++// filename did not open: try it with the other audio extensions. Returns the name that opens (stable storage),
++// or nullptr when none does. Logged once per name in Logs\SESound.log.
++static const char* SEFindSoundFileFallback(const char* filename) {
++    static const char* const s_audioExtensions[] = { ".wav", ".ogg", ".mp3" };
++
++    std::string key = SESoundFileKey(filename);
++    auto it = s_soundFileFallback.find(key);
++
++    if (it != s_soundFileFallback.end()) {
++        return it->second.empty() ? nullptr : it->second.c_str();
++    }
++
++    std::string& found = s_soundFileFallback[key];
++    const char* extension = SStrChrR(filename, '.');
++    bool audio = false;
++
++    for (const char* candidate : s_audioExtensions) {
++        audio = audio || (extension && !SStrCmpI(extension, candidate, STORM_MAX_STR));
++    }
++
++    if (!audio) {
++        return nullptr;
++    }
++
++    std::string stem(filename, extension - filename);
++
++    for (const char* candidate : s_audioExtensions) {
++        if (!SStrCmpI(extension, candidate, STORM_MAX_STR)) {
++            continue;
++        }
++
++        std::string name = stem + candidate;
++        SFileImpl* file = nullptr;
++
++        if (SFile::OpenEx(nullptr, name.c_str(), 1, &file)) {
++            SFileCloseFile(file);
++            found = name;
++            SE2::Log_Write(" - Sound file %s not found, playing %s (extension fallback)", filename, found.c_str());
++            return found.c_str();
++        }
++    }
++
++    SE2::Log_Write(" - Sound file %s not found, no .wav/.ogg/.mp3 variant either", filename);
++
++    return nullptr;
++}
++
+ // VERIFY: 675bfdff manual
+ // OFFSET: 0x0087EE60
+ int32_t SE2::CreateWaveData(FMOD::System* system, const char* filename, FMOD_MODE mode, SESound* sound, FMOD::SoundGroup* loadSoundGroup, FMOD::SoundGroup* soundGroup, bool randomStart, int32_t priority, int32_t reverb, bool streaming, uint32_t decodeBufferSize, int32_t software, float coneInsideAngle, float coneOutsideAngle, float coneOutsideVolume, const C3Vector* coneOrientation) {
+@@ -2797,6 +2876,9 @@ int32_t SE2::CreateWaveData(FMOD::System* system, const char* filename, FMOD_MOD
+         return 0;
+     }
+ 
++    // Zeppelin ACI-574: a name an earlier play found under another audio extension (SEFindSoundFileFallback)
++    filename = SEResolveSoundFileName(filename);
++
+     sound->Stop(1, -1.0f);
+ 
+     SEFileSound* internal = new (SMemAlloc(sizeof(SEFileSound), __FILE__, __LINE__, 0)) SEFileSound();
+@@ -2849,6 +2931,14 @@ int32_t SE2::CreateWaveData(FMOD::System* system, const char* filename, FMOD_MOD
+     exinfo.initialseekposition = 0;
+     exinfo.initialseekpostype = 0;
+ 
++    // Zeppelin ACI-574: the type, cache key and name below follow the name that opens
++    const FMOD_MODE requestedMode = mode;
++    bool extensionFallback = false;
++
++setupForName:
++    mode = requestedMode;
++    exinfo.suggestedsoundtype = FMOD_SOUND_TYPE_UNKNOWN;
++
+     bool cacheable = true;
+     const char* extension = SStrChrR(const_cast<char*>(filename), '.');
+ 
+@@ -2896,6 +2986,15 @@ int32_t SE2::CreateWaveData(FMOD::System* system, const char* filename, FMOD_MOD
+     }
+ 
+     if (!SFile::OpenEx(nullptr, filename, 1, &internal->m_file)) {
++        // Zeppelin ACI-574: the same path with another audio extension; set up again under that name
++        const char* fallback = extensionFallback ? nullptr : SEFindSoundFileFallback(filename);
++
++        if (fallback) {
++            filename = fallback;
++            extensionFallback = true;
++            goto setupForName;
++        }
++
+         SE2::Log_Write(__LINE__, __FILE__, FMOD_ERR_FILE_NOTFOUND, filename);
+         s_soundListCritSect.Enter();
+         goto fail;
+-- 
+2.34.1
+
