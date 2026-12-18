@@ -666,6 +666,14 @@ def emit(ctx):
             why = "; ".join(rejected[sid])
             wanted = ", ".join(sorted(reasons.get(sid, ()))[:3]) or "unknown"
             out.append("    spell %d: %s  [wanted by: %s]" % (sid, why, wanted))
+    # ACI-499: a referenced id that 3.3.5a ships as a DIFFERENT spell is never ported (stock
+    # wins) and fires the wrong thing silently. Print every one so a new case fails loud.
+    for sid, (dn, sn, why) in sorted(scope.stock_collisions(ctx).items()):
+        fix = scope.SPELL_ID_COLLISIONS.get(sid)
+        out.append("    %s spell id collision %d: donor %r vs stock %r%s  [%s]"
+                   % ("note" if fix else "WARN", sid, dn, sn,
+                      " -> remapped to %d in SmartAI" % fix if fix else "",
+                      ", ".join(why[:3])))
     unc = scope.uncovered(ctx)
     if unc:
         out.append("  note: %d creature ability spell(s) referenced by "

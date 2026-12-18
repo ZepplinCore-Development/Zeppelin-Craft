@@ -168,9 +168,7 @@ def emit(ctx):
     # Only add an id here after checking BOTH sides: the donor's meaning (grep the
     # script that casts it) and ours (`zep dbc info query`). An id absent from our DBC
     # needs no entry — collect() already drops those rows.
-    SPELL_ID_COLLISIONS = {
-        80808: 98707,   # Cata ride-seat-3 -> stock "Ride Camera - Seat 3" (base points 3)
-    }
+    SPELL_ID_COLLISIONS = _SCOPE.SPELL_ID_COLLISIONS   # (moved to _spellscope, ACI-499)
 
     spell_collisions = []
 
@@ -292,6 +290,23 @@ def emit(ctx):
             return
         r["action_param1"] = want
         escort_fixed.append((donor, want))
+
+    # ACI-499 (24616 Losing Your Tail): SMART_ACTION_CALL_TIMED_ACTIONLIST (80) keeps its
+    # number but not its semantics. Donor SetScript9 clears and replaces a running list
+    # unconditionally; AC's refuses while mTimedActionList is non-empty unless action_param3
+    # (allowOverride) is 1, which the donor never writes. The Dark Scout's SPELLHIT 70797 list
+    # (free the player, attack) was dropped because her 16 s JUST_SUMMONED list was still
+    # running, so Belysra's Talisman did nothing. Profile flag sai_actionlist_override.
+    # (87/88 RANDOM[_RANGE]_TIMED_ACTIONLIST read the same union slot as a list id: no fix.)
+    TIMED_ACTIONLIST = 80
+    override_set = []
+
+    def repair_actionlist_override(r, source_type, entry, at):
+        if at != TIMED_ACTIONLIST or not getattr(ctx.profile, "sai_actionlist_override", False):
+            return
+        if not int(float(_val(r["action_param3"]))):
+            r["action_param3"] = 1
+            override_set.append((source_type, entry, int(float(_val(r["id"])))))
 
     # I-383: AC's SmartAIMgr refuses (skips, with an Errors.log line) any row carrying a
     # value in a parameter its event/action does not use (CheckUnused*Params), and a
@@ -457,6 +472,7 @@ def emit(ctx):
                 remapped[at] = remapped.get(at, 0) + 1
             repair_cast_flags(r, source_type, entry, et, ACTION_REMAP.get(at, at))
             repair_escort_forced_movement(r, ACTION_REMAP.get(at, at))
+            repair_actionlist_override(r, source_type, entry, ACTION_REMAP.get(at, at))
             normalize_params(r, source_type, entry, et, ACTION_REMAP.get(at, at))
             out.append(r)
         if out:
@@ -951,6 +967,9 @@ def emit(ctx):
                           "smartai_castflags fixture if so"
                           % ("GO" if st == 1 else "creature" if st == 0 else "actionlist",
                              e, rid, sp, flags))
+    if override_set:
+        drop_lines.append("  actionlist allowOverride (ACI-499): %d CALL_TIMED_ACTIONLIST rows -> 1"
+                          % len(override_set))
     for (st, e, rid, why) in opcode_drops:
         drop_lines.append("    WARN %s %d row %d refused: divergent opcode — %s"
                           % ("GO" if st == 1 else "creature" if st == 0 else "actionlist",

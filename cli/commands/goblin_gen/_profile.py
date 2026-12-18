@@ -105,6 +105,13 @@ class PortProfile:
     # fixpoint (_summons.closure()). Off for goblin until its delta is reviewed: the
     # goblin port's output must not change without that.
     sai_summon_closure: bool = False
+    # SMART_ACTION_CALL_TIMED_ACTIONLIST (80) param3 = allowOverride := 1 on every ported row.
+    # The donor core (TC 4.3.4 SetScript9) ALWAYS replaces a running actionlist; AC refuses the
+    # call while one runs unless param3 is 1, and the donor never sets it. So a SPELLHIT/DATA_SET
+    # that calls a list during another list was silently dropped (ACI-499, 24616 Losing Your
+    # Tail: Belysra's Talisman during the Dark Scout's 16 s intro list did nothing). Off for
+    # goblin until its 42-row delta is reviewed: its output must not change.
+    sai_actionlist_override: bool = False
     # Cata WorldMapArea id -> ours, for quest_poi (I-499: Gilneas 545 -> 539).
     poi_wma_remap: dict = field(default_factory=dict)
     # Keep the donor creature_template TRIGGER flag (flags_extra 0x80) so AC shows trigger
@@ -304,6 +311,7 @@ GILNEAS = PortProfile(
     extra_creatures=frozenset({35167, 35170, 35188, 35230, 35456,
                                36292, 36405, 38507, 38533, 38537, 38779}),
     sai_summon_closure=True,
+    sai_actionlist_override=True,
     poi_wma_remap={545: 539},
     keep_trigger_flag=True,
     equip_stand_ins=True,

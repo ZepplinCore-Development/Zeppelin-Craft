@@ -790,6 +790,52 @@ def rejects(ctx):
     return analyse(ctx)[2]
 
 
+# Donor spell ids that exist in 3.3.5a as a DIFFERENT spell, rewritten in SmartAI to the
+# stock spell that does the donor's job (smartai.py remap_refs, I-343). Add one only after
+# reading both sides; stock_collisions() below finds the candidates on every gen run.
+SPELL_ID_COLLISIONS = {
+    80808: 98707,   # Cata ride-seat-3 -> stock "Ride Camera - Seat 3" (base points 3)
+}
+
+
+def stock_collisions(ctx):
+    """{spell_id: (donor_name, stock_name, reasons)} for referenced ids that are STOCK
+    3.3.5a spells under a different name than the donor's (ACI-499).
+
+    The port never emits a spell 3.3.5a already ships (stock_spell_ids), so a donor id
+    that 3.3.5a uses for something else ships as the stock spell and fires the wrong
+    thing with nothing logged (I-343: Cata 80808 ride-seat-3 = stock "Reagent Banker").
+    Names are the test: same id + same name is the same spell carried forward, which is
+    what the port relies on. Ids an earlier port owns are not stock here. A hit not in
+    SPELL_ID_COLLISIONS needs a decision: remap it there, or port the donor spell under
+    a custom id (none so far: the 2026-12-18 audit found 0 for Gilneas, 80808 + the
+    cosmetic 8073 RewardDisplaySpell pairing for goblin).
+    """
+    import struct
+    refs = _spell_refs(ctx)
+    raw = {int(r["id"]): r["spell_name_enus"] or "" for r in ctx.stock_dbc_query(
+        "SELECT id, spell_name_enus FROM spell WHERE id IN (%s)"
+        % (",".join(str(int(x)) for x in refs) or "0"))}
+    if not raw:
+        return {}
+    d = open(ctx.whitemane_dbc("Spell.dbc"), "rb").read()
+    rc, _fc, rs, _sl = struct.unpack("<4I", d[4:20])
+    sb = 20 + rc * rs
+    donor = {}
+    for i in range(rc):
+        b = 20 + i * rs
+        sid = struct.unpack_from("<I", d, b)[0]
+        if sid in raw:
+            o = struct.unpack_from("<I", d, b + 21 * 4)[0]     # @21 SpellName (spells.py F['name'])
+            donor[sid] = d[sb + o:d.index(b"\0", sb + o)].decode("utf-8", "replace")
+    out = {}
+    for sid, stock_name in raw.items():
+        name = donor.get(sid)     # None = a donor-custom id (Neltharion spell_dbc) stock also uses
+        if name is None or name.strip().lower() != stock_name.strip().lower():
+            out[sid] = (name, stock_name, sorted(refs[sid]))
+    return out
+
+
 def uncovered(ctx):
     """Reference sites this helper does not walk yet, for honest reporting.
 
