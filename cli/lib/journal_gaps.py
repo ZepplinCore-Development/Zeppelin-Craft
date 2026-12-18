@@ -3,11 +3,18 @@
 Per boss and difficulty (Trash entries are skipped):
   NO_CREATURE   no creature for that difficulty (no difficulty_entry_N, nothing spawned with that spawnMask bit).
   NO_LOOT       no notable loot on that difficulty.
+  LOW_LOOT      fewer pieces than the bar: every boss 2 on its first difficulty (one guaranteed drop is not a table);
+                Classic dungeon Heroic/Mythic 4 (heroicified/mythicified base tables stay as small as the base).
   SAME_LOOT     a harder difficulty drops exactly the items of an easier one (nothing new for the harder mode).
   (chest encounters - council fights, gunship, events - skip NO_CREATURE and NO_MECHANICS: no single boss)
   NO_MECHANICS  the boss casts nothing we can find (no script casts, SmartAI casts or template auras).
-  SAME_MECHANICS  (instances built from casts) the boss uses the same abilities on every difficulty: no SmartAI
-                row is limited to a difficulty (event_flags 0x02-0x10).
+  SAME_MECHANICS  (instances built from casts) a harder difficulty uses exactly the abilities of the easier one
+                (SmartAI event_flags 0x02-0x10 and C++ IsHeroic() are what differ); stronger spelldifficulty
+                variants are named in the detail but are not a new mechanic.
+  NO_MECHANICS  per difficulty too (instances built from casts): the creature exists there but casts nothing
+                (every SmartAI ability row flagged for other difficulties only).
+  WEAK_VARIANT  a harder difficulty casts a weaker spell version than the one below it: spelldifficulty_dbc has no
+                spell for 5-man Mythic, so the core falls back two steps to the Normal spell (Ingvar's Smash).
   NO_TEXT       no description and no ability sections.
   RETAIL_ONLY   an ability the journal shows (retail section whose spell is in our DBC) that our boss never casts.
   UNLISTED      a spell our boss casts that the journal does not show (candidates for our own ability rows).
@@ -94,6 +101,8 @@ def report(db, collected: dict) -> List[dict]:
             for d in [x for x, _, _ in inst['diffs']]:
                 if d in cres and not cres[d] and not e.get('optional') and not e.get('chest'):
                     row(d, 'NO_CREATURE')
+                if e.get('only') and d not in e['only']:
+                    continue                                  # not spawned on this difficulty (Panzor on Normal)
                 if not e['loot'].get(d):
                     row(d, 'NO_LOOT')
             seen = []
@@ -104,9 +113,32 @@ def report(db, collected: dict) -> List[dict]:
                         row(d, 'SAME_LOOT', f"same items as {labels.get(pd, pd)}")
                         break
                 seen.append((d, cur))
-            per_diff = any(len(x) > 7 and x[7] for x in e['sections'])
-            if mine and len(inst['diffs']) > 1 and 'retail_only' in e and not per_diff:
-                row(None, 'SAME_MECHANICS', 'every difficulty uses the same abilities')
+            first = min(e['loot'] or [0], default=0)
+            for d in [x for x, _, _ in inst['diffs']]:
+                n = len({i for i, _, _ in e['loot'].get(d, [])}) + len(e.get('picks', {}).get(d, []) or [])
+                bar = 2 if d == first else 4 if (inst.get('exp') == 0 and not inst.get('raid')) else 0
+                if 0 < n < bar and (d not in cres or cres[d]) and not (e.get('only') and d not in e['only']):
+                    row(d, 'LOW_LOOT', f"{n} piece(s), want {bar}+")
+            if mine and len(inst['diffs']) > 1 and 'retail_only' in e and not e.get('chest'):
+                leaves = [x for x in e['sections'] if x[1] == 2 and (x[4] or x[5])]
+                on = lambda d: frozenset(_norm(x[2]) for x in leaves if not (len(x) > 7 and x[7]) or d in x[7])
+                order = [x for x, _, _ in inst['diffs'] if x in cres and cres[x] and x not in (e.get('only') or ())]
+                for a, b in zip(order, order[1:]):
+                    if not on(b):
+                        row(b, 'NO_MECHANICS', 'casts nothing on this difficulty (its ability rows are flagged '
+                                               'for other difficulties only)')
+                    elif on(a) == on(b):
+                        at = lambda x, d: (x[8] or {}).get(d, x[5]) if len(x) > 8 else x[5]
+                        stronger = [x[2] for x in leaves if at(x, b) != at(x, a)]
+                        row(b, 'SAME_MECHANICS', f"same abilities as {labels.get(a, a)}"
+                            + (f"; other spell version: {', '.join(stronger)}" if stronger else ''))
+                if not inst.get('raid') and 2 in order and 1 in order:
+                    at = lambda x, d: (x[8] or {}).get(d, x[5]) if len(x) > 8 else x[5]
+                    weak = [x[2] for x in leaves if at(x, 2) == at(x, 0) != at(x, 1)
+                            and (not (len(x) > 7 and x[7]) or 2 in x[7])]
+                    if weak:
+                        row(2, 'WEAK_VARIANT', 'Normal-strength spell on Mythic (no Mythic spelldifficulty slot): '
+                            + ', '.join(weak))
             if not mine and not e.get('chest'):
                 row(None, 'NO_MECHANICS', 'casts nothing (no script spells, SmartAI casts or template spells)')
             if not e['desc'] and not e['sections']:
@@ -125,7 +157,7 @@ def report(db, collected: dict) -> List[dict]:
                 leaf = n + 1 >= len(secs) or secs[n + 1][0] <= depth
                 if 'retail_only' not in e and kind == 2 and leaf and (icon or sid) and _norm(title) not in our_names:
                     row(None, 'RETAIL_ONLY', title)
-            for title in dict.fromkeys(e.get('retail_only', [])):
+            for title in [t for t in dict.fromkeys(e.get('retail_only', [])) if t not in IGNORE_UNLISTED]:
                 row(None, 'RETAIL_ONLY', f"{title} (dropped from the journal)")
             unlisted = sorted({spell_names.get(x, '') for x in mine} - {''}, key=str.lower)
             unlisted = [x for x in unlisted if _norm(x) not in titles and x not in IGNORE_UNLISTED]
@@ -139,7 +171,8 @@ def summary(rows: List[dict], collected: dict) -> List[str]:
     by = defaultdict(lambda: defaultdict(set))
     for r in rows:
         by[r['instance']][r['kind']].add(r['boss'])
-    kinds = ['NO_MECHANICS', 'SAME_MECHANICS', 'RETAIL_ONLY', 'UNLISTED', 'NO_TEXT', 'NO_LOOT', 'SAME_LOOT', 'NO_CREATURE']
+    kinds = ['NO_MECHANICS', 'SAME_MECHANICS', 'WEAK_VARIANT', 'RETAIL_ONLY', 'UNLISTED', 'NO_TEXT', 'NO_LOOT', 'LOW_LOOT', 'SAME_LOOT',
+             'NO_CREATURE']
     lines = ['instance\tbosses\t' + '\t'.join(kinds)]
     encs = collected['encounters']
     for inst in collected['instances']:

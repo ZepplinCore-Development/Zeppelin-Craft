@@ -513,7 +513,11 @@ local function DrawAbilities (encounter, instance)
 	end
 	for _, s in ipairs(secs) do
 		local depth, kind, stitle, body, icon, spell, when = s[1], s[2], s[3], s[4], s[5], s[6], s[7];
-		-- s[8] = difficulties the boss uses it on (SmartAI difficulty flags); nil = every difficulty
+		-- s[8] = difficulties the boss uses it on (SmartAI flags, C++ IsHeroic); nil/false = every difficulty
+		-- s[9] = { [difficulty] = spellId } the core swaps the cast for (spelldifficulty_dbc): the tooltip shows it
+		-- s[10] = { [difficulty] = body } when the variant's numbers differ
+		if ( s[9] and s[9][state.diff] ) then spell = s[9][state.diff]; end
+		if ( s[10] and s[10][state.diff] ) then body = s[10][state.diff]; end
 		local onDiff = not s[8];
 		for _, d in ipairs(s[8] or {}) do if ( d == state.diff ) then onDiff = true; end end
 		if ( onDiff ) then

@@ -40,6 +40,7 @@ class Ability:
     when: List[str] = field(default_factory=list)
     order: int = 0                  # first appearance in the script
     diffs: Optional[Set[int]] = None   # difficulties it is used on (None = all): SmartAI event_flags 0x02..0x10
+    heroic: bool = False            # C++: only under IsHeroic() (dungeon: Heroic + Mythic; raid: the heroic modes)
 
 
 def _secs(ms: int) -> str:
@@ -47,14 +48,18 @@ def _secs(ms: int) -> str:
     return f"{s:g}"
 
 
+def _rep(lo: int, hi: int) -> Optional[str]:
+    """'every 9-14 sec' from a repeat min/max in ms (None when it does not repeat)."""
+    if not (lo or hi):
+        return None
+    return f"every {_secs(lo)} sec" if lo == hi or not hi else f"every {_secs(lo)}-{_secs(hi)} sec"
+
+
 def _sai_when(r: dict) -> Optional[str]:
     """Human text for a SmartAI event row (None = say nothing)."""
     ev, p = r['event_type'], [r[f'event_param{k}'] for k in range(1, 5)]
     if ev == 0:                                     # UPDATE_IC: initial min/max, repeat min/max
-        if p[2] or p[3]:
-            rep = _secs(p[2]) if p[2] == p[3] else f"{_secs(p[2])}-{_secs(p[3])}"
-            return f"every {rep} sec"
-        return 'once in combat'
+        return _rep(p[2], p[3]) or 'once in combat'
     if ev == 1:
         return 'out of combat'
     if ev in (2, 12):                               # HEALTH_PCT / TARGET_HEALTH_PCT min max
@@ -68,10 +73,15 @@ def _sai_when(r: dict) -> Optional[str]:
         return 'on pull'
     if ev == 6:
         return 'on death'
-    if ev == 9:                                     # RANGE min max
-        return f"on targets within {p[1]} yd" if p[1] else None
-    if ev == 13:
-        return 'when a target casts'
+    if ev in (9, 106):                              # RANGE / AREA_RANGE: min, max, repeatMin, repeatMax
+        return _rep(p[2], p[3]) or 'when in range'
+    if ev in (13, 105):                             # VICTIM_CASTING (repeat in 1-2) / AREA_CASTING (3-4)
+        r = _rep(p[0], p[1]) if ev == 13 else _rep(p[2], p[3])
+        return 'interrupts casters' + (f", {r}" if r else '')
+    if ev in (23, 16):                              # HAS_AURA (missing) / FRIENDLY_MISSING_BUFF: keeps a buff up
+        return 'keeps it up'
+    if ev == 74:
+        return 'heals hurt allies' + (f", {_rep(p[2], p[3])}" if _rep(p[2], p[3]) else '')
     if ev == 14:
         return 'when an ally is hurt'
     if ev == 16:
@@ -131,12 +141,15 @@ def _diffs(flags: int) -> Optional[Set[int]]:
     return ds or None
 
 
-def _add(d: Dict[int, Ability], spell: int, source: str, when: Optional[str], diffs: Optional[Set[int]] = None):
+def _add(d: Dict[int, Ability], spell: int, source: str, when: Optional[str], diffs: Optional[Set[int]] = None,
+         heroic: bool = False):
     a = d.get(spell)
     if not a:
-        a = d[spell] = Ability(spell, source, order=len(d), diffs=set(diffs) if diffs else None)
-    elif a.diffs is not None:
-        a.diffs = None if diffs is None else a.diffs | diffs
+        a = d[spell] = Ability(spell, source, order=len(d), diffs=set(diffs) if diffs else None, heroic=heroic)
+    else:
+        a.heroic = a.heroic and heroic          # cast outside a heroic block anywhere = every difficulty
+        if a.diffs is not None:
+            a.diffs = None if diffs is None else a.diffs | diffs
     if when and when not in a.when:
         a.when.append(when)
 
@@ -184,6 +197,8 @@ def _script_region(txt: str, name: str) -> Optional[str]:
     return txt[start:end]
 
 
+FUNC_WHEN = {'JustDied': 'on death', 'JustEngagedWith': 'on pull', 'EnterCombat': 'on pull',
+             'KilledUnit': 'on killing a player', 'JustReachedHome': None, 'Reset': None}
 DURATION = r'(\d+(?:\.\d+)?)\s*(ms|s|min)?\b(?:\s*\*\s*IN_MILLISECONDS)?'
 
 
@@ -199,7 +214,32 @@ def _ms(num: str, unit: Optional[str], tail: str) -> float:
 def _cpp_when(region: str, pos: int) -> Optional[str]:
     """Timing of a cast inside an EventMap switch: the `case EVENT_X:` block holding it -> 'at N% health' from a
     HealthBelowPct(N) test there, 'every T sec' from ScheduleEvent / Repeat of the same event in the block."""
+    # BossAI lambda timer: ScheduleTimedEvent(first, [&] { ...cast... }, repeatMin[, repeatMax])
+    lam = region.rfind('ScheduleTimedEvent(', 0, pos)
+    if lam >= 0 and region.rfind('case ', lam, pos) < 0:
+        t = re.compile(r'\}\s*,\s*' + DURATION + r'(?:\s*,\s*' + DURATION + r')?\s*\)').search(region, pos)
+        if t and region.find('ScheduleTimedEvent(', lam + 1, t.start()) < 0:
+            g = t.groups()
+            lo = _ms(g[0], g[1], t.group(0))
+            hi = _ms(g[2], g[3], t.group(0)) if g[2] else lo
+            return f"every {_secs(lo)} sec" if lo == hi else f"every {_secs(lo)}-{_secs(hi)} sec"
+    # old-style countdown: if (_xTimer <= diff) { ...cast...; _xTimer = 7000 | urand(a, b); }
+    old = None
+    for om in re.finditer(r'if\s*\(\s*(\w+)\s*<=\s*diff\s*\)', region[:pos]):
+        old = om
+    if old and region.count('{', old.end(), pos) - region.count('}', old.end(), pos) >= 1:
+        t = re.compile(r'\b' + re.escape(old.group(1)) + r'\s*=\s*(?:urand\s*\(\s*(\d+)\s*,\s*(\d+)\s*\)|(\d+))').search(region, pos)
+        if t and t.start() < region.find('}', pos) + 400:
+            lo, hi = (int(t.group(1)), int(t.group(2))) if t.group(1) else (int(t.group(3)), int(t.group(3)))
+            if lo >= 1000:
+                return f"every {_secs(lo)} sec" if lo == hi else f"every {_secs(lo)}-{_secs(hi)} sec"
     head = region.rfind('case ', 0, pos)
+    func = re.compile(r'\b(?:void|bool|uint32)\s+(\w+)\s*\([^;{]*\)\s*(?:override)?\s*\{')
+    fn = None
+    for fm in func.finditer(region, 0, pos):
+        fn = fm
+    if fn and fn.start() > head:                  # not inside a switch case of this function
+        return FUNC_WHEN.get(fn.group(1))
     if head < 0 or region.rfind('switch', 0, pos) > head:
         return None
     m = re.match(r'case\s+(\w+)\s*:', region[head:])
@@ -209,20 +249,70 @@ def _cpp_when(region: str, pos: int) -> Optional[str]:
     nxt = re.compile(r'\bcase\s+\w+\s*:|\bdefault\s*:').search(region, head + m.end())
     block = region[head: nxt.start() if nxt else len(region)]
     parts = []
-    hp = re.search(r'HealthBelowPct(?:Damaged)?\s*\(\s*(\d+)', block)
-    rs = re.search(r'ScheduleEvent\s*\(\s*' + re.escape(ev) + r'\s*,\s*' + DURATION + r'(?:\s*,\s*' + DURATION + r')?', block)
-    rp = re.search(r'\bRepeat\s*\(\s*' + DURATION + r'(?:\s*,\s*' + DURATION + r')?', block)
-    for r in (rs, rp):
-        if r:
-            g = r.groups()
-            lo = _ms(g[0], g[1], r.group(0))
-            hi = _ms(g[2], g[3], r.group(0)) if g[2] else lo
-            if lo >= 1000:
-                parts.append(f"every {_secs(lo)} sec" if lo == hi else f"every {_secs(lo)}-{_secs(hi)} sec")
+    hp = (re.search(r'HealthBelowPct(?:Damaged)?\s*\(\s*(\d+)', block) or
+          re.search(r'GetHealthPct\s*\(\s*\)\s*<=?\s*(\d+)', block))
+    # the LAST reschedule of this event in the block is the real timer; earlier ones are 'busy, retry in 3s'
+    pats = [r'(?:Re[sS]|S)cheduleEvent\s*\(\s*(?:' + re.escape(ev) + r'|eventId)\s*,[^;]*?\?\s*' + DURATION,   # ok ? 10s : 500ms
+            r'(?:Re[sS]|S)cheduleEvent\s*\(\s*(?:' + re.escape(ev) + r'|eventId)\s*,\s*' + DURATION
+            + r'(?:\s*,\s*' + DURATION + r')?',
+            r'\bRepeat\s*\(\s*' + DURATION + r'(?:\s*,\s*' + DURATION + r')?']
+    # the reschedule that follows the cast is its timer (an earlier one is the 'busy, retry in 3s' path; a later
+    # one in another if/else branch belongs to the other spell): first match ending after the cast
+    at = pos - head
+    hits = sorted((mm.end(), k, mm) for k, pt in enumerate(pats) for mm in re.finditer(pt, block))
+    hits = [h for h in hits if h[0] > at] or hits[-1:]
+    for _, k, r in hits:
+        g = r.groups() + (None, None)
+        lo = _ms(g[0], g[1], r.group(0))
+        hi = _ms(g[2], g[3], r.group(0)) if (k > 0 and g[2]) else lo
+        if lo >= (2000 if hp else 1000):          # a health gate polled every 1 s fires once: no repeat
+            parts.append(f"every {_secs(lo)} sec" if lo == hi else f"every {_secs(lo)}-{_secs(hi)} sec")
             break
     if hp:   # a health gate on a repeating event = below; on a one-off check = at
         parts.insert(0, f"{'below' if parts else 'at'} {hp.group(1)}% health")
     return ', '.join(parts) or None
+
+
+def _heroic(region: str):
+    """(spans of `if (IsHeroic())` bodies, events scheduled only inside them)."""
+    spans = []
+    for m in re.finditer(r'\bif\s*\(\s*(?:me->GetMap\(\)->|instance->)?IsHeroic\(\)\s*\)\s*', region):
+        i = m.end()
+        if i < len(region) and region[i] == '{':
+            depth, j = 0, i
+            while j < len(region):
+                depth += {'{': 1, '}': -1}.get(region[j], 0)
+                if depth == 0:
+                    break
+                j += 1
+            spans.append((i, j))
+        else:
+            spans.append((i, region.find(';', i) + 1))
+    inside = lambda pos: any(a <= pos < b for a, b in spans)
+    sched = defaultdict(set)
+    for m in re.finditer(r'(?:Re[sS]|S)cheduleEvent\s*\(\s*(\w+)', region):
+        sched[m.group(1)].add(inside(m.start()))
+    # scheduled only from heroic blocks (rescheduling inside its own case block does not count as 'normal')
+    only = set()
+    for ev, where in sched.items():
+        if True in where:
+            normal = [m for m in re.finditer(r'(?:Re[sS]|S)cheduleEvent\s*\(\s*' + re.escape(ev) + r'\b', region)
+                      if not inside(m.start()) and _case_of(region, m.start()) != ev]
+            if not normal:
+                only.add(ev)
+    return spans, only
+
+
+def _case_of(region: str, pos: int) -> Optional[str]:
+    head = region.rfind('case ', 0, pos)
+    if head < 0 or region.rfind('switch', 0, pos) > head:
+        return None
+    m = re.match(r'case\s+(\w+)\s*:', region[head:])
+    return m.group(1) if m else None
+
+
+def _in_heroic(region: str, pos: int, spans, only) -> bool:
+    return any(a <= pos < b for a, b in spans) or _case_of(region, pos) in only
 
 
 def _cpp(db, entries: Set[int], out: Dict[int, Dict[int, Ability]]):
@@ -245,14 +335,28 @@ def _cpp(db, entries: Set[int], out: Dict[int, Dict[int, Ability]]):
             enums = {k: int(v) for k, v in ENUM_VALUE.findall(txt)}
             for h in _includes(f, txt):
                 enums.update({k: int(v) for k, v in ENUM_VALUE.findall(h.read_text(errors='ignore'))})
+            heroic_spans, heroic_only = _heroic(region)
             for call in CAST_CALL.finditer(region):
+                caster = re.search(r'(\w+)\s*->\s*$', region[max(0, call.start() - 40):call.start()])
+                if caster and caster.group(1) not in ('me', 'this'):
+                    continue                        # another unit casts it (Annhylde's beam on Ingvar)
                 args = call.group(1)
                 when = _cpp_when(region, call.start())
+                hero = _in_heroic(region, call.start(), heroic_spans, heroic_only)
                 for ident in SPELL_IDENT.findall(args):
                     if ident in enums:
-                        _add(out[e], enums[ident], 'cpp', when)
+                        _add(out[e], enums[ident], 'cpp', when, heroic=hero)
                 for lit in LITERAL_ID.findall(args):
-                    _add(out[e], int(lit), 'cpp', when)
+                    _add(out[e], int(lit), 'cpp', when, heroic=hero)
+            # the spell id used as the event id (`case SPELL_HEAL:` + a helper call taking SPELL_HEAL): Moira's heals
+            for cm in re.finditer(r'\bcase\s+(SPELL_\w+)\s*:', region):
+                ident = cm.group(1)
+                nxt = re.compile(r'\bcase\s+\w+\s*:|\bdefault\s*:').search(region, cm.end())
+                block = region[cm.end(): nxt.start() if nxt else len(region)]
+                if (ident in enums and enums[ident] not in out[e] and
+                        re.search(r'\b(?!(?:Re[sS]|S)cheduleEvent\b)\w+\s*\([^;]*\b' + ident + r'\b', block)):
+                    _add(out[e], enums[ident], 'cpp', _cpp_when(region, cm.end()),
+                         heroic=_in_heroic(region, cm.end(), heroic_spans, heroic_only))
 
 
 def _auras(db, entries: Set[int], out: Dict[int, Dict[int, Ability]]):
@@ -283,3 +387,21 @@ def absent_difficulties(db, entries) -> Dict[int, Set[int]]:
                       f"(11, 37, 63) AND action_type = 41 AND entryorguid IN ({','.join(map(str, sorted(entries)))})"):
             out[r['entryorguid']] |= _diffs(r['event_flags']) or {0, 1, 2, 3}
     return dict(out)
+
+
+def spell_variants(db) -> Dict[int, List[int]]:
+    """What the core casts per difficulty (SpellMgr::GetSpellIdForDifficulty, dungeons and raids only): every
+    member spell of a spelldifficulty_dbc row -> [spell on difficulty 0, 1, 2, 3]. Rows without both a difficulty 0
+    and 1 spell are ignored (DBCStores.cpp); an empty slot above 1 falls back two steps (5-man Mythic = Normal,
+    25H with no entry = 25N)."""
+    out = {}
+    for r in db.w("SELECT DifficultySpellID_1 a, DifficultySpellID_2 b, DifficultySpellID_3 c, DifficultySpellID_4 d "
+                  "FROM spelldifficulty_dbc"):
+        v = [r['a'], r['b'], r['c'], r['d']]
+        if not (v[0] > 0 and v[1] > 0):
+            continue
+        eff = [v[0], v[1], v[2] if v[2] > 0 else v[0], v[3] if v[3] > 0 else v[1]]
+        for x in v:
+            if x > 0:
+                out[x] = eff
+    return out

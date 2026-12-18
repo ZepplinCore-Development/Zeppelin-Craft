@@ -1,5 +1,5 @@
 {
-  "_comment": "ACF-248 Encounter Journal: encounters whose reward is a summoned chest, or whose boss is never spawned, keyed by the DungeonEncounter name. gameobject_by_difficulty = DungeonEncounter difficulty -> chest gameobject entries (all of them are merged, so hard-mode chests show too). Ids come from the core instance headers (ulduar.h, icecrown_citadel.h, trial_of_the_crusader.h, trial_of_the_champion.h, naxxramas.h, halls_of_stone.h, halls_of_reflection.h, culling_of_stratholme.h, eye_of_eternity.h, karazhan.h). creature = the boss whose loot the encounter shows when no spawn or credit resolves it. Read by cli/lib/journal.py together with cli/lib/loot/data/encounter_chests.json. creatures = several bosses whose loot is merged (council fights, the Opera's rotating play, the Ring of Law's random challenger); their difficulty_entry_N clones are followed.",
+  "_comment": "ACF-248 Encounter Journal: encounters whose reward is a summoned chest, or whose boss is never spawned, keyed by the DungeonEncounter name. gameobject_by_difficulty = DungeonEncounter difficulty -> chest gameobject entries (all of them are merged, so hard-mode chests show too). Ids come from the core instance headers (ulduar.h, icecrown_citadel.h, trial_of_the_crusader.h, trial_of_the_champion.h, naxxramas.h, halls_of_stone.h, halls_of_reflection.h, culling_of_stratholme.h, eye_of_eternity.h, karazhan.h). creature = the boss whose loot the encounter shows when no spawn or credit resolves it. Read by cli/lib/journal.py together with cli/lib/loot/data/encounter_chests.json. creatures = several bosses whose loot is merged (council fights, the Opera's rotating play, the Ring of Law's random challenger, Skarvald + Dalronn; DungeonEncounter spells it 'Skarvold'); abilities are read from each of them too, under a header per creature; their difficulty_entry_N clones are followed.",
   "chests": [
     {
       "encounter_label": "The Four Horsemen",
@@ -300,6 +300,27 @@
         9030,
         9031,
         9032
+      ]
+    },
+    {
+      "encounter_label": "Skarvold & Dalronn",
+      "map": 574,
+      "creatures": [
+        24200,
+        24201
+      ]
+    },
+    {
+      "encounter_label": "The Seven",
+      "map": 230,
+      "creatures": [
+        9035,
+        9038,
+        9040,
+        9037,
+        9036,
+        9034,
+        9039
       ]
     }
   ]

@@ -262,6 +262,7 @@ def _sentences(txt: str) -> List[str]:
 # spells a boss casts that are plumbing, not mechanics
 IGNORE_ABILITIES = {'Dual Wield', 'Attack', 'Auto Shot', 'Shoot', 'Throw', 'Kill Credit', 'Root Self', 'Stun Self',
                     'Stealth Detection', 'Despawn', 'Cosmetic', 'Dummy', 'Bonus Loot'}
+PLUMBING_NPC = re.compile(r'\b(dummy|trigger|bunny|invisible|stalker|target)\b', re.I)
 BOSS_SPELLS_FILE = CLI_DIR / 'data' / 'journal_boss_spells.json'
 
 
@@ -401,55 +402,87 @@ class _Text:
         self.ctx = self._te.build_spell_ctx(_DictCur(cur), self.spells)
         cur.close()
 
-    def our_sections(self, retail: List[tuple], abilities, creature_names: Dict[int, str]) -> Tuple[List[tuple], List[str]]:
+    def our_sections(self, retail: List[tuple], abilities, creature_names: Dict[int, str], groups=None,
+                     variants=None, diffs=None, owner: str = '') -> Tuple[List[tuple], List[str], List[str]]:
         """The journal entry from what our boss casts (boss_spells.Ability list): retail ability rows survive only
         when our boss casts a spell of that name (text from OUR spell, retail text as fallback); retail headers
-        survive when a row under them does; our casts retail does not list are added after. Returns
-        (sections with 7th 'when' and 8th difficulties (None = all) fields, titles of the retail abilities dropped)."""
-        ours: Dict[str, dict] = {}
-        for a in abilities:
-            sp = self.spells.get(a.spell)
-            if not sp:
-                continue
-            show, when, diffs = a.spell, list(a.when), a.diffs
-            # proc aura (apply aura 42 + trigger): describe the spell it triggers
-            if sp['effect_apply_aura_name_1'] == 42 and sp['effect_trigger_spell_1'] in self.spells:
-                show = sp['effect_trigger_spell_1']
-                ch = sp.get('proc_chance') or 0
-                when = [f"passive, {ch}% chance on hit" if ch and ch < 100 else 'passive']
-            ssp = self.spells[show]
-            name = (ssp['spell_name_enus'] or '').strip()
-            if not name or name in IGNORE_ABILITIES:
-                continue
-            body = self.spell_desc(show)
-            if not body:
-                summoned = [creature_names.get(ssp[f'effect_misc_value_a_{k}'])
-                            for k in (1, 2, 3) if ssp[f'effect_{k}'] in (28, 56)]
-                summoned = [x for x in summoned if x]
-                if summoned:
-                    body = 'Summons ' + ', '.join(sorted(set(summoned))) + '.'
-            key = _norm(name)
-            o = ours.get(key)
-            if o:
-                o['when'] += [w for w in when if w not in o['when']]
-                o['body'] = o['body'] or body
-                o['diffs'] = None if o['diffs'] is None or diffs is None else o['diffs'] | diffs
-            else:
-                ours[key] = {'name': name, 'sid': show, 'icon': self.icon_of.get(show, ''), 'body': body, 'when': when,
-                             'diffs': set(diffs) if diffs else None}
+        survive when a row under them does; our casts retail does not list are added after, under a header per
+        creature when the encounter has several (groups = [(name, abilities)]: councils, Ring of Law).
+        Spells with no description that summon nothing (transforms, resurrection plumbing) are left out.
+        Row = (depth, kind, title, body, icon, spellId, when, difficulties or None, {difficulty: variant spellId}).
+        Returns (rows, retail abilities dropped, our spells hidden as plumbing)."""
+        variants = variants or {}
+        hidden = []
+
+        def entries(abils):
+            ours: Dict[str, dict] = {}
+            for a in abils:
+                sp = self.spells.get(a.spell)
+                if not sp:
+                    continue
+                show, when, ds = a.spell, list(a.when), a.diffs
+                # a passive proc aura on the template (apply aura 42 + trigger): describe the spell it triggers.
+                # A proc buff the boss CASTS (Seal of Reckoning below 20%) keeps its own name and timing.
+                if a.source == 'aura' and sp['effect_apply_aura_name_1'] == 42 and sp['effect_trigger_spell_1'] in self.spells:
+                    show = sp['effect_trigger_spell_1']
+                    ch = sp.get('proc_chance') or 0
+                    when = [f"passive, {ch}% chance on hit" if ch and ch < 100 else 'passive']
+                ssp = self.spells[show]
+                name = (ssp['spell_name_enus'] or '').strip()
+                if not name or name in IGNORE_ABILITIES:
+                    continue
+                body = self.spell_desc(show)
+                if not body:
+                    summoned = [creature_names.get(ssp[f'effect_misc_value_a_{k}'])
+                                for k in (1, 2, 3) if ssp[f'effect_{k}'] in (28, 56)]
+                    summoned = [x for x in summoned if x]
+                    if summoned and all(PLUMBING_NPC.search(x) for x in summoned):
+                        summoned = []                # a dummy / trigger / bunny: script plumbing
+                    if summoned:
+                        body = 'Summons ' + ', '.join(sorted(set(summoned))) + '.'
+                if not body:
+                    hidden.append(name)              # no text, no summon: plumbing (transform, resurrection)
+                    continue
+                var = {d: v for d, v in enumerate(variants.get(show, [])) if v and v != show and (not diffs or d in diffs)}
+                vbody = {d: t for d, t in ((d, self.spell_desc(v)) for d, v in var.items()) if t and t != body}
+                key = _norm(name)
+                o = ours.get(key)
+                if o:
+                    o['when'] += [w for w in when if w not in o['when']]
+                    o['body'] = o['body'] or body
+                    o['diffs'] = None if o['diffs'] is None or ds is None else o['diffs'] | ds
+                    o['var'].update(var)
+                    o['vbody'].update(vbody)
+                else:
+                    ours[key] = {'name': name, 'sid': show, 'icon': self.icon_of.get(show, ''), 'body': body,
+                                 'when': when, 'diffs': set(ds) if ds else None, 'var': var, 'vbody': vbody}
+            return ours
+
+        def row(depth, o):
+            return (depth, 2, o['name'], o['body'], o['icon'], o['sid'], ', '.join(o['when']), o['diffs'], o['var'],
+                    o['vbody'])
+
+        ours = entries(abilities)
         out, dropped, used = [], [], set()
         n = len(retail)
         keep = [False] * n
+        # retail rows under another creature's header (Angerforge's Anvilrage Reservist) describe THAT creature
+        mine = {_norm(owner)} | {_norm(g) for g, _ in groups or []}
+        foreign, stack = [False] * n, []
+        for i, sec in enumerate(retail):
+            while stack and stack[-1][0] >= sec[0]:
+                stack.pop()
+            foreign[i] = any(k == 1 and t not in mine for _, k, t in stack)
+            stack.append((sec[0], sec[1], _norm(sec[2])))
         for i, sec in enumerate(retail):
             depth, kind, title = sec[0], sec[1], sec[2]
             leaf = i + 1 >= n or retail[i + 1][0] <= depth
             if leaf and kind == 2:
-                if _norm(title) in ours:
+                if _norm(title) in ours and not foreign[i]:
                     keep[i] = True
-                elif sec[4] or sec[5]:
+                elif (sec[4] or sec[5]) and not foreign[i]:
                     dropped.append(title)
-        # headers: kept when a kept row sits under them
-        for i in range(n - 1, -1, -1):
+        for i in range(n - 1, -1, -1):           # headers: kept when a kept row sits under them
             if keep[i]:
                 continue
             d = retail[i][0]
@@ -463,17 +496,29 @@ class _Text:
             if not keep[i]:
                 continue
             depth, kind, title, body, icon, sid = sec[:6]
-            o = ours.get(_norm(title))
+            o = None if foreign[i] else ours.get(_norm(title))
             if o and kind == 2:
                 used.add(_norm(title))
-                out.append((depth, kind, o['name'], o['body'] or body, o['icon'] or icon, o['sid'], ', '.join(o['when']),
-                            o['diffs']))
+                out.append(row(depth, dict(o, body=o['body'] or body, icon=o['icon'] or icon)))
             else:
-                out.append((depth, kind, title, body, icon, sid, ''))
-        for key, o in ours.items():
-            if key not in used:
-                out.append((0, 2, o['name'], o['body'], o['icon'], o['sid'], ', '.join(o['when']), o['diffs']))
-        return out, dropped
+                out.append((depth, kind, title, body, icon, sid, '', None, {}))
+        if groups:
+            for gname, gab in groups:
+                rows = [row(1, o) for k, o in entries(gab).items() if k not in used]
+                if not rows:
+                    continue
+                at = next((i for i, x in enumerate(out) if x[0] == 0 and x[1] == 1 and _norm(x[2]) == _norm(gname)), None)
+                if at is None:
+                    out.append((0, 1, gname, '', '', 0, '', None, {}))
+                    out += rows
+                else:                                # after that header's own rows
+                    end = at + 1
+                    while end < len(out) and out[end][0] > 0:
+                        end += 1
+                    out[end:end] = rows
+        else:
+            out += [row(0, o) for k, o in ours.items() if k not in used]
+        return out, dropped, sorted(set(hidden))
 
     def spell_desc(self, sid: int) -> str:
         r = self.spells.get(sid)
@@ -791,7 +836,8 @@ def build(report: Optional[list] = None, refresh_retail: bool = False,
                 matched.append(je)
                 stats['text_matched'] += 1
             out_enc.append({'name': ename, 'creature': creature_for_model or 0, 'loot': enc_loot, 'picks': enc_picks,
-                            'cres': cres, 'diffs': sorted(rows), 'chest': bool(chest_list), '_je': je, 'desc': '', 'sections': []})
+                            'cres': cres, 'diffs': sorted(rows), 'chest': bool(chest_list),
+                            'group': [x for c in chest_list for x in c.get('creatures', [])], '_je': je, 'desc': '', 'sections': []})
             enc_ids.append(len(out_enc))
             stats['encounters'] += 1
         # the rest of the instance's creatures (holiday spawns left out): a rare, or an elite whose own blue drop is
@@ -907,8 +953,16 @@ def build(report: Optional[list] = None, refresh_retail: bool = False,
             bosses = [e for e in here if not e.get('trash')]
             base_of = {id(e): next((c for _, c in sorted((e.get('cres') or {}).items()) if c), e['creature'])
                        for e in bosses}
-            abil = boss_spells.boss_abilities(db, set(base_of.values()))
+            group_ents = {x for e in bosses for x in e.get('group') or []}
+            abil = boss_spells.boss_abilities(db, set(base_of.values()) | group_ents)
+            heroic_diffs = ({2, 3} if raid else {1, 2, 3}) & {d for d, _, _ in dlist}
+            for v in abil.values():
+                for a in v:
+                    if a.heroic and a.diffs is None:
+                        a.diffs = set(heroic_diffs)
             ids = {a.spell for v in abil.values() for a in v}
+            variants = boss_spells.spell_variants(db)
+            text.add_spells({x for i in ids for x in variants.get(i, [])})
             text.add_spells(ids)
             text.add_spells({text.spells[i]['effect_trigger_spell_1'] for i in ids if i in text.spells})
             summons = {text.spells[i][f'effect_misc_value_a_{k}'] for i in ids if i in text.spells
@@ -916,8 +970,14 @@ def build(report: Optional[list] = None, refresh_retail: bool = False,
             cnames = {r['entry']: r['name'] for r in db.w(
                 f"SELECT entry, name FROM creature_template WHERE entry IN ({','.join(map(str, summons))})")} if summons else {}
             gone = boss_spells.absent_difficulties(db, set(base_of.values()))
+            gnames = {r['entry']: r['name'] for r in db.w(
+                f"SELECT entry, name FROM creature_template WHERE entry IN ({','.join(map(str, group_ents))})")} if group_ents else {}
             for e in bosses:
-                e['sections'], e['retail_only'] = text.our_sections(e['sections'], abil.get(base_of[id(e)], []), cnames)
+                groups = [(gnames.get(x, str(x)), abil.get(x, [])) for x in e.get('group') or []]
+                own = [a for _, v in groups for a in v] if groups else abil.get(base_of[id(e)], [])
+                e['sections'], e['retail_only'], e['hidden'] = text.our_sections(
+                    e['sections'], own, cnames, groups=groups, variants=variants, diffs=[d for d, _, _ in dlist],
+                    owner=e['name'])
                 stats['bosses_from_casts'] += 1
                 away = gone.get(base_of[id(e)], set())
                 if away:     # despawns itself on those difficulties: list it, and its loot, on the others only
@@ -995,6 +1055,26 @@ def _load_items(db: _Db, cache: dict, ids):
             cache[r['entry']] = r
 
 
+def _emit_section(x: tuple) -> str:
+    """{ depth, kind, title, body, icon, spellId[, when[, {difficulties} or false[, {[difficulty] = variant spell}
+    [, {[difficulty] = variant body}]]]] }"""
+    head = f"{{ {x[0]}, {x[1]}, {_lua_str(x[2])}, {_lua_str(x[3])}, {_lua_str(x[4])}, {x[5]}"
+    when, ds, var, vbody = (list(x[6:10]) + ['', None, {}, {}])[:4]
+    tail = []
+    if vbody:
+        tail = [_lua_str(when or ''), '{ ' + ', '.join(map(str, sorted(ds))) + ' }' if ds else 'false',
+                '{ ' + ', '.join(f'[{d}] = {v}' for d, v in sorted(var.items())) + ' }',
+                '{ ' + ', '.join(f'[{d}] = {_lua_str(t)}' for d, t in sorted(vbody.items())) + ' }']
+    elif var:
+        tail = [_lua_str(when or ''), '{ ' + ', '.join(map(str, sorted(ds))) + ' }' if ds else 'false',
+                '{ ' + ', '.join(f'[{d}] = {v}' for d, v in sorted(var.items())) + ' }']
+    elif ds:
+        tail = [_lua_str(when or ''), '{ ' + ', '.join(map(str, sorted(ds))) + ' }']
+    elif when:
+        tail = [_lua_str(when)]
+    return head + ''.join(', ' + t for t in tail) + ' }'
+
+
 def _emit(instances, encounters, items, icons) -> str:
     L = ['-- GENERATED by `zep build journal` (cli/lib/journal.py) from the live world + DBC databases - do not edit.',
          '-- ACF-248 Encounter Journal data, read by ZepJournal.lua.',
@@ -1002,7 +1082,7 @@ def _emit(instances, encounters, items, icons) -> str:
          ' enc = { encounter index } }',
          '--   instances[i].lore = retail journal instance text; dmap/floors = Interface\\WorldMap\\<dmap>\\<dmap><floor>_<1..12> tiles',
          '--   encounters[i] = { name, creature, loot = { [difficulty] = { itemId, chance x10, pool, ... } } (pool 0 = rolls alone, n = pool n), picks = { [difficulty] = { items pool n drops } }, desc,'
-         ' sections = { { depth, kind (1 creature, 2 ability, 3 overview), title, body, icon, spellId[, when[, { difficulties }]] } } }',
+         ' sections = { { depth, kind (1 creature, 2 ability, 3 overview), title, body, icon, spellId[, when[, { difficulties } or false[, { [difficulty] = variant spellId }]]] } } }',
          '--   ZepJournalItems[id] = { name, quality, icon, inventoryType, class, subclass, allowableClass, itemLevel }',
          'ZepJournalData = {',
          '\ttiers = { ' + ', '.join(_lua_str(e) for e in EXPANSIONS) + ' },',
@@ -1021,10 +1101,7 @@ def _emit(instances, encounters, items, icons) -> str:
             flat = ', '.join(f'{i}, {max(1, round(p * 10))}, {g}' for i, p, g in keep)
             parts.append(f'[{d}] = {{ {flat} }}')
         picks = ', '.join(f"[{d}] = {{ {', '.join(map(str, pk))} }}" for d, pk in sorted(e['picks'].items()) if pk)
-        secs = ', '.join(f"{{ {x[0]}, {x[1]}, {_lua_str(x[2])}, {_lua_str(x[3])}, {_lua_str(x[4])}, {x[5]}"
-                         + (f", {_lua_str(x[6] if len(x) > 6 else '')}, {{ {', '.join(map(str, sorted(x[7])))} }}"
-                            if len(x) > 7 and x[7] else f", {_lua_str(x[6])}" if len(x) > 6 and x[6] else '') + ' }'
-                         for x in e['sections'])
+        secs = ', '.join(_emit_section(x) for x in e['sections'])
         L.append(f"\t\t{{ name = {_lua_str(e['name'])}, creature = {e['creature']}, loot = {{ {', '.join(parts)} }}, picks = {{ {picks} }}, "
                  + ("trash = true, " if e.get('trash') else "") + ("optional = true, " if e.get('optional') else "")
                  + (f"only = {{ {', '.join(map(str, e['only']))} }}, " if e.get('only') else "")

@@ -1,4 +1,8 @@
 {
   "_comment": "ACF-248 / ACI-561: instances (map ids) whose journal abilities come from what our bosses cast (cli/lib/boss_spells.py: SmartAI + C++ script + template auras) instead of the retail list. Add a map only after its bosses were checked against their scripts; the others keep the retail text. Pilot: 36 Deadmines.",
-  "maps": [36]
+  "maps": [
+    36,
+    230,
+    574
+  ]
 }
