@@ -1,0 +1,291 @@
+From 7630c3316a914fc0be4e9e62f8e298531312963b Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Fri, 18 Dec 2026 04:29:09 +0000
+Subject: [PATCH] feat: profession recipes use reagents from the Item Vault
+ (ACF-249)
+
+- ZepItemVault: Spell::CheckItems counts bags + item_vault.storage, Spell::TakeReagents
+  takes the bags first and the shortfall from the vault, for spells on a profession or
+  secondary skill line only
+- SMSG_ZEP_ITEM_VAULT = 0x3A6 (unused CLEAR_EXTRA_AURA_INFO_OBSOLETE): full table at
+  login, per-item update after a craft takes from the vault
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJVJfHrSXsZ8woiSo5e
+---
+ src/server/game/Server/Protocol/Opcodes.h     |  2 +
+ src/server/game/Spells/Spell.cpp              | 21 ++++-
+ src/server/game/Spells/ZepItemVault.cpp       | 94 +++++++++++++++++++
+ src/server/game/Spells/ZepItemVault.h         | 49 ++++++++++
+ .../scripts/Custom/custom_script_loader.cpp   |  2 +
+ .../scripts/Custom/zeppelin_item_vault.cpp    | 24 +++++
+ 6 files changed, 191 insertions(+), 1 deletion(-)
+ create mode 100644 src/server/game/Spells/ZepItemVault.cpp
+ create mode 100644 src/server/game/Spells/ZepItemVault.h
+ create mode 100644 src/server/scripts/Custom/zeppelin_item_vault.cpp
+
+diff --git a/src/server/game/Server/Protocol/Opcodes.h b/src/server/game/Server/Protocol/Opcodes.h
+index 5c36799fd..c14db8494 100644
+--- a/src/server/game/Server/Protocol/Opcodes.h
++++ b/src/server/game/Server/Protocol/Opcodes.h
+@@ -968,6 +968,8 @@ enum Opcodes : uint16
+     // CUSTOM (F-001): reuses the unused 0x3A5 for the loot slots a profession tool's bonus roll added (Zeppelin x64 client)
+     SMSG_ZEP_BONUS_LOOT                             = 0x3A5,
+     SMSG_CLEAR_EXTRA_AURA_INFO_OBSOLETE             = 0x3A6,
++    // CUSTOM (ACF-249): reuses the unused 0x3A6 for the account's Item Vault counts (Zeppelin x64 client)
++    SMSG_ZEP_ITEM_VAULT                             = 0x3A6,
+     MSG_MOVE_START_DESCEND                          = 0x3A7,
+     CMSG_IGNORE_REQUIREMENTS_CHEAT                  = 0x3A8,
+     SMSG_IGNORE_REQUIREMENTS_CHEAT                  = 0x3A9,
+diff --git a/src/server/game/Spells/Spell.cpp b/src/server/game/Spells/Spell.cpp
+index 77e47e085..e101df111 100644
+--- a/src/server/game/Spells/Spell.cpp
++++ b/src/server/game/Spells/Spell.cpp
+@@ -61,6 +61,7 @@
+ #include "GridNotifiersImpl.h"
+ #include "IVMapMgr.h"
+ #include "VMapMgr2.h"
++#include "ZepItemVault.h"
+ 
+ extern pEffect SpellEffects[TOTAL_SPELL_EFFECTS];
+ 
+@@ -5763,6 +5764,19 @@ void Spell::TakeReagents()
+         if (m_targets.GetItemTargetEntry() == itemid)
+             m_targets.SetItemTarget(nullptr);
+ 
++        // CUSTOM (ACF-249): a profession recipe takes the bags' reagents first and the shortfall from the Item Vault
++        if (!castItemTemplate && ZepItemVault::AppliesTo(m_spellInfo))
++        {
++            uint32 inBags = p_caster->GetItemCount(itemid);
++            if (inBags < itemcount)
++            {
++                if (inBags)
++                    p_caster->DestroyItemCount(itemid, inBags, true);
++                ZepItemVault::Take(p_caster, itemid, itemcount - inBags);
++                continue;
++            }
++        }
++
+         p_caster->DestroyItemCount(itemid, itemcount, true);
+     }
+ }
+@@ -7614,7 +7628,12 @@ SpellCastResult Spell::CheckItems(uint32* param1, uint32* param2)
+                     }
+                 }
+                 if (!player->HasItemCount(itemid, itemcount))
+-                    return SPELL_FAILED_REAGENTS;
++                {
++                    // CUSTOM (ACF-249): a profession recipe may take the shortfall from the Item Vault
++                    if (m_CastItem || !ZepItemVault::AppliesTo(m_spellInfo) ||
++                        player->GetItemCount(itemid) + ZepItemVault::GetCount(player, itemid) < itemcount)
++                        return SPELL_FAILED_REAGENTS;
++                }
+             }
+         }
+ 
+diff --git a/src/server/game/Spells/ZepItemVault.cpp b/src/server/game/Spells/ZepItemVault.cpp
+new file mode 100644
+index 000000000..493835b7e
+--- /dev/null
++++ b/src/server/game/Spells/ZepItemVault.cpp
+@@ -0,0 +1,94 @@
++/*
++ * Zeppelin (ACF-249) - craft from the Item Vault. See ZepItemVault.h.
++ */
++
++#include "ZepItemVault.h"
++#include "DBCStores.h"
++#include "DatabaseEnv.h"
++#include "Log.h"
++#include "Opcodes.h"
++#include "Player.h"
++#include "SpellInfo.h"
++#include "SpellMgr.h"
++#include "WorldPacket.h"
++#include "WorldSession.h"
++#include <algorithm>
++
++// Raw queries on purpose: `item_vault` is created by the ALE migration after the worldserver has prepared
++// its statements, so a prepared statement on it would fail to prepare on a fresh database. Only integers
++// are formatted in.
++
++bool ZepItemVault::AppliesTo(SpellInfo const* spellInfo)
++{
++    if (!spellInfo)
++        return false;
++
++    SkillLineAbilityMapBounds bounds = sSpellMgr->GetSkillLineAbilityMapBounds(spellInfo->Id);
++    for (SkillLineAbilityMap::const_iterator itr = bounds.first; itr != bounds.second; ++itr)
++        if (SkillLineEntry const* skillLine = sSkillLineStore.LookupEntry(itr->second->SkillLine))
++            if (skillLine->categoryId == SKILL_CATEGORY_PROFESSION || skillLine->categoryId == SKILL_CATEGORY_SECONDARY)
++                return true;
++
++    return false;
++}
++
++uint32 ZepItemVault::GetCount(Player const* player, uint32 itemId)
++{
++    QueryResult result = CharacterDatabase.Query(
++        "SELECT `quantity` FROM `item_vault`.`storage` WHERE `account_id` = {} AND `item_template_id` = {}",
++        player->GetSession()->GetAccountId(), itemId);
++
++    return result ? (*result)[0].Get<uint32>() : 0;
++}
++
++uint32 ZepItemVault::Take(Player* player, uint32 itemId, uint32 count)
++{
++    uint32 accountId = player->GetSession()->GetAccountId();
++    uint32 stored = GetCount(player, itemId);
++    uint32 taken = std::min(stored, count);
++
++    if (taken)
++        // Synchronous, like the ALE scripts, so the next read on this connection sees it.
++        CharacterDatabase.DirectExecute(
++            "UPDATE `item_vault`.`storage` SET `quantity` = `quantity` - {} "
++            "WHERE `account_id` = {} AND `item_template_id` = {} AND `quantity` >= {}",
++            taken, accountId, itemId, taken);
++
++    if (taken < count)
++        LOG_ERROR("spells", "ZepItemVault: account {} player {} needed {} x item {} from the vault, it held {}",
++            accountId, player->GetName(), count, itemId, stored);
++
++    SendCounts(player, { { itemId, GetCount(player, itemId) } }, false);
++    return taken;
++}
++
++void ZepItemVault::SendSnapshot(Player* player)
++{
++    std::vector<std::pair<uint32, uint32>> counts;
++
++    if (QueryResult result = CharacterDatabase.Query(
++            "SELECT `item_template_id`, `quantity` FROM `item_vault`.`storage` "
++            "WHERE `account_id` = {} AND `quantity` > 0",
++            player->GetSession()->GetAccountId()))
++    {
++        do
++        {
++            Field* fields = result->Fetch();
++            counts.emplace_back(fields[0].Get<uint32>(), fields[1].Get<uint32>());
++        } while (result->NextRow());
++    }
++
++    SendCounts(player, counts, true);
++}
++
++void ZepItemVault::SendCounts(Player* player, std::vector<std::pair<uint32, uint32>> const& counts, bool full)
++{
++    WorldPacket data(SMSG_ZEP_ITEM_VAULT, 1 + 4 + counts.size() * 8);
++    data << uint8(full ? 1 : 0);
++    data << uint32(counts.size());
++
++    for (auto const& [itemId, count] : counts)
++        data << uint32(itemId) << uint32(count);
++
++    player->SendDirectMessage(&data);
++}
+diff --git a/src/server/game/Spells/ZepItemVault.h b/src/server/game/Spells/ZepItemVault.h
+new file mode 100644
+index 000000000..359f80b6b
+--- /dev/null
++++ b/src/server/game/Spells/ZepItemVault.h
+@@ -0,0 +1,49 @@
++/*
++ * Zeppelin (ACF-249) - craft from the Item Vault.
++ *
++ * The Item Vault (ACF-020, mod-item-vault, ALE Lua) keeps an account's trade goods as counts in
++ * `item_vault`.`storage` (account_id, item_template_id, quantity). The ALE scripts read and write it
++ * synchronously through the character database connection (CharDBQuery), and so does this file.
++ *
++ * A spell on a profession or secondary skill line (SkillLine category 11 / 9: the recipes of the
++ * crafting window) may use reagents from the vault:
++ *   - Spell::CheckItems counts bags + vault;
++ *   - Spell::TakeReagents takes what the bags hold first and the shortfall from the vault.
++ * Everything else (class reagents, item-use spells, a recipe cast from an item) needs its reagents
++ * in the bags, as stock.
++ *
++ * The Zeppelin x64 client mirrors the count (WowClient64 extension ZepItemVault) from
++ *   SMSG_ZEP_ITEM_VAULT (0x3A6): uint8 full, uint32 n, n x { uint32 item, uint32 count }
++ * full = 1 replaces the client's table (sent at login), full = 0 updates the listed items. The ALE
++ * deposit/withdraw handlers send full = 0 updates too (utility/vault-chat.lua).
++ */
++
++#ifndef ZEPPELIN_ITEM_VAULT_H
++#define ZEPPELIN_ITEM_VAULT_H
++
++#include "Define.h"
++#include <utility>
++#include <vector>
++
++class Player;
++class SpellInfo;
++
++namespace ZepItemVault
++{
++    // True when the spell is on a profession or secondary skill line.
++    bool AppliesTo(SpellInfo const* spellInfo);
++
++    // The account's vault count of an item (0 when none or the vault database is missing).
++    uint32 GetCount(Player const* player, uint32 itemId);
++
++    // Takes up to `count` from the vault; returns how many were taken and sends the new count.
++    uint32 Take(Player* player, uint32 itemId, uint32 count);
++
++    // Sends the whole vault (login).
++    void SendSnapshot(Player* player);
++
++    // Sends SMSG_ZEP_ITEM_VAULT.
++    void SendCounts(Player* player, std::vector<std::pair<uint32, uint32>> const& counts, bool full);
++}
++
++#endif
+diff --git a/src/server/scripts/Custom/custom_script_loader.cpp b/src/server/scripts/Custom/custom_script_loader.cpp
+index 565deb1f5..976874dfd 100644
+--- a/src/server/scripts/Custom/custom_script_loader.cpp
++++ b/src/server/scripts/Custom/custom_script_loader.cpp
+@@ -20,6 +20,7 @@
+ void AddSC_zeppelin_goblin_start();
+ void AddSC_zeppelin_goblin_creatures();
+ void AddSC_zeppelin_rares();
++void AddSC_zeppelin_item_vault();
+ 
+ // The name of this function should match:
+ // void Add${NameOfDirectory}Scripts()
+@@ -29,4 +30,5 @@ void AddCustomScripts()
+     AddSC_zeppelin_goblin_start();
+     AddSC_zeppelin_goblin_creatures();
+     AddSC_zeppelin_rares();
++    AddSC_zeppelin_item_vault();
+ }
+diff --git a/src/server/scripts/Custom/zeppelin_item_vault.cpp b/src/server/scripts/Custom/zeppelin_item_vault.cpp
+new file mode 100644
+index 000000000..1e20dd84a
+--- /dev/null
++++ b/src/server/scripts/Custom/zeppelin_item_vault.cpp
+@@ -0,0 +1,24 @@
++/*
++ * Zeppelin (ACF-249) - craft from the Item Vault: send the account's vault counts to the client at
++ * login (SMSG_ZEP_ITEM_VAULT, full table). See src/server/game/Spells/ZepItemVault.h.
++ */
++
++#include "Player.h"
++#include "PlayerScript.h"
++#include "ZepItemVault.h"
++
++class player_zep_item_vault : public PlayerScript
++{
++public:
++    player_zep_item_vault() : PlayerScript("player_zep_item_vault", { PLAYERHOOK_ON_LOGIN }) { }
++
++    void OnPlayerLogin(Player* player) override
++    {
++        ZepItemVault::SendSnapshot(player);
++    }
++};
++
++void AddSC_zeppelin_item_vault()
++{
++    new player_zep_item_vault();
++}
+-- 
+2.34.1
+

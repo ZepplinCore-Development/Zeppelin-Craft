@@ -1,0 +1,289 @@
+From fade4af52ccb7608bdb3fc9fe85deeaa1e0ed3f3 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Fri, 18 Dec 2026 04:30:22 +0000
+Subject: [PATCH] feat: profession window and reagent check count the Item
+ Vault (ACF-249)
+
+- ItemScript::OnSpellReagentCount seam at the makeable count (RefreshList), the
+  reagent counts (GetTradeSkillReagentInfo) and the cast check (Spell_C_HaveSpellTokens)
+- Extension ZepItemVault: SMSG_ZEP_ITEM_VAULT (0x3A6) counts, added for spells on a
+  profession or secondary skill line; Lua GetItemVaultCount, event ZEP_ITEM_VAULT_UPDATE
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJVJfHrSXsZ8woiSo5e
+---
+ Extensions/ZepItemVault/src/ZepItemVault.cpp  | 141 ++++++++++++++++++
+ WoW/Source/Extension/ExtensionMgr.h           |   2 +
+ .../Extension/ScriptDefines/ItemScript.cpp    |   5 +
+ .../Extension/ScriptDefines/ItemScript.h      |   8 +
+ WoW/Source/Magic/MagicClient/Spell_C.cpp      |   4 +-
+ WoW/Source/Ui/TradeSkillFrame.cpp             |   4 +-
+ WoW/Source/Ui/TradeSkillFrame_Scripts.cpp     |   4 +-
+ 7 files changed, 165 insertions(+), 3 deletions(-)
+ create mode 100644 Extensions/ZepItemVault/src/ZepItemVault.cpp
+
+diff --git a/Extensions/ZepItemVault/src/ZepItemVault.cpp b/Extensions/ZepItemVault/src/ZepItemVault.cpp
+new file mode 100644
+index 00000000..5a001092
+--- /dev/null
++++ b/Extensions/ZepItemVault/src/ZepItemVault.cpp
+@@ -0,0 +1,141 @@
++// ZepItemVault: craft from the account's Item Vault (Zeppelin ACF-249).
++//
++// The Item Vault (ACF-020, server mod-item-vault) keeps an account's trade goods as counts. A recipe
++// (a spell on a profession or secondary skill line, SkillLine category 11 / 9) may use reagents from it:
++// the server counts bags + vault and takes the shortfall from the vault (Zeppelin-Core ZepItemVault).
++// This extension makes the client agree, so the profession window shows the recipe as makeable and the
++// client's own reagent check lets the cast through.
++//
++// The server sends SMSG_ZEP_ITEM_VAULT (0x3A6, the unused CLEAR_EXTRA_AURA_INFO_OBSOLETE):
++//   uint8 full, uint32 n, n x { uint32 item, uint32 count }
++// full = 1 replaces the table (login), full = 0 updates the listed items (a craft, deposit, withdraw).
++//
++// Lua (game state):
++//   GetItemVaultCount(itemId)     the vault's count of the item (0 when none)
++//   event ZEP_ITEM_VAULT_UPDATE   after every packet
++// The count is added by ItemScript::OnSpellReagentCount, i.e. only to recipe reagent counts: bag
++// counts, tooltips and every other spell are unchanged, matching the server.
++
++#include <cstdint>
++#include <unordered_map>
++#include <unordered_set>
++#include "Engine/Source/Base/CDataStore.h"
++#include "Engine/Source/FrameScript/FrameScript.h"
++#include "Engine/Source/lua-5.1/src/lua.h"
++#include "WoW/Source/DB/DBClient/DBClient.h"
++#include "WoW/Source/Extension/ExtensionMgr.h"
++#include "WoW/Source/Ui/TradeSkillFrame.h"
++
++namespace {
++
++const uint32_t SMSG_ZEP_ITEM_VAULT = 0x3A6;
++const int32_t SKILL_CATEGORY_SECONDARY = 9;
++const int32_t SKILL_CATEGORY_PROFESSION = 11;
++
++std::unordered_map<int32_t, int32_t> s_vault;   // item id -> vault count
++std::unordered_set<int32_t> s_recipes;          // spells on a profession / secondary skill line
++bool s_recipesBuilt = false;
++
++// Same rule as the server's ZepItemVault::AppliesTo: any SkillLineAbility row of the spell on a
++// skill line of category 11 or 9, whatever its race/class masks.
++bool IsRecipe(int32_t spellId) {
++    if (!s_recipesBuilt) {
++        for (int32_t i = 0; i < g_skillLineAbilityDB.m_numRecords; i++) {
++            const SkillLineAbilityRec* ability = &g_skillLineAbilityDB.m_records[i];
++            const SkillLineRec* skillLine = g_skillLineDB.GetRecord(ability->m_skillLine);
++
++            if (skillLine && (skillLine->m_categoryID == SKILL_CATEGORY_PROFESSION || skillLine->m_categoryID == SKILL_CATEGORY_SECONDARY)) {
++                s_recipes.insert(ability->m_spell);
++            }
++        }
++
++        s_recipesBuilt = true;
++        sExtensionMgr->Log("ZepItemVault: %u profession recipes", static_cast<uint32_t>(s_recipes.size()));
++    }
++
++    return s_recipes.count(spellId) != 0;
++}
++
++int32_t VaultCount(int32_t itemId) {
++    auto itr = s_vault.find(itemId);
++    return itr == s_vault.end() ? 0 : itr->second;
++}
++
++int32_t HandleZepItemVault(void* param, NETMESSAGE msgId, uint32_t time, CDataStore* msg) {
++    uint8_t full = 0;
++    uint32_t count = 0;
++    msg->Get(full);
++    msg->Get(count);
++
++    if (full) {
++        s_vault.clear();
++    }
++
++    for (uint32_t i = 0; i < count; i++) {
++        uint32_t item = 0;
++        uint32_t itemCount = 0;
++        msg->Get(item);
++        msg->Get(itemCount);
++
++        // A count past INT32_MAX would wrap in the client's int32 arithmetic; nobody holds that many.
++        int32_t clamped = itemCount > 0x7FFFFFFF ? 0x7FFFFFFF : static_cast<int32_t>(itemCount);
++
++        if (clamped) {
++            s_vault[static_cast<int32_t>(item)] = clamped;
++        } else {
++            s_vault.erase(static_cast<int32_t>(item));
++        }
++    }
++
++    sExtensionMgr->Log("ZepItemVault: %s %u item(s), %u in the vault", full ? "snapshot" : "update", count, static_cast<uint32_t>(s_vault.size()));
++
++    // The makeable counts are cached per recipe: rebuild them as a bag change does.
++    CGTradeSkillInfo::RefreshList(0);
++
++    uint32_t event = sExtensionMgr->GetFrameScriptEventIndex("ZEP_ITEM_VAULT_UPDATE");
++
++    if (event != UINT32_MAX) {
++        FrameScript_SignalEvent(event, nullptr);
++    }
++
++    return 1;
++}
++
++int32_t Script_GetItemVaultCount(lua_State* L) {
++    lua_pushnumber(L, VaultCount(static_cast<int32_t>(lua_tonumber(L, 1))));
++    return 1;
++}
++
++class ZepItemVaultItemScript : public ItemScript {
++    public:
++    ZepItemVaultItemScript() : ItemScript("ZepItemVaultItemScript") {}
++
++    void OnSpellReagentCount(const SpellRec& spell, int32_t itemId, int32_t& count) override {
++        if (s_vault.empty() || !IsRecipe(spell.m_id)) {
++            return;
++        }
++
++        int64_t total = static_cast<int64_t>(count) + VaultCount(itemId);
++        count = total > 0x7FFFFFFF ? 0x7FFFFFFF : static_cast<int32_t>(total);
++    }
++};
++
++class ZepItemVaultClientScript : public ClientScript {
++    public:
++    ZepItemVaultClientScript() : ClientScript("ZepItemVaultClientScript") {}
++
++    // The vault is the account's: a new character or account gets its own snapshot at login.
++    void OnLeaveWorld() override {
++        s_vault.clear();
++    }
++};
++
++}
++
++void AddZepItemVaultExtension() {
++    new ZepItemVaultItemScript();
++    new ZepItemVaultClientScript();
++    sExtensionMgr->RegisterMessageHandler(SMSG_ZEP_ITEM_VAULT, HandleZepItemVault, nullptr);
++    sExtensionMgr->RegisterFrameScriptEvent("ZEP_ITEM_VAULT_UPDATE", FRAMESCRIPT_CONTEXTS_GAME);
++    sExtensionMgr->RegisterLuaFunction("GetItemVaultCount", Script_GetItemVaultCount, FRAMESCRIPT_CONTEXTS_GAME);
++}
+diff --git a/WoW/Source/Extension/ExtensionMgr.h b/WoW/Source/Extension/ExtensionMgr.h
+index ec461f03..a42f04a2 100644
+--- a/WoW/Source/Extension/ExtensionMgr.h
++++ b/WoW/Source/Extension/ExtensionMgr.h
+@@ -210,6 +210,8 @@ class ExtensionMgr {
+     public: /* ItemScript */
+     // Returns armor as adjusted by every ItemScript (unchanged when none is registered).
+     int32_t OnScalingStatArmor(const ScalingStatValuesRec* values, uint32_t flags, int32_t armor);
++    // Returns the reagent count as adjusted by every ItemScript (count = the bags' count).
++    int32_t OnSpellReagentCount(const SpellRec* spell, int32_t itemId, int32_t count);
+ 
+     public: /* LuaScript */
+     // Registration API. A function registered here is a global in every FrameScript state of the
+diff --git a/WoW/Source/Extension/ScriptDefines/ItemScript.cpp b/WoW/Source/Extension/ScriptDefines/ItemScript.cpp
+index 7f1e544d..eeddb1dd 100644
+--- a/WoW/Source/Extension/ScriptDefines/ItemScript.cpp
++++ b/WoW/Source/Extension/ScriptDefines/ItemScript.cpp
+@@ -7,6 +7,11 @@ int32_t ExtensionMgr::OnScalingStatArmor(const ScalingStatValuesRec* values, uin
+     return armor;
+ }
+ 
++int32_t ExtensionMgr::OnSpellReagentCount(const SpellRec* spell, int32_t itemId, int32_t count) {
++    CALL_HOOKS(ItemScript, script->OnSpellReagentCount(*spell, itemId, count));
++    return count;
++}
++
+ ItemScript::ItemScript(const char* name) : ScriptObject(name) {
+     ScriptRegistry<ItemScript>::AddScript(this);
+     sExtensionMgr->Log("Extensions: registered ItemScript %s", name);
+diff --git a/WoW/Source/Extension/ScriptDefines/ItemScript.h b/WoW/Source/Extension/ScriptDefines/ItemScript.h
+index 28d4da94..b2edbd3e 100644
+--- a/WoW/Source/Extension/ScriptDefines/ItemScript.h
++++ b/WoW/Source/Extension/ScriptDefines/ItemScript.h
+@@ -5,6 +5,7 @@
+ #include "WoW/Source/Extension/ScriptObject.h"
+ 
+ class ScalingStatValuesRec;
++class SpellRec;
+ 
+ // Item values the client computes itself rather than reading from the server (WoW/Source/UIUtil/
+ // Tooltip.cpp): the scaling ("heirloom") stat getters behind item tooltips and the character pane's
+@@ -20,6 +21,13 @@ class ItemScript : public ScriptObject {
+     // none). The stock switch ignores every other bit, so a script may give unused bits a meaning.
+     // Scripts run in registration order, each seeing the previous one's armor.
+     virtual void OnScalingStatArmor(const ScalingStatValuesRec& values, uint32_t flags, int32_t& armor) {}
++
++    // How many of a reagent the active player has for a spell: count is the bags' count
++    // (CGBag_C::GetItemTypeCount). Called where the client decides whether a spell's reagents are there:
++    // the profession window's makeable count (CGTradeSkillInfo::RefreshList), its reagent counts
++    // (GetTradeSkillReagentInfo) and the cast check (Spell_C_HaveSpellTokens). A script that adds
++    // reagents held elsewhere must match the server's reagent check or the cast fails there.
++    virtual void OnSpellReagentCount(const SpellRec& spell, int32_t itemId, int32_t& count) {}
+ };
+ 
+ #endif
+diff --git a/WoW/Source/Magic/MagicClient/Spell_C.cpp b/WoW/Source/Magic/MagicClient/Spell_C.cpp
+index e42c8d5b..a157cc50 100644
+--- a/WoW/Source/Magic/MagicClient/Spell_C.cpp
++++ b/WoW/Source/Magic/MagicClient/Spell_C.cpp
+@@ -1,4 +1,5 @@
+ #include "Spell_C.h"
++#include "WoW/Source/Extension/ExtensionMgr.h"
+ #include "WoW/Source/Magic/Types.h"
+ #include "Engine/Source/Base/CDataStore.h"
+ #include "Engine/Source/ConsoleBase/ConsoleVar.h"
+@@ -7255,7 +7256,8 @@ bool Spell_C_HaveSpellTokens(CGUnit_C* unit, const SpellRec* spell, bool report,
+             continue;
+         }
+ 
+-        int32_t count = player->m_bag.GetItemTypeCount(spell->m_reagent[i], 0);
++        // Not in the original: extensions may add reagents held outside the bags (ACF-249 Item Vault)
++        int32_t count = sExtensionMgr->OnSpellReagentCount(spell, spell->m_reagent[i], player->m_bag.GetItemTypeCount(spell->m_reagent[i], 0));
+         int32_t needed = spell->m_reagentCount[i];
+         WOWGUID none = { 0 };
+         ItemStats_C* stats = g_itemDBCache.GetRecord(spell->m_reagent[i], none, nullptr, nullptr, false);
+diff --git a/WoW/Source/Ui/TradeSkillFrame.cpp b/WoW/Source/Ui/TradeSkillFrame.cpp
+index 9c0582b2..9bab299d 100644
+--- a/WoW/Source/Ui/TradeSkillFrame.cpp
++++ b/WoW/Source/Ui/TradeSkillFrame.cpp
+@@ -1,4 +1,5 @@
+ #include "TradeSkillFrame.h"
++#include "WoW/Source/Extension/ExtensionMgr.h"
+ #include "Engine/Source/FrameScript/FrameScript.h"
+ #include "WoW/Source/Ui/Types.h"
+ #include "WoW/Source/Magic/MagicClient/Spell_C.h"
+@@ -483,7 +484,8 @@ void CGTradeSkillInfo::RefreshList(int32_t full) {
+                     continue;
+                 }
+ 
+-                int32_t available = player ? player->m_bag.GetItemTypeCount(spell.m_reagent[m], 0) / spell.m_reagentCount[m] : 0;
++                // Not in the original: extensions may add reagents held outside the bags (ACF-249 Item Vault)
++                int32_t available = player ? sExtensionMgr->OnSpellReagentCount(&spell, spell.m_reagent[m], player->m_bag.GetItemTypeCount(spell.m_reagent[m], 0)) / spell.m_reagentCount[m] : 0;
+ 
+                 if (numAvailable == -1 || numAvailable >= available) {
+                     numAvailable = available;
+diff --git a/WoW/Source/Ui/TradeSkillFrame_Scripts.cpp b/WoW/Source/Ui/TradeSkillFrame_Scripts.cpp
+index 7ad7c2f3..943a2694 100644
+--- a/WoW/Source/Ui/TradeSkillFrame_Scripts.cpp
++++ b/WoW/Source/Ui/TradeSkillFrame_Scripts.cpp
+@@ -1,4 +1,5 @@
+ #include "TradeSkillFrame.h"
++#include "WoW/Source/Extension/ExtensionMgr.h"
+ #include <cstdint>
+ #include "Engine/Source/FrameScript/FrameScript.h"
+ #include "Engine/Source/FrameScript/FrameScript_Object.h"
+@@ -1021,7 +1022,8 @@ static int32_t Script_GetTradeSkillReagentInfo(lua_State* L) {
+ 
+                 lua_pushnumber(L, spell.m_reagentCount[i]);
+                 CGPlayer_C* player = ClntObjMgrGetActivePlayerObj();
+-                lua_pushnumber(L, player ? player->m_bag.GetItemTypeCount(itemId, 0) : 0.0);
++                // Not in the original: extensions may add reagents held outside the bags (ACF-249 Item Vault)
++                lua_pushnumber(L, player ? sExtensionMgr->OnSpellReagentCount(&spell, itemId, player->m_bag.GetItemTypeCount(itemId, 0)) : 0.0);
+                 return 4;
+             }
+         }
+-- 
+2.34.1
+
