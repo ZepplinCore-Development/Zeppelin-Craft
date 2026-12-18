@@ -4,5 +4,13 @@
  ],
  "go": [
   195525
- ]
+ ],
+ "orphans": [
+  [
+   0,
+   48526,
+   1
+  ]
+ ],
+ "_orphans_note": "ACI-499: LINK rows whose dropped head's action they depend on - dropped, not promoted. 48526 row 1 removes 49417 (Generic Quest Invisibility Detection 2) from the clicker after donor-only 151125; without 151125 it would strip the detection the 14071 Hot Rod homie markers and the pool Buccaneers rely on while the player sits on 48526."
 }

@@ -374,6 +374,13 @@ def emit(ctx):
             params_zeroed.append((source_type, entry, rid, "event_param2=entry"))
 
     dead_gates = []       # (st, entry, row id, spell) SPELLHIT on a spell nothing has
+    # ACI-499: every row collect() refuses, and WHY, so a refused chain HEAD can be
+    # resolved below instead of leaving its LINK followers as dead orphans.
+    # (st, entry, row id) -> (kind, why, donor row). kind: "event" = the row's event
+    # can never fire here (the whole chain is dead); "action" = only the action is
+    # gone (the event is fine, a follower can carry it); "hand" = a zz_[I-xxx]
+    # override owns the row (smartai_exclude rows) and keeps the link itself.
+    dropped_rows = {}
     dead_summons = []     # (st, entry, row id, action, target entry) summon of nothing
 
     def collect(source_type, entry):
@@ -384,9 +391,14 @@ def emit(ctx):
                 # ACI-551: the override that replaces this row usually still calls the
                 # donor's actionlist (Krennan 36331 row 0 -> 3633100), so keep following it.
                 excl_tal.update(_tal_refs([r]))
+                dropped_rows[(source_type, entry, int(float(_val(r["id"]))))] = (
+                    "hand", "owned by a zz_ override (smartai_exclude rows)", dict(r))
                 continue
             et = int(float(_val(r["event_type"]))); at = int(float(_val(r["action_type"])))
             if et > MAX_EVENT or at > MAX_ACTION:
+                dropped_rows[(source_type, entry, int(float(_val(r["id"]))))] = (
+                    ("event", "event type %d has no 3.3.5a equivalent" % et) if et > MAX_EVENT
+                    else ("action", "action type %d has no 3.3.5a equivalent" % at)) + (dict(r),)
                 skipped += 1; continue
             substitute_donor_custom(r, at)
             sp0 = int(float(_val(r["action_param1"])))
@@ -413,6 +425,9 @@ def emit(ctx):
                 spell_skipped += 1
                 spell_drops.setdefault(int(float(_val(r["action_param1"]))), []).append(
                     (source_type, entry, int(float(_val(r["id"])))))
+                dropped_rows[(source_type, entry, int(float(_val(r["id"]))))] = (
+                    "action", "action %d spell %d unported" % (at, int(float(_val(r["action_param1"])))),
+                    dict(r))
                 continue
             # I-383: a SPELLHIT gate on a spell no client has (Neltharion 151145/151146/
             # 151150) can never fire; AC refuses it at load. Drop it like the cast rows.
@@ -420,6 +435,9 @@ def emit(ctx):
                     int(float(_val(r["event_param1"]))) not in valid_spells:
                 dead_gates.append((source_type, entry, int(float(_val(r["id"]))),
                                    int(float(_val(r["event_param1"])))))
+                dropped_rows[(source_type, entry, int(float(_val(r["id"]))))] = (
+                    "event", "SPELLHIT gate on spell %d, which exists nowhere"
+                    % int(float(_val(r["event_param1"]))), dict(r))
                 skipped += 1
                 continue
             # I-274: opcode numbers are NOT identical across the two cores. An id
@@ -428,6 +446,9 @@ def emit(ctx):
             if at in ACTION_DIVERGENT or et in EVENT_DIVERGENT:
                 opcode_drops.append((source_type, entry, int(float(_val(r["id"]))),
                                      ACTION_DIVERGENT.get(at) or EVENT_DIVERGENT.get(et)))
+                dropped_rows[(source_type, entry, int(float(_val(r["id"]))))] = (
+                    ("event", "divergent event %d" % et) if et in EVENT_DIVERGENT
+                    else ("action", "divergent action %d" % at)) + (dict(r),)
                 skipped += 1
                 continue
             remap_refs(r, et, at)
@@ -572,6 +593,8 @@ def emit(ctx):
             at = _num(r["action_type"])
             if at in missing and _num(r["action_param1"]) in missing[at]:
                 dead_summons.append((key[0], key[1], _num(r["id"]), at, _num(r["action_param1"])))
+                dropped_rows[(key[0], key[1], _num(r["id"]))] = (
+                    "action", "summon of nonexistent %d" % _num(r["action_param1"]), dict(r))
                 continue
             keep.append(r)
         if keep:
@@ -597,6 +620,113 @@ def emit(ctx):
                 nxt = donor.get(nxt, 0)
             relinked.append((st, e, _num(r["id"]), _num(r["link"]), nxt))
             r["link"] = nxt
+
+    # ACI-499: resolve LINK (61) rows left without a head. AC fires a 61 row only when
+    # the row that links to it runs, so when collect() refused a chain's HEAD every
+    # surviving follower became dead code with no error anywhere (Gwen Armstead 36452:
+    # head 151235 unported, so quest 14465 summoned no horse and both gates stayed shut).
+    # Per orphan, walk the DONOR links up to the chain's head (the first non-61 row):
+    #   * head refused for its ACTION (unported spell, divergent/unknown action, dead
+    #     summon): the event is still good, so the orphan is PROMOTED - it takes the
+    #     head's event (type/phase/chance/flags/params) and keeps its own action and
+    #     link, so the rest of the chain runs behind it. Reported as WARN: the head's
+    #     action is gone, and a follower that depended on it may need a stand-in (or a
+    #     smartai_exclude `orphans` entry, below).
+    #   * head refused for its EVENT (SPELLHIT on a spell no client has, divergent or
+    #     unknown event): the chain can never start, so the orphan and its followers are
+    #     dropped rather than shipped as dead rows.
+    #   * head owned by a zz_ override (smartai_exclude `rows`): the override keeps the
+    #     donor link, nothing to do.
+    #   * the orphan's own `link` names a surviving non-61 row with no link of its own
+    #     and nothing else links to the orphan: the donor wrote the link backwards
+    #     (Oomlot Warrior 38531: row 3 LINK -> row 2 SPELLHIT). Turned the right way round.
+    # smartai_exclude `orphans` [source_type, entry, id]: orphans NOT to promote because
+    # the follower only made sense after the lost head action - dropped instead.
+    no_promote = {tuple(int(v) for v in k) for k in excl.get("orphans", [])}
+    EVENT_FIELDS = ("event_type", "event_phase_mask", "event_chance", "event_flags",
+                    "event_param1", "event_param2", "event_param3", "event_param4")
+    promoted, dead_chains, reversed_links, unresolved_orphans = [], [], [], []
+    cond_redirect = {}    # (st, entry, dropped head id) -> promoted row id (type-22 conds)
+
+    def _chain_from(by_id, start):
+        out, cur = [], start
+        while cur is not None and cur not in out:
+            out.append(cur)
+            nxt = _num(cur["link"])
+            cur = by_id.get(nxt) if nxt and _num(by_id.get(nxt, {}).get("event_type", 0)) == 61 \
+                else None
+        return out
+
+    for (st, e) in list(rows_by_key):
+        if st == 9:
+            continue                      # actionlists have no links
+        rws = rows_by_key[(st, e)]
+        by_id = {_num(r["id"]): r for r in rws}
+        linked_to = {_num(r["link"]) for r in rws if _num(r["link"])}
+        orphans = [r for r in rws if _num(r["event_type"]) == 61 and _num(r["id"]) not in linked_to]
+        if not orphans:
+            continue
+        donor = None
+        drop_ids = set()
+        for o in orphans:
+            oid = _num(o["id"])
+            if donor is None:
+                donor = {_num(x["id"]): x for x in fetch(st, e)}
+            # donor parents: walk up through dropped rows to the chain head
+            path, cur = [], oid
+            while True:
+                par = next((x for x in donor.values() if _num(x["link"]) == cur
+                            and _num(x["id"]) != cur), None)
+                if par is None or _num(par["id"]) in by_id or _num(par["id"]) in path:
+                    break
+                path.append(_num(par["id"]))
+                if _num(par["event_type"]) != 61:
+                    break
+                cur = _num(par["id"])
+            head = path[-1] if path else None
+            info = dropped_rows.get((st, e, head)) if head is not None else None
+            if head is None or info is None:
+                lk = _num(o["link"])
+                tgt = by_id.get(lk)
+                if (tgt is not None and _num(tgt["event_type"]) != 61 and not _num(tgt["link"])
+                        and not any(_num(x["link"]) == lk for x in rws if x is not tgt and x is not o)):
+                    tgt["link"] = oid
+                    o["link"] = 0
+                    reversed_links.append((st, e, _num(tgt["id"]), oid))
+                else:
+                    unresolved_orphans.append((st, e, oid, "no donor head"))
+                continue
+            kind, why, hrow = info
+            if kind == "hand":
+                continue
+            if kind == "event" or (st, e, oid) in no_promote:
+                chain = _chain_from(by_id, o)
+                drop_ids |= {_num(c["id"]) for c in chain}
+                dead_chains.append((st, e, head, [_num(c["id"]) for c in chain],
+                                    why if kind == "event" else
+                                    why + "; follower needs it (smartai_exclude orphans)"))
+                continue
+            for f in EVENT_FIELDS:
+                o[f] = hrow[f]
+            et = _num(o["event_type"])
+            if et == 62 and _num(o["event_param1"]) in menu_remap:
+                o["event_param1"] = menu_remap[_num(o["event_param1"])]
+            if et == TEXT_OVER and not _num(o["event_param2"]):
+                o["event_param2"] = e
+            if et not in INVOKER_EVENTS and _num(o["target_type"]) == 7:
+                o["target_type"] = 1
+            note = "%s - LINK promoted to head (donor head row %d dropped: %s)" % (
+                ctx.profile.feature, head, why)
+            c0 = str(_val(o.get("comment"))).strip()
+            o["comment"] = (note if c0 in ("", "0") else c0 + " | " + note)[:174]
+            promoted.append((st, e, oid, head, et, why))
+            cond_redirect[(st, e, head)] = oid
+        if drop_ids:
+            keep = [r for r in rws if _num(r["id"]) not in drop_ids]
+            if keep:
+                rows_by_key[(st, e)] = keep
+            else:
+                del rows_by_key[(st, e)]
 
     # ACI-551: a cast of a spell that also plays a movie (93477 "Play Movie" = learn
     # 94293 + movie 21, cast by Crowley 35566 on the 14222 reward) keeps its portable
@@ -704,12 +834,20 @@ def emit(ctx):
         ents = sorted({e for (st, e) in rows_by_key if st in (0, 1)})
         crow = ctx.q("SELECT * FROM conditions WHERE SourceTypeOrReferenceId=22 AND SourceEntry IN (%s) "
                      "ORDER BY SourceEntry,SourceId,SourceGroup,ElseGroup" % ",".join(map(str, ents)))
+        own_cond = {(int(r["SourceId"] or 0), int(r["SourceEntry"] or 0), int(r["SourceGroup"] or 0) - 1)
+                    for r in crow}
         for r in crow:
             row = {}
             for col in _COND_COLS:
                 v = r[col]
                 row[col] = (v or "").strip() if col in ("ScriptName", "Comment") else int(v or 0)
             key = (row["SourceId"], row["SourceEntry"], row["SourceGroup"] - 1)
+            # ACI-499: a promoted LINK row inherits its dropped head's event gate, so it
+            # inherits the head's conditions too (unless it carries its own).
+            to = cond_redirect.get(key)
+            if to is not None and (key[0], key[1], to) not in own_cond:
+                row["SourceGroup"] = to + 1
+                key = (key[0], key[1], to)
             if key not in shipped:
                 continue
             if row["ConditionTypeOrReference"] == 1 and row["ConditionValue1"] not in valid_spells:
@@ -728,7 +866,8 @@ def emit(ctx):
     #     447 goobers);
     #   * a surviving SMART_EVENT_LINK (61) whose head row was dropped -> a
     #     chain that can never start, which is how the Gasbot control panel's
-    #     gossip option became a no-op.
+    #     gossip option became a no-op. Since ACI-499 these are resolved (promoted,
+    #     dropped as dead, or un-reversed) after the relink step and reported there.
     drop_lines = []
     if remapped:
         drop_lines.append("  opcode remap (source -> AC): "
@@ -767,18 +906,6 @@ def emit(ctx):
             for (st, e, _rid) in sites:
                 dropped_entries.setdefault((st, e), set()).add(sid)
         lost_all = sorted(k for k in dropped_entries if k not in rows_by_key)
-        orphan_links = []
-        for (st, e), rws in sorted(rows_by_key.items()):
-            if (st, e) not in dropped_entries:
-                continue
-            ids = {int(float(_val(r["id"]))) for r in rws}
-            for r in rws:
-                if int(float(_val(r["event_type"]))) == 61:
-                    # a link row is only reachable if some surviving row links to it
-                    rid = int(float(_val(r["id"])))
-                    if not any(int(float(_val(o["link"]))) == rid for o in rws):
-                        orphan_links.append((st, e, rid))
-            del ids
         drop_lines.append("  %d row(s) dropped for %d unportable spell(s): %s"
                           % (spell_skipped, len(spell_drops),
                              ", ".join(str(s) for s in sorted(spell_drops))))
@@ -787,13 +914,9 @@ def emit(ctx):
                               % ("GO" if st == 1 else "creature" if st == 0 else "actionlist",
                                  e, "s" if len(dropped_entries[(st, e)]) > 1 else "",
                                  ", ".join(str(s) for s in sorted(dropped_entries[(st, e)]))))
-        for (st, e, rid) in orphan_links:
-            drop_lines.append("    WARN %s %d row %d is a LINK with no surviving head — "
-                              "chain cannot start"
-                              % ("GO" if st == 1 else "creature", e, rid))
 
-    # I-349: the other half of the same defect. `orphan_links` above finds a link row
-    # whose HEAD was dropped; this finds a surviving head whose TAIL was dropped, i.e.
+    # I-349: the other half of the same defect. The ACI-499 orphan resolution (after the
+    # relink step) handles a link row whose HEAD was dropped; this finds a surviving head whose TAIL was dropped, i.e.
     # a `link` pointing at an id that is no longer in the block. AC validates neither —
     # SmartScriptMgr only refuses a link to SELF, and at fire time a link that resolves
     # to nothing is simply not executed — so the chain silently runs short. Reported for
@@ -831,6 +954,19 @@ def emit(ctx):
     for (st, e, rid, was, now) in relinked:
         drop_lines.append("    relinked %s %d row %d: link %d (dropped) -> %d"
                           % (kind.get(st, st), e, rid, was, now))
+    for (st, e, rid, head, et, why) in promoted:
+        drop_lines.append("    WARN %s %d row %d: LINK promoted to chain head (event %d of dropped "
+                          "head row %d: %s) - check the follower does not need the lost action"
+                          % (kind.get(st, st), e, rid, et, head, why))
+    for (st, e, head, ids, why) in dead_chains:
+        drop_lines.append("    dead chain %s %d: head row %d dropped (%s) -> follower row(s) %s dropped"
+                          % (kind.get(st, st), e, head, why, ",".join(map(str, ids))))
+    for (st, e, rid, oid) in reversed_links:
+        drop_lines.append("    reversed donor link %s %d: row %d now links to LINK row %d"
+                          % (kind.get(st, st), e, rid, oid))
+    for (st, e, oid, why) in unresolved_orphans:
+        drop_lines.append("    WARN %s %d row %d is a LINK with no head (%s) - chain cannot start"
+                          % (kind.get(st, st), e, oid, why))
     for (st, e, rid) in los_player_only:
         drop_lines.append("    LOS talk-at-invoker %s %d row %d -> playerOnly"
                           % (kind.get(st, st), e, rid))

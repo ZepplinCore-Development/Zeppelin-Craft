@@ -316,6 +316,11 @@ AI_NAME_PORTS = {
     # Darius Crowley, summoned by the horse, who boards it himself (profile extra_creatures).
     35230: ("SmartAI", "I-499"),
     35231: ("SmartAI", "I-499"),
+    # ACI-499/551: Krennan Aranas in the Duskhaven stocks. Every donor row is either owned
+    # by zz_[I-551]_last_stand_movie.sql (row 0, smartai_exclude) or dead (row 1 SPELLHIT on
+    # Neltharion-only 151180, row 2 its LINK follower), so smartai.py ships no rows and would
+    # otherwise blank the AIName the override's rows 0/3-7 need.
+    36331: ("SmartAI", "I-551"),
 }
 
 

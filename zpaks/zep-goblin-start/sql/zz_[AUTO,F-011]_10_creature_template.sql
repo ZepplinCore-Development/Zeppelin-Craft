@@ -17728,7 +17728,7 @@ INSERT INTO creature_template SET
   `VehicleId` = 0,
   `mingold` = 0,
   `maxgold` = 0,
-  `AIName` = 'SmartAI',
+  `AIName` = '',
   `MovementType` = 0,
   `HoverHeight` = 0,
   `HealthModifier` = 1,
