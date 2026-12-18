@@ -539,7 +539,10 @@ def emit(ctx):
             "BaseAttackTime": int(_or(t["baseattacktime"], 2000)),
             "RangeAttackTime": int(_or(t["rangeattacktime"], 2000)),
             "BaseVariance": 1.0, "RangeVariance": 1.0,
-            "unit_class": int(_or(t["unit_class"], 1)), "unit_flags": int(t["unit_flags"] or 0),
+            # ACI-499: UNIT_FLAG_POSSESSED 0x01000000 is a runtime charm flag. In a template it
+            # makes SmartAI::AttackStart swing in place without chasing (36405 Attack Mastiff
+            # stood still next to Thyala), so it never ships.
+            "unit_class": int(_or(t["unit_class"], 1)), "unit_flags": int(t["unit_flags"] or 0) & ~0x01000000,
             "unit_flags2": int(t["unit_flags2"] or 0) | (0x100 if e in no_pred else 0), "dynamicflags": int(t["dynamicflags"] or 0),
             # I-383: Cata-only families (51 on the Kezan monkeys) are reset to 0 by AC
             # with a load error; ship what AC would end up with.
