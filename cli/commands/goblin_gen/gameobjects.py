@@ -644,6 +644,8 @@ def emit(ctx):
     moves = _ground.spawn_moves(ctx, "go_spawn_moves")
     n_moved = n_dropped = 0
     emitted = []            # final gameobject rows, for the buried-spawn WARN below
+    # ACI-562: hide spawns in the terrain-swap phases whose ground drops away under them
+    trim = _ground.SwapTrim() if getattr(P, "swap_phase_trim", False) else None
     for s in spawns:
         g += 1
         mv = moves.get(int(s["guid"]))
@@ -653,16 +655,20 @@ def emit(ctx):
         x = float(s["position_x"]) + DX
         y = float(s["position_y"]) + DY
         z = float(s["position_z"])
-        if mv is not None:
+        if mv is not None and "x" in mv:
             n_moved += 1
             x, y, z = float(mv["x"]), float(mv["y"]), float(mv["z"])
         pmask = _gi(s, "phaseMask", 1) or 1   # F-194 preserve Cata phaseMask
+        if mv is not None and "phaseMask" in mv:
+            pmask = int(mv["phaseMask"])      # ACI-562: a fixture entry may re-phase a spawn
         # I-557: gathering nodes are seen in EVERY phase. The donor ships the Gilneas
         # Copper Veins at phaseMask 1 (its herbs at 65535), and the Duskhaven player is
         # in phase 2/4/8/1024/2048 for the whole 4714 chain (phase_definitions OVERWRITE),
         # so all 43 veins were invisible there. Goblin donor nodes are already 65535.
         if int(s["id"]) in STOCK_GO or (all_phase_utility and _is_utility_go(gt[int(s["id"])])):
             pmask = 65535
+        if trim is not None:
+            pmask = trim.apply(g, int(s["id"]), P.dst_map, x, y, z, pmask)
         rot = _rotation(s)                    # I-359
         ctx.col.add("gameobject", {
             "guid": g, "id": int(s["id"]), "map": P.dst_map, "zoneId": 0, "areaId": 0,
@@ -684,6 +690,8 @@ def emit(ctx):
     warn = ""
     if moves:
         warn += " go_spawn_moves=%d go_spawn_drops=%d" % (n_moved, n_dropped)
+    if trim is not None:
+        warn += trim.summary("gameobject")
     if sunk:
         donor_of = {r["guid"]: r["donor"] for r in emitted}
         by_e = {}

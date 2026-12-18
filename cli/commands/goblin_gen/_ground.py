@@ -12,7 +12,7 @@ Two parts:
 
   spawn_moves(ctx)  the spawn_moves<sfx> fixture (go_spawn_moves<sfx> for gameobjects):
                     donor guid -> final map coords
-                    {"x","y","z"[,"o"]} or {"drop": true}, plus a "why". A drop still uses
+                    {"x","y","z"[,"o"]} or {"drop": true} (GOs also {"phaseMask": n}, ACI-562), plus a "why". A drop still uses
                     up its sequential guid, so no other spawn's guid moves.
   buried(rows)      [(guid, entry, depth)] for emitted rows that sit under our ground:
                     server heightmap (data/maps) > z + BURY, no liquid over the ground there,
@@ -29,7 +29,8 @@ import os
 import sys
 from pathlib import Path
 
-BURY = 2.0          # yd under the heightmap before a spawn counts as buried
+BURY = 0.5          # yd under the heightmap before a spawn counts as buried: the client does not
+                    # draw a unit whose feet are 0.67 yd under its terrain (ACI-499 Liam 36451)
 NAV_SLACK = 2.0     # a navmesh floor no more than this above z = standing in a cave / WMO
 
 _CLI = Path(__file__).resolve().parents[2]
@@ -138,7 +139,92 @@ def buried(rows):
         return []
     out = []
     for (r, m, x, y, z, g), mp in zip(cand, mesh_probe([(m, x, y, z) for _r, m, x, y, z, _g in cand])):
-        if mp is not None and mp[3] - z <= NAV_SLACK:
-            continue                    # a floor at its feet: cave, cellar, WMO
+        # a floor at its feet (cave, cellar, WMO) - nearer its feet than the terrain above it, or
+        # a shallow burial would pass on the navmesh that IS that terrain
+        if mp is not None and mp[3] - z <= min(NAV_SLACK, (g - z) / 2):
+            continue
         out.append((int(r["guid"]), int(r["id"]), round(g - z, 1)))
     return out
+
+
+FIT = 2.0           # yd: a spawn "stands on" a terrain whose ground is this close to its z
+ROOF = 15.0         # yd: ... or this far above it (on a doodad/porch built on that ground)
+
+
+class SwapTrim:
+    """ACI-562: phase bits a spawn must lose because a terrain swap moves the ground under it.
+
+    A spawn inside a swap tile is seen by every phase its mask shares with a swap rule. When it
+    stands on the BASE ground (within FIT, or in base water) but the swap ground does not hold it
+    (no ground within FIT, not under the swap's water surface), the client of a player in that
+    phase draws it hovering over the new sea or buried in the chasm, while the server keeps it
+    where it was. bits() returns the rule masks to clear; spawns that do not stand on base ground
+    (WMO floors, cellars, donor spots built for the swap) are left alone - buried() reports those.
+    Rules come from the live phase_definitions (_swap_rules), so apply the phase domain first.
+    """
+
+    def __init__(self):
+        if str(_CLI) not in sys.path:
+            sys.path.insert(0, str(_CLI))
+        from lib.terrain_reader import MapHeightReader
+        self.rules = _swap_rules() if _MAPS.is_dir() else {}
+        self.rd = MapHeightReader(_MAPS, cache_size=512) if self.rules else None
+        self.liquid = _liquid() if self.rules else None
+        self.trimmed = []           # (guid, entry, old mask, new mask)
+
+    def _ground(self, m, x, y):
+        try:
+            g = self.rd.get_height(m, x, y)
+        except (OSError, ValueError):
+            return None
+        return None if g is None or g < -1000 else g
+
+    def _wet(self, m, x, y, z, g):
+        lv = self.liquid(self.rd, m, x, y)
+        return lv is not None and lv > g and g < z <= lv + 0.5
+
+    def bits(self, m, x, y, z, mask):
+        rules = self.rules.get(int(m))
+        if not rules:
+            return 0
+        gx, gy = self.rd.world_to_grid(x, y)[:2]
+        # single-bit rules only: a combined-mask rule (ACI-562 terrain-only 6 -> 655) repeats
+        # what its bits already say, and clearing all of its bits would hide phase-2 spawns
+        swaps = [(pm, sm) for pm, sm in rules if sm and pm & mask and not pm & (pm - 1)
+                 and self.rd.get_grid_file(sm, gx, gy).exists()]
+        if not swaps:
+            return 0
+        base = self._ground(m, x, y)
+        # stands on our ground or on something built on it (a stove on a porch, an NPC on a
+        # roof doodad); a spawn under it (cellar, cave) or in base water is not judged
+        if base is None or not (base - FIT <= z <= base + ROOF or self._wet(m, x, y, z, base)):
+            return 0
+        clear = 0
+        for pm, sm in swaps:
+            g = self._ground(sm, x, y)
+            if g is None or abs(g - base) <= FIT:
+                continue            # the swap keeps the ground here (same field, same porch)
+            if abs(z - g) <= FIT or self._wet(sm, x, y, z, g):
+                continue            # the donor placed it for the swap ground
+            clear |= pm
+        return clear
+
+    def apply(self, guid, entry, m, x, y, z, mask):
+        """The row's new mask (unchanged when nothing is cleared or everything would be)."""
+        clear = self.bits(m, x, y, z, mask)
+        new = mask & ~clear
+        if clear and new:
+            self.trimmed.append((guid, entry, mask, new))
+            return new
+        return mask
+
+    def summary(self, what):
+        if not self.trimmed:
+            return ""
+        by = {}
+        for _g, e, old, new in self.trimmed:
+            by.setdefault((e, old, new), 0)
+            by[(e, old, new)] += 1
+        return ("\n    swap_phase_trim: %d %s spawn(s) hidden in terrain-swap phases that drop their ground "
+                "(ACI-562): " % (len(self.trimmed), what)
+                + ", ".join("%d x%d %d->%d" % (e, n, o, w) for (e, o, w), n in sorted(by.items())))

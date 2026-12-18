@@ -745,6 +745,8 @@ def emit(ctx):
     moves = _sibling_module("_ground").spawn_moves(ctx)
     n_moved = n_dropped = 0
     emitted = []            # final creature rows, for the buried-spawn WARN below
+    # ACI-562: hide spawns in the terrain-swap phases whose ground drops away under them
+    trim = _sibling_module("_ground").SwapTrim() if getattr(P, "swap_phase_trim", False) else None
     for i, s in enumerate(spawns):
         g += 1
         mv = moves.get(int(s["guid"]))
@@ -846,6 +848,8 @@ def emit(ctx):
                 }, sort_key=g)
         st = int(s["spawntimesecs"] or 120)
         pmask = int(s["phaseMask"] or 1) or 1
+        if trim is not None:
+            pmask = trim.apply(g, int(s["id"]), P.dst_map, x, y, z, pmask)
         # AC reads creature.curhealth ONLY when the template has RegenHealth = 0
         # (Creature::LoadFromDB); every other spawn comes up at GetMaxHealth() and the
         # column is dead weight. So carry the donor's staged value for the RegenHealth = 0
@@ -932,6 +936,8 @@ def emit(ctx):
             sum(1 for e in entries_sorted if e in SCRIPT_NAME_PORTS)))
 
     out += " spawn_moves=%d spawn_drops=%d" % (n_moved, n_dropped)
+    if trim is not None:
+        out += trim.summary("creature")
     # ACI-549: spawns still under OUR ground (heightmap, no water, no cave/WMO floor at their feet)
     sunk = _sibling_module("_ground").buried(emitted)
     if sunk:

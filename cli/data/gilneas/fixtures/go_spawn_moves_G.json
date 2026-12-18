@@ -1,227 +1,195 @@
 {
- "_doc": "ACI-549: Gilneas (_G) pass GAMEOBJECT spawn moves, keyed by Neltharion donor GO guid (separate key space from spawn_moves_G); x/y/z are FINAL map-0 coords or drop. Gilneas - Drowning Sparkles 197333: one per donor Drowning Watchman 36440 phase-4 spot, so they were 2-38 yd under the dry Duskhaven fields like the watchmen. The 16 whose watchman is kept follow it into the inlet (same x y z as that watchman in spawn_moves_G); the other 31 are dropped with their watchmen. Basement Door 196411 guid 105195: a donor object parked 179 yd under Duskhaven, never reachable: dropped (the other two 196411 doors are untouched).",
+ "_doc": "ACI-549: Gilneas (_G) pass GAMEOBJECT spawn moves, keyed by Neltharion donor GO guid (separate key space from spawn_moves_G); x/y/z are FINAL map-0 coords or drop. Gilneas - Drowning Sparkles 197333: one per donor Drowning Watchman 36440 phase-4 spot. Since ACI-562 (655 flood swap) they stay at the donor spots; the entry only sets phaseMask 4 (an entry may carry x/y/z, drop, and/or phaseMask) because the donor put them in phase 1, where they never showed beside the phase-4 watchmen. Basement Door 196411 guid 105195: a donor object parked 179 yd under Duskhaven, never reachable: dropped (the other two 196411 doors are untouched).",
  "105195": {
   "drop": true,
   "why": "196411 Basement Door parked at z -177.7 under Duskhaven (ground 1.4)"
  },
  "105535": {
-  "x": -1878,
-  "y": 2630,
-  "z": -2.5,
-  "why": "197333 sparkle of watchman donor 177139, donor -1996.27 2650.26 -16.2316: follows it into the inlet"
+  "phaseMask": 4,
+  "why": "197333 Drowning Sparkles at its donor phase-4 watchman spot (ACI-562: the 655 flood holds it). Donor phaseMask 1 = our dry phase-1, invisible beside the phase-4 watchmen."
  },
  "105536": {
-  "drop": true,
-  "why": "197333 sparkle of watchman donor 177144 (-2039.12 2578.37), dropped with it"
+  "phaseMask": 4,
+  "why": "197333 Drowning Sparkles at its donor phase-4 watchman spot (ACI-562: the 655 flood holds it). Donor phaseMask 1 = our dry phase-1, invisible beside the phase-4 watchmen."
  },
  "105537": {
-  "drop": true,
-  "why": "197333 sparkle of watchman donor 177140 (-1988.86 2662.74), dropped with it"
+  "phaseMask": 4,
+  "why": "197333 Drowning Sparkles at its donor phase-4 watchman spot (ACI-562: the 655 flood holds it). Donor phaseMask 1 = our dry phase-1, invisible beside the phase-4 watchmen."
  },
  "105538": {
-  "drop": true,
-  "why": "197333 sparkle of watchman donor 177146 (-2038.28 2587.35), dropped with it"
+  "phaseMask": 4,
+  "why": "197333 Drowning Sparkles at its donor phase-4 watchman spot (ACI-562: the 655 flood holds it). Donor phaseMask 1 = our dry phase-1, invisible beside the phase-4 watchmen."
  },
  "105539": {
-  "drop": true,
-  "why": "197333 sparkle of watchman donor 177147 (-2065.1 2549.35), dropped with it"
+  "phaseMask": 4,
+  "why": "197333 Drowning Sparkles at its donor phase-4 watchman spot (ACI-562: the 655 flood holds it). Donor phaseMask 1 = our dry phase-1, invisible beside the phase-4 watchmen."
  },
  "105540": {
-  "drop": true,
-  "why": "197333 sparkle of watchman donor 177143 (-2041.49 2557.11), dropped with it"
+  "phaseMask": 4,
+  "why": "197333 Drowning Sparkles at its donor phase-4 watchman spot (ACI-562: the 655 flood holds it). Donor phaseMask 1 = our dry phase-1, invisible beside the phase-4 watchmen."
  },
  "105541": {
-  "drop": true,
-  "why": "197333 sparkle of watchman donor 177145 (-1991.2 2598.47), dropped with it"
+  "phaseMask": 4,
+  "why": "197333 Drowning Sparkles at its donor phase-4 watchman spot (ACI-562: the 655 flood holds it). Donor phaseMask 1 = our dry phase-1, invisible beside the phase-4 watchmen."
  },
  "105542": {
-  "drop": true,
-  "why": "197333 sparkle of watchman donor 177148 (-1960.27 2611.21), dropped with it"
+  "phaseMask": 4,
+  "why": "197333 Drowning Sparkles at its donor phase-4 watchman spot (ACI-562: the 655 flood holds it). Donor phaseMask 1 = our dry phase-1, invisible beside the phase-4 watchmen."
  },
  "105543": {
-  "drop": true,
-  "why": "197333 sparkle of watchman donor 177166 (-1949.92 2652.14), dropped with it"
+  "phaseMask": 4,
+  "why": "197333 Drowning Sparkles at its donor phase-4 watchman spot (ACI-562: the 655 flood holds it). Donor phaseMask 1 = our dry phase-1, invisible beside the phase-4 watchmen."
  },
  "105544": {
-  "drop": true,
-  "why": "197333 sparkle of watchman donor 177155 (-1913.8 2651.5), dropped with it"
+  "phaseMask": 4,
+  "why": "197333 Drowning Sparkles at its donor phase-4 watchman spot (ACI-562: the 655 flood holds it). Donor phaseMask 1 = our dry phase-1, invisible beside the phase-4 watchmen."
  },
  "105545": {
-  "x": -1866,
-  "y": 2606,
-  "z": -2.5,
-  "why": "197333 sparkle of watchman donor 177126, donor -1995.2 2659.67 -27.8839: follows it into the inlet"
+  "phaseMask": 4,
+  "why": "197333 Drowning Sparkles at its donor phase-4 watchman spot (ACI-562: the 655 flood holds it). Donor phaseMask 1 = our dry phase-1, invisible beside the phase-4 watchmen."
  },
  "105546": {
-  "drop": true,
-  "why": "197333 sparkle of watchman donor 177149 (-1991.67 2612.14), dropped with it"
+  "phaseMask": 4,
+  "why": "197333 Drowning Sparkles at its donor phase-4 watchman spot (ACI-562: the 655 flood holds it). Donor phaseMask 1 = our dry phase-1, invisible beside the phase-4 watchmen."
  },
  "105547": {
-  "drop": true,
-  "why": "197333 sparkle of watchman donor 177150 (-1941.76 2636.39), dropped with it"
+  "phaseMask": 4,
+  "why": "197333 Drowning Sparkles at its donor phase-4 watchman spot (ACI-562: the 655 flood holds it). Donor phaseMask 1 = our dry phase-1, invisible beside the phase-4 watchmen."
  },
  "105548": {
-  "x": -1896,
-  "y": 2610,
-  "z": -2.5,
-  "why": "197333 sparkle of watchman donor 177124, donor -2015.29 2632.11 -24.4753: follows it into the inlet"
+  "phaseMask": 4,
+  "why": "197333 Drowning Sparkles at its donor phase-4 watchman spot (ACI-562: the 655 flood holds it). Donor phaseMask 1 = our dry phase-1, invisible beside the phase-4 watchmen."
  },
  "105549": {
-  "drop": true,
-  "why": "197333 sparkle of watchman donor 177154 (-1976.64 2640.55), dropped with it"
+  "phaseMask": 4,
+  "why": "197333 Drowning Sparkles at its donor phase-4 watchman spot (ACI-562: the 655 flood holds it). Donor phaseMask 1 = our dry phase-1, invisible beside the phase-4 watchmen."
  },
  "105550": {
-  "drop": true,
-  "why": "197333 sparkle of watchman donor 177141 (-1901.65 2673.14), dropped with it"
+  "phaseMask": 4,
+  "why": "197333 Drowning Sparkles at its donor phase-4 watchman spot (ACI-562: the 655 flood holds it). Donor phaseMask 1 = our dry phase-1, invisible beside the phase-4 watchmen."
  },
  "105551": {
-  "drop": true,
-  "why": "197333 sparkle of watchman donor 177151 (-1980.5 2618.48), dropped with it"
+  "phaseMask": 4,
+  "why": "197333 Drowning Sparkles at its donor phase-4 watchman spot (ACI-562: the 655 flood holds it). Donor phaseMask 1 = our dry phase-1, invisible beside the phase-4 watchmen."
  },
  "105552": {
-  "drop": true,
-  "why": "197333 sparkle of watchman donor 177153 (-1958.7 2634.24), dropped with it"
+  "phaseMask": 4,
+  "why": "197333 Drowning Sparkles at its donor phase-4 watchman spot (ACI-562: the 655 flood holds it). Donor phaseMask 1 = our dry phase-1, invisible beside the phase-4 watchmen."
  },
  "105553": {
-  "drop": true,
-  "why": "197333 sparkle of watchman donor 177142 (-2067.63 2518.35), dropped with it"
+  "phaseMask": 4,
+  "why": "197333 Drowning Sparkles at its donor phase-4 watchman spot (ACI-562: the 655 flood holds it). Donor phaseMask 1 = our dry phase-1, invisible beside the phase-4 watchmen."
  },
  "105554": {
-  "drop": true,
-  "why": "197333 sparkle of watchman donor 177157 (-1918.19 2560.79), dropped with it"
+  "phaseMask": 4,
+  "why": "197333 Drowning Sparkles at its donor phase-4 watchman spot (ACI-562: the 655 flood holds it). Donor phaseMask 1 = our dry phase-1, invisible beside the phase-4 watchmen."
  },
  "105555": {
-  "x": -1890,
-  "y": 2618,
-  "z": -2.5,
-  "why": "197333 sparkle of watchman donor 177129, donor -1931.6 2542.11 -12.1235: follows it into the inlet"
+  "phaseMask": 4,
+  "why": "197333 Drowning Sparkles at its donor phase-4 watchman spot (ACI-562: the 655 flood holds it). Donor phaseMask 1 = our dry phase-1, invisible beside the phase-4 watchmen."
  },
  "105556": {
-  "drop": true,
-  "why": "197333 sparkle of watchman donor 177158 (-1919.47 2575.9), dropped with it"
+  "phaseMask": 4,
+  "why": "197333 Drowning Sparkles at its donor phase-4 watchman spot (ACI-562: the 655 flood holds it). Donor phaseMask 1 = our dry phase-1, invisible beside the phase-4 watchmen."
  },
  "105557": {
-  "drop": true,
-  "why": "197333 sparkle of watchman donor 177159 (-1905.27 2587.89), dropped with it"
+  "phaseMask": 4,
+  "why": "197333 Drowning Sparkles at its donor phase-4 watchman spot (ACI-562: the 655 flood holds it). Donor phaseMask 1 = our dry phase-1, invisible beside the phase-4 watchmen."
  },
  "105558": {
-  "x": -1880,
-  "y": 2620,
-  "z": -2.5,
-  "why": "197333 sparkle of watchman donor 177131, donor -1931.94 2562.33 -18.3655: follows it into the inlet"
+  "phaseMask": 4,
+  "why": "197333 Drowning Sparkles at its donor phase-4 watchman spot (ACI-562: the 655 flood holds it). Donor phaseMask 1 = our dry phase-1, invisible beside the phase-4 watchmen."
  },
  "105559": {
-  "x": -1910,
-  "y": 2624,
-  "z": -2.5,
-  "why": "197333 sparkle of watchman donor 177134, donor -1940.7 2538.64 -7.01748: follows it into the inlet"
+  "phaseMask": 4,
+  "why": "197333 Drowning Sparkles at its donor phase-4 watchman spot (ACI-562: the 655 flood holds it). Donor phaseMask 1 = our dry phase-1, invisible beside the phase-4 watchmen."
  },
  "105560": {
-  "drop": true,
-  "why": "197333 sparkle of watchman donor 177162 (-1945.79 2534.9), dropped with it"
+  "phaseMask": 4,
+  "why": "197333 Drowning Sparkles at its donor phase-4 watchman spot (ACI-562: the 655 flood holds it). Donor phaseMask 1 = our dry phase-1, invisible beside the phase-4 watchmen."
  },
  "105561": {
-  "drop": true,
-  "why": "197333 sparkle of watchman donor 177160 (-1944.48 2558.96), dropped with it"
+  "phaseMask": 4,
+  "why": "197333 Drowning Sparkles at its donor phase-4 watchman spot (ACI-562: the 655 flood holds it). Donor phaseMask 1 = our dry phase-1, invisible beside the phase-4 watchmen."
  },
  "105562": {
-  "drop": true,
-  "why": "197333 sparkle of watchman donor 177161 (-1916.19 2607.47), dropped with it"
+  "phaseMask": 4,
+  "why": "197333 Drowning Sparkles at its donor phase-4 watchman spot (ACI-562: the 655 flood holds it). Donor phaseMask 1 = our dry phase-1, invisible beside the phase-4 watchmen."
  },
  "105563": {
-  "drop": true,
-  "why": "197333 sparkle of watchman donor 177152 (-1965.96 2496.97), dropped with it"
+  "phaseMask": 4,
+  "why": "197333 Drowning Sparkles at its donor phase-4 watchman spot (ACI-562: the 655 flood holds it). Donor phaseMask 1 = our dry phase-1, invisible beside the phase-4 watchmen."
  },
  "105564": {
-  "drop": true,
-  "why": "197333 sparkle of watchman donor 177163 (-1932.94 2620.31), dropped with it"
+  "phaseMask": 4,
+  "why": "197333 Drowning Sparkles at its donor phase-4 watchman spot (ACI-562: the 655 flood holds it). Donor phaseMask 1 = our dry phase-1, invisible beside the phase-4 watchmen."
  },
  "105565": {
-  "drop": true,
-  "why": "197333 sparkle of watchman donor 177164 (-1985.55 2507.92), dropped with it"
+  "phaseMask": 4,
+  "why": "197333 Drowning Sparkles at its donor phase-4 watchman spot (ACI-562: the 655 flood holds it). Donor phaseMask 1 = our dry phase-1, invisible beside the phase-4 watchmen."
  },
  "105566": {
-  "drop": true,
-  "why": "197333 sparkle of watchman donor 177165 (-1983.66 2514.29), dropped with it"
+  "phaseMask": 4,
+  "why": "197333 Drowning Sparkles at its donor phase-4 watchman spot (ACI-562: the 655 flood holds it). Donor phaseMask 1 = our dry phase-1, invisible beside the phase-4 watchmen."
  },
  "105567": {
-  "drop": true,
-  "why": "197333 sparkle of watchman donor 177167 (-1976.46 2583.79), dropped with it"
+  "phaseMask": 4,
+  "why": "197333 Drowning Sparkles at its donor phase-4 watchman spot (ACI-562: the 655 flood holds it). Donor phaseMask 1 = our dry phase-1, invisible beside the phase-4 watchmen."
  },
  "105568": {
-  "drop": true,
-  "why": "197333 sparkle of watchman donor 177168 (-2033.63 2531.11), dropped with it"
+  "phaseMask": 4,
+  "why": "197333 Drowning Sparkles at its donor phase-4 watchman spot (ACI-562: the 655 flood holds it). Donor phaseMask 1 = our dry phase-1, invisible beside the phase-4 watchmen."
  },
  "105569": {
-  "drop": true,
-  "why": "197333 sparkle of watchman donor 177169 (-2018.58 2529.22), dropped with it"
+  "phaseMask": 4,
+  "why": "197333 Drowning Sparkles at its donor phase-4 watchman spot (ACI-562: the 655 flood holds it). Donor phaseMask 1 = our dry phase-1, invisible beside the phase-4 watchmen."
  },
  "105570": {
-  "drop": true,
-  "why": "197333 sparkle of watchman donor 177170 (-2026.28 2550.1), dropped with it"
+  "phaseMask": 4,
+  "why": "197333 Drowning Sparkles at its donor phase-4 watchman spot (ACI-562: the 655 flood holds it). Donor phaseMask 1 = our dry phase-1, invisible beside the phase-4 watchmen."
  },
  "105571": {
-  "drop": true,
-  "why": "197333 sparkle of watchman donor 177156 (-1997.27 2581.39), dropped with it"
+  "phaseMask": 4,
+  "why": "197333 Drowning Sparkles at its donor phase-4 watchman spot (ACI-562: the 655 flood holds it). Donor phaseMask 1 = our dry phase-1, invisible beside the phase-4 watchmen."
  },
  "105572": {
-  "x": -1904,
-  "y": 2632,
-  "z": -2.5,
-  "why": "197333 sparkle of watchman donor 177138, donor -1991.18 2707.55 -18.2415: follows it into the inlet"
+  "phaseMask": 4,
+  "why": "197333 Drowning Sparkles at its donor phase-4 watchman spot (ACI-562: the 655 flood holds it). Donor phaseMask 1 = our dry phase-1, invisible beside the phase-4 watchmen."
  },
  "105573": {
-  "x": -1882,
-  "y": 2610,
-  "z": -2.5,
-  "why": "197333 sparkle of watchman donor 177125, donor -2126.28 2509.1 -19.9115: follows it into the inlet"
+  "phaseMask": 4,
+  "why": "197333 Drowning Sparkles at its donor phase-4 watchman spot (ACI-562: the 655 flood holds it). Donor phaseMask 1 = our dry phase-1, invisible beside the phase-4 watchmen."
  },
  "105574": {
-  "x": -1904,
-  "y": 2616,
-  "z": -2.5,
-  "why": "197333 sparkle of watchman donor 177127, donor -2114.01 2505.53 -19.2103: follows it into the inlet"
+  "phaseMask": 4,
+  "why": "197333 Drowning Sparkles at its donor phase-4 watchman spot (ACI-562: the 655 flood holds it). Donor phaseMask 1 = our dry phase-1, invisible beside the phase-4 watchmen."
  },
  "105575": {
-  "x": -1856,
-  "y": 2606,
-  "z": -2.5,
-  "why": "197333 sparkle of watchman donor 177128, donor -2094.65 2530.69 -11.5065: follows it into the inlet"
+  "phaseMask": 4,
+  "why": "197333 Drowning Sparkles at its donor phase-4 watchman spot (ACI-562: the 655 flood holds it). Donor phaseMask 1 = our dry phase-1, invisible beside the phase-4 watchmen."
  },
  "105576": {
-  "x": -1870,
-  "y": 2624,
-  "z": -2.5,
-  "why": "197333 sparkle of watchman donor 177137, donor -2086.08 2571.24 -27.227: follows it into the inlet"
+  "phaseMask": 4,
+  "why": "197333 Drowning Sparkles at its donor phase-4 watchman spot (ACI-562: the 655 flood holds it). Donor phaseMask 1 = our dry phase-1, invisible beside the phase-4 watchmen."
  },
  "105577": {
-  "x": -1888,
-  "y": 2628,
-  "z": -2.5,
-  "why": "197333 sparkle of watchman donor 177136, donor -2078.6 2586.97 -25.6457: follows it into the inlet"
+  "phaseMask": 4,
+  "why": "197333 Drowning Sparkles at its donor phase-4 watchman spot (ACI-562: the 655 flood holds it). Donor phaseMask 1 = our dry phase-1, invisible beside the phase-4 watchmen."
  },
  "105578": {
-  "x": -1848,
-  "y": 2612,
-  "z": -2.5,
-  "why": "197333 sparkle of watchman donor 177135, donor -2090.47 2612.58 -32.9654: follows it into the inlet"
+  "phaseMask": 4,
+  "why": "197333 Drowning Sparkles at its donor phase-4 watchman spot (ACI-562: the 655 flood holds it). Donor phaseMask 1 = our dry phase-1, invisible beside the phase-4 watchmen."
  },
  "105579": {
-  "x": -1898,
-  "y": 2624,
-  "z": -2.5,
-  "why": "197333 sparkle of watchman donor 177133, donor -2052.37 2640.33 -6.51803: follows it into the inlet"
+  "phaseMask": 4,
+  "why": "197333 Drowning Sparkles at its donor phase-4 watchman spot (ACI-562: the 655 flood holds it). Donor phaseMask 1 = our dry phase-1, invisible beside the phase-4 watchmen."
  },
  "105580": {
-  "x": -1862,
-  "y": 2616,
-  "z": -2.5,
-  "why": "197333 sparkle of watchman donor 177132, donor -2022.46 2705.86 -13.2425: follows it into the inlet"
+  "phaseMask": 4,
+  "why": "197333 Drowning Sparkles at its donor phase-4 watchman spot (ACI-562: the 655 flood holds it). Donor phaseMask 1 = our dry phase-1, invisible beside the phase-4 watchmen."
  },
  "105581": {
-  "x": -1872,
-  "y": 2614,
-  "z": -2.5,
-  "why": "197333 sparkle of watchman donor 177130, donor -2011.35 2664.97 -18.4158: follows it into the inlet"
+  "phaseMask": 4,
+  "why": "197333 Drowning Sparkles at its donor phase-4 watchman spot (ACI-562: the 655 flood holds it). Donor phaseMask 1 = our dry phase-1, invisible beside the phase-4 watchmen."
  }
 }

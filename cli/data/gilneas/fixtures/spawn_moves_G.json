@@ -1,304 +1,78 @@
 {
- "_doc": "ACI-549: Gilneas (_G) pass spawn moves, keyed by Neltharion donor guid; x/y/z are FINAL map-0 coords. Drowning Watchman 36440 (14395 Gasping for Breath): the donor's Duskhaven bay is flooded (Cata 654 + the 655 flood swap), ours is dry farmland, so 61 of the 63 donor spots were 2-38 yd under the ground. Phase 4 keeps 16 and phase 3 keeps 8, moved into the sea inlet 84-106 yd north of Greymane 36451 (-1898 2526): 10 yd apart, 4 yd clear of the shore, 2.5 yd under the surface (level 0, bed -4..-18). The rest are dropped. Spots checked against client ADT ground + MH2O and the server .map liquid (they agree). Forsaken Survivor 36460 (hostile ambience, no quest uses it): the 11 donor spots were 2-33 yd under the dry fields of the flooded donor bay; moved into the open sea at the bay mouth and the west coast (180-230 yd from the 14395 watchmen, so they never fight the escorts), 4+ yd from shore, 2 yd under the surface. 24920 Slowing the Inevitable phase 2048 Forsaken Invader 38363 / Plaguesmith 38364 / Catapult 38287 and Gilnean Crow 50260: donor z under our slope -> same x y, z = our navmesh floor (server heightmap + 0.1-0.6).",
- "177124": {
-  "x": -1896,
-  "y": 2610,
-  "z": -2.5,
-  "why": "36440 phase 4, donor -2015.29 2632.11 -24.4753: inlet water, bed -5.2"
+ "_doc": "ACI-549: Gilneas (_G) pass spawn moves, keyed by Neltharion donor guid; x/y/z are FINAL map-0 coords. Drowning Watchman 36440 (14395 Gasping for Breath): since ACI-562 the 655 flood terrain swap ships for phase 4, so the 47 donor phase-4 spots (in the flooded chasm, under water on 655 and 656) are used as they are; the 16 donor map-655 phase-3 spots are dropped (phase 3 = our dry phases; the donor never showed them). ACI-549's inlet moves are gone. Forsaken Survivor 36460 (hostile ambience, no quest uses it; kept at these open-sea spots after ACI-562 because the donor bay puts them 1-25 yd from the escorted watchmen): the 11 donor spots were 2-33 yd under the dry fields of the flooded donor bay; moved into the open sea at the bay mouth and the west coast (180-230 yd from the 14395 watchmen, so they never fight the escorts), 4+ yd from shore, 2 yd under the surface. 24920 Slowing the Inevitable phase 2048 Forsaken Invader 38363 / Plaguesmith 38364 / Catapult 38287 and Gilnean Crow 50260: donor z under our slope -> same x y, z = our navmesh floor (server heightmap + 0.1-0.6).",
+ "177229": {
+  "x": -1898.26,
+  "y": 2524.81,
+  "z": 2.0,
+  "why": "36451 Prince Liam phase 4 (14396 turn-in, 14395/14397 giver): donor spot -1897.98 2526.24 z 1.34 is on the 655 chasm lip, which drops 0.65 yd per yd toward the water; the uphill half of his footprint is 0.3 yd above his feet and the user saw him sunk to the shins. Moved 1.5 yd onto the flat ledge where the donor map-655 Liam 177230 stood (655 ground 1.74-2.00 within 0.6 yd) (ACI-499)."
  },
- "177125": {
-  "x": -1882,
-  "y": 2610,
-  "z": -2.5,
-  "why": "36440 phase 4, donor -2126.28 2509.1 -19.9115: inlet water, bed -5.2"
- },
- "177126": {
-  "x": -1866,
-  "y": 2606,
-  "z": -2.5,
-  "why": "36440 phase 4, donor -1995.2 2659.67 -27.8839: inlet water, bed -4.2"
- },
- "177127": {
-  "x": -1904,
-  "y": 2616,
-  "z": -2.5,
-  "why": "36440 phase 4, donor -2114.01 2505.53 -19.2103: inlet water, bed -6.8"
- },
- "177128": {
-  "x": -1856,
-  "y": 2606,
-  "z": -2.5,
-  "why": "36440 phase 4, donor -2094.65 2530.69 -11.5065: inlet water, bed -4.3"
- },
- "177129": {
-  "x": -1890,
-  "y": 2618,
-  "z": -2.5,
-  "why": "36440 phase 4, donor -1931.6 2542.11 -12.1235: inlet water, bed -12.1"
- },
- "177130": {
-  "x": -1872,
-  "y": 2614,
-  "z": -2.5,
-  "why": "36440 phase 4, donor -2011.35 2664.97 -18.4158: inlet water, bed -8.9"
- },
- "177131": {
-  "x": -1880,
-  "y": 2620,
-  "z": -2.5,
-  "why": "36440 phase 4, donor -1931.94 2562.33 -18.3655: inlet water, bed -12.8"
- },
- "177132": {
-  "x": -1862,
-  "y": 2616,
-  "z": -2.5,
-  "why": "36440 phase 4, donor -2022.46 2705.86 -13.2425: inlet water, bed -10.0"
- },
- "177133": {
-  "x": -1898,
-  "y": 2624,
-  "z": -2.5,
-  "why": "36440 phase 4, donor -2052.37 2640.33 -6.51803: inlet water, bed -15.4"
- },
- "177134": {
-  "x": -1910,
-  "y": 2624,
-  "z": -2.5,
-  "why": "36440 phase 4, donor -1940.7 2538.64 -7.01748: inlet water, bed -7.9"
- },
- "177135": {
-  "x": -1848,
-  "y": 2612,
-  "z": -2.5,
-  "why": "36440 phase 4, donor -2090.47 2612.58 -32.9654: inlet water, bed -3.9"
- },
- "177136": {
-  "x": -1888,
-  "y": 2628,
-  "z": -2.5,
-  "why": "36440 phase 4, donor -2078.6 2586.97 -25.6457: inlet water, bed -17.1"
- },
- "177137": {
-  "x": -1870,
-  "y": 2624,
-  "z": -2.5,
-  "why": "36440 phase 4, donor -2086.08 2571.24 -27.227: inlet water, bed -15.9"
- },
- "177138": {
-  "x": -1904,
-  "y": 2632,
-  "z": -2.5,
-  "why": "36440 phase 4, donor -1991.18 2707.55 -18.2415: inlet water, bed -16.4"
- },
- "177139": {
-  "x": -1878,
-  "y": 2630,
-  "z": -2.5,
-  "why": "36440 phase 4, donor -1996.27 2650.26 -16.2316: inlet water, bed -17.5"
- },
- "177140": {
+ "177230": {
   "drop": true,
-  "why": "36440 phase 4, donor -1988.86 2662.74 -26.6917: dry land here, 16 kept"
- },
- "177141": {
-  "drop": true,
-  "why": "36440 phase 4, donor -1901.65 2673.14 -25.9784: dry land here, 16 kept"
- },
- "177142": {
-  "drop": true,
-  "why": "36440 phase 4, donor -2067.63 2518.35 -18.1277: dry land here, 16 kept"
- },
- "177143": {
-  "drop": true,
-  "why": "36440 phase 4, donor -2041.49 2557.11 -25.7812: dry land here, 16 kept"
- },
- "177144": {
-  "drop": true,
-  "why": "36440 phase 4, donor -2039.12 2578.37 -12.687: dry land here, 16 kept"
- },
- "177145": {
-  "drop": true,
-  "why": "36440 phase 4, donor -1991.2 2598.47 -21.0847: dry land here, 16 kept"
- },
- "177146": {
-  "drop": true,
-  "why": "36440 phase 4, donor -2038.28 2587.35 -23.6223: dry land here, 16 kept"
- },
- "177147": {
-  "drop": true,
-  "why": "36440 phase 4, donor -2065.1 2549.35 -6.30722: dry land here, 16 kept"
- },
- "177148": {
-  "drop": true,
-  "why": "36440 phase 4, donor -1960.27 2611.21 -23.1353: dry land here, 16 kept"
- },
- "177149": {
-  "drop": true,
-  "why": "36440 phase 4, donor -1991.67 2612.14 -14.4964: dry land here, 16 kept"
- },
- "177150": {
-  "drop": true,
-  "why": "36440 phase 4, donor -1941.76 2636.39 -18.7984: dry land here, 16 kept"
- },
- "177151": {
-  "drop": true,
-  "why": "36440 phase 4, donor -1980.5 2618.48 -24.367: dry land here, 16 kept"
- },
- "177152": {
-  "drop": true,
-  "why": "36440 phase 4, donor -1965.96 2496.97 -2.15218: dry land here, 16 kept"
- },
- "177153": {
-  "drop": true,
-  "why": "36440 phase 4, donor -1958.7 2634.24 -12.6787: dry land here, 16 kept"
- },
- "177154": {
-  "drop": true,
-  "why": "36440 phase 4, donor -1976.64 2640.55 -11.1781: dry land here, 16 kept"
- },
- "177155": {
-  "drop": true,
-  "why": "36440 phase 4, donor -1913.8 2651.5 -21.2549: dry land here, 16 kept"
- },
- "177156": {
-  "drop": true,
-  "why": "36440 phase 4, donor -1997.27 2581.39 -26.0526: dry land here, 16 kept"
- },
- "177157": {
-  "drop": true,
-  "why": "36440 phase 4, donor -1918.19 2560.79 -11.1069: dry land here, 16 kept"
- },
- "177158": {
-  "drop": true,
-  "why": "36440 phase 4, donor -1919.47 2575.9 -1.20317: dry land here, 16 kept"
- },
- "177159": {
-  "drop": true,
-  "why": "36440 phase 4, donor -1905.27 2587.89 -8.23582: dry land here, 16 kept"
- },
- "177160": {
-  "drop": true,
-  "why": "36440 phase 4, donor -1944.48 2558.96 -12.7801: dry land here, 16 kept"
- },
- "177161": {
-  "drop": true,
-  "why": "36440 phase 4, donor -1916.19 2607.47 -11.2943: dry land here, 16 kept"
- },
- "177162": {
-  "drop": true,
-  "why": "36440 phase 4, donor -1945.79 2534.9 -2.66056: dry land here, 16 kept"
- },
- "177163": {
-  "drop": true,
-  "why": "36440 phase 4, donor -1932.94 2620.31 -14.5809: dry land here, 16 kept"
- },
- "177164": {
-  "drop": true,
-  "why": "36440 phase 4, donor -1985.55 2507.92 -2.64332: dry land here, 16 kept"
- },
- "177165": {
-  "drop": true,
-  "why": "36440 phase 4, donor -1983.66 2514.29 -0.29863: dry land here, 16 kept"
- },
- "177166": {
-  "drop": true,
-  "why": "36440 phase 4, donor -1949.92 2652.14 -19.4794: dry land here, 16 kept"
- },
- "177167": {
-  "drop": true,
-  "why": "36440 phase 4, donor -1976.46 2583.79 -22.2841: dry land here, 16 kept"
- },
- "177168": {
-  "drop": true,
-  "why": "36440 phase 4, donor -2033.63 2531.11 -13.6853: dry land here, 16 kept"
- },
- "177169": {
-  "drop": true,
-  "why": "36440 phase 4, donor -2018.58 2529.22 -7.2819: dry land here, 16 kept"
- },
- "177170": {
-  "drop": true,
-  "why": "36440 phase 4, donor -2026.28 2550.1 -19.9739: dry land here, 16 kept"
+  "why": "36451 Prince Liam donor map-655 phase 3 (= our dry phases 1|2): never visible in the donor; 14396/14395/14397 all run on 177229 (phase 4). As mask 3 it stood 0.67 yd under our base ground in phases 1/2 (the client hides it) and doubled 177229 in phase 6. Dropped like the D2 watchmen (ACI-499, ACI-562)."
  },
  "177171": {
-  "x": -1896,
-  "y": 2610,
-  "z": -2.5,
-  "why": "36440 phase 3, donor -1907.56 2535.0 -3.39939: inlet water, bed -5.2"
+  "drop": true,
+  "why": "36440 donor map-655 phase 3 (= our dry phases 1|2): never visible in the donor (players are never on the swap map). Dropped (ACI-562 D2)."
  },
  "177172": {
-  "x": -1866,
-  "y": 2606,
-  "z": -2.5,
-  "why": "36440 phase 3, donor -1991.12 2509.13 -8.44771: inlet water, bed -4.2"
+  "drop": true,
+  "why": "36440 donor map-655 phase 3 (= our dry phases 1|2): never visible in the donor (players are never on the swap map). Dropped (ACI-562 D2)."
  },
  "177173": {
-  "x": -1856,
-  "y": 2606,
-  "z": -2.5,
-  "why": "36440 phase 3, donor -1961.58 2581.86 -24.0482: inlet water, bed -4.3"
+  "drop": true,
+  "why": "36440 donor map-655 phase 3 (= our dry phases 1|2): never visible in the donor (players are never on the swap map). Dropped (ACI-562 D2)."
  },
  "177174": {
-  "x": -1872,
-  "y": 2614,
-  "z": -2.5,
-  "why": "36440 phase 3, donor -1930.58 2535.79 -9.56981: inlet water, bed -8.9"
+  "drop": true,
+  "why": "36440 donor map-655 phase 3 (= our dry phases 1|2): never visible in the donor (players are never on the swap map). Dropped (ACI-562 D2)."
  },
  "177175": {
-  "x": -1862,
-  "y": 2616,
-  "z": -2.5,
-  "why": "36440 phase 3, donor -1897.1 2566.45 -5.74003: inlet water, bed -10.0"
+  "drop": true,
+  "why": "36440 donor map-655 phase 3 (= our dry phases 1|2): never visible in the donor (players are never on the swap map). Dropped (ACI-562 D2)."
  },
  "177176": {
-  "x": -1910,
-  "y": 2624,
-  "z": -2.5,
-  "why": "36440 phase 3, donor -1900.22 2598.33 -4.41076: inlet water, bed -7.9"
+  "drop": true,
+  "why": "36440 donor map-655 phase 3 (= our dry phases 1|2): never visible in the donor (players are never on the swap map). Dropped (ACI-562 D2)."
  },
  "177177": {
-  "x": -1888,
-  "y": 2628,
-  "z": -2.5,
-  "why": "36440 phase 3, donor -1930.2 2620.79 -17.2588: inlet water, bed -17.1"
+  "drop": true,
+  "why": "36440 donor map-655 phase 3 (= our dry phases 1|2): never visible in the donor (players are never on the swap map). Dropped (ACI-562 D2)."
  },
  "177178": {
-  "x": -1904,
-  "y": 2632,
-  "z": -2.5,
-  "why": "36440 phase 3, donor -1951.0 2555.79 -7.92562: inlet water, bed -16.4"
+  "drop": true,
+  "why": "36440 donor map-655 phase 3 (= our dry phases 1|2): never visible in the donor (players are never on the swap map). Dropped (ACI-562 D2)."
  },
  "177179": {
   "drop": true,
-  "why": "36440 phase 3, donor -1926.56 2576.89 -13.7679: dry land here, 8 kept"
+  "why": "36440 donor map-655 phase 3 (= our dry phases 1|2): never visible in the donor (players are never on the swap map). Dropped (ACI-562 D2)."
  },
  "177180": {
   "drop": true,
-  "why": "36440 phase 3, donor -1985.32 2556.05 -14.4156: dry land here, 8 kept"
+  "why": "36440 donor map-655 phase 3 (= our dry phases 1|2): never visible in the donor (players are never on the swap map). Dropped (ACI-562 D2)."
  },
  "177181": {
   "drop": true,
-  "why": "36440 phase 3, donor -1875.22 2608.39 -3.26061: dry land here, 8 kept"
+  "why": "36440 donor map-655 phase 3 (= our dry phases 1|2): never visible in the donor (players are never on the swap map). Dropped (ACI-562 D2)."
  },
  "177182": {
   "drop": true,
-  "why": "36440 phase 3, donor -1969.16 2540.59 -5.43378: dry land here, 8 kept"
+  "why": "36440 donor map-655 phase 3 (= our dry phases 1|2): never visible in the donor (players are never on the swap map). Dropped (ACI-562 D2)."
  },
  "177183": {
   "drop": true,
-  "why": "36440 phase 3, donor -1970.13 2615.28 -5.66091: dry land here, 8 kept"
+  "why": "36440 donor map-655 phase 3 (= our dry phases 1|2): never visible in the donor (players are never on the swap map). Dropped (ACI-562 D2)."
  },
  "177184": {
   "drop": true,
-  "why": "36440 phase 3, donor -1924.64 2556.02 -16.2308: dry land here, 8 kept"
+  "why": "36440 donor map-655 phase 3 (= our dry phases 1|2): never visible in the donor (players are never on the swap map). Dropped (ACI-562 D2)."
  },
  "177185": {
   "drop": true,
-  "why": "36440 phase 3, donor -1958.8 2515.07 -4.95794: dry land here, 8 kept"
+  "why": "36440 donor map-655 phase 3 (= our dry phases 1|2): never visible in the donor (players are never on the swap map). Dropped (ACI-562 D2)."
  },
  "177186": {
   "drop": true,
-  "why": "36440 phase 3, donor -2010.21 2585.95 -22.5128: dry land here, 8 kept"
+  "why": "36440 donor map-655 phase 3 (= our dry phases 1|2): never visible in the donor (players are never on the swap map). Dropped (ACI-562 D2)."
  },
  "177344": {
   "x": -2086,
