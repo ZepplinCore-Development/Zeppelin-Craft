@@ -148,15 +148,15 @@ INSERT INTO smart_scripts (entryorguid, source_type, id, link, event_type, event
   (12144, 0, 10, 0, 62, 0, 100, 0, 3862, 0, 0, 0, 33, 12144, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 'Lunaclaw Spirit - On Gossip Select - Credit 12144 for 91251 (I-505)');
 
 -- ---------------------------------------------------------------------------
--- Quest POIs (545 = Gilneas)
+-- Quest POIs (539 = Gilneas WorldMapArea; 545 does not exist, ACI-504)
 -- ---------------------------------------------------------------------------
 DELETE FROM quest_poi WHERE QuestID IN (@Q_SPIRIT, @Q_BODY);
 INSERT INTO quest_poi (QuestID, id, ObjectiveIndex, MapID, WorldMapAreaId, Floor, Priority, Flags, VerifiedBuild) VALUES
-  (@Q_SPIRIT, 0, -1, 0, 545, 0, 0, 1, 0),
-  (@Q_SPIRIT, 1, 0,  0, 545, 0, 0, 1, 0),
-  (@Q_BODY,   0, -1, 0, 545, 0, 0, 1, 0),
-  (@Q_BODY,   1, 0,  0, 545, 0, 0, 1, 0),
-  (@Q_BODY,   2, 1,  0, 545, 0, 0, 1, 0);
+  (@Q_SPIRIT, 0, -1, 0, 539, 0, 0, 1, 0),
+  (@Q_SPIRIT, 1, 0,  0, 539, 0, 0, 1, 0),
+  (@Q_BODY,   0, -1, 0, 539, 0, 0, 1, 0),
+  (@Q_BODY,   1, 0,  0, 539, 0, 0, 1, 0),
+  (@Q_BODY,   2, 1,  0, 539, 0, 0, 1, 0);
 DELETE FROM quest_poi_points WHERE QuestID IN (@Q_SPIRIT, @Q_BODY);
 INSERT INTO quest_poi_points (QuestID, Idx1, Idx2, X, Y, VerifiedBuild) VALUES
   (@Q_SPIRIT, 0, 0, -2468, 1552, 0),

@@ -179,14 +179,14 @@ DELETE FROM creature_questender WHERE quest IN (@Q_DARK, @Q_BIND);
 INSERT INTO creature_questender (id, quest) VALUES (@VITUS, @Q_DARK), (@VITUS, @Q_BIND);
 
 -- ---------------------------------------------------------------------------
--- Quest POIs (545 = Gilneas)
+-- Quest POIs (539 = Gilneas WorldMapArea; 545 does not exist, ACI-504)
 -- ---------------------------------------------------------------------------
 DELETE FROM quest_poi WHERE QuestID IN (@Q_DARK, @Q_BIND);
 INSERT INTO quest_poi (QuestID, id, ObjectiveIndex, MapID, WorldMapAreaId, Floor, Priority, Flags, VerifiedBuild) VALUES
-  (@Q_DARK, 0, -1, 0, 545, 0, 0, 1, 0),
-  (@Q_DARK, 1, 4,  0, 545, 0, 0, 1, 0),
-  (@Q_BIND, 0, -1, 0, 545, 0, 0, 1, 0),
-  (@Q_BIND, 1, 0,  0, 545, 0, 0, 1, 0);
+  (@Q_DARK, 0, -1, 0, 539, 0, 0, 1, 0),
+  (@Q_DARK, 1, 4,  0, 539, 0, 0, 1, 0),
+  (@Q_BIND, 0, -1, 0, 539, 0, 0, 1, 0),
+  (@Q_BIND, 1, 0,  0, 539, 0, 0, 1, 0);
 DELETE FROM quest_poi_points WHERE QuestID IN (@Q_DARK, @Q_BIND);
 INSERT INTO quest_poi_points (QuestID, Idx1, Idx2, X, Y, VerifiedBuild) VALUES
   (@Q_DARK, 0, 0, -2444, 1498, 0),
