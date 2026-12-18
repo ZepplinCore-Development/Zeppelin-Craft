@@ -193,5 +193,45 @@
   "y": 2111.52,
   "z": 53.08,
   "why": "50260 crow: donor z 0.08 under our ground, z -> navmesh floor"
+ },
+ "178423": {
+  "drop": true,
+  "why": "36813 Vilebrood Skitterer donor phase 16 (24472 rewarded, 24483 not): these 10 sit on the Stormglen village street on top of the phase-8 set of 26, so a player in phase 8|16 met 36 spiders in a level-8 village. Dropped on user decision 2026-12-18 (ACI-499); the drop keeps the guid slot."
+ },
+ "178431": {
+  "drop": true,
+  "why": "36813 Vilebrood Skitterer donor phase 16 (24472 rewarded, 24483 not): these 10 sit on the Stormglen village street on top of the phase-8 set of 26, so a player in phase 8|16 met 36 spiders in a level-8 village. Dropped on user decision 2026-12-18 (ACI-499); the drop keeps the guid slot."
+ },
+ "178432": {
+  "drop": true,
+  "why": "36813 Vilebrood Skitterer donor phase 16 (24472 rewarded, 24483 not): these 10 sit on the Stormglen village street on top of the phase-8 set of 26, so a player in phase 8|16 met 36 spiders in a level-8 village. Dropped on user decision 2026-12-18 (ACI-499); the drop keeps the guid slot."
+ },
+ "178433": {
+  "drop": true,
+  "why": "36813 Vilebrood Skitterer donor phase 16 (24472 rewarded, 24483 not): these 10 sit on the Stormglen village street on top of the phase-8 set of 26, so a player in phase 8|16 met 36 spiders in a level-8 village. Dropped on user decision 2026-12-18 (ACI-499); the drop keeps the guid slot."
+ },
+ "178434": {
+  "drop": true,
+  "why": "36813 Vilebrood Skitterer donor phase 16 (24472 rewarded, 24483 not): these 10 sit on the Stormglen village street on top of the phase-8 set of 26, so a player in phase 8|16 met 36 spiders in a level-8 village. Dropped on user decision 2026-12-18 (ACI-499); the drop keeps the guid slot."
+ },
+ "178438": {
+  "drop": true,
+  "why": "36813 Vilebrood Skitterer donor phase 16 (24472 rewarded, 24483 not): these 10 sit on the Stormglen village street on top of the phase-8 set of 26, so a player in phase 8|16 met 36 spiders in a level-8 village. Dropped on user decision 2026-12-18 (ACI-499); the drop keeps the guid slot."
+ },
+ "178440": {
+  "drop": true,
+  "why": "36813 Vilebrood Skitterer donor phase 16 (24472 rewarded, 24483 not): these 10 sit on the Stormglen village street on top of the phase-8 set of 26, so a player in phase 8|16 met 36 spiders in a level-8 village. Dropped on user decision 2026-12-18 (ACI-499); the drop keeps the guid slot."
+ },
+ "178446": {
+  "drop": true,
+  "why": "36813 Vilebrood Skitterer donor phase 16 (24472 rewarded, 24483 not): these 10 sit on the Stormglen village street on top of the phase-8 set of 26, so a player in phase 8|16 met 36 spiders in a level-8 village. Dropped on user decision 2026-12-18 (ACI-499); the drop keeps the guid slot."
+ },
+ "178447": {
+  "drop": true,
+  "why": "36813 Vilebrood Skitterer donor phase 16 (24472 rewarded, 24483 not): these 10 sit on the Stormglen village street on top of the phase-8 set of 26, so a player in phase 8|16 met 36 spiders in a level-8 village. Dropped on user decision 2026-12-18 (ACI-499); the drop keeps the guid slot."
+ },
+ "178455": {
+  "drop": true,
+  "why": "36813 Vilebrood Skitterer donor phase 16 (24472 rewarded, 24483 not): these 10 sit on the Stormglen village street on top of the phase-8 set of 26, so a player in phase 8|16 met 36 spiders in a level-8 village. Dropped on user decision 2026-12-18 (ACI-499); the drop keeps the guid slot."
  }
 }
