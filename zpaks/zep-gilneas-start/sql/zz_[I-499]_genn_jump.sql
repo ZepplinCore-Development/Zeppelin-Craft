@@ -18,6 +18,11 @@
 --     WP_START sets react state 2 (aggressive, action_param6); id 32 runs after it. The respawn
 --     after id 31 re-initializes his react state.
 --
+--   * Genn 38470 id 0: on DATA_SET 0 1, before anything else, despawn every Gilnean Militia
+--     382210 within 250 yd (target 11 CREATURE_DISTANCE: entry, maxDist in target_param2). Rows run
+--     in id order and the 26 militia summons hang off row 1's link chain, so id 0 clears the old
+--     wave before the new one comes. Without it a re-trigger while the first wave lived (300 s
+--     summons) stacked a second wave: 26 -> 50 militia (2026-12-18). Donor rows start at id 1.
 -- Retired attempts, deleted here so the DB matches:
 --   * 3855300 id 7 (Krennan's battle-skip actionlist, SET_DATA after the teleport): never runs,
 --     because Krennan's cell stops updating once the player has been teleported away.
@@ -27,8 +32,9 @@
 
 DELETE FROM `smart_scripts` WHERE (`entryorguid` = 3855300 AND `source_type` = 9 AND `id` = 7)
                                OR (`entryorguid` = 38469 AND `source_type` = 0 AND `id` IN (5, 6))
-                               OR (`entryorguid` = 38470 AND `source_type` = 0 AND `id` IN (31, 32));
+                               OR (`entryorguid` = 38470 AND `source_type` = 0 AND `id` IN (0, 31, 32));
 INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_type`, `event_phase_mask`, `event_chance`, `event_flags`, `event_param1`, `event_param2`, `event_param3`, `event_param4`, `event_param5`, `action_type`, `action_param1`, `action_param2`, `action_param3`, `action_param4`, `action_param5`, `action_param6`, `target_type`, `target_param1`, `target_param2`, `target_param3`, `target_param4`, `target_x`, `target_y`, `target_z`, `target_o`, `comment`) VALUES
+  (38470, 0, 0, 0, 38, 0, 100, 0, 0, 1, 0, 0, 0, 41, 0, 0, 0, 0, 0, 0, 11, 382210, 250, 0, 0, 0, 0, 0, 0, 'King Genn Greymane - charge starts: despawn the previous militia wave first (one wave at a time, I-499)'),
   (38470, 0, 31, 0, 58, 0, 100, 0, 1, 3847000, 0, 0, 0, 41, 20000, 30, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'King Genn Greymane - after the leap: despawn 20 s, respawn 30 s (reset the scene) (I-499)'),
   (38470, 0, 32, 0, 38, 0, 100, 0, 0, 1, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'King Genn Greymane - charge starts: passive, so the banshees cannot pull him out of the leap (I-499)');
 

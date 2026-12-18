@@ -317,8 +317,11 @@ GILNEAS = PortProfile(
     # 24902 Hunt For Sylvanas actors (Sylvanas' actionlist and 75137's conditions name them;
     # the scene that summons them is still to be built); 38779 King Genn Greymane = the
     # model of transform 86141. Without templates AC drops each reference at boot (ACI-499).
+    # 38027 Tal'doren Tracker + 38029 Tobias Mistmantle = the 24646 Take Back What's Ours
+    # distraction: the Horn of Tal'doren (71061) only sends event 23338, which donor C++ handled
+    # (no SAI summons them); zz_[I-499]_take_back_whats_ours.sql event_scripts summons them.
     extra_creatures=frozenset({35167, 35170, 35188, 35230, 35456,
-                               36292, 36405, 38507, 38533, 38537, 38779}),
+                               36292, 36405, 38027, 38029, 38507, 38533, 38537, 38779}),
     sai_summon_closure=True,
     sai_actionlist_override=True,
     poi_wma_remap={545: 539},
