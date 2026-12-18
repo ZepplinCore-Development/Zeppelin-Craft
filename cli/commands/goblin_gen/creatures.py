@@ -306,6 +306,13 @@ AI_NAME_PORTS = {
     # them when smartai.py started blanking AIName on entries it emits no rows for):
     38187: ("SmartAI", "I-320"),   # Spiny Raptor — Trading Up lure/spring
     38457: ("SmartAI", "I-336"),   # Naga Hatchling — Surrender or Else followers
+    # Irresistible Pool Pony (24864): the clickable hatchlings' block is dropped (row 1's
+    # SPELLHIT 151147 is Neltharion-only), so zz_[I-335]_pool_pony.sql owns their click row
+    # and actionlists 3841200-3841203; without this the gen blanks the AIName they need.
+    38412: ("SmartAI", "I-335"),
+    44578: ("SmartAI", "I-335"),
+    44579: ("SmartAI", "I-335"),
+    44580: ("SmartAI", "I-335"),
     # I-499, quest 14293 "Save Krennan Aranas" (Gilneas, ACF-242) - npc_king_greymanes_horse
     # (gilneas.cpp:489) re-authored as SmartAI + two hand `waypoints` paths in
     # zz_[I-499]_krennan_rescue_ride.sql; 35907 is the rescued Krennan who boards the horse.

@@ -48,12 +48,66 @@
 -- 9 CONDITION_QUEST_TAKEN 24864), so SmartAI::OnSpellClick only fires for them —
 -- it early-returns when the spellclick itself was refused.
 --
--- AUTO-owned rows -> UPDATE, one statement.
-UPDATE smart_scripts SET
-  `event_type` = 73,
-  `event_param1` = 0,
-  `comment` = 'Naga Hatchling - On Spellclick - Run Random Actionlist (I-335)'
-WHERE source_type = 0 AND id = 1 AND entryorguid IN (38412, 44578, 44579, 44580);
+-- OWNED HERE since 2026-12-19 (ACI-335 regression, found by the ACF-219 goblin run):
+-- since the I-383 gen change (2026-10-21) smartai.py ships NO rows for these four
+-- entries (row 1's SPELLHIT 151147 is dangling, so the block is dropped) and then
+-- BLANKS their AIName ("no shipped SmartAI"). The old UPDATE here edited stale DB
+-- rows the AUTO file no longer writes, and with AIName '' SmartAI never loaded, so
+-- every click cast the Loot FX and paid nothing (0/12 in every headless run since).
+-- So this file now owns the click row, the four actionlists and the AIName:
+-- creatures.AI_NAME_PORTS lists 38412/44578-44580 under I-335 so the next gen
+-- keeps 'SmartAI' too. AUTO-owned template rows -> one consolidated UPDATE.
+UPDATE creature_template SET `AIName` = 'SmartAI' WHERE entry IN (38412, 44578, 44579, 44580);
+
+DELETE FROM smart_scripts WHERE source_type = 0 AND entryorguid IN (38412, 44578, 44579, 44580);
+INSERT INTO smart_scripts
+  (`entryorguid`, `source_type`, `id`, `link`, `event_type`, `event_phase_mask`,
+   `event_chance`, `event_flags`, `event_param1`, `event_param2`, `event_param3`,
+   `event_param4`, `event_param5`, `event_param6`, `action_type`, `action_param1`,
+   `action_param2`, `action_param3`, `action_param4`, `action_param5`, `action_param6`,
+   `target_type`, `target_param1`, `target_param2`, `target_param3`, `target_param4`,
+   `target_x`, `target_y`, `target_z`, `target_o`, `comment`) VALUES
+  (38412, 0, 1, 0, 73, 0, 100, 1, 0, 0, 0, 0, 0, 0, 88, 3841200, 3841203, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Naga Hatchling - On Spellclick - Run Random Actionlist (I-335)'),
+  (44578, 0, 1, 0, 73, 0, 100, 1, 0, 0, 0, 0, 0, 0, 88, 3841200, 3841203, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Naga Hatchling - On Spellclick - Run Random Actionlist (I-335)'),
+  (44579, 0, 1, 0, 73, 0, 100, 1, 0, 0, 0, 0, 0, 0, 88, 3841200, 3841203, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Naga Hatchling - On Spellclick - Run Random Actionlist (I-335)'),
+  (44580, 0, 1, 0, 73, 0, 100, 1, 0, 0, 0, 0, 0, 0, 88, 3841200, 3841203, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Naga Hatchling - On Spellclick - Run Random Actionlist (I-335)');
+
+-- The donor's four actionlists (one per follower summon 71919/71918/83115/83116 ->
+-- 44588-44591), transcribed from the last generation that shipped them: clear the
+-- npcflag, go unselectable, proximity aura 71917, CREDIT 38413 at the clicker
+-- (ACTION_INVOKER), 3 s later the clicker cross-casts the follower summon, despawn.
+DELETE FROM smart_scripts WHERE source_type = 9 AND entryorguid IN (3841200, 3841201, 3841202, 3841203);
+INSERT INTO smart_scripts
+  (`entryorguid`, `source_type`, `id`, `link`, `event_type`, `event_phase_mask`,
+   `event_chance`, `event_flags`, `event_param1`, `event_param2`, `event_param3`,
+   `event_param4`, `event_param5`, `event_param6`, `action_type`, `action_param1`,
+   `action_param2`, `action_param3`, `action_param4`, `action_param5`, `action_param6`,
+   `target_type`, `target_param1`, `target_param2`, `target_param3`, `target_param4`,
+   `target_x`, `target_y`, `target_z`, `target_o`, `comment`) VALUES
+  (3841200, 9, 0, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 0, 81, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Naga Hatchling - Actionlist - Clear Npc Flags (I-335)'),
+  (3841200, 9, 1, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 0, 18, 768, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Naga Hatchling - Actionlist - Set Unit Flags (I-335)'),
+  (3841200, 9, 2, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 0, 11, 71917, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Naga Hatchling - Actionlist - Cast Proximity Control (I-335)'),
+  (3841200, 9, 3, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 0, 33, 38413, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 0, 'Naga Hatchling - Actionlist - Kill Credit 38413 to Clicker (I-335)'),
+  (3841200, 9, 4, 0, 0, 0, 100, 0, 3000, 3000, 0, 0, 0, 0, 86, 71919, 2, 7, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Naga Hatchling - Actionlist - Clicker Casts Follower Summon 71919 (I-335)'),
+  (3841200, 9, 5, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 0, 41, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Naga Hatchling - Actionlist - Despawn (I-335)'),
+  (3841201, 9, 0, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 0, 81, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Naga Hatchling - Actionlist - Clear Npc Flags (I-335)'),
+  (3841201, 9, 1, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 0, 18, 768, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Naga Hatchling - Actionlist - Set Unit Flags (I-335)'),
+  (3841201, 9, 2, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 0, 11, 71917, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Naga Hatchling - Actionlist - Cast Proximity Control (I-335)'),
+  (3841201, 9, 3, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 0, 33, 38413, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 0, 'Naga Hatchling - Actionlist - Kill Credit 38413 to Clicker (I-335)'),
+  (3841201, 9, 4, 0, 0, 0, 100, 0, 3000, 3000, 0, 0, 0, 0, 86, 71918, 2, 7, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Naga Hatchling - Actionlist - Clicker Casts Follower Summon 71918 (I-335)'),
+  (3841201, 9, 5, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 0, 41, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Naga Hatchling - Actionlist - Despawn (I-335)'),
+  (3841202, 9, 0, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 0, 81, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Naga Hatchling - Actionlist - Clear Npc Flags (I-335)'),
+  (3841202, 9, 1, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 0, 18, 768, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Naga Hatchling - Actionlist - Set Unit Flags (I-335)'),
+  (3841202, 9, 2, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 0, 11, 71917, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Naga Hatchling - Actionlist - Cast Proximity Control (I-335)'),
+  (3841202, 9, 3, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 0, 33, 38413, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 0, 'Naga Hatchling - Actionlist - Kill Credit 38413 to Clicker (I-335)'),
+  (3841202, 9, 4, 0, 0, 0, 100, 0, 3000, 3000, 0, 0, 0, 0, 86, 83115, 2, 7, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Naga Hatchling - Actionlist - Clicker Casts Follower Summon 83115 (I-335)'),
+  (3841202, 9, 5, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 0, 41, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Naga Hatchling - Actionlist - Despawn (I-335)'),
+  (3841203, 9, 0, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 0, 81, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Naga Hatchling - Actionlist - Clear Npc Flags (I-335)'),
+  (3841203, 9, 1, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 0, 18, 768, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Naga Hatchling - Actionlist - Set Unit Flags (I-335)'),
+  (3841203, 9, 2, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 0, 11, 71917, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Naga Hatchling - Actionlist - Cast Proximity Control (I-335)'),
+  (3841203, 9, 3, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 0, 33, 38413, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 0, 'Naga Hatchling - Actionlist - Kill Credit 38413 to Clicker (I-335)'),
+  (3841203, 9, 4, 0, 0, 0, 100, 0, 3000, 3000, 0, 0, 0, 0, 86, 83116, 2, 7, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Naga Hatchling - Actionlist - Clicker Casts Follower Summon 83116 (I-335)'),
+  (3841203, 9, 5, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 0, 41, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Naga Hatchling - Actionlist - Despawn (I-335)');
 
 -- ---------------------------------------------------------------------------
 -- 2. The lured hatchlings never went away.
