@@ -1,0 +1,5 @@
+{
+  "22129": "67279 Rebel Cannon (14218 By Blood and Ash): effect 1 TRIGGER_MISSILE 67278 does the damage, kills pay 35229 credit. Track A 2026-12-18: 38/80 in 36 s from vehicle 35317.",
+  "22158": "67350 Summon Josiah (14159 turn-in, 35369 -> 67352): effects 1/3 SUMMON 35370 Josiah + 50415 event trigger; his SAI runs the scene. Track A 2026-12-15 PASS (ACI-499 cinematic section).",
+  "22657": "69858 Koroth's Banner Swiped (24472, item 85113): the banner GO 201594 SAI (loot state 2 -> SET_DATA 1 1 on Koroth 36294) runs the scene. Track A 2026-12-18: both yells, Koroth charges the looter."
+}

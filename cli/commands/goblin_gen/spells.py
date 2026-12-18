@@ -674,6 +674,21 @@ def emit(ctx):
                    % ("note" if fix else "WARN", sid, dn, sn,
                       " -> remapped to %d in SmartAI" % fix if fix else "",
                       ", ".join(why[:3])))
+    # ACI-499: SEND_EVENT with no event_scripts row does nothing in AC (the donors ran these
+    # events in C++). WARN until a hand zz_ file adds the row or the port's
+    # send_event_reviewed fixture records why the spell works without it.
+    sev = scope.send_event_audit(ctx, port_map, effects)
+    if not sev:
+        out.append("  SEND_EVENT audit: 0 ported spells with a SEND_EVENT effect")
+    else:
+        warn = sum(1 for s in sev if s[3] == "WARN")
+        out.append("  SEND_EVENT audit: %d effect(s), %d with event_scripts, %d reviewed, %d WARN"
+                   % (len(sev), sum(1 for s in sev if s[3] == "ok"),
+                      sum(1 for s in sev if s[3] == "reviewed"), warn))
+        for sid, eff, ev, status, detail in sev:
+            if status != "ok":
+                out.append("    %s send_event spell %d effect %d -> event %d: %s"
+                           % ("WARN" if status == "WARN" else "note", sid, eff, ev, detail))
     unc = scope.uncovered(ctx)
     if unc:
         out.append("  note: %d creature ability spell(s) referenced by "

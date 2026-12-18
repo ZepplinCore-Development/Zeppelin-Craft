@@ -61,6 +61,7 @@ reference site can reach, e.g. hand-authored substitutes), unioned in by
 
 import importlib.util
 import os
+import re
 
 
 def _sibling(modname):
@@ -858,4 +859,72 @@ def uncovered(ctx):
         s = _num(r["Spell"])
         if s and s not in stock and s in have:
             out.setdefault(s, set()).add(_num(r["CreatureID"]))
+    return out
+
+
+# --- SEND_EVENT handler audit (ACI-499) ---------------------------------------------------
+# SPELL_EFFECT_SEND_EVENT (61) does nothing by itself: AC's Spell::EffectSendEvent runs
+# ZoneScript/InstanceScript::ProcessEvent (none on the port maps) and the event_scripts rows
+# for the event id. The donors handled many events in C++ (Neltharion has no event_scripts
+# table, TDB 4.3.4 few rows), so a ported spell whose only job was the event fires and nothing
+# happens (24646 horn 71061 -> 23338, 14386 whistle 68682 -> 22388). Every one must either
+# get an event_scripts row (hand zz_ file) or be reviewed as redundant in the port's
+# `send_event_reviewed` fixture ({event_id: "why the spell works without it"}).
+SPELL_EFFECT_SEND_EVENT = 61
+_EV_DELETE = re.compile(r"DELETE\s+FROM\s+`?event_scripts`?\s+WHERE\s+`?id`?\s*"
+                        r"(?:=\s*(\d+)|IN\s*\(([\d,\s]+)\))", re.I)
+
+
+def event_script_ids(ctx):
+    """Event ids with an event_scripts row: live acore_world (stock + applied) plus every
+    zpak SQL file's `DELETE FROM event_scripts WHERE id = N / IN (...)` (the idempotent
+    DELETE+INSERT pattern, so a hand file not applied yet still counts)."""
+    import glob
+    ids = {int(r["id"]) for r in ctx.world_q("SELECT DISTINCT id FROM event_scripts")}
+    root = os.path.dirname(ctx.zpak_dir)     # .../zpaks
+    for path in glob.glob(os.path.join(root, "*", "sql", "*.sql")):
+        try:
+            text = open(path, encoding="utf-8", errors="replace").read()
+        except OSError:
+            continue
+        if "event_scripts" not in text:
+            continue
+        for one, many in _EV_DELETE.findall(text):
+            ids.update(int(x) for x in ([one] if one else re.findall(r"\d+", many)))
+    return ids
+
+
+def send_event_audit(ctx, port_map, effects):
+    """[(spell_id, effect_no, event_id, status, detail)] for every SEND_EVENT effect the
+    port ships. status: 'ok' (event_scripts row), 'reviewed' (fixture reason) or 'WARN'.
+    `effects` = {spell_id: {effect_index: SpellEffect.dbc row}} (@1 Effect, @12 MiscValue)."""
+    sends = []
+    for sid in sorted(port_map):
+        for idx in sorted(port_map[sid]):
+            e = effects.get(sid, {}).get(idx)
+            if e and e[1] == SPELL_EFFECT_SEND_EVENT and e[12]:
+                sends.append((sid, idx, int(e[12])))
+    if not sends:
+        return []
+    have = event_script_ids(ctx)
+    reviewed = ({int(k): v for k, v in ctx.fixture("send_event_reviewed").items()}
+                if ctx.has_fixture("send_event_reviewed") else {})
+    spells = ",".join(str(s) for s, _i, _e in sends)
+    # SPELLHIT / SPELLHIT_TARGET rows on the spell: a hint for the reviewer (they react to
+    # the spell, not to the event), never a handler by themselves.
+    hits = {}
+    for r in ctx.world_q("SELECT entryorguid, source_type, event_type, event_param1 FROM smart_scripts "
+                         "WHERE event_type IN (8, 31) AND event_param1 IN (%s)" % spells):
+        hits.setdefault(int(r["event_param1"]), []).append(
+            "SAI %d:%d spellhit" % (int(r["source_type"]), int(r["entryorguid"])))
+    out = []
+    for sid, idx, ev in sends:
+        if ev in have:
+            out.append((sid, idx + 1, ev, "ok", "event_scripts"))
+        elif ev in reviewed:
+            out.append((sid, idx + 1, ev, "reviewed", reviewed[ev]))
+        else:
+            out.append((sid, idx + 1, ev, "WARN",
+                        "no event_scripts row; " + (", ".join(hits.get(sid, [])[:3])
+                                                    or "no SAI reacts to the spell")))
     return out

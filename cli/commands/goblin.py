@@ -724,6 +724,19 @@ class _GenCtx:
                 rows = [r for r in rows if int(list(r.values())[0]) not in later]
         return rows
 
+    def world_q(self, sql, params=None):
+        """Query the LIVE acore_world (stock rows + everything applied). Audits only
+        (handler checks): never let generated output depend on it."""
+        import mysql.connector
+        con = mysql.connector.connect(host=DB_HOST, port=DB_PORT, user=DB_ROOT_USER,
+                                      password=DB_ROOT_PASS, database="acore_world")
+        try:
+            cur = con.cursor(dictionary=True)
+            cur.execute(sql, params or ())
+            return cur.fetchall()
+        finally:
+            con.close()
+
     def stock_dbc_query(self, sql, params=None):
         """Query the pristine stock DBC (original_dbc). Use this for STOCK references
         so generation is deterministic and independent of what has been applied live.
