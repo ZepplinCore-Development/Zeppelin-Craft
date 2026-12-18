@@ -109,8 +109,8 @@ class PortProfile:
     # The donor core (TC 4.3.4 SetScript9) ALWAYS replaces a running actionlist; AC refuses the
     # call while one runs unless param3 is 1, and the donor never sets it. So a SPELLHIT/DATA_SET
     # that calls a list during another list was silently dropped (ACI-499, 24616 Losing Your
-    # Tail: Belysra's Talisman during the Dark Scout's 16 s intro list did nothing). Off for
-    # goblin until its 42-row delta is reviewed: its output must not change.
+    # Tail: Belysra's Talisman during the Dark Scout's 16 s intro list did nothing). On for
+    # both ports (goblin since 2026-12-18: 42 rows).
     sai_actionlist_override: bool = False
     # Cata WorldMapArea id -> ours, for quest_poi (I-499: Gilneas 545 -> 539).
     poi_wma_remap: dict = field(default_factory=dict)
@@ -269,6 +269,9 @@ GOBLIN = PortProfile(
     immunity_base=91100, immunity_comment="F-011 goblin boss immunities 0x%X",
     # npc_sounds (I-499) is new and not yet checked against the shipped goblin port
     exclude_domains=frozenset({"npc_sounds"}),
+    # 42 CALL_TIMED_ACTIONLIST rows get allowOverride = 1 like the donor (user decision
+    # 2026-12-18, ACI-499); re-verified by a full Kezan + Lost Isles headless run.
+    sai_actionlist_override=True,
 )
 
 GILNEAS = PortProfile(
