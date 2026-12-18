@@ -615,6 +615,156 @@ def build_adt_place(ctx, recipe_path, dry_run, force, tiles):
         click.echo('  recorded result_sha256 in the recipe')
 
 
+@build.command('adt-donor-diff')
+@click.argument('tiles', nargs=-1)
+@click.option('--donor-dir', default='Gilneas2', show_default=True, help='Donor map directory (Cata map 654 = Gilneas2)')
+@click.option('--donor-mpq', default='expansion3.MPQ', show_default=True,
+              help='MPQ in whitemane-15595/Data to extract missing donor tiles from')
+@click.option('--target-dir', default='Azeroth', show_default=True, help='Our map directory (offset 0 only)')
+@click.option('--zpak', default='patch-open-azeroth', show_default=True, help='zpak whose parsed-assets hold our tiles')
+@click.option('--map', 'map_id', default=0, show_default=True, help='Our map id (gameobject spawns over the tiles count as ours)')
+@click.option('--zone', 'zones', multiple=True, type=int, default=(4714,), show_default=True,
+              help='Keep placements over these zones (AreaTable children included)')
+@click.option('--sea-area', 'sea_areas', multiple=True, type=int, default=(214, 2365, 2397, 2398), show_default=True,
+              help='Our area ids of open sea where the donor chunk decides')
+@click.option('--tol', default=1.0, show_default=True, help='Same model within this many yd = already placed')
+@click.option('--moved', default=3.0, show_default=True, help='Same model within this many yd = nudged copy, skip')
+@click.option('--conflict', default=0.75, show_default=True, help='Other model this close to the pivot = variant, skip')
+@click.option('--ground-tol', default=1.0, show_default=True, help='Ground delta above which a placement is snapped or skipped')
+@click.option('--recipe', '-r', 'recipe_out', type=click.Path(dir_okay=False),
+              help='Write the recipe here (one adt_placements file of its own; existing applied tiles are kept)')
+@click.option('--report', 'report_out', type=click.Path(dir_okay=False), help='Write the full JSON report here')
+@click.option('--issue', default='ACI-566', show_default=True, help='Recipe _comment key')
+@click.option('--exclude', 'exclude', multiple=True, default=('COLLISIONWALL',), show_default=True,
+              help='Skip models whose path contains this (invisible collision walls)')
+@click.option('--ship-to', 'ship_to', help='Copy missing models from --library into this zpak (asset_recipes.json), then re-diff')
+@click.option('--library', 'library', default='COMMUNITY/cata-sl-retroport-2025-07/files/PATCH-9', show_default=True,
+              help='v264 retroport library under the Asset Library')
+def build_adt_donor_diff(tiles, donor_dir, donor_mpq, target_dir, zpak, map_id, zones, sea_areas, tol, moved, conflict,
+                         ground_tol, recipe_out, report_out, issue, exclude, ship_to, library):
+    """Diff a Cata donor map's tiles against ours and write the missing scenery as an adt-place recipe (ACI-566).
+
+    TILES are X_Y (e.g. 28_35); none = every tile the donor map has an _obj0 for. Donor tiles come from
+    Zeppelin-Tools/whitemane-15595/extracted/World/Maps/<donor-dir>/, extracted on demand from the donor MPQ.
+
+    \b
+    Rules (lib/adt_donor_diff.py): match = same model within --tol yd in our tile or a neighbour (OA renumbered
+    uids, so never by uid); --moved = nudged copy, skipped; --conflict = another model at the pivot (variant),
+    skipped; only over --zone chunks (or --sea-area chunks whose donor chunk is in the zone); every model,
+    WMO group and WMO doodad must resolve in client load order (enabled zpaks then STOCK) as M2 <= v264, else
+    reported as missing, never shipped; ground moved > --ground-tol: ground-standing doodads (pivot -3..+2 yd
+    of donor ground) are snapped by the delta, the rest skipped; a uid used on our map by another object
+    becomes 900000000 + donor uid; MCRF radius = M2 bounding radius * scale + 1.
+    Traps: compare against the dry base donor (Gilneas2 = 654), never the flood swaps 655/656. Regenerating
+    after the recipe was applied keeps applied tiles (their current sha == result_sha256) untouched.
+    Server collision (vmaps) only sees the new doodads after a full map re-extraction; the report lists them.
+    --ship-to copies a missing model's closure (v264 M2 + 00.skin, or v17 WMO root + groups without MOBS, plus
+    unshipped textures) from the retroport library into a zpak and records it in its asset_recipes.json.
+
+    \b
+        zep build adt-donor-diff -r zpaks/patch-open-azeroth/adt_donor_gilneas.json --report /tmp/r.json
+        zep build adt-place -r zpaks/patch-open-azeroth/adt_donor_gilneas.json
+        zep build patch-mpq -p O --build
+    """
+    import json as _json
+    import re as _re
+    from lib.adt_donor_diff import AssetCheck, DonorSource, diff_tiles, write_recipe
+    from lib.node_overlap import ClientFiles
+    from lib.env import ASSET_LIBRARY_PATH
+    from commands.mpq import MPQCLI_PATH
+    from commands.terrain import _dbc_query
+
+    craft_root = Path(__file__).resolve().parents[2]
+    tools = craft_root.parent / 'Zeppelin-Tools' / 'whitemane-15595'
+    cache = tools / 'extracted' / 'World' / 'Maps' / donor_dir
+    donor = DonorSource(cache, tools / 'Data' / donor_mpq, donor_dir, MPQCLI_PATH)
+    if not tiles:
+        from commands.mpq import run_mpqcli
+        r = run_mpqcli(['list', str(tools / 'Data' / donor_mpq)], capture_output=True)
+        pat = _re.compile(rf'\\{donor_dir}_(\d+)_(\d+)_obj0\.adt$', _re.I)
+        found = {(int(m.group(1)), int(m.group(2))) for m in map(pat.search, r.stdout.splitlines()) if m}
+        tile_list = sorted(found)
+    else:
+        tile_list = [tuple(int(v) for v in t.split('_')[-2:]) for t in tiles]
+
+    ok, out = _dbc_query('SELECT a.id FROM areatable a LEFT JOIN areatable p ON p.id = a.zone_id '
+                         f'WHERE a.id IN ({",".join(map(str, zones))}) OR a.zone_id IN ({",".join(map(str, zones))}) '
+                         f'OR p.zone_id IN ({",".join(map(str, zones))})')
+    if not ok:
+        raise click.ClickException(f'AreaTable query failed: {out}')
+    areas = {int(v) for v in out.split()[1:]}
+
+    target_root = craft_root / 'zpaks' / zpak / 'mpq' / 'parsed-assets'
+    # our gameobject spawns over the tiles: a ported GO (ship, cart) where the donor ADT has the same thing
+    from commands.sql import run_mysql_query
+    xs = [17066.666 - (ty + 1) * 533.33333 for _, ty in tile_list] + [17066.666 - ty * 533.33333 for _, ty in tile_list]
+    ys = [17066.666 - (tx + 1) * 533.33333 for tx, _ in tile_list] + [17066.666 - tx * 533.33333 for tx, _ in tile_list]
+    ok, out = run_mysql_query(f'SELECT g.guid, t.displayId, g.position_x, g.position_y, g.position_z FROM gameobject g '
+                              f'JOIN gameobject_template t ON t.entry = g.id WHERE g.map = {map_id} '
+                              f'AND g.position_x BETWEEN {min(xs) - 60:.0f} AND {max(xs) + 60:.0f} '
+                              f'AND g.position_y BETWEEN {min(ys) - 60:.0f} AND {max(ys) + 60:.0f}')
+    gos = [ln.split('\t') for ln in (out or '').splitlines()[1:]] if ok else []
+    spawned = []
+    if gos:
+        ok2, out2 = _dbc_query('SELECT id, model_name FROM gameobjectdisplayinfo WHERE id IN (%s)'
+                               % ','.join(sorted({g[1] for g in gos})))
+        names = dict(ln.split('\t', 1) for ln in out2.splitlines()[1:]) if ok2 else {}
+        from lib.adt_donor_diff import norm_model
+        for guid, disp, x, y, z in gos:
+            if names.get(disp):
+                spawned.append({'key': norm_model(names[disp].replace('\\\\', '\\')), 'world': (float(x), float(y), float(z)),
+                                'uid': -int(guid)})
+    click.echo(f'{len(spawned)} gameobject spawns over the tiles count as ours')
+    assets = AssetCheck(ClientFiles(ASSET_LIBRARY_PATH / 'STOCK' / 'files'))
+    def run():
+        return diff_tiles(tile_list, donor=donor, target_root=target_root, target_dir=target_dir, areas=areas,
+                          sea_areas=set(sea_areas), assets=assets, tol=tol, moved=moved, conflict=conflict,
+                          ground_tol=ground_tol, exclude=exclude, spawned=spawned)
+    res = run()
+    if ship_to and res['report']['missing_assets']:
+        from lib.adt_donor_diff import ship_library
+        sh = ship_library([m['model'] for m in res['report']['missing_assets']], ASSET_LIBRARY_PATH / library,
+                          assets.f, craft_root / 'zpaks' / ship_to, issue, craft_root)
+        click.echo(f'shipped {len(sh["shipped"])} files into {ship_to} (pack with patch-mpq --build):')
+        for f in sh['shipped']:
+            click.echo(f'  + {f}')
+        for k, why in sh['refused'].items():
+            click.echo(f'  REFUSED {k}: {why}')
+        assets = AssetCheck(ClientFiles(ASSET_LIBRARY_PATH / 'STOCK' / 'files'))
+        res = run()
+    rep = res['report']
+    tot = {}
+    for rel, c in sorted(rep['tiles'].items()):
+        if any(k.startswith(('add_', 'skip_')) for k in c) or 'note' in c:
+            click.echo(f'  {rel.rsplit("/", 1)[-1]}: ' + ', '.join(f'{k} {v}' for k, v in sorted(c.items())))
+        for k, v in c.items():
+            if k != 'note':
+                tot[k] = tot.get(k, 0) + v
+    click.echo('TOTAL: ' + ', '.join(f'{k} {v}' for k, v in sorted(tot.items())))
+    click.echo(f'with collision (need a server vmap re-extract): {len(rep["collision"])}')
+    for m in rep['missing_assets'][:40]:
+        click.echo(f'  MISSING {m["model"]} ({m["why"]}) x{m["placements"]}')
+
+    if recipe_out:
+        path = Path(recipe_out)
+        entries = res['entries']
+        if path.exists():
+            old = _json.loads(path.read_text()).get('placements', {})
+            for rel, e in old.items():
+                cur = (target_root / rel)
+                import hashlib
+                if cur.exists() and hashlib.sha256(cur.read_bytes()).hexdigest() == e.get('result_sha256'):
+                    entries[rel] = e          # already applied: our tile now matches, keep the entry as is
+        write_recipe(path, zpak, issue,
+                     f'{issue}: Cata scenery our {target_dir} tiles lack, diffed from {donor_dir} '
+                     f'({donor_mpq}) by `zep build adt-donor-diff` (rules in its --help). Client-only until a '
+                     f'server vmap re-extraction.', entries)
+        click.echo(f'recipe: {path} ({len(entries)} tiles)')
+    if report_out:
+        Path(report_out).write_text(_json.dumps(rep, indent=1))
+        click.echo(f'report: {report_out}')
+
+
 @build.command('patch-register')
 @click.option('--show', '-s', is_flag=True, help='Show current patch versions')
 @click.option('--update', '-u', is_flag=True,

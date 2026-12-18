@@ -39,5 +39,239 @@
    "sha256": "538a02d03d0a85aacbd7904c51f378aec04a611a343da7e17fff5523dd166a1e"
   },
   "edits": []
+ },
+ "WORLD/EXPANSION03/DOODADS/WORGEN/ITEMS/WORGEN_DEBRIS_01_FIRE.M2": {
+  "note": "ACI-566 - placed by adt-donor-diff, shipped in no patch.",
+  "base": {
+   "kind": "library",
+   "source": "Zeppelin-Tools/Asset Library/COMMUNITY/cata-sl-retroport-2025-07/files/PATCH-9/WORLD/EXPANSION03/DOODADS/WORGEN/ITEMS/worgen_debris_01_fire.m2",
+   "sha256": "dc84d384c18a9eb28699e01d7a6636dc28fd8a312091f5b2ce49a25d2d3898b6"
+  },
+  "edits": []
+ },
+ "WORLD/EXPANSION03/DOODADS/WORGEN/ITEMS/WORGEN_DEBRIS_01_FIRE00.skin": {
+  "note": "ACI-566 - placed by adt-donor-diff, shipped in no patch.",
+  "base": {
+   "kind": "library",
+   "source": "Zeppelin-Tools/Asset Library/COMMUNITY/cata-sl-retroport-2025-07/files/PATCH-9/WORLD/EXPANSION03/DOODADS/WORGEN/ITEMS/worgen_debris_01_fire00.skin",
+   "sha256": "ad4ba023180c69fcdf9df586a3244c28efbc0fa2b555bd101e6f1773c7ae1a9c"
+  },
+  "edits": []
+ },
+ "world/expansion03/doodads/worgen/items/smoke_puffy_mask_blendadd.blp": {
+  "note": "ACI-566 - placed by adt-donor-diff, shipped in no patch.",
+  "base": {
+   "kind": "library",
+   "source": "Zeppelin-Tools/Asset Library/COMMUNITY/cata-sl-retroport-2025-07/files/PATCH-9/WORLD/EXPANSION03/DOODADS/WORGEN/ITEMS/smoke_puffy_mask_blendadd.blp",
+   "sha256": "f86ca357e085a8f503b6b713e1c973db9243a00e47502ba9732c7a490e71f6d0"
+  },
+  "edits": []
+ },
+ "world/expansion03/doodads/worgen/items/fire_sparse_pieces.blp": {
+  "note": "ACI-566 - placed by adt-donor-diff, shipped in no patch.",
+  "base": {
+   "kind": "library",
+   "source": "Zeppelin-Tools/Asset Library/COMMUNITY/cata-sl-retroport-2025-07/files/PATCH-9/WORLD/EXPANSION03/DOODADS/WORGEN/ITEMS/fire_sparse_pieces.blp",
+   "sha256": "e5fdbf834276aeb65b51e4c9d009f26ff60b7a289fa685e463b8591de7efd89b"
+  },
+  "edits": []
+ },
+ "world/expansion03/doodads/worgen/items/ember_offset_streak.blp": {
+  "note": "ACI-566 - placed by adt-donor-diff, shipped in no patch.",
+  "base": {
+   "kind": "library",
+   "source": "Zeppelin-Tools/Asset Library/COMMUNITY/cata-sl-retroport-2025-07/files/PATCH-9/WORLD/EXPANSION03/DOODADS/WORGEN/ITEMS/ember_offset_streak.blp",
+   "sha256": "495ca1dce4020a6ac1cc5e82af145baa2142fd57f78e4fcff7a0d1302f953a01"
+  },
+  "edits": []
+ },
+ "world/expansion03/doodads/worgen/items/white8x8.blp": {
+  "note": "ACI-566 - placed by adt-donor-diff, shipped in no patch.",
+  "base": {
+   "kind": "library",
+   "source": "Zeppelin-Tools/Asset Library/COMMUNITY/cata-sl-retroport-2025-07/files/PATCH-9/WORLD/EXPANSION03/DOODADS/WORGEN/ITEMS/white8x8.blp",
+   "sha256": "67e2ae55d5c797768776b097c986f4122c177db6cb44571fe6c9f1c4dcf44199"
+  },
+  "edits": []
+ },
+ "world/expansion03/doodads/worgen/items/smoke_puffy_mask.blp": {
+  "note": "ACI-566 - placed by adt-donor-diff, shipped in no patch.",
+  "base": {
+   "kind": "library",
+   "source": "Zeppelin-Tools/Asset Library/COMMUNITY/cata-sl-retroport-2025-07/files/PATCH-9/WORLD/EXPANSION03/DOODADS/WORGEN/ITEMS/smoke_puffy_mask.blp",
+   "sha256": "3b11cadfa3cec4a666eb675158d651b7dd97ad3648dd4f121a4b61c164beab52"
+  },
+  "edits": []
+ },
+ "world/expansion03/doodads/worgen/items/cloud_puffy_mod.blp": {
+  "note": "ACI-566 - placed by adt-donor-diff, shipped in no patch.",
+  "base": {
+   "kind": "library",
+   "source": "Zeppelin-Tools/Asset Library/COMMUNITY/cata-sl-retroport-2025-07/files/PATCH-9/WORLD/EXPANSION03/DOODADS/WORGEN/ITEMS/cloud_puffy_mod.blp",
+   "sha256": "ab42d4238ee9af4c8352ede22dc4891c90b98dd6627fc036b6d38ec966dea704"
+  },
+  "edits": []
+ },
+ "world/expansion03/doodads/worgen/items/toonsmoke16.blp": {
+  "note": "ACI-566 - placed by adt-donor-diff, shipped in no patch.",
+  "base": {
+   "kind": "library",
+   "source": "Zeppelin-Tools/Asset Library/COMMUNITY/cata-sl-retroport-2025-07/files/PATCH-9/WORLD/EXPANSION03/DOODADS/WORGEN/ITEMS/toonsmoke16.blp",
+   "sha256": "6116de3f1b1dfc28e2e7d15a62ca32419c3e98aaff1f383da6d963f544fcfc9d"
+  },
+  "edits": []
+ },
+ "world/expansion03/doodads/worgen/items/fire1.blp": {
+  "note": "ACI-566 - placed by adt-donor-diff, shipped in no patch.",
+  "base": {
+   "kind": "library",
+   "source": "Zeppelin-Tools/Asset Library/COMMUNITY/cata-sl-retroport-2025-07/files/PATCH-9/WORLD/EXPANSION03/DOODADS/WORGEN/ITEMS/fire1.blp",
+   "sha256": "f3b3474593bf050c31cbf76d20acc45e1d8997d3977ceae4d73fa08b60418c74"
+  },
+  "edits": []
+ },
+ "world/expansion03/doodads/worgen/items/fire10020.blp": {
+  "note": "ACI-566 - placed by adt-donor-diff, shipped in no patch.",
+  "base": {
+   "kind": "library",
+   "source": "Zeppelin-Tools/Asset Library/COMMUNITY/cata-sl-retroport-2025-07/files/PATCH-9/WORLD/EXPANSION03/DOODADS/WORGEN/ITEMS/fire10020.blp",
+   "sha256": "026d63673233a7f15ef1db34fe9fbcdd5d50147ee999434e1bad705d0356c0e1"
+  },
+  "edits": []
+ },
+ "WORLD/EXPANSION03/DOODADS/WORGEN/ITEMS/WORGEN_DEBRIS_02_FIRE.M2": {
+  "note": "ACI-566 - placed by adt-donor-diff, shipped in no patch.",
+  "base": {
+   "kind": "library",
+   "source": "Zeppelin-Tools/Asset Library/COMMUNITY/cata-sl-retroport-2025-07/files/PATCH-9/WORLD/EXPANSION03/DOODADS/WORGEN/ITEMS/worgen_debris_02_fire.m2",
+   "sha256": "c941989d9186d66fc12b6078658f3252aea4cb86ec0161ee45edb63b93c95597"
+  },
+  "edits": []
+ },
+ "WORLD/EXPANSION03/DOODADS/WORGEN/ITEMS/WORGEN_DEBRIS_02_FIRE00.skin": {
+  "note": "ACI-566 - placed by adt-donor-diff, shipped in no patch.",
+  "base": {
+   "kind": "library",
+   "source": "Zeppelin-Tools/Asset Library/COMMUNITY/cata-sl-retroport-2025-07/files/PATCH-9/WORLD/EXPANSION03/DOODADS/WORGEN/ITEMS/worgen_debris_02_fire00.skin",
+   "sha256": "b7ee022c69c3039a3953cade47e777610c0e3a758ae9dd558a0effc4c7066619"
+  },
+  "edits": []
+ },
+ "world/expansion03/doodads/worgen/items/lavalump2.blp": {
+  "note": "ACI-566 - placed by adt-donor-diff, shipped in no patch.",
+  "base": {
+   "kind": "library",
+   "source": "Zeppelin-Tools/Asset Library/COMMUNITY/cata-sl-retroport-2025-07/files/PATCH-9/WORLD/EXPANSION03/DOODADS/WORGEN/ITEMS/lavalump2.blp",
+   "sha256": "faf2b9df5627c597a54e18a43b79663bf4c0613045d50a301c50432a175da230"
+  },
+  "edits": []
+ },
+ "WORLD/EXPANSION03/DOODADS/WORGEN/WINDOWS/WORGEN_WINDOWANIMATED_04.M2": {
+  "note": "ACI-566 - placed by adt-donor-diff, shipped in no patch.",
+  "base": {
+   "kind": "library",
+   "source": "Zeppelin-Tools/Asset Library/COMMUNITY/cata-sl-retroport-2025-07/files/PATCH-9/WORLD/EXPANSION03/DOODADS/WORGEN/windows/worgen_windowanimated_04.m2",
+   "sha256": "2ddad7b295b3f04e66f6aa1e9b9ae98052159de7e5f4870fe604156aaa33ac96"
+  },
+  "edits": []
+ },
+ "WORLD/EXPANSION03/DOODADS/WORGEN/WINDOWS/WORGEN_WINDOWANIMATED_0400.skin": {
+  "note": "ACI-566 - placed by adt-donor-diff, shipped in no patch.",
+  "base": {
+   "kind": "library",
+   "source": "Zeppelin-Tools/Asset Library/COMMUNITY/cata-sl-retroport-2025-07/files/PATCH-9/WORLD/EXPANSION03/DOODADS/WORGEN/windows/worgen_windowanimated_0400.skin",
+   "sha256": "7f92cb5dc3ec098480ee0ad197d0f2283b92869bc8c9f5a5c4d334f6bf5dc91f"
+  },
+  "edits": []
+ },
+ "world/expansion03/doodads/worgen/windows/worgen_windows_02.blp": {
+  "note": "ACI-566 - placed by adt-donor-diff, shipped in no patch.",
+  "base": {
+   "kind": "library",
+   "source": "Zeppelin-Tools/Asset Library/COMMUNITY/cata-sl-retroport-2025-07/files/PATCH-9/WORLD/EXPANSION03/DOODADS/WORGEN/windows/worgen_windows_02.blp",
+   "sha256": "f66d8681e9a9f7cb396bf7b9990dad44b6ae5d2be0df33d34ddf18190c68c977"
+  },
+  "edits": []
+ },
+ "world/expansion03/doodads/worgen/windows/worgen_glass_ref_02.blp": {
+  "note": "ACI-566 - placed by adt-donor-diff, shipped in no patch.",
+  "base": {
+   "kind": "library",
+   "source": "Zeppelin-Tools/Asset Library/COMMUNITY/cata-sl-retroport-2025-07/files/PATCH-9/WORLD/EXPANSION03/DOODADS/WORGEN/windows/worgen_glass_ref_02.blp",
+   "sha256": "3c7873386f6e197f6cc8dca3e1294b1ef00da1f012c6a6b7559ced824e8b9656"
+  },
+  "edits": []
+ },
+ "WORLD/EXPANSION03/DOODADS/WORGEN/WINDOWS/WORGEN_WINDOWANIMATED_06.M2": {
+  "note": "ACI-566 - placed by adt-donor-diff, shipped in no patch.",
+  "base": {
+   "kind": "library",
+   "source": "Zeppelin-Tools/Asset Library/COMMUNITY/cata-sl-retroport-2025-07/files/PATCH-9/WORLD/EXPANSION03/DOODADS/WORGEN/windows/worgen_windowanimated_06.m2",
+   "sha256": "8aa69b3f9b632d807b28aaedb72271c2f1d1a80784b9df9ea9716435e825b3b9"
+  },
+  "edits": []
+ },
+ "WORLD/EXPANSION03/DOODADS/WORGEN/WINDOWS/WORGEN_WINDOWANIMATED_0600.skin": {
+  "note": "ACI-566 - placed by adt-donor-diff, shipped in no patch.",
+  "base": {
+   "kind": "library",
+   "source": "Zeppelin-Tools/Asset Library/COMMUNITY/cata-sl-retroport-2025-07/files/PATCH-9/WORLD/EXPANSION03/DOODADS/WORGEN/windows/worgen_windowanimated_0600.skin",
+   "sha256": "159da6269061b2e333261210ae9edcb2ec6bb521deaf40f8c79cf693064d9e55"
+  },
+  "edits": []
+ },
+ "WORLD/WMO/AZEROTH/BUILDINGS/GILNEAS/GILNEAS_COURT_WALLS.WMO": {
+  "note": "ACI-566 - placed by adt-donor-diff, shipped in no patch.",
+  "base": {
+   "kind": "library",
+   "source": "Zeppelin-Tools/Asset Library/COMMUNITY/cata-sl-retroport-2025-07/files/PATCH-9/WORLD/WMO/AZEROTH/BUILDINGS/gilneas/gilneas_court_walls.wmo",
+   "sha256": "f7799d332310d6b214ce0e00d2fa9e8ed0410d8035543febb945954ecc77f8f0"
+  },
+  "edits": []
+ },
+ "WORLD/WMO/AZEROTH/BUILDINGS/GILNEAS/GILNEAS_COURT_WALLS_000.wmo": {
+  "note": "ACI-566 - placed by adt-donor-diff, shipped in no patch.",
+  "base": {
+   "kind": "library",
+   "source": "Zeppelin-Tools/Asset Library/COMMUNITY/cata-sl-retroport-2025-07/files/PATCH-9/WORLD/WMO/AZEROTH/BUILDINGS/gilneas/gilneas_court_walls_000.wmo",
+   "sha256": "e304462841f628a51e43b455f47e8c39705f71ec726e047b669d977df675820e"
+  },
+  "edits": []
+ },
+ "WORLD/WMO/AZEROTH/BUILDINGS/GILNEAS/GILNEAS_GRAVEYARD_WALLS.WMO": {
+  "note": "ACI-566 - placed by adt-donor-diff, shipped in no patch.",
+  "base": {
+   "kind": "library",
+   "source": "Zeppelin-Tools/Asset Library/COMMUNITY/cata-sl-retroport-2025-07/files/PATCH-9/WORLD/WMO/AZEROTH/BUILDINGS/gilneas/gilneas_graveyard_walls.wmo",
+   "sha256": "4336a431c03307fd3a52c5090e9f7bed5fac00cfea9d22cf2f4cf079da0b49dd"
+  },
+  "edits": []
+ },
+ "WORLD/WMO/AZEROTH/BUILDINGS/GILNEAS/GILNEAS_GRAVEYARD_WALLS_000.wmo": {
+  "note": "ACI-566 - placed by adt-donor-diff, shipped in no patch.",
+  "base": {
+   "kind": "library",
+   "source": "Zeppelin-Tools/Asset Library/COMMUNITY/cata-sl-retroport-2025-07/files/PATCH-9/WORLD/WMO/AZEROTH/BUILDINGS/gilneas/gilneas_graveyard_walls_000.wmo",
+   "sha256": "d17127443e3b742659d8d4d845ffde57f05745a72709d3f73b73356f84456635"
+  },
+  "edits": []
+ },
+ "WORLD/WMO/AZEROTH/BUILDINGS/GILNEAS/WORGEN_FOOTBRIDGEBRIDGE_05.WMO": {
+  "note": "ACI-566 - placed by adt-donor-diff, shipped in no patch.",
+  "base": {
+   "kind": "library",
+   "source": "Zeppelin-Tools/Asset Library/COMMUNITY/cata-sl-retroport-2025-07/files/PATCH-9/WORLD/WMO/AZEROTH/BUILDINGS/gilneas/worgen_footbridgebridge_05.wmo",
+   "sha256": "45d5328d43b61a6e0e7e51ec6c8914cc2418496da283cb699336f4e3bd28ee58"
+  },
+  "edits": []
+ },
+ "WORLD/WMO/AZEROTH/BUILDINGS/GILNEAS/WORGEN_FOOTBRIDGEBRIDGE_05_000.wmo": {
+  "note": "ACI-566 - placed by adt-donor-diff, shipped in no patch.",
+  "base": {
+   "kind": "library",
+   "source": "Zeppelin-Tools/Asset Library/COMMUNITY/cata-sl-retroport-2025-07/files/PATCH-9/WORLD/WMO/AZEROTH/BUILDINGS/gilneas/worgen_footbridgebridge_05_000.wmo",
+   "sha256": "1a409bf8bfdc8b3365f373efc9baf9282f7996882c2beeab41349b34e4385e6a"
+  },
+  "edits": []
  }
 }
