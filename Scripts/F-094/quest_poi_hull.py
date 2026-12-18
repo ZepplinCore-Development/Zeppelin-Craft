@@ -7,7 +7,7 @@ guidance note).
 
 Usage (from Zeppelin-Craft):
   python3 Scripts/F-094/quest_poi_hull.py 3782,3784 [--map 1] [--eps 250]
-          [--pad 40] [--min 3] [--box x0 x1 y0 y1]
+          [--pad 40] [--min 3] [--box x0 x1 y0 y1] [--phase 8]
 """
 import argparse
 import math
@@ -93,10 +93,12 @@ def main():
     ap.add_argument("--pad", type=float, default=40)
     ap.add_argument("--min", type=int, default=3, help="drop clusters smaller than this")
     ap.add_argument("--max-points", type=int, default=12)
+    ap.add_argument("--phase", type=int, default=1,
+                    help="phaseMask bits the spawns must share (Gilneas quest areas are phase 8)")
     ap.add_argument("--box", type=float, nargs=4, metavar=("X0", "X1", "Y0", "Y1"))
     a = ap.parse_args()
 
-    where = f"map = {a.map} AND id IN ({a.entries}) AND phaseMask & 1"
+    where = f"map = {a.map} AND id IN ({a.entries}) AND phaseMask & {a.phase}"
     if a.box:
         where += f" AND position_x BETWEEN {a.box[0]} AND {a.box[1]} AND position_y BETWEEN {a.box[2]} AND {a.box[3]}"
     rows = query(f"SELECT position_x, position_y FROM creature WHERE {where}")

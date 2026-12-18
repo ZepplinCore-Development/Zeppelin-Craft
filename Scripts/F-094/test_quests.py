@@ -8,6 +8,7 @@ quest (StartItem) is complete on accept. A quest whose giver or ender is not wit
 where the character stands is left for a later run from another hub.
 
   python3 Scripts/F-094/test_quests.py 91235 91236 91233 91234 [--reach 900] [--minutes 90]
+  python3 Scripts/F-094/test_quests.py 91262 --map 0 --phase 8      (Gilneas, ACI-571)
 
 Prints a PASS/FAIL line per step plus each quest_reward event (XP, money) and ends with a
 RESULT line. Run from Zeppelin-Craft.
@@ -65,9 +66,10 @@ def log(ok, name, detail=""):
 
 
 class Tester:
-    def __init__(self, quests, reach):
+    def __init__(self, quests, reach, map_id=1, phase=1):
         self.order = quests
         self.reach = reach
+        self.map_id, self.phase = map_id, phase
         ids = ",".join(map(str, quests))
         self.q = {int(r["ID"]): r for r in sql(
             "SELECT q.*, a.PrevQuestID FROM quest_template q JOIN quest_template_addon a ON a.ID=q.ID "
@@ -81,7 +83,7 @@ class Tester:
         self.ender = {int(r["quest"]): int(r["id"]) for r in sql(f"SELECT * FROM creature_questender WHERE quest IN ({ids})")}
         npcs = ",".join(map(str, set(self.giver.values()) | set(self.ender.values())))
         self.npc_pos = {}
-        for r in sql(f"SELECT id, position_x x, position_y y, position_z z FROM creature WHERE map=1 AND id IN ({npcs}) AND phaseMask & 1"):
+        for r in sql(f"SELECT id, position_x x, position_y y, position_z z FROM creature WHERE map={self.map_id} AND id IN ({npcs}) AND phaseMask & {self.phase}"):
             self.npc_pos.setdefault(int(r["id"]), (float(r["x"]), float(r["y"]), float(r["z"])))
         self.guid = int(call("interact.self")["guid"]) & 0xFFFFFFFF
         known = set(call("interact.spells").get("spells", []))
@@ -178,7 +180,7 @@ class Tester:
     def hunt(self, entries, done, label, minutes=25):
         """Kill/loot `entries` until done() is true, walking between their spawn points."""
         spawns = [(float(r["x"]), float(r["y"]), float(r["z"])) for r in sql(
-            f"SELECT position_x x, position_y y, position_z z FROM creature WHERE map=1 AND phaseMask & 1 "
+            f"SELECT position_x x, position_y y, position_z z FROM creature WHERE map={self.map_id} AND phaseMask & {self.phase} "
             f"AND id IN ({','.join(map(str, entries))})")]
         visited, kills, t0 = [], 0, time.time()
         skip = set()   # guids the bot cannot hurt (melee can't reach the spot: I-500 Stormer 21003)
@@ -303,10 +305,12 @@ class Tester:
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("quests", type=int, nargs="+")
+    ap.add_argument("--map", type=int, default=1, help="map of the quest NPCs and targets (Gilneas, Quel'Thalas: 0)")
+    ap.add_argument("--phase", type=int, default=1, help="phaseMask bit the spawns must share (Gilneas Stormglen/Blackwald: 8)")
     ap.add_argument("--reach", type=float, default=900, help="yd: givers/enders farther than this are left for later")
     ap.add_argument("--minutes", type=float, default=90)
     a = ap.parse_args()
-    return Tester(a.quests, a.reach).run(a.minutes)
+    return Tester(a.quests, a.reach, a.map, a.phase).run(a.minutes)
 
 
 if __name__ == "__main__":
