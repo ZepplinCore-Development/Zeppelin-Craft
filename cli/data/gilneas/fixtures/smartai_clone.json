@@ -1,0 +1,12 @@
+{
+ "_comment": "smartai.py: copy a source entry's finished SmartAI rows onto sibling entries the donor left unscripted (per-phase copies of one NPC). A target with its own rows is refused.",
+ "rows": [
+  {
+   "source_type": 0,
+   "from": 44468,
+   "to": [35870, 36632, 38795],
+   "issue": "ACI-499",
+   "why": "Sister Almyra, Priest Trainer: one entry per phase/town - 35870 Gilneas City (phase 2), 36632 Duskhaven (phase 7), 38795 Stormglen (phase 8) + Greymane Court (phase 1032), 44468 Tal'doren (phase 8). Only 44468 has the donor Power Word: Fortitude (74973) buff row, so the buff stopped everywhere else."
+  }
+ ]
+}

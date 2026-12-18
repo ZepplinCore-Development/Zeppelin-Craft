@@ -782,6 +782,38 @@ def emit(ctx):
                 r["event_param5"] = 1
                 los_player_only.append((st, e, _num(r["id"])))
 
+    # ACI-499: the donor scripts only ONE of an NPC's per-phase copies. Sister Almyra
+    # (Gilneas priest trainer) exists as 35870 / 36632 / 38795 / 44468 - one entry per
+    # phase/town - and only 44468 (Tal'doren) carries the Power Word: Fortitude buff
+    # row, so the buff stopped in Gilneas City, Duskhaven, Stormglen and Greymane
+    # Court. smartai_clone copies the finished (repaired) rows of a source entry onto
+    # sibling entries. A target that already ships its own rows is refused (WARN):
+    # merging two blocks' ids/links is not something to do silently.
+    try:
+        clone_rules = ctx.fixture("smartai_clone").get("rows", [])
+    except FileNotFoundError:
+        clone_rules = []
+    cloned, clone_warns = [], []
+    for rule in clone_rules:
+        st, src = int(rule.get("source_type", 0)), int(rule["from"])
+        if (st, src) not in rows_by_key:
+            clone_warns.append("    WARN smartai_clone: source %d %d ships no rows - "
+                                  "nothing cloned" % (st, src))
+            continue
+        for dst in rule["to"]:
+            dst = int(dst)
+            if (st, dst) in rows_by_key:
+                clone_warns.append("    WARN smartai_clone: %d %d already ships its own "
+                                      "rows - clone from %d refused" % (st, dst, src))
+                continue
+            rows_by_key[(st, dst)] = [
+                dict(r, entryorguid=dst,
+                     comment="%s (cloned from %d, %s)"
+                             % (str(r.get("comment") or "").strip(), src,
+                                rule.get("issue", "ACI-499")))
+                for r in rows_by_key[(st, src)]]
+            cloned.append((st, src, dst))
+
     cre = sorted(set(e for (st, e) in rows_by_key if st == 0))
     go = sorted(set(e for (st, e) in rows_by_key if st == 1))
 
@@ -872,6 +904,10 @@ def emit(ctx):
     #     gossip option became a no-op. Since ACI-499 these are resolved (promoted,
     #     dropped as dead, or un-reversed) after the relink step and reported there.
     drop_lines = []
+    for (st, src, dst) in cloned:
+        drop_lines.append("  smartai_clone (ACI-499): %s %d <- rows of %d"
+                          % ({0: "creature", 1: "GO"}.get(st, st), dst, src))
+    drop_lines.extend(clone_warns)
     if remapped:
         drop_lines.append("  opcode remap (source -> AC): "
                           + ", ".join("%d->%d x%d" % (a, ACTION_REMAP[a], n)
