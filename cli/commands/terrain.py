@@ -1776,6 +1776,45 @@ def terrain_swap_deck_check(zone, stage):
         raise SystemExit(1)
 
 
+@terrain.command('swap-worldmap')
+@click.argument('zones', type=int, nargs=-1)
+@click.option('--check', is_flag=True, help='Only report whether the art and ZepTerrainMapData.lua are current')
+def terrain_swap_worldmap(zones, check):
+    """World-map art that follows the terrain swap (ACI-565, ACF-223L).
+
+    Per zone in cli/data/terrain_swaps.json with a "worldmap" entry (default: all): compares each
+    swap dir's Cata 4.3.4 WorldMapArea art (whitemane-15595 extract) with the base art the client
+    draws today (stock < PATCH letters), ships only the pieces that differ as
+    Interface/WorldMap/<Dir>/<Dir>_<piece>.blp into the zone's art zpak, deletes stale ones, and
+    regenerates zep-terrain ZepTerrainRecv/ZepTerrainMapData.lua (the piece list the
+    ZepTerrainRecv SetTexture hook rewrites while WarcraftXL_GetTerrainPhase() returns <Dir>).
+
+    Pieces = detail tiles <base>1..12 + every worldmapoverlay 256-px piece of our base row. Refuses a
+    variant whose Cata bounds differ from the Cata base row (the arrow/coords would be wrong: only the
+    art swaps, never the projection). Cata names can run opposite to ours (Lost Isles terrain1 =
+    Town-In-A-Box = LostIslesPhase2); prove a new mapping by composing the art fully explored.
+
+    Then: Gilneas art (zep-gilneas-terrain, parsed-assets) -> `zep build patch-mpq -p T --build`;
+    Lost Isles art (zep-goblin-start, source-assets) -> next PATCH-Z build; the Lua ->
+    `zep build patch-mpq -p A --parse-build`.
+
+    Example: zep world terrain swap-worldmap            (all zones)
+             zep world terrain swap-worldmap 4714 --check
+    """
+    from lib.terrain_swap_worldmap import build, write_lua, zones_with_worldmap
+    stale = 0
+    for z in zones or zones_with_worldmap():
+        click.echo(f"zone {z}:")
+        stale += build(z, check=check, log=click.echo)
+    lua_ok = write_lua(check=check)
+    if check:
+        click.echo(f"{stale} art file(s) stale; ZepTerrainMapData.lua " + ("current" if lua_ok else "STALE"))
+        if stale or not lua_ok:
+            raise SystemExit(1)
+    else:
+        click.echo("wrote ZepTerrainMapData.lua")
+
+
 @terrain.command('swap-driver')
 @click.option('--check', is_flag=True, help='Only report whether ZepTerrain.lua is current')
 def terrain_swap_driver(check):

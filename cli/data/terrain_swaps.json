@@ -6,7 +6,8 @@
     "also_copy: donor map dirs re-tiled and shipped beside the swaps without uid reconciliation (Lost Isles base 648).",
     "tile_shift: ADT index offset donor -> our base map (x, y). world_shift: the MCNK.position (px, py) shift; placement_shift: MDDF/MODF (pos.x, pos.z) shift. Floats kept literal so the Lost Isles output stays byte-identical.",
     "navmesh_x / navmesh_y: inclusive ADT X / Y range of the swap navmesh (swapped tiles + base tiles around them so a path can leave the swap).",
-    "server_swaps: SERVER-ONLY swap maps {id: {label, gameobjects}} (ACI-558). A navmesh variant of the base map over the zone's navmesh window: base .map tiles + base vmaps + the listed gameobject spawns (guids, read live: position, orientation, size, display -> GameObjectModels.dtree model) baked into the staged vmtree/vmtiles, so mmaps_generator walks their decks. No Map.dbc row, no client tiles, no live data/maps files (server heights stay base; GO collision stays the dynamic tree). phase_definitions points a phase at the id (goblin_gen profile terrain_swap_overrides); ZepTerrain.lua keeps the client on base terrain for it. Pick an id absent from Map.dbc and from data/maps / data/mmaps, 3 digits (phase.py and mmaps_generator parse 3-digit prefixes)."
+    "server_swaps: SERVER-ONLY swap maps {id: {label, gameobjects}} (ACI-558). A navmesh variant of the base map over the zone's navmesh window: base .map tiles + base vmaps + the listed gameobject spawns (guids, read live: position, orientation, size, display -> GameObjectModels.dtree model) baked into the staged vmtree/vmtiles, so mmaps_generator walks their decks. No Map.dbc row, no client tiles, no live data/maps files (server heights stay base; GO collision stays the dynamic tree). phase_definitions points a phase at the id (goblin_gen profile terrain_swap_overrides); ZepTerrain.lua keeps the client on base terrain for it. Pick an id absent from Map.dbc and from data/maps / data/mmaps, 3 digits (phase.py and mmaps_generator parse 3-digit prefixes).",
+    "worldmap (ACI-565): world-map art per swap dir, built by `zep world terrain swap-worldmap`. base = our WorldMapArea dir the swaps re-art; variants = {swap dir: Cata 4.3.4 WorldMapArea id the art comes from} (Cata names can run opposite to ours: Lost Isles terrain1 = Town-In-A-Box = LostIslesPhase2); art_zpak / art_tree = where the pieces ship (source = source-assets, parsed = parsed-assets packed with --build). Only pieces that differ from the base art ship, as Interface/WorldMap/<Dir>/<Dir>_<piece>.blp; ZepTerrainRecv rewrites exactly those."
   ],
   "4720": {
     "label": "Lost Isles",
@@ -18,7 +19,8 @@
     "world_shift": [-533.3333, -12800.0],
     "placement_shift": [12800.0, 533.3333],
     "navmesh_x": [50, 55],
-    "navmesh_y": [28, 33]
+    "navmesh_y": [28, 33],
+    "worldmap": {"base": "TheLostIsles", "art_zpak": "zep-goblin-start", "art_tree": "source", "variants": {"LostIslesPhase1": 682, "LostIslesPhase2": 681}}
   },
   "4714": {
     "label": "Gilneas (Duskhaven flood, ACI-562)",
@@ -31,6 +33,7 @@
     "placement_shift": [0.0, 0.0],
     "navmesh_x": [25, 28],
     "navmesh_y": [33, 37],
+    "worldmap": {"base": "Gilneas", "art_zpak": "zep-gilneas-terrain", "art_tree": "parsed", "variants": {"GilneasPhase1": 678, "GilneasPhase2": 679}},
     "server_swaps": {
       "653": {
         "label": "Two By Sea (ACI-558): the two Forsaken Warships 900980 walkable for the phase-2 crew",

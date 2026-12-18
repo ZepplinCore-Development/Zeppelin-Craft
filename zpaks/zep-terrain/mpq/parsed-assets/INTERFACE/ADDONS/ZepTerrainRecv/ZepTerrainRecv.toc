@@ -1,5 +1,6 @@
 ## Interface: 30300
 ## Title: Zep Terrain Recv (F-196)
-## Notes: Applies server-pushed Lost Isles terrain-phase swaps via WarcraftXL.
+## Notes: Applies server-pushed terrain-phase swaps (ground, minimap, world map) via WarcraftXL.
 ## Author: Zeppelin
+ZepTerrainMapData.lua
 ZepTerrainRecv.lua
