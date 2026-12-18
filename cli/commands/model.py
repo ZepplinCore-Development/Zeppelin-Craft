@@ -1547,18 +1547,19 @@ def model_portrait_fix(sheet_dir, only, ratio, y_pos, preview_png, out_dir, skip
             a constant 0.70 for every camera (stock uses 0.95 / 1.14 / 0.785): the stock fov when the camera is
             stock's, else 0.95.
     The previews are textured offline renders of the frame the client freezes on (Stand t=0, v67; lib/portrait_render,
-    `zep model portrait-render` - checked against the client): read --preview before --write. A whole batch
-    gets one F-219 portrait-sheet confirmation before it ships:
+    `zep model portrait-render` - matched client tiles at IoU 0.88-0.99 on 34 models, 2026-12-17): judge the
+    --preview and ship; no F-219 run per fix. A client shot is still needed only when the framing depends on
+    particles or lighting, which the offline render does not model.
 
     \b
-      zep model portrait-fix --sheet .../sheet-tex --preview fix.png --out /tmp/fix
-      zep model portrait-sheet .../fix-check --overlay /tmp/fix --model murloc --model hyena
-      zep model portrait-fix --sheet .../sheet-tex --write        # then zep model curate --apply, PATCH-Q
+      zep model portrait-fix --model mistfox --preview fix.png --out /tmp/fix
+      zep model portrait-fix --model mistfox --write        # zep-hd-curated: then zep model curate --apply, PATCH-Q
 
     Recipes: an `m2.camera.set` op (absolute pos / target / fov) appended to the path's curate_transforms recipe
     (an earlier I-490 op is replaced), result_sha256 recomputed; a path with no recipe for the shipped file (none at all, or
     only recipes for another source's file) gets one with base_sha256 = the file curate ships today, and base_winner: true (curate applies it also where no pick
-    ships the file, and to its own retail conversions). Only zep-hd-curated files are written; others are listed.
+    ships the file, and to its own retail conversions). Only zep-hd-curated files are written; others are listed: for those copy the --out file over the owning
+    zpak's source-assets and parsed-assets copies and build its patch (zep-gilneas-start mistfox, PATCH-Z).
 
     \b
     Hand framing, for a model the head finders miss (one model per run; read --preview, then F-219):
