@@ -319,7 +319,11 @@ def sync_parsed(manifest: Dict[str, Entry], zpak_dir: Path, log=print) -> dict:
             if str(p.relative_to(dest_root)) not in want:
                 p.unlink()
                 removed += 1
-    return {'copied': copied, 'kept': kept, 'removed': removed}
+    # ACI-567: HD re-exports of stock buildings carry retail WMOAreaTable ids (silent interiors,
+    # lost subzone names); stamp the stock ids into the copies PATCH-Q ships.
+    from lib.zone_audio import stamp_curated_wmos
+    stamped = stamp_curated_wmos(dest_root, log=log)
+    return {'copied': copied, 'kept': kept, 'removed': removed, 'wmo_stamped': len(stamped)}
 
 
 def write_dbc_sql(craft_root: Path, zpak_dir: Path, overrides: Dict[str, List[str]]) -> dict:
@@ -364,7 +368,13 @@ def write_manifest(manifest: Dict[str, Entry], zpak_dir: Path, meta: dict) -> Pa
     """curate_manifest.json (git-tracked): path -> [source, sha1]."""
     import json
     out = zpak_dir / 'curate_manifest.json'
-    rows = {_arc(p): [e.zpak, _sha1(e.file)] for p, e in sorted(manifest.items())}
+    # sha1 of what PATCH-Q packs: the parsed-assets copy (it differs from the source when
+    # sync_parsed stamped a WMO, ACI-567), the source when the copy is missing.
+    parsed = zpak_dir / 'mpq' / 'parsed-assets'
+    rows = {}
+    for p, e in sorted(manifest.items()):
+        dst = parsed / _arc(p)
+        rows[_arc(p)] = [e.zpak, _sha1(dst if dst.is_file() else e.file)]
     out.write_text(json.dumps({'meta': meta, 'files': rows}, indent=0, separators=(',', ':')))
     return out
 

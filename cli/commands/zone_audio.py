@@ -21,9 +21,13 @@ import click
                                                   'whose wmoID/groupIDs no longer match the stock '
                                                   'WMOAreaTable rows (HD re-exports).')
 @click.option('--fix', is_flag=True, help='With --replaced-wmos: refused (see below); prints the fix route.')
+@click.option('--stamp-curated', is_flag=True, help='With --replaced-wmos: stamp the stock WMOAreaTable ids '
+              'into zep-hd-curated parsed-assets (what PATCH-Q packs) and refresh curate_manifest.json; '
+              'then `zep build patch-mpq -p Q --build`. `zep model curate --apply` does this itself.')
 @click.option('--hd-rows', is_flag=True, help='With --replaced-wmos: write WMOAreaTable rows keyed on the '
                                             'HD ids (zep-legacy/dbc/[I-567]_wmoareatable.sql).')
-def zone_audio(zone, map_dirs, no_wmo, all_groups, all_sounds, include_stock, replaced_wmos, fix, hd_rows):
+def zone_audio(zone, map_dirs, no_wmo, all_groups, all_sounds, include_stock, replaced_wmos, fix, hd_rows,
+               stamp_curated):
     """What zone music / intro / ambience the client plays in ZONE and its subareas,
     and inside every WMO placed on its tiles, decoded from the SERVED MPQs.
 
@@ -75,6 +79,8 @@ def zone_audio(zone, map_dirs, no_wmo, all_groups, all_sounds, include_stock, re
     from lib.zone_audio import Audit
     if all_sounds:
         return _all_sounds(Audit(), include_stock)
+    if replaced_wmos and stamp_curated:
+        return _stamp_curated()
     if replaced_wmos:
         return _replaced_wmos(Audit(), fix, hd_rows)
     if zone is None:
@@ -177,3 +183,29 @@ def _replaced_wmos(a, fix, hd_rows):
         click.echo('\nwrote %d rows -> %s' % (len(rows), out))
         for s_ in skipped:
             click.echo('  not fixable by a DBC row: ' + s_)
+
+
+def _stamp_curated():
+    """ACI-567: stamp stock WMOAreaTable ids into zep-hd-curated's HD building copies and
+    update their sha1 in curate_manifest.json, so PATCH-Q ships them and the Q-SHADOW gate
+    compares against the bytes PATCH-Q really packs."""
+    import json
+    import os
+    from pathlib import Path
+    from lib.zone_audio import stamp_curated_wmos
+    from lib.hd_curate import _sha1
+    zdir = Path(os.path.dirname(__file__)).parent.parent / 'zpaks' / 'zep-hd-curated'
+    pa = zdir / 'mpq' / 'parsed-assets'
+    stamped = stamp_curated_wmos(pa, log=click.echo)
+    mf = zdir / 'curate_manifest.json'
+    if stamped and mf.is_file():
+        m = json.loads(mf.read_text())
+        n = 0
+        for rel in stamped:
+            key = rel.replace(os.sep, '/').upper()
+            if key in m['files']:
+                m['files'][key][1] = _sha1(pa / rel)
+                n += 1
+        mf.write_text(json.dumps(m, indent=0, separators=(',', ':')))
+        click.echo('curate_manifest.json: %d sha1 updated' % n)
+    click.echo('%d file(s) stamped in %s; next: zep build patch-mpq -p Q --build' % (len(stamped), pa))

@@ -504,3 +504,75 @@ def hd_id_rows(rw, plans):
                                  src='%s stock row %d (wmo %d grp %d)' % (name, r[0], p['stock_wid'], sgid)))
                 nid += 1
     return rows, skipped
+
+
+def stamp_curated_wmos(parsed_root, log=print, dry=False):
+    """Stamp the stock WMOAreaTable ids into the HD copies of stock buildings (ACI-567).
+
+    parsed_root is zep-hd-curated/mpq/parsed-assets (what PATCH-Q packs). For every root WMO
+    there at a stock path whose MOHD wmoID differs from stock, write the stock wmoID into the
+    root and the mapped stock groupID into each group file's MOGP (ReplacedWmos.plan: same
+    group name, else same indoor bit, in stock order). The HD art is untouched (two uint32s per
+    file), so the stock rows give music, ambience and subzone names back; colliding or shared
+    HD ids (OrcInn 461, Duskwood_Barn 55, the farms' 13915) are fixed too, which no DBC row can.
+    The stamped file gets a new mtime (the PATCH-Q split hash cache keys on size + mtime), so the
+    next sync_parsed recopies the source and stamps it again. Idempotent: an already stamped root plans no change. Returns the stamped archive paths."""
+    from pathlib import Path
+    pa = Path(parsed_root)
+    rw = ReplacedWmos(Audit())
+    fs = rw.fs
+    orig_read = fs.read
+
+    def hd_read(p):
+        f = pa / norm(p).replace('\\', '/')
+        return f.read_bytes() if f.is_file() else orig_read(p)
+
+    def stock_read(k, mpq):
+        saved = fs.index.get(k)
+        fs.index[k] = mpq
+        try:
+            return orig_read(k)
+        finally:
+            fs.index[k] = saved
+
+    fs.read = hd_read
+    rw._read = stock_read
+    stamped = []
+
+    def write(f, d):
+        f.write_bytes(bytes(d))        # new mtime: patch_split caches content hashes by (size, mtime)
+        stamped.append(str(f.relative_to(pa)))
+
+    roots = [f for f in pa.rglob('*') if f.is_file() and f.name.upper().endswith('.WMO')
+             and not re.search(r'_\d{3}\.WMO$', f.name.upper())]
+    for f in sorted(roots):
+        k = norm(str(f.relative_to(pa)))
+        if k not in rw.stock_key:
+            continue
+        p = rw.plan(k)
+        if not p or not p['changes']:
+            continue
+        log('  %s: wmoID %d -> %d, %d group(s)' % (k, p['served_wid'], p['stock_wid'],
+                                                   sum(1 for c in p['changes'] if c[0] == 'group')))
+        if dry:
+            continue
+        d = bytearray(f.read_bytes())
+        mh = _mohd(d)
+        if mh['wid'] != p['served_wid']:
+            log('    skipped: root wmoID %d is not the planned %d' % (mh['wid'], p['served_wid']))
+            continue
+        struct.pack_into('<I', d, mh['mohd'] + 32, p['stock_wid'])
+        write(f, d)
+        for g in p['groups']:
+            want = p['mapping'].get(g['i'], g['gid'])
+            if want == g['gid']:
+                continue
+            gf = pa / norm(g['path']).replace('\\', '/')
+            gd = bytearray(gf.read_bytes())
+            mg = _mogp(gd)
+            if not mg or mg['gid'] != g['gid']:
+                log('    skipped group %s: groupID is not the planned %d' % (g['path'], g['gid']))
+                continue
+            struct.pack_into('<I', gd, mg['off'] + 56, want)
+            write(gf, gd)
+    return stamped
