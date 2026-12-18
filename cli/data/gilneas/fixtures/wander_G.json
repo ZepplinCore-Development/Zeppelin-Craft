@@ -1,0 +1,7 @@
+{
+ "_doc": "Per-entry random wander for ported beasts both donors (Neltharion, TDB 4.3.4) left static. Read by goblin_gen/creatures.py: applies to static, unposed spawns that are still static after the TDB movement overlay (MovementType 1, this wander_distance).",
+ "37492": {
+  "wander_distance": 6,
+  "why": "Blackwald Fox: all 10 spawns stood still in both donors; the user found them lifeless. Small wander like the stock 3.3.5a fox/wolf ambience. Step-2 target of the ACI-504 taming chain (91247); wandering does not hinder the rod."
+ }
+}

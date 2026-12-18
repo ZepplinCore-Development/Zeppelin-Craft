@@ -758,6 +758,15 @@ def emit(ctx):
     # ACI-549: donor spots our terrain buries (flooded Cata Duskhaven = dry OA farmland) are
     # moved or dropped by the spawn_moves fixture (_ground.py). A drop keeps its guid slot.
     moves = _sibling_module("_ground").spawn_moves(ctx)
+    # ACI-504: wander<sfx>.json {entry: wander distance} for beasts both donors left static
+    # (Neltharion and TDB 4.3.4 stand every Blackwald Fox still). Applies to static, unposed
+    # spawns still static after the TDB overlay / wander_fill (a TDB match that is itself
+    # static does not block it; a TDB waypoint path or wander wins).
+    try:
+        wander_entries = {int(k): float(v["wander_distance"])
+                          for k, v in ctx.fixture("wander" + ctx.sfx).items() if not k.startswith("_")}
+    except FileNotFoundError:
+        wander_entries = {}
     n_moved = n_dropped = 0
     emitted = []            # final creature rows, for the buried-spawn WARN below
     # ACI-562: hide spawns in the terrain-swap phases whose ground drops away under them
@@ -811,6 +820,8 @@ def emit(ctx):
                     mt, wd = 1, (twd or 10.0)
             elif i in wander_fill:
                 mt, wd = 1, wander_fill[i]
+            if mt == 0 and wd == 0 and int(s["id"]) in wander_entries:
+                mt, wd = 1, wander_entries[int(s["id"])]
         # per-spawn addon (sitting / emote-state / mount / aura NPCs + waypoint path link)
         na = nel_addons.get(int(s["guid"]))
         src = na if na is not None else tm
