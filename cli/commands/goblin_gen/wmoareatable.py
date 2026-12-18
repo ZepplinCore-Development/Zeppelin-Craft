@@ -153,7 +153,7 @@ def emit(ctx):
     # Our AreaTable = stock + OA (BASE, always applied); no port writes it.
     areas = {int(r["id"]) for r in ctx.dbc_query("SELECT id FROM areatable")}
 
-    want = {w for w in wmo_ids if w not in have}
+    want = {w for w in wmo_ids if w and w not in have}   # id 0 = unset, shared by many WMOs
     recs, getstr = ctx.read_wdbc(ctx.whitemane_dbc("WMOAreaTable.dbc"))
     added, zeroed, clash = 0, set(), []
     for r in sorted(recs):

@@ -171,6 +171,8 @@ TABLES = {
     "spellfocusobject":           dict(order=0, kind="A", pk="id", dest="dbc"),
     # Cata WMOAreaTable rows for the port's placed WMOs (wmoareatable.py, ACI-567).
     "wmoareatable":               dict(order=0, kind="A", pk="id", dest="dbc"),
+    # ZoneMusic rows those WMO/area rows name that nothing defines (zone_sounds.py, ACI-567).
+    "zonemusic":                  dict(order=0, kind="A", pk="id", dest="dbc"),
 }
 
 

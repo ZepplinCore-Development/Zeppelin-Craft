@@ -278,6 +278,9 @@ GOBLIN = PortProfile(
     # 42 CALL_TIMED_ACTIONLIST rows get allowOverride = 1 like the donor (user decision
     # 2026-12-18, ACI-499); re-verified by a full Kezan + Lost Isles headless run.
     sai_actionlist_override=True,
+    # ACI-567: Kezan/Lost Isles Cata WMOs (bank, labs, mansion, mines...) had no
+    # WMOAreaTable rows = silent interiors; ported from the donor tiles of these maps.
+    wmo_area_maps=(648, 659, 661),
 )
 
 GILNEAS = PortProfile(

@@ -20,6 +20,7 @@ import collections
 import glob
 import hashlib
 import os
+import re
 import struct
 import subprocess
 
@@ -73,6 +74,12 @@ class ClientFS:
 
     def exists(self, p):
         return norm(p) in self.index
+
+    def resolve(self, p):
+        """Archive path for a SoundEntries-style name: repeated/leading backslashes
+        collapsed (stock rows carry doubled separators and play), else None."""
+        k = re.sub(r'\\+', lambda _m: '\\', norm(p)).lstrip('\\')
+        return k if k in self.index else None
 
     def read(self, p):
         mpq = self.where(p)
@@ -144,10 +151,55 @@ class Audit:
             f = self.ses(r[i])
             if f:
                 p = (base + '\\' + f) if base else f
-                if not self.fs.exists(p):
-                    hint = ' (.ogg ships)' if p.lower().endswith('.wav') and self.fs.exists(p[:-4] + '.ogg') else ''
-                    bad.append(p + hint)
+                if not self.fs.resolve(p):
+                    alt = self.alt_ext(p)
+                    bad.append(p + ((' (%s ships)' % alt[-4:]) if alt else ''))
         return ('%s: missing %s' % (self.ses(r[2]), ', '.join(bad))) if bad else 'ok'
+
+    def alt_ext(self, p):
+        """Same name with another audio extension that DOES ship, else None."""
+        for e in ('.ogg', '.wav', '.mp3'):
+            if not p.lower().endswith(e) and self.fs.resolve(p[:-4] + e):
+                return p[:-4] + e
+        return None
+
+    def all_sounds(self, zpaks_dir=None):
+        """Every SoundEntries row in the served DBC with a file that resolves in no archive.
+        Rows unchanged from stock 3.3.5a are Blizzard's own gaps (stock=True); the rest are
+        ours, with the zpak SQL file that last defines the row (owner)."""
+        stock_mpq = [m for m in self.fs.order if not os.path.basename(m).startswith('PATCH-')]
+        k = norm('DBFilesClient\\SoundEntries.dbc')
+        src = [m for m in stock_mpq if (m, k) in self.fs.orig][-1]
+        saved = self.fs.index[k]
+        self.fs.index[k] = src
+        try:
+            SS, ss = parse_wdbc(self.fs.read('DBFilesClient\\SoundEntries.dbc'))
+        finally:
+            self.fs.index[k] = saved
+        owners = {}
+        zpaks_dir = zpaks_dir or os.path.join(os.path.dirname(__file__), '..', '..', 'zpaks')
+        for f in sorted(glob.glob(os.path.join(zpaks_dir, '*', 'dbc', '*soundentries.sql'))):
+            txt = open(f, encoding='utf-8', errors='replace').read()
+            rel = os.path.relpath(f, zpaks_dir)
+            for m in re.finditer(r"(?:VALUES \((\d+),|WHERE `?id`? *(?:= *|IN *\()([\d, ]+))", txt):
+                for i in re.findall(r'\d+', m.group(1) or m.group(2)):
+                    owners.setdefault(int(i), []).append(rel)
+        rowtxt = lambda r, st: [st(r[23])] + [st(r[i]) for i in range(2, 13)]
+        out = []
+        for sid, r in sorted(self.SE.items()):
+            base = self.ses(r[23])
+            miss = []
+            for i in range(3, 13):
+                f = self.ses(r[i])
+                if f:
+                    p = (base + '\\' + f) if base else f
+                    if not self.fs.resolve(p):
+                        miss.append((i - 2, p, self.alt_ext(p)))
+            if miss:
+                stock = sid in SS and rowtxt(SS[sid], ss) == rowtxt(r, self.ses)
+                out.append(dict(id=sid, name=self.ses(r[2]), stock=stock, missing=miss,
+                                owner=sorted(set(owners.get(sid, [])))))
+        return out
 
     def music(self, zm):
         if not zm:
@@ -285,3 +337,170 @@ class Audit:
                                 rows=bool(rrec or grec), zm=zm, cata_zm=czm, tiles=where,
                                 archive=os.path.basename(self.fs.where(name))))
         return out
+
+
+# -- served WMOs that replace a stock WMO under a different wmoID ----------------
+# WMOAreaTable is keyed on (MOHD wmoID, name set, MOGP groupID). An HD pack that
+# re-exports a stock building at the stock path usually carries the retail ids, so the
+# stock rows (music, ambience, subzone names like "Splintertree Post") stop matching:
+# no rows = silent inside, or a COLLIDING id = some other building's rows.
+def _mohd(d):
+    out = dict(ng=0, wid=0, names={}, mogi=[])
+    mogn = b''
+    for m, o, sz in chunks(d):
+        if m == 'MOHD':
+            out['ng'], out['wid'], out['mohd'] = (struct.unpack_from('<I', d, o + 4)[0],
+                                                  struct.unpack_from('<I', d, o + 32)[0], o)
+        elif m == 'MOGN':
+            mogn = d[o:o + sz]
+        elif m == 'MOGI':
+            out['mogi'] = [struct.unpack_from('<I6fi', d, o + i * 32) for i in range(sz // 32)]
+    for i, g in enumerate(out['mogi']):
+        off = g[7]
+        if 0 <= off < len(mogn) and b'\0' in mogn[off:]:
+            out['names'][i] = mogn[off:mogn.index(b'\0', off)].decode('latin1').lower()
+    return out
+
+
+def _mogp(d):
+    for m, o, sz in chunks(d):
+        if m == 'MOGP':
+            return dict(gid=struct.unpack_from('<I', d, o + 56)[0],
+                        flags=struct.unpack_from('<I', d, o + 8)[0], off=o)
+    return None
+
+
+class ReplacedWmos:
+    """Served root WMOs at a stock path whose wmoID / groupIDs differ from stock while
+    stock WMOAreaTable rows exist for the stock id. plan() maps every served group to the
+    stock group it plays the role of (same group name, else same indoor bit, in order)."""
+
+    def __init__(self, audit):
+        self.a = audit
+        self.fs = audit.fs
+        self.stock_mpq = [m for m in self.fs.order if not os.path.basename(m).startswith('PATCH-')]
+        self.stock_key = {}
+        for (mpq, k) in self.fs.orig:
+            if mpq in self.stock_mpq and k.endswith('.WMO'):
+                self.stock_key[k] = mpq
+        self.rows = collections.defaultdict(list)
+        for r in self.a.WA.values():
+            self.rows[r[1]].append(r)
+
+    def _read(self, k, mpq):
+        saved = self.fs.index.get(k)
+        self.fs.index[k] = mpq
+        try:
+            return self.fs.read(k)
+        finally:
+            self.fs.index[k] = saved
+
+    def find(self):
+        out = []
+        for k, mpq in sorted(self.fs.index.items()):
+            if (not os.path.basename(mpq).startswith('PATCH-') or not k.endswith('.WMO')
+                    or re.search(r'_\d{3}\.WMO$', k) or k not in self.stock_key):
+                continue
+            p = self.plan(k)
+            if p and p['changes']:
+                out.append(p)
+        return out
+
+    def plan(self, k):
+        sd, hd = self._read(k, self.stock_key[k]), self.fs.read(k)
+        if not sd or not hd:
+            return None
+        si, hi = _mohd(sd), _mohd(hd)
+        # Same wmoID = the stock building's own lineage (OA/Cata edits keep it); only a
+        # re-export under another id (HD packs) loses the rows wholesale.
+        if not self.rows.get(si['wid']) or hi['wid'] == si['wid']:
+            return None
+        # Rows with no ambience/music/intro/area/name do nothing audible or visible.
+        if not any(r[6] or r[7] or r[8] or r[10] or self.a.was(r[11]) for r in self.rows[si['wid']]):
+            return None
+        sg = []
+        for i in range(si['ng']):
+            gk = '%s_%03d.WMO' % (k[:-4], i)
+            g = _mogp(self._read(gk, self.stock_key[gk]) or b'') if gk in self.stock_key else None
+            if g:
+                sg.append(dict(i=i, name=si['names'].get(i, ''), **g))
+        hg = []
+        for i in range(hi['ng']):
+            d = self.fs.read('%s_%03d.WMO' % (k[:-4], i))
+            g = _mogp(d or b'')
+            if g:
+                hg.append(dict(i=i, name=hi['names'].get(i, ''), path='%s_%03d.WMO' % (k[:-4], i),
+                               archive=os.path.basename(self.fs.where('%s_%03d.WMO' % (k[:-4], i))), **g))
+        used, mapping = set(), {}
+        ind = lambda g: g['flags'] & 0x2000
+        for g in hg:                                   # 0. already a stock id, same indoor bit
+            m = next((s for s in sg if s['gid'] == g['gid'] and ind(s) == ind(g)), None)
+            if m:
+                mapping[g['i']] = m['gid']
+                used.add(m['gid'])
+        for g in hg:                                   # 1. same group name and indoor bit
+            if g['i'] in mapping:
+                continue
+            m = next((s for s in sg if s['name'] and s['name'] == g['name'] and ind(s) == ind(g)
+                      and s['gid'] not in used), None)
+            if m:
+                mapping[g['i']] = m['gid']
+                used.add(m['gid'])
+        for g in hg:                                   # 2. same indoor bit, stock order
+            if g['i'] in mapping:
+                continue
+            m = (next((s for s in sg if ind(s) == ind(g) and s['gid'] not in used), None)
+                 or next((s for s in sg if ind(s) == ind(g)), None))
+            if m:
+                mapping[g['i']] = m['gid']
+                used.add(m['gid'])
+        changes = []
+        if hi['wid'] != si['wid']:
+            changes.append(('root', k, 'wmoID %d -> %d' % (hi['wid'], si['wid'])))
+        for g in hg:
+            want = mapping.get(g['i'], g['gid'])
+            if want != g['gid']:
+                changes.append(('group', g['path'], 'grp %d %s groupID %d -> %d' % (
+                    g['i'], g['name'] or '-', g['gid'], want)))
+        collide = hi['wid'] != si['wid'] and bool(self.rows.get(hi['wid']))
+        return dict(key=k, archive=os.path.basename(self.fs.where(k)), stock_wid=si['wid'],
+                    served_wid=hi['wid'], stock_groups=sg, groups=hg, mapping=mapping,
+                    changes=changes, collide=collide, stock_rows=len(self.rows[si['wid']]))
+
+
+HD_ROW_BLOCK = (92500, 92699)        # WMOAreaTable ids for rows keyed on HD wmoIDs (ACI-567)
+
+
+def hd_id_rows(rw, plans):
+    """WMOAreaTable rows keyed on the SERVED (HD) wmoID/groupIDs that mirror the stock
+    rows of the building it replaces. Only for an HD id no other WMO's rows use and no
+    second replaced building shares (a DBC row can't tell those apart). Root rows drop
+    the minimap bits 0x1/0x18: the HD groups are ordered differently from the stock
+    groups the stock minimap tiles are named after (MinimapFrame.cpp). Returns
+    (rows, skipped) with rows as dicts in id order."""
+    shared = collections.Counter(p['served_wid'] for p in plans)
+    rows, skipped, nid = [], [], HD_ROW_BLOCK[0]
+    for p in plans:
+        name = p['key'].split('\\')[-1]
+        if p['collide'] or shared[p['served_wid']] > 1 or not p['served_wid']:
+            skipped.append('%s (HD id %d %s)' % (name, p['served_wid'],
+                           'collides with another WMO' if p['collide'] else 'shared/unset'))
+            continue
+        for r in sorted(rw.rows[p['stock_wid']], key=lambda r: (r[2], r[3] if r[3] < 0x80000000 else -1)):
+            sgid = r[3] - 0x100000000 if r[3] >= 0x80000000 else r[3]
+            if sgid == -1:
+                targets = [-1]
+            else:
+                targets = [g['gid'] for g in p['groups'] if p['mapping'].get(g['i']) == sgid]
+            for gid in targets:
+                if nid > HD_ROW_BLOCK[1]:
+                    raise RuntimeError('HD_ROW_BLOCK exhausted')
+                u = lambda v: v & 0xFFFFFFFF        # parse_wdbc reads int32; DB columns are unsigned
+                flags = u(r[9]) & ~0x19 if gid == -1 else u(r[9])
+                rows.append(dict(id=nid, wmo_id=p['served_wid'], name_set_id=u(r[2]), wmo_group_id=gid,
+                                 sound_provider_pref=u(r[4]), sound_provider_pref_underwater=u(r[5]),
+                                 ambience_id=u(r[6]), zone_music=u(r[7]), intro_sound=u(r[8]), flags=flags,
+                                 area_table_id=u(r[10]), name_enus=rw.a.was(r[11]),
+                                 src='%s stock row %d (wmo %d grp %d)' % (name, r[0], p['stock_wid'], sgid)))
+                nid += 1
+    return rows, skipped

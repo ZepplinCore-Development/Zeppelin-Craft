@@ -22,14 +22,20 @@ zpak's mpq/source-assets hold it - as named, or as `.ogg` for a `.wav` name
 (Cata names ambience `.wav` but ships `.ogg`; OUR client opens the exact name, so
 the OA row itself is renamed by patch-open-azeroth [I-306]_soundentries.sql).
 Missing files are copied from the Whitemane extract (ctx.ship_asset; audio is
-format-stable). Rows are not written here: AreaTable/ZoneMusic/SoundEntries are
-OA's, WMOAreaTable is wmoareatable.py's.
+format-stable).
+
+ROWS: AreaTable and WMOAreaTable rows are not written here (OA's / wmoareatable.py's).
+A ZoneMusic id the port's rows name that neither stock nor any other zpak defines
+(Kezan WMOs: 593 Zone-Kezan, 861 Zone-AzsharaGoblin, 814 Zone-FrazzlecrazMotherlode)
+resolves to silence, so it is ported with its Cata SoundEntries rows (same rule).
+A missing ZoneIntroMusicTable / SoundAmbience row is reported, not ported.
 """
 import glob
 import os
+import re
 
 NAME = "zone_sounds"
-TABLES = []
+TABLES = ["zonemusic", "soundentries"]
 READS = ["wmoareatable"]
 TIER = "base"
 
@@ -53,6 +59,78 @@ def _shipped_index():
                 for fn in fns:
                     have.add(os.path.relpath(os.path.join(dp, fn), top).replace("\\", "/").lower())
     return have
+
+
+ZM_FIELDS = ("id", "name", "silence_min_day", "silence_min_night", "silence_max_day",
+             "silence_max_night", "day_music", "night_music")
+
+
+def _other_zpak_ids(ctx, table):
+    """Ids that any zpak's `*<table>.sql` defines, except this port's own AUTO file."""
+    from cli.commands.goblin import _CLI_DIR
+    own = os.path.realpath(ctx.profile.zpak_dir)
+    ids = set()
+    for path in glob.glob(os.path.join(os.path.dirname(_CLI_DIR), "zpaks", "*", "dbc",
+                                       "*%s.sql" % table)):
+        if os.path.realpath(path).startswith(own + os.sep) and "[%s]" % ctx.profile.auto_tag in path:
+            continue
+        txt = open(path, encoding="utf-8", errors="replace").read()
+        ids |= {int(m) for m in re.findall(r"VALUES \((\d+),", txt)}
+        ids |= {int(m) for m in re.findall(r"INSERT INTO `?%s`? SET\s+`?id`? = (\d+)" % table, txt)}
+    return ids
+
+
+def _port_rows(ctx, music, zm):
+    """ZoneMusic rows named by the port but defined nowhere -> port them and their
+    SoundEntries. Returns a report string."""
+    have = ({int(r["id"]) for r in ctx.stock_dbc_query("SELECT id FROM zonemusic")}
+            | _other_zpak_ids(ctx, "zonemusic"))
+    want = sorted(m for m in music if m and m not in have)
+    if not want:
+        return ""
+    ct = _sibling("creature_text")
+    recs, zs = ctx.read_wdbc(ctx.whitemane_dbc("ZoneMusic.dbc"))
+    src = {r[0]: r for r in recs}
+    se_have = ({int(r["id"]) for r in ctx.stock_dbc_query("SELECT id FROM soundentries")}
+               | _other_zpak_ids(ctx, "soundentries") | set(ctx.col.pks("soundentries")))
+    serecs, gs = ctx.read_wdbc(ctx.whitemane_dbc("SoundEntries.dbc"))
+    se = {r[0]: r for r in serecs}
+    done, gaps = [], []
+    for m in want:
+        r = src.get(m)
+        if r is None:
+            gaps.append("%d (no 4.3.4 row)" % m)
+            continue
+        cols = {c: (zs(r[i]) if i == 1 else int(r[i])) for i, c in enumerate(ZM_FIELDS)}
+        ctx.col.put("zonemusic", m, cols, tier="base", owner=NAME, note="%d %s" % (m, cols["name"]))
+        done.append("%d %s" % (m, cols["name"]))
+        for sid in {r[6], r[7]} - {0} - se_have:
+            sr = se.get(sid)
+            if sr is None:
+                gaps.append("SE %d (no 4.3.4 row)" % sid)
+                continue
+            sc = {}
+            for i, c in enumerate(ct.SOUND_FIELDS):
+                v = sr[i]
+                sc[c] = (gs(v) if v else "") if i in ct.SOUND_STR else (
+                    ct._f32(v) if i in ct.SOUND_FLOAT else int(v))
+            sc["advanced_id"] = 0
+            ctx.col.put("soundentries", sid, sc, tier="base", owner=NAME,
+                        note="%d %s (zone music %d)" % (sid, sc["name"], m))
+            se_have.add(sid)
+    out = "; ZoneMusic ported: " + ", ".join(done)
+    if gaps:
+        out += "; NOT portable: " + ", ".join(gaps)
+    return out
+
+
+def _sibling(modname):
+    import importlib.util
+    path = os.path.join(os.path.dirname(__file__), modname + ".py")
+    spec = importlib.util.spec_from_file_location("_zs_" + modname, path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
 
 
 def emit(ctx):
@@ -87,6 +165,7 @@ def emit(ctx):
     zi, _ = ctx.read_wdbc(ctx.whitemane_dbc("ZoneIntroMusicTable.dbc"))
     sa, _ = ctx.read_wdbc(ctx.whitemane_dbc("SoundAmbience.dbc"))
     zm = {r[0]: r for r in zm}; zi = {r[0]: r for r in zi}; sa = {r[0]: r for r in sa}
+    rows_out = _port_rows(ctx, music, zm)
     sids = set()
     for m in music:
         if m in zm:
@@ -132,6 +211,7 @@ def emit(ctx):
             if res == "missing":
                 missing.append(rel)
     out = "%d SoundEntries / %d files checked; shipped %d" % (len(sids), files, len(shipped))
+    out += rows_out
     if shipped:
         out += ": " + ", ".join(os.path.basename(s) for s in shipped)
     if missing:
