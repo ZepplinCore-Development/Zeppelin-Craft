@@ -281,9 +281,13 @@ def draw_batch(tg: Target, view: View, P: np.ndarray, attrs: np.ndarray, tris: n
             continue
         parts = [(Pt, At)] if (Pt[:, 2] >= view.near).all() else _clip_near(Pt, At, view.near)
         for Q, B in parts:
+            if not np.isfinite(Q).all():        # a degenerate bone matrix (inf/NaN vertex): the GPU drops it too
+                continue
             z = Q[:, 2]
             sx = (Q[:, 0] / (z * view.tx) + 1) * 0.5 * W
             sy = (1 - Q[:, 1] / (z * view.ty)) * 0.5 * H
+            if not (np.isfinite(sx).all() and np.isfinite(sy).all()):
+                continue                        # degenerate bone: vertex projects to infinity, the GPU drops it
             area = (sx[1] - sx[0]) * (sy[2] - sy[0]) - (sx[2] - sx[0]) * (sy[1] - sy[0])
             if abs(area) < 1e-9:
                 continue

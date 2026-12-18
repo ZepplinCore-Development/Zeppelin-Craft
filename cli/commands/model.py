@@ -1755,6 +1755,117 @@ def model_portrait_fix(sheet_dir, only, ratio, y_pos, preview_png, out_dir, skip
         click.echo(f'{written} recipes written to {hcf.RECIPES}; next: zep model curate --apply, PATCH-Q build')
 
 
+@model.command('portrait-triage')
+@click.option('--paths', 'paths_file', type=click.Path(exists=True, dir_okay=False), default=None,
+              help='Model paths, one per line (default: every spawned path of logs/portrait-camera-scan.tsv)')
+@click.option('-o', '--out', 'out_tsv', type=click.Path(dir_okay=False), required=True, help='TSV report')
+def model_portrait_triage(paths_file, out_tsv):
+    """I-490: score every model's frozen portrait frame (Stand t=0, what the v67 client freezes on).
+
+    For the file the client loads (served MPQs, `_winning_m2_files(shipped=True)`) and the STOCK file of the same
+    path, the portrait camera and the Stand t=0 pose give the head framing (lib/portrait_camera.head_framing):
+    ratio = frame height at the head / head size, x / y = head centre in the frame (-1..1). Thresholds are the
+    stock files' own spread, so a flag means "frames unlike stock". Read the flagged tiles before fixing:
+    `zep model portrait-render` (offline, matches the client) then `portrait-fix`.
+
+    \b
+    Flags:
+      FOV0        camera fov ~0: the portrait is blank (HD beholder, nerubiancaster, quirajgladiator)
+      NO_CAMERA   no portrait camera: the client frames the whole model
+      HEAD_OFF    the head centre is outside the frame or behind the camera
+      HEAD_CUT    the head reaches past the frame edge by more than a quarter of its size (top / sides)
+      TOO_CLOSE   ratio under stock's 2nd percentile (eye / jaw close-up: Blackwald Fox mistfox)
+      TOO_FAR     ratio over stock's 98th percentile (body shot)
+      NO_HEAD     no Head bone / attachment: judge the tile by eye (informational)
+    Example:
+      zep model portrait-triage -o Zeppelin-Tools/f219-runs/i490-harpy/sweep/triage.tsv
+    """
+    import csv
+    import re
+    from lib import portrait_camera as pc
+    from lib.model_sources import stock_asset
+    root = Path(__file__).resolve().parents[2]
+    if paths_file:
+        paths = [ln.strip().lower() for ln in open(paths_file) if ln.strip()]
+    else:
+        rep = root / 'logs' / 'portrait-camera-scan.tsv'
+        paths = sorted({r['path'] for r in csv.DictReader(open(rep), delimiter='\t')
+                        if r['spawns'] not in ('', '0')})
+    win = _winning_m2_files(('.m2', '.anim', '.skin'), shipped=True)
+
+    def reader(stock: bool):
+        def read(k: str):
+            if not stock and k in win:
+                return win[k][1].read_bytes()
+            sp = stock_asset(k)
+            return sp.read_bytes() if sp else None
+        return read
+
+    def frame(p: str, stock: bool) -> dict:
+        read = reader(stock)
+        data = read(p)
+        if not data:
+            return {'state': 'missing'}
+        try:
+            mf, _v = pc.decode(data)
+        except Exception as e:                  # noqa: BLE001 - a model the decoder refuses is reported
+            return {'state': f'decode: {e}'}
+        cam = mf.portrait()
+        if cam is None:
+            return {'state': 'no_camera'}
+        d = {'state': 'ok', 'fov': cam.fov}
+        try:
+            pose = pc.stand_pose(data, lambda a, b: read(re.sub(r'\.m2$', f'{a:04d}-{b:02d}.anim', p)))
+        except Exception as e:                  # noqa: BLE001
+            d['state'] = f'pose: {e}'
+            return d
+        hf = pc.head_framing(cam, pose)
+        if hf is None:
+            d['state'] = 'no_head'
+            return d
+        d.update(ratio=hf.ratio, x=hf.x, y=hf.y, front=hf.in_front)
+        return d
+
+    rows = []
+    for i, p in enumerate(paths):
+        ours = frame(p, False)
+        st = frame(p, True) if p in win else ours
+        rows.append((p, win[p][0] if p in win else 'STOCK', ours, st))
+        if i % 100 == 99:
+            click.echo(f'  {i + 1}/{len(paths)}')
+    sr = sorted(st['ratio'] for _p, _s, _o, st in rows if 'ratio' in st and st.get('front'))
+    lo, hi = pc.percentile(sr, 0.02), pc.percentile(sr, 0.98)
+    click.echo(f'stock head ratio: p2 {lo:.2f}, median {pc.percentile(sr, 0.5):.2f}, p98 {hi:.2f} ({len(sr)} files)')
+    counts: Dict[str, int] = {}
+    with open(out_tsv, 'w', newline='') as fh:
+        w = csv.writer(fh, delimiter='\t')
+        w.writerow(['path', 'source', 'flags', 'fov', 'ratio', 'x', 'y', 'stock_ratio', 'state'])
+        for p, src, o, st in rows:
+            fl = []
+            if o['state'] == 'no_camera':
+                fl.append('NO_CAMERA')
+            if o.get('fov') is not None and o['fov'] < 0.05:
+                fl.append('FOV0')
+            elif 'ratio' in o:
+                half = 1.0 / max(o['ratio'], 1e-6)      # head half-size in frame units (-1..1)
+                if not o['front'] or abs(o['x']) > 1 or abs(o['y']) > 1:
+                    fl.append('HEAD_OFF')
+                elif o['y'] + half > 1 + half / 2 or abs(o['x']) + half > 1 + half / 2:
+                    fl.append('HEAD_CUT')
+                if o['front'] and o['ratio'] < lo:
+                    fl.append('TOO_CLOSE')
+                if o['front'] and o['ratio'] > hi:
+                    fl.append('TOO_FAR')
+            elif o['state'] == 'no_head':
+                fl.append('NO_HEAD')
+            for f in fl:
+                counts[f] = counts.get(f, 0) + 1
+            fmt = lambda v: f'{v:.3f}' if isinstance(v, float) else ''   # noqa: E731
+            w.writerow([p, src, ','.join(fl), fmt(o.get('fov')), fmt(o.get('ratio')), fmt(o.get('x')),
+                        fmt(o.get('y')), fmt(st.get('ratio')), o['state']])
+    click.echo('flags: ' + ', '.join(f'{k} {v}' for k, v in sorted(counts.items())) + f'\nreport: {out_tsv}')
+
+
 @model.command('portrait-render')
 @click.argument('specs', nargs=-1, required=True)
 @click.option('-o', '--out', 'out_dir', type=click.Path(file_okay=False), required=True,
@@ -1833,6 +1944,9 @@ def model_portrait_render(specs, out_dir, size, overlay, sheet_dir, before):
             tiles.append(('overlay' if overlay else 'offline', img, info))
         except (LookupError, ValueError) as e:
             click.echo(f'  {spec}: {e}')
+            continue
+        except Exception as e:                  # one bad model is reported, it never stops a sweep
+            click.echo(f'  {spec}: RENDER FAILED {type(e).__name__}: {e}')
             continue
         mp = row['model']
         ct = None
