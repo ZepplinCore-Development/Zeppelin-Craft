@@ -120,6 +120,13 @@ TEMPLATE_OVERRIDE = {
     # (see DATA_OVERRIDE), and AC rejects a SPELLCASTER with Data0 0 at load, so the
     # inert ladder ships as GENERIC scenery (I-383).
     201791: {"type": 5},
+    # 201914 Moonleaf (quest 24628 Preparations, ACI-499). Cata 4.3.4 itself uses
+    # display 270 = TradeskillNodes\Bush_Silverleaf01 (Neltharion, TDB 4.3.4 and the
+    # 15595 GameObjectDisplayInfo agree), so players read it as a Silverleaf herb node.
+    # 419 = Ashenvale "Stardust Covered Bush" (stock quest GO 19016, no gathering node
+    # uses it): silver-blue leaves with drifting star motes - reads as a moon-touched
+    # quest plant. Stock display, so no DBC row ships.
+    201914: {"displayId": 419},
 }
 
 # I-277: per-entry corrections to the raw Cata Data0-23 block, applied last so
