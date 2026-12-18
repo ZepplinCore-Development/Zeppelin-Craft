@@ -243,17 +243,17 @@ INSERT INTO spell_script_names (spell_id, ScriptName) VALUES
   (900948, 'spell_hun_taming_the_beast');
 
 -- ---------------------------------------------------------------------------
--- Quest POIs (WorldMapAreaId 545 = Gilneas): turn-in at Blake's camp, the ground on objective 0
+-- Quest POIs (WorldMapAreaId 539 = Gilneas, floor 0; 545 does not exist): turn-in at Blake's camp, the ground on objective 0
 -- ---------------------------------------------------------------------------
 DELETE FROM quest_poi WHERE QuestID BETWEEN @Q_DOG AND @Q_TRAIN;
 INSERT INTO quest_poi (QuestID, id, ObjectiveIndex, MapID, WorldMapAreaId, Floor, Priority, Flags, VerifiedBuild) VALUES
-  (@Q_DOG,   0, -1, 0, 545, 0, 0, 1, 0),
-  (@Q_DOG,   1, 0, 0, 545, 0, 0, 1, 0),
-  (@Q_FOX,   0, -1, 0, 545, 0, 0, 1, 0),
-  (@Q_FOX,   1, 0, 0, 545, 0, 0, 1, 0),
-  (@Q_WOLF,  0, -1, 0, 545, 0, 0, 1, 0),
-  (@Q_WOLF,  1, 0, 0, 545, 0, 0, 1, 0),
-  (@Q_TRAIN, 0, -1, 0, 545, 0, 0, 1, 0);
+  (@Q_DOG,   0, -1, 0, 539, 0, 0, 1, 0),
+  (@Q_DOG,   1, 0, 0, 539, 0, 0, 1, 0),
+  (@Q_FOX,   0, -1, 0, 539, 0, 0, 1, 0),
+  (@Q_FOX,   1, 0, 0, 539, 0, 0, 1, 0),
+  (@Q_WOLF,  0, -1, 0, 539, 0, 0, 1, 0),
+  (@Q_WOLF,  1, 0, 0, 539, 0, 0, 1, 0),
+  (@Q_TRAIN, 0, -1, 0, 539, 0, 0, 1, 0);
 
 -- Objective boxes: mastiffs 14002147/14002149 (village street) and 14002148 (north edge);
 -- foxes 14000806-815 (the Blackwald); wolves 14090000-004 above.
