@@ -1,0 +1,52 @@
+From fc9854470ada19cb6fc6ed30ad5cca4e7d728660 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Fri, 18 Dec 2026 13:35:32 +0000
+Subject: [PATCH] WIP: ACI-499 - fleet.py: AW_FLEET_PORT / AW_FLEET_LEG_MINUTES
+ for a one-off area run on its own account and port
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJTszCPe7S31Jed8ChX
+---
+ zeppelin/tests/fleet.py | 12 +++++++++++-
+ 1 file changed, 11 insertions(+), 1 deletion(-)
+
+diff --git a/zeppelin/tests/fleet.py b/zeppelin/tests/fleet.py
+index 29995c9..fcdb229 100755
+--- a/zeppelin/tests/fleet.py
++++ b/zeppelin/tests/fleet.py
+@@ -15,7 +15,8 @@ came from a Gallywix fix).
+     fleet.py status                one line per area
+     fleet.py drive AREA            (internal) run an area's legs in order
+ 
+-AREA defaults to all. Instances live in $AW_FLEET (default Zeppelin-Tools/agent-wow-fleet):
++AREA defaults to all. Instances live in $AW_FLEET (default Zeppelin-Tools/agent-wow-fleet; a one-off
++copy of one area = AW_FLEET=<own root> + AW_FLEET_PORT=<allocated port> + <root>/acct<N>/auth.json):
+ <area>/config.yaml (own worldrpc port), <area>/config/{auth.json,realm.json,modules->../../modules},
+ <area>/data, <area>/fleet.log (the driver's and every leg's output), <area>/state.json (character).
+ Accounts ZEPF1..ZEPF9 (auth ids 16-24) are one per area: one account can only be in world once.
+@@ -68,6 +69,11 @@ def area_dir(name):
+ 
+ 
+ def port_of(name):
++    # AW_FLEET_PORT: a one-off copy of an area under its own AW_FLEET root (own account in
++    # <root>/acct<N>/auth.json) takes the port `zep client bot-ports --allocate` gave it, so it
++    # never shares the real fleet's 8100+ port (ACI-499 goblin full run, 2026-12-18)
++    if os.environ.get("AW_FLEET_PORT"):
++        return int(os.environ["AW_FLEET_PORT"])
+     return PORT0 + [a[0] for a in AREAS].index(name)
+ 
+ 
+@@ -229,6 +235,10 @@ def cmd_start(names):
+ def cmd_drive(name):
+     """Run the area's legs in order; a leg must PASS before the next one starts."""
+     char, legs = state(name)["char"], BY_NAME[name][4]
++    # AW_FLEET_LEG_MINUTES="240,720": per-leg time budget override for a one-off full run
++    if os.environ.get("AW_FLEET_LEG_MINUTES"):
++        mins = [int(m) for m in os.environ["AW_FLEET_LEG_MINUTES"].split(",")]
++        legs = [(m, b, mins[i] if i < len(mins) else t, z) for i, (m, b, t, z) in enumerate(legs)]
+     flog = os.path.join(area_dir(name), "fleet.log")
+     for i, (mapid, bx, minutes, zone) in enumerate(legs, 1):
+         log(name, f"leg {i}/{len(legs)} map {mapid} box {bx} zone {zone} ({minutes} min)")
+-- 
+2.34.1
+
