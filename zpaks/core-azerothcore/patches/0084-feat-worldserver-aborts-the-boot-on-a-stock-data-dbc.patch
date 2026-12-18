@@ -1,0 +1,123 @@
+From c2356f21677a16e543b4bf2b2b13927c2d1c67a3 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Fri, 18 Dec 2026 13:13:39 +0000
+Subject: [PATCH] feat: worldserver aborts the boot on a stock data/dbc set
+ (ACI-570)
+
+- World::SetInitialWorldSettings checks sentinel custom DBC rows right after
+  LoadDBCStores (AreaTable 4714, Achievement 5240, Spell 900109,
+  FactionTemplate 2201, CreatureDisplayInfo 28823) and exits with a FATAL
+  before any loader can clean character achievements against stock DBCs
+- Zeppelin.DbcGuard.Enable (default 1) in worldserver.conf.dist
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJTszCPe7S31Jed8ChX
+---
+ .../apps/worldserver/worldserver.conf.dist    | 12 ++++
+ src/server/game/World/World.cpp               | 60 +++++++++++++++++++
+ 2 files changed, 72 insertions(+)
+
+diff --git a/src/server/apps/worldserver/worldserver.conf.dist b/src/server/apps/worldserver/worldserver.conf.dist
+index 46a11ac62..6bcfbd05f 100644
+--- a/src/server/apps/worldserver/worldserver.conf.dist
++++ b/src/server/apps/worldserver/worldserver.conf.dist
+@@ -184,6 +184,18 @@ Database.Reconnect.Attempts = 20
+ 
+ DataDir = "."
+ 
++#
++#    Zeppelin.DbcGuard.Enable
++#        Description: Zeppelin (ACI-570). Abort the boot when DataDir/dbc lacks our custom DBC rows
++#                     (sentinels AreaTable 4714, Achievement 5240, Spell 900109, FactionTemplate 2201,
++#                     CreatureDisplayInfo 28823), i.e. a stock / client-extracted DBC set was installed.
++#                     Booting on such a set deletes custom achievements for every character.
++#                     Fix: copy Zeppelin-Craft/cli/DBC Exports/*.dbc into data/dbc (zep world dbc-check --fix).
++#        Default:     1 - (Enabled, abort the boot when a sentinel row is missing)
++#                     0 - (Disabled, only for a deliberate stock-DBC test server)
++
++Zeppelin.DbcGuard.Enable = 1
++
+ #
+ #    LogsDir
+ #        Description: Logs directory setting.
+diff --git a/src/server/game/World/World.cpp b/src/server/game/World/World.cpp
+index 479c7f1c8..bd040597a 100644
+--- a/src/server/game/World/World.cpp
++++ b/src/server/game/World/World.cpp
+@@ -116,6 +116,63 @@ float World::_maxVisibleDistanceInBGArenas   = DEFAULT_VISIBILITY_BGARENAS;
+ 
+ Realm realm;
+ 
++namespace
++{
++    // Zeppelin (ACI-570): refuse to boot when data/dbc holds a stock / client-extracted set.
++    // A boot on stock DBCs is not harmless: AchievementGlobalMgr::LoadAchievementCriteriaList /
++    // LoadCompletedAchievements DELETE every custom achievement and criteria row from
++    // character_achievement(_progress) for ALL characters, and per-login checks strip skills and
++    // mail away gear. This check runs right after LoadDBCStores, before any of that.
++    // The sentinels are custom rows that stock 3.3.5a DBCs do not have; the server's data/dbc
++    // must be a copy of Zeppelin-Craft/cli/DBC Exports (`zep world dbc-check`).
++    void CheckZeppelinDbcSentinels(std::string const& dataPath)
++    {
++        if (!sConfigMgr->GetOption<bool>("Zeppelin.DbcGuard.Enable", true))
++        {
++            LOG_WARN("server.loading", "Zeppelin DBC guard DISABLED (Zeppelin.DbcGuard.Enable = 0): custom DBC rows not checked.");
++            return;
++        }
++
++        struct DbcSentinel
++        {
++            char const* what;
++            bool present;
++        };
++
++        DbcSentinel const sentinels[] =
++        {
++            { "AreaTable.dbc 4714 (Gilneas)",                 sAreaTableStore.LookupEntry(4714) != nullptr },
++            { "Achievement.dbc 5240 (Gilneas Quests)",        sAchievementStore.LookupEntry(5240) != nullptr },
++            { "Spell.dbc 900109 (Natural Endurance)",         sSpellStore.LookupEntry(900109) != nullptr },
++            { "FactionTemplate.dbc 2201",                     sFactionTemplateStore.LookupEntry(2201) != nullptr },
++            { "CreatureDisplayInfo.dbc 28823",                sCreatureDisplayInfoStore.LookupEntry(28823) != nullptr },
++        };
++
++        std::string missing;
++        for (DbcSentinel const& sentinel : sentinels)
++        {
++            if (sentinel.present)
++                continue;
++
++            if (!missing.empty())
++                missing += ", ";
++            missing += sentinel.what;
++        }
++
++        if (missing.empty())
++        {
++            LOG_INFO("server.loading", "Zeppelin DBC guard passed: custom sentinel rows present in {}dbc/", dataPath);
++            return;
++        }
++
++        LOG_FATAL("server.loading", "Zeppelin DBC guard: {}dbc/ is missing custom rows: {}.", dataPath, missing);
++        LOG_FATAL("server.loading", "Zeppelin DBC guard: data/dbc is a stock or client-extracted DBC set (map_extractor without -e 1/-e 5, or 'cp -r dbc' into data/). "
++            "Booting on it deletes custom achievements for every character. Copy Zeppelin-Craft/cli/DBC Exports/*.dbc into data/dbc (zep world dbc-check --fix) and start again. "
++            "ABORTING BOOT. (ACI-570; Zeppelin.DbcGuard.Enable = 0 bypasses this check)");
++        exit(1);
++    }
++}
++
+ /// World constructor
+ World::World()
+ {
+@@ -385,6 +442,9 @@ void World::SetInitialWorldSettings()
+     LoadDBCStores(_dataPath);
+     DetectDBCLang();
+ 
++    // Zeppelin (ACI-570): abort before any loader can clean character data against a stock DBC set.
++    CheckZeppelinDbcSentinels(_dataPath);
++
+     // Load cinematic cameras
+     LoadM2Cameras(_dataPath);
+ 
+-- 
+2.34.1
+
