@@ -450,3 +450,14 @@ INSERT INTO vehicleseat SET
   `camera_seat_zoom_min` = 0,
   `camera_seat_zoom_max` = 0;
 
+
+-- ACI-548, quest 24438 "Exodus": seats of Vehicle 958 (both Stagecoach Harnesses 43336 / 43353:
+-- horses 43338 in 8195/8196, carriage in 8197), AUTO-ported from Whitemane with the donor's
+-- boarding jump (enter speed 7, arc 1-4 yd, JumpStart/Jump 37/38). The accessories are summoned
+-- at the harness origin and board on the client's enter jump, so when a horse click summons the
+-- moving harness 43353, its horses visibly leapt out of the carriage onto the harness ("a horse
+-- flies out of nowhere"). Make the enter instant: no arc, no jump animation. Only accessories use
+-- these seats (no player ever boards them). Client data: PATCH-Z parse build.
+UPDATE vehicleseat SET `enter_speed` = 1000, `enter_min_arc_height` = 0, `enter_max_arc_height` = 0, `enter_anim_start` = -1, `enter_anim_loop` = -1 WHERE id = 8195;  -- was 7 / 1 / 4 / 37 / 38
+UPDATE vehicleseat SET `enter_speed` = 1000, `enter_min_arc_height` = 0, `enter_max_arc_height` = 0, `enter_anim_start` = -1, `enter_anim_loop` = -1 WHERE id = 8196;  -- was 7 / 1 / 4 / 37 / 38
+UPDATE vehicleseat SET `enter_speed` = 1000, `enter_min_arc_height` = 0, `enter_max_arc_height` = 0, `enter_anim_start` = -1, `enter_anim_loop` = -1 WHERE id = 8197;  -- was 7 / 1 / 4 / 37 / 38

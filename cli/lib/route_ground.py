@@ -178,3 +178,47 @@ def _split(a, b, floor, lift, tol, step, min_len):
         return [b]
     mid = (None, at[0], at[1], at[2], None)
     return _split(a, mid, floor, lift, tol, step, min_len) + _split(mid, b, floor, lift, tol, step, min_len)
+
+
+def _catmull(p0, p1, p2, p3, t):
+    """Uniform Catmull-Rom point, the same basis as the core's Movement::Spline (and the client)."""
+    t2, t3 = t * t, t * t * t
+    return tuple(0.5 * (2 * b + (-a + c) * t + (2 * a - 5 * b + 4 * c - d) * t2 + (-a + 3 * b - 3 * c + d) * t3)
+                 for a, b, c, d in zip(p0, p1, p2, p3))
+
+
+def resample_catmull(points, floor: Floor, step=6.0, lift=0.02, keep_over=3.0):
+    """Resample a smooth (Catmull-Rom) waypoint path along its own curve, every ~`step` yd, and put
+    the points on the floor (ACI-548 Exodus stagecoach).
+
+    A smoothTransition path is ONE Catmull-Rom spline through the nodes; between sparse nodes the
+    client draws the curve's z, not the ground, so a ground walker sinks into crests and floats
+    over dips. Sampling the curve itself keeps the driven line (corners stay where they were) and
+    only adds nodes. The ends are padded by repeating the first/last node, as Movement::Spline does.
+
+    z: floor + lift, except where the curve runs more than `keep_over` yd over the heightmap: a
+    WMO deck the heightmap cannot see (a bridge); there the curve z is kept, and the core's own
+    UpdateAllowedPositionZ (vmap-aware) seats the node on the deck at run time.
+
+    points: [(id, x, y, z, extra)]. Returns [(orig_id or None, x, y, z, extra)].
+    """
+    if len(points) < 3:
+        return [(p[0], p[1], p[2], p[3], p[4]) for p in points]
+    xyz = [p[1:4] for p in points]
+    pad = [xyz[0]] + xyz + [xyz[-1]]
+    raw = []                                   # (orig_id, x, y, z, extra)
+    for i in range(len(xyz) - 1):
+        p0, p1, p2, p3 = pad[i], pad[i + 1], pad[i + 2], pad[i + 3]
+        fine = [_catmull(p0, p1, p2, p3, k / 50) for k in range(51)]
+        length = sum(math.hypot(b[0] - a[0], b[1] - a[1]) for a, b in zip(fine, fine[1:]))
+        n = max(1, int(math.ceil(length / step)))
+        raw.append((points[i][0], *xyz[i], points[i][4]))
+        for k in range(1, n):
+            raw.append((None, *_catmull(p0, p1, p2, p3, k / n), None))
+    raw.append((points[-1][0], *xyz[-1], points[-1][4]))
+    fl = floor.heights([(r[1], r[2]) for r in raw])
+    out = []
+    for r, (f, _k) in zip(raw, fl):
+        z = r[3] if f is None or r[3] - f > keep_over else f + lift
+        out.append((r[0], r[1], r[2], z, r[4]))
+    return out
