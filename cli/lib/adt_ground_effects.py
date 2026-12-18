@@ -12,14 +12,20 @@ Open Azeroth's map-0 Gilneas tiles come from Cata map 638 "Gilneas". Its effect 
 layer that carries one is bare. Map 654 Gilneas2 (the zone that shipped) uses other ids for the same
 textures (19106, 19194, 19207, ...), and those rows are in our DBC.
 
+The goblin zones (ACI-568 goblin pass) re-host Cata map 648 LostIsles on Kalimdor at a tile offset
+(terrain_swaps.json "4720" tile_shift [24, 1]: our X_Y = donor (X-24)_(Y-1)). Map 648 carries the same dead
+ids as OA (18312, 18320, 18382, ...: in no client DBC, Cata 4.3.4 included); its terrain-swap maps
+LostIslesPhase1/2 use live ids for the grass, sand and dirt textures (18318, 18319, 18313, 18316, 19777).
+
 Rules (`plan_tile`), all reported:
 
 dead        our layer's effect is not live (no row / density 0 / no doodad model resolves in load
             order). Live layers are never touched, so the port can only add clutter.
-donor       the donor tile's chunk with the same index has a layer with the same texture whose
-            effect is live: take it (the first such layer).
+donor       a donor tile's chunk with the same index (donor tile = our tile - tile_shift) has a layer
+            with the same texture whose effect is live: take it (the first such layer; donor maps are
+            tried in the order given, so the base map wins over its swap maps).
 texture     no donor match (no donor tile, or the donor chunk lacks the texture): take the live
-            effect the donor map uses most for that texture over the whole donor map; ties -> lowest id.
+            effect the donor maps use most for that texture over all their tiles; ties -> lowest id.
             Off with texture_fallback=False.
 none        nothing live for the texture anywhere in the donor map (Blizzard gave it no clutter:
             dirt, rock, cobble, sand in Gilneas): left as it is.
@@ -151,15 +157,19 @@ def texture_majority(donor_tiles: Iterable[List[List[Tuple[str, int, int]]]], ta
     return {t: sorted(c.items(), key=lambda kv: (-kv[1], kv[0]))[0][0] for t, c in use.items()}
 
 
-def plan_tile(adt: AdtFile, donor: Optional[List[List[Tuple[str, int, int]]]], table: EffectTable,
+def plan_tile(adt: AdtFile, donors, table: EffectTable,
               areas: Optional[Set[int]], majority: Dict[str, int], texture_fallback: bool = True) -> Dict:
-    """layer_effects steps for one of our tiles plus a report."""
+    """layer_effects steps for one of our tiles plus a report.
+    donors: the matching donor tiles' per-MCNK layers (donor_layers), one per donor map in priority
+    order, None for a map without that tile. A single tile (list of chunks) is accepted as before."""
+    if donors and donors[0] is not None and (not donors[0] or isinstance(donors[0][0], tuple)):
+        donors = [donors]                 # one donor tile, not a list of them
     steps, rep = [], Counter()
     dead_tex = Counter()
     for ci, (payload, layers) in enumerate(zip(adt.mcnks(), adt.texture_layers())):
         if areas is not None and struct.unpack_from('<I', payload, 0x34)[0] not in areas:
             continue
-        dl = donor[ci] if donor and ci < len(donor) else []
+        dl = [lay for d in (donors or []) if d and ci < len(d) for lay in d[ci]]
         for li, (tex, _, eff) in enumerate(layers):
             if table.live(eff):
                 rep['live'] += 1
