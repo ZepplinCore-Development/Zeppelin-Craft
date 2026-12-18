@@ -1,0 +1,31 @@
+From e6ebbeeef28511b63436bbac551f978ae47530c2 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Fri, 18 Dec 2026 13:56:03 +0000
+Subject: [PATCH] WIP: ACI-499 - runner: (0,0) position while seated on an
+ unresolved vehicle is not a displacement (Kezan Hot Rod)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJTszCPe7S31Jed8ChX
+---
+ zeppelin/tests/start_area.py | 5 ++++-
+ 1 file changed, 4 insertions(+), 1 deletion(-)
+
+diff --git a/zeppelin/tests/start_area.py b/zeppelin/tests/start_area.py
+index 2c7c497..65f5bf2 100644
+--- a/zeppelin/tests/start_area.py
++++ b/zeppelin/tests/start_area.py
+@@ -5014,7 +5014,10 @@ class Runner:
+                     ox = max(min(bx1, bx2) - me["x"], 0, me["x"] - max(bx1, bx2))
+                     oy = max(min(by1, by2) - me["y"], 0, me["y"] - max(by1, by2))
+                     return math.hypot(ox, oy)
+-                far = min(outside(*b) for b in boxes)
++                # (0,0) = no position yet: seated on a vehicle the session has not resolved (Kezan's
++                # Hot Rod, ACI-499 2026-12-18) - protobuf JSON drops zero fields; never a displacement
++                unknown = not me.get("x") and not me.get("y")
++                far = 0 if unknown else min(outside(*b) for b in boxes)
+                 if far > 1000:
+                     where = "on another map" if far >= 1e9 else f"{far:.0f} yd outside the area"
+                     print(f"[FAIL] displaced to ({me['x']:.0f},{me['y']:.0f}) on map {me.get('map', self.w.map)}, "
+-- 
+2.34.1
+
