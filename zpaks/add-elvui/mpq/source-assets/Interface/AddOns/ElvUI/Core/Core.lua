@@ -837,6 +837,7 @@ end
 
 function E:UpdateAll(ignoreInstall)
 	E.private = E.charSettings.profile
+	if _G.ZepInventoryFrame then E.private.bags.enable = false end -- Zeppelin ACF-249: the client's built-in inventory owns the bags
 	E.db = E.data.profile
 	E.global = E.data.global
 	E.db.theme = nil
@@ -1268,6 +1269,7 @@ function E:Initialize()
 	self.charSettings = E.Libs.AceDB:New("ElvPrivateDB", self.privateVars)
 	E.Libs.DualSpec:EnhanceDatabase(self.data, "ElvUI")
 	self.private = self.charSettings.profile
+	if _G.ZepInventoryFrame then self.private.bags.enable = false end -- Zeppelin ACF-249: the client's built-in inventory owns the bags
 	self.db = self.data.profile
 	self.global = self.data.global
 

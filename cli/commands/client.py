@@ -1351,8 +1351,9 @@ def client_key(keys):
 
 
 @hostcall
-def mouse(x, y, button=0, move_only=False):
-    """Move the pointer to (x, y) in client-window pixels; click `button` (1 left, 3 right) unless move_only."""
+def mouse(x, y, button=0, move_only=False, mods=()):
+    """Move the pointer to (x, y) in client-window pixels; click `button` (1 left, 3 right) unless move_only.
+    `mods` = xdotool key names held through the press (alt, shift, ctrl)."""
     w = _xtool('xdotool', 'search', '--name', WINDOW_NAME, check=False).stdout.split()
     if not w:
         raise click.ClickException('client window not found - zep client drive first')
@@ -1360,9 +1361,15 @@ def mouse(x, y, button=0, move_only=False):
     _xtool('xdotool', 'mousemove', '--window', w[0], str(x), str(y))
     time.sleep(0.5)  # let the client see the hover (mouseover unit, button highlight) before the press
     if not move_only:
+        for m in mods:
+            _xtool('xdotool', 'keydown', '--window', w[0], m)
+        if mods:
+            time.sleep(0.15)  # the client polls modifier state: let it see the key before the press
         _xtool('xdotool', 'mousedown', '--window', w[0], str(button))
         time.sleep(0.15)
         _xtool('xdotool', 'mouseup', '--window', w[0], str(button))
+        for m in reversed(mods):
+            _xtool('xdotool', 'keyup', '--window', w[0], m)
 
 
 @client.command('click')
@@ -1370,7 +1377,10 @@ def mouse(x, y, button=0, move_only=False):
 @click.argument('y', type=int)
 @click.option('--right', is_flag=True, help='right-click (interact with an NPC / object)')
 @click.option('--move', 'move_only', is_flag=True, help='only move the pointer (hover), no click')
-def client_click(x, y, right, move_only):
+@click.option('--alt', is_flag=True, help='hold Alt through the click')
+@click.option('--shift', is_flag=True, help='hold Shift through the click')
+@click.option('--ctrl', is_flag=True, help='hold Ctrl through the click')
+def client_click(x, y, right, move_only, alt, shift, ctrl):
     """Click in the client window at X Y (window pixels, same as `zep client shot`; 0,0 = top left).
 
     `--right` = right-click, e.g. interact with an NPC standing at that spot: `zep client click 640 380 --right`.
@@ -1378,9 +1388,13 @@ def client_click(x, y, right, move_only):
     Traps: the press is held 0.15 s and the pointer settles 0.5 s first - at the 20 FPS cap a quicker click
     can land before the client registers the hover and is ignored. Screen-space UI positions under ElvUI
     differ from stock: read a button's spot from a probe (GetCenter() * GetEffectiveScale()) or a shot.
+    `--alt/--shift/--ctrl` hold that modifier through the press, e.g. Alt + right-click a bag slot to deposit
+    it to the Item Vault (ACF-249): `zep client click 960 590 --right --alt`.
     """
-    mouse(x, y, 3 if right else 1, move_only)
-    click.echo('moved' if move_only else f'{"right" if right else "left"}-clicked {x},{y}')
+    mods = tuple(m for m, on in (('alt', alt), ('shift', shift), ('ctrl', ctrl)) if on)
+    mouse(x, y, 3 if right else 1, move_only, mods)
+    held = ''.join(f'{m}+' for m in mods)
+    click.echo('moved' if move_only else f'{held}{"right" if right else "left"}-clicked {x},{y}')
 
 
 @hostcall

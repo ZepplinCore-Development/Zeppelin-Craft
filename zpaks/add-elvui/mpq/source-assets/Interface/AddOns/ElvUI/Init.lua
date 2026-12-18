@@ -155,6 +155,7 @@ function AddOn:OnInitialize()
 			self:CopyTable(self.private, ElvPrivateDB.profiles[profileKey])
 		end
 	end
+	if _G.ZepInventoryFrame then self.private.bags.enable = false end -- Zeppelin ACF-249: the client's built-in inventory owns the bags
 
 	self.twoPixelsPlease = false
 	self.ScanTooltip = CreateFrame("GameTooltip", "ElvUI_ScanTooltip", _G.UIParent, "GameTooltipTemplate")

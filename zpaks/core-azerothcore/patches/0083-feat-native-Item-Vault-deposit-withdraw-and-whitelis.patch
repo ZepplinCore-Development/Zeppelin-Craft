@@ -1,0 +1,452 @@
+From 2b82b718673d0119e9411f166b9d4e7cf2898f98 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Fri, 18 Dec 2026 12:12:49 +0000
+Subject: [PATCH] feat: native Item Vault deposit/withdraw and whitelist
+ (ACF-249)
+
+- CMSG_ZEP_ITEM_VAULT (0x288, unused SET_PVP_RANK_CHEAT): deposit all, deposit one stack, withdraw one stack
+- Withdraw takes from the vault first and returns it on failure (no duplication)
+- Whitelist = world table zep_item_vault_allowed, loaded at startup; core creates item_vault.storage
+- Replaces the ALE/CSMH vault handlers used by the Item-Vault addon
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJVJfHrSXsZ8woiSo5e
+---
+ src/server/game/Server/Protocol/Opcodes.cpp   |   2 +-
+ src/server/game/Server/Protocol/Opcodes.h     |   2 +
+ src/server/game/Server/WorldSession.h         |   1 +
+ src/server/game/Spells/ZepItemVault.cpp       | 285 +++++++++++++++++-
+ src/server/game/Spells/ZepItemVault.h         |  31 +-
+ .../scripts/Custom/zeppelin_item_vault.cpp    |  17 +-
+ 6 files changed, 332 insertions(+), 6 deletions(-)
+
+diff --git a/src/server/game/Server/Protocol/Opcodes.cpp b/src/server/game/Server/Protocol/Opcodes.cpp
+index 8a4461358..9e192b6ef 100644
+--- a/src/server/game/Server/Protocol/Opcodes.cpp
++++ b/src/server/game/Server/Protocol/Opcodes.cpp
+@@ -776,7 +776,7 @@ void OpcodeTable::Initialize()
+     /*0x285*/ DEFINE_SERVER_OPCODE_HANDLER(SMSG_RECEIVED_MAIL,                                      STATUS_NEVER);
+     /*0x286*/ DEFINE_SERVER_OPCODE_HANDLER(SMSG_RAID_GROUP_ONLY,                                    STATUS_NEVER);
+     /*0x287*/ DEFINE_HANDLER(CMSG_SET_DURABILITY_CHEAT,                                             STATUS_NEVER,      PROCESS_INPLACE,        &WorldSession::Handle_NULL                              );
+-    /*0x288*/ DEFINE_HANDLER(CMSG_SET_PVP_RANK_CHEAT,                                               STATUS_NEVER,      PROCESS_INPLACE,        &WorldSession::Handle_NULL                              );
++    /*0x288*/ DEFINE_HANDLER(CMSG_ZEP_ITEM_VAULT,                                                   STATUS_LOGGEDIN,   PROCESS_THREADUNSAFE,   &WorldSession::HandleZepItemVault                       ); // CUSTOM (ACF-249), was SET_PVP_RANK_CHEAT
+     /*0x289*/ DEFINE_HANDLER(CMSG_ADD_PVP_MEDAL_CHEAT,                                              STATUS_NEVER,      PROCESS_INPLACE,        &WorldSession::Handle_NULL                              );
+     /*0x28A*/ DEFINE_HANDLER(CMSG_DEL_PVP_MEDAL_CHEAT,                                              STATUS_NEVER,      PROCESS_INPLACE,        &WorldSession::Handle_NULL                              );
+     /*0x28B*/ DEFINE_HANDLER(CMSG_SET_PVP_TITLE,                                                    STATUS_NEVER,      PROCESS_INPLACE,        &WorldSession::Handle_NULL                              );
+diff --git a/src/server/game/Server/Protocol/Opcodes.h b/src/server/game/Server/Protocol/Opcodes.h
+index c14db8494..537925fc9 100644
+--- a/src/server/game/Server/Protocol/Opcodes.h
++++ b/src/server/game/Server/Protocol/Opcodes.h
+@@ -676,6 +676,8 @@ enum Opcodes : uint16
+     SMSG_RAID_GROUP_ONLY                            = 0x286,
+     CMSG_SET_DURABILITY_CHEAT                       = 0x287,
+     CMSG_SET_PVP_RANK_CHEAT                         = 0x288,
++    // CUSTOM (ACF-249): reuses the unused 0x288 for Item Vault deposit/withdraw requests (Zeppelin x64 client)
++    CMSG_ZEP_ITEM_VAULT                             = 0x288,
+     CMSG_ADD_PVP_MEDAL_CHEAT                        = 0x289,
+     CMSG_DEL_PVP_MEDAL_CHEAT                        = 0x28A,
+     CMSG_SET_PVP_TITLE                              = 0x28B,
+diff --git a/src/server/game/Server/WorldSession.h b/src/server/game/Server/WorldSession.h
+index 8bab5c9e7..f7bf45762 100644
+--- a/src/server/game/Server/WorldSession.h
++++ b/src/server/game/Server/WorldSession.h
+@@ -712,6 +712,7 @@ public:
+     void IncrementOrderCounter() { ++_orderCounter; }
+ public:                                                 // opcodes handlers
+     void Handle_NULL(WorldPacket& null);                // not used
++    void HandleZepItemVault(WorldPacket& recvData);     // CUSTOM (ACF-249): CMSG_ZEP_ITEM_VAULT, in Spells/ZepItemVault.cpp
+     void Handle_EarlyProccess(WorldPacket& recvPacket); // just mark packets processed in WorldSocket::OnRead
+     void Handle_ServerSide(WorldPacket& recvPacket);    // sever side only, can't be accepted from client
+     void Handle_Deprecated(WorldPacket& recvPacket);    // never used anymore by client
+diff --git a/src/server/game/Spells/ZepItemVault.cpp b/src/server/game/Spells/ZepItemVault.cpp
+index 493835b7e..f6ceb47d0 100644
+--- a/src/server/game/Spells/ZepItemVault.cpp
++++ b/src/server/game/Spells/ZepItemVault.cpp
+@@ -12,9 +12,15 @@
+ #include "SpellMgr.h"
+ #include "WorldPacket.h"
+ #include "WorldSession.h"
++#include "Bag.h"
++#include "Chat.h"
++#include "Item.h"
++#include "ObjectMgr.h"
++#include "StringFormat.h"
+ #include <algorithm>
++#include <unordered_set>
+ 
+-// Raw queries on purpose: `item_vault` is created by the ALE migration after the worldserver has prepared
++// Raw queries on purpose: `item_vault` is created at startup (LoadAllowed), after the worldserver has prepared
+ // its statements, so a prepared statement on it would fail to prepare on a fresh database. Only integers
+ // are formatted in.
+ 
+@@ -92,3 +98,280 @@ void ZepItemVault::SendCounts(Player* player, std::vector<std::pair<uint32, uint
+ 
+     player->SendDirectMessage(&data);
+ }
++
++// ---------------------------------------------------------------------------------------------------------------
++// Whitelist, deposit and withdraw (CMSG_ZEP_ITEM_VAULT)
++// ---------------------------------------------------------------------------------------------------------------
++
++namespace
++{
++    std::unordered_set<uint32> sAllowed;
++
++    std::string const VAULT_PREFIX = "|cff33ccff[Item Vault]|r ";
++
++    std::string ItemLink(Player const* player, uint32 itemId)
++    {
++        ItemTemplate const* proto = sObjectMgr->GetItemTemplate(itemId);
++        if (!proto)
++            return Acore::StringFormat("item {}", itemId);
++
++        std::string name = proto->Name1;
++        if (ItemLocale const* locale = sObjectMgr->GetItemLocale(itemId))
++            ObjectMgr::GetLocaleString(locale->Name, player->GetSession()->GetSessionDbLocaleIndex(), name);
++
++        return Acore::StringFormat("|c{:08x}|Hitem:{}:0:0:0:0:0:0:0:0:0|h[{}]|h|r",
++            ItemQualityColors[proto->Quality < MAX_ITEM_QUALITY ? proto->Quality : 0], itemId, name);
++    }
++
++    void Say(Player* player, std::string const& text)
++    {
++        ChatHandler(player->GetSession()).SendSysMessage(VAULT_PREFIX + text);
++    }
++
++    void SayError(Player* player, std::string const& text)
++    {
++        ChatHandler(player->GetSession()).SendSysMessage(VAULT_PREFIX + "|cffff2020" + text + "|r");
++    }
++
++    // Adds `count` to the account's stored quantity; returns the new quantity.
++    uint32 AddToVault(Player* player, uint32 itemId, uint32 count)
++    {
++        CharacterDatabase.DirectExecute(
++            "INSERT INTO `item_vault`.`storage` (`account_id`, `item_template_id`, `quantity`) VALUES ({}, {}, {}) "
++            "ON DUPLICATE KEY UPDATE `quantity` = `quantity` + {}",
++            player->GetSession()->GetAccountId(), itemId, count, count);
++
++        return ZepItemVault::GetCount(player, itemId);
++    }
++
++    // A stack the vault may take: whitelisted, and not in a state a deposit would lose (trade window,
++    // refund timer, wrapped, enchanted or socketed - trade goods never are, but a stray one must not vanish).
++    bool CanDeposit(Item const* item)
++    {
++        if (!item || !ZepItemVault::IsAllowed(item->GetEntry()))
++            return false;
++
++        if (item->IsInTrade() || item->IsRefundable() || item->IsWrapped() || item->IsBOPTradable())
++            return false;
++
++        for (uint32 slot = PERM_ENCHANTMENT_SLOT; slot < MAX_ENCHANTMENT_SLOT; ++slot)
++            if (item->GetEnchantmentId(EnchantmentSlot(slot)))
++                return false;
++
++        return true;
++    }
++
++    // Server bag/slot of a client container position (backpack 0, bags 1-4; slot 1-based).
++    bool ServerPos(Player const* player, uint8 clientBag, uint8 clientSlot, uint8& bag, uint8& slot)
++    {
++        if (!clientSlot)
++            return false;
++
++        if (clientBag == 0)
++        {
++            bag = INVENTORY_SLOT_BAG_0;
++            slot = INVENTORY_SLOT_ITEM_START + clientSlot - 1;
++            return slot < INVENTORY_SLOT_ITEM_END;
++        }
++
++        if (clientBag > 4)
++            return false;
++
++        bag = INVENTORY_SLOT_BAG_START + clientBag - 1;
++        slot = clientSlot - 1;
++        Bag const* container = player->GetBagByPos(bag);
++        return container && slot < container->GetBagSize();
++    }
++}
++
++void ZepItemVault::LoadAllowed()
++{
++    // The vault's own schema (was the ALE module's migration; same definition, so an existing vault is kept).
++    CharacterDatabase.DirectExecute("CREATE DATABASE IF NOT EXISTS `item_vault` "
++        "DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci");
++    CharacterDatabase.DirectExecute("CREATE TABLE IF NOT EXISTS `item_vault`.`storage` ("
++        "`account_id` INT UNSIGNED NOT NULL, `item_template_id` INT UNSIGNED NOT NULL, "
++        "`quantity` INT UNSIGNED NOT NULL, PRIMARY KEY (`account_id`, `item_template_id`))");
++
++    sAllowed.clear();
++
++    if (QueryResult result = WorldDatabase.Query("SELECT `item_id` FROM `zep_item_vault_allowed`"))
++    {
++        do
++        {
++            sAllowed.insert((*result)[0].Get<uint32>());
++        } while (result->NextRow());
++    }
++
++    LOG_INFO("server.loading", ">> Loaded {} Item Vault items (ACF-249)", sAllowed.size());
++}
++
++bool ZepItemVault::IsAllowed(uint32 itemId)
++{
++    return sAllowed.contains(itemId);
++}
++
++void ZepItemVault::DepositAll(Player* player)
++{
++    // Item ids in the order first met, with the amount deposited.
++    std::vector<std::pair<uint32, uint32>> deposited;
++
++    auto depositAt = [&](uint8 bag, uint8 slot)
++    {
++        Item* item = player->GetItemByPos(bag, slot);
++        if (!CanDeposit(item))
++            return;
++
++        uint32 itemId = item->GetEntry();
++        uint32 count = item->GetCount();
++        player->DestroyItem(bag, slot, true);
++
++        auto itr = std::find_if(deposited.begin(), deposited.end(),
++            [itemId](auto const& d) { return d.first == itemId; });
++        if (itr == deposited.end())
++            deposited.emplace_back(itemId, count);
++        else
++            itr->second += count;
++    };
++
++    for (uint8 slot = INVENTORY_SLOT_ITEM_START; slot < INVENTORY_SLOT_ITEM_END; ++slot)
++        depositAt(INVENTORY_SLOT_BAG_0, slot);
++
++    for (uint8 bag = INVENTORY_SLOT_BAG_START; bag < INVENTORY_SLOT_BAG_END; ++bag)
++        if (Bag* container = player->GetBagByPos(bag))
++            for (uint8 slot = 0; slot < container->GetBagSize(); ++slot)
++                depositAt(bag, slot);
++
++    if (deposited.empty())
++    {
++        Say(player, "Nothing to deposit.");
++        return;
++    }
++
++    std::vector<std::pair<uint32, uint32>> counts;
++    for (auto const& [itemId, count] : deposited)
++    {
++        uint32 stored = AddToVault(player, itemId, count);
++        Say(player, Acore::StringFormat("Deposited {}x {} (vault: {})", count, ItemLink(player, itemId), stored));
++        counts.emplace_back(itemId, stored);
++    }
++
++    SendCounts(player, counts, false);
++}
++
++void ZepItemVault::Deposit(Player* player, uint8 clientBag, uint8 clientSlot)
++{
++    uint8 bag = 0;
++    uint8 slot = 0;
++    if (!ServerPos(player, clientBag, clientSlot, bag, slot))
++        return;
++
++    Item* item = player->GetItemByPos(bag, slot);
++    if (!item)
++        return;
++
++    uint32 itemId = item->GetEntry();
++    if (!CanDeposit(item))
++    {
++        SayError(player, ItemLink(player, itemId) + " cannot be stored in the vault.");
++        return;
++    }
++
++    uint32 count = item->GetCount();
++    player->DestroyItem(bag, slot, true);
++
++    uint32 stored = AddToVault(player, itemId, count);
++    Say(player, Acore::StringFormat("Deposited {}x {} (vault: {})", count, ItemLink(player, itemId), stored));
++    SendCounts(player, { { itemId, stored } }, false);
++}
++
++void ZepItemVault::Withdraw(Player* player, uint32 itemId)
++{
++    ItemTemplate const* proto = sObjectMgr->GetItemTemplate(itemId);
++    uint32 stored = GetCount(player, itemId);
++
++    if (!proto || !stored)
++    {
++        SayError(player, "You have no " + ItemLink(player, itemId) + " in the vault.");
++        SendCounts(player, { { itemId, stored } }, false);
++        return;
++    }
++
++    uint32 count = std::min(stored, std::max<uint32>(proto->GetMaxStackSize(), 1));
++
++    ItemPosCountVec dest;
++    uint32 noSpace = 0;
++    if (player->CanStoreNewItem(NULL_BAG, NULL_SLOT, dest, itemId, count, &noSpace) != EQUIP_ERR_OK)
++    {
++        count -= std::min(noSpace, count);
++        dest.clear();
++
++        if (!count || player->CanStoreNewItem(NULL_BAG, NULL_SLOT, dest, itemId, count) != EQUIP_ERR_OK)
++        {
++            SayError(player, "Your bags are full.");
++            return;
++        }
++    }
++
++    // Take from the vault first, so a failure can never duplicate items. Short (the count changed
++    // since it was read): put back what was taken and give nothing.
++    if (uint32 taken = Take(player, itemId, count); taken != count)
++    {
++        if (taken)
++            SendCounts(player, { { itemId, AddToVault(player, itemId, taken) } }, false);
++        SayError(player, "Could not withdraw " + ItemLink(player, itemId) + ".");
++        return;
++    }
++
++    Item* item = player->StoreNewItem(dest, itemId, true, Item::GenerateItemRandomPropertyId(itemId));
++    if (!item)
++    {
++        uint32 back = AddToVault(player, itemId, count);
++        SendCounts(player, { { itemId, back } }, false);
++        SayError(player, "Could not withdraw " + ItemLink(player, itemId) + ".");
++        return;
++    }
++
++    player->SendNewItem(item, count, true, false);
++    Say(player, Acore::StringFormat("Withdrew {}x {} (vault: {})",
++        count, ItemLink(player, itemId), GetCount(player, itemId)));
++}
++
++// CMSG_ZEP_ITEM_VAULT (0x288): see ZepItemVault.h.
++void WorldSession::HandleZepItemVault(WorldPacket& recvData)
++{
++    Player* player = GetPlayer();
++    if (!player || !player->IsInWorld() || player->isDead())
++    {
++        recvData.rfinish();
++        return;
++    }
++
++    uint8 action = 0;
++    recvData >> action;
++
++    switch (action)
++    {
++        case ZepItemVault::ACTION_DEPOSIT_ALL:
++            ZepItemVault::DepositAll(player);
++            break;
++        case ZepItemVault::ACTION_DEPOSIT:
++        {
++            uint8 bag = 0;
++            uint8 slot = 0;
++            recvData >> bag >> slot;
++            ZepItemVault::Deposit(player, bag, slot);
++            break;
++        }
++        case ZepItemVault::ACTION_WITHDRAW:
++        {
++            uint32 itemId = 0;
++            recvData >> itemId;
++            ZepItemVault::Withdraw(player, itemId);
++            break;
++        }
++        default:
++            recvData.rfinish();
++            break;
++    }
++}
+diff --git a/src/server/game/Spells/ZepItemVault.h b/src/server/game/Spells/ZepItemVault.h
+index 359f80b6b..4345b7548 100644
+--- a/src/server/game/Spells/ZepItemVault.h
++++ b/src/server/game/Spells/ZepItemVault.h
+@@ -14,8 +14,18 @@
+  *
+  * The Zeppelin x64 client mirrors the count (WowClient64 extension ZepItemVault) from
+  *   SMSG_ZEP_ITEM_VAULT (0x3A6): uint8 full, uint32 n, n x { uint32 item, uint32 count }
+- * full = 1 replaces the client's table (sent at login), full = 0 updates the listed items. The ALE
+- * deposit/withdraw handlers send full = 0 updates too (utility/vault-chat.lua).
++ * full = 1 replaces the client's table (sent at login), full = 0 updates the listed items.
++ *
++ * Deposit and withdraw are native too (they replaced the Item-Vault addon / CSMH / ALE handlers):
++ *   CMSG_ZEP_ITEM_VAULT (0x288, the unused SET_PVP_RANK_CHEAT): uint8 action, then
++ *     1 DEPOSIT_ALL  -                      every whitelisted stack in the backpack and bags 1-4
++ *     2 DEPOSIT      uint8 bag, uint8 slot  one stack; client container numbering (bag 0 = backpack, 1-4;
++ *                                           slot 1-based, as GetContainerItemInfo)
++ *     3 WITHDRAW     uint32 item            one full stack (or what the bags have room for)
++ * Every change prints a chat line and sends a full = 0 update.
++ *
++ * The whitelist is the world table `zep_item_vault_allowed`
++ * (zpaks/mod-item-vault/sql/zz_[F-249]_item_vault_allowed.sql), loaded at startup.
+  */
+ 
+ #ifndef ZEPPELIN_ITEM_VAULT_H
+@@ -30,6 +40,23 @@ class SpellInfo;
+ 
+ namespace ZepItemVault
+ {
++    enum Action : uint8
++    {
++        ACTION_DEPOSIT_ALL = 1,
++        ACTION_DEPOSIT     = 2,
++        ACTION_WITHDRAW    = 3,
++    };
++
++    // Reads `zep_item_vault_allowed` (startup).
++    void LoadAllowed();
++
++    // True when the vault accepts the item.
++    bool IsAllowed(uint32 itemId);
++
++    void DepositAll(Player* player);
++    void Deposit(Player* player, uint8 clientBag, uint8 clientSlot);
++    void Withdraw(Player* player, uint32 itemId);
++
+     // True when the spell is on a profession or secondary skill line.
+     bool AppliesTo(SpellInfo const* spellInfo);
+ 
+diff --git a/src/server/scripts/Custom/zeppelin_item_vault.cpp b/src/server/scripts/Custom/zeppelin_item_vault.cpp
+index 1e20dd84a..e1ab1666e 100644
+--- a/src/server/scripts/Custom/zeppelin_item_vault.cpp
++++ b/src/server/scripts/Custom/zeppelin_item_vault.cpp
+@@ -1,10 +1,11 @@
+ /*
+- * Zeppelin (ACF-249) - craft from the Item Vault: send the account's vault counts to the client at
+- * login (SMSG_ZEP_ITEM_VAULT, full table). See src/server/game/Spells/ZepItemVault.h.
++ * Zeppelin (ACF-249) - the Item Vault: load the whitelist at startup, send the account's vault counts to
++ * the client at login (SMSG_ZEP_ITEM_VAULT, full table). See src/server/game/Spells/ZepItemVault.h.
+  */
+ 
+ #include "Player.h"
+ #include "PlayerScript.h"
++#include "WorldScript.h"
+ #include "ZepItemVault.h"
+ 
+ class player_zep_item_vault : public PlayerScript
+@@ -18,7 +19,19 @@ public:
+     }
+ };
+ 
++class world_zep_item_vault : public WorldScript
++{
++public:
++    world_zep_item_vault() : WorldScript("world_zep_item_vault", { WORLDHOOK_ON_STARTUP }) { }
++
++    void OnStartup() override
++    {
++        ZepItemVault::LoadAllowed();
++    }
++};
++
+ void AddSC_zeppelin_item_vault()
+ {
+     new player_zep_item_vault();
++    new world_zep_item_vault();
+ }
+-- 
+2.34.1
+
