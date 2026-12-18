@@ -215,6 +215,14 @@ def geoset_filter(data: int, sub_ids: List[int]) -> Callable[[int], bool]:
     return lambda sid: (sid // 100) not in want or sid == want[sid // 100]
 
 
+def character_geoset_filter(sub_ids: List[int]) -> Callable[[int], bool]:
+    """A player model with no customisation: skin 0, the first hairstyle (lowest id 1..99 present), and each
+    other group's 1 (x01: facial hair / ears / bare hands, feet, legs ...). Drawing every submesh shows every
+    hairstyle at once."""
+    hair = min((i for i in sub_ids if 0 < i < 100), default=None)
+    return lambda sid: sid == 0 or sid == hair or (sid >= 100 and sid % 100 == 1)
+
+
 def load_blp(data: bytes) -> np.ndarray:
     from PIL import Image
     im = Image.open(io.BytesIO(data))
@@ -448,7 +456,8 @@ def render(m2: bytes, skin: bytes, read: Reader, model_path: str, skins: List[st
     ncol, ocol = _u('<II', d, 0x48)
     nw, ow = _u('<II', d, 0x58)
     idx, tri, subs, batches = skin_data(skin)
-    show = geoset_filter(geoset_data, [s[0] for s in subs])
+    show = (character_geoset_filter([s[0] for s in subs]) if model_path.lower().startswith('character/')
+            else geoset_filter(geoset_data, [s[0] for s in subs]))
     info.batches = len(batches)
     order = []
     for i, b in enumerate(batches):
