@@ -698,7 +698,12 @@ Refresh = function (keepScroll)
 		local index = i + listOffset;
 		if ( i <= rows and instance.enc[index] ) then
 			b.enc = index;
-			b.text:SetText(DATA.encounters[instance.enc[index]].name);
+			local e = DATA.encounters[instance.enc[index]];
+			b.text:SetText(e.name);
+			-- Trash grey, optional bosses (rares, named elites with their own drops) white, bosses gold
+			if ( e.trash ) then b.text:SetTextColor(0.6, 0.6, 0.6);
+			elseif ( e.optional ) then b.text:SetTextColor(0.95, 0.95, 0.95);
+			else b.text:SetTextColor(NORMAL_FONT_COLOR.r, NORMAL_FONT_COLOR.g, NORMAL_FONT_COLOR.b); end
 			if ( state.enc == index ) then b.sel:Show(); else b.sel:Hide(); end
 			b:Show();
 		else
@@ -708,7 +713,9 @@ Refresh = function (keepScroll)
 
 	-- detail: the model's column belongs to the boss model on the Abilities tab only; the dungeon page (map + lore),
 	-- the Loot tab (two columns) and a boss without a model use the full width
-	local showLoot = encounter and state.tab == "loot";
+	-- Trash, and an entry with no journal text (most optional bosses), has only a Loot page
+	local lootOnly = encounter and (encounter.trash or (encounter.desc == "" and #encounter.sections == 0));
+	local showLoot = encounter and (lootOnly or state.tab == "loot");
 	local showModel = encounter and not showLoot and (encounter.creature or 0) > 0 and not noModel[encounter.creature];
 	contentW = showModel and PANE_W or (PANE_W + MODEL_W);
 	pane:SetWidth(contentW + 24);
@@ -727,7 +734,14 @@ Refresh = function (keepScroll)
 	UIDropDownMenu_SetText(diffDrop, diffLabel);
 	if ( #instance.diffs > 1 ) then diffDrop:Show(); else diffDrop:Hide(); end
 	if ( encounter ) then
-		abilitiesTab:Show();
+		lootTab:ClearAllPoints();
+		if ( lootOnly ) then
+			abilitiesTab:Hide();
+			lootTab:SetPoint("TOPLEFT", paneTitle, "BOTTOMLEFT", 0, -8);
+		else
+			abilitiesTab:Show();
+			lootTab:SetPoint("LEFT", abilitiesTab, "RIGHT", 4, 0);
+		end
 		lootTab:Show();
 		Toggle(abilitiesTab, not showLoot);
 		Toggle(lootTab, showLoot);

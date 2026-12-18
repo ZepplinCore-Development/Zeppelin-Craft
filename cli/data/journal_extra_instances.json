@@ -1,0 +1,31 @@
+{
+  "_comment": "ACF-248 Encounter Journal: instances that have no DungeonEncounter rows, added as if they had. Each becomes DungeonEncounter-like rows (map, difficulty, order, name) with a forced creature, plus an LFG-like row for its tier (expansion 0 Classic, 1 TBC, 2 Wrath), levels and art (Interface\\LFGFrame\\UI-LFG-BACKGROUND-<tex>). Chests (Four Horsemen 361000) come from journal_chests.json by encounter name and map. Naxxramas 40 = map 533 difficulty 2 (MapDifficulty 802, 40 players, spawnMask 4), bosses 351xxx.",
+  "instances": [
+    {
+      "name": "Naxxramas",
+      "map": 533,
+      "difficulty": 2,
+      "expansion": 0,
+      "min_level": 60,
+      "max_level": 60,
+      "texture": "NAXXRAMAS",
+      "bosses": [
+        {"name": "Anub'Rekhan", "creature": 351009},
+        {"name": "Grand Widow Faerlina", "creature": 351007},
+        {"name": "Maexxna", "creature": 351006},
+        {"name": "Noth the Plaguebringer", "creature": 351008},
+        {"name": "Heigan the Unclean", "creature": 351005},
+        {"name": "Loatheb", "creature": 351020},
+        {"name": "Instructor Razuvious", "creature": 351036},
+        {"name": "Gothik the Harvester", "creature": 351035},
+        {"name": "The Four Horsemen", "creature": 351037, "also": [351038, 351039, 351040]},
+        {"name": "Patchwerk", "creature": 351028},
+        {"name": "Grobbulus", "creature": 351003},
+        {"name": "Gluth", "creature": 351004},
+        {"name": "Thaddius", "creature": 351000},
+        {"name": "Sapphiron", "creature": 351018},
+        {"name": "Kel'Thuzad", "creature": 351019}
+      ]
+    }
+  ]
+}

@@ -13,6 +13,14 @@ Data model (all from live data, nothing hand-listed except the chest registry):
   loot       = creature_template.lootid (NOT entry: 935 creatures differ), direct rows + references, with the
                ACF-007 notability filter (section_mappings.json thresholds / white- and blacklist). Encounters whose
                reward is a chest take it from cli/lib/loot/data/encounter_chests.json (+ data/journal_chests.json).
+  extra      = instances with no DungeonEncounter rows (Naxxramas 40 = map 533 difficulty 2, Classic tier) are listed
+               in data/journal_extra_instances.json: boss order, names and forced creatures.
+  optional   = after the bosses, every other creature spawned on the map (game_event spawns left out: holiday bosses
+               and vendors) that is rare / rare elite, or an elite whose own armour or weapon (dropped by no other
+               creature there) is a blue+ at 10%+, gets its own entry (optional = true): Miner Johnson, Skul, the
+               Violet Hold portal bosses.
+  trash      = the remaining creatures' drops in one 'Trash' entry (trash = true) per instance, with a looser filter
+               (_trash_notable: blue+ from 0.5%, recipes from 1%, no quest items or greens); boss loot left out.
 
   text       = the retail Encounter Journal (wago.tools DB2 csv, cached in Zeppelin-Tools/wago-retail-cache/journal):
                instance lore, boss descriptions and ability sections, matched by map + boss name. Ability sections
@@ -46,6 +54,7 @@ from lib.dbc_utils import DBCConfig
 CLI_DIR = Path(__file__).resolve().parent.parent
 CHESTS_FILE = CLI_DIR / 'lib' / 'loot' / 'data' / 'encounter_chests.json'
 EXTRA_CHESTS_FILE = CLI_DIR / 'data' / 'journal_chests.json'
+EXTRA_INSTANCES_FILE = CLI_DIR / 'data' / 'journal_extra_instances.json'
 DATA_REL = Path('Interface') / 'FrameXML' / 'ZepJournalData.lua'
 RETAIL_DIR = Path('/workspace/project/Zeppelin-Tools/wago-retail-cache/journal')
 RETAIL_TABLES = ('JournalInstance', 'JournalEncounter', 'JournalEncounterSection')
@@ -104,6 +113,21 @@ def _notable(item: dict, chance: float) -> bool:
     if q == 2:
         return chance >= THRESHOLDS['uncommon_min_chance']
     return False
+
+
+def _trash_notable(item: dict, chance: float) -> bool:
+    """Trash drops are rarer than boss drops: blue or better from 0.5%, recipes from 1%, custom items always;
+    no quest items or greens (those are kill-quest and filler drops)."""
+    iid, q, cls = item['entry'], item['Quality'], item['class']
+    if iid in ITEM_BLACKLIST:
+        return False
+    if iid in ITEM_WHITELIST or iid >= THRESHOLDS['custom_item_min_id']:
+        return True
+    if cls == 12:
+        return False
+    if cls == 9:
+        return chance >= 1.0
+    return q >= 3 and chance >= 0.5
 
 
 class _Loot:
@@ -452,6 +476,16 @@ def build(report: Optional[list] = None, refresh_retail: bool = False) -> Tuple[
             lfg[k]['min_level'] = min(lfg[k]['min_level'], r['min_level'])
             lfg[k]['max_level'] = max(lfg[k]['max_level'], r['max_level'])
     icons = {r['id']: r['icon_1'] for r in db.d("SELECT id, icon_1 FROM itemdisplayinfo")}
+    # instances without DungeonEncounter rows (Naxxramas 40): rows built from journal_extra_instances.json
+    extra = json.loads(EXTRA_INSTANCES_FILE.read_text()).get('instances', []) if EXTRA_INSTANCES_FILE.exists() else []
+    for x in extra:
+        m, d = x['map'], x['difficulty']
+        enc_rows = list(enc_rows) + [{'id': None, 'map_id': m, 'difficulty': d, 'order_index': i,
+                                      'name_enus': b['name'], 'creature': b['creature'], 'also': b.get('also', [])}
+                                     for i, b in enumerate(x['bosses'])]
+        lfg[(m, d)] = {'name_enus': x['name'], 'names': {x['name']}, 'min_level': x['min_level'],
+                       'max_level': x['max_level'], 'map_id': m, 'difficulty': d, 'expansion': x['expansion'],
+                       'texture': x.get('texture', ''), 'type_id': 2}
 
     stock_enc = {(r['id'], r['map_id']) for r in
                  db.d(f"SELECT id, map_id FROM `{db.original_db}`.dungeonencounter")}
@@ -460,21 +494,25 @@ def build(report: Optional[list] = None, refresh_retail: bool = False) -> Tuple[
     enc_maps = sorted({r['map_id'] for r in enc_rows})
     fmt = ','.join(str(m) for m in enc_maps)
     spawns = defaultdict(int)          # (map, entry) -> OR of spawnMask
-    for r in db.w(f"SELECT map, id, spawnMask FROM creature WHERE map IN ({fmt})"):
+    event_guids = {r['guid'] for r in db.w("SELECT guid FROM game_event_creature")}
+    plain_spawns = defaultdict(int)    # the same, without spawns a game event brings (holiday bosses and vendors)
+    for r in db.w(f"SELECT guid, map, id, spawnMask FROM creature WHERE map IN ({fmt})"):
         spawns[(r['map'], r['id'])] |= r['spawnMask']
+        if r['guid'] not in event_guids:
+            plain_spawns[(r['map'], r['id'])] |= r['spawnMask']
     spawned_entries = {e for (_, e) in spawns}
     ct = {}
     chests = _load_chests()
     need = set(credit.values()) | spawned_entries | {c['creature'] for c in chests if c.get('creature')} |\
         {e for c in chests for e in c.get('creatures', [])}
     for chunk in _chunks(sorted(need), 2000):
-        for r in db.w("SELECT entry, name, lootid, difficulty_entry_1, difficulty_entry_2, difficulty_entry_3 "
+        for r in db.w("SELECT entry, name, lootid, `rank`, difficulty_entry_1, difficulty_entry_2, difficulty_entry_3 "
                       f"FROM creature_template WHERE entry IN ({','.join(map(str, chunk))})"):
             ct[r['entry']] = r
     clones = {r[k] for r in ct.values() for k in ('difficulty_entry_1', 'difficulty_entry_2', 'difficulty_entry_3')
               if r[k] and r[k] not in ct}
     for chunk in _chunks(sorted(clones), 2000):
-        for r in db.w("SELECT entry, name, lootid, difficulty_entry_1, difficulty_entry_2, difficulty_entry_3 "
+        for r in db.w("SELECT entry, name, lootid, `rank`, difficulty_entry_1, difficulty_entry_2, difficulty_entry_3 "
                       f"FROM creature_template WHERE entry IN ({','.join(map(str, chunk))})"):
             ct[r['entry']] = r
     by_name_on_map = defaultdict(list)  # (map, norm name) -> [(entry, mask)]
@@ -538,16 +576,17 @@ def build(report: Optional[list] = None, refresh_retail: bool = False) -> Tuple[
                     label += ' Heroic'
             else:
                 label = ['Normal', 'Heroic', 'Mythic', 'Mythic+'][min(d, 3)]
-            lv = f"{lf['min_level']}-{lf['max_level']}" if lf else ''
+            lv = (f"{lf['min_level']}-{lf['max_level']}" if lf['min_level'] != lf['max_level'] else str(lf['min_level'])) if lf else ''
             dlist.append((d, label, lv))
         enc_ids, matched = [], []
+        boss_ents, boss_items = set(), defaultdict(set)
         for key, rows in sorted(encs.items(), key=lambda kv: min(r['order_index'] for r in kv[1].values())
                                 if diffs[0] not in kv[1] else kv[1][diffs[0]]['order_index']):
             first = rows[min(rows)]
             ename = first['name_enus'].strip()
             base = None
             for d in sorted(rows):
-                base = trusted_credit(rows[d]['id'], m, ename)
+                base = rows[d].get('creature') or trusted_credit(rows[d]['id'], m, ename)
                 if base:
                     # a credit on a higher difficulty may be that difficulty's own creature: walk to its base
                     for e, row in ct.items():
@@ -564,14 +603,15 @@ def build(report: Optional[list] = None, refresh_retail: bool = False) -> Tuple[
             loot_by_d, pools_by_d = {}, {}
             creature_for_model = base
             for d in sorted(rows):
-                cre = None
-                if base:
+                cre = rows[d].get('creature')
+                if base and not cre:
                     cre = base if d == 0 else (ct[base].get(f'difficulty_entry_{d}') if d <= MAX_DIFF else None)
                 if not cre:
                     cre = spawned_named(m, ename, d) or trusted_credit(rows[d]['id'], m, ename)
                     if not cre and base and d == min(rows):
                         cre = base
                 creature_for_model = creature_for_model or cre
+                boss_ents.update(x for x in [cre, base] + list(rows[d].get('also') or []) if x)
                 items: Dict[int, float] = {}
                 pools: Dict[int, tuple] = {}
                 if cre and cre in ct:
@@ -586,6 +626,7 @@ def build(report: Optional[list] = None, refresh_retail: bool = False) -> Tuple[
                             for iid, k in loot.pool_of.items():
                                 pools.setdefault(iid, k)
                             creature_for_model = creature_for_model or e
+                            boss_ents.add(e)
                     gos = (c.get('gameobject_by_difficulty') or {}).get(str(d), c.get('gameobject_id'))
                     for goid in (gos if isinstance(gos, list) else [gos] if gos else []):
                         for iid, p in loot.gameobject(goid).items():
@@ -594,6 +635,7 @@ def build(report: Optional[list] = None, refresh_retail: bool = False) -> Tuple[
                             pools.setdefault(iid, k)
                 loot_by_d[d] = items
                 pools_by_d[d] = pools
+                boss_items[d].update(items)
                 if not cre and not chest_list:
                     report.append(f"  no creature: {name} [{d}] {ename}")
             # item details + notability filter
@@ -633,6 +675,91 @@ def build(report: Optional[list] = None, refresh_retail: bool = False) -> Tuple[
                             '_je': je, 'desc': '', 'sections': []})
             enc_ids.append(len(out_enc))
             stats['encounters'] += 1
+        # the rest of the instance's creatures (holiday spawns left out): a rare, or an elite whose own blue drop is
+        # 10%+, is an optional boss with its own entry (Miner Johnson, Skul, Lord Blackwood); the others are Trash
+        for b in list(boss_ents):
+            boss_ents.update(ct[b][f'difficulty_entry_{k}'] for k in (1, 2, 3) if b in ct and ct[b][f'difficulty_entry_{k}'])
+        boss_names = {_norm(ct[b]['name']) for b in boss_ents if b in ct}
+        optional = {}                     # norm name -> {'creature', 'loot': {d: {item: chance}}, 'pools': {d: {...}}}
+        trash_items = defaultdict(dict)
+        for d, _, _ in dlist:
+            drops = []                    # (entry, norm name, {item: chance}, pools)
+            droppers = defaultdict(set)   # item -> names that drop it
+            for (sm, e), mask in sorted(plain_spawns.items()):
+                if sm != m or not mask & (1 << d) or e not in ct or e in boss_ents or _norm(ct[e]['name']) in boss_names:
+                    continue
+                t = ct[e].get(f'difficulty_entry_{d}') if 1 <= d <= MAX_DIFF else None
+                t = t if t in ct else e
+                if not ct[t]['lootid']:
+                    continue
+                got = {i: p for i, p in loot.creature(ct[t]['lootid']).items() if i not in boss_items[d]}
+                drops.append((e, _norm(ct[e]['name']), got, dict(loot.pool_of)))
+                for i in got:
+                    droppers[i].add(_norm(ct[e]['name']))
+                _load_items(db, loot.items, set(got) - set(loot.items))
+            for e, key, got, pk in drops:
+                # its own armour or weapon (no other creature here drops it) at 10%+
+                strong = any(loot.items[i]['Quality'] >= 3 and p >= 10 and loot.items[i]['class'] in (2, 4)
+                             and droppers[i] == {key} for i, p in got.items() if i in loot.items)
+                if key in optional or ct[e]['rank'] in (2, 4) or (ct[e]['rank'] == 1 and strong):
+                    o = optional.setdefault(key, {'name': ct[e]['name'], 'creature': e, 'loot': {}, 'pools': {}})
+                    for i, p in got.items():
+                        o['loot'].setdefault(d, {})[i] = max(o['loot'].get(d, {}).get(i, 0.0), p)
+                    o['pools'].setdefault(d, {}).update(pk)
+                else:
+                    for i, p in got.items():
+                        trash_items[d][i] = max(trash_items[d].get(i, 0.0), p)
+
+        def number_pools(keep, pk):
+            shown = defaultdict(int)
+            for i, _ in keep:
+                if i in pk:
+                    shown[pk[i]] += 1
+            num, picks = {}, []
+            for i, _ in keep:
+                k = pk.get(i)
+                if k and shown[k] > k[1] and k not in num:
+                    num[k] = len(num) + 1
+                    picks.append(k[1])
+            return [(i, p, num.get(pk.get(i), 0)) for i, p in keep], picks
+
+        def sort_key(ip):
+            it = loot.items[ip[0]]
+            return (-it['Quality'], it['InventoryType'] or 99, it['name'])
+
+        opt_items = defaultdict(set)
+        for key, o in sorted(optional.items(), key=lambda kv: kv[1]['name']):
+            o_loot, o_picks = {}, {}
+            for d, items in o['loot'].items():
+                keep = sorted([(i, p) for i, p in items.items() if i in loot.items and
+                               (_notable(loot.items[i], p) or _trash_notable(loot.items[i], p))], key=sort_key)
+                if keep:
+                    o_loot[d], o_picks[d] = number_pools(keep, o['pools'].get(d, {}))
+                    opt_items[d].update(i for i, _ in keep)
+                    used_items.update(i for i, _ in keep)
+            if not o_loot:
+                continue
+            je = text.match(m, o['name'])
+            if je:
+                matched.append(je)
+            out_enc.append({'name': o['name'], 'creature': o['creature'], 'loot': o_loot, 'picks': o_picks,
+                            'optional': True, '_je': je, 'desc': '', 'sections': []})
+            enc_ids.append(len(out_enc))
+            stats['optional_bosses'] += 1
+        trash_loot = {}
+        for d, items in trash_items.items():
+            keep = [(i, p) for i, p in items.items()
+                    if i not in opt_items[d] and i in loot.items and _trash_notable(loot.items[i], p)]
+            keep.sort(key=lambda ip: (-loot.items[ip[0]]['Quality'], -ip[1], loot.items[ip[0]]['name']))
+            if keep:
+                trash_loot[d] = [(i, p, 0) for i, p in keep]
+                used_items.update(i for i, _ in keep)
+                stats['trash_rows'] += len(keep)
+        if trash_loot:
+            out_enc.append({'name': 'Trash', 'creature': 0, 'loot': trash_loot, 'picks': {}, 'trash': True,
+                            '_je': None, 'desc': '', 'sections': []})
+            enc_ids.append(len(out_enc))
+            stats['trash_pages'] += 1
         # text: a boss retail has no entry for may sit as a header inside a sibling's entry -> move it over
         moved = defaultdict(set)
         here = [out_enc[i - 1] for i in enc_ids]
@@ -753,7 +880,8 @@ def _emit(instances, encounters, items, icons) -> str:
         secs = ', '.join(f"{{ {d}, {k}, {_lua_str(t)}, {_lua_str(b)}, {_lua_str(ic)}, {sid} }}"
                          for d, k, t, b, ic, sid in e['sections'])
         L.append(f"\t\t{{ name = {_lua_str(e['name'])}, creature = {e['creature']}, loot = {{ {', '.join(parts)} }}, picks = {{ {picks} }}, "
-                 f"desc = {_lua_str(e['desc'])}, sections = {{ {secs} }} }},")
+                 + ("trash = true, " if e.get('trash') else "") + ("optional = true, " if e.get('optional') else "")
+                 + f"desc = {_lua_str(e['desc'])}, sections = {{ {secs} }} }},")
     L += ['\t},', '};', 'ZepJournalItems = {']
     for iid in sorted(items):
         it = items[iid]
