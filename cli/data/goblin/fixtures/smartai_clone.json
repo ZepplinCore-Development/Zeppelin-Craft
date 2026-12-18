@@ -1,0 +1,13 @@
+{
+ "_comment": "smartai.py: copy a source entry's finished SmartAI rows onto sibling entries the donor left unscripted (per-phase copies of one NPC). A target with its own rows is refused. Optional \"ids\": copy only those source row ids.",
+ "rows": [
+  {
+   "source_type": 0,
+   "from": 38516,
+   "ids": [0],
+   "to": [35805, 36523],
+   "issue": "ACI-538",
+   "why": "Sister Goldskimmer, Priest Trainer: one entry per phase - 34692 Kezan, 35805 Lost Isles shipwreck camp (phase 1), 36523 (phase 4), 38516 Lost Isles towns. The donor scripts only 34692 and 38516 with the Power Word: Fortitude (74973) buff row, so the two early Lost Isles copies never buffed. Only the buff row (id 0, castFlags repaired to 34) is copied: 38516's combat block is not needed for a trainer copy, and 34692's block carries Kezan quest text."
+  }
+ ]
+}

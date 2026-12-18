@@ -806,12 +806,28 @@ def emit(ctx):
                 clone_warns.append("    WARN smartai_clone: %d %d already ships its own "
                                       "rows - clone from %d refused" % (st, dst, src))
                 continue
+            # "ids": copy only these row ids of the source (e.g. just the buff row,
+            # not the source's combat block). Every id must exist and none may link
+            # to a row outside the set, or the copy would carry a dangling link.
+            src_rows = rows_by_key[(st, src)]
+            ids = rule.get("ids")
+            if ids is not None:
+                ids = {int(i) for i in ids}
+                src_rows = [r for r in src_rows if int(float(_val(r["id"]))) in ids]
+                got = {int(float(_val(r["id"]))) for r in src_rows}
+                bad_link = [r for r in src_rows
+                            if int(float(_val(r.get("link", 0)) or 0)) not in (0, *ids)]
+                if got != ids or bad_link:
+                    clone_warns.append("    WARN smartai_clone: %d %d rows %s missing or "
+                                       "linking outside the set - clone to %d refused"
+                                       % (st, src, sorted(ids - got) or "link", dst))
+                    continue
             rows_by_key[(st, dst)] = [
                 dict(r, entryorguid=dst,
                      comment="%s (cloned from %d, %s)"
                              % (str(r.get("comment") or "").strip(), src,
                                 rule.get("issue", "ACI-499")))
-                for r in rows_by_key[(st, src)]]
+                for r in src_rows]
             cloned.append((st, src, dst))
 
     cre = sorted(set(e for (st, e) in rows_by_key if st == 0))

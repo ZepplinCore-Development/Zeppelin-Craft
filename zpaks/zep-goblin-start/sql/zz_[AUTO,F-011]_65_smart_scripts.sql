@@ -56,6 +56,7 @@ DELETE FROM smart_scripts WHERE source_type=0 AND entryorguid=35758;
 DELETE FROM smart_scripts WHERE source_type=0 AND entryorguid=35769;
 DELETE FROM smart_scripts WHERE source_type=0 AND entryorguid=35778;
 DELETE FROM smart_scripts WHERE source_type=0 AND entryorguid=35786;
+DELETE FROM smart_scripts WHERE source_type=0 AND entryorguid=35805;
 DELETE FROM smart_scripts WHERE source_type=0 AND entryorguid=35812;
 DELETE FROM smart_scripts WHERE source_type=0 AND entryorguid=35837;
 DELETE FROM smart_scripts WHERE source_type=0 AND entryorguid=35838;
@@ -84,6 +85,7 @@ DELETE FROM smart_scripts WHERE source_type=0 AND entryorguid=36470;
 DELETE FROM smart_scripts WHERE source_type=0 AND entryorguid=36471;
 DELETE FROM smart_scripts WHERE source_type=0 AND entryorguid=36513;
 DELETE FROM smart_scripts WHERE source_type=0 AND entryorguid=36519;
+DELETE FROM smart_scripts WHERE source_type=0 AND entryorguid=36523;
 DELETE FROM smart_scripts WHERE source_type=0 AND entryorguid=36578;
 DELETE FROM smart_scripts WHERE source_type=0 AND entryorguid=36591;
 DELETE FROM smart_scripts WHERE source_type=0 AND entryorguid=36600;
@@ -401,6 +403,7 @@ INSERT INTO smart_scripts (`entryorguid`, `source_type`, `id`, `link`, `event_ty
   (35778, 0, 16, 0, 11, 0, 100, 1, 3000, 5000, 0, 0, 11, 44163, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Summon Imp Company'),
   (35786, 0, 0, 0, 19, 0, 100, 0, 14473, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0),
   (35786, 0, 1, 0, 20, 0, 100, 0, 14473, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0),
+  (35805, 0, 0, 0, 10, 0, 100, 0, 1, 7, 2000, 2000, 11, 74973, 34, 0, 0, 0, 0, 17, 0, 8, 0, 0, 0, 0, 0, 0, 'Cast Power Word: Fortitude on Player Missing Buff (cloned from 38516, ACI-538)'),
   (35812, 0, 0, 0, 4, 0, 100, 0, 0, 0, 0, 0, 17, 12, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0),
   (35837, 0, 0, 1, 19, 0, 100, 0, 14233, 0, 0, 0, 28, 70681, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0),
   (35837, 0, 1, 2, 61, 0, 100, 0, 0, 0, 0, 0, 28, 70680, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0),
@@ -487,6 +490,7 @@ INSERT INTO smart_scripts (`entryorguid`, `source_type`, `id`, `link`, `event_ty
   (36519, 0, 1, 0, 10, 0, 100, 0, 1, 40, 40000, 80000, 1, 1, 0, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 0, 'say on update');
 
 INSERT INTO smart_scripts (`entryorguid`, `source_type`, `id`, `link`, `event_type`, `event_phase_mask`, `event_chance`, `event_flags`, `event_param1`, `event_param2`, `event_param3`, `event_param4`, `action_type`, `action_param1`, `action_param2`, `action_param3`, `action_param4`, `action_param5`, `action_param6`, `target_type`, `target_param1`, `target_param2`, `target_param3`, `target_param4`, `target_x`, `target_y`, `target_z`, `target_o`, `comment`) VALUES
+  (36523, 0, 0, 0, 10, 0, 100, 0, 1, 7, 2000, 2000, 11, 74973, 34, 0, 0, 0, 0, 17, 0, 8, 0, 0, 0, 0, 0, 0, 'Cast Power Word: Fortitude on Player Missing Buff (cloned from 38516, ACI-538)'),
   (36578, 0, 0, 1, 4, 0, 100, 0, 0, 0, 0, 0, 21, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0),
   (36578, 0, 1, 0, 61, 0, 100, 1, 0, 0, 0, 0, 42, 100, 100, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0),
   (36578, 0, 2, 0, 0, 0, 100, 0, 0, 0, 5000, 5000, 49, 0, 0, 0, 0, 0, 0, 19, 36103, 10, 0, 0, 0, 0, 0, 0, 0),
