@@ -916,8 +916,13 @@ def build_atlasloot(ctx, dry_run, verbose, rep):
 
 @build.command('journal')
 @click.option('--report', '-r', is_flag=True, help='List encounters with no creature or no notable loot')
+@click.option('--gaps', is_flag=True, help='Boss gap report: per instance, bosses with no mechanics, retail-only '
+              'abilities, unlisted casts, no text, no or unchanged loot per difficulty')
+@click.option('--gaps-tsv', type=click.Path(dir_okay=False), help='Write every gap row (instance, boss, difficulty, '
+              'kind, detail) to this TSV')
+@click.option('--instance', '-i', help='With --gaps: print the rows of instances whose name contains this')
 @click.pass_context
-def build_journal(ctx, report):
+def build_journal(ctx, report, gaps, gaps_tsv, instance):
     """Generate ZepJournalData.lua for the native Encounter Journal (ACF-248).
 
     Writes Interface/FrameXML/ZepJournalData.lua into zpak zep-options (source- and parsed-assets); it also runs
@@ -937,13 +942,25 @@ def build_journal(ctx, report):
       * a new chest-reward boss shows "no notable loot" until its chest ids are in journal_chests.json: run --report.
 
     \b
+    Gap report (--gaps, cli/lib/journal_gaps.py): what our bosses lack next to what the journal shows.
+    NO_MECHANICS = casts nothing we can find; RETAIL_ONLY = a journal ability (spell in our DBC) the boss never
+    casts; UNLISTED = a spell it casts that the journal does not show; NO_TEXT; NO_LOOT / SAME_LOOT per
+    difficulty; NO_CREATURE. Casts = creature_template_spell + SmartAI (and its action lists) + SPELL_ constants
+    in the C++ file of its ScriptName (whole file: multi-boss files over-credit), widened by spelldifficulty_dbc
+    and triggered spells. ALE Lua scripts are not read.
+
+    \b
     Example:
       zep build journal --report
+      zep build journal --gaps                       # per-instance summary
+      zep build journal --gaps -i Deadmines          # + that instance's rows
+      zep build journal --gaps-tsv /path/gaps.tsv    # every row
     """
     from lib import journal
     zpak_dir = ctx.obj['craft_root'] / 'zpaks' / 'zep-options'
     lines = []
-    stats = journal.write(zpak_dir, lines)
+    collected = {} if (gaps or gaps_tsv) else None
+    stats = journal.write(zpak_dir, lines, collect=collected)
     click.echo(f"ZepJournalData.lua: {stats['instances']} instances, {stats['encounters']} encounters, "
                f"{stats['items']} items, {stats['loot_rows']} loot rows, {stats['bytes'] // 1024} KiB")
     if report:
@@ -951,6 +968,22 @@ def build_journal(ctx, report):
             click.echo(l)
     elif lines:
         click.echo(f"  {len(set(lines))} gap line(s); see --report")
+    if collected is not None:
+        from lib import journal_gaps
+        rows = journal_gaps.report(journal._Db(), collected)
+        if gaps:
+            for l in journal_gaps.summary(rows, collected):
+                click.echo(l)
+            if instance:
+                for r in rows:
+                    if instance.lower() in r['instance'].lower():
+                        click.echo(f"  {r['boss']}\t{r['diff']}\t{r['kind']}\t{r['detail']}")
+        if gaps_tsv:
+            with open(gaps_tsv, 'w') as fh:
+                fh.write('instance\tboss\tdifficulty\tkind\tdetail\n')
+                for r in rows:
+                    fh.write(f"{r['instance']}\t{r['boss']}\t{r['diff']}\t{r['kind']}\t{r['detail']}\n")
+            click.echo(f"{len(rows)} gap rows -> {gaps_tsv}")
 
 
 # =============================================================================

@@ -512,7 +512,11 @@ local function DrawAbilities (encounter, instance)
 		y = AddText(y, "No journal entry for this encounter yet.", GameFontDisable, 0);
 	end
 	for _, s in ipairs(secs) do
-		local depth, kind, stitle, body, icon, spell = s[1], s[2], s[3], s[4], s[5], s[6];
+		local depth, kind, stitle, body, icon, spell, when = s[1], s[2], s[3], s[4], s[5], s[6], s[7];
+		-- s[8] = difficulties the boss uses it on (SmartAI difficulty flags); nil = every difficulty
+		local onDiff = not s[8];
+		for _, d in ipairs(s[8] or {}) do if ( d == state.diff ) then onDiff = true; end end
+		if ( onDiff ) then
 		local indent = depth * 14;
 		local x = indent;
 		if ( icon and icon ~= "" ) then
@@ -529,8 +533,18 @@ local function DrawAbilities (encounter, instance)
 		fs:SetText(stitle);
 		fs:SetTextColor(kind == 1 and 1 or 1, kind == 1 and 1 or 0.82, kind == 1 and 1 or 0);
 		y = y + math.max(fs:GetHeight() + 6, (x > indent) and 24 or 0);
+		-- when our boss uses it (from its SmartAI events / C++ event blocks): "every 15-20 sec", "at 67% health"
+		if ( when and when ~= "" ) then
+			local w = TakeText(GameFontDisableSmall);
+			w:SetWidth(contentW - x - 4);
+			w:SetPoint("TOPLEFT", content, "TOPLEFT", x, -y + 4);
+			w:SetText(when:sub(1, 1):upper() .. when:sub(2));
+			w:SetTextColor(0.6, 0.6, 0.6);
+			y = y + w:GetHeight() + 2;
+		end
 		if ( body and body ~= "" ) then
 			y = AddText(y, body, GameFontHighlightSmall, x) + 4;
+		end
 		end
 	end
 	return y;
@@ -699,11 +713,21 @@ Refresh = function (keepScroll)
 		if ( i <= rows and instance.enc[index] ) then
 			b.enc = index;
 			local e = DATA.encounters[instance.enc[index]];
-			b.text:SetText(e.name);
+			-- e.only = the difficulties it appears on (it despawns itself on the others): dim it and name them
+			local here = not e.only;
+			for _, d in ipairs(e.only or {}) do if ( d == state.diff ) then here = true; end end
+			local label = e.name;
+			if ( not here ) then
+				for _, d in ipairs(instance.diffs) do
+					if ( d[1] == e.only[1] ) then label = e.name .. " (" .. d[2] .. ")"; end
+				end
+			end
+			b.text:SetText(label);
 			-- Trash grey, optional bosses (rares, named elites with their own drops) white, bosses gold
 			if ( e.trash ) then b.text:SetTextColor(0.6, 0.6, 0.6);
 			elseif ( e.optional ) then b.text:SetTextColor(0.95, 0.95, 0.95);
 			else b.text:SetTextColor(NORMAL_FONT_COLOR.r, NORMAL_FONT_COLOR.g, NORMAL_FONT_COLOR.b); end
+			b.text:SetAlpha(here and 1 or 0.45);
 			if ( state.enc == index ) then b.sel:Show(); else b.sel:Hide(); end
 			b:Show();
 		else

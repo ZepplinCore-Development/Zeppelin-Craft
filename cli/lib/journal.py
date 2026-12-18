@@ -49,6 +49,7 @@ from typing import Dict, List, Optional, Tuple
 import pymysql
 
 from lib.atlasloot.loot_query import LootDatabase, ITEM_BLACKLIST, ITEM_WHITELIST, THRESHOLDS
+from lib import boss_spells
 from lib.dbc_utils import DBCConfig
 
 CLI_DIR = Path(__file__).resolve().parent.parent
@@ -244,6 +245,26 @@ _SPELL_REF = re.compile(r'\$(?:/\d+;)?(\d+)[a-zA-Z]|\|Hspell:(\d+)|\$@spell(?:de
 _LINK = re.compile(r'\|H[^|]*\|h\[?([^\]|]*)\]?\|h')
 
 
+_ABBREV = re.compile(r'(?:\b(?:Mr|Mrs|Ms|Dr|St|Lt|Sgt|Capt|Gen|Col|Jr|Sr|vs|No)|\b[A-Z])\.$')
+
+
+def _sentences(txt: str) -> List[str]:
+    """Split text into sentences; "Mr. Smite" / "Dr. Theolen" / "J. D." do not end one."""
+    out = []
+    for piece in re.split(r'(?<=[.!])\s+', txt):
+        if out and _ABBREV.search(out[-1]):
+            out[-1] += ' ' + piece
+        else:
+            out.append(piece)
+    return out
+
+
+# spells a boss casts that are plumbing, not mechanics
+IGNORE_ABILITIES = {'Dual Wield', 'Attack', 'Auto Shot', 'Shoot', 'Throw', 'Kill Credit', 'Root Self', 'Stun Self',
+                    'Stealth Detection', 'Despawn', 'Cosmetic', 'Dummy', 'Bonus Loot'}
+BOSS_SPELLS_FILE = CLI_DIR / 'data' / 'journal_boss_spells.json'
+
+
 class _Text:
     """Retail journal text rendered against our DBC spells."""
 
@@ -277,9 +298,12 @@ class _Text:
         ranges = {r['id']: r['max_range_hostile'] for r in db.d("SELECT id, max_range_hostile FROM spellrange")}
         self.range_of = {sid: ranges.get(r['range_index']) or 0 for sid, r in self.spells.items()}
         icons = {r['id']: r['name'] for r in db.d("SELECT id, name FROM spellicon")}
-        self.icon_of = {sid: icons.get(r['spell_icon_id']) or '' for sid, r in self.spells.items()}
+        # SpellIcon names are full paths; the UI adds Interface\Icons\ itself
+        self.icon_of = {sid: (icons.get(r['spell_icon_id']) or '').replace('/', '\\').split('\\')[-1]
+                        for sid, r in self.spells.items()}
         self.ctx = te.build_spell_ctx(_DictCur(cur), self.spells)
         cur.close()
+        self._db, self._te, self._icons = db, te, icons
         self.known_icons = {(v or '').lower().split('\\')[-1] for v in icons.values()}
         self.unresolved = 0
         self.dropped = 0
@@ -304,10 +328,10 @@ class _Text:
             if len(self.unresolved_samples) < 40:
                 self.unresolved_samples.append(txt[:160])
             # drop the sentences we cannot fill; strip the token if that would leave nothing
-            kept = [x for x in re.split(r'(?<=[.!])\s+', txt) if not re.search(r'\$[\w/@<{]', x)]
+            kept = [x for x in _sentences(txt) if not re.search(r'\$[\w/@<{]', x)]
             txt = ' '.join(kept) if kept else re.sub(r'\$\{[^}]*\}|\$[/\w@<>;]+', '', txt)
         # a token that resolved to nothing leaves "for ." / "by %": drop that sentence
-        parts = re.split(r'(?<=[.!])\s+', txt)
+        parts = _sentences(txt)
         kept = [x for x in parts if not re.search(r'\b(?:for|by|of|within|every|to|than|up to|deals|inflicting)\s*[.,;:%]', x)]
         if len(kept) != len(parts):
             self.emptied += 1
@@ -322,7 +346,7 @@ class _Text:
         None when there was text and none of it survives."""
         if not raw:
             return raw
-        parts = re.split(r'(?<=[.!])\s+', raw)
+        parts = _sentences(raw)
         kept = [x for x in parts
                 if all(int(a or b or c) in self.spells for a, b, c in _SPELL_REF.findall(x))]
         if len(kept) != len(parts):
@@ -359,6 +383,97 @@ class _Text:
         path = self._by_id.get(int(fdid), '')
         name = path.replace('/', '\\').split('\\')[-1].rsplit('.', 1)[0]
         return name if path.lower().startswith('interface/icons/') and name.lower() in self.known_icons else ''
+
+    def add_spells(self, ids) -> None:
+        """Load more of our spells (the bosses' own casts) into the text renderer."""
+        ids = {i for i in ids if i and 'effect_trigger_spell_1' not in self.spells.get(i, {})}
+        if not ids:
+            return
+        cur = self._db.dbc.cursor(pymysql.cursors.DictCursor)
+        for chunk in _chunks(sorted(ids), 2000):
+            cur.execute(f"SELECT id, spell_name_enus, spell_desc_enus, spell_tooltip_enus, spell_icon_id, range_index, "
+                        f"proc_chance, effect_apply_aura_name_1, effect_trigger_spell_1, effect_1, effect_2, effect_3, "
+                        f"effect_misc_value_a_1, effect_misc_value_a_2, effect_misc_value_a_3, "
+                        f"{self._te._NUMERIC_COLS} FROM spell WHERE id IN ({','.join(map(str, chunk))})")
+            for r in cur.fetchall():
+                self.spells[r['id']] = r
+                self.icon_of[r['id']] = (self._icons.get(r['spell_icon_id']) or '').replace('/', '\\').split('\\')[-1]
+        self.ctx = self._te.build_spell_ctx(_DictCur(cur), self.spells)
+        cur.close()
+
+    def our_sections(self, retail: List[tuple], abilities, creature_names: Dict[int, str]) -> Tuple[List[tuple], List[str]]:
+        """The journal entry from what our boss casts (boss_spells.Ability list): retail ability rows survive only
+        when our boss casts a spell of that name (text from OUR spell, retail text as fallback); retail headers
+        survive when a row under them does; our casts retail does not list are added after. Returns
+        (sections with 7th 'when' and 8th difficulties (None = all) fields, titles of the retail abilities dropped)."""
+        ours: Dict[str, dict] = {}
+        for a in abilities:
+            sp = self.spells.get(a.spell)
+            if not sp:
+                continue
+            show, when, diffs = a.spell, list(a.when), a.diffs
+            # proc aura (apply aura 42 + trigger): describe the spell it triggers
+            if sp['effect_apply_aura_name_1'] == 42 and sp['effect_trigger_spell_1'] in self.spells:
+                show = sp['effect_trigger_spell_1']
+                ch = sp.get('proc_chance') or 0
+                when = [f"passive, {ch}% chance on hit" if ch and ch < 100 else 'passive']
+            ssp = self.spells[show]
+            name = (ssp['spell_name_enus'] or '').strip()
+            if not name or name in IGNORE_ABILITIES:
+                continue
+            body = self.spell_desc(show)
+            if not body:
+                summoned = [creature_names.get(ssp[f'effect_misc_value_a_{k}'])
+                            for k in (1, 2, 3) if ssp[f'effect_{k}'] in (28, 56)]
+                summoned = [x for x in summoned if x]
+                if summoned:
+                    body = 'Summons ' + ', '.join(sorted(set(summoned))) + '.'
+            key = _norm(name)
+            o = ours.get(key)
+            if o:
+                o['when'] += [w for w in when if w not in o['when']]
+                o['body'] = o['body'] or body
+                o['diffs'] = None if o['diffs'] is None or diffs is None else o['diffs'] | diffs
+            else:
+                ours[key] = {'name': name, 'sid': show, 'icon': self.icon_of.get(show, ''), 'body': body, 'when': when,
+                             'diffs': set(diffs) if diffs else None}
+        out, dropped, used = [], [], set()
+        n = len(retail)
+        keep = [False] * n
+        for i, sec in enumerate(retail):
+            depth, kind, title = sec[0], sec[1], sec[2]
+            leaf = i + 1 >= n or retail[i + 1][0] <= depth
+            if leaf and kind == 2:
+                if _norm(title) in ours:
+                    keep[i] = True
+                elif sec[4] or sec[5]:
+                    dropped.append(title)
+        # headers: kept when a kept row sits under them
+        for i in range(n - 1, -1, -1):
+            if keep[i]:
+                continue
+            d = retail[i][0]
+            j = i + 1
+            while j < n and retail[j][0] > d:
+                if keep[j]:
+                    keep[i] = True
+                    break
+                j += 1
+        for i, sec in enumerate(retail):
+            if not keep[i]:
+                continue
+            depth, kind, title, body, icon, sid = sec[:6]
+            o = ours.get(_norm(title))
+            if o and kind == 2:
+                used.add(_norm(title))
+                out.append((depth, kind, o['name'], o['body'] or body, o['icon'] or icon, o['sid'], ', '.join(o['when']),
+                            o['diffs']))
+            else:
+                out.append((depth, kind, title, body, icon, sid, ''))
+        for key, o in ours.items():
+            if key not in used:
+                out.append((0, 2, o['name'], o['body'], o['icon'], o['sid'], ', '.join(o['when']), o['diffs']))
+        return out, dropped
 
     def spell_desc(self, sid: int) -> str:
         r = self.spells.get(sid)
@@ -454,8 +569,10 @@ class _DictCur:
         return list(self.cur.fetchall())
 
 
-def build(report: Optional[list] = None, refresh_retail: bool = False) -> Tuple[str, dict]:
-    """Return (lua text, stats). report, if given, collects human-readable gap lines."""
+def build(report: Optional[list] = None, refresh_retail: bool = False,
+          collect: Optional[dict] = None) -> Tuple[str, dict]:
+    """Return (lua text, stats). report, if given, collects human-readable gap lines; collect, if given, receives
+    the instances and encounters as built (journal_gaps reads them)."""
     db = _Db()
     report = report if report is not None else []
     loot = _Loot(db)
@@ -559,6 +676,7 @@ def build(report: Optional[list] = None, refresh_retail: bool = False) -> Tuple[
         return None
 
     stats = defaultdict(int)
+    boss_spell_maps = set(json.loads(BOSS_SPELLS_FILE.read_text()).get('maps', [])) if BOSS_SPELLS_FILE.exists() else set()
     for (m, exp), encs in sorted(inst.items(), key=lambda kv: (kv[0][1], _inst_sort(kv[0], lfg), kv[0][0])):
         mp = maps.get(m, {})
         diffs = sorted({d for rows in encs.values() for d in rows})
@@ -600,7 +718,7 @@ def build(report: Optional[list] = None, refresh_retail: bool = False) -> Tuple[
             for c in chest_list:
                 if not base and c.get('creature') in ct:
                     base = c['creature']
-            loot_by_d, pools_by_d = {}, {}
+            loot_by_d, pools_by_d, cres = {}, {}, {}
             creature_for_model = base
             for d in sorted(rows):
                 cre = rows[d].get('creature')
@@ -611,6 +729,7 @@ def build(report: Optional[list] = None, refresh_retail: bool = False) -> Tuple[
                     if not cre and base and d == min(rows):
                         cre = base
                 creature_for_model = creature_for_model or cre
+                cres[d] = cre
                 boss_ents.update(x for x in [cre, base] + list(rows[d].get('also') or []) if x)
                 items: Dict[int, float] = {}
                 pools: Dict[int, tuple] = {}
@@ -672,7 +791,7 @@ def build(report: Optional[list] = None, refresh_retail: bool = False) -> Tuple[
                 matched.append(je)
                 stats['text_matched'] += 1
             out_enc.append({'name': ename, 'creature': creature_for_model or 0, 'loot': enc_loot, 'picks': enc_picks,
-                            '_je': je, 'desc': '', 'sections': []})
+                            'cres': cres, 'diffs': sorted(rows), 'chest': bool(chest_list), '_je': je, 'desc': '', 'sections': []})
             enc_ids.append(len(out_enc))
             stats['encounters'] += 1
         # the rest of the instance's creatures (holiday spawns left out): a rare, or an elite whose own blue drop is
@@ -743,7 +862,7 @@ def build(report: Optional[list] = None, refresh_retail: bool = False) -> Tuple[
             if je:
                 matched.append(je)
             out_enc.append({'name': o['name'], 'creature': o['creature'], 'loot': o_loot, 'picks': o_picks,
-                            'optional': True, '_je': je, 'desc': '', 'sections': []})
+                            'optional': True, 'cres': {d: o['creature'] for d in o_loot}, '_je': je, 'desc': '', 'sections': []})
             enc_ids.append(len(out_enc))
             stats['optional_bosses'] += 1
         trash_loot = {}
@@ -783,6 +902,29 @@ def build(report: Optional[list] = None, refresh_retail: bool = False) -> Tuple[
                 pje, sec = src
                 e['desc'] = text.render(text._known_sentences(sec['BodyText_lang']) or '', 0)
                 e['sections'] = text.sections(pje, root=sec['ID'])
+        if m in boss_spell_maps:
+            # abilities = what our bosses cast (boss_spells), retail text only where it names one of those spells
+            bosses = [e for e in here if not e.get('trash')]
+            base_of = {id(e): next((c for _, c in sorted((e.get('cres') or {}).items()) if c), e['creature'])
+                       for e in bosses}
+            abil = boss_spells.boss_abilities(db, set(base_of.values()))
+            ids = {a.spell for v in abil.values() for a in v}
+            text.add_spells(ids)
+            text.add_spells({text.spells[i]['effect_trigger_spell_1'] for i in ids if i in text.spells})
+            summons = {text.spells[i][f'effect_misc_value_a_{k}'] for i in ids if i in text.spells
+                       for k in (1, 2, 3) if text.spells[i][f'effect_{k}'] in (28, 56)} - {0}
+            cnames = {r['entry']: r['name'] for r in db.w(
+                f"SELECT entry, name FROM creature_template WHERE entry IN ({','.join(map(str, summons))})")} if summons else {}
+            gone = boss_spells.absent_difficulties(db, set(base_of.values()))
+            for e in bosses:
+                e['sections'], e['retail_only'] = text.our_sections(e['sections'], abil.get(base_of[id(e)], []), cnames)
+                stats['bosses_from_casts'] += 1
+                away = gone.get(base_of[id(e)], set())
+                if away:     # despawns itself on those difficulties: list it, and its loot, on the others only
+                    e['only'] = [d for d, _, _ in dlist if d not in away]
+                    for d in away:
+                        e['loot'].pop(d, None)
+                        e['picks'].pop(d, None)
         out_inst.append({'lore': text.instance_lore(m, matched), 'map': m, 'name': name, 'mname': mp.get('name_enus') or '', 'exp': min(exp, len(EXPANSIONS) - 1), 'raid': raid,
                          'tex': lf0.get('texture') or '', 'diffs': dlist, 'enc': enc_ids, 'dmap': dungeon_map(m)})
         if not out_inst[-1]['dmap']:
@@ -790,6 +932,8 @@ def build(report: Optional[list] = None, refresh_retail: bool = False) -> Tuple[
         stats['dungeon_maps'] += 1 if out_inst[-1]['dmap'] else 0
         stats['instances'] += 1
 
+    if collect is not None:
+        collect.update(instances=out_inst, encounters=out_enc, items=loot.items, ct=ct)
     lua = _emit(out_inst, out_enc, {i: loot.items[i] for i in used_items}, icons)
     stats['items'] = len(used_items)
     stats['text_unresolved'] = text.unresolved
@@ -858,7 +1002,7 @@ def _emit(instances, encounters, items, icons) -> str:
          ' enc = { encounter index } }',
          '--   instances[i].lore = retail journal instance text; dmap/floors = Interface\\WorldMap\\<dmap>\\<dmap><floor>_<1..12> tiles',
          '--   encounters[i] = { name, creature, loot = { [difficulty] = { itemId, chance x10, pool, ... } } (pool 0 = rolls alone, n = pool n), picks = { [difficulty] = { items pool n drops } }, desc,'
-         ' sections = { { depth, kind (1 creature, 2 ability, 3 overview), title, body, icon, spellId } } }',
+         ' sections = { { depth, kind (1 creature, 2 ability, 3 overview), title, body, icon, spellId[, when[, { difficulties }]] } } }',
          '--   ZepJournalItems[id] = { name, quality, icon, inventoryType, class, subclass, allowableClass, itemLevel }',
          'ZepJournalData = {',
          '\ttiers = { ' + ', '.join(_lua_str(e) for e in EXPANSIONS) + ' },',
@@ -877,10 +1021,13 @@ def _emit(instances, encounters, items, icons) -> str:
             flat = ', '.join(f'{i}, {max(1, round(p * 10))}, {g}' for i, p, g in keep)
             parts.append(f'[{d}] = {{ {flat} }}')
         picks = ', '.join(f"[{d}] = {{ {', '.join(map(str, pk))} }}" for d, pk in sorted(e['picks'].items()) if pk)
-        secs = ', '.join(f"{{ {d}, {k}, {_lua_str(t)}, {_lua_str(b)}, {_lua_str(ic)}, {sid} }}"
-                         for d, k, t, b, ic, sid in e['sections'])
+        secs = ', '.join(f"{{ {x[0]}, {x[1]}, {_lua_str(x[2])}, {_lua_str(x[3])}, {_lua_str(x[4])}, {x[5]}"
+                         + (f", {_lua_str(x[6] if len(x) > 6 else '')}, {{ {', '.join(map(str, sorted(x[7])))} }}"
+                            if len(x) > 7 and x[7] else f", {_lua_str(x[6])}" if len(x) > 6 and x[6] else '') + ' }'
+                         for x in e['sections'])
         L.append(f"\t\t{{ name = {_lua_str(e['name'])}, creature = {e['creature']}, loot = {{ {', '.join(parts)} }}, picks = {{ {picks} }}, "
                  + ("trash = true, " if e.get('trash') else "") + ("optional = true, " if e.get('optional') else "")
+                 + (f"only = {{ {', '.join(map(str, e['only']))} }}, " if e.get('only') else "")
                  + f"desc = {_lua_str(e['desc'])}, sections = {{ {secs} }} }},")
     L += ['\t},', '};', 'ZepJournalItems = {']
     for iid in sorted(items):
@@ -893,9 +1040,10 @@ def _emit(instances, encounters, items, icons) -> str:
     return '\n'.join(L) + '\n'
 
 
-def write(zpak_dir: Path, report: Optional[list] = None, refresh_retail: bool = False) -> dict:
+def write(zpak_dir: Path, report: Optional[list] = None, refresh_retail: bool = False,
+          collect: Optional[dict] = None) -> dict:
     """Generate and write ZepJournalData.lua into zpak_dir's source- and parsed-assets."""
-    lua, stats = build(report, refresh_retail)
+    lua, stats = build(report, refresh_retail, collect)
     src = zpak_dir / 'mpq' / 'source-assets' / DATA_REL
     parsed = zpak_dir / 'mpq' / 'parsed-assets' / Path(*(p.upper() for p in DATA_REL.parts))
     for t in (src, parsed):
