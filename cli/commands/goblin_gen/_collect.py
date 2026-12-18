@@ -169,6 +169,8 @@ TABLES = {
     "lock":                       dict(order=0, kind="A", pk="id", dest="dbc", quote=True),
     # Cata spell focus objects of ported type-8 GOs (gameobjects.py, ACI-499).
     "spellfocusobject":           dict(order=0, kind="A", pk="id", dest="dbc"),
+    # Cata WMOAreaTable rows for the port's placed WMOs (wmoareatable.py, ACI-567).
+    "wmoareatable":               dict(order=0, kind="A", pk="id", dest="dbc"),
 }
 
 

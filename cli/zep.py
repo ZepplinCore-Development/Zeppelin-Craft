@@ -1148,6 +1148,7 @@ from commands.rare import rare
 from commands.showcase import showcase
 from commands.announce import announce
 from commands.post import post as post_queue
+from commands.zone_audio import zone_audio
 from commands.dbc_check import dbc_check
 cli.add_command(world)
 world.add_command(sql)
@@ -1167,6 +1168,7 @@ world.add_command(rare)
 world.add_command(showcase)
 world.add_command(announce)
 world.add_command(post_queue)
+world.add_command(zone_audio)
 world.add_command(dbc_check)
 
 # -- dbc: DBC database + outfit ---------------------------------------------

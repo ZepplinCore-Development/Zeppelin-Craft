@@ -209,6 +209,12 @@ class PortProfile:
     # type-13 loincloth, HD BatTaxi's three slots): blank = untextured white. Off for goblin:
     # its output must not change (its cases are hand rows in [F-011]_fallback_texfix.sql).
     fill_skin_slots: bool = False
+    # ACI-567: Cata maps whose ADT tiles in the port's zones are scanned for placed WMOs; the
+    # donor WMOAreaTable rows of every WMO no other zpak (or stock) describes are ported
+    # (wmoareatable.py). Indoors the client takes music/ambience ONLY from WMOAreaTable, so a
+    # WMO with no rows is silent inside (Stormglen houses). () = off. Off for goblin: its cave
+    # rows are hand-written ([I-303]_wmoareatable.sql) and its output must not change.
+    wmo_area_maps: tuple = ()
 
     # ---- derived -------------------------------------------------------
     @property
@@ -335,6 +341,9 @@ GILNEAS = PortProfile(
     terrain_swap_extra_rules={(4714, 6): 655, (4714, 10): 656, (4714, 18): 656, (4714, 26): 656,
                               (4714, 1026): 656, (4714, 2050): 656},
     swap_phase_trim=True,
+    # Gilneas2 + both flood swaps, plus Cata Azeroth/old Gilneas: OA's map-0 tiles mix them
+    # (Greymane Wall "opened" 5648, repaired city wall 6321 exist only on 0/638).
+    wmo_area_maps=(654, 655, 656, 0, 638),
 )
 
 # Order = precedence. An earlier port owns rows it shares with a later one (a Cata
