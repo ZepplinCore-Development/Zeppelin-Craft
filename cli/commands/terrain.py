@@ -1688,3 +1688,112 @@ def _route_fix_sql(src, key, pts, new):
         vals.append(f"({key}, {n}, {x:.3f}, {y:.3f}, {z:.3f}, {wait}, '{comment.replace(chr(39), chr(39) * 2)}')")
     lines.append(',\n'.join(vals) + ';')
     return '\n'.join(lines) + '\n'
+
+
+# ---------------------------------------------------------------------------------------------
+# ACF-223L terrain swaps (Lost Isles 4720, Gilneas 4714 / ACI-562)
+# ---------------------------------------------------------------------------------------------
+@terrain.command('swap-tiles')
+@click.argument('zone', type=int)
+@click.option('--out', type=click.Path(file_okay=False), default=None,
+              help='Write here instead of the zone zpak parsed-assets/WORLD/MAPS (gates, previews)')
+def terrain_swap_tiles(zone, out):
+    """Ship a zone's Cata terrain-swap tiles into its zpak (ACF-223L).
+
+    Reads cli/data/terrain_swaps.json[ZONE]: the Cata split tiles of every swap map (+ also_copy
+    dirs) are re-tiled by the zone's tile offset and their doodad uniqueIds reconciled against the
+    OA base tile (same doodad = base uid, else ZepTerrainPhase double-places it). Output goes to
+    <zpak>/mpq/parsed-assets/WORLD/MAPS/<DIR>/ - pack with `zep build patch-mpq -p T --build`,
+    NEVER --parse-build (source-assets is empty and would clobber it).
+
+    Traps: Lost Isles WDTs carry MPHD flags from wdt_flags.json (I-119) - re-run
+    `zep build adt-place -r zpaks/zep-lost-isles-terrain/wdt_flags.json` after a real 4720 run.
+    Cata-only doodads/textures the tiles name ship nowhere (checkered cube, green `_s` ground):
+    sweep MMDX/MWMO/MTEX + `_s` against the served MPQs after a new zone (I-387, ACI-562).
+    Gate after any edit: `swap-tiles 4720 --out /tmp/x` must equal the zpak's tiles (WDT aside).
+
+    Example: zep world terrain swap-tiles 4714
+    """
+    from lib.terrain_swap_build import swap_tiles
+    swap_tiles(zone, out=out, log=click.echo)
+
+
+@terrain.command('swap-server-maps')
+@click.argument('zone', type=int)
+@click.option('--data', 'data_dir', type=click.Path(file_okay=False), default=None,
+              help='Server data dir (default: /workspace/project/data); maps/ must hold the base map tiles')
+@click.option('--stage-navmesh', 'stage', type=click.Path(file_okay=False), default=None,
+              help='Also stage the mmaps_generator input for the swap maps here (inside data/, e.g. data/swapnav)')
+@click.option('--stage-only', is_flag=True,
+              help='Only stage the navmesh input (leave the live data/maps swap files alone)')
+def terrain_swap_server_maps(zone, data_dir, stage, stage_only):
+    """Server terrain for a zone's swap maps: data/maps/<swap><YY><XX>.map (ACF-223L, I-385).
+
+    Written straight from the shipped Cata roots (no MCIN, map_extractor cannot read them), area
+    copied from the base map's own .map, modern MH2O liquid remapped like the client (WXL
+    LiquidRemapData). The core loads them only for maps whose phase_definitions carry that
+    terrainswapmap, at boot. Navmesh: --stage-navmesh data/swapnav, then on the UNRAID host
+    `docker exec -it ac-tools bash -c "cd /output/swapnav && <mmaps_generator> <swap> ..."` and copy
+    mmaps/* into /output/mmaps (no boost in the sandbox). Re-run after any full extraction.
+    goblin_gen/phase.py keeps a donor terrainswapmap only once these files exist: run this first.
+
+    Server-only swaps (terrain_swaps.json "<zone>".server_swaps, ACI-558: id 653 = Two By Sea)
+    are navmesh variants: no live .map files; the stage gets base .map copies plus the base
+    vmtree/vmtiles with the listed gameobject spawns injected as real files (base vmaps are
+    never written: the other staged tiles are hard links). Build `mmaps_generator <id>` on the
+    host like the others. Re-stage after moving one of those gameobjects, then run
+    `zep world terrain swap-deck-check ZONE`. Restaging clears that id's old stage mmaps.
+
+    Example: zep world terrain swap-server-maps 4714 --stage-navmesh /workspace/project/data/swapnav
+             zep world terrain swap-server-maps 4714 --stage-navmesh /workspace/project/data/swapnav --stage-only
+    """
+    from lib.terrain_swap_build import DATA, stage_navmesh, swap_server_maps
+    if stage_only and not stage:
+        raise click.UsageError("--stage-only needs --stage-navmesh DIR")
+    if not stage_only:
+        swap_server_maps(zone, data=data_dir or DATA, log=click.echo)
+    if stage:
+        stage_navmesh(zone, stage, data=data_dir or DATA, log=click.echo)
+
+
+@terrain.command('swap-deck-check')
+@click.argument('zone', type=int)
+@click.option('--stage', type=click.Path(file_okay=False), default='/workspace/project/data/swapnav',
+              help='The navmesh stage dir (default data/swapnav)')
+def terrain_swap_deck_check(zone, stage):
+    """Prove a server-only swap's injected gameobjects sit where the server draws them (ACI-558).
+
+    For each server swap of ZONE: every world-DB creature spawn inside one of its gameobjects'
+    bounds must stand (<= 1 yd) on a floor of the injected model, read back from the staged
+    vmtiles with mmaps_generator's own transform. A wrong yaw, position or slot misses by metres.
+    Exit 1 when any spawn has no floor.
+
+    Example: zep world terrain swap-deck-check 4714
+    """
+    from lib.terrain_swap_build import deck_check
+    ok, total = deck_check(zone, stage, log=click.echo)
+    if ok != total:
+        raise SystemExit(1)
+
+
+@terrain.command('swap-driver')
+@click.option('--check', is_flag=True, help='Only report whether ZepTerrain.lua is current')
+def terrain_swap_driver(check):
+    """Regenerate the phasemask rules in zpaks/zep-terrain/ale/ZepTerrain.lua (ACF-223L).
+
+    One rule list per configured zone (terrain_swaps.json) from live phase_definitions, in entry
+    order, `false` = base terrain. The Lua resolves a player's mask like core
+    TerrainSwapInfo::Resolve (exact match, else bit 1 = base, else every overlapping rule must
+    agree), so OR-flag rows (Gilneas mask 8|16 = 24) land on the same terrain as on the server.
+    Live at the next worldserver restart (ALE bind mount; `.reload ALE` also works).
+    """
+    from lib.terrain_swap_build import write_driver
+    ok, rules = write_driver(check=check)
+    for z, r in sorted(rules.items()):
+        click.echo("zone %d: %s" % (z, ", ".join("%d->%s" % (pm, d or "base") for pm, d in r)))
+    if check:
+        click.echo("ZepTerrain.lua is " + ("current" if ok else "STALE - run without --check"))
+        if not ok:
+            raise SystemExit(1)
+    else:
+        click.echo("wrote ZepTerrain.lua")

@@ -1,0 +1,41 @@
+{
+  "_doc": [
+    "ACF-223L terrain swaps: one entry per zone whose Cata terrain-swap tiles we ship. Read by cli/lib/terrain_swap_build.py (zep world terrain swap-tiles / swap-server-maps / swap-driver).",
+    "zpak: the zone's tile zpak (PATCH-T, packed with --build only). source: the Cata split tiles, relative to Zeppelin-Craft.",
+    "swap_maps: the Cata swap map ids to ship (Map.dbc gives each one's directory). phase_definitions.terrainswapmap says which phase shows which; the build tools need the list BEFORE those rows exist, because goblin_gen/phase.py keeps a swap only once data/maps has its .map files.",
+    "also_copy: donor map dirs re-tiled and shipped beside the swaps without uid reconciliation (Lost Isles base 648).",
+    "tile_shift: ADT index offset donor -> our base map (x, y). world_shift: the MCNK.position (px, py) shift; placement_shift: MDDF/MODF (pos.x, pos.z) shift. Floats kept literal so the Lost Isles output stays byte-identical.",
+    "navmesh_x / navmesh_y: inclusive ADT X / Y range of the swap navmesh (swapped tiles + base tiles around them so a path can leave the swap).",
+    "server_swaps: SERVER-ONLY swap maps {id: {label, gameobjects}} (ACI-558). A navmesh variant of the base map over the zone's navmesh window: base .map tiles + base vmaps + the listed gameobject spawns (guids, read live: position, orientation, size, display -> GameObjectModels.dtree model) baked into the staged vmtree/vmtiles, so mmaps_generator walks their decks. No Map.dbc row, no client tiles, no live data/maps files (server heights stay base; GO collision stays the dynamic tree). phase_definitions points a phase at the id (goblin_gen profile terrain_swap_overrides); ZepTerrain.lua keeps the client on base terrain for it. Pick an id absent from Map.dbc and from data/maps / data/mmaps, 3 digits (phase.py and mmaps_generator parse 3-digit prefixes)."
+  ],
+  "4720": {
+    "label": "Lost Isles",
+    "zpak": "zep-lost-isles-terrain",
+    "source": "zpaks/zep-lost-isles-terrain/mpq/source-binary/World/Maps",
+    "swap_maps": [659, 661],
+    "also_copy": ["LostIsles"],
+    "tile_shift": [24, 1],
+    "world_shift": [-533.3333, -12800.0],
+    "placement_shift": [12800.0, 533.3333],
+    "navmesh_x": [50, 55],
+    "navmesh_y": [28, 33]
+  },
+  "4714": {
+    "label": "Gilneas (Duskhaven flood, ACI-562)",
+    "zpak": "zep-gilneas-terrain",
+    "source": "zpaks/zep-gilneas-terrain/mpq/source-binary/World/Maps",
+    "swap_maps": [655, 656],
+    "also_copy": [],
+    "tile_shift": [0, 0],
+    "world_shift": [0.0, 0.0],
+    "placement_shift": [0.0, 0.0],
+    "navmesh_x": [25, 28],
+    "navmesh_y": [33, 37],
+    "server_swaps": {
+      "653": {
+        "label": "Two By Sea (ACI-558): the two Forsaken Warships 900980 walkable for the phase-2 crew",
+        "gameobjects": [7590010, 7590011]
+      }
+    }
+  }
+}

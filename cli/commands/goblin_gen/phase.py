@@ -332,8 +332,38 @@ def emit(ctx):
     # points the F-196 client terrain driver at terrain we do not ship (ACF-223L).
     maps_dir = os.path.join(os.getenv("SERVER_DATA_PATH", "/workspace/project/data"), "maps")
     have_maps = {int(f[:3]) for f in os.listdir(maps_dir) if f.endswith(".map")} if os.path.isdir(maps_dir) else set()
-    dropped = sorted({d[4] for d in defs if d[4] and (d[4] in ctx.profile.src_maps or d[4] not in have_maps)})
+    # ACI-558: server-only swaps (terrain_swaps.json server_swaps) are navmesh variants with no
+    # .map files of their own (base heights); they count as present.
+    import sys
+    from pathlib import Path
+    _cli = str(Path(__file__).resolve().parents[2])
+    if _cli not in sys.path:
+        sys.path.insert(0, _cli)
+    from lib.terrain_swaps import server_only_swaps
+    have_maps |= set(server_only_swaps())
+    # The donor's own map (654 for Gilneas) is "no swap". An extra donor map folded onto ours can
+    # still BE a swap (655 = the Duskhaven flood, ACI-562): it stays when its .map files exist
+    # (`zep world terrain swap-server-maps 4714`).
+    dropped = sorted({d[4] for d in defs if d[4] and (d[4] == ctx.profile.src_map or d[4] not in have_maps)})
     defs = [(z, e, pm, om, 0 if tsm in dropped else tsm, fl, cm) for z, e, pm, om, tsm, fl, cm in defs]
+    # ACI-562: profile overrides {(zone, phaseMask): swap} (only to a swap whose terrain exists).
+    ovr = {k: v for k, v in getattr(ctx.profile, "terrain_swap_overrides", {}).items() if v in have_maps}
+    defs = [(z, e, pm, om, ovr.get((z, pm), tsm), fl, cm) for z, e, pm, om, tsm, fl, cm in defs]
+    # ACI-562: terrain-only rules for combined masks the core Resolve would send to base (OR
+    # rows such as Gilneas entry 6 add bit 2 on top of a flood phase: 4|2 = 6 overlaps a swap-0
+    # rule and a 655 rule, which disagree). The core and ZepTerrain.lua pick an EXACT mask first,
+    # so each extra mask gets its own row. PhaseMgr never applies them: they sit behind a
+    # no-op terminator (mask 0, flags 0x2 NO_MORE_PHASES, no conditions) that ends the zone's
+    # definition loop. Entries start at 20 so donor entries keep their numbers.
+    extra = {}
+    for (z, pm), sm in getattr(ctx.profile, "terrain_swap_extra_rules", {}).items():
+        if sm in have_maps:
+            extra.setdefault(z, []).append((pm, sm))
+    for z, rules in sorted(extra.items()):
+        defs.append((z, 20, 0, ctx.profile.src_map, 0, 0x2,
+                     "ACI-562 terminator: no-op, ends PhaseMgr here; terrain-only rules follow"))
+        for i, (pm, sm) in enumerate(sorted(rules), 21):
+            defs.append((z, i, pm, ctx.profile.src_map, sm, 0, "ACI-562 terrain-only rule mask %d" % pm))
     for z, e, pm, om, tsm, fl, cm in defs:
         ctx.col.add("phase_definitions", {
             "zoneId": z, "entry": e, "phaseMask": pm, "phaseId": 0,

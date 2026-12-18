@@ -1,0 +1,11 @@
+{
+  "$schema": "../../schemas/zpak.schema.json",
+  "name": "zep-gilneas-terrain",
+  "version": "0.1.0",
+  "description": "ACI-562 Gilneas Duskhaven flood terrain swap tiles (Cata 655 GilneasPhase1 / 656 GilneasPhase2) for OA map 0",
+  "author": "Zeppelin Team",
+  "type": "mpq",
+  "client_patch": "PATCH-T",
+  "enabled": true,
+  "priority": 475
+}

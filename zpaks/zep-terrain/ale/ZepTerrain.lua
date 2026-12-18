@@ -1,5 +1,6 @@
 -- ZepTerrain.lua  (F-196 terrain-swap driver) ------------------------------------------------
--- Server-pushed WarcraftXL terrain-phase swap, synced to the player's Lost Isles phase.
+-- Server-pushed WarcraftXL terrain-phase swap, synced to the player's zone phase (Lost Isles 4720,
+-- Gilneas 4714 / ACI-562).
 --
 -- WHY server-side: 3.3.5a clients have NO "is quest completed" Lua API, so a client addon
 -- cannot know the terrain state. The server does: F-194's PhaseMgr sets m_phaseMask from quest
@@ -12,42 +13,97 @@
 --   then:  .reload ALE      (or restart the worldserver)
 -----------------------------------------------------------------------------------------------
 
-local LOST_ISLES_ZONE = 4720
 local CLEAR    = "-"      -- sentinel: restore base (avoids an empty-body addon message)
 local POLL_MS  = 2000     -- safety net; see "WHY POLL" below
 local RELOGIN_POLLS = 4   -- forced re-push ~8s after login; see "LOGIN RACE" below
 local DEBUG    = true     -- log every swap to Server.log. Set false once the driver is proven.
 
 -- ---------------------------------------------------------------------------------------------
--- GENERATED BLOCK - do not hand-edit. Produced by zpaks/zep-terrain/gen_terrain_map.py from
--- acore_world.phase_definitions (zone 4720), which carries the donor terrainswapmap values.
--- Regenerate after any change to the phase rows:  python3 zpaks/zep-terrain/gen_terrain_map.py
+-- GENERATED BLOCK - do not hand-edit. Produced by `zep world terrain swap-driver` from
+-- acore_world.phase_definitions of every zone in cli/data/terrain_swaps.json: per zone, every
+-- definition row in entry order as { phasemask, child dir or false (= base terrain) }.
+-- Regenerate after any change to the phase rows.
 --
--- Exact-match on the whole phasemask is correct here, NOT a bitwise test: every Lost Isles
--- phase_definitions row has flags = 1 (PHASE_FLAG_OVERWRITE_EXISTING), so PhaseMgr does
--- `phasemask = def.phasemask` (replace, not OR) and the last matching definition wins. The
--- player's mask is therefore always exactly one definition's value.
+-- resolve() below picks the terrain exactly like core TerrainSwapInfo::Resolve (PhaseMgr.cpp,
+-- I-385), so client and server agree: exact match on the whole mask; else a mask with bit 1 is
+-- base; else the swap every overlapping rule agrees on. Exact match alone is not enough: Gilneas
+-- has OR rows (flags 0), e.g. 8 | 16 = 24 during the Koroth event.
 -- ---------------------------------------------------------------------------------------------
 -- >>> BEGIN GENERATED TERRAIN MAP
 local TERRAIN = {
-    [1024  ] = "LostIslesPhase1",
-    [2048  ] = "LostIslesPhase2",
-    [4096  ] = "LostIslesPhase2",
-    [8192  ] = "LostIslesPhase2",
-    [16384 ] = "LostIslesPhase1",
-    [16392 ] = "LostIslesPhase1",
-    [32768 ] = "LostIslesPhase1",
-    [32776 ] = "LostIslesPhase1",
-    [32808 ] = "LostIslesPhase1",
+    [4714] = {   -- Gilneas (Duskhaven flood, ACI-562)
+        { 4096  , false },
+        { 1     , false },
+        { 4     , "GilneasPhase1" },
+        { 8     , "GilneasPhase2" },
+        { 1024  , "GilneasPhase2" },
+        { 2048  , "GilneasPhase2" },
+        { 2     , false },
+        { 2     , false },
+        { 16    , "GilneasPhase2" },
+        { 0     , false },
+        { 6     , "GilneasPhase1" },
+        { 10    , "GilneasPhase2" },
+        { 18    , "GilneasPhase2" },
+        { 26    , "GilneasPhase2" },
+        { 1026  , "GilneasPhase2" },
+        { 2050  , "GilneasPhase2" },
+    },
+    [4720] = {   -- Lost Isles
+        { 2     , false },
+        { 4     , false },
+        { 4     , false },
+        { 4     , false },
+        { 2048  , "LostIslesPhase2" },
+        { 2048  , "LostIslesPhase2" },
+        { 4096  , "LostIslesPhase2" },
+        { 8192  , "LostIslesPhase2" },
+        { 8192  , "LostIslesPhase2" },
+        { 8192  , "LostIslesPhase2" },
+        { 32768 , "LostIslesPhase1" },
+        { 32768 , "LostIslesPhase1" },
+        { 16384 , "LostIslesPhase1" },
+        { 16392 , "LostIslesPhase1" },
+        { 32776 , "LostIslesPhase1" },
+        { 32776 , "LostIslesPhase1" },
+        { 32808 , "LostIslesPhase1" },
+        { 1024  , "LostIslesPhase1" },
+    },
 }
 -- <<< END GENERATED TERRAIN MAP
 
 local last    = {}   -- guidLow -> last dir sent. Each swap re-streams the map, so never resend.
 local recheck = {}   -- guidLow -> polls remaining before a forced re-push (login race, below)
 
+-- a AND b for non-negative integers (no bit library assumed in the ALE Lua build).
+local function band(a, b)
+    local r, v = 0, 1
+    while a > 0 and b > 0 do
+        if a % 2 == 1 and b % 2 == 1 then r = r + v end
+        a, b, v = math.floor(a / 2), math.floor(b / 2), v * 2
+    end
+    return r
+end
+
+local function resolve(rules, mask)
+    for _, r in ipairs(rules) do
+        if r[1] == mask then return r[2] end
+    end
+    if mask % 2 == 1 then return false end
+    local found, any = false, false
+    for _, r in ipairs(rules) do
+        if band(r[1], mask) ~= 0 then
+            if any and r[2] ~= found then return false end
+            found, any = r[2], true
+        end
+    end
+    return found
+end
+
 local function terrainFor(player)
-    if player:GetZoneId() ~= LOST_ISLES_ZONE then return CLEAR end
-    return TERRAIN[player:GetPhaseMask()] or CLEAR
+    local rules = TERRAIN[player:GetZoneId()]
+    if not rules then return CLEAR end
+    return resolve(rules, player:GetPhaseMask()) or CLEAR
 end
 
 local function push(player)
@@ -114,7 +170,7 @@ CreateLuaEvent(function()
                     recheck[guid] = n - 1
                 end
             end
-            if p:GetZoneId() == LOST_ISLES_ZONE then
+            if TERRAIN[p:GetZoneId()] then
                 push(p)
             elseif last[guid] and last[guid] ~= CLEAR then
                 push(p)                     -- left the zone: clear the overlay once
@@ -124,9 +180,9 @@ CreateLuaEvent(function()
 end, POLL_MS, 0)   -- repeats 0 = infinite
 
 do
-    local n = 0
-    for _ in pairs(TERRAIN) do n = n + 1 end
+    local z, n = 0, 0
+    for _, rules in pairs(TERRAIN) do z = z + 1; n = n + #rules end
     PrintInfo(string.format(
-        "ZepTerrain: loaded - %d phasemask->terrain mappings, poll %dms, debug=%s",
-        n, POLL_MS, tostring(DEBUG)))
+        "ZepTerrain: loaded - %d zone(s), %d phase rules, poll %dms, debug=%s",
+        z, n, POLL_MS, tostring(DEBUG)))
 end

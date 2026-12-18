@@ -137,6 +137,17 @@ class PortProfile:
     # phase 1 and invisible for most of the 4714 chain). Off for goblin: its Lost Isles camp
     # bonfires are phase-staged scene props and its output must not change.
     utility_go_all_phases: bool = False
+    # ACI-562: phase_definitions terrainswapmap overrides, {(zoneId, phaseMask): swap map id},
+    # applied after the donor value. Gilneas: the donor shows dry Duskhaven again in the battle
+    # phases 1024/2048; the flood cannot un-happen (656 = Cata's permanent coast), so hold 656.
+    terrain_swap_overrides: dict = field(default_factory=dict)
+    # ACI-562: extra terrain-only phase_definitions rows {(zoneId, phaseMask): swap} for masks
+    # made of a swap phase plus an OR-added bit (Gilneas entry 6 ORs 2 for "14221 not rewarded").
+    terrain_swap_extra_rules: dict = field(default_factory=dict)
+    # ACI-562: spawns inside a terrain-swap tile lose the phase bits whose swap ground does not
+    # hold them (critters over the new sea, herbs in the chasm, the sunk village's forge), measured
+    # by _ground.swap_misfit_bits. Off for goblin: its output must not change.
+    swap_phase_trim: bool = False
     # Port spell focus requirements (ACI-499, 24679 Patriarch's Blessing): Cata keeps
     # RequiresSpellFocus in SpellCastingRequirements.dbc, which the spell porter never read,
     # and gameobjects zeroed a type-8 GO's Data0 whenever our SpellFocusObject.dbc lacked the
@@ -285,6 +296,12 @@ GILNEAS = PortProfile(
     gen_trainer_tradeskill=True,
     drop_dangling_next_quest=True,
     utility_go_all_phases=True,
+    # (4714, 2): 653 = ACI-558 server-only navmesh variant (the Two By Sea ships walkable for the
+    # phase-2 crew); covers both mask-2 rows (6 and 7), the client stays on base terrain.
+    terrain_swap_overrides={(4714, 1024): 656, (4714, 2048): 656, (4714, 2): 653},
+    terrain_swap_extra_rules={(4714, 6): 655, (4714, 10): 656, (4714, 18): 656, (4714, 26): 656,
+                              (4714, 1026): 656, (4714, 2050): 656},
+    swap_phase_trim=True,
 )
 
 # Order = precedence. An earlier port owns rows it shares with a later one (a Cata

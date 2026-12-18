@@ -71,23 +71,34 @@ INSERT INTO gameobject_template_addon SET
   `flags` = 16;               -- GO_FLAG_NOT_SELECTABLE
 
 -- state 1 = GO_STATE_READY: AC enables a GO's collision model only in that state.
--- phaseMask 65535: the donor ships are terrain, present in every phase.
+-- phaseMask 62435 = 65535 minus 4|8|16|1024|2048: the ACI-562 flood terrain swap gives those
+-- phases their own Forsaken ship and shipwreck. Two By Sea (14382) runs in phase 2. GO spawn
+-- phase loads at boot.
 DELETE FROM gameobject WHERE guid IN (7590010, 7590011);
 INSERT INTO gameobject (guid, id, map, spawnMask, phaseMask, position_x, position_y, position_z, orientation, rotation0, rotation1, rotation2, rotation3, spawntimesecs, animprogress, state) VALUES
-  (7590010, 900980, 0, 1, 65535, -2124.2591, 2669.2624, -0.4710, 0.7679449, 0, 0, 0.3746066, 0.9271839, 300, 100, 1),  -- Captain Anson's ship (ADT uid 4259429, rot.y 224)
-  (7590011, 900980, 0, 1, 65535, -2224.6810, 2570.6510, -0.0618, 0.7330383, 0, 0, 0.3583679, 0.9335804, 300, 100, 1);  -- Captain Morris's ship (ADT uid 4259428, rot.y 222)
+  (7590010, 900980, 0, 1, 62435, -2124.2591, 2669.2624, -0.4710, 0.7679449, 0, 0, 0.3746066, 0.9271839, 300, 100, 1),  -- Captain Anson's ship (ADT uid 4259429, rot.y 224)
+  (7590011, 900980, 0, 1, 62435, -2224.6810, 2570.6510, -0.0618, 0.7330383, 0, 0, 0.3583679, 0.9335804, 300, 100, 1);  -- Captain Morris's ship (ADT uid 4259428, rot.y 222)
 
--- The crew stays where it stands. The ship decks exist only as GO collision; the mmaps have no
--- ship, so any server-pathed move (chase, evade/home, a pulled add) routes down off the deck and
--- through the hull (F-219 2026-12-17: a pulled sailor walked from z 5.4 to z 1.3 inside the hull,
--- the player saw sailors drop through the top deck). Rooted = never pathed; they still turn and
--- fight anyone who stands next to them (the Launch drops the player on the deck among them).
--- Ground 1 / Swim 1 / Flight 0 = the stock values for these humanoids.
+-- The crew walks and fights on the decks (user decision 2026-12-17: no rooting). The decks are
+-- GO collision (dynamic tree: GetHeight / floor / LoS, phase-scoped), but the map-0 navmesh has
+-- no ship, so a chase or evade planned on it went down through the hull to the player's x/y on
+-- the hold floor (F-219 rounds 3 and 5). Phase 2 - the only phase the crew lives in - now walks
+-- the SERVER-ONLY swap navmesh 653: map 0 plus both ships baked into the mmaps_generator input
+-- (cli/data/terrain_swaps.json "4714".server_swaps, `zep world terrain swap-server-maps 4714
+-- --stage-navmesh data/swapnav`), chosen by phase_definitions mask 2 -> terrainswapmap 653
+-- (_profile terrain_swap_overrides). PathGenerator::SelectNavMesh takes the swap mesh when it
+-- has floor at both ends, so a deck-to-deck chase stays on the planks. Client terrain is
+-- unchanged (ZepTerrain.lua treats 653 as base).
+-- Ground 1 / Swim 1 / Flight 0 = the stock values for these humanoids; Rooted 0, Chase 0 (run).
 DELETE FROM creature_template_movement WHERE CreatureId IN (36396, 36397, 36399);
 INSERT INTO creature_template_movement (CreatureId, Ground, Swim, Flight, Rooted, Chase, Random) VALUES
-  (36396, 1, 1, 0, 1, 0, 0),  -- Forsaken Sailor (15 on the two decks)
-  (36397, 1, 1, 0, 1, 0, 0),  -- Captain Anson (cabin, Anson's ship)
-  (36399, 1, 1, 0, 1, 0, 0);  -- Captain Morris (cabin, Morris's ship)
+  (36396, 1, 1, 0, 0, 0, 0),  -- Forsaken Sailor (15 on the two decks)
+  (36397, 1, 1, 0, 0, 0, 0),  -- Captain Anson (cabin, Anson's ship)
+  (36399, 1, 1, 0, 0, 0, 0);  -- Captain Morris (cabin, Morris's ship)
+
+-- Round 5's re-root rows (SET_ROOT on aggro / respawn / reached home) are retired with the
+-- rooting; this DELETE removes them from a DB that still has them.
+DELETE FROM smart_scripts WHERE source_type = 0 AND entryorguid IN (36396, 36397, 36399) AND id IN (10, 11, 12);
 
 -- ============================================================
 -- 2. The machinist rides the catapult (TDB 4.3.4 row)

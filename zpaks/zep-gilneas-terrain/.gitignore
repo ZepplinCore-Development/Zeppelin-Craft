@@ -1,0 +1,25 @@
+# Large binary files (not tracked in git)
+*.mpq
+*.MPQ
+*.m2
+*.M2
+*.blp
+*.BLP
+*.skin
+*.anim
+*.bone
+*.wmo
+*.WMO
+*.adt
+*.ADT
+*.wdt
+*.WDT
+*.wdl
+*.WDL
+*.zmp
+*.dbc
+*.DBC
+*.tex
+*.trs
+# local F-219 overlay (minimap .trs ahead of the next PATCH-Z), never shipped
+test-overlay/

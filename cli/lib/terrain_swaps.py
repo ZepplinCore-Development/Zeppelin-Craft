@@ -4,8 +4,8 @@ Both answers come from data, never from a table in code:
   - WHAT swaps:  acore_world.phase_definitions.terrainswapmap (phasemask -> swap map id, per zone)
   - WHERE:       the live DBC Map.directory of each swap map id (659 -> LostIslesPhase1)
 
-Used by zpaks/zep-terrain/gen_terrain_map.py (the client driver's phasemask table) and
-zpaks/zep-lost-isles-terrain/build_server_maps.py (server .map files + navmesh staging), so a new
+Used by cli/lib/terrain_swap_build.py (zep world terrain swap-driver / swap-server-maps) and
+goblin_gen (server .map files + navmesh staging, phase rows), so a new
 swap map needs a phase_definitions row and a Map.dbc row - nothing else.
 """
 import sys
@@ -34,6 +34,20 @@ def zone_swap_rows(zone_id):
         f"WHERE zoneId = {int(zone_id)} AND terrainswapmap <> 0 ORDER BY phaseMask"))]
 
 
+def server_only_swaps():
+    """{swap map id: config} of every server-only swap map in cli/data/terrain_swaps.json
+    (zone entry "server_swaps"; each config gets its "zone"). No DB access."""
+    import json
+    raw = json.loads((CLI / "data" / "terrain_swaps.json").read_text())
+    out = {}
+    for zone, c in raw.items():
+        if zone.startswith("_"):
+            continue
+        for m, sc in c.get("server_swaps", {}).items():
+            out[int(m)] = dict(sc, zone=int(zone))
+    return out
+
+
 def swap_map_dirs(map_ids):
     """{map_id: client directory} from the live DBC Map table. Exits if a map has no row."""
     ids = sorted(set(int(m) for m in map_ids))
@@ -50,4 +64,5 @@ def swap_map_dirs(map_ids):
 
 def zone_swap_dirs(zone_id):
     """{swap_map_id: client directory} for every map the zone swaps to."""
-    return swap_map_dirs(m for _, m in zone_swap_rows(zone_id))
+    server = server_only_swaps()
+    return swap_map_dirs(m for _, m in zone_swap_rows(zone_id) if m not in server)

@@ -1,0 +1,43 @@
+{
+ "_comment": [
+  "ACI-562: provenance for the binary assets this zpak ships beside the Gilneas phase ADTs (*.m2/*.skin are gitignored).",
+  "Plain library copies (already MD20 v264, no edits): copy base.source to mpq/source-assets/<key> and mpq/parsed-assets/<KEY upper-cased>, then `zep build patch-mpq -p T --build`.",
+  "Found by the MMDX/MWMO/MTEX sweep of GilneasPhase1/2 against every served MPQ: the only Cata models the tiles place that no patch shipped (checkered cube otherwise). tcb_sicklysky has MTXF flag 1, so no _s.blp is loaded for it."
+ ],
+ "World/Expansion03/Doodads/Worgen/Items/Worgen_FloatingScarecrow_01.m2": {
+  "note": "ACI-562 - placed by GilneasPhase1/2 _obj0, shipped in no patch.",
+  "base": {
+   "kind": "library",
+   "source": "Zeppelin-Tools/Asset Library/COMMUNITY/cata-sl-retroport-2025-07/files/PATCH-9/WORLD/EXPANSION03/DOODADS/WORGEN/ITEMS/worgen_floatingscarecrow_01.m2",
+   "sha256": "038f48d2a46b1a91c71caec252c12a318ecf9a98e577a9f00086d8465c113f4c"
+  },
+  "edits": []
+ },
+ "World/Expansion03/Doodads/Worgen/Items/Worgen_FloatingScarecrow_0100.skin": {
+  "note": "ACI-562 - placed by GilneasPhase1/2 _obj0, shipped in no patch.",
+  "base": {
+   "kind": "library",
+   "source": "Zeppelin-Tools/Asset Library/COMMUNITY/cata-sl-retroport-2025-07/files/PATCH-9/WORLD/EXPANSION03/DOODADS/WORGEN/ITEMS/worgen_floatingscarecrow_0100.skin",
+   "sha256": "96fa504376c2c49ffcc7f1cbe03cdfd6b50c51a10da890323272823cb7f37a8e"
+  },
+  "edits": []
+ },
+ "World/Expansion03/Doodads/Worgen/Items/Worgen_FloatingShed_01.m2": {
+  "note": "ACI-562 - placed by GilneasPhase1/2 _obj0, shipped in no patch.",
+  "base": {
+   "kind": "library",
+   "source": "Zeppelin-Tools/Asset Library/COMMUNITY/cata-sl-retroport-2025-07/files/PATCH-9/WORLD/EXPANSION03/DOODADS/WORGEN/ITEMS/worgen_floatingshed_01.m2",
+   "sha256": "e4e61d61e44e5d66edfa190159ce0d2c2f14e03b833c72621878a273ff1744ae"
+  },
+  "edits": []
+ },
+ "World/Expansion03/Doodads/Worgen/Items/Worgen_FloatingShed_0100.skin": {
+  "note": "ACI-562 - placed by GilneasPhase1/2 _obj0, shipped in no patch.",
+  "base": {
+   "kind": "library",
+   "source": "Zeppelin-Tools/Asset Library/COMMUNITY/cata-sl-retroport-2025-07/files/PATCH-9/WORLD/EXPANSION03/DOODADS/WORGEN/ITEMS/worgen_floatingshed_0100.skin",
+   "sha256": "538a02d03d0a85aacbd7904c51f378aec04a611a343da7e17fff5523dd166a1e"
+  },
+  "edits": []
+ }
+}
