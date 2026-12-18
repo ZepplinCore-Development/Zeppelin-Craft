@@ -12,7 +12,7 @@ UPDATE creaturedisplayinfo SET texture_variation_1='YoggSaronBodySkinTentacleBlu
 UPDATE creaturedisplayinfo SET texture_variation_1='YoggSaronBodySkinTentacleVine' WHERE id=30165;  -- shipped=True
 UPDATE creaturedisplayinfo SET texture_variation_1='Raptor_OutlandYellow' WHERE id=30306;  -- shipped=True
 UPDATE creaturedisplayinfo SET texture_variation_1='Raptor_OutlandBlack' WHERE id=30303;  -- shipped=True
-UPDATE creaturedisplayinfo SET texture_variation_1='InfernalSkin' WHERE id=31296;  -- shipped=True
+UPDATE creaturedisplayinfo SET texture_variation_1='InfernalSkin', texture_variation_2='Infernal_fx1' WHERE id=31296;  -- shipped=True; _2 = ACI-564 (HD Infernal.m2 reads slot 12, stock siblings name Infernal_fx1)
 UPDATE creaturedisplayinfo SET texture_variation_1='GOBLIN' WHERE id=31781;  -- shipped=True
 
 -- HD-model skin slots (patch-hd-everything / F-049).
@@ -46,3 +46,7 @@ UPDATE creaturedisplayinfo SET
   texture_variation_2 = 'ShredderMountRed2',
   texture_variation_3 = 'ShredderMountRed3'
 WHERE id IN (31484, 26612, 26559);  -- 39592/39598 uniform, shredder mount, Buccaneer
+
+-- ACI-564: Yngwie's Soul 38713 - our retroported PygmyWarrior.m2 reads slots 11 AND 12; the donor
+-- row names only _1 (C_01). Sibling 35965 pairs C_01 with C_02 (shipped next to the mesh).
+UPDATE creaturedisplayinfo SET texture_variation_2='PygmyWarriorSkin_C_02' WHERE id=32118;

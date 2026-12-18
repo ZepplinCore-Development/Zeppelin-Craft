@@ -186,6 +186,13 @@ class PortProfile:
     # Port the donor's SourceType-17 spell cast conditions for ported spells (spells.py):
     # 69094 Toss Keg = target Horrid Abomination + quest 14348 (ACI-527). On for both ports.
     port_spell_cast_conditions: bool = True
+    # ACI-564: fill each BLANK texture_variation slot of an owned display from the displays
+    # the other (non-port) zpaks ship on the same model path (skin_slots.py; pristine stock is
+    # blank there too - zep-hd-curated names them). The donor row is blank where Cata's mesh
+    # embeds its textures, but zep-hd-curated ships meshes that read that slot (HD Ogre02's
+    # type-13 loincloth, HD BatTaxi's three slots): blank = untextured white. Off for goblin:
+    # its output must not change (its cases are hand rows in [F-011]_fallback_texfix.sql).
+    fill_skin_slots: bool = False
 
     # ---- derived -------------------------------------------------------
     @property
@@ -296,6 +303,7 @@ GILNEAS = PortProfile(
     gen_trainer_tradeskill=True,
     drop_dangling_next_quest=True,
     utility_go_all_phases=True,
+    fill_skin_slots=True,
     # (4714, 2): 653 = ACI-558 server-only navmesh variant (the Two By Sea ships walkable for the
     # phase-2 crew); covers both mask-2 rows (6 and 7), the client stays on base terrain.
     terrain_swap_overrides={(4714, 1024): 656, (4714, 2048): 656, (4714, 2): 653},

@@ -1978,3 +1978,81 @@ def model_scene(at, map_id, out, facing, distance, pitch, turn, slide, bounce, s
     else:
         click.echo(f"{rep['gif']}  {rep['frames']} frames {rep['width']}x{rep['height']}, {rep['colours']} colours, "
                    f"{rep['size'] / 1e6:.1f} MB")
+
+@model.command('skin-slots')
+@click.option('--zpak', 'zpaks', multiple=True,
+              help='Only displays this zpak\'s dbc/ SQL writes (repeatable), e.g. zep-gilneas-start')
+@click.option('--display', 'displays', multiple=True, type=int, help='Only these display ids (repeatable)')
+@click.option('--spawned-only', is_flag=True, help='Only displays a creature_template_model row uses')
+def model_skin_slots(zpaks, displays, spawned_only):
+    """ACI-564: displays whose LOADED model reads a skin slot the display leaves blank (draws WHITE).
+
+    For every live CreatureDisplayInfo row (character-model rows with an extra are skipped) it loads the
+    M2 the client loads (enabled zpaks by patch letter + priority, only files the served MPQ lists, else
+    stock) and checks each texture record of type 11/12/13 against texture_variation_1/2/3:
+
+    \b
+      BLANK    the slot the model reads is empty          -> untextured white batch
+      MISSING  the name has no <model dir>/<name>.blp in any served patch or the stock client
+
+    Typical cause: an HD/retroport mesh adds a skin slot (zep-hd-curated Ogre02: type 13 loincloth) and a
+    display row from ANOTHER zpak (a faithful Cata port) never fills it. Fix in the later-applying zpak; the
+    goblin/Gilneas gen does it with profile flag fill_skin_slots (goblin_gen/skin_slots.py).
+    Memory: reference_hd_model_swap_blank_monster_skins, feedback_m2_texture_type_dbc.
+
+    \b
+    Examples:
+        zep model skin-slots --zpak zep-gilneas-start --zpak zep-goblin-start
+        zep model skin-slots --display 30492
+    """
+    from commands.terrain import _dbc_query
+    from commands.sql import run_mysql_query
+    from lib import model_sources as ms
+    from lib import skin_slots
+
+    def rows(sql):
+        ok, out = _dbc_query(sql)
+        if not ok:
+            raise click.ClickException(out)
+        lines = out.splitlines()
+        hdr = lines[0].split('\t')
+        return [dict(zip(hdr, l.split('\t'))) for l in lines[1:]]
+
+    cdi = {int(r['id']): r for r in rows('SELECT id, model_id, extended_display_info_id, texture_variation_1, '
+                                         'texture_variation_2, texture_variation_3 FROM creaturedisplayinfo')}
+    cmd = {int(r['id']): r for r in rows('SELECT id, model_path FROM creaturemodeldata')}
+
+    only = set(displays) or None
+    root = Path(__file__).resolve().parents[2] / 'zpaks'
+    owner: Dict[int, str] = {}
+    for z in zpaks:
+        delta = ms.parse_zpak_dbc(root / z / 'dbc')
+        ids = {k for _, k, _ in delta.ops['creaturedisplayinfo'] if isinstance(k, int)}
+        for d in ids:
+            owner.setdefault(d, z)
+        only = (only or set()) | ids
+    users: Dict[int, List[str]] = {}
+    ok, out = run_mysql_query('SELECT ctm.CreatureDisplayID, ct.entry, ct.name FROM creature_template_model ctm '
+                              'JOIN creature_template ct ON ct.entry = ctm.CreatureID')
+    for line in (out.splitlines()[1:] if ok else []):
+        p = line.split('\t')
+        if len(p) == 3 and p[0].isdigit():
+            users.setdefault(int(p[0]), []).append(f'{p[1]} {p[2]}')
+    if spawned_only:
+        only = (only if only is not None else set(cdi)) & set(users)
+
+    win = _winning_m2_files(('.m2', '.blp'), shipped=True)
+
+    def m2_file(p):
+        return win[p][1] if p in win else ms.stock_asset(p)
+
+    def has_blp(p):
+        return p in win or ms.stock_asset(p) is not None
+
+    found = skin_slots.audit(cdi, cmd, m2_file, has_blp, only)
+    for f in found:
+        src = win.get(f['model'], ('stock',))[0]
+        who = '; '.join(users.get(f['display'], [])[:3]) or '-'
+        click.echo(f"{f['display']:>6}  slot{f['slot']} {f['kind']:<7} {f['name'] or '-':<28} "
+                   f"{f['model']} [{src}]  {owner.get(f['display'], '')}  {who}")
+    click.echo(f'{len(found)} finding(s) over {len(only) if only is not None else len(cdi)} display(s)')
