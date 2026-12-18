@@ -769,10 +769,19 @@ def build_adt_donor_diff(tiles, donor_dir, donor_mpq, target_dir, zpak, map_id, 
 
 @build.command('adt-effect-diff')
 @click.argument('tiles', nargs=-1)
-@click.option('--donor-dir', default='Gilneas2', show_default=True, help='Donor map directory (Cata map 654 = Gilneas2)')
+@click.option('--donor-dir', 'donor_dirs', multiple=True, default=('Gilneas2',), show_default=True,
+              help='Donor map directory; repeat for more (tried in order per chunk; all feed the texture majority)')
+@click.option('--donor-root', type=click.Path(file_okay=False, path_type=Path),
+              help='Directory holding the donor map dirs (Cata split _tex0.adt); default whitemane-15595 '
+                   'extracted/World/Maps with --donor-mpq extraction')
 @click.option('--donor-mpq', default='expansion3.MPQ', show_default=True,
-              help='MPQ in whitemane-15595/Data to extract missing donor _tex0 tiles from')
-@click.option('--target-dir', default='Azeroth', show_default=True, help='Our map directory (offset 0 only)')
+              help='MPQ in whitemane-15595/Data to extract missing donor _tex0 tiles from (not with --donor-root)')
+@click.option('--tile-shift', nargs=2, type=int, default=(0, 0), show_default=True,
+              help='Our tile = donor tile + (DX, DY), e.g. 24 1 for Lost Isles/Kezan on Kalimdor')
+@click.option('--swap-zone', type=int,
+              help='Take donor root, donor dirs (also_copy first, then the swap maps) and tile_shift from '
+                   'cli/data/terrain_swaps.json for this zone (4720 = Lost Isles + Kezan, map 648)')
+@click.option('--target-dir', default='Azeroth', show_default=True, help='Our map directory')
 @click.option('--zpak', default='patch-open-azeroth', show_default=True, help='zpak whose parsed-assets hold our tiles')
 @click.option('--zone', 'zones', multiple=True, type=int, default=(4714,), show_default=True,
               help='Only chunks over these zones (AreaTable children included)')
@@ -780,7 +789,8 @@ def build_adt_donor_diff(tiles, donor_dir, donor_mpq, target_dir, zpak, map_id, 
 @click.option('--recipe', '-r', 'recipe_out', type=click.Path(dir_okay=False),
               help='Write the adt-place recipe here (its own file; applied tiles are kept)')
 @click.option('--issue', default='ACI-568', show_default=True, help='Recipe _comment key')
-def build_adt_effect_diff(tiles, donor_dir, donor_mpq, target_dir, zpak, zones, no_texture_fallback, recipe_out, issue):
+def build_adt_effect_diff(tiles, donor_dirs, donor_root, donor_mpq, tile_shift, swap_zone, target_dir, zpak, zones,
+                          no_texture_fallback, recipe_out, issue):
     """Give our tiles' dead ground-clutter layers the Cata donor's effect ids (ACI-568).
 
     Ground clutter = per cell, the dominant MCLY layer's effectId -> GroundEffectTexture -> GroundEffectDoodad
@@ -790,18 +800,23 @@ def build_adt_effect_diff(tiles, donor_dir, donor_mpq, target_dir, zpak, zones, 
 
     \b
     Rules (lib/adt_ground_effects.py): a live layer is never changed (the port only adds clutter);
-    a dead layer takes the live effect of the donor chunk's layer with the same texture (same chunk index;
-    offset-0 donors only); failing that, the live effect the donor map uses most for that texture
-    (--no-texture-fallback turns that off); a texture with no live effect anywhere in the donor
-    (Gilneas dirt, rock, cobble, sand) stays bare, as in Cata.
+    a dead layer takes the live effect of a donor chunk's layer with the same texture (same chunk index,
+    donor tile = our tile - --tile-shift; donor dirs tried in order); failing that, the live effect the donor
+    maps use most for that texture (--no-texture-fallback turns that off); a texture with no live effect
+    anywhere in the donors (Gilneas dirt, rock, cobble, sand; Lost Isles volcanic rock, sea-floor sand) stays
+    bare, as in Cata.
     Traps: OA Gilneas came from Cata map 638, whose ids (18230-18826) are in NO client DBC, Cata 4.3.4
-    included; compare with the dry base 654, never the flood swaps 655/656. Effect validity is read from
-    the DBCs and models the client loads (enabled zpaks' parsed-assets, then STOCK), not the dbc database.
+    included; compare with the dry base 654, never the flood swaps 655/656. The goblin tiles (Kalimdor
+    X 44-56) carry map 648's ids, which are just as dead in 648 itself: only its swap maps
+    LostIslesPhase1/2 hold live ids, so use --swap-zone 4720. Effect validity is read from the DBCs and models
+    the client loads (enabled zpaks' parsed-assets, then STOCK), not the dbc database.
     Client-only: the server never reads ground effects.
 
     \b
         zep build adt-effect-diff -r zpaks/patch-open-azeroth/adt_effects_gilneas.json
-        zep build adt-place -r zpaks/patch-open-azeroth/adt_effects_gilneas.json
+        zep build adt-effect-diff --swap-zone 4720 --target-dir Kalimdor --zone 4720 --zone 4737 \\
+            -r zpaks/patch-open-azeroth/adt_effects_goblin.json
+        zep build adt-place -r <recipe>
         zep build patch-mpq -p O --build
     """
     import hashlib
@@ -819,8 +834,17 @@ def build_adt_effect_diff(tiles, donor_dir, donor_mpq, target_dir, zpak, zones, 
 
     craft_root = Path(__file__).resolve().parents[2]
     tools = craft_root.parent / 'Zeppelin-Tools' / 'whitemane-15595'
-    donor = DonorSource(tools / 'extracted' / 'World' / 'Maps' / donor_dir, tools / 'Data' / donor_mpq,
-                        donor_dir, MPQCLI_PATH)
+    if swap_zone:
+        cfg = _json.loads((craft_root / 'cli' / 'data' / 'terrain_swaps.json').read_text()).get(str(swap_zone))
+        if not cfg:
+            raise click.ClickException(f'zone {swap_zone} not in cli/data/terrain_swaps.json')
+        donor_root = craft_root / cfg['source']
+        dirs = sorted(p.name for p in donor_root.iterdir() if p.is_dir())
+        donor_dirs = tuple(cfg.get('also_copy', [])) + tuple(d for d in dirs if d not in cfg.get('also_copy', []))
+        tile_shift = tuple(cfg['tile_shift'])
+    dx, dy = tile_shift
+    src_desc = f'{", ".join(donor_dirs)} ({donor_root or donor_mpq}), tile shift {dx} {dy}'
+
     target_root = craft_root / 'zpaks' / zpak / 'mpq' / 'parsed-assets'
     tile_dir = target_root / 'WORLD' / 'MAPS' / target_dir.upper()
 
@@ -833,16 +857,25 @@ def build_adt_effect_diff(tiles, donor_dir, donor_mpq, target_dir, zpak, zones, 
     table = EffectTable(ClientFiles(ASSET_LIBRARY_PATH / 'STOCK' / 'files'))
     click.echo(f'effects from {table.sources[0]}')
 
-    r = run_mpqcli(['list', str(tools / 'Data' / donor_mpq)], capture_output=True)
-    pat = _re.compile(rf'\\{donor_dir}_(\d+)_(\d+)_tex0\.adt$', _re.I)
-    donor_tiles = sorted({(int(m.group(1)), int(m.group(2))) for m in map(pat.search, r.stdout.splitlines()) if m})
-    dl = {}
-    for x, y in donor_tiles:
-        data = donor.get(f'{donor_dir}_{x}_{y}_tex0.adt')
-        if data:
-            dl[(x, y)] = donor_layers(data)
+    dl = {}                                   # (donor dir, x, y) -> per-MCNK layers
+    for ddir in donor_dirs:
+        if donor_root:
+            pat = _re.compile(rf'^{_re.escape(ddir)}_(\d+)_(\d+)_tex0\.adt$', _re.I)
+            for p in sorted((Path(donor_root) / ddir).iterdir()):
+                m = pat.match(p.name)
+                if m:
+                    dl[(ddir, int(m.group(1)), int(m.group(2)))] = donor_layers(p.read_bytes())
+            continue
+        donor = DonorSource(tools / 'extracted' / 'World' / 'Maps' / ddir, tools / 'Data' / donor_mpq,
+                            ddir, MPQCLI_PATH)
+        r = run_mpqcli(['list', str(tools / 'Data' / donor_mpq)], capture_output=True)
+        pat = _re.compile(rf'\\{_re.escape(ddir)}_(\d+)_(\d+)_tex0\.adt$', _re.I)
+        for x, y in sorted({(int(m.group(1)), int(m.group(2))) for m in map(pat.search, r.stdout.splitlines()) if m}):
+            data = donor.get(f'{ddir}_{x}_{y}_tex0.adt')
+            if data:
+                dl[(ddir, x, y)] = donor_layers(data)
     majority = texture_majority(dl.values(), table)
-    click.echo(f'{len(dl)} donor tiles, {len(majority)} textures with a live donor effect')
+    click.echo(f'{len(dl)} donor tiles from {src_desc}; {len(majority)} textures with a live donor effect')
 
     if tiles:
         tile_list = [tuple(int(v) for v in t.split('_')[-2:]) for t in tiles]
@@ -860,14 +893,15 @@ def build_adt_effect_diff(tiles, donor_dir, donor_mpq, target_dir, zpak, zones, 
     for x, y in tile_list:
         rel = f'WORLD/MAPS/{target_dir.upper()}/{target_dir.upper()}_{x}_{y}.ADT'
         data = (target_root / rel).read_bytes()
-        plan = plan_tile(AdtFile(data), dl.get((x, y)), table, areas, majority, not no_texture_fallback)
+        donors = [dl.get((d, x - dx, y - dy)) for d in donor_dirs]
+        plan = plan_tile(AdtFile(data), donors, table, areas, majority, not no_texture_fallback)
         (lb, nb), (la, na) = plan['coverage_before'], plan['coverage_after']
         tot_b = [tot_b[0] + lb, tot_b[1] + nb]
         tot_a = [tot_a[0] + la, tot_a[1] + na]
         pct = lambda a, n: f'{100 * a / n:5.1f}%' if n else '  -  '
         click.echo(f'  {x}_{y}: clutter cells {pct(lb, nb)} -> {pct(la, na)}  '
                    + ', '.join(f'{k} {v}' for k, v in sorted(plan['counts'].items()))
-                   + ('' if (x, y) in dl else '  (no donor tile)'))
+                   + ('' if any(donors) else '  (no donor tile)'))
         if plan['steps']:
             entries[rel] = {'base_sha256': hashlib.sha256(data).hexdigest(), 'layer_effects': plan['steps'],
                             'result_sha256': result_sha(data, plan['steps'])}
@@ -884,7 +918,7 @@ def build_adt_effect_diff(tiles, donor_dir, donor_mpq, target_dir, zpak, zones, 
                     entries[rel] = e          # already applied: keep the entry as is
         write_effect_recipe(path, zpak, issue,
                             f'{issue}: dead MCLY ground-effect ids on our {target_dir} tiles replaced by the live '
-                            f'ids {donor_dir} ({donor_mpq}) uses for the same texture, by `zep build '
+                            f'ids {src_desc} uses for the same texture, by `zep build '
                             f'adt-effect-diff` (rules in its --help). Client-only.', entries)
         click.echo(f'recipe: {path} ({len(entries)} tiles)')
 
@@ -1200,6 +1234,29 @@ def _write_wowchat_exclusions(path: Path) -> bool:
         return False
     click.echo(f"  WoWChat excluded test characters: {n} -> {path}")
     return True
+
+
+@build.command('vault-order')
+@click.pass_context
+def build_vault_order(ctx):
+    """Write the Vault tab order of the built-in inventory (ACF-249) to the client.
+
+    Reads `zep_item_vault_allowed` (section, sort_order) from the live world DB and writes
+    Interface/FrameXML/ZepVaultOrderData.lua into zpak zep-options (source- and parsed-assets). Pack with
+    `zep build patch-mpq -p A --build`.
+
+    \b
+    The order is the old Item-Vault addon's: herbs, inscription, alchemy, first aid, cloth, silk, dye, thread,
+    leather, ... each section in tier order. Change it in zpaks/mod-item-vault/sql/zz_[F-249]_item_vault_allowed.sql
+    (`zep world sql changed`), then run this. An allowed item with no row sorts last (class, name).
+
+    \b
+    Example:
+      zep build vault-order && zep build patch-mpq -p A --build
+    """
+    from lib import vault_order
+    stats = vault_order.write(ctx.obj['craft_root'] / 'zpaks' / 'zep-options')
+    click.echo(f"ZepVaultOrderData.lua: {stats['items']} items in {stats['sections']} sections, {stats['bytes']} bytes")
 
 
 @build.command('wowchat-exclusions')

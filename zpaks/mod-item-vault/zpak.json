@@ -2,7 +2,7 @@
   "$schema": "../../schemas/zpak.schema.json",
   "name": "mod-item-vault",
   "version": "1.0.0",
-  "description": "Personal item vault storage system",
+  "description": "Item Vault (ACF-020/ACF-249): whitelist SQL (zep_item_vault_allowed). Deposit, withdraw and craft-from-vault are native (core ZepItemVault, client ZepInventory); the Item-Vault addon was removed 2026-12-18.",
   "author": "ShatteredDawn",
   "type": "acore-extension",
   "client_patch": "PATCH-A",
@@ -14,7 +14,9 @@
     "patch_mode": "single"
   },
   "contents": {
-    "patches": ["patches/*.patch"]
+    "patches": [
+      "patches/*.patch"
+    ]
   },
   "enabled": true,
   "priority": 190

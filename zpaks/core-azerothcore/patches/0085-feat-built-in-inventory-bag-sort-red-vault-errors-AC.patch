@@ -1,0 +1,196 @@
+From 2eec2a3cca63895f201e69dd9c93754947cbb1e1 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Fri, 18 Dec 2026 13:39:34 +0000
+Subject: [PATCH] feat: built-in inventory bag sort, red vault errors (ACF-249)
+
+- CMSG_ZEP_ITEM_VAULT action 4: merge partial stacks, then sort backpack + general bags
+  (class, subclass, slot, item level, quality, name) with Player::SwapItem
+- [Item Vault] error lines stay red after item links
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJVJfHrSXsZ8woiSo5e
+---
+ src/server/game/Spells/ZepItemVault.cpp | 113 +++++++++++++++++++++++-
+ src/server/game/Spells/ZepItemVault.h   |   7 ++
+ 2 files changed, 119 insertions(+), 1 deletion(-)
+
+diff --git a/src/server/game/Spells/ZepItemVault.cpp b/src/server/game/Spells/ZepItemVault.cpp
+index f6ceb47d0..197b791fd 100644
+--- a/src/server/game/Spells/ZepItemVault.cpp
++++ b/src/server/game/Spells/ZepItemVault.cpp
+@@ -18,6 +18,7 @@
+ #include "ObjectMgr.h"
+ #include "StringFormat.h"
+ #include <algorithm>
++#include <iterator>
+ #include <unordered_set>
+ 
+ // Raw queries on purpose: `item_vault` is created at startup (LoadAllowed), after the worldserver has prepared
+@@ -130,7 +131,12 @@ namespace
+ 
+     void SayError(Player* player, std::string const& text)
+     {
+-        ChatHandler(player->GetSession()).SendSysMessage(VAULT_PREFIX + "|cffff2020" + text + "|r");
++        // An item link ends in |r, which would drop the red for the rest of the line: restore it after each.
++        std::string red = text;
++        for (size_t at = red.find("|h|r"); at != std::string::npos; at = red.find("|h|r", at + 1))
++            red.insert(at + 4, "|cffff2020");
++
++        ChatHandler(player->GetSession()).SendSysMessage(VAULT_PREFIX + "|cffff2020" + red + "|r");
+     }
+ 
+     // Adds `count` to the account's stored quantity; returns the new quantity.
+@@ -337,6 +343,108 @@ void ZepItemVault::Withdraw(Player* player, uint32 itemId)
+         count, ItemLink(player, itemId), GetCount(player, itemId)));
+ }
+ 
++namespace
++{
++    // Item class order of a sorted bag: gear first, then consumables, ammo, trade goods, ... quest items last.
++    uint32 ClassRank(uint32 itemClass)
++    {
++        static uint32 const order[] = {
++            ITEM_CLASS_WEAPON, ITEM_CLASS_ARMOR, ITEM_CLASS_CONSUMABLE, ITEM_CLASS_CONTAINER, ITEM_CLASS_PROJECTILE,
++            ITEM_CLASS_QUIVER, ITEM_CLASS_TRADE_GOODS, ITEM_CLASS_GEM, ITEM_CLASS_REAGENT, ITEM_CLASS_RECIPE,
++            ITEM_CLASS_GLYPH, ITEM_CLASS_MISC, ITEM_CLASS_QUEST, ITEM_CLASS_KEY };
++
++        for (uint32 i = 0; i < std::size(order); ++i)
++            if (order[i] == itemClass)
++                return i;
++
++        return std::size(order);
++    }
++
++    bool SortsBefore(Item const* a, Item const* b)
++    {
++        ItemTemplate const* x = a->GetTemplate();
++        ItemTemplate const* y = b->GetTemplate();
++
++        if (ClassRank(x->Class) != ClassRank(y->Class))
++            return ClassRank(x->Class) < ClassRank(y->Class);
++        if (x->SubClass != y->SubClass)
++            return x->SubClass < y->SubClass;
++        if (x->InventoryType != y->InventoryType)
++            return x->InventoryType < y->InventoryType;
++        if (x->ItemLevel != y->ItemLevel)
++            return x->ItemLevel > y->ItemLevel;
++        if (x->Quality != y->Quality)
++            return x->Quality > y->Quality;
++        if (x->Name1 != y->Name1)
++            return x->Name1 < y->Name1;
++        if (x->ItemId != y->ItemId)
++            return x->ItemId < y->ItemId;
++
++        return a->GetCount() > b->GetCount();
++    }
++}
++
++void ZepItemVault::SortBags(Player* player)
++{
++    if (!player->IsAlive() || player->IsInCombat() || player->GetTradeData())
++    {
++        SayError(player, "You can't sort your bags right now.");
++        return;
++    }
++
++    // Every general-purpose slot in display order: the backpack, then bags 1-4 that take any item.
++    std::vector<uint16> slots;
++    for (uint8 slot = INVENTORY_SLOT_ITEM_START; slot < INVENTORY_SLOT_ITEM_END; ++slot)
++        slots.push_back((INVENTORY_SLOT_BAG_0 << 8) | slot);
++
++    for (uint8 bag = INVENTORY_SLOT_BAG_START; bag < INVENTORY_SLOT_BAG_END; ++bag)
++    {
++        Bag* container = player->GetBagByPos(bag);
++        if (!container || container->GetTemplate()->BagFamily)
++            continue;
++
++        for (uint8 slot = 0; slot < container->GetBagSize(); ++slot)
++            slots.push_back((bag << 8) | slot);
++    }
++
++    // 1. Fill each partial stack from the same item further along (Player::SwapItem merges, and checks that
++    //    the two may stack: refund timers, wrapped items).
++    for (size_t i = 0; i < slots.size(); ++i)
++    {
++        for (size_t j = slots.size(); j-- > i + 1;)
++        {
++            Item* dst = player->GetItemByPos(slots[i]);
++            if (!dst || dst->GetCount() >= dst->GetMaxStackCount())
++                break;
++
++            Item* src = player->GetItemByPos(slots[j]);
++            if (src && src->GetEntry() == dst->GetEntry())
++                player->SwapItem(slots[j], slots[i]);
++        }
++    }
++
++    // 2. The order, by GUID: an Item keeps its object through a swap, so its position is read back each step.
++    std::vector<Item*> items;
++    for (uint16 pos : slots)
++        if (Item* item = player->GetItemByPos(pos))
++            items.push_back(item);
++
++    std::stable_sort(items.begin(), items.end(), SortsBefore);
++
++    std::vector<ObjectGuid> order;
++    order.reserve(items.size());
++    for (Item const* item : items)
++        order.push_back(item->GetGUID());
++
++    // 3. Selection sort: one swap puts each item in its slot.
++    for (size_t k = 0; k < order.size(); ++k)
++    {
++        Item* item = player->GetItemByGuid(order[k]);
++        if (item && item->GetPos() != slots[k])
++            player->SwapItem(item->GetPos(), slots[k]);
++    }
++}
++
+ // CMSG_ZEP_ITEM_VAULT (0x288): see ZepItemVault.h.
+ void WorldSession::HandleZepItemVault(WorldPacket& recvData)
+ {
+@@ -370,6 +478,9 @@ void WorldSession::HandleZepItemVault(WorldPacket& recvData)
+             ZepItemVault::Withdraw(player, itemId);
+             break;
+         }
++        case ZepItemVault::ACTION_SORT_BAGS:
++            ZepItemVault::SortBags(player);
++            break;
+         default:
+             recvData.rfinish();
+             break;
+diff --git a/src/server/game/Spells/ZepItemVault.h b/src/server/game/Spells/ZepItemVault.h
+index 4345b7548..b93cc9cf3 100644
+--- a/src/server/game/Spells/ZepItemVault.h
++++ b/src/server/game/Spells/ZepItemVault.h
+@@ -22,6 +22,8 @@
+  *     2 DEPOSIT      uint8 bag, uint8 slot  one stack; client container numbering (bag 0 = backpack, 1-4;
+  *                                           slot 1-based, as GetContainerItemInfo)
+  *     3 WITHDRAW     uint32 item            one full stack (or what the bags have room for)
++ *     4 SORT_BAGS    -                      merge partial stacks and sort the backpack + general bags 1-4
++ *                                           (profession / ammo bags are left alone); see SortBags
+  * Every change prints a chat line and sends a full = 0 update.
+  *
+  * The whitelist is the world table `zep_item_vault_allowed`
+@@ -45,6 +47,7 @@ namespace ZepItemVault
+         ACTION_DEPOSIT_ALL = 1,
+         ACTION_DEPOSIT     = 2,
+         ACTION_WITHDRAW    = 3,
++        ACTION_SORT_BAGS   = 4,
+     };
+ 
+     // Reads `zep_item_vault_allowed` (startup).
+@@ -57,6 +60,10 @@ namespace ZepItemVault
+     void Deposit(Player* player, uint8 clientBag, uint8 clientSlot);
+     void Withdraw(Player* player, uint32 itemId);
+ 
++    // The built-in inventory's Sort button (not a vault action, but the same request packet): merges partial
++    // stacks, then orders gear, consumables, trade goods, ... by subclass, slot, item level, quality, name.
++    void SortBags(Player* player);
++
+     // True when the spell is on a profession or secondary skill line.
+     bool AppliesTo(SpellInfo const* spellInfo);
+ 
+-- 
+2.34.1
+

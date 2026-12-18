@@ -1,0 +1,65 @@
+From 534010e0f584e20a6bf28f6ca74e65e992a3e173 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Fri, 18 Dec 2026 13:40:13 +0000
+Subject: [PATCH] feat: ZepSortBags Lua call for the built-in inventory
+ (ACF-249)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJVJfHrSXsZ8woiSo5e
+---
+ Extensions/ZepItemVault/src/ZepItemVault.cpp | 13 ++++++++++++-
+ 1 file changed, 12 insertions(+), 1 deletion(-)
+
+diff --git a/Extensions/ZepItemVault/src/ZepItemVault.cpp b/Extensions/ZepItemVault/src/ZepItemVault.cpp
+index cb2498f1..4b8a49f5 100644
+--- a/Extensions/ZepItemVault/src/ZepItemVault.cpp
++++ b/Extensions/ZepItemVault/src/ZepItemVault.cpp
+@@ -11,7 +11,7 @@
+ // full = 1 replaces the table (login), full = 0 updates the listed items (a craft, deposit, withdraw).
+ //
+ // Deposit and withdraw go to the server as CMSG_ZEP_ITEM_VAULT (0x288, the unused SET_PVP_RANK_CHEAT):
+-//   uint8 action; 1 deposit all | 2 deposit, uint8 bag, uint8 slot | 3 withdraw, uint32 item
++//   uint8 action; 1 deposit all | 2 deposit, uint8 bag, uint8 slot | 3 withdraw, uint32 item | 4 sort bags
+ // The server answers with a chat line and an SMSG update; the bag change arrives as stock item updates.
+ //
+ // Lua (game state), used by the built-in inventory's Vault tab (zep-options ZepInventory.lua):
+@@ -20,6 +20,7 @@
+ //   ItemVaultDepositAll()           every allowed stack in the backpack and bags 1-4
+ //   ItemVaultDeposit(bag, slot)     one stack; container numbering as GetContainerItemInfo
+ //   ItemVaultWithdraw(itemId)       one full stack to the bags
++//   ZepSortBags()                   the server merges stacks and sorts the backpack + general bags 1-4
+ //   event ZEP_ITEM_VAULT_UPDATE     after every packet
+ // The count is added by ItemScript::OnSpellReagentCount, i.e. only to recipe reagent counts: bag
+ // counts, tooltips and every other spell are unchanged, matching the server.
+@@ -43,6 +44,7 @@ const uint32_t CMSG_ZEP_ITEM_VAULT = 0x288;
+ const uint8_t ACTION_DEPOSIT_ALL = 1;
+ const uint8_t ACTION_DEPOSIT = 2;
+ const uint8_t ACTION_WITHDRAW = 3;
++const uint8_t ACTION_SORT_BAGS = 4;
+ const int32_t SKILL_CATEGORY_SECONDARY = 9;
+ const int32_t SKILL_CATEGORY_PROFESSION = 11;
+ 
+@@ -175,6 +177,14 @@ int32_t Script_ItemVaultWithdraw(lua_State* L) {
+     return 0;
+ }
+ 
++int32_t Script_ZepSortBags(lua_State* L) {
++    CDataStore payload;
++    payload.Put(ACTION_SORT_BAGS);
++    payload.Finalize();
++    sExtensionMgr->SendClientMessage(CMSG_ZEP_ITEM_VAULT, payload);
++    return 0;
++}
++
+ class ZepItemVaultItemScript : public ItemScript {
+     public:
+     ZepItemVaultItemScript() : ItemScript("ZepItemVaultItemScript") {}
+@@ -211,4 +221,5 @@ void AddZepItemVaultExtension() {
+     sExtensionMgr->RegisterLuaFunction("ItemVaultDepositAll", Script_ItemVaultDepositAll, FRAMESCRIPT_CONTEXTS_GAME);
+     sExtensionMgr->RegisterLuaFunction("ItemVaultDeposit", Script_ItemVaultDeposit, FRAMESCRIPT_CONTEXTS_GAME);
+     sExtensionMgr->RegisterLuaFunction("ItemVaultWithdraw", Script_ItemVaultWithdraw, FRAMESCRIPT_CONTEXTS_GAME);
++    sExtensionMgr->RegisterLuaFunction("ZepSortBags", Script_ZepSortBags, FRAMESCRIPT_CONTEXTS_GAME);
+ }
+-- 
+2.34.1
+

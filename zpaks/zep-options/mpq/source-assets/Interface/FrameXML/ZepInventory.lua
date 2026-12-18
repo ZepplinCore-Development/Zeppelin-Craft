@@ -7,12 +7,19 @@
 --          (for trading, mail, the auction house); shift-click links it. Profession windows craft from the vault
 --          without taking anything out (ACF-249 phase 1).
 --   Deposit (both tabs) sends every whitelisted stack in the bags to the vault.
+--   Sort (Bags tab) asks the server to merge stacks and order the backpack and general bags (ZepSortBags, core
+--          ZepItemVault::SortBags); profession bags keep their own order.
+--   Bag bar toggle (Bags tab) shows the four bag slots above the grid: drop a bag on a slot to equip it, drag one
+--          off to remove it; hovering a slot dims every other bag's items.
+-- Vault order = ZepVaultOrderData.lua (`zep build vault-order`, from the world table zep_item_vault_allowed).
 -- The keyring and the bank's own bags stay stock container frames. ElvUI's bag module is switched off while this
 -- frame exists (add-elvui Init.lua / Core.lua). Needs the WowClient64 ZepItemVault extension for the vault: without
 -- GetItemVaultItems the Vault tab and the Deposit button are hidden.
 
 local COLS, SIZE, GAP, PAD = 12, 32, 3, 8;
-local HEADER, FOOTER = 54, 30;
+local HEADER, FOOTER = PAD + 20 + 8, 30;
+local VAULT_COLS = COLS - 1;   -- the 12th column holds the Vault tab's scroll bar, so both tabs keep one width
+local BAR = SIZE + GAP + 4;
 local MIN_VAULT_ROWS = 6;
 local BACKDROP = { bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interface\\Buttons\\WHITE8X8", edgeSize = 1 };
 local BG, BORDER, SLOT_BG = { 0.06, 0.06, 0.06, 0.92 }, { 0, 0, 0, 1 }, { 0.10, 0.10, 0.10, 1 };
@@ -21,6 +28,7 @@ local QUEST_BORDER = { 1.0, 0.82, 0.0 };
 local NUM_BAGS = NUM_BAG_SLOTS or 4;
 
 local HAS_VAULT = type(GetItemVaultItems) == "function";
+local HAS_SORT = type(ZepSortBags) == "function";
 
 local frame = CreateFrame("Frame", "ZepInventoryFrame", UIParent);
 local state = { tab = "bags", search = "", vaultOffset = 0 };
@@ -66,13 +74,10 @@ frame:SetPoint("BOTTOMRIGHT", UIParent, "BOTTOMRIGHT", -24, 200);
 Flat(frame);
 tinsert(UISpecialFrames, "ZepInventoryFrame");
 
-frame.title = frame:CreateFontString(nil, "OVERLAY", "GameFontNormal");
-frame.title:SetPoint("TOPLEFT", PAD, -PAD);
-frame.title:SetText(INVENTORY_TOOLTIP or "Inventory");
-
+-- One header row: tabs on the left; bag slots, sort, search and close on the right.
 frame.close = CreateFrame("Button", "ZepInventoryFrameCloseButton", frame, "UIPanelCloseButton");
-frame.close:SetPoint("TOPRIGHT", 3, 3);
-frame.close:SetScale(0.85);
+frame.close:SetSize(26, 26);
+frame.close:SetPoint("TOPRIGHT", -PAD + 5, -PAD + 3);
 
 local function TabButton (name, label, tab)
 	local b = CreateFrame("Button", name, frame);
@@ -89,13 +94,13 @@ local function TabButton (name, label, tab)
 end
 
 frame.bagsTab = TabButton("ZepInventoryFrameBagsTab", "Bags", "bags");
-frame.bagsTab:SetPoint("TOPLEFT", PAD, -26);
+frame.bagsTab:SetPoint("TOPLEFT", PAD, -PAD);
 frame.vaultTab = TabButton("ZepInventoryFrameVaultTab", "Vault", "vault");
 frame.vaultTab:SetPoint("LEFT", frame.bagsTab, "RIGHT", 4, 0);
 
 frame.search = CreateFrame("EditBox", "ZepInventoryFrameSearch", frame);
 frame.search:SetSize(150, 20);
-frame.search:SetPoint("TOPRIGHT", -PAD, -26);
+frame.search:SetPoint("TOPRIGHT", -PAD - 22, -PAD);
 frame.search:SetAutoFocus(false);
 frame.search:SetFontObject(ChatFontSmall or GameFontHighlightSmall);
 frame.search:SetTextInsets(6, 6, 0, 0);
@@ -114,6 +119,53 @@ frame.search:SetScript("OnTextChanged", function (self)
 	end
 	ZepInventory_ApplySearch();
 end);
+
+local function IconButton (name, icon, tip, text)
+	local b = CreateFrame("Button", name, frame);
+	b:SetSize(20, 20);
+	Flat(b, SLOT_BG);
+	b.icon = b:CreateTexture(nil, "ARTWORK");
+	b.icon:SetPoint("TOPLEFT", 1, -1);
+	b.icon:SetPoint("BOTTOMRIGHT", -1, 1);
+	b.icon:SetTexture(icon);
+	b.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92);
+	b:SetHighlightTexture("Interface\\Buttons\\WHITE8X8");
+	b:GetHighlightTexture():SetVertexColor(1, 1, 1, 0.15);
+	b:SetScript("OnEnter", function (self)
+		GameTooltip:SetOwner(self, "ANCHOR_TOP");
+		GameTooltip:SetText(tip);
+		GameTooltip:AddLine(text, 1, 1, 1, true);
+		GameTooltip:Show();
+	end);
+	b:SetScript("OnLeave", function () GameTooltip:Hide(); end);
+	return b;
+end
+
+frame.sort = IconButton("ZepInventoryFrameSort", "Interface\\Icons\\INV_Misc_EngGizmos_swissArmy", "Sort bags",
+	"Stacks partial stacks together and orders your bags: gear, consumables, trade goods, then the rest. "
+	.. "Profession bags are left as they are.");
+frame.sort:SetPoint("RIGHT", frame.search, "LEFT", -4, 0);
+frame.sort:SetScript("OnClick", function ()
+	if ( InCombatLockdown() ) then
+		UIErrorsFrame:AddMessage(ERR_NOT_IN_COMBAT, 1.0, 0.1, 0.1, 1.0);
+		return;
+	end
+	ZepSortBags();
+end);
+
+frame.barToggle = IconButton("ZepInventoryFrameBagBarToggle", "Interface\\Icons\\INV_Misc_Bag_08", "Bag slots",
+	"Shows your four bag slots. Drop a bag on a slot to equip it.");
+frame.barToggle:SetPoint("RIGHT", frame.sort, "LEFT", -4, 0);
+frame.barToggle:SetScript("OnClick", function ()
+	state.showBar = not state.showBar;
+	ZepInventory_Update();
+end);
+
+if ( not HAS_SORT ) then
+	frame.sort:Hide();
+	frame.barToggle:ClearAllPoints();
+	frame.barToggle:SetPoint("RIGHT", frame.search, "LEFT", -4, 0);
+end
 
 frame.money = CreateFrame("Frame", "ZepInventoryFrameMoney", frame, "SmallMoneyFrameTemplate");
 frame.money:SetPoint("BOTTOMRIGHT", 4, 9);
@@ -158,10 +210,76 @@ frame.vault.empty:SetText("The vault is empty.\n\nTrade goods you deposit are ke
 
 frame.vault.scroll = CreateFrame("ScrollFrame", "ZepInventoryVaultScroll", frame.vault, "FauxScrollFrameTemplate");
 frame.vault.scroll:SetPoint("TOPLEFT");
-frame.vault.scroll:SetPoint("BOTTOMRIGHT", -2, 0);
+frame.vault.scroll:SetPoint("BOTTOMRIGHT", -(SIZE + GAP) - 2, 0);
 frame.vault.scroll:SetScript("OnVerticalScroll", function (self, offset)
 	FauxScrollFrame_OnVerticalScroll(self, offset, SIZE + GAP, ZepInventory_UpdateVault);
 end);
+
+-- Bag bar: the four equipped-bag slots (inventory slots Bag0Slot-Bag3Slot, the stock CharacterBagNSlot ids).
+frame.bar = CreateFrame("Frame", "ZepInventoryFrameBagBar", frame);
+frame.bar:SetPoint("TOPLEFT", PAD, -HEADER);
+frame.bar:SetSize(4 * (SIZE + GAP), SIZE);
+frame.bar:Hide();
+frame.barSlots = {};
+
+for i = 1, NUM_BAGS do
+	local b = CreateFrame("Button", "ZepInventoryBagBarSlot" .. i, frame.bar, "ItemButtonTemplate");
+	b:SetID((GetInventorySlotInfo("Bag" .. (i - 1) .. "Slot")));
+	b.bag = i;
+	b:SetSize(SIZE, SIZE);
+	b:SetNormalTexture("");
+	Flat(b, SLOT_BG);
+	local icon = _G[b:GetName() .. "IconTexture"];
+	icon:ClearAllPoints();
+	icon:SetPoint("TOPLEFT", 1, -1);
+	icon:SetPoint("BOTTOMRIGHT", -1, 1);
+	icon:SetTexCoord(0.08, 0.92, 0.08, 0.92);
+	b.size = b:CreateFontString(nil, "OVERLAY", "NumberFontNormalSmall");
+	b.size:SetPoint("BOTTOMRIGHT", -1, 2);
+	b:SetPoint("TOPLEFT", (i - 1) * (SIZE + GAP), 0);
+	b:RegisterForDrag("LeftButton");
+	b:RegisterForClicks("LeftButtonUp", "RightButtonUp");
+	b:SetScript("OnClick", function (self)
+		if ( CursorHasItem() ) then
+			PutItemInBag(self:GetID());
+		end
+	end);
+	b:SetScript("OnReceiveDrag", function (self) PutItemInBag(self:GetID()); end);
+	b:SetScript("OnDragStart", function (self) PickupBagFromSlot(self:GetID()); end);
+	b:SetScript("OnEnter", function (self)
+		BagSlotButton_OnEnter(self);
+		state.hoverBag = self.bag;
+		ZepInventory_ApplySearch();
+	end);
+	b:SetScript("OnLeave", function ()
+		GameTooltip:Hide();
+		ResetCursor();
+		state.hoverBag = nil;
+		ZepInventory_ApplySearch();
+	end);
+	frame.barSlots[i] = b;
+end
+
+local function UpdateBagBar ()
+	for _, b in ipairs(frame.barSlots) do
+		local texture = GetInventoryItemTexture("player", b:GetID());
+		local icon = _G[b:GetName() .. "IconTexture"];
+		if ( texture ) then
+			icon:SetTexture(texture);
+			b.size:SetText(GetContainerNumSlots(b.bag));
+		else
+			icon:SetTexture("Interface\\PaperDoll\\UI-PaperDoll-Slot-Bag");
+			b.size:SetText("");
+		end
+		SetItemButtonDesaturated(b, IsInventoryItemLocked(b:GetID()));
+		local quality = GetInventoryItemQuality("player", b:GetID());
+		if ( quality and quality >= 2 ) then
+			b:SetBackdropBorderColor(GetItemQualityColor(quality));
+		else
+			b:SetBackdropBorderColor(unpack(BORDER));
+		end
+	end
+end
 
 if ( not HAS_VAULT ) then
 	frame.vaultTab:Hide();
@@ -387,8 +505,14 @@ local function RebuildVaultItems ()
 				quality = quality, count = GetItemVaultCount(itemId) });
 		end
 	end
+	local order = ZepVaultOrder or {};
 	table.sort(vaultItems, function (a, b)
-		if ( a.class ~= b.class ) then
+		local ra, rb = order[a.id], order[b.id];
+		if ( ra and rb and ra ~= rb ) then
+			return ra < rb;
+		elseif ( (ra ~= nil) ~= (rb ~= nil) ) then
+			return ra ~= nil;
+		elseif ( a.class ~= b.class ) then
 			return a.class < b.class;
 		elseif ( a.subclass ~= b.subclass ) then
 			return a.subclass < b.subclass;
@@ -402,15 +526,15 @@ end
 
 function ZepInventory_UpdateVault ()
 	local rows = state.rows or MIN_VAULT_ROWS;
-	local total = math.ceil(#vaultItems / COLS);
+	local total = math.ceil(#vaultItems / VAULT_COLS);
 	FauxScrollFrame_Update(frame.vault.scroll, total, rows, SIZE + GAP);
 	local offset = FauxScrollFrame_GetOffset(frame.vault.scroll);
 
-	for i = 1, rows * COLS do
+	for i = 1, rows * VAULT_COLS do
 		local button = VaultButton(i);
-		local entry = vaultItems[offset * COLS + i];
+		local entry = vaultItems[offset * VAULT_COLS + i];
 		if ( entry ) then
-			local row, col = math.floor((i - 1) / COLS), (i - 1) % COLS;
+			local row, col = math.floor((i - 1) / VAULT_COLS), (i - 1) % VAULT_COLS;
 			button:ClearAllPoints();
 			button:SetPoint("TOPLEFT", frame.vault, "TOPLEFT", col * (SIZE + GAP), -row * (SIZE + GAP));
 			button.itemId, button.vaultCount = entry.id, entry.count;
@@ -427,7 +551,7 @@ function ZepInventory_UpdateVault ()
 			button:Hide();
 		end
 	end
-	for i = rows * COLS + 1, #vaultButtons do
+	for i = rows * VAULT_COLS + 1, #vaultButtons do
 		vaultButtons[i]:Hide();
 	end
 
@@ -470,10 +594,14 @@ end);
 local function SetTabLook (tab, active)
 	if ( active ) then
 		tab:SetBackdropBorderColor(ACCENT[1], ACCENT[2], ACCENT[3], 1);
-		tab.text:SetTextColor(1, 1, 1);
+		if ( tab.text ) then
+			tab.text:SetTextColor(1, 1, 1);
+		end
 	else
 		tab:SetBackdropBorderColor(unpack(BORDER));
-		tab.text:SetTextColor(0.6, 0.6, 0.6);
+		if ( tab.text ) then
+			tab.text:SetTextColor(0.6, 0.6, 0.6);
+		end
 	end
 end
 
@@ -485,8 +613,19 @@ function ZepInventory_Update ()
 
 	local width = COLS * SIZE + (COLS - 1) * GAP;
 	local height = rows * SIZE + (rows - 1) * GAP;
+	local bar = state.showBar and state.tab == "bags";
+	local gridTop = HEADER + (bar and BAR or 0);
 	frame.bags:SetSize(width, height);
 	frame.vault:SetSize(width, height);
+	frame.bags:ClearAllPoints();
+	frame.bags:SetPoint("TOPLEFT", PAD, -gridTop);
+	if ( bar ) then
+		UpdateBagBar();
+		frame.bar:Show();
+	else
+		frame.bar:Hide();
+	end
+	SetTabLook(frame.barToggle, bar);
 
 	-- Grow and shrink from the top right corner, so the tabs and the close button stay under the pointer when
 	-- the height changes (tab switch, a bag equipped).
@@ -495,7 +634,7 @@ function ZepInventory_Update ()
 		frame:ClearAllPoints();
 		frame:SetPoint("TOPRIGHT", UIParent, "BOTTOMLEFT", right, top);
 	end
-	frame:SetSize(width + PAD * 2 + (state.tab == "vault" and 22 or 0), height + HEADER + FOOTER);
+	frame:SetSize(width + PAD * 2, height + gridTop + FOOTER);
 
 	SetTabLook(frame.bagsTab, state.tab == "bags");
 	SetTabLook(frame.vaultTab, state.tab == "vault");
@@ -503,6 +642,8 @@ function ZepInventory_Update ()
 	if ( state.tab == "vault" and HAS_VAULT ) then
 		frame.bags:Hide();
 		frame.vault:Show();
+		frame.sort:Hide();
+		frame.barToggle:Hide();
 		RebuildVaultItems();
 		ZepInventory_UpdateVault();
 		QueryMissing();
@@ -512,6 +653,10 @@ function ZepInventory_Update ()
 	else
 		frame.vault:Hide();
 		frame.bags:Show();
+		if ( HAS_SORT ) then
+			frame.sort:Show();
+		end
+		frame.barToggle:Show();
 		frame.status:SetFormattedText("%d/%d", state.total - state.free, state.total);
 		frame.deposit:ClearAllPoints();
 		frame.deposit:SetPoint("LEFT", frame.status, "RIGHT", 10, 0);
@@ -530,9 +675,10 @@ function ZepInventory_ApplySearch ()
 		return;
 	end
 	for bag = 0, NUM_BAGS do
+		local dim = state.hoverBag and state.hoverBag ~= bag;
 		for _, button in pairs(bagButtons[bag] or {}) do
 			if ( button:IsShown() ) then
-				button:SetAlpha(SearchMatch(button.itemName) and 1 or 0.25);
+				button:SetAlpha((not dim and SearchMatch(button.itemName)) and 1 or 0.25);
 			end
 		end
 	end
@@ -589,6 +735,7 @@ end);
 
 frame:RegisterEvent("BAG_UPDATE");
 frame:RegisterEvent("ITEM_LOCK_CHANGED");
+frame:RegisterEvent("UNIT_INVENTORY_CHANGED");
 frame:RegisterEvent("BAG_UPDATE_COOLDOWN");
 frame:RegisterEvent("UNIT_QUEST_LOG_CHANGED");
 frame:RegisterEvent("PLAYER_ENTERING_WORLD");
