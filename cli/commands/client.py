@@ -227,6 +227,9 @@ def _gpu_env(env):
     return env
 
 
+NULL_AUDIO_CONF = 'zep-null-audio.conf'
+
+
 def _wine_env(bypass_wxl=True):
     env = dict(os.environ, DISPLAY=DISPLAY, WINEPREFIX=str(WINEPREFIX), LIBGL_ALWAYS_SOFTWARE='1')
     _gpu_env(env)
@@ -237,6 +240,11 @@ def _wine_env(bypass_wxl=True):
     # d3dcompiler_47 native (Microsoft's, copied beside the exe by _start): Wine's own compiler never yields the bytes
     # of the shipped HD shaders, so the Vulkan translations were refused and Blizzard's kept (I-442, 2026-11-08).
     env['WINEDLLOVERRIDES'] = "d3d9=b;d3dcompiler_47=n,b;mscoree,mshtml="
+    # `drive --null-audio`: the hosts have no sound card, so Wine has no audio endpoint and the client's sound engine
+    # never initialises (SESound.log "ERROR INITIALIZING"). An ALSA null PCM as the default gives it one, so the
+    # sound code (file loads, SESound.log) runs - nothing is heard (ACI-574).
+    if (CLIENT_DIR / NULL_AUDIO_CONF).exists():
+        env['ALSA_CONFIG_PATH'] = f'/usr/share/alsa/alsa.conf:{CLIENT_DIR / NULL_AUDIO_CONF}'
     return env
 
 
@@ -512,10 +520,12 @@ def _exe_source(name):
 
 
 @hostcall
-def refresh_files():
+def refresh_files(force_exe=False):
     """Bring the client's exe copies and PATCH links in line with nginx (or, on a test host, with its
-    launcher install). Returns change count."""
+    launcher install). Returns change count. A slot whose lock records a staged test exe (`drive --exe`)
+    keeps it unless force_exe (unstaging): build hooks and a test host's /sync refresh every slot."""
     data = CLIENT_DIR / 'Data'
+    keep_exe = not force_exe and ((_read_lock_at(LOCK_FILE) or {}).get('staged') or {}).get('exe')
     changed = 0
     want = _patch_files()
     for f in data.glob('PATCH-*.MPQ'):
@@ -526,6 +536,8 @@ def refresh_files():
             _link(f, data)
             changed += 1
     for name in EXE_FILES:
+        if keep_exe and name == EXE_NAME:
+            continue
         changed += _install(_exe_source(name), CLIENT_DIR / name)
     for name in LEGACY_FILES:
         if (CLIENT_DIR / name).exists() or (CLIENT_DIR / name).is_symlink():
@@ -1018,23 +1030,50 @@ def _default_slot(launching):
     return 0
 
 
-def _stage(exe=None, overlays=(), cvars=()):
+STAGE_SERVE_DIR = 'DEV/TOOLS/staged'   # test files for a test host's slot: served by nginx, fetched by the host
+
+
+def _stage(exe=None, overlays=(), cvars=(), null_audio=False):
     """Copy a test exe and overlay MPQs into this slot and set CVar lines; returns the lock's 'staged' record.
-    Call only with the lock held (drive does it after _take_lock and _stop)."""
-    if HOST is not None:
-        raise click.ClickException('--exe/--overlay/--cvar stage local files: use --host local')
-    staged = {'exe': False, 'overlays': [], 'cvars': []}
-    if exe:
-        shutil.copy2(exe, CLIENT_DIR / EXE_NAME)
-        staged['exe'] = True
+    Call only with the lock held (drive does it after _take_lock and _stop). On a test host (F-241) the files
+    are put on nginx under DEV/TOOLS/staged/<host>-slot<N>/ and the host fetches them over its patch URL."""
     for ov in overlays:
         name = Path(ov).name
         if not name.upper().startswith('PATCH-ZZ-') or not name.upper().endswith('.MPQ'):
             raise click.ClickException(f'{name}: an overlay must be named PATCH-ZZ-<ID>.MPQ (it sorts above every letter)')
-        dst = CLIENT_DIR / 'Data' / name
+    files = ([exe] if exe else []) + list(overlays)
+    if HOST is not None and files:
+        d = NGINX / STAGE_SERVE_DIR / f'{_host_name()}-slot{SLOT}'
+        d.mkdir(parents=True, exist_ok=True)
+        for f in files:
+            shutil.copy2(f, d / Path(f).name)
+        files = [f'{STAGE_SERVE_DIR}/{d.name}/{Path(f).name}' for f in files]
+    return _stage_files(files[0] if exe else None, files[1:] if exe else files, list(cvars), HOST is not None,
+                        null_audio)
+
+
+@hostcall
+def _stage_files(exe, overlays, cvars, served, null_audio=False):
+    """_stage on the machine that runs the client: exe/overlays are local paths, or (served) paths under the
+    test host's patch URL."""
+    if served:
+        from lib.test_agent import PATCH_URL, _get
+
+    def put(src, dst):
         if dst.is_symlink():
             dst.unlink()
-        shutil.copy2(ov, dst)
+        if served:
+            _get(PATCH_URL + src, dst)
+        else:
+            shutil.copy2(src, dst)
+
+    staged = {'exe': False, 'overlays': [], 'cvars': []}
+    if exe:
+        put(exe, CLIENT_DIR / EXE_NAME)
+        staged['exe'] = True
+    for ov in overlays:
+        name = Path(ov).name
+        put(ov, CLIENT_DIR / 'Data' / name)
         staged['overlays'].append(name)
     for kv in cvars:
         key, _, value = kv.partition('=')
@@ -1042,11 +1081,24 @@ def _stage(exe=None, overlays=(), cvars=()):
             raise click.ClickException(f'--cvar {kv}: use NAME=VALUE')
         _set_cfg(key, value)
         staged['cvars'].append(key)
+    if null_audio:
+        (CLIENT_DIR / NULL_AUDIO_CONF).write_text('pcm.!default { type null }\n')
+        staged['null_audio'] = True
     return staged
 
 
 def _unstage(lock):
-    """Undo a lock's staged test files: overlays deleted, CVar lines removed, live exe restored."""
+    """Undo a lock's staged test files: overlays deleted, CVar lines removed, live exe restored (and, for a
+    test host, the served copies removed from nginx)."""
+    if not (lock or {}).get('staged'):
+        return
+    _unstage_files(lock)
+    if HOST is not None:
+        shutil.rmtree(NGINX / STAGE_SERVE_DIR / f'{_host_name()}-slot{SLOT}', ignore_errors=True)
+
+
+@hostcall
+def _unstage_files(lock):
     staged = (lock or {}).get('staged')
     if not staged:
         return
@@ -1059,8 +1111,10 @@ def _unstage(lock):
         keys = tuple(f'SET {k} ' for k in staged['cvars'])
         lines = [l for l in cfg.read_text().splitlines() if not l.startswith(keys)]
         cfg.write_text('\n'.join(lines) + '\n')
+    if staged.get('null_audio'):
+        (CLIENT_DIR / NULL_AUDIO_CONF).unlink(missing_ok=True)
     if staged.get('exe'):
-        refresh_files()
+        refresh_files(force_exe=True)
 
 
 def _take_lock(purpose, force, account=None):
@@ -1087,7 +1141,7 @@ def _take_lock(purpose, force, account=None):
         raise click.ClickException(f"{account} is already logged in ({', '.join(holders) or 'not by a test client - a player?'}) "
                                    f"- logging in again would kick it. Use another account "
                                    f"(zep client account ZEPTESTGM2 --gm 3) or --force")
-    if lock and lock.get('staged') and HOST is None:
+    if lock and lock.get('staged'):
         _unstage(lock)   # a stale lock's test exe/overlays/CVars must not leak into this run
     _write_lock({'owner': _owner(), 'purpose': purpose, 'account': account,
                  'since': time.strftime('%Y-%m-%d %H:%M:%S')})
@@ -1097,7 +1151,7 @@ def _take_lock(purpose, force, account=None):
 def _release_lock(force=False):
     lock = _read_lock()
     if lock and (force or lock.get('owner') == _owner()):
-        if lock.get('staged') and HOST is None:
+        if lock.get('staged'):
             _stop()   # the staged exe is the one running
             _unstage(lock)
         _drop_lock()
@@ -1262,11 +1316,13 @@ def _status_report(owner):
 @click.option('--crash', is_flag=True, help='the latest crash report instead of the latest Wine log')
 @click.option('--lines', '-n', default=80, show_default=True, help='last N lines (0 = all)')
 @click.option('--out', type=click.Path(dir_okay=False), default=None, help='save the whole file here')
-def client_log(crash, lines, out):
+@click.option('--file', 'logfile', default=None,
+              help="a client log in the slot's Logs/ instead, e.g. SESound.log (sound engine: init, file fallbacks)")
+def client_log(crash, lines, out, logfile):
     """Print (or save) this slot's latest Wine log or crash report - works for a test host's slot too."""
-    name, text = _read_slot_log(crash)
+    name, text = _read_slot_log(crash, logfile)
     if not name:
-        raise click.ClickException('no crash report' if crash else 'no Wine log yet')
+        raise click.ClickException(f'no {logfile}' if logfile else 'no crash report' if crash else 'no Wine log yet')
     if out:
         Path(out).write_text(text)
         click.echo(f'{name} -> {out}')
@@ -1276,8 +1332,10 @@ def client_log(crash, lines, out):
 
 
 @hostcall
-def _read_slot_log(crash):
-    path = _latest_crash() if crash else (CLIENT_DIR / 'wine.log')
+def _read_slot_log(crash, logfile=None):
+    if logfile and (Path(logfile).name != logfile or logfile.startswith('.')):
+        raise click.ClickException(f'--file {logfile}: a file name in Logs/, no path')
+    path = (CLIENT_DIR / 'Logs' / logfile) if logfile else _latest_crash() if crash else (CLIENT_DIR / 'wine.log')
     if not path or not path.exists():
         return None, ''
     return str(path.resolve()), path.read_text(errors='replace')
@@ -1725,8 +1783,11 @@ def client_login(enter_world, charselect_wait, username):
 @click.option('--overlay', 'overlays', multiple=True, type=click.Path(exists=True, dir_okay=False),
               help='PATCH-ZZ-<ID>.MPQ to load above every patch (repeatable); release deletes it')
 @click.option('--cvar', 'cvars', multiple=True, help='NAME=VALUE written to Config.wtf (repeatable); release removes the line')
+@click.option('--null-audio', is_flag=True,
+              help='give Wine an ALSA null sound device so the sound engine initialises (sound-code tests; '
+                   'add --cvar Sound_EnableAllSound=1); release removes it')
 def client_drive(outdir, login_wait, charselect_wait, world_wait, username, char, purpose, force, keep_addons, fps_cap,
-                 test_exe, overlays, cvars):
+                 test_exe, overlays, cvars, null_audio):
     """Launch -> login -> character select -> world, a screenshot per stage.
 
     Leaves the client running in-world; `zep client stop` when done, `zep client release` to hand
@@ -1734,7 +1795,8 @@ def client_drive(outdir, login_wait, charselect_wait, world_wait, username, char
 
     Test builds: --exe, --overlay and --cvar are staged after the lock is taken and recorded in it.
     `release` (or a session taking over the stale lock) restores the live exe and deletes them.
-    Local host only. Example (I-490):
+    On a test host the files go through nginx DEV/TOOLS/staged/<host>-slot<N>/ (removed on release),
+    and the host's refresh keeps a staged exe until release. Example (I-490):
         zep client --host local drive OUT -a ZEPI442 --char Portraitchk --exe build/WowClient64.exe \
             --overlay probe/PATCH-ZZ-I490S.MPQ --cvar portraitStill=1 --purpose "I-490 still portraits"
     """
@@ -1743,10 +1805,10 @@ def client_drive(outdir, login_wait, charselect_wait, world_wait, username, char
     out.mkdir(parents=True, exist_ok=True)
     _stop()
     time.sleep(2)
-    if test_exe or overlays or cvars:
+    if test_exe or overlays or cvars or null_audio:
         lock = _read_lock() or {}
         _unstage(lock)   # an earlier drive of ours in this slot
-        lock['staged'] = _stage(test_exe, overlays, cvars)
+        lock['staged'] = _stage(test_exe, overlays, cvars, null_audio)
         _write_lock(lock)
         click.echo(f"slot {SLOT}: staged {'test exe, ' if test_exe else ''}{len(overlays)} overlay(s), "
                    f"{len(cvars)} CVar(s) - `zep client release` restores live")
