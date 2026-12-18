@@ -761,7 +761,11 @@ def emit(ctx):
     if ctx.is_last and getattr(P, "port_spell_summoned_gos", False):
         owned = {int(x) for x in ctx.col.pks("gameobject_template", owned=True)}
         stock_disp = {int(r["id"]) for r in ctx.stock_dbc_query("SELECT id FROM gameobjectdisplayinfo")}
-        for e, sid in sorted(_summoned_gos(ctx).items()):
+        placed = dict(_summoned_gos(ctx))
+        # ACI-499: GOs a ported SmartAI row summons (SUMMON_GO 50), profile sai_summon_closure.
+        for e in _sibling_module("_summons").closure(ctx)["go"]:
+            placed.setdefault(int(e), 0)
+        for e, sid in sorted(placed.items()):
             if e in STOCK_GO_SET or e in owned or e not in gt:
                 continue
             tcols = _template_cols(e, gt[e], focus_ok, _lock_map(ctx))

@@ -107,6 +107,13 @@ def emit(ctx):
             fx = ctx.fixture("sai_summons")
         except FileNotFoundError:
             fx = {}
+        # ACI-499: plus whatever the SmartAI summon closure took in (profile sai_summon_closure).
+        import importlib.util
+        spec = importlib.util.spec_from_file_location(
+            "goblin_gen__summons", os.path.join(os.path.dirname(os.path.abspath(__file__)), "_summons.py"))
+        _sm = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(_sm)
+        fx = set(int(e) for e in fx) | set(_sm.closure(ctx)["cre"])
         li += [int(e) for e in sorted(fx) if int(e) in tmpl and int(e) not in li]
 
     # collect distinct lootids used by the zone's creatures

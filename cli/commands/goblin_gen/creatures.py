@@ -388,6 +388,9 @@ def emit(ctx):
     summoned = {}
     if ctx.is_first:
         summoned = _sibling_const("_summons", "summoned_entries")(ctx)
+        _rep = _sibling_const("_summons", "closure")(ctx)["report"]
+        if _rep:   # ACI-499: what the SmartAI summon closure added, and what it refused
+            print("  SmartAI summon closure:\n" + "\n".join(_rep))
         for e in sorted(summoned):
             if e not in real_set and e in tmpl and e not in stock:
                 real.append(e)
@@ -610,8 +613,15 @@ def emit(ctx):
     # ---- spawns ----
     spawns = ctx.q("SELECT * FROM creature WHERE TRIM(zone)=%s" + ctx.map_clause()
                    + " ORDER BY CAST(guid AS UNSIGNED)", (zone,))
+    # Spawn guids are POSITIONAL (guid_base + index in this filtered list), so an entry that
+    # leaves the scope shifts every later guid in the zone. An entry excluded after its spawns
+    # shipped is listed in exclude_keep_slot: its spawns stay in the list and are skipped
+    # below, keeping their slot (ACI-499: excluding 129990 for ACI-548 moved 75135 14002237 ->
+    # 14002236).
+    keep_slot = set(getattr(P, "exclude_keep_slot", ()))
     spawns = [s for s in spawns if int(s["id"]) in real_set
-              or int(s["id"]) in STOCK_COLLIDE or int(s["id"]) in stock_spawned]
+              or int(s["id"]) in STOCK_COLLIDE or int(s["id"]) in stock_spawned
+              or int(s["id"]) in keep_slot]
 
     # ---- TDB 4.3.4 movement / per-spawn addon overlay (I-249) ----
     # Neltharion drove civilian NPCs (Kezan Citizen 35075) through C++ scripts, so its
@@ -754,6 +764,8 @@ def emit(ctx):
     trim = _sibling_module("_ground").SwapTrim() if getattr(P, "swap_phase_trim", False) else None
     for i, s in enumerate(spawns):
         g += 1
+        if int(s["id"]) in keep_slot:
+            continue
         mv = moves.get(int(s["guid"]))
         if mv is not None and mv.get("drop"):
             n_dropped += 1

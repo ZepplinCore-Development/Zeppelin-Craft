@@ -833,7 +833,10 @@ def emit(ctx):
                    for r in rws}
         ents = sorted({e for (st, e) in rows_by_key if st in (0, 1)})
         crow = ctx.q("SELECT * FROM conditions WHERE SourceTypeOrReferenceId=22 AND SourceEntry IN (%s) "
-                     "ORDER BY SourceEntry,SourceId,SourceGroup,ElseGroup" % ",".join(map(str, ents)))
+                     # full key: rows tied on the first four came back in any order (ACI-499)
+                     "ORDER BY SourceEntry,SourceId,SourceGroup,ElseGroup,ConditionTypeOrReference,"
+                     "ConditionTarget,ConditionValue1,ConditionValue2,ConditionValue3,NegativeCondition"
+                     % ",".join(map(str, ents)))
         own_cond = {(int(r["SourceId"] or 0), int(r["SourceEntry"] or 0), int(r["SourceGroup"] or 0) - 1)
                     for r in crow}
         for r in crow:

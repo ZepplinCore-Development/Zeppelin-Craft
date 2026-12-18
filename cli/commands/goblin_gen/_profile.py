@@ -69,6 +69,9 @@ class PortProfile:
     # Donor creatures `zep goblin scope` never takes into this port (stray donor
     # spawns: Gilneas 56002 = a level-85 Well of Eternity Felguard on map 655).
     exclude_creatures: frozenset = frozenset()
+    # Excluded entries whose spawns had already shipped: their spawns keep their (positional)
+    # guid slot, so excluding them does not renumber every later spawn of the zone (ACI-499).
+    exclude_keep_slot: frozenset = frozenset()
     # NOISE-named donor entries (bunnies, triggers) this port DOES ship, on top of
     # creatures.NOISE_KEEP: Wondi's bunnies that run their own SmartAI are quest
     # logic, not decor (I-499: 24616's scout summoner, 24902's actor summoner).
@@ -96,6 +99,12 @@ class PortProfile:
     # the 14154 prison-roof worgen waves; the donor summoned them from its own dev-range
     # controller 3871204, which the e < 1000000 filter drops). Full template + display + SAI.
     extra_creatures: frozenset = frozenset()
+    # Scope follows SmartAI summons transitively (ACI-499): a creature or GO that a ported
+    # SAI row summons (SUMMON_CREATURE 12 / SUMMON_GO 50, actionlists included), or that a
+    # spell those rows cast summons, joins the sweep with its own SAI walked in turn, to a
+    # fixpoint (_summons.closure()). Off for goblin until its delta is reviewed: the
+    # goblin port's output must not change without that.
+    sai_summon_closure: bool = False
     # Cata WorldMapArea id -> ours, for quest_poi (I-499: Gilneas 545 -> 539).
     poi_wma_remap: dict = field(default_factory=dict)
     # Keep the donor creature_template TRIGGER flag (flags_extra 0x80) so AC shows trigger
@@ -280,6 +289,7 @@ GILNEAS = PortProfile(
     # none within 100 yd). Bunny 75133 + zz_[I-499]_exodus.sql own the parked coach; both
     # summoners together left two coaches at the stables (ACI-548).
     exclude_creatures=frozenset({56002, 129990}),
+    exclude_keep_slot=frozenset({129990}),   # excluded 2026-12-18, after its spawn shipped
     # 75133 Summon Harness (43336), 75134 Introductions Are in Order reward event,
     # 75135 Losing Your Tail scout trigger (70794 -> 70795), 75137 The Hunt For
     # Sylvanas actor summoner (I-499).
@@ -293,6 +303,7 @@ GILNEAS = PortProfile(
     # model of transform 86141. Without templates AC drops each reference at boot (ACI-499).
     extra_creatures=frozenset({35167, 35170, 35188, 35230, 35456,
                                36292, 36405, 38507, 38533, 38537, 38779}),
+    sai_summon_closure=True,
     poi_wma_remap={545: 539},
     keep_trigger_flag=True,
     equip_stand_ins=True,
