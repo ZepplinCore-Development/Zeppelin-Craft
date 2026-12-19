@@ -1503,6 +1503,43 @@ def model_portrait_sheet(outdir, scope, report_path, only, slot, account, char_n
 PORTRAIT_FIX_MARK = 'I-490 portrait camera'
 
 
+def _portrait_humanoid_counts() -> Dict[str, Tuple[int, int]]:
+    """Model path -> (humanoid creatures, all creatures) using it: creature_template.type 7 through
+    creature_template_model -> CreatureDisplayInfo -> CreatureModelData."""
+    from commands.sql import run_mysql_query
+    from commands.terrain import _dbc_query
+    ok, out = _dbc_query('SELECT d.id, m.model_path FROM creaturedisplayinfo d '
+                         'JOIN creaturemodeldata m ON m.id = d.model_id')
+    if not ok:
+        raise click.ClickException(f'display query failed: {out}')
+    model_of = {}
+    for line in out.splitlines()[1:]:
+        did, _, path = line.partition('\t')
+        if did.isdigit():
+            p = re.sub(r'[\\/]+', '/', path).lower()
+            model_of[int(did)] = re.sub(r'\.(mdx|mdl)$', '.m2', p)
+    ok, out = run_mysql_query('SELECT m.CreatureDisplayID, t.type FROM creature_template_model m '
+                              'JOIN creature_template t ON t.entry = m.CreatureID')
+    if not ok:
+        raise click.ClickException(f'creature query failed: {out}')
+    counts: Dict[str, List[int]] = {}
+    for line in out.splitlines()[1:]:
+        did, _, typ = line.partition('\t')
+        mp = model_of.get(int(did)) if did.isdigit() else None
+        if mp and typ.strip().isdigit():
+            c = counts.setdefault(mp, [0, 0])
+            c[0] += int(typ) == 7
+            c[1] += 1
+    return {k: (v[0], v[1]) for k, v in counts.items()}
+
+
+def _portrait_humanoid(path: str, counts: Dict[str, Tuple[int, int]]) -> bool:
+    if path.startswith('character/'):
+        return True
+    h, n = counts.get(path, (0, 0))
+    return n > 0 and h * 2 > n
+
+
 @model.command('portrait-fix')
 @click.option('--sheet', 'sheet_dir', type=click.Path(exists=True, file_okay=False), default=None,
               help='A portrait-sheet OUTDIR: fix our files whose verdict there is SUSPECT or REVIEW (not WHITE)')
@@ -1532,9 +1569,14 @@ PORTRAIT_FIX_MARK = 'I-490 portrait camera'
 @click.option('--view', 'view_opt', default=None,
               help='"AZ,EL": look from this azimuth / elevation (degrees; 0,0 = straight at the face) instead of '
                    'the least blocked view')
+@click.option('--fit', 'fit_mode', type=click.Choice(['auto', 'humanoid', 'creature', 'ratio']), default='auto',
+              show_default=True,
+              help='auto: humanoid (character/ paths, models whose creatures are mostly type 7) = the head alone '
+                   'like stock; others = the whole head plus a little, no wasted background. ratio: the old '
+                   '--ratio / --y / --min-share framing')
 @click.option('--write', is_flag=True, help='Record the fixes in zep-hd-curated/curate_transforms.json')
 def model_portrait_fix(sheet_dir, only, ratio, y_pos, preview_png, out_dir, skip, head_mode, front_share, min_share,
-                       head_bones, head_at, view_opt, write):
+                       head_bones, head_at, view_opt, fit_mode, write):
     """I-490: aim portrait cameras at the head, head and shoulders, in the Stand pose.
 
     For each model, from the file the client loads:
@@ -1620,6 +1662,7 @@ def model_portrait_fix(sheet_dir, only, ratio, y_pos, preview_png, out_dir, skip
     elif head_mode == 'front':
         head_fn = lambda q: pc.front_head(q, front_share)        # noqa: E731
 
+    humanoid = _portrait_humanoid_counts() if fit_mode == 'auto' else {}
     results = []
     for p in sorted(targets):
         if any(k.lower() in p for k in skip):
@@ -1636,7 +1679,13 @@ def model_portrait_fix(sheet_dir, only, ratio, y_pos, preview_png, out_dir, skip
             continue
         pose = pc.stand_pose_range(data, lambda a, b: read(re.sub(r'\.m2$', f'{a:04d}-{b:02d}.anim', p)),
                                    head_fn=head_fn, head_bones=list(head_bones) or None)
-        a = pc.auto_portrait(cam, pose, ratio, y_pos, min_share=min_share, view=vw)
+        if fit_mode == 'ratio':
+            a = pc.auto_portrait(cam, pose, ratio, y_pos, min_share=min_share, view=vw)
+        else:
+            kind = fit_mode if fit_mode != 'auto' else ('humanoid' if _portrait_humanoid(p, humanoid) else 'creature')
+            a = pc.fit_portrait(cam, pose, *(pc.FIT_HUMANOID if kind == 'humanoid' else pc.FIT_CREATURE), view=vw)
+            if a:
+                a = (a[0], a[1], a[2], f'{kind} fit, {a[3]}')
         if a:
             method, (pos, tgt, fov, view) = 'auto', a
         else:

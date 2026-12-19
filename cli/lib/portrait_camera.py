@@ -593,6 +593,51 @@ def auto_portrait(cam: Camera, pose: Pose, ratio: float, y: float, fov: Optional
     return pos, tgt, fov, f'{view} blocked {_sc:.2f}'
 
 
+FIT_HUMANOID = (1.02, 0.0)     # fit_portrait (margin, extra below): stock player portraits are the head alone
+FIT_CREATURE = (1.12, 0.35)    # the whole head plus some neck / shoulders, and no more (user, 2026-12-19)
+
+
+def fit_portrait(cam: Camera, pose: Pose, margin: float, below: float, fov: Optional[float] = None,
+                 view: Optional[Tuple[float, float]] = None):
+    """(pos, target, fov, view) of the TIGHTEST camera that keeps every head vertex in frame (I-490 policy:
+    humanoids = the head, creatures = the whole head plus a little, no wasted background).
+
+    The view direction is auto_portrait's (own when it looks at the front, else the least blocked). The head's
+    vertices (the head subtree: horns, jaw, hair) are boxed in the view plane; `below` extends the box down by
+    that share of its height (neck, shoulders); the box is fitted in a square frame with `margin`, perspective
+    included (a vertex nearer the camera needs more room). No min_share: a big body never widens the shot."""
+    a = auto_portrait(cam, pose, 1.0, 0.0, fov, min_share=0.0, view=view)
+    if a is None:
+        return None
+    pos0, tgt0, fov, vname = a
+    f = _norm(_sub(tgt0, pos0))
+    r = _norm(_cross(f, (0.0, 0.0, 1.0))) or (1.0, 0.0, 0.0)
+    u = _cross(r, f)
+    c = pose.head_center
+    pts = [pose.verts[k] for k in pose.head_idx] if pose.head_idx else []
+    if len(pts) < 8:                  # head from attachment 11 only: its ball
+        h = pose.head_size / 2
+        pts = [tuple(c[k] + dv[k] for k in range(3)) for dv in
+               [(sx * h, sy * h, sz * h) for sx in (-1, 1) for sy in (-1, 1) for sz in (-1, 1)]]
+    rel = [_sub(p, c) for p in pts]
+
+    def box(vals):                    # 10th-90th percentile widened by 1.25 (stand_pose's head box): hanging
+        lo, hi = percentile(vals, 0.10), percentile(vals, 0.90)     # hair, braids and horns do not set it
+        mid, half = (lo + hi) / 2, (hi - lo) / 2 * 1.25
+        return mid - half, mid + half
+    x0, x1 = box([_dot(w, r) for w in rel])
+    y0, y1 = box([_dot(w, u) for w in rel])
+    zf = percentile([_dot(w, f) for w in rel], 0.10)            # the head's near side (perspective)
+    y0 -= below * (y1 - y0)
+    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+    tgt = tuple(c[k] + r[k] * cx + u[k] * cy for k in range(3))
+    th = math.tan(fov / 2) / VIEW_K
+    half = max(x1 - x0, y1 - y0) / 2
+    dist = half * margin / th - zf
+    pos = tuple(tgt[k] - f[k] * dist for k in range(3))
+    return pos, tgt, fov, vname
+
+
 def render_preview(cam: Camera, verts, triangles, size: int = 120, mark=None):
     """Flat-shaded offline render of what the portrait camera sees (PIL image, BG-blue background), with the
     client's projection (VIEW_K). triangles: vertex index triples (skin 00). mark: a point drawn as a red ring."""
