@@ -1,1 +1,10 @@
-[]
+[
+  {"guid": 14900000, "entry": 75145, "x": -1643.5, "y": 1633.0, "z": 12.69, "o": 0, "phaseMask": 2048,
+   "comment": "ACI-499 24678 Knee-Deep tunnel evade bunny, south stairs (mid)"},
+  {"guid": 14900001, "entry": 75145, "x": -1646.4, "y": 1641.9, "z": 21.21, "o": 0, "phaseMask": 2048,
+   "comment": "ACI-499 24678 Knee-Deep tunnel evade bunny, south stairs (top, Genn)"},
+  {"guid": 14900002, "entry": 75145, "x": -1739.9, "y": 1871.1, "z": 12.72, "o": 0, "phaseMask": 2048,
+   "comment": "ACI-499 24678 Knee-Deep tunnel evade bunny, north stairs (mid)"},
+  {"guid": 14900003, "entry": 75145, "x": -1740.0, "y": 1875.0, "z": 19.3, "o": 0, "phaseMask": 2048,
+   "comment": "ACI-499 24678 Knee-Deep tunnel evade bunny, north stairs (top, Krennan)"}
+]

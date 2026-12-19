@@ -311,8 +311,11 @@ GILNEAS = PortProfile(
     exclude_keep_slot=frozenset({129990}),   # excluded 2026-12-18, after its spawn shipped
     # 75133 Summon Harness (43336), 75134 Introductions Are in Order reward event,
     # 75135 Losing Your Tail scout trigger (70794 -> 70795), 75137 The Hunt For
-    # Sylvanas actor summoner (I-499).
-    keep_creatures=frozenset({75133, 75134, 75135, 75137}),
+    # Sylvanas actor summoner (I-499). 75145 Evade - Exiting Tunnel (24678 Knee-Deep): every 2 s
+    # SET_DATA 1 1 to Graveyard Rats / Underground Spiders within 10 yd, whose DATA_SET row
+    # evades them; the donor has the template + SAI but no spawn, so fixture manual_spawns_G
+    # places four at the tunnel stairs (without them the swarm chased players out, ACI-499).
+    keep_creatures=frozenset({75133, 75134, 75135, 75137, 75145}),
     quest_targets_full=True,
     # 35230 = Lord Darius Crowley riding Crowley's Horse 35231 (14212 Sacrifices): the donor
     # C++ summoned him into seat 1; the horse's SmartAI does now (zz_[I-499]_sacrifices.sql).
