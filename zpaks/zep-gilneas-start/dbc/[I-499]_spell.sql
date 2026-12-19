@@ -91,3 +91,10 @@ UPDATE spell SET `effect_apply_aura_name_1` = 4, `effect_misc_value_a_1` = 0 WHE
 -- Target 47 DEST_CASTER_FRONT at radius 7 (2 yd): the player faces west from the stocks (68630 dest
 -- -1818.4 2294.25 o 3.25), so Krennan stands 2 yd in front, between Genn and Godfrey (3 yd out).
 UPDATE spell SET `effect_implicit_target_a_1` = 47, `effect_radius_index_1` = 7 WHERE id = 69123;
+
+-- 70456 Stealth (Krennan's Potion of Stealth 85121, quest 24592; row from the AUTO port):
+-- aura_interrupt_flags 0x1002 (TAKE_DAMAGE | MELEE_ATTACK) as in Cata SpellInterrupts 16067, + 0x2000
+-- SPELL_ATTACK. AC strips SPELL_ATTACK/CAST auras when a stealth-breaking spell starts (Spell::prepare); with
+-- neither flag a player could Fireball the lords out of stealth and stay hidden (user report 2026-12-19).
+-- Same pair rogue Stealth 1784 carries.
+UPDATE spell SET `aura_interrupt_flags` = 12290 WHERE id = 70456;  -- was 4098 (0x1002)
