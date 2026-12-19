@@ -1,0 +1,143 @@
+From 8b0a2be15d1d8036af0784d4bb9248eb85e1ac84 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Sat, 19 Dec 2026 23:28:42 +0000
+Subject: [PATCH] feat: bag sort follows ElvUI's inverted order (ACF-249)
+
+- Auction-house class/subclass ranks, quality desc, ilvl/sell price/name
+- Items fill from the last slot: empty slots end up at the front
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJVJfHrSXsZ8woiSo5e
+---
+ src/server/game/Spells/ZepItemVault.cpp | 89 +++++++++++++++++++------
+ 1 file changed, 67 insertions(+), 22 deletions(-)
+
+diff --git a/src/server/game/Spells/ZepItemVault.cpp b/src/server/game/Spells/ZepItemVault.cpp
+index 197b791fd..24c70a0c8 100644
+--- a/src/server/game/Spells/ZepItemVault.cpp
++++ b/src/server/game/Spells/ZepItemVault.cpp
+@@ -346,41 +346,84 @@ void ZepItemVault::Withdraw(Player* player, uint32 itemId)
+ namespace
+ {
+     // Item class order of a sorted bag: gear first, then consumables, ammo, trade goods, ... quest items last.
+-    uint32 ClassRank(uint32 itemClass)
++    // Bag sort = ElvUI's default sort (Modules/Bags/Sort.lua DefaultSort, with sortInverted on, its default), so
++    // the built-in inventory sorts the way players knew it. Categories use the auction house order
++    // (GetAuctionItemClasses / GetAuctionItemSubClasses): classes in s_auctionClasses order, subclasses in
++    // ItemSubClass.dbc order without the hidden ones (display_flags 0x2); anything else ranks 99.
++    uint32 AuctionClassRank(uint32 itemClass)
+     {
+         static uint32 const order[] = {
+-            ITEM_CLASS_WEAPON, ITEM_CLASS_ARMOR, ITEM_CLASS_CONSUMABLE, ITEM_CLASS_CONTAINER, ITEM_CLASS_PROJECTILE,
+-            ITEM_CLASS_QUIVER, ITEM_CLASS_TRADE_GOODS, ITEM_CLASS_GEM, ITEM_CLASS_REAGENT, ITEM_CLASS_RECIPE,
+-            ITEM_CLASS_GLYPH, ITEM_CLASS_MISC, ITEM_CLASS_QUEST, ITEM_CLASS_KEY };
++            ITEM_CLASS_WEAPON, ITEM_CLASS_ARMOR, ITEM_CLASS_CONTAINER, ITEM_CLASS_CONSUMABLE, ITEM_CLASS_GLYPH,
++            ITEM_CLASS_TRADE_GOODS, ITEM_CLASS_PROJECTILE, ITEM_CLASS_QUIVER, ITEM_CLASS_RECIPE, ITEM_CLASS_GEM,
++            ITEM_CLASS_MISC, ITEM_CLASS_QUEST };
+ 
+         for (uint32 i = 0; i < std::size(order); ++i)
+             if (order[i] == itemClass)
+-                return i;
++                return i + 1;
+ 
+-        return std::size(order);
++        return 99;
+     }
+ 
++    uint32 AuctionSubClassRank(uint32 itemClass, uint32 subClass)
++    {
++        if (AuctionClassRank(itemClass) == 99)
++            return 99;
++
++        // Subclasses the auction house does not list (ItemSubClass display_flags 0x2).
++        bool hidden = false;
++        switch (itemClass)
++        {
++            case ITEM_CLASS_WEAPON:      hidden = subClass == 9 || subClass == 11 || subClass == 12 || subClass == 17; break;
++            case ITEM_CLASS_ARMOR:       hidden = subClass == 5; break;
++            case ITEM_CLASS_CONSUMABLE:  hidden = subClass == 0; break;
++            case ITEM_CLASS_GLYPH:       hidden = subClass == 0 || subClass == 10; break;
++            case ITEM_CLASS_TRADE_GOODS: hidden = subClass == 0; break;
++            case ITEM_CLASS_PROJECTILE:  hidden = subClass < 2 || subClass == 4; break;
++            case ITEM_CLASS_QUIVER:      hidden = subClass < 2; break;
++            default: break;
++        }
++
++        // Listed subclasses come in id order, so the id ranks them.
++        return hidden ? 99 : subClass;
++    }
++
++    // ElvUI PrimarySort: item level, then sell price (both high first), then name.
++    bool PrimaryBefore(ItemTemplate const* x, ItemTemplate const* y)
++    {
++        if (x->ItemLevel != y->ItemLevel)
++            return x->ItemLevel > y->ItemLevel;
++        if (x->SellPrice != y->SellPrice)
++            return x->SellPrice > y->SellPrice;
++        if (x->Name1 != y->Name1)
++            return x->Name1 < y->Name1;
++
++        return x->ItemId < y->ItemId;
++    }
++
++    // ElvUI DefaultSort. (Its equip-slot step compares a class index with the ARMOR / ENCHSLOT_WEAPON strings,
++    // so it never runs; it is left out here too.)
+     bool SortsBefore(Item const* a, Item const* b)
+     {
+         ItemTemplate const* x = a->GetTemplate();
+         ItemTemplate const* y = b->GetTemplate();
+ 
+-        if (ClassRank(x->Class) != ClassRank(y->Class))
+-            return ClassRank(x->Class) < ClassRank(y->Class);
+-        if (x->SubClass != y->SubClass)
+-            return x->SubClass < y->SubClass;
+-        if (x->InventoryType != y->InventoryType)
+-            return x->InventoryType < y->InventoryType;
+-        if (x->ItemLevel != y->ItemLevel)
+-            return x->ItemLevel > y->ItemLevel;
++        if (x->ItemId == y->ItemId)
++            return a->GetCount() < b->GetCount();
++
+         if (x->Quality != y->Quality)
+             return x->Quality > y->Quality;
+-        if (x->Name1 != y->Name1)
+-            return x->Name1 < y->Name1;
+-        if (x->ItemId != y->ItemId)
+-            return x->ItemId < y->ItemId;
+ 
+-        return a->GetCount() > b->GetCount();
++        uint32 xClass = AuctionClassRank(x->Class), yClass = AuctionClassRank(y->Class);
++        if (xClass != yClass)
++            return xClass < yClass;
++
++        uint32 xSub = AuctionSubClassRank(x->Class, x->SubClass), ySub = AuctionSubClassRank(y->Class, y->SubClass);
++        if (x->Class == y->Class && xSub == ySub)
++            return PrimaryBefore(x, y);
++        if (xSub != ySub)
++            return xSub < ySub;
++
++        return PrimaryBefore(x, y);
+     }
+ }
+ 
+@@ -436,12 +479,14 @@ void ZepItemVault::SortBags(Player* player)
+     for (Item const* item : items)
+         order.push_back(item->GetGUID());
+ 
+-    // 3. Selection sort: one swap puts each item in its slot.
++    // 3. Inverted, as ElvUI's sortInverted: the first item goes in the last slot and the rest fill backwards, so the
++    //    empty slots end up at the front of the backpack. Selection sort: one swap puts each item in its slot.
+     for (size_t k = 0; k < order.size(); ++k)
+     {
++        uint16 target = slots[slots.size() - 1 - k];
+         Item* item = player->GetItemByGuid(order[k]);
+-        if (item && item->GetPos() != slots[k])
+-            player->SwapItem(item->GetPos(), slots[k]);
++        if (item && item->GetPos() != target)
++            player->SwapItem(item->GetPos(), target);
+     }
+ }
+ 
+-- 
+2.34.1
+
