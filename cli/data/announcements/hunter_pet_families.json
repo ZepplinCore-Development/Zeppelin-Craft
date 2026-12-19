@@ -1,0 +1,67 @@
+{
+ "key": "hunter_pet_families",
+ "kicker": "New feature",
+ "title": "New Hunter Pets",
+ "meta": "Dogs, foxes and cloud serpents",
+ "blurb": "Hunters can now tame three new kinds of pet: dogs, foxes and cloud serpents. Dogs and foxes each bring their own signature ability, and worgen hunters meet both on their first taming quests in Gilneas.",
+ "points": [
+  "Dog (Ferocity): Lock Jaw clamps onto the target, rooting it in place and making it bleed for 4 seconds. 40 second cooldown, no focus.",
+  "Fox (Ferocity): Tailspin whips the target, then slows its attacks and its spellcasting by 20% for 10 seconds. 20 focus, 40 second cooldown.",
+  "Cloud Serpent (Tenacity): the Thousand Needles serpents are tameable, with the full Tenacity tree including Charge.",
+  "Tame Wary Mastiffs in Stormglen and Blackwald Foxes in the Blackwald. Worgen hunters learn Tame Beast through a dog, fox, wolf quest chain from Huntsman Blake.",
+  "Lock Jaw and Tailspin start with autocast off: right-click the button on your pet bar to turn it on."
+ ],
+ "shots": [
+  {
+   "file": "/workspace/project/Zeppelin-Craft/logs/f153-card/dog_hunter.png",
+   "crop": [
+    1300,
+    700,
+    3000,
+    1750
+   ],
+   "caption": "A worgen hunter and her dog, tamed in Stormglen"
+  },
+  {
+   "file": "/workspace/project/Zeppelin-Craft/logs/f153-card/dog_book.png",
+   "crop": [
+    15,
+    224,
+    1260,
+    1140
+   ],
+   "caption": "Lock Jaw, the dog's signature ability"
+  },
+  {
+   "file": "/workspace/project/Zeppelin-Craft/logs/f153-card/fox_book.png",
+   "crop": [
+    15,
+    224,
+    1520,
+    1400
+   ],
+   "caption": "A Blackwald fox, and its Tailspin"
+  },
+  {
+   "file": "/workspace/project/Zeppelin-Craft/logs/i504-shots/10-cloud-serpent-talents.png",
+   "crop": [
+    0,
+    85,
+    720,
+    640
+   ],
+   "caption": "A Cloud Serpent with its Tenacity talents"
+  }
+ ],
+ "issue": "ACF-149",
+ "card": {
+  "blurb": "Three new pet families to tame: dogs, foxes and cloud serpents.",
+  "points": [
+   "Dog: Lock Jaw roots the target and makes it bleed",
+   "Fox: Tailspin slows the target's attacks and casts by 20%",
+   "Cloud Serpent: a Tenacity pet from Thousand Needles",
+   "Dogs in Stormglen, foxes in the Blackwald",
+   "Turn on autocast from the pet bar"
+  ]
+ }
+}
