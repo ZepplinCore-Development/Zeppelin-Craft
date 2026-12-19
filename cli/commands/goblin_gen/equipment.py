@@ -78,11 +78,18 @@ def _stand_ins(ctx, missing):
     n, fc, rs = struct.unpack_from("<3I", b, 4)
     min_id, max_id = struct.unpack_from("<2I", b, 32)
     base = 48 + ((max_id - min_id + 1) * 6 if max_id else 0)
-    src = {}
+    src, disp = {}, {}
     for k in range(n):
         r = struct.unpack_from("<%dI" % fc, b, base + k * rs)
         if r[0] in missing:
             src[r[0]] = (r[1], r[2], r[6])
+            disp[r[0]] = r[5]
+    # First choice: a stock hand item drawing the SAME mesh as the donor item (its Cata
+    # ItemDisplayInfo left model). Cata 2901 "Mining Pick" (Enslaved Villager 37694, 24575
+    # Liberation Day) is a one-hand misc weapon on Axe_1H_Pick_A_01; in 3.3.5 2901 is the
+    # non-equipable Basic Mining Pick, so the villagers mined bare-handed (ACI-499). Stock
+    # 1910 "Monster - Item, Pick" is the same model.
+    same_mesh = _same_mesh_items(ctx, disp)
     r = subprocess.run(
         [sys.executable, "-m", "cli.zep", "world", "sql", "query",
          "SELECT MIN(entry), class, subclass, InventoryType FROM item_template "
@@ -93,7 +100,47 @@ def _stand_ins(ctx, missing):
         f = line.split("\t")
         if len(f) == 4 and f[0].strip().isdigit():
             pick[(int(f[1]), int(f[2]), int(f[3]))] = int(f[0])
-    return {i: pick[k] for i, k in src.items() if k in pick and k[2] in HAND_INVTYPES}
+    out = {i: pick[k] for i, k in src.items() if k in pick and k[2] in HAND_INVTYPES}
+    out.update(same_mesh)
+    return out
+
+
+def _same_mesh_items(ctx, disp):
+    """{donor item: stock hand-equipable item on the same weapon model} from {donor item: Cata
+    DisplayInfoID}. Prefers 'Monster - ' items, then the lowest entry."""
+    if not disp:
+        return {}
+    recs, gs = ctx.read_wdbc(ctx.whitemane_dbc("ItemDisplayInfo.dbc"))
+    norm = lambda m: (m or "").strip().lower().rsplit(".", 1)[0]
+    want = {r[0]: norm(gs(r[1])) for r in recs if r[0] in set(disp.values()) and r[1]}
+    models = {m for m in want.values() if m}
+    if not models:
+        return {}
+    by_model = {}
+    for row in ctx.stock_dbc_query("SELECT id, left_model FROM itemdisplayinfo WHERE left_model <> ''"):
+        m = norm(row["left_model"])
+        if m in models:
+            by_model.setdefault(m, set()).add(int(row["id"]))
+    dids = sorted({d for s in by_model.values() for d in s})
+    if not dids:
+        return {}
+    r = subprocess.run(
+        [sys.executable, "-m", "cli.zep", "world", "sql", "query",
+         "SELECT entry, displayid, InventoryType, name LIKE 'Monster - %%' FROM item_template "
+         "WHERE entry < 50000 AND displayid IN (%s) ORDER BY entry" % ",".join(map(str, dids))],
+        capture_output=True, text=True, cwd=_REPO_ROOT)
+    cand = []
+    for line in r.stdout.splitlines():
+        f = line.split("\t")
+        if len(f) == 4 and f[0].strip().isdigit() and int(f[2]) in HAND_INVTYPES:
+            cand.append((int(f[3]) != 1, int(f[0]), int(f[1])))
+    out = {}
+    for item, d in disp.items():
+        m = want.get(d)
+        hits = sorted(c for c in cand if m and c[2] in by_model.get(m, ()))
+        if hits:
+            out[item] = hits[0][1]
+    return out
 
 
 def emit(ctx):
@@ -137,7 +184,9 @@ def emit(ctx):
     # so the shipped goblin output is unchanged.
     stand_in = {}
     if getattr(ctx.profile, "equip_stand_ins", False):
-        stand_in = _stand_ins(ctx, items - have - set(collided))
+        # collided ids too: a donor weapon whose id is a different, non-hand 3.3.5 item
+        # (2901 Mining Pick vs our Basic Mining Pick) gets a stand-in, not an empty hand
+        stand_in = _stand_ins(ctx, items - have)
 
     emit_rows = []
     for e, a, b, d in sorted(rows):
@@ -161,4 +210,4 @@ def emit(ctx):
     return "equipment: armed %d creatures (%d/%d source items present in item_template; stand-ins %s)%s" % (
         len(emit_rows), len(have), len(items), stand_in or "none",
         "; id collides with a non-weapon 3.3.5 item, zeroed: %s" % ",".join(
-            map(str, sorted(collided))) if collided else "")
+            map(str, sorted(set(collided) - set(stand_in)))) if set(collided) - set(stand_in) else "")

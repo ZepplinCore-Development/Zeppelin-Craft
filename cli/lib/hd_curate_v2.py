@@ -683,6 +683,14 @@ def resolve(result: dict, ix: ai.AssetIndex, choices: dict, zpaks: List[dict], l
             if retail_:
                 src_f = _RETAIL_CACHE / 'out' / tp_
                 src_f = src_f if src_f.is_file() else None
+                if src_f is None and not tp_.rsplit('/', 1)[-1].startswith('retail_'):
+                    # a display skin name retail does not have: the displays were picked onto a PACK's model at this
+                    # same path (its retroport of the retail model) and a retail edit (a custom display) now ships
+                    # retail's conversion there. The pack's skins sit beside its model and fit retail's UVs:
+                    # madscientist2 16063/16176 (Valnov the Mad) read MadScientist / madscientisttank, which only
+                    # patch-hd-creatures-mounts ships - solid green before (ACI-499)
+                    src_f = next((ix._src_files(s_.name)[tp_] for s_ in ix.sources
+                                  if s_.name != 'retail' and tp_ in ix._src_files(s_.name)), None)
             else:
                 src_f = ix._src_files(owner_).get(tp_) if owner_ in srcs else None
             if src_f is not None:
