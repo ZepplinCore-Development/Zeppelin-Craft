@@ -1,0 +1,35 @@
+{
+ "key": "hunter_pet_fox",
+ "kicker": "New hunter pet",
+ "title": "Fox",
+ "meta": "Ferocity family, signature ability Tailspin",
+ "blurb": "Hunters can now tame foxes. Quick and sly, a fox fights in the Ferocity tree and brings its own signature ability, Tailspin.",
+ "points": [
+  "Tailspin: the fox whips its target, then slows its attacks and its spellcasting by 20% for 10 seconds.",
+  "Foxes use the full Ferocity talent tree, including Dash and Charge.",
+  "Foxes eat meat, fish and fruit."
+ ],
+ "card": {
+  "blurb": "Foxes join the hunter pet families: a Ferocity pet with its own signature ability.",
+  "points": [
+   "Tailspin slows the target's attacks and casts by 20% for 10 sec",
+   "Full Ferocity talent tree",
+   "Eats meat, fish and fruit"
+  ]
+ },
+ "issue": "ACF-149C",
+ "panels": [
+  {
+   "family": 50,
+   "abilities": [
+    901007
+   ],
+   "also": [
+    16827,
+    2649,
+    50433
+   ],
+   "where": "Tame: Blackwald Foxes, the Blackwald"
+  }
+ ]
+}

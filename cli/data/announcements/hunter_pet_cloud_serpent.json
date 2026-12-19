@@ -1,0 +1,35 @@
+{
+ "key": "hunter_pet_cloud_serpent",
+ "kicker": "New hunter pet",
+ "title": "Cloud Serpent",
+ "meta": "Tenacity family, signature ability Dance of the Dragon",
+ "blurb": "Hunters can now tame cloud serpents, wearing the long-bodied Chinese-dragon look of later expansions. A cloud serpent fights in the Tenacity tree and brings Dance of the Dragon.",
+ "points": [
+  "Dance of the Dragon: the serpent hastens your whole party's melee and ranged attacks.",
+  "Cloud serpents use the Tenacity talent tree, including Charge.",
+  "Cloud serpents eat meat."
+ ],
+ "card": {
+  "blurb": "Cloud serpents join the hunter pet families: a Tenacity pet that hastens your party.",
+  "points": [
+   "Dance of the Dragon hastens your party",
+   "Tenacity talent tree, including Charge",
+   "Eats meat"
+  ]
+ },
+ "issue": "ACF-149A",
+ "panels": [
+  {
+   "family": 47,
+   "abilities": [
+    56992
+   ],
+   "also": [
+    17253,
+    2649,
+    50433
+   ],
+   "where": "Tame: Cloud Serpents, Thousand Needles"
+  }
+ ]
+}
