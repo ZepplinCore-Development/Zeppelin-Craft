@@ -7,9 +7,7 @@
  "points": [
   "Dog (Ferocity): Lock Jaw clamps onto the target, rooting it in place and making it bleed for 4 seconds.",
   "Fox (Ferocity): Tailspin whips the target, then slows its attacks and its spellcasting by 20% for 10 seconds.",
-  "Cloud Serpent (Tenacity): Dance of the Dragon hastens your whole party.",
-  "Tame Wary Mastiffs in Stormglen and Blackwald Foxes in the Blackwald. Worgen hunters learn Tame Beast through a dog, fox, wolf quest chain from Huntsman Blake.",
-  "Lock Jaw and Tailspin start with autocast off: right-click the button on your pet bar to turn it on."
+  "Cloud Serpent (Tenacity): Dance of the Dragon hastens your whole party."
  ],
  "issue": "ACF-149",
  "card": {
@@ -17,9 +15,7 @@
   "points": [
    "Dog: Lock Jaw roots the target and makes it bleed",
    "Fox: Tailspin slows the target's attacks and casts by 20%",
-   "Cloud Serpent: Dance of the Dragon hastens your party",
-   "Dogs in Stormglen, foxes in the Blackwald",
-   "Turn on autocast from the pet bar"
+   "Cloud Serpent: Dance of the Dragon hastens your party"
   ]
  },
  "panels": [
