@@ -46,6 +46,9 @@ INSERT INTO smart_scripts (`entryorguid`, `source_type`, `id`, `link`, `event_ty
 -- ============================================================
 -- 2. Prince Liam Greymane 38218: speech, squad, march, credit
 -- ============================================================
+-- Stop rows use MOVEMENTINFORM (34, type 2 = WAYPOINT_MOTION_TYPE, point, path), not
+-- WAYPOINT_REACHED (108): AC raises 108 twice per node (SmartAI::MovementInform and
+-- SmartAI::WaypointReached both process it), so every stop line played twice.
 DELETE FROM smart_scripts WHERE (entryorguid = 38218 AND source_type = 0)
                              OR (entryorguid IN (3821800, 3821801) AND source_type = 9);
 INSERT INTO smart_scripts (`entryorguid`, `source_type`, `id`, `link`, `event_type`, `event_phase_mask`, `event_chance`, `event_flags`, `event_param1`, `event_param2`, `event_param3`, `event_param4`, `event_param5`, `event_param6`, `action_type`, `action_param1`, `action_param2`, `action_param3`, `action_param4`, `action_param5`, `action_param6`, `target_type`, `target_param1`, `target_param2`, `target_param3`, `target_param4`, `target_x`, `target_y`, `target_z`, `target_o`, `comment`) VALUES
@@ -55,6 +58,9 @@ INSERT INTO smart_scripts (`entryorguid`, `source_type`, `id`, `link`, `event_ty
 (38218, 0, 18, 0, 0, 0, 100, 0, 3000, 5000, 5000, 7000, 0, 0, 11, 15284, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 'Prince Liam Greymane - in combat - Cleave'),
 (38218, 0, 19, 0, 0, 0, 100, 0, 4000, 6000, 7000, 9000, 0, 0, 11, 15577, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Prince Liam Greymane - in combat - Whirlwind (weapon +200, 8 yd: clears the Forsaken packs he is mobbed by)'),
 (38218, 0, 20, 0, 54, 0, 100, 0, 0, 0, 0, 0, 0, 0, 44, 1024, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Prince Liam Greymane - summoned - phase 1024 only (he inherits the summoner''s 1026 at Krennan and would fight the phase-2 Rampaging Worgen 34884 in Merchant Square)'),
+(38218, 0, 21, 0, 61, 0, 100, 0, 0, 0, 0, 0, 0, 0, 235, 3000, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Prince Liam Greymane - point 14 - hold 3 s'),
+(38218, 0, 22, 0, 61, 0, 100, 0, 0, 0, 0, 0, 0, 0, 235, 6000, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Prince Liam Greymane - point 21 - hold 6 s'),
+(38218, 0, 23, 0, 61, 0, 100, 0, 0, 0, 0, 0, 0, 0, 235, 3000, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Prince Liam Greymane - point 37 - hold 3 s'),
 (38218, 0, 2, 0, 54, 0, 100, 0, 0, 0, 0, 0, 0, 0, 12, 382210, 3, 900000, 0, 0, 3, 1, 0, 0, 0, 0, -2, -3, 0, 0, 'Prince Liam Greymane - summoned - Gilnean Militia for the player (personal)'),
 (38218, 0, 3, 0, 54, 0, 100, 0, 0, 0, 0, 0, 0, 0, 12, 382210, 3, 900000, 0, 0, 3, 1, 0, 0, 0, 0, 2, -3, 0, 0, 'Prince Liam Greymane - summoned - Gilnean Militia for the player (personal)'),
 (38218, 0, 4, 0, 54, 0, 100, 0, 0, 0, 0, 0, 0, 0, 12, 382210, 3, 900000, 0, 0, 3, 1, 0, 0, 0, 0, -3, 0, 0, 0, 'Prince Liam Greymane - summoned - Gilnean Militia for the player (personal)'),
@@ -62,13 +68,13 @@ INSERT INTO smart_scripts (`entryorguid`, `source_type`, `id`, `link`, `event_ty
 (38218, 0, 6, 0, 54, 0, 100, 0, 0, 0, 0, 0, 0, 0, 12, 382210, 3, 900000, 0, 0, 3, 1, 0, 0, 0, 0, -1, -5, 0, 0, 'Prince Liam Greymane - summoned - Gilnean Militia for the player (personal)'),
 (38218, 0, 7, 0, 54, 0, 100, 0, 0, 0, 0, 0, 0, 0, 12, 382210, 3, 900000, 0, 0, 3, 1, 0, 0, 0, 0, 1, -5, 0, 0, 'Prince Liam Greymane - summoned - Gilnean Militia for the player (personal)'),
 (38218, 0, 8, 0, 102, 0, 100, 0, 1, 30, 5000, 2500, 2500, 0, 235, 3000, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Prince Liam Greymane - no player within 30 yd - hold the march'),
-(38218, 0, 9, 0, 108, 0, 100, 0, 6, 3821800, 0, 0, 0, 0, 1, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'Prince Liam Greymane - point 6 (Merchant Square) - "Attack!"'),
-(38218, 0, 10, 0, 108, 0, 100, 0, 14, 3821800, 0, 0, 0, 0, 1, 12, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'Prince Liam Greymane - point 14 - "Push them back!"'),
-(38218, 0, 11, 12, 108, 0, 100, 0, 21, 3821800, 0, 0, 0, 0, 1, 9, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'Prince Liam Greymane - point 21 - abominations ahead'),
-(38218, 0, 12, 0, 61, 0, 100, 0, 0, 0, 0, 0, 0, 0, 1, 13, 0, 0, 0, 0, 0, 23, 0, 0, 0, 0, 0, 0, 0, 0, 'Prince Liam Greymane - point 21 - whisper the player'),
-(38218, 0, 13, 0, 108, 0, 100, 0, 29, 3821800, 0, 0, 0, 0, 1, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'Prince Liam Greymane - point 29 (catapults) - battle cry'),
-(38218, 0, 14, 0, 108, 0, 100, 0, 37, 3821800, 0, 0, 0, 0, 1, 11, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'Prince Liam Greymane - point 37 - "Crowley''s troops are up ahead!"'),
-(38218, 0, 15, 0, 108, 0, 100, 0, 48, 3821800, 0, 0, 0, 0, 80, 3821801, 2, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Prince Liam Greymane - last point (cathedral square) - victory'),
+(38218, 0, 9, 0, 34, 0, 100, 0, 2, 6, 3821800, 0, 0, 0, 1, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'Prince Liam Greymane - point 6 (Merchant Square) - "Attack!"'),
+(38218, 0, 10, 21, 34, 0, 100, 0, 2, 14, 3821800, 0, 0, 0, 1, 12, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'Prince Liam Greymane - point 14 - "Push them back!"'),
+(38218, 0, 11, 12, 34, 0, 100, 0, 2, 21, 3821800, 0, 0, 0, 1, 9, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'Prince Liam Greymane - point 21 - abominations ahead'),
+(38218, 0, 12, 22, 61, 0, 100, 0, 0, 0, 0, 0, 0, 0, 1, 13, 0, 0, 0, 0, 0, 23, 0, 0, 0, 0, 0, 0, 0, 0, 'Prince Liam Greymane - point 21 - whisper the player'),
+(38218, 0, 13, 0, 34, 0, 100, 0, 2, 29, 3821800, 0, 0, 0, 1, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'Prince Liam Greymane - point 29 (catapults) - battle cry'),
+(38218, 0, 14, 23, 34, 0, 100, 0, 2, 37, 3821800, 0, 0, 0, 1, 11, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'Prince Liam Greymane - point 37 - "Crowley''s troops are up ahead!"'),
+(38218, 0, 15, 0, 34, 0, 100, 0, 2, 48, 3821800, 0, 0, 0, 80, 3821801, 2, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Prince Liam Greymane - last point (cathedral square) - victory'),
 (38218, 0, 16, 0, 109, 0, 100, 0, 0, 3821800, 0, 0, 0, 0, 80, 3821801, 2, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Prince Liam Greymane - path ended - victory (backup for row 15; refused while it runs)'),
 -- 3821800: the speech (donor lines 0-6), then the march
 (3821800, 9, 0, 0, 0, 0, 100, 0, 1000, 1000, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'Prince Liam Greymane - speech 0'),
@@ -139,14 +145,14 @@ INSERT INTO waypoint_data (`id`, `point`, `position_x`, `position_y`, `position_
 (3821800, 11, -1495.74, 1362.13, 36.00, NULL, 0, 0, 0, 1, 0, 100, 0),
 (3821800, 12, -1511.20, 1362.13, 36.01, NULL, 0, 0, 0, 1, 0, 100, 0),
 (3821800, 13, -1526.67, 1362.13, 36.03, NULL, 0, 0, 0, 1, 0, 100, 0),
-(3821800, 14, -1544.50, 1362.67, 36.03, NULL, 0, 3000, 0, 1, 0, 100, 0), -- stop B
+(3821800, 14, -1544.50, 1362.67, 36.03, NULL, 0, 0, 0, 1, 0, 100, 0), -- stop B
 (3821800, 15, -1555.62, 1349.34, 35.76, NULL, 0, 0, 0, 1, 0, 100, 0),
 (3821800, 16, -1566.75, 1336.00, 35.50, NULL, 0, 0, 0, 1, 0, 100, 0),
 (3821800, 17, -1577.87, 1322.67, 36.30, NULL, 0, 0, 0, 1, 0, 100, 0),
 (3821800, 18, -1591.74, 1321.60, 26.36, NULL, 0, 0, 0, 1, 0, 100, 0),
 (3821800, 19, -1604.80, 1321.07, 18.52, NULL, 0, 0, 0, 1, 0, 100, 0),
 (3821800, 20, -1611.20, 1321.07, 19.85, NULL, 0, 0, 0, 1, 0, 100, 0),
-(3821800, 21, -1621.33, 1320.27, 21.72, NULL, 0, 6000, 0, 1, 0, 100, 0), -- stop C
+(3821800, 21, -1621.33, 1320.27, 21.72, NULL, 0, 0, 0, 1, 0, 100, 0), -- stop C
 (3821800, 22, -1639.47, 1330.67, 20.38, NULL, 0, 0, 0, 1, 0, 100, 0),
 (3821800, 23, -1654.93, 1337.00, 20.05, NULL, 0, 0, 0, 1, 0, 100, 0),
 (3821800, 24, -1670.40, 1343.34, 21.21, NULL, 0, 0, 0, 1, 0, 100, 0),
@@ -162,7 +168,7 @@ INSERT INTO waypoint_data (`id`, `point`, `position_x`, `position_y`, `position_
 (3821800, 34, -1786.93, 1452.13, 19.70, NULL, 0, 0, 0, 1, 0, 100, 0),
 (3821800, 35, -1797.60, 1457.60, 19.85, NULL, 0, 0, 0, 1, 0, 100, 0),
 (3821800, 36, -1798.13, 1472.91, 20.35, NULL, 0, 0, 0, 1, 0, 100, 0),
-(3821800, 37, -1798.40, 1487.70, 21.72, NULL, 0, 3000, 0, 1, 0, 100, 0), -- stop E
+(3821800, 37, -1798.40, 1487.70, 21.72, NULL, 0, 0, 0, 1, 0, 100, 0), -- stop E
 (3821800, 38, -1799.47, 1504.80, 19.85, NULL, 0, 0, 0, 1, 0, 100, 0),
 (3821800, 39, -1794.93, 1516.27, 19.85, NULL, 0, 0, 0, 1, 0, 100, 0),
 (3821800, 40, -1790.93, 1533.33, 21.18, NULL, 0, 0, 0, 1, 0, 100, 0),
