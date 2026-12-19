@@ -161,6 +161,25 @@ frame.barToggle:SetScript("OnClick", function ()
 	ZepInventory_Update();
 end);
 
+-- The key ring stays the stock container (bag -2, not ours): this only opens it.
+frame.keyring = IconButton("ZepInventoryFrameKeyRing", "Interface\\Icons\\INV_Misc_Key_14", KEYRING or "Key Ring",
+	"Opens your key ring.");
+frame.keyring:SetPoint("RIGHT", frame.barToggle, "LEFT", -4, 0);
+-- Stock (and ElvUI, which hooks updateContainerFrameAnchors after us) anchor the key ring container in the bottom
+-- right column, under this window: sit it on top, after their anchoring has run.
+local function AnchorKeyRing ()
+	local id = IsBagOpen(KEYRING_CONTAINER);   -- the override below hands -2 to stock
+	local container = id and _G["ContainerFrame"..id];
+	if ( container and frame:IsShown() ) then
+		container:ClearAllPoints();
+		container:SetPoint("BOTTOMRIGHT", frame, "TOPRIGHT", 0, 4);
+	end
+end
+frame.keyring:SetScript("OnClick", function ()
+	ToggleKeyRing();
+	AnchorKeyRing();
+end);
+
 if ( not HAS_SORT ) then
 	frame.sort:Hide();
 	frame.barToggle:ClearAllPoints();
@@ -644,6 +663,7 @@ function ZepInventory_Update ()
 		frame.vault:Show();
 		frame.sort:Hide();
 		frame.barToggle:Hide();
+		frame.keyring:Hide();
 		RebuildVaultItems();
 		ZepInventory_UpdateVault();
 		QueryMissing();
@@ -657,6 +677,7 @@ function ZepInventory_Update ()
 			frame.sort:Show();
 		end
 		frame.barToggle:Show();
+		frame.keyring:Show();
 		frame.status:SetFormattedText("%d/%d", state.total - state.free, state.total);
 		frame.deposit:ClearAllPoints();
 		frame.deposit:SetPoint("LEFT", frame.status, "RIGHT", 10, 0);
