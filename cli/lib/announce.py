@@ -12,6 +12,9 @@ One JSON spec per announcement in cli/data/announcements/<key>.json:
   opener    optional: the ONE sentence the message text carries (default: the blurb's first sentence)
   shots     [{file, crop: [x0, y0, x1, y1] px of the PNG, caption}] - real client shots (ACF-219 Track B, 4K:
             ZEP_CLIENT_RES=3840x2160), stacked under the text, each with its caption
+  panels    optional, drawn before the shots: rendered DBC panels (lib/spell_card.py), each
+            {family, abilities, also, where} (a hunter pet family: icon, talent tree, ability tooltips,
+            'Also knows' chips) or {spells} (plain spell tooltips). A spec needs shots or panels.
   card      optional {blurb, points}: shorter wording for the CARD (keep the card succinct)
   issue     tracker (ACF-/ACI-), shown top right on the card and after the heading in the text; the post
             rule: announce only what passed its ACF-219 test
@@ -38,9 +41,13 @@ def load(key: str) -> dict:
     if not p.exists():
         raise ValueError(f'no announcement {key!r} ({p}); have: {sorted(x.stem for x in SPEC_DIR.glob("*.json"))}')
     s = json.loads(p.read_text())
-    for f in ('key', 'title', 'blurb', 'points', 'shots'):
+    for f in ('key', 'title', 'blurb', 'points'):
         if f not in s:
             raise ValueError(f'{p}: missing {f!r}')
+    s.setdefault('shots', [])
+    s.setdefault('panels', [])
+    if not s['shots'] and not s['panels']:
+        raise ValueError(f'{p}: needs shots or panels')
     for sh in s['shots']:
         if not Path(sh['file']).exists():
             raise ValueError(f"{key}: shot {sh['file']} not found")
@@ -67,7 +74,8 @@ def text(s: dict) -> str:
 def payload(key: str) -> tuple[dict, Path]:
     s = load(key)
     png = OUT_DIR / f'{key}_card.png'
-    newest = max([Path(__file__).stat().st_mtime, spec_path(key).stat().st_mtime] +
+    newest = max([Path(__file__).stat().st_mtime, spec_path(key).stat().st_mtime,
+                  (Path(__file__).parent / 'spell_card.py').stat().st_mtime] +
                  [Path(sh['file']).stat().st_mtime for sh in s['shots']])
     if not png.exists() or png.stat().st_mtime < newest:
         card(key)
@@ -120,6 +128,15 @@ def card(key: str) -> Path:
         y += 4 * S
     parts = [head.crop((0, 0, W, y + pad))]
 
+    if s['panels']:
+        from lib import spell_card
+        for pn in s['panels']:
+            if pn.get('family'):
+                parts.append(spell_card.family_panel(pn, W))
+            else:
+                parts.append(spell_card.spells_panel(pn.get('spells', []), W))
+    panels_end = len(parts)
+
     for sh in s['shots']:
         img = Image.open(sh['file']).convert('RGB')
         if sh.get('crop'):
@@ -135,7 +152,7 @@ def card(key: str) -> Path:
     for n, p in enumerate(parts):
         out.paste(p, (0, y))
         # a caption sits flush on its shot; gaps only between sections
-        y += p.height + (0 if n > 0 and n % 2 == 1 else gap)
+        y += p.height + (0 if n >= panels_end and (n - panels_end) % 2 == 0 else gap)
     out = out.crop((0, 0, W, y - gap if y > gap else y))
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     f = OUT_DIR / f'{key}_card.png'

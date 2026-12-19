@@ -591,6 +591,19 @@ def _resolve_tokens(text: Optional[str], self_id: int,
                 lo, hi = abs(lo) + pl, abs(hi) + pl
                 out = _fmt_num(lo) if lo == hi else f"{_fmt_num(lo)} to {_fmt_num(hi)}"
                 return out + _scale_suffix(sp, idx)
+            # $o = the periodic total over the whole duration, as the client shows it: per-tick min..max
+            # times duration / amplitude ("4 to 12 damage over 4 sec" for 1-3 a tick, 4 ticks)
+            if ind in ("o", "O") and div is None:
+                eff = sp.get("eff", {}).get(idx)
+                if eff is None:
+                    return m.group(0)
+                lo, hi = _effect_value_range(*eff)
+                pl = _perlevel(sp, idx)
+                amp, dur_ms = sp.get("amp", {}).get(idx), sp.get("duration")
+                ticks = int(dur_ms // amp) if amp and dur_ms and dur_ms > 0 else 1
+                lo, hi = (abs(lo) + pl) * ticks, (abs(hi) + pl) * ticks
+                out = _fmt_num(lo) if lo == hi else f"{_fmt_num(lo)} to {_fmt_num(hi)}"
+                return out + _scale_suffix(sp, idx)
             v = _token_value(sp, ind, idx)
             if v is None:
                 return m.group(0)

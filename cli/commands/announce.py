@@ -24,6 +24,15 @@ def announce():
     Shots: real ACF-219 Track B shots, best at 4K (ZEP_CLIENT_RES=3840x2160 ZEP_CLIENT_MAXFPS=10) so
     the crops stay sharp at card width; crop to the part that shows the feature.
     \b
+    Instead of (or before) shots, a spec can list rendered PANELS drawn from the live DBC (lib/spell_card.py):
+      "panels": [{"family": 52, "abilities": [901001], "also": [17253, 50433],
+                  "where": "Tame: Wary Mastiffs, Stormglen"},
+                 {"spells": [901007]}]
+    family    a hunter pet family: CreatureFamily icon + name, its talent tree (TalentTab icon + name),
+              'abilities' as full game-style spell tooltips (rank 1 + the rank levels), 'also' as icon chips
+    spells    plain spell tooltips, no family header (any custom spell)
+    Numbers come from the spell rows through the talent browser's token resolver, so they match the game.
+    \b
     Flow:
       zep world announce card rare_hunts      builds quest-renders/announcements/<key>_card.png, prints the text
       (Read the PNG; adjust crops/captions; repeat)
