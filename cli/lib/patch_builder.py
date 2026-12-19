@@ -937,6 +937,19 @@ def _preprocess_tooltip_data(zpak: Dict[str, Any]) -> bool:
 # Patch Build (unified for all patches)
 # =============================================================================
 
+def _patch_q_files() -> set:
+    """Archive paths (upper case, '/') PATCH-Q ships: zep-hd-curated curate_manifest.json, when that
+    zpak is enabled. Empty otherwise."""
+    cdir = Path(__file__).resolve().parents[2] / 'zpaks' / 'zep-hd-curated'
+    try:
+        man = load_manifest(cdir / 'zpak.json') or {}
+        if not man.get('enabled', True):
+            return set()
+        return set(json.loads((cdir / 'curate_manifest.json').read_text())['files'])
+    except (OSError, ValueError, KeyError):
+        return set()
+
+
 def _q_shadow_check(letter: str, buildable: List[Tuple[Dict[str, Any], Path]]) -> Optional[Dict[str, set]]:
     """ACI-490: files of a patch lettered after Q that would hide a DIFFERENT PATCH-Q file.
 
@@ -1254,6 +1267,12 @@ def _run_resource_parser(zpak: Dict[str, Any]) -> bool:
     output_dir = zpak_path / 'mpq' / 'parsed-assets'
 
     rp = ResourceParser(mode=mode, assets_source=asset_search_roots())
+    # A patch lettered after Q must not auto-extract a library copy of a file PATCH-Q ships:
+    # it would hide PATCH-Q's (HD) file and stop the build at the Q-SHADOW gate (ACI-499:
+    # Flower_Petal.blp, the particle texture of a retroported Cata staff).
+    letter = str(manifest.get('client_patch', '')).upper().replace('PATCH-', '')
+    if letter > 'Q':
+        rp.client_present |= _patch_q_files()
 
     logger.info(f"Running resource parser for {zpak['name']} (mode={mode})")
 

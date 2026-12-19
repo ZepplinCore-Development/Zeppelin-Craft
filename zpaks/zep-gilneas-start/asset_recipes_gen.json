@@ -1,0 +1,119 @@
+{
+ "ITEM/OBJECTCOMPONENTS/WEAPON/Axe_1H_Worgen_B_01.m2": {
+  "base": {
+   "client": "4.3.4 15595",
+   "kind": "client",
+   "sha256": "60b53062dfae14d8af44eb67a5918ba0c110cab42faa48e3fc092a5e66f8f5e4",
+   "source": "Zeppelin-Tools/whitemane-15595/extracted/ITEM/OBJECTCOMPONENTS/WEAPON/Axe_1H_Worgen_B_01.M2"
+  },
+  "edits": [
+   {
+    "op": "m2.cata_to_wotlk",
+    "tool": "cli/lib/m2_retroport.py"
+   }
+  ],
+  "note": "ACI-499 Cata-only item model (ship_model)",
+  "regenerate": "zep goblin gen --port gilneas item_icons",
+  "result": {
+   "sha256": "1d95bb65caab9a2fce02f97f5243659572908a295a91bd06a30fa03a79d9e3e5"
+  }
+ },
+ "ITEM/OBJECTCOMPONENTS/WEAPON/Axe_1H_Worgen_B_0100.skin": {
+  "base": {
+   "client": "4.3.4 15595",
+   "kind": "client",
+   "sha256": "4860a91e01fbf16747873ded5d9c50e353f480803409b3f1a7a3e8d8892dde22",
+   "source": "Zeppelin-Tools/whitemane-15595/extracted/ITEM/OBJECTCOMPONENTS/WEAPON/Axe_1H_Worgen_B_0100.skin"
+  },
+  "edits": [
+   {
+    "op": "m2.cata_to_wotlk",
+    "tool": "cli/lib/m2_retroport.py"
+   }
+  ],
+  "note": "ACI-499 Cata-only item model (ship_model)",
+  "regenerate": "zep goblin gen --port gilneas item_icons",
+  "result": {
+   "sha256": "cfb8c6a2b1a4adbaa5f0bb28d64595bf28d0c55d0d7056172eabb47816a8b9d6"
+  }
+ },
+ "ITEM/OBJECTCOMPONENTS/WEAPON/Firearm_2H_Rifle_Worgen_B_01.m2": {
+  "base": {
+   "client": "4.3.4 15595",
+   "kind": "client",
+   "sha256": "950da248dc1653f7050a91aa1750c4f2d603e62bc69091923faea80e8613ec05",
+   "source": "Zeppelin-Tools/whitemane-15595/extracted/ITEM/OBJECTCOMPONENTS/WEAPON/Firearm_2H_Rifle_Worgen_B_01.M2"
+  },
+  "edits": [
+   {
+    "op": "m2.cata_to_wotlk",
+    "tool": "MultiConverter2 (wine)"
+   }
+  ],
+  "note": "ACI-499 Cata-only item model (ship_model)",
+  "regenerate": "zep goblin gen --port gilneas item_icons",
+  "result": {
+   "sha256": "10c8c90454de3dd8a77e55327f56bf7908481e89119c5bed72e00dc48b4b08d8"
+  }
+ },
+ "ITEM/OBJECTCOMPONENTS/WEAPON/Firearm_2H_Rifle_Worgen_B_0100.skin": {
+  "base": {
+   "client": "4.3.4 15595",
+   "kind": "client",
+   "sha256": "68454365e7600cc23e0d71df4311a798df1d2cf4eb78682b443cdc10f241c680",
+   "source": "Zeppelin-Tools/whitemane-15595/extracted/ITEM/OBJECTCOMPONENTS/WEAPON/Firearm_2H_Rifle_Worgen_B_0100.skin"
+  },
+  "edits": [
+   {
+    "op": "m2.cata_to_wotlk",
+    "tool": "MultiConverter2 (wine)"
+   }
+  ],
+  "note": "ACI-499 Cata-only item model (ship_model)",
+  "regenerate": "zep goblin gen --port gilneas item_icons",
+  "result": {
+   "sha256": "3be73a5db6acc2a582fe49d1f1ffa9253ef8fea23a7190f6e70aeedd1ad15a9b"
+  }
+ },
+ "ITEM/OBJECTCOMPONENTS/WEAPON/Stave_2H_Worgen_C_01.m2": {
+  "base": {
+   "client": "4.3.4 15595",
+   "kind": "client",
+   "sha256": "ff948f043ea52b71ef24ba99c095d070d1a8769d0897e6a9cacdf5d816af97d5",
+   "source": "Zeppelin-Tools/whitemane-15595/extracted/ITEM/OBJECTCOMPONENTS/WEAPON/Stave_2H_Worgen_C_01.M2"
+  },
+  "edits": [
+   {
+    "op": "m2.cata_to_wotlk",
+    "tool": "MultiConverter2 (wine)"
+   }
+  ],
+  "note": "ACI-499 Cata-only item model (ship_model)",
+  "regenerate": "zep goblin gen --port gilneas item_icons",
+  "result": {
+   "sha256": "bc2f445af0e0e04e4b2967c07f128df77e52e57a238ff1b98710369aa772bbce"
+  }
+ },
+ "ITEM/OBJECTCOMPONENTS/WEAPON/Stave_2H_Worgen_C_0100.skin": {
+  "base": {
+   "client": "4.3.4 15595",
+   "kind": "client",
+   "sha256": "ea7d052ed80e402239dbd9df93ee6d8fc3ac078571dd79b0ef7c44225f55bc1b",
+   "source": "Zeppelin-Tools/whitemane-15595/extracted/ITEM/OBJECTCOMPONENTS/WEAPON/Stave_2H_Worgen_C_0100.skin"
+  },
+  "edits": [
+   {
+    "op": "m2.cata_to_wotlk",
+    "tool": "MultiConverter2 (wine)"
+   }
+  ],
+  "note": "ACI-499 Cata-only item model (ship_model)",
+  "regenerate": "zep goblin gen --port gilneas item_icons",
+  "result": {
+   "sha256": "a3ce2970cc9a7e7ca6ee20665b44c5d561e5c3897f964b3b0cdfc28d11eadb39"
+  }
+ },
+ "_comment": [
+  "Provenance + regeneration recipe for client binaries this zpak ships (gitignored). Written by `zep goblin gen` (ctx.ship_model); do not edit by hand."
+ ]
+}

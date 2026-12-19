@@ -65,6 +65,9 @@ _INV_CLOAK = 16
 _ARMOR_CLASS = 4
 _WEAPON_CLASS = 2
 _MODEL_KEYS = ("left_model", "left_model_texture", "right_model", "right_model_texture")
+# InventoryType values drawn as a held model: 1H 13, shield 14, ranged 15, 2H 17, MH 21,
+# OH 22, held-in-off-hand 23, thrown 25, ranged-right 26.
+_HELD_SLOTS = {13, 14, 15, 17, 21, 22, 23, 25, 26}
 
 
 def _stock_weapon_displays(ctx):
@@ -88,6 +91,20 @@ def _stock_file(ctx, rel):
         files = {l.strip().upper().replace("/", "\\") for l in open(p, errors="ignore")}
         ctx._stock_files = files
     return rel.upper().replace("/", "\\") in files
+
+
+def _model_dir(ctx, m):
+    """(folder, is_stock) for model stem `m`: 'Weapon' / 'Shield' under
+    Item\\ObjectComponents, stock first, then the Whitemane extract (Cata-only).
+    (None, False) when neither carries it."""
+    stem = m.rsplit(".", 1)[0]
+    for sub in ("Weapon", "Shield"):
+        if _stock_file(ctx, "ITEM\\OBJECTCOMPONENTS\\%s\\%s.m2" % (sub, stem)):
+            return sub, True
+    for sub in ("Weapon", "Shield"):
+        if ctx.whitemane_file("Item/ObjectComponents/%s/%s.m2" % (sub, stem)):
+            return sub, False
+    return None, False
 
 
 def _weapon_display(ctx, wr, icon, worn_ids):
@@ -117,6 +134,32 @@ def _weapon_display(ctx, wr, icon, worn_ids):
     if k not in worn_ids:
         worn_ids[k] = (ctx.profile.idi_worn_base + len(worn_ids), row)
     return worn_ids[k][0]
+
+
+def _ported_row(ctx, wr, icon):
+    """ACI-499: full display row for a held item whose Cata model (or texture) is not in
+    the stock client — the model is retroported into the zpak (ctx.ship_model), its
+    texture shipped (ship_asset). None when the Cata row has no model or a file cannot
+    be sourced. Without this the item sat on an icon-only row and the client drew the
+    empty model name as the blue missing-model cube (24593 rewards; goblin 84347/84486
+    Broken Plunger / First Bank Knocker, 84439 Light Throwing Tusk)."""
+    if not wr or not (wr["left_model"] or "").strip():
+        return None
+    for mk, tk in (("left_model", "left_model_texture"), ("right_model", "right_model_texture")):
+        m, t = (wr[mk] or "").strip(), (wr[tk] or "").strip()
+        if not m:
+            continue
+        sub, stock = _model_dir(ctx, m)
+        if sub is None:
+            return None
+        if not stock:
+            st = ctx.ship_model("Item/ObjectComponents/%s/%s.m2" % (sub, m.rsplit(".", 1)[0]))
+            if st not in ("shipped", "present"):
+                return None
+        if t and not ctx.client_has("Item/ObjectComponents/%s/%s.blp" % (sub, t)):
+            if ctx.ship_asset("Item/ObjectComponents/%s/%s.blp" % (sub, t)) == "missing":
+                return None
+    return _worn_row(wr, icon)
 
 
 def _load_full_idi(ctx):
@@ -255,8 +298,11 @@ def emit(ctx):
 
     icon_ids = {}                                    # icon basename -> minted 200100+ id
     worn_ids = {}                                    # appearance tuple -> (201000+ id, row)
+    full_rows = {}                                   # minted icon id -> full row (held item, ACI-499)
+    late = {}                                        # appearance tuple -> row: same icon, other model
+    late_items = []                                  # (newid, appearance tuple), numbered after the loop
     shipped = set()
-    stock = minted = noicon = worn = worn_skip = weapon = 0
+    stock = minted = noicon = worn = worn_skip = weapon = ported = 0
 
     for cata, newid in sorted(remap.items(), key=lambda kv: kv[1]):
         meta = wm.meta(cata)
@@ -326,17 +372,43 @@ def emit(ctx):
                 icon_ids[k] = (ctx.profile.idi_icon_base + len(icon_ids), nm)
             did = icon_ids[k][0]
             minted += 1
+            # A held item (weapon, shield, off-hand) must not sit on an icon-only row: the
+            # client draws the empty model name as the blue missing-model cube (ACI-499).
+            # The minted row itself becomes the full (ported-model) row, so the id the
+            # item already carries never changes.
+            if inv in _HELD_SLOTS and cls in (_WEAPON_CLASS, _ARMOR_CLASS):
+                row = _ported_row(ctx, full_idi.get(did_cata), nm)
+                if row is not None:
+                    have = full_rows.get(did)
+                    ported += 1
+                    if have is not None and have != row:   # same icon, other row: own id, later
+                        key = tuple(str(row[c]) for c in _IDI_COLS if c != "id")
+                        late.setdefault(key, row)
+                        late_items.append((newid, key))
+                        continue
+                    full_rows[did] = row
         ctx.col.put("item_template", newid, {"displayid": did}, tier="overlay")
 
+    # Numbered after every other worn row so no existing display id moves.
+    late_ids = {}
+    for key, row in late.items():
+        if key not in worn_ids:
+            worn_ids[key] = (ctx.profile.idi_worn_base + len(worn_ids), row)
+        late_ids[key] = worn_ids[key][0]
+    for newid, key in late_items:
+        ctx.col.put("item_template", newid, {"displayid": late_ids[key]}, tier="overlay")
+
     for did, nm in sorted(icon_ids.values()):
-        ctx.col.put("itemdisplayinfo", did, {"id": did, "icon_1": nm, "icon_2": ""},
-                    tier="base", owner="item_icons")
+        row = dict({"id": did}, **full_rows[did]) if did in full_rows else \
+            {"id": did, "icon_1": nm, "icon_2": ""}
+        ctx.col.put("itemdisplayinfo", did, row, tier="base", owner="item_icons")
     for wid, row in sorted(worn_ids.values()):
         ctx.col.put("itemdisplayinfo", wid, dict({"id": wid}, **row),
                     tier="base", owner="item_icons")
 
     fitted = _fit_texture_components(ctx)
     return ("displayid: worn=%d (rows=%d, blps=%d) stock=%d icon=%d (rows=%d) "
-            "no-icon=%d worn-fallback=%d components-fitted=%d weapon-model=%d" % (
+            "no-icon=%d worn-fallback=%d components-fitted=%d weapon-model=%d "
+            "ported-model-rows=%d" % (
                 worn, len(worn_ids), len(shipped), stock, minted, len(icon_ids),
-                noicon, worn_skip, fitted, weapon))
+                noicon, worn_skip, fitted, weapon, ported))

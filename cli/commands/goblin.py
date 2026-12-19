@@ -628,6 +628,41 @@ def _zpak_write(rel_name, body, profile=None):
     return path
 
 
+_STOCK_FILES = None
+
+
+def _stock_client_file(rel):
+    """True when the stock 3.3.5a client carries `rel` (resource_parser listfile)."""
+    global _STOCK_FILES
+    if _STOCK_FILES is None:
+        p = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                         "lib", "resource_parser", "data", "wotlk_335a_merged.txt")
+        _STOCK_FILES = {l.strip().upper().replace("/", "\\") for l in open(p, errors="ignore")}
+    return rel.upper().replace("/", "\\") in _STOCK_FILES
+
+
+_PATCH_Q_FILES = None
+
+
+def _client_has_file(rel):
+    """True when the client already resolves `rel` without this zpak: stock 3.3.5a, or
+    PATCH-Q's curated HD set (zep-hd-curated curate_manifest.json). A zone zpak copy of a
+    PATCH-Q path stops the PATCH-Z build at the Q-SHADOW gate (ACI-490), and PATCH-Q's HD
+    item textures are same-layout upscales of the Cata originals (ACI-499 weapons)."""
+    global _PATCH_Q_FILES
+    if _stock_client_file(rel):
+        return True
+    if _PATCH_Q_FILES is None:
+        import json
+        p = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
+                         "zpaks", "zep-hd-curated", "curate_manifest.json")
+        try:
+            _PATCH_Q_FILES = set(json.load(open(p))["files"])
+        except (OSError, ValueError, KeyError):
+            _PATCH_Q_FILES = set()
+    return rel.upper().replace("\\", "/") in _PATCH_Q_FILES
+
+
 class _GenCtx:
     def __init__(self, sfx, col=None, profile=None):
         import mysql.connector
@@ -823,6 +858,90 @@ class _GenCtx:
         shutil.copy2(src, dest)
         self._zpak_assets.add(key)
         return "shipped"
+
+    def whitemane_file(self, rel):
+        """Absolute path of a Whitemane client file (case-insensitive), or None."""
+        if self._wm_index is None:
+            idx = {}
+            for dp, _dn, fns in os.walk(WHITEMANE_OUT):
+                for fn in fns:
+                    p = os.path.join(dp, fn)
+                    idx[os.path.relpath(p, WHITEMANE_OUT).replace("\\", "/").lower()] = p
+            self._wm_index = idx
+        return self._wm_index.get(rel.replace("\\", "/").strip("/").lower())
+
+    def ship_model(self, rel, note=""):
+        """Retroport one Whitemane M2 (+ its 00.skin) into this zpak's source-assets and
+        record it in the zpak's asset_recipes_gen.json (ACI-499: Cata-only weapon models drew
+        as the blue missing-model cube). `rel` = client path of the .m2 (any case,
+        .mdx accepted). Conversion = cli/lib/cata_m2_port (m2_retroport, else
+        MultiConverter for particle-bearing models). Non-stock hardcoded textures
+        (particle / reflection BLPs) ship alongside via ship_asset.
+        Returns 'shipped' | 'present' | 'missing' | 'failed: <why>'."""
+        import json
+        import hashlib
+        import sys
+        cli_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        if cli_dir not in sys.path:
+            sys.path.insert(0, cli_dir)
+        from lib import cata_m2_port
+        rel = rel.replace("\\", "/").strip("/")
+        if rel.lower().endswith(".mdx"):
+            rel = rel[:-4] + ".m2"
+        src = self.whitemane_file(rel)
+        skin_src = self.whitemane_file(rel[:-3] + "00.skin")
+        if not src or not skin_src:
+            return "missing"
+        srel = os.path.relpath(src, WHITEMANE_OUT).replace("\\", "/")
+        stem = os.path.basename(srel)[:-3]
+        out_m2 = srel[:-3] + ".m2"
+        out_skin = srel[:-3] + "00.skin"
+        raw, raw_skin = open(src, "rb").read(), open(skin_src, "rb").read()
+        # generated twin of the hand-kept asset_recipes.json (F-203 shape), never hand-edited
+        rec_path = os.path.join(self.zpak_dir, "asset_recipes_gen.json")
+        recipes = json.load(open(rec_path)) if os.path.exists(rec_path) else {
+            "_comment": ["Provenance + regeneration recipe for client binaries this zpak ships "
+                         "(gitignored). Written by `zep goblin gen` (ctx.ship_model); "
+                         "do not edit by hand."]}
+        prev = recipes.get(out_m2, {})
+        root = os.path.join(self.zpak_dir, "mpq", "source-assets")
+        dm2, dskin = os.path.join(root, out_m2), os.path.join(root, out_skin)
+        h = lambda b: hashlib.sha256(b).hexdigest()
+        if (prev.get("base", {}).get("sha256") == h(raw) and os.path.exists(dm2)
+                and os.path.exists(dskin)
+                and h(open(dm2, "rb").read()) == prev.get("result", {}).get("sha256")):
+            status, m2b = "present", open(dm2, "rb").read()
+        else:
+            try:
+                m2b, skinb, tool = cata_m2_port.convert(raw, raw_skin, stem)
+            except Exception as e:
+                return "failed: %s" % e
+            os.makedirs(os.path.dirname(dm2), exist_ok=True)
+            open(dm2, "wb").write(m2b)
+            open(dskin, "wb").write(skinb)
+            for p, b, s in ((out_m2, m2b, raw), (out_skin, skinb, raw_skin)):
+                recipes[p] = {
+                    "note": note or "ACI-499 Cata-only item model (ship_model)",
+                    "base": {"kind": "client", "client": "4.3.4 15595",
+                             "source": os.path.relpath(src if p == out_m2 else skin_src,
+                                                       os.path.dirname(TOOLS)),
+                             "sha256": h(s)},
+                    "edits": [{"op": "m2.cata_to_wotlk", "tool": tool}],
+                    "regenerate": "zep goblin gen --port %s item_icons" % self.profile.key,
+                    "result": {"sha256": h(b)}}
+            with open(rec_path, "w") as f:
+                json.dump(recipes, f, indent=1, sort_keys=True)
+                f.write("\n")
+            status = "shipped"
+        for t in cata_m2_port.hardcoded_textures(m2b):
+            if not _client_has_file(t):
+                self.ship_asset(t)
+        return status
+
+    @staticmethod
+    def client_has(rel):
+        """Stock 3.3.5a or PATCH-Q ships `rel` (see _client_has_file): never ship a copy."""
+        return _client_has_file(rel)
 
     def wago(self, name):
         """Rows (list[dict]) from a wago Cata Classic 4.4.x CSV extract, e.g. 'itemsparse_442'.

@@ -5782,8 +5782,30 @@ INSERT INTO itemdisplayinfo SET
 DELETE FROM itemdisplayinfo WHERE id = 200105;
 INSERT INTO itemdisplayinfo SET
   `id` = 200105,
+  `left_model` = 'mace_1h_goblin_b_01.mdx',
+  `right_model` = '',
+  `left_model_texture` = 'mace_1h_goblin_b_01',
+  `right_model_texture` = '',
   `icon_1` = 'inv_mace_121',
-  `icon_2` = '';
+  `icon_2` = '',
+  `geoset_group_1` = 0,
+  `geoset_group_2` = 0,
+  `geoset_group_3` = 0,
+  `flags` = 0,
+  `spell_visual_id` = 0,
+  `group_sound_index` = 16,
+  `helmet_geoset_male` = 0,
+  `helmet_geoset_female` = 0,
+  `upper_arm_texture` = '',
+  `lower_arm_texture` = '',
+  `hands_texture` = '',
+  `upper_torso_texture` = '',
+  `lower_torso_texture` = '',
+  `upper_leg_texture` = '',
+  `lower_leg_texture` = '',
+  `foot_texture` = '',
+  `item_visual` = 0,
+  `particle_colour_id` = 0;
 
 DELETE FROM itemdisplayinfo WHERE id = 200106;
 INSERT INTO itemdisplayinfo SET
@@ -5800,8 +5822,30 @@ INSERT INTO itemdisplayinfo SET
 DELETE FROM itemdisplayinfo WHERE id = 200108;
 INSERT INTO itemdisplayinfo SET
   `id` = 200108,
+  `left_model` = 'Thrown_1H_Dagger_A_01.mdx',
+  `right_model` = 'Thrown_1H_Dagger_A_01.mdx',
+  `left_model_texture` = 'Thrown_1H_Dagger_A_01Rusty',
+  `right_model_texture` = 'Thrown_1H_Dagger_A_01Rusty',
   `icon_1` = 'achievement_reputation_tuskarr',
-  `icon_2` = '';
+  `icon_2` = '',
+  `geoset_group_1` = 0,
+  `geoset_group_2` = 0,
+  `geoset_group_3` = 0,
+  `flags` = 0,
+  `spell_visual_id` = 2026,
+  `group_sound_index` = 8,
+  `helmet_geoset_male` = 0,
+  `helmet_geoset_female` = 0,
+  `upper_arm_texture` = '',
+  `lower_arm_texture` = '',
+  `hands_texture` = '',
+  `upper_torso_texture` = '',
+  `lower_torso_texture` = '',
+  `upper_leg_texture` = '',
+  `lower_leg_texture` = '',
+  `foot_texture` = '',
+  `item_visual` = 0,
+  `particle_colour_id` = 0;
 
 DELETE FROM itemdisplayinfo WHERE id = 200109;
 INSERT INTO itemdisplayinfo SET
@@ -8606,6 +8650,34 @@ INSERT INTO itemdisplayinfo SET
   `flags` = 0,
   `spell_visual_id` = 0,
   `group_sound_index` = 7,
+  `helmet_geoset_male` = 0,
+  `helmet_geoset_female` = 0,
+  `upper_arm_texture` = '',
+  `lower_arm_texture` = '',
+  `hands_texture` = '',
+  `upper_torso_texture` = '',
+  `lower_torso_texture` = '',
+  `upper_leg_texture` = '',
+  `lower_leg_texture` = '',
+  `foot_texture` = '',
+  `item_visual` = 0,
+  `particle_colour_id` = 0;
+
+DELETE FROM itemdisplayinfo WHERE id = 201098;
+INSERT INTO itemdisplayinfo SET
+  `id` = 201098,
+  `left_model` = 'mace_1h_goblin_b_01.mdx',
+  `right_model` = '',
+  `left_model_texture` = 'mace_1h_goblin_b_01',
+  `right_model_texture` = '',
+  `icon_1` = 'inv_mace_121',
+  `icon_2` = '',
+  `geoset_group_1` = 0,
+  `geoset_group_2` = 0,
+  `geoset_group_3` = 0,
+  `flags` = 0,
+  `spell_visual_id` = 0,
+  `group_sound_index` = 8,
   `helmet_geoset_male` = 0,
   `helmet_geoset_female` = 0,
   `upper_arm_texture` = '',

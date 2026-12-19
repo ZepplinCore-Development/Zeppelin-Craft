@@ -39,6 +39,9 @@ class ResourceParser:
             self.asset_roots = [Path(assets_source)] if assets_source else []
         if self.asset_roots:
             self.paths['assets_source'] = self.asset_roots[0]
+        # Paths an earlier patch already gives the client (PATCH-Q for later letters, set by
+        # patch_builder): treated like stock, never extracted from the library (ACI-499).
+        self.client_present = set()
 
         self.options = options or {
             'verbose': True,
@@ -1351,8 +1354,8 @@ class ResourceParser:
         for asset in self.all_dependencies:
             normalized = asset.upper().replace('\\', '/')
 
-            # Check exact match
-            is_stock = normalized in self.stock_assets
+            # Check exact match (stock, or shipped by an earlier patch: client_present)
+            is_stock = normalized in self.stock_assets or normalized in self.client_present
 
             # Check MDX -> M2 conversion
             if not is_stock and normalized.endswith('.MDX'):

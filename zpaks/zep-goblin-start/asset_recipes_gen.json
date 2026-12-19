@@ -1,0 +1,43 @@
+{
+ "ITEM/OBJECTCOMPONENTS/WEAPON/Mace_1H_Goblin_B_01.m2": {
+  "base": {
+   "client": "4.3.4 15595",
+   "kind": "client",
+   "sha256": "3bd901289f7d670ead959c8022aa4f746e44024ad23ef10f474f39c950df8592",
+   "source": "Zeppelin-Tools/whitemane-15595/extracted/ITEM/OBJECTCOMPONENTS/WEAPON/Mace_1H_Goblin_B_01.M2"
+  },
+  "edits": [
+   {
+    "op": "m2.cata_to_wotlk",
+    "tool": "cli/lib/m2_retroport.py"
+   }
+  ],
+  "note": "ACI-499 Cata-only item model (ship_model)",
+  "regenerate": "zep goblin gen --port goblin item_icons",
+  "result": {
+   "sha256": "0c75a9bb4eb302397856891ff96ac937269736f107d36303cba3396e72de3f28"
+  }
+ },
+ "ITEM/OBJECTCOMPONENTS/WEAPON/Mace_1H_Goblin_B_0100.skin": {
+  "base": {
+   "client": "4.3.4 15595",
+   "kind": "client",
+   "sha256": "288f828ff008724b0a8a258255fb42f1ce4c0296942dd2610ccf5035d3798495",
+   "source": "Zeppelin-Tools/whitemane-15595/extracted/ITEM/OBJECTCOMPONENTS/WEAPON/Mace_1H_Goblin_B_0100.skin"
+  },
+  "edits": [
+   {
+    "op": "m2.cata_to_wotlk",
+    "tool": "cli/lib/m2_retroport.py"
+   }
+  ],
+  "note": "ACI-499 Cata-only item model (ship_model)",
+  "regenerate": "zep goblin gen --port goblin item_icons",
+  "result": {
+   "sha256": "6844e08ea1bb76dd84f21f89fd1358f90b35572b67c1320f0c637e2114b3c8a8"
+  }
+ },
+ "_comment": [
+  "Provenance + regeneration recipe for client binaries this zpak ships (gitignored). Written by `zep goblin gen` (ctx.ship_model); do not edit by hand."
+ ]
+}

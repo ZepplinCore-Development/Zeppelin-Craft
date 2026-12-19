@@ -23417,7 +23417,7 @@ INSERT INTO item_template SET
   `subclass` = 4,
   `SoundOverrideSubclass` = -1,
   `name` = 'First Bank Knocker',
-  `displayid` = 200105,
+  `displayid` = 201098,
   `Quality` = 1,
   `Flags` = 0,
   `BuyCount` = 1,
