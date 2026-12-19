@@ -1,0 +1,547 @@
+-- ACI-546 / ACI-499: 26706 Endgame - "Jump on a Hippogryph when Tobias signals you and destroy the Horde Gunship."
+--
+-- Donor state: Neltharion shortcut the whole encounter. Hippogryph 43747's spellclick (56685) ran actionlist
+-- 4374700 = Fade to Black + KILL_CREDIT 43729 after 1.5 s, so the quest finished on the click (user report
+-- 2026-12-19). Retail (TDB 4.3.4 spellclick 81877 "Summon Hippogryph" -> vehicle 43751) flew the player to a
+-- Horde gunship, Lorna's boarding party fought the crew and Korm Bonegrind "The Machinist", the furnace was
+-- rigged and the ship blew up. No donor carries the flight path, the gunship (retail transport) or the crew
+-- scripts, so this file rebuilds the encounter on our data:
+--
+--  1. Click Hippogryph 43747 (spellclick 56685, conditions 18 = 26706 taken, both AUTO): SPELLHIT 56685 summons
+--     the ride 43751 at the clicked bird with flags 3 (PersonalSpawn 1 + PreferUnit 2: the clicker is the
+--     summoner and the only viewer; flags 1 alone made the clicked bird the summoner and hid the ride from
+--     everyone). The clicked bird leaves (FORCE_DESPAWN, back after 30 s). 43751 JUST_SUMMONED: its summoner
+--     casts Ride Vehicle Hardcoded (46598) on it - vehicle 641 seat 0 (CAN_CONTROL, the 24920 bat's rail).
+--  2. PASSENGER_BOARDED (WHILE_CHARMED 0x200: the CAN_CONTROL seat charms the bird, ACI-545) -> actionlist
+--     4375100: summon Lorna Crowley (deck) 900969 on the deck, whose JUST_SUMMONED raises the Horde Gunship
+--     900982 (type 33 WMO GO, ND_HordeGunship.wmo display 8253, server collision in GameObjectModels.dtree)
+--     over the bay; store the rider; Flight 280% (50345); fly path 437510 from the dock up to the deck. The
+--     drop is TIMED (a ridden CAN_CONTROL vehicle runs PossessedAI, WAYPOINT_* events are unreliable:
+--     reference_charmed_vehicle_waypoint_events_possessedai): EXIT_VEHICLE, then 0.5 s later TELEPORT the
+--     rider onto the deck (in the same tick the exit spline overrides the teleport).
+--  3. Landing: hand the rider to Lorna (SEND_TARGET_TO_TARGET list 1, she outlives the ride), her landing
+--     line, then Korm Bonegrind 43567 and three Gunship Grunts 42141. Summons in a timed actionlist cannot
+--     use PreferUnit (`unit` is null there), so they are PersonalSpawn with the ride as summoner and inherit
+--     its viewer (core ACI-312): only the rider sees Lorna and the crew. The GO deck has no navmesh (the
+--     map-0 mesh is the sea below), so the crew is rooted (template Rooted 1 + SET_ROOT on summon/aggro/
+--     home: Rooted is lost on evade, ACI-558) and the player walks to them. Lorna is passive and IMMUNE_TO_NPC.
+--  4. Korm JUST_DIED -> SET_DATA 1 1 on the closest deck Lorna -> her list 90096900: "charges set" line,
+--     furnace explosions (46419 / 46225 cosmetic), Fade to Black (89147) on the rider, KILL_CREDIT 43729,
+--     teleport the rider back to the Keel Harbor dock beside Lorna 43727, despawn the gunship and the crew.
+--
+-- Deck coordinates: gunship origin (-1110, 2170, 60), orientation 0, so a ship-local point (lx, ly, lz) is
+-- world (-1110 + lx, 2170 + ly, 60 + lz). Local deck points are the ICC Orgrim's Hammer ones (same WMO
+-- geometry, boss_icecrown_gunship_battle.cpp: teleport exit (7.46, 0.16, 35.73), battle mage (13.59, 0.39,
+-- 34.99), Saurfang path (30.44, 0.15, 36.11) / (21.36, -3.06, 35.43) / (18.17, -17.36, 35.67)).
+--
+-- Limits: the gunship is a shared world object while it exists (AC has no personal GOs), so two players
+-- doing the quest at the same moment see two ships at one spot; each Lorna owns and removes her own ship.
+-- New templates (43751, 43567, 42141, 900969) and GO 900982 load at worldserver boot only.
+
+-- ============================================================
+-- Gunship (hand GO 900982; ACF-242 hand GO block 900980+)
+-- ============================================================
+DELETE FROM gameobject_template WHERE entry = 900982;
+INSERT INTO gameobject_template SET
+  `entry` = 900982,
+  `type` = 33,                -- DESTRUCTIBLE_BUILDING: the 3.3.5a client draws a WMO display only on types 11/14/15/33
+                              -- (reference_wmo_gameobject_type); 33 is also infinitely visible (IsInfiniteGameObject)
+  `displayId` = 8253,         -- World\wmo\Northrend\Buildings\WinterOrc\ND_HordeGunship.wmo (stock, in GameObjectModels.dtree)
+  `name` = 'Horde Gunship',
+  `IconName` = '',
+  `castBarCaption` = '',
+  `unk1` = '',
+  `size` = 1,
+  `Data0` = 1000000,          -- intactNumHits: nothing does WMO damage here
+  `AIName` = '',
+  `ScriptName` = '';
+
+DELETE FROM gameobject_template_addon WHERE entry = 900982;
+INSERT INTO gameobject_template_addon SET
+  `entry` = 900982,
+  `faction` = 0,
+  `flags` = 16;               -- GO_FLAG_NOT_SELECTABLE
+
+-- ============================================================
+-- Hippogryph ride 43751 (donor template: vehicle 641, as Captured Riding Bat 38540)
+-- ============================================================
+DELETE FROM creature_template WHERE entry = 43751;
+INSERT INTO creature_template SET
+  `entry` = 43751,
+  `name` = 'Hippogryph',
+  `subname` = NULL,
+  `IconName` = '',
+  `minlevel` = 12,
+  `maxlevel` = 12,
+  `exp` = 0,
+  `faction` = 35,
+  `npcflag` = 0,
+  `speed_walk` = 1,
+  `speed_run` = 1.14286,
+  `speed_swim` = 1,
+  `speed_flight` = 1.14286,
+  `detection_range` = 18,
+  `rank` = 0,
+  `DamageModifier` = 1,
+  `BaseAttackTime` = 2000,
+  `RangeAttackTime` = 2000,
+  `BaseVariance` = 1,
+  `RangeVariance` = 1,
+  `unit_class` = 1,
+  `unit_flags` = 33554432,    -- NOT_SELECTABLE (as the bat)
+  `unit_flags2` = 2048,
+  `type` = 1,
+  `type_flags` = 0,
+  `VehicleId` = 641,
+  `AIName` = 'SmartAI',
+  `MovementType` = 0,
+  `HoverHeight` = 1,
+  `HealthModifier` = 1,
+  `ManaModifier` = 1,
+  `ArmorModifier` = 1,
+  `ExperienceModifier` = 1,
+  `RegenHealth` = 1,
+  `ScriptName` = '';
+
+DELETE FROM creature_template_model WHERE CreatureID = 43751;
+INSERT INTO creature_template_model (CreatureID, Idx, CreatureDisplayID, DisplayScale, Probability, VerifiedBuild) VALUES
+  (43751, 0, 22473, 0.8, 1, 0);       -- the same bird as the clickable 43747
+
+DELETE FROM creature_template_movement WHERE CreatureId = 43751;
+INSERT INTO creature_template_movement (CreatureId, Ground, Swim, Flight, Rooted, Chase, Random, InteractionPauseTimer) VALUES
+  (43751, 0, 0, 1, 0, 0, 0, 0);       -- CanFly: the waypoint splines fly (as 38540)
+
+-- Dock -> under the gas bag -> over the port rail -> the deck (ship-local (7.46, 0.16, 35.73) = landing).
+DELETE FROM waypoint_data WHERE id = 437510;
+INSERT INTO waypoint_data (`id`, `point`, `position_x`, `position_y`, `position_z`, `orientation`, `velocity`, `delay`, `smoothTransition`, `move_type`, `action`, `action_chance`, `wpguid`) VALUES
+(437510, 1, -1275.0, 2126.0, 22.0, NULL, 0, 0, 1, 1, 0, 100, 0),
+(437510, 2, -1240.0, 2114.0, 50.0, NULL, 0, 0, 1, 1, 0, 100, 0),
+(437510, 3, -1195.0, 2102.0, 80.0, NULL, 0, 0, 1, 1, 0, 100, 0),
+(437510, 4, -1150.0, 2112.0, 100.0, NULL, 0, 0, 1, 1, 0, 100, 0),
+(437510, 5, -1120.0, 2142.0, 101.0, NULL, 0, 0, 1, 1, 0, 100, 0),
+(437510, 6, -1103.0, 2166.0, 97.5, NULL, 0, 0, 1, 1, 0, 100, 0);
+
+DELETE FROM smart_scripts WHERE entryorguid = 43751 AND source_type = 0;
+INSERT INTO smart_scripts SET
+  entryorguid = 43751, source_type = 0, id = 0, link = 0,
+  event_type = 54,
+  action_type = 86, action_param1 = 46598, action_param2 = 2, action_param3 = 23,
+  target_type = 1,
+  comment = 'Hippogryph (ride) - On just summoned - Summoner casts Ride Vehicle Hardcoded on me';
+INSERT INTO smart_scripts SET
+  entryorguid = 43751, source_type = 0, id = 1, link = 0,
+  event_type = 27, event_flags = 512,
+  action_type = 80, action_param1 = 4375100, action_param2 = 2, action_param3 = 1,
+  target_type = 1,
+  comment = 'Hippogryph (ride) - On passenger boarded (while charmed) - Run actionlist (gunship, flight, timed drop on the deck)';
+INSERT INTO smart_scripts SET
+  entryorguid = 43751, source_type = 0, id = 2, link = 0,
+  event_type = 28, event_flags = 512,
+  action_type = 41, action_param1 = 5000,
+  target_type = 1,
+  comment = 'Hippogryph (ride) - On passenger removed - Despawn after 5 s (the actionlist still has to put the rider on the deck and summon the crew 1.5 s after the exit; a 1 s despawn killed it)';
+
+-- Actionlist (invoker passed by PASSENGER_BOARDED, but inside a timed list `unit` is null: PreferUnit summons
+-- here would be skipped, so summons use flags 1 PersonalSpawn with the ride as summoner (viewer inherited
+-- from the ride, ACI-312) and the rider travels to Lorna as stored target list 1). Drop time measured in
+-- Track A (ACI-546).
+DELETE FROM smart_scripts WHERE entryorguid = 4375100 AND source_type = 9;
+INSERT INTO smart_scripts SET
+  entryorguid = 4375100, source_type = 9, id = 0, link = 0,
+  event_type = 0, event_flags = 512,
+  action_type = 12, action_param1 = 900969, action_param2 = 3, action_param3 = 300000, action_param6 = 1,
+  target_type = 8, target_x = -1104.5, target_y = 2167.0, target_z = 95.9, target_o = 0,
+  comment = 'Hippogryph (ride) - Actionlist - Summon Lorna Crowley (deck) on the deck now; she raises the gunship (personal: viewer = the rider, ACI-312)';
+INSERT INTO smart_scripts SET
+  entryorguid = 4375100, source_type = 9, id = 1, link = 0,
+  event_type = 0, event_flags = 512,
+  action_type = 64, action_param1 = 1,
+  target_type = 23,
+  comment = 'Hippogryph (ride) - Actionlist - Store the rider (summoner) as target list 1';
+INSERT INTO smart_scripts SET
+  entryorguid = 4375100, source_type = 9, id = 2, link = 0,
+  event_type = 0, event_flags = 512,
+  action_type = 100, action_param1 = 1,
+  target_type = 19, target_param1 = 900969, target_param2 = 300,
+  comment = 'Hippogryph (ride) - Actionlist - Hand the rider (list 1) to Lorna (deck) at take-off: she outlives the ride and gives the credit (sent at landing it was empty in the real client: the rider was mid-teleport)';
+INSERT INTO smart_scripts SET
+  entryorguid = 4375100, source_type = 9, id = 3, link = 0,
+  event_type = 0, event_flags = 512,
+  action_type = 75, action_param1 = 50345,
+  target_type = 1,
+  comment = 'Hippogryph (ride) - Actionlist - Add aura Flight 280%';
+INSERT INTO smart_scripts SET
+  entryorguid = 4375100, source_type = 9, id = 4, link = 0,
+  event_type = 0, event_flags = 512, event_param1 = 1000, event_param2 = 1000,
+  action_type = 232, action_param1 = 437510,
+  target_type = 1,
+  comment = 'Hippogryph (ride) - Actionlist - After 1 s fly path 437510 to the gunship deck';
+INSERT INTO smart_scripts SET
+  entryorguid = 4375100, source_type = 9, id = 5, link = 0,
+  event_type = 0, event_flags = 512, event_param1 = 8000, event_param2 = 8000,
+  action_type = 203,
+  target_type = 29,
+  comment = 'Hippogryph (ride) - Actionlist - 8 s into the path (240 yd at ~29 yd/s: the last point, over the deck) - Rider exits vehicle';
+INSERT INTO smart_scripts SET
+  entryorguid = 4375100, source_type = 9, id = 6, link = 0,
+  event_type = 0, event_flags = 512, event_param1 = 500, event_param2 = 500,
+  action_type = 62, action_param1 = 0,
+  target_type = 7, target_x = -1102.54, target_y = 2170.16, target_z = 95.9, target_o = 0,
+  comment = 'Hippogryph (ride) - Actionlist - 0.5 s later teleport the rider onto the deck (ship-local 7.46, 0.16, 35.73); in the same tick the exit spline overrode it';
+INSERT INTO smart_scripts SET
+  entryorguid = 4375100, source_type = 9, id = 7, link = 0,
+  event_type = 0, event_flags = 512, event_param1 = 1000, event_param2 = 1000,
+  action_type = 45, action_param1 = 2, action_param2 = 1,
+  target_type = 19, target_param1 = 900969, target_param2 = 30,
+  comment = 'Hippogryph (ride) - Actionlist - Set data 2 1 on Lorna (deck) - landing line';
+INSERT INTO smart_scripts SET
+  entryorguid = 4375100, source_type = 9, id = 8, link = 0,
+  event_type = 0, event_flags = 512,
+  action_type = 12, action_param1 = 43567, action_param2 = 3, action_param3 = 300000, action_param6 = 1,
+  target_type = 8, target_x = -1079.56, target_y = 2170.15, target_z = 96.2, target_o = 3.1416,
+  comment = 'Hippogryph (ride) - Actionlist - Summon Korm Bonegrind at the bow (ship-local 30.44, 0.15, 36.11)';
+INSERT INTO smart_scripts SET
+  entryorguid = 4375100, source_type = 9, id = 9, link = 0,
+  event_type = 0, event_flags = 512,
+  action_type = 12, action_param1 = 42141, action_param2 = 3, action_param3 = 300000, action_param6 = 1,
+  target_type = 8, target_x = -1096.42, target_y = 2170.39, target_z = 95.1, target_o = 3.1416,
+  comment = 'Hippogryph (ride) - Actionlist - Summon Gunship Grunt (ship-local 13.58, 0.39, 34.99)';
+INSERT INTO smart_scripts SET
+  entryorguid = 4375100, source_type = 9, id = 10, link = 0,
+  event_type = 0, event_flags = 512,
+  action_type = 12, action_param1 = 42141, action_param2 = 3, action_param3 = 300000, action_param6 = 1,
+  target_type = 8, target_x = -1088.64, target_y = 2166.94, target_z = 95.5, target_o = 3.1416,
+  comment = 'Hippogryph (ride) - Actionlist - Summon Gunship Grunt (ship-local 21.36, -3.06, 35.43)';
+INSERT INTO smart_scripts SET
+  entryorguid = 4375100, source_type = 9, id = 11, link = 0,
+  event_type = 0, event_flags = 512,
+  action_type = 12, action_param1 = 42141, action_param2 = 3, action_param3 = 300000, action_param6 = 1,
+  target_type = 8, target_x = -1091.83, target_y = 2152.64, target_z = 95.8, target_o = 1.5708,
+  comment = 'Hippogryph (ride) - Actionlist - Summon Gunship Grunt (ship-local 18.17, -17.36, 35.67)';
+INSERT INTO smart_scripts SET
+  entryorguid = 4375100, source_type = 9, id = 12, link = 0,
+  event_type = 0, event_flags = 512,
+  action_type = 41, action_param1 = 500,
+  target_type = 1,
+  comment = 'Hippogryph (ride) - Actionlist - Despawn the ride';
+
+-- ============================================================
+-- Clickable Hippogryph 43747: the click now summons the ride (replaces donor actionlist 4374700;
+-- generator: smartai_exclude rows [0, 43747, 0])
+-- ============================================================
+DELETE FROM smart_scripts WHERE entryorguid = 43747 AND source_type = 0;
+INSERT INTO smart_scripts SET
+  entryorguid = 43747, source_type = 0, id = 0, link = 1,
+  event_type = 8, event_param1 = 56685,
+  action_type = 12, action_param1 = 43751, action_param2 = 3, action_param3 = 120000, action_param6 = 3,
+  target_type = 1,
+  comment = 'Hippogryph - On spellclick (56685) - Summon ride Hippogryph 43751 here (personal, clicker = summoner)';
+INSERT INTO smart_scripts SET
+  entryorguid = 43747, source_type = 0, id = 1, link = 0,
+  event_type = 61,
+  action_type = 41, action_param1 = 0, action_param2 = 30,
+  target_type = 1,
+  comment = 'Hippogryph - Linked - Leave (the ride takes off in its place), back in 30 s';
+
+-- ============================================================
+-- Deck actors
+-- ============================================================
+-- Lorna Crowley (deck) 900969 (ACF-242 hand creature block). Passive, rooted, immune to the crew.
+DELETE FROM creature_template WHERE entry = 900969;
+INSERT INTO creature_template SET
+  `entry` = 900969,
+  `name` = 'Lorna Crowley',
+  `subname` = NULL,
+  `IconName` = '',
+  `minlevel` = 12,
+  `maxlevel` = 12,
+  `exp` = 0,
+  `faction` = 2163,
+  `npcflag` = 0,
+  `speed_walk` = 1,
+  `speed_run` = 1.14286,
+  `speed_swim` = 1,
+  `speed_flight` = 1.14286,
+  `detection_range` = 18,
+  `rank` = 0,
+  `DamageModifier` = 1,
+  `BaseAttackTime` = 2000,
+  `RangeAttackTime` = 2000,
+  `BaseVariance` = 1,
+  `RangeVariance` = 1,
+  `unit_class` = 1,
+  `unit_flags` = 768,         -- IMMUNE_TO_PC | IMMUNE_TO_NPC: she rigs the furnace, the crew ignores her
+  `unit_flags2` = 2048,
+  `type` = 7,
+  `type_flags` = 0,
+  `AIName` = 'SmartAI',
+  `MovementType` = 0,
+  `HoverHeight` = 1,
+  `HealthModifier` = 5,
+  `ManaModifier` = 1,
+  `ArmorModifier` = 1,
+  `ExperienceModifier` = 1,
+  `RegenHealth` = 1,
+  `ScriptName` = '';
+
+DELETE FROM creature_template_model WHERE CreatureID = 900969;
+INSERT INTO creature_template_model (CreatureID, Idx, CreatureDisplayID, DisplayScale, Probability, VerifiedBuild) VALUES
+  (900969, 0, 33474, 1, 1, 0);        -- Lorna Crowley 43727's display
+
+DELETE FROM creature_equip_template WHERE CreatureID = 900969;
+INSERT INTO creature_equip_template (CreatureID, ID, ItemID1, ItemID2, ItemID3, VerifiedBuild) VALUES
+  (900969, 1, 2184, 0, 15460, 0);     -- as 43727
+
+-- Korm Bonegrind 43567 "The Machinist" (donor template; display 33417 is not in our client -> stock
+-- Sky-Reaver Korm Blackscar 27336, the Orgrim's Hammer orc). ACF-080: rank 1 -> 0, named_solo_fight.
+DELETE FROM creature_template WHERE entry = 43567;
+INSERT INTO creature_template SET
+  `entry` = 43567,
+  `name` = 'Korm Bonegrind',
+  `subname` = 'The Machinist',
+  `IconName` = '',
+  `minlevel` = 12,
+  `maxlevel` = 12,
+  `exp` = 0,
+  `faction` = 125,
+  `npcflag` = 0,
+  `speed_walk` = 1,
+  `speed_run` = 0.992063,
+  `speed_swim` = 1,
+  `speed_flight` = 1,
+  `detection_range` = 18,
+  `rank` = 0,
+  `DamageModifier` = 2.0,
+  `BaseAttackTime` = 2000,
+  `RangeAttackTime` = 2000,
+  `BaseVariance` = 1,
+  `RangeVariance` = 1,
+  `unit_class` = 1,
+  `unit_flags` = 0,
+  `unit_flags2` = 2048,
+  `type` = 7,
+  `type_flags` = 0,
+  `AIName` = 'SmartAI',
+  `MovementType` = 0,
+  `HoverHeight` = 1,
+  `HealthModifier` = 2.2,
+  `ManaModifier` = 1,
+  `ArmorModifier` = 1,
+  `ExperienceModifier` = 1,
+  `RegenHealth` = 1,
+  `mingold` = 46,
+  `maxgold` = 46,
+  `flags_extra` = 2097152,    -- NO_PLAYER_DAMAGE_REQ (ACI-531)
+  `ScriptName` = '';
+
+DELETE FROM creature_template_model WHERE CreatureID = 43567;
+INSERT INTO creature_template_model (CreatureID, Idx, CreatureDisplayID, DisplayScale, Probability, VerifiedBuild) VALUES
+  (43567, 0, 27336, 1, 1, 0);
+
+DELETE FROM creature_equip_template WHERE CreatureID = 43567;
+INSERT INTO creature_equip_template (CreatureID, ID, ItemID1, ItemID2, ItemID3, VerifiedBuild) VALUES
+  (43567, 1, 10612, 0, 0, 0);
+
+-- Gunship Grunt 42141 (donor template, stock orc grunt displays and the donor's weapons).
+DELETE FROM creature_template WHERE entry = 42141;
+INSERT INTO creature_template SET
+  `entry` = 42141,
+  `name` = 'Gunship Grunt',
+  `subname` = NULL,
+  `IconName` = '',
+  `minlevel` = 11,
+  `maxlevel` = 12,
+  `exp` = 0,
+  `faction` = 125,
+  `npcflag` = 0,
+  `speed_walk` = 1,
+  `speed_run` = 1.14286,
+  `speed_swim` = 1,
+  `speed_flight` = 1.14286,
+  `detection_range` = 18,
+  `rank` = 0,
+  `DamageModifier` = 1,
+  `BaseAttackTime` = 2000,
+  `RangeAttackTime` = 2000,
+  `BaseVariance` = 1,
+  `RangeVariance` = 1,
+  `unit_class` = 1,
+  `unit_flags` = 0,
+  `unit_flags2` = 2048,
+  `type` = 7,
+  `type_flags` = 0,
+  `AIName` = 'SmartAI',
+  `MovementType` = 0,
+  `HoverHeight` = 1,
+  `HealthModifier` = 1,
+  `ManaModifier` = 1,
+  `ArmorModifier` = 1,
+  `ExperienceModifier` = 1,
+  `RegenHealth` = 1,
+  `ScriptName` = '';
+
+DELETE FROM creature_template_model WHERE CreatureID = 42141;
+INSERT INTO creature_template_model (CreatureID, Idx, CreatureDisplayID, DisplayScale, Probability, VerifiedBuild) VALUES
+  (42141, 0, 9796, 1, 1, 0),
+  (42141, 1, 9794, 1, 1, 0),
+  (42141, 2, 9797, 1, 1, 0);
+
+DELETE FROM creature_equip_template WHERE CreatureID = 42141;
+INSERT INTO creature_equip_template (CreatureID, ID, ItemID1, ItemID2, ItemID3, VerifiedBuild) VALUES
+  (42141, 1, 10612, 11019, 0, 0);
+
+-- The deck has no navmesh: crew and Lorna stand where they are summoned.
+DELETE FROM creature_template_movement WHERE CreatureId IN (900969, 43567, 42141);
+INSERT INTO creature_template_movement (CreatureId, Ground, Swim, Flight, Rooted, Chase, Random, InteractionPauseTimer) VALUES
+  (900969, 1, 0, 0, 1, 0, 0, 0),
+  (43567, 1, 0, 0, 1, 0, 0, 0),
+  (42141, 1, 0, 0, 1, 0, 0, 0);
+
+DELETE FROM creature_text WHERE CreatureID IN (900969, 43567);
+INSERT INTO creature_text (CreatureID, GroupID, ID, Text, Type, Language, Probability, Emote, Duration, Sound, BroadcastTextId, TextRange, comment) VALUES
+  (900969, 0, 0, 'Hold the deck, $N! Their machinist is up at the bow -- take him down and I''ll get these charges into the furnace!', 14, 0, 100, 5, 0, 0, 0, 0, 'Lorna Crowley (deck) - landing'),
+  (900969, 1, 0, 'The charges are set! This ship is going down -- get out of here, $N!', 14, 0, 100, 5, 0, 0, 0, 0, 'Lorna Crowley (deck) - Korm dead'),
+  (43567, 0, 0, 'Gilnean dogs on my deck? I''ll grind your bones into the gears!', 14, 0, 100, 0, 0, 0, 0, 0, 'Korm Bonegrind - aggro'),
+  (43567, 1, 0, 'The... engines... Warchief...', 14, 0, 100, 0, 0, 0, 0, 0, 'Korm Bonegrind - death');
+
+DELETE FROM smart_scripts WHERE entryorguid IN (900969, 43567, 42141) AND source_type = 0;
+INSERT INTO smart_scripts SET
+  entryorguid = 900969, source_type = 0, id = 0, link = 0,
+  event_type = 54,
+  action_type = 50, action_param1 = 900982, action_param2 = 300,
+  target_type = 8, target_x = -1110, target_y = 2170, target_z = 60, target_o = 0,
+  comment = 'Lorna Crowley (deck) - On just summoned - Raise the Horde Gunship over the bay (5 min; owned by her: a GO summoned by the ride died with the ride, SUMMON_GO ignores its summonType param)';
+INSERT INTO smart_scripts SET
+  entryorguid = 900969, source_type = 0, id = 1, link = 0,
+  event_type = 54,
+  action_type = 8, action_param1 = 0,
+  target_type = 1,
+  comment = 'Lorna Crowley (deck) - On just summoned - Passive';
+INSERT INTO smart_scripts SET
+  entryorguid = 900969, source_type = 0, id = 2, link = 0,
+  event_type = 38, event_param1 = 1, event_param2 = 1,
+  action_type = 80, action_param1 = 90096900, action_param2 = 2, action_param3 = 1,
+  target_type = 1,
+  comment = 'Lorna Crowley (deck) - On data 1 1 (Korm dead) - Run actionlist (blow the ship, credit, home)';
+INSERT INTO smart_scripts SET
+  entryorguid = 900969, source_type = 0, id = 3, link = 0,
+  event_type = 38, event_param1 = 2, event_param2 = 1,
+  action_type = 1, action_param1 = 0,
+  target_type = 12, target_param1 = 1,
+  comment = 'Lorna Crowley (deck) - On data 2 1 (rider landed) - Say 0 to the rider (stored list 1)';
+INSERT INTO smart_scripts SET
+  entryorguid = 43567, source_type = 0, id = 0, link = 0,
+  event_type = 54,
+  action_type = 103, action_param1 = 1,
+  target_type = 1,
+  comment = 'Korm Bonegrind - On just summoned - Root (no deck navmesh)';
+INSERT INTO smart_scripts SET
+  entryorguid = 43567, source_type = 0, id = 1, link = 2,
+  event_type = 4,
+  action_type = 103, action_param1 = 1,
+  target_type = 1,
+  comment = 'Korm Bonegrind - On aggro - Root';
+INSERT INTO smart_scripts SET
+  entryorguid = 43567, source_type = 0, id = 2, link = 0,
+  event_type = 61,
+  action_type = 1, action_param1 = 0,
+  target_type = 1,
+  comment = 'Korm Bonegrind - Linked - Say 0';
+INSERT INTO smart_scripts SET
+  entryorguid = 43567, source_type = 0, id = 3, link = 0,
+  event_type = 21,
+  action_type = 103, action_param1 = 1,
+  target_type = 1,
+  comment = 'Korm Bonegrind - On reached home - Root (lost on evade, ACI-558)';
+INSERT INTO smart_scripts SET
+  entryorguid = 43567, source_type = 0, id = 4, link = 5,
+  event_type = 6,
+  action_type = 1, action_param1 = 1,
+  target_type = 1,
+  comment = 'Korm Bonegrind - On death - Say 1';
+INSERT INTO smart_scripts SET
+  entryorguid = 43567, source_type = 0, id = 5, link = 0,
+  event_type = 61,
+  action_type = 45, action_param1 = 1, action_param2 = 1,
+  target_type = 19, target_param1 = 900969, target_param2 = 80,
+  comment = 'Korm Bonegrind - Linked - Set data 1 1 on Lorna Crowley (deck)';
+INSERT INTO smart_scripts SET
+  entryorguid = 42141, source_type = 0, id = 0, link = 0,
+  event_type = 54,
+  action_type = 103, action_param1 = 1,
+  target_type = 1,
+  comment = 'Gunship Grunt - On just summoned - Root (no deck navmesh)';
+INSERT INTO smart_scripts SET
+  entryorguid = 42141, source_type = 0, id = 1, link = 0,
+  event_type = 4,
+  action_type = 103, action_param1 = 1,
+  target_type = 1,
+  comment = 'Gunship Grunt - On aggro - Root';
+INSERT INTO smart_scripts SET
+  entryorguid = 42141, source_type = 0, id = 2, link = 0,
+  event_type = 21,
+  action_type = 103, action_param1 = 1,
+  target_type = 1,
+  comment = 'Gunship Grunt - On reached home - Root (lost on evade, ACI-558)';
+
+DELETE FROM smart_scripts WHERE entryorguid = 90096900 AND source_type = 9;
+INSERT INTO smart_scripts SET
+  entryorguid = 90096900, source_type = 9, id = 0, link = 0,
+  event_type = 0,
+  action_type = 1, action_param1 = 1,
+  target_type = 12, target_param1 = 1,
+  comment = 'Lorna Crowley (deck) - Actionlist - Say 1 to the rider';
+INSERT INTO smart_scripts SET
+  entryorguid = 90096900, source_type = 9, id = 1, link = 0,
+  event_type = 0, event_param1 = 3000, event_param2 = 3000,
+  action_type = 11, action_param1 = 46419, action_param2 = 2,
+  target_type = 1,
+  comment = 'Lorna Crowley (deck) - Actionlist - Furnace explosion (Cosmetic - Explosion)';
+INSERT INTO smart_scripts SET
+  entryorguid = 90096900, source_type = 9, id = 2, link = 0,
+  event_type = 0, event_param1 = 1500, event_param2 = 1500,
+  action_type = 11, action_param1 = 46225, action_param2 = 2,
+  target_type = 1,
+  comment = 'Lorna Crowley (deck) - Actionlist - Ship explosion (Cosmetic - Huge Explosion)';
+INSERT INTO smart_scripts SET
+  entryorguid = 90096900, source_type = 9, id = 3, link = 0,
+  event_type = 0, event_param1 = 1000, event_param2 = 1000,
+  action_type = 11, action_param1 = 89147, action_param2 = 2,
+  target_type = 12, target_param1 = 1,
+  comment = 'Lorna Crowley (deck) - Actionlist - Fade to Black on the rider';
+INSERT INTO smart_scripts SET
+  entryorguid = 90096900, source_type = 9, id = 4, link = 0,
+  event_type = 0, event_param1 = 1500, event_param2 = 1500,
+  action_type = 33, action_param1 = 43729,
+  target_type = 12, target_param1 = 1,
+  comment = 'Lorna Crowley (deck) - Actionlist - Quest credit Finale Credit 43729 (Gunship destroyed)';
+INSERT INTO smart_scripts SET
+  entryorguid = 90096900, source_type = 9, id = 5, link = 0,
+  event_type = 0,
+  action_type = 62, action_param1 = 0,
+  target_type = 12, target_param1 = 1, target_x = -1296.5, target_y = 2126.0, target_z = 5.8, target_o = 2.3,
+  comment = 'Lorna Crowley (deck) - Actionlist - Rider back to the Keel Harbor dock beside Lorna 43727';
+INSERT INTO smart_scripts SET
+  entryorguid = 90096900, source_type = 9, id = 6, link = 0,
+  event_type = 0,
+  action_type = 41,
+  target_type = 20, target_param1 = 900982, target_param2 = 100,
+  comment = 'Lorna Crowley (deck) - Actionlist - Despawn the gunship';
+INSERT INTO smart_scripts SET
+  entryorguid = 90096900, source_type = 9, id = 7, link = 0,
+  event_type = 0,
+  action_type = 41,
+  target_type = 11, target_param1 = 42141, target_param2 = 80,
+  comment = 'Lorna Crowley (deck) - Actionlist - Despawn the grunts';
+INSERT INTO smart_scripts SET
+  entryorguid = 90096900, source_type = 9, id = 8, link = 0,
+  event_type = 0,
+  action_type = 41,
+  target_type = 11, target_param1 = 43567, target_param2 = 80,
+  comment = 'Lorna Crowley (deck) - Actionlist - Despawn Korm';
+INSERT INTO smart_scripts SET
+  entryorguid = 90096900, source_type = 9, id = 9, link = 0,
+  event_type = 0,
+  action_type = 41, action_param1 = 500,
+  target_type = 1,
+  comment = 'Lorna Crowley (deck) - Actionlist - Despawn';
