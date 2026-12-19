@@ -1005,19 +1005,19 @@
      "op": "m2.camera.set",
      "index": 0,
      "pos": [
-      5.4231,
-      3.4442,
-      1.8229
+      4.5603,
+      2.6009,
+      2.0435
      ],
      "target": [
-      2.2698,
-      -0.0178,
-      2.4395
+      2.2235,
+      0.0353,
+      2.5004
      ],
      "fov": 0.7
     }
    ],
-   "result_sha256": "d737109df4c3bb1c0aede1b8d185b0767021a4248cc62e347e87176b8fb71a29",
+   "result_sha256": "69b8694650698682fad37fcf148f5bf7fde4d1b1639d345f4bf92b1e9f99a4ad",
    "base_winner": true
   }
  ],
@@ -2097,19 +2097,19 @@
      "op": "m2.camera.set",
      "index": 0,
      "pos": [
-      14.6933,
-      9.4938,
-      9.7715
+      14.2637,
+      9.1807,
+      9.7326
      ],
      "target": [
-      7.8158,
-      0.3143,
-      6.3049
+      7.6719,
+      0.3825,
+      6.41
      ],
      "fov": 0.7854
     }
    ],
-   "result_sha256": "730c14d2896f60bcb6864e598ece3c5986c5495d576ba5d46590e25285656f99",
+   "result_sha256": "1d59a1423eee5721c0a9b4291544de84ab26d02cb5c378ca7b2e4cec33178711",
    "base_winner": true
   }
  ],
@@ -2152,19 +2152,19 @@
      "op": "m2.camera.set",
      "index": 0,
      "pos": [
-      3.7723,
-      1.746,
-      2.9955
+      2.6075,
+      1.1079,
+      3.2957
      ],
      "target": [
-      0.944,
-      -0.0299,
-      3.6608
+      0.9078,
+      0.0406,
+      3.6955
      ],
      "fov": 0.7854
     }
    ],
-   "result_sha256": "6ec022445f5b6d7d5f77b4e5932a272adf895064c16cc070795629d6a30b3b94",
+   "result_sha256": "29b7dade36c0c41b318c41ca72efa4bab35d9eb67aa56c78901e01d8d3525560",
    "base_winner": true
   }
  ],
@@ -2320,7 +2320,7 @@
   "source": "patch-hd-creatures-mounts",
   "note": "Downport of retail's model with its particle emitters forced additive (4); restore the blend our WXL conversion keeps (retail's, 7 BlendAdd -> 3) so smoke / dust / glow match retail. I-490 portrait camera: auto framing (zep model portrait-fix, ratio 1.6, y 0.2, min share 0.3).",
   "base_sha256": "82726dd4ec7420a7de2bb39e214d27864414575f1c5fb5e71ef0150a6b09d5be",
-  "result_sha256": "77016eefd238fc49702ddefb868e45a48644dad3339e9cbf9ada1b77c0dd769f",
+  "result_sha256": "8937b761f8ab9ca35b37269e82294b393d741d5a164fb5ac8445e5a3daf02a6d",
   "ops": [
    {
     "op": "m2.particle.blend",
@@ -2337,14 +2337,14 @@
     "op": "m2.camera.set",
     "index": 0,
     "pos": [
-     3.2515,
-     -1.3558,
-     3.8573
+     3.2443,
+     -1.3375,
+     3.8463
     ],
     "target": [
-     0.0289,
-     0.1533,
-     4.0224
+     0.0341,
+     0.1657,
+     4.0107
     ],
     "fov": 0.7
    }
@@ -11986,19 +11986,19 @@
     "op": "m2.camera.set",
     "index": 0,
     "pos": [
-     2.3366,
-     0.8939,
-     1.7594
+     1.7985,
+     0.5059,
+     1.8522
     ],
     "target": [
-     0.6633,
-     -0.2822,
-     1.6803
+     0.6641,
+     -0.2914,
+     1.7986
     ],
     "fov": 0.7854
    }
   ],
-  "result_sha256": "09e7385b3f9161dc1eb3645ddb29362fc34f66b0a627b719e6e29baf03572054",
+  "result_sha256": "1761ee3893a440faee149b2e7bc484ad4273d3a715c438a92ae7e30219bff53f",
   "base_winner": true
  },
  "creature/arakkoaoutland/arakkoaoutlans.m2": {
@@ -12010,19 +12010,19 @@
     "op": "m2.camera.set",
     "index": 0,
     "pos": [
-     2.3366,
-     0.8939,
-     1.7594
+     1.7985,
+     0.5059,
+     1.8522
     ],
     "target": [
-     0.6633,
-     -0.2822,
-     1.6803
+     0.6641,
+     -0.2914,
+     1.7986
     ],
     "fov": 0.7854
    }
   ],
-  "result_sha256": "09e7385b3f9161dc1eb3645ddb29362fc34f66b0a627b719e6e29baf03572054",
+  "result_sha256": "1761ee3893a440faee149b2e7bc484ad4273d3a715c438a92ae7e30219bff53f",
   "base_winner": true
  },
  "creature/arakkoaoutland/arakkoaoutlanw.m2": {
@@ -12034,19 +12034,19 @@
     "op": "m2.camera.set",
     "index": 0,
     "pos": [
-     2.3366,
-     0.8939,
-     1.7594
+     1.7985,
+     0.5059,
+     1.8522
     ],
     "target": [
-     0.6633,
-     -0.2822,
-     1.6803
+     0.6641,
+     -0.2914,
+     1.7986
     ],
     "fov": 0.7854
    }
   ],
-  "result_sha256": "09e7385b3f9161dc1eb3645ddb29362fc34f66b0a627b719e6e29baf03572054",
+  "result_sha256": "1761ee3893a440faee149b2e7bc484ad4273d3a715c438a92ae7e30219bff53f",
   "base_winner": true
  },
  "creature/cosmicflyermount/cosmicflyermount.m2": {
@@ -12058,19 +12058,19 @@
     "op": "m2.camera.set",
     "index": 1,
     "pos": [
-     4.2231,
-     2.6777,
-     3.0671
+     4.0248,
+     2.5027,
+     3.0494
     ],
     "target": [
-     1.34,
-     -0.0521,
-     2.8709
+     1.3338,
+     -0.0452,
+     2.8663
     ],
     "fov": 0.7854
    }
   ],
-  "result_sha256": "f5edae405e717b51e476ab538d171558481f4df9e2896f6604487e167acc9237",
+  "result_sha256": "4babae2d08cab0aa393ba065d0a00b880afa071ebe49481b16e08f0726308f79",
   "base_winner": true
  },
  "creature/diemetradon/diemetradon.m2": {
@@ -12082,19 +12082,19 @@
     "op": "m2.camera.set",
     "index": 0,
     "pos": [
-     6.4202,
-     2.1698,
-     2.3526
+     5.8744,
+     1.846,
+     2.1252
     ],
     "target": [
-     2.5401,
-     -0.02,
-     0.4127
+     2.5313,
+     -0.0408,
+     0.4538
     ],
     "fov": 0.7
    }
   ],
-  "result_sha256": "7c24ed060dcad4c77785bb4617c41b2a7b19b22be8b77242e6a6e529accd8dae",
+  "result_sha256": "27e6f992198f37b7f02a29ea5e590c1419bbb6376ce3168228a5a0e49657b360",
   "base_winner": true
  },
  "creature/dragon/dragon.m2": {
@@ -12106,19 +12106,19 @@
     "op": "m2.camera.set",
     "index": 0,
     "pos": [
-     26.3407,
-     25.6526,
-     11.932
+     16.169,
+     12.1286,
+     9.2729
     ],
     "target": [
-     7.7586,
-     0.4084,
-     5.522
+     7.5248,
+     0.3853,
+     6.291
     ],
     "fov": 0.7
    }
   ],
-  "result_sha256": "77d389c2b28742b9e79f450874a221faf53464bc3ac241cf8c035d584e3e9769",
+  "result_sha256": "40f0c7f3d24e07d0aa92f05b10e184759732dd40ea0012301edf73353d96ef2c",
   "base_winner": true
  },
  "creature/dragon/lethon.m2": {
@@ -12130,19 +12130,19 @@
     "op": "m2.camera.set",
     "index": 0,
     "pos": [
-     26.3407,
-     25.6526,
-     11.932
+     16.169,
+     12.1286,
+     9.2729
     ],
     "target": [
-     7.7586,
-     0.4084,
-     5.522
+     7.5248,
+     0.3853,
+     6.291
     ],
     "fov": 0.7
    }
   ],
-  "result_sha256": "77d389c2b28742b9e79f450874a221faf53464bc3ac241cf8c035d584e3e9769",
+  "result_sha256": "40f0c7f3d24e07d0aa92f05b10e184759732dd40ea0012301edf73353d96ef2c",
   "base_winner": true
  },
  "creature/dragon2/dragon2.m2": {
@@ -12154,19 +12154,19 @@
     "op": "m2.camera.set",
     "index": 0,
     "pos": [
-     14.6686,
-     9.2833,
-     9.7277
+     14.836,
+     9.6634,
+     9.8417
     ],
     "target": [
-     7.9396,
-     0.302,
-     6.336
+     7.8658,
+     0.3601,
+     6.3284
     ],
     "fov": 0.7854
    }
   ],
-  "result_sha256": "51fd488f7a552830080e74797e624b623432536bf977c39d6be263c320414eec",
+  "result_sha256": "51b1eab73ff7790139e7a4b3149c45029f8fffc448be5d0bff07aeac06791401",
   "base_winner": true
  },
  "creature/dragon_undead/dragon_undead.m2": {
@@ -12178,19 +12178,19 @@
     "op": "m2.camera.set",
     "index": 0,
     "pos": [
-     15.9423,
-     11.1005,
-     10.6363
+     14.6659,
+     9.621,
+     10.1304
     ],
     "target": [
-     7.8619,
-     0.3154,
-     6.5634
+     7.7405,
+     0.3775,
+     6.6397
     ],
     "fov": 0.7
    }
   ],
-  "result_sha256": "ce19c38c1fc234a5db3ba4ce79c501021bc99f8bf5568df97283d8837cad8f2c",
+  "result_sha256": "f554361b65b5e8ef1211a607339d332ca9d08f75dffd1ff88eac38629b39467d",
   "base_winner": true
  },
  "creature/dragonkalecgos2/dragonkalecgos2.m2": {
@@ -12202,19 +12202,19 @@
     "op": "m2.camera.set",
     "index": 0,
     "pos": [
-     19.4805,
-     10.3195,
-     5.413
+     15.4285,
+     6.9394,
+     5.9215
     ],
     "target": [
-     7.5972,
-     0.1392,
-     6.1071
+     7.5614,
+     0.1997,
+     6.3811
     ],
     "fov": 0.7
    }
   ],
-  "result_sha256": "c41802ef54da55b0a7154ced758a0d4bb30fc19d735804b60b4cbb3dfe28599e",
+  "result_sha256": "be1b7c024b18910af608fad1eb79a30780e26af748542ccb695ea200873be74a",
   "base_winner": true
  },
  "creature/drake2/drake2azure.m2": {
@@ -12226,19 +12226,19 @@
     "op": "m2.camera.set",
     "index": 0,
     "pos": [
-     7.3237,
-     9.5839,
-     4.953
+     4.4211,
+     4.118,
+     4.7389
     ],
     "target": [
-     2.3355,
-     0.1856,
-     4.087
+     2.3233,
+     0.1656,
+     4.3747
     ],
     "fov": 0.7
    }
   ],
-  "result_sha256": "3aa4ba0c1c979af08df0c2cc3c605c59b8bb7fd777c42c44584a44ce90908075",
+  "result_sha256": "7b20aad4710648b0d6a586c76a6882f4c1cefbfdbf8e197f9f17e005cc987e1a",
   "base_winner": true
  },
  "creature/drake2/northrenddrake2.m2": {
@@ -12250,19 +12250,19 @@
     "op": "m2.camera.set",
     "index": 0,
     "pos": [
-     6.5258,
-     2.137,
-     2.6491
+     5.1053,
+     1.2598,
+     2.6328
     ],
     "target": [
-     3.2654,
-     0.0662,
-     2.3974
+     3.249,
+     0.0807,
+     2.4895
     ],
     "fov": 0.7
    }
   ],
-  "result_sha256": "ab4ae0e75b8394d60eb7cffbdee804ef43bf472c66a6225c0f3b614d220a400f",
+  "result_sha256": "8be4b506aac5202194c430f71eb328e4232a0fc88048bcfec48139298d130b97",
   "base_winner": true
  },
  "creature/drake2/northrenddrake2azure.m2": {
@@ -12274,19 +12274,19 @@
     "op": "m2.camera.set",
     "index": 0,
     "pos": [
-     6.6237,
-     2.2335,
-     2.7869
+     5.7068,
+     1.7015,
+     2.7715
     ],
     "target": [
-     3.2098,
-     0.0653,
-     2.5234
+     3.1841,
+     0.0993,
+     2.5768
     ],
     "fov": 0.7
    }
   ],
-  "result_sha256": "900f99b44394a475d821e92de701078aec41cce8a98e234748ef9081b2bdd1cb",
+  "result_sha256": "5aecdec091c7a43136f2f457bbd16a008606e7339dc1dbfb3e7a3e7cf659d2ad",
   "base_winner": true
  },
  "creature/forceofnature/forceofnature.m2": {
@@ -12298,19 +12298,19 @@
     "op": "m2.camera.set",
     "index": 0,
     "pos": [
-     4.4549,
-     -2.3459,
-     2.7272
+     3.1717,
+     -1.6952,
+     2.9154
     ],
     "target": [
-     0.3503,
-     -0.0047,
-     2.5391
+     0.3069,
+     -0.0612,
+     2.7842
     ],
     "fov": 0.7
    }
   ],
-  "result_sha256": "5b5ccfd6bf136dd669e411443c8344606045818b50fddee04629ce43fd5f0ac4",
+  "result_sha256": "9fec4b7e802cb90dc2a161b9f4220b2fa983a34d8d620a7aa547ae12d073f483",
   "base_winner": true
  },
  "creature/hakkar/hakkar.m2": {
@@ -12322,19 +12322,19 @@
     "op": "m2.camera.set",
     "index": 0,
     "pos": [
-     1.5357,
-     1.2669,
-     2.1073
+     1.6307,
+     1.3487,
+     2.1053
     ],
     "target": [
-     0.3351,
-     -0.0225,
-     1.9337
+     0.3461,
+     -0.0308,
+     1.9195
     ],
     "fov": 0.7
    }
   ],
-  "result_sha256": "3f2fbb431bc9d22af7c35562e590d5b26d7bc38ee44f4aabb2db05ba192cdf70",
+  "result_sha256": "820c031a6bef3dce4179e145497b8bee171b27f4c04bab2cc329840f11934883",
   "base_winner": true
  },
  "creature/hippogryph/hippogryphpet.m2": {
@@ -12346,19 +12346,19 @@
     "op": "m2.camera.set",
     "index": 0,
     "pos": [
-     6.1719,
-     3.4394,
-     7.3793
+     6.1048,
+     3.5354,
+     7.3571
     ],
     "target": [
-     1.962,
-     0.1294,
-     7.4117
+     1.8895,
+     0.2213,
+     7.3895
     ],
     "fov": 0.935
    }
   ],
-  "result_sha256": "14c6bb32ae92506b1c45e272a0a4fd047c32ed7869b4746b096ec1cffde462b6",
+  "result_sha256": "c30d7dd7063c88c22a796e552b65e8d321fb12e265828bff8b231fa5f369972d",
   "base_winner": true
  },
  "creature/hippogryphmount/hippogryphmount.m2": {
@@ -12370,19 +12370,19 @@
     "op": "m2.camera.set",
     "index": 0,
     "pos": [
-     3.5926,
-     3.3774,
-     2.8704
+     3.5551,
+     3.3936,
+     2.8398
     ],
     "target": [
-     1.4814,
-     0.0435,
-     2.1247
+     1.4502,
+     0.0696,
+     2.0964
     ],
     "fov": 0.7
    }
   ],
-  "result_sha256": "787c58ca733c2c704c5579800c38af7018f53e6fa7508596370a57d517b5419e",
+  "result_sha256": "bf2aa02e8c4719d8fb7565060efe667c9ad519cb52a76fc53d73ca6fff7eb6bd",
   "base_winner": true
  },
  "creature/hippogryphmountnightelf/hippogryphmountnightelf.m2": {
@@ -12394,19 +12394,19 @@
     "op": "m2.camera.set",
     "index": 0,
     "pos": [
-     3.8311,
-     3.5855,
-     2.6856
+     3.7235,
+     3.4788,
+     2.6692
     ],
     "target": [
-     1.5773,
-     0.0264,
-     1.8895
+     1.5476,
+     0.0427,
+     1.9007
     ],
     "fov": 0.7
    }
   ],
-  "result_sha256": "b3b66fdd9a44d720f33f99be9e43f14df9bc704471217eb20c2f31f34c2932b3",
+  "result_sha256": "83a54147e5e897efb81f89f0a8b20b927cd9b5584b8d53d4c743e4781b71d15c",
   "base_winner": true
  },
  "creature/humanmalekid/argentsquirehumanmalekid.m2": {
@@ -12418,19 +12418,19 @@
     "op": "m2.camera.set",
     "index": 0,
     "pos": [
-     0.4978,
-     0.5838,
-     1.2145
+     0.4984,
+     0.5756,
+     1.21
     ],
     "target": [
-     0.0045,
-     0.0029,
-     1.1184
+     0.0092,
+     -0.0005,
+     1.1147
     ],
     "fov": 0.7
    }
   ],
-  "result_sha256": "fd6cecd74024ba48085993be08ca19c664d7136f3f6b786e8cc0b76eb9ccf29d",
+  "result_sha256": "c90dc88c851156ae7808691208600b7e4c532626e22bf803599ed61a95a6b168",
   "base_winner": true
  },
  "creature/hydraoutland/hydraoutland.m2": {
@@ -12442,19 +12442,19 @@
     "op": "m2.camera.set",
     "index": 1,
     "pos": [
-     8.9226,
-     3.0962,
-     7.2558
+     7.352,
+     2.2033,
+     7.2885
     ],
     "target": [
-     3.9171,
-     -0.0174,
-     7.091
+     3.8774,
+     0.042,
+     7.1741
     ],
     "fov": 0.7
    }
   ],
-  "result_sha256": "7d182242240517cfd84062078a20d45c10584e3c5eb50c912c52f29c2dcdacfe",
+  "result_sha256": "fe3e99a24f0e8a5e27d3951275b175d3d29524db667f40e081eb6e669a8591bc",
   "base_winner": true
  },
  "creature/imp2/imp.m2": {
@@ -12466,19 +12466,19 @@
     "op": "m2.camera.set",
     "index": 0,
     "pos": [
-     1.8509,
-     1.5381,
-     1.3704
+     1.2862,
+     1.0976,
+     1.3896
     ],
     "target": [
-     -0.0412,
-     -0.0501,
-     1.1528
+     -0.0632,
+     -0.0351,
+     1.2344
     ],
     "fov": 0.7854
    }
   ],
-  "result_sha256": "1c625b0bd4c60cd2a3e51510d196761bfa08bcf3e6b7716fe8e2b739b0ec68ba",
+  "result_sha256": "89aceb5ae8c85db0007c68297fc3dcbc065fc8cbc8302c035c23a86187ffe470",
   "base_winner": true
  },
  "creature/imp3/imp3.m2": {
@@ -12490,19 +12490,19 @@
     "op": "m2.camera.set",
     "index": 0,
     "pos": [
-     1.554,
-     1.291,
-     1.4019
+     1.414,
+     1.2135,
+     1.3874
     ],
     "target": [
-     0.0139,
-     -0.0017,
-     1.2248
+     -0.0057,
+     0.0218,
+     1.2242
     ],
     "fov": 0.7854
    }
   ],
-  "result_sha256": "d993f54081451c21716fff7596af0eca15b36d0266ff27ea3bc1d615cbb12655",
+  "result_sha256": "4410ec35baca604b63203d21237582ce7696ac5c415d6c2a20c649d8ee15e2e7",
   "base_winner": true
  },
  "creature/keeperofthegrove/keeperofthegrove.m2": {
@@ -12514,19 +12514,19 @@
     "op": "m2.camera.set",
     "index": 0,
     "pos": [
-     3.2277,
-     3.0317,
-     1.8651
+     2.4573,
+     2.1915,
+     2.3457
     ],
     "target": [
-     0.6438,
-     0.2181,
-     2.8855
+     0.6741,
+     0.2499,
+     3.0499
     ],
     "fov": 0.7
    }
   ],
-  "result_sha256": "848e82516dfa52ee0807347e2c4ac6dae9ddeb5ec4117607b104658501fdcf4c",
+  "result_sha256": "44d64921543a5a0462a59f27e7e5eb8907bb1899b5fe254151b421eabbd9063d",
   "base_winner": true
  },
  "creature/kingvarianwrynn/kingvarianwrynn.m2": {
@@ -12538,19 +12538,19 @@
     "op": "m2.camera.set",
     "index": 0,
     "pos": [
-     1.5121,
-     -0.7275,
-     1.4947
+     0.7452,
+     -0.3501,
+     1.7312
     ],
     "target": [
-     -0.0259,
-     0.007,
-     1.7703
+     -0.0076,
+     0.0094,
+     1.866
     ],
     "fov": 0.7394
    }
   ],
-  "result_sha256": "c97811c61dd5f7530b144a9e69947eebdc0ae583f1f058e0bddc759d760ac9f9",
+  "result_sha256": "2aaddb87e26e3d61b2f6f9413c2ca1c1268c5fb1497bc336c2eccd57d0b9e1aa",
   "base_winner": true
  },
  "creature/kodobeast/ridingkodo.m2": {
@@ -12562,19 +12562,19 @@
     "op": "m2.camera.set",
     "index": 0,
     "pos": [
-     5.3176,
-     5.593,
-     1.3498
+     5.0932,
+     5.0899,
+     1.3051
     ],
     "target": [
-     2.4623,
-     0.2133,
+     2.4956,
+     0.1956,
      0.8541
     ],
     "fov": 0.7
    }
   ],
-  "result_sha256": "4159b93d03cd90ca631dcfd49dee2ad54cad247ec926b05822325990e9401332",
+  "result_sha256": "b24d3d3e6faa7bfe4a9f6bf9aa3cef362ec9c1c72cf3d97b07b2e84c160e987b",
   "base_winner": true
  },
  "creature/miev/miev.m2": {
@@ -12586,19 +12586,19 @@
     "op": "m2.camera.set",
     "index": 0,
     "pos": [
-     1.2111,
-     0.7877,
-     1.5677
+     0.8626,
+     0.5795,
+     1.6328
     ],
     "target": [
-     -0.1391,
-     -0.0033,
-     1.5158
+     -0.1396,
+     -0.0076,
+     1.5942
     ],
     "fov": 0.7
    }
   ],
-  "result_sha256": "314988e04cf8a7ab79b9643056f109415c1d6cf3584d4f9fb3ac0f3e319f2239",
+  "result_sha256": "0bd670ca3f3e42ad93ebafcf9fc8e26332c1f43752e68f5f3daa45186f2016fc",
   "base_winner": true
  },
  "creature/nagafemale/siren.m2": {
@@ -12610,19 +12610,19 @@
     "op": "m2.camera.set",
     "index": 0,
     "pos": [
-     1.3158,
-     0.9336,
-     2.097
+     0.7975,
+     0.5712,
+     2.1065
     ],
     "target": [
-     -0.0337,
-     0.0055,
-     1.9143
+     -0.0382,
+     -0.0035,
+     1.9933
     ],
     "fov": 0.7
    }
   ],
-  "result_sha256": "96e6a3c262dc394b4c590efb90b8798075b8e8318f87d83d55ba9a805749b142",
+  "result_sha256": "aff5cd0223d9d28b98040311a3fa66fc50952afdf20c89d69fef72e8e7fb9682",
   "base_winner": true
  },
  "creature/necromancer/necromancer.m2": {
@@ -12634,19 +12634,19 @@
     "op": "m2.camera.set",
     "index": 0,
     "pos": [
-     1.4275,
-     -0.5551,
-     1.7817
+     1.0526,
+     -0.3992,
+     1.8824
     ],
     "target": [
-     0.1791,
-     -0.004,
-     1.8515
+     0.1793,
+     -0.0136,
+     1.9312
     ],
     "fov": 0.8064
    }
   ],
-  "result_sha256": "96f17628c43705ffa0fedd5eaecb668d0a23662e59b94715cee7911da0f264c8",
+  "result_sha256": "8dcb7f3a8a45a718c7085e934d57e04659dd00161ac0d8f90744feeaf5fcffde",
   "base_winner": true
  },
  "creature/nightbane/nightbane.m2": {
@@ -12658,19 +12658,19 @@
     "op": "m2.camera.set",
     "index": 0,
     "pos": [
-     18.1176,
-     13.5622,
-     10.5631
+     15.9003,
+     11.0214,
+     9.9272
     ],
     "target": [
-     7.3412,
-     0.344,
-     6.2966
+     7.2227,
+     0.3776,
+     6.4916
     ],
     "fov": 0.7
    }
   ],
-  "result_sha256": "0bca0982d199530b23fb4e0928d5dee68dee9855f28a2036849e338e3d2e6084",
+  "result_sha256": "30bb724cf05f01e93612059c6701a76429a522d803c6bc01b2b6817ffeb799e0",
   "base_winner": true
  },
  "creature/orcmalekid/orcmalekid.m2": {
@@ -12682,19 +12682,19 @@
     "op": "m2.camera.set",
     "index": 0,
     "pos": [
-     0.6704,
-     0.8547,
-     1.2548
+     0.3927,
+     0.5231,
+     1.2554
     ],
     "target": [
-     -0.0493,
-     0.0071,
-     1.1146
+     -0.0515,
+     -0.0001,
+     1.1689
     ],
     "fov": 0.7
    }
   ],
-  "result_sha256": "0399fc66c50a6804ec5242573c2349e40cc144e7e3c5641a7a67a73c2e9cdddf",
+  "result_sha256": "d25e4e61222f4118bb57c18db050d4c2df3e5999c5b601d68c37cdfaef90c72d",
   "base_winner": true
  },
  "creature/orcmalekid/orcmalekidgruntling.m2": {
@@ -12706,19 +12706,19 @@
     "op": "m2.camera.set",
     "index": 0,
     "pos": [
-     0.6723,
-     0.8577,
-     1.2551
+     0.5406,
+     0.6975,
+     1.2362
     ],
     "target": [
-     -0.0498,
-     0.0073,
-     1.1144
+     -0.0479,
+     0.0045,
+     1.1216
     ],
     "fov": 0.7
    }
   ],
-  "result_sha256": "7124688c129d8da7016ac19bc1d5608e2862a21691ff948542b753d2c4492502",
+  "result_sha256": "bb1ce430ed017b9ed1e3359e521949390ead641c8b108d043b4c4141420a84d6",
   "base_winner": true
  },
  "creature/orcmalekidbrown/orcmalekidbrown.m2": {
@@ -12730,19 +12730,19 @@
     "op": "m2.camera.set",
     "index": 0,
     "pos": [
-     0.6704,
-     0.8547,
-     1.2548
+     0.3927,
+     0.523,
+     1.2554
     ],
     "target": [
-     -0.0493,
-     0.0071,
-     1.1146
+     -0.0515,
+     -0.0001,
+     1.1689
     ],
     "fov": 0.7
    }
   ],
-  "result_sha256": "13cabc6e426adb02d2e129f6b3cef6cbd68bde71250b45afbf71e36e88705bfe",
+  "result_sha256": "13db8212b57b6c78269933390d01be7cc034330d21dcb05e034e3ee26a2790d7",
   "base_winner": true
  },
  "creature/raptor/raptor.m2": {
@@ -12754,19 +12754,19 @@
     "op": "m2.camera.set",
     "index": 0,
     "pos": [
-     3.3866,
-     2.0389,
-     2.9033
+     2.6164,
+     1.1996,
+     2.8142
     ],
     "target": [
-     1.4813,
-     0.0038,
-     2.5579
+     1.4853,
+     -0.0086,
+     2.6091
     ],
     "fov": 0.7
    }
   ],
-  "result_sha256": "fa986f141a8ec47f03f33d4efc1f2926ab9f52645c7be4d210bd246a7e807435",
+  "result_sha256": "3d49462d81ccbc9d74c988d28f527e0e4c690e8a96818ce5a5d2da343b0dd99f",
   "base_winner": true
  },
  "creature/ridingelekk/ridingelekkelite.m2": {
@@ -12802,19 +12802,19 @@
     "op": "m2.camera.set",
     "index": 0,
     "pos": [
-     3.2261,
-     2.5677,
-     2.0982
+     3.2531,
+     2.555,
+     2.0835
     ],
     "target": [
-     1.3454,
-     -0.0341,
-     1.7788
+     1.37,
+     -0.05,
+     1.7637
     ],
     "fov": 0.7
    }
   ],
-  "result_sha256": "b57acc33108b83b62d26cc1ea97390a84d02df7bee8630903e84b0e6cb0dcc35",
+  "result_sha256": "ec212f4b269b238117a25811306c22882f2dfb55b53309c60788adb244b16c20",
   "base_winner": true
  },
  "creature/satyr/satyr.m2": {
@@ -12826,19 +12826,19 @@
     "op": "m2.camera.set",
     "index": 0,
     "pos": [
-     1.9044,
-     1.1716,
-     1.9453
+     1.9869,
+     1.2267,
+     1.9355
     ],
     "target": [
-     -0.081,
-     -0.0015,
-     1.9392
+     -0.0837,
+     0.0032,
+     1.9291
     ],
     "fov": 0.7
    }
   ],
-  "result_sha256": "22fa04dee13a3d82151f919dc8949314030149badf71a7ef97f86a010380175e",
+  "result_sha256": "442d01ee8d6e89a6d7681bc67388df1a635767709fdf570a11b2b02167a75b42",
   "base_winner": true
  },
  "creature/seagiant/seagiant.m2": {
@@ -12850,19 +12850,19 @@
     "op": "m2.camera.set",
     "index": 0,
     "pos": [
-     8.5824,
-     6.4705,
-     5.7885
+     8.0455,
+     6.1087,
+     5.7352
     ],
     "target": [
-     1.5849,
-     0.1493,
-     5.1794
+     1.5242,
+     0.2176,
+     5.1675
     ],
     "fov": 0.7
    }
   ],
-  "result_sha256": "691dc3e71760bfe00c39e89755522deb3ae66787d5f227b1d8b148af700b837f",
+  "result_sha256": "5db3fa9d123ea939e501e900734c18ee9d2ac40724d4f47c7f6ba5ba8d4cbcd1",
   "base_winner": true
  },
  "creature/shivanpriestessfire/shivanpriestessfire.m2": {
@@ -12874,19 +12874,19 @@
     "op": "m2.camera.set",
     "index": 0,
     "pos": [
-     3.3346,
-     -1.3601,
-     3.8156
+     3.3017,
+     -1.362,
+     3.8045
     ],
     "target": [
-     0.1138,
-     0.1481,
-     3.9806
+     0.1066,
+     0.1342,
+     3.9682
     ],
     "fov": 0.7
    }
   ],
-  "result_sha256": "a267aa5dfa32c6bd82ad4e16617f2e6e9106cd201fc64fe34ac4f393aa9ff9d3",
+  "result_sha256": "03758a4520ea4c6e108e5bfb506fc4b793aaba783b96c05582507de7336e1c21",
   "base_winner": true
  },
  "creature/silithidtankboss/silithidtankboss.m2": {
@@ -12898,19 +12898,19 @@
     "op": "m2.camera.set",
     "index": 0,
     "pos": [
-     8.4308,
-     2.8761,
-     3.3511
+     7.0154,
+     2.3187,
+     3.4303
     ],
     "target": [
-     2.8651,
-     0.0967,
-     3.3101
+     2.8048,
+     0.216,
+     3.3993
     ],
     "fov": 0.7
    }
   ],
-  "result_sha256": "dd4bab8d97da088b1c2f68dc7697b9bb34249fddf6730a50bac4b88dd2505dfd",
+  "result_sha256": "b6dfd8efca1f8057825c8f0c09217dd9c9e01675f5146f2d3bdb11535a83db8e",
   "base_winner": true
  },
  "creature/silithidwasp/silithidwasp.m2": {
@@ -12922,19 +12922,19 @@
     "op": "m2.camera.set",
     "index": 0,
     "pos": [
-     3.7781,
-     -1.4642,
-     3.2318
+     3.5903,
+     -1.3736,
+     3.1904
     ],
     "target": [
-     1.2683,
-     -0.0152,
-     2.7208
+     1.2612,
+     -0.029,
+     2.7162
     ],
     "fov": 0.7
    }
   ],
-  "result_sha256": "785121541de52a475b078c1da05e6870435547ecc116a6da0701f0c8b80ca719",
+  "result_sha256": "667ae121b3240eadfb77924f0a1bd689153019bcb60300023be94bc46f50977b",
   "base_winner": true
  },
  "creature/silithidwaspboss/silithidwaspboss.m2": {
@@ -12946,19 +12946,19 @@
     "op": "m2.camera.set",
     "index": 0,
     "pos": [
-     3.6236,
-     1.2448,
-     2.8253
+     3.419,
+     1.1469,
+     2.7833
     ],
     "target": [
-     1.5071,
-     0.0228,
-     2.3944
+     1.4987,
+     0.0382,
+     2.3923
     ],
     "fov": 1.1
    }
   ],
-  "result_sha256": "1436fecbdebed0877a14ab10ff89490afc6b187c85b5f2f3e47f123d268b2cee",
+  "result_sha256": "9e94e873ef32a8637fb9fdd91e4b7f722605059254c5023fa720247d8ace693e",
   "base_winner": true
  },
  "creature/unicorn/unicorn.m2": {
@@ -12970,19 +12970,19 @@
     "op": "m2.camera.set",
     "index": 0,
     "pos": [
-     3.3017,
-     1.956,
-     2.1484
+     3.3159,
+     1.9854,
+     2.1378
     ],
     "target": [
-     1.5144,
-     0.0112,
-     1.9842
+     1.508,
+     0.0181,
+     1.9717
     ],
     "fov": 0.7
    }
   ],
-  "result_sha256": "444dba68bf722f875affb35747ee3cd7c6cd7c0eed7ce2a20985900e65144909",
+  "result_sha256": "e8c22c7181327abb34b1681ad61b2562acb944816e08e75ca06d864fb5a6c794",
   "base_winner": true
  },
  "creature/yeti_high_def/yeti_high_def.m2": {
@@ -12994,19 +12994,19 @@
     "op": "m2.camera.set",
     "index": 0,
     "pos": [
-     25.9088,
-     9.1932,
-     3.944
+     19.6254,
+     6.2721,
+     6.5658
     ],
     "target": [
-     5.9796,
-     -0.518,
-     8.8574
+     6.1305,
+     -0.3038,
+     9.8929
     ],
     "fov": 0.7
    }
   ],
-  "result_sha256": "9c0445303aa42ab2a1414f23de3b808b46fdb0e1c7809b42b4b681de8e816a61",
+  "result_sha256": "c6a30e16f67e7104d85069b436ec8bf525189d9f1588f8aa72b05a55e4abd1f2",
   "base_winner": true
  },
  "creature/zebramount/zebramount.m2": {
@@ -13018,19 +13018,19 @@
     "op": "m2.camera.set",
     "index": 0,
     "pos": [
-     3.6545,
-     2.2337,
-     2.2122
+     3.6836,
+     2.2879,
+     2.2021
     ],
     "target": [
-     1.6125,
-     0.0118,
-     2.0247
+     1.6018,
+     0.0228,
+     2.0109
     ],
     "fov": 0.7
    }
   ],
-  "result_sha256": "e447a04e80bfdfd67ae2aea4b0ea6c5a308f7131406a9218a3a98fa839cb5af6",
+  "result_sha256": "0a38c5cee54d6e417d3b4445d911843a48066c41ce45301484205f15a7585044",
   "base_winner": true
  },
  "creature/zuljin/zuljin.m2": {
@@ -13055,6 +13055,294 @@
    }
   ],
   "result_sha256": "788a940b52e1a1dcb407bc4d92c86733b9ad67879bed7cd5e824788221db05c4",
+  "base_winner": true
+ },
+ "creature/faeriedragon/faeriedragon.m2": {
+  "source": "patch-hd-creatures-mounts",
+  "note": "I-490 portrait camera: auto framing (zep model portrait-fix, ratio 1.6, y 0.2, min share 0.3).",
+  "base_sha256": "7aaf7e7763967704f783d2db71b541f5794efd5e9a71d624acb64aee416a6fd5",
+  "ops": [
+   {
+    "op": "m2.camera.set",
+    "index": 0,
+    "pos": [
+     1.9251,
+     0.9597,
+     1.5513
+    ],
+    "target": [
+     0.7641,
+     0.0018,
+     1.4828
+    ],
+    "fov": 0.7
+   }
+  ],
+  "result_sha256": "08febb270f1d69f110a42fc69cfab699e627ea3d937785f752b52bc1f01c8d0a",
+  "base_winner": true
+ },
+ "creature/grell/grell.m2": {
+  "source": "patch-hd-creatures-mounts",
+  "note": "I-490 portrait camera: auto framing (zep model portrait-fix, ratio 1.6, y 0.2, min share 0.3).",
+  "base_sha256": "06a8339ed479d6663ac256df48fb931ffc6fc01975af01e412c16947e8d8424e",
+  "ops": [
+   {
+    "op": "m2.camera.set",
+    "index": 0,
+    "pos": [
+     1.3004,
+     1.0715,
+     1.384
+    ],
+    "target": [
+     0.0362,
+     0.0104,
+     1.2386
+    ],
+    "fov": 0.7
+   }
+  ],
+  "result_sha256": "c71e02de6186d4017204b8c1cd99a60d0abc24c13bd4b9057000e6b715e70629",
+  "base_winner": true
+ },
+ "creature/kraulspineanubisath/anubisath.m2": {
+  "source": "patch-hd-creatures-mounts",
+  "note": "I-490 portrait camera: auto framing (zep model portrait-fix, ratio 1.6, y 0.2, min share 0.3).",
+  "base_sha256": "b103a17cf3cb439eac4df4c3e1c3e87b33a6f404004a79ad72dbac76929d2266",
+  "ops": [
+   {
+    "op": "m2.camera.set",
+    "index": 0,
+    "pos": [
+     4.3278,
+     1.0378,
+     6.6679
+    ],
+    "target": [
+     0.5851,
+     -0.0905,
+     6.9165
+    ],
+    "fov": 0.7
+   }
+  ],
+  "result_sha256": "0710296df7f6f822de04b6d3d570bad69a6324784a829bbec9e3e033fb9da8d1",
+  "base_winner": true
+ },
+ "creature/ladyvashj/ladyvashj.m2": {
+  "source": "patch-hd-everything",
+  "note": "I-490 portrait camera: auto framing (zep model portrait-fix, ratio 1.6, y 0.2, min share 0.3).",
+  "base_sha256": "357976d9a9ac41351abf70b99a0910c972acbcc2fdeee5887698706d0952c793",
+  "ops": [
+   {
+    "op": "m2.camera.set",
+    "index": 0,
+    "pos": [
+     1.5211,
+     1.2343,
+     2.1948
+    ],
+    "target": [
+     -0.2371,
+     0.0251,
+     1.9568
+    ],
+    "fov": 0.7
+   }
+  ],
+  "result_sha256": "d000cc927cfbb9e5078108e4649795ac714594fea725645e10dddea34f9e5d04",
+  "base_winner": true
+ },
+ "creature/maghar_female/maghar_female_1.m2": {
+  "source": "patch-hd-everything",
+  "note": "I-490 portrait camera: auto framing (zep model portrait-fix, ratio 1.6, y 0.2, min share 0.3).",
+  "base_sha256": "b8ee09043addcab3a09d254702e089c20b13647eaa57bc9cf0fdf321c67f9281",
+  "ops": [
+   {
+    "op": "m2.camera.set",
+    "index": 0,
+    "pos": [
+     0.944,
+     -0.9399,
+     1.7722
+    ],
+    "target": [
+     -0.1799,
+     0.0033,
+     1.7849
+    ],
+    "fov": 0.7
+   }
+  ],
+  "result_sha256": "208c50ff068a192616fc498f148e662659769d5643211796d1bc7a4177c9eec4",
+  "base_winner": true
+ },
+ "creature/maghar_female/maghar_female_2.m2": {
+  "source": "patch-hd-everything",
+  "note": "I-490 portrait camera: auto framing (zep model portrait-fix, ratio 1.6, y 0.2, min share 0.3).",
+  "base_sha256": "4eff2ca8954a72e157475d3f9203a6c5b91cc8d866fac3a2a62cab63e522ca26",
+  "ops": [
+   {
+    "op": "m2.camera.set",
+    "index": 0,
+    "pos": [
+     0.628,
+     -0.648,
+     1.8461
+    ],
+    "target": [
+     -0.1026,
+     -0.0348,
+     1.8544
+    ],
+    "fov": 0.7
+   }
+  ],
+  "result_sha256": "551db4833ac0157837d33ce125ee789995f2ff215ce612ec9c9014f4cb2a8d93",
+  "base_winner": true
+ },
+ "creature/maghar_male/maghar_male_2.m2": {
+  "source": "patch-hd-everything",
+  "note": "I-490 portrait camera: auto framing (zep model portrait-fix, ratio 1.6, y 0.2, min share 0.3).",
+  "base_sha256": "7b5d600b2d1ae6df3b854dc5c327d9df97e96711dae11436cb6f15d17a740610",
+  "ops": [
+   {
+    "op": "m2.camera.set",
+    "index": 0,
+    "pos": [
+     2.3986,
+     -0.9263,
+     1.6813
+    ],
+    "target": [
+     0.4718,
+     -0.0832,
+     1.6132
+    ],
+    "fov": 0.7
+   }
+  ],
+  "result_sha256": "02500fb51648e1d60d0da6501ad1afa8be7e7694b6a0dc8eef1fe14756784a73",
+  "base_winner": true
+ },
+ "creature/maghar_male/maghar_male_3.m2": {
+  "source": "patch-hd-everything",
+  "note": "I-490 portrait camera: auto framing (zep model portrait-fix, ratio 1.6, y 0.2, min share 0.3).",
+  "base_sha256": "c5166a2b66764668b955642586da40a4910647bf535fbe65b738c86f73a1cf19",
+  "ops": [
+   {
+    "op": "m2.camera.set",
+    "index": 0,
+    "pos": [
+     2.5689,
+     -0.9823,
+     1.7115
+    ],
+    "target": [
+     0.476,
+     -0.0667,
+     1.6375
+    ],
+    "fov": 0.7
+   }
+  ],
+  "result_sha256": "45efecc140524b20c6d2e01e58b0aa66ae38b519bef167bad2bbbcb02260147d",
+  "base_winner": true
+ },
+ "creature/nerubiancaster/nerubiancaster.m2": {
+  "source": "projectreforged-wotlk-1.5.5",
+  "note": "I-490 portrait camera: auto framing (zep model portrait-fix, ratio 1.6, y 0.2, min share 0.3).",
+  "base_sha256": "c6f183eb9b23ce36b29a4e38d52f11025a8169965cfaf616909bd374728b85ee",
+  "ops": [
+   {
+    "op": "m2.camera.set",
+    "index": 0,
+    "pos": [
+     2.7819,
+     1.2143,
+     2.7027
+    ],
+    "target": [
+     1.494,
+     0.1171,
+     2.5035
+    ],
+    "fov": 0.95
+   }
+  ],
+  "result_sha256": "14c3f138d299d8a8989a431d8f5e220352b76384717fcf2cfdf594f3a9be6e19",
+  "base_winner": true
+ },
+ "creature/quirajgladiator/quirajgladiator.m2": {
+  "source": "projectreforged-wotlk-1.5.5",
+  "note": "I-490 portrait camera: auto framing (zep model portrait-fix, ratio 1.6, y 0.2, min share 0.3).",
+  "base_sha256": "b045b1c9e00d2233522211bf9fc091cab9e391958b0953d9f6ad1107c1cc9a0d",
+  "ops": [
+   {
+    "op": "m2.camera.set",
+    "index": 0,
+    "pos": [
+     14.1041,
+     5.1033,
+     3.9724
+    ],
+    "target": [
+     3.3953,
+     0.2062,
+     8.4794
+    ],
+    "fov": 0.95
+   }
+  ],
+  "result_sha256": "4c7e8026cdb507cab7e8ffa277059df0e00376cde4aeb9857e1c284da3373acf",
+  "base_winner": true
+ },
+ "creature/snoboldnew/snoboldnew.m2": {
+  "source": "patch-hd-creatures-mounts",
+  "note": "I-490 portrait camera: auto framing (zep model portrait-fix, ratio 1.6, y 0.2, min share 0.3).",
+  "base_sha256": "d4ab160554595a3781bd248c8f9fe18a02b370d7fc91c8001f62bded94900bae",
+  "ops": [
+   {
+    "op": "m2.camera.set",
+    "index": 0,
+    "pos": [
+     0.6702,
+     0.4687,
+     0.9654
+    ],
+    "target": [
+     0.3538,
+     -0.0622,
+     0.8602
+    ],
+    "fov": 0.7
+   }
+  ],
+  "result_sha256": "3989bbb33fd6959291c7912399ac59813b029086e0200d39a9a100d35de90814",
+  "base_winner": true
+ },
+ "creature/yseradragon/yseradragon.m2": {
+  "source": "retail-retroport",
+  "note": "I-490 portrait camera: auto framing (zep model portrait-fix, ratio 1.6, y 0.2, min share 0.3).",
+  "base_sha256": "9ad9a63ac664aa59a8009c9f0a2aa2b4cc5ba78dba3bb4177ef61b306aa3ae8c",
+  "ops": [
+   {
+    "op": "m2.camera.set",
+    "index": 0,
+    "pos": [
+     19.9297,
+     1.5641,
+     9.4173
+    ],
+    "target": [
+     8.0243,
+     0.245,
+     7.1116
+    ],
+    "fov": 0.7854
+   }
+  ],
+  "result_sha256": "9ae4242e460d9f6001c9cbd54ae460acfe2c031befc4817f75fc7a0cc15f8273",
   "base_winner": true
  }
 }

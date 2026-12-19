@@ -51615,7 +51615,7 @@
 ],
 "CREATURE/ARAKKOAOUTLAND/ARAKKOAOUTLAND.M2":[
 "retail-retroport+fixed",
-"b123b3dce8988fcf073bccd2d885a145234678fa"
+"4ed5fe8d0875d8f9550fb59842ad730e6688a9b1"
 ],
 "CREATURE/ARAKKOAOUTLAND/ARAKKOAOUTLAND00.SKIN":[
 "retail-retroport",
@@ -51703,7 +51703,7 @@
 ],
 "CREATURE/ARAKKOAOUTLAND/ARAKKOAOUTLANS.M2":[
 "retail-retroport+fixed",
-"b123b3dce8988fcf073bccd2d885a145234678fa"
+"4ed5fe8d0875d8f9550fb59842ad730e6688a9b1"
 ],
 "CREATURE/ARAKKOAOUTLAND/ARAKKOAOUTLANS00.SKIN":[
 "retail-retroport",
@@ -51791,7 +51791,7 @@
 ],
 "CREATURE/ARAKKOAOUTLAND/ARAKKOAOUTLANW.M2":[
 "retail-retroport+fixed",
-"b123b3dce8988fcf073bccd2d885a145234678fa"
+"4ed5fe8d0875d8f9550fb59842ad730e6688a9b1"
 ],
 "CREATURE/ARAKKOAOUTLAND/ARAKKOAOUTLANW00.SKIN":[
 "retail-retroport",
@@ -57683,7 +57683,7 @@
 ],
 "CREATURE/COSMICFLYERMOUNT/COSMICFLYERMOUNT.M2":[
 "retail+fixed",
-"2b7b9f9ea693ede2fb856349c99997ae7bc284be"
+"d83ba640548c0b1b1211b821e6b4e7e1e324c1e7"
 ],
 "CREATURE/COSMICFLYERMOUNT/COSMICFLYERMOUNT00.SKIN":[
 "retail",
@@ -59303,7 +59303,7 @@
 ],
 "CREATURE/DIEMETRADON/DIEMETRADON.M2":[
 "patch-hd-creatures-mounts+fixed",
-"b75362791761ef647abe3c4339c6c381a272ae1b"
+"8207bcb0e00d01f07ff8be4236c9f78346c39474"
 ],
 "CREATURE/DIEMETRADON/DIEMETRADON00.SKIN":[
 "patch-hd-creatures-mounts",
@@ -59807,7 +59807,7 @@
 ],
 "CREATURE/DRAGON/DRAGON.M2":[
 "patch-hd-everything+fixed",
-"30e1bb3b9fe2ad6397c1abc4ffa5c2aaed46a2c6"
+"b146d3316f93a252c66babd58daa781f31811f3d"
 ],
 "CREATURE/DRAGON/DRAGON00.SKIN":[
 "patch-hd-everything",
@@ -60111,7 +60111,7 @@
 ],
 "CREATURE/DRAGON/LETHON.M2":[
 "patch-hd-everything+fixed",
-"30e1bb3b9fe2ad6397c1abc4ffa5c2aaed46a2c6"
+"b146d3316f93a252c66babd58daa781f31811f3d"
 ],
 "CREATURE/DRAGON/LETHON00.SKIN":[
 "patch-hd-everything",
@@ -60243,7 +60243,7 @@
 ],
 "CREATURE/DRAGON2/DRAGON2.M2":[
 "retail-retroport+fixed",
-"2fad3513a9478d1315272cf0c2390cb01f354080"
+"458a1050ef27fd8548f8bf825b386496ec61b869"
 ],
 "CREATURE/DRAGON2/DRAGON200.SKIN":[
 "retail-retroport",
@@ -60375,7 +60375,7 @@
 ],
 "CREATURE/DRAGON_UNDEAD/DRAGON_UNDEAD.M2":[
 "patch-hd-creatures-mounts+fixed",
-"439e95af8ed8a8d9cd22d93fd990918020edc83c"
+"b1c884a4e4e24402ff29007c9e5a168a1aaeb84c"
 ],
 "CREATURE/DRAGON_UNDEAD/DRAGON_UNDEAD00.SKIN":[
 "patch-hd-creatures-mounts",
@@ -60807,7 +60807,7 @@
 ],
 "CREATURE/DRAGONKALECGOS2/DRAGONKALECGOS2.M2":[
 "patch-hd-everything+fixed",
-"f0b211bac963c3b95356aa0ab9f9567d097ac96b"
+"7add5b1094467da0f0dacecfe441343074769844"
 ],
 "CREATURE/DRAGONKALECGOS2/DRAGONKALECGOS200.SKIN":[
 "patch-hd-everything",
@@ -63055,7 +63055,7 @@
 ],
 "CREATURE/DRAKE2/DRAKE2AZURE.M2":[
 "patch-hd-creatures-mounts+fixed",
-"b7fcbf0389d327ef7acf3f4d30feb36758d2b232"
+"531d21a808441c3ed3ea58cf45e59af5e117f65b"
 ],
 "CREATURE/DRAKE2/DRAKE2AZURE00.SKIN":[
 "patch-hd-creatures-mounts",
@@ -63111,7 +63111,7 @@
 ],
 "CREATURE/DRAKE2/NORTHRENDDRAKE2.M2":[
 "patch-hd-everything+fixed",
-"6e8640c857266b3f62ac97955333be7f74a7e260"
+"321d824861e03fdc99ee5cf1d14709847f0d5f9e"
 ],
 "CREATURE/DRAKE2/NORTHRENDDRAKE200.SKIN":[
 "patch-hd-everything",
@@ -63163,7 +63163,7 @@
 ],
 "CREATURE/DRAKE2/NORTHRENDDRAKE2AZURE.M2":[
 "patch-hd-creatures-mounts+fixed",
-"b755d4c4cb1176ef1596201adb93ab4c47f56a3a"
+"425608fb0da7476502925df4547f1ca73a23f127"
 ],
 "CREATURE/DRAKE2/NORTHRENDDRAKE2AZURE00.SKIN":[
 "patch-hd-creatures-mounts",
@@ -67034,8 +67034,8 @@
 "3d6c4f240ca784752575a2f233cd62fb84e0b369"
 ],
 "CREATURE/FAERIEDRAGON/FAERIEDRAGON.M2":[
-"patch-hd-creatures-mounts",
-"bf721e6e8cc62e543661a317c72c58c59e3a1085"
+"patch-hd-creatures-mounts+fixed",
+"37702e565a76ab8f7c019b2b6cd4c16e8224a519"
 ],
 "CREATURE/FAERIEDRAGON/FAERIEDRAGON00.SKIN":[
 "patch-hd-creatures-mounts",
@@ -69503,7 +69503,7 @@
 ],
 "CREATURE/FORCEOFNATURE/FORCEOFNATURE.M2":[
 "patch-hd-creatures-mounts+fixed",
-"72391e7f39ad55e17901d37d6d4d2347c0184703"
+"8e665d5a876cc1b829aeef89d1e8fdf357d161b2"
 ],
 "CREATURE/FORCEOFNATURE/FORCEOFNATURE00.SKIN":[
 "patch-hd-creatures-mounts",
@@ -73138,8 +73138,8 @@
 "e549f222bf52ef754ad6b1ebe1e7f98a42db0a32"
 ],
 "CREATURE/GRELL/GRELL.M2":[
-"patch-hd-creatures-mounts",
-"90fbd1dd3465498f0ff6bb0a0788a3b5003391a7"
+"patch-hd-creatures-mounts+fixed",
+"f2dd0f80ba3e01b6cd8d90eb2c937ff066138b30"
 ],
 "CREATURE/GRELL/GRELL00.SKIN":[
 "patch-hd-creatures-mounts",
@@ -73955,7 +73955,7 @@
 ],
 "CREATURE/HAKKAR/HAKKAR.M2":[
 "patch-hd-creatures-mounts+fixed",
-"cbe6f97981667790bbffd5664a815c8da39d7d37"
+"ff6c4a0076a8c8520ab1795726f29e27085929de"
 ],
 "CREATURE/HAKKAR/HAKKAR00.SKIN":[
 "patch-hd-creatures-mounts",
@@ -74799,7 +74799,7 @@
 ],
 "CREATURE/HIPPOGRYPH/HIPPOGRYPHPET.M2":[
 "projectreforged-wotlk-1.5.5+fixed",
-"67517f585ac84c4f20dafd800284ec955277bb73"
+"c6eaf2f4fbeedd46d72b5adcfce12a9c493efd9e"
 ],
 "CREATURE/HIPPOGRYPH/HIPPOGRYPHPET00.SKIN":[
 "projectreforged-wotlk-1.5.5",
@@ -74915,7 +74915,7 @@
 ],
 "CREATURE/HIPPOGRYPHMOUNT/HIPPOGRYPHMOUNT.M2":[
 "patch-hd-everything+fixed",
-"e7db8d92558755d774617c1e812e4847393b84ae"
+"57f8dd5353a538d0cef6a6646f1c611852e56b7c"
 ],
 "CREATURE/HIPPOGRYPHMOUNT/HIPPOGRYPHMOUNT00.SKIN":[
 "patch-hd-everything",
@@ -74991,7 +74991,7 @@
 ],
 "CREATURE/HIPPOGRYPHMOUNTNIGHTELF/HIPPOGRYPHMOUNTNIGHTELF.M2":[
 "patch-hd-everything+fixed",
-"cedfbacfc8b83f74abc9d64078a0a0506f38b698"
+"c1d69ec5c9fbbe5a3d72dd589b17fe6a230f8d49"
 ],
 "CREATURE/HIPPOGRYPHMOUNTNIGHTELF/HIPPOGRYPHMOUNTNIGHTELF00.SKIN":[
 "patch-hd-everything",
@@ -75835,7 +75835,7 @@
 ],
 "CREATURE/HUMANMALEKID/ARGENTSQUIREHUMANMALEKID.M2":[
 "patch-hd-creatures-mounts+fixed",
-"a1547044ee82e22d07be1c1c9e375292e2d5b859"
+"9fd57c88bd9eae0d14d4edb72a3820ddb62df25d"
 ],
 "CREATURE/HUMANMALEKID/ARGENTSQUIREHUMANMALEKID00.SKIN":[
 "patch-hd-creatures-mounts",
@@ -76287,7 +76287,7 @@
 ],
 "CREATURE/HYDRAOUTLAND/HYDRAOUTLAND.M2":[
 "patch-hd-creatures-mounts+fixed",
-"5a04ea6f409a5a7afe018eec74d36d081786fb2e"
+"7bf1f6e75d82ab20280c3a326a3cfff0253e2636"
 ],
 "CREATURE/HYDRAOUTLAND/HYDRAOUTLAND00.SKIN":[
 "patch-hd-creatures-mounts",
@@ -76707,7 +76707,7 @@
 ],
 "CREATURE/IMP2/IMP.M2":[
 "retail-retroport+fixed",
-"fc2d57ae59689c2e7eee248cecf97fdc19e82ff2"
+"34f7aa767022800c973f3f6770cf0bd1bea5166f"
 ],
 "CREATURE/IMP2/IMP00.SKIN":[
 "retail-retroport",
@@ -76759,7 +76759,7 @@
 ],
 "CREATURE/IMP3/IMP3.M2":[
 "retail+fixed",
-"91f1edccfb8657b625b17117f9169a7ff6dd043a"
+"0e348efb28aedb313506966e8568de44e0843007"
 ],
 "CREATURE/IMP3/IMP300.SKIN":[
 "retail",
@@ -78991,7 +78991,7 @@
 ],
 "CREATURE/KEEPEROFTHEGROVE/KEEPEROFTHEGROVE.M2":[
 "patch-hd-creatures-mounts+fixed",
-"6af4fedf67ccfbe066c71c584129c80a31a4a7ef"
+"f6b7bb6fc48724d17dba11f72d7cca737534f691"
 ],
 "CREATURE/KEEPEROFTHEGROVE/KEEPEROFTHEGROVE00.SKIN":[
 "patch-hd-creatures-mounts",
@@ -79463,7 +79463,7 @@
 ],
 "CREATURE/KINGVARIANWRYNN/KINGVARIANWRYNN.M2":[
 "patch-hd-creatures-mounts+fixed",
-"63c89afa4c01ebf0233e0a343e8a43768af435ae"
+"75240d17fea787ddfb0dceb86c1d999ab4020efe"
 ],
 "CREATURE/KINGVARIANWRYNN/KINGVARIANWRYNN00.SKIN":[
 "patch-hd-creatures-mounts",
@@ -80207,7 +80207,7 @@
 ],
 "CREATURE/KODOBEAST/RIDINGKODO.M2":[
 "patch-hd-everything+fixed",
-"5a5d9817d17f4223d61486491e473e8fc1b1ee56"
+"e5a34c9925acf93db90b60bc379090db087ea4c0"
 ],
 "CREATURE/KODOBEAST/RIDINGKODO00.SKIN":[
 "patch-hd-everything",
@@ -80502,8 +80502,8 @@
 "e05d8ca5374c79c2d8519a53d82ee6dac57a7de2"
 ],
 "CREATURE/KRAULSPINEANUBISATH/ANUBISATH.M2":[
-"patch-hd-creatures-mounts",
-"fc746af7cf907e1479f96f3a60ecdac8a430f258"
+"patch-hd-creatures-mounts+fixed",
+"5f31e6985765746ec08cca9f35e78664e02e3167"
 ],
 "CREATURE/KRAULSPINEANUBISATH/ANUBISATH00.SKIN":[
 "patch-hd-creatures-mounts",
@@ -80966,8 +80966,8 @@
 "ee72b47c821837547552efa72e5d530248bfaee4"
 ],
 "CREATURE/LADYVASHJ/LADYVASHJ.M2":[
-"patch-hd-everything",
-"163aa6d320cd14b9f2cc80dd0d7276c53b8b2a70"
+"patch-hd-everything+fixed",
+"cbf68f6ec8a3db432376a0008f48175036c3354d"
 ],
 "CREATURE/LADYVASHJ/LADYVASHJ00.SKIN":[
 "patch-hd-everything",
@@ -82530,8 +82530,8 @@
 "8847b83841f0854e617f7f3db8f69fc50336f1af"
 ],
 "CREATURE/MAGHAR_FEMALE/MAGHAR_FEMALE_1.M2":[
-"patch-hd-everything",
-"237b60176494a37c8b638c29c7fd455202fe29ed"
+"patch-hd-everything+fixed",
+"8886442fce7d417f59b35fe438f958c74c2fc99c"
 ],
 "CREATURE/MAGHAR_FEMALE/MAGHAR_FEMALE_100.SKIN":[
 "patch-hd-everything",
@@ -82746,8 +82746,8 @@
 "0c8f5e5cdc7060fd355a15f3e859532e3af3f8cd"
 ],
 "CREATURE/MAGHAR_FEMALE/MAGHAR_FEMALE_2.M2":[
-"patch-hd-everything",
-"915d3c2f1a05b0dadef196b231ade3f9382bda79"
+"patch-hd-everything+fixed",
+"ca9baef7aaefab3ae52547f3bed9da7961e8df60"
 ],
 "CREATURE/MAGHAR_FEMALE/MAGHAR_FEMALE_200.SKIN":[
 "patch-hd-everything",
@@ -83298,8 +83298,8 @@
 "ec4db3ecea4e5d356778f7d4bae8f922602b27b8"
 ],
 "CREATURE/MAGHAR_MALE/MAGHAR_MALE_2.M2":[
-"patch-hd-everything",
-"4d91a2029131d83fa70197bed3c0b9bd00d0d87d"
+"patch-hd-everything+fixed",
+"41e4200489f3f0f068130663619edf3e3bc74b68"
 ],
 "CREATURE/MAGHAR_MALE/MAGHAR_MALE_200.SKIN":[
 "patch-hd-everything",
@@ -83522,8 +83522,8 @@
 "ec4db3ecea4e5d356778f7d4bae8f922602b27b8"
 ],
 "CREATURE/MAGHAR_MALE/MAGHAR_MALE_3.M2":[
-"patch-hd-everything",
-"2e33d9a689ef8d8c4545dfcbab0671eac451d644"
+"patch-hd-everything+fixed",
+"9c60721296dfe7d1511825b00578d82de1c3a6f6"
 ],
 "CREATURE/MAGHAR_MALE/MAGHAR_MALE_300.SKIN":[
 "patch-hd-everything",
@@ -85459,7 +85459,7 @@
 ],
 "CREATURE/MIEV/MIEV.M2":[
 "patch-hd-creatures-mounts+fixed",
-"1b5dae1f2a10ef0eaa7ef9cd442cf2b443937b26"
+"98db2c3670df31c3e189b6570207e12f63d8ecbe"
 ],
 "CREATURE/MIEV/MIEV00.SKIN":[
 "patch-hd-creatures-mounts",
@@ -87251,7 +87251,7 @@
 ],
 "CREATURE/NAGAFEMALE/SIREN.M2":[
 "patch-hd-creatures-mounts+fixed",
-"7cf88d60bbf3aa4968b51f7d3fc59e6963c75a14"
+"468cc1a32264ba3afc60fdabe0d6aadceca9f503"
 ],
 "CREATURE/NAGAFEMALE/SIREN00.SKIN":[
 "patch-hd-creatures-mounts",
@@ -87699,7 +87699,7 @@
 ],
 "CREATURE/NECROMANCER/NECROMANCER.M2":[
 "projectreforged-wotlk-1.5.5+fixed",
-"02d4d6a1339d919b6c7a40b0de9da0074af4c244"
+"d692e0df95ae7e756bdcd9f9c0fc672477e4a844"
 ],
 "CREATURE/NECROMANCER/NECROMANCER00.SKIN":[
 "projectreforged-wotlk-1.5.5",
@@ -87770,8 +87770,8 @@
 "4a603795058038b2773a76c000ac956f297b8fff"
 ],
 "CREATURE/NERUBIANCASTER/NERUBIANCASTER.M2":[
-"projectreforged-wotlk-1.5.5",
-"41c7634e8b03a91411119a3a0db061c1159f7966"
+"projectreforged-wotlk-1.5.5+fixed",
+"e989d449325cb84d71161e4ef1b55c16cf39117c"
 ],
 "CREATURE/NERUBIANCASTER/NERUBIANCASTER00.SKIN":[
 "projectreforged-wotlk-1.5.5",
@@ -88147,7 +88147,7 @@
 ],
 "CREATURE/NETHERDRAK2/NETHERDRAKE2.M2":[
 "projectreforged-wotlk-1.5.5+fixed",
-"30dbd0dc6b8214b46ee04cb87f728cbace9f0ddb"
+"a5c194260605ed8fa39dc165e4fd818b18be4912"
 ],
 "CREATURE/NETHERDRAK2/NETHERDRAKE200.SKIN":[
 "projectreforged-wotlk-1.5.5",
@@ -88583,7 +88583,7 @@
 ],
 "CREATURE/NIGHTBANE/NIGHTBANE.M2":[
 "projectreforged-wotlk-1.5.5+fixed",
-"6802a4a676c4ee47876a9be1ca2871e3ccc98824"
+"7dfa1b6b4d0a78bc36b45fa6d21f942de27829a2"
 ],
 "CREATURE/NIGHTBANE/NIGHTBANE00.SKIN":[
 "projectreforged-wotlk-1.5.5",
@@ -89507,7 +89507,7 @@
 ],
 "CREATURE/NOZDORMUDRAGON2/NOZDORMUDRAGON2.M2":[
 "retail-retroport+fixed",
-"e0ff7b83ca39b718176bff220b4fa180986a7d9a"
+"6a226286b9e9963fd218f90804ffa55f31bf5b12"
 ],
 "CREATURE/NOZDORMUDRAGON2/NOZDORMUDRAGON200.SKIN":[
 "retail-retroport",
@@ -90819,7 +90819,7 @@
 ],
 "CREATURE/ORCMALEKID/ORCMALEKID.M2":[
 "patch-hd-creatures-mounts+fixed",
-"57130d19aeb8b4db50e3550b99342ca3cd75adba"
+"b562f1aeb982c60e21969c7cfaa69af5b723eff2"
 ],
 "CREATURE/ORCMALEKID/ORCMALEKID00.SKIN":[
 "patch-hd-creatures-mounts",
@@ -90835,7 +90835,7 @@
 ],
 "CREATURE/ORCMALEKID/ORCMALEKIDGRUNTLING.M2":[
 "patch-hd-creatures-mounts+fixed",
-"57be05300630e524ac8001d41c81597155c72a34"
+"1331703209d7646333756fba163e5a27f5ccc2c7"
 ],
 "CREATURE/ORCMALEKID/ORCMALEKIDGRUNTLING00.SKIN":[
 "patch-hd-creatures-mounts",
@@ -90895,7 +90895,7 @@
 ],
 "CREATURE/ORCMALEKIDBROWN/ORCMALEKIDBROWN.M2":[
 "patch-hd-creatures-mounts+fixed",
-"390221ca73a1f7249611b8d605e38e7a23f263e6"
+"75151a4187c03f7c9de741a96a60f1f189e01bc0"
 ],
 "CREATURE/ORCMALEKIDBROWN/ORCMALEKIDBROWN00.SKIN":[
 "patch-hd-creatures-mounts",
@@ -92918,8 +92918,8 @@
 "41a14e88d4b029fb5e86da6482a945e4ac557c42"
 ],
 "CREATURE/QUIRAJGLADIATOR/QUIRAJGLADIATOR.M2":[
-"projectreforged-wotlk-1.5.5",
-"881bff0547ef31251fc11914d5e7f3168dda12e0"
+"projectreforged-wotlk-1.5.5+fixed",
+"466368a04fb46b5e4f627de692634c14a83aaadc"
 ],
 "CREATURE/QUIRAJGLADIATOR/QUIRAJGLADIATOR00.SKIN":[
 "projectreforged-wotlk-1.5.5",
@@ -93363,7 +93363,7 @@
 ],
 "CREATURE/RAPTOR/RAPTOR.M2":[
 "patch-hd-creatures-mounts+fixed",
-"a68e0e28265f8c6e5bae3664e875513473bba257"
+"2c8cee594e93dd4d85cfaf3a5f9746d9e94fb402"
 ],
 "CREATURE/RAPTOR/RAPTOR00.SKIN":[
 "patch-hd-creatures-mounts",
@@ -93659,7 +93659,7 @@
 ],
 "CREATURE/REANIMATEDMANNOROTH/REANIMATEDMANNOROTHHULKED.M2":[
 "retail-retroport+fixed",
-"cf9f856c0c36b9766a829fb41727bce00058f023"
+"2d3ce5bee1f9ee8823b9ab53acc3638e137feb95"
 ],
 "CREATURE/REANIMATEDMANNOROTH/REANIMATEDMANNOROTHHULKED00.SKIN":[
 "retail-retroport",
@@ -94435,7 +94435,7 @@
 ],
 "CREATURE/RIDINGHORSE/RIDINGHORSEPVPT2.M2":[
 "patch-hd-creatures-mounts+fixed",
-"b532fed3f27c25e09c50ff8d83f452007c8b97e1"
+"691b461ee0fa7778aa7eb0333a7684824883727f"
 ],
 "CREATURE/RIDINGHORSE/RIDINGHORSEPVPT200.SKIN":[
 "patch-hd-creatures-mounts",
@@ -95663,7 +95663,7 @@
 ],
 "CREATURE/SATYR/SATYR.M2":[
 "patch-hd-creatures-mounts+fixed",
-"fc4dccf0c534b89d8c8f88d1d30d0cfc2596cddd"
+"e86b221306dae01a53bccaeb01beae344696a3c2"
 ],
 "CREATURE/SATYR/SATYR00.SKIN":[
 "patch-hd-creatures-mounts",
@@ -96131,7 +96131,7 @@
 ],
 "CREATURE/SEAGIANT/SEAGIANT.M2":[
 "projectreforged-wotlk-1.5.5+fixed",
-"a0f1d18811fb374a9c2a67b49c74c812c8b7e15a"
+"07d07dac6b90053315e05ba706f3efe4e136dbd2"
 ],
 "CREATURE/SEAGIANT/SEAGIANT00.SKIN":[
 "projectreforged-wotlk-1.5.5",
@@ -96787,7 +96787,7 @@
 ],
 "CREATURE/SHIVANPRIESTESSFEL/SHIVANPRIESTESSFEL.M2":[
 "patch-hd-creatures-mounts+fixed",
-"989a46f09dbc7bc4e6f64521a2ad9764c349a6f2"
+"825485fd90452c59c4dce268ee1a5fa93b6a8e76"
 ],
 "CREATURE/SHIVANPRIESTESSFEL/SHIVANPRIESTESSFEL00.SKIN":[
 "patch-hd-creatures-mounts",
@@ -96859,7 +96859,7 @@
 ],
 "CREATURE/SHIVANPRIESTESSFIRE/SHIVANPRIESTESSFIRE.M2":[
 "patch-hd-creatures-mounts+fixed",
-"ad871f144a393e62a3074b06332b51149218150e"
+"079a88ef85f1f3c1aeac948c392ac7b1360cfd81"
 ],
 "CREATURE/SHIVANPRIESTESSFIRE/SHIVANPRIESTESSFIRE00.SKIN":[
 "patch-hd-creatures-mounts",
@@ -97231,7 +97231,7 @@
 ],
 "CREATURE/SILITHIDTANKBOSS/SILITHIDTANKBOSS.M2":[
 "patch-hd-creatures-mounts+fixed",
-"d6b100b77f65d0a3b7bdeedd062faf59c0c94047"
+"33eb7a274131a60edc6ad457f28cf2ab70a10d7b"
 ],
 "CREATURE/SILITHIDTANKBOSS/SILITHIDTANKBOSS00.SKIN":[
 "patch-hd-creatures-mounts",
@@ -97331,7 +97331,7 @@
 ],
 "CREATURE/SILITHIDWASP/SILITHIDWASP.M2":[
 "patch-hd-creatures-mounts+fixed",
-"ceaa78c48667c1725f0319d0b1cd6b461c9ef88a"
+"54e4359bff3118d267ddb2b77066a28f45d314f0"
 ],
 "CREATURE/SILITHIDWASP/SILITHIDWASP00.SKIN":[
 "patch-hd-creatures-mounts",
@@ -97375,7 +97375,7 @@
 ],
 "CREATURE/SILITHIDWASPBOSS/SILITHIDWASPBOSS.M2":[
 "patch-hd-creatures-mounts+fixed",
-"8b9bb32a288e407d6f480f8f8efa9443f5263d12"
+"a35979f43200880cad71f0ea5f6efc82d60e0713"
 ],
 "CREATURE/SILITHIDWASPBOSS/SILITHIDWASPBOSS00.SKIN":[
 "patch-hd-creatures-mounts",
@@ -98170,8 +98170,8 @@
 "ab7780cb8c1dc2d96b205dd2d85fd34a01eef9fe"
 ],
 "CREATURE/SNOBOLDNEW/SNOBOLDNEW.M2":[
-"patch-hd-creatures-mounts",
-"68a0df8936345242ebf8d9aa8184b1ca2bd1e9b9"
+"patch-hd-creatures-mounts+fixed",
+"0edffe550c0d2ee49082ab43df69807a855e4838"
 ],
 "CREATURE/SNOBOLDNEW/SNOBOLDNEW00.SKIN":[
 "patch-hd-creatures-mounts",
@@ -103639,7 +103639,7 @@
 ],
 "CREATURE/UNICORN/UNICORN.M2":[
 "projectreforged-wotlk-1.5.5+fixed",
-"e1d938e0619b90fdbe4c3785e7be840d2cedc4b3"
+"befb9f3c036d6b07291626ee266573aed49a2b9b"
 ],
 "CREATURE/UNICORN/UNICORN00.SKIN":[
 "projectreforged-wotlk-1.5.5",
@@ -107839,7 +107839,7 @@
 ],
 "CREATURE/YETI_HIGH_DEF/YETI_HIGH_DEF.M2":[
 "patch-hd-creatures-mounts+fixed",
-"5273c2605685a446058536094e443eb2fed33757"
+"f19870de1415ddc92f64438e3a1226657543ceba"
 ],
 "CREATURE/YETI_HIGH_DEF/YETI_HIGH_DEF00.SKIN":[
 "patch-hd-creatures-mounts",
@@ -108186,8 +108186,8 @@
 "2ab5519f980d0bb90946ef7ca26f925ff15c6049"
 ],
 "CREATURE/YSERADRAGON/YSERADRAGON.M2":[
-"retail-retroport",
-"bf7c30cc29ebc7cfb15f7a9ec90b688fdbd196b5"
+"retail-retroport+fixed",
+"eec30cbc4024db2a76c7aa30ed79bf5753d7631c"
 ],
 "CREATURE/YSERADRAGON/YSERADRAGON00.SKIN":[
 "retail-retroport",
@@ -108611,7 +108611,7 @@
 ],
 "CREATURE/ZEBRAMOUNT/ZEBRAMOUNT.M2":[
 "patch-hd-everything+fixed",
-"143855876ebef95b14146b43c9e1c9ef3b78f7f5"
+"0e18e762d4af6ef8197e71e46d519ef9353a2933"
 ],
 "CREATURE/ZEBRAMOUNT/ZEBRAMOUNT00.SKIN":[
 "patch-hd-everything",
