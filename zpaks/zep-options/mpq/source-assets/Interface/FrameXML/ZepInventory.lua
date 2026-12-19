@@ -142,8 +142,8 @@ local function IconButton (name, icon, tip, text)
 end
 
 frame.sort = IconButton("ZepInventoryFrameSort", "Interface\\Icons\\INV_Misc_EngGizmos_swissArmy", "Sort bags",
-	"Stacks partial stacks together and orders your bags: gear, consumables, trade goods, then the rest. "
-	.. "Profession bags are left as they are.");
+	"Stacks partial stacks together and orders your bags by quality, then type, from the back: "
+	.. "empty slots end up at the front. Profession bags are left as they are.");
 frame.sort:SetPoint("RIGHT", frame.search, "LEFT", -4, 0);
 frame.sort:SetScript("OnClick", function ()
 	if ( InCombatLockdown() ) then
@@ -163,21 +163,11 @@ end);
 
 -- The key ring stays the stock container (bag -2, not ours): this only opens it.
 frame.keyring = IconButton("ZepInventoryFrameKeyRing", "Interface\\Icons\\INV_Misc_Key_14", KEYRING or "Key Ring",
-	"Opens your key ring.");
+	"Shows your key ring's slots at the top of your bags.");
 frame.keyring:SetPoint("RIGHT", frame.barToggle, "LEFT", -4, 0);
--- Stock (and ElvUI, which hooks updateContainerFrameAnchors after us) anchor the key ring container in the bottom
--- right column, under this window: sit it on top, after their anchoring has run.
-local function AnchorKeyRing ()
-	local id = IsBagOpen(KEYRING_CONTAINER);   -- the override below hands -2 to stock
-	local container = id and _G["ContainerFrame"..id];
-	if ( container and frame:IsShown() ) then
-		container:ClearAllPoints();
-		container:SetPoint("BOTTOMRIGHT", frame, "TOPRIGHT", 0, 4);
-	end
-end
 frame.keyring:SetScript("OnClick", function ()
-	ToggleKeyRing();
-	AnchorKeyRing();
+	state.showKeys = not state.showKeys;
+	ZepInventory_Update();
 end);
 
 if ( not HAS_SORT ) then
@@ -359,7 +349,7 @@ local function BagButton (bag, slot)
 		return button;
 	end
 
-	button = CreateFrame("Button", "ZepInventoryBag" .. bag .. "Slot" .. slot, bagFrames[bag],
+	button = CreateFrame("Button", "ZepInventoryBag" .. (bag < 0 and "Keys" or bag) .. "Slot" .. slot, bagFrames[bag],
 		"ContainerFrameItemButtonTemplate");
 	button:SetID(slot);
 	StyleSlot(button);
@@ -375,10 +365,16 @@ local function BagButton (bag, slot)
 	return button;
 end
 
-for bag = 0, NUM_BAGS do
-	bagFrames[bag] = CreateFrame("Frame", "ZepInventoryBag" .. bag, frame.bags);
-	bagFrames[bag]:SetID(bag);
-	bagFrames[bag]:SetAllPoints(frame.bags);
+-- The key ring (bag -2) is a section at the top of the grid, shown with the key button; its slots are not counted
+-- in the free/total line.
+local KEYS = KEYRING_CONTAINER or -2;
+local KEY_GAP = 6;
+for _, bag in ipairs({ KEYS, 0, 1, 2, 3, 4 }) do
+	if ( bag == KEYS or bag <= NUM_BAGS ) then
+		bagFrames[bag] = CreateFrame("Frame", "ZepInventoryBag" .. (bag < 0 and "Keys" or bag), frame.bags);
+		bagFrames[bag]:SetID(bag);
+		bagFrames[bag]:SetAllPoints(frame.bags);
+	end
 end
 
 local function UpdateSlot (bag, button)
@@ -431,25 +427,42 @@ end
 
 -- Lays the bags out as one grid; returns the number of rows.
 local function LayoutBags ()
-	local index, free, total = 0, 0, 0;
-	for bag = 0, NUM_BAGS do
-		local size = GetContainerNumSlots(bag) or 0;
-		local slots = bagButtons[bag] or {};
-		for slot = 1, math.max(size, #slots) do
-			if ( slot <= size ) then
-				local button = BagButton(bag, slot);
-				local row, col = math.floor(index / COLS), index % COLS;
-				button:ClearAllPoints();
-				button:SetPoint("TOPLEFT", frame.bags, "TOPLEFT", col * (SIZE + GAP), -row * (SIZE + GAP));
-				button:Show();
-				UpdateSlot(bag, button);
-				index = index + 1;
-			elseif ( slots[slot] ) then
-				slots[slot]:Hide();
+	local index, free, total, offset = 0, 0, 0, 0;
+	state.keyRows = 0;
+	for _, bag in ipairs({ KEYS, 0, 1, 2, 3, 4 }) do
+		if ( bag <= NUM_BAGS ) then
+			local size;
+			if ( bag == KEYS ) then
+				size = (state.showKeys and state.tab == "bags") and (GetKeyRingSize() or 0) or 0;
+			else
+				size = GetContainerNumSlots(bag) or 0;
+			end
+			local slots = bagButtons[bag] or {};
+			for slot = 1, math.max(size, #slots) do
+				if ( slot <= size ) then
+					local button = BagButton(bag, slot);
+					local row, col = math.floor(index / COLS), index % COLS;
+					button:ClearAllPoints();
+					button:SetPoint("TOPLEFT", frame.bags, "TOPLEFT", col * (SIZE + GAP), -row * (SIZE + GAP) - offset);
+					button:Show();
+					UpdateSlot(bag, button);
+					index = index + 1;
+				elseif ( slots[slot] ) then
+					slots[slot]:Hide();
+				end
+			end
+			if ( bag == KEYS ) then
+				if ( index > 0 ) then
+					-- The bags start on a fresh row, a little below the keys.
+					state.keyRows = math.ceil(index / COLS);
+					index = state.keyRows * COLS;
+					offset = KEY_GAP;
+				end
+			else
+				free = free + (GetContainerNumFreeSlots(bag) or 0);
+				total = total + size;
 			end
 		end
-		free = free + (GetContainerNumFreeSlots(bag) or 0);
-		total = total + size;
 	end
 	state.free, state.total = free, total;
 	return math.max(1, math.ceil(index / COLS));
@@ -631,7 +644,7 @@ function ZepInventory_Update ()
 	state.rows = rows;
 
 	local width = COLS * SIZE + (COLS - 1) * GAP;
-	local height = rows * SIZE + (rows - 1) * GAP;
+	local height = rows * SIZE + (rows - 1) * GAP + (state.keyRows > 0 and state.tab == "bags" and KEY_GAP or 0);
 	local bar = state.showBar and state.tab == "bags";
 	local gridTop = HEADER + (bar and BAR or 0);
 	frame.bags:SetSize(width, height);
@@ -645,6 +658,7 @@ function ZepInventory_Update ()
 		frame.bar:Hide();
 	end
 	SetTabLook(frame.barToggle, bar);
+	SetTabLook(frame.keyring, state.showKeys);
 
 	-- Grow and shrink from the top right corner, so the tabs and the close button stay under the pointer when
 	-- the height changes (tab switch, a bag equipped).
@@ -695,7 +709,7 @@ function ZepInventory_ApplySearch ()
 		ZepInventory_UpdateVault();
 		return;
 	end
-	for bag = 0, NUM_BAGS do
+	for _, bag in ipairs({ KEYS, 0, 1, 2, 3, 4 }) do
 		local dim = state.hoverBag and state.hoverBag ~= bag;
 		for _, button in pairs(bagButtons[bag] or {}) do
 			if ( button:IsShown() ) then
@@ -799,6 +813,24 @@ function ToggleBackpack ()
 	end
 	if ( frame:IsShown() ) then
 		frame:Hide();
+	else
+		Open();
+	end
+end
+
+-- The key binding and the main bar's key button: the key ring is a section of this window.
+function ToggleKeyRing ()
+	if ( IsOptionFrameOpen() ) then
+		return;
+	end
+	if ( frame:IsShown() and state.showKeys and state.tab == "bags" ) then
+		frame:Hide();
+		return;
+	end
+	state.showKeys = true;
+	state.tab = "bags";
+	if ( frame:IsShown() ) then
+		ZepInventory_Update();
 	else
 		Open();
 	end
