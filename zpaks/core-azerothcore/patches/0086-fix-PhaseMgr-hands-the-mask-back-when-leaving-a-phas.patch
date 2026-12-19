@@ -1,0 +1,85 @@
+From 6cbb46d5d2551ab45707e93b1688ee1e10fb4f87 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Sat, 19 Dec 2026 12:31:39 +0000
+Subject: [PATCH] fix: PhaseMgr hands the mask back when leaving a phased zone
+ (ACI-575)
+
+- Recalculate in a zone with no phase_definitions used to return at once,
+  so a player who hearthed/flew/teleported out of Gilneas, Kezan or the
+  Lost Isles kept that zone's mask (e.g. 2050) and saw no NPCs until relog.
+- PhaseMgr now remembers the mask it applied. In an unphased zone, if the
+  player still has exactly that mask and is not in GM mode, it restores
+  GetPhaseByAuras() or PHASEMASK_NORMAL (same as .gm off).
+- A mask set since by a phase aura, .modify phase or GM mode is left alone.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJTszCPe7S31Jed8ChX
+---
+ src/server/game/Maps/PhaseMgr.cpp | 18 +++++++++++++++++-
+ src/server/game/Maps/PhaseMgr.h   |  4 +++-
+ 2 files changed, 20 insertions(+), 2 deletions(-)
+
+diff --git a/src/server/game/Maps/PhaseMgr.cpp b/src/server/game/Maps/PhaseMgr.cpp
+index abfb14256..132cc490c 100644
+--- a/src/server/game/Maps/PhaseMgr.cpp
++++ b/src/server/game/Maps/PhaseMgr.cpp
+@@ -16,10 +16,24 @@ void PhaseMgr::Recalculate()
+     PhaseDefinitionStore const& store = sObjectMgr->GetPhaseDefinitionStore();
+     PhaseDefinitionStore::const_iterator itr = store.find(_player->GetZoneId());
+     if (itr == store.end())
+-        return; // this zone is not phased — leave the phasemask as-is (auras / other systems own it)
++    {
++        // Zeppelin ACI-575: this zone is not phased. If the mask is still the one PhaseMgr set in the
++        // zone we left, hand it back to the auras (as .gm off does), else the player keeps e.g. Gilneas
++        // 2050 and sees no NPCs here. A mask something else set since (phase aura, .modify phase, GM
++        // mode) is left alone.
++        if (_appliedMask && !_player->IsGameMaster() && _player->GetPhaseMask() == _appliedMask)
++        {
++            uint32 const auraMask = _player->GetPhaseByAuras();
++            _player->SetPhaseMask(auraMask ? auraMask : uint32(PHASEMASK_NORMAL), true);
++        }
++
++        _appliedMask = 0;
++        return;
++    }
+ 
+     if (_player->IsGameMaster())
+     {
++        _appliedMask = 0; // Zeppelin ACI-575: GM mode owns the mask (.gm off restores it)
+         if (_player->GetPhaseMask() != uint32(PHASEMASK_ANYWHERE))
+             _player->SetPhaseMask(PHASEMASK_ANYWHERE, true);
+         return;
+@@ -46,6 +60,8 @@ void PhaseMgr::Recalculate()
+     uint32 const finalMask = phasemask ? phasemask : uint32(PHASEMASK_NORMAL);
+     if (_player->GetPhaseMask() != finalMask)
+         _player->SetPhaseMask(finalMask, true);
++
++    _appliedMask = finalMask; // Zeppelin ACI-575: PhaseMgr owns this mask until the player leaves the zone
+ }
+ 
+ uint32 TerrainSwapInfo::Resolve(uint32 phaseMask) const
+diff --git a/src/server/game/Maps/PhaseMgr.h b/src/server/game/Maps/PhaseMgr.h
+index 3d118a807..c3e5dd9ee 100644
+--- a/src/server/game/Maps/PhaseMgr.h
++++ b/src/server/game/Maps/PhaseMgr.h
+@@ -73,7 +73,8 @@ public:
+     explicit PhaseMgr(Player* player) : _player(player) { }
+ 
+     // Recompute the player's definition-driven phasemask for their current zone and apply it.
+-    // Safe to call when the current zone has no phase_definitions (no-op).
++    // When the current zone has no phase_definitions, a mask PhaseMgr set in the previous zone is
++    // handed back to the phase auras (or PHASEMASK_NORMAL); otherwise a no-op (ACI-575).
+     void Recalculate();
+ 
+     // Fired when something that a phase condition could depend on changed (zone change,
+@@ -82,6 +83,7 @@ public:
+ 
+ private:
+     Player* _player;
++    uint32 _appliedMask = 0; // Zeppelin ACI-575: last mask Recalculate applied in a phased zone, 0 = none
+ };
+ 
+ #endif // ZEPPELIN_PHASEMGR_H
+-- 
+2.34.1
+
