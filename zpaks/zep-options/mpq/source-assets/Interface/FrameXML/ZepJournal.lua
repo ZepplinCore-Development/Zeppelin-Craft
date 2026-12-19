@@ -189,6 +189,15 @@ for i = 1, GRID_COLS * GRID_ROWS do
 	b.name:SetJustifyH("LEFT");
 	b.levels = b:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall");
 	b.levels:SetPoint("BOTTOMLEFT", b, "BOTTOMLEFT", 6, 5);
+	-- a zone: its "Explore <zone>" achievement icon
+	b.ach = b:CreateTexture(nil, "ARTWORK");
+	b.ach:SetWidth(40);
+	b.ach:SetHeight(40);
+	b.ach:SetPoint("TOPRIGHT", b, "TOPRIGHT", -6, -6);
+	b.achRing = b:CreateTexture(nil, "BORDER");
+	b.achRing:SetTexture(0, 0, 0, 0.8);
+	b.achRing:SetPoint("TOPLEFT", b.ach, "TOPLEFT", -2, 2);
+	b.achRing:SetPoint("BOTTOMRIGHT", b.ach, "BOTTOMRIGHT", 2, -2);
 	b:SetHighlightTexture("Interface\\Buttons\\UI-Listbox-Highlight2", "ADD");
 	b:SetScript("OnClick", function (self) state.inst = self.index; state.enc = nil; state.diff = nil; Refresh(); end);
 	grid[i] = b;
@@ -231,6 +240,14 @@ local instName = inst:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge");
 instName:SetPoint("BOTTOMLEFT", instArt, "BOTTOMLEFT", 6, 6);
 instName:SetPoint("RIGHT", instArt, "RIGHT", -4, 0);
 instName:SetJustifyH("LEFT");
+local instAch = inst:CreateTexture(nil, "OVERLAY");
+instAch:SetWidth(32);
+instAch:SetHeight(32);
+instAch:SetPoint("TOPRIGHT", instArt, "TOPRIGHT", -5, -5);
+local instAchRing = inst:CreateTexture(nil, "ARTWORK");
+instAchRing:SetTexture(0, 0, 0, 0.8);
+instAchRing:SetPoint("TOPLEFT", instAch, "TOPLEFT", -2, 2);
+instAchRing:SetPoint("BOTTOMRIGHT", instAch, "BOTTOMRIGHT", 2, -2);
 local instArtButton = CreateFrame("Button", nil, inst);
 instArtButton:SetAllPoints(instArt);
 instArtButton:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD");
@@ -264,6 +281,19 @@ for i = 1, 20 do
 	b.sel:SetTexture("Interface\\QuestFrame\\UI-QuestLogTitleHighlight");
 	b.sel:SetBlendMode("ADD");
 	b.sel:SetVertexColor(1, 0.82, 0, 0.6);
+	-- on a zone page each row carries its map marker (same number, same colour): the legend of the map
+	b.badge = b:CreateTexture(nil, "ARTWORK");
+	b.badge:SetTexture("Interface\\CharacterFrame\\TempPortraitAlphaMask");
+	b.badge:SetWidth(16);
+	b.badge:SetHeight(16);
+	b.badge:SetPoint("LEFT", b, "LEFT", 5, 0);
+	b.badgeRing = b:CreateTexture(nil, "BORDER");
+	b.badgeRing:SetTexture("Interface\\CharacterFrame\\TempPortraitAlphaMask");
+	b.badgeRing:SetVertexColor(1, 0.82, 0);
+	b.badgeRing:SetPoint("TOPLEFT", b.badge, "TOPLEFT", -1, 1);
+	b.badgeRing:SetPoint("BOTTOMRIGHT", b.badge, "BOTTOMRIGHT", 1, -1);
+	b.num = b:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall");
+	b.num:SetPoint("CENTER", b.badge, "CENTER", 0, 0);
 	b.text = b:CreateFontString(nil, "OVERLAY", "GameFontNormal");
 	b.text:SetPoint("LEFT", b, "LEFT", 8, 0);
 	b.text:SetPoint("RIGHT", b, "RIGHT", -4, 0);
@@ -361,7 +391,7 @@ end);
 
 -- [[ Content rows (pooled) ]] --
 local textPool, iconPool, lootPool = {}, {}, {};
-local mapFrame;
+local mapFrame, mapView;
 local used = { text = 0, icon = 0, loot = 0 };
 
 local function TakeText (font)
@@ -455,7 +485,7 @@ local function ReleaseContent ()
 	for i = 1, #iconPool do iconPool[i]:Hide(); end
 	for i = 1, #lootPool do lootPool[i]:Hide(); end
 	used.text, used.icon, used.loot = 0, 0, 0;
-	if ( mapFrame ) then mapFrame:Hide(); end
+	if ( mapView ) then mapView:Hide(); end
 end
 
 -- Lay text out top-down; returns the new y.
@@ -469,7 +499,12 @@ local function AddText (y, text, font, indent, r, g, b)
 	return y + fs:GetHeight() + 4;
 end
 
-mapFrame = CreateFrame("Frame", nil, content);
+-- mapView clips; mapFrame (its scroll child) is the whole map, drawn larger to zoom a creature's page onto its camps
+mapView = CreateFrame("ScrollFrame", nil, content);
+mapFrame = CreateFrame("Frame", nil, mapView);
+mapFrame:SetWidth(1);
+mapFrame:SetHeight(1);
+mapView:SetScrollChild(mapFrame);
 local mapTiles = {};
 for i = 1, 12 do
 	mapTiles[i] = mapFrame:CreateTexture(nil, "ARTWORK");
@@ -512,59 +547,107 @@ local function TakePin ()
 	end
 	return p;
 end
--- a crowded map (over 40 pins: Blasted Lands' rares have up to 16 spawn points each) draws small dots without
--- numbers; hovering a creature in the list (or one of its pins) brings its pins up, numbered, and fades the rest
-local PIN_CROWD = 40;
+-- the zone page draws one marker per creature (e.mark), numbered as in the list; a creature's page draws its camps
+-- (every spawn point, e.pins) with its number and the routes it patrols (e.paths, closed loops) as a dotted line
 local function StylePin (p, big, faded)
-	local size = big and 16 or 9;
+	local size = big and 16 or 12;
 	p:SetWidth(size);
 	p:SetHeight(size);
-	if ( big ) then p.num:Show(); else p.num:Hide(); end
-	p:SetAlpha(faded and 0.25 or 1);
-	p:SetFrameLevel(mapFrame:GetFrameLevel() + (big and not faded and 4 or 2));
+	if ( big ) then p.num:SetFontObject(GameFontHighlightSmall); else p.num:SetFontObject(GameFontHighlightExtraSmall or GameFontHighlightSmall); end
+	p:SetAlpha(faded and 0.3 or 1);
+	p:SetFrameLevel(mapFrame:GetFrameLevel() + (faded and 2 or 4));
 end
-local crowded = false;
 PinFocus = function (index)
-	if ( not mapFrame:IsShown() ) then return; end
+	if ( not mapView:IsShown() ) then return; end
 	for k = 1, pinsUsed do
 		local p = pins[k];
-		if ( index ) then StylePin(p, p.index == index or not crowded, p.index ~= index);
-		else StylePin(p, not crowded, false); end
+		StylePin(p, p.big, index and p.index ~= index);
 	end
 end
-local function DrawPins (instance, only)
-	pinsUsed = 0;
-	local total = 0;
-	for index, encId in ipairs(instance.enc) do
-		local e = DATA.encounters[encId];
-		if ( e.pins and (not only or only == index) ) then total = total + #e.pins / 2; end
+local dots, dotsUsed = {}, 0;
+local PATH_DOT = 6;   -- pixels between path dots
+local function DrawPath (pts, w, h)
+	local n = #pts / 2;
+	for k = 1, n do
+		local x1, y1 = pts[k * 2 - 1] * w, pts[k * 2] * h;
+		local j = (k % n) + 1;                              -- the last point walks back to the first
+		local x2, y2 = pts[j * 2 - 1] * w, pts[j * 2] * h;
+		local len = math.sqrt((x2 - x1) ^ 2 + (y2 - y1) ^ 2);
+		local steps = math.max(1, math.floor(len / PATH_DOT));
+		for t = 0, steps - 1 do
+			dotsUsed = dotsUsed + 1;
+			local d = dots[dotsUsed];
+			if ( not d ) then
+				d = mapFrame:CreateTexture(nil, "OVERLAY");
+				d:SetTexture("Interface\\CharacterFrame\\TempPortraitAlphaMask");
+				d:SetVertexColor(1, 0.82, 0, 0.9);
+				d:SetWidth(4);
+				d:SetHeight(4);
+				dots[dotsUsed] = d;
+			end
+			d:ClearAllPoints();
+			d:SetPoint("CENTER", mapFrame, "TOPLEFT", x1 + (x2 - x1) * t / steps, -(y1 + (y2 - y1) * t / steps));
+			d:Show();
+		end
 	end
-	crowded = total > PIN_CROWD;
+end
+local function PlacePin (index, encId, e, x, y, big, w, h)
+	local p = TakePin();
+	p.index, p.encId, p.big = index, encId, big;
+	p.num:SetText(index);
+	if ( e.optional ) then p.dot:SetVertexColor(0.08, 0.08, 0.08); else p.dot:SetVertexColor(0.6, 0.05, 0.05); end
+	p:ClearAllPoints();
+	p:SetPoint("CENTER", mapFrame, "TOPLEFT", x * w, -y * h);
+	StylePin(p, big, false);
+	p:Show();
+end
+local function DrawPins (instance, only)
+	pinsUsed, dotsUsed = 0, 0;
 	local w, h = mapFrame:GetWidth(), mapFrame:GetHeight();
 	for index, encId in ipairs(instance.enc) do
 		local e = DATA.encounters[encId];
-		if ( e.pins and (not only or only == index) ) then
-			for k = 1, #e.pins, 2 do
-				local p = TakePin();
-				p.index, p.encId = index, encId;
-				p.num:SetText(index);
-				if ( e.optional ) then p.dot:SetVertexColor(0.08, 0.08, 0.08); else p.dot:SetVertexColor(0.6, 0.05, 0.05); end
-				p:ClearAllPoints();
-				p:SetPoint("CENTER", mapFrame, "TOPLEFT", e.pins[k] * w, -e.pins[k + 1] * h);
-				StylePin(p, not crowded, false);
-				p:Show();
-			end
+		if ( not only and e.mark ) then
+			PlacePin(index, encId, e, e.mark[1], e.mark[2], true, w, h);
+		elseif ( only == index ) then
+			for _, route in ipairs(e.paths or {}) do DrawPath(route, w, h); end
+			for k = 1, #(e.pins or {}), 2 do PlacePin(index, encId, e, e.pins[k], e.pins[k + 1], false, w, h); end
 		end
 	end
 	for k = pinsUsed + 1, #pins do pins[k]:Hide(); end
+	for k = dotsUsed + 1, #dots do dots[k]:Hide(); end
+end
+-- a creature's page zooms onto the box round its camps and routes (padded): up to 6x for a patrol (most walk a few
+-- dozen yards), 2.5x for camps alone so the zone round them still shows
+local ZOOM_PAD = 0.04;
+local function ZoomBox (e)
+	local x0, y0, x1, y1 = 1, 1, 0, 0;
+	local function add (list)
+		for k = 1, #list, 2 do
+			x0, x1 = math.min(x0, list[k]), math.max(x1, list[k]);
+			y0, y1 = math.min(y0, list[k + 1]), math.max(y1, list[k + 1]);
+		end
+	end
+	add(e.pins or {});
+	for _, route in ipairs(e.paths or {}) do add(route); end
+	if ( x1 < x0 ) then return 1, 0.5, 0.5; end
+	local zoom = math.min(e.paths and 6 or 2.5, 1 / math.max(x1 - x0 + 2 * ZOOM_PAD, y1 - y0 + 2 * ZOOM_PAD));
+	return math.max(1, zoom), (x0 + x1) / 2, (y0 + y1) / 2;
 end
 local function DrawMap (y, instance, only)
 	local floor = instance.floors[state.floor] or instance.floors[1];
-	local scale = contentW / MAP_W;
-	mapFrame:SetWidth(contentW);
-	mapFrame:SetHeight(MAP_H * scale);
-	mapFrame:ClearAllPoints();
-	mapFrame:SetPoint("TOPLEFT", content, "TOPLEFT", 0, -y);
+	local viewH = MAP_H * contentW / MAP_W;
+	local zoom, cx, cy = 1, 0.5, 0.5;
+	if ( instance.zone and only ) then zoom, cx, cy = ZoomBox(DATA.encounters[instance.enc[only]]); end
+	local scale = contentW * zoom / MAP_W;
+	mapView:SetWidth(contentW);
+	mapView:SetHeight(viewH);
+	mapView:ClearAllPoints();
+	mapView:SetPoint("TOPLEFT", content, "TOPLEFT", 0, -y);
+	mapFrame:SetWidth(contentW * zoom);
+	mapFrame:SetHeight(viewH * zoom);
+	mapView:UpdateScrollChildRect();
+	mapView:SetHorizontalScroll(math.max(0, math.min(contentW * zoom - contentW, cx * contentW * zoom - contentW / 2)));
+	mapView:SetVerticalScroll(math.max(0, math.min(viewH * zoom - viewH, cy * viewH * zoom - viewH / 2)));
 	local path = "Interface\\WorldMap\\" .. instance.dmap .. "\\" .. instance.dmap .. (instance.zone and "" or (floor .. "_"));
 	for i, t in ipairs(mapTiles) do
 		local row, col = math.floor((i - 1) / 4), (i - 1) % 4;
@@ -577,9 +660,14 @@ local function DrawMap (y, instance, only)
 		t:ClearAllPoints();
 		t:SetPoint("TOPLEFT", mapFrame, "TOPLEFT", col * 256 * scale, -row * 256 * scale);
 	end
-	mapFrame:Show();
-	if ( instance.zone ) then DrawPins(instance, only); else for _, p in ipairs(pins) do p:Hide(); end pinsUsed = 0; end
-	return y + MAP_H * scale + 8;
+	mapView:Show();
+	if ( instance.zone ) then DrawPins(instance, only);
+	else
+		for _, p in ipairs(pins) do p:Hide(); end
+		for _, d in ipairs(dots) do d:Hide(); end
+		pinsUsed, dotsUsed = 0, 0;
+	end
+	return y + viewH + 8;
 end
 
 local function DrawAbilities (encounter, instance)
@@ -591,9 +679,8 @@ local function DrawAbilities (encounter, instance)
 		if ( instance.lore and instance.lore ~= "" ) then
 			y = AddText(y, instance.lore, GameFontHighlight, 0);
 		elseif ( instance.zone ) then
-			y = AddText(y, "The rares and world bosses of " .. instance.name .. ". Every spawn point is marked; the "
-				.. "number is the creature's place in the list (hover a name to see only its spawn points). Choose one on "
-				.. "the map or on the left.", GameFontHighlight, 0);
+			y = AddText(y, "The rares and world bosses of " .. instance.name .. ". Each has one marker, numbered as "
+				.. "in the list on the left. Choose one to see all its camps and the route it patrols.", GameFontHighlight, 0);
 		else
 			y = AddText(y, "Choose a boss on the left.", GameFontDisable, 0);
 		end
@@ -751,6 +838,19 @@ local function TierInstances ()
 	return out;
 end
 
+local function SetAchievementIcon (tex, ring, instance)
+	local icon;
+	if ( instance.zone and instance.ach ) then
+		icon = select(10, GetAchievementInfo(instance.ach));
+	end
+	if ( icon ) then
+		tex:SetTexture(icon);
+		tex:SetTexCoord(0.07, 0.93, 0.07, 0.93);
+		tex:Show(); ring:Show();
+	else
+		tex:Hide(); ring:Hide();
+	end
+end
 local function SetArt (tex, instance)
 	if ( instance.zone ) then         -- a zone: the middle of its world map
 		tex:SetTexture(instance.dmap and ("Interface\\WorldMap\\" .. instance.dmap .. "\\" .. instance.dmap .. "6")
@@ -781,6 +881,7 @@ Refresh = function (keepScroll)
 				local instance = DATA.instances[index];
 				b.index = index;
 				SetArt(b.art, instance);
+				SetAchievementIcon(b.ach, b.achRing, instance);
 				if ( instance.zone ) then b.art:SetTexCoord(0, 1, 0.26, 0.74); else b.art:SetTexCoord(0, 1, 0, 118 / 128); end
 				b.name:SetText(instance.name);
 				local d = instance.diffs[1];
@@ -813,6 +914,7 @@ Refresh = function (keepScroll)
 	local encounter = state.enc and DATA.encounters[instance.enc[state.enc]];
 	SetCrumb(instance.name, encounter and ("  >  " .. encounter.name) or nil, encounter and true or false);
 	SetArt(instArt, instance);
+	SetAchievementIcon(instAch, instAchRing, instance);
 	instName:SetText(instance.name);
 
 	-- boss list
@@ -833,6 +935,15 @@ Refresh = function (keepScroll)
 				end
 			end
 			b.text:SetText(label);
+			if ( instance.zone and e.mark ) then
+				b.num:SetText(index);
+				if ( e.optional ) then b.badge:SetVertexColor(0.08, 0.08, 0.08); else b.badge:SetVertexColor(0.6, 0.05, 0.05); end
+				b.badge:Show(); b.badgeRing:Show(); b.num:Show();
+				b.text:SetPoint("LEFT", b, "LEFT", 26, 0);
+			else
+				b.badge:Hide(); b.badgeRing:Hide(); b.num:Hide();
+				b.text:SetPoint("LEFT", b, "LEFT", 8, 0);
+			end
 			-- Trash grey, optional bosses (rares, named elites with their own drops) white, bosses gold
 			if ( e.trash ) then b.text:SetTextColor(0.6, 0.6, 0.6);
 			elseif ( e.optional ) then b.text:SetTextColor(0.95, 0.95, 0.95);

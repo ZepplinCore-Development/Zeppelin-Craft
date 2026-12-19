@@ -1101,7 +1101,7 @@ def _emit(instances, encounters, items, icons) -> str:
          '--   instances[i] = { map, name, mname (Map.dbc = GetInstanceInfo name), exp (1-based tier), raid, tex (LFG art), diffs = { {d, label, levels} },'
          ' enc = { encounter index } }',
          '--   instances[i].lore = retail journal instance text; dmap/floors = Interface\\WorldMap\\<dmap>\\<dmap><floor>_<1..12> tiles',
-         '--   instances[i].zone = AreaTable zone id: an open-world zone (rares + world bosses); its map = <dmap>\\<dmap><1..12>, encounters[i].pins = { x, y, ... } (0-1 on that map)',
+         '--   instances[i].zone = AreaTable zone id: an open-world zone (rares + world bosses); its map = <dmap>\\<dmap><1..12>, encounters[i].pins = { x, y, ... } (0-1 on that map) = its camps, mark = { x, y } its one marker on the zone page, paths = { { x, y, ... } } patrol routes (closed), instances[i].ach = "Explore <zone>" achievement (button icon)',
          '--   encounters[i] = { name, creature, loot = { [difficulty] = { itemId, chance x10, pool, ... } } (pool 0 = rolls alone, n = pool n), picks = { [difficulty] = { items pool n drops } }, desc,'
          ' sections = { { depth, kind (1 creature, 2 ability, 3 overview), title, body, icon, spellId[, when[, { difficulties } or false[, { [difficulty] = variant spellId }]]] } } }',
          '--   ZepJournalItems[id] = { name, quality, icon, inventoryType, class, subclass, allowableClass, itemLevel }',
@@ -1115,6 +1115,7 @@ def _emit(instances, encounters, items, icons) -> str:
                  f"enc = {{ {', '.join(map(str, i['enc']))} }}, lore = {_lua_str(i['lore'])}"
                  + (f", dmap = {_lua_str(i['dmap'][0])}, floors = {{ {', '.join(map(str, i['dmap'][1]))} }}" if i['dmap'] else '')
                  + (f", zone = {i['zone']}" if i.get('zone') else '')
+                 + (f", ach = {i['ach']}" if i.get('ach') else '')
                  + " },")
     L += ['\t},', '\tencounters = {']
     for e in encounters:
@@ -1128,6 +1129,9 @@ def _emit(instances, encounters, items, icons) -> str:
                  + ("trash = true, " if e.get('trash') else "") + ("optional = true, " if e.get('optional') else "")
                  + (f"only = {{ {', '.join(map(str, e['only']))} }}, " if e.get('only') else "")
                  + (f"pins = {{ {', '.join(f'{x}, {y}' for x, y in e['pins'])} }}, " if e.get('pins') else "")
+                 + (f"mark = {{ {e['mark'][0]}, {e['mark'][1]} }}, " if e.get('mark') else "")
+                 + ("paths = { " + ', '.join('{ ' + ', '.join(f'{x}, {y}' for x, y in r) + ' }' for r in e['paths']) + " }, "
+                    if e.get('paths') else "")
                  + f"desc = {_lua_str(e['desc'])}, sections = {{ {secs} }} }},")
     L += ['\t},', '};', 'ZepJournalItems = {']
     for iid in sorted(items):

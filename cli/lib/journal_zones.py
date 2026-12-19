@@ -1,8 +1,12 @@
 """ACF-248 Encounter Journal: zone pages - every rare, rare elite and world boss spawned in an open-world zone.
 
 A zone is a journal "instance" with `zone = true`: one difficulty (Normal), its encounters are the zone's rares and
-world bosses, its page is the zone's world map with a numbered pin per spawn point of each of them (all spawn points,
-whether or not that rare is up now: the journal shows everything, the world map shows what is live).
+world bosses. The zone page is the zone's world map with ONE numbered marker per creature (`mark` = its spawn point
+nearest the middle of all of them); the creature's own page maps its camps (`pins` = every spawn point, whether or not
+it is up now: the journal shows everything, the world map shows what is live) and the route it patrols (`paths`).
+Patrol = creature.MovementType 2 with a path_id on creature_addon (per spawn) or creature_template_addon, the points in
+waypoint_data; the core walks the last point back to the first, so a path is drawn closed. Zone button art = the
+zone's "Explore <zone>" achievement icon (`ach`, read in the client with GetAchievementInfo).
 
 Who is in a zone:
   * rare = creature_template rank 4, rare elite = rank 2 (the de-L33TER demotes 2 -> 4, so stock rank comes from the
@@ -29,10 +33,20 @@ from lib import boss_spells
 CONTINENTS = (0, 1, 530, 571)
 BC_ZONES = {3430, 3433, 3487, 3524, 3525, 3557, 4080}   # Eversong, Ghostlands, Silvermoon, Azuremyst, Bloodmyst, Exodar, Quel'Danas
 TIER = {0: 0, 1: 0, 530: 1, 571: 2}
-MAX_PINS = 64                    # spawn points drawn per creature (Foe Reaper 4000 has 41)
+MAX_PINS = 64 
+PATH_STEP = 0.006                # path points closer than this (map fraction) to the last kept one are dropped
+MAX_PATH = 120                   # path points per creature, all its routes together
+                   # spawn points drawn per creature (Foe Reaper 4000 has 41)
 # Cataclysm zones are empty on this server (rare_zones.NO_RARE_ZONES, user 2026-12-15): no journal page
 CATA_ZONES = {'Hyjal', 'Uldum', "Vashj'ir", "Kelp'thar Forest", 'Shimmering Expanse', 'Abyssal Depths', 'Tol Barad',
               'Tol Barad Peninsula', 'Highlands'}
+
+
+def _ach_key(name: str) -> str:
+    """'Explore Tanaris Desert' / 'Explore Storm Peaks' -> the zone names Tanaris / The Storm Peaks."""
+    n = name.lower()
+    n = n[4:] if n.startswith('the ') else n
+    return n[:-7] if n.endswith(' desert') else n
 
 
 def _zone_notable(item: dict, chance: float, custom_min: int, blacklist) -> bool:
@@ -71,6 +85,18 @@ def build(db, loot, text, load_items, zone_tiles: Dict[str, int], custom_min: in
     event = {r['guid'] for r in db.w("SELECT guid FROM game_event_creature")}
     reader = MapHeightReader(rl.DATA_MAPS, cache_size=256)
     zones: Dict[int, dict] = {}
+    paths_of = {}                                       # guid -> path_id of a patrolling spawn
+    for r in db.w(f"SELECT c.guid, IF(ca.path_id > 0, ca.path_id, IFNULL(ta.path_id, 0)) pid FROM creature c "
+                  f"LEFT JOIN creature_addon ca ON ca.guid = c.guid LEFT JOIN creature_template_addon ta ON ta.entry = c.id "
+                  f"WHERE c.MovementType = 2 AND c.map IN ({','.join(map(str, CONTINENTS))}) AND c.id IN "
+                  f"({','.join(map(str, tmpl)) or 0})"):
+        if r['pid']:
+            paths_of[r['guid']] = r['pid']
+    wp = defaultdict(list)
+    if paths_of:
+        for r in db.w(f"SELECT id, position_x x, position_y y FROM waypoint_data WHERE id IN "
+                      f"({','.join(map(str, set(paths_of.values())))}) ORDER BY id, point"):
+            wp[r['id']].append((r['x'], r['y']))
     for r in db.w(f"SELECT guid, id, map, position_x x, position_y y FROM creature WHERE map IN "
                   f"({','.join(map(str, CONTINENTS))}) AND (phaseMask & 1) AND id IN "
                   f"({','.join(map(str, tmpl)) or 0})"):
@@ -81,9 +107,14 @@ def build(db, loot, text, load_items, zone_tiles: Dict[str, int], custom_min: in
             continue
         z = zones.setdefault(zid, {'map': r['map'], 'rares': defaultdict(list)})
         z['rares'][r['id']].append((r['x'], r['y']))
+        if paths_of.get(r['guid']) in wp:
+            z.setdefault('paths', defaultdict(list))[r['id']].append(paths_of[r['guid']])
 
     wma = {r['area_id']: r for r in db.d("SELECT area_id, map_id, area_name, loc_left, loc_right, loc_top, loc_bottom "
                                          "FROM worldmaparea WHERE area_id > 0")}
+    ach = {}
+    for r in db.d("SELECT id, name_enus FROM achievement WHERE name_enus LIKE 'Explore %'"):
+        ach[_ach_key(r['name_enus'][8:])] = r['id']
     abil = boss_spells.boss_abilities(db, {e for z in zones.values() for e in z['rares']})
     ids = {a.spell for v in abil.values() for a in v}
     text.add_spells(ids)
@@ -124,6 +155,20 @@ def build(db, loot, text, load_items, zone_tiles: Dict[str, int], custom_min: in
                 if p and (round(p[0], 2), round(p[1], 2)) not in seen:
                     seen.add((round(p[0], 2), round(p[1], 2)))
                     pins.append(p)
+            mark = None
+            if pins:                                    # the spawn point nearest the middle of all of them
+                cx, cy = sum(p[0] for p in pins) / len(pins), sum(p[1] for p in pins) / len(pins)
+                mark = min(pins, key=lambda p: (p[0] - cx) ** 2 + (p[1] - cy) ** 2)
+            routes, budget = [], MAX_PATH
+            for pid in dict.fromkeys(z.get('paths', {}).get(e, [])):
+                pts = []
+                for x, y in wp[pid]:
+                    p = pin(x, y)
+                    if p and (not pts or abs(p[0] - pts[-1][0]) + abs(p[1] - pts[-1][1]) >= PATH_STEP):
+                        pts.append(p)
+                if len(pts) >= 2 and budget >= len(pts):
+                    routes.append(pts)
+                    budget -= len(pts)
             rank = t['rank']
             if rank in (2, 4):
                 rank = 2 if stock.get(e) == 2 else 4
@@ -137,17 +182,18 @@ def build(db, loot, text, load_items, zone_tiles: Dict[str, int], custom_min: in
                 spots = "1 spawn point, marked on the map." if n == 1 else f"{n} spawn points, all marked on the map."
             else:                                       # several spawns on one spot, or past the cap
                 spots = f"{n} spawn points; the map marks {shown} places."
-            desc = f"{kind}, level {level}. {spots}"
+            desc = f"{kind}, level {level}. {spots}" + (" It patrols the route drawn on the map." if routes else "")
             secs, _, _ = text.our_sections([], abil.get(e, []), cnames, owner=t['name'])
             out_enc.append({'name': t['name'], 'creature': e, 'optional': rank != 3,
                             'loot': {0: [(i, p, 0) for i, p in keep]} if keep else {}, 'picks': {},
-                            'desc': desc, 'sections': secs, 'pins': pins[:MAX_PINS]})
+                            'desc': desc, 'sections': secs, 'pins': pins[:MAX_PINS], 'mark': mark,
+                            'paths': routes})
             enc_ids.append(len(out_enc))
             used_items.update(i for i, _ in keep)
             stats['zone_rares'] += 1
         tier = 1 if zid in BC_ZONES else TIER.get(z['map'], 0)
         levels = f"{min(lv)}-{max(lv)}" if lv and min(lv) != max(lv) else (str(lv[0]) if lv else '')
         out_inst.append({'lore': '', 'map': z['map'], 'name': name, 'mname': name, 'exp': tier, 'raid': False,
-                         'zone': zid, 'tex': '', 'diffs': [(0, 'Normal', levels)], 'enc': enc_ids,
+                         'zone': zid, 'tex': '', 'ach': ach.get(_ach_key(name)), 'diffs': [(0, 'Normal', levels)], 'enc': enc_ids,
                          'dmap': (w['area_name'], []) if has_map else None})
         stats['zones'] += 1
