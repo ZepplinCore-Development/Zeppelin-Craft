@@ -332,6 +332,10 @@ AI_NAME_PORTS = {
     # donor speech-timer rows 0-8 are in smartai_exclude; zz_[I-499]_battle_for_gilneas.sql owns
     # all his rows (speech, squad, march along waypoint_data 3821800, credit).
     38218: ("SmartAI", "I-499"),
+    # ACI-499/546: 26706 Endgame - clickable Hippogryph 43747. Its only donor row (SPELLHIT
+    # 56685 -> fade + instant credit) is in smartai_exclude; zz_[I-499]_endgame.sql owns its
+    # click rows (summon the rail ride 43751), so smartai.py would otherwise blank its AIName.
+    43747: ("SmartAI", "I-499"),
 }
 
 
