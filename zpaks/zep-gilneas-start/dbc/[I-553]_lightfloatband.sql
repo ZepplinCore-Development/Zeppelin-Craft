@@ -19,11 +19,11 @@ INSERT INTO `lightfloatband` SET
   `time_value_14` = 0,
   `time_value_15` = 0,
   `time_value_16` = 0,
-  `float_value_1` = 14012.5,
-  `float_value_2` = 10509.375,
-  `float_value_3` = 7006.25,
-  `float_value_4` = 10509.375,
-  `float_value_5` = 11677.083093,
+  `float_value_1` = 21056.171521,
+  `float_value_2` = 15959.722004,
+  `float_value_3` = 12719.356026,
+  `float_value_4` = 15959.722004,
+  `float_value_5` = 17379.484342,
   `float_value_6` = 0,
   `float_value_7` = 0,
   `float_value_8` = 0,
@@ -210,3 +210,10 @@ INSERT INTO `lightfloatband` SET
   `float_value_14` = 0,
   `float_value_15` = 0,
   `float_value_16` = 0;
+-- [ACI-553] linear-mode fog for stock LightParams 832,860,861,867 (zep dbc edit light-port --linear-fog, far clip 1277)
+UPDATE `lightfloatband` SET `float_value_1` = 21056.171521, `float_value_2` = 21056.171521 WHERE `id` = 4987;
+UPDATE `lightfloatband` SET `float_value_1` = 34399.258819, `float_value_2` = 34399.258819 WHERE `id` = 5155;
+UPDATE `lightfloatband` SET `float_value_1` = 10651.492379, `float_value_2` = 10651.492379 WHERE `id` = 5161;
+UPDATE `lightfloatband` SET `float_value_1` = 0, `float_value_2` = 0 WHERE `id` = 5162;
+UPDATE `lightfloatband` SET `float_value_1` = 10651.492379, `float_value_2` = 9539.560215 WHERE `id` = 5197;
+UPDATE `lightfloatband` SET `float_value_1` = 0 WHERE `id` = 5198;

@@ -600,9 +600,25 @@ def _cascade_after_modify(config, sql_path: Path, no_cascade: bool):
                    'scale and float bands 2/4/5. Required when a new LightParams must be ported.')
 @click.option('--drop-fog-keys', default='', help='P:T[,P:T] - leave time key T out of params P\'s fog end/start bands '
               '(a degenerate key, e.g. 869:1440 = FogEnd 0 at noon)')
+@click.option('--linear-fog', default='', help='Our map is below 530 (linear fog mode): convert the fog end/start of the '
+              'ported params AND of these stock LightParams (comma list; UPDATEs) to the linear equivalent of Cata\'s '
+              'exponential fog. "ported" = only the ported params.')
+@click.option('--fog-far', type=float, default=1277.0, show_default=True,
+              help='Reference far clip (yd) for --linear-fog (the exponential mode scales with it)')
+@click.option('--fog-source', default='zpaks/patch-open-azeroth/dbc/[BASE,F-036]_lightfloatband.sql', show_default=True,
+              help='SQL file holding the source float bands of --linear-fog / --fog-end-ref params (read instead of '
+                   'the DBC database, so a re-run converts the source and not its own output)')
+@click.option('--zone-light', type=int, default=None, help='Cata Classic ZoneLight ID: cover its polygon with Light '
+              'spheres carrying the zone light\'s params (3.3.5 has no data-driven zone lights)')
+@click.option('--zone-ids', default=None, help='First Light ID for the --zone-light spheres (consecutive)')
+@click.option('--zone-height', type=float, default=300.0, show_default=True,
+              help='--zone-light coverage height above the ground / sea (yd)')
+@click.option('--replace', is_flag=True, help='Re-run: IDs and params already written by this task\'s files are '
+              'regenerated instead of refused')
 @click.option('--dry-run', is_flag=True)
 @click.pass_context
-def dbc_light_port(ctx, lights, zpak, task_id, from_map, to_map, offset, new_ids, fog_end_ref, drop_fog_keys, dry_run):
+def dbc_light_port(ctx, lights, zpak, task_id, from_map, to_map, offset, new_ids, fog_end_ref, drop_fog_keys,
+                   linear_fog, fog_far, fog_source, zone_light, zone_ids, zone_height, replace, dry_run):
     """Port Cataclysm Light rows (+ LightParams/IntBand/FloatBand they need) into zpak DBC SQL (ACI-553).
 
     \b
@@ -620,10 +636,18 @@ def dbc_light_port(ctx, lights, zpak, task_id, from_map, to_map, offset, new_ids
         Drop such a key with --drop-fog-keys P:T (and add P: (T,) to gen_retail_light.py FOG_KEY_DROP for the HD fog).
       - Lights on our map change stock zones inside their falloff: check the area at each position first.
 
+      - Map 0/1 draw LINEAR distance fog (DayNight::Update: fogMode 0 below map 530); Cata drew these lights with
+        its EXPONENTIAL mode, where a short fog end is a haze (CalcFogRate), not a wall: Gilneas City 867 ends at
+        61 yd. --linear-fog rewrites fog end/start to the linear fog with the same half-fog distance (at --fog-far).
+      - --zone-light: Cata's ZoneLight (polygon, every height) is the zone's base light; without it the countryside
+        edges and everything 100+ yd up fall back to map 0's global light 1. The spheres are centred high above the
+        ground so they blend first, under the zone's own lights; the run prints a simulated blend check.
+
     \b
-    Example (ACI-553, Cata Gilneas 654 coast lights onto map 0):
-      zep dbc edit light-port 1966,2788-2793 --zpak zep-gilneas-start --task I-553 --from-map 654 --to-map 0 \\
-          --fog-end-ref 832 --drop-fog-keys 869:1440
+    Example (ACI-553, Cata Gilneas 654 coast lights onto map 0, Gilneas zone light, linear fog):
+      zep dbc edit light-port 1966,2788-2793 --zpak zep-gilneas-start --task ACI-553 --from-map 654 --to-map 0 \\
+          --fog-end-ref 832 --drop-fog-keys 869:1440 --linear-fog 832,860,861,867 --zone-light 157 \\
+          --zone-ids 3000 --replace
     """
     from lib import light_port as lpt
     drops = {}
@@ -644,36 +668,121 @@ def dbc_light_port(ctx, lights, zpak, task_id, from_map, to_map, offset, new_ids
             raise click.ClickException(out)
         return [ln.split('\t') for ln in out.splitlines()[1:] if ln.strip()]
 
-    taken = q('SELECT id FROM light WHERE id IN (%s)' % ','.join(map(str, ours)))
+    tag = task_ids.file_tag(task_id)
+    out_dir = Path(craft_root) / 'zpaks' / zpak / 'dbc'
+    owned = {'light': set(), 'lightparams': set()}       # --replace: what this task's files already define
+    if replace:
+        for table in owned:
+            f = out_dir / ('[%s]_%s.sql' % (tag, table))
+            if f.exists():
+                owned[table] = {int(m) for m in re.findall(r'DELETE FROM `%s` WHERE `id` = (\d+);' % table, f.read_text())}
+    src_path = Path(fog_source) if Path(fog_source).is_absolute() else Path(craft_root) / fog_source
+    stock_linear = [int(p) for p in linear_fog.split(',') if p.strip().isdigit()]
+    do_linear = bool(linear_fog.strip())
+
+    zone_rows, zone_params, zone_new = [], None, []
+    if zone_light is not None:
+        if not zone_ids:
+            raise click.ClickException('--zone-light needs --zone-ids (first Light ID)')
+        from lib.terrain_reader import MapHeightReader, INVALID_HEIGHT
+        rd = MapHeightReader(Path(craft_root).parent / 'data' / 'maps', cache_size=512)
+
+        def surface(x, y):
+            h = rd.get_height(to_map, x, y)
+            return 0.0 if h == INVALID_HEIGHT else max(h, 0.0)
+
+        zl, zlight, poly = lpt.zone_polygon(zone_light)
+        zx, zy = float(zlight['GameCoords_0']) + dx, float(zlight['GameCoords_1']) + dy
+        mine = q('SELECT id, params_clear, params_clear_underwater, params_storm, params_storm_underwater, '
+                 'params_death, pos_x, pos_z FROM light WHERE map_id = %d' % to_map)
+        host = [r for r in mine if abs(17066.666 - float(r[7]) / 36 - zx) < 2 and abs(17066.666 - float(r[6]) / 36 - zy) < 2]
+        if not host:
+            raise click.ClickException('ZoneLight %d: its Light %s (%.1f, %.1f) is not in our Light.dbc on map %d'
+                                       % (zone_light, zlight['ID'], zx, zy, to_map))
+        zone_params = [int(v) for v in host[0][1:6]]
+        pl = q('SELECT id, pos_x, pos_y, pos_z, falloff_start, falloff_end FROM light WHERE map_id = %d '
+               'AND pos_x <> 0 AND falloff_end > 108' % to_map)
+        point, regional = [], []
+        for r in pl:
+            px, py = 17066.666 - float(r[3]) / 36, 17066.666 - float(r[1]) / 36
+            lid = int(r[0])
+            if lid in owned['light'] and lid not in ids:
+                continue                                  # our own zone spheres from a previous run
+            depth, fe = lpt.poly_depth(poly, px, py), float(r[5]) / 36
+            if depth > -fe:
+                # another zone's base light reaching in from outside (Silverpine 28, 1800+ yd): the zone light
+                # takes over inside the polygon; everything else must keep blending over it
+                (regional if depth < 0 and fe >= lpt.ZONE_REGIONAL else point).append(
+                    (lid, px, py, float(r[2]) / 36, float(r[4]) / 36, fe))
+        spheres, H, samples, left = lpt.zone_cover(poly, surface, point, height=zone_height)
+        zone_new = list(range(int(zone_ids), int(zone_ids) + len(spheres)))
+        click.echo('ZoneLight %d "%s": light %s = our %s, params %s; %d polygon points; %d zone lights of this map '
+                   'in reach; %d spheres (ids %d-%d) centred %.0f yd up; %d/%d samples uncovered'
+                   % (zone_light, zl['Name'], zlight['ID'], host[0][0], zone_params, len(poly), len(point), len(spheres),
+                      zone_new[0], zone_new[-1], H, len(left), len(samples)))
+        zlights = [(i, x, y, z, fs, fe) for i, (x, y, z, fs, fe) in zip(zone_new, spheres)]
+        by_v, reduced, most = lpt.zone_check(samples, surface, point + regional, zlights)
+        click.echo('  regional lights reaching in (zone light wins inside the polygon): %s'
+                   % (', '.join('%d (fe %.0f)' % (r[0], r[5]) for r in regional) or 'none'))
+        reg_ids = {r[0] for r in regional}
+        reg_red = [r for r in reduced if r[0] in reg_ids]
+        reduced = [r for r in reduced if r[0] not in reg_ids]
+        if reg_red:
+            click.echo('  check: regional light weight taken over at %d samples (max %.2f -> %.2f)'
+                       % (len(reg_red), *max(((r[4], r[5]) for r in reg_red), key=lambda t: t[0] - t[1])))
+        for v in sorted(by_v):
+            n, l1, cnt = by_v[v]
+            if n > 50:
+                click.echo('  check %3d yd up: %4d samples, light 1 (map default) weight mean %.3f, > 1%% at %d'
+                           % (v, n, l1 / n, cnt))
+        click.echo('  check: %d samples where a zone sphere reduces a point light by > 2%%%s; at most %d lights in '
+                   'range at one point (HD fog reads 32)'
+                   % (len(reduced), ' (%s)' % sorted({r[0] for r in reduced}) if reduced else '', most))
+        if most >= 32:
+            raise click.ClickException('more than 31 lights in range at one point: the HD fog would drop some')
+        zone_rows = lpt.zone_light_sql(spheres, zone_new, to_map, zone_params)
+
+    check_ids = [i for i in ours + zone_new if i not in owned['light']]
+    taken = q('SELECT id FROM light WHERE id IN (%s)' % ','.join(map(str, check_ids))) if check_ids else []
     if taken:
         raise click.ClickException('Light IDs already in the DBC database: %s' % ', '.join(r[0] for r in taken))
     rows = lpt.retail_lights(ids, from_map)
     params = sorted({int(r['LightParamsID_%d' % i]) for r in rows for i in range(5)} - {0})
     have = {int(r[0]) for r in q('SELECT id FROM lightparams WHERE id IN (%s)' % ','.join(map(str, params)))}
-    new_params = [p for p in params if p not in have]
+    new_params = [p for p in params if p not in have or p in owned['lightparams']]
     files = {'light': ['-- [%s] Light rows ported from retail map %d -> our map %d (zep dbc edit light-port)'
                        % (task_id, from_map, to_map)] + lpt.light_sql(rows, ours, to_map, dx, dy)}
+    if zone_rows:
+        files['light'] += ['-- [%s] Cata ZoneLight %d as Light spheres (zep dbc edit light-port --zone-light)'
+                           % (task_id, zone_light)] + zone_rows
     for p in new_params:
         if fog_end_ref is None:
             raise click.ClickException('LightParams %d is not in the DBC database: give --fog-end-ref' % p)
         b0, f0 = (p - 1) * 18 + 1, (p - 1) * 6 + 1
-        if q('SELECT id FROM lightintband WHERE id BETWEEN %d AND %d UNION ALL '
-             'SELECT id FROM lightfloatband WHERE id BETWEEN %d AND %d' % (b0, b0 + 17, f0, f0 + 5)):
+        if p not in owned['lightparams'] and q('SELECT id FROM lightintband WHERE id BETWEEN %d AND %d UNION ALL '
+                                               'SELECT id FROM lightfloatband WHERE id BETWEEN %d AND %d'
+                                               % (b0, b0 + 17, f0, f0 + 5)):
             raise click.ClickException('band rows for LightParams %d already exist' % p)
         rb = (fog_end_ref - 1) * 6 + 1
-        ref = {}
-        for r in q('SELECT * FROM lightfloatband WHERE id BETWEEN %d AND %d' % (rb, rb + 5)):
-            n = int(r[1])
-            ref[int(r[0]) - rb] = list(zip([int(t) for t in r[2:2 + n]], [float(v) for v in r[18:18 + n]]))
+        ref = {k - rb: v for k, v in lpt.float_band_rows(src_path, range(rb, rb + 6)).items()}
         cref = lpt.cata_light_data(fog_end_ref)
         ratio = ref[0][0][1] / float(cref[0]['FogEnd'])
-        click.echo('LightParams %d: new; fog end x %.4f (ref %d: ours %.1f / classic %s)'
-                   % (p, ratio, fog_end_ref, ref[0][0][1], cref[0]['FogEnd']))
-        for table, lines in lpt.params_sql(p, ref, ratio, drops.get(p, ())).items():
+        click.echo('LightParams %d: %s; fog end x %.4f (ref %d: ours %.1f / classic %s)%s'
+                   % (p, 'regenerated' if p in owned['lightparams'] else 'new', ratio, fog_end_ref, ref[0][0][1],
+                      cref[0]['FogEnd'], '; linear fog at far clip %.0f' % fog_far if do_linear else ''))
+        for table, lines in lpt.params_sql(p, ref, ratio, drops.get(p, ()),
+                                           fog_far if do_linear else None).items():
             files.setdefault(table, ['-- [%s] LightParams ported from Cata Classic (zep dbc edit light-port)'
                                      % task_id]).extend(lines)
-    tag = task_ids.file_tag(task_id)
-    out_dir = Path(craft_root) / 'zpaks' / zpak / 'dbc'
+    if stock_linear:
+        sql, rep = lpt.fog_mode_updates(stock_linear, src_path, fog_far)
+        click.echo('linear fog for stock LightParams %s (source %s, far clip %.0f):\n%s'
+                   % (','.join(map(str, stock_linear)), src_path.name, fog_far, '\n'.join(rep)))
+        files.setdefault('lightfloatband', ['-- [%s] LightParams ported from Cata Classic (zep dbc edit light-port)'
+                                            % task_id])
+        files['lightfloatband'] += ['-- [%s] linear-mode fog for stock LightParams %s (zep dbc edit light-port '
+                                    '--linear-fog, far clip %.0f)' % (task_id, ','.join(map(str, stock_linear)),
+                                                                     fog_far)] + sql
     for table, lines in files.items():
         path = out_dir / ('[%s]_%s.sql' % (tag, table))
         click.echo('%s %s (%d statements)' % ('would write' if dry_run else 'wrote', path,

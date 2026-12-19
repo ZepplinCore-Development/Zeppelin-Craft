@@ -87,9 +87,13 @@ MAX_KEYS = 32                      # kMaxKeys in HdForever.cpp
 # Reviewed map 0/1 regions (ACF-223D plan 2): Cata zones whose Light rows are Cata's, ported with new IDs.
 #   map   our Light.dbc map;  box   (x0, x1, y0, y1) world yards on that map
 #   retail  [(retail ContinentID, dx, dy)]: our position = retail position + (dx, dy)
+#   exclude light IDs inside the box that are not the region's;  zone_lights (first, last, retail Light) = our Light
+#           spheres standing in for a Cata ZoneLight (`zep dbc edit light-port --zone-light`), reported as that light
 REGIONS = {
-    'gilneas':    dict(map=0, box=(-3500, -1000, 0, 3500),          # ACF-242: Gilneas / Gilneas City (Cata map 0 + 654)
-                       retail=[(0, 0.0, 0.0), (654, 0.0, 0.0)]),
+    'gilneas':    dict(map=0, box=(-3500, -200, 0, 3500),           # ACF-242: Gilneas / Gilneas City (Cata map 0 + 654)
+                       retail=[(0, 0.0, 0.0), (654, 0.0, 0.0)],
+                       exclude={2706},                              # Silverpine side of the Greymane Wall, no retail light
+                       zone_lights=(3000, 3099, 1866)),             # ACI-553: Cata ZoneLight 157 (light 1866) as spheres
     'lost-isles': dict(map=1, box=(-1600, 4000, -13500, -7500),     # ACF-011: The Lost Isles (Cata map 648)
                        retail=[(648, -533.3333, -12800.0), (659, -533.3333, -12800.0), (661, -533.3333, -12800.0)]),
     'kezan':      dict(map=1, box=(-10500, -8000, -12500, -10500),  # ACF-011: Kezan (Cata map 648)
@@ -243,11 +247,11 @@ def fog_rows(setting: int, keys):
     return out
 
 
-def region_of(mp, xy, regions):
+def region_of(mp, xy, regions, lid=None):
     for name in regions:
         rg = REGIONS[name]
         x0, x1, y0, y1 = rg['box']
-        if mp == rg['map'] and x0 <= xy[0] <= x1 and y0 <= xy[1] <= y1:
+        if mp == rg['map'] and x0 <= xy[0] <= x1 and y0 <= xy[1] <= y1 and lid not in rg.get('exclude', ()):
             return name
     return None
 
@@ -348,11 +352,13 @@ def main():
             continue
         region = None
         if mp in SKIP_MAPS:
-            region = region_of(mp, xy, regions) or ('lights' if lid in extra_ids else None)
+            region = region_of(mp, xy, regions, lid) or ('lights' if lid in extra_ids else None)
             if not region:
                 continue
-            m = retail_match(region, xy, retail_light) if region in REGIONS else []
-            how = ('; '.join(f"retail {r['ID']} (map {r['ContinentID']}, params {r['LightParamsID_0']}"
+            zl = REGIONS.get(region, {}).get('zone_lights')
+            zone = zl and zl[0] <= lid <= zl[1] and retail_light.get(zl[2])
+            m = [zone] if zone else retail_match(region, xy, retail_light) if region in REGIONS else []
+            how = ('; '.join(f"{'zone light sphere: ' if zone else ''}retail {r['ID']} (map {r['ContinentID']}, params {r['LightParamsID_0']}"
                              f"{'' if int(r['LightParamsID_0']) == params[0] else ' != ours'})" for r in m)
                    or 'no retail light at this position')
             if not m and region in REGIONS:
