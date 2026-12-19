@@ -87,3 +87,27 @@ UPDATE `creature_template` SET `faction` = 190 WHERE `entry` = 44589;   -- Naga 
 UPDATE `creature_template` SET `faction` = 190 WHERE `entry` = 44590;   -- Naga Hatchling (was 35)
 UPDATE `creature_template` SET `faction` = 190 WHERE `entry` = 44591;   -- Naga Hatchling (was 35)
 UPDATE `creature_template` SET `faction` = 2159 WHERE `entry` = 48962;   -- Kezan Socialite (was 35)
+
+-- ---------------------------------------------------------------------------
+-- 3. Gallywix out-damages the shredder for a level 13-15 player
+-- ---------------------------------------------------------------------------
+-- 39582 is level 85, exp 2, DamageModifier 4 (Neltharion; TDB 4.3.4 has 1.0, and
+-- F-080 exempts him from the elite caps because he is fought from the shredder).
+-- The shredder 39598 is level 1 with 16449 HP, so every one of his swings lands as
+-- a crushing blow (+84 levels) or a crit: ~2360 a swing on average, 3486 at most,
+-- about 1200 damage a second.
+--
+-- Measured 2026-12-19 with the ACF-219 bot, played as intended (Field Goal from
+-- the gangplank at 37 yd, then Illegal Contact + Field Goal on cooldown once he is
+-- on us): Gallywix went from 19652 to 227 HP (1.2 %) in 14 s, and the shredder was
+-- left with 548 of 16449 HP. Winnable, but only with a perfect rotation, and
+-- Field Goal alone needs ~26 s against ~14 s of hull.
+--
+-- DamageModifier 4 -> 1.5 makes his swings 2.67 times weaker, so the hull lasts
+-- ~35 s instead of ~14 s. Played with the mechanics, the fight ends with most of
+-- the hull left. Field Goal spam alone (~26 s) still wins, but only just.
+-- His spells (You're Fired, Revenue Stream, Downsizing, Unload Toxic Assets),
+-- his HP and the evade reset are unchanged.
+-- Takes effect on his next respawn (Creature::Respawn -> SelectLevel) after
+-- `.reload creature_template 39582`, or at boot.
+UPDATE `creature_template` SET `DamageModifier` = 1.5 WHERE `entry` = 39582;   -- Trade Prince Gallywix (was 4)

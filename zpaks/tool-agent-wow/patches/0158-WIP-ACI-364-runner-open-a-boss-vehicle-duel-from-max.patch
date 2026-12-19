@@ -1,0 +1,176 @@
+From 5e43f8506f05fbb56baab4f7b7e273aef929b702 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Sat, 19 Dec 2026 13:23:05 +0000
+Subject: [PATCH] WIP: ACI-364 - runner: open a boss vehicle duel from max
+ range along the road, then hold ground and fire on cooldown
+
+- Final Confrontation 25251: Gallywix 39582 stands on his yacht 20 yd above the beach. The ride
+  no longer drives onto his spawn or straight into the hull: it stops where the navmesh road in
+  (the gangplank) first comes within its longest weapon's reach (Field Goal 40 yd, minus 3).
+- standoff() walks the move.path polyline and returns that point (3D distance); bar_reach() and
+  outlevels() (10+ levels above us) pick when it applies.
+- The duel no longer kites a boss at equal speed (it only turned the bar off): it holds ground and
+  fires every weapon in reach on its own cooldown (Illegal Contact 1.5 s in melee, Field Goal 3 s),
+  next weapon right after the GCD. Probe: 19652 -> 1.2 % in 14 s.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJTszCPe7S31Jed8ChX
+---
+ zeppelin/tests/start_area.py | 102 ++++++++++++++++++++++++++++-------
+ 1 file changed, 84 insertions(+), 18 deletions(-)
+
+diff --git a/zeppelin/tests/start_area.py b/zeppelin/tests/start_area.py
+index f25e9db..180b19a 100644
+--- a/zeppelin/tests/start_area.py
++++ b/zeppelin/tests/start_area.py
+@@ -4314,6 +4314,41 @@ class Runner:
+                 cache[int(r["id"])] = (cd, mr or 30.0, num(r["rad"]))
+         return {sp: cache.get(sp, (1.5, 30.0, 0.0)) for sp in bar if sp}
+ 
++    def bar_reach(self, bar):
++        """The longest reach of the bar's damage spells (Field Goal 40 yd), 0 if it has none."""
++        kinds = self.bar_kinds(bar)
++        timing = self.bar_timing([sp for sp, k in kinds.items() if k in ("unit", "ground")])
++        return max((t[1] for t in timing.values()), default=0.0)
++
++    def outlevels(self, target):
++        """A boss for our level: 10+ levels above us (Gallywix 85 against a level-15 rider)."""
++        lvl = int(sql(f"SELECT minlevel l FROM creature_template WHERE entry={target}")[0]["l"])
++        return lvl > call("interact.self").get("level", 1) + 10
++
++    def standoff(self, x, y, z, reach):
++        """The first point on the navmesh road from us to (x, y, z) that is within `reach` yd of it
++        (3D: Gallywix stands 20 yd above the beach on his yacht, so the flat distance lies). The
++        straight line runs into the hull; the road comes up the gangplank. None without a road."""
++        try:
++            pts = call("move.path", x=x, y=y, z=z).get("points", [])
++        except StepFailed:
++            return None
++        me = self.me()
++        prev, goal = (me["x"], me["y"], me["z"]), (x, y, z)
++        if math.dist(prev, goal) <= reach:
++            return prev
++        for p in pts:
++            q = (p["x"], p["y"], p["z"])
++            if math.dist(q, goal) <= reach:
++                lo, hi = 0.0, 1.0  # where along this leg we cross `reach`
++                for _ in range(20):
++                    m = (lo + hi) / 2
++                    c = tuple(prev[i] + (q[i] - prev[i]) * m for i in range(3))
++                    lo, hi = (lo, m) if math.dist(c, goal) <= reach else (m, hi)
++                return tuple(prev[i] + (q[i] - prev[i]) * hi for i in range(3))
++            prev = q
++        return None
++
+     def dogfight(self, target, bar):
+         """We fly a gunship against fighters faster than us (The Pride of Kezan: Gnomeregan Stealth
+         Fighters 39039 vs our 39074). Chasing one target to 12 yd never closes and long-range
+@@ -4420,6 +4455,17 @@ class Runner:
+             # we fly this one and nothing is in sight: head for the nearest place they live
+             me = self.me()
+             sp = min(self.w.cspawn[target], key=lambda p: math.dist(p[:2], (me["x"], me["y"])))
++            reach = self.bar_reach(bar)
++            if vst.get("entry") not in self.w.flying_vehicles and reach and self.outlevels(target):
++                # a boss we must open on from range (Gallywix 39582 on his yacht): never drive onto his
++                # spawn - stop where the road in first comes within our longest weapon's reach (the
++                # gangplank, ~37 yd), so the opener lands before he reaches us (ACI-364)
++                pt = self.standoff(sp[0], sp[1], sp[2], reach - 3)
++                if pt:
++                    r = self.drive(vst.get("entry", 0), pt[0], pt[1], pt[2], 20000)
++                    print(f"  bar: to {reach - 3:.0f} yd of {target}'s spawn at ({pt[0]:.0f},{pt[1]:.0f},{pt[2]:.0f}): "
++                          f"{r.get('reason', '')}", flush=True)
++                    return True
+             r = self.drive(vst.get("entry", 0), sp[0], sp[1], sp[2], 20000)
+             print(f"  bar: flying toward {target} spawn ({math.dist(sp[:2], (me['x'], me['y'])):.0f}yd): "
+                   f"{r.get('reason', '')}", flush=True)
+@@ -4431,7 +4477,18 @@ class Runner:
+         if vst.get("controlling") and vst.get("entry") in self.w.flying_vehicles and \
+                 int(sql(f"SELECT COUNT(*) n FROM creature_template_movement WHERE CreatureId={target} AND Flight>0")[0]["n"]):
+             return self.dogfight(target, bar)  # air-to-air: the Pride of Kezan against stealth fighters
+-        if o["distance"] > 20 and call("vehicle.state").get("controlling"):
++        stand = 12
++        boss = o["health"] > 2000 and self.outlevels(target)
++        if boss:
++            stand = self.bar_reach(bar) - 3 or 12  # open from max range (ACI-364), see the duel below
++        if boss and o["distance"] > stand + 2 and call("vehicle.state").get("controlling") and \
++                call("vehicle.state").get("entry") not in self.w.flying_vehicles:
++            # on the ground the straight line runs into his yacht's hull: follow the road in
++            pt = self.standoff(o["x"], o["y"], o["z"], stand)
++            if pt:
++                self.drive(call("vehicle.state").get("entry", 0), pt[0], pt[1], pt[2], 15000)
++                o = next((x for x in call("interact.find", guid=int(o["guid"]), limit=1).get("objects", [])), o)
++        elif o["distance"] > 20 and call("vehicle.state").get("controlling"):
+             # we drive this one (Mechashark): close in - straight, it swims/flies - then shoot
+             dx, dy = self.me()["x"] - o["x"], self.me()["y"] - o["y"]
+             d = max(math.hypot(dx, dy), 0.01)
+@@ -4448,9 +4505,13 @@ class Runner:
+             # Contact, 6 yd) is used only when he is on top of us anyway
+             far = max((timing[sp][1] for sp, k in kinds.items() if k in ("unit", "ground")), default=30.0)
+             ventry = call("vehicle.state").get("entry", 0)
+-            # kite only what out-levels us badly (Gallywix 85 vs 14); a 3.7k naga dies faster up close
+-            lvl = int(sql(f"SELECT minlevel l FROM creature_template WHERE entry={target}")[0]["l"])
+-            kite = lvl > call("interact.self").get("level", 1) + 10
++            # a boss that out-levels us badly (Gallywix 85 vs 14) is opened on from max range and then
++            # fought where we stand: at equal speed (both 8 yd/s) kiting never gains a yard, it only
++            # turns the bar off. Field Goal from the gangplank, then Illegal Contact (6 yd, 1.5 s, the
++            # big hitter) + Field Goal on their own cooldowns once he is on us - that took him from
++            # 19652 to 1.2 % in 14 s (ACI-364 probe, 2026-12-19). A 3.7k naga is just fought up close
++            kite = self.outlevels(target)
++            last = {}  # spell -> when we last fired it: a cast on cooldown fails silently from a vehicle
+             while time.time() - t0 < 45:
+                 if not any(call("vehicle.state").get("spells", [])):
+                     time.sleep(1)  # the bar arrives a moment after boarding
+@@ -4460,31 +4521,36 @@ class Runner:
+                 if not cur or cur.get("health", 0) <= 0:
+                     break
+                 d = cur.get("distance", 0)
+-                if kite and vst.get("controlling") and d < 14:
+-                    # kite: Gallywix (level 85, x4 damage) flattens the uniform in melee - back off to
+-                    # just inside our reach, then turn and fire again
+-                    me = self.me()
+-                    ux, uy = me["x"] - cur["x"], me["y"] - cur["y"]
+-                    n = max(math.hypot(ux, uy), 0.01)
+-                    self.drive(ventry, cur["x"] + ux / n * (far - 6), cur["y"] + uy / n * (far - 6), cur["z"], 6000)
+-                    continue
+                 if kite and vst.get("controlling") and d > far - 2:
+-                    me = self.me()
+-                    ux, uy = me["x"] - cur["x"], me["y"] - cur["y"]
+-                    n = max(math.hypot(ux, uy), 0.01)
+-                    self.drive(ventry, cur["x"] + ux / n * (far - 5), cur["y"] + uy / n * (far - 5), cur["z"], 6000)
++                    # not yet in reach (still on his deck): come in along the road, not through the hull
++                    pt = self.standoff(cur["x"], cur["y"], cur["z"], far - 3)
++                    if pt:
++                        self.drive(ventry, pt[0], pt[1], pt[2], 6000)
++                    else:
++                        me = self.me()
++                        ux, uy = me["x"] - cur["x"], me["y"] - cur["y"]
++                        n = max(math.hypot(ux, uy), 0.01)
++                        self.drive(ventry, cur["x"] + ux / n * (far - 5), cur["y"] + uy / n * (far - 5), cur["z"], 6000)
+                     continue
+                 call("move.face", x=cur["x"], y=cur["y"])
++                fired = False
+                 for sp, kind in kinds.items():
+                     if kind not in ("unit", "ground") or d > timing.get(sp, (1.5, 30.0, 0))[1] - 1:
+                         continue
++                    if time.time() - last.get(sp, 0) < timing.get(sp, (1.5, 30.0, 0))[0]:
++                        continue  # still cooling down: the next weapon in reach goes instead
+                     if kind == "unit":
+                         call("vehicle.cast", spell_id=sp, target=g)
+                     else:
+                         call("vehicle.cast", spell_id=sp, ground=True, x=cur["x"], y=cur["y"], z=cur["z"])
++                    last[sp] = time.time()
+                     casts += 1
+-                    time.sleep(1.6)
+-                    break  # one shot, then re-check range - he closes ~12 yd per GCD
++                    fired = True
++                    # a boss: next weapon right after the GCD; else one shot, then re-check range
++                    time.sleep(1.1 if kite else 1.6)
++                    break
++                if not fired:
++                    time.sleep(0.3)  # everything in reach is cooling down
+             cur = next(iter(call("interact.find", guid=g, limit=1).get("objects", [])), None)
+             print(f"  bar duel with {target}: {casts} casts in {time.time() - t0:.0f}s, hp {hp0} -> "
+                   f"{cur.get('health', 0) if cur else 'gone'}", flush=True)
+-- 
+2.34.1
+
