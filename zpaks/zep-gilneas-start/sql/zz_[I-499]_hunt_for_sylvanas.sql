@@ -113,3 +113,34 @@ INSERT INTO creature_text (`CreatureID`, `GroupID`, `ID`, `Text`, `Type`, `Langu
 (38533, 2, 0, 'I will deliver my report to our leader, then. By your leave, my lady.', 12, 0, 100, 0, 0, 0, 0, 0, 'General Warhowl - 24902'),
 (38537, 0, 0, 'My lady! Should I order my men to stop the deployment of the Plague? Or are we to continue as planned?', 12, 0, 100, 0, 0, 0, 0, 0, 'High Executor Crenshaw - 24902'),
 (38537, 1, 0, 'As you wish!', 12, 0, 100, 0, 0, 0, 0, 0, 'High Executor Crenshaw - 24902');
+
+-- ============================================================
+-- 5. Actor paths: one-point `waypoints` paths never move in the cathedral (ACI-547, 2026-12-19)
+--    User report: Sylvanas spoke but was never seen. She is summoned at the cathedral door
+--    (-1570.88, 1546.15) and her walk-in path 38530 has ONE point, her mark among the pews.
+--    SmartAI::StartPath sends a 2-entry spline (own position + 1 point) through
+--    EscortMovementGenerator's "simple case" init.MoveTo(.., generatePath = true); the
+--    cathedral floor gives no usable mmap path, the spline ends where it starts, ESCORT_REACHED 1
+--    fires at once and she ran the whole conversation (3853000) from the door, 44 yd away and
+--    behind the walls of the pool (F-219 2026-12-19: temp 38530 at the door stood at
+--    (-1574.05, 1543.70) talking; Track A run 4 also first saw her at the door).
+--    Warhowl 38533 and Crenshaw 38537 walk in because their paths have 2 points: 3+ spline
+--    entries go through MovebyPath, straight legs with no pathfinding.
+--    The exit paths 3853000/3853300/3853700 (one point, the door) had the same fault: each
+--    actor "arrived" at once and vanished on the spot (SET_VISIBILITY 0 + despawn).
+--    Fix: a second point 0.5 yd beyond the first along the walk, so every path is a straight
+--    multi-point spline. Point 1 (the one the ESCORT_REACHED rows key on) is unchanged.
+--    The other one-point ported paths (34981, 35118, 35907, 36461, 382210, 3529200, 3847000)
+--    path fine outdoors and are left alone.
+--    `waypoints` (SmartWaypointMgr) has no reload: live after a worldserver restart.
+-- ============================================================
+DELETE FROM waypoints WHERE entry IN (38530, 3853000, 3853300, 3853700);
+INSERT INTO waypoints (`entry`, `pointid`, `position_x`, `position_y`, `position_z`, `orientation`, `delay`, `point_comment`) VALUES
+  (38530, 1, -1605.52, 1519.36, 29.24, NULL, 0, 'I-499 24902 Sylvanas mark (donor point)'),
+  (38530, 2, -1605.92, 1519.05, 29.24, NULL, 0, 'I-499 24902 0.5 yd on: 2+ points = straight legs'),
+  (3853000, 1, -1570.88, 1546.15, 29.2, NULL, 0, 'I-499 24902 Sylvanas exit, door (donor point)'),
+  (3853000, 2, -1570.49, 1546.46, 29.2, NULL, 0, 'I-499 24902 0.5 yd on: 2+ points = straight legs'),
+  (3853300, 1, -1570.88, 1546.15, 29.2, NULL, 0, 'I-499 24902 Warhowl exit, door (donor point)'),
+  (3853300, 2, -1570.49, 1546.46, 29.2, NULL, 0, 'I-499 24902 0.5 yd on: 2+ points = straight legs'),
+  (3853700, 1, -1570.88, 1546.15, 29.2, NULL, 0, 'I-499 24902 Crenshaw exit, door (donor point)'),
+  (3853700, 2, -1570.49, 1546.46, 29.2, NULL, 0, 'I-499 24902 0.5 yd on: 2+ points = straight legs');

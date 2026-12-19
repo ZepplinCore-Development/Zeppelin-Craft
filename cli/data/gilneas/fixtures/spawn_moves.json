@@ -1,0 +1,5 @@
+{
+ "_doc": "Gilneas City pass spawn moves, keyed by Neltharion donor guid; x/y/z are FINAL map-0 coords (same format as spawn_moves_G.json, read by _ground.spawn_moves).",
+ "186916": {"x": -1644.84, "y": 1647.32, "z": 21.05, "why": "38614 dead Prince Liam (24903 Vengeance or Survival scene, Greymane Court 4758): donor z 21.55 is the Cata 654 floor; the OA building floor there is 21.04 (.gps FloorZ, vmap), so the feign-dead body lay 0.5 yd in the air (user report 2026-12-19). Lowered onto the floor (ACI-499)."},
+ "186818": {"x": -1644.89, "y": 1645.38, "z": 21.05, "why": "38539 King Genn Greymane kneeling beside dead Liam: same 0.5 yd lift as 186916; lowered onto the OA floor 21.04 (ACI-499)."}
+}
