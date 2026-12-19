@@ -81,6 +81,8 @@ def report(db, collected: dict) -> List[dict]:
     spell_names = {}
     out = []
     for inst in insts:
+        if inst.get('zone'):
+            continue                      # open-world zones (rares) have no gap rules yet (ACF-252)
         labels = {d: lab for d, lab, _ in inst['diffs']}
         for idx in inst['enc']:
             e = encs[idx - 1]
@@ -175,7 +177,7 @@ def summary(rows: List[dict], collected: dict) -> List[str]:
              'NO_CREATURE']
     lines = ['instance\tbosses\t' + '\t'.join(kinds)]
     encs = collected['encounters']
-    for inst in collected['instances']:
+    for inst in [i for i in collected['instances'] if not i.get('zone')]:
         bosses = [encs[i - 1] for i in inst['enc'] if not encs[i - 1].get('trash')]
         k = by.get(inst['name'], {})
         lines.append(f"{inst['name']}\t{len(bosses)}\t" + '\t'.join(str(len(k.get(x, ()))) for x in kinds))

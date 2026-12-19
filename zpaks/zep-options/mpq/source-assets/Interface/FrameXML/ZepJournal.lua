@@ -2,7 +2,11 @@
 -- (loaded from ZepFrameXML.toc, not an addon). /ej or /journal opens it; inside an instance it opens on that instance;
 -- /ej <name> opens the instance or boss of that name, /ej loot <name> on its loot tab. J toggles (bound at login
 -- when the key is free, see below).
---   Home       tiers (Classic, Burning Crusade, Wrath) x Dungeons / Raids, a grid of instance buttons (LFG art)
+--   Home       tiers (Classic, Burning Crusade, Wrath) x Dungeons / Raids / Zones, a grid of buttons (LFG art; a
+--              zone shows a piece of its world map)
+--   Zone       (instance.zone) its rares, rare elites (white) and world bosses (gold); the page is the zone map
+--              with a numbered pin on every spawn point (red = world boss), a pin opens that creature; the creature's
+--              page has its own spawn points under its description. J outside an instance opens the zone you are in.
 --   Instance   boss list on the left; the dungeon map (floor menu) and lore until a boss is picked; the instance
 --              name in the breadcrumb and the art above the list lead back here
 --   Boss       Abilities (retail journal text rendered against our spells) and Loot (by difficulty: Guaranteed,
@@ -34,7 +38,7 @@ local INVTYPE = { [1] = "INVTYPE_HEAD", [2] = "INVTYPE_NECK", [3] = "INVTYPE_SHO
 	[18] = "INVTYPE_BAG", [19] = "INVTYPE_TABARD", [20] = "INVTYPE_ROBE", [21] = "INVTYPE_WEAPONMAINHAND",
 	[22] = "INVTYPE_WEAPONOFFHAND", [23] = "INVTYPE_HOLDABLE", [25] = "INVTYPE_THROWN", [26] = "INVTYPE_RANGEDRIGHT",
 	[28] = "INVTYPE_RELIC" };
-local state = { tier = 1, raid = false, page = 1, inst = nil, enc = nil, diff = nil, tab = "abilities", floor = 1 };
+local state = { tier = 1, raid = false, zones = false, page = 1, inst = nil, enc = nil, diff = nil, tab = "abilities", floor = 1 };
 
 local function ItemLink (id, item)
 	local color = ITEM_QUALITY_COLORS[item[2]] and ITEM_QUALITY_COLORS[item[2]].hex or "|cffffffff";
@@ -150,17 +154,20 @@ home:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -16, 16);
 
 local tierButtons = {};
 for i, name in ipairs(DATA.tiers) do
-	local b = MakeButton(home, name, 170);
-	b:SetPoint("TOPLEFT", home, "TOPLEFT", 8 + (i - 1) * 176, 0);
+	local b = MakeButton(home, name, 164);
+	b:SetPoint("TOPLEFT", home, "TOPLEFT", 8 + (i - 1) * 168, 0);
 	b:SetScript("OnClick", function () state.tier = i; state.page = 1; Refresh(); end);
 	tierButtons[i] = b;
 end
-local dungeonsButton = MakeButton(home, "Dungeons", 100);
-local raidsButton = MakeButton(home, "Raids", 100);
-raidsButton:SetPoint("TOPRIGHT", home, "TOPRIGHT", -8, 0);
+local dungeonsButton = MakeButton(home, "Dungeons", 92);
+local raidsButton = MakeButton(home, "Raids", 92);
+local zonesButton = MakeButton(home, "Zones", 92);
+zonesButton:SetPoint("TOPRIGHT", home, "TOPRIGHT", -8, 0);
+raidsButton:SetPoint("RIGHT", zonesButton, "LEFT", -6, 0);
 dungeonsButton:SetPoint("RIGHT", raidsButton, "LEFT", -6, 0);
-dungeonsButton:SetScript("OnClick", function () state.raid = false; state.page = 1; Refresh(); end);
-raidsButton:SetScript("OnClick", function () state.raid = true; state.page = 1; Refresh(); end);
+dungeonsButton:SetScript("OnClick", function () state.raid, state.zones = false, false; state.page = 1; Refresh(); end);
+raidsButton:SetScript("OnClick", function () state.raid, state.zones = true, false; state.page = 1; Refresh(); end);
+zonesButton:SetScript("OnClick", function () state.raid, state.zones = false, true; state.page = 1; Refresh(); end);
 
 local grid = {};
 for i = 1, GRID_COLS * GRID_ROWS do
@@ -241,6 +248,7 @@ list:SetWidth(LIST_W);
 list:EnableMouseWheel(true);
 local listButtons, listOffset = {}, 0;
 local LIST_ROW = 24;
+local PinFocus;   -- forward: highlight one creature's pins on a zone map
 local function ListRows () return math.floor(list:GetHeight() / LIST_ROW); end
 local overviewButton;
 for i = 1, 20 do
@@ -262,6 +270,8 @@ for i = 1, 20 do
 	b.text:SetJustifyH("LEFT");
 	b:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD");
 	b:SetScript("OnClick", function (self) state.enc = self.enc; Refresh(); end);
+	b:SetScript("OnEnter", function (self) PinFocus(self.enc); end);
+	b:SetScript("OnLeave", function () PinFocus(nil); end);
 	listButtons[i] = b;
 end
 list:SetScript("OnMouseWheel", function (self, delta)
@@ -468,14 +478,94 @@ local MAP_W, MAP_H = 1002, 668;
 local function FloorName (instance, floor)
 	return _G["DUNGEON_FLOOR_" .. strupper(instance.dmap) .. floor] or ("Level " .. floor);
 end
-local function DrawMap (y, instance)
+-- spawn pins on a zone map: a numbered dot (the creature's place in the list), red for a world boss
+local pins, pinsUsed = {}, 0;
+local function TakePin ()
+	pinsUsed = pinsUsed + 1;
+	local p = pins[pinsUsed];
+	if ( not p ) then
+		p = CreateFrame("Button", nil, mapFrame);
+		p:SetWidth(16);
+		p:SetHeight(16);
+		p:SetFrameLevel(mapFrame:GetFrameLevel() + 2);
+		p.dot = p:CreateTexture(nil, "ARTWORK");
+		p.dot:SetTexture("Interface\\CharacterFrame\\TempPortraitAlphaMask");
+		p.dot:SetAllPoints(p);
+		p.ring = p:CreateTexture(nil, "BACKGROUND");
+		p.ring:SetTexture("Interface\\CharacterFrame\\TempPortraitAlphaMask");
+		p.ring:SetVertexColor(1, 0.82, 0);
+		p.ring:SetPoint("TOPLEFT", p, "TOPLEFT", -1, 1);
+		p.ring:SetPoint("BOTTOMRIGHT", p, "BOTTOMRIGHT", 1, -1);
+		p.num = p:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall");
+		p.num:SetPoint("CENTER", p, "CENTER", 0, 0);
+		p:SetScript("OnEnter", function (self)
+			PinFocus(self.index);
+			local e = DATA.encounters[self.encId];
+			GameTooltip:SetOwner(self, "ANCHOR_RIGHT");
+			GameTooltip:SetText(e.name);
+			GameTooltip:AddLine(e.desc, 1, 1, 1, true);
+			GameTooltip:Show();
+		end);
+		p:SetScript("OnLeave", function () GameTooltip:Hide(); PinFocus(nil); end);
+		p:SetScript("OnClick", function (self) state.enc = self.index; state.tab = "abilities"; Refresh(); end);
+		pins[pinsUsed] = p;
+	end
+	return p;
+end
+-- a crowded map (over 40 pins: Blasted Lands' rares have up to 16 spawn points each) draws small dots without
+-- numbers; hovering a creature in the list (or one of its pins) brings its pins up, numbered, and fades the rest
+local PIN_CROWD = 40;
+local function StylePin (p, big, faded)
+	local size = big and 16 or 9;
+	p:SetWidth(size);
+	p:SetHeight(size);
+	if ( big ) then p.num:Show(); else p.num:Hide(); end
+	p:SetAlpha(faded and 0.25 or 1);
+	p:SetFrameLevel(mapFrame:GetFrameLevel() + (big and not faded and 4 or 2));
+end
+local crowded = false;
+PinFocus = function (index)
+	if ( not mapFrame:IsShown() ) then return; end
+	for k = 1, pinsUsed do
+		local p = pins[k];
+		if ( index ) then StylePin(p, p.index == index or not crowded, p.index ~= index);
+		else StylePin(p, not crowded, false); end
+	end
+end
+local function DrawPins (instance, only)
+	pinsUsed = 0;
+	local total = 0;
+	for index, encId in ipairs(instance.enc) do
+		local e = DATA.encounters[encId];
+		if ( e.pins and (not only or only == index) ) then total = total + #e.pins / 2; end
+	end
+	crowded = total > PIN_CROWD;
+	local w, h = mapFrame:GetWidth(), mapFrame:GetHeight();
+	for index, encId in ipairs(instance.enc) do
+		local e = DATA.encounters[encId];
+		if ( e.pins and (not only or only == index) ) then
+			for k = 1, #e.pins, 2 do
+				local p = TakePin();
+				p.index, p.encId = index, encId;
+				p.num:SetText(index);
+				if ( e.optional ) then p.dot:SetVertexColor(0.08, 0.08, 0.08); else p.dot:SetVertexColor(0.6, 0.05, 0.05); end
+				p:ClearAllPoints();
+				p:SetPoint("CENTER", mapFrame, "TOPLEFT", e.pins[k] * w, -e.pins[k + 1] * h);
+				StylePin(p, not crowded, false);
+				p:Show();
+			end
+		end
+	end
+	for k = pinsUsed + 1, #pins do pins[k]:Hide(); end
+end
+local function DrawMap (y, instance, only)
 	local floor = instance.floors[state.floor] or instance.floors[1];
 	local scale = contentW / MAP_W;
 	mapFrame:SetWidth(contentW);
 	mapFrame:SetHeight(MAP_H * scale);
 	mapFrame:ClearAllPoints();
 	mapFrame:SetPoint("TOPLEFT", content, "TOPLEFT", 0, -y);
-	local path = "Interface\\WorldMap\\" .. instance.dmap .. "\\" .. instance.dmap .. floor .. "_";
+	local path = "Interface\\WorldMap\\" .. instance.dmap .. "\\" .. instance.dmap .. (instance.zone and "" or (floor .. "_"));
 	for i, t in ipairs(mapTiles) do
 		local row, col = math.floor((i - 1) / 4), (i - 1) % 4;
 		local w = (col == 3) and (MAP_W - 768) or 256;
@@ -488,6 +578,7 @@ local function DrawMap (y, instance)
 		t:SetPoint("TOPLEFT", mapFrame, "TOPLEFT", col * 256 * scale, -row * 256 * scale);
 	end
 	mapFrame:Show();
+	if ( instance.zone ) then DrawPins(instance, only); else for _, p in ipairs(pins) do p:Hide(); end pinsUsed = 0; end
 	return y + MAP_H * scale + 8;
 end
 
@@ -499,6 +590,10 @@ local function DrawAbilities (encounter, instance)
 		end
 		if ( instance.lore and instance.lore ~= "" ) then
 			y = AddText(y, instance.lore, GameFontHighlight, 0);
+		elseif ( instance.zone ) then
+			y = AddText(y, "The rares and world bosses of " .. instance.name .. ". Every spawn point is marked; the "
+				.. "number is the creature's place in the list (hover a name to see only its spawn points). Choose one on "
+				.. "the map or on the left.", GameFontHighlight, 0);
 		else
 			y = AddText(y, "Choose a boss on the left.", GameFontDisable, 0);
 		end
@@ -506,6 +601,9 @@ local function DrawAbilities (encounter, instance)
 	end
 	if ( encounter.desc and encounter.desc ~= "" ) then
 		y = AddText(y, encounter.desc, GameFontHighlight, 0) + 8;
+	end
+	if ( instance.zone and instance.dmap and encounter.pins ) then
+		y = DrawMap(y, instance, state.enc);
 	end
 	local secs = encounter.sections or {};
 	if ( #secs == 0 and (not encounter.desc or encounter.desc == "") ) then
@@ -644,7 +742,9 @@ end
 local function TierInstances ()
 	local out = {};
 	for i, instance in ipairs(DATA.instances) do
-		if ( instance.exp == state.tier and (instance.raid and true or false) == state.raid ) then
+		local zone = instance.zone and true or false;
+		if ( instance.exp == state.tier and zone == state.zones
+			and (zone or (instance.raid and true or false) == state.raid) ) then
 			out[#out + 1] = i;
 		end
 	end
@@ -652,6 +752,11 @@ local function TierInstances ()
 end
 
 local function SetArt (tex, instance)
+	if ( instance.zone ) then         -- a zone: the middle of its world map
+		tex:SetTexture(instance.dmap and ("Interface\\WorldMap\\" .. instance.dmap .. "\\" .. instance.dmap .. "6")
+			or LFG_ART_FALLBACK);
+		return;
+	end
 	if ( not (instance.tex ~= "" and tex:SetTexture(LFG_ART .. instance.tex)) ) then
 		tex:SetTexture(LFG_ART_FALLBACK);
 	end
@@ -661,10 +766,11 @@ Refresh = function (keepScroll)
 	if ( not state.inst ) then
 		inst:Hide();
 		home:Show();
-		SetCrumb(DATA.tiers[state.tier] .. " - " .. (state.raid and "Raids" or "Dungeons"), nil, false);
+		SetCrumb(DATA.tiers[state.tier] .. " - " .. (state.zones and "Zones" or state.raid and "Raids" or "Dungeons"), nil, false);
 		for i, b in ipairs(tierButtons) do Toggle(b, i == state.tier); end
-		Toggle(dungeonsButton, not state.raid);
-		Toggle(raidsButton, state.raid);
+		Toggle(dungeonsButton, not state.raid and not state.zones);
+		Toggle(raidsButton, state.raid and not state.zones);
+		Toggle(zonesButton, state.zones);
 		local items = TierInstances();
 		local per = GRID_COLS * GRID_ROWS;
 		local pages = math.max(1, math.ceil(#items / per));
@@ -675,10 +781,10 @@ Refresh = function (keepScroll)
 				local instance = DATA.instances[index];
 				b.index = index;
 				SetArt(b.art, instance);
-				b.art:SetTexCoord(0, 1, 0, 118 / 128);
+				if ( instance.zone ) then b.art:SetTexCoord(0, 1, 0.26, 0.74); else b.art:SetTexCoord(0, 1, 0, 118 / 128); end
 				b.name:SetText(instance.name);
 				local d = instance.diffs[1];
-				b.levels:SetText(d and d[3] ~= "" and ("Level " .. d[3]) or "");
+				b.levels:SetText(d and d[3] ~= "" and ((instance.zone and "Rares, level " or "Level ") .. d[3]) or "");
 				b:Show();
 			else
 				b:Hide();
@@ -812,6 +918,14 @@ instArtButton:SetScript("OnClick", DungeonPage);
 local function OpenCurrent ()
 	local name, kind, difficulty = GetInstanceInfo();
 	if ( kind ~= "party" and kind ~= "raid" ) then
+		local zone = GetRealZoneText();
+		for i, instance in ipairs(DATA.instances) do
+			if ( instance.zone and instance.name == zone ) then
+				if ( state.inst ~= i ) then state.enc = nil; listOffset = 0; end
+				state.inst, state.tier, state.raid, state.zones = i, instance.exp, false, true;
+				return;
+			end
+		end
 		return;
 	end
 	for i, instance in ipairs(DATA.instances) do
@@ -819,7 +933,7 @@ local function OpenCurrent ()
 			for _, d in ipairs(instance.diffs) do
 				if ( d[1] == (difficulty or 1) - 1 ) then
 					if ( state.inst ~= i ) then state.enc = nil; listOffset = 0; end
-					state.inst, state.diff, state.tier, state.raid = i, d[1], instance.exp, instance.raid;
+					state.inst, state.diff, state.tier, state.raid, state.zones = i, d[1], instance.exp, instance.raid, false;
 					return;
 				end
 			end
@@ -884,7 +998,7 @@ function ZepJournal_Select (instIndex, encIndex, tab, difficulty)
 		local instance = DATA.instances[instIndex];
 		if ( not instance ) then return; end
 		if ( state.inst ~= instIndex ) then listOffset = 0; end
-		state.inst, state.tier, state.raid = instIndex, instance.exp, instance.raid;
+		state.inst, state.tier, state.raid, state.zones = instIndex, instance.exp, instance.raid, instance.zone and true or false;
 	end
 	state.enc = encIndex;
 	if ( tab ) then state.tab = tab; end

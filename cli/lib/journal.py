@@ -992,6 +992,10 @@ def build(report: Optional[list] = None, refresh_retail: bool = False,
         stats['dungeon_maps'] += 1 if out_inst[-1]['dmap'] else 0
         stats['instances'] += 1
 
+    # open-world zones: rares, rare elites, world bosses (cli/lib/journal_zones.py)
+    from lib import journal_zones
+    journal_zones.build(db, loot, text, _load_items, _world_map_tiles()[1], THRESHOLDS['custom_item_min_id'],
+                        ITEM_BLACKLIST, out_inst, out_enc, used_items, stats)
     if collect is not None:
         collect.update(instances=out_inst, encounters=out_enc, items=loot.items, ct=ct)
     lua = _emit(out_inst, out_enc, {i: loot.items[i] for i in used_items}, icons)
@@ -1008,13 +1012,25 @@ STOCK_FILES = Path('/workspace/project/Zeppelin-Tools/Asset Library/STOCK/files'
 
 
 def _dungeon_map_floors() -> Dict[str, Dict[int, int]]:
+    return _world_map_tiles()[0]
+
+
+_TILES = None
+
+
+def _world_map_tiles():
     """{folder (lower): {floor: tiles}} for every Interface\\WorldMap\\<folder>\\<folder><floor>_<tile>.blp the client
-    gets: enabled zpak source-assets (patch-open-azeroth ships the Classic/TBC dungeon maps) plus stock (Wrath)."""
+    gets: enabled zpak source-assets (patch-open-azeroth ships the Classic/TBC dungeon maps) plus stock (Wrath).
+    Returns (dungeon floors, {zone folder (lower): tiles}) - zone maps are <folder><1..12>.blp, no floor."""
+    global _TILES
+    if _TILES is not None:
+        return _TILES
     import os
     roots = [p for p in (CLI_DIR.parent / 'zpaks').glob('*/mpq/source-assets')]
     roots += [STOCK_FILES / d for d in ('patch', 'patch-2', 'patch-3', 'patch-enUS', 'patch-enUS-2', 'patch-enUS-3',
                                         'common', 'common-2', 'expansion', 'lichking', 'locale-enUS')]
     floors: Dict[str, Dict[int, int]] = defaultdict(lambda: defaultdict(int))
+    zone_tiles: Dict[str, set] = defaultdict(set)
     for root in roots:
         if not root.is_dir():
             continue
@@ -1032,7 +1048,11 @@ def _dungeon_map_floors() -> Dict[str, Dict[int, int]]:
                         mt = re.fullmatch(re.escape(f) + r'(\d+)_(\d+)\.blp', fn.lower())
                         if mt:
                             floors[f][int(mt.group(1))] += 1
-    return floors
+                        mz = re.fullmatch(re.escape(f) + r'(\d+)\.blp', fn.lower())
+                        if mz and 1 <= int(mz.group(1)) <= 12:
+                            zone_tiles[f].add(int(mz.group(1)))
+    _TILES = (floors, {f: len(t) for f, t in zone_tiles.items()})
+    return _TILES
 
 
 def _inst_sort(key, lfg):
@@ -1081,6 +1101,7 @@ def _emit(instances, encounters, items, icons) -> str:
          '--   instances[i] = { map, name, mname (Map.dbc = GetInstanceInfo name), exp (1-based tier), raid, tex (LFG art), diffs = { {d, label, levels} },'
          ' enc = { encounter index } }',
          '--   instances[i].lore = retail journal instance text; dmap/floors = Interface\\WorldMap\\<dmap>\\<dmap><floor>_<1..12> tiles',
+         '--   instances[i].zone = AreaTable zone id: an open-world zone (rares + world bosses); its map = <dmap>\\<dmap><1..12>, encounters[i].pins = { x, y, ... } (0-1 on that map)',
          '--   encounters[i] = { name, creature, loot = { [difficulty] = { itemId, chance x10, pool, ... } } (pool 0 = rolls alone, n = pool n), picks = { [difficulty] = { items pool n drops } }, desc,'
          ' sections = { { depth, kind (1 creature, 2 ability, 3 overview), title, body, icon, spellId[, when[, { difficulties } or false[, { [difficulty] = variant spellId }]]] } } }',
          '--   ZepJournalItems[id] = { name, quality, icon, inventoryType, class, subclass, allowableClass, itemLevel }',
@@ -1093,6 +1114,7 @@ def _emit(instances, encounters, items, icons) -> str:
                  f"raid = {'true' if i['raid'] else 'false'}, tex = {_lua_str(i['tex'])}, diffs = {{ {diffs} }}, "
                  f"enc = {{ {', '.join(map(str, i['enc']))} }}, lore = {_lua_str(i['lore'])}"
                  + (f", dmap = {_lua_str(i['dmap'][0])}, floors = {{ {', '.join(map(str, i['dmap'][1]))} }}" if i['dmap'] else '')
+                 + (f", zone = {i['zone']}" if i.get('zone') else '')
                  + " },")
     L += ['\t},', '\tencounters = {']
     for e in encounters:
@@ -1105,6 +1127,7 @@ def _emit(instances, encounters, items, icons) -> str:
         L.append(f"\t\t{{ name = {_lua_str(e['name'])}, creature = {e['creature']}, loot = {{ {', '.join(parts)} }}, picks = {{ {picks} }}, "
                  + ("trash = true, " if e.get('trash') else "") + ("optional = true, " if e.get('optional') else "")
                  + (f"only = {{ {', '.join(map(str, e['only']))} }}, " if e.get('only') else "")
+                 + (f"pins = {{ {', '.join(f'{x}, {y}' for x, y in e['pins'])} }}, " if e.get('pins') else "")
                  + f"desc = {_lua_str(e['desc'])}, sections = {{ {secs} }} }},")
     L += ['\t},', '};', 'ZepJournalItems = {']
     for iid in sorted(items):
