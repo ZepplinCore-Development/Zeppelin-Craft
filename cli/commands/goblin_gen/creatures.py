@@ -328,6 +328,10 @@ AI_NAME_PORTS = {
     # Neltharion-only 151180, row 2 its LINK follower), so smartai.py ships no rows and would
     # otherwise blank the AIName the override's rows 0/3-7 need.
     36331: ("SmartAI", "I-551"),
+    # ACI-499/544: 24904 The Battle for Gilneas City - Prince Liam Greymane (battle) 38218. The
+    # donor speech-timer rows 0-8 are in smartai_exclude; zz_[I-499]_battle_for_gilneas.sql owns
+    # all his rows (speech, squad, march along waypoint_data 3821800, credit).
+    38218: ("SmartAI", "I-499"),
 }
 
 

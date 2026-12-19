@@ -326,8 +326,11 @@ GILNEAS = PortProfile(
     # 38027 Tal'doren Tracker + 38029 Tobias Mistmantle = the 24646 Take Back What's Ours
     # distraction: the Horn of Tal'doren (71061) only sends event 23338, which donor C++ handled
     # (no SAI summons them); zz_[I-499]_take_back_whats_ours.sql event_scripts summons them.
+    # 38218 Prince Liam Greymane (battle) = 24904 The Battle for Gilneas City leader: donor C++
+    # (npc_prince_liam_greymane_gilneas, no code in the dump) summoned him; Krennan's gossip
+    # does now (zz_[I-499]_battle_for_gilneas.sql, ACI-544).
     extra_creatures=frozenset({35167, 35170, 35188, 35230, 35456,
-                               36292, 36405, 38027, 38029, 38507, 38533, 38537, 38779}),
+                               36292, 36405, 38027, 38029, 38218, 38507, 38533, 38537, 38779}),
     sai_summon_closure=True,
     sai_actionlist_override=True,
     poi_wma_remap={545: 539},
