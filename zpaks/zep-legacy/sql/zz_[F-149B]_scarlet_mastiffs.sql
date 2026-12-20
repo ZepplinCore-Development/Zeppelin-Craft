@@ -3,7 +3,8 @@
 -- 1. Every Scarlet Crusade hound drops its hyena model for the Gilneas mastiff (CREATURE\MASTIFF, PATCH-Z
 --    displays 30210-30213, four coats, Scarlet red first) and joins family 52 Dog.
 -- 2. New wild, tameable Scarlet mastiffs roam the Scarlet sites of Western and Eastern Plaguelands.
---    Spots picked with `zep world terrain scatter "<area>" -n N -f 67 -f 89` (navmesh, outdoors, pathable).
+--    Spots: `zep world terrain scatter "<area>" -n N -f 67 -f 89 --ring 20 45 --clear 20 --crowd 50 6`
+--    (navmesh, outdoors, pathable, on the camp fringe: >= 20 yd from any spawn, <= 6 spawns within 50 yd).
 --
 -- creature_template_model and new templates load at boot only: worldserver restart.
 
@@ -40,7 +41,7 @@ INSERT INTO `creature_template_model` (`CreatureID`, `Idx`, `CreatureDisplayID`,
 -- ---------------------------------------------------------------------------------------------------
 -- 2. New wild Scarlet mastiffs (entries 901490-901492), Scarlet Crusade faction 67, tameable Dogs
 -- ---------------------------------------------------------------------------------------------------
--- 901490 Scarlet Mastiff     52-54  WPL Felstone Field / Dalson's Tears / Ruins of Andorhal Scarlet camps, EPL Scarlet Base Camp
+-- 901490 Scarlet Mastiff     52-54  WPL Felstone Field Scarlet camp, EPL Scarlet Base Camp
 -- 901491 Hearthglen Mastiff  55-57  WPL Northridge Lumber Camp, Hearthglen
 -- 901492 Tyr's Hand Mastiff  56-58  EPL Tyr's Hand
 -- Stats: de-L33TER `normal` band (HP 1.1, damage 1.05), loot = own entry.
@@ -183,27 +184,25 @@ INSERT INTO `creature_loot_template` (`Entry`, `Item`, `Reference`, `Chance`, `Q
 -- ---------------------------------------------------------------------------------------------------
 DELETE FROM `creature` WHERE `guid` BETWEEN 14149000 AND 14149099;
 INSERT INTO `creature` (`guid`, `id`, `map`, `zoneId`, `areaId`, `spawnMask`, `phaseMask`, `equipment_id`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`, `wander_distance`, `currentwaypoint`, `curhealth`, `curmana`, `MovementType`, `npcflag`, `unit_flags`, `dynamicflags`, `ScriptName`, `VerifiedBuild`, `CreateObject`, `Comment`) VALUES
--- Scarlet Mastiff 901490: WPL Felstone Field (2), Dalson's Tears (2), Ruins of Andorhal (1); EPL Scarlet Base Camp (3)
-(14149001, 901490, 0, 28, 0, 1, 1, 0, 1851.760, -1328.400, 62.417, 0.851, 300, 8, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-149B Felstone Field'),
-(14149002, 901490, 0, 28, 0, 1, 1, 0, 1765.110, -1237.333, 59.965, 0.247, 300, 8, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-149B Felstone Field'),
-(14149003, 901490, 0, 28, 0, 1, 1, 0, 1887.090, -1612.130, 60.425, 0.851, 300, 8, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-149B Dalson''s Tears'),
-(14149004, 901490, 0, 28, 0, 1, 1, 0, 1912.900, -1619.900, 61.880, 4.874, 300, 8, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-149B Dalson''s Tears'),
-(14149005, 901490, 0, 28, 0, 1, 1, 0, 1432.740, -1459.810, 54.507, 1.116, 300, 8, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-149B Ruins of Andorhal'),
-(14149006, 901490, 0, 139, 0, 1, 1, 0, 1666.580, -4812.070, 86.433, 0.851, 300, 8, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-149B Scarlet Base Camp'),
-(14149007, 901490, 0, 139, 0, 1, 1, 0, 1619.770, -4777.130, 91.467, 0.247, 300, 8, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-149B Scarlet Base Camp'),
-(14149008, 901490, 0, 139, 0, 1, 1, 0, 1620.100, -4838.940, 88.298, 0.612, 300, 8, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-149B Scarlet Base Camp'),
+-- Scarlet Mastiff 901490: WPL Felstone Field (3); EPL Scarlet Base Camp (3). Dalson's Tears / Ruins of Andorhal had no spot clear of the Scourge packs.
+(14149001, 901490, 0, 28, 0, 1, 1, 0, 1827.260, -1339.490, 62.244, 2.342, 300, 8, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-149B Felstone Field'),
+(14149002, 901490, 0, 28, 0, 1, 1, 0, 1885.060, -1288.260, 61.213, 0.929, 300, 8, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-149B Felstone Field'),
+(14149003, 901490, 0, 28, 0, 1, 1, 0, 1834.230, -1304.490, 60.417, 0.705, 300, 8, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-149B Felstone Field'),
+(14149006, 901490, 0, 139, 0, 1, 1, 0, 1681.680, -4798.360, 84.721, 4.270, 300, 8, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-149B Scarlet Base Camp'),
+(14149007, 901490, 0, 139, 0, 1, 1, 0, 1631.710, -4863.440, 85.486, 5.868, 300, 8, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-149B Scarlet Base Camp'),
+(14149008, 901490, 0, 139, 0, 1, 1, 0, 1621.100, -4759.150, 90.815, 0.738, 300, 8, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-149B Scarlet Base Camp'),
 -- Hearthglen Mastiff 901491: WPL Northridge Lumber Camp (3), Hearthglen (4)
-(14149011, 901491, 0, 28, 0, 1, 1, 0, 2373.740, -1675.710, 105.788, 0.851, 300, 8, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-149B Northridge Lumber Camp'),
-(14149012, 901491, 0, 28, 0, 1, 1, 0, 2396.677, -1474.658, 104.674, 0.247, 300, 8, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-149B Northridge Lumber Camp'),
-(14149013, 901491, 0, 28, 0, 1, 1, 0, 2480.490, -1623.510, 104.763, 0.612, 300, 8, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-149B Northridge Lumber Camp'),
-(14149014, 901491, 0, 28, 0, 1, 1, 0, 2934.610, -1628.620, 146.798, 0.851, 300, 8, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-149B Hearthglen'),
-(14149015, 901491, 0, 28, 0, 1, 1, 0, 2794.667, -1421.460, 145.485, 0.247, 300, 8, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-149B Hearthglen'),
-(14149016, 901491, 0, 28, 0, 1, 1, 0, 2712.480, -1641.620, 131.536, 0.612, 300, 8, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-149B Hearthglen'),
-(14149017, 901491, 0, 28, 0, 1, 1, 0, 2988.630, -1420.030, 146.698, 2.153, 300, 8, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-149B Hearthglen'),
+(14149011, 901491, 0, 28, 0, 1, 1, 0, 2357.040, -1550.230, 103.779, 0.403, 300, 8, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-149B Northridge Lumber Camp'),
+(14149012, 901491, 0, 28, 0, 1, 1, 0, 2489.430, -1703.480, 107.820, 2.153, 300, 8, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-149B Northridge Lumber Camp'),
+(14149013, 901491, 0, 28, 0, 1, 1, 0, 2338.570, -1638.370, 114.302, 1.593, 300, 8, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-149B Northridge Lumber Camp'),
+(14149014, 901491, 0, 28, 0, 1, 1, 0, 2709.334, -1628.120, 136.424, 5.166, 300, 8, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-149B Hearthglen'),
+(14149015, 901491, 0, 28, 0, 1, 1, 0, 3010.980, -1400.260, 150.967, 0.765, 300, 8, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-149B Hearthglen'),
+(14149016, 901491, 0, 28, 0, 1, 1, 0, 2750.710, -1422.150, 155.097, 2.334, 300, 8, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-149B Hearthglen'),
+(14149017, 901491, 0, 28, 0, 1, 1, 0, 2982.600, -1642.667, 154.510, 3.947, 300, 8, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-149B Hearthglen'),
 -- Tyr's Hand Mastiff 901492: EPL Tyr's Hand (6)
-(14149021, 901492, 0, 139, 0, 1, 1, 0, 1557.892, -5388.559, 80.267, 0.851, 300, 8, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-149B Tyr''s Hand'),
-(14149022, 901492, 0, 139, 0, 1, 1, 0, 1846.630, -5222.920, 108.350, 0.176, 300, 8, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-149B Tyr''s Hand'),
-(14149023, 901492, 0, 139, 0, 1, 1, 0, 1854.000, -5488.750, 106.473, 0.738, 300, 8, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-149B Tyr''s Hand'),
-(14149024, 901492, 0, 139, 0, 1, 1, 0, 1611.280, -5622.060, 101.225, 3.851, 300, 8, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-149B Tyr''s Hand'),
-(14149025, 901492, 0, 139, 0, 1, 1, 0, 1743.430, -5365.930, 75.812, 4.620, 300, 8, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-149B Tyr''s Hand'),
-(14149026, 901492, 0, 139, 0, 1, 1, 0, 1575.100, -5237.590, 95.349, 0.267, 300, 8, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-149B Tyr''s Hand');
+(14149021, 901492, 0, 139, 0, 1, 1, 0, 1684.000, -5599.950, 101.099, 4.620, 300, 8, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-149B Tyr''s Hand'),
+(14149022, 901492, 0, 139, 0, 1, 1, 0, 1548.220, -5220.730, 120.041, 2.264, 300, 8, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-149B Tyr''s Hand'),
+(14149023, 901492, 0, 139, 0, 1, 1, 0, 1879.121, -5441.238, 101.740, 3.303, 300, 8, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-149B Tyr''s Hand'),
+(14149024, 901492, 0, 139, 0, 1, 1, 0, 1526.133, -5506.667, 103.467, 4.882, 300, 8, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-149B Tyr''s Hand'),
+(14149025, 901492, 0, 139, 0, 1, 1, 0, 1669.430, -5252.560, 75.239, 5.449, 300, 8, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-149B Tyr''s Hand'),
+(14149026, 901492, 0, 139, 0, 1, 1, 0, 1647.060, -5632.620, 100.949, 3.885, 300, 8, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-149B Tyr''s Hand');

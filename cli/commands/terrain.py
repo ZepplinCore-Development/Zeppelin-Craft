@@ -1031,7 +1031,13 @@ def terrain_height(map_id, x, y, maps_dir):
               help='Min / max distance from the anchor spawn (yd)')
 @click.option('--gap', type=float, default=25.0, show_default=True, help='Min distance between picked spots (yd)')
 @click.option('--seed', type=int, default=149, show_default=True, help='Random seed (same seed = same spots)')
-def terrain_scatter(area, count, map_id, factions, entries, ring, gap, seed):
+@click.option('--clear', type=float, default=3.0, show_default=True,
+              help='Min distance from ANY existing spawn (yd); ~20 keeps a new mob from pulling with its neighbours')
+@click.option('--crowd', nargs=2, type=float, default=None,
+              help='RADIUS MAX: refuse a spot with more than MAX existing spawns within RADIUS yd (e.g. 50 6)')
+@click.option('--ignore-guids', nargs=2, type=int, default=None,
+              help='LO HI: leave this guid block out (re-placing spawns you made earlier)')
+def terrain_scatter(area, count, map_id, factions, entries, ring, gap, seed, clear, crowd, ignore_guids):
     """Pick new wandering spawn spots on the navmesh next to existing spawns (ACF-149B).
 
     AREA is an AreaTable name (sub-areas included), matched on the server .map area grid, so it works
@@ -1040,16 +1046,20 @@ def terrain_scatter(area, count, map_id, factions, entries, ring, gap, seed):
 
     A spot is kept only if it is ON_MESH (slope <= 30, z snapped to the navmesh), outdoors (navmesh z
     within 1.5 yd of the heightmap), pathable from its anchor (PATH COMPLETE, <= 2x straight distance),
-    >= --gap from the other picks and >= 3 yd from any existing spawn. Prints TSV: x y z o anchor_guid.
+    >= --gap from the other picks, >= --clear from any existing spawn and not in a crowd (--crowd R N).
+    Prints TSV: x y z o anchor_guid. Measure density first: a new mob inside a pack or a camp crowd makes
+    a super-dense spot (ACI-591: --ring 20 45 --clear 20 --crowd 50 6 puts camp animals on the fringe).
     Then put the spots in a zz_ SQL file and run `zep world terrain check -g <guid>` on the new spawns.
 
     Examples:
         zep world terrain scatter "Tyr's Hand" -n 6 -f 67
-        zep world terrain scatter "Felstone Field" -n 2 -e 1831 --ring 8 20
+        zep world terrain scatter "Felstone Field" -n 2 -f 67 -f 89 --ring 20 45 --clear 20 --crowd 50 6
     """
     from lib.spawn_scatter import scatter
     try:
-        pts = scatter(map_id, area, count, factions, entries, tuple(ring), gap, seed)
+        pts = scatter(map_id, area, count, factions, entries, tuple(ring), gap, seed,
+                      clear=clear, crowd=(crowd[0], int(crowd[1])) if crowd else None,
+                      ignore=ignore_guids)
     except ValueError as e:
         raise click.ClickException(str(e))
     click.echo('x\ty\tz\to\tanchor_guid')

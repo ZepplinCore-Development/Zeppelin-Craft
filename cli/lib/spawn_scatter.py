@@ -9,7 +9,9 @@ A candidate is accepted when:
   - mmap_query puts it ON_MESH with a slope <= MAX_SLOPE (the spot is z-snapped to the navmesh),
   - the navmesh z is within GROUND_TOL of the heightmap (outdoors, not on a WMO),
   - the server can path to it from its anchor (PATH COMPLETE, path <= 2x the straight distance),
-  - it is >= min_gap yd from every spot already picked and >= 3 yd from every existing spawn.
+  - it is >= min_gap yd from every spot already picked and >= `clear` yd from every existing spawn,
+  - at most crowd[1] existing spawns stand within crowd[0] yd (keeps new mobs out of packs and camp crowds;
+    ACI-591 measured WPL hostiles: median 9 / p75 15 neighbours within 50 yd, EPL median 4 / p75 15).
 Anchors are visited farthest-point first, so the picks spread over the whole area.
 """
 import math
@@ -49,9 +51,11 @@ def area_ids(name: str):
     return out
 
 
-def anchors(map_id, area_name, factions=(), entries=()):
+def anchors(map_id, area_name, factions=(), entries=(), ignore=None):
     """Existing ground-level spawns of the given factions / entries inside the area."""
     where = [f'c.map = {int(map_id)}']
+    if ignore:
+        where.append(f'c.guid NOT BETWEEN {int(ignore[0])} AND {int(ignore[1])}')
     if factions:
         where.append('ct.faction IN (%s)' % ','.join(str(int(f)) for f in factions))
     if entries:
@@ -72,22 +76,26 @@ def anchors(map_id, area_name, factions=(), entries=()):
     return out
 
 
-def _all_spawns(map_id, box):
+def _all_spawns(map_id, box, ignore=None):
     x0, y0, x1, y1 = box
-    return [(float(r[0]), float(r[1])) for r in _q(
-        f'SELECT position_x, position_y FROM creature WHERE map = {int(map_id)} AND position_x BETWEEN {x0} AND {x1} '
-        f'AND position_y BETWEEN {y0} AND {y1}')]
+    skip = f' AND guid NOT BETWEEN {int(ignore[0])} AND {int(ignore[1])}' if ignore else ''
+    # guid first: _q keeps only rows whose first column is an integer (a float x would drop every row)
+    return [(float(r[1]), float(r[2])) for r in _q(
+        f'SELECT guid, position_x, position_y FROM creature WHERE map = {int(map_id)} AND position_x BETWEEN {x0} AND {x1} '
+        f'AND position_y BETWEEN {y0} AND {y1}' + skip)]
 
 
 def scatter(map_id, area_name, count, factions=(), entries=(), ring=(6.0, 16.0), min_gap=25.0, seed=149,
-            avoid=()):
+            avoid=(), clear=3.0, crowd=None, ignore=None):
+    """`ignore` = (lo, hi) guid block left out of anchors and spacing: the block being re-placed."""
     """`count` spots [(x, y, z, o, anchor_guid)] in the area; `avoid` = spots picked in an earlier run."""
-    anc = anchors(map_id, area_name, factions, entries)
+    anc = anchors(map_id, area_name, factions, entries, ignore)
     if not anc:
         raise ValueError(f'no ground-level anchor spawns in {area_name!r}')
     rng = random.Random(seed)
     xs, ys = [a[1] for a in anc], [a[2] for a in anc]
-    others = _all_spawns(map_id, (min(xs) - 40, min(ys) - 40, max(xs) + 40, max(ys) + 40))
+    pad = ring[1] + (crowd[0] if crowd else 0) + 10
+    others = _all_spawns(map_id, (min(xs) - pad, min(ys) - pad, max(xs) + pad, max(ys) + pad), ignore)
     hm = MapHeightReader(DATA_MAPS)
     ids = area_ids(area_name)
     # farthest-point order over the anchors, seeded at a random one
@@ -109,7 +117,7 @@ def scatter(map_id, area_name, count, factions=(), entries=(), ring=(6.0, 16.0),
             if len(picked) >= count:
                 break
             g, ax, ay, az = anc[i]
-            for _ in range(24):
+            for _ in range(60):
                 r = rng.uniform(*ring)
                 t = rng.uniform(0, 2 * math.pi)
                 x, y = ax + r * math.cos(t), ay + r * math.sin(t)
@@ -124,7 +132,9 @@ def scatter(map_id, area_name, count, factions=(), entries=(), ring=(6.0, 16.0),
                     continue
                 if any(math.dist((mx, my), p[:2]) < min_gap for p in list(picked) + list(avoid)):
                     continue
-                if any(math.dist((mx, my), o) < 3.0 for o in others):
+                if any(math.dist((mx, my), o) < clear for o in others):
+                    continue
+                if crowd and sum(1 for o in others if math.dist((mx, my), o) <= crowd[0]) > crowd[1]:
                     continue
                 p = ask(f'PATH {map_id} {ax:.2f} {ay:.2f} {az:.2f} {mx:.2f} {my:.2f} {mz:.2f}')
                 if len(p) < 3 or p[1] != 'COMPLETE':
