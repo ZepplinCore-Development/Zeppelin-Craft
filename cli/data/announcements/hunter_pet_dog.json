@@ -2,21 +2,9 @@
  "key": "hunter_pet_dog",
  "kicker": "New hunter pet",
  "title": "Dog",
- "meta": "Ferocity family, signature ability Lock Jaw",
- "blurb": "Hunters can now tame dogs. Loyal and hungry for anything, a dog fights in the Ferocity tree and brings its own signature ability, Lock Jaw.",
- "points": [
-  "Lock Jaw: the dog clamps onto its target, rooting it in place and making it bleed for 4 seconds.",
-  "Dogs use the full Ferocity talent tree, including Dash and Charge.",
-  "Dogs eat every kind of pet food."
- ],
- "card": {
-  "blurb": "Dogs join the hunter pet families: a Ferocity pet with its own signature ability.",
-  "points": [
-   "Lock Jaw roots the target and makes it bleed for 4 sec",
-   "Full Ferocity talent tree",
-   "Eats every kind of pet food"
-  ]
- },
+ "opener": "Hunters can now tame dogs.",
+ "blurb": "Loyal, stubborn and never far from your heel.",
+ "points": [],
  "issue": "ACF-149B",
  "panels": [
   {
@@ -29,7 +17,15 @@
     50433,
     2649
    ],
-   "where": "Tame: Wary Mastiffs, Stormglen"
+   "where": "Tame: Wary Mastiffs, Stormglen",
+   "model": {
+    "creature": 41561,
+    "view": [
+     0.6,
+     0.25,
+     4.5
+    ]
+   }
   }
  ]
 }

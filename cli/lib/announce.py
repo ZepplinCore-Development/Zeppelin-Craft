@@ -8,7 +8,7 @@ One JSON spec per announcement in cli/data/announcements/<key>.json:
   key       file name and queue id (announce-<key>); footer 'Announcement <key>' (WoWChat matches on it)
   kicker    small line above the title, e.g. 'New feature'
   title     card + embed title                      meta   one line under the title ('First zone: Thousand Needles')
-  blurb     2-3 sentences, players' view            points ['how it works' bullets] - card only
+  blurb     2-3 sentences, players' view            points ['how it works' bullets] - card only; optional (none = no 'How it works' section)
   opener    optional: the ONE sentence the message text carries (default: the blurb's first sentence)
   shots     [{file, crop: [x0, y0, x1, y1] px of the PNG, caption}] - real client shots (ACF-219 Track B, 4K:
             ZEP_CLIENT_RES=3840x2160), stacked under the text, each with its caption
@@ -41,9 +41,10 @@ def load(key: str) -> dict:
     if not p.exists():
         raise ValueError(f'no announcement {key!r} ({p}); have: {sorted(x.stem for x in SPEC_DIR.glob("*.json"))}')
     s = json.loads(p.read_text())
-    for f in ('key', 'title', 'blurb', 'points'):
+    for f in ('key', 'title', 'blurb'):
         if f not in s:
             raise ValueError(f'{p}: missing {f!r}')
+    s.setdefault('points', [])
     s.setdefault('shots', [])
     s.setdefault('panels', [])
     if not s['shots'] and not s['panels']:
@@ -116,10 +117,12 @@ def card(key: str) -> Path:
     for line in qr._wrap(d, short.get('blurb', s['blurb']), font(16), W - 2 * pad):
         d.text((pad, y), line, font=font(16), fill=qr.GREY)
         y += 23 * S
-    y += 14 * S
-    d.text((pad, y), 'How it works', font=font(19), fill=qr.GOLD)
-    y += 32 * S
-    for p in short.get('points', s['points']):
+    points = short.get('points', s['points'])
+    if points:                                 # no points = no 'How it works' (the panels carry the facts)
+        y += 14 * S
+        d.text((pad, y), 'How it works', font=font(19), fill=qr.GOLD)
+        y += 32 * S
+    for p in points:
         for k, w in enumerate(qr._wrap(d, p, font(16), W - 2 * pad - 20 * S)):
             if k == 0:
                 d.ellipse([pad + 2 * S, y + 7 * S, pad + 9 * S, y + 14 * S], fill=ACCENT)

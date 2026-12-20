@@ -7,7 +7,9 @@ browser's '(+ x% of Attack Power)' suffix, which the game tooltip does not show)
 `family_panel(spec)` draws one pet family: its CreatureFamily icon and name, the talent tree it uses
 (TalentTab icon + name), its signature abilities as tooltips, and an 'Also knows' row of icon chips.
 Panel spec (one entry of an announcement's "panels" list):
-    {"family": 52,                         CreatureFamily id
+    {"family": 52,                         CreatureFamily id (icon, talent tree, diet from pet_food_mask)
+     "model": {"creature": 41561},         optional: model render in a left column ({"display": id} also;
+                                           "view": [yaw, pitch, dist] overrides the 3/4-front camera)
      "abilities": [901001],                spell ids drawn as full tooltips (rank 1; the rank range is noted)
      "also": [17253, 50433],               optional: spell ids drawn as small icon + name chips
      "where": "Wary Mastiffs, Stormglen"}  optional: one line under the tree ('Tame: ...')
@@ -113,7 +115,7 @@ def tooltip_lines(sid: int) -> list[tuple]:
     rows.append((describe(sid), YELLOW, '', None, 'wrap'))
     lv = rank_levels(sid)
     if len(lv) > 1:
-        rows.append((f"{len(lv)} ranks, learned at pet level " + ', '.join(map(str, lv[:-1])) + f" and {lv[-1]}",
+        rows.append((f"{len(lv)} ranks: pet level " + ', '.join(map(str, lv)),
                      GREY, '', None, 'wrap'))
     return rows
 
@@ -164,86 +166,159 @@ def _framed(icon, size):
     return box
 
 
+DIET = [(1, 'meat'), (2, 'fish'), (4, 'cheese'), (8, 'bread'), (16, 'fungus'), (32, 'fruit'),
+        (64, 'raw meat'), (128, 'raw fish')]   # CreatureFamily.pet_food_mask bits (ItemPetFood)
+
+
+def diet(mask: int) -> str:
+    names = [n for b, n in DIET if mask & b]
+    if mask & 63 == 63:
+        return 'Eats every kind of pet food'
+    if not names:
+        return ''
+    return 'Eats ' + (names[0] if len(names) == 1 else ', '.join(names[:-1]) + ' and ' + names[-1])
+
+
+def model_render(model: dict):
+    """Model still for a panel: {"creature": entry} (its creature_template_model display, lowest Idx) or
+    {"display": id}; optional "view": [yaw, pitch, dist] (pane.html; default yaw 0.785 = 3/4 front).
+    Drawn by the ACF-216 viewer pane as it ships (lib.rare_render.pane_url: shipped mesh, display skins),
+    cropped to the model; cached by URL under quest-renders/announcements/models/."""
+    import hashlib
+    from PIL import Image
+    from lib import rare_render as rr
+    from lib.display_reach import _q
+    from lib.announce import OUT_DIR
+    entry, scale = model.get('creature'), 1.0
+    if entry:
+        r = _q(f"SELECT CreatureID, CreatureDisplayID, DisplayScale FROM creature_template_model "
+               f"WHERE CreatureID = {int(entry)} ORDER BY Idx LIMIT 1")[0]
+        did, scale = int(r[1]), float(r[2] or 1)
+    else:
+        did = int(model['display'])
+    url, _info = rr.pane_url(did, scale, entry=int(entry) if entry else None)
+    if model.get('view'):
+        url += '&view=' + ','.join(str(v) for v in model['view'])
+    out = OUT_DIR / 'models' / f"{did}_{hashlib.md5(url.encode()).hexdigest()[:8]}.png"
+    if not out.exists():
+        out.parent.mkdir(parents=True, exist_ok=True)
+        rr.shoot([dict(url=url, out=out)])
+        rr.crop_to_model(out, pad=12).save(out)
+    return Image.open(out).convert('RGB')
+
+
 def family_panel(spec: dict, width: int, header: bool = True):
-    """One family: icon + name + talent tree header, ability tooltips (icon left of each), 'Also knows' chips."""
+    """One family. With "model": two columns, the model render on the left and the facts on the right
+    (talent tree, diet, taming spot, ability tooltips, 'Also knows'); without, the facts take the full width.
+    The family's name is the card title, so the panel never repeats it."""
     from PIL import Image
     from lib import quest_render as qr
     S = qr.SCALE
+    pad = 16 * S
+    model = model_render(spec['model']) if spec.get('model') else None
+    left = int(width * 0.38) if model is not None else 0
+    col = width - left
     parts = []
-    if header:
-        parts.append(_family_header(spec, width))
-    _ability_rows(spec, width, parts)
-    h = sum(p.height for p in parts) + 8 * S
-    out = Image.new('RGB', (width, h + 8 * S), qr.PANEL)
-    y = 8 * S
+    if header and spec.get('family'):
+        parts.append(_family_header(spec, col))
+    _ability_rows(spec, col, parts)
+    h = sum(p.height for p in parts) + 16 * S
+    if model is not None:
+        h = max(h, left)
+    out = Image.new('RGB', (width, h), qr.PANEL)
+    if model is not None:
+        # fit the model's own extent (not the square crop) into the column box, keeping its aspect
+        from PIL import ImageChops
+        bgc = model.getpixel((2, 2))
+        box = ImageChops.difference(model, Image.new('RGB', model.size, bgc)).convert('L') \
+            .point(lambda v: 255 if v > 18 else 0).getbbox() or (0, 0, model.width, model.height)
+        m = model.crop(box)
+        bw, bh = left - pad, h - 2 * pad
+        k = min((bw - 2 * pad) / m.width, (bh - 2 * pad) / m.height)
+        m = m.resize((max(1, int(m.width * k)), max(1, int(m.height * k))), Image.LANCZOS)
+        bg = Image.new('RGB', (bw, bh), bgc)
+        bg.paste(m, ((bw - m.width) // 2, (bh - m.height) // 2))
+        out.paste(bg, (pad, pad))
+    y = 8 * S if model is None else max(8 * S, (h - sum(p.height for p in parts)) // 2)
     for p in parts:
-        out.paste(p, (0, y))
+        out.paste(p, (left, y))
         y += p.height
     return out
 
 
 def _family_header(spec: dict, width: int):
-    """Family icon, name and talent tree (TalentTab icon + name); 'where' right-aligned on the tree line."""
+    """Family icon, then its talent tree (TalentTab icon + name), diet and taming spot, one per line."""
     from PIL import Image, ImageDraw
     from lib import quest_render as qr
     S = qr.SCALE
     F = _fonts()
     pad = 16 * S
     d0 = _db()['db']
-    fam = d0.d("SELECT id, name_enus, icon, pet_talent_type FROM creaturefamily WHERE id = %s", (int(spec['family']),))[0]
+    fam = d0.d("SELECT id, name_enus, icon, pet_talent_type, pet_food_mask FROM creaturefamily WHERE id = %s",
+               (int(spec['family']),))[0]
     tree = d0.d("SELECT t.name_enus, i.name AS icon FROM talenttab t LEFT JOIN spellicon i ON i.id = t.spell_icon "
                 "WHERE t.creature_family = %s", (TREE_MASK.get(int(fam['pet_talent_type']), 0),))
     tree = tree[0] if tree else {'name_enus': '', 'icon': ''}
-
-    # header: family icon, name, tree
-    hi = 56 * S
-    head = Image.new('RGB', (width, hi + 2 * 8 * S), qr.PANEL)
+    lines = [diet(int(fam['pet_food_mask'] or 0)), spec.get('where', '')]
+    lines = [x for x in lines if x]
+    hi, ti, adv = 56 * S, 22 * S, 27 * S
+    h = max(hi, adv * (1 + len(lines))) + 14 * S
+    head = Image.new('RGB', (width, h), qr.PANEL)
     d = ImageDraw.Draw(head)
-    head.paste(_framed(qr._icon(_icon_name(fam['icon'])), hi), (pad, 8 * S))
-    x = pad + hi + 14 * S
-    d.text((x, 8 * S), fam['name_enus'], font=_big(), fill=qr.GOLD)
-    ti = 22 * S
-    ty = 8 * S + 34 * S
-    head.paste(_framed(qr._icon(_icon_name(tree['icon'])), ti), (x, ty))
-    tree_txt = f"{tree['name_enus']} talent tree"
-    d.text((x + ti + 8 * S, ty + 1 * S), tree_txt, font=F['body'], fill=qr.TEXT)
-    if spec.get('where'):
-        d.text((width - pad, ty + 1 * S), spec['where'], font=F['body'], fill=qr.GREY, anchor='ra')
+    head.paste(_framed(qr._icon(_icon_name(fam['icon'])), hi), (pad, 4 * S))
+    x, y = pad + hi + 14 * S, 4 * S
+    head.paste(_framed(qr._icon(_icon_name(tree['icon'])), ti), (x, y + 1 * S))
+    d.text((x + ti + 8 * S, y), f"{tree['name_enus']} talent tree", font=F['body'], fill=qr.GOLD)
+    for ln in lines:
+        y += adv
+        d.text((x, y), ln, font=F['body'], fill=qr.TEXT)
     return head
 
 
 def _ability_rows(spec: dict, width: int, parts: list):
+    """Ability tooltips (icon at the top left, as on a database site), then the 'Also knows' chips."""
     from PIL import Image, ImageDraw
     from lib import quest_render as qr
     S = qr.SCALE
     F = _fonts()
     pad = 16 * S
-    # ability tooltips, icon at the top left like a database site
     ic = 40 * S
     for sid in spec.get('abilities', []):
         r = load_spells([sid])[int(sid)]
         tip = spell_tooltip(int(sid), width - 2 * pad - ic - 6 * S)
-        row = Image.new('RGB', (width, tip.height + 8 * S), qr.PANEL)
+        row = Image.new('RGB', (width, tip.height + 10 * S), qr.PANEL)
         row.paste(_framed(qr._icon(_icon_name(r['icon'])), ic), (pad, 0))
         row.paste(tip, (pad + ic + 6 * S, 0))
         parts.append(row)
-
-    # 'Also knows' chips
     also = spec.get('also') or []
-    if also:
-        rows = load_spells(also)
-        ci = 26 * S
-        row = Image.new('RGB', (width, ci + 12 * S), qr.PANEL)
-        d = ImageDraw.Draw(row)
-        d.text((pad, 4 * S + 2 * S), 'Also knows', font=F['body'], fill=qr.GREY)
-        x = pad + int(d.textlength('Also knows', font=F['body'])) + 14 * S
-        for sid in also:
-            r = rows[int(sid)]
-            row.paste(_framed(qr._icon(_icon_name(r['icon'])), ci), (x, 2 * S))
-            x += ci + 6 * S
-            d.text((x, 4 * S + 2 * S), r['spell_name_enus'], font=F['body'], fill=qr.TEXT)
-            x += int(d.textlength(r['spell_name_enus'], font=F['body'])) + 16 * S
-        parts.append(row)
+    if not also:
+        return
+    rows = load_spells(also)
+    ci, gap = 26 * S, 16 * S
+    probe = ImageDraw.Draw(Image.new('RGB', (1, 1)))
+    label = 'Also knows'
+    x0 = pad + int(probe.textlength(label, font=F['body'])) + 14 * S
+    # chips wrap onto more lines when the column is narrow
+    lines, cur, x = [], [], x0
+    for sid in also:
+        r = rows[int(sid)]
+        w = ci + 6 * S + int(probe.textlength(r['spell_name_enus'], font=F['body']))
+        if cur and x + w > width - pad:
+            lines.append(cur)
+            cur, x = [], x0
+        cur.append((r, x))
+        x += w + gap
+    lines.append(cur)
+    lh = ci + 8 * S
+    row = Image.new('RGB', (width, lh * len(lines) + 4 * S), qr.PANEL)
+    d = ImageDraw.Draw(row)
+    d.text((pad, 6 * S), label, font=F['body'], fill=qr.GREY)
+    for k, line in enumerate(lines):
+        for r, x in line:
+            y = k * lh + 2 * S
+            row.paste(_framed(qr._icon(_icon_name(r['icon'])), ci), (x, y))
+            d.text((x + ci + 6 * S, y + 4 * S), r['spell_name_enus'], font=F['body'], fill=qr.TEXT)
+    parts.append(row)
 
 
 def _big():
@@ -254,4 +329,4 @@ def _big():
 
 def spells_panel(ids, width: int):
     """Plain spell tooltips stacked, each with its icon at the top left (no family header)."""
-    return family_panel({'family': None, 'abilities': ids}, width, header=False)
+    return family_panel({'abilities': ids}, width, header=False)

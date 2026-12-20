@@ -25,11 +25,16 @@ def announce():
     the crops stay sharp at card width; crop to the part that shows the feature.
     \b
     Instead of (or before) shots, a spec can list rendered PANELS drawn from the live DBC (lib/spell_card.py):
-      "panels": [{"family": 52, "abilities": [901001], "also": [17253, 50433],
+      "panels": [{"family": 52, "model": {"creature": 41561}, "abilities": [901001], "also": [17253, 50433],
                   "where": "Tame: Wary Mastiffs, Stormglen"},
                  {"spells": [901007]}]
-    family    a hunter pet family: CreatureFamily icon + name, its talent tree (TalentTab icon + name),
-              'abilities' as full game-style spell tooltips (rank 1 + the rank levels), 'also' as icon chips
+    family    a hunter pet family: CreatureFamily icon, its talent tree (TalentTab icon + name), diet
+              (pet_food_mask), 'where', 'abilities' as full game-style spell tooltips (rank 1 + the rank
+              levels), 'also' as icon chips. The family name is the card title, never repeated in the panel.
+    model     optional {"creature": entry} or {"display": id} [+ "view": [yaw, pitch, dist]]: a viewer
+              render of the model as it ships, in a left column (the facts move to the right). Default
+              camera = the pane's (yaw 0.785, 3/4 front); set view when a model draws too close or far.
+    points    optional: leave them out when the panels already say it (each fact once on the card).
     spells    plain spell tooltips, no family header (any custom spell)
     Numbers come from the spell rows through the talent browser's token resolver, so they match the game.
     \b
