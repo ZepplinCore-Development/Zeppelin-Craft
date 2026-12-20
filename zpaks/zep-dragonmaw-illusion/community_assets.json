@@ -1,0 +1,51 @@
+{
+ "_comment": "ACF-229 community assets shipped by this zpak (hand-placed, not generated; asset_provenance.json belongs to zep wardrobe build). Binaries are git-ignored: re-fetch from the URLs and check the sha256.",
+ "assets_by_source": [
+  {
+   "title": "Female fel orc (Dragonmaw Illusion female display 900650)",
+   "author": "Spaceslam",
+   "upstream": "github:valsan-azerty-boi/WotLK3.3.5_New_HD_Patch_2025",
+   "branch": "ft/2.0.7 (not on main)",
+   "permission": "Offered by the author to the Zeppelin project for this use (2026-12-20, via the user). Credit Spaceslam.",
+   "changes": "Model and skin renamed FelOrcFemale -> ZepFelOrcFemale (bytes unchanged) so the stock mesh-only model 2298 at Character\\FelOrc\\Female\\FelOrcFemale.m2 stays stock. Textures keep their upstream names (type 0, hardcoded in the M2).",
+   "files": [
+    {
+     "path": "Character/FelOrc/Female/ZepFelOrcFemale.m2",
+     "upstream_path": "Character/FelOrc/Female/FelOrcFemale.m2",
+     "fetch": "https://raw.githubusercontent.com/valsan-azerty-boi/WotLK3.3.5_New_HD_Patch_2025/ft%2F2.0.7/Character/FelOrc/Female/FelOrcFemale.m2",
+     "sha256": "d8b2824b5a56da07ce83f0a131e49e587da7f8fff30f874c0076f4154d785934",
+     "bytes": 10378960
+    },
+    {
+     "path": "Character/FelOrc/Female/ZepFelOrcFemale00.skin",
+     "upstream_path": "Character/FelOrc/Female/FelOrcFemale00.skin",
+     "fetch": "https://raw.githubusercontent.com/valsan-azerty-boi/WotLK3.3.5_New_HD_Patch_2025/ft%2F2.0.7/Character/FelOrc/Female/FelOrcFemale00.skin",
+     "sha256": "e7ce852b327e1758c670b8468418c1d5e1c295848c4f620d1903b4d5766631ca",
+     "bytes": 70432
+    },
+    {
+     "path": "Character/FelOrc/Female/felorc_eyes_new.blp",
+     "upstream_path": "Character/FelOrc/Female/felorc_eyes_new.blp",
+     "fetch": "https://raw.githubusercontent.com/valsan-azerty-boi/WotLK3.3.5_New_HD_Patch_2025/ft%2F2.0.7/Character/FelOrc/Female/felorc_eyes_new.blp",
+     "sha256": "b5f2ea2e1e5dac9401a533e6f18d3438772446d48cfec5d5c0a76f520d0ccfc1",
+     "bytes": 6676
+    },
+    {
+     "path": "Character/FelOrc/Female/felorc_femskin_new.blp",
+     "upstream_path": "Character/FelOrc/Female/felorc_femskin_new.blp",
+     "fetch": "https://raw.githubusercontent.com/valsan-azerty-boi/WotLK3.3.5_New_HD_Patch_2025/ft%2F2.0.7/Character/FelOrc/Female/felorc_femskin_new.blp",
+     "sha256": "ad3d632fbee78b2454223f65f6b8aec5ee173c375f65604475e26282b43cc25c",
+     "bytes": 350740
+    },
+    {
+     "path": "Character/FelOrc/Female/felorc_helmet_new.blp",
+     "upstream_path": "Character/FelOrc/Female/felorc_helmet_new.blp",
+     "fetch": "https://raw.githubusercontent.com/valsan-azerty-boi/WotLK3.3.5_New_HD_Patch_2025/ft%2F2.0.7/Character/FelOrc/Female/felorc_helmet_new.blp",
+     "sha256": "9b3c81160bf57f6964c1c1a193ac2ca8ae674331a196b8ccd73fdae98ee08847",
+     "bytes": 88596
+    }
+   ],
+   "terms": "No licence file upstream. README (ft/2.0.7): servers using it must credit everyone who made it (credits list: valsan-azerty-boi, Project Reforged, Open Azeroth, Finsternis, Morfium, Atraxian, Appletrey, Kraulspine, TomKek, Epsilon, Maribeth/OdysseyMods and others); Kraulspine and Epsilon assets may not be modified without permission. This model is not credited to them, and its bytes are unmodified (renamed only)."
+  }
+ ]
+}

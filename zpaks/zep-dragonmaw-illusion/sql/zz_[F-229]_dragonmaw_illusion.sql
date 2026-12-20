@@ -3,8 +3,9 @@
 -- Males keep the stock chain. Females get 900942 -> 40216 (faction) + 900940 -> creature 900962.
 -- Spells 900940-900942 live in dbc/[F-229]_spell.sql.
 
--- Female disguise creature (copy of 23130). Display 900572 = orc female model in a generated red fel skin
--- (outfits/dragonmaw_illusion_female.json, Scripts/Character Skins/orc_female_fel_red.py).
+-- Female disguise creature (copy of 23130). Display 900650 = Spaceslam's female fel orc
+-- (Character\FelOrc\Female\ZepFelOrcFemale.m2, dbc/[F-229]_creaturedisplayinfo.sql). The earlier red orc female
+-- display 900572 (outfits/dragonmaw_illusion_female.json) still ships as the fallback.
 DELETE FROM `creature_template` WHERE `entry` = 900962;
 INSERT INTO `creature_template` SET
   `entry` = 900962,
@@ -26,7 +27,7 @@ DELETE FROM `creature_template_model` WHERE `CreatureID` = 900962;
 INSERT INTO `creature_template_model` SET
   `CreatureID` = 900962,
   `Idx` = 0,
-  `CreatureDisplayID` = 900572,
+  `CreatureDisplayID` = 900650,
   `DisplayScale` = 1,
   `Probability` = 1,
   `VerifiedBuild` = 0;
@@ -56,3 +57,8 @@ INSERT INTO `spell_linked_spell` (`spell_trigger`, `spell_effect`, `type`, `comm
 UPDATE `smart_scripts` SET `action_type` = 134, `action_param1` = 900941, `action_param2` = 2,
   `comment` = 'Overlord Mor''ghor - Action List - Invoker Cast Dragonmaw Illusion Removal'
 WHERE `entryorguid` = 2313900 AND `source_type` = 9 AND `id` = 24;
+
+-- Server model info for the female fel orc display (dbc/[F-229]_creaturedisplayinfo.sql). Same reach as 900572.
+DELETE FROM `creature_model_info` WHERE `DisplayID` = 900650;
+INSERT INTO `creature_model_info` (`DisplayID`, `BoundingRadius`, `CombatReach`, `Gender`, `DisplayID_Other_Gender`, `VerifiedBuild`) VALUES
+(900650, 0.236, 1.5, 1, 0, 0);
