@@ -189,15 +189,6 @@ for i = 1, GRID_COLS * GRID_ROWS do
 	b.name:SetJustifyH("LEFT");
 	b.levels = b:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall");
 	b.levels:SetPoint("BOTTOMLEFT", b, "BOTTOMLEFT", 6, 5);
-	-- a zone: its "Explore <zone>" achievement icon
-	b.ach = b:CreateTexture(nil, "ARTWORK");
-	b.ach:SetWidth(40);
-	b.ach:SetHeight(40);
-	b.ach:SetPoint("TOPRIGHT", b, "TOPRIGHT", -6, -6);
-	b.achRing = b:CreateTexture(nil, "BORDER");
-	b.achRing:SetTexture(0, 0, 0, 0.8);
-	b.achRing:SetPoint("TOPLEFT", b.ach, "TOPLEFT", -2, 2);
-	b.achRing:SetPoint("BOTTOMRIGHT", b.ach, "BOTTOMRIGHT", 2, -2);
 	b:SetHighlightTexture("Interface\\Buttons\\UI-Listbox-Highlight2", "ADD");
 	b:SetScript("OnClick", function (self) state.inst = self.index; state.enc = nil; state.diff = nil; Refresh(); end);
 	grid[i] = b;
@@ -240,14 +231,6 @@ local instName = inst:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge");
 instName:SetPoint("BOTTOMLEFT", instArt, "BOTTOMLEFT", 6, 6);
 instName:SetPoint("RIGHT", instArt, "RIGHT", -4, 0);
 instName:SetJustifyH("LEFT");
-local instAch = inst:CreateTexture(nil, "OVERLAY");
-instAch:SetWidth(32);
-instAch:SetHeight(32);
-instAch:SetPoint("TOPRIGHT", instArt, "TOPRIGHT", -5, -5);
-local instAchRing = inst:CreateTexture(nil, "ARTWORK");
-instAchRing:SetTexture(0, 0, 0, 0.8);
-instAchRing:SetPoint("TOPLEFT", instAch, "TOPLEFT", -2, 2);
-instAchRing:SetPoint("BOTTOMRIGHT", instAch, "BOTTOMRIGHT", 2, -2);
 local instArtButton = CreateFrame("Button", nil, inst);
 instArtButton:SetAllPoints(instArt);
 instArtButton:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD");
@@ -838,59 +821,16 @@ local function TierInstances ()
 	return out;
 end
 
-local function SetAchievementIcon (tex, ring, instance)
-	local icon;
-	if ( instance.zone and instance.ach ) then
-		icon = select(10, GetAchievementInfo(instance.ach));
-	end
-	if ( icon ) then
-		tex:SetTexture(icon);
-		tex:SetTexCoord(0.07, 0.93, 0.07, 0.93);
-		tex:Show(); ring:Show();
-	else
-		tex:Hide(); ring:Hide();
-	end
-end
--- a zone's art = its whole world map shrunk to the art's width (1002 x 668 in 12 tiles of 256), the top and bottom
--- edges cropped evenly to fit the art's shape; each tile is cut with its own texcoords, so no clipping frame is needed
-local THUMB_W, THUMB_H = 1002, 668;
-local function DrawThumb (tex, instance)
-	if ( not tex.thumb ) then
-		tex.thumb = {};
-		for i = 1, 12 do tex.thumb[i] = tex:GetParent():CreateTexture(nil, "BACKGROUND"); end
-	end
-	local w, h = tex:GetWidth(), tex:GetHeight();
-	if ( w == 0 or h == 0 ) then w, h = tex:GetParent():GetWidth(), tex:GetParent():GetHeight(); end
-	local s = math.max(w / THUMB_W, h / THUMB_H);
-	local x0, y0 = (THUMB_W - w / s) / 2, (THUMB_H - h / s) / 2;   -- the view's top-left in map pixels
-	local x1, y1 = x0 + w / s, y0 + h / s;
-	local path = "Interface\\WorldMap\\" .. instance.dmap .. "\\" .. instance.dmap;
-	for i, t in ipairs(tex.thumb) do
-		local row, col = math.floor((i - 1) / 4), (i - 1) % 4;
-		local tx0, ty0 = col * 256, row * 256;
-		local tx1, ty1 = tx0 + ((col == 3) and (THUMB_W - 768) or 256), ty0 + ((row == 2) and (THUMB_H - 512) or 256);
-		local cx0, cy0, cx1, cy1 = math.max(tx0, x0), math.max(ty0, y0), math.min(tx1, x1), math.min(ty1, y1);
-		if ( cx1 > cx0 and cy1 > cy0 ) then
-			t:SetTexture(path .. i);
-			t:SetTexCoord((cx0 - tx0) / 256, (cx1 - tx0) / 256, (cy0 - ty0) / 256, (cy1 - ty0) / 256);
-			t:SetWidth((cx1 - cx0) * s);
-			t:SetHeight((cy1 - cy0) * s);
-			t:ClearAllPoints();
-			t:SetPoint("TOPLEFT", tex, "TOPLEFT", (cx0 - x0) * s, -(cy0 - y0) * s);
-			t:Show();
-		else
-			t:Hide();
-		end
-	end
-end
+-- art: a dungeon or raid = its LFG background (256 x 128, 118 rows drawn); a zone = its Adventure Board card from
+-- retail (Interface\\ZepJournal\\<art>, 256 x 128, drawn the same way), else the fallback
 local function SetArt (tex, instance)
-	if ( tex.thumb ) then for _, t in ipairs(tex.thumb) do t:Hide(); end end
-	if ( instance.zone and instance.dmap ) then
-		tex:Hide();                    -- same layer as the tiles: hidden, not drawn under them (anchors still hold)
-		DrawThumb(tex, instance);
+	tex:SetTexCoord(0, 1, 0, 118 / 128);
+	if ( instance.zone ) then
+		if ( not (instance.art and tex:SetTexture("Interface\\ZepJournal\\" .. instance.art)) ) then
+			tex:SetTexture(LFG_ART_FALLBACK);
+		end
 		return;
 	end
-	tex:Show();
 	if ( not (instance.tex ~= "" and tex:SetTexture(LFG_ART .. instance.tex)) ) then
 		tex:SetTexture(LFG_ART_FALLBACK);
 	end
@@ -915,8 +855,6 @@ Refresh = function (keepScroll)
 				local instance = DATA.instances[index];
 				b.index = index;
 				SetArt(b.art, instance);
-				SetAchievementIcon(b.ach, b.achRing, instance);
-				b.art:SetTexCoord(0, 1, 0, 118 / 128);
 				b.name:SetText(instance.name);
 				local d = instance.diffs[1];
 				b.levels:SetText(d and d[3] ~= "" and ((instance.zone and "Rares, level " or "Level ") .. d[3]) or "");
@@ -948,7 +886,6 @@ Refresh = function (keepScroll)
 	local encounter = state.enc and DATA.encounters[instance.enc[state.enc]];
 	SetCrumb(instance.name, encounter and ("  >  " .. encounter.name) or nil, encounter and true or false);
 	SetArt(instArt, instance);
-	SetAchievementIcon(instAch, instAchRing, instance);
 	instName:SetText(instance.name);
 
 	-- boss list

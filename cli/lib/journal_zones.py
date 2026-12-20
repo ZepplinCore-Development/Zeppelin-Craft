@@ -5,8 +5,12 @@ world bosses. The zone page is the zone's world map with ONE numbered marker per
 nearest the middle of all of them); the creature's own page maps its camps (`pins` = every spawn point, whether or not
 it is up now: the journal shows everything, the world map shows what is live) and the route it patrols (`paths`).
 Patrol = creature.MovementType 2 with a path_id on creature_addon (per spawn) or creature_template_addon, the points in
-waypoint_data; the core walks the last point back to the first, so a path is drawn closed. Zone button art = the
-zone's "Explore <zone>" achievement icon (`ach`, read in the client with GetAchievementInfo).
+waypoint_data; the core walks the last point back to the first, so a path is drawn closed.
+Zone art (`art`, the zone's button and header, as the LFG art is for a dungeon) = retail's Adventure Board zone card
+interface/questionframe/answer-warboard-<classic|bc|wotlk>-<zone>.blp (256 x 128, DXT1 BLP2, the 3.3.5 client reads it),
+fetched by FileDataID from the retail CASC store / wago cache and written to Interface\ZepJournal\<card>.blp. They
+show the zone as it is in retail (Thousand Needles flooded). A zone with no card (ART_ALIAS lists the stand-ins) has none
+and its button shows the plain fallback art.
 
 Who is in a zone:
   * rare = creature_template rank 4, rare elite = rank 2 (the de-L33TER demotes 2 -> 4, so stock rank comes from the
@@ -42,11 +46,44 @@ CATA_ZONES = {'Hyjal', 'Uldum', "Vashj'ir", "Kelp'thar Forest", 'Shimmering Expa
               'Tol Barad Peninsula', 'Highlands'}
 
 
-def _ach_key(name: str) -> str:
-    """'Explore Tanaris Desert' / 'Explore Storm Peaks' -> the zone names Tanaris / The Storm Peaks."""
+ART_PREFIX = 'interface/questionframe/answer-warboard-'
+# our zone (lower case) -> the card that shows it: zones Cataclysm split or merged keep their old name here
+ART_ALIAS = {'the barrens': 'classic-northernbarrens', 'stranglethorn vale': 'classic-northernstranglethorn',
+             'alterac mountains': 'classic-hillsbradfoothills', 'the hinterlands': 'classic-hinterlands',
+             'the storm peaks': 'wotlk-stormpeaks', 'dire maul': 'classic-feralas'}
+ART_WANTED: Dict[str, int] = {}                 # card -> FileDataID, filled by build(), written by write_art()
+
+
+def _art_card(name: str, by_path: Dict[str, int]):
+    """Zone name -> (card, fdid) or None."""
     n = name.lower()
-    n = n[4:] if n.startswith('the ') else n
-    return n[:-7] if n.endswith(' desert') else n
+    if n in ART_ALIAS:
+        card = ART_ALIAS[n]
+        return (card, by_path[ART_PREFIX + card + '.blp']) if ART_PREFIX + card + '.blp' in by_path else None
+    key = ''.join(c for c in n if c.isalnum())
+    for tier in ('classic', 'bc', 'wotlk'):
+        f = by_path.get(f'{ART_PREFIX}{tier}-{key}.blp')
+        if f:
+            return f'{tier}-{key}', f
+    return None
+
+
+def write_art(zpak_dir) -> int:
+    """Write the zone cards build() chose into zpak_dir's source- and parsed-assets; returns how many."""
+    from pathlib import Path
+    from lib import retail
+    n = 0
+    for card, fdid in sorted(ART_WANTED.items()):
+        data = retail.fetch(fdid)
+        if not data:
+            continue
+        for t in (Path(zpak_dir) / 'mpq' / 'source-assets' / 'Interface' / 'ZepJournal' / f'{card}.blp',
+                  Path(zpak_dir) / 'mpq' / 'parsed-assets' / 'INTERFACE' / 'ZEPJOURNAL' / f'{card}.blp'.upper()):
+            t.parent.mkdir(parents=True, exist_ok=True)
+            if not t.exists() or t.read_bytes() != data:
+                t.write_bytes(data)
+        n += 1
+    return n
 
 
 def _zone_notable(item: dict, chance: float, custom_min: int, blacklist) -> bool:
@@ -112,9 +149,9 @@ def build(db, loot, text, load_items, zone_tiles: Dict[str, int], custom_min: in
 
     wma = {r['area_id']: r for r in db.d("SELECT area_id, map_id, area_name, loc_left, loc_right, loc_top, loc_bottom "
                                          "FROM worldmaparea WHERE area_id > 0")}
-    ach = {}
-    for r in db.d("SELECT id, name_enus FROM achievement WHERE name_enus LIKE 'Explore %'"):
-        ach[_ach_key(r['name_enus'][8:])] = r['id']
+    from lib import retail
+    by_path = retail.listfile()[0]
+    ART_WANTED.clear()
     abil = boss_spells.boss_abilities(db, {e for z in zones.values() for e in z['rares']})
     ids = {a.spell for v in abil.values() for a in v}
     text.add_spells(ids)
@@ -191,9 +228,12 @@ def build(db, loot, text, load_items, zone_tiles: Dict[str, int], custom_min: in
             enc_ids.append(len(out_enc))
             used_items.update(i for i, _ in keep)
             stats['zone_rares'] += 1
+        art = _art_card(name, by_path)
+        if art:
+            ART_WANTED[art[0]] = art[1]
         tier = 1 if zid in BC_ZONES else TIER.get(z['map'], 0)
         levels = f"{min(lv)}-{max(lv)}" if lv and min(lv) != max(lv) else (str(lv[0]) if lv else '')
         out_inst.append({'lore': '', 'map': z['map'], 'name': name, 'mname': name, 'exp': tier, 'raid': False,
-                         'zone': zid, 'tex': '', 'ach': ach.get(_ach_key(name)), 'diffs': [(0, 'Normal', levels)], 'enc': enc_ids,
+                         'zone': zid, 'tex': '', 'art': art[0] if art else '', 'diffs': [(0, 'Normal', levels)], 'enc': enc_ids,
                          'dmap': (w['area_name'], []) if has_map else None})
         stats['zones'] += 1
