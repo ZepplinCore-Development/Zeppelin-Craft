@@ -1059,6 +1059,205 @@ def terrain_scatter(area, count, map_id, factions, entries, ring, gap, seed):
         click.echo(f'only {len(pts)} of {count} spots found', err=True)
 
 
+def _deadzone_options(f):
+    for opt in reversed([
+        click.argument('zone'),
+        click.option('-m', '--map', 'map_id', type=int, default=None, help='Map id (default: the zone\'s own)'),
+        click.option('--min-radius', type=float, default=40.0, show_default=True,
+                     help='Keep a cluster when its largest empty circle is at least this (yd)'),
+        click.option('--clearance', type=float, default=25.0, show_default=True,
+                     help='A cell is dead when its empty circle is at least this (yd); sets cluster shape'),
+        click.option('--step', type=float, default=8.333, show_default=True, help='Sample grid step (yd)'),
+        click.option('--max-slope', type=float, default=35.0, show_default=True, help='Steeper navmesh = not open'),
+        click.option('--avoid-roads/--no-roads', 'roads', default=True, show_default=True,
+                     help='Block ADT road textures plus --road-buffer'),
+        click.option('--road-buffer', type=float, default=15.0, show_default=True, help='Yards kept clear of roads'),
+        click.option('--go-radius', type=float, default=12.0, show_default=True,
+                     help='Yards round quest objects, chests, herbs and ore'),
+        click.option('--critters', is_flag=True, help='Count critters (type 8) as occupants'),
+    ]):
+        f = opt(f)
+    return f
+
+
+def _deadzone_scan(zone, map_id, min_radius, clearance, step, max_slope, roads, road_buffer, go_radius, critters):
+    from lib.deadzones import scan
+    from lib.env import ASSET_LIBRARY_PATH
+    from lib.node_overlap import ClientFiles
+    reader = MapHeightReader(MAPS_DIR)
+    zmap, ids, bbox = _resolve_zone(zone, reader)
+    if map_id is not None and map_id != zmap:
+        ids = {i for i in ids}
+        zmap = map_id                                   # Quel'Thalas: AreaTable says 530, spawns on 0
+        bbox = _compute_zone_bbox(reader, zmap, ids)
+    if not bbox:
+        raise click.ClickException(f'no .map grid on map {zmap} carries the zone\'s area ids')
+    zid = int(_tsv(_dbc_query(f"SELECT id FROM areatable WHERE id IN ({','.join(map(str, ids))}) AND zone_id = 0"),
+                   'areatable')[0][0])
+    dirs = {int(r[0]): r[1].upper() for r in _tsv(_dbc_query('SELECT ID, Directory FROM map'), 'Map')}
+    files = ClientFiles(ASSET_LIBRARY_PATH / 'STOCK' / 'files')
+    box = (bbox['min_x'], bbox['min_y'], bbox['max_x'], bbox['max_y'])
+    return scan(zmap, ids, box, zid, files, dirs.get(zmap), step=step, min_radius=min_radius,
+                clearance=clearance, max_slope=max_slope, roads=roads, road_buffer=road_buffer,
+                go_radius=go_radius, critters=critters, log=lambda m: click.echo(m, err=True))
+
+
+def _deadzone_report(res, zone):
+    rc = res['road_counts']
+    if not res['params']['roads']:
+        click.echo('Roads: not checked (--no-roads)')
+    elif res['road_cells']:
+        click.echo(f"Roads: {res['road_cells']} road cells (2.08 yd) from ADT textures: " +
+                   ', '.join(f'{t} {n}' for t, n in rc.most_common(6)))
+    else:
+        click.echo('Roads: NO road texture found in this zone (name pattern road/cobble/brick/street/paved/path); '
+                   'patrol paths still block as occupants')
+    click.echo(f"Towns: {', '.join(sorted(res['town_areas'].values())) or '(no whole sub-area)'} + friendly NPC radii")
+    click.echo(f"Occupants: {len(res['creatures'])} creature spawns, {res['npaths']} paths, {len(res['gos'])} gameobjects")
+    cl = res['clusters']
+    click.echo(f"\n{len(cl)} dead zone(s) with an empty circle >= {res['params']['min_radius']:g} yd")
+    if not cl:
+        return
+    click.echo(f"{'#':>3} {'radius':>6} {'area yd2':>9}  {'centre x y z':<28} {'levels':<7} {'reach':<5} "
+               f"{'sub-area':<26} nearest mobs")
+    for c in cl:
+        lv = f"{c['levels'][0]}-{c['levels'][1]}" if c['levels'] else '-'
+        click.echo(f"{c['rank']:>3} {c['radius']:>6.1f} {c['area_yd2']:>9}  "
+                   f"{c['center'][0]:>8.1f} {c['center'][1]:>8.1f} {c['center'][2]:>7.1f}   {lv:<7} "
+                   f"{'yes' if c['reachable'] else 'NO':<5} "
+                   f"{c['subarea'][:26]:<26} {', '.join(c['nearest_mobs'])}")
+
+
+@terrain.command('deadzones')
+@_deadzone_options
+@click.option('--json', 'json_out', type=click.Path(dir_okay=False), help='Write the clusters as JSON')
+@click.option('--png', 'png_out', type=click.Path(dir_okay=False), help='Write a top-down map PNG')
+def terrain_deadzones(zone, map_id, min_radius, clearance, step, max_slope, roads, road_buffer, go_radius,
+                      critters, json_out, png_out):
+    """Find DEAD ZONES: open, walkable outdoor ground with no spawns and no patrols (ACF-170).
+
+    ZONE is a top-level AreaTable name (sub-areas included). Spawns are found by POSITION on the
+    server .map area grid (creature.zoneId is 0 on 97% of rows). Open ground = in the zone, server
+    ground, no liquid, ON_MESH with slope <= --max-slope and the navmesh at the heightmap (WMO floors,
+    roofs, bridges and caves are out). Blocked: towns (friendly service NPCs / guards with a radius;
+    a sub-area holding an innkeeper, flight master or 3+ service NPCs whole), ADT road textures plus
+    --road-buffer, and --go-radius round quest objects / chests / herbs / ore.
+
+    Every cell gets R = the largest empty circle centred there (nearest creature spawn less its
+    wander_distance, waypoint_data / SAI waypoints / script_waypoint legs, or blocked cell). Clusters of
+    cells with R >= --clearance are kept when their best R >= --min-radius, ranked by that radius.
+    Levels = 20th-80th percentile min/max level of the 10 nearest hostile/neutral mobs (<= 300 yd);
+    '-' = none: an unused map edge more often than a real gap, look at the PNG. reach = a COMPLETE navmesh
+    path from the centre to one of the 4 nearest spawns in the zone (NO = sealed: Stratholme's inner ground). PNG: north up, west left.
+
+    Examples:
+        zep world terrain deadzones "Redridge Mountains" --png /tmp/rr.png
+        zep world terrain deadzones "Eastern Plaguelands" --min-radius 50 --json epl.json
+        zep world terrain deadzones "Ghostlands" -m 0
+    """
+    import json as _json
+    from lib.deadzones import to_json, render_png
+    res = _deadzone_scan(zone, map_id, min_radius, clearance, step, max_slope, roads, road_buffer, go_radius,
+                         critters)
+    _deadzone_report(res, zone)
+    if json_out:
+        Path(json_out).write_text(_json.dumps(to_json(res, zone), indent=1))
+        click.echo(f'JSON: {json_out}')
+    if png_out:
+        click.echo(f'PNG: {render_png(res, png_out)}')
+
+
+@terrain.command('deadzones-fill')
+@_deadzone_options
+@click.option('-e', '--entry', type=int, required=True, help='creature_template entry to spawn')
+@click.option('-n', '--per-zone', type=int, default=3, show_default=True, help='Spawns per dead zone')
+@click.option('--zones', type=int, default=None, help='Fill only the N biggest dead zones')
+@click.option('--spacing', type=float, default=25.0, show_default=True, help='Min yards between new spawns')
+@click.option('--gap', type=float, default=20.0, show_default=True,
+              help='Min yards from any occupant / road buffer / town for a new spawn')
+@click.option('--guid-block', required=True, help='A-B: free creature guid range (< 16777215)')
+@click.option('--wander', type=float, default=8.0, show_default=True, help='wander_distance (0 = idle)')
+@click.option('--respawn', type=int, default=300, show_default=True, help='spawntimesecs')
+@click.option('--comment', default=None, help='creature.Comment prefix (default: the zone)')
+@click.option('--out', 'out', type=click.Path(dir_okay=False), required=True, help='SQL file to write')
+@click.option('--remote', is_flag=True, help='Also fill clusters with no mob within 300 yd (unused map edges)')
+@click.option('--png', 'png_out', type=click.Path(dir_okay=False), help='Map PNG with the new spots marked (+)')
+def terrain_deadzones_fill(zone, map_id, min_radius, clearance, step, max_slope, roads, road_buffer, go_radius,
+                           critters, entry, per_zone, zones, spacing, gap, guid_block, wander, respawn, comment,
+                           remote, out, png_out):
+    """Write idempotent creature rows that fill the biggest dead zones (ACF-170). Nothing is applied.
+
+    Same scan as `deadzones`. In each kept cluster (biggest first, --zones caps it) spots are cells
+    >= --gap from every occupant and blocked cell (roads, towns), >= --spacing apart: the cluster's
+    centre first, then farthest-point; each must PATH COMPLETE from the centre (no navmesh islands).
+    Clusters marked reach NO, and remote ones (levels '-': no mob within 300 yd, usually an unused
+    map edge) are skipped; --remote takes the remote ones too.
+    z = server heightmap. Then every spot is run through the `terrain check` navmesh test and printed.
+
+    The SQL is DELETE + INSERT for the guids it uses, taken in order from --guid-block; guids that already
+    exist in `creature` are refused. Levels and the entry are the caller's: pick them from the cluster
+    level band.
+
+    Examples:
+        zep world terrain deadzones-fill "Redridge Mountains" -e 901500 -n 2 --zones 6 \\
+            --guid-block 14150001-14150100 --out 'zpaks/x/sql/zz_[F-149C]_redridge_foxes.sql'
+    """
+    from lib.deadzones import fill_points, fill_sql, render_png, SPAWN_ID_MAX
+    try:
+        g0, g1 = (int(v) for v in guid_block.split('-'))
+    except ValueError:
+        raise click.ClickException('--guid-block is A-B')
+    if not 0 < g0 <= g1 < SPAWN_ID_MAX:
+        raise click.ClickException(f'--guid-block must stay inside 1-{SPAWN_ID_MAX - 1} (spawn id overflow halts boot)')
+    tpl = _tsv(run_mysql_query(f'SELECT entry, name FROM creature_template WHERE entry = {entry}'), 'creature_template')
+    if not tpl:
+        raise click.ClickException(f'creature_template {entry} does not exist')
+    res = _deadzone_scan(zone, map_id, min_radius, clearance, step, max_slope, roads, road_buffer, go_radius,
+                         critters)
+    _deadzone_report(res, zone)
+    pts = fill_points(res, per_zone, spacing, zones, gap, remote=remote)
+    if not pts:
+        raise click.ClickException('no spot found in any dead zone')
+    used = {int(r[0]) for r in _tsv(run_mysql_query(
+        f'SELECT guid FROM creature WHERE guid BETWEEN {g0} AND {g1}'), 'creature')}
+    free = [g for g in range(g0, g1 + 1) if g not in used]
+    if len(free) < len(pts):
+        raise click.ClickException(f'--guid-block has {len(free)} free guids, {len(pts)} needed')
+    guids = free[:len(pts)]
+
+    # terrain check on the new spots (the same navmesh test `terrain check` runs on live rows)
+    reader = MapHeightReader(MAPS_DIR)
+    rows = [{'map': res['map'], 'x': x, 'y': y, 'z': z, 'guid': g} for (_r, x, y, z, _o), g in zip(pts, guids)]
+    _run_navmesh_check(rows, str(MMAPS_DIR))
+    bad = 0
+    click.echo(f"\n{'guid':<9} {'zone#':>5} {'x':>9} {'y':>9} {'z':>8} {'terr z':>8} {'navmesh':<8} {'dist':>5}")
+    for r, p in zip(rows, pts):
+        tz = reader.get_height(r['map'], r['x'], r['y'])
+        flag = r['navmesh'] != 'ON_MESH' or tz == INVALID_HEIGHT or abs(tz - r['z']) > 0.5
+        bad += flag
+        click.echo(f"{r['guid']:<9} {p[0]:>5} {r['x']:>9.1f} {r['y']:>9.1f} {r['z']:>8.2f} {tz:>8.2f} "
+                   f"{r['navmesh']:<8} {r.get('mesh_dist', -1):>5.2f}{'  CHECK' if flag else ''}")
+    click.echo(f"terrain check: {len(rows) - bad}/{len(rows)} ON_MESH at the heightmap")
+
+    vals = fill_sql(pts, entry, guids, res['map'], comment or zone, respawn, wander)
+    cols = ('`guid`, `id`, `map`, `zoneId`, `areaId`, `spawnMask`, `phaseMask`, `equipment_id`, `position_x`, '
+            '`position_y`, `position_z`, `orientation`, `spawntimesecs`, `wander_distance`, `currentwaypoint`, '
+            '`curhealth`, `curmana`, `MovementType`, `npcflag`, `unit_flags`, `dynamicflags`, `ScriptName`, '
+            '`VerifiedBuild`, `CreateObject`, `Comment`')
+    p = res['params']
+    sql = (f"-- {tpl[0][1]} ({entry}) filling the dead zones of {zone} (map {res['map']}).\n"
+           f"-- `zep world terrain deadzones-fill \"{zone}\" -e {entry} -n {per_zone}"
+           f"{f' --zones {zones}' if zones else ''} --spacing {spacing:g} --gap {gap:g} "
+           f"--min-radius {p['min_radius']:g} --guid-block {guid_block}`\n"
+           f"-- {len(pts)} spawn(s) in {len({q[0] for q in pts})} dead zone(s); new creature rows load at boot only.\n"
+           f"DELETE FROM `creature` WHERE `guid` IN ({', '.join(map(str, guids))});\n"
+           f"INSERT INTO `creature` ({cols}) VALUES\n" + ',\n'.join(vals) + ';\n')
+    Path(out).write_text(sql)
+    click.echo(f'SQL: {out} ({len(pts)} rows, guids {guids[0]}-{guids[-1]}); not applied')
+    if png_out:
+        click.echo(f'PNG: {render_png(res, png_out, fills=pts)}')
+
+
 def _tsv(ok_out, what: str) -> list:
     ok, out = ok_out
     if not ok:
