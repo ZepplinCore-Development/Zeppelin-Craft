@@ -1,54 +1,56 @@
--- [F-030] mod-worgoblin: worgen male Hair Color (CharSections facial hair rows, race 12 gender 0 section 2)
+-- [F-030] mod-worgoblin: worgen male facial hair rows (CharSections race 12 gender 0 section 2, keyed by HAIR colour)
 -- The base import points these rows at Character\Worgen\FacialLowerHair0N_0C.blp / FacialUpperHair..., files that
--- exist nowhere (the retail ones live under Male\, only style 00, with no alpha). Hair Color therefore changed
--- nothing on a male worgen: the M2 has no hair texture (type 6), so these rows are its only visible effect.
--- Every facial style now uses the hair colour's keyed layer from Scripts/Character Skins/worgen_male_hair_colour.py.
+-- exist nowhere. They used to point at the keyed retail head-coat layers (Male\WorgenMaleHairLower|Upper00_0N.blp,
+-- Scripts/Character Skins/worgen_male_hair_colour.py), which painted the whole head coat - skull, cheeks, chin - in the
+-- hair colour (ACI-460: skin and hair colour not cleanly split). Now no texture, like the female rows: the head coat is
+-- the face row's own fur (section 1, keyed by SKIN colour, a darker shade of the body fur), and hair colour shows only
+-- on the type-6 mane / hair style / beard meshes. `zep model colour-split --race 12 --sex 0` renders the split.
 
-UPDATE `charsections` SET `texture_1` = 'Character\\Worgen\\Male\\WorgenMaleHairLower00_00.blp', `texture_2` = 'Character\\Worgen\\Male\\WorgenMaleHairUpper00_00.blp' WHERE `id` = 20076;
-UPDATE `charsections` SET `texture_1` = 'Character\\Worgen\\Male\\WorgenMaleHairLower00_01.blp', `texture_2` = 'Character\\Worgen\\Male\\WorgenMaleHairUpper00_01.blp' WHERE `id` = 20077;
-UPDATE `charsections` SET `texture_1` = 'Character\\Worgen\\Male\\WorgenMaleHairLower00_02.blp', `texture_2` = 'Character\\Worgen\\Male\\WorgenMaleHairUpper00_02.blp' WHERE `id` = 20078;
-UPDATE `charsections` SET `texture_1` = 'Character\\Worgen\\Male\\WorgenMaleHairLower00_03.blp', `texture_2` = 'Character\\Worgen\\Male\\WorgenMaleHairUpper00_03.blp' WHERE `id` = 20079;
-UPDATE `charsections` SET `texture_1` = 'Character\\Worgen\\Male\\WorgenMaleHairLower00_04.blp', `texture_2` = 'Character\\Worgen\\Male\\WorgenMaleHairUpper00_04.blp' WHERE `id` = 20080;
-UPDATE `charsections` SET `texture_1` = 'Character\\Worgen\\Male\\WorgenMaleHairLower00_00.blp', `texture_2` = 'Character\\Worgen\\Male\\WorgenMaleHairUpper00_00.blp' WHERE `id` = 20081;
-UPDATE `charsections` SET `texture_1` = 'Character\\Worgen\\Male\\WorgenMaleHairLower00_01.blp', `texture_2` = 'Character\\Worgen\\Male\\WorgenMaleHairUpper00_01.blp' WHERE `id` = 20082;
-UPDATE `charsections` SET `texture_1` = 'Character\\Worgen\\Male\\WorgenMaleHairLower00_02.blp', `texture_2` = 'Character\\Worgen\\Male\\WorgenMaleHairUpper00_02.blp' WHERE `id` = 20083;
-UPDATE `charsections` SET `texture_1` = 'Character\\Worgen\\Male\\WorgenMaleHairLower00_03.blp', `texture_2` = 'Character\\Worgen\\Male\\WorgenMaleHairUpper00_03.blp' WHERE `id` = 20084;
-UPDATE `charsections` SET `texture_1` = 'Character\\Worgen\\Male\\WorgenMaleHairLower00_04.blp', `texture_2` = 'Character\\Worgen\\Male\\WorgenMaleHairUpper00_04.blp' WHERE `id` = 20085;
-UPDATE `charsections` SET `texture_1` = 'Character\\Worgen\\Male\\WorgenMaleHairLower00_00.blp', `texture_2` = 'Character\\Worgen\\Male\\WorgenMaleHairUpper00_00.blp' WHERE `id` = 20086;
-UPDATE `charsections` SET `texture_1` = 'Character\\Worgen\\Male\\WorgenMaleHairLower00_01.blp', `texture_2` = 'Character\\Worgen\\Male\\WorgenMaleHairUpper00_01.blp' WHERE `id` = 20087;
-UPDATE `charsections` SET `texture_1` = 'Character\\Worgen\\Male\\WorgenMaleHairLower00_02.blp', `texture_2` = 'Character\\Worgen\\Male\\WorgenMaleHairUpper00_02.blp' WHERE `id` = 20088;
-UPDATE `charsections` SET `texture_1` = 'Character\\Worgen\\Male\\WorgenMaleHairLower00_03.blp', `texture_2` = 'Character\\Worgen\\Male\\WorgenMaleHairUpper00_03.blp' WHERE `id` = 20089;
-UPDATE `charsections` SET `texture_1` = 'Character\\Worgen\\Male\\WorgenMaleHairLower00_04.blp', `texture_2` = 'Character\\Worgen\\Male\\WorgenMaleHairUpper00_04.blp' WHERE `id` = 20090;
-UPDATE `charsections` SET `texture_1` = 'Character\\Worgen\\Male\\WorgenMaleHairLower00_00.blp', `texture_2` = 'Character\\Worgen\\Male\\WorgenMaleHairUpper00_00.blp' WHERE `id` = 20091;
-UPDATE `charsections` SET `texture_1` = 'Character\\Worgen\\Male\\WorgenMaleHairLower00_01.blp', `texture_2` = 'Character\\Worgen\\Male\\WorgenMaleHairUpper00_01.blp' WHERE `id` = 20092;
-UPDATE `charsections` SET `texture_1` = 'Character\\Worgen\\Male\\WorgenMaleHairLower00_02.blp', `texture_2` = 'Character\\Worgen\\Male\\WorgenMaleHairUpper00_02.blp' WHERE `id` = 20093;
-UPDATE `charsections` SET `texture_1` = 'Character\\Worgen\\Male\\WorgenMaleHairLower00_03.blp', `texture_2` = 'Character\\Worgen\\Male\\WorgenMaleHairUpper00_03.blp' WHERE `id` = 20094;
-UPDATE `charsections` SET `texture_1` = 'Character\\Worgen\\Male\\WorgenMaleHairLower00_04.blp', `texture_2` = 'Character\\Worgen\\Male\\WorgenMaleHairUpper00_04.blp' WHERE `id` = 20095;
-UPDATE `charsections` SET `texture_1` = 'Character\\Worgen\\Male\\WorgenMaleHairLower00_00.blp', `texture_2` = 'Character\\Worgen\\Male\\WorgenMaleHairUpper00_00.blp' WHERE `id` = 20096;
-UPDATE `charsections` SET `texture_1` = 'Character\\Worgen\\Male\\WorgenMaleHairLower00_01.blp', `texture_2` = 'Character\\Worgen\\Male\\WorgenMaleHairUpper00_01.blp' WHERE `id` = 20097;
-UPDATE `charsections` SET `texture_1` = 'Character\\Worgen\\Male\\WorgenMaleHairLower00_02.blp', `texture_2` = 'Character\\Worgen\\Male\\WorgenMaleHairUpper00_02.blp' WHERE `id` = 20098;
-UPDATE `charsections` SET `texture_1` = 'Character\\Worgen\\Male\\WorgenMaleHairLower00_03.blp', `texture_2` = 'Character\\Worgen\\Male\\WorgenMaleHairUpper00_03.blp' WHERE `id` = 20099;
-UPDATE `charsections` SET `texture_1` = 'Character\\Worgen\\Male\\WorgenMaleHairLower00_04.blp', `texture_2` = 'Character\\Worgen\\Male\\WorgenMaleHairUpper00_04.blp' WHERE `id` = 20100;
-UPDATE `charsections` SET `texture_1` = 'Character\\Worgen\\Male\\WorgenMaleHairLower00_00.blp', `texture_2` = 'Character\\Worgen\\Male\\WorgenMaleHairUpper00_00.blp' WHERE `id` = 20101;
-UPDATE `charsections` SET `texture_1` = 'Character\\Worgen\\Male\\WorgenMaleHairLower00_01.blp', `texture_2` = 'Character\\Worgen\\Male\\WorgenMaleHairUpper00_01.blp' WHERE `id` = 20102;
-UPDATE `charsections` SET `texture_1` = 'Character\\Worgen\\Male\\WorgenMaleHairLower00_02.blp', `texture_2` = 'Character\\Worgen\\Male\\WorgenMaleHairUpper00_02.blp' WHERE `id` = 20103;
-UPDATE `charsections` SET `texture_1` = 'Character\\Worgen\\Male\\WorgenMaleHairLower00_03.blp', `texture_2` = 'Character\\Worgen\\Male\\WorgenMaleHairUpper00_03.blp' WHERE `id` = 20104;
-UPDATE `charsections` SET `texture_1` = 'Character\\Worgen\\Male\\WorgenMaleHairLower00_04.blp', `texture_2` = 'Character\\Worgen\\Male\\WorgenMaleHairUpper00_04.blp' WHERE `id` = 20105;
-UPDATE `charsections` SET `texture_1` = 'Character\\Worgen\\Male\\WorgenMaleHairLower00_00.blp', `texture_2` = 'Character\\Worgen\\Male\\WorgenMaleHairUpper00_00.blp' WHERE `id` = 20106;
-UPDATE `charsections` SET `texture_1` = 'Character\\Worgen\\Male\\WorgenMaleHairLower00_01.blp', `texture_2` = 'Character\\Worgen\\Male\\WorgenMaleHairUpper00_01.blp' WHERE `id` = 20107;
-UPDATE `charsections` SET `texture_1` = 'Character\\Worgen\\Male\\WorgenMaleHairLower00_02.blp', `texture_2` = 'Character\\Worgen\\Male\\WorgenMaleHairUpper00_02.blp' WHERE `id` = 20108;
-UPDATE `charsections` SET `texture_1` = 'Character\\Worgen\\Male\\WorgenMaleHairLower00_03.blp', `texture_2` = 'Character\\Worgen\\Male\\WorgenMaleHairUpper00_03.blp' WHERE `id` = 20109;
-UPDATE `charsections` SET `texture_1` = 'Character\\Worgen\\Male\\WorgenMaleHairLower00_04.blp', `texture_2` = 'Character\\Worgen\\Male\\WorgenMaleHairUpper00_04.blp' WHERE `id` = 20110;
-UPDATE `charsections` SET `texture_1` = 'Character\\Worgen\\Male\\WorgenMaleHairLower00_00.blp', `texture_2` = 'Character\\Worgen\\Male\\WorgenMaleHairUpper00_00.blp' WHERE `id` = 20111;
-UPDATE `charsections` SET `texture_1` = 'Character\\Worgen\\Male\\WorgenMaleHairLower00_01.blp', `texture_2` = 'Character\\Worgen\\Male\\WorgenMaleHairUpper00_01.blp' WHERE `id` = 20112;
-UPDATE `charsections` SET `texture_1` = 'Character\\Worgen\\Male\\WorgenMaleHairLower00_02.blp', `texture_2` = 'Character\\Worgen\\Male\\WorgenMaleHairUpper00_02.blp' WHERE `id` = 20113;
-UPDATE `charsections` SET `texture_1` = 'Character\\Worgen\\Male\\WorgenMaleHairLower00_03.blp', `texture_2` = 'Character\\Worgen\\Male\\WorgenMaleHairUpper00_03.blp' WHERE `id` = 20114;
-UPDATE `charsections` SET `texture_1` = 'Character\\Worgen\\Male\\WorgenMaleHairLower00_04.blp', `texture_2` = 'Character\\Worgen\\Male\\WorgenMaleHairUpper00_04.blp' WHERE `id` = 20115;
-UPDATE `charsections` SET `texture_1` = 'Character\\Worgen\\Male\\WorgenMaleHairLower00_00.blp', `texture_2` = 'Character\\Worgen\\Male\\WorgenMaleHairUpper00_00.blp' WHERE `id` = 20116;
-UPDATE `charsections` SET `texture_1` = 'Character\\Worgen\\Male\\WorgenMaleHairLower00_01.blp', `texture_2` = 'Character\\Worgen\\Male\\WorgenMaleHairUpper00_01.blp' WHERE `id` = 20117;
-UPDATE `charsections` SET `texture_1` = 'Character\\Worgen\\Male\\WorgenMaleHairLower00_02.blp', `texture_2` = 'Character\\Worgen\\Male\\WorgenMaleHairUpper00_02.blp' WHERE `id` = 20118;
-UPDATE `charsections` SET `texture_1` = 'Character\\Worgen\\Male\\WorgenMaleHairLower00_03.blp', `texture_2` = 'Character\\Worgen\\Male\\WorgenMaleHairUpper00_03.blp' WHERE `id` = 20119;
-UPDATE `charsections` SET `texture_1` = 'Character\\Worgen\\Male\\WorgenMaleHairLower00_04.blp', `texture_2` = 'Character\\Worgen\\Male\\WorgenMaleHairUpper00_04.blp' WHERE `id` = 20120;
+UPDATE `charsections` SET `texture_1` = '', `texture_2` = '' WHERE `id` = 20076;
+UPDATE `charsections` SET `texture_1` = '', `texture_2` = '' WHERE `id` = 20077;
+UPDATE `charsections` SET `texture_1` = '', `texture_2` = '' WHERE `id` = 20078;
+UPDATE `charsections` SET `texture_1` = '', `texture_2` = '' WHERE `id` = 20079;
+UPDATE `charsections` SET `texture_1` = '', `texture_2` = '' WHERE `id` = 20080;
+UPDATE `charsections` SET `texture_1` = '', `texture_2` = '' WHERE `id` = 20081;
+UPDATE `charsections` SET `texture_1` = '', `texture_2` = '' WHERE `id` = 20082;
+UPDATE `charsections` SET `texture_1` = '', `texture_2` = '' WHERE `id` = 20083;
+UPDATE `charsections` SET `texture_1` = '', `texture_2` = '' WHERE `id` = 20084;
+UPDATE `charsections` SET `texture_1` = '', `texture_2` = '' WHERE `id` = 20085;
+UPDATE `charsections` SET `texture_1` = '', `texture_2` = '' WHERE `id` = 20086;
+UPDATE `charsections` SET `texture_1` = '', `texture_2` = '' WHERE `id` = 20087;
+UPDATE `charsections` SET `texture_1` = '', `texture_2` = '' WHERE `id` = 20088;
+UPDATE `charsections` SET `texture_1` = '', `texture_2` = '' WHERE `id` = 20089;
+UPDATE `charsections` SET `texture_1` = '', `texture_2` = '' WHERE `id` = 20090;
+UPDATE `charsections` SET `texture_1` = '', `texture_2` = '' WHERE `id` = 20091;
+UPDATE `charsections` SET `texture_1` = '', `texture_2` = '' WHERE `id` = 20092;
+UPDATE `charsections` SET `texture_1` = '', `texture_2` = '' WHERE `id` = 20093;
+UPDATE `charsections` SET `texture_1` = '', `texture_2` = '' WHERE `id` = 20094;
+UPDATE `charsections` SET `texture_1` = '', `texture_2` = '' WHERE `id` = 20095;
+UPDATE `charsections` SET `texture_1` = '', `texture_2` = '' WHERE `id` = 20096;
+UPDATE `charsections` SET `texture_1` = '', `texture_2` = '' WHERE `id` = 20097;
+UPDATE `charsections` SET `texture_1` = '', `texture_2` = '' WHERE `id` = 20098;
+UPDATE `charsections` SET `texture_1` = '', `texture_2` = '' WHERE `id` = 20099;
+UPDATE `charsections` SET `texture_1` = '', `texture_2` = '' WHERE `id` = 20100;
+UPDATE `charsections` SET `texture_1` = '', `texture_2` = '' WHERE `id` = 20101;
+UPDATE `charsections` SET `texture_1` = '', `texture_2` = '' WHERE `id` = 20102;
+UPDATE `charsections` SET `texture_1` = '', `texture_2` = '' WHERE `id` = 20103;
+UPDATE `charsections` SET `texture_1` = '', `texture_2` = '' WHERE `id` = 20104;
+UPDATE `charsections` SET `texture_1` = '', `texture_2` = '' WHERE `id` = 20105;
+UPDATE `charsections` SET `texture_1` = '', `texture_2` = '' WHERE `id` = 20106;
+UPDATE `charsections` SET `texture_1` = '', `texture_2` = '' WHERE `id` = 20107;
+UPDATE `charsections` SET `texture_1` = '', `texture_2` = '' WHERE `id` = 20108;
+UPDATE `charsections` SET `texture_1` = '', `texture_2` = '' WHERE `id` = 20109;
+UPDATE `charsections` SET `texture_1` = '', `texture_2` = '' WHERE `id` = 20110;
+UPDATE `charsections` SET `texture_1` = '', `texture_2` = '' WHERE `id` = 20111;
+UPDATE `charsections` SET `texture_1` = '', `texture_2` = '' WHERE `id` = 20112;
+UPDATE `charsections` SET `texture_1` = '', `texture_2` = '' WHERE `id` = 20113;
+UPDATE `charsections` SET `texture_1` = '', `texture_2` = '' WHERE `id` = 20114;
+UPDATE `charsections` SET `texture_1` = '', `texture_2` = '' WHERE `id` = 20115;
+UPDATE `charsections` SET `texture_1` = '', `texture_2` = '' WHERE `id` = 20116;
+UPDATE `charsections` SET `texture_1` = '', `texture_2` = '' WHERE `id` = 20117;
+UPDATE `charsections` SET `texture_1` = '', `texture_2` = '' WHERE `id` = 20118;
+UPDATE `charsections` SET `texture_1` = '', `texture_2` = '' WHERE `id` = 20119;
+UPDATE `charsections` SET `texture_1` = '', `texture_2` = '' WHERE `id` = 20120;
 
 -- [F-030] worgen Hair Color mane (CharSections hair rows, race 12, section 3, both sexes)
 -- texture_1 = the M2's hair texture (type 6, ReplaceHairTexture). Both worgen M2s had no type-6 texture until the
@@ -197,3 +199,30 @@ UPDATE `charsections` SET `texture_1` = 'Character\\Worgen\\Female\\WorgenFemale
 UPDATE `charsections` SET `texture_1` = 'Character\\Worgen\\Female\\WorgenFemaleMane00_02.blp' WHERE `id` = 20599;
 UPDATE `charsections` SET `texture_1` = 'Character\\Worgen\\Female\\WorgenFemaleMane00_03.blp' WHERE `id` = 20600;
 UPDATE `charsections` SET `texture_1` = 'Character\\Worgen\\Female\\WorgenFemaleMane00_04.blp' WHERE `id` = 20601;
+
+-- [F-030] worgen underwear (CharSections race 12, section 4), ACI-460: retail gives every skin colour its own underwear
+-- texture, the cloth painted over that colour's own thigh / chest fur (WorgenMale|FemaleNaked*Skin00_NN, opaque). The base
+-- import pointed every colour at WorgenMale|FemaleNaked*Skin_regular|_dk.blp, files retail does not have; the female pair's
+-- alpha is cut wrong (cloth transparent, pale grey fur opaque), so every colour wore the same pale fur on its chest sides
+-- and thighs (user report: torso and thighs one colour, arms and legs another). retail_worgoblin_colours.py recolours
+-- these per colour for the extra colours 8+ / 12+.
+UPDATE `charsections` SET `texture_1` = 'Character\\Worgen\\Male\\WorgenMaleNakedPelvisSkin00_00.blp' WHERE `id` = 20186;
+UPDATE `charsections` SET `texture_1` = 'Character\\Worgen\\Male\\WorgenMaleNakedPelvisSkin00_01.blp' WHERE `id` = 20187;
+UPDATE `charsections` SET `texture_1` = 'Character\\Worgen\\Male\\WorgenMaleNakedPelvisSkin00_02.blp' WHERE `id` = 20188;
+UPDATE `charsections` SET `texture_1` = 'Character\\Worgen\\Male\\WorgenMaleNakedPelvisSkin00_03.blp' WHERE `id` = 20189;
+UPDATE `charsections` SET `texture_1` = 'Character\\Worgen\\Male\\WorgenMaleNakedPelvisSkin00_04.blp' WHERE `id` = 20190;
+UPDATE `charsections` SET `texture_1` = 'Character\\Worgen\\Male\\WorgenMaleNakedPelvisSkin00_05.blp' WHERE `id` = 20191;
+UPDATE `charsections` SET `texture_1` = 'Character\\Worgen\\Male\\WorgenMaleNakedPelvisSkin00_06.blp' WHERE `id` = 20192;
+UPDATE `charsections` SET `texture_1` = 'Character\\Worgen\\Male\\WorgenMaleNakedPelvisSkin00_07.blp' WHERE `id` = 20193;
+UPDATE `charsections` SET `texture_1` = 'Character\\Worgen\\Female\\WorgenFemaleNakedPelvisSkin00_00.blp', `texture_2` = 'Character\\Worgen\\Female\\WorgenFemaleNakedTorsoSkin00_00.blp' WHERE `id` = 20602;
+UPDATE `charsections` SET `texture_1` = 'Character\\Worgen\\Female\\WorgenFemaleNakedPelvisSkin00_01.blp', `texture_2` = 'Character\\Worgen\\Female\\WorgenFemaleNakedTorsoSkin00_01.blp' WHERE `id` = 20603;
+UPDATE `charsections` SET `texture_1` = 'Character\\Worgen\\Female\\WorgenFemaleNakedPelvisSkin00_02.blp', `texture_2` = 'Character\\Worgen\\Female\\WorgenFemaleNakedTorsoSkin00_02.blp' WHERE `id` = 20604;
+UPDATE `charsections` SET `texture_1` = 'Character\\Worgen\\Female\\WorgenFemaleNakedPelvisSkin00_03.blp', `texture_2` = 'Character\\Worgen\\Female\\WorgenFemaleNakedTorsoSkin00_03.blp' WHERE `id` = 20605;
+UPDATE `charsections` SET `texture_1` = 'Character\\Worgen\\Female\\WorgenFemaleNakedPelvisSkin00_04.blp', `texture_2` = 'Character\\Worgen\\Female\\WorgenFemaleNakedTorsoSkin00_04.blp' WHERE `id` = 20606;
+UPDATE `charsections` SET `texture_1` = 'Character\\Worgen\\Female\\WorgenFemaleNakedPelvisSkin00_05.blp', `texture_2` = 'Character\\Worgen\\Female\\WorgenFemaleNakedTorsoSkin00_05.blp' WHERE `id` = 20607;
+UPDATE `charsections` SET `texture_1` = 'Character\\Worgen\\Female\\WorgenFemaleNakedPelvisSkin00_06.blp', `texture_2` = 'Character\\Worgen\\Female\\WorgenFemaleNakedTorsoSkin00_06.blp' WHERE `id` = 20608;
+UPDATE `charsections` SET `texture_1` = 'Character\\Worgen\\Female\\WorgenFemaleNakedPelvisSkin00_07.blp', `texture_2` = 'Character\\Worgen\\Female\\WorgenFemaleNakedTorsoSkin00_07.blp' WHERE `id` = 20609;
+UPDATE `charsections` SET `texture_1` = 'Character\\Worgen\\Female\\WorgenFemaleNakedPelvisSkin00_08.blp', `texture_2` = 'Character\\Worgen\\Female\\WorgenFemaleNakedTorsoSkin00_08.blp' WHERE `id` = 20610;
+UPDATE `charsections` SET `texture_1` = 'Character\\Worgen\\Female\\WorgenFemaleNakedPelvisSkin00_09.blp', `texture_2` = 'Character\\Worgen\\Female\\WorgenFemaleNakedTorsoSkin00_09.blp' WHERE `id` = 20611;
+UPDATE `charsections` SET `texture_1` = 'Character\\Worgen\\Female\\WorgenFemaleNakedPelvisSkin00_10.blp', `texture_2` = 'Character\\Worgen\\Female\\WorgenFemaleNakedTorsoSkin00_10.blp' WHERE `id` = 20612;
+UPDATE `charsections` SET `texture_1` = 'Character\\Worgen\\Female\\WorgenFemaleNakedPelvisSkin00_11.blp', `texture_2` = 'Character\\Worgen\\Female\\WorgenFemaleNakedTorsoSkin00_11.blp' WHERE `id` = 20613;
