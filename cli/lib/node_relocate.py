@@ -17,6 +17,13 @@ A candidate spot on rings around the node (the spot itself, then 0.5 yd steps ou
   - the node detector finds nothing there in any class (INSIDE, CLIP, FOLIAGE, COLL)
 New z = new ground + the old spot's height above its own ground, clamped to [-0.15, 0.1].
 The nearest kept spot wins; a node with none is retried with the looser TIERS.
+
+Terrain-swap zones (lib/node_phase.py): a node can be drawn on several grounds. A group may carry
+views = [{tmap, nmap, ref}]: every check above runs on each view's ground / doodads / navmesh, the
+views' ground must agree within AGREE yd, and ref holds a view's spot to a level (the ground the node
+was placed for) instead of the old spot's ground there (a flood's sea floor 500 yd down). Spots picked
+in one run only block each other when their phase bits (pmask) overlap. In a swap view, water and the
+navmesh on its surface do not excuse FLOAT (_ground_class).
 """
 import math
 import struct
@@ -95,12 +102,12 @@ def ground_hits(rows, gr):
       UNREACH no walkable ground within REACH yd - cannot be looted on foot. Disconnected navmesh
               (mesa tops, sealed caves) is not detected.
     """
-    mesh = mesh_probe([(r['map'], r['x'], r['y'], r['z']) for r in rows])
+    mesh = mesh_probe([(r.get('nmap', r['map']), r['x'], r['y'], r['z']) for r in rows])
     hits = []
     for r, mp in zip(rows, mesh):
         hit = _ground_class(r, mp, gr)
         if hit is None and (mp is None or mp[0] > REACH) and r['map'] not in FLY_MAPS \
-                and not gr.wet(r['map'], r['x'], r['y'], r['z']):
+                and not gr.wet(r.get('tmap', r['map']), r['x'], r['y'], r['z']):
             hit = ('UNREACH', mp[0] if mp else 99.0, 'navmesh')   # under water = swim to it (Stranglekelp)
         if hit:
             hits.append({**r, 'class': hit[0], 'dist': hit[1], 'model': hit[2]})
@@ -108,8 +115,9 @@ def ground_hits(rows, gr):
 
 
 def _ground_class(r, mp, gr):
-    """(BURIED | FLOAT, dist, what) or None. BURIED / FLOAT win over UNREACH: they name the cause."""
-    m, x, y, z, kind = r['map'], r['x'], r['y'], r['z'], r['kind']
+    """(BURIED | FLOAT, dist, what) or None. BURIED / FLOAT win over UNREACH: they name the cause.
+    Ground is the row's terrain view (r['tmap'], lib.node_phase) when it has one."""
+    m, x, y, z, kind = r.get('tmap', r['map']), r['x'], r['y'], r['z'], r['kind']
     over = mp is not None and math.hypot(mp[1] - x, mp[2] - y) <= 1.5
     floor = mp[3] if over else None
     fr = FOOT[kind]
@@ -127,26 +135,36 @@ def _ground_class(r, mp, gr):
         return None
     if z < min(gs) - BURY[kind]:
         return ('BURIED', min(gs) - z, 'terrain')
+    # WMO floors / water sit over terrain. Not in a swap view: a node placed for the base ground that
+    # hangs in the swap's new sea or flooded chasm is floating whatever the water (Duskhaven, ACI-557).
+    # (The navmesh lies on liquid surfaces, so in water it is no floor either.)
+    swap = r.get('tmap', r['map']) != r['map']
+    if swap and floor is not None and gr.wet(m, x, y, floor - 0.5):
+        floor = None
     if z > max(gs) + FLOAT_GAP and (floor is None or z - floor > NAV_SLACK) \
-            and not gr.wmos_at(m, x, y, z) and not gr.wet(m, x, y, z):   # WMO floors / water sit over terrain
-        return ('FLOAT', z - max(gs), 'terrain')
+            and not gr.wmos_at(m, x, y, z) and (swap or not gr.wet(m, x, y, z)):
+        return ('FLOAT', z - max(gs), 'terrain' if not gr.wet(m, x, y, z) else 'terrain (in water)')
     return None
 
 
 class Ground:
     """Client ground, WMO boxes and liquid from the ADTs in client load order."""
 
-    def __init__(self, files, dirs):
+    def __init__(self, files, dirs, fallback=None):
         self.f, self.dirs, self.cache = files, dirs, {}
+        self.fallback = fallback or {}      # swap map id -> base map id (lib.node_phase)
 
     def adt(self, m, x, y):
+        """(root AdtFile, WMO boxes, water) of the tile the client draws at x y on map m. A terrain-swap
+        map falls back to the base tile where it ships none; its split tiles keep MODF in _obj0."""
+        from lib.node_overlap import tile_files
         tx, ty = int(32 - y / TILE), int(32 - x / TILE)
         k = (m, tx, ty)
         if k not in self.cache:
-            d = self.dirs[m]
-            p = self.f.find(f'WORLD/MAPS/{d}/{d}_{tx}_{ty}.ADT')
+            p, po = tile_files(self.f, self.dirs, self.fallback, m, tx, ty)
             a = AdtFile(p.read_bytes()) if p else None
-            self.cache[k] = (a, self._wmos(a), self._water(a))
+            ao = (AdtFile(po.read_bytes()) if po != p else a) if p else None
+            self.cache[k] = (a, self._wmos(ao), self._water(a))
         return self.cache[k]
 
     @staticmethod
@@ -288,47 +306,74 @@ def nearest_doodad(det, m, x, y):
     return best[1:] if best else None
 
 
+AGREE = 0.4      # yd: a spot shared by several terrain views needs their ground this close (lib.node_phase)
+
+
+def _views(node):
+    """Terrain views a spot must pass: node['views'] = [{tmap, nmap, ref}] (lib.node_phase), else the
+    node's own map. ref = ground level the spot is held to (None = the old spot's ground in that view)."""
+    return node.get('views') or [{'tmap': node['map'], 'nmap': node['map'], 'ref': None}]
+
+
 def candidates(det, gr, node, others, tier):
-    """Spots passing every check but the navmesh one, nearest first: [x, y, z, r, clear]."""
-    m, (x, y, z), kind = node['map'], node['old'], node['kind']
-    g0 = gr.height(m, x, y)
-    lift = z - g0 if g0 is not None else 0.0
-    base_wmo = gr.wmos_at(m, x, y, z)
+    """Spots passing every check but the navmesh one, nearest first: [x, y, z, r, clear].
+
+    With several terrain views (a spawn seen over two or three swap grounds) a spot must pass every
+    check in every view, and the views' ground must agree within AGREE there."""
+    (x, y, z), kind = node['old'], node['kind']
+    views = []
+    for v in _views(node):
+        g0 = gr.height(v['tmap'], x, y)
+        ref = v.get('ref')
+        views.append((v['tmap'], g0 if ref is None else ref, gr.wmos_at(v['tmap'], x, y, z)))
+    g0 = gr.height(views[0][0], x, y)
+    lift = node.get('lift', z - g0 if g0 is not None else 0.0)
     rej, out, rr = node.setdefault('reject', {}), [], 0.0   # r 0 = straight up / down (BURIED, FLOAT)
     while rr <= tier['maxr']:
         k = 1 if rr == 0 else max(12, int(2 * math.pi * rr / 0.75))
         for i in range(k):
             a = 2 * math.pi * i / k
             cx, cy = x + rr * math.cos(a), y + rr * math.sin(a)
-            gz = gr.height(m, cx, cy)
             why = None
-            if gz is None:
+            gzs = [gr.height(tm, cx, cy) for tm, _r, _w in views]     # cheap checks first, all views
+            if any(gz is None for gz in gzs):
                 why = 'noground'
-            elif g0 is not None and abs(gz - g0) > tier['maxdz']:
+            elif max(gzs) - min(gzs) > AGREE:
+                why = 'terrains'
+            elif any(ref is not None and abs(gz - ref) > tier['maxdz'] for gz, (_t, ref, _w) in zip(gzs, views)):
                 why = 'dz'
-            elif gr.slope(m, cx, cy, gz) > tier['maxslope']:
-                why = 'slope'
-            elif gr.wet(m, cx, cy, gz):
-                why = 'water'
-            elif gr.wmos_at(m, cx, cy, gz) - base_wmo:
-                why = 'wmo'
-            elif any((ox - cx) ** 2 + (oy - cy) ** 2 < GO_GAP ** 2 for ox, oy in others):
-                why = 'gameobject'
             else:
-                nz = gz + max(-0.15, min(0.1, lift))
-                best, enc, leafy = clearance(det, m, cx, cy, nz, kind)
-                if enc or best < CLEAR[kind]:
-                    why = 'doodad'
-                elif leafy:
-                    why = 'leaves'
-                else:
-                    rf = roof(det, m, cx, cy, nz)
-                    if rf is not None and rf < ROOF:
-                        why = 'roof'
+                for gz, (tm, ref, base_wmo) in zip(gzs, views):
+                    if gr.slope(tm, cx, cy, gz) > tier['maxslope']:
+                        why = 'slope'
+                    elif gr.wet(tm, cx, cy, gz):
+                        why = 'water'
+                    elif gr.wmos_at(tm, cx, cy, gz) - base_wmo:
+                        why = 'wmo'
+                    if why:
+                        break
+            if why is None and any((ox - cx) ** 2 + (oy - cy) ** 2 < GO_GAP ** 2 for ox, oy in others):
+                why = 'gameobject'
+            if why is None:
+                nz = max(gzs) + max(-0.15, min(0.1, lift))
+                worst = 99.0
+                for tm, _ref, _w in views:
+                    best, enc, leafy = clearance(det, tm, cx, cy, nz, kind)
+                    worst = min(worst, best)
+                    if enc or best < CLEAR[kind]:
+                        why = 'doodad'
+                    elif leafy:
+                        why = 'leaves'
+                    else:
+                        rf = roof(det, tm, cx, cy, nz)
+                        if rf is not None and rf < ROOF:
+                            why = 'roof'
+                    if why:
+                        break
             if why:
                 rej[why] = rej.get(why, 0) + 1
                 continue
-            out.append([cx, cy, nz, rr, best])
+            out.append([cx, cy, nz, rr, worst])
         rr += 0.5
     return out
 
@@ -371,12 +416,20 @@ def pick_view(det, gr, m, x, y, z, dist=6.0):
 
 
 def relocate(det, gr, groups, others_near, log=print):
-    """Pick a spot for each group of stacked nodes (dicts: guid map x y z kind).
+    """Pick a spot for each group of stacked nodes (dicts: guid map x y z kind; optional views = terrain
+    views every spot must pass, pmask = phase bits it is seen in, lift, ids = guids not to avoid).
     others_near(first_node, radius, guid_set) -> [(x, y)] of gameobjects to keep GO_GAP from.
+    Spots picked this run only block each other when their phase bits overlap.
     Returns {group index: ([x, y, z, r, clear], tier number)}; groups with no spot are absent."""
     from collections import defaultdict
     picked, result = [], {}
     pending = list(range(len(groups)))
+
+    def clash(h, c):
+        pm = h.get('pmask', 0xFFFFFFFF)
+        return any(p[0] == h['map'] and p[3] & pm and (p[1] - c[0]) ** 2 + (p[2] - c[1]) ** 2 < GO_GAP ** 2
+                   for p in picked)
+
     for ti, tier in enumerate(TIERS):
         if not pending:
             break
@@ -384,25 +437,28 @@ def relocate(det, gr, groups, others_near, log=print):
         cands = {}
         for gi in pending:
             h = groups[gi][0]
-            others = others_near(h, tier['maxr'] + 3, {n['guid'] for n in groups[gi]})
-            others += [(p[1], p[2]) for p in picked if p[0] == h['map']]
-            node = {'map': h['map'], 'old': (h['x'], h['y'], h['z']), 'kind': h['kind']}
+            ids = {n['guid'] for n in groups[gi]} | set(h.get('ids', ()))
+            others = others_near(h, tier['maxr'] + 3, ids)
+            node = {'map': h['map'], 'old': (h['x'], h['y'], h['z']), 'kind': h['kind'], 'views': h.get('views')}
+            if 'lift' in h:
+                node['lift'] = h['lift']
             cands[gi] = candidates(det, gr, node, others, tier)
-        flat = [(gi, c) for gi, cs in cands.items() for c in cs]
-        ok = on_navmesh([(groups[gi][0]['map'], c[0], c[1], c[2]) for gi, c in flat])
-        good = defaultdict(list)
-        for (gi, c), o in zip(flat, ok):
-            if o:
-                good[gi].append(c)
+        flat = [(gi, c, v) for gi, cs in cands.items() for c in cs for v in _views(groups[gi][0])]
+        ok = on_navmesh([(v['nmap'], c[0], c[1], c[2]) for gi, c, v in flat])
+        nav_bad = defaultdict(set)
+        for (gi, c, v), o in zip(flat, ok):
+            if not o:
+                nav_bad[gi].add(id(c))
         still = []
         for gi in pending:
             h = groups[gi][0]
-            for c in sorted(good[gi], key=lambda c: c[3]):
-                if any(p[0] == h['map'] and (p[1] - c[0]) ** 2 + (p[2] - c[1]) ** 2 < GO_GAP ** 2 for p in picked):
+            for c in sorted(cands[gi], key=lambda c: c[3]):
+                if id(c) in nav_bad[gi] or clash(h, c):
                     continue
-                if any(det.check(h['map'], c[0], c[1], c[2], n['kind']) for n in groups[gi]):
+                if any(det.check(v['tmap'], c[0], c[1], c[2], n['kind'])
+                       for n in groups[gi] for v in _views(h)):
                     continue
-                picked.append((h['map'], c[0], c[1]))
+                picked.append((h['map'], c[0], c[1], h.get('pmask', 0xFFFFFFFF)))
                 result[gi] = (c, ti + 1)
                 break
             else:

@@ -9,6 +9,7 @@ Commands:
     zep world terrain fix      Generate SQL to fix underground spawns
 """
 
+import math
 import re
 import sys
 from pathlib import Path
@@ -1276,11 +1277,40 @@ def _tsv(ok_out, what: str) -> list:
     return [l.split('\t') for l in lines[1:]]
 
 
-def _node_rows(map_id=None, guids=(), entry=None, kind='both', near=None):
+def _zone_areas(zone):
+    """(map id, {area ids}) of a zone given by id or name: the zone and every area whose parent chain
+    reaches it (OA valley zones nest areas two deep)."""
+    rows = [(int(i), int(z), int(m), n) for i, z, m, n in _tsv(_dbc_query(
+        "SELECT id, zone_id, map_id, name_enus FROM areatable"), 'AreaTable')]
+    if str(zone).isdigit():
+        top = [r for r in rows if r[0] == int(zone)]
+    else:
+        top = [r for r in rows if r[1] == 0 and r[3].lower() == str(zone).lower()] or \
+              [r for r in rows if r[1] == 0 and str(zone).lower() in r[3].lower()]
+    if len(top) != 1:
+        raise click.ClickException(f"zone '{zone}': {len(top)} match(es) "
+                                   + ', '.join(f'{r[0]} {r[3]}' for r in top[:8]))
+    zid, mid = top[0][0], top[0][2]
+    parent = {r[0]: r[1] for r in rows}
+    out = set()
+    for a in parent:
+        cur, seen = a, set()
+        while cur and cur not in seen:
+            if cur == zid:
+                out.add(a)
+                break
+            seen.add(cur)
+            cur = parent.get(cur, 0)
+    return mid, out
+
+
+def _node_rows(map_id=None, guids=(), entry=None, kind='both', near=None, zone=None):
     """Herb / ore node spawns matching the filters, plus the map-directory table and a Detector.
-    Rows are dicts: guid entry name kind map x y z."""
+    Rows are dicts: guid entry name kind map x y z phaseMask. The Detector carries the terrain-swap
+    phase views (det.phases, lib.node_phase) and falls back to base tiles for swap maps."""
     from lib.env import ASSET_LIBRARY_PATH
     from lib.node_overlap import ClientFiles, Detector
+    from lib import node_phase
 
     lock_types = {'herb': (2,), 'ore': (3,), 'both': (2, 3)}[kind]
     locks = {int(r[0]): ('herb' if r[1] == '2' else 'ore') for r in _tsv(_dbc_query(
@@ -1288,6 +1318,12 @@ def _node_rows(map_id=None, guids=(), entry=None, kind='both', near=None):
     maps = {int(r[0]): r[1].upper() for r in _tsv(_dbc_query('SELECT ID, Directory FROM map'), 'Map')}
 
     where = [f"t.type = 3 AND t.data0 IN ({','.join(map(str, locks))})"]
+    areas = None
+    if zone is not None:
+        zmap, areas = _zone_areas(zone)
+        if map_id is not None and map_id != zmap:
+            raise click.ClickException(f"--zone {zone} is on map {zmap}, not {map_id}")
+        map_id = zmap
     if map_id is not None:
         where.append(f"g.map = {map_id}")
     if guids:
@@ -1299,36 +1335,63 @@ def _node_rows(map_id=None, guids=(), entry=None, kind='both', near=None):
         rad = p[2] if len(p) > 2 else 60.0
         where.append(f"POW(g.position_x - ({p[0]}), 2) + POW(g.position_y - ({p[1]}), 2) <= {rad * rad}")
     rows = [{'guid': int(g), 'entry': int(e), 'name': n, 'kind': locks[int(lk)], 'map': int(m),
-             'x': float(x), 'y': float(y), 'z': float(z)}
-            for g, e, n, lk, m, x, y, z in _tsv(run_mysql_query(
-                "SELECT g.guid, g.id, t.name, t.data0, g.map, g.position_x, g.position_y, g.position_z "
+             'x': float(x), 'y': float(y), 'z': float(z), 'phaseMask': int(pm)}
+            for g, e, n, lk, m, x, y, z, pm in _tsv(run_mysql_query(
+                "SELECT g.guid, g.id, t.name, t.data0, g.map, g.position_x, g.position_y, g.position_z, g.phaseMask "
                 "FROM gameobject g JOIN gameobject_template t ON t.entry = g.id WHERE " + ' AND '.join(where)
                 + " ORDER BY g.map, g.position_x, g.position_y"), 'gameobject')]
-    return rows, maps, Detector(ClientFiles(ASSET_LIBRARY_PATH / 'STOCK' / 'files'), maps)
+    if areas is not None:
+        rd = MapHeightReader(MAPS_DIR)
+        rows = [r for r in rows if rd.get_area(r['map'], r['x'], r['y']) in areas]
+    files = ClientFiles(ASSET_LIBRARY_PATH / 'STOCK' / 'files')
+    ph = node_phase.load(maps, files, run_mysql_query, _tsv, _dbc_query)
+    det = Detector(files, maps, ph.fallback)
+    det.phases = ph
+    return rows, maps, det
 
 
-def _node_scan(rows, det, maps, want=('BURIED', 'FLOAT', 'UNREACH', 'INSIDE', 'CLIP', 'FOLIAGE', 'COLL')):
-    """Detector hits (dicts: node fields + class dist model uid dpos tile) for rows, classes in want.
+def _node_views(rows, det, terrain=None, phase=None):
+    """One row per (node, terrain view) it is drawn on (lib.node_phase): adds tmap (ground / doodads),
+    nmap (navmesh), terrain (dir name, 'base' = the map's own), pmasks (player masks seeing it there).
+    terrain: keep only views whose dir name or map id matches; phase: only views a player with that
+    mask sees (and only nodes it sees)."""
+    out = []
+    for r in rows:
+        for v in det.phases.views(r['map'], r['phaseMask'], r['x'], r['y']):
+            if terrain is not None and terrain.lower() not in (v['terrain'].lower(), str(v['tmap'])):
+                continue
+            if phase is not None and (not phase & r['phaseMask']
+                                      or det.phases.terrain_of(r['map'], phase, r['x'], r['y']) != v['tmap']):
+                continue
+            out.append({**r, 'tmap': v['tmap'], 'terrain': v['terrain'], 'pmasks': v['pmasks'],
+                        'nmap': det.phases.nav_map(r['map'], v['tmap'], r['x'], r['y'])})
+    return out
+
+
+def _node_scan(rows, det, maps, want=('BURIED', 'FLOAT', 'UNREACH', 'INSIDE', 'CLIP', 'FOLIAGE', 'COLL'),
+               terrain=None, phase=None):
+    """Detector hits (dicts: node fields + terrain view fields + class dist model uid dpos tile) for rows,
+    classes in want, checked once per terrain view the node is drawn on (_node_views).
     Ground classes (BURIED FLOAT UNREACH) carry model = terrain / navmesh and no uid."""
     import time
-    click.echo(f"Checking {len(rows)} node spawn(s)...", err=True)
+    from lib.node_relocate import Ground, ground_hits
+    vrows = _node_views(rows, det, terrain, phase)
+    click.echo(f"Checking {len(rows)} node spawn(s) in {len(vrows)} terrain view(s)...", err=True)
     found, t0 = [], time.time()
-    for i, r in enumerate(rows):
-        for h in det.check(r['map'], r['x'], r['y'], r['z'], r['kind']):
+    for i, r in enumerate(vrows):
+        for h in det.check(r['tmap'], r['x'], r['y'], r['z'], r['kind']):
             if h['class'] in want:
                 found.append({**r, **h})
         if i and i % 2000 == 0:
-            click.echo(f"  {i}/{len(rows)} ({time.time() - t0:.0f}s, {len(found)} hits)", err=True)
+            click.echo(f"  {i}/{len(vrows)} ({time.time() - t0:.0f}s, {len(found)} hits)", err=True)
     missing = sorted(n for n, g in det.models.items() if g is None)
     if missing:
         click.echo(f"  {len(missing)} doodad model(s) not found in any root (skipped)", err=True)
     gwant = [c for c in ('BURIED', 'FLOAT', 'UNREACH') if c in want]
-    if gwant and rows:
-        from lib.node_relocate import Ground, ground_hits
+    if gwant and vrows:
         click.echo("  ground / navmesh pass...", err=True)
-        found += [h for h in ground_hits(rows, Ground(det.f, maps)) if h['class'] in gwant]
+        found += [h for h in ground_hits(vrows, Ground(det.f, maps, det.phases.fallback)) if h['class'] in gwant]
     return found
-
 
 
 @terrain.command('density')
@@ -1394,8 +1457,13 @@ def terrain_density(zone, guids, map_id, exclude):
 @click.option('--classes', default='BURIED,FLOAT,UNREACH,INSIDE,CLIP', show_default=True,
               help='Classes to report: BURIED, FLOAT, UNREACH, INSIDE, CLIP, FOLIAGE, COLL (comma list)')
 @click.option('--out', '-o', type=click.Path(dir_okay=False), default=None, help='Write every hit to this TSV')
+@click.option('--zone', '-z', default=None, help='Only nodes in this zone (id or name; by area grid, gameobject.zoneId is 0 on generated rows)')
+@click.option('--terrain', '-t', default=None,
+              help="Only this terrain view: a swap dir (GilneasPhase1) or map id (655), or 'base'")
+@click.option('--phase', '-p', type=int, default=None,
+              help='Only what a player with this phase mask sees, on the terrain that mask is drawn on (e.g. 6)')
 @click.option('--limit', '-l', type=int, default=40, show_default=True, help='Rows printed')
-def terrain_nodes(map_id, guids, entry, kind, near, classes, out, limit):
+def terrain_nodes(map_id, guids, entry, kind, near, classes, out, limit, zone, terrain, phase):
     """Find herb / ore nodes a player cannot see or reach: under the ground, in mid-air,
     away from walkable ground, or inside ADT doodad models (I-485 + the F-170 check).
 
@@ -1417,6 +1485,16 @@ def terrain_nodes(map_id, guids, entry, kind, near, classes, out, limit):
     INSIDE and CLIP use opaque (blend 0) triangles only: leaf cards have no volume and
     fog / lightning / waterfall (blended) models are ignored.
 
+    \b
+    Terrain-swap zones (Gilneas 655/656, Lost Isles 659/661; lib/node_phase.py): a node is checked
+    once per ground it is drawn on. Player masks = every phase_definitions mask of the map's swap
+    zones + 1; each resolves to a terrain like core TerrainSwapInfo::Resolve / ZepTerrain.lua; the
+    node is seen by the masks sharing a bit with its phaseMask. Views whose swap ships no tile under
+    the node are the base view. Each hit names its Terrain and the player Phases that see it there.
+    Trap: a BIT can be drawn on several grounds (Gilneas bit 2: alone = base, in 6 = 655, in 2050 =
+    656), so per-bit SwapTrim in goblin_gen misses it; this check does not.
+    The navmesh of a swap view is the swap's own mmaps where built, else the base map's.
+
     The navmesh sits up to ~2 yd above true ground, so it only judges cave / WMO floors and
     rock tops (a node on a rock is not FLOAT). WMO doodad sets and other gameobjects are not
     checked. `zep world terrain check` remains the any-spawn (creature / object) navmesh scan.
@@ -1428,43 +1506,60 @@ def terrain_nodes(map_id, guids, entry, kind, near, classes, out, limit):
     """
     import csv
     want = {c.strip().upper() for c in classes.split(',') if c.strip()}
-    rows, maps, det = _node_rows(map_id, guids, entry, kind, near)
-    found = _node_scan(rows, det, maps, want)
+    rows, maps, det = _node_rows(map_id, guids, entry, kind, near, zone)
+    found = _node_scan(rows, det, maps, want, terrain, phase)
+    for f in found:
+        f['phases'] = ','.join(map(str, f.get('pmasks') or [])) or 'all'
     order = {c: i for i, c in enumerate(_NODE_CLASSES)}
     found.sort(key=lambda f: (order[f['class']], f['dist'] if f['class'] in ('CLIP', 'FOLIAGE', 'COLL') else -f['dist']))
     per_node = {}
     for f in found:
-        per_node.setdefault(f['guid'], f)
+        per_node.setdefault((f['guid'], f['tmap']), f)
     from collections import Counter
     c = Counter(f['class'] for f in per_node.values())
-    click.echo(f"\n{len(per_node)} node(s) hit: " + ', '.join(f"{k} {c[k]}" for k in _NODE_CLASSES if c[k]))
+    nodes_hit = len({g for g, _ in per_node})
+    click.echo(f"\n{nodes_hit} node(s) hit in {len(per_node)} terrain view(s): "
+               + ', '.join(f"{k} {c[k]}" for k in _NODE_CLASSES if c[k]))
+    by_t = Counter(f['terrain'] for f in per_node.values())
+    if by_t and (len(by_t) > 1 or 'base' not in by_t):
+        click.echo("  per terrain: " + ', '.join(f"{t} {n}" for t, n in sorted(by_t.items())))
     if out:
-        cols = ['class', 'dist', 'kind', 'guid', 'entry', 'name', 'map', 'x', 'y', 'z', 'model', 'uid', 'dpos', 'tile']
+        cols = ['class', 'dist', 'kind', 'guid', 'entry', 'name', 'map', 'x', 'y', 'z', 'phaseMask', 'terrain',
+                'phases', 'model', 'uid', 'dpos', 'tile']
         with open(out, 'w', newline='') as fh:
             w = csv.DictWriter(fh, cols, delimiter='\t', extrasaction='ignore')
             w.writeheader()
             w.writerows(found)
         click.echo(f"wrote {len(found)} hit(s) to {out}")
-    click.echo(f"\n{'Class':<7} {'Dist':>5} {'GUID':<8} {'Name':<22} {'Map':>4} {'X':>9} {'Y':>9} {'Z':>8}  Doodad")
+    click.echo(f"\n{'Class':<7} {'Dist':>6} {'GUID':<8} {'Name':<18} {'Map':>4} {'X':>9} {'Y':>9} {'Z':>8} "
+               f"{'Terrain':<15} {'Phases':<16} Doodad")
     for f in list(per_node.values())[:limit]:
-        click.echo(f"{f['class']:<7} {f['dist']:>5.2f} {f['guid']:<8} {f['name'][:22]:<22} {f['map']:>4} "
-                   f"{f['x']:>9.2f} {f['y']:>9.2f} {f['z']:>8.2f}  {f['model'].split('/')[-1]}"
+        click.echo(f"{f['class']:<7} {f['dist']:>6.2f} {f['guid']:<8} {f['name'][:18]:<18} {f['map']:>4} "
+                   f"{f['x']:>9.2f} {f['y']:>9.2f} {f['z']:>8.2f} {f['terrain'][:15]:<15} {f['phases'][:16]:<16} "
+                   f"{f['model'].split('/')[-1]}"
                    + (f" (uid {f['uid']})" if f.get('uid') is not None else ''))
 
 
 _NODE_CLASSES = ('BURIED', 'FLOAT', 'UNREACH', 'INSIDE', 'CLIP', 'FOLIAGE', 'COLL')
-_NODE_SQL_ZPAK = Path(__file__).parent.parent.parent / 'zpaks' / 'core-azerothcore' / 'sql'
-_NODE_UPDATE = re.compile(r'^UPDATE gameobject SET position_x = (\S+), position_y = (\S+), position_z = (\S+) '
-                          r'WHERE guid = (\d+);$')
+_ZPAKS = Path(__file__).parent.parent.parent / 'zpaks'
+_NODE_SQL_ZPAK = _ZPAKS / 'core-azerothcore' / 'sql'
+_GO_COLS = ('guid', 'id', 'map', 'zoneId', 'areaId', 'spawnMask', 'phaseMask', 'position_x', 'position_y',
+            'position_z', 'orientation', 'rotation0', 'rotation1', 'rotation2', 'rotation3', 'spawntimesecs',
+            'animprogress', 'state', 'ScriptName', 'VerifiedBuild', 'Comment')
+_NODE_STMT_GUID = re.compile(r'^(?:UPDATE gameobject SET .* WHERE guid = (\d+);|DELETE FROM gameobject WHERE guid = (\d+);'
+                             r'|INSERT INTO gameobject \(.*\) VALUES \((\d+),.*;)$')
 
 
 def _node_sql_blocks(path):
-    """{guid: (comment line, UPDATE line)} from a nodes-fix SQL file."""
+    """{guid: (comment line, [statement lines])} from a nodes-fix SQL file (UPDATE / DELETE / INSERT)."""
     out, prev = {}, ''
     for line in path.read_text().splitlines() if path.exists() else []:
-        mm = _NODE_UPDATE.match(line)
+        mm = _NODE_STMT_GUID.match(line)
         if mm:
-            out[int(mm.group(4))] = (prev if prev.startswith('-- ') else '', line)
+            g = int(next(v for v in mm.groups() if v))
+            if g not in out:
+                out[g] = (prev if prev.startswith('-- ') and not prev.startswith('-- keep:') else '', [])
+            out[g][1].append(line)
         prev = line
     return out
 
@@ -1473,17 +1568,39 @@ def _node_sql_owners(guids, skip):
     """{guid: [other sql files that set this gameobject's position]} across every zpak."""
     hits = {}
     want = set(guids)
-    for f in (Path(__file__).parent.parent.parent / 'zpaks').glob('*/sql/*.sql'):
+    for f in _ZPAKS.glob('*/sql/*.sql'):
         if f == skip:
             continue
         txt = f.read_text(errors='replace')
-        if 'gameobject' not in txt or 'position_x' not in txt:
+        if 'gameobject' not in txt:
             continue
         for mm in re.finditer(r'UPDATE\s+`?gameobject`?\s+SET[^;]*position_x[^;]*WHERE\s+`?guid`?\s*=\s*(\d+)', txt, re.I):
-            g = int(mm.group(1))
-            if g in want:
-                hits.setdefault(g, []).append(f.name)
+            if int(mm.group(1)) in want:
+                hits.setdefault(int(mm.group(1)), []).append(f.name)
     return hits
+
+
+def _sql_val(v):
+    if v is None:
+        return 'NULL'
+    if isinstance(v, (int, float)):
+        return repr(v) if isinstance(v, float) else str(v)
+    return "'" + str(v).replace("'", "''") + "'"
+
+
+def _free_go_guids(block, taken):
+    """Guids in block "A-B" that no gameobject row, nodes-fix pick or zpak SQL file uses, lowest first."""
+    lo, hi = (int(v) for v in block.split('-'))
+    if hi >= 0xFFFFFF:
+        raise click.ClickException('guid block must stay below 16777215 (0xFFFFFF, TCE00007)')
+    used = {int(r[0]) for r in _tsv(run_mysql_query(
+        f"SELECT guid FROM gameobject WHERE guid BETWEEN {lo} AND {hi}"), 'gameobject')} | set(taken)
+    pat = re.compile(r'\b(\d{%d})\b' % len(str(lo)))
+    for f in _ZPAKS.glob('*/sql/*.sql'):
+        txt = f.read_text(errors='replace')
+        if str(lo)[:4] in txt:
+            used |= {int(v) for v in pat.findall(txt) if lo <= int(v) <= hi}
+    return [g for g in range(lo, hi + 1) if g not in used]
 
 
 @terrain.command('nodes-fix')
@@ -1493,12 +1610,19 @@ def _node_sql_owners(guids, skip):
 @click.option('--entry', '-e', type=int, default=None, help='Only nodes of this gameobject entry')
 @click.option('--kind', type=click.Choice(['herb', 'ore', 'both']), default='both', show_default=True)
 @click.option('--near', type=str, default=None, help='"X Y [R]": only nodes within R yd (default 60) of X Y')
+@click.option('--zone', '-z', default=None, help='Only nodes in this zone (id or name, by area grid)')
+@click.option('--terrain', '-t', default=None, help="Only fix what is wrong on this terrain view (dir, map id or 'base')")
+@click.option('--phase', '-p', type=int, default=None, help='Only fix what a player with this phase mask sees wrong')
 @click.option('--issue', '-i', default=None, help='Write the SQL as zz_[ISSUE]_NAME.sql (e.g. I-485); else dry run')
 @click.option('--name', 'sql_name', default='nodes_out_of_doodads', show_default=True, help='SQL file name part')
+@click.option('--zpak', 'zpak', default='core-azerothcore', show_default=True, help='Zpak whose sql/ gets the file')
+@click.option('--guid-block', default=None,
+              help='"A-B": booked gameobject guid block for per-terrain split spawns (required if a split is needed)')
 @click.option('--json', 'json_out', type=click.Path(dir_okay=False), default=None, help='Also write the picks as JSON')
 @click.option('--max-climb', type=float, default=10.0, show_default=True,
               help='Hold (list, do not write) picks whose z changes more than this; FLOAT drops are exempt')
-def terrain_nodes_fix(map_id, guids, entry, kind, near, issue, sql_name, json_out, max_climb):
+def terrain_nodes_fix(map_id, guids, entry, kind, near, zone, terrain, phase, issue, sql_name, zpak, guid_block,
+                      json_out, max_climb):
     """Move hidden, floating or unreachable herb / ore nodes to the nearest clear spot (I-485).
 
     Runs the `nodes` detector over the filtered spawns and moves every BURIED, FLOAT and UNREACH
@@ -1521,80 +1645,232 @@ def terrain_nodes_fix(map_id, guids, entry, kind, near, issue, sql_name, json_ou
     looked worse in F-219 than the original stays out on every rerun.
 
     \b
-    The SQL holds one UPDATE per guid (position only). An existing file of the same name is
-    merged: its other guids are kept, guids moved again are replaced. Apply with
-    `zep world sql changed`; live spawns move on the next worldserver restart.
-    Check the result in game with `zep world terrain nodes-shot --sql <file> <outdir>`.
+    Terrain-swap zones (lib/node_phase.py; Gilneas 655/656, Lost Isles 659/661). A node wrong on any
+    ground it is drawn on is fixed so EVERY ground is right:
+      1. one spot where all its grounds agree within 0.4 yd and every rule above holds on each
+         (the node stays one spawn, only its position changes);
+      2. else SPLIT by phase bits: bits drawn on the same ground form a group; a bit drawn on
+         several grounds (Gilneas bit 2: alone base, in 6 on 655, in 2050 on 656) goes to the ground
+         its own rule resolves to (bit 2 -> base, where mask-2 players see it). Each group gets the
+         nearest right spot on its ground (the old spot when it is fine there; a ground the node
+         was not placed for is held to the old z level, not to the sea floor under it). The group
+         holding bit 1 keeps the guid; the others become NEW spawns from --guid-block, phaseMasks
+         partitioned with no overlap. A group with no spot loses its bits (hidden on that ground).
+         Unused bits ride with the guid. Views still wrong after that (a shared bit's combined-mask
+         grounds) are listed as LEFT.
+    Pooled nodes: a split clone of a pooled guid gets a pool_gameobject row in the same pool.
+
+    \b
+    The SQL holds one block per guid: UPDATE position (+ phaseMask) for existing spawns,
+    DELETE + INSERT (full row) for split clones. An existing file of the same name is merged: its
+    other guids are kept, guids fixed again are replaced. Apply that one file
+    (`zep world sql modify -f <file>`); spawns load at boot, so live nodes move on the next
+    worldserver restart. Check the result in game with `zep world terrain nodes-shot --sql <file>`
+    (per terrain: `--phase <mask>`).
 
     \b
     Examples:
         zep world terrain nodes-fix --map 1                       # dry run, Kalimdor
         zep world terrain nodes-fix --map 530 -i I-485 --json /workspace/project/logs/picks.json
         zep world terrain nodes-fix -g 216491 -g 40373 -i I-485
+        zep world terrain nodes-fix --zone 4714 --zpak zep-gilneas-start --guid-block 7590200-7590299 \
+            -i I-557 --name swap_terrain_nodes
     """
     import json
     from lib.node_relocate import Ground, group_stacked, relocate, should_move
+    from lib.node_phase import mask_groups
 
-    rows, maps, det = _node_rows(map_id, None, entry, kind, near)
-    hits = _node_scan(rows, det, maps)
+    rows, maps, det = _node_rows(map_id, None, entry, kind, near, zone)
+    ph = det.phases
+    gr = Ground(det.f, maps, ph.fallback)
+    hits = _node_scan(rows, det, maps, terrain=terrain, phase=phase)
+    sql_dir = _ZPAKS / zpak / 'sql'
+    if not sql_dir.is_dir():
+        raise click.ClickException(f'no sql dir {sql_dir}')
+    path = None
     keep = set()
     if issue:
-        from lib.task_ids import file_tag
-        kp = _NODE_SQL_ZPAK / f"zz_[{file_tag(issue)}]_{sql_name}.sql"
-        for line in kp.read_text().splitlines() if kp.exists() else []:
+        from lib.task_ids import file_tag  # bare tag in filenames
+        path = sql_dir / f"zz_[{file_tag(issue)}]_{sql_name}.sql"
+        for line in path.read_text().splitlines() if path.exists() else []:
             if line.startswith('-- keep:'):
                 keep |= {int(g) for g in re.match(r'-- keep:([\d\s]*)', line).group(1).split()}
-    move = {}
+    bad = {}
     for h in hits:
         if should_move(h) and h['guid'] not in keep:
-            move.setdefault(h['guid'], h)
+            bad.setdefault(h['guid'], []).append(h)
     if keep:
         click.echo(f"  {len(keep)} guid(s) on the file's '-- keep:' line left where they are", err=True)
+    byguid = {r['guid']: r for r in rows}
     if guids:
         extra, _, _ = _node_rows(None, guids, None, 'both', None)
         for r in extra:
-            move.setdefault(r['guid'], {**r, 'class': 'ASKED', 'dist': 0.0, 'model': ''})
+            byguid.setdefault(r['guid'], r)
+            bad.setdefault(r['guid'], [{**r, 'class': 'ASKED', 'dist': 0.0, 'model': '', 'tmap': r['map'],
+                                         'terrain': 'base'}])
         missing = set(guids) - {r['guid'] for r in extra}
         if missing:
             click.echo(f"  not herb/ore node spawns, skipped: {sorted(missing)}", err=True)
-    if not move:
+    if not bad:
         click.echo('No node needs moving.')
         return
-    click.echo(f"{len(move)} node(s) to move", err=True)
+    click.echo(f"{len(bad)} node(s) to fix", err=True)
 
-    groups = group_stacked(move.values())
     def others_near(h, r, ids):
         return [(float(a), float(b)) for gg, a, b in _tsv(run_mysql_query(
             f"SELECT guid, position_x, position_y FROM gameobject WHERE map = {h['map']} AND "
             f"position_x BETWEEN {h['x'] - r} AND {h['x'] + r} AND "
             f"position_y BETWEEN {h['y'] - r} AND {h['y'] + r}"), 'gameobject') if int(gg) not in ids]
+    log = lambda msg: click.echo(msg, err=True)  # noqa: E731
 
-    result = relocate(det, Ground(det.f, maps), groups, others_near,
-                      log=lambda msg: click.echo(msg, err=True))
+    def view_list(r, tmaps, bad_t, lvl):
+        """Relocation views: ground the spot is held to = the old spot's ground where the node is fine,
+        else lvl (the ground it was placed for, or its z)."""
+        return [{'tmap': t, 'nmap': ph.nav_map(r['map'], t, r['x'], r['y']),
+                 'ref': None if t not in bad_t else lvl} for t in tmaps]
 
-    click.echo(f"\n{'GUID':<8} {'Name':<22} {'Map':>4} {'Was':<9} {'Moved':>6} {'Tier':>4}  New x y z")
-    picks = []
-    for gi, g in enumerate(groups):
-        for h in g:
+    # ---- pass 1: single-ground nodes as before; multi-ground nodes need one spot all grounds agree on
+    single, multi = [], []
+    for g, hs in bad.items():
+        r = byguid[g]
+        vs = ph.views(r['map'], r['phaseMask'], r['x'], r['y'])
+        bad_t = {h['tmap'] for h in hs}
+        if len(vs) == 1:
+            single.append({**hs[0], **{k: r[k] for k in ('x', 'y', 'z', 'map', 'kind', 'guid', 'name', 'phaseMask')}})
+            continue
+        good = [v['tmap'] for v in vs if v['tmap'] not in bad_t]
+        lvl = gr.height(good[0], r['x'], r['y']) if good else None
+        lvl = lvl if lvl is not None else r['z']
+        lift = r['z'] - lvl
+        multi.append({**r, 'class': hs[0]['class'], 'dist': hs[0]['dist'], 'bad_t': bad_t, 'vs': vs,
+                      'lvl': lvl, 'lift': lift, 'why': ', '.join(sorted(f"{h['class']} {h['terrain']}" for h in hs)),
+                      'views': view_list(r, [v['tmap'] for v in vs], bad_t, lvl)})
+    groups = group_stacked(single) + [[m] for m in multi]
+    result = relocate(det, gr, groups, others_near, log=log)
+
+    picks = []      # {guid, name, map, x y z (old), new [x y z] | None, moved, tier, phaseMask, new_mask, clone_of, why}
+    split_todo = []
+    for gi, grp in enumerate(groups):
+        for h in grp:
             res = result.get(gi)
-            why = f"{h['class']} {h['dist']:.2f}" if h['class'] != 'ASKED' else 'asked'
+            why = h.get('why') or (f"{h['class']} {h['dist']:.2f}" if h['class'] != 'ASKED' else 'asked')
             if res is None:
-                click.echo(f"{h['guid']:<8} {h['name'][:22]:<22} {h['map']:>4} {why:<9}   none  no clear spot")
-                picks.append({**h, 'new': None})
+                if 'vs' in h:
+                    split_todo.append(h)
+                    continue
+                picks.append({**h, 'why': why, 'new': None})
                 continue
             c, tier = res
             dz = c[2] - h['z']
-            held = abs(dz) > max_climb and not (h['class'] == 'FLOAT' and dz < 0)
-            click.echo(f"{h['guid']:<8} {h['name'][:22]:<22} {h['map']:>4} {why:<9} {c[3]:>5.1f}y {tier:>4}  "
-                       f"{c[0]:.2f} {c[1]:.2f} {c[2]:.2f}" + (f"  HELD dz {dz:+.1f}" if held else ''))
+            held = abs(dz) > max_climb and not (h['class'] == 'FLOAT' and dz < 0) and 'vs' not in h
+            pk = {**h, 'why': why + (' (all grounds)' if 'vs' in h else ''), 'moved': c[3], 'tier': tier}
+            pk.pop('views', None)
             if held:
-                picks.append({**h, 'new': None, 'held': [round(v, 4) for v in c[:3]], 'dz': dz})
-                continue
-            picks.append({**h, 'new': [round(v, 4) for v in c[:3]], 'moved': c[3], 'tier': tier})
+                picks.append({**pk, 'new': None, 'held': [round(v, 4) for v in c[:3]], 'dz': dz})
+            else:
+                picks.append({**pk, 'new': [round(v, 4) for v in c[:3]]})
+
+    # ---- pass 2: split the multi-ground nodes with no shared spot
+    if split_todo:
+        log(f"  {len(split_todo)} node(s) have no spot all their grounds agree on: split by phase bits")
+    sgroups, smeta = [], []
+    for h in split_todo:
+        m = h['map']
+        bt = ph.bit_terrains(m, h['phaseMask'], h['x'], h['y'])
+        home = {b: (ts if len(ts) == 1 else frozenset([ph.terrain_of(m, b, h['x'], h['y'])])) for b, ts in bt.items()}
+        shared = {b: ts for b, ts in bt.items() if len(ts) > 1}
+        parts = mask_groups(home, h['phaseMask'])
+        for ts, bits in parts:
+            t = next(iter(ts))
+            sgroups.append([{**h, 'pmask': bits, 'ids': {h['guid']},
+                             'views': view_list(h, [t], h['bad_t'], h['lvl'])}])
+            smeta.append((h, t, bits, shared))
+    # a part whose ground is fine at the old spot stays there (the relocation rules are stricter than
+    # the detector: searching would move a spawn nobody sees wrong)
+    stay = {gi for gi, (h, t, _b, _s) in enumerate(smeta) if t not in h['bad_t']}
+    todo = [gi for gi in range(len(sgroups)) if gi not in stay]
+    sub = relocate(det, gr, [sgroups[gi] for gi in todo], others_near, log=log) if todo else {}
+    sres = {todo[k]: v for k, v in sub.items()}
+    for gi in stay:
+        h = smeta[gi][0]
+        sres[gi] = ([h['x'], h['y'], h['z'], 0.0, 99.0], 0)
+    free = None
+    by_node = {}
+    for gi, (h, t, bits, shared) in enumerate(smeta):
+        by_node.setdefault(h['guid'], []).append((gi, t, bits, shared))
+    for g, parts in by_node.items():
+        h = smeta[parts[0][0]][0]
+        placed = [(gi, t, bits) for gi, t, bits, _ in parts if gi in sres]
+        dropped = [(t, bits) for gi, t, bits, _ in parts if gi not in sres]
+        if not placed:
+            picks.append({**h, 'why': h['why'] + ' (no spot on any ground)', 'new': None, 'vs': None})
+            continue
+        # parts that landed on the same spot are one spawn again
+        merged = []
+        for gi, t, bits in placed:
+            c = sres[gi][0]
+            for mm in merged:
+                c2 = sres[mm[0]][0]
+                if (c[0] - c2[0]) ** 2 + (c[1] - c2[1]) ** 2 < 0.09 and abs(c[2] - c2[2]) < 0.3:
+                    mm[2] |= bits
+                    break
+            else:
+                merged.append([gi, t, bits])
+        placed = [tuple(mm) for mm in merged]
+        # the guid keeps the part with bit 1, else the first placed one
+        placed.sort(key=lambda p: (not p[2] & 1, p[0]))
+        for k, (gi, t, bits) in enumerate(placed):
+            c, tier = sres[gi]
+            name_t = ph.name(t) if t != h['map'] else 'base'
+            pk = {k2: v for k2, v in h.items() if k2 not in ('views', 'vs', 'bad_t')}
+            pk.update({'new': [round(v, 4) for v in c[:3]], 'moved': c[3], 'tier': tier, 'new_mask': bits,
+                       'why': f"{h['why']} -> split, {name_t} bits {bits}"})
+            if k:
+                if free is None:
+                    if not guid_block:
+                        raise click.ClickException('a split needs new spawns: pass --guid-block A-B (a booked block)')
+                    free = _free_go_guids(guid_block, ())
+                if not free:
+                    raise click.ClickException(f'guid block {guid_block} is full')
+                pk['clone_of'], pk['guid'] = h['guid'], free.pop(0)
+            picks.append(pk)
+        for t, bits in dropped:
+            click.echo(f"  {g}: no spot on {ph.name(t) if t != h['map'] else 'base'} for bits {bits} "
+                       f"- hidden there", err=True)
+
+    # no-ops: same spot, same mask (every part kept the old spot and nothing split off)
+    picks = [p for p in picks if not (p['new'] and not p.get('clone_of') and p.get('moved', 1) == 0
+                                      and p.get('new_mask', p['phaseMask']) == p['phaseMask'])]
+    # ---- report
+    click.echo(f"\n{'GUID':<8} {'Name':<18} {'Map':>4} {'Mask':>6} {'Was':<34} {'Moved':>6} {'Tier':>4}  New x y z")
+    for p in picks:
+        mask = p.get('new_mask', p['phaseMask'])
+        tag = f" (clone of {p['clone_of']})" if p.get('clone_of') else ''
+        if p['new'] is None:
+            extra = f"HELD dz {p['dz']:+.1f}" if p.get('held') else 'no clear spot'
+            click.echo(f"{p['guid']:<8} {p['name'][:18]:<18} {p['map']:>4} {mask:>6} {p['why'][:34]:<34}   none  {extra}")
+            continue
+        click.echo(f"{p['guid']:<8} {p['name'][:18]:<18} {p['map']:>4} {mask:>6} {p['why'][:34]:<34} "
+                   f"{p['moved']:>5.1f}y {p['tier']:>4}  {p['new'][0]:.2f} {p['new'][1]:.2f} {p['new'][2]:.2f}{tag}")
     placed = [p for p in picks if p['new']]
     held = [p for p in picks if p.get('held')]
-    click.echo(f"\n{len(placed)}/{len(picks)} placed" + (f", {len(held)} held (z change > {max_climb} yd: a deep "
+    click.echo(f"\n{len(placed)} spawn(s) placed ({sum(1 for p in placed if p.get('clone_of'))} split clone(s)) for "
+               f"{len(bad)} node(s)" + (f", {len(held)} held (z change > {max_climb} yd: a deep "
                "burial is usually missing cave content or a mountain-top landing; review by hand)" if held else ''))
+    # what is still wrong after the fix (a bit shared by grounds that disagree, e.g. Gilneas bit 2 in 6 / 2050)
+    from lib.node_relocate import ground_hits
+    final = {g: {**byguid[g]} for g in bad}
+    for p in placed:
+        st = final.setdefault(p['guid'], {**p})
+        st.update({'x': p['new'][0], 'y': p['new'][1], 'z': p['new'][2], 'phaseMask': p.get('new_mask', p['phaseMask'])})
+    left = 0
+    for h in sorted(ground_hits(_node_views(list(final.values()), det), gr), key=lambda h: (h['guid'], h['tmap'])):
+        left += 1
+        click.echo(f"  LEFT {h['guid']}: still {h['class']} on {h['terrain']} for player masks {h['pmasks']} "
+                   "(a bit those masks share with a ground the spot is right for)")
+    if left:
+        click.echo(f"  {left} view(s) left: no spot all grounds agree on and the bit cannot be split off. "
+                   "Fix the phase rows that put that bit on several grounds, or accept it.")
     if json_out:
         Path(json_out).write_text(json.dumps(picks, indent=1, default=str))
         click.echo(f"wrote {json_out}")
@@ -1602,17 +1878,61 @@ def terrain_nodes_fix(map_id, guids, entry, kind, near, issue, sql_name, json_ou
         click.echo('Dry run - pass --issue I-xxx to write the SQL.')
         return
 
-    from lib.task_ids import file_tag  # bare tag in filenames
-    path = _NODE_SQL_ZPAK / f"zz_[{file_tag(issue)}]_{sql_name}.sql"
     blocks = _node_sql_blocks(path)
+    full = {}
+    clones = [p for p in placed if p.get('clone_of')]
+    if clones:
+        ids = sorted({p['clone_of'] for p in clones})
+        hdr = None
+        for line in run_mysql_query(f"SELECT {', '.join(_GO_COLS)} FROM gameobject WHERE guid IN "
+                                    f"({','.join(map(str, ids))})")[1].strip().split('\n'):
+            vals = line.split('\t')
+            if hdr is None:
+                hdr = vals
+                continue
+            full[int(vals[0])] = dict(zip(hdr, vals))
+    pools = {}
+    for p in clones:
+        for pe, ch in _tsv(run_mysql_query(f"SELECT pool_entry, chance FROM pool_gameobject WHERE guid = {p['clone_of']}"),
+                           'pool_gameobject'):
+            pools[p['guid']] = (int(pe), float(ch))
+    numeric = {'guid', 'id', 'map', 'zoneId', 'areaId', 'spawnMask', 'phaseMask', 'spawntimesecs', 'animprogress',
+               'state', 'VerifiedBuild'}
     for p in placed:
+        x, y, z = p['new']
         prev = blocks.get(p['guid'])
         was = re.search(r'was (\S+ \S+ \S+)', prev[0]) if prev else None
         was = was.group(1) if was else f"{p['x']:.2f} {p['y']:.2f} {p['z']:.2f}"
-        x, y, z = p['new']
-        blocks[p['guid']] = (f"-- {p['name']} (map {p['map']}): was {was}, moved {p['moved']:.1f} yd",
-                             f"UPDATE gameobject SET position_x = {x:.4f}, position_y = {y:.4f}, "
-                             f"position_z = {z:.4f} WHERE guid = {p['guid']};")
+        mask = p.get('new_mask', p['phaseMask'])
+        if p.get('clone_of'):
+            src = full[p['clone_of']]
+            vals = []
+            for col in _GO_COLS:
+                v = {'guid': p['guid'], 'phaseMask': mask, 'position_x': round(x, 4), 'position_y': round(y, 4),
+                     'position_z': round(z, 4),
+                     'Comment': f"[{issue} nodes-fix] split of {p['clone_of']}"}.get(col, src.get(col))
+                if col in numeric:
+                    vals.append(str(int(float(v))))
+                elif isinstance(v, float) or col.startswith(('position', 'rotation', 'orientation')):
+                    vals.append(str(float(v)))
+                else:
+                    vals.append(_sql_val('' if v in (None, 'NULL') else v))
+            stm = [f"DELETE FROM gameobject WHERE guid = {p['guid']};",
+                   f"INSERT INTO gameobject ({', '.join(_GO_COLS)}) VALUES ({', '.join(vals)});"]
+            if p['guid'] in pools:
+                pe, ch = pools[p['guid']]
+                stm += [f"DELETE FROM pool_gameobject WHERE guid = {p['guid']};",
+                        f"INSERT INTO pool_gameobject (guid, pool_entry, chance, description) VALUES "
+                        f"({p['guid']}, {pe}, {ch}, 'split of {p['clone_of']}');"]
+            blocks[p['guid']] = (f"-- {p['name']} (map {p['map']}): split of {p['clone_of']} (was {was}), "
+                                 f"phaseMask {mask}, moved {p['moved']:.1f} yd", stm)
+        else:
+            sets = f"position_x = {x:.4f}, position_y = {y:.4f}, position_z = {z:.4f}"
+            if mask != p['phaseMask']:
+                sets += f", phaseMask = {mask}"
+            blocks[p['guid']] = (f"-- {p['name']} (map {p['map']}): was {was}" +
+                                 (f" mask {p['phaseMask']}" if mask != p['phaseMask'] else '') +
+                                 f", moved {p['moved']:.1f} yd", [f"UPDATE gameobject SET {sets} WHERE guid = {p['guid']};"])
     mapof = {}
     for g, (cm, _) in blocks.items():
         mm = re.search(r'\(map (\d+)\)', cm)
@@ -1620,22 +1940,175 @@ def terrain_nodes_fix(map_id, guids, entry, kind, near, issue, sql_name, json_ou
     keeps = [ln for ln in (path.read_text().splitlines() if path.exists() else []) if ln.startswith('-- keep:')]
     out = [f"-- {issue}: herb / ore nodes moved out of the ground, doodad models and mid-air, back within reach",
            "-- (zep world terrain nodes-fix: BURIED / FLOAT / UNREACH, herb INSIDE at any depth, ore INSIDE >= 1 yd,",
-           "--  plus guids seen hidden in game).",
+           "--  plus guids seen hidden in game; terrain-swap zones checked on every ground a node is drawn on).",
            "-- New spot = nearest client ground clear of every doodad mesh, bush leaf card and rock ledge overhead,",
            "-- on the navmesh, no water / WMO / gameobject within 2.5 yd, no detector hit (cli/lib/node_relocate.py).",
-           "-- Position only; rotation and pool membership unchanged. Generated - rerun nodes-fix, do not hand-edit",
-           "-- (except '-- keep: <guid> ... (why)' lines: nodes-fix never moves those guids).",
+           "-- Swap zones: one spot all grounds agree on, else a split by phase bits into per-ground spawns",
+           "-- (UPDATE phaseMask on the guid + INSERT clones; lib/node_phase.py). Generated - rerun nodes-fix, do not",
+           "-- hand-edit (except '-- keep: <guid> ... (why)' lines: nodes-fix never moves those guids).",
            *keeps,
            ""]
     for g in sorted(blocks, key=lambda g: (mapof[g], g)):
-        cm, up = blocks[g]
-        out += [cm, up] if cm else [up]
+        cm, stm = blocks[g]
+        out += ([cm] if cm else []) + stm
     path.write_text('\n'.join(out) + '\n')
-    click.echo(f"wrote {len(blocks)} UPDATE(s) to {path}")
-    owners = _node_sql_owners([p['guid'] for p in placed], path)
+    click.echo(f"wrote {len(blocks)} block(s) to {path}")
+    owners = _node_sql_owners([p['guid'] for p in placed if not p.get('clone_of')], path)
     for g, fs in sorted(owners.items()):
         click.echo(f"  WARNING guid {g} position also set in {', '.join(fs)} - one file must own it", err=True)
-    click.echo("Apply: zep world sql changed (live spawns move on the next worldserver restart)")
+    click.echo(f'Apply: zep world sql modify -f "{path}" (spawns load at boot: live nodes move on the next '
+               'worldserver restart)')
+
+
+@terrain.command('nodes-add')
+@click.option('--map', '-m', 'map_id', type=int, required=True)
+@click.option('--anchor', '-a', 'anchors', type=int, multiple=True, required=True,
+              help='Creature entry whose spawns stand on the floor to fill (repeatable): miners, slaves, mine guards')
+@click.option('--near', type=str, default=None, help='"X Y [R]": only anchor spawns within R yd (default 120)')
+@click.option('--entry', '-e', 'entries', multiple=True, required=True,
+              help='ENTRY[:CHANCE] stacked on every spot (repeatable), e.g. -e 1732:75 -e 1731:25; one spot pool each')
+@click.option('--count', '-n', type=int, default=5, show_default=True, help='Spots')
+@click.option('--active', type=int, default=None, help='Mother pool max_limit: spots up at once (default count-1)')
+@click.option('--spacing', type=float, default=15.0, show_default=True, help='Min yards between new spots')
+@click.option('--phase-mask', type=int, default=65535, show_default=True,
+              help='phaseMask (stock gathering nodes are 65535, ACI-557: a donor phase hides them in PhaseMgr zones)')
+@click.option('--respawn', type=int, default=900, show_default=True)
+@click.option('--guid-block', required=True, help='"A-B" booked gameobject guid block')
+@click.option('--pool-block', required=True, help='"A-B" booked pool_template block (mother pool = first free id)')
+@click.option('--label', required=True, help='Pool description prefix, e.g. "Gilneas - Slave Mine - Tin"')
+@click.option('--issue', '-i', default=None, help='Write zz_[ISSUE]_NAME.sql; else dry run')
+@click.option('--name', 'sql_name', default='nodes_added', show_default=True)
+@click.option('--zpak', default='core-azerothcore', show_default=True)
+def terrain_nodes_add(map_id, anchors, near, entries, count, active, spacing, phase_mask, respawn, guid_block,
+                      pool_block, label, issue, sql_name, zpak):
+    """Add pooled gathering nodes on a cave / WMO floor next to anchor creature spawns (ACF-170).
+
+    Spots come from the navmesh around the anchors' spawns (lib/node_add.py has the rules): on a
+    walkable poly within 2 yd of the anchor's floor, z = navmesh - 0.35, 2.5 yd from any
+    gameobject, 2 yd from any creature spawn, 10 yd from other herb / ore nodes, --spacing yd apart,
+    spread out farthest-first, and the `nodes` detector finds nothing there on any terrain view.
+    The navmesh is the only guard against WMO rock (the detector reads ADT doodads only): shoot
+    the picks with `nodes-shot -g` before calling it done.
+
+    \b
+    Pools follow the stock mine pattern (e.g. Ghostlands Tin/Silver 13500-13516 under 20016):
+      one spot pool per spot (max_limit 1) holding every --entry stacked on that spot with its
+      chance, and one mother pool (max_limit --active) over the spot pools (pool_pool).
+    SQL: one file, DELETE + INSERT of the rows we own (gameobject, pool_template, pool_gameobject,
+    pool_pool), rewritten whole on every run. Apply it with `zep world sql modify -f <file>`;
+    pools and spawns load at boot (restart).
+
+    \b
+    Example (ACI-557, Gilneas slave mine, Liberation Day):
+        zep world terrain nodes-add -m 0 -a 37694 -a 37701 -a 37802 -e 1732:75 -e 1731:25 -n 6 --active 4 \
+            --guid-block 7590200-7590299 --pool-block 242000-242099 --label "Gilneas - Slave Mine - Tin" \
+            -i ACI-557 --name slave_mine_tin --zpak zep-gilneas-start
+    """
+    from lib import node_add
+    from lib.node_relocate import Ground, ground_hits
+
+    ents = []
+    for e in entries:
+        k, _, c = e.partition(':')
+        ents.append((int(k), float(c or 0)))
+    where = f"map = {map_id} AND id IN ({','.join(map(str, anchors))})"
+    if near:
+        q = [float(v) for v in near.split()]
+        rad = q[2] if len(q) > 2 else 120.0
+        where += f" AND POW(position_x - ({q[0]}), 2) + POW(position_y - ({q[1]}), 2) <= {rad * rad}"
+    anc = [(float(x), float(y), float(z)) for x, y, z in _tsv(run_mysql_query(
+        f"SELECT position_x, position_y, position_z FROM creature WHERE {where}"), 'creature')]
+    if not anc:
+        raise click.ClickException('no anchor spawns')
+    xs, ys = [a[0] for a in anc], [a[1] for a in anc]
+    box = (min(xs) - 40, max(xs) + 40, min(ys) - 40, max(ys) + 40)
+    inbox = f"map = {map_id} AND position_x BETWEEN {box[0]} AND {box[1]} AND position_y BETWEEN {box[2]} AND {box[3]}"
+    rows, maps, det = _node_rows(map_id, None, None, 'both', None)
+    nodes = [(r['x'], r['y']) for r in rows if box[0] <= r['x'] <= box[1] and box[2] <= r['y'] <= box[3]]
+    gos = [(float(x), float(y)) for x, y in _tsv(run_mysql_query(
+        f"SELECT position_x, position_y FROM gameobject WHERE {inbox}"), 'gameobject')]
+    npcs = [(float(x), float(y)) for x, y in _tsv(run_mysql_query(
+        f"SELECT position_x, position_y FROM creature WHERE {inbox}"), 'creature')]
+    gr = Ground(det.f, maps, det.phases.fallback)
+    kind = 'ore'
+
+    def ok(x, y, z):
+        r = {'guid': 0, 'entry': ents[0][0], 'name': 'new', 'kind': kind, 'map': map_id, 'x': x, 'y': y, 'z': z,
+             'phaseMask': phase_mask}
+        vr = _node_views([r], det)
+        if any(det.check(v['tmap'], x, y, z, kind) for v in vr):
+            return False
+        return not ground_hits(vr, gr)
+
+    cands = node_add.candidates(anc, map_id)
+    click.echo(f"{len(anc)} anchor spawn(s), {len(cands)} floor candidate(s), {len(nodes)} node(s) nearby", err=True)
+    picks = node_add.pick(cands, count, spacing, nodes, gos, npcs, ok)
+    if not picks:
+        raise click.ClickException('no spot passes')
+    click.echo(f"\n{'#':>2} {'X':>9} {'Y':>9} {'Z':>8}  nearest node")
+    for i, (x, y, z) in enumerate(picks):
+        nd = min((math.hypot(x - a, y - b) for a, b in nodes), default=0)
+        click.echo(f"{i + 1:>2} {x:>9.2f} {y:>9.2f} {z:>8.2f}  {nd:.1f} yd")
+    if len(picks) < count:
+        click.echo(f"only {len(picks)} of {count} spots pass", err=True)
+    if not issue:
+        click.echo('Dry run - pass --issue I-xxx to write the SQL.')
+        return
+
+    from lib.task_ids import file_tag
+    path = _ZPAKS / zpak / 'sql' / f"zz_[{file_tag(issue)}]_{sql_name}.sql"
+    own_txt = path.read_text() if path.exists() else ''     # a rerun reuses the ids this file owns
+    def _ids(pat):
+        return sorted({int(v) for grp in re.findall(pat, own_txt) for v in grp.split(',')})
+    mine_g = _ids(r'DELETE FROM gameobject WHERE guid IN \(([\d, ]+)\)')
+    own_pools = _ids(r'DELETE FROM pool_template WHERE entry IN \(([\d, ]+)\)')
+    free_g = sorted(set(mine_g) | set(_free_go_guids(guid_block, ())))
+    plo, phi = (int(v) for v in pool_block.split('-'))
+    used_p = {int(r[0]) for r in _tsv(run_mysql_query(
+        f"SELECT entry FROM pool_template WHERE entry BETWEEN {plo} AND {phi}"), 'pool_template')} - set(own_pools)
+    free_p = [p for p in range(plo, phi + 1) if p not in used_p]
+    need_g = len(picks) * len(ents)
+    if len(free_g) < need_g or len(free_p) < len(picks) + 1:
+        raise click.ClickException('guid or pool block too small')
+    mother, spot_pools = free_p[0], free_p[1:len(picks) + 1]
+    gids = free_g[:need_g]
+    names = dict(_tsv(run_mysql_query(
+        f"SELECT entry, name FROM gameobject_template WHERE entry IN ({','.join(str(e) for e, _ in ents)})"), 'got'))
+    act = active if active is not None else max(1, len(picks) - 1)
+    out = [f"-- {issue}: {label}: {len(picks)} spots x {'/'.join(names[str(e)] for e, _ in ents)}, "
+           f"{act} up at once (zep world terrain nodes-add, ACF-170).",
+           "-- Spots on the navmesh around anchor spawns (lib/node_add.py); pools follow the stock mine pattern:",
+           "-- one spot pool (max 1) per spot holding the stacked entries, one mother pool over them.",
+           "-- Generated - rerun nodes-add, do not hand-edit. Rows we own: DELETE + INSERT.", ""]
+    allg = sorted(set(gids) | set(mine_g))
+    allp = sorted({mother, *spot_pools} | set(own_pools))
+    out += [f"DELETE FROM pool_gameobject WHERE guid IN ({', '.join(map(str, allg))});",
+            f"DELETE FROM gameobject WHERE guid IN ({', '.join(map(str, allg))});",
+            f"DELETE FROM pool_pool WHERE pool_id IN ({', '.join(map(str, allp))}) OR mother_pool IN ({', '.join(map(str, allp))});",
+            f"DELETE FROM pool_template WHERE entry IN ({', '.join(map(str, allp))});", "",
+            "INSERT INTO pool_template (entry, max_limit, description) VALUES",
+            f"  ({mother}, {act}, '{label} - Master Pool - {act}/{len(picks)}'),"]
+    out += [f"  ({sp}, 1, '{label} - Spot {i + 1}')" + (',' if i < len(picks) - 1 else ';')
+            for i, sp in enumerate(spot_pools)]
+    out += ["", "INSERT INTO pool_pool (pool_id, mother_pool, chance, description) VALUES"]
+    out += [f"  ({sp}, {mother}, 0, '{label} - Spot {i + 1}')" + (',' if i < len(picks) - 1 else ';')
+            for i, sp in enumerate(spot_pools)]
+    go_rows, pg_rows = [], []
+    k = 0
+    for i, (x, y, z) in enumerate(picks):
+        o = (2 * math.pi * i / len(picks) + 0.7) % (2 * math.pi)
+        for e, ch in ents:
+            g = gids[k]
+            k += 1
+            go_rows.append(f"  ({g}, {e}, {map_id}, 0, 0, 1, {phase_mask}, {x:.4f}, {y:.4f}, {z:.4f}, {o:.4f}, 0, 0, "
+                           f"{math.sin(o / 2):.6f}, {math.cos(o / 2):.6f}, {respawn}, 255, 1, '', 0, "
+                           f"'[{issue} nodes-add] {label} spot {i + 1}')")
+            pg_rows.append(f"  ({g}, {spot_pools[i]}, {ch:g}, '{label} - Spot {i + 1} - {names[str(e)]}')")
+    out += ["", f"INSERT INTO gameobject ({', '.join(_GO_COLS)}) VALUES", ',\n'.join(go_rows) + ';',
+            "", "INSERT INTO pool_gameobject (guid, pool_entry, chance, description) VALUES", ',\n'.join(pg_rows) + ';']
+    path.write_text('\n'.join(out) + '\n')
+    click.echo(f"wrote {path}: guids {gids[0]}-{gids[-1]}, pools {mother} (mother), {spot_pools[0]}-{spot_pools[-1]}")
+    click.echo(f'Apply: zep world sql modify -f "{path}" (pools and spawns load at boot)')
 
 
 @terrain.command('nodes-shot')
@@ -1646,7 +2119,13 @@ def terrain_nodes_fix(map_id, guids, entry, kind, near, issue, sql_name, json_ou
 @click.option('--dist', default=6.0, show_default=True, help='Camera stand-off from the node (yd)')
 @click.option('--slot', type=int, default=None, help='F-219 client slot (default: the one this session holds)')
 @click.option('--map-wait', default=90, show_default=True, help='Seconds to wait after a map change')
-def terrain_nodes_shot(outdir, guids, sql_file, dist, slot, map_wait):
+@click.option('--phase', '-p', type=int, default=None,
+              help='Shoot as a player with this phase mask (terrain-swap zones): .gm off + .modify phase, on the '
+                   'ground that mask is drawn on; rows that mask cannot see are skipped')
+@click.option('--was', is_flag=True,
+              help="BEFORE shot: with --sql, stand at each guid's 'was X Y Z' (the comment) and shoot the LIVE node "
+                   "there, no temp copy (the live spawn keeps its old spot until the restart)")
+def terrain_nodes_shot(outdir, guids, sql_file, dist, slot, map_wait, phase, was):
     """Screenshot herb / ore nodes in the F-219 client at their current DB position (I-485).
 
     The client must already be in world on a GM account (zep client drive). Per node: .gm fly on and
@@ -1659,6 +2138,15 @@ def terrain_nodes_shot(outdir, guids, sql_file, dist, slot, map_wait):
     Read the PNGs yourself. Battleground maps (e.g. AV 30) cannot be reached with .go.
 
     \b
+    Terrain-swap zones: a GM is in every phase and is drawn on BASE ground, so a plain run only
+    shows the base view. --phase MASK plays the shot as a player with that mask instead: .gm off,
+    .cheat god on, then per row .modify phase MASK (again after each .go: PhaseMgr recalculates on
+    area changes) and a wait for ZepTerrain to push the swap (2 s poll + re-stream). The temp copy
+    takes the character's phase. Files are named <guid>_<name>_p<MASK>.png. Rows the mask does not
+    see (phaseMask & MASK = 0) are skipped. Pick one REACHABLE mask per ground (Gilneas: 2 base, 4 655,
+    2048 656; the combined bit-2 masks 6/10/2050 need a skipped 14221, ACI-557), run once per mask.
+
+    \b
     Examples:
         zep world terrain nodes-shot ~/wowtest/evidence/I-485/after -g 213471 -g 216491
         zep world terrain nodes-shot ~/wowtest/evidence/I-485/after --sql "zpaks/core-azerothcore/sql/zz_[I-485]_nodes_out_of_doodads.sql"
@@ -1668,39 +2156,68 @@ def terrain_nodes_shot(outdir, guids, sql_file, dist, slot, map_wait):
     from lib.node_relocate import Ground, pick_view
 
     want = list(guids)
+    old = {}
     if sql_file:
-        want += sorted(_node_sql_blocks(Path(sql_file)))
+        blocks = _node_sql_blocks(Path(sql_file))
+        if not guids:                       # -g with --sql = only those guids (was-xyz from the file)
+            want += sorted(blocks)
+        for g, (cm, _st) in blocks.items():
+            mm = re.search(r'was (\S+) (\S+) (\S+?)[, ]', cm + ' ')
+            if mm:
+                old[g] = tuple(float(v) for v in mm.groups())
+    if was and not old:
+        raise click.UsageError('--was needs --sql with nodes-fix "was" comments')
     if not want:
         raise click.UsageError('give --guid or --sql')
     rows, maps, det = _node_rows(None, want, None, 'both', None)
-    gr = Ground(det.f, maps)
+    gr = Ground(det.f, maps, det.phases.fallback)
+    found = {r['guid'] for r in rows}
+    if phase is not None:
+        skipped = [r['guid'] for r in rows if not r['phaseMask'] & phase]
+        rows = [r for r in rows if r['phaseMask'] & phase]
+        if skipped:
+            click.echo(f"phase {phase} does not see {len(skipped)} row(s): {skipped}", err=True)
     cl._use_slot(slot if slot is not None else cl._default_slot(False))
     Path(outdir).mkdir(parents=True, exist_ok=True)
+    gm = (".gm off", ".cheat god on", "/cleartarget", f".modify phase {phase}") if phase is not None else (".gm on",)
     cl.chat("/run for _,f in pairs({ElvUIInstallFrame,TutorialFrame,AchievementFrame}) do if f and f:IsShown() then f:Hide() end end",
-            ".gm on",
+            *gm,
             "/run TutorialFrame_HideAllAlerts=TutorialFrame_HideAllAlerts or function() end; SetCVar('showTutorials',0); "
             "SetCVar('cameraDistanceMax',20); SetCVar('cameraDistanceMaxFactor',1)")
     cur = None
     for r in sorted(rows, key=lambda r: (r['map'], r['guid'])):
         m, x, y, z = r['map'], r['x'], r['y'], r['z']
+        if was:
+            if r['guid'] not in old:
+                continue
+            x, y, z = old[r['guid']]
         # fly mode holds the character at the node's own z: .gobject add temp spawns at the character,
         # and without it a buried node's copy lands on whatever floor the character falls to (Uldaman 204943)
         cl.chat(".gm fly on", f".go xyz {x:.3f} {y:.3f} {z:.3f} {m}")
         time.sleep(map_wait if m != cur else 15)
         cur = m
-        cl.chat(".revive", ".gm on", ".gm fly on", ".modify scale 0.1", "/run SetView(2) CameraZoomOut(12)")
+        cl.chat(".revive", *gm, ".gm fly on", ".modify scale 0.1", "/run SetView(2) CameraZoomOut(12)")
         cl.chat(f".go xyz {x:.3f} {y:.3f} {z:.3f} {m}")
         time.sleep(2)
-        cl.chat(f".gobject add temp {r['entry']}")
-        time.sleep(2)
-        vx, vy, o = pick_view(det, gr, m, x, y, z, dist)
+        tm = m
+        if phase is not None:
+            cl.chat("/cleartarget", f".modify phase {phase}")
+            time.sleep(6)       # ZepTerrain poll + swap re-stream
+            tm = det.phases.terrain_of(m, phase, x, y)
+        if not was:
+            cl.chat(f".gobject add temp {r['entry']}")
+            time.sleep(2)
+        vx, vy, o = pick_view(det, gr, tm, x, y, z, dist)
         cl.chat(f".go xyz {vx:.2f} {vy:.2f} {z + 1:.2f} {m} {o:.3f}")
+        if phase is not None:
+            cl.chat("/cleartarget", f".modify phase {phase}")
         time.sleep(5)
-        out = Path(outdir) / f"{r['guid']}_{re.sub(r'[^A-Za-z0-9]+', '_', r['name'])}.png"
+        sfx = (f"_p{phase}" if phase is not None else '') + ('_was' if was else '')
+        out = Path(outdir) / f"{r['guid']}_{re.sub(r'[^A-Za-z0-9]+', '_', r['name'])}{sfx}.png"
         cl._shot(str(out))
         click.echo(f"{r['guid']} {r['name']} map {m} -> {out}")
-    cl.chat(".gm fly off")
-    missing = set(want) - {r['guid'] for r in rows}
+    cl.chat(".gm fly off", *((".cheat god off",) if phase is not None else ()))
+    missing = set(want) - found                     # phase-skipped rows were reported above
     if missing:
         click.echo(f"not herb/ore node spawns, skipped: {sorted(missing)}", err=True)
 

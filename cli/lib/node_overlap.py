@@ -242,10 +242,27 @@ def read_mddf(data: bytes) -> List[dict]:
     return out
 
 
+def tile_files(files: ClientFiles, map_dirs: Dict[int, str], fallback: Dict[int, int],
+               m: int, tx: int, ty: int) -> Tuple[Optional[Path], Optional[Path]]:
+    """(root ADT, object ADT) the client draws for tile (tx, ty) of map m.
+
+    A terrain-swap map (fallback = {swap map id: base map id}, lib.node_phase) only ships the tiles
+    it changes; the client keeps the base map's tile everywhere else. Swap tiles are Cata SPLIT
+    files: heights / holes / water in the root, MDDF / MODF in `<tile>_obj0.adt`. A stock tile has
+    everything in the root, so the object file is the root itself."""
+    for mm in (m, fallback.get(m)):
+        d = map_dirs.get(mm) if mm is not None else None
+        p = files.find(f'WORLD/MAPS/{d}/{d}_{tx}_{ty}.ADT') if d else None
+        if p:
+            return p, files.find(f'WORLD/MAPS/{d}/{d}_{tx}_{ty}_OBJ0.ADT') or p
+    return None, None
+
+
 class Detector:
-    def __init__(self, files: ClientFiles, map_dirs: Dict[int, str]):
+    def __init__(self, files: ClientFiles, map_dirs: Dict[int, str], fallback: Optional[Dict[int, int]] = None):
         self.f = files
         self.map_dirs = map_dirs
+        self.fallback = fallback or {}      # swap map id -> base map id (tiles the swap does not ship)
         self.tiles: Dict[Tuple[int, int, int], List[dict]] = {}
         self.tile_src: Dict[Tuple[int, int, int], str] = {}
         self.models: Dict[str, Optional[ModelGeo]] = {}
@@ -253,8 +270,7 @@ class Detector:
     def tile(self, m: int, tx: int, ty: int) -> List[dict]:
         key = (m, tx, ty)
         if key not in self.tiles:
-            d = self.map_dirs.get(m)
-            p = self.f.find(f'WORLD/MAPS/{d}/{d}_{tx}_{ty}.ADT') if d else None
+            _, p = tile_files(self.f, self.map_dirs, self.fallback, m, tx, ty)
             self.tiles[key] = read_mddf(p.read_bytes()) if p else []
             self.tile_src[key] = str(p) if p else ''
             for dd in self.tiles[key]:
