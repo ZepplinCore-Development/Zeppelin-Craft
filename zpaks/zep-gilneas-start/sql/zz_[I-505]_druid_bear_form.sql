@@ -10,17 +10,19 @@
 --   91250 The Great Bear Spirit: speak with the Great Bear Spirit west of the village
 --         (stock 11956, one more spawn; gossip 3882 -> 3884 pays credit 11956)
 --   91251 Body and Heart: Cenarion Moondust (85483, spell 900949) at the Moonkin Stone
---         beside it summons Lunaclaw 12138 (kill = objective 1); it dies into the Lunaclaw
+--         in the Blackwald north of the village summons Lunaclaw 12138 (kill = objective 1); it dies into the Lunaclaw
 --         Spirit 12144 (stock death spell 18986), whose gossip pays credit 12144 (objective 2)
 --         -> Bear Form (19179). Counted objectives, not stock's quest event (action 15), so the
 --         log shows progress and the ACF-219 quest bot drives them like any credit
 --
 -- Same creatures and gossip as stock; only the summon point differs (spell 900949 =
--- clone of 18974 with SEND_EVENT 900949, dbc/[I-505]_spell.sql). Spirit, stone and summon
--- point sit in the clearing north-west of the village, 57+ yd from every phase-8 NPC: the
--- first spots were inside the refugee camp and the Duskhaven Survivors (37499) killed
--- Lunaclaw before the player could tag it, so no kill credit (ACI-505). Ground checked with
--- .gps from an ACF-219 bot (GroundZ = FloorZ = spawn z).
+-- clone of 18974 with SEND_EVENT 900949, dbc/[I-505]_spell.sql). Spots picked with
+-- `zep world terrain deadzones` (open walkable ground, off the roads, no spawn or patrol
+-- within ~22-32 yd): the spirit in the forest clearing west of the village (-2416, 1732), the
+-- stone and summon point in a Blackwald clearing north of it (-2240, 1672). Never inside the
+-- refugee camp: the Duskhaven Survivors (37499) there kill Lunaclaw before the player can tag
+-- it (no kill credit), and the road spot by the village read as a bear parked on the road
+-- (ACI-505).
 -- ============================================================================
 
 SET @CELESTINE := 38799;
@@ -32,18 +34,34 @@ SET @EVENT     := 900949;
 -- Great Bear Spirit (stock 11956), a second spawn at Stormglen; Moonkin Stone (stock 177525)
 DELETE FROM creature WHERE guid = 14090006;
 INSERT INTO creature (guid, id, map, spawnMask, phaseMask, position_x, position_y, position_z, orientation, spawntimesecs, wander_distance, MovementType) VALUES
-  (14090006, 11956, 0, 1, 8, -2440.0, 1615.0, 12.9, 4.0, 300, 0, 0);
+  (14090006, 11956, 0, 1, 8, -2416.0, 1732.0, 7.4, 4.4, 300, 0, 0);
+-- Quest-only spirit: everyone else saw a big bear standing outside Stormglen (ACI-505).
+-- This spawn wears stock 61297 NPC Cloak (invisibility type 10, amount 1000; per guid, so the
+-- Moonglade spawn 42356 stays visible). A druid with 91250 or 91251 in the log gets stock
+-- 61298 Uncloak (type 10, 1000) from spell_area in Gilneas 4714; turn-in or abandon drops it.
+-- Type 10 is unused in Gilneas (7, 8, 9 and 36 -> bit 4 are taken there). Not the type-5
+-- Tier 4 pair (56783 / 56774): both carry AreaGroup 483 (Zul'Drak), so spell_area never
+-- casts the detection outside Zul'Drak.
+-- creature_addon auras load at boot only; spell_area has `.reload spell_area`.
+DELETE FROM creature_addon WHERE guid = 14090006;
+INSERT INTO creature_addon (guid, path_id, mount, bytes1, bytes2, emote, visibilityDistanceType, auras) VALUES
+  (14090006, 0, 0, 0, 0, 0, 0, '61297');
+-- quest_start_status 10 = COMPLETE (1<<1) | INCOMPLETE (1<<3): the quest is in the log
+DELETE FROM spell_area WHERE spell IN (56774, 61298) AND area = 4714;
+INSERT INTO spell_area (spell, area, quest_start, quest_end, aura_spell, racemask, gender, autocast, quest_start_status, quest_end_status) VALUES
+  (61298, 4714, @Q_SPIRIT, 0, 0, 0, 2, 1, 10, 0),
+  (61298, 4714, @Q_BODY,   0, 0, 0, 2, 1, 10, 0);
 -- Hand GO block 7590000-7590099 (ACI-504..506), above the generator's 7500001+
 DELETE FROM gameobject WHERE guid = 7590000;
 INSERT INTO gameobject (guid, id, map, spawnMask, phaseMask, position_x, position_y, position_z, orientation, rotation0, rotation1, rotation2, rotation3, spawntimesecs, animprogress, state) VALUES
-  (7590000, 177525, 0, 1, 8, -2430.0, 1630.0, 12.0, 0.8, 0, 0, 0.3894183, 0.9210610, 300, 100, 1);
+  (7590000, 177525, 0, 1, 8, -2240.0, 1672.0, -36.4, 0.8, 0, 0, 0.3894183, 0.9210610, 300, 100, 1);
 -- rotation = yaw 0.8 to 7 places: 0.3894/0.9211 was 6e-5 off unit length, which AC rejects at
 -- boot (non-unit quaternion, tolerance 1e-5) and rebuilds from orientation (ACI-505).
 
 -- Moondust: summons Lunaclaw beside the stone (stock event 5991 summons it for 180 s)
 DELETE FROM event_scripts WHERE id = @EVENT;
 INSERT INTO event_scripts (id, delay, command, datalong, datalong2, dataint, x, y, z, o) VALUES
-  (@EVENT, 0, 10, 12138, 180000, 0, -2424.0, 1641.0, 11.5, 4.2);
+  (@EVENT, 0, 10, 12138, 180000, 0, -2246.0, 1676.0, -34.8, 5.7);
 
 DELETE FROM item_template WHERE entry = @DUST;
 INSERT INTO item_template SET
@@ -104,8 +122,8 @@ INSERT INTO quest_template SET
   RequiredNpcOrGoCount2 = 1,
   ObjectiveText2 = 'Speak with the Lunaclaw Spirit',
   LogTitle = 'Body and Heart',
-  LogDescription = 'Use the Cenarion Moondust at the Moonkin Stone west of Stormglen and defeat what answers. Then return to Celestine of the Harvest.',
-  QuestDescription = 'The spirit has seen your heart. Now it must test your body.$B$BTake this Cenarion Moondust to the Moonkin Stone beside the spirit. Scatter it there, and Lunaclaw will come. Defeat it, and ask its spirit for the strength of body and heart.$B$BDo not hold back, $N. Lunaclaw will not.',
+  LogDescription = 'Use the Cenarion Moondust at the Moonkin Stone in the Blackwald, north of Stormglen, and defeat what answers. Then return to Celestine of the Harvest.',
+  QuestDescription = 'The spirit has seen your heart. Now it must test your body.$B$BTake this Cenarion Moondust to the Moonkin Stone in the Blackwald, north of the village. Scatter it there, and Lunaclaw will come. Defeat it, and ask its spirit for the strength of body and heart.$B$BDo not hold back, $N. Lunaclaw will not.',
   QuestCompletionLog = 'Return to Celestine of the Harvest.';
 
 DELETE FROM quest_template_addon WHERE ID IN (@Q_SPIRIT, @Q_BODY);
@@ -158,9 +176,17 @@ INSERT INTO quest_poi (QuestID, id, ObjectiveIndex, MapID, WorldMapAreaId, Floor
   (@Q_BODY,   1, 0,  0, 539, 0, 0, 1, 0),
   (@Q_BODY,   2, 1,  0, 539, 0, 0, 1, 0);
 DELETE FROM quest_poi_points WHERE QuestID IN (@Q_SPIRIT, @Q_BODY);
+-- objectives = organic blobs from Scripts/F-094/quest_poi_hull.py --point X Y --pad 22
+-- (spirit -2416 1732; stone / summon point -2242 1673); turn-in = Celestine's spot
 INSERT INTO quest_poi_points (QuestID, Idx1, Idx2, X, Y, VerifiedBuild) VALUES
   (@Q_SPIRIT, 0, 0, -2468, 1552, 0),
-  (@Q_SPIRIT, 1, 0, -2440, 1615, 0),
+  (@Q_SPIRIT, 1, 0, -2394, 1732, 0), (@Q_SPIRIT, 1, 1, -2403, 1743, 0), (@Q_SPIRIT, 1, 2, -2412, 1754, 0),
+  (@Q_SPIRIT, 1, 3, -2429, 1755, 0), (@Q_SPIRIT, 1, 4, -2436, 1739, 0), (@Q_SPIRIT, 1, 5, -2434, 1725, 0),
+  (@Q_SPIRIT, 1, 6, -2426, 1714, 0), (@Q_SPIRIT, 1, 7, -2412, 1709, 0), (@Q_SPIRIT, 1, 8, -2396, 1716, 0),
   (@Q_BODY,   0, 0, -2468, 1552, 0),
-  (@Q_BODY,   1, 0, -2424, 1641, 0),
-  (@Q_BODY,   2, 0, -2424, 1641, 0);
+  (@Q_BODY,   1, 0, -2225, 1673, 0), (@Q_BODY,   1, 1, -2223, 1689, 0), (@Q_BODY,   1, 2, -2238, 1698, 0),
+  (@Q_BODY,   1, 3, -2253, 1691, 0), (@Q_BODY,   1, 4, -2261, 1680, 0), (@Q_BODY,   1, 5, -2261, 1666, 0),
+  (@Q_BODY,   1, 6, -2254, 1652, 0), (@Q_BODY,   1, 7, -2237, 1647, 0), (@Q_BODY,   1, 8, -2227, 1661, 0),
+  (@Q_BODY,   2, 0, -2225, 1673, 0), (@Q_BODY,   2, 1, -2223, 1689, 0), (@Q_BODY,   2, 2, -2238, 1698, 0),
+  (@Q_BODY,   2, 3, -2253, 1691, 0), (@Q_BODY,   2, 4, -2261, 1680, 0), (@Q_BODY,   2, 5, -2261, 1666, 0),
+  (@Q_BODY,   2, 6, -2254, 1652, 0), (@Q_BODY,   2, 7, -2237, 1647, 0), (@Q_BODY,   2, 8, -2227, 1661, 0);
