@@ -2266,3 +2266,54 @@ def model_anim_weights(paths, anim_id, weights):
             if anim_id is None or aid == anim_id:
                 click.echo(f"  seq {i:3d}  anim {aid:4d} var {var}  {dur:6d} ms  flags 0x{flags:x}  "
                            f"weight {freq:5d}  next {vnext} alias {alias}")
+
+
+@model.command('wheel-spin')
+@click.argument('m2_path', type=click.Path(exists=True, dir_okay=False))
+@click.option('--turns', 'turns_spec', default=None,
+              help='anim:turns per loop, comma separated, e.g. "5:4,4:1,13:-1" (Run 4 turns, Walk 1, WalkBackwards -1)')
+@click.option('--force', is_flag=True, help='Replace rotation keys the wheel bones already have')
+def model_wheel_spin(m2_path, turns_spec, force):
+    """ACI-548: key a wheel spin into an M2 whose wheels ride as a vehicle PASSENGER.
+
+    The 3.3.5a client turns wheel key bones (key-bone id 27..34) procedurally from
+    the unit's OWN forward movement (CGUnit_C::RotateWheels). A model carried in a
+    vehicle seat (Gilneas stagecoach carriage 38756 in harness 43353's seat 2) has
+    no movement of its own, so its wheels never turn. This writes +Y rotation keys
+    (whole turns per loop: seamless whatever the spoke count) onto every wheel key
+    bone in the listed sequences; the carriage plays them through the vehicle's
+    mirrored animation (VehicleSeat flags_b 0x10000).
+
+    Without --turns: report the wheel bones and their keys only.
+
+    \b
+    Pick turns from the ride speed: turns = speed(yd/s) * length(s) / (2 pi r),
+    r = the wheel bone pivot z (what the client uses), rounded to a whole number.
+    Traps: v264 only; a Flying spline freezes procedural wheels but not these keys;
+    edits source-assets in place and clears the parsed-assets copy.
+
+    \b
+    Example:
+        zep model wheel-spin zpaks/zep-gilneas-start/mpq/source-assets/CREATURE/GilneasStagecoach/GilneasStagecoach_Carriage.M2 --turns 5:4,4:1,13:-1
+    """
+    from lib.m2_wheels import add_spin, wheel_bones
+    p = Path(m2_path)
+    data = p.read_bytes()
+    for w in wheel_bones(data):
+        click.echo(f"bone {w['bone']} Wheel{w['key'] - 26} pivot {tuple(round(v, 2) for v in w['pivot'])} "
+                   f"rotation keys per sequence {w['rot_keys']}")
+    if not turns_spec:
+        return
+    turns = {}
+    for part in turns_spec.split(','):
+        aid, _, t = part.partition(':')
+        turns[int(aid)] = float(t)
+    try:
+        out, rep = add_spin(data, turns, force)
+    except ValueError as e:
+        raise click.ClickException(str(e))
+    p.write_bytes(out)
+    for line in rep:
+        click.echo('  ' + line)
+    click.echo(f'Wrote {p} ({len(data)} -> {len(out)} bytes)')
+    _invalidate_parsed(p)
