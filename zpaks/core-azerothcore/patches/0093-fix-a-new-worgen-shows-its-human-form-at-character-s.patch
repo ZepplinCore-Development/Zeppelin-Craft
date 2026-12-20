@@ -1,0 +1,126 @@
+From ebe0f26e1811aae1e47f9915a83d220895e00047 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Sun, 20 Dec 2026 19:29:23 +0800
+Subject: [PATCH] fix: a new worgen shows its human form at character select
+ (ACI-437)
+
+- Character creation writes character_customizations 116 = 1 (saved in the human form)
+  when the start zone has an autocast spell_area human-form aura (aura 302) that fits
+  the new character: Gilnean Human Form 900952 in Gilneas City until 14222, including
+  its spell conditions (does not know Two Forms 68996)
+- SaveToDB at creation wrote 116 = 0, so character select drew the worgen until the
+  first logout; the enum trailer and client side (ZEPD n = 28, WowClient64 v62) are unchanged
+- New Player::HasZepAlteredFormAreaSpell(zone, area); death knight worgen (Acherus) stay worgen
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJTszCPe7S31Jed8ChX
+---
+ src/server/game/Entities/Player/Player.h      |  4 +++
+ .../game/Entities/Player/PlayerMisc.cpp       | 36 +++++++++++++++++++
+ src/server/game/Handlers/CharacterHandler.cpp | 14 ++++++++
+ 3 files changed, 54 insertions(+)
+
+diff --git a/src/server/game/Entities/Player/Player.h b/src/server/game/Entities/Player/Player.h
+index d6a4bee98..83af93aa4 100644
+--- a/src/server/game/Entities/Player/Player.h
++++ b/src/server/game/Entities/Player/Player.h
+@@ -1634,6 +1634,10 @@ public:
+     static bool HasZepCharSection(uint8 race, uint8 gender, uint8 section, uint8 variation, uint8 color);
+     static void ValidateZepHumanLook(uint8 gender, uint8 (&look)[ZEP_LOOK_SIZE]);
+     void SetZepAlteredForm(bool on);
++    // CUSTOM (F-236, ACI-437): true when an autocast spell_area human-form aura (aura 302, e.g. Gilnean Human Form 900952)
++    // fits this player in the zone/area now (race, gender, quest states, aura, spell conditions). Used at character
++    // creation, before the first login casts it, so a new worgen is saved in the human form and character select draws it
++    [[nodiscard]] bool HasZepAlteredFormAreaSpell(uint32 zoneId, uint32 areaId) const;
+     [[nodiscard]] bool IsInZepAlteredForm() const { return _zepAltered; }
+     // index 0-4 of the native look (see above); the update fields outside the human form
+     [[nodiscard]] uint8 GetNativeLookByte(uint8 index) const;
+diff --git a/src/server/game/Entities/Player/PlayerMisc.cpp b/src/server/game/Entities/Player/PlayerMisc.cpp
+index 26bb18954..78ea42886 100644
+--- a/src/server/game/Entities/Player/PlayerMisc.cpp
++++ b/src/server/game/Entities/Player/PlayerMisc.cpp
+@@ -16,6 +16,7 @@
+  */
+ 
+ #include "AccountMgr.h"
++#include "ConditionMgr.h"
+ #include "DBCStores.h"
+ #include "GameTime.h"
+ #include "InstancePackets.h"
+@@ -23,6 +24,8 @@
+ #include "Player.h"
+ #include "RBAC.h"
+ #include "ScriptMgr.h"
++#include "SpellInfo.h"
++#include "SpellMgr.h"
+ #include "WorldSession.h"
+ 
+ /*********************************************************/
+@@ -222,6 +225,39 @@ void Player::WriteZepLook(uint8 const (&look)[ZEP_LOOK_SIZE], bool altered)
+     SetUInt32Value(OBJECT_FIELD_PADDING, pad);
+ }
+ 
++bool Player::HasZepAlteredFormAreaSpell(uint32 zoneId, uint32 areaId) const
++{
++    // CUSTOM (F-236, ACI-437): same checks as the spell_area autocast on zone / area entry
++    // (Player::UpdateZoneDependentAuras / UpdateAreaDependentAuras),
++    // plus the spell's conditions (source type 17), which the cast itself checks
++    uint32 const ids[2] = { zoneId, areaId != zoneId ? areaId : 0 };
++    for (uint32 id : ids)
++    {
++        if (!id)
++            continue;
++
++        SpellAreaForAreaMapBounds bounds = sSpellMgr->GetSpellAreaForAreaMapBounds(id);
++        for (SpellAreaForAreaMap::const_iterator itr = bounds.first; itr != bounds.second; ++itr)
++        {
++            SpellArea const* spellArea = itr->second;
++            if (!spellArea->autocast || !spellArea->IsFitToRequirements(this, zoneId, areaId))
++                continue;
++
++            SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(spellArea->spellId);
++            if (!spellInfo || !spellInfo->HasAura(SPELL_AURA_302))
++                continue;
++
++            ConditionList conditions = sConditionMgr->GetConditionsForNotGroupedEntry(CONDITION_SOURCE_TYPE_SPELL, spellArea->spellId);
++            if (!sConditionMgr->IsObjectMeetToConditions(const_cast<Player*>(this), conditions))
++                continue;
++
++            return true;
++        }
++    }
++
++    return false;
++}
++
+ void Player::SetZepAlteredForm(bool on)
+ {
+     if (on == _zepAltered)
+diff --git a/src/server/game/Handlers/CharacterHandler.cpp b/src/server/game/Handlers/CharacterHandler.cpp
+index 000d6f95e..9b80e74ef 100644
+--- a/src/server/game/Handlers/CharacterHandler.cpp
++++ b/src/server/game/Handlers/CharacterHandler.cpp
+@@ -706,6 +706,20 @@ void WorldSession::HandleCharCreateOpcode(WorldPacket& recvData)
+                 Player::ValidateZepHumanLook(createInfo->Gender, createInfo->ZepFormLook);
+                 Player::SaveZepFormLook(newChar->GetGUID().GetCounter(), createInfo->ZepFormLook, characterTransaction);
+             }
++
++            // CUSTOM (F-236, ACI-437): a worgen whose start zone casts a human-form aura at the first login (Gilnean Human
++            // Form 900952 in Gilneas City until 14222) is saved in the human form, so character select draws the human
++            // before that first login. SaveToDB above wrote customization 116 = 0; this row replaces it in the same transaction.
++            if (createInfo->Race == RACE_WORGEN)
++                if (PlayerInfo const* startInfo = sObjectMgr->GetPlayerInfo(createInfo->Race, createInfo->Class))
++                    if (newChar->HasZepAlteredFormAreaSpell(startInfo->areaId, startInfo->areaId))
++                    {
++                        CharacterDatabasePreparedStatement* formStmt = CharacterDatabase.GetPreparedStatement(CHAR_REP_CHARACTER_CUSTOMIZATION);
++                        formStmt->SetData(0, newChar->GetGUID().GetCounter());
++                        formStmt->SetData(1, Player::ZEP_FORM_STATE_CUSTOMIZATION);
++                        formStmt->SetData(2, uint8(1));
++                        characterTransaction->Append(formStmt);
++                    }
+             createInfo->CharCount++;
+ 
+             LoginDatabasePreparedStatement* stmt = LoginDatabase.GetPreparedStatement(LOGIN_REP_REALM_CHARACTERS);
+-- 
+2.34.1
+
