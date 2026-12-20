@@ -41,6 +41,16 @@ def _load_reservations():
     return rows
 
 
+def _sibling(modname):
+    """Load a sibling gen-domain module (domains are file-loaded, not a package)."""
+    import importlib.util
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), modname + ".py")
+    spec = importlib.util.spec_from_file_location("goblin_gen_" + modname, path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
 def _esc(v):
     if isinstance(v, float):
         return ("%.4f" % v).rstrip("0").rstrip(".") or "0"
@@ -115,6 +125,17 @@ def emit(ctx):
         spec.loader.exec_module(_sm)
         fx = set(int(e) for e in fx) | set(_sm.closure(ctx)["cre"])
         li += [int(e) for e in sorted(fx) if int(e) in tmpl and int(e) not in li]
+
+    # ACI-538: two kinds of creature never take donor loot.
+    #  - STOCK entries (I-383 rule, as in creatures/addon/equipment): they keep their stock
+    #    template world-wide. The donor's Deer 883 (lootid 883: a sniffed 2x Mageroyal row +
+    #    the topup's Grey 1-5) had turned all 237 stock deer into grey droppers.
+    #  - Critters (type 8): no loot at all. ACF-174 makes the hide-bearing ones skinnable
+    #    (skinloot 299, applied by zep-professions), which needs lootid 0 so the corpse is
+    #    skinnable at death. Real beasts (type 1: Fox, Brown Stag) keep loot + topup.
+    _cr = _sibling("creatures")
+    stock = _cr.stock_creature_entries(ctx)
+    li = [e for e in li if e not in stock and int(tmpl[e]['type'] or 0) != 8]
 
     # collect distinct lootids used by the zone's creatures
     lootids = {}

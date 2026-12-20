@@ -785,6 +785,48 @@ def emit(ctx):
                           for k, v in ctx.fixture("wander" + ctx.sfx).items() if not k.startswith("_")}
     except FileNotFoundError:
         wander_entries = {}
+
+    # ACI-538: ambient wildlife wanders. Both donors stand most Cata critters and beasts
+    # still (Gilneas Deer 883, Sheep 1933, the Crowley Orchard Foxes 36512 / 38881: MovementType 0,
+    # spawndist 0 in Neltharion and TDB 4.3.4), so whole herds froze. A static, unposed spawn of a
+    # beast (type 1) or critter (type 8) gets random movement at the stock 3.3.5a mode
+    # (WILDLIFE_WANDER yd: 14,676 stock beast and 3,331 critter spawns wander 5) unless it is
+    # deliberately still: scripted (donor AIName / ScriptName / any donor SAI row on the entry
+    # or the spawn), a clickable or vendor NPC (npcflag), a vehicle, a named companion or decor
+    # beast on the Friendly faction 35 (Baron, Gilnean Mastiffs, stable horses), an elite/boss
+    # (rank), or stunned / unselectable. A wander<sfx>.json entry wins over the rule (its
+    # wander_distance; 0 = keep the entry static).
+    WILDLIFE_WANDER = 5.0
+    _sai_owner = set()
+    if spawns:
+        for r in ctx.q("SELECT DISTINCT CAST(entryorguid AS SIGNED) e FROM smart_scripts "
+                       "WHERE source_type = 0"):
+            _sai_owner.add(int(r["e"]))
+
+    def _wildlife(s, tm):
+        e = int(s["id"])
+        t = tmpl.get(e)
+        if t is None or int(t["type"] or 0) not in (1, 8):
+            return False
+        if tm is not None and int(tm["bytes1"] or 0) & 0xFF:
+            return False                   # TDB-matched pose (the sleeping Gilneas City cats 6368)
+        if -int(s["guid"]) in _sai_owner:
+            return False
+        # A STOCK entry ships with its stock template only, so the donor's Cata AI on it (Sheep
+        # 1933 and Rat 4075 carry SmartAI in Neltharion) never runs here: judge only ported ones.
+        if e not in stock and (e in _sai_owner or (t["AIName"] or "").strip() not in ("", "0")
+                               or e in AI_NAME_PORTS or (t["ScriptName"] or "").strip()
+                               or e in SCRIPT_NAME_PORTS):
+            return False
+        if int(t["npcflag"] or 0) or int(t["VehicleId"] or 0) or int(t["rank"] or 0):
+            return False
+        if (int(t["faction_A"] or 0) or int(t["faction_H"] or 0)) == 35:
+            return False
+        if (int(t["unit_flags"] or 0) | int(s["unit_flags"] or 0)) & (0x40000 | 0x2000000):
+            return False                   # UNIT_FLAG_STUNNED / NOT_SELECTABLE: decor
+        return True
+
+    n_wild = 0
     n_moved = n_dropped = 0
     emitted = []            # final creature rows, for the buried-spawn WARN below
     # ACI-562: hide spawns in the terrain-swap phases whose ground drops away under them
@@ -839,7 +881,11 @@ def emit(ctx):
             elif i in wander_fill:
                 mt, wd = 1, wander_fill[i]
             if mt == 0 and wd == 0 and int(s["id"]) in wander_entries:
-                mt, wd = 1, wander_entries[int(s["id"])]
+                if wander_entries[int(s["id"])] > 0:
+                    mt, wd = 1, wander_entries[int(s["id"])]
+            elif mt == 0 and wd == 0 and _wildlife(s, tm):
+                mt, wd = 1, WILDLIFE_WANDER
+                n_wild += 1
         # per-spawn addon (sitting / emote-state / mount / aura NPCs + waypoint path link)
         na = nel_addons.get(int(s["guid"]))
         src = na if na is not None else tm
@@ -973,12 +1019,12 @@ def emit(ctx):
         unported.append((e, str(t["name"] or "").strip(), donor))
 
     out = ("creatures=%d spawns=%d dbc_disp=%d dbc_mdl=%d model_info=%d "
-           "model_variants=%d tdb_match=%d wander_fill=%d addons=%d wp_paths=%d "
+           "model_variants=%d tdb_match=%d wander_fill=%d wildlife_wander=%d addons=%d wp_paths=%d "
            "tex_shipped=%d tex_missing=%d scriptname_ports=%d" %
            (len(entries_sorted), len(spawns) + len(manual_spawn_rows), len(dbc_disp_needed),
             len(dbc_mdl_needed), len(model_info_needed),
             sum(len(p) - 1 for p in models_plan.values()), len(tdb_match),
-            len(wander_fill), n_addon, n_wp, tex_ship["shipped"], tex_ship["missing"],
+            len(wander_fill), n_wild, n_addon, n_wp, tex_ship["shipped"], tex_ship["missing"],
             sum(1 for e in entries_sorted if e in SCRIPT_NAME_PORTS)))
 
     out += " spawn_moves=%d spawn_drops=%d" % (n_moved, n_dropped)
