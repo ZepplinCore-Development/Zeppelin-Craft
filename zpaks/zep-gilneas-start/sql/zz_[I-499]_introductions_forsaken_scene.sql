@@ -18,3 +18,14 @@ INSERT INTO smart_scripts (`entryorguid`, `source_type`, `id`, `link`, `event_ty
   (75134, 0, 2, 0, 38, 0, 100, 0, 1, 1, 0, 0, 0, 0, 41, 0, 0, 0, 0, 0, 0, 11, 37806, 150, 0, 0, 0, 0, 0, 0, 'Wondi''s Bunny 24472 - On Data 1 1 - Despawn previous Captain Asther (ACI-499)'),
   (75134, 0, 3, 0, 38, 0, 100, 0, 1, 1, 0, 0, 0, 0, 41, 0, 0, 0, 0, 0, 0, 11, 37807, 150, 0, 0, 0, 0, 0, 0, 'Wondi''s Bunny 24472 - On Data 1 1 - Despawn previous Forsaken Catapult (ACI-499)'),
   (75134, 0, 4, 0, 38, 0, 100, 0, 1, 1, 0, 0, 0, 0, 41, 0, 0, 0, 0, 0, 0, 11, 37808, 150, 0, 0, 0, 0, 0, 0, 'Wondi''s Bunny 24472 - On Data 1 1 - Despawn previous Koroth (ACI-499)');
+
+-- ACI-583 (2026-12-20): Koroth 37808 fought Prince Liam instead of the Forsaken.
+-- Not a faction-port gap: 1693 (Koroth, "Monster Spar Buddy" 966), 1692 (Forsaken, "Monster
+-- Spar" 965) and 2165 (Liam, Gilneas 1134) match Cata FactionTemplate exactly. Liam's 2165
+-- carries faction_group 3 (PLAYER|ALLIANCE), and Koroth's enemy_group 1 (players) makes any
+-- player-group unit hostile, so aggressive Koroth (SAI row 5, react 2) aggroes Liam as his
+-- path 37808 passes within ~20 yd of the banner (WP 3), drops the path before WP 4 (the WP 4
+-- DATA_SET is what sends the Forsaken at him) and knocks the passive Liam west across the map.
+-- Liam never fights (react passive on respawn, no combat SAI): IMMUNE_TO_NPC (0x200) keeps
+-- Koroth and the Forsaken off him; players are unaffected. 32768 (0x8000) | 0x200 = 33280.
+UPDATE creature_template SET unit_flags = 33280 WHERE entry = 37065;
