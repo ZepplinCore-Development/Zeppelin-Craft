@@ -851,12 +851,46 @@ local function SetAchievementIcon (tex, ring, instance)
 		tex:Hide(); ring:Hide();
 	end
 end
+-- a zone's art = its whole world map shrunk to the art's width (1002 x 668 in 12 tiles of 256), the top and bottom
+-- edges cropped evenly to fit the art's shape; each tile is cut with its own texcoords, so no clipping frame is needed
+local THUMB_W, THUMB_H = 1002, 668;
+local function DrawThumb (tex, instance)
+	if ( not tex.thumb ) then
+		tex.thumb = {};
+		for i = 1, 12 do tex.thumb[i] = tex:GetParent():CreateTexture(nil, "BACKGROUND"); end
+	end
+	local w, h = tex:GetWidth(), tex:GetHeight();
+	if ( w == 0 or h == 0 ) then w, h = tex:GetParent():GetWidth(), tex:GetParent():GetHeight(); end
+	local s = math.max(w / THUMB_W, h / THUMB_H);
+	local x0, y0 = (THUMB_W - w / s) / 2, (THUMB_H - h / s) / 2;   -- the view's top-left in map pixels
+	local x1, y1 = x0 + w / s, y0 + h / s;
+	local path = "Interface\\WorldMap\\" .. instance.dmap .. "\\" .. instance.dmap;
+	for i, t in ipairs(tex.thumb) do
+		local row, col = math.floor((i - 1) / 4), (i - 1) % 4;
+		local tx0, ty0 = col * 256, row * 256;
+		local tx1, ty1 = tx0 + ((col == 3) and (THUMB_W - 768) or 256), ty0 + ((row == 2) and (THUMB_H - 512) or 256);
+		local cx0, cy0, cx1, cy1 = math.max(tx0, x0), math.max(ty0, y0), math.min(tx1, x1), math.min(ty1, y1);
+		if ( cx1 > cx0 and cy1 > cy0 ) then
+			t:SetTexture(path .. i);
+			t:SetTexCoord((cx0 - tx0) / 256, (cx1 - tx0) / 256, (cy0 - ty0) / 256, (cy1 - ty0) / 256);
+			t:SetWidth((cx1 - cx0) * s);
+			t:SetHeight((cy1 - cy0) * s);
+			t:ClearAllPoints();
+			t:SetPoint("TOPLEFT", tex, "TOPLEFT", (cx0 - x0) * s, -(cy0 - y0) * s);
+			t:Show();
+		else
+			t:Hide();
+		end
+	end
+end
 local function SetArt (tex, instance)
-	if ( instance.zone ) then         -- a zone: the middle of its world map
-		tex:SetTexture(instance.dmap and ("Interface\\WorldMap\\" .. instance.dmap .. "\\" .. instance.dmap .. "6")
-			or LFG_ART_FALLBACK);
+	if ( tex.thumb ) then for _, t in ipairs(tex.thumb) do t:Hide(); end end
+	if ( instance.zone and instance.dmap ) then
+		tex:Hide();                    -- same layer as the tiles: hidden, not drawn under them (anchors still hold)
+		DrawThumb(tex, instance);
 		return;
 	end
+	tex:Show();
 	if ( not (instance.tex ~= "" and tex:SetTexture(LFG_ART .. instance.tex)) ) then
 		tex:SetTexture(LFG_ART_FALLBACK);
 	end
@@ -882,7 +916,7 @@ Refresh = function (keepScroll)
 				b.index = index;
 				SetArt(b.art, instance);
 				SetAchievementIcon(b.ach, b.achRing, instance);
-				if ( instance.zone ) then b.art:SetTexCoord(0, 1, 0.26, 0.74); else b.art:SetTexCoord(0, 1, 0, 118 / 128); end
+				b.art:SetTexCoord(0, 1, 0, 118 / 128);
 				b.name:SetText(instance.name);
 				local d = instance.diffs[1];
 				b.levels:SetText(d and d[3] ~= "" and ((instance.zone and "Rares, level " or "Level ") .. d[3]) or "");
