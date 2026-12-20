@@ -710,3 +710,44 @@ def fill_sql(points, entry, guids, map_id, comment, spawntime=300, wander=8.0):
     return [f"({g}, {entry}, {map_id}, 0, 0, 1, 1, 0, {x:.3f}, {y:.3f}, {z:.3f}, {o:.3f}, {spawntime}, "
             f"{wander:g}, 0, 1, 0, {1 if wander else 0}, 0, 0, 0, '', 0, 0, '{cm} dead zone {rank}')"
             for (rank, x, y, z, o), g in zip(points, guids)]
+
+
+# --------------------------------------------------------------------------------------------------
+# density: how crowded a spot is against the zone's own baseline (ACI-591 / ACF-149C clearance check)
+# --------------------------------------------------------------------------------------------------
+def density(map_id, area_ids, box, guids, radii=(30.0, 50.0), exclude=()):
+    """Zone baseline and per-spawn crowding for new spawns.
+
+    Zone hostiles = spawns whose FactionTemplate is hostile to players (see _factions), non-critter, inside
+    the zone by the server .map area grid. Baseline = for every zone hostile, the other hostiles within each
+    radius (median / p75 / p90). Per guid in `guids`: nearest other spawn (any creature but critters) and the
+    hostiles within each radius. Spawns in `exclude` (the new block) never count as occupants or baseline."""
+    hm = MapHeightReader(DATA_MAPS)
+    ex = set(exclude) | set(guids)
+    allc = [c for c in load_creatures(map_id, box) if c['type'] != 8]
+    occ = [c for c in allc if c['guid'] not in ex]
+    zone_host = [c for c in occ if c['side'] == 'hostile' and hm.get_area(map_id, c['x'], c['y']) in area_ids]
+    out = {'baseline': {}, 'spots': [], 'n_hostile': len(zone_host)}
+    hp = np.array([(c['x'], c['y']) for c in zone_host]) if zone_host else np.zeros((0, 2))
+    ht = cKDTree(hp) if len(hp) else None
+    allt = cKDTree(np.array([(c['x'], c['y']) for c in occ]))
+    host_all = [c for c in occ if c['side'] == 'hostile']
+    hat = cKDTree(np.array([(c['x'], c['y']) for c in host_all])) if host_all else None
+    for r in radii:
+        if ht is None:
+            continue
+        n = np.array([len(v) - 1 for v in ht.query_ball_point(hp, r)])
+        out['baseline'][r] = tuple(float(np.percentile(n, p)) for p in (50, 75, 90))
+    new = {c['guid']: c for c in allc if c['guid'] in set(guids)}
+    for g in guids:
+        c = new.get(g)
+        if not c:
+            out['spots'].append({'guid': g, 'missing': True})
+            continue
+        d, i = allt.query((c['x'], c['y']))
+        spot = {'guid': g, 'x': c['x'], 'y': c['y'], 'nearest': float(d), 'nearest_name': occ[int(i)]['name'],
+                'hostile': {}, 'in_zone': hm.get_area(map_id, c['x'], c['y']) in area_ids}
+        for r in radii:
+            spot['hostile'][r] = len(hat.query_ball_point((c['x'], c['y']), r)) if hat is not None else 0
+        out['spots'].append(spot)
+    return out

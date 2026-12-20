@@ -1330,6 +1330,61 @@ def _node_scan(rows, det, maps, want=('BURIED', 'FLOAT', 'UNREACH', 'INSIDE', 'C
     return found
 
 
+
+@terrain.command('density')
+@click.argument('zone')
+@click.option('-g', '--guids', required=True, help='Spawns to rate: A-B range or comma list (guids in `creature`)')
+@click.option('-m', '--map', 'map_id', type=int, default=None, help="Map id (default: the zone's own)")
+@click.option('--exclude', default=None, help='A-B guid block left out of the baseline (default: --guids)')
+def terrain_density(zone, guids, map_id, exclude):
+    """Rate new spawns against the zone's crowding baseline (ACI-591, ACF-149C).
+
+    Baseline: for every hostile (to players), non-critter spawn in ZONE (by the .map area grid), the
+    other hostiles within 30 and 50 yd: median / p75 / p90. Per new spawn: the nearest other spawn and
+    its hostiles within 30 / 50 yd, flagged when the nearest spawn is under 20 yd or a count is above
+    the zone median. The rule (Creatures guidance): a new mob keeps 20+ yd to every spawn and adds no
+    crowd above the median, or each pull brings a camp member along.
+
+    Examples:
+        zep world terrain density "Loch Modan" -g 14150001-14150049
+        zep world terrain density "Western Plaguelands" -g 14149001,14149002
+    """
+    from lib.deadzones import density
+
+    def _ids(t):
+        if '-' in t:
+            a, b = (int(v) for v in t.split('-'))
+            return list(range(a, b + 1))
+        return [int(v) for v in t.split(',') if v.strip()]
+    want = _ids(guids)
+    have = {int(r[0]) for r in _tsv(run_mysql_query(
+        f"SELECT guid FROM creature WHERE guid IN ({','.join(map(str, want))})"), 'creature')}
+    want = [g for g in want if g in have]
+    if not want:
+        raise click.ClickException('none of --guids is in `creature`')
+    reader = MapHeightReader(MAPS_DIR)
+    zmap, ids, bbox = _resolve_zone(zone, reader)
+    if map_id is not None and map_id != zmap:
+        zmap = map_id
+        bbox = _compute_zone_bbox(reader, zmap, ids)
+    pad = 60
+    box = (bbox['min_x'] - pad, bbox['min_y'] - pad, bbox['max_x'] + pad, bbox['max_y'] + pad)
+    res = density(zmap, ids, box, want, exclude=_ids(exclude) if exclude else ())
+    click.echo(f"Zone hostiles: {res['n_hostile']}")
+    for r, (m, p75, p90) in res['baseline'].items():
+        click.echo(f"  within {r:g} yd: median {m:g} / p75 {p75:g} / p90 {p90:g}")
+    med = {r: v[0] for r, v in res['baseline'].items()}
+    click.echo(f"\n{'guid':<9} {'x':>9} {'y':>9} {'nearest':>8}  {'hostile 30':>10} {'hostile 50':>10}  nearest spawn")
+    bad = 0
+    res['spots'] = [s for s in res['spots'] if not s.get('missing') and s['in_zone']]
+    for s in res['spots']:
+        h30, h50 = s['hostile'][30.0], s['hostile'][50.0]
+        flag = s['nearest'] < 20 or h30 > med.get(30.0, 1e9) or h50 > med.get(50.0, 1e9)
+        bad += flag
+        click.echo(f"{s['guid']:<9} {s['x']:>9.1f} {s['y']:>9.1f} {s['nearest']:>8.1f}  {h30:>10} {h50:>10}  "
+                   f"{s['nearest_name']}{'  CROWDED' if flag else ''}")
+    click.echo(f"{len(res['spots']) - bad}/{len(res['spots'])} at or under the zone median, 20+ yd clear")
+
 @terrain.command('nodes')
 @click.option('--map', '-m', 'map_id', type=int, default=None, help='Only nodes on this map ID')
 @click.option('--guid', '-g', 'guids', type=int, multiple=True, help='Only this gameobject guid (repeatable)')
