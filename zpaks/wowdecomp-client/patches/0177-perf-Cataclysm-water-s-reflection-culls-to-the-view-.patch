@@ -1,0 +1,142 @@
+From ee21adbe498788c2023932113e8218140cc7f283 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Sun, 20 Dec 2026 20:48:00 +0800
+Subject: [PATCH] perf: Cataclysm water's reflection culls to the view and its
+ mirror image, not a fixed tall box (ACI-475)
+
+- CataMirrorWidenCulling's box reached 1000 yd under and 4000 yd over the view everywhere, so in a city
+  with canals (Gilneas City, user report 20 FPS) every roof and spire along the street passed culling.
+- Its floor and roof now follow the view and the view reflected in the water plane (z = 2h - z): the lowest
+  line along the ground direction over those 16 corners, the highest under the view and the plane, +-4 yd.
+  The footprint is unchanged. hdCataMirrorTight 0 = the old box (A/B only, same picture).
+- F-219 Gilneas City canal (-1623 1404 29), 4K MSAA 2x: CPU worldRender 16.0 -> 12.7 ms, m2Animate
+  3.9 -> 3.1 ms; 1080p MSAA 4x: 12.5-13.1 -> 10.5-10.9 ms. Reflection shots on/off differ no more than
+  two shots at the same setting (water animation).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJSEfLzN1Sjrza4Ysq6
+---
+ WoW/Source/WorldClient/HD/HdCataMirror.cpp | 68 +++++++++++++++++++---
+ 1 file changed, 61 insertions(+), 7 deletions(-)
+
+diff --git a/WoW/Source/WorldClient/HD/HdCataMirror.cpp b/WoW/Source/WorldClient/HD/HdCataMirror.cpp
+index fce7d282..5ad4a449 100644
+--- a/WoW/Source/WorldClient/HD/HdCataMirror.cpp
++++ b/WoW/Source/WorldClient/HD/HdCataMirror.cpp
+@@ -7,6 +7,8 @@
+ #include <climits>
+ #include <cmath>
+ #include <map>
++#include "Engine/Source/ConsoleBase/ConsoleVar.h"
++#include "Engine/Source/ConsoleBase/Types.h"
+ #include "Engine/Source/Gx/GxSeam.h"
+ #include "Engine/Source/Tempest/CFrustum.h"
+ #include "WoW/Source/LiquidSystem/Liquid.h"
+@@ -32,7 +34,41 @@ namespace {
+     // the main pass to be captured for the mirror (about 5 ms of the world frame on the user's machine).
+     // It must be corners, not planes: CFrustum::Transform (the map object groups' batches,
+     // CWorldScene::FrustumXform) and Translate rebuild the planes from the corners.
+-    bool WidenedBox(const C3Vector* corners, float forwardX, float forwardY, C3Vector* out) {
++    // Zeppelin ACI-475 (Gilneas City, user 2026-12-20): the box's floor and roof follow the view and its mirror image.
++    // What the mirror shows is what stands inside the view reflected in the water's plane (z = 2h - z), so the box
++    // needs, at each distance along the ground, only the height range of the view and of its reflection. A fixed
++    // 1000 yards under and 4000 over kept every roof and spire along a city street: in Gilneas City's canals the
++    // water raised the doodads tested from 3,825 to 6,713 and the CPU world time from 25 to 45 ms (test iGPU).
++    // The roof is the lowest straight line (along the ground direction f) over the 16 corners, the floor the highest
++    // one under the view's 8 corners and the water plane; both are a 2-variable linear programme solved on the
++    // lines through two of the points. hdCataMirrorTight 0 = the old fixed heights (A/B only, same picture).
++    CVar* s_tight = nullptr;
++    const float kTightMargin = 4.0f; // yards over the roof and under the floor
++    bool BoundLine(const float* f, const float* z, uint32_t n, bool upper, float f0, float f1, float& z0, float& z1) {
++        float best = upper ? FLT_MAX : -FLT_MAX;
++        bool found = false;
++        auto consider = [&](float a, float b) { // z = a + b f
++            for (uint32_t k = 0; k < n; k++) {
++                const float v = a + b * f[k];
++                if (upper ? v < z[k] - 0.01f : v > z[k] + 0.01f) return;
++            }
++            const float sum = 2.0f * a + b * (f0 + f1);
++            if (upper ? sum < best : sum > best) { best = sum; z0 = a + b * f0; z1 = a + b * f1; found = true; }
++        };
++        float extreme = z[0];
++        for (uint32_t k = 1; k < n; k++) extreme = upper ? std::max(extreme, z[k]) : std::min(extreme, z[k]);
++        consider(extreme, 0.0f);
++        for (uint32_t i = 0; i < n; i++) {
++            for (uint32_t j = i + 1; j < n; j++) {
++                if (std::fabs(f[i] - f[j]) < 1.0f) continue;
++                const float b = (z[j] - z[i]) / (f[j] - f[i]);
++                consider(z[i] - b * f[i], b);
++            }
++        }
++        return found && std::isfinite(z0 + z1);
++    }
++
++    bool WidenedBox(const C3Vector* corners, float forwardX, float forwardY, float planeZ, C3Vector* out) {
+         float length = std::sqrt(forwardX * forwardX + forwardY * forwardY);
+         if (!(length > 1e-3f)) { forwardX = 1.0f; forwardY = 0.0f; length = 1.0f; } // looking straight down
+         forwardX /= length; forwardY /= length;
+@@ -45,6 +81,7 @@ namespace {
+             zMin = std::min(zMin, corners[i].z); zMax = std::max(zMax, corners[i].z);
+         }
+         if (!std::isfinite(fMin + fMax + rMin + rMax + zMin + zMax)) return false;
++        float zLow[2] = {zMin - kBoxBelow, zMin - kBoxBelow}, zHigh[2] = {zMax + kBoxAbove, zMax + kBoxAbove};
+         zMin -= kBoxBelow; zMax += kBoxAbove;
+         // The footprint's two sides: a wedge from the eye (the middle of the near corners) between the extreme ground
+         // directions of the four far corners, with a margin. Every corner lies on a ray from the eye through a far
+@@ -78,6 +115,22 @@ namespace {
+             if (sideNear[0] > eyeR - margin) sideNear[0] = eyeR - margin;
+             if (sideNear[1] < eyeR + margin) sideNear[1] = eyeR + margin;
+         }
++        if (!s_tight) s_tight = CVar::Register("hdCataMirrorTight", "HD: 1 = the Cataclysm water's reflection culls to the view and its mirror image, 0 = a fixed box 1000 yards under and 4000 over the view (same picture, slower in cities)", 1, "1", nullptr, CATEGORY_GRAPHICS, false, nullptr, false);
++        if (s_tight && s_tight->m_intValue && std::isfinite(planeZ)) {
++            float pf[24], pz[24], qf[16], qz[16];
++            for (uint32_t i = 0; i < 8; i++) {
++                const float f = corners[i].x * forwardX + corners[i].y * forwardY;
++                pf[i] = f;      pz[i] = corners[i].z;                    // the view
++                pf[8 + i] = f;  pz[8 + i] = 2.0f * planeZ - corners[i].z; // its mirror image
++                qf[i] = f;      qz[i] = corners[i].z;
++                qf[8 + i] = f;  qz[8 + i] = std::min(corners[i].z, planeZ); // the water plane under the reflection
++            }
++            float u0, u1, d0, d1;
++            if (BoundLine(pf, pz, 16, true, fMin, fMax, u0, u1) && BoundLine(qf, qz, 16, false, fMin, fMax, d0, d1)) {
++                zHigh[0] = u0 + kTightMargin; zHigh[1] = u1 + kTightMargin;
++                zLow[0] = d0 - kTightMargin;  zLow[1] = d1 - kTightMargin;
++            }
++        }
+         for (uint32_t mirror = 0; mirror < 2; mirror++) {
+             const uint32_t l = mirror ? 1u : 0u, r = mirror ? 0u : 1u;
+             auto at = [&](float f, float r, float z) {
+@@ -86,15 +139,16 @@ namespace {
+             for (uint32_t q = 0; q < 2; q++) {
+                 float f = q ? fMax : fMin;
+                 float left = q ? sideFar[l] : sideNear[l], right = q ? sideFar[r] : sideNear[r];
+-                out[4 * q + 0] = at(f, left, zMin);
+-                out[4 * q + 1] = at(f, left, zMax);
+-                out[4 * q + 2] = at(f, right, zMax);
+-                out[4 * q + 3] = at(f, right, zMin);
++                out[4 * q + 0] = at(f, left, zLow[q]);
++                out[4 * q + 1] = at(f, left, zHigh[q]);
++                out[4 * q + 2] = at(f, right, zHigh[q]);
++                out[4 * q + 3] = at(f, right, zLow[q]);
+             }
+             // The planes must face inwards (Cull: n.p + d >= 0); one winding is right, the mirrored one is not.
+             CFrustum test;
+             test.CalcPlanesFromCorners(out);
+-            C3Vector center = at((fMin + fMax) * 0.5f, (rMin + rMax) * 0.5f, (zMin + zMax) * 0.5f);
++            C3Vector center = at((fMin + fMax) * 0.5f, (sideNear[0] + sideNear[1] + sideFar[0] + sideFar[1]) * 0.25f,
++                                 (zLow[0] + zLow[1] + zHigh[0] + zHigh[1]) * 0.25f);
+             bool inside = true;
+             for (uint32_t i = 0; i < 6; i++) {
+                 const C4Plane& plane = test.planes[i];
+@@ -213,7 +267,7 @@ void HD::CataMirrorWidenCulling() {
+     const GxCataPlane& plane = g_gxCataPlane;
+     if (!plane.m_wanted || !plane.m_valid || CWorldScene::s_viewerMapObjDef) return;
+     C3Vector box[8];
+-    if (!WidenedBox(CWorldScene::s_frustumCorners, CWorldScene::camVec.x, CWorldScene::camVec.y, box)) return;
++    if (!WidenedBox(CWorldScene::s_frustumCorners, CWorldScene::camVec.x, CWorldScene::camVec.y, plane.m_height, box)) return;
+     CWorldScene::frustumStack[CWorldScene::frustumIndex].CalcPlanesFromCorners(box);
+ }
+ 
+-- 
+2.34.1
+
