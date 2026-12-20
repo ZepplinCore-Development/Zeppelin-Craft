@@ -142,8 +142,8 @@ local function IconButton (name, icon, tip, text)
 end
 
 frame.sort = IconButton("ZepInventoryFrameSort", "Interface\\Icons\\INV_Misc_EngGizmos_swissArmy", "Sort bags",
-	"Stacks partial stacks together and orders your bags by quality, then type, from the back: "
-	.. "empty slots end up at the front. Profession bags are left as they are.");
+	"Stacks partial stacks together and orders your bags: profession tools first, then by quality "
+	.. "(best first) and type, quest items last. Profession bags are left as they are.");
 frame.sort:SetPoint("RIGHT", frame.search, "LEFT", -4, 0);
 frame.sort:SetScript("OnClick", function ()
 	if ( InCombatLockdown() ) then

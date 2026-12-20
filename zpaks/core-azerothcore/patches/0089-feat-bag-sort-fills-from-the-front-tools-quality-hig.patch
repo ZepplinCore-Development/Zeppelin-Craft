@@ -1,0 +1,74 @@
+From bd57972e52be7fbccbfef30248ddfed891aa0c57 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Sun, 20 Dec 2026 05:35:23 +0000
+Subject: [PATCH] feat: bag sort fills from the front: tools, quality high to
+ low, quest items last (ACF-249)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJVJfHrSXsZ8woiSo5e
+---
+ src/server/game/Spells/ZepItemVault.cpp | 25 ++++++++++++++++++++-----
+ 1 file changed, 20 insertions(+), 5 deletions(-)
+
+diff --git a/src/server/game/Spells/ZepItemVault.cpp b/src/server/game/Spells/ZepItemVault.cpp
+index 24c70a0c8..1a611f820 100644
+--- a/src/server/game/Spells/ZepItemVault.cpp
++++ b/src/server/game/Spells/ZepItemVault.cpp
+@@ -346,8 +346,9 @@ void ZepItemVault::Withdraw(Player* player, uint32 itemId)
+ namespace
+ {
+     // Item class order of a sorted bag: gear first, then consumables, ammo, trade goods, ... quest items last.
+-    // Bag sort = ElvUI's default sort (Modules/Bags/Sort.lua DefaultSort, with sortInverted on, its default), so
+-    // the built-in inventory sorts the way players knew it. Categories use the auction house order
++    // Bag sort order = ElvUI's default sort (Modules/Bags/Sort.lua DefaultSort), filled from the first slot (not
++    // ElvUI's sortInverted), with profession tools first and quest items last: tools, epic, rare, uncommon, common,
++    // poor, quest items, then the empty slots (user's choice, 2026-12-19). Categories use the auction house order
+     // (GetAuctionItemClasses / GetAuctionItemSubClasses): classes in s_auctionClasses order, subclasses in
+     // ItemSubClass.dbc order without the hidden ones (display_flags 0x2); anything else ranks 99.
+     uint32 AuctionClassRank(uint32 itemClass)
+@@ -402,6 +403,16 @@ namespace
+ 
+     // ElvUI DefaultSort. (Its equip-slot step compares a class index with the ARMOR / ENCHSLOT_WEAPON strings,
+     // so it never runs; it is left out here too.)
++    // Profession tools (Zeppelin: class 5 reagent, subclass 1) lead the bag; quest items close it.
++    uint32 SortGroup(ItemTemplate const* t)
++    {
++        if (t->Class == ITEM_CLASS_REAGENT && t->SubClass == 1)
++            return 0;
++        if (t->Class == ITEM_CLASS_QUEST)
++            return 2;
++        return 1;
++    }
++
+     bool SortsBefore(Item const* a, Item const* b)
+     {
+         ItemTemplate const* x = a->GetTemplate();
+@@ -410,6 +421,10 @@ namespace
+         if (x->ItemId == y->ItemId)
+             return a->GetCount() < b->GetCount();
+ 
++        uint32 xGroup = SortGroup(x), yGroup = SortGroup(y);
++        if (xGroup != yGroup)
++            return xGroup < yGroup;
++
+         if (x->Quality != y->Quality)
+             return x->Quality > y->Quality;
+ 
+@@ -479,11 +494,11 @@ void ZepItemVault::SortBags(Player* player)
+     for (Item const* item : items)
+         order.push_back(item->GetGUID());
+ 
+-    // 3. Inverted, as ElvUI's sortInverted: the first item goes in the last slot and the rest fill backwards, so the
+-    //    empty slots end up at the front of the backpack. Selection sort: one swap puts each item in its slot.
++    // 3. Fill from the first slot: best quality first, empty slots at the end. Selection sort: one swap puts each
++    //    item in its slot.
+     for (size_t k = 0; k < order.size(); ++k)
+     {
+-        uint16 target = slots[slots.size() - 1 - k];
++        uint16 target = slots[k];
+         Item* item = player->GetItemByGuid(order[k]);
+         if (item && item->GetPos() != target)
+             player->SwapItem(item->GetPos(), target);
+-- 
+2.34.1
+
