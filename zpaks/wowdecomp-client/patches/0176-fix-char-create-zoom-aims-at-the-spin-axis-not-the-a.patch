@@ -1,0 +1,82 @@
+From a708df810929fb292447f80afac81c5292490c3f Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Sun, 20 Dec 2026 06:55:24 +0000
+Subject: [PATCH] fix: char-create zoom aims at the spin axis, not the animated
+ eyes - no camera swing or bob while spinning (ACI-460)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJQsRNxY1asL7LqzUBF
+---
+ WoW/Source/Glue/CharacterCreation_Scripts.cpp | 36 +++++++++++++++----
+ 1 file changed, 30 insertions(+), 6 deletions(-)
+
+diff --git a/WoW/Source/Glue/CharacterCreation_Scripts.cpp b/WoW/Source/Glue/CharacterCreation_Scripts.cpp
+index 111dc3bd..848e032a 100644
+--- a/WoW/Source/Glue/CharacterCreation_Scripts.cpp
++++ b/WoW/Source/Glue/CharacterCreation_Scripts.cpp
+@@ -17,6 +17,8 @@
+ #include "WoW/Common/ComponentCore/ComponentUtils.h"
+ #include "WoW/Common/ComponentCore/ZepCustomizations.h"    // Not in the original (F-230)
+ #include "Engine/Source/Tempest/CRandom.h"                  // Not in the original (F-230)
++#include "Engine/Source/Os/TimeManager.h"                   // Not in the original (ACI-460)
++#include <cmath>
+ #include "WoW/Source/DB/DBClient/DBClient.h"
+ #include "WoW/Source/DB/Rec/ChrClassesRec.h"
+ #include "WoW/Source/DB/Rec/ChrRacesRec.h"
+@@ -1159,8 +1161,11 @@ static bool CharacterCreateEyesBind(CM2Model* model, C3Vector& eyes) {
+     return true;
+ }
+ 
+-// The zoom focus: the eyes, carried by the bone of the head attachment (11) so they follow the idle
+-// animation; the head attachment itself (which sits above the head) when the model has no eye glow.
++// The zoom focus: the model's spin axis at the height of its eyes (the head attachment (11), which sits above the
++// head, when the model has no eye glow). ACI-460: it used to be the animated eyes themselves; they sit forward of the
++// axis (far forward on a hunched worgen), so dragging the model round swung the zoomed camera after them, and the idle
++// animation bobbed it every frame. On the axis the camera holds still while the model turns, as on retail.
++// m_matrixF4 * viewInv is the engine's own model-to-world path (CameraSetCoord).
+ static bool CharacterCreateHead(C3Vector& point) {
+     CM2Model* model = CCharacterCreation::m_character ? CCharacterCreation::m_character->m_data.m_model : nullptr;
+ 
+@@ -1168,16 +1173,35 @@ static bool CharacterCreateHead(C3Vector& point) {
+         return false;
+     }
+ 
+-    point = model->GetAttachmentPosition(11);   // also animates the bones
++    M2Data* data = model->m_shared->m_data;
++    uint16_t bone = data->m_attachments[data->m_attachmentIndicesById[11]].m_bone;
++    C3Vector head = model->GetAttachmentPosition(11);   // also animates the bones (m_matrixF4 current)
+ 
+     C3Vector eyes;
+ 
+     if (CharacterCreateEyesBind(model, eyes)) {
+-        M2Data* data = model->m_shared->m_data;
+-        uint16_t bone = data->m_attachments[data->m_attachmentIndicesById[11]].m_bone;
+-        point = eyes * model->m_boneMatrices[bone] * model->m_scene->m_viewInv;
++        head = eyes * model->m_boneMatrices[bone] * model->m_scene->m_viewInv;
++    }
++
++    // The height follows the head as it stands (a hunched worgen holds it well below its bind pose), eased over
++    // ~0.4 s so the breathing of the idle animation does not bob the camera; a new model or a long gap snaps.
++    static const void* s_model = nullptr;
++    static uint32_t s_lastMs = 0;
++    static float s_height = 0.0f;
++    const uint32_t now = OsGetAsyncTimeMs();
++    const uint32_t dt = now - s_lastMs;
++
++    if (s_model != model || dt > 500) {
++        s_height = head.z;
++    } else {
++        s_height += (head.z - s_height) * (1.0f - expf(-static_cast<float>(dt) / 400.0f));
+     }
+ 
++    s_model = model;
++    s_lastMs = now;
++
++    point = C3Vector(0.0f, 0.0f, 0.0f) * model->m_matrixF4 * model->m_scene->m_viewInv;   // the spin axis
++    point.z = s_height;
+     return true;
+ }
+ 
+-- 
+2.34.1
+
