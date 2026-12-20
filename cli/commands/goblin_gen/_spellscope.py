@@ -440,6 +440,23 @@ def _spell_refs(ctx, scope=None):
                 note(_num(r["spell%d" % n]),
                      "vehicle bar on %d" % _num(r["entry"]))
 
+    # 2c. controllable-guardian pet bars (ACI-533) — a creature a Cata spell summons with
+    #     SummonProperties type 1 (PET) gets a pet bar in AC (Guardian -> UNIT_MASK_
+    #     CONTROLLABLE_GUARDIAN, Unit::SetMinion -> CharmSpellInitialize) built from its
+    #     creature_template_spell. Nothing walked those spells, so 14204's Gilnean Mastiff
+    #     lost 67805 Attack Lurker and the donor's way to send it at the stealthed lurkers.
+    if cre:
+        pets = pet_bar_entries(ctx) & set(int(e) for e in cre)
+        if pets:
+            cols = ", ".join("spell%d" % n for n in range(1, 9))
+            for r in ctx.q("SELECT entry, VehicleId, " + cols +
+                           " FROM creature_template WHERE entry IN (%s)"
+                           % ",".join(str(e) for e in sorted(pets))):
+                if _num(r["VehicleId"]):
+                    continue   # already walked as a vehicle bar (2b)
+                for n in range(1, 9):
+                    note(_num(r["spell%d" % n]), "pet bar on %d" % _num(r["entry"]))
+
     # 3. quest RequiredSpellCast objectives (I-247) — the cast that grants credit
     qids = sorted({q for zc in ctx.profile.zones
                    for q in ctx.fixture("item_scope" + zc.sfx).get("quests", [])})
@@ -502,6 +519,33 @@ def _spell_refs(ctx, scope=None):
     for sid in _sibling("phase").spell_area_spells(ctx):
         note(int(sid), "spell_area")
     return refs
+
+
+SUMMON_TYPE_PET = 1        # SummonProperties.Type (AC SUMMON_TYPE_PET): pet bar summon
+
+
+def pet_bar_entries(ctx):
+    """Creature entries some 4.3.4 spell summons as a controllable guardian (SUMMON effect
+    28 whose SummonProperties Type is 1 = PET), i.e. the creatures AC gives a pet bar."""
+    cached = getattr(ctx.col, "_spellscope_pet_bars", None)
+    if cached is not None:
+        return cached
+    import struct
+    d = open(ctx.whitemane_dbc("SummonProperties.dbc"), "rb").read()
+    rc, fc, rs, _ss = struct.unpack("<4I", d[4:20])
+    pet_props = set()
+    for i in range(rc):
+        row = struct.unpack_from("<%di" % fc, d, 20 + i * rs)
+        if row[3] == SUMMON_TYPE_PET:        # id, control, faction, type, slot, flags
+            pet_props.add(row[0])
+    _have, eff = whitemane_spells(ctx)
+    out = set()
+    for effects in eff.values():
+        for e in effects.values():
+            if e[E_EFFECT] == 28 and e[E_MISC + 1] in pet_props and e[E_MISC] > 0:
+                out.add(e[E_MISC])
+    ctx.col._spellscope_pet_bars = out
+    return out
 
 
 def whitemane_spells(ctx):

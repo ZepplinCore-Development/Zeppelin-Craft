@@ -107,7 +107,10 @@ def emit(ctx):
         vid = int(row.get("VehicleId") or 0)
         if vid:
             veh_by_entry[e] = vid
-    if not veh_by_entry:
+    # ACI-533: controllable-guardian summons (SummonProperties type PET) get a pet bar from
+    # creature_template_spell exactly like a vehicle's bar (14204 Gilnean Mastiff 67805).
+    pet_entries = sorted(set(entries) & _sibling("_spellscope").pet_bar_entries(ctx))
+    if not veh_by_entry and not pet_entries:
         return "no vehicles in this pass"
 
     stock_veh = {int(r["id"]) for r in ctx.stock_dbc_query("SELECT id FROM vehicle")}
@@ -151,7 +154,7 @@ def emit(ctx):
     present = {int(r["id"]) for r in ctx.stock_dbc_query("SELECT id FROM spell")}
     present |= _sibling("_spellscope").ported(ctx)
 
-    bar_entries = sorted(veh_by_entry)
+    bar_entries = sorted(set(veh_by_entry) | set(pet_entries))
     ph = ",".join(["%s"] * len(bar_entries))
     src = {int(r["entry"]): r for r in ctx.q(
         "SELECT * FROM creature_template WHERE entry IN (%s)" % ph, bar_entries)}
@@ -176,5 +179,5 @@ def emit(ctx):
                 "CreatureID": e, "Index": i, "Spell": spell, "VerifiedBuild": 0,
             }, sort_key=(e, i))
 
-    return ("vehicles=%d seats=%d bars=%d skipped_spells=%d (creatures w/ vehicle: %d)" %
-            (n_veh, n_seat, len(rows), skipped, len(veh_by_entry)))
+    return ("vehicles=%d seats=%d bars=%d skipped_spells=%d (creatures w/ vehicle: %d, pet bars: %d)" %
+            (n_veh, n_seat, len(rows), skipped, len(veh_by_entry), len(pet_entries)))

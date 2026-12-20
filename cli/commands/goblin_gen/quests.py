@@ -138,7 +138,7 @@ def emit(ctx):
 
     # I-383: three quest fields AC validates at load and drops with an Errors.log line.
     #   QuestSortID 4707 is the Cata map-1 copy of the Lost Isles zone (map-648 4720 here);
-    #   RewardDisplaySpell is a client "Quest Complete" visual the port does not carry;
+    #   RewardDisplaySpell / RewardSpell naming a spell 3.3.5a lacks (see _reward_spells);
     #   RewardNextQuest 25267 "Message for Garrosh" is an Orgrimmar quest, out of scope.
     ZONE_SORT_REMAP = ctx.profile.quest_sort_remap   # goblin {4707: 4720}
     present_spells = ctx.dbc_spell_ids()
@@ -166,6 +166,69 @@ def emit(ctx):
             cwd=os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))))
         stock_next |= {int(x) for x in r.stdout.split() if x.strip().isdigit()}
 
+    # ---- reward spells (ACI-533, 14204 From the Shadows) ----
+    # The 3.3.5a reward panel ("You will learn:" / "The following spell will be cast on you:")
+    # draws ONLY RewardDisplaySpell: the client's GetRewardSpell / GetQuestLogRewardSpell read
+    # the display field and use the cast field solely to pick "learn" (cast has effect 36/57)
+    # over "cast on you" (wowdecomp QuestFrame_Scripts.cpp Script_GetRewardSpell 0x58D670).
+    # AC casts RewardSpell, else RewardDisplaySpell (PlayerQuest.cpp RewardQuest), with the
+    # same caster rule for both, so a spell in RewardSpell alone is cast and never shown.
+    # The donor columns mean the same pair (TC 4.3.4 RewardSpell = display, RewardSpellCast
+    # = cast) but this domain used to emit them crossed, which put every donor cast-only
+    # utility on the panel (43511 Force Dismiss Plaguehound, 82892 Update Bind to Greymane
+    # Manor) and cast the display spell instead of the learn spell (25902/25903 summoned the
+    # totem instead of teaching it).
+    # Guard: a displayed spell that is a utility (cogwheel / no icon, hidden or passive with
+    # no description, or a Dismiss / Credit / Quest / Phase / Teleport / Bind / Remove /
+    # Despawn name) is moved to the cast slot when that is free, else dropped from display.
+    # AC also zeroes (with an Errors.log line) either id when the spell is absent: absent ids
+    # are dropped here.
+    import re as _re
+    UTILITY_NAME = _re.compile(r"\b(dismiss|credit|quest|phase|teleport|bind|remove|despawn|"
+                               r"unsummon|cleanup|dummy|trigger|bunny)\b", _re.I)
+    spell_meta = {}
+    for r in ctx.dbc_query("SELECT id, spell_name_enus AS n, spell_icon_id AS icon, attributes AS a,"
+                           " spell_desc_enus AS d FROM spell"):
+        spell_meta[int(r["id"])] = r
+
+    def _utility(sp):
+        m = spell_meta.get(sp)
+        if not m:
+            return None
+        why = []
+        if int(m["icon"] or 0) <= 1:
+            why.append("cogwheel icon")
+        a = int(m["a"] or 0)
+        if a & 0x80 and not (m["d"] or "").strip():
+            why.append("HIDDEN_CLIENTSIDE")
+        if a & 0x40 and not (m["d"] or "").strip():
+            why.append("passive, no description")
+        if UTILITY_NAME.search(m["n"] or ""):
+            why.append("utility name")
+        return ", ".join(why) or None
+
+    REWARD_LOG = []
+
+    def _reward_spells(qid, disp, cast):
+        disp = disp if disp > 0 and disp in present_spells else 0
+        cast = cast if cast > 0 and cast in present_spells else 0
+        if disp:
+            why = _utility(disp)
+            if why:
+                nm = (spell_meta[disp]["n"] or "").strip()
+                if not cast:
+                    REWARD_LOG.append("quest %d: display %d %s (%s) -> hidden cast"
+                                      % (qid, disp, nm, why))
+                    disp, cast = 0, disp
+                else:
+                    REWARD_LOG.append("quest %d: display %d %s (%s) dropped, cast %d kept"
+                                      % (qid, disp, nm, why, cast))
+                    disp = 0
+        if cast and not disp:
+            REWARD_LOG.append("quest %d: hidden reward cast %d %s"
+                              % (qid, cast, (spell_meta[cast]["n"] or "").strip()))
+        return {"RewardDisplaySpell": disp, "RewardSpell": cast}
+
     # ---- quest_template ----
     for qid in qids:
         s = qt[qid]
@@ -180,9 +243,9 @@ def emit(ctx):
                 gi(s, "NextQuestIdChain")),
             "RewardXPDifficulty": gi(s, "RewardXPId"), "RewardMoney": gi(s, "RewardOrRequiredMoney"),
             "RewardMoneyDifficulty": gi(s, "RewardMoneyMaxLevel"),
-            "RewardDisplaySpell": (lambda sp: sp if sp in present_spells else 0)(
-                gi(s, "RewardSpellCast")),
-            "RewardSpell": gi(s, "RewardSpell"),
+            # Donor (TC 4.3.4) RewardSpell = DISPLAYED spell, RewardSpellCast = the spell CAST
+            # on the player; AC names them RewardDisplaySpell / RewardSpell. See _reward_spells.
+            **_reward_spells(qid, gi(s, "RewardSpell"), gi(s, "RewardSpellCast")),
             "RewardHonor": gi(s, "RewardHonor"), "RewardKillHonor": 0,
             "StartItem": rm(s["SourceItemId"]), "Flags": gi(s, "Flags"),
             "RequiredPlayerKills": gi(s, "RequiredPlayerKills"),
@@ -218,6 +281,9 @@ def emit(ctx):
         col["VerifiedBuild"] = 0
         scan_conflicts(qid, col)
         ctx.col.put("quest_template", qid, col, tier="base", zone=sfx, owner="quests")
+
+    for line in REWARD_LOG:
+        print("quests: reward spell %s" % line)
 
     # ---- conflict guard: WARN if any quest item-ref lands outside stock or F-011's block ----
     if CONFLICTS:
