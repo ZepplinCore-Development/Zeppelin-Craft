@@ -22,7 +22,9 @@ applies the same rule at the source, to every creature_template the port emits:
                                               war machines, stealth fighters)
                           The cap is min(donor, roll): a donor value already
                           below the category (Cata elites mostly carry dmg 0.75)
-                          stays, so the pass never makes anything harder.
+                          stays, so the pass never makes anything harder -
+                          except FULL_ROLL entries (user-named bosses that
+                          were too easy), which take the roll outright.
                           Friendly elites (Crowley, Liam, trainers, vehicles the
                           player rides) only lose the dragon; their HP is what
                           lets them survive the staged battles and is kept.
@@ -73,6 +75,16 @@ EXEMPT = {
 # dragon like any elite, but their HP is the vehicle's hull, not a fight: kept.
 KEEP_HEALTH = {
     36283: "Forsaken Catapult - spellclick vehicle (ride aura 69434, own spell bar)",
+}
+
+# FULL_ROLL: hostile named targets the user found too easy at min(donor, roll). They get
+# the de-L33TER category roll outright (it may RAISE a donor value): Cata quest bosses
+# carry DamageModifier 0.75, far under named_solo_fight's 2.0-2.3, so the min() rule left
+# them hitting like trash. Justin 2026-12-20 (ACI-578): "Thyala is way too easy, use solo
+# F80 tuning on her at least". Track A at 2.2/2.2: heirloom level 7 warrior and mage win solo
+# (lowest 33-68 % HP), a level 7 in quest greens loses solo and wins with the mastiff whistle.
+FULL_ROLL = {
+    36312: "Dark Ranger Thyala - 14386 Leader of the Pack, the mastiff whistle is optional help",
 }
 
 # FactionTemplate masks of the port's PLAYER templates: (ourMask, enemyMask).
@@ -150,6 +162,9 @@ def apply(ctx, cols):
     rng = random.Random("0:%d" % int(cols["entry"]))   # normal.py: per-entry roll, seed 0
     dmg = round(rng.uniform(dmin, dmax), 2)
     hp = round(rng.uniform(hmin, hmax), 2)
+    if int(cols["entry"]) in FULL_ROLL:
+        cols["DamageModifier"], cols["HealthModifier"] = dmg, hp
+        return cat
     cols["DamageModifier"] = min(float(cols.get("DamageModifier", 1)), dmg)
     cols["HealthModifier"] = min(float(cols.get("HealthModifier", 1)), hp)
     return cat

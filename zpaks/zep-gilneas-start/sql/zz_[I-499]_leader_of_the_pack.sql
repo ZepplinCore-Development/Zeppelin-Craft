@@ -64,3 +64,14 @@ INSERT INTO smart_scripts (`entryorguid`, `source_type`, `id`, `link`, `event_ty
 (36409, 0, 16, 0, 61, 0, 100, 0, 0, 0, 0, 0, 0, 0, 49, 0, 0, 0, 0, 0, 0, 19, 36312, 100, 0, 0, 0, 0, 0, 0, 'Attack Mastiff (whistle) - attack Dark Ranger Thyala (I-499)'),
 (36409, 0, 14, 17, 0, 0, 100, 0, 1000, 1000, 2000, 3000, 0, 0, 123, 100000, 0, 0, 0, 0, 0, 19, 36312, 100, 0, 0, 0, 0, 0, 0, 'Attack Mastiff (whistle) - in combat every 2-3 s -> Thyala on top of the threat list (I-499)'),
 (36409, 0, 17, 0, 61, 0, 100, 0, 0, 0, 0, 0, 0, 0, 49, 0, 0, 0, 0, 0, 0, 19, 36312, 100, 0, 0, 0, 0, 0, 0, 'Attack Mastiff (whistle) - switch onto Dark Ranger Thyala (I-499)');
+
+-- ACI-578 (2026-12-20) "Thyala is way too easy ... no need to use the dogs". Besides the F-080 stats
+-- (generator `_f080.FULL_ROLL`: DamageModifier 0.75 -> 2.2, HealthModifier 2.2), her kit was the gap:
+-- on aggro she turns combat movement off (donor row 4) and her only ranged attack, donor row 1 Shoot
+-- 6660 (5-35 yd, ~10 dmg), repeats every 9-12 s. A caster stood at 28 yd and took two shots in a 34 s
+-- fight (Track A, temp spawn on Shimmering Flats: lowest HP 92 %). Row 10 is the ranged-shooter
+-- cadence: Shoot every 2.5-3.5 s while her victim is 5-30 yd away (outside melee, e.g. after
+-- Knockback 68683 throws a melee player out). Donor rows 0/1 are untouched (generator owns them).
+DELETE FROM smart_scripts WHERE entryorguid = 36312 AND source_type = 0 AND id = 10;
+INSERT INTO smart_scripts (`entryorguid`, `source_type`, `id`, `link`, `event_type`, `event_phase_mask`, `event_chance`, `event_flags`, `event_param1`, `event_param2`, `event_param3`, `event_param4`, `event_param5`, `event_param6`, `action_type`, `action_param1`, `action_param2`, `action_param3`, `action_param4`, `action_param5`, `action_param6`, `target_type`, `target_param1`, `target_param2`, `target_param3`, `target_param4`, `target_x`, `target_y`, `target_z`, `target_o`, `comment`) VALUES
+(36312, 0, 10, 0, 9, 0, 100, 0, 500, 1500, 2500, 3500, 5, 30, 11, 6660, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 'Dark Ranger Thyala - victim 5-30 yd away -> Shoot every 2.5-3.5 s (I-578)');
