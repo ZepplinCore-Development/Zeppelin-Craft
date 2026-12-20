@@ -1979,8 +1979,11 @@ def terrain_nodes_fix(map_id, guids, entry, kind, near, zone, terrain, phase, is
 @click.option('--issue', '-i', default=None, help='Write zz_[ISSUE]_NAME.sql; else dry run')
 @click.option('--name', 'sql_name', default='nodes_added', show_default=True)
 @click.option('--zpak', default='core-azerothcore', show_default=True)
+@click.option('--covered', is_flag=True,
+              help='Only spots with cover overhead: ADT ground >= 3 yd above (a cave under the hill), inside a '
+                   'WMO box, or a doodad roof. Keeps a "mine" fill out of the open camp yard at the mouth')
 def terrain_nodes_add(map_id, anchors, near, entries, count, active, spacing, phase_mask, respawn, guid_block,
-                      pool_block, label, issue, sql_name, zpak):
+                      pool_block, label, issue, sql_name, zpak, covered):
     """Add pooled gathering nodes on a cave / WMO floor next to anchor creature spawns (ACF-170).
 
     Spots come from the navmesh around the anchors' spawns (lib/node_add.py has the rules): on a
@@ -1989,6 +1992,10 @@ def terrain_nodes_add(map_id, anchors, near, entries, count, active, spacing, ph
     spread out farthest-first, and the `nodes` detector finds nothing there on any terrain view.
     The navmesh is the only guard against WMO rock (the detector reads ADT doodads only): shoot
     the picks with `nodes-shot -g` before calling it done.
+
+    Anchors standing outside (slavedrivers in the camp yard) pull spots into the open: pass
+    --covered for a fill that must be IN the mine (ACI-557: tin spot 1 landed in the yard). A rerun
+    rewrites the file whole and ignores the nodes the file itself owns, so the picks can shift.
 
     \b
     Pools follow the stock mine pattern (e.g. Ghostlands Tin/Silver 13500-13516 under 20016):
@@ -2005,7 +2012,7 @@ def terrain_nodes_add(map_id, anchors, near, entries, count, active, spacing, ph
             -i ACI-557 --name slave_mine_tin --zpak zep-gilneas-start
     """
     from lib import node_add
-    from lib.node_relocate import Ground, ground_hits
+    from lib.node_relocate import Ground, ground_hits, roof
 
     ents = []
     for e in entries:
@@ -2023,16 +2030,28 @@ def terrain_nodes_add(map_id, anchors, near, entries, count, active, spacing, ph
     xs, ys = [a[0] for a in anc], [a[1] for a in anc]
     box = (min(xs) - 40, max(xs) + 40, min(ys) - 40, max(ys) + 40)
     inbox = f"map = {map_id} AND position_x BETWEEN {box[0]} AND {box[1]} AND position_y BETWEEN {box[2]} AND {box[3]}"
+    from lib.task_ids import file_tag
+    path = _ZPAKS / zpak / 'sql' / f"zz_[{file_tag(issue)}]_{sql_name}.sql" if issue else None
+    own_txt = path.read_text() if path and path.exists() else ''     # a rerun reuses the ids this file owns
+
+    def _ids(pat):
+        return sorted({int(v) for grp in re.findall(pat, own_txt) for v in grp.split(',')})
+    mine_g = _ids(r'DELETE FROM gameobject WHERE guid IN \(([\d, ]+)\)')
     rows, maps, det = _node_rows(map_id, None, None, 'both', None)
-    nodes = [(r['x'], r['y']) for r in rows if box[0] <= r['x'] <= box[1] and box[2] <= r['y'] <= box[3]]
-    gos = [(float(x), float(y)) for x, y in _tsv(run_mysql_query(
-        f"SELECT position_x, position_y FROM gameobject WHERE {inbox}"), 'gameobject')]
+    nodes = [(r['x'], r['y']) for r in rows if box[0] <= r['x'] <= box[1] and box[2] <= r['y'] <= box[3]
+             and r['guid'] not in mine_g]                # the file's own nodes are rewritten, not obstacles
+    gos = [(float(x), float(y)) for g, x, y in _tsv(run_mysql_query(
+        f"SELECT guid, position_x, position_y FROM gameobject WHERE {inbox}"), 'gameobject') if int(g) not in mine_g]
     npcs = [(float(x), float(y)) for x, y in _tsv(run_mysql_query(
         f"SELECT position_x, position_y FROM creature WHERE {inbox}"), 'creature')]
     gr = Ground(det.f, maps, det.phases.fallback)
     kind = 'ore'
 
     def ok(x, y, z):
+        if covered:
+            h = gr.height(map_id, x, y)
+            if not ((h is not None and h >= z + 3.0) or gr.wmos_at(map_id, x, y, z) or roof(det, map_id, x, y, z)):
+                return False
         r = {'guid': 0, 'entry': ents[0][0], 'name': 'new', 'kind': kind, 'map': map_id, 'x': x, 'y': y, 'z': z,
              'phaseMask': phase_mask}
         vr = _node_views([r], det)
@@ -2055,12 +2074,6 @@ def terrain_nodes_add(map_id, anchors, near, entries, count, active, spacing, ph
         click.echo('Dry run - pass --issue I-xxx to write the SQL.')
         return
 
-    from lib.task_ids import file_tag
-    path = _ZPAKS / zpak / 'sql' / f"zz_[{file_tag(issue)}]_{sql_name}.sql"
-    own_txt = path.read_text() if path.exists() else ''     # a rerun reuses the ids this file owns
-    def _ids(pat):
-        return sorted({int(v) for grp in re.findall(pat, own_txt) for v in grp.split(',')})
-    mine_g = _ids(r'DELETE FROM gameobject WHERE guid IN \(([\d, ]+)\)')
     own_pools = _ids(r'DELETE FROM pool_template WHERE entry IN \(([\d, ]+)\)')
     free_g = sorted(set(mine_g) | set(_free_go_guids(guid_block, ())))
     plo, phi = (int(v) for v in pool_block.split('-'))
