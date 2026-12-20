@@ -75,10 +75,22 @@ def _undetectable_invisibility(ctx):
         " effect_apply_aura_name_3 a3, effect_misc_value_a_3 m3 FROM spell"
         " WHERE 18 IN (effect_apply_aura_name_1, effect_apply_aura_name_2, effect_apply_aura_name_3)"
         " OR 19 IN (effect_apply_aura_name_1, effect_apply_aura_name_2, effect_apply_aura_name_3)")
+    # ACI-593: spells.py remaps Cata types > 11 onto free 3.3.5 types. Pair those
+    # spells on their Cata type, or a remapped hide (Cata 22 -> 4) would count as
+    # detectable by unrelated stock type-4 detect spells.
+    import importlib.util as _ilu
+    import os as _os
+    _ps = _ilu.spec_from_file_location(
+        "goblin_gen_spells_invis", _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "spells.py"))
+    _sp = _ilu.module_from_spec(_ps); _ps.loader.exec_module(_sp)
+    cata = _sp.cata_invis_types(ctx)
     detect, hide = set(), {}
     for r in rows:
+        sid = _i(r["id"])
         for i in (1, 2, 3):
             aura, misc = _i(r["a%d" % i]), _i(r["m%d" % i])
+            if (sid, i - 1) in cata:
+                misc = ("cata", cata[(sid, i - 1)])
             if aura == 19:
                 detect.add(misc)
             elif aura == 18:

@@ -292,6 +292,63 @@ UMASK = {"attributes", "attributes_ex_1", "attributes_ex_2", "attributes_ex_3", 
          "effect_spell_class_mask_b_1", "effect_spell_class_mask_b_2", "effect_spell_class_mask_b_3",
          "effect_spell_class_mask_c_1", "effect_spell_class_mask_c_2", "effect_spell_class_mask_c_3"}
 
+# ACI-593: SPELL_AURA_MOD_INVISIBILITY (18) / MOD_INVISIBILITY_DETECT (19) carry an
+# InvisibilityType index in EffectMiscValueA. 3.3.5a has types 0-11 only
+# (TOTAL_INVISIBILITY_TYPES = 12); Cata 4.3.4 numbers its quest invisibilities up to
+# 36. The core used the value unchecked as an array index (out-of-bounds write, memory
+# corruption); since core 2f16b6963 it logs an error at boot and refuses the aura.
+# So every ported aura 18/19 effect above 11 is remapped here, ONE target per Cata
+# type, so a hide spell and its detect spell keep matching.
+#
+# Targets are types no spell in that zone uses. In use (2026-12-20, live world DB +
+# DBC): Lost Isles/Kezan 5, 7, 8, 9 (68231/706xx/73593-7 port; stock 49414-49417,
+# 60921/60922); Gilneas 0 (70465), 7, 8, 9 (68631, 60922), 10 (ACI-505 Great Bear
+# Spirit 61297/61298). 0 (general), 3 (trap) and 6 (drunk) are engine-meaningful.
+# That leaves 1, 2, 4, 11 for five Cata types, so 1 is shared by two types that
+# never meet: Cata 25 only ever ships in the goblin zones, Cata 18 only in Gilneas.
+#
+#   Cata | 3.3.5 | spells                                   | zones
+#   -----+-------+------------------------------------------+----------------------------
+#    36  |  11   | 89303 hide (Liam 37065), 100615 detect   | Gilneas spell_area 4714/4787;
+#        |       |   (also SI:7 Operative 36103 addon)      |   Lost Isles 36103
+#    18  |   1   | 84481 detect (Forsaken 37805/37807)      | Gilneas
+#    30  |   2   | 97995 detect (spell_area 4727)           | Gilneas (Aderic's Repose)
+#    22  |   4   | 81717 hide (dropped from addons, I-246)  | Lost Isles/Kezan
+#    25  |   1   | 90940 hide (dropped from addons, I-246)  | Lost Isles/Kezan
+#
+# A new out-of-range type with no row here stops the gen (see _invis_type()): pick a
+# target that is free in every zone the spell is used in and add it to this table.
+INVIS_AURAS = (18, 19)
+INVIS_TYPE_COUNT = 12
+INVIS_TYPE_REMAP = {36: 11, 18: 1, 30: 2, 22: 4, 25: 1}
+
+
+def _invis_type(sid, aura, misc):
+    """3.3.5a invisibility type for a ported aura 18/19 effect (ACI-593)."""
+    if aura not in INVIS_AURAS or 0 <= misc < INVIS_TYPE_COUNT:
+        return misc
+    if misc not in INVIS_TYPE_REMAP:
+        raise RuntimeError(
+            "spell %d: aura %d invisibility type %d is outside 3.3.5a's 0-%d and has no "
+            "INVIS_TYPE_REMAP row in goblin_gen/spells.py (ACI-593) - add one"
+            % (sid, aura, misc, INVIS_TYPE_COUNT - 1))
+    return INVIS_TYPE_REMAP[misc]
+
+
+def cata_invis_types(ctx):
+    """{(spell id, effect index): Cata invisibility type} for donor aura 18/19 effects above 11.
+
+    creature_addon.py pairs hide and detect spells by type. After the remap a
+    port-private type (e.g. Cata 22 -> 4) would collide with unrelated stock detect
+    spells of the same 3.3.5 type, so it pairs on the Cata type for these spells."""
+    out = {}
+    _, _, _, _, rows = _rd(ctx.whitemane_dbc("SpellEffect.dbc"))
+    for row, _b in rows():
+        if row[3] in INVIS_AURAS and not (0 <= row[12] < INVIS_TYPE_COUNT):
+            out[(row[24], row[25])] = row[12]
+    return out
+
+
 # Spell.dbc field indices (4.3.4 layout)
 F = dict(cast=12, dur=13, power=14, rng=15, speed=16, vis=17, icon=19, active=20,
          name=21, desc=23, tip=24, school=25, categories=35, classopt=36, cooldowns=37,
@@ -479,7 +536,7 @@ def emit(ctx):
                 # EffectItemType was never ported (I-261: 67492 'Vault Cracked!'
                 # created nothing); CREATE_ITEM item ids are Cata ids -> remap.
                 c["effect_item_type_%d" % n] = iremap.get(e[10], e[10]) if e[10] else 0
-                c["effect_mechanic_%d" % n] = e[11]; c["effect_misc_value_a_%d" % n] = e[12]; c["effect_misc_value_b_%d" % n] = e[13]
+                c["effect_mechanic_%d" % n] = e[11]; c["effect_misc_value_a_%d" % n] = _invis_type(sid, e[3], e[12]); c["effect_misc_value_b_%d" % n] = e[13]
                 # 4.3.4 splits the radius into min+max index and often leaves the MIN
                 # one 0; 3.3.5a has a single index, and 0 = no SpellRadius row = a
                 # 0-yard area search that silently hits nothing (I-287).
