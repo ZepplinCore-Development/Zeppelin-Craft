@@ -1021,6 +1021,44 @@ def terrain_height(map_id, x, y, maps_dir):
         click.echo(f"Height:   {height:.6f}")
 
 
+@terrain.command('scatter')
+@click.argument('area')
+@click.option('-n', '--count', type=int, required=True, help='How many spots to pick')
+@click.option('-m', '--map', 'map_id', type=int, default=0, show_default=True)
+@click.option('-f', '--faction', 'factions', type=int, multiple=True, help='Anchor on spawns of this faction (repeatable)')
+@click.option('-e', '--entry', 'entries', type=int, multiple=True, help='Anchor on spawns of this entry (repeatable)')
+@click.option('--ring', nargs=2, type=float, default=(6.0, 16.0), show_default=True,
+              help='Min / max distance from the anchor spawn (yd)')
+@click.option('--gap', type=float, default=25.0, show_default=True, help='Min distance between picked spots (yd)')
+@click.option('--seed', type=int, default=149, show_default=True, help='Random seed (same seed = same spots)')
+def terrain_scatter(area, count, map_id, factions, entries, ring, gap, seed):
+    """Pick new wandering spawn spots on the navmesh next to existing spawns (ACF-149B).
+
+    AREA is an AreaTable name (sub-areas included), matched on the server .map area grid, so it works
+    though creature.zoneId / areaId are 0 on this server. Anchors = spawns of --faction / --entry that
+    stand outside on the ground (within 1.5 yd of the heightmap: WMO floors and roofs are skipped).
+
+    A spot is kept only if it is ON_MESH (slope <= 30, z snapped to the navmesh), outdoors (navmesh z
+    within 1.5 yd of the heightmap), pathable from its anchor (PATH COMPLETE, <= 2x straight distance),
+    >= --gap from the other picks and >= 3 yd from any existing spawn. Prints TSV: x y z o anchor_guid.
+    Then put the spots in a zz_ SQL file and run `zep world terrain check -g <guid>` on the new spawns.
+
+    Examples:
+        zep world terrain scatter "Tyr's Hand" -n 6 -f 67
+        zep world terrain scatter "Felstone Field" -n 2 -e 1831 --ring 8 20
+    """
+    from lib.spawn_scatter import scatter
+    try:
+        pts = scatter(map_id, area, count, factions, entries, tuple(ring), gap, seed)
+    except ValueError as e:
+        raise click.ClickException(str(e))
+    click.echo('x\ty\tz\to\tanchor_guid')
+    for p in pts:
+        click.echo('\t'.join(str(v) for v in p))
+    if len(pts) < count:
+        click.echo(f'only {len(pts)} of {count} spots found', err=True)
+
+
 def _tsv(ok_out, what: str) -> list:
     ok, out = ok_out
     if not ok:
