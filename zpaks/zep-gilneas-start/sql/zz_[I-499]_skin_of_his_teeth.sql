@@ -8,9 +8,9 @@
 -- Pacing (ACI-530, 2026-12-20, user: "spawns too many worgen too fast ... I died to like 30+ worgens"):
 -- the old timer ran a random 6-worgen wave every 10 s from 7 s plus two runts at 0/2 s = 74 worgen in
 -- 120 s, summoned TIMED_OR_CORPSE_DESPAWN 60 s, whose timer RESETS while in combat - so nothing left
--- until it died and 30-40 piled up. Now: 4 waves 30 s apart (3, 33, 63, 93 s) of 2-3 worgen, at most
--- 1 Alpha per wave, 11 in all, summoned TIMED_DESPAWN (3) for @LIFE. 30 s cadence and a hard 58 s
--- life mean at most 2 waves are ever up: <= 6 live worgen per player (cap by construction).
+-- until it died and 30-40 piled up. Now: 4 waves 30 s apart (3, 33, 63, 93 s) of 2 worgen (2 Runts, then
+-- Alpha + Runt x3), 8 in all (at 3 per wave a level 4 warrior bot in starting gear died at ~105 s, 3 runs of 3), summoned TIMED_DESPAWN (3) for @LIFE. 30 s cadence and a hard 58 s
+-- life mean at most 2 waves are ever up: <= 4 live worgen per player (cap by construction).
 -- The event ends (all of this timer's summons despawn, target 204) on: 120 s success; quest abandoned
 -- (own player only); the player killed by a roof worgen (14154 is failed by QUEST_FLAGS_STAY_ALIVE on any
 -- death); no non-GM player within 50 yd (released to the graveyard, ran off) -> also FailQuest on the
@@ -72,14 +72,11 @@ INSERT INTO smart_scripts (entryorguid, source_type, id, link, event_type, event
   (93507700, 9, 0, 0, 0, 0, 100, 0, 3000, 3000, 0, 0, 0, 12, 35188, 3, @LIFE, 0, 0, 0, 8, 0, 0, 0, -1635.87, 1484.83, 71.83, 3.93, 'Roof wave 1 (t=3 s) - Summon Worgen Runt (east) (I-530)'),
   (93507700, 9, 1, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 12, 35456, 3, @LIFE, 0, 0, 0, 8, 0, 0, 0, -1718.21, 1526.52, 55.91, 4.73, 'Roof wave 1 (t=3 s) - Summon Worgen Runt (west) (I-530)'),
   (93507700, 9, 2, 0, 0, 0, 100, 0, 30000, 30000, 0, 0, 0, 12, 35170, 3, @LIFE, 0, 0, 0, 8, 0, 0, 0, -1632.93, 1481.41, 71.31, 4.1, 'Roof wave 2 (t=33 s) - Summon Worgen Alpha (east) (I-530)'),
-  (93507700, 9, 3, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 12, 35188, 3, @LIFE, 0, 0, 0, 8, 0, 0, 0, -1635.87, 1484.83, 71.83, 3.93, 'Roof wave 2 (t=33 s) - Summon Worgen Runt (east) (I-530)'),
-  (93507700, 9, 4, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 12, 35456, 3, @LIFE, 0, 0, 0, 8, 0, 0, 0, -1718.21, 1526.52, 55.91, 4.73, 'Roof wave 2 (t=33 s) - Summon Worgen Runt (west) (I-530)'),
-  (93507700, 9, 5, 0, 0, 0, 100, 0, 30000, 30000, 0, 0, 0, 12, 35167, 3, @LIFE, 0, 0, 0, 8, 0, 0, 0, -1718.21, 1523.52, 55.91, 4.73, 'Roof wave 3 (t=63 s) - Summon Worgen Alpha (west) (I-530)'),
-  (93507700, 9, 6, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 12, 35456, 3, @LIFE, 0, 0, 0, 8, 0, 0, 0, -1718.21, 1526.52, 55.91, 4.73, 'Roof wave 3 (t=63 s) - Summon Worgen Runt (west) (I-530)'),
-  (93507700, 9, 7, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 12, 35188, 3, @LIFE, 0, 0, 0, 8, 0, 0, 0, -1635.87, 1484.83, 71.83, 3.93, 'Roof wave 3 (t=63 s) - Summon Worgen Runt (east) (I-530)'),
-  (93507700, 9, 8, 0, 0, 0, 100, 0, 30000, 30000, 0, 0, 0, 12, 35170, 3, @LIFE, 0, 0, 0, 8, 0, 0, 0, -1632.93, 1481.41, 71.31, 4.1, 'Roof wave 4 (t=93 s) - Summon Worgen Alpha (east) (I-530)'),
-  (93507700, 9, 9, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 12, 35188, 3, @LIFE, 0, 0, 0, 8, 0, 0, 0, -1635.87, 1484.83, 71.83, 3.93, 'Roof wave 4 (t=93 s) - Summon Worgen Runt (east) (I-530)'),
-  (93507700, 9, 10, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 12, 35456, 3, @LIFE, 0, 0, 0, 8, 0, 0, 0, -1718.21, 1526.52, 55.91, 4.73, 'Roof wave 4 (t=93 s) - Summon Worgen Runt (west) (I-530)');
+  (93507700, 9, 3, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 12, 35456, 3, @LIFE, 0, 0, 0, 8, 0, 0, 0, -1718.21, 1526.52, 55.91, 4.73, 'Roof wave 2 (t=33 s) - Summon Worgen Runt (west) (I-530)'),
+  (93507700, 9, 4, 0, 0, 0, 100, 0, 30000, 30000, 0, 0, 0, 12, 35167, 3, @LIFE, 0, 0, 0, 8, 0, 0, 0, -1718.21, 1523.52, 55.91, 4.73, 'Roof wave 3 (t=63 s) - Summon Worgen Alpha (west) (I-530)'),
+  (93507700, 9, 5, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 12, 35188, 3, @LIFE, 0, 0, 0, 8, 0, 0, 0, -1635.87, 1484.83, 71.83, 3.93, 'Roof wave 3 (t=63 s) - Summon Worgen Runt (east) (I-530)'),
+  (93507700, 9, 6, 0, 0, 0, 100, 0, 30000, 30000, 0, 0, 0, 12, 35170, 3, @LIFE, 0, 0, 0, 8, 0, 0, 0, -1632.93, 1481.41, 71.31, 4.1, 'Roof wave 4 (t=93 s) - Summon Worgen Alpha (east) (I-530)'),
+  (93507700, 9, 7, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 12, 35456, 3, @LIFE, 0, 0, 0, 8, 0, 0, 0, -1718.21, 1526.52, 55.91, 4.73, 'Roof wave 4 (t=93 s) - Summon Worgen Runt (west) (I-530)');
 
 -- Dying fails the quest (user, 2026-12-20: "if we die, fail the quest so we can retake it"). Stock AC:
 -- QUEST_FLAGS_STAY_ALIVE (0x1) -> Player::FailQuestsOnDeath on ANY death while 14154 is in progress.
