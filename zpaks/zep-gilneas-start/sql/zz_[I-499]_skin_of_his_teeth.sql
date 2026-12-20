@@ -9,7 +9,7 @@
 -- the old timer ran a random 6-worgen wave every 10 s from 7 s plus two runts at 0/2 s = 74 worgen in
 -- 120 s, summoned TIMED_OR_CORPSE_DESPAWN 60 s, whose timer RESETS while in combat - so nothing left
 -- until it died and 30-40 piled up. Now: 4 waves 30 s apart (3, 33, 63, 93 s) of 2 worgen (2 Runts, then
--- Alpha + Runt x3), 8 in all (at 3 per wave a level 4 warrior bot in starting gear died at ~105 s, 3 runs of 3), summoned TIMED_DESPAWN (3) for @LIFE. 30 s cadence and a hard 58 s
+-- Alpha + Runt x3), 8 in all (at 3 per wave a level 4 warrior bot died at ~105-110 s in 3 of 4 runs), summoned TIMED_DESPAWN (3) for @LIFE. 30 s cadence and a hard 58 s
 -- life mean at most 2 waves are ever up: <= 4 live worgen per player (cap by construction).
 -- The event ends (all of this timer's summons despawn, target 204) on: 120 s success; quest abandoned
 -- (own player only); the player killed by a roof worgen (14154 is failed by QUEST_FLAGS_STAY_ALIVE on any
