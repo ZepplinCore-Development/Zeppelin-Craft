@@ -1,0 +1,110 @@
+From c210ebd58eec7efad2ae883ae0db36e368cbce4b Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Sun, 20 Dec 2026 04:54:06 +0000
+Subject: [PATCH] fix: phased zone mask survives phase-aura changes and zone
+ hooks (ACI-575)
+
+- Stormwind -> Gilneas gave Phase 1, not 2050: PhaseMgr set 2050, then
+  mod-individual-progression's OnPlayerUpdateZone hook removed its phase
+  aura (89511), and HandlePhase reset the mask to the aura phase.
+- UpdateZone recomputes PhaseMgr once more after the zone hooks and
+  UpdateZoneDependentAuras.
+- HandlePhase defers to PhaseMgr::Recalculate when the player (not GM,
+  in world) is in a zone with phase_definitions (PhaseMgr::IsZonePhased),
+  so later aura adds/removes (area-change hook, expiry) cannot clobber it.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJTszCPe7S31Jed8ChX
+---
+ src/server/game/Entities/Player/PlayerUpdates.cpp |  6 ++++++
+ src/server/game/Maps/PhaseMgr.cpp                 |  9 +++++++++
+ src/server/game/Maps/PhaseMgr.h                   |  4 ++++
+ src/server/game/Spells/Auras/SpellAuraEffects.cpp | 13 ++++++++++++-
+ 4 files changed, 31 insertions(+), 1 deletion(-)
+
+diff --git a/src/server/game/Entities/Player/PlayerUpdates.cpp b/src/server/game/Entities/Player/PlayerUpdates.cpp
+index 0d6f9757c..26a24c465 100644
+--- a/src/server/game/Entities/Player/PlayerUpdates.cpp
++++ b/src/server/game/Entities/Player/PlayerUpdates.cpp
+@@ -1395,6 +1395,12 @@ void Player::UpdateZone(uint32 newZone, uint32 newArea, bool force)
+     UpdateLocalChannels(newZone);
+ 
+     UpdateZoneDependentAuras(newZone);
++
++    // Zeppelin ACI-575: recompute once more after the OnPlayerUpdateZone hooks and zone auras ran.
++    // mod-individual-progression strips its phase auras (89511 etc.) in its hook, which reset the mask
++    // to the aura phase after the call above (Stormwind -> Gilneas gave Phase 1, not 2050).
++    if (PhaseMgr* pm = GetPhaseMgr())
++        pm->Recalculate();
+ }
+ 
+ void Player::UpdateEquipSpellsAtFormChange()
+diff --git a/src/server/game/Maps/PhaseMgr.cpp b/src/server/game/Maps/PhaseMgr.cpp
+index 132cc490c..c8531b1f5 100644
+--- a/src/server/game/Maps/PhaseMgr.cpp
++++ b/src/server/game/Maps/PhaseMgr.cpp
+@@ -64,6 +64,15 @@ void PhaseMgr::Recalculate()
+     _appliedMask = finalMask; // Zeppelin ACI-575: PhaseMgr owns this mask until the player leaves the zone
+ }
+ 
++bool PhaseMgr::IsZonePhased() const
++{
++    if (!_player || _player->IsGameMaster())
++        return false;
++
++    PhaseDefinitionStore const& store = sObjectMgr->GetPhaseDefinitionStore();
++    return store.find(_player->GetZoneId()) != store.end();
++}
++
+ uint32 TerrainSwapInfo::Resolve(uint32 phaseMask) const
+ {
+     // A player's mask is always exactly one definition's (every swap zone's rows OVERWRITE), so an
+diff --git a/src/server/game/Maps/PhaseMgr.h b/src/server/game/Maps/PhaseMgr.h
+index c3e5dd9ee..f0c8c34a0 100644
+--- a/src/server/game/Maps/PhaseMgr.h
++++ b/src/server/game/Maps/PhaseMgr.h
+@@ -81,6 +81,10 @@ public:
+     // quest accept/complete/reward/abandon, login). Currently just recalculates.
+     void NotifyConditionChanged() { Recalculate(); }
+ 
++    // Zeppelin ACI-575: true when the player (not in GM mode) stands in a zone with phase_definitions,
++    // so PhaseMgr, not the phase auras (SPELL_AURA_PHASE), decides the mask there.
++    [[nodiscard]] bool IsZonePhased() const;
++
+ private:
+     Player* _player;
+     uint32 _appliedMask = 0; // Zeppelin ACI-575: last mask Recalculate applied in a phased zone, 0 = none
+diff --git a/src/server/game/Spells/Auras/SpellAuraEffects.cpp b/src/server/game/Spells/Auras/SpellAuraEffects.cpp
+index ea3420e50..b1f3ac5a0 100644
+--- a/src/server/game/Spells/Auras/SpellAuraEffects.cpp
++++ b/src/server/game/Spells/Auras/SpellAuraEffects.cpp
+@@ -30,6 +30,7 @@
+ #include "Opcodes.h"
+ #include "OutdoorPvPMgr.h"
+ #include "Pet.h"
++#include "PhaseMgr.h" // Zeppelin ACI-575
+ #include "Player.h"
+ #include "ReputationMgr.h"
+ #include "ScriptMgr.h"
+@@ -1926,7 +1927,17 @@ void AuraEffect::HandlePhase(AuraApplication const* aurApp, uint8 mode, bool app
+     // no-phase is also phase state so same code for apply and remove
+     uint32 newPhase = target->GetPhaseByAuras();
+ 
+-    if (Player* player = target->ToPlayer())
++    Player* player = target->ToPlayer();
++    PhaseMgr* phaseMgr = player ? player->GetPhaseMgr() : nullptr;
++    if (phaseMgr && player->IsInWorld() && phaseMgr->IsZonePhased())
++    {
++        // Zeppelin ACI-575: in a zone with phase_definitions PhaseMgr owns the mask; a phase aura added
++        // or removed there (mod-individual-progression strips 89511 etc. on every zone/area change)
++        // must not reset it to the aura phase. No phased zone has a SPELL_AURA_PHASE spell_area aura.
++        phaseMgr->Recalculate();
++        player->GetSession()->SendSetPhaseShift(player->GetPhaseMask());
++    }
++    else if (player)
+     {
+         if (!newPhase)
+             newPhase = PHASEMASK_NORMAL;
+-- 
+2.34.1
+
