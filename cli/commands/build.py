@@ -1236,6 +1236,70 @@ def _write_wowchat_exclusions(path: Path) -> bool:
     return True
 
 
+@build.command('journal-art')
+@click.argument('zones', nargs=-1)
+@click.option('--missing', is_flag=True, help='only zones that have no art yet')
+@click.option('--jobs', '-j', type=int, default=2, show_default=True, help='renders at once (iGPU: 2 is fine)')
+@click.option('--list', 'list_only', is_flag=True, help='print the views and stop')
+@click.pass_context
+def build_journal_art(ctx, zones, missing, jobs, list_only):
+    """Render the Encounter Journal's FALLBACK zone art (ACF-248): an aerial picture, 256 x 128, for a zone retail has
+    no Adventure Board card for, or whose card shows it after Cataclysm (journal_zones.RENDER_OVER_RETAIL). With no
+    ZONES it renders exactly those; name zones to render any.
+
+    \b
+    Offline (`zep model scene --still`, ~2 min a zone): no client, no server. Then `zep build journal` (it writes
+    `art` only for zones whose BLP exists) and the PATCH-A parse build.
+        zep build journal-art                       # the zones that need it (~4 min each)
+        zep build journal-art "Thousand Needles"    # one zone again, after tuning its view
+        zep build journal-art --list
+    Views: cli/lib/journal_zone_art.py (camera 320 yd back, 38 deg up, on the zone's flight master, facing the
+    map middle), per-zone overrides in cli/data/journal_zone_views.json ("at", "map", "facing", "pitch",
+    "distance"). Renders (1024 x 512) and cards are kept in quest-renders/journal-zones/: look at them and override
+    a bad view (a town inside giant trees, a view into a mountain).
+    """
+    import subprocess
+    from concurrent.futures import ThreadPoolExecutor
+    from lib import journal_zone_art as za, journal_zones as jz
+    if not zones:                               # only zones the retail cards do not cover
+        from lib import retail
+        by_path = retail.listfile()[0]
+        zones = tuple(z['name'] for z in za.zones() if not jz.retail_card(z['name'], by_path))
+    views = za.viewpoints(zones) if zones else []
+    if missing:
+        views = [v for v in views if not jz._has_art(za.ZPAK, v['key'])]
+    if list_only or not views:
+        for v in views:
+            click.echo(f"{v['name']:<24} map {v['map']:<3} at {v['x']:.1f} {v['y']:.1f} {v['z']:.1f}  "
+                       f"facing {v['facing']:.2f}  pitch {v['pitch']}  distance {v['distance']}")
+        if not views:
+            click.echo('no zones to render')
+        return
+    pdir = za.CRAFT.parent / 'quest-renders' / 'journal-zones'
+    pdir.mkdir(parents=True, exist_ok=True)
+
+    def one(v):
+        png = pdir / f"{v['key']}.png"
+        r = subprocess.run(['python3', '-m', 'cli.zep', 'model', 'scene', '--at', f"{v['x']:.1f} {v['y']:.1f} {v['z']:.1f}",
+                            '--map', str(v['map']), '--facing', f"{v['facing']:.3f}", '--distance', str(v['distance']),
+                            '--pitch', str(v['pitch']), '--still', '--width', '1024', '--height', '512',
+                            '--radius', '300', '-o', str(png)], cwd=za.CRAFT, capture_output=True, text=True)
+        if r.returncode or not png.exists():
+            return v['name'], f"FAILED: {(r.stderr or r.stdout).strip().splitlines()[-1:]}"
+        img = za.card(png)
+        za.write(v['key'], img)
+        img.save(pdir / f"{v['key']}-card.png")
+        return v['name'], str(png)
+
+    bad = 0
+    with ThreadPoolExecutor(max(1, jobs)) as ex:
+        for name, res in ex.map(one, views):
+            bad += res.startswith('FAILED')
+            click.echo(f'{name}: {res}', nl=True)
+    click.echo(f"{len(views) - bad} of {len(views)} zone(s) rendered into "
+               f"{za.ZPAK / 'mpq' / 'source-assets' / jz.ART_DIR}. Next: zep build journal, then the PATCH-A parse build.")
+
+
 @build.command('vault-order')
 @click.pass_context
 def build_vault_order(ctx):

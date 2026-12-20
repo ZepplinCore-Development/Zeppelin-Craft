@@ -1,0 +1,23 @@
+{
+  "Tirisfal Glades": {
+    "at": "2270 245 34",
+    "map": 0,
+    "facing": 3.6
+  },
+  "Crystalsong Forest": {
+    "at": "5033 -521 226",
+    "map": 571,
+    "facing": 1.6,
+    "pitch": 52,
+    "distance": 260
+  },
+  "Dun Morogh": {
+    "at": "-5602 -531 400",
+    "map": 0,
+    "facing": 0.6
+  },
+  "Ashenvale": {
+    "pitch": 58,
+    "distance": 260
+  }
+}

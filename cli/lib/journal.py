@@ -995,7 +995,8 @@ def build(report: Optional[list] = None, refresh_retail: bool = False,
     # open-world zones: rares, rare elites, world bosses (cli/lib/journal_zones.py)
     from lib import journal_zones
     journal_zones.build(db, loot, text, _load_items, _world_map_tiles()[1], THRESHOLDS['custom_item_min_id'],
-                        ITEM_BLACKLIST, out_inst, out_enc, used_items, stats)
+                        ITEM_BLACKLIST, out_inst, out_enc, used_items, stats,
+                        zpak_dir=Path(__file__).resolve().parents[2] / 'zpaks' / 'zep-options')
     if collect is not None:
         collect.update(instances=out_inst, encounters=out_enc, items=loot.items, ct=ct)
     lua = _emit(out_inst, out_enc, {i: loot.items[i] for i in used_items}, icons)
@@ -1107,6 +1108,8 @@ def _emit(instances, encounters, items, icons) -> str:
          '--   ZepJournalItems[id] = { name, quality, icon, inventoryType, class, subclass, allowableClass, itemLevel }',
          'ZepJournalData = {',
          '\ttiers = { ' + ', '.join(_lua_str(e) for e in EXPANSIONS) + ' },',
+         '\tfold = { ' + ', '.join(f'[{_lua_str(c)}] = {_lua_str(z)}' for c, z in
+                                   sorted(__import__('lib.journal_zones', fromlist=['x']).FOLD_NAMES.items())) + ' },',
          '\tinstances = {']
     for i in instances:
         diffs = ', '.join(f'{{ {d}, {_lua_str(lab)}, {_lua_str(lv)} }}' for d, lab, lv in i['diffs'])
@@ -1116,6 +1119,7 @@ def _emit(instances, encounters, items, icons) -> str:
                  + (f", dmap = {_lua_str(i['dmap'][0])}, floors = {{ {', '.join(map(str, i['dmap'][1]))} }}" if i['dmap'] else '')
                  + (f", zone = {i['zone']}" if i.get('zone') else '')
                  + (f", art = {_lua_str(i['art'])}" if i.get('art') else '')
+                 + (f", cont = {i['cont']}" if i.get('cont') is not None else '')
                  + " },")
     L += ['\t},', '\tencounters = {']
     for e in encounters:
@@ -1154,5 +1158,5 @@ def write(zpak_dir: Path, report: Optional[list] = None, refresh_retail: bool = 
         t.parent.mkdir(parents=True, exist_ok=True)
         t.write_text(lua)
     stats['bytes'] = len(lua.encode())
-    stats['zone_art'] = __import__("lib.journal_zones", fromlist=["x"]).write_art(zpak_dir)
+    stats['zone_art'] = __import__('lib.journal_zones', fromlist=['x']).write_art(zpak_dir)
     return stats

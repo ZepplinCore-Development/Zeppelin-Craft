@@ -2,11 +2,12 @@
 -- (loaded from ZepFrameXML.toc, not an addon). /ej or /journal opens it; inside an instance it opens on that instance;
 -- /ej <name> opens the instance or boss of that name, /ej loot <name> on its loot tab. J toggles (bound at login
 -- when the key is free, see below).
---   Home       tiers (Classic, Burning Crusade, Wrath) x Dungeons / Raids / Zones, a grid of buttons (LFG art; a
---              zone shows a piece of its world map)
---   Zone       (instance.zone) its rares, rare elites (white) and world bosses (gold); the page is the zone map
---              with a numbered pin on every spawn point (red = world boss), a pin opens that creature; the creature's
---              page has its own spawn points under its description. J outside an instance opens the zone you are in.
+--   Home       tiers (Classic, Burning Crusade, Wrath; for Zones: Azeroth, Outland, Northrend) x Dungeons / Raids /
+--              Zones, a scrolling grid of buttons (LFG art; a zone = its screenshot); Azeroth's zones are headed
+--              Eastern Kingdoms and Kalimdor
+--   Zone       (instance.zone) its rares, rare elites (white) and world bosses (red): the zone map with one numbered
+--              marker each, numbered as in the list; a creature's page maps its camps and patrol route.
+--              J outside an instance opens the zone you are in.
 --   Instance   boss list on the left; the dungeon map (floor menu) and lore until a boss is picked; the instance
 --              name in the breadcrumb and the art above the list lead back here
 --   Boss       Abilities (retail journal text rendered against our spells) and Loot (by difficulty: Guaranteed,
@@ -20,7 +21,10 @@ end
 
 local DATA, ITEMS = ZepJournalData, ZepJournalItems or {};
 local WIDTH, HEIGHT = 880, 580;
-local GRID_COLS, GRID_ROWS, BUTTON_W, BUTTON_H = 4, 4, 196, 96;
+local GRID_COLS, BUTTON_W, BUTTON_H, GRID_GAP = 4, 188, 96, 10;
+-- Zones: the tiers are continents (a Blood Elf / Draenei isle is listed with its continent); Azeroth has two headed parts
+local ZONE_TIERS = { "Azeroth", "Outland", "Northrend" };
+local CONTINENTS = { [0] = "Eastern Kingdoms", [1] = "Kalimdor" };
 local LIST_W, PANE_W, MODEL_W = 214, 400, 196;
 local ROW_H = 38;
 local LFG_ART = "Interface\\LFGFrame\\UI-LFG-BACKGROUND-";
@@ -38,7 +42,7 @@ local INVTYPE = { [1] = "INVTYPE_HEAD", [2] = "INVTYPE_NECK", [3] = "INVTYPE_SHO
 	[18] = "INVTYPE_BAG", [19] = "INVTYPE_TABARD", [20] = "INVTYPE_ROBE", [21] = "INVTYPE_WEAPONMAINHAND",
 	[22] = "INVTYPE_WEAPONOFFHAND", [23] = "INVTYPE_HOLDABLE", [25] = "INVTYPE_THROWN", [26] = "INVTYPE_RANGEDRIGHT",
 	[28] = "INVTYPE_RELIC" };
-local state = { tier = 1, raid = false, zones = false, page = 1, inst = nil, enc = nil, diff = nil, tab = "abilities", floor = 1 };
+local state = { tier = 1, raid = false, zones = false, top = true, inst = nil, enc = nil, diff = nil, tab = "abilities", floor = 1 };
 
 local function ItemLink (id, item)
 	local color = ITEM_QUALITY_COLORS[item[2]] and ITEM_QUALITY_COLORS[item[2]].hex or "|cffffffff";
@@ -156,7 +160,7 @@ local tierButtons = {};
 for i, name in ipairs(DATA.tiers) do
 	local b = MakeButton(home, name, 164);
 	b:SetPoint("TOPLEFT", home, "TOPLEFT", 8 + (i - 1) * 168, 0);
-	b:SetScript("OnClick", function () state.tier = i; state.page = 1; Refresh(); end);
+	b:SetScript("OnClick", function () state.tier = i; state.top = true; Refresh(); end);
 	tierButtons[i] = b;
 end
 local dungeonsButton = MakeButton(home, "Dungeons", 92);
@@ -165,17 +169,26 @@ local zonesButton = MakeButton(home, "Zones", 92);
 zonesButton:SetPoint("TOPRIGHT", home, "TOPRIGHT", -8, 0);
 raidsButton:SetPoint("RIGHT", zonesButton, "LEFT", -6, 0);
 dungeonsButton:SetPoint("RIGHT", raidsButton, "LEFT", -6, 0);
-dungeonsButton:SetScript("OnClick", function () state.raid, state.zones = false, false; state.page = 1; Refresh(); end);
-raidsButton:SetScript("OnClick", function () state.raid, state.zones = true, false; state.page = 1; Refresh(); end);
-zonesButton:SetScript("OnClick", function () state.raid, state.zones = false, true; state.page = 1; Refresh(); end);
+dungeonsButton:SetScript("OnClick", function () state.raid, state.zones = false, false; state.top = true; Refresh(); end);
+raidsButton:SetScript("OnClick", function () state.raid, state.zones = true, false; state.top = true; Refresh(); end);
+zonesButton:SetScript("OnClick", function () state.raid, state.zones = false, true; state.top = true; Refresh(); end);
 
-local grid = {};
-for i = 1, GRID_COLS * GRID_ROWS do
-	local b = CreateFrame("Button", nil, home);
+-- the grid scrolls (mouse wheel or the bar); buttons and continent headers are made as needed
+local gridScroll = CreateFrame("ScrollFrame", "ZepJournalGridScroll", home, "UIPanelScrollFrameTemplate");
+gridScroll:SetPoint("TOPLEFT", home, "TOPLEFT", 0, -30);
+gridScroll:SetPoint("BOTTOMRIGHT", home, "BOTTOMRIGHT", -26, 4);
+gridScroll.scrollBarHideable = 1;
+local gridContent = CreateFrame("Frame", nil, gridScroll);
+gridContent:SetWidth(GRID_COLS * (BUTTON_W + GRID_GAP) + GRID_GAP);
+gridContent:SetHeight(1);
+gridScroll:SetScrollChild(gridContent);
+
+local grid, gridHeads = {}, {};
+local function GridButton (i)
+	if ( grid[i] ) then return grid[i]; end
+	local b = CreateFrame("Button", nil, gridContent);
 	b:SetWidth(BUTTON_W);
 	b:SetHeight(BUTTON_H);
-	local col, row = (i - 1) % GRID_COLS, math.floor((i - 1) / GRID_COLS);
-	b:SetPoint("TOPLEFT", home, "TOPLEFT", 14 + col * (BUTTON_W + 14), -34 - row * (BUTTON_H + 10));
 	b.art = b:CreateTexture(nil, "BACKGROUND");
 	b.art:SetAllPoints(b);
 	b.shade = b:CreateTexture(nil, "BORDER");
@@ -192,30 +205,16 @@ for i = 1, GRID_COLS * GRID_ROWS do
 	b:SetHighlightTexture("Interface\\Buttons\\UI-Listbox-Highlight2", "ADD");
 	b:SetScript("OnClick", function (self) state.inst = self.index; state.enc = nil; state.diff = nil; Refresh(); end);
 	grid[i] = b;
+	return b;
 end
-local pageText = home:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall");
-pageText:SetPoint("BOTTOM", home, "BOTTOM", 0, 6);
-local prevPage = CreateFrame("Button", nil, home);
-prevPage:SetWidth(28);
-prevPage:SetHeight(28);
-prevPage:SetPoint("RIGHT", pageText, "LEFT", -8, 0);
-prevPage:SetNormalTexture("Interface\\Buttons\\UI-SpellbookIcon-PrevPage-Up");
-prevPage:SetPushedTexture("Interface\\Buttons\\UI-SpellbookIcon-PrevPage-Down");
-prevPage:SetDisabledTexture("Interface\\Buttons\\UI-SpellbookIcon-PrevPage-Disabled");
-prevPage:SetScript("OnClick", function () state.page = state.page - 1; Refresh(); end);
-local nextPage = CreateFrame("Button", nil, home);
-nextPage:SetWidth(28);
-nextPage:SetHeight(28);
-nextPage:SetPoint("LEFT", pageText, "RIGHT", 8, 0);
-nextPage:SetNormalTexture("Interface\\Buttons\\UI-SpellbookIcon-NextPage-Up");
-nextPage:SetPushedTexture("Interface\\Buttons\\UI-SpellbookIcon-NextPage-Down");
-nextPage:SetDisabledTexture("Interface\\Buttons\\UI-SpellbookIcon-NextPage-Disabled");
-nextPage:SetScript("OnClick", function () state.page = state.page + 1; Refresh(); end);
-home:EnableMouseWheel(true);
-home:SetScript("OnMouseWheel", function (self, delta)
-	if ( delta > 0 and prevPage:IsEnabled() == 1 ) then prevPage:Click(); end
-	if ( delta < 0 and nextPage:IsEnabled() == 1 ) then nextPage:Click(); end
-end);
+local function GridHead (i)
+	if ( not gridHeads[i] ) then
+		local h = gridContent:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge");
+		h:SetJustifyH("LEFT");
+		gridHeads[i] = h;
+	end
+	return gridHeads[i];
+end
 
 -- [[ Instance: boss list | detail pane | model ]] --
 local inst = CreateFrame("Frame", nil, frame);
@@ -661,10 +660,7 @@ local function DrawAbilities (encounter, instance)
 		end
 		if ( instance.lore and instance.lore ~= "" ) then
 			y = AddText(y, instance.lore, GameFontHighlight, 0);
-		elseif ( instance.zone ) then
-			y = AddText(y, "The rares and world bosses of " .. instance.name .. ". Each has one marker, numbered as "
-				.. "in the list on the left. Choose one to see all its camps and the route it patrols.", GameFontHighlight, 0);
-		else
+		elseif ( not instance.zone ) then
 			y = AddText(y, "Choose a boss on the left.", GameFontDisable, 0);
 		end
 		return y;
@@ -809,6 +805,10 @@ local function InitFloor ()
 end
 
 -- [[ Refresh ]] --
+local function TierName (i)
+	return state.zones and ZONE_TIERS[i] or DATA.tiers[i];
+end
+
 local function TierInstances ()
 	local out = {};
 	for i, instance in ipairs(DATA.instances) do
@@ -821,8 +821,8 @@ local function TierInstances ()
 	return out;
 end
 
--- art: a dungeon or raid = its LFG background (256 x 128, 118 rows drawn); a zone = its Adventure Board card from
--- retail (Interface\\ZepJournal\\<art>, 256 x 128, drawn the same way), else the fallback
+-- art: a dungeon or raid = its LFG background (256 x 128, 118 rows drawn); a zone = its screenshot from our client
+-- (Interface\\ZepJournal\\Zone-<Name>, 256 x 128, drawn the same way, `zep client zone-art`), else the fallback
 local function SetArt (tex, instance)
 	tex:SetTexCoord(0, 1, 0, 118 / 128);
 	if ( instance.zone ) then
@@ -840,18 +840,42 @@ Refresh = function (keepScroll)
 	if ( not state.inst ) then
 		inst:Hide();
 		home:Show();
-		SetCrumb(DATA.tiers[state.tier] .. " - " .. (state.zones and "Zones" or state.raid and "Raids" or "Dungeons"), nil, false);
-		for i, b in ipairs(tierButtons) do Toggle(b, i == state.tier); end
+		SetCrumb(TierName(state.tier) .. " - " .. (state.zones and "Zones" or state.raid and "Raids" or "Dungeons"), nil, false);
+		for i, b in ipairs(tierButtons) do b:SetText(TierName(i)); Toggle(b, i == state.tier); end
 		Toggle(dungeonsButton, not state.raid and not state.zones);
 		Toggle(raidsButton, state.raid and not state.zones);
 		Toggle(zonesButton, state.zones);
 		local items = TierInstances();
-		local per = GRID_COLS * GRID_ROWS;
-		local pages = math.max(1, math.ceil(#items / per));
-		state.page = math.min(math.max(1, state.page), pages);
-		for i, b in ipairs(grid) do
-			local index = items[(state.page - 1) * per + i];
-			if ( index ) then
+		-- Azeroth's zones come in two headed parts, Eastern Kingdoms then Kalimdor; everything else is one run
+		local groups, heads = {}, 0;
+		if ( state.zones and state.tier == 1 ) then
+			for _, c in ipairs({ 0, 1 }) do
+				local g = { head = CONTINENTS[c] };
+				for _, index in ipairs(items) do
+					if ( DATA.instances[index].cont == c ) then g[#g + 1] = index; end
+				end
+				if ( #g > 0 ) then groups[#groups + 1] = g; end
+			end
+		else
+			groups[1] = items;
+		end
+		local y, n = 4, 0;
+		for _, g in ipairs(groups) do
+			if ( g.head ) then
+				heads = heads + 1;
+				local h = GridHead(heads);
+				h:ClearAllPoints();
+				h:SetPoint("TOPLEFT", gridContent, "TOPLEFT", GRID_GAP, -y);
+				h:SetText(g.head);
+				h:Show();
+				y = y + 24;
+			end
+			for k, index in ipairs(g) do
+				n = n + 1;
+				local b = GridButton(n);
+				local col, row = (k - 1) % GRID_COLS, math.floor((k - 1) / GRID_COLS);
+				b:ClearAllPoints();
+				b:SetPoint("TOPLEFT", gridContent, "TOPLEFT", GRID_GAP + col * (BUTTON_W + GRID_GAP), -(y + row * (BUTTON_H + GRID_GAP)));
 				local instance = DATA.instances[index];
 				b.index = index;
 				SetArt(b.art, instance);
@@ -859,13 +883,17 @@ Refresh = function (keepScroll)
 				local d = instance.diffs[1];
 				b.levels:SetText(d and d[3] ~= "" and ((instance.zone and "Rares, level " or "Level ") .. d[3]) or "");
 				b:Show();
-			else
-				b:Hide();
 			end
+			y = y + math.ceil(#g / GRID_COLS) * (BUTTON_H + GRID_GAP) + 6;
 		end
-		pageText:SetText(string.format("Page %d / %d", state.page, pages));
-		if ( state.page > 1 ) then prevPage:Enable(); else prevPage:Disable(); end
-		if ( state.page < pages ) then nextPage:Enable(); else nextPage:Disable(); end
+		for i = n + 1, #grid do grid[i]:Hide(); end
+		for i = heads + 1, #gridHeads do gridHeads[i]:Hide(); end
+		gridContent:SetHeight(math.max(1, y));
+		gridScroll:UpdateScrollChildRect();
+		if ( state.top ) then
+			state.top = false;
+			gridScroll:SetVerticalScroll(0);
+		end
 		return;
 	end
 
@@ -1001,6 +1029,7 @@ local function OpenCurrent ()
 	local name, kind, difficulty = GetInstanceInfo();
 	if ( kind ~= "party" and kind ~= "raid" ) then
 		local zone = GetRealZoneText();
+		zone = DATA.fold and DATA.fold[zone] or zone;   -- a capital is listed under its zone (Stormwind -> Elwynn)
 		for i, instance in ipairs(DATA.instances) do
 			if ( instance.zone and instance.name == zone ) then
 				if ( state.inst ~= i ) then state.enc = nil; listOffset = 0; end

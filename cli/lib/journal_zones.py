@@ -7,10 +7,11 @@ it is up now: the journal shows everything, the world map shows what is live) an
 Patrol = creature.MovementType 2 with a path_id on creature_addon (per spawn) or creature_template_addon, the points in
 waypoint_data; the core walks the last point back to the first, so a path is drawn closed.
 Zone art (`art`, the zone's button and header, as the LFG art is for a dungeon) = retail's Adventure Board zone card
-interface/questionframe/answer-warboard-<classic|bc|wotlk>-<zone>.blp (256 x 128, DXT1 BLP2, the 3.3.5 client reads it),
-fetched by FileDataID from the retail CASC store / wago cache and written to Interface\ZepJournal\<card>.blp. They
-show the zone as it is in retail (Thousand Needles flooded). A zone with no card (ART_ALIAS lists the stand-ins) has none
-and its button shows the plain fallback art.
+interface/questionframe/answer-warboard-<classic|bc|wotlk>-<zone>.blp (256 x 128 DXT1, loads on 3.3.5), fetched by
+`zep build journal` into Interface\\ZepJournal\\<card>.blp. Fallback = our own aerial render Zone-<Name>.blp
+(`zep build journal-art`, journal_zone_art.py) for a zone with no card, or one in RENDER_OVER_RETAIL whose card shows
+the zone after Cataclysm (Thousand Needles flooded). Neither = the plain fallback art.
+A capital or Dire Maul is not a zone of its own: FOLD lists them under the zone round them (Stormwind -> Elwynn).
 
 Who is in a zone:
   * rare = creature_template rank 4, rare elite = rank 2 (the de-L33TER demotes 2 -> 4, so stock rank comes from the
@@ -19,8 +20,8 @@ Who is in a zone:
     four continents (0, 1, 530, 571), not by a game event.
   * zone = the .map area grid under the spawn, walked up AreaTable to its top zone (rare.top_zone): creature.zoneId
     is mostly 0 here. Several spawns in different zones (the Emerald dragons) list it in each.
-Tier: Outland and the Blood Elf / Draenei zones (map 0/1 here, ACI-525) = Burning Crusade, Northrend = Wrath,
-the rest Classic.
+Tier by continent (`cont` = map): 0 Eastern Kingdoms and 1 Kalimdor = tier 1 (the Blood Elf / Draenei isles sit on
+maps 0 / 1 here, ACI-525), 530 Outland = tier 2, 571 Northrend = tier 3; the client names the tiers for zones itself.
 Map pin position = WorldMapArea bounds: x = (left - worldY) / (left - right), y = (top - worldX) / (top - bottom);
 tiles = Interface\\WorldMap\\<area_name>\\<area_name><1..12>.
 Loot: blue+ from 0.5 %, green from 2 %, recipes from 1 %, custom items always (a rare's own drop, not the world drop
@@ -35,7 +36,6 @@ from typing import Dict, List
 from lib import boss_spells
 
 CONTINENTS = (0, 1, 530, 571)
-BC_ZONES = {3430, 3433, 3487, 3524, 3525, 3557, 4080}   # Eversong, Ghostlands, Silvermoon, Azuremyst, Bloodmyst, Exodar, Quel'Danas
 TIER = {0: 0, 1: 0, 530: 1, 571: 2}
 MAX_PINS = 64 
 PATH_STEP = 0.006                # path points closer than this (map fraction) to the last kept one are dropped
@@ -46,16 +46,35 @@ CATA_ZONES = {'Hyjal', 'Uldum', "Vashj'ir", "Kelp'thar Forest", 'Shimmering Expa
               'Tol Barad Peninsula', 'Highlands'}
 
 
+# a capital (or Dire Maul's outdoor ruins) is part of the zone round it: its rares are listed there
+FOLD = {1519: 12, 1537: 1, 1657: 141, 3557: 3524,             # Stormwind, Ironforge, Darnassus, Exodar
+        1637: 14, 1638: 215, 1497: 85, 3487: 3430,            # Orgrimmar, Thunder Bluff, Undercity, Silvermoon
+        3703: 3519, 4395: 2817, 2557: 357}                    # Shattrath, Dalaran, Dire Maul -> Feralas
+FOLD_NAMES: Dict[str, str] = {}                 # 'Stormwind City' -> 'Elwynn Forest', for J in a city (filled by build)
+ART_DIR = 'Interface/ZepJournal'
 ART_PREFIX = 'interface/questionframe/answer-warboard-'
-# our zone (lower case) -> the card that shows it: zones Cataclysm split or merged keep their old name here
+# our zone (lower case) -> the retail card that shows it: zones Cataclysm split keep their old name here
 ART_ALIAS = {'the barrens': 'classic-northernbarrens', 'stranglethorn vale': 'classic-northernstranglethorn',
-             'alterac mountains': 'classic-hillsbradfoothills', 'the hinterlands': 'classic-hinterlands',
-             'the storm peaks': 'wotlk-stormpeaks', 'dire maul': 'classic-feralas'}
+             'the hinterlands': 'classic-hinterlands', 'the storm peaks': 'wotlk-stormpeaks'}
+# the retail card shows the zone as it is after Cataclysm (or another zone's card): use our own render instead
+# (user 2026-12-20: Thousand Needles flooded; each card checked by eye on a contact sheet)
+RENDER_OVER_RETAIL = {'Thousand Needles', 'Azshara', 'Darkshore', 'Alterac Mountains'}   # Desolace: ours is green too
 ART_WANTED: Dict[str, int] = {}                 # card -> FileDataID, filled by build(), written by write_art()
 
 
-def _art_card(name: str, by_path: Dict[str, int]):
-    """Zone name -> (card, fdid) or None."""
+def art_key(name: str) -> str:
+    """Our render's file name (zep build journal-art)."""
+    return 'Zone-' + ''.join(c for c in name.replace("'", '').title() if c.isalnum())
+
+
+def _has_art(zpak_dir, key: str) -> bool:
+    return (zpak_dir / 'mpq' / 'source-assets' / ART_DIR / f'{key}.blp').exists()
+
+
+def retail_card(name: str, by_path: Dict[str, int]):
+    """Zone name -> (card, fdid) of retail's Adventure Board card, or None (none, or it shows another age)."""
+    if name in RENDER_OVER_RETAIL:
+        return None
     n = name.lower()
     if n in ART_ALIAS:
         card = ART_ALIAS[n]
@@ -69,7 +88,7 @@ def _art_card(name: str, by_path: Dict[str, int]):
 
 
 def write_art(zpak_dir) -> int:
-    """Write the zone cards build() chose into zpak_dir's source- and parsed-assets; returns how many."""
+    """Write the retail cards build() chose into zpak_dir's source- and parsed-assets; returns how many."""
     from pathlib import Path
     from lib import retail
     n = 0
@@ -100,12 +119,14 @@ def _zone_notable(item: dict, chance: float, custom_min: int, blacklist) -> bool
 
 
 def build(db, loot, text, load_items, zone_tiles: Dict[str, int], custom_min: int, blacklist,
-          out_inst: list, out_enc: list, used_items: set, stats) -> None:
+          out_inst: list, out_enc: list, used_items: set, stats, zpak_dir=None) -> None:
     from lib import rare as rl
     from lib.rare_zones import stock_ranks
     from lib.terrain_reader import MapHeightReader
 
     area = {r['id']: (r['zone_id'], r['name_enus']) for r in db.d("SELECT id, zone_id, name_enus FROM areatable")}
+    FOLD_NAMES.clear()
+    FOLD_NAMES.update({area[c][1]: area[z][1] for c, z in FOLD.items() if c in area and z in area})
     ft = {r['id']: (r['faction_group'], r['friend_group']) for r in
           db.d("SELECT id, faction_group, friend_group FROM factiontemplate")}
     tmpl = {}
@@ -140,6 +161,7 @@ def build(db, loot, text, load_items, zone_tiles: Dict[str, int], custom_min: in
         if r['guid'] in event:
             continue
         zid = rl.top_zone(area, reader.get_area(r['map'], r['x'], r['y']))
+        zid = FOLD.get(zid, zid)
         if not zid:
             continue
         z = zones.setdefault(zid, {'map': r['map'], 'rares': defaultdict(list)})
@@ -212,14 +234,8 @@ def build(db, loot, text, load_items, zone_tiles: Dict[str, int], custom_min: in
             kind = {3: 'World Boss', 2: 'Rare Elite', 4: 'Rare'}[rank]
             level = f"{t['minlevel']}" if t['minlevel'] == t['maxlevel'] else f"{t['minlevel']}-{t['maxlevel']}"
             lv += [t['minlevel'], t['maxlevel']]
-            n, shown = len(z['rares'][e]), min(len(pins), MAX_PINS)
-            if not shown:
-                spots = f"{n} spawn point{'s' if n > 1 else ''}."
-            elif shown >= n:
-                spots = "1 spawn point, marked on the map." if n == 1 else f"{n} spawn points, all marked on the map."
-            else:                                       # several spawns on one spot, or past the cap
-                spots = f"{n} spawn points; the map marks {shown} places."
-            desc = f"{kind}, level {level}. {spots}" + (" It patrols the route drawn on the map." if routes else "")
+            n = len(z['rares'][e])
+            desc = f"{kind}, level {level}. {n} spawn point{'s' if n > 1 else ''}." + (" Patrols." if routes else "")
             secs, _, _ = text.our_sections([], abil.get(e, []), cnames, owner=t['name'])
             out_enc.append({'name': t['name'], 'creature': e, 'optional': rank != 3,
                             'loot': {0: [(i, p, 0) for i, p in keep]} if keep else {}, 'picks': {},
@@ -228,12 +244,16 @@ def build(db, loot, text, load_items, zone_tiles: Dict[str, int], custom_min: in
             enc_ids.append(len(out_enc))
             used_items.update(i for i, _ in keep)
             stats['zone_rares'] += 1
-        art = _art_card(name, by_path)
-        if art:
-            ART_WANTED[art[0]] = art[1]
-        tier = 1 if zid in BC_ZONES else TIER.get(z['map'], 0)
+        card = retail_card(name, by_path)
+        if card:
+            ART_WANTED[card[0]] = card[1]
+            art = card[0]
+        else:
+            art = art_key(name) if _has_art(zpak_dir, art_key(name)) else ''
+        tier = TIER.get(z['map'], 0)                    # Blood Elf / Draenei isles sit on maps 0 / 1 here
         levels = f"{min(lv)}-{max(lv)}" if lv and min(lv) != max(lv) else (str(lv[0]) if lv else '')
         out_inst.append({'lore': '', 'map': z['map'], 'name': name, 'mname': name, 'exp': tier, 'raid': False,
-                         'zone': zid, 'tex': '', 'art': art[0] if art else '', 'diffs': [(0, 'Normal', levels)], 'enc': enc_ids,
-                         'dmap': (w['area_name'], []) if has_map else None})
+                         'zone': zid, 'tex': '', 'art': art, 'diffs': [(0, 'Normal', levels)], 'enc': enc_ids,
+                         'dmap': (w['area_name'], []) if has_map else None,
+                         'cont': z['map']})
         stats['zones'] += 1
