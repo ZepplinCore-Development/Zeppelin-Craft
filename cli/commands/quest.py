@@ -217,36 +217,166 @@ def quest_post(ids, new, dry_run, mark_posted, yes, channel, now):
 
 
 @quest.command('poi-area')
-@click.argument('quest_id', type=int)
-@click.option('--idx', 'idx1', type=int, required=True, help='quest_poi id (Idx1) whose points are replaced')
-@click.option('--entry', type=int, required=True, help='creature entry whose spawns + waypoint path make the area')
-@click.option('--pad', type=float, default=40.0, show_default=True, help='yards around the outermost points')
+@click.argument('quests', nargs=-1, required=True)
+@click.option('--auto', is_flag=True, help='objectives and their spawn sources straight from quest_template')
+@click.option('--turn-in', is_flag=True, help='with --auto: also rebuild the turn-in POI (-1) round the quest ender')
+@click.option('--objective', type=int, default=None, help='ObjectiveIndex the area is for (-1 turn-in, 0-3 NpcOrGo, 4-9 item)')
+@click.option('--idx', 'idx1', type=int, default=None, help='or: the existing quest_poi id whose objective is rebuilt')
+@click.option('--entry', multiple=True, help='creature entry (repeatable, or comma list): spawns + waypoint path')
+@click.option('--go', multiple=True, help='gameobject entry (repeatable, or comma list)')
+@click.option('--point', type=float, nargs=2, multiple=True, metavar='X Y', help='fixed spot (repeatable): blob, no spawn query')
+@click.option('--map', 'map_id', type=int, default=None, help='only spawns on this map (default: every map)')
+@click.option('--phase', type=int, default=None, help='only spawns with phaseMask & N (Gilneas quest areas: 8)')
+@click.option('--box', type=float, nargs=4, default=None, metavar='X0 X1 Y0 Y1', help='only spawns inside this rectangle')
+@click.option('--eps', type=float, default=250.0, show_default=True, help='spawns closer than this share one area')
+@click.option('--pad', type=float, default=40.0, show_default=True, help='yards round the outermost spawns')
+@click.option('--turn-in-pad', type=float, default=20.0, show_default=True, help='blob radius round a quest ender')
+@click.option('--min', 'min_size', type=int, default=3, show_default=True, help='drop clusters smaller than this (if a bigger one exists)')
+@click.option('--max-points', type=int, default=12, show_default=True, help='vertices per area (client #132 above 12)')
+@click.option('--max-areas', type=int, default=4, show_default=True, help='more clusters than this = too spread, reported')
+@click.option('--max-span', type=float, default=2500.0, show_default=True, help='one cluster wider than this = too spread, reported')
+@click.option('--min-chance', type=float, default=1.0, show_default=True, help='--auto item drops below this percent are ignored')
+@click.option('--refs', is_flag=True, help='--auto: also follow reference_loot_template (world-drop pools)')
+@click.option('--any-item', is_flag=True, help='--auto: draw item objectives that are not quest items (class 12) too')
 @click.option('--out', type=click.Path(dir_okay=False), default=None, help='write the SQL here (else print it)')
-def quest_poi_area(quest_id, idx1, entry, pad, out):
-    """Rebuild a quest POI polygon from where its creature really is: spawns plus waypoint path.
+def quest_poi_area(quests, auto, turn_in, objective, idx1, entry, go, point, map_id, phase, box, eps, pad,
+                   turn_in_pad, min_size, max_points, max_areas, max_span, min_chance, refs, any_item, out):
+    """Quest POI areas from where the objective really is: spawns, waypoint paths, or a fixed spot.
 
     \b
-    Hull padded --pad yd, capped at 12 points (more = client #132 when the map draws it), every
-    spawn/path point stays inside. Only quest_poi_points of QuestID+Idx1 are replaced; the quest_poi
-    header (ObjectiveIndex, WorldMapAreaId) stays as it is. Use it for roaming targets whose stock
-    POI is a single point.
+    The one tool for quest_poi / quest_poi_points (ACF-243; it absorbed the old Scripts/F-094 POI hull script).
+    Prints (or --out) ONE idempotent block per run: DELETE every POI row of the QUESTS, INSERT their
+    final set. Objectives you did not rebuild are carried over from the live DB unchanged. Paste the
+    block into the file that OWNS those quests' POIs (replace its old POI rows, one representation
+    per ID), then apply that file with `zep world sql modify -f FILE`. quest_poi is read at boot or
+    by `.reload quest_poi`; a client already in the world keeps the POIs it fetched.
     \b
-    Example (Steelsnap patrols a ~390 x 340 yd loop; stock POI was one dot on its edge):
-      zep world quest poi-area 1131 --idx 1 --entry 4548 \\
-          --out "zpaks/core-azerothcore/sql/zz_[I-518]_steelsnap_poi.sql"
+    Sources, per run:
+      --auto              every RequiredNpcOrGo1-4 (creature / -GO) and every RequiredItemId1-6
+                          (creatures via creature_template.lootid, nodes/chests via
+                          gameobject_template type 3/25 Data1; --refs adds reference_loot pools), mapped
+                          to ObjectiveIndex 0-3 / 4-9; --turn-in adds -1 round the quest ender.
+      --entry/--go        creature / gameobject entries for --objective N (or --idx N's objective)
+      --point X Y         fixed spots (a lone NPC, a summon spot): organic blob of radius --pad
+    QUESTS: ids or ranges (90027-90045); --auto/--turn-in run over all of them.
+    \b
+    Rules and traps:
+      - Never a box, never a bare point: the client map and the ACF-243 cards draw the ring as
+        given. 3+ points = Minkowski-padded convex hull; 1-2 points = wobbly blob.
+      - At most 12 points per QuestID+Idx1 (client #132 when the map draws more): rings are cut
+        with Visvalingam-Whyatt, then pushed back out so every spawn stays inside.
+      - Clusters (single link, --eps) become separate quest_poi rows on the same ObjectiveIndex,
+        each with the WorldMapAreaId of the zone it sits in; an existing row is reused when its
+        map holds the area (Floor/Flags kept, and Dalaran-style city rows under it get the same
+        ring). Strays under --min are dropped when a real cluster exists.
+      - Continent-wide sources (ore veins, herbs, world drops) are REPORTED and left as they are:
+        more than --max-areas clusters or one wider than --max-span is never drawn.
+      - --auto draws an item objective only for quest items (item class 12): trade goods, cloth,
+        potions are gathered/crafted/world drops whose few loot rows are incidental (--any-item).
+      - --turn-in: one blob per quest ender spawn the old turn-in POI marked (nearest to it).
+      - Spawns on no zone world map (instances) are ignored; item drops under --min-chance and
+        Chance-0 group rows (one pick of many) do not count as a source.
+      - Default is every map and phase: Gilneas spawns need --phase 8 to skip other phases' copies.
+      - Waypoint paths count (a patrol shows its whole loop, Steelsnap 1131).
+      - A kill-credit entry that is never spawned is drawn from the creatures whose KillCredit1/2
+        name it; a spell-credit tracker (taming rods, I-376) has none: give --entry.
+    \b
+    Examples:
+      zep world quest poi-area 1131 --idx 1 --entry 4548          # Steelsnap: spawns + patrol
+      zep world quest poi-area 91264 --auto --map 0 --phase 8 --eps 400
+      zep world quest poi-area 90027-90045 --auto --turn-in --out /tmp/x.sql   # profession tools
+      zep world quest poi-area 91227 --objective 0 --point 2510 -1390 --pad 30
     """
+    import re
+    import sys
     from pathlib import Path
     from lib import quest_poi_area as pa
-    pts = pa.creature_points(entry)
-    if not pts:
-        raise click.ClickException(f'creature {entry} has no spawns')
-    ring = pa.area(pts, pad=pad)
-    text = pa.sql(quest_id, idx1, ring, f'quest {quest_id} POI {idx1}: hull of creature {entry} spawns + path '
-                                        f'({len(pts)} points), padded {pad:g} yd, {len(ring)} vertices '
-                                        f'(zep world quest poi-area)')
+
+    ids = []
+    for a in quests:
+        for part in a.split(','):
+            m = re.fullmatch(r'(\d+)-(\d+)', part.strip())
+            ids += list(range(int(m[1]), int(m[2]) + 1)) if m else [int(part)]
+    ents = [int(x) for e in entry for x in e.split(',') if x.strip()]
+    gos = [int(x) for e in go for x in e.split(',') if x.strip()]
+    if not auto and not (ents or gos or point):
+        raise click.UsageError('give --auto, or sources: --entry / --go / --point')
+    if auto and (ents or gos or point):
+        raise click.UsageError('--auto reads the sources itself; drop --entry/--go/--point')
+    log = lambda m: click.echo(m, err=True)  # noqa: E731
+
+    finals, problems, notes = {}, [], []
+    for q in ids:
+        heads, pts = pa.existing(q)
+        rebuilt = {}
+        if auto:
+            try:
+                objs = pa.quest_objectives(q, min_chance, turn_in, refs, any_item)
+            except ValueError as e:
+                problems.append(str(e))
+                objs = []
+            if not objs:
+                problems.append(f'{q}: no objectives')
+            for o in objs:
+                if o.skip:
+                    problems.append(f'{q} obj {o.index} {o.what}: {o.skip}')
+                    continue
+                p = (pa.creature_points(o.creatures, map_id, phase, box, path=o.index != -1)
+                     + pa.gameobject_points(o.gameobjects, map_id, phase, box))
+                if o.index == -1:
+                    p = pa.nearest_to_old(p, heads, pts, -1)    # the ender spawn the old turn-in POI marked
+                    areas, err = pa.plan_objective(-1, p, eps=1, pad=turn_in_pad, min_size=1, limit=max_points,
+                                                   max_areas=max_areas, what=f'{q} turn-in')
+                else:
+                    areas, err = pa.plan_objective(o.index, p, eps=eps, pad=pad, min_size=min_size, limit=max_points,
+                                                   max_areas=max_areas, max_span=max_span, what=f'{q} obj {o.index} {o.what}')
+                if err:
+                    problems.append(err)
+                    continue
+                rebuilt[o.index] = areas
+        else:
+            obj = objective
+            if obj is None and idx1 is not None:
+                hit = [h for h in heads if int(h['id']) == idx1]
+                if not hit:
+                    raise click.UsageError(f'quest {q} has no quest_poi id {idx1}: give --objective')
+                obj = int(hit[0]['ObjectiveIndex'])
+            if obj is None:
+                raise click.UsageError('give --objective N (or --idx of an existing row)')
+            if point:
+                m = map_id if map_id is not None else (int(heads[0]['MapID']) if heads else None)
+                if m is None:
+                    raise click.UsageError('--point needs --map (the quest has no POI rows to take it from)')
+                areas, err = pa.plan_objective(obj, [(m, x, y) for x, y in point], eps=eps, pad=pad, min_size=1,
+                                               limit=max_points, max_areas=max_areas, max_span=max_span,
+                                               what=f'{q} obj {obj} point')
+            else:
+                p = pa.creature_points(ents, map_id, phase, box) + pa.gameobject_points(gos, map_id, phase, box)
+                areas, err = pa.plan_objective(obj, p, eps=eps, pad=pad, min_size=min_size, limit=max_points,
+                                               max_areas=max_areas, max_span=max_span, what=f'{q} obj {obj}')
+            if err:
+                raise click.ClickException(err)
+            rebuilt[obj] = areas
+        finals[q] = pa.merge(q, rebuilt, heads, pts)
+        for o, areas in sorted(rebuilt.items()):
+            for a in areas:
+                notes.append(f'WMA {a.wma}, {len(a.ring)} pts - {a.note}')
+        for h in finals[q][0]:
+            if pa.is_box(finals[q][1].get(int(h['id']), [])):
+                problems.append(f'{q} id {h["id"]} (obj {h["ObjectiveIndex"]}): still a BOX (carried, not rebuilt)')
+    for n in notes:
+        log(n)
+    for p in problems:
+        log(f'REPORT {p}')
+    argv = sys.argv[sys.argv.index('poi-area') + 1:] if 'poi-area' in sys.argv else list(quests)
+    if '--out' in argv:
+        k = argv.index('--out')
+        argv = argv[:k] + argv[k + 2:]
+    head = 'quest POIs: zep world quest poi-area ' + ' '.join(argv) + ('\n' + '\n'.join(notes) if len(notes) <= 6 else '')
+    text = pa.sql(ids, finals, head)
     if out:
         Path(out).write_text(text)
-        click.echo(f'wrote {out} ({len(ring)} points from {len(pts)})')
+        log(f'wrote {out} ({len(ids)} quests)')
     else:
         click.echo(text)
 

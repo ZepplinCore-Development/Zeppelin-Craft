@@ -479,17 +479,25 @@ INSERT INTO quest_poi (QuestID, id, ObjectiveIndex, MapID, WorldMapAreaId, Floor
   (@Q_TURTLE,  1, 0, 1, 544, 0, 0, 1, 0),
   (@Q_TRAIN,   0, -1, 1, 544, 0, 0, 1, 0);
 
+-- Objective areas = padded hulls of each beast's spawns (ACF-243, replaced hand-typed boxes):
+--   zep world quest poi-area 91212 --objective 0 --entry 900912   (91213: 900913, 91214: 900914)
 DELETE FROM quest_poi_points WHERE QuestID BETWEEN @Q_RAPTOR AND @Q_TRAIN;
 INSERT INTO quest_poi_points (QuestID, Idx1, Idx2, X, Y, VerifiedBuild) VALUES
   (@Q_RAPTOR,  0, 0, 1830, -10871, 0),
-  (@Q_RAPTOR,  1, 0, 1828, -10950, 0), (@Q_RAPTOR, 1, 1, 1828, -11075, 0),
-  (@Q_RAPTOR,  1, 2, 1740, -11075, 0), (@Q_RAPTOR, 1, 3, 1740, -10950, 0),
+  (@Q_RAPTOR, 1, 0, 1735, -10974, 0), (@Q_RAPTOR, 1, 1, 1771, -11066, 0), (@Q_RAPTOR, 1, 2, 1783, -11094, 0),
+  (@Q_RAPTOR, 1, 3, 1811, -11106, 0), (@Q_RAPTOR, 1, 4, 1840, -11094, 0), (@Q_RAPTOR, 1, 5, 1851, -11066, 0),
+  (@Q_RAPTOR, 1, 6, 1860, -10957, 0), (@Q_RAPTOR, 1, 7, 1848, -10929, 0), (@Q_RAPTOR, 1, 8, 1820, -10917, 0),
+  (@Q_RAPTOR, 1, 9, 1775, -10934, 0), (@Q_RAPTOR, 1, 10, 1747, -10946, 0),
   (@Q_PANTHER, 0, 0, 1830, -10871, 0),
-  (@Q_PANTHER, 1, 0, 1828, -10950, 0), (@Q_PANTHER, 1, 1, 1828, -11075, 0),
-  (@Q_PANTHER, 1, 2, 1740, -11075, 0), (@Q_PANTHER, 1, 3, 1740, -10950, 0),
+  (@Q_PANTHER, 1, 0, 1705, -10965, 0), (@Q_PANTHER, 1, 1, 1717, -10994, 0), (@Q_PANTHER, 1, 2, 1748, -11061, 0),
+  (@Q_PANTHER, 1, 3, 1763, -11083, 0), (@Q_PANTHER, 1, 4, 1791, -11095, 0), (@Q_PANTHER, 1, 5, 1820, -11083, 0),
+  (@Q_PANTHER, 1, 6, 1850, -11045, 0), (@Q_PANTHER, 1, 7, 1861, -11017, 0), (@Q_PANTHER, 1, 8, 1822, -10928, 0),
+  (@Q_PANTHER, 1, 9, 1794, -10916, 0), (@Q_PANTHER, 1, 10, 1745, -10925, 0), (@Q_PANTHER, 1, 11, 1717, -10937, 0),
   (@Q_TURTLE,  0, 0, 1830, -10871, 0),
-  (@Q_TURTLE,  1, 0, 1965, -10960, 0), (@Q_TURTLE, 1, 1, 1960, -11005, 0),
-  (@Q_TURTLE,  1, 2, 1890, -11010, 0), (@Q_TURTLE, 1, 3, 1885, -10955, 0),
+  (@Q_TURTLE, 1, 0, 1840, -10828, 0), (@Q_TURTLE, 1, 1, 1846, -10994, 0), (@Q_TURTLE, 1, 2, 1858, -11022, 0),
+  (@Q_TURTLE, 1, 3, 1886, -11034, 0), (@Q_TURTLE, 1, 4, 1956, -11006, 0), (@Q_TURTLE, 1, 5, 1982, -10976, 0),
+  (@Q_TURTLE, 1, 6, 1994, -10948, 0), (@Q_TURTLE, 1, 7, 1990, -10864, 0), (@Q_TURTLE, 1, 8, 1978, -10836, 0),
+  (@Q_TURTLE, 1, 9, 1912, -10764, 0), (@Q_TURTLE, 1, 10, 1884, -10752, 0), (@Q_TURTLE, 1, 11, 1856, -10764, 0),
   (@Q_TRAIN,   0, 0, 1830, -10871, 0);
 
 -- ---------------------------------------------------------------------------

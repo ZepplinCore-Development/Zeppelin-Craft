@@ -116,7 +116,7 @@ DELETE FROM `creature_questender` WHERE `quest` = @QUESTID;
 INSERT INTO `creature_questender` (`id`, `quest`) VALUES (@YSARIA, @QUESTID);
 
 -- QUEST POI (WorldMapArea 61). Darkcloud Pinnacle hull of the 32 Grimtotem
--- spawns (quest_poi_hull.py 10760,10759), 9 points, on both kill objectives.
+-- spawns (zep world quest poi-area --entry 10760,10759), 9 points, on both kill objectives.
 -- -1 = turn-in at Ysaria.
 DELETE FROM `quest_poi` WHERE `QuestID` = @QUESTID;
 INSERT INTO `quest_poi` (`QuestID`, `id`, `ObjectiveIndex`, `MapID`, `WorldMapAreaId`, `Floor`, `Priority`, `Flags`, `VerifiedBuild`) VALUES

@@ -137,7 +137,7 @@ INSERT INTO creature (guid, id, map, spawnMask, phaseMask, position_x, position_
   (14090043, @LURKER,  0, 1, @PHASE, -1455.0, 878.0, -2.1, 1.7, 120, 5, 1);
 
 -- ----------------------------------------------------------------------------
--- QUEST POI (WorldMapArea 539 Gilneas) - filled from quest_poi_hull.py --map 0 --phase 8
+-- QUEST POI (WorldMapArea 539 Gilneas) - filled from zep world quest poi-area --map 0 --phase 8
 -- --box -1600 -1200 850 950 (515 / 515,732,46), Minkowski pad 40 (ACF-243)
 -- ----------------------------------------------------------------------------
 DELETE FROM quest_poi WHERE QuestID = @Q;

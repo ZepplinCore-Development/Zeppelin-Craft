@@ -163,7 +163,7 @@ INSERT INTO creature (guid, id, map, spawnMask, phaseMask, position_x, position_
 -- ----------------------------------------------------------------------------
 DELETE FROM quest_poi WHERE QuestID IN (@Q_WOLF, @Q_FOX);
 DELETE FROM quest_poi_points WHERE QuestID IN (@Q_WOLF, @Q_FOX);
--- Hulls from quest_poi_hull.py --map 0 --phase 8 (Minkowski pad 40, --eps 400 for the wolves): wolves = all 10 spawns of
+-- Hulls from zep world quest poi-area --map 0 --phase 8 (Minkowski pad 40, --eps 400 for the wolves): wolves = all 10 spawns of
 -- 900967 (ours + ACI-504's), foxes = the 10 Blackwald Fox spawns. Re-run if
 -- ACI-504 moves its wolves.
 INSERT INTO quest_poi (QuestID, id, ObjectiveIndex, MapID, WorldMapAreaId, Floor, Priority, Flags, VerifiedBuild) VALUES

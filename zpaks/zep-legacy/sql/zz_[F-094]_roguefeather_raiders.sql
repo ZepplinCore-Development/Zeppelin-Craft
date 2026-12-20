@@ -54,7 +54,7 @@ DELETE FROM `creature_questender` WHERE `quest` = @QUESTID;
 INSERT INTO `creature_questender` (`id`, `quest`) VALUES (@HARGUN, @QUESTID);
 
 -- QUEST POI (WorldMapArea 61). Hull of the 11 Screeching Roguefeather spawns
--- (quest_poi_hull.py 4101), 7 points, on ObjectiveIndex 0 = RequiredNpcOrGo1.
+-- (zep world quest poi-area --entry 4101), 7 points, on ObjectiveIndex 0 = RequiredNpcOrGo1.
 DELETE FROM `quest_poi` WHERE `QuestID` = @QUESTID;
 INSERT INTO `quest_poi` (`QuestID`, `id`, `ObjectiveIndex`, `MapID`, `WorldMapAreaId`, `Floor`, `Priority`, `Flags`, `VerifiedBuild`) VALUES
     (@QUESTID, 0,  0, 1, 61, 0, 0, 1, 0),

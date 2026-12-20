@@ -184,7 +184,7 @@ INSERT INTO `creature_questitem` (`CreatureEntry`, `Idx`, `ItemId`, `VerifiedBui
     (@WINDCALL, 0, @SATCHEL, 0);
 
 -- QUEST POI (Thousand Needles WorldMapArea 61). Screeching Canyon hull of the 23
--- harpy spawns (quest_poi_hull.py 4100,4101,4104), 10 points, on both objectives:
+-- harpy spawns (zep world quest poi-area --entry 4100,4101,4104), 10 points, on both objectives:
 -- 0 = RequiredNpcOrGo1 (Roguefeathers), 4 = RequiredItemId1 (satchels). -1 = turn-in.
 DELETE FROM `quest_poi` WHERE `QuestID` = @QUESTID;
 INSERT INTO `quest_poi` (`QuestID`, `id`, `ObjectiveIndex`, `MapID`, `WorldMapAreaId`, `Floor`, `Priority`, `Flags`, `VerifiedBuild`) VALUES

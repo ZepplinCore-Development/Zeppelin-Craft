@@ -153,7 +153,7 @@ INSERT INTO `item_template` SET
     `VerifiedBuild` = 0;
 
 -- QUEST POI (WorldMapArea 61). Splithoof Crag hull of the 72 Galak Scout /
--- Windchaser / Wrangler spawns (quest_poi_hull.py 4094,4096,4093), 8 points,
+-- Windchaser / Wrangler spawns (zep world quest poi-area --entry 4094,4096,4093), 8 points,
 -- on all three kill objectives (0, 1, 2). -1 = turn-in at Falfindel.
 DELETE FROM `quest_poi` WHERE `QuestID` = @QUESTID;
 INSERT INTO `quest_poi` (`QuestID`, `id`, `ObjectiveIndex`, `MapID`, `WorldMapAreaId`, `Floor`, `Priority`, `Flags`, `VerifiedBuild`) VALUES

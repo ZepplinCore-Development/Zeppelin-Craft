@@ -88,7 +88,7 @@ INSERT INTO `creature_questitem` (`CreatureEntry`, `Idx`, `ItemId`, `VerifiedBui
     (@ELDER,    0, @SCALE, 0);
 
 -- QUEST POI (WorldMapArea 61), ObjectiveIndex 4 = RequiredItemId1.
--- quest_poi_hull.py 4117,4118,4119: the two clusters near the camp
+-- zep world quest poi-area --entry 4117,4118,4119: the two clusters near the camp
 -- (18 spawns around the camp, 8 north-west of Freewind Post).
 DELETE FROM `quest_poi` WHERE `QuestID` = @QUESTID;
 INSERT INTO `quest_poi` (`QuestID`, `id`, `ObjectiveIndex`, `MapID`, `WorldMapAreaId`, `Floor`, `Priority`, `Flags`, `VerifiedBuild`) VALUES

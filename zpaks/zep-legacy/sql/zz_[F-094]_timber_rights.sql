@@ -61,7 +61,7 @@ INSERT INTO `creature_questender` (`id`, `quest`) VALUES (@KURAYBIN, @QUESTID);
 -- QUEST POI (Ashenvale WorldMapArea 43). ObjectiveIndex 0 = RequiredNpcOrGo1,
 -- 1 = RequiredNpcOrGo2. The Rippers and Stone Movers share their ground, so
 -- both objectives get the same two hulls (south-west and south-east groups,
--- Scripts/F-094/quest_poi_hull.py 3782,3784 --eps 300). -1 = turn-in.
+-- zep world quest poi-area --entry 3782,3784 --eps 300). -1 = turn-in.
 DELETE FROM `quest_poi` WHERE `QuestID` = @QUESTID;
 INSERT INTO `quest_poi` (`QuestID`, `id`, `ObjectiveIndex`, `MapID`, `WorldMapAreaId`, `Floor`, `Priority`, `Flags`, `VerifiedBuild`) VALUES
     (@QUESTID, 0,  0, 1, 43, 0, 0, 1, 0),

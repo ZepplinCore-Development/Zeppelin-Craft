@@ -56,7 +56,7 @@ DELETE FROM `creature_questender` WHERE `quest` = @QUESTID;
 INSERT INTO `creature_questender` (`id`, `quest`) VALUES (@FALFINDEL, @QUESTID);
 
 -- QUEST POI (Thousand Needles WorldMapArea 61). Camp E'thok hull of the 22 Galak
--- Marauder / Stormer / Mauler spawns there (quest_poi_hull.py 4099,4097,4095,
+-- Marauder / Stormer / Mauler spawns there (zep world quest poi-area --entry 4099,4097,4095,
 -- group 1), 7 points, on both kill objectives (0, 1). -1 = turn-in at Falfindel.
 DELETE FROM `quest_poi` WHERE `QuestID` = @QUESTID;
 INSERT INTO `quest_poi` (`QuestID`, `id`, `ObjectiveIndex`, `MapID`, `WorldMapAreaId`, `Floor`, `Priority`, `Flags`, `VerifiedBuild`) VALUES

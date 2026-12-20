@@ -239,7 +239,9 @@ INSERT INTO creature_questender (id, quest) VALUES
 -- ---------------------------------------------------------------------------
 -- Quest POIs (Kezan WorldMapArea 605). -1 = turn-in; the refuse in the pit is
 -- ObjectiveIndex 4 = RequiredItemId1 (item objectives are 4-9, 0-3 are NpcOrGo;
--- stock 1516 does the same). 0 drew nothing (user).
+-- stock 1516 does the same). 0 drew nothing (user). The refuse area is the padded hull
+-- of the 23 rubbish/oil-drum nodes (zep world quest poi-area 91217 --auto, ACF-243;
+-- was a hand-typed box).
 -- ---------------------------------------------------------------------------
 DELETE FROM quest_poi WHERE QuestID BETWEEN @Q_CALL AND @Q_QUARTZ;
 INSERT INTO quest_poi (QuestID, id, ObjectiveIndex, MapID, WorldMapAreaId, Floor, Priority, Flags, VerifiedBuild) VALUES
@@ -252,8 +254,10 @@ DELETE FROM quest_poi_points WHERE QuestID BETWEEN @Q_CALL AND @Q_QUARTZ;
 INSERT INTO quest_poi_points (QuestID, Idx1, Idx2, X, Y, VerifiedBuild) VALUES
   (@Q_CALL,   0, 0, -8897, -11575, 0),
   (@Q_REFUSE, 0, 0, -8897, -11575, 0),
-  (@Q_REFUSE, 1, 0, -8850, -11530, 0), (@Q_REFUSE, 1, 1, -8850, -11705, 0),
-  (@Q_REFUSE, 1, 2, -9035, -11705, 0), (@Q_REFUSE, 1, 3, -9035, -11530, 0),
+  (@Q_REFUSE, 1, 0, -9070, -11697, 0), (@Q_REFUSE, 1, 1, -9058, -11725, 0), (@Q_REFUSE, 1, 2, -9030, -11737, 0),
+  (@Q_REFUSE, 1, 3, -8856, -11740, 0), (@Q_REFUSE, 1, 4, -8828, -11728, 0), (@Q_REFUSE, 1, 5, -8816, -11700, 0),
+  (@Q_REFUSE, 1, 6, -8813, -11586, 0), (@Q_REFUSE, 1, 7, -8831, -11510, 0), (@Q_REFUSE, 1, 8, -8898, -11492, 0),
+  (@Q_REFUSE, 1, 9, -8994, -11510, 0), (@Q_REFUSE, 1, 10, -9058, -11540, 0), (@Q_REFUSE, 1, 11, -9070, -11568, 0),
   (@Q_QUARTZ, 0, 0, -8949, -11479, 0);
 
 -- ---------------------------------------------------------------------------

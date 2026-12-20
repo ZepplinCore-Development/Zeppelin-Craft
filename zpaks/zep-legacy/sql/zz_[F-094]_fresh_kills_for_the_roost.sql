@@ -83,7 +83,7 @@ INSERT INTO `creature_questitem` (`CreatureEntry`, `Idx`, `ItemId`, `VerifiedBui
     (@COUGAR, 0, @HAUNCH, 0);
 
 -- QUEST POI (Thousand Needles WorldMapArea 61). ObjectiveIndex 4 = RequiredItemId1.
--- Hulls of the cougar spawns (quest_poi_hull.py 4124): north mesas 22, south mesas 18.
+-- Hulls of the cougar spawns (zep world quest poi-area --entry 4124): north mesas 22, south mesas 18.
 -- -1 = turn-in at Elu.
 DELETE FROM `quest_poi` WHERE `QuestID` = @QUESTID;
 INSERT INTO `quest_poi` (`QuestID`, `id`, `ObjectiveIndex`, `MapID`, `WorldMapAreaId`, `Floor`, `Priority`, `Flags`, `VerifiedBuild`) VALUES

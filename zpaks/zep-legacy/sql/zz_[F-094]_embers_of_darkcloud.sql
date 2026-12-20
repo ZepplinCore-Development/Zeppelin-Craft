@@ -165,7 +165,7 @@ INSERT INTO `creature_questitem` (`CreatureEntry`, `Idx`, `ItemId`, `VerifiedBui
     (@ELEMENTAL, 0, @CORE, 0);
 
 -- QUEST POI (WorldMapArea 61). Hull of the 10 Boiling Elemental spawns
--- (quest_poi_hull.py 10757), 4 points, on ObjectiveIndex 4 = RequiredItemId1.
+-- (zep world quest poi-area --entry 10757), 4 points, on ObjectiveIndex 4 = RequiredItemId1.
 DELETE FROM `quest_poi` WHERE `QuestID` = @QUESTID;
 INSERT INTO `quest_poi` (`QuestID`, `id`, `ObjectiveIndex`, `MapID`, `WorldMapAreaId`, `Floor`, `Priority`, `Flags`, `VerifiedBuild`) VALUES
     (@QUESTID, 0,  4, 1, 61, 0, 0, 1, 0),

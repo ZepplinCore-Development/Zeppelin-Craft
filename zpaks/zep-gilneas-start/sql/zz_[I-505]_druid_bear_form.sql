@@ -176,7 +176,7 @@ INSERT INTO quest_poi (QuestID, id, ObjectiveIndex, MapID, WorldMapAreaId, Floor
   (@Q_BODY,   1, 0,  0, 539, 0, 0, 1, 0),
   (@Q_BODY,   2, 1,  0, 539, 0, 0, 1, 0);
 DELETE FROM quest_poi_points WHERE QuestID IN (@Q_SPIRIT, @Q_BODY);
--- objectives = organic blobs from Scripts/F-094/quest_poi_hull.py --point X Y --pad 22
+-- objectives = organic blobs from zep world quest poi-area --point X Y --pad 22
 -- (spirit -2416 1732; stone / summon point -2242 1673); turn-in = Celestine's spot
 INSERT INTO quest_poi_points (QuestID, Idx1, Idx2, X, Y, VerifiedBuild) VALUES
   (@Q_SPIRIT, 0, 0, -2468, 1552, 0),

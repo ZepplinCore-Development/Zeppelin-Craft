@@ -441,7 +441,7 @@ def poi_layer(size, rings, ss=4):
     """RGBA overlay of quest POI areas (pixel rings, every quest_poi_points vertex) drawn the way the
     world map's blob frame does: the real polygon, rounded, overlapping areas merged into one blob,
     a translucent fill and a bright rim that fades out. Not a bounding box: a box on the card is a box
-    in quest_poi_points (fix the data with quest_poi_hull.py / zep world quest poi-area)."""
+    in quest_poi_points (fix the data with `zep world quest poi-area`)."""
     import numpy as np
     from PIL import Image, ImageDraw, ImageFilter
     w, h = size

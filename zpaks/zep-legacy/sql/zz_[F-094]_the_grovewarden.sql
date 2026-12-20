@@ -225,7 +225,8 @@ INSERT INTO `item_template` SET
     `VerifiedBuild` = 0;
 
 -- QUEST POI (Ashenvale WorldMapArea 43). ObjectiveIndex 0 = RequiredNpcOrGo1;
--- a small square around Elderbark's spawn and wander. -1 = turn-in at Gurda.
+-- an organic blob round Elderbark's one spawn (zep world quest poi-area 91227 --auto,
+-- ACF-243; was a hand-typed 80 yd square). -1 = turn-in at Gurda.
 DELETE FROM `quest_poi` WHERE `QuestID` = @QUESTID;
 INSERT INTO `quest_poi` (`QuestID`, `id`, `ObjectiveIndex`, `MapID`, `WorldMapAreaId`, `Floor`, `Priority`, `Flags`, `VerifiedBuild`) VALUES
     (@QUESTID, 0,  0, 1, 43, 0, 0, 1, 0),
@@ -233,8 +234,13 @@ INSERT INTO `quest_poi` (`QuestID`, `id`, `ObjectiveIndex`, `MapID`, `WorldMapAr
 
 DELETE FROM `quest_poi_points` WHERE `QuestID` = @QUESTID;
 INSERT INTO `quest_poi_points` (`QuestID`, `Idx1`, `Idx2`, `X`, `Y`, `VerifiedBuild`) VALUES
-    (@QUESTID, 0, 0, 2162, -3156, 0),
-    (@QUESTID, 0, 1, 2162, -3236, 0),
-    (@QUESTID, 0, 2, 2082, -3236, 0),
-    (@QUESTID, 0, 3, 2082, -3156, 0),
+    (@QUESTID, 0, 0, 2155, -3196, 0),
+    (@QUESTID, 0, 1, 2157, -3166, 0),
+    (@QUESTID, 0, 2, 2129, -3152, 0),
+    (@QUESTID, 0, 3, 2103, -3163, 0),
+    (@QUESTID, 0, 4, 2088, -3183, 0),
+    (@QUESTID, 0, 5, 2088, -3208, 0),
+    (@QUESTID, 0, 6, 2099, -3235, 0),
+    (@QUESTID, 0, 7, 2130, -3242, 0),
+    (@QUESTID, 0, 8, 2147, -3217, 0),
     (@QUESTID, 1, 0, 1938, -2337, 0);

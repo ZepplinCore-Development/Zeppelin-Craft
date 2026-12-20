@@ -255,7 +255,7 @@ INSERT INTO quest_poi (QuestID, id, ObjectiveIndex, MapID, WorldMapAreaId, Floor
   (@Q_WOLF,  1, 0, 0, 539, 0, 0, 1, 0),
   (@Q_TRAIN, 0, -1, 0, 539, 0, 0, 1, 0);
 
--- Objective areas = padded hulls of the spawns (Scripts/F-094/quest_poi_hull.py --map 0 --phase 8, pad 40, ACF-243):
+-- Objective areas = padded hulls of the spawns (zep world quest poi-area --map 0 --phase 8, pad 40, ACF-243):
 --   dogs   41561 --box -2600 -2200 1300 1700 --min 1 (mastiffs 14002147-149: village street + north edge)
 --   foxes  37492 --min 1 (14000806-815, the Blackwald)
 --   wolves 900967 --box -2310 -2180 1540 1720 (the 5 above, 14090000-004)
