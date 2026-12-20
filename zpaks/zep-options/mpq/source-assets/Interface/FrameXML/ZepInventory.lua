@@ -9,6 +9,8 @@
 --   Deposit (both tabs) sends every whitelisted stack in the bags to the vault.
 --   Sort (Bags tab) asks the server to merge stacks and order the backpack and general bags (ZepSortBags, core
 --          ZepItemVault::SortBags); profession bags keep their own order.
+--   Item tint (as ElvUI): red icon = you can't use it (a red line in its tooltip: level, skill, class, broken);
+--          recipes: green = already known, red = can't learn yet, none = learnable now.
 --   Bag bar toggle (Bags tab) shows the four bag slots above the grid: drop a bag on a slot to equip it, drag one
 --          off to remove it; hovering a slot dims every other bag's items.
 -- Vault order = ZepVaultOrderData.lua (`zep build vault-order`, from the world table zep_item_vault_allowed).
@@ -377,6 +379,50 @@ for _, bag in ipairs({ KEYS, 0, 1, 2, 3, 4 }) do
 	end
 end
 
+-- Item tint: read the item's tooltip once per item link and remember the answer until the character changes
+-- (level, skills, spells or recipes learned, talents). A recipe's tooltip carries the made item's tooltip after a
+-- blank line; only the recipe's own lines (before it) count, so a recipe is not red for its product's level.
+local RED_TINT, KNOWN_TINT = { 1, 0.25, 0.25 }, { 0.35, 1, 0.35 };
+local usability = {};
+local scanner = CreateFrame("GameTooltip", "ZepInventoryScanTip", nil, "GameTooltipTemplate");
+
+local function IsRed (fontString)
+	if ( not fontString or not fontString:IsShown() or (fontString:GetText() or "") == "" ) then
+		return false;
+	end
+	local r, g, b = fontString:GetTextColor();
+	return r > 0.95 and g < 0.2 and b < 0.2;
+end
+
+local function Usability (bag, slot, link, itemType)
+	local cached = usability[link];
+	if ( cached ~= nil ) then
+		return cached or nil;
+	end
+	local isRecipe = itemType == "Recipe";
+	scanner:SetOwner(WorldFrame, "ANCHOR_NONE");
+	scanner:SetBagItem(bag, slot);
+	local result = false;
+	for i = 2, scanner:NumLines() do
+		local left = _G["ZepInventoryScanTipTextLeft" .. i];
+		local text = left:GetText() or "";
+		if ( isRecipe and text == "" ) then
+			break;
+		end
+		if ( text == ITEM_SPELL_KNOWN ) then
+			result = "known";
+			break;
+		end
+		if ( IsRed(left) or IsRed(_G["ZepInventoryScanTipTextRight" .. i]) ) then
+			result = "red";
+			break;
+		end
+	end
+	scanner:Hide();
+	usability[link] = result;
+	return result or nil;
+end
+
 local function UpdateSlot (bag, button)
 	local slot = button:GetID();
 	local texture, count, locked, _, readable = GetContainerItemInfo(bag, slot);
@@ -391,9 +437,11 @@ local function UpdateSlot (bag, button)
 	button.ilvl:SetText("");
 
 	local r, g, b = BORDER[1], BORDER[2], BORDER[3];
+	local tint;
 	if ( link ) then
-		local name, _, quality, itemLevel, _, _, _, _, equipLoc = GetItemInfo(link);
+		local name, _, quality, itemLevel, _, itemType, _, _, equipLoc = GetItemInfo(link);
 		button.itemName = name;
+		tint = name and not locked and Usability(bag, slot, link, itemType);
 		if ( quality and quality >= 2 ) then
 			r, g, b = GetItemQualityColor(quality);
 		end
@@ -420,6 +468,11 @@ local function UpdateSlot (bag, button)
 		ContainerFrame_UpdateCooldown(bag, button);
 	else
 		_G[button:GetName() .. "Cooldown"]:Hide();
+	end
+	-- after the cooldown update: it resets the icon colour (white, or grey while the item can't be used yet)
+	if ( tint and button.icon:GetVertexColor() > 0.99 ) then
+		local c = tint == "red" and RED_TINT or KNOWN_TINT;
+		button.icon:SetVertexColor(c[1], c[2], c[3]);
 	end
 
 	button:SetAlpha(SearchMatch(button.itemName) and 1 or 0.25);
@@ -774,12 +827,21 @@ frame:RegisterEvent("UNIT_INVENTORY_CHANGED");
 frame:RegisterEvent("BAG_UPDATE_COOLDOWN");
 frame:RegisterEvent("UNIT_QUEST_LOG_CHANGED");
 frame:RegisterEvent("PLAYER_ENTERING_WORLD");
+-- what you can use or learn changed: forget the tints
+local RETINT = { PLAYER_LEVEL_UP = true, SKILL_LINES_CHANGED = true, SPELLS_CHANGED = true,
+	CHARACTER_POINTS_CHANGED = true, PLAYER_TALENT_UPDATE = true, ACTIVE_TALENT_GROUP_CHANGED = true };
+for event in pairs(RETINT) do
+	frame:RegisterEvent(event);
+end
 if ( HAS_VAULT ) then
 	frame:RegisterEvent("ZEP_ITEM_VAULT_UPDATE");
 end
 frame:SetScript("OnEvent", function (self, event)
 	if ( event == "ZEP_ITEM_VAULT_UPDATE" ) then
 		state.queried = nil;
+	end
+	if ( RETINT[event] ) then
+		wipe(usability);
 	end
 	if ( self:IsShown() ) then
 		state.dirty = true;
