@@ -344,14 +344,31 @@ def asset_index() -> dict[str, Path]:
     return idx
 
 
+def open_blp(path):
+    """RGBA PIL image of a BLP file.
+
+    Pillow picks the image mode from the header's alphaDepth but the DXT codec from alphaEncoding.
+    A BLP2 that says DXT3/DXT5 (alphaEncoding 1/7) with alphaDepth 0 is decoded as RGBA blocks into
+    an RGB image, so every row is read at the wrong stride and the tile comes out as grey/green
+    noise (Open Azeroth's Stormwind5.blp, 2026-12-20). The client takes the DXT format from
+    alphaEncoding as well, so read such a file as alphaDepth 8 and drop the alpha it never uses."""
+    import io
+    from PIL import Image
+    b = Path(path).read_bytes()
+    if b[:4] == b'BLP2' and len(b) > 11 and b[8] == 2 and b[9] == 0 and b[10] in (1, 7):
+        im = Image.open(io.BytesIO(b[:9] + bytes([8]) + b[10:])).convert('RGBA')
+        im.putalpha(255)
+        return im
+    return Image.open(io.BytesIO(b)).convert('RGBA')
+
+
 def _blp(rel):
     """RGBA image of a client file, or None."""
-    from PIL import Image
     f = asset_index().get(rel.lower().replace('\\', '/'))
     if not f:
         return None
     try:
-        return Image.open(f).convert('RGBA')
+        return open_blp(f)
     except Exception:
         return None
 
@@ -370,7 +387,7 @@ def _icon(name):
         for p in STOCK_ICONS.iterdir():
             if p.name.lower() == f'{name}.blp'.lower():
                 try:
-                    im = Image.open(p).convert('RGBA')
+                    im = open_blp(p)
                 except Exception:
                     pass
                 break

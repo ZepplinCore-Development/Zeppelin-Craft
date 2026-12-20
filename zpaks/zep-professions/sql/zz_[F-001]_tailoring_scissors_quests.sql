@@ -961,10 +961,10 @@ INSERT INTO `creature_questender` VALUES (@npc, @quest);
 -- =====================================================
 
 -- -----------------------------------------------------
--- Quest 90064: Dalaran (Benjamin Clegg - 26914)
+-- Quest 90064: Dalaran (Charles Worth - 28699)
 -- -----------------------------------------------------
 SET @quest := 90064;
-SET @npc := 26914;
+SET @npc := 28699;
 
 INSERT INTO `quest_template` SET
     `ID` = @quest,
@@ -982,9 +982,9 @@ INSERT INTO `quest_template` SET
     `RewardFactionID1` = 1090, -- Kirin Tor
     `RewardFactionValue1` = 5,
     `LogTitle` = 'Grand Master Tailoring Scissors',
-    `LogDescription` = 'Bring 10 Bolts of Frostweave, 3 Bolts of Imbued Frostweave and your Master Tailoring Scissors to Benjamin Clegg in Dalaran.',
+    `LogDescription` = 'Bring 10 Bolts of Frostweave, 3 Bolts of Imbued Frostweave and your Master Tailoring Scissors to Charles Worth in Dalaran.',
     `QuestDescription` = 'Frostweave is a marvel and a menace - lovely drape, but it comes off the loom half-frozen and it''ll wear your scissor pivots loose in a season. Mine are made here in Dalaran, cold-forged and rune-trued. Bring me frostweave bolts, trade in the Master pair, and I''ll set you up with Grand Master scissors that glide through it warm or frozen.$B$BRequired:$B- 10 Bolt of Frostweave$B- 3 Bolt of Imbued Frostweave$B- Master Tailoring Scissors',
-    `QuestCompletionLog` = 'Return the bolts to Benjamin Clegg in Dalaran',
+    `QuestCompletionLog` = 'Return the bolts to Charles Worth in Dalaran',
     `RewardItem1` = 57407,
     `RewardAmount1` = 1,
     `VerifiedBuild` = '0';
@@ -1103,7 +1103,8 @@ INSERT INTO `quest_poi` (`QuestID`, `id`, `ObjectiveIndex`, `MapID`, `WorldMapAr
 (90061, 0, -1, 0, 480, 0, 0, 1, 0),
 (90062, 0, -1, 530, 465, 0, 0, 1, 0),
 (90063, 0, -1, 530, 465, 0, 0, 1, 0),
-(90064, 0, -1, 571, 491, 0, 0, 1, 0),
+(90064, 0, -1, 571, 510, 0, 0, 1, 0),
+(90064, 1, -1, 571, 504, 1, 0, 3, 0),
 (90115, 0, -1, 530, 481, 0, 0, 1, 0);
 INSERT INTO `quest_poi_points` (`QuestID`, `Idx1`, `Idx2`, `X`, `Y`, `VerifiedBuild`) VALUES
 (90046, 0, 0, -8916, 801, 0),
@@ -1268,15 +1269,24 @@ INSERT INTO `quest_poi_points` (`QuestID`, `Idx1`, `Idx2`, `X`, `Y`, `VerifiedBu
 (90063, 0, 6, 195, 2602, 0),
 (90063, 0, 7, 208, 2598, 0),
 (90063, 0, 8, 222, 2603, 0),
-(90064, 0, 0, 611, -4939, 0),
-(90064, 0, 1, 605, -4925, 0),
-(90064, 0, 2, 592, -4919, 0),
-(90064, 0, 3, 580, -4924, 0),
-(90064, 0, 4, 572, -4932, 0),
-(90064, 0, 5, 566, -4947, 0),
-(90064, 0, 6, 578, -4958, 0),
-(90064, 0, 7, 592, -4954, 0),
-(90064, 0, 8, 603, -4951, 0),
+(90064, 0, 0, 5901, 753, 0),
+(90064, 0, 1, 5893, 762, 0),
+(90064, 0, 2, 5884, 772, 0),
+(90064, 0, 3, 5869, 774, 0),
+(90064, 0, 4, 5862, 759, 0),
+(90064, 0, 5, 5865, 747, 0),
+(90064, 0, 6, 5872, 736, 0),
+(90064, 0, 7, 5885, 732, 0),
+(90064, 0, 8, 5899, 738, 0),
+(90064, 1, 0, 5901, 753, 0),
+(90064, 1, 1, 5893, 762, 0),
+(90064, 1, 2, 5884, 772, 0),
+(90064, 1, 3, 5869, 774, 0),
+(90064, 1, 4, 5862, 759, 0),
+(90064, 1, 5, 5865, 747, 0),
+(90064, 1, 6, 5872, 736, 0),
+(90064, 1, 7, 5885, 732, 0),
+(90064, 1, 8, 5899, 738, 0),
 (90115, 0, 0, -2058, 5270, 0),
 (90115, 0, 1, -2059, 5285, 0),
 (90115, 0, 2, -2074, 5291, 0),
