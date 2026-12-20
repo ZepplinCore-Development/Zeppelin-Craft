@@ -1,0 +1,79 @@
+From 2f16b6963a8e5cdd0926593dcfd61fc9f0ccb03f Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Sun, 20 Dec 2026 06:26:21 +0000
+Subject: [PATCH] fix: refuse invisibility auras with a type outside 0-11
+ (ACI-593)
+
+- SPELL_AURA_MOD_INVISIBILITY (18) / MOD_INVISIBILITY_DETECT (19) index
+  FlaggedValuesArray32<..., TOTAL_INVISIBILITY_TYPES> with the misc value;
+  ported Cata types 12+ wrote out of bounds.
+- HandleModInvisibility / HandleModInvisibilityDetect log an error and
+  return for such an effect instead of indexing the array.
+- LoadSpellInfoStore logs every aura 18/19 effect with an out-of-range
+  type at startup (sql.sql).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJTszCPe7S31Jed8ChX
+---
+ .../game/Spells/Auras/SpellAuraEffects.cpp    | 20 +++++++++++++++++++
+ src/server/game/Spells/SpellMgr.cpp           |  6 ++++++
+ 2 files changed, 26 insertions(+)
+
+diff --git a/src/server/game/Spells/Auras/SpellAuraEffects.cpp b/src/server/game/Spells/Auras/SpellAuraEffects.cpp
+index b1f3ac5a0..84b015641 100644
+--- a/src/server/game/Spells/Auras/SpellAuraEffects.cpp
++++ b/src/server/game/Spells/Auras/SpellAuraEffects.cpp
+@@ -1645,6 +1645,16 @@ void AuraEffect::HandleModInvisibilityDetect(AuraApplication const* aurApp, uint
+         return;
+ 
+     Unit* target = aurApp->GetTarget();
++
++    // Zeppelin ACI-593: a misc value outside 0..TOTAL_INVISIBILITY_TYPES-1 (ported Cata types 12+)
++    // would index m_invisibilityDetect out of bounds. Refuse it; the spell data must be fixed.
++    if (GetMiscValue() < 0 || GetMiscValue() >= TOTAL_INVISIBILITY_TYPES)
++    {
++        LOG_ERROR("spells", "AuraEffect::HandleModInvisibilityDetect: spell {} effect {} has invisibility type {} (valid 0-{}), not applied to {}.",
++            GetId(), uint32(GetEffIndex()), GetMiscValue(), TOTAL_INVISIBILITY_TYPES - 1, target->GetGUID().ToString());
++        return;
++    }
++
+     InvisibilityType type = InvisibilityType(GetMiscValue());
+ 
+     if (apply)
+@@ -1670,6 +1680,16 @@ void AuraEffect::HandleModInvisibility(AuraApplication const* aurApp, uint8 mode
+         return;
+ 
+     Unit* target = aurApp->GetTarget();
++
++    // Zeppelin ACI-593: a misc value outside 0..TOTAL_INVISIBILITY_TYPES-1 (ported Cata types 12+)
++    // would index m_invisibility out of bounds. Refuse it; the spell data must be fixed.
++    if (GetMiscValue() < 0 || GetMiscValue() >= TOTAL_INVISIBILITY_TYPES)
++    {
++        LOG_ERROR("spells", "AuraEffect::HandleModInvisibility: spell {} effect {} has invisibility type {} (valid 0-{}), not applied to {}.",
++            GetId(), uint32(GetEffIndex()), GetMiscValue(), TOTAL_INVISIBILITY_TYPES - 1, target->GetGUID().ToString());
++        return;
++    }
++
+     InvisibilityType type = InvisibilityType(GetMiscValue());
+ 
+     if (apply)
+diff --git a/src/server/game/Spells/SpellMgr.cpp b/src/server/game/Spells/SpellMgr.cpp
+index ea99b0e0a..d2a328cce 100644
+--- a/src/server/game/Spells/SpellMgr.cpp
++++ b/src/server/game/Spells/SpellMgr.cpp
+@@ -3041,6 +3041,12 @@ void SpellMgr::LoadSpellInfoStore()
+             ASSERT(spellEffectInfo.ApplyAuraName < TOTAL_AURAS, "TOTAL_AURAS must be at least {}", spellEffectInfo.ApplyAuraName + 1);
+             ASSERT(spellEffectInfo.TargetA.GetTarget() < TOTAL_SPELL_TARGETS, "TOTAL_SPELL_TARGETS must be at least {}", spellEffectInfo.TargetA.GetTarget() + 1);
+             ASSERT(spellEffectInfo.TargetB.GetTarget() < TOTAL_SPELL_TARGETS, "TOTAL_SPELL_TARGETS must be at least {}", spellEffectInfo.TargetB.GetTarget() + 1);
++
++            // Zeppelin ACI-593: 3.3.5 has invisibility types 0-11 only; the aura handlers refuse anything else.
++            if ((spellEffectInfo.ApplyAuraName == SPELL_AURA_MOD_INVISIBILITY || spellEffectInfo.ApplyAuraName == SPELL_AURA_MOD_INVISIBILITY_DETECT)
++                && (spellEffectInfo.MiscValue < 0 || spellEffectInfo.MiscValue >= TOTAL_INVISIBILITY_TYPES))
++                LOG_ERROR("sql.sql", "Spell {} effect {} (aura {}) has invisibility type {}, valid 0-{}. The aura will not be applied; fix the spell data.",
++                    spellIndex, uint32(spellEffectInfo.EffectIndex), uint32(spellEffectInfo.ApplyAuraName), spellEffectInfo.MiscValue, TOTAL_INVISIBILITY_TYPES - 1);
+         }
+     }
+ 
+-- 
+2.34.1
+
