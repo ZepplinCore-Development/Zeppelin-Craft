@@ -866,8 +866,52 @@ def _op_views_count(data: bytearray, cfg: Dict[str, Any]) -> str:
     return f"skin profiles {before} -> {value}"
 
 
+OFS_N_ATTACHMENTS = 0xF0
+OFS_N_ATTACHMENT_LOOKUP = 0xF8
+ATTACHMENT_STRIDE = 40
+
+
+def _op_attachment_add(data: bytearray, cfg: Dict[str, Any]) -> str:
+    """Append one attachment point {id, bone, pos: [x, y, z], expect_count}: append-only.
+
+    The attachment table moves to the end of the file with the new record (animate track empty,
+    as every HD character attachment ships) and the attachment lookup (indexed by attachment id)
+    points `id` at it, growing if needed. Refuses an id the lookup already maps.
+    ACF-229: Spaceslam's female fel orc is the HD orc female rig with its helm point (11, bone
+    214) stripped, so a player's helmet had nowhere to attach; bone 214 is still in the rig.
+    """
+    for k in ('id', 'bone', 'pos'):
+        if k not in cfg:
+            raise M2OpError(f"m2.attachment.add requires '{k}'")
+    aid, bone = int(cfg['id']), int(cfg['bone'])
+    pos = [float(v) for v in cfg['pos']]
+    base = read_m2_header(data, allow_no_vertices=True)['base_offset']
+    _require_wotlk(data, base)
+    n, ofs = struct.unpack_from('<II', data, base + OFS_N_ATTACHMENTS)
+    if 'expect_count' in cfg and n != int(cfg['expect_count']):
+        raise M2OpError(f"model has {n} attachment(s), expected {cfg['expect_count']} — refusing")
+    nbones = struct.unpack_from('<I', data, base + 0x2C)[0]
+    if not 0 <= bone < nbones:
+        raise M2OpError(f"bone {bone} out of range (model has {nbones})")
+    ln, lo = struct.unpack_from('<II', data, base + OFS_N_ATTACHMENT_LOOKUP)
+    look = list(struct.unpack_from('<%dh' % ln, data, base + lo)) if ln else []
+    if aid < len(look) and look[aid] != -1:
+        raise M2OpError(f"attachment id {aid} already maps to record {look[aid]} — refusing")
+    rec = struct.pack('<IHH3fHhIIII', aid, bone, 0, *pos, 0, -1, 0, 0, 0, 0)
+    table = bytes(data[base + ofs:base + ofs + ATTACHMENT_STRIDE * n]) + rec
+    _relocate_array(data, base, OFS_N_ATTACHMENTS, table, n + 1)
+    look += [-1] * (aid + 1 - len(look))
+    look[aid] = n
+    if aid < ln:
+        struct.pack_into('<h', data, base + lo + 2 * aid, n)
+    else:
+        _relocate_array(data, base, OFS_N_ATTACHMENT_LOOKUP, struct.pack('<%dh' % len(look), *look), len(look))
+    return f"attachment[{n}] added: id {aid}, bone {bone}, pos {tuple(pos)}"
+
+
 # ops that only ever APPEND to the file (allowed to grow it)
-APPEND_ONLY = {'m2.texture.set', 'm2.particle.model', 'm2.texture.add', 'm2.texlookup.set', 'm2.views.count'}
+APPEND_ONLY = {'m2.texture.set', 'm2.particle.model', 'm2.texture.add', 'm2.texlookup.set', 'm2.views.count',
+               'm2.attachment.add'}
 
 # WMO group header (I-372): SMOGroupHeader batch counts at MOGP data + 0x28 (trans), 0x2A (int), 0x2C (ext);
 # file offset 0x3C/0x3E/0x40 after MVER (12 B) and the MOGP chunk header (8 B). Transition batches are drawn twice
@@ -925,6 +969,7 @@ OPS: Dict[str, Callable[[bytearray, Dict[str, Any]], str]] = {
     'm2.texture.add': _op_texture_add,
     'm2.texlookup.set': _op_texlookup_set,
     'm2.views.count': _op_views_count,
+    'm2.attachment.add': _op_attachment_add,
     'm2.camera.fov': _op_camera_fov,
     'm2.camera.pan': _op_camera_pan,
     'm2.camera.set': _op_camera_set,

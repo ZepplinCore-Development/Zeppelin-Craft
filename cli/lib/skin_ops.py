@@ -38,6 +38,9 @@ the bytes of the model it belongs to (vertex positions and bone weights live the
       beard it was modelled on (goblin 209 = ear t1 + earring t6) moves to its own group 14xx / 16xx,
       so a geoset slot can pick it independently. LOD skins split a piece into several submeshes; the
       same entry renames all of them.
+      An entry may add "submesh": n (the submesh's index in the skin) to rename just that one submesh,
+      for a piece that shares its id and texture type with the body (ACF-229 female fel orc: the
+      built-in helmet is submesh 6, id 0, on texture type 0 like the skin).
 
   {"op": "skin.geoset.island_split", "from": [102, 103], "rules": [
        {"to": 2, "box": [null, null, 0.875, null, null, null]}, {"to": 3, "key": 6, "majority": 0.5}]}
@@ -91,6 +94,11 @@ the bytes of the model it belongs to (vertex positions and bone weights live the
       Optional "texcombo": n restricts the split to the batches drawing textureComboIndex n: a submesh
       with no such batch passes through whole, and combo_add changes only those batches (F-030 worgen:
       the mane's _Extra batches move to a hair texture while the body, mouth and hair ties keep theirs).
+      A part may carry "polys": [[[u, v], [u, v], ...], ...] (UV polygons): every TRIANGLE whose own UV centroid
+      lies in one goes to that part, whatever its island says - a cut through the middle of a welded island
+      (ACI-460 worgen: the throat ruff is welded to the mane; its triangles sample the skin-tone patch of the
+      _Extra and stay on it). Islands are still classified from all their triangles. Preview a cut with
+      `zep model colour-split --cut`.
 
   {"op": "skin.overlay", "submesh": 2, "expect_id": 0,
    "variants": [{"id": 101}, {"id": 102, "batch": {"material": 4, "texcombo": 6}}, ...]}
@@ -290,11 +298,22 @@ def _op_geoset_split(sk: _Skin, model: bytes, cfg: Dict[str, Any]) -> str:
     return f'geoset.split group {group}: {len(made)} parts ({" ".join(made)})'
 
 
+def point_in_poly(u: float, v: float, poly: List[List[float]]) -> bool:
+    """Even-odd ray cast: is (u, v) inside the polygon [[u, v], ...]?"""
+    inside = False
+    n = len(poly)
+    for k in range(n):
+        (u0, v0), (u1, v1) = poly[k], poly[(k + 1) % n]
+        if (v0 > v) != (v1 > v) and u < u0 + (v - v0) * (u1 - u0) / (v1 - v0):
+            inside = not inside
+    return inside
+
+
 def _op_uv_split(sk: _Skin, model: bytes, cfg: Dict[str, Any]) -> str:
     parts = cfg['parts']
-    default = [i for i, p in enumerate(parts) if not p.get('boxes')]
+    default = [i for i, p in enumerate(parts) if not p.get('boxes') and not p.get('polys')]
     if len(default) != 1:
-        raise ValueError('skin.uv_split needs exactly one part without boxes (the default)')
+        raise ValueError('skin.uv_split needs exactly one part without boxes or polys (the default)')
     if model[:4] != b'MD20':
         raise ValueError('skin.uv_split: model is not an MD20')
     n, o = _arr(model, 0x3C)
@@ -302,6 +321,18 @@ def _op_uv_split(sk: _Skin, model: bytes, cfg: Dict[str, Any]) -> str:
         raise ValueError('skin.uv_split: skin indexes past the model\'s vertices (wrong model?)')
     uv = [struct.unpack_from('<2f', model, o + 48 * i + 32) for i in range(n)]
     only = int(cfg['texcombo']) if 'texcombo' in cfg else None
+
+    polys = [(i, poly) for i, p in enumerate(parts) for poly in p.get('polys') or []]
+
+    def tri_part(t: tuple):
+        if not polys:
+            return None
+        cu = sum(uv[sk.lookup[v]][0] for v in t) / 3 % 1.0
+        cv = sum(uv[sk.lookup[v]][1] for v in t) / 3 % 1.0
+        for i, poly in polys:
+            if point_in_poly(cu, cv, poly):
+                return i
+        return None
 
     def part_of(island: List[tuple]) -> int:
         pts = [uv[sk.lookup[v]] for t in island for v in t]
@@ -340,7 +371,10 @@ def _op_uv_split(sk: _Skin, model: bytes, cfg: Dict[str, Any]) -> str:
             split[default[0]] = tris            # not a submesh this split is about: through whole, combos kept
         else:
             for isl in islands.values():
-                split[part_of(isl)] += isl
+                home = part_of(isl)
+                for t in isl:
+                    k = tri_part(t)
+                    split[home if k is None else k].append(t)
         for i in sorted(split):
             start = len(idx)
             if start > 0xFFFF:
@@ -707,8 +741,9 @@ def _op_geoset_relabel(sk: _Skin, model: bytes, cfg: Dict[str, Any]) -> str:
     for e in cfg['relabel']:
         src, dst, tt = int(e['from']), int(e['to']), e.get('tex_type')
         hit = []
+        only = int(e['submesh']) if 'submesh' in e else None
         for j in range(len(sk.subs)):
-            if sk.sub(j)['id'] != src:
+            if sk.sub(j)['id'] != src or (only is not None and j != only):
                 continue
             if tt is not None:
                 have = types.get(j, set())
@@ -718,10 +753,12 @@ def _op_geoset_relabel(sk: _Skin, model: bytes, cfg: Dict[str, Any]) -> str:
                     raise ValueError(f'skin.geoset.relabel: submesh {j} ({src}) mixes texture types {sorted(have)}')
             hit.append(j)
         if not hit:
-            raise ValueError(f'skin.geoset.relabel: no submesh {src}' + (f' with texture type {tt}' if tt is not None else ''))
+            raise ValueError(f'skin.geoset.relabel: no submesh {src}' + (f' with texture type {tt}' if tt is not None else '')
+                             + (f' at index {only}' if only is not None else ''))
         for j in hit:
             struct.pack_into('<H', sk.subs[j], 0, dst)
-        out.append(f'{src}' + (f'/t{tt}' if tt is not None else '') + f'->{dst} x{len(hit)}')
+        out.append(f'{src}' + (f'#{only}' if only is not None else '') + (f'/t{tt}' if tt is not None else '')
+                   + f'->{dst} x{len(hit)}')
     return 'geoset.relabel: ' + ', '.join(out)
 
 
