@@ -28,6 +28,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import os
 import re
 import subprocess
@@ -404,11 +405,14 @@ def map_data(qid: int, q: dict) -> dict | None:
     if not a:
         return None
     a = a[0]
-    spots = []
-    for table, kind in (('creature_queststarter', '!'), ('creature_questender', '?')):
-        for r in _q(f"SELECT c.position_x, c.position_y FROM {table} s JOIN creature c ON c.id = s.id "
-                    f"WHERE s.quest = {int(qid)} AND c.map = {int(a['map_id'])} LIMIT 1"):
-            spots.append((kind, float(r[0]), float(r[1])))
+    spots = []      # (kind, x, y, 'creature 123' | 'gameobject 456'): the source decides a joint !? marker
+    for kind, role in (('!', 'queststarter'), ('?', 'questender')):
+        for tbl in ('creature', 'gameobject'):
+            r = _q(f"SELECT c.position_x, c.position_y, s.id FROM {tbl}_{role} s JOIN {tbl} c ON c.id = s.id "
+                   f"WHERE s.quest = {int(qid)} AND c.map = {int(a['map_id'])} ORDER BY c.guid LIMIT 1")
+            if r:
+                spots.append((kind, float(r[0][0]), float(r[0][1]), f'{tbl} {r[0][2]}'))
+                break
     overlays = _dbc(f"SELECT texture_name, texture_width, texture_height, offset_x, offset_y FROM worldmapoverlay "
                     f"WHERE map_area_id = {wma}")
     return dict(dir=a['area_name'], left=float(a['loc_left']), right=float(a['loc_right']),
@@ -417,10 +421,68 @@ def map_data(qid: int, q: dict) -> dict | None:
                        if int(r['WorldMapAreaId']) == wma], spots=spots)
 
 
+JOINT_YD = 15                   # giver and turn-in closer than this (or the same NPC/GO) = one !? marker
+POI_FILL = (255, 196, 0)        # quest area: yellow wash ...
+POI_RIM = (255, 226, 90)        # ... with a bright soft rim, like the world map blob
+
+
+def _chaikin(ring, n=4):
+    """Corner-cut a closed ring n times: the hull's straight edges and corners become a rounded blob."""
+    for _ in range(n):
+        out = []
+        for i, (x0, y0) in enumerate(ring):
+            x1, y1 = ring[(i + 1) % len(ring)]
+            out += [(0.75 * x0 + 0.25 * x1, 0.75 * y0 + 0.25 * y1), (0.25 * x0 + 0.75 * x1, 0.25 * y0 + 0.75 * y1)]
+        ring = out
+    return ring
+
+
+def poi_layer(size, rings, ss=4):
+    """RGBA overlay of quest POI areas (pixel rings, every quest_poi_points vertex) drawn the way the
+    world map's blob frame does: the real polygon, rounded, overlapping areas merged into one blob,
+    a translucent fill and a bright rim that fades out. Not a bounding box: a box on the card is a box
+    in quest_poi_points (fix the data with quest_poi_hull.py / zep world quest poi-area)."""
+    import numpy as np
+    from PIL import Image, ImageDraw, ImageFilter
+    w, h = size
+    mask = Image.new('L', (w * ss, h * ss), 0)
+    md = ImageDraw.Draw(mask)
+    for ring in rings:
+        md.polygon([(x * ss, y * ss) for x, y in _chaikin(ring)], fill=255)
+    mask = mask.resize(size, Image.LANCZOS)
+    m = np.asarray(mask, dtype=np.float32) / 255
+    rim = m - np.asarray(mask.filter(ImageFilter.MinFilter(5)), dtype=np.float32) / 255      # ~2 px inside edge
+    glow = np.asarray(Image.fromarray((rim * 255).astype('uint8')).filter(ImageFilter.GaussianBlur(4)),
+                      dtype=np.float32) / 255
+    fill_a = m * 0.30
+    rim_a = np.clip(np.maximum(rim * 0.95, glow * 1.4), 0, 1)
+    a = rim_a + fill_a * (1 - rim_a)
+    t = np.divide(rim_a, a, out=np.zeros_like(a), where=a > 0)[..., None]
+    rgb = np.array(POI_FILL, np.float32) * (1 - t) + np.array(POI_RIM, np.float32) * t
+    out = np.dstack([rgb, a[..., None] * 255]).clip(0, 255).astype('uint8')
+    return Image.fromarray(out, 'RGBA')
+
+
+def quest_marker(d, x, y, kind, r=13):
+    """Quest giver '!' / turn-in '?' badge; kind '!?' = one badge for a quest that starts and ends at
+    the same NPC or spot (two side-by-side badges read as two places)."""
+    from PIL import ImageFont
+    if kind == '!?':
+        r += 3
+    d.ellipse([x - r, y - r, x + r, y + r], fill=(30, 20, 0, 255), outline=(255, 209, 0, 255), width=3)
+    if kind == '!?':
+        f = ImageFont.truetype(str(FONT), 20)
+        for ch, dx in (('!', -5), ('?', 4)):
+            d.text((x + dx, y + 1), ch, font=f, fill=(255, 209, 0), anchor='mm', stroke_width=1, stroke_fill=(0, 0, 0))
+    else:
+        d.text((x, y + 1), kind, font=ImageFont.truetype(str(FONT), 22), fill=(255, 209, 0), anchor='mm',
+               stroke_width=1, stroke_fill=(0, 0, 0))
+
+
 def draw_map(m: dict):
     """The zone's world map (fully explored: base tiles + every overlay) with the quest's POI areas,
     the giver (!) and the turn-in (?). RGBA image MAP_W x MAP_H, or None without map art."""
-    from PIL import Image, ImageDraw, ImageFont
+    from PIL import Image, ImageDraw
     d0 = m['dir']
     base = Image.new('RGBA', (1024, 768), (0, 0, 0, 255))
     found = 0
@@ -446,28 +508,25 @@ def draw_map(m: dict):
     def xy(wx, wy):
         return ((m['left'] - wy) / (m['left'] - m['right']) * MAP_W,
                 (m['top'] - wx) / (m['top'] - m['bottom']) * MAP_H)
-    lay = Image.new('RGBA', img.size, (0, 0, 0, 0))
-    d = ImageDraw.Draw(lay)
-    for idx, pts in m['polys']:
-        if idx < 0 or len(pts) < 3:
-            continue
-        poly = [xy(x, y) for x, y in pts]
-        d.polygon(poly, fill=(255, 196, 0, 70))
-        d.line(poly + [poly[0]], fill=(255, 220, 60, 230), width=3, joint='curve')
-    img.alpha_composite(lay)
+    img.alpha_composite(poi_layer(img.size, [[xy(x, y) for x, y in pts] for idx, pts in m['polys']
+                                             if idx >= 0 and len(pts) >= 3]))
     d = ImageDraw.Draw(img)
-    f = ImageFont.truetype(str(FONT), 22)
-    turnin = [xy(*pts[0]) for idx, pts in m['polys'] if idx < 0 and pts]
-    marks = [(k, *xy(x, y)) for k, x, y in m['spots']]
+    turnin = [pts[0] for idx, pts in m['polys'] if idx < 0 and pts]
+    spots = list(m['spots'])
     if turnin:                          # the POI turn-in point is where the client draws the ?
-        marks = [mk for mk in marks if mk[0] != '?'] + [('?', *turnin[0])]
-    r = 13
+        src = next((sp[3] for sp in spots if sp[0] == '?'), '')
+        spots = [sp for sp in spots if sp[0] != '?'] + [('?', *turnin[0], src)]
+    giver = next((sp for sp in spots if sp[0] == '!'), None)
+    ender = next((sp for sp in spots if sp[0] == '?'), None)
+    if giver and ender and (giver[3] == ender[3] or math.dist(giver[1:3], ender[1:3]) <= JOINT_YD):
+        spots = [('!?', *ender[1:])]    # starts and ends at the same NPC/spot: one marker, not two places
+    marks = [(sp[0], *xy(sp[1], sp[2])) for sp in spots]
     marks = [mk for mk in marks if 0 <= mk[1] <= MAP_W and 0 <= mk[2] <= MAP_H]   # giver/ender in another zone
+    r = 13
     for k, x, y in sorted(marks, key=lambda t: t[0] == '?'):
         if k == '!' and any(abs(x - mx) < 2 * r and abs(y - my) < 2 * r for kk, mx, my in marks if kk == '?'):
-            x -= 2 * r + 4              # giver and ender side by side, not on top of each other
-        d.ellipse([x - r, y - r, x + r, y + r], fill=(30, 20, 0, 255), outline=(255, 209, 0, 255), width=3)
-        d.text((x, y + 1), k, font=f, fill=(255, 209, 0), anchor='mm', stroke_width=1, stroke_fill=(0, 0, 0))
+            x -= 2 * r + 4              # two different NPCs close together: side by side, not on top
+        quest_marker(d, x, y, k, r)
     return img
 
 

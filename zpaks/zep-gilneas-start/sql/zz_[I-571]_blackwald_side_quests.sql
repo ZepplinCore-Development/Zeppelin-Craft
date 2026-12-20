@@ -163,7 +163,7 @@ INSERT INTO creature (guid, id, map, spawnMask, phaseMask, position_x, position_
 -- ----------------------------------------------------------------------------
 DELETE FROM quest_poi WHERE QuestID IN (@Q_WOLF, @Q_FOX);
 DELETE FROM quest_poi_points WHERE QuestID IN (@Q_WOLF, @Q_FOX);
--- Hulls from quest_poi_hull.py --phase 8 (pad 40): wolves = all 10 spawns of
+-- Hulls from quest_poi_hull.py --map 0 --phase 8 (Minkowski pad 40, --eps 400 for the wolves): wolves = all 10 spawns of
 -- 900967 (ours + ACI-504's), foxes = the 10 Blackwald Fox spawns. Re-run if
 -- ACI-504 moves its wolves.
 INSERT INTO quest_poi (QuestID, id, ObjectiveIndex, MapID, WorldMapAreaId, Floor, Priority, Flags, VerifiedBuild) VALUES
@@ -172,16 +172,29 @@ INSERT INTO quest_poi (QuestID, id, ObjectiveIndex, MapID, WorldMapAreaId, Floor
     (@Q_FOX,  0,  4, 0, 539, 0, 0, 1, 0),
     (@Q_FOX,  1, -1, 0, 539, 0, 0, 1, 0);
 INSERT INTO quest_poi_points (QuestID, Idx1, Idx2, X, Y, VerifiedBuild) VALUES
-    (@Q_WOLF, 0, 0, -2329, 1620, 0),
-    (@Q_WOLF, 0, 1, -2087, 1362, 0),
-    (@Q_WOLF, 0, 2, -2001, 1479, 0),
-    (@Q_WOLF, 0, 3, -1990, 1568, 0),
-    (@Q_WOLF, 0, 4, -2250, 1735, 0),
-    (@Q_WOLF, 0, 5, -2299, 1707, 0),
+    (@Q_WOLF, 0, 0, -2330, 1610, 0),
+    (@Q_WOLF, 0, 1, -2318, 1582, 0),
+    (@Q_WOLF, 0, 2, -2128, 1372, 0),
+    (@Q_WOLF, 0, 3, -2100, 1360, 0),
+    (@Q_WOLF, 0, 4, -2072, 1372, 0),
+    (@Q_WOLF, 0, 5, -2007, 1472, 0),
+    (@Q_WOLF, 0, 6, -1995, 1500, 0),
+    (@Q_WOLF, 0, 7, -1990, 1570, 0),
+    (@Q_WOLF, 0, 8, -2002, 1598, 0),
+    (@Q_WOLF, 0, 9, -2202, 1728, 0),
+    (@Q_WOLF, 0, 10, -2230, 1740, 0),
+    (@Q_WOLF, 0, 11, -2298, 1708, 0),
     (@Q_WOLF, 1, 0, -2058, 1270, 0),
-    (@Q_FOX,  0, 0, -2335, 1706, 0),
-    (@Q_FOX,  0, 1, -2236, 1454, 0),
-    (@Q_FOX,  0, 2, -2107, 1341, 0),
-    (@Q_FOX,  0, 3, -1973, 1371, 0),
-    (@Q_FOX,  0, 4, -2196, 1691, 0),
+    (@Q_FOX, 0, 0, -2349, 1676, 0),
+    (@Q_FOX, 0, 1, -2234, 1452, 0),
+    (@Q_FOX, 0, 2, -2148, 1350, 0),
+    (@Q_FOX, 0, 3, -2120, 1339, 0),
+    (@Q_FOX, 0, 4, -2005, 1355, 0),
+    (@Q_FOX, 0, 5, -1977, 1367, 0),
+    (@Q_FOX, 0, 6, -1965, 1395, 0),
+    (@Q_FOX, 0, 7, -1977, 1424, 0),
+    (@Q_FOX, 0, 8, -2161, 1680, 0),
+    (@Q_FOX, 0, 9, -2189, 1692, 0),
+    (@Q_FOX, 0, 10, -2309, 1716, 0),
+    (@Q_FOX, 0, 11, -2337, 1705, 0),
     (@Q_FOX,  1, 0, -2456, 1550, 0);

@@ -255,17 +255,48 @@ INSERT INTO quest_poi (QuestID, id, ObjectiveIndex, MapID, WorldMapAreaId, Floor
   (@Q_WOLF,  1, 0, 0, 539, 0, 0, 1, 0),
   (@Q_TRAIN, 0, -1, 0, 539, 0, 0, 1, 0);
 
--- Objective boxes: mastiffs 14002147/14002149 (village street) and 14002148 (north edge);
--- foxes 14000806-815 (the Blackwald); wolves 14090000-004 above.
+-- Objective areas = padded hulls of the spawns (Scripts/F-094/quest_poi_hull.py --map 0 --phase 8, pad 40, ACF-243):
+--   dogs   41561 --box -2600 -2200 1300 1700 --min 1 (mastiffs 14002147-149: village street + north edge)
+--   foxes  37492 --min 1 (14000806-815, the Blackwald)
+--   wolves 900967 --box -2310 -2180 1540 1720 (the 5 above, 14090000-004)
 DELETE FROM quest_poi_points WHERE QuestID BETWEEN @Q_DOG AND @Q_TRAIN;
 INSERT INTO quest_poi_points (QuestID, Idx1, Idx2, X, Y, VerifiedBuild) VALUES
   (@Q_DOG,   0, 0, -2438, 1537, 0),
-  (@Q_DOG,   1, 0, -2345, 1545, 0), (@Q_DOG, 1, 1, -2345, 1455, 0),
-  (@Q_DOG,   1, 2, -2480, 1455, 0), (@Q_DOG, 1, 3, -2480, 1545, 0),
+  (@Q_DOG, 1, 0, -2501, 1472, 0),
+  (@Q_DOG, 1, 1, -2489, 1443, 0),
+  (@Q_DOG, 1, 2, -2461, 1432, 0),
+  (@Q_DOG, 1, 3, -2433, 1443, 0),
+  (@Q_DOG, 1, 4, -2335, 1494, 0),
+  (@Q_DOG, 1, 5, -2323, 1523, 0),
+  (@Q_DOG, 1, 6, -2335, 1551, 0),
+  (@Q_DOG, 1, 7, -2363, 1563, 0),
+  (@Q_DOG, 1, 8, -2452, 1547, 0),
+  (@Q_DOG, 1, 9, -2480, 1536, 0),
+  (@Q_DOG, 1, 10, -2492, 1507, 0),
   (@Q_FOX,   0, 0, -2438, 1537, 0),
-  (@Q_FOX,   1, 0, -2000, 1690, 0), (@Q_FOX, 1, 1, -2000, 1370, 0),
-  (@Q_FOX,   1, 2, -2320, 1370, 0), (@Q_FOX, 1, 3, -2320, 1690, 0),
+  (@Q_FOX, 1, 0, -2349, 1676, 0),
+  (@Q_FOX, 1, 1, -2234, 1452, 0),
+  (@Q_FOX, 1, 2, -2148, 1350, 0),
+  (@Q_FOX, 1, 3, -2120, 1339, 0),
+  (@Q_FOX, 1, 4, -2005, 1355, 0),
+  (@Q_FOX, 1, 5, -1977, 1367, 0),
+  (@Q_FOX, 1, 6, -1965, 1395, 0),
+  (@Q_FOX, 1, 7, -1977, 1424, 0),
+  (@Q_FOX, 1, 8, -2161, 1680, 0),
+  (@Q_FOX, 1, 9, -2189, 1692, 0),
+  (@Q_FOX, 1, 10, -2309, 1716, 0),
+  (@Q_FOX, 1, 11, -2337, 1705, 0),
   (@Q_WOLF,  0, 0, -2438, 1537, 0),
-  (@Q_WOLF,  1, 0, -2185, 1715, 0), (@Q_WOLF, 1, 1, -2185, 1545, 0),
-  (@Q_WOLF,  1, 2, -2305, 1545, 0), (@Q_WOLF, 1, 3, -2305, 1715, 0),
+  (@Q_WOLF, 1, 0, -2330, 1610, 0),
+  (@Q_WOLF, 1, 1, -2318, 1582, 0),
+  (@Q_WOLF, 1, 2, -2268, 1532, 0),
+  (@Q_WOLF, 1, 3, -2240, 1520, 0),
+  (@Q_WOLF, 1, 4, -2212, 1532, 0),
+  (@Q_WOLF, 1, 5, -2172, 1572, 0),
+  (@Q_WOLF, 1, 6, -2160, 1600, 0),
+  (@Q_WOLF, 1, 7, -2190, 1700, 0),
+  (@Q_WOLF, 1, 8, -2202, 1728, 0),
+  (@Q_WOLF, 1, 9, -2230, 1740, 0),
+  (@Q_WOLF, 1, 10, -2298, 1708, 0),
+  (@Q_WOLF, 1, 11, -2310, 1680, 0),
   (@Q_TRAIN, 0, 0, -2438, 1537, 0);
