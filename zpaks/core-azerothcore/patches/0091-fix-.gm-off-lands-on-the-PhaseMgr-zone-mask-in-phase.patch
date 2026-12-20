@@ -1,0 +1,47 @@
+From 66a21a9868aaa44e98475f791aad34230e39b659 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Sun, 20 Dec 2026 07:56:38 +0000
+Subject: [PATCH] fix: .gm off lands on the PhaseMgr zone mask in phased zones
+ (ACI-575)
+
+- Player::SetGameMaster(false) restored the aura/normal phase mask only, so
+  `.gm off` in Gilneas/Kezan/Lost Isles left the player in Phase 1 with every
+  phased NPC hidden until the next zone change.
+- After PLAYER_EXTRA_GM_ON is cleared, call PhaseMgr::Recalculate(); unphased
+  zones keep the aura/normal mask. Client terrain swap follows ZepTerrain.lua's poll.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJTszCPe7S31Jed8ChX
+---
+ src/server/game/Entities/Player/Player.cpp | 8 ++++++++
+ 1 file changed, 8 insertions(+)
+
+diff --git a/src/server/game/Entities/Player/Player.cpp b/src/server/game/Entities/Player/Player.cpp
+index 8d2554bd2..39520d641 100644
+--- a/src/server/game/Entities/Player/Player.cpp
++++ b/src/server/game/Entities/Player/Player.cpp
+@@ -65,6 +65,7 @@
+ #include "OutdoorPvPMgr.h"
+ #include "Pet.h"
+ #include "PetitionMgr.h"
++#include "PhaseMgr.h" // Zeppelin ACI-575 SetGameMaster(false) -> Recalculate
+ #include "QuestDef.h"
+ #include "RBAC.h"
+ #include "Realm.h"
+@@ -2280,6 +2281,13 @@ void Player::SetGameMaster(bool on)
+         SetPhaseMask(newPhase, false);
+ 
+         m_ExtraFlags &= ~ PLAYER_EXTRA_GM_ON;
++
++        // Zeppelin ACI-575: in a zone with phase_definitions the aura mask above is wrong (Gilneas
++        // dropped to Phase 1 and hid every phased NPC). Let PhaseMgr pick the zone mask; it must run
++        // after the GM flag is cleared or it keeps PHASEMASK_ANYWHERE. Unphased zones keep newPhase.
++        // The client terrain swap follows on ZepTerrain.lua's phase-mask poll.
++        if (PhaseMgr* pm = GetPhaseMgr())
++            pm->Recalculate();
+         SetFactionForRace(getRace(true));
+         RemovePlayerFlag(PLAYER_FLAGS_GM);
+         RemoveUnitFlag2(UNIT_FLAG2_ALLOW_CHEAT_SPELLS);
+-- 
+2.34.1
+
