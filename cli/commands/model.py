@@ -2220,3 +2220,49 @@ def model_skin_slots(zpaks, displays, spawned_only):
         click.echo(f"{f['display']:>6}  slot{f['slot']} {f['kind']:<7} {f['name'] or '-':<28} "
                    f"{f['model']} [{src}]  {owner.get(f['display'], '')}  {who}")
     click.echo(f'{len(found)} finding(s) over {len(only) if only is not None else len(cdi)} display(s)')
+
+@model.command('anim-weights')
+@click.argument('paths', nargs=-1, required=True, type=click.Path(exists=True, dir_okay=False))
+@click.option('--anim', 'anim_id', type=int, help='animation id to change (AnimationData id, e.g. 135 Fly)')
+@click.option('--weight', 'weights', multiple=True,
+              help='VARIATION=WEIGHT, repeat for every variation; weights sum to 32767 (0x7FFF)')
+def model_anim_weights(paths, anim_id, weights):
+    """List or set an M2's animation variation weights (M2Sequence.frequency), in place (ACI-537).
+
+    The 3.3.5 client picks one variation of an animation by these weights every time it starts
+    the animation. A model can carry a variation that does not look like its name. RAVEN.M2
+    Fly (135) var 1 is a 4 s glide with the wings held still, at weight 16383 = half the time, so
+    Gilnean Crows took off without flapping at random. Find such a variation with
+    the list view (duration, flags) plus a bone-motion check, then zero its weight.
+
+    Without --anim it only lists the sequences. With --anim, name EVERY variation of that id and
+    make the weights sum to 32767, so the weighted pick never falls through. Same file size,
+    nothing else moves. Edit the source-assets file AND its parsed-assets copy (a same-size
+    edit is skipped by --parse-build), then build the zpak's patch.
+
+    \b
+    Example (ACI-537, Gilnean Crow always flaps):
+        zep model anim-weights --anim 135 --weight 0=32767 --weight 1=0 \\
+          zpaks/zep-gilneas-start/mpq/source-assets/CREATURE/Raven/raven.M2 \\
+          zpaks/zep-gilneas-start/mpq/parsed-assets/CREATURE/RAVEN/RAVEN.M2
+    """
+    from lib.m2_anim_weights import sequences, set_weights
+    for p in paths:
+        data = Path(p).read_bytes()
+        if anim_id is not None:
+            w = {}
+            for spec in weights:
+                v, _, f = spec.partition('=')
+                w[int(v)] = int(f)
+            try:
+                new = set_weights(data, anim_id, w)
+            except ValueError as e:
+                raise click.ClickException(f"{p}: {e}")
+            if new != data:
+                Path(p).write_bytes(new)
+            data = new
+        click.echo(p)
+        for i, aid, var, dur, flags, freq, vnext, alias in sequences(data):
+            if anim_id is None or aid == anim_id:
+                click.echo(f"  seq {i:3d}  anim {aid:4d} var {var}  {dur:6d} ms  flags 0x{flags:x}  "
+                           f"weight {freq:5d}  next {vnext} alias {alias}")

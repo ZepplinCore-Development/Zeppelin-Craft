@@ -22,13 +22,36 @@
 --   2 SET_FLY fly 1 + disableGravity 1 -> the MoveRandom spline carries the Flying flag -> Fly (135);
 --   3 SET_MOVEMENT_SPEED walk 3.2 (8 yd/s) -> MoveRandom always walks (creature_template_movement
 --     Random NULL), so the walk speed is the flight speed. 8 yd/s covers ~40 yd before the 5 s despawn.
--- Respawn restores the perch: LoadCreaturesAddon re-applies bytes1 (sit) and UpdateMovementFlags drops
--- CAN_FLY / DISABLE_GRAVITY on the ground. All live via `.reload smart_scripts`.
+--
+-- 3) Some crows still folded their wings mid-flight (low take-offs, also seen live).
+-- MoveRandom picks a destination z of start z + rand x 50, so many legs barely climb. While the crow
+-- moves, Creature::Update re-runs UpdateMovementFlags every few yards. Within the ground tolerance it
+-- counts as "not in air" and drops CAN_FLY + DISABLE_GRAVITY (SMSG_SPLINE_MOVE_GRAVITY_ENABLE), and
+-- the next leg is a ground spline. The client then plays the folded-wing ground pose (RAVEN.M2 has no
+-- Walk/Run). flags_extra NO_MOVE_FLAGS_UPDATE (0x200) keeps the take-off flags for the whole flight.
+-- Despawn resets DISABLE_GRAVITY (setDeathState), and row 4 clears CAN_FLY/gravity again on respawn,
+-- so the crow perches normally (addon bytes1 puts the sit back).
+--
+-- 4) Caw on take-off (user request). The donor has no take-off sound (no PLAY_SOUND in its SAI, and
+-- RAVEN's display has no sound row), so row 5 plays stock SoundEntries 4554 StormCrowAttack (three
+-- random A/B/C caws, about 1.2 s, Sound\Creature\StormCrow in common.MPQ, no client patch). It is
+-- positional (distance 1 = PlayDistanceSound, from the crow) and has event_chance 40, so about 3 crows
+-- in an 8-crow flock caw, not a wall of noise. It is the last link, because a failed chance roll
+-- stops the chain.
+-- 5) Client side, not in this file: RAVEN.M2 Fly (135) has two variations at equal weight. Var 1 is a
+-- 4 s glide with the wings held still, so half of all take-offs played no flap even with the flight
+-- flags right ("they wouldn't always flap", live too). Its weight is set to 0 in zep-gilneas-start's
+-- RAVEN.M2 (gitignored; redo after any re-port):
+--   zep model anim-weights --anim 135 --weight 0=32767 --weight 1=0 <source-assets raven.M2> <parsed RAVEN.M2>
+-- SAI rows are live via `.reload smart_scripts` for new spawns; flags_extra via
+-- `.reload creature_template 50260`; spawned flocks re-init their AI only at a worldserver restart.
+
+UPDATE creature_template SET flags_extra = flags_extra | 0x200 WHERE entry = 50260;
 
 UPDATE smart_scripts SET event_param5 = 1, link = 1
 WHERE entryorguid = 50260 AND source_type = 0 AND id = 0 AND event_type = 10;
 
-DELETE FROM smart_scripts WHERE entryorguid = 50260 AND source_type = 0 AND id IN (1, 2, 3);
+DELETE FROM smart_scripts WHERE entryorguid = 50260 AND source_type = 0 AND id IN (1, 2, 3, 4, 5);
 INSERT INTO smart_scripts SET
   entryorguid = 50260,
   source_type = 0,
@@ -58,7 +81,7 @@ INSERT INTO smart_scripts SET
   entryorguid = 50260,
   source_type = 0,
   id = 3,
-  link = 0,
+  link = 5,
   event_type = 61,
   event_chance = 100,
   action_type = 136,
@@ -67,3 +90,29 @@ INSERT INTO smart_scripts SET
   action_param3 = 2,
   target_type = 1,
   comment = 'Gilnean Crow - Linked - Walk speed 3.2 = 8 yd/s flight (ACI-537)';
+INSERT INTO smart_scripts SET
+  entryorguid = 50260,
+  source_type = 0,
+  id = 4,
+  link = 0,
+  event_type = 11,
+  event_chance = 100,
+  action_type = 60,
+  action_param1 = 0,
+  action_param2 = 0,
+  action_param3 = 0,
+  target_type = 1,
+  comment = 'Gilnean Crow - On Respawn - Clear Fly + Disable Gravity, perch again (ACI-537)';
+INSERT INTO smart_scripts SET
+  entryorguid = 50260,
+  source_type = 0,
+  id = 5,
+  link = 0,
+  event_type = 61,
+  event_chance = 40,
+  action_type = 4,
+  action_param1 = 4554,
+  action_param2 = 0,
+  action_param3 = 1,
+  target_type = 1,
+  comment = 'Gilnean Crow - Linked - 40% caw on take-off, StormCrowAttack (ACI-537)';
