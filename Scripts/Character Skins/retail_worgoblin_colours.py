@@ -6,7 +6,8 @@ layout, which retail also still ships for the old colours. So each new colour is
 
   1. retail HD body atlas of the new colour N, and of each colour k we already offer
   2. k = the colour whose retail HD body is nearest in tone to N
-  3. one CIE Lab move from retail HD body k's lit colour to retail HD body N's (lightness scaled, hue shifted)
+  3. one CIE Lab move from retail HD body k's lit colour to retail HD body N's (lightness scaled, hue shifted
+     in proportion to each pixel's lightness)
   4. every CharSections texture of our colour k (body, _Extra, faces of every type, underwear) put
      through that map; only skin/fur-like pixels change, so eyes and DK glow keep their paint (F-230G)
 
@@ -52,6 +53,7 @@ OURS = Path('/workspace/project/data/dbc/CharSections.dbc')
 ID_BASE = 60000
 # our race -> (retail race, {sex: retail customization option})
 RACES = {9: (9, {0: 100, 1: 105}), 12: (22, {0: 203, 1: 208})}
+LIT_WEIGHT_RACES = {12}    # shift(): hue offset in proportion to lightness (ACI-460); goblins (9) not yet checked
 BODY_TARGET = '1'           # ChrModelTextureTarget of the body atlas
 COLS = ('id', 'race', 'gender', 'base', 't1', 't2', 't3', 'flags', 'type', 'color')
 
@@ -120,12 +122,27 @@ def lit_lab(px):
     return to_lab(px[lum >= np.median(lum)].mean(axis=0))
 
 
-def shift(im, src_lab, dst_lab):
+def shift(im, src_lab, dst_lab, lit_weight=False):
     """One colour move for every pixel: lightness scaled, hue (a*, b*) shifted by the two retail bodies' difference.
     A fitted RGB map bent the fur's tones apart region by region (torso one colour, legs another: user report)."""
     lab = to_lab(im)
+    # the hue offset scales with the pixel's lightness against the lit colour (capped at 1): one full offset on dark fur
+    # is a strong cast, and gave our worgen 11 (retail 12, from 03) navy _Extra fur and strands where retail paints
+    # them grey (user report: "heaps of blue" on male skin 7). Worgen only (LIT_WEIGHT_RACES) until goblins are checked.
+    # A per-lightness-band match against the retail HD
+    # atlases was tried and dropped: their black padding and non-fur regions skew the end bands (black and red
+    # blotches on female 12 / 21).
+    move = dst_lab[1:] - src_lab[1:]
+    if lit_weight:
+        weight = np.clip(lab[..., :1] / max(src_lab[0], 1), 0, 1)
+        # and the source's own hue variation (each pixel's a*/b* off the lit colour) is damped as the move grows:
+        # our 01 paints arms, shins and strands teal-grey, which reads as shade under brown but as blue strokes once
+        # the body is fox orange (worgen 12 = Gilnean male "Skin 7": user report). Small moves keep it all.
+        keep = float(np.clip(1 - np.linalg.norm(move) / 20, 0.35, 1))
+        lab[..., 1:] = src_lab[1:] + keep * (lab[..., 1:] - src_lab[1:]) + weight * move
+    else:
+        lab[..., 1:] += move
     lab[..., 0] *= dst_lab[0] / max(src_lab[0], 1)
-    lab[..., 1:] += dst_lab[1:] - src_lab[1:]
     return from_lab(lab)
 
 
@@ -201,7 +218,7 @@ def main():
                             rgba = np.asarray(Image.fromarray(rgba.astype(np.uint8), 'RGBA').resize(im.shape[1::-1])).astype(float)
                         bins = (im // 4).astype(int).clip(0, 63)
                         keep = np.clip(1 - (dist[bins[..., 0], bins[..., 1], bins[..., 2]] - 12) / 24, 0, 1)[..., None]
-                        res = keep * shift(im, src_lab, dst_lab) + (1 - keep) * im
+                        res = keep * shift(im, src_lab, dst_lab, race in LIT_WEIGHT_RACES) + (1 - keep) * im
                         name = r[col][:-4] + f'_zr{colour}.blp'
                         dst = ASSETS / name.replace('\\', '/')
                         dst.parent.mkdir(parents=True, exist_ok=True)

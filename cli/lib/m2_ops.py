@@ -963,7 +963,52 @@ def _op_wmo_doodad_lift(data: bytearray, cfg: Dict[str, Any]) -> str:
     return f"lifted {len(cfg['doodads'])} doodads"
 
 
+OFS_N_LIGHTS = 0x108          # WotLK header: M2Array<M2Light>
+LIGHT_STRIDE = 156
+LIGHT_COLOR_TRACK = {'ambient': 16, 'diffuse': 56}   # M2Track<C3Vector> offsets inside M2Light
+
+
+def _op_light_color(data: bytearray, cfg: Dict[str, Any]) -> str:
+    """Set every key of one M2 light's ambient or diffuse colour track.
+
+        {"op": "m2.light.color", "index": 2, "track": "diffuse",
+         "expect": [0.729, 0.831, 0.827], "value": [0.809, 0.809, 0.809]}
+
+    A glue scene lights the character with the scene model's own lights. The Alliance create scene's light 2 is a
+    cyan fill (0.73, 0.83, 0.83 x 1.98) at character height: warm human skin hides it, grey and brown worgen fur
+    turned blue (ACI-460). `expect` (the current first key, +-0.002) makes a changed donor fail loudly."""
+    base = read_m2_header(data, allow_no_vertices=True)['base_offset']
+    _require_wotlk(data, base)
+    track = cfg.get('track', 'diffuse')
+    if track not in LIGHT_COLOR_TRACK:
+        raise M2OpError(f"m2.light.color: track must be one of {sorted(LIGHT_COLOR_TRACK)}")
+    value = [float(v) for v in cfg['value']]
+    if len(value) != 3 or not all(0.0 <= v <= 4.0 for v in value):
+        raise M2OpError(f"m2.light.color: value must be 3 floats in [0, 4], got {cfg['value']}")
+    index = int(cfg.get('index', 0))
+    n, ofs = struct.unpack_from('<II', data, base + OFS_N_LIGHTS)
+    if index >= n:
+        raise M2OpError(f"m2.light.color: light index {index} but model has {n} light(s)")
+    at = base + ofs + index * LIGHT_STRIDE + LIGHT_COLOR_TRACK[track]
+    _nts, _ots, nvs, ovs = struct.unpack_from('<IIII', data, at + 4)
+    keys = []
+    for k in range(nvs):
+        n2, o2 = struct.unpack_from('<II', data, base + ovs + 8 * k)
+        keys += [base + o2 + 12 * j for j in range(n2)]
+    if not keys:
+        raise M2OpError(f"m2.light.color: light {index} {track} track has no keys")
+    first = struct.unpack_from('<3f', data, keys[0])
+    if 'expect' in cfg and any(abs(a - float(b)) > 0.002 for a, b in zip(first, cfg['expect'])):
+        raise M2OpError(f"m2.light.color: light {index} {track} is {tuple(round(c, 4) for c in first)}, "
+                        f"expected {cfg['expect']}")
+    for k in keys:
+        struct.pack_into('<3f', data, k, *value)
+    return (f"light[{index}].{track} {tuple(round(c, 3) for c in first)} -> {tuple(value)} "
+            f"({len(keys)} key{'s' if len(keys) != 1 else ''})")
+
+
 OPS: Dict[str, Callable[[bytearray, Dict[str, Any]], str]] = {
+    'm2.light.color': _op_light_color,
     'wmo.doodad.lift': _op_wmo_doodad_lift,
     'm2.texture.set': _op_texture_set,
     'm2.texture.add': _op_texture_add,

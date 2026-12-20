@@ -29,10 +29,19 @@
     ]
   },
   "INTERFACE/GLUES/MODELS/UI_ALLIANCE/UI_ALLIANCECREATE.M2": {
-    "note": "F-151 character CREATE scene - a copy of the Alliance scene left at the DONOR camera (fov 0.87, aim z 1.0725, no ops), so character create keeps the framing it always had while character select runs the tightened 0.60 + panned camera in UI_ALLIANCE.M2. Both screens go through GlueParent.lua SetBackgroundModel(), and character create calls it for the whole Alliance faction (CharacterCreate.lua: faction == \"Alliance\" -> SetBackgroundModel(CharacterCreate, \"HUMAN\")), so a single shared file cannot serve both. IT MUST DIFFER IN FILENAME, NOT JUST FOLDER: a first attempt published this as UI_ALLIANCE_CREATE/UI_ALLIANCE.M2 - same stem, different directory - and the create screen kept rendering the select scene, so the client resolves or caches these by filename stem and handed back the already-loaded UI_ALLIANCE.M2. Changing the stem removes that collision and keeps the file in the folder the pack already loads from, the same variant pattern as the pack's own UI_Alliance2.m2. Published via copy_from so it is derived at build time from the upstream pack rather than an untracked duplicate binary; the skins follow the stem because the client derives <model path minus extension>NN.skin.",
+    "note": "F-151 character CREATE scene - a copy of the Alliance scene left at the DONOR camera (fov 0.87, aim z 1.0725, no ops), so character create keeps the framing it always had while character select runs the tightened 0.60 + panned camera in UI_ALLIANCE.M2. Both screens go through GlueParent.lua SetBackgroundModel(), and character create calls it for the whole Alliance faction (CharacterCreate.lua: faction == \"Alliance\" -> SetBackgroundModel(CharacterCreate, \"HUMAN\")), so a single shared file cannot serve both. IT MUST DIFFER IN FILENAME, NOT JUST FOLDER: a first attempt published this as UI_ALLIANCE_CREATE/UI_ALLIANCE.M2 - same stem, different directory - and the create screen kept rendering the select scene, so the client resolves or caches these by filename stem and handed back the already-loaded UI_ALLIANCE.M2. Changing the stem removes that collision and keeps the file in the folder the pack already loads from, the same variant pattern as the pack's own UI_Alliance2.m2. Published via copy_from so it is derived at build time from the upstream pack rather than an untracked duplicate binary; the skins follow the stem because the client derives <model path minus extension>NN.skin. ACI-460: light 2 is a cyan point fill (0.729, 0.831, 0.827 x 1.98) at character height that turned grey and brown worgen fur blue in the creator (worgen looked right at character select, a different scene). Set to neutral grey of the same luma (0.809); character select (UI_ALLIANCE.M2) keeps the donor light.",
     "copy_from": "INTERFACE/GLUES/MODELS/UI_ALLIANCE/UI_ALLIANCE.M2",
     "base_sha256": "972c9ecff6876da3a7480cd20338ab42a88fd0ccfbfc9063af87d32a2e6bd759",
-    "result_sha256": "972c9ecff6876da3a7480cd20338ab42a88fd0ccfbfc9063af87d32a2e6bd759"
+    "result_sha256": "baef4f440600604b8761a9d60b3dfc5b68e8e54b187a897f3062814c79fc5188",
+    "ops": [
+      {
+        "op": "m2.light.color",
+        "index": 2,
+        "track": "diffuse",
+        "expect": [0.729, 0.831, 0.827],
+        "value": [0.809, 0.809, 0.809]
+      }
+    ]
   },
   "INTERFACE/GLUES/MODELS/UI_ALLIANCE/UI_ALLIANCECREATE00.SKIN": {
     "note": "F-151 skin 00 for the character-create copy; must share the M2's stem.",
