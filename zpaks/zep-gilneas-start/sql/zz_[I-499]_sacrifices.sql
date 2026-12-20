@@ -36,6 +36,15 @@
 --     and leg 3 get detour points (section 4);
 --   * the jumps were a 10 yd high hop: MoveJump apex = speedZ^2 / (2 * 19.29), so the donor's
 --     speedZ 20 is 10.4 yd over a 13 yd jump (section 5).
+-- ACI-540 (2026-12-20 user report):
+--   * the stalkers were aggressive and ran at the horse unasked: they are DEFENSIVE now (row 9),
+--     only the torch rounds one up;
+--   * "30 cap in 10 s of a 2 minute ride": the torch hit every stalker in 5 yd; it now takes one
+--     per throw with a 2.5 s cooldown (dbc/[I-499]_spell.sql 67063);
+--   * the pack lived too long: Rebel Cannons along the road shoot the burning pack, and the
+--     cathedral cannon fires a final barrage at the end of the ride (section 7);
+--   * the pack ran faster than the horse (1.6 vs 1.3), reached its slot, stood, ran again: run
+--     speed 1.3 = the horse's, wider slots 5-13 yd (SmartAI::SetFollow never inherits speed).
 -- This file sorts after the AUTO files, so it overrides two AUTO-owned sets by DELETE-by-id
 -- + INSERT: the 35229 Bloodfang Stalker SAI (AUTO 65_smart_scripts) and the 67063 Throw
 -- Torch target conditions (AUTO 70_conditions). Regenerating the AUTO files keeps this
@@ -67,13 +76,20 @@ UPDATE creature_template SET `KillCredit1` = 0 WHERE entry = 35229;  -- was 3558
 --     (duration index 21): it kills a stalker 60 s after the hit, mid-ride (the ride is
 --     ~105 s), and each tick re-enters combat with the horse. So the pack swaps it for 59216
 --     Burning Corpse (dummy aura with the fire visual, what AUTO's JUST_DIED row cast);
---   * run speed 1.6 (template 1.14, horse 1.3) so the pack keeps up, FOLLOW the horse (the
---     SPELLHIT invoker; Throw Torch is the horse's spell) at one of six random slots behind;
+--   * run speed 1.3 (template 1.14) = the horse's 1.3, FOLLOW the horse (the SPELLHIT invoker;
+--     Throw Torch is the horse's spell) at one of six random slots 5-13 yd behind. SmartAI::SetFollow
+--     passes inheritSpeed false, so the follower runs at its OWN speed; a faster one (1.6, the first
+--     cut) reached its slot, stood until the horse had moved 2-4 yd (FollowMovementGenerator
+--     PositionOkay tolerance 0.25 + 2 x range, squared) and ran again: run/stand flicker. At the
+--     same speed a follower that trails its slot by more than that stays on one running spline;
 --   * scatter: the horse SET_DATAs 2 1 to stalkers within 100 yd at the cathedral and when the
 --     rider gets off (horse rows 19/20); burning ones stop following, run off and despawn 3 s
 --     later (FORCE_DESPAWN = normal 300 s respawn). Stall net: the follow actionlist despawns
 --     the stalker 150 s after the hit if no horse ever releases it;
---   * respawn puts a stalker back to normal: flags, aggressive, speed 1.14, wander.
+--   * respawn puts a stalker back to normal: flags, speed 1.14, wander; and DEFENSIVE (also at
+--     the first spawn: the ACI-338 core change runs RESPAWN rows at AI init), so a stalker never
+--     runs at the horse on its own; Northgate Rebels still pull it into fights (row 12);
+--   * Rebel Cannons (section 7) shoot burning pack members: rows 14-18.
 DELETE FROM smart_scripts WHERE source_type = 0 AND entryorguid = 35229;
 INSERT INTO smart_scripts (`entryorguid`, `source_type`, `id`, `link`, `event_type`, `event_phase_mask`, `event_chance`, `event_flags`, `event_param1`, `event_param2`, `event_param3`, `event_param4`, `action_type`, `action_param1`, `action_param2`, `action_param3`, `action_param4`, `action_param5`, `action_param6`, `target_type`, `target_param1`, `target_param2`, `target_param3`, `target_param4`, `target_x`, `target_y`, `target_z`, `target_o`, `comment`) VALUES
   (35229, 0, 0, 1, 8, 0, 100, 1, 67063, 0, 0, 0, 33, 35582, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 0, 'Bloodfang Stalker - torched (not yet burning) -> Bloodfang Stalker rounded up (35582, to the horse''s rider)'),
@@ -82,37 +98,44 @@ INSERT INTO smart_scripts (`entryorguid`, `source_type`, `id`, `link`, `event_ty
   (35229, 0, 3, 4, 61, 0, 100, 0, 0, 0, 0, 0, 18, 768, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Bloodfang Stalker - torched -> IMMUNE_TO_PC|IMMUNE_TO_NPC (never fights the rider)'),
   (35229, 0, 4, 5, 61, 0, 100, 0, 0, 0, 0, 0, 28, 67063, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Bloodfang Stalker - torched -> drop the torch DoT (5 %/3 s, infinite: would kill it mid-ride)'),
   (35229, 0, 5, 6, 61, 0, 100, 0, 0, 0, 0, 0, 11, 59216, 2, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Bloodfang Stalker - torched -> keeps burning (59216 visual = in the pack)'),
-  (35229, 0, 6, 7, 61, 0, 100, 0, 0, 0, 0, 0, 136, 1, 1, 6, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Bloodfang Stalker - torched -> run speed 1.6 (keeps up with the horse, 1.3)'),
+  (35229, 0, 6, 7, 61, 0, 100, 0, 0, 0, 0, 0, 136, 1, 1, 3, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Bloodfang Stalker - torched -> run speed 1.3 = the horse''s (a faster follower reaches its slot and stands, run/stand flicker; ACI-540)'),
   (35229, 0, 7, 0, 61, 0, 100, 0, 0, 0, 0, 0, 88, 3522900, 3522905, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Bloodfang Stalker - torched -> chase the horse (random pack slot)'),
   (35229, 0, 8, 9, 11, 0, 100, 0, 0, 0, 0, 0, 19, 768, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Bloodfang Stalker - respawn -> attackable again'),
-  (35229, 0, 9, 10, 61, 0, 100, 0, 0, 0, 0, 0, 8, 2, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Bloodfang Stalker - respawn -> aggressive'),
+  (35229, 0, 9, 10, 61, 0, 100, 0, 0, 0, 0, 0, 8, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Bloodfang Stalker - spawn/respawn -> DEFENSIVE: never runs at the horse or a passer-by on its own; the torch rounds it up (ACI-540)'),
   (35229, 0, 10, 11, 61, 0, 100, 0, 0, 0, 0, 0, 136, 1, 1, 14286, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Bloodfang Stalker - respawn -> template run speed 1.14286'),
   (35229, 0, 11, 0, 61, 0, 100, 0, 0, 0, 0, 0, 89, 5, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Bloodfang Stalker - respawn -> wander (AUTO row 4)'),
   (35229, 0, 12, 0, 38, 0, 100, 0, 1, 1, 0, 0, 49, 0, 0, 0, 0, 0, 0, 19, 36057, 35, 0, 0, 0, 0, 0, 0, 'Bloodfang Stalker - Northgate Rebel nearby (data 1 1) -> attack it (AUTO row 5; not when burning)'),
-  (35229, 0, 13, 0, 38, 0, 100, 0, 2, 1, 0, 0, 80, 3522906, 2, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Bloodfang Stalker - horse released the pack (data 2 1) -> scatter (burning only; allowOverride 1: the pack-slot list is still running its 150 s stall net)');
+  (35229, 0, 13, 0, 38, 0, 100, 0, 2, 1, 0, 0, 80, 3522906, 2, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Bloodfang Stalker - horse released the pack (data 2 1) -> scatter (burning only; allowOverride 1: the pack-slot list is still running its 150 s stall net)'),
+  (35229, 0, 14, 15, 38, 0, 30, 0, 3, 1, 0, 0, 142, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Bloodfang Stalker - Rebel Cannon volley (data 3 1, invoker = the cannon; burning only, 30 % per volley) -> 1 % health: the cannonball kills it'),
+  (35229, 0, 15, 16, 61, 0, 100, 0, 0, 0, 0, 0, 19, 768, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Bloodfang Stalker - cannon target -> drop IMMUNE_TO_PC|NPC (else the cannon cannot hit it)'),
+  (35229, 0, 16, 17, 61, 0, 100, 0, 0, 0, 0, 0, 134, 6252, 2, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Bloodfang Stalker - the cannon fires 6252 Southsea Cannon Fire at it (stock flaming cannonball + explosion, triggered)'),
+  (35229, 0, 17, 0, 61, 0, 100, 0, 0, 0, 0, 0, 41, 3000, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Bloodfang Stalker - cannon target -> corpse gone 3 s later (normal respawn)'),
+  (35229, 0, 18, 15, 38, 0, 100, 0, 3, 2, 0, 0, 142, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Bloodfang Stalker - final barrage at the cathedral (data 3 2; burning only, every one) -> 1 % health, then rows 15-17');
 
 -- SAI conditions (22: SourceGroup = row id + 1, ConditionTarget 1 = the stalker itself).
 DELETE FROM conditions WHERE SourceTypeOrReferenceId = 22 AND SourceEntry = 35229 AND SourceId = 0;
 INSERT INTO conditions (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry`, `SourceId`, `ElseGroup`, `ConditionTypeOrReference`, `ConditionTarget`, `ConditionValue1`, `ConditionValue2`, `ConditionValue3`, `NegativeCondition`, `ErrorType`, `ErrorTextId`, `ScriptName`, `Comment`) VALUES
   (22, 1, 35229, 0, 0, 1, 1, 59216, 0, 0, 1, 0, 0, '', 'Bloodfang Stalker - torch credit only while not burning (ACI-540)'),
   (22, 13, 35229, 0, 0, 1, 1, 59216, 0, 0, 1, 0, 0, '', 'Bloodfang Stalker - fights Northgate Rebels only while not burning (ACI-540)'),
-  (22, 14, 35229, 0, 0, 1, 1, 59216, 0, 0, 0, 0, 0, '', 'Bloodfang Stalker - scatters on the horse''s release only when burning (ACI-540)');
+  (22, 14, 35229, 0, 0, 1, 1, 59216, 0, 0, 0, 0, 0, '', 'Bloodfang Stalker - scatters on the horse''s release only when burning (ACI-540)'),
+  (22, 15, 35229, 0, 0, 1, 1, 59216, 0, 0, 0, 0, 0, '', 'Bloodfang Stalker - Rebel Cannon volley hits only the burning pack (ACI-540)'),
+  (22, 19, 35229, 0, 0, 1, 1, 59216, 0, 0, 0, 0, 0, '', 'Bloodfang Stalker - final cathedral barrage hits only the burning pack (ACI-540)');
 
 -- Pack slots (FOLLOW dist, angle in degrees behind the horse's facing) + the 150 s stall net,
 -- and the scatter list. Actionlist invoker = the SPELLHIT invoker = the horse.
 DELETE FROM smart_scripts WHERE source_type = 9 AND entryorguid BETWEEN 3522900 AND 3522906;
 INSERT INTO smart_scripts (`entryorguid`, `source_type`, `id`, `link`, `event_type`, `event_phase_mask`, `event_chance`, `event_flags`, `event_param1`, `event_param2`, `event_param3`, `event_param4`, `action_type`, `action_param1`, `action_param2`, `action_param3`, `action_param4`, `action_param5`, `action_param6`, `target_type`, `target_param1`, `target_param2`, `target_param3`, `target_param4`, `target_x`, `target_y`, `target_z`, `target_o`, `comment`) VALUES
-  (3522900, 9, 0, 0, 0, 0, 100, 0, 0, 0, 0, 0, 29, 3, 180, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 0, 'Bloodfang Stalker pack - slot 3 yd, 180 deg'),
+  (3522900, 9, 0, 0, 0, 0, 100, 0, 0, 0, 0, 0, 29, 5, 180, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 0, 'Bloodfang Stalker pack - slot 5 yd, 180 deg'),
   (3522900, 9, 1, 0, 0, 0, 100, 0, 150000, 150000, 0, 0, 41, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Bloodfang Stalker pack - stall net'),
-  (3522901, 9, 0, 0, 0, 0, 100, 0, 0, 0, 0, 0, 29, 4, 150, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 0, 'Bloodfang Stalker pack - slot 4 yd, 150 deg'),
+  (3522901, 9, 0, 0, 0, 0, 100, 0, 0, 0, 0, 0, 29, 7, 150, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 0, 'Bloodfang Stalker pack - slot 7 yd, 150 deg'),
   (3522901, 9, 1, 0, 0, 0, 100, 0, 150000, 150000, 0, 0, 41, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Bloodfang Stalker pack - stall net'),
-  (3522902, 9, 0, 0, 0, 0, 100, 0, 0, 0, 0, 0, 29, 4, 210, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 0, 'Bloodfang Stalker pack - slot 4 yd, 210 deg'),
+  (3522902, 9, 0, 0, 0, 0, 100, 0, 0, 0, 0, 0, 29, 7, 210, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 0, 'Bloodfang Stalker pack - slot 7 yd, 210 deg'),
   (3522902, 9, 1, 0, 0, 0, 100, 0, 150000, 150000, 0, 0, 41, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Bloodfang Stalker pack - stall net'),
-  (3522903, 9, 0, 0, 0, 0, 100, 0, 0, 0, 0, 0, 29, 6, 165, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 0, 'Bloodfang Stalker pack - slot 6 yd, 165 deg'),
+  (3522903, 9, 0, 0, 0, 0, 100, 0, 0, 0, 0, 0, 29, 10, 165, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 0, 'Bloodfang Stalker pack - slot 10 yd, 165 deg'),
   (3522903, 9, 1, 0, 0, 0, 100, 0, 150000, 150000, 0, 0, 41, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Bloodfang Stalker pack - stall net'),
-  (3522904, 9, 0, 0, 0, 0, 100, 0, 0, 0, 0, 0, 29, 6, 195, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 0, 'Bloodfang Stalker pack - slot 6 yd, 195 deg'),
+  (3522904, 9, 0, 0, 0, 0, 100, 0, 0, 0, 0, 0, 29, 10, 195, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 0, 'Bloodfang Stalker pack - slot 10 yd, 195 deg'),
   (3522904, 9, 1, 0, 0, 0, 100, 0, 150000, 150000, 0, 0, 41, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Bloodfang Stalker pack - stall net'),
-  (3522905, 9, 0, 0, 0, 0, 100, 0, 0, 0, 0, 0, 29, 8, 180, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 0, 'Bloodfang Stalker pack - slot 8 yd, 180 deg'),
+  (3522905, 9, 0, 0, 0, 0, 100, 0, 0, 0, 0, 0, 29, 13, 180, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 0, 'Bloodfang Stalker pack - slot 13 yd, 180 deg'),
   (3522905, 9, 1, 0, 0, 0, 100, 0, 150000, 150000, 0, 0, 41, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Bloodfang Stalker pack - stall net'),
   (3522906, 9, 0, 0, 0, 0, 100, 0, 0, 0, 0, 0, 29, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Bloodfang Stalker pack - scatter: stop following'),
   (3522906, 9, 1, 0, 0, 0, 100, 0, 0, 0, 0, 0, 89, 15, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Bloodfang Stalker pack - scatter: run off (wanders back toward its spawn)'),
@@ -227,6 +250,7 @@ INSERT INTO smart_scripts (`entryorguid`, `source_type`, `id`, `link`, `event_ty
   (35231, 0, 3, 0, 27, 1, 100, 0, 0, 0, 0, 0, 80, 3523100, 2, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Sacrifices - rider aboard -> fetch Crowley, ride'),
   (35231, 0, 4, 0, 27, 1, 100, 0, 0, 0, 0, 0, 75, 900954, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 0, 'Sacrifices - rider aboard -> rider bar 900954 (Throw Torch)'),
   (35231, 0, 5, 0, 17, 0, 100, 0, 35230, 0, 0, 0, 64, 1, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 0, 'Sacrifices - remember Crowley (stored target 1)'),
+  (35231, 0, 6, 0, 58, 0, 100, 0, 0, 352312, 0, 0, 45, 4, 1, 0, 0, 0, 0, 9, 900970, 0, 60, 1, 0, 0, 0, 0, 'Sacrifices - at the cathedral: the Rebel Cannon there fires the final barrage at the pack (ACI-540). Own row, not in the row 10 chain: a row SmartAIMgr skips (e.g. 900970 not loaded yet) would cut the eject off; id 6 runs before row 10''s scatter'),
   (35231, 0, 8, 0, 58, 0, 100, 0, 0, 352310, 0, 0, 80, 3523101, 2, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Sacrifices - leg 1 done -> jump, leg 2'),
   (35231, 0, 9, 0, 58, 0, 100, 0, 0, 352311, 0, 0, 80, 3523102, 2, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Sacrifices - leg 2 done -> jump, leg 3'),
   (35231, 0, 10, 11, 58, 0, 100, 0, 0, 352312, 0, 0, 28, 900954, 0, 0, 0, 0, 0, 29, 0, 0, 0, 0, 0, 0, 0, 0, 'Sacrifices - at the cathedral: strip the rider bar before the eject'),
@@ -270,3 +294,86 @@ INSERT INTO smart_scripts (`entryorguid`, `source_type`, `id`, `link`, `event_ty
   (35230, 0, 0, 0, 54, 0, 100, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Crowley (horse) - passive passenger'),
   (35230, 0, 1, 0, 54, 0, 100, 0, 0, 0, 0, 0, 80, 3523000, 2, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Crowley (horse) - on summon -> board the horse'),
   (35230, 0, 2, 0, 60, 0, 100, 0, 20000, 30000, 25000, 40000, 1, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Crowley (horse) - You''ll never catch us, you blasted mongrels! (now and then)');
+
+-- ============================================================
+-- 7. Rebel Cannon barrage 900970 (ACI-540, 2026-12-20)
+-- ============================================================
+-- "The worgen persist too long": in retail, rebel cannon fire thins the pack chasing the horse.
+-- Four non-vehicle cannons (display 29757 = the cathedral Rebel Cannon 35317, which is the 14218
+-- vehicle and must not be clickable along the route) stand beside the road, phase 8 (Sacrifices):
+--   * every 2.5-3.5 s each one SET_DATAs 3 1 to the living stalkers within 30 yd; a BURNING one
+--     (in a pack) takes the hit with 30 % chance per volley (35229 rows 14-17): 1 % health, its
+--     IMMUNE_TO_PC|NPC drops, and the cannon (the DATA_SET invoker) casts stock 6252 Southsea
+--     Cannon Fire at it (flaming cannonball missile, fire impact + area explosion, 40 yd, no
+--     Cata port) which kills it; the corpse goes 3 s later. 30 % x 2-3 volleys while a pack
+--     passes takes about half of it;
+--   * the cathedral cannon also fires the final barrage: the horse SET_DATAs it 4 1 at the end of
+--     the ride (horse row 6), and it SET_DATAs 3 2 to every stalker within 40 yd (6252's range); every
+--     burning one is shot (row 18). The horse's scatter (data 2 1) still runs right after for
+--     anything out of its reach.
+-- The cannon fires on SMART_EVENT_UPDATE (60), not UPDATE_OOC: the first hit puts it in combat
+-- with the stalker. It is passive and never targetable (NOT_SELECTABLE | IMMUNE_TO_PC); it must
+-- NOT be IMMUNE_TO_NPC (Unit::_IsValidAttackTarget refuses an NPC target to an NPC-immune caster).
+-- Faction 2203 = Crowley's (the horse's), hostile to the stalkers' 2179.
+-- New template + spawns: worldserver restart.
+DELETE FROM creature_template WHERE entry = 900970;
+INSERT INTO creature_template SET
+  `entry` = 900970,
+  `name` = 'Rebel Cannon',
+  `subname` = NULL,
+  `IconName` = '',
+  `minlevel` = 5,
+  `maxlevel` = 5,
+  `exp` = 0,
+  `faction` = 2203,
+  `npcflag` = 0,
+  `speed_walk` = 1,
+  `speed_run` = 1,
+  `speed_swim` = 1,
+  `speed_flight` = 1,
+  `detection_range` = 0,
+  `rank` = 0,
+  `DamageModifier` = 0.75,
+  `BaseAttackTime` = 2000,
+  `RangeAttackTime` = 2000,
+  `BaseVariance` = 1,
+  `RangeVariance` = 1,
+  `unit_class` = 1,
+  `unit_flags` = 33554688,    -- NOT_SELECTABLE 0x2000000 | IMMUNE_TO_PC 0x100 (not IMMUNE_TO_NPC: see above)
+  `unit_flags2` = 2048,
+  `type` = 9,                 -- mechanical
+  `type_flags` = 0,
+  `AIName` = 'SmartAI',
+  `MovementType` = 0,
+  `HoverHeight` = 1,
+  `HealthModifier` = 10,
+  `ManaModifier` = 1,
+  `ArmorModifier` = 10,
+  `ExperienceModifier` = 1,
+  `RegenHealth` = 1,
+  `flags_extra` = 2,          -- CIVILIAN: never aggroes
+  `ScriptName` = '';
+
+DELETE FROM creature_template_model WHERE CreatureID = 900970;
+INSERT INTO creature_template_model (CreatureID, Idx, CreatureDisplayID, DisplayScale, Probability, VerifiedBuild) VALUES
+  (900970, 0, 29757, 1, 1, 0);        -- Rebel Cannon 35317's display
+
+DELETE FROM creature_template_movement WHERE CreatureId = 900970;
+INSERT INTO creature_template_movement (CreatureId, Ground, Swim, Flight, Rooted, Chase, Random, InteractionPauseTimer) VALUES
+  (900970, 1, 0, 0, 1, 0, 0, 0);
+
+-- Spawns beside the road (spots = stalker spawn points, so on the ground and on the mesh),
+-- facing the road. Guid block 14090300-14090309 (ACF-242 hand spawns). Distance along the
+-- 954 yd route / time into the ~105 s ride: 390 yd / 43 s, 617 / 68 s, 794 / 87 s, cathedral.
+DELETE FROM creature WHERE guid BETWEEN 14090300 AND 14090309;
+INSERT INTO creature (guid, id, map, spawnMask, phaseMask, position_x, position_y, position_z, orientation, spawntimesecs, wander_distance, MovementType, Comment) VALUES
+  (14090300, 900970, 0, 1, 8, -1640.00, 1725.90, 21.296, 4.712, 300, 0, 0, 'ACI-540 Sacrifices Rebel Cannon - street before the bridge'),
+  (14090301, 900970, 0, 1, 8, -1484.08, 1655.13, 20.569, 4.900, 300, 0, 0, 'ACI-540 Sacrifices Rebel Cannon - leg 3 east road'),
+  (14090302, 900970, 0, 1, 8, -1440.58, 1519.75, 20.891, 1.700, 300, 0, 0, 'ACI-540 Sacrifices Rebel Cannon - leg 3 south square'),
+  (14090303, 900970, 0, 1, 8, -1520.50, 1590.00, 26.540, 3.400, 300, 0, 0, 'ACI-540 Sacrifices Rebel Cannon - cathedral terrace, final barrage');
+
+DELETE FROM smart_scripts WHERE source_type = 0 AND entryorguid = 900970;
+INSERT INTO smart_scripts (`entryorguid`, `source_type`, `id`, `link`, `event_type`, `event_phase_mask`, `event_chance`, `event_flags`, `event_param1`, `event_param2`, `event_param3`, `event_param4`, `action_type`, `action_param1`, `action_param2`, `action_param3`, `action_param4`, `action_param5`, `action_param6`, `target_type`, `target_param1`, `target_param2`, `target_param3`, `target_param4`, `target_x`, `target_y`, `target_z`, `target_o`, `comment`) VALUES
+  (900970, 0, 0, 0, 11, 0, 100, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Rebel Cannon (Sacrifices) - spawn -> passive'),
+  (900970, 0, 1, 0, 60, 0, 100, 0, 2000, 3000, 2500, 3500, 45, 3, 1, 0, 0, 0, 0, 9, 35229, 0, 30, 1, 0, 0, 0, 0, 'Rebel Cannon (Sacrifices) - volley: stalkers within 30 yd (the burning pack takes 30 % hits, 35229 row 14)'),
+  (900970, 0, 2, 0, 38, 0, 100, 0, 4, 1, 0, 0, 45, 3, 2, 0, 0, 0, 0, 9, 35229, 0, 40, 1, 0, 0, 0, 0, 'Rebel Cannon (Sacrifices) - horse at the cathedral (data 4 1) -> final barrage on every burning stalker within 40 yd (35229 row 18)');

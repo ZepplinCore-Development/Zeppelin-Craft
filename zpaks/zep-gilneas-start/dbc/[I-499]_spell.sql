@@ -73,7 +73,15 @@ INSERT INTO spell SET
 -- 0x40000, same trap as 68219: on the override bar the client would swap the caster to a
 -- charmer/creator the rider does not have and never send the cast. Kept ALLOW_WHILE_RIDING
 -- 0x1000.
-UPDATE spell SET `attributes_ex_6` = 4096 WHERE id = 67063;  -- was 266240 (0x41000)
+-- ACI-540 (2026-12-20, "30 cap in 10 s of a 2 minute ride"): the torch is a 5 yd area with no
+-- target cap, so one throw into a stalker group rounded up 12-27 at once. One stalker per
+-- throw (max_affected_targets 1, AC picks one at random from the area) and a 2.5 s cooldown
+-- (was 1.5 s): 30 needs at least 75 s of the ~105 s ride, with ~14 throws of slack.
+UPDATE spell SET
+  `attributes_ex_6` = 4096,      -- was 266240 (0x41000)
+  `max_affected_targets` = 1,    -- was 0 (every stalker in 5 yd)
+  `recovery_time` = 2500         -- was 1500
+WHERE id = 67063;
 
 -- 72870 Worgen Bite (row from the AUTO port): aura 261 SPELL_AURA_PHASE misc 4 -> aura 4 DUMMY.
 -- In AC a phase aura REPLACES the player's phase mask (AuraEffect::HandlePhase ->
