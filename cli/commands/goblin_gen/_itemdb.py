@@ -197,6 +197,22 @@ def _fixture_opt(ctx, name):
         return None
 
 
+def item_overrides(ctx):
+    """{newid: {item_template col: value}} from the port's optional `item_overrides`
+    fixture (keys starting with "_" are comments). Applied on top of the ported Cata
+    row: items.py takes every column but displayid, item_icons takes displayid.
+
+    Use it when the ported item is wrong for OUR rules, not the donor's, e.g. a quest
+    reward weapon type the starting race/class cannot use at creation (ACI-499: worgen
+    hunters start with Guns only, ACF-022, so Gilneas crossbow/bow rewards become guns
+    with the same entry, stats and DPS). Keeping the entry keeps every quest/loot
+    reference and the purge-whites rows valid.
+    """
+    raw = _fixture_opt(ctx, "item_overrides") or {}
+    return {int(k): {c: v for c, v in cols.items() if not c.startswith("_")}
+            for k, cols in raw.items() if not str(k).startswith("_")}
+
+
 def zone_catas(ctx):
     """Cata source ids owned by the current zone pass (ctx.sfx): the drop/quest
     `missing_items{sfx}` set plus the `vendor_new_items{sfx}` goods."""

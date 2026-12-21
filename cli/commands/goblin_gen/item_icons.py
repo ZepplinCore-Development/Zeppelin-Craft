@@ -302,6 +302,9 @@ def emit(ctx):
     late = {}                                        # appearance tuple -> row: same icon, other model
     late_items = []                                  # (newid, appearance tuple), numbered after the loop
     shipped = set()
+    # item_overrides fixture: a forced displayid replaces whatever the paths below pick
+    # for that item. The display rows are still minted as before, so no id moves.
+    forced = {n: c["displayid"] for n, c in _idb.item_overrides(ctx).items() if "displayid" in c}
     stock = minted = noicon = worn = worn_skip = weapon = ported = 0
 
     for cata, newid in sorted(remap.items(), key=lambda kv: kv[1]):
@@ -345,7 +348,7 @@ def emit(ctx):
                         if rel not in shipped:
                             ctx.ship_asset(rel)
                             shipped.add(rel)
-                    ctx.col.put("item_template", newid, {"displayid": wid}, tier="overlay")
+                    ctx.col.put("item_template", newid, {"displayid": forced.get(newid, wid)}, tier="overlay")
                     worn += 1
                     continue
                 worn_skip += 1                       # unshippable/model-bearing -> icon path
@@ -355,13 +358,15 @@ def emit(ctx):
             wr = full_idi.get(did_cata)
             wid = _weapon_display(ctx, wr, nm, worn_ids) if wr else 0
             if wid:
-                ctx.col.put("item_template", newid, {"displayid": wid}, tier="overlay")
+                ctx.col.put("item_template", newid, {"displayid": forced.get(newid, wid)}, tier="overlay")
                 weapon += 1
                 continue
 
         # ---- icon path (non-worn items, and worn fallbacks) ----
         if not nm:
             noicon += 1
+            if newid in forced:
+                ctx.col.put("item_template", newid, {"displayid": forced[newid]}, tier="overlay")
             continue                                 # no client icon -> leave base displayid (0)
         did = wm.resolve_displayid(cata)             # stock (id < 200000) display sharing this icon, or 0
         if did:
@@ -387,7 +392,7 @@ def emit(ctx):
                         late_items.append((newid, key))
                         continue
                     full_rows[did] = row
-        ctx.col.put("item_template", newid, {"displayid": did}, tier="overlay")
+        ctx.col.put("item_template", newid, {"displayid": forced.get(newid, did)}, tier="overlay")
 
     # Numbered after every other worn row so no existing display id moves.
     late_ids = {}
@@ -396,7 +401,7 @@ def emit(ctx):
             worn_ids[key] = (ctx.profile.idi_worn_base + len(worn_ids), row)
         late_ids[key] = worn_ids[key][0]
     for newid, key in late_items:
-        ctx.col.put("item_template", newid, {"displayid": late_ids[key]}, tier="overlay")
+        ctx.col.put("item_template", newid, {"displayid": forced.get(newid, late_ids[key])}, tier="overlay")
 
     for did, nm in sorted(icon_ids.values()):
         row = dict({"id": did}, **full_rows[did]) if did in full_rows else \

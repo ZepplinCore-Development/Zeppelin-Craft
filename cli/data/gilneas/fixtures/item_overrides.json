@@ -1,0 +1,19 @@
+{
+  "_doc": "newid -> item_template columns forced over the ported Cata row (items.py: all but displayid; item_icons: displayid). Keys starting with _ are comments.",
+  "85139": {
+    "_why": "ACI-499: 14204 From the Shadows hunter choice was a crossbow; worgen hunters start with Guns only (ACF-022). Same stats/DPS, stock rifle display.",
+    "name": "Houndmaster's Rifle",
+    "subclass": 3,
+    "InventoryType": 26,
+    "Material": 1,
+    "displayid": 20728
+  },
+  "85165": {
+    "_why": "ACI-499: 24681 They Have Allies, But So Do We hunter choice was a bow; worgen hunters start with Guns only (ACF-022). Same stats/DPS, stock rifle display.",
+    "name": "Gilnean Longrifle",
+    "subclass": 3,
+    "InventoryType": 26,
+    "Material": 1,
+    "displayid": 20732
+  }
+}

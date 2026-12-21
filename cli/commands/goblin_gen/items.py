@@ -59,6 +59,7 @@ def emit(ctx):
         return "skipped (no missing_items%s fixture)" % ctx.sfx
     full = {int(k): v for k, v in ctx.fixture("item_remap").items()}
     remap = {cata: full[cata] for cata in missing if cata in full}
+    overrides = _idb.item_overrides(ctx)
 
     item_meta = {}
     for r in ctx.wago("item_442"):
@@ -133,6 +134,11 @@ def emit(ctx):
         cols["ArmorDamageModifier"] = 0
         cols["duration"] = _gi(s, "DurationInInventory"); cols["ItemLimitCategory"] = _gi(s, "LimitCategory")
         cols["HolidayId"] = 0; cols["ScriptName"] = ""; cols["FoodType"] = 0
+        # Port-level corrections (item_overrides fixture), before the DE tier so it
+        # sees the final class/InventoryType. displayid stays with item_icons.
+        for k, v in overrides.get(newid, {}).items():
+            if k != "displayid":
+                cols[k] = v
         # Cata dropped the disenchant columns (4.x computes DE output client-side),
         # so tier them off stock 3.3.5a rules -- otherwise every ported green ships
         # DisenchantID = 0 / RequiredDisenchantSkill = -1 and cannot be disenchanted.
