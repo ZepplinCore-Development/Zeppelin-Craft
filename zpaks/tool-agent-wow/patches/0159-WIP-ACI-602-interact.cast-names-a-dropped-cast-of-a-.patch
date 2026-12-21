@@ -1,0 +1,45 @@
+From af814623912a3d6a9f015506106c321639957bb7 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Mon, 21 Dec 2026 23:23:28 +0800
+Subject: [PATCH] WIP: ACI-602 - interact.cast names a dropped cast of a spell
+ outside the active spellbook
+
+AC HandleCastSpellOpcode drops a cast of an inactive (superseded) rank with no
+reply; Skinning 8613 timed out on a char that knows 10768. The timeout detail
+now says the spell is not in SMSG_INITIAL_SPELLS/LEARNED/SUPERCEDED.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
+---
+ zeppelin/modules/interact/main.go | 15 ++++++++++++++-
+ 1 file changed, 14 insertions(+), 1 deletion(-)
+
+diff --git a/zeppelin/modules/interact/main.go b/zeppelin/modules/interact/main.go
+index 3fa923e..ec0b279 100644
+--- a/zeppelin/modules/interact/main.go
++++ b/zeppelin/modules/interact/main.go
+@@ -921,7 +921,20 @@ func (s *service) castWith(ctx context.Context, op uint32, item *wow.InventoryIt
+ 	for {
+ 		p, ok := await(ctx, ch, time.Until(deadline))
+ 		if !ok {
+-			return &interactv1.CastResult{Detail: "timeout"}, nil
++			// HandleCastSpellOpcode returns with NO reply for a spell that is not in the caster's
++			// ACTIVE spellbook - e.g. a superseded lower rank (Skinning 8613 once 10768 is known,
++			// ACI-602). SMSG_INITIAL_SPELLS lists only active spells, so name that cause.
++			// Vehicle/charm casts and lock spells on GOs may legitimately be outside it.
++			detail := "timeout"
++			if item == nil {
++				s.mu.Lock()
++				known, have := s.known[spell], len(s.known) > 0
++				s.mu.Unlock()
++				if have && !known {
++					detail = fmt.Sprintf("timeout: spell %d is not in our active spellbook, the server drops such a cast without a reply (superseded rank? cast the active rank listed by interact.spells)", spell)
++				}
++			}
++			return &interactv1.CastResult{Detail: detail}, nil
+ 		}
+ 		r := wow.NewReader(p.payload)
+ 		switch p.op {
+-- 
+2.34.1
+
