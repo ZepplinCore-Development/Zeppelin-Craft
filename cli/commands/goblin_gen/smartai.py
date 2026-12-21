@@ -783,7 +783,20 @@ def emit(ctx):
     # and Evol Fingers 36519 tried to speak through shore crabs and pterrordaxes, Sister
     # Goldskimmer 34692 through Kezan Partygoers. AC has event_param5 playerOnly for
     # exactly this; the donor core lacks the field, so every such row needs it set.
+    # ACI-584 (24616 Losing Your Tail): a LOS row gated by a quest condition is a player
+    # trigger too. AC's quest conditions resolve a pet to its owner
+    # (GetCharmerOrOwnerPlayerOrPlayerItself), so a hunter's pet walking in with the
+    # player passed bunny 75135's QUESTTAKEN + no-aura gate and cast 70794 (trap + Summon
+    # Dark Scout) on itself: two scouts, the pet frozen. Quest-type conditions on the
+    # row (SourceGroup id+1) also set playerOnly.
     LOS_EVENTS, TALK, INVOKER = {10, 26}, 1, 7
+
+    def los_quest_gated(st, e, rid):
+        return bool(ctx.q("SELECT 1 FROM conditions WHERE SourceTypeOrReferenceId=22 "
+                          "AND SourceEntry=%s AND SourceId=%s AND SourceGroup=%s "
+                          "AND ConditionTypeOrReference IN (8, 9, 14, 28, 47) LIMIT 1",  # quest rewarded/taken/none/complete/state
+                          (e, st, rid + 1)))
+
     los_player_only = []
     for (st, e), rws in rows_by_key.items():
         by_id = {_num(r["id"]): r for r in rws}
@@ -795,7 +808,7 @@ def emit(ctx):
                 cur = by_id[_num(cur["link"])]
                 chain.append(cur)
             if any(_num(c["action_type"]) == TALK and _num(c["target_type"]) == INVOKER
-                   for c in chain):
+                   for c in chain) or los_quest_gated(st, _num(e), _num(r["id"])):
                 r["event_param5"] = 1
                 los_player_only.append((st, e, _num(r["id"])))
 
@@ -1045,7 +1058,7 @@ def emit(ctx):
         drop_lines.append("    WARN %s %d row %d is a LINK with no head (%s) - chain cannot start"
                           % (kind.get(st, st), e, oid, why))
     for (st, e, rid) in los_player_only:
-        drop_lines.append("    LOS talk-at-invoker %s %d row %d -> playerOnly"
+        drop_lines.append("    LOS talk-at-invoker/quest-gated %s %d row %d -> playerOnly"
                           % (kind.get(st, st), e, rid))
     drop_lines.extend(onepoint_lines)
 
