@@ -2,9 +2,13 @@
 --
 -- Genn 38470 (phase 1024, Light's Dawn Cathedral square) carries the generated donor rows
 -- (zz_[AUTO,F-242]_65_smart_scripts.sql):
---   id 1  DATA_SET 0 1 -> WP_START 3847000 (run), link 30 -> talk 0 "SYLVANAS!!"
---   id 28 WAYPOINT_ENDED 3847000 -> JUMP_TO_POS beside Sylvanas 38469 (-1679.88, 1613.69, 20.49),
+--   id 1  DATA_SET 0 1 -> run to the one point of path 3847000, link 30 -> talk 0 "SYLVANAS!!"
+--   id 28 on arrival -> JUMP_TO_POS beside Sylvanas 38469 (-1679.88, 1613.69, 20.49),
 --         link 29 -> talk 1 "LIAM!! NO!!!"
+-- ACI-531: a ONE-point WP_START ends ~4 yd into the run in AC (pathfound MoveTo, every smooth
+-- node informs), so the generator turns id 1 into SET_REACT_STATE 2 -> 100 SET_RUN -> 101
+-- MOVE_TO_POS point 3847000, and id 28 into MOVEMENTINFORM 8/3847000. Id 31 below keys on the
+-- same arrival (it was ESCORT_ENDED 3847000, which no longer fires).
 -- Neither the donor SAI nor Neltharion gilneas.cpp ever sends that DATA_SET.
 --
 -- The trigger is Lorna Crowley 38611's OOC_LOS row, id 1. It lives in
@@ -15,7 +19,7 @@
 --   * Genn 38470 id 32: on the same DATA_SET 0 1 he goes passive for the charge. Without it the
 --     Soultethered Banshees 38473 round Sylvanas pulled him into combat mid-leap and combat
 --     movement replaced the jump: he landed ~10 yd short (live test 2026-12-16). Row 1's
---     WP_START sets react state 2 (aggressive, action_param6); id 32 runs after it. The respawn
+--     chain sets react state 2 (aggressive, the donor WP_START's action_param6); id 32 runs after it. The respawn
 --     after id 31 re-initializes his react state.
 --
 --   * Genn 38470 id 0: on DATA_SET 0 1, before anything else, despawn every Gilnean Militia
@@ -35,7 +39,7 @@ DELETE FROM `smart_scripts` WHERE (`entryorguid` = 3855300 AND `source_type` = 9
                                OR (`entryorguid` = 38470 AND `source_type` = 0 AND `id` IN (0, 31, 32));
 INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_type`, `event_phase_mask`, `event_chance`, `event_flags`, `event_param1`, `event_param2`, `event_param3`, `event_param4`, `event_param5`, `action_type`, `action_param1`, `action_param2`, `action_param3`, `action_param4`, `action_param5`, `action_param6`, `target_type`, `target_param1`, `target_param2`, `target_param3`, `target_param4`, `target_x`, `target_y`, `target_z`, `target_o`, `comment`) VALUES
   (38470, 0, 0, 0, 38, 0, 100, 0, 0, 1, 0, 0, 0, 41, 0, 0, 0, 0, 0, 0, 11, 382210, 250, 0, 0, 0, 0, 0, 0, 'King Genn Greymane - charge starts: despawn the previous militia wave first (one wave at a time, I-499)'),
-  (38470, 0, 31, 0, 58, 0, 100, 0, 1, 3847000, 0, 0, 0, 41, 20000, 30, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'King Genn Greymane - after the leap: despawn 20 s, respawn 30 s (reset the scene) (I-499)'),
+  (38470, 0, 31, 0, 34, 0, 100, 0, 8, 3847000, 0, 0, 0, 41, 20000, 30, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'King Genn Greymane - after the leap: despawn 20 s, respawn 30 s (reset the scene) (I-499)'),
   (38470, 0, 32, 0, 38, 0, 100, 0, 0, 1, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'King Genn Greymane - charge starts: passive, so the banshees cannot pull him out of the leap (I-499)');
 
 DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId` = 22 AND `SourceGroup` IN (6, 7) AND `SourceEntry` = 38469 AND `SourceId` = 0;

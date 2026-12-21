@@ -128,8 +128,22 @@ INSERT INTO smart_scripts (entryorguid, source_type, id, link, event_type, event
 --    nobody reachable (35456 also targeted Tobias 35124, not a player). Jump when the escort ends
 --    at the edge (target SELF, see 1); attack on landing (EFFECT_MOTION_TYPE 16 inform), turning
 --    them aggressive (ESCORT_START reactState 0 left them passive).
-UPDATE smart_scripts SET event_type = 58, event_param1 = 0, event_param2 = 3516700, event_param3 = 0, event_param4 = 0, target_type = 1
+--    ACI-531: path 3516700 has ONE point, and AC ends a one-point WP_START ~4 yd into the run
+--    (pathfound MoveTo, every 4 yd smooth node informs ESCORT), so ESCORT_ENDED fired the jump
+--    ~4 yd from the spawn, 32 yd short of the edge. The run is a MOVE_TO_POS instead: id 3 sets
+--    the donor escort's react state (passive) and links 24 run -> 25 MOVE_TO_POS point 3516700
+--    (the edge); id 4 jumps on that point's MOVEMENTINFORM (type 8 POINT, id 3516700), which
+--    fires once, on arrival.
+UPDATE smart_scripts SET link = 24, action_type = 8, action_param1 = 0, action_param2 = 0
+ WHERE source_type = 0 AND entryorguid IN (35167, 35456) AND id = 3 AND action_type = 53;
+UPDATE smart_scripts SET event_type = 34, event_param1 = 8, event_param2 = 3516700, event_param3 = 0, event_param4 = 0, target_type = 1
  WHERE source_type = 0 AND entryorguid IN (35167, 35456) AND id = 4;
+DELETE FROM smart_scripts WHERE source_type = 0 AND entryorguid IN (35167, 35456) AND id IN (24, 25);
+INSERT INTO smart_scripts (entryorguid, source_type, id, link, event_type, event_phase_mask, event_chance, event_flags, event_param1, event_param2, event_param3, event_param4, action_type, action_param1, action_param2, action_param3, action_param4, action_param5, action_param6, target_type, target_param1, target_param2, target_param3, target_x, target_y, target_z, target_o, comment) VALUES
+  (35167, 0, 24, 25, 61, 0, 100, 0, 0, 0, 0, 0, 59, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 'Worgen Alpha - Linked - Run (the donor escort ran) (ACI-531)'),
+  (35167, 0, 25, 0, 61, 0, 100, 0, 0, 0, 0, 0, 69, 3516700, 0, 0, 0, 0, 0, 8, 0, 0, 0, -1718.06, 1490.52, 56.6453, 0, 'Worgen Alpha - Linked - Move to the roof edge, point 3516700 (was one-point escort 3516700) (ACI-531)'),
+  (35456, 0, 24, 25, 61, 0, 100, 0, 0, 0, 0, 0, 59, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 'Worgen Runt - Linked - Run (the donor escort ran) (ACI-531)'),
+  (35456, 0, 25, 0, 61, 0, 100, 0, 0, 0, 0, 0, 69, 3516700, 0, 0, 0, 0, 0, 8, 0, 0, 0, -1718.06, 1490.52, 56.6453, 0, 'Worgen Runt - Linked - Move to the roof edge, point 3516700 (was one-point escort 3516700) (ACI-531)');
 UPDATE smart_scripts SET link = 21, event_type = 34, event_param1 = 16, event_param2 = 0, event_param3 = 0, event_param4 = 0, target_type = 21, target_param1 = 70, target_param2 = 0
  WHERE source_type = 0 AND entryorguid IN (35167, 35456) AND id = 6;
 DELETE FROM smart_scripts WHERE source_type = 0 AND entryorguid IN (35167, 35456) AND id = 21;

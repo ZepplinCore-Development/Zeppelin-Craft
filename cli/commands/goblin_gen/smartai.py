@@ -35,6 +35,7 @@ zones' templates collected first, so a partial --zone run raises instead of
 emitting half coverage.
 """
 import os
+import re
 import importlib.util
 
 # conditions columns, as spellclick.py / spells.py port them
@@ -846,6 +847,8 @@ def emit(ctx):
                 for r in src_rows]
             cloned.append((st, src, dst))
 
+    onepoint_lines = _rewrite_one_point_paths(ctx, rows_by_key)
+
     cre = sorted(set(e for (st, e) in rows_by_key if st == 0))
     go = sorted(set(e for (st, e) in rows_by_key if st == 1))
 
@@ -1044,6 +1047,7 @@ def emit(ctx):
     for (st, e, rid) in los_player_only:
         drop_lines.append("    LOS talk-at-invoker %s %d row %d -> playerOnly"
                           % (kind.get(st, st), e, rid))
+    drop_lines.extend(onepoint_lines)
 
     return ("scope cre=%d go=%d (excluded cre=%d go=%d) -> blocks=%d rows=%d "
             "[cre=%d go=%d tal=%d] skipped(type)=%d skipped(spell)=%d "
@@ -1057,3 +1061,353 @@ def emit(ctx):
                 len(escort_fixed), len(spell_collisions), len(spell_substitutes),
                 "".join("\n" + line for line in drop_lines),
                 "".join("\n  WARN " + w for w in sc_warns)))
+
+
+# --- one-point escort paths (ACI-531) ------------------------------------------
+# AC (stock, upstream identical) ends a one-point SmartAI escort early. ESCORT_START
+# (53) sends the escort spline as [own position, point]; EscortMovementGenerator turns
+# a 2-node array into a PATHFOUND MoveTo, whose smooth path has a node every ~4 yd
+# (PathGenerator SMOOTH_PATH_STEP_SIZE), and SplineHandler (Unit.cpp) informs
+# ESCORT_MOTION_TYPE on EVERY Result_NextSegment. SmartAI::MovepointReached ignores
+# the node index, so point 1 is "reached" ~4 yd into the run: ESCORT_REACHED (40)
+# and ESCORT_ENDED (58), and their links, fire mid-run (and a pause there stops the
+# unit short). Arrays of 3+ nodes go through MovebyPath (no pathfinding, one segment
+# per waypoint) and inform at the points. The core is not changed (Justin, so stock
+# scripts keep their behaviour); the port rewrites the affected escorts to
+# MOVE_TO_POS (69) + MOVEMENTINFORM (34, type 8 POINT_MOTION_TYPE, point id), which
+# PointMovementGenerator informs once, on arrival.
+#
+# Rewritten: an ESCORT_START on a path with exactly one point whose owner reacts to
+# reaching/ending it (40/58 matching the point and path) or which despawns at the end.
+# The escort's side effects become plain actions: SET_REACT_STATE (param6, which
+# ESCORT_START always applies), SET_RUN (param1 1 WALK -> 0, 2 RUN -> 1), then the
+# MOVE_TO_POS (point id = path id, no final facing), and FORCE_DESPAWN (param5) on
+# arrival. The 40/58 rows become MOVEMENTINFORM 8/<path> in place (id, phase, link and
+# conditions kept); a row with path 0 on an owner that runs other escorts is copied.
+#   * creature/GO row: the start row keeps id/event/phase and becomes SET_REACT_STATE,
+#     LINKing to new rows (ids from 100 up, clear of hand-file ids) ending in the move,
+#     which carries the old link on.
+#   * actionlist row: becomes SET_REACT_STATE in place (keeps its delay), the run and
+#     move rows follow at delay 0 and later rows move up. A list a hand file names (it
+#     may address rows by id) or with type-22 conditions is not renumbered: the move
+#     replaces the row in place and the react/run rows go on the calling row's link
+#     chain, which is only equivalent when no list row before it waits or sets
+#     react/run - else WARN.
+# Not rewritten (WARN): repeat/quest escorts, owners that pause/stop/resume an escort
+# or react to ESCORT_START/PAUSED/RESUMED/STOPPED, a FLY escort, and owners with a
+# MOVEMENTINFORM row that the move would change (type 0/8/17 with point 0/path id).
+# Lost with the escort state (acceptable for these scene moves): escort return-to-path
+# after combat, the escort-invoker range despawn, the player-invoker npcflag clear.
+# The `waypoints` rows stay (the waypoints domain derives its scope from donor rows).
+#
+# Multi-point paths: the final leg is only affected when the escort is relaunched
+# with one point left (resume after a pause at point N-1, after combat/evade, or a
+# speed change on the last leg). The deterministic shape - a pause on reaching N-1 -
+# is reported as WARN "last-leg" unless that leg is <= 4 yd (the smooth path then has
+# no node in between). No data fix: neither port has an affected one (goblin 38111's
+# last leg is 3 yd).
+def _rewrite_one_point_paths(ctx, rows_by_key):
+    def n(v):
+        return int(float(_val(v)))
+
+    ESCORT_START, ESCORT_PAUSE, ESCORT_STOP, ESCORT_RESUME = 53, 54, 55, 65
+    EV_REACHED, EV_ENDED, EV_MOVEINFORM, EV_LINK = 40, 58, 34, 61
+    ESCORT_ONLY_EVENTS = {39, 55, 56, 57}
+    MOVE_TO_POS, SET_RUN, SET_REACT, FORCE_DESPAWN = 69, 59, 8, 41
+    POINT_MOTION, ESCORT_MOTION = 8, 17
+    feat = ctx.profile.feature
+    kind = {0: "creature", 1: "GO", 9: "actionlist"}
+    out = []
+
+    starts = [(key, r) for key, rws in rows_by_key.items() for r in rws
+              if n(r["action_type"]) == ESCORT_START and n(r["action_param2"])]
+    if not starts:
+        return out
+    pids = sorted({n(r["action_param2"]) for _k, r in starts})
+    pts = {}
+    for w in ctx.q("SELECT entry, pointid, position_x, position_y, position_z FROM waypoints "
+                   "WHERE entry IN (%s) ORDER BY entry, pointid" % ",".join(map(str, pids))):
+        pts.setdefault(int(w["entry"]), []).append(w)
+
+    # who runs each actionlist: (st, entry, row) of the calling rows
+    callers = {}
+    for key, rws in rows_by_key.items():
+        if key[0] == 9:
+            continue
+        for r in rws:
+            at = n(r["action_type"])
+            if at == 80:
+                lists = [n(r["action_param1"])]
+            elif at == 87:
+                lists = [n(r["action_param%d" % i]) for i in range(1, 7)]
+            elif at == 88:
+                lists = list(range(n(r["action_param1"]), n(r["action_param2"]) + 1))
+            else:
+                continue
+            for lid in lists:
+                if lid:
+                    callers.setdefault(lid, []).append((key, r))
+
+    def paths_of(owner):
+        """Every escort path the owner can run (own rows + the lists it calls)."""
+        ps = {n(r["action_param2"]) for r in rows_by_key.get(owner, ()) if n(r["action_type"]) == ESCORT_START}
+        for (lid, cl) in callers.items():
+            if any(k == owner for k, _r in cl):
+                ps |= {n(r["action_param2"]) for r in rows_by_key.get((9, lid), ())
+                       if n(r["action_type"]) == ESCORT_START}
+        return ps
+
+    def next_id(rws):
+        # rows added to an owner start at 100: hand files (zz_[I-xxx]) append their own
+        # rows to the same entries at the next ids after the donor's (38470 rows 31/32)
+        return max([n(x["id"]) + 1 for x in rws] + [100])
+
+    sql_dir = os.path.join(ctx.zpak_dir, "sql")
+    hand_txt = []
+    if os.path.isdir(sql_dir):
+        for fn in sorted(os.listdir(sql_dir)):
+            if fn.endswith(".sql") and not fn.startswith("zz_[AUTO"):
+                with open(os.path.join(sql_dir, fn), errors="ignore") as fh:
+                    hand_txt.append(fh.read())
+    hand_txt = "\n".join(hand_txt)
+
+    def hand_mentions(entry):
+        """A hand file names this actionlist: it may address its rows by id."""
+        return re.search(r"(?<![\d.])%d(?![\d.])" % entry, hand_txt) is not None
+
+    hand_sql = re.sub(r"--[^\n]*", "", hand_txt)        # comments name paths too
+    hand_wp = [st_ for st_ in hand_sql.split(";") if re.search(r"\bwaypoints\b", st_)]
+
+    def hand_owns_path(pid):
+        """A hand file rewrites this path's `waypoints` rows (ACI-547 gave the cathedral
+        exits a second point): its point count is not the donor's, leave it alone."""
+        pat = re.compile(r"(?<![\d.])%d(?![\d.])" % pid)
+        return any(pat.search(st_) for st_ in hand_wp)
+
+    def list_has_conditions(entry):
+        return bool(ctx.q("SELECT 1 FROM conditions WHERE SourceTypeOrReferenceId=22 AND SourceId=9 "
+                          "AND SourceEntry=%s LIMIT 1", (entry,)))
+
+    def new_row(owner, rid, action, p1, comment, link=0, ev=None):
+        row = {c: 0 for c in COLS}
+        row.update({"entryorguid": owner[1], "source_type": owner[0], "id": rid, "link": link,
+                    "event_type": EV_LINK, "event_chance": 100, "action_type": action,
+                    "action_param1": p1, "target_type": 1, "comment": comment})
+        if ev:
+            row.update(ev)
+        return row
+
+    def note(r, text):
+        c0 = str(_val(r.get("comment"))).strip()
+        r["comment"] = (text if c0 in ("", "0") else c0 + " | " + text)[:255]
+
+    done_paths = set()
+    for (st, e), r in starts:
+        pid = n(r["action_param2"])
+        nodes = pts.get(pid, [])
+        rid = n(r["id"])
+        where = "%s %d row %d" % (kind.get(st, st), e, rid)
+        if st == 9:
+            owners = sorted({k for k, _c in callers.get(e, ())})
+        else:
+            owners = [(st, e)]
+
+        # multi-point: a pause on reaching point N-1 relaunches the last leg as a MoveTo
+        if len(nodes) >= 2:
+            last = len(nodes)
+            for ow in owners:
+                rws = rows_by_key.get(ow, ())
+                by_id = {n(x["id"]): x for x in rws}
+                for ev in rws:
+                    if n(ev["event_type"]) != EV_REACHED or n(ev["event_param1"]) not in (0, last - 1) \
+                            or n(ev["event_param2"]) not in (0, pid):
+                        continue
+                    chain, cur = [ev], ev
+                    while n(cur["link"]) in by_id and by_id[n(cur["link"])] not in chain:
+                        cur = by_id[n(cur["link"])]
+                        chain.append(cur)
+                    if any(n(c["action_type"]) == ESCORT_PAUSE for c in chain) and \
+                            (ow, pid) not in done_paths:
+                        done_paths.add((ow, pid))
+                        a_, b_ = nodes[-2], nodes[-1]
+                        leg = sum((float(a_[c]) - float(b_[c])) ** 2
+                                  for c in ("position_x", "position_y", "position_z")) ** 0.5
+                        if leg <= 4.0:
+                            # PathGenerator steps 4 yd (SMOOTH_PATH_STEP_SIZE): no node in between
+                            out.append("  smartai: last-leg path %d %s %d pauses at point %d, last leg "
+                                       "%.1f yd <= 4 yd step - unaffected" % (pid, kind.get(ow[0], ow[0]),
+                                                                            ow[1], last - 1, leg))
+                            continue
+                        out.append("    WARN smartai: last-leg path %d (%d points) %s %d row %d pauses "
+                                   "on reaching point %d: the resumed last leg is a pathfound MoveTo, so "
+                                   "point %d's REACHED/ENDED fire ~4 yd early (ACI-531)"
+                                   % (pid, last, kind.get(ow[0], ow[0]), ow[1], n(ev["id"]), last - 1, last))
+            continue
+        if len(nodes) != 1:
+            continue
+        if hand_owns_path(pid):
+            out.append("  smartai: one-point path %d %s - a hand file rewrites its waypoints, kept"
+                       % (pid, where))
+            continue
+
+        fm, rep, quest, desp, react = (n(r["action_param%d" % i]) for i in (1, 3, 4, 5, 6))
+        x = round(float(nodes[0]["position_x"]) + ctx.profile.dx, 4)
+        y = round(float(nodes[0]["position_y"]) + ctx.profile.dy, 4)
+        z = round(float(nodes[0]["position_z"]), 4)
+
+        def ev_match(ev, types):
+            return (n(ev["event_type"]) in types and n(ev["event_param1"]) in (0, 1)
+                    and n(ev["event_param2"]) in (0, pid))
+
+        hits = {ow: [ev for ev in rows_by_key.get(ow, ()) if ev_match(ev, (EV_REACHED, EV_ENDED))]
+                for ow in owners}
+        if not any(hits.values()) and not desp:
+            out.append("  smartai: one-point path %d %s - nothing waits for the end, kept" % (pid, where))
+            continue
+
+        why = []
+        if not owners:
+            why.append("no calling row ships")
+        if rep or quest:
+            why.append("repeat/quest escort")
+        if fm == 3:
+            why.append("FLY escort")
+        for ow in owners:
+            rws = rows_by_key.get(ow, ())
+            if any(n(x["action_type"]) in (ESCORT_PAUSE, ESCORT_STOP, ESCORT_RESUME) for x in rws) or \
+                    any(n(x["action_type"]) in (ESCORT_PAUSE, ESCORT_STOP, ESCORT_RESUME)
+                        for (lid, cl) in callers.items() if any(k == ow for k, _c in cl)
+                        for x in rows_by_key.get((9, lid), ())):
+                why.append("%d %d pauses/stops/resumes an escort" % ow)
+            if any(ev_match(x, ESCORT_ONLY_EVENTS) for x in rws):
+                why.append("%d %d reacts to escort start/pause/resume/stop" % ow)
+            if any(n(x["event_type"]) == EV_MOVEINFORM and n(x["event_param1"]) in (0, POINT_MOTION, ESCORT_MOTION)
+                   and n(x["event_param2"]) in (0, pid) for x in rws):
+                why.append("%d %d has a MOVEMENTINFORM row the move would change" % ow)
+        in_list = hoist = False
+        if st == 9:
+            lst = sorted(rows_by_key[(st, e)], key=lambda x: n(x["id"]))
+            lead = [x for x in lst if n(x["id"]) < rid]
+            if not hand_mentions(e) and not list_has_conditions(e):
+                in_list = True
+            elif all(not n(x["event_param1"]) and not n(x["event_param2"])
+                     and n(x["action_type"]) not in (SET_REACT, SET_RUN) for x in lead):
+                hoist = True
+            else:
+                why.append("actionlist %d is addressed by a hand file or has conditions, and rows before "
+                           "it have delays or set react/run" % e)
+        if why:
+            out.append("    WARN smartai: one-point path %d %s NOT rewritten (%s) - its REACHED/ENDED "
+                       "fire ~4 yd into the run (ACI-531)" % (pid, where, "; ".join(sorted(set(why)))))
+            continue
+
+        tag = "%s - ACI-531 one-point path %d" % (feat, pid)
+        prefix = [(SET_REACT, react, "%s: react state %d (ESCORT_START param6)" % (tag, react))]
+        if fm in (1, 2):
+            prefix.append((SET_RUN, 1 if fm == 2 else 0,
+                           "%s: %s (ESCORT_START param1 %d)" % (tag, "run" if fm == 2 else "walk", fm)))
+        move_com = "%s: MOVE_TO_POS point %d (MOVEMENTINFORM 8/%d on arrival)" % (tag, pid, pid)
+
+        def as_move(row):
+            row["action_type"] = MOVE_TO_POS
+            row["action_param1"] = pid
+            for i in (2, 3, 4, 5, 6):
+                row["action_param%d" % i] = 0
+            row["target_type"] = 8
+            for c in ("target_param1", "target_param2", "target_param3", "target_param4"):
+                if c in row:
+                    row[c] = 0
+            row["target_x"], row["target_y"], row["target_z"], row["target_o"] = x, y, z, 0
+
+        def as_action(row, act, p1):
+            row["action_type"], row["action_param1"] = act, p1
+            for i in (2, 3, 4, 5, 6):
+                row["action_param%d" % i] = 0
+            row["target_type"] = 1
+            for c in ("target_param1", "target_param2", "target_param3", "target_param4",
+                      "target_x", "target_y", "target_z", "target_o"):
+                if c in row:
+                    row[c] = 0
+
+        hoisted = []
+        if in_list:
+            # the start row keeps its delay and becomes the first prefix action; the rest
+            # follow at once (delay 0) and later rows move up by the rows added
+            k = len(prefix)
+            for x2 in lst:
+                if n(x2["id"]) > rid:
+                    x2["id"] = n(x2["id"]) + k
+            as_action(r, prefix[0][0], prefix[0][1])
+            note(r, prefix[0][2] + " (was ESCORT_START)")
+            nid = rid + 1
+            for act, p1, com in prefix[1:]:
+                rows_by_key[(st, e)].append(dict(new_row((st, e), nid, act, p1, com), event_type=0))
+                nid += 1
+            mv = dict(new_row((st, e), nid, MOVE_TO_POS, pid, move_com), event_type=0)
+            as_move(mv)
+            rows_by_key[(st, e)].append(mv)
+            rows_by_key[(st, e)].sort(key=lambda x: n(x["id"]))
+        elif hoist:
+            as_move(r)
+            note(r, "%s: MOVE_TO_POS point %d (was ESCORT_START; MOVEMENTINFORM 8/%d on arrival)" % (tag, pid, pid))
+            for ow in owners:
+                rws = rows_by_key[ow]
+                for (ck, cr) in callers[e]:
+                    if ck != ow:
+                        continue
+                    tail = n(cr["link"])
+                    nid = next_id(rws)
+                    first = nid
+                    for i, (act, p1, com) in enumerate(prefix):
+                        nxt = nid + 1 if i + 1 < len(prefix) else tail
+                        rws.append(new_row(ow, nid, act, p1, com, link=nxt))
+                        nid += 1
+                    cr["link"] = first
+                    hoisted.append("%s %d row %d" % (kind.get(ow[0], ow[0]), ow[1], n(cr["id"])))
+        else:
+            rws = rows_by_key[(st, e)]
+            tail = n(r["link"])
+            as_action(r, prefix[0][0], prefix[0][1])
+            note(r, prefix[0][2] + " (was ESCORT_START)")
+            nid = next_id(rws)
+            r["link"] = nid
+            for act, p1, com in prefix[1:]:
+                rws.append(new_row((st, e), nid, act, p1, com, link=nid + 1))
+                nid += 1
+            mv = new_row((st, e), nid, MOVE_TO_POS, pid, move_com, link=tail)
+            as_move(mv)
+            rws.append(mv)
+
+        moved = []
+        for ow in owners:
+            rws = rows_by_key[ow]
+            others = paths_of(ow) - {pid}
+            for ev in list(hits[ow]):
+                was = n(ev["event_type"])
+                if n(ev["event_param2"]) == 0 and others:
+                    # the row also serves the owner's other escorts: keep it, add a copy
+                    cp = dict(ev)
+                    cp["id"] = next_id(rws)
+                    tgt = cp
+                    rws.append(cp)
+                    moved.append("%d->%d (copy of %d)" % (was, n(cp["id"]), n(ev["id"])))
+                else:
+                    tgt = ev
+                    moved.append("%d (row %d)" % (was, n(ev["id"])))
+                tgt["event_type"] = EV_MOVEINFORM
+                tgt["event_param1"], tgt["event_param2"] = POINT_MOTION, pid
+                tgt["event_param3"] = tgt["event_param4"] = 0
+                note(tgt, "%s: MOVEMENTINFORM 8/%d (was event %d)" % (tag, pid, was))
+            if desp:
+                rws.append(new_row(ow, next_id(rws), FORCE_DESPAWN, desp,
+                                   "%s: despawn %d ms after arrival (ESCORT_START param5)" % (tag, desp),
+                                   ev={"event_type": EV_MOVEINFORM, "event_param1": POINT_MOTION,
+                                       "event_param2": pid}))
+                moved.append("despawn %d" % desp)
+        out.append("  smartai: one-point path %d %s -> MOVE_TO_POS (%.1f, %.1f, %.1f) + MOVEMENTINFORM 8/%d; "
+                   "%s; events: %s%s"
+                   % (pid, where, x, y, z, pid,
+                      ", ".join("%s %s" % ({SET_REACT: "react", SET_RUN: "run"}[a], p) for a, p, _c in prefix),
+                      ", ".join(moved) or "-",
+                      ("; react/run hoisted onto " + ", ".join(hoisted)) if hoisted else ""))
+    return out
