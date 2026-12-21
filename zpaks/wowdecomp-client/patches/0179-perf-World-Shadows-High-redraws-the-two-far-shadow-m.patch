@@ -1,0 +1,193 @@
+From 68dbda16f06fdc23b1f073ff51ef1fda5bc3a7e5 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Mon, 21 Dec 2026 09:32:00 +0800
+Subject: [PATCH] perf: World Shadows High redraws the two far shadow maps on
+ alternate frames (F-223A)
+
+- hdShadowFarInterval (default 2; 1 = every frame, original): with the cascades drawn every frame, band 1 and band 2
+  take turns. A skipped band keeps its map, its m_lastPos (the sampling matrix) and its sun; a band with no map yet or
+  a quarter radius behind (teleport) is drawn regardless; maps reset with ResetSunBands.
+- The next band culls against where the skipped band was last drawn (s_farCull, D3D9 path; s_innerSkipDrawn for the
+  Vulkan inner skip), so nothing falls between the two maps.
+- F-219 Gilneas City canal, 4K MSAA 2x, World Shadows High: shadows CPU 11.0 -> 6.9 ms (interval 3: 5.7 ms), CPU world
+  19.7 -> 15.2 ms. Still shots i1/i2 differ as much as i1/i1 (water, idle animation); Elwynn walk i1 vs i2 the same.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJSEfLzN1Sjrza4Ysq6
+---
+ Engine/Source/ShaderEffect/ShadowCache.cpp | 27 ++++++++++++++++++++++
+ Engine/Source/ShaderEffect/ShadowCache.h   |  2 ++
+ WoW/Source/WorldClient/HD/HdTime.cpp       |  3 +++
+ WoW/Source/WorldClient/HD/HdTime.h         |  1 +
+ WoW/Source/WorldClient/ShadowQuery.cpp     | 15 +++++++++++-
+ 5 files changed, 47 insertions(+), 1 deletion(-)
+
+diff --git a/Engine/Source/ShaderEffect/ShadowCache.cpp b/Engine/Source/ShaderEffect/ShadowCache.cpp
+index d05122fb..f367e5fe 100644
+--- a/Engine/Source/ShaderEffect/ShadowCache.cpp
++++ b/Engine/Source/ShaderEffect/ShadowCache.cpp
+@@ -26,6 +26,12 @@ namespace {
+     int32_t s_nextSunBand = 0;
+     bool s_texelSnap = true;
+     bool s_liveNearBand = true; // Zeppelin ACI-475: hdShadowNearLive
++    // Zeppelin F-223A (hdShadowFarInterval): every-frame cascades 1-2 in turn; a band with no map yet, or one that
++    // fell behind by a quarter of its radius (teleport), is drawn regardless.
++    int s_farInterval = 1;
++    uint32_t s_farTurn = 0;
++    bool s_farValid[3] = {};
++    CFrustum s_farCull[3]; // the inverted frustum of each far band where it was last drawn (the next band culls against it)
+ 
+     // The light-space axes GxuXformCreateLookAtXXX builds for a band (z toward the light's travel, x = cross(up, z),
+     // y = cross(z, x)). False when degenerate.
+@@ -59,6 +65,7 @@ namespace {
+ 
+     void ResetSunBands() {
+         for (auto& b : s_sunBands) b = SunBandState{};
++        for (bool& v : s_farValid) v = false; // Zeppelin F-223A: the far maps are cleared with them
+         s_nextSunBand = 0;
+     }
+ 
+@@ -113,6 +120,10 @@ void CShadowCache::ConfigureSunCache(bool enabled, float degrees) {
+ // drawn in, and with World Shadow Detail Everything the player map drew it again live: two shadows, one frozen.
+ // Now every caster near you is drawn live in both maps (they coincide); only beyond the near band is a far
+ // shadow frozen until its tile is redrawn, as before.
++void CShadowCache::ConfigureFarInterval(int interval) {
++    s_farInterval = interval < 1 ? 1 : interval;
++}
++
+ void CShadowCache::ConfigureLiveNearBand(bool enabled) {
+     if (enabled != s_liveNearBand) {
+         s_liveNearBand = enabled;
+@@ -818,6 +829,7 @@ void CShadowCache::GatherBands(CShadowCacheQueryData& data, const C3Vector& pos,
+         }
+     } else {
+         frame = CShadowCache::s_frameCounter;
++        ++s_farTurn; // Zeppelin F-223A
+ 
+         for (uint32_t i = 0; i < 3; i++) {
+             CShadowBand& band = CShadowCache::s_extShadowBands[i];
+@@ -868,6 +880,21 @@ void CShadowCache::GatherBands(CShadowCacheQueryData& data, const C3Vector& pos,
+             frustum = data.m_frustums[i];
+             frustum.InvertPlanes();
+ 
++            // Zeppelin F-223A (hdShadowFarInterval): not this band's turn - keep its map and the matrix it was drawn
++            // with (PostUpdate reads m_lastPos); the next band still culls against this one's frustum.
++            if (i >= 1 && s_farInterval > 1 && s_farValid[i]) {
++                const float dx = band.m_lastPos.x - band.m_pos.x, dy = band.m_lastPos.y - band.m_pos.y, dz = band.m_lastPos.z - band.m_pos.z;
++                const float behind = band.m_radius * 0.25f;
++                if ((s_farTurn % static_cast<uint32_t>(s_farInterval)) != (i - 1) % static_cast<uint32_t>(s_farInterval) && dx * dx + dy * dy + dz * dz < behind * behind) {
++                    data.m_queryFlags[i] = 0;
++                    data.m_lastBand = i;
++                    frustum = s_farCull[i]; // the map holds what was inside it when it was drawn
++                    continue;
++                }
++            }
++            s_farValid[i] = true;
++            s_farCull[i] = frustum;
++
+             band.m_lastPos = band.m_pos;
+             data.m_active[i] = 1;
+             data.m_lastBand = i;
+diff --git a/Engine/Source/ShaderEffect/ShadowCache.h b/Engine/Source/ShaderEffect/ShadowCache.h
+index e5f49f34..7501152f 100644
+--- a/Engine/Source/ShaderEffect/ShadowCache.h
++++ b/Engine/Source/ShaderEffect/ShadowCache.h
+@@ -128,6 +128,8 @@ class CShadowCache {
+     static C3Vector BandSunDirection(int32_t band);
+     // Zeppelin ACI-475 (hdShadowNearLive): the near cascade redrawn whole every frame while the others are drawn in tiles.
+     static void ConfigureLiveNearBand(bool enabled);
++    // Zeppelin F-223A (hdShadowFarInterval): with the cascades drawn every frame, cascades 1 and 2 are redrawn every Nth frame in turn.
++    static void ConfigureFarInterval(int interval);
+     // hdShadowTexelSnap: band centres on the light-space texel grid of the map (edges no longer swim while walking).
+     static void ConfigureTexelSnap(bool enabled);
+ 
+diff --git a/WoW/Source/WorldClient/HD/HdTime.cpp b/WoW/Source/WorldClient/HD/HdTime.cpp
+index 47dca656..9ed9fb33 100644
+--- a/WoW/Source/WorldClient/HD/HdTime.cpp
++++ b/WoW/Source/WorldClient/HD/HdTime.cpp
+@@ -17,6 +17,7 @@ namespace {
+     CVar* s_hdShadowSunCacheFix = nullptr;
+     CVar* s_hdShadowTexelSnap = nullptr;
+     CVar* s_hdShadowNearLive = nullptr; // Zeppelin ACI-475
++    CVar* s_hdShadowFarInterval = nullptr; // Zeppelin F-223A
+     CVar* s_hdShadowViewCull = nullptr; // Zeppelin ACI-475
+     CVar* s_hdShadowInnerSkip = nullptr; // Zeppelin ACI-475
+     CVar* s_hdShadowCasterFade = nullptr;
+@@ -46,6 +47,7 @@ namespace {
+         s_hdFogContinuousFlags = CVar::Register("hdFogContinuousFlags", "HD: 1 = fog layers blend their shadow and relative-height features while the time changes (no pop), 0 = original flags", 1, "1", nullptr, CATEGORY_GRAPHICS, false, nullptr, false);
+         s_hdShadowSunCacheFix = CVar::Register("hdShadowSunCacheFix", "HD: 1 = each cached sun shadow map keeps the sun direction it was drawn with (no shadow jumps while it rebuilds), 0 = original", 1, "1", nullptr, CATEGORY_GRAPHICS, false, nullptr, false);
+         s_hdShadowTexelSnap = CVar::Register("hdShadowTexelSnap", "HD: 1 = shadow map centres stay on the texel grid (shadows no longer swim when you move), 0 = original", 1, "1", nullptr, CATEGORY_GRAPHICS, false, nullptr, false);
++        s_hdShadowFarInterval = CVar::Register("hdShadowFarInterval", "HD: with the world shadows redrawn every frame (World Shadows High), the two far shadow maps take turns: each is redrawn every Nth frame (1 = every frame, original; 2 = alternate frames)", 1, "2", nullptr, CATEGORY_GRAPHICS, false, nullptr, false);
+         s_hdShadowNearLive = CVar::Register("hdShadowNearLive", "HD: 1 = with the world shadows drawn in tiles, the near shadow map (40 yards) is still redrawn every frame, so turning windmills, flags and birds cast one shadow that moves with them (no frozen copy), 0 = original", 1, "1", nullptr, CATEGORY_GRAPHICS, false, nullptr, false);
+         s_hdShadowViewCull = CVar::Register("hdShadowViewCull", "HD: 1 = with the Vulkan soft sun shadows, a cascade drawn every frame takes only the casters whose shadow can reach the view (a padded footprint, so turning never uncovers a missing one), 0 = every caster in the cascade (A/B)", 1, "1", nullptr, CATEGORY_GRAPHICS, false, nullptr, false);
+         s_hdShadowInnerSkip = CVar::Register("hdShadowInnerSkip", "HD: 1 = with the Vulkan soft sun shadows, a cascade drawn every frame leaves out the casters deep inside the cascade before it (inside its blend zone less 4 yards, where the outer one is never read), 0 = every cascade draws them all again (A/B)", 1, "1", nullptr, CATEGORY_GRAPHICS, false, nullptr, false);
+@@ -134,6 +136,7 @@ int32_t HD::ShadowBillboardMode() {
+ bool HD::ShadowSunCacheFix() { RegisterCVars(); return s_hdShadowSunCacheFix && s_hdShadowSunCacheFix->m_intValue != 0; }
+ bool HD::ShadowInnerSkip() { RegisterCVars(); return !s_hdShadowInnerSkip || s_hdShadowInnerSkip->m_intValue != 0; }
+ bool HD::ShadowViewCull() { RegisterCVars(); return !s_hdShadowViewCull || s_hdShadowViewCull->m_intValue != 0; }
++int HD::ShadowFarInterval() { RegisterCVars(); const int n = s_hdShadowFarInterval ? s_hdShadowFarInterval->m_intValue : 1; return n < 1 ? 1 : (n > 4 ? 4 : n); }
+ bool HD::ShadowNearLive() { RegisterCVars(); return !s_hdShadowNearLive || s_hdShadowNearLive->m_intValue != 0; }
+ bool HD::ShadowTexelSnap() { RegisterCVars(); return !s_hdShadowTexelSnap || s_hdShadowTexelSnap->m_intValue != 0; }
+ bool HD::ShadowCasterFade() { RegisterCVars(); return !s_hdShadowCasterFade || s_hdShadowCasterFade->m_intValue != 0; }
+diff --git a/WoW/Source/WorldClient/HD/HdTime.h b/WoW/Source/WorldClient/HD/HdTime.h
+index 4c829486..650c95a6 100644
+--- a/WoW/Source/WorldClient/HD/HdTime.h
++++ b/WoW/Source/WorldClient/HD/HdTime.h
+@@ -37,6 +37,7 @@ namespace HD {
+     bool ShadowSunCacheFix();        // hdShadowSunCacheFix: cached maps keep the sun direction they were drawn with
+     bool ShadowInnerSkip();          // hdShadowInnerSkip (ACI-475): outer cascades skip casters deep inside the inner one
+     bool ShadowViewCull();           // hdShadowViewCull (ACI-475): every-frame cascades culled to a padded view footprint
++    int ShadowFarInterval();         // hdShadowFarInterval (F-223A): every-frame cascades 1-2 redrawn every Nth frame, in turn
+     bool ShadowNearLive();           // hdShadowNearLive (ACI-475): the near cascade redrawn every frame while the others use tiles
+     bool ShadowTexelSnap();          // hdShadowTexelSnap: band centres on the shadow map texel grid
+     bool ShadowCasterFade();         // hdShadowCasterFade: near bands keep casters past the fade distance (Vulkan)
+diff --git a/WoW/Source/WorldClient/ShadowQuery.cpp b/WoW/Source/WorldClient/ShadowQuery.cpp
+index ebc058f9..7c4be8bf 100644
+--- a/WoW/Source/WorldClient/ShadowQuery.cpp
++++ b/WoW/Source/WorldClient/ShadowQuery.cpp
+@@ -134,6 +134,7 @@ void CShadowQuery::Update() {
+     CShadowCache::ConfigureSunCache(HD::ShadowHeightScale()==1.0f && HD::ShadowSunCacheFix(), HD::ShadowSunRefreshDegrees()); // HD
+     CShadowCache::ConfigureTexelSnap(HD::ShadowTexelSnap()); // HD: hdShadowTexelSnap
+     CShadowCache::ConfigureLiveNearBand(HD::ShadowNearLive()); // Zeppelin ACI-475: hdShadowNearLive
++    CShadowCache::ConfigureFarInterval(HD::ShadowFarInterval()); // Zeppelin F-223A: hdShadowFarInterval
+     CShadowCache::PreUpdate(direction);
+     C3Vector viewer(0.0f, 0.0f, 0.0f);
+     GetViewerPosition(&viewer);
+@@ -210,6 +211,10 @@ void CShadowQuery::MatrixCallback(C3Vector& center, float radius, C44Matrix& mat
+ // Zeppelin ACI-475 (hdShadowInnerSkip): each band's inner keep-out box in the cull form, from FrustumCallback.
+ static CFrustum s_innerSkip[3];
+ static bool s_innerSkipValid[3] = {};
++// Zeppelin F-223A (hdShadowFarInterval): the keep-out box of each band where it was last drawn; a band skipped this
++// frame still holds those casters, so the next band leaves out what was deep inside it then.
++static CFrustum s_innerSkipDrawn[3];
++static bool s_innerSkipDrawnValid[3] = {};
+ #endif
+ 
+ // VERIFY: de87a831 manual
+@@ -365,7 +370,9 @@ int32_t CShadowQuery::QueryCallback(CShadowCacheQueryData& data, uint32_t frame)
+         // only the casters deep inside it (s_innerSkip) instead of none: each near caster was drawn into all three maps.
+         const bool innerSkip = HD::ShadowInnerSkip() && CShadowCache::BandsEveryFrame();
+         for (int i=0; i<3; ++i) {
+-            if (innerSkip && i >= 1 && data.m_useCullFrustum[i] && data.m_active[i - 1] && s_innerSkipValid[i - 1]) {
++            if (innerSkip && i >= 2 && data.m_useCullFrustum[i] && !data.m_active[i - 1] && s_innerSkipDrawnValid[i - 1]) {
++                data.m_cullFrustums[i] = s_innerSkipDrawn[i - 1]; // Zeppelin F-223A: band 1 skipped this frame
++            } else if (innerSkip && i >= 1 && data.m_useCullFrustum[i] && data.m_active[i - 1] && s_innerSkipValid[i - 1]) {
+                 data.m_cullFrustums[i] = s_innerSkip[i - 1];
+             } else {
+                 data.m_useCullFrustum[i] = 0;
+@@ -627,6 +634,12 @@ namespace {
+ // OFFSET: 0x007BBC50
+ int32_t CShadowQuery::RenderCallback(CShadowCacheQueryData& data, int32_t band, CGxTex* target, CGxTex* colorTarget, C3Vector& direction, const C3Vector& sun) {
+     ShadowQueryBuffers& buffers = CShadowQuery::s_bandBuffers[band];
++#ifdef WOWDECOMP_VULKAN
++    if (band >= 1 && band <= 2) { // Zeppelin F-223A: the keep-out box this map is drawn with (hdShadowFarInterval)
++        s_innerSkipDrawn[band] = s_innerSkip[band];
++        s_innerSkipDrawnValid[band] = s_innerSkipValid[band];
++    }
++#endif
+     // Zeppelin F-223A: this band's draw time and what it drew (CataRenderPerf.log)
+     HD::CataRenderPerf::Scope hdBandPerf(band <= 0 ? HD::CataRenderPerf::Stage::ShadowBand0 : band == 1 ? HD::CataRenderPerf::Stage::ShadowBand1 : HD::CataRenderPerf::Stage::ShadowBand2);
+     {
+-- 
+2.34.1
+
