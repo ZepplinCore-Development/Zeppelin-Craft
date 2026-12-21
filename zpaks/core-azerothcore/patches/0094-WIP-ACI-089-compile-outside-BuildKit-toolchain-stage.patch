@@ -1,0 +1,166 @@
+From e1836ddc58ac71977be432bf5638ddbcd7f10811 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Mon, 21 Dec 2026 21:27:21 +0800
+Subject: [PATCH] WIP: ACI-089 - compile outside BuildKit: toolchain stage, -j
+ cap, prebuilt dist stage
+
+- toolchain stage, CBUILD_JOBS (default 6) instead of nproc+1, ccache 5G compressed
+- prebuilt stage + DIST_STAGE: runtime images take var/zep-dist from build.sh's host compile
+- untested: needs one build.sh run on the host
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJVJfHrSXsZ8woiSo5e
+---
+ .dockerignore          |  3 +++
+ apps/docker/Dockerfile | 57 +++++++++++++++++++++++++++---------------
+ 2 files changed, 40 insertions(+), 20 deletions(-)
+
+diff --git a/.dockerignore b/.dockerignore
+index 6945dbad0..0eec89e03 100644
+--- a/.dockerignore
++++ b/.dockerignore
+@@ -12,3 +12,6 @@
+ 
+ # do not ignore the ccache folder (used by the ci)
+ !/var/docker/ccache
++
++# Zeppelin: compiled dist from Zeppelin-Craft/Scripts/Docker/build.sh (Dockerfile stage "prebuilt")
++!/var/zep-dist
+diff --git a/apps/docker/Dockerfile b/apps/docker/Dockerfile
+index 4f6d2eeff..291ffab04 100644
+--- a/apps/docker/Dockerfile
++++ b/apps/docker/Dockerfile
+@@ -1,4 +1,8 @@
+ ARG UBUNTU_VERSION=24.04 # lts
++# Zeppelin: where the runtime images take the compiled dist from. "build" = compile inside this
++# BuildKit build (upstream behaviour); "prebuilt" = Zeppelin-Craft/Scripts/Docker/build.sh compiled it
++# in a plain `docker run` with a host ccache + build dir, and left it in var/zep-dist (in the context).
++ARG DIST_STAGE=build
+ 
+ # This target lays out the general directory skeleton for AzerothCore,
+ # This target isn't intended to be directly used
+@@ -39,9 +43,20 @@ RUN apt-get update                                                       \
+ 
+ WORKDIR /azerothcore
+ 
++# Compiler toolchain only (Zeppelin: build.sh runs the compile in this image with host mounts)
++FROM skeleton AS toolchain
++
++RUN apt-get update                                                     \
++    && apt-get install -y --no-install-recommends                         \
++        build-essential ccache libtool cmake-data ninja-build cmake clang    \
++        git lsb-base curl unzip default-mysql-client openssl                  \
++        default-libmysqlclient-dev libboost-all-dev libssl-dev libmysql++-dev \
++        libreadline-dev zlib1g-dev libbz2-dev libncurses5-dev liblzma-dev  \
++    && rm -rf /var/lib/apt/lists/*
++
+ # This target builds the docker image
+ # This target can be useful to inspect the explicit outputs from the build,
+-FROM skeleton AS build
++FROM toolchain AS build
+ 
+ ARG CTOOLS_BUILD="all"
+ ARG CTYPE="RelWithDebInfo"
+@@ -54,21 +69,17 @@ ARG CWITH_WARNINGS="ON"
+ ARG CMAKE_EXTRA_OPTIONS=""
+ ARG GIT_DISCOVERY_ACROSS_FILESYSTEM=1
+ 
++# Zeppelin: parallel compile jobs (was nproc+1; 25 clang jobs wanted 25-50 GB and hung the host)
++ARG CBUILD_JOBS="6"
++
+ ARG CCACHE_DIR="/ccache"
+-ARG CCACHE_MAXSIZE="1000MB"
++ARG CCACHE_MAXSIZE="5G"
+ ARG CCACHE_SLOPPINESS="pch_defines,time_macros,include_file_mtime"
+-ARG CCACHE_COMPRESS=""
+-ARG CCACHE_COMPRESSLEVEL="9"
++ARG CCACHE_COMPRESS="true"
++ARG CCACHE_COMPRESSLEVEL="1"
+ ARG CCACHE_COMPILERCHECK="content"
+ ARG CCACHE_LOGFILE=""
+ 
+-RUN apt-get update                                                     \
+-    && apt-get install -y --no-install-recommends                         \
+-        build-essential ccache libtool cmake-data ninja-build cmake clang    \
+-        git lsb-base curl unzip default-mysql-client openssl                  \
+-        default-libmysqlclient-dev libboost-all-dev libssl-dev libmysql++-dev \
+-        libreadline-dev zlib1g-dev libbz2-dev libncurses5-dev liblzma-dev  \
+-    && rm -rf /var/lib/apt/lists/*
+ 
+ COPY CMakeLists.txt /azerothcore/CMakeLists.txt
+ COPY conf /azerothcore/conf
+@@ -102,9 +113,15 @@ RUN --mount=type=cache,target=/ccache,sharing=locked \
+        -DCMAKE_CXX_COMPILER_LAUNCHER="ccache"          \
+        -DCMAKE_C_COMPILER_LAUNCHER="ccache"            \
+        -DBoost_USE_STATIC_LIBS="ON"                    \
+-    && cmake --build . --config "$CTYPE" -j $(($(nproc) + 1)) \
++    && cmake --build . --config "$CTYPE" -j "$CBUILD_JOBS" \
+     && cmake --install . --config "$CTYPE"
+ 
++# Zeppelin: dist compiled outside BuildKit by build.sh (var/zep-dist = /azerothcore/env/dist)
++FROM skeleton AS prebuilt
++COPY var/zep-dist/ /azerothcore/env/dist/
++
++FROM ${DIST_STAGE} AS dist
++
+ #############################
+ # Base runtime for services #
+ #############################
+@@ -125,7 +142,7 @@ RUN apt-get update \
+       adduser \
+     && rm -rf /var/lib/apt/lists/*
+ 
+-COPY --from=build /azerothcore/env/dist/etc/ /azerothcore/env/ref/etc
++COPY --from=dist /azerothcore/env/dist/etc/ /azerothcore/env/ref/etc
+ 
+ VOLUME /azerothcore/env/dist/etc
+ 
+@@ -162,7 +179,7 @@ ENV AC_DISABLE_INTERACTIVE=1
+ ENV AC_CLOSE_IDLE_CONNECTIONS=0
+ 
+ COPY --chown=$DOCKER_USER:$DOCKER_USER \
+-     --from=build \
++     --from=dist \
+      /azerothcore/env/dist/bin/authserver /azerothcore/env/dist/bin/authserver
+ 
+ 
+@@ -184,7 +201,7 @@ ENV AC_DISABLE_INTERACTIVE=1
+ ENV AC_CLOSE_IDLE_CONNECTIONS=0
+ 
+ COPY --chown=$DOCKER_USER:$DOCKER_USER \
+-     --from=build \
++     --from=dist \
+      /azerothcore/env/dist/bin/worldserver /azerothcore/env/dist/bin/worldserver
+ 
+ VOLUME /azerothcore/env/dist/etc
+@@ -210,7 +227,7 @@ COPY --chown=$DOCKER_USER:$DOCKER_USER \
+     modules modules
+ 
+ COPY --chown=$DOCKER_USER:$DOCKER_USER\
+-     --from=build \
++     --from=dist \
+      /azerothcore/env/dist/bin/dbimport /azerothcore/env/dist/bin/dbimport
+ 
+ CMD [ "/azerothcore/env/dist/bin/dbimport" ]
+@@ -265,14 +282,14 @@ RUN mkdir -pv /azerothcore/env/dist/Cameras \
+               /azerothcore/env/dist/mmaps   \
+               /azerothcore/env/dist/vmaps
+ 
+-COPY --chown=$DOCKER_USER:$DOCKER_USER --from=build \
++COPY --chown=$DOCKER_USER:$DOCKER_USER --from=dist \
+   /azerothcore/env/dist/bin/map_extractor /azerothcore/env/dist/bin/map_extractor
+ 
+-COPY --chown=$DOCKER_USER:$DOCKER_USER --from=build \
++COPY --chown=$DOCKER_USER:$DOCKER_USER --from=dist \
+   /azerothcore/env/dist/bin/mmaps_generator /azerothcore/env/dist/bin/mmaps_generator
+ 
+-COPY --chown=$DOCKER_USER:$DOCKER_USER --from=build \
++COPY --chown=$DOCKER_USER:$DOCKER_USER --from=dist \
+   /azerothcore/env/dist/bin/vmap4_assembler /azerothcore/env/dist/bin/vmap4_assembler
+ 
+-COPY --chown=$DOCKER_USER:$DOCKER_USER --from=build \
++COPY --chown=$DOCKER_USER:$DOCKER_USER --from=dist \
+   /azerothcore/env/dist/bin/vmap4_extractor /azerothcore/env/dist/bin/vmap4_extractor
+-- 
+2.34.1
+
