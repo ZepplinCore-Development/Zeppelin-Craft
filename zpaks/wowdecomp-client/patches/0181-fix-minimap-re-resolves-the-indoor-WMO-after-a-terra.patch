@@ -1,0 +1,79 @@
+From 0ac4b8a656de4460d9e5ecd653662e4596166ca8 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Mon, 21 Dec 2026 18:25:54 +0800
+Subject: [PATCH] fix: minimap re-resolves the indoor WMO after a terrain
+ phase, no step needed (ACI-595)
+
+A terrain phase deletes the WMO a still player stands in and streams the
+swap tile's WMO in later; the engine relinks an entity only when it moves,
+so the indoor minimap stayed black until the first step. For 600 updates
+after MinimapForceTileReload, relink the player every 15 and redo the
+indoor check as if it had moved.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJTszCPe7S31Jed8ChX
+---
+ WoW/Source/Ui/MinimapFrame.cpp | 27 ++++++++++++++++++++++++++-
+ 1 file changed, 26 insertions(+), 1 deletion(-)
+
+diff --git a/WoW/Source/Ui/MinimapFrame.cpp b/WoW/Source/Ui/MinimapFrame.cpp
+index 0e28d676..f9d09ad7 100644
+--- a/WoW/Source/Ui/MinimapFrame.cpp
++++ b/WoW/Source/Ui/MinimapFrame.cpp
+@@ -41,6 +41,7 @@
+ #include "Engine/Source/Services/Camera.h"
+ #include "Engine/Source/Gx/Gx.h"
+ #include "WoW/Source/WorldClient/World.h"
++#include "WoW/Source/WorldClient/Map.h"
+ #include "WoW/Source/Ui/WorldMap.h"
+ #include "WoW/Source/Ui/BattlefieldInfo.h"
+ #include "WoW/Source/Client.h"
+@@ -1505,12 +1506,23 @@ static int32_t MinimapBuildSource(const int32_t* tile, char* path, uint32_t size
+ // Not in the original: set by MinimapForceTileReload, consumed by the next MinimapUpdatePosition.
+ static bool s_forceTileReload;
+ 
++// Not in the original (ACI-595): MinimapUpdate frames left in which the indoor WMO is re-resolved
++// although the player did not move. A terrain phase deletes the WMO the player stands in and streams
++// the swap tile's WMO in later; the engine relinks an entity to map objects only when it moves (or
++// loses every link), so a player standing still kept stale links, QueryMapObjMinimap found no WMO,
++// and the minimap stayed black until the first step.
++static uint32_t s_indoorRecheckFrames;
++static const uint32_t kIndoorRecheckFrames = 600;   // ~10 s at 60 fps, 30 s at the 20 fps test cap
++static const uint32_t kIndoorRecheckEvery = 15;
++
+ // Not in the original: the next minimap update re-resolves every tile, as on a map change. For an
+ // extension that changed the art a tile resolves to without the map id changing (a terrain phase).
+ void MinimapForceTileReload() {
+     s_forceTileReload = true;
+     // MinimapUpdate skips the tile pass unless the player moved in x/y or this bit is set.
+     s_updateFlags |= 1;
++    // The swapped tiles (and the WMOs on them) load over the next frames: keep re-resolving.
++    s_indoorRecheckFrames = kIndoorRecheckFrames;
+ }
+ 
+ // VERIFY: dd828e8c manual
+@@ -1782,7 +1794,20 @@ int32_t MinimapUpdate(CMapEntity* entity, int32_t mapId, const C3Vector* positio
+     C3Vector delta(0.0f, 0.0f, 0.0f);
+     int32_t inside;
+ 
+-    if (s_playerPosition.x != position->x || s_playerPosition.y != position->y || mapId != s_minimapMapId) {
++    // Not in the original (ACI-595): after a terrain phase, relink the player to the map objects now
++    // under it and redo the indoor check as if it had moved (see s_indoorRecheckFrames).
++    bool recheck = false;
++
++    if (s_indoorRecheckFrames) {
++        s_indoorRecheckFrames--;
++
++        if (entity && s_indoorRecheckFrames % kIndoorRecheckEvery == 0) {
++            CMap::UpdateEntity(entity);
++            recheck = true;
++        }
++    }
++
++    if (recheck || s_playerPosition.x != position->x || s_playerPosition.y != position->y || mapId != s_minimapMapId) {
+         result = true;
+         delta.x = position->x - s_playerPosition.x;
+         delta.y = position->y - s_playerPosition.y;
+-- 
+2.34.1
+
