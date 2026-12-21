@@ -6,8 +6,19 @@ keyed by hair colour), which paste over the face's lower and upper boxes. Blizza
 (Character/Worgen/Male/FacialLowerHair00_0N / FacialUpperHair00_0N, retail fdid 452038-452047) are palettized with
 no alpha: the area round the fur is a flat matte (45, 48, 50), which pasted as is would paint over the whole face.
 
-This keys the matte out (feathered alpha), and writes the layers to new names the facial hair rows point at
-(mod-worgoblin/dbc/[F-030]_charsections.sql): WorgenMaleHairLower00_0N.blp / WorgenMaleHairUpper00_0N.blp.
+This keys the matte out (feathered alpha), and writes the layers to WorgenMaleHairLower00_0N.blp /
+WorgenMaleHairUpper00_0N.blp.
+
+ACI-460 (2026-12-14): the facial hair rows NO LONGER point at these layers - they painted the whole head coat in the
+hair colour, so skin and hair colour were not cleanly split. The rows carry no texture now (the head coat is the face
+row's own fur, keyed by skin colour). The layers stay as the colour reference worgen_mane_colour.py moves the mane to.
+
+ACI-460 (2026-12-21): the user wants the cheek ruff and the crown back in the hair colour, not the muzzle, forehead,
+under-eye cheeks or throat. The same keyed layers, cut by SCALP_REGIONS, are written as WorgenMaleScalpLower|Upper00_0N.blp
+and set as texture_2 / texture_3 of the hair style rows (section 3, keyed by hair colour; the client pastes the scalp
+last on both face boxes, over face, eyes and beard). Regions were read off `zep model colour-split` with a grid painted
+into the face boxes: x = column of the 256-wide box (0 muzzle .. 255 back of the head), y = 0-63 the upper box,
+64-191 the lower one (0 crown, ~40 brow, ~70-120 cheek, ~140 jaw, 160+ under the jaw).
 
   python3 "Scripts/Character Skins/worgen_male_hair_colour.py"
 """
@@ -38,11 +49,38 @@ def keyed(path):
     return Image.fromarray(np.dstack([rgb, alpha * 255]).astype(np.uint8), 'RGBA')
 
 
+SCALP_REGIONS = (
+    (96, 256, 0, 30),      # crown, between and behind the ears (not the brow)
+    (176, 256, 0, 192),    # the ruff behind the cheek, top to bottom
+    (144, 256, 128, 192),  # under the back of the jaw (the front of the throat stays skin)
+)
+SCALP_FEATHER = 6.0       # px, so the cut fades into the skin-coloured coat
+
+
+def scalp(upper, lower):
+    """The two keyed layers cut to SCALP_REGIONS, as (upper, lower) RGBA."""
+    a = np.zeros((192, 256))
+    for x0, x1, y0, y1 in SCALP_REGIONS:
+        a[y0:y1, x0:x1] = 1
+    a = ndimage.gaussian_filter(a, SCALP_FEATHER).clip(0, 1)
+    out = []
+    for im, (y0, y1) in ((upper, (0, 64)), (lower, (64, 192))):
+        px = np.asarray(im.convert('RGBA')).astype(float)
+        px[..., 3] *= a[y0:y1]
+        out.append(Image.fromarray(px.astype(np.uint8), 'RGBA'))
+    return out
+
+
 def main():
     for colour in range(COLOURS):
         for src, dst in (('faciallowerhair', 'WorgenMaleHairLower'), ('facialupperhair', 'WorgenMaleHairUpper')):
             out = MALE / f'{dst}00_{colour:02d}.blp'
             write_blp_rgba(out, keyed(MALE / f'{src}00_{colour:02d}.blp'))
+            print(out.relative_to(CRAFT))
+        up, lo = scalp(keyed(MALE / f'facialupperhair00_{colour:02d}.blp'), keyed(MALE / f'faciallowerhair00_{colour:02d}.blp'))
+        for im, dst in ((up, 'WorgenMaleScalpUpper'), (lo, 'WorgenMaleScalpLower')):
+            out = MALE / f'{dst}00_{colour:02d}.blp'
+            write_blp_rgba(out, im)
             print(out.relative_to(CRAFT))
 
 
