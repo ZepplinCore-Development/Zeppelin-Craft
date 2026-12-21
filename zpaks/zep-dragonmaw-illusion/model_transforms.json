@@ -4,7 +4,17 @@
     "base_sha256": "d8b2824b5a56da07ce83f0a131e49e587da7f8fff30f874c0076f4154d785934",
     "result_sha256": "cb335fb2ee171570fba0ecc1a0718e2bd4d57aa55899da29c289a9deaeb750db",
     "ops": [
-      {"op": "m2.attachment.add", "id": 11, "bone": 214, "pos": [0.17222221195697784, -0.000147869301144965, 2.0305533409118652], "expect_count": 36}
+      {
+        "op": "m2.attachment.add",
+        "id": 11,
+        "bone": 214,
+        "pos": [
+          0.17222221195697784,
+          -0.000147869301144965,
+          2.0305533409118652
+        ],
+        "expect_count": 36
+      }
     ]
   },
   "CHARACTER/FELORC/FEMALE/ZEPFELORCFEMALE00.SKIN": {
@@ -12,8 +22,140 @@
     "base_sha256": "e7ce852b327e1758c670b8468418c1d5e1c295848c4f620d1903b4d5766631ca",
     "result_sha256": "69dfe2d0551c220d9966ecb697899457a148faeda13892446651880a78cbae87",
     "ops": [
-      {"op": "skin.geoset.relabel", "relabel": [{"from": 0, "submesh": 6, "to": 2}]},
-      {"op": "skin.geoset.copy", "from": 2, "to": [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]}
+      {
+        "op": "skin.geoset.relabel",
+        "relabel": [
+          {
+            "from": 0,
+            "submesh": 6,
+            "to": 2
+          }
+        ]
+      },
+      {
+        "op": "skin.geoset.copy",
+        "from": 2,
+        "to": [
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ]
+      }
+    ]
+  },
+  "CHARACTER/ORC/MALE/ZEPDRAGONMAWORCMALE.M2": {
+    "note": "ACI-601: male Dragonmaw Illusion model. The HD orc male (zep-hd-curated, picked by curate) copied to its own path, with the Dragonmaw Sky Stalker look (stock display 21543 / extra 14627) hardcoded so the player's composite never shows: texture 0 (type 1 body) = the Sky Stalker's HD bake, texture 1 (type 8 skin extra) = red skin 10's OrcMaleSkin00_101_Extra, texture 2 (type 6 hair) = Hair00_04. The cape (type 2) stays the player's. Display 900651 / extra 900651 can_equip 1 make a morphed player wear her own helm, shoulders, cloak and weapons on it.",
+    "copy_from": "../zep-hd-curated/mpq/parsed-assets/CHARACTER/ORC/MALE/ORCMALE.M2",
+    "base_sha256": "6070dba5f26a908348c7a6e9b8b5ca2e4be1e9b331f20753d4bc6717ee6b76d4",
+    "result_sha256": "c958e04dfa7942c9ccc2d706fd5b10dc0345e5a45e6a3c42cf78ba9cff7befcb",
+    "ops": [
+      {
+        "op": "m2.texture.set",
+        "index": 0,
+        "expect_type": 1,
+        "type": 0,
+        "name": "Textures\\BakedNpcTextures\\CreatureDisplayExtra-14627_HD.blp"
+      },
+      {
+        "op": "m2.texture.set",
+        "index": 1,
+        "expect_type": 8,
+        "type": 0,
+        "name": "Character\\Orc\\Male\\OrcMaleSkin00_101_Extra.blp"
+      },
+      {
+        "op": "m2.texture.set",
+        "index": 2,
+        "expect_type": 6,
+        "type": 0,
+        "name": "Character\\Orc\\Hair00_04.blp"
+      }
+    ]
+  },
+  "CHARACTER/ORC/MALE/ZEPDRAGONMAWORCMALE00.SKIN": {
+    "note": "ACI-601: geosets fixed to the Sky Stalker's outfit so the player's gear cannot change the body: gloves 402, boots 504, tabard 1202, legs 1301 always drawn (id 0); the other variants of groups 4, 5, 10, 11, 13, 18 dropped. Hair: the NPC's style (geoset 2) copied onto every orc male hair geoset 2-12, and beard 103 onto 100-110 except 101, so a player helmet that hides hair / facial hair (geoset 1 / 101) hides them. Ears 702, capes 15xx and eye glow 1703 stay runtime.",
+    "copy_from": "../zep-hd-curated/mpq/parsed-assets/CHARACTER/ORC/MALE/ORCMALE00.SKIN",
+    "base_sha256": "6ab619be8e0a71881c860b553fee534e451b67900d8fa3cb4193fb3fdf34813e",
+    "result_sha256": "d30ece64ecd3f05e4f46fa1f143022345c9dacfa13b576c64d27aac968be14f0",
+    "ops": [
+      {
+        "op": "skin.geoset.remap",
+        "map": {
+          "401": -1,
+          "403": -1,
+          "404": -1,
+          "501": -1,
+          "502": -1,
+          "503": -1,
+          "505": -1,
+          "1002": -1,
+          "1102": -1,
+          "1104": -1,
+          "1302": -1,
+          "1802": -1,
+          "102": -1,
+          "104": -1,
+          "105": -1,
+          "106": -1,
+          "107": -1,
+          "108": -1,
+          "109": -1,
+          "110": -1,
+          "3": -1,
+          "4": -1,
+          "5": -1,
+          "6": -1,
+          "7": -1,
+          "8": -1,
+          "9": -1,
+          "10": -1,
+          "11": -1,
+          "12": -1,
+          "402": 0,
+          "504": 0,
+          "1202": 0,
+          "1301": 0
+        }
+      },
+      {
+        "op": "skin.geoset.copy",
+        "from": 2,
+        "to": [
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ]
+      },
+      {
+        "op": "skin.geoset.copy",
+        "from": 103,
+        "to": [
+          100,
+          102,
+          104,
+          105,
+          106,
+          107,
+          108,
+          109,
+          110
+        ]
+      }
     ]
   }
 }

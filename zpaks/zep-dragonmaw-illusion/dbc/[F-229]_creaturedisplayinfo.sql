@@ -20,3 +20,23 @@ INSERT INTO creaturedisplayinfo SET
     praticle_color_id = 0,
     creature_geoset_data = 0,
     obj_effect_package_id = 0;
+
+-- Display 900651: male Dragonmaw Illusion (replaces 900571 on creature 23130). npc_sound 62 = orc male (900571).
+DELETE FROM creaturedisplayinfo WHERE id = 900651;
+INSERT INTO creaturedisplayinfo SET
+    id = 900651,
+    model_id = 900261,
+    sound_id = 0,
+    extended_display_info_id = 900651,
+    creature_model_scale = 1.0,
+    creature_model_alpha = 255,
+    texture_variation_1 = '',
+    texture_variation_2 = '',
+    texture_variation_3 = '',
+    portrait_texture_name = '',
+    blood_level = 1,
+    blood_id = 0,
+    npc_sound_id = 62,
+    praticle_color_id = 0,
+    creature_geoset_data = 0,
+    obj_effect_package_id = 0;

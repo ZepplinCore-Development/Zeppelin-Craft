@@ -33,3 +33,39 @@ INSERT INTO creaturemodeldata SET
     missile_collision_radius = 0.0,
     missile_collision_push = 0.0,
     missile_collision_raise = 0.0;
+
+-- ACF-229 / ACI-601: male Dragonmaw Illusion model.
+-- Model 900261: the HD orc male (zep-hd-curated ORCMALE.M2) copied as ZepDragonmawOrcMale with the Dragonmaw Sky
+-- Stalker look (stock display 21543, extra 14627: red orc skin 10, Dragonmaw mail, tabard 43950) hardcoded:
+-- skin = its HD bake, skin extra = OrcMaleSkin00_101_Extra, hair = Hair00_04, outfit geosets fixed
+-- (model_transforms recipe). Row copies stock orc male model 51 apart from the path.
+DELETE FROM creaturemodeldata WHERE id = 900261;
+INSERT INTO creaturemodeldata SET
+    id = 900261,
+    flags = 2052,
+    model_path = 'Character\\Orc\\Male\\ZepDragonmawOrcMale.mdx',
+    size_class = 1,
+    model_scale = 1.0,
+    blood_id = 1,
+    footprint_texture_id = 1,
+    footprint_texture_length = 14.0,
+    footprint_texture_width = 14.0,
+    footprint_particle_scale = 1.0,
+    foley_material_id = 0,
+    footstep_shake_size = 0,
+    death_thud_shake_size = 0,
+    sound_data = 51,
+    collision_width = 0.6111,
+    collision_height = 2.031,
+    mount_height = 1.117047,
+    geo_box_min_x = -0.725006,
+    geo_box_min_y = -0.874448,
+    geo_box_min_z = -0.006954,
+    geo_box_max_x = 0.744109,
+    geo_box_max_y = 0.853355,
+    geo_box_max_z = 2.360109,
+    world_effect_scale = 1.0,
+    attached_effect_scale = 1.0,
+    missile_collision_radius = 0.0,
+    missile_collision_push = 0.0,
+    missile_collision_raise = 0.0;

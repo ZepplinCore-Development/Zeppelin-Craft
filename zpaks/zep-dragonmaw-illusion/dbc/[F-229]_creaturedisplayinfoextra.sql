@@ -29,3 +29,30 @@ INSERT INTO creaturedisplayinfoextra SET
     cape_id = 0,
     can_equip = 1,
     texture = 'CreatureDisplayExtra-900572_HD.blp';
+
+-- Extra 900651: can_equip 1 so a morphed player wears her own helm (attachment 11, _OrM models), shoulders, cloak
+-- and weapons; her body armour textures land on the composite, which this model never draws. Appearance fields =
+-- the Sky Stalker's (14627). texture = its shipped HD bake, so an NPC on this display renders (blank = #132).
+DELETE FROM creaturedisplayinfoextra WHERE id = 900651;
+INSERT INTO creaturedisplayinfoextra SET
+    id = 900651,
+    race = 2,
+    gender = 0,
+    skin_color = 10,
+    face_type = 0,
+    hair_style = 1,
+    hair_color = 4,
+    facial_hair = 3,
+    helm_id = 0,
+    shoulders_id = 0,
+    shirt_id = 0,
+    chest_id = 0,
+    belt_id = 0,
+    legs_id = 0,
+    boots_id = 0,
+    wrists_id = 0,
+    gloves_id = 0,
+    tabard_id = 0,
+    cape_id = 0,
+    can_equip = 1,
+    texture = 'CreatureDisplayExtra-14627_HD.blp';

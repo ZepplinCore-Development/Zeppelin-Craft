@@ -33,8 +33,10 @@ INSERT INTO `creature_template_model` SET
   `VerifiedBuild` = 0;
 
 -- Male disguise: stock fel orc display 21267 is race 12, which this server repurposed to worgen, so it
--- drew worgen skins. Display 900571 = orc male model in the red orc skin (outfits/dragonmaw_illusion_male.json).
-UPDATE `creature_template_model` SET `CreatureDisplayID` = 900571 WHERE `CreatureID` = 23130 AND `Idx` = 0;
+-- drew worgen skins. Display 900651 (ACI-601) = model 900261 ZepDragonmawOrcMale: the Dragonmaw Sky Stalker
+-- outfit (stock 21543) hardcoded on the HD orc male, extra can_equip 1 so the player's helm, shoulders,
+-- cloak and weapons show over it. (900571, the bare red orc, is no longer used.)
+UPDATE `creature_template_model` SET `CreatureDisplayID` = 900651 WHERE `CreatureID` = 23130 AND `Idx` = 0;
 
 -- Stock rows: 40214 for any gender (2) -> males only (0).
 UPDATE `spell_area` SET `gender` = 0 WHERE `spell` = 40214 AND `area` IN (3759, 3939, 3965, 3966);
@@ -62,3 +64,8 @@ WHERE `entryorguid` = 2313900 AND `source_type` = 9 AND `id` = 24;
 DELETE FROM `creature_model_info` WHERE `DisplayID` = 900650;
 INSERT INTO `creature_model_info` (`DisplayID`, `BoundingRadius`, `CombatReach`, `Gender`, `DisplayID_Other_Gender`, `VerifiedBuild`) VALUES
 (900650, 0.236, 1.5, 1, 0, 0);
+
+-- Server model info for the male display 900651 (orc male reach).
+DELETE FROM `creature_model_info` WHERE `DisplayID` = 900651;
+INSERT INTO `creature_model_info` (`DisplayID`, `BoundingRadius`, `CombatReach`, `Gender`, `DisplayID_Other_Gender`, `VerifiedBuild`) VALUES
+(900651, 0.306, 1.5, 0, 0, 0);
