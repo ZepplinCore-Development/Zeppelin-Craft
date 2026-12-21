@@ -1688,6 +1688,92 @@ def cinematic_fetch_retail(movie_id, out_dir):
 # Minimap generator (F-217)
 # =============================================================================
 
+@build.command('wmo-minimap-check')
+@click.argument('zones', nargs=-1, type=int)
+@click.option('--all-rows', is_flag=True,
+              help="Also check EVERY served md5translate row (any map, terrain or WMO) for "
+                   "destinations the client truncates")
+@click.option('--fix', is_flag=True,
+              help="Ship every GREEN tile under its stock md5 name and write the md5translate "
+                   "rows that point at it")
+@click.option('--zpak', 'zpak_name', default=None,
+              help="Zpak that ships the fixed tiles + SQL (required with --fix; a PATCH-Z zpak)")
+@click.option('--task', 'task_id', default='ACF-217', help="Task ID for the SQL file name (bare tag)")
+@click.option('--wmo', 'wmo_filter', default=None, help="Only WMOs whose path contains this text")
+@click.option('--all', 'show_all', is_flag=True, help="List OK and NOROW quads too")
+@click.option('--report', type=click.Path(), default=None, help="Write every record as JSON")
+@click.option('--trs-from-db', is_flag=True,
+              help="Judge rows from the live dbc.md5translate table (what the next PATCH-Z build "
+                   "ships) instead of the served .trs. Use for --fix.")
+def build_wmo_minimap_check(zones, all_rows, fix, zpak_name, task_id, wmo_filter, show_all, report, trs_from_db):
+    """Audit (and --fix) minimap tiles the client cannot draw (ACF-217, ACI-595).
+
+    Reads the SERVED MPQs in client load order. For each WMO on ZONES' base-map tiles and on
+    every tile of their terrain-swap dirs (cli/data/terrain_swaps.json), lists each group
+    quad the client can ask for while inside, and what it gets. --all-rows adds every
+    served md5translate row whose destination is too long.
+
+    \b
+      OK         row + loadable tile (layout=mixed is informational, see lib docstring)
+      NOROW      no md5translate row: client skips the quad, the minimap is BLACK there
+      MISSING    row, but no archive has the file: solid GREEN
+      TRUNCATED  destination > 39 chars: MINIMAPMD5NAME::m_md5Name[40] cuts it: GREEN
+      BROKEN     truncated / not a BLP2: GREEN
+
+    \b
+    Rules and traps (full list in cli/lib/wmo_minimap.py):
+      * src = '<MWMO name minus World\\>_GGG_XX_YY.blp', 128 yd quads from the MOGP bbox min.
+      * A swap dir can place another WMO on the same spot (Allen Farmstead cellar:
+        GILNEAS_HOUSE_F on Azeroth, GILNEAS_HOUSE_F_DESTROYED on GilneasPhase1).
+      * Fixes ship the same bytes as Textures\\Minimap\\<md5(src)>.blp (the stock 36-char
+        naming) and re-point the row. Rows reach the client only through
+        `zep dbc db apply --changed` + `zep build patch-mpq -p Z --parse-build`.
+      * NOROW is not fixed (Cata ships no tile there either); render one with minimap-gen.
+      * First run extracts every tile and WMO into Zeppelin-Tools/zone-audio-cache (~6 min).
+
+    \b
+    Examples:
+      zep build wmo-minimap-check 4714                       # Gilneas incl. GilneasPhase1/2
+      zep build wmo-minimap-check --all-rows                 # every too-long trs row
+      zep build wmo-minimap-check --all-rows --fix --zpak zep-legacy --task ACI-595
+      zep dbc db apply --changed && zep build patch-mpq -p Z --parse-build
+    """
+    import collections
+    import json
+    from lib.task_ids import file_tag
+    from lib.wmo_minimap import WmoMinimapAudit, repair, GREEN
+
+    if fix and not zpak_name:
+        raise click.UsageError('--fix needs --zpak')
+    if not zones and not all_rows:
+        raise click.UsageError('give ZONES and/or --all-rows')
+    w = WmoMinimapAudit(trs_from_db=trs_from_db)
+    recs = [r for r in w.scan(list(zones)) if not wmo_filter or wmo_filter.upper() in r['wmo']]
+    for r in recs:
+        if show_all or r['status'] in GREEN:
+            click.echo('%-9s %-14s %s g%03d %02d_%02d  %s %s' % (
+                r['status'], r['map'], r['wmo'].split('\\')[-1], r['group'], r['x'], r['y'],
+                r.get('archive') or '', r.get('layout') or ''))
+    if all_rows:
+        longs = w.long_rows()
+        known = {r['src'].lower() for r in recs}
+        for r in longs:
+            if r['src'].lower() not in known:
+                click.echo('%-9s %s -> %s  %s' % (r['status'], r['src'], r['dst'], r.get('archive') or 'not shipped'))
+                recs.append(r)
+    c = collections.Counter(r['status'] for r in recs)
+    click.echo('records: ' + ', '.join('%s %d' % kv for kv in sorted(c.items())))
+    if report:
+        Path(report).write_text(json.dumps(recs, indent=1, default=str))
+    if fix:
+        zdir = Path(__file__).resolve().parent.parent.parent / 'zpaks' / zpak_name
+        sql = zdir / 'dbc' / ('[%s]_minimap_md5translate.sql' % file_tag(task_id))
+        rows = repair(recs, w.fs, zdir, sql, task_id)
+        click.echo('%d tile(s) written, rows in %s' % (len(rows), sql))
+    elif any(r['status'] in GREEN for r in recs):
+        raise SystemExit(1)
+
+
 @build.command('minimap-gen')
 @click.option('--wmo-root', 'wmo_root', default=None,
               help="Tree holding the WMO to render. Default: the patch-open-azeroth zpak, "
