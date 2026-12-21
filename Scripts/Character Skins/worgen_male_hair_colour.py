@@ -27,6 +27,9 @@ texture, WorgenMaleCoat00_0N.blp, is the colour-0 body atlas's fur moved to the 
 transfer worgen_mane_colour.py gives the mane, so mane, ruff and shoulders keep one tone), alpha = COAT_REGION feathered.
 COAT_REGION was read off `zep model colour-split` with a grid painted into TorsoUpper (x 256-511 of the 512 atlas: 256
 = chest centre .. 511 = spine; y 0 = top of the shoulders): x >= 384, y < 64 is the back of the shoulders under the mane.
+ACI-460 (2026-12-22): y < 64 alone failed in the creator. A probe coat showed it lands on the shoulder TOPS (TU y 0-31
+faces forward, normal +x), which the creator's low back camera does not see; the fur seen under the mane from behind
+is TU x 384-511, y 48-104 (normal -x, z 2.04-2.16 of 2.76, from the M2 UVs). The region now runs to y 88, feather 8.
 
   python3 "Scripts/Character Skins/worgen_male_hair_colour.py"
 """
@@ -79,8 +82,8 @@ def scalp(upper, lower):
     return out
 
 
-COAT_REGION = (384, 512, 0, 64)     # x0, x1, y0, y1 on the 512 atlas: back of the shoulders under the mane
-COAT_FEATHER = 6.0                  # px
+COAT_REGION = (384, 512, 0, 88)     # x0, x1, y0, y1 on the 512 atlas: shoulder tops + the upper back under the mane
+COAT_FEATHER = 8.0                  # px
 
 
 def coat(colour):
