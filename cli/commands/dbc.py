@@ -3075,6 +3075,15 @@ def _get_existing_dbc_files(zpak_path: Path, feature_id: Optional[str] = None) -
     return [f for f in dbc_dir.iterdir() if f.name.startswith(prefixes) and f.suffix == '.sql']
 
 
+def _list_dbc_files(source_path: Path) -> list:
+    """Every *.dbc in source_path whatever the extension's casing (.dbc, .DBC, .Dbc), sorted.
+
+    Two globs ('*.dbc' + '*.DBC') miss mixed casings and list a file twice on a
+    case-insensitive filesystem; a single lowercase glob drops .DBC files (ACI-189).
+    """
+    return sorted(p for p in source_path.iterdir() if p.is_file() and p.suffix.lower() == '.dbc')
+
+
 def _import_single_module(ctx, zpak_path: Path, craft_root: Path) -> bool:
     """Import binary DBC files for a single zpak.
 
@@ -3114,7 +3123,7 @@ def _import_single_module(ctx, zpak_path: Path, craft_root: Path) -> bool:
         click.echo(click.style(f"  {name}: DBC source path not found, skipping", fg='yellow'))
         return False
 
-    dbc_files = list(source_path.glob('*.dbc')) + list(source_path.glob('*.DBC'))
+    dbc_files = _list_dbc_files(source_path)
     if not dbc_files:
         click.echo(click.style(f"  {name}: No DBC files found, skipping", fg='yellow'))
         return False
@@ -3210,9 +3219,17 @@ def _import_single_module(ctx, zpak_path: Path, craft_root: Path) -> bool:
             with open(meta_path) as mf:
                 expected_name = json.load(mf).get("file", dbc_file.name)
             if dbc_file.name != expected_name:
-                dbc_file.rename(dbc_file.parent / expected_name)
-    # Re-scan after rename
-    dbc_files = sorted(source_path.glob("*.dbc"))
+                target = dbc_file.parent / expected_name
+                # Never let a rename overwrite a second casing of the same DBC (ACI-189).
+                if target.exists() and not target.samefile(dbc_file):
+                    click.echo(click.style(
+                        f"  {name}: {dbc_file.name} and {expected_name} both exist in {source_path}; "
+                        "keep one casing, then import again", fg='red'))
+                    return False
+                dbc_file.rename(target)
+    # Re-scan after rename: any extension casing (ACI-189). A .DBC with no DBCTool meta
+    # keeps its name and must still reach the import loop, where it is reported, not dropped.
+    dbc_files = _list_dbc_files(source_path)
 
     try:
         # Import each DBC file
@@ -3564,7 +3581,7 @@ def dbc_init_original(ctx, source: Optional[str], force: bool):
     if not source_path.exists():
         raise click.ClickException(f"Source path not found: {source_path}")
 
-    dbc_files = list(source_path.glob('*.dbc')) + list(source_path.glob('*.DBC'))
+    dbc_files = _list_dbc_files(source_path)
     if not dbc_files:
         raise click.ClickException(f"No .dbc files found in {source_path}")
 
