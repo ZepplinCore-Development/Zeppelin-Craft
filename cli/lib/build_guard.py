@@ -48,10 +48,11 @@ def cgroup_headroom() -> Optional[int]:
         used = int((CGROUP / 'memory.current').read_text())
         # memory.current counts page cache; inactive file pages are dropped before the cgroup OOMs,
         # so they are headroom (2026-12-13: 3.8 GB of cache made the guard stop builds at "2.8 GB free").
+        # Reclaimable slab (dentry/inode caches) is dropped the same way and the host's MemAvailable already
+        # counts it (2026-12-21: a file tree walk left 5.2 GB of it and held a build paused at "6.6 GB free").
         for line in (CGROUP / 'memory.stat').read_text().splitlines():
-            if line.startswith('inactive_file '):
+            if line.startswith(('inactive_file ', 'slab_reclaimable ')):
                 used -= int(line.split()[1])
-                break
         return int(cap) - used
     except (OSError, ValueError):
         return None
