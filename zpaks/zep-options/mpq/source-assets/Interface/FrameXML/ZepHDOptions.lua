@@ -13,6 +13,13 @@
 -- is shown greyed out under the other renderer (user, 2026-11-03), and only then does the box name the renderer it needs
 -- (plus entry.other, the running renderer's counterpart).
 
+-- The login screen loads this very file too: ZepOptionsCompat.lua (loaded first) says what differs there.
+-- Measure Costs and the CPU profiler need the world and stop loading at the login screen.
+local Z = ZepOptionsCompat;
+local IN_GLUE, SETUP_EVENT, FONT, TOOLTIP, LOGOUT_REQUIREMENT = Z.IN_GLUE, Z.SETUP_EVENT, Z.FONT, Z.TOOLTIP, Z.LOGOUT_REQUIREMENT;
+local GetCVar, GetCVarDefault, SetSelectedID = Z.GetCVar, Z.GetCVarDefault, Z.SetSelectedID;
+local CheckButton_Enable, CheckButton_Disable = Z.CheckButton_Enable, Z.CheckButton_Disable;
+
 local VULKAN_KEY = "zepVulkanRenderer";
 local STATUS_INTERVAL = 0.5;
 
@@ -269,7 +276,7 @@ local PAGES = {
 				C{ cvar = "hdModelForever", text = "Forever Model Lighting", vulkan = true,
 				   info = "Lights characters, creatures and objects per pixel as WoW Forever does: light from the sky, horizon and ground, and the sun wrapping round their shape. Off is the original per-vertex light. Works with Multisampling.",
 				   cost = "under 1% of the frame (F-219 iGPU, 1080p, 4x MSAA)." },
-				C{ cvar = "specular", text = "TERRAIN_HIGHLIGHTS", logout = 1, tooltipRequirement = OPTION_LOGOUT_REQUIREMENT,
+				C{ cvar = "specular", text = "TERRAIN_HIGHLIGHTS", logout = 1, tooltipRequirement = LOGOUT_REQUIREMENT,
 				   info = "Shiny highlights on terrain and objects where the light catches them. Takes effect after you log out." },
 				-- Zeppelin ACI-475 (after Mado's TRAME1): dither before the 8-bit stores of the fog and the bloom.
 				C{ cvar = "hdDither", text = "Smooth Gradients", vulkan = true,
@@ -424,7 +431,7 @@ local PAGES = {
 				S{ cvar = "environmentDetail", text = "ENVIRONMENT_DETAIL", minValue = 0.5, maxValue = 1.5, valueStep = 0.25,
 				   info = "How far trees, rocks and other objects in the world are drawn, as a share of the view distance." },
 				S{ label = "TerrainMip", text = "TERRAIN_MIP", minValue = 0, maxValue = 1, valueStep = 1, names = LOW_HIGH,
-				   logout = 1, tooltip = OPTION_TOOLTIP_TERRAIN_TEXTURE, tooltipRequirement = OPTION_LOGOUT_REQUIREMENT, setup = TerrainMipSetup,
+				   logout = 1, tooltip = OPTION_TOOLTIP_TERRAIN_TEXTURE, tooltipRequirement = LOGOUT_REQUIREMENT, setup = TerrainMipSetup,
 				   info = "How detailed the blending of the ground textures is. Takes effect after you log out." },
 				S{ cvar = "groundEffectDensity", scene = "grass", text = "GROUND_DENSITY", minValue = 16, maxValue = 64, valueStep = 8,
 				   info = "How much grass and small ground clutter grows." },
@@ -736,7 +743,7 @@ end
 local function HookExplain (panel, control, entry)
 	-- F-234: the explanation box replaces the hover tooltip on the themed pages (user, 2026-11-01): the stock template's
 	-- OnEnter shows GameTooltip first, this hook runs after it and hides it again.
-	control:HookScript("OnEnter", function () GameTooltip:Hide(); ShowInfo(panel, entry); end);
+	control:HookScript("OnEnter", function () if ( TOOLTIP ) then TOOLTIP:Hide(); end ShowInfo(panel, entry); end);
 	control:HookScript("OnLeave", function () ShowStatus(panel); end);
 end
 
@@ -756,22 +763,22 @@ local function BuildBox (panel)
 	info:SetAllPoints();
 	info:Hide();
 	box.info = info;
-	box.name = info:CreateFontString(nil, "ARTWORK", "GameFontNormal");
+	box.name = info:CreateFontString(nil, "ARTWORK", FONT.Normal);
 	box.name:SetPoint("TOPLEFT", 10, -8);
 	box.name:SetPoint("RIGHT", -10, 0);
 	box.name:SetJustifyH("LEFT");
-	box.text = info:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall");
+	box.text = info:CreateFontString(nil, "ARTWORK", FONT.HighlightSmall);
 	box.text:SetPoint("TOPLEFT", box.name, "BOTTOMLEFT", 0, -3);
 	box.text:SetPoint("RIGHT", -10, 0);
 	box.text:SetHeight(40);
 	box.text:SetJustifyH("LEFT");
 	box.text:SetJustifyV("TOP");
-	box.works = info:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall");
+	box.works = info:CreateFontString(nil, "ARTWORK", FONT.HighlightSmall);
 	box.works:SetPoint("TOPLEFT", box.text, "BOTTOMLEFT", 0, -1);
 	box.works:SetPoint("RIGHT", -10, 0);
 	box.works:SetHeight(11);
 	box.works:SetJustifyH("LEFT");
-	box.cost = info:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall");
+	box.cost = info:CreateFontString(nil, "ARTWORK", FONT.HighlightSmall);
 	box.cost:SetPoint("TOPLEFT", box.works, "BOTTOMLEFT", 0, 0);
 	box.cost:SetPoint("RIGHT", -10, 0);
 	box.cost:SetHeight(26);
@@ -783,17 +790,17 @@ local function BuildBox (panel)
 	local status = CreateFrame("Frame", nil, box);
 	status:SetAllPoints();
 	box.status = status;
-	local header = status:CreateFontString(nil, "ARTWORK", "GameFontNormal");
+	local header = status:CreateFontString(nil, "ARTWORK", FONT.Normal);
 	header:SetPoint("TOPLEFT", 10, -8);
 	header:SetJustifyH("LEFT");
 	box.header = header;
-	local hint = status:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall");
+	local hint = status:CreateFontString(nil, "ARTWORK", FONT.DisableSmall);
 	hint:SetPoint("TOPRIGHT", -10, -9);
 	hint:SetJustifyH("RIGHT");
 	box.hint = hint;
 	box.lines = {};
 	for i = 1, STATUS_LINES do
-		local line = status:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall");
+		local line = status:CreateFontString(nil, "ARTWORK", FONT.HighlightSmall);
 		line:SetHeight(12);
 		line:SetJustifyH("LEFT");
 		line:SetPoint("TOPLEFT", (i == 1) and header or box.lines[i - 1], "BOTTOMLEFT", 0, (i == 1) and -3 or 0);
@@ -894,7 +901,7 @@ local function AddGreyed (panel, entry, x, y)
 		control:SetPoint("TOPLEFT", panel.subText, "BOTTOMLEFT", x + (entry.sub and 16 or 0), y);
 		_G[name.."Text"]:SetText(Label(entry));
 		control:SetChecked(false);
-		BlizzardOptionsPanel_CheckButton_Disable(control);
+		CheckButton_Disable(control);
 	else
 		control = CreateFrame("Slider", name, panel, "OptionsSliderTemplate");
 		control:SetWidth(SLIDER_WIDTH);
@@ -974,7 +981,7 @@ local function BuildControls (panel)
 					local e = dep.zepDep;
 					local on = (e.parentValue and position == e.parentValue) or (not e.parentValue and position >= (e.parentMin or 1));
 					if ( dep.type == CONTROLTYPE_CHECKBOX ) then
-						if ( on ) then BlizzardOptionsPanel_CheckButton_Enable(dep, true); else BlizzardOptionsPanel_CheckButton_Disable(dep); end
+						if ( on ) then CheckButton_Enable(dep, true); else CheckButton_Disable(dep); end
 					elseif ( on ) then
 						BlizzardOptionsPanel_Slider_Enable(dep);
 					else
@@ -1006,8 +1013,8 @@ local function BuildControls (panel)
 		end
 	end
 
-	-- The same set-up the stock panels get on PLAYER_ENTERING_WORLD (labels, tooltips, ranges, values).
-	BlizzardOptionsPanel_OnEvent(panel, "PLAYER_ENTERING_WORLD");
+	-- The same set-up the stock panels get on PLAYER_ENTERING_WORLD / SET_GLUE_SCREEN (labels, tooltips, ranges, values).
+	BlizzardOptionsPanel_OnEvent(panel, SETUP_EVENT);
 	for _, control in ipairs(panel.controls) do
 		local entry = control.zepEntry;
 		if ( entry ) then
@@ -1039,11 +1046,11 @@ local function BuildPage (def)
 	panel.zepDef = def;
 	panel:Hide();
 
-	local titleText = panel:CreateFontString(def.name.."Title", "ARTWORK", "GameFontNormalLarge");
+	local titleText = panel:CreateFontString(def.name.."Title", "ARTWORK", FONT.NormalLarge);
 	titleText:SetPoint("TOPLEFT", 16, -16);
 	titleText:SetText(def.title);
 
-	panel.subText = panel:CreateFontString(def.name.."SubText", "ARTWORK", "GameFontHighlightSmall");
+	panel.subText = panel:CreateFontString(def.name.."SubText", "ARTWORK", FONT.HighlightSmall);
 	panel.subText:SetPoint("TOPLEFT", titleText, "BOTTOMLEFT", 0, -8);
 	panel.subText:SetPoint("RIGHT", -32, 0);
 	panel.subText:SetJustifyH("LEFT");
@@ -1123,7 +1130,7 @@ vulkan.GetValue = function ()
 end
 BlizzardOptionsPanel_RegisterControl(vulkan, display);
 display:HookScript("OnEvent", function (self, event)
-	if ( event == "PLAYER_ENTERING_WORLD" ) then
+	if ( event == SETUP_EVENT ) then
 		vulkan.SetValue = function (self, value)
 			self.value = value;
 			SetCVar("gxApi", value == "1" and "vulkan" or "d3d9");
@@ -1143,8 +1150,10 @@ do
 	if ( msaa and aa ) then
 		msaa:Hide();
 		msaa.Show = function () end;
+		if ( VideoOptionsResolutionPanelUseUIScale ) then -- in game only
 		VideoOptionsResolutionPanelUseUIScale:ClearAllPoints();
 		VideoOptionsResolutionPanelUseUIScale:SetPoint("TOPLEFT", VideoOptionsResolutionPanelResolutionDropDown, "BOTTOMRIGHT", 16, -2);
+		end
 
 		local steps, stepOf = {}, {};
 		local function Formats ()
@@ -1201,7 +1210,7 @@ do
 			Show(i);
 			if ( busy or not steps[i] ) then return; end
 			local index = steps[i].index;
-			UIDropDownMenu_SetSelectedID(msaa, index);
+			SetSelectedID(msaa, index);
 			msaa.newValue = (index ~= msaa.value) and index or nil;
 		end);
 		HookExplain(aa, slider, entry);
@@ -1239,6 +1248,11 @@ for _, panel in ipairs(rest) do
 end
 VideoOptionsEffectsPanel:Hide();
 VideoOptionsFrameCategoryFrame:update();
+
+-- The login screen has no world to measure: Measure Costs and the CPU profiler are in-game only.
+if ( IN_GLUE ) then
+	return;
+end
 
 -- [[ Zeppelin F-223A: Measure Costs ]] --
 -- Flips every setting on the themed pages between its lowest and highest value while the player stands still and

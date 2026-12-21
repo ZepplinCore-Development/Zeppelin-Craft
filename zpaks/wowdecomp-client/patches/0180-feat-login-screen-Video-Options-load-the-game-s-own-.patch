@@ -1,0 +1,682 @@
+From d265322096947a26aca6d7deec299742b95aedaf Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Mon, 21 Dec 2026 12:19:22 +0800
+Subject: [PATCH] feat: login-screen Video Options load the game's own options
+ files (F-223E / F-232)
+
+- FrameXML_CreateFrames: a TOC line starting with Interface\ is a full path, so ZepGlueXML.toc lists the
+  FrameXML options files themselves (one copy, no drift)
+- HD::StartupCVars (HdStartupCVars.h/.cpp): modules register their settings before the login screen;
+  CGlueMgr runs HD::RegisterStartupCVars() before ZepGlueXML.toc
+- every lazy HD RegisterCVars module, LootBeam, hdFogGlare, hdGrassWind, the Vulkan MSAA settings
+  (hdMsaaGBuffer, hdAlphaAA) and the stock SkyCloudLOD / showfootprintparticles / ffxNetherWorld
+  (one function per stock call; the world's call adds its callback)
+- F-219: all 12 categories built at the login screen and in game (ACI-475)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJSEfLzN1Sjrza4Ysq6
+---
+ Engine/Source/FrameXML/FrameXML.cpp           |  8 +++++-
+ .../Gx/CGxDeviceVulkan/hd/HdVulkanAlphaAA.cpp | 27 ++++++++++++-------
+ WoW/Source/Game/GameClient/FFXEffects.cpp     | 10 ++++++-
+ WoW/Source/Glue/CGlueMgr.cpp                  |  2 ++
+ .../Object/ObjectClient/Unit_C_CVar.cpp       |  9 ++++++-
+ WoW/Source/WorldClient/DayNight.cpp           | 10 ++++++-
+ WoW/Source/WorldClient/HD/HdAO.cpp            |  3 +++
+ WoW/Source/WorldClient/HD/HdBloom.cpp         |  3 +++
+ WoW/Source/WorldClient/HD/HdContactShadow.cpp |  3 +++
+ WoW/Source/WorldClient/HD/HdDetailDoodad.cpp  |  3 +++
+ WoW/Source/WorldClient/HD/HdFog.cpp           |  5 ++++
+ WoW/Source/WorldClient/HD/HdForever.cpp       |  3 +++
+ WoW/Source/WorldClient/HD/HdGI.cpp            |  3 +++
+ WoW/Source/WorldClient/HD/HdGrade.cpp         |  3 +++
+ WoW/Source/WorldClient/HD/HdGrassWind.cpp     |  3 +++
+ WoW/Source/WorldClient/HD/HdLights.cpp        |  3 +++
+ WoW/Source/WorldClient/HD/HdMapObj.cpp        |  3 +++
+ WoW/Source/WorldClient/HD/HdSky.cpp           |  3 +++
+ WoW/Source/WorldClient/HD/HdStartupCVars.cpp  | 22 +++++++++++++++
+ WoW/Source/WorldClient/HD/HdStartupCVars.h    | 18 +++++++++++++
+ WoW/Source/WorldClient/HD/HdTerrain.cpp       |  3 +++
+ WoW/Source/WorldClient/HD/HdTime.cpp          |  3 +++
+ WoW/Source/WorldClient/HD/HdWater.cpp         |  3 +++
+ WoW/Source/WorldClient/HD/HdWaterPlanar.cpp   |  3 +++
+ WoW/Source/WorldClient/HD/HdWaterRipples.cpp  |  3 +++
+ WoW/Source/WorldClient/HD/HdWaterWaves.cpp    |  3 +++
+ WoW/Source/WorldClient/LootBeam/LootBeam.cpp  |  2 ++
+ 27 files changed, 151 insertions(+), 13 deletions(-)
+ create mode 100644 WoW/Source/WorldClient/HD/HdStartupCVars.cpp
+ create mode 100644 WoW/Source/WorldClient/HD/HdStartupCVars.h
+
+diff --git a/Engine/Source/FrameXML/FrameXML.cpp b/Engine/Source/FrameXML/FrameXML.cpp
+index 14228d75..3ac0ef6d 100644
+--- a/Engine/Source/FrameXML/FrameXML.cpp
++++ b/Engine/Source/FrameXML/FrameXML.cpp
+@@ -625,7 +625,13 @@ int32_t FrameXML_CreateFrames(const char* tocFile, const char* wrapper, MD5_CTX*
+ 
+         if (line[0] != '#') {
+             char path[260];
+-            SStrCopy(path, tocPath, sizeof(path));
++            // Not in the original (F-232): a line starting with Interface\ is a full path, so the login screen's
++            // ZepGlueXML.toc can load the very file the game's ZepFrameXML.toc loads (one copy, no drift).
++            if (!SStrCmpI(line, "Interface\\", 10)) {
++                path[0] = '\0';
++            } else {
++                SStrCopy(path, tocPath, sizeof(path));
++            }
+             SStrPack(path, line, sizeof(path));
+ 
+             size_t length = SStrLen(path);
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanAlphaAA.cpp b/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanAlphaAA.cpp
+index 172b99fc..f560c17c 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanAlphaAA.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanAlphaAA.cpp
+@@ -14,6 +14,7 @@
+ //      foliage keeps its exact thickness; costs N shader runs per covered pixel for those draws. Falls back to 1
+ //      on a device without sampleRateShading.
+ #include "HdVulkanAlphaAA.h"
++#include "WoW/Source/WorldClient/HD/HdStartupCVars.h"
+ #include <cstdio>
+ #include <chrono>
+ #include <cstring>
+@@ -27,6 +28,8 @@ namespace {
+ CVar* mode = nullptr;
+ CVar* sharp = nullptr;   // Zeppelin F-223A
+ CVar* info = nullptr;
++CVar* gbuffer = nullptr; // Zeppelin ACI-475
++CVar* lite = nullptr;
+ char lastInfo[160] = "";
+ CVar* Var(const char* name, const char* help, const char* value, uint32_t flags = 1) {
+     if (auto* old = CVar::LookupRegistered(name)) return old;
+@@ -40,28 +43,34 @@ void Info(const char* value) {
+ }
+ }
+ 
+-// Zeppelin (ACI-475): hdMsaaGBuffer - multisampled G-buffer so the G-buffer effects run under MSAA
+-void UpdateMsaaGBuffer() {
+-    static CVar* gbuffer = nullptr;
++// Zeppelin F-232: every CVar of this file, registered once. Also at start-up (HdStartupCVars.h): the login screen's
++// Video Options show them. Registration only: the Update functions below hand the values to the device.
++static void RegisterCVars() {
+     if (!gbuffer)
+         gbuffer = Var("hdMsaaGBuffer", "HD (Vulkan): under MSAA, 1 draws the G-buffer multisampled with the world (resolved by sample 0) so its effects "
+                       "(soft sun shadows, AO normals, TAA object motion) run; 0 keeps the G-buffer and those effects off under MSAA", "1"); // Zeppelin: on by default (user, 2026-12-13)
+-    wxlvk::native::present::SetMsaaGBuffer(gbuffer && gbuffer->m_intValue != 0);
+     // Zeppelin ACI-475: hdMsaaGBufferLite - the multisampled G-buffer's per-sample record made smaller
+-    static CVar* lite = nullptr;
+     if (!lite)
+         lite = Var("hdMsaaGBufferLite", "HD (Vulkan): the multisampled G-buffer's sun shadow record (hdMsaaGBuffer): 0 full (the world shaded three "
+                    "times: as drawn, shaded, sunlit), 1 lite (drawn sunlit, shaded once more -- at sample 0 only for per-sample foliage; "
+                    "same picture)", "1");
+-    wxlvk::native::present::SetMsaaGBufferLite(lite && lite->m_intValue > 0 ? 1u : 0u);
+-}
+-
+-void Update() {
+     if (!mode) {
+         mode = Var("hdAlphaAA", "HD: Vulkan MSAA on alpha-tested grass/leaves: 0 off, 1 alpha to coverage, 2 supersampled alpha test", "2");
+         info = Var("hdAlphaAAInfo", "HD: alpha-test antialiasing status", "off", 0x80);
+         sharp = Var("hdAlphaAASharp", "HD: coverage edges (hdAlphaAA 1): 0 plain alpha to coverage / 1 sharpened / 2 analytic (alpha slope at each sample -> sample mask) / 3 texture alpha read at each sample -> sample mask (default)", "3");
+     }
++}
++static HD::StartupCVars s_startupCVars(&RegisterCVars);
++
++// Zeppelin (ACI-475): hdMsaaGBuffer - multisampled G-buffer so the G-buffer effects run under MSAA
++void UpdateMsaaGBuffer() {
++    RegisterCVars();
++    wxlvk::native::present::SetMsaaGBuffer(gbuffer && gbuffer->m_intValue != 0);
++    wxlvk::native::present::SetMsaaGBufferLite(lite && lite->m_intValue > 0 ? 1u : 0u);
++}
++
++void Update() {
++    RegisterCVars();
+     const uint32_t style = !sharp ? 3u : sharp->m_intValue <= 0 ? 0u : sharp->m_intValue >= 3 ? 3u : sharp->m_intValue == 2 ? 2u : 1u;
+     wxlvk::vk::pipelines::SetAlphaAASharp(style);
+     const int requested = mode ? mode->m_intValue : 0;
+diff --git a/WoW/Source/Game/GameClient/FFXEffects.cpp b/WoW/Source/Game/GameClient/FFXEffects.cpp
+index 7877f92f..1c6f1bf7 100644
+--- a/WoW/Source/Game/GameClient/FFXEffects.cpp
++++ b/WoW/Source/Game/GameClient/FFXEffects.cpp
+@@ -1,5 +1,6 @@
+ #include "FFXEffects.h"
+ #include "Engine/Source/ConsoleBase/ConsoleVar.h"
++#include "WoW/Source/WorldClient/HD/HdStartupCVars.h"
+ #include "Engine/Source/FFX/PassBox4.h"
+ #include "Engine/Source/FFX/PassGauss4.h"
+ #include "Engine/Source/Gx/CGxDevice/CGxDevice.h"
+@@ -167,10 +168,17 @@ EffectDeath::~EffectDeath() {
+     }
+ }
+ 
++// Not in the original (F-232): the stock call, shared with the login screen's Video Options, which register it at
++// start-up without the callback (it needs the world); the world's call here adds the callback and applies the value.
++static CVar* RegisterNetherWorld(bool (*callback)(CVar*, const char*, const char*, void*)) {
++    return CVar::Register("ffxNetherWorld", "full screen nether world effect (for invisibility)", 1, "1", callback, 1, false, nullptr, false);
++}
++static HD::StartupCVars s_startupNetherWorld([] { RegisterNetherWorld(nullptr); });
++
+ // VERIFY: c9c9b096 manual
+ // OFFSET: 0x007EA470
+ EffectNetherWorld::EffectNetherWorld() {
+-    this->m_cvar = CVar::Register("ffxNetherWorld", "full screen nether world effect (for invisibility)", 1, "1", FFX::CVarCallback, 1, false, nullptr, false);
++    this->m_cvar = RegisterNetherWorld(FFX::CVarCallback);
+ 
+     if (g_theGxDevicePtr->Caps().m_shaderTargets[GxSh_Pixel] == 7 || g_theGxDevicePtr->Caps().m_shaderTargets[GxSh_Pixel] <= 0) {
+         return;
+diff --git a/WoW/Source/Glue/CGlueMgr.cpp b/WoW/Source/Glue/CGlueMgr.cpp
+index ff32b29e..6df0f857 100644
+--- a/WoW/Source/Glue/CGlueMgr.cpp
++++ b/WoW/Source/Glue/CGlueMgr.cpp
+@@ -71,6 +71,7 @@
+ #include "WoW/Source/WowSvcs/WowSvcsClient/ClientServices.h"
+ #include "WoW/Source/WowSvcs/WowSvcsClient/FileDownload.h"
+ #include "WoW/Source/WowSvcs/WowSvcsClient/Types.h"
++#include "WoW/Source/WorldClient/HD/HdStartupCVars.h"
+ 
+ // STATIC: 0x009E2C28
+ const uint8_t InterfaceKey[256] = {
+@@ -764,6 +765,7 @@ void CGlueMgr::Resume() {
+             // Not in the original (F-234): Zeppelin's own glue UI (zpak zep-options), loaded like ZepFrameXML.toc after the
+             // stock files and kept out of their digest; GlueXML.toc itself stays with patch-modern-login (F-151).
+             if (SFile::FileExistsEx("Interface\\GlueXML\\ZepGlueXML.toc", 1)) {
++                HD::RegisterStartupCVars(); // F-232: the HD settings the shared Video Options pages show
+                 MD5_CTX zepMd5;
+                 MD5Init(&zepMd5);
+                 FrameXML_CreateFrames("Interface\\GlueXML\\ZepGlueXML.toc", nullptr, &zepMd5, &status);
+diff --git a/WoW/Source/Object/ObjectClient/Unit_C_CVar.cpp b/WoW/Source/Object/ObjectClient/Unit_C_CVar.cpp
+index b2da72d0..2d95cd58 100644
+--- a/WoW/Source/Object/ObjectClient/Unit_C_CVar.cpp
++++ b/WoW/Source/Object/ObjectClient/Unit_C_CVar.cpp
+@@ -1,5 +1,6 @@
+ #include "Unit_C.h"
+ #include "Engine/Source/ConsoleBase/ConsoleVar.h"
++#include "WoW/Source/WorldClient/HD/HdStartupCVars.h"
+ 
+ // STATIC: 0x00CA11A0
+ CVar* CGUnit_C::s_cvShowFootPrintParticles;
+@@ -7,9 +8,15 @@ CVar* CGUnit_C::s_cvShowFootPrintParticles;
+ // STATIC: 0x00CA1194
+ CVar* CGUnit_C::s_cvPathingDistTolerance;
+ 
++// Not in the original (F-232): the stock call, shared with the login screen's Video Options (registered at start-up).
++static CVar* RegisterShowFootprintParticles() {
++    return CVar::Register("showfootprintparticles", "toggles rendering of footprint particles", 1, "1", nullptr, 1, false, nullptr, false);
++}
++static HD::StartupCVars s_startupFootprintParticles([] { RegisterShowFootprintParticles(); });
++
+ // VERIFY: 18dce5cf auto
+ // OFFSET: 0x00715330
+ void CGUnit_C::ClientInitialize() {
+-    CGUnit_C::s_cvShowFootPrintParticles = CVar::Register("showfootprintparticles", "toggles rendering of footprint particles", 1, "1", nullptr, 1, false, nullptr, false);
++    CGUnit_C::s_cvShowFootPrintParticles = RegisterShowFootprintParticles();
+     CGUnit_C::s_cvPathingDistTolerance = CVar::Register("pathDistTol", "Sets acceptable distance from pathing destination in yards", 0, "1", nullptr, 4, false, nullptr, false);
+ }
+diff --git a/WoW/Source/WorldClient/DayNight.cpp b/WoW/Source/WorldClient/DayNight.cpp
+index 69ac7b2a..d5fb01d5 100644
+--- a/WoW/Source/WorldClient/DayNight.cpp
++++ b/WoW/Source/WorldClient/DayNight.cpp
+@@ -1,4 +1,5 @@
+ #include "WoW/Source/WorldClient/HD/HdDayNightMath.h"
++#include "WoW/Source/WorldClient/HD/HdStartupCVars.h"
+ #include "WoW/Source/WorldClient/DayNight__DNInfo.h"
+ #include <cmath>
+ #include <new>
+@@ -2330,6 +2331,13 @@ void DayNight::DNClouds::SetLOD(uint32_t lod, uint32_t rowsPerUpdate) {
+ 
+ // VERIFY: 92e57f89 auto
+ // OFFSET: 0x007F1CD0
++// Not in the original (F-232): the stock call, shared with the login screen's Video Options, which register it at
++// start-up without the callback (it needs the world); the world's call here adds the callback and applies the value.
++static CVar* RegisterSkyCloudLOD(bool (*callback)(CVar*, const char*, const char*, void*)) {
++    return CVar::Register("SkyCloudLOD", nullptr, 0, "0", callback, 1, false, nullptr, false);
++}
++static HD::StartupCVars s_startupSkyCloudLOD([] { RegisterSkyCloudLOD(nullptr); });
++
+ bool CWorldParam::CloudLODCallback(CVar* var, const char* oldValue, const char* value, void* arg) {
+     int32_t lod = SStrToInt(value);
+ 
+@@ -2594,7 +2602,7 @@ void DayNight::LoadMap(int32_t mapId) {
+     info.m_showSky = 1;
+     info.m_flashBlend = 0;
+     DayNight::s_lightFlags = 0;
+-    s_cvSkyCloudLOD = CVar::Register("SkyCloudLOD", nullptr, 0, "0", CWorldParam::CloudLODCallback, 1, false, nullptr, false);
++    s_cvSkyCloudLOD = RegisterSkyCloudLOD(CWorldParam::CloudLODCallback);
+     ConsoleCommandRegister("SkySunGlare", SkySunGlare, CATEGORY_GRAPHICS, "0, 1");
+     DayNight::g_forceFullUpdate = 1;
+ }
+diff --git a/WoW/Source/WorldClient/HD/HdAO.cpp b/WoW/Source/WorldClient/HD/HdAO.cpp
+index 4f1ef1b0..c9e0c9dd 100644
+--- a/WoW/Source/WorldClient/HD/HdAO.cpp
++++ b/WoW/Source/WorldClient/HD/HdAO.cpp
+@@ -3,6 +3,7 @@
+ // LineariseDepth), which is known to work in game: no Get* of render states and no state block, because the client
+ // makes a PURE device (CGxDeviceD3d::ICreateD3dDevice), where Direct3D does not promise either.
+ #include "WoW/Source/WorldClient/HD/HdAO.h"
++#include "WoW/Source/WorldClient/HD/HdStartupCVars.h"
+ #include <cmath>
+ #include <cstdio>
+ #include <cstring>
+@@ -160,6 +161,8 @@ float4 Apply(float2 vpos : VPOS) : COLOR0
+         s_debug = CVar::Register("hdAODebug", "HD: 1 = test view, the ambient occlusion alone", 0, "0", nullptr, CATEGORY_GRAPHICS, false, nullptr, false);
+         s_info = CVar::Register("hdAOInfo", "HD: hdAO status (read only)", 0x80, "off", nullptr, CATEGORY_GRAPHICS, false, nullptr, false);
+     }
++    HD::StartupCVars s_startupCVars(&RegisterCVars); // Zeppelin F-232: registered before the login screen's Video Options
++
+ 
+     void SetInfo(const char* text) {
+         if (!s_info || !strcmp(s_lastInfo, text)) return;
+diff --git a/WoW/Source/WorldClient/HD/HdBloom.cpp b/WoW/Source/WorldClient/HD/HdBloom.cpp
+index 7df47df9..4df24563 100644
+--- a/WoW/Source/WorldClient/HD/HdBloom.cpp
++++ b/WoW/Source/WorldClient/HD/HdBloom.cpp
+@@ -1,4 +1,5 @@
+ #include "WoW/Source/WorldClient/HD/HdBloom.h"
++#include "WoW/Source/WorldClient/HD/HdStartupCVars.h"
+ #include <cstdio>
+ #include <cstring>
+ #include <windows.h>
+@@ -151,6 +152,8 @@ float4 Composite(float2 vpos : VPOS) : COLOR0 {
+         s_debug = CVar::Register("hdBloomDebug", "HD: test view, 1 = where rays start, 2 = rays only, 3 = halo only", 0, "0", nullptr, CATEGORY_GRAPHICS, false, nullptr, false);
+         s_info = CVar::Register("hdBloomInfo", "HD: hdBloom status (read only)", 0x80, "off", nullptr, CATEGORY_GRAPHICS, false, nullptr, false);
+     }
++    HD::StartupCVars s_startupCVars(&RegisterCVars); // Zeppelin F-232: registered before the login screen's Video Options
++
+ 
+     void SetInfo(const char* text) {
+         if (!s_info || !strcmp(s_lastInfo, text)) return;
+diff --git a/WoW/Source/WorldClient/HD/HdContactShadow.cpp b/WoW/Source/WorldClient/HD/HdContactShadow.cpp
+index f11373d7..17d83468 100644
+--- a/WoW/Source/WorldClient/HD/HdContactShadow.cpp
++++ b/WoW/Source/WorldClient/HD/HdContactShadow.cpp
+@@ -3,6 +3,7 @@
+ // render states and no state block: the client makes a PURE device, CGxDeviceD3d::ICreateD3dDevice). The sun shadow
+ // cascades are read the way hdFog reads them for its light shafts (HdFog.cpp ShadowBand, SunVisible).
+ #include "WoW/Source/WorldClient/HD/HdContactShadow.h"
++#include "WoW/Source/WorldClient/HD/HdStartupCVars.h"
+ #include <cmath>
+ #include <cstdio>
+ #include <cstring>
+@@ -315,6 +316,8 @@ float4 Apply(float2 vpos : VPOS) : COLOR0
+         s_debug = CVar::Register("hdContactShadowDebug", "HD: 1 = test view, the shadow alone, 2 = the same without the shadow-map check (red = shadow maps)", 0, "0", nullptr, CATEGORY_GRAPHICS, false, nullptr, false);
+         s_info = CVar::Register("hdContactShadowInfo", "HD: hdContactShadow status (read only)", 0x80, "off", nullptr, CATEGORY_GRAPHICS, false, nullptr, false);
+     }
++    HD::StartupCVars s_startupCVars(&RegisterCVars); // Zeppelin F-232: registered before the login screen's Video Options
++
+ 
+     void SetInfo(const char* text) {
+         if (!s_info || !strcmp(s_lastInfo, text)) return;
+diff --git a/WoW/Source/WorldClient/HD/HdDetailDoodad.cpp b/WoW/Source/WorldClient/HD/HdDetailDoodad.cpp
+index 80986084..31ade4b0 100644
+--- a/WoW/Source/WorldClient/HD/HdDetailDoodad.cpp
++++ b/WoW/Source/WorldClient/HD/HdDetailDoodad.cpp
+@@ -1,4 +1,5 @@
+ #include "WoW/Source/WorldClient/HD/HdDetailDoodad.h"
++#include "WoW/Source/WorldClient/HD/HdStartupCVars.h"
+ #include <atomic>
+ #include <cstdio>
+ #include <cstring>
+@@ -437,6 +438,8 @@ void main(
+         s_info = CVar::Register("hdGrassInfo", "HD: hdGrassLight status (read only)", 0x80, "not started", nullptr, CATEGORY_GRAPHICS, false, nullptr, false);
+         HD::GrassWindRegister(); // HD: grass wind cvars
+     }
++    HD::StartupCVars s_startupCVars(&RegisterCVars); // Zeppelin F-232: registered before the login screen's Video Options
++
+ 
+     void SetMacro(D3D_SHADER_MACRO* macros, int32_t i, const char* name, int32_t value, char (*values)[4]) {
+         snprintf(values[i], 4, "%d", value);
+diff --git a/WoW/Source/WorldClient/HD/HdFog.cpp b/WoW/Source/WorldClient/HD/HdFog.cpp
+index 8a310012..997ba431 100644
+--- a/WoW/Source/WorldClient/HD/HdFog.cpp
++++ b/WoW/Source/WorldClient/HD/HdFog.cpp
+@@ -1,4 +1,5 @@
+ #include "WoW/Source/WorldClient/HD/HdTime.h"
++#include "WoW/Source/WorldClient/HD/HdStartupCVars.h"
+ #include "WoW/Source/WorldClient/HD/HdFog.h"
+ #include <cmath>
+ #include <cstdio>
+@@ -351,6 +352,8 @@ float4 main(float2 vpos : VPOS) : COLOR0 {
+         g_hdOnClear = &OnClear;
+         s_info = CVar::Register("hdFogInfo", "HD: hdFog status (read only)", 0x80, "off", nullptr, CATEGORY_GRAPHICS, false, nullptr, false);
+     }
++    HD::StartupCVars s_startupCVars(&RegisterCVars); // Zeppelin F-232: registered before the login screen's Video Options
++
+ 
+     void SetInfo(const char* text) {
+         if (!s_info || !strcmp(s_lastInfo, text)) return;
+@@ -1056,6 +1059,8 @@ void HD::FogRegisterGlare() {
+     s_glareInfo = CVar::LookupRegistered("hdFogGlareInfo");
+     if (!s_glareInfo) s_glareInfo = CVar::Register("hdFogGlareInfo", "HD: read only, the glares' factor and the fog's transmittance toward them (hdFogGlare)", 0x80, "", nullptr, CATEGORY_GRAPHICS, false, nullptr, false);
+ }
++static HD::StartupCVars s_startupCVarsGlare(&HD::FogRegisterGlare); // Zeppelin F-232: registered before the login screen's Video Options
++
+ float HD::FogGlareTransmittance(float dx, float dy, float dz, int which) {
+     HD::FogRegisterGlare();
+     if (!s_skyValid || !s_glare || !s_glare->m_intValue) { GlareInfo(which, 1.0f, 1.0f); return 1.0f; }
+diff --git a/WoW/Source/WorldClient/HD/HdForever.cpp b/WoW/Source/WorldClient/HD/HdForever.cpp
+index 5a996a1c..e70dc0da 100644
+--- a/WoW/Source/WorldClient/HD/HdForever.cpp
++++ b/WoW/Source/WorldClient/HD/HdForever.cpp
+@@ -1,4 +1,5 @@
+ #include "WoW/Source/WorldClient/HD/HdTime.h"
++#include "WoW/Source/WorldClient/HD/HdStartupCVars.h"
+ #include "WoW/Source/WorldClient/HD/HdDayNightMath.h"
+ #include "WoW/Source/WorldClient/HD/HdForever.h"
+ #include <algorithm>
+@@ -106,6 +107,8 @@ namespace {
+         s_force = CVar::Register("hdForeverForce", "HD: 0 = Forever setting by light, else use this Forever setting everywhere (test)", 1, "0", nullptr, CATEGORY_GRAPHICS, false, nullptr, false);
+         s_info = CVar::Register("hdForeverInfo", "HD: what hdForever loaded (read only)", 0x80, "not loaded yet", nullptr, CATEGORY_GRAPHICS, false, nullptr, false);
+     }
++    HD::StartupCVars s_startupCVars(&RegisterCVars); // Zeppelin F-232: registered before the login screen's Video Options
++
+ 
+     void SetInfo(const char* text) {
+         if (s_info) {
+diff --git a/WoW/Source/WorldClient/HD/HdGI.cpp b/WoW/Source/WorldClient/HD/HdGI.cpp
+index ae5d4a83..58823c9d 100644
+--- a/WoW/Source/WorldClient/HD/HdGI.cpp
++++ b/WoW/Source/WorldClient/HD/HdGI.cpp
+@@ -4,6 +4,7 @@
+ // block, because the client makes a PURE device (CGxDeviceD3d::ICreateD3dDevice), where Direct3D does not promise
+ // either.
+ #include "WoW/Source/WorldClient/HD/HdGI.h"
++#include "WoW/Source/WorldClient/HD/HdStartupCVars.h"
+ #include <cmath>
+ #include <cstdio>
+ #include <cstring>
+@@ -200,6 +201,8 @@ float4 Apply(float2 vpos : VPOS) : COLOR0
+         s_debug = CVar::Register("hdGIDebug", "HD: 1 = test view, the bounced light alone, 2 = test view, the surface colour estimate", 0, "0", nullptr, CATEGORY_GRAPHICS, false, nullptr, false);
+         s_info = CVar::Register("hdGIInfo", "HD: hdGI status (read only)", 0x80, "off", nullptr, CATEGORY_GRAPHICS, false, nullptr, false);
+     }
++    HD::StartupCVars s_startupCVars(&RegisterCVars); // Zeppelin F-232: registered before the login screen's Video Options
++
+ 
+     void SetInfo(const char* text) {
+         if (!s_info || !strcmp(s_lastInfo, text)) return;
+diff --git a/WoW/Source/WorldClient/HD/HdGrade.cpp b/WoW/Source/WorldClient/HD/HdGrade.cpp
+index 52029c33..54c2a64c 100644
+--- a/WoW/Source/WorldClient/HD/HdGrade.cpp
++++ b/WoW/Source/WorldClient/HD/HdGrade.cpp
+@@ -1,4 +1,5 @@
+ #include "WoW/Source/WorldClient/HD/HdTime.h"
++#include "WoW/Source/WorldClient/HD/HdStartupCVars.h"
+ #include "WoW/Source/WorldClient/HD/HdGrade.h"
+ #include <cmath>
+ #include <cstdio>
+@@ -82,6 +83,8 @@ float4 main(float2 vpos : VPOS) : COLOR0 {
+         s_force = CVar::Register("hdGradeLut", "HD: 0 = Forever's LUT for this place, else force this LUT id everywhere", 1, "0", nullptr, CATEGORY_GRAPHICS, false, nullptr, false);
+         s_info = CVar::Register("hdGradeInfo", "HD: hdGrade status (read only)", 0x80, "off", nullptr, CATEGORY_GRAPHICS, false, nullptr, false);
+     }
++    HD::StartupCVars s_startupCVars(&RegisterCVars); // Zeppelin F-232: registered before the login screen's Video Options
++
+ 
+     void SetInfo(const char* text) {
+         if (!s_info || !strcmp(s_lastInfo, text)) return;
+diff --git a/WoW/Source/WorldClient/HD/HdGrassWind.cpp b/WoW/Source/WorldClient/HD/HdGrassWind.cpp
+index 466332f5..237c466c 100644
+--- a/WoW/Source/WorldClient/HD/HdGrassWind.cpp
++++ b/WoW/Source/WorldClient/HD/HdGrassWind.cpp
+@@ -5,6 +5,7 @@
+ // License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later
+ // version. It is distributed WITHOUT ANY WARRANTY. See <https://www.gnu.org/licenses/>.
+ #include "WoW/Source/WorldClient/HD/HdGrassWind.h"
++#include "WoW/Source/WorldClient/HD/HdStartupCVars.h"
+ #include <cmath>
+ #include <cstdio>
+ #include <cstdint>
+@@ -274,6 +275,8 @@ void HD::GrassWindRegister() {
+     s_bendShow = CVar::Register("hdGrassBendShow", "HD: a GroundEffectDoodad ID whose measured bend hdGrassBendInfo shows (0 = none)", 1, "0", nullptr, CATEGORY_GRAPHICS, false, nullptr, false);
+     s_bendInfo = CVar::Register("hdGrassBendInfo", "HD: per-doodad grass bend status (read only)", 0x80, "none measured", nullptr, CATEGORY_GRAPHICS, false, nullptr, false);
+ }
++static HD::StartupCVars s_startupCVars(&HD::GrassWindRegister); // Zeppelin F-232: registered before the login screen's Video Options
++
+ 
+ const uint8_t* HD::GrassBendCodes(uint32_t doodadId, const M2Data* data, const M2SkinProfile* skin, const void* modelKey, const char* name) {
+     if (!data || !skin || !modelKey || doodadId > 0xFFFFu) return nullptr;
+diff --git a/WoW/Source/WorldClient/HD/HdLights.cpp b/WoW/Source/WorldClient/HD/HdLights.cpp
+index c0795de1..22b3d7f6 100644
+--- a/WoW/Source/WorldClient/HD/HdLights.cpp
++++ b/WoW/Source/WorldClient/HD/HdLights.cpp
+@@ -1,4 +1,5 @@
+ #include "WoW/Source/WorldClient/HD/HdLights.h"
++#include "WoW/Source/WorldClient/HD/HdStartupCVars.h"
+ #include <cmath>
+ #include <cstdio>
+ #include <unordered_map>
+@@ -78,6 +79,8 @@ namespace {
+         s_radius = CVar::Register("hdLightsRadius", "HD: yards where a lamp's light ends, 0 = from its colour", 1, "0", nullptr, CATEGORY_GRAPHICS, false, nullptr, false);
+         s_info = CVar::Register("hdLightsInfo", "HD: hdLights status (read only)", 0x80, "no light yet", nullptr, CATEGORY_GRAPHICS, false, nullptr, false);
+     }
++    HD::StartupCVars s_startupCVars(&RegisterCVars); // Zeppelin F-232: registered before the login screen's Video Options
++
+ 
+     float Radius(float strength) {
+         float fixed = s_radius ? s_radius->m_floatValue : 0.0f;
+diff --git a/WoW/Source/WorldClient/HD/HdMapObj.cpp b/WoW/Source/WorldClient/HD/HdMapObj.cpp
+index b27edfb6..02e79c9a 100644
+--- a/WoW/Source/WorldClient/HD/HdMapObj.cpp
++++ b/WoW/Source/WorldClient/HD/HdMapObj.cpp
+@@ -1,4 +1,5 @@
+ #include "WoW/Source/WorldClient/HD/HdMapObj.h"
++#include "WoW/Source/WorldClient/HD/HdStartupCVars.h"
+ #include <atomic>
+ #include <cmath>
+ #include <cstdio>
+@@ -499,6 +500,8 @@ void main(
+         s_light = CVar::Register("hdWmoLight", "HD: 1 = WoW Forever lighting on buildings (exterior-lit parts), 2 = our shaders with 3.3.5 lighting, 3 = test view (sun after shadow only), 0 = Blizzard shaders", 1, "1", nullptr, CATEGORY_GRAPHICS, false, nullptr, false);
+         s_info = CVar::Register("hdWmoInfo", "HD: hdWmoLight status (read only)", 0x80, "not started", nullptr, CATEGORY_GRAPHICS, false, nullptr, false);
+     }
++    HD::StartupCVars s_startupCVars(&RegisterCVars); // Zeppelin F-232: registered before the login screen's Video Options
++
+ 
+     // Our code index for vertex slot p (0..89): unlit ignores the light count, light counts 5..14 repeat 0..4
+     // (Blizzard's slots hold identical bytecode there, checked by test_wmo_vs.py).
+diff --git a/WoW/Source/WorldClient/HD/HdSky.cpp b/WoW/Source/WorldClient/HD/HdSky.cpp
+index 0c2dff2d..2306a38b 100644
+--- a/WoW/Source/WorldClient/HD/HdSky.cpp
++++ b/WoW/Source/WorldClient/HD/HdSky.cpp
+@@ -1,4 +1,5 @@
+ #include "WoW/Source/WorldClient/HD/HdSky.h"
++#include "WoW/Source/WorldClient/HD/HdStartupCVars.h"
+ #include <atomic>
+ #include <cmath>
+ #include <cstdio>
+@@ -162,6 +163,8 @@ float4 CloudPS(CloudVertex i, float2 vpos : VPOS) : COLOR0 {
+         s_dither = CVar::Register("hdSkyDither", "HD: sky dither in 1/255 steps (0 = off)", 1, "1", nullptr, CATEGORY_GRAPHICS, false, nullptr, false);
+         s_info = CVar::Register("hdSkyInfo", "HD: hdSky status (read only)", 0x80, "not started", nullptr, CATEGORY_GRAPHICS, false, nullptr, false);
+     }
++    HD::StartupCVars s_startupCVars(&RegisterCVars); // Zeppelin F-232: registered before the login screen's Video Options
++
+ 
+     void SetInfo(const char* text) {
+         if (!s_info || !strcmp(s_lastInfo, text)) return;
+diff --git a/WoW/Source/WorldClient/HD/HdStartupCVars.cpp b/WoW/Source/WorldClient/HD/HdStartupCVars.cpp
+new file mode 100644
+index 00000000..2b3170ee
+--- /dev/null
++++ b/WoW/Source/WorldClient/HD/HdStartupCVars.cpp
+@@ -0,0 +1,22 @@
++#include "WoW/Source/WorldClient/HD/HdStartupCVars.h"
++
++namespace HD {
++namespace {
++    // Zero-initialised before any static constructor runs, so StartupCVars objects in other files can add to it
++    // during static initialisation in any order.
++    CVarRegistration s_registrations[64];
++    int s_registrationCount;
++}
++
++StartupCVars::StartupCVars(CVarRegistration registration) {
++    if (s_registrationCount < 64) {
++        s_registrations[s_registrationCount++] = registration;
++    }
++}
++
++void RegisterStartupCVars() {
++    for (int i = 0; i < s_registrationCount; ++i) {
++        s_registrations[i]();
++    }
++}
++}
+diff --git a/WoW/Source/WorldClient/HD/HdStartupCVars.h b/WoW/Source/WorldClient/HD/HdStartupCVars.h
+new file mode 100644
+index 00000000..afedc69e
+--- /dev/null
++++ b/WoW/Source/WorldClient/HD/HdStartupCVars.h
+@@ -0,0 +1,18 @@
++// Zeppelin F-232: HD settings register lazily (each module's RegisterCVars on first use, usually the first world
++// frame). The login screen's Video Options (the same ZepHDOptions.lua the game uses) needs them before that, so every
++// module also lists its registration here, and CGlueMgr runs the list before loading ZepGlueXML.toc.
++// A module with settings shown in Video Options adds, right after its registration function:
++//     HD::StartupCVars s_startupCVars(&RegisterCVars);
++// Registration functions must be safe to call more than once (the modules guard with a static flag).
++#pragma once
++
++namespace HD {
++using CVarRegistration = void (*)();
++
++struct StartupCVars {
++    explicit StartupCVars(CVarRegistration registration);
++};
++
++// Runs every listed registration once; safe to call again.
++void RegisterStartupCVars();
++}
+diff --git a/WoW/Source/WorldClient/HD/HdTerrain.cpp b/WoW/Source/WorldClient/HD/HdTerrain.cpp
+index 8c00ef4d..38160f71 100644
+--- a/WoW/Source/WorldClient/HD/HdTerrain.cpp
++++ b/WoW/Source/WorldClient/HD/HdTerrain.cpp
+@@ -1,4 +1,5 @@
+ #include "WoW/Source/WorldClient/HD/HdDayNightMath.h"
++#include "WoW/Source/WorldClient/HD/HdStartupCVars.h"
+ #include "WoW/Source/WorldClient/HD/HdTime.h"
+ #include "WoW/Source/WorldClient/HD/HdTerrain.h"
+ #include <atomic>
+@@ -650,6 +651,8 @@ void main(
+         s_hemi = CVar::Register("hdTerrainHemi", "HD test: 1 = Forever hemisphere ambient, 0 = none (horizon = ground = sky), 2 = ratios frozen", 1, "1", nullptr, CATEGORY_GRAPHICS, false, nullptr, false);
+         s_info = CVar::Register("hdTerrainInfo", "HD: hdTerrainLight status (read only)", 0x80, "not started", nullptr, CATEGORY_GRAPHICS, false, nullptr, false);
+     }
++    HD::StartupCVars s_startupCVars(&RegisterCVars); // Zeppelin F-232: registered before the login screen's Video Options
++
+ 
+     float Clamp(float v, float lo, float hi) {
+         return v < lo ? lo : (v > hi ? hi : v);
+diff --git a/WoW/Source/WorldClient/HD/HdTime.cpp b/WoW/Source/WorldClient/HD/HdTime.cpp
+index 9ed9fb33..e1da23bd 100644
+--- a/WoW/Source/WorldClient/HD/HdTime.cpp
++++ b/WoW/Source/WorldClient/HD/HdTime.cpp
+@@ -1,4 +1,5 @@
+ #include "WoW/Source/WorldClient/HD/HdTime.h"
++#include "WoW/Source/WorldClient/HD/HdStartupCVars.h"
+ #include "WoW/Source/WorldClient/HD/HdDayNightMath.h"
+ #include "WoW/Source/WorldClient/DayNight.h"
+ #include "Engine/Source/Os/TimeManager.h"
+@@ -57,6 +58,8 @@ namespace {
+         s_hdSunGlareDim = CVar::Register("hdSunGlareDim", "HD: how much looking at the sun darkens the whole world, 0 to 1 (0 = never: it flickered through the leaves, 1 = original)", 1, "0", nullptr, CATEGORY_GRAPHICS, false, nullptr, false);
+         s_hdShadowBillboard = CVar::Register("hdShadowBillboard", "HD: 0 = original tree shadows (turn with the camera), 1 = tree leaf cards face the sun in the shadows (still), 2 = test: leaf cards cast no shadow", 1, "1", nullptr, CATEGORY_GRAPHICS, false, nullptr, false);
+     }
++    HD::StartupCVars s_startupCVars(&RegisterCVars); // Zeppelin F-232: registered before the login screen's Video Options
++
+ 
+     // Forced minutes since midnight (0 to 1439), or -1 when the override is off.
+     int32_t ForcedMinutes() {
+diff --git a/WoW/Source/WorldClient/HD/HdWater.cpp b/WoW/Source/WorldClient/HD/HdWater.cpp
+index 7a228529..7daa2f88 100644
+--- a/WoW/Source/WorldClient/HD/HdWater.cpp
++++ b/WoW/Source/WorldClient/HD/HdWater.cpp
+@@ -1,4 +1,5 @@
+ #include "WoW/Source/WorldClient/HD/HdWater.h"
++#include "WoW/Source/WorldClient/HD/HdStartupCVars.h"
+ #include "WoW/Source/WorldClient/HD/HdWaterPlanar.h" // HD: hdWaterPlanar
+ #include <atomic>
+ #include <cctype>
+@@ -840,6 +841,8 @@ float4 main(float2 vpos : VPOS) : COLOR0
+         s_color = CVar::Register("hdWaterColor", "HD: water colour, 1 = the game's own colours (follow the hour, dark at night), 0 = Forever's scattering", 1, "1", nullptr, CATEGORY_GRAPHICS, false, nullptr, false);
+         s_info = CVar::Register("hdWaterInfo", "HD: hdWater status (read only)", 0x80, "off", nullptr, CATEGORY_GRAPHICS, false, nullptr, false);
+     }
++    HD::StartupCVars s_startupCVars(&RegisterCVars); // Zeppelin F-232: registered before the login screen's Video Options
++
+ 
+     void SetInfo(const char* text) {
+         if (!s_info || !strcmp(s_lastInfo, text)) return;
+diff --git a/WoW/Source/WorldClient/HD/HdWaterPlanar.cpp b/WoW/Source/WorldClient/HD/HdWaterPlanar.cpp
+index 99a35ba6..c9c62941 100644
+--- a/WoW/Source/WorldClient/HD/HdWaterPlanar.cpp
++++ b/WoW/Source/WorldClient/HD/HdWaterPlanar.cpp
+@@ -3,6 +3,7 @@
+ // it follow hdGI / hdWater (no Get* of render states and no state block: the client makes a PURE device,
+ // CGxDeviceD3d::ICreateD3dDevice); everything else goes through Gx, whose CPU-side state is saved and put back.
+ #include "HdWaterPlanar.h"
++#include "WoW/Source/WorldClient/HD/HdStartupCVars.h"
+ #include "HdWaterPlanarMath.h"
+ #include <algorithm>
+ #include <cfloat>
+@@ -49,6 +50,8 @@ namespace {
+         s_enabled = CVar::Register("hdWaterPlanar", "HD: planar reflection of the sky and terrain on flat outdoor water (half resolution), 1 = on, 0 = screen-space only", 1, "0", nullptr, CATEGORY_GRAPHICS, false, nullptr, false);
+         s_info = CVar::Register("hdWaterPlanarInfo", "HD: planar water reflection status (read only)", 0x80, "off", nullptr, CATEGORY_GRAPHICS, false, nullptr, false);
+     }
++    HD::StartupCVars s_startupCVars(&RegisterCVars); // Zeppelin F-232: registered before the login screen's Video Options
++
+ 
+     void Info(const char* value) {
+         if (!s_info || !strcmp(value, s_lastInfo)) return;
+diff --git a/WoW/Source/WorldClient/HD/HdWaterRipples.cpp b/WoW/Source/WorldClient/HD/HdWaterRipples.cpp
+index b8e82951..abffe18e 100644
+--- a/WoW/Source/WorldClient/HD/HdWaterRipples.cpp
++++ b/WoW/Source/WorldClient/HD/HdWaterRipples.cpp
+@@ -5,6 +5,7 @@
+ // with water (Windows: "not responding"). Now one square per ripple with additive blending (48 slots, compiled in
+ // well under a second), and the shader is made at the first liquid pass, not at the first ripple.
+ #include "WoW/Source/WorldClient/HD/HdWaterRipples.h"
++#include "WoW/Source/WorldClient/HD/HdStartupCVars.h"
+ #include <cmath>
+ #include <cstdio>
+ #include <cstring>
+@@ -87,6 +88,8 @@ float4 main(float4 iLocal : TEXCOORD0, float4 iRipple : TEXCOORD1, float4 iDir :
+         s_enabled = CVar::Register("hdWaterRipples", "HD: 1 = ripples on the water around units in it (hdWater 1 on D3D9, hdCataWater 1 on Vulkan), 0 = off", 1, "1", nullptr, CATEGORY_GRAPHICS, false, nullptr, false);
+         s_strength = CVar::Register("hdWaterRippleStrength", "HD: water ripple strength, 1 = normal", 1, "1", nullptr, CATEGORY_GRAPHICS, false, nullptr, false);
+     }
++    HD::StartupCVars s_startupCVars(&RegisterCVars); // Zeppelin F-232: registered before the login screen's Video Options
++
+ 
+     float Strength() {
+         float v = s_strength ? s_strength->m_floatValue : 1.0f;
+diff --git a/WoW/Source/WorldClient/HD/HdWaterWaves.cpp b/WoW/Source/WorldClient/HD/HdWaterWaves.cpp
+index b4df8218..a8ee0b58 100644
+--- a/WoW/Source/WorldClient/HD/HdWaterWaves.cpp
++++ b/WoW/Source/WorldClient/HD/HdWaterWaves.cpp
+@@ -1,4 +1,5 @@
+ #include "WoW/Source/WorldClient/HD/HdWaterWaves.h"
++#include "WoW/Source/WorldClient/HD/HdStartupCVars.h"
+ #include <algorithm>
+ #include <cmath>
+ #include <cstdio>
+@@ -69,6 +70,8 @@ namespace {
+         s_enabled = CVar::Register("hdWaterWaves", "HD: 1 = FFT waves on the water (hdWater 1 on D3D9; hdCataWater 1 on Vulkan, near the player), 0 = off", 1, "1", nullptr, CATEGORY_GRAPHICS, false, nullptr, false);
+         s_scale = CVar::Register("hdWaterWaveScale", "HD: FFT wave height multiplier, 1 = the tiles' own (0 to 4)", 1, "1", nullptr, CATEGORY_GRAPHICS, false, nullptr, false);
+     }
++    HD::StartupCVars s_startupCVars(&RegisterCVars); // Zeppelin F-232: registered before the login screen's Video Options
++
+ 
+     // Built-in tiles when forever_data\hd_forever_fft.txt is missing: hand-made, NOT Forever's numbers.
+     void BuiltinTiles() {
+diff --git a/WoW/Source/WorldClient/LootBeam/LootBeam.cpp b/WoW/Source/WorldClient/LootBeam/LootBeam.cpp
+index aaf1886e..33e04706 100644
+--- a/WoW/Source/WorldClient/LootBeam/LootBeam.cpp
++++ b/WoW/Source/WorldClient/LootBeam/LootBeam.cpp
+@@ -3,6 +3,7 @@
+ // breathing pulse, fades) follows the original's LootBeam.cpp; the drawing, the data sources and the
+ // settings are the client's own.
+ #include "WoW/Source/WorldClient/LootBeam/LootBeam.h"
++#include "WoW/Source/WorldClient/HD/HdStartupCVars.h"
+ #include <cmath>
+ #include <cstdint>
+ #include <cstdio>
+@@ -530,6 +531,7 @@ void RegisterCVars() {
+     s_cvColor = reg("lootBeamColor", "F-238: beam colour while a corpse's loot is not known, RRGGBB", "FFD070");
+     s_cvInfo = reg("lootBeamInfo", "F-238: loot beam status (read only)", "off", 0x80);
+ }
++HD::StartupCVars s_startupCVars(&RegisterCVars); // Zeppelin F-232: the login screen's Video Options show the Loot Beam page
+ 
+ void Render() {
+     if (!s_cvEnabled) return;
+-- 
+2.34.1
+

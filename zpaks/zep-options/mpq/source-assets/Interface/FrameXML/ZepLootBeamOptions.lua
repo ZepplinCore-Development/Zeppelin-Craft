@@ -1,6 +1,9 @@
 -- F-238: "Loot Beam" page in Video Options for the x64 client's loot beam (lootBeam* CVars, a port of
 -- wxl-loot-beam by manatactical, GPL-3.0). Built-in UI loaded from ZepFrameXML.toc, like ZepHDOptions.lua.
 -- A client without the loot beam (an older exe) has no lootBeam CVar and gets no page.
+-- The login screen loads this very file too (F-232): ZepOptionsCompat.lua (loaded first) says what differs there.
+local Z = ZepOptionsCompat;
+local GetCVar, FONT = Z.GetCVar, Z.FONT;
 
 if ( not GetCVar("lootBeam") ) then
 	return;
@@ -119,8 +122,8 @@ local function BuildControls (panel)
 		end
 	end
 
-	-- The same set-up the stock panels get on PLAYER_ENTERING_WORLD (labels, tooltips, ranges, values).
-	BlizzardOptionsPanel_OnEvent(panel, "PLAYER_ENTERING_WORLD");
+	-- The same set-up the stock panels get on PLAYER_ENTERING_WORLD / SET_GLUE_SCREEN (labels, tooltips, ranges, values).
+	BlizzardOptionsPanel_OnEvent(panel, Z.SETUP_EVENT);
 	for _, control in ipairs(panel.controls) do
 		local entry = control.zepEntry;
 		if ( entry ) then
@@ -139,21 +142,21 @@ panel.options = {};
 panel.controls = {};
 panel:Hide();
 
-local titleText = panel:CreateFontString("ZepLootBeamPanelTitle", "ARTWORK", "GameFontNormalLarge");
+local titleText = panel:CreateFontString("ZepLootBeamPanelTitle", "ARTWORK", FONT.NormalLarge);
 titleText:SetPoint("TOPLEFT", 16, -16);
 titleText:SetText("Loot Beam");
 
-panel.subText = panel:CreateFontString("ZepLootBeamPanelSubText", "ARTWORK", "GameFontHighlightSmall");
+panel.subText = panel:CreateFontString("ZepLootBeamPanelSubText", "ARTWORK", FONT.HighlightSmall);
 panel.subText:SetPoint("TOPLEFT", titleText, "BOTTOMLEFT", 0, -8);
 panel.subText:SetPoint("RIGHT", -32, 0);
 panel.subText:SetJustifyH("LEFT");
 panel.subText:SetText("A pillar of light over every corpse you can loot.");
 
-local credit = panel:CreateFontString("ZepLootBeamPanelCredit", "ARTWORK", "GameFontDisableSmall");
+local credit = panel:CreateFontString("ZepLootBeamPanelCredit", "ARTWORK", FONT.DisableSmall);
 credit:SetPoint("BOTTOMLEFT", 16, 16);
 credit:SetText("Based on wxl-loot-beam by manatactical (GPL-3.0).");
 
-local status = panel:CreateFontString("ZepLootBeamPanelStatus", "ARTWORK", "GameFontHighlightSmall");
+local status = panel:CreateFontString("ZepLootBeamPanelStatus", "ARTWORK", FONT.HighlightSmall);
 status:SetPoint("BOTTOMLEFT", credit, "TOPLEFT", 0, 4);
 status:SetPoint("RIGHT", -16, 0);
 status:SetJustifyH("LEFT");

@@ -1,4 +1,9 @@
 ## Zeppelin GlueXML (F-234): loaded by the x64 client right after GlueXML.toc, as built-in glue UI (login, realm and
 ## character screens). One owner: zpak zep-options. Glue screens, cameras and the creator stay with F-151 (PATCH-L).
+## Video Options (F-232, 2026-12-21): the login screen loads the game's own files below (a line starting with
+## Interface\ is a full path), so both screens show the same pages. Never copy them into GlueXML. Keep this list in
+## step with the options files in Interface\FrameXML\ZepFrameXML.toc.
 
-ZepGlueOptions.lua
+Interface\FrameXML\ZepOptionsCompat.lua
+Interface\FrameXML\ZepHDOptions.lua
+Interface\FrameXML\ZepLootBeamOptions.lua
