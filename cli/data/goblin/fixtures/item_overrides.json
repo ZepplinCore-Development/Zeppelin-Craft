@@ -1,0 +1,38 @@
+{
+  "_doc": "newid -> item_template columns forced over the ported Cata row (items.py: all but displayid; item_icons: displayid). Keys starting with _ are comments.",
+  "84378": {
+    "_why": "25203 Strength/Stamina choice was a 2H axe; goblin warriors start with Two-Handed Maces, not Axes -> 2H mace. goblin (race 9) starting skills, ACF-022; same ilvl/quality/stats/damage/speed (ACI-499).",
+    "name": "Jealousy's Maul",
+    "subclass": 5,
+    "Material": 2,
+    "displayid": 19544
+  },
+  "84381": {
+    "_why": "25244 Strength/Stamina choice was a 2H axe; goblin warriors start with Two-Handed Maces, not Axes -> 2H mace. goblin (race 9) starting skills, ACF-022; same ilvl/quality/stats/damage/speed (ACI-499).",
+    "name": "Jealousy's Maul",
+    "subclass": 5,
+    "Material": 2,
+    "displayid": 19544
+  },
+  "84391": {
+    "_why": "24817 Agility choice was a 1H mace; goblin hunters start with One-Handed Axes (rogues only daggers, which hunters lack) -> 1H axe. goblin (race 9) starting skills, ACF-022; same ilvl/quality/stats/damage/speed (ACI-499).",
+    "name": "The Hatchet",
+    "subclass": 0,
+    "Material": 1,
+    "displayid": 19299
+  },
+  "84395": {
+    "_why": "24929/24935 Agility choice was a staff; goblin hunters start with Two-Handed Axes, not Staves -> 2H axe. goblin (race 9) starting skills, ACF-022; same ilvl/quality/stats/damage/speed (ACI-499).",
+    "name": "Oomlot War Axe",
+    "subclass": 1,
+    "Material": 1,
+    "displayid": 8516
+  },
+  "84396": {
+    "_why": "24936 Agility choice was a staff; goblin hunters start with Two-Handed Axes, not Staves -> 2H axe. goblin (race 9) starting skills, ACF-022; same ilvl/quality/stats/damage/speed (ACI-499).",
+    "name": "Oomlot War Axe",
+    "subclass": 1,
+    "Material": 1,
+    "displayid": 8516
+  }
+}

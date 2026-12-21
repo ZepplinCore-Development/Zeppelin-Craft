@@ -15,5 +15,32 @@
     "InventoryType": 26,
     "Material": 1,
     "displayid": 20732
+  },
+  "85138": {
+    "_why": "14204 warrior choice (+1 Sta) was a 2H mace; no worgen class starts with Two-Handed Maces -> 2H sword. worgen (race 12) starting skills, ACF-022; same ilvl/quality/stats/damage/speed (ACI-499).",
+    "name": "Alarmbringer's Greatsword",
+    "subclass": 8,
+    "Material": 1,
+    "displayid": 2380
+  },
+  "85164": {
+    "_why": "24904 Agility choice was a 2H mace; worgen hunters start with Two-Handed Axes -> 2H axe. worgen (race 12) starting skills, ACF-022; same ilvl/quality/stats/damage/speed (ACI-499).",
+    "name": "Axe of the Blood Price",
+    "subclass": 1,
+    "Material": 1,
+    "displayid": 28460
+  },
+  "85190": {
+    "_why": "24593 Strength choice was a 2H mace; worgen warriors start with Two-Handed Swords -> 2H sword. worgen (race 12) starting skills, ACF-022; same ilvl/quality/stats/damage/speed (ACI-499).",
+    "name": "Blade of Controlled Fury",
+    "subclass": 8,
+    "Material": 1,
+    "displayid": 20112
+  },
+  "85191": {
+    "_why": "24593 Agility choice was a 1H axe; worgen rogues and hunters start with Daggers, not Axes -> dagger. worgen (race 12) starting skills, ACF-022; same ilvl/quality/stats/damage/speed (ACI-499).",
+    "subclass": 15,
+    "Material": 1,
+    "displayid": 20603
   }
 }
