@@ -3128,6 +3128,41 @@ def _import_single_module(ctx, zpak_path: Path, craft_root: Path) -> bool:
         click.echo(click.style(f"  {name}: No DBC files found, skipping", fg='yellow'))
         return False
 
+    # Refuse two casings of one DBC before anything is touched (scratch reset, the
+    # scratch_config.json with DB credentials, renames): ACI-189.
+    by_stem = {}
+    for dbc_file in dbc_files:
+        by_stem.setdefault(dbc_file.stem.lower(), []).append(dbc_file.name)
+    clashes = [names for names in by_stem.values() if len(names) > 1]
+    if clashes:
+        for names in clashes:
+            click.echo(click.style(
+                f"  {name}: {' and '.join(names)} both exist in {source_path}; "
+                "keep one casing, then import again", fg='red'))
+        return False
+
+    # Standardise DBC filenames to match DBCTool's expected casing from meta files.
+    # Files extracted from MPQs can have arbitrary casing (e.g. Creaturedisplayinfo.dbc)
+    # but DBCTool expects exact filenames from its meta files (e.g. CreatureDisplayInfo.dbc).
+    meta_dir = DBCTOOL_PATH.parent / "meta"
+    for dbc_file in dbc_files:
+        meta_path = meta_dir / f"{dbc_file.stem.lower()}.meta.json"
+        if meta_path.exists():
+            with open(meta_path) as mf:
+                expected_name = json.load(mf).get("file", dbc_file.name)
+            if dbc_file.name != expected_name:
+                target = dbc_file.parent / expected_name
+                # Never let a rename overwrite a second casing of the same DBC (ACI-189).
+                if target.exists() and not target.samefile(dbc_file):
+                    click.echo(click.style(
+                        f"  {name}: {dbc_file.name} and {expected_name} both exist in {source_path}; "
+                        "keep one casing, then import again", fg='red'))
+                    return False
+                dbc_file.rename(target)
+    # Re-scan after rename: any extension casing (ACI-189). A .DBC with no DBCTool meta
+    # keeps its name and must still reach the import loop, where it is reported, not dropped.
+    dbc_files = _list_dbc_files(source_path)
+
     existing_files = _get_existing_dbc_files(zpak_path, task_id)
 
     # Get config and registry
@@ -3205,35 +3240,14 @@ def _import_single_module(ctx, zpak_path: Path, craft_root: Path) -> bool:
         "options": {"use_versioning": False}
     }
 
+    # Holds DB credentials: written inside the try so the finally always removes it.
     scratch_config_path = craft_root / 'scratch_config.json'
-    with open(scratch_config_path, 'w') as f:
-        json.dump(scratch_config, f, indent=2)
-
-    # Standardise DBC filenames to match DBCTool's expected casing from meta files.
-    # Files extracted from MPQs can have arbitrary casing (e.g. Creaturedisplayinfo.dbc)
-    # but DBCTool expects exact filenames from its meta files (e.g. CreatureDisplayInfo.dbc).
-    meta_dir = DBCTOOL_PATH.parent / "meta"
-    for dbc_file in dbc_files:
-        meta_path = meta_dir / f"{dbc_file.stem.lower()}.meta.json"
-        if meta_path.exists():
-            with open(meta_path) as mf:
-                expected_name = json.load(mf).get("file", dbc_file.name)
-            if dbc_file.name != expected_name:
-                target = dbc_file.parent / expected_name
-                # Never let a rename overwrite a second casing of the same DBC (ACI-189).
-                if target.exists() and not target.samefile(dbc_file):
-                    click.echo(click.style(
-                        f"  {name}: {dbc_file.name} and {expected_name} both exist in {source_path}; "
-                        "keep one casing, then import again", fg='red'))
-                    return False
-                dbc_file.rename(target)
-    # Re-scan after rename: any extension casing (ACI-189). A .DBC with no DBCTool meta
-    # keeps its name and must still reach the import loop, where it is reported, not dropped.
-    dbc_files = _list_dbc_files(source_path)
-
+    imported_tables = []
     try:
+        with open(scratch_config_path, 'w') as f:
+            json.dump(scratch_config, f, indent=2)
+
         # Import each DBC file
-        imported_tables = []
         for dbc_file in dbc_files:
             dbc_name = dbc_file.stem.lower()
             click.echo(f"  Importing {dbc_file.stem}...", nl=False)

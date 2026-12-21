@@ -102,3 +102,6 @@ zpaks/zep-goblin-start/cine-tests/
 # Local backup copies and editor project files
 *-orig
 *.noggitproj
+
+# DBCTool scratch config with DB credentials (dbc bin import, ACI-189)
+/scratch_config.json
