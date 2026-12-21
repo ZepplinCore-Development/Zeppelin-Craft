@@ -228,3 +228,16 @@ UPDATE `charsections` SET `texture_1` = 'Character\\Worgen\\Female\\WorgenFemale
 UPDATE `charsections` SET `texture_1` = 'Character\\Worgen\\Female\\WorgenFemaleNakedPelvisSkin00_09.blp', `texture_2` = 'Character\\Worgen\\Female\\WorgenFemaleNakedTorsoSkin00_09.blp' WHERE `id` = 20611;
 UPDATE `charsections` SET `texture_1` = 'Character\\Worgen\\Female\\WorgenFemaleNakedPelvisSkin00_10.blp', `texture_2` = 'Character\\Worgen\\Female\\WorgenFemaleNakedTorsoSkin00_10.blp' WHERE `id` = 20612;
 UPDATE `charsections` SET `texture_1` = 'Character\\Worgen\\Female\\WorgenFemaleNakedPelvisSkin00_11.blp', `texture_2` = 'Character\\Worgen\\Female\\WorgenFemaleNakedTorsoSkin00_11.blp' WHERE `id` = 20613;
+
+-- [F-030] worgen male hair-colour coat (CharSections race 12 gender 0, base_section 11, type 0, keyed by HAIR colour)
+-- ACI-460 (2026-12-21): the shoulder fur at the base of the mane (bake region TorsoUpper) follows the hair colour. No
+-- stock layer keyed by hair colour reaches the torso; the client (wowdecomp-client, VARIATION_HAIR_COAT) pastes
+-- texture_1 as a full-atlas layer over the skin, under markings, reloaded on every hair colour change. Older clients
+-- skip base_section 11. Textures: Scripts/Character Skins/worgen_male_hair_colour.py (COAT_REGION).
+DELETE FROM `charsections` WHERE `id` BETWEEN 113500 AND 113504;
+INSERT INTO `charsections` (`id`, `race`, `gender`, `base_section`, `texture_1`, `texture_2`, `texture_3`, `flags`, `type`, `color_index`) VALUES
+(113500, 12, 0, 11, 'Character\\Worgen\\Male\\WorgenMaleCoat00_00.blp', '', '', 17, 0, 0),
+(113501, 12, 0, 11, 'Character\\Worgen\\Male\\WorgenMaleCoat00_01.blp', '', '', 17, 0, 1),
+(113502, 12, 0, 11, 'Character\\Worgen\\Male\\WorgenMaleCoat00_02.blp', '', '', 17, 0, 2),
+(113503, 12, 0, 11, 'Character\\Worgen\\Male\\WorgenMaleCoat00_03.blp', '', '', 17, 0, 3),
+(113504, 12, 0, 11, 'Character\\Worgen\\Male\\WorgenMaleCoat00_04.blp', '', '', 17, 0, 4);

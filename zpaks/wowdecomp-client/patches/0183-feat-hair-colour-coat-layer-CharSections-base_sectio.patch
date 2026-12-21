@@ -1,0 +1,95 @@
+From c3aee509c4c52291990d90522126e25a6cee815d Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Mon, 21 Dec 2026 23:35:07 +0800
+Subject: [PATCH] feat: hair-colour coat layer, CharSections base_section 11
+ (ACI-460)
+
+- VARIATION_HAIR_COAT = 11: type 0, colour = hair colour, texture_1 = a
+  full-atlas layer pasted over the skin, under markings (first FULL_LAYERS
+  entry). Loaded with the face layers and on every SetHairColor.
+- Worgen male shoulder fur under the mane follows Hair Color.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
+---
+ .../ComponentCore/CharacterComponent.cpp       | 18 ++++++++++++++++--
+ WoW/Common/ComponentCore/CharacterComponent.h  |  2 +-
+ WoW/Common/ComponentCore/Types.h               |  6 +++++-
+ 3 files changed, 22 insertions(+), 4 deletions(-)
+
+diff --git a/WoW/Common/ComponentCore/CharacterComponent.cpp b/WoW/Common/ComponentCore/CharacterComponent.cpp
+index f7ae402c..243524a3 100644
+--- a/WoW/Common/ComponentCore/CharacterComponent.cpp
++++ b/WoW/Common/ComponentCore/CharacterComponent.cpp
+@@ -166,7 +166,8 @@ static uint32_t* s_componentHeap;
+ // Not in the original (F-151): the full-atlas layers, in paste order, and the dirty mask that redraws every section
+ // F-230: accessories (harness, chains) go last, over the markings. On the torso and upper legs they go over the
+ // underwear instead (UnderAccessories): baked accessory skins painted part of them into their underwear
+-static const COMPONENT_VARIATIONS FULL_LAYERS[4] = { VARIATION_MARKINGS, VARIATION_BODY_MARKINGS, VARIATION_WAR_PAINT, VARIATION_JEWELLERY };
++// ACI-460: the hair coat goes first, a fur colour under the markings
++static const COMPONENT_VARIATIONS FULL_LAYERS[5] = { VARIATION_HAIR_COAT, VARIATION_MARKINGS, VARIATION_BODY_MARKINGS, VARIATION_WAR_PAINT, VARIATION_JEWELLERY };
+ static const int32_t NUM_FULL_LAYERS = static_cast<int32_t>(sizeof(FULL_LAYERS) / sizeof(FULL_LAYERS[0]));
+ 
+ // Not in the original (F-230): whether a full layer is pasted with the skin of this section (false: the accessories
+@@ -1960,7 +1961,12 @@ void CCharacterComponent::LoadFaceLayers(const char* debug) {
+     // the full layers cover the whole character texture: every section is redrawn when one changes
+     for (COMPONENT_VARIATIONS layer : FULL_LAYERS) {
+         bool had = this->m_baseVariation[layer].m_texture[0] != nullptr;
+-        this->LoadBaseVariation(layer, 0, CCharacterComponent::FaceLayerGet(this->m_data.m_preferences, layer), 0, SECTION_TORSO_UPPER, debug);
++        // ACI-460: the hair coat is keyed by the hair colour, not a choice
++        if (layer == VARIATION_HAIR_COAT) {
++            this->LoadBaseVariation(layer, 0, 0, this->m_data.m_preferences.m_hairColorId, SECTION_TORSO_UPPER, debug);
++        } else {
++            this->LoadBaseVariation(layer, 0, CCharacterComponent::FaceLayerGet(this->m_data.m_preferences, layer), 0, SECTION_TORSO_UPPER, debug);
++        }
+ 
+         if (had || this->m_baseVariation[layer].m_texture[0]) {
+             this->SetDirtySections(ALL_SECTIONS);
+@@ -2161,6 +2167,14 @@ void CCharacterComponent::SetHairColor(int32_t hairColorID, bool loadHair, const
+     this->LoadBaseVariation(VARIATION_FACIAL_HAIR, 0, this->m_data.m_preferences.m_facialHairId, this->m_data.m_preferences.m_hairColorId, SECTION_HEAD_LOWER, debug);
+     this->LoadBaseVariation(VARIATION_FACIAL_HAIR, 1, this->m_data.m_preferences.m_facialHairId, this->m_data.m_preferences.m_hairColorId, SECTION_HEAD_UPPER, debug);
+     this->LoadZepFacialPieces(debug);   // Not in the original (F-230): the pieces follow the hair colour
++
++    // Not in the original (ACI-460): the hair coat follows the hair colour (a full layer: every section redraws)
++    bool hadCoat = this->m_baseVariation[VARIATION_HAIR_COAT].m_texture[0] != nullptr;
++    this->LoadBaseVariation(VARIATION_HAIR_COAT, 0, 0, this->m_data.m_preferences.m_hairColorId, SECTION_TORSO_UPPER, debug);
++
++    if (hadCoat || this->m_baseVariation[VARIATION_HAIR_COAT].m_texture[0]) {
++        this->SetDirtySections(ALL_SECTIONS);
++    }
+ }
+ 
+ // VERIFY: 2d880572 manual
+diff --git a/WoW/Common/ComponentCore/CharacterComponent.h b/WoW/Common/ComponentCore/CharacterComponent.h
+index 4e282628..5313a0bb 100644
+--- a/WoW/Common/ComponentCore/CharacterComponent.h
++++ b/WoW/Common/ComponentCore/CharacterComponent.h
+@@ -60,7 +60,7 @@ class CComponentRequest {
+     /* 0034 */ uint32_t m_layerCount;
+     /* 0038 */ void* m_layerTextures [40];
+     /* 00D8 */ uint8_t m_layerSections [40];
+-    void* m_overlayTextures [10][4];   // Not in the original (F-151): full layers, pasted over each body section's skin (F-230: + accessories)
++    void* m_overlayTextures [10][5];   // Not in the original (F-151): full layers, pasted over each body section's skin (F-230: + accessories, ACI-460: + hair coat)
+     bool m_layerOverlay [40];          // Not in the original (F-151): this layer is a full-atlas one (PasteOverlay)
+     /* 0100 */ TSLink<CComponentRequest> m_link;
+ 
+diff --git a/WoW/Common/ComponentCore/Types.h b/WoW/Common/ComponentCore/Types.h
+index f85f475a..f7b97459 100644
+--- a/WoW/Common/ComponentCore/Types.h
++++ b/WoW/Common/ComponentCore/Types.h
+@@ -158,7 +158,11 @@ enum COMPONENT_VARIATIONS {
+     // colour; FaceLower / FaceUpper textures pasted with the facial hair)
+     VARIATION_JEWELLERY = 9,
+     VARIATION_FACIAL_PIECE = 10,
+-    NUM_COMPONENT_VARIATIONS = 11,
++    // Not in the original (ACI-460): the hair-colour coat (CharSections base_section 11, type 0, colour = HAIR colour;
++    // texture_1 = a full-atlas layer like 6-9, pasted over the skin, under markings). Fur the hair colour reaches
++    // outside the face boxes, e.g. the worgen shoulders under the mane. Not a choice: it follows the hair colour.
++    VARIATION_HAIR_COAT = 11,
++    NUM_COMPONENT_VARIATIONS = 12,
+ };
+ 
+ struct CharColorList {
+-- 
+2.34.1
+
