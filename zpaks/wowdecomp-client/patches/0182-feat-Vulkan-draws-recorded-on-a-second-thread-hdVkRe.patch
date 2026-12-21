@@ -1,0 +1,1071 @@
+From 97d9d61ecd9add580540331639489fa8d88c3844 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Mon, 21 Dec 2026 19:10:03 +0800
+Subject: [PATCH] feat: Vulkan draws recorded on a second thread,
+ hdVkRecordThread (ACI-475 / F-223A)
+
+- pipelines::Record decides each draw on the game's thread (key, pipeline, textures,
+  constants, descriptor set, capture, counters) and leaves an Emit of plain values;
+  EmitDraw records its binds and the draw call, on the record thread when
+  hdVkRecordThread is 1 (default), inline when 0 (the kill switch)
+- ordering: the device table's recording, submitting and destroying entry points
+  are wrapped at device creation (WrapDevice) and the render API's
+  getDeviceProcAddr hands the same thunks to the HD stages: any other recording
+  waits for the queue to empty first, so passes, clears, queries, uploads, stages
+  and the present land after the draws queued before them, and the frame's one
+  command pool is never used from two threads at once
+- SPSC ring of 8192 entries; counters on separate cache lines; published in
+  batches of 16 and on every drain
+- the bind cache's counters made on the thread are folded into GetStats on drain
+- fix: State::Bound::vbs was one short of kMaxStreams + 1 (the constant stream)
+- F-219 Gilneas canal, 1080p MSAA 2x, shadows High: the game thread's draw slot
+  5.50 -> 4.29 ms/frame, Record 3.86 -> 2.84; pictures identical off vs on in
+  Gilneas, Stormwind, Goldshire, Dalaran, login and character select
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJSEfLzN1Sjrza4Ysq6
+---
+ .../Gx/CGxDeviceVulkan/hd/HdVulkanAlphaAA.cpp |   6 +
+ .../CGxDeviceVulkan/wxl/src/host/Import.cpp   |   3 +-
+ .../wxl/src/native/api/Table.cpp              |   2 +-
+ .../wxl/src/vulkan/Pipelines.cpp              |   8 +-
+ .../wxl/src/vulkan/Pipelines.hpp              |  16 +
+ .../wxl/src/vulkan/context/Logical.cpp        |   4 +
+ .../wxl/src/vulkan/pipelines/Emit.cpp         | 471 ++++++++++++++++++
+ .../wxl/src/vulkan/pipelines/Internal.hpp     |  36 +-
+ .../wxl/src/vulkan/pipelines/Record.cpp       | 249 +++------
+ 9 files changed, 604 insertions(+), 191 deletions(-)
+ create mode 100644 Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Emit.cpp
+
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanAlphaAA.cpp b/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanAlphaAA.cpp
+index f560c17c..62108185 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanAlphaAA.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanAlphaAA.cpp
+@@ -30,6 +30,7 @@ CVar* sharp = nullptr;   // Zeppelin F-223A
+ CVar* info = nullptr;
+ CVar* gbuffer = nullptr; // Zeppelin ACI-475
+ CVar* lite = nullptr;
++CVar* recordThread = nullptr; // Zeppelin ACI-475
+ char lastInfo[160] = "";
+ CVar* Var(const char* name, const char* help, const char* value, uint32_t flags = 1) {
+     if (auto* old = CVar::LookupRegistered(name)) return old;
+@@ -54,6 +55,10 @@ static void RegisterCVars() {
+         lite = Var("hdMsaaGBufferLite", "HD (Vulkan): the multisampled G-buffer's sun shadow record (hdMsaaGBuffer): 0 full (the world shaded three "
+                    "times: as drawn, shaded, sunlit), 1 lite (drawn sunlit, shaded once more -- at sample 0 only for per-sample foliage; "
+                    "same picture)", "1");
++    // Zeppelin ACI-475: hdVkRecordThread - the draws' Vulkan commands recorded on a second thread (same picture)
++    if (!recordThread)
++        recordThread = Var("hdVkRecordThread", "HD (Vulkan): 1 records the draws' binds and draw calls on a second CPU thread while the game's "
++                           "thread prepares the next (same picture, less frame time); 0 records them on the game's thread", "1");
+     if (!mode) {
+         mode = Var("hdAlphaAA", "HD: Vulkan MSAA on alpha-tested grass/leaves: 0 off, 1 alpha to coverage, 2 supersampled alpha test", "2");
+         info = Var("hdAlphaAAInfo", "HD: alpha-test antialiasing status", "off", 0x80);
+@@ -71,6 +76,7 @@ void UpdateMsaaGBuffer() {
+ 
+ void Update() {
+     RegisterCVars();
++    wxlvk::vk::pipelines::SetRecordThread(recordThread && recordThread->m_intValue != 0);   // Zeppelin ACI-475
+     const uint32_t style = !sharp ? 3u : sharp->m_intValue <= 0 ? 0u : sharp->m_intValue >= 3 ? 3u : sharp->m_intValue == 2 ? 2u : 1u;
+     wxlvk::vk::pipelines::SetAlphaAASharp(style);
+     const int requested = mode ? mode->m_intValue : 0;
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/host/Import.cpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/host/Import.cpp
+index 420089a8..48e930a4 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/host/Import.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/host/Import.cpp
+@@ -19,6 +19,7 @@
+ #include "host/State.hpp"
+ #include "native/Present.hpp"
+ #include "vulkan/Context.hpp"
++#include "vulkan/Pipelines.hpp"
+ 
+ #include "wxl/Script.hpp"
+ 
+@@ -172,7 +173,7 @@ namespace wxlvk::host
+         bool Resolve(F& out, const char* name)
+         {
+             const context::Handles* h = context::Get();
+-            out = reinterpret_cast<F>(h->iapi->GetDeviceProcAddr(h->device, name));
++            out = reinterpret_cast<F>(wxlvk::vk::pipelines::DeviceProcAddr(h->device, name));   // Zeppelin ACI-475
+             return out != nullptr;
+         }
+     }
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/api/Table.cpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/api/Table.cpp
+index 8bf9b9e1..b8b13519 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/api/Table.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/api/Table.cpp
+@@ -103,7 +103,7 @@ namespace wxlvk::native::render::detail
+         out->queueFamily         = h->graphicsFamily;
+         out->frameSlots          = pipelines::kFrameSlots;
+         out->getInstanceProcAddr = loader::Api().GetInstanceProcAddr;
+-        out->getDeviceProcAddr   = h->iapi->GetDeviceProcAddr;
++        out->getDeviceProcAddr   = &pipelines::DeviceProcAddr;   // Zeppelin ACI-475: recording drains the record thread
+         out->pipelineCache       = pipelines::PipelineCache();
+         return 1;
+     }
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/Pipelines.cpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/Pipelines.cpp
+index f4896123..46ec702c 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/Pipelines.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/Pipelines.cpp
+@@ -503,10 +503,15 @@ namespace wxlvk::vk::pipelines
+         s.boneCursor[frameSlot]  = 0;
+         s.lastPalette[frameSlot] = State::LastPalette();
+         // A new command buffer: nothing bound is trusted.
++        DrainRecordThread();   // Zeppelin ACI-475: the cache is the record thread's while draws are queued
+         s.bound = State::Bound();
+     }
+ 
+-    void InvalidateBindings() { s.bound = State::Bound(); }
++    void InvalidateBindings()
++    {
++        DrainRecordThread();   // Zeppelin ACI-475
++        s.bound = State::Bound();
++    }
+ 
+     void LogUnsupported()
+     {
+@@ -582,6 +587,7 @@ namespace wxlvk::vk::pipelines
+ 
+     void GetStats(Stats& out)
+     {
++        DrainRecordThread();   // Zeppelin ACI-475: the record thread's bind counters folded in
+         out = s.stats;
+         out.pipelines           = s.pipelineCount - s.failedCount;
+         out.translatedPipelines = s.translatedCount;
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/Pipelines.hpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/Pipelines.hpp
+index 28f05ca4..d612790b 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/Pipelines.hpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/Pipelines.hpp
+@@ -66,6 +66,11 @@
+ // the device's life), the viewport is y-down and the vertex shaders flip y (see
+ // src/shaders/glsl/ui.vert), and there are no push descriptors. Every function here must run on the
+ // render thread, inside the frame's command buffer.
++namespace wxlvk::vk::loader
++{
++    struct Device;
++}
++
+ namespace wxlvk::vk::pipelines
+ {
+     /// How many frame-in-flight slots the descriptor pools and rings are made for. Must equal the
+@@ -120,6 +125,17 @@ namespace wxlvk::vk::pipelines
+      */
+     void Record(VkCommandBuffer cmd, VkRenderPass pass, uint32_t frameSlot, const wxlvk::draw::Cmd& c);
+ 
++    // Zeppelin ACI-475: the record thread (pipelines/Emit.cpp). With it on, Record() decides a draw here and the
++    // thread records its binds and the draw call. Everything else that records drains it first, through the device
++    // table's wrapped entry points (WrapDevice) and the render API's DeviceProcAddr.
++    void SetRecordThread(bool on);   ///< switches between draws; off = recorded inline, as before
++    bool RecordThreadOn();
++    void DrainRecordThread();        ///< waits until every queued draw is recorded; a no-op off the engine thread
++    /// Wraps the device table's recording, submitting and destroying entry points in place; keeps the driver's own.
++    void WrapDevice(wxlvk::vk::loader::Device& d, PFN_vkGetDeviceProcAddr gdpa);
++    /// vkGetDeviceProcAddr for the render API's consumers: the wrapped names resolve to the draining entry points.
++    VKAPI_ATTR PFN_vkVoidFunction VKAPI_CALL DeviceProcAddr(VkDevice device, const char* name);
++
+     /**
+      * Forgets what Record() believes the command buffer has bound (pipeline, descriptor sets,
+      * buffers, dynamic state, push constants), so the next draw binds everything. Called at every
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/context/Logical.cpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/context/Logical.cpp
+index 553e23e0..717239a1 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/context/Logical.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/context/Logical.cpp
+@@ -15,6 +15,7 @@
+ // along with this program. If not, see <https://www.gnu.org/licenses/>.
+ 
+ #include "vulkan/context/Internal.hpp"
++#include "vulkan/Pipelines.hpp"
+ 
+ namespace wxlvk::vk::context::detail
+ {
+@@ -189,6 +190,9 @@ namespace wxlvk::vk::context::detail
+             return false;
+         }
+ 
++        // Zeppelin ACI-475: everything that records, submits or destroys waits for the record thread's queue first.
++        wxlvk::vk::pipelines::WrapDevice(g.dapi, g.iapi.GetDeviceProcAddr);
++
+         g.dapi.GetDeviceQueue(g.device, g.graphicsFamily, 0, &g.graphicsQueue);
+         g.dapi.GetDeviceQueue(g.device, g.presentFamily, 0, &g.presentQueue);
+ 
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Emit.cpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Emit.cpp
+new file mode 100644
+index 00000000..d2e5c1ac
+--- /dev/null
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Emit.cpp
+@@ -0,0 +1,471 @@
++// Zeppelin ACI-475: the record thread. A draw's command-buffer half (its binds and the draw call) recorded on a
++// second thread, the way D3D9 drivers move submission off the game's thread.
++//
++// Record() decides each draw on the engine's thread and leaves an Emit: values only (handles, offsets, the pushed
++// registers), nothing the engine or Record() writes later. With hdVkRecordThread on, the Emit goes into a ring and the
++// record thread records it into the frame's command buffer, in order; the bind cache (State::bound) is that thread's
++// while it runs.
++//
++// Ordering: every command-buffer entry point of the shared device table (vkCmd*, begin / end, submit, present, the
++// descriptor pool resets and set updates, the destroys) is wrapped at device creation (WrapDevice): called on any
++// other thread while draws are queued, it first waits for the queue to empty (Drain). So everything else that records
++// into the frame -- passes, clears, queries, MSAA resolves, the HD stages, uploads, the present pass -- lands after the
++// draws queued before it, whatever path it takes, and the command pool (shared by the frame's two buffers) is never
++// recorded from two threads at once. The record thread uses its own unwrapped copy of the table.
++//
++// Copyright (C) 2026 WarcraftXL
++//
++// This program is free software: you can redistribute it and/or modify
++// it under the terms of the GNU General Public License as published by
++// the Free Software Foundation, either version 3 of the License, or
++// (at your option) any later version.
++//
++// This program is distributed in the hope that it will be useful,
++// but WITHOUT ANY WARRANTY; without even the implied warranty of
++// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
++// GNU General Public License for more details.
++//
++// You should have received a copy of the GNU General Public License
++// along with this program. If not, see <https://www.gnu.org/licenses/>.
++
++#include "vulkan/pipelines/Internal.hpp"
++
++#include <windows.h>
++#include <intrin.h>
++
++#include <atomic>
++#include <cstring>
++#include <thread>
++
++using namespace wxlvk::vk::pipelines::detail;
++
++namespace
++{
++    using wxlvk::vk::pipelines::detail::Emit;
++
++    constexpr uint32_t kRingEntries = 8192;   // ~2.3 MB; a full ring makes the engine's thread wait, nothing is lost
++    static_assert((kRingEntries & (kRingEntries - 1)) == 0, "a power of two");
++
++    constexpr uint64_t kPublishEvery = 16;   // entries made visible to the record thread in batches (and on every drain)
++
++    // Each shared counter on its own cache line: the two threads never write the same line per draw.
++    Emit                                    g_ring[kRingEntries];
++    alignas(64) std::atomic<uint64_t>       g_produced{0};   // published by the engine's thread
++    alignas(64) std::atomic<uint64_t>       g_consumed{0};   // written by the record thread
++    alignas(64) std::atomic<bool>           g_parked{false}; // written by the record thread when it sleeps / wakes
++    alignas(64) uint64_t                    g_written  = 0;  // the engine thread's own: entries filled
++    uint64_t                                g_seen     = 0;  // its last read of g_consumed
++    DWORD                                   g_producer = 0;  // the engine's thread (the one Record() runs on)
++    std::atomic<bool>                       g_started{false};
++    HANDLE                     g_wake = nullptr;
++    bool                       g_on   = false;  // hdVkRecordThread, switched only with the ring empty
++    wxlvk::vk::loader::Device  g_raw  = {};     // the table before WrapDevice: the record thread's
++    wxlvk::vk::pipelines::Stats g_threadStats = {};   // the bind cache's counters made on the record thread
++    PFN_vkGetDeviceProcAddr    g_gdpa = nullptr;   // the driver's, for the names not wrapped
++    struct Wrapped { const char* name; PFN_vkVoidFunction thunk; };
++    Wrapped                    g_wrapped[64];
++    uint32_t                   g_wrappedCount = 0;
++
++    /// The engine's thread: makes every filled entry visible, then wakes the record thread when it sleeps.
++    void Publish()
++    {
++        g_produced.store(g_written, std::memory_order_seq_cst);
++        if (g_parked.load(std::memory_order_seq_cst))
++        {
++            g_parked.store(false, std::memory_order_seq_cst);
++            SetEvent(g_wake);
++        }
++    }
++
++    void Wake()
++    {
++        if (g_parked.load(std::memory_order_seq_cst))
++        {
++            g_parked.store(false, std::memory_order_seq_cst);
++            SetEvent(g_wake);
++        }
++    }
++
++    void ThreadMain()
++    {
++        uint64_t next  = g_consumed.load(std::memory_order_relaxed);
++        for (;;)
++        {
++            const uint64_t avail = g_produced.load(std::memory_order_acquire);
++            if (avail != next)
++            {
++                while (next != avail)   // the batch, without touching the engine thread's line again
++                {
++                    EmitDraw(g_raw, s.bound, g_threadStats, g_ring[next & (kRingEntries - 1)]);
++                    g_consumed.store(++next, std::memory_order_release);
++                }
++                continue;
++            }
++            // Idle: spin a little (the next draw is usually microseconds away), then sleep until woken.
++            bool more = false;
++            for (int i = 0; i < 4000 && !more; ++i)
++            {
++                _mm_pause();
++                more = g_produced.load(std::memory_order_acquire) != next;
++            }
++            if (more) continue;
++            g_parked.store(true, std::memory_order_seq_cst);
++            if (g_produced.load(std::memory_order_seq_cst) != next)
++            {
++                g_parked.store(false, std::memory_order_seq_cst);
++                continue;
++            }
++            WaitForSingleObject(g_wake, 50);   // the timeout only bounds a missed wake; Wake() is race-free
++            g_parked.store(false, std::memory_order_seq_cst);
++        }
++    }
++
++    bool Start()
++    {
++        if (g_started.load()) return true;
++        g_wake = CreateEventW(nullptr, FALSE, FALSE, nullptr);
++        if (!g_wake) return false;
++        std::thread(ThreadMain).detach();   // lives with the process: parked when unused
++        g_started.store(true);
++        return true;
++    }
++
++    /// Adds the record thread's bind counters into the shared stats. Only with the ring empty.
++    void MergeStats()
++    {
++        wxlvk::vk::pipelines::Stats& o = s.stats;
++        wxlvk::vk::pipelines::Stats& t = g_threadStats;
++        o.pipelineBinds += t.pipelineBinds;           o.pipelineBindsSkipped += t.pipelineBindsSkipped;
++        o.dynamicSets += t.dynamicSets;               o.dynamicSkipped += t.dynamicSkipped;
++        o.bufferBinds += t.bufferBinds;               o.bufferBindsSkipped += t.bufferBindsSkipped;
++        o.setBinds += t.setBinds;                     o.setBindsSkipped += t.setBindsSkipped;
++        o.pushes += t.pushes;                         o.pushesSkipped += t.pushesSkipped;
++        t = wxlvk::vk::pipelines::Stats{};
++    }
++
++    // The wrapped entry points: drain, then the real call.
++    template <typename Pfn, int Id> struct Thunk;
++    template <typename R, typename... A, int Id> struct Thunk<R (*)(A...), Id>
++    {
++        static inline R (*real)(A...) = nullptr;
++        static R Call(A... a)
++        {
++            wxlvk::vk::pipelines::DrainRecordThread();
++            return real(a...);
++        }
++    };
++}
++
++#define WXL_RECORD_WRAP(name)                                     \
++    do                                                            \
++    {                                                             \
++        using T = Thunk<decltype(d.name), __LINE__>;              \
++        if (d.name)                                               \
++        {                                                         \
++            T::real = d.name;                                     \
++            d.name  = &T::Call;                                   \
++            g_wrapped[g_wrappedCount++] = { "vk" #name,           \
++                reinterpret_cast<PFN_vkVoidFunction>(&T::Call) }; \
++        }                                                         \
++    } while (0)
++
++namespace wxlvk::vk::pipelines::detail
++{
++    void EmitDraw(const loader::Device& d, State::Bound& b, Stats& st, const Emit& e)
++    {
++        const VkCommandBuffer cmd = e.cmd;
++        if (b.cmd != cmd)
++        {
++            b     = State::Bound();
++            b.cmd = cmd;
++        }
++        const bool dynamicBias  = (e.flags & kEmitDynamicBias) != 0;
++        const bool dynamicBlend = (e.flags & kEmitDynamicBlend) != 0;
++        if (b.pipeline != e.pipeline)
++        {
++            d.CmdBindPipeline(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, e.pipeline);
++            b.pipeline = e.pipeline;
++            if (!dynamicBias) b.bias = false;
++            if (!dynamicBlend) b.blend = false;
++            ++st.pipelineBinds;
++        }
++        else
++            ++st.pipelineBindsSkipped;
++
++        if (!b.viewport || std::memcmp(&b.viewportValue, &e.viewport, sizeof e.viewport) != 0)
++        {
++            d.CmdSetViewport(cmd, 0, 1, &e.viewport);
++            b.viewport      = true;
++            b.viewportValue = e.viewport;
++            ++st.dynamicSets;
++        }
++        else
++            ++st.dynamicSkipped;
++        if (!b.scissor || std::memcmp(&b.scissorValue, &e.scissor, sizeof e.scissor) != 0)
++        {
++            d.CmdSetScissor(cmd, 0, 1, &e.scissor);
++            b.scissor      = true;
++            b.scissorValue = e.scissor;
++            ++st.dynamicSets;
++        }
++        else
++            ++st.dynamicSkipped;
++        if (dynamicBias)
++        {
++            if (!b.bias || b.biasValue != e.bias)
++            {
++                d.CmdSetDepthBias(cmd, e.bias, 0.0f, 0.0f);
++                b.bias      = true;
++                b.biasValue = e.bias;
++                ++st.dynamicSets;
++            }
++            else
++                ++st.dynamicSkipped;
++        }
++        if (dynamicBlend)
++        {
++            if (!b.blend || b.blendValue != e.blend)
++            {
++                const float f[4] = { e.blend, e.blend, e.blend, e.blend };
++                d.CmdSetBlendConstants(cmd, f);
++                b.blend      = true;
++                b.blendValue = e.blend;
++                ++st.dynamicSets;
++            }
++            else
++                ++st.dynamicSkipped;
++        }
++
++        static const VkDeviceSize zeros[Cmd::kMaxStreams + 1] = {};
++        bool sameVbs = b.vbCount == e.vbCount;
++        for (uint32_t i = 0; sameVbs && i < e.vbCount; ++i) sameVbs = b.vbs[i] == e.vbs[i];
++        if (!sameVbs)
++        {
++            d.CmdBindVertexBuffers(cmd, 0, e.vbCount, e.vbs, zeros);
++            b.vbCount = e.vbCount;
++            for (uint32_t i = 0; i < e.vbCount; ++i) b.vbs[i] = e.vbs[i];
++            ++st.bufferBinds;
++        }
++        else
++            ++st.bufferBindsSkipped;
++
++        if (b.layout != e.layout)
++        {
++            // Another layout: every set and the push range are rebound through it.
++            b.layout = e.layout;
++            b.set0   = VK_NULL_HANDLE;
++            b.set1   = VK_NULL_HANDLE;
++            b.set2   = VK_NULL_HANDLE;
++            b.push   = false;
++        }
++        if (!(e.flags & kEmitUsesRing))
++        {
++            // The UI's path, as it shipped: set 0 and the first four registers pushed.
++            if (b.set0 != e.set0)
++            {
++                d.CmdBindDescriptorSets(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, e.layout, 0, 1, &e.set0, 0, nullptr);
++                b.set0 = e.set0;
++                ++st.setBinds;
++            }
++            else
++                ++st.setBindsSkipped;
++            if (!b.push || !wxlvk::simd::EqualRows(b.pushValue, e.push, kPushBytes / 16))
++            {
++                d.CmdPushConstants(cmd, e.layout, VK_SHADER_STAGE_VERTEX_BIT, 0, kPushBytes, e.push);
++                b.push = true;
++                std::memcpy(b.pushValue, e.push, kPushBytes);
++                ++st.pushes;
++            }
++            else
++                ++st.pushesSkipped;
++        }
++        else
++        {
++            if (b.set0 != e.set0)
++            {
++                // Set 0 and set 1 in one call; the one dynamic offset is set 1's slice.
++                const VkDescriptorSet sets[2] = { e.set0, e.ringSet };
++                d.CmdBindDescriptorSets(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, e.layout, 0, 2, sets, 1, &e.dynamicOffset);
++                ++st.setBinds;
++            }
++            else if (b.set1 != e.ringSet || b.set1Offset != e.dynamicOffset)
++            {
++                // The same textures: only the slice moves.
++                d.CmdBindDescriptorSets(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, e.layout, 1, 1, &e.ringSet, 1, &e.dynamicOffset);
++                ++st.setBinds;
++            }
++            else
++                ++st.setBindsSkipped;
++            b.set0       = e.set0;
++            b.set1       = e.ringSet;
++            b.set1Offset = e.dynamicOffset;
++
++            if (e.flags & kEmitBones)
++            {
++                // Set 2, the palette: only a palette change rebinds it.
++                if (b.set2 != e.boneSet || b.set2Offset != e.paletteOffset)
++                {
++                    d.CmdBindDescriptorSets(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, e.layout, 2, 1, &e.boneSet, 1,
++                                            &e.paletteOffset);
++                    b.set2       = e.boneSet;
++                    b.set2Offset = e.paletteOffset;
++                    ++st.setBinds;
++                }
++                else
++                    ++st.setBindsSkipped;
++            }
++            if (e.flags & kEmitWind)
++            {
++                // Set 3 (the wind block and the per-vertex data) and the model's push values. The push range is the
++                // UI's, unused by every other pair, so what the UI cached is stale.
++                d.CmdBindDescriptorSets(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, e.layout, 3, 1, &e.windSet, 0, nullptr);
++                d.CmdPushConstants(cmd, e.layout, VK_SHADER_STAGE_VERTEX_BIT, 0, sizeof(wxlvk::vk::wind::Draw), &e.windDraw);
++                b.push = false;
++            }
++            if (e.flags & kEmitMotion)
++            {
++                // Zeppelin I-442: last frame's slice (set 4, the same ring) and palette (set 5).
++                d.CmdBindDescriptorSets(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, e.layout, 4, 1, &e.ringSet, 1, &e.prevOffset);
++                if (e.flags & kEmitBones)
++                    d.CmdBindDescriptorSets(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, e.layout, 5, 1, &e.boneSet, 1, &e.prevPalOffset);
++            }
++        }
++
++        if (e.flags & kEmitIndexed)
++        {
++            if (b.ib != e.ib)
++            {
++                d.CmdBindIndexBuffer(cmd, e.ib, 0, VK_INDEX_TYPE_UINT16);
++                b.ib = e.ib;
++                ++st.bufferBinds;
++            }
++            else
++                ++st.bufferBindsSkipped;
++            d.CmdDrawIndexed(cmd, e.indexCount, 1, e.firstIndex, e.vertexOffset, 0);
++        }
++        else
++        {
++            // indexCount is the vertex count for a non-indexed draw, and vertexOffset the first vertex;
++            // its sign was checked by Accept().
++            d.CmdDraw(cmd, e.indexCount, 1, static_cast<uint32_t>(e.vertexOffset), 0);
++        }
++    }
++
++    void SubmitEmit(const Emit& e)
++    {
++        if (!g_on)
++        {
++            EmitDraw(g_raw.CmdDraw ? g_raw : *s.dapi, s.bound, s.stats, e);   // the driver's own: no drain to test
++            return;
++        }
++        const uint64_t n = g_written;
++        if (n - g_seen >= kRingEntries)
++        {
++            Publish();
++            while (n - (g_seen = g_consumed.load(std::memory_order_acquire)) >= kRingEntries)
++            {
++                Wake();
++                _mm_pause();   // full: the record thread is behind by a whole ring
++            }
++        }
++        g_ring[n & (kRingEntries - 1)] = e;
++        g_written = n + 1;
++        if (g_written - g_produced.load(std::memory_order_relaxed) >= kPublishEvery) Publish();
++    }
++}
++
++namespace wxlvk::vk::pipelines
++{
++    void DrainRecordThread()
++    {
++        // Only the engine's thread queues draws, so only its own recording can need them first; any other thread
++        // (the pipeline prewarm) returns: it was never ordered against the engine's draws.
++        if (!g_started.load(std::memory_order_relaxed) || GetCurrentThreadId() != g_producer) return;
++        const uint64_t n = g_written;
++        if (g_consumed.load(std::memory_order_acquire) == n)
++        {
++            if (!g_on) return;
++        }
++        else
++        {
++            Publish();
++            while (g_consumed.load(std::memory_order_acquire) != n)
++            {
++                Wake();
++                _mm_pause();
++            }
++        }
++        g_seen = n;
++        MergeStats();
++    }
++
++    void SetRecordThread(bool on)
++    {
++        if (on == g_on) return;
++        DrainRecordThread();
++        g_producer = GetCurrentThreadId();   // SetRecordThread runs on the engine's thread (HdVulkanAlphaAA's Update)
++        if (on && !Start()) return;
++        g_on = on;
++    }
++
++    bool RecordThreadOn() { return g_on; }
++
++    VKAPI_ATTR PFN_vkVoidFunction VKAPI_CALL DeviceProcAddr(VkDevice device, const char* name)
++    {
++        if (name)
++            for (uint32_t i = 0; i < g_wrappedCount; ++i)
++                if (!std::strcmp(g_wrapped[i].name, name)) return g_wrapped[i].thunk;
++        return g_gdpa ? g_gdpa(device, name) : nullptr;
++    }
++
++    void WrapDevice(loader::Device& d, PFN_vkGetDeviceProcAddr gdpa)
++    {
++        // A new device (re-created after a loss) is a new raw table: the thunks forward to its entry points.
++        DrainRecordThread();
++        g_wrappedCount = 0;
++        g_raw  = d;
++        g_gdpa = gdpa;
++        WXL_RECORD_WRAP(DestroyDevice);
++        WXL_RECORD_WRAP(DeviceWaitIdle);
++        WXL_RECORD_WRAP(DestroyCommandPool);
++        WXL_RECORD_WRAP(AllocateCommandBuffers);
++        WXL_RECORD_WRAP(BeginCommandBuffer);
++        WXL_RECORD_WRAP(EndCommandBuffer);
++        WXL_RECORD_WRAP(QueueSubmit);
++        WXL_RECORD_WRAP(QueuePresentKHR);
++        WXL_RECORD_WRAP(DestroyBuffer);
++        WXL_RECORD_WRAP(DestroyImage);
++        WXL_RECORD_WRAP(DestroyPipeline);
++        WXL_RECORD_WRAP(DestroyDescriptorPool);
++        WXL_RECORD_WRAP(ResetDescriptorPool);
++        WXL_RECORD_WRAP(CmdBeginRenderPass);
++        WXL_RECORD_WRAP(CmdEndRenderPass);
++        WXL_RECORD_WRAP(CmdPipelineBarrier);
++        WXL_RECORD_WRAP(CmdCopyBuffer);
++        WXL_RECORD_WRAP(CmdCopyBufferToImage);
++        WXL_RECORD_WRAP(CmdClearColorImage);
++        WXL_RECORD_WRAP(CmdBlitImage);
++        WXL_RECORD_WRAP(CmdBindPipeline);
++        WXL_RECORD_WRAP(CmdBindVertexBuffers);
++        WXL_RECORD_WRAP(CmdBindIndexBuffer);
++        WXL_RECORD_WRAP(CmdBindDescriptorSets);
++        WXL_RECORD_WRAP(CmdPushConstants);
++        WXL_RECORD_WRAP(CmdSetViewport);
++        WXL_RECORD_WRAP(CmdSetScissor);
++        WXL_RECORD_WRAP(CmdDrawIndexed);
++        WXL_RECORD_WRAP(CmdDraw);
++        WXL_RECORD_WRAP(CmdSetDepthBias);
++        WXL_RECORD_WRAP(CmdSetBlendConstants);
++        WXL_RECORD_WRAP(CmdClearAttachments);
++        WXL_RECORD_WRAP(CmdCopyImage);
++        WXL_RECORD_WRAP(CmdCopyImageToBuffer);
++        WXL_RECORD_WRAP(CmdResetQueryPool);
++        WXL_RECORD_WRAP(CmdBeginQuery);
++        WXL_RECORD_WRAP(CmdEndQuery);
++        WXL_RECORD_WRAP(CmdResolveImage);
++        WXL_RECORD_WRAP(CmdDispatch);
++        WXL_RECORD_WRAP(CmdDispatchIndirect);
++        WXL_RECORD_WRAP(CmdFillBuffer);
++        WXL_RECORD_WRAP(CmdWriteTimestamp);
++    }
++}
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Internal.hpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Internal.hpp
+index f92a0b4d..7e16240b 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Internal.hpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Internal.hpp
+@@ -681,7 +681,7 @@ namespace wxlvk::vk::pipelines::detail
+             float            blendValue    = 0.0f;
+             float            pushValue[16] = {};
+             uint32_t         vbCount   = 0;
+-            VkBuffer         vbs[Cmd::kMaxStreams] = {};
++            VkBuffer         vbs[Cmd::kMaxStreams + 1] = {};   // Zeppelin: + the constant stream (was one short: the fifth landed on ib)
+             VkBuffer         ib        = VK_NULL_HANDLE;
+         };
+         Bound bound;
+@@ -972,6 +972,40 @@ namespace wxlvk::vk::pipelines::detail
+     VkPipelineLayout MotionLayoutFor(uint32_t index, bool bones);
+     void MotionDropLayouts(const loader::Device& d, VkDevice device);
+     void MotionFrame();
++
++    // Emit.cpp (Zeppelin ACI-475): a draw's command-buffer half. Record() decides everything on the calling thread
++    // (what is bound, whether the draw is made, every counter but the bind cache's) and hands this to EmitDraw(), run
++    // inline or on the record thread. It carries values only: nothing the engine or Record() writes later.
++    struct Emit
++    {
++        VkCommandBuffer  cmd      = nullptr;
++        VkPipeline       pipeline = VK_NULL_HANDLE;
++        VkPipelineLayout layout   = VK_NULL_HANDLE;
++        VkViewport       viewport = {};
++        VkRect2D         scissor  = {};
++        float            bias     = 0.0f;   ///< dynamicBias: CmdSetDepthBias's constant
++        float            blend    = 0.0f;   ///< dynamicBlend: the blend factor
++        VkBuffer         vbs[Cmd::kMaxStreams + 1] = {};
++        VkBuffer         ib       = VK_NULL_HANDLE;
++        VkDescriptorSet  set0     = VK_NULL_HANDLE;
++        VkDescriptorSet  ringSet  = VK_NULL_HANDLE;
++        VkDescriptorSet  boneSet  = VK_NULL_HANDLE;
++        VkDescriptorSet  windSet  = VK_NULL_HANDLE;
++        uint32_t         dynamicOffset = 0, paletteOffset = 0, prevOffset = 0, prevPalOffset = 0;
++        uint32_t         indexCount = 0, firstIndex = 0;
++        int32_t          vertexOffset = 0;
++        float            push[kPushBytes / 16][4] = {};   ///< the UI path's pushed registers (usesRing false)
++        wxlvk::vk::wind::Draw windDraw = {};
++        uint8_t          vbCount = 0;
++        uint8_t          flags   = 0;   ///< kEmit*
++    };
++    constexpr uint8_t kEmitDynamicBias = 1, kEmitDynamicBlend = 2, kEmitUsesRing = 4, kEmitBones = 8, kEmitWind = 16,
++                      kEmitMotion = 32, kEmitIndexed = 64;
++
++    /// Records one planned draw into e.cmd through `d`, with the bind cache `b`; the cache's counters go to `st`.
++    void EmitDraw(const loader::Device& d, State::Bound& b, Stats& st, const Emit& e);
++    /// Hands the draw to the record thread when it runs (Record() below), else records it here.
++    void SubmitEmit(const Emit& e);
+     // --- per-draw helpers, inline: Record() calls them for every draw -----------------------------
+ 
+     /**
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Record.cpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Record.cpp
+index 312524be..20ca2f6b 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Record.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Record.cpp
+@@ -33,12 +33,13 @@ using namespace wxlvk::vk::pipelines::detail;
+ //   PlanSlice      the ring slice: reuse the previous one, or is there room   (RecordInputs.cpp)
+ //   DescriptorSet  set 0 from the frame's cache, or allocated and written      (RecordInputs.cpp)
+ //   WriteSlice / WritePalette   the constants and the bone palette written     (RecordInputs.cpp)
+-//   Bind           pipeline, dynamic state, buffers, sets, push values -- what changed since the
+-//                  previous draw only (State::Bound)
++//   PlanBind       every handle, offset and value the binds and the draw need, into an Emit
+ //   Capture        an opaque world draw noted for the shadow replay (src/capture/)
+-//   Issue          the draw
++//   EmitDraw       pipeline, dynamic state, buffers, sets, push values -- what changed since the previous
++//                  draw only (State::Bound) -- and the draw (Emit.cpp); on the record thread when
++//                  hdVkRecordThread is on (Zeppelin ACI-475)
+ //
+-// Nothing is recorded into the command buffer before Bind, so a skip is whole.
++// Nothing is recorded into the command buffer before EmitDraw, so a skip is whole.
+ namespace
+ {
+     /// The Cmd can be drawn, and its pipeline is the one for it. False: skipped (counted).
+@@ -200,9 +201,11 @@ namespace
+      * @return bool ok : false when the draw is skipped after all (the streams disagree, a wind pipeline
+      *         without its set)
+      */
+-    bool Bind(VkCommandBuffer cmd, const Cmd& c, const Draft& dr, VkBuffer (&vbs)[Cmd::kMaxStreams + 1], uint32_t& vbCount)
++    // Zeppelin ACI-475: what Bind() decided and recorded, split. PlanBind() runs on the draw's thread and fills the Emit
++    // (every handle, offset and value, read now); EmitDraw() (Emit.cpp) records it, on the record thread when it runs.
++    bool PlanBind(VkCommandBuffer cmd, const Cmd& c, const Draft& dr, Emit& e, VkBuffer (&vbs)[Cmd::kMaxStreams + 1],
++                  uint32_t& vbCount)
+     {
+-        const loader::Device&  d      = *s.dapi;
+         const PipelineEntry*   entry  = dr.entry;
+         const LayoutEntry&     layout = s.layouts[entry->layout];
+         const uint32_t         frameSlot  = dr.frameSlot;
+@@ -210,7 +213,6 @@ namespace
+                                           : entry->bones ? (entry->wind ? layout.windBones : layout.bones)
+                                                          : (entry->wind ? layout.wind : layout.pipeline);
+ 
+-        static const VkDeviceSize zeros[Cmd::kMaxStreams + 1] = {};
+         vbs[0]  = c.vertexBuffer;
+         vbCount = 1;
+         for (uint32_t i = 0; i < c.extraStreams && vbCount < entry->streams; ++i) vbs[vbCount++] = c.extraBuffer[i];
+@@ -223,189 +225,89 @@ namespace
+         // The constant stream after the draw's own (Build() left a binding for it).
+         if (entry->constStream) vbs[vbCount++] = s.constVb.handle;
+ 
+-        State::Bound& b = s.bound;
+-        if (b.cmd != cmd)
+-        {
+-            b     = State::Bound();
+-            b.cmd = cmd;
+-        }
+-
+-        if (b.pipeline != entry->pipeline)
+-        {
+-            d.CmdBindPipeline(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, entry->pipeline);
+-            b.pipeline = entry->pipeline;
+-            if (!entry->dynamicBias) b.bias = false;
+-            if (!entry->dynamicBlend) b.blend = false;
+-            ++s.stats.pipelineBinds;
+-        }
+-        else
+-            ++s.stats.pipelineBindsSkipped;
+-
+-        if (!b.viewport || std::memcmp(&b.viewportValue, &c.viewport, sizeof c.viewport) != 0)
+-        {
+-            d.CmdSetViewport(cmd, 0, 1, &c.viewport);
+-            b.viewport      = true;
+-            b.viewportValue = c.viewport;
+-            ++s.stats.dynamicSets;
+-        }
+-        else
+-            ++s.stats.dynamicSkipped;
+-        if (!b.scissor || std::memcmp(&b.scissorValue, &c.scissor, sizeof c.scissor) != 0)
+-        {
+-            d.CmdSetScissor(cmd, 0, 1, &c.scissor);
+-            b.scissor      = true;
+-            b.scissorValue = c.scissor;
+-            ++s.stats.dynamicSets;
+-        }
+-        else
+-            ++s.stats.dynamicSkipped;
++        e.cmd      = cmd;
++        e.pipeline = entry->pipeline;
++        e.layout   = pipeLayout;
++        e.viewport = c.viewport;
++        e.scissor  = c.scissor;
++        e.flags    = 0;
+         if (entry->dynamicBias)
+         {
+             // D3DRS_DEPTHBIAS in Vulkan's r units (kDepthBiasUnits); no slope term, as D3D's
+             // SLOPESCALEDEPTHBIAS is never set by the engine; no clamp (that needs a feature).
+-            const float bias = c.depthBias * kDepthBiasUnits;
+-            if (!b.bias || b.biasValue != bias)
+-            {
+-                d.CmdSetDepthBias(cmd, bias, 0.0f, 0.0f);
+-                b.bias      = true;
+-                b.biasValue = bias;
+-                ++s.stats.dynamicSets;
+-            }
+-            else
+-                ++s.stats.dynamicSkipped;
++            e.flags |= kEmitDynamicBias;
++            e.bias = c.depthBias * kDepthBiasUnits;
+             ++s.stats.depthBiasDraws;
+         }
+         if (entry->dynamicBlend)
+         {
+-            if (!b.blend || b.blendValue != c.blendFactor)
+-            {
+-                const float f[4] = { c.blendFactor, c.blendFactor, c.blendFactor, c.blendFactor };
+-                d.CmdSetBlendConstants(cmd, f);
+-                b.blend      = true;
+-                b.blendValue = c.blendFactor;
+-                ++s.stats.dynamicSets;
+-            }
+-            else
+-                ++s.stats.dynamicSkipped;
++            e.flags |= kEmitDynamicBlend;
++            e.blend = c.blendFactor;
+             ++s.stats.blendFactorDraws;
+         }
+-
+-        bool sameVbs = b.vbCount == vbCount;
+-        for (uint32_t i = 0; sameVbs && i < vbCount; ++i) sameVbs = b.vbs[i] == vbs[i];
+-        if (!sameVbs)
+-        {
+-            d.CmdBindVertexBuffers(cmd, 0, vbCount, vbs, zeros);
+-            b.vbCount = vbCount;
+-            for (uint32_t i = 0; i < vbCount; ++i) b.vbs[i] = vbs[i];
+-            ++s.stats.bufferBinds;
+-        }
+-        else
+-            ++s.stats.bufferBindsSkipped;
++        for (uint32_t i = 0; i < vbCount; ++i) e.vbs[i] = vbs[i];
++        e.vbCount = static_cast<uint8_t>(vbCount);
+         if (entry->streams > 1) ++s.stats.multiStreamDraws;
+         if (entry->constStream) ++s.stats.coveredDraws;
+         if (dr.idleUsed) ++s.stats.idleStageDraws;
+ 
+-        if (b.layout != pipeLayout)
+-        {
+-            // Another layout: every set and the push range are rebound through it.
+-            b.layout = pipeLayout;
+-            b.set0   = VK_NULL_HANDLE;
+-            b.set1   = VK_NULL_HANDLE;
+-            b.set2   = VK_NULL_HANDLE;
+-            b.push   = false;
+-        }
++        e.set0 = dr.set;
++        if (c.indexed) e.flags |= kEmitIndexed;
++        e.ib           = c.indexBuffer;
++        e.indexCount   = c.indexCount;
++        e.firstIndex   = c.firstIndex;
++        e.vertexOffset = c.vertexOffset;
+         if (!entry->usesRing)
+         {
+             // The UI's path, as it shipped: set 0 and the first four registers pushed.
+-            if (b.set0 != dr.set)
+-            {
+-                d.CmdBindDescriptorSets(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, pipeLayout, 0, 1, &dr.set, 0, nullptr);
+-                b.set0 = dr.set;
+-                ++s.stats.setBinds;
+-            }
+-            else
+-                ++s.stats.setBindsSkipped;
+-            if (!b.push || !wxlvk::simd::EqualRows(b.pushValue, c.vertexRows, kPushBytes / 16))
+-            {
+-                d.CmdPushConstants(cmd, pipeLayout, VK_SHADER_STAGE_VERTEX_BIT, 0, kPushBytes, c.vertexRows);
+-                b.push = true;
+-                std::memcpy(b.pushValue, c.vertexRows, kPushBytes);
+-                ++s.stats.pushes;
+-            }
+-            else
+-                ++s.stats.pushesSkipped;
++            std::memcpy(e.push, c.vertexRows, kPushBytes);
+             return true;
+         }
+-
+-        const VkDescriptorSet ringSet = RingSet(frameSlot);
+-        if (b.set0 != dr.set)
+-        {
+-            // Set 0 and set 1 in one call; the one dynamic offset is set 1's slice.
+-            const VkDescriptorSet sets[2] = { dr.set, ringSet };
+-            d.CmdBindDescriptorSets(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, pipeLayout, 0, 2, sets, 1, &dr.dynamicOffset);
+-            ++s.stats.setBinds;
+-        }
+-        else if (b.set1 != ringSet || b.set1Offset != dr.dynamicOffset)
+-        {
+-            // The same textures: only the slice moves.
+-            d.CmdBindDescriptorSets(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, pipeLayout, 1, 1, &ringSet, 1, &dr.dynamicOffset);
+-            ++s.stats.setBinds;
+-        }
+-        else
+-            ++s.stats.setBindsSkipped;
+-        b.set0       = dr.set;
+-        b.set1       = ringSet;
+-        b.set1Offset = dr.dynamicOffset;
+-
++        e.flags |= kEmitUsesRing;
++        e.ringSet       = RingSet(frameSlot);
++        e.dynamicOffset = dr.dynamicOffset;
+         if (entry->bones)
+         {
+-            // Set 2, the palette: set 0 and 1 above leave it bound (same layout), so only a palette
+-            // change rebinds it.
+-            const VkDescriptorSet boneSet = s.bonesSets[frameSlot];
+-            if (b.set2 != boneSet || b.set2Offset != dr.paletteOffset)
+-            {
+-                d.CmdBindDescriptorSets(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, pipeLayout, 2, 1, &boneSet, 1,
+-                                        &dr.paletteOffset);
+-                b.set2       = boneSet;
+-                b.set2Offset = dr.paletteOffset;
+-                ++s.stats.setBinds;
+-            }
+-            else
+-                ++s.stats.setBindsSkipped;
++            e.flags |= kEmitBones;
++            e.boneSet       = s.bonesSets[frameSlot];
++            e.paletteOffset = dr.paletteOffset;
+             ++s.stats.bonesDraws;
+         }
+         if (entry->wind)
+         {
+-            // Set 3 (the wind block and the per-vertex data) and the model's push values. The push
+-            // range is the UI's, unused by every other pair, so what the UI cached is stale. Never a
+-            // wind pipeline without its set: the draw is skipped rather than read nothing.
+-            const VkDescriptorSet windSet = wxlvk::vk::wind::Set(frameSlot);
+-            if (windSet == VK_NULL_HANDLE)
++            // Never a wind pipeline without its set: the draw is skipped rather than read nothing.
++            e.windSet = wxlvk::vk::wind::Set(frameSlot);
++            if (e.windSet == VK_NULL_HANDLE)
+             {
+                 ++s.stats.skippedUnsupported;
+                 return false;
+             }
+-            d.CmdBindDescriptorSets(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, pipeLayout, 3, 1, &windSet, 0, nullptr);
+-            const wxlvk::vk::wind::Draw still = {};
+-            d.CmdPushConstants(cmd, pipeLayout, VK_SHADER_STAGE_VERTEX_BIT, 0, sizeof(wxlvk::vk::wind::Draw),
+-                               dr.windDraw ? dr.windDraw : &still);
+-            b.push = false;
++            e.flags |= kEmitWind;
++            e.windDraw = dr.windDraw ? *dr.windDraw : wxlvk::vk::wind::Draw{};
+             if (dr.windDraw) wxlvk::vk::wind::Drawn();
+         }
+         if (entry->motion)
+         {
+             // Zeppelin I-442: last frame's slice (set 4, the same ring) and palette (set 5), written by MotionWrite.
+-            d.CmdBindDescriptorSets(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, pipeLayout, 4, 1, &ringSet, 1, &dr.prevOffset);
+-            if (entry->bones)
+-            {
+-                const VkDescriptorSet boneSet = s.bonesSets[frameSlot];
+-                d.CmdBindDescriptorSets(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, pipeLayout, 5, 1, &boneSet, 1, &dr.prevPalOffset);
+-            }
++            e.flags |= kEmitMotion;
++            e.prevOffset    = dr.prevOffset;
++            e.prevPalOffset = dr.prevPalOffset;
+             s.stats.setBinds += entry->bones ? 2u : 1u;
+         }
+         return true;
+     }
+ 
++    /// The draw's counters (Issue()'s, all but the index-buffer bind): counted where the draw is decided.
++    void CountIssued(const PipelineEntry* entry)
++    {
++        ++s.stats.drawn;
++        if (entry->vconst == Cmd::kVertexRegsHigh) ++s.stats.class256;
++        else                                        ++s.stats.class64;
++        if (entry->companion) ++s.stats.companionDraws;
++        if (entry->gbuf) ++s.stats.gbufferDraws;
++        else if (entry->gbufNull) ++s.stats.gbufferNullDraws;
++    }
++
+     /// A model-view 3 x 4 (three rows: view = (r0.v, r1.v, r2.v)) that is a real transform: its scale (the longest
+     /// row) between 1/50 and 50 and a non-flat 3 x 3 (vulkan/Wind.cpp's test). 0 when it is not.
+     float TransformScale(const float* r0, const float* r1, const float* r2)
+@@ -582,38 +484,6 @@ namespace
+         }
+         wxlvk::capture::Note(cd);
+     }
+-
+-    /// The draw itself, and its counts.
+-    void Issue(VkCommandBuffer cmd, const Cmd& c, const PipelineEntry* entry)
+-    {
+-        const loader::Device& d = *s.dapi;
+-        State::Bound&         b = s.bound;
+-        if (c.indexed)
+-        {
+-            if (b.ib != c.indexBuffer)
+-            {
+-                d.CmdBindIndexBuffer(cmd, c.indexBuffer, 0, VK_INDEX_TYPE_UINT16);
+-                b.ib = c.indexBuffer;
+-                ++s.stats.bufferBinds;
+-            }
+-            else
+-                ++s.stats.bufferBindsSkipped;
+-            d.CmdDrawIndexed(cmd, c.indexCount, 1, c.firstIndex, c.vertexOffset, 0);
+-        }
+-        else
+-        {
+-            // indexCount is the vertex count for a non-indexed draw, and vertexOffset the first vertex;
+-            // its sign was checked by Accept().
+-            d.CmdDraw(cmd, c.indexCount, 1, static_cast<uint32_t>(c.vertexOffset), 0);
+-        }
+-
+-        ++s.stats.drawn;
+-        if (entry->vconst == Cmd::kVertexRegsHigh) ++s.stats.class256;
+-        else                                        ++s.stats.class64;
+-        if (entry->companion) ++s.stats.companionDraws;
+-        if (entry->gbuf) ++s.stats.gbufferDraws;
+-        else if (entry->gbufNull) ++s.stats.gbufferNullDraws;
+-    }
+ }
+ 
+ namespace wxlvk::vk::pipelines
+@@ -658,12 +528,15 @@ namespace wxlvk::vk::pipelines
+             mark(2);
+             VkBuffer vbs[Cmd::kMaxStreams + 1] = {};
+             uint32_t vbCount = 0;
+-            const bool bound = Bind(cmd, c, dr, vbs, vbCount);
++            Emit     e;
++            const bool bound = PlanBind(cmd, c, dr, e, vbs, vbCount);
+             mark(3);
+             if (!bound) return;
+             Capture(c, dr, vbs, vbCount);
+             mark(4);
+-            Issue(cmd, c, dr.entry);
++            CountIssued(dr.entry);
++            DrainRecordThread();   // the split times this thread's work: always inline
++            EmitDraw(*s.dapi, s.bound, s.stats, e);
+             mark(5);
+             return;
+         }
+@@ -674,8 +547,10 @@ namespace wxlvk::vk::pipelines
+ 
+         VkBuffer vbs[Cmd::kMaxStreams + 1] = {};
+         uint32_t vbCount = 0;
+-        if (!Bind(cmd, c, dr, vbs, vbCount)) return;
++        Emit     e;
++        if (!PlanBind(cmd, c, dr, e, vbs, vbCount)) return;
+         Capture(c, dr, vbs, vbCount);
+-        Issue(cmd, c, dr.entry);
++        CountIssued(dr.entry);
++        SubmitEmit(e);   // Zeppelin ACI-475: recorded here, or on the record thread (Emit.cpp)
+     }
+ }
+-- 
+2.34.1
+
