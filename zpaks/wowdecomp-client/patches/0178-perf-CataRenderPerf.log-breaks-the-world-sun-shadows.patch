@@ -1,0 +1,150 @@
+From 339005cac1af110968afa914c6a458706555a34c Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Mon, 21 Dec 2026 08:41:01 +0800
+Subject: [PATCH] perf: CataRenderPerf.log breaks the world sun shadows' CPU
+ time down (F-223A)
+
+- shadows (CShadowQuery::Update) now has parts: shadowGather (M2 casters into the band lists), shadowQueryWmo /
+  shadowQueryTerrain (map object and terrain caster queries), shadowBand0..2 (each band's draw; calls = bands redrawn),
+  inside them shadowDrawWmo / shadowDrawM2 / shadowBillboards, and shadowCapture (the Vulkan PCSS map copy).
+- Counters shadowWmoGroups0..2 / shadowM2Batches0..2: casters each band drew.
+- Read with `zep client perflog`.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJSEfLzN1Sjrza4Ysq6
+---
+ .../WorldClient/HD/HdCataRenderPerf.cpp       |  5 ++--
+ WoW/Source/WorldClient/HD/HdCataRenderPerf.h  | 10 +++++--
+ WoW/Source/WorldClient/ShadowQuery.cpp        | 27 ++++++++++++-------
+ 3 files changed, 29 insertions(+), 13 deletions(-)
+
+diff --git a/WoW/Source/WorldClient/HD/HdCataRenderPerf.cpp b/WoW/Source/WorldClient/HD/HdCataRenderPerf.cpp
+index 8da3aa18..43acac8e 100644
+--- a/WoW/Source/WorldClient/HD/HdCataRenderPerf.cpp
++++ b/WoW/Source/WorldClient/HD/HdCataRenderPerf.cpp
+@@ -37,10 +37,11 @@ constexpr const char* names[NS]={"render","prepareMap","wmoPrepare","terrain","w
+  "idleWorld","idleUi","luaGc","pollNet",
+  "stagesAfterOpaque","stagesBeforeUi","stagesAfterLiquids","stagesBeforeLiquids","stagesBeforeSpells","stagesGrade","stagesBloom",
+  "liquidFlush","liquidRipples","liquidPlane","liquidBegin","liquidFog","liquidSky","liquidRippleStart",
+- "worldRender","unitPost","weather","barriers","glares"};
++ "worldRender","unitPost","weather","barriers","glares",
++ "shadowGather","shadowQueryWmo","shadowQueryTerrain","shadowBand0","shadowBand1","shadowBand2","shadowDrawWmo","shadowDrawM2","shadowBillboards","shadowCapture"};
+ static_assert(size_t(Stage::StagesBloom)-size_t(Stage::StagesAfterOpaque)+1==EVTPERF_STAGE_POINTS,"a stage per device point");
+ static_assert(size_t(Stage::LoopPaint)-size_t(Stage::LoopWait)+1==EVTPERF_COUNT,"Stage loop order must follow EvtPerfPhase");
+-constexpr const char* counterNames[NC]={"wmoDefs","wmoGroups","rootWaits","groupWaits","asyncReads","horizonAll","horizonCandidates","horizonFallbacks","horizonMismatch","grassChunks","grassDraws","grassFills","grassSingleModel","grassMixedModels","grassInsts","grassPackVertices","grassPackAcquires","grassPackFull","grassPackIndices","grassPackIndexFull","grassPackEvicts","grassFillSkipped","cullChunksTested","cullChunksKept","cullClipUpdates","cullDoodadsTested"};
++constexpr const char* counterNames[NC]={"wmoDefs","wmoGroups","rootWaits","groupWaits","asyncReads","horizonAll","horizonCandidates","horizonFallbacks","horizonMismatch","grassChunks","grassDraws","grassFills","grassSingleModel","grassMixedModels","grassInsts","grassPackVertices","grassPackAcquires","grassPackFull","grassPackIndices","grassPackIndexFull","grassPackEvicts","grassFillSkipped","cullChunksTested","cullChunksKept","cullClipUpdates","cullDoodadsTested","shadowWmoGroups0","shadowWmoGroups1","shadowWmoGroups2","shadowM2Batches0","shadowM2Batches1","shadowM2Batches2"};
+ // Zeppelin I-480: the processor's time stamp counter, scaled to nanoseconds once (20 ms against the system clock at the
+ // first call). The system clock itself cost about 9% of the main thread with the log on: several thousand scopes a frame.
+ uint64_t Clock(){return uint64_t(std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::steady_clock::now().time_since_epoch()).count());}
+diff --git a/WoW/Source/WorldClient/HD/HdCataRenderPerf.h b/WoW/Source/WorldClient/HD/HdCataRenderPerf.h
+index bcc50c9e..332e29d0 100644
+--- a/WoW/Source/WorldClient/HD/HdCataRenderPerf.h
++++ b/WoW/Source/WorldClient/HD/HdCataRenderPerf.h
+@@ -28,14 +28,20 @@ enum class Stage:uint32_t {Render,PrepareMap,WmoPrepare,Terrain,WmoDraw,Horizon,
+  LiquidFlush,LiquidRipples,LiquidPlane,LiquidBegin,LiquidFog,LiquidSky,LiquidRippleStart,
+  // The world frame's other parts: CWorld::Render (render is inside it), footprints + per-unit post-animate + name plates,
+  // weather, barriers, glares + player names.
+- WorldRender,UnitPost,Weather,Barriers,Glares,Count};
++ WorldRender,UnitPost,Weather,Barriers,Glares,
++ // Zeppelin F-223A: inside shadows (CShadowQuery::Update): the M2 caster gather (CMap entities into the bands' batch lists),
++ // the map object and terrain caster queries, each band's draw (shadowBand0..2; calls = bands drawn), inside them the map
++ // object groups' and the M2 batches' draws, the sun billboards, and the Vulkan copy of the maps (PCSS).
++ ShadowGather,ShadowQueryWmo,ShadowQueryTerrain,ShadowBand0,ShadowBand1,ShadowBand2,ShadowDrawWmo,ShadowDrawM2,ShadowBillboards,ShadowCapture,Count};
+ enum class Counter:uint32_t {WmoDefs,WmoGroups,RootWaits,GroupWaits,AsyncReads,HorizonAll,HorizonCandidates,HorizonFallbacks,HorizonMismatch,GrassChunks,GrassDraws,GrassFills,
+  // Grass batches by models: one model (the Cata instancing can take them) or several sharing a texture (it cannot).
+  GrassSingleModel,GrassMixedModels,GrassInsts,
+  // hdGrassPack: vertices given to acquired pairs, and batches that did not fit (stream buffers instead).
+  GrassPackVertices,GrassPackAcquires,GrassPackFull,GrassPackIndices,GrassPackIndexFull,GrassPackEvicts,GrassFillSkipped,
+  // sortCull work: chunks tested, chunks kept, horizon buffer updates, doodads tested.
+- CullChunksTested,CullChunksKept,CullClipUpdates,CullDoodadsTested,Count};
++ CullChunksTested,CullChunksKept,CullClipUpdates,CullDoodadsTested,
++ // Zeppelin F-223A: what each shadow band drew: map object groups and M2 batches (untextured + textured, before instancing).
++ ShadowWmoGroups0,ShadowWmoGroups1,ShadowWmoGroups2,ShadowM2Batches0,ShadowM2Batches1,ShadowM2Batches2,Count};
+ void Initialize(); void Shutdown(); bool Enabled();
+ // Zeppelin F-234: Lua event dispatch (FrameScript_SignalEvent), outermost only; the depth is reset every frame.
+ void LuaEventEnter(); void LuaEventLeave();
+diff --git a/WoW/Source/WorldClient/ShadowQuery.cpp b/WoW/Source/WorldClient/ShadowQuery.cpp
+index 2ef0402d..ebc058f9 100644
+--- a/WoW/Source/WorldClient/ShadowQuery.cpp
++++ b/WoW/Source/WorldClient/ShadowQuery.cpp
+@@ -1,3 +1,4 @@
++#include "WoW/Source/WorldClient/HD/HdCataRenderPerf.h"
+ #include "WoW/Source/WorldClient/ShadowQuery.h"
+ #ifdef WOWDECOMP_VULKAN
+ #include "Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanShadowHooks.h"
+@@ -143,7 +144,7 @@ void CShadowQuery::Update() {
+     if (HD::VulkanShadows::TakePcfReload()) {
+         CMap::InitializePCFShaders(); // HD: hdSunShadows switched PCF filtering, as the hwPCF callback does
+     }
+-    HD::VulkanShadows::CaptureNativeMaps();
++    { HD::CataRenderPerf::Scope hdPerf(HD::CataRenderPerf::Stage::ShadowCapture); HD::VulkanShadows::CaptureNativeMaps(); }
+ #endif
+ }
+ 
+@@ -384,7 +385,7 @@ int32_t CShadowQuery::QueryCallback(CShadowCacheQueryData& data, uint32_t frame)
+         flags |= data.m_queryFlags[i];
+     }
+ 
+-    CShadowQuery::GatherShadowCasters(data, 0, data.m_lastBand);
++    { HD::CataRenderPerf::Scope hdPerf(HD::CataRenderPerf::Stage::ShadowGather); CShadowQuery::GatherShadowCasters(data, 0, data.m_lastBand); } // Zeppelin F-223A
+ 
+     if (data.m_useFrustum) {
+         if (flags & 0xC) {
+@@ -406,15 +407,15 @@ int32_t CShadowQuery::QueryCallback(CShadowCacheQueryData& data, uint32_t frame)
+             center.y = center.y * 0.25f;
+             center.z = center.z * 0.25f;
+             CWorldScene::CreateOcclusionVolumes(&center, frustum.corners, 1);
+-            CShadowQuery::QueryMapObjDefs(data, 0, data.m_lastBand);
+-            CShadowQuery::QueryTerrain(data, 0, data.m_lastBand);
++            { HD::CataRenderPerf::Scope hdPerf(HD::CataRenderPerf::Stage::ShadowQueryWmo); CShadowQuery::QueryMapObjDefs(data, 0, data.m_lastBand); }
++            { HD::CataRenderPerf::Scope hdPerf(HD::CataRenderPerf::Stage::ShadowQueryTerrain); CShadowQuery::QueryTerrain(data, 0, data.m_lastBand); }
+         }
+     } else {
+         for (int32_t band = 0; band <= data.m_lastBand; band++) {
+             if (flags & 0xC) {
+                 CWorldOcclusion::ClearVolumes();
+-                CShadowQuery::QueryMapObjDefsBand(data, band);
+-                CShadowQuery::QueryTerrainBand(data, band);
++                { HD::CataRenderPerf::Scope hdPerf(HD::CataRenderPerf::Stage::ShadowQueryWmo); CShadowQuery::QueryMapObjDefsBand(data, band); }
++                { HD::CataRenderPerf::Scope hdPerf(HD::CataRenderPerf::Stage::ShadowQueryTerrain); CShadowQuery::QueryTerrainBand(data, band); }
+             }
+         }
+     }
+@@ -626,6 +627,13 @@ namespace {
+ // OFFSET: 0x007BBC50
+ int32_t CShadowQuery::RenderCallback(CShadowCacheQueryData& data, int32_t band, CGxTex* target, CGxTex* colorTarget, C3Vector& direction, const C3Vector& sun) {
+     ShadowQueryBuffers& buffers = CShadowQuery::s_bandBuffers[band];
++    // Zeppelin F-223A: this band's draw time and what it drew (CataRenderPerf.log)
++    HD::CataRenderPerf::Scope hdBandPerf(band <= 0 ? HD::CataRenderPerf::Stage::ShadowBand0 : band == 1 ? HD::CataRenderPerf::Stage::ShadowBand1 : HD::CataRenderPerf::Stage::ShadowBand2);
++    {
++        const int32_t b = band < 0 ? 0 : band > 2 ? 2 : band;
++        HD::CataRenderPerf::Add(static_cast<HD::CataRenderPerf::Counter>(static_cast<uint32_t>(HD::CataRenderPerf::Counter::ShadowWmoGroups0) + b), buffers.m_groupCount);
++        HD::CataRenderPerf::Add(static_cast<HD::CataRenderPerf::Counter>(static_cast<uint32_t>(HD::CataRenderPerf::Counter::ShadowM2Batches0) + b), buffers.m_untextured.m_count + buffers.m_textured.m_count);
++    }
+ 
+     if (!buffers.m_groupCount && !buffers.m_untextured.m_count && !buffers.m_textured.m_count) {
+         CShadowQuery::Clear(target, colorTarget, data.m_texBounds[band]);
+@@ -714,6 +722,7 @@ int32_t CShadowQuery::RenderCallback(CShadowCacheQueryData& data, int32_t band,
+     g_theGxDevicePtr->ShaderConstantsSet(GxSh_Vertex, 14, &texMatrix.a0, 3);
+ 
+     if (buffers.m_groupCount) {
++        HD::CataRenderPerf::Scope hdPerf(HD::CataRenderPerf::Stage::ShadowDrawWmo); // Zeppelin F-223A
+         CMapObj::RenderMapObjGroupsShadowMap(buffers.m_groups, buffers.m_groupCount, buffers.m_groupData, translation, data.m_frustums[band]);
+     }
+ 
+@@ -731,9 +740,9 @@ int32_t CShadowQuery::RenderCallback(CShadowCacheQueryData& data, int32_t band,
+             s_maxTexturedBatches = buffers.m_textured.m_count;
+         }
+ 
+-        HdShadowBillboards(buffers, inverseView, HD::ShadowBillboardMode(), sun); // HD: tree cards face the sun, not the camera
+-        CM2Model::RenderModelBatchesShadowMap(buffers.m_untextured, buffers.m_textured);
+-        HdRestoreBillboards(); // HD: camera-facing bones back for the normal render
++        { HD::CataRenderPerf::Scope hdPerf(HD::CataRenderPerf::Stage::ShadowBillboards); HdShadowBillboards(buffers, inverseView, HD::ShadowBillboardMode(), sun); } // HD: tree cards face the sun, not the camera
++        { HD::CataRenderPerf::Scope hdPerf(HD::CataRenderPerf::Stage::ShadowDrawM2); CM2Model::RenderModelBatchesShadowMap(buffers.m_untextured, buffers.m_textured); } // Zeppelin F-223A
++        { HD::CataRenderPerf::Scope hdPerf(HD::CataRenderPerf::Stage::ShadowBillboards); HdRestoreBillboards(); } // HD: camera-facing bones back for the normal render
+     }
+ 
+     g_theGxDevicePtr->RsPop();
+-- 
+2.34.1
+

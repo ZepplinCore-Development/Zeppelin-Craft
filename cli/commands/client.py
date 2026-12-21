@@ -581,7 +581,7 @@ def _refresh_one():
 # -- commands -------------------------------------------------------------------------------------
 
 LAUNCHING = ('start', 'drive')
-HOSTLESS = ('account', 'chars', 'measure', 'host')   # this machine only: accounts, SQL, local PNGs, agent admin
+HOSTLESS = ('account', 'chars', 'measure', 'host', 'perflog')   # this machine only: accounts, SQL, local PNGs, agent admin
 
 
 @click.group()
@@ -1835,6 +1835,40 @@ def client_measure(pngs):
         r, g, b, sat, dmean, dmax = measure(p)
         click.echo(f'{Path(p).name}: RGB means {r:.1f} {g:.1f} {b:.1f}  mean sat {sat:.3f}  '
                    f'col-delta mean {dmean:.2f} max {dmax:.1f}')
+
+
+@client.command('perflog')
+@click.argument('logfile', type=click.Path(exists=True, dir_okay=False))
+@click.option('--marks', type=click.Path(exists=True, dir_okay=False), default=None,
+              help="marks.txt ('HH:MM:SS label' per line, 'end' closes): summarise each state separately")
+@click.option('--marks-offset', type=float, default=0.0, show_default=True,
+              help='hours added to the marks (marks in UTC, log on AWST = 8)')
+@click.option('--top', type=int, default=18, show_default=True, help='largest CPU scopes to list')
+def client_perflog(logfile, marks, marks_offset, top):
+    """Summarise a CataRenderPerf.log (hdCataRenderPerf 1): medians per frame, CPU scopes, the shadow breakdown.
+
+    Reads the player's log or a slot's: frame/CPU world/GPU/present_wait, the largest CPU scopes, the GPU stages,
+    and (client v6F and later) what the world sun shadows spend: M2 caster gather, map object and terrain caster
+    queries, each band's draw (how often it is redrawn, ms per draw, casters per draw) and the PCSS map copy.
+
+    \b
+    Traps:
+      - VSync: frame_ms snaps to refresh steps; judge a setting by cpu world / gpu, not frame or fps.
+      - --marks are matched to the log's own clock (the player's local time; F-219 Nasus = AWST, marks
+        written with `date -u` need --marks-offset 8). The first 6 s after each mark are skipped.
+
+    \b
+    Examples:
+      zep client perflog ~/uploads/CataRenderPerf.log
+      zep client perflog ~/wowtest/Logs/CataRenderPerf.log --marks run/marks.txt --marks-offset 8
+    """
+    from lib import perflog
+    wins = perflog.parse(logfile)
+    if not wins:
+        raise click.ClickException(f'{logfile}: no complete windows')
+    groups = perflog.group(wins, perflog.load_marks(marks, marks_offset) if marks else None)
+    for label, ws in groups.items():
+        click.echo(perflog.render(label, perflog.summary(ws), top))
 
 
 @client.command('selftest')
