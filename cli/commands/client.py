@@ -581,7 +581,7 @@ def _refresh_one():
 # -- commands -------------------------------------------------------------------------------------
 
 LAUNCHING = ('start', 'drive')
-HOSTLESS = ('account', 'chars', 'measure', 'host', 'perflog')   # this machine only: accounts, SQL, local PNGs, agent admin
+HOSTLESS = ('account', 'chars', 'measure', 'host', 'perflog', 'cpuprofile')   # this machine only: accounts, SQL, local PNGs, agent admin
 
 
 @click.group()
@@ -1869,6 +1869,29 @@ def client_perflog(logfile, marks, marks_offset, top):
     groups = perflog.group(wins, perflog.load_marks(marks, marks_offset) if marks else None)
     for label, ws in groups.items():
         click.echo(perflog.render(label, perflog.summary(ws), top))
+
+
+@client.command('cpuprofile')
+@click.argument('logfile', type=click.Path(exists=True, dir_okay=False))
+@click.argument('mapfile', type=click.Path(exists=True, dir_okay=False))
+@click.option('--top', type=int, default=40, show_default=True)
+@click.option('--skip', default=None, help='drop samples with this name in the chain (e.g. FlushRings = waiting)')
+@click.option('--under', default=None, help='break down the samples under this function: direct children and self')
+def client_cpuprofile(logfile, mapfile, top, skip, under):
+    """Symbolise a CpuProfile.log (hdCpuProfile 1, then 0) against the build's linker map: self and inclusive %.
+
+    \b
+    The map must come from the SAME build as the exe that ran: wowdecomp-build/WowClient64.map is overwritten by
+    every `zep build exe source build`, so copy it next to the exe you test. Samples outside the exe (driver, Wine)
+    are attributed to their nearest in-exe caller.
+
+    \b
+    Examples:
+      zep client cpuprofile ~/wowtest/Logs/CpuProfile.log run/WowClient64.map --skip FlushRings
+      zep client cpuprofile CpuProfile.log glue1.map --under CM2Model::RenderModelBatchList
+    """
+    from lib import cpuprofile
+    click.echo(cpuprofile.render(cpuprofile.analyse(logfile, mapfile, skip, under), top, under))
 
 
 @client.command('selftest')
