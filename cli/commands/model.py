@@ -60,6 +60,82 @@ def model_shift(path, dx, dy, dz, scale, race, gender, no_backup):
         raise click.ClickException(f"Path is neither a file nor directory: {target}")
 
 
+@model.command('helm-fit')
+@click.argument('helms', nargs=-1, required=True)
+@click.option('--zpak', 'zpak_name', default='zep-legacy', show_default=True,
+              help='Zpak whose source-assets hold the target-race copies and model_transforms.json')
+@click.option('--donor', default='TR', show_default=True, help='Race the HD model was made for')
+@click.option('--target', default='DR', show_default=True, help='Race the copy is fitted to')
+@click.option('--rebase', is_flag=True,
+              help='First replace the zpak copy (M2 + 00.SKIN, source and parsed) with the shipped donor model')
+@click.option('--min-scale', default=0.95, show_default=True, type=float)
+@click.option('--max-scale', default=1.10, show_default=True, type=float)
+@click.option('--write', is_flag=True, help='Write the recipes into model_transforms.json (else dry run)')
+def model_helm_fit(helms, zpak_name, donor, target, rebase, min_scale, max_scale, write):
+    """ACI-136: fit HD helms copied from one race onto another race's head.
+
+    For each HELM stem (e.g. HELM_PLATE_D_04) and gender, the shift and scale come from
+    the STOCK client: how far its stock target-race model (…_DRM.M2) sits from its stock
+    donor-race model (…_TRM.M2). That move is replayed on the HD copy through a
+    model_transforms.json recipe (dx/dz/scale + base_sha256/result_sha256), so the
+    committed recipe ships, never a hand-edited binary.
+
+    \b
+    Traps:
+      - The zpak copy must BE the HD donor model: --rebase copies the shipped donor
+        (M2 + 00.SKIN) over it first. The skin must travel with the M2.
+      - Scale is the median per-axis ratio, clamped: stock Draenei helms are re-authored
+        and single axes swing 0.5-2.2x.
+      - Ship with a PATCH-Z build (model-transforms preprocessor), and read the result
+        back from the built MPQ.
+
+    \b
+    Example:
+      zep model helm-fit HELM_PLATE_D_04 HELM_ROBE_RAIDMAGE_B_01 --rebase --write
+    """
+    import json as _json
+    import shutil
+    from lib.helm_race_fit import HEAD, StockReader, fit, result_hash, sha256
+
+    root = Path(__file__).resolve().parents[2] / 'zpaks' / zpak_name
+    src_dir = root / 'mpq' / 'source-assets' / 'ITEM' / 'OBJECTCOMPONENTS' / 'HEAD'
+    parsed_dir = root / 'mpq' / 'parsed-assets' / 'ITEM' / 'OBJECTCOMPONENTS' / 'HEAD'
+    tf = root / 'model_transforms.json'
+    recipes = _json.loads(tf.read_text()) if tf.exists() else {}
+    stock = StockReader()
+
+    for helm in helms:
+        helm = helm.upper()
+        for g in 'MF':
+            name = f'{helm}_{target}{g}'
+            m2 = src_dir / f'{name}.M2'
+            if rebase:
+                for ext in ('.M2', '00.SKIN'):
+                    data = stock.read(f'{HEAD}{helm}_{donor}{g}{ext}', stock=False)
+                    if data is None:
+                        raise click.ClickException(f'shipped {helm}_{donor}{g}{ext} not found')
+                    for d in (src_dir, parsed_dir):
+                        p = d / f'{name}{ext}'
+                        if write and (not p.exists() or p.read_bytes() != data):
+                            d.mkdir(parents=True, exist_ok=True)
+                            p.write_bytes(data)
+                            click.echo(f'  rebased {p.relative_to(root)}')
+            if not m2.exists():
+                raise click.ClickException(f'missing {m2}')
+            rec = fit(stock, helm, g, m2.read_bytes(), donor, target, min_scale, max_scale)
+            click.echo(f'{name:36s} dx={rec["dx"]:+.4f} dz={rec["dz"]:+.4f} scale={rec["scale"]:.4f}  '
+                       f'stock delta={rec["stock_delta"]} ratios={rec["ratios"]}')
+            if write:
+                recipes[f'ITEM/OBJECTCOMPONENTS/HEAD/{name}.M2'] = {
+                    'note': f'ACI-136 fit from stock {helm}_{donor}{g} -> {target}{g} (zep model helm-fit)',
+                    'dx': rec['dx'], 'dy': 0.0, 'dz': rec['dz'], 'scale': rec['scale'],
+                    'base_sha256': sha256(m2), 'result_sha256': result_hash(m2, rec),
+                }
+    if write:
+        tf.write_text(_json.dumps(dict(sorted(recipes.items())), indent=2) + '\n')
+        click.echo(f'wrote {tf.relative_to(root.parents[1])}')
+
+
 def _match_race_gender(filename: str, race: str | None, gender: str | None) -> bool:
     """Check if an M2 filename matches the race/gender filter.
 

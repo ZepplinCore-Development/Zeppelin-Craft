@@ -1,16 +1,218 @@
 {
-  "ITEM/OBJECTCOMPONENTS/HEAD/HELM_PLATE_D_04_DRM.M2": {
-    "note": "I-136 Draenei helm fix — source: Troll Male",
-    "dx": 0.03,
+  "ITEM/OBJECTCOMPONENTS/HEAD/HELM_LEATHER_RAIDDRUID_B_01_DRF.M2": {
+    "note": "ACI-136 fit from stock HELM_LEATHER_RAIDDRUID_B_01_TRF -> DRF (zep model helm-fit)",
+    "dx": 0.0149,
     "dy": 0.0,
-    "dz": -0.13,
-    "scale": 0.855
+    "dz": -0.1413,
+    "scale": 1.0057,
+    "base_sha256": "8d27a7b4965df1d6e1fd800428423a1514647be7479930cf0d8b2372c100b02c",
+    "result_sha256": "f2a5cf5103c39937bb1c4409ccdc2486fe56c610fd34f9847deef65f30d22123"
+  },
+  "ITEM/OBJECTCOMPONENTS/HEAD/HELM_LEATHER_RAIDDRUID_B_01_DRM.M2": {
+    "note": "ACI-136 fit from stock HELM_LEATHER_RAIDDRUID_B_01_TRM -> DRM (zep model helm-fit)",
+    "dx": 0.0514,
+    "dy": 0.0,
+    "dz": -0.116,
+    "scale": 1.1,
+    "base_sha256": "71e05718ec0df0c9662ec9f969f95529816ffda99825073e5b2dcd00e8bfdb51",
+    "result_sha256": "d19249ffb2c88026a212082c5ba526031514a98809f89fa925aa506ccd404d1f"
+  },
+  "ITEM/OBJECTCOMPONENTS/HEAD/HELM_LEATHER_RAIDROGUE_B_01_DRF.M2": {
+    "note": "ACI-136 fit from stock HELM_LEATHER_RAIDROGUE_B_01_TRF -> DRF (zep model helm-fit)",
+    "dx": 0.0134,
+    "dy": 0.0,
+    "dz": -0.1261,
+    "scale": 1.1,
+    "base_sha256": "171708ed5569bcf195649f53e3fb0dc54d239c3ae17ede56bf01d1f3cf0488ac",
+    "result_sha256": "ad1a3d254cfbcdd2ca5df6c66e5b39b74098e6cdc33dd01e7f9215fb5d76d25e"
+  },
+  "ITEM/OBJECTCOMPONENTS/HEAD/HELM_LEATHER_RAIDROGUE_B_01_DRM.M2": {
+    "note": "ACI-136 fit from stock HELM_LEATHER_RAIDROGUE_B_01_TRM -> DRM (zep model helm-fit)",
+    "dx": 0.0605,
+    "dy": 0.0,
+    "dz": -0.0748,
+    "scale": 1.1,
+    "base_sha256": "60488b982485a57b56114cbcf2c5b6203a4c72b0e6e4b9e07b263ee7fe5da271",
+    "result_sha256": "5d96f3156d835d149329b21fae4185256d7fe756a0b4177f200ce1998d820c79"
+  },
+  "ITEM/OBJECTCOMPONENTS/HEAD/HELM_MAIL_RAIDHUNTER_B_01_DRF.M2": {
+    "note": "ACI-136 fit from stock HELM_MAIL_RAIDHUNTER_B_01_TRF -> DRF (zep model helm-fit)",
+    "dx": 0.0231,
+    "dy": 0.0,
+    "dz": -0.133,
+    "scale": 0.9534,
+    "base_sha256": "87c6e1117c9e0a5a80f164e182cd7774ba51355ae6d8ed8107b029744ab09d04",
+    "result_sha256": "31f937d5c534368ab7d678568aea77f0f494ebf5d9936c7f0f46b21bbeda7c74"
+  },
+  "ITEM/OBJECTCOMPONENTS/HEAD/HELM_MAIL_RAIDHUNTER_B_01_DRM.M2": {
+    "note": "ACI-136 fit from stock HELM_MAIL_RAIDHUNTER_B_01_TRM -> DRM (zep model helm-fit)",
+    "dx": 0.0199,
+    "dy": 0.0,
+    "dz": -0.1449,
+    "scale": 1.0385,
+    "base_sha256": "65d5aeca1f9ec1399ec8041f96bee39c5030ca66ed159c6b621de3aba5cf644c",
+    "result_sha256": "e6fcff505ad3b6d9f4b7b7e3797bef112b46a214b4bd48f6934a40c000740626"
+  },
+  "ITEM/OBJECTCOMPONENTS/HEAD/HELM_MAIL_RAIDSHAMAN_B_01_DRF.M2": {
+    "note": "ACI-136 fit from stock HELM_MAIL_RAIDSHAMAN_B_01_TRF -> DRF (zep model helm-fit)",
+    "dx": 0.0337,
+    "dy": 0.0,
+    "dz": -0.1311,
+    "scale": 0.9913,
+    "base_sha256": "9ce1d6eecaa44ba47fab3635b683f8453ea17323e02412d79b47f19e8409b8f6",
+    "result_sha256": "77fe89ab58e0bf8afbdd7660df452b8a4cc18e86b8a6a783ca4709fa018eaa45"
+  },
+  "ITEM/OBJECTCOMPONENTS/HEAD/HELM_MAIL_RAIDSHAMAN_B_01_DRM.M2": {
+    "note": "ACI-136 fit from stock HELM_MAIL_RAIDSHAMAN_B_01_TRM -> DRM (zep model helm-fit)",
+    "dx": 0.0553,
+    "dy": 0.0,
+    "dz": -0.0803,
+    "scale": 0.95,
+    "base_sha256": "7a0d5363857bfad5efb332fabf730277b5b3209e0b3c6b285934b83008297967",
+    "result_sha256": "7c73059fb09967f40f2f42743b90bd0118599c3e073ddb1852d9650c67a33d20"
   },
   "ITEM/OBJECTCOMPONENTS/HEAD/HELM_PLATE_D_04_DRF.M2": {
-    "note": "I-136 Draenei helm fix — source: Troll Female",
-    "dx": 0.03,
+    "note": "ACI-136 fit from stock HELM_PLATE_D_04_TRF -> DRF (zep model helm-fit)",
+    "dx": 0.0374,
     "dy": 0.0,
-    "dz": -0.13,
-    "scale": 0.855
+    "dz": -0.1407,
+    "scale": 1.0043,
+    "base_sha256": "2fffa15ad14de68025ee159f82b35702aad9a77130c3786d2dc3cbdd678f56cc",
+    "result_sha256": "22ea0d45fd4bc3b0c45bae0fc5905a7408391aac5188f9a37bb28bbecbb28839"
+  },
+  "ITEM/OBJECTCOMPONENTS/HEAD/HELM_PLATE_D_04_DRM.M2": {
+    "note": "ACI-136 fit from stock HELM_PLATE_D_04_TRM -> DRM (zep model helm-fit)",
+    "dx": 0.047,
+    "dy": 0.0,
+    "dz": -0.1052,
+    "scale": 1.0281,
+    "base_sha256": "6f7df64afaa27f4f13bcffd5d286c309a198cddefef2492c0d0c05f9f90a89c8",
+    "result_sha256": "a842dc300fce3df4ce00998f207856410edf4634eead7c854f4ab5d7b6e38045"
+  },
+  "ITEM/OBJECTCOMPONENTS/HEAD/HELM_PLATE_PVPHORDE_A_01_DRF.M2": {
+    "note": "ACI-136 fit from stock HELM_PLATE_PVPHORDE_A_01_TRF -> DRF (zep model helm-fit)",
+    "dx": 0.0716,
+    "dy": 0.0,
+    "dz": -0.1458,
+    "scale": 1.1,
+    "base_sha256": "30b27349339e27ddb9f40e884b0a7775785ffebddab0a593ca221affd5b80470",
+    "result_sha256": "4ab33325350117900206ca48e4a9c064ae774a8ad9100418ede540ce1ff3239b"
+  },
+  "ITEM/OBJECTCOMPONENTS/HEAD/HELM_PLATE_PVPHORDE_A_01_DRM.M2": {
+    "note": "ACI-136 fit from stock HELM_PLATE_PVPHORDE_A_01_TRM -> DRM (zep model helm-fit)",
+    "dx": 0.0236,
+    "dy": 0.0,
+    "dz": -0.0746,
+    "scale": 1.0425,
+    "base_sha256": "352ce237491e3375532e7518dfbd52925c883b625577d3026a8713433b5921d8",
+    "result_sha256": "f7b887dd511052b124dfd9def587a743ef2a276ce1f845ba086dfb73804ffb68"
+  },
+  "ITEM/OBJECTCOMPONENTS/HEAD/HELM_PLATE_RAIDPALADIN_B_01_DRF.M2": {
+    "note": "ACI-136 fit from stock HELM_PLATE_RAIDPALADIN_B_01_TRF -> DRF (zep model helm-fit)",
+    "dx": 0.0539,
+    "dy": 0.0,
+    "dz": -0.15,
+    "scale": 1.0489,
+    "base_sha256": "ccdcc21d8721b73acbfd1db7bad7645ceb543d68122806bf0ef04950d31e76cb",
+    "result_sha256": "8a2a6cd5ee27835615190a05fb5c568b49e235207723409c4a86d18b4917499a"
+  },
+  "ITEM/OBJECTCOMPONENTS/HEAD/HELM_PLATE_RAIDPALADIN_B_01_DRM.M2": {
+    "note": "ACI-136 fit from stock HELM_PLATE_RAIDPALADIN_B_01_TRM -> DRM (zep model helm-fit)",
+    "dx": -0.0239,
+    "dy": 0.0,
+    "dz": -0.0901,
+    "scale": 0.95,
+    "base_sha256": "13c2110c89dfa1c7cdc83de42bcee283ad6caaa9957d13472bf1f9469d2081cf",
+    "result_sha256": "1f674a695e14d2c581e1bad16c8a6fd7c207c5dc6e61b0d5d2bff2695d99e44f"
+  },
+  "ITEM/OBJECTCOMPONENTS/HEAD/HELM_PLATE_RAIDWARRIOR_B_01_DRF.M2": {
+    "note": "ACI-136 fit from stock HELM_PLATE_RAIDWARRIOR_B_01_TRF -> DRF (zep model helm-fit)",
+    "dx": 0.0546,
+    "dy": 0.0,
+    "dz": -0.1363,
+    "scale": 1.0347,
+    "base_sha256": "750dd9891073f2eff04706a97955c793c65e32fde82f2fdd917b4d0f8c42350b",
+    "result_sha256": "088f347b584e34b1de9b9aaf47d9f4c46d0b1522bbf34f3c48cbcc63f6c75ee8"
+  },
+  "ITEM/OBJECTCOMPONENTS/HEAD/HELM_PLATE_RAIDWARRIOR_B_01_DRM.M2": {
+    "note": "ACI-136 fit from stock HELM_PLATE_RAIDWARRIOR_B_01_TRM -> DRM (zep model helm-fit)",
+    "dx": -0.003,
+    "dy": 0.0,
+    "dz": -0.1081,
+    "scale": 1.1,
+    "base_sha256": "e68d8847ca9dd23740f299477e8600c08877314d1b77a7e8fc40878c34ce59e7",
+    "result_sha256": "c293975802c84e7fa467c1d083bfe3abb78bb4bd1ac788d8b2ed5a3a0cb1c3dc"
+  },
+  "ITEM/OBJECTCOMPONENTS/HEAD/HELM_PLATE_RAIDWARRIOR_C_01_DRF.M2": {
+    "note": "ACI-136 fit from stock HELM_PLATE_RAIDWARRIOR_C_01_TRF -> DRF (zep model helm-fit)",
+    "dx": 0.0475,
+    "dy": 0.0,
+    "dz": -0.1362,
+    "scale": 1.1,
+    "base_sha256": "3ca6d059978aa7dea3d219bf3e1309ace129b9fb41d4b30d2cd96598eeb9ebf9",
+    "result_sha256": "bdc0779a98aa1f611a5e871b8315e39655c4f5e5f5d5a25e975c9e8158a903e7"
+  },
+  "ITEM/OBJECTCOMPONENTS/HEAD/HELM_PLATE_RAIDWARRIOR_C_01_DRM.M2": {
+    "note": "ACI-136 fit from stock HELM_PLATE_RAIDWARRIOR_C_01_TRM -> DRM (zep model helm-fit)",
+    "dx": 0.0394,
+    "dy": 0.0,
+    "dz": -0.0975,
+    "scale": 1.0422,
+    "base_sha256": "a37738c57e86086c7b6d38f648e1ef7b1d7e7a77609ec58f84d04ca0cd538cf5",
+    "result_sha256": "cb96eae24c9c218beb1a3e0451ba21556e1d25cbfcb023edc20b6fff00882545"
+  },
+  "ITEM/OBJECTCOMPONENTS/HEAD/HELM_ROBE_RAIDMAGE_B_01_DRF.M2": {
+    "note": "ACI-136 fit from stock HELM_ROBE_RAIDMAGE_B_01_TRF -> DRF (zep model helm-fit)",
+    "dx": 0.0424,
+    "dy": 0.0,
+    "dz": -0.1348,
+    "scale": 1.0187,
+    "base_sha256": "a0a62d354d6151a5831536e78d34586ee8d94225a9c84ab9851cec0a97df99ec",
+    "result_sha256": "e8c54e02c671334598970c36d6cf57d404d5fb4cd987195fee66cfdc1b084dfc"
+  },
+  "ITEM/OBJECTCOMPONENTS/HEAD/HELM_ROBE_RAIDMAGE_B_01_DRM.M2": {
+    "note": "ACI-136 fit from stock HELM_ROBE_RAIDMAGE_B_01_TRM -> DRM (zep model helm-fit)",
+    "dx": 0.0517,
+    "dy": 0.0,
+    "dz": -0.0705,
+    "scale": 1.0744,
+    "base_sha256": "3ffd65228f56803c9a18c7f8004cb12527116ffca3565aebb21c5c42218c55fb",
+    "result_sha256": "3dcabc70a7c9db4b16ff3f2629c60bc0fd4ad0ad03d9eda74504a5f0f4ee1911"
+  },
+  "ITEM/OBJECTCOMPONENTS/HEAD/HELM_ROBE_RAIDPRIEST_B_01_DRF.M2": {
+    "note": "ACI-136 fit from stock HELM_ROBE_RAIDPRIEST_B_01_TRF -> DRF (zep model helm-fit)",
+    "dx": 0.0232,
+    "dy": 0.0,
+    "dz": -0.1557,
+    "scale": 1.1,
+    "base_sha256": "697e5e899c73ff998b4448f45288bb1457c62b504139eb994676161ae10bc673",
+    "result_sha256": "d0474c7ff1603cb0d92c402eaad7a21a8f25489c8f0fd18008d80481f95dcbd2"
+  },
+  "ITEM/OBJECTCOMPONENTS/HEAD/HELM_ROBE_RAIDPRIEST_B_01_DRM.M2": {
+    "note": "ACI-136 fit from stock HELM_ROBE_RAIDPRIEST_B_01_TRM -> DRM (zep model helm-fit)",
+    "dx": 0.0169,
+    "dy": 0.0,
+    "dz": -0.1104,
+    "scale": 1.1,
+    "base_sha256": "52ec9e7c6d818799d93dfee510cd4949d2ad447b1288f2663580bd507e86f452",
+    "result_sha256": "91ac2e7230acd0c3e6cc33af546bfed11610d4e0fdad82219a7cbe28fdb5f35a"
+  },
+  "ITEM/OBJECTCOMPONENTS/HEAD/HELM_ROBE_RAIDWARLOCK_B_01_DRF.M2": {
+    "note": "ACI-136 fit from stock HELM_ROBE_RAIDWARLOCK_B_01_TRF -> DRF (zep model helm-fit)",
+    "dx": 0.0117,
+    "dy": 0.0,
+    "dz": -0.0871,
+    "scale": 1.0319,
+    "base_sha256": "0fdaf6c0524bb79145a4be6dfc9ce5c38b0a5f757639a3639ba8343e39d3c7f3",
+    "result_sha256": "0beaa05b08cbaff21058d721de0b2ebb4c047dd50310a0222c4bb0ba23c4585f"
+  },
+  "ITEM/OBJECTCOMPONENTS/HEAD/HELM_ROBE_RAIDWARLOCK_B_01_DRM.M2": {
+    "note": "ACI-136 fit from stock HELM_ROBE_RAIDWARLOCK_B_01_TRM -> DRM (zep model helm-fit)",
+    "dx": 0.0112,
+    "dy": 0.0,
+    "dz": -0.043,
+    "scale": 1.0978,
+    "base_sha256": "35e18cceee287590be14a348aee39119f795e1cc551e86bd6bb498038bf07b76",
+    "result_sha256": "1102fdc4655475f47e558b4e486330222c408ed3debe61a802e208ce949bcb77"
   }
 }
