@@ -303,6 +303,7 @@ func (ui *MainUI) populateTable() {
 	}
 	if !isWowRunning() { // 3.3.0: the single PATCH-<L>.MPQ a split bundle replaces, and dropped pieces
 		removeOrphanPieces(ui.engine.PatchRegister)
+		removeUnregisteredMPQs(ui.engine.PatchRegister) // 3.4.1: retired letters and foreign archives (ACI-460)
 	}
 
 	pr := ui.engine.PatchRegister

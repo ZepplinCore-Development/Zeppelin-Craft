@@ -33,6 +33,7 @@ func runHeadless(engine *LauncherEngine) int {
 		removeWarcraftXL(getAppDirectory())
 	}
 	removeOrphanPieces(pr)
+	removeUnregisteredMPQs(pr)
 	discardStaleStaged(pr)
 
 	all := pr.GetAllFiles()
