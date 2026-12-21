@@ -136,7 +136,7 @@ def labels(alpha):
 # piece of the choice that shows that look's mesh in the group; the same mesh with other paint, and paint with no
 # mesh of its own (the look shows none in that group), become appended choices, so every legacy look is a slot tuple.
 # Excluded: night elf male (PIECES above, hand cut), undead male (jaw skins, not hair), undead female (jaw / cheek
-# plating skins), worgen male (one fur texture on every row: the head coat that carries the hair colour), troll male
+# plating skins), worgen male (no paint: its rows carry no texture since ACI-460), troll male
 # (its paint is Face Markings since round 2), orc male (legacy row: each row is one mesh with its own paint, no
 # separate selector), night elf female (face tattoos), goblin female (scalp hair).
 AUTO = [(1, 0), (3, 0), (7, 0), (11, 0)]
