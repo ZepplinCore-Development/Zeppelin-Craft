@@ -1,0 +1,13 @@
+-- ACI-534 quest 14416 "The Hungry Ettin": the wild Mountain Horses 36540 in Duskhaven
+-- (21 spawns, phase 4) stood like statues. Both donors (Neltharion, TDB 4.3.4) ship them
+-- static (MovementType 0, wander 0); wandering is our own choice (user report 2026-12-20).
+-- Keyed on the entry and map, never on the generator-assigned guids (they move on a regen).
+-- Safe for the quest:
+--   * a roped horse despawns on the Round Up Horse hit (SAI row 0 in
+--     zz_[I-499]_hungry_ettin_horses.sql), so wandering never moves a rope target away;
+--   * a ridden horse is charmed: the charm replaces the random movement, and it despawns
+--     2 s after the rider gets off (SAI row 1);
+--   * a respawn reads this spawn row again, so it wanders from its home.
+-- 6 yd keeps neighbours (some stand 8-10 yd apart) from walking through each other.
+-- The spawn row is read at boot: needs a worldserver restart.
+UPDATE creature SET MovementType = 1, wander_distance = 6 WHERE id = 36540 AND map = 0;
