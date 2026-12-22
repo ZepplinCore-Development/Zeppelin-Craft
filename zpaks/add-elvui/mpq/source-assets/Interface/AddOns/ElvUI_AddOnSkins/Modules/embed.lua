@@ -19,22 +19,26 @@ function EMB:GetChatWindowInfo()
 	return chatTabInfo
 end
 
+-- Zeppelin (ACI-197): only the chat window is hidden while the embed shows; its tab stays,
+-- so the embed and the chat window work as two tabs (clicking the chat tab hides the embed,
+-- see SetHooks). The original parent is recorded once, so a second hide cannot lose it.
 function EMB:ToggleChatFrame(hide)
 	local chatFrame = E.db.addOnSkins.embed.hideChat
-	if chatFrame == "NONE" then return end
+	if chatFrame == "NONE" or not _G[chatFrame] then return end
+	local frame = _G[chatFrame]
 
 	if hide then
-		_G[chatFrame].originalParent = _G[chatFrame]:GetParent()
-		_G[chatFrame]:SetParent(E.HiddenFrame)
-
-		_G[chatFrame.."Tab"].originalParent = _G[chatFrame.."Tab"]:GetParent()
-		_G[chatFrame.."Tab"]:SetParent(E.HiddenFrame)
-	else
-		if _G[chatFrame].originalParent then
-			_G[chatFrame]:SetParent(_G[chatFrame].originalParent)
-			_G[chatFrame.."Tab"]:SetParent(_G[chatFrame.."Tab"].originalParent)
+		if frame:GetParent() ~= E.HiddenFrame then
+			frame.originalParent = frame:GetParent()
 		end
+		frame:SetParent(E.HiddenFrame)
+	elseif frame.originalParent then
+		frame:SetParent(frame.originalParent)
 	end
+end
+
+function EMB:HasEmbeddedAddon()
+	return self:CheckEmbed("Omen") or self:CheckEmbed("Recount") or self:CheckEmbed("Skada") or self:CheckEmbed("Details")
 end
 
 function EMB:EmbedShow()
@@ -100,6 +104,27 @@ function EMB:SetHooks()
 		end
 	end)
 	hooksecurefunc(E:GetModule("Layout"), "ToggleChatPanels", function() EMB:EmbedUpdate() end)
+
+	-- Zeppelin (ACI-197): ElvUI's chat layout re-parents the right chat window to RightChatPanel
+	-- (PositionChat, UpdateChatTabs); hide it again while the embed is shown.
+	local function KeepChatHidden()
+		if EMB.embedCreated and EMB.mainFrame:IsShown() then EMB:ToggleChatFrame(true) end
+	end
+	hooksecurefunc(E:GetModule("Chat"), "PositionChat", KeepChatHidden)
+	hooksecurefunc(E:GetModule("Chat"), "UpdateChatTabs", KeepChatHidden)
+
+	-- Zeppelin (ACI-197): clicking the tab of the chat window the embed hides brings the chat back.
+	for i = 1, NUM_CHAT_WINDOWS do
+		local tab = _G["ChatFrame"..i.."Tab"]
+		if tab then
+			tab:HookScript("OnClick", function()
+				if E.db.addOnSkins.embed.hideChat == "ChatFrame"..i and EMB.mainFrame:IsShown() then
+					EMB.mainFrame:Hide()
+					EMB:UpdateSwitchButton()
+				end
+			end)
+		end
+	end
 
 	hooksecurefunc(LeftChatPanel, "fadeFunc", function()
 		LeftChatPanel:Hide()
@@ -267,6 +292,13 @@ function EMB:EmbedCreate()
 	self:SetHooks()
 	self:ToggleChatFrame(false)
 	self:EmbedUpdate()
+
+	-- Zeppelin (ACI-197): mainFrame starts shown, so OnShow never fires for the first state.
+	-- Apply it on the next frame, after E:AutoInstall has built the chat windows on a new character.
+	E:Delay(0.1, function()
+		if EMB.mainFrame:IsShown() then EMB:EmbedShow() end
+		EMB:UpdateSwitchButton()
+	end)
 end
 
 if AS:IsAddonLODorEnabled("Recount") then
@@ -570,6 +602,7 @@ end
 
 function EMB:Initialize()
 	if E.db.addOnSkins.embed.embedType == "DISABLE" then return end
+	if not self:HasEmbeddedAddon() then return end -- Zeppelin (ACI-197): no empty panel when the embed addon is off
 
 	self:EmbedCreate()
 end

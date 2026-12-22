@@ -36,13 +36,15 @@ P.addOnSkins = {
 	bigwigsFontSize = 10,
 	bigwigsFontOutline = "NONE",
 
+	-- Zeppelin (ACI-197): Details is embedded in the right chat panel by default, as a
+	-- "Details" tab beside the Loot / Trade tab (ChatFrame3, set up by E:AutoInstall).
 	embed = {
-		embedType = "DISABLE",
-		leftWindow = "Omen",
+		embedType = "SINGLE",
+		leftWindow = "Details",
 		rightWindow = "Recount",
 		rightChatPanel = true,
 		leftWindowWidth = 203,
-		belowTopTab = false,
-		hideChat = "NONE",
+		belowTopTab = true,
+		hideChat = "ChatFrame3",
 	}
 }
