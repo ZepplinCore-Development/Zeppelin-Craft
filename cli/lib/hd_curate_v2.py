@@ -938,6 +938,12 @@ def _repoint_model(did: int, cu: dict, layers: 'hd.Layers', srcs: dict, want: di
     return ''
 
 
+# The picker's own CreatureDisplayInfo id block for displays it creates (layers.html NEW_DISPLAY_FIRST/LAST,
+# ACI-407). Other tools take the live DBC's highest id + 1, so they never land below it; a character clone's
+# bake row (CreatureDisplayInfoExtra) takes the display's own id when free, so it stays put between applies.
+NEW_DISPLAY_IDS = range(800000, 900000)
+
+
 def _new_display(did: int, cu: dict, layers: 'hd.Layers', result: dict, srcs: dict, want: dict,
                  wanted_rows: dict, ix, log) -> str:
     """A new CreatureDisplayInfo row for a display the picker created: a copy of the row its model was
@@ -1012,7 +1018,8 @@ def _new_display(did: int, cu: dict, layers: 'hd.Layers', result: dict, srcs: di
     row['extended_display_info_id'] = 0
     if ext:
         # a character model draws its bake row: the clone gets its OWN copy (a later edit to the original's
-        # hair / outfit must not reach it), on the highest CreatureDisplayInfoExtra id + 1
+        # hair / outfit must not reach it), on the display's own id when free (picker block), else the
+        # highest CreatureDisplayInfoExtra id + 1
         x = None
         for name in [src, 'base', 'stock']:
             x = layers.state('creaturedisplayinfoextra', name).get((ext,)) if name else None
@@ -1027,7 +1034,7 @@ def _new_display(did: int, cu: dict, layers: 'hd.Layers', result: dict, srcs: di
         used |= {k[1][0] for k in wanted_rows if k[0] == 'creaturedisplayinfoextra'}
         for s_ in srcs.values():
             used |= set(getattr(s_, 'cdx', None) or {})
-        nx = max(used) + 1
+        nx = did if did in NEW_DISPLAY_IDS and did not in used else max(used) + 1
         x = dict(x)
         x['id'] = nx
         wanted_rows[('creaturedisplayinfoextra', (nx,))] = x

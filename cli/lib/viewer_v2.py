@@ -2739,6 +2739,9 @@ def _skin_slots(root) -> List[int]:
 def creator_models(dep: 'Deployer', entries: List[dict], v2: Path, log: Callable = print) -> List[dict]:
     """The Display editor's display CREATOR: a new display id on any creature model of the catalogue.
       creator.json  {max_display: the highest CreatureDisplayInfo id anywhere (live, stock, any pack),
+                     block_max: the highest of those in the picker's own block NEW_DISPLAY_IDS (ACI-407: a
+                     created display takes the block's next id, never the global highest + 1, which goes stale
+                     between deploys while other zpaks add rows),
                      models: [[path, label, pane, {groups}, [slots], tex_key, names]]}
     -> customise_extras rows (path, slots, srcs) so the folder textures / skin sets are written too."""
     ids = [d for d in dep.result['displays'] if isinstance(d, int)]
@@ -2767,7 +2770,9 @@ def creator_models(dep: 'Deployer', entries: List[dict], v2: Path, log: Callable
         if slots:
             extra.append({'path': path, 'slots': slots, 'srcs': pn.get('sources') or []})
     mx = max(ids) if ids else 0
-    (v2 / 'creator.json').write_text(json.dumps({'max_display': mx, 'models': out}, separators=(',', ':')))
+    from lib.hd_curate_v2 import NEW_DISPLAY_IDS
+    bmx = max((d for d in ids if d in NEW_DISPLAY_IDS), default=0)
+    (v2 / 'creator.json').write_text(json.dumps({'max_display': mx, 'block_max': bmx, 'models': out}, separators=(',', ':')))
     log(f'  display creator: {len(out):,} creature models, highest display id {mx:,}')
     return extra
 

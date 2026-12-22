@@ -1367,7 +1367,7 @@ function render() {
   const fk = isTex ? 'texture' : isCust ? 'custom' : 'asset';
   $('filters').innerHTML = filtersOf(tab).map(([k, l]) =>
     `<button data-f="${k}" class="${k === filter ? 'on' : ''}">${l}</button>`).join('') +
-    (isCust ? '<button data-newdisp title="Wire up a new display id (highest + 1) on any creature model, then dress it here">+ New display</button>' : '');
+    (isCust ? '<button data-newdisp title="Wire up a new display id (the next id of the picker block, 800000+) on any creature model, then dress it here">+ New display</button>' : '');
   const nb = $('filters').querySelector('[data-newdisp]'); if (nb) nb.onclick = (ev) => { ev.stopPropagation(); openCreator(); };
   $('help').textContent = tab === 'display' ? HELP.display : HELP[fk];
   $('title').title = $('help').textContent;
@@ -1782,8 +1782,18 @@ function openAsset(e) {
     $('barebody').onchange = (ev) => { bareBody = ev.target.checked; try { localStorage.setItem('mv.bare', bareBody ? '1' : '0'); } catch (x) {} openAsset(e); };
   }
   if (e.tab === 'creature' && !e.retailOnly && e.path) {
-    $('subtitle').insertAdjacentHTML('beforeend', ` <button id="newdisp-m" title="Create a new display id (the highest + 1) on ${esc(e.path)} and dress it in the Display editor; point a creature at it with its id">+ New display on this model</button>`);
+    $('subtitle').insertAdjacentHTML('beforeend', ` <button id="newdisp-m" title="Create a new display id (the next id of the picker block, 800000+) on ${esc(e.path)} and dress it in the Display editor; point a creature at it with its id">+ New display on this model</button>`);
     $('newdisp-m').onclick = () => newModelDisplay(e.path);
+  }
+  // a character model: a new display starts as a copy of one of its displays (the creator's step 2, ACI-407)
+  if (e.tab === 'character' && !e.retailOnly && e.path && customList.some(c => !c.isNew && c.char && c.path === e.path)) {
+    $('subtitle').insertAdjacentHTML('beforeend', ` <button id="newdisp-m" title="Create a new display id (the next id of the picker block, 800000+) on ${esc(e.path)} as a copy of one of its displays (race, skin, face and bake copied; hair, facial hair and outfit can be changed)">+ New display</button>`);
+    $('newdisp-m').onclick = () => openCreator({ charPath: e.path });
+  }
+  // a display page: a new display that starts as a copy of this one (ACI-407)
+  if (e.tab === 'display' && e.display && !isNewDisplay(e.display)) {
+    $('subtitle').insertAdjacentHTML('beforeend', ` <button id="newdisp-d" title="Create a new display id (the next id of the picker block, 800000+) as a copy of display ${e.display} (its row${customList.some(c => c.display === e.display && c.char) ? ' and bake' : ''}); display ${e.display} stays as it is">+ New display</button>`);
+    $('newdisp-d').onclick = () => newCopyDisplay(e.display);
   }
   const groups = e.tab === 'display' ? e.panes.map(p => ({ key: p.option, sources: p.sources, file: p, reps: {} })) : swapCards(e);
   const implied = e.tab === 'display' ? viaModel(e) : null;
@@ -1917,7 +1927,7 @@ function openAsset(e) {
       <div class="info"><div class="h"><b>Retail</b><span class="chip" title="Retail model, loaded live (FileDataID ${e.retailOnly})">live from wago.tools</span><span class="chip" title="Not in the 3.3.5 client: a new display ships it (converted at curate time)">not in the 3.3.5 client</span></div>
       <div class="stats" data-live>loading…</div>
       <div class="stats">model: ${esc(e.path)}</div>
-      <button class="usecust" id="newdisp-r" title="Create a new display id (the highest + 1) on this retail model and dress it (skins, scale, geosets) in the Display editor; point a creature at it with its id">New display</button></div></div>`);
+      <button class="usecust" id="newdisp-r" title="Create a new display id (the next id of the picker block, 800000+) on this retail model and dress it (skins, scale, geosets) in the Display editor; point a creature at it with its id">New display</button></div></div>`);
     $('newdisp-r').onclick = () => newRetailDisplay(e.path, e.retailOnly, 0);
     render();
     return;
@@ -2470,9 +2480,13 @@ function loadCreator() {
   return creatorLoading;
 }
 const isNewDisplay = (did) => !!(choices.custom[String(did)] || {}).new;
-// highest id in the live DBC (deploy) or among displays created here + 1
-const nextDisplayId = () => Math.max(creator ? creator.max_display : 0,
-  ...Object.keys(choices.custom || {}).filter(k => /^\d+$/.test(k) && choices.custom[k].new).map(Number)) + 1;
+// Displays created here take ids from their own block (800000-899999, ACI-407): other tools add display rows
+// at the live DBC's highest id + 1, and creator.json's max_display is only as fresh as the last deploy, so
+// "highest + 1" here handed out an id another zpak had taken since (900651, ACI-601). Next = the highest id
+// in the block (deploy's block_max, displays created here) + 1; curate refuses an id any source uses.
+const NEW_DISPLAY_FIRST = 800000, NEW_DISPLAY_LAST = 899999;
+const nextDisplayId = () => Math.max(NEW_DISPLAY_FIRST - 1, creator ? creator.block_max || 0 : 0,
+  ...Object.keys(choices.custom || {}).filter(k => /^\d+$/.test(k) && choices.custom[k].new && +k >= NEW_DISPLAY_FIRST && +k <= NEW_DISPLAY_LAST).map(Number)) + 1;
 // the Display editor entry of a created display (saved, or about to be)
 function newDisplayEntry(did, path, saved = null) {
   if (saved && saved.entry) {
@@ -2530,10 +2544,21 @@ async function newRetailDisplay(path, fd, si = 0) {
 // of one of that model's displays: the editor opens on it in "new display" mode and saves only as a new id
 // (Save as new display: its row and bake row are copied onto new ids at ship time).
 let pendingNew = null;   // { from: the display the new one copies } while the editor shows it
-function openCreator() {
+// "+ New display" on a display page: the editor in "new display" mode on a copy of that display
+async function newCopyDisplay(did) {
+  await loadCreator();
+  pendingNew = { from: +did };
+  openCustom_(+did);
+}
+// opts.charPath: open straight on step 2 for that character model (its model page's "+ New display")
+function openCreator(opts = {}) {
   Promise.all([loadCreator(), allModelsPool()]).then(([d, pool]) => {
     const rrows = pool.filter(m => m.kind === 'retail');   // retail creature models: a new display ships them converted
     let q = '', charPath = null;
+    const step2 = () => {
+      ov.querySelector('[data-ch]').textContent = `New display ${nextDisplayId()} on ${charPath.split('/').pop()}: start from which display?`;
+      const inp = ov.querySelector('[data-cq]'); inp.value = ''; inp.placeholder = 'search its displays (id or creature name)'; inp.focus();
+    };
     const charDisp = new Map();                      // character model -> its displays (the editor's list)
     customList.forEach(c => { if (!c.isNew && c.char && String(c.path || '').startsWith('character/')) {
       if (!charDisp.has(c.path)) charDisp.set(c.path, []); charDisp.get(c.path).push(c); } });
@@ -2575,9 +2600,7 @@ function openCreator() {
       if (cr) { close(); newRetailDisplay(cr.dataset.cr, +cr.dataset.fd, 0); return; }
       if (cc) {
         charPath = cc.dataset.cc; q = '';
-        ov.querySelector('[data-ch]').textContent = `New display ${nextDisplayId()} on ${charPath.split('/').pop()}: start from which display?`;
-        const inp = ov.querySelector('[data-cq]'); inp.value = ''; inp.placeholder = 'search its displays (id or creature name)'; inp.focus();
-        draw(); return;
+        step2(); draw(); return;
       }
       if (ct) { close(); pendingNew = { from: +ct.dataset.ct }; openCustom_(+ct.dataset.ct); return; }
       const b = ev.target.closest('[data-cp]'); if (!b) return;
@@ -2587,6 +2610,7 @@ function openCreator() {
       openLayer('custom', false, false);
       openItem(c); render();
     });
+    if (opts.charPath && charDisp.has(opts.charPath)) { charPath = opts.charPath; draw(); step2(); return; }
     draw();
     ov.querySelector('[data-cq]').focus();
   });
@@ -2940,18 +2964,18 @@ function openCustom(c) {
     : c.isNew ? [{ kind: 'pane', pane: base, label: `${c.path.split('/').pop()} · ${c.via || 'stock'}` }] : relevantModels(c.display, c);
   if (c.isNew && c.retail) {
     ctl += `<label>Name<input id="cs-label" placeholder="what this display is for" value="${esc(saved.label || '')}"></label>
-      <div class="note">New display ${c.display} (the highest display id + 1) on retail ${esc(c.path)}: a blank row on retail's own CreatureModelData (size, collision, bounds; no creature sounds). It ships with the curated build; point a creature at it with its id.</div>
+      <div class="note">New display ${c.display} (the next id of the picker block, 800000+) on retail ${esc(c.path)}: a blank row on retail's own CreatureModelData (size, collision, bounds; no creature sounds). It ships with the curated build; point a creature at it with its id.</div>
       <label>Scale<input id="cs-rscale" type="number" min="0.05" max="10" step="0.05" value="${+((saved.base || {}).scale || 1)}" title="CreatureDisplayInfo.creature_model_scale: retail models are often far bigger than their classic counterparts"></label>`;
   } else if (c.isNew) {
     // a created display: its skins start on the model's most used set (an empty slot = a white model)
     if (!c.skins && custSets) c.skins = ((((custSets || {})[c.tex_key] || [])[0] || [])[0] || ['', '', '']).slice();
     ctl += `<label>Name<input id="cs-label" placeholder="what this display is for" value="${esc(saved.label || '')}"></label>
-      <div class="note">New display ${c.display} (the highest display id + 1) on ${esc(c.path)}, ${c.clone_of ? 'a clone of' : 'copied from'} display ${base.src_display || '?'}'s row${c.from_names.length ? ` (${esc(c.from_names.join(', '))})` : ''}. It ships with the curated build; point a creature at it with its id.</div>`;
+      <div class="note">New display ${c.display} (the next id of the picker block, 800000+) on ${esc(c.path)}, ${c.clone_of ? 'a clone of' : 'copied from'} display ${base.src_display || '?'}'s row${c.from_names.length ? ` (${esc(c.from_names.join(', '))})` : ''}. It ships with the curated build; point a creature at it with its id.</div>`;
   }
   const startNew = !c.isNew && !c.retail && pendingNew && pendingNew.from === c.display;
   if (startNew) {
     ctl += `<label>Name<input id="cs-label" placeholder="what this display is for" value=""></label>
-      <div class="note">New display ${nextDisplayId()} (the highest display id + 1): a copy of display ${c.display}'s row and bake${c.names.length ? ` (${esc(c.names.slice(0, 3).join(', '))})` : ''}. Change hair, facial hair or outfit, then Create. Display ${c.display} itself stays as it is.</div>`;
+      <div class="note">New display ${nextDisplayId()} (the next id of the picker block, 800000+): a copy of display ${c.display}'s row and bake${c.names.length ? ` (${esc(c.names.slice(0, 3).join(', '))})` : ''}. Change hair, facial hair or outfit, then Create. Display ${c.display} itself stays as it is.</div>`;
   }
   const mi = c.retail ? models.findIndex(m => m.kind === 'retail' && m.ti === c.retail.ti)
     : Math.max(0, models.findIndex(m => m.kind === 'pane' && base && m.pane.option === base.option && m.pane.model === base.model));
@@ -3007,7 +3031,7 @@ function openCustom(c) {
     }
   }
   ctl += groupBox(c.display) + (startNew ? `<div class="row"><button id="cs-saveas">Create display ${nextDisplayId()}</button><button id="cs-cancelnew">Cancel</button></div>` :
-  `<div class="row"><button id="cs-save">${c.isNew ? 'Save' : 'Save edit'}</button>${c.retail ? '' : `<button id="cs-saveas" title="Keep display ${c.display} as it is and save this look on a new display id (the highest + 1): a clone with your changes">Save as new display</button>`}<button id="cs-clear">${c.isNew ? 'Delete' : 'Clear'}</button></div>`);
+  `<div class="row"><button id="cs-save">${c.isNew ? 'Save' : 'Save edit'}</button>${c.retail ? '' : `<button id="cs-saveas" title="Keep display ${c.display} as it is and save this look on a new display id (the next id of the picker block, 800000+): a clone with your changes">Save as new display</button>`}<button id="cs-clear">${c.isNew ? 'Delete' : 'Clear'}</button></div>`);
   $('panes').innerHTML = `
     <div class="pane cs-ref"><iframe id="cs-stockf" loading="lazy" title="Stock"></iframe><div class="info">
       <div class="h"><b>Stock display ${c.display}</b><span class="chip">the original · reference</span></div>
