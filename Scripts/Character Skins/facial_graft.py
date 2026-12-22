@@ -105,16 +105,20 @@ CFG = {
                        'NPC rows name none of them.'),
     # retail beards / moustaches are ours remodelled (0.06-1.1 cm) and retail's brow mesh 3401 is our always-on brow
     # (geoset 0, 0.3 cm): nothing new there. New: nose rings (retail 1601-1605) with their own texture
-    # (dwarfmale_earrings, shipped as DWARFMALE_EARRINGS.BLP).
+    # (dwarfmale_earrings FDID 3590264). The model names the byte-identical copy PATCH-Q already ships for the
+    # patch-hd-everything AllianceRider2 pick: zep-hd-curated has no source-assets (ships with --build) and a curate
+    # recipe's 'ship' only reaches the mesh's own pack, which has no copy (ACI-459: Character\Dwarf\Male\
+    # DwarfMale_Earrings.blp never shipped, so the male nose rings drew nothing).
     'dwarf': dict(folder='DWARF', fdid=878772, uv={}, template={'16': 102},
-                  m2_before=[{'op': 'm2.texture.add', 'type': 0, 'name': 'Character\\Dwarf\\Male\\DwarfMale_Earrings.blp',
+                  m2_before=[{'op': 'm2.texture.add', 'type': 0,
+                              'name': 'Creature\\AllianceRider2\\DwarfMale_Earrings_3590264.blp',
                               'expect_count': 8},
                              {'op': 'm2.texlookup.set', 'expect': [3, 2, 1, 0, 3, 6, 3, 4, 5, 7],
                               'values': [3, 2, 1, 0, 3, 6, 3, 4, 5, 7, 8]}],
                   batch={'16': {'texcombo': 10, 'material': 0}},
-                  ship={'CHARACTER/DWARF/MALE/DWARFMALE_EARRINGS.BLP': 3590264},
+                  ship={'CREATURE/ALLIANCERIDER2/DWARFMALE_EARRINGS_3590264.BLP': 3590264},
                   geosets=[[1601, 1602], [1602, 1603], [1603, 1604], [1604, 1605], [1605, 1606]],
-                  note='F-230: retail dwarfmale_hd nose rings grafted as 1602-1606 (their own texture, DwarfMale_Earrings.blp). '
+                  note='F-230: retail dwarfmale_hd nose rings grafted as 1602-1606 (their own texture: the byte-identical Creature\\AllianceRider2\\DwarfMale_Earrings_3590264.blp PATCH-Q ships for the patch-hd-everything pick; ACI-459). '
                        'Retail beards / moustaches / brows are ours. NPC rows name none of them.'),
 }
 
@@ -131,7 +135,7 @@ def chunk(b, t):
 
 def pack_file(rel_upper):
     """The community pack's own copy of a curated file (curate_manifest.json names the pack), found case-blind."""
-    src = json.loads(MANIFEST.read_text())['files'][rel_upper][0]
+    src = json.loads(MANIFEST.read_text())['files'][rel_upper][0].split('+')[0]   # '<pack>+fixed' = a recipe ran on it
     root = LIB / src / 'mpq' / 'source-assets'
     cur = root
     for part in rel_upper.split('/'):

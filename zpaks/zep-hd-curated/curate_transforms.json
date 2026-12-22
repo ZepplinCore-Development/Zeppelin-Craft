@@ -8463,13 +8463,13 @@
  },
  "character/dwarf/male/dwarfmale.m2": {
   "source": "patch-hd-creatures-mounts",
-  "note": "F-230: retail dwarfmale_hd nose rings grafted as 1602-1606 (their own texture, DwarfMale_Earrings.blp). Retail beards / moustaches / brows are ours. NPC rows name none of them.",
+  "note": "F-230: retail dwarfmale_hd nose rings grafted as 1602-1606 (their own texture: the byte-identical Creature\\AllianceRider2\\DwarfMale_Earrings_3590264.blp PATCH-Q ships for the patch-hd-everything pick; ACI-459). Retail beards / moustaches / brows are ours. NPC rows name none of them.",
   "base_sha256": "80f1acd1e38a4f86ebd91d53ee2b633316700fdfcf67c87488ff2b9aa4ffbda4",
   "ops": [
    {
     "op": "m2.texture.add",
     "type": 0,
-    "name": "Character\\Dwarf\\Male\\DwarfMale_Earrings.blp",
+    "name": "Creature\\AllianceRider2\\DwarfMale_Earrings_3590264.blp",
     "expect_count": 8
    },
    {
@@ -8544,7 +8544,7 @@
     "skel_sha256": "277526263993f2f8e2bcd3c2d48c78a8ded5f35d60802438c7ada1ac986b0f85"
    }
   ],
-  "result_sha256": "646e23b3fe0edd754ef1a608ab163ca8c1f1755bf71b051be3dffb83f56c2bed"
+  "result_sha256": "7c69c327157e0c24a70acba8d841a20c364839ed0f4770dd965aa75f7e373e0a"
  },
  "character/dwarf/male/dwarfmale00.skin": {
   "source": "patch-hd-creatures-mounts",
