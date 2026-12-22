@@ -1,4 +1,10 @@
 -- F-230B (was F-150): Custom Orc Skins - Face, Pelvis, and DK entries
+-- ACI-458: lives in zep-skin-expansion as [BASE,*] so it creates these rows BEFORE the F-151/F-230 generators
+-- that edit them (underwear.py, plainfaces, bodymarkings, orc_face_split). In zep-legacy (priority 480) it ran
+-- after them on a full `zep dbc db rebuild`: their UPDATEs hit missing rows, then this file put back the bare-skin
+-- NakedPelvisSkin00_10x underwear (Blackrock male skin 2 had no underwear). Sorts after the [AUTO,*] files, which
+-- only clear id ranges 30000+. Textures still ship from zep-legacy (PATCH-Z).
+--
 -- Restores missing CharSections entries for custom orc male skins
 -- Also fixes flags on worgoblin body entries to include playable bit
 -- Also expands standard DK skins (CI 15-17) from 3 face entries to 9
