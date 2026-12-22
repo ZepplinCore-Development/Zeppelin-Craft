@@ -199,7 +199,10 @@ ROW_ONLY = {(4, 0, 'Illidari'): {'Face Markings': r'blindfold'}}
 # Batch 1 (2026-11-01): Illidari male (face row = the gold and dark blindfolds) and Cenarion both sexes; Illidari
 # female's body row waits for its own proof.
 NO_NONE = {(4, 0, 'Illidari'): ('Face Markings', 'Body Markings'), (4, 0, 'Cenarion'): ('Face Markings', 'Body Markings'),
-           (4, 1, 'Cenarion'): ('Face Markings', 'Body Markings')}
+           (4, 1, 'Cenarion'): ('Face Markings', 'Body Markings'),
+           # ACI-457 (user 2026-11-02): Human Cultist male always wears a face marking (no character had a Cultist
+           # male colour when it went in, so the round-5 migration had no stored 0s to move)
+           (1, 0, 'Cultist'): ('Face Markings',)}
 # retired markings whose parts are Mag'har-only in the glue (were MAGHAR_WAR_PAINT 13 / 14, user review 2026-10-25)
 MAGHAR_ONLY = ('Ascension handprints', 'Ascension war paint')
 
