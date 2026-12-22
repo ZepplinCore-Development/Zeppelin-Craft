@@ -1,0 +1,74 @@
+From 2a9ec9ebf1df30610c9ea65ee126269d1e4a25f2 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Tue, 22 Dec 2026 23:05:53 +0800
+Subject: [PATCH] WIP: ACI-211 - creature native scale follows the chosen
+ display row
+
+Creature::GetNativeObjectScale() re-rolled a random creature_template_model
+row, so a multi-row creature got another row's DisplayScale at spawn,
+respawn, evade and every scale-aura recalc. Store the chosen row's
+DisplayScale in _nativeObjectScale (InitEntry / Create / Respawn) and
+return it. Creature part of upstream 189f75149 (#28173).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
+---
+ src/server/game/Entities/Creature/Creature.cpp | 8 +++++++-
+ src/server/game/Entities/Creature/Creature.h   | 1 +
+ 2 files changed, 8 insertions(+), 1 deletion(-)
+
+diff --git a/src/server/game/Entities/Creature/Creature.cpp b/src/server/game/Entities/Creature/Creature.cpp
+index 2182bd8d0..9dd46cd96 100644
+--- a/src/server/game/Entities/Creature/Creature.cpp
++++ b/src/server/game/Entities/Creature/Creature.cpp
+@@ -536,6 +536,7 @@ bool Creature::InitEntry(uint32 Entry, CreatureData const* data)
+         return false;
+     }
+ 
++    _nativeObjectScale = model.DisplayScale; // Zeppelin ACI-211
+     SetDisplayId(model.CreatureDisplayID, model.DisplayScale);
+     SetNativeDisplayId(model.CreatureDisplayID);
+ 
+@@ -1226,6 +1227,7 @@ bool Creature::Create(ObjectGuid::LowType guidlow, Map* map, uint32 phaseMask, u
+     CreatureModelInfo const* minfo = sObjectMgr->GetCreatureModelRandomGender(&display, cinfo);
+     if (minfo && !IsTotem())                               // Cancel load if no model defined or if totem
+     {
++        _nativeObjectScale = display.DisplayScale; // Zeppelin ACI-211
+         SetDisplayId(display.CreatureDisplayID, display.DisplayScale);
+         SetNativeDisplayId(display.CreatureDisplayID);
+     }
+@@ -2117,6 +2119,7 @@ void Creature::Respawn(bool force)
+                     CreatureModelInfo const* minfo = sObjectMgr->GetCreatureModelRandomGender(&display, GetCreatureTemplate());
+                     if (minfo)                                             // Cancel load if no model defined
+                     {
++                        _nativeObjectScale = display.DisplayScale; // Zeppelin ACI-211
+                         SetDisplayId(display.CreatureDisplayID, display.DisplayScale);
+                         SetNativeDisplayId(display.CreatureDisplayID);
+                     }
+@@ -3567,7 +3570,10 @@ void Creature::UpdateMovementFlags()
+ 
+ float Creature::GetNativeObjectScale() const
+ {
+-    return ObjectMgr::ChooseDisplayId(GetCreatureTemplate())->DisplayScale;
++    // Zeppelin ACI-211: the DisplayScale of the row whose display was chosen (InitEntry / Create / Respawn),
++    // not a fresh random model roll (stock re-rolled, so multi-row creatures got another row's scale).
++    // Same idea as upstream 189f75149 (#28173), Creature part only.
++    return _nativeObjectScale;
+ }
+ 
+ void Creature::SetObjectScale(float scale)
+diff --git a/src/server/game/Entities/Creature/Creature.h b/src/server/game/Entities/Creature/Creature.h
+index 9d2b650d2..7c48e38fc 100644
+--- a/src/server/game/Entities/Creature/Creature.h
++++ b/src/server/game/Entities/Creature/Creature.h
+@@ -505,6 +505,7 @@ protected:
+ 
+     SpellSchoolMask m_meleeDamageSchoolMask;
+     uint32 m_originalEntry;
++    float _nativeObjectScale = 1.0f; ///< Zeppelin ACI-211: DisplayScale of the creature_template_model row whose display was chosen
+     int32 _creatureImmunitiesId;
+     uint32 _gossipMenuId;
+ 
+-- 
+2.34.1
+
