@@ -300,6 +300,88 @@ function cgdFold(s) {
     else if (g < mesh.length && mesh[g] === 0) s.setUint16(oS0 + 48 * j, g * 100, true);
   }
 }
+// The sequence a pane starts on (I-445). The engine plays Stand (animation 0) at load; spell missiles whose Stand
+// is missing, lasts 0 ms (multishot_missile: its 0 ms Stand holds the flight's t = 0 key, transparency 0) or draws
+// nothing (decimate_missile: Stand scales the root bone to 0, emitters off) would show an empty
+// pane. Those start on the first other sequence that runs and draws, framed from its bounds. Read on the raw file,
+// before upgradeM2 gives 0 ms sequences 1 ms. -> { idx, id } (sequence index, animation id), or null = Stand
+let startSeq = null;    // root model only
+let rootM2 = null;      // the root model's upgraded buffer (fixLegacySkin reads startSeq for it)
+// Spell models only (spells/): 250 pack doodads and helms with no Stand already draw on the engine's own pick.
+function pickStartSeq(buf) {
+  if (q.has('stand') || buf.byteLength < 0x130) return null;     // debug: ?stand keeps the engine's Stand
+  if (!/^spells\//i.test(MODEL)) return null;
+  const dv = new DataView(buf), n32 = (o) => dv.getUint32(o, true), len = buf.byteLength;
+  if (n32(0) !== 0x3032444D || n32(4) >= 272) return null;
+  const nS = n32(0x1C), oS = n32(0x20);
+  if (!nS || oS + 64 * nS > len) return null;
+  const inline = (s) => (n32(oS + 64 * s + 12) & 0x20) !== 0;
+  // the keys of an M2Track in sequence s: null = the track does not animate in s (global or external), [] = no keys
+  const keys = (t, s, size, read) => {
+    if (t + 20 > len || dv.getInt16(t + 2, true) >= 0 || !inline(s)) return null;
+    const nV = n32(t + 12), oV = n32(t + 16);
+    if (s >= nV || oV + 8 * s + 8 > len) return null;
+    const c = n32(oV + 8 * s), o = n32(oV + 8 * s + 4);
+    if (c && o + size * c > len) return null;
+    return Array.from({ length: c }, (_, j) => read(o + size * j));
+  };
+  const allZero = (k) => k !== null && k.length > 0 && k.every(v => v === 0);
+  const nB = n32(0x2C), oB = n32(0x30);
+  const nV = n32(0x3C), oV = n32(0x40);
+  const nP = n32(0x128), oP = n32(0x12C);
+  const nR = n32(0x120), oR = n32(0x124);
+  if (oB + 88 * nB > len || oV + 48 * nV > len || oP + 476 * nP > len || oR + 176 * nR > len) return null;
+  const draws = (s) => {
+    // bones scaled to 0 all through s, with their children
+    const hid = new Array(nB).fill(false);
+    for (let b = 0; b < nB; b++) {
+      const o = oB + 88 * b, par = dv.getInt16(o + 8, true);
+      const sc = keys(o + 56, s, 12, (a) => Math.abs(dv.getFloat32(a, true)) + Math.abs(dv.getFloat32(a + 4, true)) + Math.abs(dv.getFloat32(a + 8, true)));
+      hid[b] = allZero(sc) || (par >= 0 && par < b && hid[par]);
+    }
+    const boneHidden = (b) => b < nB && hid[b];
+    // the mesh: a vertex on a shown bone (colour alphas are per batch and live in the .skin, not read here)
+    for (let v = 0; v < nV; v++) {
+      const o = oV + 48 * v;
+      for (let k = 0; k < 4; k++) if (dv.getUint8(o + 12 + k) && !boneHidden(dv.getUint8(o + 16 + k))) return true;
+    }
+    // particle emitters (v264 layout: lifespanVary after lifespan, emissionRateVary after emissionRate)
+    for (let p = 0; p < nP; p++) {
+      const o = oP + 476 * p;
+      if (boneHidden(dv.getUint16(o + 20, true))) continue;
+      const rate = keys(o + 176, s, 4, (a) => dv.getFloat32(a, true));
+      if (rate !== null && (rate.length === 0 || rate.every(v => v === 0))) continue;
+      if (allZero(keys(o + 456, s, 1, (a) => dv.getUint8(a)))) continue;
+      return true;
+    }
+    for (let r = 0; r < nR; r++) if (!boneHidden(n32(oR + 176 * r + 4))) return true;
+    return false;
+  };
+  const dur = (s) => n32(oS + 64 * s + 4);
+  let stand = -1;
+  for (let s = 0; s < nS; s++) if (dv.getUint16(oS + 64 * s, true) === 0) { stand = s; break; }
+  if (stand >= 0 && dur(stand) > 0 && draws(stand)) return null;
+  for (let s = 0; s < nS; s++) {
+    if (s === stand || dur(s) === 0 || !draws(s)) continue;
+    return { idx: s, id: dv.getUint16(oS + 64 * s, true) };
+  }
+  return null;
+}
+// frame the start sequence from its bounds (upgradeM2 has replaced bounds that miss the mesh) when they reach past
+// the deploy's mesh framing: decimate's flight scales its 1.8 yd mesh to a 14 yd fireball
+function frameStartSeq(buf) {
+  if (!startSeq || q.get('view')) return;
+  const dv = new DataView(buf), b = dv.getUint32(0x20, true) + 64 * startSeq.idx + 32;
+  if (b + 28 > buf.byteLength) return;
+  const lo = [0, 1, 2].map(k => dv.getFloat32(b + 4 * k, true)), hi = [0, 1, 2].map(k => dv.getFloat32(b + 12 + 4 * k, true));
+  if (![...lo, ...hi].every(v => Number.isFinite(v) && Math.abs(v) < 1e5) || hi.some((v, k) => v < lo[k])) return;
+  const r = Math.hypot(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]) / 2;
+  const dist = Math.max(2.1 * r * 1.15, 1.6);   // the deploy's 2.1 x radius and pane.html's 1.15 margin
+  if (dist <= CAM0.dist) return;
+  CAM0.target = [0, 1, 2].map(k => (lo[k] + hi[k]) / 2);
+  CAM0.dist = dist;
+  cam = JSON.parse(JSON.stringify(CAM0));
+}
 function fixLegacySkin(skinBuf, m2Buf) {
   const m = new DataView(m2Buf), s = new DataView(skinBuf);
   const arr = (dv, at) => [dv.getUint32(at, true), dv.getUint32(at + 4, true)];
@@ -341,6 +423,7 @@ function fixLegacySkin(skinBuf, m2Buf) {
   const [nSeq, oSeq] = arr(m, 0x1C), [nSeqLk, oSeqLk] = arr(m, 0x24);
   let seq = nSeqLk ? m.getInt16(oSeqLk, true) : 0;
   if (seq < 0 || seq >= nSeq) seq = 0;
+  if (startSeq && m2Buf === rootM2) seq = startSeq.idx;   // the pane starts on another sequence (I-445)
   const seqInline = nSeq > 0 && (m.getUint32(oSeq + 64 * seq + 12, true) & 0x20) !== 0;
   const [, oCol] = arr(m, 0x48), [nTr, oTr] = arr(m, 0x58), [, oTrLk] = arr(m, 0x90);
   const keyedZero = (t) => {                           // an M2Track<fixed16> whose keys in that sequence are all 0
@@ -924,10 +1007,14 @@ XMLHttpRequest.prototype.open = function (method, url, ...rest) {
       const raw = this.response;
       const isLegacy = raw.byteLength > 8 && new DataView(raw).getUint32(0, true) === 0x3032444D
         && new DataView(raw).getUint32(4, true) < 272;
+      const isRoot = lpath.endsWith('/' + MODEL.toLowerCase());
+      if (isRoot) startSeq = pickStartSeq(raw);
       let up = upgradeM2(raw);
-      if (lpath.endsWith('/' + MODEL.toLowerCase())) {
+      if (isRoot) {
+        frameStartSeq(up);
         if (revealHidden(up)) parent.postMessage({ type: 'pane-revealed', src: SRC }, '*');
         up = mergeItemsM2(up);
+        rootM2 = up;
         if (ITEMS.length) parent.postMessage({ type: 'pane-items', src: SRC, merged: itemsMerged, wanted: ITEMS.length }, '*');
       }
       if (isLegacy) legacyM2[path.slice(0, -3)] = up;
@@ -1319,6 +1406,7 @@ var Module = {
   animationArrayCallback(ids) {
     // Fires once the model is parsed; the engine re-frames on load, so set our camera after.
     parent.postMessage({ type: 'pane-anims', src: SRC, ids: Array.from(ids) }, '*');
+    if (startSeq) setAnim(startSeq.id);
     setTimeout(() => { applyMeshes(); placeStart(); }, 50);
   },
   meshIdArrayCallback(ids) {
