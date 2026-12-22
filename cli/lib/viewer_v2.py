@@ -352,7 +352,10 @@ class Deployer:
                         and any(r in str(f) for r in STAT_DEPS))
         if own_sig:
             base = base + (('files', own_sig),)
-        own = self.own_skins(did, opt, dbc_source, path)    # only the panes it changes get a new key
+        # a derived row's skins (remaster / modular option) are the pane's skins: the source's own row for
+        # the display must not replace them (I-392: modular dragonspawn drew black on stock-skinned displays)
+        row_skins = bool(row_over) and any(str(row_over.get(k) or '') for k in ms.CDI_TEX_FIELDS)
+        own = None if row_skins else self.own_skins(did, opt, dbc_source, path)   # only the panes it changes get a new key
         if row_over:
             own = (own or ()) + (('row', tuple(sorted((k, str(v)) for k, v in row_over.items()))),)
         if dbc_source is None and did is not None:
@@ -849,7 +852,8 @@ class Deployer:
             row = {**(row or {}), **row_over}          # a row we derive (community remaster option)
         mrow = cmd.get(int(row.get('model_id') or 0)) if row else None
         skins = [str(row.get(k) or '') for k in ms.CDI_TEX_FIELDS] if row else ['', '', '']
-        own_sk = self.own_skins(did, opt, dbc_source, path)
+        row_skins = bool(row_over) and any(str(row_over.get(k) or '') for k in ms.CDI_TEX_FIELDS)
+        own_sk = None if row_skins else self.own_skins(did, opt, dbc_source, path)
         if own_sk:
             skins = list(own_sk)
         if skins_given and not row:
