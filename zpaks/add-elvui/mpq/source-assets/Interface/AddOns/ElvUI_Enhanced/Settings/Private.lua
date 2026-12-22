@@ -47,5 +47,5 @@ V.enhanced = {
 		arena = true,
 		battleground = false
 	},
-	minimapButtonGrabber = false
+	minimapButtonGrabber = true
 }
