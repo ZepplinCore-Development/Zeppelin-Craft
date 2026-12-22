@@ -227,6 +227,32 @@
    "display": 1933,
    "respawn": 18000,
    "shape": "roaming",
+   "abilities": [
+    {
+     "spell": 43356,
+     "note": "Pounce",
+     "first": [
+      4000,
+      7000
+     ],
+     "repeat": [
+      18000,
+      24000
+     ]
+    },
+    {
+     "spell": 3147,
+     "note": "Rend Flesh",
+     "first": [
+      8000,
+      11000
+     ],
+     "repeat": [
+      15000,
+      20000
+     ]
+    }
+   ],
    "trophy": {
     "name": "Sunpelt's Fang",
     "display": 7186,

@@ -29,6 +29,9 @@ def rare():
       - Quest starters: one item per side, team-gated by `conditions` (type 6), each starting that side's
         deliver quest to its hub. AC stops a starter dropping once its quest was taken or done.
       - Standard recipe for EVERY rare: quest starter + one unique green + one unique blue.
+      - A rare whose source has no SmartAI only melees and shows no abilities in its journal page:
+        give it plan "abilities" ([{"spell", "note", "first": [ms, ms], "repeat": [ms, ms], "target": 2}]),
+        built as UPDATE_IC casts after the source rows, AIName SmartAI (Sunpelt: Pounce + Rend Flesh, ACI-512).
       - Stock rares (plan "stock_trophies": entry, key, trophy, quests, green, blue; null trophy / {"own": id}
         = keeps its stock starter / unique item) keep their template and
         spawns; build adds trophies + gear to their own loot table (refused if the lootid is unset or

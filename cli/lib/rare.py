@@ -714,6 +714,29 @@ def _item(base_id, entry, spec, quality):
     return row
 
 
+def _ability_rows(entry, r, sai):
+    """Plan key `abilities`: SmartAI casts a rare gets on top of its source's rows, for sources with no SAI of their own
+    (a melee-only beast would otherwise fight with white hits only and show no abilities in its ACF-248 journal page).
+    Each entry: {"spell": id, "first": [min, max] ms, "repeat": [min, max] ms, "target": 2 (victim, default),
+    "note": "Rend"}. Rows are UPDATE_IC (0) timers casting at the target with cast flags 0: no COMBAT_MOVE (0x40),
+    which on a melee-range spell can root the rare (Creatures guidance). Row ids follow the copied source rows;
+    the spell must exist in the server DBC, or SmartAIMgr skips the row at load."""
+    out, nxt = [], max([int(x['id']) for x in sai] + [-1]) + 1
+    for ab in r.get('abilities') or []:
+        f0, f1 = ab.get('first', [3000, 6000])
+        r0, r1 = ab['repeat']
+        note = ab.get('note') or f"spell {ab['spell']}"
+        out.append(dict(entryorguid=entry, source_type=0, id=nxt, link=0, event_type=0, event_phase_mask=0,
+                        event_chance=100, event_flags=0, event_param1=f0, event_param2=f1, event_param3=r0,
+                        event_param4=r1, event_param5=0, event_param6=0, action_type=11, action_param1=ab['spell'],
+                        action_param2=0, action_param3=0, action_param4=0, action_param5=0, action_param6=0,
+                        target_type=ab.get('target', 2), target_param1=0, target_param2=0, target_param3=0,
+                        target_param4=0, target_x=0, target_y=0, target_z=0, target_o=0,
+                        comment=f"{r['name']} - In Combat - Cast {note}"))
+        nxt += 1
+    return out
+
+
 def build(plan):
     """SQL for one zone plan. Owned rows: DELETE by the zone's ID ranges, then INSERT."""
     s = plan['slot']
@@ -774,6 +797,8 @@ def build(plan):
                  rank=4, HealthModifier=RARE_HEALTH, DamageModifier=RARE_DAMAGE, lootid=e,
                  KillCredit1=t['KillCredit1'] if t['KillCredit1'] != '0' else src,
                  MovementType=2 if r['shape'] == 'roaming' else t['MovementType'], VerifiedBuild=0)
+        if r.get('abilities'):
+            t['AIName'] = 'SmartAI'
         a(_insert_set('creature_template', t))
         model = _rows('creature_template_model', f'CreatureID = {src} ORDER BY Idx')[0]
         model.update(CreatureID=e, Idx=0, Probability=1, VerifiedBuild=0,
@@ -792,6 +817,7 @@ def build(plan):
         sai = _rows('smart_scripts', f'source_type = 0 AND entryorguid = {src}')
         for x in sai:
             x['entryorguid'] = e
+        sai += _ability_rows(e, r, sai)
         a(_insert_values('smart_scripts', sai))
 
         # loot: the source's table, plus the rare's own drops
