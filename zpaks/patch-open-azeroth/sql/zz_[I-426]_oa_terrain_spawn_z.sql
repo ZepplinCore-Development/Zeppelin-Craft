@@ -1281,3 +1281,84 @@ UPDATE `waypoint_data` SET `position_z` = 7.982348 WHERE `id` = 1343710 AND `poi
 UPDATE `waypoint_data` SET `position_z` = 7.982348 WHERE `id` = 1343710 AND `point` = 8;
 UPDATE `waypoint_data` SET `position_z` = 7.982348 WHERE `id` = 1343770 AND `point` = 2;
 UPDATE `waypoint_data` SET `position_z` = 7.982348 WHERE `id` = 1343770 AND `point` = 8;
+
+-- ---------------------------------------------------------------------------------------------
+-- Hand review of the held spawns (2026-12-23): 36 HOLD_cliff / HOLD_flooded / HOLD_nodata and
+-- 9 HOLD_structure spawns, each put on a visible, walkable surface. Spots: herb / ore by
+-- `zep world terrain nodes-fix --only -g ... --hold-level` (cliff foot at the node's own z) or
+-- `--level Z` (slope / hilltop beside a node deep under an OA hill); creatures and Wyrmtail on the
+-- nearest dry navmesh poly with slope <= 20 deg (the same level where there is one). Every z = the
+-- server .gps FloorZ at that xy (vmaps + terrain, GM probe), so structure floors are included.
+-- Left at their stock spot (already right): Winter Reveler 89394 (FloorZ 16.46), Bruiseweed
+-- 212638 (moved by zz_[I-485]_nodes_ground.sql, FloorZ = ground 362.17).
+-- Thousand Needles veins 215882/215912/215970/216000/216058/216088 are owned here now (removed from
+-- the I-170 mesh_raw / mesh_fix files, which had them 0.9 / 3.6 yd over the ground).
+-- ---------------------------------------------------------------------------------------------
+-- Blasted Lands: Doomguard Commanders floated 12-17 yd over the sea OA flooded in; moved to the shore
+UPDATE `creature` SET `position_x` = -12253.60, `position_y` = -2713.99, `position_z` = 2.046 WHERE `guid` = 2649;
+UPDATE `creature` SET `position_x` = -12188.92, `position_y` = -2694.42, `position_z` = 2.729 WHERE `guid` = 2738;
+UPDATE `creature` SET `position_x` = -12191.50, `position_y` = -2701.92, `position_z` = 0.343 WHERE `guid` = 2887;
+UPDATE `creature` SET `position_x` = -12185.04, `position_y` = -2705.29, `position_z` = 0.071 WHERE `guid` = 2995;
+-- Blasted Lands cliff edges OA moved: Doomguard Commander to the cliff foot below, Manahounds to the slope beside
+UPDATE `creature` SET `position_x` = -11991.31, `position_y` = -2413.33, `position_z` = -23.546 WHERE `guid` = 2799;
+UPDATE `creature` SET `position_x` = -11922.40, `position_y` = -2408.97, `position_z` = 1.152 WHERE `guid` = 2796;
+UPDATE `creature` SET `position_x` = -12135.62, `position_y` = -2593.78, `position_z` = -21.519 WHERE `guid` = 2882;
+-- Burning Steppes Lava Crab 149 yd inside an OA mountain: nearest ground at its level (40 yd)
+UPDATE `creature` SET `position_x` = -7606.83, `position_y` = -811.44, `position_z` = 181.883 WHERE `guid` = 5260;
+-- Searing Gorge Scalding Whelp 30 yd over the ground: valley floor below (16 yd)
+UPDATE `creature` SET `position_x` = -6365.71, `position_y` = -4205.08, `position_z` = 259.063 WHERE `guid` = 6907;
+-- Haggard Refugee: on the OA camp floor at its own xy (was 8 yd under the terrain)
+UPDATE `creature` SET `position_z` = 25.945 WHERE `guid` = 17929;
+-- Tanaris Dune Smasher: on the OA structure floor at its own xy (was 3 yd under the ground, 5 under the floor)
+UPDATE `creature` SET `position_z` = 13.150 WHERE `guid` = 23123;
+-- Stonetalon Grunt: 1.2 yd over the ground
+UPDATE `creature` SET `position_z` = 17.320 WHERE `guid` = 29220;
+-- Stonetalon Sap Beast 11 yd inside the OA slope: ground below (24 yd)
+UPDATE `creature` SET `position_x` = 2391.53, `position_y` = 1665.77, `position_z` = 317.060 WHERE `guid` = 30406;
+-- Dustwallow Searing Whelp 21 yd inside the OA hill: ground at its level (20 yd)
+UPDATE `creature` SET `position_x` = -4934.02, `position_y` = -3405.73, `position_z` = 39.614 WHERE `guid` = 31433;
+-- Timbermaw Hold: Shaman 2.2 yd and Gatekeeper Rageroar 7.7 yd over the floor (Rageroar: no heightmap, WMO floor)
+UPDATE `creature` SET `position_z` = 116.885 WHERE `guid` = 35277;
+UPDATE `creature` SET `position_z` = 116.516 WHERE `guid` = 36519;
+-- Felwood Angerclaw Bear 1.5 yd under an OA structure floor: on top of it
+UPDATE `creature` SET `position_z` = 243.483 WHERE `guid` = 39515;
+-- Felwood Felpaw Wolf 2.8 yd inside a cliff face: ground beside (6 yd)
+UPDATE `creature` SET `position_x` = 3949.67, `position_y` = -1353.58, `position_z` = 227.506 WHERE `guid` = 39710;
+-- Feralas Rabid Longtooth 2.8 yd inside a cliff face: slope top beside (2 yd)
+UPDATE `creature` SET `position_x` = -3288.24, `position_y` = 2520.31, `position_z` = 44.913 WHERE `guid` = 50952;
+-- Dustwallow Wyrmtail (quest chest, not a node) 9-17 yd inside the OA hills: ground at their level
+UPDATE `gameobject` SET `position_x` = -4861.39, `position_y` = -3271.09, `position_z` = 36.205 WHERE `guid` = 13651;
+UPDATE `gameobject` SET `position_x` = -4919.50, `position_y` = -3371.57, `position_z` = 33.977 WHERE `guid` = 14849;
+UPDATE `gameobject` SET `position_x` = -4927.05, `position_y` = -3439.29, `position_z` = 39.042 WHERE `guid` = 14850;
+-- Durotar Hallow's End G_Pumpkin_02: 0.4 yd over the ground
+UPDATE `gameobject` SET `position_z` = 15.692 WHERE `guid` = 36749;
+-- Loch Modan nodes 51-55 yd inside an OA hill: slope beside (nodes-fix --level 345 / 337)
+UPDATE `gameobject` SET `position_x` = -4982.83, `position_y` = -4130.26, `position_z` = 344.549 WHERE `guid` = 204843;
+UPDATE `gameobject` SET `position_x` = -5005.53, `position_y` = -4141.62, `position_z` = 342.993 WHERE `guid` = 204969;
+UPDATE `gameobject` SET `position_x` = -5005.53, `position_y` = -4141.62, `position_z` = 342.993 WHERE `guid` = 205011;
+-- Burning Steppes / Blasted Lands / Searing Gorge herbs inside cliff faces: cliff foot at their level (nodes-fix --hold-level)
+UPDATE `gameobject` SET `position_x` = -7270.81, `position_y` = -3491.24, `position_z` = 321.989 WHERE `guid` = 205681;
+UPDATE `gameobject` SET `position_x` = -7575.86, `position_y` = -1406.05, `position_z` = 170.401 WHERE `guid` = 206125;
+UPDATE `gameobject` SET `position_x` = -9825.90, `position_y` = -3720.69, `position_z` = 34.051 WHERE `guid` = 208300;
+-- Stonetalon Tin / Silver Vein spot 19 yd inside the OA slope, no clear spot within 20 yd at any level: dropped
+-- (pool 15350 was one of 12 spots in mother pool 21203, which spawns 3)
+DELETE FROM `pool_pool` WHERE `pool_id` = 15350;
+DELETE FROM `pool_gameobject` WHERE `pool_entry` = 15350;
+DELETE FROM `pool_template` WHERE `entry` = 15350;
+DELETE FROM `gameobject` WHERE `guid` IN (212813, 212855);
+-- Desolace Goldthorn 1.3 yd over the ground
+UPDATE `gameobject` SET `position_x` = -3923.61, `position_y` = 98.05, `position_z` = 151.506 WHERE `guid` = 215018;
+-- Dustwallow Mithril / Gold / Truesilver spot 38 yd inside the OA hill: hilltop beside (nodes-fix --level 104.5)
+UPDATE `gameobject` SET `position_x` = -4918.32, `position_y` = -3286.72, `position_z` = 103.479 WHERE `guid` = 215545;
+UPDATE `gameobject` SET `position_x` = -4918.32, `position_y` = -3286.72, `position_z` = 103.479 WHERE `guid` = 215562;
+UPDATE `gameobject` SET `position_x` = -4918.32, `position_y` = -3286.72, `position_z` = 103.479 WHERE `guid` = 215579;
+-- Thousand Needles Iron / Gold / Silver spots 0.9 and 3.6 yd over the ground
+UPDATE `gameobject` SET `position_x` = -5174.17, `position_y` = -892.05, `position_z` = 2.619 WHERE `guid` = 215882;
+UPDATE `gameobject` SET `position_x` = -5174.17, `position_y` = -892.05, `position_z` = 2.619 WHERE `guid` = 215970;
+UPDATE `gameobject` SET `position_x` = -5174.17, `position_y` = -892.05, `position_z` = 2.619 WHERE `guid` = 216058;
+UPDATE `gameobject` SET `position_x` = -4865.67, `position_y` = -895.76, `position_z` = 1.414 WHERE `guid` = 215912;
+UPDATE `gameobject` SET `position_x` = -4865.67, `position_y` = -895.76, `position_z` = 1.414 WHERE `guid` = 216000;
+UPDATE `gameobject` SET `position_x` = -4865.67, `position_y` = -895.76, `position_z` = 1.414 WHERE `guid` = 216088;
+-- Tanaris Purple Lotus: 216186 2 yd under an OA structure floor -> on it; 216187 0.8 yd over a floor -> open ground 5 yd off
+UPDATE `gameobject` SET `position_z` = 19.142 WHERE `guid` = 216186;
+UPDATE `gameobject` SET `position_x` = -9645.82, `position_y` = -2764.95, `position_z` = 11.428 WHERE `guid` = 216187;

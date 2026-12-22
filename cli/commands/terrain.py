@@ -1621,14 +1621,26 @@ def _free_go_guids(block, taken):
 @click.option('--json', 'json_out', type=click.Path(dir_okay=False), default=None, help='Also write the picks as JSON')
 @click.option('--max-climb', type=float, default=10.0, show_default=True,
               help='Hold (list, do not write) picks whose z changes more than this; FLOAT drops are exempt')
+@click.option('--only', 'only_guids', is_flag=True,
+              help='Scan only the -g guids (else -g adds to the whole --map / --zone / --near scan)')
+@click.option('--hold-level', is_flag=True,
+              help="Look for ground at the node's own z, not at the ground above / below it (ACI-426: a stock "
+                   "node under a cliff that Open Azeroth moved sideways goes to the cliff foot, not the top)")
+@click.option('--level', type=float, default=None,
+              help='Like --hold-level, but look for ground near this z (a node deep under a hill: name the level '
+                   'of the slope or hilltop beside it)')
 def terrain_nodes_fix(map_id, guids, entry, kind, near, zone, terrain, phase, issue, sql_name, zpak, guid_block,
-                      json_out, max_climb):
+                      json_out, max_climb, only_guids, hold_level, level):
     """Move hidden, floating or unreachable herb / ore nodes to the nearest clear spot (I-485).
 
     Runs the `nodes` detector over the filtered spawns and moves every BURIED, FLOAT and UNREACH
     node, plus what the F-219-calibrated rule says is hidden in a model: a herb INSIDE a model at
     any depth, ore INSIDE by 1 yd or more. The spot straight above / below is tried first. Guids
     given with -g are moved whatever the detector says (e.g. a node seen half buried in game).
+    --only scans just the -g guids. --hold-level looks for ground at the node's own z instead of
+    the ground over / under it: a stock node that Open Azeroth buried under a cliff it moved
+    sideways goes to the cliff foot (ACI-426). --level Z holds to a z you name (the slope or
+    hilltop beside a node 50 yd inside a hill). With either, the node is set on the ground (lift 0).
 
     \b
     A new spot must have, nearest first, out to 12 yd:
@@ -1680,7 +1692,9 @@ def terrain_nodes_fix(map_id, guids, entry, kind, near, zone, terrain, phase, is
     from lib.node_relocate import Ground, group_stacked, relocate, should_move
     from lib.node_phase import mask_groups
 
-    rows, maps, det = _node_rows(map_id, None, entry, kind, near, zone)
+    if only_guids and not guids:
+        raise click.ClickException('--only needs -g guids')
+    rows, maps, det = _node_rows(map_id, guids if only_guids else None, entry, kind, near, zone)
     ph = det.phases
     gr = Ground(det.f, maps, ph.fallback)
     hits = _node_scan(rows, det, maps, terrain=terrain, phase=phase)
@@ -1736,7 +1750,12 @@ def terrain_nodes_fix(map_id, guids, entry, kind, near, zone, terrain, phase, is
         vs = ph.views(r['map'], r['phaseMask'], r['x'], r['y'])
         bad_t = {h['tmap'] for h in hs}
         if len(vs) == 1:
-            single.append({**hs[0], **{k: r[k] for k in ('x', 'y', 'z', 'map', 'kind', 'guid', 'name', 'phaseMask')}})
+            one = {**hs[0], **{k: r[k] for k in ('x', 'y', 'z', 'map', 'kind', 'guid', 'name', 'phaseMask')}}
+            if hold_level or level is not None:   # ground within the tier's maxdz of that z, node set on it (lift 0)
+                t = vs[0]['tmap']
+                one.update(views=[{'tmap': t, 'nmap': ph.nav_map(r['map'], t, r['x'], r['y']),
+                                   'ref': r['z'] if level is None else level}], lift=0.0)
+            single.append(one)
             continue
         good = [v['tmap'] for v in vs if v['tmap'] not in bad_t]
         lvl = gr.height(good[0], r['x'], r['y']) if good else None
