@@ -22,6 +22,8 @@ container cap): slot 0 = ~/wowtest, :77, ~/.wine-wowtest; slot N = ~/wowtest-N, 
 Rendering: the host iGPU by default (ZEP_CLIENT_GPU: all | radv | vgl | cpu), capped at --fps-cap / ZEP_CLIENT_MAXFPS (20; 0 = uncapped),
 at ZEP_CLIENT_RES (1280x800; 3840x2160 = 4K shots to crop, pair with ZEP_CLIENT_MAXFPS 5-10).
 Without --slot a command uses the slot this session holds, and start/drive take the first free one.
+type/key/click/burst/scene/shot/log/login/stop act only on a slot this session holds (ACI-509): with none held
+they refuse instead of falling through to slot 0; `zep client --slot N --force CMD` is the deliberate override.
 Each slot has its own client.lock: start/drive refuse while another session's client is live there
 (--force overrides; a lock with no live client is stale and taken over), and refuse an account the
 server reports online - a second login kicks the first client. Character choice =
@@ -581,17 +583,23 @@ def _refresh_one():
 # -- commands -------------------------------------------------------------------------------------
 
 LAUNCHING = ('start', 'drive')
+# Commands that send input to a slot's client or read its screen/logs: only on a slot this session holds (ACI-509).
+# Without --slot and with no slot held they refuse (they used to fall through to slot 0, typing into another
+# session's client); `--slot N --force` is the deliberate override.
+HOLDER_ONLY = ('type', 'key', 'click', 'burst', 'scene', 'shot', 'log', 'login', 'stop')
 HOSTLESS = ('account', 'chars', 'measure', 'host', 'perflog', 'cpuprofile')   # this machine only: accounts, SQL, local PNGs, agent admin
 
 
 @click.group()
 @click.option('--slot', type=int, default=None, envvar='WOWTEST_SLOT',
               help=f'client slot 0..N-1 on the chosen host (default: the slot this session holds, else '
-                   f'start/drive take the first free one, other commands slot 0)')
+                   f'start/drive take the first free one, input/screen commands refuse, the rest slot 0)')
 @click.option('--host', 'host_mode', default=None, envvar='ZEP_CLIENT_HOST',
               help='auto (default: Starscream when free, else local) | starscream | local - see `zep client host`')
+@click.option('--force', 'force_slot', is_flag=True,
+              help=f"with --slot N: let {'/'.join(HOLDER_ONLY)} act on a slot this session does not hold")
 @click.pass_context
-def client(ctx, slot, host_mode):
+def client(ctx, slot, host_mode, force_slot):
     """Offscreen test client: run, drive and screenshot the real patched client (F-219, F-241)."""
     global HOST, MAX_SLOTS
     sub = ctx.invoked_subcommand
@@ -608,6 +616,7 @@ def client(ctx, slot, host_mode):
             MAX_SLOTS = _slot_count()
         if sub in LAUNCHING or HOST:
             click.echo(click.style(f'client host: {_host_name()} ({why})', fg='cyan'), err=True)
+    explicit = slot is not None
     if slot is None:
         held = None
         if sub not in HOSTLESS:
@@ -616,8 +625,30 @@ def client(ctx, slot, host_mode):
         if held and held.get('host') == _host_name():
             slot = held['slot']
         else:
-            slot = _default_slot(sub in LAUNCHING)
+            slot = _default_slot(sub in LAUNCHING, fallback=sub not in HOLDER_ONLY)
     _use_slot(slot)
+    if sub in HOLDER_ONLY:
+        _require_holder(sub, explicit, force_slot)
+
+
+def _require_holder(sub, explicit, force):
+    """Refuse `sub` on a slot whose lock is not this session's (ACI-509): another session's client, an
+    unlocked one, or a released one. `--slot N --force` overrides; --force without --slot does not."""
+    lock = _read_lock()
+    if lock and lock.get('owner') == _owner():
+        return
+    if sub == 'stop' and not _client_running():
+        return   # nothing to kill
+    if force and explicit:
+        click.echo(click.style(f'slot {SLOT}: --force, acting on a slot this session does not hold', fg='yellow'),
+                   err=True)
+        return
+    who = (f"held by session {lock.get('owner')} ({lock.get('purpose') or 'no purpose given'})" if lock
+           else 'not held by anyone')
+    raise click.ClickException(
+        f"`zep client {sub}`: slot {SLOT} on {_host_name()} is {who}, not by this session - it would act on "
+        f"someone else's client.\n  Drive your own (`zep client drive ...`), or pass `--slot N --force` if you "
+        f"mean that slot. `zep client status` shows the holders.")
 
 
 def _remember_host():
@@ -1015,8 +1046,10 @@ def _slots_overview():
     return out
 
 
-def _default_slot(launching):
-    """The slot this session holds; else, when launching, the first slot nobody is using."""
+def _default_slot(launching, fallback=False):
+    """The slot this session holds; else, when launching, the first slot nobody is using; else slot 0 when
+    `fallback` (setup/status/release...). Input/screen commands pass fallback=False and get an error instead
+    of slot 0, which may be another session's client (ACI-509)."""
     states = [_slot_state(n) for n in range(MAX_SLOTS)]
     for n, (lock, running) in enumerate(states):
         if lock and lock.get('owner') == _owner():
@@ -1027,7 +1060,11 @@ def _default_slot(launching):
                 continue   # slot never set up: zep client --slot N setup
             if not running:
                 return n
-    return 0
+        return 0
+    if fallback:
+        return 0
+    raise click.ClickException('this session holds no client slot - `zep client drive ...` first, or '
+                               '`zep client --slot N --force ...` to act on a slot you do not hold')
 
 
 STAGE_SERVE_DIR = 'DEV/TOOLS/staged'   # test files for a test host's slot: served by nginx, fetched by the host
