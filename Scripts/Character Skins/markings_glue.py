@@ -36,6 +36,16 @@ BAKED = {
 }
 
 
+# Creator choices taken out of a sub-race's gate (race, sub-race, sex, customization index) -> values, applied over
+# markings_regroup.json "proposed_gates" so a regroup re-run keeps them out. The CharSections rows and layer files
+# stay: values are storage keys and characters may wear them. User 2026-11-02 (ACI-456), creator positions 1-based
+# (female body row counts None first): Illidari male Body Markings 27 / 30 = 37 fel slashes / 40 blue runes (low
+# quality); female 24 / 25 / 27 = 33 fel slashes / 34 white runes (cut off, misses skin sections) / 36 blue runes.
+DISABLED = {
+    ('NIGHTELF', 'Illidari', 'MALE', 8): (37, 40),
+    ('NIGHTELF', 'Illidari', 'FEMALE', 8): (33, 34, 36),
+}
+
 def baked_block():
     lines = ['-- skin colours with markings still baked in: the marking rows (7 face, 8 body) they turn off (ACI-434)',
              'CHAR_CREATE_BAKED_SKINS = {']
@@ -64,7 +74,9 @@ def block(gates):
                 continue
             for name, values in filters.items():
                 index = int(re.match(r'filter (\d+)', name).group(1))
-                tree.setdefault(RACES[folder], {}).setdefault(sub, {}).setdefault(SEXES[sex], {})[index] = values
+                drop = set(DISABLED.get((RACES[folder], sub, SEXES[sex], index), ()))
+                tree.setdefault(RACES[folder], {}).setdefault(sub, {}).setdefault(SEXES[sex], {})[index] = \
+                    [v for v in values if v not in drop]
     lines = [BEGIN,
              '-- customization 7 = face markings, 8 = body markings, 9 = scars: the values a sub-race may pick (its',
              '-- exclusive set plus the race\'s common pool); a row with no list here offers every value',
