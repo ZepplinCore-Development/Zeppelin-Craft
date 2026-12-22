@@ -756,6 +756,10 @@ def split_markings(files, query, preview=None, table=None, extra=False):
             if extra and (race, g, kind) in ROUND2_HUE:
                 layer = keep_hue(layer, *ROUND2_HUE[(race, g, kind)])
                 how += ' - hue'
+            if extra and (race, g, kind) in HUE_PAINT:
+                body_r, _head_r, eye_r = regions(race, g)
+                layer = hue_paint(atlas(race, g, donor), layer, body_r, eye_r, *HUE_PAINT[(race, g, kind)])
+                how += ' - hue paint'
             if extra and (race, g, kind) in FLAT:
                 body_r, head_r, eye_r = regions(race, g)
                 pd, pb = FLAT[(race, g, kind)]
@@ -1070,6 +1074,58 @@ def keep_hue(layer, target=None, min_value=0.0, reach=35, min_sat=0.22):
     keep = _nd.binary_dilation(keep, iterations=1) & (layer[..., 3] > 20)   # the soft edge back
     out = layer.copy()
     out[..., 3] = np.where(keep, out[..., 3], 0)
+    return out
+
+
+# ACI-461: paint whose marked colour is far from every plain colour (troll male 38: blood red on near-white skin, cut
+# against sand 36) - the tone-matched cut keeps whole patches of the pale skin. Cut it from the bake by colour alone:
+# the paint is saturated red (sat >= 0.8; 38's pink shading under the chest stays <= 0.46), the skin pale and grey
+# (value >= 0.37). (race, sex, n) -> hue centre, hue reach (degrees), saturation ramp (none, full), value ramp (none,
+# full: brighter than the first is skin; the bright strokes reach 0.62). Body part only: the head box
+# keeps the shipped cut (its face marking value does not change).
+HUE_PAINT = {(8, 0, 112): (0, 20, (0.5, 0.7), (0.8, 0.65))}
+
+
+def hue_paint(donor, old, body, eye, centre, reach, sat_ramp, val_ramp, min_island=4, max_hole=30, near_px=24):
+    """512 RGBA layer: donor pixels that are the paint's colour (see HUE_PAINT), soft-edged; old layer in the head."""
+    d = np.asarray(donor, np.float32) / 255
+    mx, mn = d.max(axis=2), d.min(axis=2)
+    sat = (mx - mn) / np.maximum(mx, 1e-3)
+    hue = np.degrees(np.arctan2(np.sqrt(3) * (d[..., 1] - d[..., 2]), 2 * d[..., 0] - d[..., 1] - d[..., 2])) % 360
+    dist = np.minimum(np.abs(hue - centre), 360 - np.abs(hue - centre))
+    ramp = lambda v, lo, hi: np.clip((v - lo) / (hi - lo), 0, 1)  # noqa: E731
+    a = ramp(sat, *sat_ramp) * ramp(mx, *val_ramp) * ramp(dist, reach + 10, reach)
+    # dark paint (spatter mixed into the skin, shading in the pools): the skin is never this dark, so less saturation
+    # and a wider hue pass; near-black, hue is noise
+    strong = a > 0.9
+    near = ndimage.distance_transform_edt(~strong) <= near_px      # only next to real paint: lilac shadows stay out
+    dark = ramp(sat, 0.25, 0.4) * ramp(mx, 0.4, 0.3) * ramp(dist, reach + 15, reach + 5)
+    dark = np.where(mx < 0.12, np.maximum(dark, ramp(sat, 0.2, 0.4)), dark)
+    a = np.maximum(a, dark * near)
+    core = a > 0.5
+    core = ndimage.binary_closing(core, iterations=1)
+    # pin holes only: the hand wrap, nails and teeth are unpainted on the bake too, the base's show through
+    holes, n = ndimage.label(ndimage.binary_fill_holes(core) & ~core)
+    if n:
+        core |= np.isin(holes, 1 + np.flatnonzero(ndimage.sum(holes > 0, holes, range(1, n + 1)) < max_hole))
+    lab, n = ndimage.label(core)
+    if n:
+        core = np.isin(lab, 1 + np.flatnonzero(ndimage.sum(core, lab, range(1, n + 1)) >= min_island))
+    a = np.where(core, 1.0, np.where(ndimage.binary_dilation(core, iterations=1), a, 0))   # soft one-pixel rim
+    # colour: strong paint keeps its own; the rest (soft rim, spatter mixed into the pale skin) takes the nearest
+    # strong paint colour at its own brightness, so it reads as blood on any skin, not as the bake's mauve mix
+    rgb = np.asarray(donor, np.float32).copy()
+    solid = ndimage.binary_erosion(core, iterations=1) & strong
+    if solid.any():
+        _, (iy, ix) = ndimage.distance_transform_edt(~solid, return_indices=True)
+        lum = rgb.max(axis=2)
+        src = rgb[iy, ix]
+        scaled = src * np.clip(lum / np.maximum(src.max(axis=2), 1.0), 0.3, 1.5)[..., None]
+        rgb = np.where(solid[..., None], rgb, scaled)
+    out = np.dstack([np.clip(rgb, 0, 255), np.clip(a * 255, 0, 255)]).astype(np.uint8)
+    out[..., 3][~body | eye] = 0
+    keep = ~body
+    out[keep] = old[keep]
     return out
 
 

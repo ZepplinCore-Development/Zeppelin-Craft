@@ -4834,7 +4834,7 @@
      "id": 102525,
      "file": "Character\\Troll\\Male\\TrollMaleMarkFace84.blp",
      "sources": [
-      "baked split of colour(s) 38 (cut 38/36, body+face)"
+      "baked split of colour(s) 38 (cut 38/36 - hue paint, body+face)"
      ]
     }
    ],
@@ -5016,7 +5016,7 @@
      "id": 102545,
      "file": "Character\\Troll\\Male\\TrollMaleMarkBody20.blp",
      "sources": [
-      "baked split of colour(s) 38 (cut 38/36, body+face)"
+      "baked split of colour(s) 38 (cut 38/36 - hue paint, body+face)"
      ]
     }
    ]
