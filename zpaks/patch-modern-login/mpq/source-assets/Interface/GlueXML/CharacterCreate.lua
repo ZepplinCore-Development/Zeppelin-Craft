@@ -408,6 +408,13 @@ for race, subs in pairs(CHAR_CREATE_MARK_GATES) do
 		subRace.marks = subs[subRace.name];
 	end
 end
+-- skin colours with markings still baked in: the marking rows (7 face, 8 body) they turn off (ACI-434)
+CHAR_CREATE_BAKED_SKINS = {
+	["NIGHTELF"] = {
+		MALE = { [33] = {8} },
+		FEMALE = { [25] = {7, 8}, [36] = {7}, [39] = {7}, [40] = {7}, [41] = {7}, [42] = {7}, [43] = {7} },
+	},
+};
 -- END GENERATED marking gates
 
 -- F-230 Accessories (customization 10, CharSections base_section 9: clothing and jewellery the baked skins carried,
@@ -685,14 +692,8 @@ function CharCreate_ApplySubRace()
 	SetCharCustomizationFilter(1, unpack(colours));
 	-- face markings, body markings and scars: the sub-race's exclusive set plus the race's common pool
 	local gates = subRaces[CharacterCreate.subRace].marks;
-	for index = 7, 9 do
-		local marks = gates and gates[gender] and gates[gender][index];
-		if ( marks ) then
-			SetCharCustomizationFilter(index, unpack(marks));
-		else
-			SetCharCustomizationFilter(index);
-		end
-	end
+	local _, fileString = GetNameForRace();
+	CharCreate_SetMarkGates(fileString, gates and gates[gender]);
 	-- faces (CharSections face types; each list includes the death knight copies) a sub-race keeps to itself
 	local faces = subRaces[CharacterCreate.subRace].faces;
 	if ( faces and faces[gender] ) then
@@ -717,6 +718,40 @@ function CharCreate_ApplySubRace()
 		end
 	end
 	CharCreate_ApplyAccessoryGate(subRaces[CharacterCreate.subRace].name);
+end
+
+-- F-230 marking rows 7-9: the sub-race's (or human form's) gates, kept in CHAR_CREATE_MARK_BASE so a skin change
+-- can re-apply them, then the baked-skin rule on top
+function CharCreate_SetMarkGates(raceKey, rows)
+	CHAR_CREATE_MARK_BASE = { race = strupper(raceKey or ""), rows = rows or {} };
+	CharCreate_ApplyBakedSkinGate();
+end
+
+-- ACI-434 (user 2026-11-02): a skin colour with markings still baked in (CHAR_CREATE_BAKED_SKINS) turns off the
+-- marking rows it would double up (filter = none only, so the row hides); any other skin gets its gates back
+function CharCreate_ApplyBakedSkinGate()
+	local base = CHAR_CREATE_MARK_BASE;
+	if ( not base or not SetCharCustomizationFilter ) then
+		return;
+	end
+	local _, _, skin = GetCharCustomizationInfo(1);
+	local race = CHAR_CREATE_BAKED_SKINS and CHAR_CREATE_BAKED_SKINS[base.race];
+	local baked = race and race[CharCreate_SubRaceGender()];
+	baked = baked and skin and baked[skin];
+	local off = {};
+	for _, index in ipairs(baked or {}) do
+		off[index] = true;
+	end
+	for index = 7, 9 do
+		local marks = base.rows[index];
+		if ( off[index] ) then
+			SetCharCustomizationFilter(index, 0);
+		elseif ( marks ) then
+			SetCharCustomizationFilter(index, unpack(marks));
+		else
+			SetCharCustomizationFilter(index);
+		end
+	end
 end
 
 -- F-230: Accessories (10) only where CHAR_CREATE_ACCESSORY_GATES lists the sub-race; elsewhere none (value 0)
@@ -744,6 +779,7 @@ function CharCreate_UpdateSubRaces()
 			SetCharCustomizationFilter(8);
 			SetCharCustomizationFilter(9);
 			CharacterCreate.subRaces = nil;
+			CHAR_CREATE_MARK_BASE = nil;
 		end
 		CharCreate_ApplyAccessoryGate(nil);	-- F-230: no sub-races, no accessories
 		CharCreateLayout_RefreshRaces();
@@ -821,14 +857,7 @@ function CharCreate_ApplyHumanForm()
 	else
 		SetCharCustomizationFilter(6);
 	end
-	for index = 7, 9 do
-		local marks = as and as.marks and as.marks[gender] and as.marks[gender][index];
-		if ( marks ) then
-			SetCharCustomizationFilter(index, unpack(marks));
-		else
-			SetCharCustomizationFilter(index);
-		end
-	end
+	CharCreate_SetMarkGates(key, as and as.marks and as.marks[gender]);
 	CharCreate_ApplyAccessoryGate(entry.as, key);
 end
 
@@ -1454,11 +1483,21 @@ end
 function CharacterCustomization_Left(id)
 	PlaySound("gsCharacterCreationLook");
 	CycleCharCustomization(id, -1);
+	CharCreate_SkinChanged(id);
 end
 
 function CharacterCustomization_Right(id)
 	PlaySound("gsCharacterCreationLook");
 	CycleCharCustomization(id, 1);
+	CharCreate_SkinChanged(id);
+end
+
+-- ACI-434: a new skin colour re-applies the baked-skin rule to the marking rows
+function CharCreate_SkinChanged(id)
+	if ( id == 1 and CHAR_CREATE_MARK_BASE ) then
+		CharCreate_ApplyBakedSkinGate();
+		CharCreate_UpdateCustomizationCounts();
+	end
 end
 
 function CharacterCreate_GenerateRandomName(button)
