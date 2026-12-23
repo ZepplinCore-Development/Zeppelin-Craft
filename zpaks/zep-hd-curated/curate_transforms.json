@@ -1280,9 +1280,9 @@
  "creature/tiger2/tigernohair.m2": [
   {
    "source": "patch-hd-creatures-mounts",
-   "note": "slot 1 has no filename; sibling in the folder uses druidtrave.blp (model screen 2026-10-07)",
+   "note": "slot 1 has no filename; sibling in the folder uses druidtrave.blp (model screen 2026-10-07). ACI-308: the pack has no mount point (attachment 0), which every vehicle seat with attachment_id 21 rides on (Bastia 36585/39152, seat 6146), so the rider sat at the model origin on the ground. Added on spine bone 6 as in the same rig's SPECTRALTIGER2MOUNTARMORED (bone 63, child of 6, at -0.464 0 1.364), z lowered to the bare back (top 1.291).",
    "base_sha256": "c42bab29872c0e447e47847aaf0bf95a67c0a7ee3243a6b2dff764b63fc0968d",
-   "result_sha256": "93c703525e27f964daf6690a3a326883d4d3ba5e68068dc1eb28ddd700ff0623",
+   "result_sha256": "aa6bd04f135b45fa5dc3eee26a17f17f9dee80db642c43f8081894a3ff9391b8",
    "ops": [
     {
      "op": "m2.texture.set",
@@ -1290,6 +1290,17 @@
      "expect_type": 0,
      "expect_name": "",
      "name": "creature\\tiger2\\druidtrave.blp"
+    },
+    {
+     "op": "m2.attachment.add",
+     "id": 0,
+     "bone": 6,
+     "pos": [
+      -0.464,
+      0.0,
+      1.3
+     ],
+     "expect_count": 11
     }
    ],
    "ship": [
