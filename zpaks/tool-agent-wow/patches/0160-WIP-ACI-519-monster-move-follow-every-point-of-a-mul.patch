@@ -1,0 +1,261 @@
+From 3a6f3ccc53da3a37dc78b85dfefffc35d51e14d3 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Wed, 23 Dec 2026 23:06:45 +0800
+Subject: [PATCH] WIP: ACI-519 - monster move: follow every point of a
+ multi-point spline, not start->final
+
+ParseMonsterMove keeps the whole path (linear: decode the packed middle-point
+offsets; Catmullrom/flying: every point, cyclic fake point dropped). The store
+interpolates along the path by distance at constant speed, so an escort on
+MoveSplinePath (Pao'ka 10427, quest 4770) reports its real position instead of
+a straight cut through the ground.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
+---
+ zeppelin/wow/monstermove.go      | 47 +++++++++++++++++---
+ zeppelin/wow/monstermove_test.go | 76 ++++++++++++++++++++++++++++++++
+ zeppelin/wow/objects.go          | 45 ++++++++++++++++---
+ 3 files changed, 156 insertions(+), 12 deletions(-)
+
+diff --git a/zeppelin/wow/monstermove.go b/zeppelin/wow/monstermove.go
+index 48ca397..b71f997 100644
+--- a/zeppelin/wow/monstermove.go
++++ b/zeppelin/wow/monstermove.go
+@@ -4,9 +4,13 @@ import "time"
+ 
+ // MonsterMove is a decoded SMSG_MONSTER_MOVE (Movement::PacketBuilder::WriteMonsterMove).
+ type MonsterMove struct {
+-	GUID     uint64
+-	Start    [3]float32
+-	Dest     [3]float32
++	GUID  uint64
++	Start [3]float32
++	Dest  [3]float32
++	// Path is every point of the spline from Start to Dest (Start first, Dest last), so a
++	// multi-point move (an escort's MoveSplinePath) is followed point by point, not cut
++	// straight from Start to Dest through the ground (ACI-519).
++	Path     [][3]float32
+ 	Duration time.Duration
+ 	Stop     bool // MonsterMoveStop: the unit halted at Start
+ }
+@@ -20,6 +24,7 @@ const (
+ 	splineParabolic         = 0x00000800
+ 	splineFlying            = 0x00002000
+ 	splineCatmullrom        = 0x00040000
++	splineCyclic            = 0x00080000
+ 	splineAnimation         = 0x00200000
+ )
+ 
+@@ -59,12 +64,44 @@ func ParseMonsterMove(payload []byte) (MonsterMove, error) {
+ 	if count > 10000 {
+ 		return m, ErrShort
+ 	}
++	m.Path = append(make([][3]float32, 0, count+1), m.Start)
+ 	if flags&(splineFlying|splineCatmullrom) != 0 {
++		// WriteCatmullRomPath: points 2.. of the spline (the start is not repeated). The cyclic
++		// form adds one fake point: a zero vector at the end (ground) or a copy of the start at
++		// the front (flying); both are dropped here.
+ 		for i := uint32(0); i < count && r.Err() == nil; i++ {
+-			m.Dest = [3]float32{r.F32(), r.F32(), r.F32()}
++			pt := [3]float32{r.F32(), r.F32(), r.F32()}
++			if flags&splineCyclic != 0 && ((flags&splineFlying == 0 && i == count-1) || (flags&splineFlying != 0 && i == 0)) {
++				continue
++			}
++			m.Path = append(m.Path, pt)
+ 		}
+ 	} else {
++		// WriteLinearPath: u32 last index, the destination, then (last index - 1) packed
++		// offsets of the middle points from the midpoint of start and destination:
++		// point = middle - offset, offset packed as 11/11/10 signed bits of quarter yards.
+ 		m.Dest = [3]float32{r.F32(), r.F32(), r.F32()}
++		mid := [3]float32{(m.Start[0] + m.Dest[0]) / 2, (m.Start[1] + m.Dest[1]) / 2, (m.Start[2] + m.Dest[2]) / 2}
++		for i := uint32(1); i < count && r.Err() == nil; i++ {
++			off := unpackXYZ(r.U32())
++			m.Path = append(m.Path, [3]float32{mid[0] - off[0], mid[1] - off[1], mid[2] - off[2]})
++		}
++		m.Path = append(m.Path, m.Dest)
++	}
++	if r.Err() != nil {
++		return m, r.Err()
+ 	}
+-	return m, r.Err()
++	if len(m.Path) > 1 {
++		m.Dest = m.Path[len(m.Path)-1]
++	}
++	return m, nil
++}
++
++// unpackXYZ reverses ByteBuffer::appendPackXYZ: x and y in 11 signed bits, z in 10, each in
++// units of 0.25 yd.
++func unpackXYZ(p uint32) [3]float32 {
++	sx := int32(p<<21) >> 21
++	sy := int32((p>>11)<<21) >> 21
++	sz := int32(p>>22<<22) >> 22
++	return [3]float32{float32(sx) * 0.25, float32(sy) * 0.25, float32(sz) * 0.25}
+ }
+diff --git a/zeppelin/wow/monstermove_test.go b/zeppelin/wow/monstermove_test.go
+index 52c5cfb..14ee280 100644
+--- a/zeppelin/wow/monstermove_test.go
++++ b/zeppelin/wow/monstermove_test.go
+@@ -48,3 +48,79 @@ func TestParseMonsterMoveLinearAndStop(t *testing.T) {
+ 		t.Fatalf("interpolation did not reach destination: %+v", o)
+ 	}
+ }
++
++// ACI-519: an escort's multi-point linear spline (MoveSplinePath) must be followed point by
++// point. Path: (0,0,100) -> (100,0,100) -> (100,100,0); a straight start->dest cut would put
++// the unit at z 50 half way, the real route is at the corner (100,0,100).
++func TestMonsterMoveMultiPointLinearPath(t *testing.T) {
++	pack := func(x, y, z float32) uint32 {
++		return uint32(int32(x/0.25))&0x7FF | (uint32(int32(y/0.25))&0x7FF)<<11 | (uint32(int32(z/0.25))&0x3FF)<<22
++	}
++	var w Writer
++	w.PackedGUID(0xF130000C1A000043)
++	w.U8(0)
++	w.F32(0)
++	w.F32(0)
++	w.F32(100)
++	w.U32(9)
++	w.U8(monsterMoveNormal)
++	w.U32(0)
++	w.U32(400)
++	w.U32(2) // last index: one middle point
++	w.F32(100)
++	w.F32(100)
++	w.F32(0)
++	// middle = (50,50,50); offset = middle - (100,0,100) = (-50,50,-50)
++	w.U32(pack(-50, 50, -50))
++	m, err := ParseMonsterMove(w.Bytes())
++	if err != nil || len(m.Path) != 3 || m.Path[1] != [3]float32{100, 0, 100} || m.Dest != [3]float32{100, 100, 0} {
++		t.Fatalf("path wrong: %+v %v", m, err)
++	}
++	if got := unpackXYZ(pack(-3.25, 7.5, -1)); got != [3]float32{-3.25, 7.5, -1} {
++		t.Fatalf("unpack wrong: %v", got)
++	}
++
++	s := NewStore()
++	s.Apply([]Block{{Type: UpdateCreateObject, GUID: m.GUID, ObjType: TypeUnit, HasPos: true, Values: map[uint16]uint32{FieldEntry: 10427}}})
++	s.MonsterMove(m)
++	o, _ := s.Get(m.GUID)
++	s.mu.Lock()
++	so := s.objects[m.GUID]
++	so.MoveBegin = time.Now().Add(-o.MoveDur * 3 / 10) // 30% of 241 yd = 72 yd along the first leg
++	s.mu.Unlock()
++	o, _ = s.Get(m.GUID)
++	if o.Z < 99 || o.X < 70 || o.X > 75 || o.Y > 1 {
++		t.Fatalf("not on the first leg: %+v", o)
++	}
++	s.mu.Lock()
++	so.MoveBegin = time.Now().Add(-o.MoveDur * 3 / 4) // 75% = 81 of the 141 yd second leg: (100, 57, 43)
++	s.mu.Unlock()
++	o, _ = s.Get(m.GUID)
++	if o.X < 99 || o.Y < 55 || o.Y > 60 || o.Z < 40 || o.Z > 45 {
++		t.Fatalf("not on the second leg: %+v", o)
++	}
++}
++
++func TestMonsterMoveCatmullromPath(t *testing.T) {
++	var w Writer
++	w.PackedGUID(7)
++	w.U8(0)
++	w.F32(0)
++	w.F32(0)
++	w.F32(0)
++	w.U32(1)
++	w.U8(monsterMoveNormal)
++	w.U32(splineFlying)
++	w.U32(1000)
++	w.U32(2)
++	w.F32(10)
++	w.F32(0)
++	w.F32(0)
++	w.F32(10)
++	w.F32(10)
++	w.F32(0)
++	m, err := ParseMonsterMove(w.Bytes())
++	if err != nil || len(m.Path) != 3 || m.Path[0] != [3]float32{} || m.Dest != [3]float32{10, 10, 0} {
++		t.Fatalf("smooth path wrong: %+v %v", m, err)
++	}
++}
+diff --git a/zeppelin/wow/objects.go b/zeppelin/wow/objects.go
+index 0997251..447abf3 100644
+--- a/zeppelin/wow/objects.go
++++ b/zeppelin/wow/objects.go
+@@ -55,8 +55,11 @@ type Object struct {
+ 	O       float32
+ 	HasPos  bool
+ 	Values  map[uint16]uint32
+-	// an in-flight monster move: position is interpolated from MoveFrom to MoveDest
++	// an in-flight monster move: position is interpolated along MovePath (MoveFrom first,
++	// MoveDest last) by distance travelled, MoveLen = cumulative length at each point
+ 	MoveFrom, MoveDest [3]float32
++	MovePath           [][3]float32
++	MoveLen            []float32
+ 	MoveBegin          time.Time
+ 	MoveDur            time.Duration
+ 	Auras              map[uint8]uint32 // visible aura slot -> spell id
+@@ -152,7 +155,8 @@ func (s *Store) Move(guid uint64, x, y, z float32) {
+ 	s.mu.Unlock()
+ }
+ 
+-// MonsterMove records a spline move; queries interpolate along it (start -> destination).
++// MonsterMove records a spline move; queries interpolate along every point of its path at a
++// constant speed (the server times a spline by segment length / velocity).
+ func (s *Store) MonsterMove(m MonsterMove) {
+ 	s.mu.Lock()
+ 	defer s.mu.Unlock()
+@@ -164,8 +168,18 @@ func (s *Store) MonsterMove(m MonsterMove) {
+ 		o.X, o.Y, o.Z, o.HasPos, o.MoveDur = m.Start[0], m.Start[1], m.Start[2], true, 0
+ 		return
+ 	}
+-	o.MoveFrom, o.MoveDest, o.MoveBegin, o.MoveDur, o.HasPos = m.Start, m.Dest, time.Now(), m.Duration, true
+-	o.X, o.Y, o.Z = m.Start[0], m.Start[1], m.Start[2]
++	path := m.Path
++	if len(path) < 2 {
++		path = [][3]float32{m.Start, m.Dest}
++	}
++	lens := make([]float32, len(path))
++	for i := 1; i < len(path); i++ {
++		dx, dy, dz := path[i][0]-path[i-1][0], path[i][1]-path[i-1][1], path[i][2]-path[i-1][2]
++		lens[i] = lens[i-1] + float32(math.Sqrt(float64(dx*dx+dy*dy+dz*dz)))
++	}
++	o.MoveFrom, o.MoveDest, o.MoveBegin, o.MoveDur, o.HasPos = path[0], path[len(path)-1], time.Now(), m.Duration, true
++	o.MovePath, o.MoveLen = path, lens
++	o.X, o.Y, o.Z = path[0][0], path[0][1], path[0][2]
+ }
+ 
+ // settle advances an in-flight move to now (caller holds the lock).
+@@ -178,9 +192,26 @@ func settle(o *Object) {
+ 		o.X, o.Y, o.Z, o.MoveDur = o.MoveDest[0], o.MoveDest[1], o.MoveDest[2], 0
+ 		return
+ 	}
+-	o.X = o.MoveFrom[0] + (o.MoveDest[0]-o.MoveFrom[0])*f
+-	o.Y = o.MoveFrom[1] + (o.MoveDest[1]-o.MoveFrom[1])*f
+-	o.Z = o.MoveFrom[2] + (o.MoveDest[2]-o.MoveFrom[2])*f
++	if len(o.MovePath) < 2 || o.MoveLen[len(o.MoveLen)-1] <= 0 {
++		o.X = o.MoveFrom[0] + (o.MoveDest[0]-o.MoveFrom[0])*f
++		o.Y = o.MoveFrom[1] + (o.MoveDest[1]-o.MoveFrom[1])*f
++		o.Z = o.MoveFrom[2] + (o.MoveDest[2]-o.MoveFrom[2])*f
++		return
++	}
++	d := f * o.MoveLen[len(o.MoveLen)-1]
++	i := sort.Search(len(o.MoveLen), func(k int) bool { return o.MoveLen[k] >= d })
++	if i < 1 {
++		i = 1
++	}
++	a, b := o.MovePath[i-1], o.MovePath[i]
++	seg := o.MoveLen[i] - o.MoveLen[i-1]
++	g := float32(0)
++	if seg > 0 {
++		g = (d - o.MoveLen[i-1]) / seg
++	}
++	o.X = a[0] + (b[0]-a[0])*g
++	o.Y = a[1] + (b[1]-a[1])*g
++	o.Z = a[2] + (b[2]-a[2])*g
+ }
+ 
+ // ApplyAuras records an aura update (AURA_UPDATE_ALL replaces the set).
+-- 
+2.34.1
+
