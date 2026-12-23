@@ -69,9 +69,15 @@ def rare_scan(zone, map_id):
 @click.option('--map', 'map_id', type=int)
 @click.option('--slot', type=int, help='zone slot: picks the ID block (Thousand Needles = 0)')
 @click.option('--pick', multiple=True, help='shape:entry[,entry...]  first entry = template source; the rest add spawn spots')
+@click.option('--add', is_flag=True, help='append TODO rares for --pick to an existing plan (a stock-only plan gets its generated rares)')
 @click.option('--restyle', is_flag=True, help='fill null `display` fields with a zone-unique skin (and size 1.15)')
-def rare_plan(zone_name, init, zone, map_id, slot, pick, restyle):
-    """Show a zone plan, seed one with --init, or fill its rares' looks with --restyle.
+def rare_plan(zone_name, init, zone, map_id, slot, pick, add, restyle):
+    """Show a zone plan, seed one with --init, add generated rares with --add, or fill looks with --restyle.
+
+    \b
+    zep world rare plan Desolace --add --pick camp:4636 --pick roaming:4727
+    Rares are appended in order, so their index (entry 9440000 + 100*slot + i, items, quests, pools) follows
+    the rares already in the plan: never reorder or delete a built rare.
 
     \b
     Look rules: `display` = a stock display of the source's model whose skin no creature in the
@@ -79,6 +85,18 @@ def rare_plan(zone_name, init, zone, map_id, slot, pick, restyle):
     the source mob (default 1.15); DisplayScale is derived so a display's own DBC scale cancels.
     """
     p = rl.plan_path(zone_name)
+    if add:
+        plan = json.loads(p.read_text())
+        picks = [(x.split(':')[0], [int(v) for v in x.split(':')[1].split(',')]) for x in pick]
+        try:
+            new = rl.plan_add(plan, picks)
+        except ValueError as e:
+            raise click.ClickException(str(e))
+        p.write_text(json.dumps(plan, indent=2) + '\n')
+        for r in new:
+            click.echo(f"added {r['key']} from {r['source']} ({r['shape']}, lvl {r['level']}, display {r['display']})")
+        click.echo('fill the TODO fields (name, trophy, quests with ender_key, green/blue), then `rare build`')
+        return
     if restyle:
         plan = json.loads(p.read_text())
         for key, did in rl.restyle(plan):

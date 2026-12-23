@@ -366,9 +366,10 @@ def restyle(plan, mobs=None):
     return out
 
 
-def plan_init(zone_id, map_id, zone_name, slot, picks):
-    """Seed a plan from the scan. picks = [(shape, [source entries])]; first entry = template source."""
-    mobs, stock = scan(zone_id, map_id)
+def seed_rares(map_id, mobs, stock, picks, taken=()):
+    """New TODO rare rows for picks = [(shape, [source entries])] (first entry = template source), each
+    with its camp points or out-and-back patrol and a zone-unique display. `taken` = displays already used
+    by the plan's own rares, so two rares of one model never share a skin."""
     by = {m['entry']: m for m in mobs}
     rares = []
     for i, (shape, entries) in enumerate(picks):
@@ -376,8 +377,8 @@ def plan_init(zone_id, map_id, zone_name, slot, picks):
         sp = [s for e in entries for s in by[e]['spawns']]
         r = dict(key=src['name'].lower().replace(' ', '_'), source=entries[0], name='TODO', subname='',
                  level=min(src['maxlevel'] + 1, MAX_PLAYER_LEVEL), size=RARE_SIZE, display=None, respawn=4 * 3600, shape=shape,
-                 trophy=dict(name='TODO', display=0),
-                 quests={s: dict(ender=0, title='TODO', details='TODO', objectives='TODO', request='TODO',
+                 trophy=dict(name='TODO', display=0, description='TODO'),
+                 quests={s: dict(ender_key='TODO', title='TODO', details='TODO', objectives='TODO', request='TODO',
                                  offer='TODO') for s in 'AH'},
                  green=dict(base=0, name='TODO', ilvl=0, req=0, stats={}),
                  blue=dict(base=0, name='TODO', ilvl=0, req=0, stats={}))
@@ -389,8 +390,35 @@ def plan_init(zone_id, map_id, zone_name, slot, picks):
             r['long_legs'] = legs
         rares.append(r)
     used = zone_skins([m['entry'] for m in mobs + stock])
+    for did in taken:
+        if did:
+            d = _disp(did)
+            used.add((d['model'], d['skins']))
     for r in rares:
         r['display'] = pick_display(r['source'], used)
+        if r['display']:
+            d = _disp(r['display'])
+            used.add((d['model'], d['skins']))
+    return rares
+
+
+def plan_add(plan, picks):
+    """Append seeded TODO rares for picks to an existing plan (a zone seeded with stock rares only, or one
+    that gets more rares later). Refuses a source that already has a rare in the plan."""
+    have = {r['source'] for r in plan['rares']}
+    dup = [e[0] for _, e in picks if e[0] in have]
+    if dup:
+        raise ValueError(f'plan already has a rare from {dup}')
+    mobs, stock = scan(plan['zone'], plan['map'])
+    new = seed_rares(plan['map'], mobs, stock, picks, [r.get('display') for r in plan['rares']])
+    plan['rares'] += new
+    return new
+
+
+def plan_init(zone_id, map_id, zone_name, slot, picks):
+    """Seed a plan from the scan. picks = [(shape, [source entries])]; first entry = template source."""
+    mobs, stock = scan(zone_id, map_id)
+    rares = seed_rares(map_id, mobs, stock, picks)
     own_starter = {int(r[0]) for r in _q(
         "SELECT DISTINCT ct.entry FROM creature_template ct JOIN creature_loot_template l ON l.Entry = ct.lootid "
         "JOIN item_template it ON it.entry = l.Item WHERE it.startquest > 0 AND it.Quality > 0 "
@@ -704,9 +732,11 @@ def _item(base_id, entry, spec, quality):
         row[f'stat_value{n}'] = int(v)
     row['StatsCount'] = len(stats)
     row['DisenchantID'], row['RequiredDisenchantSkill'] = _disenchant(cls, quality, il)
-    # price from the stock items of the same class/quality/ilvl (the base item's price is for its own level)
+    # price from the stock items of the same class/quality/ilvl (the base item's price is for its own level);
+    # stock only (entry < 60000), or every zone built later shifts the prices of the zones built before it
     pr = _q(f"SELECT ROUND(AVG(SellPrice)), ROUND(AVG(BuyPrice)) FROM item_template WHERE class = {cls} AND "
-            f"Quality = {quality} AND InventoryType = {inv} AND ItemLevel BETWEEN {il - 2} AND {il + 2} AND SellPrice > 0")
+            f"Quality = {quality} AND InventoryType = {inv} AND ItemLevel BETWEEN {il - 2} AND {il + 2} AND SellPrice > 0 "
+            f"AND entry < 60000")
     if pr and pr[0][0] not in (None, '', 'NULL'):
         row['SellPrice'], row['BuyPrice'] = int(float(pr[0][0])), int(float(pr[0][1]))
     for k in ('buy', 'sell'):
