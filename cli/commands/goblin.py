@@ -663,6 +663,12 @@ def _client_has_file(rel):
     return rel.upper().replace("\\", "/") in _PATCH_Q_FILES
 
 
+def _in_patch_q(rel):
+    """True when PATCH-Q's curate manifest carries `rel` (see _client_has_file)."""
+    _client_has_file("")                      # loads _PATCH_Q_FILES
+    return rel.upper().replace("\\", "/") in (_PATCH_Q_FILES or ())
+
+
 class _GenCtx:
     def __init__(self, sfx, col=None, profile=None):
         import mysql.connector
@@ -1057,6 +1063,64 @@ def _contributor_closure(requested):
                     if d not in closure:
                         closure.add(d); changed = True
     return closure
+
+
+@goblin.command("hd-sources")
+@click.option("--port", "port", type=click.Choice(sorted(_PROFILES.PROFILES)), required=True,
+              help="Port whose shipped item textures to audit.")
+@click.option("--json", "json_out", type=click.Path(dir_okay=False),
+              help="Also write the full report (every copy, abs paths) as JSON.")
+@click.option("--missing", is_flag=True, help="Print only textures with no source.")
+def hd_sources(port, json_out, missing):
+    """List higher-res sources for the item BLPs a port ships (ACI-598).
+
+    \b
+    Every Item\\ObjectComponents / Item\\TextureComponents BLP under the port
+    zpak's mpq/source-assets, with its shipped size, the 4.3.4 original size
+    (Whitemane extract), the target size and every copy of the same client path
+    in the community packs (Maribeth patch-hd-everything, Project Reforged, the
+    wotlkhd client, cata-sl-retroport, Appletrey) and the retail CASC store.
+    Report only: nothing is copied or shipped.
+
+    \b
+    Rules / traps:
+      * target = 2x the WotLK region, the section size at componentTextureLevel 9
+        (512 atlas; HD settings use 9, the default 8 = 256 atlas = 1x). Stock
+        PATCH-Q armour is 4x (Reforged 512x256 TU) and draws at that size.
+      * The port cuts every TextureComponent to 1x (I-486 _fit_texture_components),
+        so a 2x Cata original counts as a source: the higher-res file is the one
+        we already have and throw away.
+      * ObjectComponents (capes, helms, shoulders, weapons) count a copy only when
+        it is larger than the Cata original.
+      * Column 1: 'patch-q' = PATCH-Q ships that path; the PATCH-Z build drops the
+        port's copy, so PATCH-Q's HD file draws (nothing to do). 'stock' = a stock
+        3.3.5a path PATCH-Q does not carry: the port's Cata copy ships over it.
+
+    \b
+    Examples:
+      zep goblin hd-sources --port gilneas
+      zep goblin hd-sources --port goblin --missing --json /tmp/goblin_hd.json
+    """
+    from lib import hd_item_sources as H
+    profile = _PROFILES.get(port)
+    ctx = _GenCtx.__new__(_GenCtx)          # whitemane_file only: no DB connection
+    ctx._wm_index = None
+    rows = H.report(profile.zpak_dir, ctx.whitemane_file, _stock_client_file, _in_patch_q)
+    shown = [r for r in rows if not r["best"]] if missing else rows
+    click.echo(H.text(shown))
+    have = sum(1 for r in rows if r["best"])
+    by = {}
+    for r in rows:
+        if r["best"]:
+            by[r["best"]["src"]] = by.get(r["best"]["src"], 0) + 1
+    click.echo("\n%d item BLPs: %d with a source (%s), %d with none; %d patch-q (dropped "
+               "at build, PATCH-Q's HD copy wins), %d stock (our copy replaces the stock file)" % (
+        len(rows), have, ", ".join("%s %d" % kv for kv in sorted(by.items())), len(rows) - have,
+        sum(1 for r in rows if r["client"] == "patch-q"),
+        sum(1 for r in rows if r["client"] == "stock")))
+    if json_out:
+        H.write_json(rows, json_out)
+        click.echo("JSON: %s" % json_out)
 
 
 @goblin.command("scope")
