@@ -13472,5 +13472,29 @@
   ],
   "result_sha256": "916cdbfe92ed1212320157f66af9e8c0c73f3cfe597553ac84a77cad0dc639ea",
   "base_winner": true
+ },
+ "creature/madscientist2/madscientist2.m2": {
+  "source": "retail",
+  "note": "I-490 portrait camera: auto framing (zep model portrait-fix, ratio 1.6, y 0.2, min share 0.3).",
+  "base_sha256": "dd29736e450c77414946abc651b941931821eedf38ecb6e53e3b55ac92d2128a",
+  "ops": [
+   {
+    "op": "m2.camera.set",
+    "index": 1,
+    "pos": [
+     1.0969,
+     -0.8284,
+     1.6453
+    ],
+    "target": [
+     0.1705,
+     -0.1566,
+     1.5796
+    ],
+    "fov": 0.7854
+   }
+  ],
+  "result_sha256": "8d1d5bded1c6b6a412bfba709f1b7ffa679a8ec7b4f7fb51966d8481acdfeacb",
+  "base_winner": true
  }
 }
