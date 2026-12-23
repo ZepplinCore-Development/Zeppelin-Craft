@@ -100,15 +100,39 @@ def shipped_siblings(craft_root: Path, exclude: Iterable[str] = ()) -> Dict[str,
     return out
 
 
+def visible(geoset: int, geoset_data: int) -> bool:
+    """Is this geoset drawn on a monster display? (wowdecomp CCharacterComponent::ApplyMonsterGeosets:
+    creature_geoset_data 0 shows every geoset; else each non-zero nibble N of group G (bits 0-3 = 100s
+    ... 28-31 = 800s) hides G00-G99 and shows G+N only.)"""
+    g = geoset // 100
+    if not geoset_data or not 1 <= g <= 8:
+        return True
+    n = (geoset_data >> (4 * (g - 1))) & 0xF
+    return not n or geoset == g * 100 + n
+
+
+def effect_only(batches: Sequence[dict]) -> bool:
+    """Every visible batch on the slot is a blended overlay pass (material layer > 0, blend mode >= 2:
+    alpha / additive over the base). A blank there is still drawn: CM2SceneRender binds the unset
+    texture as null and the renderer samples its white default, so the overlay is a white wash, not a
+    white hole. Labelled EFFECT so its fill gets a look check of its own."""
+    return bool(batches) and all(b['layer'] > 0 and b['blend'] >= 2 for b in batches)
+
+
 def audit(cdi: Dict[int, dict], cmd: Dict[int, dict], m2_file, has_blp,
-          only: Optional[set] = None) -> List[dict]:
+          only: Optional[set] = None, skin_file=None) -> List[dict]:
     """Rows whose loaded M2 needs a skin slot that is blank or names a BLP nobody ships.
 
     cdi/cmd: live CreatureDisplayInfo / CreatureModelData rows by id.
     m2_file(path_n) -> Path | None: the M2 the client loads for a normalised path.
     has_blp(path_n) -> bool: a BLP the client can load at that normalised path.
+    skin_file(path_n) -> Path | None: its <name>00.skin. Given, a slot counts only when a batch on a
+    geoset this display shows samples it (ACI-604: ~170 of 200 BLANKs were texture records no batch
+    reads); a blank slot only overlay passes read is kind EFFECT (still drawn white). Without it every type 11/12/13 record
+    counts (the old rule).
     """
     tables: Dict[str, list] = {}
+    draws: Dict[str, Optional[dict]] = {}
     out = []
     for did in sorted(cdi):
         if only is not None and did not in only:
@@ -128,9 +152,105 @@ def audit(cdi: Dict[int, dict], cmd: Dict[int, dict], m2_file, has_blp,
             continue
         nm = names(row)
         folder = path.rsplit('/', 1)[0] + '/'
-        for i in sf.needed(table):
+        need = sf.needed(table)
+        reads: Dict[int, list] = {}
+        if skin_file is not None:
+            if path not in draws:
+                sk = skin_file(path)
+                draws[path] = sf.drawn(m2_file(path).read_bytes(), sk.read_bytes()) if sk else None
+            if draws[path] is not None:
+                gd = int(row.get('creature_geoset_data') or 0)
+                reads = {i: [b for b in bs if visible(b['geoset'], gd)] for i, bs in draws[path].items()}
+                need = sorted(i for i, bs in reads.items() if bs)
+        for i in need:
             if not nm[i]:
-                out.append({'display': did, 'model': path, 'slot': i + 1, 'kind': 'BLANK', 'name': ''})
+                kind = 'EFFECT' if effect_only(reads.get(i, [])) else 'BLANK'
+                out.append({'display': did, 'model': path, 'slot': i + 1, 'kind': kind, 'name': ''})
             elif not has_blp(folder + nm[i].lower() + '.blp'):
                 out.append({'display': did, 'model': path, 'slot': i + 1, 'kind': 'MISSING', 'name': nm[i]})
     return out
+
+
+def _transform(src: str, dst: str):
+    """How a sibling's name in one slot becomes its name in another: an appended suffix
+    (GnomeMechaStriderSkinBlue -> ...Blue1) or one changed character (DragonSkin1Blue -> DragonSkin2Blue)."""
+    a, b = src.lower(), dst.lower()
+    if b.startswith(a) and len(b) > len(a):
+        return ('suffix', dst[len(src):])
+    if len(a) == len(b):
+        diff = [k for k in range(len(a)) if a[k] != b[k]]
+        if len(diff) == 1:
+            return ('sub', a[diff[0]], dst[diff[0]])
+    return None
+
+
+def _apply(t, name: str) -> Optional[str]:
+    if t[0] == 'suffix':
+        return name + t[1]
+    k = name.lower().find(t[1])
+    return name[:k] + t[2] + name[k + 1:] if k >= 0 else None
+
+
+def display_fill(ours: Sequence[str], siblings: Iterable[Sequence[str]], has_name, colour=None,
+                 spare: Sequence[str] = (), want: Optional[Iterable[int]] = None
+                 ) -> Tuple[Tuple[str, str, str], Dict[int, str]]:
+    """ACI-604: fill each blank slot of a STOCK display on a mesh another zpak swapped.
+
+    Per blank slot i (siblings = displays on the same model whose names ship), first rule that gives a
+    name wins:
+      match   a sibling agreeing with one of OUR filled slots (sibling_fill's rule);
+      stem    the siblings' own slot-j -> slot-i naming applied to our slot j, when that BLP ships
+              (MechaStriderSkin_BluePurple -> ...BluePurple1, like GnomeMechaStriderSkinBlue -> ...Blue1);
+      colour  the sibling whose slot-j texture's mean colour is nearest ours (colour(name) -> rgb | None);
+      common  the most common sibling name;
+      lone    no sibling fills it: the one BLP in the model dir the mesh does not name itself (`spare`),
+              when there is exactly one and this is the only slot asked for (HD Uther: uther_skin).
+    want: the slot indices (0..2) to fill, default every blank one.
+    has_name(name) -> bool: <model dir>/<name>.blp ships. Returns the names and {slot index: rule}."""
+    ours = tuple(str(x or '').strip() for x in ours)
+    sibs = [tuple(str(x or '').strip() for x in s) for s in siblings]
+    out, how = list(ours), {}
+    want = sorted(set(range(3) if want is None else want))
+    for i in want:
+        if ours[i]:
+            continue
+        cand = [s for s in sibs if s[i] and has_name(s[i])]
+        if not cand:
+            if len(spare) == 1 and len(want) == 1:
+                out[i], how[i] = spare[0], 'lone'
+            continue
+        filled = [j for j in range(3) if ours[j] and j != i]
+        m = sibling_fill(ours, cand)
+        if any(s[i] == m[i] and any(s[j].lower() == ours[j].lower() for j in filled) for s in cand):
+            out[i], how[i] = m[i], 'match'
+            continue
+        stems = Counter()
+        for s in cand:
+            for j in filled:
+                t = s[j] and _transform(s[j], s[i])
+                got = t and _apply(t, ours[j])
+                if got and has_name(got):
+                    stems[got] += 1
+        if stems:
+            top = max(stems.values())
+            out[i], how[i] = sorted(n for n, c in stems.items() if c == top)[0], 'stem'
+            continue
+        if colour is not None:
+            best = None
+            for j in filled:
+                c0 = colour(ours[j])
+                if c0 is None:
+                    continue
+                for s in cand:
+                    c1 = s[j] and colour(s[j])
+                    if c1 is not None:
+                        d = sum((x - y) ** 2 for x, y in zip(c0, c1))
+                        if best is None or (d, s[i]) < best[:2]:
+                            best = (d, s[i])
+            if best:
+                out[i], how[i] = best[1], 'colour'
+                continue
+        tup = Counter(s[i] for s in cand).most_common()
+        top = tup[0][1]
+        out[i], how[i] = sorted(n for n, c in tup if c == top)[0], 'common'
+    return tuple(out), how

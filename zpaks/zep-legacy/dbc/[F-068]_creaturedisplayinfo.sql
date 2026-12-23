@@ -11,6 +11,6 @@ INSERT INTO `creaturedisplayinfo` (
     `creature_geoset_data`, `obj_effect_package_id`
 ) VALUES (
     39097, 7216, 0, 0, 1.0,
-    255, '', '', '',
+    255, 'murlocmount_body', 'murlocmount_saddle', '',
     '', 0, 0, 0, 0, 0, 0
 );

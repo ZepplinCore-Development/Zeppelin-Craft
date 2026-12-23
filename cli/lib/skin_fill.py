@@ -36,6 +36,37 @@ def needed(table: Sequence[Tuple[int, str]]) -> List[int]:
     return sorted({t - 11 for t, _ in table if t in (11, 12, 13)})
 
 
+def drawn(m2: bytes, skin: bytes) -> Dict[int, List[dict]]:
+    """Variation indices (0..2) a batch of this skin profile actually samples -> those batches.
+
+    needed() lists the texture RECORDS of type 11/12/13; an HD/retail mesh often carries a record no
+    batch samples (HD TallStrider: a type-13 record, one batch, on slot 11), and an unread slot never
+    draws white. Each batch reads textureCount units from textureLookup[textureComboIndex..] (ACI-604).
+    Per batch: geoset id, material layer, texture unit, blend mode (M2Material), triangle count."""
+    tab = texture_table(m2)
+    if not tab or skin[:4] != b'SKIN' or len(m2) < 0x88:
+        return {}
+    nm, om = struct.unpack_from('<II', m2, 0x70)
+    nl, ol = struct.unpack_from('<II', m2, 0x80)
+    look = [struct.unpack_from('<H', m2, ol + 2 * i)[0] for i in range(nl) if ol + 2 * i + 2 <= len(m2)]
+    ns, osub = struct.unpack_from('<II', skin, 0x1C)
+    nb, ob = struct.unpack_from('<II', skin, 0x24)
+    out: Dict[int, List[dict]] = {}
+    for b in range(nb):
+        if ob + 24 * b + 24 > len(skin):
+            break
+        _fl, _pp, _sh, sub, _g, _c, mat, layer, tc, combo = struct.unpack_from('<BbHHHHHHHH', skin, ob + 24 * b)
+        geo = struct.unpack_from('<H', skin, osub + 48 * sub)[0] if sub < ns else -1
+        tris = struct.unpack_from('<H', skin, osub + 48 * sub + 10)[0] // 3 if sub < ns else 0
+        blend = struct.unpack_from('<H', m2, om + 4 * mat + 2)[0] if mat < nm else 0
+        for k in range(tc):
+            ti = look[combo + k] if combo + k < len(look) else -1
+            if 0 <= ti < len(tab) and tab[ti][0] in (11, 12, 13):
+                out.setdefault(tab[ti][0] - 11, []).append(
+                    {'batch': b, 'geoset': geo, 'layer': layer, 'unit': k, 'blend': blend, 'tris': tris})
+    return out
+
+
 def is_blank(names: Sequence[str], need: Iterable[int]) -> bool:
     need = list(need)
     return bool(need) and all(not str(names[i] if i < len(names) else '').strip() for i in need)

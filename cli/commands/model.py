@@ -2234,6 +2234,17 @@ def model_skin_slots(zpaks, displays, spawned_only):
     \b
       BLANK    the slot the model reads is empty          -> untextured white batch
       MISSING  the name has no <model dir>/<name>.blp in any served patch or the stock client
+      EFFECT   the slot is blank and only blended overlay passes (layer > 0, blend >= 2) read it: still a
+               defect, the unset texture binds the renderer's white default, an additive white wash
+               (HD water elemental slot 2, which the pack's own row 28992 fills with watersplasharm)
+      STOCK    blank, but the mesh is the stock one: the row draws as in the stock client (Blizzard test rows)
+
+    A slot counts only when a batch of the loaded <name>00.skin, on a geoset the display shows
+    (creature_geoset_data), samples it: HD meshes carry type 11/12/13 records no batch reads (ACI-604).
+    --fill-sql FILE writes one UPDATE per BLANK display, each blank slot taken from the displays on the
+    same model when that BLP ships (rules match / stem / colour / common / lone, lib.skin_slots.display_fill),
+    EFFECT slots too; a slot with no usable sibling stays listed. STOCK rows are never filled. Put the file in the zpak that
+    ships the mesh (zep-hd-curated/dbc/[I-604]_creaturedisplayinfo.sql), `zep dbc db apply --changed`, PATCH-Z.
 
     Typical cause: an HD/retroport mesh adds a skin slot (zep-hd-curated Ogre02: type 13 loincloth) and a
     display row from ANOTHER zpak (a faithful Cata port) never fills it. Fix in the later-applying zpak; the
@@ -2244,11 +2255,13 @@ def model_skin_slots(zpaks, displays, spawned_only):
     Examples:
         zep model skin-slots --zpak zep-gilneas-start --zpak zep-goblin-start
         zep model skin-slots --display 30492
+        zep model skin-slots --spawned-only --fill-sql 'zpaks/zep-hd-curated/dbc/[I-604]_creaturedisplayinfo.sql'
     """
     from commands.terrain import _dbc_query
     from commands.sql import run_mysql_query
     from lib import model_sources as ms
     from lib import skin_slots
+    from lib import skin_fill as sf
 
     def rows(sql):
         ok, out = _dbc_query(sql)
@@ -2259,7 +2272,8 @@ def model_skin_slots(zpaks, displays, spawned_only):
         return [dict(zip(hdr, l.split('\t'))) for l in lines[1:]]
 
     cdi = {int(r['id']): r for r in rows('SELECT id, model_id, extended_display_info_id, texture_variation_1, '
-                                         'texture_variation_2, texture_variation_3 FROM creaturedisplayinfo')}
+                                         'texture_variation_2, texture_variation_3, creature_geoset_data '
+                                         'FROM creaturedisplayinfo')}
     cmd = {int(r['id']): r for r in rows('SELECT id, model_path FROM creaturemodeldata')}
 
     only = set(displays) or None
@@ -2281,21 +2295,77 @@ def model_skin_slots(zpaks, displays, spawned_only):
     if spawned_only:
         only = (only if only is not None else set(cdi)) & set(users)
 
-    win = _winning_m2_files(('.m2', '.blp'), shipped=True)
+    win = _winning_m2_files(('.m2', '.blp', '.skin'), shipped=True)
 
     def m2_file(p):
         return win[p][1] if p in win else ms.stock_asset(p)
 
+    def skin_file(p):
+        return m2_file(p[:-3] + '00.skin')
+
     def has_blp(p):
         return p in win or ms.stock_asset(p) is not None
 
-    found = skin_slots.audit(cdi, cmd, m2_file, has_blp, only)
+    found = skin_slots.audit(cdi, cmd, m2_file, has_blp, only, skin_file=skin_file)
     for f in found:
         src = win.get(f['model'], ('stock',))[0]
+        if f['kind'] == 'BLANK' and src == 'stock':
+            f['kind'] = 'STOCK'                          # stock mesh + stock row: draws as the stock client does
         who = '; '.join(users.get(f['display'], [])[:3]) or '-'
         click.echo(f"{f['display']:>6}  slot{f['slot']} {f['kind']:<7} {f['name'] or '-':<28} "
                    f"{f['model']} [{src}]  {owner.get(f['display'], '')}  {who}")
     click.echo(f'{len(found)} finding(s) over {len(only) if only is not None else len(cdi)} display(s)')
+    if fill_sql:
+        sibs: Dict[str, List[Tuple[str, str, str]]] = {}
+        for r in cdi.values():
+            m = cmd.get(int(r.get('model_id') or 0))
+            if m and not int(r.get('extended_display_info_id') or 0):
+                sibs.setdefault(skin_slots.norm_model(m.get('model_path')), []).append(skin_slots.names(r))
+        blank: Dict[int, List[int]] = {}
+        for f in found:
+            if f['kind'] in ('BLANK', 'EFFECT'):    # STOCK rows are listed, never filled
+                blank.setdefault(f['display'], []).append(f['slot'])
+        colours: Dict[str, object] = {}
+
+        def colour_of(path_n):
+            if path_n not in colours:
+                colours[path_n] = None
+                f = win[path_n][1] if path_n in win else ms.stock_asset(path_n)
+                if f:
+                    try:
+                        from PIL import Image
+                        colours[path_n] = Image.open(f).convert('RGB').resize((1, 1), Image.BOX).getpixel((0, 0))
+                    except Exception:
+                        pass
+            return colours[path_n]
+
+        lines, left = [], []
+        for did in sorted(blank):
+            path = next(f['model'] for f in found if f['display'] == did)
+            folder = path.rsplit('/', 1)[0] + '/'
+            hard = {n for _, n in sf.texture_table(m2_file(path).read_bytes())}
+            spare = sorted(k[len(folder):-4] for k in win if k.startswith(folder) and k.endswith('.blp')
+                           and '/' not in k[len(folder):] and k not in hard)
+            got, how = skin_slots.display_fill(
+                skin_slots.names(cdi[did]), sibs.get(path, []),
+                lambda n: has_blp(folder + n.lower() + '.blp'), lambda n: colour_of(folder + n.lower() + '.blp'),
+                spare=spare, want=[i - 1 for i in blank[did]])
+            sets = [f"`{skin_slots.SLOTS[i - 1]}` = '{got[i - 1].replace(chr(39), chr(39) * 2)}'"
+                    for i in blank[did] if got[i - 1]]
+            left += [f'{did} slot{i}' for i in blank[did] if not got[i - 1]]
+            if sets:
+                who = '; '.join(users.get(did, [])[:2])
+                rule = ','.join(f'{i + 1}:{r}' for i, r in sorted(how.items()))
+                lines.append(f"UPDATE `creaturedisplayinfo` SET {', '.join(sets)} WHERE `id` = {did};"
+                             f"  -- {path} [{rule}] {who}")
+        Path(fill_sql).write_text(
+            f'-- [{tag}] stock displays on a mesh this zpak swaps: fill each skin slot a visible batch of the\n'
+            f'-- loaded mesh samples but the row leaves blank (draws untextured white), from the displays on the\n'
+            f'-- same model. Generated by `zep model skin-slots --spawned-only --fill-sql`; regenerate, do not edit.\n'
+            f'-- Applies after [F-216]_creaturedisplayinfo.sql (filename order). Idempotent UPDATEs.\n\n'
+            + '\n'.join(lines) + '\n')
+        click.echo(f'{fill_sql}: {len(lines)} display(s) filled; no sibling for: {", ".join(left) or "none"}')
+
 
 @model.command('anim-weights')
 @click.argument('paths', nargs=-1, required=True, type=click.Path(exists=True, dir_okay=False))
