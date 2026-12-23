@@ -27,6 +27,35 @@ local BACKDROP = { bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interfac
 local BG, BORDER, SLOT_BG = { 0.06, 0.06, 0.06, 0.92 }, { 0, 0, 0, 1 }, { 0.10, 0.10, 0.10, 1 };
 local ACCENT = { 0.20, 0.80, 1.00 };
 local QUEST_BORDER = { 1.0, 0.82, 0.0 };
+-- Specialist bags (GetContainerNumFreeSlots' second value, the bag family bit): their slots take the family colour
+-- as background and as a stripe along the bottom, so general items visibly don't go there. Colours as ElvUI's.
+local FAMILY_COLORS = {
+	[0x0001] = { 1.00, 0.69, 0.41 },   -- quiver
+	[0x0002] = { 1.00, 0.69, 0.41 },   -- ammo pouch
+	[0x0004] = { 1.00, 0.69, 0.41 },   -- soul bag
+	[0x0008] = { 0.88, 0.73, 0.29 },   -- leatherworking
+	[0x0010] = { 0.29, 0.30, 0.88 },   -- inscription
+	[0x0020] = { 0.07, 0.71, 0.13 },   -- herbs
+	[0x0040] = { 0.76, 0.02, 0.80 },   -- enchanting
+	[0x0080] = { 0.91, 0.46, 0.18 },   -- engineering
+	[0x0200] = { 0.03, 0.71, 0.81 },   -- gems
+	[0x0400] = { 0.54, 0.40, 0.04 },   -- mining
+};
+local FAMILY_SHADE = 0.35;
+
+local function FamilyColor (bag)
+	if ( bag < 1 ) then
+		return nil;
+	end
+	local _, family = GetContainerNumFreeSlots(bag);
+	family = family or 0;
+	for bit, color in pairs(FAMILY_COLORS) do
+		if ( family % (bit * 2) >= bit ) then
+			return color;
+		end
+	end
+	return nil;
+end
 local NUM_BAGS = NUM_BAG_SLOTS or 4;
 
 local HAS_VAULT = type(GetItemVaultItems) == "function";
@@ -332,6 +361,13 @@ local function StyleSlot (button)
 	button.ilvl = button:CreateFontString(nil, "OVERLAY", "NumberFontNormalSmall");
 	button.ilvl:SetPoint("TOPLEFT", 2, -2);
 	button.icon = icon;
+
+	button.family = button:CreateTexture(nil, "ARTWORK");
+	button.family:SetTexture("Interface\\Buttons\\WHITE8X8");
+	button.family:SetPoint("BOTTOMLEFT", 1, 1);
+	button.family:SetPoint("BOTTOMRIGHT", -1, 1);
+	button.family:SetHeight(3);
+	button.family:Hide();
 end
 
 local function DepositClick (self, button)
@@ -464,6 +500,16 @@ local function UpdateSlot (bag, button)
 	end
 	button:SetBackdropBorderColor(r, g, b, 1);
 
+	local family = button.familyColor;
+	if ( family ) then
+		button:SetBackdropColor(family[1] * FAMILY_SHADE, family[2] * FAMILY_SHADE, family[3] * FAMILY_SHADE, 1);
+		button.family:SetVertexColor(family[1], family[2], family[3], 1);
+		button.family:Show();
+	else
+		button:SetBackdropColor(unpack(SLOT_BG));
+		button.family:Hide();
+	end
+
 	if ( texture ) then
 		ContainerFrame_UpdateCooldown(bag, button);
 	else
@@ -491,6 +537,7 @@ local function LayoutBags ()
 				size = GetContainerNumSlots(bag) or 0;
 			end
 			local slots = bagButtons[bag] or {};
+			local family = FamilyColor(bag);
 			for slot = 1, math.max(size, #slots) do
 				if ( slot <= size ) then
 					local button = BagButton(bag, slot);
@@ -498,6 +545,7 @@ local function LayoutBags ()
 					button:ClearAllPoints();
 					button:SetPoint("TOPLEFT", frame.bags, "TOPLEFT", col * (SIZE + GAP), -row * (SIZE + GAP) - offset);
 					button:Show();
+					button.familyColor = family;
 					UpdateSlot(bag, button);
 					index = index + 1;
 				elseif ( slots[slot] ) then
