@@ -44,8 +44,8 @@ INSERT INTO `quest_template` SET
     `RequiredNpcOrGo1` = @ELDERBARK,
     `RequiredNpcOrGoCount1` = 1,
     `LogTitle` = 'The Grovewarden',
-    `LogDescription` = 'Slay Elderbark, the Grovewarden, in the woods just west of the Warsong Lumber Camp, then return to Gurda Ragescar at Splintertree Post.',
-    `QuestDescription` = 'The Grovewarden has a name, $N. The spirits whispered it when I burned one of Yama''s Foulweald beads: Elderbark. An ancient of the Shadethicket, older than the night elves'' oldest tree, and the same sickness that took the Foulweald has crept into its roots. It has decided that our lumber camp is a wound to be closed.$B$BIt walks the woods just west of the Warsong Lumber Camp, east of the post, close enough to hear the peons'' axes, and it is surrounded by the things it has woken. It is old and strong, and it will not fall easily. Clear its guards before you face it. Bring it down, and the forest will go back to sleep.',
+    `LogDescription` = 'Slay Elderbark, the Grovewarden, in the river just west of the Warsong Lumber Camp, then return to Gurda Ragescar at Splintertree Post.',
+    `QuestDescription` = 'The Grovewarden has a name, $N. The spirits whispered it when I burned one of Yama''s Foulweald beads: Elderbark. The eldest of the Shadethicket, a bogbeast that has lain in that riverbed since before the night elves came to this shore, and the same sickness that took the Foulweald has seeped down the river into it. It has decided that our lumber camp is a wound to be closed.$B$BIt lies in the river just west of the Warsong Lumber Camp, east of the post, close enough to hear the peons'' axes, and it is surrounded by the bogbeasts it has woken. It is old and strong, and it will not fall easily. Clear its guards before you face it, and mind your breath under the water. Bring it down, and the river will go back to sleep.',
     `QuestCompletionLog` = 'Return to Gurda Ragescar at Splintertree Post in Ashenvale.',
     `ObjectiveText1` = 'Elderbark slain',
     `VerifiedBuild` = 0;
@@ -60,7 +60,7 @@ INSERT INTO `quest_request_items` (`ID`, `EmoteOnComplete`, `EmoteOnIncomplete`,
 
 DELETE FROM `quest_offer_reward` WHERE `ID` = @QUESTID;
 INSERT INTO `quest_offer_reward` (`ID`, `Emote1`, `RewardText`) VALUES
-    (@QUESTID, 2, 'Silence. For the first time since we came to this forest, the ground is silent.$B$BThe loggers will drink to you tonight, and Kuray''bin will claim he planned it all. Let him. Take one of these - the crews made them from the bark you brought down. Wear it, and remember the forest has a long memory.');
+    (@QUESTID, 2, 'Silence. For the first time since we came to Ashenvale, the river is quiet.$B$BThe loggers will drink to you tonight, and Kuray''bin will claim he planned it all. Let him. Take one of these - the crews made them from the hide and bark you dragged out of the water. Wear it, and remember the river has a long memory.');
 
 DELETE FROM `creature_queststarter` WHERE `quest` = @QUESTID;
 INSERT INTO `creature_queststarter` (`id`, `quest`) VALUES (@GURDA, @QUESTID);

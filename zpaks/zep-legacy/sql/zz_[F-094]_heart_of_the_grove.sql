@@ -32,8 +32,8 @@ INSERT INTO `quest_template` SET
     `RequiredItemId1` = @HEARTWOOD,
     `RequiredItemCount1` = 6,
     `LogTitle` = 'Heart of the Grove',
-    `LogDescription` = 'Bring 6 pieces of Living Heartwood from the Shadethicket elementals to Gurda Ragescar at Splintertree Post.',
-    `QuestDescription` = 'Yama says the Foulweald went mad first - the sickness from Felwood, creeping south. Now Kuray''bin thinks the forest is angry because we cut it. They are both half right. Trees do not get up and walk because they are angry, $N. Something is calling them, and the sickness gives it the strength to be heard.$B$BEvery one of those elementals carries a piece of living heartwood at its core - green wood that should not still be green. Bring me six pieces. I will burn them, and the smoke will show me how deep the sickness has gone into the roots of this forest.',
+    `LogDescription` = 'Bring 6 pieces of Living Heartwood from the Shadethicket bogbeasts to Gurda Ragescar at Splintertree Post.',
+    `QuestDescription` = 'Yama says the Foulweald went mad first - the sickness from Felwood, creeping south. Now Kuray''bin thinks the river is angry because we fell timber on its banks. They are both half right. Bogbeasts do not crawl out of the water because they are angry, $N. Something down there is calling them, and the sickness that runs down the river into the bog gives it the strength to be heard.$B$BEvery one of those bogbeasts carries a piece of living heartwood at its core - a knot of drowned wood that should have rotted long ago, and is still green. Bring me six pieces. I will burn them, and the smoke will show me how deep the sickness has gone into the river.',
     `QuestCompletionLog` = 'Return to Gurda Ragescar at Splintertree Post in Ashenvale.',
     `VerifiedBuild` = 0;
 
@@ -47,7 +47,7 @@ INSERT INTO `quest_request_items` (`ID`, `EmoteOnComplete`, `EmoteOnIncomplete`,
 
 DELETE FROM `quest_offer_reward` WHERE `ID` = @QUESTID;
 INSERT INTO `quest_offer_reward` (`ID`, `Emote1`, `RewardText`) VALUES
-    (@QUESTID, 1, 'Still warm. Still alive. Watch the smoke, $N... there.$B$BThe sickness runs deep, but it all runs to one place: Elderbark, the Grovewarden. Cut off the head and the roots will heal. If it still stands, you know where to find it.');
+    (@QUESTID, 1, 'Still warm. Still alive. Watch the smoke, $N... there.$B$BThe sickness runs deep, but it all runs to one place: Elderbark, the Grovewarden, the oldest thing in that river. Cut off the head and the water will run clean. If it still stands, you know where to find it.');
 
 DELETE FROM `creature_queststarter` WHERE `quest` = @QUESTID;
 INSERT INTO `creature_queststarter` (`id`, `quest`) VALUES (@GURDA, @QUESTID);

@@ -63,7 +63,7 @@ INSERT INTO `quest_request_items` (`ID`, `EmoteOnComplete`, `EmoteOnIncomplete`,
 
 DELETE FROM `quest_offer_reward` WHERE `ID` = @QUESTID;
 INSERT INTO `quest_offer_reward` (`ID`, `Emote1`, `RewardText`) VALUES
-    (@QUESTID, 2, 'Eight strands. Eight families. Ruul would weep to see them.$B$BSit with me a moment while I work. A bead for strength, a bead for the swift foot, a bead for the quiet mind - the furbolgs knew what each one asked of the one who wore it. Choose the strand that suits your path, $N, and carry their ancestors with honour, since they no longer can.$B$BThe sickness did not stop with the furbolgs, $N. Gurda Ragescar at the west gate says the trees themselves have started to walk. Go to her when you can.');
+    (@QUESTID, 2, 'Eight strands. Eight families. Ruul would weep to see them.$B$BSit with me a moment while I work. A bead for strength, a bead for the swift foot, a bead for the quiet mind - the furbolgs knew what each one asked of the one who wore it. Choose the strand that suits your path, $N, and carry their ancestors with honour, since they no longer can.$B$BThe sickness did not stop with the furbolgs, $N. Gurda Ragescar at the west gate says the river itself has risen against us - bogbeasts crawling out of the water at the lumber camp. Go to her when you can.');
 
 DELETE FROM `creature_queststarter` WHERE `quest` = @QUESTID;
 INSERT INTO `creature_queststarter` (`id`, `quest`) VALUES (@YAMA, @QUESTID);

@@ -37,7 +37,7 @@ INSERT INTO `quest_template` SET
     `RequiredNpcOrGoCount2` = 8,
     `LogTitle` = 'Timber Rights',
     `LogDescription` = 'Kill 8 Shadethicket Bark Rippers and 8 Shadethicket Stone Movers, then return to Kuray''bin at Splintertree Post.',
-    `QuestDescription` = 'Every tree we cut, mon, the forest answers. Not the night elves - the forest itself. Walking stone and living bark, the Shadethicket, they call them. They tear down the cutting lines at the lumber camp and drag our peons off the slopes.$B$BHellscream wants timber for the war, and Kuray''bin wants to keep his head. So we make a deal with the forest: it stops walking, or it stops standing.$B$BThe Bark Rippers and Stone Movers roam the woods south of Splintertree, both sides of the road. Break eight of each and the crews can work again.',
+    `QuestDescription` = 'Every log we float down that river, mon, something climbs out after it. Not the night elves - the river itself. Bogbeasts, the Shadethicket, they call them: muck and moss and river stone, rising out of the water where the sickness from Felwood runs down into it. They crawl up the banks at night, tear down the cutting lines at the lumber camp and drag our peons into the shallows.$B$BHellscream wants timber for the war, and Kuray''bin wants to keep his head. So we make a deal with the river: its beasts stay in the water, or they stay in it for good.$B$BThe Bark Rippers and Stone Movers wallow in the river south of Splintertree, both sides of the road. Break eight of each and the crews can work again.',
     `QuestCompletionLog` = 'Return to Kuray''bin at Splintertree Post in Ashenvale.',
     `VerifiedBuild` = 0;
 
@@ -47,11 +47,11 @@ INSERT INTO `quest_template_addon` (`ID`, `AllowableClasses`, `PrevQuestID`, `Pr
 
 DELETE FROM `quest_request_items` WHERE `ID` = @QUESTID;
 INSERT INTO `quest_request_items` (`ID`, `EmoteOnComplete`, `EmoteOnIncomplete`, `CompletionText`) VALUES
-    (@QUESTID, 1, 0, 'The saws are quiet, $N. That means the forest is still winning.');
+    (@QUESTID, 1, 0, 'The saws are quiet, $N. That means the river is still winning.');
 
 DELETE FROM `quest_offer_reward` WHERE `ID` = @QUESTID;
 INSERT INTO `quest_offer_reward` (`ID`, `Emote1`, `RewardText`) VALUES
-    (@QUESTID, 4, 'Ha! Listen to that - axes, mon. Real work again.$B$BBut Gurda says this is not the end of it. Something in the grove keeps waking them up. If she has not put you to work yet, she will.');
+    (@QUESTID, 4, 'Ha! Listen to that - axes, mon. Real work again.$B$BBut Gurda says this is not the end of it. Something down in that water keeps stirring them up. If she has not put you to work yet, she will.');
 
 DELETE FROM `creature_queststarter` WHERE `quest` = @QUESTID;
 INSERT INTO `creature_queststarter` (`id`, `quest`) VALUES (@KURAYBIN, @QUESTID);
