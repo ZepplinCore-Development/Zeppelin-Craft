@@ -586,7 +586,7 @@ LAUNCHING = ('start', 'drive')
 # Commands that send input to a slot's client or read its screen/logs: only on a slot this session holds (ACI-509).
 # Without --slot and with no slot held they refuse (they used to fall through to slot 0, typing into another
 # session's client); `--slot N --force` is the deliberate override.
-HOLDER_ONLY = ('type', 'key', 'click', 'burst', 'scene', 'shot', 'log', 'login', 'stop')
+HOLDER_ONLY = ('type', 'key', 'click', 'burst', 'scene', 'shot', 'log', 'login', 'stop', 'camera')
 HOSTLESS = ('account', 'chars', 'measure', 'host', 'perflog', 'cpuprofile')   # this machine only: accounts, SQL, local PNGs, agent admin
 
 
@@ -1423,6 +1423,72 @@ def client_type(lines, pause):
     """
     chat(*lines, pause=pause)
     click.echo(f'{len(lines)} line(s) typed')
+
+
+# Client pitch clamp: CGCamera MAX_PITCH_ANGLE / MIN_PITCH_ANGLE = +-1.55334306 rad (wowdecomp Camera.cpp:45).
+STOCK_PITCH_LIMIT = 89.0
+ZOOM_SPEED = 8.33   # cameraDistanceMoveSpeed default
+
+
+def camera(pitch=None, zoom=None, settle=1.0):
+    """Put the in-world camera at an exact pitch (degrees) and/or distance (yards), any number of times
+    and in either direction (ACI-599). Each step is its own typed chat line on purpose, see client_camera."""
+    if zoom is not None:
+        # Zoom is a timed motion at cameraDistanceMoveSpeed (8.33 yd/s): 50 yd in = distance 0 after ~6 s,
+        # then out by exactly `zoom` (capped by cameraDistanceMax).
+        chat('/run CameraZoomIn(50)', pause=50 / ZOOM_SPEED + settle)
+        if zoom > 0:
+            chat(f'/run CameraZoomOut({zoom:g})', pause=zoom / ZOOM_SPEED + settle)
+    if pitch is not None:
+        limit = min(abs(pitch), STOCK_PITCH_LIMIT)
+        move = 'Up' if pitch >= 0 else 'Down'
+        chat(f'/run MoveViewUpStop() MoveViewDownStop() ConsoleExec("pitchLimit {limit:g}") '
+             f'MoveView{move}Start(10)', pause=settle)
+        chat(f'/run MoveView{move}Stop()', pause=0.5)
+        chat(f'/run ConsoleExec("pitchLimit {STOCK_PITCH_LIMIT:g}")', pause=0.5)
+
+
+@client.command('camera')
+@click.option('--pitch', type=float, default=None,
+              help='camera pitch in degrees, -89..89: + = camera above the character looking down (the '
+                   'MoveViewUp side; stock default view is +10), - = camera low looking up')
+@click.option('--zoom', type=float, default=None, help='camera distance in yards (0 = first person)')
+@click.option('--settle', default=1.0, show_default=True, help='seconds to let each move finish')
+def client_camera(pitch, zoom, settle):
+    """Set the camera to an exact pitch and distance in the in-world client (ACI-599).
+
+    Repeatable in any order: down, then up, then down again, all in one run. Take a shot after it.
+
+    \b
+    How it works (wowdecomp UIUtil/Camera*.cpp):
+      - pitchLimit <deg> (console, CGCamera::CCommand_PitchLimit) sets the clamp to +-deg; a fast
+        MoveViewUp/DownStart then runs the camera into that clamp, so the pitch is exact, not timed.
+        The limit goes back to 89 afterwards; that does not move the camera.
+      - Zoom: CameraZoomIn(50) to distance 0 (~6 s), then CameraZoomOut(<yd>) (yd / 8.33 s).
+    \b
+    Traps:
+      - MoveView*Start/Stop stamp the motion with CSimpleTop::s_eventTime = the time of the last INPUT
+        event, not the current time. Called from an addon OnUpdate (a probe on a GetTime clock) the
+        start/stop times are stale and the motion maths goes wrong (ACI-599: only the first pitch move
+        of a step took). Here every call is a typed /run, so it runs inside a real Return key event.
+      - The limit must go back to 89 only AFTER a frame has processed the Stop, or the last frame's
+        motion is clamped at 89 and overshoots: that is why the steps are separate chat lines.
+      - Ground collision can still push a low camera (negative pitch) up; check the shot.
+      - Distance < 1.83 yd is first person.
+
+    \b
+    Examples:
+        zep client camera --zoom 8 --pitch 45      # above, looking down at 45 deg
+        zep client camera --pitch -30              # reverse: low, looking up
+        zep client camera --pitch 0                # level
+    """
+    if pitch is None and zoom is None:
+        raise click.UsageError('give --pitch and/or --zoom')
+    if pitch is not None and abs(pitch) > STOCK_PITCH_LIMIT:
+        raise click.UsageError(f'--pitch must be within +-{STOCK_PITCH_LIMIT:g}')
+    camera(pitch, zoom, settle)
+    click.echo(f'camera: pitch {pitch if pitch is not None else "unchanged"}, '
+               f'zoom {zoom if zoom is not None else "unchanged"}')
 
 
 @hostcall
