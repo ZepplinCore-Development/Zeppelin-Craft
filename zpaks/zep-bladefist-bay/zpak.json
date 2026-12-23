@@ -11,6 +11,7 @@
     ]
   },
   "client_patch": "PATCH-T",
+  "launcher": {"group": "Extras"},
   "enabled": true,
   "priority": 580
 }

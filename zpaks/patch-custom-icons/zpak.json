@@ -9,6 +9,7 @@
   "client_patch": "PATCH-I",
   "patch_display_name": "Custom Icons",
   "launcher": {
+    "group": "Extras",
     "mandatory": true,
     "enabled_by_default": true,
     "auto_update": false,

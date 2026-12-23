@@ -6,6 +6,7 @@
   "author": "Zeppelin Team",
   "type": "mpq",
   "client_patch": "PATCH-T",
+  "launcher": {"group": "Extras"},
   "enabled": true,
   "priority": 475
 }
