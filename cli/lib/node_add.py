@@ -63,3 +63,22 @@ def pick(cands, count, spacing, nodes, gos, npcs, ok):
             break
         pool = [c for c in pool if d2(c, picks[-1]) >= spacing ** 2]
     return picks
+
+
+def assign(origins, picks):
+    """picks reordered so picks[i] goes to origins[i] [(x, y)] with the least total xy distance
+    (exact up to 8 groups, greedy nearest pair beyond): nodes-add --move keeps each node near home."""
+    import itertools
+
+    def d(a, b):
+        return math.hypot(a[0] - b[0], a[1] - b[1])
+    if len(origins) <= 8:
+        best = min(itertools.permutations(range(len(picks)), len(origins)),
+                   key=lambda pm: sum(d(o, picks[j]) for o, j in zip(origins, pm)))
+        return [picks[j] for j in best]
+    out, free = [None] * len(origins), set(range(len(picks)))
+    for i, j in sorted(((i, j) for i in range(len(origins)) for j in free), key=lambda ij: d(origins[ij[0]], picks[ij[1]])):
+        if out[i] is None and j in free:
+            out[i] = picks[j]
+            free.discard(j)
+    return out

@@ -1984,7 +1984,7 @@ def terrain_nodes_fix(map_id, guids, entry, kind, near, zone, terrain, phase, is
 @click.option('--anchor', '-a', 'anchors', type=int, multiple=True, required=True,
               help='Creature entry whose spawns stand on the floor to fill (repeatable): miners, slaves, mine guards')
 @click.option('--near', type=str, default=None, help='"X Y [R]": only anchor spawns within R yd (default 120)')
-@click.option('--entry', '-e', 'entries', multiple=True, required=True,
+@click.option('--entry', '-e', 'entries', multiple=True,
               help='ENTRY[:CHANCE] stacked on every spot (repeatable), e.g. -e 1732:75 -e 1731:25; one spot pool each')
 @click.option('--count', '-n', type=int, default=5, show_default=True, help='Spots')
 @click.option('--active', type=int, default=None, help='Mother pool max_limit: spots up at once (default count-1)')
@@ -1992,9 +1992,14 @@ def terrain_nodes_fix(map_id, guids, entry, kind, near, zone, terrain, phase, is
 @click.option('--phase-mask', type=int, default=65535, show_default=True,
               help='phaseMask (stock gathering nodes are 65535, ACI-557: a donor phase hides them in PhaseMgr zones)')
 @click.option('--respawn', type=int, default=900, show_default=True)
-@click.option('--guid-block', required=True, help='"A-B" booked gameobject guid block')
-@click.option('--pool-block', required=True, help='"A-B" booked pool_template block (mother pool = first free id)')
-@click.option('--label', required=True, help='Pool description prefix, e.g. "Gilneas - Slave Mine - Tin"')
+@click.option('--guid-block', default=None, help='"A-B" booked gameobject guid block (required without --move)')
+@click.option('--pool-block', default=None,
+              help='"A-B" booked pool_template block (mother pool = first free id; required without --move)')
+@click.option('--label', default=None, help='Pool description prefix, e.g. "Gilneas - Slave Mine - Tin" (required without --move)')
+@click.option('--move', 'move_guids', type=int, multiple=True,
+              help='MOVE this existing node guid onto the floor instead of adding new ones (repeatable; ACI-485). '
+                   'Pool siblings stacked on one spot share a spot. Writes nodes-fix UPDATE blocks merged into '
+                   'the --name file (e.g. nodes_ground); -n/-e/pool options are ignored')
 @click.option('--issue', '-i', default=None, help='Write zz_[ISSUE]_NAME.sql; else dry run')
 @click.option('--name', 'sql_name', default='nodes_added', show_default=True)
 @click.option('--zpak', default='core-azerothcore', show_default=True)
@@ -2002,7 +2007,7 @@ def terrain_nodes_fix(map_id, guids, entry, kind, near, zone, terrain, phase, is
               help='Only spots with cover overhead: ADT ground >= 3 yd above (a cave under the hill), inside a '
                    'WMO box, or a doodad roof. Keeps a "mine" fill out of the open camp yard at the mouth')
 def terrain_nodes_add(map_id, anchors, near, entries, count, active, spacing, phase_mask, respawn, guid_block,
-                      pool_block, label, issue, sql_name, zpak, covered):
+                      pool_block, label, move_guids, issue, sql_name, zpak, covered):
     """Add pooled gathering nodes on a cave / WMO floor next to anchor creature spawns (ACF-170).
 
     Spots come from the navmesh around the anchors' spawns (lib/node_add.py has the rules): on a
@@ -2015,6 +2020,11 @@ def terrain_nodes_add(map_id, anchors, near, entries, count, active, spacing, ph
     Anchors standing outside (slavedrivers in the camp yard) pull spots into the open: pass
     --covered for a fill that must be IN the mine (ACI-557: tin spot 1 landed in the yard). A rerun
     rewrites the file whole and ignores the nodes the file itself owns, so the picks can shift.
+
+    --move GUID moves EXISTING nodes onto the floor instead (ACI-485: Badlands veins 17-59 yd inside
+    the rock over the Uldaman outer cave; nodes-fix only places on ADT ground, so it has no spot for
+    them). One spot per stacked group (pool siblings on one xy move together), position only, as
+    nodes-fix UPDATE blocks merged into zz_[ISSUE]_NAME.sql (its other guids and '-- keep:' lines stay).
 
     \b
     Pools follow the stock mine pattern (e.g. Ghostlands Tin/Silver 13500-13516 under 20016):
@@ -2033,6 +2043,8 @@ def terrain_nodes_add(map_id, anchors, near, entries, count, active, spacing, ph
     from lib import node_add
     from lib.node_relocate import Ground, ground_hits, roof
 
+    if not move_guids and not (entries and guid_block and pool_block and label):
+        raise click.ClickException('--entry, --guid-block, --pool-block and --label are required without --move')
     ents = []
     for e in entries:
         k, _, c = e.partition(':')
@@ -2055,8 +2067,20 @@ def terrain_nodes_add(map_id, anchors, near, entries, count, active, spacing, ph
 
     def _ids(pat):
         return sorted({int(v) for grp in re.findall(pat, own_txt) for v in grp.split(',')})
-    mine_g = _ids(r'DELETE FROM gameobject WHERE guid IN \(([\d, ]+)\)')
+    mine_g = _ids(r'DELETE FROM gameobject WHERE guid IN \(([\d, ]+)\)') + list(move_guids)
     rows, maps, det = _node_rows(map_id, None, None, 'both', None)
+    groups = []                                   # --move: [[row, ...]] stacked on one xy
+    if move_guids:
+        byg = {r['guid']: r for r in rows}
+        miss = [g for g in move_guids if g not in byg]
+        if miss:
+            raise click.ClickException(f'not a herb / ore node on map {map_id}: {miss}')
+        for g in move_guids:
+            r = byg[g]
+            grp = next((gr_ for gr_ in groups if math.hypot(gr_[0]['x'] - r['x'], gr_[0]['y'] - r['y']) < 0.3), None)
+            (grp.append(r) if grp else groups.append([r]))
+        count = len(groups)
+        ents = [(groups[0][0]['entry'], 0.0)]
     nodes = [(r['x'], r['y']) for r in rows if box[0] <= r['x'] <= box[1] and box[2] <= r['y'] <= box[3]
              and r['guid'] not in mine_g]                # the file's own nodes are rewritten, not obstacles
     gos = [(float(x), float(y)) for g, x, y in _tsv(run_mysql_query(
@@ -2089,8 +2113,18 @@ def terrain_nodes_add(map_id, anchors, near, entries, count, active, spacing, ph
         click.echo(f"{i + 1:>2} {x:>9.2f} {y:>9.2f} {z:>8.2f}  {nd:.1f} yd")
     if len(picks) < count:
         click.echo(f"only {len(picks)} of {count} spots pass", err=True)
+    if move_guids:
+        if len(picks) < count:
+            raise click.ClickException(f'only {len(picks)} spot(s) for {count} group(s): widen --near or add anchors')
+        picks = node_add.assign([(g[0]['x'], g[0]['y']) for g in groups], picks)   # each group to a near spot
+        for grp, (x, y, z) in zip(groups, picks):
+            click.echo(f"   {' / '.join(str(r['guid']) for r in grp)}: was {grp[0]['x']:.2f} {grp[0]['y']:.2f} "
+                       f"{grp[0]['z']:.2f} -> {x:.2f} {y:.2f} {z:.2f}")
     if not issue:
         click.echo('Dry run - pass --issue I-xxx to write the SQL.')
+        return
+    if move_guids:
+        _node_move_write(path, issue, groups, picks)
         return
 
     own_pools = _ids(r'DELETE FROM pool_template WHERE entry IN \(([\d, ]+)\)')
@@ -2141,6 +2175,42 @@ def terrain_nodes_add(map_id, anchors, near, entries, count, active, spacing, ph
     path.write_text('\n'.join(out) + '\n')
     click.echo(f"wrote {path}: guids {gids[0]}-{gids[-1]}, pools {mother} (mother), {spot_pools[0]}-{spot_pools[-1]}")
     click.echo(f'Apply: zep world sql modify -f "{path}" (pools and spawns load at boot)')
+
+
+def _node_move_write(path, issue, groups, picks):
+    """Merge nodes-add --move UPDATE blocks into a nodes-fix SQL file (header, keep lines and other
+    guids kept; blocks sorted by map, guid like nodes-fix writes them)."""
+    blocks = _node_sql_blocks(path)
+    lines = path.read_text().splitlines() if path.exists() else []
+    head = []
+    for ln in lines:
+        if _NODE_STMT_GUID.match(ln):
+            break
+        head.append(ln)
+    head = [ln for ln in head if not re.match(r'^-- .*\(map \d+\): ', ln)]   # first block's comment
+    while head and head[-1] == '':
+        head.pop()
+    if not head:
+        head = [f"-- {issue}: herb / ore nodes moved back within reach (zep world terrain nodes-fix / nodes-add --move)."]
+    for grp, (x, y, z) in zip(groups, picks):
+        for r in grp:
+            moved = math.hypot(x - r['x'], y - r['y'])
+            blocks[r['guid']] = (f"-- {r['name']} (map {r['map']}): was {r['x']:.2f} {r['y']:.2f} {r['z']:.2f}, "
+                                 f"moved {moved:.1f} yd onto the cave floor (nodes-add --move)",
+                                 [f"UPDATE gameobject SET position_x = {x:.4f}, position_y = {y:.4f}, "
+                                  f"position_z = {z:.4f} WHERE guid = {r['guid']};"])
+    mapof = {g: int(m.group(1)) if (m := re.search(r'\(map (\d+)\)', cm)) else 0 for g, (cm, _) in blocks.items()}
+    out = head + ['']
+    for g in sorted(blocks, key=lambda g: (mapof[g], g)):
+        cm, stm = blocks[g]
+        out += ([cm] if cm else []) + stm
+    path.write_text('\n'.join(out) + '\n')
+    click.echo(f"wrote {len(blocks)} block(s) to {path}")
+    owners = _node_sql_owners([r['guid'] for grp in groups for r in grp], path)
+    for g, fs in sorted(owners.items()):
+        click.echo(f"  WARNING guid {g} position also set in {', '.join(fs)} - one file must own it", err=True)
+    click.echo(f'Apply: zep world sql modify -f "{path}" (spawns load at boot: live nodes move on the next '
+               'worldserver restart)')
 
 
 @terrain.command('nodes-shot')
