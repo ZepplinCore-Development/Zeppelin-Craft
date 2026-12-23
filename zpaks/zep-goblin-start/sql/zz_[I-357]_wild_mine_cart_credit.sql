@@ -28,14 +28,14 @@
 -- pays nothing. Retail's own spell is named "Exit" and carries a 73766 abandon-quest check,
 -- i.e. it credits on exit too -- this is the same contract.
 --
--- BLAST RADIUS. 73747 is referenced by exactly two rows, both for creature 39329: its
--- `creature_template_addon.auras` and its `npc_spellclick_spells` entry. No other creature,
--- spell or link uses it. Note the addon row self-applies a second copy of 73747 on spawn
--- (Neltharion noise -- tdb434 has no auras on this creature); that copy is permanent and
--- only comes off at despawn, so at worst 73755 fires a second time after the ride, and a
--- KilledMonsterCredit against an objective already at quota is a no-op. The addon row is
--- deliberately left alone: boarding works today and is not worth risking for tidiness.
---
+-- BLAST RADIUS. 73747 is referenced only for creature 39329, by its `npc_spellclick_spells`
+-- entry. The donor addon row also self-applied a copy of 73747 on the cart; ACI-313 found
+-- that copy is what paid the credit ON ACCEPT: Map::AddToMap -> Vehicle::Reset ->
+-- InstallAllAccessories -> RemoveAllPassengers strips every CONTROL_VEHICLE aura the moment
+-- the cart spawns, which fires this link. The goblin gen (creature_addon.py) now drops
+-- CONTROL_VEHICLE auras from a vehicle's own template addon, so the only copy left is the
+-- rider's, removed by the end-of-ride eject.
+
 -- Needs a worldserver restart, not `.reload` -- the new Spell.dbc row is server-side and
 -- `/workspace/project/data/dbc/` is written by the patch-mpq build.
 

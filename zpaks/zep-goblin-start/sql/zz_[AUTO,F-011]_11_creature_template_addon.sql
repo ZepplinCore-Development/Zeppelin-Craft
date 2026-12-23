@@ -2504,7 +2504,7 @@ INSERT INTO creature_template_addon SET
   `bytes2` = 0,
   `emote` = 0,
   `visibilityDistanceType` = 0,
-  `auras` = '88223 73747';
+  `auras` = '88223';
 
 DELETE FROM creature_template_addon WHERE entry = 39341;
 INSERT INTO creature_template_addon SET

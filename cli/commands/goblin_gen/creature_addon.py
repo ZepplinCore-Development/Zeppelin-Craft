@@ -126,6 +126,17 @@ def emit(ctx):
     present = ctx.dbc_spell_ids()
     # I-246: a ported spell can still be unusable — see _undetectable_invisibility.
     blind = _undetectable_invisibility(ctx)
+    # ACI-313: a VEHICLE must not wear a CONTROL_VEHICLE (236) ride aura of its own.
+    # Self-cast it does nothing (HandleAuraControlVehicle returns on caster == target),
+    # but Map::AddToMap -> Vehicle::Reset -> InstallAllAccessories -> RemoveAllPassengers
+    # strips it the moment the vehicle spawns, and that removal fires every
+    # spell_linked_spell -<ride aura> link. Mine Cart 39329 wore 73747, so the I-357
+    # "-73747 -> 73755" end-of-ride credit paid out at spawn (q25184 complete on accept).
+    ride = {_i(r["id"]) for r in ctx.dbc_query(
+        "SELECT id FROM spell WHERE 236 IN (effect_apply_aura_name_1,"
+        " effect_apply_aura_name_2, effect_apply_aura_name_3)")}
+    vehicles = {_i(r["entry"]) for r in ctx.q(
+        "SELECT entry FROM creature_template WHERE VehicleId > 0")}
 
     # Full scan (non-indexed columns force the clustered/insertion-order scan);
     # filter by the goblin set in Python to preserve the source dump row order.
@@ -141,7 +152,8 @@ def emit(ctx):
             continue
         auras = str(r["auras"] if r["auras"] is not None else "").split()
         valid = [str(s) for s in (_i(x) for x in auras)
-                 if s in present and s not in blind]
+                 if s in present and s not in blind
+                 and not (entry in vehicles and s in ride)]
         dropped += len(auras) - len(valid)
         mount = _i(r["mount"])
         if mount and mount not in displays:
