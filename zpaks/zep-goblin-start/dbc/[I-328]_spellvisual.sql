@@ -23,3 +23,22 @@ UPDATE spellvisual SET
   `impact_area_kit` = 11162,
   `flags` = 1
 WHERE id = 15156;
+
+-- I-328 spell 71659 "Freakin' Laser Beam" fired from the wrong place, not the eyes.
+--
+-- The visible laser is a SpellChainEffects beam, not a missile: cast kit 14540 has
+-- char_proc_1 = 0 (chain) with char_param_0_1 = 498 (Beam_FireRed). The client starts
+-- the beam at LightningObject::GetCasterPosition (wowdecomp SpellVisuals.cpp:70):
+-- s_effectAttachmentIds[missile_attachment] plus (cast_offset_x, -cast_offset_y,
+-- cast_offset_z) in that attachment's frame. missile_attachment 5 -> M2 attachment 17
+-- Breath, the same point the eye lights hang off (kit 14016, bone 26 identity rest).
+-- The donor offset y 0.75 was set for the STOCK hammerhead (half-width 1.65); on the
+-- HD mesh (patch-hd-everything, half-width 1.21) it put the beam start out past the
+-- head. Set it to the signed-off eye-light offset (0.017, +-0.43, 0.105) so the beam
+-- leaves one eye. A chain has one source, so one eye, as on retail.
+-- AUTO-owned row -> one consolidated UPDATE.
+UPDATE spellvisual SET
+  `missile_cast_offset_x` = 0.017,
+  `missile_cast_offset_y` = 0.43,
+  `missile_cast_offset_z` = 0.105
+WHERE id = 15153;
