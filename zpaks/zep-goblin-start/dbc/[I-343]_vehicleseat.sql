@@ -39,5 +39,24 @@
 -- 0x401088A4 -> 0x401080A4
 UPDATE vehicleseat SET flags = 1074823332 WHERE id = 7567;
 
--- 0x401088AF -> 0x401080AF
-UPDATE vehicleseat SET flags = 1074823343 WHERE id = 7575;
+-- Round 3: the back seat's position. VehicleSeat.m_attachmentID goes through the
+-- client's s_seatAttachments table (wowdecomp VehiclePassenger_C.cpp:953): 13 = M2
+-- attachment 39, 14 = M2 attachment 40. On the retail mesh flyingBomber_02 (display
+-- 26556) attachment 40 IS the rear cockpit, 1.36 yd behind the pilot's attachment 39,
+-- so 7575's (0, 0, 0) was right there. Since I-356 the bomber wears flyingBomber.m2
+-- (display 31281), where attachment 40 is the belly/bomb point at (-2.738, 0, -2.057)
+-- and the player sat inside the fuselage. The offset puts the back seat where the
+-- retail geometry has it relative to the pilot:
+--   pilot attachment 39 on 31281 = (0.121, -0.024, -0.250)
+--   retail delta 40 - 39 on _02  = (-1.363, 0, -0.136)
+--   back seat                    = (-1.242, -0.024, -0.386)
+--   offset from attachment 40    = (1.496, 0, 1.671)
+-- Only vehicle 657 uses 7575. Seat 7567 (the ladder) is NOT moved: it hangs from the
+-- same attachment 40 as the ladder model, so the two stay together.
+-- One UPDATE for 7575: flags 0x401088AF -> 0x401080AF (CAN_CONTROL off) + the offset.
+UPDATE vehicleseat SET
+  flags = 1074823343,
+  attachment_offset_x = 1.496,
+  attachment_offset_y = 0,
+  attachment_offset_z = 1.671
+WHERE id = 7575;

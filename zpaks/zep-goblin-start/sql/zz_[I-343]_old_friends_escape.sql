@@ -181,7 +181,7 @@ INSERT INTO smart_scripts (`entryorguid`, `source_type`, `id`, `link`, `event_ty
 
 DELETE FROM smart_scripts WHERE source_type = 0 AND entryorguid = 38869;
 INSERT INTO smart_scripts (`entryorguid`, `source_type`, `id`, `link`, `event_type`, `event_phase_mask`, `event_chance`, `event_flags`, `event_param1`, `event_param2`, `event_param3`, `event_param4`, `action_type`, `action_param1`, `action_param2`, `action_param3`, `action_param4`, `action_param5`, `action_param6`, `target_type`, `target_param1`, `target_param2`, `target_param3`, `target_param4`, `target_x`, `target_y`, `target_z`, `target_o`, `comment`) VALUES
-  (38869, 0, 0, 0, 38, 0, 100, 0, 1, 5, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Hang on - we have to get you out of here'),
+  (38869, 0, 0, 0, 38, 0, 100, 0, 1, 5, 0, 0, 1, 0, 0, 0, 0, 0, 0, 21, 15, 0, 0, 0, 0, 0, 0, 0, 'Hang on, $N - talk target = the rider (closest player), not the bomber that sent the data'),
   (38869, 0, 1, 0, 38, 0, 100, 0, 1, 6, 0, 0, 1, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'OH MY GOSH BEHIND YOU'),
   (38869, 0, 2, 0, 38, 0, 100, 0, 1, 7, 0, 0, 1, 2, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'WE ARE ON FIRE'),
   (38869, 0, 3, 0, 38, 0, 100, 0, 1, 8, 0, 0, 1, 3, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'YEEEEE HAAAAA'),
@@ -189,6 +189,12 @@ INSERT INTO smart_scripts (`entryorguid`, `source_type`, `id`, `link`, `event_ty
   (38869, 0, 5, 0, 38, 0, 100, 0, 1, 2, 0, 0, 1, 7, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'where is everyone (point 29)'),
   (38869, 0, 6, 0, 38, 0, 100, 0, 1, 3, 0, 0, 1, 5, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'get in the back seat (point 32)'),
   (38869, 0, 7, 0, 38, 0, 100, 0, 1, 4, 0, 0, 1, 6, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'we are toast if we do not get off this island (point 41)');
+
+-- Round 3: line 0 is the only one with $N. Its invoker is the bomber that sent the
+-- SET_DATA, so it read "Hang on, Flying Bomber!". SMART_ACTION_TALK with a PLAYER target
+-- keeps Sassy as the talker and uses that player as the talk target (SmartScript.cpp
+-- case SMART_ACTION_TALK), so row 0 targets the closest player within 15 yd: the rider,
+-- who hangs a few yards under her at t=1s. Donor passed the player's guid the same way.
 
 -- ============================================================
 -- 5. The seat swap at point 32 — restored, with the cast target corrected
@@ -324,3 +330,18 @@ INSERT INTO spell_area (`spell`, `area`, `quest_start`, `quest_end`, `aura_spell
 DELETE FROM smart_scripts WHERE source_type = 0 AND entryorguid = 38918 AND id = 8;
 INSERT INTO smart_scripts (`entryorguid`, `source_type`, `id`, `link`, `event_type`, `event_phase_mask`, `event_chance`, `event_flags`, `event_param1`, `event_param2`, `event_param3`, `event_param4`, `action_type`, `action_param1`, `action_param2`, `action_param3`, `action_param4`, `action_param5`, `action_param6`, `target_type`, `target_param1`, `target_param2`, `target_param3`, `target_param4`, `target_x`, `target_y`, `target_z`, `target_o`, `comment`) VALUES
   (38918, 0, 8, 0, 28, 0, 100, 0, 0, 0, 0, 0, 28, 45472, 0, 0, 0, 0, 0, 23, 0, 0, 0, 0, 0, 0, 0, 0, 'Old Friends - drop the core parachute, the bomber lands on the ground');
+
+
+-- ============================================================
+-- 9. Despawn Sassy at the drop point (round 3)
+-- ============================================================
+-- Every ride left one 38869 standing at the last point (1050, -10108, 89.8) until the
+-- next restart: she is a MANUAL_DESPAWN summon of the bomber, and actionlist 3891802 only
+-- despawns the bomber itself. The donor calls _summons.DespawnAll() at that point. Same
+-- event as AUTO row 6 (point 47) so it is an additive row; 1 s delay lets the Eject All
+-- Passengers in 3891802 land first. Target 19 = closest 38869 within 30 yd, the one
+-- that was just ejected next to the bomber.
+
+DELETE FROM smart_scripts WHERE source_type = 0 AND entryorguid = 38918 AND id = 9;
+INSERT INTO smart_scripts (`entryorguid`, `source_type`, `id`, `link`, `event_type`, `event_phase_mask`, `event_chance`, `event_flags`, `event_param1`, `event_param2`, `event_param3`, `event_param4`, `action_type`, `action_param1`, `action_param2`, `action_param3`, `action_param4`, `action_param5`, `action_param6`, `target_type`, `target_param1`, `target_param2`, `target_param3`, `target_param4`, `target_x`, `target_y`, `target_z`, `target_o`, `comment`) VALUES
+  (38918, 0, 9, 0, 40, 0, 100, 0, 47, 389180, 0, 0, 41, 1000, 0, 0, 0, 0, 0, 19, 38869, 30, 0, 0, 0, 0, 0, 0, 'Old Friends - despawn Sassy at the drop point (donor _summons.DespawnAll)');
