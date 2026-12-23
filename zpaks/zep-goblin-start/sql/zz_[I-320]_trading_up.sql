@@ -344,7 +344,7 @@ INSERT INTO smart_scripts (`entryorguid`, `source_type`, `id`, `link`, `event_ty
   -- (SmartScript.cpp:1624) — i.e. dead centre of the trap, not on the decoy.
   (38195, 0, 0, 1, 54, 0, 100, 0, 0, 0, 0, 0, 0, 0,   8, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Wild Clucker Egg - On Just Summoned - React Passive'),
   (38195, 0, 1, 2, 61, 0, 100, 0, 0, 0, 0, 0, 0, 0, 103, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Wild Clucker Egg - Linked - Root In The Trap'),
-  (38195, 0, 2, 3, 61, 0, 100, 0, 0, 0, 0, 0, 0, 0,  50, 310001, 60, 0, 0, 0, 0, 20, 310000, 5, 0, 0, 0, 0, 0, 0, 'Wild Clucker Egg - Linked - Lay The Bait Eggs In The Trap'),
+  (38195, 0, 2, 3, 61, 0, 100, 0, 0, 0, 0, 0, 0, 0,  50, 310001, 60, 0, 0, 0, 0, 20, 310000, 5, 1, 0, 0, 0, 0, 0, 'Wild Clucker Egg - Linked - Lay The Bait Eggs In The Trap'),
   (38195, 0, 3, 0, 61, 0, 100, 0, 0, 0, 0, 0, 0, 0,  80, 3819500, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Wild Clucker Egg - Linked - Run Lure Actionlist'),
   -- the raptor tells US when it is actually standing in the trap (SET_DATA 2 2 from
   -- its arrival handler below), rather than the decoy guessing from a distance check.
@@ -366,8 +366,8 @@ INSERT INTO smart_scripts (`entryorguid`, `source_type`, `id`, `link`, `event_ty
   -- spring actionlist (runs ON the decoy), started the moment the raptor reports in.
   -- 2400ms of feeding = three lunges at 0 / 1100 / 2200 (fired from the raptor's own
   -- list below), with the jaws closing mid-third.
-  (3819501, 9, 0, 0, 0, 0, 100, 0, 2400, 2400, 0, 0, 0, 0, 118, 0, 0, 0, 0, 0, 0, 20, 310000, 5, 0, 0, 0, 0, 0, 0, 'Wild Clucker Egg - After The Raptor Has Eaten - Snap The Trap Shut (state 0)'),
-  (3819501, 9, 1, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 0,  45, 1, 1, 0, 0, 0, 0, 20, 310000, 5, 0, 0, 0, 0, 0, 0, 'Wild Clucker Egg - Tell The Trap To Finish The Sequence'),
+  (3819501, 9, 0, 0, 0, 0, 100, 0, 2400, 2400, 0, 0, 0, 0, 118, 0, 0, 0, 0, 0, 0, 20, 310000, 5, 1, 0, 0, 0, 0, 0, 'Wild Clucker Egg - After The Raptor Has Eaten - Snap The Trap Shut (state 0)'),
+  (3819501, 9, 1, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 0,  45, 1, 1, 0, 0, 0, 0, 20, 310000, 5, 1, 0, 0, 0, 0, 0, 'Wild Clucker Egg - Tell The Trap To Finish The Sequence'),
   (3819501, 9, 2, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 0,  41, 200, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Wild Clucker Egg - Despawn (takes the bait eggs with it)'),
 
   -- ---- the raptor's arrival handler ----
@@ -424,9 +424,19 @@ INSERT INTO smart_scripts (`entryorguid`, `source_type`, `id`, `link`, `event_ty
   -- safety: a trap left shut by an interrupted sequence re-arms itself on respawn
   (310000, 1, 1, 0, 11, 0, 100, 0, 0, 0, 0, 0, 0, 0, 118, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Raptor Trap - On Respawn - Re-Arm (jaws open, state 1)'),
 
-  (31000000, 9, 0, 0, 0, 0, 100, 0, 900, 900, 0, 0, 0, 0, 51, 0, 0, 0, 0, 0, 0, 19, 38187, 6, 0, 0, 0, 0, 0, 0, 'Raptor Trap - 900ms After The Snap - Kill The Trapped Raptor'),
-  (31000000, 9, 1, 0, 0, 0, 100, 0, 400, 400, 0, 0, 0, 0, 118, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Raptor Trap - 400ms Later - Open The Jaws Again (state 1)'),
-  (31000000, 9, 2, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 0, 50, 201974, 300, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Raptor Trap - Reveal The Spiny Raptor Egg (unowned: the summoner is a GO)'),
+  -- ROUND 6. THE MARKER GOES TOO. Spell 56576 is gated by marker 75113, not by the
+  -- trap (cast condition 17/29 "75113 within 5yd", anchor condition 13/31), and the
+  -- decoy's CLOSEST_GAMEOBJECT lookups used to match a despawned trap as well
+  -- (target_param3 onlySpawned was 0). So a consumed trap still took eggs: a decoy
+  -- on the bare spot, a second raptor killed, a second Raptor Egg, and the trap's
+  -- 120s timer restarted. The donor consumes the marker with the trap; so do we.
+  -- 123s = the trap's 120s counted from its despawn 2.8s later, so both return
+  -- together. Done at the snap (the decoy is still alive, so condition 29/38195
+  -- NOT-within-10yd still blocks a new cast until the marker is gone).
+  (31000000, 9, 0, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 0, 41, 0, 123, 0, 0, 0, 0, 19, 75113, 3, 0, 0, 0, 0, 0, 0, 'Raptor Trap - At The Snap - Consume The Trap Marker Too (gates spell 56576, back in 123s)'),
+  (31000000, 9, 1, 0, 0, 0, 100, 0, 900, 900, 0, 0, 0, 0, 51, 0, 0, 0, 0, 0, 0, 19, 38187, 6, 0, 0, 0, 0, 0, 0, 'Raptor Trap - 900ms After The Snap - Kill The Trapped Raptor'),
+  (31000000, 9, 2, 0, 0, 0, 100, 0, 400, 400, 0, 0, 0, 0, 118, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Raptor Trap - 400ms Later - Open The Jaws Again (state 1)'),
+  (31000000, 9, 3, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 0, 50, 201974, 300, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Raptor Trap - Reveal The Spiny Raptor Egg (unowned: the summoner is a GO)'),
   -- A SPRUNG TRAP IS CONSUMED. Without this the whole quest collapses onto a single
   -- trap: 84311 is the quest StartItem with spellcharges 0 (infinite uses) and spell
   -- 56576 carries category 0 / recovery_time 0 / category_recovery_time 0, so nothing
@@ -453,4 +463,4 @@ INSERT INTO smart_scripts (`entryorguid`, `source_type`, `id`, `link`, `event_ty
   -- regen. GameObject::DespawnOrUnsummon respawns at GO_STATE_READY (GameObject.cpp:952),
   -- which is ARMED under this model's polarity, so it returns correct with no help;
   -- the ev 11 RESPAWN re-arm above is belt-and-braces.
-  (31000000, 9, 3, 0, 0, 0, 100, 0, 1500, 1500, 0, 0, 0, 0, 41, 0, 120, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Raptor Trap - Consumed 1.5s After The Reveal (respawns armed in 120s)');
+  (31000000, 9, 4, 0, 0, 0, 100, 0, 1500, 1500, 0, 0, 0, 0, 41, 0, 120, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Raptor Trap - Consumed 1.5s After The Reveal (respawns armed in 120s)');
