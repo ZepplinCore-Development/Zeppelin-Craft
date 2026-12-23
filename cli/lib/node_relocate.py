@@ -175,8 +175,8 @@ class Ground:
         out = []
         for k in range(len(modf) // 64 if modf else 0):
             uid = struct.unpack_from('<I', modf, k * 64 + 4)[0]
-            ext = struct.unpack_from('<6f', modf, k * 64 + 40)
-            x0, x1, y0, y1 = world_box_from_adt_extents(ext)
+            ext = struct.unpack_from('<6f', modf, k * 64 + 32)     # MODF: id, uid, pos, rot, extents @ 32
+            x0, y0, x1, y1 = world_box_from_adt_extents(ext)        # (min_x, min_y, max_x, max_y)
             out.append((uid, x0, x1, y0, y1, min(ext[1], ext[4]), max(ext[1], ext[4])))
         return out
 

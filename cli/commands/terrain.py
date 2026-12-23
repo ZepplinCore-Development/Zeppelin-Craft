@@ -11,6 +11,7 @@ Commands:
 
 import math
 import re
+import shlex
 import sys
 from pathlib import Path
 
@@ -2006,8 +2007,13 @@ def terrain_nodes_fix(map_id, guids, entry, kind, near, zone, terrain, phase, is
 @click.option('--covered', is_flag=True,
               help='Only spots with cover overhead: ADT ground >= 3 yd above (a cave under the hill), inside a '
                    'WMO box, or a doodad roof. Keeps a "mine" fill out of the open camp yard at the mouth')
+@click.option('--wall', is_flag=True,
+              help='Ore against a cave wall (ACI-557): spots from the DRAWN WMO mesh (floor z = rendered floor, '
+                   'a wall 0.9-1.8 yd off, open floor opposite, headroom), not the navmesh ring round anchors')
+@click.option('--wmo', 'wmo_names', multiple=True,
+              help='With --wall: only WMOs whose path contains this (repeatable), e.g. --wmo AZ_WORGENMINE')
 def terrain_nodes_add(map_id, anchors, near, entries, count, active, spacing, phase_mask, respawn, guid_block,
-                      pool_block, label, move_guids, issue, sql_name, zpak, covered):
+                      pool_block, label, move_guids, issue, sql_name, zpak, covered, wall, wmo_names):
     """Add pooled gathering nodes on a cave / WMO floor next to anchor creature spawns (ACF-170).
 
     Spots come from the navmesh around the anchors' spawns (lib/node_add.py has the rules): on a
@@ -2020,6 +2026,13 @@ def terrain_nodes_add(map_id, anchors, near, entries, count, active, spacing, ph
     Anchors standing outside (slavedrivers in the camp yard) pull spots into the open: pass
     --covered for a fill that must be IN the mine (ACI-557: tin spot 1 landed in the yard). A rerun
     rewrites the file whole and ignores the nodes the file itself owns, so the picks can shift.
+    The file header records the command line: rerun THAT, so a rerun keeps the entries (ACI-557
+    dropped tin from the slave mine; a rerun from an old example brought it back).
+
+    --wall (ore in a mine): spots come from the drawn WMO mesh instead (lib/wmo_mesh.py: group
+    triangles + the WMO's doodads), z = the rendered floor, a cave wall 0.9-1.8 yd off at 0.8 yd up,
+    open floor >= 4 yd on the far side, >= 3 yd headroom, flat footprint, a navmesh poly at hand.
+    The navmesh ring floats spots up to 2 yd over the rock and drops them mid-cavern (ACI-557).
 
     --move GUID moves EXISTING nodes onto the floor instead (ACI-485: Badlands veins 17-59 yd inside
     the rock over the Uldaman outer cave; nodes-fix only places on ADT ground, so it has no spot for
@@ -2036,9 +2049,9 @@ def terrain_nodes_add(map_id, anchors, near, entries, count, active, spacing, ph
 
     \b
     Example (ACI-557, Gilneas slave mine, Liberation Day):
-        zep world terrain nodes-add -m 0 -a 37694 -a 37701 -a 37802 -e 1732:75 -e 1731:25 -n 6 --active 4 \
-            --guid-block 7590200-7590299 --pool-block 242000-242099 --label "Gilneas - Slave Mine - Tin" \
-            -i ACI-557 --name slave_mine_tin --zpak zep-gilneas-start
+        zep world terrain nodes-add -m 0 -a 37694 -a 37701 -a 37802 -e 1731 -n 6 --active 4 --covered \
+            --wall --wmo AZ_WORGENMINE --guid-block 7590200-7590299 --pool-block 242000-242099 \
+            --label "Gilneas - Slave Mine - Copper" -i ACI-557 --name slave_mine_tin --zpak zep-gilneas-start
     """
     from lib import node_add
     from lib.node_relocate import Ground, ground_hits, roof
@@ -2102,7 +2115,16 @@ def terrain_nodes_add(map_id, anchors, near, entries, count, active, spacing, ph
             return False
         return not ground_hits(vr, gr)
 
-    cands = node_add.candidates(anc, map_id)
+    if wall:
+        from lib.wmo_mesh import WmoMesh
+        wm = WmoMesh(det, maps, det.phases.fallback, map_id, sum(xs) / len(xs), sum(ys) / len(ys),
+                     only=wmo_names or None)
+        if not len(wm.t):
+            raise click.ClickException('--wall: no drawn WMO round the anchors')
+        click.echo(f"WMO mesh: {', '.join(f'{n.rsplit(chr(47), 1)[-1]} ({c} tris)' for n, _u, c in wm.names)}", err=True)
+        cands = node_add.wall_candidates(anc, map_id, wm, log=lambda t: click.echo(t, err=True))
+    else:
+        cands = node_add.candidates(anc, map_id)
     click.echo(f"{len(anc)} anchor spawn(s), {len(cands)} floor candidate(s), {len(nodes)} node(s) nearby", err=True)
     picks = node_add.pick(cands, count, spacing, nodes, gos, npcs, ok)
     if not picks:
@@ -2143,9 +2165,13 @@ def terrain_nodes_add(map_id, anchors, near, entries, count, active, spacing, ph
     act = active if active is not None else max(1, len(picks) - 1)
     out = [f"-- {issue}: {label}: {len(picks)} spots x {'/'.join(names[str(e)] for e, _ in ents)}, "
            f"{act} up at once (zep world terrain nodes-add, ACF-170).",
-           "-- Spots on the navmesh around anchor spawns (lib/node_add.py); pools follow the stock mine pattern:",
+           ("-- Spots on the drawn WMO floor against a cave wall (--wall, lib/node_add.py wall_candidates); pools follow"
+            " the stock mine pattern:" if wall else
+            "-- Spots on the navmesh around anchor spawns (lib/node_add.py); pools follow the stock mine pattern:"),
            "-- one spot pool (max 1) per spot holding the stacked entries, one mother pool over them.",
-           "-- Generated - rerun nodes-add, do not hand-edit. Rows we own: DELETE + INSERT.", ""]
+           "-- Generated - rerun nodes-add, do not hand-edit. Rows we own: DELETE + INSERT.",
+           "-- Command: zep world terrain nodes-add " + ' '.join(
+               shlex.quote(a) for a in (sys.argv[sys.argv.index('nodes-add') + 1:] if 'nodes-add' in sys.argv else [])), ""]
     allg = sorted(set(gids) | set(mine_g))
     allp = sorted({mother, *spot_pools} | set(own_pools))
     out += [f"DELETE FROM pool_gameobject WHERE guid IN ({', '.join(map(str, allg))});",
