@@ -54,7 +54,12 @@ INSERT INTO smart_scripts (`entryorguid`, `source_type`, `id`, `link`, `event_ty
 --    the landing point and is never in combat, so she sends it:
 --    OOC_LOS (any hostility, 30 yd, players only, 60 s cooldown) -> SET_DATA 0 1 on the
 --    closest live 38470 within 150 yd. Conditions 22/2/38611: the player has 24904 complete
---    (else group 1: rewarded) AND is in phase 1024 (type 26). Genn's reset is his id 31 in
+--    (else group 1: rewarded; else group 2: in progress, ACI-544) AND is in phase 1024 (type 26).
+--    ACI-544: Genn's leap now starts Sylvanas's showdown, which ends with credit 38854 to the
+--    players in the square (zz_[I-544]_battle_showdown.sql), so a player who reaches the square
+--    without Prince Liam's march (e.g. on a Damaged Catapult) gets the scene and the credit.
+--    A catapult passenger gets the LOS event too: Vehicle::RelocatePassengers moves each
+--    passenger through UpdatePosition, and conditions are checked before the cooldown starts. Genn's reset is his id 31 in
 --    zz_[I-499]_genn_jump.sql. Not triggered from Krennan (his cell stops updating once the
 --    player is teleported away) or from Sylvanas (hostile, engaged as soon as the player nears).
 -- ============================================================
@@ -67,7 +72,9 @@ INSERT INTO conditions (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry`,
 (22, 2, 38611, 0, 0, 28, 0, 24904, 0, 0, 0, 0, 0, '', 'Lorna 38611 SAI id 1 - invoker has 24904 complete'),
 (22, 2, 38611, 0, 0, 26, 0, 1024, 0, 0, 0, 0, 0, '', 'Lorna 38611 SAI id 1 - invoker in phase 1024'),
 (22, 2, 38611, 0, 1, 8, 0, 24904, 0, 0, 0, 0, 0, '', 'Lorna 38611 SAI id 1 - or invoker has 24904 rewarded'),
-(22, 2, 38611, 0, 1, 26, 0, 1024, 0, 0, 0, 0, 0, '', 'Lorna 38611 SAI id 1 - invoker in phase 1024');
+(22, 2, 38611, 0, 1, 26, 0, 1024, 0, 0, 0, 0, 0, '', 'Lorna 38611 SAI id 1 - invoker in phase 1024'),
+(22, 2, 38611, 0, 2, 9, 0, 24904, 0, 0, 0, 0, 0, '', 'Lorna 38611 SAI id 1 - or invoker has 24904 in progress (ACI-544: the showdown gives the credit)'),
+(22, 2, 38611, 0, 2, 26, 0, 1024, 0, 0, 0, 0, 0, '', 'Lorna 38611 SAI id 1 - invoker in phase 1024');
 
 -- ============================================================
 -- 2. Tobias Mistmantle 38507: DATA_SET 2 (from trigger 75137) -> summon the actors

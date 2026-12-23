@@ -332,6 +332,10 @@ AI_NAME_PORTS = {
     # donor speech-timer rows 0-8 are in smartai_exclude; zz_[I-499]_battle_for_gilneas.sql owns
     # all his rows (speech, squad, march along waypoint_data 3821800, credit).
     38218: ("SmartAI", "I-499"),
+    # ACI-544: 24904 showdown - Prince Liam Greymane (dying) 38474. Both donor rows (ambient
+    # yell + die every 180 s) and Sylvanas 38469's ambient rows 1-4 are in smartai_exclude;
+    # zz_[I-544]_battle_showdown.sql owns his summoned rows, so the gen would blank his AIName.
+    38474: ("SmartAI", "I-544"),
     # ACI-499/546: 26706 Endgame - clickable Hippogryph 43747. Its only donor row (SPELLHIT
     # 56685 -> fade + instant credit) is in smartai_exclude; zz_[I-499]_endgame.sql owns its
     # click rows (summon the rail ride 43751), so smartai.py would otherwise blank its AIName.
