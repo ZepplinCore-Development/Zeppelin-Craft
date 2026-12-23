@@ -130,11 +130,36 @@ S:AddCallbackForAddon("Blizzard_InspectUI", "Skin_Blizzard_InspectUI", function(
 		S:SetBackdropHitRect(headerTab)
 
 		headerTab:Width(i == 2 and 101 or 102)
+		headerTab.ElvSetWidth = headerTab.SetWidth
 		headerTab.SetWidth = E.noop
 
 		headerTab:HookScript("OnEnter", S.SetModifiedBackdrop)
 		headerTab:HookScript("OnLeave", S.SetOriginalBackdrop)
 	end
+
+	-- ACI-147: the header row is 306 px (3 x 102). A 4th talent tree (Shaman) shares it, so size the
+	-- shown tabs to fill 306 px instead of a fixed 102 each (4 x 102 ran past the panel edge).
+	hooksecurefunc("InspectTalentFrame_UpdateTabs", function()
+		local numShown = 0
+		for i = 1, MAX_TALENT_TABS do
+			local headerTab = _G["InspectTalentFrameTab"..i]
+			if headerTab and headerTab:IsShown() then numShown = numShown + 1 end
+		end
+		if numShown == 0 then return end
+
+		local width = math.floor(306 / numShown)
+		local spare = 306 - width * numShown
+		for i = 1, MAX_TALENT_TABS do
+			local headerTab = _G["InspectTalentFrameTab"..i]
+			if headerTab and headerTab:IsShown() then
+				local w = width + ((i <= spare) and 1 or 0)
+				headerTab:ElvSetWidth(w)
+				local text = _G[headerTab:GetName().."Text"]
+				text:SetWidth(0)
+				if text:GetStringWidth() > w - 6 then text:SetWidth(w - 6) end
+			end
+		end
+	end)
 
 	for i = 1, MAX_NUM_TALENTS do
 		local talent = _G["InspectTalentFrameTalent"..i]
