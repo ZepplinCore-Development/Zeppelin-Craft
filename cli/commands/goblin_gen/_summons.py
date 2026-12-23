@@ -60,6 +60,7 @@ CPP_SUMMONS = {
     # the Faceless + its void zone at waypoint 35.
     38457: "npc_ace_surrender_escort",   # Naga Hatchling (the four that follow Ace)
     38450: "npc_ace_surrender_escort",   # Faceless of the Deep Void Zone
+    38448: "npc_ace_surrender_escort",   # Faceless of the Deep (wp 35); needs its 4 text groups
     # I-343, quest 25023 "Old Friends" — the escape from Volcanoth's Lair. The lair
     # has no walk-out, so with no bomber the player is sealed in after 24958.
     # npc_sassy_quest_giver_volcanoth (lost_isles.cpp:1749) summons the bomber on

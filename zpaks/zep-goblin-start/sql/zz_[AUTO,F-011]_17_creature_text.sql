@@ -9,7 +9,7 @@
 
 -- F-011 creature_text (one file per table; rows carry final state)
 
-DELETE FROM creature_text WHERE CreatureID IN (23837,34668,34673,34689,34692,34693,34695,34696,34697,34748,34830,34835,34872,34874,34876,34877,34878,35053,35054,35120,35175,35186,35200,35201,35222,35239,35294,35304,35486,35650,35758,35769,35786,35813,35838,35875,35893,35917,36042,36100,36112,36129,36143,36145,36161,36178,36403,36425,36470,36471,36513,36519,36600,37106,37179,37500,37602,37804,38120,38122,38124,38195,38318,38381,38387,38409,38432,38441,38455,38517,38643,38647,38696,38738,38745,38746,38855,38869,38928,39065,39066,39193,39194,39198,39199,39200,39201,39363,39426,39456,39582,48305,48494,48496,366150);
+DELETE FROM creature_text WHERE CreatureID IN (23837,34668,34673,34689,34692,34693,34695,34696,34697,34748,34830,34835,34872,34874,34876,34877,34878,35053,35054,35120,35175,35186,35200,35201,35222,35239,35294,35304,35486,35650,35758,35769,35786,35813,35838,35875,35893,35917,36042,36100,36112,36129,36143,36145,36161,36178,36403,36425,36470,36471,36513,36519,36600,37106,37179,37500,37602,37804,38120,38122,38124,38195,38318,38381,38387,38409,38432,38441,38448,38455,38517,38643,38647,38696,38738,38745,38746,38855,38869,38928,39065,39066,39193,39194,39198,39199,39200,39201,39363,39426,39456,39582,48305,48494,48496,366150);
 
 INSERT INTO creature_text (`CreatureID`, `GroupID`, `ID`, `Text`, `Type`, `Language`, `Probability`, `Emote`, `Duration`, `Sound`, `BroadcastTextId`, `TextRange`, `comment`) VALUES
   (23837, 0, 0, 'Scrying upon many insignificant situations within Icecrown, you stumble upon something interesting...', 42, 0, 100, 0, 0, 0, 0, 0, 'Eye of Lich King Ambient'),
@@ -364,6 +364,10 @@ INSERT INTO creature_text (`CreatureID`, `GroupID`, `ID`, `Text`, `Type`, `Langu
   (38432, 1, 0, 'You hear that, naga? $n is on $ghis:her; way to settle our "negotiations"!', 14, 0, 100, 15, 0, 0, 0, 0, 'Megs Dreadshredder to Player'),
   (38432, 2, 0, 'That pygmy helm should fool them, at least for a little while. Get back to town!', 12, 0, 100, 25, 0, 0, 0, 0, 'Megs Dreadshredder to Player'),
   (38441, 0, 0, 'I never liked this type. He has stolen your girlfriend. I say!', 12, 0, 100, 273, 0, 0, 0, 0, 'Crack'),
+  (38448, 0, 0, 'WHO DARES?!', 14, 0, 100, 15, 0, 0, 0, 0, 'Faceless of the Deep to Player'),
+  (38448, 1, 0, 'Little goblins? I remember when your race was created.', 14, 0, 100, 1, 0, 0, 0, 0, 'Faceless of the Deep to Player'),
+  (38448, 2, 0, 'I care nothing for your threats or these naga. Prepare to be removed from existence.', 14, 0, 100, 25, 0, 0, 0, 0, 'Faceless of the Deep to Player'),
+  (38448, 3, 0, 'Now, young $n, you will die!', 14, 0, 100, 0, 0, 0, 0, 0, 'Faceless of the Deep to Player'),
   (38455, 0, 0, 'I got these little hellions on a short leash, $n. The naga won''t attack us while we have their hatchlings.', 12, 0, 100, 1, 0, 0, 0, 0, 'Ace to Player'),
   (38455, 1, 0, 'You ready to make their leader surrender, $g buddy : lady;? Okay, here we go.', 12, 0, 100, 1, 0, 0, 0, 0, 'Ace to Player'),
   (38455, 2, 0, 'We''re planning on having a special naga appreciation sale after your surrender is all wrapped up! Thirty percent off most goods we have in stock. Red light savings on Kaldorei artifacts today only!', 14, 0, 100, 0, 0, 0, 0, 0, 'Ace'),
