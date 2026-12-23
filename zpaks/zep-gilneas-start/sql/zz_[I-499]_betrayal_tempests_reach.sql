@@ -14,7 +14,9 @@
 -- Hand spawn block 14090000-099 (ACI-504..506, ACI-571): this file owns 14090060-14090072.
 -- Stealth breaking on spell damage: dbc/[I-499]_spell.sql (70456 aura_interrupt_flags).
 
-UPDATE creature_template SET unit_flags = 33280 WHERE entry = 37716;  -- was 163840 (0x20000 PACIFIED | 0x8000)
+-- 4. ACI-577: watchmen at level 10-11 (Neltharion/TDB 8-9), the level of quest 24592 and of Walden/Ashbury (10),
+--    so they read as the lords' guards rather than trivial mobs (Justin 2026-12-22: "they should be 10 or 11").
+UPDATE creature_template SET unit_flags = 33280, minlevel = 10, maxlevel = 11 WHERE entry = 37716;  -- was 163840 (0x20000 PACIFIED | 0x8000), 8-9
 
 -- Neltharion phase 1 -> 8 (the Tempest's Reach phase of every other watchman, lord and Godfrey)
 UPDATE creature SET phaseMask = 8 WHERE guid IN (14000908, 14000909);
