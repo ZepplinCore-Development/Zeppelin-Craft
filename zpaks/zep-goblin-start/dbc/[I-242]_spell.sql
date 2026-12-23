@@ -49,6 +49,11 @@ WHERE id = 66299;
 -- on quest accept by Megs 34874 (see zz_[I-242]_hotrod_homies_flavor.sql) so an
 -- abandon + retake starts clean.
 --
+-- attributes_ex_2 4 = IGNORE_LINE_OF_SIGHT, as on 61178 Grab Passenger and 46598:
+-- the roadside homie's ping at the car is LOS-checked even when triggered
+-- (Spell::CheckTarget), so from some parking spots the grab worked but the
+-- marker never landed (ACI-242 test 1, Izzy from -9035,-11449).
+--
 -- IDs verified free in dbc.spell, acore_world.spell_dbc and every zpak dbc/ file.
 
 DELETE FROM spell WHERE id IN (900901, 900902, 900903);
@@ -56,6 +61,7 @@ DELETE FROM spell WHERE id IN (900901, 900902, 900903);
 INSERT INTO spell SET
   `id` = 900901,
   `attributes` = 384,
+  `attributes_ex_2` = 4,
   `cast_time_index` = 1,
   `duration_index` = 21,
   `range_index` = 13,
@@ -73,6 +79,7 @@ INSERT INTO spell SET
 INSERT INTO spell SET
   `id` = 900902,
   `attributes` = 384,
+  `attributes_ex_2` = 4,
   `cast_time_index` = 1,
   `duration_index` = 21,
   `range_index` = 13,
@@ -90,6 +97,7 @@ INSERT INTO spell SET
 INSERT INTO spell SET
   `id` = 900903,
   `attributes` = 384,
+  `attributes_ex_2` = 4,
   `cast_time_index` = 1,
   `duration_index` = 21,
   `range_index` = 13,

@@ -38,6 +38,13 @@ DELETE FROM conditions WHERE SourceTypeOrReferenceId = 18 AND SourceGroup = 3484
 -- SmartScript::ProcessEvent (SmartScript.cpp:4187) drops every event without
 -- that flag, silently. Round 5's "the SAI spellhit hop is silent on a possessed
 -- vehicle" was this gate, not the hop.
+-- The gate applies to LINK (61) rows too (SmartScript.cpp:4312 runs before the
+-- event switch), so every linked row that must run while the car is driven
+-- carries 512 as well: row 1 (dismiss a rider that loses its seat mid-drive)
+-- and rows 6-8 (take the detect off the driver at once). Row 2 (dismiss the
+-- car itself) keeps 0 ON PURPOSE: a rider leaving while the player still
+-- drives must not despawn the car; it only runs once the driver is out and
+-- the car is no longer charmed. (ACI-242 test 1, 2026-12-22.)
 --
 -- Row 1 (I-242) clears the exiting rider. Unit::_ExitVehicle knocks a creature
 -- passenger clear of the car and then simply leaves it there: nothing in the
@@ -68,14 +75,14 @@ UPDATE creature_template SET AIName = 'SmartAI' WHERE entry = 34840;
 DELETE FROM smart_scripts WHERE entryorguid = 34840 AND source_type = 0;
 INSERT INTO smart_scripts (`entryorguid`, `source_type`, `id`, `link`, `event_type`, `event_phase_mask`, `event_chance`, `event_flags`, `event_param1`, `event_param2`, `event_param3`, `event_param4`, `action_type`, `action_param1`, `action_param2`, `action_param3`, `action_param4`, `action_param5`, `action_param6`, `target_type`, `target_param1`, `target_param2`, `target_param3`, `target_param4`, `target_x`, `target_y`, `target_z`, `target_o`, `comment`) VALUES
   (34840, 0, 0, 1, 28, 0, 100, 512, 0, 0, 0, 0, 28, 66392, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 0, 'I-257 Hot Rod - On Passenger Removed - Strip run-over trigger (66392 eff2) from exiting passenger'),
-  (34840, 0, 1, 2, 61, 0, 100, 0, 0, 0, 0, 0, 41, 1, 5, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 0, 'I-242 Hot Rod - Linked - Dismiss the exiting rider (TempSummon -> UnSummon); no-op on the player driver'),
+  (34840, 0, 1, 2, 61, 0, 100, 512, 0, 0, 0, 0, 41, 1, 5, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 0, 'I-242 Hot Rod - Linked - Dismiss the exiting rider (TempSummon -> UnSummon); no-op on the player driver'),
   (34840, 0, 2, 0, 61, 0, 100, 0, 0, 0, 0, 0, 41, 3000, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'I-257 Hot Rod - Linked - Dismiss (replicates VehicleAI despawn-on-exit)'),
   (34840, 0, 3, 6, 8, 0, 100, 512, 900901, 0, 0, 0, 11, 900901, 2, 0, 0, 0, 0, 23, 0, 0, 0, 0, 0, 0, 0, 0, 'I-242 Hot Rod - On Izzy pickup ping - Put the Izzy marker on the driver (charmer)'),
   (34840, 0, 4, 7, 8, 0, 100, 512, 900902, 0, 0, 0, 11, 900902, 2, 0, 0, 0, 0, 23, 0, 0, 0, 0, 0, 0, 0, 0, 'I-242 Hot Rod - On Gobber pickup ping - Put the Gobber marker on the driver (charmer)'),
   (34840, 0, 5, 8, 8, 0, 100, 512, 900903, 0, 0, 0, 11, 900903, 2, 0, 0, 0, 0, 23, 0, 0, 0, 0, 0, 0, 0, 0, 'I-242 Hot Rod - On Ace pickup ping - Put the Ace marker on the driver (charmer)'),
-  (34840, 0, 6, 0, 61, 0, 100, 0, 0, 0, 0, 0, 28, 49417, 0, 0, 0, 0, 0, 23, 0, 0, 0, 0, 0, 0, 0, 0, 'I-242 Hot Rod - Linked - Take Izzy''s detect off the driver NOW (the marker only stops it coming back)'),
-  (34840, 0, 7, 0, 61, 0, 100, 0, 0, 0, 0, 0, 28, 60922, 0, 0, 0, 0, 0, 23, 0, 0, 0, 0, 0, 0, 0, 0, 'I-242 Hot Rod - Linked - Take Gobber''s detect off the driver NOW (the marker only stops it coming back)'),
-  (34840, 0, 8, 0, 61, 0, 100, 0, 0, 0, 0, 0, 28, 49416, 0, 0, 0, 0, 0, 23, 0, 0, 0, 0, 0, 0, 0, 0, 'I-242 Hot Rod - Linked - Take Ace''s detect off the driver NOW (the marker only stops it coming back)');
+  (34840, 0, 6, 0, 61, 0, 100, 512, 0, 0, 0, 0, 28, 49417, 0, 0, 0, 0, 0, 23, 0, 0, 0, 0, 0, 0, 0, 0, 'I-242 Hot Rod - Linked - Take Izzy''s detect off the driver NOW (the marker only stops it coming back)'),
+  (34840, 0, 7, 0, 61, 0, 100, 512, 0, 0, 0, 0, 28, 60922, 0, 0, 0, 0, 0, 23, 0, 0, 0, 0, 0, 0, 0, 0, 'I-242 Hot Rod - Linked - Take Gobber''s detect off the driver NOW (the marker only stops it coming back)'),
+  (34840, 0, 8, 0, 61, 0, 100, 512, 0, 0, 0, 0, 28, 49416, 0, 0, 0, 0, 0, 23, 0, 0, 0, 0, 0, 0, 0, 0, 'I-242 Hot Rod - Linked - Take Ace''s detect off the driver NOW (the marker only stops it coming back)');
 
 -- ---- the robbery: looter reacts to being run over ----
 -- AUTO owns 35234 row 0 (Torch Toss); I-257 owns rows 10+. Invoker of the
