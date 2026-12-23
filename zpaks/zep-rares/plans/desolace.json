@@ -1,0 +1,412 @@
+{
+ "zone": 405,
+ "map": 1,
+ "zone_name": "Desolace",
+ "slot": 5,
+ "items_first": 86000,
+ "world_map_area": 101,
+ "hubs": {
+  "A": {
+   "kreldig": {
+    "npc": 5638,
+    "name": "Kreldig Ungor",
+    "place": "Nijel's Point in Desolace",
+    "x": 163.5,
+    "y": 1257.1
+   },
+   "melkins": {
+    "npc": 5752,
+    "name": "Corporal Melkins",
+    "place": "Nijel's Point in Desolace",
+    "x": 126.2,
+    "y": 1232.7
+   },
+   "vahlarriel": {
+    "npc": 5642,
+    "name": "Vahlarriel Demonslayer",
+    "place": "Nijel's Point in Desolace",
+    "x": 97.8,
+    "y": 1246.2
+   }
+  },
+  "H": {
+   "taiga": {
+    "npc": 11624,
+    "name": "Taiga Wisemane",
+    "place": "Shadowprey Village in Desolace",
+    "x": -1592.9,
+    "y": 3072.7
+   },
+   "vark": {
+    "npc": 11823,
+    "name": "Vark Battlescar",
+    "place": "Shadowprey Village in Desolace",
+    "x": -1656.3,
+    "y": 3189.5
+   },
+   "drulzegar": {
+    "npc": 12340,
+    "name": "Drulzegar Skraghook",
+    "place": "Shadowprey Village in Desolace",
+    "x": -1732.6,
+    "y": 3184.9
+   },
+   "mailahii": {
+    "npc": 12031,
+    "name": "Mai'Lahii",
+    "place": "Shadowprey Village in Desolace",
+    "x": -1705.5,
+    "y": 3215.3
+   },
+   "takata": {
+    "npc": 5641,
+    "name": "Takata Steelblade",
+    "place": "Ghost Walker Post in Desolace",
+    "x": -1178.4,
+    "y": 1870.0
+   },
+   "nataka": {
+    "npc": 11259,
+    "name": "Nataka Longhorn",
+    "place": "Ghost Walker Post in Desolace",
+    "x": -1221.0,
+    "y": 1742.1
+   },
+   "maurin": {
+    "npc": 4498,
+    "name": "Maurin Bonesplitter",
+    "place": "Ghost Walker Post in Desolace",
+    "x": -1150.1,
+    "y": 1884.4
+   }
+  }
+ },
+ "reward": {
+  "xp_difficulty": 5,
+  "money": 2500,
+  "rep_value": 5
+ },
+ "demote": [],
+ "rares": [],
+ "stock": [
+  11688,
+  14225,
+  14226,
+  14227,
+  14228,
+  14229,
+  18241
+ ],
+ "stock_areas": {
+  "11688": "Valley of Spears",
+  "14225": "Sargeron",
+  "14226": "Mannoroc Coven",
+  "14227": "Ghost Walker Post",
+  "14228": "Desolace",
+  "14229": "Sar'theris Strand",
+  "18241": "Sar'theris Strand"
+ },
+ "stock_trophies": [
+  {
+   "key": "cursed_centaur",
+   "entry": 11688,
+   "trophy": {
+    "name": "Cursed Spirit Charm",
+    "display": 37222,
+    "description": "Wrapped in ghostly mane hair. It is cold to the touch."
+   },
+   "quests": {
+    "A": {
+     "ender_key": "melkins",
+     "title": "The Restless Centaur",
+     "details": "This charm hung from the neck of the Cursed Centaur, a spirit that roamed the Valley of Spears and would not rest. The ghosts of the valley gather close to the Maraudine camps, and travellers who wander among them seldom return.$B$BCorporal Melkins at Nijel's Point keeps the roads of Desolace for the Alliance. He will want to know the spirit is gone.",
+     "objectives": "Bring the Cursed Spirit Charm to Corporal Melkins at Nijel's Point.",
+     "request": "You have the look of someone who has walked among ghosts, $N.",
+     "offer": "A spirit charm, and still cold. So the thing in the Valley of Spears was real.$B$BMy scouts will be glad to hear it. You have done Nijel's Point a service, $N."
+    },
+    "H": {
+     "ender_key": "taiga",
+     "title": "The Restless Centaur",
+     "details": "This charm hung from the neck of the Cursed Centaur, a spirit that roamed the Valley of Spears and would not rest. The ghosts of the valley gather close to the Maraudine camps, and travellers who wander among them seldom return.$B$BTaiga Wisemane at Shadowprey Village knows the spirits of this land. He will want to see this charm.",
+     "objectives": "Bring the Cursed Spirit Charm to Taiga Wisemane at Shadowprey Village.",
+     "request": "There is a chill about you, $N. What have you carried here?",
+     "offer": "The charm of the Cursed Centaur. Its spirit was bound to the valley by an old and angry curse.$B$BNow it can rest at last, and so can the hunters of Shadowprey. The Earth Mother thanks you, $N."
+    }
+   },
+   "green": {
+    "base": 4976,
+    "name": "Spirit-Bound Kilt",
+    "ilvl": 45,
+    "req": 40,
+    "class": "rogue",
+    "role": "melee"
+   },
+   "blue": {
+    "base": 8158,
+    "name": "Gauntlets of the Restless Khan",
+    "ilvl": 45,
+    "req": 40,
+    "class": "warrior",
+    "role": "melee"
+   }
+  },
+  {
+   "key": "kellen",
+   "entry": 14225,
+   "trophy": {
+    "name": "Prince Kellen's Horn",
+    "display": 7999,
+    "description": "Curled, black and carved with fel runes."
+   },
+   "quests": {
+    "A": {
+     "ender_key": "vahlarriel",
+     "title": "The Hatefury Prince",
+     "details": "This curled horn was broken from the head of Prince Kellen, who led the Hatefury satyrs of Sargeron. The satyrs serve the Burning Legion, and Kellen was among the cruellest of them.$B$BVahlarriel Demonslayer at Nijel's Point hunts the demons of Desolace. He will want proof that the prince is dead.",
+     "objectives": "Bring Prince Kellen's Horn to Vahlarriel Demonslayer at Nijel's Point.",
+     "request": "That horn reeks of fel magic, $N.",
+     "offer": "Prince Kellen's horn! The Hatefury will scatter like frightened goats without him.$B$BYou have done what I could not, $N. Take this, and my thanks."
+    },
+    "H": {
+     "ender_key": "takata",
+     "title": "The Hatefury Prince",
+     "details": "This curled horn was broken from the head of Prince Kellen, who led the Hatefury satyrs of Sargeron. The satyrs serve the Burning Legion, and Kellen was among the cruellest of them.$B$BTakata Steelblade at Ghost Walker Post has fought the demons of Desolace for many years. Take the horn to him.",
+     "objectives": "Bring Prince Kellen's Horn to Takata Steelblade at Ghost Walker Post.",
+     "request": "What have you brought back from Sargeron, $N?",
+     "offer": "Kellen's horn. That satyr has sent his kin against us more times than I can remember.$B$BWithout their prince the Hatefury will think twice before they come near Ghost Walker Post. Well done, $N."
+    }
+   },
+   "green": {
+    "base": 4040,
+    "name": "Hatefury Silk Gloves",
+    "ilvl": 35,
+    "req": 30,
+    "class": "warlock",
+    "role": "caster"
+   },
+   "blue": {
+    "base": 9622,
+    "name": "Signet of the Satyr Prince",
+    "ilvl": 35,
+    "req": 30,
+    "class": "mage",
+    "role": "caster"
+   }
+  },
+  {
+   "key": "kaskk",
+   "entry": 14226,
+   "trophy": {
+    "name": "Kaskk's Fel Rune",
+    "display": 22952,
+    "description": "Still warm, and it glows green in the dark."
+   },
+   "quests": {
+    "A": {
+     "ender_key": "vahlarriel",
+     "title": "The Coven's Guard",
+     "details": "This rune was carved into the armor of Kaskk, the felguard who stood watch over the Mannoroc Coven. The demons there guard the remains of Mannoroth, and Kaskk was the strongest of them.$B$BVahlarriel Demonslayer at Nijel's Point will want to know that the coven has lost its guard.",
+     "objectives": "Bring Kaskk's Fel Rune to Vahlarriel Demonslayer at Nijel's Point.",
+     "request": "I can feel the fel in that rune from here, $N.",
+     "offer": "Kaskk! I have watched that felguard from the hills above the coven for months.$B$BThe Legion will send another, but not soon. Well fought, $N."
+    },
+    "H": {
+     "ender_key": "maurin",
+     "title": "The Coven's Guard",
+     "details": "This rune was carved into the armor of Kaskk, the felguard who stood watch over the Mannoroc Coven. The demons there guard the remains of Mannoroth, and Kaskk was the strongest of them.$B$BMaurin Bonesplitter at Ghost Walker Post studies the demons of the coven. Take the rune to him.",
+     "objectives": "Bring Kaskk's Fel Rune to Maurin Bonesplitter at Ghost Walker Post.",
+     "request": "Is that a fel rune, $N? Bring it here, carefully.",
+     "offer": "Kaskk's own rune. The felguard is dead, then.$B$BThe Dark Lady will be pleased to hear that the Legion has one less servant in Desolace. You have earned this, $N."
+    }
+   },
+   "green": {
+    "base": 12257,
+    "name": "Doomwarder's Girdle",
+    "ilvl": 42,
+    "req": 37,
+    "class": "hunter",
+    "role": "melee"
+   },
+   "blue": {
+    "base": 9517,
+    "name": "Staff of the Mannoroc Coven",
+    "ilvl": 42,
+    "req": 37,
+    "class": "warlock",
+    "role": "caster"
+   }
+  },
+  {
+   "key": "hissperak",
+   "entry": 14227,
+   "trophy": {
+    "name": "Hissperak's Stone Claw",
+    "display": 1498,
+    "description": "Hooked and grey, and as hard as granite."
+   },
+   "quests": {
+    "A": {
+     "ender_key": "kreldig",
+     "title": "The Stone Claw",
+     "details": "This grey claw belonged to Hissperak, the great basilisk that hunted the hills near Ghost Walker Post. Its stare could turn a traveller to stone, and the Gritjaw basilisks followed it like a pack.$B$BKreldig Ungor of Reclaimers Inc. sends his diggers across those hills. He will be glad to hear the beast is dead.",
+     "objectives": "Bring Hissperak's Stone Claw to Kreldig Ungor at Nijel's Point.",
+     "request": "That claw is heavier than it looks, $N.",
+     "offer": "Hissperak's claw! Two of my diggers came back from those hills as statues.$B$BMy crew can work in peace now. The Reclaimers thank you, $N."
+    },
+    "H": {
+     "ender_key": "nataka",
+     "title": "The Stone Claw",
+     "details": "This grey claw belonged to Hissperak, the great basilisk that hunted the hills near Ghost Walker Post. Its stare could turn a traveller to stone, and the Gritjaw basilisks followed it like a pack.$B$BNataka Longhorn at Ghost Walker Post hunts the beasts of these hills. Take him the claw.",
+     "objectives": "Bring Hissperak's Stone Claw to Nataka Longhorn at Ghost Walker Post.",
+     "request": "You have been out among the basilisks, $N.",
+     "offer": "Hissperak. That old basilisk has turned more of my hunters to stone than I care to count.$B$BThe hills are safer tonight. My thanks, $N."
+    }
+   },
+   "green": {
+    "base": 33257,
+    "name": "Gritjaw Scale Boots",
+    "ilvl": 39,
+    "req": 34,
+    "class": "shaman",
+    "role": "healer"
+   },
+   "blue": {
+    "base": 5756,
+    "name": "Hissperak's Fang",
+    "ilvl": 39,
+    "req": 34,
+    "class": "rogue",
+    "role": "melee"
+   }
+  },
+  {
+   "key": "giggler",
+   "entry": 14228,
+   "trophy": {
+    "name": "Giggler's Jawbone",
+    "display": 2460,
+    "description": "The teeth are still set in a grin."
+   },
+   "quests": {
+    "A": {
+     "ender_key": "kreldig",
+     "title": "The Laughing Hyena",
+     "details": "This jawbone belonged to Giggler, the hyena whose cackling laugh carried across the dead plains of Desolace. Caravans heard it at night and knew they were being followed.$B$BKreldig Ungor at Nijel's Point lost more than one supply cart to the beast. He will want to see this.",
+     "objectives": "Bring Giggler's Jawbone to Kreldig Ungor at Nijel's Point.",
+     "request": "Is that a hyena jaw, $N? It looks like it is laughing at me.",
+     "offer": "Giggler! That cursed beast ran off with half my supplies last season, laughing the whole way.$B$BNot laughing now, is it? Here, $N, this is for you."
+    },
+    "H": {
+     "ender_key": "vark",
+     "title": "The Laughing Hyena",
+     "details": "This jawbone belonged to Giggler, the hyena whose cackling laugh carried across the dead plains of Desolace. Caravans heard it at night and knew they were being followed.$B$BVark Battlescar at Shadowprey Village has hunted the hyena for weeks. Take the jaw to him.",
+     "objectives": "Bring Giggler's Jawbone to Vark Battlescar at Shadowprey Village.",
+     "request": "That grin, $N. Where did you find it?",
+     "offer": "Giggler's jaw! I chased that hyena for weeks and never got close.$B$BYou have my respect, $N, and this reward."
+    }
+   },
+   "green": {
+    "base": 7378,
+    "name": "Giggler's Hide Bracers",
+    "ilvl": 36,
+    "req": 31,
+    "class": "druid",
+    "role": "melee"
+   },
+   "blue": {
+    "base": 5257,
+    "name": "Cackling Hide Cloak",
+    "ilvl": 36,
+    "req": 31,
+    "class": "hunter",
+    "role": "melee"
+   }
+  },
+  {
+   "key": "slitherblade",
+   "entry": 14229,
+   "trophy": {
+    "name": "Slitherblade's Cursed Scale",
+    "display": 3668,
+    "description": "A black naga scale that gleams with a sickly light."
+   },
+   "quests": {
+    "A": {
+     "ender_key": "melkins",
+     "title": "The Accursed Slitherblade",
+     "details": "This black scale came from the Accursed Slitherblade, a naga that hunted the shallows of Sar'theris Strand. The Slitherblade naga have made the coast their own, and this one was the most feared of them.$B$BCorporal Melkins at Nijel's Point keeps watch on the naga of the coast. He will want proof that it is dead.",
+     "objectives": "Bring Slitherblade's Cursed Scale to Corporal Melkins at Nijel's Point.",
+     "request": "That scale smells of the sea, $N.",
+     "offer": "The Accursed Slitherblade. Every patrol I sent to the strand came back short a man.$B$BThe coast is a little safer now, thanks to you, $N."
+    },
+    "H": {
+     "ender_key": "drulzegar",
+     "title": "The Accursed Slitherblade",
+     "details": "This black scale came from the Accursed Slitherblade, a naga that hunted the shallows of Sar'theris Strand. The Slitherblade naga have made the coast their own, and this one was the most feared of them.$B$BDrulzegar Skraghook at Shadowprey Village has lost fishermen to the naga. Take the scale to him.",
+     "objectives": "Bring Slitherblade's Cursed Scale to Drulzegar Skraghook at Shadowprey Village.",
+     "request": "You come from the strand, mon? What you got there?",
+     "offer": "That be the scale of the accursed one! My fishermen can cast their nets again.$B$BYou done good, $N. Take this."
+    }
+   },
+   "green": {
+    "base": 6742,
+    "name": "Sar'theris Scale Belt",
+    "ilvl": 40,
+    "req": 35,
+    "class": "shaman",
+    "role": "caster"
+   },
+   "blue": {
+    "base": 6746,
+    "name": "Slitherblade Scale Shield",
+    "ilvl": 40,
+    "req": 35,
+    "class": "warrior",
+    "role": "tank"
+   }
+  },
+  {
+   "key": "crusty",
+   "entry": 18241,
+   "trophy": {
+    "name": "Crusty's Big Claw",
+    "display": 8743,
+    "description": "Big enough to cut a fishing boat in half."
+   },
+   "quests": {
+    "A": {
+     "ender_key": "kreldig",
+     "title": "A Claw Too Big",
+     "details": "This huge claw belonged to Crusty, the old crab that ruled the beach at Sar'theris Strand. Fishermen and travellers alike gave it a wide berth.$B$BKreldig Ungor at Nijel's Point likes a good story, and he likes crab even more. He will want to see this.",
+     "objectives": "Bring Crusty's Big Claw to Kreldig Ungor at Nijel's Point.",
+     "request": "That is the biggest claw I have ever seen, $N!",
+     "offer": "Crusty! The old crab of the strand! I never thought anyone would get the better of it.$B$BThere will be crab for supper at Nijel's Point tonight. Thank you, $N."
+    },
+    "H": {
+     "ender_key": "mailahii",
+     "title": "A Claw Too Big",
+     "details": "This huge claw belonged to Crusty, the old crab that ruled the beach at Sar'theris Strand. Fishermen and travellers alike gave it a wide berth.$B$BMai'Lahii sells fishing supplies at Shadowprey Village. Crusty has cut more of her nets than she can count. Take her the claw.",
+     "objectives": "Bring Crusty's Big Claw to Mai'Lahii at Shadowprey Village.",
+     "request": "Is that... Crusty's claw, mon?",
+     "offer": "It is! That old crab cut my nets every week for years.$B$BNo more! Here, $N, you earned this."
+    }
+   },
+   "green": {
+    "base": 2916,
+    "name": "Crusty's Shell Buckler",
+    "ilvl": 34,
+    "req": 29,
+    "class": "shaman",
+    "role": "healer"
+   },
+   "blue": {
+    "base": 4121,
+    "name": "Net-Mender's Gloves",
+    "ilvl": 34,
+    "req": 29,
+    "class": "priest",
+    "role": "healer"
+   }
+  }
+ ]
+}

@@ -334,329 +334,311 @@ INSERT INTO pool_template (entry, max_limit, description) VALUES (247213, 1, 'AC
 INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (37089, 247213, 0, 'Lord Sinslayer');
 INSERT INTO pool_pool (pool_id, mother_pool, chance, description) VALUES (247205, 247024, 0, 'Strider Clutchmother'), (247206, 247024, 0, 'Shadowclaw'), (247207, 247024, 0, 'Lady Moongazer'), (247208, 247024, 0, 'Carnivous the Breaker'), (247209, 247024, 0, 'Licillin'), (247210, 247024, 0, 'Firecaller Radison'), (247211, 247024, 0, 'Flagglemurk the Cruel'), (247212, 247024, 0, 'Lady Vespira'), (247213, 247024, 0, 'Lord Sinslayer');
 
--- Desolace (zone 405): 7 rares
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247025, 1, 'ZEPRARE 405 Desolace rare zone (ACF-244 stock)');
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247214, 1, 'ACF-244 stock rare Cursed Centaur (Desolace)');
-INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (300768, 247214, 0, 'Cursed Centaur');
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247215, 1, 'ACF-244 stock rare Prince Kellen (Desolace)');
-INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (51848, 247215, 0, 'Prince Kellen');
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247216, 1, 'ACF-244 stock rare Kaskk (Desolace)');
-INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (51850, 247216, 0, 'Kaskk');
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247217, 1, 'ACF-244 stock rare Hissperak (Desolace)');
-INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (51849, 247217, 0, 'Hissperak');
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247218, 1, 'ACF-244 stock rare Giggler (Desolace)');
-INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (51847, 247218, 0, 'Giggler');
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247219, 1, 'ACF-244 stock rare Accursed Slitherblade (Desolace)');
-INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (51846, 247219, 0, 'Accursed Slitherblade');
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247220, 1, 'ACF-244 stock rare Crusty (Desolace)');
-INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (27825, 247220, 0, 'Crusty');
-INSERT INTO pool_pool (pool_id, mother_pool, chance, description) VALUES (247214, 247025, 0, 'Cursed Centaur'), (247215, 247025, 0, 'Prince Kellen'), (247216, 247025, 0, 'Kaskk'), (247217, 247025, 0, 'Hissperak'), (247218, 247025, 0, 'Giggler'), (247219, 247025, 0, 'Accursed Slitherblade'), (247220, 247025, 0, 'Crusty');
-
 -- Durotar (zone 14): 5 rares
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247026, 1, 'ZEPRARE 14 Durotar rare zone (ACF-244 stock)');
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247221, 1, 'ACF-244 stock rare Warlord Kolkanis (Durotar)');
-INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (12260, 247221, 0, 'Warlord Kolkanis');
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247222, 1, 'ACF-244 stock rare Death Flayer (Durotar)');
-INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (12322, 247222, 0, 'Death Flayer');
-INSERT INTO pool_pool (pool_id, mother_pool, chance, description) VALUES (247221, 247026, 0, 'Warlord Kolkanis'), (601033, 247026, 0, 'Felweaver Scornn'), (247222, 247026, 0, 'Death Flayer'), (601034, 247026, 0, 'Captain Flat Tusk'), (601035, 247026, 0, 'Geolord Mottle');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247025, 1, 'ZEPRARE 14 Durotar rare zone (ACF-244 stock)');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247214, 1, 'ACF-244 stock rare Warlord Kolkanis (Durotar)');
+INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (12260, 247214, 0, 'Warlord Kolkanis');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247215, 1, 'ACF-244 stock rare Death Flayer (Durotar)');
+INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (12322, 247215, 0, 'Death Flayer');
+INSERT INTO pool_pool (pool_id, mother_pool, chance, description) VALUES (247214, 247025, 0, 'Warlord Kolkanis'), (601033, 247025, 0, 'Felweaver Scornn'), (247215, 247025, 0, 'Death Flayer'), (601034, 247025, 0, 'Captain Flat Tusk'), (601035, 247025, 0, 'Geolord Mottle');
 
 -- Dustwallow Marsh (zone 15): 9 rares
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247027, 1, 'ZEPRARE 15 Dustwallow Marsh rare zone (ACF-244 stock)');
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247223, 1, 'ACF-244 stock rare Brimgore (Dustwallow Marsh)');
-INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (31613, 247223, 0, 'Brimgore');
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247224, 1, 'ACF-244 stock rare Burgle Eye (Dustwallow Marsh)');
-INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (31612, 247224, 0, 'Burgle Eye');
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247225, 1, 'ACF-244 stock rare Dart (Dustwallow Marsh)');
-INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (200145, 247225, 0, 'Dart');
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247226, 1, 'ACF-244 stock rare Hayoc (Dustwallow Marsh)');
-INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (31481, 247226, 0, 'Hayoc');
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247227, 1, 'ACF-244 stock rare The Rot (Dustwallow Marsh)');
-INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (300773, 247227, 0, 'The Rot');
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247228, 1, 'ACF-244 stock rare Lord Angler (Dustwallow Marsh)');
-INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (300771, 247228, 0, 'Lord Angler');
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247229, 1, 'ACF-244 stock rare Oozeworm (Dustwallow Marsh)');
-INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (300772, 247229, 0, 'Oozeworm');
-INSERT INTO pool_pool (pool_id, mother_pool, chance, description) VALUES (247223, 247027, 0, 'Brimgore'), (247224, 247027, 0, 'Burgle Eye'), (42939, 247027, 0, 'Drogoth the Roamer'), (247225, 247027, 0, 'Dart'), (43157, 247027, 0, 'Ripscale'), (247226, 247027, 0, 'Hayoc'), (247227, 247027, 0, 'The Rot'), (247228, 247027, 0, 'Lord Angler'), (247229, 247027, 0, 'Oozeworm');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247026, 1, 'ZEPRARE 15 Dustwallow Marsh rare zone (ACF-244 stock)');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247216, 1, 'ACF-244 stock rare Brimgore (Dustwallow Marsh)');
+INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (31613, 247216, 0, 'Brimgore');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247217, 1, 'ACF-244 stock rare Burgle Eye (Dustwallow Marsh)');
+INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (31612, 247217, 0, 'Burgle Eye');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247218, 1, 'ACF-244 stock rare Dart (Dustwallow Marsh)');
+INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (200145, 247218, 0, 'Dart');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247219, 1, 'ACF-244 stock rare Hayoc (Dustwallow Marsh)');
+INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (31481, 247219, 0, 'Hayoc');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247220, 1, 'ACF-244 stock rare The Rot (Dustwallow Marsh)');
+INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (300773, 247220, 0, 'The Rot');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247221, 1, 'ACF-244 stock rare Lord Angler (Dustwallow Marsh)');
+INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (300771, 247221, 0, 'Lord Angler');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247222, 1, 'ACF-244 stock rare Oozeworm (Dustwallow Marsh)');
+INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (300772, 247222, 0, 'Oozeworm');
+INSERT INTO pool_pool (pool_id, mother_pool, chance, description) VALUES (247216, 247026, 0, 'Brimgore'), (247217, 247026, 0, 'Burgle Eye'), (42939, 247026, 0, 'Drogoth the Roamer'), (247218, 247026, 0, 'Dart'), (43157, 247026, 0, 'Ripscale'), (247219, 247026, 0, 'Hayoc'), (247220, 247026, 0, 'The Rot'), (247221, 247026, 0, 'Lord Angler'), (247222, 247026, 0, 'Oozeworm');
 
 -- Felwood (zone 361): 7 rares
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247028, 1, 'ZEPRARE 361 Felwood rare zone (ACF-244 stock)');
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247230, 1, 'ACF-244 stock rare Dessecus (Felwood)');
-INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (51898, 247230, 0, 'Dessecus');
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247231, 1, 'ACF-244 stock rare Immolatus (Felwood)');
-INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (39624, 247231, 0, 'Immolatus');
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247232, 1, 'ACF-244 stock rare Alshirr Banebreath (Felwood)');
-INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (51894, 247232, 0, 'Alshirr Banebreath');
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247233, 1, 'ACF-244 stock rare Ragepaw (Felwood)');
-INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (51893, 247233, 0, 'Ragepaw');
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247234, 1, 'ACF-244 stock rare Mongress (Felwood)');
-INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (51895, 247234, 0, 'Mongress');
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247235, 1, 'ACF-244 stock rare The Ongar (Felwood)');
-INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (51896, 247235, 0, 'The Ongar');
-INSERT INTO pool_pool (pool_id, mother_pool, chance, description) VALUES (247230, 247028, 0, 'Dessecus'), (247231, 247028, 0, 'Immolatus'), (367, 247028, 0, 'Death Howl'), (247232, 247028, 0, 'Alshirr Banebreath'), (247233, 247028, 0, 'Ragepaw'), (247234, 247028, 0, 'Mongress'), (247235, 247028, 0, 'The Ongar');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247027, 1, 'ZEPRARE 361 Felwood rare zone (ACF-244 stock)');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247223, 1, 'ACF-244 stock rare Dessecus (Felwood)');
+INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (51898, 247223, 0, 'Dessecus');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247224, 1, 'ACF-244 stock rare Immolatus (Felwood)');
+INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (39624, 247224, 0, 'Immolatus');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247225, 1, 'ACF-244 stock rare Alshirr Banebreath (Felwood)');
+INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (51894, 247225, 0, 'Alshirr Banebreath');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247226, 1, 'ACF-244 stock rare Ragepaw (Felwood)');
+INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (51893, 247226, 0, 'Ragepaw');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247227, 1, 'ACF-244 stock rare Mongress (Felwood)');
+INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (51895, 247227, 0, 'Mongress');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247228, 1, 'ACF-244 stock rare The Ongar (Felwood)');
+INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (51896, 247228, 0, 'The Ongar');
+INSERT INTO pool_pool (pool_id, mother_pool, chance, description) VALUES (247223, 247027, 0, 'Dessecus'), (247224, 247027, 0, 'Immolatus'), (367, 247027, 0, 'Death Howl'), (247225, 247027, 0, 'Alshirr Banebreath'), (247226, 247027, 0, 'Ragepaw'), (247227, 247027, 0, 'Mongress'), (247228, 247027, 0, 'The Ongar');
 
 -- Feralas (zone 357): 8 rares
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247029, 1, 'ZEPRARE 357 Feralas rare zone (ACF-244 stock)');
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247236, 1, 'ACF-244 stock rare Lady Szallah (Feralas)');
-INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (51679, 247236, 0, 'Lady Szallah');
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247237, 1, 'ACF-244 stock rare Diamond Head (Feralas)');
-INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (51843, 247237, 0, 'Diamond Head');
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247238, 1, 'ACF-244 stock rare Bloodroar the Stalker (Feralas)');
-INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (51841, 247238, 0, 'Bloodroar the Stalker');
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247239, 1, 'ACF-244 stock rare Antilus the Soarer (Feralas)');
-INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (51840, 247239, 0, 'Antilus the Soarer');
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247240, 1, 'ACF-244 stock rare Arash-ethis (Feralas)');
-INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (51844, 247240, 0, 'Arash-ethis');
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247241, 1, 'ACF-244 stock rare Qirot (Feralas)');
-INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (51681, 247241, 0, 'Qirot');
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247242, 1, 'ACF-244 stock rare Gnarl Leafbrother (Feralas)');
-INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (51842, 247242, 0, 'Gnarl Leafbrother');
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247243, 1, 'ACF-244 stock rare Snarler (Feralas)');
-INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (51683, 247243, 0, 'Snarler');
-INSERT INTO pool_pool (pool_id, mother_pool, chance, description) VALUES (247236, 247029, 0, 'Lady Szallah'), (247237, 247029, 0, 'Diamond Head'), (247238, 247029, 0, 'Bloodroar the Stalker'), (247239, 247029, 0, 'Antilus the Soarer'), (247240, 247029, 0, 'Arash-ethis'), (247241, 247029, 0, 'Qirot'), (247242, 247029, 0, 'Gnarl Leafbrother'), (247243, 247029, 0, 'Snarler');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247028, 1, 'ZEPRARE 357 Feralas rare zone (ACF-244 stock)');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247229, 1, 'ACF-244 stock rare Lady Szallah (Feralas)');
+INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (51679, 247229, 0, 'Lady Szallah');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247230, 1, 'ACF-244 stock rare Diamond Head (Feralas)');
+INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (51843, 247230, 0, 'Diamond Head');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247231, 1, 'ACF-244 stock rare Bloodroar the Stalker (Feralas)');
+INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (51841, 247231, 0, 'Bloodroar the Stalker');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247232, 1, 'ACF-244 stock rare Antilus the Soarer (Feralas)');
+INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (51840, 247232, 0, 'Antilus the Soarer');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247233, 1, 'ACF-244 stock rare Arash-ethis (Feralas)');
+INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (51844, 247233, 0, 'Arash-ethis');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247234, 1, 'ACF-244 stock rare Qirot (Feralas)');
+INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (51681, 247234, 0, 'Qirot');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247235, 1, 'ACF-244 stock rare Gnarl Leafbrother (Feralas)');
+INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (51842, 247235, 0, 'Gnarl Leafbrother');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247236, 1, 'ACF-244 stock rare Snarler (Feralas)');
+INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (51683, 247236, 0, 'Snarler');
+INSERT INTO pool_pool (pool_id, mother_pool, chance, description) VALUES (247229, 247028, 0, 'Lady Szallah'), (247230, 247028, 0, 'Diamond Head'), (247231, 247028, 0, 'Bloodroar the Stalker'), (247232, 247028, 0, 'Antilus the Soarer'), (247233, 247028, 0, 'Arash-ethis'), (247234, 247028, 0, 'Qirot'), (247235, 247028, 0, 'Gnarl Leafbrother'), (247236, 247028, 0, 'Snarler');
 
 -- Mulgore (zone 215): 6 rares
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247030, 1, 'ZEPRARE 215 Mulgore rare zone (ACF-244 stock)');
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247244, 1, 'ACF-244 stock rare Ghost Howl (Mulgore)');
-INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (51845, 247244, 0, 'Ghost Howl');
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247245, 1, 'ACF-244 stock rare Mazzranache (Mulgore)');
-INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (26908, 247245, 0, 'Mazzranache');
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247246, 1, 'ACF-244 stock rare Sister Hatelash (Mulgore)');
-INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (26055, 247246, 0, 'Sister Hatelash');
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247247, 1, 'ACF-244 stock rare Snagglespear (Mulgore)');
-INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (26081, 247247, 0, 'Snagglespear');
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247248, 1, 'ACF-244 stock rare Enforcer Emilgund (Mulgore)');
-INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (26179, 247248, 0, 'Enforcer Emilgund');
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247249, 1, 'ACF-244 stock rare The Rake (Mulgore)');
-INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (26611, 247249, 0, 'The Rake');
-INSERT INTO pool_pool (pool_id, mother_pool, chance, description) VALUES (247244, 247030, 0, 'Ghost Howl'), (247245, 247030, 0, 'Mazzranache'), (247246, 247030, 0, 'Sister Hatelash'), (247247, 247030, 0, 'Snagglespear'), (247248, 247030, 0, 'Enforcer Emilgund'), (247249, 247030, 0, 'The Rake');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247029, 1, 'ZEPRARE 215 Mulgore rare zone (ACF-244 stock)');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247237, 1, 'ACF-244 stock rare Ghost Howl (Mulgore)');
+INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (51845, 247237, 0, 'Ghost Howl');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247238, 1, 'ACF-244 stock rare Mazzranache (Mulgore)');
+INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (26908, 247238, 0, 'Mazzranache');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247239, 1, 'ACF-244 stock rare Sister Hatelash (Mulgore)');
+INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (26055, 247239, 0, 'Sister Hatelash');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247240, 1, 'ACF-244 stock rare Snagglespear (Mulgore)');
+INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (26081, 247240, 0, 'Snagglespear');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247241, 1, 'ACF-244 stock rare Enforcer Emilgund (Mulgore)');
+INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (26179, 247241, 0, 'Enforcer Emilgund');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247242, 1, 'ACF-244 stock rare The Rake (Mulgore)');
+INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (26611, 247242, 0, 'The Rake');
+INSERT INTO pool_pool (pool_id, mother_pool, chance, description) VALUES (247237, 247029, 0, 'Ghost Howl'), (247238, 247029, 0, 'Mazzranache'), (247239, 247029, 0, 'Sister Hatelash'), (247240, 247029, 0, 'Snagglespear'), (247241, 247029, 0, 'Enforcer Emilgund'), (247242, 247029, 0, 'The Rake');
 
 -- Silithus (zone 1377): 9 rares
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247031, 1, 'ZEPRARE 1377 Silithus rare zone (ACF-244 stock)');
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247250, 1, 'ACF-244 stock rare Setis (Silithus)');
-INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (51838, 247250, 0, 'Setis');
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247251, 1, 'ACF-244 stock rare Gretheer (Silithus)');
-INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (43119, 247251, 0, 'Gretheer');
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247252, 1, 'ACF-244 stock rare Lapress (Silithus)');
-INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (43120, 247252, 0, 'Lapress');
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247253, 1, 'ACF-244 stock rare Zora (Silithus)');
-INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (51835, 247253, 0, 'Zora');
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247254, 1, 'ACF-244 stock rare Rex Ashil (Silithus)');
-INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (51836, 247254, 0, 'Rex Ashil');
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247255, 1, 'ACF-244 stock rare Krellack (Silithus)');
-INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (51837, 247255, 0, 'Krellack');
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247256, 1, 'ACF-244 stock rare Grubthor (Silithus)');
-INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (43124, 247256, 0, 'Grubthor');
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247257, 1, 'ACF-244 stock rare Huricanian (Silithus)');
-INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (43125, 247257, 0, 'Huricanian');
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247258, 1, 'ACF-244 stock rare Twilight Lord Everun (Silithus)');
-INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (43126, 247258, 0, 'Twilight Lord Everun');
-INSERT INTO pool_pool (pool_id, mother_pool, chance, description) VALUES (247250, 247031, 0, 'Setis'), (247251, 247031, 0, 'Gretheer'), (247252, 247031, 0, 'Lapress'), (247253, 247031, 0, 'Zora'), (247254, 247031, 0, 'Rex Ashil'), (247255, 247031, 0, 'Krellack'), (247256, 247031, 0, 'Grubthor'), (247257, 247031, 0, 'Huricanian'), (247258, 247031, 0, 'Twilight Lord Everun');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247030, 1, 'ZEPRARE 1377 Silithus rare zone (ACF-244 stock)');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247243, 1, 'ACF-244 stock rare Setis (Silithus)');
+INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (51838, 247243, 0, 'Setis');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247244, 1, 'ACF-244 stock rare Gretheer (Silithus)');
+INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (43119, 247244, 0, 'Gretheer');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247245, 1, 'ACF-244 stock rare Lapress (Silithus)');
+INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (43120, 247245, 0, 'Lapress');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247246, 1, 'ACF-244 stock rare Zora (Silithus)');
+INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (51835, 247246, 0, 'Zora');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247247, 1, 'ACF-244 stock rare Rex Ashil (Silithus)');
+INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (51836, 247247, 0, 'Rex Ashil');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247248, 1, 'ACF-244 stock rare Krellack (Silithus)');
+INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (51837, 247248, 0, 'Krellack');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247249, 1, 'ACF-244 stock rare Grubthor (Silithus)');
+INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (43124, 247249, 0, 'Grubthor');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247250, 1, 'ACF-244 stock rare Huricanian (Silithus)');
+INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (43125, 247250, 0, 'Huricanian');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247251, 1, 'ACF-244 stock rare Twilight Lord Everun (Silithus)');
+INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (43126, 247251, 0, 'Twilight Lord Everun');
+INSERT INTO pool_pool (pool_id, mother_pool, chance, description) VALUES (247243, 247030, 0, 'Setis'), (247244, 247030, 0, 'Gretheer'), (247245, 247030, 0, 'Lapress'), (247246, 247030, 0, 'Zora'), (247247, 247030, 0, 'Rex Ashil'), (247248, 247030, 0, 'Krellack'), (247249, 247030, 0, 'Grubthor'), (247250, 247030, 0, 'Huricanian'), (247251, 247030, 0, 'Twilight Lord Everun');
 
 -- Stonetalon Mountains (zone 406): 6 rares
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247032, 1, 'ZEPRARE 406 Stonetalon Mountains rare zone (ACF-244 stock)');
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247259, 1, 'ACF-244 stock rare Pridewing Patriarch (Stonetalon Mountains)');
-INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (29981, 247259, 0, 'Pridewing Patriarch'), (29982, 247259, 0, 'Pridewing Patriarch');
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247260, 1, 'ACF-244 stock rare Vengeful Ancient (Stonetalon Mountains)');
-INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (51889, 247260, 0, 'Vengeful Ancient');
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247261, 1, 'ACF-244 stock rare Nal''taszar (Stonetalon Mountains)');
-INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (32273, 247261, 0, 'Nal''taszar');
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247262, 1, 'ACF-244 stock rare Sorrow Wing (Stonetalon Mountains)');
-INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (29212, 247262, 0, 'Sorrow Wing');
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247263, 1, 'ACF-244 stock rare Foreman Rigger (Stonetalon Mountains)');
-INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (29214, 247263, 0, 'Foreman Rigger');
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247264, 1, 'ACF-244 stock rare Taskmaster Whipfang (Stonetalon Mountains)');
-INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (29215, 247264, 0, 'Taskmaster Whipfang');
-INSERT INTO pool_pool (pool_id, mother_pool, chance, description) VALUES (247259, 247032, 0, 'Pridewing Patriarch'), (247260, 247032, 0, 'Vengeful Ancient'), (247261, 247032, 0, 'Nal''taszar'), (247262, 247032, 0, 'Sorrow Wing'), (247263, 247032, 0, 'Foreman Rigger'), (247264, 247032, 0, 'Taskmaster Whipfang');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247031, 1, 'ZEPRARE 406 Stonetalon Mountains rare zone (ACF-244 stock)');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247252, 1, 'ACF-244 stock rare Pridewing Patriarch (Stonetalon Mountains)');
+INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (29981, 247252, 0, 'Pridewing Patriarch'), (29982, 247252, 0, 'Pridewing Patriarch');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247253, 1, 'ACF-244 stock rare Vengeful Ancient (Stonetalon Mountains)');
+INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (51889, 247253, 0, 'Vengeful Ancient');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247254, 1, 'ACF-244 stock rare Nal''taszar (Stonetalon Mountains)');
+INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (32273, 247254, 0, 'Nal''taszar');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247255, 1, 'ACF-244 stock rare Sorrow Wing (Stonetalon Mountains)');
+INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (29212, 247255, 0, 'Sorrow Wing');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247256, 1, 'ACF-244 stock rare Foreman Rigger (Stonetalon Mountains)');
+INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (29214, 247256, 0, 'Foreman Rigger');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247257, 1, 'ACF-244 stock rare Taskmaster Whipfang (Stonetalon Mountains)');
+INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (29215, 247257, 0, 'Taskmaster Whipfang');
+INSERT INTO pool_pool (pool_id, mother_pool, chance, description) VALUES (247252, 247031, 0, 'Pridewing Patriarch'), (247253, 247031, 0, 'Vengeful Ancient'), (247254, 247031, 0, 'Nal''taszar'), (247255, 247031, 0, 'Sorrow Wing'), (247256, 247031, 0, 'Foreman Rigger'), (247257, 247031, 0, 'Taskmaster Whipfang');
 
 -- Tanaris (zone 440): 9 rares
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247033, 1, 'ZEPRARE 440 Tanaris rare zone (ACF-244 stock)');
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247265, 1, 'ACF-244 stock rare Warleader Krazzilak (Tanaris)');
-INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (51828, 247265, 0, 'Warleader Krazzilak');
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247266, 1, 'ACF-244 stock rare Jin''Zallah the Sandbringer (Tanaris)');
-INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (51829, 247266, 0, 'Jin''Zallah the Sandbringer');
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247267, 1, 'ACF-244 stock rare Cyclok the Mad (Tanaris)');
-INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (51832, 247267, 0, 'Cyclok the Mad');
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247268, 1, 'ACF-244 stock rare Kregg Keelhaul (Tanaris)');
-INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (51834, 247268, 0, 'Kregg Keelhaul');
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247269, 1, 'ACF-244 stock rare Soriid the Devourer (Tanaris)');
-INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (51830, 247269, 0, 'Soriid the Devourer');
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247270, 1, 'ACF-244 stock rare Haarka the Ravenous (Tanaris)');
-INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (51833, 247270, 0, 'Haarka the Ravenous');
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247271, 1, 'ACF-244 stock rare Greater Firebird (Tanaris)');
-INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (51827, 247271, 0, 'Greater Firebird');
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247272, 1, 'ACF-244 stock rare Murderous Blisterpaw (Tanaris)');
-INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (51825, 247272, 0, 'Murderous Blisterpaw');
-INSERT INTO pool_pool (pool_id, mother_pool, chance, description) VALUES (247265, 247033, 0, 'Warleader Krazzilak'), (247266, 247033, 0, 'Jin''Zallah the Sandbringer'), (366, 247033, 0, 'Omgorn the Lost'), (247267, 247033, 0, 'Cyclok the Mad'), (247268, 247033, 0, 'Kregg Keelhaul'), (247269, 247033, 0, 'Soriid the Devourer'), (247270, 247033, 0, 'Haarka the Ravenous'), (247271, 247033, 0, 'Greater Firebird'), (247272, 247033, 0, 'Murderous Blisterpaw');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247032, 1, 'ZEPRARE 440 Tanaris rare zone (ACF-244 stock)');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247258, 1, 'ACF-244 stock rare Warleader Krazzilak (Tanaris)');
+INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (51828, 247258, 0, 'Warleader Krazzilak');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247259, 1, 'ACF-244 stock rare Jin''Zallah the Sandbringer (Tanaris)');
+INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (51829, 247259, 0, 'Jin''Zallah the Sandbringer');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247260, 1, 'ACF-244 stock rare Cyclok the Mad (Tanaris)');
+INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (51832, 247260, 0, 'Cyclok the Mad');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247261, 1, 'ACF-244 stock rare Kregg Keelhaul (Tanaris)');
+INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (51834, 247261, 0, 'Kregg Keelhaul');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247262, 1, 'ACF-244 stock rare Soriid the Devourer (Tanaris)');
+INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (51830, 247262, 0, 'Soriid the Devourer');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247263, 1, 'ACF-244 stock rare Haarka the Ravenous (Tanaris)');
+INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (51833, 247263, 0, 'Haarka the Ravenous');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247264, 1, 'ACF-244 stock rare Greater Firebird (Tanaris)');
+INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (51827, 247264, 0, 'Greater Firebird');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247265, 1, 'ACF-244 stock rare Murderous Blisterpaw (Tanaris)');
+INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (51825, 247265, 0, 'Murderous Blisterpaw');
+INSERT INTO pool_pool (pool_id, mother_pool, chance, description) VALUES (247258, 247032, 0, 'Warleader Krazzilak'), (247259, 247032, 0, 'Jin''Zallah the Sandbringer'), (366, 247032, 0, 'Omgorn the Lost'), (247260, 247032, 0, 'Cyclok the Mad'), (247261, 247032, 0, 'Kregg Keelhaul'), (247262, 247032, 0, 'Soriid the Devourer'), (247263, 247032, 0, 'Haarka the Ravenous'), (247264, 247032, 0, 'Greater Firebird'), (247265, 247032, 0, 'Murderous Blisterpaw');
 
 -- Teldrassil (zone 141): 6 rares
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247034, 1, 'ZEPRARE 141 Teldrassil rare zone (ACF-244 stock)');
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247273, 1, 'ACF-244 stock rare Blackmoss the Fetid (Teldrassil)');
-INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (47536, 247273, 0, 'Blackmoss the Fetid');
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247274, 1, 'ACF-244 stock rare Uruson (Teldrassil)');
-INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (46350, 247274, 0, 'Uruson');
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247275, 1, 'ACF-244 stock rare Grimmaw (Teldrassil)');
-INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (300777, 247275, 0, 'Grimmaw');
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247276, 1, 'ACF-244 stock rare Duskstalker (Teldrassil)');
-INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (46351, 247276, 0, 'Duskstalker');
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247277, 1, 'ACF-244 stock rare Fury Shelda (Teldrassil)');
-INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (46352, 247277, 0, 'Fury Shelda');
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247278, 1, 'ACF-244 stock rare Threggil (Teldrassil)');
-INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (46354, 247278, 0, 'Threggil');
-INSERT INTO pool_pool (pool_id, mother_pool, chance, description) VALUES (247273, 247034, 0, 'Blackmoss the Fetid'), (247274, 247034, 0, 'Uruson'), (247275, 247034, 0, 'Grimmaw'), (247276, 247034, 0, 'Duskstalker'), (247277, 247034, 0, 'Fury Shelda'), (247278, 247034, 0, 'Threggil');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247033, 1, 'ZEPRARE 141 Teldrassil rare zone (ACF-244 stock)');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247266, 1, 'ACF-244 stock rare Blackmoss the Fetid (Teldrassil)');
+INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (47536, 247266, 0, 'Blackmoss the Fetid');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247267, 1, 'ACF-244 stock rare Uruson (Teldrassil)');
+INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (46350, 247267, 0, 'Uruson');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247268, 1, 'ACF-244 stock rare Grimmaw (Teldrassil)');
+INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (300777, 247268, 0, 'Grimmaw');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247269, 1, 'ACF-244 stock rare Duskstalker (Teldrassil)');
+INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (46351, 247269, 0, 'Duskstalker');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247270, 1, 'ACF-244 stock rare Fury Shelda (Teldrassil)');
+INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (46352, 247270, 0, 'Fury Shelda');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247271, 1, 'ACF-244 stock rare Threggil (Teldrassil)');
+INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (46354, 247271, 0, 'Threggil');
+INSERT INTO pool_pool (pool_id, mother_pool, chance, description) VALUES (247266, 247033, 0, 'Blackmoss the Fetid'), (247267, 247033, 0, 'Uruson'), (247268, 247033, 0, 'Grimmaw'), (247269, 247033, 0, 'Duskstalker'), (247270, 247033, 0, 'Fury Shelda'), (247271, 247033, 0, 'Threggil');
 
 -- The Barrens (zone 17): 24 rares
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247035, 1, 'ZEPRARE 17 The Barrens rare zone (ACF-244 stock)');
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247279, 1, 'ACF-244 stock rare Silithid Harvester (The Barrens)');
-INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (51814, 247279, 0, 'Silithid Harvester');
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247280, 1, 'ACF-244 stock rare Elder Mystic Razorsnout (The Barrens)');
-INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (20430, 247280, 0, 'Elder Mystic Razorsnout');
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247281, 1, 'ACF-244 stock rare Sludge Beast (The Barrens)');
-INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (51809, 247281, 0, 'Sludge Beast');
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247282, 1, 'ACF-244 stock rare Gesharahan (The Barrens)');
-INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (14033, 247282, 0, 'Gesharahan');
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247283, 1, 'ACF-244 stock rare Rathorian (The Barrens)');
-INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (15079, 247283, 0, 'Rathorian');
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247284, 1, 'ACF-244 stock rare Trigore the Lasher (The Barrens)');
-INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (300452, 247284, 0, 'Trigore the Lasher');
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247285, 1, 'ACF-244 stock rare Boahn (The Barrens)');
-INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (51811, 247285, 0, 'Boahn');
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247286, 1, 'ACF-244 stock rare Darkmist Widow (The Barrens)');
-INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (31614, 247286, 0, 'Darkmist Widow');
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247287, 1, 'ACF-244 stock rare Humar the Pridelord (The Barrens)');
-INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (65607, 247287, 0, 'Humar the Pridelord');
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247288, 1, 'ACF-244 stock rare Snort the Heckler (The Barrens)');
-INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (20409, 247288, 0, 'Snort the Heckler');
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247289, 1, 'ACF-244 stock rare Sister Rathtalon (The Barrens)');
-INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (20429, 247289, 0, 'Sister Rathtalon');
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247290, 1, 'ACF-244 stock rare Swiftmane (The Barrens)');
-INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (20433, 247290, 0, 'Swiftmane');
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247291, 1, 'ACF-244 stock rare Thunderstomp (The Barrens)');
-INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (51816, 247291, 0, 'Thunderstomp');
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247292, 1, 'ACF-244 stock rare Azzere the Skyblade (The Barrens)');
-INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (51813, 247292, 0, 'Azzere the Skyblade');
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247293, 1, 'ACF-244 stock rare Engineer Whirleygig (The Barrens)');
-INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (20614, 247293, 0, 'Engineer Whirleygig');
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247294, 1, 'ACF-244 stock rare Stonearm (The Barrens)');
-INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (20635, 247294, 0, 'Stonearm');
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247295, 1, 'ACF-244 stock rare Brokespear (The Barrens)');
-INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (20685, 247295, 0, 'Brokespear');
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247296, 1, 'ACF-244 stock rare Rocklance (The Barrens)');
-INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (20720, 247296, 0, 'Rocklance');
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247297, 1, 'ACF-244 stock rare Takk the Leaper (The Barrens)');
-INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (20736, 247297, 0, 'Takk the Leaper');
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247298, 1, 'ACF-244 stock rare Hagg Taurenbane (The Barrens)');
-INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (20877, 247298, 0, 'Hagg Taurenbane');
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247299, 1, 'ACF-244 stock rare Geopriest Gukk''rok (The Barrens)');
-INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (20939, 247299, 0, 'Geopriest Gukk''rok');
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247300, 1, 'ACF-244 stock rare Swinegart Spearhide (The Barrens)');
-INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (51812, 247300, 0, 'Swinegart Spearhide');
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247301, 1, 'ACF-244 stock rare Dishu (The Barrens)');
-INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (51810, 247301, 0, 'Dishu');
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247302, 1, 'ACF-244 stock rare Ambassador Bloodrage (The Barrens)');
-INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (51818, 247302, 0, 'Ambassador Bloodrage');
-INSERT INTO pool_pool (pool_id, mother_pool, chance, description) VALUES (247279, 247035, 0, 'Silithid Harvester'), (247280, 247035, 0, 'Elder Mystic Razorsnout'), (247281, 247035, 0, 'Sludge Beast'), (247282, 247035, 0, 'Gesharahan'), (247283, 247035, 0, 'Rathorian'), (247284, 247035, 0, 'Trigore the Lasher'), (247285, 247035, 0, 'Boahn'), (247286, 247035, 0, 'Darkmist Widow'), (247287, 247035, 0, 'Humar the Pridelord'), (247288, 247035, 0, 'Snort the Heckler'), (247289, 247035, 0, 'Sister Rathtalon'), (247290, 247035, 0, 'Swiftmane'), (247291, 247035, 0, 'Thunderstomp'), (247292, 247035, 0, 'Azzere the Skyblade'), (247293, 247035, 0, 'Engineer Whirleygig'), (247294, 247035, 0, 'Stonearm'), (247295, 247035, 0, 'Brokespear'), (247296, 247035, 0, 'Rocklance'), (247297, 247035, 0, 'Takk the Leaper'), (247298, 247035, 0, 'Hagg Taurenbane'), (247299, 247035, 0, 'Geopriest Gukk''rok'), (247300, 247035, 0, 'Swinegart Spearhide'), (247301, 247035, 0, 'Dishu'), (247302, 247035, 0, 'Ambassador Bloodrage');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247034, 1, 'ZEPRARE 17 The Barrens rare zone (ACF-244 stock)');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247272, 1, 'ACF-244 stock rare Silithid Harvester (The Barrens)');
+INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (51814, 247272, 0, 'Silithid Harvester');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247273, 1, 'ACF-244 stock rare Elder Mystic Razorsnout (The Barrens)');
+INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (20430, 247273, 0, 'Elder Mystic Razorsnout');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247274, 1, 'ACF-244 stock rare Sludge Beast (The Barrens)');
+INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (51809, 247274, 0, 'Sludge Beast');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247275, 1, 'ACF-244 stock rare Gesharahan (The Barrens)');
+INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (14033, 247275, 0, 'Gesharahan');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247276, 1, 'ACF-244 stock rare Rathorian (The Barrens)');
+INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (15079, 247276, 0, 'Rathorian');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247277, 1, 'ACF-244 stock rare Trigore the Lasher (The Barrens)');
+INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (300452, 247277, 0, 'Trigore the Lasher');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247278, 1, 'ACF-244 stock rare Boahn (The Barrens)');
+INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (51811, 247278, 0, 'Boahn');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247279, 1, 'ACF-244 stock rare Darkmist Widow (The Barrens)');
+INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (31614, 247279, 0, 'Darkmist Widow');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247280, 1, 'ACF-244 stock rare Humar the Pridelord (The Barrens)');
+INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (65607, 247280, 0, 'Humar the Pridelord');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247281, 1, 'ACF-244 stock rare Snort the Heckler (The Barrens)');
+INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (20409, 247281, 0, 'Snort the Heckler');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247282, 1, 'ACF-244 stock rare Sister Rathtalon (The Barrens)');
+INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (20429, 247282, 0, 'Sister Rathtalon');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247283, 1, 'ACF-244 stock rare Swiftmane (The Barrens)');
+INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (20433, 247283, 0, 'Swiftmane');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247284, 1, 'ACF-244 stock rare Thunderstomp (The Barrens)');
+INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (51816, 247284, 0, 'Thunderstomp');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247285, 1, 'ACF-244 stock rare Azzere the Skyblade (The Barrens)');
+INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (51813, 247285, 0, 'Azzere the Skyblade');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247286, 1, 'ACF-244 stock rare Engineer Whirleygig (The Barrens)');
+INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (20614, 247286, 0, 'Engineer Whirleygig');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247287, 1, 'ACF-244 stock rare Stonearm (The Barrens)');
+INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (20635, 247287, 0, 'Stonearm');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247288, 1, 'ACF-244 stock rare Brokespear (The Barrens)');
+INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (20685, 247288, 0, 'Brokespear');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247289, 1, 'ACF-244 stock rare Rocklance (The Barrens)');
+INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (20720, 247289, 0, 'Rocklance');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247290, 1, 'ACF-244 stock rare Takk the Leaper (The Barrens)');
+INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (20736, 247290, 0, 'Takk the Leaper');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247291, 1, 'ACF-244 stock rare Hagg Taurenbane (The Barrens)');
+INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (20877, 247291, 0, 'Hagg Taurenbane');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247292, 1, 'ACF-244 stock rare Geopriest Gukk''rok (The Barrens)');
+INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (20939, 247292, 0, 'Geopriest Gukk''rok');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247293, 1, 'ACF-244 stock rare Swinegart Spearhide (The Barrens)');
+INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (51812, 247293, 0, 'Swinegart Spearhide');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247294, 1, 'ACF-244 stock rare Dishu (The Barrens)');
+INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (51810, 247294, 0, 'Dishu');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247295, 1, 'ACF-244 stock rare Ambassador Bloodrage (The Barrens)');
+INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (51818, 247295, 0, 'Ambassador Bloodrage');
+INSERT INTO pool_pool (pool_id, mother_pool, chance, description) VALUES (247272, 247034, 0, 'Silithid Harvester'), (247273, 247034, 0, 'Elder Mystic Razorsnout'), (247274, 247034, 0, 'Sludge Beast'), (247275, 247034, 0, 'Gesharahan'), (247276, 247034, 0, 'Rathorian'), (247277, 247034, 0, 'Trigore the Lasher'), (247278, 247034, 0, 'Boahn'), (247279, 247034, 0, 'Darkmist Widow'), (247280, 247034, 0, 'Humar the Pridelord'), (247281, 247034, 0, 'Snort the Heckler'), (247282, 247034, 0, 'Sister Rathtalon'), (247283, 247034, 0, 'Swiftmane'), (247284, 247034, 0, 'Thunderstomp'), (247285, 247034, 0, 'Azzere the Skyblade'), (247286, 247034, 0, 'Engineer Whirleygig'), (247287, 247034, 0, 'Stonearm'), (247288, 247034, 0, 'Brokespear'), (247289, 247034, 0, 'Rocklance'), (247290, 247034, 0, 'Takk the Leaper'), (247291, 247034, 0, 'Hagg Taurenbane'), (247292, 247034, 0, 'Geopriest Gukk''rok'), (247293, 247034, 0, 'Swinegart Spearhide'), (247294, 247034, 0, 'Dishu'), (247295, 247034, 0, 'Ambassador Bloodrage');
 
 -- Un'Goro Crater (zone 490): 5 rares
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247036, 1, 'ZEPRARE 490 Un''Goro Crater rare zone (ACF-244 stock)');
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247303, 1, 'ACF-244 stock rare Ravasaur Matriarch (Un''Goro Crater)');
-INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (24433, 247303, 0, 'Ravasaur Matriarch');
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247304, 1, 'ACF-244 stock rare Clutchmother Zavas (Un''Goro Crater)');
-INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (24434, 247304, 0, 'Clutchmother Zavas');
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247305, 1, 'ACF-244 stock rare Gruff (Un''Goro Crater)');
-INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (24435, 247305, 0, 'Gruff');
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247306, 1, 'ACF-244 stock rare King Mosh (Un''Goro Crater)');
-INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (24437, 247306, 0, 'King Mosh');
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247307, 1, 'ACF-244 stock rare Uhk''loc (Un''Goro Crater)');
-INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (24438, 247307, 0, 'Uhk''loc');
-INSERT INTO pool_pool (pool_id, mother_pool, chance, description) VALUES (247303, 247036, 0, 'Ravasaur Matriarch'), (247304, 247036, 0, 'Clutchmother Zavas'), (247305, 247036, 0, 'Gruff'), (247306, 247036, 0, 'King Mosh'), (247307, 247036, 0, 'Uhk''loc');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247035, 1, 'ZEPRARE 490 Un''Goro Crater rare zone (ACF-244 stock)');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247296, 1, 'ACF-244 stock rare Ravasaur Matriarch (Un''Goro Crater)');
+INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (24433, 247296, 0, 'Ravasaur Matriarch');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247297, 1, 'ACF-244 stock rare Clutchmother Zavas (Un''Goro Crater)');
+INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (24434, 247297, 0, 'Clutchmother Zavas');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247298, 1, 'ACF-244 stock rare Gruff (Un''Goro Crater)');
+INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (24435, 247298, 0, 'Gruff');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247299, 1, 'ACF-244 stock rare King Mosh (Un''Goro Crater)');
+INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (24437, 247299, 0, 'King Mosh');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247300, 1, 'ACF-244 stock rare Uhk''loc (Un''Goro Crater)');
+INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (24438, 247300, 0, 'Uhk''loc');
+INSERT INTO pool_pool (pool_id, mother_pool, chance, description) VALUES (247296, 247035, 0, 'Ravasaur Matriarch'), (247297, 247035, 0, 'Clutchmother Zavas'), (247298, 247035, 0, 'Gruff'), (247299, 247035, 0, 'King Mosh'), (247300, 247035, 0, 'Uhk''loc');
 
 -- Winterspring (zone 618): 7 rares
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247037, 1, 'ZEPRARE 618 Winterspring rare zone (ACF-244 stock)');
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247308, 1, 'ACF-244 stock rare General Colbatann (Winterspring)');
-INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (51891, 247308, 0, 'General Colbatann');
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247309, 1, 'ACF-244 stock rare Mezzir the Howler (Winterspring)');
-INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (42304, 247309, 0, 'Mezzir the Howler');
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247310, 1, 'ACF-244 stock rare Kashoch the Reaver (Winterspring)');
-INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (42305, 247310, 0, 'Kashoch the Reaver');
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247311, 1, 'ACF-244 stock rare Grizzle Snowpaw (Winterspring)');
-INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (42306, 247311, 0, 'Grizzle Snowpaw');
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247312, 1, 'ACF-244 stock rare Rak''shiri (Winterspring)');
-INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (51892, 247312, 0, 'Rak''shiri');
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247313, 1, 'ACF-244 stock rare Lady Hederine (Winterspring)');
-INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (42307, 247313, 0, 'Lady Hederine');
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247314, 1, 'ACF-244 stock rare Azurous (Winterspring)');
-INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (51890, 247314, 0, 'Azurous');
-INSERT INTO pool_pool (pool_id, mother_pool, chance, description) VALUES (247308, 247037, 0, 'General Colbatann'), (247309, 247037, 0, 'Mezzir the Howler'), (247310, 247037, 0, 'Kashoch the Reaver'), (247311, 247037, 0, 'Grizzle Snowpaw'), (247312, 247037, 0, 'Rak''shiri'), (247313, 247037, 0, 'Lady Hederine'), (247314, 247037, 0, 'Azurous');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247036, 1, 'ZEPRARE 618 Winterspring rare zone (ACF-244 stock)');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247301, 1, 'ACF-244 stock rare General Colbatann (Winterspring)');
+INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (51891, 247301, 0, 'General Colbatann');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247302, 1, 'ACF-244 stock rare Mezzir the Howler (Winterspring)');
+INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (42304, 247302, 0, 'Mezzir the Howler');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247303, 1, 'ACF-244 stock rare Kashoch the Reaver (Winterspring)');
+INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (42305, 247303, 0, 'Kashoch the Reaver');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247304, 1, 'ACF-244 stock rare Grizzle Snowpaw (Winterspring)');
+INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (42306, 247304, 0, 'Grizzle Snowpaw');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247305, 1, 'ACF-244 stock rare Rak''shiri (Winterspring)');
+INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (51892, 247305, 0, 'Rak''shiri');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247306, 1, 'ACF-244 stock rare Lady Hederine (Winterspring)');
+INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (42307, 247306, 0, 'Lady Hederine');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247307, 1, 'ACF-244 stock rare Azurous (Winterspring)');
+INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (51890, 247307, 0, 'Azurous');
+INSERT INTO pool_pool (pool_id, mother_pool, chance, description) VALUES (247301, 247036, 0, 'General Colbatann'), (247302, 247036, 0, 'Mezzir the Howler'), (247303, 247036, 0, 'Kashoch the Reaver'), (247304, 247036, 0, 'Grizzle Snowpaw'), (247305, 247036, 0, 'Rak''shiri'), (247306, 247036, 0, 'Lady Hederine'), (247307, 247036, 0, 'Azurous');
 
 -- Blade's Edge Mountains (zone 3522): 3 rares
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247038, 1, 'ZEPRARE 3522 Blade''s Edge Mountains rare zone (ACF-244 stock)');
-INSERT INTO pool_pool (pool_id, mother_pool, chance, description) VALUES (1112, 247038, 0, 'Morcrush'), (1081, 247038, 0, 'Hemathion'), (1083, 247038, 0, 'Speaker Mar''grom');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247037, 1, 'ZEPRARE 3522 Blade''s Edge Mountains rare zone (ACF-244 stock)');
+INSERT INTO pool_pool (pool_id, mother_pool, chance, description) VALUES (1112, 247037, 0, 'Morcrush'), (1081, 247037, 0, 'Hemathion'), (1083, 247037, 0, 'Speaker Mar''grom');
 
 -- Hellfire Peninsula (zone 3483): 3 rares
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247039, 1, 'ZEPRARE 3483 Hellfire Peninsula rare zone (ACF-244 stock)');
-INSERT INTO pool_pool (pool_id, mother_pool, chance, description) VALUES (1082, 247039, 0, 'Mekthorg the Wild'), (1079, 247039, 0, 'Fulgorge'), (1085, 247039, 0, 'Vorakem Doomspeaker');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247038, 1, 'ZEPRARE 3483 Hellfire Peninsula rare zone (ACF-244 stock)');
+INSERT INTO pool_pool (pool_id, mother_pool, chance, description) VALUES (1082, 247038, 0, 'Mekthorg the Wild'), (1079, 247038, 0, 'Fulgorge'), (1085, 247038, 0, 'Vorakem Doomspeaker');
 
 -- Nagrand (zone 3518): 3 rares
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247040, 1, 'ZEPRARE 3518 Nagrand rare zone (ACF-244 stock)');
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247315, 1, 'ACF-244 stock rare Voidhunter Yar (Nagrand)');
-INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (151928, 247315, 0, 'Voidhunter Yar');
-INSERT INTO pool_pool (pool_id, mother_pool, chance, description) VALUES (1080, 247040, 0, 'Goretooth'), (247315, 247040, 0, 'Voidhunter Yar'), (1109, 247040, 0, 'Bro''Gaz the Clanless');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247039, 1, 'ZEPRARE 3518 Nagrand rare zone (ACF-244 stock)');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247308, 1, 'ACF-244 stock rare Voidhunter Yar (Nagrand)');
+INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (151928, 247308, 0, 'Voidhunter Yar');
+INSERT INTO pool_pool (pool_id, mother_pool, chance, description) VALUES (1080, 247039, 0, 'Goretooth'), (247308, 247039, 0, 'Voidhunter Yar'), (1109, 247039, 0, 'Bro''Gaz the Clanless');
 
 -- Netherstorm (zone 3523): 3 rares
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247041, 1, 'ZEPRARE 3523 Netherstorm rare zone (ACF-244 stock)');
-INSERT INTO pool_pool (pool_id, mother_pool, chance, description) VALUES (1075, 247041, 0, 'Chief Engineer Lorthander'), (1078, 247041, 0, 'Ever-Core the Punisher'), (1115, 247041, 0, 'Nuramoc');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247040, 1, 'ZEPRARE 3523 Netherstorm rare zone (ACF-244 stock)');
+INSERT INTO pool_pool (pool_id, mother_pool, chance, description) VALUES (1075, 247040, 0, 'Chief Engineer Lorthander'), (1078, 247040, 0, 'Ever-Core the Punisher'), (1115, 247040, 0, 'Nuramoc');
 
 -- Shadowmoon Valley (zone 3520): 3 rares
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247042, 1, 'ZEPRARE 3520 Shadowmoon Valley rare zone (ACF-244 stock)');
-INSERT INTO pool_pool (pool_id, mother_pool, chance, description) VALUES (108, 247042, 0, 'Collidus the Warp-Watcher'), (1074, 247042, 0, 'Ambassador Jerrikar'), (1116, 247042, 0, 'Kraator');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247041, 1, 'ZEPRARE 3520 Shadowmoon Valley rare zone (ACF-244 stock)');
+INSERT INTO pool_pool (pool_id, mother_pool, chance, description) VALUES (108, 247041, 0, 'Collidus the Warp-Watcher'), (1074, 247041, 0, 'Ambassador Jerrikar'), (1116, 247041, 0, 'Kraator');
 
 -- Terokkar Forest (zone 3519): 2 rares
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247043, 1, 'ZEPRARE 3519 Terokkar Forest rare zone (ACF-244 stock)');
-INSERT INTO pool_pool (pool_id, mother_pool, chance, description) VALUES (1073, 247043, 0, 'Okrek'), (1076, 247043, 0, 'Crippler');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247042, 1, 'ZEPRARE 3519 Terokkar Forest rare zone (ACF-244 stock)');
+INSERT INTO pool_pool (pool_id, mother_pool, chance, description) VALUES (1073, 247042, 0, 'Okrek'), (1076, 247042, 0, 'Crippler');
 
 -- Zangarmarsh (zone 3521): 3 rares
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247044, 1, 'ZEPRARE 3521 Zangarmarsh rare zone (ACF-244 stock)');
-INSERT INTO pool_pool (pool_id, mother_pool, chance, description) VALUES (1118, 247044, 0, 'Marticar'), (1119, 247044, 0, 'Coilfang Emissary'), (1120, 247044, 0, 'Bog Lurker');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247043, 1, 'ZEPRARE 3521 Zangarmarsh rare zone (ACF-244 stock)');
+INSERT INTO pool_pool (pool_id, mother_pool, chance, description) VALUES (1118, 247043, 0, 'Marticar'), (1119, 247043, 0, 'Coilfang Emissary'), (1120, 247043, 0, 'Bog Lurker');
 
 -- Borean Tundra (zone 3537): 3 rares
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247045, 1, 'ZEPRARE 3537 Borean Tundra rare zone (ACF-244 stock)');
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247316, 1, 'ACF-244 stock rare Fumblub Gearwind (Borean Tundra)');
-INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (151938, 247316, 0, 'Fumblub Gearwind');
-INSERT INTO pool_pool (pool_id, mother_pool, chance, description) VALUES (1086, 247045, 0, 'Old Crystalbark'), (247316, 247045, 0, 'Fumblub Gearwind'), (1088, 247045, 0, 'Icehorn');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247044, 1, 'ZEPRARE 3537 Borean Tundra rare zone (ACF-244 stock)');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247309, 1, 'ACF-244 stock rare Fumblub Gearwind (Borean Tundra)');
+INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (151938, 247309, 0, 'Fumblub Gearwind');
+INSERT INTO pool_pool (pool_id, mother_pool, chance, description) VALUES (1086, 247044, 0, 'Old Crystalbark'), (247309, 247044, 0, 'Fumblub Gearwind'), (1088, 247044, 0, 'Icehorn');
 
 -- Dragonblight (zone 65): 3 rares
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247046, 1, 'ZEPRARE 65 Dragonblight rare zone (ACF-244 stock)');
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247317, 1, 'ACF-244 stock rare Crazed Indu''le Survivor (Dragonblight)');
-INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (151942, 247317, 0, 'Crazed Indu''le Survivor');
-INSERT INTO pool_pool (pool_id, mother_pool, chance, description) VALUES (1094, 247046, 0, 'Tukemuth'), (247317, 247046, 0, 'Crazed Indu''le Survivor'), (1090, 247046, 0, 'Scarlet Highlord Daion');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247045, 1, 'ZEPRARE 65 Dragonblight rare zone (ACF-244 stock)');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247310, 1, 'ACF-244 stock rare Crazed Indu''le Survivor (Dragonblight)');
+INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (151942, 247310, 0, 'Crazed Indu''le Survivor');
+INSERT INTO pool_pool (pool_id, mother_pool, chance, description) VALUES (1094, 247045, 0, 'Tukemuth'), (247310, 247045, 0, 'Crazed Indu''le Survivor'), (1090, 247045, 0, 'Scarlet Highlord Daion');
 
 -- Grizzly Hills (zone 394): 4 rares
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247047, 1, 'ZEPRARE 394 Grizzly Hills rare zone (ACF-244 stock)');
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247318, 1, 'ACF-244 stock rare Arcturis (Grizzly Hills)');
-INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (42158, 247318, 0, 'Arcturis');
-INSERT INTO pool_pool (pool_id, mother_pool, chance, description) VALUES (1095, 247047, 0, 'Grocklar'), (1096, 247047, 0, 'Seething Hate'), (1097, 247047, 0, 'Syreian the Bonecarver'), (247318, 247047, 0, 'Arcturis');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247046, 1, 'ZEPRARE 394 Grizzly Hills rare zone (ACF-244 stock)');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247311, 1, 'ACF-244 stock rare Arcturis (Grizzly Hills)');
+INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (42158, 247311, 0, 'Arcturis');
+INSERT INTO pool_pool (pool_id, mother_pool, chance, description) VALUES (1095, 247046, 0, 'Grocklar'), (1096, 247046, 0, 'Seething Hate'), (1097, 247046, 0, 'Syreian the Bonecarver'), (247311, 247046, 0, 'Arcturis');
 
 -- Howling Fjord (zone 495): 3 rares
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247048, 1, 'ZEPRARE 495 Howling Fjord rare zone (ACF-244 stock)');
-INSERT INTO pool_pool (pool_id, mother_pool, chance, description) VALUES (1091, 247048, 0, 'Perobas the Bloodthirster'), (1092, 247048, 0, 'Vigdis the War Maiden'), (1093, 247048, 0, 'King Ping');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247047, 1, 'ZEPRARE 495 Howling Fjord rare zone (ACF-244 stock)');
+INSERT INTO pool_pool (pool_id, mother_pool, chance, description) VALUES (1091, 247047, 0, 'Perobas the Bloodthirster'), (1092, 247047, 0, 'Vigdis the War Maiden'), (1093, 247047, 0, 'King Ping');
 
 -- Icecrown (zone 210): 3 rares
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247049, 1, 'ZEPRARE 210 Icecrown rare zone (ACF-244 stock)');
-INSERT INTO pool_pool (pool_id, mother_pool, chance, description) VALUES (1105, 247049, 0, 'Putridus the Ancient'), (1098, 247049, 0, 'Hildana Deathstealer'), (1099, 247049, 0, 'High Thane Jorfus');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247048, 1, 'ZEPRARE 210 Icecrown rare zone (ACF-244 stock)');
+INSERT INTO pool_pool (pool_id, mother_pool, chance, description) VALUES (1105, 247048, 0, 'Putridus the Ancient'), (1098, 247048, 0, 'Hildana Deathstealer'), (1099, 247048, 0, 'High Thane Jorfus');
 
 -- Sholazar Basin (zone 3711): 3 rares
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247050, 1, 'ZEPRARE 3711 Sholazar Basin rare zone (ACF-244 stock)');
-INSERT INTO pool_pool (pool_id, mother_pool, chance, description) VALUES (1103, 247050, 0, 'Aotona'), (1102, 247050, 0, 'King Krush'), (60001, 247050, 0, 'Loque''nahak');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247049, 1, 'ZEPRARE 3711 Sholazar Basin rare zone (ACF-244 stock)');
+INSERT INTO pool_pool (pool_id, mother_pool, chance, description) VALUES (1103, 247049, 0, 'Aotona'), (1102, 247049, 0, 'King Krush'), (60001, 247049, 0, 'Loque''nahak');
 
 -- The Storm Peaks (zone 67): 2 rares
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247051, 1, 'ZEPRARE 67 The Storm Peaks rare zone (ACF-244 stock)');
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247319, 1, 'ACF-244 stock rare Skoll (The Storm Peaks)');
-INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (42159, 247319, 0, 'Skoll');
-INSERT INTO pool_pool (pool_id, mother_pool, chance, description) VALUES (1104, 247051, 0, 'Dirkee'), (247319, 247051, 0, 'Skoll');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247050, 1, 'ZEPRARE 67 The Storm Peaks rare zone (ACF-244 stock)');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247312, 1, 'ACF-244 stock rare Skoll (The Storm Peaks)');
+INSERT INTO pool_creature (guid, pool_entry, chance, description) VALUES (42159, 247312, 0, 'Skoll');
+INSERT INTO pool_pool (pool_id, mother_pool, chance, description) VALUES (1104, 247050, 0, 'Dirkee'), (247312, 247050, 0, 'Skoll');
 
 -- Zul'Drak (zone 66): 4 rares
-INSERT INTO pool_template (entry, max_limit, description) VALUES (247052, 1, 'ZEPRARE 66 Zul''Drak rare zone (ACF-244 stock)');
-INSERT INTO pool_pool (pool_id, mother_pool, chance, description) VALUES (1106, 247052, 0, 'Zul''drak Sentinel'), (1101, 247052, 0, 'Griegen'), (1100, 247052, 0, 'Terror Spinner'), (60000, 247052, 0, 'Gondria');
+INSERT INTO pool_template (entry, max_limit, description) VALUES (247051, 1, 'ZEPRARE 66 Zul''Drak rare zone (ACF-244 stock)');
+INSERT INTO pool_pool (pool_id, mother_pool, chance, description) VALUES (1106, 247051, 0, 'Zul''drak Sentinel'), (1101, 247051, 0, 'Griegen'), (1100, 247051, 0, 'Terror Spinner'), (60000, 247051, 0, 'Gondria');
 
 -- every zone rare respawns 300 s after its corpse is gone; the zone pool then rolls a different rare
-UPDATE creature SET spawntimesecs = 300 WHERE guid IN (248, 1577, 2189, 2470, 2938, 3127, 3154, 3902, 3930, 3934, 4277, 5015, 5037, 5126, 5469, 6218, 6229, 6710, 7144, 7781, 7862, 8195, 8370, 8690, 9029, 9178, 9192, 9202, 9206, 10169, 10195, 10459, 10745, 11183, 12260, 12322, 13375, 14033, 14498, 15079, 15839, 15970, 15973, 16047, 16973, 17066, 17600, 17988, 18032, 18198, 18410, 20409, 20429, 20430, 20433, 20614, 20635, 20685, 20720, 20736, 20877, 20939, 23431, 23434, 24433, 24434, 24435, 24437, 24438, 24901, 24902, 24903, 24904, 24905, 24906, 24907, 24908, 24909, 24910, 24918, 24919, 24920, 24921, 24922, 24923, 24924, 24925, 24926, 24927, 24928, 24929, 24930, 24935, 24936, 24937, 24938, 24939, 24940, 24941, 24942, 24943, 24965, 24966, 24967, 24968, 24969, 24970, 24971, 24972, 24973, 25087, 25088, 25089, 25090, 25101, 25102, 25103, 25104, 25105, 25106, 25107, 25108, 25109, 25110, 26055, 26081, 26125, 26179, 26611, 26908, 27546, 27567, 27825, 28407, 28408, 28411, 28459, 28480, 29212, 29214, 29215, 29981, 29982, 31481, 31612, 31613, 31614, 31806, 32043, 32273, 32384, 32869, 32872, 32879, 32884, 32914, 35864, 36093, 36519, 37089, 37385, 37432, 37730, 37852, 38083, 38089, 38303, 38936, 39624, 40656, 41881, 42112, 42141, 42142, 42143, 42144, 42158, 42159, 42304, 42305, 42306, 42307, 43119, 43120, 43124, 43125, 43126, 43909, 44569, 44863, 44864, 45074, 45076, 45166, 45220, 45454, 45860, 46350, 46351, 46352, 46354, 47536, 48204, 48345, 49058, 49126, 49152, 49204, 49222, 49223, 49330, 49764, 49765, 49768, 49769, 51679, 51681, 51683, 51809, 51810, 51811, 51812, 51813, 51814, 51816, 51818, 51825, 51827, 51828, 51829, 51830, 51831, 51832, 51833, 51834, 51835, 51836, 51837, 51838, 51840, 51841, 51842, 51843, 51844, 51845, 51846, 51847, 51848, 51849, 51850, 51851, 51852, 51853, 51855, 51858, 51862, 51869, 51870, 51882, 51883, 51884, 51885, 51887, 51889, 51890, 51891, 51892, 51893, 51894, 51895, 51896, 51898, 51899, 51900, 52009, 52010, 52022, 52725, 53783, 53933, 58020, 61634, 63913, 65607, 69113, 69114, 69115, 69116, 69117, 69118, 69119, 77480, 80395, 80647, 80989, 81107, 81122, 84713, 85478, 86154, 86170, 86172, 86257, 86600, 86601, 86602, 86603, 86604, 86605, 86606, 86607, 86625, 86626, 86755, 86756, 89573, 89574, 90206, 90207, 90209, 90212, 90413, 90511, 90782, 90785, 91111, 91113, 91114, 92220, 92657, 93302, 93605, 100861, 100862, 100863, 100864, 100865, 100866, 100867, 100868, 100869, 100870, 134000, 134001, 134002, 134003, 134004, 134005, 134006, 134007, 134008, 134009, 134010, 134011, 134012, 134013, 134024, 134025, 134026, 134027, 134028, 134029, 134030, 134031, 134032, 134033, 134034, 134035, 134036, 134037, 134038, 134039, 134040, 134041, 134042, 134043, 134044, 134045, 134046, 134047, 134048, 134049, 134050, 134051, 134052, 134053, 134054, 134055, 134056, 134057, 134058, 134059, 134060, 134061, 134062, 134063, 134064, 134065, 134066, 134067, 134068, 134069, 134070, 134071, 134072, 134073, 134074, 134075, 134076, 134077, 134078, 134079, 134080, 134081, 134082, 134083, 134084, 134085, 134086, 134087, 134088, 134089, 134090, 134091, 134092, 134093, 134094, 134095, 134096, 134097, 134098, 134099, 134100, 134101, 134102, 134103, 134104, 134105, 134106, 134107, 134108, 134109, 134110, 134111, 134112, 134113, 134114, 134115, 134116, 134117, 134118, 134119, 134120, 134121, 134122, 134123, 134124, 134125, 134126, 134127, 134128, 134129, 134130, 134131, 134132, 134133, 134134, 134135, 134136, 134137, 134138, 134139, 134140, 134141, 134142, 134143, 134144, 134145, 134146, 134147, 134148, 134149, 134150, 134151, 134152, 134153, 134154, 134155, 134156, 134157, 134158, 134159, 134160, 134161, 134162, 134163, 134164, 134165, 134166, 134167, 134168, 134169, 134170, 134171, 134172, 134173, 134174, 134175, 134176, 134177, 134178, 134179, 134180, 134181, 134182, 134183, 134184, 134185, 134186, 134187, 134188, 134189, 134190, 134191, 134192, 134193, 134194, 134195, 134196, 134197, 134198, 134199, 134200, 134201, 134202, 134203, 134204, 134205, 134206, 134210, 134211, 134212, 134213, 134214, 134215, 134216, 134217, 134218, 134219, 134220, 134221, 134222, 134223, 134224, 134225, 134226, 134227, 134228, 134229, 134230, 134231, 134232, 134233, 134234, 134235, 134242, 134243, 134244, 134245, 134246, 134247, 134248, 134249, 134250, 134251, 134252, 134253, 134254, 134255, 134256, 134257, 134258, 134259, 134260, 134261, 134262, 134263, 134264, 134265, 134266, 134267, 134268, 134269, 134270, 134271, 134272, 134273, 134274, 134275, 134276, 134277, 134278, 134279, 134280, 134281, 134282, 134283, 134284, 134285, 134286, 134287, 134288, 134289, 134290, 134291, 134292, 134293, 134294, 134295, 134296, 134297, 134298, 134299, 134300, 134301, 134302, 134303, 134304, 134305, 134306, 134307, 134308, 134309, 134310, 134311, 134312, 134313, 134314, 134315, 134316, 134317, 134318, 134319, 134320, 134321, 134322, 134323, 134324, 134325, 134326, 134327, 134328, 134329, 134330, 134331, 134332, 134333, 134334, 134335, 134336, 134337, 134338, 134339, 134340, 134341, 134342, 134343, 134344, 134345, 134346, 134347, 134348, 134349, 134350, 134351, 134352, 134353, 134354, 134355, 134356, 134357, 134358, 134359, 134360, 134361, 134362, 134363, 134364, 134365, 134366, 134367, 134368, 134369, 134370, 134371, 134372, 134373, 134374, 134375, 134376, 134377, 134378, 134379, 134381, 134382, 134383, 134384, 134385, 134386, 134387, 134388, 134389, 134390, 134391, 134392, 134393, 134394, 134395, 134396, 134397, 134398, 134399, 134400, 134401, 134402, 134403, 134404, 134405, 134406, 134407, 134408, 134409, 134410, 134411, 134412, 134413, 134414, 134415, 134416, 134417, 134418, 134419, 134420, 134421, 134422, 134423, 134424, 134425, 134426, 134430, 134431, 134432, 134433, 134434, 134435, 134436, 134437, 134438, 134439, 134440, 134441, 134442, 134443, 134444, 134445, 134446, 134447, 134448, 134449, 134450, 134451, 134452, 134453, 134454, 134455, 134456, 134457, 134458, 134459, 134460, 134461, 134462, 134463, 134464, 134465, 134466, 134467, 134468, 134469, 134470, 134471, 134472, 134473, 134474, 134475, 134476, 134477, 134478, 134479, 134480, 134481, 134482, 134483, 134484, 134485, 134486, 134487, 134488, 134489, 134490, 134491, 134492, 134493, 134515, 138255, 151913, 151914, 151923, 151924, 151925, 151926, 151928, 151933, 151934, 151935, 151936, 151937, 151938, 151939, 151940, 151941, 151942, 151943, 151944, 151945, 151946, 151947, 151948, 151949, 151950, 151951, 151952, 151953, 151954, 151955, 151956, 151957, 151958, 151959, 151960, 151961, 151962, 151963, 151964, 151965, 151966, 151967, 151968, 151969, 151970, 151971, 151972, 151973, 151974, 151975, 151976, 151977, 151978, 151979, 151980, 151981, 151982, 151983, 151984, 151985, 151986, 151987, 151988, 151989, 151990, 151991, 151992, 151993, 151995, 151996, 151997, 151998, 151999, 152000, 152001, 152002, 152003, 152004, 152005, 152006, 152007, 152008, 152009, 152010, 152011, 152012, 152013, 152014, 152015, 152016, 152017, 152018, 152019, 152020, 152280, 152281, 152290, 152291, 160355, 160358, 200126, 200127, 200128, 200129, 200130, 200131, 200132, 200133, 200134, 200135, 200136, 200137, 200138, 200139, 200145, 201215, 300452, 300753, 300754, 300755, 300757, 300758, 300768, 300769, 300770, 300771, 300772, 300773, 300775, 300776, 300777, 301290, 301291, 301292, 301300, 301301, 301302, 695026, 695027, 695028, 695030, 695048, 695049, 695050, 695051, 695052, 695053, 695055, 695056, 695057, 695102, 695103, 695104, 695105, 695106, 695107, 695108, 866050, 866051, 866052, 945802, 945803, 1970415);
+UPDATE creature SET spawntimesecs = 300 WHERE guid IN (248, 1577, 2189, 2470, 2938, 3127, 3154, 3902, 3930, 3934, 4277, 5015, 5037, 5126, 5469, 6218, 6229, 6710, 7144, 7781, 7862, 8195, 8370, 8690, 9029, 9178, 9192, 9202, 9206, 10169, 10195, 10459, 10745, 11183, 12260, 12322, 13375, 14033, 14498, 15079, 15839, 15970, 15973, 16047, 16973, 17066, 17600, 17988, 18032, 18198, 18410, 20409, 20429, 20430, 20433, 20614, 20635, 20685, 20720, 20736, 20877, 20939, 23431, 23434, 24433, 24434, 24435, 24437, 24438, 24901, 24902, 24903, 24904, 24905, 24906, 24907, 24908, 24909, 24910, 24918, 24919, 24920, 24921, 24922, 24923, 24924, 24925, 24926, 24927, 24928, 24929, 24930, 24935, 24936, 24937, 24938, 24939, 24940, 24941, 24942, 24943, 24965, 24966, 24967, 24968, 24969, 24970, 24971, 24972, 24973, 25087, 25088, 25089, 25090, 25101, 25102, 25103, 25104, 25105, 25106, 25107, 25108, 25109, 25110, 26055, 26081, 26125, 26179, 26611, 26908, 27546, 27567, 28407, 28408, 28411, 28459, 28480, 29212, 29214, 29215, 29981, 29982, 31481, 31612, 31613, 31614, 31806, 32043, 32273, 32384, 32869, 32872, 32879, 32884, 32914, 35864, 36093, 36519, 37089, 37385, 37432, 37730, 37852, 38083, 38089, 38303, 38936, 39624, 40656, 41881, 42112, 42141, 42142, 42143, 42144, 42158, 42159, 42304, 42305, 42306, 42307, 43119, 43120, 43124, 43125, 43126, 43909, 44569, 44863, 44864, 45074, 45076, 45166, 45220, 45454, 45860, 46350, 46351, 46352, 46354, 47536, 48204, 48345, 49058, 49126, 49152, 49204, 49222, 49223, 49330, 49764, 49765, 49768, 49769, 51679, 51681, 51683, 51809, 51810, 51811, 51812, 51813, 51814, 51816, 51818, 51825, 51827, 51828, 51829, 51830, 51831, 51832, 51833, 51834, 51835, 51836, 51837, 51838, 51840, 51841, 51842, 51843, 51844, 51845, 51851, 51852, 51853, 51855, 51858, 51862, 51869, 51870, 51882, 51883, 51884, 51885, 51887, 51889, 51890, 51891, 51892, 51893, 51894, 51895, 51896, 51898, 51899, 51900, 52009, 52010, 52022, 52725, 53783, 53933, 58020, 61634, 63913, 65607, 69113, 69114, 69115, 69116, 69117, 69118, 69119, 77480, 80395, 80647, 80989, 81107, 81122, 84713, 85478, 86154, 86170, 86172, 86257, 86600, 86601, 86602, 86603, 86604, 86605, 86606, 86607, 86625, 86626, 86755, 86756, 89573, 89574, 90206, 90207, 90209, 90212, 90413, 90511, 90782, 90785, 91111, 91113, 91114, 92220, 92657, 93302, 93605, 100861, 100862, 100863, 100864, 100865, 100866, 100867, 100868, 100869, 100870, 134000, 134001, 134002, 134003, 134004, 134005, 134006, 134007, 134008, 134009, 134010, 134011, 134012, 134013, 134024, 134025, 134026, 134027, 134028, 134029, 134030, 134031, 134032, 134033, 134034, 134035, 134036, 134037, 134038, 134039, 134040, 134041, 134042, 134043, 134044, 134045, 134046, 134047, 134048, 134049, 134050, 134051, 134052, 134053, 134054, 134055, 134056, 134057, 134058, 134059, 134060, 134061, 134062, 134063, 134064, 134065, 134066, 134067, 134068, 134069, 134070, 134071, 134072, 134073, 134074, 134075, 134076, 134077, 134078, 134079, 134080, 134081, 134082, 134083, 134084, 134085, 134086, 134087, 134088, 134089, 134090, 134091, 134092, 134093, 134094, 134095, 134096, 134097, 134098, 134099, 134100, 134101, 134102, 134103, 134104, 134105, 134106, 134107, 134108, 134109, 134110, 134111, 134112, 134113, 134114, 134115, 134116, 134117, 134118, 134119, 134120, 134121, 134122, 134123, 134124, 134125, 134126, 134127, 134128, 134129, 134130, 134131, 134132, 134133, 134134, 134135, 134136, 134137, 134138, 134139, 134140, 134141, 134142, 134143, 134144, 134145, 134146, 134147, 134148, 134149, 134150, 134151, 134152, 134153, 134154, 134155, 134156, 134157, 134158, 134159, 134160, 134161, 134162, 134163, 134164, 134165, 134166, 134167, 134168, 134169, 134170, 134171, 134172, 134173, 134174, 134175, 134176, 134177, 134178, 134179, 134180, 134181, 134182, 134183, 134184, 134185, 134186, 134187, 134188, 134189, 134190, 134191, 134192, 134193, 134194, 134195, 134196, 134197, 134198, 134199, 134200, 134201, 134202, 134203, 134204, 134205, 134206, 134210, 134211, 134212, 134213, 134214, 134215, 134216, 134217, 134218, 134219, 134220, 134221, 134222, 134223, 134224, 134225, 134226, 134227, 134228, 134229, 134230, 134231, 134232, 134233, 134234, 134235, 134242, 134243, 134244, 134245, 134246, 134247, 134248, 134249, 134250, 134251, 134252, 134253, 134254, 134255, 134256, 134257, 134258, 134259, 134260, 134261, 134262, 134263, 134264, 134265, 134266, 134267, 134268, 134269, 134270, 134271, 134272, 134273, 134274, 134275, 134276, 134277, 134278, 134279, 134280, 134281, 134282, 134283, 134284, 134285, 134286, 134287, 134288, 134289, 134290, 134291, 134292, 134293, 134294, 134295, 134296, 134297, 134298, 134299, 134300, 134301, 134302, 134303, 134304, 134305, 134306, 134307, 134308, 134309, 134310, 134311, 134312, 134313, 134314, 134315, 134316, 134317, 134318, 134319, 134320, 134321, 134322, 134323, 134324, 134325, 134326, 134327, 134328, 134329, 134330, 134331, 134332, 134333, 134334, 134335, 134336, 134337, 134338, 134339, 134340, 134341, 134342, 134343, 134344, 134345, 134346, 134347, 134348, 134349, 134350, 134351, 134352, 134353, 134354, 134355, 134356, 134357, 134358, 134359, 134360, 134361, 134362, 134363, 134364, 134365, 134366, 134367, 134368, 134369, 134370, 134371, 134372, 134373, 134374, 134375, 134376, 134377, 134378, 134379, 134381, 134382, 134383, 134384, 134385, 134386, 134387, 134388, 134389, 134390, 134391, 134392, 134393, 134394, 134395, 134396, 134397, 134398, 134399, 134400, 134401, 134402, 134403, 134404, 134405, 134406, 134407, 134408, 134409, 134410, 134411, 134412, 134413, 134414, 134415, 134416, 134417, 134418, 134419, 134420, 134421, 134422, 134423, 134424, 134425, 134426, 134430, 134431, 134432, 134433, 134434, 134435, 134436, 134437, 134438, 134439, 134440, 134441, 134442, 134443, 134444, 134445, 134446, 134447, 134448, 134449, 134450, 134451, 134452, 134453, 134454, 134455, 134456, 134457, 134458, 134459, 134460, 134461, 134462, 134463, 134464, 134465, 134466, 134467, 134468, 134469, 134470, 134471, 134472, 134473, 134474, 134475, 134476, 134477, 134478, 134479, 134480, 134481, 134482, 134483, 134484, 134485, 134486, 134487, 134488, 134489, 134490, 134491, 134492, 134493, 134515, 138255, 151913, 151914, 151923, 151924, 151925, 151926, 151928, 151933, 151934, 151935, 151936, 151937, 151938, 151939, 151940, 151941, 151942, 151943, 151944, 151945, 151946, 151947, 151948, 151949, 151950, 151951, 151952, 151953, 151954, 151955, 151956, 151957, 151958, 151959, 151960, 151961, 151962, 151963, 151964, 151965, 151966, 151967, 151968, 151969, 151970, 151971, 151972, 151973, 151974, 151975, 151976, 151977, 151978, 151979, 151980, 151981, 151982, 151983, 151984, 151985, 151986, 151987, 151988, 151989, 151990, 151991, 151992, 151993, 151995, 151996, 151997, 151998, 151999, 152000, 152001, 152002, 152003, 152004, 152005, 152006, 152007, 152008, 152009, 152010, 152011, 152012, 152013, 152014, 152015, 152016, 152017, 152018, 152019, 152020, 152280, 152281, 152290, 152291, 160355, 160358, 200126, 200127, 200128, 200129, 200130, 200131, 200132, 200133, 200134, 200135, 200136, 200137, 200138, 200139, 200145, 201215, 300452, 300753, 300754, 300755, 300757, 300758, 300769, 300770, 300771, 300772, 300773, 300775, 300776, 300777, 301290, 301291, 301292, 301300, 301301, 301302, 695026, 695027, 695028, 695030, 695048, 695049, 695050, 695051, 695052, 695053, 695055, 695056, 695057, 695102, 695103, 695104, 695105, 695106, 695107, 695108, 866050, 866051, 866052, 945802, 945803, 1970415);

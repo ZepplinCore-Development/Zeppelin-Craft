@@ -417,27 +417,11 @@
    ]
   },
   {
-   "zone": 405,
-   "name": "Desolace",
-   "map": 1,
-   "wma": 101,
-   "pool": 247025,
-   "rares": [
-    "Cursed Centaur",
-    "Prince Kellen",
-    "Kaskk",
-    "Hissperak",
-    "Giggler",
-    "Accursed Slitherblade",
-    "Crusty"
-   ]
-  },
-  {
    "zone": 14,
    "name": "Durotar",
    "map": 1,
    "wma": 4,
-   "pool": 247026,
+   "pool": 247025,
    "rares": [
     "Warlord Kolkanis",
     "Felweaver Scornn",
@@ -451,7 +435,7 @@
    "name": "Dustwallow Marsh",
    "map": 1,
    "wma": 141,
-   "pool": 247027,
+   "pool": 247026,
    "rares": [
     "Brimgore",
     "Burgle Eye",
@@ -469,7 +453,7 @@
    "name": "Felwood",
    "map": 1,
    "wma": 182,
-   "pool": 247028,
+   "pool": 247027,
    "rares": [
     "Dessecus",
     "Immolatus",
@@ -485,7 +469,7 @@
    "name": "Feralas",
    "map": 1,
    "wma": 121,
-   "pool": 247029,
+   "pool": 247028,
    "rares": [
     "Lady Szallah",
     "Diamond Head",
@@ -502,7 +486,7 @@
    "name": "Mulgore",
    "map": 1,
    "wma": 9,
-   "pool": 247030,
+   "pool": 247029,
    "rares": [
     "Ghost Howl",
     "Mazzranache",
@@ -517,7 +501,7 @@
    "name": "Silithus",
    "map": 1,
    "wma": 261,
-   "pool": 247031,
+   "pool": 247030,
    "rares": [
     "Setis",
     "Gretheer",
@@ -535,7 +519,7 @@
    "name": "Stonetalon Mountains",
    "map": 1,
    "wma": 81,
-   "pool": 247032,
+   "pool": 247031,
    "rares": [
     "Pridewing Patriarch",
     "Vengeful Ancient",
@@ -550,7 +534,7 @@
    "name": "Tanaris",
    "map": 1,
    "wma": 161,
-   "pool": 247033,
+   "pool": 247032,
    "rares": [
     "Warleader Krazzilak",
     "Jin'Zallah the Sandbringer",
@@ -568,7 +552,7 @@
    "name": "Teldrassil",
    "map": 1,
    "wma": 41,
-   "pool": 247034,
+   "pool": 247033,
    "rares": [
     "Blackmoss the Fetid",
     "Uruson",
@@ -583,7 +567,7 @@
    "name": "The Barrens",
    "map": 1,
    "wma": 11,
-   "pool": 247035,
+   "pool": 247034,
    "rares": [
     "Silithid Harvester",
     "Elder Mystic Razorsnout",
@@ -616,7 +600,7 @@
    "name": "Un'Goro Crater",
    "map": 1,
    "wma": 201,
-   "pool": 247036,
+   "pool": 247035,
    "rares": [
     "Ravasaur Matriarch",
     "Clutchmother Zavas",
@@ -630,7 +614,7 @@
    "name": "Winterspring",
    "map": 1,
    "wma": 281,
-   "pool": 247037,
+   "pool": 247036,
    "rares": [
     "General Colbatann",
     "Mezzir the Howler",
@@ -646,7 +630,7 @@
    "name": "Blade's Edge Mountains",
    "map": 530,
    "wma": 475,
-   "pool": 247038,
+   "pool": 247037,
    "rares": [
     "Morcrush",
     "Hemathion",
@@ -658,7 +642,7 @@
    "name": "Hellfire Peninsula",
    "map": 530,
    "wma": 465,
-   "pool": 247039,
+   "pool": 247038,
    "rares": [
     "Mekthorg the Wild",
     "Fulgorge",
@@ -670,7 +654,7 @@
    "name": "Nagrand",
    "map": 530,
    "wma": 477,
-   "pool": 247040,
+   "pool": 247039,
    "rares": [
     "Goretooth",
     "Voidhunter Yar",
@@ -682,7 +666,7 @@
    "name": "Netherstorm",
    "map": 530,
    "wma": 479,
-   "pool": 247041,
+   "pool": 247040,
    "rares": [
     "Chief Engineer Lorthander",
     "Ever-Core the Punisher",
@@ -694,7 +678,7 @@
    "name": "Shadowmoon Valley",
    "map": 530,
    "wma": 473,
-   "pool": 247042,
+   "pool": 247041,
    "rares": [
     "Collidus the Warp-Watcher",
     "Ambassador Jerrikar",
@@ -706,7 +690,7 @@
    "name": "Terokkar Forest",
    "map": 530,
    "wma": 478,
-   "pool": 247043,
+   "pool": 247042,
    "rares": [
     "Okrek",
     "Crippler"
@@ -717,7 +701,7 @@
    "name": "Zangarmarsh",
    "map": 530,
    "wma": 467,
-   "pool": 247044,
+   "pool": 247043,
    "rares": [
     "Marticar",
     "Coilfang Emissary",
@@ -729,7 +713,7 @@
    "name": "Borean Tundra",
    "map": 571,
    "wma": 486,
-   "pool": 247045,
+   "pool": 247044,
    "rares": [
     "Old Crystalbark",
     "Fumblub Gearwind",
@@ -741,7 +725,7 @@
    "name": "Dragonblight",
    "map": 571,
    "wma": 488,
-   "pool": 247046,
+   "pool": 247045,
    "rares": [
     "Tukemuth",
     "Crazed Indu'le Survivor",
@@ -753,7 +737,7 @@
    "name": "Grizzly Hills",
    "map": 571,
    "wma": 490,
-   "pool": 247047,
+   "pool": 247046,
    "rares": [
     "Grocklar",
     "Seething Hate",
@@ -766,7 +750,7 @@
    "name": "Howling Fjord",
    "map": 571,
    "wma": 491,
-   "pool": 247048,
+   "pool": 247047,
    "rares": [
     "Perobas the Bloodthirster",
     "Vigdis the War Maiden",
@@ -778,7 +762,7 @@
    "name": "Icecrown",
    "map": 571,
    "wma": 492,
-   "pool": 247049,
+   "pool": 247048,
    "rares": [
     "Putridus the Ancient",
     "Hildana Deathstealer",
@@ -790,7 +774,7 @@
    "name": "Sholazar Basin",
    "map": 571,
    "wma": 493,
-   "pool": 247050,
+   "pool": 247049,
    "rares": [
     "Aotona",
     "King Krush",
@@ -802,7 +786,7 @@
    "name": "The Storm Peaks",
    "map": 571,
    "wma": 495,
-   "pool": 247051,
+   "pool": 247050,
    "rares": [
     "Dirkee",
     "Skoll"
@@ -813,7 +797,7 @@
    "name": "Zul'Drak",
    "map": 571,
    "wma": 496,
-   "pool": 247052,
+   "pool": 247051,
    "rares": [
     "Zul'drak Sentinel",
     "Griegen",
@@ -907,33 +891,6 @@
   35189,
   38453
  ],
- "flagged": [
-  {
-   "zone": 3433,
-   "name": "Ghostlands",
-   "rares": [
-    "Dr. Whitherlimb"
-   ]
-  },
-  {
-   "zone": 3525,
-   "name": "Bloodmyst Isle",
-   "rares": [
-    "Fenissa the Assassin"
-   ]
-  },
-  {
-   "zone": 2817,
-   "name": "Crystalsong Forest",
-   "rares": [
-    "Vern"
-   ]
-  }
- ],
- "no_rares": [
-  {
-   "zone": 3524,
-   "name": "Azuremyst Isle"
-  }
- ]
+ "flagged": [],
+ "no_rares": []
 }

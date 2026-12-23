@@ -37,6 +37,7 @@ SPAWN_ID_MAX = 0xFFFFFF
 POOL_BASE = 244000        # pool_template entries 244000-244999: 20 per zone slot
 STOCK_POOL_OFF = 10       # stock rare j: pool POOL_BASE + 20*slot + 10 + j (generated rares + i, i < 10)
 ZONE_POOL_OFF = 19        # the zone pool: POOL_BASE + 20*slot + 19, description "ZEPRARE <zoneId> ..." (core ZepRares)
+ZONES_POOL0, ZONES_POOL1 = 247000, 247999   # `zep world rare zones` pool block (rare_zones.POOL0/POOL1)
 ZONE_RESPAWN = 300        # every zone rare respawns 5 min after a kill: the zone pool then rolls a DIFFERENT rare
 QUEST_BASE = 244000       # quest ids 244000-246999: 40 per zone slot (generated rares 2i/2i+1, stock rares +20)
 QUEST_SPAN = 3000
@@ -932,8 +933,12 @@ def _zone_pool(plan, p0):
         guids = [int(g[0]) for g in _q(f"SELECT guid FROM creature WHERE id = {st['entry']} ORDER BY guid")]
         if not guids:
             raise ValueError(f"stock rare {st['entry']} has no spawn")
+        # pools of `rare zones` (247000-247999) are not "elsewhere": a zone that gets a plan leaves that survey
+        # (planned zones are skipped) and zz_[F-244]_rare_zones.sql, which sorts and runs before this file, deletes
+        # the whole block - so the plan takes over a stock-only Rare Hunt zone without pooling a rare twice (ACI-607)
         other = _q(f"SELECT guid, pool_entry FROM pool_creature WHERE guid IN ({','.join(map(str, guids))}) "
-                   f"AND pool_entry NOT BETWEEN {p0} AND {p0 + 19}")
+                   f"AND pool_entry NOT BETWEEN {p0} AND {p0 + 19} "
+                   f"AND pool_entry NOT BETWEEN {ZONES_POOL0} AND {ZONES_POOL1}")
         name = _q(f"SELECT entry, name FROM creature_template WHERE entry = {st['entry']}")[0][1]
         if other:
             # a stock rare already in a stock pool of its own (e.g. Dr. Whitherlimb, AC pool 1114): nest that pool

@@ -216,3 +216,41 @@ local AL = LibStub("AceLocale-3.0"):GetLocale("AtlasLoot");
 		Prev = "RaresAzuremystIsle";
 		Back = "RAREMENU";
 	};
+
+	AtlasLoot_Data["RaresDesolace"] = {
+		{ 1, 0, "INV_Box_01", "=q6=Cursed Centaur", "=q5=Level 43"};
+		{ 2, 86040, "", "=q1=Cursed Spirit Charm", "=ds=#m3#", "", "100%" };
+		{ 3, 86043, "", "=q3=Gauntlets of the Restless Khan", "=ds=#a4#", "", "21.9%" };
+		{ 4, 86042, "", "=q2=Spirit-Bound Kilt", "=ds=#a2#", "", "78.1%" };
+		{ 6, 0, "INV_Box_01", "=q6=Prince Kellen", "=q5=Level 33"};
+		{ 7, 86044, "", "=q1=Prince Kellen's Horn", "=ds=#m3#", "", "100%" };
+		{ 8, 86047, "", "=q3=Signet of the Satyr Prince", "=ds=#s13#", "", "20.8%" };
+		{ 9, 86046, "", "=q2=Hatefury Silk Gloves", "=ds=#a1#", "", "79.2%" };
+		{ 11, 0, "INV_Box_01", "=q6=Kaskk", "=q5=Level 40"};
+		{ 12, 86048, "", "=q1=Kaskk's Fel Rune", "=ds=#m3#", "", "100%" };
+		{ 13, 86051, "", "=q3=Staff of the Mannoroc Coven", "=ds=#w9#", "", "16.8%" };
+		{ 14, 86050, "", "=q2=Doomwarder's Girdle", "=ds=#a3#", "", "83.2%" };
+		{ 16, 0, "INV_Box_01", "=q6=Hissperak", "=q5=Level 37"};
+		{ 17, 86052, "", "=q1=Hissperak's Stone Claw", "=ds=#m3#", "", "100%" };
+		{ 18, 86055, "", "=q3=Hissperak's Fang", "=ds=#w4#", "", "16.5%" };
+		{ 19, 86054, "", "=q2=Gritjaw Scale Boots", "=ds=#a3#", "", "83.5%" };
+		{ 21, 0, "INV_Box_01", "=q6=Giggler", "=q5=Level 34"};
+		{ 22, 86056, "", "=q1=Giggler's Jawbone", "=ds=#m3#", "", "100%" };
+		{ 23, 86059, "", "=q3=Cackling Hide Cloak", "=ds=#a1#", "", "17.1%" };
+		{ 24, 86058, "", "=q2=Giggler's Hide Bracers", "=ds=#a2#", "", "82.9%" };
+		{ 26, 0, "INV_Box_01", "=q6=Accursed Slitherblade", "=q5=Level 38"};
+		{ 27, 86060, "", "=q1=Slitherblade's Cursed Scale", "=ds=#m3#", "", "100%" };
+		{ 28, 86063, "", "=q3=Slitherblade Scale Shield", "=ds=#w8#", "", "19.8%" };
+		{ 29, 86062, "", "=q2=Sar'theris Scale Belt", "=ds=#a3#", "", "80.2%" };
+		Next = "RaresDesolace2";
+		Back = "RAREMENU";
+	};
+
+	AtlasLoot_Data["RaresDesolace2"] = {
+		{ 1, 0, "INV_Box_01", "=q6=Crusty", "=q5=Level 32"};
+		{ 2, 86064, "", "=q1=Crusty's Big Claw", "=ds=#m3#", "", "100%" };
+		{ 3, 86067, "", "=q3=Net-Mender's Gloves", "=ds=#a1#", "", "17.7%" };
+		{ 4, 86066, "", "=q2=Crusty's Shell Buckler", "=ds=#w8#", "", "82.3%" };
+		Prev = "RaresDesolace";
+		Back = "RAREMENU";
+	};

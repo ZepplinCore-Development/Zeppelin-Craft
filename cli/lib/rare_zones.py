@@ -36,7 +36,7 @@ NO_RARE_ZONES = {'Hyjal', 'Uldum', "Vashj'ir", "Kelp'thar Forest", 'Shimmering E
                  'Crestfall', 'Havenswood'}
 # pool_template block 247000-247999 (ACF-244 IDs): zone pools 247000-247099 (one per zone, zone order),
 # one-rare pools for unpooled stock rares 247100-247999
-POOL0, ZONE_POOLS, RARE_POOL0, POOL1 = 247000, 100, 247100, 247999
+POOL0, ZONE_POOLS, RARE_POOL0, POOL1 = rl.ZONES_POOL0, 100, 247100, rl.ZONES_POOL1
 # rare elites whose creature_template row another feature's generated file owns (full INSERT): they join
 # the zone pool but keep their rank (single-file ownership)
 FOREIGN_TEMPLATES = {3652: 'zep-goblin-start / zep-gilneas-start AUTO creature_template',
