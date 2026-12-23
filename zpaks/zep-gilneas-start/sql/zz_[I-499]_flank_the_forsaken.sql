@@ -23,6 +23,10 @@
 --     the player charms the vehicle. `.reload waypoint_data` works live.
 -- move_type 1 = run (the donor spline set no walk flag), smoothTransition 1 = one curve through
 -- the points like MoveSmoothPath. The last point is 16 yd from Lorna Crowley 37783, the ender.
+--
+-- ACI-532 2026-12-24: the donor's 2 s wait before the path left the rider steering the unrooted
+-- horse on the CAN_CONTROL seat for ~3 s. Now the horse is rooted on summon (link 0 -> 5) and the
+-- boarding actionlist unroots and starts the path on the same tick, so there is no window.
 
 UPDATE creature_template SET AIName = 'SmartAI' WHERE entry = 38765;
 
@@ -78,7 +82,8 @@ INSERT INTO waypoint_data (`id`, `point`, `position_x`, `position_y`, `position_
 
 DELETE FROM smart_scripts WHERE entryorguid = 38765 AND source_type = 0;
 INSERT INTO smart_scripts (`entryorguid`, `source_type`, `id`, `link`, `event_type`, `event_phase_mask`, `event_chance`, `event_flags`, `event_param1`, `event_param2`, `event_param3`, `event_param4`, `action_type`, `action_param1`, `action_param2`, `action_param3`, `action_param4`, `action_param5`, `action_param6`, `target_type`, `target_param1`, `target_param2`, `target_param3`, `target_param4`, `target_x`, `target_y`, `target_z`, `target_o`, `comment`) VALUES
-  (38765, 0, 0, 0, 54, 0, 100, 512, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Stout Mountain Horse - On summoned - Passive (a ride, not a fighter)'),
+  (38765, 0, 0, 5, 54, 0, 100, 512, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Stout Mountain Horse - On summoned - Passive (a ride, not a fighter)'),
+  (38765, 0, 5, 0, 61, 0, 100, 512, 0, 0, 0, 0, 103, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Stout Mountain Horse - Linked - Root (donor: the rider never steers the horse)'),
   (38765, 0, 1, 0, 27, 0, 100, 512, 0, 0, 0, 0, 80, 3876500, 2, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Stout Mountain Horse - On passenger boarded - Run actionlist (ride to the Livery Outpost)'),
   (38765, 0, 2, 0, 109, 0, 100, 512, 0, 387650, 0, 0, 203, 0, 0, 0, 0, 0, 0, 29, 0, 0, 0, 0, 0, 0, 0, 0, 'Stout Mountain Horse - On path 387650 ended (Livery Outpost) - Rider exits vehicle'),
   (38765, 0, 3, 0, 28, 0, 100, 512, 0, 0, 0, 0, 41, 1000, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Stout Mountain Horse - On passenger removed - Despawn');
@@ -87,5 +92,6 @@ INSERT INTO smart_scripts (`entryorguid`, `source_type`, `id`, `link`, `event_ty
 -- a rider; the whole run is about 2 min); the earliest armed despawn wins.
 DELETE FROM smart_scripts WHERE entryorguid = 3876500 AND source_type = 9;
 INSERT INTO smart_scripts (`entryorguid`, `source_type`, `id`, `link`, `event_type`, `event_phase_mask`, `event_chance`, `event_flags`, `event_param1`, `event_param2`, `event_param3`, `event_param4`, `action_type`, `action_param1`, `action_param2`, `action_param3`, `action_param4`, `action_param5`, `action_param6`, `target_type`, `target_param1`, `target_param2`, `target_param3`, `target_param4`, `target_x`, `target_y`, `target_z`, `target_o`, `comment`) VALUES
-  (3876500, 9, 0, 0, 0, 0, 100, 512, 2000, 2000, 0, 0, 232, 387650, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Stout Mountain Horse - Actionlist - After 2 s start path 387650 (donor EVENT_STUNT_HORSE_1)'),
-  (3876500, 9, 1, 0, 0, 0, 100, 512, 0, 0, 0, 0, 41, 300000, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Stout Mountain Horse - Actionlist - Stall net despawn');
+  (3876500, 9, 0, 0, 0, 0, 100, 512, 0, 0, 0, 0, 103, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Stout Mountain Horse - Actionlist - Unroot (the spline follows at once)'),
+  (3876500, 9, 1, 0, 0, 0, 100, 512, 0, 0, 0, 0, 232, 387650, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Stout Mountain Horse - Actionlist - Start path 387650 at once (ACI-532: no free-steer window)'),
+  (3876500, 9, 2, 0, 0, 0, 100, 512, 0, 0, 0, 0, 41, 300000, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Stout Mountain Horse - Actionlist - Stall net despawn');
