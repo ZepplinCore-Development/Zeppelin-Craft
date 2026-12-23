@@ -254,3 +254,44 @@ local AL = LibStub("AceLocale-3.0"):GetLocale("AtlasLoot");
 		Prev = "RaresDesolace";
 		Back = "RAREMENU";
 	};
+
+	AtlasLoot_Data["RaresStranglethornVale"] = {
+		{ 1, 0, "INV_Box_01", "=q6=Scale Belly", "=q5=Level 45"};
+		{ 2, 86120, "", "=q1=Scale Belly's Prismatic Scale", "=ds=#m3#", "", "100%" };
+		{ 3, 86123, "", "=q3=Prismatic Scale Spaulders", "=ds=#a3#", "", "23.1%" };
+		{ 4, 1604, "", "=q2=Chromatic Sword", "=ds=#w10#", "", "38.5%" };
+		{ 5, 4478, "", "=q2=Iridescent Scale Leggings", "=ds=#a3#", "", "38.5%" };
+		{ 7, 0, "INV_Box_01", "=q6=Lord Sakrasis", "=q5=Level 45"};
+		{ 8, 86124, "", "=q1=Crown of Lord Sakrasis", "=ds=#m3#", "", "100%" };
+		{ 9, 86127, "", "=q3=Trident of Lord Sakrasis", "=ds=#w7#", "", "15.4%" };
+		{ 10, 5028, "", "=q2=Lord Sakrasis' Scepter", "=ds=#s15#", "", "42.3%" };
+		{ 11, 5029, "", "=q2=Talisman of the Naga Lord", "=ds=#s2#", "", "42.3%" };
+		{ 16, 0, "INV_Box_01", "=q6=Gluggle", "=q5=Level 37"};
+		{ 17, 4614, "", "=q2=Pendant of Myzrael", "=ds=#s2#", "", "5.62%" };
+		{ 18, 86128, "", "=q1=Gluggle's Slimy Fin", "=ds=#m3#", "", "100%" };
+		{ 19, 86131, "", "=q3=Tidecaller's Mantle", "=ds=#a1#", "", "24.8%" };
+		{ 20, 86130, "", "=q2=Gluggle's Slick Boots", "=ds=#a2#", "", "75.2%" };
+		{ 22, 0, "INV_Box_01", "=q6=Roloch", "=q5=Level 38"};
+		{ 23, 86132, "", "=q1=Roloch's War Horn", "=ds=#m3#", "", "100%" };
+		{ 24, 86135, "", "=q3=Roloch's Skullcrusher", "=ds=#w6#", "", "24.7%" };
+		{ 25, 86134, "", "=q2=Mizjah Warbinders", "=ds=#a3#", "", "75.3%" };
+		{ 27, 0, "INV_Box_01", "=q6=Rippa", "=q5=Level 44"};
+		{ 28, 86136, "", "=q1=Rippa's Jagged Tooth", "=ds=#m3#", "", "100%" };
+		{ 29, 86139, "", "=q3=Rippa's Fang", "=ds=#w4#", "", "20.7%" };
+		{ 30, 86138, "", "=q2=Frenzy-Fin Cloak", "=ds=#a1#", "", "79.3%" };
+		Next = "RaresStranglethornVale2";
+		Back = "RAREMENU";
+	};
+
+	AtlasLoot_Data["RaresStranglethornVale2"] = {
+		{ 1, 0, "INV_Box_01", "=q6=Kurmokk", "=q5=Level 42"};
+		{ 2, 86140, "", "=q1=Kurmokk's Silver Mane", "=ds=#m3#", "", "100%" };
+		{ 3, 86143, "", "=q3=Kurmokk's Grasp", "=ds=#a2#", "", "19.5%" };
+		{ 4, 86142, "", "=q2=Silverback Hide Leggings", "=ds=#a2#", "", "80.5%" };
+		{ 6, 0, "INV_Box_01", "=q6=Verifonix", "=q5=Level 42"};
+		{ 7, 86144, "", "=q1=Verifonix's Spyglass", "=ds=#m3#", "", "100%" };
+		{ 8, 86147, "", "=q3=Verifonix's Prospecting Rifle", "=ds=#w5#", "", "15.5%" };
+		{ 9, 86146, "", "=q2=Surveyor's Spectacles", "=ds=#a1#", "", "84.5%" };
+		Prev = "RaresStranglethornVale";
+		Back = "RAREMENU";
+	};

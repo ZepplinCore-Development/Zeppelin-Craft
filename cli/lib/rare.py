@@ -393,7 +393,9 @@ def plan_init(zone_id, map_id, zone_name, slot, picks):
         r['display'] = pick_display(r['source'], used)
     own_starter = {int(r[0]) for r in _q(
         "SELECT DISTINCT ct.entry FROM creature_template ct JOIN creature_loot_template l ON l.Entry = ct.lootid "
-        "JOIN item_template it ON it.entry = l.Item WHERE it.startquest > 0 AND it.Quality > 0 AND ct.entry IN ("
+        "JOIN item_template it ON it.entry = l.Item WHERE it.startquest > 0 AND it.Quality > 0 "
+        # a starter of its own: only this creature drops it (Pendant of Myzrael drops from 292 creatures)
+        "AND (SELECT COUNT(DISTINCT x.Entry) FROM creature_loot_template x WHERE x.Item = it.entry) = 1 AND ct.entry IN ("
         + ','.join(str(m['entry']) for m in stock or [{'entry': 0}]) + ")")}
     def own_gear(entry, q):
         """An item of quality q that only this creature drops (its own loot table, no reference), or None."""
@@ -401,7 +403,8 @@ def plan_init(zone_id, map_id, zone_name, slot, picks):
                f"AND l.Reference = 0 JOIN item_template it ON it.entry = l.Item WHERE ct.entry = {entry} AND "
                f"it.Quality = {q} AND it.class IN (2, 4) AND (SELECT COUNT(DISTINCT x.Entry) FROM creature_loot_template x "
                f"WHERE x.Item = it.entry) = 1 AND NOT EXISTS (SELECT 1 FROM reference_loot_template rl WHERE rl.Item = it.entry)")
-        return dict(own=int(r[0][0])) if r else dict(base=0, name='TODO', ilvl=0, req=0, stats={})
+        ids = sorted({int(x[0]) for x in r})   # several unique items of one quality share the slot (Scale Belly)
+        return dict(own=ids[0] if len(ids) == 1 else ids) if ids else dict(base=0, name='TODO', ilvl=0, req=0, stats={})
     stock_rows = [dict(key=m['name'].split()[0].lower().strip("'"), entry=m['entry'],
                        trophy=None if m['entry'] in own_starter else dict(name='TODO', display=0, description=''),
                        quests=None if m['entry'] in own_starter else
@@ -950,7 +953,9 @@ def _zone_pool(plan, p0):
                                  f"WHERE pc.pool_entry = {own} AND c.id <> {st['entry']}")[0][0])
                 n_misc = int(_q(f"SELECT (SELECT COUNT(*) FROM pool_gameobject WHERE pool_entry = {own}) + "
                                 f"(SELECT COUNT(*) FROM pool_quest WHERE pool_entry = {own}) + "
-                                f"(SELECT COUNT(*) FROM pool_pool WHERE (pool_id = {own} AND mother_pool NOT BETWEEN {p0} AND {p0 + 19}) "
+                                f"(SELECT COUNT(*) FROM pool_pool WHERE (pool_id = {own} AND mother_pool NOT BETWEEN {p0} AND {p0 + 19} "
+                                # nested under a `rare zones` pool (Scale Belly 1025 -> 247015): that block is rebuilt
+                                f"AND mother_pool NOT BETWEEN {ZONES_POOL0} AND {ZONES_POOL1}) "
                                 f"OR mother_pool = {own})")[0][0])
                 if not n_other and not n_misc:
                     kids.append((own, name))

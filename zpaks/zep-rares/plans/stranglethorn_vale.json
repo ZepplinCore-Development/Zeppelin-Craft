@@ -1,0 +1,436 @@
+{
+  "zone": 33,
+  "map": 0,
+  "zone_name": "Stranglethorn Vale",
+  "slot": 6,
+  "items_first": 86080,
+  "world_map_area": 37,
+  "hubs": {
+    "A": {
+      "doren": {
+        "npc": 469,
+        "name": "Lieutenant Doren",
+        "place": "the Rebel Camp in Stranglethorn Vale",
+        "x": -11296.9,
+        "y": -206.7
+      },
+      "yohwa": {
+        "npc": 733,
+        "name": "Sergeant Yohwa",
+        "place": "the Rebel Camp in Stranglethorn Vale",
+        "x": -11310.4,
+        "y": -205.1
+      },
+      "hemet": {
+        "npc": 715,
+        "name": "Hemet Nesingwary Jr.",
+        "place": "Nesingwary's Expedition in Stranglethorn Vale",
+        "x": -11628.6,
+        "y": -54.6
+      },
+      "seahorn": {
+        "npc": 2487,
+        "name": "Fleet Master Seahorn",
+        "place": "Booty Bay in Stranglethorn Vale",
+        "x": -14444.8,
+        "y": 486.8
+      },
+      "krazek": {
+        "npc": 773,
+        "name": "Krazek",
+        "place": "Booty Bay in Stranglethorn Vale",
+        "x": -14453.3,
+        "y": 501.5
+      },
+      "revilgaz": {
+        "npc": 2496,
+        "name": "Baron Revilgaz",
+        "place": "Booty Bay in Stranglethorn Vale",
+        "x": -14439.0,
+        "y": 483.5
+      },
+      "fizzlebub": {
+        "npc": 2498,
+        "name": "Crank Fizzlebub",
+        "place": "Booty Bay in Stranglethorn Vale",
+        "x": -14453.4,
+        "y": 490.3
+      }
+    },
+    "H": {
+      "kinweelay": {
+        "npc": 2519,
+        "name": "Kin'weelay",
+        "place": "Grom'gol Base Camp in Stranglethorn Vale",
+        "x": -12347.4,
+        "y": 161.4
+      },
+      "aggrogosh": {
+        "npc": 2464,
+        "name": "Commander Aggro'gosh",
+        "place": "Grom'gol Base Camp in Stranglethorn Vale",
+        "x": -12398.4,
+        "y": 168.0
+      },
+      "ajeck": {
+        "npc": 717,
+        "name": "Ajeck Rouack",
+        "place": "Nesingwary's Expedition in Stranglethorn Vale",
+        "x": -11620.5,
+        "y": -51.9
+      },
+      "mackinley": {
+        "npc": 2501,
+        "name": "\"Sea Wolf\" MacKinley",
+        "place": "Booty Bay in Stranglethorn Vale",
+        "x": -14447.4,
+        "y": 448.0
+      },
+      "kebok": {
+        "npc": 737,
+        "name": "Kebok",
+        "place": "Booty Bay in Stranglethorn Vale",
+        "x": -14449.8,
+        "y": 497.9
+      },
+      "fizzlebub": {
+        "npc": 2498,
+        "name": "Crank Fizzlebub",
+        "place": "Booty Bay in Stranglethorn Vale",
+        "x": -14453.4,
+        "y": 490.3
+      },
+      "revilgaz": {
+        "npc": 2496,
+        "name": "Baron Revilgaz",
+        "place": "Booty Bay in Stranglethorn Vale",
+        "x": -14439.0,
+        "y": 483.5
+      }
+    }
+  },
+  "reward": {
+    "xp_difficulty": 5,
+    "money": 2200,
+    "rep_value": 5
+  },
+  "demote": [],
+  "rares": [],
+  "stock": [
+    1552,
+    2541,
+    14487,
+    14488,
+    14490,
+    14491,
+    14492
+  ],
+  "stock_trophies": [
+    {
+      "key": "scale_belly",
+      "entry": 1552,
+      "trophy": {
+        "name": "Scale Belly's Prismatic Scale",
+        "display": 4433,
+        "description": "It shifts from green to violet as it catches the light."
+      },
+      "quests": {
+        "A": {
+          "ender_key": "hemet",
+          "title": "The Old Basilisk",
+          "details": "This scale came from Scale Belly, the oldest basilisk in the southern jungle. Hunters have chased it through the hills for years and come home with nothing but tales and stiff legs.$B$BHemet Nesingwary Jr. keeps a tally of every great beast in Stranglethorn. He will want proof that this one has fallen.",
+          "objectives": "Bring Scale Belly's Prismatic Scale to Hemet Nesingwary Jr. at Nesingwary's Expedition.",
+          "request": "Something in your pack is glinting, $N.",
+          "offer": "Scale Belly! Well, I'll be. I have been after that old lizard since before Ajeck could shoot straight.$B$BI'll put this one in the book with your name next to it, $N. Fine hunting."
+        },
+        "H": {
+          "ender_key": "ajeck",
+          "title": "The Old Basilisk",
+          "details": "This scale came from Scale Belly, the oldest basilisk in the southern jungle. Hunters have chased it through the hills for years and come home with nothing but tales and stiff legs.$B$BAjeck Rouack at Nesingwary's Expedition hunts only the greatest beasts. He will want to see this.",
+          "objectives": "Bring Scale Belly's Prismatic Scale to Ajeck Rouack at Nesingwary's Expedition.",
+          "request": "You smell of the hunt, $N. What have you brought?",
+          "offer": "The scale of Scale Belly. That beast turned more good hunters to stone than any other in this jungle.$B$BYou have done what Hemet never could, $N. Don't tell him I said so."
+        }
+      },
+      "green": {
+        "own": [
+          1604,
+          4478
+        ]
+      },
+      "blue": {
+        "base": 9411,
+        "name": "Prismatic Scale Spaulders",
+        "ilvl": 47,
+        "req": 42,
+        "class": "hunter",
+        "role": "melee"
+      }
+    },
+    {
+      "key": "sakrasis",
+      "entry": 2541,
+      "trophy": {
+        "name": "Crown of Lord Sakrasis",
+        "display": 3853,
+        "description": "Coral and pearl, still wet with seawater."
+      },
+      "quests": {
+        "A": {
+          "ender_key": "seahorn",
+          "title": "The Naga Lord",
+          "details": "This crown was worn by Lord Sakrasis, the naga who ruled the waters around the Nek'mani Wellspring. His kind have been rising from the sea along the southern coast and the ships out of Booty Bay give that shore a wide berth.$B$BFleet Master Seahorn keeps watch over the waters around Booty Bay. He will want to know the naga lord is dead.",
+          "objectives": "Bring the Crown of Lord Sakrasis to Fleet Master Seahorn in Booty Bay.",
+          "request": "Speak up, $N. I have ships to see to.",
+          "offer": "The crown of Sakrasis? Hah! Then the Nek'mani shore is open water again.$B$BMy captains will drink to you tonight, $N."
+        },
+        "H": {
+          "ender_key": "mackinley",
+          "title": "The Naga Lord",
+          "details": "This crown was worn by Lord Sakrasis, the naga who ruled the waters around the Nek'mani Wellspring. His kind have been rising from the sea along the southern coast and the ships out of Booty Bay give that shore a wide berth.$B$B\"Sea Wolf\" MacKinley in Booty Bay pays well for news from the coast. He will want to see this.",
+          "objectives": "Bring the Crown of Lord Sakrasis to \"Sea Wolf\" MacKinley in Booty Bay.",
+          "request": "Got something for old MacKinley, have you?",
+          "offer": "That's the naga lord's crown, sure as the tide. I lost a good boat to his lot off the Wellspring.$B$BHere, take this for your trouble, $N. And keep the pearls to yourself next time."
+        }
+      },
+      "green": {
+        "own": [
+          5028,
+          5029
+        ]
+      },
+      "blue": {
+        "base": 9416,
+        "name": "Trident of Lord Sakrasis",
+        "ilvl": 47,
+        "req": 42,
+        "class": "warrior",
+        "role": "melee"
+      }
+    },
+    {
+      "key": "gluggle",
+      "entry": 14487,
+      "trophy": {
+        "name": "Gluggle's Slimy Fin",
+        "display": 10043,
+        "description": "It is still dripping. You would rather not know with what."
+      },
+      "quests": {
+        "A": {
+          "ender_key": "doren",
+          "title": "The Murloc of Kal'ai",
+          "details": "This fin was torn from Gluggle, the biggest murloc of the Kal'ai Ruins. The murlocs of the western shore have grown bold under him and raid anyone who walks the beach.$B$BLieutenant Doren at the Rebel Camp keeps the roads of northern Stranglethorn safe. He will want to hear of this.",
+          "objectives": "Bring Gluggle's Slimy Fin to Lieutenant Doren at the Rebel Camp.",
+          "request": "You smell like the sea, $N. And something worse.",
+          "offer": "Gluggle's fin, is it? My scouts have been dodging that brute for weeks.$B$BThe coast road will be quieter without him. Good work, $N."
+        },
+        "H": {
+          "ender_key": "kinweelay",
+          "title": "The Murloc of Kal'ai",
+          "details": "This fin was torn from Gluggle, the biggest murloc of the Kal'ai Ruins. The murlocs of the western shore have grown bold under him and raid anyone who walks the beach.$B$BKin'weelay at Grom'gol Base Camp watches over the coast for the Horde. He will want to see this.",
+          "objectives": "Bring Gluggle's Slimy Fin to Kin'weelay at Grom'gol Base Camp.",
+          "request": "What you got there, mon?",
+          "offer": "Dat be Gluggle's fin! Da fishmen of Kal'ai, dey be lost without dat big one.$B$BYou done good, $N. Da spirits smile on you."
+        }
+      },
+      "green": {
+        "base": 6420,
+        "name": "Gluggle's Slick Boots",
+        "ilvl": 39,
+        "req": 34,
+        "class": "rogue",
+        "role": "melee"
+      },
+      "blue": {
+        "base": 7712,
+        "name": "Tidecaller's Mantle",
+        "ilvl": 39,
+        "req": 34,
+        "class": "priest",
+        "role": "healer"
+      }
+    },
+    {
+      "key": "roloch",
+      "entry": 14488,
+      "trophy": {
+        "name": "Roloch's War Horn",
+        "display": 956,
+        "description": "Made from the horn of some great jungle beast. It reeks of ogre."
+      },
+      "quests": {
+        "A": {
+          "ender_key": "yohwa",
+          "title": "The Mizjah Brute",
+          "details": "This horn was carried by Roloch, an ogre who led the Mosh'Ogg war bands out of the Mizjah Ruins. When it sounded, ogres came running.$B$BSergeant Yohwa at the Rebel Camp has lost good soldiers to the Mosh'Ogg. She will want to know Roloch is dead.",
+          "objectives": "Bring Roloch's War Horn to Sergeant Yohwa at the Rebel Camp.",
+          "request": "Report, $N.",
+          "offer": "Roloch's horn. I heard that thing blowing from the hills more nights than I care to count.$B$BThe Mosh'Ogg will think twice now. You have my thanks, $N."
+        },
+        "H": {
+          "ender_key": "aggrogosh",
+          "title": "The Mizjah Brute",
+          "details": "This horn was carried by Roloch, an ogre who led the Mosh'Ogg war bands out of the Mizjah Ruins. When it sounded, ogres came running.$B$BCommander Aggro'gosh at Grom'gol Base Camp has fought the Mosh'Ogg since the camp was built. He will want to see this horn.",
+          "objectives": "Bring Roloch's War Horn to Commander Aggro'gosh at Grom'gol Base Camp.",
+          "request": "Speak, $N.",
+          "offer": "Roloch's horn! That brute's war bands have been testing our walls for months.$B$BWithout him, the Mosh'Ogg are just a rabble. Grom'gol honours you, $N."
+        }
+      },
+      "green": {
+        "base": 8198,
+        "name": "Mizjah Warbinders",
+        "ilvl": 40,
+        "req": 35,
+        "class": "shaman",
+        "role": "melee"
+      },
+      "blue": {
+        "base": 1722,
+        "name": "Roloch's Skullcrusher",
+        "ilvl": 40,
+        "req": 35,
+        "class": "warrior",
+        "role": "melee"
+      }
+    },
+    {
+      "key": "rippa",
+      "entry": 14490,
+      "trophy": {
+        "name": "Rippa's Jagged Tooth",
+        "display": 959,
+        "description": "As long as your hand and serrated like a saw."
+      },
+      "quests": {
+        "A": {
+          "ender_key": "krazek",
+          "title": "Teeth in the Water",
+          "details": "This tooth came from Rippa, a huge frenzy that hunted the waters off the Wild Shore. Swimmers, fishermen and more than a few sailors have lost limbs to it.$B$BKrazek in Booty Bay hears every story told on the docks. He will want to see this tooth.",
+          "objectives": "Bring Rippa's Jagged Tooth to Krazek in Booty Bay.",
+          "request": "Got something to sell, pal?",
+          "offer": "Rippa's tooth! I've had sailors swear blind that fish could bite a rowboat in half.$B$BI'll have this mounted over the bar. Here, you earned it, $N."
+        },
+        "H": {
+          "ender_key": "kebok",
+          "title": "Teeth in the Water",
+          "details": "This tooth came from Rippa, a huge frenzy that hunted the waters off the Wild Shore. Swimmers, fishermen and more than a few sailors have lost limbs to it.$B$BKebok in Booty Bay deals with every sort of trouble on the docks. He will want to see this.",
+          "objectives": "Bring Rippa's Jagged Tooth to Kebok in Booty Bay.",
+          "request": "What's that you've got, $N?",
+          "offer": "That is Rippa's, no doubt about it. Half the dock hands in this town are short a finger because of that fish.$B$BThe waters are a little safer now. Here's something for the trouble."
+        }
+      },
+      "green": {
+        "base": 14656,
+        "name": "Frenzy-Fin Cloak",
+        "ilvl": 46,
+        "req": 41,
+        "class": "druid",
+        "role": "melee"
+      },
+      "blue": {
+        "base": 9467,
+        "name": "Rippa's Fang",
+        "ilvl": 46,
+        "req": 41,
+        "class": "rogue",
+        "role": "melee"
+      }
+    },
+    {
+      "key": "kurmokk",
+      "entry": 14491,
+      "trophy": {
+        "name": "Kurmokk's Silver Mane",
+        "display": 29087,
+        "description": "A thick tuft of silver-grey fur from a very large gorilla."
+      },
+      "quests": {
+        "A": {
+          "ender_key": "revilgaz",
+          "title": "The Silverback",
+          "details": "This fur came from Kurmokk, a great silverback that roamed the hills of the Cape of Stranglethorn. Travellers on the road to Booty Bay have learned to fear its roar.$B$BBaron Revilgaz rules Booty Bay. Anything that troubles the road to his town is his concern.",
+          "objectives": "Bring Kurmokk's Silver Mane to Baron Revilgaz in Booty Bay.",
+          "request": "Make it quick, $N. Time is money.",
+          "offer": "Kurmokk! That ape cost me three caravans this season.$B$BConsider the road open again, and consider yourself a friend of Booty Bay, $N."
+        },
+        "H": {
+          "ender_key": "fizzlebub",
+          "title": "The Silverback",
+          "details": "This fur came from Kurmokk, a great silverback that roamed the hills of the Cape of Stranglethorn. Travellers on the road to Booty Bay have learned to fear its roar.$B$BCrank Fizzlebub in Booty Bay sends his workers out along that road. He will want to know it is safe.",
+          "objectives": "Bring Kurmokk's Silver Mane to Crank Fizzlebub in Booty Bay.",
+          "request": "Yeah, yeah, what is it?",
+          "offer": "That's from the big silverback? Ha! My boys can go back to work now.$B$BNice job, $N. Real nice."
+        }
+      },
+      "green": {
+        "base": 4062,
+        "name": "Silverback Hide Leggings",
+        "ilvl": 44,
+        "req": 39,
+        "class": "druid",
+        "role": "tank"
+      },
+      "blue": {
+        "base": 4063,
+        "name": "Kurmokk's Grasp",
+        "ilvl": 44,
+        "req": 39,
+        "class": "rogue",
+        "role": "melee"
+      }
+    },
+    {
+      "key": "verifonix",
+      "entry": 14492,
+      "trophy": {
+        "name": "Verifonix's Spyglass",
+        "display": 4283,
+        "description": "Its brass case is stamped with the Venture Co. seal."
+      },
+      "quests": {
+        "A": {
+          "ender_key": "fizzlebub",
+          "title": "The Surveyor",
+          "details": "This spyglass belonged to Verifonix, the Venture Co. surveyor who mapped the Cape of Stranglethorn for the company's logging crews. Where he walked, the saws soon followed.$B$BCrank Fizzlebub in Booty Bay has no love for the Venture Co. He will want to see this.",
+          "objectives": "Bring Verifonix's Spyglass to Crank Fizzlebub in Booty Bay.",
+          "request": "You look like you've been out in the jungle, $N.",
+          "offer": "Verifonix's spyglass! That Venture Co. weasel has been charting every tree south of Grom'gol.$B$BWithout his surveys, the company's crews are blind. Good riddance, I say."
+        },
+        "H": {
+          "ender_key": "revilgaz",
+          "title": "The Surveyor",
+          "details": "This spyglass belonged to Verifonix, the Venture Co. surveyor who mapped the Cape of Stranglethorn for the company's logging crews. Where he walked, the saws soon followed.$B$BBaron Revilgaz in Booty Bay does not like the Venture Co. working so close to his town. He will want to see this.",
+          "objectives": "Bring Verifonix's Spyglass to Baron Revilgaz in Booty Bay.",
+          "request": "Well? Out with it, $N.",
+          "offer": "The Venture Co. surveyor? Hmph. I warned their foremen to stay out of my hills.$B$BThey will get the message now. Booty Bay is grateful, $N."
+        }
+      },
+      "green": {
+        "base": 10545,
+        "name": "Surveyor's Spectacles",
+        "ilvl": 44,
+        "req": 39,
+        "class": "mage",
+        "role": "caster"
+      },
+      "blue": {
+        "base": 10510,
+        "name": "Verifonix's Prospecting Rifle",
+        "ilvl": 44,
+        "req": 39,
+        "class": "hunter",
+        "role": "melee"
+      }
+    }
+  ],
+  "stock_areas": {
+    "1552": "Stranglethorn Vale",
+    "2541": "Nek'mani Wellspring",
+    "14487": "Kal'ai Ruins",
+    "14488": "Mizjah Ruins",
+    "14490": "Wild Shore",
+    "14491": "The Cape of Stranglethorn",
+    "14492": "The Cape of Stranglethorn"
+  }
+}
