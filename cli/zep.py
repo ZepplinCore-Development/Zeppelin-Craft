@@ -1151,6 +1151,7 @@ from commands.announce import announce
 from commands.post import post as post_queue
 from commands.zone_audio import zone_audio
 from commands.dbc_check import dbc_check
+from commands.mount_check import mount_check
 cli.add_command(world)
 world.add_command(sql)
 world.add_command(account)
@@ -1171,6 +1172,7 @@ world.add_command(announce)
 world.add_command(post_queue)
 world.add_command(zone_audio)
 world.add_command(dbc_check)
+world.add_command(mount_check)
 
 # -- dbc: DBC database + outfit ---------------------------------------------
 from commands.dbc import dbc

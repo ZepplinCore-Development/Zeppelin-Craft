@@ -1,7 +1,7 @@
 From 9042cd73a3f0962f4b5c7108d4c1b1e9a7ada204 Mon Sep 17 00:00:00 2001
 From: justurn <justurn@live.com>
 Date: Sat, 8 Mar 2025 08:57:37 +0800
-Subject: [PATCH 1/5] Update mod_accountbound.h
+Subject: [PATCH 1/6] Update mod_accountbound.h
 
 ---
  src/mod_accountbound.h | 11 ++++++-----
@@ -36,7 +36,7 @@ index 9fcb3f8..664b4b7 100644
 From 3cfb7e4502ad21d03295e9b88c30d7ad10e03ae4 Mon Sep 17 00:00:00 2001
 From: justurn <justurn@live.com>
 Date: Sat, 8 Mar 2025 09:04:38 +0800
-Subject: [PATCH 2/5] Update mod_accountbound.h
+Subject: [PATCH 2/6] Update mod_accountbound.h
 
 ---
  src/mod_accountbound.h | 2 +-
@@ -62,7 +62,7 @@ index 664b4b7..4f82d0a 100644
 From b92321a99662ff500ace6c09fb1818fc8870dd86 Mon Sep 17 00:00:00 2001
 From: justurn <justurn@live.com>
 Date: Sat, 8 Mar 2025 13:16:49 +0800
-Subject: [PATCH 3/5] Update mod_accountbound_player.cpp
+Subject: [PATCH 3/6] Update mod_accountbound_player.cpp
 
 ---
  src/mod_accountbound_player.cpp | 11 ++++++-----
@@ -124,7 +124,7 @@ index 12cfbe3..6839397 100644
 From e0002f2b457b9a0ac1023da8b8981b54745edd67 Mon Sep 17 00:00:00 2001
 From: justurn <justurn@live.com>
 Date: Sat, 8 Mar 2025 13:26:16 +0800
-Subject: [PATCH 4/5] Update mod_accountbound_player.cpp
+Subject: [PATCH 4/6] Update mod_accountbound_player.cpp
 
 ---
  src/mod_accountbound_player.cpp | 1 +
@@ -149,7 +149,7 @@ index 6839397..9e14da8 100644
 From 15e03d95201aa2a2c9978de2c7acb930fcb6700c Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Fri, 2 Oct 2026 05:57:49 +0000
-Subject: [PATCH 5/5] fix: Faction-aware race mask for account-bound learning
+Subject: [PATCH 5/6] fix: Faction-aware race mask for account-bound learning
  (I-373)
 
 - LearnMounts/LearnCompanions match getRaceMask() | faction pool (690/1101)
@@ -221,6 +221,62 @@ index bd81829..aad484b 100644
          player->getClassMask(),
          player->GetLevel(),
          player->GetSkillValue(SKILL_RIDING));
+-- 
+2.34.1
+
+
+From 229848c64ff47d80131c72c260339b046fbd5a99 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Fri, 25 Dec 2026 05:34:18 +0800
+Subject: [PATCH 6/6] fix: Gate shared mounts on their own skill, not always
+ riding (ACI-373)
+
+LearnMounts compared every row's required_skill_rank with the riding skill.
+Read required_skill too, so flying machines need engineering and carpets
+need tailoring.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
+---
+ src/mod_accountbound_mounts.cpp | 15 +++++++++++----
+ 1 file changed, 11 insertions(+), 4 deletions(-)
+
+diff --git a/src/mod_accountbound_mounts.cpp b/src/mod_accountbound_mounts.cpp
+index aad484b..25c1fd9 100644
+--- a/src/mod_accountbound_mounts.cpp
++++ b/src/mod_accountbound_mounts.cpp
+@@ -90,13 +90,12 @@ void AccountBound::SaveMounts(Player* player)
+ 
+ void AccountBound::LearnMounts(Player* player)
+ {
+-    QueryResult result = LoginDatabase.Query("SELECT `spell_id` FROM `account_bound_mounts` WHERE `account_id` = {} AND `allowable_race` & {} "
+-        "AND `allowable_class` & {} AND `required_level` <= {} AND (`required_skill` = 0 OR `required_skill_rank` <= {})",
++    QueryResult result = LoginDatabase.Query("SELECT `spell_id`, `required_skill`, `required_skill_rank` FROM `account_bound_mounts` WHERE `account_id` = {} "
++        "AND `allowable_race` & {} AND `allowable_class` & {} AND `required_level` <= {}",
+         player->GetSession()->GetAccountId(),
+         GetLearnRaceMask(player),
+         player->getClassMask(),
+-        player->GetLevel(),
+-        player->GetSkillValue(SKILL_RIDING));
++        player->GetLevel());
+ 
+     if (!result)
+     {
+@@ -107,6 +106,14 @@ void AccountBound::LearnMounts(Player* player)
+     {
+         Field* fields = result->Fetch();
+         uint32 spell_id = fields[0].Get<uint32>();
++        uint32 required_skill = fields[1].Get<uint16>();
++        uint32 required_skill_rank = fields[2].Get<uint16>();
++
++        // The gate is riding for most mounts, the profession for flying machines and carpets
++        if (required_skill && player->GetSkillValue(required_skill) < required_skill_rank)
++        {
++            continue;
++        }
+ 
+         if (!player->HasSpell(spell_id))
+         {
 -- 
 2.34.1
 
