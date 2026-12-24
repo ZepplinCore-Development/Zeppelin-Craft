@@ -335,6 +335,20 @@ def get_patch_output_path(nginx_path: Path, patch_name: str,
     return nginx_path / 'MPQ' / patch_name
 
 
+def _bundle_serve_dir(patch_key: str) -> str:
+    """The served folder of a multi-file entry: client binaries are not under MPQ/ (Launcher/client.go)."""
+    return {'WowClient64': 'EXE64', 'WarcraftXL': 'WXL'}.get(patch_key, 'MPQ')
+
+
+def _patch_is_served(nginx_path: Path, patch_key: str, register: Dict[str, Any]) -> bool:
+    """True when the entry's file is on disk; for a bundle, when every member is (no file has the key's name)."""
+    members = register.get('patches', {}).get(patch_key, {}).get('files', [])
+    if members:
+        base = nginx_path / _bundle_serve_dir(patch_key)
+        return all((base / m['name']).is_file() for m in members)
+    return get_patch_output_path(nginx_path, patch_key, register).exists()
+
+
 def format_register_summary(register: Dict[str, Any], nginx_path: Path = None) -> str:
     """Format the register for display.
 
@@ -367,8 +381,7 @@ def format_register_summary(register: Dict[str, Any], nginx_path: Path = None) -
     for patch_key in sorted_names:
         entry = patches[patch_key]
         letter = patch_key.replace('PATCH-', '').replace('.MPQ', '')
-        mpq_path = get_patch_output_path(nginx_path, patch_key, register)
-        exists = mpq_path.exists()
+        exists = _patch_is_served(nginx_path, patch_key, register)
 
         name = entry.get('name', '—')
         source = entry.get('build_source', '—')
