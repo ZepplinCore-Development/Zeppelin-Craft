@@ -373,7 +373,8 @@ def setup_char(plan, i, side, char, acct, log=print):
     # the zone's top rare level sets the floor: the GM cycle kills every rare of the zone (Crystalsong is 79-80)
     level = max(LEVEL, max(int(x[1].get('level') or 0) for x in rl.entries(plan)) + 2)
     level = min(level, 80)
-    subprocess.run([sys.executable, '-m', 'cli.zep', 'world', 'char', 'test-setup', char, '-r', RACE[side],
+    subprocess.run([sys.executable, '-m', 'cli.zep', 'world', 'char', 'test-setup', char, '-r', plan.get('test_race', {}).get(side, RACE[side]),
+                    *[a for q in plan.get('test_done', []) for a in ('--done', str(q))],   # a phased zone: quests that open its phase
                     '-c', 'warrior', '-g', 'male', '-l', str(level), '-a', acct, '--replace',
                     '--pos', f'{p[0]} {p[1]} {p[2]}'], cwd=CRAFT, check=True, stdout=subprocess.DEVNULL)
 
@@ -670,7 +671,8 @@ def run(plan, i, side, char, log=print, minutes=30):
         hub = plan['hubs'][side][r['quests'][side]['ender_key']]
         # the F-094 Tester reads NPC spawns on map 1 only (Ghostlands is map 0, Crystalsong 571): read the plan's map
         pos = tq.sql(f"SELECT position_x x, position_y y, position_z z FROM creature WHERE id={int(hub['npc'])} "
-                     f"AND map={int(plan['map'])} AND phaseMask & 1 LIMIT 1")
+                     f"AND map={int(plan['map'])} AND phaseMask & {rl.phase_mask(plan)} "
+                     "ORDER BY guid LIMIT 1")
         npc = (float(pos[0]['x']), float(pos[0]['y']), float(pos[0]['z'])) if pos else None
         if npc and relocate(char, npc[0] + 2, npc[1] + 2, npc[2] + 0.5, plan['map'], log=log):
             T = tq.Tester([qid], reach=1e9)

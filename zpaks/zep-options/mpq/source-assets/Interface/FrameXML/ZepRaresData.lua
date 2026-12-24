@@ -62,4 +62,5 @@ ZepRaresData = {
 	[3525] = { map = "BloodmystIsle", left = 8058.3, right = 4795.8, top = 8841.7, bottom = 6666.7 },
 	[3537] = { map = "BoreanTundra", left = 8570.8, right = 2806.2, top = 4897.9, bottom = 1054.2 },
 	[3711] = { map = "SholazarBasin", left = 6929.2, right = 2572.9, top = 7287.5, bottom = 4383.3 },
+	[4714] = { map = "Gilneas", left = 3439.6, right = 293.8, top = -533.3, bottom = -2631.2 },
 }

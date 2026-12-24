@@ -84,15 +84,17 @@ def _clusters(pts, link=60.0):
     return sorted(groups.values(), key=len, reverse=True)
 
 
-def scan(zone_id: int, map_id: int):
-    """Mob types spawned in the zone. Returns (mobs, stock_rares) as lists of dicts."""
+def scan(zone_id: int, map_id: int, phase: int = 1, sides: str = 'AH'):
+    """Mob types spawned in the zone, in any of the phases of the mask `phase` (a phased zone: plan "phase_mask").
+    A mob friendly to one of the zone's `sides` is no candidate (Forsaken are fair game in an Alliance-only zone).
+    Returns (mobs, stock_rares) as lists of dicts."""
     area = _area_table()
     ft = {int(r[0]): tuple(int(x) for x in r[1:4]) for r in _q(
         "SELECT id, faction_group, friend_group, enemy_group FROM factiontemplate", dbc=True)}
 
     def friendly_to_players(fac):
         g, fr, _ = ft.get(fac, (0, 0, 0))
-        return bool((g | fr) & (1 | 2 | 4))
+        return bool((g | fr) & (1 | (2 if 'A' in sides else 0) | (4 if 'H' in sides else 0)))
 
     tmpl = {}
     for r in _q("SELECT entry, name, minlevel, maxlevel, `rank`, type, family, faction, lootid, "
@@ -107,7 +109,7 @@ def scan(zone_id: int, map_id: int):
     for r in _q(f"SELECT c.guid, c.id, c.position_x, c.position_y, c.position_z, c.orientation, c.MovementType, "
                 f"c.wander_distance, c.spawntimesecs FROM creature c "
                 f"LEFT JOIN game_event_creature e ON e.guid = c.guid "
-                f"WHERE c.map = {map_id} AND (c.phaseMask & 1) AND e.guid IS NULL"):
+                f"WHERE c.map = {map_id} AND (c.phaseMask & {int(phase)}) AND e.guid IS NULL"):
         e = int(r[1])
         if e not in tmpl or friendly_to_players(tmpl[e]['faction']):
             continue
@@ -134,6 +136,13 @@ def scan(zone_id: int, map_id: int):
     mobs.sort(key=lambda m: -m['n'])
     stock.sort(key=lambda m: m['entry'])
     return mobs, stock
+
+
+def phase_mask(plan) -> int:
+    """Phases a zone's rares spawn in: plan "phase_mask", default 1. In a PhaseMgr zone (Gilneas) list every phase from
+    the first one players may hunt in, because the zone event has ONE live rare for all of them. Pick spots whose ground is
+    the same on every terrain swap those phases show."""
+    return int(plan.get('phase_mask', 1))
 
 
 def _farthest(points, k, start):
@@ -354,7 +363,7 @@ def display_scale(src_entry, display, size=RARE_SIZE):
 def restyle(plan, mobs=None):
     """Fill each rare's `display` (zone-unique skin) where it is null; returns [(key, display or None)]."""
     if mobs is None:
-        mobs = [m for ms in scan(plan['zone'], plan['map']) for m in ms]
+        mobs = [m for ms in scan(plan['zone'], plan['map'], phase_mask(plan), sides(plan)) for m in ms]
     used = zone_skins([m['entry'] for m in mobs])
     out = []
     for r in plan['rares']:
@@ -409,15 +418,15 @@ def plan_add(plan, picks):
     dup = [e[0] for _, e in picks if e[0] in have]
     if dup:
         raise ValueError(f'plan already has a rare from {dup}')
-    mobs, stock = scan(plan['zone'], plan['map'])
+    mobs, stock = scan(plan['zone'], plan['map'], phase_mask(plan), sides(plan))
     new = seed_rares(plan['map'], mobs, stock, picks, [r.get('display') for r in plan['rares']])
     plan['rares'] += new
     return new
 
 
-def plan_init(zone_id, map_id, zone_name, slot, picks):
+def plan_init(zone_id, map_id, zone_name, slot, picks, phase=1, side='AH'):
     """Seed a plan from the scan. picks = [(shape, [source entries])]; first entry = template source."""
-    mobs, stock = scan(zone_id, map_id)
+    mobs, stock = scan(zone_id, map_id, phase, side)
     rares = seed_rares(map_id, mobs, stock, picks)
     own_starter = {int(r[0]) for r in _q(
         "SELECT DISTINCT ct.entry FROM creature_template ct JOIN creature_loot_template l ON l.Entry = ct.lootid "
@@ -441,6 +450,7 @@ def plan_init(zone_id, map_id, zone_name, slot, picks):
                        green=own_gear(m['entry'], 2), blue=own_gear(m['entry'], 3))
                   for m in stock]
     return dict(zone=zone_id, map=map_id, zone_name=zone_name, slot=slot, items_first=85600 + slot * ITEM_STRIDE,
+                **({} if side == 'AH' else dict(sides=side)), **({} if phase == 1 else dict(phase_mask=phase)),
                 world_map_area=0, hubs={}, reward=dict(xp_difficulty=5, money=2200, rep_value=5),
                 demote=[m['entry'] for m in stock if m['rank'] == 2], rares=rares,
                 stock=[m['entry'] for m in stock], stock_trophies=stock_rows)
@@ -848,7 +858,8 @@ def build(plan):
             for x in rows:
                 x[col] = e
             a(_insert_values(tbl, rows))
-        sai = _rows('smart_scripts', f'source_type = 0 AND entryorguid = {src}')
+        # plan "drop_sai": the source's script is not wanted on the rare (ambient brawls between spawns, ACI-609)
+        sai = [] if r.get('drop_sai') else _rows('smart_scripts', f'source_type = 0 AND entryorguid = {src}')
         for x in sai:
             x['entryorguid'] = e
         sai += _ability_rows(e, r, sai)
@@ -879,7 +890,7 @@ def build(plan):
         def spawn(guid, x, y, z, o, move):
             aid = reader.get_area(plan['map'], x, y)
             return dict(guid=guid, id=e, map=plan['map'], zoneId=top_zone(area, aid), areaId=aid, spawnMask=1,
-                        phaseMask=1, equipment_id=1 if _rows('creature_equip_template', f'CreatureID = {src}') else 0,
+                        phaseMask=phase_mask(plan), equipment_id=1 if _rows('creature_equip_template', f'CreatureID = {src}') else 0,
                         position_x=x, position_y=y, position_z=z, orientation=o, spawntimesecs=ZONE_RESPAWN,
                         wander_distance=5 if move == 1 else 0, currentwaypoint=0, curhealth=1, curmana=0,
                         MovementType=move, npcflag=0, unit_flags=0, dynamicflags=0, ScriptName='', VerifiedBuild=0,

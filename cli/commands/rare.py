@@ -39,6 +39,9 @@ def rare():
       - IDs per zone slot: entries 9440000+100*slot, guids 14400000+100*slot, pools 244000+20*slot,
         quests 244000+40*slot (generated +2i, stock +20+2j), items items_first..+79 (generated +4i,
         stock +40+4j; new zones items_first = 85600+80*slot; Item Reservations CSV row 85600-87599).
+      - Phased zone (Gilneas, ACI-609): plan "phase_mask" = every phase players may hunt in (default 1). Test bots
+        reach that phase through plan "test_done" (rewarded quests) and "test_race"; turn-in NPCs must stand in
+        every phase of the mask. "drop_sai": true on a rare = do not copy the source's script.
       - test / test-all take stock keys too (trophy, quest, turn-in; no green/blue).
     """
 
@@ -46,9 +49,11 @@ def rare():
 @rare.command('scan')
 @click.option('--zone', type=int, required=True, help='AreaTable zone id (Thousand Needles = 400)')
 @click.option('--map', 'map_id', type=int, required=True)
-def rare_scan(zone, map_id):
+@click.option('--phase', type=int, default=1, show_default=True, help='phase mask to scan (Gilneas from the flood on = 3100)')
+@click.option('--sides', type=click.Choice(['A', 'H', 'AH']), default='AH', show_default=True, help='one-faction zone: the other faction\'s NPCs are mobs')
+def rare_scan(zone, map_id, phase, sides):
     """List the zone's mob types (rare candidates) and its stock rares."""
-    mobs, stock = rl.scan(zone, map_id)
+    mobs, stock = rl.scan(zone, map_id, phase, sides)
     click.echo(f"{'entry':>7}  {'name':28} {'lvl':6} {'n':>3}  {'shape':8} {'clusters':18} {'rad':>5}  area")
     for m in mobs:
         if m['rank'] != 0 or m['n'] < 3:
@@ -71,7 +76,9 @@ def rare_scan(zone, map_id):
 @click.option('--pick', multiple=True, help='shape:entry[,entry...]  first entry = template source; the rest add spawn spots')
 @click.option('--add', is_flag=True, help='append TODO rares for --pick to an existing plan (a stock-only plan gets its generated rares)')
 @click.option('--restyle', is_flag=True, help='fill null `display` fields with a zone-unique skin (and size 1.15)')
-def rare_plan(zone_name, init, zone, map_id, slot, pick, add, restyle):
+@click.option('--phase', type=int, default=1, show_default=True, help='with --init: phase mask the rares spawn in (a PhaseMgr zone; plan "phase_mask")')
+@click.option('--sides', type=click.Choice(['A', 'H', 'AH']), default='AH', show_default=True, help='with --init: plan "sides"')
+def rare_plan(zone_name, init, zone, map_id, slot, pick, add, restyle, phase, sides):
     """Show a zone plan, seed one with --init, add generated rares with --add, or fill looks with --restyle.
 
     \b
@@ -107,7 +114,7 @@ def rare_plan(zone_name, init, zone, map_id, slot, pick, add, restyle):
         if p.exists():
             raise click.ClickException(f'{p} exists - edit it')
         picks = [(x.split(':')[0], [int(v) for v in x.split(':')[1].split(',')]) for x in pick]
-        plan = rl.plan_init(zone, map_id, zone_name, slot, picks)
+        plan = rl.plan_init(zone, map_id, zone_name, slot, picks, phase, sides)
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(json.dumps(plan, indent=2) + '\n')
         click.echo(f'wrote {p} - fill the TODO fields, hubs and world_map_area')

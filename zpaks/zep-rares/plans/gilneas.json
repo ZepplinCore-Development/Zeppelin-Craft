@@ -1,0 +1,1189 @@
+{
+  "zone": 4714,
+  "map": 0,
+  "zone_name": "Gilneas",
+  "slot": 7,
+  "items_first": 86160,
+  "sides": "A",
+  "phase_mask": 3100,
+  "world_map_area": 539,
+  "hubs": {
+    "A": {
+      "willa": {
+        "npc": 38792,
+        "name": "Willa Arnes",
+        "place": "Stormglen",
+        "x": -2456.3,
+        "y": 1550.2
+      },
+      "lyros": {
+        "npc": 37870,
+        "name": "Lyros Swiftwind",
+        "place": "Tal'doren",
+        "x": -2057.7,
+        "y": 1270.4
+      },
+      "magda": {
+        "npc": 38143,
+        "name": "Magda Whitewall",
+        "place": "the Livery Outpost",
+        "x": -1366.4,
+        "y": 1217.0
+      }
+    },
+    "H": {}
+  },
+  "reward": {
+    "xp_difficulty": 5,
+    "money": 1100,
+    "rep_value": 5
+  },
+  "demote": [],
+  "rares": [
+    {
+      "key": "halvard",
+      "source": 36488,
+      "name": "Captain Halvard Drowne",
+      "subname": "",
+      "level": 8,
+      "size": 1.15,
+      "display": 3494,
+      "respawn": 14400,
+      "shape": "camp",
+      "trophy": {
+        "name": "Drowne's Logbook",
+        "display": 6645,
+        "description": "The pages are swollen with seawater."
+      },
+      "quests": {
+        "A": {
+          "ender_key": "willa",
+          "title": "The Captain Without a Ship",
+          "details": "This logbook belonged to Captain Halvard Drowne, whose ship broke apart when the sea took the coast. He gathered what was left of his crew on the rocks by the Hayward fishery and waited for another Forsaken fleet.$B$BThe last pages list every boat and cellar the Haywards own. Willa Arnes in Stormglen knows the fishing families of the coast. She should see it.",
+          "objectives": "Bring Drowne's Logbook to Willa Arnes at Stormglen.",
+          "request": "You smell of salt water, $N. Have you come from the coast?",
+          "offer": "Drowne? The Haywards told me about him. He sat out there on the rocks shouting orders to a crew that had drowned twice.$B$BI'll see that they hear he is gone. They will sleep better for it, and so will I."
+        }
+      },
+      "green": {
+        "base": 5968,
+        "name": "Castaway's Boots",
+        "ilvl": 10,
+        "req": 5,
+        "class": "rogue",
+        "role": "melee"
+      },
+      "blue": {
+        "base": 1009,
+        "name": "Drowne's Belaying Pin",
+        "ilvl": 10,
+        "req": 5,
+        "class": "warrior",
+        "role": "melee",
+        "stats": {
+          "strength": 1
+        }
+      },
+      "points": [
+        [
+          -2350.44,
+          2277.98,
+          0.41,
+          0.593
+        ],
+        [
+          -2325.95,
+          2333.44,
+          8.0,
+          4.542
+        ],
+        [
+          -2305.95,
+          2266.75,
+          0.31,
+          1.061
+        ],
+        [
+          -2341.83,
+          2307.64,
+          0.52,
+          5.637
+        ]
+      ],
+      "area": "Hayward Fishery",
+      "drop_sai": true,
+      "abilities": [
+        {
+          "spell": 13584,
+          "note": "Strike",
+          "first": [
+            3000,
+            5000
+          ],
+          "repeat": [
+            8000,
+            10000
+          ]
+        }
+      ]
+    },
+    {
+      "key": "gloomweb",
+      "source": 36813,
+      "name": "Gloomweb",
+      "subname": "",
+      "level": 9,
+      "size": 1.15,
+      "display": 4456,
+      "respawn": 14400,
+      "shape": "camp",
+      "trophy": {
+        "name": "Gloomweb's Crystal Spinneret",
+        "display": 9200,
+        "description": "The silk inside glitters like glass."
+      },
+      "quests": {
+        "A": {
+          "ender_key": "willa",
+          "title": "Silk Like Glass",
+          "details": "This spinneret was cut from Gloomweb, a pale spider that nested around Stormglen. The vilebrood gave it room, and the villagers who went out for firewood learned to do the same.$B$BWilla Arnes keeps the inn at Stormglen. She has been sweeping spiders out of the rafters since the refugees came. She will be glad of this news.",
+          "objectives": "Bring Gloomweb's Crystal Spinneret to Willa Arnes at Stormglen.",
+          "request": "If that is another spider in your pack, $N, please leave it outside.",
+          "offer": "So that is what spun those webs across the north road! They shone so prettily in the morning that the children wanted to touch them.$B$BThank the Light they never did. And thank you, $N."
+        }
+      },
+      "green": {
+        "base": 28146,
+        "name": "Gloomsilk Wraps",
+        "ilvl": 11,
+        "req": 6,
+        "class": "mage",
+        "role": "caster"
+      },
+      "blue": {
+        "base": 816,
+        "name": "Gloomweb's Fang",
+        "ilvl": 11,
+        "req": 6,
+        "class": "rogue",
+        "role": "melee"
+      },
+      "points": [
+        [
+          -2422.55,
+          1379.71,
+          15.53,
+          2.535
+        ],
+        [
+          -2402.83,
+          1488.97,
+          13.16,
+          1.225
+        ],
+        [
+          -2314.76,
+          1390.27,
+          -2.34,
+          1.554
+        ],
+        [
+          -2481.18,
+          1313.72,
+          16.7,
+          4.582
+        ]
+      ],
+      "area": "Stormglen Village",
+      "abilities": [
+        {
+          "spell": 12023,
+          "note": "Web",
+          "first": [
+            6000,
+            9000
+          ],
+          "repeat": [
+            20000,
+            25000
+          ]
+        }
+      ]
+    },
+    {
+      "key": "grubnok",
+      "source": 36293,
+      "name": "Grubnok the Hungry",
+      "subname": "",
+      "level": 9,
+      "size": 1.15,
+      "display": 19906,
+      "respawn": 14400,
+      "shape": "camp",
+      "trophy": {
+        "name": "Grubnok's Dinner Bell",
+        "display": 7629,
+        "description": "It still smells of supper."
+      },
+      "quests": {
+        "A": {
+          "ender_key": "willa",
+          "title": "The Dinner Bell",
+          "details": "Grubnok the Hungry wore this horn on his belt. When he blew it, the ogres of Koroth's Den came to eat, and nobody asked where the meat was from.$B$BWilla Arnes in Stormglen has counted more missing cattle than she has guests. She will want to know who had been taking them.",
+          "objectives": "Bring Grubnok's Dinner Bell to Willa Arnes at Stormglen.",
+          "request": "We are short of meat again, $N. The herds keep getting smaller, and I don't think it is wolves.",
+          "offer": "I have heard that horn from my own kitchen! I told everyone it was the wind.$B$BWell, the ogres can cook for themselves from now on. Our cows will thank you, $N."
+        }
+      },
+      "green": {
+        "base": 28143,
+        "name": "Grubnok's Apron Strings",
+        "ilvl": 11,
+        "req": 6,
+        "class": "warrior",
+        "role": "melee"
+      },
+      "blue": {
+        "base": 4564,
+        "name": "Grubnok's Meat Tenderizer",
+        "ilvl": 11,
+        "req": 6,
+        "class": "warrior",
+        "role": "melee"
+      },
+      "points": [
+        [
+          -2340.13,
+          1912.42,
+          73.0,
+          5.793
+        ],
+        [
+          -2407.78,
+          1803.77,
+          8.4,
+          6.145
+        ],
+        [
+          -2406.05,
+          2003.28,
+          70.06,
+          3.091
+        ],
+        [
+          -2281.26,
+          1840.96,
+          19.59,
+          5.942
+        ]
+      ],
+      "area": "Koroth's Den",
+      "abilities": [
+        {
+          "spell": 6253,
+          "note": "Backhand",
+          "first": [
+            6000,
+            8000
+          ],
+          "repeat": [
+            15000,
+            18000
+          ]
+        }
+      ]
+    },
+    {
+      "key": "mirejaw",
+      "source": 36882,
+      "name": "Old Mirejaw",
+      "subname": "",
+      "level": 10,
+      "size": 2.2,
+      "display": 1609,
+      "respawn": 14400,
+      "shape": "camp",
+      "trophy": {
+        "name": "Mirejaw's Broken Tooth",
+        "display": 6630,
+        "description": "A scrap of coach harness is caught in the root."
+      },
+      "quests": {
+        "A": {
+          "ender_key": "willa",
+          "title": "The Marsh's Teeth",
+          "details": "This tooth came from Old Mirejaw, a white crocolisk as long as a stagecoach. It lay in the marsh where the coaches from Duskhaven crashed, and it had been feeding well.$B$BSome of the survivors are staying with Willa Arnes in Stormglen. Bring her the tooth, so they know the beast is dead.",
+          "objectives": "Bring Mirejaw's Broken Tooth to Willa Arnes at Stormglen.",
+          "request": "Some of my guests still will not go near the marsh, $N. They say something white moved under the water.",
+          "offer": "One of the coachmen swore he saw a white crocolisk drag off a horse, harness and all. We thought he had hit his head.$B$BI owe that man an apology, and I owe you a hot meal."
+        }
+      },
+      "green": {
+        "base": 23404,
+        "name": "Mirehide Waders",
+        "ilvl": 12,
+        "req": 7,
+        "class": "rogue",
+        "role": "melee"
+      },
+      "blue": {
+        "base": 27399,
+        "name": "Mirejaw Scale Buckler",
+        "ilvl": 12,
+        "req": 7,
+        "class": "warrior",
+        "role": "tank",
+        "stats": {
+          "stamina": 1
+        }
+      },
+      "points": [
+        [
+          -2006.75,
+          1777.52,
+          4.2,
+          3.179
+        ],
+        [
+          -2092.34,
+          1810.39,
+          4.84,
+          1.609
+        ],
+        [
+          -1919.77,
+          1750.54,
+          11.76,
+          6.218
+        ],
+        [
+          -1989.84,
+          1860.73,
+          4.94,
+          5.592
+        ]
+      ],
+      "area": "Marsh north of Stormglen",
+      "drop_sai": true,
+      "abilities": [
+        {
+          "spell": 12166,
+          "note": "Muscle Tear",
+          "first": [
+            3000,
+            5000
+          ],
+          "repeat": [
+            12000,
+            15000
+          ]
+        }
+      ]
+    },
+    {
+      "key": "elsbeth",
+      "source": 37757,
+      "name": "Elsbeth the Forsworn",
+      "subname": "",
+      "level": 10,
+      "size": 1.15,
+      "display": 10690,
+      "respawn": 14400,
+      "shape": "camp",
+      "trophy": {
+        "name": "Elsbeth's Locket",
+        "display": 34510,
+        "description": "The portrait inside has been scratched out."
+      },
+      "quests": {
+        "A": {
+          "ender_key": "lyros",
+          "title": "Forsworn",
+          "details": "This locket hung around the neck of Elsbeth the Forsworn, a banshee of the Blackwald. The other banshees serve the Forsaken because they must. Elsbeth led the hunt for the refugees because she wanted to.$B$BLyros Swiftwind watches over the grove of Tal'doren. He has listened to her wail for many nights.",
+          "objectives": "Bring Elsbeth's Locket to Lyros Swiftwind at Tal'doren.",
+          "request": "The wood is loud with the dead, $N. One voice among them is worse than the others.",
+          "offer": "The voice is silent. I had wondered whether it was the wind that changed, or you.$B$BI will bury this locket beneath the roots of Tal'doren. Whoever she was before, let that woman rest."
+        }
+      },
+      "green": {
+        "base": 28141,
+        "name": "Forsworn Sash",
+        "ilvl": 12,
+        "req": 7,
+        "class": "priest",
+        "role": "healer"
+      },
+      "blue": {
+        "base": 25438,
+        "name": "Elsbeth's Mourning Pendant",
+        "ilvl": 12,
+        "req": 7,
+        "class": "mage",
+        "role": "caster"
+      },
+      "points": [
+        [
+          -2179.11,
+          1537.47,
+          -49.93,
+          6.075
+        ],
+        [
+          -2016.54,
+          1402.44,
+          -61.23,
+          2.919
+        ],
+        [
+          -2312.61,
+          1688.39,
+          -12.19,
+          3.414
+        ],
+        [
+          -2160.12,
+          1407.22,
+          -57.2,
+          4.394
+        ]
+      ],
+      "area": "The Blackwald",
+      "drop_sai": true,
+      "abilities": [
+        {
+          "spell": 9613,
+          "note": "Shadow Bolt",
+          "first": [
+            1000,
+            2000
+          ],
+          "repeat": [
+            6000,
+            8000
+          ]
+        },
+        {
+          "spell": 5884,
+          "note": "Banshee Curse",
+          "first": [
+            4000,
+            6000
+          ],
+          "repeat": [
+            25000,
+            30000
+          ]
+        }
+      ]
+    },
+    {
+      "key": "ashmane",
+      "source": 900967,
+      "name": "Ashmane",
+      "subname": "",
+      "level": 11,
+      "size": 1.15,
+      "display": 802,
+      "respawn": 14400,
+      "shape": "roaming",
+      "trophy": {
+        "name": "Ashmane's Fang",
+        "display": 959,
+        "description": "Longer than a skinning knife."
+      },
+      "quests": {
+        "A": {
+          "ender_key": "lyros",
+          "title": "First of the Pack",
+          "details": "This fang belonged to Ashmane, the white wolf that led the Blackwald pack. The hunters of Gilneas set traps for it every winter and never caught more than a tuft of fur.$B$BLyros Swiftwind of Tal'doren knows the packs of this forest. He should hear that the leader has fallen.",
+          "objectives": "Bring Ashmane's Fang to Lyros Swiftwind at Tal'doren.",
+          "request": "The packs are restless tonight, $N. Have you walked among them?",
+          "offer": "Ashmane. That wolf was old when I first came to this grove, and it never feared anything on two legs.$B$BThe pack will choose another leader. Until it does, the road to the grove will be safer. You hunt well, $N."
+        }
+      },
+      "green": {
+        "base": 4239,
+        "name": "Blackwald Stalker Gloves",
+        "ilvl": 13,
+        "req": 8,
+        "class": "rogue",
+        "role": "melee"
+      },
+      "blue": {
+        "base": 28150,
+        "name": "Ashmane's Pelt",
+        "ilvl": 13,
+        "req": 8,
+        "class": "hunter",
+        "role": "melee"
+      },
+      "path": [
+        [
+          -2240.0,
+          1560.0,
+          -37.0
+        ],
+        [
+          -2290.0,
+          1610.0,
+          -25.5
+        ],
+        [
+          -2270.0,
+          1680.0,
+          -26.6
+        ],
+        [
+          -2230.0,
+          1700.0,
+          -39.9
+        ],
+        [
+          -2200.0,
+          1600.0,
+          -41.4
+        ],
+        [
+          -2090.0,
+          1560.0,
+          -51.4
+        ],
+        [
+          -2030.0,
+          1570.0,
+          -48.3
+        ],
+        [
+          -2035.0,
+          1500.0,
+          -53.0
+        ],
+        [
+          -2100.0,
+          1400.0,
+          -70.9
+        ],
+        [
+          -2150.0,
+          1470.0,
+          -57.5
+        ],
+        [
+          -2100.0,
+          1400.0,
+          -70.9
+        ],
+        [
+          -2035.0,
+          1500.0,
+          -53.0
+        ],
+        [
+          -2030.0,
+          1570.0,
+          -48.3
+        ],
+        [
+          -2090.0,
+          1560.0,
+          -51.4
+        ],
+        [
+          -2200.0,
+          1600.0,
+          -41.4
+        ],
+        [
+          -2230.0,
+          1700.0,
+          -39.9
+        ],
+        [
+          -2270.0,
+          1680.0,
+          -26.6
+        ],
+        [
+          -2290.0,
+          1610.0,
+          -25.5
+        ]
+      ],
+      "long_legs": [],
+      "area": "The Blackwald",
+      "abilities": [
+        {
+          "spell": 3604,
+          "note": "Tendon Rip",
+          "first": [
+            3000,
+            5000
+          ],
+          "repeat": [
+            20000,
+            25000
+          ]
+        },
+        {
+          "spell": 12166,
+          "note": "Muscle Tear",
+          "first": [
+            8000,
+            10000
+          ],
+          "repeat": [
+            14000,
+            17000
+          ]
+        }
+      ]
+    },
+    {
+      "key": "palecrown",
+      "source": 37786,
+      "name": "Palecrown",
+      "subname": "",
+      "level": 11,
+      "size": 1.15,
+      "display": 16872,
+      "respawn": 14400,
+      "shape": "roaming",
+      "trophy": {
+        "name": "Palecrown's Antler",
+        "display": 7999,
+        "description": "White as bone and heavier than it looks."
+      },
+      "quests": {
+        "A": {
+          "ender_key": "magda",
+          "title": "The White Stag",
+          "details": "This antler came from Palecrown, the white stag of the Emberstone hills. Three generations of Gilnean nobles rode out to hunt it. All of them came home with nothing but a story.$B$BMagda Whitewall at the Livery Outpost grew up on those stories. Show her how this one ends.",
+          "objectives": "Bring Palecrown's Antler to Magda Whitewall at the Livery Outpost.",
+          "request": "You have the look of a hunter with something to tell, $N.",
+          "offer": "The white stag? My grandfather lost a boot, a horse and most of his pride chasing that animal.$B$BIt will feed the militia for a week, and I will hang the antler over the stable door. He would have liked that."
+        }
+      },
+      "green": {
+        "base": 24108,
+        "name": "Palecrown Hide Leggings",
+        "ilvl": 13,
+        "req": 8,
+        "class": "hunter",
+        "role": "melee"
+      },
+      "blue": {
+        "base": 28152,
+        "name": "Bow of the White Stag",
+        "ilvl": 13,
+        "req": 8,
+        "class": "hunter",
+        "role": "melee"
+      },
+      "path": [
+        [
+          -1577.77,
+          1187.97,
+          14.9
+        ],
+        [
+          -1539.73,
+          1190.61,
+          27.39
+        ],
+        [
+          -1550.62,
+          1146.56,
+          25.75
+        ],
+        [
+          -1521.05,
+          1129.87,
+          30.73
+        ],
+        [
+          -1475.01,
+          1129.25,
+          28.42
+        ],
+        [
+          -1489.34,
+          1040.64,
+          21.62
+        ],
+        [
+          -1518.62,
+          1011.15,
+          14.18
+        ],
+        [
+          -1559.38,
+          1059.13,
+          24.5
+        ],
+        [
+          -1556.93,
+          1062.44,
+          24.99
+        ],
+        [
+          -1603.3,
+          1080.11,
+          31.72
+        ],
+        [
+          -1679.17,
+          1036.92,
+          45.38
+        ],
+        [
+          -1585.74,
+          1014.87,
+          19.86
+        ],
+        [
+          -1555.2,
+          989.15,
+          20.28
+        ],
+        [
+          -1548.78,
+          950.63,
+          18.88
+        ],
+        [
+          -1447.7,
+          978.75,
+          12.32
+        ],
+        [
+          -1344.98,
+          984.91,
+          18.13
+        ],
+        [
+          -1286.14,
+          988.65,
+          22.52
+        ],
+        [
+          -1328.47,
+          1045.31,
+          27.25
+        ],
+        [
+          -1363.07,
+          1053.53,
+          27.88
+        ],
+        [
+          -1429.48,
+          1043.8,
+          26.33
+        ],
+        [
+          -1429.56,
+          1144.52,
+          29.73
+        ],
+        [
+          -1430.6,
+          1147.27,
+          29.51
+        ],
+        [
+          -1443.42,
+          1177.35,
+          29.95
+        ],
+        [
+          -1444.21,
+          1178.2,
+          29.95
+        ],
+        [
+          -1443.42,
+          1177.35,
+          29.95
+        ],
+        [
+          -1430.6,
+          1147.27,
+          29.51
+        ],
+        [
+          -1429.56,
+          1144.52,
+          29.73
+        ],
+        [
+          -1429.48,
+          1043.8,
+          26.33
+        ],
+        [
+          -1363.07,
+          1053.53,
+          27.88
+        ],
+        [
+          -1328.47,
+          1045.31,
+          27.25
+        ],
+        [
+          -1286.14,
+          988.65,
+          22.52
+        ],
+        [
+          -1344.98,
+          984.91,
+          18.13
+        ],
+        [
+          -1447.7,
+          978.75,
+          12.32
+        ],
+        [
+          -1548.78,
+          950.63,
+          18.88
+        ],
+        [
+          -1555.2,
+          989.15,
+          20.28
+        ],
+        [
+          -1585.74,
+          1014.87,
+          19.86
+        ],
+        [
+          -1679.17,
+          1036.92,
+          45.38
+        ],
+        [
+          -1603.3,
+          1080.11,
+          31.72
+        ],
+        [
+          -1556.93,
+          1062.44,
+          24.99
+        ],
+        [
+          -1559.38,
+          1059.13,
+          24.5
+        ],
+        [
+          -1518.62,
+          1011.15,
+          14.18
+        ],
+        [
+          -1489.34,
+          1040.64,
+          21.62
+        ],
+        [
+          -1475.01,
+          1129.25,
+          28.42
+        ],
+        [
+          -1521.05,
+          1129.87,
+          30.73
+        ],
+        [
+          -1550.62,
+          1146.56,
+          25.75
+        ],
+        [
+          -1539.73,
+          1190.61,
+          27.39
+        ]
+      ],
+      "long_legs": [],
+      "area": "Hills south of Emberstone",
+      "abilities": [
+        {
+          "spell": 6730,
+          "note": "Head Butt",
+          "first": [
+            4000,
+            6000
+          ],
+          "repeat": [
+            15000,
+            18000
+          ]
+        }
+      ]
+    },
+    {
+      "key": "vane",
+      "source": 37701,
+      "name": "Taskmaster Vane",
+      "subname": "",
+      "level": 11,
+      "size": 1.15,
+      "display": 4157,
+      "respawn": 14400,
+      "shape": "camp",
+      "trophy": {
+        "name": "Vane's Tally Book",
+        "display": 7596,
+        "description": "One mark for every villager. Many are crossed out."
+      },
+      "quests": {
+        "A": {
+          "ender_key": "magda",
+          "title": "Every Mark a Name",
+          "details": "Taskmaster Vane kept this book. There is a mark in it for every villager the Forsaken drove into the Emberstone mine, and a line through every mark that stopped working.$B$BMagda Whitewall at the Livery Outpost has been asking after missing neighbors since Emberstone fell. She will know how to put names to these marks.",
+          "objectives": "Bring Vane's Tally Book to Magda Whitewall at the Livery Outpost.",
+          "request": "Any word from Emberstone, $N? People ask me every hour and I have nothing to tell them.",
+          "offer": "Every one of these marks is somebody I used to wave to in the lane.$B$BI will sit down tonight and write the names back in. And Vane? I hope you left him in the mud, $N."
+        }
+      },
+      "green": {
+        "base": 28148,
+        "name": "Taskmaster's Wristguards",
+        "ilvl": 13,
+        "req": 8,
+        "class": "warrior",
+        "role": "tank"
+      },
+      "blue": {
+        "base": 1927,
+        "name": "Vane's Cruelty",
+        "ilvl": 13,
+        "req": 8,
+        "class": "warrior",
+        "role": "melee"
+      },
+      "points": [
+        [
+          -1138.41,
+          938.38,
+          28.71,
+          4.468
+        ],
+        [
+          -1147.5,
+          1020.5,
+          43.49,
+          2.604
+        ],
+        [
+          -1195.06,
+          1051.42,
+          36.41,
+          1.588
+        ],
+        [
+          -1206.93,
+          998.34,
+          45.3,
+          5.341
+        ]
+      ],
+      "area": "Emberstone Village"
+    },
+    {
+      "key": "aldous",
+      "source": 37885,
+      "name": "Sir Aldous the Unburied",
+      "subname": "",
+      "level": 13,
+      "size": 1.15,
+      "display": 3223,
+      "respawn": 14400,
+      "shape": "camp",
+      "trophy": {
+        "name": "Aldous' Burial Seal",
+        "display": 6012,
+        "description": "The wax has been broken from the inside."
+      },
+      "quests": {
+        "A": {
+          "ender_key": "magda",
+          "title": "The Broken Seal",
+          "details": "This seal was meant to stay on the tomb of Sir Aldous, a knight buried at Aderic's Repose before the Greymane Wall was built. When the earth shook, the tomb opened and the knight walked out with his sword drawn.$B$BMagda Whitewall at the Livery Outpost is the closest thing to an authority left on this side of the city. She should see that the seal is put back.",
+          "objectives": "Bring Aldous' Burial Seal to Magda Whitewall at the Livery Outpost.",
+          "request": "The scouts will not go past Aderic's Repose after dark, $N. Do you know why?",
+          "offer": "Sir Aldous! There is a verse about him that every child here learns. Nobody told us he might come back and hear it.$B$BI will send someone to close the tomb. You gave an old soldier his rest, $N. That was well done."
+        }
+      },
+      "green": {
+        "base": 24440,
+        "name": "Unburied Legguards",
+        "ilvl": 15,
+        "req": 10,
+        "class": "paladin",
+        "role": "melee"
+      },
+      "blue": {
+        "base": 27389,
+        "name": "Oath of Sir Aldous",
+        "ilvl": 15,
+        "req": 10,
+        "class": "paladin",
+        "role": "melee"
+      },
+      "points": [
+        [
+          -1686.45,
+          1965.55,
+          24.48,
+          3.635
+        ],
+        [
+          -1646.1,
+          1873.58,
+          18.64,
+          3.227
+        ],
+        [
+          -1695.06,
+          1991.64,
+          33.47,
+          1.325
+        ],
+        [
+          -1573.84,
+          1854.51,
+          4.48,
+          4.627
+        ]
+      ],
+      "area": "Aderic's Repose",
+      "abilities": [
+        {
+          "spell": 13584,
+          "note": "Strike",
+          "first": [
+            3000,
+            5000
+          ],
+          "repeat": [
+            8000,
+            10000
+          ]
+        },
+        {
+          "spell": 3148,
+          "note": "Head Crack",
+          "first": [
+            7000,
+            9000
+          ],
+          "repeat": [
+            20000,
+            25000
+          ]
+        }
+      ]
+    },
+    {
+      "key": "brinegurgle",
+      "source": 515,
+      "name": "Brinegurgle",
+      "subname": "",
+      "level": 13,
+      "size": 1.15,
+      "display": 983,
+      "respawn": 14400,
+      "shape": "camp",
+      "trophy": {
+        "name": "Brinegurgle's Prize Compass",
+        "display": 6562,
+        "description": "The needle always points at the sea."
+      },
+      "quests": {
+        "A": {
+          "ender_key": "magda",
+          "title": "Lost and Found",
+          "details": "Brinegurgle, the largest murloc on the Emberstone shore, wore this compass on a string of fish bones. It is good Gilnean work, and there are initials on the back.$B$BThe fishermen who lived in those shacks fled to the Livery Outpost. Magda Whitewall may know whose it was.",
+          "objectives": "Bring Brinegurgle's Prize Compass to Magda Whitewall at the Livery Outpost.",
+          "request": "Have the murlocs taken anything else from the shacks, $N?",
+          "offer": "I know these initials. He told his wife he had lost it in a card game, and here it was around a murloc's neck the whole time.$B$BShe will laugh until she cries. We could all use that. Thank you, $N."
+        }
+      },
+      "green": {
+        "base": 28145,
+        "name": "Brineslick Grips",
+        "ilvl": 15,
+        "req": 10,
+        "class": "shaman",
+        "role": "caster"
+      },
+      "blue": {
+        "base": 21931,
+        "name": "Brinegurgle's Bent Hook Ring",
+        "ilvl": 15,
+        "req": 10,
+        "class": "rogue",
+        "role": "melee"
+      },
+      "points": [
+        [
+          -1381.0,
+          904.0,
+          1.6,
+          5.4
+        ],
+        [
+          -1512.0,
+          897.0,
+          2.9,
+          0.2
+        ],
+        [
+          -1282.0,
+          906.0,
+          1.7,
+          2.1
+        ],
+        [
+          -1442.0,
+          905.0,
+          1.6,
+          5.8
+        ]
+      ],
+      "area": "Emberstone shore",
+      "abilities": [
+        {
+          "spell": 5424,
+          "note": "Claw Grasp",
+          "first": [
+            5000,
+            7000
+          ],
+          "repeat": [
+            15000,
+            18000
+          ]
+        }
+      ]
+    }
+  ],
+  "stock": [],
+  "stock_trophies": [],
+  "test_race": {
+    "A": "worgen"
+  },
+  "test_done": [
+    14222,
+    14466
+  ],
+  "atlas_min_chance": 5
+}

@@ -1,0 +1,173 @@
+From 5c3db5f0cc824571d7ff2b3a8edb6943db2b8eba Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Fri, 25 Dec 2026 01:18:11 +0800
+Subject: [PATCH] CUSTOM: Rare zone event - only players whose phase sees the
+ rare hear of it (ACI-609)
+
+Gilneas rares stand in the phases from the Duskhaven flood on. A level 5 worgen in the
+earlier Duskhaven phases got the "sighted" emote, the zone line and the map skull for a
+rare that does not exist for them. Spawn emote, death push, zone line and .zeprare now
+check the spawn's phaseMask; the zone line is retried on the UI's 30 s poll, so it comes
+once the player's phase changes inside the zone.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
+---
+ src/server/game/Pools/ZepRares.cpp           | 31 ++++++++++++++++----
+ src/server/game/Pools/ZepRares.h             |  6 ++--
+ src/server/scripts/Custom/zeppelin_rares.cpp | 18 ++++++++++--
+ 3 files changed, 44 insertions(+), 11 deletions(-)
+
+diff --git a/src/server/game/Pools/ZepRares.cpp b/src/server/game/Pools/ZepRares.cpp
+index 32e8b9d9d..b32c12705 100644
+--- a/src/server/game/Pools/ZepRares.cpp
++++ b/src/server/game/Pools/ZepRares.cpp
+@@ -102,11 +102,19 @@ namespace
+         return Acore::StringFormat("{} {} {} {} {:.0f} {:.0f} {}", state, zoneId, data->id, spawnId, x, y, RareName(spawnId));
+     }
+ 
+-    void PushToZone(Map* map, uint32 zoneId, std::string const& body)
++    // Can the player's phase see this rare? In a phased zone (Gilneas, ACI-609) the rares stand only in the later
++    // phases: a player still in the starting phases must hear nothing of a hunt that is not there for them.
++    bool Sees(Player* player, ObjectGuid::LowType spawnId)
++    {
++        CreatureData const* data = sObjectMgr->GetCreatureData(spawnId);
++        return data && player->InSamePhase(data->phaseMask);
++    }
++
++    void PushToZone(Map* map, uint32 zoneId, ObjectGuid::LowType spawnId, std::string const& body)
+     {
+         map->DoForAllPlayers([&](Player* player)
+         {
+-            if (player->GetZoneId() == zoneId)
++            if (player->GetZoneId() == zoneId && Sees(player, spawnId))
+                 SendAddon(player, body);
+         });
+     }
+@@ -163,7 +171,7 @@ void ZepRares::OnPoolSpawn(Map* map, ObjectGuid::LowType spawnId)
+     std::string body = StateBody(map, 'A', zoneId, spawnId);
+     map->DoForAllPlayers([&](Player* player)
+     {
+-        if (player->GetZoneId() != zoneId)
++        if (player->GetZoneId() != zoneId || !Sees(player, spawnId))
+             return;
+         // raid-boss emote: centre of the screen and the chat frame, "%s" = the rare's name
+         WorldPacket data;
+@@ -182,20 +190,26 @@ void ZepRares::OnDeath(Creature* creature)
+     auto it = sRareZone.find(creature->GetSpawnId());
+     if (it == sRareZone.end())
+         return;
+-    PushToZone(creature->GetMap(), it->second, StateBody(creature->GetMap(), 'D', it->second, creature->GetSpawnId()));
++    PushToZone(creature->GetMap(), it->second, creature->GetSpawnId(), StateBody(creature->GetMap(), 'D', it->second, creature->GetSpawnId()));
+ }
+ 
+-void ZepRares::OnEnterZone(Player* player, uint32 zoneId)
++bool ZepRares::OnEnterZone(Player* player, uint32 zoneId)
+ {
+     if (!player || !sZoneRares.count(zoneId))
+-        return;
++        return true;
+     char state;
+     ObjectGuid::LowType spawnId = Live(player->GetMap(), zoneId, state);
++    if (spawnId && !Sees(player, spawnId))
++    {
++        SendAddon(player, StateBody(player->GetMap(), 'N', zoneId, 0));
++        return false;
++    }
+     if (state == 'A')
+         ChatHandler(player->GetSession()).PSendSysMessage(
+             "|cffff8000Rare hunt:|r {} is active in {}. It is marked on your map with a skull.",
+             RareName(spawnId), ZoneName(zoneId, player));
+     SendAddon(player, StateBody(player->GetMap(), state, zoneId, spawnId));
++    return true;
+ }
+ 
+ void ZepRares::SendState(Player* player)
+@@ -205,5 +219,10 @@ void ZepRares::SendState(Player* player)
+     uint32 zoneId = player->GetZoneId();
+     char state = 'N';
+     ObjectGuid::LowType spawnId = sZoneRares.count(zoneId) ? Live(player->GetMap(), zoneId, state) : 0;
++    if (spawnId && !Sees(player, spawnId))
++    {
++        state = 'N';
++        spawnId = 0;
++    }
+     SendAddon(player, StateBody(player->GetMap(), state, zoneId, spawnId));
+ }
+diff --git a/src/server/game/Pools/ZepRares.h b/src/server/game/Pools/ZepRares.h
+index ec01a3014..2a9b31600 100644
+--- a/src/server/game/Pools/ZepRares.h
++++ b/src/server/game/Pools/ZepRares.h
+@@ -16,6 +16,7 @@
+  *     x/y = the rare's current world position. The UI asks for it on world entry and every 30 s while in
+  *     a rare zone (so the skull follows a wanderer) with the player command ".zeprare" over AzerothCore's
+  *     addon command channel.
++ *   All three only for players whose phase sees the rare (CreatureData phaseMask); others get state N.
+  */
+ 
+ #ifndef ZEP_RARES_H
+@@ -42,8 +43,9 @@ namespace ZepRares
+     // A creature died: a zone rare pushes the "dead" state to the zone.
+     void OnDeath(Creature* creature);
+ 
+-    // Player entered a zone: chat line for the live rare, map state push.
+-    void OnEnterZone(Player* player, uint32 zoneId);
++    // Player entered a zone: chat line for the live rare, map state push. False when the zone's rare is in a phase
++    // the player does not see: nothing was announced, ask again later (the player may change phase inside the zone).
++    bool OnEnterZone(Player* player, uint32 zoneId);
+ 
+     // Map state push for the player's current zone (".zeprare").
+     void SendState(Player* player);
+diff --git a/src/server/scripts/Custom/zeppelin_rares.cpp b/src/server/scripts/Custom/zeppelin_rares.cpp
+index 091569de2..16c989a47 100644
+--- a/src/server/scripts/Custom/zeppelin_rares.cpp
++++ b/src/server/scripts/Custom/zeppelin_rares.cpp
+@@ -28,6 +28,17 @@ namespace
+     std::unordered_map<ObjectGuid, uint32> sToldZone;
+     // logged in, zone line not shown yet (the UI's first ".zeprare" shows it)
+     std::unordered_set<ObjectGuid> sLoginPending;
++    // in a rare zone whose rare is in a phase the player does not see (Gilneas start, ACI-609): the UI's 30 s
++    // ".zeprare" retries the zone line until the player's phase sees the rares
++    std::unordered_set<ObjectGuid> sHiddenPending;
++
++    void EnterZone(Player* player, uint32 zoneId)
++    {
++        if (ZepRares::OnEnterZone(player, zoneId))
++            sHiddenPending.erase(player->GetGUID());
++        else
++            sHiddenPending.insert(player->GetGUID());
++    }
+ }
+ 
+ class player_zep_rares : public PlayerScript
+@@ -44,7 +55,7 @@ public:
+             return;
+         }
+         told = newZone;
+-        ZepRares::OnEnterZone(player, newZone);
++        EnterZone(player, newZone);
+     }
+ 
+     void OnPlayerLogin(Player* player) override
+@@ -56,6 +67,7 @@ public:
+     {
+         sToldZone.erase(player->GetGUID());
+         sLoginPending.erase(player->GetGUID());
++        sHiddenPending.erase(player->GetGUID());
+     }
+ };
+ 
+@@ -89,8 +101,8 @@ public:
+     static bool HandleZepRare(ChatHandler* handler)
+     {
+         Player* player = handler->GetPlayer();
+-        if (player && sLoginPending.erase(player->GetGUID()))
+-            ZepRares::OnEnterZone(player, player->GetZoneId());
++        if (player && (sLoginPending.erase(player->GetGUID()) || sHiddenPending.count(player->GetGUID())))
++            EnterZone(player, player->GetZoneId());
+         else
+             ZepRares::SendState(player);
+         return true;
+-- 
+2.34.1
+

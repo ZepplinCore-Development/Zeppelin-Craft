@@ -36,12 +36,14 @@ def _lua(s):
     return str(s).replace('\\', '\\\\').replace('"', '\\"')
 
 
-def _drops(entry):
-    """Quest starters and uncommon+ items on the creature's own loot table (references skipped)."""
+def _drops(entry, min_chance=0):
+    """Quest starters and uncommon+ items on the creature's own loot table (references skipped). `min_chance` = plan
+    "atlas_min_chance": ported Cata tables list every world drop as a row of its own (Sir Aldous 68 of them, 10 pages for
+    Gilneas), so such a zone hides rows below that chance."""
     lootid = _q(f"SELECT lootid FROM creature_template WHERE entry = {entry}")[0][0]
     rows = _q("SELECT it.entry, it.name, it.Quality, it.class, it.subclass, it.InventoryType, clt.Chance, it.startquest, "
               f"it.displayid FROM creature_loot_template clt JOIN item_template it ON it.entry = clt.Item "
-              f"WHERE clt.Entry = {lootid} AND clt.Reference = 0 AND (it.Quality >= 2 OR it.startquest > 0) "
+              f"WHERE clt.Entry = {lootid} AND clt.Reference = 0 AND clt.Chance >= {float(min_chance)} AND (it.Quality >= 2 OR it.startquest > 0) "
               "ORDER BY it.startquest > 0 DESC, it.Quality DESC, clt.Chance DESC")
     out, seen = [], set()
     for r in rows:
@@ -72,7 +74,7 @@ def zone_pages(plan):
     """[(page_id, [lua lines])] for one zone."""
     blocks = []
     for r in _zone_rares(plan):
-        drops = _drops(r['entry'])  # a rare with no notable drop still gets its header line
+        drops = _drops(r['entry'], plan.get('atlas_min_chance', 0))  # a rare with no notable drop still gets its header line
         icon = 'INV_Box_01'   # stock AtlasLoot's section-header icon; never an item icon (it reads as a drop)
         sub = f"Level {r['level']}"   # level only: area text spilled past the line, and a roamer has no one area
         blocks.append((r['name'], icon, sub, drops))
