@@ -881,7 +881,7 @@ Refresh = function (keepScroll)
 				SetArt(b.art, instance);
 				b.name:SetText(instance.name);
 				local d = instance.diffs[1];
-				b.levels:SetText(d and d[3] ~= "" and ((instance.zone and "Rares, level " or "Level ") .. d[3]) or "");
+				b.levels:SetText(d and d[3] ~= "" and ("Level " .. d[3]) or "");
 				b:Show();
 			end
 			y = y + math.ceil(#g / GRID_COLS) * (BUTTON_H + GRID_GAP) + 6;

@@ -50,6 +50,31 @@ CATA_ZONES = {'Hyjal', 'Uldum', "Vashj'ir", "Kelp'thar Forest", 'Shimmering Expa
 FOLD = {1519: 12, 1537: 1, 1657: 141, 3557: 3524,             # Stormwind, Ironforge, Darnassus, Exodar
         1637: 14, 1638: 215, 1497: 85, 3487: 3430,            # Orgrimmar, Thunder Bluff, Undercity, Silvermoon
         3703: 3519, 4395: 2817, 2557: 357}                    # Shattrath, Dalaran, Dire Maul -> Feralas
+# the levels a zone is played at (3.3.5), shown on its button. Not worked out from the data: the rares alone gave Elwynn
+# "10-50" (Stormwind's sewers), and every creature's levels are skewed by raid gates, critters and event camps. Each row
+# was checked against the zone's ordinary hostile creatures (ACI-561). A zone missing here shows no level (--report).
+ZONE_LEVELS = {
+    # Eastern Kingdoms
+    1: (1, 10), 12: (1, 10), 85: (1, 10), 3430: (1, 10),         # Dun Morogh, Elwynn, Tirisfal, Eversong
+    38: (10, 20), 130: (10, 20), 40: (10, 20), 3433: (10, 20),   # Loch Modan, Silverpine, Westfall, Ghostlands
+    44: (15, 25), 10: (18, 30), 11: (20, 30), 267: (20, 30),     # Redridge, Duskwood, Wetlands, Hillsbrad
+    36: (30, 40), 45: (30, 40), 33: (30, 45), 3: (35, 45),       # Alterac, Arathi, Stranglethorn, Badlands
+    8: (35, 45), 47: (40, 50), 51: (43, 50), 4: (45, 55),        # Swamp of Sorrows, Hinterlands, Searing, Blasted
+    46: (50, 58), 28: (51, 58), 139: (53, 60),                   # Burning Steppes, W Plaguelands, E Plaguelands
+    # Kalimdor (and the Draenei isles)
+    14: (1, 10), 215: (1, 10), 141: (1, 10), 3524: (1, 10),      # Durotar, Mulgore, Teldrassil, Azuremyst
+    148: (10, 20), 3525: (10, 20), 17: (10, 25), 406: (15, 27),  # Darkshore, Bloodmyst, Barrens, Stonetalon
+    331: (18, 30), 400: (25, 35), 405: (30, 40), 15: (35, 45),   # Ashenvale, Thousand Needles, Desolace, Dustwallow
+    357: (40, 50), 440: (40, 50), 16: (45, 55), 361: (48, 55),   # Feralas, Tanaris, Azshara, Felwood
+    490: (48, 55), 618: (53, 60), 1377: (55, 60),                # Un'Goro, Winterspring, Silithus
+    # Outland
+    3483: (58, 63), 3521: (60, 64), 3519: (62, 65), 3518: (64, 67),   # Hellfire, Zangarmarsh, Terokkar, Nagrand
+    3522: (65, 68), 3523: (67, 70), 3520: (67, 70),              # Blade's Edge, Netherstorm, Shadowmoon
+    # Northrend
+    3537: (68, 72), 495: (68, 72), 65: (71, 74), 394: (73, 75),  # Borean, Howling Fjord, Dragonblight, Grizzly
+    66: (74, 77), 2817: (74, 80), 3711: (76, 78), 67: (77, 80),  # Zul'Drak, Crystalsong, Sholazar, Storm Peaks
+    210: (77, 80),                                               # Icecrown
+}
 FOLD_NAMES: Dict[str, str] = {}                 # 'Stormwind City' -> 'Elwynn Forest', for J in a city (filled by build)
 ART_DIR = 'Interface/ZepJournal'
 ART_PREFIX = 'interface/questionframe/answer-warboard-'
@@ -119,7 +144,7 @@ def _zone_notable(item: dict, chance: float, custom_min: int, blacklist) -> bool
 
 
 def build(db, loot, text, load_items, zone_tiles: Dict[str, int], custom_min: int, blacklist,
-          out_inst: list, out_enc: list, used_items: set, stats, zpak_dir=None) -> None:
+          out_inst: list, out_enc: list, used_items: set, stats, zpak_dir=None, report=None) -> None:
     from lib import rare as rl
     from lib.rare_zones import stock_ranks
     from lib.terrain_reader import MapHeightReader
@@ -200,7 +225,7 @@ def build(db, loot, text, load_items, zone_tiles: Dict[str, int], custom_min: in
             return (round(px, 3), round(py, 3)) if 0 <= px <= 1 and 0 <= py <= 1 else None
 
         ents = sorted(z['rares'], key=lambda e: (tmpl[e]['rank'] != 3, tmpl[e]['minlevel'], tmpl[e]['name']))
-        enc_ids, lv = [], []
+        enc_ids = []
         for e in ents:
             t = tmpl[e]
             got = loot.creature(t['lootid'])
@@ -233,7 +258,6 @@ def build(db, loot, text, load_items, zone_tiles: Dict[str, int], custom_min: in
                 rank = 2 if stock.get(e) == 2 else 4
             kind = {3: 'World Boss', 2: 'Rare Elite', 4: 'Rare'}[rank]
             level = f"{t['minlevel']}" if t['minlevel'] == t['maxlevel'] else f"{t['minlevel']}-{t['maxlevel']}"
-            lv += [t['minlevel'], t['maxlevel']]
             n = len(z['rares'][e])
             desc = f"{kind}, level {level}. {n} spawn point{'s' if n > 1 else ''}." + (" Patrols." if routes else "")
             secs, _, _ = text.our_sections([], abil.get(e, []), cnames, owner=t['name'])
@@ -251,7 +275,10 @@ def build(db, loot, text, load_items, zone_tiles: Dict[str, int], custom_min: in
         else:
             art = art_key(name) if _has_art(zpak_dir, art_key(name)) else ''
         tier = TIER.get(z['map'], 0)                    # Blood Elf / Draenei isles sit on maps 0 / 1 here
-        levels = f"{min(lv)}-{max(lv)}" if lv and min(lv) != max(lv) else (str(lv[0]) if lv else '')
+        levels = '%d-%d' % ZONE_LEVELS[zid] if zid in ZONE_LEVELS else ''
+        if not levels:
+            if report is not None:
+                report.append(f"  no level range: zone {name} ({zid}), add it to journal_zones.ZONE_LEVELS")
         out_inst.append({'lore': '', 'map': z['map'], 'name': name, 'mname': name, 'exp': tier, 'raid': False,
                          'zone': zid, 'tex': '', 'art': art, 'diffs': [(0, 'Normal', levels)], 'enc': enc_ids,
                          'dmap': (w['area_name'], []) if has_map else None,

@@ -996,7 +996,7 @@ def build(report: Optional[list] = None, refresh_retail: bool = False,
     from lib import journal_zones
     journal_zones.build(db, loot, text, _load_items, _world_map_tiles()[1], THRESHOLDS['custom_item_min_id'],
                         ITEM_BLACKLIST, out_inst, out_enc, used_items, stats,
-                        zpak_dir=Path(__file__).resolve().parents[2] / 'zpaks' / 'zep-options')
+                        zpak_dir=Path(__file__).resolve().parents[2] / 'zpaks' / 'zep-options', report=report)
     if collect is not None:
         collect.update(instances=out_inst, encounters=out_enc, items=loot.items, ct=ct)
     lua = _emit(out_inst, out_enc, {i: loot.items[i] for i in used_items}, icons)
