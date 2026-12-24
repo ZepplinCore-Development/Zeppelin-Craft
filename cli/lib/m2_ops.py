@@ -731,6 +731,42 @@ def _op_particle_blend(data: bytearray, cfg: Dict[str, Any]) -> str:
     return 'particle blend ' + (', '.join(out) or 'unchanged')
 
 
+PARTICLE_LIFE_TRACK_AT = 0x98   # M2Track<float> lifespan (seconds) in M2ParticleOld
+
+
+def _op_particle_life(data: bytearray, cfg: Dict[str, Any]) -> str:
+    """Set every lifespan key of one emitter: {"index": i, "value": seconds, "expect": old seconds}.
+
+    ACI-480: the HD blood spurts' emitter #5 spawns ground splat models that lived 45 s. Each splat is
+    a projected decal that queries the world's triangles under it every frame, so a lasting melee
+    (Gilneas City battle) piled them up and cost ~20 ms of CPU a frame. `expect` guards the write.
+    """
+    if 'index' not in cfg or 'value' not in cfg:
+        raise M2OpError("m2.particle.life requires 'index' and 'value'")
+    i, value = int(cfg['index']), float(cfg['value'])
+    if not 0.0 < value <= 120.0:
+        raise M2OpError(f"m2.particle.life: value must be in (0, 120] seconds, got {value}")
+    base = read_m2_header(data, allow_no_vertices=True)['base_offset']
+    _require_wotlk(data, base)
+    n, ofs = struct.unpack_from('<II', data, base + OFS_N_PARTICLES)
+    if i >= n:
+        raise M2OpError(f"emitter {i} but model has {n} emitter(s)")
+    at = base + ofs + PARTICLE_STRIDE * i + PARTICLE_LIFE_TRACK_AT
+    nvs, ovs = struct.unpack_from('<II', data, at + 12)
+    keys = []
+    for k in range(nvs):
+        n2, o2 = struct.unpack_from('<II', data, base + ovs + 8 * k)
+        keys += [base + o2 + 4 * j for j in range(n2)]
+    if not keys:
+        raise M2OpError(f"emitter {i} lifespan track has no keys")
+    old = [struct.unpack_from('<f', data, k)[0] for k in keys]
+    if 'expect' in cfg and any(abs(v - float(cfg['expect'])) > 0.001 for v in old):
+        raise M2OpError(f"emitter {i} lifespan is {old}, expected {cfg['expect']} — wrong file, refusing")
+    for k in keys:
+        struct.pack_into('<f', data, k, value)
+    return f"emitter[{i}] lifespan {old} -> {value} s"
+
+
 PARTICLE_MODEL_AT = {'geometry': 0x18, 'recursion': 0x20}   # M2Array<char> in M2ParticleOld
 
 
@@ -910,7 +946,7 @@ def _op_attachment_add(data: bytearray, cfg: Dict[str, Any]) -> str:
 
 
 # ops that only ever APPEND to the file (allowed to grow it)
-APPEND_ONLY = {'m2.texture.set', 'm2.particle.model', 'm2.texture.add', 'm2.texlookup.set', 'm2.views.count',
+APPEND_ONLY = {'m2.texture.set', 'm2.particle.model', 'm2.particle.life', 'm2.texture.add', 'm2.texlookup.set', 'm2.views.count',
                'm2.attachment.add'}
 
 # WMO group header (I-372): SMOGroupHeader batch counts at MOGP data + 0x28 (trans), 0x2A (int), 0x2C (ext);
@@ -1025,6 +1061,7 @@ OPS: Dict[str, Callable[[bytearray, Dict[str, Any]], str]] = {
     'm2.sequence.flags': _op_sequence_flags,
     'm2.particle.blend': _op_particle_blend,
     'm2.particle.model': _op_particle_model,
+    'm2.particle.life': _op_particle_life,
     'wmo.fog.end': _op_wmo_fog_end,
     'wmo.fog.start_scalar': _op_wmo_fog_start_scalar,
     'wmo.group.drop_chunk': _op_wmo_group_drop_chunk,

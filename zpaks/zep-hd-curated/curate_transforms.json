@@ -13507,5 +13507,125 @@
   ],
   "result_sha256": "8d1d5bded1c6b6a412bfba709f1b7ffa679a8ec7b4f7fb51966d8481acdfeacb",
   "base_winner": true
+ },
+ "particles/bloodspurts/bloodspurt.m2": {
+  "source": "wotlkhdclient-2026-10",
+  "note": "ACI-480: emitter #5 spawns ground splat models that lived 45 s, ~3 a hit. Each is a projected decal that queries the world's triangles every frame: the Gilneas City battle piled them up to ~20 ms of CPU a frame. 5 s keeps the fading splat and bounds the pile.",
+  "base_sha256": "70893b02ff38b986a01641c3889803f4282bb2bf657a3f5374df746c9c4b4ee9",
+  "ops": [
+   {
+    "op": "m2.particle.life",
+    "index": 5,
+    "expect": 45.0,
+    "value": 5.0
+   }
+  ],
+  "result_sha256": "7c2662176a90b28f569e30e7c8fbfa5cfbb1a4dd3ea59ddc9d85f3e9243f3f64",
+  "base_winner": true
+ },
+ "particles/bloodspurts/bloodspurtlarge.m2": {
+  "source": "wotlkhdclient-2026-10",
+  "note": "ACI-480: emitter #5 spawns ground splat models that lived 45 s, ~3 a hit. Each is a projected decal that queries the world's triangles every frame: the Gilneas City battle piled them up to ~20 ms of CPU a frame. 5 s keeps the fading splat and bounds the pile.",
+  "base_sha256": "2f8b6a045089508f5618ee13903e823d16dab56fc94ddaf4e93ed18b4e3fca80",
+  "ops": [
+   {
+    "op": "m2.particle.life",
+    "index": 5,
+    "expect": 45.0,
+    "value": 5.0
+   }
+  ],
+  "result_sha256": "b8e10fe891b8b23c473de4f8eec1b3be1b12931ba69526586b65349eda14946f",
+  "base_winner": true
+ },
+ "particles/bloodspurts/bloodspurtblack.m2": {
+  "source": "wotlkhdclient-2026-10",
+  "note": "ACI-480: emitter #5 spawns ground splat models that lived 45 s, ~3 a hit. Each is a projected decal that queries the world's triangles every frame: the Gilneas City battle piled them up to ~20 ms of CPU a frame. 5 s keeps the fading splat and bounds the pile.",
+  "base_sha256": "2a7c3df3a750960b438667cfe601c33cc79b3720fa278c2034005224689542db",
+  "ops": [
+   {
+    "op": "m2.particle.life",
+    "index": 5,
+    "expect": 45.0,
+    "value": 5.0
+   }
+  ],
+  "result_sha256": "3a96d2d6849e5970f2aed7ed9b4fce581f116408cdeb85805a5bd7d7274f680d",
+  "base_winner": true
+ },
+ "particles/bloodspurts/bloodspurtblacklarge.m2": {
+  "source": "wotlkhdclient-2026-10",
+  "note": "ACI-480: emitter #5 spawns ground splat models that lived 45 s, ~3 a hit. Each is a projected decal that queries the world's triangles every frame: the Gilneas City battle piled them up to ~20 ms of CPU a frame. 5 s keeps the fading splat and bounds the pile.",
+  "base_sha256": "858f908b824a588d1614ec1fcd7ade65da451ed0f1d1d798e6bd1d82b21298f2",
+  "ops": [
+   {
+    "op": "m2.particle.life",
+    "index": 5,
+    "expect": 45.0,
+    "value": 5.0
+   }
+  ],
+  "result_sha256": "3aa78a7e9455065021d1d5f1615fa2434b8ec436432064c2e434bb16ddae28a8",
+  "base_winner": true
+ },
+ "particles/bloodspurts/bloodspurtblue.m2": {
+  "source": "wotlkhdclient-2026-10",
+  "note": "ACI-480: emitter #5 spawns ground splat models that lived 45 s, ~3 a hit. Each is a projected decal that queries the world's triangles every frame: the Gilneas City battle piled them up to ~20 ms of CPU a frame. 5 s keeps the fading splat and bounds the pile.",
+  "base_sha256": "2f7c3606de4d8b48bdd3e25e4ca1eb99a9f530270918be2e6b638f82534f8db1",
+  "ops": [
+   {
+    "op": "m2.particle.life",
+    "index": 5,
+    "expect": 45.0,
+    "value": 5.0
+   }
+  ],
+  "result_sha256": "d093b6c03406e8f0c8b5fe8e944bac4431cf62b15d0717d1a4ff4af7e313a20d",
+  "base_winner": true
+ },
+ "particles/bloodspurts/bloodspurtbluelarge.m2": {
+  "source": "wotlkhdclient-2026-10",
+  "note": "ACI-480: emitter #5 spawns ground splat models that lived 45 s, ~3 a hit. Each is a projected decal that queries the world's triangles every frame: the Gilneas City battle piled them up to ~20 ms of CPU a frame. 5 s keeps the fading splat and bounds the pile.",
+  "base_sha256": "cc984307e76c3b1436f99675a836ebd5096e704665c80ca2c0d4302f416012ce",
+  "ops": [
+   {
+    "op": "m2.particle.life",
+    "index": 5,
+    "expect": 45.0,
+    "value": 5.0
+   }
+  ],
+  "result_sha256": "edb9b2c74eeb44d2079686b56c7d14f65f29626233a02c145b3a638108c14b8f",
+  "base_winner": true
+ },
+ "particles/bloodspurts/bloodspurtgreen.m2": {
+  "source": "wotlkhdclient-2026-10",
+  "note": "ACI-480: emitter #5 spawns ground splat models that lived 45 s, ~3 a hit. Each is a projected decal that queries the world's triangles every frame: the Gilneas City battle piled them up to ~20 ms of CPU a frame. 5 s keeps the fading splat and bounds the pile.",
+  "base_sha256": "feae8ac2a5419e316fb1e0d77eb9cae94b4d939b297df0519a3777bc2374c90c",
+  "ops": [
+   {
+    "op": "m2.particle.life",
+    "index": 5,
+    "expect": 45.0,
+    "value": 5.0
+   }
+  ],
+  "result_sha256": "bae2a97f89785c341aa8eb145898cbcbf024b3ea9293a7543215b312ebcfcef4",
+  "base_winner": true
+ },
+ "particles/bloodspurts/bloodspurtgreenlarge.m2": {
+  "source": "wotlkhdclient-2026-10",
+  "note": "ACI-480: emitter #5 spawns ground splat models that lived 45 s, ~3 a hit. Each is a projected decal that queries the world's triangles every frame: the Gilneas City battle piled them up to ~20 ms of CPU a frame. 5 s keeps the fading splat and bounds the pile.",
+  "base_sha256": "1e8e16200e4804f71b86547ec3dd9668cecd4236a930b5684fd1660c8a8a4e35",
+  "ops": [
+   {
+    "op": "m2.particle.life",
+    "index": 5,
+    "expect": 45.0,
+    "value": 5.0
+   }
+  ],
+  "result_sha256": "72030622b6bc2f21e8ecfefa56861e2eaaa200e05826623084f5fb3f59028aaa",
+  "base_winner": true
  }
 }
