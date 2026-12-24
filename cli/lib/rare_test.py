@@ -99,6 +99,38 @@ def zone_live(log=print, wait=4):
     return None
 
 
+def _cycle_alive(tq, log=print):
+    """Bring a dead cycling bot back where it lies: GM `.revive` (no selection = self), else the corpse run."""
+    st = tq.call('combat.state')
+    if not (st.get('dead') or st.get('ghost')):
+        return
+    log('    cycling bot died - reviving it')
+    gm('.revive', log=log)
+    time.sleep(2)
+    for _ in range(20):
+        st = tq.call('combat.state')
+        if not (st.get('dead') or st.get('ghost')):
+            return
+        tq.call('combat.revive')
+        time.sleep(2)
+
+
+def _cycle_resight(tq, entry, map_id, log=print):
+    """Where the live rare `entry` is NOW: the server's `.zeprare` position, a hop there, then the bot's own sight
+    (exact x, y, z). None when it is no longer the live rare or stays out of sight."""
+    st = zone_live(log=log)
+    if not st or st['state'] != 'A' or st['entry'] != entry:
+        return None
+    go_near(st['x'], st['y'], map_id, log=log)
+    for _ in range(4):
+        time.sleep(1.5)
+        hits = [x for x in tq.call('interact.find', entry=entry, radius=150, limit=3).get('objects', [])
+                if x.get('health', 0) > 0]
+        if hits:
+            return hits[0]
+    return None
+
+
 def bring_up(entry, map_id, zone=None, home=None, log=print, budget=1500):
     """Cycle the zone event until `entry` is the live rare (ACF-244 Rare Hunts: one rare per zone at a time).
 
@@ -115,6 +147,7 @@ def bring_up(entry, map_id, zone=None, home=None, log=print, budget=1500):
     gm('.gm on', log=log)
     t0, kills = time.time(), 0
     while time.time() - t0 < budget:
+        _cycle_alive(tq, log)
         st = zone_live(log=log)
         if st is None:
             log('    .zeprare gave no answer')
@@ -156,16 +189,22 @@ def bring_up(entry, map_id, zone=None, home=None, log=print, budget=1500):
             if o is None:
                 log(f"    {st['name']} not in sight at its reported spot - asking again")
                 continue
-            gm(f".go xyz {o['x']:.1f} {o['y']:.1f} {o['z'] + 1:.1f} {map_id}", log=log)   # same height as it
-            time.sleep(1)
-            gm(f'.aura {CYCLE_BUFF}', log=log)   # no selection: on the bot itself (re-applied: it may have run out)
+            res = {}
             for _ in range(8):
+                # every try starts ON the rare: a fast swimmer (Rippa, ~8 yd/s) leaves the bot's sight within a few
+                # seconds ("target gone"), and an unchecked dead bot answered "we died" for the rest of the budget
+                # (ACI-610: Roloch never came up behind 80 Rippa tries)
+                _cycle_alive(tq, log)
+                gm(f".go xyz {o['x']:.1f} {o['y']:.1f} {o['z'] + 1:.1f} {map_id}", log=log)   # same height as it
+                time.sleep(1)
+                gm(f'.aura {CYCLE_BUFF}', log=log)   # no selection: on the bot itself (re-applied: it may have run out)
                 try:
-                    res = tq.call('combat.kill', guid=int(o['guid']))
+                    res = tq.call('combat.kill', guid=int(o['guid']), budget_ms=10000)
                 except Exception as e:   # noqa: BLE001 - a dropped call: re-sight and go on
                     res = {'reason': str(e)}
                 if res.get('killed'):
                     break
+                o = _cycle_resight(tq, st['entry'], map_id, log) or o
             kills += 1
             log(f"    cycled {st['name']} ({st['entry']}): {res.get('reason') or 'killed'}")
         if st['spawn']:
