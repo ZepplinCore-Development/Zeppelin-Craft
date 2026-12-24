@@ -975,6 +975,7 @@ def _default_icon_dirs() -> List[Path]:
     return [
         craft_root / "zpaks/patch-custom-icons/mpq/source-assets/Interface/Icons",
         craft_root / "zpaks/mod-worgoblin/mpq/source-assets/Interface/Icons",
+        craft_root / "zpaks/zep-legacy/mpq/source-assets/Interface/Icons",      # zone pictures (zep build zone-icons)
         tools_root / "WoW Spell Editor/Interface/Icons",
     ]
 
