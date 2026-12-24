@@ -1,0 +1,33 @@
+From eb5d0c46fab44afe0c18fdee5c106c1edcdf2d14 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Fri, 25 Dec 2026 03:44:12 +0800
+Subject: [PATCH] WIP: ACI-436 - channeled ground effects stop after a late
+ pushback
+
+DynamicObject::Delay could push the aura duration below 0. IsExpired() only
+accepts exactly 0 and Aura::Update only counts down from above 0, so the
+object never expired: Rain of Fire kept falling (no damage) after the channel.
+Backport of upstream 730ec98ed (#28230).
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
+---
+ src/server/game/Entities/DynamicObject/DynamicObject.cpp | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/server/game/Entities/DynamicObject/DynamicObject.cpp b/src/server/game/Entities/DynamicObject/DynamicObject.cpp
+index f16828bbb..5675cb744 100644
+--- a/src/server/game/Entities/DynamicObject/DynamicObject.cpp
++++ b/src/server/game/Entities/DynamicObject/DynamicObject.cpp
+@@ -205,7 +205,7 @@ void DynamicObject::SetDuration(int32 newDuration)
+ 
+ void DynamicObject::Delay(int32 delaytime)
+ {
+-    SetDuration(GetDuration() - delaytime);
++    SetDuration(std::max(GetDuration() - delaytime, 0));
+ }
+ 
+ void DynamicObject::SetAura(Aura* aura)
+-- 
+2.34.1
+
