@@ -1,0 +1,13 @@
+{
+  "4737": {"name": "Kezan", "icon": "Zep_Zone_Kezan", "spell_icon": 5829, "map": 1,
+           "at": "-8420 -11000 85", "facing": 3.75, "distance": 300, "pitch": 12, "time": "12:00"},
+  "4720": {"name": "The Lost Isles", "icon": "Zep_Zone_LostIsles", "spell_icon": 5830, "map": 1,
+           "at": "1100 -11970 440", "facing": 2.53, "distance": 800, "pitch": 8, "time": "12:00"},
+  "4714": {"name": "Gilneas", "icon": "Zep_Zone_Gilneas", "spell_icon": 5831, "map": 0,
+           "at": "-1518 2608 228", "facing": 4.85, "distance": 130, "pitch": 8, "time": "12:00"},
+  "440": {"name": "Tanaris", "icon": "Zep_Zone_Tanaris", "spell_icon": 5832, "map": 1,
+          "at": "-7177 -3785 22", "facing": 3.75, "distance": 140, "pitch": 12, "time": "12:00"},
+  "493": {"name": "Moonglade", "icon": "Zep_Zone_Moonglade", "spell_icon": 5833, "map": 1,
+          "at": "7850 -2560 474", "facing": 3.75, "distance": 200, "pitch": 12, "time": "21:00",
+          "crop": [0.28, 0.04, 0.72], "colour": 0.75}
+}

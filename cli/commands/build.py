@@ -1300,6 +1300,55 @@ def build_journal_art(ctx, zones, missing, jobs, list_only):
                f"{za.ZPAK / 'mpq' / 'source-assets' / jz.ART_DIR}. Next: zep build journal, then the PATCH-A parse build.")
 
 
+@build.command('zone-icons')
+@click.argument('zones', nargs=-1)
+@click.option('--jobs', '-j', type=int, default=2, show_default=True, help='renders at once (iGPU: 2 is fine)')
+@click.option('--no-render', is_flag=True, help='rebuild the icons from the pictures already rendered')
+def build_zone_icons(zones, jobs, no_render):
+    """Make achievement icons from a picture of the zone (ACF-245): Kezan, The Lost Isles, Gilneas, Tanaris, Moonglade.
+
+    \b
+    Offline (`zep model scene --still`, ~2-4 min a zone): no client, no server. Views: cli/data/zone_icons.json
+    (camera, icon name, SpellIcon id); pictures and icon previews go to quest-renders/zone-icons/, look at them.
+    The BLPs go to zep-legacy (PATCH-Z). Run renders under the memory gate:
+        /workspace/scripts/ac-heavy 3 -- python3 -m cli.zep build zone-icons
+        zep build zone-icons Moonglade --no-render      # after changing its crop
+    New zone: add its entry, its row in zpaks/zep-legacy/dbc/[F-245]_spellicon.sql (`zep dbc edit modify`), run this,
+    then the PATCH-Z parse build (loremaster-sync puts the icon on the achievement).
+    """
+    import subprocess
+    from concurrent.futures import ThreadPoolExecutor
+    from lib import zone_icons as zi
+    want = {n.lower() for n in zones}
+    views = [v for v in zi.views().values() if not want or v['name'].lower() in want]
+    if not views:
+        raise click.ClickException('no such zone in cli/data/zone_icons.json')
+    zi.RENDERS.mkdir(parents=True, exist_ok=True)
+
+    def one(v):
+        png = zi.RENDERS / f"{v['icon']}.png"
+        if not no_render:
+            r = subprocess.run(['python3', '-m', 'cli.zep', 'model', 'scene', '--map', str(v['map']), '--at', v['at'],
+                                '--facing', str(v['facing']), '--distance', str(v['distance']),
+                                '--pitch', str(v['pitch']), '--time', v['time'], '--still', '--no-creatures',
+                                '--width', str(zi.RENDER), '--height', str(zi.RENDER), '--radius', '300',
+                                '-o', str(png)], cwd=zi.CRAFT, capture_output=True, text=True)
+            if r.returncode:
+                return f"{v['name']}: FAILED {(r.stderr or r.stdout).strip().splitlines()[-1:]}", False
+        if not png.exists():
+            return f"{v['name']}: FAILED no picture {png}", False
+        img = zi.make_icon(png, v)
+        img.resize((256, 256), 0).save(zi.RENDERS / f"{v['icon']}-icon.png")
+        return f"{v['name']}: {zi.write(v['icon'], img)}", True
+
+    with ThreadPoolExecutor(max(1, jobs)) as ex:
+        res = list(ex.map(one, views))
+    for line, _ in res:
+        click.echo(line)
+    if not all(ok for _, ok in res):
+        raise SystemExit(1)
+
+
 @build.command('vault-order')
 @click.pass_context
 def build_vault_order(ctx):

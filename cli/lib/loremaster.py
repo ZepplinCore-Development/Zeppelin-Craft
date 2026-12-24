@@ -39,6 +39,8 @@ import math
 from collections import defaultdict
 from pathlib import Path
 
+from lib import zone_icons
+
 ZPAK = Path(__file__).resolve().parents[2] / 'zpaks' / 'zep-legacy'
 ID_FILE = ZPAK / 'loremaster_ids.json'
 SQL_ACH = ZPAK / 'dbc' / '[AUTO,F-245]_achievement.sql'
@@ -51,7 +53,8 @@ REQUIRE_SHARE = 0.90     # stock Outland/Northrend zones sit at 89-94% of achiev
 MIN_QUESTS = 5
 MIN_SIDE_SHARE = 0.10    # a side with under 10% of the other side's count gets none (Durotar Alliance: 6 stray
                          # neutral / holiday quests vs 88 Horde once Orgrimmar is folded in)
-DEFAULT_ICON = 3490       # stock Loremaster of Eastern Kingdoms icon
+DEFAULT_ICON = 3490       # stock Loremaster of Eastern Kingdoms icon: a continent map, so give a zone that
+                          # falls back to it an entry in cli/data/zone_icons.json
 LOC_FLAGS = 16712190
 
 # continent -> (map id, {side: stock meta id}); side 0 Horde, 1 Alliance
@@ -280,6 +283,8 @@ def plan(world_query, dbc_query, issued=()):
 
 
 def _icons(dbc_query):
+    """{zone name: icon} of the stock "Explore <zone>" achievements. Zones without a usable one have their own
+    picture: lib/zone_icons.py, which wins over this."""
     return {n[len('Explore '):]: int(i) for n, i in _rows(dbc_query(
         "SELECT name_enus, spell_icon FROM achievement WHERE name_enus LIKE 'Explore %'"), 'achievement')}
 
@@ -304,7 +309,7 @@ def generate(world_query, dbc_query, write=True):
     changed = the SQL files differ from what is on disk (nothing to apply when False)."""
     ids = json.loads(ID_FILE.read_text()) if ID_FILE.exists() else {'achievement': {}, 'criteria': {}}
     rows = plan(world_query, dbc_query, issued=[k for k in ids['achievement'] if not k.startswith('meta:')])
-    icons = _icons(dbc_query)
+    icons, own_icons = _icons(dbc_query), zone_icons.spell_icons()
     used_a, used_c = set(ids['achievement'].values()), set(ids['criteria'].values())
 
     ach, crit = [], []
@@ -315,7 +320,7 @@ def generate(world_query, dbc_query, write=True):
         aid = _alloc(ids['achievement'], key, ACH_RANGE, used_a)
         cid = _alloc(ids['criteria'], key, CRIT_RANGE, used_c)
         title = f"{r['name']} Quests"
-        icon = icons.get(r['name'], DEFAULT_ICON)
+        icon = own_icons.get(r['zone']) or icons.get(r['name'], DEFAULT_ICON)
         summ = len(r['sorts']) > 1
         where = r['name'] + (f" (including {' and '.join(r['cities'])})" if r['cities'] else '')
         ach.append((aid, f"""INSERT INTO `achievement` SET
