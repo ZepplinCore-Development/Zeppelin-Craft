@@ -1,8 +1,10 @@
 -- Reduced Cthun health from 400 -> 300 fight was very long.
     UPDATE `creature_template` SET `HealthModifier` = 300 WHERE (`entry` = 15589);
 
--- Updated summon groups?
-    DELETE FROM `creature_summon_groups` WHERE (`entry` = 15589);
+-- Eye of C'Thun (15589) eye tentacle waves; every row is one tentacle, one group per wave.
+-- Groups 0-5: 8 tentacles (21+ players), 6-11: 2 (1-5), 12-17: 4 (6-10), 18-23: 6 (11-20).
+-- Delete by summonerId: `entry` is the summoned creature (15726), so deleting on it stacks a copy per apply (ACI-624).
+    DELETE FROM `creature_summon_groups` WHERE (`summonerId` = 15589);
 
     INSERT INTO `creature_summon_groups` SET
         `summonerId` = 15589,
@@ -190,6 +192,17 @@
         `position_x` = -8558.46,
         `position_y` = 2007.34,
         `position_z` = 100.5,
+        `summonType` = 6,
+        `summonTime` = 500;
+
+
+    INSERT INTO `creature_summon_groups` SET
+        `summonerId` = 15589,
+        `groupId` = 2,
+        `entry` = 15726,
+        `position_x` = -8548.82,
+        `position_y` = 1987.05,
+        `position_z` = 100.219,
         `summonType` = 6,
         `summonTime` = 500;
 
