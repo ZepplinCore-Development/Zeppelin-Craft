@@ -373,8 +373,12 @@ def setup_char(plan, i, side, char, acct, log=print):
     # the zone's top rare level sets the floor: the GM cycle kills every rare of the zone (Crystalsong is 79-80)
     level = max(LEVEL, max(int(x[1].get('level') or 0) for x in rl.entries(plan)) + 2)
     level = min(level, 80)
+    # the zone rolls the rares its players still need first (ACI-618): with every other trophy quest done, the wanted
+    # rare is the next one up
+    others = [I['quest'][side] for j, (_, _, I) in enumerate(rl.entries(plan)) if j != i and I['quest'].get(side)]
+    done = plan.get('test_done', []) + others   # test_done = a phased zone: quests that open its phase
     subprocess.run([sys.executable, '-m', 'cli.zep', 'world', 'char', 'test-setup', char, '-r', plan.get('test_race', {}).get(side, RACE[side]),
-                    *[a for q in plan.get('test_done', []) for a in ('--done', str(q))],   # a phased zone: quests that open its phase
+                    *[a for q in done for a in ('--done', str(q))],
                     '-c', 'warrior', '-g', 'male', '-l', str(level), '-a', acct, '--replace',
                     '--pos', f'{p[0]} {p[1]} {p[2]}'], cwd=CRAFT, check=True, stdout=subprocess.DEVNULL)
 

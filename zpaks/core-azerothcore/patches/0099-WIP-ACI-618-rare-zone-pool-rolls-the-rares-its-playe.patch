@@ -1,0 +1,268 @@
+From 8960a02fc8b320e58ede5509e009e0a512f06354 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Fri, 25 Dec 2026 03:54:24 +0800
+Subject: [PATCH] WIP: ACI-618 - rare zone pool rolls the rares its players
+ still need first
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
+---
+ src/server/game/Pools/PoolMgr.cpp  |  13 ++-
+ src/server/game/Pools/ZepRares.cpp | 124 ++++++++++++++++++++++++++++-
+ src/server/game/Pools/ZepRares.h   |  12 ++-
+ 3 files changed, 142 insertions(+), 7 deletions(-)
+
+diff --git a/src/server/game/Pools/PoolMgr.cpp b/src/server/game/Pools/PoolMgr.cpp
+index 28840d735..59ce29a04 100644
+--- a/src/server/game/Pools/PoolMgr.cpp
++++ b/src/server/game/Pools/PoolMgr.cpp
+@@ -373,10 +373,17 @@ void PoolGroup<T>::SpawnObject(SpawnedPoolData& spawns, uint32 limit, uint32 tri
+                  return object.guid == triggerFrom || (!spawns.IsSpawnedObject<T>(object.guid) && IsSpawnableOnMap(object.guid, spawns.GetMap()));
+             });
+ 
+-            // ACF-244: a rare zone pool never re-rolls the rare that just died while another rare can spawn
+-            if (triggerFrom && rolledObjects.size() > 1 && ZepRares::ZoneOfPool(poolId))
++            // ACF-244: a rare zone pool rolls the rares its players still need first (ACI-618); when none is needed it
++            // rolls evenly, but never the rare that just died while another rare can spawn
++            if (rolledObjects.size() > 1 && ZepRares::ZoneOfPool(poolId))
++            {
++                std::vector<uint32> candidates;
++                for (PoolObject const& object : rolledObjects)
++                    candidates.push_back(object.guid);
++                uint32 needed = ZepRares::PickNeeded(spawns.GetMap(), poolId, candidates, triggerFrom);
+                 rolledObjects.erase(std::remove_if(rolledObjects.begin(), rolledObjects.end(),
+-                    [triggerFrom](PoolObject const& object) { return object.guid == triggerFrom; }), rolledObjects.end());
++                    [needed, triggerFrom](PoolObject const& object) { return needed ? object.guid != needed : object.guid == triggerFrom; }), rolledObjects.end());
++            }
+ 
+             Acore::Containers::RandomResize(rolledObjects, count);
+         }
+diff --git a/src/server/game/Pools/ZepRares.cpp b/src/server/game/Pools/ZepRares.cpp
+index b32c12705..1353e08a0 100644
+--- a/src/server/game/Pools/ZepRares.cpp
++++ b/src/server/game/Pools/ZepRares.cpp
+@@ -4,15 +4,19 @@
+ 
+ #include "ZepRares.h"
+ #include "Chat.h"
++#include "ConditionMgr.h"
++#include "Containers.h"
+ #include "Creature.h"
+ #include "DBCStores.h"
+ #include "DatabaseEnv.h"
+ #include "GameTime.h"
+ #include "Log.h"
++#include "LootMgr.h"
+ #include "Map.h"
+ #include "ObjectMgr.h"
+ #include "Player.h"
+ #include "PoolMgr.h"
++#include "QuestDef.h"
+ #include "QueryResult.h"
+ #include "WorldPacket.h"
+ #include "StringFormat.h"
+@@ -29,6 +33,16 @@ namespace
+     std::unordered_map<ObjectGuid::LowType, uint32> sRareZone;                  // rare spawn id -> zone id
+     std::unordered_map<uint32, std::vector<ObjectGuid::LowType>> sZoneRares;    // zone id -> rare spawn ids
+ 
++    // A rare's trophy: the quest-starter item in its own loot and the quest it starts (one per side as a rule).
++    struct Trophy
++    {
++        uint32 lootId;
++        uint32 itemId;
++        uint32 questId;
++    };
++    std::unordered_map<uint32, std::vector<ObjectGuid::LowType>> sRareSpawns;   // rare's child pool id -> its spawn ids
++    std::unordered_map<uint32, std::vector<Trophy>> sTrophies;                  // rare's child pool id -> its trophies
++
+     std::string ZoneName(uint32 zoneId, Player* player)
+     {
+         AreaTableEntry const* area = sAreaTableStore.LookupEntry(zoneId);
+@@ -110,6 +124,33 @@ namespace
+         return data && player->InSamePhase(data->phaseMask);
+     }
+ 
++    // Quest neither in the log nor rewarded, and the starter can drop for this player: side, race, previous quest and
++    // the loot conditions (Silithid Ravager's starter drops only while on The Swarm Grows). Without those gates a
++    // rare whose trophy the player cannot get would count as needed for ever.
++    bool NeedsTrophy(Player* player, Trophy const& trophy)
++    {
++        Quest const* quest = sObjectMgr->GetQuestTemplate(trophy.questId);
++        ItemTemplate const* item = sObjectMgr->GetItemTemplate(trophy.itemId);
++        if (!quest || !item || player->GetQuestStatus(trophy.questId) != QUEST_STATUS_NONE || player->GetQuestRewardStatus(trophy.questId))
++            return false;
++        if (!player->SatisfyQuestRace(quest, false))
++            return false;
++        if ((item->HasFlag2(ITEM_FLAG2_FACTION_HORDE) && player->GetTeamId(true) != TEAM_HORDE)
++            || (item->HasFlag2(ITEM_FLAG2_FACTION_ALLIANCE) && player->GetTeamId(true) != TEAM_ALLIANCE))
++            return false;
++        int32 prevQuest = quest->GetPrevQuestId();
++        if (prevQuest > 0 && !player->GetQuestRewardStatus(uint32(prevQuest)))
++            return false;
++
++        LootTemplate const* loot = LootTemplates_Creature.GetLootFor(trophy.lootId);
++        if (!loot)
++            return false;
++        LootItem starter;
++        starter.itemid = trophy.itemId;
++        loot->CopyConditions(&starter);
++        return sConditionMgr->IsObjectMeetToConditions(player, starter.conditions);
++    }
++
+     void PushToZone(Map* map, uint32 zoneId, ObjectGuid::LowType spawnId, std::string const& body)
+     {
+         map->DoForAllPlayers([&](Player* player)
+@@ -125,6 +166,8 @@ void ZepRares::Load()
+     sZonePools.clear();
+     sRareZone.clear();
+     sZoneRares.clear();
++    sRareSpawns.clear();
++    sTrophies.clear();
+ 
+     if (QueryResult result = WorldDatabase.Query("SELECT entry, description FROM pool_template WHERE description LIKE 'ZEPRARE %'"))
+     {
+@@ -137,7 +180,7 @@ void ZepRares::Load()
+         } while (result->NextRow());
+     }
+ 
+-    if (QueryResult result = WorldDatabase.Query("SELECT pc.guid, pp.mother_pool FROM pool_creature pc "
++    if (QueryResult result = WorldDatabase.Query("SELECT pc.guid, pp.mother_pool, pp.pool_id FROM pool_creature pc "
+                                                  "JOIN pool_pool pp ON pp.pool_id = pc.pool_entry"))
+     {
+         do
+@@ -149,10 +192,37 @@ void ZepRares::Load()
+             ObjectGuid::LowType spawnId = fields[0].Get<uint32>();
+             sRareZone[spawnId] = it->second;
+             sZoneRares[it->second].push_back(spawnId);
++            sRareSpawns[fields[2].Get<uint32>()].push_back(spawnId);
++        } while (result->NextRow());
++    }
++
++    // Trophies: quest starters the rare itself drops at 50 % or more (world drops are far below). When one of them drops
++    // from no other creature, only such ones count (Sedrael Sunthief also carries the stock starter of "Bandits!").
++    if (QueryResult result = WorldDatabase.Query(
++        "SELECT r.pool_id, l.Entry, l.Item, it.startquest, "
++        "(SELECT COUNT(DISTINCT o.Entry) FROM creature_loot_template o WHERE o.Item = l.Item AND o.Reference = 0) "
++        "FROM (SELECT DISTINCT pp.pool_id, ct.lootid FROM pool_template pt "
++        "JOIN pool_pool pp ON pp.mother_pool = pt.entry "
++        "JOIN pool_creature pc ON pc.pool_entry = pp.pool_id "
++        "JOIN creature c ON c.guid = pc.guid "
++        "JOIN creature_template ct ON ct.entry = c.id "
++        "WHERE pt.description LIKE 'ZEPRARE %' AND ct.lootid > 0) r "
++        "JOIN creature_loot_template l ON l.Entry = r.lootid AND l.Reference = 0 AND l.Chance >= 50 "
++        "JOIN item_template it ON it.entry = l.Item AND it.startquest > 0"))
++    {
++        std::unordered_map<uint32, std::vector<Trophy>> shared;
++        do
++        {
++            Field* fields = result->Fetch();
++            Trophy trophy{ fields[1].Get<uint32>(), fields[2].Get<uint32>(), fields[3].Get<uint32>() };
++            (fields[4].Get<uint64>() == 1 ? sTrophies : shared)[fields[0].Get<uint32>()].push_back(trophy);
+         } while (result->NextRow());
++        for (auto const& [pool, trophies] : shared)
++            sTrophies.try_emplace(pool, trophies);
+     }
+ 
+-    LOG_INFO("server.loading", ">> Loaded {} rare zone pools with {} rare spawns (ACF-244)", sZonePools.size(), sRareZone.size());
++    LOG_INFO("server.loading", ">> Loaded {} rare zone pools with {} rare spawns, {} rares with a trophy quest (ACF-244)",
++        sZonePools.size(), sRareZone.size(), sTrophies.size());
+ }
+ 
+ uint32 ZepRares::ZoneOfPool(uint32 poolId)
+@@ -161,6 +231,56 @@ uint32 ZepRares::ZoneOfPool(uint32 poolId)
+     return it == sZonePools.end() ? 0 : it->second;
+ }
+ 
++uint32 ZepRares::PickNeeded(Map* map, uint32 zonePool, std::vector<uint32> const& candidates, uint32 diedPool)
++{
++    uint32 zoneId = ZoneOfPool(zonePool);
++    if (!map || !zoneId)
++        return 0;
++
++    // how many players in the zone need each candidate
++    std::vector<uint32> pools;
++    std::vector<double> weights;
++    bool diedNeeded = false;
++    for (uint32 pool : candidates)
++    {
++        auto trophies = sTrophies.find(pool);
++        auto spawns = sRareSpawns.find(pool);
++        if (trophies == sTrophies.end() || spawns == sRareSpawns.end())
++            continue;
++        uint32 players = 0;
++        map->DoForAllPlayers([&](Player* player)
++        {
++            if (player->GetZoneId() != zoneId)
++                return;
++            if (std::none_of(spawns->second.begin(), spawns->second.end(), [player](ObjectGuid::LowType id) { return Sees(player, id); }))
++                return;
++            if (std::any_of(trophies->second.begin(), trophies->second.end(), [player](Trophy const& t) { return NeedsTrophy(player, t); }))
++                ++players;
++        });
++        if (!players)
++            continue;
++        if (pool == diedPool)
++        {
++            diedNeeded = true;
++            continue;
++        }
++        pools.push_back(pool);
++        weights.push_back(double(players));
++    }
++
++    if (!pools.empty())
++        return *Acore::Containers::SelectRandomWeightedContainerElement(pools, weights);
++    if (!diedNeeded)
++        return 0;
++
++    // The rare that just died is the only one needed: it comes back. Its respawn time is still stored at this point
++    // (Map::ProcessCreatureRespawn clears it after the roll) and would load the new creature dead.
++    for (ObjectGuid::LowType spawnId : sRareSpawns[diedPool])
++        if (map->GetCreatureRespawnTime(spawnId) && map->GetCreatureRespawnTime(spawnId) <= GameTime::GetGameTime().count())
++            map->RemoveCreatureRespawnTime(spawnId);
++    return diedPool;
++}
++
+ void ZepRares::OnPoolSpawn(Map* map, ObjectGuid::LowType spawnId)
+ {
+     auto it = sRareZone.find(spawnId);
+diff --git a/src/server/game/Pools/ZepRares.h b/src/server/game/Pools/ZepRares.h
+index 2a9b31600..a32dcb0c4 100644
+--- a/src/server/game/Pools/ZepRares.h
++++ b/src/server/game/Pools/ZepRares.h
+@@ -4,8 +4,10 @@
+  * A pool_template whose description starts "ZEPRARE <zoneId>" is a ZONE POOL (max_limit 1). Its
+  * pool_pool children are one pool per rare: a generated rare's camp pool, or a single-spawn pool
+  * for a stock rare. When the live rare dies, its respawn timer (spawntimesecs, 300 s) runs out,
+- * the zone pool re-rolls and a DIFFERENT rare spawns (PoolGroup::SpawnObject skips the one that
+- * just died while another can spawn).
++ * the zone pool re-rolls (PoolGroup::SpawnObject). NEEDED FIRST (ACI-618): the roll is among the rares
++ * whose trophy quest at least one player in the zone still needs, weighted by how many need each. When
++ * nobody needs any (or the zone is empty) it is an even roll. Either way the rare that just died is
++ * skipped while another candidate can spawn; it comes straight back only when it is the one rare needed.
+  *
+  * Players see it as:
+  *   - a raid-boss style emote to everyone in the zone when a rare spawns;
+@@ -25,6 +27,8 @@
+ #include "Define.h"
+ #include "ObjectGuid.h"
+ 
++#include <vector>
++
+ class Creature;
+ class Map;
+ class Player;
+@@ -37,6 +41,10 @@ namespace ZepRares
+     // Zone id of a ZEPRARE zone pool, else 0.
+     uint32 ZoneOfPool(uint32 poolId);
+ 
++    // Needed-first roll of a zone pool: which of `candidates` (child pools, one per rare) spawns next, 0 = nobody in
++    // the zone needs any of them. `diedPool` = child pool of the rare that just died (0 = none).
++    uint32 PickNeeded(Map* map, uint32 zonePool, std::vector<uint32> const& candidates, uint32 diedPool);
++
+     // A rare spawn was just placed by its pool: announce it to the zone, push the map state.
+     void OnPoolSpawn(Map* map, ObjectGuid::LowType spawnId);
+ 
+-- 
+2.34.1
+
