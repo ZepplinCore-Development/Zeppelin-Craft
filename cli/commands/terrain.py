@@ -2648,8 +2648,12 @@ def terrain_swap_tiles(zone, out):
     """Ship a zone's Cata terrain-swap tiles into its zpak (ACF-223L).
 
     Reads cli/data/terrain_swaps.json[ZONE]: the Cata split tiles of every swap map (+ also_copy
-    dirs) are re-tiled by the zone's tile offset and their doodad uniqueIds reconciled against the
-    OA base tile (same doodad = base uid, else ZepTerrainPhase double-places it). Output goes to
+    dirs) are re-tiled by the zone's tile offset and their doodad (MDDF) AND WMO (MODF) uniqueIds
+    reconciled against the OA base tiles (same object = base uid, else ZepTerrainPhase double-places
+    it). OA renumbered every uid, so a Cata WMO straddling the swap edge otherwise loads twice: units
+    link to one copy, the camera can locate in the other, and every unit inside vanishes while the
+    walls still draw (ACI-600 Greymane Manor, phase 8). After a base-tile change (adt-place,
+    adt-donor-diff) re-run this, or the new base objects double up in the swap phases. Output goes to
     <zpak>/mpq/parsed-assets/WORLD/MAPS/<DIR>/ - pack with `zep build patch-mpq -p T --build`,
     NEVER --parse-build (source-assets is empty and would clobber it).
 

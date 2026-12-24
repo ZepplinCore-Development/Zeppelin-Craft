@@ -6,9 +6,9 @@ phase_definitions -> which phase shows which swap):
 
   swap_tiles(zone)        Cata split tiles (root + _obj0/_tex0/_tex1 [+ _lod]) and WDT of every swap
                           map -> the zone zpak's mpq/parsed-assets/WORLD/MAPS/<DIR>/, re-tiled by the
-                          zone's tile offset (Lost Isles +24/+1; Gilneas 0), doodad uniqueIds
-                          reconciled against the OA base tile (same doodad = base uid, so a swap never
-                          double-places one). Packed by `zep build patch-mpq -p T --build`.
+                          zone's tile offset (Lost Isles +24/+1; Gilneas 0), doodad AND WMO uniqueIds
+                          reconciled against the OA base tiles (same object = base uid, so a swap never
+                          double-places one; a doubled WMO hides every unit inside it, ACI-600 Greymane Manor). Packed by `zep build patch-mpq -p T --build`.
   swap_server_maps(zone)  server terrain for the swap maps: data/maps/<swap><YY><XX>.map written
                           straight from the Cata roots (they have no MCIN, map_extractor cannot read
                           them), area copied from the base map's own .map; optional mmaps_generator
@@ -353,6 +353,7 @@ def read_heights(path):
 # --------------------------------------------------------------------------------------------
 MCNK_POS_OFF = 0x68                      # px,py,pz floats within the MCNK header
 UID_REBASE = 0x40000000   # phase-only doodads that would collide with a base uid land here
+UID_REBASE_WMO = 0x40100000   # same for phase-only WMOs (MODF), own range so MDDF output is unchanged
 # Position tolerance for calling a phase doodad "the same doodad" as a base one. The base tile is
 # OA's Noggit-saved conversion, the phase tile the Cata original (shifted), so the floats differ by
 # noise. Lost Isles: 2dp matches 1818, 1dp 2600, both with ZERO ambiguous keys; 0dp adds 121 and 5
@@ -369,16 +370,27 @@ def iter_chunks(d):
         i += 8 + sz
 
 
-def _mddf_entries(data: bytes):
-    """[(offset_of_entry, model_name_key, (px,py,pz), uid)] for every MDDF record."""
+# Placement chunks reconciled per swap tile: tag -> (record size, name blob, name offsets).
+# MODF matters as much as MDDF (ACI-600 Greymane Manor): the client keys BOTH CMapObjDef and
+# CMapDoodadDef by uniqueId, and Cata copies a WMO into every tile it overlaps. A WMO straddling
+# the swap edge is then placed by an unswapped OA base tile (OA renumbered uids) AND the swap tile
+# (Cata uid) = two CMapObjDefs on top of each other. Units link to one copy, the camera can locate
+# in the other (sub-mm float differences pick which), and then every unit in the room is culled
+# while both copies draw the walls and doodads.
+PLACEMENT_CHUNKS = {"MDDF": (36, "MMDX", "MMID"), "MODF": (64, "MWMO", "MWID")}
+
+
+def _placement_entries(data: bytes, tag: str = "MDDF"):
+    """[(offset_of_entry, name_key, (px,py,pz), uid)] for every MDDF or MODF record."""
+    rec, blob, ids = PLACEMENT_CHUNKS[tag]
     d = {}
-    for tag, off, sz in iter_chunks(data):
-        d.setdefault(tag, (off, sz))
-    if "MDDF" not in d:
+    for t, off, sz in iter_chunks(data):
+        d.setdefault(t, (off, sz))
+    if tag not in d:
         return []
     names = []
-    if "MMDX" in d and "MMID" in d:
-        mo, ms = d["MMDX"]; io_, isz = d["MMID"]
+    if blob in d and ids in d:
+        mo, ms = d[blob]; io_, isz = d[ids]
         raw = data[mo:mo+ms]
         for o in struct.unpack_from("<%dI" % (isz // 4), data, io_):
             e = raw.index(b"\0", o)
@@ -386,10 +398,10 @@ def _mddf_entries(data: bytes):
             if n.endswith(".MDX"):
                 n = n[:-4] + ".M2"
             names.append(n)
-    off, sz = d["MDDF"]
+    off, sz = d[tag]
     out = []
-    for k in range(sz // 36):
-        base = off + k * 36
+    for k in range(sz // rec):
+        base = off + k * rec
         nid, uid = struct.unpack_from("<II", data, base)
         px, py, pz = struct.unpack_from("<3f", data, base + 8)
         nm = names[nid] if nid < len(names) else "?%d" % nid
@@ -397,10 +409,14 @@ def _mddf_entries(data: bytes):
     return out
 
 
-def _keyed(data: bytes):
-    """key -> uid for every MDDF record. Key = (model, position @ POS_DP)."""
+def _mddf_entries(data: bytes):
+    return _placement_entries(data, "MDDF")
+
+
+def _keyed(data: bytes, tag: str = "MDDF"):
+    """key -> uid for every record of `tag`. Key = (model, position @ POS_DP)."""
     out = {}
-    for _, nm, pos, uid in _mddf_entries(data):
+    for _, nm, pos, uid in _placement_entries(data, tag):
         out.setdefault((nm, pos), uid)
     return out
 
@@ -468,55 +484,65 @@ class TileBuilder:
                 break
         return bytes(b)
 
-    def _canonical_uids(self, x, y):
-        """One canonical uniqueId per physical doodad on this tile, across base + every swap.
+    def _canonical_uids(self, x, y, tag="MDDF"):
+        """One canonical uniqueId per physical doodad (MDDF) or WMO (MODF) on this tile, across
+        base + every swap.
 
         Transitive on purpose: a doodad in two swaps but not in base has no anchor, so the swaps
         would keep differing uids and double-place on a swap -> swap change (Lost Isles: 8 bamboo
         flickered). The BASE uid wins when the doodad exists in base (the client keeps base tiles
         loaded); otherwise the first swap that has it, in swap-map order, donates its uid.
+        MODF also looks in the 8 base neighbours: a WMO straddling the swap edge is placed by the
+        unswapped neighbour tiles too, and that uid is the one the client already holds.
         Returns (key -> canonical uid, uids live on this tile and its 8 neighbours)."""
-        if (x, y) in self._canon:
-            return self._canon[(x, y)]
+        if (x, y, tag) in self._canon:
+            return self._canon[(x, y, tag)]
         canon, near = {}, set()
         bp = base_tile(self.c, x, y)
         if bp.exists():
-            canon.update(_keyed(bp.read_bytes()))
+            canon.update(_keyed(bp.read_bytes(), tag))
         for ddx in (-1, 0, 1):
             for ddy in (-1, 0, 1):
                 q = base_tile(self.c, x + ddx, y + ddy)
                 if q.exists():
-                    near.update(e[3] for e in _mddf_entries(q.read_bytes()))
+                    qb = q.read_bytes()
+                    near.update(e[3] for e in _placement_entries(qb, tag))
+                    if tag == "MODF":
+                        for k, uid in _keyed(qb, tag).items():
+                            canon.setdefault(k, uid)
         for m in sorted(self.c["swaps"]):
             phase = self.c["swaps"][m]
             src = self.c["source_dir"] / phase / ("%s_%d_%d_obj0.adt" % (phase, x - self.dx, y - self.dy))
             if not src.exists():
                 continue
-            for k, uid in _keyed(self.shift_placements(src.read_bytes())).items():
+            for k, uid in _keyed(self.shift_placements(src.read_bytes()), tag).items():
                 canon.setdefault(k, uid)
-        self._canon[(x, y)] = (canon, near)
+        self._canon[(x, y, tag)] = (canon, near)
         return canon, near
 
     def reconcile_uids(self, data: bytes, x: int, y: int, stats) -> bytes:
-        """Stamp the canonical uniqueId onto every doodad of a swap tile. A swap-only doodad whose
-        uid collides with a base uid on this tile or its neighbours goes to UID_REBASE instead
-        (a FALSE dedupe would make a genuinely new doodad invisible)."""
-        canon, near = self._canonical_uids(x, y)
-        if not canon:
-            stats["no_base"] += 1
-            return data
+        """Stamp the canonical uniqueId onto every doodad (MDDF) and WMO (MODF) of a swap tile.
+        A swap-only placement whose uid collides with a base uid on this tile or its neighbours
+        goes to UID_REBASE instead (a FALSE dedupe would make a genuinely new object invisible).
+        Doodad and WMO uids are separate client hashes, so each tag is reconciled on its own."""
         b = bytearray(data)
-        for off, nm, pos, uid in _mddf_entries(data):
-            want = canon.get((nm, pos))
-            if want is not None:
-                if want != uid:
-                    stats["matched"] += 1
-                struct.pack_into("<I", b, off + 4, want)
-            elif uid in near:
-                stats["rebased"] += 1
-                struct.pack_into("<I", b, off + 4, UID_REBASE + stats["rebased"])
-            else:
-                stats["kept"] += 1
+        for tag, pre in (("MDDF", ""), ("MODF", "wmo_")):
+            canon, near = self._canonical_uids(x, y, tag)
+            if not canon:
+                stats[pre + "no_base"] += 1
+                continue
+            for off, nm, pos, uid in _placement_entries(data, tag):
+                want = canon.get((nm, pos))
+                if want is not None:
+                    if want != uid:
+                        stats[pre + "matched"] += 1
+                    struct.pack_into("<I", b, off + 4, want)
+                elif uid in near:
+                    stats[pre + "rebased"] += 1
+                    rebase = UID_REBASE if tag == "MDDF" else UID_REBASE_WMO
+                    struct.pack_into("<I", b, off + 4, rebase + stats[pre + "rebased"])
+                else:
+                    stats[pre + "kept"] += 1
         return bytes(b)
 
 
@@ -567,6 +593,8 @@ def swap_tiles(zone, out=None, log=print):
     log("uid reconcile: %d matched to the base tile, %d rebased (would have collided), "
         "%d left as-is, %d tiles with no base counterpart"
         % (stats["matched"], stats["rebased"], stats["kept"], stats["no_base"]))
+    log("wmo uid reconcile: %d matched to a base tile, %d rebased, %d left as-is, %d tiles with no base WMO"
+        % (stats["wmo_matched"], stats["wmo_rebased"], stats["wmo_kept"], stats["wmo_no_base"]))
     return done
 
 
