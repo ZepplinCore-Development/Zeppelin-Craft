@@ -2303,6 +2303,7 @@ end
 	AtlasLoot_TableNames["RaresDesolace2"] = { "Desolace Rares", "AtlasLootWorldEvents" };
 	AtlasLoot_TableNames["RaresStranglethornVale"] = { "Stranglethorn Vale Rares", "AtlasLootWorldEvents" };
 	AtlasLoot_TableNames["RaresStranglethornVale2"] = { "Stranglethorn Vale Rares", "AtlasLootWorldEvents" };
+	AtlasLoot_TableNames["RaresStranglethornVale3"] = { "Stranglethorn Vale Rares", "AtlasLootWorldEvents" };
 	-- ACF-244 rare spawns END
 	AtlasLoot_TableNames["WORLDEVENTMENU"] = { AL["World Events"], "Menu" };
 	AtlasLoot_TableNames["ABYSSALMENU"] = { AL["Abyssal Council"], "Menu" };

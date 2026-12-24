@@ -115,7 +115,346 @@
     "rep_value": 5
   },
   "demote": [],
-  "rares": [],
+  "rares": [
+    {
+      "key": "nightrake",
+      "source": 685,
+      "name": "Nightrake",
+      "subname": "",
+      "level": 35,
+      "size": 1.15,
+      "display": 5291,
+      "respawn": 14400,
+      "shape": "roaming",
+      "trophy": {
+        "name": "Nightrake's Sickle Claw",
+        "display": 1498,
+        "description": "Black as pitch, and sharp enough to shave with."
+      },
+      "quests": {
+        "A": {
+          "ender_key": "hemet",
+          "title": "The Black Raptor",
+          "details": "This claw came from Nightrake, a black raptor that led the packs in the hills of northwestern Stranglethorn. Hunters who tracked it often found that it was tracking them.$B$BHemet Nesingwary Jr. at Nesingwary's Expedition has hunted every kind of beast in this jungle. He will want to see this claw.",
+          "objectives": "Bring Nightrake's Sickle Claw to Hemet Nesingwary Jr. at Nesingwary's Expedition.",
+          "request": "Back from the hunt, $N? Show me what you have there.",
+          "offer": "By my father's beard, a black one! I have followed those tracks for weeks and never had a clean shot.$B$BA fine kill, $N. Take this. A hunter should have something to show for a day like today."
+        },
+        "H": {
+          "ender_key": "ajeck",
+          "title": "The Black Raptor",
+          "details": "This claw came from Nightrake, a black raptor that led the packs in the hills of northwestern Stranglethorn. Hunters who tracked it often found that it was tracking them.$B$BAjeck Rouack at Nesingwary's Expedition is one of the best hunters in the camp. Show her the claw.",
+          "objectives": "Bring Nightrake's Sickle Claw to Ajeck Rouack at Nesingwary's Expedition.",
+          "request": "You have the look of someone with a story to tell, $N.",
+          "offer": "Nightrake? I lay in the grass two nights waiting for that beast, and it never came near me. Now I know why.$B$BWell hunted, $N. You have earned this."
+        }
+      },
+      "green": {
+        "base": 7448,
+        "name": "Nightrake Hide Girdle",
+        "ilvl": 37,
+        "req": 32,
+        "class": "rogue",
+        "role": "melee"
+      },
+      "blue": {
+        "base": 33265,
+        "name": "Nightrake's Talon Pendant",
+        "ilvl": 37,
+        "req": 32,
+        "class": "hunter",
+        "role": "melee"
+      },
+      "path": [
+        [
+          -11777.8,
+          447.7,
+          48.81
+        ],
+        [
+          -11826.2,
+          473.33,
+          47.87
+        ],
+        [
+          -11877.1,
+          479.7,
+          43.35
+        ],
+        [
+          -11920.4,
+          462.84,
+          43.14
+        ],
+        [
+          -11918.1,
+          514.16,
+          46.02
+        ],
+        [
+          -11895.8,
+          560.89,
+          45.72
+        ],
+        [
+          -11852.4,
+          640.93,
+          46.31
+        ],
+        [
+          -11857.5,
+          657.04,
+          46.81
+        ],
+        [
+          -11856.4,
+          678.57,
+          45.9
+        ],
+        [
+          -11824.3,
+          707.51,
+          44.71
+        ],
+        [
+          -11835.3,
+          685.64,
+          44.93
+        ],
+        [
+          -11836.3,
+          655.43,
+          44.68
+        ],
+        [
+          -11841.5,
+          579.89,
+          42.39
+        ],
+        [
+          -11850.5,
+          526.61,
+          46.12
+        ],
+        [
+          -11841.5,
+          579.89,
+          42.39
+        ],
+        [
+          -11836.3,
+          655.43,
+          44.68
+        ],
+        [
+          -11835.3,
+          685.64,
+          44.93
+        ],
+        [
+          -11824.3,
+          707.51,
+          44.71
+        ],
+        [
+          -11856.4,
+          678.57,
+          45.9
+        ],
+        [
+          -11857.5,
+          657.04,
+          46.81
+        ],
+        [
+          -11852.4,
+          640.93,
+          46.31
+        ],
+        [
+          -11895.8,
+          560.89,
+          45.72
+        ],
+        [
+          -11918.1,
+          514.16,
+          46.02
+        ],
+        [
+          -11920.4,
+          462.84,
+          43.14
+        ],
+        [
+          -11877.1,
+          479.7,
+          43.35
+        ],
+        [
+          -11826.2,
+          473.33,
+          47.87
+        ]
+      ],
+      "long_legs": [],
+      "area": "Roams the raptor hills of northwestern Stranglethorn Vale"
+    },
+    {
+      "key": "voss",
+      "source": 941,
+      "name": "Headtaker Voss",
+      "subname": "",
+      "level": 36,
+      "size": 1.15,
+      "display": 3723,
+      "respawn": 14400,
+      "shape": "camp",
+      "trophy": {
+        "name": "Voss's Shrunken Trophies",
+        "display": 7104,
+        "description": "A string of tiny heads. One of them is still scowling."
+      },
+      "quests": {
+        "A": {
+          "ender_key": "doren",
+          "title": "The Headtaker's Collection",
+          "details": "This string of shrunken heads was worn by Headtaker Voss, one of Colonel Kurzen's followers. Kurzen's men learned dark things in this jungle, and Voss learned them better than most.$B$BSome of these faces may have been soldiers of the Rebel Camp. Lieutenant Doren should have them.",
+          "objectives": "Bring Voss's Shrunken Trophies to Lieutenant Doren at the Rebel Camp.",
+          "request": "What have you brought me, $N?",
+          "offer": "Light preserve us. I knew some of these men. We will give them a proper burial tonight.$B$BVoss will take no more heads, and for that you have my thanks, $N."
+        },
+        "H": {
+          "ender_key": "kinweelay",
+          "title": "The Headtaker's Collection",
+          "details": "This string of shrunken heads was worn by Headtaker Voss, one of Colonel Kurzen's followers. The humans in that compound have been playing with troll magic they do not understand.$B$BKin'weelay at Grom'gol Base Camp knows a great deal about such things. Take the heads to Grom'gol.",
+          "objectives": "Bring Voss's Shrunken Trophies to Kin'weelay at Grom'gol Base Camp.",
+          "request": "I be smellin' bad mojo on you, $N.",
+          "offer": "Ha! Look at dis stitchin'. A human be makin' these, and makin' them badly. But the spirits inside be angry all the same.$B$BKin'weelay will set them free. You take dis, $N."
+        }
+      },
+      "green": {
+        "base": 4746,
+        "name": "Headtaker's Robe",
+        "ilvl": 38,
+        "req": 33,
+        "class": "warlock",
+        "role": "caster"
+      },
+      "blue": {
+        "base": 1992,
+        "name": "Voss's Favorite Head",
+        "ilvl": 38,
+        "req": 33,
+        "class": "warlock",
+        "role": "caster"
+      },
+      "points": [
+        [
+          -11478.9,
+          -774.74,
+          31.78,
+          0.334
+        ],
+        [
+          -11480.5,
+          -868.52,
+          37.25,
+          2.426
+        ],
+        [
+          -11525.8,
+          -849.02,
+          28.82,
+          4.702
+        ],
+        [
+          -11453.4,
+          -739.27,
+          29.22,
+          3.817
+        ]
+      ],
+      "area": "Kurzen's Compound, northeastern Stranglethorn Vale"
+    },
+    {
+      "key": "zanthul",
+      "source": 667,
+      "name": "Warlord Zan'thul",
+      "subname": "",
+      "level": 41,
+      "size": 1.15,
+      "display": 11233,
+      "respawn": 14400,
+      "shape": "camp",
+      "trophy": {
+        "name": "Zan'thul's Gilded Tusk",
+        "display": 18174,
+        "description": "Capped in gold and carved with a tally of skulls."
+      },
+      "quests": {
+        "A": {
+          "ender_key": "yohwa",
+          "title": "The Red Warlord",
+          "details": "This tusk belonged to Warlord Zan'thul, who led the Skullsplitter trolls into battle in blood-red armor. He carved a mark in it for every skull he split.$B$BSergeant Yohwa at the Rebel Camp keeps watch on the jungle trolls, and will want to know that their warlord is dead.",
+          "objectives": "Bring Zan'thul's Gilded Tusk to Sergeant Yohwa at the Rebel Camp.",
+          "request": "Report, $N.",
+          "offer": "That is a long tally, $N. I am glad nobody from this camp will be added to it.$B$BWithout Zan'thul, the Skullsplitters will fight among themselves for a while. That suits us fine."
+        },
+        "H": {
+          "ender_key": "aggrogosh",
+          "title": "The Red Warlord",
+          "details": "This tusk belonged to Warlord Zan'thul, who led the Skullsplitter trolls into battle in blood-red armor. He carved a mark in it for every skull he split.$B$BCommander Aggro'gosh at Grom'gol Base Camp counts the Skullsplitters among the enemies of the Horde. Bring the tusk to him.",
+          "objectives": "Bring Zan'thul's Gilded Tusk to Commander Aggro'gosh at Grom'gol Base Camp.",
+          "request": "What is it, $N?",
+          "offer": "Zan'thul! I hoped to face that one myself. He was a strong enemy, and it took a stronger one to bring him down.$B$BGrom'gol will remember this, $N. Lok'tar!"
+        }
+      },
+      "green": {
+        "base": 6425,
+        "name": "Skullsplitter War Girdle",
+        "ilvl": 43,
+        "req": 38,
+        "class": "warrior",
+        "role": "melee"
+      },
+      "blue": {
+        "base": 1680,
+        "name": "Zan'thul's Reckoning",
+        "ilvl": 43,
+        "req": 38,
+        "class": "warrior",
+        "role": "melee"
+      },
+      "points": [
+        [
+          -12831.7,
+          -745.38,
+          75.59,
+          0.559
+        ],
+        [
+          -12691.3,
+          -471.01,
+          29.61,
+          2.598
+        ],
+        [
+          -12529.9,
+          -740.9,
+          39.73,
+          2.51
+        ],
+        [
+          -12877.6,
+          -573.53,
+          51.14,
+          4.524
+        ]
+      ],
+      "area": "The Skullsplitter ruins of eastern Stranglethorn Vale"
+    }
+  ],
   "stock": [
     1552,
     2541,

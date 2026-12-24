@@ -248,7 +248,7 @@ def navmesh_follow(path, map_id, hop=50.0):
 
     def mesh_z(x, y, z):
         f = ask(f'{map_id} {x:.2f} {y:.2f} {z:.2f}')
-        return float(f[10]) if len(f) > 10 and f[4] == 'ON_MESH' else z
+        return float(f[9]) if len(f) > 9 and f[4] == 'ON_MESH' else z   # 7-9 = mesh x y z, 10 = slope angle
 
     out, bad, n = [], [], len(path)
     try:

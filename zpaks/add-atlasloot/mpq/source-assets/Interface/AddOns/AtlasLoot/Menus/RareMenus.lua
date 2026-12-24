@@ -8,5 +8,5 @@ local AL = LibStub("AceLocale-3.0"):GetLocale("AtlasLoot");
 		{ 5, "RaresCrystalsongForest", "INV_Misc_Head_Dragon_01", "=ds=Crystalsong Forest", "=q5=Level 79-80"};
 		{ 6, "RaresAzuremystIsle", "INV_Misc_Head_Dragon_01", "=ds=Azuremyst Isle", "=q5=Level 8-10"};
 		{ 7, "RaresDesolace", "INV_Misc_Head_Dragon_01", "=ds=Desolace", "=q5=Level 32-43"};
-		{ 8, "RaresStranglethornVale", "INV_Misc_Head_Dragon_01", "=ds=Stranglethorn Vale", "=q5=Level 37-45"};
+		{ 8, "RaresStranglethornVale", "INV_Misc_Head_Dragon_01", "=ds=Stranglethorn Vale", "=q5=Level 35-45"};
 	};
