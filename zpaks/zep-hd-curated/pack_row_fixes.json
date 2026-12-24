@@ -72,5 +72,16 @@
     }
    }
   }
+ },
+ "creature/furbolg2/furbolg2.m2": {
+  "note": "ACI-616: patch-hd-everything's furbolg displays are stock scale minus 0.3 (stock 1.5 -> 1.2 on 1012 and 1997); 2002 (Dal Bloodclaw, stock 1.5) was typed 0.2 instead of 1.2, a sixth of the size.",
+  "rows": {
+   "2002": {
+    "creature_model_scale": 1.2000000476837158,
+    "only_if": {
+     "creature_model_scale": "0.2000000029802322"
+    }
+   }
+  }
  }
 }

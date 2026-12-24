@@ -311,7 +311,7 @@ UPDATE `creaturedisplayinfo` SET `model_id` = 5036, `creature_model_scale` = '1.
 UPDATE `creaturedisplayinfo` SET `model_id` = 5036, `creature_model_scale` = '1.0000000000000000', `texture_variation_2` = '', `creature_geoset_data` = 17 WHERE `id` = 1999;
 UPDATE `creaturedisplayinfo` SET `model_id` = 5036, `creature_model_scale` = '1.1000000238418580', `texture_variation_2` = '', `creature_geoset_data` = 16 WHERE `id` = 2000;
 UPDATE `creaturedisplayinfo` SET `model_id` = 5036, `creature_model_scale` = '0.9499999880790710', `texture_variation_2` = '', `creature_geoset_data` = 16 WHERE `id` = 2001;
-UPDATE `creaturedisplayinfo` SET `model_id` = 5036, `creature_model_scale` = '0.2000000029802322', `texture_variation_2` = '', `creature_geoset_data` = 16 WHERE `id` = 2002;
+UPDATE `creaturedisplayinfo` SET `model_id` = 5036, `creature_model_scale` = '1.2000000476837158', `texture_variation_2` = '', `creature_geoset_data` = 16 WHERE `id` = 2002;
 UPDATE `creaturedisplayinfo` SET `model_id` = 5036, `creature_model_scale` = '1.1000000238418580', `texture_variation_2` = '', `creature_geoset_data` = 17 WHERE `id` = 2003;
 UPDATE `creaturedisplayinfo` SET `model_id` = 5036, `creature_model_scale` = '1.1499999761581420', `texture_variation_2` = '', `creature_geoset_data` = 16 WHERE `id` = 2004;
 UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'bogbeast2_red', `texture_variation_2` = 'bogbeast2_plants_red', `texture_variation_3` = 'bogbeast2_hair_red', `creature_geoset_data` = 3 WHERE `id` = 2022;
