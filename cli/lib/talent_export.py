@@ -1006,6 +1006,7 @@ def export_icons(icon_names: List[str], out_dir: Path,
     missing = no source BLP found, failed = source found but decode/save error.
     """
     from PIL import Image  # Pillow ships a BLP decoder
+    from lib.blp_image import decode_blp_rgb
 
     index = build_icon_index(dirs)
     out_dir = Path(out_dir)
@@ -1025,8 +1026,11 @@ def export_icons(icon_names: List[str], out_dir: Path,
             converted.append(name)
             continue
         try:
-            with Image.open(src) as im:
-                im.convert("RGBA").save(dst, "PNG")
+            if src.read_bytes()[8] == 3:              # uncompressed BGRA: Pillow cannot read it
+                Image.fromarray(decode_blp_rgb(src)).save(dst, "PNG")
+            else:
+                with Image.open(src) as im:
+                    im.convert("RGBA").save(dst, "PNG")
             converted.append(name)
         except Exception:
             failed.append(name)
