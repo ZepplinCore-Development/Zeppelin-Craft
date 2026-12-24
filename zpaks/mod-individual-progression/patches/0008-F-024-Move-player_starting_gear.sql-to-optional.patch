@@ -1,4 +1,4 @@
-From f8765052f73d7f29a5b6c30396a696fa7cc7a0e7 Mon Sep 17 00:00:00 2001
+From 07fe7d3c474c39d0e18a27aaaebef759828298d6 Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Fri, 30 Jan 2026 04:47:58 +0000
 Subject: [PATCH] F-024: Move player_starting_gear.sql to optional

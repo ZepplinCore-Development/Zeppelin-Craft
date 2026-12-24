@@ -1,4 +1,4 @@
-From 2d77f9918bbba7480627c8ebd18dc16a0697e7d2 Mon Sep 17 00:00:00 2001
+From 3988faa5c09853f6c8ef775554aeffd6e24a2dc5 Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Sat, 7 Mar 2026 12:20:03 +0000
 Subject: [PATCH] F-024: Rename SQL folders for AzerothCore auto-import

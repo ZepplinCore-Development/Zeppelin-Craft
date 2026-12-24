@@ -1,4 +1,4 @@
-From a73962864e7ff1bd388e4f65edbddd5c3e158440 Mon Sep 17 00:00:00 2001
+From 190da5f492cd62045b84a9d57db937c7ff8c7108 Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Fri, 30 Jan 2026 04:47:46 +0000
 Subject: [PATCH] F-024: Move warlock_pet_stats.sql to optional

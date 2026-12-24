@@ -1,4 +1,4 @@
-From 6844c3174af5af11c6284cfb7430b989523dde9f Mon Sep 17 00:00:00 2001
+From a2c8f4fd09a729ea593a5a274016e98a70812799 Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Fri, 30 Jan 2026 04:47:38 +0000
 Subject: [PATCH] F-024: Move vanilla_vendors.sql to optional

@@ -1,0 +1,312 @@
+From edce8acd6aed0153e6b4a8cda8ecac0da0fdfe23 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Fri, 25 Dec 2026 03:18:00 +0800
+Subject: [PATCH] WIP: ACI-617 - account-wide achievements (ACF-254)
+
+At login a character gets every achievement of its account, in memory only and
+without telling anybody; titles included, metas met by it complete silently.
+New characters table account_achievement keeps them past a deleted character.
+HasAchievedSelf() is the per-character check.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
+---
+ .../Implementation/CharacterDatabase.cpp      |  5 ++
+ .../Implementation/CharacterDatabase.h        |  4 +
+ .../game/Achievements/AchievementMgr.cpp      | 89 ++++++++++++++++++-
+ src/server/game/Achievements/AchievementMgr.h |  5 ++
+ src/server/game/Entities/Player/Player.cpp    |  5 ++
+ src/server/game/Entities/Player/Player.h      |  3 +
+ .../game/Entities/Player/PlayerStorage.cpp    |  2 +
+ src/server/game/Handlers/CharacterHandler.cpp |  6 ++
+ 8 files changed, 116 insertions(+), 3 deletions(-)
+
+diff --git a/src/server/database/Database/Implementation/CharacterDatabase.cpp b/src/server/database/Database/Implementation/CharacterDatabase.cpp
+index bb6bda6ff..05b6aea6a 100644
+--- a/src/server/database/Database/Implementation/CharacterDatabase.cpp
++++ b/src/server/database/Database/Implementation/CharacterDatabase.cpp
+@@ -675,6 +675,11 @@ void CharacterDatabaseConnection::DoPrepareStatements()
+     PrepareStatement(CHAR_DEL_CHARACTER_ZEP_GEOSETS, "DELETE FROM character_customizations WHERE guid = ? AND (customization = 5 OR customization BETWEEN 10 AND 15)", CONNECTION_ASYNC);
+     // CUSTOM (F-236): the worgen human form look (100 + look index 0..15), cleared on race or gender change
+     PrepareStatement(CHAR_DEL_CHARACTER_ZEP_FORM, "DELETE FROM character_customizations WHERE guid = ? AND customization BETWEEN 100 AND 116", CONNECTION_ASYNC);
++    // CUSTOM (ACF-254): achievements earned on the account. account_achievement outlives a deleted character;
++    // the characters' own rows are read too, so anything not in it yet still counts.
++    PrepareStatement(CHAR_SEL_ACCOUNT_ACHIEVEMENTS, "SELECT achievement, MIN(date) FROM (SELECT achievement, date FROM account_achievement WHERE account = ? "
++        "UNION ALL SELECT ca.achievement, ca.date FROM characters c INNER JOIN character_achievement ca ON ca.guid = c.guid WHERE c.account = ?) a GROUP BY achievement", CONNECTION_ASYNC);
++    PrepareStatement(CHAR_INS_ACCOUNT_ACHIEVEMENT, "INSERT INTO account_achievement (account, achievement, date) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE date = LEAST(date, VALUES(date))", CONNECTION_ASYNC);
+ }
+ 
+ CharacterDatabaseConnection::CharacterDatabaseConnection(MySQLConnectionInfo& connInfo) : MySQLConnection(connInfo)
+diff --git a/src/server/database/Database/Implementation/CharacterDatabase.h b/src/server/database/Database/Implementation/CharacterDatabase.h
+index d682d94f0..b108b56fe 100644
+--- a/src/server/database/Database/Implementation/CharacterDatabase.h
++++ b/src/server/database/Database/Implementation/CharacterDatabase.h
+@@ -555,6 +555,10 @@ enum CharacterDatabaseStatements : uint32
+     CHAR_DEL_CHARACTER_ZEP_GEOSETS,         // CUSTOM (F-230)
+     CHAR_DEL_CHARACTER_ZEP_FORM,            // CUSTOM (F-236)
+ 
++    // CUSTOM (ACF-254): account-wide achievements
++    CHAR_SEL_ACCOUNT_ACHIEVEMENTS,
++    CHAR_INS_ACCOUNT_ACHIEVEMENT,
++
+     MAX_CHARACTERDATABASE_STATEMENTS
+ };
+ 
+diff --git a/src/server/game/Achievements/AchievementMgr.cpp b/src/server/game/Achievements/AchievementMgr.cpp
+index 52f571b79..38f41eba7 100644
+--- a/src/server/game/Achievements/AchievementMgr.cpp
++++ b/src/server/game/Achievements/AchievementMgr.cpp
+@@ -584,6 +584,13 @@ void AchievementMgr::SaveToDB(CharacterDatabaseTransaction trans)
+             stmt->SetData(2, uint32(iter->second.date));
+             trans->Append(stmt);
+ 
++            // CUSTOM (ACF-254)
++            stmt = CharacterDatabase.GetPreparedStatement(CHAR_INS_ACCOUNT_ACHIEVEMENT);
++            stmt->SetData(0, GetPlayer()->GetSession()->GetAccountId());
++            stmt->SetData(1, iter->first);
++            stmt->SetData(2, uint32(iter->second.date));
++            trans->Append(stmt);
++
+             iter->second.changed = false;
+ 
+             sScriptMgr->OnPlayerAchievementSave(trans, GetPlayer(), iter->first, iter->second);
+@@ -704,8 +711,68 @@ void AchievementMgr::LoadFromDB(PreparedQueryResult achievementResult, PreparedQ
+     }
+ }
+ 
++// CUSTOM (ACF-254): every achievement of the account counts as completed on this character. The shared ones live in
++// memory only, so character_achievement keeps saying who earned what (Individual Progression reads that).
++void AchievementMgr::LoadAccountAchievements(PreparedQueryResult result)
++{
++    if (!result)
++        return;
++
++    do
++    {
++        Field* fields = result->Fetch();
++        uint32 achievementId = fields[0].Get<uint16>();
++
++        AchievementEntry const* achievement = sAchievementStore.LookupEntry(achievementId);
++        if (!achievement || HasAchieved(achievementId))
++            continue;
++
++        CompletedAchievementData& ca = _completedAchievements[achievementId];
++        ca.date = time_t(fields[1].Get<uint32>());
++        ca.changed = false;
++        ca.shared = true;
++
++        AchievementReward const* reward = sAchievementMgr->GetAchievementReward(achievement);
++        if (!reward)
++            continue;
++
++        // 1793 is the only gender-specific title, see CompletedAchievement
++        uint8 const side = achievementId == 1793 ? GetPlayer()->getGender() : uint8(Player::TeamIdForRace(GetPlayer()->getRace()));
++        uint32 titleId = reward->titleId[side];
++        if (!titleId)
++        {
++            // earned on the other faction: this side's version of the title, or the same title if it has none
++            titleId = reward->titleId[side ? 0 : 1];
++            for (auto const& [allianceTitle, hordeTitle] : sObjectMgr->FactionChangeTitles)
++            {
++                if (titleId == (side == TEAM_HORDE ? allianceTitle : hordeTitle))
++                {
++                    titleId = side == TEAM_HORDE ? hordeTitle : allianceTitle;
++                    break;
++                }
++            }
++        }
++
++        // the flag only: Player::SetTitle would announce it
++        if (CharTitlesEntry const* titleEntry = sCharTitlesStore.LookupEntry(titleId))
++            GetPlayer()->SetFlag(PLAYER__FIELD_KNOWN_TITLES + titleEntry->bit_index / 32, 1u << (titleEntry->bit_index % 32));
++    } while (result->NextRow());
++}
++
++// CUSTOM (ACF-254): metas whose last part came from another character complete at login, silently.
++void AchievementMgr::CompleteAccountMetaAchievements()
++{
++    _silent = true;
++    UpdateAchievementCriteria(ACHIEVEMENT_CRITERIA_TYPE_COMPLETE_ACHIEVEMENT);
++    UpdateAchievementCriteria(ACHIEVEMENT_CRITERIA_TYPE_EARN_ACHIEVEMENT_POINTS);
++    _silent = false;
++}
++
+ void AchievementMgr::SendAchievementEarned(AchievementEntry const* achievement) const
+ {
++    if (_silent)
++        return;
++
+     if (GetPlayer()->GetSession()->PlayerLoading())
+         return;
+ 
+@@ -772,6 +839,10 @@ void AchievementMgr::SendAchievementEarned(AchievementEntry const* achievement)
+ 
+ void AchievementMgr::SendCriteriaUpdate(AchievementCriteriaEntry const* entry, CriteriaProgress const* progress, uint32 timeElapsed, bool timedCompleted) const
+ {
++    // CUSTOM (ACF-254): at login SendAllAchievementData follows
++    if (_silent)
++        return;
++
+     WorldPacket data(SMSG_CRITERIA_UPDATE, 8 + 4 + 8);
+     data << uint32(entry->ID);
+ 
+@@ -1842,7 +1913,7 @@ bool AchievementMgr::IsCompletedCriteria(AchievementCriteriaEntry const* achieve
+             bool isRaceSpecific = std::ranges::find(raceSpecificRealmFirstAchievements, achievement->ID) != std::ranges::end(raceSpecificRealmFirstAchievements);
+             if (isRaceSpecific)
+                 for (uint32 raceAchievementId : raceSpecificRealmFirstAchievements)
+-                    if (raceAchievementId != achievement->ID && HasAchieved(raceAchievementId))
++                    if (raceAchievementId != achievement->ID && HasAchievedSelf(raceAchievementId)) // CUSTOM (ACF-254): per character
+                         return false;
+         }
+     }
+@@ -2315,7 +2386,8 @@ void AchievementMgr::CompletedAchievement(AchievementEntry const* achievement)
+     ca.date = GameTime::GetGameTime().count();
+     ca.changed = true;
+ 
+-    sScriptMgr->OnPlayerAchievementComplete(GetPlayer(), achievement);
++    if (!_silent) // CUSTOM (ACF-254)
++        sScriptMgr->OnPlayerAchievementComplete(GetPlayer(), achievement);
+ 
+     // pussywizard: set all progress counters to 0, so progress will be deleted from db during save
+     {
+@@ -2362,7 +2434,12 @@ void AchievementMgr::CompletedAchievement(AchievementEntry const* achievement)
+     //! condition fields to the condition system.
+     if (uint32 titleId = reward->titleId[achievement->ID == 1793 ? GetPlayer()->getGender() : uint8(GetPlayer()->GetTeamId())])
+         if (CharTitlesEntry const* titleEntry = sCharTitlesStore.LookupEntry(titleId))
+-            GetPlayer()->SetTitle(titleEntry);
++        {
++            if (_silent) // CUSTOM (ACF-254): SetTitle would announce it
++                GetPlayer()->SetFlag(PLAYER__FIELD_KNOWN_TITLES + titleEntry->bit_index / 32, 1u << (titleEntry->bit_index % 32));
++            else
++                GetPlayer()->SetTitle(titleEntry);
++        }
+ 
+     // mail
+     if (reward->sender)
+@@ -2461,6 +2538,12 @@ bool AchievementMgr::HasAchieved(uint32 achievementId) const
+     return _completedAchievements.find(achievementId) != _completedAchievements.end();
+ }
+ 
++bool AchievementMgr::HasAchievedSelf(uint32 achievementId) const
++{
++    auto itr = _completedAchievements.find(achievementId);
++    return itr != _completedAchievements.end() && !itr->second.shared;
++}
++
+ bool AchievementMgr::CanUpdateCriteria(AchievementCriteriaEntry const* criteria, AchievementEntry const* achievement)
+ {
+     if (sDisableMgr->IsDisabledFor(DISABLE_TYPE_ACHIEVEMENT_CRITERIA, criteria->ID, nullptr))
+diff --git a/src/server/game/Achievements/AchievementMgr.h b/src/server/game/Achievements/AchievementMgr.h
+index 268084e84..ca7cfa4b2 100644
+--- a/src/server/game/Achievements/AchievementMgr.h
++++ b/src/server/game/Achievements/AchievementMgr.h
+@@ -280,6 +280,7 @@ struct CompletedAchievementData
+ {
+     time_t date;
+     bool changed;
++    bool shared = false;    // CUSTOM (ACF-254): earned by another character of the account, never saved for this one
+ };
+ 
+ typedef std::unordered_map<uint32, CriteriaProgress> CriteriaProgressMap;
+@@ -298,6 +299,8 @@ public:
+     void Reset();
+     static void DeleteFromDB(ObjectGuid::LowType lowguid);
+     void LoadFromDB(PreparedQueryResult achievementResult, PreparedQueryResult criteriaResult, PreparedQueryResult offlineUpdatesResult);
++    void LoadAccountAchievements(PreparedQueryResult result);
++    void CompleteAccountMetaAchievements();
+     void SaveToDB(CharacterDatabaseTransaction trans);
+     void ResetAchievementCriteria(AchievementCriteriaCondition condition, uint32 value, bool evenIfCriteriaComplete = false);
+     void UpdateAchievementCriteria(AchievementCriteriaTypes type, uint32 miscValue1 = 0, uint32 miscValue2 = 0, Unit* unit = nullptr);
+@@ -306,6 +309,7 @@ public:
+     void SendAllAchievementData() const;
+     void SendRespondInspectAchievements(Player* player) const;
+     [[nodiscard]] bool HasAchieved(uint32 achievementId) const;
++    [[nodiscard]] bool HasAchievedSelf(uint32 achievementId) const;
+     [[nodiscard]] Player* GetPlayer() const { return _player; }
+ 
+     void Update(uint32 timeDiff);
+@@ -334,6 +338,7 @@ private:
+     void ProcessOfflineUpdatesQueue();
+ 
+     Player* _player;
++    bool _silent = false;   // CUSTOM (ACF-254): complete achievements without telling anybody
+     CriteriaProgressMap _criteriaProgress;
+     CompletedAchievementMap _completedAchievements;
+     typedef std::map<uint32, uint32> TimedAchievementMap;
+diff --git a/src/server/game/Entities/Player/Player.cpp b/src/server/game/Entities/Player/Player.cpp
+index 39520d641..ed1ad206b 100644
+--- a/src/server/game/Entities/Player/Player.cpp
++++ b/src/server/game/Entities/Player/Player.cpp
+@@ -14437,6 +14437,11 @@ bool Player::HasAchieved(uint32 achievementId) const
+     return m_achievementMgr->HasAchieved(achievementId);
+ }
+ 
++bool Player::HasAchievedSelf(uint32 achievementId) const
++{
++    return m_achievementMgr->HasAchievedSelf(achievementId);
++}
++
+ void Player::StartTimedAchievement(AchievementCriteriaTimedTypes type, uint32 entry, uint32 timeLost/* = 0*/)
+ {
+     m_achievementMgr->StartTimedAchievement(type, entry, timeLost);
+diff --git a/src/server/game/Entities/Player/Player.h b/src/server/game/Entities/Player/Player.h
+index 83af93aa4..c9f65a72e 100644
+--- a/src/server/game/Entities/Player/Player.h
++++ b/src/server/game/Entities/Player/Player.h
+@@ -891,6 +891,7 @@ enum PlayerLoginQueryIndex
+     PLAYER_LOGIN_QUERY_LOAD_PET_SLOTS                    = 37,
+     PLAYER_LOGIN_QUERY_LOAD_OFFLINE_ACHIEVEMENTS_UPDATES = 38,
+     PLAYER_LOGIN_QUERY_LOAD_CUSTOMIZATIONS               = 39,   // CUSTOM (F-151)
++    PLAYER_LOGIN_QUERY_LOAD_ACCOUNT_ACHIEVEMENTS         = 40,   // CUSTOM (ACF-254)
+     MAX_PLAYER_LOGIN_QUERY
+ };
+ 
+@@ -2616,6 +2617,8 @@ public:
+ 
+     void SendRespondInspectAchievements(Player* player) const;
+     [[nodiscard]] bool HasAchieved(uint32 achievementId) const;
++    // CUSTOM (ACF-254): earned by this character itself, not shared from another character of the account
++    [[nodiscard]] bool HasAchievedSelf(uint32 achievementId) const;
+     void ResetAchievements();
+     void CheckAllAchievementCriteria();
+     void ResetAchievementCriteria(AchievementCriteriaCondition condition, uint32 value, bool evenIfCriteriaComplete = false);
+diff --git a/src/server/game/Entities/Player/PlayerStorage.cpp b/src/server/game/Entities/Player/PlayerStorage.cpp
+index 240a9c1ef..d59c93aa8 100644
+--- a/src/server/game/Entities/Player/PlayerStorage.cpp
++++ b/src/server/game/Entities/Player/PlayerStorage.cpp
+@@ -5116,6 +5116,7 @@ bool Player::LoadFromDB(ObjectGuid playerGuid, CharacterDatabaseQueryHolder cons
+ 
+     // load achievements before anything else to prevent multiple gains for the same achievement/criteria on every loading (as loading does call UpdateAchievementCriteria)
+     m_achievementMgr->LoadFromDB(holder.GetPreparedResult(PLAYER_LOGIN_QUERY_LOAD_ACHIEVEMENTS), holder.GetPreparedResult(PLAYER_LOGIN_QUERY_LOAD_CRITERIA_PROGRESS), holder.GetPreparedResult(PLAYER_LOGIN_QUERY_LOAD_OFFLINE_ACHIEVEMENTS_UPDATES));
++    m_achievementMgr->LoadAccountAchievements(holder.GetPreparedResult(PLAYER_LOGIN_QUERY_LOAD_ACCOUNT_ACHIEVEMENTS)); // CUSTOM (ACF-254)
+ 
+     uint32 money = fields[8].Get<uint32>();
+     if (money > MAX_MONEY_AMOUNT)
+@@ -5723,6 +5724,7 @@ bool Player::LoadFromDB(ObjectGuid playerGuid, CharacterDatabaseQueryHolder cons
+     _LoadDeclinedNames(holder.GetPreparedResult(PLAYER_LOGIN_QUERY_LOAD_DECLINED_NAMES));
+ 
+     //m_achievementMgr->CheckAllAchievementCriteria(); // pussywizard: disabled this
++    m_achievementMgr->CompleteAccountMetaAchievements(); // CUSTOM (ACF-254)
+ 
+     _LoadEquipmentSets(holder.GetPreparedResult(PLAYER_LOGIN_QUERY_LOAD_EQUIPMENT_SETS));
+ 
+diff --git a/src/server/game/Handlers/CharacterHandler.cpp b/src/server/game/Handlers/CharacterHandler.cpp
+index 9b80e74ef..6a4986766 100644
+--- a/src/server/game/Handlers/CharacterHandler.cpp
++++ b/src/server/game/Handlers/CharacterHandler.cpp
+@@ -200,6 +200,12 @@ bool LoginQueryHolder::Initialize()
+     stmt->SetData(0, rawGUID);
+     res &= SetPreparedQuery(PLAYER_LOGIN_QUERY_LOAD_ACHIEVEMENTS, stmt);
+ 
++    // CUSTOM (ACF-254)
++    stmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_ACCOUNT_ACHIEVEMENTS);
++    stmt->SetData(0, _accountId);
++    stmt->SetData(1, _accountId);
++    res &= SetPreparedQuery(PLAYER_LOGIN_QUERY_LOAD_ACCOUNT_ACHIEVEMENTS, stmt);
++
+     stmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_CHARACTER_CRITERIAPROGRESS);
+     stmt->SetData(0, rawGUID);
+     res &= SetPreparedQuery(PLAYER_LOGIN_QUERY_LOAD_CRITERIA_PROGRESS, stmt);
+-- 
+2.34.1
+

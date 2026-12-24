@@ -1,0 +1,51 @@
+From 614b4d1bead5cafbb8a3aa93861d690eec1e90b9 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Fri, 25 Dec 2026 03:18:00 +0800
+Subject: [PATCH] WIP: ACI-617 - progression reads only the character's own
+ achievements (ACF-254)
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
+---
+ src/IndividualProgression.cpp    | 4 ++--
+ src/cs_individualProgression.cpp | 2 +-
+ 2 files changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/src/IndividualProgression.cpp b/src/IndividualProgression.cpp
+index 67c926e..43de9ee 100644
+--- a/src/IndividualProgression.cpp
++++ b/src/IndividualProgression.cpp
+@@ -769,7 +769,7 @@ void IndividualProgression::checkIPProgression(Player* killer)
+ 
+     for (auto const& [achievementId, progState] : achievementMap)
+     {
+-        if (killer->HasAchieved(achievementId))
++        if (killer->HasAchievedSelf(achievementId))
+         {
+             if (currentState < progState)
+                 UpdateProgressionState(killer, progState);
+@@ -921,7 +921,7 @@ void IndividualProgression::CleanUpVanillaPvpTitles(Player* player)
+     {
+ 		uint32_t achievementId = AchievementData[i].TitleId[teamId];
+ 
+-		if (highestRank == i || !player->HasAchieved(achievementId))
++		if (highestRank == i || !player->HasAchievedSelf(achievementId))
+ 			continue;
+ 
+ 		RemovePlayerAchievement(playerGUID, achievementId);
+diff --git a/src/cs_individualProgression.cpp b/src/cs_individualProgression.cpp
+index 9baf284..73ff1b3 100644
+--- a/src/cs_individualProgression.cpp
++++ b/src/cs_individualProgression.cpp
+@@ -60,7 +60,7 @@ public:
+             if (progressionId < progressionLevel || progressionId >= currentState)
+                 continue;
+ 
+-            if (target->HasAchieved(achievementId))
++            if (target->HasAchievedSelf(achievementId))
+                 sIndividualProgression->RemovePlayerAchievement(playerGUID, achievementId);
+         }
+     }
+-- 
+2.34.1
+

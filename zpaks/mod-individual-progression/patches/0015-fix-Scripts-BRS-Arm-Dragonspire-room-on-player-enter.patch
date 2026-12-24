@@ -1,4 +1,4 @@
-From c8a039cd2d774b130ccc6d1982633e945aaf9114 Mon Sep 17 00:00:00 2001
+From a2bd0ab2d10ac9fbfb1e9b9bfec34240d8919169 Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Sat, 30 May 2026 01:48:29 +0000
 Subject: [PATCH] fix(Scripts/BRS): Arm Dragonspire room on player enter for

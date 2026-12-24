@@ -1,4 +1,4 @@
-From bb4318e77556dabe0b1f401261f08df9f3ce7a83 Mon Sep 17 00:00:00 2001
+From 811333dc8e533177e86bbf796036b88f909be111 Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Fri, 30 Jan 2026 04:47:54 +0000
 Subject: [PATCH] F-024: Move mounts_and_riding.sql to optional
