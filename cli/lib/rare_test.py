@@ -64,6 +64,10 @@ def respawn_dead(entry, log=print):
 # barely scratches (Gravewing took 7 x 25 s). Worn for the tested kill too (re-applied each try: a revive strips it):
 # ungeared test chars died to Crystalsong elites; the test proves spawn, loot and quest, not balance.
 CYCLE_BUFF = 48869
+# Death Touch: instant, 50,000 yd range, kills any unit. How the cycle kills the rares that are NOT under test: a melee
+# chase never landed on a fast swimmer (Rippa ~8 yd/s: 353 of 354 samples at full health, ACI-610) and even at 4x run
+# speed it took 7 tries. Learned for the cycle only, unlearned before the rare under test is played.
+CYCLE_KILL = 5
 
 
 ZONE_PTS = []   # (x, y, z) of every rare spot/path point in the zone under test: set by run()
@@ -131,20 +135,45 @@ def _cycle_resight(tq, entry, map_id, log=print):
     return None
 
 
+def _death_touch(tq, o, log=print):
+    """Kill the sighted unit `o` from where the bot stands. True once the server reports it dead (or despawned)."""
+    try:
+        r = tq.call('interact.cast', spell_id=CYCLE_KILL, target={'guid': int(o['guid'])}, timeout_ms=3000)
+    except Exception as e:   # noqa: BLE001 - e.g. the guid left the bot's sight: the caller re-sights
+        r = {'detail': str(e)[:100]}
+    if r.get('ok'):
+        time.sleep(1)
+        now = [x for x in tq.call('interact.find', entry=int(o['entry']), radius=300, limit=5).get('objects', [])
+               if int(x['guid']) == int(o['guid'])]
+        if not now or now[0].get('health', 0) == 0:
+            return True
+        r['detail'] = f"cast went off, still {now[0]['health']} health"
+    log(f"    Death Touch: {r.get('detail')}")
+    return False
+
+
 def bring_up(entry, map_id, zone=None, home=None, log=print, budget=1500):
     """Cycle the zone event until `entry` is the live rare (ACF-244 Rare Hunts: one rare per zone at a time).
 
     In GM mode (.gm on: creatures ignore the bot, its swings still land) read the live rare (`.zeprare`),
-    teleport to it (`.go xyz` = its CURRENT position, so a patroller is met too), kill it with the bot's own
-    attacks, then `.respawn creature guid` its spawn so the zone pool rolls the next rare at once instead of
-    after 300 s. `.die` is no use: chat.say runs after combat.kill returns, and that clears the selection.
+    teleport to it (`.go xyz` = its CURRENT position, so a patroller is met too), kill it with Death Touch
+    (`_death_touch`; the bot's own attacks are the fallback), then `.respawn creature guid` its spawn so the zone
+    pool rolls the next rare at once instead of after 300 s. `.die` is no use: chat.say runs after combat.kill returns, and that clears the selection.
     `.zeprare` answers for the zone the GM STANDS IN: a character outside the plan's zone (`zone`) is first sent
     to `home` (x, y, z: the rare's own spawn point), else it cycles another zone's rare forever.
     `.go xyz x y` without z lands on the lowest ground (a canyon floor under a mesa rare: "too far" every kill),
     so once the rare is in sight the GM hops onto its exact x, y, z.
     Returns the live state dict, or None at the budget."""
+    try:
+        return _bring_up(entry, map_id, zone, home, log, budget)
+    finally:
+        gm(f'.unlearn {CYCLE_KILL}', log=log)
+
+
+def _bring_up(entry, map_id, zone, home, log, budget):
     tq = _tq()
     gm('.gm on', log=log)
+    gm(f'.learn {CYCLE_KILL}', log=log)
     t0, kills = time.time(), 0
     while time.time() - t0 < budget:
         _cycle_alive(tq, log)
@@ -195,6 +224,9 @@ def bring_up(entry, map_id, zone=None, home=None, log=print, budget=1500):
                 # seconds ("target gone"), and an unchecked dead bot answered "we died" for the rest of the budget
                 # (ACI-610: Roloch never came up behind 80 Rippa tries)
                 _cycle_alive(tq, log)
+                if _death_touch(tq, o, log):
+                    res = {'killed': True}
+                    break
                 gm(f".go xyz {o['x']:.1f} {o['y']:.1f} {o['z'] + 1:.1f} {map_id}", log=log)   # same height as it
                 time.sleep(1)
                 gm(f'.aura {CYCLE_BUFF}', log=log)   # no selection: on the bot itself (re-applied: it may have run out)
