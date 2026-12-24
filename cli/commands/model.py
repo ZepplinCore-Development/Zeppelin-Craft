@@ -2414,6 +2414,53 @@ def model_anim_weights(paths, anim_id, weights):
                            f"weight {freq:5d}  next {vnext} alias {alias}")
 
 
+@model.command('split-bone')
+@click.argument('m2_path', type=click.Path(exists=True, dir_okay=False))
+@click.option('--bone', type=int, default=None, help='Body root bone to make the torso key bone')
+@click.option('--blend', type=int, default=None, help='Also set the blend time (ms) of attack and wound sequences')
+def model_split_bone(m2_path, bone, blend):
+    """ACI-191: make a SWIMMING or FLYING creature attack with its whole body.
+
+    While a unit swims, flies or moves, the 3.3.5a client plays its attack, wound
+    and cast on one key bone and what hangs under it: key bone 4 (SpineLow) if the
+    model has it, else 6 (Head). The rest keeps the swim loop. With neither, no
+    attack plays at all. Many retail models have only Head, so only the head bites.
+
+    Without --bone: report which skinned bones an attack drives in water.
+    With --bone N: make N key bone 4 and hang it under bone 0 (it needs a parent,
+    or the attack never ends and the client hangs).
+
+    \b
+    Traps: v264 only; bone 0 must be still; use the untouched attack keys, not a
+    head-rebased copy; edits in place and clears the parsed-assets copy (the file
+    size does not change, so a parse build would skip it).
+
+    \b
+    Example:
+        zep model split-bone zpaks/zep-models/mpq/source-assets/Creature/MonstrousEel/monstrouseel.m2 --bone 1 --blend 150
+    """
+    from lib.m2_split_bone import report, split_at
+    p = Path(m2_path)
+    data = p.read_bytes()
+
+    def show(label, d):
+        key, idx, drives, rest = report(d)
+        click.echo(f'{label}: torso key bone {key} on bone {idx}; attack in water drives skinned bones '
+                   f'{sorted(drives)}, not {sorted(rest)}')
+    try:
+        show('Now', data)
+        if bone is None:
+            return
+        out, lines = split_at(data, bone, blend)
+    except ValueError as e:
+        raise click.ClickException(str(e))
+    p.write_bytes(out)
+    for line in lines:
+        click.echo('  ' + line)
+    show('After', out)
+    _invalidate_parsed(p)
+
+
 @model.command('wheel-spin')
 @click.argument('m2_path', type=click.Path(exists=True, dir_okay=False))
 @click.option('--turns', 'turns_spec', default=None,

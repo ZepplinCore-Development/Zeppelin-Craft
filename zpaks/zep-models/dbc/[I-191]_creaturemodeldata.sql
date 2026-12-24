@@ -10,18 +10,14 @@
 -- no attack, ElectricEel (DF) heavyweight crash. Converter ruled out (Legion
 -- == Shadowlands MultiConverter core).
 --
--- FINAL: back to MonstrousEel (FDID 369377), freshly re-exported by user with
--- LOD skins, retroported via the wine toolchain (MD21->MD20). It loads cleanly
--- (36 bones, 35 cam / 10 light / 4 particle — modest, no crash) and has the
--- classic keybones (head=6@4, root=26@1, jaw=7@6). Its native attack baked a
--- 2.77u whole-body lunge into the head subtree (the original head-launch /
--- skin-stretch bug). Two post-conversion fixes applied (see Retroport note):
---   1. globalFlags 0x202089 -> 0x9 (strip modern bits the 3.3.5 client
---      mis-reads).
---   2. Combat-sequence translations (ready/attack/crit/wound) damped to
---      <=0.45u per bone, ROTATIONS untouched — converts the un-renderable
---      lunge into a stock-ManaWurm-style rotation-driven snap. head-subtree
---      attack translation 2.77 -> 0.45.
+-- FINAL: MonstrousEel (FDID 369377), freshly re-exported by user with LOD
+-- skins, retroported via the wine toolchain (MD21->MD20), attack keys untouched.
+-- While a unit swims the client plays attacks on key bone 4 (SpineLow) or else
+-- 6 (Head) only, and this model has just Head, so only the head attacked. Post-
+-- conversion fixes:
+--   1. globalFlags 0x202089 -> 0x9 (modern bits stripped).
+--   2. `zep model split-bone <m2> --bone 1 --blend 150`: the body root becomes
+--      SpineLow under bone 0, so the whole body attacks in water.
 --
 -- collision / footprint / sound_data inherited from ManaWurm 2210. Geo box
 -- from M2 vertex bounds (model ~8u long — per-display scale 0.8-1.0).
