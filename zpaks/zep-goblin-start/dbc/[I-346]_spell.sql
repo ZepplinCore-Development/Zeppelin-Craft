@@ -16,12 +16,10 @@
 --    (reference_cata_spell_radius_max_index). Here: effect 1 -> index 8 = 5 yards, which
 --    matches the tooltip; effect 2 -> index 16 = 1 yard.
 --
--- 2. **Effect 1 damages nobody, and that is retail.** Target b = 7
---    TARGET_UNIT_SRC_AREA_ENTRY selects units by creature entry through a SourceType-13
---    condition, and NEITHER donor carries one for 42807 — so the 87-112 fire damage lands
---    on nothing. That is the correct outcome, not a gap to close: 87-112 would one-shot a
---    level-5 goblin, and retail plainly does not kill you for grenading a mine. The
---    player-visible half of the spell is the visual plus effect 2.
+-- 2. Effect 1 must damage nobody (87-112 would one-shot a level-5 goblin). Target b = 7
+--    TARGET_UNIT_SRC_AREA_ENTRY picks units through a SourceType-13 condition; with none, AC
+--    hits every attackable unit. The condition that makes it hit nothing is in
+--    sql/zz_[I-346]_lost_isles_land_mines.sql.
 --
 -- Effect 2 is ACTIVATE_OBJECT with MiscValue 15 = GameObjectActions::Despawn over
 -- target b = 51 TARGET_GAMEOBJECT_SRC_AREA at 1 yard — it despawns the mine it just blew
@@ -96,3 +94,17 @@ INSERT INTO spell SET
   `effect_spell_class_mask_a_2` = 0,
   `effect_spell_class_mask_b_2` = 0,
   `effect_spell_class_mask_c_2` = 0;
+
+-- 73425 Satchel of Grenades - Effect (defined in [AUTO,F-011]_spell.sql). The Land Mine carries
+-- GO_FLAG_NOT_SELECTABLE so it cannot be clicked, and AC's `GameObject::Use()` refuses such a
+-- GO for spells too. Effects run in order on each target: effect 1 now unlocks the mine
+-- (MiscValue 17 = GameObjectActions::MakeActive), effect 2 stays the emitted dummy, and
+-- effect 3 is the original Open (MiscValue 8) with the same target (52) and radius.
+UPDATE spell SET
+  `effect_misc_value_a_1` = 17,
+  `effect_3` = 86,
+  `effect_die_sides_3` = 1,
+  `effect_misc_value_a_3` = 8,
+  `effect_radius_index_3` = 8,
+  `effect_implicit_target_a_3` = 52
+WHERE id = 73425;

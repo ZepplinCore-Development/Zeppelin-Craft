@@ -35,6 +35,9 @@
 -- (GameObject.cpp:1709). Condition 13/1/73425 -> 31/0/5/202472 restricts the spell to
 -- these objects.
 --
+-- 6950150 (tdb434) is NOT shipped: it sat exactly on 6950108, so one grenade there gave two
+-- credits. 57 mines ship.
+--
 -- Guids 6950101-6950158: hand block, above the F-199/F-202 gathering nodes (max 6950062)
 -- and far above the AUTO sequential Lost Isles range (max 6000868). The AUTO file's
 -- DELETE is scoped `Comment LIKE '[gen F-011 Lost Isles]%%'`, so these rows carry their
@@ -1170,29 +1173,6 @@ INSERT INTO gameobject SET
   `Comment` = '[I-346 F-011 Lost Isles] Land Mine (tdb434 guid 239119)';
 
 INSERT INTO gameobject SET
-  `guid` = 6950150,
-  `id` = 202472,
-  `map` = 1,
-  `zoneId` = 0,
-  `areaId` = 0,
-  `spawnMask` = 1,
-  `phaseMask` = 32768,
-  `position_x` = 1004.7267,
-  `position_y` = -9930.8800,
-  `position_z` = 8.5048,
-  `orientation` = 0,
-  `rotation0` = 0,
-  `rotation1` = 0,
-  `rotation2` = 0,
-  `rotation3` = 1,
-  `spawntimesecs` = 300,
-  `animprogress` = 255,
-  `state` = 1,
-  `ScriptName` = '',
-  `VerifiedBuild` = 0,
-  `Comment` = '[I-346 F-011 Lost Isles] Land Mine (tdb434 guid 239120)';
-
-INSERT INTO gameobject SET
   `guid` = 6950151,
   `id` = 202472,
   `map` = 1,
@@ -1379,19 +1359,16 @@ INSERT INTO gameobject SET
 -- =========================================================================
 -- Template corrections — right-click credit, and the detonation hook
 -- =========================================================================
--- `flags` = 4 (GO_FLAG_INTERACT_COND) — REPORTED: right-clicking a mine handed out quest
--- credit with no explosion. Neltharion's own template carries flags **16**
--- (GO_FLAG_NOT_SELECTABLE): retail's intent is that a land mine is not hand-clickable at
--- all, you set it off with a grenade. gameobjects.py `_template_cols` never emitted the
--- `flags` column, so every ported GO shipped flags 0 and the mine became clickable.
+-- `flags` = 16 (GO_FLAG_NOT_SELECTABLE), the donor's own value: a land mine is not
+-- hand-clickable, you set it off with a grenade. AzerothCore's `GameObject::Use()` returns
+-- at once on this flag, for a click and for spell effect 86 alike, so the grenade spell
+-- 73425 clears it first: effect 1 = MakeActive, effect 3 = Open (dbc/[I-346]_spell.sql).
+-- Detonate despawns the mine in the same tick and `DespawnOrUnsummon` puts the template
+-- flags back, so a respawned mine is locked again.
 --
--- We cannot ship 16: AzerothCore opens `GameObject::Use()` with a xinef guard TrinityCore
--- does not have — `if (HasGameObjectFlag(GO_FLAG_NOT_SELECTABLE)) return;` — which kills
--- EVERY use path including spell effect 86 ACTIVATE_OBJECT, i.e. the grenade itself
--- (reference_go_not_selectable_blocks_use, found on I-256 with the Kaja'mite deposits —
--- the other shipped GO whose donor flags are 16). Flag 4 is the AC-correct translation of
--- the same intent: the CLIENT refuses interaction (the flag BG doors use), while
--- server-side only NOT_SELECTABLE is guarded, so the grenade still works.
+-- Flag 4 (GO_FLAG_INTERACT_COND) does not work here: the client allows the click on any GO
+-- with the ACTIVATE dynamic flag, and `GameObject::ActivateToQuest` sets that for every
+-- player who still needs this GO as a quest objective.
 --
 -- `Data3` = 5000 (goober.autoCloseTime) from tdb434 — Neltharion has it as 0, and it is
 -- load-bearing three times over. `GameObject::Use()` only runs its close block when
@@ -1416,7 +1393,7 @@ DELETE FROM gameobject_template_addon WHERE entry = 202472;
 INSERT INTO gameobject_template_addon SET
   `entry` = 202472,
   `faction` = 0,
-  `flags` = 4;
+  `flags` = 16;
 
 UPDATE gameobject_template SET
   `Data3` = 5000
@@ -1460,3 +1437,33 @@ VALUES
   (202472, 1, 0, 0, 70, 0, 100, 0, 2, 0, 0, 0, 0, 0,
    11, 42807, 0, 0, 0, 0, 0,
    7, 0, 0, 0, 0, 0, 0, 0, 0, 'Land Mine - On GO_ACTIVATED - Cast Detonate');
+
+-- =========================================================================
+-- Spell target conditions
+-- =========================================================================
+-- 73425 (grenade): SourceGroup is an effect mask. Effects 1 (unlock) and 3 (open) must both
+-- be limited to Land Mines, so the emitted mask 1 becomes 5.
+UPDATE conditions SET
+  `SourceGroup` = 5
+WHERE SourceTypeOrReferenceId = 13 AND SourceEntry = 73425 AND SourceGroup = 1;
+
+-- 42807 (Detonate) effect 1, 87-112 fire damage: without a condition AC hits every attackable
+-- unit within 5 yards, the player included. Limiting it to a gameobject entry leaves no unit
+-- that can match, so the blast hurts nobody. Effect 2 (despawn the mine) is not touched.
+DELETE FROM conditions WHERE SourceTypeOrReferenceId = 13 AND SourceEntry = 42807;
+INSERT INTO conditions SET
+  `SourceTypeOrReferenceId` = 13,
+  `SourceGroup` = 1,
+  `SourceEntry` = 42807,
+  `SourceId` = 0,
+  `ElseGroup` = 0,
+  `ConditionTypeOrReference` = 31,
+  `ConditionTarget` = 0,
+  `ConditionValue1` = 5,
+  `ConditionValue2` = 202472,
+  `ConditionValue3` = 0,
+  `NegativeCondition` = 0,
+  `ErrorType` = 0,
+  `ErrorTextId` = 0,
+  `ScriptName` = '',
+  `Comment` = 'Land Mine Detonate - damage effect hits no units';

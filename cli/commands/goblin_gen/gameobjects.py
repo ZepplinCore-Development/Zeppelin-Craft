@@ -345,6 +345,10 @@ def _addon_cols(e, t):
     server-side kill. This is the same call kajamite.py already makes by hand for the two
     Kaja'mite deposits (I-256 round 3); only 2 of our GOs carry donor flag 16, and that is
     the other one.
+
+    Flag 4 does not stop a click on a GO that is a quest objective (`RequiredNpcOrGo`):
+    players on the quest get the ACTIVATE dynamic flag, which lifts it. Land Mine 202472
+    ships flag 16 from its [I-346] override, with a MakeActive effect in the grenade spell.
     """
     faction = _gi(t, "faction")
     flags = _gi(t, "flags")
