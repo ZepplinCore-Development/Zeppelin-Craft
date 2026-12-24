@@ -245,8 +245,11 @@ def navmesh_follow(path, map_id, hop=50.0):
     up to 430 yd, 21 corners) comes back incomplete and the creature walks the straight line through the
     mesas, under the ground (seen in game 2026-12-16). Short hops along the navmesh always path.
     A leg the navmesh cannot join (PARTIAL / NONE) is kept as it is and listed in the return value.
-    Returns (points, bad legs as (index, yards))."""
+    Every point is settled on the mesh: on a steep leg the straight line between two corners runs many
+    yards over or under the slope, so the height there is only a first guess (ACI-607).
+    Returns (points, bad legs as (index, yards), loose points with no mesh under or over them)."""
     import subprocess
+    reader = MapHeightReader(DATA_MAPS, cache_size=64)
     q = subprocess.Popen([str(MMAP_QUERY), str(DATA_MMAPS)], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                          stderr=subprocess.DEVNULL, text=True)
 
@@ -256,23 +259,42 @@ def navmesh_follow(path, map_id, hop=50.0):
         return q.stdout.readline().split()
 
     def mesh_z(x, y, z):
-        f = ask(f'{map_id} {x:.2f} {y:.2f} {z:.2f}')
-        return float(f[9]) if len(f) > 9 and f[4] == 'ON_MESH' else z   # 7-9 = mesh x y z, 10 = slope angle
+        """Mesh height at x, y nearest to z (None = no mesh there). The query answers with the nearest mesh
+        point in 3D, so it is asked again from the ground height and from z +- 6..30 yd, and only an answer
+        straight over or under x, y counts. Fields 12-14 are the nearest mesh point; 7-9 move to a flatter
+        spot nearby when the slope is over 40 degrees, and a miss (dist -1) echoes the question there."""
+        ground = reader.get_height(map_id, x, y)
+        near = [z] + ([ground] if ground is not None else [])
+        for seeds in (near, [z + s * d for d in (6, 12, 18, 24, 30) for s in (1, -1)]):
+            hits = []
+            for sz in seeds:
+                f = ask(f'{map_id} {x:.2f} {y:.2f} {sz:.2f}')
+                if len(f) > 14 and math.dist((x, y), (float(f[12]), float(f[13]))) < 1:
+                    hits.append(float(f[14]))
+            if hits:
+                return min(hits, key=lambda h: abs(h - z))
+        return None
 
-    out, bad, n = [], [], len(path)
+    def settle(p):
+        h = mesh_z(*p)
+        if h is None:
+            loose.append(tuple(round(v, 2) for v in p))
+        return [round(p[0], 2), round(p[1], 2), round(p[2] if h is None or abs(h - p[2]) <= 1 else h, 2)]
+
+    out, bad, loose, n = [], [], [], len(path)
     try:
         for i in range(n):
             a, b = path[i][:3], path[(i + 1) % n][:3]
             if math.dist(a[:2], b[:2]) < 1:   # a repeated point (out-and-back turn): nothing to walk
                 if not out or math.dist(a[:2], out[-1][:2]) > 2:
-                    out.append([round(v, 2) for v in a])
+                    out.append(settle(a))
                 continue
             f = ask(f'PATH {map_id} {a[0]} {a[1]} {a[2]} {b[0]} {b[1]} {b[2]}')
             corners = [tuple(map(float, f[3 + 3 * j:6 + 3 * j])) for j in range(int(f[2]))] if f[1] != 'NONE' else []
             if f[1] != 'COMPLETE' or len(corners) < 2:
                 bad.append((i, round(math.dist(a[:2], b[:2]))))
                 corners = [tuple(a), tuple(b)]
-            out.append([round(v, 2) for v in a])
+            out.append(settle(a))
             for c0, c1 in zip(corners, corners[1:]):
                 d = math.dist(c0[:2], c1[:2])
                 k = max(1, math.ceil(d / hop))
@@ -280,18 +302,15 @@ def navmesh_follow(path, map_id, hop=50.0):
                     t = j / k
                     x, y = c0[0] + (c1[0] - c0[0]) * t, c0[1] + (c1[1] - c0[1]) * t
                     z = c0[2] + (c1[2] - c0[2]) * t
-                    if j < k:
-                        z = mesh_z(x, y, z)
                     if c1 is corners[-1] and j == k:
                         break   # b itself starts the next leg
-                    pt = [round(x, 2), round(y, 2), round(z, 2)]
-                    if math.dist(pt[:2], out[-1][:2]) > 2:
-                        out.append(pt)
+                    if math.dist((x, y), out[-1][:2]) > 2:
+                        out.append(settle((x, y, z)))
     finally:
         q.stdin.write('QUIT\n')
         q.stdin.close()
         q.wait()
-    return out, bad
+    return out, bad, loose
 
 
 def open_tour(spawns):
@@ -905,9 +924,11 @@ def build(plan):
                                                for j, x in enumerate(rows)]))
         else:
             g = I['guid']
-            path, bad = navmesh_follow(r['path'], plan.get('map', 1))
+            path, bad, loose = navmesh_follow(r['path'], plan.get('map', 1))
             if bad:
                 print(f"  warning: {r['name']}: {len(bad)} patrol leg(s) not joined on the navmesh: {bad[:5]}")
+            if loose:
+                print(f"  warning: {r['name']}: {len(loose)} patrol point(s) with no navmesh there: {loose[:5]}")
             a(_insert_values('creature', [spawn(g, *path[0][:3], 0, 2)]))
             a(_insert_values('pool_template', [dict(entry=I['pool'], max_limit=1,
                                                     description=f"ACF-244 rare {r['name']} ({plan['zone_name']})")]))
