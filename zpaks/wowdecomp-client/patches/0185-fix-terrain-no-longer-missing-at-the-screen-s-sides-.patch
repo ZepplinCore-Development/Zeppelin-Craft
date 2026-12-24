@@ -1,0 +1,135 @@
+From e8ba32a588c743ffa3d3a2253c819837aef98cbc Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Fri, 25 Dec 2026 01:02:16 +0800
+Subject: [PATCH] fix: terrain no longer missing at the screen's sides while
+ water is in view (ACI-608)
+
+- The Cata water mirror's widened culling volume replaces the view frustum in the main pass, but its sides
+  stopped at the far corners' width (patch 0112): with the camera tilted it cut off the view's lower corners,
+  more with a wider field of view. The sides are now the narrowest lines that hold all 8 view corners.
+- CullChunks also asks CataMirrorShowsBox (in the view, or in the view mirrored in the water plane), so the
+  wider volume does not draw the chunks beside both.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
+---
+ WoW/Source/WorldClient/HD/HdCataMirror.cpp | 61 +++++++++++++---------
+ WoW/Source/WorldClient/HD/HdCataMirror.h   |  4 ++
+ WoW/Source/WorldClient/World.cpp           |  2 +-
+ 3 files changed, 40 insertions(+), 27 deletions(-)
+
+diff --git a/WoW/Source/WorldClient/HD/HdCataMirror.cpp b/WoW/Source/WorldClient/HD/HdCataMirror.cpp
+index 5ad4a449..ff9b4148 100644
+--- a/WoW/Source/WorldClient/HD/HdCataMirror.cpp
++++ b/WoW/Source/WorldClient/HD/HdCataMirror.cpp
+@@ -83,37 +83,31 @@ namespace {
+         if (!std::isfinite(fMin + fMax + rMin + rMax + zMin + zMax)) return false;
+         float zLow[2] = {zMin - kBoxBelow, zMin - kBoxBelow}, zHigh[2] = {zMax + kBoxAbove, zMax + kBoxAbove};
+         zMin -= kBoxBelow; zMax += kBoxAbove;
+-        // The footprint's two sides: a wedge from the eye (the middle of the near corners) between the extreme ground
+-        // directions of the four far corners, with a margin. Every corner lies on a ray from the eye through a far
+-        // corner, so the wedge holds the whole frustum. A far corner beside or behind the eye (looking steeply down):
+-        // no wedge, the box's sides.
+-        float eyeF = 0.0f, eyeR = 0.0f;
++        // The footprint's two sides: on each side the straight line (along the ground direction f) that holds all 8
++        // corners and is narrowest overall, plus a margin. It must hold the whole view: this volume replaces the
++        // view frustum in the main pass, so whatever it cuts off is missing on screen.
++        // Zeppelin ACI-608: the wedge used to end at the far corners' width at the far clip. With the camera tilted
++        // the view's lower corners are as wide but nearer, so that line cut them off: terrain chunks near the
++        // screen's sides and lower corners were dropped while water was in view, more with a wider field of view.
++        float eyeF = 0.0f, eyeR = 0.0f; // the middle of the near corners; the lines are solved relative to it (precision)
+         for (uint32_t i = 0; i < 4; i++) {
+             eyeF += 0.25f * (corners[i].x * forwardX + corners[i].y * forwardY);
+             eyeR += 0.25f * (corners[i].x * forwardY - corners[i].y * forwardX);
+         }
+-        float sideNear[2] = {rMin, rMax}, sideFar[2] = {rMin, rMax}; // [0] the low-r side, [1] the high-r side
+-        bool wedge = true;
+-        float slopeLow = FLT_MAX, slopeHigh = -FLT_MAX;
+-        for (uint32_t i = 4; i < 8 && wedge; i++) {
+-            const float df = corners[i].x * forwardX + corners[i].y * forwardY - eyeF;
+-            const float dr = corners[i].x * forwardY - corners[i].y * forwardX - eyeR;
+-            if (!(df > 1.0f)) { wedge = false; break; }
+-            slopeLow = std::min(slopeLow, dr / df);
+-            slopeHigh = std::max(slopeHigh, dr / df);
++        const float margin = 40.0f; // yards: a map chunk and what stands on it
++        fMin -= margin;
++        float sideNear[2] = {rMin - margin, rMax + margin}, sideFar[2] = {rMin - margin, rMax + margin}; // [0] the low-r side, [1] the high-r side
++        float cf[8], cr[8];
++        for (uint32_t i = 0; i < 8; i++) {
++            cf[i] = corners[i].x * forwardX + corners[i].y * forwardY - eyeF;
++            cr[i] = corners[i].x * forwardY - corners[i].y * forwardX - eyeR;
+         }
+-        if (wedge && std::isfinite(slopeLow + slopeHigh)) {
+-            const float margin = 40.0f; // yards: a map chunk and what stands on it
+-            fMin -= margin;
+-            slopeLow -= 0.05f;
+-            slopeHigh += 0.05f;
+-            sideNear[0] = std::max(rMin, eyeR + slopeLow * (fMin - eyeF) - margin);
+-            sideFar[0] = std::max(rMin, eyeR + slopeLow * (fMax - eyeF) - margin);
+-            sideNear[1] = std::min(rMax, eyeR + slopeHigh * (fMin - eyeF) + margin);
+-            sideFar[1] = std::min(rMax, eyeR + slopeHigh * (fMax - eyeF) + margin);
+-            // behind the eye the two lines cross over: keep the margin's width there
+-            if (sideNear[0] > eyeR - margin) sideNear[0] = eyeR - margin;
+-            if (sideNear[1] < eyeR + margin) sideNear[1] = eyeR + margin;
++        for (uint32_t side = 0; side < 2; side++) {
++            float r0, r1;
++            if (!BoundLine(cf, cr, 8, side == 1, fMin - eyeF, fMax - eyeF, r0, r1)) continue; // the box's side
++            // behind the eye the two lines cross over: keep the margin's width there (it only widens the side)
++            sideNear[side] = eyeR + (side ? std::max(r0, 0.0f) + margin : std::min(r0, 0.0f) - margin);
++            sideFar[side] = eyeR + (side ? r1 + margin : r1 - margin);
+         }
+         if (!s_tight) s_tight = CVar::Register("hdCataMirrorTight", "HD: 1 = the Cataclysm water's reflection culls to the view and its mirror image, 0 = a fixed box 1000 yards under and 4000 over the view (same picture, slower in cities)", 1, "1", nullptr, CATEGORY_GRAPHICS, false, nullptr, false);
+         if (s_tight && s_tight->m_intValue && std::isfinite(planeZ)) {
+@@ -277,6 +271,21 @@ void HD::CataMirrorWidenFrustumSet(const C3Vector* corners, float minX, float mi
+     HD::CataMirrorWidenCulling();
+ }
+ 
++bool HD::CataMirrorShowsBox(const CAaBox& box) {
++    const GxCataPlane& plane = g_gxCataPlane;
++    if (!plane.m_wanted || !plane.m_valid || CWorldScene::s_viewerMapObjDef) return true;
++    if (CWorldScene::s_clipFrustum.Cull(box) != WorldCull_outside) return true; // the view itself (s_frustumCorners)
++    // The box against the mirrored view = the mirrored box (z = 2h - z) against the view. One chunk wider: doodads
++    // only raise the top of a chunk's box, and what hangs over its side must not pop out of the reflection.
++    const float over = 100.0f / 3.0f;
++    CAaBox mirrored = box;
++    mirrored.b.x -= over; mirrored.b.y -= over;
++    mirrored.t.x += over; mirrored.t.y += over;
++    mirrored.b.z = 2.0f * plane.m_height - box.t.z - kTightMargin;
++    mirrored.t.z = 2.0f * plane.m_height - box.b.z + kTightMargin;
++    return CWorldScene::s_clipFrustum.Cull(mirrored) != WorldCull_outside;
++}
++
+ bool HD::CataMirrorMeshWaterBox(const Liquid::IGeomFactory* factory, const C44Matrix& transform, CAaBox& box) {
+     const auto* mesh = dynamic_cast<const Liquid::CMeshGeomFactory*>(factory);
+     const CMapObjGroup* group = mesh ? mesh->m_mapObjGroup : nullptr;
+diff --git a/WoW/Source/WorldClient/HD/HdCataMirror.h b/WoW/Source/WorldClient/HD/HdCataMirror.h
+index 68788dac..10a18c43 100644
+--- a/WoW/Source/WorldClient/HD/HdCataMirror.h
++++ b/WoW/Source/WorldClient/HD/HdCataMirror.h
+@@ -24,6 +24,10 @@ void CataMirrorWidenCulling();
+ // through them (map object groups, their batches through the group frustum lists, the sort table); a portal's
+ // sub-rectangle and the horizon's own corners keep their frustum.
+ void CataMirrorWidenFrustumSet(const C3Vector* corners, float minX, float minY, float maxX, float maxY);
++// CWorldScene::CullChunks, after the widened frustum let a map chunk through: is its box in the view, or in the view
++// mirrored in the water's plane? The widened volume is one convex box and holds more than the two together. Always
++// true while nothing is widened.
++bool CataMirrorShowsBox(const CAaBox& box);
+ // The world box of a map object group's water (a CMeshGeomFactory instance: its vertices stay in the group's space,
+ // the instance transform places them). False for any other water (chunk water bakes its transform in). The plane
+ // choice and HdCataWater's "is this the mirrored water" test both use it: the instance's bounds are the whole
+diff --git a/WoW/Source/WorldClient/World.cpp b/WoW/Source/WorldClient/World.cpp
+index 170a18cf..94b1950d 100644
+--- a/WoW/Source/WorldClient/World.cpp
++++ b/WoW/Source/WorldClient/World.cpp
+@@ -4054,7 +4054,7 @@ void CWorldScene::CullChunks(CSortEntry* entry, uint32_t index) {
+ 
+         HD::CataRenderPerf::Add(HD::CataRenderPerf::Counter::CullChunksTested);
+ 
+-        if (CWorldScene::frustumStack[CWorldScene::frustumIndex].Cull(chunk->m_bbox) && !CWorldOcclusion::QueryVolumes(&chunk->m_sphere) && !CWorldOcclusion::QueryBuffer(&chunk->m_bbox, 0)) {
++        if (CWorldScene::frustumStack[CWorldScene::frustumIndex].Cull(chunk->m_bbox) && HD::CataMirrorShowsBox(chunk->m_bbox) && !CWorldOcclusion::QueryVolumes(&chunk->m_sphere) && !CWorldOcclusion::QueryBuffer(&chunk->m_bbox, 0)) {
+             HD::CataRenderPerf::Add(HD::CataRenderPerf::Counter::CullChunksKept);
+             uint64_t hdPerf = HD::CataRenderPerf::Begin();
+             CWorldScene::CullDoodadsExterior(&chunk->m_doodadDefLinkList, CWorldView::GetFadeLevelForDistance(chunk->m_distToCamera));
+-- 
+2.34.1
+
