@@ -29,12 +29,24 @@ UPDATE gameobject SET position_x = -6227.8900, position_y = -3048.5100, position
 UPDATE gameobject SET position_x = -6161.5733, position_y = -2955.1861, position_z = 211.0133 WHERE guid = 205024;
 -- Silver Vein (map 0): was -6225.20 -2998.35 386.99, moved 50.2 yd onto the cave floor (nodes-add --move)
 UPDATE gameobject SET position_x = -6227.8900, position_y = -3048.5100, position_z = 218.8366 WHERE guid = 205025;
+-- Tin Vein (map 0): was -8729.84 -2176.28 192.06, moved 12.2 yd into the orc cave under the hill (hilltop has no walkable way up)
+UPDATE gameobject SET position_x = -8741.0200, position_y = -2171.3900, position_z = 159.4000 WHERE guid = 206992;
+-- Silver Vein (map 0): was -8729.84 -2176.28 192.06, moved 12.2 yd into the orc cave under the hill (hilltop has no walkable way up)
+UPDATE gameobject SET position_x = -8741.0200, position_y = -2171.3900, position_z = 159.4000 WHERE guid = 207044;
 -- Copper Vein (map 0): was -10446.20 1932.17 13.12, moved 3.0 yd
 UPDATE gameobject SET position_x = -10448.6271, position_y = 1930.4066, position_z = 9.8902 WHERE guid = 207470;
 -- Bruiseweed (map 1): was 2428.22 1794.94 394.01, moved 0.5 yd
 UPDATE gameobject SET position_x = 2427.7870, position_y = 1794.6900, position_z = 362.2670 WHERE guid = 212638;
 -- Wild Steelbloom (map 1): was 2738.14 1455.01 258.38, moved 0.0 yd
 UPDATE gameobject SET position_x = 2738.1400, position_y = 1455.0100, position_z = 254.8110 WHERE guid = 212664;
+-- Goldthorn (map 1): was -4001.88 1937.13 105.72, moved 17.0 yd to the cliff foot (hill top has no walkable way up)
+UPDATE gameobject SET position_x = -4000.7500, position_y = 1954.0900, position_z = 94.4200 WHERE guid = 214998;
+-- Mithril Deposit (map 1): was -4014.75 1942.18 104.73, moved 9.0 yd to the slope foot (nodes-fix --hold-level)
+UPDATE gameobject SET position_x = -4014.9400, position_y = 1951.1800, position_z = 103.6600 WHERE guid = 215096;
+-- Gold Vein (map 1): was -4014.75 1942.18 104.73, moved 9.0 yd to the slope foot (nodes-fix --hold-level)
+UPDATE gameobject SET position_x = -4014.9400, position_y = 1951.1800, position_z = 103.6600 WHERE guid = 215118;
+-- Truesilver Deposit (map 1): was -4014.75 1942.18 104.73, moved 9.0 yd to the slope foot (nodes-fix --hold-level)
+UPDATE gameobject SET position_x = -4014.9400, position_y = 1951.1800, position_z = 103.6600 WHERE guid = 215140;
 -- Frozen Herb (map 571): was 3335.02 1758.01 135.27, moved 3.0 yd
 UPDATE gameobject SET position_x = 3334.4579, position_y = 1760.9569, position_z = 131.7342 WHERE guid = 572123;
 -- Cobalt Deposit (map 571): was 6522.98 -3229.22 402.34, moved 0.0 yd
