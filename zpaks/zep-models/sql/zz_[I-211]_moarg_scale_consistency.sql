@@ -1,5 +1,6 @@
 -- I-211 Mo'arg Model Scale Consistency
--- Normalize open-world Mo'arg NPCs to a consistent 2x rendered size (Gan'arg Peon to 1.5x, at the end).
+-- Normalize open-world Mo'arg NPCs to a consistent 2x rendered size (Gan'arg Peon to 1.5x),
+-- then the other multi-size creatures (Stillpine furbolgs, Perobas, Reanimated Exarch, Clockwork Gnome).
 -- Size = DisplayScale(server) x creature_model_scale(DBC) x model_scale(DBC).
 -- DisplayScale = 2.0 / creature_model_scale(display) -> every spawn renders 2x
 -- regardless of which model is rolled. World DB only; no PATCH-Z. Idempotent.
@@ -68,3 +69,42 @@ UPDATE `creature_template_model` SET `DisplayScale` = 1.0 WHERE `CreatureID` = 3
 UPDATE `creature_template_model` SET `DisplayScale` = 1.0 WHERE `CreatureID` = 19398 AND `CreatureDisplayID` = 18817;  -- display 18817 cms 1.5 -> 1.0x = 1.5x
 UPDATE `creature_template_model` SET `DisplayScale` = 0.75 WHERE `CreatureID` = 19398 AND `CreatureDisplayID` = 18818;  -- display 18818 cms 2.0 -> 0.75x = 1.5x
 UPDATE `creature_template_model` SET `DisplayScale` = 1.5 WHERE `CreatureID` = 19398 AND `CreatureDisplayID` = 18819;  -- display 18819 cms 1.0 -> 1.5x = 1.5x
+
+-- Other creatures that rolled the same model at very different sizes (ACI-211, 2026-12-25).
+-- DisplayScale = target / creature_model_scale(display), every look kept.
+
+-- Stillpine Defender (17432), Defender Corpse (17437), Raider (17495): 0.9x. Same size as the Bristlelimb Warrior they fight; 1.2 and up is for chiefs.
+UPDATE `creature_template_model` SET `DisplayScale` = 1.2857 WHERE `CreatureID` = 17432 AND `CreatureDisplayID` = 16861;  -- cms 0.7
+UPDATE `creature_template_model` SET `DisplayScale` = 0.9474 WHERE `CreatureID` = 17432 AND `CreatureDisplayID` = 2001;  -- cms 0.95
+UPDATE `creature_template_model` SET `DisplayScale` = 1.0 WHERE `CreatureID` = 17432 AND `CreatureDisplayID` = 6802;  -- cms 0.9
+UPDATE `creature_template_model` SET `DisplayScale` = 0.6429 WHERE `CreatureID` = 17432 AND `CreatureDisplayID` = 8589;  -- cms 1.4
+UPDATE `creature_template_model` SET `DisplayScale` = 1.2857 WHERE `CreatureID` = 17437 AND `CreatureDisplayID` = 16861;  -- cms 0.7
+UPDATE `creature_template_model` SET `DisplayScale` = 0.9474 WHERE `CreatureID` = 17437 AND `CreatureDisplayID` = 2001;  -- cms 0.95
+UPDATE `creature_template_model` SET `DisplayScale` = 1.0 WHERE `CreatureID` = 17437 AND `CreatureDisplayID` = 6802;  -- cms 0.9
+UPDATE `creature_template_model` SET `DisplayScale` = 0.6429 WHERE `CreatureID` = 17437 AND `CreatureDisplayID` = 8589;  -- cms 1.4
+UPDATE `creature_template_model` SET `DisplayScale` = 1.2857 WHERE `CreatureID` = 17495 AND `CreatureDisplayID` = 16861;  -- cms 0.7
+UPDATE `creature_template_model` SET `DisplayScale` = 0.9474 WHERE `CreatureID` = 17495 AND `CreatureDisplayID` = 2001;  -- cms 0.95
+UPDATE `creature_template_model` SET `DisplayScale` = 1.0 WHERE `CreatureID` = 17495 AND `CreatureDisplayID` = 6802;  -- cms 0.9
+UPDATE `creature_template_model` SET `DisplayScale` = 0.6429 WHERE `CreatureID` = 17495 AND `CreatureDisplayID` = 8589;  -- cms 1.4
+
+-- Stillpine Hunter (17439): 0.9x. As above.
+UPDATE `creature_template_model` SET `DisplayScale` = 0.75 WHERE `CreatureID` = 17439 AND `CreatureDisplayID` = 11363;  -- cms 1.2
+UPDATE `creature_template_model` SET `DisplayScale` = 0.9474 WHERE `CreatureID` = 17439 AND `CreatureDisplayID` = 2001;  -- cms 0.95
+UPDATE `creature_template_model` SET `DisplayScale` = 1.0 WHERE `CreatureID` = 17439 AND `CreatureDisplayID` = 6802;  -- cms 0.9
+UPDATE `creature_template_model` SET `DisplayScale` = 0.6429 WHERE `CreatureID` = 17439 AND `CreatureDisplayID` = 8589;  -- cms 1.4
+
+-- Perobas the Bloodthirster (32377): 2.5x. Rare; 28051 (2.5) is the display made for him, 26788 is the common worgen with the same skin.
+UPDATE `creature_template_model` SET `DisplayScale` = 1.0 WHERE `CreatureID` = 32377 AND `CreatureDisplayID` = 28051;  -- cms 2.5
+UPDATE `creature_template_model` SET `DisplayScale` = 2.1739 WHERE `CreatureID` = 32377 AND `CreatureDisplayID` = 26788;  -- cms 1.15
+
+-- Reanimated Exarch (22452): 1.0x. Normal draenei size, as three of its four looks and the Disembodied Exarch.
+UPDATE `creature_template_model` SET `DisplayScale` = 0.5 WHERE `CreatureID` = 22452 AND `CreatureDisplayID` = 21024;  -- cms 2.0
+UPDATE `creature_template_model` SET `DisplayScale` = 1.0 WHERE `CreatureID` = 22452 AND `CreatureDisplayID` = 20034;  -- cms 1.0
+UPDATE `creature_template_model` SET `DisplayScale` = 1.0 WHERE `CreatureID` = 22452 AND `CreatureDisplayID` = 20032;  -- cms 1.0
+UPDATE `creature_template_model` SET `DisplayScale` = 1.0 WHERE `CreatureID` = 22452 AND `CreatureDisplayID` = 20035;  -- cms 1.0
+
+-- Gnome, Clockwork (26897): 1.0x. Normal mechagnome size, as three of its four looks.
+UPDATE `creature_template_model` SET `DisplayScale` = 0.3333 WHERE `CreatureID` = 26897 AND `CreatureDisplayID` = 24106;  -- cms 3.0
+UPDATE `creature_template_model` SET `DisplayScale` = 1.0 WHERE `CreatureID` = 26897 AND `CreatureDisplayID` = 24103;  -- cms 1.0
+UPDATE `creature_template_model` SET `DisplayScale` = 1.0 WHERE `CreatureID` = 26897 AND `CreatureDisplayID` = 24104;  -- cms 1.0
+UPDATE `creature_template_model` SET `DisplayScale` = 1.0 WHERE `CreatureID` = 26897 AND `CreatureDisplayID` = 24105;  -- cms 1.0
