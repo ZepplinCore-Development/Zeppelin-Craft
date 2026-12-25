@@ -8,8 +8,8 @@ log in, move around and screenshot it without a GPU, root or a user round trip.
     zep client --slot N CMD       run CMD against client slot N (0 or 1)
     zep client account [NAME]     create a test account (default non-GM ZEPTEST; --gm N for a GM one)
     zep client chars [-a NAME]    an account's characters in character-select order
-    zep client start / stop       launch in the background (-a/--char preselect) / kill
-    zep client release            hand the client back (drop this session's lock)
+    zep client start / stop       launch in the background (-a/--char preselect) / log out and kill (--now: just kill)
+    zep client release            hand the client back (log out, stop it, drop this session's lock)
     zep client status             display, window, lock holder, accounts
     zep client login              type the stored credentials (--enter-world: the preselected char)
     zep client shot OUT.png       screenshot cropped to the client window
@@ -61,6 +61,7 @@ import os
 import secrets
 import shutil
 import subprocess
+import sys
 import time
 import urllib.request
 import zipfile
@@ -595,7 +596,7 @@ HOSTLESS = ('account', 'chars', 'measure', 'host', 'perflog', 'cpuprofile')   # 
               help=f'client slot 0..N-1 on the chosen host (default: the slot this session holds, else '
                    f'start/drive take the first free one, input/screen commands refuse, the rest slot 0)')
 @click.option('--host', 'host_mode', default=None, envvar='ZEP_CLIENT_HOST',
-              help='auto (default: Starscream when free, else local) | starscream | local - see `zep client host`')
+              help='auto (default: Starscream when free, else local) | starscream | local; `zep client status` shows the slots')
 @click.option('--force', 'force_slot', is_flag=True,
               help=f"with --slot N: let {'/'.join(HOLDER_ONLY)} act on a slot this session does not hold")
 @click.pass_context
@@ -603,6 +604,8 @@ def client(ctx, slot, host_mode, force_slot):
     """Offscreen test client: run, drive and screenshot the real patched client (F-219, F-241)."""
     global HOST, MAX_SLOTS
     sub = ctx.invoked_subcommand
+    if sys.argv[-1] == '--help' and '--' not in sys.argv:
+        return   # `zep client stop --help` needs no slot
     if sub not in HOSTLESS:
         from lib import test_host
         # A slot this session locked here before F-241 (no session record) keeps it on this machine.
@@ -1171,8 +1174,14 @@ def _take_lock(purpose, force, account=None):
     # the server's account.online, not just lock files - a lock may predate the account field.
     account = (account or _creds()[0]).upper()
     mine = lock and lock.get('owner') == _owner() and lock.get('account') == account and _client_running()
-    online = _sql(f"SELECT online FROM account WHERE username = '{account}'", 'acore_auth')
-    if online and online[0]['online'] != '0' and not mine and not force:
+    online = not mine and not force and _account_online(account)[0]
+    if online and any(o and o.get('account') == account and not r
+                      for o, r in (_slot_state(n) for n in range(MAX_SLOTS))):
+        # A test client that was killed or crashed: the server keeps its session ~1 min (ACI-509).
+        click.echo(f'{account} is still online from a client that has ended - waiting for the server to drop it',
+                   err=True)
+        online = not _wait_offline(account, LINKDEAD_WAIT)
+    if online:
         holders = [f"slot {n} ({o.get('owner')}: {o.get('purpose') or 'no purpose'})"
                    for n in range(MAX_SLOTS) for o, r in [_slot_state(n)] if o and r and n != SLOT]
         raise click.ClickException(f"{account} is already logged in ({', '.join(holders) or 'not by a test client - a player?'}) "
@@ -1185,11 +1194,60 @@ def _take_lock(purpose, force, account=None):
     _remember_host()
 
 
+LOGOUT_WAIT = 30     # /logout: at once for a GM or in a rest area, else the server's 20 s countdown
+LINKDEAD_WAIT = 90   # a killed client's session stays in the world for about a minute
+
+
+def _account_online(account):
+    """(account online, a character online) as the server has it. Account = session open, character select included."""
+    a = _sql(f"SELECT id, online FROM account WHERE username = '{account.upper()}'", 'acore_auth')
+    if not a:
+        return False, False
+    c = _sql(f"SELECT name FROM characters WHERE account = {int(a[0]['id'])} AND online <> 0", 'acore_characters')
+    return a[0]['online'] != '0', bool(c)
+
+
+def _wait_offline(account, timeout, character=False):
+    """True once the server reports the account (character=True: its character) offline, False after timeout s."""
+    end = time.time() + timeout
+    while _account_online(account)[1 if character else 0]:
+        if time.time() >= end:
+            return False
+        time.sleep(1)
+    return True
+
+
+def _logout_and_stop(lock, now=False):
+    """End this slot's client without leaving its character in the world (ACI-509): /logout, wait for the
+    character to go offline, kill the client, wait for the account. A character that can't log out (combat,
+    hidden chat box, hung client) is killed off instead and the wait covers its link-dead minute.
+    now=True kills at once and waits for nothing."""
+    account = (lock or {}).get('account')
+    if now or not account:
+        _stop()
+        return
+    try:
+        if _client_running() and _account_online(account)[1]:   # never at login/character select: Return would enter the world
+            chat('/logout')
+            if not _wait_offline(account, LOGOUT_WAIT, character=True):
+                click.echo(f'{account}: /logout did not work (combat, hidden chat box?) - killing the client and '
+                           f'waiting for the server to drop it', err=True)
+    except click.ClickException as e:
+        click.echo(f'{account}: no clean logout ({e.message}) - killing the client', err=True)
+    _stop()
+    try:
+        if not _wait_offline(account, LINKDEAD_WAIT):
+            click.echo(click.style(f'{account} is still online {LINKDEAD_WAIT} s after its client was killed - '
+                                   f'is it logged in elsewhere (a bot)?', fg='yellow'), err=True)
+    except click.ClickException as e:
+        click.echo(f'{account}: could not check that it is offline ({e.message})', err=True)
+
+
 def _release_lock(force=False):
     lock = _read_lock()
     if lock and (force or lock.get('owner') == _owner()):
+        _logout_and_stop(lock)   # also after a crash or `stop --now`: waits out the link-dead minute
         if lock.get('staged'):
-            _stop()   # the staged exe is the one running
             _unstage(lock)
         _drop_lock()
         _forget_host()
@@ -1209,9 +1267,13 @@ def client_chars(username):
 
 
 @client.command('release')
-@click.option('--force', is_flag=True, help="release another session's lock")
+@click.option('--force', is_flag=True, help="release another session's lock (ends its client too)")
 def client_release(force):
-    """Hand the client back: drop this session's lock (stop leaves the lock alone)."""
+    """Hand the client back: log the character out, stop the client, drop this session's lock.
+
+    Returns once the server reports the account offline, so the next `drive` on it is not refused
+    (ACI-509): seconds for a GM, ~25 s for a player, up to ~2 min if /logout is refused (combat).
+    """
     click.echo('released' if _release_lock(force) else 'no lock held by this session')
 
 
@@ -1294,12 +1356,13 @@ def client_start(timeout, opengl, no_wxl, wait, username, char, purpose, force, 
 
 
 @client.command('stop')
-def client_stop():
-    """Kill the client (wineserver -k).
+@click.option('--now', is_flag=True, help='kill at once, no logout (the character stays in the world ~1 min)')
+def client_stop(now):
+    """Log the character out and stop the client (wineserver -k); this session keeps the slot's lock.
 
     Don't use `pkill -f WowClient64.exe` from a shell: it matches and kills the calling shell.
     """
-    _stop()
+    _logout_and_stop(_read_lock(), now)
     click.echo('client stopped')
 
 
