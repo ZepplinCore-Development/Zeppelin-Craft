@@ -29,6 +29,10 @@
 --     area-aura mirroring is unscopable (FillTargetMap ignores conditions).
 --   * hand-in: the farewell already despawned him; logout: the on-summon sweep
 --     (intro id 10) despawns the ghost when the login autocast re-summons.
+--   * lost miner (killed, or despawned by SmartAI when the player outran him): 68062 stays on the player, so Dampwick's
+--     "I need another miner" is offered for as long as 14021 is INCOMPLETE
+--     (section 9). His INVOKER_CAST re-casts 68062, whose FORCE_CAST summons
+--     again even though the aura is already up; credits live on the player.
 --
 -- ACTION 80 PARAM TRAP (cost a test round): the SmartScriptMgr.h enum comment is
 -- WRONG for this fork — the real struct is {id, timerType, allowOverride}, so
@@ -215,12 +219,26 @@ INSERT INTO `smart_scripts`
    41, 2000, 0, 0, 0, 0, 0, 9, @CART, 0, 40, 0, 0, 0, 0, 'Miner - quest abandoned - despawn the cart'),
 (@MINER, 0, 17, 0, 61, 0, 100, 0, 0, 0, 0, 0, 0,
    41, 2000, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 'Miner - quest abandoned - despawn self'),
+-- replaced by a newer miner of the same player (DO_ACTION 1 from its intro), or
+-- killed: take the own cart along (204 = creatures summoned by me), otherwise it
+-- stands around until its 30 minute timer ends.
+(@MINER, 0, 18, 19, 72, 0, 100, 0, 1, 0, 0, 0, 0,
+   41, 0, 0, 0, 0, 0, 0, 204, @CART, 0, 0, 0, 0, 0, 0, 'Miner - replaced - despawn my cart'),
+(@MINER, 0, 19, 0, 61, 0, 100, 0, 0, 0, 0, 0, 0,
+   41, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 'Miner - replaced - despawn self'),
+(@MINER, 0, 20, 0, 6, 0, 100, 0, 0, 0, 0, 0, 0,
+   41, 2000, 0, 0, 0, 0, 0, 204, @CART, 0, 0, 0, 0, 0, 0, 'Miner - killed - despawn my cart'),
 
 -- ore cart
 (@CART, 0, 0, 0, 54, 0, 100, 0, 0, 0, 0, 0, 0,
    29, 4, 180, 0, 0, 0, 0, 23, 0, 0, 0, 0, 0, 0, 0, 'Ore Cart - follow the miner'),
 (@CART, 0, 1, 0, 54, 0, 100, 0, 0, 0, 0, 0, 0,
    8, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 'Ore Cart - react passive'),
+-- SmartAI removes a following miner whose player gets too far away, without any
+-- event on him, so the cart checks for itself (condition in section 9: no living
+-- miner within 40 yd).
+(@CART, 0, 2, 0, 60, 0, 100, 0, 5000, 5000, 5000, 5000, 0,
+   41, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 'Ore Cart - no miner near - despawn'),
 
 -- intro actionlist
 (3581300, 9, 0, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0,
@@ -231,10 +249,11 @@ INSERT INTO `smart_scripts`
    29, 4, 180, 0, 0, 0, 0, 23, 0, 0, 0, 0, 0, 0, 0, 'Miner - follow the player'),
 (3581300, 9, 3, 0, 0, 0, 100, 0, 2000, 2000, 0, 0, 0,
    1, 0, 0, 0, 0, 0, 0, 23, 0, 0, 0, 0, 0, 0, 0, 'Miner - Talk 0'),
--- accepting again summons another miner and nothing dismissed the first;
--- CREATURE_RANGE minDist 1 excludes the new miner itself (distance 0)
+-- a new summon (accept, relog, Dampwick's gossip) replaces this player's earlier
+-- miner. Target 207 (SHARED_OWNER_ENTITIES: creature, entry, dist) = same summoner,
+-- never itself, so another player's miner is left alone. 300 yd covers the cavern.
 (3581300, 9, 10, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0,
-   41, 0, 0, 0, 0, 0, 0, 9, @MINER, 1, 80, 0, 0, 0, 0, 'Miner - despawn any earlier miner still following'),
+   223, 1, 0, 0, 0, 0, 0, 207, 1, @MINER, 300, 0, 0, 0, 0, 'Miner - dismiss my player''s earlier miner'),
 
 -- stop 1 (spot guid 6700010)
 (3581301, 9, 0, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0,
@@ -410,3 +429,25 @@ DELETE FROM `smart_scripts` WHERE `source_type` = 0 AND `entryorguid` = @DAMPWIC
 DELETE FROM `spell_linked_spell` WHERE `spell_trigger` = -@AURA;
 DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId` = 13 AND `SourceEntry` = 900844;
 DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId` = 22 AND `SourceGroup` = 35813 AND `SourceEntry` = 16;
+
+-- ---------------------------------------------------------------
+-- 9. Dampwick's gossip option 1 "I need another miner" (menu 510023; SAI rows 3/4
+-- on 35769 cast 68062). The AUTO rows also required the player NOT to have 68062,
+-- but the aura outlives a lost miner, so the option was hidden exactly when it was
+-- needed. Only "14021 taken and incomplete" (type 9) remains: no condition can see
+-- the player's own miner, and picking it with one still alive just replaces him.
+-- ---------------------------------------------------------------
+DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId` = 15 AND `SourceGroup` = 510023 AND `SourceEntry` = 1;
+INSERT INTO `conditions`
+  (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry`, `SourceId`, `ElseGroup`,
+   `ConditionTypeOrReference`, `ConditionTarget`, `ConditionValue1`, `ConditionValue2`,
+   `ConditionValue3`, `NegativeCondition`, `ErrorType`, `ErrorTextId`, `ScriptName`, `Comment`) VALUES
+  (15, 510023, 1, 0, 0, 9, 0, 14021, 0, 0, 0, 0, 0, '', 'Dampwick - need another miner - 14021 in progress');
+
+-- Ore cart row 2 (SourceGroup = id + 1): only when no living miner is within 40 yd.
+DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId` = 22 AND `SourceEntry` = @CART AND `SourceId` = 0;
+INSERT INTO `conditions`
+  (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry`, `SourceId`, `ElseGroup`,
+   `ConditionTypeOrReference`, `ConditionTarget`, `ConditionValue1`, `ConditionValue2`,
+   `ConditionValue3`, `NegativeCondition`, `ErrorType`, `ErrorTextId`, `ScriptName`, `Comment`) VALUES
+  (22, 3, @CART, 0, 0, 29, 1, @MINER, 40, 0, 1, 0, 0, '', 'Ore Cart - despawn when no miner is near');
