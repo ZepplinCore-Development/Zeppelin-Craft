@@ -1,7 +1,7 @@
-From 4ca33e022eace0ed40bdd19fa60552b5c663e6fd Mon Sep 17 00:00:00 2001
+From 61bacdff9db7e3ded99aff16f8bb676f372c676e Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Fri, 6 Feb 2026 01:41:52 +0000
-Subject: [PATCH] Zeppelin customizations for ReusablePotion module
+Subject: [PATCH 1/2] Zeppelin customizations for ReusablePotion module
 
 - Rename OnSpellCast to OnPlayerSpellCast (AC API change)
 - Remove StatsCount from SQL item_template INSERTs (I-098)
@@ -136,6 +136,106 @@ index fa78460..d22fc28 100644
      void OnPlayerLeaveCombat(Player* /*player*/) override;
 -    void OnSpellCast(Player* /*player*/, Spell* /*spell*/, bool /*skipCheck*/) override;
 +    void OnPlayerSpellCast(Player* /*player*/, Spell* /*spell*/, bool /*skipCheck*/) override;\
+ };
+ 
+ class ReusablePotionUnitScript : public UnitScript
+-- 
+2.34.1
+
+
+From b5415d3546535effa0abd8887713c753d3aa0c48 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Fri, 25 Dec 2026 09:56:35 +0800
+Subject: [PATCH 2/2] WIP: ACI-606 - keep the pending potion on the player, not
+ a raw Player* in the script
+
+The script kept the last potion user as a Player* and called it at the next cast by anyone;
+after that player logged out this was a use after free (worldserver SIGSEGV at the next login).
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
+---
+ src/ReusablePotion.cpp | 22 +++++++++++-----------
+ src/ReusablePotion.h   | 15 ++++++++++-----
+ 2 files changed, 21 insertions(+), 16 deletions(-)
+
+diff --git a/src/ReusablePotion.cpp b/src/ReusablePotion.cpp
+index f44748b..96f0122 100644
+--- a/src/ReusablePotion.cpp
++++ b/src/ReusablePotion.cpp
+@@ -98,14 +98,17 @@ void ReusablePotionUnitScript::OnDamage(Unit* attacker, Unit* victim, uint32& /*
+ void ReusablePotionPlayerScript::OnPlayerSpellCast( Player* player,Spell* spell, bool /*skipCheck*/)
+ {
+     SpellInfo const* spellInfo = spell->GetSpellInfo();
+-    if (usedPotion) { // if a potion was used since the onspellcast call was made send a cooldown request for the potion then disable this
+-        if (lastPlayerPotion && spellStorage) {
+-            lastPlayerPotion->SendCooldownEvent(spellStorage);
+-            lastPlayerPotion->SetLastPotionId(0);
++    // a potion this player used before this cast: start its cooldown now and allow the next potion
++    if (ReusablePotionPending* pending = player->CustomData.Get<ReusablePotionPending>("ReusablePotion"))
++    {
++        if (SpellInfo const* potion = pending->spellInfo)
++        {
++            pending->spellInfo = nullptr;
++            player->SendCooldownEvent(potion);
++            player->SetLastPotionId(0);
+         }
+-        usedPotion = false;
+     }
+-    
++
+     if (!sConfigMgr->GetOption<bool>("ReusablePotion.Enable", false))
+     {
+         return;
+@@ -155,11 +158,8 @@ void ReusablePotionPlayerScript::OnPlayerSpellCast( Player* player,Spell* spell,
+     if (many_visuals == false) {
+         return;
+     }
+-    // if a potion is used let the class know and store the spellInfo and player for use when another spell is cast.
+-    usedPotion = true;
+-    spellStorage = spellInfo;
+-    lastPlayerPotion = player;
+-    return;
++    // remember the potion on the player until their next cast
++    player->CustomData.GetDefault<ReusablePotionPending>("ReusablePotion")->spellInfo = spellInfo;
+ }
+ 
+ void AddMyCustomReusablePotionScripts()
+diff --git a/src/ReusablePotion.h b/src/ReusablePotion.h
+index d22fc28..6f72ce8 100644
+--- a/src/ReusablePotion.h
++++ b/src/ReusablePotion.h
+@@ -6,6 +6,7 @@
+ #include "Spell.h"
+ #include "Chat.h"
+ #include "Config.h"
++#include "DataMap.h"
+ 
+ #include <vector>
+ 
+@@ -25,16 +26,20 @@ enum ReusablePotConstants
+     REUSE_SPELL_COOLDOWN_BASE = 25
+ };
+ 
++// The potion a player has just used, waiting for that player's next cast to start its cooldown.
++// Lives in Player::CustomData, so it goes with the player at logout (ACI-606: a Player* kept in the
++// script outlived the player and crashed the worldserver at the next cast by anyone).
++struct ReusablePotionPending : public DataMap::Base
++{
++    SpellInfo const* spellInfo = nullptr;
++};
++
+ class ReusablePotionPlayerScript : public PlayerScript
+ {
+-private:
+-    bool usedPotion = false;
+-    SpellInfo const* spellStorage;
+-    Player * lastPlayerPotion;
+ public:
+     ReusablePotionPlayerScript() : PlayerScript("ReusablePotionPlayerScript") { }
+     void OnPlayerLeaveCombat(Player* /*player*/) override;
+-    void OnPlayerSpellCast(Player* /*player*/, Spell* /*spell*/, bool /*skipCheck*/) override;\
++    void OnPlayerSpellCast(Player* /*player*/, Spell* /*spell*/, bool /*skipCheck*/) override;
  };
  
  class ReusablePotionUnitScript : public UnitScript
