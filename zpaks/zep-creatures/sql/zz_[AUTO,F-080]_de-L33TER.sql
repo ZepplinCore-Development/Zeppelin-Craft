@@ -957,6 +957,14 @@ UPDATE `creature_template` SET
     `Rank` = 0
 WHERE `entry` = 7872;
 
+-- Processing: Razorfen Battleguard as normal
+
+UPDATE `creature_template` SET
+    `DamageModifier` = 1.07,
+    `HealthModifier` = 1.07,
+    `Rank` = 0
+WHERE `entry` = 7873;
+
 -- Processing: Razorfen Thornweaver as normal
 
 UPDATE `creature_template` SET
