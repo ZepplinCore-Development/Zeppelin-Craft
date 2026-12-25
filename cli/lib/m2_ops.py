@@ -1043,7 +1043,40 @@ def _op_light_color(data: bytearray, cfg: Dict[str, Any]) -> str:
             f"({len(keys)} key{'s' if len(keys) != 1 else ''})")
 
 
+def _op_vertices_set(data: bytearray, cfg: Dict[str, Any]) -> str:
+    """Move single vertices: `vertices` = [{v, from: [x, y, z], pos: [x, y, z], normal: [x, y, z]}, ...].
+
+    For a small piece the pack ships deformed (ACI-433: the undead male's right cheek bolt, squashed to half its
+    height). Same count and size, so the .skin files, UVs and bone weights stay valid. `from` is the position the
+    recipe was written against; any other value there means another mesh, and the op refuses. A vertex is shared by
+    every geoset and LOD that indexes it: check the users first.
+    """
+    verts = cfg.get('vertices')
+    if not verts:
+        raise M2OpError("m2.vertices.set requires 'vertices'")
+    base = read_m2_header(data)['base_offset']
+    _require_wotlk(data, base)
+    n, ofs = struct.unpack_from('<II', data, base + 0x3C)
+    ofs += base
+    if ofs + n * 48 > len(data):
+        raise M2OpError(f"vertex block runs past EOF ({len(data)})")
+    far = 0.0
+    for e in verts:
+        i = int(e['v'])
+        if not 0 <= i < n:
+            raise M2OpError(f"vertex {i} but model has {n}")
+        at = ofs + 48 * i
+        cur = struct.unpack_from('<3f', data, at)
+        if max(abs(a - b) for a, b in zip(cur, e['from'])) > 1e-4:
+            raise M2OpError(f"vertex {i} is at {cur}, expected {e['from']} - wrong mesh, refusing")
+        far = max(far, sum((a - b) ** 2 for a, b in zip(cur, e['pos'])) ** 0.5)
+        struct.pack_into('<3f', data, at, *e['pos'])
+        struct.pack_into('<3f', data, at + 20, *e['normal'])
+    return f"m2.vertices.set: {len(verts)} vertices moved, at most {far:.4f}"
+
+
 OPS: Dict[str, Callable[[bytearray, Dict[str, Any]], str]] = {
+    'm2.vertices.set': _op_vertices_set,
     'm2.light.color': _op_light_color,
     'wmo.doodad.lift': _op_wmo_doodad_lift,
     'm2.texture.set': _op_texture_set,

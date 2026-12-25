@@ -101,7 +101,7 @@ SLOTS = {
                 exclude=[(101, [1406, 1407, 1408, 1605]), (102, [1406, 1407, 1408, 1605]), (105, [1406, 1407, 1408, 1605]),
                          (103, [1402, 1405, 1407, 1408, 1602, 1604]), (106, [1402, 1405, 1407, 1408, 1602, 1604]),
                          (104, [1401, 1402, 1403, 1404, 1405, 1406, 1602, 1604, 1605]),
-                         (202, [303, 304])],
+                         (202, [303, 304, 1602, 1605])],        # the studs' cheek bolts sit under the wrap's lower strap
                 eyeglow='eyerow'),
     # undead female: jaw 102 intact / 104 lip slit; skins as the male (stitched, bone, teeth, cheek rot); teeth only on
     # 104, the others only on 102 (stock pairs). The "facial hair" button is gone (hidden 0): the skin is its own row.
