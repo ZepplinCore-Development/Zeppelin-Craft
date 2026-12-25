@@ -62,7 +62,15 @@ choice 2 0 3 0
 choice 2 0 3 1602
 choice 2 0 3 1603
 choice 2 0 3 1604
-facial 2 1 legacy 7
+facial 2 1 hidden 0
+slot 2 1 0 7 3 3
+choice 2 1 0 0
+choice 2 1 0 302
+choice 2 1 0 303
+choice 2 1 0 307
+slot 2 1 1 9 16 3
+choice 2 1 1 0
+choice 2 1 1 1602
 facial 3 0 hidden 0
 slot 3 0 0 1 1 1
 choice 3 0 0 0

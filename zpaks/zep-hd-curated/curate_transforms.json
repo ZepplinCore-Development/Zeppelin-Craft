@@ -5729,6 +5729,66 @@
    }
   ]
  },
+ "character/orc/female/orcfemale00.skin": {
+  "source": "patch-hd-creatures-mounts",
+  "note": "ACI-458: orc female nose ring (304) also offered as 1602 (slot \"Nose Ring\"), so it can be worn with any earrings. A copy, not a move: 304 and the combined 305 / 306 stay for the NPC facial-hair rows.",
+  "base_sha256": "bd03befb2f59e63a0cd556ce9aeb6d6d307956ab8af992b4d96859c5229a93b9",
+  "result_sha256": "5772c4189ea09803a2b01ece6530382bd078a31e0925ab4b74cfa5222a573524",
+  "ops": [
+   {
+    "op": "skin.geoset.copy",
+    "from": 304,
+    "to": [
+     1602
+    ]
+   }
+  ]
+ },
+ "character/orc/female/orcfemale01.skin": {
+  "source": "patch-hd-creatures-mounts",
+  "note": "ACI-458: orc female nose ring (304) also offered as 1602 (slot \"Nose Ring\"), so it can be worn with any earrings. A copy, not a move: 304 and the combined 305 / 306 stay for the NPC facial-hair rows.",
+  "base_sha256": "ccf69606f21209df9396b3264904c1b5c94658afb221105a3d2d0caa59699313",
+  "result_sha256": "cc14474287f2b45eb682e5c45437c10abc5f7ba98686f6d4764fb258089172e4",
+  "ops": [
+   {
+    "op": "skin.geoset.copy",
+    "from": 304,
+    "to": [
+     1602
+    ]
+   }
+  ]
+ },
+ "character/orc/female/orcfemale02.skin": {
+  "source": "patch-hd-creatures-mounts",
+  "note": "ACI-458: orc female nose ring (304) also offered as 1602 (slot \"Nose Ring\"), so it can be worn with any earrings. A copy, not a move: 304 and the combined 305 / 306 stay for the NPC facial-hair rows.",
+  "base_sha256": "4db4afd286033a22c49dfcc7e1a289aaa1fa54040554807356f91203cd5af1b0",
+  "result_sha256": "988be02218b004014685705b475959b90ed6af97e2351cca7cfbdb1ed7530492",
+  "ops": [
+   {
+    "op": "skin.geoset.copy",
+    "from": 304,
+    "to": [
+     1602
+    ]
+   }
+  ]
+ },
+ "character/orc/female/orcfemale03.skin": {
+  "source": "patch-hd-creatures-mounts",
+  "note": "ACI-458: orc female nose ring (304) also offered as 1602 (slot \"Nose Ring\"), so it can be worn with any earrings. A copy, not a move: 304 and the combined 305 / 306 stay for the NPC facial-hair rows.",
+  "base_sha256": "47458a97fbc2851fa976261e56c7a1719b561616817b511b590abca19c48ac8f",
+  "result_sha256": "8bb0e56e234c3c8d1d671ba17a20ed3bc90059ae9629637c3aab697169982c63",
+  "ops": [
+   {
+    "op": "skin.geoset.copy",
+    "from": 304,
+    "to": [
+     1602
+    ]
+   }
+  ]
+ },
  "character/scourge/male/scourgemale00.skin": {
   "source": "patch-hd-creatures-mounts",
   "note": "F-230: undead male jaw pieces 203 / 205 (group 2) relabelled into the jaw group as 105 / 106; CharacterFacialHairStyles 5/0/10 and 5/0/11 now name geoset_1 = 5 / 6. I-433: the studs and spikes 302 / 305 (group 3) and 204 (group 2) are one group, 1602 / 1605 / 1604; rows 5/0/5, 8, 9 name them in geoset_4.",

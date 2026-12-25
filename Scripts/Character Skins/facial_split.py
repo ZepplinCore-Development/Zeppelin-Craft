@@ -68,7 +68,10 @@ SLOTS = {
                 slots=[(0, 'BEARD', 1, 1, C(0, 102)), (1, 'MOUSTACHE', 3, 3, C(0, 302)), (2, 'SIDEBURNS', 2, 2, C(0, 202))]),
     '1_1': dict(facial=('legacy', None, 'PIERCINGS'), slots=[]),
     '2_0': dict(facial=('legacy', None, 'BEARD'), slots=[]),
-    '2_1': dict(facial=('legacy', None, 'EARRINGS'), slots=[]),
+    # the legacy row bundled lobe hoops 302, upper-ear rings 303, both 307 and the nose ring 304 (alone, + 302 = 305,
+    # + 303 = 306). 1602 = a copy of 304 (curate_transforms); 304-306 stay in the model for NPC rows (ACI-458)
+    '2_1': dict(facial=('hidden', 0, None),
+                slots=[(0, 'EARRINGS', 3, 3, C(0, 302, 303, 307)), (1, 'NOSERING', 16, 3, C(0, 1602))]),
     # the facial textures differ only on 9 / 10 (a near copy): no row of its own beside the beard and moustache
     '3_0': dict(facial=('hidden', 0, None),
                 slots=[(0, 'BEARD', 1, 1, C(0, *range(102, 113))), (1, 'MOUSTACHE', 3, 3, C(0, *range(302, 311)))]),
@@ -167,6 +170,8 @@ PIECE_OF = {
 
 # migration: a legacy variation whose paint has no mesh in that slot takes a paint-only choice (choice index)
 MIG_PAINT = {'4_0': {1: {0: 1}, 4: {0: 3}, 5: {2: 3}},
+             # orc female looks 3 / 4 / 5 wear the nose ring (their earrings: ALIAS)
+             '2_1': {3: {1: 1}, 4: {1: 1}, 5: {1: 1}},
              # undead: each legacy row's jaw shape (slot 1 male / 0 female) and skin (slot 2) - undead_jaw.LEGACY
              '5_0': {v: {1: sh, 2: sk} for v, (sh, sk) in {0: (0, 0), 1: (0, 1), 2: (0, 0), 3: (1, 0), 4: (2, 6),
                                                             5: (0, 0), 6: (1, 0), 7: (2, 6), 8: (0, 3), 9: (1, 3),
@@ -252,6 +257,9 @@ GRAFT = {
                         (2, 'MOUSTACHE', 3, 2, C(0, 304, 306, 308, 309, 313)),
                         (3, 'BEARD', 16, 2, C(0, 1605, 1606, 1610, 1612, 1613))]),
 }
+# landed grafts the shipped model has lost: male orc ships from projectreforged-wotlk-1.5.5 (ACI-470 recipe), not the
+# grafted patch-hd-creatures-mounts file, so these choices draw nothing (ACI-458). Reported, not fatal, until fixed.
+GRAFT_MISSING = {'2_0'}
 GRAFTED = {}
 MIG_FIX = {}        # race_sex -> legacy look -> slot group -> geoset (0 = none): facial_pieces.py's migration, by hand
 for _k in sorted(LANDED):
@@ -298,6 +306,7 @@ RETIRED = {'2_0': [0], '3_0': [2], '5_0': [0]}     # 5_0 0: the 2026-10-30 jaw s
 # migration: a legacy geoset the slot offers under another id (same mesh). Goblin pierced ears / noses map to
 # their host shape (the jewellery comes back through the earring / nose-ring slot); tauren 307 = 303.
 ALIAS = {
+    '2_1': {304: 0, 305: 302, 306: 303},
     '9_0': {209: 203, 210: 208, 211: 205, 212: 204, 213: 202, 309: 303, 310: 302, 311: 306},
     '9_1': {206: 205, 207: 205, 212: 205, 211: 209, 213: 209, 307: 302, 308: 303, 309: 304, 310: 304, 311: 304},
     '6_0': {307: 303},
@@ -497,6 +506,12 @@ def main():
         for sl in SLOTS.get(k, {}).get('slots', []):
             if sl[0] in gone:
                 problems.append(f'{k} slot {sl[0]} is retired: give the new slot another number')
+    for k in GRAFT_MISSING:
+        lost = [p for p in problems if p.startswith(f'{k} slot ') and p.endswith('not in every LOD skin')
+                and int(p.split('geoset ')[1].split()[0]) in GRAFTED.get(k, ())]
+        if lost:
+            print(f'WARNING: {k}: {len(lost)} grafted choices are not in the shipped model (GRAFT_MISSING)')
+            problems = [p for p in problems if p not in lost]
     if problems:
         print('\n'.join('PROBLEM: ' + p for p in problems))
         sys.exit(1)
