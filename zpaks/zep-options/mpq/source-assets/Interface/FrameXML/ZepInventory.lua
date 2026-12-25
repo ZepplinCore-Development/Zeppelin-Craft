@@ -416,8 +416,8 @@ for _, bag in ipairs({ KEYS, 0, 1, 2, 3, 4 }) do
 end
 
 -- Item tint: read the item's tooltip once per item link and remember the answer until the character changes
--- (level, skills, spells or recipes learned, talents). A recipe's tooltip carries the made item's tooltip after a
--- blank line; only the recipe's own lines (before it) count, so a recipe is not red for its product's level.
+-- (level, skills, spells or recipes learned, talents). A recipe's tooltip carries the made item's tooltip after
+-- its own lines; only the recipe's own lines count, so a recipe is not red for its product's armour type or level.
 local RED_TINT, KNOWN_TINT = { 1, 0.25, 0.25 }, { 0.35, 1, 0.35 };
 local usability = {};
 local scanner = CreateFrame("GameTooltip", "ZepInventoryScanTip", nil, "GameTooltipTemplate");
@@ -428,6 +428,12 @@ local function IsRed (fontString)
 	end
 	local r, g, b = fontString:GetTextColor();
 	return r > 0.95 and g < 0.2 and b < 0.2;
+end
+
+-- First line of the made item inside a recipe's tooltip. The client puts the blank line in the name itself
+-- ("\nGreen Whelp Armor"), not in a line of its own; an item it has not cached yet is one red "Retrieving" line.
+local function StartsMadeItem (text)
+	return text == RETRIEVING_ITEM_INFO or text:sub(1, 1) == "\n";
 end
 
 local function Usability (bag, slot, link, itemType)
@@ -442,7 +448,7 @@ local function Usability (bag, slot, link, itemType)
 	for i = 2, scanner:NumLines() do
 		local left = _G["ZepInventoryScanTipTextLeft" .. i];
 		local text = left:GetText() or "";
-		if ( isRecipe and text == "" ) then
+		if ( isRecipe and StartsMadeItem(text) ) then
 			break;
 		end
 		if ( text == ITEM_SPELL_KNOWN ) then
