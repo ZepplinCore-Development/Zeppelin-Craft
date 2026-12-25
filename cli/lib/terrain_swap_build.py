@@ -635,12 +635,12 @@ def stage_navmesh(zone, stage, data=DATA, log=print):
              ADT X_Y order - the OPPOSITE of the .map/.mmtile names ({map}YYXX); mmaps_generator
              bridges it with loadVMap(mapID, tileY, tileX) (I-385 fix 4). The server keeps the base
              vmaps for LoS in every phase, so the swap navmesh must see the same objects.
-    mmaps/ : empty; mmaps_generator writes <swap>.mmap + tiles here -> copy into data/mmaps.
+    mmaps/ : the zone's old outputs are removed (mmaps_generator skips tiles that exist, so a stale
+             one would survive a restage, ACI-376); build_navmesh() writes and installs new ones.
 
     Server-only swaps (c["server_swaps"], ACI-558) are staged over the same window: maps/ = copies
     of the base tiles, vmaps/ = REAL copies (never links: the base files must not change) of the
     base vmtree / vmtiles with the configured gameobject spawns injected (stage_server_swap).
-    Their stale mmaps outputs in the stage are removed, or mmaps_generator skips existing tiles.
     """
     c = zone_config(zone)
     maps_dir, vmaps_dir = os.path.join(data, "maps"), os.path.join(data, "vmaps")
@@ -659,9 +659,8 @@ def stage_navmesh(zone, stage, data=DATA, log=print):
             if f.startswith(prefixes) and f.endswith((".map", ".vmtree", ".vmtile")):
                 os.remove(os.path.join(d, f))
     smmaps = os.path.join(stage, "mmaps")
-    sprefixes = tuple(f"{m:03}" for m in server)
-    for f in (os.listdir(smmaps) if sprefixes else []):
-        if f.startswith(sprefixes) and f.endswith((".mmap", ".mmtile")):
+    for f in os.listdir(smmaps):
+        if f.startswith(prefixes) and f.endswith((".mmap", ".mmtile")):
             os.remove(os.path.join(smmaps, f))
     for map_id in c["swaps"]:
         for x in xs:
@@ -698,6 +697,53 @@ def stage_navmesh(zone, stage, data=DATA, log=print):
     log(f"staged {stage}: {sum(f.startswith(prefixes) for f in os.listdir(smaps))} maps, "
         f"{sum(f.startswith(prefixes) for f in os.listdir(svmaps))} vmap tree/tiles for {', '.join(prefixes)}, {models} models")
     return sorted(list(c["swaps"]) + list(server))
+
+
+NOBLE_LIBS = "/workspace/project/Zeppelin-Tools/noble-libs"      # get.py there fetches root/
+MMAPS_GENERATOR = "/workspace/project/Zeppelin-Core/var/zep-dist/bin/mmaps_generator"
+
+
+def build_navmesh(zone, stage, data=DATA, threads=3, install=True, log=print):
+    """Run mmaps_generator over a staged zone and install the result in data/mmaps (ACI-376).
+
+    The binary is the one of the last core build (Ubuntu 24.04), started through the 24.04 loader
+    and libraries in Zeppelin-Tools/noble-libs, so no host step is needed. Every staged .map must
+    give a tile with the live tiles' mmap version, or nothing is installed. Files are replaced by
+    rename; the worldserver reads them at its next boot. Returns the number of installed files."""
+    import subprocess
+    lib = os.path.join(NOBLE_LIBS, "root/usr/lib/x86_64-linux-gnu")
+    if not os.path.exists(os.path.join(lib, "ld-linux-x86-64.so.2")):
+        raise SystemExit(f"no Ubuntu 24.04 libraries: cd {NOBLE_LIBS} && python3 get.py")
+    c = zone_config(zone)
+    smaps, smmaps = os.path.join(stage, "maps"), os.path.join(stage, "mmaps")
+    live = os.path.join(data, "mmaps")
+    version = lambda p: open(p, "rb").read(12)                   # magic, dtVersion, mmapVersion
+    base = next(f for f in sorted(os.listdir(live)) if f.startswith(f"{c['base_map']:03}") and f.endswith(".mmtile"))
+    want, files = version(os.path.join(live, base)), []
+    for map_id in sorted(list(c["swaps"]) + [int(m) for m in c.get("server_swaps", {})]):
+        pre = f"{map_id:03}"
+        maps = [f for f in sorted(os.listdir(smaps)) if f.startswith(pre) and f.endswith(".map")]
+        if not maps:
+            raise SystemExit(f"map {map_id} is not staged in {smaps}")
+        r = subprocess.run([os.path.join(lib, "ld-linux-x86-64.so.2"), "--library-path", lib, MMAPS_GENERATOR,
+                            str(map_id), "--threads", str(threads), "--silent",
+                            "--config", os.path.join(stage, "mmaps-config.yaml")],
+                           cwd=stage, stdin=subprocess.DEVNULL, capture_output=True, text=True)
+        out = [f[:-4] + ".mmtile" for f in maps]
+        bad = [f for f in out if not os.path.exists(os.path.join(smmaps, f)) or version(os.path.join(smmaps, f)) != want]
+        if r.returncode or bad:
+            raise SystemExit(f"map {map_id}: exit {r.returncode}, missing or wrong-version tiles {bad}\n"
+                             + (r.stdout + r.stderr)[-1500:])
+        files += [pre + ".mmap"] + out
+        log(f"map {map_id}: {len(out)} tiles built")
+    if not install:
+        return 0
+    for f in files:
+        tmp = os.path.join(live, f + ".new")
+        shutil.copyfile(os.path.join(smmaps, f), tmp)
+        os.replace(tmp, os.path.join(live, f))
+    log(f"installed {len(files)} files in {live} (restart the worldserver)")
+    return len(files)
 
 
 # --------------------------------------------------------------------------------------------

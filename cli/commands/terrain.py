@@ -2683,17 +2683,17 @@ def terrain_swap_server_maps(zone, data_dir, stage, stage_only):
     Written straight from the shipped Cata roots (no MCIN, map_extractor cannot read them), area
     copied from the base map's own .map, modern MH2O liquid remapped like the client (WXL
     LiquidRemapData). The core loads them only for maps whose phase_definitions carry that
-    terrainswapmap, at boot. Navmesh: --stage-navmesh data/swapnav, then on the UNRAID host
-    `docker exec -it ac-tools bash -c "cd /output/swapnav && <mmaps_generator> <swap> ..."` and copy
-    mmaps/* into /output/mmaps (no boost in the sandbox). Re-run after any full extraction.
+    terrainswapmap, at boot. Navmesh: --stage-navmesh data/swapnav, then `swap-navmesh ZONE`.
+    Re-run both after any full extraction or base-tile edit in the window (ACI-376): the swap
+    navmesh holds copies of the base tiles around the swapped ones.
     goblin_gen/phase.py keeps a donor terrainswapmap only once these files exist: run this first.
 
     Server-only swaps (terrain_swaps.json "<zone>".server_swaps, ACI-558: id 653 = Two By Sea)
     are navmesh variants: no live .map files; the stage gets base .map copies plus the base
     vmtree/vmtiles with the listed gameobject spawns injected as real files (base vmaps are
-    never written: the other staged tiles are hard links). Build `mmaps_generator <id>` on the
-    host like the others. Re-stage after moving one of those gameobjects, then run
-    `zep world terrain swap-deck-check ZONE`. Restaging clears that id's old stage mmaps.
+    never written: the other staged tiles are hard links). `swap-navmesh` builds them like the
+    others. Re-stage after moving one of those gameobjects, then run
+    `zep world terrain swap-deck-check ZONE`. Restaging clears the zone's old stage mmaps.
 
     Example: zep world terrain swap-server-maps 4714 --stage-navmesh /workspace/project/data/swapnav
              zep world terrain swap-server-maps 4714 --stage-navmesh /workspace/project/data/swapnav --stage-only
@@ -2705,6 +2705,25 @@ def terrain_swap_server_maps(zone, data_dir, stage, stage_only):
         swap_server_maps(zone, data=data_dir or DATA, log=click.echo)
     if stage:
         stage_navmesh(zone, stage, data=data_dir or DATA, log=click.echo)
+
+
+@terrain.command('swap-navmesh')
+@click.argument('zone', type=int)
+@click.option('--stage', type=click.Path(exists=True, file_okay=False), default='/workspace/project/data/swapnav',
+              help='The navmesh stage dir (default data/swapnav)')
+@click.option('--threads', type=int, default=3, show_default=True)
+@click.option('--no-install', is_flag=True, help='Build in the stage only, leave data/mmaps alone')
+def terrain_swap_navmesh(zone, stage, threads, no_install):
+    """Build a zone's swap navmeshes from the stage and install them in data/mmaps (ACI-376).
+
+    Stage first (`swap-server-maps ZONE --stage-navmesh data/swapnav --stage-only`). Runs the
+    mmaps_generator of the last core build in this container, no host step. Installs only when
+    every staged tile built with the live mmap version. The worldserver needs a restart after.
+
+    Example: /workspace/scripts/ac-heavy 4 -- python3 -m cli.zep world terrain swap-navmesh 4720
+    """
+    from lib.terrain_swap_build import build_navmesh
+    build_navmesh(zone, stage, threads=threads, install=not no_install, log=click.echo)
 
 
 @terrain.command('swap-deck-check')
