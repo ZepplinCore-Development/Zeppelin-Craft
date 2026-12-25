@@ -468,6 +468,14 @@ def _spell_refs(ctx, scope=None):
             for n in (1, 2, 3, 4):
                 note(_num(r["RequiredSpellCast%d" % n]), "quest %d objective" % _num(r["Id"]))
 
+    # 3b. hidden reward casts of the quests the profile opts in (ACI-280). Donor column
+    #     RewardSpellCast = AC RewardSpell. PLAY_MOVIE (45) is refused by EFFECT_DIVERGENT.
+    rq = sorted(set(qids) & set(ctx.profile.reward_cast_quests))
+    if rq:
+        for r in ctx.q("SELECT Id, RewardSpellCast FROM quest_template WHERE Id IN (%s)"
+                       % ",".join(map(str, rq))):
+            note(_num(r["RewardSpellCast"]), "quest %d reward cast" % _num(r["Id"]))
+
     # 4. gameobject templates that cast a spell out of their data fields (I-275).
     #    Read from the COLLECTOR, not the source DB, so the walk sees the row the
     #    port will actually emit — gameobjects.py rewrites `type` for some entries

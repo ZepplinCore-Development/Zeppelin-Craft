@@ -65,6 +65,7 @@ DELETE FROM smart_scripts WHERE source_type=0 AND entryorguid=35893;
 DELETE FROM smart_scripts WHERE source_type=0 AND entryorguid=35894;
 DELETE FROM smart_scripts WHERE source_type=0 AND entryorguid=35904;
 DELETE FROM smart_scripts WHERE source_type=0 AND entryorguid=35917;
+DELETE FROM smart_scripts WHERE source_type=0 AND entryorguid=35918;
 DELETE FROM smart_scripts WHERE source_type=0 AND entryorguid=35995;
 DELETE FROM smart_scripts WHERE source_type=0 AND entryorguid=36042;
 DELETE FROM smart_scripts WHERE source_type=0 AND entryorguid=36092;
@@ -204,6 +205,7 @@ DELETE FROM smart_scripts WHERE source_type=9 AND entryorguid=3487600;
 DELETE FROM smart_scripts WHERE source_type=9 AND entryorguid=3487700;
 DELETE FROM smart_scripts WHERE source_type=9 AND entryorguid=3487800;
 DELETE FROM smart_scripts WHERE source_type=9 AND entryorguid=3506300;
+DELETE FROM smart_scripts WHERE source_type=9 AND entryorguid=3591800;
 DELETE FROM smart_scripts WHERE source_type=9 AND entryorguid=3604200;
 DELETE FROM smart_scripts WHERE source_type=9 AND entryorguid=3604201;
 DELETE FROM smart_scripts WHERE source_type=9 AND entryorguid=3651300;
@@ -436,6 +438,8 @@ INSERT INTO smart_scripts (`entryorguid`, `source_type`, `id`, `link`, `event_ty
   (35917, 0, 7, 8, 61, 0, 100, 0, 0, 0, 0, 0, 28, 69303, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0),
   (35917, 0, 8, 9, 61, 0, 100, 0, 0, 0, 0, 0, 28, 68338, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0),
   (35917, 0, 9, 0, 61, 0, 100, 0, 0, 0, 0, 0, 134, 88467, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0),
+  (35918, 0, 0, 0, 38, 0, 100, 0, 1, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 0, 'When data set 1'),
+  (35918, 0, 1, 0, 54, 0, 100, 0, 0, 0, 0, 0, 80, 3591800, 2, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0),
   (35995, 0, 0, 0, 4, 0, 100, 0, 0, 0, 0, 0, 21, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Stop Moving on Aggro'),
   (35995, 0, 1, 0, 6, 0, 100, 0, 0, 0, 0, 0, 45, 1, 1, 0, 0, 0, 0, 19, 36042, 8, 0, 0, 0, 0, 0, 0, 0),
   (35995, 0, 2, 0, 6, 0, 100, 0, 0, 0, 0, 0, 11, 50630, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0),
@@ -909,6 +913,8 @@ INSERT INTO smart_scripts (`entryorguid`, `source_type`, `id`, `link`, `event_ty
   (3487800, 9, 3, 0, 0, 0, 100, 0, 0, 0, 0, 0, 33, 34878, 0, 0, 0, 0, 0, 18, 35, 0, 0, 0, 0, 0, 0, 0, 0),
   (3487800, 9, 4, 0, 0, 0, 100, 0, 0, 0, 0, 0, 41, 4000, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0),
   (3506300, 9, 0, 0, 0, 0, 100, 0, 3000, 3000, 0, 0, 24, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0),
+  (3591800, 9, 0, 0, 0, 0, 100, 0, 3000, 3000, 0, 0, 53, 2, 35918, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0),
+  (3591800, 9, 1, 0, 0, 0, 100, 0, 0, 0, 0, 0, 41, 5000, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0),
   (3604200, 9, 0, 0, 0, 0, 100, 0, 1000, 1000, 0, 0, 66, 0, 0, 0, 0, 0, 0, 21, 50, 0, 0, 0, 0, 0, 0, 0, 0),
   (3604200, 9, 1, 0, 0, 0, 100, 0, 1000, 1000, 0, 0, 1, 0, 0, 0, 0, 0, 0, 21, 50, 0, 0, 0, 0, 0, 0, 0, 0),
   (3604200, 9, 3, 0, 0, 0, 100, 0, 0, 0, 0, 0, 41, 2000, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0),

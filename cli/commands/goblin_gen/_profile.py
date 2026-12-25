@@ -215,6 +215,11 @@ class PortProfile:
     # WMO with no rows is silent inside (Stormglen houses). () = off. Off for goblin: its cave
     # rows are hand-written ([I-303]_wmoareatable.sql) and its output must not change.
     wmo_area_maps: tuple = ()
+    # ACI-280: quests whose donor RewardSpellCast (the hidden "<quest>: Quest Complete" cast on
+    # hand-in) is ported when 3.3.5a lacks the spell; _spellscope walks it and quests.py ships it
+    # in RewardSpell, never on the reward panel. Opt-in per quest: most of these casts are bare
+    # script effects, or repeat what a hand-written scene already does.
+    reward_cast_quests: frozenset = frozenset()
 
     # ---- derived -------------------------------------------------------
     @property
@@ -281,6 +286,12 @@ GOBLIN = PortProfile(
     # ACI-567: Kezan/Lost Isles Cata WMOs (bank, labs, mansion, mines...) had no
     # WMOAreaTable rows = silent interiors; ported from the donor tiles of these maps.
     wmo_area_maps=(648, 659, 661),
+    # ACI-280: 14236 -> 68289 (two Orc Scouts 35918 run ahead), 24958 -> 74103 (bind in
+    # Volcanoth's Lair; zz_[I-280]_volcanoth_bind.sql rebinds on 25023, the lair has no way out).
+    # Left out on purpose: 14126 -> 91847 (movie: zz_[I-276]), 14021 -> 68063 and 14238 -> 68345
+    # (despawns: zz_[I-285], zz_[I-309]), 14239 -> 69013 (script effect only; Doc's SAI does it),
+    # 25251 -> 74916 (drops the seat aura before Sassy's 83594 can reach and despawn the shredder).
+    reward_cast_quests=frozenset({14236, 24958}),
 )
 
 GILNEAS = PortProfile(

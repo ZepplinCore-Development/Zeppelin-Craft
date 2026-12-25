@@ -757,6 +757,17 @@ INSERT INTO creature_template_addon SET
   `visibilityDistanceType` = 0,
   `auras` = '';
 
+DELETE FROM creature_template_addon WHERE entry = 35918;
+INSERT INTO creature_template_addon SET
+  `entry` = 35918,
+  `path_id` = 0,
+  `mount` = 0,
+  `bytes1` = 0,
+  `bytes2` = 2,
+  `emote` = 385,
+  `visibilityDistanceType` = 0,
+  `auras` = '';
+
 DELETE FROM creature_template_addon WHERE entry = 35928;
 INSERT INTO creature_template_addon SET
   `entry` = 35928,

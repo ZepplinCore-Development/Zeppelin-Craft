@@ -9,6 +9,7 @@
 
 -- F-011 waypoints (one file per table; rows carry final state)
 
+DELETE FROM waypoints WHERE entry = 35918;
 DELETE FROM waypoints WHERE entry = 36608;
 DELETE FROM waypoints WHERE entry = 37598;
 DELETE FROM waypoints WHERE entry = 38111;
@@ -23,6 +24,7 @@ DELETE FROM waypoints WHERE entry = 7511600;
 DELETE FROM waypoints WHERE entry = 7511601;
 
 INSERT INTO waypoints (`entry`, `pointid`, `position_x`, `position_y`, `position_z`, `orientation`, `delay`, `point_comment`) VALUES
+  (35918, 1, 180.8947, -9915.93, 86.1, NULL, 0, 'F-011 escort path'),
   (36608, 1, 15.8577, -9539.44, -0.974903, NULL, 0, 'Doc Zapnozzle WP'),
   (36608, 2, 6.7867, -9529.18, -0.95, NULL, 0, 'Doc Zapnozzle WP'),
   (37598, 1, -8957.4233, -11456.43, 102.411, NULL, 0, 'F-011 escort path'),

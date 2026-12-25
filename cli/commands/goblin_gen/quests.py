@@ -49,6 +49,15 @@ ITEM_COLS = (["StartItem"] + ["RewardItem%d" % n for n in range(1, 5)]
              + ["RequiredItemId%d" % n for n in range(1, 7)])
 
 
+def _load_sibling(modname):
+    """Load a sibling gen module (domains are file-loaded, not a package)."""
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), modname + ".py")
+    spec = _ilu.spec_from_file_location("goblin_gen_q_" + modname, path)
+    mod = _ilu.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
 def _load_reservations():
     rows = []
     try:
@@ -142,6 +151,9 @@ def emit(ctx):
     #   RewardNextQuest 25267 "Message for Garrosh" is an Orgrimmar quest, out of scope.
     ZONE_SORT_REMAP = ctx.profile.quest_sort_remap   # goblin {4707: 4720}
     present_spells = ctx.dbc_spell_ids()
+    # Opted-in reward casts (ACI-280) are in this run's own spell file, maybe not live yet.
+    if ctx.profile.reward_cast_quests:
+        present_spells |= _load_sibling("_spellscope").ported(ctx)
     # NextQuestId (addon) gets the same filter as RewardNextQuest: AC drops a pointer to a
     # quest that does not exist with an Errors.log line every boot (ACI-499: 13984 -> 14000,
     # a retired Grimmburg quest; 14434 -> 28517, a Cata-only Darnassus quest).
@@ -226,7 +238,7 @@ def emit(ctx):
                     disp = 0
         if cast and not disp:
             REWARD_LOG.append("quest %d: hidden reward cast %d %s"
-                              % (qid, cast, (spell_meta[cast]["n"] or "").strip()))
+                              % (qid, cast, ((spell_meta.get(cast) or {}).get("n") or "(new this run)").strip()))
         return {"RewardDisplaySpell": disp, "RewardSpell": cast}
 
     # ---- quest_template ----

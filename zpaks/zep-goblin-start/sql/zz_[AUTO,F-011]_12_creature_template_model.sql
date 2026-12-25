@@ -1100,6 +1100,39 @@ INSERT INTO creature_template_model SET
   `Probability` = 1,
   `VerifiedBuild` = 0;
 
+DELETE FROM creature_template_model WHERE CreatureID = 35918;
+INSERT INTO creature_template_model SET
+  `CreatureID` = 35918,
+  `Idx` = 0,
+  `CreatureDisplayID` = 29951,
+  `DisplayScale` = 1,
+  `Probability` = 1,
+  `VerifiedBuild` = 0;
+
+INSERT INTO creature_template_model SET
+  `CreatureID` = 35918,
+  `Idx` = 1,
+  `CreatureDisplayID` = 29952,
+  `DisplayScale` = 1,
+  `Probability` = 1,
+  `VerifiedBuild` = 0;
+
+INSERT INTO creature_template_model SET
+  `CreatureID` = 35918,
+  `Idx` = 2,
+  `CreatureDisplayID` = 29953,
+  `DisplayScale` = 1,
+  `Probability` = 1,
+  `VerifiedBuild` = 0;
+
+INSERT INTO creature_template_model SET
+  `CreatureID` = 35918,
+  `Idx` = 3,
+  `CreatureDisplayID` = 29954,
+  `DisplayScale` = 1,
+  `Probability` = 1,
+  `VerifiedBuild` = 0;
+
 DELETE FROM creature_template_model WHERE CreatureID = 35928;
 INSERT INTO creature_template_model SET
   `CreatureID` = 35928,
