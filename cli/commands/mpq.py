@@ -4,11 +4,12 @@ MPQ archive operations for Zeppelin-Craft CLI.
 Wraps mpqcli to provide MPQ archive management for zpaks.
 
 Commands:
-    zep mpq pack <zpak>           Pack zpak assets to MPQ
-    zep mpq extract <mpq> <dest>  Extract MPQ contents (or interactive zpak selection)
-    zep mpq list [mpq|--name]     List MPQ contents
-    zep mpq info                  Show client patch map and load order
-    zep mpq duplicates            Scan for conflicting assets across zpaks
+    zep build mpq-tools extract <mpq> <dest>  Extract MPQ contents (or interactive zpak selection)
+    zep build mpq-tools list [mpq|--name]     List MPQ contents
+    zep build mpq-tools info                  Show client patch map and load order
+    zep build mpq-tools duplicates            Scan for conflicting assets across zpaks
+
+MPQs are built from zpaks with `zep build patch-mpq`, never packed here.
 """
 
 import subprocess
@@ -187,140 +188,6 @@ def mpq():
     pass
 
 
-@mpq.command('pack')
-@click.option('--name', '-n',
-              help='Package name (interactive selection if omitted)')
-@click.option('--output', '-o', type=click.Path(),
-              help='Output path for MPQ file (default: from zpak.json)')
-@click.option('--version', '-v', type=click.Choice(['1', '2']), default='2',
-              help='MPQ version (1 for classic/pre-TBC, 2 for TBC+ including WotLK)')
-@click.pass_context
-def mpq_pack(ctx, name: Optional[str], output: Optional[str], version: str):
-    """Pack zpak assets into an MPQ archive.
-
-    Reads the zpak's assets/ directory and creates an MPQ archive
-    as specified in the zpak.json manifest.
-
-    Example:
-        zep mpq pack --name hd-character-models
-    """
-    craft_root = ctx.obj['craft_root']
-
-    # Interactive zpak selection if not specified
-    if not name:
-        try:
-            from simple_term_menu import TerminalMenu
-        except ImportError:
-            raise click.ClickException(
-                "Specify --name <zpak> or install simple-term-menu for interactive selection"
-            )
-
-        candidates = []
-        for base in [craft_root / 'zpaks', craft_root / 'external']:
-            if not base.exists():
-                continue
-            for pkg_dir in sorted(base.iterdir()):
-                if not pkg_dir.is_dir():
-                    continue
-                manifest_path = pkg_dir / 'zpak.json'
-                if not manifest_path.exists():
-                    continue
-                manifest = load_manifest(manifest_path)
-                if not manifest:
-                    continue
-                if manifest.get('type') not in ['mpq', 'hybrid']:
-                    continue
-                candidates.append((manifest.get('name', pkg_dir.name), pkg_dir))
-
-        if not candidates:
-            raise click.ClickException("No mpq/hybrid zpaks found")
-
-        options = [n for n, _ in candidates] + ["[Cancel]"]
-        menu = TerminalMenu(options, title="\n  Select zpak to pack:\n")
-        result = menu.show()
-        if result is None or options[result] == "[Cancel]":
-            return
-        name = candidates[result][0]
-
-    # Find the package
-    pkg_path = None
-    for base in [craft_root / 'zpaks', craft_root / 'external']:
-        candidate = base / name
-        if candidate.exists() and (candidate / 'zpak.json').exists():
-            pkg_path = candidate
-            break
-
-    if not pkg_path:
-        raise click.ClickException(f"Package '{name}' not found")
-
-    # Load manifest
-    import json
-    manifest_path = pkg_path / 'zpak.json'
-    try:
-        with open(manifest_path) as f:
-            manifest = json.load(f)
-    except (json.JSONDecodeError, FileNotFoundError) as e:
-        raise click.ClickException(f"Failed to load manifest: {e}")
-
-    # Verify this is an MPQ-capable package
-    pkg_type = manifest.get('type', '')
-    if pkg_type not in ['mpq', 'hybrid']:
-        raise click.ClickException(
-            f"Package '{name}' is type '{pkg_type}', not 'mpq' or 'hybrid'\n"
-            "Only mpq/hybrid packages can be packed."
-        )
-
-    # Get assets directory
-    assets_dir = pkg_path / 'assets'
-    if not assets_dir.exists():
-        raise click.ClickException(f"Assets directory not found: {assets_dir}")
-
-    if not any(assets_dir.iterdir()):
-        raise click.ClickException(f"Assets directory is empty: {assets_dir}")
-
-    # Determine output path
-    mpq_config = manifest.get('contents', {}).get('mpq', {})
-    if output:
-        output_path = Path(output)
-    elif isinstance(mpq_config, dict) and mpq_config.get('output'):
-        # Output filename from manifest, place in package directory
-        output_path = pkg_path / mpq_config['output']
-    else:
-        # Default output name
-        output_path = pkg_path / f"{name.upper()}.MPQ"
-
-    # Ensure output directory exists
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-
-    click.echo(f"Packing {name}...")
-    click.echo(f"  Source: {assets_dir}")
-    click.echo(f"  Output: {output_path}")
-
-    # Build mpqcli command
-    args = [
-        'create',
-        str(assets_dir),
-        '-o', str(output_path),
-        '-v', version
-    ]
-
-    result = run_mpqcli(args)
-
-    if result.returncode != 0:
-        if result.stderr:
-            click.echo(result.stderr, err=True)
-        raise click.ClickException(f"mpqcli create failed with code {result.returncode}")
-
-    # Verify output was created
-    if output_path.exists():
-        size_mb = output_path.stat().st_size / (1024 * 1024)
-        click.echo(click.style(f"Created: {output_path} ({size_mb:.2f} MB)", fg='green'))
-    else:
-        raise click.ClickException("MPQ file was not created")
-
-mpq_pack.zpak_filter = 'mpq_capable'
-
-
 @mpq.command('extract')
 @click.argument('mpq_file', type=click.Path(exists=True), required=False)
 @click.argument('destination', type=click.Path(), required=False)
@@ -336,10 +203,10 @@ def mpq_extract(ctx, mpq_file: Optional[str], destination: Optional[str],
     with an MPQ binary in its source-binary directory.
 
     Examples:
-        zep mpq extract                           # Interactive zpak selection
-        zep mpq extract --name hd-water           # Extract specific zpak's MPQ
-        zep mpq extract patch-z.mpq ./output/     # Direct file extraction
-        zep mpq extract patch.mpq -f "DBFilesClient/Spell.dbc"
+        zep build mpq-tools extract                           # Interactive zpak selection
+        zep build mpq-tools extract --name hd-water           # Extract specific zpak's MPQ
+        zep build mpq-tools extract patch-z.mpq ./output/     # Direct file extraction
+        zep build mpq-tools extract patch.mpq -f "DBFilesClient/Spell.dbc"
     """
     craft_root = ctx.obj['craft_root']
 
@@ -487,10 +354,10 @@ def mpq_list(ctx, mpq_file: Optional[str], name: Optional[str], detailed: bool, 
     Can list from a direct MPQ file path or select a zpak by name.
 
     Examples:
-        zep mpq list                              # Interactive zpak selection
-        zep mpq list --name hd-water              # List specific zpak's MPQ
-        zep mpq list patch-z.mpq                  # Direct file path
-        zep mpq list patch.mpq --detailed
+        zep build mpq-tools list                              # Interactive zpak selection
+        zep build mpq-tools list --name hd-water              # List specific zpak's MPQ
+        zep build mpq-tools list patch-z.mpq                  # Direct file path
+        zep build mpq-tools list patch.mpq --detailed
     """
     craft_root = ctx.obj['craft_root']
     mpq_path = _resolve_mpq_path(craft_root, mpq_file, name)
@@ -530,7 +397,7 @@ def mpq_info(ctx):
     Later patches override earlier ones (last-one-wins).
 
     Example:
-        zep mpq info
+        zep build mpq-tools info
     """
     import json
 
@@ -654,8 +521,8 @@ def mpq_duplicates(ctx, verbose: bool):
     Results are written to logs/mpq_duplicates.log for review.
 
     Example:
-        zep mpq duplicates
-        zep mpq duplicates --verbose
+        zep build mpq-tools duplicates
+        zep build mpq-tools duplicates --verbose
     """
     from datetime import datetime
 

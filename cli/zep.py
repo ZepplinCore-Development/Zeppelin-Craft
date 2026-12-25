@@ -14,7 +14,7 @@ Usage:
     zep forge status           Check fork sync status
     zep dbc query "..."        Query DBC database
     zep sql format <target>    Format SQL files
-    zep mpq pack <zpak>        Pack MPQ archive
+    zep build patch-mpq        Build client patches (MPQ files)
     zep build all              Build everything
     zep doctor                 Verify toolchain
 """
