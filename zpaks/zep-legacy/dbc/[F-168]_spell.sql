@@ -35,5 +35,30 @@ AND `aura_interrupt_flags` = 262272;
 UPDATE `spell` SET `duration_index` = 9
 WHERE `effect_apply_aura_name_1` = 85
 AND `aura_interrupt_flags` = 262272;
+
+-- ---------------------------------------------------
+-- 4d: Hardcoded totals in the text (I-631)
+-- ---------------------------------------------------
+-- These stock descriptions multiply the per-5-sec amount by their OLD duration, so the
+-- total was wrong once 4a-4c set 30 sec. 30 sec = ${$m/5*30}, as on the stock 30 sec drinks.
+-- $m takes the cooking pot bonus on the x64 client. $o2 does not work on the standard
+-- drinks: their mana sits on a dummy aura with a 2.2 sec period.
+UPDATE `spell` SET `spell_desc_enus` = 'Restores ${$m2/5*30} mana over $d.  Must remain seated while drinking.'
+WHERE `id` IN (430, 431, 432, 1133);
+
+-- Brewfest drinks (mana in effect 1)
+UPDATE `spell` SET `spell_desc_enus` = 'Restores ${$m1/5*30} mana over $d.  Must remain seated while drinking.  If you spend at least 10 seconds drinking you will become "well fed" and gain $44097s1 Stamina and Spirit for $44097d. Standard alcohol.' WHERE `id` = 44107;
+UPDATE `spell` SET `spell_desc_enus` = 'Restores ${$m1/5*30} mana over $d.  Must remain seated while drinking.  If you spend at least 10 seconds drinking you will become "well fed" and gain $44098s1 Stamina and Spirit for $44098d. Standard alcohol.' WHERE `id` = 44109;
+UPDATE `spell` SET `spell_desc_enus` = 'Restores ${$m1/5*30} mana over $d.  Must remain seated while drinking.  If you spend at least 10 seconds drinking you will become "well fed" and gain $44099s1 Stamina and Spirit for $44099d. Standard alcohol.' WHERE `id` = 44110;
+UPDATE `spell` SET `spell_desc_enus` = 'Restores ${$m1/5*30} mana over $d.  Must remain seated while drinking.  If you spend at least 10 seconds drinking you will become "well fed" and gain $44100s1 Stamina and Spirit for $44100d. Standard alcohol.' WHERE `id` = 44111;
+
+-- Fatty Bluefin: stock text counts 22.5 sec of a 30 sec food
+UPDATE `spell` SET `spell_desc_enus` = 'Restores ${$m1/5*30} health over $d.  Can only be consumed underwater.  Must remain motionless while eating.'
+WHERE `id` = 48720;
+
+-- Black Jelly: its drink 64356 went from 60 to 30 sec
+UPDATE `spell` SET `spell_desc_enus` = 'Restores $64355o1 health and ${$64356m1/5*30} mana over $64356d.  Must remain seated while eating.'
+WHERE `id` = 64354;
+
 -- [F-190] retire food/drink desc-var 186 (descs reverted to stock; addon owns the layer)
 DELETE FROM `spelldescriptionvariables` WHERE `id` = 186;
