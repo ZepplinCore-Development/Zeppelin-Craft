@@ -1126,7 +1126,19 @@ def hue_paint(donor, old, body, eye, centre, reach, sat_ramp, val_ramp, min_isla
     out[..., 3][~body | eye] = 0
     keep = ~body
     out[keep] = old[keep]
-    return out
+    return drop_bleed(out)
+
+
+def drop_bleed(layer, max_px=12):
+    """Specks along the inner (x 256) edge of the upper-leg box are the arm paint spilling over the atlas border: stray
+    dots on the thigh, seen once the underwear is cut to its cloth (`zep build underwear-cloth`)."""
+    layer = layer.copy()
+    box = layer[192:320, 256:512, 3]
+    lab, n = ndimage.label(box > 0, structure=np.ones((3, 3)))
+    for i in set(np.unique(lab[:, 0])) - {0}:
+        if (lab == i).sum() < max_px:
+            box[lab == i] = 0
+    return layer
 
 
 def drop_regions(layer, names):

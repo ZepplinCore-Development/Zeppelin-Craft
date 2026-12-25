@@ -515,6 +515,38 @@ def skin_check_cmd(ctx, races, sexes, colours, faces, baked):
 
 
 # =============================================================================
+# build underwear-cloth (ACI-461)
+# =============================================================================
+
+@build.command('underwear-cloth')
+@click.option('--race', '-r', required=True, type=int, help='Race id')
+@click.option('--sex', '-s', required=True, type=int, help='0 male, 1 female')
+@click.option('--colour', '-c', 'colours', multiple=True, required=True, type=int,
+              help='Skin colours whose underwear to cut (all must wear the same garment)')
+@click.option('--write', is_flag=True, help='Rewrite the textures (default: report only)')
+@click.pass_context
+def underwear_cloth_cmd(ctx, race, sex, colours, write):
+    """Cut underwear textures down to the cloth, so body markings show on the skin round it.
+
+    The client pastes underwear over the body markings on the upper legs (and the female upper torso). An
+    underwear texture that also paints the skin there cuts every marking off in a straight line at the region's
+    edge. This finds the cloth by comparing each texture with its own body skin, over all the colours given, and
+    writes only the alpha planes in zep-skin-expansion's source-assets and parsed-assets. Pack PATCH-L after it.
+
+    \b
+    - Colours wearing a different garment (troll male 37 and 38) need their own run.
+    - A texture shared by several colours changes for all of them.
+    - The files are gitignored: re-run after mod907_import.py writes them again.
+    Example, Sand Troll male:
+        zep build underwear-cloth -r 8 -s 0 -c 22 -c 32 -c 33 -c 34 -c 35 -c 36 -c 39 -c 40 --write
+    """
+    from commands.wardrobe import _dbc_query_fn
+    from lib import underwear_cloth
+    for path, cloth in underwear_cloth.run(Path(ctx.obj['craft_root']), _dbc_query_fn('live'), race, sex, colours, write):
+        click.echo(f"{'wrote' if write else 'would write'} {path.name}: {cloth:.0%} cloth")
+
+
+# =============================================================================
 # build register
 # =============================================================================
 
