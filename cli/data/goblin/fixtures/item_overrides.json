@@ -1,5 +1,5 @@
 {
-  "_doc": "newid -> item_template columns forced over the ported Cata row (items.py: all but displayid; item_icons: displayid). Keys starting with _ are comments.",
+  "_doc": "newid -> item_template columns forced over the ported Cata row (items.py and vendors.py: all but displayid; item_icons: displayid). Keys starting with _ are comments.",
   "84378": {
     "_why": "25203 Strength/Stamina choice was a 2H axe; goblin warriors start with Two-Handed Maces, not Axes -> 2H mace. goblin (race 9) starting skills, ACF-022; same ilvl/quality/stats/damage/speed (ACI-499).",
     "name": "Jealousy's Maul",
@@ -34,5 +34,47 @@
     "subclass": 1,
     "Material": 1,
     "displayid": 8516
+  },
+  "84523": {
+    "_why": "ACF-011A: Exalted Bilgewater cloak. The Cata original (blue, ilvl 40, level 35) is outgrown long before Exalted, so it is an epic ilvl 65 / level 60 cloak like the stock Exalted cloaks 20068/20073. Same stat types; 36.0 weighted points (budget 35.6, `zep world item budget --slot cloak --ilvl 65 --quality 4`). Price = stock epic ilvl 65 cloaks. Armor and disenchant are derived.",
+    "Quality": 4,
+    "ItemLevel": 65,
+    "RequiredLevel": 60,
+    "BuyPrice": 105000,
+    "SellPrice": 21000,
+    "stat_type1": 3,
+    "stat_value1": 16,
+    "stat_type2": 7,
+    "stat_value2": 12,
+    "stat_type3": 36,
+    "stat_value3": 12
+  },
+  "84524": {
+    "_why": "ACF-011A: see 84523.",
+    "Quality": 4,
+    "ItemLevel": 65,
+    "RequiredLevel": 60,
+    "BuyPrice": 105360,
+    "SellPrice": 21072,
+    "stat_type1": 4,
+    "stat_value1": 16,
+    "stat_type2": 7,
+    "stat_value2": 12,
+    "stat_type3": 32,
+    "stat_value3": 12
+  },
+  "84525": {
+    "_why": "ACF-011A: see 84523.",
+    "Quality": 4,
+    "ItemLevel": 65,
+    "RequiredLevel": 60,
+    "BuyPrice": 105730,
+    "SellPrice": 21146,
+    "stat_type1": 5,
+    "stat_value1": 16,
+    "stat_type2": 7,
+    "stat_value2": 12,
+    "stat_type3": 32,
+    "stat_value3": 12
   }
 }

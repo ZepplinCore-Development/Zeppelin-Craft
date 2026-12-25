@@ -169,6 +169,7 @@ def emit(ctx):
             continue
         if i in wanted:
             wago[i] = r
+    overrides = _idb.item_overrides(ctx)
     irows = []
     for cata in new_items:
         s = sparse.get(cata)
@@ -240,6 +241,11 @@ def emit(ctx):
         col["sheath"] = s[_SP_SHEATHE] or (m[_IT_SHEATHE] if m else 0)
         col["BagFamily"] = s[_SP_BAGFAMILY] & 0x7FFF  # I-383: ItemBagFamily.dbc ids 1-15 only (bit 15 = Cata Fishing Supplies)
         col["startquest"] = s[_SP_STARTQUEST]
+        # Port-level corrections (item_overrides fixture), before the DE tier so it sees
+        # the final quality/ilvl. displayid stays with item_icons, armor with item_armor.
+        for k, v in overrides.get(newid, {}).items():
+            if k != "displayid":
+                col[k] = v
         # Cata carries no disenchant data; tier off stock 3.3.5a rules so ported
         # weapons/armour are disenchantable (see _itemdb.disenchant_tier).
         col["DisenchantID"], col["RequiredDisenchantSkill"] = _idb.disenchant_tier(

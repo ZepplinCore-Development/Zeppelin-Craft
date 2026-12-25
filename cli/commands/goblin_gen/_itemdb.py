@@ -200,7 +200,8 @@ def _fixture_opt(ctx, name):
 def item_overrides(ctx):
     """{newid: {item_template col: value}} from the port's optional `item_overrides`
     fixture (keys starting with "_" are comments). Applied on top of the ported Cata
-    row: items.py takes every column but displayid, item_icons takes displayid.
+    row: items.py and vendors.py take every column but displayid, item_icons takes
+    displayid.
 
     Use it when the ported item is wrong for OUR rules, not the donor's, e.g. a quest
     reward weapon type the starting race/class cannot use at creation (ACI-499: worgen
