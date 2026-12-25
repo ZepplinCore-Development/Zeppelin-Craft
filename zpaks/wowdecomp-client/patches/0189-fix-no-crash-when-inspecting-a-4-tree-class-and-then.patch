@@ -1,0 +1,37 @@
+From 7972a9b3e51d57dd3fec7476e609e99f79df88d6 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Fri, 25 Dec 2026 18:18:41 +0800
+Subject: [PATCH] fix: no crash when inspecting a 4-tree class and then a
+ 3-tree class (ACI-147)
+
+CGTalentGroup_C::UpdateTabs resized the tab array in place. SetInspectTarget calls it
+without a Reset, so going between 3 and 4 trees moved the array, and TalentGroupTab_C is
+copied shallowly: the old tabs' destructors freed tiers the new tabs still pointed at.
+Start from empty tabs instead. This also stops every talent being added to its tier again
+when the same player is inspected twice.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
+---
+ WoW/Source/Ui/TalentInfo.cpp | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/WoW/Source/Ui/TalentInfo.cpp b/WoW/Source/Ui/TalentInfo.cpp
+index a1628028..afab51f7 100644
+--- a/WoW/Source/Ui/TalentInfo.cpp
++++ b/WoW/Source/Ui/TalentInfo.cpp
+@@ -994,6 +994,11 @@ void CGTalentGroup_C::Reset() {
+ // OFFSET: 0x005C9960
+ void CGTalentGroup_C::UpdateTabs(const TSFixedArray<TalentTabInfo*>* tabs) {
+     uint32_t count = tabs->m_count;
++
++    // ACI-147: start from empty tabs. Stock only resized here, which was safe while every class had 3 trees.
++    // Going between 3 and 4 trees moves the array, and TalentGroupTab_C is copied shallowly: the old tabs'
++    // destructors then free the tiers the new ones still point at. It also added every talent to its tier again.
++    this->m_tabs.Clear();
+     this->m_tabs.SetCount(count);
+ 
+     for (uint32_t i = 0; i < count; i++) {
+-- 
+2.34.1
+
