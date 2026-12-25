@@ -5,7 +5,7 @@
 -- These 16 stock items are pure quest tools (no vendor, no reward, needed by no other quest,
 -- not the quest's StartItem) with bonding 1, so they are moved to 4 like the 710 others.
 -- Left alone on purpose: Thieves' Tools 5060, Ango'rosh Belt 24926, Recruit's Robe 52729,
--- world-drop notes 10839/10840/21142, Evoroot 11242 (needed by 4041), Fei Fei Doggy Treat 31799
+-- world-drop notes 10839/10840/21142, Fei Fei Doggy Treat 31799
 -- (vendor, 10919), Drakuru chain items 35797/35799/35836/36758, Brann's Communicator 40971,
 -- and every item that is also its quest's StartItem (TakeQuestSourceItem removes those).
 UPDATE item_template SET bonding = 4 WHERE entry IN (
@@ -25,4 +25,29 @@ UPDATE item_template SET bonding = 4 WHERE entry IN (
   44459, -- Cult of the Damned Research - Page 1   13345 / 13366 Need More Info
   44460, -- Cult of the Damned Research - Page 2
   44461  -- Cult of the Damned Research - Page 3
+);
+
+-- Same defect for the turn-in items (quest_template.RequiredItemId1-6): AbandonQuest takes them
+-- only at bonding 4. These 16 come only from their own quest (quest-gated loot, the quest's own
+-- package or tool, quest-gated gossip or duel), have no other use, and can be collected again after
+-- taking the quest again. Left alone on purpose: trade goods, crafted items and gear, vendor items,
+-- quest rewards needed by a later quest, items that start the quest, items that drop without the
+-- quest, raid and battleground tokens, Shadowmourne items, and same-quest StartItems.
+UPDATE item_template SET bonding = 4 WHERE entry IN (
+  737,   -- Holy Spring Water               48 Sweet Amber / 573 Mok'thardin's Enchantment
+  7295,  -- Tazan's Logbook                 1858 The Shattered Hand
+  8050,  -- Tallonkai's Jewel               2459 Ferocitas the Dream Eater
+  8683,  -- Clara's Fresh Apple             2746 Items of Some Consequence
+  11242, -- Evoroot                         4041 / 3909 The Videre Elixir
+  12734, -- Enchanted Scarlet Thread        5063 Cap of the Scarlet Savant
+  12806, -- Unforged Rune Covered Breastplate  5127 The Demon Forge
+  18799, -- Charger's Redeemed Soul         7647 Judgment and Redemption
+  21158, -- Hive'Zora Scout Report          8534
+  21160, -- Hive'Regal Scout Report         8738
+  21161, -- Hive'Ashi Scout Report          8739
+  23878, -- Impact Site Crystal Sample      9581 Learning from the Crystals
+  29796, -- Socrethar's Teleportation Stone 10507 Turning Point
+  30259, -- Voren'thal's Presence           10507
+  45127, -- Mark of the Valiant             The Grand Melee (10 dailies, 13665 ...)
+  45500  -- Mark of the Champion            Among the Champions (13790 / 13793 / 13811 / 13814)
 );
