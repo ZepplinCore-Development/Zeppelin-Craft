@@ -47,8 +47,13 @@ DISABLED = {
     # User 2026-11-02 (ACI-459), positions count None as 1: designs that sit on the scalp or nape, so hair hides them.
     # Wildhammer male 2 / 3 / 12 / 13 / 17 = Gryphon and Thunder (Woad, Mithril), brow tattoo; Dark Iron male 2 =
     # Gryphon (Blood); Dark Iron female 5 = Hinterlands (Blood).
+    # User 2026-12-25: the same designs in every other colour too: Thunder (Blood) 22, Gryphon / Thunder (Emerald)
+    # 3 / 23, female Hinterlands (Woad, Emerald, Mithril) 13 / 15 / 16. Dark Iron star paint 39 stays.
+    ('DWARF', 'Bronzebeard', 'MALE', 7): (3, 23),
+    ('DWARF', 'Bronzebeard', 'FEMALE', 7): (15,),
     ('DWARF', 'Wildhammer', 'MALE', 7): (1, 4, 21, 24, 30),
-    ('DWARF', 'Dark Iron', 'MALE', 7): (2,),
+    ('DWARF', 'Wildhammer', 'FEMALE', 7): (13, 16),
+    ('DWARF', 'Dark Iron', 'MALE', 7): (2, 22),
     ('DWARF', 'Dark Iron', 'FEMALE', 7): (14,),
 }
 
