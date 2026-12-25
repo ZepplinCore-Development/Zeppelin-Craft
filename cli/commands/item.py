@@ -332,9 +332,12 @@ def item_analyze_weapon_dps(ctx):
               default=None, help='Limit to one difficulty (default: both)')
 @click.option('--seed', '-s', type=int, default=0,
               help='RNG seed for stat distribution (default: 0)')
+@click.option('--only', multiple=True, metavar='CLASS:SUBCLASS',
+              help='Rewrite only these item types in the existing files (repeatable, e.g. '
+                   '--only 2:7 --only 2:10); other rows and the loot wiring stay untouched')
 @click.option('--quiet', '-q', is_flag=True, help='Suppress per-item output')
 @click.pass_context
-def item_scale_existing(ctx, tier, difficulty, seed, quiet):
+def item_scale_existing(ctx, tier, difficulty, seed, only, quiet):
     """F-179 — clone stock BOP dungeon items into heroic/mythic scaled
     versions. Anchors come from creature_loot_template inside the tier's
     dungeon maps, filtered to BOP equippable weapons/armor (no sets, no
@@ -343,8 +346,20 @@ def item_scale_existing(ctx, tier, difficulty, seed, quiet):
 
     Writes one AUTO SQL file per (tier, difficulty) into
     zpaks/zep-dungeons/sql/.
+
+    Scaled IDs are pinned in cli/lib/item/data/f179_anchor_ids.json and never
+    move. A run without --only rebuilds EVERY item with today's budget curves,
+    which rebalances gear players already own; use --only for a targeted fix.
     """
-    from lib.item.scaler_existing import run, run_loot_wiring, F179_RESERVATIONS
+    from lib.item.scaler_existing import (
+        run, run_loot_wiring, rewrite_only, F179_RESERVATIONS)
+
+    try:
+        only_set = {tuple(int(x) for x in o.split(':')) for o in only}
+    except ValueError:
+        raise click.BadParameter('use CLASS:SUBCLASS, e.g. 2:7', param_hint='--only')
+    if any(len(o) != 2 for o in only_set):
+        raise click.BadParameter('use CLASS:SUBCLASS, e.g. 2:7', param_hint='--only')
 
     craft_root = ctx.obj['craft_root']
     difficulties = [difficulty] if difficulty else ['heroic', 'mythic']
@@ -361,7 +376,11 @@ def item_scale_existing(ctx, tier, difficulty, seed, quiet):
             click.echo(click.style(f"  ✗ {tier}/{d}: no reservation", fg='red'))
             continue
         try:
-            path, count = run(craft_root, tier, d, seed=seed, verbose=not quiet)
+            if only_set:
+                path, count = rewrite_only(craft_root, tier, d, only_set, seed=seed,
+                                           verbose=not quiet)
+            else:
+                path, count = run(craft_root, tier, d, seed=seed, verbose=not quiet)
         except Exception as e:
             raise click.ClickException(f"{tier}/{d} failed: {e}")
         click.echo(click.style(f"  ✓ {tier}/{d}: {count} items → {path.name}", fg='green'))
@@ -369,7 +388,7 @@ def item_scale_existing(ctx, tier, difficulty, seed, quiet):
 
     # Phase 4: Loot wiring. Writes one file per tier (covers both
     # difficulties at once via heroic/mythic clone IDs from F-074).
-    if not difficulty or difficulty == 'mythic':  # only wire when both files exist
+    if not only_set and (not difficulty or difficulty == 'mythic'):  # only wire when both files exist
         try:
             loot_path, h_n, m_n = run_loot_wiring(craft_root, tier, verbose=not quiet)
         except Exception as e:

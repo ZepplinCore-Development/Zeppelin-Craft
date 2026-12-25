@@ -155,7 +155,9 @@ def classify(entry: int, stats: List[Tuple[int, int]], item_class: int,
     # ----- RELIC — F-179 clones the stock spell with scaled effect base_points
     # and emits a new item pointing at the clone. Bucket names map to the
     # relic subclass (libram=paladin, idol=druid, totem=shaman, sigil=DK).
-    if inv_type in INV_RELIC or subclass in (7, 8, 9, 10):
+    # Subclass numbers only mean this for class 4: on weapons 7/8/10 are
+    # 1H sword / 2H sword / staff, and 6 (shield below) is polearm (I-627).
+    if inv_type in INV_RELIC or (item_class == 4 and subclass in (7, 8, 9, 10)):
         return {
             7:  "RELIC-LIBRAM",
             8:  "RELIC-IDOL",
@@ -164,7 +166,7 @@ def classify(entry: int, stats: List[Tuple[int, int]], item_class: int,
         }.get(subclass, "RELIC-OTHER")
 
     # ----- SHIELD -----
-    if inv_type in INV_SHIELD or subclass == 6:
+    if inv_type in INV_SHIELD or (item_class == 4 and subclass == 6):
         if is_caster: return "SHIELD-CASTER"
         if is_healer: return "SHIELD-HEALER"
         return "SHIELD-TANK"
@@ -185,6 +187,9 @@ def classify(entry: int, stats: List[Tuple[int, int]], item_class: int,
             return "WEAPON-MELEE-AGI"
         if has.get(STR, 0) > 0 and has.get(AGI, 0) > 0:
             return _seeded_choice(entry, ["WEAPON-MELEE-STR", "WEAPON-MELEE-AGI"])
+        # Spirit / Mp5 with no physical stat is mana gear (Odo's Ley Staff)
+        if (has.get(SPI, 0) > 0 or has.get(MP5, 0) > 0) and not has.get(AP, 0):
+            return "WEAPON-HEALER"
         # No primary stat → fall back by weapon subclass
         if subclass in (15, 13):  # dagger, fist
             return "WEAPON-MELEE-AGI"

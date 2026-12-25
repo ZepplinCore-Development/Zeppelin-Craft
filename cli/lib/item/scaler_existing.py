@@ -8,21 +8,27 @@ ilvl 76), pushed to Epic quality, stats rescaled to the new budget via
 the role-bucket allowlist.
 
 Entry IDs come from F179_RESERVATIONS — heroic anchors get IDs in
-66300-67299, mythic in 67300-68299. Within each block, anchors are
-assigned in ascending stock-entry order so the mapping is stable across
-runs.
+66300-69299, mythic in 69300-72299. The stock entry -> index mapping is
+pinned in data/f179_anchor_ids.json: new anchors are appended, anchors that
+no longer drop keep their ID and their row. IDs never move, because players
+own these items (I-627).
+
+A plain run rebuilds EVERY row with today's budget curves, so it also
+rebalances items nobody asked about. To fix one kind of item, limit the
+rewrite with `--only CLASS:SUBCLASS`; all other rows stay byte-identical.
 
 CLI: `zep world item scale-existing [--tier azeroth] [--difficulty heroic|mythic]
-                                    [--seed N] [--quiet]`
+                                    [--seed N] [--only 2:7 ...] [--quiet]`
 """
 from __future__ import annotations
 
 import hashlib
 import json
 import random
+import re
 from collections import defaultdict
 from pathlib import Path
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, List, Optional, Set, Tuple
 
 from ..creature.common import get_db_connection
 from ..dbc_utils import DBCConfig, DBCConnection
@@ -172,9 +178,42 @@ ORDER BY entry
 """
 
 
+ANCHOR_IDS_PATH = Path(__file__).parent / "data" / "f179_anchor_ids.json"
+
+_anchor_cache: Dict[str, List[Dict]] = {}
+
+
+def load_anchor_ids(tier: str) -> Dict[int, int]:
+    """Pinned {stock entry: index} for a tier (scaled ID = range start + index)."""
+    data = json.loads(ANCHOR_IDS_PATH.read_text())
+    return {int(k): int(v) for k, v in data.get(tier, {}).items()}
+
+
+def pin_anchor_ids(tier: str, anchors: List[Dict]) -> Dict[int, int]:
+    """Append any anchor without a pinned index after the highest one, save,
+    and return the full mapping. Existing indexes never change."""
+    ids = load_anchor_ids(tier)
+    new = [a["entry"] for a in anchors if a["entry"] not in ids]
+    if new:
+        nxt = max(ids.values(), default=-1) + 1
+        for i, entry in enumerate(sorted(new)):
+            ids[entry] = nxt + i
+        data = json.loads(ANCHOR_IDS_PATH.read_text())
+        data[tier] = {str(k): v for k, v in sorted(ids.items(), key=lambda x: x[1])}
+        ANCHOR_IDS_PATH.write_text(json.dumps(data, indent=1) + "\n")
+    return ids
+
+
 def discover_anchors(tier: str) -> List[Dict]:
-    """Pull in-scope F-179 anchors for the given tier. Returns ordered list
-    of dicts (sorted by entry for stable ID assignment)."""
+    """In-scope F-179 anchors for the tier, sorted by entry: everything that
+    drops now plus every pinned anchor that no longer does (its scaled copy
+    may be in a player's bags). Cached per process; the query is slow."""
+    if tier not in _anchor_cache:
+        _anchor_cache[tier] = _query_anchors(tier)
+    return _anchor_cache[tier]
+
+
+def _query_anchors(tier: str) -> List[Dict]:
     map_ids = TIER_MAPS.get(tier)
     if not map_ids:
         raise ValueError(f"No map ID list for tier {tier!r}")
@@ -184,7 +223,12 @@ def discover_anchors(tier: str) -> List[Dict]:
     try:
         cur = conn.cursor()
         cur.execute(sql)
-        rows = cur.fetchall()
+        rows = list(cur.fetchall())
+        retired = set(load_anchor_ids(tier)) - {int(r[0]) for r in rows}
+        if retired:
+            cur.execute(f"SELECT {_ANCHOR_COLUMNS} FROM item_template it WHERE it.entry IN "
+                        f"({','.join(str(e) for e in sorted(retired))})")
+            rows += cur.fetchall()
     finally:
         conn.close()
 
@@ -607,11 +651,12 @@ def run_loot_wiring(craft_root: Path, tier: str, verbose: bool = True) -> Tuple[
     heroic_start, _ = F179_RESERVATIONS[(tier, "heroic")]
     mythic_start, _ = F179_RESERVATIONS[(tier, "mythic")]
 
-    # Anchors are returned in stable order from discover_anchors (sorted by
-    # stock entry). Build stock_entry -> (heroic_scaled, mythic_scaled).
+    # Build stock_entry -> (heroic_scaled, mythic_scaled) from the pinned IDs.
     # Relics are no longer skipped — they get scaled via scale_relic.
     scaled_by_stock: Dict[int, Tuple[int, int]] = {}
-    for idx, a in enumerate(anchors):
+    ids = pin_anchor_ids(tier, anchors)
+    for a in anchors:
+        idx = ids[a["entry"]]
         try:
             b = classify(a["entry"], a["stats"], a["class"], a["subclass"], a["InventoryType"])
             if b.startswith("FALLBACK"):
@@ -676,6 +721,51 @@ def run_loot_wiring(craft_root: Path, tier: str, verbose: bool = True) -> Tuple[
     return out_path, heroic_count, mythic_count
 
 
+def _read_blocks(path: Path) -> Dict[int, str]:
+    """{entry: DELETE+INSERT block} of an already generated scaled-item file."""
+    return {int(m[1]): m[0] for m in re.finditer(
+        r"^DELETE FROM `item_template` WHERE `entry` = (\d+);\n"
+        r"INSERT INTO `item_template` SET\n.*?;$", path.read_text(), re.S | re.M)}
+
+
+def rewrite_only(craft_root: Path, tier: str, difficulty: str,
+                 only: Set[Tuple[int, int]], seed: int = 0,
+                 verbose: bool = True) -> Tuple[Path, int]:
+    """Rebuild only the rows whose (class, subclass) is in `only`, in place.
+    Every other row, the IDs, the relic spells and the loot wiring stay as
+    they are. Returns (output_path, rewritten_count)."""
+    if any(c == 4 and s in RELIC_SUBCLASSES for c, s in only):
+        raise ValueError("relics carry cloned spells; rebuild them with a full run")
+    path = (craft_root / "zpaks" / "zep-dungeons" / "sql"
+            / OUTPUT_FILENAME_TEMPLATE.format(tier=tier, difficulty=difficulty))
+    res_start, _ = F179_RESERVATIONS[(tier, difficulty)]
+    ids = load_anchor_ids(tier)
+    old = _read_blocks(path)
+    text = path.read_text()
+    buckets: Dict[str, int] = defaultdict(int)
+    count = 0
+    for anchor in discover_anchors(tier):
+        entry = res_start + ids.get(anchor["entry"], -1)
+        if anchor["entry"] not in ids or entry not in old:
+            continue  # new or skipped anchor: a full run adds it
+        bucket = classify(anchor["entry"], anchor["stats"], anchor["class"],
+                          anchor["subclass"], anchor["InventoryType"])
+        buckets[bucket] += 1
+        if (anchor["class"], anchor["subclass"]) not in only:
+            continue
+        row, bucket = scale_anchor(anchor, tier, difficulty, entry, seed)
+        text = text.replace(old[entry], _format_row(row), 1)
+        count += 1
+        if verbose:
+            print(f"  [{tier}/{difficulty}] {entry} {anchor['name']} "
+                  f"← anchor {anchor['entry']} ({bucket})")
+    text = re.sub(r"^-- Buckets: .*$", lambda _: "-- Buckets: " + ", ".join(
+        f"{b}:{n}" for b, n in sorted(buckets.items(), key=lambda x: -x[1])),
+        text, count=1, flags=re.M)
+    path.write_text(text)
+    return path, count
+
+
 def run(craft_root: Path, tier: str, difficulty: str, seed: int = 0,
         verbose: bool = True) -> Tuple[Path, int]:
     """Generate the scaled-item SQL file for one (tier, difficulty). Returns
@@ -685,9 +775,12 @@ def run(craft_root: Path, tier: str, difficulty: str, seed: int = 0,
 
     res_start, res_end = F179_RESERVATIONS[(tier, difficulty)]
     anchors = discover_anchors(tier)
-    if len(anchors) > (res_end - res_start + 1):
+    ids = pin_anchor_ids(tier, anchors)
+    # Index order, so relic spell IDs below are append-only as well.
+    anchors = sorted(anchors, key=lambda a: ids[a["entry"]])
+    if ids and max(ids.values()) > res_end - res_start:
         raise RuntimeError(
-            f"{tier}/{difficulty}: {len(anchors)} anchors overflow reservation "
+            f"{tier}/{difficulty}: {max(ids.values()) + 1} anchor IDs overflow reservation "
             f"{res_start}-{res_end} ({res_end - res_start + 1} IDs). "
             f"Expand the reservation."
         )
@@ -717,8 +810,8 @@ def run(craft_root: Path, tier: str, difficulty: str, seed: int = 0,
     skipped_other = 0
 
     try:
-        for idx, anchor in enumerate(anchors):
-            new_entry = res_start + idx
+        for anchor in anchors:
+            new_entry = res_start + ids[anchor["entry"]]
             is_relic = (anchor["class"] == 4 and
                         anchor["subclass"] in RELIC_SUBCLASSES)
             try:
