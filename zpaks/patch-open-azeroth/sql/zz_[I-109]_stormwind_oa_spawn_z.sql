@@ -109,6 +109,20 @@ UPDATE `creature` SET `position_z` = 73.1191 WHERE `guid` = 420009;
 UPDATE `creature` SET `position_z` = 95.2140 WHERE `guid` = 660204;
 -- Argent Emissary (creature 660213, entry 616285) 94.528 -> 94.992: WMO floor 94.445 -> OA ground 94.909
 UPDATE `creature` SET `position_z` = 94.9920 WHERE `guid` = 660213;
+-- Sewer Beast (entry 3581, stock pool 86300, one of 6 up at a time): 5 of its 6 spawns stood on the old WMO canal floor
+-- (z 85.9), 6.6-7.4 yd under Open Azeroth's canal bed. Moved up onto the bed: z = server GroundZ + 0.05 (water surface 95.37).
+-- 300493 is in open water at the right height and stays stock.
+-- Sewer Beast (creature 86300) 85.992 -> 92.757: OA canal bed 92.707
+UPDATE `creature` SET `position_z` = 92.7571 WHERE `guid` = 86300;
+-- Sewer Beast (creature 86301) 85.992 -> 92.691: OA canal bed 92.641
+UPDATE `creature` SET `position_z` = 92.6914 WHERE `guid` = 86301;
+-- Sewer Beast (creature 300492) 85.894 -> 92.527: OA canal bed 92.477
+UPDATE `creature` SET `position_z` = 92.5265 WHERE `guid` = 300492;
+-- Sewer Beast (creature 300494) -8860.17 965.54 85.893 -> -8853 954 93.051: its stock x/y is under a dock and a rowboat,
+-- so it moves 13.6 yd out into the open canal; OA canal bed 93.001
+UPDATE `creature` SET `position_x` = -8853, `position_y` = 954, `position_z` = 93.0506 WHERE `guid` = 300494;
+-- Sewer Beast (creature 300495) 85.892 -> 92.733: OA canal bed 92.683
+UPDATE `creature` SET `position_z` = 92.7331 WHERE `guid` = 300495;
 -- Christmas Tree (Medium) (gameobject 298, entry 178667) 117.238 -> 117.599: WMO floor 117.238 -> OA ground 117.599
 UPDATE `gameobject` SET `position_z` = 117.5990 WHERE `guid` = 298;
 -- Argent Dawn Buffer Tent (gameobject 2169, entry 181254) 94.479 -> 94.745: WMO floor 94.479 -> OA ground 94.745
