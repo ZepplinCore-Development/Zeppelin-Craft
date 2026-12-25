@@ -36,7 +36,7 @@
         `name` = 'Untested Basilisk Sample',
         `displayid` = 3563,
         `Quality` = 1,
-        `Flags` = 65600,
+        `Flags` = 67648, -- 65600 | 2048 (party loot: every member on the quest loots their own)
         `stackable` = 20,
         `delay` = 0,
         `spellid_1` = 11759,
@@ -53,7 +53,7 @@
         `name` = 'Untested Hyena Sample',
         `displayid` = 11164,
         `Quality` = 1,
-        `Flags` = 65600,
+        `Flags` = 67648, -- 65600 | 2048 (party loot: every member on the quest loots their own)
         `stackable` = 20,
         `delay` = 0,
         `spellid_1` = 11760,
@@ -70,7 +70,7 @@
         `name` = 'Untested Scorpid Sample',
         `displayid` = 18712,
         `Quality` = 1,
-        `Flags` = 65600,
+        `Flags` = 67648, -- 65600 | 2048 (party loot: every member on the quest loots their own)
         `stackable` = 20,
         `delay` = 0,
         `spellid_1` = 11761,
