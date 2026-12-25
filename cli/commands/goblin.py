@@ -1080,6 +1080,8 @@ def hd_sources(port, json_out, missing):
     (Whitemane extract), the target size and every copy of the same client path
     in the community packs (Maribeth patch-hd-everything, Project Reforged, the
     wotlkhd client, cata-sl-retroport, Appletrey) and the retail CASC store.
+    Larger copies of the same file name at OTHER paths follow as "other path"
+    lines, with their picture difference from ours (0-255).
     Report only: nothing is copied or shipped.
 
     \b
@@ -1092,6 +1094,8 @@ def hd_sources(port, json_out, missing):
         we already have and throw away.
       * ObjectComponents (capes, helms, shoulders, weapons) count a copy only when
         it is larger than the Cata original.
+      * A copy at another path is the source only when no same-path copy qualifies
+        and its picture matches ours (same name is not same picture).
       * Column 1: 'patch-q' = PATCH-Q ships that path; the PATCH-Z build drops the
         port's copy, so PATCH-Q's HD file draws (nothing to do). 'stock' = a stock
         3.3.5a path PATCH-Q does not carry: the port's Cata copy ships over it.
