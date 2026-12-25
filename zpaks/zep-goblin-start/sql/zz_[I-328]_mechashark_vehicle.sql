@@ -80,8 +80,8 @@ INSERT INTO npc_spellclick_spells (npc_entry, spell_id, cast_flags, user_type) V
 -- audio NEVER fired on the player-possessed vehicle").
 --
 -- Scoped to the one row that must fire while driven. Rows 4/5 (SET_RUN) and row 6
--- (JUST_SUMMONED -> the visual aura) fire before boarding or not at all; row 0 is
--- already dead on a junk spell id. AUTO-owned rows -> UPDATE by primary key.
+-- (JUST_SUMMONED -> the visual aura) fire before boarding or not at all. The donor's
+-- rows 0/1 (scripted dismount) are not ported; see the spell_area row below. AUTO-owned rows -> UPDATE by primary key.
 UPDATE smart_scripts SET event_flags = 512
 WHERE entryorguid = 38318 AND source_type = 0 AND id = 3;
 
@@ -127,3 +127,24 @@ INSERT INTO creature SET
   `currentwaypoint` = 0,
   `MovementType` = 0,
   `VerifiedBuild` = 0;
+
+-- ---------------------------------------------------------------------------
+-- Scripted dismount: riding the shark back to the beach (area 4870 Landing Site,
+-- out of 4816 Dire Strait) drops the pilot and despawns the shark.
+-- Donor row: spell_area (151145, 4870, 24817, ..., autocast 1, 10, 11). Custom spell
+-- 900845 replaces the donor marker (dbc/[I-328]_spell.sql has the reasoning).
+-- quest_start_status 10 = COMPLETE | INCOMPLETE. Boarding is safe: the controllers
+-- stand in 4870 and the shark launches in 4816, and only ENTERING an area autocasts.
+-- ---------------------------------------------------------------------------
+DELETE FROM spell_area WHERE spell = 900845;
+INSERT INTO spell_area SET
+  `spell` = 900845,
+  `area` = 4870,
+  `quest_start` = 24817,
+  `quest_end` = 0,
+  `aura_spell` = 0,
+  `racemask` = 0,
+  `gender` = 2,
+  `autocast` = 1,
+  `quest_start_status` = 10,
+  `quest_end_status` = 11;
