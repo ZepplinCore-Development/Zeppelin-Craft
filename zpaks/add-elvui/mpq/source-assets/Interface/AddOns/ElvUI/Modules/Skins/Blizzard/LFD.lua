@@ -3,12 +3,13 @@ local S = E:GetModule("Skins")
 
 --Lua functions
 local _G = _G
-local unpack = unpack
+local select, unpack = select, unpack
 --WoW API / Variables
 local GetItemInfo = GetItemInfo
 local GetItemQualityColor = GetItemQualityColor
 local GetLFGDungeonRewardLink = GetLFGDungeonRewardLink
 local GetLFGDungeonRewards = GetLFGDungeonRewards
+local CreateFrame = CreateFrame
 local hooksecurefunc = hooksecurefunc
 
 S:AddCallback("Skin_LFD", function()
@@ -222,21 +223,45 @@ S:AddCallback("Skin_LFD", function()
 		button.texture:SetTexture("Interface\\Icons\\inv_misc_coin_02")
 	end)
 
-	hooksecurefunc("LFDDungeonReadyDialogReward_SetReward", function(button, dungeonID, rewardIndex)
-		skinLFDDungeonReadyDialogReward(button)
-
+	-- The tooltip scan returns a link even for an item the client has not cached yet;
+	-- GetItemInfo then returns nothing, so the quality must be checked, not the link (ACI-141).
+	local function updateRewardBorder(button, dungeonID, rewardIndex)
 		local link = getLFGDungeonRewardLinkFix(dungeonID, rewardIndex)
+		local quality
 		if link then
-			local _, _, quality = GetItemInfo(link)
+			quality = select(3, GetItemInfo(link))
+		end
+
+		if quality then
 			button:SetBackdropBorderColor(GetItemQualityColor(quality))
 		else
 			button:SetBackdropBorderColor(unpack(E.media.bordercolor))
 		end
+	end
+
+	hooksecurefunc("LFDDungeonReadyDialogReward_SetReward", function(button, dungeonID, rewardIndex)
+		skinLFDDungeonReadyDialogReward(button)
+		updateRewardBorder(button, dungeonID, rewardIndex)
 
 		local texturePath = button.texture:GetTexture()
 		if texturePath then
 			SetPortraitToTexture(button.texture, "")
 			button.texture:SetTexture(texturePath)
+		end
+	end)
+
+	-- Fires when the data of an uncached reward item arrives: colour the open popup's icons
+	local rewardUpdater = CreateFrame("Frame")
+	rewardUpdater:RegisterEvent("LFG_UPDATE_RANDOM_INFO")
+	rewardUpdater:SetScript("OnEvent", function()
+		local dungeonID = LFDDungeonReadyPopup.dungeonID
+		if not dungeonID or not LFDDungeonReadyDialog:IsVisible() then return end
+
+		for i = 1, LFD_MAX_REWARDS do
+			local button = _G["LFDDungeonReadyDialogRewardsFrameReward"..i]
+			if button and button.isSkinned and button:IsShown() and button.rewardID and button.rewardID > 0 then
+				updateRewardBorder(button, dungeonID, button.rewardID)
+			end
 		end
 	end)
 end)
