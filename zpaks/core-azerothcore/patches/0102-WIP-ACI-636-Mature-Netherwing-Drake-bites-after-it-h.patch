@@ -1,0 +1,70 @@
+From a793ad3f1ab440de9b22c7d3207cc1313e667cba Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Fri, 25 Dec 2026 21:09:21 +0800
+Subject: [PATCH] WIP: ACI-636 - Mature Netherwing Drake bites after it has
+ landed
+
+The eat emote went out on the arrival tick, while the drake was still flagged
+as flying: the client played it over the Fly pose, legs under the ground.
+Send it 500 ms later, after a second gravity-enable that refreshes the pose.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
+---
+ .../Outland/zone_shadowmoon_valley.cpp        | 19 ++++++++++++++++++-
+ 1 file changed, 18 insertions(+), 1 deletion(-)
+
+diff --git a/src/server/scripts/Outland/zone_shadowmoon_valley.cpp b/src/server/scripts/Outland/zone_shadowmoon_valley.cpp
+index 88de0fe4f..2c9b2ff90 100644
+--- a/src/server/scripts/Outland/zone_shadowmoon_valley.cpp
++++ b/src/server/scripts/Outland/zone_shadowmoon_valley.cpp
+@@ -283,6 +283,7 @@ public:
+ 
+         uint32 EatTimer;
+         uint32 CastTimer;
++        uint32 LandedTimer;
+ 
+         void Reset() override
+         {
+@@ -293,6 +294,7 @@ public:
+ 
+             EatTimer = 5000;
+             CastTimer = 5000;
++            LandedTimer = 0;
+         }
+ 
+         void SpellHit(Unit* pCaster, SpellInfo const* spell) override
+@@ -316,7 +318,9 @@ public:
+             {
+                 bIsEating = true;
+                 EatTimer = 7000;
+-                me->HandleEmoteCommand(EMOTE_ONESHOT_ATTACK_UNARMED);
++                // Zeppelin ACI-636: no emote here. The drake is still flagged as flying on this tick, and the
++                // client then plays the bite on the torso only, over the Fly pose whose legs hang under the ground.
++                LandedTimer = 500;
+             }
+         }
+ 
+@@ -329,6 +333,19 @@ public:
+         {
+             if (bCanEat || bIsEating)
+             {
++                if (LandedTimer)
++                {
++                    if (LandedTimer <= diff)
++                    {
++                        LandedTimer = 0;
++                        // The packet makes the client pick the base animation again, now that the flight is over
++                        me->SetDisableGravity(false);
++                        me->HandleEmoteCommand(EMOTE_ONESHOT_ATTACK_UNARMED);
++                    }
++                    else
++                        LandedTimer -= diff;
++                }
++
+                 if (EatTimer <= diff)
+                 {
+                     if (bCanEat && !bIsEating)
+-- 
+2.34.1
+
