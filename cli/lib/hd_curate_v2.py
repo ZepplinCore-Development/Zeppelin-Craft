@@ -113,12 +113,25 @@ def resolve(result: dict, ix: ai.AssetIndex, choices: dict, zpaks: List[dict], l
         report['meshes'] += 1
         if 'retail' in o.sources:
             report['retail_meshes'] += 1
+    # A character mesh pick may name a "look_option": the option whose race tables (CharSections, hair / facial
+    # geosets), skins and NPC bakes ship with it, when that is not the picked file's own pack (I-476: human female, orc and
+    # goblin male ship one pack's model with patch-hd-everything's tables; naming the shipped file alone would have
+    # re-chosen 1,200 NPC bakes and dropped goblin CharSections rows). A new pick in the picker clears it.
+    look: Dict[str, ai.Option] = {}
+    for p, c in (choices.get('mesh') or {}).items():
+        if c.get('look_option') and p in chosen_mesh:
+            lo = next((x for x in ix.meshes[p].options if x.key == c['look_option']), None)
+            if lo is None:
+                report.setdefault('look_option_missing', []).append(p)
+                log(f'  look_option of {p} no longer exists: its tables and bakes follow the picked model')
+            else:
+                look[p] = lo
 
     # ---- layer 2: textures ------------------------------------------------------------
     for t, a in ix.textures.items():
         if len(a.options) < 2:
             continue
-        o, why = picks.texture(t, {})
+        o, why = picks.texture(t, look)
         if o is None:
             report['textures_unresolved'].append(t)
             continue
@@ -136,7 +149,7 @@ def resolve(result: dict, ix: ai.AssetIndex, choices: dict, zpaks: List[dict], l
         mesh = ms.norm(str(mrow.get('model_path') or ''))
         if not mesh.startswith('character/'):
             continue
-        mo = chosen_mesh.get(mesh) or picks.mesh(mesh)
+        mo = look.get(mesh) or chosen_mesh.get(mesh) or picks.mesh(mesh)
         # the picker's choice of bake: a Displays-page pick 'bake:<source>' (character displays), or an edit's
         explicit = ((choices.get('custom') or {}).get(str(did)) or {}).get('bake')
         dpk = str(((choices.get('display') or {}).get(str(did)) or {}).get('option') or '')
@@ -190,6 +203,7 @@ def resolve(result: dict, ix: ai.AssetIndex, choices: dict, zpaks: List[dict], l
         rg = _race_of(mesh)
         if not rg:
             continue
+        o = look.get(mesh, o)
         src = next((s for s in o.sources if s != 'stock'), 'stock')
         for t in ('characterfacialhairstyles', 'charhairgeosets', 'charsections'):
             st = layers.state(t, src)
@@ -265,11 +279,17 @@ def resolve(result: dict, ix: ai.AssetIndex, choices: dict, zpaks: List[dict], l
             try:
                 fx = hcf.fixed(fpath, f.read_bytes(), log, model=mf.read_bytes() if mf else None)
             except Exception as e:
-                if before is None:
+                rs_ = hcf.recipes()[fpath]
+                mo_ = chosen_mesh.get(re.sub(r'\d\d\.skin$', '.m2', fpath))
+                foreign = fpath.endswith('.skin') and mo_ is not None and not any(
+                    r_.get('source') in mo_.sources for r_ in (rs_ if isinstance(rs_, list) else [rs_]))
+                if before is None and not foreign:
                     raise
-                # second pass only: a later stage paired this file with a model its recipe was not written for
+                # the file is paired with a model its recipe was not written for: by a later stage (second pass), or
+                # by the mesh pick itself (I-476: Reforged's orcmale01-03.skin are byte-identical to
+                # patch-hd-creatures-mounts', whose graft recipe needs that pack's orcmale.m2)
                 report.setdefault('fix_failed', []).append(f'{fpath}: {e}')
-                log(f'  fix skipped (late pick): {fpath}: {e}')
+                log(f'  fix skipped (recipe is for another model): {fpath}: {e}')
                 continue
             if not fx:
                 continue
@@ -453,9 +473,13 @@ def resolve(result: dict, ix: ai.AssetIndex, choices: dict, zpaks: List[dict], l
                 # character models cannot be split per display (race model, bakes, hair geosets) and a swap here
                 # changes the PLAYABLE race for everyone: keep shipping what the display pick ships (behaviour before
                 # I-476) and list it so the picker can settle it
-                report.setdefault('character_pick_conflicts', []).append(
-                    f'{did}: display pick {src} ({pick_at[:10] or "undated"}) ships {mp} over the mesh pick '
-                    f'{"+".join(cm.sources)} - settle in the picker')
+                # (no conflict when the mesh pick is our own zpak's art, which ships whatever PATCH-Q picks: mod-worgoblin's
+                # goblinmale.m2. The display pick then only points its display at the race model)
+                own_ = rest.get(mp)
+                if own_ is None or not hc._same(own_.file, picked) or not _ours_custom(mp, own_):
+                    report.setdefault('character_pick_conflicts', []).append(
+                        f'{did}: display pick {src} ({pick_at[:10] or "undated"}) ships {mp} over the mesh pick '
+                        f'{"+".join(cm.sources)} - settle in the picker')
             elif mine is not None and picked is not None and not hc._same(mine, picked) and \
                     ((choices.get('mesh') or {}).get(mp) or {}).get('option'):
                 # only against an EXPLICIT model pick: a mesh the picker never decided is just today's winner, and the
