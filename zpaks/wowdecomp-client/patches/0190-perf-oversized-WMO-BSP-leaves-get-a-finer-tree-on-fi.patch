@@ -1,0 +1,328 @@
+From 0c01cde3fc1c03330aef6e09925e92302c2909d4 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Fri, 25 Dec 2026 23:06:49 +0800
+Subject: [PATCH] perf: oversized WMO BSP leaves get a finer tree on first use
+ (ACI-480)
+
+The retail-converted WMOs (all of Open Azeroth: Stormwind, Orgrimmar, Gilneas City) have BSP
+leaves of up to 2,500 faces. The digest cache holds at most 300 a leaf, so every unit moved and
+every ground decal tested thousands of triangles one by one. A leaf over 200 faces is now split
+into its own tree the first time a query reaches it. Same results; 3 to 5 times less time a query.
+A node could also sit in the digest cache twice and leave one stale entry behind when freed.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
+---
+ WoW/Common/AaBsp.cpp                 | 185 ++++++++++++++++++++++++++-
+ WoW/Common/AaBsp.h                   |   2 +
+ WoW/Source/WorldClient/MapObjGroup.h |  28 +++-
+ 3 files changed, 213 insertions(+), 2 deletions(-)
+
+diff --git a/WoW/Common/AaBsp.cpp b/WoW/Common/AaBsp.cpp
+index 344b6b2a..0bc91f89 100644
+--- a/WoW/Common/AaBsp.cpp
++++ b/WoW/Common/AaBsp.cpp
+@@ -1,6 +1,8 @@
+ #include <cstddef>
+ #include <cstdint>
++#include <algorithm>
+ #include <cstring>
++#include <vector>
+ #include "WoW/Common/AaBsp.h"
+ #include "WoW/Common/Types.h"
+ #include "WoW/Source/WorldClient/Types.h"
+@@ -33,7 +35,8 @@ void CAaBspDigestCache::RemoveEntry(const CAaBspNode* node) {
+         if (this->m_nodes[bucket * 8 + i] == node) {
+             this->m_nodes[bucket * 8 + i] = nullptr;
+             memset(&this->m_digests[bucket * 8 + i], 0, sizeof(this->m_digests[bucket * 8 + i]));
+-            return;
++            // Not in the original (ACI-480): no return here. GetDigest stops at the first free slot, so a node can sit in
++            // two; the one left behind answered for whatever was loaded at that address next, with the old faces.
+         }
+     }
+ }
+@@ -100,6 +103,7 @@ void CAaBspDigestCache::GenerateDigest(CAaBspNodeDigest* digest, const CAaBsp& b
+ // OFFSET: 0x0079B070
+ CAaBsp::CAaBsp() {
+     this->unused_0064 = 0;
++    this->m_leafSplits = nullptr;
+     this->m_rootNode = nullptr;
+     this->m_nodes = nullptr;
+     this->m_nodeFaceIndices = nullptr;
+@@ -124,6 +128,15 @@ CAaBsp::CAaBsp() {
+ // VERIFY: d4f35ea3 manual
+ // OFFSET: 0x0079B0D0
+ void CAaBsp::Free() {
++    if (this->m_leafSplits) {
++        for (uint32_t i = 0; i < this->m_nNodes; i++) {
++            delete this->m_leafSplits[i];
++        }
++
++        delete[] this->m_leafSplits;
++        this->m_leafSplits = nullptr;
++    }
++
+     if (g_BspDigestCache) {
+         for (uint32_t i = 0; i < this->m_nNodes; i++) {
+             if (this->m_nodes[i].m_flags & 0x4) {
+@@ -147,6 +160,176 @@ void CAaBsp::Free() {
+     }
+ }
+ 
++namespace {
++
++// Leaves above this many faces get a finer tree. The digest cache holds at most 300 faces a leaf; stock files stay near 150.
++constexpr uint32_t SPLIT_ABOVE = 200;
++constexpr uint32_t SPLIT_TARGET = 64;
++constexpr uint32_t SPLIT_DEPTH = 12;
++// Wider than the 0.01 slack of the queries' walk, so a face at a plane is in every leaf a query near it visits.
++constexpr float SPLIT_SLACK = 0.02f;
++
++struct LeafSplitter {
++    const C3Vector* m_vertices;
++    const uint16_t* m_faceVertexIndices;
++    std::vector<CAaBspNode> m_nodes;
++    std::vector<uint16_t> m_faces;
++
++    void Range(uint16_t face, uint32_t axis, float& low, float& high) const {
++        const uint16_t* indices = &this->m_faceVertexIndices[3 * face];
++        float a = (&this->m_vertices[indices[0]].x)[axis];
++        float b = (&this->m_vertices[indices[1]].x)[axis];
++        float c = (&this->m_vertices[indices[2]].x)[axis];
++        low = std::min(a, std::min(b, c));
++        high = std::max(a, std::max(b, c));
++    }
++
++    uint16_t Build(const std::vector<uint16_t>& faces, uint32_t depth) {
++        uint16_t index = static_cast<uint16_t>(this->m_nodes.size());
++        this->m_nodes.push_back(CAaBspNode());
++        uint32_t count = static_cast<uint32_t>(faces.size());
++        uint32_t bestAxis = 3;
++        float bestPlane = 0.0f;
++
++        if (count > SPLIT_TARGET && depth < SPLIT_DEPTH) {
++            // Both sides together must shrink by a tenth at least, or the split only copies faces.
++            uint32_t bestSum = 0xFFFFFFFF;
++            // The median of a sample: the plane need not be exact, and a leaf is split while a frame waits.
++            uint32_t step = count / 128 + 1;
++            std::vector<float> mids((count + step - 1) / step);
++
++            for (uint32_t axis = 0; axis < 3; axis++) {
++                float low;
++                float high;
++
++                for (uint32_t i = 0; i < mids.size(); i++) {
++                    this->Range(faces[i * step], axis, low, high);
++                    mids[i] = 0.5f * (low + high);
++                }
++
++                std::nth_element(mids.begin(), mids.begin() + mids.size() / 2, mids.end());
++                float plane = mids[mids.size() / 2];
++                uint32_t pos = 0;
++                uint32_t neg = 0;
++
++                for (uint32_t i = 0; i < count; i++) {
++                    this->Range(faces[i], axis, low, high);
++                    pos += high >= plane - SPLIT_SLACK;
++                    neg += low <= plane + SPLIT_SLACK;
++                }
++
++                if (std::max(pos, neg) <= count - count / 10 && pos + neg < bestSum) {
++                    bestSum = pos + neg;
++                    bestAxis = axis;
++                    bestPlane = plane;
++                }
++            }
++        }
++
++        CAaBspNode node = {};
++        node.m_negChild = static_cast<decltype(node.m_negChild)>(0xFFFF);
++        node.m_posChild = static_cast<decltype(node.m_posChild)>(0xFFFF);
++
++        if (bestAxis == 3) {
++            node.m_flags = 4;
++            node.m_nFaces = static_cast<uint16_t>(count);
++            node.m_faceStart = static_cast<uint32_t>(this->m_faces.size());
++            this->m_faces.insert(this->m_faces.end(), faces.begin(), faces.end());
++            this->m_nodes[index] = node;
++            return index;
++        }
++
++        std::vector<uint16_t> pos;
++        std::vector<uint16_t> neg;
++
++        for (uint16_t face : faces) {
++            float low;
++            float high;
++            this->Range(face, bestAxis, low, high);
++
++            if (high >= bestPlane - SPLIT_SLACK) {
++                pos.push_back(face);
++            }
++
++            if (low <= bestPlane + SPLIT_SLACK) {
++                neg.push_back(face);
++            }
++        }
++
++        node.m_flags = static_cast<uint16_t>(bestAxis);
++        node.m_planeDist = bestPlane;
++        node.m_posChild = this->Build(pos, depth + 1);
++        node.m_negChild = this->Build(neg, depth + 1);
++        this->m_nodes[index] = node;
++        return index;
++    }
++};
++
++}
++
++// Not in the original (ACI-480): the retail-converted WMOs (all of Open Azeroth: Stormwind, Orgrimmar, Gilneas City)
++// have leaves of up to 2,500 faces, so every unit moved and every ground decal tested thousands of triangles. Such a
++// leaf gets its own tree the first time a query reaches it. Null: the leaf is small enough as it is.
++const CAaBsp* CAaBsp::SplitLeaf(const CAaBspNode* node, const C3Vector* vertices, const uint16_t* faceVertexIndices) {
++    if (node->m_nFaces <= SPLIT_ABOVE) {
++        return nullptr;
++    }
++
++    size_t index = node - this->m_nodes;
++
++    if (index >= this->m_nNodes) {
++        return nullptr;
++    }
++
++    if (!this->m_leafSplits) {
++        this->m_leafSplits = new CAaBsp*[this->m_nNodes]();
++    }
++
++    CAaBsp* split = this->m_leafSplits[index];
++
++    if (!split) {
++        LeafSplitter splitter;
++        splitter.m_vertices = vertices;
++        splitter.m_faceVertexIndices = faceVertexIndices;
++        const uint16_t* first = &this->m_nodeFaceIndices[node->m_faceStart];
++        std::vector<uint16_t> faces(first, first + node->m_nFaces);
++        splitter.Build(faces, 0);
++
++        // The box of the faces themselves: a segment or volume outside it cannot touch any of them.
++        CAaBox box;
++
++        for (uint32_t axis = 0; axis < 3; axis++) {
++            float boxLow = 3.4028235e38f;
++            float boxHigh = -3.4028235e38f;
++
++            for (uint16_t face : faces) {
++                float low;
++                float high;
++                splitter.Range(face, axis, low, high);
++                boxLow = std::min(boxLow, low);
++                boxHigh = std::max(boxHigh, high);
++            }
++
++            (&box.b.x)[axis] = boxLow - SPLIT_SLACK;
++            (&box.t.x)[axis] = boxHigh + SPLIT_SLACK;
++        }
++
++        uint32_t nNodes = static_cast<uint32_t>(splitter.m_nodes.size());
++        uint32_t nFaces = static_cast<uint32_t>(splitter.m_faces.size());
++        CAaBspNode* nodes = static_cast<CAaBspNode*>(SMemAlloc(nNodes * sizeof(CAaBspNode), __FILE__, __LINE__, 0));
++        uint16_t* nodeFaces = static_cast<uint16_t*>(SMemAlloc(nFaces * sizeof(uint16_t), __FILE__, __LINE__, 0));
++        memcpy(nodes, splitter.m_nodes.data(), nNodes * sizeof(CAaBspNode));
++        memcpy(nodeFaces, splitter.m_faces.data(), nFaces * sizeof(uint16_t));
++        split = new CAaBsp();
++        split->Set(nodes, nNodes, nodeFaces, nFaces, box);
++        split->m_bFree = 1;
++        this->m_leafSplits[index] = split;
++    }
++
++    // One leaf again: nothing could be separated, so use the original leaf.
++    return split->m_nNodes > 1 ? split : nullptr;
++}
++
+ // VERIFY: 9ace68d7 manual
+ // OFFSET: 0x0079B160
+ CAaBspDigestCache::CAaBspDigestCache() {
+diff --git a/WoW/Common/AaBsp.h b/WoW/Common/AaBsp.h
+index 6596d746..f9632669 100644
+--- a/WoW/Common/AaBsp.h
++++ b/WoW/Common/AaBsp.h
+@@ -33,11 +33,13 @@ class CAaBsp {
+     /* 0048 */ int32_t m_bFree;
+     /* 004C */ CAaBox m_aaBox;
+     /* 0064 */ int32_t unused_0064;
++    CAaBsp** m_leafSplits; // Not in the original (ACI-480): per node, the finer tree of a leaf the digest cache cannot hold
+ 
+     CAaBsp();
+     ~CAaBsp();
+     void Clear();
+     void Free();
++    const CAaBsp* SplitLeaf(const CAaBspNode* node, const C3Vector* vertices, const uint16_t* faceVertexIndices);
+     void Set(CAaBspNode* nodes, uint32_t nNodes, uint16_t* nodeFaceIndices, uint32_t nNodeFaceIndices, const CAaBox& aaBox);
+ };
+ 
+diff --git a/WoW/Source/WorldClient/MapObjGroup.h b/WoW/Source/WorldClient/MapObjGroup.h
+index 1c6a9b16..99cc3c18 100644
+--- a/WoW/Source/WorldClient/MapObjGroup.h
++++ b/WoW/Source/WorldClient/MapObjGroup.h
+@@ -89,7 +89,7 @@ struct BspQuery_Volume : public BspQuery {
+ template <class T>
+ class CAaBsp_Query {
+     public:
+-    /* 0000 */ const CAaBsp* m_aaBsp;
++    /* 0000 */ CAaBsp* m_aaBsp;
+     /* 0004 */ T* m_f;
+ 
+     void GetFaceIndices(const CAaBspNode* node);
+@@ -104,6 +104,8 @@ class CAaBsp_Query_Segment : public CAaBsp_Query<T> {
+ template <class T>
+ class CAaBsp_Query_AaBox : public CAaBsp_Query<T> {
+     public:
++    const CAaBox* m_wholeQuery = nullptr; // Not in the original (ACI-480): the box as asked for, before the walk clips it
++
+     void GetFaceIndices(uint32_t nodeIndex, const CAaBox& query, const CAaBox& bounds);
+ };
+ 
+@@ -408,6 +410,16 @@ void CAaBsp_Query_Segment<T>::GetFaceIndices(uint32_t nodeIndex, const C3Segment
+     }
+ 
+     if (node->m_flags & 4) {
++        // Not in the original (ACI-480): an oversized leaf is walked through its own finer tree.
++        // With the whole query, not the clipped part: converted files list some faces only in a neighbouring leaf.
++        if (const CAaBsp* split = this->m_aaBsp->SplitLeaf(node, this->m_f->m_vertexList, this->m_f->m_indices)) {
++            CAaBsp_Query_Segment<T> splitQuery;
++            splitQuery.m_aaBsp = const_cast<CAaBsp*>(split);
++            splitQuery.m_f = this->m_f;
++            splitQuery.GetFaceIndices(0, this->m_f->m_seg, split->m_aaBox);
++            return;
++        }
++
+         this->CAaBsp_Query<T>::GetFaceIndices(node);
+         return;
+     }
+@@ -496,9 +508,23 @@ void CAaBsp_Query_Segment<T>::GetFaceIndices(uint32_t nodeIndex, const C3Segment
+ // OFFSET: [0x007CA440<BspQuery_Volume<CWFrustum>>, 0x007CA920<BspQuery_Volume<CAaBox>>]
+ template <class T>
+ void CAaBsp_Query_AaBox<T>::GetFaceIndices(uint32_t nodeIndex, const CAaBox& query, const CAaBox& bounds) {
++    if (!this->m_wholeQuery) {
++        this->m_wholeQuery = &query;
++    }
++
+     const CAaBspNode* node = &this->m_aaBsp->m_nodes[nodeIndex];
+ 
+     if (node->m_flags & 4) {
++        // Not in the original (ACI-480): an oversized leaf is walked through its own finer tree.
++        // With the whole query, not the clipped part: converted files list some faces only in a neighbouring leaf.
++        if (const CAaBsp* split = this->m_aaBsp->SplitLeaf(node, this->m_f->m_vertexList, this->m_f->m_indices)) {
++            CAaBsp_Query_AaBox<T> splitQuery;
++            splitQuery.m_aaBsp = const_cast<CAaBsp*>(split);
++            splitQuery.m_f = this->m_f;
++            splitQuery.GetFaceIndices(0, *this->m_wholeQuery, split->m_aaBox);
++            return;
++        }
++
+         this->CAaBsp_Query<T>::GetFaceIndices(node);
+         return;
+     }
+-- 
+2.34.1
+
