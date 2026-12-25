@@ -930,7 +930,7 @@ CREATE TEMPORARY TABLE `_glyph_apply` AS SELECT * FROM `spell` WHERE `id` = 5555
 UPDATE `_glyph_apply` SET
     `id` = 900277,
     `spell_name_enus` = 'Glyph of Crag Strike',
-    `spell_desc_enus` = 'Increases the damage of your Crag Strike by 20% and its Splinter Armor reduces armor by an additional 2% per stack.',
+    `spell_desc_enus` = 'Increases the damage of your Crag Strike by 20% and increases the amount of armor its strikes leech by 30%.',
     `effect_misc_value_a_1` = 904;
 
 INSERT INTO `spell` SELECT * FROM `_glyph_apply`;
