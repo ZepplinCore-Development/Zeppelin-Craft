@@ -1,0 +1,126 @@
+From 40811208d3ddcb4be6efaea06831ae16715e5bbd Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Fri, 25 Dec 2026 20:54:47 +0800
+Subject: [PATCH] WIP: ACI-634 - item containers count only what their opener
+ can loot
+
+- Loot::RecountUnlootedFor on every open of an item container
+- a container with nothing left for the opener is consumed at once
+- stored loot always fills the opener's conditional and FFA lists
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
+---
+ src/server/game/Entities/Player/Player.cpp | 16 +++++++++++++-
+ src/server/game/Loot/LootItemStorage.cpp   |  7 +++---
+ src/server/game/Loot/LootMgr.cpp           | 25 ++++++++++++++++++++++
+ src/server/game/Loot/LootMgr.h             |  5 +++++
+ 4 files changed, 48 insertions(+), 5 deletions(-)
+
+diff --git a/src/server/game/Entities/Player/Player.cpp b/src/server/game/Entities/Player/Player.cpp
+index ed1ad206b..c6a8cb9cd 100644
+--- a/src/server/game/Entities/Player/Player.cpp
++++ b/src/server/game/Entities/Player/Player.cpp
+@@ -8241,7 +8241,18 @@ void Player::SendLoot(ObjectGuid guid, LootType loot_type)
+         // Xinef: Store container id
+         loot->containerGUID = item->GetGUID();
+ 
+-        if (!item->m_lootGenerated && !sLootItemStorage->LoadStoredLoot(item, this))
++        if (item->m_lootGenerated || sLootItemStorage->LoadStoredLoot(item, this))
++        {
++            // CUSTOM (ACI-634): opened before. If all that is left is hidden from this player
++            // (e.g. a book for a spell they know), consume the container instead of showing nothing.
++            loot->RecountUnlootedFor(this);
++            if (loot->isLooted())
++            {
++                m_session->DoLootRelease(guid);
++                return;
++            }
++        }
++        else
+         {
+             item->m_lootGenerated = true;
+             loot->clear();
+@@ -8261,6 +8272,9 @@ void Player::SendLoot(ObjectGuid guid, LootType loot_type)
+                     loot->generateMoneyLoot(item->GetTemplate()->MinMoneyLoot, item->GetTemplate()->MaxMoneyLoot);
+                     loot->FillLoot(item->GetEntry(), LootTemplates_Item, this, true, loot->gold != 0);
+ 
++                    // CUSTOM (ACI-634): only the opener loots an item container, not their group
++                    loot->RecountUnlootedFor(this);
++
+                     // Xinef: Add to storage
+                     if (loot->gold > 0 || loot->unlootedCount > 0)
+                         sLootItemStorage->AddNewStoredLoot(loot, this);
+diff --git a/src/server/game/Loot/LootItemStorage.cpp b/src/server/game/Loot/LootItemStorage.cpp
+index 6d66e8351..2471a6f6f 100644
+--- a/src/server/game/Loot/LootItemStorage.cpp
++++ b/src/server/game/Loot/LootItemStorage.cpp
+@@ -223,10 +223,9 @@ bool LootItemStorage::LoadStoredLoot(Item* item, Player* player)
+         }
+     }
+ 
+-    if (loot->unlootedCount)
+-    {
+-        loot->FillNotNormalLootFor(player);
+-    }
++    // CUSTOM (ACI-634): always fill, the only item left can be a conditional or free for all one
++    // that is not counted yet. Player::SendLoot recounts for the opener afterwards.
++    loot->FillNotNormalLootFor(player);
+ 
+     // Mark the item if it has loot so it won't be generated again on open
+     item->m_lootGenerated = true;
+diff --git a/src/server/game/Loot/LootMgr.cpp b/src/server/game/Loot/LootMgr.cpp
+index ab2fd207c..7ed22f88c 100644
+--- a/src/server/game/Loot/LootMgr.cpp
++++ b/src/server/game/Loot/LootMgr.cpp
+@@ -641,6 +641,31 @@ void Loot::FillNotNormalLootFor(Player* player)
+     }
+ }
+ 
++void Loot::RecountUnlootedFor(Player const* player)
++{
++    unlootedCount = 0;
++
++    // Free for all and conditional items are lootable only through the player's own lists
++    for (LootItem const& item : items)
++        if (!item.is_looted && !item.freeforall && item.conditions.empty() && item.AllowedForPlayer(player, sourceWorldObjectGUID))
++            ++unlootedCount;
++
++    auto countList = [&](QuestItemMap const& lists, std::vector<LootItem> const& source)
++    {
++        QuestItemMap::const_iterator itr = lists.find(player->GetGUID());
++        if (itr == lists.end())
++            return;
++
++        for (QuestItem const& entry : *itr->second)
++            if (!entry.is_looted && !source[entry.index].is_looted && source[entry.index].AllowedForPlayer(player, sourceWorldObjectGUID))
++                ++unlootedCount;
++    };
++
++    countList(PlayerFFAItems, items);
++    countList(PlayerNonQuestNonFFAConditionalItems, items);
++    countList(PlayerQuestItems, quest_items);
++}
++
+ QuestItemList* Loot::FillFFALoot(Player* player)
+ {
+     QuestItemList* ql = new QuestItemList();
+diff --git a/src/server/game/Loot/LootMgr.h b/src/server/game/Loot/LootMgr.h
+index d5c8e5f92..cd9263fc3 100644
+--- a/src/server/game/Loot/LootMgr.h
++++ b/src/server/game/Loot/LootMgr.h
+@@ -394,6 +394,11 @@ struct Loot
+     [[nodiscard]] bool hasOverThresholdItem() const;
+     void FillNotNormalLootFor(Player* player);
+ 
++    // CUSTOM (ACI-634): sets unlootedCount to what this player can still take. Only for loot with a
++    // single looter (item containers): AddItem counts what any group member may loot, and stored
++    // loot is counted without asking, so an item hidden from the opener kept the container forever.
++    void RecountUnlootedFor(Player const* player);
++
+     // Brings a copy of an FFA / conditional item from another loot into this one,
+     // registering it in this loot's per-player display lists so it is visible and
+     // lootable by (and only by) the given player. Used by AoE-loot merging, where
+-- 
+2.34.1
+
