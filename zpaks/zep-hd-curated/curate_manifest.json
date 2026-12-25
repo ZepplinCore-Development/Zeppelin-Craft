@@ -59158,8 +59158,8 @@
 "345160307bced28aa1c618f4589439ffb2880a77"
 ],
 "CREATURE/DEER/DEER.M2":[
-"patch-hd-creatures-mounts",
-"16af49e8650fcbcaf2f9ba0cdf2a461394a196f3"
+"patch-hd-creatures-mounts+fixed",
+"e9aa09cceb5c8cdda6a0c95482d558224e841f86"
 ],
 "CREATURE/DEER/DEER00.SKIN":[
 "patch-hd-creatures-mounts",
@@ -98830,8 +98830,8 @@
 "e62ae732e53e9584a41eab753418a016fb1aa18f"
 ],
 "CREATURE/STAG/STAG.M2":[
-"patch-hd-creatures-mounts",
-"8b87e20028643ddea16f3a7aab2888b73ef930c8"
+"patch-hd-creatures-mounts+fixed",
+"dc51ff103f9d8d8e5b3796b08a6a57d0f256e3f8"
 ],
 "CREATURE/STAG/STAG00.SKIN":[
 "patch-hd-creatures-mounts",

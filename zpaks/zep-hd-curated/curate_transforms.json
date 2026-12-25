@@ -13627,5 +13627,53 @@
   ],
   "result_sha256": "72030622b6bc2f21e8ecfefa56861e2eaaa200e05826623084f5fb3f59028aaa",
   "base_winner": true
+ },
+ "creature/deer/deer.m2": {
+  "source": "patch-hd-creatures-mounts",
+  "note": "I-490 portrait camera: auto framing (zep model portrait-fix, ratio 1.15, y 0.0, min share 0.3, head at 1.55,0,2.25,0.85, view 45,5).",
+  "base_sha256": "02893ccdda7a0212efee0afbe51c0f7f68be3c31a2da45e90691ea02943e3981",
+  "ops": [
+   {
+    "op": "m2.camera.set",
+    "index": 0,
+    "pos": [
+     2.9176,
+     1.3676,
+     2.4192
+    ],
+    "target": [
+     1.55,
+     0.0,
+     2.25
+    ],
+    "fov": 0.7
+   }
+  ],
+  "result_sha256": "9cf301e6b19c1c88f9c8d125b7bd15bb406b6519a5806263d8f1c6a16a6f2714",
+  "base_winner": true
+ },
+ "creature/stag/stag.m2": {
+  "source": "patch-hd-creatures-mounts",
+  "note": "I-490 portrait camera: auto framing (zep model portrait-fix, ratio 1.15, y 0.0, min share 0.3, head at 1.35,0.1,2.8,2.1, view 22,0).",
+  "base_sha256": "d80d4ba242668e960cb98a152fc665544ef96b3fdda93c560abf214db0eca29b",
+  "ops": [
+   {
+    "op": "m2.camera.set",
+    "index": 0,
+    "pos": [
+     5.7973,
+     1.8968,
+     2.8
+    ],
+    "target": [
+     1.35,
+     0.1,
+     2.8
+    ],
+    "fov": 0.7
+   }
+  ],
+  "result_sha256": "22b530fb92369cf29a058705ee48cd6ce33283b5c8b5936f302c8b18804dbb5e",
+  "base_winner": true
  }
 }
