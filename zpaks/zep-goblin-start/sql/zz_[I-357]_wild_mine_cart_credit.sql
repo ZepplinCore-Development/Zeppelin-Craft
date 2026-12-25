@@ -11,7 +11,10 @@
 --   73747 "Riding Mine Cart" is the SPELL_AURA_CONTROL_VEHICLE aura. AzerothCore's vehicle
 --   summon path (`Spell::EffectSummonType`, SUMMON_CATEGORY_VEHICLE) has the summoning
 --   player cast it ON THE CART, so the aura lives on creature 39329 with the player as
---   caster. `npc_zep_wild_mine_cart` ends the ride with SPELL_EJECT_ALL_PASSENGERS (50630),
+--   caster. That path reads 73747 out of the effect VALUE of summon spell 73746, so 73746
+--   must keep DieSides 0 (goblin_gen/spells.py EFFECT_OVERRIDE): with 1 the value is 73748,
+--   the rider silently gets 46598 instead and nothing pays the credit (ACI-313).
+--   `npc_zep_wild_mine_cart` ends the ride with SPELL_EJECT_ALL_PASSENGERS (50630),
 --   which removes it.
 --
 --   A negative `spell_trigger` is the "on aura removal" form: `Aura::HandleAuraSpecificMods`

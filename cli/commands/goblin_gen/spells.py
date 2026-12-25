@@ -122,6 +122,12 @@ EFFECT_OVERRIDE = {
     # controlled exit.
     72889: {"effect_die_sides_1": 0},
 
+    # 73746 "Wild Mine Cart Ride: Summon Mine Cart" (quest 25184, ACI-313). Identical
+    # to 71648 / 72889: the effect VALUE is the CONTROL_VEHICLE spell id 73747. The
+    # forced DieSides 1 made it 73748 (not in our DBC), so the player rode on 46598 and
+    # the spell_linked_spell row -73747 -> 73755 never paid the ride credit 39335.
+    73746: {"effect_die_sides_1": 0},
+
     # 98707 "Ride Camera - Seat 3" (quest 25023 "Old Friends", I-343). Effect 0 is
     # aura 236 CONTROL_VEHICLE, and AC reads the SEAT INDEX out of the effect value:
     # AuraEffect::HandleAuraControlVehicle (SpellAuraEffects.cpp:3803) passes
