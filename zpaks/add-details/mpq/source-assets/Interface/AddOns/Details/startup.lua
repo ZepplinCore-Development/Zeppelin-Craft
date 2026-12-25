@@ -732,8 +732,9 @@ function _G._detalhes:Start()
 		_detalhes:ScheduleTimer ("CheckChatOnZoneChange", 60)
 	end
 
-	--> open profiler
-	_detalhes:OpenProfiler()
+	--> Zeppelin (ACI-197): no profile picker popup on a new character (it opened on every character
+	--> after the first one of an account). Profiles are still in the options panel.
+	--_detalhes:OpenProfiler()
 
 	--> start announcers
 	_detalhes:StartAnnouncers()
@@ -741,10 +742,11 @@ function _G._detalhes:Start()
 	--> start aura
 	_detalhes:CreateAuraListener()
 
-	--> open welcome
+	--> Zeppelin (ACI-197): no welcome wizard on the first run. It also moved window 1 out of the ElvUI
+	--> chat panel (WelcomeSetLoc). Only its guild sync is kept.
 	if (self.is_first_run) then
-		C_Timer.After (1, function() --wait details full load the rest of the systems before executing the welcome window
-			_detalhes:OpenWelcomeWindow()
+		C_Timer.After (1, function()
+			_detalhes.storage:DBGuildSync()
 		end)
 	end
 

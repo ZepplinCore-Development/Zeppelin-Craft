@@ -22,19 +22,44 @@ end
 -- Zeppelin (ACI-197): only the chat window is hidden while the embed shows; its tab stays,
 -- so the embed and the chat window work as two tabs (clicking the chat tab hides the embed,
 -- see SetHooks). The original parent is recorded once, so a second hide cannot lose it.
+-- The hiding parent must match UIParent in scale and size, so E.HiddenFrame (no parent, no size)
+-- cannot be used: the tab is anchored to the hidden window and would move with its scale, and a
+-- saved chat position restored while hidden is relative to the parent and would have no rect.
+local chatHider = CreateFrame("Frame", nil, UIParent)
+chatHider:SetAllPoints(UIParent)
+chatHider:Hide()
+
 function EMB:ToggleChatFrame(hide)
 	local chatFrame = E.db.addOnSkins.embed.hideChat
 	if chatFrame == "NONE" or not _G[chatFrame] then return end
 	local frame = _G[chatFrame]
 
 	if hide then
-		if frame:GetParent() ~= E.HiddenFrame then
+		if frame:GetParent() ~= chatHider then
 			frame.originalParent = frame:GetParent()
 		end
-		frame:SetParent(E.HiddenFrame)
+		frame:SetParent(chatHider)
 	elseif frame.originalParent then
 		frame:SetParent(frame.originalParent)
 	end
+end
+
+-- Zeppelin (ACI-197): the chat window behind the embed belongs in the right panel. ElvUI finds it
+-- by overlap only, so a window restored to a bad saved position is never picked up again (its tab
+-- then fades out and the chat floats over the world). Put it back and let ElvUI lay it out.
+function EMB:DockChatFrame()
+	local db, CH = E.db.addOnSkins.embed, E.Chat
+	if self.dockingChat or not db.rightChatPanel or not E.private.chat.enable then return end
+	if CH.RightChatWindowID or not CH.db.lockPositions then return end
+
+	local frame = _G[db.hideChat]
+	if not frame or frame.isDocked or not frame:IsShown() then return end
+
+	self.dockingChat = true
+	frame:ClearAllPoints()
+	frame:Point("BOTTOMLEFT", RightChatDataPanel, "TOPLEFT", 1, 4)
+	CH:PositionChat(true)
+	self.dockingChat = nil
 end
 
 function EMB:HasEmbeddedAddon()
@@ -108,7 +133,10 @@ function EMB:SetHooks()
 	-- Zeppelin (ACI-197): ElvUI's chat layout re-parents the right chat window to RightChatPanel
 	-- (PositionChat, UpdateChatTabs); hide it again while the embed is shown.
 	local function KeepChatHidden()
-		if EMB.embedCreated and EMB.mainFrame:IsShown() then EMB:ToggleChatFrame(true) end
+		if not EMB.embedCreated or EMB.dockingChat then return end
+		EMB:DockChatFrame()
+		if EMB.mainFrame:IsShown() then EMB:ToggleChatFrame(true) end
+		EMB:UpdateSwitchButton()
 	end
 	hooksecurefunc(E:GetModule("Chat"), "PositionChat", KeepChatHidden)
 	hooksecurefunc(E:GetModule("Chat"), "UpdateChatTabs", KeepChatHidden)
@@ -296,6 +324,7 @@ function EMB:EmbedCreate()
 	-- Zeppelin (ACI-197): mainFrame starts shown, so OnShow never fires for the first state.
 	-- Apply it on the next frame, after E:AutoInstall has built the chat windows on a new character.
 	E:Delay(0.1, function()
+		EMB:DockChatFrame()
 		if EMB.mainFrame:IsShown() then EMB:EmbedShow() end
 		EMB:UpdateSwitchButton()
 	end)
