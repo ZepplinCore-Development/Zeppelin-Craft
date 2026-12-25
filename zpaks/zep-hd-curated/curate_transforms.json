@@ -6271,7 +6271,7 @@
  },
  "character/nightelf/male/nightelfmale00.skin": {
   "source": "patch-hd-creatures-mounts",
-  "note": "F-230: night elf male 304 (eyebrows + moustache) split: the moustache islands (below z 2.28) move to 1604 (slot \"Moustache\"); 304 keeps the eyebrows. NPC look kept by imply 304 -> 1604. F-230: retail nightelfmale_hd facial hair grafted as new geosets (same rig, same hair atlas): beards 108-111 (retail 102/106/107/108), sideburns 208/209 (retail 202/205), moustaches 1605-1608 (retail 301-304), eyebrows 308-311 (retail 3402/3406-3408). Retail meshes equal to ours left out. NPC rows name none.",
+  "note": "F-230: night elf male 304 (eyebrows + moustache) split: the moustache islands (below z 2.28) move to 1604 (slot \"Moustache\"); 304 keeps the eyebrows. NPC look kept by imply 304 -> 1604. F-230: retail nightelfmale_hd facial hair grafted as new geosets (same rig, same hair atlas): beards 108-111 (retail 102/106/107/108; the tie on 109 and vines on 110 draw NightElfMale_BeardVines.blp, ACI-456), sideburns 208/209 (retail 202/205), moustaches 1605-1608 (retail 301-304), eyebrows 308-311 (retail 3402/3406-3408). Retail meshes equal to ours left out. NPC rows name none.",
   "base_sha256": "02c42e2069d8e99d77a4a13df1e3fb2dc1e3787b4d8b37bd44ad588f756f4094",
   "ops": [
    {
@@ -6358,6 +6358,7 @@
      ]
     ],
     "template": {
+     "tex10": 1502,
      "1": 103,
      "2": 204,
      "3": 302,
@@ -6365,19 +6366,25 @@
     },
     "uv": {},
     "tex_types": [
-     6
+     6,
+     10
     ],
+    "batch": {
+     "tex10": {
+      "texcombo": 10
+     }
+    },
     "expect_vertices": 17230,
     "expect_bone_lookup": 897,
     "skel_fdid": 1839628,
     "skel_sha256": "ad2f8f998a3226f75e799dbf22a09107b29ba0efd6e0627dc83a86bbd55150ab"
    }
   ],
-  "result_sha256": "111dc94a4ce1743fa409e9c93f8a98d0d4ac725a80c4f50e60eb8fdcfcba67a6"
+  "result_sha256": "dbcc4973bebaa0f21d07af37f52603f54cca8538faedffc62ce4073c7cda6271"
  },
  "character/nightelf/male/nightelfmale01.skin": {
   "source": "patch-hd-creatures-mounts",
-  "note": "F-230: night elf male 304 (eyebrows + moustache) split: the moustache islands (below z 2.28) move to 1604 (slot \"Moustache\"); 304 keeps the eyebrows. NPC look kept by imply 304 -> 1604. F-230: retail nightelfmale_hd facial hair grafted as new geosets (same rig, same hair atlas): beards 108-111 (retail 102/106/107/108), sideburns 208/209 (retail 202/205), moustaches 1605-1608 (retail 301-304), eyebrows 308-311 (retail 3402/3406-3408). Retail meshes equal to ours left out. NPC rows name none.",
+  "note": "F-230: night elf male 304 (eyebrows + moustache) split: the moustache islands (below z 2.28) move to 1604 (slot \"Moustache\"); 304 keeps the eyebrows. NPC look kept by imply 304 -> 1604. F-230: retail nightelfmale_hd facial hair grafted as new geosets (same rig, same hair atlas): beards 108-111 (retail 102/106/107/108; the tie on 109 and vines on 110 draw NightElfMale_BeardVines.blp, ACI-456), sideburns 208/209 (retail 202/205), moustaches 1605-1608 (retail 301-304), eyebrows 308-311 (retail 3402/3406-3408). Retail meshes equal to ours left out. NPC rows name none.",
   "base_sha256": "5c31a92fbcb9d39e974a5bf3dbce3cdacdd34a8b166bd9a7d2afed668d3782f2",
   "ops": [
    {
@@ -6464,6 +6471,7 @@
      ]
     ],
     "template": {
+     "tex10": 1502,
      "1": 103,
      "2": 204,
      "3": 302,
@@ -6471,19 +6479,25 @@
     },
     "uv": {},
     "tex_types": [
-     6
+     6,
+     10
     ],
+    "batch": {
+     "tex10": {
+      "texcombo": 10
+     }
+    },
     "expect_vertices": 17230,
     "expect_bone_lookup": 897,
     "skel_fdid": 1839628,
     "skel_sha256": "ad2f8f998a3226f75e799dbf22a09107b29ba0efd6e0627dc83a86bbd55150ab"
    }
   ],
-  "result_sha256": "957c12e4fac43e2202d3274a17a263c813ee35e229b48c97a2f08faeebede23c"
+  "result_sha256": "6609336cb4862ea6ada5c05d07d75ec0e75678d659747042589a5acd802e0717"
  },
  "character/nightelf/male/nightelfmale02.skin": {
   "source": "patch-hd-creatures-mounts",
-  "note": "F-230: night elf male 304 (eyebrows + moustache) split: the moustache islands (below z 2.28) move to 1604 (slot \"Moustache\"); 304 keeps the eyebrows. NPC look kept by imply 304 -> 1604. F-230: retail nightelfmale_hd facial hair grafted as new geosets (same rig, same hair atlas): beards 108-111 (retail 102/106/107/108), sideburns 208/209 (retail 202/205), moustaches 1605-1608 (retail 301-304), eyebrows 308-311 (retail 3402/3406-3408). Retail meshes equal to ours left out. NPC rows name none.",
+  "note": "F-230: night elf male 304 (eyebrows + moustache) split: the moustache islands (below z 2.28) move to 1604 (slot \"Moustache\"); 304 keeps the eyebrows. NPC look kept by imply 304 -> 1604. F-230: retail nightelfmale_hd facial hair grafted as new geosets (same rig, same hair atlas): beards 108-111 (retail 102/106/107/108; the tie on 109 and vines on 110 draw NightElfMale_BeardVines.blp, ACI-456), sideburns 208/209 (retail 202/205), moustaches 1605-1608 (retail 301-304), eyebrows 308-311 (retail 3402/3406-3408). Retail meshes equal to ours left out. NPC rows name none.",
   "base_sha256": "9ab18f08f39684317ce00c1517a9c3d4025c0ac05fdf417dff83b35a79058531",
   "ops": [
    {
@@ -6570,6 +6584,7 @@
      ]
     ],
     "template": {
+     "tex10": 1502,
      "1": 103,
      "2": 204,
      "3": 302,
@@ -6577,19 +6592,25 @@
     },
     "uv": {},
     "tex_types": [
-     6
+     6,
+     10
     ],
+    "batch": {
+     "tex10": {
+      "texcombo": 10
+     }
+    },
     "expect_vertices": 17230,
     "expect_bone_lookup": 897,
     "skel_fdid": 1839628,
     "skel_sha256": "ad2f8f998a3226f75e799dbf22a09107b29ba0efd6e0627dc83a86bbd55150ab"
    }
   ],
-  "result_sha256": "8999db24ff738f616d462c5c77e142a1cacd7fc46c8596e3c7855e531e808969"
+  "result_sha256": "78fd122908bada868d88f91c3c37eea4bd37c4a7a12497d8f11c2d2a6f2858aa"
  },
  "character/nightelf/male/nightelfmale03.skin": {
   "source": "patch-hd-creatures-mounts",
-  "note": "F-230: night elf male 304 (eyebrows + moustache) split: the moustache islands (below z 2.28) move to 1604 (slot \"Moustache\"); 304 keeps the eyebrows. NPC look kept by imply 304 -> 1604. F-230: retail nightelfmale_hd facial hair grafted as new geosets (same rig, same hair atlas): beards 108-111 (retail 102/106/107/108), sideburns 208/209 (retail 202/205), moustaches 1605-1608 (retail 301-304), eyebrows 308-311 (retail 3402/3406-3408). Retail meshes equal to ours left out. NPC rows name none.",
+  "note": "F-230: night elf male 304 (eyebrows + moustache) split: the moustache islands (below z 2.28) move to 1604 (slot \"Moustache\"); 304 keeps the eyebrows. NPC look kept by imply 304 -> 1604. F-230: retail nightelfmale_hd facial hair grafted as new geosets (same rig, same hair atlas): beards 108-111 (retail 102/106/107/108; the tie on 109 and vines on 110 draw NightElfMale_BeardVines.blp, ACI-456), sideburns 208/209 (retail 202/205), moustaches 1605-1608 (retail 301-304), eyebrows 308-311 (retail 3402/3406-3408). Retail meshes equal to ours left out. NPC rows name none.",
   "base_sha256": "c0efe481bea51f9abfb03cf68de1848db1e898c91b23b43733a5e67f87d7a915",
   "ops": [
    {
@@ -6676,6 +6697,7 @@
      ]
     ],
     "template": {
+     "tex10": 1502,
      "1": 103,
      "2": 204,
      "3": 302,
@@ -6683,15 +6705,21 @@
     },
     "uv": {},
     "tex_types": [
-     6
+     6,
+     10
     ],
+    "batch": {
+     "tex10": {
+      "texcombo": 10
+     }
+    },
     "expect_vertices": 17230,
     "expect_bone_lookup": 897,
     "skel_fdid": 1839628,
     "skel_sha256": "ad2f8f998a3226f75e799dbf22a09107b29ba0efd6e0627dc83a86bbd55150ab"
    }
   ],
-  "result_sha256": "0fbe2582e0509c853efb9c6b9a46bcca6f47b1fac5e540e0b6ab869b6eb5fc6b"
+  "result_sha256": "75e9b8772f3659613d1a17de6d31967a73e1954e6690ad55f7a85c129dde4212"
  },
  "character/draenei/male/draeneimale00.skin": {
   "source": "patch-hd-creatures-mounts",
@@ -8040,9 +8068,43 @@
  },
  "character/nightelf/male/nightelfmale.m2": {
   "source": "patch-hd-creatures-mounts",
-  "note": "F-230: retail nightelfmale_hd facial hair grafted as new geosets (same rig, same hair atlas): beards 108-111 (retail 102/106/107/108), sideburns 208/209 (retail 202/205), moustaches 1605-1608 (retail 301-304), eyebrows 308-311 (retail 3402/3406-3408). Retail meshes equal to ours left out. NPC rows name none.",
+  "note": "F-230: retail nightelfmale_hd facial hair grafted as new geosets (same rig, same hair atlas): beards 108-111 (retail 102/106/107/108; the tie on 109 and vines on 110 draw NightElfMale_BeardVines.blp, ACI-456), sideburns 208/209 (retail 202/205), moustaches 1605-1608 (retail 301-304), eyebrows 308-311 (retail 3402/3406-3408). Retail meshes equal to ours left out. NPC rows name none.",
   "base_sha256": "0c6813941cce37c50b23022f9cf89d3ed2f1a0ce52ed70583c5374203eef8185",
   "ops": [
+   {
+    "op": "m2.texture.add",
+    "type": 0,
+    "name": "Character\\NightElf\\Male\\NightElfMale_BeardVines.blp",
+    "expect_count": 9
+   },
+   {
+    "op": "m2.texlookup.set",
+    "expect": [
+     0,
+     1,
+     3,
+     4,
+     2,
+     7,
+     2,
+     5,
+     6,
+     8
+    ],
+    "values": [
+     0,
+     1,
+     3,
+     4,
+     2,
+     7,
+     2,
+     5,
+     6,
+     8,
+     9
+    ]
+   },
    {
     "op": "m2.graft",
     "donor_fdid": 974343,
@@ -8108,6 +8170,7 @@
      ]
     ],
     "template": {
+     "tex10": 1502,
      "1": 103,
      "2": 204,
      "3": 302,
@@ -8115,15 +8178,21 @@
     },
     "uv": {},
     "tex_types": [
-     6
+     6,
+     10
     ],
+    "batch": {
+     "tex10": {
+      "texcombo": 10
+     }
+    },
     "expect_vertices": 17230,
     "expect_bone_lookup": 897,
     "skel_fdid": 1839628,
     "skel_sha256": "ad2f8f998a3226f75e799dbf22a09107b29ba0efd6e0627dc83a86bbd55150ab"
    }
   ],
-  "result_sha256": "9ed2069a958e1e6998ea251e251d073a3bf256a4ef54a2b16448c3ae986bfb8f"
+  "result_sha256": "d64cbd28ca076afd47413b076ea12f4966f1dc92220a4f3de549879cb63e8fc5"
  },
  "character/draenei/male/draeneimale.m2": {
   "source": "patch-hd-creatures-mounts",

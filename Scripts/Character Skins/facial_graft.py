@@ -34,13 +34,22 @@ CFG = {
                      note='F-230: retail bloodelfmale_hd facial hair grafted as new geosets (same rig, same hair atlas): beards '
                           '111-113 (retail 102-110 are ours), eyebrows 1602 (retail 3401). NPC rows name none of them.'),
     # same rig, same hair atlas. Retail 103/104/105 = our 107/106/103, 203/204 = our 207/205, 3401/3403/3404/3405 =
-    # our 302/305/306/307 (<= 0.4 cm): left out. Hair submeshes only (106/107's type-10 beads stay out).
-    'nightelf': dict(folder='NIGHTELF', fdid=974343, template={'1': 103, '2': 204, '3': 302, '16': 1604}, uv={}, tex_types=[6],
+    # our 302/305/306/307 (<= 0.4 cm): left out. 106's tie ring and 107's vines are type-10 submeshes (retail "Vine
+    # Color", choice 1 = FDID 3636573): they draw their own texture, alpha-tested like our capes (1502, material 5).
+    # The texture ships from zep-skin-expansion (PATCH-L): a curate recipe's 'ship' cannot carry a retail file (ACI-456).
+    'nightelf': dict(folder='NIGHTELF', fdid=974343, uv={}, tex_types=[6, 10],
+                     template={'tex10': 1502, '1': 103, '2': 204, '3': 302, '16': 1604},
+                     m2_before=[{'op': 'm2.texture.add', 'type': 0,
+                                 'name': 'Character\\NightElf\\Male\\NightElfMale_BeardVines.blp', 'expect_count': 9},
+                                {'op': 'm2.texlookup.set', 'expect': [0, 1, 3, 4, 2, 7, 2, 5, 6, 8],
+                                 'values': [0, 1, 3, 4, 2, 7, 2, 5, 6, 8, 9]}],
+                     batch={'tex10': {'texcombo': 10}},
+                     ship={'CHARACTER/NIGHTELF/MALE/NIGHTELFMALE_BEARDVINES.BLP': 3636573},
                      geosets=[[102, 108], [106, 109], [107, 110], [108, 111], [202, 208], [205, 209],
                               [301, 1605], [302, 1606], [303, 1607], [304, 1608],
                               [3402, 308], [3406, 309], [3407, 310], [3408, 311]],
                      note='F-230: retail nightelfmale_hd facial hair grafted as new geosets (same rig, same hair atlas): beards '
-                          '108-111 (retail 102/106/107/108), sideburns 208/209 (retail 202/205), moustaches 1605-1608 (retail '
+                          '108-111 (retail 102/106/107/108; the tie on 109 and vines on 110 draw NightElfMale_BeardVines.blp, ACI-456), sideburns 208/209 (retail 202/205), moustaches 1605-1608 (retail '
                           '301-304), eyebrows 308-311 (retail 3402/3406-3408). Retail meshes equal to ours left out. NPC rows name none.'),
     # same rig, same hair atlas. Retail "Facial Hair" 1xx are whole whiskers (sideburns + moustache + goatee, like our
     # stock 2xx): grafted as 2xx, then cut by the SAME island rules our 204-206 were (moustache -> 3xx, goatee -> 16xx).
