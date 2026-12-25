@@ -44,6 +44,12 @@ BAKED = {
 DISABLED = {
     ('NIGHTELF', 'Illidari', 'MALE', 8): (37, 40),
     ('NIGHTELF', 'Illidari', 'FEMALE', 8): (33, 34, 36),
+    # User 2026-11-02 (ACI-459), positions count None as 1: designs that sit on the scalp or nape, so hair hides them.
+    # Wildhammer male 2 / 3 / 12 / 13 / 17 = Gryphon and Thunder (Woad, Mithril), brow tattoo; Dark Iron male 2 =
+    # Gryphon (Blood); Dark Iron female 5 = Hinterlands (Blood).
+    ('DWARF', 'Wildhammer', 'MALE', 7): (1, 4, 21, 24, 30),
+    ('DWARF', 'Dark Iron', 'MALE', 7): (2,),
+    ('DWARF', 'Dark Iron', 'FEMALE', 7): (14,),
 }
 
 def baked_block():
