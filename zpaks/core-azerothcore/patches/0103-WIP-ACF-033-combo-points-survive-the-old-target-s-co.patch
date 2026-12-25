@@ -1,0 +1,88 @@
+From 2c48132b7bbeea9de11861723d6937a236aa0348 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Fri, 25 Dec 2026 21:39:01 +0800
+Subject: [PATCH] WIP: ACF-033 - combo points survive the old target's corpse
+ despawn
+
+- A unit being deleted releases its combo point holders instead of zeroing their points
+- ClearComboPoints also clears points that no longer have a target
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
+---
+ src/server/game/Entities/Unit/Unit.cpp | 25 +++++++++++++++++++++----
+ src/server/game/Entities/Unit/Unit.h   |  1 +
+ 2 files changed, 22 insertions(+), 4 deletions(-)
+
+diff --git a/src/server/game/Entities/Unit/Unit.cpp b/src/server/game/Entities/Unit/Unit.cpp
+index 2aa886d91..3e70e5fcb 100644
+--- a/src/server/game/Entities/Unit/Unit.cpp
++++ b/src/server/game/Entities/Unit/Unit.cpp
+@@ -12356,7 +12356,7 @@ void Unit::CleanupBeforeRemoveFromMap(bool finalCleanup)
+ 
+     CombatStop();
+     ClearComboPoints();
+-    ClearComboPointHolders();
++    ReleaseComboPointHolders();                         // whoever holds points on this unit keeps the count (ACF-033)
+     GetMotionMaster()->Clear(false);                    // remove different non-standard movement generators.
+ }
+ 
+@@ -12999,7 +12999,8 @@ void Unit::AddComboPoints(Unit* target, int8 count)
+ 
+ void Unit::ClearComboPoints()
+ {
+-    if (!m_comboTarget)
++    // points can outlive their target, see ReleaseComboPointHolders
++    if (!m_comboTarget && !m_comboPoints)
+     {
+         return;
+     }
+@@ -13010,8 +13011,11 @@ void Unit::ClearComboPoints()
+ 
+     m_comboPoints = 0;
+     SendComboPoints();
+-    m_comboTarget->RemoveComboPointHolder(this);
+-    m_comboTarget = nullptr;
++    if (m_comboTarget)
++    {
++        m_comboTarget->RemoveComboPointHolder(this);
++        m_comboTarget = nullptr;
++    }
+ }
+ 
+ void Unit::SendComboPoints()
+@@ -13060,6 +13064,19 @@ void Unit::ClearComboPointHolders()
+     }
+ }
+ 
++// This unit is about to be deleted (corpse despawn): drop every pointer to it, but leave the holders their
++// combo points. The next AddComboPoints on another target adds to them (ACF-033).
++void Unit::ReleaseComboPointHolders()
++{
++    while (!m_ComboPointHolders.empty())
++    {
++        Unit* holder = *m_ComboPointHolders.begin();
++        m_ComboPointHolders.erase(m_ComboPointHolders.begin());
++        holder->m_comboTarget = nullptr;
++        holder->SendComboPoints();
++    }
++}
++
+ void Unit::ClearAllReactives()
+ {
+     for (uint8 i = 0; i < MAX_REACTIVE; ++i)
+diff --git a/src/server/game/Entities/Unit/Unit.h b/src/server/game/Entities/Unit/Unit.h
+index 737959e8d..3cb2e4b93 100644
+--- a/src/server/game/Entities/Unit/Unit.h
++++ b/src/server/game/Entities/Unit/Unit.h
+@@ -1034,6 +1034,7 @@ public:
+     void AddComboPointHolder(Unit* unit) { m_ComboPointHolders.insert(unit); }
+     void RemoveComboPointHolder(Unit* unit) { m_ComboPointHolders.erase(unit); }
+     void ClearComboPointHolders();
++    void ReleaseComboPointHolders();
+ 
+     // PvP
+     void SetContestedPvP(Player* attackedPlayer = nullptr, bool lookForNearContestedGuards = true);
+-- 
+2.34.1
+
