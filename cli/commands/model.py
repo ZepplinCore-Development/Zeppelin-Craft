@@ -375,13 +375,29 @@ def _print_display(did, d):
     click.echo()
 
 
+def _write_new_display_model_info(craft_root: Path, layer_choices: dict) -> None:
+    """Write and report the created displays' creature_model_info SQL (hd_curate, ACI-407)."""
+    from commands.sql import run_mysql_query
+    from lib import hd_curate as hc
+    r = hc.write_new_display_model_info(craft_root / 'zpaks' / hc.CURATED_ZPAK, layer_choices.get('custom') or {},
+                                        run_mysql_query)
+    click.echo(f"    created displays: {len(r['rows'])} creature_model_info row(s) -> sql/{r['path'].name}")
+    if r['unshipped']:
+        click.echo(f"      not in dbc/ yet, no row written: {', '.join(map(str, r['unshipped']))}")
+    if r['no_source']:
+        click.echo(f"      no source row to copy, human-sized defaults used - check bounding radius / combat reach: "
+                   f"{', '.join(map(str, r['no_source']))}")
+
+
 @model.command('curate')
 @click.option('--apply', 'do_apply', is_flag=True,
               help='Write zpaks/zep-hd-curated (parsed-assets, dbc/, sql/, curate_manifest.json)')
 @click.option('--choices', 'choices_path', type=click.Path(exists=True, dir_okay=False), default=None,
               help='A v1 model_choices.json to resolve the old way (default: the picker\'s choices/layers.json)')
+@click.option('--model-info', 'model_info', is_flag=True,
+              help='Only write the creature_model_info SQL of the displays created in the picker (after a delta ship)')
 @click.pass_context
-def model_curate(ctx, do_apply, choices_path):
+def model_curate(ctx, do_apply, choices_path, model_info):
     """F-216: resolve the curated HD collection from the model-viewer choices.
 
     Every path a pure HD pack ships today keeps today's winner unless a choice
@@ -390,10 +406,16 @@ def model_curate(ctx, do_apply, choices_path):
     as their own zpaks. Without --apply this is a dry run: counts, collisions,
     and the picker's conflict list (data/curate_conflicts.json) are refreshed.
 
+    A display created in the picker also needs a server creature_model_info row, or a creature that
+    uses it does not load (.morph does not need it, so a morph test hides the gap). --apply writes it to
+    zep-hd-curated/sql; when the new rows were spliced into dbc/ as a delta instead, run --model-info
+    after the splice. Then rebuild / export the DBC, `zep world sql changed`, and restart.
+
     \b
     Examples:
         zep model curate              # dry run + refresh picker conflicts
         zep model curate --apply      # write zep-hd-curated
+        zep model curate --model-info # only the created displays' creature_model_info SQL (seconds)
     """
     import json
     import time
@@ -407,6 +429,11 @@ def model_curate(ctx, do_apply, choices_path):
     # the picker's choices are choices/layers.json (v2). The v1 model_choices.json is read only when
     # passed with --choices (I-478: a leftover v1 file was read for a diagnosis and showed no picks)
     layers_path = viewer / 'choices' / 'layers.json'
+    if model_info:
+        if do_apply or choices_path:
+            raise click.ClickException('--model-info runs on its own')
+        _write_new_display_model_info(craft_root, json.loads(layers_path.read_text()))
+        return
     choices = {}
     if choices_path:
         choices = json.loads(Path(choices_path).read_text())['choices']
@@ -463,6 +490,9 @@ def model_curate(ctx, do_apply, choices_path):
                    + (f" ({', '.join(f'{z} {len(v)}' for z, v in sorted(zy.items()))})" if zy else ''))
         (logs / 'hd_curate_report.json').write_text(json.dumps(rep, indent=1, default=str))
         if not do_apply:
+            if rep.get('new_displays'):
+                click.echo(f"  created displays: {', '.join(map(str, rep['new_displays']))} (shipping them as a dbc/ delta? "
+                           'then also run `zep model curate --model-info`)')
             click.echo(f'  dry run ({time.time() - t0:.0f}s). Re-run with --apply to write {hc.CURATED_ZPAK}.')
             return
         zdir = craft_root / 'zpaks' / hc.CURATED_ZPAK
@@ -471,6 +501,7 @@ def model_curate(ctx, do_apply, choices_path):
         ds = hc.write_dbc_sql(craft_root, zdir, sql)
         click.echo(f"    dbc: {ds['override_statements']:,} stock-diff statements + {ds['dbc_files_copied']} [I-xxx] fix files; "
                    f"sql: {ds['sql_files_copied']} files")
+        _write_new_display_model_info(craft_root, lc)
         mf = hc.write_manifest(manifest, zdir, {'layers': True, 'files': len(manifest),
                                                  'generated': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())})
         click.echo(f'    manifest: {mf}')
