@@ -9,6 +9,7 @@ Commands:
     zep world terrain fix      Generate SQL to fix underground spawns
 """
 
+import json
 import math
 import re
 import shlex
@@ -2608,6 +2609,64 @@ def terrain_route(source, ids, near, map_id, over, under, fix_out, lift, tol, no
         Path(fix_out).write_text('\n'.join(sql))
         click.echo(f"SQL written: {fix_out}")
     click.echo(f"{flagged}/{len(routes)} route(s) flagged")
+
+
+@terrain.command('route-oa')
+@click.option('--id', 'ids', type=int, multiple=True, help='Only these waypoint_data path ids (repeatable)')
+@click.option('--map', '-m', 'map_id', type=click.Choice(['0', '1', '530', '534', '543']), default=None,
+              help='Only this map (default: every map Open Azeroth ships tiles for)')
+@click.option('--min-shift', type=float, default=0.3, show_default=True,
+              help='Flag when the OA ground is this far from the stock ground and from the point')
+@click.option('--points', 'show_points', is_flag=True, help='List every flagged point, not one line per path')
+@click.option('--json-out', type=click.Path(dir_okay=False), default=None,
+              help='Write the flagged points as [["path:point", map, x, y, oa ground]] for a .gps floor probe')
+def terrain_route_oa(ids, map_id, min_shift, show_points, json_out):
+    """Find patrol points left on STOCK ground under Open Azeroth terrain (ACI-426).
+
+    Compares every waypoint_data point of a spawned walker (creature_addon / creature_template_addon
+    path_id) on the client's own ground: stock ADT against the shipped PATCH-O ADT. Flags a point that
+    sits on stock ground where OA raised or lowered the ground: the walker's leg ends at that raw z,
+    so it sinks into the hill or walks on air. Read only; about 20 s for all maps.
+
+    Traps:
+      - Terrain only. OA put structures over some of these spots and caves run under others: read the
+        server floor (.gps FloorZ, 0.3 and 6 yd over the ground) before writing a z, and drop cave
+        paths that only cross stock ground by chance (Elder Rage Scar 510420).
+      - A point further than 1.5 yd from the stock ground (bridges, WMO floors, caves) is never flagged.
+      - Waypoint data loads at worldserver start: a fix needs a restart.
+
+    Examples:
+        zep world terrain route-oa
+        zep world terrain route-oa --id 231200 --points
+    """
+    from lib.env import ASSET_LIBRARY_PATH
+    from lib.oa_routes import MAPS, OaGround, sweep
+
+    maps = map_id or ','.join(map(str, MAPS))
+    cond = f"c.map IN ({maps})" + (f" AND w.id IN ({','.join(map(str, ids))})" if ids else '')
+    cols = 'c.map, w.id, w.point, w.position_x, w.position_y, w.position_z, t.entry, t.name'
+    rows = _tsv(run_mysql_query(
+        f"SELECT DISTINCT {cols} FROM waypoint_data w JOIN creature_addon a ON a.path_id = w.id "
+        f"JOIN creature c ON c.guid = a.guid JOIN creature_template t ON t.entry = c.id WHERE {cond} UNION "
+        f"SELECT DISTINCT {cols} FROM waypoint_data w JOIN creature_template_addon a ON a.path_id = w.id "
+        f"JOIN creature c ON c.id = a.entry JOIN creature_template t ON t.entry = c.id WHERE {cond}"), 'route-oa')
+    walker = {int(r[1]): f'{r[7]} ({r[6]})' for r in rows}
+    points = {(int(r[0]), int(r[1]), int(r[2]), *map(float, r[3:6])) for r in rows}
+    zpaks = Path(__file__).resolve().parents[2] / 'zpaks'
+    ground = OaGround(zpaks / 'patch-open-azeroth/mpq/parsed-assets/WORLD/MAPS', ASSET_LIBRARY_PATH / 'STOCK' / 'files')
+    checked, hits = sweep(points, ground, min_shift)
+    paths = {}
+    for p in hits:
+        paths.setdefault((p.map, p.path), []).append(p)
+    for (m, path), pts in paths.items():
+        dz = [p.oa - p.z for p in pts]
+        click.echo(f"map {m} path {path} {walker[path]}: {len(pts)} point(s) on {pts[0].tile}, "
+                   f"OA ground {min(dz):+.2f}..{max(dz):+.2f} from the point")
+        for p in pts if show_points else ():
+            click.echo(f"  point {p.point:>4}  {p.x:9.2f} {p.y:9.2f}  z {p.z:8.2f}  stock {p.stock:8.2f}  oa {p.oa:8.2f}")
+    if json_out:
+        Path(json_out).write_text(json.dumps([[f'{p.path}:{p.point}', p.map, p.x, p.y, p.oa] for p in hits]))
+    click.echo(f"{len(hits)} point(s) on {len(paths)} path(s) flagged, {checked} points on OA tiles checked")
 
 
 def _route_fix_sql(src, key, pts, new):

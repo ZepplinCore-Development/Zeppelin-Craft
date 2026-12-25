@@ -1141,7 +1141,7 @@ UPDATE `waypoint_data` SET `position_z` = -9.250473 WHERE `id` = 27910 AND `poin
 UPDATE `waypoint_data` SET `position_z` = -20.879002 WHERE `id` = 27910 AND `point` = 45;
 UPDATE `waypoint_data` SET `position_z` = -25.866867 WHERE `id` = 27910 AND `point` = 46;
 UPDATE `waypoint_data` SET `position_z` = -24.702924 WHERE `id` = 27910 AND `point` = 47;
-UPDATE `waypoint_data` SET `position_z` = -22.173425 WHERE `id` = 27910 AND `point` = 48;
+UPDATE `waypoint_data` SET `position_z` = -22.586000 WHERE `id` = 27910 AND `point` = 48;
 UPDATE `waypoint_data` SET `position_z` = -22.645995 WHERE `id` = 27910 AND `point` = 49;
 UPDATE `waypoint_data` SET `position_z` = -23.848926 WHERE `id` = 27910 AND `point` = 50;
 UPDATE `waypoint_data` SET `position_z` = -21.800718 WHERE `id` = 27910 AND `point` = 51;
@@ -1161,7 +1161,7 @@ UPDATE `waypoint_data` SET `position_z` = 387.683094 WHERE `id` = 83700 AND `poi
 UPDATE `waypoint_data` SET `position_z` = 389.408195 WHERE `id` = 83700 AND `point` = 20;
 UPDATE `waypoint_data` SET `position_z` = 23.845408 WHERE `id` = 191500 AND `point` = 1;
 UPDATE `waypoint_data` SET `position_z` = 23.821542 WHERE `id` = 191500 AND `point` = 2;
-UPDATE `waypoint_data` SET `position_z` = 21.953000 WHERE `id` = 191500 AND `point` = 3;
+UPDATE `waypoint_data` SET `position_z` = 22.853000 WHERE `id` = 191500 AND `point` = 3;
 UPDATE `waypoint_data` SET `position_z` = 23.880422 WHERE `id` = 191500 AND `point` = 4;
 UPDATE `waypoint_data` SET `position_z` = 27.019136 WHERE `id` = 191500 AND `point` = 5;
 UPDATE `waypoint_data` SET `position_z` = 28.138551 WHERE `id` = 191500 AND `point` = 6;
@@ -1362,3 +1362,298 @@ UPDATE `gameobject` SET `position_x` = -4865.67, `position_y` = -895.76, `positi
 -- Tanaris Purple Lotus: 216186 2 yd under an OA structure floor -> on it; 216187 0.8 yd over a floor -> open ground 5 yd off
 UPDATE `gameobject` SET `position_z` = 19.142 WHERE `guid` = 216186;
 UPDATE `gameobject` SET `position_x` = -9645.82, `position_y` = -2764.95, `position_z` = 11.428 WHERE `guid` = 216187;
+
+-- ---------------------------------------------------------------------------------------------
+-- Patrol paths on OA terrain (2026-12-25, `zep world terrain route-oa`): waypoint_data points that sat on
+-- stock ground where OA raised or lowered it, for every walker (the paths above only covered walkers whose own
+-- spawn point was shifted). z = server .gps FloorZ at the point; walker legs have a complete navmesh path.
+-- Not changed, already on their floor: Orgrimmar Grunt 85270 (street), Gordunni Ogre 501740 (den floor), Elder
+-- Rage Scar 510420 (cave under the ground), rare Old Stormback 144005100 (ACF-244, navmesh z).
+-- ---------------------------------------------------------------------------------------------
+-- Leper Gnome (guid 2453, entry 1211)
+UPDATE `waypoint_data` SET `position_z` = 386.753 WHERE `id` = 24530 AND `point` = 12;
+UPDATE `waypoint_data` SET `position_z` = 387.587 WHERE `id` = 24530 AND `point` = 14;
+-- Snow Leopard (guid 2459, entry 1201)
+UPDATE `waypoint_data` SET `position_z` = 384.523 WHERE `id` = 24590 AND `point` = 7;
+UPDATE `waypoint_data` SET `position_z` = 384.442 WHERE `id` = 24590 AND `point` = 8;
+-- Leper Gnome (guid 2464, entry 1211)
+UPDATE `waypoint_data` SET `position_z` = 384.255 WHERE `id` = 24640 AND `point` = 3;
+-- Shadowsilk Poacher (guid 5768, entry 8442)
+UPDATE `waypoint_data` SET `position_z` = 318.887 WHERE `id` = 57680 AND `point` = 5;
+UPDATE `waypoint_data` SET `position_z` = 318.415 WHERE `id` = 57680 AND `point` = 6;
+-- Haren Swifthoof (guid 9203, entry 2478)
+UPDATE `waypoint_data` SET `position_z` = 322.779 WHERE `id` = 92030 AND `point` = 19;
+UPDATE `waypoint_data` SET `position_z` = 319.934 WHERE `id` = 92030 AND `point` = 20;
+UPDATE `waypoint_data` SET `position_z` = 319.079 WHERE `id` = 92030 AND `point` = 21;
+UPDATE `waypoint_data` SET `position_z` = 321.982 WHERE `id` = 92030 AND `point` = 22;
+UPDATE `waypoint_data` SET `position_z` = 314.876 WHERE `id` = 92030 AND `point` = 23;
+UPDATE `waypoint_data` SET `position_z` = 314.816 WHERE `id` = 92030 AND `point` = 37;
+UPDATE `waypoint_data` SET `position_z` = 313.262 WHERE `id` = 92030 AND `point` = 38;
+UPDATE `waypoint_data` SET `position_z` = 315.545 WHERE `id` = 92030 AND `point` = 43;
+UPDATE `waypoint_data` SET `position_z` = 310.953 WHERE `id` = 92030 AND `point` = 55;
+UPDATE `waypoint_data` SET `position_z` = 306.492 WHERE `id` = 92030 AND `point` = 59;
+UPDATE `waypoint_data` SET `position_z` = 307.855 WHERE `id` = 92030 AND `point` = 66;
+UPDATE `waypoint_data` SET `position_z` = 309.349 WHERE `id` = 92030 AND `point` = 67;
+UPDATE `waypoint_data` SET `position_z` = 307.356 WHERE `id` = 92030 AND `point` = 68;
+UPDATE `waypoint_data` SET `position_z` = 310.254 WHERE `id` = 92030 AND `point` = 75;
+UPDATE `waypoint_data` SET `position_z` = 309.149 WHERE `id` = 92030 AND `point` = 77;
+UPDATE `waypoint_data` SET `position_z` = 308.388 WHERE `id` = 92030 AND `point` = 78;
+UPDATE `waypoint_data` SET `position_z` = 311.919 WHERE `id` = 92030 AND `point` = 81;
+UPDATE `waypoint_data` SET `position_z` = 313.123 WHERE `id` = 92030 AND `point` = 82;
+UPDATE `waypoint_data` SET `position_z` = 326.313 WHERE `id` = 92030 AND `point` = 94;
+UPDATE `waypoint_data` SET `position_z` = 316.733 WHERE `id` = 92030 AND `point` = 97;
+UPDATE `waypoint_data` SET `position_z` = 318.243 WHERE `id` = 92030 AND `point` = 98;
+UPDATE `waypoint_data` SET `position_z` = 320.199 WHERE `id` = 92030 AND `point` = 99;
+UPDATE `waypoint_data` SET `position_z` = 320.395 WHERE `id` = 92030 AND `point` = 100;
+UPDATE `waypoint_data` SET `position_z` = 325.050 WHERE `id` = 92030 AND `point` = 104;
+UPDATE `waypoint_data` SET `position_z` = 324.995 WHERE `id` = 92030 AND `point` = 105;
+UPDATE `waypoint_data` SET `position_z` = 323.323 WHERE `id` = 92030 AND `point` = 106;
+UPDATE `waypoint_data` SET `position_z` = 325.718 WHERE `id` = 92030 AND `point` = 107;
+UPDATE `waypoint_data` SET `position_z` = 321.823 WHERE `id` = 92030 AND `point` = 108;
+UPDATE `waypoint_data` SET `position_z` = 321.347 WHERE `id` = 92030 AND `point` = 109;
+UPDATE `waypoint_data` SET `position_z` = 318.383 WHERE `id` = 92030 AND `point` = 110;
+UPDATE `waypoint_data` SET `position_z` = 317.458 WHERE `id` = 92030 AND `point` = 111;
+UPDATE `waypoint_data` SET `position_z` = 322.115 WHERE `id` = 92030 AND `point` = 112;
+UPDATE `waypoint_data` SET `position_z` = 321.450 WHERE `id` = 92030 AND `point` = 113;
+UPDATE `waypoint_data` SET `position_z` = 321.214 WHERE `id` = 92030 AND `point` = 114;
+UPDATE `waypoint_data` SET `position_z` = 322.762 WHERE `id` = 92030 AND `point` = 115;
+-- Spiteflayer (guid 134366, entry 8299)
+UPDATE `waypoint_data` SET `position_z` = 7.984 WHERE `id` = 1343660 AND `point` = 2;
+UPDATE `waypoint_data` SET `position_z` = 7.984 WHERE `id` = 1343660 AND `point` = 8;
+-- Spiteflayer (guid 134367, entry 8299)
+UPDATE `waypoint_data` SET `position_z` = 7.984 WHERE `id` = 1343670 AND `point` = 2;
+UPDATE `waypoint_data` SET `position_z` = 7.984 WHERE `id` = 1343670 AND `point` = 8;
+-- Spiteflayer (guid 134368, entry 8299)
+UPDATE `waypoint_data` SET `position_z` = 7.984 WHERE `id` = 1343680 AND `point` = 2;
+UPDATE `waypoint_data` SET `position_z` = 7.984 WHERE `id` = 1343680 AND `point` = 8;
+-- Spiteflayer (guid 134369, entry 8299)
+UPDATE `waypoint_data` SET `position_z` = 7.984 WHERE `id` = 1343690 AND `point` = 2;
+UPDATE `waypoint_data` SET `position_z` = 7.984 WHERE `id` = 1343690 AND `point` = 8;
+-- Spiteflayer (guid 134370, entry 8299)
+UPDATE `waypoint_data` SET `position_z` = 7.984 WHERE `id` = 1343700 AND `point` = 2;
+UPDATE `waypoint_data` SET `position_z` = 7.984 WHERE `id` = 1343700 AND `point` = 8;
+-- Spiteflayer (guid 134372, entry 8299)
+UPDATE `waypoint_data` SET `position_z` = 7.984 WHERE `id` = 1343720 AND `point` = 2;
+UPDATE `waypoint_data` SET `position_z` = 7.984 WHERE `id` = 1343720 AND `point` = 8;
+-- Spiteflayer (guid 134373, entry 8299)
+UPDATE `waypoint_data` SET `position_z` = 7.984 WHERE `id` = 1343730 AND `point` = 2;
+UPDATE `waypoint_data` SET `position_z` = 7.984 WHERE `id` = 1343730 AND `point` = 8;
+-- Spiteflayer (guid 134374, entry 8299)
+UPDATE `waypoint_data` SET `position_z` = 7.984 WHERE `id` = 1343740 AND `point` = 2;
+UPDATE `waypoint_data` SET `position_z` = 7.984 WHERE `id` = 1343740 AND `point` = 8;
+-- Spiteflayer (guid 134375, entry 8299)
+UPDATE `waypoint_data` SET `position_z` = 7.984 WHERE `id` = 1343750 AND `point` = 2;
+UPDATE `waypoint_data` SET `position_z` = 7.984 WHERE `id` = 1343750 AND `point` = 8;
+-- Spiteflayer (guid 134376, entry 8299)
+UPDATE `waypoint_data` SET `position_z` = 7.984 WHERE `id` = 1343760 AND `point` = 2;
+UPDATE `waypoint_data` SET `position_z` = 7.984 WHERE `id` = 1343760 AND `point` = 8;
+-- Spiteflayer (guid 134378, entry 8299)
+UPDATE `waypoint_data` SET `position_z` = 7.984 WHERE `id` = 1343780 AND `point` = 2;
+UPDATE `waypoint_data` SET `position_z` = 7.984 WHERE `id` = 1343780 AND `point` = 8;
+-- Spiteflayer (guid 134379, entry 8299)
+UPDATE `waypoint_data` SET `position_z` = 7.984 WHERE `id` = 1343790 AND `point` = 2;
+UPDATE `waypoint_data` SET `position_z` = 7.984 WHERE `id` = 1343790 AND `point` = 8;
+-- Teremus the Devourer (guid 134380, entry 7846)
+UPDATE `waypoint_data` SET `position_z` = 7.021 WHERE `id` = 1343800 AND `point` = 2;
+UPDATE `waypoint_data` SET `position_z` = 1.192 WHERE `id` = 1343800 AND `point` = 9;
+UPDATE `waypoint_data` SET `position_z` = 2.898 WHERE `id` = 1343800 AND `point` = 13;
+UPDATE `waypoint_data` SET `position_z` = 10.149 WHERE `id` = 1343800 AND `point` = 55;
+UPDATE `waypoint_data` SET `position_z` = 7.638 WHERE `id` = 1343800 AND `point` = 56;
+UPDATE `waypoint_data` SET `position_z` = 9.807 WHERE `id` = 1343800 AND `point` = 82;
+UPDATE `waypoint_data` SET `position_z` = 10.912 WHERE `id` = 1343800 AND `point` = 83;
+-- Gnomeregan Evacuee (guid 161034, entry 7843): OA lake over the old road, up to 4 yd deep: points at the water surface (497.0), bank points on the ground
+UPDATE `waypoint_data` SET `position_z` = 496.420 WHERE `id` = 1610340 AND `point` = 12;
+UPDATE `waypoint_data` SET `position_z` = 496.900 WHERE `id` = 1610340 AND `point` = 13;
+UPDATE `waypoint_data` SET `position_z` = 496.900 WHERE `id` = 1610340 AND `point` = 14;
+UPDATE `waypoint_data` SET `position_z` = 496.456 WHERE `id` = 1610340 AND `point` = 15;
+UPDATE `waypoint_data` SET `position_z` = 496.900 WHERE `id` = 1610340 AND `point` = 16;
+UPDATE `waypoint_data` SET `position_z` = 496.900 WHERE `id` = 1610340 AND `point` = 17;
+UPDATE `waypoint_data` SET `position_z` = 496.420 WHERE `id` = 1610340 AND `point` = 18;
+-- Mounted Ironforge Mountaineer (guid 161036, entry 12996): the same lake: at the water surface
+UPDATE `waypoint_data` SET `position_z` = 496.900 WHERE `id` = 1610360 AND `point` = 14;
+UPDATE `waypoint_data` SET `position_z` = 496.900 WHERE `id` = 1610360 AND `point` = 15;
+-- Coral Shark (guid 1976934, entry 5434): swimmer, 0.5 yd over the raised sea floor
+UPDATE `waypoint_data` SET `position_z` = -43.254 WHERE `id` = 19769340 AND `point` = 6;
+UPDATE `waypoint_data` SET `position_z` = -36.213 WHERE `id` = 19769340 AND `point` = 7;
+UPDATE `waypoint_data` SET `position_z` = -40.934 WHERE `id` = 19769340 AND `point` = 8;
+-- Razorfen Battleguard (guid 20280, entry 7873)
+UPDATE `waypoint_data` SET `position_z` = 90.339 WHERE `id` = 202800 AND `point` = 1;
+UPDATE `waypoint_data` SET `position_z` = 90.339 WHERE `id` = 202800 AND `point` = 2;
+UPDATE `waypoint_data` SET `position_z` = 87.614 WHERE `id` = 202800 AND `point` = 3;
+UPDATE `waypoint_data` SET `position_z` = 87.961 WHERE `id` = 202800 AND `point` = 4;
+UPDATE `waypoint_data` SET `position_z` = 90.024 WHERE `id` = 202800 AND `point` = 7;
+UPDATE `waypoint_data` SET `position_z` = 88.684 WHERE `id` = 202800 AND `point` = 8;
+UPDATE `waypoint_data` SET `position_z` = 88.684 WHERE `id` = 202800 AND `point` = 9;
+UPDATE `waypoint_data` SET `position_z` = 88.325 WHERE `id` = 202800 AND `point` = 10;
+UPDATE `waypoint_data` SET `position_z` = 90.258 WHERE `id` = 202800 AND `point` = 11;
+UPDATE `waypoint_data` SET `position_z` = 89.446 WHERE `id` = 202800 AND `point` = 12;
+UPDATE `waypoint_data` SET `position_z` = 89.897 WHERE `id` = 202800 AND `point` = 21;
+-- Razorfen Thornweaver (guid 20337, entry 7874)
+UPDATE `waypoint_data` SET `position_z` = 85.527 WHERE `id` = 203370 AND `point` = 3;
+UPDATE `waypoint_data` SET `position_z` = 87.569 WHERE `id` = 203370 AND `point` = 4;
+-- Razorfen Thornweaver (guid 20365, entry 7874)
+UPDATE `waypoint_data` SET `position_z` = 86.995 WHERE `id` = 203650 AND `point` = 9;
+UPDATE `waypoint_data` SET `position_z` = 87.769 WHERE `id` = 203650 AND `point` = 10;
+UPDATE `waypoint_data` SET `position_z` = 89.028 WHERE `id` = 203650 AND `point` = 12;
+UPDATE `waypoint_data` SET `position_z` = 87.355 WHERE `id` = 203650 AND `point` = 13;
+-- Razorfen Thornweaver (guid 20369, entry 7874)
+UPDATE `waypoint_data` SET `position_z` = 85.803 WHERE `id` = 203690 AND `point` = 6;
+UPDATE `waypoint_data` SET `position_z` = 87.435 WHERE `id` = 203690 AND `point` = 7;
+UPDATE `waypoint_data` SET `position_z` = 87.435 WHERE `id` = 203690 AND `point` = 8;
+UPDATE `waypoint_data` SET `position_z` = 84.407 WHERE `id` = 203690 AND `point` = 11;
+-- Snort the Heckler (guid 20409, entry 5829)
+UPDATE `waypoint_data` SET `position_z` = 91.609 WHERE `id` = 204090 AND `point` = 3;
+UPDATE `waypoint_data` SET `position_z` = 90.669 WHERE `id` = 204090 AND `point` = 4;
+UPDATE `waypoint_data` SET `position_z` = 92.349 WHERE `id` = 204090 AND `point` = 7;
+UPDATE `waypoint_data` SET `position_z` = 94.010 WHERE `id` = 204090 AND `point` = 26;
+UPDATE `waypoint_data` SET `position_z` = 92.385 WHERE `id` = 204090 AND `point` = 28;
+-- Dune Smasher (guid 23120, entry 5469): OA put the solid Uldum gate platform (WMO) over the flat sand here: the loop now goes
+-- up the ramp and stays between the two side walls, on the platform floor (was 3-7 yd under it); x / y of points 2-13 moved
+UPDATE `waypoint_data` SET `position_x` = -9548.460, `position_y` = -2772.000, `position_z` = 8.490 WHERE `id` = 231200 AND `point` = 2;
+UPDATE `waypoint_data` SET `position_x` = -9557.920, `position_y` = -2778.000, `position_z` = 12.330 WHERE `id` = 231200 AND `point` = 3;
+UPDATE `waypoint_data` SET `position_x` = -9569.050, `position_y` = -2778.000, `position_z` = 14.210 WHERE `id` = 231200 AND `point` = 4;
+UPDATE `waypoint_data` SET `position_x` = -9579.270, `position_y` = -2778.500, `position_z` = 13.960 WHERE `id` = 231200 AND `point` = 5;
+UPDATE `waypoint_data` SET `position_x` = -9591.360, `position_y` = -2778.500, `position_z` = 13.660 WHERE `id` = 231200 AND `point` = 6;
+UPDATE `waypoint_data` SET `position_x` = -9602.460, `position_y` = -2783.000, `position_z` = 13.380 WHERE `id` = 231200 AND `point` = 7;
+UPDATE `waypoint_data` SET `position_x` = -9601.490, `position_y` = -2787.500, `position_z` = 13.400 WHERE `id` = 231200 AND `point` = 8;
+UPDATE `waypoint_data` SET `position_x` = -9592.840, `position_y` = -2785.000, `position_z` = 13.620 WHERE `id` = 231200 AND `point` = 9;
+UPDATE `waypoint_data` SET `position_x` = -9585.390, `position_y` = -2785.500, `position_z` = 13.800 WHERE `id` = 231200 AND `point` = 10;
+UPDATE `waypoint_data` SET `position_x` = -9571.140, `position_y` = -2786.000, `position_z` = 14.150 WHERE `id` = 231200 AND `point` = 11;
+UPDATE `waypoint_data` SET `position_x` = -9571.140, `position_y` = -2786.000, `position_z` = 14.150 WHERE `id` = 231200 AND `point` = 12;
+UPDATE `waypoint_data` SET `position_x` = -9553.230, `position_y` = -2788.000, `position_z` = 10.610 WHERE `id` = 231200 AND `point` = 13;
+-- Devilsaur (guid 24181, entry 6498)
+UPDATE `waypoint_data` SET `position_z` = -271.059 WHERE `id` = 241810 AND `point` = 8;
+UPDATE `waypoint_data` SET `position_z` = -275.667 WHERE `id` = 241810 AND `point` = 13;
+UPDATE `waypoint_data` SET `position_z` = -270.793 WHERE `id` = 241810 AND `point` = 15;
+UPDATE `waypoint_data` SET `position_z` = -270.793 WHERE `id` = 241810 AND `point` = 53;
+UPDATE `waypoint_data` SET `position_z` = -275.667 WHERE `id` = 241810 AND `point` = 55;
+UPDATE `waypoint_data` SET `position_z` = -271.059 WHERE `id` = 241810 AND `point` = 60;
+-- Fledgling Pterrordax (guid 24571, entry 9165)
+UPDATE `waypoint_data` SET `position_z` = -269.157 WHERE `id` = 245710 AND `point` = 8;
+UPDATE `waypoint_data` SET `position_z` = -271.117 WHERE `id` = 245710 AND `point` = 9;
+UPDATE `waypoint_data` SET `position_z` = -270.268 WHERE `id` = 245710 AND `point` = 10;
+UPDATE `waypoint_data` SET `position_z` = -270.268 WHERE `id` = 245710 AND `point` = 12;
+UPDATE `waypoint_data` SET `position_z` = -271.117 WHERE `id` = 245710 AND `point` = 13;
+UPDATE `waypoint_data` SET `position_z` = -269.157 WHERE `id` = 245710 AND `point` = 14;
+-- Stonetalon Grunt (guid 29230, entry 7730)
+UPDATE `waypoint_data` SET `position_z` = 175.305 WHERE `id` = 292300 AND `point` = 6;
+UPDATE `waypoint_data` SET `position_z` = 183.769 WHERE `id` = 292300 AND `point` = 7;
+UPDATE `waypoint_data` SET `position_z` = 187.756 WHERE `id` = 292300 AND `point` = 8;
+UPDATE `waypoint_data` SET `position_z` = 188.475 WHERE `id` = 292300 AND `point` = 9;
+UPDATE `waypoint_data` SET `position_z` = 188.571 WHERE `id` = 292300 AND `point` = 10;
+UPDATE `waypoint_data` SET `position_z` = 186.906 WHERE `id` = 292300 AND `point` = 11;
+UPDATE `waypoint_data` SET `position_z` = 181.371 WHERE `id` = 292300 AND `point` = 12;
+UPDATE `waypoint_data` SET `position_z` = 174.455 WHERE `id` = 292300 AND `point` = 13;
+-- Brimgore (guid 31613, entry 4339)
+UPDATE `waypoint_data` SET `position_z` = 31.732 WHERE `id` = 316130 AND `point` = 5;
+UPDATE `waypoint_data` SET `position_z` = 34.074 WHERE `id` = 316130 AND `point` = 6;
+UPDATE `waypoint_data` SET `position_z` = 34.684 WHERE `id` = 316130 AND `point` = 7;
+UPDATE `waypoint_data` SET `position_z` = 45.127 WHERE `id` = 316130 AND `point` = 8;
+UPDATE `waypoint_data` SET `position_z` = 40.498 WHERE `id` = 316130 AND `point` = 9;
+UPDATE `waypoint_data` SET `position_z` = 47.512 WHERE `id` = 316130 AND `point` = 10;
+UPDATE `waypoint_data` SET `position_z` = 56.963 WHERE `id` = 316130 AND `point` = 11;
+UPDATE `waypoint_data` SET `position_z` = 35.277 WHERE `id` = 316130 AND `point` = 13;
+UPDATE `waypoint_data` SET `position_z` = 34.087 WHERE `id` = 316130 AND `point` = 14;
+UPDATE `waypoint_data` SET `position_z` = 35.079 WHERE `id` = 316130 AND `point` = 29;
+UPDATE `waypoint_data` SET `position_z` = 33.231 WHERE `id` = 316130 AND `point` = 30;
+UPDATE `waypoint_data` SET `position_z` = 35.939 WHERE `id` = 316130 AND `point` = 31;
+UPDATE `waypoint_data` SET `position_z` = 38.170 WHERE `id` = 316130 AND `point` = 32;
+UPDATE `waypoint_data` SET `position_z` = 32.061 WHERE `id` = 316130 AND `point` = 33;
+UPDATE `waypoint_data` SET `position_z` = 35.904 WHERE `id` = 316130 AND `point` = 34;
+UPDATE `waypoint_data` SET `position_z` = 32.600 WHERE `id` = 316130 AND `point` = 35;
+UPDATE `waypoint_data` SET `position_z` = 33.106 WHERE `id` = 316130 AND `point` = 36;
+-- Bloodtooth Guard (guid 32579, entry 3932)
+UPDATE `waypoint_data` SET `position_z` = 110.370 WHERE `id` = 325790 AND `point` = 3;
+UPDATE `waypoint_data` SET `position_z` = 133.934 WHERE `id` = 325790 AND `point` = 7;
+UPDATE `waypoint_data` SET `position_z` = 109.889 WHERE `id` = 325790 AND `point` = 11;
+UPDATE `waypoint_data` SET `position_z` = 105.370 WHERE `id` = 325790 AND `point` = 12;
+-- Splintertree Guard (guid 32620, entry 12903)
+UPDATE `waypoint_data` SET `position_z` = 95.799 WHERE `id` = 326200 AND `point` = 8;
+UPDATE `waypoint_data` SET `position_z` = 98.329 WHERE `id` = 326200 AND `point` = 9;
+UPDATE `waypoint_data` SET `position_z` = 96.181 WHERE `id` = 326200 AND `point` = 13;
+-- Splintertree Guard (guid 32623, entry 12903)
+UPDATE `waypoint_data` SET `position_z` = 97.047 WHERE `id` = 326230 AND `point` = 7;
+UPDATE `waypoint_data` SET `position_z` = 93.889 WHERE `id` = 326230 AND `point` = 11;
+UPDATE `waypoint_data` SET `position_z` = 98.329 WHERE `id` = 326230 AND `point` = 12;
+UPDATE `waypoint_data` SET `position_z` = 102.646 WHERE `id` = 326230 AND `point` = 16;
+-- Ursangous (guid 32808, entry 12678)
+UPDATE `waypoint_data` SET `position_z` = 105.039 WHERE `id` = 328080 AND `point` = 7;
+UPDATE `waypoint_data` SET `position_z` = 98.747 WHERE `id` = 328080 AND `point` = 25;
+-- Woodpaw Mystic (guid 50484, entry 5254)
+UPDATE `waypoint_data` SET `position_z` = 142.566 WHERE `id` = 504840 AND `point` = 3;
+UPDATE `waypoint_data` SET `position_z` = 141.753 WHERE `id` = 504840 AND `point` = 4;
+UPDATE `waypoint_data` SET `position_z` = 138.693 WHERE `id` = 504840 AND `point` = 5;
+UPDATE `waypoint_data` SET `position_z` = 136.541 WHERE `id` = 504840 AND `point` = 6;
+UPDATE `waypoint_data` SET `position_z` = 136.269 WHERE `id` = 504840 AND `point` = 7;
+UPDATE `waypoint_data` SET `position_z` = 136.297 WHERE `id` = 504840 AND `point` = 8;
+UPDATE `waypoint_data` SET `position_z` = 136.599 WHERE `id` = 504840 AND `point` = 9;
+UPDATE `waypoint_data` SET `position_z` = 138.778 WHERE `id` = 504840 AND `point` = 10;
+UPDATE `waypoint_data` SET `position_z` = 141.411 WHERE `id` = 504840 AND `point` = 11;
+UPDATE `waypoint_data` SET `position_z` = 142.522 WHERE `id` = 504840 AND `point` = 12;
+UPDATE `waypoint_data` SET `position_z` = 138.570 WHERE `id` = 504840 AND `point` = 24;
+-- Woodpaw Reaver (guid 50526, entry 5255): points 3, 4 and 14 on the den ramp floor (terrain hole), the others on the terrain
+UPDATE `waypoint_data` SET `position_z` = 134.760 WHERE `id` = 505260 AND `point` = 3;
+UPDATE `waypoint_data` SET `position_z` = 134.780 WHERE `id` = 505260 AND `point` = 4;
+UPDATE `waypoint_data` SET `position_z` = 134.733 WHERE `id` = 505260 AND `point` = 5;
+UPDATE `waypoint_data` SET `position_z` = 135.992 WHERE `id` = 505260 AND `point` = 6;
+UPDATE `waypoint_data` SET `position_z` = 136.445 WHERE `id` = 505260 AND `point` = 7;
+UPDATE `waypoint_data` SET `position_z` = 138.147 WHERE `id` = 505260 AND `point` = 10;
+UPDATE `waypoint_data` SET `position_z` = 135.703 WHERE `id` = 505260 AND `point` = 12;
+UPDATE `waypoint_data` SET `position_z` = 134.970 WHERE `id` = 505260 AND `point` = 13;
+UPDATE `waypoint_data` SET `position_z` = 135.020 WHERE `id` = 505260 AND `point` = 14;
+-- Woodpaw Reaver (guid 50535, entry 5255)
+UPDATE `waypoint_data` SET `position_z` = 43.484 WHERE `id` = 505350 AND `point` = 1;
+UPDATE `waypoint_data` SET `position_z` = 44.405 WHERE `id` = 505350 AND `point` = 5;
+UPDATE `waypoint_data` SET `position_z` = 47.257 WHERE `id` = 505350 AND `point` = 8;
+UPDATE `waypoint_data` SET `position_z` = 50.777 WHERE `id` = 505350 AND `point` = 9;
+UPDATE `waypoint_data` SET `position_z` = 55.614 WHERE `id` = 505350 AND `point` = 10;
+UPDATE `waypoint_data` SET `position_z` = 59.951 WHERE `id` = 505350 AND `point` = 11;
+UPDATE `waypoint_data` SET `position_z` = 56.341 WHERE `id` = 505350 AND `point` = 12;
+UPDATE `waypoint_data` SET `position_z` = 52.017 WHERE `id` = 505350 AND `point` = 13;
+UPDATE `waypoint_data` SET `position_z` = 51.359 WHERE `id` = 505350 AND `point` = 14;
+UPDATE `waypoint_data` SET `position_z` = 49.874 WHERE `id` = 505350 AND `point` = 15;
+UPDATE `waypoint_data` SET `position_z` = 46.536 WHERE `id` = 505350 AND `point` = 16;
+UPDATE `waypoint_data` SET `position_z` = 44.497 WHERE `id` = 505350 AND `point` = 24;
+-- Sentinel Amarassan (guid 51888, entry 5916)
+UPDATE `waypoint_data` SET `position_z` = 316.695 WHERE `id` = 518880 AND `point` = 3;
+UPDATE `waypoint_data` SET `position_z` = 332.477 WHERE `id` = 518880 AND `point` = 5;
+UPDATE `waypoint_data` SET `position_z` = 338.582 WHERE `id` = 518880 AND `point` = 6;
+UPDATE `waypoint_data` SET `position_z` = 347.857 WHERE `id` = 518880 AND `point` = 7;
+UPDATE `waypoint_data` SET `position_z` = 355.437 WHERE `id` = 518880 AND `point` = 8;
+UPDATE `waypoint_data` SET `position_z` = 360.967 WHERE `id` = 518880 AND `point` = 9;
+UPDATE `waypoint_data` SET `position_z` = 357.863 WHERE `id` = 518880 AND `point` = 10;
+UPDATE `waypoint_data` SET `position_z` = 350.313 WHERE `id` = 518880 AND `point` = 11;
+UPDATE `waypoint_data` SET `position_z` = 342.930 WHERE `id` = 518880 AND `point` = 12;
+UPDATE `waypoint_data` SET `position_z` = 336.045 WHERE `id` = 518880 AND `point` = 13;
+UPDATE `waypoint_data` SET `position_z` = 316.695 WHERE `id` = 518880 AND `point` = 16;
+UPDATE `waypoint_data` SET `position_z` = 315.778 WHERE `id` = 518880 AND `point` = 20;
+UPDATE `waypoint_data` SET `position_z` = 314.786 WHERE `id` = 518880 AND `point` = 21;
+UPDATE `waypoint_data` SET `position_z` = 312.085 WHERE `id` = 518880 AND `point` = 22;
+UPDATE `waypoint_data` SET `position_z` = 309.652 WHERE `id` = 518880 AND `point` = 23;
+UPDATE `waypoint_data` SET `position_z` = 305.831 WHERE `id` = 518880 AND `point` = 24;
+UPDATE `waypoint_data` SET `position_z` = 300.889 WHERE `id` = 518880 AND `point` = 25;
+UPDATE `waypoint_data` SET `position_z` = 294.138 WHERE `id` = 518880 AND `point` = 26;
+UPDATE `waypoint_data` SET `position_z` = 292.114 WHERE `id` = 518880 AND `point` = 27;
+UPDATE `waypoint_data` SET `position_z` = 287.970 WHERE `id` = 518880 AND `point` = 28;
+UPDATE `waypoint_data` SET `position_z` = 286.229 WHERE `id` = 518880 AND `point` = 29;
+UPDATE `waypoint_data` SET `position_z` = 287.463 WHERE `id` = 518880 AND `point` = 66;
+UPDATE `waypoint_data` SET `position_z` = 292.114 WHERE `id` = 518880 AND `point` = 67;
+UPDATE `waypoint_data` SET `position_z` = 294.138 WHERE `id` = 518880 AND `point` = 68;
+UPDATE `waypoint_data` SET `position_z` = 300.889 WHERE `id` = 518880 AND `point` = 69;
+UPDATE `waypoint_data` SET `position_z` = 305.831 WHERE `id` = 518880 AND `point` = 70;
+UPDATE `waypoint_data` SET `position_z` = 309.652 WHERE `id` = 518880 AND `point` = 71;
+UPDATE `waypoint_data` SET `position_z` = 312.085 WHERE `id` = 518880 AND `point` = 72;
+UPDATE `waypoint_data` SET `position_z` = 314.786 WHERE `id` = 518880 AND `point` = 73;
+UPDATE `waypoint_data` SET `position_z` = 315.778 WHERE `id` = 518880 AND `point` = 74;
+-- Bristleback Quilboar (guid 132355, entry 2952)
+UPDATE `waypoint_data` SET `position_z` = 83.889 WHERE `id` = 1323550 AND `point` = 6;
+UPDATE `waypoint_data` SET `position_z` = 82.456 WHERE `id` = 1323550 AND `point` = 7;
+UPDATE `waypoint_data` SET `position_z` = 80.856 WHERE `id` = 1323550 AND `point` = 8;
+UPDATE `waypoint_data` SET `position_z` = 79.379 WHERE `id` = 1323550 AND `point` = 9;
+UPDATE `waypoint_data` SET `position_z` = 79.379 WHERE `id` = 1323550 AND `point` = 33;
+UPDATE `waypoint_data` SET `position_z` = 80.856 WHERE `id` = 1323550 AND `point` = 34;
+UPDATE `waypoint_data` SET `position_z` = 82.456 WHERE `id` = 1323550 AND `point` = 35;
+UPDATE `waypoint_data` SET `position_z` = 83.889 WHERE `id` = 1323550 AND `point` = 36;
+-- Bristleback Quilboar (guid 132356, entry 2952)
+UPDATE `waypoint_data` SET `position_z` = 60.534 WHERE `id` = 1323560 AND `point` = 18;
+UPDATE `waypoint_data` SET `position_z` = 60.534 WHERE `id` = 1323560 AND `point` = 58;
