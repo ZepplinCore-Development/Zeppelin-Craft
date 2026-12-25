@@ -1,0 +1,94 @@
+From b5d93b91d379ca25cf0b8e777ea2738c2f95c368 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Fri, 25 Dec 2026 16:05:49 +0800
+Subject: [PATCH] WIP: ACI-532 - .reload waypoint_data no longer doubles every
+ path
+
+WaypointMgr::Load() appended to the store, so each reload added every path's points again.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
+---
+ .../WaypointMovementGenerator.cpp                 |  9 ++++++++-
+ .../game/Movement/Waypoints/WaypointMgr.cpp       | 15 ++++++++++++---
+ src/server/scripts/Commands/cs_reload.cpp         |  1 +
+ 3 files changed, 21 insertions(+), 4 deletions(-)
+
+diff --git a/src/server/game/Movement/MovementGenerators/WaypointMovementGenerator.cpp b/src/server/game/Movement/MovementGenerators/WaypointMovementGenerator.cpp
+index 056283e79..5da821246 100644
+--- a/src/server/game/Movement/MovementGenerators/WaypointMovementGenerator.cpp
++++ b/src/server/game/Movement/MovementGenerators/WaypointMovementGenerator.cpp
+@@ -365,6 +365,10 @@ bool WaypointMovementGenerator<Creature>::DoUpdate(Creature* creature, uint32 di
+     if (_done || !i_path || i_path->Nodes.empty())
+         return true;
+ 
++    // Zeppelin (ACI-532): `.reload waypoint_data` can shorten a path that is being walked
++    if (i_currentNode >= i_path->Nodes.size())
++        i_currentNode = 0;
++
+     // Stop movement if paused, rooted, or casting
+     if (!IsAllowedToMove(creature) && !creature->movespline->Finalized())
+     {
+@@ -516,7 +520,10 @@ bool WaypointMovementGenerator<Creature>::GetResetPosition(float& x, float& y, f
+     if (_done)
+         return false;
+ 
+-    ASSERT(i_currentNode < i_path->Nodes.size(), "WaypointMovementGenerator::GetResetPos: tried to reference a node id ({}) which is not included in path ({})", i_currentNode, i_path->Id);
++    // Zeppelin (ACI-532): the path was shortened by a reload since the last update
++    if (i_currentNode >= i_path->Nodes.size())
++        return false;
++
+     WaypointNode const& waypoint = i_path->Nodes.at(i_currentNode);
+ 
+     x = waypoint.X;
+diff --git a/src/server/game/Movement/Waypoints/WaypointMgr.cpp b/src/server/game/Movement/Waypoints/WaypointMgr.cpp
+index 0d0334d73..cafd00454 100644
+--- a/src/server/game/Movement/Waypoints/WaypointMgr.cpp
++++ b/src/server/game/Movement/Waypoints/WaypointMgr.cpp
+@@ -43,6 +43,7 @@ void WaypointMgr::Load()
+     }
+ 
+     uint32 count = 0;
++    std::unordered_map<uint32, std::vector<WaypointNode>> loadedPaths;
+ 
+     do
+     {
+@@ -81,12 +82,20 @@ void WaypointMgr::Load()
+         waypoint.EventId = fields[10].Get<uint32>();
+         waypoint.EventChance = fields[11].Get<int16>();
+ 
+-        WaypointPath& path = _waypointStore[pathId];
+-        path.Id = pathId;
+-        path.Nodes.push_back(std::move(waypoint));
++        loadedPaths[pathId].push_back(std::move(waypoint));
+         ++count;
+     } while (result->NextRow());
+ 
++    // Zeppelin (ACI-532): this also runs on `.reload waypoint_data`. Replace the nodes of each path;
++    // appending to the store made every path run twice after a reload. Paths are updated in place and
++    // never erased, because active movement generators keep a pointer to them.
++    for (auto const& [pathId, nodes] : loadedPaths)
++    {
++        WaypointPath& path = _waypointStore[pathId];
++        path.Id = pathId;
++        path.Nodes.assign(nodes.begin(), nodes.end());
++    }
++
+     LOG_INFO("server.loading", ">> Loaded {} waypoints in {} ms", count, GetMSTimeDiffToNow(oldMSTime));
+     LOG_INFO("server.loading", " ");
+ }
+diff --git a/src/server/scripts/Commands/cs_reload.cpp b/src/server/scripts/Commands/cs_reload.cpp
+index ba7d9c44d..ef8651366 100644
+--- a/src/server/scripts/Commands/cs_reload.cpp
++++ b/src/server/scripts/Commands/cs_reload.cpp
+@@ -1042,6 +1042,7 @@ public:
+     {
+         LOG_INFO("server.loading", "Reloading Waypoints data from 'waypoints_data'");
+         sWaypointMgr->Load();
++        sWaypointMgr->LoadWaypointAddons(); // Load() replaces the nodes, spline points included (ACI-532)
+         handler->SendGlobalGMSysMessage("DB Table 'waypoint_data' reloaded.");
+ 
+         return true;
+-- 
+2.34.1
+
