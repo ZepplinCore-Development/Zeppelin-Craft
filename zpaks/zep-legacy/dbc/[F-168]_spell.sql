@@ -60,5 +60,13 @@ WHERE `id` = 48720;
 UPDATE `spell` SET `spell_desc_enus` = 'Restores $64355o1 health and ${$64356m1/5*30} mana over $64356d.  Must remain seated while eating.'
 WHERE `id` = 64354;
 
+-- ---------------------------------------------------
+-- 4e: Drink cast by a food starts no drink cooldown (I-633)
+-- ---------------------------------------------------
+-- Clamlette Magnifique (food 64056) casts drink 72623 as a triggered spell, without an item. The client then
+-- takes the cooldown from the DBC (category 59, 60 sec) instead of the item's 1 sec, and every drink in
+-- the bags is locked for a minute. The server sets no cooldown for this cast.
+UPDATE `spell` SET `category_recovery_time` = 0 WHERE `id` = 72623;
+
 -- [F-190] retire food/drink desc-var 186 (descs reverted to stock; addon owns the layer)
 DELETE FROM `spelldescriptionvariables` WHERE `id` = 186;
