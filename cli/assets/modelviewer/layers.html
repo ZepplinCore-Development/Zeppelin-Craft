@@ -2437,8 +2437,12 @@ async function openTexture(t) {
   $('mode').title = can3d ? 'Texture options flat (2D) or on the model (3D)' : 'No model pane shows this texture yet (2D only)';
   $('mode').disabled = !can3d;
   $('mode').textContent = texMode === '3d' ? '2D view' : '3D view';
+  // Only options that fit the picked mesh(es), plus the current and the picked one. A zone-art card shows every
+  // option: the choice is our own art against a pack's, whichever of them fits (viewer_v2 keeps both, ACI-395).
+  const zoneArt = (d.flags || []).some(f => f.startsWith('zone art:'));
   const fits = d.options.filter(o => o.compatible);
-  const shownOpts = fits.length ? fits : d.options;     // only legitimate options for the picked mesh(es)
+  const shownOpts = zoneArt || !fits.length ? d.options
+    : d.options.filter(o => o.compatible || o.key === d.current || (c && c.option === o.key));
   $('panes').innerHTML = shownOpts.map((o) => { const k = d.options.indexOf(o);
     const chosen = c ? c.option === o.key : o.key === d.current;
     const body = texMode === '3d' && can3d
