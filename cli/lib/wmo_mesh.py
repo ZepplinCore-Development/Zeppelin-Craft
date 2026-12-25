@@ -15,6 +15,12 @@ Queries (all world yards):
   floor(x, y, z, up=1.5)     highest drawn surface facing up under z + up (None = no floor)
   ceiling(x, y, z)           distance from z up to the first drawn triangle (None = open)
   walls(x, y, z, n=16, r=6)  horizontal distance to the first steep drawn triangle per bearing
+  hits(x, y, z, n, r)        the same with the rock flag of what is hit
+  clutter(x, y, z, r, h)     distance to the nearest drawn triangle that is NOT rock (rails, planks, posts)
+
+Rock: a WMO group triangle whose texture is one of `rock` (file stems, e.g. WALL CEILING FLOOR). Timber
+and planks are group triangles too, so "from the WMO, not a doodad" does not mean cave (ACI-557).
+`materials` = {texture stem: group triangle count}, to choose them from.
 """
 import math
 import struct
@@ -77,25 +83,32 @@ def placements(files, map_dirs, fallback, m, x, y):
 class WmoMesh:
     """Drawn triangles of the WMOs round a point, bucketed on a BIN yd xy grid."""
 
-    def __init__(self, det, map_dirs, fallback, m, x, y, only=None):
-        """det: lib.node_overlap.Detector (files + M2 cache). only: WMO name substrings to keep."""
-        tris, self.names = [], []
+    def __init__(self, det, map_dirs, fallback, m, x, y, only=None, rock=()):
+        """det: lib.node_overlap.Detector (files + M2 cache). only: WMO name substrings to keep.
+        rock: texture file stems that are cave rock."""
+        tris, rocks, self.names, self.materials = [], [], [], {}
+        rock = {r.upper() for r in rock}
         for name, uid, pos, rot, dset in placements(det.f, map_dirs, fallback, m, x, y):
             if only and not any(o.upper() in name for o in only):
                 continue
-            t = self._wmo(det, name, dset)
+            t, tex = self._wmo(det, name, dset)
             if t is None or not len(t):
                 continue
+            for k, c in zip(*np.unique(tex[tex != ''], return_counts=True)):
+                self.materials[str(k)] = self.materials.get(str(k), 0) + int(c)
+            rocks.append(np.isin(tex, list(rock)) if rock else np.zeros(len(t), bool))
             R = FLIP @ _rot(*rot)
             tris.append(t @ R.T + np.array(pos))
             self.names.append((name, uid, len(t)))
         self.t = np.concatenate(tris) if tris else np.zeros((0, 3, 3))
+        self.rock = np.concatenate(rocks) if rocks else np.zeros(0, bool)
         e1, e2 = self.t[:, 1] - self.t[:, 0], self.t[:, 2] - self.t[:, 0]
         n = np.cross(e1, e2)
         ln = np.linalg.norm(n, axis=1)
         self.nz = np.where(ln > 1e-12, n[:, 2] / np.where(ln > 1e-12, ln, 1), 0)
         self.bins = {}
-        lo, hi = self.t[:, :, :2].min(1), self.t[:, :, :2].max(1)
+        self.lo, self.hi = self.t.min(1), self.t.max(1)
+        lo, hi = self.lo[:, :2], self.hi[:, :2]
         for i, (a, b) in enumerate(zip(np.floor(lo / BIN).astype(int), np.floor(hi / BIN).astype(int))):
             for bx in range(a[0], b[0] + 1):
                 for by in range(a[1], b[1] + 1):
@@ -103,13 +116,20 @@ class WmoMesh:
 
     @staticmethod
     def _wmo(det, name, dset):
+        """(triangles in WMO space, texture stem per triangle; '' = doodad)."""
         root_p = det.f.find(name)
         if not root_p:
-            return None
+            return None, None
         root = root_p.read_bytes()
         c = _chunks(root)
         ngroups = struct.unpack_from('<I', root, c['MOHD'][0] + 4)[0]
-        out = []
+        stems = np.full(256, '?', dtype='U64')
+        if 'MOMT' in c and 'MOTX' in c:
+            for k in range(min(c['MOMT'][1] // 64, 255)):
+                s = c['MOTX'][0] + struct.unpack_from('<I', root, c['MOMT'][0] + k * 64 + 12)[0]
+                tn = root[s:root.index(b'\0', s)].decode('latin1').upper().replace('\\', '/')
+                stems[k] = tn.rsplit('/', 1)[-1].rsplit('.', 1)[0]
+        out, tex = [], []
         for g in range(ngroups):
             gp = det.f.find(f'{name[:-4]}_{g:03d}.WMO')
             if not gp:
@@ -121,8 +141,10 @@ class WmoMesh:
             mat = np.frombuffer(b, np.uint8, gc['MOPY'][1], gc['MOPY'][0]).reshape(-1, 2)[:, 1]
             v = np.frombuffer(b, '<f4', gc['MOVT'][1] // 4, gc['MOVT'][0]).reshape(-1, 3)
             idx = np.frombuffer(b, '<u2', gc['MOVI'][1] // 2, gc['MOVI'][0]).reshape(-1, 3)
-            idx = idx[:len(mat)][mat[:len(idx)] != 0xFF]
+            mat = mat[:len(idx)]
+            idx = idx[:len(mat)][mat != 0xFF]
             out.append(v[idx].astype(np.float64))
+            tex.append(stems[mat[mat != 0xFF]])
         # doodads of set 0 + the placement's set
         if 'MODS' in c and 'MODD' in c and 'MODN' in c:
             so, ss = c['MODS']
@@ -144,7 +166,8 @@ class WmoMesh:
                 if geo is None or geo.render is None or not len(geo.render):
                     continue
                 out.append(geo.render * sc @ _quat(qx, qy, qz, qw).T + np.array([px, py, pz]))
-        return np.concatenate(out) if out else None
+                tex.append(np.full(len(geo.render), '', dtype='U64'))
+        return (np.concatenate(out), np.concatenate(tex)) if out else (None, None)
 
     def _near(self, x, y, r=0.0):
         ids = set()
@@ -171,15 +194,20 @@ class WmoMesh:
 
     def floor(self, x, y, z, up=1.5):
         """Highest up-facing (nz >= 0.5) drawn surface under z + up, or None."""
+        return self.floor_rock(x, y, z, up)[0]
+
+    def floor_rock(self, x, y, z, up=1.5):
+        """(floor z or None, is it rock)."""
         ids = self._near(x, y)
         if not len(ids):
-            return None
+            return None, False
         ids = ids[self.nz[ids] >= 0.5]
         if not len(ids):
-            return None
+            return None, False
         d = self._ray(self.t[ids], np.array([x, y, z + up]), np.array([0.0, 0.0, -1.0]))
-        k = float(d.min())
-        return None if not math.isfinite(k) else z + up - k
+        j = int(d.argmin())
+        k = float(d[j])
+        return (z + up - k, bool(self.rock[ids[j]])) if math.isfinite(k) else (None, False)
 
     def ceiling(self, x, y, z):
         """Distance from z up to the first drawn triangle, or None (open sky)."""
@@ -191,15 +219,34 @@ class WmoMesh:
 
     def walls(self, x, y, z, n=16, r=6.0):
         """[(bearing rad, distance)] to the first steep (|nz| < 0.7) drawn triangle per bearing within r."""
+        return [(a, k) for a, k, _rock in self.hits(x, y, z, n, r)]
+
+    def hits(self, x, y, z, n=16, r=6.0):
+        """[(bearing rad, distance, is rock)] of the first steep drawn triangle per bearing within r."""
         ids = self._near(x, y, r)
-        if not len(ids):
-            return [(2 * math.pi * i / n, math.inf) for i in range(n)]
-        ids = ids[np.abs(self.nz[ids]) < 0.7]
-        t = self.t[ids]
+        ids = ids[np.abs(self.nz[ids]) < 0.7] if len(ids) else ids
         o = np.array([x, y, z])
         out = []
         for i in range(n):
             a = 2 * math.pi * i / n
-            k = float(self._ray(t, o, np.array([math.cos(a), math.sin(a), 0.0])).min()) if len(t) else math.inf
-            out.append((a, k if k <= r else math.inf))
+            k, rock = math.inf, False
+            if len(ids):
+                d = self._ray(self.t[ids], o, np.array([math.cos(a), math.sin(a), 0.0]))
+                j = int(d.argmin())
+                if d[j] <= r:
+                    k, rock = float(d[j]), bool(self.rock[ids[j]])
+            out.append((a, k, rock))
         return out
+
+    def clutter(self, x, y, z, r=2.5, h=4.0):
+        """Distance (triangle bounding box, xy) to the nearest drawn NON-rock triangle between z - 1 and
+        z + h, inf beyond r. Flat ones count: rails, planks, coal."""
+        ids = self._near(x, y, r)
+        if len(ids):
+            ids = ids[~self.rock[ids] & (self.lo[ids, 2] < z + h) & (self.hi[ids, 2] > z - 1.0)]
+        if not len(ids):
+            return math.inf
+        p = np.array([x, y])
+        g = np.maximum(np.maximum(self.lo[ids, :2] - p, p - self.hi[ids, :2]), 0)
+        k = float(np.hypot(g[:, 0], g[:, 1]).min())
+        return k if k <= r else math.inf
