@@ -8,7 +8,10 @@
 
 SET @QUESTID        := 91182;
 SET @BROLL          := 32376;   -- Broll Bearmantle (quest giver + ender)
-SET @LICHKING       := 36597;   -- The Lich King (ICC encounter, boss_the_lich_king)
+SET @LICHKING       := 36597;   -- The Lich King, 10 Normal (ICC encounter, boss_the_lich_king)
+SET @LICHKING_25N   := 39166;   -- difficulty_entry_1
+SET @LICHKING_10H   := 39167;   -- difficulty_entry_2
+SET @LICHKING_25H   := 39168;   -- difficulty_entry_3
 SET @CURSED_BLADE   := 58340;   -- Cursed Runeblade (new quest item, Misc reservation block)
 SET @FROSTMOURNE    := 33475;   -- Frostmourne (Legendary reward, itemized in zep-items F-182)
 
@@ -17,6 +20,8 @@ SET @FROSTMOURNE    := 33475;   -- Frostmourne (Legendary reward, itemized in ze
 -- Quest item: Cursed Runeblade (58340)
 -- Quest-class item (class 12) so AC treats it as a quest deliverable;
 -- bonding 4 (BIND_QUEST_ITEM) auto-cleans up on turn-in/abandon.
+-- Flags 2048 (ITEM_FLAG_MULTI_DROP): every raider on the quest loots their
+-- own blade; without it the first looter takes the only one (I-632).
 -- ---------------------------------------------------------------------
 DELETE FROM `item_template` WHERE `entry` = @CURSED_BLADE;
 INSERT INTO `item_template` SET
@@ -28,7 +33,7 @@ INSERT INTO `item_template` SET
     `description`         = 'The runeblade thrums with the trapped souls of the Scourge. Only a druid of Broll Bearmantle''s will could hope to cleanse it.',
     `displayid`           = 46609,
     `Quality`             = 4,
-    `Flags`               = 0,
+    `Flags`               = 2048,
     `FlagsExtra`          = 0,
     `BuyCount`            = 1,
     `BuyPrice`            = 0,
@@ -47,11 +52,11 @@ INSERT INTO `item_template` SET
 
 
 -- ---------------------------------------------------------------------
--- Loot: The Lich King (36597) drops the Cursed Runeblade.
--- QuestRequired = 1 -> AC only drops it to players on this quest and
--- builds a per-player copy for every eligible raider (stock loot intact).
+-- Loot: The Lich King drops the Cursed Runeblade in all four modes
+-- (each difficulty entry has its own loot table).
+-- QuestRequired = 1 -> AC only drops it to players on this quest.
 -- ---------------------------------------------------------------------
-DELETE FROM `creature_loot_template` WHERE `Entry` = @LICHKING AND `Item` = @CURSED_BLADE;
+DELETE FROM `creature_loot_template` WHERE `Entry` IN (@LICHKING, @LICHKING_25N, @LICHKING_10H, @LICHKING_25H) AND `Item` = @CURSED_BLADE;
 INSERT INTO `creature_loot_template` SET
     `Entry`         = @LICHKING,
     `Item`          = @CURSED_BLADE,
@@ -63,6 +68,47 @@ INSERT INTO `creature_loot_template` SET
     `MinCount`      = 1,
     `MaxCount`      = 1,
     `Comment`       = 'F-182 Cursed Runeblade (quest item)';
+INSERT INTO `creature_loot_template` SET
+    `Entry`         = @LICHKING_25N,
+    `Item`          = @CURSED_BLADE,
+    `Reference`     = 0,
+    `Chance`        = 100,
+    `QuestRequired` = 1,
+    `LootMode`      = 1,
+    `GroupId`       = 0,
+    `MinCount`      = 1,
+    `MaxCount`      = 1,
+    `Comment`       = 'F-182 Cursed Runeblade (quest item)';
+INSERT INTO `creature_loot_template` SET
+    `Entry`         = @LICHKING_10H,
+    `Item`          = @CURSED_BLADE,
+    `Reference`     = 0,
+    `Chance`        = 100,
+    `QuestRequired` = 1,
+    `LootMode`      = 1,
+    `GroupId`       = 0,
+    `MinCount`      = 1,
+    `MaxCount`      = 1,
+    `Comment`       = 'F-182 Cursed Runeblade (quest item)';
+INSERT INTO `creature_loot_template` SET
+    `Entry`         = @LICHKING_25H,
+    `Item`          = @CURSED_BLADE,
+    `Reference`     = 0,
+    `Chance`        = 100,
+    `QuestRequired` = 1,
+    `LootMode`      = 1,
+    `GroupId`       = 0,
+    `MinCount`      = 1,
+    `MaxCount`      = 1,
+    `Comment`       = 'F-182 Cursed Runeblade (quest item)';
+
+-- "Quest item" line on the Lich King's tooltip
+DELETE FROM `creature_questitem` WHERE `CreatureEntry` IN (@LICHKING, @LICHKING_25N, @LICHKING_10H, @LICHKING_25H) AND `ItemId` = @CURSED_BLADE;
+INSERT INTO `creature_questitem` (`CreatureEntry`, `Idx`, `ItemId`, `VerifiedBuild`) VALUES
+    (@LICHKING, 0, @CURSED_BLADE, 0),
+    (@LICHKING_25N, 0, @CURSED_BLADE, 0),
+    (@LICHKING_10H, 0, @CURSED_BLADE, 0),
+    (@LICHKING_25H, 0, @CURSED_BLADE, 0);
 
 
 -- ---------------------------------------------------------------------
@@ -75,7 +121,7 @@ INSERT INTO `quest_template` SET
     `QuestLevel`         = 80,
     `MinLevel`           = 80,
     `QuestSortID`        = 210,   -- Icecrown
-    `QuestInfoID`        = 0,
+    `QuestInfoID`        = 62,    -- Raid: without it the core ignores the quest in a raid group (I-632)
     `RewardXPDifficulty` = 0,
     `RewardMoney`        = 200000,
     `RewardItem1`        = @FROSTMOURNE,
