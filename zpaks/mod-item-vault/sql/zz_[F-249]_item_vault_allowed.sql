@@ -245,6 +245,7 @@ INSERT INTO `zep_item_vault_allowed` (`item_id`, `name`, `section`, `sort_order`
 (20500, 'Light Silithid Carapace', 'carapace', 228),
 (20501, 'Heavy Silithid Carapace', 'carapace', 229),
 (38558, 'Nerubian Chitin', 'carapace', 230),
+(17194, 'Holiday Spices', 'cooking', 231),
 (43007, 'Northern Spices', 'cooking', 231),
 (4399, 'Wooden Stock', 'cooking', 232),
 (4400, 'Heavy Stock', 'cooking', 232),
