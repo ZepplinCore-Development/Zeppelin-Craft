@@ -118,9 +118,9 @@ UPDATE `creature` SET `position_z` = 92.7571 WHERE `guid` = 86300;
 UPDATE `creature` SET `position_z` = 92.6914 WHERE `guid` = 86301;
 -- Sewer Beast (creature 300492) 85.894 -> 92.527: OA canal bed 92.477
 UPDATE `creature` SET `position_z` = 92.5265 WHERE `guid` = 300492;
--- Sewer Beast (creature 300494) -8860.17 965.54 85.893 -> -8853 954 93.051: its stock x/y is under a dock and a rowboat,
--- so it moves 13.6 yd out into the open canal; OA canal bed 93.001
-UPDATE `creature` SET `position_x` = -8853, `position_y` = 954, `position_z` = 93.0506 WHERE `guid` = 300494;
+-- Sewer Beast (creature 300494) -8860.17 965.54 85.893 -> -8855.09 956.15 93.051: its stock x/y is under a dock and a rowboat,
+-- so it moves 10.7 yd out into the open canal, short of the boulder at -8853 954; OA canal bed 93.001
+UPDATE `creature` SET `position_x` = -8855.09, `position_y` = 956.15, `position_z` = 93.0506 WHERE `guid` = 300494;
 -- Sewer Beast (creature 300495) 85.892 -> 92.733: OA canal bed 92.683
 UPDATE `creature` SET `position_z` = 92.7331 WHERE `guid` = 300495;
 -- Christmas Tree (Medium) (gameobject 298, entry 178667) 117.238 -> 117.599: WMO floor 117.238 -> OA ground 117.599
