@@ -1083,10 +1083,13 @@ def keep_hue(layer, target=None, min_value=0.0, reach=35, min_sat=0.22):
 # (value >= 0.37). (race, sex, n) -> hue centre, hue reach (degrees), saturation ramp (none, full), value ramp (none,
 # full: brighter than the first is skin; the bright strokes reach 0.62). Body part only: the head box
 # keeps the shipped cut (its face marking value does not change).
-HUE_PAINT = {(8, 0, 112): (0, 20, (0.5, 0.7), (0.8, 0.65))}
+# A fifth value (mist: saturation of bare skin, of full paint) also keeps the fine spray and the smeared edge, as
+# half-transparent paint: the female's cut (2026-12-26). The male ships without it.
+HUE_PAINT = {(8, 0, 112): (0, 20, (0.5, 0.7), (0.8, 0.65)),
+             (8, 1, 112): (0, 20, (0.5, 0.7), (0.8, 0.65), (0.27, 0.65))}
 
 
-def hue_paint(donor, old, body, eye, centre, reach, sat_ramp, val_ramp, min_island=4, max_hole=30, near_px=24):
+def hue_paint(donor, old, body, eye, centre, reach, sat_ramp, val_ramp, mist=None, min_island=4, max_hole=30, near_px=24):
     """512 RGBA layer: donor pixels that are the paint's colour (see HUE_PAINT), soft-edged; old layer in the head."""
     d = np.asarray(donor, np.float32) / 255
     mx, mn = d.max(axis=2), d.min(axis=2)
@@ -1122,6 +1125,11 @@ def hue_paint(donor, old, body, eye, centre, reach, sat_ramp, val_ramp, min_isla
         src = rgb[iy, ix]
         scaled = src * np.clip(lum / np.maximum(src.max(axis=2), 1.0), 0.3, 1.5)[..., None]
         rgb = np.where(solid[..., None], rgb, scaled)
+        if mist:
+            # paint thinned over the skin: its share of the pixel is how far the saturation is from bare skin to paint
+            thin = ramp(sat, *mist) * ramp(dist, reach + 15, reach + 5) * near * ~core
+            rgb = np.where((thin > a)[..., None], src, rgb)
+            a = np.maximum(a, thin)
     out = np.dstack([np.clip(rgb, 0, 255), np.clip(a * 255, 0, 255)]).astype(np.uint8)
     out[..., 3][~body | eye] = 0
     keep = ~body
