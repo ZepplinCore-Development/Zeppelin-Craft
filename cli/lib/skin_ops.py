@@ -1349,7 +1349,11 @@ def _graft_plan(model: bytes, cfg: Dict[str, Any]):
 
     sc = float(cfg.get('scale', 1.0))   # the donor is our rig scaled (retail tauren 27/20, gnome 23/20 of ours)
 
+    fixed = {int(k): int(v) for k, v in (cfg.get('bone_map') or {}).items()}
+
     def twin(b):
+        if b in fixed:
+            return fixed[b]
         p = tuple(x * sc for x in dbones[b][2])
         c = [j for j, mb in enumerate(mbones) if sum((p[i] - mb[2][i]) ** 2 for i in range(3)) < tol * tol]
         if not c and cfg.get('bone_fallback') and dbones[b][1] >= 0:
@@ -1434,6 +1438,8 @@ def _op_graft(sk: _Skin, model: bytes, cfg: Dict[str, Any]) -> str:
     """skin.graft {"donor_fdid", "donor_sha256", "donor_skin_fdid", "donor_skin_sha256", "skel_fdid", "skel_sha256",
     "geosets": [[donor_id, our_id], ...], "template": 102 | {"<our_id or group>": geoset, "default": geoset},
     "uv": {"u_from", "u_scale", "u_offset"}, "scale": s (donor = our rig scaled by 1/s), "bone_fallback": true (a donor-only bone rides its parent's twin),
+    "bone_map": {"<donor bone>": our bone} (a model with the same rest pose but its own bones: pairs read off vertices
+    both rigs share; wins over the pivot twin),
     "batch": {"<our_id or group>": {"texcombo": n, "material": n}} (the cloned batches draw another texture),
     "expect_vertices": n, "expect_bone_lookup": n}
     Retail pieces (F-230 facial hair) on a model of the SAME rig: the model op m2.graft appends the donor geosets'

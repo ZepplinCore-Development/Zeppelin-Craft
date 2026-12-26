@@ -9075,9 +9075,8 @@
   },
   {
    "source": "projectreforged-wotlk-1.5.5",
-   "note": "I-470: the pack labels a mirrored bone pair left-for-right (keyBoneId + boneNameCRC on the wrong side vs stock and retail). The model itself skins by index and looks fine; ZepEquipModels matches collection bones by label, so retail boot/collection pieces followed the opposite ankle (boots slipped off the feet). Swap the labels back; geometry untouched.",
+   "note": "I-470: the pack labels a mirrored bone pair left-for-right (keyBoneId + boneNameCRC on the wrong side vs stock and retail). The model itself skins by index and looks fine; ZepEquipModels matches collection bones by label, so retail boot/collection pieces followed the opposite ankle (boots slipped off the feet). Swap the labels back; geometry untouched. F-230: retail orcmale_hd facial hair grafted (same rig, same hair atlas): beards 111-115 (retail 102/103/104/112/117), sideburns 202-207 / 209-212 (retail 201-206 / 208-211), nose rings 1602-1604; rings on them draw Creature\\Maghar_Male\\orcmale_hd_3623305.blp (ACI-458). Skin-textured retail parts left out. NPC rows name none of them.",
    "base_sha256": "281f7c81f432f4917bff16f6107773c50ae14770727c9d604a70d7b5fe364a88",
-   "result_sha256": "6070dba5f26a908348c7a6e9b8b5ca2e4be1e9b331f20753d4bc6717ee6b76d4",
    "ops": [
     {
      "op": "m2.bone.swap_labels",
@@ -9108,118 +9107,445 @@
       0.3358,
       0.2188
      ]
+    },
+    {
+     "op": "m2.texture.add",
+     "type": 0,
+     "name": "Creature\\Maghar_Male\\orcmale_hd_3623305.blp",
+     "expect_count": 5
+    },
+    {
+     "op": "m2.texlookup.set",
+     "expect": [
+      0,
+      0,
+      1,
+      1,
+      2,
+      2,
+      3,
+      3,
+      4,
+      4
+     ],
+     "values": [
+      0,
+      0,
+      1,
+      1,
+      2,
+      2,
+      3,
+      3,
+      4,
+      4,
+      5
+     ]
+    },
+    {
+     "op": "m2.graft",
+     "donor_fdid": 917116,
+     "donor_sha256": "6deabe5e3d5999f83f0bea4bd48d81abfbeb24128edd2058592524e68546c3e8",
+     "donor_skin_fdid": 917168,
+     "donor_skin_sha256": "fbad633d47cfb311e1245868e9a5f1d81928cc32967cc66bf64b740ffddc4d78",
+     "geosets": [
+      [
+       102,
+       111
+      ],
+      [
+       103,
+       112
+      ],
+      [
+       104,
+       113
+      ],
+      [
+       112,
+       114
+      ],
+      [
+       117,
+       115
+      ],
+      [
+       201,
+       202
+      ],
+      [
+       202,
+       203
+      ],
+      [
+       203,
+       204
+      ],
+      [
+       204,
+       205
+      ],
+      [
+       205,
+       206
+      ],
+      [
+       206,
+       207
+      ],
+      [
+       208,
+       209
+      ],
+      [
+       209,
+       210
+      ],
+      [
+       210,
+       211
+      ],
+      [
+       211,
+       212
+      ],
+      [
+       1601,
+       1602
+      ],
+      [
+       1602,
+       1603
+      ],
+      [
+       1603,
+       1604
+      ]
+     ],
+     "template": {
+      "tex0": 102,
+      "default": 102
+     },
+     "uv": {},
+     "tex_types": [
+      6,
+      0
+     ],
+     "bone_map": {
+      "14": 15,
+      "24": 24,
+      "30": 32,
+      "40": 51,
+      "51": 95,
+      "53": 114,
+      "54": 62,
+      "56": 64,
+      "59": 113,
+      "61": 68,
+      "64": 72,
+      "66": 73,
+      "69": 77,
+      "71": 96,
+      "72": 76,
+      "78": 84,
+      "81": 87,
+      "82": 89,
+      "83": 83,
+      "86": 91,
+      "89": 94,
+      "93": 63,
+      "109": 114,
+      "110": 114,
+      "112": 115,
+      "113": 116,
+      "114": 118,
+      "115": 119,
+      "116": 120,
+      "117": 121,
+      "118": 122,
+      "119": 123,
+      "121": 137,
+      "136": 114,
+      "137": 114,
+      "138": 137,
+      "143": 137,
+      "144": 137,
+      "145": 137
+     },
+     "batch": {
+      "tex0": {
+       "texcombo": 10,
+       "material": 0
+      }
+     },
+     "expect_vertices": 15311,
+     "expect_bone_lookup": 578,
+     "skel_fdid": 1964411,
+     "skel_sha256": "a45034f88e915674ffed3ea55c4bbaaa5ac49d8d555f739bd20f21965e23d90a"
     }
-   ]
+   ],
+   "result_sha256": "a4b964881f9efd740cf3bc1995482954b6e42d09f5439921c1a64d2a3fca709c"
   }
  ],
- "character/orc/male/orcmale00.skin": {
-  "source": "patch-hd-creatures-mounts",
-  "note": "F-230: retail orcmale_hd facial hair grafted (same rig, same hair atlas): beards 111-115 (retail 102/103/104/112/117), sideburns 202-207 / 209-212 (retail 201-206 / 208-211), nose rings 1602-1604; rings on them draw OrcMale_Rings.blp. Skin-textured retail parts left out. NPC rows name none of them.",
-  "base_sha256": "c55c0d88f6956865409b7bd4230115088507e55d35d30d3a5ddb05d9361ebc94",
-  "ops": [
-   {
-    "op": "skin.graft",
-    "donor_fdid": 917116,
-    "donor_sha256": "6deabe5e3d5999f83f0bea4bd48d81abfbeb24128edd2058592524e68546c3e8",
-    "donor_skin_fdid": 917168,
-    "donor_skin_sha256": "fbad633d47cfb311e1245868e9a5f1d81928cc32967cc66bf64b740ffddc4d78",
-    "geosets": [
-     [
-      102,
-      111
+ "character/orc/male/orcmale00.skin": [
+  {
+   "source": "patch-hd-creatures-mounts",
+   "note": "F-230: retail orcmale_hd facial hair grafted (same rig, same hair atlas): beards 111-115 (retail 102/103/104/112/117), sideburns 202-207 / 209-212 (retail 201-206 / 208-211), nose rings 1602-1604; rings on them draw OrcMale_Rings.blp. Skin-textured retail parts left out. NPC rows name none of them.",
+   "base_sha256": "c55c0d88f6956865409b7bd4230115088507e55d35d30d3a5ddb05d9361ebc94",
+   "ops": [
+    {
+     "op": "skin.graft",
+     "donor_fdid": 917116,
+     "donor_sha256": "6deabe5e3d5999f83f0bea4bd48d81abfbeb24128edd2058592524e68546c3e8",
+     "donor_skin_fdid": 917168,
+     "donor_skin_sha256": "fbad633d47cfb311e1245868e9a5f1d81928cc32967cc66bf64b740ffddc4d78",
+     "geosets": [
+      [
+       102,
+       111
+      ],
+      [
+       103,
+       112
+      ],
+      [
+       104,
+       113
+      ],
+      [
+       112,
+       114
+      ],
+      [
+       117,
+       115
+      ],
+      [
+       201,
+       202
+      ],
+      [
+       202,
+       203
+      ],
+      [
+       203,
+       204
+      ],
+      [
+       204,
+       205
+      ],
+      [
+       205,
+       206
+      ],
+      [
+       206,
+       207
+      ],
+      [
+       208,
+       209
+      ],
+      [
+       209,
+       210
+      ],
+      [
+       210,
+       211
+      ],
+      [
+       211,
+       212
+      ],
+      [
+       1601,
+       1602
+      ],
+      [
+       1602,
+       1603
+      ],
+      [
+       1603,
+       1604
+      ]
      ],
-     [
-      103,
-      112
+     "template": {
+      "tex0": 102,
+      "default": 102
+     },
+     "uv": {},
+     "tex_types": [
+      6,
+      0
      ],
-     [
-      104,
-      113
+     "batch": {
+      "tex0": {
+       "texcombo": 10,
+       "material": 0
+      }
+     },
+     "expect_vertices": 15720,
+     "expect_bone_lookup": 897,
+     "skel_fdid": 1964411,
+     "skel_sha256": "a45034f88e915674ffed3ea55c4bbaaa5ac49d8d555f739bd20f21965e23d90a"
+    }
+   ],
+   "result_sha256": "15553635296364b592267553ecac1ae5f8b75997b6410a73e50816cdb5599bda"
+  },
+  {
+   "source": "projectreforged-wotlk-1.5.5",
+   "note": "F-230: retail orcmale_hd facial hair grafted (same rig, same hair atlas): beards 111-115 (retail 102/103/104/112/117), sideburns 202-207 / 209-212 (retail 201-206 / 208-211), nose rings 1602-1604; rings on them draw Creature\\Maghar_Male\\orcmale_hd_3623305.blp (ACI-458). Skin-textured retail parts left out. NPC rows name none of them.",
+   "base_sha256": "6ab619be8e0a71881c860b553fee534e451b67900d8fa3cb4193fb3fdf34813e",
+   "ops": [
+    {
+     "op": "skin.graft",
+     "donor_fdid": 917116,
+     "donor_sha256": "6deabe5e3d5999f83f0bea4bd48d81abfbeb24128edd2058592524e68546c3e8",
+     "donor_skin_fdid": 917168,
+     "donor_skin_sha256": "fbad633d47cfb311e1245868e9a5f1d81928cc32967cc66bf64b740ffddc4d78",
+     "geosets": [
+      [
+       102,
+       111
+      ],
+      [
+       103,
+       112
+      ],
+      [
+       104,
+       113
+      ],
+      [
+       112,
+       114
+      ],
+      [
+       117,
+       115
+      ],
+      [
+       201,
+       202
+      ],
+      [
+       202,
+       203
+      ],
+      [
+       203,
+       204
+      ],
+      [
+       204,
+       205
+      ],
+      [
+       205,
+       206
+      ],
+      [
+       206,
+       207
+      ],
+      [
+       208,
+       209
+      ],
+      [
+       209,
+       210
+      ],
+      [
+       210,
+       211
+      ],
+      [
+       211,
+       212
+      ],
+      [
+       1601,
+       1602
+      ],
+      [
+       1602,
+       1603
+      ],
+      [
+       1603,
+       1604
+      ]
      ],
-     [
-      112,
-      114
+     "template": {
+      "tex0": 102,
+      "default": 102
+     },
+     "uv": {},
+     "tex_types": [
+      6,
+      0
      ],
-     [
-      117,
-      115
-     ],
-     [
-      201,
-      202
-     ],
-     [
-      202,
-      203
-     ],
-     [
-      203,
-      204
-     ],
-     [
-      204,
-      205
-     ],
-     [
-      205,
-      206
-     ],
-     [
-      206,
-      207
-     ],
-     [
-      208,
-      209
-     ],
-     [
-      209,
-      210
-     ],
-     [
-      210,
-      211
-     ],
-     [
-      211,
-      212
-     ],
-     [
-      1601,
-      1602
-     ],
-     [
-      1602,
-      1603
-     ],
-     [
-      1603,
-      1604
-     ]
-    ],
-    "template": {
-     "tex0": 102,
-     "default": 102
-    },
-    "uv": {},
-    "tex_types": [
-     6,
-     0
-    ],
-    "batch": {
-     "tex0": {
-      "texcombo": 10,
-      "material": 0
-     }
-    },
-    "expect_vertices": 15720,
-    "expect_bone_lookup": 897,
-    "skel_fdid": 1964411,
-    "skel_sha256": "a45034f88e915674ffed3ea55c4bbaaa5ac49d8d555f739bd20f21965e23d90a"
-   }
-  ],
-  "result_sha256": "15553635296364b592267553ecac1ae5f8b75997b6410a73e50816cdb5599bda"
- },
+     "bone_map": {
+      "14": 15,
+      "24": 24,
+      "30": 32,
+      "40": 51,
+      "51": 95,
+      "53": 114,
+      "54": 62,
+      "56": 64,
+      "59": 113,
+      "61": 68,
+      "64": 72,
+      "66": 73,
+      "69": 77,
+      "71": 96,
+      "72": 76,
+      "78": 84,
+      "81": 87,
+      "82": 89,
+      "83": 83,
+      "86": 91,
+      "89": 94,
+      "93": 63,
+      "109": 114,
+      "110": 114,
+      "112": 115,
+      "113": 116,
+      "114": 118,
+      "115": 119,
+      "116": 120,
+      "117": 121,
+      "118": 122,
+      "119": 123,
+      "121": 137,
+      "136": 114,
+      "137": 114,
+      "138": 137,
+      "143": 137,
+      "144": 137,
+      "145": 137
+     },
+     "batch": {
+      "tex0": {
+       "texcombo": 10,
+       "material": 0
+      }
+     },
+     "expect_vertices": 15311,
+     "expect_bone_lookup": 578,
+     "skel_fdid": 1964411,
+     "skel_sha256": "a45034f88e915674ffed3ea55c4bbaaa5ac49d8d555f739bd20f21965e23d90a"
+    }
+   ],
+   "result_sha256": "e4fd4bee2b634e48c29f069e325506bea84de3a77995f56ed16e9ff86cb676f6"
+  }
+ ],
  "character/orc/male/orcmale01.skin": {
   "source": "patch-hd-creatures-mounts",
   "note": "F-230: retail orcmale_hd facial hair grafted (same rig, same hair atlas): beards 111-115 (retail 102/103/104/112/117), sideburns 202-207 / 209-212 (retail 201-206 / 208-211), nose rings 1602-1604; rings on them draw OrcMale_Rings.blp. Skin-textured retail parts left out. NPC rows name none of them.",

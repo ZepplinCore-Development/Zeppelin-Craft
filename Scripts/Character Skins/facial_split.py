@@ -260,9 +260,6 @@ GRAFT = {
                         (2, 'MOUSTACHE', 3, 2, C(0, 304, 306, 308, 309, 313)),
                         (3, 'BEARD', 16, 2, C(0, 1605, 1606, 1610, 1612, 1613))]),
 }
-# landed grafts the shipped model has lost: male orc ships from projectreforged-wotlk-1.5.5 (ACI-470 recipe), not the
-# grafted patch-hd-creatures-mounts file, so these choices draw nothing (ACI-458). Reported, not fatal, until fixed.
-GRAFT_MISSING = {'2_0'}
 GRAFTED = {}
 MIG_FIX = {}        # race_sex -> legacy look -> slot group -> geoset (0 = none): facial_pieces.py's migration, by hand
 for _k in sorted(LANDED):
@@ -344,7 +341,11 @@ def model_files(race: int, sex: int):
     r, s = RACE[race], ['MALE', 'FEMALE'][sex]
     zp = 'mod-worgoblin' if race in (9, 12) else 'zep-hd-curated'
     base = ZPAKS / zp / 'mpq' / 'parsed-assets' / 'CHARACTER' / r / s / f'{r}{s}'
-    return [Path(f'{base}0{i}.SKIN') for i in range(4)]
+    # only the LOD skins the model declares (M2 header 0x44): the orc male (Project Reforged) has one, and the 01-03
+    # skins lying next to it belong to another model and never load (ACI-458)
+    m2 = Path(f'{base}.M2')
+    n = struct.unpack_from('<I', m2.read_bytes()[:0x48], 0x44)[0] if m2.exists() else 4
+    return [Path(f'{base}0{i}.SKIN') for i in range(n)]
 
 
 def skin_geosets(path: Path) -> set:
@@ -511,12 +512,6 @@ def main():
         for sl in SLOTS.get(k, {}).get('slots', []):
             if sl[0] in gone:
                 problems.append(f'{k} slot {sl[0]} is retired: give the new slot another number')
-    for k in GRAFT_MISSING:
-        lost = [p for p in problems if p.startswith(f'{k} slot ') and p.endswith('not in every LOD skin')
-                and int(p.split('geoset ')[1].split()[0]) in GRAFTED.get(k, ())]
-        if lost:
-            print(f'WARNING: {k}: {len(lost)} grafted choices are not in the shipped model (GRAFT_MISSING)')
-            problems = [p for p in problems if p not in lost]
     if problems:
         print('\n'.join('PROBLEM: ' + p for p in problems))
         sys.exit(1)

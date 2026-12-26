@@ -76,14 +76,24 @@ CFG = {
     # sideburns 201-211 as 202-212 (group 2 is free on the orc), nose rings 1601-1603 as 1602-1604. Rings on retail
     # beards / sideburns draw their own texture (orcmale_hd_3623305, shipped as ORCMALE_RINGS.BLP); skin (type 1)
     # parts stay out.
+    # The shipped model is Project Reforged's (one LOD skin): same rest pose, head and beards 102-110 to the vertex as
+    # the patch-hd-creatures-mounts one, own bones / materials (ACI-458). The rings name the byte-identical copy
+    # PATCH-Q already ships for the Mag'har pick (ACI-459: a new path would not ship).
     'orc': dict(folder='ORC', fdid=917116, uv={}, tex_types=[6, 0],
                 template={'tex0': 102, 'default': 102},
-                m2_before=[{'op': 'm2.texture.add', 'type': 0, 'name': 'Character\\Orc\\Male\\OrcMale_Rings.blp',
-                            'expect_count': 8},
-                           {'op': 'm2.texlookup.set', 'expect': [4, 2, 1, 0, 4, 6, 4, 3, 5, 7],
-                            'values': [4, 2, 1, 0, 4, 6, 4, 3, 5, 7, 8]}],
+                m2_before=[{'op': 'm2.texture.add', 'type': 0, 'name': 'Creature\\Maghar_Male\\orcmale_hd_3623305.blp',
+                            'expect_count': 5},
+                           {'op': 'm2.texlookup.set', 'expect': [0, 0, 1, 1, 2, 2, 3, 3, 4, 4],
+                            'values': [0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5]}],
+                # donor bone -> Project Reforged bone, read off the vertices its model shares with the patch-hd-creatures-mounts
+                # one (whose bones are the donor's). It has one free beard bone (137, on 114): every braid joint rides it,
+                # as its own beards 105-108 do.
+                bone_map={14: 15, 24: 24, 30: 32, 40: 51, 51: 95, 53: 114, 54: 62, 56: 64, 59: 113, 61: 68, 64: 72, 66: 73,
+                          69: 77, 71: 96, 72: 76, 78: 84, 81: 87, 82: 89, 83: 83, 86: 91, 89: 94, 93: 63, 109: 114, 110: 114,
+                          112: 115, 113: 116, 114: 118, 115: 119, 116: 120, 117: 121, 118: 122, 119: 123, 121: 137,
+                          136: 114, 137: 114, 138: 137, 143: 137, 144: 137, 145: 137},
                 batch={'tex0': {'texcombo': 10, 'material': 0}},
-                ship={'CHARACTER/ORC/MALE/ORCMALE_RINGS.BLP': 3623305},
+                ship={'CREATURE/MAGHAR_MALE/ORCMALE_HD_3623305.BLP': 3623305},
                 # a slot holds at most 14 meshes: our 9 beards + 5 retail ones (102 chin tuft, 103 pointed goatee, 104
                 # mutton chops, 112 rope braid with its ring, 117 wide braided beard). Left out: 107 / 109 / 110 / 111
                 # (their skin-textured wraps leave gaps without the type-1 parts), 116 (= our 105 without its clasp),
@@ -93,7 +103,7 @@ CFG = {
                         + [[1601, 1602], [1602, 1603], [1603, 1604]],
                 note='F-230: retail orcmale_hd facial hair grafted (same rig, same hair atlas): beards 111-115 (retail 102/103/104/'
                      '112/117), sideburns 202-207 / 209-212 (retail 201-206 / 208-211), nose rings 1602-1604; rings on them draw '
-                     'OrcMale_Rings.blp. Skin-textured retail parts left out. NPC rows name none of them.'),
+                     'Creature\\Maghar_Male\\orcmale_hd_3623305.blp (ACI-458). Skin-textured retail parts left out. NPC rows name none of them.'),
     # our HD tauren / gnome are the retail rig scaled by exactly 20/27 / 20/23 (every key bone, residual < 1e-6)
     # tauren: fur atlas u -> 0.75 u + 0.25 (exact on retail 102/202/203 = our 103/203/204). New facial hair 105 /
     # 108 / 110 / 111 / 112 as 108-112 (retail 107 = our 102's braid, 0.9 cm), hair 209 / 210 as 208 / 209 (retail 208
@@ -142,17 +152,39 @@ def chunk(b, t):
     return b''
 
 
+def recipes_of(k):
+    """the curate_transforms recipes of a path as a list (one per pack file, told apart by base_sha256)"""
+    v = json.loads(J.read_text()).get(k)
+    return v if isinstance(v, list) else [v] if v else []
+
+
 def pack_file(rel_upper):
-    """The community pack's own copy of a curated file (curate_manifest.json names the pack), found case-blind."""
-    src = json.loads(MANIFEST.read_text())['files'][rel_upper][0].split('+')[0]   # '<pack>+fixed' = a recipe ran on it
-    root = LIB / src / 'mpq' / 'source-assets'
-    cur = root
-    for part in rel_upper.split('/'):
-        nxt = next((p for p in cur.iterdir() if p.name.upper() == part), None) if cur.is_dir() else None
-        if nxt is None:
-            raise SystemExit(f'{rel_upper}: not in {root}')
-        cur = nxt
-    return cur.read_bytes(), src
+    """The community pack's own copy of a curated file (curate_manifest.json names the pack), found case-blind.
+    Packs kept as whole patches (files/PATCH-A, files/PATCH-U: Project Reforged) can hold the path twice: the shipped
+    copy is the one with the manifest's sha1, or the one a recipe of that pack was written for ('+fixed')."""
+    src, sha1 = json.loads(MANIFEST.read_text())['files'][rel_upper][:2]
+    src = src.split('+')[0]                                             # '<pack>+fixed' = a recipe ran on it
+    roots = [LIB / src / 'mpq' / 'source-assets'] + sorted((LIB / src / 'files').glob('*'))
+    found = []
+    for root in roots:
+        cur = root
+        for part in rel_upper.split('/'):
+            cur = next((p for p in cur.iterdir() if p.name.upper() == part), None) if cur and cur.is_dir() else None
+        if cur:
+            found.append(cur.read_bytes())
+    if not found:
+        raise SystemExit(f'{rel_upper}: not in {LIB / src}')
+    if len(found) > 1:
+        bases = {r.get('base_sha256') for r in recipes_of(rel_upper.lower()) if r.get('source') == src}
+        found = [b for b in found if hashlib.sha1(b).hexdigest() == sha1 or H(b) in bases]
+        if len({H(b) for b in found}) != 1:
+            raise SystemExit(f'{rel_upper}: {len(found)} copies in {src} match the manifest / recipes')
+    return found[0], src
+
+
+def views(m2):
+    """LOD skins the model declares (header 0x44). Project Reforged's orc male has 1: its 01-03 never load."""
+    return struct.unpack_from('<I', m2, 0x44)[0]
 
 
 def donor(fdid):
@@ -166,7 +198,7 @@ def graft_op(c, m2):
     raw, sf, sk = donor(c['fdid'])
     op = dict(donor_fdid=c['fdid'], donor_sha256=H(raw), donor_skin_fdid=sf, donor_skin_sha256=H(retail.fetch(sf)),
               geosets=c['geosets'], template=c['template'], uv=c['uv'],
-              **{k: c[k] for k in ('tex_types', 'bone_fallback', 'batch', 'scale') if c.get(k)},
+              **{k: c[k] for k in ('tex_types', 'bone_fallback', 'bone_map', 'batch', 'scale') if c.get(k)},
               expect_vertices=struct.unpack_from('<I', m2, 0x3C)[0], expect_bone_lookup=struct.unpack_from('<I', m2, 0x78)[0])
     if sk:
         op.update(skel_fdid=sk, skel_sha256=H(retail.fetch(sk)))
@@ -194,16 +226,19 @@ def entries(race):
     key = f'character/{F.lower()}/male/{F.lower()}male'
     m2, source = pack_file(rel + '.M2')
     op = graft_op(c, m2)
-    d = json.loads(J.read_text())
     out = {}
-    for k, r, gop in [(key + '.m2', rel + '.M2', 'm2.graft')] + [(f'{key}0{v}.skin', f'{rel}0{v}.SKIN', 'skin.graft') for v in range(4)]:
+    for k, r, gop in [(key + '.m2', rel + '.M2', 'm2.graft')] + [(f'{key}0{v}.skin', f'{rel}0{v}.SKIN', 'skin.graft') for v in range(views(m2))]:
         data = pack_file(r)[0]
-        prev = d.get(k)
-        keep = [o for o in prev['ops'] if not o['op'].endswith('graft')] if isinstance(prev, dict) and prev.get('base_sha256') == H(data) else []
-        if isinstance(prev, dict) and prev.get('base_sha256') not in (None, H(data)):
-            raise SystemExit(f'{k}: curate_transforms base_sha256 is not the pack file')
+        have = recipes_of(k)
+        prev = next((x for x in have if x.get('base_sha256') in (None, H(data))), None)
         extra = CFG[race].get('after', []) if gop == 'skin.graft' else []
         before = CFG[race].get('m2_before', []) if gop == 'm2.graft' else []
+        # earlier fixes stay; what this script wrote last time goes (a second run added the texture twice, ACI-458)
+        own = {o['op'] for o in before}
+        keep = [o for o in prev['ops'] if not o['op'].endswith('graft') and o['op'] not in own and o not in extra] \
+            if prev and prev.get('base_sha256') == H(data) else []
+        if any(x.get('source') == source and x is not prev for x in have):
+            raise SystemExit(f'{k}: curate_transforms base_sha256 is not the pack file')
         out[k] = (data, keep, before + [dict(op=gop, **op)] + extra, prev)
     return out, source, key
 
@@ -253,19 +288,23 @@ def recipe(race, write=True):
     check_ids(race)
     ents, source, key = entries(race)
     d = json.loads(J.read_text())
+    recs = {}
     for k, (data, keep, gops, prev) in ents.items():
         rec = dict(source=source, note=c['note'], base_sha256=H(data), ops=keep + gops)
         if keep:
             rec['note'] = prev['note'].split(' F-230: retail ')[0] + ' ' + c['note']
-        d[k] = rec
+        # another pack's recipe for the same path stays: a path may carry one per pack file
+        rest = [x for x in recipes_of(k) if x is not prev and x.get('base_sha256') != H(data)]
+        recs[k] = rec
+        d[k] = rest + [rec] if rest else rec
     J.write_text(json.dumps(d, indent=1) + '\n'); hcf._cache = None
     fixed_m2, _ = hcf.fixed(key + '.m2', ents[key + '.m2'][0])
-    d[key + '.m2']['result_sha256'] = H(fixed_m2)
+    recs[key + '.m2']['result_sha256'] = H(fixed_m2)
     out = {key + '.m2': fixed_m2}
-    for v in range(4):
+    for v in range(len(ents) - 1):
         k = f'{key}0{v}.skin'
         fx, _ = hcf.fixed(k, ents[k][0], model=fixed_m2)
-        d[k]['result_sha256'] = H(fx); out[k] = fx
+        recs[k]['result_sha256'] = H(fx); out[k] = fx
     J.write_text(json.dumps(d, indent=1) + '\n'); hcf._cache = None
     base = PA / F / 'MALE'
     if write:
