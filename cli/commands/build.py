@@ -1244,6 +1244,60 @@ def build_journal(ctx, report, gaps, gaps_tsv, instance, abilities):
             click.echo(f"{len(rows)} gap rows -> {gaps_tsv}")
 
 
+@build.command('journal-check')
+@click.option('--instance', '-i', help='Only instances and zones whose name contains this')
+@click.option('--against', type=click.Path(exists=True, dir_okay=False, path_type=Path),
+              help='Compare with this PATCH-A .MPQ or ZepJournalData.lua instead of the served PATCH-A')
+@click.option('--save-live', type=click.Path(dir_okay=False, path_type=Path),
+              help='Also save the data the generator makes now to this file (for a later --against)')
+def build_journal_check(instance, against, save_live):
+    """Is the shipped Encounter Journal still what the live databases say? (ACF-007)
+
+    Read-only: takes ZepJournalData.lua out of the served PATCH-A, runs the journal generator in memory on the live
+    world + DBC databases, and lists what differs per instance or zone and boss (shipped -> live). It never writes
+    ZepJournalData.lua and never builds a patch. About 10 seconds.
+
+    \b
+    Reported: bosses and instances added or gone; loot per difficulty (+ item, - item, drop chance, pool); abilities
+    and texts; level; spawn points and patrol routes of zone rares; changed item names, quality or icons (one line
+    per item, under Items, naming its bosses).
+
+    \b
+    Traps:
+      * the generator itself counts too: a change to cli/lib/journal*.py or the chest lists since the last PATCH-A
+        build also shows here.
+      * a difference is cleared by the next PATCH-A parse build (a ship to players), not by this command.
+
+    \b
+    Example:
+      zep build journal-check
+      zep build journal-check -i Deadmines
+      zep build journal-check --save-live /tmp/before.lua     # then change loot, then:
+      zep build journal-check --against /tmp/before.lua       # only that change
+    """
+    from lib import journal, journal_sync
+    src = against or get_patch_output_path(DEFAULT_NGINX_PATH, 'PATCH-A.MPQ', {})
+    try:
+        shipped = journal_sync.shipped_text(src) if src.suffix.lower() == '.mpq' else src.read_text(encoding='utf-8')
+        live, _ = journal.build()
+        rows = journal_sync.compare(shipped, live, instance or '')
+    except (OSError, ValueError) as e:
+        raise click.ClickException(str(e))
+    if save_live:
+        save_live.write_text(live, encoding='utf-8')
+    if not rows:
+        click.echo(f"No differences: {src.name} matches the live databases"
+                   + (f" for {instance!r}." if instance else "."))
+        return
+    last = None
+    for inst, boss, what in rows:
+        if inst != last:
+            click.echo(inst)
+            last = inst
+        click.echo(f"  {boss + ': ' if boss else ''}{what}")
+    click.echo(f"{len(rows)} difference(s) in {len({r[0] for r in rows})} place(s), {src.name} -> live databases.")
+
+
 # =============================================================================
 # Talent Tree Browser deploy (F-185)
 # =============================================================================
