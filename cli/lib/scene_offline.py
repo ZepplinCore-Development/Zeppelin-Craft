@@ -21,8 +21,9 @@ Engine facts the server works around (each cost a probe):
     has texture types 1 (NPC bake), 2 (cape), 6 (hair) and 8 (extra skin) rewritten to their files, and the
     00.skin has the submeshes of unchosen geosets cut to 0 indices (the engine's own geoset filter, m_meshIds,
     only exists for a page's main model). Textures and geosets come from the ACF-216 picker's rules
-    (lib.model_viewer_deploy._char_mesh / CharSections). Attached items - helmet, shoulders, weapons - are not
-    drawn.
+    (lib.model_viewer_deploy._char_mesh / CharSections). The engine cannot attach one
+    model to another, so helmet, shoulders and held weapons are merged into the served .m2 and .skin, bound to
+    the attachment's bone (dress, lib.m2_attach): no item animation, particles or glows.
   * Terrain layers drew as flat colour: the prebuilt engine's GL2 ADT shader samples each layer at
     animationMat[i] * chunkUV, and the engine never fills animationMat (adtObject.cpp:1008 is commented out), so
     the zero matrix pinned every pixel to texel (0,0). The server patches engine/project.data (the shader bundle)
@@ -113,13 +114,13 @@ def creature_displays(ids) -> dict:
     if not ids:
         return {}
     rows = _q("SELECT d.id, d.extended_display_info_id, d.creature_model_scale, m.model_path, d.texture_variation_1, "
-              "d.texture_variation_2, d.texture_variation_3 FROM creaturedisplayinfo d JOIN creaturemodeldata m "
+              "d.texture_variation_2, d.texture_variation_3, m.flags FROM creaturedisplayinfo d JOIN creaturemodeldata m "
               f"ON m.id = d.model_id WHERE d.id IN ({','.join(map(str, ids))})", dbc=True)
     out = {}
     for r in rows:
-        r += [''] * (7 - len(r))
+        r += [''] * (8 - len(r))
         model = _path(r[3])
-        out[int(r[0])] = dict(model=model, skins=[s for s in r[4:7]], scale=float(r[2] or 1), extra=int(r[1] or 0),
+        out[int(r[0])] = dict(model=model, skins=[s for s in r[4:7]], flags=int(r[7] or 0), scale=float(r[2] or 1), extra=int(r[1] or 0),
                               character=int(r[1] or 0) > 0 or model.lower().startswith('character/'))
     extras = {d['extra'] for d in out.values() if d['character'] and d['extra']}
     looks = character_looks(extras)
@@ -135,7 +136,7 @@ _EXTRA_COLS = ('id', 'race', 'gender', 'skin_color', 'face_type', 'hair_style', 
 
 
 def character_looks(extra_ids) -> dict:
-    """{extra id: {tex, mesh, scalp}} for CreatureDisplayInfoExtra rows (live DBC database).
+    """{extra id: {tex, mesh, scalp, look}} for CreatureDisplayInfoExtra rows (live DBC database).
     tex = M2 texture type -> client path: 1 bake, 2 cape, 6 hair (CharSections hair row texture_1),
     8 extra skin (CharSections skin row texture_2). mesh = visible geoset (0-99) per group 0-19, by the picker's
     rules (hair style, facial hair, gear geoset groups, helmet hiding)."""
@@ -176,18 +177,26 @@ def character_looks(extra_ids) -> dict:
                 tex.setdefault(8, _path(r[6]))
         pane = {}
         mesh = mvd._char_mesh(x, 'effective', pane)
-        out[eid] = dict(tex=tex, mesh=mesh, scalp=bool(pane.get('scalp')))
+        out[eid] = dict(tex=tex, mesh=mesh, scalp=bool(pane.get('scalp')), look=x)
     return out
 
 
 def creature_spawns(map_id: int, x: float, y: float, radius: float) -> tuple[list[dict], list[dict]]:
-    """(placed, skipped) creature spawns near (x, y). Model = the template's first display (Idx 0)."""
+    """(placed, skipped) creature spawns near (x, y). Model = the template's first display (Idx 0). Each has its
+    virtual items (creature_equip_template by the spawn's equipment_id; -1 = random in game, set 1 here) and sheath
+    state (addon bytes2 byte 0, the spawn's addon before the template's; no addon = 1, weapon in hand), as the core
+    sets them (Creature::InitEntry, UpdateEntry, LoadCreaturesAddon)."""
     rows = _q(f"SELECT c.guid, c.id, c.position_x, c.position_y, c.position_z, c.orientation, m.CreatureDisplayID, "
-              f"m.DisplayScale FROM creature c JOIN creature_template_model m ON m.CreatureID = c.id AND m.Idx = 0 "
+              f"m.DisplayScale, c.equipment_id, COALESCE(a.bytes2, t.bytes2, 1) & 255, COALESCE(e.ItemID1, 0), "
+              f"COALESCE(e.ItemID2, 0), COALESCE(e.ItemID3, 0) FROM creature c "
+              f"JOIN creature_template_model m ON m.CreatureID = c.id AND m.Idx = 0 "
+              f"LEFT JOIN creature_addon a ON a.guid = c.guid LEFT JOIN creature_template_addon t ON t.entry = c.id "
+              f"LEFT JOIN creature_equip_template e ON e.CreatureID = c.id AND c.equipment_id <> 0 "
+              f"AND e.ID = IF(c.equipment_id < 0, 1, c.equipment_id) "
               f"WHERE c.map = {map_id} AND POW(c.position_x - ({x}), 2) + POW(c.position_y - ({y}), 2) < {radius * radius}")
     disp = creature_displays(int(r[6]) for r in rows)
     placed, skipped = [], []
-    for g, entry, px, py, pz, o, d, dscale in rows:
+    for g, entry, px, py, pz, o, d, dscale, _, sheath, i1, i2, i3 in rows:
         info = disp.get(int(d))
         s = dict(kind='creature', guid=int(g), entry=int(entry), display=int(d), x=float(px), y=float(py),
                  z=float(pz), o=float(o))
@@ -195,8 +204,86 @@ def creature_spawns(map_id: int, x: float, y: float, radius: float) -> tuple[lis
             skipped.append(dict(s, why='no display row' if info is None else 'character model without a '
                                 'CreatureDisplayInfoExtra row'))
             continue
-        placed.append(dict(s, model=f'{CREATURE_DIR}{int(d)}/model.m2', scale=info['scale'] * float(dscale or 1)))
+        hold = (int(sheath), int(i1), int(i2), int(i3))
+        key = f'{int(d)}' + ('_' + '_'.join(map(str, hold)) if any(hold[1:]) else '')
+        placed.append(dict(s, key=key, hold=hold, model=f'{CREATURE_DIR}{key}/model.m2', scale=info['scale'] * float(dscale or 1)))
     return placed, skipped
+
+
+def dress(placed: list[dict], files: ClientFiles) -> tuple[dict, list[dict]]:
+    """({variant key: display info}, [{key, slot, model, status}]) for the placed creatures: one variant per display +
+    held items. Each info gets items = [{a, m2, skin, tex, slot, col?}], the models lib.m2_attach merges in: helmet and
+    shoulders (and wxl-equip-extension parts) from CreatureDisplayInfoExtra, weapons from the spawn's equipment."""
+    from lib import m2_attach, m2_tbc
+    from lib import model_viewer_deploy as mvd
+    want = {c['key']: c for c in placed}
+    disp = creature_displays(c['display'] for c in want.values())
+    ids = sorted({i for c in want.values() for i in c['hold'][1:] if i})
+    recs = {}
+    if ids:
+        for r in _q(f"SELECT id, class, subclass, display_id, inventory_type, sheath FROM item WHERE id IN "
+                    f"({','.join(map(str, ids))})", dbc=True):
+            i, cls, sub, did, inv, sh = (int(v or 0) for v in r)
+            recs[i] = {'display': did, 'class': cls, 'subclass': sub, 'inv': inv, 'sheath': sh}
+    idi = mvd._load_item_lookups()[0]
+    out, report = {}, []
+    for key, c in want.items():
+        info = out[key] = dict(disp[c['display']], items=[])
+        specs = mvd._items_for(info.get('look'), None)
+        sheath, *held = c['hold']
+        for i in held:
+            if i and i not in recs:
+                report.append(dict(key=key, slot='Held', model=f'item {i}', status='not drawn: no Item.dbc row'))
+        if not info['flags'] & 0x10:            # CreatureModelData 0x10: the client gives the model no hand items
+            for h in m2_attach.hand_items([recs.get(i) for i in held], sheath):
+                d = idi.get(h['display'])
+                if d and d[1]:
+                    specs.append({'slot': h['slot'], 'a': h['a'], 'm': f"item/objectcomponents/{h['folder']}/{mvd._stem(d[1])}.m2",
+                                  't': f"item/objectcomponents/{h['folder']}/{d[3].lower()}.blp" if d[3] else ''})
+        cols = {}
+        for sp in specs:
+            line = dict(key=key, slot=sp['slot'], model=sp['m'], status='drawn')
+            report.append(line)
+            if sp.get('col'):      # one collection model can serve several slots: merge it once, all their geosets
+                first = cols.get((sp['m'], sp['t']))
+                if first:
+                    first['col'] = sorted(set(first['col']) | set(sp['col']))
+                    continue
+            mf = files.find(sp['m'])
+            if not mf:
+                line['status'] = 'not drawn: model missing'
+                continue
+            m2 = mf.read_bytes()
+            if 256 <= int.from_bytes(m2[4:8], 'little') < 264:
+                m2, skins, _ = m2_tbc.convert(m2)
+                sk = skins[0] if skins else None
+            else:
+                sf = files.find(sp['m'][:-3] + '00.skin')
+                sk = sf.read_bytes() if sf else None
+            if not sk or m2[:4] != b'MD20':
+                line['status'] = 'not drawn: no .skin' if not sk else 'not drawn: not an MD20 model'
+                continue
+            if sp['t'] and not files.find(sp['t']):
+                line['status'] = f"not drawn: texture missing ({sp['t']})"
+                continue
+            it = dict(slot=sp['slot'], a=sp['a'], m2=m2, skin=sk, tex=sp['t'], line=line)
+            if sp.get('col'):
+                it['col'] = list(sp['col'])
+                cols[sp['m'], sp['t']] = it
+            info['items'].append(it)
+        if info['items']:
+            base = _stem_path(info['model'])
+            bf = files.find(base + '.m2')
+            body = creature_m2(bf.read_bytes(), base.rsplit('/', 1)[0], info['skins'], info.get('tex')) if bf else b''
+            info['m2'], info['plan'], notes = m2_attach.merge_m2(body, info['items'])
+            for i, why in notes.items():
+                info['items'][i]['line']['status'] = 'not drawn: ' + why
+        del info['items']
+    return out, report
+
+
+def _stem_path(model: str) -> str:
+    return model[:-4] if model.lower().endswith(('.mdx', '.mdl')) else model[:-3]
 
 
 def creature_m2(data: bytes, model_dir: str, skins: list[str], tex: dict | None = None) -> bytes:
@@ -317,23 +404,27 @@ class _Handler(SimpleHTTPRequestHandler):
         self.wfile.write(data)
 
     def _creature(self, rel: str):
-        """zepscene/creature/<display>/model<suffix> -> bytes: the model's own file (<model>00.skin, .anim...),
-        the .m2 with skins hardcoded. A folder per display: the engine asks for <name>00.skin, which would run
+        """zepscene/creature/<display[_held items]>/model<suffix> -> bytes: the model's own file (<model>00.skin, .anim...),
+        the .m2 with skins hardcoded and its helmet, shoulders and weapons merged in (dress). A folder per display: the engine asks for <name>00.skin, which would run
         into a bare display id."""
-        m = re.match(r'(\d+)/model(.*)$', rel[len(CREATURE_DIR):])
-        info = m and self.displays.get(int(m[1]))
+        m = re.match(r'(\w+)/model(.*)$', rel[len(CREATURE_DIR):])
+        info = m and self.displays.get(m[1])
         if not info:
             return None
-        base = info['model'][:-4] if info['model'].lower().endswith(('.mdx', '.mdl')) else info['model'][:-3]
+        base = _stem_path(info['model'])
         suffix = m[2]
         f = self.files.find(base + suffix)
         if f is None:
             return None
         data = f.read_bytes()
         if suffix.lower() == '.m2':
-            data = creature_m2(data, base.rsplit('/', 1)[0], info['skins'], info.get('tex'))
-        elif suffix.lower().endswith('.skin') and 'mesh' in info:
-            data = character_skin(data, info['mesh'], info.get('scalp', False))
+            data = info.get('m2') or creature_m2(data, base.rsplit('/', 1)[0], info['skins'], info.get('tex'))
+        elif suffix.lower().endswith('.skin'):
+            if 'mesh' in info:
+                data = character_skin(data, info['mesh'], info.get('scalp', False))
+            if info.get('plan'):
+                from lib import m2_attach
+                data = m2_attach.merge_skin(data, info['plan'])
         return data
 
     def do_GET(self):
@@ -406,10 +497,10 @@ class _Handler(SimpleHTTPRequestHandler):
 
 
 def serve(map_id: int, spawns: list, displays: dict | None = None, port: int = 0, light: dict | None = None,
-          water_at: tuple | None = None):
+          water_at: tuple | None = None, files: ClientFiles | None = None):
     """Start the server in a thread -> (server, base url, request log [(path, found)])."""
     log: list = []
-    h = type('H', (_Handler,), dict(files=ClientFiles(STOCK), log=log, map_id=map_id, spawns=spawns,
+    h = type('H', (_Handler,), dict(files=files or ClientFiles(STOCK), log=log, map_id=map_id, spawns=spawns,
                                     displays=displays or {}, splits={}, last=[time.time()],
                                     light=light, water_at=water_at, water={}, bundle=[], busy=[0],
                                     lock=threading.Lock()))
@@ -531,13 +622,14 @@ def render(map_id: int, at: tuple[float, float, float], out: Path, *, facing: fl
     pane_args: extra pane.html query flags (debug switches such as nomips)."""
     x, y, z = at
     spawns = gameobject_spawns(map_id, x, y, radius)
-    skipped, displays = [], {}
+    skipped, displays, attached, files = [], {}, [], ClientFiles(STOCK)
     if creatures:
         placed, skipped = creature_spawns(map_id, x, y, radius)
-        displays = creature_displays(c['display'] for c in placed)
+        displays, attached = dress(placed, files)
         spawns += placed
     log(f'{sum(s["kind"] == "go" for s in spawns)} gameobjects, {sum(s["kind"] == "creature" for s in spawns)} '
-        f'creatures placed; {len(skipped)} creatures skipped')
+        f'creatures placed; {len(skipped)} creatures skipped; '
+        f'{sum(a["status"] == "drawn" for a in attached)} attached items (helmets, shoulders, weapons)')
     out = Path(out)
     out.parent.mkdir(parents=True, exist_ok=True)
     fdir = out.parent / (out.stem + '_frames')
@@ -555,7 +647,8 @@ def render(map_id: int, at: tuple[float, float, float], out: Path, *, facing: fl
         light = scene_light.zone_light(map_id, x, y, light_time)
         log(f"zone light {light_time}: Light {', '.join(map(str, light['lights']))}; fog {light['fog_start']:.0f}-"
             f"{light['fog_end']:.0f} yd")
-    srv, base, reqlog = serve(map_id, spawns, displays, light=light, water_at=(x, y, z) if water else None)
+    srv, base, reqlog = serve(map_id, spawns, displays, light=light, water_at=(x, y, z) if water else None,
+                               files=files)
     jf = fdir / 'job.json'
     try:
         # pane's ?cam dist is multiplied by 1.15 (its square-pane margin); ?view sets yaw, pitch, dist outright
@@ -593,7 +686,7 @@ def render(map_id: int, at: tuple[float, float, float], out: Path, *, facing: fl
     pngs = sorted(fdir.glob('f*.png'))
     missing = sorted({p[len(FILES):] for p, ok in reqlog if not ok and p.startswith(FILES)
                       and not re.search(r'(?i)maptextures/|\.anim$', p)})
-    rep = dict(spawns=spawns, skipped=skipped, missing=missing, load=info, requests=len(reqlog), light=light)
+    rep = dict(spawns=spawns, skipped=skipped, missing=missing, attached=attached, load=info, requests=len(reqlog), light=light)
     if os.environ.get('SCENE_DEBUG'):
         rep['reqlog'] = list(reqlog)
     if still:

@@ -2213,8 +2213,9 @@ def model_scene(at, map_id, out, facing, distance, pitch, turn, slide, bounce, s
     Files resolve in client load order (enabled zpaks' parsed-assets, then STOCK), so it shows what ships.
     Drawn by the ACF-216 viewer engine in headless Chromium (lib/scene_offline.py has the engine traps):
       * creatures wear their display skins and play their default (Stand) animation; doodads animate
-      * character-model NPCs (dwarves, tauren, ...) wear their NPC bake, hair and gear geosets; their helmets,
-        shoulders and weapons (attached models) are not drawn
+      * character-model NPCs (dwarves, tauren, ...) wear their NPC bake, hair and gear geosets, helmet and
+        shoulders; every NPC holds or sheathes its creature_equip_template weapons as in game (addon bytes2 =
+        sheath state). The output lists each item and why one is not drawn. No weapon glows or item particles
       * every NPC stands idle: emote states (work, sit, talk) are not played
       * zone light and fog from Light.dbc at --time (the client's light blend for the spot); no shadows, no sun or
         moon, no weather.
@@ -2235,6 +2236,13 @@ def model_scene(at, map_id, out, facing, distance, pitch, turn, slide, bounce, s
                     pane_args=dict(a.split('=', 1) for a in pane_args), log=click.echo)
     for s in rep['skipped']:
         click.echo(f"  skipped creature guid {s['guid']} entry {s['entry']} display {s['display']}: {s['why']}")
+    names = {}
+    for s in rep['spawns']:
+        if 'key' in s:
+            names.setdefault(s['key'], set()).add(s['entry'])
+    for a in rep['attached']:
+        click.echo(f"  {'item' if a['status'] == 'drawn' else 'ITEM'} on entry {'/'.join(map(str, sorted(names[a['key']])))}"
+                   f" (display {a['key'].split('_')[0]}): {a['slot']} {a['model'].rsplit('/', 1)[-1]} - {a['status']}")
     for m in rep['missing'][:20]:
         click.echo(f'  missing file: {m}')
     ld = rep['load']
