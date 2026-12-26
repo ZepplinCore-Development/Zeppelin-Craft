@@ -607,5 +607,115 @@
         ]
       }
     ]
+  },
+  "WORLD/WMO/DRAENOR/ORC/6OR_GARRISON_WORKSHOP_V3_001.WMO": {
+    "note": "ACI-372: alpha-keyed floor grate (JLO_GOBLIN_GRATE) in the transition range drew twice without an alpha test, so the texture's holes were solid black. Moved to the interior range: drawn once with the material's alpha key. The other transition batches stay.",
+    "base": {
+      "kind": "zpak",
+      "source": "zpaks/patch-open-azeroth/mpq/parsed-assets/WORLD/WMO/DRAENOR/ORC/6OR_GARRISON_WORKSHOP_V3_001.WMO",
+      "note": "Open Azeroth (F-036), PATCH-O"
+    },
+    "base_sha256": "d3ed93505e8c9945af7d226f847b1df9aaf011a92dafa9b172ec4cfb8a1b6805",
+    "ops": [
+      {
+        "op": "wmo.group.trans_to_int",
+        "expect": [
+          21,
+          0,
+          0
+        ],
+        "first": 20,
+        "root_flags": 196639
+      }
+    ],
+    "result_sha256": "e115e2505b38cdfcee67aea50a309964afbc584b879fb57f61481208dca80e00"
+  },
+  "WORLD/WMO/DRAENOR/ORC/6OR_GARRISON_WORKSHOP_V3_SNOW_000.WMO": {
+    "note": "ACI-372: alpha-keyed floor grate (JLO_GOBLIN_GRATE); not placed on any map, fixed with its twin in the transition range drew twice without an alpha test, so the texture's holes were solid black. Moved to the interior range: drawn once with the material's alpha key. The other transition batches stay.",
+    "base": {
+      "kind": "zpak",
+      "source": "zpaks/patch-open-azeroth/mpq/parsed-assets/WORLD/WMO/DRAENOR/ORC/6OR_GARRISON_WORKSHOP_V3_SNOW_000.WMO",
+      "note": "Open Azeroth (F-036), PATCH-O"
+    },
+    "base_sha256": "09de97c27f61deda1b291fd82d8cb2fe6582470cca766f7ccc8b7015342d6b8e",
+    "ops": [
+      {
+        "op": "wmo.group.trans_to_int",
+        "expect": [
+          21,
+          0,
+          0
+        ],
+        "first": 20,
+        "root_flags": 15
+      }
+    ],
+    "result_sha256": "caa8fcc649c69759277e988d644c2072c97913f0064bb71699fe63363368e5ad"
+  },
+  "WORLD/WMO/ZULDAZAR/ORC/8OR_WARFRONTS_WORKSHOP_V2_001.WMO": {
+    "note": "ACI-372: alpha-keyed floor grates (JLO_GOBLIN_GRATE) in the transition range drew twice without an alpha test, so the texture's holes were solid black. Moved to the interior range: drawn once with the material's alpha key. The other transition batches stay.",
+    "base": {
+      "kind": "zpak",
+      "source": "zpaks/patch-open-azeroth/mpq/parsed-assets/WORLD/WMO/ZULDAZAR/ORC/8OR_WARFRONTS_WORKSHOP_V2_001.WMO",
+      "note": "Open Azeroth (F-036), PATCH-O"
+    },
+    "base_sha256": "a5de97bd26d6743290936bddbd26d6400ce2529895a0de13137291d73ffa4972",
+    "ops": [
+      {
+        "op": "wmo.group.trans_to_int",
+        "expect": [
+          21,
+          0,
+          0
+        ],
+        "first": 20,
+        "root_flags": 196639
+      }
+    ],
+    "result_sha256": "d7747c063547780c03837a2560881919b0202f1d3ede7fc449eebade7913c3dc"
+  },
+  "WORLD/WMO/CATACLYSM/BLACKWING/BLACKWING_ENTRANCE_001.WMO": {
+    "note": "ACI-372: alpha-keyed torn banner (batch 18) and chains (batch 19) in the transition range drew twice without an alpha test, so the texture's holes were solid black. Moved to the interior range: drawn once with the material's alpha key. The other transition batches stay.",
+    "base": {
+      "kind": "zpak",
+      "source": "zpaks/patch-open-azeroth/mpq/parsed-assets/WORLD/WMO/CATACLYSM/BLACKWING/BLACKWING_ENTRANCE_001.WMO",
+      "note": "Open Azeroth (F-036), PATCH-O"
+    },
+    "base_sha256": "8cea61c157a51adc48ed9557d0db2847cfc2003bcc3ae70f08910a585a44ef11",
+    "ops": [
+      {
+        "op": "wmo.group.trans_to_int",
+        "expect": [
+          20,
+          26,
+          0
+        ],
+        "first": 18,
+        "root_flags": 5
+      }
+    ],
+    "result_sha256": "8231a1c0f250f3f7ca24be4abb97050f143cb701db409d5e15702855aaf02958"
+  },
+  "WORLD/WMO/KALIMDOR/BUILDINGS/GOBLINHUT/GOBLINHUT_WATER_000.WMO": {
+    "note": "ACI-372: alpha-keyed straw roof over the door (batch 5) and its trim (batch 6) in the transition range drew twice without an alpha test, so the texture's holes were solid black. Moved to the interior range: drawn once with the material's alpha key. The other transition batches stay.",
+    "base": {
+      "kind": "zpak",
+      "source": "zpaks/patch-open-azeroth/mpq/parsed-assets/WORLD/WMO/KALIMDOR/BUILDINGS/GOBLINHUT/GOBLINHUT_WATER_000.WMO",
+      "note": "Open Azeroth (F-036), PATCH-O"
+    },
+    "base_sha256": "84731137a7905832f3fb3344a968102fb53e87c509b9e1810c3e45f7d5c375bc",
+    "ops": [
+      {
+        "op": "wmo.group.trans_to_int",
+        "expect": [
+          7,
+          6,
+          0
+        ],
+        "first": 5,
+        "root_flags": 5
+      }
+    ],
+    "result_sha256": "bff001e4c06798f593e646ef1b3291a1f1873ac1b1eba3af37a4980b6d4edaee"
   }
 }

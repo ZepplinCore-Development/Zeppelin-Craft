@@ -967,6 +967,52 @@ def _op_wmo_group_batch_counts(data: bytearray, cfg: Dict[str, Any]) -> str:
     return f'batch counts trans/int/ext {cur} -> {new}'
 
 
+# ACI-372: the same defect in a group whose other transition batches must stay (they blend daylight into an interior).
+# Moves only the last batches of the transition range to the interior range. The counts alone are not enough: a batch
+# drawn once writes alpha = texture alpha x vertex alpha and is alpha-tested at 224, and MOCV alpha here is the
+# portal daylight weight (0 = deep inside), so the batch vanishes wherever the client does not set it to 255 itself.
+# FixColorVertexAlpha does that at load for every vertex after the last transition batch, but not when the root has
+# MOHD flag 0x8 (converted retail WMOs): there the file must hold 255.
+def _op_wmo_group_trans_to_int(data: bytearray, cfg: Dict[str, Any]) -> str:
+    """{"op": "wmo.group.trans_to_int", "expect": [t, i, e], "first": k, "root_flags": MOHD flags, "daylight": 180}
+
+    Batches k..t-1 become interior batches. Their daylight weight (MOCV alpha a) is folded into the colour,
+    c + a/255 * (daylight - c), because an interior batch has no exterior-lit pass."""
+    op = 'wmo.group.trans_to_int'
+    if bytes(data[12:16]) != b'PGOM':
+        raise M2OpError(f'{op}: not a WMO group file (no MOGP at 12)')
+    trans, inter, ext = struct.unpack_from('<3H', data, 0x3C)
+    first, day = int(cfg['first']), int(cfg.get('daylight', 180))
+    if [trans, inter, ext] != list(cfg['expect']):
+        raise M2OpError(f"{op}: counts {[trans, inter, ext]} != expected {cfg['expect']}")
+    if not 0 < first < trans:
+        raise M2OpError(f'{op}: first {first} must be inside the transition range 1..{trans - 1}')
+    chunks: Dict[bytes, Tuple[int, int]] = {}
+    off = 20 + 68                                       # MVER, MOGP chunk header, SMOGroupHeader
+    while off + 8 <= len(data):
+        size = struct.unpack_from('<I', data, off + 4)[0]
+        chunks.setdefault(bytes(data[off:off + 4])[::-1], (off + 8, size))   # first MOCV = the lighting colours
+        off += 8 + size
+    if b'MOBA' not in chunks or b'MOCV' not in chunks:
+        raise M2OpError(f'{op}: group has no MOBA or no MOCV')
+    moba, mocv = chunks[b'MOBA'][0], chunks[b'MOCV'][0]
+    ranges = [struct.unpack_from('<HH', data, moba + b * 24 + 18) for b in range(chunks[b'MOBA'][1] // 24)]
+    lo, hi = min(r[0] for r in ranges[first:trans]), max(r[1] for r in ranges[first:trans])
+    # the client splits the colour list at the last transition batch's vertexEnd, so the vertices must split there too
+    if ranges[first - 1][1] >= lo or max(r[1] for r in ranges[:first]) >= lo or \
+            any(r[0] <= hi for r in ranges[trans:]):
+        raise M2OpError(f'{op}: vertices of batches {first}..{trans - 1} are shared with other batches')
+    alpha = 255 if int(cfg['root_flags']) & 0x8 else 0
+    for v in range(lo, hi + 1):
+        at = mocv + v * 4
+        a = data[at + 3]
+        for k in range(3):
+            data[at + k] = round(data[at + k] + (day - data[at + k]) * a / 255)
+        data[at + 3] = alpha
+    struct.pack_into('<3H', data, 0x3C, first, inter + trans - first, ext)
+    return f'batches {first}..{trans - 1} trans -> int ({hi - lo + 1} vertices, MOCV alpha {alpha})'
+
+
 # WMO root doodads (I-109): MODD entries are 40 B {nameOfs:24|flags:8, pos C3Vector, rot C4Quaternion, scale, color};
 # pos is model space, z up. Open Azeroth raised Stormwind's street terrain above the WMO's outdoor floors, so
 # props placed on those floors (wagons, barrels, braziers, signposts) render with their bases in the ground.
@@ -1107,6 +1153,7 @@ from lib.blp_ops import OPS as _BLP_OPS  # noqa: E402
 
 OPS.update(_BLP_OPS)
 OPS['wmo.group.batch_counts'] = _op_wmo_group_batch_counts
+OPS['wmo.group.trans_to_int'] = _op_wmo_group_trans_to_int
 
 # ops that read another model / skin (patch_builder passes their bytes as cfg['_donor_model'] / ['_donor_skin'])
 from lib.skin_ops import import_vertices as _import_vertices, table_append as _table_append, \
