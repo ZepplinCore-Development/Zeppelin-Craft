@@ -72742,8 +72742,8 @@
 "6a7086f106e0fd44be303dceb550ee7920d9562b"
 ],
 "CREATURE/GOBLINROCKETCAR/GOBLINROCKETCAR.M2":[
-"patch-hd-creatures-mounts",
-"d930c1329dfd0c959cb82dea0555ed7cee5679c8"
+"patch-hd-creatures-mounts+fixed",
+"df6c6fa946517b99b9032b8031a81494419c695e"
 ],
 "CREATURE/GOBLINROCKETCAR/GOBLINROCKETCAR00.SKIN":[
 "patch-hd-creatures-mounts",

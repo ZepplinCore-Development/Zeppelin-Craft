@@ -14508,5 +14508,29 @@
   ],
   "result_sha256": "8d8086ac5a0584b3b31580d84532cd3f4da431b7a5f35caabf80b53b4ba27f64",
   "base_winner": true
+ },
+ "creature/goblinrocketcar/goblinrocketcar.m2": {
+  "source": "patch-hd-creatures-mounts",
+  "note": "I-490 portrait camera: auto framing (zep model portrait-fix, ratio 1.08, y 0.0, min share 0.3, head at -2.95,0.0,1.85,0.6, view 15,5).",
+  "base_sha256": "1bec860f2cfa5d476b5c7f6bfbf1595a9347f3518dae5a2bcdc3004733498965",
+  "ops": [
+   {
+    "op": "m2.camera.set",
+    "index": 0,
+    "pos": [
+     -1.7116,
+     0.3318,
+     1.9622
+    ],
+    "target": [
+     -2.95,
+     0.0,
+     1.85
+    ],
+    "fov": 0.7
+   }
+  ],
+  "result_sha256": "106f875930e9cd3f9cfd9adc6b24092b8780e0779bfbbb740e64d7c4df06df58",
+  "base_winner": true
  }
 }
