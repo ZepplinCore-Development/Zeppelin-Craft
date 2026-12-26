@@ -278,11 +278,27 @@ DATA_OVERRIDE = {
     # in the pod entry cannot eat this object. Spawns respawn at 120s.
     202133: {"Data3": 1000},
 
+    # 196808 Barrel of Coal Tar / 196809 Planks of Wood / 196810 Shipwright's Tools: quest
+    # 14404 "Not Quite Shipshape" (ACI-638). One spawn each, so a consumable chest (Data3 1)
+    # took the object away from the rest of the group for its 90 s respawn. Data3 0 keeps it
+    # standing. Data8 (questId) must go too: GameObject::ActivateToQuest answers yes for the
+    # whole time that quest is incomplete, so the object stayed usable for a player who
+    # already holds the item. With Data8 0 the quest loot row (LOOT_QUEST_REQUIRED below)
+    # decides per player. Same shape as the donor's own 196473 Linen-Wrapped Book.
+    196808: {"Data3": 0, "Data8": 0},
+    196809: {"Data3": 0, "Data8": 0},
+    196810: {"Data3": 0, "Data8": 0},
+
     # Still open (I-277), deliberately NOT fixed here: 205061 Big Red Button
     # (Data10 151157) has the same dead-spell defect. TDB 4.3.4 offers Data0
     # 73892, but its quest (25207) is untested and the spell is unverified
     # against the client DBC. Left alone rather than reworked on inference.
 }
+
+# gameobject_loot_template Entry -> every row becomes QuestRequired 1. The donor ships these
+# as plain loot, which leaves the chest open to anyone, any number of times, once it is not
+# consumable (see the 14404 note in DATA_OVERRIDE, ACI-638).
+LOOT_QUEST_REQUIRED = {196808, 196809, 196810}
 
 # Donor->target offset, zone ids and per-zone GO guid blocks come from the port
 # profile (ctx.profile / ctx.zcfg, goblin_gen/_profile.py).
@@ -734,7 +750,8 @@ def emit(ctx):
                     if it <= 0:
                         continue
                     chance = float(r["ChanceOrQuestChance"] or 0)
-                    loot_rows.append((lid, remap.get(it, it), abs(chance), 1 if chance < 0 else 0,
+                    loot_rows.append((lid, remap.get(it, it), abs(chance),
+                                      1 if chance < 0 or lid in LOOT_QUEST_REQUIRED else 0,
                                       int(r["lootmode"] or 1), int(r["groupid"] or 0),
                                       max(mcr, 1), max(int(r["maxcount"] or 1), mcr, 1)))
                     loot_tables.add(lid)
