@@ -1,0 +1,160 @@
+From 666f46ac4478f8ce478e69edf047773a3ca1efd8 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Sun, 27 Dec 2026 03:08:14 +0800
+Subject: [PATCH] feat: item tooltips show a light blue "Item Vault" line under
+ Item Level on items the vault accepts (ACF-235)
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
+---
+ Extensions/ZepItemVault/src/ZepItemVault.cpp  | 30 +++++++++++++++++++
+ WoW/Source/Extension/ExtensionMgr.h           |  2 ++
+ .../Extension/ScriptDefines/ItemScript.cpp    |  4 +++
+ .../Extension/ScriptDefines/ItemScript.h      |  7 +++++
+ WoW/Source/UIUtil/Tooltip.cpp                 |  1 +
+ 5 files changed, 44 insertions(+)
+
+diff --git a/Extensions/ZepItemVault/src/ZepItemVault.cpp b/Extensions/ZepItemVault/src/ZepItemVault.cpp
+index d798cd3e..6081ba19 100644
+--- a/Extensions/ZepItemVault/src/ZepItemVault.cpp
++++ b/Extensions/ZepItemVault/src/ZepItemVault.cpp
+@@ -25,6 +25,10 @@
+ // The count is added by ItemScript::OnSpellReagentCount, i.e. only to recipe reagent counts (profession
+ // window, spell tooltip, cast check): bag counts, item tooltips and every other spell are unchanged,
+ // matching the server.
++//
++// Item tooltips get a light blue "Item Vault" line under Item Level on every item the vault accepts
++// (ACF-235). The list is the Lua table ZepVaultOrder (zep-options ZepVaultOrderData.lua, written by
++// `zep build vault-order` from the server's own whitelist, world table zep_item_vault_allowed).
+ 
+ #include <algorithm>
+ #include <cstdint>
+@@ -36,6 +40,7 @@
+ #include "Engine/Source/lua-5.1/src/lua.h"
+ #include "WoW/Source/DB/DBClient/DBClient.h"
+ #include "WoW/Source/Extension/ExtensionMgr.h"
++#include "WoW/Source/UIUtil/Tooltip.h"
+ #include "WoW/Source/Ui/TradeSkillFrame.h"
+ 
+ namespace {
+@@ -46,6 +51,7 @@ const uint8_t ACTION_DEPOSIT_ALL = 1;
+ const uint8_t ACTION_DEPOSIT = 2;
+ const uint8_t ACTION_WITHDRAW = 3;
+ const uint8_t ACTION_SORT_BAGS = 4;
++const uint32_t VAULT_LINE_COLOR = 0xFF66BBFF;   // light blue, as the glyph lines
+ const int32_t SKILL_CATEGORY_SECONDARY = 9;
+ const int32_t SKILL_CATEGORY_PROFESSION = 11;
+ 
+@@ -78,6 +84,23 @@ int32_t VaultCount(int32_t itemId) {
+     return itr == s_vault.end() ? 0 : itr->second;
+ }
+ 
++// Is the item on the vault's whitelist, i.e. a key of the Lua table ZepVaultOrder?
++bool IsVaultItem(int32_t itemId) {
++    lua_State* L = FrameScript_GetContext();
++    int32_t top = lua_gettop(L);
++    bool allowed = false;
++
++    lua_getglobal(L, "ZepVaultOrder");
++
++    if (lua_istable(L, -1)) {
++        lua_rawgeti(L, -1, itemId);
++        allowed = !lua_isnil(L, -1);
++    }
++
++    lua_settop(L, top);
++    return allowed;
++}
++
+ int32_t HandleZepItemVault(void* param, NETMESSAGE msgId, uint32_t time, CDataStore* msg) {
+     uint8_t full = 0;
+     uint32_t count = 0;
+@@ -198,6 +221,13 @@ class ZepItemVaultItemScript : public ItemScript {
+         int64_t total = static_cast<int64_t>(count) + VaultCount(itemId);
+         count = total > 0x7FFFFFFF ? 0x7FFFFFFF : static_cast<int32_t>(total);
+     }
++
++    void OnItemTooltipLevelLines(CGTooltip* tooltip, int32_t itemId) override {
++        if (IsVaultItem(itemId)) {
++            const CImVector& color = *reinterpret_cast<const CImVector*>(&VAULT_LINE_COLOR);
++            tooltip->AddLine("Item Vault", nullptr, color, color, 0);
++        }
++    }
+ };
+ 
+ class ZepItemVaultClientScript : public ClientScript {
+diff --git a/WoW/Source/Extension/ExtensionMgr.h b/WoW/Source/Extension/ExtensionMgr.h
+index a42f04a2..0d76b1a1 100644
+--- a/WoW/Source/Extension/ExtensionMgr.h
++++ b/WoW/Source/Extension/ExtensionMgr.h
+@@ -10,6 +10,7 @@ class CCharacterComponent;
+ class C3Vector;
+ class CDataStore;
+ class CGObject_C;
++class CGTooltip;
+ class CGUnit_C;
+ class CGxShader;
+ class CM2Model;
+@@ -212,6 +213,7 @@ class ExtensionMgr {
+     int32_t OnScalingStatArmor(const ScalingStatValuesRec* values, uint32_t flags, int32_t armor);
+     // Returns the reagent count as adjusted by every ItemScript (count = the bags' count).
+     int32_t OnSpellReagentCount(const SpellRec* spell, int32_t itemId, int32_t count);
++    void OnItemTooltipLevelLines(CGTooltip* tooltip, int32_t itemId);
+ 
+     public: /* LuaScript */
+     // Registration API. A function registered here is a global in every FrameScript state of the
+diff --git a/WoW/Source/Extension/ScriptDefines/ItemScript.cpp b/WoW/Source/Extension/ScriptDefines/ItemScript.cpp
+index eeddb1dd..a36e7d48 100644
+--- a/WoW/Source/Extension/ScriptDefines/ItemScript.cpp
++++ b/WoW/Source/Extension/ScriptDefines/ItemScript.cpp
+@@ -12,6 +12,10 @@ int32_t ExtensionMgr::OnSpellReagentCount(const SpellRec* spell, int32_t itemId,
+     return count;
+ }
+ 
++void ExtensionMgr::OnItemTooltipLevelLines(CGTooltip* tooltip, int32_t itemId) {
++    CALL_HOOKS(ItemScript, script->OnItemTooltipLevelLines(tooltip, itemId));
++}
++
+ ItemScript::ItemScript(const char* name) : ScriptObject(name) {
+     ScriptRegistry<ItemScript>::AddScript(this);
+     sExtensionMgr->Log("Extensions: registered ItemScript %s", name);
+diff --git a/WoW/Source/Extension/ScriptDefines/ItemScript.h b/WoW/Source/Extension/ScriptDefines/ItemScript.h
+index 9ce67720..d660e39f 100644
+--- a/WoW/Source/Extension/ScriptDefines/ItemScript.h
++++ b/WoW/Source/Extension/ScriptDefines/ItemScript.h
+@@ -4,6 +4,7 @@
+ #include <cstdint>
+ #include "WoW/Source/Extension/ScriptObject.h"
+ 
++class CGTooltip;
+ class ScalingStatValuesRec;
+ class SpellRec;
+ 
+@@ -29,6 +30,12 @@ class ItemScript : public ScriptObject {
+     // cast check (Spell_C_HaveSpellTokens). A script that adds
+     // reagents held elsewhere must match the server's reagent check or the cast fails there.
+     virtual void OnSpellReagentCount(const SpellRec& spell, int32_t itemId, int32_t& count) {}
++
++    // CGTooltip::SetItem, right after the required level and Item Level lines (the engine writes Item
++    // Level only for weapons, armor, reagents and projectiles, and only with CVar showItemLevel on).
++    // A script may AddLine to the tooltip. Not called for socket previews. A recipe's tooltip calls it
++    // again for the item it makes, inside that item's own block.
++    virtual void OnItemTooltipLevelLines(CGTooltip* tooltip, int32_t itemId) {}
+ };
+ 
+ #endif
+diff --git a/WoW/Source/UIUtil/Tooltip.cpp b/WoW/Source/UIUtil/Tooltip.cpp
+index 452a51e3..d299fd9a 100644
+--- a/WoW/Source/UIUtil/Tooltip.cpp
++++ b/WoW/Source/UIUtil/Tooltip.cpp
+@@ -6776,6 +6776,7 @@ int32_t CGTooltip::SetItem(int32_t itemId, const WOWGUID* requester, const WOWGU
+     AddItemLevelLines(this, stats, player, distribution, displayedLevel);
+ 
+     if (!socketPreview) {
++        sExtensionMgr->OnItemTooltipLevelLines(this, itemId); // Not in the original (ACF-235): lines directly under Item Level
+         AddItemRequirementLines(this, stats, player, itemId, requester);
+     }
+ 
+-- 
+2.34.1
+
