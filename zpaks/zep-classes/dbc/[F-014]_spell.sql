@@ -144,10 +144,12 @@ WHERE `id` = 54659;
 -- Frost Warding
 UPDATE `spell` SET
   `effect_base_points_1` = 49,
+  `spell_desc_enus` = 'Increases the armor and resistances given by your Frost Armor spell by $s1%.  In addition, gives your Frost Ward and Fire Ward a $s2% chance to negate the warded damage spell and restore mana equal to the damage caused.',
   `spell_tooltip_flags` = 16712190
 WHERE `id` = 11189;
 UPDATE `spell` SET
   `effect_base_points_1` = 99,
+  `spell_desc_enus` = 'Increases the armor and resistances given by your Frost Armor spell by $s1%.  In addition, gives your Frost Ward and Fire Ward a $s2% chance to negate the warded damage spell and restore mana equal to the damage caused.',
   `spell_tooltip_flags` = 16712190
 WHERE `id` = 28332;
 
