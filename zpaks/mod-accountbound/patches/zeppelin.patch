@@ -1,7 +1,7 @@
 From 9042cd73a3f0962f4b5c7108d4c1b1e9a7ada204 Mon Sep 17 00:00:00 2001
 From: justurn <justurn@live.com>
 Date: Sat, 8 Mar 2025 08:57:37 +0800
-Subject: [PATCH 1/6] Update mod_accountbound.h
+Subject: [PATCH 1/7] Update mod_accountbound.h
 
 ---
  src/mod_accountbound.h | 11 ++++++-----
@@ -36,7 +36,7 @@ index 9fcb3f8..664b4b7 100644
 From 3cfb7e4502ad21d03295e9b88c30d7ad10e03ae4 Mon Sep 17 00:00:00 2001
 From: justurn <justurn@live.com>
 Date: Sat, 8 Mar 2025 09:04:38 +0800
-Subject: [PATCH 2/6] Update mod_accountbound.h
+Subject: [PATCH 2/7] Update mod_accountbound.h
 
 ---
  src/mod_accountbound.h | 2 +-
@@ -62,7 +62,7 @@ index 664b4b7..4f82d0a 100644
 From b92321a99662ff500ace6c09fb1818fc8870dd86 Mon Sep 17 00:00:00 2001
 From: justurn <justurn@live.com>
 Date: Sat, 8 Mar 2025 13:16:49 +0800
-Subject: [PATCH 3/6] Update mod_accountbound_player.cpp
+Subject: [PATCH 3/7] Update mod_accountbound_player.cpp
 
 ---
  src/mod_accountbound_player.cpp | 11 ++++++-----
@@ -124,7 +124,7 @@ index 12cfbe3..6839397 100644
 From e0002f2b457b9a0ac1023da8b8981b54745edd67 Mon Sep 17 00:00:00 2001
 From: justurn <justurn@live.com>
 Date: Sat, 8 Mar 2025 13:26:16 +0800
-Subject: [PATCH 4/6] Update mod_accountbound_player.cpp
+Subject: [PATCH 4/7] Update mod_accountbound_player.cpp
 
 ---
  src/mod_accountbound_player.cpp | 1 +
@@ -149,7 +149,7 @@ index 6839397..9e14da8 100644
 From 15e03d95201aa2a2c9978de2c7acb930fcb6700c Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Fri, 2 Oct 2026 05:57:49 +0000
-Subject: [PATCH 5/6] fix: Faction-aware race mask for account-bound learning
+Subject: [PATCH 5/7] fix: Faction-aware race mask for account-bound learning
  (I-373)
 
 - LearnMounts/LearnCompanions match getRaceMask() | faction pool (690/1101)
@@ -228,7 +228,7 @@ index bd81829..aad484b 100644
 From 229848c64ff47d80131c72c260339b046fbd5a99 Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Fri, 25 Dec 2026 05:34:18 +0800
-Subject: [PATCH 6/6] fix: Gate shared mounts on their own skill, not always
+Subject: [PATCH 6/7] fix: Gate shared mounts on their own skill, not always
  riding (ACI-373)
 
 LearnMounts compared every row's required_skill_rank with the riding skill.
@@ -277,6 +277,155 @@ index aad484b..25c1fd9 100644
  
          if (!player->HasSpell(spell_id))
          {
+-- 
+2.34.1
+
+
+From 59f8f351f38e1e6299c05c4c063afd56dbab2622 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Sun, 27 Dec 2026 07:39:50 +0800
+Subject: [PATCH 7/7] WIP: ACF-212 - answer the core's account mount check for
+ loot
+
+- Keep each account's account_bound_mounts in memory, read at login, extended on save
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
+---
+ src/mod_accountbound.h          | 11 +++++++++++
+ src/mod_accountbound_mounts.cpp | 25 +++++++++++++++++++++++++
+ src/mod_accountbound_player.cpp | 19 +++++++++++++++++++
+ 3 files changed, 55 insertions(+)
+
+diff --git a/src/mod_accountbound.h b/src/mod_accountbound.h
+index 6116888..b7e67ed 100644
+--- a/src/mod_accountbound.h
++++ b/src/mod_accountbound.h
+@@ -7,6 +7,10 @@
+ #include "ScriptedGossip.h"
+ #include "ScriptMgr.h"
+ 
++#include <shared_mutex>
++#include <unordered_map>
++#include <unordered_set>
++
+ struct Companions
+ {
+     uint32 SpellId;
+@@ -55,6 +59,7 @@ public:
+ 
+     void OnPlayerAchievementComplete(Player* /*player*/, AchievementEntry const* /*achievement*/) override;
+     void OnPlayerBeforeStoreOrEquipNewItem(Player* /*player*/, uint32 /*vendorslot*/, uint32& /*item*/, uint8 /*count*/, uint8 /*bag*/, uint8 /*slot*/, ItemTemplate const* /*pProto*/, Creature* /*pVendor*/, VendorItem const* /*crItem*/, bool /*bStore*/) override;
++    bool OnPlayerKnowsAccountMount(Player const* /*player*/, uint32 /*spellId*/) override;
+     void OnPlayerLevelChanged(Player* /*player*/, uint8 /*oldlevel*/) override;
+     void OnPlayerLogin(Player* /*player*/) override;
+     void OnPlayerSave(Player* /*player*/) override;
+@@ -69,6 +74,11 @@ private:
+     std::vector<Mounts> mounts;
+     std::vector<FactionSpecificMounts> factionSpecificMounts;
+ 
++    // account id -> mount spells in account_bound_mounts, read at login and extended by each save.
++    // Loot checks read it from the map threads.
++    std::unordered_map<uint32, std::unordered_set<uint32>> accountMounts;
++    std::shared_mutex accountMountsLock;
++
+     bool EnableGamemasters;
+     bool EnableCompanions;
+     bool EnableHeirlooms;
+@@ -83,6 +93,7 @@ private:
+     void SaveMounts(Player* /*player*/);
+     void LearnMounts(Player* /*player*/);
+     void LoadFactionSpecificMounts();
++    void LoadAccountMounts(Player* /*player*/);
+     uint32 GetFactionSpecificMountId(uint32 /*spell_id*/);
+     void SaveHeirloom(Player* /*player*/, Item* /*item*/);
+     uint32 GetLearnRaceMask(Player* /*player*/);
+diff --git a/src/mod_accountbound_mounts.cpp b/src/mod_accountbound_mounts.cpp
+index 25c1fd9..c173410 100644
+--- a/src/mod_accountbound_mounts.cpp
++++ b/src/mod_accountbound_mounts.cpp
+@@ -61,6 +61,7 @@ void AccountBound::LoadFactionSpecificMounts()
+ void AccountBound::SaveMounts(Player* player)
+ {
+     std::string data = "";
++    std::vector<uint32> saved;
+ 
+     for (auto& mount : mounts)
+     {
+@@ -71,9 +72,12 @@ void AccountBound::SaveMounts(Player* player)
+ 
+         data.append(Acore::StringFormat("({}, {}, {}, {}, {}, {}, {}),", player->GetSession()->GetAccountId(), mount.SpellId, mount.AllowableRace, mount.AllowableClass, mount.RequiredLevel, mount.RequiredSkill, mount.RequiredSkillRank));
+ 
++        saved.push_back(mount.SpellId);
++
+         uint32 factionSpecificSpellId = GetFactionSpecificMountId(mount.SpellId);
+         if (factionSpecificSpellId > 0)
+         {
++            saved.push_back(factionSpecificSpellId);
+             data.append(Acore::StringFormat("({}, {}, {}, {}, {}, {}, {}),", player->GetSession()->GetAccountId(), factionSpecificSpellId, mount.AllowableRace == 690 ? 1101 : 690, mount.AllowableClass, mount.RequiredLevel, mount.RequiredSkill, mount.RequiredSkillRank));
+         }
+     }
+@@ -85,7 +89,28 @@ void AccountBound::SaveMounts(Player* player)
+ 
+         LoginDatabase.Execute("REPLACE INTO `account_bound_mounts` (`account_id`, `spell_id`, `allowable_race`, "
+             "`allowable_class`, `required_level`, `required_skill`, `required_skill_rank`) VALUES {}", data);
++
++        std::unique_lock lock(accountMountsLock);
++        accountMounts[player->GetSession()->GetAccountId()].insert(saved.begin(), saved.end());
++    }
++}
++
++// Every mount the account has, including those this character cannot learn yet (level, riding, class)
++void AccountBound::LoadAccountMounts(Player* player)
++{
++    uint32 accountId = player->GetSession()->GetAccountId();
++    std::unordered_set<uint32> spells;
++
++    if (QueryResult result = LoginDatabase.Query("SELECT `spell_id` FROM `account_bound_mounts` WHERE `account_id` = {}", accountId))
++    {
++        do
++        {
++            spells.insert(result->Fetch()[0].Get<uint32>());
++        } while (result->NextRow());
+     }
++
++    std::unique_lock lock(accountMountsLock);
++    accountMounts[accountId] = std::move(spells);
+ }
+ 
+ void AccountBound::LearnMounts(Player* player)
+diff --git a/src/mod_accountbound_player.cpp b/src/mod_accountbound_player.cpp
+index 9e14da8..577eaf2 100644
+--- a/src/mod_accountbound_player.cpp
++++ b/src/mod_accountbound_player.cpp
+@@ -54,8 +54,27 @@ void AccountBound::OnPlayerLevelChanged(Player* player, uint8 /*oldlevel*/)
+     }
+ }
+ 
++// The core hides bind on pickup items that teach a mount the account already has from this player's loot
++bool AccountBound::OnPlayerKnowsAccountMount(Player const* player, uint32 spellId)
++{
++    if (!EnableMounts || !player->GetSession())
++    {
++        return false;
++    }
++
++    std::shared_lock lock(accountMountsLock);
++    auto itr = accountMounts.find(player->GetSession()->GetAccountId());
++    return itr != accountMounts.end() && itr->second.count(spellId) > 0;
++}
++
+ void AccountBound::OnPlayerLogin(Player* player)
+ {
++    // Also in GM mode, which only stops saving and learning
++    if (EnableMounts)
++    {
++        LoadAccountMounts(player);
++    }
++
+     if (player->IsGameMaster() && !EnableGamemasters)
+     {
+         return;
 -- 
 2.34.1
 
