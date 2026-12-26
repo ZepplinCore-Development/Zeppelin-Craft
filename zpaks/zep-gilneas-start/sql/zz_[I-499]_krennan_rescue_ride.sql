@@ -18,9 +18,15 @@
 --   board (phase 1) -> path 359050 to the foot of the tree (the donor's MoveJump target is
 --   the last point) -> Krennan calls "Help! Up here!", the horse whispers the bar hint ->
 --   player casts 68219 Rescue Krennan (bar) -> triggers 68228: SUMMON 35907 at the nearest
---   35753 (TARGET_DEST_NEARBY_ENTRY, condition below) + KILL_CREDIT 35753 -> 35907 rides
---   the horse (second seat 5549, his own cast - section 4) -> board (phase 2) -> path 359051 back -> credit again (net),
---   Eject All Passengers 50630, despawn both.
+--   35753 (TARGET_DEST_NEARBY_ENTRY, condition below) + KILL_CREDIT 35753 -> the rider's own
+--   horse seats 35907 behind him (seat 5549, section 2c) -> board (phase 2) -> path 359051
+--   back -> credit again (net), Eject All Passengers 50630, despawn both.
+--
+-- The horse waits at the tree for as long as it takes (ACI-528): rescuing Krennan is the only
+-- way on. No stall net here, 68221 lasts forever (dbc/[I-499]_spell.sql, was 5 minutes) and
+-- seat 5548 has no Leave button (dbc/[I-499]_vehicleseat.sql). Because nothing times out any
+-- more, the two ways to be trapped are covered: abandoning the quest sets the rider down
+-- (section 2d), and a Krennan who fails to board does not stop the ride home (event 59).
 --
 -- Event phases separate the two PASSENGER_BOARDED events: phase 1 = waiting for the player,
 -- 2 = waiting for Krennan, 3 = riding home. A masked row never fires in phase 0, so
@@ -85,6 +91,27 @@ DELETE FROM spell_custom_attr WHERE spell_id = 900951;
 INSERT INTO spell_custom_attr (`spell_id`, `attributes`) VALUES (900951, 16777216);
 
 -- ============================================================
+-- 2c. Tell the rider's OWN horse that he cast Rescue Krennan (ACI-528). Several players can
+--    wait at the tree on horses standing on the same spot, so "the closest horse" (what
+--    Krennan used to board) can be somebody else's. 69745 is a stock dummy on the caster's
+--    vehicle (TARGET_UNIT_VEHICLE 94, no script): the horse gets SPELLHIT 69745.
+-- ============================================================
+DELETE FROM spell_linked_spell WHERE spell_trigger = 68219;
+INSERT INTO spell_linked_spell (`spell_trigger`, `spell_effect`, `type`, `comment`) VALUES
+  (68219, 69745, 0, 'Rescue Krennan - signal the horse the rider sits on (ACI-528)');
+
+-- ============================================================
+-- 2d. Riders must have 14293 in the log (incomplete, complete or rewarded). SmartAI checks
+--    this every second and sets anyone else down: abandoning the quest aboard would
+--    otherwise trap him, as Rescue Krennan needs the quest (ACI-528).
+-- ============================================================
+DELETE FROM conditions WHERE SourceTypeOrReferenceId = 16 AND SourceEntry = 35905;
+INSERT INTO conditions (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry`, `SourceId`, `ElseGroup`, `ConditionTypeOrReference`, `ConditionTarget`, `ConditionValue1`, `ConditionValue2`, `ConditionValue3`, `NegativeCondition`, `ErrorType`, `ErrorTextId`, `ScriptName`, `Comment`) VALUES
+  (16, 0, 35905, 0, 0, 9, 0, 14293, 0, 0, 0, 0, 0, '', 'King Greymane''s Horse - rider has Save Krennan Aranas in progress'),
+  (16, 0, 35905, 0, 1, 28, 0, 14293, 0, 0, 0, 0, 0, '', 'King Greymane''s Horse - or complete'),
+  (16, 0, 35905, 0, 2, 8, 0, 14293, 0, 0, 0, 0, 0, '', 'King Greymane''s Horse - or rewarded');
+
+-- ============================================================
 -- 3. King Greymane's Horse 35905
 -- ============================================================
 DELETE FROM smart_scripts WHERE source_type = 0 AND entryorguid = 35905;
@@ -102,30 +129,32 @@ INSERT INTO smart_scripts (`entryorguid`, `source_type`, `id`, `link`, `event_ty
   (35905, 0, 9, 0, 61, 0, 100, 0, 0, 0, 0, 0, 41, 2000, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Save Krennan - and the horse'),
   (35905, 0, 10, 0, 28, 3, 100, 0, 0, 0, 0, 0, 41, 1000, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Save Krennan - rider got off before the end -> despawn'),
   (35905, 0, 11, 0, 27, 1, 100, 0, 0, 0, 0, 0, 75, 900951, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 0, 'Save Krennan - rider aboard -> rider bar 900951 (Rescue Krennan, section 2b)'),
-  (35905, 0, 13, 0, 28, 0, 100, 0, 0, 0, 0, 0, 28, 900951, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 0, 'Save Krennan - any passenger off -> strip the rider bar');
+  (35905, 0, 13, 0, 28, 0, 100, 0, 0, 0, 0, 0, 28, 900951, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 0, 'Save Krennan - any passenger off -> strip the rider bar'),
+  (35905, 0, 14, 0, 8, 2, 100, 0, 69745, 0, 0, 0, 67, 2, 700, 700, 2000, 2000, 100, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Save Krennan - our rider cast Rescue Krennan -> seat Krennan in 0.7 s, then every 2 s until he is aboard (row 20)'),
+  (35905, 0, 15, 0, 8, 2, 100, 0, 69745, 0, 0, 0, 67, 1, 8000, 8000, 0, 0, 100, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Save Krennan - and arm the net: home in 8 s without him (row 16)'),
+  (35905, 0, 16, 0, 59, 2, 100, 0, 1, 0, 0, 0, 80, 3590501, 2, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Save Krennan - rescued but Krennan never boarded -> ride home anyway'),
+  (35905, 0, 17, 0, 60, 1, 100, 1, 60000, 60000, 0, 0, 41, 1000, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Save Krennan - nobody boarded within a minute -> despawn'),
+  (35905, 0, 18, 0, 17, 2, 100, 0, 35907, 0, 0, 0, 67, 2, 700, 700, 2000, 2000, 100, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Save Krennan - as row 14, when the horse itself cast it (pet bar cast: he is our summon)'),
+  (35905, 0, 19, 0, 17, 2, 100, 0, 35907, 0, 0, 0, 67, 1, 8000, 8000, 0, 0, 100, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Save Krennan - as row 15'),
+  (35905, 0, 20, 0, 59, 2, 100, 0, 2, 0, 0, 0, 86, 46598, 2, 19, 35907, 30, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Save Krennan - Krennan rides us (46598, triggered)');
 
--- Actionlists: event_param1/2 = delay BEFORE the row. The 600 s FORCE_DESPAWN is a stall
--- net (never strand a rider); the earliest armed despawn wins, so the end rows still rule.
+-- Actionlists: event_param1/2 = delay BEFORE the row. Krennan is NOT seated from an actionlist:
+-- he boards inside the cast, and the core refuses to start 3590501 (the ride home) while an
+-- actionlist row is being processed. Timed events (rows 14-20) do it instead.
 DELETE FROM smart_scripts WHERE source_type = 9 AND entryorguid IN (3590500, 3590501, 3590502, 3590700);
 INSERT INTO smart_scripts (`entryorguid`, `source_type`, `id`, `link`, `event_type`, `event_phase_mask`, `event_chance`, `event_flags`, `event_param1`, `event_param2`, `event_param3`, `event_param4`, `action_type`, `action_param1`, `action_param2`, `action_param3`, `action_param4`, `action_param5`, `action_param6`, `target_type`, `target_param1`, `target_param2`, `target_param3`, `target_param4`, `target_x`, `target_y`, `target_z`, `target_o`, `comment`) VALUES
   (3590500, 9, 0, 0, 0, 0, 100, 0, 0, 0, 0, 0, 22, 2, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Save Krennan - phase 2: next boarding is Krennan'),
   (3590500, 9, 1, 0, 0, 0, 100, 0, 2000, 2000, 0, 0, 53, 2, 359050, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Save Krennan - go (forcedMovement 2 = RUN)'),
-  (3590500, 9, 2, 0, 0, 0, 100, 0, 0, 0, 0, 0, 41, 600000, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Save Krennan - stall net'),
   (3590501, 9, 0, 0, 0, 0, 100, 0, 0, 0, 0, 0, 22, 3, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Save Krennan - phase 3: riding home'),
-  (3590501, 9, 1, 0, 0, 0, 100, 0, 1500, 1500, 0, 0, 53, 2, 359051, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Save Krennan - home (forcedMovement 2 = RUN)'),
-  (3590700, 9, 0, 0, 0, 0, 100, 0, 500, 500, 0, 0, 11, 46598, 2, 0, 0, 0, 0, 19, 35905, 15, 0, 0, 0, 0, 0, 0, 'Krennan (saved) - ride the nearest horse (46598, triggered)'),
-  (3590700, 9, 1, 0, 0, 0, 100, 0, 2000, 2000, 0, 0, 11, 46598, 2, 0, 0, 0, 0, 19, 35905, 15, 0, 0, 0, 0, 0, 0, 'Krennan (saved) - once more (no-op when already aboard: _EnterVehicle returns on the same vehicle)');
+  (3590501, 9, 1, 0, 0, 0, 100, 0, 1500, 1500, 0, 0, 53, 2, 359051, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Save Krennan - home (forcedMovement 2 = RUN)');
 
 -- ============================================================
--- 4. Krennan Aranas (saved) 35907: boards the horse himself (actionlist 3590700 above)
+-- 4. Krennan Aranas (saved) 35907: a passive passenger, seated by the horse (35905 row 20)
 -- ============================================================
--- 68219 Rescue Krennan has SPELL_ATTR6 0x1000 (originate from controller): the triggered
--- 68228 summon is credited to the RIDER, not the horse. So 35907 is the player's guardian,
--- the horse never gets SUMMONED_UNIT, and "owner/summoner" (target 23) is the player.
--- He therefore seats himself: 46598 Ride Vehicle Hardcoded (bp 0 -> seat -1) on the
--- closest 35905 takes the first free eligible seat - 5549, via flagsB USABLE_FORCED_4
--- (the player holds 5548). Verified in the f242 bot test 2026-12-13.
+-- The player's Rescue Krennan makes 35907 the player's guardian, so the horse gets no
+-- SUMMONED_UNIT for him: spell_linked_spell (section 2c) tells it instead. 46598 Ride Vehicle
+-- Hardcoded (bp 0 -> seat -1) takes the first free eligible seat - 5549, via flagsB
+-- USABLE_FORCED_4 (the player holds 5548).
 DELETE FROM smart_scripts WHERE source_type = 0 AND entryorguid = 35907;
 INSERT INTO smart_scripts (`entryorguid`, `source_type`, `id`, `link`, `event_type`, `event_phase_mask`, `event_chance`, `event_flags`, `event_param1`, `event_param2`, `event_param3`, `event_param4`, `action_type`, `action_param1`, `action_param2`, `action_param3`, `action_param4`, `action_param5`, `action_param6`, `target_type`, `target_param1`, `target_param2`, `target_param3`, `target_param4`, `target_x`, `target_y`, `target_z`, `target_o`, `comment`) VALUES
-  (35907, 0, 0, 0, 54, 0, 100, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Krennan (saved) - passive passenger'),
-  (35907, 0, 1, 0, 54, 0, 100, 0, 0, 0, 0, 0, 80, 3590700, 2, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Krennan (saved) - on summon -> board the horse');
+  (35907, 0, 0, 0, 54, 0, 100, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Krennan (saved) - passive passenger');

@@ -39,6 +39,11 @@ INSERT INTO spell SET
 -- Kept: ALLOW_WHILE_RIDING_VEHICLE 0x1000 (client vehicle-seat check).
 UPDATE spell SET `attributes_ex_6` = 4096 WHERE id = 68219;  -- was 266240 (0x41000)
 
+-- 68221 Summon Greymane's Horse: the horse lasts until the ride ends (its SmartAI despawns it,
+-- zz_[I-499]_krennan_rescue_ride.sql). It was a 5 minute summon, which dropped a player who had
+-- not yet rescued Krennan at the tree (ACI-528).
+UPDATE spell SET `duration_index` = 21 WHERE id = 68221;  -- was 5 (300 s)
+
 -- I-499, quest 14212 "Sacrifices": 900954 Crowley's Horse Bar - aura 293 -> OverrideSpellData
 -- 463 (67063 Throw Torch). Clone of 900951 above, icon of 67063. Added by the horse SmartAI
 -- when the rider boards, stripped on any passenger removal and before the eject

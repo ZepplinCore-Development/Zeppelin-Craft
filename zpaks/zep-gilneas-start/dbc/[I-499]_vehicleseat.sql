@@ -3,13 +3,14 @@
 -- VEHICLE_SEAT_FLAG_CAN_CONTROL (0x800): a PLAYER in such a seat charms the vehicle
 -- (Vehicle::AddPassenger) and SmartAI stops updating, so the escort path never moves.
 -- Clear only that bit; CAN_CAST 0x20000000 stays (vehicle frame + Leave button in the stock
--- UI), and CAN_ENTER_OR_EXIT 0x2000000 stays, so the summon's Ride Vehicle seats the player
--- here. The vehicle's own PET_SPELLS bar does NOT work on an uncontrolled seat in the real
+-- UI). CAN_ENTER_OR_EXIT 0x2000000 is cleared too (ACI-528): no Leave button, rescuing
+-- Krennan is the only way off. The summon's Ride Vehicle still seats the player here: the
+-- lower-anim bits 0x1/0x2 make AC's VehicleSeatEntry::CanEnterOrExit true (as seat 5106). The vehicle's own PET_SPELLS bar does NOT work on an uncontrolled seat in the real
 -- client: Rescue Krennan reaches the rider as an override bar instead
 -- ([I-499]_overridespelldata.sql / [I-499]_spell.sql 900951).
 -- Vehicle 494 is used by 35905 only. The server reads VehicleSeat.dbc too: PATCH-Z
 -- parse build + worldserver restart.
-UPDATE vehicleseat SET `flags` = 1645248523 WHERE id = 5548;  -- was 1645250571 (0x6210880b), -0x800
+UPDATE vehicleseat SET `flags` = 1611694091 WHERE id = 5548;  -- was 1645250571 (0x6210880b), -0x800 -0x2000000
 
 -- I-499, quest 14212 "Sacrifices": Crowley's Horse 35231 (vehicle 463) is an AI-driven
 -- ride too (zz_[I-499]_sacrifices.sql); Lord Darius Crowley 35230 sits in seat 5107. The
