@@ -115,6 +115,8 @@ INSERT INTO quest_template SET
   RewardXPDifficulty = 5,
   RewardSpell = 19179,
   StartItem = @DUST,
+  ItemDrop1 = @DUST, -- takes a leftover dust at turn-in (ACI-468)
+  ItemDropQuantity1 = 1,
   AllowableRaces = 2048,
   RequiredNpcOrGo1 = 12138,
   RequiredNpcOrGoCount1 = 1,
