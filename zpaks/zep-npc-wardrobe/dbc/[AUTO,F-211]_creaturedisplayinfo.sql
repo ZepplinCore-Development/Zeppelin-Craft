@@ -239,3 +239,163 @@ INSERT INTO `creaturedisplayinfo` SET
   `praticle_color_id` = 0,
   `creature_geoset_data` = 0,
   `obj_effect_package_id` = 0;
+
+-- orgrimmar_grunt: retired male, alias of display 900301
+DELETE FROM `creaturedisplayinfo` WHERE `id` = 900303;
+INSERT INTO `creaturedisplayinfo` SET
+  `id` = 900303,
+  `model_id` = 51,
+  `sound_id` = 0,
+  `extended_display_info_id` = 900301,
+  `creature_model_scale` = 1.0,
+  `creature_model_alpha` = 255,
+  `texture_variation_1` = '',
+  `texture_variation_2` = '',
+  `texture_variation_3` = '',
+  `portrait_texture_name` = '',
+  `blood_level` = 0,
+  `blood_id` = 0,
+  `npc_sound_id` = 60,
+  `praticle_color_id` = 0,
+  `creature_geoset_data` = 0,
+  `obj_effect_package_id` = 0;
+
+-- orgrimmar_grunt: retired male, alias of display 900302
+DELETE FROM `creaturedisplayinfo` WHERE `id` = 900304;
+INSERT INTO `creaturedisplayinfo` SET
+  `id` = 900304,
+  `model_id` = 51,
+  `sound_id` = 0,
+  `extended_display_info_id` = 900302,
+  `creature_model_scale` = 1.0,
+  `creature_model_alpha` = 255,
+  `texture_variation_1` = '',
+  `texture_variation_2` = '',
+  `texture_variation_3` = '',
+  `portrait_texture_name` = '',
+  `blood_level` = 0,
+  `blood_id` = 0,
+  `npc_sound_id` = 60,
+  `praticle_color_id` = 0,
+  `creature_geoset_data` = 0,
+  `obj_effect_package_id` = 0;
+
+-- orgrimmar_grunt: retired female, alias of display 900305
+DELETE FROM `creaturedisplayinfo` WHERE `id` = 900307;
+INSERT INTO `creaturedisplayinfo` SET
+  `id` = 900307,
+  `model_id` = 52,
+  `sound_id` = 0,
+  `extended_display_info_id` = 900305,
+  `creature_model_scale` = 1.0,
+  `creature_model_alpha` = 255,
+  `texture_variation_1` = '',
+  `texture_variation_2` = '',
+  `texture_variation_3` = '',
+  `portrait_texture_name` = '',
+  `blood_level` = 0,
+  `blood_id` = 0,
+  `npc_sound_id` = 58,
+  `praticle_color_id` = 0,
+  `creature_geoset_data` = 0,
+  `obj_effect_package_id` = 0;
+
+-- orgrimmar_grunt: retired female, alias of display 900306
+DELETE FROM `creaturedisplayinfo` WHERE `id` = 900308;
+INSERT INTO `creaturedisplayinfo` SET
+  `id` = 900308,
+  `model_id` = 52,
+  `sound_id` = 0,
+  `extended_display_info_id` = 900306,
+  `creature_model_scale` = 1.0,
+  `creature_model_alpha` = 255,
+  `texture_variation_1` = '',
+  `texture_variation_2` = '',
+  `texture_variation_3` = '',
+  `portrait_texture_name` = '',
+  `blood_level` = 0,
+  `blood_id` = 0,
+  `npc_sound_id` = 58,
+  `praticle_color_id` = 0,
+  `creature_geoset_data` = 0,
+  `obj_effect_package_id` = 0;
+
+-- maghar_heritage_grunt: retired female, alias of display 900331
+DELETE FROM `creaturedisplayinfo` WHERE `id` = 900313;
+INSERT INTO `creaturedisplayinfo` SET
+  `id` = 900313,
+  `model_id` = 52,
+  `sound_id` = 0,
+  `extended_display_info_id` = 900331,
+  `creature_model_scale` = 1.0,
+  `creature_model_alpha` = 255,
+  `texture_variation_1` = '',
+  `texture_variation_2` = '',
+  `texture_variation_3` = '',
+  `portrait_texture_name` = '',
+  `blood_level` = 0,
+  `blood_id` = 0,
+  `npc_sound_id` = 58,
+  `praticle_color_id` = 0,
+  `creature_geoset_data` = 0,
+  `obj_effect_package_id` = 0;
+
+-- maghar_heritage_grunt: retired female, alias of display 900332
+DELETE FROM `creaturedisplayinfo` WHERE `id` = 900314;
+INSERT INTO `creaturedisplayinfo` SET
+  `id` = 900314,
+  `model_id` = 52,
+  `sound_id` = 0,
+  `extended_display_info_id` = 900332,
+  `creature_model_scale` = 1.0,
+  `creature_model_alpha` = 255,
+  `texture_variation_1` = '',
+  `texture_variation_2` = '',
+  `texture_variation_3` = '',
+  `portrait_texture_name` = '',
+  `blood_level` = 0,
+  `blood_id` = 0,
+  `npc_sound_id` = 58,
+  `praticle_color_id` = 0,
+  `creature_geoset_data` = 0,
+  `obj_effect_package_id` = 0;
+
+-- maghar_heritage_orgbelt_grunt: retired male, alias of display 900311
+DELETE FROM `creaturedisplayinfo` WHERE `id` = 900341;
+INSERT INTO `creaturedisplayinfo` SET
+  `id` = 900341,
+  `model_id` = 51,
+  `sound_id` = 0,
+  `extended_display_info_id` = 900311,
+  `creature_model_scale` = 1.0,
+  `creature_model_alpha` = 255,
+  `texture_variation_1` = '',
+  `texture_variation_2` = '',
+  `texture_variation_3` = '',
+  `portrait_texture_name` = '',
+  `blood_level` = 0,
+  `blood_id` = 0,
+  `npc_sound_id` = 60,
+  `praticle_color_id` = 0,
+  `creature_geoset_data` = 0,
+  `obj_effect_package_id` = 0;
+
+-- maghar_heritage_orgbelt_grunt: retired female, alias of display 900331
+DELETE FROM `creaturedisplayinfo` WHERE `id` = 900342;
+INSERT INTO `creaturedisplayinfo` SET
+  `id` = 900342,
+  `model_id` = 52,
+  `sound_id` = 0,
+  `extended_display_info_id` = 900331,
+  `creature_model_scale` = 1.0,
+  `creature_model_alpha` = 255,
+  `texture_variation_1` = '',
+  `texture_variation_2` = '',
+  `texture_variation_3` = '',
+  `portrait_texture_name` = '',
+  `blood_level` = 0,
+  `blood_id` = 0,
+  `npc_sound_id` = 58,
+  `praticle_color_id` = 0,
+  `creature_geoset_data` = 0,
+  `obj_effect_package_id` = 0;

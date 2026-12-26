@@ -91,7 +91,10 @@ def wardrobe_build(zpak_name, retail_build):
     """Build all outfit manifests in a zpak.
 
     Regenerates [AUTO,<task>] DBC/world SQL, item assets and NPC bakes, and removes
-    files a previous build produced that are no longer needed. Apply afterwards with
+    files a previous build produced that are no longer needed. A display id that stops
+    being built gets an alias row to a current display of the same model and sex (registry:
+    wardrobe_ids.json "displays"; "deleted": "<why>" on an entry turns that off).
+    --zpak also takes an absolute path (a scratch copy; keep the folder name). Apply afterwards with
     `zep dbc db apply --changed`, `zep world sql changed`, `zep build patch-mpq -p Z --parse-build`.
     """
     from lib.wardrobe.builder import WardrobeBuilder
@@ -121,6 +124,15 @@ def wardrobe_build(zpak_name, retail_build):
             if not p.exists() or p.read_text() != content:
                 p.write_text(content)
                 written.append(rel)
+    # a task with no manifest and no retired display left: its files would name bakes finish() deletes
+    kept = {rel for fs in files.values() for rel in fs}
+    for pat in ('dbc/[[]AUTO,*[]]_itemdisplayinfo.sql', 'dbc/[[]AUTO,*[]]_item.sql',
+                'dbc/[[]AUTO,*[]]_creaturedisplayinfoextra.sql', 'dbc/[[]AUTO,*[]]_creaturedisplayinfo.sql',
+                'sql/zz_[[]AUTO,*[]]_wardrobe.sql'):
+        for old in zpak.glob(pat):
+            if str(old.relative_to(zpak)) not in kept:
+                old.unlink()
+                click.echo(f'   removed stale {old.relative_to(zpak)}')
     removed = b.finish()
     click.echo(f'\nSQL changed: {", ".join(written) or "none"}')
     if removed:

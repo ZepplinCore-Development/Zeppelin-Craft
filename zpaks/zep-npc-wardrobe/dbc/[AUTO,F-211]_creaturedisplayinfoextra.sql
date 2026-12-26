@@ -299,3 +299,27 @@ INSERT INTO `creaturedisplayinfoextra` SET
   `cape_id` = 0,
   `can_equip` = 0,
   `texture` = 'CreatureDisplayExtra-900306_HD.blp';
+
+-- orgrimmar_grunt: retired male, alias of display 900301: its own bake no longer ships
+DELETE FROM `creaturedisplayinfoextra` WHERE `id` = 900303;
+
+-- orgrimmar_grunt: retired male, alias of display 900302: its own bake no longer ships
+DELETE FROM `creaturedisplayinfoextra` WHERE `id` = 900304;
+
+-- orgrimmar_grunt: retired female, alias of display 900305: its own bake no longer ships
+DELETE FROM `creaturedisplayinfoextra` WHERE `id` = 900307;
+
+-- orgrimmar_grunt: retired female, alias of display 900306: its own bake no longer ships
+DELETE FROM `creaturedisplayinfoextra` WHERE `id` = 900308;
+
+-- maghar_heritage_grunt: retired female, alias of display 900331: its own bake no longer ships
+DELETE FROM `creaturedisplayinfoextra` WHERE `id` = 900313;
+
+-- maghar_heritage_grunt: retired female, alias of display 900332: its own bake no longer ships
+DELETE FROM `creaturedisplayinfoextra` WHERE `id` = 900314;
+
+-- maghar_heritage_orgbelt_grunt: retired male, alias of display 900311: its own bake no longer ships
+DELETE FROM `creaturedisplayinfoextra` WHERE `id` = 900341;
+
+-- maghar_heritage_orgbelt_grunt: retired female, alias of display 900331: its own bake no longer ships
+DELETE FROM `creaturedisplayinfoextra` WHERE `id` = 900342;

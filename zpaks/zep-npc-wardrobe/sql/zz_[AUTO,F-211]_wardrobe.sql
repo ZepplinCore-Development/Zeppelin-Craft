@@ -137,6 +137,86 @@ INSERT INTO creature_model_info SET
   DisplayID_Other_Gender = 0,
   VerifiedBuild = 0;
 
+-- orgrimmar_grunt: retired male, alias of display 900301
+DELETE FROM creature_model_info WHERE DisplayID = 900303;
+INSERT INTO creature_model_info SET
+  DisplayID = 900303,
+  BoundingRadius = 0.372,
+  CombatReach = 1.5,
+  Gender = 0,
+  DisplayID_Other_Gender = 0,
+  VerifiedBuild = 0;
+
+-- orgrimmar_grunt: retired male, alias of display 900302
+DELETE FROM creature_model_info WHERE DisplayID = 900304;
+INSERT INTO creature_model_info SET
+  DisplayID = 900304,
+  BoundingRadius = 0.372,
+  CombatReach = 1.5,
+  Gender = 0,
+  DisplayID_Other_Gender = 0,
+  VerifiedBuild = 0;
+
+-- orgrimmar_grunt: retired female, alias of display 900305
+DELETE FROM creature_model_info WHERE DisplayID = 900307;
+INSERT INTO creature_model_info SET
+  DisplayID = 900307,
+  BoundingRadius = 0.236,
+  CombatReach = 1.5,
+  Gender = 1,
+  DisplayID_Other_Gender = 0,
+  VerifiedBuild = 0;
+
+-- orgrimmar_grunt: retired female, alias of display 900306
+DELETE FROM creature_model_info WHERE DisplayID = 900308;
+INSERT INTO creature_model_info SET
+  DisplayID = 900308,
+  BoundingRadius = 0.236,
+  CombatReach = 1.5,
+  Gender = 1,
+  DisplayID_Other_Gender = 0,
+  VerifiedBuild = 0;
+
+-- maghar_heritage_grunt: retired female, alias of display 900331
+DELETE FROM creature_model_info WHERE DisplayID = 900313;
+INSERT INTO creature_model_info SET
+  DisplayID = 900313,
+  BoundingRadius = 0.236,
+  CombatReach = 1.5,
+  Gender = 1,
+  DisplayID_Other_Gender = 0,
+  VerifiedBuild = 0;
+
+-- maghar_heritage_grunt: retired female, alias of display 900332
+DELETE FROM creature_model_info WHERE DisplayID = 900314;
+INSERT INTO creature_model_info SET
+  DisplayID = 900314,
+  BoundingRadius = 0.236,
+  CombatReach = 1.5,
+  Gender = 1,
+  DisplayID_Other_Gender = 0,
+  VerifiedBuild = 0;
+
+-- maghar_heritage_orgbelt_grunt: retired male, alias of display 900311
+DELETE FROM creature_model_info WHERE DisplayID = 900341;
+INSERT INTO creature_model_info SET
+  DisplayID = 900341,
+  BoundingRadius = 0.372,
+  CombatReach = 1.5,
+  Gender = 0,
+  DisplayID_Other_Gender = 0,
+  VerifiedBuild = 0;
+
+-- maghar_heritage_orgbelt_grunt: retired female, alias of display 900331
+DELETE FROM creature_model_info WHERE DisplayID = 900342;
+INSERT INTO creature_model_info SET
+  DisplayID = 900342,
+  BoundingRadius = 0.236,
+  CombatReach = 1.5,
+  Gender = 1,
+  DisplayID_Other_Gender = 0,
+  VerifiedBuild = 0;
+
 -- creature 14304: whole model list owned by manifest bfa_honorbound_korkron (stock rows replaced)
 DELETE FROM creature_template_model WHERE CreatureID = 14304;
 INSERT INTO creature_template_model (CreatureID, Idx, CreatureDisplayID, DisplayScale, Probability, VerifiedBuild) VALUES (14304, 0, 900321, 1, 1, 0);

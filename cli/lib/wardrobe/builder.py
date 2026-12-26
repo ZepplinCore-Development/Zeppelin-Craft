@@ -20,10 +20,17 @@ ship, its CreatureDisplayInfoExtra row does not: it goes to <zpak>/display_optio
 ({display: {ship: name, options: {name: row}}}), where the F-216 picker offers it as a card on that
 display and hd_curate ships the row of the picked option. The display's own manifest names its
 option with "option" (the default that ships).
+
+Retired displays (ACT-198): wardrobe_ids.json "displays" registers every display id ever emitted. A
+creature keeps the display it rolled when it spawned, so an id no manifest builds any more must not
+lose its row (blue cube) or its bake (untextured): _retire() writes it an alias row, a copy of a
+current display of the same model and sex. To delete an id for good instead, add
+"deleted": "<why>" to its registry entry and DELETE its rows in a hand-written file.
 """
 
 import hashlib
 import json
+import re
 import shutil
 from collections import defaultdict
 from dataclasses import dataclass, field
@@ -117,6 +124,8 @@ class WardrobeBuilder:
         self.prov_path = self.zpak / 'asset_provenance.json'
         self.produced: Dict[str, Dict] = {}
         self.skipped_existing: List[str] = []    # paths the client already ships (_write)
+        self.registry: Dict[str, Dict] = self.ids.setdefault('displays', {})   # every display id ever emitted
+        self.emitted: Dict[int, Dict] = {}          # display -> {display: row, info: creature_model_info row}
         self.options: Dict[int, Dict] = {}          # display -> {ship, options: {name: CDIExtra row}}
         self._case: Dict[str, str] = {}
         self.items: Dict[Tuple[int, int], ImportedItem] = {}
@@ -437,6 +446,7 @@ class WardrobeBuilder:
         """Build all manifests; returns {task: {relative file: content}} of SQL to write."""
         out = defaultdict(lambda: defaultdict(list))
         claimed, deferred = {}, []
+        self._register_from_disk()
         for mp in sorted(manifests):
             m = json.loads(mp.read_text())
             task, name, kind, race = m['task'], m['name'], m['kind'], int(m['race'])
@@ -482,7 +492,7 @@ class WardrobeBuilder:
             if m.get('option_of'):
                 # another look of a display another manifest builds: its bake + items, no row
                 did = int(m['option_of'])
-                self._emit_variant(out[task], did, race, variants[0], items, int(m['base_display'][str(variants[0]['gender'])]),
+                self._emit_variant(out[task], task, did, race, variants[0], items, int(m['base_display'][str(variants[0]['gender'])]),
                                    name, option=str(m['option']), ships=False)
                 for s, i in items.items():
                     if not isinstance(i, StockDisplay):
@@ -497,7 +507,7 @@ class WardrobeBuilder:
                     raise ValueError(f'display {did} claimed by both {claimed[did]} and {name}')
                 claimed[did] = name
                 worn = {s: i for s, i in items.items() if s not in v.get('omit', [])}
-                self._emit_variant(out[task], did, race, v, worn, base[v['gender']], name,
+                self._emit_variant(out[task], task, did, race, v, worn, base[v['gender']], name,
                                    option=m.get('option'), ships=True)
             self._emit_weapons(out[task], m)
             deferred.append((task, m, ids[:len(variants)]))
@@ -509,6 +519,7 @@ class WardrobeBuilder:
         lost = [d for d, o in self.options.items() if d not in claimed]
         if lost:
             raise ValueError(f'option_of names display(s) {lost} that no manifest builds')
+        self._retire(out)
         op = self.zpak / 'display_options.json'
         multi = {str(d): o for d, o in sorted(self.options.items()) if len(o['options']) > 1}
         if multi:
@@ -546,7 +557,73 @@ class WardrobeBuilder:
             raise ValueError(f'{m["name"]}: {len(vs)} variants exceeds the cap of {MAX_VARIANTS}')
         return vs
 
-    def _emit_variant(self, out, did, race, v, worn, base_display, name, option: Optional[str] = None,
+    # -- retired displays ---------------------------------------------------------------
+    @staticmethod
+    def _model_info_row(did: int, mi: Dict) -> Dict:
+        return dict(DisplayID=did, BoundingRadius=float(mi['BoundingRadius']), CombatReach=float(mi['CombatReach']),
+                    Gender=int(mi['Gender']), DisplayID_Other_Gender=0, VerifiedBuild=0)
+
+    def _register_from_disk(self) -> None:
+        """Register displays the previous build's SQL emits but the registry lacks (a zpak built before the
+        registry existed). Alias rows carry another comment, so they never match."""
+        for f in sorted((self.zpak / 'dbc').glob('[[]AUTO,*[]]_creaturedisplayinfo.sql')):
+            task = re.match(r'\[AUTO,([^\]]+)\]', f.name).group(1)
+            extra = f.with_name(f.name.replace('_creaturedisplayinfo.', '_creaturedisplayinfoextra.'))
+            sex = dict(re.findall(r'`id` = (\d+),\n  `race` = \d+,\n  `gender` = (\d+)', extra.read_text())) if extra.exists() else {}
+            for name, base, did, model in re.findall(
+                    r'^-- (\S+): model/sound of stock display (\d+)\nDELETE [^\n]*\nINSERT [^\n]*\n'
+                    r'  `id` = (\d+),\n  `model_id` = (\d+)', f.read_text(), re.M):
+                if did not in self.registry and did in sex:
+                    self.registry[did] = dict(task=task, name=name, model=int(model), gender=int(sex[did]), base=int(base))
+
+    def _alias_target(self, did: int, e: Dict) -> int:
+        """The display a retired id copies: the alias it already has while that is still current, else its
+        base display, its own manifest, its own task or any other current display (first one with the same
+        slots omitted, then the lowest id) - always the same model and sex. None left: the stock base display."""
+        same = [d for d in sorted(self.emitted)
+                if (self.registry[str(d)]['model'], self.registry[str(d)]['gender']) == (e['model'], e['gender'])]
+        if e.get('alias') in same:
+            return e['alias']
+        if same:
+            def rank(d):
+                c = self.registry[str(d)]
+                return (d != e['base'], (c['task'], c['name']) != (e['task'], e['name']), c['task'] != e['task'],
+                        c.get('omit', []) != e.get('omit', []), d)
+            return min(same, key=rank)
+        b, seen = int(e['base']), {did}
+        while str(b) in self.registry and b not in self.emitted and b not in seen:   # its base is retired too
+            seen.add(b)
+            b = int(self.registry[str(b)]['base'])
+        return b
+
+    def _retire(self, out) -> None:
+        """Alias rows for every registered display this build did not emit, in the files of the id's own task."""
+        for did_s, e in sorted(self.registry.items(), key=lambda kv: int(kv[0])):
+            did = int(did_s)
+            if did in self.emitted or e.get('deleted'):
+                continue
+            target = self._alias_target(did, e)
+            sex = 'male' if e['gender'] == 0 else 'female'
+            if target in self.emitted:
+                disp, info = self.emitted[target]['display'], self.emitted[target]['info']
+            else:
+                rows = self.dbc(f'SELECT * FROM creaturedisplayinfo WHERE id = {target}')
+                mi = self.world(f'SELECT BoundingRadius, CombatReach, Gender FROM creature_model_info WHERE DisplayID = {target}')
+                if str(target) in self.registry or not rows or not mi:
+                    raise ValueError(f'retired display {did} ({e["name"]}): no current display of model {e["model"]} '
+                                     f'{sex}, and no usable stock display {target}')
+                disp, info = rows[0], self._model_info_row(did, mi[0])
+            new = e.get('alias') != target
+            e['alias'] = target
+            parts = out[e['task']]
+            note = f'{e["name"]}: retired {sex}, alias of display {target}'
+            parts['display'].append(insert_set('creaturedisplayinfo', 'id', dict(disp, id=did), note))
+            parts['extra'].append(f'-- {note}: its own bake no longer ships\n'
+                                  f'DELETE FROM `creaturedisplayinfoextra` WHERE `id` = {did};\n')
+            parts['world_model_info'].append(insert_set('creature_model_info', 'DisplayID', dict(info, DisplayID=did), note, backtick=False))
+            self.echo(f'   retired display {did} ({e["name"]}, {sex}): alias of {target}' + (' (new)' if new else ''))
+
+    def _emit_variant(self, out, task, did, race, v, worn, base_display, name, option: Optional[str] = None,
                       ships: bool = True) -> None:
         g = int(v['gender'])
         # an option that is not the display's own manifest: its bake gets the option in its name
@@ -595,9 +672,11 @@ class WardrobeBuilder:
         mi = self.world(f'SELECT BoundingRadius, CombatReach, Gender FROM creature_model_info WHERE DisplayID = {base_display}')
         if not mi:
             raise ValueError(f'stock display {base_display} has no creature_model_info')
-        out['world_model_info'].append(insert_set('creature_model_info', 'DisplayID', dict(
-            DisplayID=did, BoundingRadius=float(mi[0]['BoundingRadius']), CombatReach=float(mi[0]['CombatReach']),
-            Gender=int(mi[0]['Gender']), DisplayID_Other_Gender=0, VerifiedBuild=0), backtick=False))
+        info = self._model_info_row(did, mi[0])
+        out['world_model_info'].append(insert_set('creature_model_info', 'DisplayID', info, backtick=False))
+        self.emitted[did] = {'display': disp, 'info': info}
+        self.registry[str(did)] = dict(task=task, name=name, model=disp['model_id'], gender=g, base=base_display,
+                                       **({'omit': sorted(v['omit'])} if v.get('omit') else {}))
         geos = self._missing_geosets(int(bd['model_id']), worn)
         self.echo(f'   display {did}: {"M" if g == 0 else "F"} skin {v["skin_color"]} face {v["face_type"]} '
                   f'hair {v["hair_style"]}/{v["hair_color"]} fh {v["facial_hair"]}{omit}'

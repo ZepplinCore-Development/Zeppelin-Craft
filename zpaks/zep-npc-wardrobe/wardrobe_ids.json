@@ -1,4 +1,660 @@
 {
+ "displays": {
+  "900301": {
+   "base": 4602,
+   "gender": 0,
+   "model": 51,
+   "name": "orgrimmar_grunt",
+   "task": "F-211"
+  },
+  "900302": {
+   "base": 4602,
+   "gender": 0,
+   "model": 51,
+   "name": "orgrimmar_grunt",
+   "omit": [
+    "tabard"
+   ],
+   "task": "F-211"
+  },
+  "900303": {
+   "alias": 900301,
+   "base": 4602,
+   "gender": 0,
+   "model": 51,
+   "name": "orgrimmar_grunt",
+   "task": "F-211"
+  },
+  "900304": {
+   "alias": 900302,
+   "base": 4602,
+   "gender": 0,
+   "model": 51,
+   "name": "orgrimmar_grunt",
+   "omit": [
+    "tabard"
+   ],
+   "task": "F-211"
+  },
+  "900305": {
+   "base": 4260,
+   "gender": 1,
+   "model": 52,
+   "name": "orgrimmar_grunt",
+   "task": "F-211"
+  },
+  "900306": {
+   "base": 4260,
+   "gender": 1,
+   "model": 52,
+   "name": "orgrimmar_grunt",
+   "omit": [
+    "tabard"
+   ],
+   "task": "F-211"
+  },
+  "900307": {
+   "alias": 900305,
+   "base": 4260,
+   "gender": 1,
+   "model": 52,
+   "name": "orgrimmar_grunt",
+   "task": "F-211"
+  },
+  "900308": {
+   "alias": 900306,
+   "base": 4260,
+   "gender": 1,
+   "model": 52,
+   "name": "orgrimmar_grunt",
+   "omit": [
+    "tabard"
+   ],
+   "task": "F-211"
+  },
+  "900311": {
+   "base": 4602,
+   "gender": 0,
+   "model": 51,
+   "name": "maghar_heritage_grunt",
+   "task": "F-211"
+  },
+  "900312": {
+   "base": 4602,
+   "gender": 0,
+   "model": 51,
+   "name": "maghar_heritage_grunt",
+   "task": "F-211"
+  },
+  "900313": {
+   "alias": 900331,
+   "base": 4260,
+   "gender": 1,
+   "model": 52,
+   "name": "maghar_heritage_grunt",
+   "task": "F-211"
+  },
+  "900314": {
+   "alias": 900332,
+   "base": 4260,
+   "gender": 1,
+   "model": 52,
+   "name": "maghar_heritage_grunt",
+   "task": "F-211"
+  },
+  "900321": {
+   "base": 14360,
+   "gender": 0,
+   "model": 51,
+   "name": "bfa_honorbound_korkron",
+   "task": "F-211"
+  },
+  "900322": {
+   "base": 14360,
+   "gender": 0,
+   "model": 51,
+   "name": "bfa_honorbound_korkron",
+   "task": "F-211"
+  },
+  "900323": {
+   "base": 14362,
+   "gender": 1,
+   "model": 52,
+   "name": "bfa_honorbound_korkron",
+   "task": "F-211"
+  },
+  "900324": {
+   "base": 14362,
+   "gender": 1,
+   "model": 52,
+   "name": "bfa_honorbound_korkron",
+   "task": "F-211"
+  },
+  "900331": {
+   "base": 4260,
+   "gender": 1,
+   "model": 52,
+   "name": "maghar_heritage_grunt",
+   "task": "F-211"
+  },
+  "900332": {
+   "base": 4260,
+   "gender": 1,
+   "model": 52,
+   "name": "maghar_heritage_grunt",
+   "task": "F-211"
+  },
+  "900341": {
+   "alias": 900311,
+   "base": 4602,
+   "gender": 0,
+   "model": 51,
+   "name": "maghar_heritage_orgbelt_grunt",
+   "task": "F-211"
+  },
+  "900342": {
+   "alias": 900331,
+   "base": 4260,
+   "gender": 1,
+   "model": 52,
+   "name": "maghar_heritage_orgbelt_grunt",
+   "task": "F-211"
+  },
+  "900500": {
+   "base": 900529,
+   "gender": 0,
+   "model": 49,
+   "name": "custom_900529",
+   "task": "F-216"
+  },
+  "900501": {
+   "base": 2087,
+   "gender": 0,
+   "model": 59,
+   "name": "f220_band_taurenmaleskin_male_look",
+   "task": "F-220"
+  },
+  "900502": {
+   "base": 4083,
+   "deleted": "only ever on unspawned preview creatures; rows deleted by [F-220]_retired_displays.sql",
+   "gender": 0,
+   "model": 185,
+   "name": "f220_felbat_trollbatriderskin_male_fake",
+   "task": "F-220"
+  },
+  "900503": {
+   "base": 4083,
+   "gender": 0,
+   "model": 185,
+   "name": "f220_felbat_trollbatriderskin_male_look",
+   "task": "F-220"
+  },
+  "900504": {
+   "base": 1139,
+   "deleted": "only ever on unspawned preview creatures; rows deleted by [F-220]_retired_displays.sql",
+   "gender": 0,
+   "model": 51,
+   "name": "f220_felorcnetherdrake_felorcmaledrakeriderskin_male_fake",
+   "task": "F-220"
+  },
+  "900505": {
+   "base": 1139,
+   "gender": 0,
+   "model": 51,
+   "name": "f220_felorcnetherdrake_felorcmaledrakeriderskin_male_look",
+   "task": "F-220"
+  },
+  "900506": {
+   "base": 1889,
+   "deleted": "only ever on unspawned preview creatures; rows deleted by [F-220]_retired_displays.sql",
+   "gender": 0,
+   "model": 182,
+   "name": "f220_gnomerocketcar_gnomepounderpilotskin_yellow_01_male_fake",
+   "task": "F-220"
+  },
+  "900507": {
+   "base": 1889,
+   "gender": 0,
+   "model": 182,
+   "name": "f220_gnomerocketcar_gnomepounderpilotskin_yellow_01_male_look",
+   "task": "F-220"
+  },
+  "900508": {
+   "base": 1889,
+   "deleted": "only ever on unspawned preview creatures; rows deleted by [F-220]_retired_displays.sql",
+   "gender": 0,
+   "model": 182,
+   "name": "f220_gnomespidertank_pilotarmor_yellow_01_male_fake",
+   "task": "F-220"
+  },
+  "900509": {
+   "base": 1889,
+   "gender": 0,
+   "model": 182,
+   "name": "f220_gnomespidertank_pilotarmor_yellow_01_male_look",
+   "task": "F-220"
+  },
+  "900510": {
+   "base": 1832,
+   "deleted": "only ever on unspawned preview creatures; rows deleted by [F-220]_retired_displays.sql",
+   "gender": 0,
+   "model": 182,
+   "name": "f220_gnomespidertank_pilotskin_yellow_01_male_fake",
+   "task": "F-220"
+  },
+  "900511": {
+   "base": 1832,
+   "gender": 0,
+   "model": 182,
+   "name": "f220_gnomespidertank_pilotskin_yellow_01_male_look",
+   "task": "F-220"
+  },
+  "900512": {
+   "base": 1314,
+   "deleted": "only ever on unspawned preview creatures; rows deleted by [F-220]_retired_displays.sql",
+   "gender": 0,
+   "model": 51,
+   "name": "f220_horderider_leather_horde_a_02_male_fake",
+   "task": "F-220"
+  },
+  "900513": {
+   "base": 3606,
+   "gender": 0,
+   "model": 51,
+   "name": "f220_horderider_leather_horde_a_02_male_look",
+   "task": "F-220"
+  },
+  "900514": {
+   "base": 24163,
+   "deleted": "only ever on unspawned preview creatures; rows deleted by [F-220]_retired_displays.sql",
+   "gender": 0,
+   "model": 49,
+   "name": "f220_mounteddeathknight_mounteddeathknightblack_03_male_fake",
+   "task": "F-220"
+  },
+  "900515": {
+   "base": 24163,
+   "deleted": "only ever on unspawned preview creatures; rows deleted by [F-220]_retired_displays.sql",
+   "gender": 0,
+   "model": 49,
+   "name": "f220_mounteddeathknight_mounteddeathknightblack_03_male_look",
+   "task": "F-220"
+  },
+  "900516": {
+   "base": 27809,
+   "deleted": "only ever on unspawned preview creatures; rows deleted by [F-220]_retired_displays.sql",
+   "gender": 1,
+   "model": 50,
+   "name": "f220_mounteddeathknight_mounteddeathknightdarkblueblack_03_female_fake",
+   "task": "F-220"
+  },
+  "900517": {
+   "base": 27809,
+   "deleted": "only ever on unspawned preview creatures; rows deleted by [F-220]_retired_displays.sql",
+   "gender": 1,
+   "model": 50,
+   "name": "f220_mounteddeathknight_mounteddeathknightdarkblueblack_03_female_look",
+   "task": "F-220"
+  },
+  "900518": {
+   "base": 25745,
+   "deleted": "only ever on unspawned preview creatures; rows deleted by [F-220]_retired_displays.sql",
+   "gender": 1,
+   "model": 50,
+   "name": "f220_mounteddeathknight_mounteddeathknightgoldred_03_female_fake",
+   "task": "F-220"
+  },
+  "900519": {
+   "base": 25745,
+   "deleted": "only ever on unspawned preview creatures; rows deleted by [F-220]_retired_displays.sql",
+   "gender": 1,
+   "model": 50,
+   "name": "f220_mounteddeathknight_mounteddeathknightgoldred_03_female_look",
+   "task": "F-220"
+  },
+  "900520": {
+   "base": 25500,
+   "deleted": "only ever on unspawned preview creatures; rows deleted by [F-220]_retired_displays.sql",
+   "gender": 0,
+   "model": 49,
+   "name": "f220_mounteddeathknight_mounteddeathknightgoldred_03_male_fake",
+   "task": "F-220"
+  },
+  "900521": {
+   "base": 25500,
+   "deleted": "only ever on unspawned preview creatures; rows deleted by [F-220]_retired_displays.sql",
+   "gender": 0,
+   "model": 49,
+   "name": "f220_mounteddeathknight_mounteddeathknightgoldred_03_male_look",
+   "task": "F-220"
+  },
+  "900522": {
+   "base": 24163,
+   "deleted": "only ever on unspawned preview creatures; rows deleted by [F-220]_retired_displays.sql",
+   "gender": 0,
+   "model": 49,
+   "name": "f220_mounteddeathknight_mounteddeathknightgreengold_03_male_fake",
+   "task": "F-220"
+  },
+  "900523": {
+   "base": 24163,
+   "deleted": "only ever on unspawned preview creatures; rows deleted by [F-220]_retired_displays.sql",
+   "gender": 0,
+   "model": 49,
+   "name": "f220_mounteddeathknight_mounteddeathknightgreengold_03_male_look",
+   "task": "F-220"
+  },
+  "900524": {
+   "base": 25500,
+   "deleted": "only ever on unspawned preview creatures; rows deleted by [F-220]_retired_displays.sql",
+   "gender": 0,
+   "model": 49,
+   "name": "f220_mounteddeathknight_mounteddeathknightwhite_03_male_fake",
+   "task": "F-220"
+  },
+  "900525": {
+   "base": 25500,
+   "deleted": "only ever on unspawned preview creatures; rows deleted by [F-220]_retired_displays.sql",
+   "gender": 0,
+   "model": 49,
+   "name": "f220_mounteddeathknight_mounteddeathknightwhite_03_male_look",
+   "task": "F-220"
+  },
+  "900526": {
+   "base": 1292,
+   "deleted": "only ever on unspawned preview creatures; rows deleted by [F-220]_retired_displays.sql",
+   "gender": 0,
+   "model": 49,
+   "name": "f220_mounteddemonknight_mounteddemonknightblack_02_male_fake",
+   "task": "F-220"
+  },
+  "900527": {
+   "base": 1292,
+   "deleted": "only ever on unspawned preview creatures; rows deleted by [F-220]_retired_displays.sql",
+   "gender": 0,
+   "model": 49,
+   "name": "f220_mounteddemonknight_mounteddemonknightblack_02_male_look",
+   "task": "F-220"
+  },
+  "900528": {
+   "base": 1664,
+   "deleted": "only ever on unspawned preview creatures; rows deleted by [F-220]_retired_displays.sql",
+   "gender": 0,
+   "model": 49,
+   "name": "f220_mountedknight_mountedknightblue_02_male_fake",
+   "task": "F-220"
+  },
+  "900529": {
+   "base": 1664,
+   "gender": 0,
+   "model": 49,
+   "name": "f220_mountedknight_mountedknightblue_02_male_look",
+   "task": "F-220"
+  },
+  "900530": {
+   "base": 1619,
+   "deleted": "only ever on unspawned preview creatures; rows deleted by [F-220]_retired_displays.sql",
+   "gender": 0,
+   "model": 51,
+   "name": "f220_orcdrakerider_orcdrakeriderskin_male_fake",
+   "task": "F-220"
+  },
+  "900531": {
+   "base": 1619,
+   "deleted": "only ever on unspawned preview creatures; rows deleted by [F-220]_retired_displays.sql",
+   "gender": 0,
+   "model": 51,
+   "name": "f220_orcdrakerider_orcdrakeriderskin_male_look",
+   "task": "F-220"
+  },
+  "900532": {
+   "base": 1276,
+   "deleted": "Teron preview pair, only ever on unspawned preview creatures; replaced by the riderless horse cut (F-220)",
+   "gender": 0,
+   "model": 49,
+   "name": "f220_terongorefiend_terongorefiend1_male_fake",
+   "task": "F-220"
+  },
+  "900533": {
+   "base": 1276,
+   "deleted": "Teron preview pair, only ever on unspawned preview creatures; replaced by the riderless horse cut (F-220)",
+   "gender": 0,
+   "model": 49,
+   "name": "f220_terongorefiend_terongorefiend1_male_look",
+   "task": "F-220"
+  },
+  "900541": {
+   "base": 1355,
+   "gender": 0,
+   "model": 53,
+   "name": "f220_alliancerider_wildhammerheavy_male_look",
+   "task": "F-220"
+  },
+  "900610": {
+   "base": 4916,
+   "gender": 0,
+   "model": 51,
+   "name": "dragonmaw_raider",
+   "task": "I-449"
+  },
+  "900611": {
+   "base": 4916,
+   "gender": 0,
+   "model": 51,
+   "name": "dragonmaw_raider",
+   "task": "I-449"
+  },
+  "900612": {
+   "base": 4916,
+   "gender": 0,
+   "model": 51,
+   "name": "dragonmaw_raider",
+   "task": "I-449"
+  },
+  "900613": {
+   "base": 4916,
+   "gender": 0,
+   "model": 51,
+   "name": "dragonmaw_raider",
+   "task": "I-449"
+  },
+  "900616": {
+   "base": 4917,
+   "gender": 0,
+   "model": 51,
+   "name": "dragonmaw_swamprunner",
+   "task": "I-449"
+  },
+  "900617": {
+   "base": 4917,
+   "gender": 0,
+   "model": 51,
+   "name": "dragonmaw_swamprunner",
+   "task": "I-449"
+  },
+  "900618": {
+   "base": 4917,
+   "gender": 0,
+   "model": 51,
+   "name": "dragonmaw_swamprunner",
+   "task": "I-449"
+  },
+  "900619": {
+   "base": 4917,
+   "gender": 0,
+   "model": 51,
+   "name": "dragonmaw_swamprunner",
+   "task": "I-449"
+  },
+  "900620": {
+   "base": 4919,
+   "gender": 0,
+   "model": 51,
+   "name": "dragonmaw_centurion",
+   "task": "I-449"
+  },
+  "900621": {
+   "base": 4919,
+   "gender": 0,
+   "model": 51,
+   "name": "dragonmaw_centurion",
+   "task": "I-449"
+  },
+  "900622": {
+   "base": 4919,
+   "gender": 0,
+   "model": 51,
+   "name": "dragonmaw_centurion",
+   "task": "I-449"
+  },
+  "900623": {
+   "base": 4919,
+   "gender": 0,
+   "model": 51,
+   "name": "dragonmaw_centurion",
+   "task": "I-449"
+  },
+  "900624": {
+   "base": 4924,
+   "gender": 0,
+   "model": 51,
+   "name": "dragonmaw_shadowwarder",
+   "task": "I-449"
+  },
+  "900625": {
+   "base": 4924,
+   "gender": 0,
+   "model": 51,
+   "name": "dragonmaw_shadowwarder",
+   "task": "I-449"
+  },
+  "900626": {
+   "base": 4924,
+   "gender": 0,
+   "model": 51,
+   "name": "dragonmaw_shadowwarder",
+   "task": "I-449"
+  },
+  "900627": {
+   "base": 4924,
+   "gender": 0,
+   "model": 51,
+   "name": "dragonmaw_shadowwarder",
+   "task": "I-449"
+  },
+  "900628": {
+   "base": 4918,
+   "gender": 0,
+   "model": 51,
+   "name": "dragonmaw_bonewarder",
+   "task": "I-449"
+  },
+  "900629": {
+   "base": 4918,
+   "gender": 0,
+   "model": 51,
+   "name": "dragonmaw_bonewarder",
+   "task": "I-449"
+  },
+  "900630": {
+   "base": 4918,
+   "gender": 0,
+   "model": 51,
+   "name": "dragonmaw_bonewarder",
+   "task": "I-449"
+  },
+  "900631": {
+   "base": 4918,
+   "gender": 0,
+   "model": 51,
+   "name": "dragonmaw_bonewarder",
+   "task": "I-449"
+  },
+  "900632": {
+   "base": 4927,
+   "gender": 0,
+   "model": 51,
+   "name": "dragonmaw_grunt",
+   "task": "I-449"
+  },
+  "900633": {
+   "base": 4927,
+   "gender": 0,
+   "model": 51,
+   "name": "dragonmaw_grunt",
+   "task": "I-449"
+  },
+  "900634": {
+   "base": 4927,
+   "gender": 0,
+   "model": 51,
+   "name": "dragonmaw_grunt",
+   "task": "I-449"
+  },
+  "900635": {
+   "base": 4927,
+   "gender": 0,
+   "model": 51,
+   "name": "dragonmaw_grunt",
+   "task": "I-449"
+  },
+  "900636": {
+   "base": 4925,
+   "gender": 0,
+   "model": 51,
+   "name": "dragonmaw_scout",
+   "task": "I-449"
+  },
+  "900637": {
+   "base": 4925,
+   "gender": 0,
+   "model": 51,
+   "name": "dragonmaw_scout",
+   "task": "I-449"
+  },
+  "900638": {
+   "base": 4925,
+   "gender": 0,
+   "model": 51,
+   "name": "dragonmaw_scout",
+   "task": "I-449"
+  },
+  "900639": {
+   "base": 4925,
+   "gender": 0,
+   "model": 51,
+   "name": "dragonmaw_scout",
+   "task": "I-449"
+  },
+  "900640": {
+   "base": 4915,
+   "gender": 0,
+   "model": 51,
+   "name": "dragonmaw_nekrosh",
+   "task": "I-449"
+  },
+  "900641": {
+   "base": 4913,
+   "gender": 0,
+   "model": 51,
+   "name": "dragonmaw_garneg",
+   "task": "I-449"
+  },
+  "900642": {
+   "base": 4914,
+   "gender": 0,
+   "model": 51,
+   "name": "dragonmaw_maruk",
+   "task": "I-449"
+  },
+  "900643": {
+   "base": 4912,
+   "gender": 0,
+   "model": 51,
+   "name": "dragonmaw_battlemaster",
+   "task": "I-449"
+  }
+ },
  "item_displays": {
   "101982": 210146,
   "10357": 210151,
