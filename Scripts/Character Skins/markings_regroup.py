@@ -39,6 +39,7 @@ Writes (zep-skin-expansion, PATCH-L):
   Scripts/Character Skins/markings_regroup.json    value tables with names, old -> new map, retire table
 
   python3 "Scripts/Character Skins/markings_regroup.py" [--sources] [--preview DIR]
+  python3 "Scripts/Character Skins/markings_regroup.py" --clean RACE:SEX:MARKED[,...]    rebuild only these clean colours
 """
 import os
 import importlib.util
@@ -56,6 +57,7 @@ CRAFT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(CRAFT / 'cli'))
 sys.path.insert(0, str(CRAFT))
 from commands.wardrobe import _dbc_query_fn  # noqa: E402
+from lib import clean_skin  # noqa: E402
 from lib.wardrobe.blp import read_blp  # noqa: E402
 from lib.wardrobe.compositor import REGIONS, SCALE  # noqa: E402
 from lib.wardrobe.eye_islands import island  # noqa: E402
@@ -136,6 +138,12 @@ FORCE_CLEAN |= {(4, 0, c) for c in (34, 35, 36, 37)} | {(4, 1, c) for c in (26, 
 # and rows as the source colour under a new color_index. Wildhammer = Bronzebeard's 0-8; Grimtotem = the black and
 # near-black plain tauren furs, picked from a render of every plain colour (a median-Lab tone pick chose pale grey 28 F
 # and olive 3 M: the dark mane in the head box outweighs the fur)
+# marked colours whose paint is on the face only: the clean colour uses the marked colour's OWN body, _Extra and underwear
+# (one art, one tone); only the face rows are rebuilt (ACI-459). A recoloured base kept its opaque underwear, so chest
+# and thighs stayed in the base's tone.
+OWN_BODY = {(3, 0, 28), (3, 0, 29), (3, 1, 28), (3, 1, 29)}
+# the body is painted too: the recoloured base stays, but the skin in its opaque underwear moves with it (ACI-459)
+UNDERWEAR_MOVES = {(3, 1, 32)}
 SUBRACE_COPIES = {(3, 0): ('Wildhammer', list(range(9))), (3, 1): ('Wildhammer', list(range(9))),
                   # the tauren copies left the glue in round 4 (Grimtotem offers the darker originals themselves); the
                   # rows stay for append-only numbers and the round-4 migration moves their characters (COPIES_RETIRED)
@@ -533,6 +541,9 @@ def max_character_guid():
 
 def main():
     args = sys.argv[1:]
+    if '--clean' in args:
+        redo_clean([tuple(int(v) for v in k.split(':')) for k in args[args.index('--clean') + 1].split(',')])
+        return
     preview = Path(args[args.index('--preview') + 1]) if '--preview' in args else None
     if '--sources' in args or '--extra' in args or '--round2' in args or not (CACHE / 'manifest.json').exists():
         sources = build_sources(extra_only='--extra' in args and '--sources' not in args,
@@ -687,10 +698,14 @@ def retire_baked(sources, src_values, files, query, bm, preview):
         coef, err = fit_map(atlas(race, g, base), a, m)
         b_at = atlas(race, g, base)
         gain = np.median(a[m], axis=0) / np.maximum(np.median(b_at[m], axis=0), 1.0)
-        if (race, g, entry['colour']) in LAB_CLEAN or entry.get('round', 1) >= 5:
+        if (race, g, entry['colour']) in OWN_BODY:
+            paint = np.logical_or.reduce([sources[i]['rgba'][..., 3] > 20 for i in marked[(race, g, entry['colour'])]])
+            rows, rid = clean_colour_own(race, g, base, entry['colour'], new, paint, files, rows_of, rid)
+        elif (race, g, entry['colour']) in LAB_CLEAN or entry.get('round', 1) >= 5:
             rows, rid = clean_colour(race, g, base, new, fit_lab(b_at, a, m), files, rows_of, b_at, rid, gain)
         else:
-            rows, rid = clean_colour_r4(race, g, base, new, coef, files, rows_of, b_at, rid, gain)
+            rows, rid = clean_colour_r4(race, g, base, new, coef, files, rows_of, b_at, rid, gain,
+                                        underwear=(race, g, entry['colour']) in UNDERWEAR_MOVES)
         sql.extend(rows)
         entry.update({'replacement': new, 'map_error': round(err, 2)})
         return rid
@@ -851,7 +866,7 @@ def clean_colour(race, g, base, new, coef, files, rows_of, base_atlas, rid, gain
     return sql, rid
 
 
-def clean_colour_r4(race, g, base, new, coef, files, rows_of, base_atlas, rid, gain=None):
+def clean_colour_r4(race, g, base, new, coef, files, rows_of, base_atlas, rid, gain=None, underwear=False):
     """Round-4 (shipped) clean colour method, kept for every clean colour whose Lab redo has not passed a proof yet.
     CharSections rows (and BLPs) of colour `new` = colour `base` recoloured to the new tone. Only skin moves (round 4,
     user report: a sand troll clean colour got yellow tusks and a lime loincloth): body skin, faces and _Extra (the HD
@@ -895,7 +910,7 @@ def clean_colour_r4(race, g, base, new, coef, files, rows_of, base_atlas, rid, g
                 t[col] = ''
                 continue
             im = read_blp(f).convert('RGBA')
-            if section == 4:                     # underwear: the base colour's own
+            if section == 4 and not underwear:   # underwear: the base colour's own
                 t[col] = path
                 continue
             # skin = anything near the skin's hue (shading included); cloth, teeth and bone fall out. Hard mask,
@@ -910,6 +925,9 @@ def clean_colour_r4(race, g, base, new, coef, files, rows_of, base_atlas, rid, g
                 name = f"{stem}{'FaceLower' if col == 'texture_1' else 'FaceUpper'}{kind:02d}_zc{new:02d}.blp"
             elif section == 0 and col == 'texture_1':
                 out, name = apply_gain(im, g_, w), f'{stem}Skin00_zc{new:02d}.blp'
+            elif section == 4:
+                out = apply_gain(im, g_, w)
+                name = f"{stem}{'NakedPelvisSkin00' if col == 'texture_1' else 'NakedTorsoSkin00'}_zc{new:02d}.blp"
             else:
                 out = apply_gain(im, g_, w)
                 name = f'{stem}Skin00_zc{new:02d}_Extra.blp'
@@ -918,6 +936,89 @@ def clean_colour_r4(race, g, base, new, coef, files, rows_of, base_atlas, rid, g
         sql.append(insert(rid, race, g, section, t['texture_1'], t['texture_2'], r['flags'], kind, new))
         rid = next_skin_id(rid)
     return sql, rid
+
+
+def clean_colour_own(race, g, base, marked, new, paint, files, rows_of, rid):
+    """CharSections rows (and face BLPs) of colour `new` = colour `marked` without its face paint (OWN_BODY). Body, _Extra
+    and underwear are the marked colour's own files. Each face keeps the marked colour's pixels outside the paint; under
+    the paint it is the base colour's face moved to the marked tone, by the curve between the two faces' unpainted pixels."""
+    folder, sex = FOLDERS[race], SEXES[g]
+    stem = f'Character\\{folder}\\{sex}\\{folder}{sex}'
+    last = {c: {(r['base_section'], r['type']): r for r in rows_of(race, g, c)} for c in (base, marked)}
+    if set(last[base]) != set(last[marked]):
+        raise SystemExit(f'{folder} {sex}: colours {base} and {marked} do not have the same rows')
+
+    def load(path):
+        return read_blp(files.find(path)).convert('RGBA')
+    eye = np.zeros_like(paint)
+    x, y, w, h = HEAD
+    eye[y:y + h, x:x + w] = ndimage.binary_dilation(island(race, g), iterations=2)
+    hole = ndimage.binary_dilation(ndimage.binary_closing(paint, iterations=4), iterations=7) & head_mask() & ~eye
+    soft = ndimage.gaussian_filter(hole.astype(np.float32), 2)
+    sql = [f'-- clean colour {new}: colour {marked} without its face paint (faces from colour {base} under the paint)']
+    for (section, kind), r in sorted(last[marked].items()):
+        t = {'texture_1': r['texture_1'], 'texture_2': r['texture_2']}
+        if section == 1:
+            def face(c):
+                im = Image.new('RGB', (HEAD[2], HEAD[3]))
+                for col, box in (('texture_1', _fl), ('texture_2', _fu)):
+                    half = load(last[c][section, kind][col]).convert('RGB').resize(box[2:], Image.BOX)
+                    im.paste(half, (box[0] - HEAD[0], box[1] - HEAD[1]))
+                return im
+            curve = clean_skin.tone_curve(face(base), face(marked), mask=~(hole | eye)[y:y + h, x:x + w])
+            for col, part, box in (('texture_1', 'FaceLower', _fl), ('texture_2', 'FaceUpper', _fu)):
+                own = load(r[col])
+                a = np.asarray(own).astype(np.float32)
+                src = load(last[base][section, kind][col]).convert('RGB').resize(own.size, Image.LANCZOS)
+                moved = clean_skin.apply_curve(np.asarray(src), curve)
+                bx, by, bw, bh = box
+                k = Image.fromarray(soft[by:by + bh, bx:bx + bw]).resize(own.size, Image.BILINEAR)
+                k = np.asarray(k)[..., None]
+                out = np.dstack([a[..., :3] + k * (moved - a[..., :3]), a[..., 3]]).round().clip(0, 255)
+                t[col] = f'{stem}{part}{kind:02d}_zc{new:02d}.blp'
+                write_blp(t[col], Image.fromarray(out.astype(np.uint8), 'RGBA'))
+        sql.append(insert(rid, race, g, section, t['texture_1'], t['texture_2'], r['flags'], kind, new))
+        rid = next_skin_id(rid)
+    return sql, rid
+
+
+def redo_clean(keys):
+    """--clean RACE:SEX:MARKED,...: rebuild only these shipped clean colours (files and their rows in SQL, same colour
+    numbers and ids) without clear_old and the full run."""
+    sources = load_sources()
+    files, query = preview_mod.files_resolver(), _dbc_query_fn('live')
+    bm = _load('body_markings', 'body_markings.py')
+    retire = {(e['race'], e['sex'], e['colour']): e for e in json.loads(STATE.read_text())['retire']
+              if e['action'] == 'clean colour'}
+    text = SQL.read_text()
+
+    def rows_of(race, g, colour):
+        return query(f'SELECT id, base_section, type, color_index, flags, texture_1, texture_2 FROM charsections '
+                     f'WHERE race = {race} AND gender = {g} AND base_section IN (0, 1, 4) AND color_index = {colour} '
+                     f'AND id NOT BETWEEN {SKIN_ID} AND {SKIN_END} AND id NOT BETWEEN {SKIN2_ID} AND {SKIN2_END} ORDER BY id')
+    for race, g, c in keys:
+        entry = retire[race, g, c]
+        base, new = entry['clean_from'], entry['replacement']
+        old = re.search(rf'-- clean colour {new}: [^\n]*\n(?:INSERT INTO charsections [^\n]*VALUES \(\d+, {race}, {g}, '
+                        rf'[^\n]*, {new}\);\n)+', text)
+        rid = int(re.search(r'VALUES \((\d+),', old[0])[1])
+        paint = np.logical_or.reduce([s['rgba'][..., 3] > 20 for s in sources
+                                      if (s['race'], s['sex']) == (race, g) and any(d == c for d, _b in s['pairs'])])
+        if (race, g, c) in OWN_BODY:
+            rows, end = clean_colour_own(race, g, base, c, new, paint, files, rows_of, rid)
+        elif entry.get('round', 1) < 5 and (race, g, c) not in LAB_CLEAN:
+            a, b_at = bm.atlas_rgb(files, query, race, g, c), bm.atlas_rgb(files, query, race, g, base)
+            m, _face = regions(race, g, paint)
+            gain = np.median(a[m], axis=0) / np.maximum(np.median(b_at[m], axis=0), 1.0)
+            rows, end = clean_colour_r4(race, g, base, new, None, files, rows_of, b_at, rid, gain,
+                                        underwear=(race, g, c) in UNDERWEAR_MOVES)
+        else:
+            raise SystemExit(f'{race}:{g}:{c}: made by clean_colour (Lab), not supported here')
+        if len(rows) != old[0].count('\n'):
+            raise SystemExit(f'{race}:{g}:{c}: {len(rows) - 1} rows, shipped {old[0].count(chr(10)) - 1}')
+        text = text.replace(old[0], '\n'.join(rows) + '\n')
+        print(f'{FOLDERS[race]} {SEXES[g]} colour {new} (from {c}): {len(rows) - 1} rows, ids {rid}-{end - 1}')
+    SQL.write_text(text)
 
 
 def glue_list_changes(glue, retire, copies):

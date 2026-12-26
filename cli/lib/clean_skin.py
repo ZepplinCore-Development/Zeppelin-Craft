@@ -42,15 +42,20 @@ def rgb_of(L):
     return np.clip(c * 255, 0, 255)
 
 
-def tone_curve(base_extra, baked_extra, box=(0.02, 0.2, 0.85, 0.8)):
-    """(lightness knots, Lab at each, base hue at each) from the shared face art of the two _Extra textures."""
-    a = np.asarray(base_extra.convert('RGB').resize((512, 512), Image.BOX))
-    b = np.asarray(baked_extra.convert('RGB').resize((512, 512), Image.BOX))
-    x0, y0, x1, y1 = [int(v * 512) for v in box]
-    la, lb = lab(a[y0:y1, x0:x1]).reshape(-1, 3), lab(b[y0:y1, x0:x1]).reshape(-1, 3)
+def tone_curve(base_extra, baked_extra, box=(0.02, 0.2, 0.85, 0.8), mask=None):
+    """(lightness knots, Lab at each, base hue at each) from the shared face art of the two _Extra textures, or from the
+    pixels of `mask` (any two pictures of its size)."""
+    size = (512, 512) if mask is None else mask.shape[::-1]
+    a = np.asarray(base_extra.convert('RGB').resize(size, Image.BOX))
+    b = np.asarray(baked_extra.convert('RGB').resize(size, Image.BOX))
+    if mask is None:
+        x0, y0, x1, y1 = [int(v * 512) for v in box]
+        mask = np.zeros((512, 512), bool)
+        mask[y0:y1, x0:x1] = True
+    la, lb = lab(a[mask]), lab(b[mask])
     ncc = float(np.corrcoef(la[:, 0], lb[:, 0])[0, 1])
     if ncc < 0.9:
-        raise SystemExit(f'the two _Extra textures are not the same art (lightness correlation {ncc:.2f})')
+        raise SystemExit(f'the two textures are not the same art (lightness correlation {ncc:.2f})')
     knots, out, hue = [], [], []
     for lo in range(0, 100, 3):
         m = (la[:, 0] >= lo) & (la[:, 0] < lo + 3)
@@ -71,7 +76,7 @@ def apply_curve(rgb, curve, detail=0.35):
     new = np.stack([np.interp(L, knots, out[:, k]) for k in range(3)], axis=-1)
     # past the measured range: keep the contrast, fade the hue with the lightness below it
     new[..., 0] += np.where(L > knots[-1], L - knots[-1], 0)
-    low = np.clip(L / knots[0], 0, 1)
+    low = np.clip(L / max(knots[0], 1e-6), 0, 1)
     new = np.where((L < knots[0])[..., None], new * low[..., None], new)
     for k in (1, 2):
         new[..., k] += detail * np.clip(src[..., k] - np.interp(L, knots, hue[:, k - 1]), -12, 12)
