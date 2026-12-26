@@ -1489,6 +1489,59 @@ def build_zone_icons(zones, jobs, no_render):
         raise SystemExit(1)
 
 
+@build.command('collections')
+@click.option('--show', '-s', multiple=True, metavar='NAME', help='Print the entries whose name contains this (or whose '
+              'spell / item id is this), as text')
+@click.option('--missing', is_flag=True, help='List the mounts, companions and tabards left out because nothing gives them')
+@click.option('--dry-run', is_flag=True, help='Do not write the file')
+@click.pass_context
+def build_collections(ctx, show, missing, dry_run):
+    """Generate ZepCollectionsData.lua: every mount, companion and tabard obtainable here (ACF-251).
+
+    Writes Interface/FrameXML/ZepCollectionsData.lua into zpak zep-options (source- and parsed-assets), about 10
+    seconds. Read-only on the databases. Each entry has where it comes from (vendor and price, quest, drop chance,
+    chest, craft, achievement, event), which races, classes, level and skill can use it, and its icon and model.
+
+    \b
+    Sources (all live): item_template, npc_vendor, every loot table and its references, quests, trainers,
+    achievement_reward, spawns and game events, conditions (world DB); Spell, SkillLineAbility, ItemExtendedCost
+    (DBC DB); the account share lists of mod-accountbound (auth DB). Flavour text = retail, kept in
+    Zeppelin-Tools/wago-retail-cache/collections.
+
+    \b
+    Traps:
+      * only what works is listed: an item whose vendor is not spawned, whose quest is disabled or whose event never
+        runs is left out. After adding a mount, run --missing: if it is there, nothing gives it.
+      * an item that core C++ hands out has no row to follow: add it to SCRIPT_ITEMS, SCRIPTED or SCRIPT_ZONES in
+        cli/lib/collections_data.py.
+      * who can use a mount or companion = the account share list, not the item (`zep world mount-check` compares them).
+      * an NPC hidden by Individual Progression (ScriptName npc_ipp_*) counts as present; only the progression
+        conditions on vendor and loot rows are shown (prog).
+
+    \b
+    Example:
+      zep build collections
+      zep build collections --dry-run -s "Blue Drake" -s 43155
+      zep build collections --dry-run --missing
+    """
+    from lib import collections_data as cd
+    data = cd.collect()
+    for want in show:
+        for kind in cd.KINDS:
+            for e in data[kind]:
+                if want.lower() in e['name'].lower() or want == str(e['id']):
+                    click.echo('\n'.join(cd.describe(kind, e)))
+    if missing:
+        for kind, i, name, items in data['missing']:
+            click.echo(f"no source: {kind} {i} {name} (item {', '.join(map(str, items)) or '-'})")
+    counts = ', '.join(f'{len(data[k])} {k}s' for k in cd.KINDS)
+    if dry_run:
+        click.echo(f"{counts}; {len(data['missing'])} without a source; nothing written")
+        return
+    stats = cd.write(ctx.obj['craft_root'] / 'zpaks' / 'zep-options', data)
+    click.echo(f"ZepCollectionsData.lua: {counts}; {stats['missing']} without a source, {stats['bytes'] // 1024} KiB")
+
+
 @build.command('vault-order')
 @click.pass_context
 def build_vault_order(ctx):
