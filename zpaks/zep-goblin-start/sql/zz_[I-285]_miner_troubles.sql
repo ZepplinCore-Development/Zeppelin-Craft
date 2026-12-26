@@ -39,7 +39,7 @@
 -- param2 = timer type (0 OOC / 1 IC / >1 always) and param3 is a BOOLEAN.
 -- The completion event fires synchronously from inside the stop actionlist's
 -- kill-credit action, and SetScript9 refuses to start an actionlist from inside
--- one — so the event only flips an event phase and a phase-gated UPDATE_OOC
+-- one — so the event only flips an event phase and a phase-gated UPDATE
 -- (row 15) starts the farewell from the main loop.
 
 SET @MINER      = 35813;
@@ -175,14 +175,22 @@ INSERT INTO `smart_scripts`
    80, 3581300, 2, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 'Miner - On summon - intro'),
 (@MINER, 0, 1, 0, 75, 0, 100, 1, 0, @PAINTING, 25, 2000, 0,
    1, 1, 0, 0, 0, 0, 0, 23, 0, 0, 0, 0, 0, 0, 0, 'Miner - Near the paintings (once) - Talk 1'),
--- one row per mining spot; NOT_REPEATABLE (event_flags 1) = fires once, ever
-(@MINER, 0, 2, 6, 75, 0, 100, 1, 6700010, 0, 10, 1000, 0,
+-- event phase 2 = escorting, 1 = quest complete. Kept through evade (action 211),
+-- otherwise a reset to phase 0 would switch the mining spots or the farewell off.
+(@MINER, 0, 21, 22, 54, 0, 100, 0, 0, 0, 0, 0, 0,
+   211, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 'Miner - On summon - keep the event phase through resets'),
+(@MINER, 0, 22, 0, 61, 0, 100, 0, 0, 0, 0, 0, 0,
+   22, 2, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 'Miner - On summon - escort phase'),
+-- one row per mining spot; NOT_REPEATABLE (event_flags 1) = fires once. Only in
+-- the escort phase: a spot reached after the 4th deposit would otherwise replace
+-- the running farewell list with its own, and he never left.
+(@MINER, 0, 2, 6, 75, 2, 100, 1, 6700010, 0, 10, 1000, 0,
    80, 3581301, 2, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 'Miner - Reached mining spot 1'),
-(@MINER, 0, 3, 7, 75, 0, 100, 1, 6700011, 0, 10, 1000, 0,
+(@MINER, 0, 3, 7, 75, 2, 100, 1, 6700011, 0, 10, 1000, 0,
    80, 3581302, 2, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 'Miner - Reached mining spot 2'),
-(@MINER, 0, 4, 8, 75, 0, 100, 1, 6700012, 0, 10, 1000, 0,
+(@MINER, 0, 4, 8, 75, 2, 100, 1, 6700012, 0, 10, 1000, 0,
    80, 3581303, 2, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 'Miner - Reached mining spot 3'),
-(@MINER, 0, 5, 9, 75, 0, 100, 1, 6700013, 0, 10, 1000, 0,
+(@MINER, 0, 5, 9, 75, 2, 100, 1, 6700013, 0, 10, 1000, 0,
    80, 3581304, 2, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 'Miner - Reached mining spot 4'),
 -- the "look, kaja'mite!" call-out, chained off each trigger
 (@MINER, 0, 6, 0, 61, 0, 100, 0, 0, 0, 0, 0, 0,
@@ -201,15 +209,17 @@ INSERT INTO `smart_scripts`
 -- without any single miner ever counting to 4 — the farewell never fired.
 (@MINER, 0, 10, 0, 112, 0, 100, 0, 14021, 1, 0, 0, 0,
    22, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 'Miner - quest 14021 complete - enter the finish phase'),
-(@MINER, 0, 11, 13, 75, 0, 100, 1, 6700014, 0, 10, 1000, 0,
+(@MINER, 0, 11, 13, 75, 2, 100, 1, 6700014, 0, 10, 1000, 0,
    80, 3581306, 2, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 'Miner - Reached mining spot 5'),
-(@MINER, 0, 12, 14, 75, 0, 100, 1, 6700015, 0, 10, 1000, 0,
+(@MINER, 0, 12, 14, 75, 2, 100, 1, 6700015, 0, 10, 1000, 0,
    80, 3581307, 2, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 'Miner - Reached mining spot 6'),
 (@MINER, 0, 13, 0, 61, 0, 100, 0, 0, 0, 0, 0, 0,
    1, 13, 0, 0, 0, 0, 0, 23, 0, 0, 0, 0, 0, 0, 0, 'Miner - Spotted a deposit - Talk 13'),
 (@MINER, 0, 14, 0, 61, 0, 100, 0, 0, 0, 0, 0, 0,
    1, 13, 0, 0, 0, 0, 0, 23, 0, 0, 0, 0, 0, 0, 0, 'Miner - Spotted a deposit - Talk 13'),
-(@MINER, 0, 15, 0, 1, 1, 100, 1, 1000, 1000, 0, 0, 0,
+-- UPDATE (60), not UPDATE_OOC: monkeys must not hold the farewell back.
+-- event_flags 257 = NOT_REPEATABLE | DONT_RESET: an evade does not restart it.
+(@MINER, 0, 15, 0, 60, 1, 100, 257, 1000, 1000, 0, 0, 0,
    80, 3581305, 2, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 'Miner - finish phase - run the farewell (outside any actionlist)'),
 -- dismissed: my summoner abandoned 14021. SMART_EVENT_QUEST_ABANDONED (111,
 -- Zeppelin core) fires on creatures near the player; param2 onlyOwnSummon=1
@@ -341,15 +351,23 @@ INSERT INTO `smart_scripts`
    1, 2, 0, 0, 0, 0, 0, 23, 0, 0, 0, 0, 0, 0, 0, 'Miner - Stop 4 - Talk 2'),
 
 -- farewell actionlist
-(3581305, 9, 0, 0, 0, 0, 100, 0, 1000, 1000, 0, 0, 0,
+-- the credit is shared with the group, so the quest can also complete while he is
+-- walking to a deposit or mining it: free him first.
+(3581305, 9, 0, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0,
+   28, @ROOT, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 'Miner - Farewell - unroot'),
+(3581305, 9, 1, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0,
+   17, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 'Miner - Farewell - stop mining'),
+(3581305, 9, 2, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0,
+   29, 4, 180, 0, 0, 0, 0, 23, 0, 0, 0, 0, 0, 0, 0, 'Miner - Farewell - follow the player'),
+(3581305, 9, 3, 0, 0, 0, 100, 0, 1000, 1000, 0, 0, 0,
    1, 12, 0, 0, 0, 0, 0, 23, 0, 0, 0, 0, 0, 0, 0, 'Miner - Talk 12 (we are done here)'),
-(3581305, 9, 1, 0, 0, 0, 100, 0, 3000, 3000, 0, 0, 0,
+(3581305, 9, 4, 0, 0, 0, 100, 0, 3000, 3000, 0, 0, 0,
    1, 6, 0, 0, 0, 0, 0, 23, 0, 0, 0, 0, 0, 0, 0, 'Miner - Talk 6 (thanks for the escort)'),
-(3581305, 9, 2, 0, 0, 0, 100, 0, 4000, 4000, 0, 0, 0,
+(3581305, 9, 5, 0, 0, 0, 100, 0, 4000, 4000, 0, 0, 0,
    28, @AURA, 0, 0, 0, 0, 0, 23, 0, 0, 0, 0, 0, 0, 0, 'Miner - strip the controller aura'),
-(3581305, 9, 3, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0,
+(3581305, 9, 6, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0,
    41, 5000, 0, 0, 0, 0, 0, 9, @CART, 0, 40, 0, 0, 0, 0, 'Miner - despawn the cart'),
-(3581305, 9, 4, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0,
+(3581305, 9, 7, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0,
    41, 5000, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 'Miner - despawn self'),
 
 -- stop 5 (spot guid 6700014)
