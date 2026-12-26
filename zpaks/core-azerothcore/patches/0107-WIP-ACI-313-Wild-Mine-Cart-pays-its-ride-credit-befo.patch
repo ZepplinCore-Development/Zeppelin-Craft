@@ -1,0 +1,47 @@
+From 4b291a27e6753d80cea0a6f7af2d7a77d337c285 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Sat, 26 Dec 2026 16:28:01 +0800
+Subject: [PATCH] WIP: ACI-313 - Wild Mine Cart pays its ride credit before the
+ eject
+
+The cart is a Minion of its rider: Unit::_ExitVehicle dismisses it as the
+rider leaves, so the link on the ride aura removal never fired.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
+---
+ .../scripts/Custom/zeppelin_goblin_creatures.cpp      | 11 +++++++++++
+ 1 file changed, 11 insertions(+)
+
+diff --git a/src/server/scripts/Custom/zeppelin_goblin_creatures.cpp b/src/server/scripts/Custom/zeppelin_goblin_creatures.cpp
+index f891dbab6..f02f6f3a8 100644
+--- a/src/server/scripts/Custom/zeppelin_goblin_creatures.cpp
++++ b/src/server/scripts/Custom/zeppelin_goblin_creatures.cpp
+@@ -292,6 +292,9 @@ enum ZepWildCart
+     NPC_CREDIT_IZZY   = 38647,
+     NPC_CREDIT_GOBBER = 38746,
+ 
++    // Credit for riding the cart to the bottom, paid at the eject.
++    NPC_CREDIT_CART_RIDE = 39335,
++
+     // "Free Their Minds: Summon <X> Controller" — the player-side auras that keep
+     // each companion alive. Present in our DBC; stripped when the actor leaves.
+     SPELL_CONTROLLER_ACE    = 73633,
+@@ -414,6 +417,14 @@ struct npc_zep_wild_mine_cart : public ScriptedAI
+             if (_endTimer <= diff)
+             {
+                 _endTimer = 0;
++
++                // Pay the ride before the eject. The cart is the rider's Minion,
++                // so Unit::_ExitVehicle dismisses it the moment the rider leaves
++                // and nothing hung on the ride aura's removal can still fire.
++                if (Player* player = ObjectAccessor::GetPlayer(*me, _playerGUID))
++                    if (player->GetVehicleBase() == me)
++                        player->KilledMonsterCredit(NPC_CREDIT_CART_RIDE);
++
+                 DoCast(me, SPELL_EJECT_ALL_PASSENGERS, true);
+                 me->DespawnOrUnsummon(1s);
+             }
+-- 
+2.34.1
+
