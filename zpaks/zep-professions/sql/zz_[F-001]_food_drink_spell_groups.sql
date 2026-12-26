@@ -22,6 +22,9 @@ DELETE FROM `spell_group_stack_rules` WHERE `group_id` IN (2033, 2034);
 -- Group 2033: Food Regen (EXCLUSIVE)
 -- Spells with SPELL_AURA_MOD_REGEN (84) or SPELL_AURA_OBS_MOD_HEALTH (23)
 -- that provide food regeneration while seated.
+-- Two-spell foods (one item casts a health spell AND a mana spell): only the
+-- health half goes here, the mana half goes in 2034 only. With both halves in
+-- this group the mana aura removes the health aura (I-646: 25703, 25889, 29039).
 -- ============================================================================
 INSERT INTO `spell_group` (`id`, `spell_id`) VALUES
 -- Family 14 food spells (spell_class_mask_1 & 4096)
@@ -106,11 +109,8 @@ INSERT INTO `spell_group` (`id`, `spell_id`) VALUES
 (2033, 18124),  -- Blessed Sunfruit
 (2033, 21149),  -- Egg Nog
 (2033, 25697),  -- Old Enriched Manna Biscuit
-(2033, 25703),  -- Brain Food
-(2033, 25889),  -- Brain Food
 (2033, 26030),  -- Windblossom Berries
 (2033, 29038),  -- Fizzy Energy Drink
-(2033, 29039),  -- Fizzy Energy Drink
 (2033, 42207),  -- Enriched Terocone Juice
 (2033, 43777),  -- Food
 (2033, 44107),  -- Brewfest Drink
