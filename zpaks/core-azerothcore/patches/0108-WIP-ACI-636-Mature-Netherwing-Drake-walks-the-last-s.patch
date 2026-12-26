@@ -1,0 +1,90 @@
+From 000094f5ee42d6cb17da1a34cf2d5a586ea985f8 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Sat, 26 Dec 2026 17:00:18 +0800
+Subject: [PATCH] WIP: ACI-636 - Mature Netherwing Drake walks the last step to
+ its carcass
+
+The client tilts a flying unit along its spline and can keep that tilt after
+the landing, so the drake stood nose-up with its hindquarters in the ground.
+It now lands 1.5 yd short and walks to the carcass, which makes the client
+take the tilt from the terrain again. The bite starts when it gets there.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
+---
+ .../Outland/zone_shadowmoon_valley.cpp        | 30 +++++++++++++++----
+ 1 file changed, 24 insertions(+), 6 deletions(-)
+
+diff --git a/src/server/scripts/Outland/zone_shadowmoon_valley.cpp b/src/server/scripts/Outland/zone_shadowmoon_valley.cpp
+index 2c9b2ff90..c51f81741 100644
+--- a/src/server/scripts/Outland/zone_shadowmoon_valley.cpp
++++ b/src/server/scripts/Outland/zone_shadowmoon_valley.cpp
+@@ -255,6 +255,7 @@ enum MatureNetherwing
+     SPELL_JUST_EATEN            = 38502,
+     SPELL_NETHER_BREATH         = 38467,
+     POINT_ID                    = 1,
++    POINT_CARCASS               = 2,
+ 
+     GO_CARCASS                  = 185155,
+ 
+@@ -284,6 +285,7 @@ public:
+         uint32 EatTimer;
+         uint32 CastTimer;
+         uint32 LandedTimer;
++        Position CarcassPos;
+ 
+         void Reset() override
+         {
+@@ -318,9 +320,14 @@ public:
+             {
+                 bIsEating = true;
+                 EatTimer = 7000;
+-                // Zeppelin ACI-636: no emote here. The drake is still flagged as flying on this tick, and the
+-                // client then plays the bite on the torso only, over the Fly pose whose legs hang under the ground.
+-                LandedTimer = 500;
++                LandedTimer = 200;
++            }
++            else if (id == POINT_CARCASS)
++            {
++                // The packet makes the client pick the base animation again, now that the flight is over
++                me->SetDisableGravity(false);
++                me->HandleEmoteCommand(EMOTE_ONESHOT_ATTACK_UNARMED);
++                EatTimer = 7000;
+             }
+         }
+ 
+@@ -338,9 +345,11 @@ public:
+                     if (LandedTimer <= diff)
+                     {
+                         LandedTimer = 0;
+-                        // The packet makes the client pick the base animation again, now that the flight is over
++                        // Zeppelin ACI-636: the client tilts a flying unit along its spline and can keep that tilt
++                        // after the landing. Only a ground move makes it take the tilt from the terrain again, so
++                        // the last step to the carcass is walked.
+                         me->SetDisableGravity(false);
+-                        me->HandleEmoteCommand(EMOTE_ONESHOT_ATTACK_UNARMED);
++                        me->GetMotionMaster()->MovePoint(POINT_CARCASS, CarcassPos, FORCED_MOVEMENT_WALK);
+                     }
+                     else
+                         LandedTimer -= diff;
+@@ -360,7 +369,16 @@ public:
+                                 me->GetMotionMaster()->MoveIdle();
+                                 me->StopMoving();
+ 
+-                                me->GetMotionMaster()->MovePoint(POINT_ID, go->GetPositionX(), go->GetPositionY(), go->GetPositionZ());
++                                // Land just short of the carcass, on the drake's side; the rest is walked (see above)
++                                CarcassPos.Relocate(go->GetPositionX(), go->GetPositionY(), go->GetPositionZ());
++                                float const angle = go->GetAngle(me);
++                                float const x = CarcassPos.GetPositionX() + 1.5f * std::cos(angle);
++                                float const y = CarcassPos.GetPositionY() + 1.5f * std::sin(angle);
++                                float z = me->GetMapHeight(x, y, CarcassPos.GetPositionZ());
++                                if (std::fabs(z - CarcassPos.GetPositionZ()) > 1.5f)
++                                    z = CarcassPos.GetPositionZ();
++
++                                me->GetMotionMaster()->MovePoint(POINT_ID, x, y, z);
+                             }
+                         }
+                         bCanEat = false;
+-- 
+2.34.1
+
