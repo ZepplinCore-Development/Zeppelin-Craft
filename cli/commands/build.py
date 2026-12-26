@@ -547,6 +547,59 @@ def underwear_cloth_cmd(ctx, race, sex, colours, write):
 
 
 # =============================================================================
+# build clean-skin (ACI-456)
+# =============================================================================
+
+@build.command('clean-skin')
+@click.option('--write', is_flag=True, help='Write textures and SQL (default: report only)')
+@click.option('--preview', type=click.Path(dir_okay=False), help='Save a sheet of the new textures (PNG)')
+@click.pass_context
+def clean_skin_cmd(ctx, write, preview):
+    """Build clean twins of skin colours that have markings baked in (table CLEAN in cli/lib/clean_skin.py).
+
+    Each twin is a plain colour moved to the baked colour's tone, measured between the two colours' _Extra (HD head)
+    textures, which carry the same art without the paint. Writes the textures (source- and parsed-assets of
+    zep-skin-expansion), dbc/[F-230]_charsections_clean_skins.sql and the characters SQL that moves players over.
+
+    \b
+    - A new entry needs a free colour number and id block; never renumber a shipped colour.
+    - Then: put the new colour in the glue list (CharacterCreate.lua), drop the baked one from BAKED in
+      markings_glue.py and re-run it, apply both SQL files, build PATCH-L and PATCH-Z together.
+    - The textures are gitignored: re-run after mod907_import.py.
+    Example:
+        zep build clean-skin --preview /abs/sheet.png
+        zep build clean-skin --write
+    """
+    import importlib.util
+    from commands.wardrobe import _dbc_query_fn
+    from lib import clean_skin
+    from lib.wardrobe.eye_islands import island
+    craft = Path(ctx.obj['craft_root'])
+    skins = craft / 'Scripts' / 'Character Skins'
+    spec = importlib.util.spec_from_file_location('markings_regroup', skins / 'markings_regroup.py')
+    regroup = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(regroup)
+    spec = importlib.util.spec_from_file_location('body_markings', skins / 'body_markings.py')
+    bm = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(bm)
+    report, images = clean_skin.run(craft, _dbc_query_fn('live'), bm.resolver(), regroup.icons.write_blp_rgba, island,
+                                    write)
+    for line in report:
+        click.echo(('wrote ' if write else 'would write ') + line)
+    if preview:
+        from PIL import Image, ImageDraw
+        names = sorted(images)
+        sheet = Image.new('RGB', (8 * 260, (len(names) + 7) // 8 * 276), (60, 120, 60))
+        draw = ImageDraw.Draw(sheet)
+        for i, n in enumerate(names):
+            im = images[n].convert('RGB')
+            im.thumbnail((256, 256))
+            sheet.paste(im, (i % 8 * 260, i // 8 * 276 + 14))
+            draw.text((i % 8 * 260, i // 8 * 276), n.rsplit('\\', 1)[-1][-34:], fill='white')
+        sheet.save(preview)
+
+
+# =============================================================================
 # build register
 # =============================================================================
 

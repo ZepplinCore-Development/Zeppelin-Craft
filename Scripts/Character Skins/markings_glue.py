@@ -23,11 +23,7 @@ SEXES = {'Male': 'MALE', 'Female': 'FEMALE'}
 # Baked skins not yet split: (race, sex) -> skin colour (CharSections color_index) -> customization rows turned off
 # (7 = Face Markings, 8 = Body Markings). Found by `zep build skin-check --baked` and the 2026-11-02 creator pass
 # (ACI-456, creator positions 1-based over the sub-race's colours). A colour leaves this list when its split ships.
-# Illidari male 33 keeps its face row: that row is the blindfold only (always worn), not paint that doubles up.
 BAKED = {
-    ('NIGHTELF', 'MALE'): {
-        33: (8,),        # Illidari skin 1: fire demon skin, body runes baked
-    },
     ('NIGHTELF', 'FEMALE'): {
         25: (7, 8),      # Illidari skin 1: fire demon skin, face and body paint baked
         36: (7,),        # Illidari skin 3: faint traces of a stripped face marking

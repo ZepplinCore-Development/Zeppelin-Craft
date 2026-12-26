@@ -212,8 +212,8 @@ CHAR_CREATE_SUBRACES = {
 			FEMALE = {0, 1, 2, 3, 4, 5, 6, 7, 8, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24} },
 		{ name = "Illidari", lore = "The Illidari are night elves who followed Illidan Stormrage and drank the fel to hunt the Burning Legion with its own power. Scarred and rune-marked, they emerged from the Black Temple and Mardum as the Legion's most hated foes. Their people still distrust them, but Tyrande has let them return to fight beside the Alliance.", title = "Illidari", icon = "ILLIDARI",
 			faces = { MALE = {0, 1, 2, 3, 4, 6, 7, 8, 9, 10, 11, 12, 13, 15, 16, 17} },	-- every plain face: the blindfold (gold / dark) is a face marking, always worn (round 5)
-			MALE = {33, 40, 41, 42, 43},	-- 40-43 = 34-37 without the fel slashes / runes, now Body Markings 37-40 (F-230 round 3)
-			FEMALE = {25, 35, 36, 37, 38} },	-- 35-38 = 26-29 clean (Body Markings 33-36); 33 / 25 keep their fire demon skin
+			MALE = {44, 40, 41, 42, 43},	-- 44 = 33 without the fire paint (ACI-456); 40-43 = 34-37 without the fel slashes / runes, now Body Markings 37-40 (F-230 round 3)
+			FEMALE = {25, 35, 36, 37, 38} },	-- 35-38 = 26-29 clean (Body Markings 33-36); 25 keeps its fire demon skin
 		{ name = "Cenarion", lore = "Sworn to the Cenarion Circle and the Emerald Dream, these night elves bear the marks of Moonglade's rites on their skin. They are the guardians of Kalimdor's wild places, from Ashenvale's glades to the slopes of Mount Hyjal. Where the Alliance marches into the wild, they walk beside it as its keepers.", title = "Cenarion Circle", icon = "CENARION",
 			faces = { MALE = {0, 1, 2, 3, 4, 6, 7, 8, 9, 10, 11, 12, 13, 15, 16, 17} },	-- plain faces: the tattooed faces 18-31 are plain faces + Face Markings 15-20 now
 			MALE = {3, 6, 19, 22, 23, 38, 39},	-- the earthy and green tones (round 5) + copies 38 / 39 of 0 / 5 (colours 25-32 were 0 / 5 + body tattoos, Body Markings 29-36, round 2)
@@ -408,7 +408,6 @@ end
 -- skin colours with markings still baked in: the marking rows (7 face, 8 body) they turn off (ACI-434)
 CHAR_CREATE_BAKED_SKINS = {
 	["NIGHTELF"] = {
-		MALE = { [33] = {8} },
 		FEMALE = { [25] = {7, 8}, [36] = {7}, [39] = {7}, [40] = {7}, [41] = {7}, [42] = {7}, [43] = {7} },
 	},
 };

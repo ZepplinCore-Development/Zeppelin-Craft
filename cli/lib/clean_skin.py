@@ -1,0 +1,186 @@
+"""Clean twins of baked skin colours: the same tone without the paint (ACI-456).
+
+A mod 907 colour with markings baked into its body and faces is replaced in the creator by a new colour: a plain
+colour of the same race and sex moved to the baked colour's tone. The tone comes from the two colours' `_Extra`
+textures (the HD head: same art, no paint), pixel against pixel, as a curve lightness -> Lab. Shadows and highlights
+so take the hue they have on the baked skin; one fixed hue offset tints dark areas. The baked colour's rows and files
+stay: they are the source for a later marking cut (ACI-446).
+"""
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+from scipy import ndimage
+
+# (race, sex, baked colour) -> new colour, plain colour it is built from, first CharSections id (40 ids each), why.
+# Rows: ids 114000-114999 (markings_regroup.py skips them when it numbers colours). Never renumber a shipped colour.
+CLEAN = {
+    (4, 0, 33): dict(new=44, base=13, id=114000, note='Illidari male skin 1, fire demon skin'),
+}
+ID_SPAN = 40
+FOLDERS = {1: 'Human', 3: 'Dwarf', 4: 'NightElf', 5: 'Scourge', 6: 'Tauren', 7: 'Gnome', 8: 'Troll',
+           10: 'BloodElf', 11: 'Draenei'}
+SQL = '[F-230]_charsections_clean_skins.sql'
+CHAR_SQL = 'zz_[I-456]_clean_skins.sql'
+
+
+def lab(rgb):
+    c = np.asarray(rgb, np.float64) / 255
+    c = np.where(c > 0.04045, ((c + 0.055) / 1.055) ** 2.4, c / 12.92)
+    xyz = c @ np.array([[0.4124, 0.3576, 0.1805], [0.2126, 0.7152, 0.0722], [0.0193, 0.1192, 0.9505]]).T
+    xyz /= np.array([0.95047, 1.0, 1.08883])
+    f = np.where(xyz > 0.008856, np.cbrt(xyz), 7.787 * xyz + 16 / 116)
+    return np.stack([116 * f[..., 1] - 16, 500 * (f[..., 0] - f[..., 1]), 200 * (f[..., 1] - f[..., 2])], axis=-1)
+
+
+def rgb_of(L):
+    fy = (L[..., 0] + 16) / 116
+    f = np.stack([fy + L[..., 1] / 500, fy, fy - L[..., 2] / 200], axis=-1)
+    xyz = np.where(f > 0.206893, f ** 3, (f - 16 / 116) / 7.787) * np.array([0.95047, 1.0, 1.08883])
+    c = xyz @ np.array([[3.2406, -1.5372, -0.4986], [-0.9689, 1.8758, 0.0415], [0.0557, -0.2040, 1.0570]]).T
+    c = np.where(c > 0.0031308, 1.055 * np.clip(c, 0, None) ** (1 / 2.4) - 0.055, 12.92 * c)
+    return np.clip(c * 255, 0, 255)
+
+
+def tone_curve(base_extra, baked_extra, box=(0.02, 0.2, 0.85, 0.8)):
+    """(lightness knots, Lab at each, base hue at each) from the shared face art of the two _Extra textures."""
+    a = np.asarray(base_extra.convert('RGB').resize((512, 512), Image.BOX))
+    b = np.asarray(baked_extra.convert('RGB').resize((512, 512), Image.BOX))
+    x0, y0, x1, y1 = [int(v * 512) for v in box]
+    la, lb = lab(a[y0:y1, x0:x1]).reshape(-1, 3), lab(b[y0:y1, x0:x1]).reshape(-1, 3)
+    ncc = float(np.corrcoef(la[:, 0], lb[:, 0])[0, 1])
+    if ncc < 0.9:
+        raise SystemExit(f'the two _Extra textures are not the same art (lightness correlation {ncc:.2f})')
+    knots, out, hue = [], [], []
+    for lo in range(0, 100, 3):
+        m = (la[:, 0] >= lo) & (la[:, 0] < lo + 3)
+        if m.sum() >= 60:
+            knots.append(np.median(la[m, 0]))
+            out.append(np.median(lb[m], axis=0))
+            hue.append(np.median(la[m, 1:], axis=0))
+    out = np.array(out)
+    out[:, 0] = np.maximum.accumulate(out[:, 0])
+    return np.array(knots), out, np.array(hue), ncc
+
+
+def apply_curve(rgb, curve, detail=0.35):
+    """rgb through the curve; `detail` of the base's own hue variation is kept (lips, cheeks)."""
+    knots, out, hue, _ = curve
+    src = lab(rgb)
+    L = src[..., 0]
+    new = np.stack([np.interp(L, knots, out[:, k]) for k in range(3)], axis=-1)
+    # past the measured range: keep the contrast, fade the hue with the lightness below it
+    new[..., 0] += np.where(L > knots[-1], L - knots[-1], 0)
+    low = np.clip(L / knots[0], 0, 1)
+    new = np.where((L < knots[0])[..., None], new * low[..., None], new)
+    for k in (1, 2):
+        new[..., k] += detail * np.clip(src[..., k] - np.interp(L, knots, hue[:, k - 1]), -12, 12)
+    return rgb_of(new)
+
+
+def near_skin(rgb, body):
+    """Lab hue distance of each pixel from the base body at the same lightness: small = skin, large = cloth."""
+    s, b = lab(rgb), lab(body).reshape(-1, 3)
+    ks = [(np.median(b[m, 0]), np.median(b[m, 1:], axis=0)) for lo in range(0, 100, 4)
+          if (m := (b[:, 0] >= lo) & (b[:, 0] < lo + 4)).sum() >= 200]
+    kl, kh = np.array([k for k, _ in ks]), np.array([h for _, h in ks])
+    d = np.hypot(*(s[..., k + 1] - np.interp(s[..., 0], kl, kh[:, k]) for k in (0, 1)))
+    return d
+
+
+def run(craft: Path, query, resolver, write_blp, eye_island, write=False):
+    """Build every CLEAN entry. Returns report lines; writes textures, DBC SQL and the characters SQL when write."""
+    from lib.wardrobe.blp import read_blp
+    zpak = craft / 'zpaks' / 'zep-skin-expansion'
+    src, parsed = zpak / 'mpq' / 'source-assets', zpak / 'mpq' / 'parsed-assets'
+    report, images = [], {}
+    dbc = ['-- Clean twins of baked skin colours. GENERATED by `zep build clean-skin --write` (cli/lib/clean_skin.py).',
+           '-- Do not edit, re-run the command.']
+    chars = ['-- Characters on a baked skin colour move to its clean twin. GENERATED by `zep build clean-skin --write`.']
+
+    def esc(p):
+        return p.replace('\\', '\\\\')
+
+    for (race, sex, baked), e in sorted(CLEAN.items()):
+        new, base = e['new'], e['base']
+        sx = ('Male', 'Female')[sex]
+        stem = f'Character\\{FOLDERS[race]}\\{sx}\\{FOLDERS[race]}{sx}'
+        rows = {}
+        for c in (base, baked):
+            rows[c] = {}
+            for r in query(f'SELECT id, base_section, type, flags, texture_1, texture_2 FROM charsections WHERE '
+                           f'race = {race} AND gender = {sex} AND base_section IN (0, 1, 4) AND color_index = {c} '
+                           f'ORDER BY id'):
+                r = {k: v.replace('\\\\', '\\') if isinstance(v, str) else v for k, v in r.items()}
+                rows[c][int(r['base_section']), int(r['type'])] = r
+        if len(rows[base]) > ID_SPAN:
+            raise SystemExit(f'{len(rows[base])} rows, only {ID_SPAN} ids')
+
+        def load(p):
+            f = resolver.find(p)
+            if not f:
+                raise FileNotFoundError(p)
+            return read_blp(f).convert('RGBA')
+
+        curve = tone_curve(load(rows[base][0, 0]['texture_2']), load(rows[baked][0, 0]['texture_2']))
+        body = load(rows[base][0, 0]['texture_1'])
+        body_px = np.asarray(body.convert('RGB').resize((512, 512), Image.BOX))[:, 256:]
+        eye = eye_island(race, sex)
+        done = {}
+
+        def recolour(path, kind, donor=None):
+            if (path, kind) in done:
+                return done[path, kind]
+            im = load(path)
+            a = np.asarray(im).astype(np.float32)
+            out = apply_curve(a[..., :3], curve)
+            if kind == 'cloth':                       # underwear: only its skin moves; the cloth is the baked colour's
+                cloth = np.asarray(load(donor).convert('RGB').resize(im.size, Image.LANCZOS)).astype(np.float32)
+                d = near_skin(a[..., :3], body_px)
+                skin = ndimage.binary_opening(ndimage.median_filter(d, 3) < e.get('cloth', 7), iterations=2,
+                                              border_value=1)
+                w = ndimage.gaussian_filter(skin.astype(np.float32), 0.8)[..., None]
+                out = cloth + w * (out - cloth)
+            elif kind in ('upper', 'lower'):          # the eyeball stays the baked colour's own
+                y0, h = (0, 64) if kind == 'upper' else (64, 128)
+                k = Image.fromarray((ndimage.binary_dilation(eye, iterations=2)[y0:y0 + h] * 255).astype(np.uint8))
+                k = np.asarray(k.resize(im.size, Image.BILINEAR)).astype(np.float32)[..., None] / 255
+                own = np.asarray(load(donor).convert('RGB').resize(im.size, Image.LANCZOS)).astype(np.float32)
+                out = out + k * (own - out)
+            name = path.rsplit('\\', 1)[-1]
+            name = f"{stem.rsplit(chr(92), 1)[0]}\\{name[:-4].rsplit('_', 1)[0]}_zs{new:02d}.blp"
+            images[name] = Image.fromarray(np.dstack([out, a[..., 3]]).round().clip(0, 255).astype(np.uint8), 'RGBA')
+            done[path, kind] = name
+            return name
+
+        dbc += ['', f"-- {FOLDERS[race]} {sx} colour {new} = colour {baked} without its markings ({e['note']}), "
+                    f'built from colour {base}',
+                f"DELETE FROM charsections WHERE id BETWEEN {e['id']} AND {e['id'] + ID_SPAN - 1};"]
+        for n, ((section, kind), r) in enumerate(sorted(rows[base].items())):
+            t1, t2 = r['texture_1'], r['texture_2'] or ''
+            if section == 0:                          # the baked colour's head texture is clean: use it as it is
+                t1, t2 = recolour(t1, 'body'), rows[baked][0, 0]['texture_2']
+            elif section == 1:
+                own = rows[baked].get((1, kind)) or rows[baked][1, 0]
+                t1, t2 = recolour(t1, 'lower', own['texture_1']), recolour(t2, 'upper', own['texture_2'])
+            else:
+                own = rows[baked][4, kind]
+                t1 = recolour(t1, 'cloth', own['texture_1'])
+                t2 = recolour(t2, 'cloth', own['texture_2']) if t2 else ''
+            dbc.append('INSERT INTO charsections (id, race, gender, base_section, texture_1, texture_2, texture_3, '
+                       f"flags, type, color_index) VALUES ({e['id'] + n}, {race}, {sex}, {section}, '{esc(t1)}', "
+                       f"'{esc(t2)}', '', {r['flags']}, {kind}, {new});")
+        chars += [f"-- {FOLDERS[race]} {sx} {baked} -> {new} ({e['note']})",
+                  f'UPDATE characters SET skin = {new} WHERE race = {race} AND gender = {sex} AND skin = {baked};']
+        report.append(f'{FOLDERS[race]} {sx} {baked} -> {new}: {len(rows[base])} rows, {len(done)} textures from '
+                      f'colour {base}, head art match {curve[3]:.3f}')
+    if write:
+        for name, im in images.items():
+            rel = name.replace('\\', '/')
+            write_blp(src / rel, im)
+            dst = parsed / rel.upper()
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            dst.write_bytes((src / rel).read_bytes())
+        (zpak / 'dbc' / SQL).write_text('\n'.join(dbc) + '\n')
+        (zpak / 'sql_characters' / CHAR_SQL).write_text('\n'.join(chars) + '\n')
+    return report, images
