@@ -21,3 +21,12 @@ UPDATE gameobject SET position_x = -2257.3942, position_y = 2250.8469, position_
 UPDATE gameobject SET position_x = -1979.6000, position_y = 2657.5500, position_z = -1.3148, phaseMask = 62435 WHERE guid = 7500033;
 -- Copper Vein (map 0): was -2273.99 2226.48 0.42 mask 65535, moved 0.0 yd
 UPDATE gameobject SET position_x = -2273.9900, position_y = 2226.4800, position_z = 0.4226, phaseMask = 62439 WHERE guid = 7500055;
+-- Copper Vein (map 0): was -1886.23 2392.43 26.14, moved 2.0 yd
+UPDATE gameobject SET position_x = -1888.2300, position_y = 2392.4300, position_z = 25.9324 WHERE guid = 7500061;
+-- Copper Vein (map 0): was -2025.86 2502.30 1.97, moved 0.0 yd
+UPDATE gameobject SET position_x = -2025.8600, position_y = 2502.3000, position_z = 2.4133 WHERE guid = 7500066;
+-- Copper Vein (map 0): was -2234.70 2477.36 6.30 mask 62439, moved 0.0 yd
+UPDATE gameobject SET position_x = -2234.7000, position_y = 2477.3600, position_z = 6.3003, phaseMask = 62435 WHERE guid = 7500076;
+-- Copper Vein (map 0): split of 7500076 (was -2234.70 2477.36 6.30), phaseMask 4, moved 0.0 yd
+DELETE FROM gameobject WHERE guid = 7590212;
+INSERT INTO gameobject (guid, id, map, zoneId, areaId, spawnMask, phaseMask, position_x, position_y, position_z, orientation, rotation0, rotation1, rotation2, rotation3, spawntimesecs, animprogress, state, ScriptName, VerifiedBuild, Comment) VALUES (7590212, 1731, 0, 0, 0, 1, 4, -2234.7, 2477.36, 5.3376, 0.0, 0.0, 0.0, 0.0, 1.0, 900, 255, 1, '', 0, '[I-557 nodes-fix] split of 7500076');

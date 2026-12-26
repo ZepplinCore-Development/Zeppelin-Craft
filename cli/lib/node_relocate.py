@@ -60,11 +60,14 @@ def should_move(hit):
 # Ground / reach classes (merged F-170 check into the node detector, 2026-12-14).
 # The navmesh sits up to ~2 yd ABOVE true ground (Thousand Needles: 95% of on-ground nodes within
 # 1.2 yd, max 1.96), so it is only trusted as a floor with NAV_SLACK of give.
-GROUND_CLASSES = ('BURIED', 'FLOAT', 'UNREACH')
+GROUND_CLASSES = ('BURIED', 'FLOAT', 'UNREACH', 'HEIGHT')
 FOOT = {'herb': 0.5, 'ore': 1.0}          # node footprint radius for the terrain min / max
 BURY = {'herb': 1.0, 'ore': 1.0}          # centre this far under the LOWEST footprint terrain = hidden
                                           # (F-219: Silverleaf 0.8 and Purple Lotus 0.45 down still show)
 FLOAT_GAP = 0.5                           # centre this far over the HIGHEST footprint terrain = floating
+HEIGHT_GAP = 0.3                          # HEIGHT: spawn z this far off the drawn ground at its centre. A Copper
+                                          # Vein 0.44 down on flat ground is half its height gone, one 0.61 up
+                                          # stands too tall (ACI-557); 38 of 42 ported Gilneas veins are within 0.02
 NAV_SLACK = 2.5
 UNDERGROUND = 3.0                         # navmesh floor this far under terrain = cave / WMO floor
 REACH = 5.5                               # gameobject interaction range from walkable ground
@@ -145,6 +148,23 @@ def _ground_class(r, mp, gr):
             and not gr.wmos_at(m, x, y, z) and (swap or not gr.wet(m, x, y, z)):
         return ('FLOAT', z - max(gs), 'terrain' if not gr.wet(m, x, y, z) else 'terrain (in water)')
     return None
+
+
+def height_hits(rows, gr, det):
+    """HEIGHT hits: spawn z more than HEIGHT_GAP off the drawn ground at the node's centre, either way.
+    The BURIED / FLOAT limits compare with the whole footprint and only find nodes that are hidden or
+    hang free; this finds the ones that merely look sunk or too tall. dist is signed (+ = too high).
+    Skipped: caves / WMO floors, terrain holes, and nodes resting on (or in) a doodad model."""
+    hits = []
+    for r in rows:
+        m, x, y, z = r.get('tmap', r['map']), r['x'], r['y'], r['z']
+        g = gr.height(m, x, y)
+        if g is None or not HEIGHT_GAP < abs(z - g) <= UNDERGROUND or gr.hole(m, x, y) or gr.wmos_at(m, x, y, z):
+            continue
+        if clearance(det, m, x, y, z, r['kind'])[0] < 1.0:
+            continue
+        hits.append({**r, 'class': 'HEIGHT', 'dist': z - g, 'model': 'terrain'})
+    return hits
 
 
 class Ground:

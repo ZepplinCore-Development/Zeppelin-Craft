@@ -1390,6 +1390,9 @@ def _node_scan(rows, det, maps, want=('BURIED', 'FLOAT', 'UNREACH', 'INSIDE', 'C
     if missing:
         click.echo(f"  {len(missing)} doodad model(s) not found in any root (skipped)", err=True)
     gwant = [c for c in ('BURIED', 'FLOAT', 'UNREACH') if c in want]
+    if 'HEIGHT' in want and vrows:
+        from lib.node_relocate import height_hits
+        found += height_hits(vrows, Ground(det.f, maps, det.phases.fallback), det)
     if gwant and vrows:
         click.echo("  ground / navmesh pass...", err=True)
         found += [h for h in ground_hits(vrows, Ground(det.f, maps, det.phases.fallback)) if h['class'] in gwant]
@@ -1457,7 +1460,7 @@ def terrain_density(zone, guids, map_id, exclude):
 @click.option('--kind', type=click.Choice(['herb', 'ore', 'both']), default='both', show_default=True)
 @click.option('--near', type=str, default=None, help='"X Y [R]": only nodes within R yd (default 60) of X Y')
 @click.option('--classes', default='BURIED,FLOAT,UNREACH,INSIDE,CLIP', show_default=True,
-              help='Classes to report: BURIED, FLOAT, UNREACH, INSIDE, CLIP, FOLIAGE, COLL (comma list)')
+              help='Classes to report: BURIED, FLOAT, UNREACH, INSIDE, CLIP, FOLIAGE, COLL, HEIGHT (comma list)')
 @click.option('--out', '-o', type=click.Path(dir_okay=False), default=None, help='Write every hit to this TSV')
 @click.option('--zone', '-z', default=None, help='Only nodes in this zone (id or name; by area grid, gameobject.zoneId is 0 on generated rows)')
 @click.option('--terrain', '-t', default=None,
@@ -1483,6 +1486,8 @@ def terrain_nodes(map_id, guids, entry, kind, near, classes, out, limit, zone, t
       CLIP    opaque render mesh through the node (centre within 0.25 yd herb / 0.35 yd ore)
       FOLIAGE leaf cards (alpha-key) through the node - herb tucked in a bush; off by default
       COLL    only the collision mesh through the node (invisible wall); off by default
+      HEIGHT  spawn z more than 0.3 yd off the drawn ground at its centre: looks sunk or too tall though
+              neither BURIED nor FLOAT (ACI-557); dist = signed yards, + = too high; off by default
 
     INSIDE and CLIP use opaque (blend 0) triangles only: leaf cards have no volume and
     fog / lightning / waterfall (blended) models are ignored.
@@ -1542,7 +1547,7 @@ def terrain_nodes(map_id, guids, entry, kind, near, classes, out, limit, zone, t
                    + (f" (uid {f['uid']})" if f.get('uid') is not None else ''))
 
 
-_NODE_CLASSES = ('BURIED', 'FLOAT', 'UNREACH', 'INSIDE', 'CLIP', 'FOLIAGE', 'COLL')
+_NODE_CLASSES = ('BURIED', 'FLOAT', 'UNREACH', 'INSIDE', 'CLIP', 'FOLIAGE', 'COLL', 'HEIGHT')
 _ZPAKS = Path(__file__).parent.parent.parent / 'zpaks'
 _NODE_SQL_ZPAK = _ZPAKS / 'core-azerothcore' / 'sql'
 _GO_COLS = ('guid', 'id', 'map', 'zoneId', 'areaId', 'spawnMask', 'phaseMask', 'position_x', 'position_y',
@@ -1631,8 +1636,10 @@ def _free_go_guids(block, taken):
 @click.option('--level', type=float, default=None,
               help='Like --hold-level, but look for ground near this z (a node deep under a hill: name the level '
                    'of the slope or hilltop beside it)')
+@click.option('--height', 'fix_height', is_flag=True,
+              help='Also fix HEIGHT hits (z > 0.3 yd off the drawn ground): set on the ground, lift 0')
 def terrain_nodes_fix(map_id, guids, entry, kind, near, zone, terrain, phase, issue, sql_name, zpak, guid_block,
-                      json_out, max_climb, only_guids, hold_level, level):
+                      json_out, max_climb, only_guids, hold_level, level, fix_height):
     """Move hidden, floating or unreachable herb / ore nodes to the nearest clear spot (I-485).
 
     Runs the `nodes` detector over the filtered spawns and moves every BURIED, FLOAT and UNREACH
@@ -1662,7 +1669,8 @@ def terrain_nodes_fix(map_id, guids, entry, kind, near, zone, terrain, phase, is
     Terrain-swap zones (lib/node_phase.py; Gilneas 655/656, Lost Isles 659/661). A node wrong on any
     ground it is drawn on is fixed so EVERY ground is right:
       1. one spot where all its grounds agree within 0.4 yd and every rule above holds on each
-         (the node stays one spawn, only its position changes);
+         (the node stays one spawn, only its position changes); wrong on every ground its bits belong
+         to, one spot right for those is tried next, leaving out combined-mask grounds;
       2. else SPLIT by phase bits: bits drawn on the same ground form a group; a bit drawn on
          several grounds (Gilneas bit 2: alone base, in 6 on 655, in 2050 on 656) goes to the ground
          its own rule resolves to (bit 2 -> base, where mask-2 players see it). Each group gets the
@@ -1687,6 +1695,7 @@ def terrain_nodes_fix(map_id, guids, entry, kind, near, zone, terrain, phase, is
         zep world terrain nodes-fix --map 1                       # dry run, Kalimdor
         zep world terrain nodes-fix --map 530 -i I-485 --json /workspace/project/logs/picks.json
         zep world terrain nodes-fix -g 216491 -g 40373 -i I-485
+        zep world terrain nodes-fix --height --only -g 7500061 --zpak zep-gilneas-start -i I-557
         zep world terrain nodes-fix --zone 4714 --zpak zep-gilneas-start --guid-block 7590200-7590299 \
             -i I-557 --name swap_terrain_nodes
     """
@@ -1699,7 +1708,8 @@ def terrain_nodes_fix(map_id, guids, entry, kind, near, zone, terrain, phase, is
     rows, maps, det = _node_rows(map_id, guids if only_guids else None, entry, kind, near, zone)
     ph = det.phases
     gr = Ground(det.f, maps, ph.fallback)
-    hits = _node_scan(rows, det, maps, terrain=terrain, phase=phase)
+    want = _NODE_CLASSES if fix_height else tuple(c for c in _NODE_CLASSES if c != 'HEIGHT')
+    hits = _node_scan(rows, det, maps, want=want, terrain=terrain, phase=phase)
     sql_dir = _ZPAKS / zpak / 'sql'
     if not sql_dir.is_dir():
         raise click.ClickException(f'no sql dir {sql_dir}')
@@ -1757,6 +1767,8 @@ def terrain_nodes_fix(map_id, guids, entry, kind, near, zone, terrain, phase, is
                 t = vs[0]['tmap']
                 one.update(views=[{'tmap': t, 'nmap': ph.nav_map(r['map'], t, r['x'], r['y']),
                                    'ref': r['z'] if level is None else level}], lift=0.0)
+            elif hs[0]['class'] == 'HEIGHT':
+                one['lift'] = 0.0
             single.append(one)
             continue
         good = [v['tmap'] for v in vs if v['tmap'] not in bad_t]
@@ -1801,6 +1813,14 @@ def terrain_nodes_fix(map_id, guids, entry, kind, near, zone, terrain, phase, is
         home = {b: (ts if len(ts) == 1 else frozenset([ph.terrain_of(m, b, h['x'], h['y'])])) for b, ts in bt.items()}
         shared = {b: ts for b, ts in bt.items() if len(ts) > 1}
         parts = mask_groups(home, h['phaseMask'])
+        homes = [next(iter(ts)) for ts, _ in parts]
+        if len(parts) > 1 and all(t in h['bad_t'] for t in homes):
+            # wrong on every home ground: one spot right for all of them beats a split (ACI-557, 7500061)
+            one = {**h, 'pmask': h['phaseMask'], 'ids': {h['guid']}, 'views': view_list(h, homes, h['bad_t'], h['lvl'])}
+            if relocate(det, gr, [[one]], others_near, log=lambda _m: None):
+                sgroups.append([one])
+                smeta.append((h, homes[0], h['phaseMask'], shared))
+                continue
         for ts, bits in parts:
             t = next(iter(ts))
             sgroups.append([{**h, 'pmask': bits, 'ids': {h['guid']},
@@ -1861,6 +1881,7 @@ def terrain_nodes_fix(map_id, guids, entry, kind, near, zone, terrain, phase, is
 
     # no-ops: same spot, same mask (every part kept the old spot and nothing split off)
     picks = [p for p in picks if not (p['new'] and not p.get('clone_of') and p.get('moved', 1) == 0
+                                      and abs(p['new'][2] - p['z']) < 0.01
                                       and p.get('new_mask', p['phaseMask']) == p['phaseMask'])]
     # ---- report
     click.echo(f"\n{'GUID':<8} {'Name':<18} {'Map':>4} {'Mask':>6} {'Was':<34} {'Moved':>6} {'Tier':>4}  New x y z")
