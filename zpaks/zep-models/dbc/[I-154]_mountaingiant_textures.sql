@@ -1,7 +1,8 @@
 -- I-154: Maraudon mountain giant display fixes
 
--- Primordial Behemoth (12309): fix low-quality PartialWhiteCrystal texture, scale down from 1.3 to 1.0
-UPDATE creaturedisplayinfo SET texture_variation_1 = 'MountainGiant', creature_model_scale = 1.0 WHERE id = 12309;
+-- Primordial Behemoth (12309): scale down from 1.3 to 1.0. Its skin comes from zep-hd-curated, which moves it
+-- to the retail mountaingiant2 mesh (retail_4328374); the stock-mesh skin MountainGiant drew white there (ACI-604)
+UPDATE creaturedisplayinfo SET creature_model_scale = 1.0 WHERE id = 12309;
 
 -- Unused PartialWhiteCrystal display (18643): fix texture too
 UPDATE creaturedisplayinfo SET texture_variation_1 = 'MountainGiant' WHERE id = 18643;

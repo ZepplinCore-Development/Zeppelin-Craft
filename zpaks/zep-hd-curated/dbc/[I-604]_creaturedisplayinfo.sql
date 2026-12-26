@@ -4,7 +4,6 @@
 -- Applies after [F-216]_creaturedisplayinfo.sql (filename order). Idempotent UPDATEs.
 
 UPDATE `creaturedisplayinfo` SET `texture_variation_2` = 'watersplasharm' WHERE `id` = 110;  -- creature/waterelemental/waterelemental.m2 [2:colour] 4978 Aku'mai Servant; 15211 Azure Templar
-UPDATE `creaturedisplayinfo` SET `texture_variation_2` = 'TrollSkinJungleForestCaster_skincolor', `texture_variation_3` = 'TrollSkinJungleForestCaster_haircolor' WHERE `id` = 167;  -- creature/amanitrollmale/amanitrollmalc.m2 [2:common,3:common] 87 Forest Troll Berserker
 UPDATE `creaturedisplayinfo` SET `texture_variation_2` = 'watersplasharm' WHERE `id` = 525;  -- creature/waterelemental/waterelemental.m2 [2:colour] 6047 Aqua Guardian; 3917 Befouled Water Elemental
 UPDATE `creaturedisplayinfo` SET `texture_variation_2` = 'watersplasharm' WHERE `id` = 4606;  -- creature/waterelemental/waterelemental.m2 [2:colour] 17165 ; 20792 Bloodscale Elemental
 UPDATE `creaturedisplayinfo` SET `texture_variation_2` = 'watersplasharm' WHERE `id` = 4907;  -- creature/waterelemental/waterelemental.m2 [2:colour] 5897 Corrupt Water Spirit; 16883 Felblood Hungerer
@@ -39,12 +38,10 @@ UPDATE `creaturedisplayinfo` SET `texture_variation_3` = 'GRYPHON_ARMOR' WHERE `
 UPDATE `creaturedisplayinfo` SET `texture_variation_2` = 'ethereal2_m_6190259', `texture_variation_3` = 'ethereal2_m_6190251' WHERE `id` = 19633;  -- creature/etherialrobe/etherialrobe.m2 [2:colour,3:colour] 20454 Nexus-King Salhadaar; 21425 Nexus-King Salhadaar
 UPDATE `creaturedisplayinfo` SET `texture_variation_2` = 'watersplasharm' WHERE `id` = 20076;  -- creature/waterelemental/waterelemental.m2 [2:colour] 21958 Enchanted Elemental; 21059 Enraged Water Spirit
 UPDATE `creaturedisplayinfo` SET `texture_variation_2` = 'watersplasharm' WHERE `id` = 20162;  -- creature/waterelemental/waterelemental.m2 [2:colour] 21730 Alluvion; 21216 Hydross the Unstable
-UPDATE `creaturedisplayinfo` SET `texture_variation_2` = 'DragonSkin2Blue', `texture_variation_3` = 'DragonSkin3Blue' WHERE `id` = 20510;  -- creature/dragon/northrenddragon.m2 [2:common,3:common] 17881 Aeonus; 20737 Aeonus (1)
 UPDATE `creaturedisplayinfo` SET `texture_variation_2` = 'watersplasharm' WHERE `id` = 20609;  -- creature/waterelemental/waterelemental.m2 [2:colour] 22878 Aqueous Lord; 21932 Hydross the Unstable
 UPDATE `creaturedisplayinfo` SET `texture_variation_2` = 'ethereal2_m_6190259', `texture_variation_3` = 'ethereal2_m_6190251' WHERE `id` = 21019;  -- creature/etherialrobe/etherialrobe.m2 [2:colour,3:colour] 20084 Image of Nexus-Prince Haramad
 UPDATE `creaturedisplayinfo` SET `texture_variation_2` = 'ethereal2_m_6190259', `texture_variation_3` = 'ethereal2_m_6190251' WHERE `id` = 21020;  -- creature/etherialrobe/etherialrobe.m2 [2:colour,3:colour] 19674 Nexus-Prince Haramad; 19675 Nexus-Prince Haramad
 UPDATE `creaturedisplayinfo` SET `texture_variation_2` = 'watersplasharm' WHERE `id` = 21131;  -- creature/waterelemental/waterelemental.m2 [2:colour] 36543 Unstable Water Elemental [mini]; 22909 Water Elemental Force
-UPDATE `creaturedisplayinfo` SET `texture_variation_2` = 'DragonSkin2Blue', `texture_variation_3` = 'DragonSkin3Blue' WHERE `id` = 22424;  -- creature/dragon/northrenddragon.m2 [2:common,3:common] 24428 Aeonus Image
 UPDATE `creaturedisplayinfo` SET `texture_variation_2` = 'watersplasharm' WHERE `id` = 23000;  -- creature/waterelemental/waterelemental.m2 [2:colour] 25226 Scalder
 UPDATE `creaturedisplayinfo` SET `texture_variation_2` = 'watersplasharm' WHERE `id` = 23504;  -- creature/waterelemental/waterelemental.m2 [2:colour] 25756 Ahunite Coldwave; 26340 Ahunite Coldwave (1)
 UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'uther_skin' WHERE `id` = 23889;  -- creature/uther/uther.m2 [1:lone] 26528 Uther the Lightbringer
@@ -53,6 +50,5 @@ UPDATE `creaturedisplayinfo` SET `texture_variation_2` = 'saddlewhite' WHERE `id
 UPDATE `creaturedisplayinfo` SET `texture_variation_2` = 'watersplasharm' WHERE `id` = 25152;  -- creature/waterelemental/waterelemental.m2 [2:colour] 27653 Phantasmal Water; 30913 Phantasmal Water (1)
 UPDATE `creaturedisplayinfo` SET `texture_variation_2` = 'watersplasharm' WHERE `id` = 27028;  -- creature/waterelemental/waterelemental.m2 [2:colour] 29573 Drakkari Elemental; 31367 Drakkari Elemental (1)
 UPDATE `creaturedisplayinfo` SET `texture_variation_2` = 'watersplasharm' WHERE `id` = 27029;  -- creature/waterelemental/waterelemental.m2 [2:colour] 29830 Living Mojo; 30938 Living Mojo (1)
-UPDATE `creaturedisplayinfo` SET `texture_variation_2` = 'DragonSkin2Blue', `texture_variation_3` = 'DragonSkin3Blue' WHERE `id` = 27813;  -- creature/dragon/northrenddragon.m2 [2:common,3:common] 32186 Infinite Timebreaker
 UPDATE `creaturedisplayinfo` SET `texture_variation_2` = 'GnomeMechaStriderSkinRed2' WHERE `id` = 28539;  -- creature/mechastrider/mechastrider.m2 [2:match] 33274 Mechanopeep
 UPDATE `creaturedisplayinfo` SET `texture_variation_2` = 'watersplasharm' WHERE `id` = 31373;  -- creature/waterelemental/waterelemental.m2 [2:colour] 39131 Watery Servant
