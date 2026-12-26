@@ -173,11 +173,19 @@ def rare_render_cmd(zone_name, keys):
     the viewer's mesh pick or the catalog's current option, the display's skins mapped by name,
     and the creature's own creature_equip_template weapons. Needs the viewer (nginx) and
     headless Chromium (ZEP_CHROME); ~20 s per rare. Read the PNG before posting it.
+    A texture the viewer cannot serve stops that card: nothing is written, the error names the
+    file, and the command exits 1 after drawing the other rares.
     """
     from lib import rare_render as rr
     plan, idx = _plan_rares(zone_name, keys, stock=True)
+    bad = []
     for i in idx:
-        click.echo(rr.card(plan, i, log=click.echo))
+        try:
+            click.echo(rr.card(plan, i, log=click.echo))
+        except (LookupError, RuntimeError) as e:
+            bad.append(f'{rl.entries(plan)[i][0]}: {e}')
+    if bad:
+        raise click.ClickException('cards NOT written:\n' + '\n'.join(bad))
 
 
 @rare.command('post')

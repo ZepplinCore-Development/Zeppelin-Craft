@@ -101,6 +101,27 @@ def _store(path):
     return name
 
 
+def _uses_skin_slot(pane, model, k):
+    """True when the pane's model file has a texture of display-skin type 11 + k (or cannot be read)."""
+    from lib.m2_unique import _texnames
+    cas = _json(f"data/maps/{pane['map']}.json").get(model)
+    m2 = (VIEWER / 'files' / 'cas' / cas).read_bytes() if cas else b''
+    return m2[:4] != b'MD20' or any(t == 11 + k for t, _ in _texnames(m2))
+
+
+def _map_shipped(ovr, keys):
+    """Add the shipped/stock file of every logical path that `ovr` does not map yet."""
+    for k in keys:
+        if k not in ovr and _shipped_file(k):
+            ovr[k] = _store(_shipped_file(k))
+
+
+def _named_textures(m2):
+    """Logical paths of the textures an M2 names itself (type 0)."""
+    from lib.m2_unique import _texnames
+    return [n for t, n in _texnames(m2) if t == 0 and n] if m2[:4] == b'MD20' else []
+
+
 def equip_items(entry):
     """pane.html `items` + file-map overrides for a creature's creature_equip_template weapons.
 
@@ -134,9 +155,10 @@ def equip_items(entry):
             ovr.update({k: v for k, v in fm.items() if k == m or k == tx or (k.startswith(stem) and k.endswith('.skin'))})
         # the borrowing pane may wield the same model in another colour (Brrglok's orange fish: only green/blue
         # panes) - a file it does not map comes from the shipped/stock files, else it draws black
-        for k in (m, m[:-3] + '00.skin', tx):
-            if k not in ovr and _shipped_file(k):
-                ovr[k] = _store(_shipped_file(k))
+        # (a file nobody ships stays unmapped: the pane's 404 then aborts the shot, see shoot())
+        _map_shipped(ovr, (m, m[:-3] + '00.skin', tx))
+        if m in ovr:   # textures the model itself names (the blade's reflection, armorreflect3.blp)
+            _map_shipped(ovr, _named_textures((VIEWER / 'files' / 'cas' / ovr[m]).read_bytes()))
         items.append(dict(a=attach, m=m, t=tx))
     return items, ovr
 
@@ -169,8 +191,16 @@ def pane_url(display_id, object_scale=1.0, entry=None):
         if hit:
             skins[k] = _cas_fid(hit)
             ovr[f'fdid/{skins[k]}'] = hit
-        elif name:
-            skins[k] = skins[k] if p is stock else 0
+        elif name and p is not stock:   # not in the viewer's texture list: the shipped file, never a silent black skin
+            key = f"{model.rsplit('/', 1)[0]}/{name.replace('.blp', '')}.blp"
+            if not _shipped_file(key):
+                skins[k] = 0
+                if _uses_skin_slot(p, model, k):   # display rows also name skins their model has no slot for (Gravewing's _03)
+                    raise LookupError(f'display {display_id}: skin texture {key} is in no zpak and not in the stock files')
+                continue
+            cas = _store(_shipped_file(key))
+            skins[k] = _cas_fid(cas)
+            ovr[f'fdid/{skins[k]}'] = cas
     scale = d['scale'] * object_scale
     cam = p.get('camera')
     r = scale   # the pane camera is in the model's unscaled units (= its bbox); /pane scale put mine spider 9829 (0.1) 7x too far
@@ -201,18 +231,25 @@ def pane_url(display_id, object_scale=1.0, entry=None):
 
 
 def shoot(jobs, log=print):
-    """jobs = [dict(url, out)] -> PNGs via headless Chromium."""
+    """jobs = [dict(url, out)] -> PNGs via headless Chromium.
+
+    Fails loudly (ACI-522): a file the viewer cannot serve (404), a crashed pane or one still loading writes
+    no PNG for that job, and once every job has run a RuntimeError names each bad picture and file."""
+    for j in jobs:   # a picture left by an earlier run must not pass for this one
+        Path(j['out']).unlink(missing_ok=True)
     jf = Path(jobs[0]['out']).with_suffix('.jobs.json')
     jf.write_text(json.dumps([dict(j, out=str(j['out'])) for j in jobs]))
-    res = subprocess.run(['node', str(SHOOT_JS), CHROME, str(jf)], capture_output=True, text=True, timeout=600)
-    jf.unlink(missing_ok=True)
+    try:
+        res = subprocess.run(['node', str(SHOOT_JS), CHROME, str(jf)], capture_output=True, text=True,
+                             timeout=max(600, 90 * len(jobs)))
+    finally:
+        jf.unlink(missing_ok=True)
     if res.returncode:
         raise RuntimeError(f'viewer shot failed: {res.stderr[-800:]}')
-    for ln in res.stdout.splitlines():
-        if ln.startswith('{'):
-            r = json.loads(ln)
-            if r['errors']:
-                log(f"  {Path(r['out']).name}: {r['errors']}")
+    done = [json.loads(ln) for ln in res.stdout.splitlines() if ln.startswith('{')]
+    bad = [f"{Path(r['out']).name}: {e}" for r in done for e in r['errors']]
+    if bad:
+        raise RuntimeError('viewer render incomplete, picture not written:\n  ' + '\n  '.join(bad))
 
 
 def crop_to_model(png, pad=24):
