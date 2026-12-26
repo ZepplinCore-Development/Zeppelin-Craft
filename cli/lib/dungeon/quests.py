@@ -3,6 +3,9 @@ Dungeon Daily Quest Creator (F-018)
 
 Reads quest definitions from CSV and generates SQL for daily dungeon quests
 including quest templates, pool assignments, loot tables, POIs, and NPC links.
+
+Quest descriptions in the CSV carry their own paragraph breaks: write $B$B (blank line)
+between paragraphs, with no spaces around it, like stock quests (ACI-643).
 """
 
 import csv
@@ -372,6 +375,10 @@ def run(output_path: Path, verbose: bool = True) -> Tuple[int, int]:
     if verbose:
         for q in quests:
             print(f"  {q.dungeon:<35} {q.faction:<25} {q.boss_name}")
+
+    for q in quests:
+        if '$B$B' not in q.quest_desc:
+            print(f"WARNING: quest {q.quest_id} ({q.dungeon}) has no $B$B paragraph break in its description")
 
     sql_content = generate_sql(quests)
 
