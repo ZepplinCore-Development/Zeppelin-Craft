@@ -883,14 +883,25 @@ frame:RegisterEvent("UNIT_QUEST_LOG_CHANGED");
 frame:RegisterEvent("PLAYER_ENTERING_WORLD");
 -- what you can use or learn changed: forget the tints
 local RETINT = { PLAYER_LEVEL_UP = true, SKILL_LINES_CHANGED = true, SPELLS_CHANGED = true,
-	CHARACTER_POINTS_CHANGED = true, PLAYER_TALENT_UPDATE = true, ACTIVE_TALENT_GROUP_CHANGED = true };
+	CHARACTER_POINTS_CHANGED = true, PLAYER_TALENT_UPDATE = true, ACTIVE_TALENT_GROUP_CHANGED = true,
+	COMPANION_LEARNED = true };
 for event in pairs(RETINT) do
 	frame:RegisterEvent(event);
 end
+-- Learning a recipe fires no event of its own (the client skips SPELLS_CHANGED for tradeskill spells): the only
+-- sign is the system message "You have learned how to create a new item: ...".
+local LEARNED_RECIPE = ERR_LEARN_RECIPE_S:match("^(.-)%%s");
+frame:RegisterEvent("CHAT_MSG_SYSTEM");
 if ( HAS_VAULT ) then
 	frame:RegisterEvent("ZEP_ITEM_VAULT_UPDATE");
 end
-frame:SetScript("OnEvent", function (self, event)
+frame:SetScript("OnEvent", function (self, event, message)
+	if ( event == "CHAT_MSG_SYSTEM" ) then
+		if ( message:sub(1, #LEARNED_RECIPE) ~= LEARNED_RECIPE ) then
+			return;
+		end
+		wipe(usability);
+	end
 	if ( event == "ZEP_ITEM_VAULT_UPDATE" ) then
 		state.queried = nil;
 	end
