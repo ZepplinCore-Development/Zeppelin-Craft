@@ -327,13 +327,17 @@ def _preprocess_model_transforms(zpak: Dict[str, Any]) -> bool:
                              scene ship twice under different paths with
                              different edits, without an untracked duplicate
                              binary in source-assets (F-151)
+      base                   start from a file outside source-assets: kind
+                             (library, zpak, client, pack, self), path and
+                             sha256, see lib/asset_base.py. The build stops if
+                             the file is missing or its hash differs
       base_sha256            sha256 the source-assets file must have — build
                              fails loudly if an upstream pack changed underneath
       result_sha256          sha256 the edited file must end up with — catches
                              drift and unrecorded hand edits
 
     Source-assets are never modified.  To avoid cumulative drift, each target
-    is always re-copied from source-assets before the recipe is replayed, so
+    is always re-copied from its base before the recipe is replayed, so
     the committed recipe — not an untracked binary — is what ships (F-203).
     """
     import hashlib
@@ -341,6 +345,7 @@ def _preprocess_model_transforms(zpak: Dict[str, Any]) -> bool:
     import shutil
     from lib.m2_vertex_shifter import transform_vertices
     from lib.m2_ops import apply_ops
+    from lib.asset_base import BaseError, resolve_base
 
     def _sha256(path: Path) -> str:
         h = hashlib.sha256()
@@ -377,11 +382,21 @@ def _preprocess_model_transforms(zpak: Dict[str, Any]) -> bool:
         # asset.  Without it the donor is the path itself.
         donor_rel = cfg.get('copy_from', rel_path)
 
-        # Always re-copy from source-assets to ensure a clean baseline
+        # Always re-copy from the base to ensure a clean baseline
         # (staging may have skipped the file if it already existed)
-        m2_source = _find_source_file(source_dir, donor_rel)
-        if (not m2_source or not m2_source.exists()) and (zpak_path / donor_rel).is_file():
-            m2_source = zpak_path / donor_rel        # a donor kept in the zpak (donors/), not shipped
+        base = cfg.get('base')
+        if base is not None:
+            try:
+                if 'copy_from' in cfg:
+                    raise BaseError('base and copy_from exclude each other')
+                m2_source = resolve_base(base, zpak_path)
+            except BaseError as e:
+                print(f"  \033[31mERR\033[0m   {rel_path}  ({e})")
+                return False
+        else:
+            m2_source = _find_source_file(source_dir, donor_rel)
+            if (not m2_source or not m2_source.exists()) and (zpak_path / donor_rel).is_file():
+                m2_source = zpak_path / donor_rel    # a donor kept in the zpak (donors/), not shipped
         if m2_source and m2_source.exists():
             m2_parsed.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(m2_source, m2_parsed)
@@ -424,6 +439,8 @@ def _preprocess_model_transforms(zpak: Dict[str, Any]) -> bool:
             changes = []
             if donor_rel != rel_path:
                 changes.append(f"copied from {donor_rel}")
+            if base is not None:
+                changes.append(f"base {base['kind']} {base['path']}")
             if dx or dy or dz or scale != 1.0:
                 n = transform_vertices(m2_parsed, dx, dy, dz, scale=scale, backup=False)
                 changes.append(f"{n} verts, scale={scale}, dz={dz:+.3f}, dx={dx:+.3f}")

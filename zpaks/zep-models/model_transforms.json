@@ -12,11 +12,12 @@
   "WORLD/NODXT/DETAIL/DUROTARDETAILDOODAD_256.BLP": {
     "note": "I-372 single-atlas TEST. Orgrimmar/Durotar ground clutter (GroundEffectTexture 1972 -> GroundEffectDoodad 215/213 = DurBus01/DurBus03, whose M2s are byte-identical to stock) renders as black cards with patches of leaf art. The models, skins, DBCs, WMO and ADTs are all correct; the fault is this shared atlas. PATCH-Q (Nexus 850 HD pack) re-ships it upscaled 256->512 with the alpha channel intact but the RGB under the fully transparent texels left PURE BLACK - 54.9% of the sheet, against 0.0% in stock 3.3.5, which bleeds the art outward so an alpha miss looks like dirt. Alpha-test plus bilinear/mip filtering pulls that black into the kept texels. After the bleed: raw-RGB black goes 54.9%->12.7% at mip 0 and 44.9%->0.1%/0.0% at every lower mip (the levels ground clutter actually samples); the mip-0 residual is dilation from the genuinely dark interior of the art, not background. Visible art is untouched - mean |dRGB| 0.7, median 0.0 over the 82178 alpha-test-kept texels - and the DXT5 alpha halves are copied through byte-for-byte. DELIBERATELY ONE ATLAS: 52 other NoDXT/Detail atlases have the same defect and are left alone as the control. If Orgrimmar/Durotar clutter stops being black and the Barrens or Mulgore still is, the theory is confirmed and the sweep is justified. Shipped from zep-models on PATCH-Z (priority 500) so it overrides PATCH-Q WITHOUT repacking the 9 GB HD pack, and so it survives the HD pack's documented re-import.",
     "base": {
-      "kind": "zpak",
-      "source": "zpaks/patch-hd-everything/mpq/source-assets/World/NoDXT/Detail/DUROTARDETAILDOODAD_256.blp",
-      "note": "Nexus 850 (Maribeth, Odyssey Mods) - see patch-hd-everything/zpak.json 'source'"
+      "kind": "pack",
+      "pack": "patch-hd-everything",
+      "path": "World/NoDXT/Detail/DUROTARDETAILDOODAD_256.blp",
+      "sha256": "78f8664bf44479c606ea0e6b951a7b59d4eb720141dc4ff412e9f02c86c493a2",
+      "note": "Nexus 850 (Maribeth, Odyssey Mods)"
     },
-    "base_sha256": "78f8664bf44479c606ea0e6b951a7b59d4eb720141dc4ff412e9f02c86c493a2",
     "ops": [
       {
         "op": "blp.alpha_bleed",
@@ -29,10 +30,11 @@
     "note": "I-372: Open Azeroth's Orgrimmar group 017 (fortress/Drag) carries every batch in the TRANSITION range (MOGP trans 21 / int 0 / ext 0). InteriorRender draws transition batches twice (GxBlend 9 then 7, alpha ref 0) and ignores the material blend, so the alpha-key foliage (material 24, DurotarDetailDoodad atlas) draws as solid dark quads. Moved all batches to the interior range: drawn once with the material's alpha key. Opaque batches look the same (vertex alpha already 0 on ~90% of vertices). Proven in F-219 (GPU) at 1753.48,-4419.34: ~/wowtest/evidence/I-372/fix-int vs control-now.",
     "base": {
       "kind": "zpak",
-      "source": "zpaks/patch-open-azeroth/mpq/source-assets/WORLD/WMO/KALIMDOR/OGRIMMAR/ogrimmar_017.wmo",
+      "zpak": "patch-open-azeroth",
+      "path": "WORLD/WMO/KALIMDOR/OGRIMMAR/ogrimmar_017.wmo",
+      "sha256": "ce53f1a4ea5de4b0395ee0aee15c9cb644987401720b701274541887e018165c",
       "note": "Open Azeroth (F-036), PATCH-O"
     },
-    "base_sha256": "ce53f1a4ea5de4b0395ee0aee15c9cb644987401720b701274541887e018165c",
     "ops": [
       {
         "op": "wmo.group.batch_counts",
@@ -54,10 +56,11 @@
     "note": "I-372: Open Azeroth's Orgrimmar group 020 (BigCanyon04, the Drag) carries every batch in the TRANSITION range (MOGP trans 23 / int 0 / ext 0). InteriorRender draws transition batches twice (GxBlend 9 then 7, alpha ref 0) and ignores the material blend, so the alpha-key foliage (material 24, DurotarDetailDoodad atlas) draws as solid dark quads. Moved all batches to the interior range: drawn once with the material's alpha key. Opaque batches look the same (vertex alpha already 0 on ~90% of vertices). Proven in F-219 (GPU) at 1753.48,-4419.34: ~/wowtest/evidence/I-372/fix-int vs control-now.",
     "base": {
       "kind": "zpak",
-      "source": "zpaks/patch-open-azeroth/mpq/source-assets/WORLD/WMO/KALIMDOR/OGRIMMAR/ogrimmar_020.wmo",
+      "zpak": "patch-open-azeroth",
+      "path": "WORLD/WMO/KALIMDOR/OGRIMMAR/ogrimmar_020.wmo",
+      "sha256": "b0cfcf0cd4861ac47af715ab68a95ba100fe752f6d31636bcaa138377b354371",
       "note": "Open Azeroth (F-036), PATCH-O"
     },
-    "base_sha256": "b0cfcf0cd4861ac47af715ab68a95ba100fe752f6d31636bcaa138377b354371",
     "ops": [
       {
         "op": "wmo.group.batch_counts",
@@ -79,10 +82,11 @@
     "note": "I-109: Open Azeroth raised Stormwind's street terrain 0.05-0.8 yd above STORMWIND.WMO's outdoor floors, burying the bases of props placed on them (Trade District gypsy wagon wheels, barrels, Dwarven District braziers/log machines/smokestacks, fountains, signposts). Each listed MODD doodad is lifted by the most OA terrain stands above the WMO floor across its rotated M2 footprint (same floor surface only); vegetation is left planted. Generator: Scripts/oa_sweep/doodad_lift.py.",
     "base": {
       "kind": "zpak",
-      "source": "zpaks/patch-open-azeroth/mpq/source-assets/WORLD/WMO/AZEROTH/BUILDINGS/STORMWIND/Stormwind.wmo",
+      "zpak": "patch-open-azeroth",
+      "path": "WORLD/WMO/AZEROTH/BUILDINGS/STORMWIND/Stormwind.wmo",
+      "sha256": "7fcee60fb7f5ed87c713f5a25784ff048feef0cbddb588de7fccf0aacb6f1f82",
       "note": "Open Azeroth (F-036), PATCH-O"
     },
-    "base_sha256": "7fcee60fb7f5ed87c713f5a25784ff048feef0cbddb588de7fccf0aacb6f1f82",
     "ops": [
       {
         "op": "wmo.doodad.lift",
@@ -612,10 +616,11 @@
     "note": "ACI-372: alpha-keyed floor grate (JLO_GOBLIN_GRATE) in the transition range drew twice without an alpha test, so the texture's holes were solid black. Moved to the interior range: drawn once with the material's alpha key. The other transition batches stay.",
     "base": {
       "kind": "zpak",
-      "source": "zpaks/patch-open-azeroth/mpq/parsed-assets/WORLD/WMO/DRAENOR/ORC/6OR_GARRISON_WORKSHOP_V3_001.WMO",
+      "zpak": "patch-open-azeroth",
+      "path": "mpq/parsed-assets/WORLD/WMO/DRAENOR/ORC/6OR_GARRISON_WORKSHOP_V3_001.WMO",
+      "sha256": "d3ed93505e8c9945af7d226f847b1df9aaf011a92dafa9b172ec4cfb8a1b6805",
       "note": "Open Azeroth (F-036), PATCH-O"
     },
-    "base_sha256": "d3ed93505e8c9945af7d226f847b1df9aaf011a92dafa9b172ec4cfb8a1b6805",
     "ops": [
       {
         "op": "wmo.group.trans_to_int",
@@ -634,10 +639,11 @@
     "note": "ACI-372: alpha-keyed floor grate (JLO_GOBLIN_GRATE); not placed on any map, fixed with its twin in the transition range drew twice without an alpha test, so the texture's holes were solid black. Moved to the interior range: drawn once with the material's alpha key. The other transition batches stay.",
     "base": {
       "kind": "zpak",
-      "source": "zpaks/patch-open-azeroth/mpq/parsed-assets/WORLD/WMO/DRAENOR/ORC/6OR_GARRISON_WORKSHOP_V3_SNOW_000.WMO",
+      "zpak": "patch-open-azeroth",
+      "path": "mpq/parsed-assets/WORLD/WMO/DRAENOR/ORC/6OR_GARRISON_WORKSHOP_V3_SNOW_000.WMO",
+      "sha256": "09de97c27f61deda1b291fd82d8cb2fe6582470cca766f7ccc8b7015342d6b8e",
       "note": "Open Azeroth (F-036), PATCH-O"
     },
-    "base_sha256": "09de97c27f61deda1b291fd82d8cb2fe6582470cca766f7ccc8b7015342d6b8e",
     "ops": [
       {
         "op": "wmo.group.trans_to_int",
@@ -656,10 +662,11 @@
     "note": "ACI-372: alpha-keyed floor grates (JLO_GOBLIN_GRATE) in the transition range drew twice without an alpha test, so the texture's holes were solid black. Moved to the interior range: drawn once with the material's alpha key. The other transition batches stay.",
     "base": {
       "kind": "zpak",
-      "source": "zpaks/patch-open-azeroth/mpq/parsed-assets/WORLD/WMO/ZULDAZAR/ORC/8OR_WARFRONTS_WORKSHOP_V2_001.WMO",
+      "zpak": "patch-open-azeroth",
+      "path": "mpq/parsed-assets/WORLD/WMO/ZULDAZAR/ORC/8OR_WARFRONTS_WORKSHOP_V2_001.WMO",
+      "sha256": "a5de97bd26d6743290936bddbd26d6400ce2529895a0de13137291d73ffa4972",
       "note": "Open Azeroth (F-036), PATCH-O"
     },
-    "base_sha256": "a5de97bd26d6743290936bddbd26d6400ce2529895a0de13137291d73ffa4972",
     "ops": [
       {
         "op": "wmo.group.trans_to_int",
@@ -678,10 +685,11 @@
     "note": "ACI-372: alpha-keyed torn banner (batch 18) and chains (batch 19) in the transition range drew twice without an alpha test, so the texture's holes were solid black. Moved to the interior range: drawn once with the material's alpha key. The other transition batches stay.",
     "base": {
       "kind": "zpak",
-      "source": "zpaks/patch-open-azeroth/mpq/parsed-assets/WORLD/WMO/CATACLYSM/BLACKWING/BLACKWING_ENTRANCE_001.WMO",
+      "zpak": "patch-open-azeroth",
+      "path": "mpq/parsed-assets/WORLD/WMO/CATACLYSM/BLACKWING/BLACKWING_ENTRANCE_001.WMO",
+      "sha256": "8cea61c157a51adc48ed9557d0db2847cfc2003bcc3ae70f08910a585a44ef11",
       "note": "Open Azeroth (F-036), PATCH-O"
     },
-    "base_sha256": "8cea61c157a51adc48ed9557d0db2847cfc2003bcc3ae70f08910a585a44ef11",
     "ops": [
       {
         "op": "wmo.group.trans_to_int",
@@ -700,10 +708,11 @@
     "note": "ACI-372: alpha-keyed straw roof over the door (batch 5) and its trim (batch 6) in the transition range drew twice without an alpha test, so the texture's holes were solid black. Moved to the interior range: drawn once with the material's alpha key. The other transition batches stay.",
     "base": {
       "kind": "zpak",
-      "source": "zpaks/patch-open-azeroth/mpq/parsed-assets/WORLD/WMO/KALIMDOR/BUILDINGS/GOBLINHUT/GOBLINHUT_WATER_000.WMO",
+      "zpak": "patch-open-azeroth",
+      "path": "mpq/parsed-assets/WORLD/WMO/KALIMDOR/BUILDINGS/GOBLINHUT/GOBLINHUT_WATER_000.WMO",
+      "sha256": "84731137a7905832f3fb3344a968102fb53e87c509b9e1810c3e45f7d5c375bc",
       "note": "Open Azeroth (F-036), PATCH-O"
     },
-    "base_sha256": "84731137a7905832f3fb3344a968102fb53e87c509b9e1810c3e45f7d5c375bc",
     "ops": [
       {
         "op": "wmo.group.trans_to_int",
