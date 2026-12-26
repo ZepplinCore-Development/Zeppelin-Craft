@@ -10,3 +10,7 @@ UPDATE `quest_template` SET `QuestInfoID` = 0 WHERE `ID` = 1151;
 
 -- A Host of Evil (Razorfen Downs entrance, kill cultists/thornweavers outside the instance): was Dungeon (81)
 UPDATE `quest_template` SET `QuestInfoID` = 0 WHERE `ID` = 6626;
+
+-- An Unholy Alliance (kill Ambassador Malcin 12865 outside Razorfen Downs; named_solo_fight in
+-- creatures.json, ACI-517): was Dungeon (81). 14353 is the second version, given by NPC 36273.
+UPDATE `quest_template` SET `QuestInfoID` = 0 WHERE `ID` IN (6521, 14353);

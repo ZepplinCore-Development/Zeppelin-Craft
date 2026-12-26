@@ -949,6 +949,14 @@ UPDATE `creature_template` SET
     `Rank` = 0
 WHERE `entry` = 10992;
 
+-- Processing: Ambassador Malcin as named_solo_fight
+
+UPDATE `creature_template` SET
+    `DamageModifier` = 2.06,
+    `HealthModifier` = 2.12,
+    `Rank` = 0
+WHERE `entry` = 12865;
+
 -- Processing: Death's Head Cultist as normal
 
 UPDATE `creature_template` SET
