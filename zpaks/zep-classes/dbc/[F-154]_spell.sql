@@ -77,6 +77,12 @@ UPDATE `spell` SET `stances` = 0, `recovery_time` = 10000, `category_recovery_ti
 -- Overpower / Revenge - no longer share CD category
 UPDATE `spell` SET `recovery_time` = 5000, `category_recovery_time` = 0, `spell_tooltip_flags` = 16712190 WHERE `id` = 7384;
 
+UPDATE `spell` SET `recovery_time` = 5000, `category_recovery_time` = 0 WHERE `id` = 7887;
+
+UPDATE `spell` SET `recovery_time` = 5000, `category_recovery_time` = 0 WHERE `id` = 11584;
+
+UPDATE `spell` SET `recovery_time` = 5000, `category_recovery_time` = 0 WHERE `id` = 11585;
+
 UPDATE `spell` SET `recovery_time` = 5000, `category_recovery_time` = 0, `spell_tooltip_flags` = 16712190 WHERE `id` = 6572;
 
 UPDATE `spell` SET `recovery_time` = 5000, `category_recovery_time` = 0, `spell_tooltip_flags` = 16712190 WHERE `id` = 6574;
@@ -86,6 +92,14 @@ UPDATE `spell` SET `recovery_time` = 5000, `category_recovery_time` = 0, `spell_
 UPDATE `spell` SET `recovery_time` = 5000, `category_recovery_time` = 0, `spell_tooltip_flags` = 16712190 WHERE `id` = 11600;
 
 UPDATE `spell` SET `recovery_time` = 5000, `category_recovery_time` = 0, `spell_tooltip_flags` = 16712190 WHERE `id` = 11601;
+
+UPDATE `spell` SET `recovery_time` = 5000, `category_recovery_time` = 0 WHERE `id` = 25288;
+
+UPDATE `spell` SET `recovery_time` = 5000, `category_recovery_time` = 0 WHERE `id` = 25269;
+
+UPDATE `spell` SET `recovery_time` = 5000, `category_recovery_time` = 0 WHERE `id` = 30357;
+
+UPDATE `spell` SET `recovery_time` = 5000, `category_recovery_time` = 0 WHERE `id` = 57823;
 
 -- Battle Shout - duration increased to 10 minutes (duration_index 6)
 UPDATE `spell` SET `duration_index` = 6 WHERE `id` = 5242;
