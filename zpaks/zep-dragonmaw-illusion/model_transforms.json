@@ -52,11 +52,41 @@
     ]
   },
   "CHARACTER/ORC/MALE/ZEPDRAGONMAWORCMALE.M2": {
-    "note": "ACI-601: male Dragonmaw Illusion model. The HD orc male (zep-hd-curated, picked by curate) copied to its own path, with the Dragonmaw Sky Stalker look (stock display 21543 / extra 14627) hardcoded so the player's composite never shows: texture 0 (type 1 body) = the Sky Stalker's HD bake, texture 1 (type 8 skin extra) = red skin 10's OrcMaleSkin00_101_Extra, texture 2 (type 6 hair) = Hair00_04. The cape (type 2) stays the player's. Display 900651 / extra 900651 can_equip 1 make a morphed player wear her own helm, shoulders, cloak and weapons on it.",
-    "copy_from": "../zep-hd-curated/mpq/parsed-assets/CHARACTER/ORC/MALE/ORCMALE.M2",
-    "base_sha256": "6070dba5f26a908348c7a6e9b8b5ca2e4be1e9b331f20753d4bc6717ee6b76d4",
+    "note": "ACI-601: male Dragonmaw Illusion model. The HD orc male as the pack ships it (Project Reforged, not our grafted player orc of ACI-458, so new player beards never reach the disguise), with the ACI-470 bone relabel, copied to its own path, with the Dragonmaw Sky Stalker look (stock display 21543 / extra 14627) hardcoded so the player's composite never shows: texture 0 (type 1 body) = the Sky Stalker's HD bake, texture 1 (type 8 skin extra) = red skin 10's OrcMaleSkin00_101_Extra, texture 2 (type 6 hair) = Hair00_04. The cape (type 2) stays the player's. Display 900651 / extra 900651 can_equip 1 make a morphed player wear her own helm, shoulders, cloak and weapons on it.",
+    "copy_from": "../../../Zeppelin-Tools/Asset Library/COMMUNITY/projectreforged-wotlk-1.5.5/files/PATCH-U/Character/Orc/Male/orcmale.m2",
+    "base_sha256": "281f7c81f432f4917bff16f6107773c50ae14770727c9d604a70d7b5fe364a88",
     "result_sha256": "c958e04dfa7942c9ccc2d706fd5b10dc0345e5a45e6a3c42cf78ba9cff7befcb",
     "ops": [
+      {
+        "op": "m2.bone.swap_labels",
+        "a": 33,
+        "b": 35,
+        "expect_pivot_a": [
+          -0.0311,
+          0.3343,
+          0.2209
+        ],
+        "expect_pivot_b": [
+          -0.0311,
+          -0.3343,
+          0.2209
+        ]
+      },
+      {
+        "op": "m2.bone.swap_labels",
+        "a": 201,
+        "b": 202,
+        "expect_pivot_a": [
+          -0.0723,
+          -0.3575,
+          0.2198
+        ],
+        "expect_pivot_b": [
+          -0.0106,
+          0.3358,
+          0.2188
+        ]
+      },
       {
         "op": "m2.texture.set",
         "index": 0,
@@ -82,7 +112,7 @@
   },
   "CHARACTER/ORC/MALE/ZEPDRAGONMAWORCMALE00.SKIN": {
     "note": "ACI-601: geosets fixed to the Sky Stalker's outfit so the player's gear cannot change the body: gloves 402, boots 504, tabard 1202, legs 1301 always drawn (id 0); the other variants of groups 4, 5, 10, 11, 13, 18 dropped. Hair: the NPC's style (geoset 2) copied onto every orc male hair geoset 2-12, and beard 103 onto 100-110 except 101, so a player helmet that hides hair / facial hair (geoset 1 / 101) hides them. Ears 702, capes 15xx and eye glow 1703 stay runtime.",
-    "copy_from": "../zep-hd-curated/mpq/parsed-assets/CHARACTER/ORC/MALE/ORCMALE00.SKIN",
+    "copy_from": "../../../Zeppelin-Tools/Asset Library/COMMUNITY/projectreforged-wotlk-1.5.5/files/PATCH-U/Character/Orc/Male/orcmale00.skin",
     "base_sha256": "6ab619be8e0a71881c860b553fee534e451b67900d8fa3cb4193fb3fdf34813e",
     "result_sha256": "d30ece64ecd3f05e4f46fa1f143022345c9dacfa13b576c64d27aac968be14f0",
     "ops": [
