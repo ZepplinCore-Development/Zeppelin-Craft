@@ -59,6 +59,32 @@ def announce_card(key):
         raise click.ClickException(str(e))
 
 
+@announce.command('faces')
+@click.argument('key')
+def announce_faces(key):
+    """Render the spec's "sheets": labelled heads of a race's creator options, offline (no game client).
+
+    \b
+    For a skin / marking / facial hair card. Each sheet names its output "file"; list that file under "shots" too.
+    Spec fields and limits: lib/face_sheet.py. Example: gnome_skins. Run it through the memory gate:
+        /workspace/scripts/ac-heavy 2 -- python3 -m cli.zep world announce faces gnome_skins
+        zep world announce card gnome_skins
+    """
+    import json
+    from lib import face_sheet
+    p = an.spec_path(key)
+    if not p.exists():
+        raise click.ClickException(f'no announcement {key!r} ({p})')
+    sheets = json.loads(p.read_text()).get('sheets')
+    if not sheets:
+        raise click.ClickException(f'{p}: no "sheets"')
+    for sheet in sheets:
+        try:
+            click.echo(f'wrote {face_sheet.render(sheet)}')
+        except ValueError as e:
+            raise click.ClickException(str(e))
+
+
 @announce.command('list')
 def announce_list():
     """Specs in cli/data/announcements."""

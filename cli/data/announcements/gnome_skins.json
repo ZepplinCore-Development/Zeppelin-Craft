@@ -1,0 +1,256 @@
+{
+ "key": "gnome_skins",
+ "kicker": "New feature",
+ "title": "New Gnome Looks",
+ "opener": "Gnomes have new skin colours, two new sub-races and mix-and-match facial hair at character creation.",
+ "blurb": "Gnomes have many more looks to choose from when you create a character.",
+ "points": [
+  "Two new sub-races, Leper Gnome and Cultist Gnome, each with skin colours of their own",
+  "New natural skin colours for the ordinary gnome too",
+  "Cultist gnomes can wear dark face paint, or leave it off",
+  "Males pick beard (8), moustache (11) and eyebrows (8) separately"
+ ],
+ "sheets": [
+  {
+   "file": "/workspace/project/quest-renders/announcements/models/acf230g/subraces.png",
+   "race": 7,
+   "cols": 4,
+   "tiles": [
+    {
+     "sex": 1,
+     "skin": 6,
+     "face": 0,
+     "hair": 3,
+     "hair_colour": 5,
+     "label": "Gnome",
+     "centre": 0.87,
+     "half": 0.27
+    },
+    {
+     "sex": 1,
+     "skin": 11,
+     "face": 2,
+     "hair": 4,
+     "hair_colour": 8,
+     "label": "Gnome",
+     "centre": 0.87,
+     "half": 0.27
+    },
+    {
+     "sex": 1,
+     "skin": 15,
+     "face": 1,
+     "hair": 1,
+     "hair_colour": 12,
+     "label": "Leper Gnome",
+     "centre": 0.87,
+     "half": 0.27
+    },
+    {
+     "sex": 1,
+     "skin": 17,
+     "face": 3,
+     "hair": 5,
+     "hair_colour": 2,
+     "label": "Leper Gnome",
+     "centre": 0.87,
+     "half": 0.27
+    },
+    {
+     "sex": 0,
+     "skin": 10,
+     "face": 0,
+     "hair": 2,
+     "hair_colour": 3,
+     "mark": 0,
+     "features": {},
+     "label": "Gnome",
+     "centre": 0.86,
+     "half": 0.3
+    },
+    {
+     "sex": 0,
+     "skin": 17,
+     "face": 2,
+     "hair": 3,
+     "hair_colour": 7,
+     "mark": 0,
+     "features": {},
+     "label": "Leper Gnome",
+     "centre": 0.86,
+     "half": 0.3
+    },
+    {
+     "sex": 0,
+     "skin": 21,
+     "face": 0,
+     "hair": 4,
+     "hair_colour": 2,
+     "mark": 1,
+     "features": {},
+     "label": "Cultist, painted",
+     "centre": 0.86,
+     "half": 0.3
+    },
+    {
+     "sex": 0,
+     "skin": 22,
+     "face": 3,
+     "hair": 5,
+     "hair_colour": 12,
+     "mark": 0,
+     "features": {},
+     "label": "Cultist, no paint",
+     "centre": 0.86,
+     "half": 0.3
+    }
+   ]
+  },
+  {
+   "file": "/workspace/project/quest-renders/announcements/models/acf230g/facial_hair.png",
+   "race": 7,
+   "cols": 4,
+   "tiles": [
+    {
+     "sex": 0,
+     "skin": 0,
+     "face": 0,
+     "hair": 1,
+     "hair_colour": 2,
+     "mark": 0,
+     "features": {
+      "0": 1,
+      "1": 0,
+      "2": 1
+     },
+     "label": "",
+     "centre": 0.86,
+     "half": 0.3
+    },
+    {
+     "sex": 0,
+     "skin": 1,
+     "face": 1,
+     "hair": 2,
+     "hair_colour": 5,
+     "mark": 0,
+     "features": {
+      "0": 0,
+      "1": 4,
+      "2": 4
+     },
+     "label": "",
+     "centre": 0.86,
+     "half": 0.3
+    },
+    {
+     "sex": 0,
+     "skin": 3,
+     "face": 2,
+     "hair": 3,
+     "hair_colour": 7,
+     "mark": 0,
+     "features": {
+      "0": 3,
+      "1": 7,
+      "2": 0
+     },
+     "label": "",
+     "centre": 0.86,
+     "half": 0.3
+    },
+    {
+     "sex": 0,
+     "skin": 12,
+     "face": 3,
+     "hair": 4,
+     "hair_colour": 0,
+     "mark": 0,
+     "features": {
+      "0": 8,
+      "1": 11,
+      "2": 8
+     },
+     "label": "",
+     "centre": 0.86,
+     "half": 0.3
+    },
+    {
+     "sex": 0,
+     "skin": 2,
+     "face": 4,
+     "hair": 5,
+     "hair_colour": 3,
+     "mark": 0,
+     "features": {
+      "0": 5,
+      "1": 2,
+      "2": 5
+     },
+     "label": "",
+     "centre": 0.86,
+     "half": 0.3
+    },
+    {
+     "sex": 0,
+     "skin": 4,
+     "face": 5,
+     "hair": 6,
+     "hair_colour": 12,
+     "mark": 0,
+     "features": {
+      "0": 6,
+      "1": 5,
+      "2": 6
+     },
+     "label": "",
+     "centre": 0.86,
+     "half": 0.3
+    },
+    {
+     "sex": 0,
+     "skin": 0,
+     "face": 6,
+     "hair": 7,
+     "hair_colour": 15,
+     "mark": 0,
+     "features": {
+      "0": 4,
+      "1": 9,
+      "2": 3
+     },
+     "label": "",
+     "centre": 0.86,
+     "half": 0.3
+    },
+    {
+     "sex": 0,
+     "skin": 11,
+     "face": 0,
+     "hair": 8,
+     "hair_colour": 8,
+     "mark": 0,
+     "features": {
+      "0": 7,
+      "1": 10,
+      "2": 7
+     },
+     "label": "",
+     "centre": 0.86,
+     "half": 0.3
+    }
+   ]
+  }
+ ],
+ "shots": [
+  {
+   "file": "/workspace/project/quest-renders/announcements/models/acf230g/subraces.png",
+   "caption": "Skin colours by sub-race"
+  },
+  {
+   "file": "/workspace/project/quest-renders/announcements/models/acf230g/facial_hair.png",
+   "caption": "Beards, moustaches and eyebrows, mixed freely"
+  }
+ ],
+ "issue": "ACF-230G"
+}
