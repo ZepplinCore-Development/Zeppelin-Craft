@@ -314,6 +314,38 @@ def navmesh_follow(path, map_id, hop=50.0):
     return out, bad, loose
 
 
+def guard_risks(path, map_id, faction, level, margin=5.0):
+    """Guards that will attack the patrol: [(spawn guid, name, level, nearest yards, their reach)].
+
+    City and outpost guards (FactionTemplate enemy_group & 8 = monsters) attack a rare that walks into their
+    aggro range, and a guard 16 levels up kills it (Sunpelt at Freewind Post, ACI-512). Reach = detection
+    range + level difference, at most 45 yd, as the core does it. A guard's own waypoints count too."""
+    ours = _q(f'SELECT faction_group FROM factiontemplate WHERE id = {int(faction)}', dbc=True)
+    if not ours or not int(ours[0][0]) & 8:
+        return []
+    hate = {int(r[0]) for r in _q('SELECT id FROM factiontemplate WHERE enemy_group & 8', dbc=True)}
+    xs, ys = [p[0] for p in path], [p[1] for p in path]
+    rows = _q(f"SELECT c.guid, t.name, t.faction, t.maxlevel, t.detection_range, c.position_x, c.position_y, c.position_z, "
+              f"c.wander_distance, IFNULL(a.path_id, 0) FROM creature c JOIN creature_template t ON t.entry = c.id "
+              f"LEFT JOIN creature_addon a ON a.guid = c.guid WHERE c.map = {int(map_id)} "
+              f"AND c.position_x BETWEEN {min(xs) - 100} AND {max(xs) + 100} "
+              f"AND c.position_y BETWEEN {min(ys) - 100} AND {max(ys) + 100}")
+    out = []
+    for r in rows:
+        if int(r[2]) not in hate:
+            continue
+        pts = [tuple(map(float, r[5:8]))]
+        if int(r[9]):
+            pts += [tuple(map(float, w[1:])) for w in   # _q keeps only rows that start with a whole number
+                    _q(f'SELECT point, position_x, position_y, position_z FROM waypoint_data WHERE id = {int(r[9])}')]
+        reach = max(5.0, min(45.0, float(r[4]) + int(r[3]) - level))
+        near = min(math.dist([a[k] + (b[k] - a[k]) * t / 20 for k in range(3)], p)
+                   for a, b in zip(path, path[1:]) for t in range(21) for p in pts) - float(r[8])
+        if near < reach + margin:
+            out.append((int(r[0]), r[1], int(r[3]), round(near), round(reach)))
+    return sorted(out, key=lambda x: x[3])
+
+
 def open_tour(spawns):
     """roam_path's loop opened at its longest leg, so the patrol never takes that leg."""
     loop, _ = roam_path(spawns)
@@ -930,6 +962,9 @@ def build(plan):
                 print(f"  warning: {r['name']}: {len(bad)} patrol leg(s) not joined on the navmesh: {bad[:5]}")
             if loose:
                 print(f"  warning: {r['name']}: {len(loose)} patrol point(s) with no navmesh there: {loose[:5]}")
+            risks = guard_risks(path, plan.get('map', 1), t['faction'], r['level'])
+            if risks:
+                print(f"  warning: {r['name']}: patrol walks into guards that attack it (guid, name, level, yards, reach): {risks[:5]}")
             a(_insert_values('creature', [spawn(g, *path[0][:3], 0, 2)]))
             a(_insert_values('pool_template', [dict(entry=I['pool'], max_limit=1,
                                                     description=f"ACF-244 rare {r['name']} ({plan['zone_name']})")]))
