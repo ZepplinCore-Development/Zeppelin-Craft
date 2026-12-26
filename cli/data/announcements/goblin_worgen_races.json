@@ -1,0 +1,28 @@
+{
+ "key": "goblin_worgen_races",
+ "kicker": "New feature",
+ "title": "Playable Goblins and Worgen",
+ "opener": "You can now play as a goblin or a worgen, each with their own starting zone, classes and racial abilities.",
+ "blurb": "Two new races to choose from at character creation: goblins for the Horde and worgen for the Alliance.",
+ "points": [
+  "Goblins start on Kezan, worgen in Gilneas City; death knights start in Acherus as usual",
+  "Goblin classes: Warrior, Hunter, Rogue, Priest, Shaman, Mage, Warlock, Death Knight",
+  "Worgen classes: Warrior, Hunter, Rogue, Priest, Mage, Warlock, Druid, Death Knight",
+  "Goblin racials include Rocket Jump, Rocket Barrage and Pack Hobgoblin, which lets you use your bank anywhere for a minute",
+  "Worgen racials include Darkflight, a burst of speed, and Two Forms, which switches between worgen and human",
+  "From level 20, worgen with the riding skill can run on all fours instead of using a mount"
+ ],
+ "shots": [
+  {
+   "file": "/workspace/project/quest-renders/announcements/models/acf030/goblin_create.png",
+   "crop": [0, 0, 1280, 690],
+   "caption": "Goblin, on the Horde side"
+  },
+  {
+   "file": "/workspace/project/quest-renders/announcements/models/acf030/worgen_create.png",
+   "crop": [0, 0, 1280, 690],
+   "caption": "Worgen, on the Alliance side"
+  }
+ ],
+ "issue": "ACF-030"
+}
