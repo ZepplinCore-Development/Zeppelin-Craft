@@ -1,0 +1,39 @@
+From ae267f010642faf28a279b4319a893f3ac570d33 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Sun, 27 Dec 2026 01:11:17 +0800
+Subject: [PATCH] WIP: ACF-034 - Ouro casts Rupture Weakness on himself as he
+ emerges
+
+Restores the pre-merge cast (7b3738ac2) with the migrated spell id 91067,
+before Ground Rupture, so his first hits do 80% less damage for 5 s.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
+---
+ src/server/scripts/Kalimdor/TempleOfAhnQiraj/boss_ouro.cpp | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/src/server/scripts/Kalimdor/TempleOfAhnQiraj/boss_ouro.cpp b/src/server/scripts/Kalimdor/TempleOfAhnQiraj/boss_ouro.cpp
+index 8aca32834..689874264 100644
+--- a/src/server/scripts/Kalimdor/TempleOfAhnQiraj/boss_ouro.cpp
++++ b/src/server/scripts/Kalimdor/TempleOfAhnQiraj/boss_ouro.cpp
+@@ -34,6 +34,7 @@ enum Spells
+     SPELL_BOULDER               = 26616,
+     SPELL_OURO_SUBMERGE_VISUAL  = 26063,
+     SPELL_SUMMON_SANDWORM_BASE  = 26133,
++    SPELL_RUPTURE_WEAKNESS      = 91067, // CUSTOM (ACF-034): -80% damage done for 5 s
+ 
+     // Misc - Mounds, Ouro Spawner
+     SPELL_BIRTH                 = 26586,
+@@ -250,6 +251,8 @@ struct boss_ouro : public BossAI
+     {
+         DoCastSelf(SPELL_BIRTH);
+         DoCastSelf(SPELL_SUMMON_SANDWORM_BASE, true);
++        // CUSTOM (ACF-034): must land before Ground Rupture, so the first hits do not kill a player outright
++        DoCastSelf(SPELL_RUPTURE_WEAKNESS, true);
+         me->SetReactState(REACT_AGGRESSIVE);
+         CastGroundRupture();
+         scheduler.Schedule(20s, GROUP_EMERGED, [this](TaskContext context)
+-- 
+2.34.1
+
