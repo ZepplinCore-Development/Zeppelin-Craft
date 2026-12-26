@@ -1,0 +1,24 @@
+{
+  "_comment": "Outland Mythic dungeons (ACF-074). One block per map. creatures = every creature_template entry (Normal) that has a Heroic version, spawned or script-summoned. The Mythic entry is entry_start + position in the list, so only ever APPEND to a list. entry_start: 9103000 + 100 per dungeon. access_id: dungeon_access_template id (tinyint, 255 max). encounters = [dungeonencounter id (DBC, difficulty 2), credit entry, LFGDungeons id if it is the last boss, name]. spell_difficulty = spelldifficulty_dbc rows whose empty Mythic slot gets the Heroic spell. sai_casts = casts whose spelldifficulty row is shared with Azeroth dungeons: the row is kept off Mythic and a Mythic-only copy casts `spell` instead.",
+  "Hellfire_Ramparts": {
+    "map_id": 543,
+    "entry_start": 9103000,
+    "access_id": 162,
+    "bosses": [17306, 17307, 17308, 17536, 17537],
+    "creatures": [
+      17306, 17307, 17308, 17536, 17537,
+      17259, 17264, 17269, 17270, 17271, 17280, 17281, 17309, 17455, 17478,
+      17517, 17540
+    ],
+    "encounters": [
+      [1351, 17306, 0, "Watchkeeper Gargolmar"],
+      [1352, 17308, 0, "Omor the Unscarred"],
+      [1353, 17537, 458, "Vazruden the Herald"]
+    ],
+    "spell_difficulty": [19130, 30636, 30641, 30686, 30695, 30926, 31706, 33793],
+    "sai_casts": [
+      {"entry": 17478, "id": 4, "new_id": 7, "spell": 17434, "note": "Shadow Bolt"},
+      {"entry": 17309, "id": 0, "new_id": 10, "spell": 17146, "note": "Shadow Word: Pain"}
+    ]
+  }
+}

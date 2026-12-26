@@ -5,6 +5,7 @@ Commands:
     zep creature normal     Run Normal Convertor (de-L33TER)
     zep creature elite      Run Elite Scaler
     zep creature heroic     Generate heroic & mythic creature templates
+    zep creature mythic-outland  Generate Outland Mythic creatures
     zep creature all        Run all creature scaling scripts
 """
 
@@ -174,6 +175,43 @@ def creature_heroic(ctx, output, seed, quiet):
         raise click.ClickException(str(e))
     except Exception as e:
         raise click.ClickException(f"Failed: {e}")
+
+
+@creature.command('mythic-outland')
+@click.option('--output', '-o', type=click.Path(), default=None,
+              help='Output SQL file path (default: zpaks/zep-dungeons/sql/...)')
+@click.pass_context
+def creature_mythic_outland(ctx, output):
+    """Generate the Mythic difficulty of the Outland dungeons (ACF-074).
+
+    Mythic only: each creature is copied from its stock HEROIC template, made
+    stronger and linked by difficulty_entry_2. Normal and Heroic rows are not
+    touched. Dungeon lists: cli/lib/creature/data/dungeons_outland_mythic.json.
+
+    A new dungeon also needs four DBC rows (zpaks/zep-dungeons/dbc/[F-074]_*):
+    mapdifficulty (difficulty 2), dungeonencounter (one per boss), lfgdungeons
+    (difficulty 2) and, once, its lfgdungeongroup.
+    Traps:
+      - no lfgdungeons row = AutoBalance reads level range 0-0 and scales
+        NOTHING on that difficulty (a solo player meets 5-man values)
+      - SmartAI rows flagged Heroic (0x4) do not run on Mythic (0x8)
+      - an empty Mythic slot in spelldifficulty_dbc casts the NORMAL spell
+      - reputation, addon, resistance and spell rows are keyed by the
+        difficulty's own entry and must be copied
+
+    Example:
+      zep world creature mythic-outland
+      zep world sql modify -f "zpaks/zep-dungeons/sql/zz_[AUTO,F-074]_outland_mythic.sql"
+    """
+    from lib.creature.mythic_outland import OUTPUT_FILENAME, run
+    output_path = (Path(output) if output else
+                   ctx.obj['craft_root'] / 'zpaks' / 'zep-dungeons' / 'sql' / OUTPUT_FILENAME)
+    try:
+        for name, count in run(output_path).items():
+            click.echo(f"{name}: {count} creatures")
+    except Exception as e:
+        raise click.ClickException(f"Failed: {e}")
+    click.echo(click.style(f"Output written: {output_path}", fg='green'))
 
 
 @creature.command('immunity')
