@@ -1,0 +1,67 @@
+From 80d4fe08e79bc165cf8ac80c7b93d851829cd157 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Sat, 26 Dec 2026 17:07:03 +0800
+Subject: [PATCH] WIP: ACF-035 - Shaffar's beacon interval scales with player
+ count
+
+20s / 17.5s / 15s / 12.5s / 10s at 1-5 non-GM players in the instance,
+read again at every summon.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
+---
+ .../ManaTombs/boss_nexusprince_shaffar.cpp        | 15 +++++++++++----
+ 1 file changed, 11 insertions(+), 4 deletions(-)
+
+diff --git a/src/server/scripts/Outland/Auchindoun/ManaTombs/boss_nexusprince_shaffar.cpp b/src/server/scripts/Outland/Auchindoun/ManaTombs/boss_nexusprince_shaffar.cpp
+index c02450485..2d01db88d 100644
+--- a/src/server/scripts/Outland/Auchindoun/ManaTombs/boss_nexusprince_shaffar.cpp
++++ b/src/server/scripts/Outland/Auchindoun/ManaTombs/boss_nexusprince_shaffar.cpp
+@@ -16,9 +16,11 @@
+  */
+ 
+ #include "CreatureScript.h"
++#include "Map.h"
+ #include "Player.h"
+ #include "ScriptedCreature.h"
+ #include "mana_tombs.h"
++#include <algorithm>
+ 
+ enum Text
+ {
+@@ -59,6 +61,13 @@ struct boss_nexusprince_shaffar : public BossAI
+     SummonList summons;
+     bool HasTaunted;
+ 
++    // Zeppelin (ACF-035): 20s solo, 2.5s less per extra player, 10s (stock) at 5
++    Milliseconds GetBeaconInterval() const
++    {
++        uint32 const players = std::clamp<uint32>(me->GetMap()->GetPlayersCountExceptGMs(), 1, 5);
++        return 20000ms - (players - 1) * 2500ms;
++    }
++
+     void Reset() override
+     {
+         _Reset();
+@@ -79,16 +88,14 @@ struct boss_nexusprince_shaffar : public BossAI
+         _JustEngagedWith();
+         Talk(SAY_AGGRO);
+         summons.DoZoneInCombat();
+-        // reduce frequency to from 10s to 20s
+-        scheduler.Schedule(20s, [this](TaskContext context)
++        scheduler.Schedule(GetBeaconInterval(), [this](TaskContext context)
+         {
+             if (!urand(0, 3))
+             {
+                 Talk(SAY_SUMMON);
+             }
+             DoCastSelf(SPELL_ETHEREAL_BEACON, true);
+-            context.Repeat(20s);
+-            // reduce frequency to from 10s to 20s
++            context.Repeat(GetBeaconInterval());
+         }).Schedule(4s, [this](TaskContext context)
+         {
+             DoCastVictim(RAND(SPELL_FROSTBOLT, SPELL_FIREBALL));
+-- 
+2.34.1
+
