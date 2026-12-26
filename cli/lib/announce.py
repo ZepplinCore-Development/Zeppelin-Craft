@@ -79,7 +79,8 @@ def payload(key: str) -> tuple[dict, Path]:
     s = load(key)
     png = OUT_DIR / f'{key}_card.png'
     newest = max([Path(__file__).stat().st_mtime, spec_path(key).stat().st_mtime,
-                  (Path(__file__).parent / 'spell_card.py').stat().st_mtime] +
+                  *((Path(__file__).parent / f).stat().st_mtime
+                    for f in ('spell_card.py', 'quest_render.py', 'rare_render/__init__.py'))] +
                  [Path(sh['file']).stat().st_mtime for sh in s['shots']])
     if not png.exists() or png.stat().st_mtime < newest:
         card(key)
