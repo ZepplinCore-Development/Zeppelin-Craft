@@ -1,0 +1,439 @@
+From cbb80af9d7baed768eee2d99db12b9789955867a Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Sat, 26 Dec 2026 17:44:36 +0800
+Subject: [PATCH] fix: Foliage Smoothing Low and Medium smooth hard-edged
+ cut-outs such as iron fences (ACI-442)
+
+- Medium's per-sample texture read was refused by every G-buffer and per-pixel-lit model module and fell back to alpha slopes
+- the read now follows s0's coordinate to its input anywhere in the module; Low reads two points per pixel
+- ground grass and tree-wind modules as before
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
+---
+ .../Gx/CGxDeviceVulkan/hd/HdVulkanAlphaAA.cpp |   4 +-
+ .../wxl/src/vulkan/Shaders.cpp                | 198 +++++++++++++++++-
+ .../wxl/src/vulkan/Shaders.hpp                |   5 +-
+ .../wxl/src/vulkan/pipelines/Build.cpp        |   9 +-
+ .../wxl/src/vulkan/pipelines/Internal.hpp     |   4 +
+ .../wxl/src/vulkan/pipelines/Keys.cpp         |  11 +
+ 6 files changed, 217 insertions(+), 14 deletions(-)
+
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanAlphaAA.cpp b/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanAlphaAA.cpp
+index 62108185..039b691c 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanAlphaAA.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanAlphaAA.cpp
+@@ -62,7 +62,7 @@ static void RegisterCVars() {
+     if (!mode) {
+         mode = Var("hdAlphaAA", "HD: Vulkan MSAA on alpha-tested grass/leaves: 0 off, 1 alpha to coverage, 2 supersampled alpha test", "2");
+         info = Var("hdAlphaAAInfo", "HD: alpha-test antialiasing status", "off", 0x80);
+-        sharp = Var("hdAlphaAASharp", "HD: coverage edges (hdAlphaAA 1): 0 plain alpha to coverage / 1 sharpened / 2 analytic (alpha slope at each sample -> sample mask) / 3 texture alpha read at each sample -> sample mask (default)", "3");
++        sharp = Var("hdAlphaAASharp", "HD: coverage edges (hdAlphaAA 1): 0 plain alpha to coverage / 1 texture alpha read at two points -> sample mask (ground grass: sharpened) / 2 analytic (alpha slope at each sample -> sample mask) / 3 texture alpha read at each sample -> sample mask (default)", "3");
+     }
+ }
+ static HD::StartupCVars s_startupCVars(&RegisterCVars);
+@@ -101,7 +101,7 @@ void Update() {
+     else if (used == 0)
+         std::snprintf(line, sizeof line, "off");
+     else
+-        std::snprintf(line, sizeof line, "%s at %ux%s: %u draws, %u missed", used == 2 ? "supersampled alpha test" : style == 3 ? "coverage from per-sample texture alpha" : style == 2 ? "analytic coverage" : style == 1 ? "sharpened alpha to coverage" : "alpha to coverage", samples,
++        std::snprintf(line, sizeof line, "%s at %ux%s: %u draws, %u missed", used == 2 ? "supersampled alpha test" : style == 3 ? "coverage from per-sample texture alpha" : style == 2 ? "analytic coverage" : style == 1 ? "coverage from texture alpha at two points" : "alpha to coverage", samples,
+                       requested == 2 && used == 1 ? " (no sampleRateShading)" : "", shownTaken, shownMissed);
+     Info(line);
+ }
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/Shaders.cpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/Shaders.cpp
+index bdce8017..b4c3a268 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/Shaders.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/Shaders.cpp
+@@ -27,6 +27,7 @@
+ #include <cstdint>
+ #include <cstdio>
+ #include <cstring>
++#include <functional>
+ #include <new>
+ #include <string>
+ #include <vector>
+@@ -239,6 +240,119 @@ namespace
+         return static_cast<uint32_t>(decorations.size() / 3);
+     }
+ 
++    /// Zeppelin ACI-442: where a module reads its cut-out's alpha: the sampler s0 and the input its coordinate is the .xy of.
++    struct TracedAlpha
++    {
++        uint32_t image = 0, imageType = 0, input = 0, inputType = 0, coordType = 0, resultType = 0;
++    };
++
++    /**
++     * Finds the module's first implicit-LOD sample of the 2D sampler at set 0, binding 0, in any function, and follows its
++     * coordinate back through whole-variable copies, function parameters and .xy swizzles to an Input vec4. Anything else
++     * on the way (arithmetic, a partial store, callers that disagree) refuses it.
++     *
++     * @return TracedAlpha : image 0 when there is none
++     */
++    TracedAlpha TraceAlpha(const std::vector<uint32_t>& words)
++    {
++        constexpr uint32_t opVectorT = 23, opPointerT = 32, opFunction = 54, opParameter = 55, opCall = 57, opVariable = 59,
++                           opLoad = 61, opStore = 62, opAccessChain = 65, opInBounds = 66, opDecorate = 71, opShuffle = 79,
++                           opImplicit = 87, decBinding = 33, decSet = 34, scInput = 1;
++        TracedAlpha none;
++        if (words.size() < 5) return none;
++        const uint32_t bound = words[3];
++        std::vector<uint32_t> def(bound, 0), binding(bound, ~0u), set(bound, 0), pointee(bound, 0), comps(bound, 0),
++            paramFn(bound, 0), paramAt(bound, 0);
++        std::vector<std::vector<uint32_t>> stored(bound);   // pointer -> the values stored whole
++        std::vector<uint8_t> partial(bound, 0);             // pointer -> written through an access chain
++        std::vector<size_t> calls, samples;
++        std::vector<uint32_t> chainBase(bound, 0);
++        uint32_t fn = 0, params = 0;
++        for (size_t i = 5; i < words.size();)
++        {
++            const uint32_t op = words[i] & 0xFFFFu, n = words[i] >> 16;
++            if (n == 0 || i + n > words.size()) return none;
++            const uint32_t* a = &words[i + 1];
++            if (op == opDecorate && n >= 4 && a[0] < bound)
++            {
++                if (a[1] == decBinding) binding[a[0]] = a[2];
++                else if (a[1] == decSet) set[a[0]] = a[2];
++            }
++            else if (op == opVectorT && n >= 4 && a[0] < bound) comps[a[0]] = a[2];
++            else if (op == opPointerT && n >= 4 && a[0] < bound) pointee[a[0]] = a[2];
++            else if (op == opFunction && n >= 5) {fn = a[1]; params = 0;}
++            else if (op == opStore && n >= 3 && a[0] < bound)
++            {
++                if (chainBase[a[0]]) partial[chainBase[a[0]]] = 1;
++                else stored[a[0]].push_back(a[1]);
++            }
++            else if (n >= 3 && a[1] < bound &&
++                     (op == opParameter || op == opVariable || op == opLoad || op == opShuffle || op == opAccessChain ||
++                      op == opInBounds || op == opCall || op == opImplicit))
++            {
++                def[a[1]] = static_cast<uint32_t>(i);
++                if (op == opParameter) {paramFn[a[1]] = fn; paramAt[a[1]] = params++;}
++                else if (op == opCall) calls.push_back(i);
++                else if (op == opImplicit) samples.push_back(i);
++                else if ((op == opAccessChain || op == opInBounds) && n >= 4 && a[2] < bound)
++                    chainBase[a[1]] = chainBase[a[2]] ? chainBase[a[2]] : a[2];
++            }
++            i += n;
++        }
++        // The input a pointer (ptr) or a value holds a whole copy, or the .xy, of; 0 when it is anything else.
++        std::function<uint32_t(uint32_t, bool, int)> follow = [&](uint32_t v, bool ptr, int depth) -> uint32_t {
++            if (v >= bound || !def[v] || depth > 16) return 0;
++            const uint32_t* w = &words[def[v]];
++            const uint32_t op = w[0] & 0xFFFFu, n = w[0] >> 16;
++            if (!ptr)
++            {
++                if (op == opLoad) return follow(w[3], true, depth + 1);
++                if (op == opShuffle && n == 7 && w[5] == 0u && w[6] == 1u) return follow(w[3], false, depth + 1);
++                return 0;
++            }
++            if (partial[v]) return 0;
++            uint32_t found = 0;
++            if (op == opVariable)
++            {
++                if (w[3] == scInput) return v;
++                for (uint32_t value : stored[v])
++                {
++                    const uint32_t in = follow(value, false, depth + 1);
++                    if (!in || (found && found != in)) return 0;
++                    found = in;
++                }
++                return found;
++            }
++            if (op != opParameter || !stored[v].empty()) return 0;
++            for (size_t c : calls)
++            {
++                if (words[c + 3] != paramFn[v]) continue;
++                if ((words[c] >> 16) <= 4u + paramAt[v]) return 0;
++                const uint32_t in = follow(words[c + 4 + paramAt[v]], true, depth + 1);
++                if (!in || (found && found != in)) return 0;
++                found = in;
++            }
++            return found;
++        };
++        for (size_t c : samples)
++        {
++            const uint32_t* w = &words[c];   // result type, result, sampled image, coordinate
++            if ((w[0] >> 16) < 5u || w[3] >= bound || w[4] >= bound || !def[w[3]] || !def[w[4]]) continue;
++            const uint32_t* image = &words[def[w[3]]];
++            const uint32_t* coord = &words[def[w[4]]];
++            if ((image[0] & 0xFFFFu) != opLoad || image[3] >= bound || binding[image[3]] != 0u || set[image[3]] != 0u) continue;
++            if (w[1] >= bound || comps[w[1]] != 4u || coord[1] >= bound || comps[coord[1]] != 2u) return none;
++            TracedAlpha t;
++            t.input = follow(w[4], false, 0);
++            if (!t.input) return none;
++            t.inputType = pointee[words[def[t.input] + 1]];
++            if (t.inputType >= bound || comps[t.inputType] < 2u) return none;
++            t.image = image[3]; t.imageType = image[1]; t.coordType = coord[1]; t.resultType = w[1];
++            return t;
++        }
++        return none;
++    }
++
+     /**
+      * Zeppelin F-223A: the sharpened alpha-to-coverage variant (hdAlphaAA 1, hdAlphaAASharp 1). Before `main` returns,
+      * the colour output's alpha is rescaled so the cut-out edge spans one pixel:
+@@ -262,9 +376,18 @@ namespace
+      * one alpha per pixel cannot -- what the supersampled test gets, without running the whole shader per sample.
+      * A module without such a sample is refused (the build falls back to analytic coverage).
+      *
++     * Zeppelin ACI-442, traced ("#st<N>", and "#sh<N>" with `half`): sampleAlpha for the modules whose texture is not read
++     * in main's first block -- every M2 and map object module the G-buffer (its body is a called function) or the per-pixel
++     * model light (main's entry block is split) went through. Those fell back to the analytic coverage, whose alpha slope is
++     * zero in every pixel quad a hard-edged cut-out does not cross: such edges (iron fences) stayed as the hard test drew
++     * them. The sample of s0 (set 0, binding 0) is found wherever it is and its coordinate followed back to the .xy of an
++     * input; the re-fetches go before main's returns. Only for modules whose alpha is s0's times something (the caller's
++     * rule, pipelines/Keys.cpp TextureAlpha). `half`: two fetches, each deciding half of the samples (hdAlphaAASharp 1).
++     *
+      * @return uint32 : 1 when patched, 0 when the module is not one this applies to (left unchanged)
+      */
+-    uint32_t PatchSharpCoverage(std::vector<uint32_t>& words, uint32_t analyticSamples = 0, bool sampleAlpha = false)
++    uint32_t PatchSharpCoverage(std::vector<uint32_t>& words, uint32_t analyticSamples = 0, bool sampleAlpha = false,
++                                bool traced = false, bool half = false)
+     {
+         constexpr uint32_t opTypeBool = 20, opTypeInt = 21, opTypeFloat = 22, opTypeVector = 23, opTypeStruct = 30,
+                            opTypePointer = 32, opConstant = 43, opFunction = 54, opFunctionEnd = 56, opVariable = 59,
+@@ -286,6 +409,8 @@ namespace
+         if (sampleAlpha && !analyticSamples) return 0;
+         if (words.size() < 5) return 0;
+         uint32_t bound = words[3];
++        const TracedAlpha trace = traced ? TraceAlpha(words) : TracedAlpha();   // Zeppelin ACI-442
++        if (traced && !trace.image) return 0;
+         std::vector<uint32_t> location(bound, ~0u), ptrClass(bound, ~0u), ptrType(bound, 0), varType(bound, 0),
+             varClass(bound, ~0u), vecComp(bound, 0), vecCount(bound, 0);
+         std::vector<uint8_t> isFloat(bound, 0);
+@@ -403,7 +528,7 @@ namespace
+         // Zeppelin F-223A (sampleAlpha): the first 2D texture sample in the entry function's first block.
+         size_t sampleAt = 0;
+         uint32_t sResultT = 0, sResult = 0, sImage = 0, sCoord = 0, coordT = 0;
+-        if (sampleAlpha)
++        if (sampleAlpha && !traced)
+         {
+             std::vector<uint32_t> typeOf(bound, 0);
+             bool body = false;
+@@ -458,9 +583,46 @@ namespace
+                 emit(fetch, opCompositeExtract, {floatT, tk[k], sk, 3u});
+             }
+         }
++        // Zeppelin ACI-442 (half): the two points, and the one each sample takes (the nearer along the diagonal).
++        static const float kHalf[2] = {-0.25f, 0.25f};
++        uint32_t halfOff[2] = {};
++        if (half)
++            for (uint32_t k = 0; k < 2; ++k) {halfOff[k] = id(); emit(decl, opConstant, {floatT, halfOff[k], f32(kHalf[k])});}
+         for (auto it = returns.rbegin(); it != returns.rend(); ++it)
+         {
+             std::vector<uint32_t> code;
++            if (traced)
++            {
++                const uint32_t image = id(), in = id(), uv = id(), dcx = id(), dcy = id();
++                emit(code, opLoad, {trace.imageType, image, trace.image});
++                emit(code, opLoad, {trace.inputType, in, trace.input});
++                emit(code, 79u, {trace.coordType, uv, in, in, 0u, 1u});   // OpVectorShuffle .xy
++                emit(code, opDPdxFine, {trace.coordType, dcx, uv});
++                emit(code, opDPdyFine, {trace.coordType, dcy, uv});
++                auto alphaAt = [&](uint32_t at) {
++                    const uint32_t v = id(), w = id();
++                    emit(code, opSampleExplicit, {trace.resultType, v, image, at, 0x4u, dcx, dcy});   // ImageOperands Grad
++                    emit(code, opCompositeExtract, {floatT, w, v, 3u});
++                    return w;
++                };
++                tw = alphaAt(uv);
++                uint32_t at2[2] = {};
++                for (uint32_t k = 0; k < (half ? 2u : analyticSamples); ++k)
++                {
++                    const uint32_t ox = id(), oy = id(), o = id(), ck = id();
++                    emit(code, opVectorTimesScalar, {trace.coordType, ox, dcx, half ? halfOff[k] : offX[k]});
++                    emit(code, opVectorTimesScalar, {trace.coordType, oy, dcy, half ? halfOff[k] : offY[k]});
++                    emit(code, opFAdd, {trace.coordType, o, ox, oy});
++                    emit(code, opFAdd, {trace.coordType, ck, uv, o});
++                    (half ? at2 : tk)[k] = alphaAt(ck);
++                }
++                if (half)
++                    for (uint32_t k = 0; k < analyticSamples; ++k)
++                    {
++                        const float sum = loc[k][0] + loc[k][1];
++                        tk[k] = at2[sum < 1.0f || (sum == 1.0f && loc[k][0] < 0.5f) ? 0 : 1];
++                    }
++            }
+             const uint32_t p = id(), a = id(), q = id(), mx = id(), nref = id(), hasRef = id(), ref = id(), fw = id(),
+                            big = id(), fwc = id(), d = id(), r = id(), sh = id(), lo = id(), s1 = id(), hi = id(),
+                            s2 = id(), sharp = id(), fin = id();
+@@ -474,7 +636,7 @@ namespace
+             if (analyticSamples)
+             {
+                 uint32_t mask = c0;
+-                if (sampleAt)
++                if (sampleAt || traced)
+                 {
+                     // a_k = a * t_k.w / t.w (t.w ~ 0: the factor is 1); mask |= a_k >= ref ? bit_k : 0
+                     const uint32_t big = id(), twc = id(), qa = id(), ratio = id();
+@@ -494,12 +656,12 @@ namespace
+                 }
+                 // a_k = a + dFdxFine(a) * ox_k + dFdyFine(a) * oy_k; mask |= a_k >= ref ? bit_k : 0
+                 const uint32_t dx = id(), dy = id();
+-                if (!sampleAt)
++                if (!sampleAt && !traced)
+                 {
+                     emit(code, opDPdxFine, {floatT, dx, a});
+                     emit(code, opDPdyFine, {floatT, dy, a});
+                 }
+-                for (uint32_t k = 0; k < analyticSamples && !sampleAt; ++k)
++                for (uint32_t k = 0; k < analyticSamples && !sampleAt && !traced; ++k)
+                 {
+                     const uint32_t mxk = id(), myk = id(), sk = id(), ak = id(), ck = id(), bk = id(), ok = id();
+                     emit(code, opFMul, {floatT, mxk, dx, offX[k]});
+@@ -688,7 +850,8 @@ namespace
+         const bool perSample = variant == 1;
+         const uint32_t patched = variant == 1 ? PatchSampleInterpolation(words) : variant == 2 ? PatchSharpCoverage(words)
+                                 : variant == 3 ? PatchSharpCoverage(words, samples)
+-                                : variant == 4 ? PatchSharpCoverage(words, samples, true) : 0u;
++                                : variant == 4 ? PatchSharpCoverage(words, samples, true)
++                                : variant == 8 || variant == 9 ? PatchSharpCoverage(words, samples, true, true, variant == 9) : 0u; // Zeppelin ACI-442
+         // Zeppelin ACI-475 (hdMsaaGBufferLite): a lite module shaded per sample takes its endpoint branch at sample 0 only
+         // (the resolve reads sample 0); a module it refuses stays as it is (right, only slower).
+         if (lite && perSample)
+@@ -712,10 +875,10 @@ namespace
+         }
+         // Analytic coverage draws with alpha to coverage off: an unpatched module would draw its cut-outs solid, so
+         // it is refused here and the pipeline build falls back to the sharpened-coverage module (and pipeline).
+-        if ((variant == 3 || variant == 4) && !patched)
++        if ((variant == 3 || variant == 4 || variant == 8 || variant == 9) && !patched)
+         {
+             wxl::ScriptMgr::Log(WXL_LOG_DEBUG, "vulkan: shaders: \"%s\": %s not applicable; falling back", key,
+-                                variant == 4 ? "per-sample texture alpha" : "analytic coverage");
++                                variant != 3 ? "per-sample texture alpha" : "analytic coverage");
+             return VK_NULL_HANDLE;
+         }
+ 
+@@ -741,7 +904,8 @@ namespace
+                             key, static_cast<unsigned long long>(bytes.size()),
+                             perSample ? (patched ? ", inputs per sample" : ", per sample (nothing to patch)")
+                             : variant == 2 ? (patched ? ", sharpened coverage" : ", sharpened coverage (not applicable: plain)")
+-                            : variant == 3 ? ", analytic coverage" : variant == 4 ? ", per-sample texture alpha"
++                            : variant == 3 ? ", analytic coverage" : variant == 4 || variant == 8 ? ", per-sample texture alpha"
++                            : variant == 9 ? ", texture alpha at two points"
+                             : "", motionVariant == 5 ? ", motion (vertex)" : motionVariant == 6 ? ", motion (pixel)"
+                                   : motionVariant == 7 ? ", motion (none)" : "", forever ? ", per-pixel model light" : "");
+         return module;
+@@ -870,13 +1034,26 @@ namespace wxlvk::vk::shaders
+         return Load(key, relative, 4, samples, forever);
+     }
+ 
++    // Zeppelin ACI-442
++    VkShaderModule GetTracedAlphaCoverage(const char* name, bool isPath, uint32_t samples, bool half, bool forever)
++    {
++        if (!s.ready || !name || !*name || std::strlen(name) + 8 > kMaxName) return VK_NULL_HANDLE;
++        if (samples != 2 && samples != 4 && samples != 8) return VK_NULL_HANDLE;
++        char key[kMaxName + 1];
++        std::snprintf(key, sizeof key, "%s%s#%s%u", name, forever ? "#fe" : "", half ? "sh" : "st", samples);
++        char relative[8 + kMaxName + 5];
++        if (isPath) std::snprintf(relative, sizeof relative, "shaders\\%s", name);
++        else        std::snprintf(relative, sizeof relative, "shaders\\%s.spv", name);
++        return Load(key, relative, half ? 9 : 8, samples, forever);
++    }
++
+     VkShaderModule GetMotion(const char* name, bool isPath, int kind, int aa, uint32_t samples, bool forever)
+     {
+         // Zeppelin I-442 (hdMsaaGBuffer): `aa` (pixel kinds only) = the hdAlphaAA patch first, as GetPerSample /
+         // GetSharpCoverage / GetAnalyticCoverage / GetSampleAlphaCoverage make it, under its suffix. `forever` (after
+         // Mado's MODELES1) = For Ever's per-pixel model light before both: patch order forever, alpha AA, motion.
+         if (kind == 0) aa = 0;
+-        if (aa < 0 || aa > 4 || ((aa == 3 || aa == 4) && samples != 2 && samples != 4 && samples != 8)) return VK_NULL_HANDLE;
++        if (aa < 0 || (aa > 4 && aa != 8 && aa != 9) || (aa >= 3 && samples != 2 && samples != 4 && samples != 8)) return VK_NULL_HANDLE;
+         if (!s.ready || !name || !*name || std::strlen(name) + 15 > kMaxName || kind < 0 || kind > 2) return VK_NULL_HANDLE;
+         static const char* const kSuffix[3] = {"#mv", "#mp", "#mn"};
+         char aaSuffix[16] = "";
+@@ -884,6 +1061,7 @@ namespace wxlvk::vk::shaders
+         else if (aa == 2) std::snprintf(aaSuffix, sizeof aaSuffix, "#sharp");
+         else if (aa == 3) std::snprintf(aaSuffix, sizeof aaSuffix, "#an%u", samples);
+         else if (aa == 4) std::snprintf(aaSuffix, sizeof aaSuffix, "#sa%u", samples);
++        else if (aa == 8 || aa == 9) std::snprintf(aaSuffix, sizeof aaSuffix, "#%s%u", aa == 9 ? "sh" : "st", samples);   // Zeppelin ACI-442
+         char key[kMaxName + 1];
+         std::snprintf(key, sizeof key, "%s%s%s%s", name, forever ? "#fe" : "", aaSuffix, kSuffix[kind]);
+         char relative[8 + kMaxName + 5];
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/Shaders.hpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/Shaders.hpp
+index 48a63338..d3f40bce 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/Shaders.hpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/Shaders.hpp
+@@ -83,10 +83,13 @@ namespace wxlvk::vk::shaders
+     /// Zeppelin F-223A: per-sample texture alpha coverage (hdAlphaAASharp 3); VK_NULL_HANDLE when the module has no
+     /// leaf-texture sample to re-fetch (the caller falls back to GetAnalyticCoverage).
+     VkShaderModule GetSampleAlphaCoverage(const char* name, bool isPath, uint32_t samples, bool forever = false);
++    /// Zeppelin ACI-442: the same for a module that samples s0 anywhere (Shaders.cpp TraceAlpha), "#st<N>"; `half`: two
++    /// fetches for all samples, "#sh<N>". Only where the alpha is s0's times something; VK_NULL_HANDLE when refused.
++    VkShaderModule GetTracedAlphaCoverage(const char* name, bool isPath, uint32_t samples, bool half, bool forever = false);
+     /// Zeppelin I-442: a motion-vector variant (MotionSpirv.hpp): kind 0 = vertex, 1 = pixel, 2 = pixel none, cached as
+     /// "name#mv" / "#mp" / "#mn"; VK_NULL_HANDLE when the module cannot take it (the draw keeps its plain pipeline).
+     /// Zeppelin I-442 (hdMsaaGBuffer): `aa` chains the pixel kinds after an hdAlphaAA patch -- 1 per sample, 2 sharpened
+-    /// coverage, 3 analytic coverage, 4 per-sample texture alpha (3 and 4 for `samples`) -- cached as "name#sample#mp" etc.
++    /// coverage, 3 analytic coverage, 4 per-sample texture alpha, 8 / 9 the traced ones (3, 4, 8, 9 for `samples`) -- cached as "name#sample#mp" etc.
+     /// Zeppelin (after Mado's MODELES1): `forever` = of the module relit per pixel (GetPathForever) first, "name#fe#...".
+     VkShaderModule GetMotion(const char* name, bool isPath, int kind, int aa = 0, uint32_t samples = 0, bool forever = false);
+     /// Zeppelin (after Mado's MODELES1): an M2 G-buffer pixel module (a GetPath spelling) with For Ever's lighting of
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Build.cpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Build.cpp
+index f4e08e8a..53bffe11 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Build.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Build.cpp
+@@ -240,7 +240,14 @@ namespace wxlvk::vk::pipelines::detail
+             if (fe && !isPath) return VK_NULL_HANDLE;
+             VkShaderModule m = VK_NULL_HANDLE;
+             // Per-sample texture alpha (key bit 6) first; a module without a leaf-texture sample falls back to analytic.
+-            if (sharp && (k.bones & kKeyAlphaSampleTex))
++            // Zeppelin ACI-442: wherever the module samples it, first (Low: at two points).
++            if (sharp && (k.bones & kKeyAlphaTraced))
++            {
++                const bool half = !(k.bones & kKeyAlphaSampleTex);
++                m = motionKind >= 0 ? shaders::GetMotion(name, isPath, motionKind, half ? 9 : 8, passSamples, fe)
++                                    : shaders::GetTracedAlphaCoverage(name, isPath, passSamples, half, fe);
++            }
++            if (sharp && (k.bones & kKeyAlphaSampleTex) && m == VK_NULL_HANDLE)
+                 m = motionKind >= 0 ? shaders::GetMotion(name, isPath, motionKind, 4, passSamples, fe)
+                                     : shaders::GetSampleAlphaCoverage(name, isPath, passSamples, fe);
+             if (sharp && (k.bones & kKeyAlphaAnalytic) && m == VK_NULL_HANDLE)
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Internal.hpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Internal.hpp
+index 7e16240b..e89d2c0c 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Internal.hpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Internal.hpp
+@@ -841,6 +841,10 @@ namespace wxlvk::vk::pipelines::detail
+     // run is gone -- two runs of the translated body instead of three, the shaded one at sample 0 only when the draw is
+     // shaded per sample (PatchGBufSample0). That endpoint's write mask is zero; the resolve writes the 1x one itself.
+     constexpr uint32_t kKeyGBufLiteHigh   = 1024u;
++    // Zeppelin ACI-442: with kKeyAlphaCoverage, a pixel module whose alpha is its first texture's times something (MakeKey):
++    // the texture's alpha is re-read wherever the module samples it, at every sample with kKeyAlphaSampleTex
++    // (hdAlphaAASharp 3), at two points without (hdAlphaAASharp 1).
++    constexpr uint32_t kKeyAlphaTraced    = 2048u;
+     void SkipUnsupported(const Key& k, const char* why);
+     void RefusePair(const Key& k, const char* what, const char* semantic);
+     void CountSkip(uint32_t bucket, const Key& k, const Cmd& c, const PipelineEntry* e, int32_t slot, uint32_t detail,
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Keys.cpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Keys.cpp
+index e5bd40b1..37d07928 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Keys.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Keys.cpp
+@@ -18,6 +18,13 @@
+ 
+ namespace wxlvk::vk::pipelines::detail
+ {
++    /// Zeppelin ACI-442: the pixel shaders whose alpha is stage 0's texture alpha times something: the M2 combiners that
++    /// modulate by it, and the map objects' plain diffuse.
++    static bool TextureAlpha(const char* ps)
++    {
++        return std::strncmp(ps, "Combiners_Mod", 13) == 0 || std::strncmp(ps, "MapObjDiffuse", 13) == 0;
++    }
++
+     // --- the key ------------------------------------------------------------------------------
+ 
+     /**
+@@ -89,6 +96,10 @@ namespace wxlvk::vk::pipelines::detail
+         if (samples > 1 && s.alphaAA && tested && solid && c.colorWrite != 0u)
+             k.bones |= s.alphaAA == 2u ? kKeyAlphaPerSample : s.alphaAASharp == 3u ? (kKeyAlphaCoverage | kKeyAlphaAnalytic | kKeyAlphaSampleTex)
+                                              : s.alphaAASharp == 2u ? (kKeyAlphaCoverage | kKeyAlphaAnalytic) : kKeyAlphaCoverage;
++        // Zeppelin ACI-442: Low and Medium read the cut-out at the samples themselves; from one alpha per pixel a
++        // hard-edged one (fences) comes out as the plain test draws it.
++        if ((k.bones & kKeyAlphaCoverage) && (s.alphaAASharp == 1u || s.alphaAASharp == 3u) && !c.fixedFunction && TextureAlpha(k.ps))
++            k.bones |= kKeyAlphaTraced;
+     }
+ 
+     /**
+-- 
+2.34.1
+
