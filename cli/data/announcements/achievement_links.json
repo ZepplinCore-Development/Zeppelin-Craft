@@ -1,0 +1,30 @@
+{
+ "key": "achievement_links",
+ "kicker": "Improvement",
+ "title": "Achievement Links Open Our Own Database",
+ "opener": "Achievement links in Discord now open the Zeppelin Database, which includes our custom achievements.",
+ "blurb": "Achievement links in Discord now open the Zeppelin Database, our own site, which includes our custom achievements.",
+ "points": [
+  "When a guild member earns an achievement, the post in #warcraft shows its name, description, points and icon",
+  "Click the link for its page: what you need to do, any reward, and related achievements",
+  "Search the site for any other achievement by name"
+ ],
+ "shots": [
+  {
+   "file": "/workspace/project/quest-renders/announcements/models/acf246/discord.png",
+   "crop": [540, 890, 1910, 1160],
+   "caption": "The post in Discord"
+  },
+  {
+   "file": "/workspace/project/quest-renders/announcements/models/acf246/page.png",
+   "crop": [0, 0, 1520, 690],
+   "caption": "The page the link opens"
+  },
+  {
+   "file": "/workspace/project/quest-renders/announcements/models/acf246/search.png",
+   "crop": [0, 0, 1520, 738],
+   "caption": "Searching the site for \"mythic\""
+  }
+ ],
+ "issue": "ACF-246"
+}
