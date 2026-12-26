@@ -1,9 +1,12 @@
 {
   "_doc": "newid -> item_template columns forced over the ported Cata row (items.py: all but displayid; item_icons: displayid). Keys starting with _ are comments.",
   "85139": {
-    "_why": "ACI-499: 14204 From the Shadows hunter choice was a crossbow; worgen hunters start with Guns only (ACF-022). Same stats/DPS, stock rifle display.",
+    "_why": "ACI-499: 14204 From the Shadows hunter choice was a crossbow; worgen hunters start with Guns only (ACF-022). Stock rifle display. ACI-533: the Cata damage (5-10, 2.68 DPS) was below the starting Old Blunderbuss 2508 (3.26); 7-15 at the same speed = 3.93, the stock level of ilvl 5 white guns (12446 3.89, 12448 3.95). ammo_type 3 as on every stock gun.",
     "name": "Houndmaster's Rifle",
     "subclass": 3,
+    "dmg_min1": 7,
+    "dmg_max1": 15,
+    "ammo_type": 3,
     "InventoryType": 26,
     "Material": 1,
     "displayid": 20728
