@@ -1,0 +1,59 @@
+From 64db9e49194adc1fb0db7486420abc19141c7cc1 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Sat, 26 Dec 2026 20:05:04 +0800
+Subject: [PATCH] WIP: ACI-645 - no new mail icon when the mailbox is empty
+
+- Recount unread mail before answering MSG_QUERY_NEXT_MAIL_TIME
+- Skip deleted mail that is still waiting for the next save
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
+---
+ src/server/game/Entities/Player/PlayerUpdates.cpp | 4 ++++
+ src/server/game/Handlers/MailHandler.cpp          | 8 ++++++++
+ 2 files changed, 12 insertions(+)
+
+diff --git a/src/server/game/Entities/Player/PlayerUpdates.cpp b/src/server/game/Entities/Player/PlayerUpdates.cpp
+index 26a24c465..58c95a610 100644
+--- a/src/server/game/Entities/Player/PlayerUpdates.cpp
++++ b/src/server/game/Entities/Player/PlayerUpdates.cpp
+@@ -449,6 +449,10 @@ void Player::UpdateNextMailTimeAndUnreads()
+ 
+     for (Mail const* mail : GetMails())
+     {
++        // deleted mail stays in the list until the next save
++        if (mail->state == MAIL_STATE_DELETED)
++            continue;
++
+         if (mail->deliver_time > cTime)
+         {
+             if (!m_nextMailDelivereTime || m_nextMailDelivereTime > mail->deliver_time)
+diff --git a/src/server/game/Handlers/MailHandler.cpp b/src/server/game/Handlers/MailHandler.cpp
+index 09f159bd2..aae91adca 100644
+--- a/src/server/game/Handlers/MailHandler.cpp
++++ b/src/server/game/Handlers/MailHandler.cpp
+@@ -890,6 +890,10 @@ void WorldSession::HandleMailCreateTextItem(WorldPacket& recvData)
+ //TODO Fix me! ... this void has probably bad condition, but good data are sent
+ void WorldSession::HandleQueryNextMailTime(WorldPacket& /*recvData*/)
+ {
++    // Recount first: unread mail that was deleted, returned or has expired since the last count
++    // is still in unReadMails, and the client would show the new mail icon for an empty mailbox (ACI-645)
++    _player->UpdateNextMailTimeAndUnreads();
++
+     WorldPacket data(MSG_QUERY_NEXT_MAIL_TIME, 8);
+ 
+     if (_player->unReadMails > 0)
+@@ -902,6 +906,10 @@ void WorldSession::HandleQueryNextMailTime(WorldPacket& /*recvData*/)
+         std::set<uint32> sentSenders;
+         for (Mail const* mail : _player->GetMails())
+         {
++            // deleted mail stays in the list until the next save
++            if (mail->state == MAIL_STATE_DELETED)
++                continue;
++
+             // must be not checked yet
+             if (mail->checked & MAIL_CHECK_MASK_READ)
+                 continue;
+-- 
+2.34.1
+
