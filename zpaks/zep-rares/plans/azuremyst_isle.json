@@ -69,7 +69,9 @@
     "ilvl": 11,
     "req": 6,
     "class": "warrior",
-    "role": "melee"
+    "role": "melee",
+    "buy": 391,
+    "sell": 78
    },
    "blue": {
     "base": 28148,
@@ -77,7 +79,9 @@
     "ilvl": 11,
     "req": 6,
     "class": "warrior",
-    "role": "melee"
+    "role": "melee",
+    "buy": 398,
+    "sell": 79
    },
    "points": [
     [
@@ -138,7 +142,9 @@
     "ilvl": 12,
     "req": 7,
     "class": "mage",
-    "role": "caster"
+    "role": "caster",
+    "buy": 430,
+    "sell": 86
    },
    "blue": {
     "base": 21931,
@@ -147,7 +153,12 @@
     "req": 7,
     "displayid": 9837,
     "class": "priest",
-    "role": "healer"
+    "role": "healer",
+    "stats": {
+     "sp": 1
+    },
+    "buy": 1000,
+    "sell": 250
    },
    "points": [
     [
@@ -208,7 +219,9 @@
     "ilvl": 12,
     "req": 7,
     "class": "rogue",
-    "role": "melee"
+    "role": "melee",
+    "buy": 490,
+    "sell": 98
    },
    "blue": {
     "base": 5254,
@@ -216,7 +229,9 @@
     "ilvl": 12,
     "req": 7,
     "class": "warrior",
-    "role": "melee"
+    "role": "melee",
+    "buy": 3011,
+    "sell": 602
    },
    "points": [
     [
@@ -277,7 +292,9 @@
     "ilvl": 12,
     "req": 7,
     "class": "warrior",
-    "role": "melee"
+    "role": "melee",
+    "buy": 961,
+    "sell": 192
    },
    "blue": {
     "base": 27399,
@@ -286,7 +303,9 @@
     "req": 7,
     "displayid": 18650,
     "class": "warrior",
-    "role": "tank"
+    "role": "tank",
+    "buy": 1351,
+    "sell": 270
    },
    "points": [
     [
@@ -347,7 +366,9 @@
     "ilvl": 10,
     "req": 5,
     "class": "rogue",
-    "role": "melee"
+    "role": "melee",
+    "buy": 553,
+    "sell": 110
    },
    "blue": {
     "base": 25438,
@@ -355,7 +376,9 @@
     "ilvl": 10,
     "req": 5,
     "class": "priest",
-    "role": "healer"
+    "role": "healer",
+    "buy": 3000,
+    "sell": 750
    },
    "points": [
     [
@@ -416,7 +439,9 @@
     "ilvl": 12,
     "req": 7,
     "class": "rogue",
-    "role": "melee"
+    "role": "melee",
+    "buy": 997,
+    "sell": 199
    },
    "blue": {
     "base": 28150,
@@ -424,7 +449,9 @@
     "ilvl": 12,
     "req": 7,
     "class": "rogue",
-    "role": "melee"
+    "role": "melee",
+    "buy": 610,
+    "sell": 122
    },
    "path": [
     [
@@ -1262,7 +1289,9 @@
     "ilvl": 12,
     "req": 7,
     "class": "priest",
-    "role": "healer"
+    "role": "healer",
+    "buy": 431,
+    "sell": 86
    },
    "blue": {
     "base": 34107,
@@ -1270,7 +1299,9 @@
     "ilvl": 12,
     "req": 7,
     "class": "priest",
-    "role": "healer"
+    "role": "healer",
+    "buy": 3011,
+    "sell": 602
    },
    "path": [
     [
@@ -1808,7 +1839,9 @@
     "ilvl": 12,
     "req": 7,
     "class": "warrior",
-    "role": "melee"
+    "role": "melee",
+    "buy": 825,
+    "sell": 165
    },
    "blue": {
     "base": 24440,
@@ -1816,7 +1849,9 @@
     "ilvl": 12,
     "req": 7,
     "class": "warrior",
-    "role": "melee"
+    "role": "melee",
+    "buy": 997,
+    "sell": 199
    },
    "path": [
     [
