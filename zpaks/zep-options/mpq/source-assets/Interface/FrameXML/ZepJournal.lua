@@ -549,19 +549,37 @@ local function TakePin ()
 end
 -- the zone page draws one marker per creature (e.mark), numbered as in the list; a creature's page draws its camps
 -- (every spawn point, e.pins) with its number and the routes it patrols (e.paths, closed loops) as a dotted line
-local function StylePin (p, big, faded)
+local function StylePin (p, big, focus)
 	local size = big and 16 or 12;
 	p:SetWidth(size);
 	p:SetHeight(size);
 	if ( big ) then p.num:SetFontObject(GameFontHighlightSmall); else p.num:SetFontObject(GameFontHighlightExtraSmall or GameFontHighlightSmall); end
-	p:SetAlpha(faded and 0.3 or 1);
-	p:SetFrameLevel(mapFrame:GetFrameLevel() + (faded and 2 or 4));
+	p.ring:SetVertexColor(1, focus and 1 or 0.82, focus and 1 or 0);
+	p:SetFrameLevel(mapFrame:GetFrameLevel() + (focus and 4 or 2));
 end
+-- the creature under the mouse (marker or list row) gets a white ring and a halo; the halo lies under every marker,
+-- so the other markers stay as they are
+local halo = CreateFrame("Frame", nil, mapFrame);
+halo:SetWidth(30);
+halo:SetHeight(30);
+halo:SetFrameLevel(mapFrame:GetFrameLevel() + 1);
+halo.tex = halo:CreateTexture(nil, "ARTWORK");
+halo.tex:SetTexture("Interface\\CharacterFrame\\TempPortraitAlphaMask");
+halo.tex:SetVertexColor(1, 1, 1, 0.6);
+halo.tex:SetAllPoints(halo);
+halo:Hide();
 PinFocus = function (index)
+	halo:Hide();
 	if ( not mapView:IsShown() ) then return; end
 	for k = 1, pinsUsed do
 		local p = pins[k];
-		StylePin(p, p.big, index and p.index ~= index);
+		local focus = p.big and p.index == index;
+		StylePin(p, p.big, focus);
+		if ( focus ) then
+			halo:ClearAllPoints();
+			halo:SetPoint("CENTER", p, "CENTER", 0, 0);
+			halo:Show();
+		end
 	end
 end
 local dots, dotsUsed = {}, 0;
@@ -603,6 +621,7 @@ local function PlacePin (index, encId, e, x, y, big, w, h)
 end
 local function DrawPins (instance, only)
 	pinsUsed, dotsUsed = 0, 0;
+	halo:Hide();
 	local w, h = mapFrame:GetWidth(), mapFrame:GetHeight();
 	for index, encId in ipairs(instance.enc) do
 		local e = DATA.encounters[encId];
@@ -665,6 +684,7 @@ local function DrawMap (y, instance, only)
 	else
 		for _, p in ipairs(pins) do p:Hide(); end
 		for _, d in ipairs(dots) do d:Hide(); end
+		halo:Hide();
 		pinsUsed, dotsUsed = 0, 0;
 	end
 	return y + viewH + 8;
