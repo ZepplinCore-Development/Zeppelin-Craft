@@ -224,9 +224,10 @@ INSERT INTO `smart_scripts`
 -- dismissed: my summoner abandoned 14021. SMART_EVENT_QUEST_ABANDONED (111,
 -- Zeppelin core) fires on creatures near the player; param2 onlyOwnSummon=1
 -- makes the core check TempSummon::GetSummonerGUID against the abandoner, so
--- only this player's miner reacts.
+-- only this player's miner reacts. The cart is target 204 (summoned by me), never
+-- a range search: that took the carts of other players near by as well.
 (@MINER, 0, 16, 17, 111, 0, 100, 0, 14021, 1, 0, 0, 0,
-   41, 2000, 0, 0, 0, 0, 0, 9, @CART, 0, 40, 0, 0, 0, 0, 'Miner - quest abandoned - despawn the cart'),
+   41, 2000, 0, 0, 0, 0, 0, 204, @CART, 0, 0, 0, 0, 0, 0, 'Miner - quest abandoned - despawn my cart'),
 (@MINER, 0, 17, 0, 61, 0, 100, 0, 0, 0, 0, 0, 0,
    41, 2000, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 'Miner - quest abandoned - despawn self'),
 -- replaced by a newer miner of the same player (DO_ACTION 1 from its intro), or
@@ -366,7 +367,7 @@ INSERT INTO `smart_scripts`
 (3581305, 9, 5, 0, 0, 0, 100, 0, 4000, 4000, 0, 0, 0,
    28, @AURA, 0, 0, 0, 0, 0, 23, 0, 0, 0, 0, 0, 0, 0, 'Miner - strip the controller aura'),
 (3581305, 9, 6, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0,
-   41, 5000, 0, 0, 0, 0, 0, 9, @CART, 0, 40, 0, 0, 0, 0, 'Miner - despawn the cart'),
+   41, 5000, 0, 0, 0, 0, 0, 204, @CART, 0, 0, 0, 0, 0, 0, 'Miner - despawn my cart'),
 (3581305, 9, 7, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0,
    41, 5000, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 'Miner - despawn self'),
 
