@@ -1,0 +1,20 @@
+{
+ "key": "white_disenchanting",
+ "kicker": "New feature",
+ "title": "Disenchant White Gear",
+ "opener": "White weapons and armor can now be disenchanted, as long as no vendor sells them.",
+ "blurb": "White weapons and armor can now be disenchanted, so early drops and quest rewards feed your Enchanting.",
+ "points": [
+  "Look for a white item with +1 to a single stat and the yellow \"Disenchantable.\" line",
+  "Gives Lesser Magic Essence or Strange Dust, 1 to 2 at a time",
+  "Works from Enchanting skill 1",
+  "White gear sold by vendors can't be disenchanted"
+ ],
+ "panels": [
+  {
+   "items": [4563, 2975, 9746],
+   "caption": "White items you can disenchant"
+  }
+ ],
+ "issue": "ACF-081"
+}

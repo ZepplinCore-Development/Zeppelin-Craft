@@ -36,6 +36,7 @@ def announce():
               camera = the pane's (yaw 0.785, 3/4 front); set view when a model draws too close or far.
     points    optional: leave them out when the panels already say it (each fact once on the card).
     spells    plain spell tooltips, no family header (any custom spell)
+    items     {"items": [4563, 9751], "caption": "..."}: up to 3 item tooltips side by side, from item_template
     Numbers come from the spell rows through the talent browser's token resolver, so they match the game.
     \b
     Flow:

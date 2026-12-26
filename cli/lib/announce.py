@@ -14,7 +14,8 @@ One JSON spec per announcement in cli/data/announcements/<key>.json:
             ZEP_CLIENT_RES=3840x2160), stacked under the text, each with its caption
   panels    optional, drawn before the shots: rendered DBC panels (lib/spell_card.py), each
             {family, abilities, also, where} (a hunter pet family: icon, talent tree, ability tooltips,
-            'Also knows' chips) or {spells} (plain spell tooltips). A spec needs shots or panels.
+            'Also knows' chips), {spells} (plain spell tooltips) or {items: [entry, ...], caption} (up to 3 item
+            tooltips side by side, read from item_template). A spec needs shots or panels.
   card      optional {blurb, points}: shorter wording for the CARD (keep the card succinct)
   issue     tracker (ACF-/ACI-), shown top right on the card and after the heading in the text; the post
             rule: announce only what passed its ACF-219 test
@@ -90,6 +91,28 @@ def payload(key: str) -> tuple[dict, Path]:
     return {'content': content, 'embeds': [embed]}, png
 
 
+def items_panel(pn: dict, width: int):
+    """Item tooltips side by side, each with its icon (the quest cards' reward strip), under an optional caption."""
+    from PIL import Image, ImageDraw, ImageFont
+    from lib import quest_render as qr
+    S, ids = qr.SCALE, [int(e) for e in pn['items']]
+    if len(ids) > 3:
+        raise ValueError('an items panel holds at most 3 items (the tooltips get too narrow)')
+    disp = {int(r['entry']): int(r['displayid'])
+            for r in qr._dicts(f'SELECT entry, displayid FROM item_template WHERE entry IN ({qr._ids_sql(ids)})')}
+    if missing := [e for e in ids if e not in disp]:
+        raise ValueError(f'items panel: no item_template row for {missing}')
+    icons = {int(r['id']): r['icon_1'] for r in qr._dbc(
+        f'SELECT id, icon_1 FROM itemdisplayinfo WHERE id IN ({qr._ids_sql(disp.values())})')}
+    pad, top = 16 * S, 44 * S if pn.get('caption') else 16 * S
+    strip = qr.tooltip_strip([(e, qr._icon(icons.get(disp[e]))) for e in ids], width - 2 * pad)
+    out = Image.new('RGB', (width, top + strip.height + pad), qr.BOX)
+    if pn.get('caption'):
+        ImageDraw.Draw(out).text((pad, 10 * S), pn['caption'], font=ImageFont.truetype(str(qr.FONT), 16 * S), fill=qr.GOLD)
+    out.paste(strip, (pad, top))
+    return out
+
+
 def card(key: str) -> Path:
     """OUT_DIR/<key>_card.png in the quest/rare card style: kicker, title, meta, blurb, bullets, then each shot
     cropped, scaled to the card width, with its caption above it."""
@@ -134,7 +157,9 @@ def card(key: str) -> Path:
     if s['panels']:
         from lib import spell_card
         for pn in s['panels']:
-            if pn.get('family'):
+            if pn.get('items'):
+                parts.append(items_panel(pn, W))
+            elif pn.get('family'):
                 parts.append(spell_card.family_panel(pn, W))
             else:
                 parts.append(spell_card.spells_panel(pn.get('spells', []), W))
