@@ -1,0 +1,20 @@
+{
+ "key": "junker_slimes",
+ "kicker": "New look",
+ "title": "Junker Slimes in Gnomeregan",
+ "opener": "Gnomeregan's slimes have a new look: Junker Slimes, full of the scrap they have swallowed.",
+ "blurb": "Gnomeregan's slimes are now Junker Slimes, full of the scrap they have swallowed.",
+ "points": [
+  "Irradiated Slimes are glowing green and about hip-high",
+  "Corrosive Lurkers are black oil and twice that size",
+  "Kill one and it collapses into a puddle of oil and junk",
+  "In Normal, Heroic and Mythic Gnomeregan"
+ ],
+ "shots": [
+  {
+   "file": "/workspace/project/quest-renders/announcements/models/acf231/both.png",
+   "caption": "Irradiated Slime (left) and Corrosive Lurker (right), not to scale"
+  }
+ ],
+ "issue": "ACF-231"
+}
