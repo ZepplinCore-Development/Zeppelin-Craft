@@ -22,6 +22,12 @@
  *   PATH <mapId> <x1> <y1> <z1> <x2> <y2> <z2>
  *   -> PATH <COMPLETE|PARTIAL|NONE> <n> <x y z> * n      (straight-path corners, WoW coords)
  *
+ * Core path mode (ACI-525): the points the worldserver itself walks for that leg. A copy of
+ * PathGenerator::BuildPolyPath + FindSmoothPath (74 polys, 74 points, 4 yd steps, a ground/water/magma
+ * creature). PATH can say COMPLETE while the core gives up and draws a straight line:
+ *   SMOOTH <mapId> <x1> <y1> <z1> <x2> <y2> <z2>
+ *   -> SMOOTH <OK|SHORTCUT|NOPATH> <n> <x y z> * n       (z before the core's NormalizePath snap)
+ *
  * Send "QUIT" or EOF to exit.
  *
  * Build:
@@ -413,6 +419,113 @@ static void findPathCmd(uint32_t mapId, float x1, float y1, float z1, float x2, 
     printf("\n");
 }
 
+// ── The core's own smooth path (PathGenerator.cpp; keep in step with it) ─────
+
+static const int CORE_MAX_PATH = 74;      // MAX_PATH_LENGTH and MAX_POINT_PATH_LENGTH
+static const float CORE_STEP = 4.0f;      // SMOOTH_PATH_STEP_SIZE
+static const float CORE_SLOP = 0.3f;      // SMOOTH_PATH_SLOP
+
+static bool coreInRange(const float* a, const float* b, float r, float h) {
+    float dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2];
+    return dx * dx + dz * dz < r * r && fabsf(dy) < h;
+}
+
+static int coreFixupCorridor(dtPolyRef* path, int npath, const dtPolyRef* visited, int nvisited) {
+    int fp = -1, fv = -1;
+    for (int i = npath - 1; i >= 0 && fp < 0; --i)
+        for (int j = nvisited - 1; j >= 0; --j)
+            if (path[i] == visited[j]) { fp = i; fv = j; }
+    if (fp < 0) return npath;
+    int req = nvisited - fv, orig = std::min(fp + 1, npath), size = std::max(0, npath - orig);
+    if (req + size > CORE_MAX_PATH) size = CORE_MAX_PATH - req;
+    if (size) memmove(path + req, path + orig, size * sizeof(dtPolyRef));
+    for (int i = 0; i < req; ++i) path[i] = visited[nvisited - 1 - i];
+    return req + size;
+}
+
+static void smoothPathCmd(uint32_t mapId, float x1, float y1, float z1, float x2, float y2, float z2) {
+    MapData* mapData = loadMapData(mapId);
+    if (!mapData) { printf("SMOOTH NOPATH 0\n"); return; }
+    int ax, ay, bx, by;
+    worldToGrid(x1, y1, ax, ay);
+    worldToGrid(x2, y2, bx, by);
+    for (int gx = std::min(ax, bx) - 1; gx <= std::max(ax, bx) + 1; ++gx)
+        for (int gy = std::min(ay, by) - 1; gy <= std::max(ay, by) + 1; ++gy)
+            loadTile(mapData, mapId, gx, gy);
+    dtNavMeshQuery* q = mapData->query;
+    dtQueryFilter filter;
+    filter.setIncludeFlags(0x01 | 0x02 | 0x08);   // NAV_GROUND | NAV_MAGMA | NAV_WATER
+    filter.setExcludeFlags(0);
+    float s[3] = { y1, z1, x1 }, e[3] = { y2, z2, x2 }, cs[3], ce[3];
+    auto nearest = [&](const float* p, float* cp) {
+        for (float h : { 5.0f, 50.0f }) {
+            float ext[3] = { 3.0f, h, 3.0f };
+            dtPolyRef r = 0;
+            if (dtStatusSucceed(q->findNearestPoly(p, ext, &filter, &r, cp)) && r) return r;
+        }
+        return dtPolyRef(0);
+    };
+    dtPolyRef sr = nearest(s, cs), er = nearest(e, ce);
+    auto straight = [&](const char* why) {
+        printf("SMOOTH %s 2 %.2f %.2f %.2f %.2f %.2f %.2f\n", why, x1, y1, z1, x2, y2, z2);
+    };
+    if (!sr || !er) { straight("NOPATH"); return; }
+    if (dtVdist(ce, e) > 7.0f || dtVdist(cs, s) > 7.0f) {
+        float cp[3];
+        if (dtStatusSucceed(q->closestPointOnPoly(er, e, cp, nullptr))) dtVcopy(e, cp);
+    }
+    dtPolyRef polys[CORE_MAX_PATH];
+    int npolys = 0;
+    if (sr == er) { polys[0] = sr; npolys = 1; }
+    else if (dtStatusFailed(q->findPath(sr, er, s, e, &filter, polys, &npolys, CORE_MAX_PATH)) || !npolys) {
+        straight("NOPATH"); return;
+    }
+    const int full = npolys;
+    float it[3], tgt[3], out[CORE_MAX_PATH * 3];
+    int n = 0;
+    bool failed = false;
+    if (npolys > 1) {
+        if (dtStatusFailed(q->closestPointOnPolyBoundary(polys[0], s, it)) ||
+            dtStatusFailed(q->closestPointOnPolyBoundary(polys[npolys - 1], e, tgt))) { straight("NOPATH"); return; }
+    } else { dtVcopy(it, s); dtVcopy(tgt, e); }
+    dtVcopy(&out[3 * n++], it);
+    while (npolys && n < CORE_MAX_PATH) {
+        float sp[9], steer[3];
+        unsigned char fl[3];
+        dtPolyRef rf[3];
+        int ns = 0, k = 0;
+        if (dtStatusFailed(q->findStraightPath(it, tgt, polys, npolys, sp, fl, rf, &ns, 3)) || !ns) break;
+        while (k < ns && coreInRange(&sp[k * 3], it, CORE_SLOP, 1000.0f)) ++k;
+        if (k >= ns) break;
+        dtVcopy(steer, &sp[k * 3]);
+        steer[1] = it[1];
+        bool end = (fl[k] & DT_STRAIGHTPATH_END) != 0;
+        float d[3], mv[3], res[3];
+        dtVsub(d, steer, it);
+        float len = sqrtf(dtVdot(d, d));
+        len = end && len < CORE_STEP ? 1.0f : CORE_STEP / len;
+        dtVmad(mv, it, d, len);
+        dtPolyRef vis[16];
+        int nv = 0;
+        if (dtStatusFailed(q->moveAlongSurface(polys[0], it, mv, &filter, res, vis, &nv, 16))) { failed = true; break; }
+        npolys = coreFixupCorridor(polys, npolys, vis, nv);
+        q->getPolyHeight(polys[0], res, &res[1]);
+        res[1] += 0.5f;
+        dtVcopy(it, res);
+        if (end && coreInRange(it, steer, CORE_SLOP, 1.0f)) {
+            dtVcopy(&out[3 * n++], tgt);
+            break;
+        }
+        dtVcopy(&out[3 * n++], it);
+    }
+    if (full == 1 && n == 1 && !failed) dtVcopy(&out[3 * n++], e);
+    if (failed || n < 2) { straight("NOPATH"); return; }
+    if (n >= CORE_MAX_PATH) { straight("SHORTCUT"); return; }
+    printf("SMOOTH OK %d", n);
+    for (int i = 0; i < n; ++i) printf(" %.2f %.2f %.2f", out[i * 3 + 2], out[i * 3], out[i * 3 + 1]);
+    printf("\n");
+}
+
 int main(int argc, char* argv[]) {
     if (argc < 2) {
         fprintf(stderr, "Usage: mmap_query <mmaps_dir>\n");
@@ -444,6 +557,14 @@ int main(int argc, char* argv[]) {
                 findPathCmd(mapId, x, y, z, x2, y2, z2);
             else
                 printf("PATH NONE 0\n");
+            continue;
+        }
+        if (strncmp(line, "SMOOTH ", 7) == 0) {
+            float x2, y2, z2;
+            if (sscanf(line + 7, "%u %f %f %f %f %f %f", &mapId, &x, &y, &z, &x2, &y2, &z2) == 7)
+                smoothPathCmd(mapId, x, y, z, x2, y2, z2);
+            else
+                printf("SMOOTH NOPATH 0\n");
             continue;
         }
         if (sscanf(line, "%u %f %f %f", &mapId, &x, &y, &z) != 4) {

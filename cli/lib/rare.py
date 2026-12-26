@@ -238,6 +238,9 @@ def patrol(path, map_id, max_hop=260.0, max_dz=12.0):
     return out + out[-2:0:-1], legs
 
 
+SINK_LIMIT = 1.5    # yards a patrol leg may pass under the terrain between two path points
+
+
 def navmesh_follow(path, map_id, hop=50.0):
     """The patrol as the waypoints the SERVER can walk: every leg replaced by its navmesh path corners,
     then split into hops of at most `hop` yards, z on the navmesh.
@@ -248,7 +251,12 @@ def navmesh_follow(path, map_id, hop=50.0):
     A leg the navmesh cannot join (PARTIAL / NONE) is kept as it is and listed in the return value.
     Every point is settled on the mesh: on a steep leg the straight line between two corners runs many
     yards over or under the slope, so the height there is only a first guess (ACI-607).
-    Returns (points, bad legs as (index, yards), loose points with no mesh under or over them)."""
+    Every leg is then walked as the core walks it (`mmap_query` SMOOTH). A leg that paths COMPLETE can still
+    go underground: the core's 4-yd steps get stuck on a mesh corner and it draws a straight line through the
+    hill, or they drop to a mesh layer under it (Mournclaw, 2 of 305 legs, ACI-525). Such a leg gets an extra
+    point near its middle, moved sideways when needed, until both halves stay on the ground.
+    Returns (points, bad legs as (index, yards), loose points with no mesh under or over them,
+    legs still underground as (index, yards under))."""
     import subprocess
     reader = MapHeightReader(DATA_MAPS, cache_size=64)
     q = subprocess.Popen([str(MMAP_QUERY), str(DATA_MMAPS)], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
@@ -282,7 +290,57 @@ def navmesh_follow(path, map_id, hop=50.0):
             loose.append(tuple(round(v, 2) for v in p))
         return [round(p[0], 2), round(p[1], 2), round(p[2] if h is None or abs(h - p[2]) <= 1 else h, 2)]
 
-    out, bad, loose, n = [], [], [], len(path)
+    def sink(a, b):
+        """Yards the core's walk from a to b goes under the terrain (0 = on the ground). The core lifts a path
+        point to the ground only from 2 yd below it (NormalizePath). A leg with an end in a cave is not judged."""
+        ga, gb = reader.get_height(map_id, *a[:2]), reader.get_height(map_id, *b[:2])
+        if ga is None or gb is None or a[2] < ga - 3 or b[2] < gb - 3:
+            return 0
+        worst = 0
+        for start in (a, (a[0], a[1], ga) if abs(a[2] - ga) <= 3 else a):   # it arrives at the ground height
+            f = ask('SMOOTH %d %s %s %s %s %s %s' % (map_id, *start, *b[:3]))
+            pts = [[float(v) for v in f[3 + 3 * j:6 + 3 * j]] for j in range(int(f[2]))]
+            for p in pts:
+                g = reader.get_height(map_id, *p[:2])
+                if g is not None and g - 2 <= p[2] < g:
+                    p[2] = g
+            for p0, p1 in zip(pts, pts[1:]):
+                k = max(1, math.ceil(math.dist(p0[:2], p1[:2])))
+                for j in range(k + 1):
+                    x, y, z = (p0[m] + (p1[m] - p0[m]) * j / k for m in range(3))
+                    g = reader.get_height(map_id, x, y)
+                    if g is not None:
+                        worst = max(worst, g - z)
+        return worst
+
+    def surface(a, b, depth=0):
+        """The points to add between a and b so that the walk stays on the ground, or None."""
+        if sink(a, b) <= SINK_LIMIT:
+            return []
+        length = math.dist(a[:2], b[:2])
+        if depth > 2 or length < 6:
+            return None
+        ux, uy = (b[0] - a[0]) / length, (b[1] - a[1]) / length
+        mids = []
+        for side in (0, 3, -3, 6, -6, 10, -10):
+            for t in (0.5, 0.4, 0.6, 0.3, 0.7, 0.2, 0.8):
+                x, y = a[0] + ux * length * t - uy * side, a[1] + uy * length * t + ux * side
+                g = reader.get_height(map_id, x, y)
+                z = None if g is None else mesh_z(x, y, g)
+                if z is None or abs(z - g) > 1.5:
+                    continue
+                m = [round(x, 2), round(y, 2), round(z, 2)]
+                mids.append((max(sink(a, m), sink(m, b)), len(mids), m))
+            if mids and min(mids)[0] <= SINK_LIMIT:   # the best spot this far from the line
+                return [min(mids)[2]]
+        for _, _, m in sorted(mids)[:4]:
+            left = surface(a, m, depth + 1)
+            right = surface(m, b, depth + 1) if left is not None else None
+            if right is not None:
+                return left + [m] + right
+        return None
+
+    out, bad, loose, sunk, n = [], [], [], [], len(path)
     try:
         for i in range(n):
             a, b = path[i][:3], path[(i + 1) % n][:3]
@@ -307,11 +365,19 @@ def navmesh_follow(path, map_id, hop=50.0):
                         break   # b itself starts the next leg
                     if math.dist((x, y), out[-1][:2]) > 2:
                         out.append(settle((x, y, z)))
+        walked = []
+        for i, a in enumerate(out):
+            b = out[(i + 1) % len(out)]
+            more = surface(a, b)
+            if more is None:
+                sunk.append((i, round(sink(a, b), 1)))
+            walked += [a] + (more or [])
+        out = walked
     finally:
         q.stdin.write('QUIT\n')
         q.stdin.close()
         q.wait()
-    return out, bad, loose
+    return out, bad, loose, sunk
 
 
 def guard_risks(path, map_id, faction, level, margin=5.0):
@@ -957,11 +1023,13 @@ def build(plan):
                                                for j, x in enumerate(rows)]))
         else:
             g = I['guid']
-            path, bad, loose = navmesh_follow(r['path'], plan.get('map', 1))
+            path, bad, loose, sunk = navmesh_follow(r['path'], plan.get('map', 1))
             if bad:
                 print(f"  warning: {r['name']}: {len(bad)} patrol leg(s) not joined on the navmesh: {bad[:5]}")
             if loose:
                 print(f"  warning: {r['name']}: {len(loose)} patrol point(s) with no navmesh there: {loose[:5]}")
+            if sunk:
+                print(f"  warning: {r['name']}: {len(sunk)} patrol leg(s) walk underground (leg, yards): {sunk[:5]}")
             risks = guard_risks(path, plan.get('map', 1), t['faction'], r['level'])
             if risks:
                 print(f"  warning: {r['name']}: patrol walks into guards that attack it (guid, name, level, yards, reach): {risks[:5]}")
