@@ -27,7 +27,7 @@ INSERT INTO `achievement` SET
   `faction` = 0,
   `map` = -1,
   `previous` = 0,
-  `name_enus` = 'Arathi Highlands Quests',
+  `name_enus` = 'Arathi Highlands Quests (Horde)',
   `name_flags` = 16712190,
   `desc_enus` = 'Complete 33 quests in Arathi Highlands.',
   `desc_flags` = 16712190,
@@ -46,7 +46,7 @@ INSERT INTO `achievement` SET
   `faction` = 1,
   `map` = -1,
   `previous` = 0,
-  `name_enus` = 'Arathi Highlands Quests',
+  `name_enus` = 'Arathi Highlands Quests (Alliance)',
   `name_flags` = 16712190,
   `desc_enus` = 'Complete 24 quests in Arathi Highlands.',
   `desc_flags` = 16712190,
@@ -65,7 +65,7 @@ INSERT INTO `achievement` SET
   `faction` = 0,
   `map` = -1,
   `previous` = 0,
-  `name_enus` = 'Badlands Quests',
+  `name_enus` = 'Badlands Quests (Horde)',
   `name_flags` = 16712190,
   `desc_enus` = 'Complete 21 quests in Badlands.',
   `desc_flags` = 16712190,
@@ -84,7 +84,7 @@ INSERT INTO `achievement` SET
   `faction` = 1,
   `map` = -1,
   `previous` = 0,
-  `name_enus` = 'Badlands Quests',
+  `name_enus` = 'Badlands Quests (Alliance)',
   `name_flags` = 16712190,
   `desc_enus` = 'Complete 27 quests in Badlands.',
   `desc_flags` = 16712190,
@@ -103,7 +103,7 @@ INSERT INTO `achievement` SET
   `faction` = 0,
   `map` = -1,
   `previous` = 0,
-  `name_enus` = 'Blasted Lands Quests',
+  `name_enus` = 'Blasted Lands Quests (Horde)',
   `name_flags` = 16712190,
   `desc_enus` = 'Complete 17 quests in Blasted Lands.',
   `desc_flags` = 16712190,
@@ -122,7 +122,7 @@ INSERT INTO `achievement` SET
   `faction` = 1,
   `map` = -1,
   `previous` = 0,
-  `name_enus` = 'Blasted Lands Quests',
+  `name_enus` = 'Blasted Lands Quests (Alliance)',
   `name_flags` = 16712190,
   `desc_enus` = 'Complete 16 quests in Blasted Lands.',
   `desc_flags` = 16712190,
@@ -141,7 +141,7 @@ INSERT INTO `achievement` SET
   `faction` = 0,
   `map` = -1,
   `previous` = 0,
-  `name_enus` = 'Burning Steppes Quests',
+  `name_enus` = 'Burning Steppes Quests (Horde)',
   `name_flags` = 16712190,
   `desc_enus` = 'Complete 6 quests in Burning Steppes.',
   `desc_flags` = 16712190,
@@ -160,7 +160,7 @@ INSERT INTO `achievement` SET
   `faction` = 1,
   `map` = -1,
   `previous` = 0,
-  `name_enus` = 'Burning Steppes Quests',
+  `name_enus` = 'Burning Steppes Quests (Alliance)',
   `name_flags` = 16712190,
   `desc_enus` = 'Complete 14 quests in Burning Steppes.',
   `desc_flags` = 16712190,
@@ -217,7 +217,7 @@ INSERT INTO `achievement` SET
   `faction` = 0,
   `map` = -1,
   `previous` = 0,
-  `name_enus` = 'Eastern Plaguelands Quests',
+  `name_enus` = 'Eastern Plaguelands Quests (Horde)',
   `name_flags` = 16712190,
   `desc_enus` = 'Complete 49 quests in Eastern Plaguelands.',
   `desc_flags` = 16712190,
@@ -236,7 +236,7 @@ INSERT INTO `achievement` SET
   `faction` = 1,
   `map` = -1,
   `previous` = 0,
-  `name_enus` = 'Eastern Plaguelands Quests',
+  `name_enus` = 'Eastern Plaguelands Quests (Alliance)',
   `name_flags` = 16712190,
   `desc_enus` = 'Complete 45 quests in Eastern Plaguelands.',
   `desc_flags` = 16712190,
@@ -312,7 +312,7 @@ INSERT INTO `achievement` SET
   `faction` = 0,
   `map` = -1,
   `previous` = 0,
-  `name_enus` = 'Hillsbrad Foothills Quests',
+  `name_enus` = 'Hillsbrad Foothills Quests (Horde)',
   `name_flags` = 16712190,
   `desc_enus` = 'Complete 36 quests in Hillsbrad Foothills.',
   `desc_flags` = 16712190,
@@ -331,7 +331,7 @@ INSERT INTO `achievement` SET
   `faction` = 1,
   `map` = -1,
   `previous` = 0,
-  `name_enus` = 'Hillsbrad Foothills Quests',
+  `name_enus` = 'Hillsbrad Foothills Quests (Alliance)',
   `name_flags` = 16712190,
   `desc_enus` = 'Complete 13 quests in Hillsbrad Foothills.',
   `desc_flags` = 16712190,
@@ -350,7 +350,7 @@ INSERT INTO `achievement` SET
   `faction` = 0,
   `map` = -1,
   `previous` = 0,
-  `name_enus` = 'Isle of Quel''Danas Quests',
+  `name_enus` = 'Isle of Quel''Danas Quests (Horde)',
   `name_flags` = 16712190,
   `desc_enus` = 'Complete 17 quests in Isle of Quel''Danas.',
   `desc_flags` = 16712190,
@@ -369,7 +369,7 @@ INSERT INTO `achievement` SET
   `faction` = 1,
   `map` = -1,
   `previous` = 0,
-  `name_enus` = 'Isle of Quel''Danas Quests',
+  `name_enus` = 'Isle of Quel''Danas Quests (Alliance)',
   `name_flags` = 16712190,
   `desc_enus` = 'Complete 17 quests in Isle of Quel''Danas.',
   `desc_flags` = 16712190,
@@ -426,7 +426,7 @@ INSERT INTO `achievement` SET
   `faction` = 0,
   `map` = -1,
   `previous` = 0,
-  `name_enus` = 'Searing Gorge Quests',
+  `name_enus` = 'Searing Gorge Quests (Horde)',
   `name_flags` = 16712190,
   `desc_enus` = 'Complete 18 quests in Searing Gorge.',
   `desc_flags` = 16712190,
@@ -445,7 +445,7 @@ INSERT INTO `achievement` SET
   `faction` = 1,
   `map` = -1,
   `previous` = 0,
-  `name_enus` = 'Searing Gorge Quests',
+  `name_enus` = 'Searing Gorge Quests (Alliance)',
   `name_flags` = 16712190,
   `desc_enus` = 'Complete 25 quests in Searing Gorge.',
   `desc_flags` = 16712190,
@@ -483,7 +483,7 @@ INSERT INTO `achievement` SET
   `faction` = 0,
   `map` = -1,
   `previous` = 0,
-  `name_enus` = 'Stranglethorn Vale Quests',
+  `name_enus` = 'Stranglethorn Vale Quests (Horde)',
   `name_flags` = 16712190,
   `desc_enus` = 'Complete 81 quests in Stranglethorn Vale.',
   `desc_flags` = 16712190,
@@ -502,7 +502,7 @@ INSERT INTO `achievement` SET
   `faction` = 1,
   `map` = -1,
   `previous` = 0,
-  `name_enus` = 'Stranglethorn Vale Quests',
+  `name_enus` = 'Stranglethorn Vale Quests (Alliance)',
   `name_flags` = 16712190,
   `desc_enus` = 'Complete 84 quests in Stranglethorn Vale.',
   `desc_flags` = 16712190,
@@ -521,7 +521,7 @@ INSERT INTO `achievement` SET
   `faction` = 0,
   `map` = -1,
   `previous` = 0,
-  `name_enus` = 'Swamp of Sorrows Quests',
+  `name_enus` = 'Swamp of Sorrows Quests (Horde)',
   `name_flags` = 16712190,
   `desc_enus` = 'Complete 17 quests in Swamp of Sorrows.',
   `desc_flags` = 16712190,
@@ -540,7 +540,7 @@ INSERT INTO `achievement` SET
   `faction` = 1,
   `map` = -1,
   `previous` = 0,
-  `name_enus` = 'Swamp of Sorrows Quests',
+  `name_enus` = 'Swamp of Sorrows Quests (Alliance)',
   `name_flags` = 16712190,
   `desc_enus` = 'Complete 12 quests in Swamp of Sorrows.',
   `desc_flags` = 16712190,
@@ -559,7 +559,7 @@ INSERT INTO `achievement` SET
   `faction` = 0,
   `map` = -1,
   `previous` = 0,
-  `name_enus` = 'The Hinterlands Quests',
+  `name_enus` = 'The Hinterlands Quests (Horde)',
   `name_flags` = 16712190,
   `desc_enus` = 'Complete 27 quests in The Hinterlands.',
   `desc_flags` = 16712190,
@@ -578,7 +578,7 @@ INSERT INTO `achievement` SET
   `faction` = 1,
   `map` = -1,
   `previous` = 0,
-  `name_enus` = 'The Hinterlands Quests',
+  `name_enus` = 'The Hinterlands Quests (Alliance)',
   `name_flags` = 16712190,
   `desc_enus` = 'Complete 18 quests in The Hinterlands.',
   `desc_flags` = 16712190,
@@ -616,7 +616,7 @@ INSERT INTO `achievement` SET
   `faction` = 0,
   `map` = -1,
   `previous` = 0,
-  `name_enus` = 'Western Plaguelands Quests',
+  `name_enus` = 'Western Plaguelands Quests (Horde)',
   `name_flags` = 16712190,
   `desc_enus` = 'Complete 48 quests in Western Plaguelands.',
   `desc_flags` = 16712190,
@@ -635,7 +635,7 @@ INSERT INTO `achievement` SET
   `faction` = 1,
   `map` = -1,
   `previous` = 0,
-  `name_enus` = 'Western Plaguelands Quests',
+  `name_enus` = 'Western Plaguelands Quests (Alliance)',
   `name_flags` = 16712190,
   `desc_enus` = 'Complete 46 quests in Western Plaguelands.',
   `desc_flags` = 16712190,
@@ -654,7 +654,7 @@ INSERT INTO `achievement` SET
   `faction` = 0,
   `map` = -1,
   `previous` = 0,
-  `name_enus` = 'Westfall Quests',
+  `name_enus` = 'Westfall Quests (Horde)',
   `name_flags` = 16712190,
   `desc_enus` = 'Complete 6 quests in Westfall.',
   `desc_flags` = 16712190,
@@ -673,7 +673,7 @@ INSERT INTO `achievement` SET
   `faction` = 1,
   `map` = -1,
   `previous` = 0,
-  `name_enus` = 'Westfall Quests',
+  `name_enus` = 'Westfall Quests (Alliance)',
   `name_flags` = 16712190,
   `desc_enus` = 'Complete 27 quests in Westfall.',
   `desc_flags` = 16712190,
@@ -730,7 +730,7 @@ INSERT INTO `achievement` SET
   `faction` = 0,
   `map` = -1,
   `previous` = 0,
-  `name_enus` = 'Ashenvale Quests',
+  `name_enus` = 'Ashenvale Quests (Horde)',
   `name_flags` = 16712190,
   `desc_enus` = 'Complete 36 quests in Ashenvale.',
   `desc_flags` = 16712190,
@@ -749,7 +749,7 @@ INSERT INTO `achievement` SET
   `faction` = 1,
   `map` = -1,
   `previous` = 0,
-  `name_enus` = 'Ashenvale Quests',
+  `name_enus` = 'Ashenvale Quests (Alliance)',
   `name_flags` = 16712190,
   `desc_enus` = 'Complete 48 quests in Ashenvale.',
   `desc_flags` = 16712190,
@@ -768,7 +768,7 @@ INSERT INTO `achievement` SET
   `faction` = 0,
   `map` = -1,
   `previous` = 0,
-  `name_enus` = 'Azshara Quests',
+  `name_enus` = 'Azshara Quests (Horde)',
   `name_flags` = 16712190,
   `desc_enus` = 'Complete 26 quests in Azshara.',
   `desc_flags` = 16712190,
@@ -787,7 +787,7 @@ INSERT INTO `achievement` SET
   `faction` = 1,
   `map` = -1,
   `previous` = 0,
-  `name_enus` = 'Azshara Quests',
+  `name_enus` = 'Azshara Quests (Alliance)',
   `name_flags` = 16712190,
   `desc_enus` = 'Complete 15 quests in Azshara.',
   `desc_flags` = 16712190,
@@ -863,7 +863,7 @@ INSERT INTO `achievement` SET
   `faction` = 0,
   `map` = -1,
   `previous` = 0,
-  `name_enus` = 'Desolace Quests',
+  `name_enus` = 'Desolace Quests (Horde)',
   `name_flags` = 16712190,
   `desc_enus` = 'Complete 39 quests in Desolace.',
   `desc_flags` = 16712190,
@@ -882,7 +882,7 @@ INSERT INTO `achievement` SET
   `faction` = 1,
   `map` = -1,
   `previous` = 0,
-  `name_enus` = 'Desolace Quests',
+  `name_enus` = 'Desolace Quests (Alliance)',
   `name_flags` = 16712190,
   `desc_enus` = 'Complete 42 quests in Desolace.',
   `desc_flags` = 16712190,
@@ -920,7 +920,7 @@ INSERT INTO `achievement` SET
   `faction` = 0,
   `map` = -1,
   `previous` = 0,
-  `name_enus` = 'Dustwallow Marsh Quests',
+  `name_enus` = 'Dustwallow Marsh Quests (Horde)',
   `name_flags` = 16712190,
   `desc_enus` = 'Complete 59 quests in Dustwallow Marsh.',
   `desc_flags` = 16712190,
@@ -939,7 +939,7 @@ INSERT INTO `achievement` SET
   `faction` = 1,
   `map` = -1,
   `previous` = 0,
-  `name_enus` = 'Dustwallow Marsh Quests',
+  `name_enus` = 'Dustwallow Marsh Quests (Alliance)',
   `name_flags` = 16712190,
   `desc_enus` = 'Complete 68 quests in Dustwallow Marsh.',
   `desc_flags` = 16712190,
@@ -958,7 +958,7 @@ INSERT INTO `achievement` SET
   `faction` = 0,
   `map` = -1,
   `previous` = 0,
-  `name_enus` = 'Felwood Quests',
+  `name_enus` = 'Felwood Quests (Horde)',
   `name_flags` = 16712190,
   `desc_enus` = 'Complete 29 quests in Felwood.',
   `desc_flags` = 16712190,
@@ -977,7 +977,7 @@ INSERT INTO `achievement` SET
   `faction` = 1,
   `map` = -1,
   `previous` = 0,
-  `name_enus` = 'Felwood Quests',
+  `name_enus` = 'Felwood Quests (Alliance)',
   `name_flags` = 16712190,
   `desc_enus` = 'Complete 29 quests in Felwood.',
   `desc_flags` = 16712190,
@@ -996,7 +996,7 @@ INSERT INTO `achievement` SET
   `faction` = 0,
   `map` = -1,
   `previous` = 0,
-  `name_enus` = 'Feralas Quests',
+  `name_enus` = 'Feralas Quests (Horde)',
   `name_flags` = 16712190,
   `desc_enus` = 'Complete 30 quests in Feralas.',
   `desc_flags` = 16712190,
@@ -1015,7 +1015,7 @@ INSERT INTO `achievement` SET
   `faction` = 1,
   `map` = -1,
   `previous` = 0,
-  `name_enus` = 'Feralas Quests',
+  `name_enus` = 'Feralas Quests (Alliance)',
   `name_flags` = 16712190,
   `desc_enus` = 'Complete 39 quests in Feralas.',
   `desc_flags` = 16712190,
@@ -1072,7 +1072,7 @@ INSERT INTO `achievement` SET
   `faction` = 0,
   `map` = -1,
   `previous` = 0,
-  `name_enus` = 'Silithus Quests',
+  `name_enus` = 'Silithus Quests (Horde)',
   `name_flags` = 16712190,
   `desc_enus` = 'Complete 47 quests in Silithus.',
   `desc_flags` = 16712190,
@@ -1091,7 +1091,7 @@ INSERT INTO `achievement` SET
   `faction` = 1,
   `map` = -1,
   `previous` = 0,
-  `name_enus` = 'Silithus Quests',
+  `name_enus` = 'Silithus Quests (Alliance)',
   `name_flags` = 16712190,
   `desc_enus` = 'Complete 47 quests in Silithus.',
   `desc_flags` = 16712190,
@@ -1110,7 +1110,7 @@ INSERT INTO `achievement` SET
   `faction` = 0,
   `map` = -1,
   `previous` = 0,
-  `name_enus` = 'Stonetalon Mountains Quests',
+  `name_enus` = 'Stonetalon Mountains Quests (Horde)',
   `name_flags` = 16712190,
   `desc_enus` = 'Complete 26 quests in Stonetalon Mountains.',
   `desc_flags` = 16712190,
@@ -1129,7 +1129,7 @@ INSERT INTO `achievement` SET
   `faction` = 1,
   `map` = -1,
   `previous` = 0,
-  `name_enus` = 'Stonetalon Mountains Quests',
+  `name_enus` = 'Stonetalon Mountains Quests (Alliance)',
   `name_flags` = 16712190,
   `desc_enus` = 'Complete 20 quests in Stonetalon Mountains.',
   `desc_flags` = 16712190,
@@ -1148,7 +1148,7 @@ INSERT INTO `achievement` SET
   `faction` = 0,
   `map` = -1,
   `previous` = 0,
-  `name_enus` = 'Tanaris Quests',
+  `name_enus` = 'Tanaris Quests (Horde)',
   `name_flags` = 16712190,
   `desc_enus` = 'Complete 66 quests in Tanaris.',
   `desc_flags` = 16712190,
@@ -1167,7 +1167,7 @@ INSERT INTO `achievement` SET
   `faction` = 1,
   `map` = -1,
   `previous` = 0,
-  `name_enus` = 'Tanaris Quests',
+  `name_enus` = 'Tanaris Quests (Alliance)',
   `name_flags` = 16712190,
   `desc_enus` = 'Complete 63 quests in Tanaris.',
   `desc_flags` = 16712190,
@@ -1205,7 +1205,7 @@ INSERT INTO `achievement` SET
   `faction` = 0,
   `map` = -1,
   `previous` = 0,
-  `name_enus` = 'The Barrens Quests',
+  `name_enus` = 'The Barrens Quests (Horde)',
   `name_flags` = 16712190,
   `desc_enus` = 'Complete 72 quests in The Barrens.',
   `desc_flags` = 16712190,
@@ -1224,7 +1224,7 @@ INSERT INTO `achievement` SET
   `faction` = 1,
   `map` = -1,
   `previous` = 0,
-  `name_enus` = 'The Barrens Quests',
+  `name_enus` = 'The Barrens Quests (Alliance)',
   `name_flags` = 16712190,
   `desc_enus` = 'Complete 14 quests in The Barrens.',
   `desc_flags` = 16712190,
@@ -1243,7 +1243,7 @@ INSERT INTO `achievement` SET
   `faction` = 0,
   `map` = -1,
   `previous` = 0,
-  `name_enus` = 'Thousand Needles Quests',
+  `name_enus` = 'Thousand Needles Quests (Horde)',
   `name_flags` = 16712190,
   `desc_enus` = 'Complete 63 quests in Thousand Needles.',
   `desc_flags` = 16712190,
@@ -1262,7 +1262,7 @@ INSERT INTO `achievement` SET
   `faction` = 1,
   `map` = -1,
   `previous` = 0,
-  `name_enus` = 'Thousand Needles Quests',
+  `name_enus` = 'Thousand Needles Quests (Alliance)',
   `name_flags` = 16712190,
   `desc_enus` = 'Complete 46 quests in Thousand Needles.',
   `desc_flags` = 16712190,
@@ -1281,7 +1281,7 @@ INSERT INTO `achievement` SET
   `faction` = 0,
   `map` = -1,
   `previous` = 0,
-  `name_enus` = 'Un''Goro Crater Quests',
+  `name_enus` = 'Un''Goro Crater Quests (Horde)',
   `name_flags` = 16712190,
   `desc_enus` = 'Complete 39 quests in Un''Goro Crater.',
   `desc_flags` = 16712190,
@@ -1300,7 +1300,7 @@ INSERT INTO `achievement` SET
   `faction` = 1,
   `map` = -1,
   `previous` = 0,
-  `name_enus` = 'Un''Goro Crater Quests',
+  `name_enus` = 'Un''Goro Crater Quests (Alliance)',
   `name_flags` = 16712190,
   `desc_enus` = 'Complete 37 quests in Un''Goro Crater.',
   `desc_flags` = 16712190,
@@ -1319,7 +1319,7 @@ INSERT INTO `achievement` SET
   `faction` = 0,
   `map` = -1,
   `previous` = 0,
-  `name_enus` = 'Winterspring Quests',
+  `name_enus` = 'Winterspring Quests (Horde)',
   `name_flags` = 16712190,
   `desc_enus` = 'Complete 29 quests in Winterspring.',
   `desc_flags` = 16712190,
@@ -1338,7 +1338,7 @@ INSERT INTO `achievement` SET
   `faction` = 1,
   `map` = -1,
   `previous` = 0,
-  `name_enus` = 'Winterspring Quests',
+  `name_enus` = 'Winterspring Quests (Alliance)',
   `name_flags` = 16712190,
   `desc_enus` = 'Complete 36 quests in Winterspring.',
   `desc_flags` = 16712190,
@@ -1392,21 +1392,66 @@ INSERT INTO `achievement` SET
 
 -- Stock continent metas (1676/1677/1678/1680)
 UPDATE `achievement` SET
-  `desc_enus` = 'Complete the Eastern Kingdoms quest achievements listed below.',
+  `desc_enus` = 'Complete the Eastern Kingdoms quest achievements of both the Alliance and the Horde.',
   `flags` = 0
 WHERE `id` = 1677;
 
 UPDATE `achievement` SET
-  `desc_enus` = 'Complete the Eastern Kingdoms quest achievements listed below.',
+  `desc_enus` = 'Complete the Eastern Kingdoms quest achievements of both the Alliance and the Horde.',
   `flags` = 0
 WHERE `id` = 1676;
 
 UPDATE `achievement` SET
-  `desc_enus` = 'Complete the Kalimdor quest achievements listed below.',
+  `desc_enus` = 'Complete the Kalimdor quest achievements of both the Alliance and the Horde.',
   `flags` = 0
 WHERE `id` = 1680;
 
 UPDATE `achievement` SET
-  `desc_enus` = 'Complete the Kalimdor quest achievements listed below.',
+  `desc_enus` = 'Complete the Kalimdor quest achievements of both the Alliance and the Horde.',
   `flags` = 0
 WHERE `id` = 1678;
+
+-- Stock Outland / Northrend metas and their per-side zones
+UPDATE `achievement` SET
+  `desc_enus` = 'Complete the Outland quest achievements of both the Alliance and the Horde.'
+WHERE `id` = 1274;
+
+UPDATE `achievement` SET `name_enus` = 'To Hellfire and Back (Horde)' WHERE `id` = 1271;
+
+UPDATE `achievement` SET `name_enus` = 'Terror of Terokkar (Horde)' WHERE `id` = 1272;
+
+UPDATE `achievement` SET `name_enus` = 'Nagrand Slam (Horde)' WHERE `id` = 1273;
+
+UPDATE `achievement` SET
+  `desc_enus` = 'Complete the Outland quest achievements of both the Alliance and the Horde.'
+WHERE `id` = 1262;
+
+UPDATE `achievement` SET `name_enus` = 'To Hellfire and Back (Alliance)' WHERE `id` = 1189;
+
+UPDATE `achievement` SET `name_enus` = 'Terror of Terokkar (Alliance)' WHERE `id` = 1191;
+
+UPDATE `achievement` SET `name_enus` = 'Nagrand Slam (Alliance)' WHERE `id` = 1192;
+
+UPDATE `achievement` SET
+  `desc_enus` = 'Complete the Northrend quest achievements of both the Alliance and the Horde.'
+WHERE `id` = 1360;
+
+UPDATE `achievement` SET `name_enus` = 'Nothing Boring About Borean (Horde)' WHERE `id` = 1358;
+
+UPDATE `achievement` SET `name_enus` = 'I''ve Toured the Fjord (Horde)' WHERE `id` = 1356;
+
+UPDATE `achievement` SET `name_enus` = 'Might of Dragonblight (Horde)' WHERE `id` = 1359;
+
+UPDATE `achievement` SET `name_enus` = 'Fo'' Grizzle My Shizzle (Horde)' WHERE `id` = 1357;
+
+UPDATE `achievement` SET
+  `desc_enus` = 'Complete the Northrend quest achievements of both the Alliance and the Horde.'
+WHERE `id` = 41;
+
+UPDATE `achievement` SET `name_enus` = 'Nothing Boring About Borean (Alliance)' WHERE `id` = 33;
+
+UPDATE `achievement` SET `name_enus` = 'I''ve Toured the Fjord (Alliance)' WHERE `id` = 34;
+
+UPDATE `achievement` SET `name_enus` = 'Might of Dragonblight (Alliance)' WHERE `id` = 35;
+
+UPDATE `achievement` SET `name_enus` = 'Fo'' Grizzle My Shizzle (Alliance)' WHERE `id` = 37;

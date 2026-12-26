@@ -5,6 +5,12 @@ Generates the DBC SQL that turns stock Loremaster of Eastern Kingdoms / Kalimdor
 zone and side (criteria type 11, COMPLETE_QUESTS_IN_ZONE). The Loremaster (1681/1682) is left
 untouched: it already rolls the four continent metas up.
 
+BOTH FACTIONS (ACF-254, decision 2026-12-23): achievements are shared by the account, and every
+continent meta, whichever side it belongs to, lists the zone achievements of BOTH sides, so it takes
+a Horde and an Alliance character. Outland and Northrend (STOCK_METAS) keep their stock criteria and
+get the other side's zones added. Zones where each side has its own achievement carry the side in the
+title, or the meta would list the same name twice.
+
 Counting rules (they mirror what AchievementMgr counts, see COMPLETE_QUESTS_IN_ZONE):
 - the core counts every rewarded quest whose QuestSortID == the criteria's zone id, minus
   SpecialFlags 0x100 (NO_LOREMASTER_COUNT). So the zone id IS the QuestSortID.
@@ -47,7 +53,7 @@ SQL_ACH = ZPAK / 'dbc' / '[AUTO,F-245]_achievement.sql'
 SQL_CRIT = ZPAK / 'dbc' / '[AUTO,F-245]_achievement_criteria.sql'
 
 ACH_RANGE = (5200, 5399)
-CRIT_RANGE = (13700, 13999)
+CRIT_RANGE = (13700, 14199)
 CATEGORY = 14861          # Quests > Classic
 REQUIRE_SHARE = 0.90     # stock Outland/Northrend zones sit at 89-94% of achievable quests
 MIN_QUESTS = 5
@@ -61,6 +67,12 @@ LOC_FLAGS = 16712190
 CONTINENTS = {
     'Eastern Kingdoms': (0, {1: 1676, 0: 1677}),
     'Kalimdor': (1, {1: 1678, 0: 1680}),
+}
+# stock Outland / Northrend metas: {side: (meta id, that side's own zone achievements)}. Zones with one
+# achievement for both sides (Zangarmarsh, Icecrown...) are already in both metas.
+STOCK_METAS = {
+    'Outland': {1: (1262, (1189, 1191, 1192)), 0: (1274, (1271, 1272, 1273))},
+    'Northrend': {1: (41, (33, 34, 35, 37)), 0: (1360, (1358, 1356, 1359, 1357))},
 }
 # zones that belong to a continent but whose zone map is not on map 0/1
 EXTRA_ZONES = {4298: 0}   # Plaguelands: The Scarlet Enclave (death knight start, map 609)
@@ -313,13 +325,14 @@ def generate(world_query, dbc_query, write=True):
     used_a, used_c = set(ids['achievement'].values()), set(ids['criteria'].values())
 
     ach, crit = [], []
+    sided = {z for z in (r['zone'] for r in rows) if sum(r['zone'] == z for r in rows) > 1}
     meta_children = defaultdict(list)   # meta id -> [(ach id, name)]
     order = 20
     for r in rows:
         key = f"{r['zone']}:{r['faction']}"
         aid = _alloc(ids['achievement'], key, ACH_RANGE, used_a)
         cid = _alloc(ids['criteria'], key, CRIT_RANGE, used_c)
-        title = f"{r['name']} Quests"
+        title = f"{r['name']} Quests" + (f" ({SIDE_NAME[r['faction']]})" if r['zone'] in sided else '')
         icon = own_icons.get(r['zone']) or icons.get(r['name'], DEFAULT_ICON)
         summ = len(r['sorts']) > 1
         where = r['name'] + (f" (including {' and '.join(r['cities'])})" if r['cities'] else '')
@@ -356,15 +369,15 @@ def generate(world_query, dbc_query, write=True):
   `flags` = {CRIT_FLAGS_SUMM if summ else 1},
   `ui_order` = {i};"""))
         metas = CONTINENTS[r['continent']][1]
-        for side, meta in metas.items():
-            if r['in_meta'] and r['faction'] in (-1, side):
+        if r['in_meta']:
+            for meta in metas.values():
                 meta_children[meta].append((aid, title))
 
     meta_sql, meta_crit = [], []
     for cont, (_, metas) in CONTINENTS.items():
         for side, meta in sorted(metas.items()):
             meta_sql.append(f"""UPDATE `achievement` SET
-  `desc_enus` = 'Complete the {cont} quest achievements listed below.',
+  `desc_enus` = 'Complete the {cont} quest achievements of both the Alliance and the Horde.',
   `flags` = 0
 WHERE `id` = {meta};""")
             for i, (aid, title) in enumerate(meta_children[meta], 1):
@@ -380,12 +393,39 @@ WHERE `id` = {meta};""")
   `flags` = 0,
   `ui_order` = {i};"""))
 
+    names = {int(i): n for i, n in _rows(dbc_query(
+        'SELECT id, name_enus FROM achievement WHERE id IN (' + ','.join(
+            str(z) for sides in STOCK_METAS.values() for _, zs_ in sides.values() for z in zs_) + ')'), 'stock zones')}
+    stock_sql = []
+    for cont, sides in STOCK_METAS.items():
+        for side, (meta, own) in sorted(sides.items()):
+            stock_sql.append(f"""UPDATE `achievement` SET
+  `desc_enus` = 'Complete the {cont} quest achievements of both the Alliance and the Horde.'
+WHERE `id` = {meta};""")
+            suffix = f' ({SIDE_NAME[side]})'
+            other_meta = sides[1 - side][0]
+            for i, aid in enumerate(own, 1):
+                title = names[aid].removesuffix(suffix) + suffix      # the live DBC DB may have it already
+                stock_sql.append(f"UPDATE `achievement` SET `name_enus` = {_q(title)} WHERE `id` = {aid};")
+                cid = _alloc(ids['criteria'], f'meta:{other_meta}:{aid}', CRIT_RANGE, used_c)
+                meta_crit.append((cid, f"""INSERT INTO `achievement_criteria` SET
+  `id` = {cid},
+  `achievement_id` = {other_meta},
+  `type` = 8,
+  `req_asset_id` = {aid},
+  `req_asset_count` = 0,
+  `desc_enus` = {_q(title)},
+  `desc_flags` = {LOC_FLAGS},
+  `flags` = 0,
+  `ui_order` = {20 + i};"""))
+
     head = ('-- [AUTO,F-245] zep-legacy: GENERATED by `zep world quest loremaster` - do not hand-edit.\n'
             f'-- Zone achievements require {int(REQUIRE_SHARE * 100)}% of the quests a side can do in the zone.\n\n')
     all_ach = sorted(a for a, *_ in ach)
     a_sql = head + f"DELETE FROM `achievement` WHERE `id` BETWEEN {ACH_RANGE[0]} AND {ACH_RANGE[1]};\n\n"
     a_sql += '\n\n'.join(s for _, s, _ in sorted(ach)) + '\n\n-- Stock continent metas (1676/1677/1678/1680)\n'
-    a_sql += '\n\n'.join(meta_sql) + '\n'
+    a_sql += '\n\n'.join(meta_sql) + '\n\n-- Stock Outland / Northrend metas and their per-side zones\n'
+    a_sql += '\n\n'.join(stock_sql) + '\n'
     metas = sorted(m for _, (_, ms) in CONTINENTS.items() for m in ms.values())
     c_sql = head + (f"DELETE FROM `achievement_criteria` WHERE `id` BETWEEN {CRIT_RANGE[0]} AND {CRIT_RANGE[1]};\n"
                     f"-- stock summed type 11 criteria of the continent metas, replaced by type 8 below\n"

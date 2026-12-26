@@ -390,7 +390,8 @@ def quest_loremaster(dry_run):
     Writes zpaks/zep-legacy/dbc/[AUTO,F-245]_achievement.sql + _achievement_criteria.sql and keeps
     ids stable in zpaks/zep-legacy/loremaster_ids.json (character progress is keyed on them).
     One achievement per zone and side (type 11, zone id = QuestSortID), stock 1676/1677/1678/1680
-    become type 8 metas over them; The Loremaster 1681/1682 is untouched.
+    become type 8 metas over BOTH sides' zones (ACF-254: account-wide, needs a Horde and an Alliance character);
+    Outland/Northrend get the other side's zones added. The Loremaster 1681/1682 is untouched.
     Runs AUTOMATICALLY in every PATCH-Z parse build (zep-legacy preprocessor `loremaster-sync`,
     before dbc-export): it regenerates from the live world DB and applies the SQL to the DBC DB.
     Run it by hand to preview (--dry-run) or outside a build; then apply with
