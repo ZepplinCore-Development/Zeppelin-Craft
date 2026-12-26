@@ -455,3 +455,67 @@ def quest_escort_test(quest_id, giver, ambush, ambush_wp, credit_wp, char, insta
     ok = escort_test.run(quest_id, giver, ambush, ambush_wp, credit_wp, char, instance, race=race,
                          level=level, dz_max=dz_max, minutes=minutes, log=click.echo)
     sys.exit(0 if ok else 1)
+
+
+@quest.command('group-tags')
+@click.argument('ids', nargs=-1, type=int)
+@click.option('--verdict', type=click.Choice(['clear', 'unclear', 'keep', 'dead']), multiple=True,
+              help='list these verdicts (repeatable; default: clear and unclear)')
+@click.option('--facts', is_flag=True, help='also print what the scan found for each quest')
+@click.option('--sql', 'sql_out', type=click.Path(dir_okay=False), default=None,
+              help='write UPDATEs that clear the tag on every CLEAR quest to this file')
+@click.option('--also', type=int, multiple=True, help='with --sql: an UNCLEAR quest you judged solo (repeatable)')
+@click.option('--check', is_flag=True, help='exit 1 when a CLEAR quest is still tagged')
+def quest_group_tags(ids, verdict, facts, sql_out, also, check):
+    """Quests tagged Group (QuestInfoID 1 or SuggestedGroupNum > 0) that no longer need one (ACI-623).
+
+    \b
+    Reads the live world DB, the spell DBC and the core's C++ scripts (~10 s, writes nothing without
+    --sql). Run it after converting open-world elites (`zep world creature normal`, ACF-080):
+    downranking a mob does not touch the quests that send you to it.
+    \b
+    Verdicts:
+      clear    every kill target, item dropper, object guard and summon was found, all non-elite
+      unclear  the scan cannot decide: read the reasons and the quest, then use --also, or add the
+               quest to REVIEWED in cli/lib/quest_group_tags.py
+      keep     a target, or every dropper of a needed item, is elite
+      dead     nothing starts the quest, so no player sees the tag
+    \b
+    Traps:
+      - dungeon, raid, PvP and heroic tags (81, 62, 41, 85 ...) are out of scope and never touched;
+      - an elite within 30 yd of half the spawns (or of the quest ender) makes a quest unclear;
+      - items made by a spell (cast on a corpse, a snapshot) hide their target: always unclear;
+      - only the summons of things the quest names are followed, not summons of summons.
+    \b
+    Examples:
+      zep world quest group-tags                      # what is left to clear or to decide
+      zep world quest group-tags 629 1107 --facts     # any quest, tagged or not
+      zep world quest group-tags --sql "zpaks/zep-creatures/sql/zz_[I-nnn]_x.sql" --also 55
+    """
+    import sys
+    from collections import Counter
+    from pathlib import Path
+    from lib import quest_group_tags as g
+
+    res = g.scan(ids, echo=lambda m: click.echo(m, err=True))
+    want = {v.upper() for v in verdict} or ({'CLEAR', 'UNCLEAR', 'KEEP', 'DEAD'} if ids else {'CLEAR', 'UNCLEAR'})
+    for v in ('CLEAR', 'UNCLEAR', 'KEEP', 'DEAD'):
+        rows = [r for r in res if r.verdict == v and v in want]
+        if rows:
+            click.echo(click.style(f'\n{v} ({len(rows)})', bold=True))
+        for r in rows:
+            click.echo(f'  {r.id:>6}  lvl {r.level:>3}  type {r.info} players {r.suggested}  {r.title}')
+            for x in r.keep + r.unclear + (r.facts if facts else []):
+                click.echo(f'            - {x}')
+    n = Counter(r.verdict for r in res)
+    click.echo(f"\n{len(res)} quests: " + ', '.join(f'{n[v]} {v.lower()}' for v in ('CLEAR', 'UNCLEAR', 'KEEP', 'DEAD')))
+    if sql_out:
+        bad = set(also) - {r.id for r in res if r.verdict == 'UNCLEAR'}
+        if bad:
+            raise click.ClickException(f'--also {sorted(bad)}: not UNCLEAR in this scan')
+        rows = [r for r in res if r.verdict == 'CLEAR' or r.id in also]
+        Path(sql_out).write_text(g.sql(rows, '-- Quests whose targets are no longer elite lose the Group tag (ACF-080 Solo World).\n'
+                                             '-- Written by `zep world quest group-tags --sql`.'))
+        click.echo(f'wrote {len(rows)} quests to {sql_out}')
+    if check and n['CLEAR']:
+        sys.exit(1)
