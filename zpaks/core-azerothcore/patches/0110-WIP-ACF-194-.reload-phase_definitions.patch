@@ -1,0 +1,219 @@
+From 4c845784f79b633ba76a284ce40e1b83e3134eb0 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Sat, 26 Dec 2026 19:59:27 +0800
+Subject: [PATCH] WIP: ACF-194 - .reload phase_definitions
+
+Reloads the table and re-phases online players. Each map keeps the swap maps it
+started with (grids and navmeshes load them once); new ones and changed terrain
+rules are reported in the command's output.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
+---
+ src/server/game/Globals/ObjectMgr.cpp     | 44 ++++++++++++++++-------
+ src/server/game/Globals/ObjectMgr.h       |  2 +-
+ src/server/game/Maps/PhaseMgr.h           | 11 ++++++
+ src/server/scripts/Commands/cs_reload.cpp | 28 +++++++++++++++
+ 4 files changed, 72 insertions(+), 13 deletions(-)
+
+diff --git a/src/server/game/Globals/ObjectMgr.cpp b/src/server/game/Globals/ObjectMgr.cpp
+index 03d2ebe10..e13042e66 100644
+--- a/src/server/game/Globals/ObjectMgr.cpp
++++ b/src/server/game/Globals/ObjectMgr.cpp
+@@ -8513,22 +8513,26 @@ void ObjectMgr::LoadPointsOfInterest()
+ 
+ // F-194 Cata zone phasing progression: per-zone ordered definitions, gated by
+ // CONDITION_SOURCE_TYPE_PHASE conditions on quest state, resolved by PhaseMgr.
+-void ObjectMgr::LoadPhaseDefinitions()
++// Safe to call again at runtime (.reload phase_definitions, world thread only): terrain rules are
++// rebuilt, but each map keeps the swap maps it started with, because grids and navmeshes load their
++// swap data once. A swap map added later is reported, and stays base terrain until a restart.
++PhaseDefinitionLoadResult ObjectMgr::LoadPhaseDefinitions(bool reload /*= false*/)
+ {
+     uint32 oldMSTime = getMSTime();
++    PhaseDefinitionLoadResult loadResult;
++    TerrainSwapStore const oldSwapStore = std::move(_terrainSwapStore);
+     _phaseDefinitionStore.clear();
++    _terrainSwapStore.clear();
++
++    if (reload)
++        for (auto const& [mapId, info] : oldSwapStore)
++            _terrainSwapStore[mapId].swapMapIds = info.swapMapIds;
+ 
+     //                                                   0       1        2          3        4          5                6
+     QueryResult result = WorldDatabase.Query("SELECT zoneId, entry, phaseMask, phaseId, originmap, terrainswapmap, flags FROM phase_definitions ORDER BY entry ASC");
+     if (!result)
+-    {
+         LOG_INFO("server.loading", ">> Loaded 0 phasing definitions. DB table `phase_definitions` is empty.");
+-        LOG_INFO("server.loading", " ");
+-        return;
+-    }
+-
+-    uint32 count = 0;
+-    do
++    else do
+     {
+         Field* fields = result->Fetch();
+ 
+@@ -8546,11 +8550,10 @@ void ObjectMgr::LoadPhaseDefinitions()
+             pd.flags &= ~PHASE_FLAG_NEGATE_PHASE;
+ 
+         _phaseDefinitionStore[pd.zoneId].push_back(pd);
+-        ++count;
++        ++loadResult.count;
+     } while (result->NextRow());
+ 
+     // I-385: server terrain swap rules, per map of each zone that swaps terrain
+-    _terrainSwapStore.clear();
+     for (auto const& [zoneId, definitions] : _phaseDefinitionStore)
+     {
+         if (std::none_of(definitions.begin(), definitions.end(), [](PhaseDefinition const& pd) { return pd.terrainswapmap != 0; }))
+@@ -8568,12 +8571,29 @@ void ObjectMgr::LoadPhaseDefinitions()
+         {
+             info.rules.push_back({ pd.phasemask, pd.terrainswapmap });
+             if (pd.terrainswapmap && std::find(info.swapMapIds.begin(), info.swapMapIds.end(), pd.terrainswapmap) == info.swapMapIds.end())
+-                info.swapMapIds.push_back(pd.terrainswapmap);
++            {
++                if (reload)
++                    loadResult.pendingSwapMapIds.insert(pd.terrainswapmap);
++                else
++                    info.swapMapIds.push_back(pd.terrainswapmap);
++            }
++        }
++    }
++
++    if (reload)
++    {
++        // Every map in oldSwapStore is also in the new store (seeded above)
++        for (auto const& [mapId, info] : _terrainSwapStore)
++        {
++            auto itr = oldSwapStore.find(mapId);
++            if (itr == oldSwapStore.end() ? !info.rules.empty() : info.rules != itr->second.rules)
++                loadResult.terrainRulesChanged = true;
+         }
+     }
+ 
+-    LOG_INFO("server.loading", ">> Loaded {} phasing definitions in {} ms", count, GetMSTimeDiffToNow(oldMSTime));
++    LOG_INFO("server.loading", ">> Loaded {} phasing definitions in {} ms", loadResult.count, GetMSTimeDiffToNow(oldMSTime));
+     LOG_INFO("server.loading", " ");
++    return loadResult;
+ }
+ 
+ void ObjectMgr::LoadQuestPOI()
+diff --git a/src/server/game/Globals/ObjectMgr.h b/src/server/game/Globals/ObjectMgr.h
+index e020d9120..197b6b4c6 100644
+--- a/src/server/game/Globals/ObjectMgr.h
++++ b/src/server/game/Globals/ObjectMgr.h
+@@ -1120,7 +1120,7 @@ public:
+     void LoadTrainers();
+ 
+     // F-194 Cata zone phasing progression
+-    void LoadPhaseDefinitions();
++    PhaseDefinitionLoadResult LoadPhaseDefinitions(bool reload = false);
+     [[nodiscard]] PhaseDefinitionStore const& GetPhaseDefinitionStore() const { return _phaseDefinitionStore; }
+     [[nodiscard]] TerrainSwapInfo const* GetTerrainSwapInfo(uint32 mapId) const // I-385
+     {
+diff --git a/src/server/game/Maps/PhaseMgr.h b/src/server/game/Maps/PhaseMgr.h
+index f0c8c34a0..a0fe8755d 100644
+--- a/src/server/game/Maps/PhaseMgr.h
++++ b/src/server/game/Maps/PhaseMgr.h
+@@ -15,6 +15,7 @@
+ 
+ #include "Define.h"
+ #include <list>
++#include <set>
+ #include <unordered_map>
+ #include <vector>
+ 
+@@ -54,6 +55,8 @@ struct TerrainSwapRule
+ {
+     uint32 phasemask = 0;
+     uint32 swapMapId = 0;
++
++    bool operator==(TerrainSwapRule const&) const = default;
+ };
+ 
+ struct TerrainSwapInfo
+@@ -67,6 +70,14 @@ struct TerrainSwapInfo
+ 
+ typedef std::unordered_map<uint32 /*mapId*/, TerrainSwapInfo> TerrainSwapStore;
+ 
++// Outcome of ObjectMgr::LoadPhaseDefinitions; the last two are only filled on a reload.
++struct PhaseDefinitionLoadResult
++{
++    uint32 count = 0;
++    bool terrainRulesChanged = false;     // the client's copy (ZepTerrain.lua) must be regenerated
++    std::set<uint32> pendingSwapMapIds;   // swap maps new since startup, need a restart
++};
++
+ class PhaseMgr
+ {
+ public:
+diff --git a/src/server/scripts/Commands/cs_reload.cpp b/src/server/scripts/Commands/cs_reload.cpp
+index ef8651366..a0d31b504 100644
+--- a/src/server/scripts/Commands/cs_reload.cpp
++++ b/src/server/scripts/Commands/cs_reload.cpp
+@@ -31,6 +31,8 @@
+ #include "MapMgr.h"
+ #include "MotdMgr.h"
+ #include "ObjectMgr.h"
++#include "PhaseMgr.h"
++#include "Player.h"
+ #include "PoolMgr.h"
+ #include "RBAC.h"
+ #include "ScriptMgr.h"
+@@ -40,11 +42,13 @@
+ #include "SmartAI.h"
+ #include "SpellMgr.h"
+ #include "StringConvert.h"
++#include "StringFormat.h"
+ #include "TicketMgr.h"
+ #include "Tokenize.h"
+ #include "WardenCheckMgr.h"
+ #include "WaypointMgr.h"
+ #include "WorldGlobals.h"
++#include "WorldSessionMgr.h"
+ 
+ using namespace Acore::ChatCommands;
+ 
+@@ -137,6 +141,7 @@ public:
+             { "game_event_npc_vendor",         HandleReloadGameEventNPCVendorCommand,         rbac::RBAC_PERM_COMMAND_RELOAD, Console::Yes },
+             { "page_text",                     HandleReloadPageTextsCommand,                  rbac::RBAC_PERM_COMMAND_RELOAD_PAGE_TEXT, Console::Yes },
+             { "pickpocketing_loot_template",   HandleReloadLootTemplatesPickpocketingCommand, rbac::RBAC_PERM_COMMAND_RELOAD_PICKPOCKETING_LOOT_TEMPLATE, Console::Yes },
++            { "phase_definitions",             HandleReloadPhaseDefinitionsCommand,           rbac::RBAC_PERM_COMMAND_RELOAD, Console::Yes },
+             { "points_of_interest",            HandleReloadPointsOfInterestCommand,           rbac::RBAC_PERM_COMMAND_RELOAD_POINTS_OF_INTEREST, Console::Yes },
+             { "prospecting_loot_template",     HandleReloadLootTemplatesProspectingCommand,   rbac::RBAC_PERM_COMMAND_RELOAD_PROSPECTING_LOOT_TEMPLATE, Console::Yes },
+             { "quest_greeting",                HandleReloadQuestGreetingCommand,              rbac::RBAC_PERM_COMMAND_RELOAD_QUEST_GREETING, Console::Yes },
+@@ -1252,6 +1257,29 @@ public:
+         return true;
+     }
+ 
++    // F-194: reloads the zone phasing rows and re-phases everyone online. Conditions are a separate
++    // table: run `.reload conditions` first when those changed too.
++    static bool HandleReloadPhaseDefinitionsCommand(ChatHandler* handler)
++    {
++        LOG_INFO("server.loading", "Reloading Phase Definitions...");
++        PhaseDefinitionLoadResult const result = sObjectMgr->LoadPhaseDefinitions(true);
++
++        sWorldSessionMgr->DoForAllOnlinePlayers([](Player* player)
++        {
++            player->GetPhaseMgr()->Recalculate();
++        });
++
++        handler->SendGlobalGMSysMessage(Acore::StringFormat("DB table `phase_definitions` reloaded: {} definitions, online players re-phased.", result.count).c_str());
++
++        if (result.terrainRulesChanged)
++            handler->SendGlobalGMSysMessage("Terrain swap rules changed: run `zep world terrain swap-driver` and `.reload ale`, or clients keep drawing the old terrain.");
++
++        for (uint32 swapMapId : result.pendingSwapMapIds)
++            handler->SendGlobalGMSysMessage(Acore::StringFormat("Terrain swap map {} is new: the server uses base terrain for it until a restart.", swapMapId).c_str());
++
++        return true;
++    }
++
+     static bool HandleReloadCreatureText(ChatHandler* handler)
+     {
+         LOG_INFO("server.loading", "Reloading Creature Texts...");
+-- 
+2.34.1
+
