@@ -76,6 +76,71 @@ def describe(sid: int) -> str:
     return te.resolve_spell_text(r['spell_desc_enus'] or '', sid, _db()['ctx']) or ''
 
 
+# SpellModOp -> the effect indexes whose value it changes (3 = effect 1, 12 = effect 2, 23 = effect 3, 8 = all)
+_MOD_EFFECTS = {3: (1,), 12: (2,), 23: (3,), 8: (1, 2, 3)}
+
+
+def describe_with(sid: int, auras) -> str:
+    """describe(sid) for a character that has these aura spells: their percentage spell modifiers (aura 108) on
+    effect values are applied the way the server matches them: same spell family (0 = every family), and a
+    class mask that overlaps the spell's own (empty mask = the whole family)."""
+    from lib import talent_export as te
+    d = _db()
+    load_spells([sid])
+    mask = lambda L: ', '.join(f'effect_spell_class_mask_{L}_{w} AS {L}{w}' for w in (1, 2, 3))  # noqa: E731
+    own = d['db'].d('SELECT spell_class_set AS fam, spell_class_mask_1 AS w1, spell_class_mask_2 AS w2, '
+                    'spell_class_mask_3 AS w3 FROM spell WHERE id = %s', (int(sid),))[0]
+    pct = {1: 0, 2: 0, 3: 0}
+    for a in auras:
+        row = d['db'].d(f"SELECT spell_class_set AS fam, {mask('a')}, {mask('b')}, {mask('c')}, " + ', '.join(
+            f'effect_apply_aura_name_{k} AS aura{k}, effect_misc_value_a_{k} AS op{k}, '
+            f'effect_base_points_{k} AS bp{k}, effect_die_sides_{k} AS die{k}' for k in (1, 2, 3))
+            + ' FROM spell WHERE id = %s', (int(a),))[0]
+        for k, L in ((1, 'a'), (2, 'b'), (3, 'c')):
+            words = [int(row[f'{L}{w}'] or 0) for w in (1, 2, 3)]
+            if row[f'aura{k}'] != 108 or row['fam'] not in (0, own['fam']) or (
+                    any(words) and not any(m & int(own[f'w{w}'] or 0) for w, m in enumerate(words, 1))):
+                continue
+            for idx in _MOD_EFFECTS.get(row[f'op{k}'], ()):
+                pct[idx] += row[f'bp{k}'] + row[f'die{k}']
+    ctx = dict(d['ctx'][int(sid)])
+    eff = dict(ctx['eff'])
+    for idx, p in pct.items():
+        if p:
+            lo, hi = (round(v * (100 + p) / 100) for v in te._effect_value_range(*eff[idx]))
+            eff[idx] = (lo - 1, hi - lo + 1)
+    ctx['eff'] = eff
+    return te.resolve_spell_text(d['spells'][int(sid)]['spell_desc_enus'] or '', int(sid),
+                                 {**d['ctx'], int(sid): ctx}) or ''
+
+
+def item_effects(entry: int, auras=()) -> list[str]:
+    """The item's green spell lines as the client words them (Tooltip.cpp AddItemSpellTriggerLines), with the
+    percentage modifiers of `auras` applied. Trigger 0 = 'Use:' + total cooldown, 1 = 'Equip:',
+    2 = 'Chance on hit:', other triggers have no prefix. Recipes (trigger 6) are not drawn."""
+    from lib import quest_render as qr
+    cols = ', '.join(f'{c}_{k}' for k in range(1, 6)
+                     for c in ('spellid', 'spelltrigger', 'spellcooldown', 'spellcategorycooldown'))
+    r = {k: int(v) for k, v in qr._dicts(f'SELECT {cols} FROM item_template WHERE entry = {int(entry)}')[0].items()}
+    out = []
+    for k in range(1, 6):
+        sid, trig = r[f'spellid_{k}'], r[f'spelltrigger_{k}']
+        if sid <= 0 or trig == 6:
+            continue
+        txt = describe_with(sid, auras)
+        if not txt:
+            continue
+        cd = r[f'spellcooldown_{k}']
+        if cd < 0:
+            s = load_spells([sid])[sid]
+            cd = 0 if r[f'spellcategorycooldown_{k}'] >= 0 else max(int(s['recovery_time'] or 0),
+                                                                    int(s['category_recovery_time'] or 0))
+        if trig == 0 and cd > 0:
+            txt += f" ({_secs(cd).title()} Cooldown)"
+        out.append({0: 'Use: ', 1: 'Equip: ', 2: 'Chance on hit: '}.get(trig, '') + txt)
+    return out
+
+
 def rank_levels(sid: int) -> list[int]:
     """base_level of every rank of this spell (same name, same skill line), lowest first."""
     d = _db()

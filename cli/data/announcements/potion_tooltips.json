@@ -1,0 +1,23 @@
+{
+ "key": "potion_tooltips",
+ "kicker": "Improvement",
+ "title": "Potion Tooltips Show Your Bonuses",
+ "opener": "Potion tooltips now include your own bonuses, such as the one from an Alchemy Mortar.",
+ "blurb": "Potion tooltips now include your own bonuses, such as the one from an Alchemy Mortar.",
+ "points": [
+  "Works while the mortar is in your bags",
+  "Each mortar tier adds more: 10%, 15%, 20%, then 25% for the Grand Master Alchemy Mortar",
+  "Tooltips of other spells from outside your class now include your bonuses too"
+ ],
+ "panels": [
+  {
+   "items": [{"entry": 56903, "with": []}],
+   "caption": "The mortar"
+  },
+  {
+   "items": [{"entry": 13446, "with": []}, {"entry": 13446, "with": [91203]}],
+   "caption": "The same potion without the mortar (left) and with it (right)"
+  }
+ ],
+ "issue": "ACF-226"
+}

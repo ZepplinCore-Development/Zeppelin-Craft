@@ -728,9 +728,10 @@ def reward_tooltips(data: dict) -> list[tuple[int, object]]:
     return out
 
 
-def tooltip_strip(tips, width):
+def tooltip_strip(tips, width, effects=None):
     """The reward tooltips side by side across `width`, each with its icon at the top left
-    (as on database sites); the strip is as tall as the tallest tooltip."""
+    (as on database sites); the strip is as tall as the tallest tooltip.
+    effects: optional list of spell-line lists, one per tip (rare_render.item_tooltip)."""
     from PIL import Image
     from lib.rare_render import item_tooltip
     S = SCALE
@@ -738,7 +739,7 @@ def tooltip_strip(tips, width):
     n = len(tips)
     slot = (width - gap * (n - 1)) // n
     tw = slot - ic - 4 * S
-    imgs = [item_tooltip(e, width=tw) for e, _ in tips]
+    imgs = [item_tooltip(e, width=tw, effects=fx) for (e, _), fx in zip(tips, effects or [()] * n)]
     h = max(i.height for i in imgs)
     strip = Image.new('RGB', (width, h), BOX)
     for k, ((e, icon), t) in enumerate(zip(tips, imgs)):

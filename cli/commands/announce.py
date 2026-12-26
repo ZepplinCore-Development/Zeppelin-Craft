@@ -37,6 +37,8 @@ def announce():
     points    optional: leave them out when the panels already say it (each fact once on the card).
     spells    plain spell tooltips, no family header (any custom spell)
     items     {"items": [4563, 9751], "caption": "..."}: up to 3 item tooltips side by side, from item_template
+              an item can be {"entry": 13446, "with": [91203]}: also draws its spell lines ("Use: ...") with
+              the percentage bonuses of those aura spells applied ("with": [] = plain numbers)
     Numbers come from the spell rows through the talent browser's token resolver, so they match the game.
     \b
     Flow:

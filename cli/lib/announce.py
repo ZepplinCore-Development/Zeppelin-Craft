@@ -15,7 +15,9 @@ One JSON spec per announcement in cli/data/announcements/<key>.json:
   panels    optional, drawn before the shots: rendered DBC panels (lib/spell_card.py), each
             {family, abilities, also, where} (a hunter pet family: icon, talent tree, ability tooltips,
             'Also knows' chips), {spells} (plain spell tooltips) or {items: [entry, ...], caption} (up to 3 item
-            tooltips side by side, read from item_template). A spec needs shots or panels.
+            tooltips side by side, read from item_template). An item may be {entry, with: [aura spell ids]}:
+            its spell lines are then drawn as the client words them, with those auras' percentage
+            modifiers applied (with: [] = the plain numbers). A spec needs shots or panels.
   card      optional {blurb, points}: shorter wording for the CARD (keep the card succinct)
   issue     tracker (ACF-/ACI-), shown top right on the card and after the heading in the text; the post
             rule: announce only what passed its ACF-219 test
@@ -95,7 +97,9 @@ def items_panel(pn: dict, width: int):
     """Item tooltips side by side, each with its icon (the quest cards' reward strip), under an optional caption."""
     from PIL import Image, ImageDraw, ImageFont
     from lib import quest_render as qr
-    S, ids = qr.SCALE, [int(e) for e in pn['items']]
+    from lib import spell_card
+    S, items = qr.SCALE, [e if isinstance(e, dict) else {'entry': e} for e in pn['items']]
+    ids = [int(e['entry']) for e in items]
     if len(ids) > 3:
         raise ValueError('an items panel holds at most 3 items (the tooltips get too narrow)')
     disp = {int(r['entry']): int(r['displayid'])
@@ -105,7 +109,8 @@ def items_panel(pn: dict, width: int):
     icons = {int(r['id']): r['icon_1'] for r in qr._dbc(
         f'SELECT id, icon_1 FROM itemdisplayinfo WHERE id IN ({qr._ids_sql(disp.values())})')}
     pad, top = 16 * S, 44 * S if pn.get('caption') else 16 * S
-    strip = qr.tooltip_strip([(e, qr._icon(icons.get(disp[e]))) for e in ids], width - 2 * pad)
+    strip = qr.tooltip_strip([(e, qr._icon(icons.get(disp[e]))) for e in ids], width - 2 * pad,
+                             [spell_card.item_effects(e['entry'], e['with']) if 'with' in e else () for e in items])
     out = Image.new('RGB', (width, top + strip.height + pad), qr.BOX)
     if pn.get('caption'):
         ImageDraw.Draw(out).text((pad, 10 * S), pn['caption'], font=ImageFont.truetype(str(qr.FONT), 16 * S), fill=qr.GOLD)

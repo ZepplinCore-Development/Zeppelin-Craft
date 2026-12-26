@@ -243,7 +243,8 @@ def plan_hash(plan, i):
 
 # --------------------------------------------------------------------------- card + Discord
 
-QUALITY = {0: (157, 157, 157), 1: (255, 255, 255), 2: (30, 255, 0), 3: (0, 112, 221), 4: (163, 53, 238)}
+QUALITY = {0: (157, 157, 157), 1: (255, 255, 255), 2: (30, 255, 0), 3: (0, 112, 221), 4: (163, 53, 238), 5: (255, 128, 0),
+           6: (230, 204, 128), 7: (230, 204, 128)}
 CARDS = Path(os.environ.get('ZEP_QUEST_RENDER_DIR', CRAFT.parent / 'quest-renders')) / 'rares'
 MANIFEST = CARDS / 'manifest.json'
 
@@ -275,8 +276,9 @@ TYPE = dict(title=26, head=19, body=16, small=16)   # body and notes share 16, t
 LINE = dict(head=32, body=23, small=23)   # line advance per size
 
 
-def item_tooltip(entry, width=None):
-    """The item's in-game tooltip (3.3.5 layout) drawn from item_template, at quest_render.SCALE."""
+def item_tooltip(entry, width=None, effects=()):
+    """The item's in-game tooltip (3.3.5 layout) drawn from item_template, at quest_render.SCALE.
+    effects: ready-made green spell lines ('Use: ...', from spell_card.item_effects); none are drawn by default."""
     from PIL import Image, ImageDraw, ImageFont
     from lib import quest_render as qr
     S = qr.SCALE
@@ -326,6 +328,7 @@ def item_tooltip(entry, width=None):
             W(f"+{v} {PRIMARY[st]}")
         elif st in EQUIP:
             equip.append('Equip: ' + EQUIP[st].format(v))
+    equip += effects
     for c, name in RESIST:
         if n(c):
             W(f"+{n(c)} {name} Resistance")
