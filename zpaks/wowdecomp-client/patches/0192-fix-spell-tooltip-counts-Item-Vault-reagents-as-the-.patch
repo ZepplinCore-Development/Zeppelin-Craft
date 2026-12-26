@@ -1,0 +1,71 @@
+From 3e97878969b4d5e377f52a9a13289fec8675b8bb Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Sat, 26 Dec 2026 19:34:55 +0800
+Subject: [PATCH] fix: spell tooltip counts Item Vault reagents, as the
+ profession window does (ACI-644)
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
+---
+ Extensions/ZepItemVault/src/ZepItemVault.cpp    | 5 +++--
+ WoW/Source/Extension/ScriptDefines/ItemScript.h | 3 ++-
+ WoW/Source/UIUtil/Tooltip.cpp                   | 6 ++++--
+ 3 files changed, 9 insertions(+), 5 deletions(-)
+
+diff --git a/Extensions/ZepItemVault/src/ZepItemVault.cpp b/Extensions/ZepItemVault/src/ZepItemVault.cpp
+index 4b8a49f5..d798cd3e 100644
+--- a/Extensions/ZepItemVault/src/ZepItemVault.cpp
++++ b/Extensions/ZepItemVault/src/ZepItemVault.cpp
+@@ -22,8 +22,9 @@
+ //   ItemVaultWithdraw(itemId)       one full stack to the bags
+ //   ZepSortBags()                   the server merges stacks and sorts the backpack + general bags 1-4
+ //   event ZEP_ITEM_VAULT_UPDATE     after every packet
+-// The count is added by ItemScript::OnSpellReagentCount, i.e. only to recipe reagent counts: bag
+-// counts, tooltips and every other spell are unchanged, matching the server.
++// The count is added by ItemScript::OnSpellReagentCount, i.e. only to recipe reagent counts (profession
++// window, spell tooltip, cast check): bag counts, item tooltips and every other spell are unchanged,
++// matching the server.
+ 
+ #include <algorithm>
+ #include <cstdint>
+diff --git a/WoW/Source/Extension/ScriptDefines/ItemScript.h b/WoW/Source/Extension/ScriptDefines/ItemScript.h
+index b2edbd3e..9ce67720 100644
+--- a/WoW/Source/Extension/ScriptDefines/ItemScript.h
++++ b/WoW/Source/Extension/ScriptDefines/ItemScript.h
+@@ -25,7 +25,8 @@ class ItemScript : public ScriptObject {
+     // How many of a reagent the active player has for a spell: count is the bags' count
+     // (CGBag_C::GetItemTypeCount). Called where the client decides whether a spell's reagents are there:
+     // the profession window's makeable count (CGTradeSkillInfo::RefreshList), its reagent counts
+-    // (GetTradeSkillReagentInfo) and the cast check (Spell_C_HaveSpellTokens). A script that adds
++    // (GetTradeSkillReagentInfo), the red / white reagent names in spell tooltips (CGTooltip) and the
++    // cast check (Spell_C_HaveSpellTokens). A script that adds
+     // reagents held elsewhere must match the server's reagent check or the cast fails there.
+     virtual void OnSpellReagentCount(const SpellRec& spell, int32_t itemId, int32_t& count) {}
+ };
+diff --git a/WoW/Source/UIUtil/Tooltip.cpp b/WoW/Source/UIUtil/Tooltip.cpp
+index 0461642c..452a51e3 100644
+--- a/WoW/Source/UIUtil/Tooltip.cpp
++++ b/WoW/Source/UIUtil/Tooltip.cpp
+@@ -3041,7 +3041,8 @@ static void AddSpellReagentLine(CGTooltip* tooltip, const SpellRec* spell, CGPla
+             SStrPrintf(reagent, sizeof(reagent), "%s (%d)", name, spell->m_reagentCount[i]);
+         }
+ 
+-        if (player->m_bag.GetItemTypeCount(spell->m_reagent[i], 0) >= spell->m_reagentCount[i]) {
++        // Not in the original (ACI-644): the count goes through ItemScript, as in the profession window.
++        if (sExtensionMgr->OnSpellReagentCount(spell, spell->m_reagent[i], player->m_bag.GetItemTypeCount(spell->m_reagent[i], 0)) >= spell->m_reagentCount[i]) {
+             SStrPack(text, reagent, sizeof(text));
+         } else {
+             SStrPack(text, s_tooltipRedColorString, sizeof(text));
+@@ -4081,7 +4082,8 @@ void CGTooltip::AddSpellReagents(const SpellRec* spell, const char* token, void
+ 
+         CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPEMASK_PLAYER, __FILE__, __LINE__));
+ 
+-        if (player && player->m_bag.GetItemTypeCount(spell->m_reagent[i], 0) >= spell->m_reagentCount[i]) {
++        // Not in the original (ACI-644): the count goes through ItemScript, as in the profession window.
++        if (player && sExtensionMgr->OnSpellReagentCount(spell, spell->m_reagent[i], player->m_bag.GetItemTypeCount(spell->m_reagent[i], 0)) >= spell->m_reagentCount[i]) {
+             SStrPack(text, reagent, sizeof(text));
+         } else {
+             SStrPack(text, s_tooltipRedColorString, sizeof(text));
+-- 
+2.34.1
+
