@@ -1,0 +1,26 @@
+{
+ "key": "cinematics",
+ "kicker": "New feature",
+ "title": "Goblin and Worgen Cinematics",
+ "opener": "The Cataclysm goblin and worgen cinematics now play during their starting quests, in HD.",
+ "blurb": "The Cataclysm goblin and worgen cinematics now play during their starting quests, with sound and in HD.",
+ "points": [
+  "Goblins: hand in Life Savings on Kezan to see the escape from the island (1:23)",
+  "Worgen: hand in Last Stand in Gilneas to see the worgen attack and what follows (1:41)",
+  "They play at 1280x720; the original client stopped at 1024x576",
+  "Press Escape to skip",
+  "Nothing to install: they come with the launcher's normal updates"
+ ],
+ "shots": [
+  {
+   "file": "/workspace/project/quest-renders/announcements/models/acf200/goblin_kezan.png",
+   "caption": "Goblin: leaving Kezan"
+  },
+  {
+   "file": "/workspace/project/quest-renders/announcements/models/acf200/worgen_ingame.png",
+   "crop": [0, 40, 1280, 760],
+   "caption": "Worgen: the attack on the cathedral"
+  }
+ ],
+ "issue": "ACF-200"
+}
