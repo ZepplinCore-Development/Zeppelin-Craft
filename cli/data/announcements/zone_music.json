@@ -1,0 +1,26 @@
+{
+ "key": "zone_music",
+ "kicker": "New feature",
+ "title": "Music for the New Zones",
+ "opener": "Gilneas, Kezan, the Lost Isles, Hyjal and Vashj'ir now play their own Cataclysm music.",
+ "blurb": "Gilneas, Kezan, the Lost Isles, Hyjal and Vashj'ir now play their own Cataclysm music, with ambient sound to match.",
+ "points": [
+  "More than 270 music tracks, plus 60 background sounds such as rain, surf and jungle",
+  "Music carries on when you step inside many buildings in Gilneas and Kezan",
+  "Expect a quiet gap of 3 to 5 minutes between tracks, as in the original zones",
+  "Nothing to install: it comes with the launcher's normal updates"
+ ],
+ "shots": [
+  {
+   "file": "/workspace/project/quest-renders/announcements/models/acf144/gilneas_city.png",
+   "crop": [0, 60, 1600, 740],
+   "caption": "Gilneas City"
+  },
+  {
+   "file": "/workspace/project/quest-renders/announcements/models/acf144/lost_isles_shore.png",
+   "crop": [0, 92, 1600, 640],
+   "caption": "The Lost Isles"
+  }
+ ],
+ "issue": "ACF-144"
+}
