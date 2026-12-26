@@ -1,0 +1,59 @@
+From a5c9256a446af2d25c67feb25019ce0bcb18ce3f Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Sat, 26 Dec 2026 12:52:24 +0800
+Subject: [PATCH] WIP: ACI-527 - SmartAI kill credit pays each player once per
+ action
+
+SMART_ACTION_CALL_KILLEDMONSTER with an explicit target list called
+RewardPlayerAndGroupAtEvent per target, so N grouped players in range each
+got N credits. Collect the entitled players first, then credit each once.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
+---
+ .../game/AI/SmartScripts/SmartScript.cpp      | 21 +++++++++++++++++--
+ 1 file changed, 19 insertions(+), 2 deletions(-)
+
+diff --git a/src/server/game/AI/SmartScripts/SmartScript.cpp b/src/server/game/AI/SmartScripts/SmartScript.cpp
+index 92414834e..e06f75f0d 100644
+--- a/src/server/game/AI/SmartScripts/SmartScript.cpp
++++ b/src/server/game/AI/SmartScripts/SmartScript.cpp
+@@ -1217,6 +1217,9 @@ void SmartScript::ProcessAction(SmartScriptHolder& e, Unit* unit, uint32 var0, u
+             }
+             else // Specific target type
+             {
++                // Zeppelin (ACI-527): several targets can share a group (players within range, invoker party).
++                // Collect everyone the targets and their groups entitle, then credit each player once per action.
++                std::unordered_set<Player*> credited;
+                 for (WorldObject* target : targets)
+                 {
+                     if (!IsUnit(target))
+@@ -1226,9 +1229,23 @@ void SmartScript::ProcessAction(SmartScriptHolder& e, Unit* unit, uint32 var0, u
+                     if (!player)
+                         continue;
+ 
+-                    player->RewardPlayerAndGroupAtEvent(e.action.killedMonster.creature, player);
++                    // Same rules as Player::RewardPlayerAndGroupAtEvent
++                    if (Group* group = player->GetGroup())
++                    {
++                        for (GroupReference* itr = group->GetFirstMember(); itr != nullptr; itr = itr->next())
++                            if (Player* member = itr->GetSource())
++                                if (member->IsAtGroupRewardDistance(player) && (member->IsAlive() || !member->GetCorpse()))
++                                    credited.insert(member);
++                    }
++                    else
++                        credited.insert(player);
++                }
++
++                for (Player* player : credited)
++                {
++                    player->KilledMonsterCredit(e.action.killedMonster.creature);
+                     LOG_DEBUG("sql.sql", "SmartScript::ProcessAction: SMART_ACTION_CALL_KILLEDMONSTER: Player {}, Killcredit: {}",
+-                              target->GetGUID().ToString(), e.action.killedMonster.creature);
++                              player->GetGUID().ToString(), e.action.killedMonster.creature);
+                 }
+             }
+             break;
+-- 
+2.34.1
+
