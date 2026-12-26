@@ -10,7 +10,8 @@ Per boss and difficulty (Trash entries are skipped):
   NO_MECHANICS  the boss casts nothing we can find (no script casts, SmartAI casts or template auras).
   SAME_MECHANICS  (instances built from casts) a harder difficulty uses exactly the abilities of the easier one
                 (SmartAI event_flags 0x02-0x10 and C++ IsHeroic() are what differ); stronger spelldifficulty
-                variants are named in the detail but are not a new mechanic.
+                variants are named in the detail but are not a new mechanic. Dungeons with a stock Heroic mode (every
+                TBC and WotLK 5-man) are exempt: a stock Heroic that only swaps in stronger variants stays as is.
   NO_MECHANICS  per difficulty too (instances built from casts): the creature exists there but casts nothing
                 (every SmartAI ability row flagged for other difficulties only).
   WEAK_VARIANT  a harder difficulty casts a weaker spell version than the one below it: spelldifficulty_dbc has no
@@ -38,6 +39,12 @@ IGNORE_UNLISTED = {'Dual Wield', 'Attack', 'Auto Shot', 'Shoot', 'Throw', 'Berse
 
 def _norm(x: str) -> str:
     return re.sub(r'[^a-z0-9]', '', (x or '').lower())
+
+
+def stock_heroic(inst: dict) -> bool:
+    """A 5-man that shipped with a Heroic mode in 3.3.5a: every TBC (exp 1) and WotLK (exp 2) dungeon, no Classic one."""
+    return not inst.get('raid') and (inst.get('exp') or 0) >= 1
+
 
 DIFF_LABEL = {0: 'normal', 1: 'heroic', 2: 'd2', 3: 'd3'}
 
@@ -129,7 +136,7 @@ def report(db, collected: dict) -> List[dict]:
                     if not on(b):
                         row(b, 'NO_MECHANICS', 'casts nothing on this difficulty (its ability rows are flagged '
                                                'for other difficulties only)')
-                    elif on(a) == on(b):
+                    elif on(a) == on(b) and not stock_heroic(inst):
                         at = lambda x, d: (x[8] or {}).get(d, x[5]) if len(x) > 8 else x[5]
                         stronger = [x[2] for x in leaves if at(x, b) != at(x, a)]
                         row(b, 'SAME_MECHANICS', f"same abilities as {labels.get(a, a)}"

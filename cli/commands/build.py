@@ -1189,9 +1189,10 @@ def build_journal(ctx, report, gaps, gaps_tsv, instance, abilities):
     \b
     Gap report (--gaps, cli/lib/journal_gaps.py): what our bosses lack next to what the journal shows.
     NO_MECHANICS = casts nothing we can find (also per difficulty); SAME_MECHANICS = a harder difficulty casts
-    exactly the easier one's abilities; WEAK_VARIANT = 5-man Mythic falls back to the Normal spell (no
-    spelldifficulty slot 3); RETAIL_ONLY = a journal ability the boss never casts; UNLISTED = a cast the journal
-    does not show; NO_TEXT; NO_LOOT / LOW_LOOT (< 2 on the first difficulty, < 4 on Classic dungeon
+    exactly the easier one's abilities (never reported for TBC/WotLK 5-mans, which have a stock Heroic);
+    WEAK_VARIANT = 5-man Mythic falls back to the Normal spell (no spelldifficulty slot 3); RETAIL_ONLY = a journal
+    ability the boss never casts; UNLISTED = a cast the journal does not show; NO_TEXT; NO_LOOT / LOW_LOOT (< 2 on
+    the first difficulty, < 4 on Classic dungeon
     Heroic/Mythic) / SAME_LOOT per difficulty; NO_CREATURE. Casts = cli/lib/boss_spells.py: SmartAI (and its
     action lists), cast calls by me/this in the ScriptName's C++ class, template auras; NOT creature_template_spell
     (the charm bar). Summons' casts and ALE Lua scripts are not read.
