@@ -17,6 +17,7 @@
     ]
   },
   "launcher": {
+    "description": "Interface: ElvUI, Details!, AtlasLoot, Encounter Journal and video options",
     "patch_name": "Addons",
     "requires": []
   },

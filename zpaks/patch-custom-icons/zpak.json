@@ -9,6 +9,7 @@
   "client_patch": "PATCH-I",
   "patch_display_name": "Custom Icons",
   "launcher": {
+    "description": "Custom spell, item and ability icons",
     "group": "Extras",
     "mandatory": true,
     "enabled_by_default": true,

@@ -17,6 +17,7 @@
   "dbc_import_skip_text": true,
   "dbc_import_skip_tables": ["emotestextsound"],
   "launcher": {
+    "description": "Worgen and Goblin playable races",
     "mandatory": true,
     "enabled_by_default": true,
     "auto_update": false,

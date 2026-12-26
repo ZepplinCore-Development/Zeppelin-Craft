@@ -20,6 +20,8 @@ type PatchRow struct {
 	VersionText string
 	SizeText    string
 	Description string
+	IsGroup     bool // a click shows or hides the letters in it
+	IsMember    bool // a letter inside an open group: DisplayName is its one-line description
 }
 
 // PatchTableData is a thread-safe data model for the list.
@@ -161,8 +163,11 @@ func updateRow(data *PatchTableData, id int, obj fyne.CanvasObject) {
 	patchText.Refresh()
 
 	// Display name
-	nameText.Text = row.DisplayName
+	nameText.Text = row.DisplayName // a member's description runs on over its empty Version and Size cells
 	nameText.Color = colTextPrimary
+	if row.IsMember {
+		nameText.Color = colTextSecond
+	}
 	nameText.Refresh()
 
 	// Version

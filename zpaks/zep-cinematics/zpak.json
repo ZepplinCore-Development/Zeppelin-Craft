@@ -6,7 +6,7 @@
   "author": "Zeppelin Team",
   "type": "mpq",
   "client_patch": "PATCH-X",
-  "launcher": {"group": "Extras"},
+  "launcher": {"description": "Extra cinematics and rebuilt creature models", "group": "Extras"},
   "enabled": true,
   "priority": 440
 }

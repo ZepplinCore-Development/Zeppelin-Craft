@@ -11,6 +11,7 @@
   "enabled": true,
   "priority": 70,
   "launcher": {
+    "description": "New login and loading screens, plus more skin and hair colours",
     "mandatory": true,
     "enabled_by_default": true,
     "auto_update": false

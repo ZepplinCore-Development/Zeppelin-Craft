@@ -5,7 +5,7 @@ import "strings"
 // AppVersion and BaseURL are variables so a test build can set them with
 // -ldflags "-X main.AppVersion=... -X main.BaseURL=..."; release builds use these values.
 var (
-	AppVersion = "3.4.1"
+	AppVersion = "3.5.0"
 	BaseURL    = "http://159.196.84.172:8111/"
 )
 

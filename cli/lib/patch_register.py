@@ -194,6 +194,42 @@ def zpak_group(zpaks: List[Dict[str, Any]]) -> Optional[str]:
         if g:
             return g
     return None
+
+
+# The launcher shows one line per letter (ACF-167). Longer text ran out of its window.
+DESCRIPTION_MAX = 80
+
+
+def one_line(text: str, limit: int = DESCRIPTION_MAX) -> str:
+    """`text` on one line, cut at a word to at most `limit` characters."""
+    line = ' '.join((text or '').split())
+    if len(line) <= limit:
+        return line
+    return line[:limit - 3].rsplit(' ', 1)[0].rstrip(' ,;:-') + '...'
+
+
+def letter_description(letter: str, zpaks: List[Dict[str, Any]]) -> str:
+    """The one line players read for a patch letter: `launcher.description` of ONE of its zpaks.
+
+    The zpak's own `description` is for developers and never reaches the register, except (shortened, with
+    a warning) for a letter where no zpak has a launcher.description yet.
+    """
+    lines = [(z['name'], z['manifest']['launcher']['description']) for z in zpaks
+             if (z.get('manifest') or {}).get('launcher', {}).get('description')]
+    if not lines:
+        logger.warning(f"PATCH-{letter}: no zpak has launcher.description - add one line "
+                       f"(max {DESCRIPTION_MAX} characters) to one of its zpak.json files")
+        return one_line(zpaks[0]['manifest'].get('description', '')) if zpaks else ''
+    if len(lines) > 1:
+        logger.warning(f"PATCH-{letter}: launcher.description in {', '.join(n for n, _ in lines)} - "
+                       f"keep it in one zpak; using {lines[0][0]}")
+    text = one_line(lines[0][1])
+    if text != lines[0][1]:
+        logger.warning(f"PATCH-{letter}: launcher.description of {lines[0][0]} is over {DESCRIPTION_MAX} "
+                       f"characters or not one line - shortened to {text!r}")
+    return text
+
+
 _MISSING = object()
 
 
@@ -437,11 +473,10 @@ def regenerate_register(craft_root: Path, nginx_path: Path = None,
     for letter, zpaks in sorted(patch_groups.items()):
         patch_key = f"PATCH-{letter}.MPQ"
 
-        # Combine names/descriptions from all zpaks sharing this patch letter
+        # Combine the names of all zpaks sharing this patch letter
         if len(zpaks) == 1:
             combined_name = (zpaks[0]['manifest'].get('patch_display_name')
                              or zpaks[0]['manifest'].get('name', zpaks[0]['name']))
-            combined_desc = zpaks[0]['manifest'].get('description', '')
         else:
             # Multiple zpaks: use patch_display_name (highest priority first),
             # then launcher.patch_name, then fall back to patch key.
@@ -458,13 +493,7 @@ def regenerate_register(craft_root: Path, nginx_path: Path = None,
                         break
             if not combined_name:
                 combined_name = patch_key.replace('.MPQ', '')
-            # Description: one line per zpak — "name - description"
-            desc_lines = []
-            for z in zpaks:
-                zname = z['manifest'].get('name', z['name'])
-                zdesc = z['manifest'].get('description', '')
-                desc_lines.append(f"{zname} - {zdesc}")
-            combined_desc = '\n'.join(desc_lines)
+        combined_desc = letter_description(letter, zpaks)
 
         # A split letter (build.split, lib/patch_split.py) is ONE bundle entry 'PATCH-<L>' whose files are the
         # pieces: keep it as the build wrote it (only name/description follow the manifest). Rebuilding a

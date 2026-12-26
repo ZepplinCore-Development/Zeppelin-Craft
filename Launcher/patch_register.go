@@ -13,10 +13,11 @@ import (
 // WxlFile is one member of a bundle entry (F-195): a real file downloaded as part of a single logical
 // launcher line. The bundle's Version bumps whenever any member's checksum changes.
 type WxlFile struct {
-	Name     string  `json:"name"`
-	Checksum string  `json:"checksum"`
-	SizeMB   float64 `json:"size_mb"`
-	Version  int     `json:"version,omitempty"` // group bundles (3.3.2): the member's own patch version
+	Name     string      `json:"name"`
+	Checksum string      `json:"checksum"`
+	SizeMB   float64     `json:"size_mb"`
+	Version  int         `json:"version,omitempty"` // group bundles (3.3.2): the member's own patch version
+	Entry    *PatchEntry `json:"entry,omitempty"`   // group bundles: the letter's full register entry (3.5.0 reads its description)
 }
 
 type PatchEntry struct {

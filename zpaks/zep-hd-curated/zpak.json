@@ -6,6 +6,7 @@
  "author": "Zeppelin Team",
  "type": "mpq",
  "client_patch": "PATCH-Q",
+ "launcher": {"description": "HD creature, character, item and world models"},
  "enabled": true,
  "priority": 30,
  "patch_display_name": "HD Models (curated)",

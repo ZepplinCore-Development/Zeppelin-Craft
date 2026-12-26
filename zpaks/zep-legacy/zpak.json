@@ -8,6 +8,7 @@
   "client_patch": "PATCH-Z",
   "patch_display_name": "Zepcraft",
   "launcher": {
+    "description": "Core game data: classes, spells, items, quests, dungeons and NPCs",
     "requires": []
   },
   "feature_id": "ACF-044",

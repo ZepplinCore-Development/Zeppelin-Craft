@@ -34,6 +34,7 @@ from lib.patch_register import (
     bump_build_number,
     bump_dbc_version,
     get_patch_output_path,
+    letter_description,
     update_patch_entry,
     zpak_group,
 )
@@ -1110,7 +1111,7 @@ def build_patch(letter: str, zpaks: List[Dict[str, Any]],
         _print_step_header('PACK (split)', f'PATCH-{letter}')
         display = next((z['manifest'].get('patch_display_name') for z, _ in buildable
                         if z['manifest'].get('patch_display_name')), None) or ', '.join(z['name'] for z, _ in buildable)
-        desc = '\n'.join(f"{z['name']} - {z['manifest'].get('description', '')}" for z, _ in buildable)
+        desc = letter_description(letter, zpaks)
         ok = patch_split.build_split(letter, buildable, split_rules, nginx_path, register, _pack_mpq,
                                      _backup_existing_mpq, _calculate_checksum, _utc_timestamp, next_version,
                                      display, desc, dry_run=dry_run)
@@ -1207,12 +1208,7 @@ def build_patch(letter: str, zpaks: List[Dict[str, Any]],
         else:
             display_name = ', '.join(zpak_names_list)
 
-    # Build description: "zpak_name - zpak_description" per line
-    desc_lines = []
-    for zpak, _ in buildable:
-        zpak_desc = zpak['manifest'].get('description', '')
-        desc_lines.append(f"{zpak['name']} - {zpak_desc}")
-    description = '\n'.join(desc_lines)
+    description = letter_description(letter, zpaks)
 
     bump_build_number(register)
 

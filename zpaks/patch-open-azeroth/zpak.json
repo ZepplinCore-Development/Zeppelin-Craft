@@ -14,6 +14,7 @@
     "preprocessor_warning": "Resource Parser extracts custom assets and dependencies. This may take 10-15 minutes."
   },
   "launcher": {
+    "description": "Opens closed-off areas of Kalimdor and the Eastern Kingdoms",
     "mandatory": true,
     "enabled_by_default": true,
     "auto_update": false,

@@ -59,6 +59,8 @@ type MainUI struct {
 	// Description
 	descLabel *widget.Label
 
+	expanded map[string]bool // groups whose member rows are shown (UI worker only)
+
 	// Progress
 	progressBar   *widget.ProgressBar
 	progressFrame *fyne.Container
@@ -81,9 +83,10 @@ func buildMainWindow(app fyne.App, engine *LauncherEngine) *MainUI {
 	w.CenterOnScreen()
 
 	ui := &MainUI{
-		window: w,
-		engine: engine,
-		loop:   newUILoop(),
+		window:   w,
+		engine:   engine,
+		loop:     newUILoop(),
+		expanded: make(map[string]bool),
 		state: AppState{
 			patchStates:    make(map[string]string),
 			lastKnownPatch: make(map[string]string),
@@ -134,7 +137,7 @@ func (ui *MainUI) buildContent() *fyne.Container {
 
 	// -- Description panel --
 	ui.descLabel = widget.NewLabel("Select a patch to view its description.")
-	ui.descLabel.Wrapping = fyne.TextWrapWord
+	ui.descLabel.Truncation = fyne.TextTruncateEllipsis // one line, always: a long text took the list's space
 
 	// -- Progress bar (hidden by default) --
 	ui.progressBar = widget.NewProgressBar()
@@ -381,11 +384,17 @@ func (ui *MainUI) populateTable() {
 		// Description
 		desc := "No description available."
 		if info, ok := pr.GetPatchInfo(filename); ok && info.Description != "" {
-			desc = info.Description
+			desc = oneLine(info.Description)
 		}
 
 		// Display name (show filename if server has no name)
 		displayName := pr.GetDisplayName(filename)
+
+		members := pr.GroupMembers(filename)
+		if len(members) > 0 {
+			desc = groupSummary(members)
+			displayName = groupLabel(displayName, len(members), ui.expanded[filename])
+		}
 
 		rows = append(rows, PatchRow{
 			Filename:    filename,
@@ -394,7 +403,13 @@ func (ui *MainUI) populateTable() {
 			VersionText: versionText,
 			SizeText:    sizeText,
 			Description: desc,
+			IsGroup:     len(members) > 0,
 		})
+		if ui.expanded[filename] {
+			for _, m := range members {
+				rows = append(rows, memberRow(pr, m))
+			}
+		}
 	}
 
 	ui.tableData.SetRows(rows)
@@ -467,6 +482,14 @@ func (ui *MainUI) onTableSelect(rowIdx int) {
 		return
 	}
 	ui.descLabel.SetText(row.Description)
+	if row.IsMember { // its group's line does the downloading
+		return
+	}
+	if row.IsGroup {
+		ui.expanded[row.Filename] = !ui.expanded[row.Filename]
+		ui.patchList.UnselectAll() // the list reports a click only on a row that is not already selected
+		ui.populateTable()
+	}
 
 	ui.state.mu.Lock()
 	state := ui.state.patchStates[row.Filename]

@@ -9,6 +9,7 @@
   "client_patch": "PATCH-M",
   "patch_display_name": "Music",
   "launcher": {
+    "description": "Extra music tracks",
     "mandatory": false,
     "enabled_by_default": false,
     "auto_update": false,
