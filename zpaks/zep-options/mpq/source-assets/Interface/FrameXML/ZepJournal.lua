@@ -280,6 +280,10 @@ for i = 1, 20 do
 	b.text:SetPoint("LEFT", b, "LEFT", 8, 0);
 	b.text:SetPoint("RIGHT", b, "RIGHT", -4, 0);
 	b.text:SetJustifyH("LEFT");
+	-- a zone's rare or world boss: its level, right-aligned (e.level)
+	b.level = b:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall");
+	b.level:SetPoint("RIGHT", b, "RIGHT", -6, 0);
+	b.level:SetTextColor(0.7, 0.7, 0.7);
 	b:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD");
 	b:SetScript("OnClick", function (self) state.enc = self.enc; Refresh(); end);
 	b:SetScript("OnEnter", function (self) PinFocus(self.enc); end);
@@ -306,6 +310,9 @@ local abilitiesTab = MakeButton(pane, "Abilities", 96);
 abilitiesTab:SetPoint("TOPLEFT", paneTitle, "BOTTOMLEFT", 0, -8);
 local lootTab = MakeButton(pane, "Loot", 96);
 lootTab:SetPoint("LEFT", abilitiesTab, "RIGHT", 4, 0);
+-- a zone creature's level, beside the tabs so it shows on both of them
+local paneLevel = pane:CreateFontString(nil, "OVERLAY", "GameFontHighlightLarge");
+paneLevel:SetPoint("LEFT", lootTab, "RIGHT", 14, 0);
 abilitiesTab:SetScript("OnClick", function () state.tab = "abilities"; Refresh(); end);
 lootTab:SetScript("OnClick", function () state.tab = "loot"; Refresh(); end);
 
@@ -520,6 +527,7 @@ local function TakePin ()
 			local e = DATA.encounters[self.encId];
 			GameTooltip:SetOwner(self, "ANCHOR_RIGHT");
 			GameTooltip:SetText(e.name);
+			if ( e.level ) then GameTooltip:AddLine("Level " .. e.level, 1, 0.82, 0); end
 			GameTooltip:AddLine(e.desc, 1, 1, 1, true);
 			GameTooltip:Show();
 		end);
@@ -934,6 +942,14 @@ Refresh = function (keepScroll)
 				end
 			end
 			b.text:SetText(label);
+			b.level:SetText(e.level or "");
+			b.text:SetPoint("RIGHT", b, "RIGHT", e.level and -(b.level:GetStringWidth() + 10) or -4, 0);
+			-- one line beside the level: a long name takes the small font (the colour is set below)
+			b.text:SetHeight(e.level and 14 or 0);
+			b.text:SetFontObject(GameFontNormal);
+			if ( e.level and b.text:GetStringWidth() > LIST_W - 26 - 12 - b.level:GetStringWidth() ) then
+				b.text:SetFontObject(GameFontNormalSmall);
+			end
 			if ( instance.zone and e.mark ) then
 				b.num:SetText(index);
 				if ( e.optional ) then b.badge:SetVertexColor(0.08, 0.08, 0.08); else b.badge:SetVertexColor(0.6, 0.05, 0.05); end
@@ -974,6 +990,7 @@ Refresh = function (keepScroll)
 	end
 	ReleaseContent();
 	paneTitle:SetText(encounter and encounter.name or instance.name);
+	paneLevel:SetText(encounter and encounter.level and ("Level " .. encounter.level) or "");
 	UIDropDownMenu_Initialize(diffDrop, InitDifficulty);
 	UIDropDownMenu_SetText(diffDrop, diffLabel);
 	if ( #instance.diffs > 1 ) then diffDrop:Show(); else diffDrop:Hide(); end

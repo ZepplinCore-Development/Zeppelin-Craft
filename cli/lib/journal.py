@@ -1102,7 +1102,7 @@ def _emit(instances, encounters, items, icons) -> str:
          '--   instances[i] = { map, name, mname (Map.dbc = GetInstanceInfo name), exp (1-based tier), raid, tex (LFG art), diffs = { {d, label, levels} },'
          ' enc = { encounter index } }',
          '--   instances[i].lore = retail journal instance text; dmap/floors = Interface\\WorldMap\\<dmap>\\<dmap><floor>_<1..12> tiles',
-         '--   instances[i].zone = AreaTable zone id: an open-world zone (rares + world bosses); its map = <dmap>\\<dmap><1..12>, encounters[i].pins = { x, y, ... } (0-1 on that map) = its camps, mark = { x, y } its one marker on the zone page, paths = { { x, y, ... } } patrol routes (closed), instances[i].art = Interface\\ZepJournal\\<art> zone card (256x128)',
+         '--   instances[i].zone = AreaTable zone id: an open-world zone (rares + world bosses); its map = <dmap>\\<dmap><1..12>, encounters[i].pins = { x, y, ... } (0-1 on that map) = its camps, mark = { x, y } its one marker on the zone page, level = "23" or "60-61", paths = { { x, y, ... } } patrol routes (closed), instances[i].art = Interface\\ZepJournal\\<art> zone card (256x128)',
          '--   encounters[i] = { name, creature, loot = { [difficulty] = { itemId, chance x10, pool, ... } } (pool 0 = rolls alone, n = pool n), picks = { [difficulty] = { items pool n drops } }, desc,'
          ' sections = { { depth, kind (1 creature, 2 ability, 3 overview), title, body, icon, spellId[, when[, { difficulties } or false[, { [difficulty] = variant spellId }]]] } } }',
          '--   ZepJournalItems[id] = { name, quality, icon, inventoryType, class, subclass, allowableClass, itemLevel }',
@@ -1132,6 +1132,7 @@ def _emit(instances, encounters, items, icons) -> str:
         L.append(f"\t\t{{ name = {_lua_str(e['name'])}, creature = {e['creature']}, loot = {{ {', '.join(parts)} }}, picks = {{ {picks} }}, "
                  + ("trash = true, " if e.get('trash') else "") + ("optional = true, " if e.get('optional') else "")
                  + (f"only = {{ {', '.join(map(str, e['only']))} }}, " if e.get('only') else "")
+                 + (f"level = {_lua_str(e['level'])}, " if e.get('level') else "")
                  + (f"pins = {{ {', '.join(f'{x}, {y}' for x, y in e['pins'])} }}, " if e.get('pins') else "")
                  + (f"mark = {{ {e['mark'][0]}, {e['mark'][1]} }}, " if e.get('mark') else "")
                  + ("paths = { " + ', '.join('{ ' + ', '.join(f'{x}, {y}' for x, y in r) + ' }' for r in e['paths']) + " }, "
