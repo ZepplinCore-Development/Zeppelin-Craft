@@ -345,6 +345,13 @@ def emit(ctx):
                 and int(float(_val(r["target_type"]))) == 7):
             r["target_type"] = 1
             params_zeroed.append((source_type, entry, rid, "target 7->1 (event has no invoker)"))
+        # ACI-280: a DATA_SET (38) event's invoker is the creature that sent the data. AC's
+        # TALK makes a creature target the talker, so TALK at the invoker is spoken by the
+        # SENDER with its own text group (Kilag 35893 repeated his accept line instead of
+        # the Orc Scout 35918 on 14236). Aim at the closest player: self talks, $n = player.
+        if et == 38 and at == 1 and int(float(_val(r["target_type"]))) == 7:
+            r["target_type"], r["target_param1"] = 21, 20
+            params_zeroed.append((source_type, entry, rid, "talk target 7->21 (data sender)"))
         # ACI-499: a donor CREATURE_GUID (10) / GAMEOBJECT_GUID (14) target names the
         # DONOR's spawn guid; ours are allocated fresh, so it hit nothing (or another
         # creature that happens to own the number - AC then fails the entry check).
