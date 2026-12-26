@@ -7,7 +7,8 @@
 --              Eastern Kingdoms and Kalimdor
 --   Zone       (instance.zone) its rares, rare elites (white) and world bosses (red): the zone map with one numbered
 --              marker each, numbered as in the list; a creature's page maps its camps and patrol route.
---              J outside an instance opens the zone you are in.
+--              J outside an instance opens the zone you are in. A green tick = this character has done the rare's
+--              trophy quest (e.quests, asked from the server each time the journal opens; ACI-618).
 --   Instance   boss list on the left; the dungeon map (floor menu) and lore until a boss is picked; the instance
 --              name in the breadcrumb and the art above the list lead back here
 --   Boss       Abilities (retail journal text rendered against our spells) and Loot (by difficulty: Guaranteed,
@@ -43,6 +44,7 @@ local INVTYPE = { [1] = "INVTYPE_HEAD", [2] = "INVTYPE_NECK", [3] = "INVTYPE_SHO
 	[22] = "INVTYPE_WEAPONOFFHAND", [23] = "INVTYPE_HOLDABLE", [25] = "INVTYPE_THROWN", [26] = "INVTYPE_RANGEDRIGHT",
 	[28] = "INVTYPE_RELIC" };
 local state = { tier = 1, raid = false, zones = false, top = true, inst = nil, enc = nil, diff = nil, tab = "abilities", floor = 1 };
+local questsDone = {};   -- quest id -> true: this character's rewarded quests (GetQuestsCompleted)
 
 local function ItemLink (id, item)
 	local color = ITEM_QUALITY_COLORS[item[2]] and ITEM_QUALITY_COLORS[item[2]].hex or "|cffffffff";
@@ -247,6 +249,7 @@ list:SetWidth(LIST_W);
 list:EnableMouseWheel(true);
 local listButtons, listOffset = {}, 0;
 local LIST_ROW = 24;
+local TICK = 16;
 local PinFocus;   -- forward: highlight one creature's pins on a zone map
 local function ListRows () return math.floor(list:GetHeight() / LIST_ROW); end
 local overviewButton;
@@ -284,6 +287,13 @@ for i = 1, 20 do
 	b.level = b:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall");
 	b.level:SetPoint("RIGHT", b, "RIGHT", -6, 0);
 	b.level:SetTextColor(0.7, 0.7, 0.7);
+	-- the rare's trophy quest is done
+	b.tick = b:CreateTexture(nil, "OVERLAY");
+	b.tick:SetTexture("Interface\\RaidFrame\\ReadyCheck-Ready");
+	b.tick:SetWidth(TICK);
+	b.tick:SetHeight(TICK);
+	b.tick:SetPoint("RIGHT", b.level, "LEFT", -4, 0);
+	b.tick:Hide();
 	b:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD");
 	b:SetScript("OnClick", function (self) state.enc = self.enc; Refresh(); end);
 	b:SetScript("OnEnter", function (self) PinFocus(self.enc); end);
@@ -943,11 +953,16 @@ Refresh = function (keepScroll)
 			end
 			b.text:SetText(label);
 			b.level:SetText(e.level or "");
-			b.text:SetPoint("RIGHT", b, "RIGHT", e.level and -(b.level:GetStringWidth() + 10) or -4, 0);
+			-- e.quests = its trophy quest, one per side as a rule: either one done counts
+			local done = false;
+			for _, q in ipairs(e.quests or {}) do if ( questsDone[q] ) then done = true; end end
+			if ( done ) then b.tick:Show(); else b.tick:Hide(); end
+			local tickW = done and TICK + 4 or 0;
+			b.text:SetPoint("RIGHT", b, "RIGHT", e.level and -(b.level:GetStringWidth() + 10 + tickW) or -4, 0);
 			-- one line beside the level: a long name takes the small font (the colour is set below)
 			b.text:SetHeight(e.level and 14 or 0);
 			b.text:SetFontObject(GameFontNormal);
-			if ( e.level and b.text:GetStringWidth() > LIST_W - 26 - 12 - b.level:GetStringWidth() ) then
+			if ( e.level and b.text:GetStringWidth() > LIST_W - 26 - 12 - tickW - b.level:GetStringWidth() ) then
 				b.text:SetFontObject(GameFontNormalSmall);
 			end
 			if ( instance.zone and e.mark ) then
@@ -1080,9 +1095,26 @@ end
 
 frame:SetScript("OnShow", function ()
 	PlaySound("igCharacterInfoOpen");
+	QueryQuestsCompleted();
 	Refresh();
 end);
 frame:SetScript("OnHide", function () PlaySound("igCharacterInfoClose"); end);
+
+-- Rares' done ticks: ask on opening (above) and after a quest window closes with the journal open (a hand-in).
+-- Redraw only when something new was handed in, so an answer does not disturb the open page.
+local questEvents = CreateFrame("Frame");
+questEvents:RegisterEvent("QUEST_QUERY_COMPLETE");
+questEvents:RegisterEvent("QUEST_FINISHED");
+questEvents:SetScript("OnEvent", function (self, event)
+	if ( event == "QUEST_FINISHED" ) then
+		if ( frame:IsShown() ) then QueryQuestsCompleted(); end
+		return;
+	end
+	local new, changed = GetQuestsCompleted(), false;
+	for q in pairs(new) do if ( not questsDone[q] ) then changed = true; break; end end
+	questsDone = new;
+	if ( changed and frame:IsShown() ) then Refresh(true); end
+end);
 
 -- J (Cataclysm used Shift-J). FrameXML can add no Bindings.xml entry (the stock file is not ours to override), so the
 -- key is bound to a click on this button the first time the player's bindings load with J free and the journal

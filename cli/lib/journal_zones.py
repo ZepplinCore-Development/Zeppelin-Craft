@@ -27,6 +27,7 @@ tiles = Interface\\WorldMap\\<area_name>\\<area_name><1..12>.
 Loot: blue+ from 0.5 %, green from 2 %, recipes from 1 %, custom items always (a rare's own drop, not the world drop
 tables, which are references that do not always roll and are not followed).
 Abilities = what it casts (boss_spells), as for the cast-built dungeons.
+Done tick: `quests` = a rare's trophy quests (trophy_quests), the client ticks its row when one of them is rewarded.
 """
 from __future__ import annotations
 
@@ -143,6 +144,19 @@ def _zone_notable(item: dict, chance: float, custom_min: int, blacklist) -> bool
     return (q >= 3 and chance >= 0.5) or (q == 2 and chance >= 2.0)
 
 
+def trophy_quests(db) -> Dict[int, List[int]]:
+    """Rare entry -> its trophy quests (one per side as a rule). Keep the rule equal to the core's ZepRares.cpp, which
+    rolls needed rares first: a quest starter in the rare's own loot at 50 % or more (world drops are far below); when
+    one of them drops from no other creature, only such ones count (Sedrael Sunthief also carries "Bandits!")."""
+    own, shared = defaultdict(set), defaultdict(set)
+    for r in db.w("SELECT ct.entry, it.startquest q, (SELECT COUNT(DISTINCT o.Entry) FROM creature_loot_template o "
+                  "WHERE o.Item = l.Item AND o.Reference = 0) n FROM creature_template ct "
+                  "JOIN creature_loot_template l ON l.Entry = ct.lootid AND l.Reference = 0 AND l.Chance >= 50 "
+                  "JOIN item_template it ON it.entry = l.Item AND it.startquest > 0 WHERE ct.`rank` IN (2, 4)"):
+        (own if r['n'] == 1 else shared)[r['entry']].add(r['q'])
+    return {e: sorted(own.get(e) or shared[e]) for e in {*own, *shared}}
+
+
 def build(db, loot, text, load_items, zone_tiles: Dict[str, int], custom_min: int, blacklist,
           out_inst: list, out_enc: list, used_items: set, stats, zpak_dir=None, report=None) -> None:
     from lib import rare as rl
@@ -165,6 +179,7 @@ def build(db, loot, text, load_items, zone_tiles: Dict[str, int], custom_min: in
             continue                                   # a scripted quest 'boss', not a world boss
         tmpl[r['entry']] = r
     stock = stock_ranks()
+    trophies = trophy_quests(db)
     event = {r['guid'] for r in db.w("SELECT guid FROM game_event_creature")}
     reader = MapHeightReader(rl.DATA_MAPS, cache_size=256)
     zones: Dict[int, dict] = {}
@@ -264,7 +279,7 @@ def build(db, loot, text, load_items, zone_tiles: Dict[str, int], custom_min: in
             out_enc.append({'name': t['name'], 'creature': e, 'level': level, 'optional': rank != 3,
                             'loot': {0: [(i, p, 0) for i, p in keep]} if keep else {}, 'picks': {},
                             'desc': desc, 'sections': secs, 'pins': pins[:MAX_PINS], 'mark': mark,
-                            'paths': routes})
+                            'paths': routes, 'quests': trophies.get(e, [])})
             enc_ids.append(len(out_enc))
             used_items.update(i for i, _ in keep)
             stats['zone_rares'] += 1

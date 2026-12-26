@@ -17,7 +17,7 @@ from typing import Dict, List, Tuple
 
 MPQ_FILE = 'INTERFACE\\FRAMEXML\\ZEPJOURNALDATA.LUA'
 ITEM_FIELDS = ('name', 'quality', 'icon', 'slot', 'class', 'subclass', 'allowed classes', 'item level')
-ENC_FIELDS = ('creature', 'level', 'trash', 'optional', 'only')
+ENC_FIELDS = ('creature', 'level', 'trash', 'optional', 'only', 'quests')
 INST_FIELDS = ('name', 'mname', 'exp', 'raid', 'tex', 'diffs', 'lore', 'dmap', 'floors', 'art', 'cont')
 LONG = {'lore', 'diffs'}
 
