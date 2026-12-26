@@ -1,0 +1,121 @@
+From 9e8c8b82ed9dfdcf95df038e7eb7cc426b14f4ec Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Sat, 26 Dec 2026 20:35:45 +0800
+Subject: [PATCH] fix: achievement lists count finished achievements of the
+ other faction, so unfinished ones no longer fall off the end (ACI-617)
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
+---
+ WoW/Source/Ui/AchievementInfo_Scripts.cpp | 52 ++++++++++++-----------
+ 1 file changed, 27 insertions(+), 25 deletions(-)
+
+diff --git a/WoW/Source/Ui/AchievementInfo_Scripts.cpp b/WoW/Source/Ui/AchievementInfo_Scripts.cpp
+index ae50a1cf..15929aec 100644
+--- a/WoW/Source/Ui/AchievementInfo_Scripts.cpp
++++ b/WoW/Source/Ui/AchievementInfo_Scripts.cpp
+@@ -289,7 +289,10 @@ static int32_t Script_GetCategoryNumAchievements(lua_State* L) {
+ 
+         CGPlayer_C* player = ClntObjMgrGetActivePlayerObj();
+ 
+-        if (player && achievement->m_faction != -1 && achievement->m_faction != player->GetPVPFactionIndex() && !inspected) {
++        // ACI-617: achievements are shared by the account, so a finished one of the other faction is listed too.
++        // GetAchievementInfo(category, index) walks every finished one: the two must count the same set, or the
++        // surplus pushes unfinished achievements off the end of the list.
++        if (player && achievement->m_faction != -1 && achievement->m_faction != player->GetPVPFactionIndex() && !inspected && !done) {
+             continue;
+         }
+ 
+@@ -300,13 +303,16 @@ static int32_t Script_GetCategoryNumAchievements(lua_State* L) {
+         if (previous && previous == achievement->m_supercedes) {
+             previous = achievement->m_id;
+ 
+-            if (includeAll) {
+-                total++;
+-            } else if (inspected) {
+-                pending++;
+-            }
++            // ACI-617: a finished one whose earlier step is unfinished is still listed as finished
++            if (!done) {
++                if (includeAll) {
++                    total++;
++                } else if (inspected) {
++                    pending++;
++                }
+ 
+-            continue;
++                continue;
++            }
+         }
+ 
+         if (done) {
+@@ -345,12 +351,6 @@ static int32_t Script_GetNumCompletedAchievements(lua_State* L) {
+             continue;
+         }
+ 
+-        CGPlayer_C* player = ClntObjMgrGetActivePlayerObj();
+-
+-        if (player && achievement->m_faction != -1 && achievement->m_faction != player->GetPVPFactionIndex()) {
+-            continue;
+-        }
+-
+         CLIENT_ACHIEVEMENTS* done = nullptr;
+ 
+         for (CLIENT_ACHIEVEMENTS* node = s_completedAchievements.Head(); node; node = s_completedAchievements.Next(node)) {
+@@ -360,6 +360,13 @@ static int32_t Script_GetNumCompletedAchievements(lua_State* L) {
+             }
+         }
+ 
++        CGPlayer_C* player = ClntObjMgrGetActivePlayerObj();
++
++        // ACI-617: finished achievements of the other faction count (shared by the account), as in GetCategoryNumAchievements
++        if (player && !done && achievement->m_faction != -1 && achievement->m_faction != player->GetPVPFactionIndex()) {
++            continue;
++        }
++
+         if (achievement->m_category == 81) {
+             continue;
+         }
+@@ -621,12 +628,7 @@ static int32_t Script_GetComparisonCategoryNumAchievements(lua_State* L) {
+             continue;
+         }
+ 
+-        CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(CGAchievementInfo::m_inspect, TYPEMASK_PLAYER, __FILE__, __LINE__));
+-
+-        if (player && achievement->m_faction != -1 && achievement->m_faction != player->GetPVPFactionIndex()) {
+-            continue;
+-        }
+-
++        // ACI-617: only finished ones are counted here, so the other faction's are not skipped (shared by the account)
+         for (CLIENT_ACHIEVEMENTS* node = s_inspectAchievements.Head(); node; node = s_inspectAchievements.Next(node)) {
+             if (node->m_id == achievement->m_id) {
+                 if (!CGAchievementInfo::IsSupersededByCompleted(achievement->m_id) || includeAll) {
+@@ -655,12 +657,6 @@ static int32_t Script_GetNumComparisonCompletedAchievements(lua_State* L) {
+             continue;
+         }
+ 
+-        CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(CGAchievementInfo::m_inspect, TYPEMASK_PLAYER, __FILE__, __LINE__));
+-
+-        if (player && achievement->m_faction != -1 && achievement->m_faction != player->GetPVPFactionIndex()) {
+-            continue;
+-        }
+-
+         CLIENT_ACHIEVEMENTS* inspected = nullptr;
+ 
+         for (CLIENT_ACHIEVEMENTS* node = s_inspectAchievements.Head(); node; node = s_inspectAchievements.Next(node)) {
+@@ -670,6 +666,12 @@ static int32_t Script_GetNumComparisonCompletedAchievements(lua_State* L) {
+             }
+         }
+ 
++        CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(CGAchievementInfo::m_inspect, TYPEMASK_PLAYER, __FILE__, __LINE__));
++
++        if (player && !inspected && achievement->m_faction != -1 && achievement->m_faction != player->GetPVPFactionIndex()) {
++            continue;
++        }
++
+         if (achievement->m_category == 81) {
+             continue;
+         }
+-- 
+2.34.1
+
