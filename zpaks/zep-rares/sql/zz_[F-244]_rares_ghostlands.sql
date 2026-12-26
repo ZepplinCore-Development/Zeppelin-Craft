@@ -580,7 +580,7 @@ INSERT INTO `quest_poi` (`QuestID`, `id`, `ObjectiveIndex`, `MapID`, `WorldMapAr
 INSERT INTO `quest_poi_points` (`QuestID`, `Idx1`, `Idx2`, `X`, `Y`, `VerifiedBuild`) VALUES
   (244041, 0, 0, 5426, -5542, 0);
 INSERT INTO `creature` (`guid`, `id`, `map`, `zoneId`, `areaId`, `spawnMask`, `phaseMask`, `equipment_id`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`, `wander_distance`, `currentwaypoint`, `curhealth`, `curmana`, `MovementType`, `npcflag`, `unit_flags`, `dynamicflags`, `ScriptName`, `VerifiedBuild`, `CreateObject`, `Comment`) VALUES
-  (14400100, 9440100, 0, 3433, 3433, 1, 1, 0, 4760.81, -4504.43, 22.17, 0, 300, 0, 0, 1, 0, 2, 0, 0, 0, '', 0, 0, 'ACF-244 rare Mournclaw');
+  (14400100, 9440100, 0, 3433, 3433, 1, 1, 0, 4760.81, -4504.43, 22.17, 0, 60, 0, 0, 1, 0, 2, 0, 0, 0, '', 0, 0, 'ACF-244 rare Mournclaw');
 INSERT INTO `pool_template` (`entry`, `max_limit`, `description`) VALUES
   (244020, 1, 'ACF-244 rare Mournclaw (Ghostlands)');
 INSERT INTO `pool_creature` (`guid`, `pool_entry`, `chance`, `description`) VALUES
@@ -1441,10 +1441,10 @@ INSERT INTO `quest_poi` (`QuestID`, `id`, `ObjectiveIndex`, `MapID`, `WorldMapAr
 INSERT INTO `quest_poi_points` (`QuestID`, `Idx1`, `Idx2`, `X`, `Y`, `VerifiedBuild`) VALUES
   (244043, 0, 0, 5453, -4748, 0);
 INSERT INTO `creature` (`guid`, `id`, `map`, `zoneId`, `areaId`, `spawnMask`, `phaseMask`, `equipment_id`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`, `wander_distance`, `currentwaypoint`, `curhealth`, `curmana`, `MovementType`, `npcflag`, `unit_flags`, `dynamicflags`, `ScriptName`, `VerifiedBuild`, `CreateObject`, `Comment`) VALUES
-  (14400110, 9440101, 0, 3433, 3433, 1, 1, 0, 4797.29, -4152.12, 33.32, 4.915, 300, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Ithissa the Gravesilk'),
-  (14400111, 9440101, 0, 3433, 3433, 1, 1, 0, 4752.34, -4888.89, 48.71, 1.793, 300, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Ithissa the Gravesilk'),
-  (14400112, 9440101, 0, 3433, 3433, 1, 1, 0, 4645.17, -3695.59, 11.91, 5.836, 300, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Ithissa the Gravesilk'),
-  (14400113, 9440101, 0, 3433, 3433, 1, 1, 0, 4887.08, -4552.66, 26.73, 5.709, 300, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Ithissa the Gravesilk');
+  (14400110, 9440101, 0, 3433, 3433, 1, 1, 0, 4797.29, -4152.12, 33.32, 4.915, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Ithissa the Gravesilk'),
+  (14400111, 9440101, 0, 3433, 3433, 1, 1, 0, 4752.34, -4888.89, 48.71, 1.793, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Ithissa the Gravesilk'),
+  (14400112, 9440101, 0, 3433, 3433, 1, 1, 0, 4645.17, -3695.59, 11.91, 5.836, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Ithissa the Gravesilk'),
+  (14400113, 9440101, 0, 3433, 3433, 1, 1, 0, 4887.08, -4552.66, 26.73, 5.709, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Ithissa the Gravesilk');
 INSERT INTO `pool_template` (`entry`, `max_limit`, `description`) VALUES
   (244021, 1, 'ACF-244 rare Ithissa the Gravesilk (Ghostlands)');
 INSERT INTO `pool_creature` (`guid`, `pool_entry`, `chance`, `description`) VALUES
@@ -2006,10 +2006,10 @@ INSERT INTO `quest_poi` (`QuestID`, `id`, `ObjectiveIndex`, `MapID`, `WorldMapAr
 INSERT INTO `quest_poi_points` (`QuestID`, `Idx1`, `Idx2`, `X`, `Y`, `VerifiedBuild`) VALUES
   (244045, 0, 0, 5366, -4723, 0);
 INSERT INTO `creature` (`guid`, `id`, `map`, `zoneId`, `areaId`, `spawnMask`, `phaseMask`, `equipment_id`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`, `wander_distance`, `currentwaypoint`, `curhealth`, `curmana`, `MovementType`, `npcflag`, `unit_flags`, `dynamicflags`, `ScriptName`, `VerifiedBuild`, `CreateObject`, `Comment`) VALUES
-  (14400120, 9440102, 0, 3433, 3433, 1, 1, 1, 5558.86, -3748.44, 0.39, 0.95, 300, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Grulgrim the Withered'),
-  (14400121, 9440102, 0, 3433, 3433, 1, 1, 1, 5085.04, -3619.44, 0.27, 3.652, 300, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Grulgrim the Withered'),
-  (14400122, 9440102, 0, 3433, 3433, 1, 1, 1, 6010.48, -3764.34, 0.16, 0.376, 300, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Grulgrim the Withered'),
-  (14400123, 9440102, 0, 3433, 3433, 1, 1, 1, 5353.47, -3575.32, 0.61, 0.96, 300, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Grulgrim the Withered');
+  (14400120, 9440102, 0, 3433, 3433, 1, 1, 1, 5558.86, -3748.44, 0.39, 0.95, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Grulgrim the Withered'),
+  (14400121, 9440102, 0, 3433, 3433, 1, 1, 1, 5085.04, -3619.44, 0.27, 3.652, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Grulgrim the Withered'),
+  (14400122, 9440102, 0, 3433, 3433, 1, 1, 1, 6010.48, -3764.34, 0.16, 0.376, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Grulgrim the Withered'),
+  (14400123, 9440102, 0, 3433, 3433, 1, 1, 1, 5353.47, -3575.32, 0.61, 0.96, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Grulgrim the Withered');
 INSERT INTO `pool_template` (`entry`, `max_limit`, `description`) VALUES
   (244022, 1, 'ACF-244 rare Grulgrim the Withered (Ghostlands)');
 INSERT INTO `pool_creature` (`guid`, `pool_entry`, `chance`, `description`) VALUES
@@ -2556,10 +2556,10 @@ INSERT INTO `quest_poi` (`QuestID`, `id`, `ObjectiveIndex`, `MapID`, `WorldMapAr
 INSERT INTO `quest_poi_points` (`QuestID`, `Idx1`, `Idx2`, `X`, `Y`, `VerifiedBuild`) VALUES
   (244047, 0, 0, 5446, -5537, 0);
 INSERT INTO `creature` (`guid`, `id`, `map`, `zoneId`, `areaId`, `spawnMask`, `phaseMask`, `equipment_id`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`, `wander_distance`, `currentwaypoint`, `curhealth`, `curmana`, `MovementType`, `npcflag`, `unit_flags`, `dynamicflags`, `ScriptName`, `VerifiedBuild`, `CreateObject`, `Comment`) VALUES
-  (14400130, 9440103, 0, 3433, 3517, 1, 1, 1, 4697.36, -5303.39, 46.85, 1.902, 300, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Zan''jabu the Pridelord'),
-  (14400131, 9440103, 0, 3433, 3517, 1, 1, 1, 5051.55, -5413.14, 49.16, 2.766, 300, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Zan''jabu the Pridelord'),
-  (14400132, 9440103, 0, 3433, 3517, 1, 1, 1, 4367.25, -5322.5, 86.24, 2.234, 300, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Zan''jabu the Pridelord'),
-  (14400133, 9440103, 0, 3433, 3517, 1, 1, 1, 4515.9, -5153.42, 52.23, 1.879, 300, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Zan''jabu the Pridelord');
+  (14400130, 9440103, 0, 3433, 3517, 1, 1, 1, 4697.36, -5303.39, 46.85, 1.902, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Zan''jabu the Pridelord'),
+  (14400131, 9440103, 0, 3433, 3517, 1, 1, 1, 5051.55, -5413.14, 49.16, 2.766, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Zan''jabu the Pridelord'),
+  (14400132, 9440103, 0, 3433, 3517, 1, 1, 1, 4367.25, -5322.5, 86.24, 2.234, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Zan''jabu the Pridelord'),
+  (14400133, 9440103, 0, 3433, 3517, 1, 1, 1, 4515.9, -5153.42, 52.23, 1.879, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Zan''jabu the Pridelord');
 INSERT INTO `pool_template` (`entry`, `max_limit`, `description`) VALUES
   (244023, 1, 'ACF-244 rare Zan''jabu the Pridelord (Ghostlands)');
 INSERT INTO `pool_creature` (`guid`, `pool_entry`, `chance`, `description`) VALUES
@@ -3109,10 +3109,10 @@ INSERT INTO `quest_poi` (`QuestID`, `id`, `ObjectiveIndex`, `MapID`, `WorldMapAr
 INSERT INTO `quest_poi_points` (`QuestID`, `Idx1`, `Idx2`, `X`, `Y`, `VerifiedBuild`) VALUES
   (244049, 0, 0, 5423, -4627, 0);
 INSERT INTO `creature` (`guid`, `id`, `map`, `zoneId`, `areaId`, `spawnMask`, `phaseMask`, `equipment_id`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`, `wander_distance`, `currentwaypoint`, `curhealth`, `curmana`, `MovementType`, `npcflag`, `unit_flags`, `dynamicflags`, `ScriptName`, `VerifiedBuild`, `CreateObject`, `Comment`) VALUES
-  (14400140, 9440104, 0, 3433, 3505, 1, 1, 1, 5032.78, -4106.24, 21.87, 2.601, 300, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Gnashfur the Deepcaller'),
-  (14400141, 9440104, 0, 3433, 3433, 1, 1, 1, 4862.66, -4131.6, 6.49, 5.061, 300, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Gnashfur the Deepcaller'),
-  (14400142, 9440104, 0, 3433, 3505, 1, 1, 1, 5180.13, -4144.9, 51.4, 3.108, 300, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Gnashfur the Deepcaller'),
-  (14400143, 9440104, 0, 3433, 3433, 1, 1, 1, 5059.41, -3989.4, 16.28, 6.22, 300, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Gnashfur the Deepcaller');
+  (14400140, 9440104, 0, 3433, 3505, 1, 1, 1, 5032.78, -4106.24, 21.87, 2.601, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Gnashfur the Deepcaller'),
+  (14400141, 9440104, 0, 3433, 3433, 1, 1, 1, 4862.66, -4131.6, 6.49, 5.061, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Gnashfur the Deepcaller'),
+  (14400142, 9440104, 0, 3433, 3505, 1, 1, 1, 5180.13, -4144.9, 51.4, 3.108, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Gnashfur the Deepcaller'),
+  (14400143, 9440104, 0, 3433, 3433, 1, 1, 1, 5059.41, -3989.4, 16.28, 6.22, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Gnashfur the Deepcaller');
 INSERT INTO `pool_template` (`entry`, `max_limit`, `description`) VALUES
   (244024, 1, 'ACF-244 rare Gnashfur the Deepcaller (Ghostlands)');
 INSERT INTO `pool_creature` (`guid`, `pool_entry`, `chance`, `description`) VALUES
@@ -3651,10 +3651,10 @@ INSERT INTO `quest_poi` (`QuestID`, `id`, `ObjectiveIndex`, `MapID`, `WorldMapAr
 INSERT INTO `quest_poi_points` (`QuestID`, `Idx1`, `Idx2`, `X`, `Y`, `VerifiedBuild`) VALUES
   (244051, 0, 0, 5509, -4686, 0);
 INSERT INTO `creature` (`guid`, `id`, `map`, `zoneId`, `areaId`, `spawnMask`, `phaseMask`, `equipment_id`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`, `wander_distance`, `currentwaypoint`, `curhealth`, `curmana`, `MovementType`, `npcflag`, `unit_flags`, `dynamicflags`, `ScriptName`, `VerifiedBuild`, `CreateObject`, `Comment`) VALUES
-  (14400150, 9440105, 0, 3433, 3491, 1, 1, 0, 5115.88, -3885.2, 19.28, 3.639, 300, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Gravewing'),
-  (14400151, 9440105, 0, 3433, 3433, 1, 1, 0, 4985.94, -4516.22, 45.16, 3.392, 300, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Gravewing'),
-  (14400152, 9440105, 0, 3433, 3433, 1, 1, 0, 5084.12, -4220.62, 42.8, 0.251, 300, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Gravewing'),
-  (14400153, 9440105, 0, 3433, 3433, 1, 1, 0, 4926.94, -3721.64, 19.1, 3.873, 300, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Gravewing');
+  (14400150, 9440105, 0, 3433, 3491, 1, 1, 0, 5115.88, -3885.2, 19.28, 3.639, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Gravewing'),
+  (14400151, 9440105, 0, 3433, 3433, 1, 1, 0, 4985.94, -4516.22, 45.16, 3.392, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Gravewing'),
+  (14400152, 9440105, 0, 3433, 3433, 1, 1, 0, 5084.12, -4220.62, 42.8, 0.251, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Gravewing'),
+  (14400153, 9440105, 0, 3433, 3433, 1, 1, 0, 4926.94, -3721.64, 19.1, 3.873, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Gravewing');
 INSERT INTO `pool_template` (`entry`, `max_limit`, `description`) VALUES
   (244025, 1, 'ACF-244 rare Gravewing (Ghostlands)');
 INSERT INTO `pool_creature` (`guid`, `pool_entry`, `chance`, `description`) VALUES
@@ -4191,10 +4191,10 @@ INSERT INTO `quest_poi` (`QuestID`, `id`, `ObjectiveIndex`, `MapID`, `WorldMapAr
 INSERT INTO `quest_poi_points` (`QuestID`, `Idx1`, `Idx2`, `X`, `Y`, `VerifiedBuild`) VALUES
   (244053, 0, 0, 5065, -4961, 0);
 INSERT INTO `creature` (`guid`, `id`, `map`, `zoneId`, `areaId`, `spawnMask`, `phaseMask`, `equipment_id`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`, `wander_distance`, `currentwaypoint`, `curhealth`, `curmana`, `MovementType`, `npcflag`, `unit_flags`, `dynamicflags`, `ScriptName`, `VerifiedBuild`, `CreateObject`, `Comment`) VALUES
-  (14400160, 9440106, 0, 3433, 3500, 1, 1, 0, 4251.15, -4348.22, 67.04, 2.161, 300, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Centurion Anub''kesh'),
-  (14400161, 9440106, 0, 3433, 3500, 1, 1, 0, 4452.54, -4055.81, 55.14, 5.561, 300, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Centurion Anub''kesh'),
-  (14400162, 9440106, 0, 3433, 3500, 1, 1, 0, 4137.58, -4101.8, 80.71, 4.918, 300, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Centurion Anub''kesh'),
-  (14400163, 9440106, 0, 3433, 3500, 1, 1, 0, 4479.26, -4380.33, 39.64, 1.85, 300, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Centurion Anub''kesh');
+  (14400160, 9440106, 0, 3433, 3500, 1, 1, 0, 4251.15, -4348.22, 67.04, 2.161, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Centurion Anub''kesh'),
+  (14400161, 9440106, 0, 3433, 3500, 1, 1, 0, 4452.54, -4055.81, 55.14, 5.561, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Centurion Anub''kesh'),
+  (14400162, 9440106, 0, 3433, 3500, 1, 1, 0, 4137.58, -4101.8, 80.71, 4.918, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Centurion Anub''kesh'),
+  (14400163, 9440106, 0, 3433, 3500, 1, 1, 0, 4479.26, -4380.33, 39.64, 1.85, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Centurion Anub''kesh');
 INSERT INTO `pool_template` (`entry`, `max_limit`, `description`) VALUES
   (244026, 1, 'ACF-244 rare Centurion Anub''kesh (Ghostlands)');
 INSERT INTO `pool_creature` (`guid`, `pool_entry`, `chance`, `description`) VALUES
@@ -4541,4 +4541,4 @@ INSERT INTO `pool_pool` (`pool_id`, `mother_pool`, `chance`, `description`) VALU
   (244025, 244039, 0, 'ACF-244 Gravewing in the Ghostlands rare zone'),
   (244026, 244039, 0, 'ACF-244 Centurion Anub''kesh in the Ghostlands rare zone'),
   (1114, 244039, 0, 'ACF-244 Dr. Whitherlimb in the Ghostlands rare zone');
-UPDATE `creature` SET `spawntimesecs` = 300 WHERE `guid` IN (24911, 24912, 24913, 24914);
+UPDATE `creature` SET `spawntimesecs` = 60 WHERE `guid` IN (24911, 24912, 24913, 24914);

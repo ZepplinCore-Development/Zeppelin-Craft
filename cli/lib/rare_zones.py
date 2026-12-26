@@ -1,15 +1,15 @@
-"""ACF-244 Rare Hunts in every zone: the zone event (one live rare per zone, 5 min respawn, map skull) for the
+"""ACF-244 Rare Hunts in every zone: the zone event (one live rare per zone, respawn 60 s after looting, map skull) for the
 STOCK rares and rare elites of every open-world zone, without the per-zone loot work (trophy quests, green/blue).
 
   survey -> every stock rare (rank 4) and rare elite (rank 2) spawned on the four continents, grouped by zone
             (the .map area grid walked up AreaTable, as rare.scan), with each rare's stock pool and quest links.
   build  -> zpaks/zep-rares/sql/zz_[F-244]_rare_zones.sql: per zone a ZEPRARE zone pool; each rare's stock pool
             (one rare, its spawn spots, max 1) nested under it, a one-spawn pool for an unpooled spawn;
-            spawntimesecs 300. Rare elites are demoted to rare by the de-L33TER (ACF-080, creatures.json
+            spawntimesecs 60 (rare.ZONE_RESPAWN). Rare elites are demoted to rare by the de-L33TER (ACF-080, creatures.json
             'rare_solo'), not here. Map bounds for every zone go to ZepRaresData.lua (rare_map).
 
 Zones with a rare plan (zpaks/zep-rares/plans/*.json, e.g. Thousand Needles) are owned by that plan and skipped.
-A zone needs at least 2 rares: one rare would just respawn every 5 min - those zones are FLAGGED for new rares
+A zone needs at least 2 rares: one rare would just respawn every minute - those zones are FLAGGED for new rares
 (`zep world rare plan --init`) and left on stock timers until they have a second.
 """
 from __future__ import annotations
@@ -255,7 +255,7 @@ def build(log=print):
         side.append(dict(zone=zid, name=z['name'], map=z['map'], wma=z['wma'], pool=zp,
                          rares=[r['name'] for r in z['ok']]))
         zp += 1
-    lines.append(f"-- every zone rare respawns {rl.ZONE_RESPAWN} s after its corpse is gone; the zone pool then rolls a different rare")
+    lines.append(f"-- every zone rare respawns {rl.ZONE_RESPAWN} s after it is looted (unlooted: after its corpse is gone); the zone pool then rolls a different rare")
     lines.append(f"UPDATE creature SET spawntimesecs = {rl.ZONE_RESPAWN} WHERE guid IN (" +
                  ', '.join(map(str, sorted(guids))) + ");")
     # sticky: an entry once demoted stays listed (a re-run must never drop it - the live table no longer says it was

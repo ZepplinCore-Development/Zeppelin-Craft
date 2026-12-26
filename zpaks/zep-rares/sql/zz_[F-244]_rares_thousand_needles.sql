@@ -772,10 +772,10 @@ INSERT INTO `quest_poi` (`QuestID`, `id`, `ObjectiveIndex`, `MapID`, `WorldMapAr
 INSERT INTO `quest_poi_points` (`QuestID`, `Idx1`, `Idx2`, `X`, `Y`, `VerifiedBuild`) VALUES
   (244001, 0, 0, -5455, -2443, 0);
 INSERT INTO `creature` (`guid`, `id`, `map`, `zoneId`, `areaId`, `spawnMask`, `phaseMask`, `equipment_id`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`, `wander_distance`, `currentwaypoint`, `curhealth`, `curmana`, `MovementType`, `npcflag`, `unit_flags`, `dynamicflags`, `ScriptName`, `VerifiedBuild`, `CreateObject`, `Comment`) VALUES
-  (14400000, 9440000, 1, 400, 480, 1, 1, 1, -4518.94, -1189.15, -57.76, 4.688, 300, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Grakhoof the Bloodmane'),
-  (14400001, 9440000, 1, 400, 480, 1, 1, 1, -4677.09, -1249.26, -51.22, 0.096, 300, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Grakhoof the Bloodmane'),
-  (14400002, 9440000, 1, 400, 481, 1, 1, 1, -5006.1, -2376.11, -57.24, 0.738, 300, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Grakhoof the Bloodmane'),
-  (14400003, 9440000, 1, 400, 481, 1, 1, 1, -4917.63, -2266.17, -69.98, 4.288, 300, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Grakhoof the Bloodmane');
+  (14400000, 9440000, 1, 400, 480, 1, 1, 1, -4518.94, -1189.15, -57.76, 4.688, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Grakhoof the Bloodmane'),
+  (14400001, 9440000, 1, 400, 480, 1, 1, 1, -4677.09, -1249.26, -51.22, 0.096, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Grakhoof the Bloodmane'),
+  (14400002, 9440000, 1, 400, 481, 1, 1, 1, -5006.1, -2376.11, -57.24, 0.738, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Grakhoof the Bloodmane'),
+  (14400003, 9440000, 1, 400, 481, 1, 1, 1, -4917.63, -2266.17, -69.98, 4.288, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Grakhoof the Bloodmane');
 INSERT INTO `pool_template` (`entry`, `max_limit`, `description`) VALUES
   (244000, 1, 'ACF-244 rare Grakhoof the Bloodmane (Thousand Needles)');
 INSERT INTO `pool_creature` (`guid`, `pool_entry`, `chance`, `description`) VALUES
@@ -1508,10 +1508,10 @@ INSERT INTO `quest_poi` (`QuestID`, `id`, `ObjectiveIndex`, `MapID`, `WorldMapAr
 INSERT INTO `quest_poi_points` (`QuestID`, `Idx1`, `Idx2`, `X`, `Y`, `VerifiedBuild`) VALUES
   (244003, 0, 0, -5442, -2398, 0);
 INSERT INTO `creature` (`guid`, `id`, `map`, `zoneId`, `areaId`, `spawnMask`, `phaseMask`, `equipment_id`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`, `wander_distance`, `currentwaypoint`, `curhealth`, `curmana`, `MovementType`, `npcflag`, `unit_flags`, `dynamicflags`, `ScriptName`, `VerifiedBuild`, `CreateObject`, `Comment`) VALUES
-  (14400010, 9440001, 1, 400, 483, 1, 1, 0, -5498.9, -1628.65, 26.92, 4.629, 300, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Kreeshala the Windmother'),
-  (14400011, 9440001, 1, 400, 483, 1, 1, 0, -5356.59, -1638.98, -54.78, 4.494, 300, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Kreeshala the Windmother'),
-  (14400012, 9440001, 1, 400, 400, 1, 1, 0, -5615.5, -1584.23, 12.49, 3.573, 300, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Kreeshala the Windmother'),
-  (14400013, 9440001, 1, 400, 483, 1, 1, 0, -5440.37, -1685.69, -38.41, 1.645, 300, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Kreeshala the Windmother');
+  (14400010, 9440001, 1, 400, 483, 1, 1, 0, -5498.9, -1628.65, 26.92, 4.629, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Kreeshala the Windmother'),
+  (14400011, 9440001, 1, 400, 483, 1, 1, 0, -5356.59, -1638.98, -54.78, 4.494, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Kreeshala the Windmother'),
+  (14400012, 9440001, 1, 400, 400, 1, 1, 0, -5615.5, -1584.23, 12.49, 3.573, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Kreeshala the Windmother'),
+  (14400013, 9440001, 1, 400, 483, 1, 1, 0, -5440.37, -1685.69, -38.41, 1.645, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Kreeshala the Windmother');
 INSERT INTO `pool_template` (`entry`, `max_limit`, `description`) VALUES
   (244001, 1, 'ACF-244 rare Kreeshala the Windmother (Thousand Needles)');
 INSERT INTO `pool_creature` (`guid`, `pool_entry`, `chance`, `description`) VALUES
@@ -2238,7 +2238,7 @@ INSERT INTO `quest_poi` (`QuestID`, `id`, `ObjectiveIndex`, `MapID`, `WorldMapAr
 INSERT INTO `quest_poi_points` (`QuestID`, `Idx1`, `Idx2`, `X`, `Y`, `VerifiedBuild`) VALUES
   (244005, 0, 0, -5402, -2410, 0);
 INSERT INTO `creature` (`guid`, `id`, `map`, `zoneId`, `areaId`, `spawnMask`, `phaseMask`, `equipment_id`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`, `wander_distance`, `currentwaypoint`, `curhealth`, `curmana`, `MovementType`, `npcflag`, `unit_flags`, `dynamicflags`, `ScriptName`, `VerifiedBuild`, `CreateObject`, `Comment`) VALUES
-  (14400020, 9440002, 1, 400, 400, 1, 1, 0, -5262.67, -2675.38, -42.42, 0, 300, 0, 0, 1, 0, 2, 0, 0, 0, '', 0, 0, 'ACF-244 rare Sunpelt the Stalker');
+  (14400020, 9440002, 1, 400, 400, 1, 1, 0, -5262.67, -2675.38, -42.42, 0, 60, 0, 0, 1, 0, 2, 0, 0, 0, '', 0, 0, 'ACF-244 rare Sunpelt the Stalker');
 INSERT INTO `pool_template` (`entry`, `max_limit`, `description`) VALUES
   (244002, 1, 'ACF-244 rare Sunpelt the Stalker (Thousand Needles)');
 INSERT INTO `pool_creature` (`guid`, `pool_entry`, `chance`, `description`) VALUES
@@ -6611,4 +6611,4 @@ INSERT INTO `pool_pool` (`pool_id`, `mother_pool`, `chance`, `description`) VALU
   (244014, 244019, 0, 'ACF-244 Harb Foulmountain in the Thousand Needles rare zone'),
   (244015, 244019, 0, 'ACF-244 Gibblesnik in the Thousand Needles rare zone'),
   (244016, 244019, 0, 'ACF-244 Silithid Ravager in the Thousand Needles rare zone');
-UPDATE `creature` SET `spawntimesecs` = 300 WHERE `guid` IN (21388, 51821, 51824, 51823, 21564, 51822, 21302);
+UPDATE `creature` SET `spawntimesecs` = 60 WHERE `guid` IN (21388, 51821, 51824, 51823, 21564, 51822, 21302);

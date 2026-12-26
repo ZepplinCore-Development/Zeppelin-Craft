@@ -645,10 +645,10 @@ INSERT INTO `quest_poi` (`QuestID`, `id`, `ObjectiveIndex`, `MapID`, `WorldMapAr
 INSERT INTO `quest_poi_points` (`QuestID`, `Idx1`, `Idx2`, `X`, `Y`, `VerifiedBuild`) VALUES
   (244280, 0, 0, -2456, 1550, 0);
 INSERT INTO `creature` (`guid`, `id`, `map`, `zoneId`, `areaId`, `spawnMask`, `phaseMask`, `equipment_id`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`, `wander_distance`, `currentwaypoint`, `curhealth`, `curmana`, `MovementType`, `npcflag`, `unit_flags`, `dynamicflags`, `ScriptName`, `VerifiedBuild`, `CreateObject`, `Comment`) VALUES
-  (14400700, 9440700, 0, 4714, 4808, 1, 3100, 1, -2350.44, 2277.98, 0.41, 0.593, 300, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Captain Halvard Drowne'),
-  (14400701, 9440700, 0, 4714, 4808, 1, 3100, 1, -2325.95, 2333.44, 8.0, 4.542, 300, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Captain Halvard Drowne'),
-  (14400702, 9440700, 0, 4714, 4808, 1, 3100, 1, -2305.95, 2266.75, 0.31, 1.061, 300, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Captain Halvard Drowne'),
-  (14400703, 9440700, 0, 4714, 4808, 1, 3100, 1, -2341.83, 2307.64, 0.52, 5.637, 300, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Captain Halvard Drowne');
+  (14400700, 9440700, 0, 4714, 4808, 1, 3100, 1, -2350.44, 2277.98, 0.41, 0.593, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Captain Halvard Drowne'),
+  (14400701, 9440700, 0, 4714, 4808, 1, 3100, 1, -2325.95, 2333.44, 8.0, 4.542, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Captain Halvard Drowne'),
+  (14400702, 9440700, 0, 4714, 4808, 1, 3100, 1, -2305.95, 2266.75, 0.31, 1.061, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Captain Halvard Drowne'),
+  (14400703, 9440700, 0, 4714, 4808, 1, 3100, 1, -2341.83, 2307.64, 0.52, 5.637, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Captain Halvard Drowne');
 INSERT INTO `pool_template` (`entry`, `max_limit`, `description`) VALUES
   (244140, 1, 'ACF-244 rare Captain Halvard Drowne (Gilneas)');
 INSERT INTO `pool_creature` (`guid`, `pool_entry`, `chance`, `description`) VALUES
@@ -1279,10 +1279,10 @@ INSERT INTO `quest_poi` (`QuestID`, `id`, `ObjectiveIndex`, `MapID`, `WorldMapAr
 INSERT INTO `quest_poi_points` (`QuestID`, `Idx1`, `Idx2`, `X`, `Y`, `VerifiedBuild`) VALUES
   (244282, 0, 0, -2456, 1550, 0);
 INSERT INTO `creature` (`guid`, `id`, `map`, `zoneId`, `areaId`, `spawnMask`, `phaseMask`, `equipment_id`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`, `wander_distance`, `currentwaypoint`, `curhealth`, `curmana`, `MovementType`, `npcflag`, `unit_flags`, `dynamicflags`, `ScriptName`, `VerifiedBuild`, `CreateObject`, `Comment`) VALUES
-  (14400710, 9440701, 0, 4714, 4731, 1, 3100, 0, -2422.55, 1379.71, 15.53, 2.535, 300, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Gloomweb'),
-  (14400711, 9440701, 0, 4714, 4731, 1, 3100, 0, -2402.83, 1488.97, 13.16, 1.225, 300, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Gloomweb'),
-  (14400712, 9440701, 0, 4714, 4730, 1, 3100, 0, -2314.76, 1390.27, -2.34, 1.554, 300, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Gloomweb'),
-  (14400713, 9440701, 0, 4714, 4731, 1, 3100, 0, -2481.18, 1313.72, 16.7, 4.582, 300, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Gloomweb');
+  (14400710, 9440701, 0, 4714, 4731, 1, 3100, 0, -2422.55, 1379.71, 15.53, 2.535, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Gloomweb'),
+  (14400711, 9440701, 0, 4714, 4731, 1, 3100, 0, -2402.83, 1488.97, 13.16, 1.225, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Gloomweb'),
+  (14400712, 9440701, 0, 4714, 4730, 1, 3100, 0, -2314.76, 1390.27, -2.34, 1.554, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Gloomweb'),
+  (14400713, 9440701, 0, 4714, 4731, 1, 3100, 0, -2481.18, 1313.72, 16.7, 4.582, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Gloomweb');
 INSERT INTO `pool_template` (`entry`, `max_limit`, `description`) VALUES
   (244141, 1, 'ACF-244 rare Gloomweb (Gilneas)');
 INSERT INTO `pool_creature` (`guid`, `pool_entry`, `chance`, `description`) VALUES
@@ -1905,10 +1905,10 @@ INSERT INTO `quest_poi` (`QuestID`, `id`, `ObjectiveIndex`, `MapID`, `WorldMapAr
 INSERT INTO `quest_poi_points` (`QuestID`, `Idx1`, `Idx2`, `X`, `Y`, `VerifiedBuild`) VALUES
   (244284, 0, 0, -2456, 1550, 0);
 INSERT INTO `creature` (`guid`, `id`, `map`, `zoneId`, `areaId`, `spawnMask`, `phaseMask`, `equipment_id`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`, `wander_distance`, `currentwaypoint`, `curhealth`, `curmana`, `MovementType`, `npcflag`, `unit_flags`, `dynamicflags`, `ScriptName`, `VerifiedBuild`, `CreateObject`, `Comment`) VALUES
-  (14400720, 9440702, 0, 4714, 4794, 1, 3100, 1, -2340.13, 1912.42, 73.0, 5.793, 300, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Grubnok the Hungry'),
-  (14400721, 9440702, 0, 4714, 4714, 1, 3100, 1, -2407.78, 1803.77, 8.4, 6.145, 300, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Grubnok the Hungry'),
-  (14400722, 9440702, 0, 4714, 4794, 1, 3100, 1, -2406.05, 2003.28, 70.06, 3.091, 300, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Grubnok the Hungry'),
-  (14400723, 9440702, 0, 4714, 4794, 1, 3100, 1, -2281.26, 1840.96, 19.59, 5.942, 300, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Grubnok the Hungry');
+  (14400720, 9440702, 0, 4714, 4794, 1, 3100, 1, -2340.13, 1912.42, 73.0, 5.793, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Grubnok the Hungry'),
+  (14400721, 9440702, 0, 4714, 4714, 1, 3100, 1, -2407.78, 1803.77, 8.4, 6.145, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Grubnok the Hungry'),
+  (14400722, 9440702, 0, 4714, 4794, 1, 3100, 1, -2406.05, 2003.28, 70.06, 3.091, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Grubnok the Hungry'),
+  (14400723, 9440702, 0, 4714, 4794, 1, 3100, 1, -2281.26, 1840.96, 19.59, 5.942, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Grubnok the Hungry');
 INSERT INTO `pool_template` (`entry`, `max_limit`, `description`) VALUES
   (244142, 1, 'ACF-244 rare Grubnok the Hungry (Gilneas)');
 INSERT INTO `pool_creature` (`guid`, `pool_entry`, `chance`, `description`) VALUES
@@ -2574,10 +2574,10 @@ INSERT INTO `quest_poi` (`QuestID`, `id`, `ObjectiveIndex`, `MapID`, `WorldMapAr
 INSERT INTO `quest_poi_points` (`QuestID`, `Idx1`, `Idx2`, `X`, `Y`, `VerifiedBuild`) VALUES
   (244286, 0, 0, -2456, 1550, 0);
 INSERT INTO `creature` (`guid`, `id`, `map`, `zoneId`, `areaId`, `spawnMask`, `phaseMask`, `equipment_id`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`, `wander_distance`, `currentwaypoint`, `curhealth`, `curmana`, `MovementType`, `npcflag`, `unit_flags`, `dynamicflags`, `ScriptName`, `VerifiedBuild`, `CreateObject`, `Comment`) VALUES
-  (14400730, 9440703, 0, 4714, 4714, 1, 3100, 0, -2006.75, 1777.52, 4.2, 3.179, 300, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Old Mirejaw'),
-  (14400731, 9440703, 0, 4714, 4714, 1, 3100, 0, -2092.34, 1810.39, 4.84, 1.609, 300, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Old Mirejaw'),
-  (14400732, 9440703, 0, 4714, 4714, 1, 3100, 0, -1919.77, 1750.54, 11.76, 6.218, 300, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Old Mirejaw'),
-  (14400733, 9440703, 0, 4714, 4714, 1, 3100, 0, -1989.84, 1860.73, 4.94, 5.592, 300, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Old Mirejaw');
+  (14400730, 9440703, 0, 4714, 4714, 1, 3100, 0, -2006.75, 1777.52, 4.2, 3.179, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Old Mirejaw'),
+  (14400731, 9440703, 0, 4714, 4714, 1, 3100, 0, -2092.34, 1810.39, 4.84, 1.609, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Old Mirejaw'),
+  (14400732, 9440703, 0, 4714, 4714, 1, 3100, 0, -1919.77, 1750.54, 11.76, 6.218, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Old Mirejaw'),
+  (14400733, 9440703, 0, 4714, 4714, 1, 3100, 0, -1989.84, 1860.73, 4.94, 5.592, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Old Mirejaw');
 INSERT INTO `pool_template` (`entry`, `max_limit`, `description`) VALUES
   (244143, 1, 'ACF-244 rare Old Mirejaw (Gilneas)');
 INSERT INTO `pool_creature` (`guid`, `pool_entry`, `chance`, `description`) VALUES
@@ -3264,10 +3264,10 @@ INSERT INTO `quest_poi` (`QuestID`, `id`, `ObjectiveIndex`, `MapID`, `WorldMapAr
 INSERT INTO `quest_poi_points` (`QuestID`, `Idx1`, `Idx2`, `X`, `Y`, `VerifiedBuild`) VALUES
   (244288, 0, 0, -2058, 1270, 0);
 INSERT INTO `creature` (`guid`, `id`, `map`, `zoneId`, `areaId`, `spawnMask`, `phaseMask`, `equipment_id`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`, `wander_distance`, `currentwaypoint`, `curhealth`, `curmana`, `MovementType`, `npcflag`, `unit_flags`, `dynamicflags`, `ScriptName`, `VerifiedBuild`, `CreateObject`, `Comment`) VALUES
-  (14400740, 9440704, 0, 4714, 4730, 1, 3100, 0, -2179.11, 1537.47, -49.93, 6.075, 300, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Elsbeth the Forsworn'),
-  (14400741, 9440704, 0, 4714, 4730, 1, 3100, 0, -2016.54, 1402.44, -61.23, 2.919, 300, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Elsbeth the Forsworn'),
-  (14400742, 9440704, 0, 4714, 4730, 1, 3100, 0, -2312.61, 1688.39, -12.19, 3.414, 300, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Elsbeth the Forsworn'),
-  (14400743, 9440704, 0, 4714, 4730, 1, 3100, 0, -2160.12, 1407.22, -57.2, 4.394, 300, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Elsbeth the Forsworn');
+  (14400740, 9440704, 0, 4714, 4730, 1, 3100, 0, -2179.11, 1537.47, -49.93, 6.075, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Elsbeth the Forsworn'),
+  (14400741, 9440704, 0, 4714, 4730, 1, 3100, 0, -2016.54, 1402.44, -61.23, 2.919, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Elsbeth the Forsworn'),
+  (14400742, 9440704, 0, 4714, 4730, 1, 3100, 0, -2312.61, 1688.39, -12.19, 3.414, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Elsbeth the Forsworn'),
+  (14400743, 9440704, 0, 4714, 4730, 1, 3100, 0, -2160.12, 1407.22, -57.2, 4.394, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Elsbeth the Forsworn');
 INSERT INTO `pool_template` (`entry`, `max_limit`, `description`) VALUES
   (244144, 1, 'ACF-244 rare Elsbeth the Forsworn (Gilneas)');
 INSERT INTO `pool_creature` (`guid`, `pool_entry`, `chance`, `description`) VALUES
@@ -3805,7 +3805,7 @@ INSERT INTO `quest_poi` (`QuestID`, `id`, `ObjectiveIndex`, `MapID`, `WorldMapAr
 INSERT INTO `quest_poi_points` (`QuestID`, `Idx1`, `Idx2`, `X`, `Y`, `VerifiedBuild`) VALUES
   (244290, 0, 0, -2058, 1270, 0);
 INSERT INTO `creature` (`guid`, `id`, `map`, `zoneId`, `areaId`, `spawnMask`, `phaseMask`, `equipment_id`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`, `wander_distance`, `currentwaypoint`, `curhealth`, `curmana`, `MovementType`, `npcflag`, `unit_flags`, `dynamicflags`, `ScriptName`, `VerifiedBuild`, `CreateObject`, `Comment`) VALUES
-  (14400750, 9440705, 0, 4714, 4730, 1, 3100, 0, -2240.0, 1560.0, -37.0, 0, 300, 0, 0, 1, 0, 2, 0, 0, 0, '', 0, 0, 'ACF-244 rare Ashmane');
+  (14400750, 9440705, 0, 4714, 4730, 1, 3100, 0, -2240.0, 1560.0, -37.0, 0, 60, 0, 0, 1, 0, 2, 0, 0, 0, '', 0, 0, 'ACF-244 rare Ashmane');
 INSERT INTO `pool_template` (`entry`, `max_limit`, `description`) VALUES
   (244145, 1, 'ACF-244 rare Ashmane (Gilneas)');
 INSERT INTO `pool_creature` (`guid`, `pool_entry`, `chance`, `description`) VALUES
@@ -4551,7 +4551,7 @@ INSERT INTO `quest_poi` (`QuestID`, `id`, `ObjectiveIndex`, `MapID`, `WorldMapAr
 INSERT INTO `quest_poi_points` (`QuestID`, `Idx1`, `Idx2`, `X`, `Y`, `VerifiedBuild`) VALUES
   (244292, 0, 0, -1366, 1217, 0);
 INSERT INTO `creature` (`guid`, `id`, `map`, `zoneId`, `areaId`, `spawnMask`, `phaseMask`, `equipment_id`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`, `wander_distance`, `currentwaypoint`, `curhealth`, `curmana`, `MovementType`, `npcflag`, `unit_flags`, `dynamicflags`, `ScriptName`, `VerifiedBuild`, `CreateObject`, `Comment`) VALUES
-  (14400760, 9440706, 0, 4714, 4714, 1, 3100, 0, -1577.77, 1187.97, 14.9, 0, 300, 0, 0, 1, 0, 2, 0, 0, 0, '', 0, 0, 'ACF-244 rare Palecrown');
+  (14400760, 9440706, 0, 4714, 4714, 1, 3100, 0, -1577.77, 1187.97, 14.9, 0, 60, 0, 0, 1, 0, 2, 0, 0, 0, '', 0, 0, 'ACF-244 rare Palecrown');
 INSERT INTO `pool_template` (`entry`, `max_limit`, `description`) VALUES
   (244146, 1, 'ACF-244 rare Palecrown (Gilneas)');
 INSERT INTO `pool_creature` (`guid`, `pool_entry`, `chance`, `description`) VALUES
@@ -5336,10 +5336,10 @@ INSERT INTO `quest_poi` (`QuestID`, `id`, `ObjectiveIndex`, `MapID`, `WorldMapAr
 INSERT INTO `quest_poi_points` (`QuestID`, `Idx1`, `Idx2`, `X`, `Y`, `VerifiedBuild`) VALUES
   (244294, 0, 0, -1366, 1217, 0);
 INSERT INTO `creature` (`guid`, `id`, `map`, `zoneId`, `areaId`, `spawnMask`, `phaseMask`, `equipment_id`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`, `wander_distance`, `currentwaypoint`, `curhealth`, `curmana`, `MovementType`, `npcflag`, `unit_flags`, `dynamicflags`, `ScriptName`, `VerifiedBuild`, `CreateObject`, `Comment`) VALUES
-  (14400770, 9440707, 0, 4714, 4714, 1, 3100, 1, -1138.41, 938.38, 28.71, 4.468, 300, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Taskmaster Vane'),
-  (14400771, 9440707, 0, 4714, 4714, 1, 3100, 1, -1147.5, 1020.5, 43.49, 2.604, 300, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Taskmaster Vane'),
-  (14400772, 9440707, 0, 4714, 4732, 1, 3100, 1, -1195.06, 1051.42, 36.41, 1.588, 300, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Taskmaster Vane'),
-  (14400773, 9440707, 0, 4714, 4714, 1, 3100, 1, -1206.93, 998.34, 45.3, 5.341, 300, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Taskmaster Vane');
+  (14400770, 9440707, 0, 4714, 4714, 1, 3100, 1, -1138.41, 938.38, 28.71, 4.468, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Taskmaster Vane'),
+  (14400771, 9440707, 0, 4714, 4714, 1, 3100, 1, -1147.5, 1020.5, 43.49, 2.604, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Taskmaster Vane'),
+  (14400772, 9440707, 0, 4714, 4732, 1, 3100, 1, -1195.06, 1051.42, 36.41, 1.588, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Taskmaster Vane'),
+  (14400773, 9440707, 0, 4714, 4714, 1, 3100, 1, -1206.93, 998.34, 45.3, 5.341, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Taskmaster Vane');
 INSERT INTO `pool_template` (`entry`, `max_limit`, `description`) VALUES
   (244147, 1, 'ACF-244 rare Taskmaster Vane (Gilneas)');
 INSERT INTO `pool_creature` (`guid`, `pool_entry`, `chance`, `description`) VALUES
@@ -6036,10 +6036,10 @@ INSERT INTO `quest_poi` (`QuestID`, `id`, `ObjectiveIndex`, `MapID`, `WorldMapAr
 INSERT INTO `quest_poi_points` (`QuestID`, `Idx1`, `Idx2`, `X`, `Y`, `VerifiedBuild`) VALUES
   (244296, 0, 0, -1366, 1217, 0);
 INSERT INTO `creature` (`guid`, `id`, `map`, `zoneId`, `areaId`, `spawnMask`, `phaseMask`, `equipment_id`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`, `wander_distance`, `currentwaypoint`, `curhealth`, `curmana`, `MovementType`, `npcflag`, `unit_flags`, `dynamicflags`, `ScriptName`, `VerifiedBuild`, `CreateObject`, `Comment`) VALUES
-  (14400780, 9440708, 0, 4714, 4727, 1, 3100, 1, -1686.45, 1965.55, 24.48, 3.635, 300, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Sir Aldous the Unburied'),
-  (14400781, 9440708, 0, 4714, 4727, 1, 3100, 1, -1646.1, 1873.58, 18.64, 3.227, 300, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Sir Aldous the Unburied'),
-  (14400782, 9440708, 0, 4714, 4727, 1, 3100, 1, -1695.06, 1991.64, 33.47, 1.325, 300, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Sir Aldous the Unburied'),
-  (14400783, 9440708, 0, 4714, 4727, 1, 3100, 1, -1573.84, 1854.51, 4.48, 4.627, 300, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Sir Aldous the Unburied');
+  (14400780, 9440708, 0, 4714, 4727, 1, 3100, 1, -1686.45, 1965.55, 24.48, 3.635, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Sir Aldous the Unburied'),
+  (14400781, 9440708, 0, 4714, 4727, 1, 3100, 1, -1646.1, 1873.58, 18.64, 3.227, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Sir Aldous the Unburied'),
+  (14400782, 9440708, 0, 4714, 4727, 1, 3100, 1, -1695.06, 1991.64, 33.47, 1.325, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Sir Aldous the Unburied'),
+  (14400783, 9440708, 0, 4714, 4727, 1, 3100, 1, -1573.84, 1854.51, 4.48, 4.627, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Sir Aldous the Unburied');
 INSERT INTO `pool_template` (`entry`, `max_limit`, `description`) VALUES
   (244148, 1, 'ACF-244 rare Sir Aldous the Unburied (Gilneas)');
 INSERT INTO `pool_creature` (`guid`, `pool_entry`, `chance`, `description`) VALUES
@@ -6592,10 +6592,10 @@ INSERT INTO `quest_poi` (`QuestID`, `id`, `ObjectiveIndex`, `MapID`, `WorldMapAr
 INSERT INTO `quest_poi_points` (`QuestID`, `Idx1`, `Idx2`, `X`, `Y`, `VerifiedBuild`) VALUES
   (244298, 0, 0, -1366, 1217, 0);
 INSERT INTO `creature` (`guid`, `id`, `map`, `zoneId`, `areaId`, `spawnMask`, `phaseMask`, `equipment_id`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`, `wander_distance`, `currentwaypoint`, `curhealth`, `curmana`, `MovementType`, `npcflag`, `unit_flags`, `dynamicflags`, `ScriptName`, `VerifiedBuild`, `CreateObject`, `Comment`) VALUES
-  (14400790, 9440709, 0, 4714, 4714, 1, 3100, 1, -1381.0, 904.0, 1.6, 5.4, 300, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Brinegurgle'),
-  (14400791, 9440709, 0, 4714, 4714, 1, 3100, 1, -1512.0, 897.0, 2.9, 0.2, 300, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Brinegurgle'),
-  (14400792, 9440709, 0, 4714, 4714, 1, 3100, 1, -1282.0, 906.0, 1.7, 2.1, 300, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Brinegurgle'),
-  (14400793, 9440709, 0, 4714, 4714, 1, 3100, 1, -1442.0, 905.0, 1.6, 5.8, 300, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Brinegurgle');
+  (14400790, 9440709, 0, 4714, 4714, 1, 3100, 1, -1381.0, 904.0, 1.6, 5.4, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Brinegurgle'),
+  (14400791, 9440709, 0, 4714, 4714, 1, 3100, 1, -1512.0, 897.0, 2.9, 0.2, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Brinegurgle'),
+  (14400792, 9440709, 0, 4714, 4714, 1, 3100, 1, -1282.0, 906.0, 1.7, 2.1, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Brinegurgle'),
+  (14400793, 9440709, 0, 4714, 4714, 1, 3100, 1, -1442.0, 905.0, 1.6, 5.8, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Brinegurgle');
 INSERT INTO `pool_template` (`entry`, `max_limit`, `description`) VALUES
   (244149, 1, 'ACF-244 rare Brinegurgle (Gilneas)');
 INSERT INTO `pool_creature` (`guid`, `pool_entry`, `chance`, `description`) VALUES

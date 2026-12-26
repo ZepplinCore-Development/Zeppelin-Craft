@@ -756,7 +756,7 @@ INSERT INTO `quest_poi` (`QuestID`, `id`, `ObjectiveIndex`, `MapID`, `WorldMapAr
 INSERT INTO `quest_poi_points` (`QuestID`, `Idx1`, `Idx2`, `X`, `Y`, `VerifiedBuild`) VALUES
   (244241, 0, 0, -11620, -52, 0);
 INSERT INTO `creature` (`guid`, `id`, `map`, `zoneId`, `areaId`, `spawnMask`, `phaseMask`, `equipment_id`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`, `wander_distance`, `currentwaypoint`, `curhealth`, `curmana`, `MovementType`, `npcflag`, `unit_flags`, `dynamicflags`, `ScriptName`, `VerifiedBuild`, `CreateObject`, `Comment`) VALUES
-  (14400600, 9440600, 0, 33, 33, 1, 1, 0, -11777.8, 447.7, 48.81, 0, 300, 0, 0, 1, 0, 2, 0, 0, 0, '', 0, 0, 'ACF-244 rare Nightrake');
+  (14400600, 9440600, 0, 33, 33, 1, 1, 0, -11777.8, 447.7, 48.81, 0, 60, 0, 0, 1, 0, 2, 0, 0, 0, '', 0, 0, 'ACF-244 rare Nightrake');
 INSERT INTO `pool_template` (`entry`, `max_limit`, `description`) VALUES
   (244120, 1, 'ACF-244 rare Nightrake (Stranglethorn Vale)');
 INSERT INTO `pool_creature` (`guid`, `pool_entry`, `chance`, `description`) VALUES
@@ -1546,10 +1546,10 @@ INSERT INTO `quest_poi` (`QuestID`, `id`, `ObjectiveIndex`, `MapID`, `WorldMapAr
 INSERT INTO `quest_poi_points` (`QuestID`, `Idx1`, `Idx2`, `X`, `Y`, `VerifiedBuild`) VALUES
   (244243, 0, 0, -12347, 161, 0);
 INSERT INTO `creature` (`guid`, `id`, `map`, `zoneId`, `areaId`, `spawnMask`, `phaseMask`, `equipment_id`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`, `wander_distance`, `currentwaypoint`, `curhealth`, `curmana`, `MovementType`, `npcflag`, `unit_flags`, `dynamicflags`, `ScriptName`, `VerifiedBuild`, `CreateObject`, `Comment`) VALUES
-  (14400610, 9440601, 0, 33, 101, 1, 1, 1, -11478.9, -774.74, 31.78, 0.334, 300, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Headtaker Voss'),
-  (14400611, 9440601, 0, 33, 101, 1, 1, 1, -11480.5, -868.52, 37.25, 2.426, 300, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Headtaker Voss'),
-  (14400612, 9440601, 0, 33, 101, 1, 1, 1, -11525.8, -849.02, 28.82, 4.702, 300, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Headtaker Voss'),
-  (14400613, 9440601, 0, 33, 101, 1, 1, 1, -11453.4, -739.27, 29.22, 3.817, 300, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Headtaker Voss');
+  (14400610, 9440601, 0, 33, 101, 1, 1, 1, -11478.9, -774.74, 31.78, 0.334, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Headtaker Voss'),
+  (14400611, 9440601, 0, 33, 101, 1, 1, 1, -11480.5, -868.52, 37.25, 2.426, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Headtaker Voss'),
+  (14400612, 9440601, 0, 33, 101, 1, 1, 1, -11525.8, -849.02, 28.82, 4.702, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Headtaker Voss'),
+  (14400613, 9440601, 0, 33, 101, 1, 1, 1, -11453.4, -739.27, 29.22, 3.817, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Headtaker Voss');
 INSERT INTO `pool_template` (`entry`, `max_limit`, `description`) VALUES
   (244121, 1, 'ACF-244 rare Headtaker Voss (Stranglethorn Vale)');
 INSERT INTO `pool_creature` (`guid`, `pool_entry`, `chance`, `description`) VALUES
@@ -2304,10 +2304,10 @@ INSERT INTO `quest_poi` (`QuestID`, `id`, `ObjectiveIndex`, `MapID`, `WorldMapAr
 INSERT INTO `quest_poi_points` (`QuestID`, `Idx1`, `Idx2`, `X`, `Y`, `VerifiedBuild`) VALUES
   (244245, 0, 0, -12398, 168, 0);
 INSERT INTO `creature` (`guid`, `id`, `map`, `zoneId`, `areaId`, `spawnMask`, `phaseMask`, `equipment_id`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`, `wander_distance`, `currentwaypoint`, `curhealth`, `curmana`, `MovementType`, `npcflag`, `unit_flags`, `dynamicflags`, `ScriptName`, `VerifiedBuild`, `CreateObject`, `Comment`) VALUES
-  (14400620, 9440602, 0, 33, 103, 1, 1, 1, -12831.7, -745.38, 75.59, 0.559, 300, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Warlord Zan''thul'),
-  (14400621, 9440602, 0, 33, 128, 1, 1, 1, -12691.3, -471.01, 29.61, 2.598, 300, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Warlord Zan''thul'),
-  (14400622, 9440602, 0, 33, 127, 1, 1, 1, -12529.9, -740.9, 39.73, 2.51, 300, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Warlord Zan''thul'),
-  (14400623, 9440602, 0, 33, 103, 1, 1, 1, -12877.6, -573.53, 51.14, 4.524, 300, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Warlord Zan''thul');
+  (14400620, 9440602, 0, 33, 103, 1, 1, 1, -12831.7, -745.38, 75.59, 0.559, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Warlord Zan''thul'),
+  (14400621, 9440602, 0, 33, 128, 1, 1, 1, -12691.3, -471.01, 29.61, 2.598, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Warlord Zan''thul'),
+  (14400622, 9440602, 0, 33, 127, 1, 1, 1, -12529.9, -740.9, 39.73, 2.51, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Warlord Zan''thul'),
+  (14400623, 9440602, 0, 33, 103, 1, 1, 1, -12877.6, -573.53, 51.14, 4.524, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Warlord Zan''thul');
 INSERT INTO `pool_template` (`entry`, `max_limit`, `description`) VALUES
   (244122, 1, 'ACF-244 rare Warlord Zan''thul (Stranglethorn Vale)');
 INSERT INTO `pool_creature` (`guid`, `pool_entry`, `chance`, `description`) VALUES
@@ -6548,4 +6548,4 @@ INSERT INTO `pool_pool` (`pool_id`, `mother_pool`, `chance`, `description`) VALU
   (1023, 244139, 0, 'ACF-244 Rippa in the Stranglethorn Vale rare zone'),
   (1021, 244139, 0, 'ACF-244 Kurmokk in the Stranglethorn Vale rare zone'),
   (1026, 244139, 0, 'ACF-244 Verifonix in the Stranglethorn Vale rare zone');
-UPDATE `creature` SET `spawntimesecs` = 300 WHERE `guid` IN (1577, 134228, 134229, 134230, 32043, 134220, 134203, 134204, 134205, 134206, 134222, 134223, 134224, 134225, 134226, 134227, 49058, 134221, 49126, 134210, 134211, 134212, 134213, 134214, 134215, 134216, 134217, 134218, 134219, 49152, 134231, 134232, 134233, 134234, 134235);
+UPDATE `creature` SET `spawntimesecs` = 60 WHERE `guid` IN (1577, 134228, 134229, 134230, 32043, 134220, 134203, 134204, 134205, 134206, 134222, 134223, 134224, 134225, 134226, 134227, 49058, 134221, 49126, 134210, 134211, 134212, 134213, 134214, 134215, 134216, 134217, 134218, 134219, 49152, 134231, 134232, 134233, 134234, 134235);

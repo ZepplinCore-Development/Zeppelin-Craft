@@ -1,0 +1,85 @@
+From 580439fef41fd2ad4655f7dd996f4cc1d4877172 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Sat, 26 Dec 2026 10:42:23 +0800
+Subject: [PATCH] WIP: ACI-618 - a looted zone rare respawns spawntimesecs
+ after the loot
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
+---
+ src/server/game/Entities/Creature/Creature.cpp | 10 ++++++++++
+ src/server/game/Pools/ZepRares.cpp             |  5 +++++
+ src/server/game/Pools/ZepRares.h               |  6 +++++-
+ 3 files changed, 20 insertions(+), 1 deletion(-)
+
+diff --git a/src/server/game/Entities/Creature/Creature.cpp b/src/server/game/Entities/Creature/Creature.cpp
+index 9dd46cd96..661868ca8 100644
+--- a/src/server/game/Entities/Creature/Creature.cpp
++++ b/src/server/game/Entities/Creature/Creature.cpp
+@@ -50,6 +50,7 @@
+ #include "World.h"
+ #include "WorldPacket.h"
+ #include "WorldSessionMgr.h"
++#include "ZepRares.h"
+ 
+ /// @todo: this import is not necessary for compilation and marked as unused by the IDE
+ //  however, for some reasons removing it would cause a damn linking issue
+@@ -3206,6 +3207,15 @@ void Creature::AllLootRemovedFromCorpse()
+     {
+         m_corpseRemoveTime -= diff;
+     }
++
++    // Zeppelin (ACI-618): a looted zone rare respawns spawntimesecs after the loot, not after its full corpse time.
++    // The corpse stays until just before that (time to skin it), so the same spawn can come straight back.
++    if (ZepRares::IsZoneRare(m_spawnId))
++    {
++        m_respawnTime = std::min<time_t>(m_respawnTime, now + m_respawnDelay);
++        m_corpseRemoveTime = std::min<time_t>(m_corpseRemoveTime, std::max<time_t>(now, m_respawnTime - 5));
++        SaveRespawnTime(); // the time saved at death still includes the full corpse time
++    }
+ }
+ 
+ uint8 Creature::getLevelForTarget(WorldObject const* target) const
+diff --git a/src/server/game/Pools/ZepRares.cpp b/src/server/game/Pools/ZepRares.cpp
+index 1353e08a0..119b75f68 100644
+--- a/src/server/game/Pools/ZepRares.cpp
++++ b/src/server/game/Pools/ZepRares.cpp
+@@ -231,6 +231,11 @@ uint32 ZepRares::ZoneOfPool(uint32 poolId)
+     return it == sZonePools.end() ? 0 : it->second;
+ }
+ 
++bool ZepRares::IsZoneRare(ObjectGuid::LowType spawnId)
++{
++    return spawnId && sRareZone.count(spawnId);
++}
++
+ uint32 ZepRares::PickNeeded(Map* map, uint32 zonePool, std::vector<uint32> const& candidates, uint32 diedPool)
+ {
+     uint32 zoneId = ZoneOfPool(zonePool);
+diff --git a/src/server/game/Pools/ZepRares.h b/src/server/game/Pools/ZepRares.h
+index a32dcb0c4..15ac94bbe 100644
+--- a/src/server/game/Pools/ZepRares.h
++++ b/src/server/game/Pools/ZepRares.h
+@@ -3,7 +3,8 @@
+  *
+  * A pool_template whose description starts "ZEPRARE <zoneId>" is a ZONE POOL (max_limit 1). Its
+  * pool_pool children are one pool per rare: a generated rare's camp pool, or a single-spawn pool
+- * for a stock rare. When the live rare dies, its respawn timer (spawntimesecs, 300 s) runs out,
++ * for a stock rare. When the live rare dies, its respawn timer runs out (spawntimesecs, 60 s,
++ * counted from the moment it is looted; an unlooted one waits out its corpse first, ACI-618),
+  * the zone pool re-rolls (PoolGroup::SpawnObject). NEEDED FIRST (ACI-618): the roll is among the rares
+  * whose trophy quest at least one player in the zone still needs, weighted by how many need each. When
+  * nobody needs any (or the zone is empty) it is an even roll. Either way the rare that just died is
+@@ -48,6 +49,9 @@ namespace ZepRares
+     // A rare spawn was just placed by its pool: announce it to the zone, push the map state.
+     void OnPoolSpawn(Map* map, ObjectGuid::LowType spawnId);
+ 
++    // Is this spawn a rare of a ZEPRARE zone pool?
++    bool IsZoneRare(ObjectGuid::LowType spawnId);
++
+     // A creature died: a zone rare pushes the "dead" state to the zone.
+     void OnDeath(Creature* creature);
+ 
+-- 
+2.34.1
+

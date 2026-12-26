@@ -576,10 +576,10 @@ INSERT INTO `quest_poi` (`QuestID`, `id`, `ObjectiveIndex`, `MapID`, `WorldMapAr
 INSERT INTO `quest_poi_points` (`QuestID`, `Idx1`, `Idx2`, `X`, `Y`, `VerifiedBuild`) VALUES
   (244160, 0, 0, 5432, 5715, 0);
 INSERT INTO `creature` (`guid`, `id`, `map`, `zoneId`, `areaId`, `spawnMask`, `phaseMask`, `equipment_id`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`, `wander_distance`, `currentwaypoint`, `curhealth`, `curmana`, `MovementType`, `npcflag`, `unit_flags`, `dynamicflags`, `ScriptName`, `VerifiedBuild`, `CreateObject`, `Comment`) VALUES
-  (14400400, 9440400, 1, 3524, 3570, 1, 1, 1, 4702.99, 6351.63, 25.56, 4.386, 300, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Vashreen the Tideblade'),
-  (14400401, 9440400, 1, 3524, 3570, 1, 1, 1, 4704.07, 5954.23, -1.52, 3.921, 300, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Vashreen the Tideblade'),
-  (14400402, 9440400, 1, 3524, 3524, 1, 1, 1, 4779.63, 6665.83, -37.0, 4.859, 300, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Vashreen the Tideblade'),
-  (14400403, 9440400, 1, 3524, 3570, 1, 1, 1, 4558.43, 6158.43, -0.34, 4.412, 300, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Vashreen the Tideblade');
+  (14400400, 9440400, 1, 3524, 3570, 1, 1, 1, 4702.99, 6351.63, 25.56, 4.386, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Vashreen the Tideblade'),
+  (14400401, 9440400, 1, 3524, 3570, 1, 1, 1, 4704.07, 5954.23, -1.52, 3.921, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Vashreen the Tideblade'),
+  (14400402, 9440400, 1, 3524, 3524, 1, 1, 1, 4779.63, 6665.83, -37.0, 4.859, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Vashreen the Tideblade'),
+  (14400403, 9440400, 1, 3524, 3570, 1, 1, 1, 4558.43, 6158.43, -0.34, 4.412, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Vashreen the Tideblade');
 INSERT INTO `pool_template` (`entry`, `max_limit`, `description`) VALUES
   (244080, 1, 'ACF-244 rare Vashreen the Tideblade (Azuremyst Isle)');
 INSERT INTO `pool_creature` (`guid`, `pool_entry`, `chance`, `description`) VALUES
@@ -1141,10 +1141,10 @@ INSERT INTO `quest_poi` (`QuestID`, `id`, `ObjectiveIndex`, `MapID`, `WorldMapAr
 INSERT INTO `quest_poi_points` (`QuestID`, `Idx1`, `Idx2`, `X`, `Y`, `VerifiedBuild`) VALUES
   (244162, 0, 0, 5432, 5715, 0);
 INSERT INTO `creature` (`guid`, `id`, `map`, `zoneId`, `areaId`, `spawnMask`, `phaseMask`, `equipment_id`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`, `wander_distance`, `currentwaypoint`, `curhealth`, `curmana`, `MovementType`, `npcflag`, `unit_flags`, `dynamicflags`, `ScriptName`, `VerifiedBuild`, `CreateObject`, `Comment`) VALUES
-  (14400410, 9440401, 1, 3524, 3524, 1, 1, 1, 4819.26, 7186.13, 2.08, 0.963, 300, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Brrglok the Siltcaller'),
-  (14400411, 9440401, 1, 3524, 3575, 1, 1, 1, 6516.88, 6184.73, -4.89, 5.964, 300, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Brrglok the Siltcaller'),
-  (14400412, 9440401, 1, 3524, 3524, 1, 1, 1, 4249.57, 7119.83, 0.35, 0.324, 300, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Brrglok the Siltcaller'),
-  (14400413, 9440401, 1, 3524, 3575, 1, 1, 1, 6092.64, 6410.03, -2.46, 4.893, 300, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Brrglok the Siltcaller');
+  (14400410, 9440401, 1, 3524, 3524, 1, 1, 1, 4819.26, 7186.13, 2.08, 0.963, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Brrglok the Siltcaller'),
+  (14400411, 9440401, 1, 3524, 3575, 1, 1, 1, 6516.88, 6184.73, -4.89, 5.964, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Brrglok the Siltcaller'),
+  (14400412, 9440401, 1, 3524, 3524, 1, 1, 1, 4249.57, 7119.83, 0.35, 0.324, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Brrglok the Siltcaller'),
+  (14400413, 9440401, 1, 3524, 3575, 1, 1, 1, 6092.64, 6410.03, -2.46, 4.893, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Brrglok the Siltcaller');
 INSERT INTO `pool_template` (`entry`, `max_limit`, `description`) VALUES
   (244081, 1, 'ACF-244 rare Brrglok the Siltcaller (Azuremyst Isle)');
 INSERT INTO `pool_creature` (`guid`, `pool_entry`, `chance`, `description`) VALUES
@@ -1686,10 +1686,10 @@ INSERT INTO `quest_poi` (`QuestID`, `id`, `ObjectiveIndex`, `MapID`, `WorldMapAr
 INSERT INTO `quest_poi_points` (`QuestID`, `Idx1`, `Idx2`, `X`, `Y`, `VerifiedBuild`) VALUES
   (244164, 0, 0, 5420, 5624, 0);
 INSERT INTO `creature` (`guid`, `id`, `map`, `zoneId`, `areaId`, `spawnMask`, `phaseMask`, `equipment_id`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`, `wander_distance`, `currentwaypoint`, `curhealth`, `curmana`, `MovementType`, `npcflag`, `unit_flags`, `dynamicflags`, `ScriptName`, `VerifiedBuild`, `CreateObject`, `Comment`) VALUES
-  (14400420, 9440402, 1, 3524, 3571, 1, 1, 1, 5043.85, 6551.13, 12.49, 5.395, 300, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Grimbristle the Maddened'),
-  (14400421, 9440402, 1, 3524, 3571, 1, 1, 1, 4906.94, 6587.33, 26.17, 2.818, 300, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Grimbristle the Maddened'),
-  (14400422, 9440402, 1, 3524, 3524, 1, 1, 1, 4950.95, 6449.63, 26.25, 2.205, 300, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Grimbristle the Maddened'),
-  (14400423, 9440402, 1, 3524, 3571, 1, 1, 1, 5160.87, 6511.03, 9.97, 0.019, 300, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Grimbristle the Maddened');
+  (14400420, 9440402, 1, 3524, 3571, 1, 1, 1, 5043.85, 6551.13, 12.49, 5.395, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Grimbristle the Maddened'),
+  (14400421, 9440402, 1, 3524, 3571, 1, 1, 1, 4906.94, 6587.33, 26.17, 2.818, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Grimbristle the Maddened'),
+  (14400422, 9440402, 1, 3524, 3524, 1, 1, 1, 4950.95, 6449.63, 26.25, 2.205, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Grimbristle the Maddened'),
+  (14400423, 9440402, 1, 3524, 3571, 1, 1, 1, 5160.87, 6511.03, 9.97, 0.019, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Grimbristle the Maddened');
 INSERT INTO `pool_template` (`entry`, `max_limit`, `description`) VALUES
   (244082, 1, 'ACF-244 rare Grimbristle the Maddened (Azuremyst Isle)');
 INSERT INTO `pool_creature` (`guid`, `pool_entry`, `chance`, `description`) VALUES
@@ -2233,10 +2233,10 @@ INSERT INTO `quest_poi` (`QuestID`, `id`, `ObjectiveIndex`, `MapID`, `WorldMapAr
 INSERT INTO `quest_poi_points` (`QuestID`, `Idx1`, `Idx2`, `X`, `Y`, `VerifiedBuild`) VALUES
   (244166, 0, 0, 5396, 5607, 0);
 INSERT INTO `creature` (`guid`, `id`, `map`, `zoneId`, `areaId`, `spawnMask`, `phaseMask`, `equipment_id`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`, `wander_distance`, `currentwaypoint`, `curhealth`, `curmana`, `MovementType`, `npcflag`, `unit_flags`, `dynamicflags`, `ScriptName`, `VerifiedBuild`, `CreateObject`, `Comment`) VALUES
-  (14400430, 9440403, 1, 3524, 3524, 1, 1, 0, 5573.5, 5187.83, -2.19, 2.271, 300, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Clackjaw the Barbed'),
-  (14400431, 9440403, 1, 3524, 3524, 1, 1, 0, 4830.97, 6748.13, -5.38, 3.089, 300, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Clackjaw the Barbed'),
-  (14400432, 9440403, 1, 3524, 3915, 1, 1, 0, 6720.77, 5784.33, -5.01, 6.105, 300, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Clackjaw the Barbed'),
-  (14400433, 9440403, 1, 3524, 3524, 1, 1, 0, 6325.42, 5126.73, 0.75, 0.755, 300, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Clackjaw the Barbed');
+  (14400430, 9440403, 1, 3524, 3524, 1, 1, 0, 5573.5, 5187.83, -2.19, 2.271, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Clackjaw the Barbed'),
+  (14400431, 9440403, 1, 3524, 3524, 1, 1, 0, 4830.97, 6748.13, -5.38, 3.089, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Clackjaw the Barbed'),
+  (14400432, 9440403, 1, 3524, 3915, 1, 1, 0, 6720.77, 5784.33, -5.01, 6.105, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Clackjaw the Barbed'),
+  (14400433, 9440403, 1, 3524, 3524, 1, 1, 0, 6325.42, 5126.73, 0.75, 0.755, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Clackjaw the Barbed');
 INSERT INTO `pool_template` (`entry`, `max_limit`, `description`) VALUES
   (244083, 1, 'ACF-244 rare Clackjaw the Barbed (Azuremyst Isle)');
 INSERT INTO `pool_creature` (`guid`, `pool_entry`, `chance`, `description`) VALUES
@@ -2786,10 +2786,10 @@ INSERT INTO `quest_poi` (`QuestID`, `id`, `ObjectiveIndex`, `MapID`, `WorldMapAr
 INSERT INTO `quest_poi_points` (`QuestID`, `Idx1`, `Idx2`, `X`, `Y`, `VerifiedBuild`) VALUES
   (244168, 0, 0, 5432, 5715, 0);
 INSERT INTO `creature` (`guid`, `id`, `map`, `zoneId`, `areaId`, `spawnMask`, `phaseMask`, `equipment_id`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`, `wander_distance`, `currentwaypoint`, `curhealth`, `curmana`, `MovementType`, `npcflag`, `unit_flags`, `dynamicflags`, `ScriptName`, `VerifiedBuild`, `CreateObject`, `Comment`) VALUES
-  (14400440, 9440404, 1, 3524, 3567, 1, 1, 1, 5214.22, 6174.63, 15.86, 1.42, 300, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Sedrael Sunthief'),
-  (14400441, 9440404, 1, 3524, 3578, 1, 1, 1, 6333.07, 5432.13, 22.09, 3.556, 300, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Sedrael Sunthief'),
-  (14400442, 9440404, 1, 3524, 3524, 1, 1, 1, 6135.38, 6166.53, 13.35, 5.61, 300, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Sedrael Sunthief'),
-  (14400443, 9440404, 1, 3524, 3568, 1, 1, 1, 5160.81, 5470.43, 19.37, 0.756, 300, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Sedrael Sunthief');
+  (14400440, 9440404, 1, 3524, 3567, 1, 1, 1, 5214.22, 6174.63, 15.86, 1.42, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Sedrael Sunthief'),
+  (14400441, 9440404, 1, 3524, 3578, 1, 1, 1, 6333.07, 5432.13, 22.09, 3.556, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Sedrael Sunthief'),
+  (14400442, 9440404, 1, 3524, 3524, 1, 1, 1, 6135.38, 6166.53, 13.35, 5.61, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Sedrael Sunthief'),
+  (14400443, 9440404, 1, 3524, 3568, 1, 1, 1, 5160.81, 5470.43, 19.37, 0.756, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Sedrael Sunthief');
 INSERT INTO `pool_template` (`entry`, `max_limit`, `description`) VALUES
   (244084, 1, 'ACF-244 rare Sedrael Sunthief (Azuremyst Isle)');
 INSERT INTO `pool_creature` (`guid`, `pool_entry`, `chance`, `description`) VALUES
@@ -3327,7 +3327,7 @@ INSERT INTO `quest_poi` (`QuestID`, `id`, `ObjectiveIndex`, `MapID`, `WorldMapAr
 INSERT INTO `quest_poi_points` (`QuestID`, `Idx1`, `Idx2`, `X`, `Y`, `VerifiedBuild`) VALUES
   (244170, 0, 0, 5396, 5607, 0);
 INSERT INTO `creature` (`guid`, `id`, `map`, `zoneId`, `areaId`, `spawnMask`, `phaseMask`, `equipment_id`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`, `wander_distance`, `currentwaypoint`, `curhealth`, `curmana`, `MovementType`, `npcflag`, `unit_flags`, `dynamicflags`, `ScriptName`, `VerifiedBuild`, `CreateObject`, `Comment`) VALUES
-  (14400450, 9440405, 1, 3524, 3524, 1, 1, 0, 5716.04, 6122.73, 0.84, 0, 300, 0, 0, 1, 0, 2, 0, 0, 0, '', 0, 0, 'ACF-244 rare Duskfang the Prowler');
+  (14400450, 9440405, 1, 3524, 3524, 1, 1, 0, 5716.04, 6122.73, 0.84, 0, 60, 0, 0, 1, 0, 2, 0, 0, 0, '', 0, 0, 'ACF-244 rare Duskfang the Prowler');
 INSERT INTO `pool_template` (`entry`, `max_limit`, `description`) VALUES
   (244085, 1, 'ACF-244 rare Duskfang the Prowler (Azuremyst Isle)');
 INSERT INTO `pool_creature` (`guid`, `pool_entry`, `chance`, `description`) VALUES
@@ -4189,7 +4189,7 @@ INSERT INTO `quest_poi` (`QuestID`, `id`, `ObjectiveIndex`, `MapID`, `WorldMapAr
 INSERT INTO `quest_poi_points` (`QuestID`, `Idx1`, `Idx2`, `X`, `Y`, `VerifiedBuild`) VALUES
   (244172, 0, 0, 5420, 5624, 0);
 INSERT INTO `creature` (`guid`, `id`, `map`, `zoneId`, `areaId`, `spawnMask`, `phaseMask`, `equipment_id`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`, `wander_distance`, `currentwaypoint`, `curhealth`, `curmana`, `MovementType`, `npcflag`, `unit_flags`, `dynamicflags`, `ScriptName`, `VerifiedBuild`, `CreateObject`, `Comment`) VALUES
-  (14400460, 9440406, 1, 3524, 3639, 1, 1, 0, 4429.91, 7290.73, 7.7, 0, 300, 0, 0, 1, 0, 2, 0, 0, 0, '', 0, 0, 'ACF-244 rare Hollowhoot the Raving');
+  (14400460, 9440406, 1, 3524, 3639, 1, 1, 0, 4429.91, 7290.73, 7.7, 0, 60, 0, 0, 1, 0, 2, 0, 0, 0, '', 0, 0, 'ACF-244 rare Hollowhoot the Raving');
 INSERT INTO `pool_template` (`entry`, `max_limit`, `description`) VALUES
   (244086, 1, 'ACF-244 rare Hollowhoot the Raving (Azuremyst Isle)');
 INSERT INTO `pool_creature` (`guid`, `pool_entry`, `chance`, `description`) VALUES
@@ -4937,7 +4937,7 @@ INSERT INTO `quest_poi` (`QuestID`, `id`, `ObjectiveIndex`, `MapID`, `WorldMapAr
 INSERT INTO `quest_poi_points` (`QuestID`, `Idx1`, `Idx2`, `X`, `Y`, `VerifiedBuild`) VALUES
   (244174, 0, 0, 5396, 5607, 0);
 INSERT INTO `creature` (`guid`, `id`, `map`, `zoneId`, `areaId`, `spawnMask`, `phaseMask`, `equipment_id`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`, `wander_distance`, `currentwaypoint`, `curhealth`, `curmana`, `MovementType`, `npcflag`, `unit_flags`, `dynamicflags`, `ScriptName`, `VerifiedBuild`, `CreateObject`, `Comment`) VALUES
-  (14400470, 9440407, 1, 3524, 3524, 1, 1, 0, 6095.2, 5889.03, 9.88, 0, 300, 0, 0, 1, 0, 2, 0, 0, 0, '', 0, 0, 'ACF-244 rare Old Longshanks');
+  (14400470, 9440407, 1, 3524, 3524, 1, 1, 0, 6095.2, 5889.03, 9.88, 0, 60, 0, 0, 1, 0, 2, 0, 0, 0, '', 0, 0, 'ACF-244 rare Old Longshanks');
 INSERT INTO `pool_template` (`entry`, `max_limit`, `description`) VALUES
   (244087, 1, 'ACF-244 rare Old Longshanks (Azuremyst Isle)');
 INSERT INTO `pool_creature` (`guid`, `pool_entry`, `chance`, `description`) VALUES

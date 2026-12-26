@@ -158,7 +158,7 @@ def bring_up(entry, map_id, zone=None, home=None, log=print, budget=1500):
     In GM mode (.gm on: creatures ignore the bot, its swings still land) read the live rare (`.zeprare`),
     teleport to it (`.go xyz` = its CURRENT position, so a patroller is met too), kill it with Death Touch
     (`_death_touch`; the bot's own attacks are the fallback), then `.respawn creature guid` its spawn so the zone
-    pool rolls the next rare at once instead of after 300 s. `.die` is no use: chat.say runs after combat.kill returns, and that clears the selection.
+    pool rolls the next rare at once instead of after the respawn time. `.die` is no use: chat.say runs after combat.kill returns, and that clears the selection.
     `.zeprare` answers for the zone the GM STANDS IN: a character outside the plan's zone (`zone`) is first sent
     to `home` (x, y, z: the rare's own spawn point), else it cycles another zone's rare forever.
     `.go xyz x y` without z lands on the lowest ground (a canyon floor under a mesa rare: "too far" every kill),

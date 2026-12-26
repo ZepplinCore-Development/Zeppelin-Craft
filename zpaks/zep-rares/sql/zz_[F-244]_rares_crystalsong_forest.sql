@@ -749,7 +749,7 @@ INSERT INTO `quest_poi` (`QuestID`, `id`, `ObjectiveIndex`, `MapID`, `WorldMapAr
 INSERT INTO `quest_poi_points` (`QuestID`, `Idx1`, `Idx2`, `X`, `Y`, `VerifiedBuild`) VALUES
   (244121, 0, 0, 5801, 793, 0);
 INSERT INTO `creature` (`guid`, `id`, `map`, `zoneId`, `areaId`, `spawnMask`, `phaseMask`, `equipment_id`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`, `wander_distance`, `currentwaypoint`, `curhealth`, `curmana`, `MovementType`, `npcflag`, `unit_flags`, `dynamicflags`, `ScriptName`, `VerifiedBuild`, `CreateObject`, `Comment`) VALUES
-  (14400300, 9440300, 571, 2817, 4554, 1, 1, 0, 5258.57, -810.27, 175.49, 0, 300, 0, 0, 1, 0, 2, 0, 0, 0, '', 0, 0, 'ACF-244 rare Gnarlwither the Unbound');
+  (14400300, 9440300, 571, 2817, 4554, 1, 1, 0, 5258.57, -810.27, 175.49, 0, 60, 0, 0, 1, 0, 2, 0, 0, 0, '', 0, 0, 'ACF-244 rare Gnarlwither the Unbound');
 INSERT INTO `pool_template` (`entry`, `max_limit`, `description`) VALUES
   (244060, 1, 'ACF-244 rare Gnarlwither the Unbound (Crystalsong Forest)');
 INSERT INTO `pool_creature` (`guid`, `pool_entry`, `chance`, `description`) VALUES
@@ -1625,10 +1625,10 @@ INSERT INTO `quest_poi` (`QuestID`, `id`, `ObjectiveIndex`, `MapID`, `WorldMapAr
 INSERT INTO `quest_poi_points` (`QuestID`, `Idx1`, `Idx2`, `X`, `Y`, `VerifiedBuild`) VALUES
   (244123, 0, 0, 5893, 471, 0);
 INSERT INTO `creature` (`guid`, `id`, `map`, `zoneId`, `areaId`, `spawnMask`, `phaseMask`, `equipment_id`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`, `wander_distance`, `currentwaypoint`, `curhealth`, `curmana`, `MovementType`, `npcflag`, `unit_flags`, `dynamicflags`, `ScriptName`, `VerifiedBuild`, `CreateObject`, `Comment`) VALUES
-  (14400310, 9440301, 571, 2817, 4554, 1, 1, 1, 5390.1, -753.65, 156.88, 1.733, 300, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Ilvaris the Unresting'),
-  (14400311, 9440301, 571, 2817, 4554, 1, 1, 1, 5499.51, -512.95, 162.29, 5.438, 300, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Ilvaris the Unresting'),
-  (14400312, 9440301, 571, 2817, 4554, 1, 1, 1, 5304.41, -567.68, 166.74, 1.763, 300, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Ilvaris the Unresting'),
-  (14400313, 9440301, 571, 2817, 4554, 1, 1, 1, 5417.21, -931.17, 163.03, 4.082, 300, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Ilvaris the Unresting');
+  (14400310, 9440301, 571, 2817, 4554, 1, 1, 1, 5390.1, -753.65, 156.88, 1.733, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Ilvaris the Unresting'),
+  (14400311, 9440301, 571, 2817, 4554, 1, 1, 1, 5499.51, -512.95, 162.29, 5.438, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Ilvaris the Unresting'),
+  (14400312, 9440301, 571, 2817, 4554, 1, 1, 1, 5304.41, -567.68, 166.74, 1.763, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Ilvaris the Unresting'),
+  (14400313, 9440301, 571, 2817, 4554, 1, 1, 1, 5417.21, -931.17, 163.03, 4.082, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Ilvaris the Unresting');
 INSERT INTO `pool_template` (`entry`, `max_limit`, `description`) VALUES
   (244061, 1, 'ACF-244 rare Ilvaris the Unresting (Crystalsong Forest)');
 INSERT INTO `pool_creature` (`guid`, `pool_entry`, `chance`, `description`) VALUES
@@ -2348,7 +2348,7 @@ INSERT INTO `quest_poi` (`QuestID`, `id`, `ObjectiveIndex`, `MapID`, `WorldMapAr
 INSERT INTO `quest_poi_points` (`QuestID`, `Idx1`, `Idx2`, `X`, `Y`, `VerifiedBuild`) VALUES
   (244125, 0, 0, 5916, 627, 0);
 INSERT INTO `creature` (`guid`, `id`, `map`, `zoneId`, `areaId`, `spawnMask`, `phaseMask`, `equipment_id`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`, `wander_distance`, `currentwaypoint`, `curhealth`, `curmana`, `MovementType`, `npcflag`, `unit_flags`, `dynamicflags`, `ScriptName`, `VerifiedBuild`, `CreateObject`, `Comment`) VALUES
-  (14400320, 9440302, 571, 2817, 2817, 1, 1, 0, 5402.95, 184.41, 156.23, 0, 300, 0, 0, 1, 0, 2, 0, 0, 0, '', 0, 0, 'ACF-244 rare Crystalfang');
+  (14400320, 9440302, 571, 2817, 2817, 1, 1, 0, 5402.95, 184.41, 156.23, 0, 60, 0, 0, 1, 0, 2, 0, 0, 0, '', 0, 0, 'ACF-244 rare Crystalfang');
 INSERT INTO `pool_template` (`entry`, `max_limit`, `description`) VALUES
   (244062, 1, 'ACF-244 rare Crystalfang (Crystalsong Forest)');
 INSERT INTO `pool_creature` (`guid`, `pool_entry`, `chance`, `description`) VALUES
@@ -3223,10 +3223,10 @@ INSERT INTO `quest_poi` (`QuestID`, `id`, `ObjectiveIndex`, `MapID`, `WorldMapAr
 INSERT INTO `quest_poi_points` (`QuestID`, `Idx1`, `Idx2`, `X`, `Y`, `VerifiedBuild`) VALUES
   (244127, 0, 0, 5893, 471, 0);
 INSERT INTO `creature` (`guid`, `id`, `map`, `zoneId`, `areaId`, `spawnMask`, `phaseMask`, `equipment_id`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`, `wander_distance`, `currentwaypoint`, `curhealth`, `curmana`, `MovementType`, `npcflag`, `unit_flags`, `dynamicflags`, `ScriptName`, `VerifiedBuild`, `CreateObject`, `Comment`) VALUES
-  (14400330, 9440303, 571, 2817, 4555, 1, 1, 1, 5434.4, 783.97, 182.77, 0.573, 300, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Kalythos the Spellscale'),
-  (14400331, 9440303, 571, 2817, 4556, 1, 1, 1, 5715.94, 1004.29, 174.56, 2.478, 300, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Kalythos the Spellscale'),
-  (14400332, 9440303, 571, 2817, 4555, 1, 1, 1, 5327.01, 555.27, 221.1, 0.681, 300, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Kalythos the Spellscale'),
-  (14400333, 9440303, 571, 2817, 2817, 1, 1, 1, 5540.9, 941.6, 227.98, 0.259, 300, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Kalythos the Spellscale');
+  (14400330, 9440303, 571, 2817, 4555, 1, 1, 1, 5434.4, 783.97, 182.77, 0.573, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Kalythos the Spellscale'),
+  (14400331, 9440303, 571, 2817, 4556, 1, 1, 1, 5715.94, 1004.29, 174.56, 2.478, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Kalythos the Spellscale'),
+  (14400332, 9440303, 571, 2817, 4555, 1, 1, 1, 5327.01, 555.27, 221.1, 0.681, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Kalythos the Spellscale'),
+  (14400333, 9440303, 571, 2817, 2817, 1, 1, 1, 5540.9, 941.6, 227.98, 0.259, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Kalythos the Spellscale');
 INSERT INTO `pool_template` (`entry`, `max_limit`, `description`) VALUES
   (244063, 1, 'ACF-244 rare Kalythos the Spellscale (Crystalsong Forest)');
 INSERT INTO `pool_creature` (`guid`, `pool_entry`, `chance`, `description`) VALUES

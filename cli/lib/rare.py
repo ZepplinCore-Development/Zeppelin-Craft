@@ -38,7 +38,8 @@ POOL_BASE = 244000        # pool_template entries 244000-244999: 20 per zone slo
 STOCK_POOL_OFF = 10       # stock rare j: pool POOL_BASE + 20*slot + 10 + j (generated rares + i, i < 10)
 ZONE_POOL_OFF = 19        # the zone pool: POOL_BASE + 20*slot + 19, description "ZEPRARE <zoneId> ..." (core ZepRares)
 ZONES_POOL0, ZONES_POOL1 = 247000, 247999   # `zep world rare zones` pool block (rare_zones.POOL0/POOL1)
-ZONE_RESPAWN = 300        # every zone rare respawns 5 min after a kill: the zone pool then rolls a DIFFERENT rare
+ZONE_RESPAWN = 60         # seconds from a zone rare being looted to the next roll (core Creature::AllLootRemovedFromCorpse, ACI-618);
+#                           an unlooted one first waits out Corpse.Decay.RARE (300 s)
 QUEST_BASE = 244000       # quest ids 244000-246999: 40 per zone slot (generated rares 2i/2i+1, stock rares +20)
 QUEST_SPAN = 3000
 QUEST_STRIDE = 40

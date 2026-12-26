@@ -309,7 +309,7 @@ def rare_zones_cmd(do_build):
     \b
     --build then, in order:
       zep world creature normal          (rare elites -> rank 4 rare: de-L33TER, creatures.json Rare_Hunts)
-      zep world sql changed              (pools + 300 s respawn; the core loads ZEPRARE pools at BOOT: reboot)
+      zep world sql changed              (pools + 60 s respawn; the core loads ZEPRARE pools at BOOT: reboot)
       zep build patch-mpq -p A --parse-build   (ZepRaresData.lua: map bounds of every rare zone)
     Pools 247000-247999 (zone pools 247000+, one-rare pools 247100+).
     """

@@ -774,10 +774,10 @@ INSERT INTO `quest_poi` (`QuestID`, `id`, `ObjectiveIndex`, `MapID`, `WorldMapAr
 INSERT INTO `quest_poi_points` (`QuestID`, `Idx1`, `Idx2`, `X`, `Y`, `VerifiedBuild`) VALUES
   (244201, 0, 0, -1178, 1870, 0);
 INSERT INTO `creature` (`guid`, `id`, `map`, `zoneId`, `areaId`, `spawnMask`, `phaseMask`, `equipment_id`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`, `wander_distance`, `currentwaypoint`, `curhealth`, `curmana`, `MovementType`, `npcflag`, `unit_flags`, `dynamicflags`, `ScriptName`, `VerifiedBuild`, `CreateObject`, `Comment`) VALUES
-  (14400500, 9440500, 1, 405, 609, 1, 1, 1, -888.4, 915.09, 90.29, 2.69, 300, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Hakar Stormhoof'),
-  (14400501, 9440500, 1, 405, 609, 1, 1, 1, -1063.02, 913.02, 91.84, 1.32, 300, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Hakar Stormhoof'),
-  (14400502, 9440500, 1, 405, 609, 1, 1, 1, -842.32, 1067.37, 91.22, 2.308, 300, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Hakar Stormhoof'),
-  (14400503, 9440500, 1, 405, 609, 1, 1, 1, -785.95, 1017.0, 89.59, 4.321, 300, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Hakar Stormhoof');
+  (14400500, 9440500, 1, 405, 609, 1, 1, 1, -888.4, 915.09, 90.29, 2.69, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Hakar Stormhoof'),
+  (14400501, 9440500, 1, 405, 609, 1, 1, 1, -1063.02, 913.02, 91.84, 1.32, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Hakar Stormhoof'),
+  (14400502, 9440500, 1, 405, 609, 1, 1, 1, -842.32, 1067.37, 91.22, 2.308, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Hakar Stormhoof'),
+  (14400503, 9440500, 1, 405, 609, 1, 1, 1, -785.95, 1017.0, 89.59, 4.321, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Hakar Stormhoof');
 INSERT INTO `pool_template` (`entry`, `max_limit`, `description`) VALUES
   (244100, 1, 'ACF-244 rare Hakar Stormhoof (Desolace)');
 INSERT INTO `pool_creature` (`guid`, `pool_entry`, `chance`, `description`) VALUES
@@ -1500,7 +1500,7 @@ INSERT INTO `quest_poi` (`QuestID`, `id`, `ObjectiveIndex`, `MapID`, `WorldMapAr
 INSERT INTO `quest_poi_points` (`QuestID`, `Idx1`, `Idx2`, `X`, `Y`, `VerifiedBuild`) VALUES
   (244203, 0, 0, -1221, 1742, 0);
 INSERT INTO `creature` (`guid`, `id`, `map`, `zoneId`, `areaId`, `spawnMask`, `phaseMask`, `equipment_id`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`, `wander_distance`, `currentwaypoint`, `curhealth`, `curmana`, `MovementType`, `npcflag`, `unit_flags`, `dynamicflags`, `ScriptName`, `VerifiedBuild`, `CreateObject`, `Comment`) VALUES
-  (14400510, 9440501, 1, 405, 405, 1, 1, 0, -912.32, 1454.18, 61.76, 0, 300, 0, 0, 1, 0, 2, 0, 0, 0, '', 0, 0, 'ACF-244 rare Old Stormback');
+  (14400510, 9440501, 1, 405, 405, 1, 1, 0, -912.32, 1454.18, 61.76, 0, 60, 0, 0, 1, 0, 2, 0, 0, 0, '', 0, 0, 'ACF-244 rare Old Stormback');
 INSERT INTO `pool_template` (`entry`, `max_limit`, `description`) VALUES
   (244101, 1, 'ACF-244 rare Old Stormback (Desolace)');
 INSERT INTO `pool_creature` (`guid`, `pool_entry`, `chance`, `description`) VALUES
@@ -2595,10 +2595,10 @@ INSERT INTO `quest_poi` (`QuestID`, `id`, `ObjectiveIndex`, `MapID`, `WorldMapAr
 INSERT INTO `quest_poi_points` (`QuestID`, `Idx1`, `Idx2`, `X`, `Y`, `VerifiedBuild`) VALUES
   (244205, 0, 0, -1733, 3185, 0);
 INSERT INTO `creature` (`guid`, `id`, `map`, `zoneId`, `areaId`, `spawnMask`, `phaseMask`, `equipment_id`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`, `wander_distance`, `currentwaypoint`, `curhealth`, `curmana`, `MovementType`, `npcflag`, `unit_flags`, `dynamicflags`, `ScriptName`, `VerifiedBuild`, `CreateObject`, `Comment`) VALUES
-  (14400520, 9440502, 1, 405, 602, 1, 1, 0, -2043.75, 1747.92, 86.49, 5.094, 300, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Kezzik the Barbed'),
-  (14400521, 9440502, 1, 405, 598, 1, 1, 0, -2003.02, 2949.23, 45.55, 0.052, 300, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Kezzik the Barbed'),
-  (14400522, 9440502, 1, 405, 405, 1, 1, 0, -1692.72, 1359.06, 61.85, 3.811, 300, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Kezzik the Barbed'),
-  (14400523, 9440502, 1, 405, 602, 1, 1, 0, -2154.05, 2180.08, 70.56, 3.762, 300, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Kezzik the Barbed');
+  (14400520, 9440502, 1, 405, 602, 1, 1, 0, -2043.75, 1747.92, 86.49, 5.094, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Kezzik the Barbed'),
+  (14400521, 9440502, 1, 405, 598, 1, 1, 0, -2003.02, 2949.23, 45.55, 0.052, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Kezzik the Barbed'),
+  (14400522, 9440502, 1, 405, 405, 1, 1, 0, -1692.72, 1359.06, 61.85, 3.811, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Kezzik the Barbed'),
+  (14400523, 9440502, 1, 405, 602, 1, 1, 0, -2154.05, 2180.08, 70.56, 3.762, 60, 5, 0, 1, 0, 1, 0, 0, 0, '', 0, 0, 'ACF-244 rare Kezzik the Barbed');
 INSERT INTO `pool_template` (`entry`, `max_limit`, `description`) VALUES
   (244102, 1, 'ACF-244 rare Kezzik the Barbed (Desolace)');
 INSERT INTO `pool_creature` (`guid`, `pool_entry`, `chance`, `description`) VALUES
@@ -7143,4 +7143,4 @@ INSERT INTO `pool_pool` (`pool_id`, `mother_pool`, `chance`, `description`) VALU
   (244114, 244119, 0, 'ACF-244 Giggler in the Desolace rare zone'),
   (244115, 244119, 0, 'ACF-244 Accursed Slitherblade in the Desolace rare zone'),
   (244116, 244119, 0, 'ACF-244 Crusty in the Desolace rare zone');
-UPDATE `creature` SET `spawntimesecs` = 300 WHERE `guid` IN (300768, 51848, 51850, 51849, 51847, 51846, 27825);
+UPDATE `creature` SET `spawntimesecs` = 60 WHERE `guid` IN (300768, 51848, 51850, 51849, 51847, 51846, 27825);
