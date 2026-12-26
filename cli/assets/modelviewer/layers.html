@@ -1798,13 +1798,15 @@ function openAsset(e) {
   const groups = e.tab === 'display' ? e.panes.map(p => ({ key: p.option, sources: p.sources, file: p, reps: {} })) : swapCards(e);
   const implied = e.tab === 'display' ? viaModel(e) : null;
   const allDs = repEntries(e.path);
+  const fileWins = fileModelWins(e, c), rl = riderlessPick(e, c);      // another card is this display's chosen one
   $('panes').innerHTML = groups.map((g, k) => {
     const p = g.file, st = p.stats || {};
     const vs = g.variants || null;
     // a key merged into this card (same look, or another retroport of the same retail model) is this card
     const isKey = (x) => (vs ? vs.some(v => v.key === x) : x === g.key) || ((g.file || {}).same_look || []).includes(x);
     const swapOk = !g.swap || ((choices.mesh[g.swap.entry.path] || {}).option || g.swap.entry.current) === g.swap.pane.option;
-    const chosen = swapOk && (c ? isKey(splitKey(c, e)) : implied ? isKey(splitKey(implied, e)) : false);
+    const beaten = !!fileWins || (!!rl.wins && g.key === rl.own.option);
+    const chosen = !beaten && swapOk && (c ? isKey(splitKey(c, e)) : implied ? isKey(splitKey(implied, e)) : false);
     const ids = Object.keys(g.reps);
     // the looks this option gives the model's displays: one per target model, plus the file
     // itself for the displays it leaves on it. 2+ looks = a wide card, every look full size.
@@ -1887,7 +1889,10 @@ function openAsset(e) {
   $('panes').querySelectorAll('.use').forEach(b => b.onclick = () => {
     const g0 = groups[+b.dataset.k], vsel = $('panes').querySelector(`select[data-var="${b.dataset.k}"]`);
     const g = g0.variants ? g0.variants[vsel ? +vsel.value : g0.def] : g0;
-    if (e.tab === 'display' || isItem || e.tab === 'item') save(kindOf(e), keyOf(e), e, g.key);
+    if (rl.wins && rl.shown && g.key === rl.own.option) {   // another version of this model is picked: back to the one drawn here
+      save('display', String(e.display), e, g.key, {}, false).then(ok => ok && saveModel(rl.M, rl.shown)).then(() => openDisplay(e.display));
+    }
+    else if (e.tab === 'display' || isItem || e.tab === 'item') save(kindOf(e), keyOf(e), e, g.key);
     else if (g.swap) save('mesh', g.swap.entry.path, g.swap.entry, g.swap.pane.option, {}, false).then(ok => ok && saveModel(e, g));
     else saveModel(e, g);
   });
@@ -1937,8 +1942,8 @@ function openAsset(e) {
   // display's skins. A pick here is the model pick (Travis Coomingham / kobold display 26).
   if (e.tab === 'display' && e.panes.length <= 1) {
     const ent = customList.find(x => x.display === e.display) || {};
-    const M = assets.find(a => a.tab === 'creature' && (a.path === (e.panes[0] || {}).model || a.path === ent.path));
-    if (M && M.panes.length > 1) {
+    const M = fileModelOf(e);
+    if (M) {
       const anchor = $('panes').querySelector('.pane');
       const draw = () => modelOptions(M).forEach(g => {
         const p = g.file, packs = p.sources.filter(x => x !== 'stock' && x !== 'retail').sort();
@@ -1951,11 +1956,11 @@ function openAsset(e) {
         const sc = own.scale || 1, r = sc / (p.scale || 1);   // its camera was framed at the sample's scale
         const pp = { ...p, display: e.display, skins: sk.some(Boolean) ? sk : p.skins, scale: sc, mesh: own.mesh || p.mesh,
           camera: p.camera && r !== 1 ? { ...p.camera, target: p.camera.target.map(v => v * r), dist: p.camera.dist * r } : p.camera };
-        const chosenM = (choices.mesh[M.path] || {}).option === g.key;
+        const pickedM = splitKey(choices.mesh[M.path], M) === g.key, chosenM = fileWins === g.key;
         const div = document.createElement('div');
         div.className = 'pane' + (chosenM ? ' chosen' : '');
         div.innerHTML = `<iframe src="${paneUrl(pp, Object.keys(ovr).length ? { ovr } : {})}" loading="lazy"></iframe>
-          <div class="info"><div class="h"><b>${esc(label(g.sources))}</b><span class="chip" title="Which file of ${esc(M.path)} ships: one file for every display of that model">model-level</span>${p.option === M.current ? '<span class="chip">current file</span>' : ''}${rpChip(p)}${lookChip(p)}</div>
+          <div class="info"><div class="h"><b>${esc(label(g.sources))}</b><span class="chip" title="Which file of ${esc(M.path)} ships: one file for every display of that model">model-level</span>${p.option === M.current ? '<span class="chip">current file</span>' : ''}${pickedM && !chosenM ? MODEL_PICK_CHIP : ''}${rpChip(p)}${lookChip(p)}</div>
           <div class="stats">${paneStatsLine(p)}</div><div class="stats">model: ${esc(M.path)}</div>
           ${provBox(p)}<button class="use">${chosenM ? 'Chosen (model)' : 'Use this for the model'}</button>${ent.path === M.path ? `<button class="usecust" title="Tune display ${e.display}'s geosets and skins on this file">Edit</button>` : ''}</div>`;
         div.querySelector('.use').onclick = () => saveModel(M, g);
@@ -2624,6 +2629,44 @@ function loadCustTex() {
     .then(r => r.ok ? r.json() : {}).catch(() => ({})).then(d => { custTex = d.tex || d; custSets = d.sets || {}; });
   return custTexLoading;
 }
+// ---- one chosen card per display (ACT-216) -----------------------------------------------------
+// A display's own pick decides it; a model pick (which FILE ships at a path) shows as a 'model pick' chip. The
+// model's card takes the green box from the display's only when curate ships that file: no own pick, or an own
+// pick on the same path that is OLDER than the model pick (hd_curate_v2: the later pick wins).
+const MODEL_PICK_CHIP = '<span class="chip" title="The model pick: this file ships for the displays that follow the model. This display is decided by the card with the green box">model pick</span>';
+const laterPick = (a, b) => String((a || {}).at || '') > String((b || {}).at || '');
+// the lone-card display page's model card (its file options are drawn beside the display's own card)
+function fileModelOf(e) {
+  if (e.tab !== 'display' || e.panes.length > 1) return null;
+  const ent = customList.find(x => x.display === e.display) || {};
+  const M = assets.find(a => a.tab === 'creature' && (a.path === (e.panes[0] || {}).model || a.path === ent.path));
+  return M && M.panes.length > 1 ? M : null;
+}
+// -> the model option (key) that is this display's chosen card, or null
+function fileModelWins(e, c) {
+  const M = fileModelOf(e), mp = M && choices.mesh[M.path];
+  if (!mp) return null;
+  const k = splitKey(mp, M), p0 = e.panes[0];
+  if (!modelOptions(M).some(g => g.key === k)) return null;
+  if (!c || (c.option === 'custom' && !choices.custom[String(e.display)])) return k;   // no own pick, or one whose edit is gone
+  return p0 && p0.model === M.path && splitKey(c, e) === p0.option && laterPick(mp, c) ? k : null;
+}
+// F-220 riderless mounts: our card on a mount display, its model's card, and the version that ships when the
+// display is on our card but the model pick is a later pick of ANOTHER file (our card shows one file of the model)
+function riderlessPick(e, c) {
+  const own = e.tab === 'display' && ((mountRiders.links || {})[e.display] || []).length
+    && (e.panes || []).find(p => (p.sources || []).includes('zep-mounted-npcs'));
+  const M = own && assets.find(a => a.tab === 'creature' && a.path === own.model);
+  if (!M) return { own: own || null, on: false, wins: null, M: null, shown: null };
+  const on = splitKey(c || viaModel(e), e) === own.option, mp = choices.mesh[M.path];
+  const g = mp && modelOptions(M).find(h => h.key === splitKey(mp, M));
+  const ships = M.panes.some(p => (p.sources || []).includes('zep-mounted-npcs'));   // our zpak has a file there (else only rows)
+  const wins = on && g && !(g.file.sources || []).includes('zep-mounted-npcs') && g.file.size !== own.size
+    && !(ships && c && !laterPick(mp, c)) ? g.key : null;
+  // shown = the version our card draws when our zpak ships no file there: picking our card means that file
+  const shown = ships ? null : modelOptions(M).find(h => h.file.size === own.size) || null;
+  return { own, on, wins, M, shown };
+}
 // ---- character displays: the bake is the choice ------------------------------------------------
 // Packs replace character models IN PLACE and ship their own HD bake per display, so nothing repoints the
 // display; what changes is the bake. One card per source's bake (custom_stock 'bakes'), drawn on the
@@ -2745,17 +2788,23 @@ function riderlessVersions(e) {
   const M = own ? assets.find(a => a.tab === 'creature' && a.path === own.model)
     : cuts.find(a => a.path.split('/').pop().startsWith(stem)) || cuts[0];
   if (!M) return;
-  const groups = modelOptions(M), cur = (choices.mesh || {})[M.path] || {};
+  const groups = modelOptions(M), curKey = splitKey((choices.mesh || {})[M.path], M);
+  const rl = riderlessPick(e, pickOf(e)), free = !$('panes').querySelector('.pane.chosen');   // a model page: its own cards first
   (M.panes || []).filter(p => !own || !(p.sources || []).includes('zep-mounted-npcs')).forEach(pn => {
     const g = groups.find(h => (h.file.sources || []).join() === (pn.sources || []).join()) || groups.find(h => h.key === pn.option);
-    const chosen = cur.option && g && cur.option === g.key;
+    const picked = !!(curKey && g && curKey === g.key), chosen = picked && (e.tab === 'display' ? rl.wins === g.key : free);
     const div = document.createElement('div');
     div.className = 'pane' + (chosen ? ' chosen' : ''); div.dataset.rlv = pn.option;
     div.innerHTML = `<iframe src="${paneUrl({ ...pn, display: e.display })}" loading="lazy" title="${esc(label(pn.sources))}"></iframe>
-      <div class="info"><div class="h"><b>${esc(M.path.split('/').pop())} · ${esc(label(pn.sources))}</b><span class="chip" title="${(pn.sources || []).includes('zep-mounted-npcs') ? 'The stock fused model with the rider cut out' : 'A community pack\'s copy of the fused model with the rider cut out'}: a version of our riderless ${esc(M.path.split('/').pop())}">${(pn.sources || []).includes('zep-mounted-npcs') ? 'riderless stock cut' : 'riderless pack cut'}</span></div>
+      <div class="info"><div class="h"><b>${esc(M.path.split('/').pop())} · ${esc(label(pn.sources))}</b><span class="chip" title="${(pn.sources || []).includes('zep-mounted-npcs') ? 'The stock fused model with the rider cut out' : 'A community pack\'s copy of the fused model with the rider cut out'}: a version of our riderless ${esc(M.path.split('/').pop())}">${(pn.sources || []).includes('zep-mounted-npcs') ? 'riderless stock cut' : 'riderless pack cut'}</span>${picked && !chosen ? MODEL_PICK_CHIP : ''}</div>
       <div class="stats">model: <a href="?layer=creature&path=${encodeURIComponent(M.path)}">${esc(M.path)}</a></div>
       <button class="use"${g ? '' : ' disabled'}>${chosen ? 'Chosen' : 'Use this'}</button></div>`;
-    if (g) div.querySelector('.use').onclick = () => saveModel(M, g).then(() => (e.tab === 'display' ? openDisplay(e.display) : openItem(e)));
+    if (g) div.querySelector('.use').onclick = async () => {
+      // this display on our riderless model first, then the version of it: the model pick must be the later one
+      if (own && e.tab === 'display' && !rl.on && !(await save('display', String(e.display), e, own.option, {}, false))) return;
+      await saveModel(M, g);
+      if (e.tab === 'display') openDisplay(e.display); else openItem(e);
+    };
     const anchor = [...document.querySelectorAll('#panes .pane')].find(x => /zep-mounted-npcs/.test((x.querySelector('.h b, .ptitle') || {}).textContent || ''));
     if (anchor) anchor.after(div); else $('panes').append(div);
   });
@@ -2793,14 +2842,18 @@ async function mountCards(e, showAll = false, targets = null) {
   const cus = dids.map(d => ({ pk: (choices.display || {})[String(d)] || {}, cu: (choices.custom || {})[String(d)] || null }));
   (showAll ? cands : cands.slice(0, MOUNT_CARDS_FIRST)).forEach(({ a, pn }) => {
     const ent = customList.find(x => x.display === pn.display) || {};
-    const chosen = cus.some(({ pk, cu }) => pk.option === 'custom' && cu && cu.path === a.path);
+    // on a display page 'Our edit' is the chosen card of such a pick and this one only names its model; a model
+    // page has no edit card: green when every display uses it and none of the model's own cards is chosen
+    const on = dids.filter((d, i) => cus[i].pk.option === 'custom' && cus[i].cu && cus[i].cu.path === a.path);
+    const isEdit = e.tab === 'display' && on.length > 0;
+    const chosen = !isEdit && on.length > 0 && on.length === dids.length && !$('panes').querySelector('.pane.chosen:not([data-mcand])');
     const div = document.createElement('div');
     div.className = 'pane' + (chosen ? ' chosen' : ''); div.dataset.mcand = a.path;
     div.innerHTML = `<iframe src="${paneUrl({ ...pn, display: e.display })}" loading="lazy" title="${esc(a.path)}"></iframe>
-      <div class="info"><div class="h"><b>${esc(a.path.split('/').pop())}</b><span class="chip" title="A model of the mount's family, offered for this riderless mount (F-220)">mount option</span>${mountSet.has(a.path) ? '<span class="chip ok" title="Already a mount (seat attachment 0)">mount</span>' : ''}</div>
+      <div class="info"><div class="h"><b>${esc(a.path.split('/').pop())}</b><span class="chip" title="A model of the mount's family, offered for this riderless mount (F-220)">mount option</span>${mountSet.has(a.path) ? '<span class="chip ok" title="Already a mount (seat attachment 0)">mount</span>' : ''}${isEdit ? '<span class="chip" title="Our edit is built on this model: see the card with the green box">model of our edit</span>' : on.length && !chosen ? `<span class="chip" title="Picked on the display's own page">chosen for display${on.length > 1 ? 's' : ''} ${on.join(', ')}</span>` : ''}</div>
       <div class="stats">${esc(label(pn.sources || ['stock']))} · ${a.displays ? `${a.displays} display${a.displays === 1 ? '' : 's'}` : 'unused'}${(a.names || []).length ? ' · ' + esc(a.names.slice(0, 2).join(', ')) : ''}</div>
       <div class="stats">model: <a href="?layer=creature&path=${encodeURIComponent(a.path)}">${esc(a.path)}</a></div>
-      <button class="use">${chosen ? 'Chosen' : 'Use this'}</button></div>`;
+      <button class="use"${isEdit ? ' disabled title="Already picked as Our edit; change it with Edit on that card"' : ''}>${isEdit ? 'In our edit' : chosen ? 'Chosen' : 'Use this'}</button></div>`;
     div.querySelector('.use').onclick = async () => {
       const pick = { at: new Date().toISOString(), path: a.path, mount_option: true,
         base: { option: pn.option, sources: pn.sources, model: a.path, tex_key: pn.tex_key || ent.tex_key || null,
