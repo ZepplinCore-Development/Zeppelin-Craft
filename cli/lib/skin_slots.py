@@ -66,11 +66,15 @@ def sibling_fill(ours: Sequence[str], siblings: Iterable[Sequence[str]]) -> Tupl
     return tuple(out)
 
 
-def shipped_siblings(craft_root: Path, exclude: Iterable[str] = ()) -> Dict[str, List[Tuple[str, str, str]]]:
-    """model path (normalised) -> skin name tuples of every non-character display on it: the stock
-    DBC with each ENABLED zpak's dbc/ delta applied in priority order (lower first, like
-    `zep dbc db rebuild`), except the zpaks in `exclude` (the port asking - its own rows are what
-    we are filling)."""
+def shipped_rows(craft_root: Path, exclude: Iterable[str] = (), skip_file: Optional[Path] = None
+                 ) -> Tuple[Dict[int, dict], Dict[int, dict]]:
+    """(CreatureDisplayInfo, CreatureModelData) rows by id as the SOURCES build them: the stock DBC with
+    each ENABLED zpak's dbc/ delta applied in priority order (lower first, like `zep dbc db rebuild`),
+    except the zpaks in `exclude` and the one SQL file `skip_file`.
+
+    skip_file is for a generator of that file (`zep model skin-slots --fill-sql`): the live database
+    already holds the file's own rows, so a scan of it finds nothing to write for them, and regenerating
+    drops them from the file until the next rebuild wipes them (ACI-604: 16 displays lost)."""
     from lib import model_sources as ms
     cdi, cmd = ms.load_stock_dbc()
     zps = []
@@ -87,9 +91,16 @@ def shipped_siblings(craft_root: Path, exclude: Iterable[str] = ()) -> Dict[str,
                 continue
             zps.append((int(man.get('priority', 100) or 0), name, d / 'dbc'))
     for _, _, dd in sorted(zps):
-        delta = ms.parse_zpak_dbc(dd)
+        delta = ms.parse_zpak_dbc(dd, skip_file)
         cmd = ms.apply_delta(cmd, delta.ops['creaturemodeldata'])
         cdi = ms.apply_delta(cdi, delta.ops['creaturedisplayinfo'])
+    return cdi, cmd
+
+
+def shipped_siblings(craft_root: Path, exclude: Iterable[str] = ()) -> Dict[str, List[Tuple[str, str, str]]]:
+    """model path (normalised) -> skin name tuples of every non-character display on it, from
+    shipped_rows without the zpaks in `exclude` (the port asking - its own rows are what we are filling)."""
+    cdi, cmd = shipped_rows(craft_root, exclude)
     out: Dict[str, List[Tuple[str, str, str]]] = {}
     for row in cdi.values():
         if int(row.get('extended_display_info_id') or 0):

@@ -291,11 +291,15 @@ class DbcDelta:
         return not any(self.ops.values())
 
 
-def parse_zpak_dbc(dbc_dir: Path) -> DbcDelta:
+def parse_zpak_dbc(dbc_dir: Path, skip_file: Optional[Path] = None) -> DbcDelta:
+    """The zpak's display-table SQL in filename order; skip_file leaves one file out."""
+    skip = Path(skip_file).resolve() if skip_file else None
     delta = DbcDelta()
     if not dbc_dir.is_dir():
         return delta
     for f in sorted(dbc_dir.glob('*.sql')):
+        if skip and f.resolve() == skip:
+            continue
         text = f.read_text(errors='replace')
         if not re.search(r'(?i)creaturedisplayinfo(extra)?\b|creaturemodeldata\b|charsections\b', text):
             continue

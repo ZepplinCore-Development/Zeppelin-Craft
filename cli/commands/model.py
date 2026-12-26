@@ -2274,7 +2274,8 @@ def model_skin_slots(zpaks, displays, spawned_only):
     (creature_geoset_data), samples it: HD meshes carry type 11/12/13 records no batch reads (ACI-604).
     --fill-sql FILE writes one UPDATE per BLANK display, each blank slot taken from the displays on the
     same model when that BLP ships (rules match / stem / colour / common / lone, lib.skin_slots.display_fill),
-    EFFECT slots too; a slot with no usable sibling stays listed. STOCK rows are never filled. Put the file in the zpak that
+    EFFECT slots too; a slot with no usable sibling stays listed. STOCK rows are never filled. It reads the rows from the
+    zpak SQL without FILE, not from the live DBC database, so running it again gives the whole file. Put the file in the zpak that
     ships the mesh (zep-hd-curated/dbc/[I-604]_creaturedisplayinfo.sql), `zep dbc db apply --changed`, PATCH-Z.
 
     Typical cause: an HD/retroport mesh adds a skin slot (zep-hd-curated Ogre02: type 13 loincloth) and a
@@ -2302,10 +2303,15 @@ def model_skin_slots(zpaks, displays, spawned_only):
         hdr = lines[0].split('\t')
         return [dict(zip(hdr, l.split('\t'))) for l in lines[1:]]
 
-    cdi = {int(r['id']): r for r in rows('SELECT id, model_id, extended_display_info_id, texture_variation_1, '
-                                         'texture_variation_2, texture_variation_3, creature_geoset_data '
-                                         'FROM creaturedisplayinfo')}
-    cmd = {int(r['id']): r for r in rows('SELECT id, model_path FROM creaturemodeldata')}
+    if fill_sql:
+        # the rows as the zpak files build them WITHOUT the file being written: live rows already hold its
+        # fills, so they would not count as blank and would drop out of the regenerated file (ACI-604)
+        cdi, cmd = skin_slots.shipped_rows(Path(__file__).resolve().parents[2], skip_file=Path(fill_sql))
+    else:
+        cdi = {int(r['id']): r for r in rows('SELECT id, model_id, extended_display_info_id, texture_variation_1, '
+                                             'texture_variation_2, texture_variation_3, creature_geoset_data '
+                                             'FROM creaturedisplayinfo')}
+        cmd = {int(r['id']): r for r in rows('SELECT id, model_path FROM creaturemodeldata')}
 
     only = set(displays) or None
     root = Path(__file__).resolve().parents[2] / 'zpaks'
