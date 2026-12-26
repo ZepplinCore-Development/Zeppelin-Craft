@@ -1,0 +1,39 @@
+{
+ "key": "azerite_shards",
+ "kicker": "New feature",
+ "title": "Azerite Shards",
+ "opener": "Azerite Shards from random and daily dungeons let any class cast the big raid buffs.",
+ "blurb": "Run dungeons, earn shards, and buff your whole raid whatever your class.",
+ "points": [
+  "First random Classic or Outland dungeon of the day: 3 shards",
+  "Random Heroics: 5 (Outland repeats give 3). Random Azeroth Mythics: 8",
+  "Daily dungeon Wanted quests: 3, or 4 for Outland Heroics",
+  "Banana in Molten Core, Blackwing Lair and Ahn'Qiraj Temple: 5 Badges of Heroism a shard",
+  "Learn a buff from its book, then each cast uses 1 shard and no mana",
+  "Priests, druids, mages and paladins cast their own class's buffs for free"
+ ],
+ "panels": [
+  {
+   "spells": [
+    21562,
+    27681,
+    21849,
+    23028,
+    25898
+   ]
+  }
+ ],
+ "shots": [
+  {
+   "file": "/workspace/project/quest-renders/announcements/models/441176_wanted_herod_s_war_banner.png",
+   "crop": [
+    14,
+    540,
+    754,
+    660
+   ],
+   "caption": "Rewards of a daily dungeon quest (Wanted: Herod's War Banner)"
+  }
+ ],
+ "issue": "ACF-061"
+}

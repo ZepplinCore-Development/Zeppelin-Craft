@@ -94,7 +94,7 @@ def _secs(ms: int) -> str:
     return f"{s:g} sec"
 
 
-def tooltip_lines(sid: int) -> list[tuple]:
+def tooltip_lines(sid: int, level_word: str = 'pet level') -> list[tuple]:
     """[(left, colour, right, colour, size)] as the 3.3.5 spell tooltip lays them out."""
     r = load_spells([sid])[sid]
     rows = [(r['spell_name_enus'], WHITE, r['spell_subtext_enus'] or '', GREY, 'head')]
@@ -115,7 +115,7 @@ def tooltip_lines(sid: int) -> list[tuple]:
     rows.append((describe(sid), YELLOW, '', None, 'wrap'))
     lv = rank_levels(sid)
     if len(lv) > 1:
-        rows.append((f"{len(lv)} ranks: pet level " + ', '.join(map(str, lv)),
+        rows.append((f"{len(lv)} ranks: {level_word} " + ', '.join(map(str, lv)),
                      GREY, '', None, 'wrap'))
     return rows
 
@@ -128,7 +128,7 @@ def _fonts():
             'wrap': ImageFont.truetype(str(qr.FONT), 16 * S)}
 
 
-def spell_tooltip(sid: int, width: int):
+def spell_tooltip(sid: int, width: int, level_word: str = 'pet level'):
     """The tooltip box, `width` px wide (the description wraps to it)."""
     from PIL import Image, ImageDraw
     from lib import quest_render as qr
@@ -137,7 +137,7 @@ def spell_tooltip(sid: int, width: int):
     pad, adv = 10 * S, {'head': 28 * S, 'body': 23 * S, 'wrap': 23 * S}
     probe = ImageDraw.Draw(Image.new('RGB', (1, 1)))
     flowed = []
-    for left, lc, right, rc, size in tooltip_lines(sid):
+    for left, lc, right, rc, size in tooltip_lines(sid, level_word):
         if size == 'wrap':
             for k, line in enumerate(qr._wrap(probe, left, F[size], width - 2 * pad)):
                 flowed.append((line, lc, '', None, size, k == 0))
@@ -285,7 +285,8 @@ def _ability_rows(spec: dict, width: int, parts: list):
     ic = 40 * S
     for sid in spec.get('abilities', []):
         r = load_spells([sid])[int(sid)]
-        tip = spell_tooltip(int(sid), width - 2 * pad - ic - 6 * S)
+        tip = spell_tooltip(int(sid), width - 2 * pad - ic - 6 * S,
+                            'pet level' if spec.get('family') else 'level')
         row = Image.new('RGB', (width, tip.height + 10 * S), qr.PANEL)
         row.paste(_framed(qr._icon(_icon_name(r['icon'])), ic), (pad, 0))
         row.paste(tip, (pad + ic + 6 * S, 0))
