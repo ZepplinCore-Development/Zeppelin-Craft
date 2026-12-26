@@ -1127,6 +1127,72 @@ def hd_sources(port, json_out, missing):
         click.echo("JSON: %s" % json_out)
 
 
+@goblin.command("hd-ship")
+@click.option("--port", "ports", type=click.Choice(sorted(_PROFILES.PROFILES)), multiple=True,
+              required=True, help="Port zpak(s); repeat for both.")
+@click.option("--plan", "do_plan", is_flag=True,
+              help="Write the zpak's hd_item_textures.json from the hd-sources report.")
+@click.option("--overlay", type=click.Path(dir_okay=False),
+              help="Pack the planned files into a test-client overlay (PATCH-ZZ-<ID>.MPQ).")
+@click.option("--apply", "do_apply", is_flag=True,
+              help="Copy the planned files into mpq/source-assets and mark the plan applied.")
+def hd_ship(ports, do_plan, overlay, do_apply):
+    """Ship the higher-res item textures hd-sources found (ACI-598).
+
+    \b
+    Order: --plan, then --overlay and a real-client test, then --apply and a
+    PATCH-Z parse build. Without a flag it prints the state of the plan.
+
+    \b
+    Rules / traps:
+      * --apply is a ship: ANY session's next PATCH-Z build carries the files.
+        Test the overlay first, at componentTextureLevel 8 and 9.
+      * While the plan is not applied, gen keeps cutting TextureComponents to 1x
+        (I-486). Once applied, gen re-applies the plan and cuts nothing.
+      * Sources are sha256-checked; a changed pack file stops the run (re-plan).
+      * Paths PATCH-Q ships are never planned: its HD copy already draws.
+
+    \b
+    Examples:
+      zep goblin hd-ship --port gilneas --port goblin --plan
+      zep goblin hd-ship --port gilneas --port goblin --overlay /tmp/x/PATCH-ZZ-I598.MPQ
+      zep goblin hd-ship --port gilneas --port goblin --apply
+    """
+    from pathlib import Path
+    from lib import hd_item_ship as S
+    from lib import hd_item_sources as H
+    if overlay and not re.match(r"PATCH-ZZ-\w+\.MPQ$", os.path.basename(overlay)):
+        raise click.ClickException("the overlay must be named PATCH-ZZ-<ID>.MPQ")
+    dirs = [_PROFILES.get(p).zpak_dir for p in ports]
+    for port, zdir in zip(ports, dirs):
+        if do_plan:
+            ctx = _GenCtx.__new__(_GenCtx)      # whitemane_file only: no DB connection
+            ctx._wm_index = None
+            S.save(zdir, S.plan(zdir, H.report(zdir, ctx.whitemane_file, _stock_client_file,
+                                               _in_patch_q)))
+        if do_apply:
+            m = S.load(zdir)
+            if not m["files"]:
+                raise click.ClickException("%s: no plan, run --plan first" % port)
+            written, same = S.apply(zdir)
+            S.save(zdir, dict(m, applied=True))
+            click.echo("%s: %d written, %d already there" % (port, written, same))
+        m = S.load(zdir)
+        by = {}
+        for e in m["files"].values():
+            by[e["src"]] = by.get(e["src"], 0) + 1
+        click.echo("%s: %d planned (%s), applied: %s" % (
+            port, len(m["files"]), ", ".join("%s %d" % kv for kv in sorted(by.items())),
+            m["applied"]))
+    if overlay:
+        from lib.patch_builder import _pack_mpq
+        with tempfile.TemporaryDirectory() as tmp:
+            n = S.stage_overlay(dirs, tmp)
+            if not _pack_mpq(Path(tmp), Path(overlay)):
+                raise click.ClickException("packing failed")
+        click.echo("%d files (paths both ports ship count once) -> %s" % (n, overlay))
+
+
 @goblin.command("scope")
 @click.option("--port", "port", type=click.Choice(sorted(_PROFILES.PROFILES)), required=True,
               help="Port whose scope fixtures to derive (goblin_gen/_profile.py).")

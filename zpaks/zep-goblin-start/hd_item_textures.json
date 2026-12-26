@@ -1,0 +1,2201 @@
+{
+ "applied": false,
+ "files": {
+  "item/objectcomponents/ammo/blue_glow2.blp": {
+   "file": "Asset Library/COMMUNITY/projectreforged-wotlk-1.5.5/files/PATCH-G/ITEM/OBJECTCOMPONENTS/AMMO/BLUE_GLOW2.blp",
+   "sha256": "88191d85bace88a665573ee3e7f1deb593ef3a5da677436f03f588d70a5d5c2e",
+   "size": [
+    64,
+    64
+   ],
+   "src": "reforged"
+  },
+  "item/objectcomponents/head/helm_cloth_a_01white.blp": {
+   "file": "Asset Library/COMMUNITY/world of warcraft 3.3.5a hd/files/PATCH-7/ITEM/ObjectComponents/Head/Helm_Cloth_A_01White.blp",
+   "sha256": "5e8a6f8182b7e064b6fb398834c1927d2f52227e5eb36b5ec1121b6789ab53a7",
+   "size": [
+    512,
+    512
+   ],
+   "src": "wotlkhd"
+  },
+  "item/objectcomponents/head/helm_cloth_b_05.blp": {
+   "file": "Asset Library/COMMUNITY/projectreforged-wotlk-1.5.5/files/PATCH-G/ITEM/OBJECTCOMPONENTS/Head/Helm_Cloth_B_05.blp",
+   "sha256": "ae6808cfe4c7c9a97a2e271294e8e0799a2fb0955e779ec7d17cc0d1694f379e",
+   "size": [
+    1024,
+    1024
+   ],
+   "src": "reforged"
+  },
+  "item/objectcomponents/head/helm_goggles_b_03.blp": {
+   "file": "Asset Library/COMMUNITY/projectreforged-wotlk-1.5.5/files/PATCH-G/ITEM/OBJECTCOMPONENTS/Head/Helm_Goggles_B_03.blp",
+   "sha256": "321bd81cb9d701c4f82d74fa1f192daedcb88e9c03c7fd2bd2ac4be76164fedf",
+   "size": [
+    1024,
+    512
+   ],
+   "src": "reforged"
+  },
+  "item/objectcomponents/head/helm_sunglasses_a_01red.blp": {
+   "file": "Asset Library/COMMUNITY/patch-hd-everything/mpq/parsed-assets/ITEM/OBJECTCOMPONENTS/HEAD/HELM_SUNGLASSES_A_01RED.BLP",
+   "sha256": "5d07339acdc63c3a95316bb25944588804c813988a417c1e9efc4118338419dc",
+   "size": [
+    256,
+    256
+   ],
+   "src": "maribeth"
+  },
+  "item/objectcomponents/shield/orbreflect_rainbow.blp": {
+   "file": "Asset Library/COMMUNITY/patch-hd-everything/mpq/parsed-assets/ITEM/OBJECTCOMPONENTS/SHIELD/ORBREFLECT_RAINBOW.BLP",
+   "sha256": "00d63bf94a2145ee3053c65512c0cffe5c84591c390b0cce51d3b54986615a4c",
+   "size": [
+    64,
+    64
+   ],
+   "src": "maribeth"
+  },
+  "item/objectcomponents/shoulder/orbreflect02.blp": {
+   "file": "Asset Library/COMMUNITY/projectreforged-wotlk-1.5.5/files/PATCH-G/ITEM/OBJECTCOMPONENTS/SHOULDER/ORBREFLECT02.blp",
+   "sha256": "2166fc5bc2a1a82824ff7c9c81caf289059311433e0d5c1dfd4ccea06c7628d5",
+   "size": [
+    512,
+    512
+   ],
+   "src": "reforged"
+  },
+  "item/objectcomponents/shoulder/shoulders_plate_common_b_01red.blp": {
+   "file": "Asset Library/COMMUNITY/patch-hd-everything/mpq/parsed-assets/ITEM/OBJECTCOMPONENTS/SHOULDER/SHOULDERS_PLATE_COMMON_B_01RED.BLP",
+   "sha256": "f907c74969c2c3a7e03454e8759130b2ae0f54c909979dd59f28169cb671621f",
+   "size": [
+    512,
+    256
+   ],
+   "src": "maribeth"
+  },
+  "item/objectcomponents/weapon/deathfire.blp": {
+   "file": "Asset Library/COMMUNITY/patch-hd-everything/mpq/parsed-assets/ITEM/OBJECTCOMPONENTS/WEAPON/DEATHFIRE.BLP",
+   "sha256": "311eb0401319f5b3b3285405bf9eec5fe08f32c2923a0f2a1226d9009c32513c",
+   "size": [
+    512,
+    512
+   ],
+   "src": "maribeth"
+  },
+  "item/objectcomponents/weapon/draenei_wire_spark.blp": {
+   "file": "Asset Library/COMMUNITY/patch-hd-everything/mpq/parsed-assets/ITEM/OBJECTCOMPONENTS/WEAPON/DRAENEI_WIRE_SPARK.BLP",
+   "sha256": "18dee6cbba15560a48b0cc555f913b1e4e1d09c7e6d5bb3b121a063ae76e17dc",
+   "size": [
+    128,
+    128
+   ],
+   "src": "maribeth"
+  },
+  "item/objectcomponents/weapon/nex_envmap01t.blp": {
+   "file": "Asset Library/COMMUNITY/patch-hd-everything/mpq/parsed-assets/WORLD/EXPANSION06/DOODADS/EREDAR/NEX_ENVMAP01T.BLP",
+   "sha256": "d7fa4fdd9426aa7d81786ef98cc61866d342783413529a5f63aab524fd57ec6e",
+   "size": [
+    512,
+    512
+   ],
+   "src": "maribeth"
+  },
+  "item/objectcomponents/weapon/nex_envmap03.blp": {
+   "file": "Asset Library/COMMUNITY/projectreforged-wotlk-1.5.5/files/PATCH-G/ITEM/OBJECTCOMPONENTS/WEAPON/Nex_EnvMap03.blp",
+   "sha256": "27c667f43e1a913be100b89704f38089eca0412fbbc366f53406a774a840ccc5",
+   "size": [
+    512,
+    512
+   ],
+   "src": "reforged"
+  },
+  "item/texturecomponents/armlowertexture/cloth_b_07white_bracer_al_u.blp": {
+   "file": "Asset Library/COMMUNITY/projectreforged-wotlk-1.5.5/files/PATCH-G/ITEM/TEXTURECOMPONENTS/ArmLowerTexture/Cloth_B_07White_Bracer_AL_U.blp",
+   "sha256": "e457663eb7199e865232952366043a90244f04239478a0e88e2b8afeef8a5279",
+   "size": [
+    512,
+    256
+   ],
+   "src": "reforged"
+  },
+  "item/texturecomponents/armlowertexture/leather_common_a_01_glove_al_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/ArmLowerTexture/LEATHER_COMMON_A_01_GLOVE_AL_U.BLP",
+   "sha256": "1d44e7518c0bcc2df5af52b63812f60df6c052fc92cd8ff9e4532cd5411a0982",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/armlowertexture/leather_common_a_01_sleeve_al_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/ArmLowerTexture/LEATHER_COMMON_A_01_SLEEVE_AL_U.BLP",
+   "sha256": "ad3d630288978d3cde2758d6d27f941cf0b100a5b8b5415bfe115c76bd26a7fc",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/armlowertexture/leather_common_a_01black_bracer_al_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/ArmLowerTexture/LEATHER_COMMON_A_01BLACK_BRACER_AL_U.BLP",
+   "sha256": "c80a5c49ba4fd21e91686f18fb5f714c7f19e03cf51729edf99df15d15dab3d3",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/armlowertexture/leather_common_a_01blue_glove_al_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/ArmLowerTexture/LEATHER_COMMON_A_01BLUE_GLOVE_AL_U.BLP",
+   "sha256": "2fcd2b473c51f50b02d84775054c688ad807e6e18efd25d701480cfc954412fe",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/armlowertexture/leather_common_a_01blue_sleeve_al_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/ArmLowerTexture/LEATHER_COMMON_A_01BLUE_SLEEVE_AL_U.BLP",
+   "sha256": "1113a51f07b2f1d8a66f682c4bd3b629f40336f296b4334ac15b99ffef9dc81c",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/armlowertexture/leather_common_a_01red_bracer_al_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/ArmLowerTexture/LEATHER_COMMON_A_01RED_BRACER_AL_U.BLP",
+   "sha256": "10220a8538a6512b5f261dce92ca00b8bef5b714a4a80e6d62d1b1dc8180e078",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/armlowertexture/leather_common_a_01red_glove_al_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/ArmLowerTexture/LEATHER_COMMON_A_01RED_GLOVE_AL_U.BLP",
+   "sha256": "7d01edd9dc14d021f6df69f53f508477ad375b57b43e61e58c6a6fe43fdd68a0",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/armlowertexture/leather_common_a_01red_sleeve_al_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/ArmLowerTexture/LEATHER_COMMON_A_01RED_SLEEVE_AL_U.BLP",
+   "sha256": "a37780c55b5128e4e99ea5b39665947e675d0c5b130d03ac8d06437adef0d250",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/armlowertexture/leather_dungeonleather_c_02red_sleeve_al_u.blp": {
+   "file": "Asset Library/COMMUNITY/projectreforged-wotlk-1.5.5/files/PATCH-G/ITEM/TEXTURECOMPONENTS/ArmLowerTexture/Leather_DungeonLeather_C_02Red_Sleeve_AL_U.blp",
+   "sha256": "e476a69e6f6d9f16cf86350f940d021e45692a80c23cb4f064851a34fd47ea40",
+   "size": [
+    512,
+    256
+   ],
+   "src": "reforged"
+  },
+  "item/texturecomponents/armlowertexture/leather_goblin_b_01_glove_al_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/ArmLowerTexture/Leather_Goblin_B_01_Glove_AL_U.blp",
+   "sha256": "533572be50289776e99a373c33929e077d71d1528fa81fbbe05a4e7b76b2b145",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/armlowertexture/leather_goblin_b_01_sleeve_al_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/ArmLowerTexture/Leather_Goblin_B_01_Sleeve_AL_U.blp",
+   "sha256": "7f7f2abd2085893bfe10b054ca77d63d9389fe1ab41984e5f13954652a6d6e48",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/armlowertexture/leather_goblin_b_01purple_glove_al_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/ArmLowerTexture/Leather_Goblin_B_01Purple_Glove_AL_U.blp",
+   "sha256": "e33ee8394b0c6e683f75684a71029420deb5719f107997ece5b977c2bf97b3fa",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/armlowertexture/leather_goblin_b_01purple_sleeve_al_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/ArmLowerTexture/Leather_Goblin_B_01Purple_Sleeve_AL_U.blp",
+   "sha256": "7599e61e57f8966447e0fff44189ed86302c70d2893f4ff52f75f10d494eeba5",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/armlowertexture/leather_goblin_b_01red_glove_al_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/ArmLowerTexture/Leather_Goblin_B_01Red_Glove_AL_U.blp",
+   "sha256": "d995cd46b228df41428e21f79ceae3f2aa366cfa8f75f6a34a122011b933b5db",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/armlowertexture/leather_goblin_b_01red_sleeve_al_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/ArmLowerTexture/Leather_Goblin_B_01Red_Sleeve_AL_U.blp",
+   "sha256": "5571713809da23dfca1a2be53cf59972780ff1daa64becb080d44e118f7f5753",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/armlowertexture/mail_common_a_01brown_bracer_al_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/ArmLowerTexture/Mail_Common_A_01Brown_Bracer_AL_U.blp",
+   "sha256": "daacf6e4222ffc7dda2deabe9b43cb5c36b4d527067ffcacd8eddfee71f1bd4e",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/armlowertexture/mail_common_a_01brown_glove_al_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/ArmLowerTexture/MAIL_COMMON_A_01BROWN_GLOVE_AL_U.BLP",
+   "sha256": "3f1e3507fce13e2d47247beeca43b3944062eba1eff40c5cca1f5c2548aa6ba3",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/armlowertexture/mail_common_a_01gray_glove_al_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/ArmLowerTexture/MAIL_COMMON_A_01GRAY_GLOVE_AL_U.BLP",
+   "sha256": "2952466bbee4b3b5dd8eaeb6eedee78a5858a5ae43e78cd6f94daa7268c0668a",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/armlowertexture/mail_common_a_01gray_sleeve_al_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/ArmLowerTexture/MAIL_COMMON_A_01GRAY_SLEEVE_AL_U.BLP",
+   "sha256": "2af8ee3b54e291e23d5d35fff6bd972a08fd37da729e73fcc9f46e8669f21706",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/armlowertexture/mail_common_a_01green_bracer_al_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/ArmLowerTexture/Mail_Common_A_01Green_Bracer_AL_U.blp",
+   "sha256": "54cf14fd9e8f78905d3aea909c2dccc9196bd1fbf021c2a5e486e86944697862",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/armlowertexture/mail_common_a_01green_glove_al_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/ArmLowerTexture/MAIL_COMMON_A_01GREEN_GLOVE_AL_U.BLP",
+   "sha256": "14eb3ae1019af046438d6e5c098e769181efc162d338d8b8d529967f04b23494",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/armlowertexture/mail_common_b_02white_bracer_al_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/ArmLowerTexture/Mail_Common_B_02White_Bracer_AL_U.blp",
+   "sha256": "457b63989881924668f98736afa89032beec9cb42d43ea74514c10e2c6d0c45a",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/armlowertexture/mail_common_b_02white_glove_al_u.blp": {
+   "file": "whitemane-15595/extracted/Item/TEXTURECOMPONENTS/ArmLowerTexture/MAIL_COMMON_B_02WHITE_GLOVE_AL_U.BLP",
+   "sha256": "0b7deca8b3f26420f98b59b61812819bf43c608d9074598eddf6167ee10c0097",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/armlowertexture/plate_common_b_01red_bracer_al_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/ArmLowerTexture/Plate_Common_B_01Red_Bracer_AL_U.blp",
+   "sha256": "82057da26893acf0df25b31f0dcea5b4d8d6a0f289803733a31fe2d3597f3c05",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/armlowertexture/plate_common_b_01red_glove_al_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/ArmLowerTexture/Plate_Common_B_01Red_Glove_AL_U.blp",
+   "sha256": "96b0b036ddcb7aee5559bb5385cb2db91df56b9a6e968965a20674b0a535eb33",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/armlowertexture/robe_common_a_01blue_sleeve_al_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/ArmLowerTexture/ROBE_COMMON_A_01BLUE_SLEEVE_AL_U.BLP",
+   "sha256": "4a7d3dcf3bc8bcd2613d5dde02eec3b2818902ef75c400306b0d773e5fcc57da",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/armlowertexture/robe_common_a_01green_sleeve_al_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/ArmLowerTexture/Robe_Common_A_01Green_Sleeve_AL_U.blp",
+   "sha256": "9f9f3b3ad20e430e9feb30835601a4f4ee0347f66fe7ea07c8b58ef2d167b4ce",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/armlowertexture/robe_common_a_01red_bracer_al_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/ArmLowerTexture/Robe_Common_A_01Red_Bracer_AL_U.blp",
+   "sha256": "21fc26f67e78631fa09f92938a6348b189abc5e30621960266cf950129de7173",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/armlowertexture/robe_common_a_01red_glove_al_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/ArmLowerTexture/Robe_Common_A_01Red_Glove_AL_U.blp",
+   "sha256": "082a0261cf7fdf88531faa050039e3c5ce4713beda1d15df78bfadcead7d04cb",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/armlowertexture/robe_common_a_01yellow_bracer_al_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/ArmLowerTexture/Robe_Common_A_01Yellow_Bracer_AL_U.blp",
+   "sha256": "d411801d3a52ff8dc7be888ee90614879d0b13c60c5b71368b9738226158efc2",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/armlowertexture/robe_goblin_b_01_blue_bracer_al_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/ArmLowerTexture/Robe_Goblin_B_01_Blue_Bracer_AL_U.blp",
+   "sha256": "2b7435370da25483fd26dc899f5b235bb72f9a73afd3411f7fba2300c05654d4",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/armlowertexture/robe_goblin_b_01_brown_bracer_al_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/ArmLowerTexture/Robe_Goblin_B_01_Brown_Bracer_AL_U.blp",
+   "sha256": "23d027fb813b4691c29763d202c6c71401dd15a599283c1be293a8ca2654bd4b",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/armlowertexture/robe_goblin_b_01_gold_bracer_al_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/ArmLowerTexture/Robe_Goblin_B_01_Gold_Bracer_AL_U.blp",
+   "sha256": "54e88c7b322e86f5c3180620492930151436af5d062607aa8e84bf0e8b69046d",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/armlowertexture/robe_goblin_b_01_green_bracer_al_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/ArmLowerTexture/Robe_Goblin_B_01_Green_Bracer_AL_U.blp",
+   "sha256": "e85f8f2c8145fae8e5637dc2028374f1a916d664116ae3c45e9efda37878b685",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/armlowertexture/robe_goblin_b_01_red_bracer_al_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/ArmLowerTexture/Robe_Goblin_B_01_Red_Bracer_AL_U.blp",
+   "sha256": "75b11b058d8e7a5a2bbde42c91540055c56e83b3980a06c13cb9b08c454cb25e",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/armuppertexture/leather_b_01_sleeve_au_u.blp": {
+   "file": "Asset Library/COMMUNITY/projectreforged-wotlk-1.5.5/files/PATCH-G/ITEM/TEXTURECOMPONENTS/ArmUpperTexture/Leather_B_01_Sleeve_AU_U.blp",
+   "sha256": "5612f8df5b1da2a51efaf7c457a346fb01ec12251eb62f980abaf83308a13f31",
+   "size": [
+    512,
+    256
+   ],
+   "src": "reforged"
+  },
+  "item/texturecomponents/armuppertexture/leather_common_a_01_sleeve_au_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/ArmUpperTexture/LEATHER_COMMON_A_01_SLEEVE_AU_U.BLP",
+   "sha256": "cc23ae96d1c419998dfc5ca8223f22d9fbeec330483239bf412d828552ea2a51",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/armuppertexture/leather_common_a_01blue_sleeve_au_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/ArmUpperTexture/LEATHER_COMMON_A_01BLUE_SLEEVE_AU_U.BLP",
+   "sha256": "2fcb2ddeab04fe3c4fd55aac80cb886d53d8cac090939773c386743f20df915c",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/armuppertexture/leather_common_a_01red_sleeve_au_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/ArmUpperTexture/LEATHER_COMMON_A_01RED_SLEEVE_AU_U.BLP",
+   "sha256": "ea078fe46f2d240f5d41e4b11e3e3d0a5ae74a433a2d792786732f2f7ae14952",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/armuppertexture/leather_dungeonleather_c_02red_sleeve_au_u.blp": {
+   "file": "Asset Library/COMMUNITY/projectreforged-wotlk-1.5.5/files/PATCH-G/ITEM/TEXTURECOMPONENTS/ArmUpperTexture/Leather_DungeonLeather_C_02Red_Sleeve_AU_U.blp",
+   "sha256": "806938b04e99654222cb1560db0a3a361ba01a85b714aed9b175912ada54e514",
+   "size": [
+    512,
+    256
+   ],
+   "src": "reforged"
+  },
+  "item/texturecomponents/armuppertexture/leather_goblin_b_01_sleeve_au_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/ArmUpperTexture/Leather_Goblin_B_01_Sleeve_AU_U.blp",
+   "sha256": "5de0cc7afa6478fa3eba8d17cc95a9873cbe6342b543d19ae96c6e800c98a665",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/armuppertexture/leather_goblin_b_01purple_sleeve_au_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/ArmUpperTexture/Leather_Goblin_B_01Purple_Sleeve_AU_U.blp",
+   "sha256": "ff2bcf90e68c291508ecdccce58a1c89077e3759ad3871c0f31b30f70f090208",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/armuppertexture/leather_goblin_b_01red_sleeve_au_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/ArmUpperTexture/Leather_Goblin_B_01Red_Sleeve_AU_U.blp",
+   "sha256": "496be32e154437d993897f79e825dff86ea5db67f8a9e89292f6d06126c9bfeb",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/armuppertexture/mail_common_a_01brown_sleeve_au_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/ArmUpperTexture/MAIL_COMMON_A_01BROWN_SLEEVE_AU_U.BLP",
+   "sha256": "30d71d63a871b707be037e53ff18aeaee3b2cedb4963ff1600f7cd08a785ac19",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/armuppertexture/mail_common_a_01gray_sleeve_au_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/ArmUpperTexture/MAIL_COMMON_A_01GRAY_SLEEVE_AU_U.BLP",
+   "sha256": "34060e29ceeb02460d11290b59c9f250a5e1adc730dddb632c783e17a7507043",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/armuppertexture/mail_common_b_02white_sleeve_au_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/ArmUpperTexture/Mail_Common_B_02White_Sleeve_AU_U.blp",
+   "sha256": "a88ef5f6aaa57b8b58f5d096b904fe580f8023f44436d09294035dbe45578af4",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/armuppertexture/mail_goblin_b_01black_sleeve_au_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/ArmUpperTexture/Mail_Goblin_B_01Black_Sleeve_AU_U.blp",
+   "sha256": "817f1fae057846db56c111fa8c874f52654f9f2069bdf008e6b1b6b7d98e2ed4",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/armuppertexture/plate_common_b_01red_sleeve_au_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/ArmUpperTexture/Plate_Common_B_01Red_Sleeve_AU_U.blp",
+   "sha256": "82d260ed45f8f0666790aed49a8abd16ebb83a529e9e7d7ef5a3ec8dce6aaea7",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/armuppertexture/robe_common_a_01blue_sleeve_au_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/ArmUpperTexture/Robe_Common_A_01Blue_Sleeve_AU_U.blp",
+   "sha256": "2c3019a0805d476f58c1a34a09a338e1fd603f2c0a46458cf1bd821becae187e",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/armuppertexture/robe_common_a_01green_sleeve_au_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/ArmUpperTexture/Robe_Common_A_01Green_Sleeve_AU_U.blp",
+   "sha256": "43c636cfdde830069fc269e7e2e9b328780731f3f9d1601f052159d1b9854b59",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/foottexture/leather_common_a_01black_boot_fo_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/FootTexture/LEATHER_COMMON_A_01BLACK_BOOT_FO_U.BLP",
+   "sha256": "221981ffc896f1c159f94ba3607da1eb02b7eb711afcaeda6fb25047f15a3421",
+   "size": [
+    256,
+    64
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/foottexture/leather_common_a_01red_boot_fo_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/FootTexture/LEATHER_COMMON_A_01RED_BOOT_FO_U.BLP",
+   "sha256": "be7d736480866f87fb9902d50f46eab9640375e2fc0c4f2c7ac9c8dc3d82a157",
+   "size": [
+    256,
+    64
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/foottexture/leather_common_b_03black_boot_fo_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/FootTexture/Leather_Common_B_03Black_Boot_FO_U.blp",
+   "sha256": "3cea7bae9888afe257e17b69e63e523d24ffa1b6cc9c91a05119f8f8805a5931",
+   "size": [
+    256,
+    64
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/foottexture/leather_dungeonleather_c_02red_boot_fo_u.blp": {
+   "file": "Asset Library/COMMUNITY/projectreforged-wotlk-1.5.5/files/PATCH-G/ITEM/TEXTURECOMPONENTS/FootTexture/Leather_DungeonLeather_C_02Red_Boot_FO_U.blp",
+   "sha256": "29e17f9651bf28f26376f4127a71845756d6fcff30d75f6cf9ee3f124766f8a1",
+   "size": [
+    512,
+    128
+   ],
+   "src": "reforged"
+  },
+  "item/texturecomponents/foottexture/leather_goblin_b_01_boot_fo_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/FootTexture/Leather_Goblin_B_01_Boot_FO_U.blp",
+   "sha256": "68a92c9134b9e9a34a60ccb8d7351d5bb6d7379fb64fb98ce5ca99a707309063",
+   "size": [
+    256,
+    64
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/foottexture/leather_goblin_b_01purple_boot_fo_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/FootTexture/Leather_Goblin_B_01Purple_Boot_FO_U.blp",
+   "sha256": "2de394f1c0a4488ed9e64850a6cfc247e1c3c07ca1613c346d1f574084a2d30e",
+   "size": [
+    256,
+    64
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/foottexture/mail_common_a_01brown_boot_fo_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/FootTexture/Mail_Common_A_01Brown_Boot_FO_U.blp",
+   "sha256": "24b63d631835ad5d98599e9c560adc2d5ca58fa7e984c0d5250beeeb8ad8009d",
+   "size": [
+    256,
+    64
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/foottexture/mail_common_a_01gray_boot_fo_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/FootTexture/Mail_Common_A_01Gray_Boot_FO_U.blp",
+   "sha256": "ddbcf2a9f394b335253f4ac143714d9af3786cd266b40d6f144925257b2d28c1",
+   "size": [
+    256,
+    64
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/foottexture/mail_common_a_01green_boot_fo_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/FootTexture/Mail_Common_A_01Green_Boot_FO_U.blp",
+   "sha256": "98c65d2e45eca7537b72fc2502f506ec2ab0d4e46fc540bbb3685e7454a0a054",
+   "size": [
+    256,
+    64
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/foottexture/mail_common_b_02white_boot_fo_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/FootTexture/Mail_Common_B_02White_Boot_FO_U.blp",
+   "sha256": "8d2040d37a19cb1e231924803cac2e6505cf69a656e1f06aece82a20eb198a0b",
+   "size": [
+    256,
+    64
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/foottexture/mail_goblin_b_01_boot_fo_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/FootTexture/Mail_Goblin_B_01_Boot_FO_U.blp",
+   "sha256": "aae2fe8da6e4cb9c75047a36b029395a2d3f80920c5b2273b72fc8745b5ddbb6",
+   "size": [
+    256,
+    64
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/foottexture/mail_goblin_b_01black_boot_fo_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/FootTexture/Mail_Goblin_B_01Black_Boot_FO_U.blp",
+   "sha256": "30ba9ae5cf807dd10197636a3d31a902957120f8f042e99fccb15a9c3871577c",
+   "size": [
+    256,
+    64
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/foottexture/robe_common_a_01blue_boot_fo_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/FootTexture/Robe_Common_A_01Blue_Boot_FO_U.blp",
+   "sha256": "63f110b6afc74097789a2a15b63cce8ee714a15299264a47d7832dd6e091da30",
+   "size": [
+    256,
+    64
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/foottexture/robe_common_a_01green_boot_fo_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/FootTexture/Robe_Common_A_01Green_Boot_FO_U.blp",
+   "sha256": "a93864489702d2813ba3934322544896592b847c9e4bbb63476269cee989b7cf",
+   "size": [
+    256,
+    64
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/foottexture/robe_common_a_01red_boot_fo_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/FootTexture/Robe_Common_A_01Red_Boot_FO_U.blp",
+   "sha256": "36fedc35aef8c3863792c5f1e2618a7b9563f65b28eb32452cb3a08bc1478311",
+   "size": [
+    256,
+    64
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/handtexture/leather_common_a_01_glove_ha_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/HandTexture/LEATHER_COMMON_A_01_GLOVE_HA_U.BLP",
+   "sha256": "08115b5d2190757e76f4ad4c14f2793c1792537f3eff611f1c76f0400bbbe17e",
+   "size": [
+    256,
+    64
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/handtexture/leather_common_a_01blue_glove_ha_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/HandTexture/LEATHER_COMMON_A_01BLUE_GLOVE_HA_U.BLP",
+   "sha256": "590ebc7cef7729b829be7a239ab873a9960d24cef437ec7c4be19a67523d52f1",
+   "size": [
+    256,
+    64
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/handtexture/leather_common_a_01red_glove_ha_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/HandTexture/LEATHER_COMMON_A_01RED_GLOVE_HA_U.BLP",
+   "sha256": "17efddece6bbd480888e29847faf9713c8208137bb09dfb1eda8d911154db2b6",
+   "size": [
+    256,
+    64
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/handtexture/leather_goblin_b_01_glove_ha_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/HandTexture/Leather_Goblin_B_01_Glove_HA_U.blp",
+   "sha256": "0630a5d95cdbaa963c685b180a59736545b8134e724d2007501958cb51fdec12",
+   "size": [
+    256,
+    64
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/handtexture/leather_goblin_b_01purple_glove_ha_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/HandTexture/Leather_Goblin_B_01Purple_Glove_HA_U.blp",
+   "sha256": "2cbf0729cd7ae4dd40a150ac9dec95a94b32e324cac258d020603b591b18fcc6",
+   "size": [
+    256,
+    64
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/handtexture/leather_goblin_b_01red_glove_ha_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/HandTexture/Leather_Goblin_B_01Red_Glove_HA_U.blp",
+   "sha256": "d7611734f56cdf923db856ee3580499e50e9ffef6a9474bbedc9a3d27e02d8f8",
+   "size": [
+    256,
+    64
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/handtexture/mail_common_a_01brown_glove_ha_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/HandTexture/MAIL_COMMON_A_01BROWN_GLOVE_HA_U.BLP",
+   "sha256": "7ab9909b28a2fc37a46df79582aef1763d0b738ea3469bbb202c099a6e441b33",
+   "size": [
+    256,
+    64
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/handtexture/mail_common_a_01gray_glove_ha_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/HandTexture/MAIL_COMMON_A_01GRAY_GLOVE_HA_U.BLP",
+   "sha256": "940e683bbc38b8826308b44790065d32c85716c534d56d453d74742e78040ed6",
+   "size": [
+    256,
+    64
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/handtexture/mail_common_a_01green_glove_ha_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/HandTexture/MAIL_COMMON_A_01GREEN_GLOVE_HA_U.BLP",
+   "sha256": "787becb93184ce1f17aa2e3292100291bfd9f6f2c371648c168f5b29366fa64d",
+   "size": [
+    256,
+    64
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/handtexture/mail_common_b_02white_glove_ha_u.blp": {
+   "file": "whitemane-15595/extracted/Item/TEXTURECOMPONENTS/HandTexture/MAIL_COMMON_B_02WHITE_GLOVE_HA_U.BLP",
+   "sha256": "183733fde667f7aa8fc0a2a5e89fd2d52b8c451a7950f8a97b19d2782134b0e4",
+   "size": [
+    256,
+    64
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/handtexture/plate_common_b_01red_glove_ha_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/HandTexture/Plate_Common_B_01Red_Glove_HA_U.blp",
+   "sha256": "b85a0444ab9bc71b04fa708e91b079b76035c08032fdfde8bade2504cd1856a3",
+   "size": [
+    256,
+    64
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/handtexture/robe_common_a_01red_glove_ha_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/HandTexture/Robe_Common_A_01Red_Glove_HA_U.blp",
+   "sha256": "c044647c79eab7280780d99e0eeb664890447bae0bcf3ba3ded784062d64e65b",
+   "size": [
+    256,
+    64
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/leglowertexture/cloth_kezanslave_a_01 _pant_ll_m.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/LegLowerTexture/Cloth_KezanSlave_A_01 _Pant_LL_M.blp",
+   "sha256": "c13cc05feb555ded2b9088dcca9ff0b7dc17a9704b8964bb9173f247088020ea",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/leglowertexture/leather_common_a_01_pant_ll_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/LegLowerTexture/LEATHER_COMMON_A_01_PANT_LL_U.BLP",
+   "sha256": "3671c5518f067296460e2510ccc1f283e52021039f2d0eaa83f7411f9857a844",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/leglowertexture/leather_common_a_01black_boot_ll_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/LegLowerTexture/LEATHER_COMMON_A_01BLACK_BOOT_LL_U.BLP",
+   "sha256": "d942158e8532f252064c1b75aac5769a420a295b9b69ce4396b7547dc2a5f01f",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/leglowertexture/leather_common_a_01red_boot_ll_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/LegLowerTexture/LEATHER_COMMON_A_01RED_BOOT_LL_U.BLP",
+   "sha256": "b754d44522359fecf93c5c6c94e07aa6b7e85467667ba26765e241e3edf92550",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/leglowertexture/leather_common_a_01red_pant_ll_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/LegLowerTexture/LEATHER_COMMON_A_01RED_PANT_LL_U.BLP",
+   "sha256": "141ae77bf0ca857c5697109037464e7d0866a83dc7386b22de8f4beee9a6bfa1",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/leglowertexture/leather_common_b_03black_boot_ll_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/LegLowerTexture/Leather_Common_B_03Black_Boot_LL_U.blp",
+   "sha256": "6e64a7bb474848a667c8e106272f194d9d8f34a6aa7665ced3b8abdbe807682d",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/leglowertexture/leather_dungeonleather_c_02red_boot_ll_u.blp": {
+   "file": "Asset Library/COMMUNITY/projectreforged-wotlk-1.5.5/files/PATCH-G/ITEM/TEXTURECOMPONENTS/LegLowerTexture/Leather_DungeonLeather_C_02Red_Boot_LL_U.blp",
+   "sha256": "cbd01dab212c375f2611896e7590894c711c2c862e055a2de0048ced7f8bc550",
+   "size": [
+    512,
+    256
+   ],
+   "src": "reforged"
+  },
+  "item/texturecomponents/leglowertexture/leather_goblin_b_01_boot_ll_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/LegLowerTexture/Leather_Goblin_B_01_Boot_LL_U.blp",
+   "sha256": "30839bb074adb79b8a70e4010ece7c0a51b5508d3cef83751c6e785f5fa22cfc",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/leglowertexture/leather_goblin_b_01purple_boot_ll_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/LegLowerTexture/Leather_Goblin_B_01Purple_Boot_LL_U.blp",
+   "sha256": "03fccda012add1466d7ee0572c0f1195b04ddea2c557b1c38975e39a69e2b034",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/leglowertexture/leather_goblin_b_01purple_pant_ll_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/LegLowerTexture/Leather_Goblin_B_01Purple_Pant_LL_U.blp",
+   "sha256": "d397c58c9a28cedf46b7acad8efec37fa7b89e18124f7d43eb628f19073c9f97",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/leglowertexture/leather_goblin_b_01red_pant_ll_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/LegLowerTexture/Leather_Goblin_B_01Red_Pant_LL_U.blp",
+   "sha256": "99f2a6f773f06049cd9425ccba830ae29da7fd51b2702654941a03f69ca8fe81",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/leglowertexture/mail_common_a_01brown_boot_ll_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/LegLowerTexture/Mail_Common_A_01Brown_Boot_LL_U.blp",
+   "sha256": "743b147c969903290002b5b57f0fb236b41ad73fbd66e00bc5bf38bc862d5e90",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/leglowertexture/mail_common_a_01brown_pant_ll_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/LegLowerTexture/MAIL_COMMON_A_01BROWN_PANT_LL_U.BLP",
+   "sha256": "70dd45f3db9e209d2cde2ff310736b53e811fcf76025c48b41a9523fe12ca9d8",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/leglowertexture/mail_common_a_01gray_boot_ll_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/LegLowerTexture/Mail_Common_A_01Gray_Boot_LL_U.blp",
+   "sha256": "785997ff420a881c87fd75df147b75b673530f026e3cb925e0425c08acf19417",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/leglowertexture/mail_common_a_01green_boot_ll_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/LegLowerTexture/Mail_Common_A_01Green_Boot_LL_U.blp",
+   "sha256": "02067a2a5dc2e2ec2e11a5ab627c0f82cd113302e90d717310852e13c099e892",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/leglowertexture/mail_common_b_02white_boot_ll_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/LegLowerTexture/Mail_Common_B_02White_Boot_LL_U.blp",
+   "sha256": "454b96ea0615162664798cf810d72a9a6911653247d48fbb2fddd7042f61449c",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/leglowertexture/mail_common_b_02white_pant_ll_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/LegLowerTexture/Mail_Common_B_02White_Pant_LL_U.blp",
+   "sha256": "967b17dae134c91bf864c0c7a5b1d095d2ec7f37168eeb634de95e8aa8c82fce",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/leglowertexture/mail_goblin_b_01black_boot_ll_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/LegLowerTexture/Mail_Goblin_B_01Black_Boot_LL_U.blp",
+   "sha256": "c65b1726ef6c3aaabe1ae63d633b970ee8c4fb589ce1355330bcd1a5e9545245",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/leglowertexture/mail_goblin_b_01black_pant_ll_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/LegLowerTexture/Mail_Goblin_B_01Black_Pant_LL_U.blp",
+   "sha256": "4df5a19015e229027902c977961eb638bdeae4e72317029894e5e352af7b3630",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/leglowertexture/robe_common_a_01blue_robe_ll_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/LegLowerTexture/ROBE_COMMON_A_01BLUE_ROBE_LL_U.BLP",
+   "sha256": "e84507dfec8c6271adb98c7cffd25d81dd77d9cc2e58d4bec5d379ec2b7d7cf4",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/leglowertexture/robe_common_a_01green_pant_ll_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/LegLowerTexture/Robe_Common_A_01Green_Pant_LL_U.blp",
+   "sha256": "3767ada0c18382621b0f1ebbf4ec82f4d86aad2dd8c4ad76d3fe7d6790cefe03",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/leglowertexture/robe_common_a_01green_robe_ll_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/LegLowerTexture/ROBE_COMMON_A_01GREEN_ROBE_LL_U.BLP",
+   "sha256": "035303dc02284d6d73179709719322ca3ef940727c4b953c3032e9fdbbbf9e6d",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/leglowertexture/robe_common_a_01red_pant_ll_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/LegLowerTexture/Robe_Common_A_01Red_Pant_LL_U.blp",
+   "sha256": "f11ebda51e97f42d95d713df227b24a18c4031aa01c336243b3fa551eaff0345",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/leglowertexture/robe_goblin_b_01_blue_pant_ll_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/LegLowerTexture/Robe_Goblin_B_01_Blue_Pant_LL_U.blp",
+   "sha256": "ad1b439fbd693dbcc01fd38ecac6e7fcf9dda88e420923fb7a13cea864b69b7a",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/leglowertexture/robe_goblin_b_01_brown_pant_ll_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/LegLowerTexture/Robe_Goblin_B_01_Brown_Pant_LL_U.blp",
+   "sha256": "e9a195e5f3a9feb82b07c561be116147efd1f251fd8079d9bcb618db3d7f0639",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/leglowertexture/robe_goblin_b_01_gold_pant_ll_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/LegLowerTexture/Robe_Goblin_B_01_Gold_Pant_LL_U.blp",
+   "sha256": "236f4650df1d47e469d656049be2d186b01d184762a6099adda6878f23814de2",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/leglowertexture/robe_goblin_b_01_green_pant_ll_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/LegLowerTexture/Robe_Goblin_B_01_Green_Pant_LL_U.blp",
+   "sha256": "557cf166d7c92fa98f95acfe29cbe1e48c8f8bdcea6585e37a3ad8f299b1226c",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/leglowertexture/robe_goblin_b_01_red_robe_ll_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/LegLowerTexture/Robe_Goblin_B_01_Red_Robe_LL_U.blp",
+   "sha256": "fee65669110c844c43defb3ff16fdfc3207d9d9322fcca72847e4b19c19c3c9f",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/leguppertexture/cloth_kezanslave_a_01 _belt_lu_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/LegUpperTexture/Cloth_KezanSlave_A_01 _Belt_LU_U.blp",
+   "sha256": "f6df7023b8bb58ef8eef15d1b6a2fc90b3e3d76293255bdcbf7c1f1e1faf4d60",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/leguppertexture/cloth_kezanslave_a_01 _pant_lu_f.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/LegUpperTexture/Cloth_KezanSlave_A_01 _Pant_LU_F.blp",
+   "sha256": "df1344d64c9514e7f463da8b490b56affdd5091e31ad7806e794c4de69260be7",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/leguppertexture/cloth_kezanslave_a_01 _pant_lu_m.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/LegUpperTexture/Cloth_KezanSlave_A_01 _Pant_LU_M.blp",
+   "sha256": "8fecbcfee2b73b2d07eb9c9ac7734a04f74e3913029f0b3cf53cc60de85fd577",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/leguppertexture/leather_common_a_01_pant_lu_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/LegUpperTexture/LEATHER_COMMON_A_01_PANT_LU_U.BLP",
+   "sha256": "b80ae272977ed2fafdbe3df24b5c1f38a862fc2f57e2be559904edbc9f36e549",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/leguppertexture/leather_common_a_01red_belt_lu_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/LegUpperTexture/LEATHER_COMMON_A_01RED_BELT_LU_U.BLP",
+   "sha256": "2375d11075a75c3c069546adeeee6044e0d63f55e950bc0624b728f739154284",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/leguppertexture/leather_common_a_01red_pant_lu_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/LegUpperTexture/LEATHER_COMMON_A_01RED_PANT_LU_U.BLP",
+   "sha256": "593021a1b1bb869b8635e2ecbdd2254cafe83b51921e6345daf2a099909ec5de",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/leguppertexture/leather_dungeonleather_c_02red_belt_lu_u.blp": {
+   "file": "Asset Library/COMMUNITY/projectreforged-wotlk-1.5.5/files/PATCH-G/ITEM/TEXTURECOMPONENTS/LegUpperTexture/Leather_DungeonLeather_C_02Red_Belt_LU_U.blp",
+   "sha256": "059c661f818963a616f0fd6b2954559df0eed4074b3c28eba171d91fa97e0246",
+   "size": [
+    512,
+    256
+   ],
+   "src": "reforged"
+  },
+  "item/texturecomponents/leguppertexture/leather_goblin_b_01_belt_lu_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/LegUpperTexture/Leather_Goblin_B_01_Belt_LU_U.blp",
+   "sha256": "f5eccdde181ca36489f38bc0e5983c11f98d3577dcbb412827094ae25ef4ff48",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/leguppertexture/leather_goblin_b_01purple_belt_lu_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/LegUpperTexture/Leather_Goblin_B_01Purple_Belt_LU_U.blp",
+   "sha256": "9c1e42e5806ae393c63e3f5fb6207ff8e4db1fcc0a023078ef49c291c28cd124",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/leguppertexture/leather_goblin_b_01purple_pant_lu_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/LegUpperTexture/Leather_Goblin_B_01Purple_Pant_LU_U.blp",
+   "sha256": "fc5c5ef3044bee6849f57cd4b1a6c6a138ad6404d1beb405e529046468fc9f9e",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/leguppertexture/leather_goblin_b_01red_belt_lu_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/LegUpperTexture/Leather_Goblin_B_01Red_Belt_LU_U.blp",
+   "sha256": "d66e564668c01f1ff54d90a614512a178a8e47c566bfe9f146644223d1253190",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/leguppertexture/leather_goblin_b_01red_pant_lu_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/LegUpperTexture/Leather_Goblin_B_01Red_Pant_LU_U.blp",
+   "sha256": "41df6cb69eeb127121d4de1883ba28210fefea0957984b6a5e53d939bd5e5e57",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/leguppertexture/mail_common_a_01brown_belt_lu_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/LegUpperTexture/Mail_Common_A_01Brown_Belt_LU_U.blp",
+   "sha256": "666f6ada4ef50447254ad1736ace9f2de768a78903cf90d6c0c205687586bbd4",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/leguppertexture/mail_common_a_01brown_pant_lu_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/LegUpperTexture/MAIL_COMMON_A_01BROWN_PANT_LU_U.BLP",
+   "sha256": "e86f39292241712b572cfd4cc70de4f497927b83f080b3bf9880787a366fc9b0",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/leguppertexture/mail_common_a_01gray_belt_lu_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/LegUpperTexture/Mail_Common_A_01Gray_Belt_LU_U.blp",
+   "sha256": "eca677f4744fa82e08f12c28b337734f8277b4a3921ae22b807718b5799093f8",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/leguppertexture/mail_common_a_01green_belt_lu_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/LegUpperTexture/Mail_Common_A_01Green_Belt_LU_U.blp",
+   "sha256": "ba2946bb1fde0fc70e45d660d0219d6a6932d7afb1ec3bfc160dbc5a991d683d",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/leguppertexture/mail_common_b_02white_belt_lu_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/LegUpperTexture/Mail_Common_B_02White_Belt_LU_U.blp",
+   "sha256": "7f7f17faeab9d7e59d0a60577a454c275c67e2a3babbb57889c4f633177ba682",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/leguppertexture/mail_common_b_02white_pant_lu_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/LegUpperTexture/Mail_Common_B_02White_Pant_LU_U.blp",
+   "sha256": "fac1c55b8a873fd06f88c667d14d4a37b145d1eed5eda8c2854875b6db1a29e7",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/leguppertexture/mail_goblin_b_01black_belt_lu_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/LegUpperTexture/Mail_Goblin_B_01Black_Belt_LU_U.blp",
+   "sha256": "291015ef54f070f1641f4afaacd9bf8e91dd38edf9be57a7bd76acd97e4655b1",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/leguppertexture/mail_goblin_b_01black_pant_lu_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/LegUpperTexture/Mail_Goblin_B_01Black_Pant_LU_U.blp",
+   "sha256": "e48d7987d726852b5f4866432264bada5ee591f965386ebf69a7f1343abc8784",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/leguppertexture/plate_common_b_01red_belt_lu_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/LegUpperTexture/Plate_Common_B_01Red_Belt_LU_U.blp",
+   "sha256": "2a0359ae669b07c84d7ce6c0ec350d13928b851d4844fd7a4906606fca547be8",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/leguppertexture/robe_common_a_01blue_robe_lu_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/LegUpperTexture/Robe_Common_A_01Blue_Robe_LU_U.blp",
+   "sha256": "8faa13b17f06bef44756f2177379bbc7286c9f95e85a05c4e6f5cfa20e7dad5b",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/leguppertexture/robe_common_a_01green_pant_lu_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/LegUpperTexture/Robe_Common_A_01Green_Pant_LU_U.blp",
+   "sha256": "c05fc6794937bc5e1a24a4f4c7cb368b53d7b783448997cb32cd87f3eac1aadc",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/leguppertexture/robe_common_a_01green_robe_lu_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/LegUpperTexture/Robe_Common_A_01Green_Robe_LU_U.blp",
+   "sha256": "60858ba66e58219adfd7c11519c874c17dd98096391aeba4b00d47c45589b1a1",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/leguppertexture/robe_common_a_01red_belt_lu_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/LegUpperTexture/ROBE_COMMON_A_01RED_BELT_LU_U.BLP",
+   "sha256": "f05ca53ee7a0e69f4f931a77570bf00204d5b1f9d6409cc0ca8e1155105ddced",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/leguppertexture/robe_common_a_01red_pant_lu_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/LegUpperTexture/Robe_Common_A_01Red_Pant_LU_U.blp",
+   "sha256": "07eb92d12505ec96a8c49bf925a575dbf6dfde1036a8878e02a2c56900a86643",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/leguppertexture/robe_common_a_01yellow_belt_lu_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/LegUpperTexture/ROBE_COMMON_A_01YELLOW_BELT_LU_U.BLP",
+   "sha256": "b604c245a0a9e8b3047cfe0b6e681beb18348ea83346750cef317838670d3751",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/leguppertexture/robe_goblin_b_01_blue_belt_lu_u.blp": {
+   "file": "whitemane-15595/extracted/Item/TEXTURECOMPONENTS/LegUpperTexture/ROBE_GOBLIN_B_01_BLUE_BELT_LU_U.BLP",
+   "sha256": "e13e051f416a871de1cc67e96b604d209d3fa9ca028f80248e51812c43e57ca9",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/leguppertexture/robe_goblin_b_01_blue_pant_lu_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/LegUpperTexture/Robe_Goblin_B_01_Blue_Pant_LU_U.blp",
+   "sha256": "2fdbd8d8d51101aa3e21e03c8676a7b3ad5493dac0685acddf6c4641916d50ee",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/leguppertexture/robe_goblin_b_01_brown_belt_lu_u.blp": {
+   "file": "whitemane-15595/extracted/Item/TEXTURECOMPONENTS/LegUpperTexture/ROBE_GOBLIN_B_01_BROWN_BELT_LU_U.BLP",
+   "sha256": "63b6b334b7de0d67a0dcdce9404fd49374f4bbf5ff39d5645f350fcebe97337a",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/leguppertexture/robe_goblin_b_01_brown_pant_lu_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/LegUpperTexture/Robe_Goblin_B_01_Brown_Pant_LU_U.blp",
+   "sha256": "1d31662920dbf539bdf4d8b9a08ae8da9dc730aae862912524ada4a49e2692d9",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/leguppertexture/robe_goblin_b_01_gold_belt_lu_u.blp": {
+   "file": "whitemane-15595/extracted/Item/TEXTURECOMPONENTS/LegUpperTexture/ROBE_GOBLIN_B_01_GOLD_BELT_LU_U.BLP",
+   "sha256": "04a46056e1281fe6cee38330dfd697bac105d709d0c1cea604f4f597543ddbb2",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/leguppertexture/robe_goblin_b_01_gold_pant_lu_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/LegUpperTexture/Robe_Goblin_B_01_Gold_Pant_LU_U.blp",
+   "sha256": "7736d51e389f1b828f13d12ba23f50136c29b5a604dc7e7b6952dffd440486db",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/leguppertexture/robe_goblin_b_01_green_belt_lu_u.blp": {
+   "file": "whitemane-15595/extracted/Item/TEXTURECOMPONENTS/LegUpperTexture/ROBE_GOBLIN_B_01_GREEN_BELT_LU_U.BLP",
+   "sha256": "b660d6f7839012a6885afb13dfa916c99e27f0065d39daab602b90d56724d473",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/leguppertexture/robe_goblin_b_01_green_pant_lu_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/LegUpperTexture/Robe_Goblin_B_01_Green_Pant_LU_U.blp",
+   "sha256": "c7fd9468c8e7f2671723ae2ac92c1ad7ffeb593c3a142284c35e7606c008b6b1",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/leguppertexture/robe_goblin_b_01_red_belt_lu_u.blp": {
+   "file": "whitemane-15595/extracted/Item/TEXTURECOMPONENTS/LegUpperTexture/ROBE_GOBLIN_B_01_RED_BELT_LU_U.BLP",
+   "sha256": "3d0c8466f4e32ea9b0093d7ef329c923b62f372df72834c8419e816c9619400a",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/leguppertexture/robe_goblin_b_01_red_robe_lu_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/LegUpperTexture/Robe_Goblin_B_01_Red_Robe_LU_U.blp",
+   "sha256": "15d63b828e019a68e96cc1f00ce0c9ab89698c17283ca95b7ba4aa5a704871cb",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/torsolowertexture/cloth_kezanslave_a_01 _chest_tl_f.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/TorsoLowerTexture/Cloth_KezanSlave_A_01 _Chest_TL_F.blp",
+   "sha256": "cb58bfde788e797a9e5eeff552cb36d6e1c637df30f05cb04a137d316e17ac2a",
+   "size": [
+    256,
+    64
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/torsolowertexture/cloth_kezanslave_a_01 _chest_tl_m.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/TorsoLowerTexture/Cloth_KezanSlave_A_01 _Chest_TL_M.blp",
+   "sha256": "21f3caea121b48ded170a7471106f194cff599dd183b2e61a6a3bab2e4aa1b01",
+   "size": [
+    256,
+    64
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/torsolowertexture/leather_b_01_chest_tl_u.blp": {
+   "file": "Asset Library/COMMUNITY/projectreforged-wotlk-1.5.5/files/PATCH-G/ITEM/TEXTURECOMPONENTS/TorsoLowerTexture/Leather_B_01_Chest_TL_U.blp",
+   "sha256": "32eeb71d1beedab43a84812a761981dc887b03ff8fa8ab96f14fe12ef40bd964",
+   "size": [
+    512,
+    128
+   ],
+   "src": "reforged"
+  },
+  "item/texturecomponents/torsolowertexture/leather_common_a_01_chest_tl_f.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/TorsoLowerTexture/LEATHER_COMMON_A_01_CHEST_TL_F.BLP",
+   "sha256": "40edc5c43b45e402708997880c207a12134cde65483e6ee27328460ad72488f1",
+   "size": [
+    256,
+    64
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/torsolowertexture/leather_common_a_01_chest_tl_m.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/TorsoLowerTexture/LEATHER_COMMON_A_01_CHEST_TL_M.BLP",
+   "sha256": "2b2e729275c4a6e12b7baf3702702e014e7ab4deb404f63f4fb123977b734286",
+   "size": [
+    256,
+    64
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/torsolowertexture/leather_common_a_01blue_chest_tl_f.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/TorsoLowerTexture/LEATHER_COMMON_A_01BLUE_CHEST_TL_F.BLP",
+   "sha256": "10c40e7b1a7ca1aeca2696179bd206f2cdf28ec62876f7fcdafe7f3f2f9f511e",
+   "size": [
+    256,
+    64
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/torsolowertexture/leather_common_a_01blue_chest_tl_m.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/TorsoLowerTexture/LEATHER_COMMON_A_01BLUE_CHEST_TL_M.BLP",
+   "sha256": "04114978a9f2443b12b5b2b79778a45b00ae08ffe785d23c19223e6ca46db6f4",
+   "size": [
+    256,
+    64
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/torsolowertexture/leather_common_a_01red_chest_tl_f.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/TorsoLowerTexture/LEATHER_COMMON_A_01RED_CHEST_TL_F.BLP",
+   "sha256": "bc41ae2cdb5bd56780a0b5716a5c6a012a6cf997c19a40476be506b6c955ac27",
+   "size": [
+    256,
+    64
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/torsolowertexture/leather_common_a_01red_chest_tl_m.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/TorsoLowerTexture/LEATHER_COMMON_A_01RED_CHEST_TL_M.BLP",
+   "sha256": "a6e84d0981878ce5f42dc07a9cb30bb5d689f28c3fdfd2333c37ce6ce851a22b",
+   "size": [
+    256,
+    64
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/torsolowertexture/leather_dungeonleather_c_02red_chest_tl_f.blp": {
+   "file": "Asset Library/COMMUNITY/projectreforged-wotlk-1.5.5/files/PATCH-G/ITEM/TEXTURECOMPONENTS/TorsoLowerTexture/Leather_DungeonLeather_C_02Red_Chest_TL_F.blp",
+   "sha256": "fedea0c2d088075ecbb28cda049bc655bcb4204c9f075afaba8d0b07c30b7587",
+   "size": [
+    512,
+    128
+   ],
+   "src": "reforged"
+  },
+  "item/texturecomponents/torsolowertexture/leather_dungeonleather_c_02red_chest_tl_m.blp": {
+   "file": "Asset Library/COMMUNITY/projectreforged-wotlk-1.5.5/files/PATCH-G/ITEM/TEXTURECOMPONENTS/TorsoLowerTexture/Leather_DungeonLeather_C_02Red_Chest_TL_M.blp",
+   "sha256": "7f2f559ead2cf236785786be90ef0ef10408f7acf6825f323e14005222daf552",
+   "size": [
+    512,
+    128
+   ],
+   "src": "reforged"
+  },
+  "item/texturecomponents/torsolowertexture/leather_goblin_b_01_belt_tl_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/TorsoLowerTexture/Leather_Goblin_B_01_Belt_TL_U.blp",
+   "sha256": "5858826e80184a545dbc9fb4309339c01835c976071ca5fc5879f39a1bd35a2c",
+   "size": [
+    256,
+    64
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/torsolowertexture/leather_goblin_b_01_chest_tl_f.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/TorsoLowerTexture/Leather_Goblin_B_01_Chest_TL_F.blp",
+   "sha256": "e358434532d1db8d4783fd9d3d022c45f151486c804be5749ad49b5666312cfc",
+   "size": [
+    256,
+    64
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/torsolowertexture/leather_goblin_b_01_chest_tl_m.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/TorsoLowerTexture/Leather_Goblin_B_01_Chest_TL_M.blp",
+   "sha256": "e209baf8ce71e494f4d822612b0bcb45922184130c7c4bf437e6a909ff30655b",
+   "size": [
+    256,
+    64
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/torsolowertexture/leather_goblin_b_01purple_chest_tl_f.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/TorsoLowerTexture/Leather_Goblin_B_01Purple_Chest_TL_F.blp",
+   "sha256": "5fd0bd85e9145a703c76e465dfc63ec419368ed10e0f1d1756bc314abcd9a2ea",
+   "size": [
+    256,
+    64
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/torsolowertexture/leather_goblin_b_01purple_chest_tl_m.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/TorsoLowerTexture/Leather_Goblin_B_01Purple_Chest_TL_M.blp",
+   "sha256": "f3a006887412e734cd7891b56e23a9b7f6f70aca664d01e9abca2599be69fe8f",
+   "size": [
+    256,
+    64
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/torsolowertexture/leather_goblin_b_01red_chest_tl_f.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/TorsoLowerTexture/Leather_Goblin_B_01Red_Chest_TL_F.blp",
+   "sha256": "7ed94e64e382e7fcfd695deba3b0a3c72264d79c96d699e69245c3837f653870",
+   "size": [
+    256,
+    64
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/torsolowertexture/leather_goblin_b_01red_chest_tl_m.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/TorsoLowerTexture/Leather_Goblin_B_01Red_Chest_TL_M.blp",
+   "sha256": "e2bdc27b82cd5b4146c6169d7b5876782ddda0049cbeeb955fac82b8b17bab3b",
+   "size": [
+    256,
+    64
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/torsolowertexture/mail_common_a_01brown_chest_tl_f.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/TorsoLowerTexture/MAIL_COMMON_A_01BROWN_CHEST_TL_F.BLP",
+   "sha256": "443c96cc542640df00dfc92f2fd8988a5fd7ab6a3baf0ca2c5467df196555ac9",
+   "size": [
+    256,
+    64
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/torsolowertexture/mail_common_a_01brown_chest_tl_m.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/TorsoLowerTexture/MAIL_COMMON_A_01BROWN_CHEST_TL_M.BLP",
+   "sha256": "a1525bb5bf8a1f2703514441fa5524edf91f7eb79ad2f816048359af3f26d909",
+   "size": [
+    256,
+    64
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/torsolowertexture/mail_common_a_01gray_chest_tl_f.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/TorsoLowerTexture/MAIL_COMMON_A_01GRAY_CHEST_TL_F.BLP",
+   "sha256": "7c70158587c0e7b5b6d6a06378f6c2bee9778396eed7c4d849c5d0c6f5a91df6",
+   "size": [
+    256,
+    64
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/torsolowertexture/mail_common_a_01gray_chest_tl_m.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/TorsoLowerTexture/MAIL_COMMON_A_01GRAY_CHEST_TL_M.BLP",
+   "sha256": "7e01094177cc602e3fab6f41469f76d7a7075a4445fe63bafc3c8883c5ddc4d0",
+   "size": [
+    256,
+    64
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/torsolowertexture/mail_common_a_01green_belt_tl_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/TorsoLowerTexture/Mail_Common_A_01Green_Belt_TL_U.blp",
+   "sha256": "3758dd3b03fc837843f240e628efe396a7e5f070950ae5a3628a3aa411e9841a",
+   "size": [
+    256,
+    64
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/torsolowertexture/mail_common_b_02white_belt_tl_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/TorsoLowerTexture/Mail_Common_B_02White_Belt_TL_U.blp",
+   "sha256": "189a770208b5d057576527b941af70315a117d075247b72ab98b5d0fd54be704",
+   "size": [
+    256,
+    64
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/torsolowertexture/mail_common_b_02white_chest_tl_f.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/TorsoLowerTexture/Mail_Common_B_02White_Chest_TL_F.blp",
+   "sha256": "139594a231ffd30c08754d9c2cb392cc94b11bf61d7a4368d8c647f0672bb68a",
+   "size": [
+    256,
+    64
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/torsolowertexture/mail_common_b_02white_chest_tl_m.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/TorsoLowerTexture/Mail_Common_B_02White_Chest_TL_M.blp",
+   "sha256": "5661d11904120d7dfb54b47346477062ff6e538461e7faf74925e92566a5fd9e",
+   "size": [
+    256,
+    64
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/torsolowertexture/mail_goblin_b_01black_chest_tl_f.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/TorsoLowerTexture/Mail_Goblin_B_01Black_Chest_TL_F.blp",
+   "sha256": "cd47cbfd22a537e173eb8422cb12993aa0d5ab3b8740378e83e905e5dfbcbf98",
+   "size": [
+    256,
+    64
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/torsolowertexture/mail_goblin_b_01black_chest_tl_m.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/TorsoLowerTexture/Mail_Goblin_B_01Black_Chest_TL_M.blp",
+   "sha256": "56eacf84e75eca7c41835318fa0c64661823c3e080a436593599353ef8c54a8d",
+   "size": [
+    256,
+    64
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/torsolowertexture/plate_common_b_01red_chest_tl_f.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/TorsoLowerTexture/Plate_Common_B_01Red_Chest_TL_F.blp",
+   "sha256": "098569a94ee287f2883a36bfeeaab128aceda358fc62569867ed57c90b012abc",
+   "size": [
+    256,
+    64
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/torsolowertexture/plate_common_b_01red_chest_tl_m.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/TorsoLowerTexture/Plate_Common_B_01Red_Chest_TL_M.blp",
+   "sha256": "6a5d0f6828eebe96592ba291a954b24641911dec21af2bb141919d1afb277855",
+   "size": [
+    256,
+    64
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/torsolowertexture/robe_common_a_01blue_chest_tl_f.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/TorsoLowerTexture/ROBE_COMMON_A_01BLUE_CHEST_TL_F.BLP",
+   "sha256": "544c1830b92faf4e54feb09c4f60bcfde1cf574becc027d734f1528fc35a042c",
+   "size": [
+    256,
+    64
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/torsolowertexture/robe_common_a_01blue_chest_tl_m.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/TorsoLowerTexture/ROBE_COMMON_A_01BLUE_CHEST_TL_M.BLP",
+   "sha256": "dd093255513c0df83c84efa3b5ab4a8777160590909b0ebc7609b2f8e6598303",
+   "size": [
+    256,
+    64
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/torsolowertexture/robe_common_a_01green_chest_tl_f.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/TorsoLowerTexture/ROBE_COMMON_A_01GREEN_CHEST_TL_F.BLP",
+   "sha256": "48e3f2625b727584da8b89c5d3d4e29b8e3f9875601cbfbcef87a616b7156b83",
+   "size": [
+    256,
+    64
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/torsolowertexture/robe_common_a_01green_chest_tl_m.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/TorsoLowerTexture/ROBE_COMMON_A_01GREEN_CHEST_TL_M.BLP",
+   "sha256": "9bb2cb0fd5c0fce8fa199557917029dd1cb8f8ccf9ebb280602f0176b08166d7",
+   "size": [
+    256,
+    64
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/torsolowertexture/robe_goblin_b_01_blue_chest_tl_f.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/TorsoLowerTexture/Robe_Goblin_B_01_Blue_Chest_TL_F.blp",
+   "sha256": "330f1229d437644e5998cf81a549bc480f12d426e95a4f6128f1acbcd74b66da",
+   "size": [
+    256,
+    64
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/torsolowertexture/robe_goblin_b_01_blue_chest_tl_m.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/TorsoLowerTexture/Robe_Goblin_B_01_Blue_Chest_TL_M.blp",
+   "sha256": "dcd4f75c8f0b81cf385b5b922a9ea3a034b05b8edc1c464066a34c10f6961e83",
+   "size": [
+    256,
+    64
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/torsolowertexture/robe_goblin_b_01_brown_chest_tl_f.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/TorsoLowerTexture/Robe_Goblin_B_01_Brown_Chest_TL_F.blp",
+   "sha256": "c2bb9f525e0bd53698a974d766581da7b4bf71b14028543d48bdcdcc682b6a6e",
+   "size": [
+    256,
+    64
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/torsolowertexture/robe_goblin_b_01_brown_chest_tl_m.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/TorsoLowerTexture/Robe_Goblin_B_01_Brown_Chest_TL_M.blp",
+   "sha256": "7564b403aa2aaa06ebba87c9a576765d23cafb8acdab1abbb00a11e8f5d3eabc",
+   "size": [
+    256,
+    64
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/torsolowertexture/robe_goblin_b_01_gold_chest_tl_f.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/TorsoLowerTexture/Robe_Goblin_B_01_Gold_Chest_TL_F.blp",
+   "sha256": "f1347f61a8c313187800d49b71d8ce73f4d4cdaba6ded10f2a9dff69b17be398",
+   "size": [
+    256,
+    64
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/torsolowertexture/robe_goblin_b_01_gold_chest_tl_m.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/TorsoLowerTexture/Robe_Goblin_B_01_Gold_Chest_TL_M.blp",
+   "sha256": "8171f91d322a00b00d9ef1b5524e45a9f5397a2f50dcd3b5b10460a1bfec4151",
+   "size": [
+    256,
+    64
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/torsolowertexture/robe_goblin_b_01_green_chest_tl_f.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/TorsoLowerTexture/Robe_Goblin_B_01_Green_Chest_TL_F.blp",
+   "sha256": "23452ace6ed6fb3a7f409b79286f6c3c49c93fa579bdf370c986ff50191ac54e",
+   "size": [
+    256,
+    64
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/torsolowertexture/robe_goblin_b_01_green_chest_tl_m.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/TorsoLowerTexture/Robe_Goblin_B_01_Green_Chest_TL_M.blp",
+   "sha256": "858f7f86df83c213cae581b7d447d01b2c4bc99981754ce9ceb8d53c17d64a84",
+   "size": [
+    256,
+    64
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/torsolowertexture/robe_goblin_b_01_red_chest_tl_f.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/TorsoLowerTexture/Robe_Goblin_B_01_Red_Chest_TL_F.blp",
+   "sha256": "adc0e5d37cd5ce350c15d04d731d4261dc9f40107aadb6c61c11c0c89566b6bb",
+   "size": [
+    256,
+    64
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/torsolowertexture/robe_goblin_b_01_red_chest_tl_m.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/TorsoLowerTexture/Robe_Goblin_B_01_Red_Chest_TL_M.blp",
+   "sha256": "f26f82f3482d619b7eda6e9c56d0734098aa6bc623f6d06024aa84f3248e957c",
+   "size": [
+    256,
+    64
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/torsolowertexture/tabard_a_55goblinarmy_chest_tl_f.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/TorsoLowerTexture/Tabard_A_55GoblinArmy_Chest_TL_F.blp",
+   "sha256": "71b5467e608a110fb791eb0787c3a3c3385f00c19017690b640736cbf98f4d8e",
+   "size": [
+    256,
+    64
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/torsolowertexture/tabard_a_55goblinarmy_chest_tl_m.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/TorsoLowerTexture/Tabard_A_55GoblinArmy_Chest_TL_M.blp",
+   "sha256": "8642807d68401ad8eb9ed4b6e0f751c9a194816d76dbd5f5acfe4c532958b42d",
+   "size": [
+    256,
+    64
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/torsouppertexture/cloth_kezanslave_a_01 _chest_tu_f.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/TorsoUpperTexture/Cloth_KezanSlave_A_01 _Chest_TU_F.blp",
+   "sha256": "54622c5f13d38d5bfe683f8ba3cc1e502d5ac614c26ade0d5c98b1e83a68fb5c",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/torsouppertexture/cloth_kezanslave_a_01 _chest_tu_m.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/TorsoUpperTexture/Cloth_KezanSlave_A_01 _Chest_TU_M.blp",
+   "sha256": "c61f9650c1200ff384a7db69e870397e85eb76ae35a83e653bf962e3c06e8ae5",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/torsouppertexture/leather_b_01_chest_tu_u.blp": {
+   "file": "Asset Library/COMMUNITY/projectreforged-wotlk-1.5.5/files/PATCH-G/ITEM/TEXTURECOMPONENTS/TorsoUpperTexture/Leather_B_01_Chest_TU_U.blp",
+   "sha256": "cbd9738bf93d4d61a97a14dbfbb6288545bd17c7160a16591c39365f2324b6ee",
+   "size": [
+    512,
+    256
+   ],
+   "src": "reforged"
+  },
+  "item/texturecomponents/torsouppertexture/leather_common_a_01_chest_tu_f.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/TorsoUpperTexture/LEATHER_COMMON_A_01_CHEST_TU_F.BLP",
+   "sha256": "db5fc55ca351a2f0df3fb57166fe1ddc930e14d63ad929aa6f17957b68528f14",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/torsouppertexture/leather_common_a_01_chest_tu_m.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/TorsoUpperTexture/LEATHER_COMMON_A_01_CHEST_TU_M.BLP",
+   "sha256": "653befee23f6d98cd2d436f89b6b579c896dd7a9a77e0d1bb4a07cd063c62df2",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/torsouppertexture/leather_common_a_01blue_chest_tu_f.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/TorsoUpperTexture/LEATHER_COMMON_A_01BLUE_CHEST_TU_F.BLP",
+   "sha256": "66bb99961582d0cb7840d539e18fc4482ac6a489f6ce6687e57a24be4e5a2fe5",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/torsouppertexture/leather_common_a_01blue_chest_tu_m.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/TorsoUpperTexture/LEATHER_COMMON_A_01BLUE_CHEST_TU_M.BLP",
+   "sha256": "1fc8fd032c47fd7bdf846aafe52c4b0ab37ee0a78110d0e377ab099e0fb27372",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/torsouppertexture/leather_common_a_01red_chest_tu_f.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/TorsoUpperTexture/LEATHER_COMMON_A_01RED_CHEST_TU_F.BLP",
+   "sha256": "4e94d42e5383c1cdcff4d623f40e9ac1ac6be900879b5e74fd7eb1f03a929d5d",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/torsouppertexture/leather_common_a_01red_chest_tu_m.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/TorsoUpperTexture/LEATHER_COMMON_A_01RED_CHEST_TU_M.BLP",
+   "sha256": "2480ad3158ea258f6e5d99586eee9ce9e06e1c4b0689efc1b4a99669d175b870",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/torsouppertexture/leather_dungeonleather_c_02red_chest_tu_f.blp": {
+   "file": "Asset Library/COMMUNITY/projectreforged-wotlk-1.5.5/files/PATCH-G/ITEM/TEXTURECOMPONENTS/TorsoUpperTexture/Leather_DungeonLeather_C_02Red_Chest_TU_F.blp",
+   "sha256": "8459e8627f7f81cdf206b485a143396736b8bc8dcf3d55931212474284fc9245",
+   "size": [
+    512,
+    256
+   ],
+   "src": "reforged"
+  },
+  "item/texturecomponents/torsouppertexture/leather_dungeonleather_c_02red_chest_tu_m.blp": {
+   "file": "Asset Library/COMMUNITY/projectreforged-wotlk-1.5.5/files/PATCH-G/ITEM/TEXTURECOMPONENTS/TorsoUpperTexture/Leather_DungeonLeather_C_02Red_Chest_TU_M.blp",
+   "sha256": "b2e374e94511c3bf80dddd42d0ec6cd73273c71c84e4d31f3607b82394c1bd90",
+   "size": [
+    512,
+    256
+   ],
+   "src": "reforged"
+  },
+  "item/texturecomponents/torsouppertexture/leather_goblin_b_01_chest_tu_f.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/TorsoUpperTexture/Leather_Goblin_B_01_Chest_TU_F.blp",
+   "sha256": "65e35f13b4d73123d172775afaaaf0a0b8841ec76d35500b44780ec12e4baa80",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/torsouppertexture/leather_goblin_b_01_chest_tu_m.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/TorsoUpperTexture/Leather_Goblin_B_01_Chest_TU_M.blp",
+   "sha256": "9b15a1a1f7c6bfda083d8adccf8e0da2b01d7be9da33b0e151d31b874f5d3d80",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/torsouppertexture/leather_goblin_b_01purple_chest_tu_f.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/TorsoUpperTexture/Leather_Goblin_B_01Purple_Chest_TU_F.blp",
+   "sha256": "4063c2b1fa855adb2d107f4a2b98f69005b94877443b7472377f0b002eceac0f",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/torsouppertexture/leather_goblin_b_01purple_chest_tu_m.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/TorsoUpperTexture/Leather_Goblin_B_01Purple_Chest_TU_M.blp",
+   "sha256": "75fe9d2e361fb933920c5fe54d8b1eb8f4454ea7a740435f1aa66a961728a82f",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/torsouppertexture/leather_goblin_b_01red_chest_tu_f.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/TorsoUpperTexture/Leather_Goblin_B_01Red_Chest_TU_F.blp",
+   "sha256": "2a3efeca50f0644aedec546506bfbb01e65e3a97715b98eced5684f6ccf11efa",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/torsouppertexture/leather_goblin_b_01red_chest_tu_m.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/TorsoUpperTexture/Leather_Goblin_B_01Red_Chest_TU_M.blp",
+   "sha256": "41e52fac22093471c3742cf94cd8a129db976438b27170e0becf15bc1eac224e",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/torsouppertexture/mail_common_a_01brown_chest_tu_f.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/TorsoUpperTexture/MAIL_COMMON_A_01BROWN_CHEST_TU_F.BLP",
+   "sha256": "702a0ba904e24f633358e84930aed75c3551448c7ad7fe5260495bd69d134fb9",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/torsouppertexture/mail_common_a_01brown_chest_tu_m.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/TorsoUpperTexture/MAIL_COMMON_A_01BROWN_CHEST_TU_M.BLP",
+   "sha256": "0deb08c6728c0fbfa4d8e19850711eb41284daa0c634df01d017a7e78a445dda",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/torsouppertexture/mail_common_a_01gray_chest_tu_f.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/TorsoUpperTexture/MAIL_COMMON_A_01GRAY_CHEST_TU_F.BLP",
+   "sha256": "f4ed1ae970a360114f04f54365e587fab797a528b1a1a7fa6e88b247a39fc173",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/torsouppertexture/mail_common_a_01gray_chest_tu_m.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/TorsoUpperTexture/MAIL_COMMON_A_01GRAY_CHEST_TU_M.BLP",
+   "sha256": "eb13d7fde0d1b26371362e122761bfa69a391cf617042d1fb688955baa667687",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/torsouppertexture/mail_common_b_02white_chest_tu_f.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/TorsoUpperTexture/Mail_Common_B_02White_Chest_TU_F.blp",
+   "sha256": "ee75b416bb64c18d584ee8f06cd131c80dd4e8c796538f3541298a27585af8d6",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/torsouppertexture/mail_common_b_02white_chest_tu_m.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/TorsoUpperTexture/Mail_Common_B_02White_Chest_TU_M.blp",
+   "sha256": "e41ccd07b0c2fa9618289a7cbbb29019bb60ec1e350341ed211bcb76bbc427d9",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/torsouppertexture/mail_goblin_b_01black_chest_tu_f.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/TorsoUpperTexture/Mail_Goblin_B_01Black_Chest_TU_F.blp",
+   "sha256": "46a0900a42aa5e0482248b6175e5bd4ec78d2236e52748b12f16e41bde8341de",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/torsouppertexture/mail_goblin_b_01black_chest_tu_m.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/TorsoUpperTexture/Mail_Goblin_B_01Black_Chest_TU_M.blp",
+   "sha256": "05e1fd5d59b058a54dd0609fd3a73c452255696e952ddccff98955b47bd07594",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/torsouppertexture/plate_common_b_01red_chest_tu_f.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/TorsoUpperTexture/Plate_Common_B_01Red_Chest_TU_F.blp",
+   "sha256": "b0ff88f79de3956cfe252545f8e01eb7239f485155e0af1d87db697010dfda4f",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/torsouppertexture/plate_common_b_01red_chest_tu_m.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/TorsoUpperTexture/Plate_Common_B_01Red_Chest_TU_M.blp",
+   "sha256": "4dbc2327f3e73fcc97ee021f189bac8991356563b29ce959955d956aba71c84c",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/torsouppertexture/robe_common_a_01blue_chest_tu_f.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/TorsoUpperTexture/Robe_Common_A_01Blue_Chest_TU_F.blp",
+   "sha256": "45ad4fec2d14f1c783e32292ec10c22e2dbfa6111a2ec0c28c66c06b33f1cf36",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/torsouppertexture/robe_common_a_01blue_chest_tu_m.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/TorsoUpperTexture/Robe_Common_A_01Blue_Chest_TU_M.blp",
+   "sha256": "a826228c7151cfff2dbd3086bb16c04d3050e6ee42482b1eda1429471e550c03",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/torsouppertexture/robe_common_a_01green_chest_tu_f.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/TorsoUpperTexture/Robe_Common_A_01Green_Chest_TU_F.blp",
+   "sha256": "6122f956a2769bcc78a9b11eb6bb42728cdcb2400d135fdcdd754eb2e42e5645",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/torsouppertexture/robe_common_a_01green_chest_tu_m.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/TorsoUpperTexture/Robe_Common_A_01Green_Chest_TU_M.blp",
+   "sha256": "051ecce8f3092fab706a72449a22c9ce89aff285c40c263eca131270b20321b2",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/torsouppertexture/robe_goblin_b_01_blue_chest_tu_f.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/TorsoUpperTexture/Robe_Goblin_B_01_Blue_Chest_TU_F.blp",
+   "sha256": "9c631c40b979846a498e8d0b4c72905d0b80bf6b43d91cd6d7e807deab9e4be7",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/torsouppertexture/robe_goblin_b_01_blue_chest_tu_m.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/TorsoUpperTexture/Robe_Goblin_B_01_Blue_Chest_TU_M.blp",
+   "sha256": "7da0b052e056bc392d4d1e2346fcb0049158e8fb9022982a27bf291f47311a4f",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/torsouppertexture/robe_goblin_b_01_brown_chest_tu_f.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/TorsoUpperTexture/Robe_Goblin_B_01_Brown_Chest_TU_F.blp",
+   "sha256": "99e17c39c5e9d2f2b1b79872536f9735fc03451d5951606914f0595b8254381f",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/torsouppertexture/robe_goblin_b_01_brown_chest_tu_m.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/TorsoUpperTexture/Robe_Goblin_B_01_Brown_Chest_TU_M.blp",
+   "sha256": "9845263a89e2c04f1f5b2343fb9bc03e1c4e63b20a556d58745f2b655e865bbe",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/torsouppertexture/robe_goblin_b_01_gold_chest_tu_f.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/TorsoUpperTexture/Robe_Goblin_B_01_Gold_Chest_TU_F.blp",
+   "sha256": "c91b99f06e212077f18988673f0b4ca452fb14d6462c1f29d643a7ed0bbc3eb6",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/torsouppertexture/robe_goblin_b_01_gold_chest_tu_m.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/TorsoUpperTexture/Robe_Goblin_B_01_Gold_Chest_TU_M.blp",
+   "sha256": "ea7c2962c915cd4cfcf241a255ce683a006520c5a66d4cb2598e6f65566132c7",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/torsouppertexture/robe_goblin_b_01_green_chest_tu_f.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/TorsoUpperTexture/Robe_Goblin_B_01_Green_Chest_TU_F.blp",
+   "sha256": "5d2fb2c66fe41b0d582bc5027e05b402d0654f08d78ad73bf364c81f8548faf7",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/torsouppertexture/robe_goblin_b_01_green_chest_tu_m.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/TorsoUpperTexture/Robe_Goblin_B_01_Green_Chest_TU_M.blp",
+   "sha256": "c47f58edea5d69b140f80a8814010b284c2d146c729a2f2cb2ebd06e506cad6f",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/torsouppertexture/robe_goblin_b_01_red_chest_tu_f.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/TorsoUpperTexture/Robe_Goblin_B_01_Red_Chest_TU_F.blp",
+   "sha256": "8116cfe8b49932ea337eb6af683d381f83ffd235464d24d97d2318762440a14d",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/torsouppertexture/robe_goblin_b_01_red_chest_tu_m.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/TorsoUpperTexture/Robe_Goblin_B_01_Red_Chest_TU_M.blp",
+   "sha256": "b0353d48d49de6c571cc5c0e486fff7b5d884ebbabfb6840d3bad6c3723aefc4",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/torsouppertexture/tabard_a_55goblinarmy_chest_tu_f.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/TorsoUpperTexture/Tabard_A_55GoblinArmy_Chest_TU_F.blp",
+   "sha256": "ef8e7c83538e061f5a69d49d91a216d79e54bddc3e4612485c544e37e2fe621c",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/torsouppertexture/tabard_a_55goblinarmy_chest_tu_m.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/TorsoUpperTexture/Tabard_A_55GoblinArmy_Chest_TU_M.blp",
+   "sha256": "f54d47a4b2a7f0cedf453e901b8885cd37ccf2c17716f5393f87b46dfc4ecc90",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  }
+ }
+}

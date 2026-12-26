@@ -1,0 +1,527 @@
+{
+ "applied": false,
+ "files": {
+  "item/objectcomponents/cape/cape_cloth_a_02blue.blp": {
+   "file": "Asset Library/COMMUNITY/projectreforged-wotlk-1.5.5/files/PATCH-G/ITEM/OBJECTCOMPONENTS/CAPE/CAPE_CLOTH_A_02BLUE.blp",
+   "sha256": "ee4f0ba5750d2e128d2dbca1d440bf71b2bde65111e665407566676f9de801d2",
+   "size": [
+    512,
+    1024
+   ],
+   "src": "reforged"
+  },
+  "item/objectcomponents/cape/cape_cloth_a_02orange.blp": {
+   "file": "Asset Library/COMMUNITY/projectreforged-wotlk-1.5.5/files/PATCH-G/ITEM/OBJECTCOMPONENTS/CAPE/CAPE_CLOTH_A_02ORANGE.blp",
+   "sha256": "bc61decad93bf8e8c0624d99d59713d5389168d3dc2747ef313ccd48ae37f813",
+   "size": [
+    512,
+    1024
+   ],
+   "src": "reforged"
+  },
+  "item/texturecomponents/armlowertexture/leather_common_a_01_bracer_al_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/ArmLowerTexture/LEATHER_COMMON_A_01_BRACER_AL_U.BLP",
+   "sha256": "7a3ccf0bcd59356aa5daf34a10969cf1eed9e33e2c798d735c368fd8ab9372f2",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/armlowertexture/leather_common_a_01black_glove_al_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/ArmLowerTexture/LEATHER_COMMON_A_01BLACK_GLOVE_AL_U.BLP",
+   "sha256": "f1c0dc2331252a5a27eb95e6bfe5f4b2cc47d8554e24d1e38cd6ff52a0242a08",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/armlowertexture/leather_common_a_01blue_glove_al_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/ArmLowerTexture/LEATHER_COMMON_A_01BLUE_GLOVE_AL_U.BLP",
+   "sha256": "2fcd2b473c51f50b02d84775054c688ad807e6e18efd25d701480cfc954412fe",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/armlowertexture/leather_common_a_01blue_sleeve_al_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/ArmLowerTexture/LEATHER_COMMON_A_01BLUE_SLEEVE_AL_U.BLP",
+   "sha256": "1113a51f07b2f1d8a66f682c4bd3b629f40336f296b4334ac15b99ffef9dc81c",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/armlowertexture/leather_common_a_01red_bracer_al_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/ArmLowerTexture/LEATHER_COMMON_A_01RED_BRACER_AL_U.BLP",
+   "sha256": "10220a8538a6512b5f261dce92ca00b8bef5b714a4a80e6d62d1b1dc8180e078",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/armlowertexture/mail_common_a_01gray_sleeve_al_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/ArmLowerTexture/MAIL_COMMON_A_01GRAY_SLEEVE_AL_U.BLP",
+   "sha256": "2af8ee3b54e291e23d5d35fff6bd972a08fd37da729e73fcc9f46e8669f21706",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/armlowertexture/mail_common_a_01green_bracer_al_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/ArmLowerTexture/Mail_Common_A_01Green_Bracer_AL_U.blp",
+   "sha256": "54cf14fd9e8f78905d3aea909c2dccc9196bd1fbf021c2a5e486e86944697862",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/armlowertexture/mail_common_a_01green_glove_al_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/ArmLowerTexture/MAIL_COMMON_A_01GREEN_GLOVE_AL_U.BLP",
+   "sha256": "14eb3ae1019af046438d6e5c098e769181efc162d338d8b8d529967f04b23494",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/armlowertexture/robe_common_a_01blue_glove_al_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/ArmLowerTexture/Robe_Common_A_01Blue_Glove_AL_U.blp",
+   "sha256": "29a0bcef619338f44386217fb2bac65aa7a28cba4793a4f06d80d2029b8376c3",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/armlowertexture/robe_common_a_01blue_sleeve_al_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/ArmLowerTexture/ROBE_COMMON_A_01BLUE_SLEEVE_AL_U.BLP",
+   "sha256": "4a7d3dcf3bc8bcd2613d5dde02eec3b2818902ef75c400306b0d773e5fcc57da",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/armlowertexture/robe_common_a_01yellow_bracer_al_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/ArmLowerTexture/Robe_Common_A_01Yellow_Bracer_AL_U.blp",
+   "sha256": "d411801d3a52ff8dc7be888ee90614879d0b13c60c5b71368b9738226158efc2",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/armuppertexture/leather_b_01_sleeve_au_u.blp": {
+   "file": "Asset Library/COMMUNITY/projectreforged-wotlk-1.5.5/files/PATCH-G/ITEM/TEXTURECOMPONENTS/ArmUpperTexture/Leather_B_01_Sleeve_AU_U.blp",
+   "sha256": "5612f8df5b1da2a51efaf7c457a346fb01ec12251eb62f980abaf83308a13f31",
+   "size": [
+    512,
+    256
+   ],
+   "src": "reforged"
+  },
+  "item/texturecomponents/armuppertexture/leather_common_a_01blue_sleeve_au_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/ArmUpperTexture/LEATHER_COMMON_A_01BLUE_SLEEVE_AU_U.BLP",
+   "sha256": "2fcb2ddeab04fe3c4fd55aac80cb886d53d8cac090939773c386743f20df915c",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/armuppertexture/mail_common_a_01brown_sleeve_au_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/ArmUpperTexture/MAIL_COMMON_A_01BROWN_SLEEVE_AU_U.BLP",
+   "sha256": "30d71d63a871b707be037e53ff18aeaee3b2cedb4963ff1600f7cd08a785ac19",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/armuppertexture/mail_common_a_01gray_sleeve_au_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/ArmUpperTexture/MAIL_COMMON_A_01GRAY_SLEEVE_AU_U.BLP",
+   "sha256": "34060e29ceeb02460d11290b59c9f250a5e1adc730dddb632c783e17a7507043",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/armuppertexture/robe_common_a_01blue_sleeve_au_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/ArmUpperTexture/Robe_Common_A_01Blue_Sleeve_AU_U.blp",
+   "sha256": "2c3019a0805d476f58c1a34a09a338e1fd603f2c0a46458cf1bd821becae187e",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/foottexture/leather_common_a_01black_boot_fo_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/FootTexture/LEATHER_COMMON_A_01BLACK_BOOT_FO_U.BLP",
+   "sha256": "221981ffc896f1c159f94ba3607da1eb02b7eb711afcaeda6fb25047f15a3421",
+   "size": [
+    256,
+    64
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/foottexture/mail_common_a_01green_boot_fo_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/FootTexture/Mail_Common_A_01Green_Boot_FO_U.blp",
+   "sha256": "98c65d2e45eca7537b72fc2502f506ec2ab0d4e46fc540bbb3685e7454a0a054",
+   "size": [
+    256,
+    64
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/foottexture/robe_common_a_01blue_boot_fo_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/FootTexture/Robe_Common_A_01Blue_Boot_FO_U.blp",
+   "sha256": "63f110b6afc74097789a2a15b63cce8ee714a15299264a47d7832dd6e091da30",
+   "size": [
+    256,
+    64
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/handtexture/leather_common_a_01black_glove_ha_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/HandTexture/LEATHER_COMMON_A_01BLACK_GLOVE_HA_U.BLP",
+   "sha256": "709b1972ea44c22534d42dccb6782fb460a19f3cb724fa8a20d6048e2f516f18",
+   "size": [
+    256,
+    64
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/handtexture/leather_common_a_01blue_glove_ha_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/HandTexture/LEATHER_COMMON_A_01BLUE_GLOVE_HA_U.BLP",
+   "sha256": "590ebc7cef7729b829be7a239ab873a9960d24cef437ec7c4be19a67523d52f1",
+   "size": [
+    256,
+    64
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/handtexture/mail_common_a_01green_glove_ha_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/HandTexture/MAIL_COMMON_A_01GREEN_GLOVE_HA_U.BLP",
+   "sha256": "787becb93184ce1f17aa2e3292100291bfd9f6f2c371648c168f5b29366fa64d",
+   "size": [
+    256,
+    64
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/handtexture/robe_common_a_01blue_glove_ha_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/HandTexture/Robe_Common_A_01Blue_Glove_HA_U.blp",
+   "sha256": "22e672d9ecaf731bc2fa3e26e0b6fadaa1b29d9069fc8b77c9f9e68d32940a96",
+   "size": [
+    256,
+    64
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/leglowertexture/leather_common_a_01black_boot_ll_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/LegLowerTexture/LEATHER_COMMON_A_01BLACK_BOOT_LL_U.BLP",
+   "sha256": "d942158e8532f252064c1b75aac5769a420a295b9b69ce4396b7547dc2a5f01f",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/leglowertexture/leather_common_a_01blue_pant_ll_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/LegLowerTexture/LEATHER_COMMON_A_01BLUE_PANT_LL_U.BLP",
+   "sha256": "a346f37675b58776c2016787cac9573dd0012dd1396f27418448f138f627ad4f",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/leglowertexture/mail_common_a_01green_boot_ll_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/LegLowerTexture/Mail_Common_A_01Green_Boot_LL_U.blp",
+   "sha256": "02067a2a5dc2e2ec2e11a5ab627c0f82cd113302e90d717310852e13c099e892",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/leglowertexture/mail_common_a_01green_pant_ll_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/LegLowerTexture/MAIL_COMMON_A_01GREEN_PANT_LL_U.BLP",
+   "sha256": "e74bb30506e547f47a8a3a76ace5dbbbb37beec0994860bf080aa0d080d10d3a",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/leglowertexture/robe_common_a_01blue_pant_ll_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/LegLowerTexture/Robe_Common_A_01Blue_Pant_LL_U.blp",
+   "sha256": "d3ab39a22643b5e7762d1ace8c3dc868b8e4eca87efa44d812ab31dc90733f3f",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/leglowertexture/robe_common_a_01blue_robe_ll_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/LegLowerTexture/ROBE_COMMON_A_01BLUE_ROBE_LL_U.BLP",
+   "sha256": "e84507dfec8c6271adb98c7cffd25d81dd77d9cc2e58d4bec5d379ec2b7d7cf4",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/leguppertexture/leather_common_a_01blue_belt_lu_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/LegUpperTexture/LEATHER_COMMON_A_01BLUE_BELT_LU_U.BLP",
+   "sha256": "402e6ef698653f170fd3ef9026f5daad8f5b5b06990bd5e1f51190c6b8df28d6",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/leguppertexture/leather_common_a_01blue_pant_lu_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/LegUpperTexture/LEATHER_COMMON_A_01BLUE_PANT_LU_U.BLP",
+   "sha256": "4e5bfd2105025d495286454f86077e890b2eed7e3869c40706f9b8fcf429bbc0",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/leguppertexture/mail_common_a_01brown_belt_lu_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/LegUpperTexture/Mail_Common_A_01Brown_Belt_LU_U.blp",
+   "sha256": "666f6ada4ef50447254ad1736ace9f2de768a78903cf90d6c0c205687586bbd4",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/leguppertexture/mail_common_a_01green_belt_lu_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/LegUpperTexture/Mail_Common_A_01Green_Belt_LU_U.blp",
+   "sha256": "ba2946bb1fde0fc70e45d660d0219d6a6932d7afb1ec3bfc160dbc5a991d683d",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/leguppertexture/mail_common_a_01green_pant_lu_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/LegUpperTexture/MAIL_COMMON_A_01GREEN_PANT_LU_U.BLP",
+   "sha256": "f4a47626ef241749f23c7a17a800d01f79b2728d2bb4c828ea3f1911f2b0eed2",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/leguppertexture/robe_common_a_01blue_pant_lu_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/LegUpperTexture/Robe_Common_A_01Blue_Pant_LU_U.blp",
+   "sha256": "6879d3d524c80658eed8cb7790e398a4b64b454b5f1dec2aa0262d1ac7a86f89",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/leguppertexture/robe_common_a_01blue_robe_lu_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/LegUpperTexture/Robe_Common_A_01Blue_Robe_LU_U.blp",
+   "sha256": "8faa13b17f06bef44756f2177379bbc7286c9f95e85a05c4e6f5cfa20e7dad5b",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/leguppertexture/robe_common_a_01yellow_belt_lu_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/LegUpperTexture/ROBE_COMMON_A_01YELLOW_BELT_LU_U.BLP",
+   "sha256": "b604c245a0a9e8b3047cfe0b6e681beb18348ea83346750cef317838670d3751",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/torsolowertexture/leather_b_01_chest_tl_u.blp": {
+   "file": "Asset Library/COMMUNITY/projectreforged-wotlk-1.5.5/files/PATCH-G/ITEM/TEXTURECOMPONENTS/TorsoLowerTexture/Leather_B_01_Chest_TL_U.blp",
+   "sha256": "32eeb71d1beedab43a84812a761981dc887b03ff8fa8ab96f14fe12ef40bd964",
+   "size": [
+    512,
+    128
+   ],
+   "src": "reforged"
+  },
+  "item/texturecomponents/torsolowertexture/leather_common_a_01blue_chest_tl_f.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/TorsoLowerTexture/LEATHER_COMMON_A_01BLUE_CHEST_TL_F.BLP",
+   "sha256": "10c40e7b1a7ca1aeca2696179bd206f2cdf28ec62876f7fcdafe7f3f2f9f511e",
+   "size": [
+    256,
+    64
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/torsolowertexture/leather_common_a_01blue_chest_tl_m.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/TorsoLowerTexture/LEATHER_COMMON_A_01BLUE_CHEST_TL_M.BLP",
+   "sha256": "04114978a9f2443b12b5b2b79778a45b00ae08ffe785d23c19223e6ca46db6f4",
+   "size": [
+    256,
+    64
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/torsolowertexture/mail_common_a_01brown_chest_tl_f.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/TorsoLowerTexture/MAIL_COMMON_A_01BROWN_CHEST_TL_F.BLP",
+   "sha256": "443c96cc542640df00dfc92f2fd8988a5fd7ab6a3baf0ca2c5467df196555ac9",
+   "size": [
+    256,
+    64
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/torsolowertexture/mail_common_a_01brown_chest_tl_m.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/TorsoLowerTexture/MAIL_COMMON_A_01BROWN_CHEST_TL_M.BLP",
+   "sha256": "a1525bb5bf8a1f2703514441fa5524edf91f7eb79ad2f816048359af3f26d909",
+   "size": [
+    256,
+    64
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/torsolowertexture/mail_common_a_01gray_chest_tl_f.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/TorsoLowerTexture/MAIL_COMMON_A_01GRAY_CHEST_TL_F.BLP",
+   "sha256": "7c70158587c0e7b5b6d6a06378f6c2bee9778396eed7c4d849c5d0c6f5a91df6",
+   "size": [
+    256,
+    64
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/torsolowertexture/mail_common_a_01gray_chest_tl_m.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/TorsoLowerTexture/MAIL_COMMON_A_01GRAY_CHEST_TL_M.BLP",
+   "sha256": "7e01094177cc602e3fab6f41469f76d7a7075a4445fe63bafc3c8883c5ddc4d0",
+   "size": [
+    256,
+    64
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/torsolowertexture/mail_common_a_01green_belt_tl_u.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/TorsoLowerTexture/Mail_Common_A_01Green_Belt_TL_U.blp",
+   "sha256": "3758dd3b03fc837843f240e628efe396a7e5f070950ae5a3628a3aa411e9841a",
+   "size": [
+    256,
+    64
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/torsolowertexture/robe_common_a_01blue_chest_tl_f.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/TorsoLowerTexture/ROBE_COMMON_A_01BLUE_CHEST_TL_F.BLP",
+   "sha256": "544c1830b92faf4e54feb09c4f60bcfde1cf574becc027d734f1528fc35a042c",
+   "size": [
+    256,
+    64
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/torsolowertexture/robe_common_a_01blue_chest_tl_m.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/TorsoLowerTexture/ROBE_COMMON_A_01BLUE_CHEST_TL_M.BLP",
+   "sha256": "dd093255513c0df83c84efa3b5ab4a8777160590909b0ebc7609b2f8e6598303",
+   "size": [
+    256,
+    64
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/torsouppertexture/leather_b_01_chest_tu_u.blp": {
+   "file": "Asset Library/COMMUNITY/projectreforged-wotlk-1.5.5/files/PATCH-G/ITEM/TEXTURECOMPONENTS/TorsoUpperTexture/Leather_B_01_Chest_TU_U.blp",
+   "sha256": "cbd9738bf93d4d61a97a14dbfbb6288545bd17c7160a16591c39365f2324b6ee",
+   "size": [
+    512,
+    256
+   ],
+   "src": "reforged"
+  },
+  "item/texturecomponents/torsouppertexture/leather_common_a_01blue_chest_tu_f.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/TorsoUpperTexture/LEATHER_COMMON_A_01BLUE_CHEST_TU_F.BLP",
+   "sha256": "66bb99961582d0cb7840d539e18fc4482ac6a489f6ce6687e57a24be4e5a2fe5",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/torsouppertexture/leather_common_a_01blue_chest_tu_m.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/TorsoUpperTexture/LEATHER_COMMON_A_01BLUE_CHEST_TU_M.BLP",
+   "sha256": "1fc8fd032c47fd7bdf846aafe52c4b0ab37ee0a78110d0e377ab099e0fb27372",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/torsouppertexture/mail_common_a_01brown_chest_tu_f.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/TorsoUpperTexture/MAIL_COMMON_A_01BROWN_CHEST_TU_F.BLP",
+   "sha256": "702a0ba904e24f633358e84930aed75c3551448c7ad7fe5260495bd69d134fb9",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/torsouppertexture/mail_common_a_01brown_chest_tu_m.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/TorsoUpperTexture/MAIL_COMMON_A_01BROWN_CHEST_TU_M.BLP",
+   "sha256": "0deb08c6728c0fbfa4d8e19850711eb41284daa0c634df01d017a7e78a445dda",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/torsouppertexture/mail_common_a_01gray_chest_tu_f.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/TorsoUpperTexture/MAIL_COMMON_A_01GRAY_CHEST_TU_F.BLP",
+   "sha256": "f4ed1ae970a360114f04f54365e587fab797a528b1a1a7fa6e88b247a39fc173",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/torsouppertexture/mail_common_a_01gray_chest_tu_m.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/TorsoUpperTexture/MAIL_COMMON_A_01GRAY_CHEST_TU_M.BLP",
+   "sha256": "eb13d7fde0d1b26371362e122761bfa69a391cf617042d1fb688955baa667687",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/torsouppertexture/robe_common_a_01blue_chest_tu_f.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/TorsoUpperTexture/Robe_Common_A_01Blue_Chest_TU_F.blp",
+   "sha256": "45ad4fec2d14f1c783e32292ec10c22e2dbfa6111a2ec0c28c66c06b33f1cf36",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  },
+  "item/texturecomponents/torsouppertexture/robe_common_a_01blue_chest_tu_m.blp": {
+   "file": "whitemane-15595/extracted/ITEM/TEXTURECOMPONENTS/TorsoUpperTexture/Robe_Common_A_01Blue_Chest_TU_M.blp",
+   "sha256": "a826228c7151cfff2dbd3086bb16c04d3050e6ee42482b1eda1429471e550c03",
+   "size": [
+    256,
+    128
+   ],
+   "src": "cata-original"
+  }
+ }
+}

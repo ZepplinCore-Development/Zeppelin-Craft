@@ -217,11 +217,17 @@ def _fit_texture_components(ctx):
     WotLK region size by dropping its top mips (I-486). Cata ships most newer
     components at 2x; the 3.3.5a compositor draws nothing for such a region, so the
     worn item is invisible. Idempotent: covers files shipped by earlier runs too.
-    Returns the number of files rewritten."""
+    Returns the number of files rewritten.
+
+    Once the zpak's higher-res plan is applied (`zep goblin hd-ship --apply`, ACI-598)
+    nothing is cut: the planned files are put back instead."""
     import sys
     cli_dir = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
     if cli_dir not in sys.path:
         sys.path.insert(0, cli_dir)
+    from lib import hd_item_ship
+    if hd_item_ship.applied(ctx.zpak_dir):
+        return hd_item_ship.apply(ctx.zpak_dir)[0]
     from lib.blp_ops import WOTLK_COMPONENT_SIZE, drop_top_mips
     root = os.path.join(ctx.zpak_dir, "mpq", "source-assets")
     fixed = 0
