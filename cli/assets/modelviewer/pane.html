@@ -367,6 +367,85 @@ function pickStartSeq(buf) {
   }
   return null;
 }
+// A one-shot spell effect (I-445): the retail conversions of impacts hold a long still after the effect
+// (arcaneexplosion_impact_chest: 13.7 s, everything over by 1.3 s). In game a cast replays it; the engine never
+// replays this one, not even at the end of the sequence, so the pane showed the burst once and stayed empty.
+// Nothing changes in the last 3 s or more of such a sequence (no key left, no emitter or ribbon on, no global loop):
+// the pane then restarts it after its last key plus the longest particle life and a short pause (replayTick).
+// Raw v264 file, spells/ only (?noreplay = off). -> { animation id: restart after ms }
+function findOneShots(buf) {
+  if (q.has('noreplay') || buf.byteLength < 0x130 || !/^spells\//i.test(MODEL)) return {};
+  const dv = new DataView(buf), n32 = (o) => dv.getUint32(o, true), len = buf.byteLength;
+  if (n32(0) !== 0x3032444D || n32(4) >= 272) return {};
+  // [array header, record size, offsets of its tracks]: bones, colours, weights, texture transforms, lights
+  const TABLES = [[0x2C, 88, [16, 36, 56]], [0x48, 40, [0, 20]], [0x58, 20, [0]], [0x60, 60, [0, 20, 40]], [0x108, 156, [16, 36, 56, 76, 96, 116, 136]]];
+  const nP = n32(0x128), oP = n32(0x12C), nR = n32(0x120), oR = n32(0x124), nS = n32(0x1C), oS = n32(0x20);
+  if (oS + 64 * nS > len || oP + 476 * nP > len || oR + 176 * nR > len) return {};
+  const tracks = [];
+  for (const [at, size, offs] of TABLES) {
+    const n = n32(at), o = n32(at + 4);
+    if (o + size * n > len) return {};
+    for (let i = 0; i < n; i++) for (const t of offs) tracks.push(o + size * i + t);
+  }
+  const PART = [52, 72, 92, 112, 132, 152, 176, 200, 220, 240, 456], RIB = [36, 56, 76, 96, 132, 152];
+  for (let p = 0; p < nP; p++) for (const t of PART) tracks.push(oP + 476 * p + t);
+  for (let r = 0; r < nR; r++) for (const t of RIB) tracks.push(oR + 176 * r + t);
+  // key count and array offset of a track's times (at 4) or values (at 12) in sequence s; the engine falls back to 0
+  const sub = (t, at, s) => {
+    const n = n32(t + at), o = n32(t + at + 4), k = s < n ? s : 0;
+    return n && o + 8 * k + 8 <= len ? [n32(o + 8 * k), n32(o + 8 * k + 4)] : [0, 0];
+  };
+  if (tracks.some(t => dv.getInt16(t + 2, true) >= 0 && sub(t, 4, 0)[0] > 1)) return {};     // a global loop never ends
+  const last = (t, s, size, read, none) => { const [n, o] = sub(t, 12, s); return n && o + size * n <= len ? read(o + size * (n - 1)) : none; };
+  const f32 = (o) => dv.getFloat32(o, true), u8 = (o) => dv.getUint8(o);
+  const out = {};
+  for (let s = 0; s < nS; s++) {
+    const seq = oS + 64 * s, dur = n32(seq + 4);
+    if (!(n32(seq + 12) & 0x20)) continue;                                                  // keys in an .anim file
+    let end = 0, life = 0, on = false;
+    for (const t of tracks) { const [n, o] = sub(t, 4, s); if (n > 1 && o + 4 * n <= len) end = Math.max(end, n32(o + 4 * (n - 1))); }
+    for (let p = 0; p < nP; p++) {
+      const o = oP + 476 * p;
+      if (last(o + 176, s, 4, f32, 0) > 0 && last(o + 456, s, 1, u8, 1)) on = true;         // still emitting at the end
+      const [n, v] = sub(o + 152, 12, s);
+      for (let k = 0; k < n && v + 4 * k + 4 <= len; k++) life = Math.max(life, f32(v + 4 * k) + Math.abs(f32(o + 172)));
+    }
+    for (let r = 0; r < nR; r++) if (last(oR + 176 * r + 152, s, 1, u8, 1)) on = true;
+    if (on || !end) continue;
+    const to = Math.round(end + 1000 * Math.min(life, 10) + 500);
+    if (dur - to < 3000) continue;
+    const id = dv.getUint16(seq, true);
+    if (!(id in out)) out[id] = to;
+  }
+  return out;
+}
+// The engine has no restart call: _setAnimationId with the id it plays does nothing, nor does an id the model lacks.
+// So the model gets one spare sequence (REPLAY_ID, a copy of the first), and replayTick switches to it and back
+// between two frames, which starts the real one at 0. It is never drawn or listed.
+const REPLAY_ID = 60000;
+let oneShots = {}, playing = null, playedMs = 0;
+function addReplaySeq(buf) {
+  if (!Object.keys(oneShots).length) return buf;
+  const dv = new DataView(buf), nS = dv.getUint32(0x1C, true), oS = dv.getUint32(0x20, true);
+  const at = (buf.byteLength + 15) & ~15, out = new Uint8Array(at + 64 * (nS + 1));
+  out.set(new Uint8Array(buf));
+  out.set(out.slice(oS, oS + 64 * nS), at);
+  out.set(out.slice(oS, oS + 64), at + 64 * nS);
+  const o = new DataView(out.buffer), s = at + 64 * nS;
+  o.setUint16(s, REPLAY_ID, true); o.setUint16(s + 2, 0, true);
+  o.setUint32(s + 12, 0x20, true);                                        // keys inline, not an alias
+  o.setInt16(s + 60, -1, true); o.setUint16(s + 62, nS, true);            // no variation, alias = itself
+  o.setUint32(0x1C, nS + 1, true); o.setUint32(0x20, at, true);
+  o.setUint32(0x24, 0, true);                                             // no lookup table: the engine scans the list
+  return out.buffer;
+}
+function replayTick(dt) {
+  if (!(playing in oneShots)) return;
+  playedMs += 1000 * dt;
+  if (playedMs < oneShots[playing]) return;
+  playedMs = 0;
+  Module._setAnimationId(REPLAY_ID); Module._setAnimationId(playing);
+}
 // frame the start sequence from its bounds (upgradeM2 has replaced bounds that miss the mesh) when they reach past
 // the deploy's mesh framing: decimate's flight scales its 1.8 yd mesh to a 14 yd fireball
 function frameStartSeq(buf) {
@@ -1008,12 +1087,12 @@ XMLHttpRequest.prototype.open = function (method, url, ...rest) {
       const isLegacy = raw.byteLength > 8 && new DataView(raw).getUint32(0, true) === 0x3032444D
         && new DataView(raw).getUint32(4, true) < 272;
       const isRoot = lpath.endsWith('/' + MODEL.toLowerCase());
-      if (isRoot) startSeq = pickStartSeq(raw);
+      if (isRoot) { startSeq = pickStartSeq(raw); oneShots = findOneShots(raw); }
       let up = upgradeM2(raw);
       if (isRoot) {
         frameStartSeq(up);
         if (revealHidden(up)) parent.postMessage({ type: 'pane-revealed', src: SRC }, '*');
-        up = mergeItemsM2(up);
+        up = addReplaySeq(mergeItemsM2(up));
         rootM2 = up;
         if (ITEMS.length) parent.postMessage({ type: 'pane-items', src: SRC, merged: itemsMerged, wanted: ITEMS.length }, '*');
       }
@@ -1370,7 +1449,7 @@ function cstr(text) {
   new Uint8Array(Module.HEAP32.buffer, ptr, bytes.length).set(bytes);
   return ptr;
 }
-function setAnim(id) { if (ready) Module._setAnimationId(id | 0); }
+function setAnim(id) { if (ready) { Module._setAnimationId(id | 0); playing = id | 0; playedMs = 0; } }
 // A model invisible at rest (every texture weight 0 in its first sequence: alliancehangingonyxiatrophy is revealed in
 // game by its fade-in 148, I-438) is shown revealed: every weight set to full. Playing 148 here kept it at 0 (the
 // engine holds the first key), so the weights are forced instead. -> true when forced
@@ -1403,9 +1482,11 @@ function revealHidden(buf) {
 var Module = {
   canvas: document.getElementById('wowcanvas'),
   // Engine -> page: animation ids the model has, and its geoset (mesh) ids.
-  animationArrayCallback(ids) {
+  animationArrayCallback(all) {
+    const ids = Array.from(all).filter(i => i !== REPLAY_ID);
     // Fires once the model is parsed; the engine re-frames on load, so set our camera after.
-    parent.postMessage({ type: 'pane-anims', src: SRC, ids: Array.from(ids) }, '*');
+    parent.postMessage({ type: 'pane-anims', src: SRC, ids }, '*');
+    playing = ids.includes(0) ? 0 : ids.includes(147) ? 147 : ids[0]; playedMs = 0;   // what the engine starts on
     if (startSeq) setAnim(startSeq.id);
     setTimeout(() => { applyMeshes(); placeStart(); }, 50);
   },
@@ -1460,7 +1541,7 @@ function startScene_() {
     // window.sceneHold and advances time itself with sceneStep(dt, sub) - exact animation time per GIF frame,
     // however slow the software renderer is
     if (q.has('stepped')) window.sceneStep = (dt, sub) => {
-      for (let i = 0; i < sub; i++) { frameDt = dt / sub; camStep(); waterFrame(dt / sub); Module._gameloop(dt / sub); waterAfter(); }
+      for (let i = 0; i < sub; i++) { frameDt = dt / sub; camStep(); waterFrame(dt / sub); replayTick(dt / sub); Module._gameloop(dt / sub); waterAfter(); }
       if (LENT) SHOW.transferFromImageBitmap(LENT.off.transferToImageBitmap());
     };
     const loop = (now) => {
@@ -1471,6 +1552,7 @@ function startScene_() {
       const tf = DIAG && performance.now();
       if (LENT && (LENT.off.width !== c.width || LENT.off.height !== c.height)) { LENT.off.width = c.width; LENT.off.height = c.height; }
       waterFrame(last === undefined ? 0 : (now - last) / 1000);
+      replayTick(last === undefined ? 0 : (now - last) / 1000);
       Module._gameloop(last === undefined ? 0 : (now - last) / 1000);
       waterAfter();
       if (LENT) { const tp = DIAG && performance.now(); SHOW.transferFromImageBitmap(LENT.off.transferToImageBitmap()); if (DIAG) DIAG.present += performance.now() - tp; }
