@@ -1,0 +1,567 @@
+From 4971ce6fa157be63ff9fc319c4ceb22668ff3577 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Sun, 27 Dec 2026 03:23:01 +0800
+Subject: [PATCH] feat: craft queue engine, recipes crafted top to bottom
+ across professions with no window open (ACF-250)
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
+---
+ .../ZepCraftQueue/src/ZepCraftQueue.cpp       | 481 ++++++++++++++++++
+ WoW/Source/Extension/ExtensionMgr.h           |   1 +
+ .../Extension/ScriptDefines/UnitScript.cpp    |   4 +
+ .../Extension/ScriptDefines/UnitScript.h      |   6 +
+ WoW/Source/Magic/MagicClient/Spell_C.cpp      |   5 +
+ 5 files changed, 497 insertions(+)
+ create mode 100644 Extensions/ZepCraftQueue/src/ZepCraftQueue.cpp
+
+diff --git a/Extensions/ZepCraftQueue/src/ZepCraftQueue.cpp b/Extensions/ZepCraftQueue/src/ZepCraftQueue.cpp
+new file mode 100644
+index 00000000..156c77d5
+--- /dev/null
++++ b/Extensions/ZepCraftQueue/src/ZepCraftQueue.cpp
+@@ -0,0 +1,481 @@
++// ZepCraftQueue: a queue of recipes crafted top to bottom, across professions, with no profession
++// window open (Zeppelin ACF-250).
++//
++// Each entry is a recipe (spell id) and the number of casts left. The queue casts by spell id, as the
++// client's own Create All does (CGTradeSkillInfo::DoRecast), so no window and no protected Lua call is
++// involved; the server checks every cast as usual. One finished cast (UnitScript::OnPlayerSpellGo)
++// takes 1 off its entry and the next cast starts. An entry at 0 leaves the queue.
++//
++// A cast that ends without finishing (moving, damage, Escape, refused by client or server) pauses the
++// queue and keeps the entry and its count. It is noticed in OnUpdate: the cast has left the client's
++// pending list and no finish came. That covers every way a cast can fail with one check.
++//
++// The finish comes before the bag update that carries the made item, so an entry that needs what the
++// previous cast made is held back until the reagents show up (at most BAG_WAIT_SEC). The reagent count
++// includes the Item Vault (ItemScript::OnSpellReagentCount, ACF-249).
++//
++// Only recipes that make an item can be queued: enchants on an item need a target.
++// The queue lives in memory only: logout and /reload empty it (Justin, 2026-12-26).
++//
++// Lua (game state); positions are 1-based, functions that change the queue return true / false:
++//   CraftQueueAdd(spellId [, count [, position]])   count 1 by default, at the end by default
++//   CraftQueueRemove(position)
++//   CraftQueueMove(from, to)
++//   CraftQueueSetCount(position, count)             0 removes the entry
++//   CraftQueueClear()                               also stops the queue
++//   CraftQueueStart()                               start, or carry on after a pause
++//   CraftQueuePause()                               the cast under way is finished and counted
++//   GetNumCraftQueueEntries()
++//   GetCraftQueueInfo(position)                     spellId, count left, being cast now (1 or nil)
++//   GetCraftQueueStatus()                           running (1 or nil), reason of the last stop:
++//       "PAUSED" by the player | "REAGENTS" missing | "INTERRUPTED" cast broken off or refused by the
++//       server | "FAILED" refused by the client (tools, forge, busy; the usual red error shows why)
++//       | "DONE" queue finished | nil never stopped
++//   event ZEP_CRAFT_QUEUE_UPDATE                    after every change of the above
++
++#include <cstddef>
++#include <cstdint>
++#include <vector>
++#include "Engine/Source/FrameScript/FrameScript.h"
++#include "Engine/Source/lua-5.1/src/lua.h"
++#include "WoW/Source/DB/DBClient/DBClient.h"
++#include "WoW/Source/Extension/ExtensionMgr.h"
++#include "WoW/Source/Magic/MagicClient/Spell_C.h"
++#include "WoW/Source/Object/ObjectClient/Player_C.h"
++#include "WoW/Source/ObjectMgrClient/ObjectMgrClient.h"
++#include "WoW/Source/Ui/TradeSkillFrame.h"
++
++namespace {
++
++const float BAG_SETTLE_SEC = 0.3f;    // bag counts are old right after a finish: the update is on its way
++const float BAG_WAIT_SEC = 2.0f;      // give up waiting for reagents after this
++const uint32_t MAX_ENTRIES = 200;
++const uint32_t MAX_COUNT = 9999;
++const int32_t SKILL_CATEGORY_SECONDARY = 9;
++const int32_t SKILL_CATEGORY_PROFESSION = 11;
++
++struct Entry {
++    uint32_t m_id;          // stays with the entry when it is moved
++    int32_t m_spellId;
++    uint32_t m_count;
++};
++
++std::vector<Entry> s_queue;
++uint32_t s_nextId = 1;
++bool s_running = false;
++const char* s_reason = nullptr;
++int32_t s_castSpell = 0;    // the queue's cast under way, 0 = none
++uint32_t s_castEntry = 0;   // its entry
++int32_t s_lastSpell = 0;    // the last finished cast while its bag update may be missing, 0 = none
++float s_sinceGo = 0.0f;
++
++void Signal() {
++    uint32_t event = sExtensionMgr->GetFrameScriptEventIndex("ZEP_CRAFT_QUEUE_UPDATE");
++
++    if (event != UINT32_MAX) {
++        FrameScript_SignalEvent(event, nullptr);
++    }
++}
++
++void Reset() {
++    s_queue.clear();
++    s_running = false;
++    s_reason = nullptr;
++    s_castSpell = 0;
++    s_castEntry = 0;
++    s_lastSpell = 0;
++}
++
++void Stop(const char* reason) {
++    s_running = false;
++    s_reason = reason;
++    s_lastSpell = 0;
++    sExtensionMgr->Log("ZepCraftQueue: stopped (%s), %u entries left", reason, static_cast<uint32_t>(s_queue.size()));
++    Signal();
++}
++
++bool IsQueueable(int32_t spellId) {
++    SpellRec spell;
++
++    if (!g_spellDB.GetRecord(spellId, &spell)) {
++        return false;
++    }
++
++    bool makesItem = false;
++
++    for (uint32_t i = 0; i < 3; i++) {
++        switch (spell.m_effect[i]) {
++            case 24:    // CREATE_ITEM
++            case 59:    // CREATE_RANDOM_ITEM
++            case 157:   // CREATE_ITEM_2
++                makesItem = true;
++                break;
++            case 53:    // ENCHANT_ITEM
++            case 54:    // ENCHANT_ITEM_TEMPORARY
++            case 92:    // ENCHANT_HELD_ITEM
++            case 156:   // ENCHANT_ITEM_PRISMATIC
++                return false;
++        }
++    }
++
++    if (!makesItem) {
++        return false;
++    }
++
++    for (int32_t i = 0; i < g_skillLineAbilityDB.m_numRecords; i++) {
++        const SkillLineAbilityRec* ability = &g_skillLineAbilityDB.m_records[i];
++
++        if (ability->m_spell != spellId) {
++            continue;
++        }
++
++        const SkillLineRec* skillLine = g_skillLineDB.GetRecord(ability->m_skillLine);
++
++        if (skillLine && (skillLine->m_categoryID == SKILL_CATEGORY_PROFESSION || skillLine->m_categoryID == SKILL_CATEGORY_SECONDARY)) {
++            return true;
++        }
++    }
++
++    return false;
++}
++
++// Bags + vault cover this many casts of the spell. The count is the one the cast check uses.
++bool HasReagents(CGPlayer_C* player, int32_t spellId, int32_t casts) {
++    SpellRec spell;
++
++    if (!g_spellDB.GetRecord(spellId, &spell)) {
++        return false;
++    }
++
++    if (Spell_C_HasNoReagentCost(player, &spell)) {
++        return true;
++    }
++
++    for (uint32_t i = 0; i < 8; i++) {
++        int32_t reagent = spell.m_reagent[i];
++
++        if (reagent <= 0 || spell.m_reagentCount[i] <= 0) {
++            continue;
++        }
++
++        int32_t count = sExtensionMgr->OnSpellReagentCount(&spell, reagent, player->GetBag()->GetItemTypeCount(reagent, 0));
++
++        if (count < spell.m_reagentCount[i] * casts) {
++            return false;
++        }
++    }
++
++    return true;
++}
++
++void Update(float elapsedSec) {
++    if (s_castSpell) {
++        if (Spell_C_IsCurrentSpell(s_castSpell)) {
++            return;
++        }
++
++        // Gone from the pending list without a finish.
++        s_castSpell = 0;
++        s_castEntry = 0;
++
++        if (s_running) {
++            CGPlayer_C* player = ClntObjMgrGetActivePlayerObj();
++            bool short_ = player && !s_queue.empty() && !HasReagents(player, s_queue.front().m_spellId, 1);
++            Stop(short_ ? "REAGENTS" : "INTERRUPTED");
++        } else {
++            Signal();
++        }
++
++        return;
++    }
++
++    s_sinceGo += elapsedSec;
++
++    if (!s_running) {
++        return;
++    }
++
++    if (s_queue.empty()) {
++        Stop("DONE");
++        return;
++    }
++
++    CGPlayer_C* player = ClntObjMgrGetActivePlayerObj();
++
++    // Another cast of the player's own goes first.
++    if (!player || Spell_C_IsActivePlayerCasting()) {
++        return;
++    }
++
++    Entry next = s_queue.front();
++
++    if (s_lastSpell && s_sinceGo < BAG_WAIT_SEC) {
++        // The counts may still include what the last cast used: a repeat is safe with reagents for
++        // two, anything else waits for the bag update.
++        bool ready = next.m_spellId == s_lastSpell && HasReagents(player, next.m_spellId, 2);
++
++        if (!ready && (s_sinceGo < BAG_SETTLE_SEC || !HasReagents(player, next.m_spellId, 1))) {
++            return;
++        }
++    }
++
++    s_lastSpell = 0;
++
++    // Asked for even without reagents: the client's refusal shows the usual red error.
++    if (Spell_C::CastSpell(next.m_spellId, nullptr, WOWGUID{ 0 }, false)) {
++        s_castSpell = next.m_spellId;
++        s_castEntry = next.m_id;
++        Signal();
++    } else {
++        Stop(HasReagents(player, next.m_spellId, 1) ? "FAILED" : "REAGENTS");
++    }
++}
++
++void OnFinished(int32_t spellId) {
++    if (!s_castSpell || spellId != s_castSpell) {
++        return;
++    }
++
++    // The entry may have been moved or removed during the cast.
++    for (size_t i = 0; i < s_queue.size(); i++) {
++        if (s_queue[i].m_id == s_castEntry) {
++            if (--s_queue[i].m_count == 0) {
++                s_queue.erase(s_queue.begin() + i);
++            }
++
++            break;
++        }
++    }
++
++    s_castSpell = 0;
++    s_castEntry = 0;
++    s_lastSpell = spellId;
++    s_sinceGo = 0.0f;
++    Signal();
++}
++
++// The number argument as an index into the queue; false when missing or out of range.
++bool GetPosition(lua_State* L, int32_t arg, size_t& index) {
++    if (!lua_isnumber(L, arg)) {
++        return false;
++    }
++
++    double position = lua_tonumber(L, arg);
++
++    if (!(position >= 1.0) || !(position < static_cast<double>(s_queue.size()) + 1.0)) {
++        return false;
++    }
++
++    index = static_cast<size_t>(position) - 1;
++    return true;
++}
++
++// A count argument, clamped to MAX_COUNT; anything below 1 is 0.
++uint32_t GetCount(lua_State* L, int32_t arg) {
++    double count = lua_tonumber(L, arg);
++
++    if (!(count >= 1.0)) {
++        return 0;
++    }
++
++    return count > MAX_COUNT ? MAX_COUNT : static_cast<uint32_t>(count);
++}
++
++int32_t PushChanged(lua_State* L, bool changed) {
++    lua_pushboolean(L, changed);
++
++    if (changed) {
++        Signal();
++    }
++
++    return 1;
++}
++
++int32_t Script_CraftQueueAdd(lua_State* L) {
++    if (!lua_isnumber(L, 1)) {
++        return PushChanged(L, false);
++    }
++
++    int32_t spellId = static_cast<int32_t>(lua_tonumber(L, 1));
++    uint32_t count = lua_isnumber(L, 2) ? GetCount(L, 2) : 1;
++    CGPlayer_C* player = ClntObjMgrGetActivePlayerObj();
++
++    if (!count || !player || s_queue.size() >= MAX_ENTRIES || !player->IsSpellKnown(spellId) || !IsQueueable(spellId)) {
++        return PushChanged(L, false);
++    }
++
++    size_t index = s_queue.size();
++    GetPosition(L, 3, index);
++    s_queue.insert(s_queue.begin() + index, Entry{ s_nextId++, spellId, count });
++    return PushChanged(L, true);
++}
++
++int32_t Script_CraftQueueRemove(lua_State* L) {
++    size_t index;
++
++    if (!GetPosition(L, 1, index)) {
++        return PushChanged(L, false);
++    }
++
++    s_queue.erase(s_queue.begin() + index);
++    return PushChanged(L, true);
++}
++
++int32_t Script_CraftQueueMove(lua_State* L) {
++    size_t from;
++    size_t to;
++
++    if (!GetPosition(L, 1, from) || !GetPosition(L, 2, to)) {
++        return PushChanged(L, false);
++    }
++
++    Entry entry = s_queue[from];
++    s_queue.erase(s_queue.begin() + from);
++    s_queue.insert(s_queue.begin() + to, entry);
++    return PushChanged(L, true);
++}
++
++int32_t Script_CraftQueueSetCount(lua_State* L) {
++    size_t index;
++
++    if (!GetPosition(L, 1, index) || !lua_isnumber(L, 2)) {
++        return PushChanged(L, false);
++    }
++
++    uint32_t count = GetCount(L, 2);
++
++    if (count) {
++        s_queue[index].m_count = count;
++    } else {
++        s_queue.erase(s_queue.begin() + index);
++    }
++
++    return PushChanged(L, true);
++}
++
++int32_t Script_CraftQueueClear(lua_State* L) {
++    s_queue.clear();
++    s_running = false;
++    s_reason = nullptr;
++    return PushChanged(L, true);
++}
++
++int32_t Script_CraftQueueStart(lua_State* L) {
++    if (s_queue.empty()) {
++        return PushChanged(L, false);
++    }
++
++    if (!s_running) {
++        // A Create All under way would take turns with the queue: it stops after its current cast.
++        CGTradeSkillInfo::StopRecast();
++        s_running = true;
++        s_reason = nullptr;
++        sExtensionMgr->Log("ZepCraftQueue: started, %u entries", static_cast<uint32_t>(s_queue.size()));
++    }
++
++    return PushChanged(L, true);
++}
++
++int32_t Script_CraftQueuePause(lua_State* L) {
++    if (!s_running) {
++        return PushChanged(L, false);
++    }
++
++    Stop("PAUSED");
++    lua_pushboolean(L, 1);
++    return 1;
++}
++
++int32_t Script_GetNumCraftQueueEntries(lua_State* L) {
++    lua_pushnumber(L, static_cast<double>(s_queue.size()));
++    return 1;
++}
++
++int32_t Script_GetCraftQueueInfo(lua_State* L) {
++    size_t index;
++
++    if (!GetPosition(L, 1, index)) {
++        return 0;
++    }
++
++    const Entry& entry = s_queue[index];
++    lua_pushnumber(L, entry.m_spellId);
++    lua_pushnumber(L, entry.m_count);
++
++    if (s_castSpell && entry.m_id == s_castEntry) {
++        lua_pushnumber(L, 1);
++    } else {
++        lua_pushnil(L);
++    }
++
++    return 3;
++}
++
++int32_t Script_GetCraftQueueStatus(lua_State* L) {
++    if (s_running) {
++        lua_pushnumber(L, 1);
++    } else {
++        lua_pushnil(L);
++    }
++
++    if (s_reason) {
++        lua_pushstring(L, s_reason);
++    } else {
++        lua_pushnil(L);
++    }
++
++    return 2;
++}
++
++class ZepCraftQueueUnitScript : public UnitScript {
++    public:
++    ZepCraftQueueUnitScript() : UnitScript("ZepCraftQueueUnitScript") {}
++
++    void OnPlayerSpellGo(CGUnit_C& player, int32_t spellId) override {
++        OnFinished(spellId);
++    }
++};
++
++class ZepCraftQueueClientScript : public ClientScript {
++    public:
++    ZepCraftQueueClientScript() : ClientScript("ZepCraftQueueClientScript") {}
++
++    void OnUpdate(float elapsedSec) override {
++        if (s_running || s_castSpell) {
++            Update(elapsedSec);
++        }
++    }
++
++    void OnLeaveWorld() override {
++        Reset();
++    }
++};
++
++// /reload rebuilds the Lua state without leaving the world.
++class ZepCraftQueueLuaScript : public LuaScript {
++    public:
++    ZepCraftQueueLuaScript() : LuaScript("ZepCraftQueueLuaScript") {}
++
++    void OnFrameScriptDestroy(lua_State* L) override {
++        Reset();
++    }
++};
++
++}
++
++void AddZepCraftQueueExtension() {
++    new ZepCraftQueueUnitScript();
++    new ZepCraftQueueClientScript();
++    new ZepCraftQueueLuaScript();
++    sExtensionMgr->RegisterFrameScriptEvent("ZEP_CRAFT_QUEUE_UPDATE", FRAMESCRIPT_CONTEXTS_GAME);
++    sExtensionMgr->RegisterLuaFunction("CraftQueueAdd", Script_CraftQueueAdd, FRAMESCRIPT_CONTEXTS_GAME);
++    sExtensionMgr->RegisterLuaFunction("CraftQueueRemove", Script_CraftQueueRemove, FRAMESCRIPT_CONTEXTS_GAME);
++    sExtensionMgr->RegisterLuaFunction("CraftQueueMove", Script_CraftQueueMove, FRAMESCRIPT_CONTEXTS_GAME);
++    sExtensionMgr->RegisterLuaFunction("CraftQueueSetCount", Script_CraftQueueSetCount, FRAMESCRIPT_CONTEXTS_GAME);
++    sExtensionMgr->RegisterLuaFunction("CraftQueueClear", Script_CraftQueueClear, FRAMESCRIPT_CONTEXTS_GAME);
++    sExtensionMgr->RegisterLuaFunction("CraftQueueStart", Script_CraftQueueStart, FRAMESCRIPT_CONTEXTS_GAME);
++    sExtensionMgr->RegisterLuaFunction("CraftQueuePause", Script_CraftQueuePause, FRAMESCRIPT_CONTEXTS_GAME);
++    sExtensionMgr->RegisterLuaFunction("GetNumCraftQueueEntries", Script_GetNumCraftQueueEntries, FRAMESCRIPT_CONTEXTS_GAME);
++    sExtensionMgr->RegisterLuaFunction("GetCraftQueueInfo", Script_GetCraftQueueInfo, FRAMESCRIPT_CONTEXTS_GAME);
++    sExtensionMgr->RegisterLuaFunction("GetCraftQueueStatus", Script_GetCraftQueueStatus, FRAMESCRIPT_CONTEXTS_GAME);
++}
+diff --git a/WoW/Source/Extension/ExtensionMgr.h b/WoW/Source/Extension/ExtensionMgr.h
+index 0d76b1a1..5f395b9d 100644
+--- a/WoW/Source/Extension/ExtensionMgr.h
++++ b/WoW/Source/Extension/ExtensionMgr.h
+@@ -159,6 +159,7 @@ class ExtensionMgr {
+     void OnUnitAuraEffectMaskUpdated(CGUnit_C* unit);
+     void OnUnitWorldTransformUpdated(CGUnit_C* unit, float elapsed);
+     void OnUnitMovementMessage(CGUnit_C* unit, uint32_t msgId, CDataStore* msg);
++    void OnPlayerSpellGo(CGUnit_C* player, int32_t spellId);
+ 
+     public: /* UIScript */
+     // Registration API: adds an XML element type (and CreateFrame type) backed by factory. Takes
+diff --git a/WoW/Source/Extension/ScriptDefines/UnitScript.cpp b/WoW/Source/Extension/ScriptDefines/UnitScript.cpp
+index 4f55268c..135b6846 100644
+--- a/WoW/Source/Extension/ScriptDefines/UnitScript.cpp
++++ b/WoW/Source/Extension/ScriptDefines/UnitScript.cpp
+@@ -34,6 +34,10 @@ void ExtensionMgr::OnUnitMovementMessage(CGUnit_C* unit, uint32_t msgId, CDataSt
+     CALL_HOOKS(UnitScript, script->OnUnitMovementMessage(*unit, msgId, *msg));
+ }
+ 
++void ExtensionMgr::OnPlayerSpellGo(CGUnit_C* player, int32_t spellId) {
++    CALL_HOOKS(UnitScript, script->OnPlayerSpellGo(*player, spellId));
++}
++
+ UnitScript::UnitScript(const char* name) : ScriptObject(name) {
+     ScriptRegistry<UnitScript>::AddScript(this);
+     sExtensionMgr->Log("Extensions: registered UnitScript %s", name);
+diff --git a/WoW/Source/Extension/ScriptDefines/UnitScript.h b/WoW/Source/Extension/ScriptDefines/UnitScript.h
+index 0f8997e3..7d84a127 100644
+--- a/WoW/Source/Extension/ScriptDefines/UnitScript.h
++++ b/WoW/Source/Extension/ScriptDefines/UnitScript.h
+@@ -57,6 +57,12 @@ class UnitScript : public ScriptObject {
+     // only for messages the unit is allowed to send. Observe only; NetScript::OnMessageSent sees
+     // the same message a step later.
+     virtual void OnUnitMovementMessage(CGUnit_C& unit, uint32_t msgId, CDataStore& msg) {}
++
++    // PendingSpellCast::OnSpellGo at the client's own recast step (CGTradeSkillInfo::DoRecast): the
++    // server finished a visible, non-triggered cast of the local player made without an item. The
++    // cast bar state is cleared; the cast itself is still in the pending list until the packet is
++    // done, and the bag changes of the spell arrive in later packets.
++    virtual void OnPlayerSpellGo(CGUnit_C& player, int32_t spellId) {}
+ };
+ 
+ #endif
+diff --git a/WoW/Source/Magic/MagicClient/Spell_C.cpp b/WoW/Source/Magic/MagicClient/Spell_C.cpp
+index a157cc50..62fe28bf 100644
+--- a/WoW/Source/Magic/MagicClient/Spell_C.cpp
++++ b/WoW/Source/Magic/MagicClient/Spell_C.cpp
+@@ -2230,6 +2230,11 @@ void PendingSpellCast::OnSpellGo(CDataStore* msg) {
+ 
+         if (castItem == ClntObjMgrGetActivePlayer() && !(castFlags & 0x41)) {
+             CGTradeSkillInfo::DoRecast(spellId);
++
++            // Not in the original: the craft queue advances here (ACF-250)
++            if (player) {
++                sExtensionMgr->OnPlayerSpellGo(player, spellId);
++            }
+         }
+ 
+         for (uint32_t effect = 0; effect < 3; effect++) {
+-- 
+2.34.1
+
