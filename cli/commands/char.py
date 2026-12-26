@@ -876,12 +876,14 @@ def _quest_reward_spells(quests: List[int]) -> List[int]:
               help='Extra item entry to equip (repeatable); overrides a heirloom in the same slot')
 @click.option('--bag', 'bag', type=int, multiple=True,
               help='Item entry to put in the backpack (repeatable), e.g. a profession tool whose aura works from bags')
+@click.option('--potions', type=click.IntRange(0, 200), default=0, show_default=True,
+              help='Stock this many of the best healing potion for --level (hard fights, ACT-219)')
 @click.option('--spells/--no-spells', default=True, show_default=True,
               help='Learn every class-trainer spell up to --level')
 @click.option('--replace', is_flag=True, help='Rebuild an existing offline character of this name')
 @click.option('--dry-run', is_flag=True, help='Print the SQL without executing')
 def char_test_setup(name, race, cls, gender, level, account, before, done, take, pos,
-                    map_id, near_creature, money, heirlooms, equip, bag, spells, replace, dry_run):
+                    map_id, near_creature, money, heirlooms, equip, bag, potions, spells, replace, dry_run):
     """Build a ready-to-test character directly in the database (F-213).
 
     The character logs in at the chosen spot with its starting abilities
@@ -1048,13 +1050,22 @@ def char_test_setup(name, race, cls, gender, level, account, before, done, take,
     if kit and (insignia := _insignia(race_id)):
         kit.append(insignia)
     ids = list(equip) + kit
-    if bag:   # backpack items (F-226): first free backpack slots, INVENTORY_SLOT_ITEM_START (23) onward
+    stock = [(entry, 1) for entry in bag]
+    if potions:
+        # potion cooldown category 4, no carry limit: 118 at level 1 ... 1710 Greater at 21 ... 33447 Runic at 70
+        pot = _q(_run_world_query,
+                 "SELECT entry FROM item_template WHERE class = 0 AND subclass = 1 AND spellcategory_1 = 4 "
+                 f"AND name LIKE '%Healing Potion' AND maxcount = 0 AND RequiredLevel BETWEEN 1 AND {level} "
+                 "ORDER BY RequiredLevel DESC, entry LIMIT 1")
+        if pot:
+            stock.insert(0, (int(pot[0]['entry']), potions))
+    if stock:   # backpack items (F-226): first free backpack slots, INVENTORY_SLOT_ITEM_START (23) onward
         rows = {int(r['entry']): r for r in _q(_run_world_query,
                 "SELECT entry, name, MaxDurability, spellcharges_1, spellcharges_2, spellcharges_3, "
                 "spellcharges_4, spellcharges_5 FROM item_template "
-                f"WHERE entry IN ({','.join(map(str, bag))})")}
+                f"WHERE entry IN ({','.join(str(e) for e, _n in stock)})")}
         bag_item_guid = _alloc_id('item_instance', 'guid', ITEM_GUID_OFFSET) + 1000
-        for pack_slot, entry in enumerate(bag[:16], start=23):
+        for pack_slot, (entry, count) in enumerate(stock[:16], start=23):
             it = rows.get(entry)
             if not it:
                 click.echo(f"  warning: item {entry} not in item_template, skipped")
@@ -1064,11 +1075,11 @@ def char_test_setup(name, race, cls, gender, level, account, before, done, take,
             stmts.append(
                 "INSERT INTO item_instance (guid, itemEntry, owner_guid, creatorGuid, giftCreatorGuid, "
                 "count, duration, charges, flags, enchantments, randomPropertyId, durability, playedTime, text) "
-                f"VALUES ({bag_item_guid}, {entry}, {guid}, 0, 0, 1, 0, '{charges}', 0, "
+                f"VALUES ({bag_item_guid}, {entry}, {guid}, 0, 0, {count}, 0, '{charges}', 0, "
                 f"'{ENCHANTMENTS_BLANK}', 0, {int(it['MaxDurability'])}, 0, NULL);")
             stmts.append(f"INSERT INTO character_inventory (guid, bag, slot, item) "
                          f"VALUES ({guid}, 0, {pack_slot}, {bag_item_guid});")
-            click.echo(f"  backpack: {it['name']} ({entry}) in slot {pack_slot}")
+            click.echo(f"  backpack: {count} x {it['name']} ({entry}) in slot {pack_slot}")
             bag_item_guid += 1
     if ids:
         items = {int(r['entry']): r for r in _q(_run_world_query,

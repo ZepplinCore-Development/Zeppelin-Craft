@@ -1,0 +1,1215 @@
+From 53d6bcb4fcb2c17cbc60a5ebaa5f598db2700494 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Sat, 19 Dec 2026 07:29:41 +0000
+Subject: [PATCH] feat: interact.pet_cast and pet_dismiss RPCs -
+ CMSG_PET_ACTION for pet spell casts / releasing a pet or charm (F-219,
+ ACI-504)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJTszCPe7S31Jed8ChX
+---
+ zeppelin/modules/interact/api/interact.pb.go  | 401 +++++++++++-------
+ .../modules/interact/api/interact_grpc.pb.go  |  76 ++++
+ zeppelin/modules/interact/interact.proto      |  10 +
+ zeppelin/modules/interact/main.go             |  60 +++
+ zeppelin/modules/interact/module.yaml         |   3 +
+ 5 files changed, 392 insertions(+), 158 deletions(-)
+
+diff --git a/zeppelin/modules/interact/api/interact.pb.go b/zeppelin/modules/interact/api/interact.pb.go
+index 895c0f0..81bee17 100644
+--- a/zeppelin/modules/interact/api/interact.pb.go
++++ b/zeppelin/modules/interact/api/interact.pb.go
+@@ -1153,6 +1153,76 @@ func (x *CastRequest) GetTimeoutMs() uint32 {
+ 	return 0
+ }
+ 
++// PetCast: the pet casts SPELL on TARGET (CMSG_PET_ACTION, spell | ACT_ENABLED << 24) - what clicking
++// a pet action-bar spell does. Waits for the pet's SPELL_GO or SMSG_PET_CAST_FAILED.
++type PetCastRequest struct {
++	state         protoimpl.MessageState `protogen:"open.v1"`
++	Pet           uint64                 `protobuf:"varint,1,opt,name=pet,proto3" json:"pet,omitempty"` // pet guid (combat.state pet)
++	SpellId       uint32                 `protobuf:"varint,2,opt,name=spell_id,json=spellId,proto3" json:"spell_id,omitempty"`
++	Target        uint64                 `protobuf:"varint,3,opt,name=target,proto3" json:"target,omitempty"`                        // 0 = the pet's own pick
++	TimeoutMs     uint32                 `protobuf:"varint,4,opt,name=timeout_ms,json=timeoutMs,proto3" json:"timeout_ms,omitempty"` // 0 = 5 s
++	unknownFields protoimpl.UnknownFields
++	sizeCache     protoimpl.SizeCache
++}
++
++func (x *PetCastRequest) Reset() {
++	*x = PetCastRequest{}
++	mi := &file_zeppelin_modules_interact_interact_proto_msgTypes[16]
++	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
++	ms.StoreMessageInfo(mi)
++}
++
++func (x *PetCastRequest) String() string {
++	return protoimpl.X.MessageStringOf(x)
++}
++
++func (*PetCastRequest) ProtoMessage() {}
++
++func (x *PetCastRequest) ProtoReflect() protoreflect.Message {
++	mi := &file_zeppelin_modules_interact_interact_proto_msgTypes[16]
++	if x != nil {
++		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
++		if ms.LoadMessageInfo() == nil {
++			ms.StoreMessageInfo(mi)
++		}
++		return ms
++	}
++	return mi.MessageOf(x)
++}
++
++// Deprecated: Use PetCastRequest.ProtoReflect.Descriptor instead.
++func (*PetCastRequest) Descriptor() ([]byte, []int) {
++	return file_zeppelin_modules_interact_interact_proto_rawDescGZIP(), []int{16}
++}
++
++func (x *PetCastRequest) GetPet() uint64 {
++	if x != nil {
++		return x.Pet
++	}
++	return 0
++}
++
++func (x *PetCastRequest) GetSpellId() uint32 {
++	if x != nil {
++		return x.SpellId
++	}
++	return 0
++}
++
++func (x *PetCastRequest) GetTarget() uint64 {
++	if x != nil {
++		return x.Target
++	}
++	return 0
++}
++
++func (x *PetCastRequest) GetTimeoutMs() uint32 {
++	if x != nil {
++		return x.TimeoutMs
++	}
++	return 0
++}
++
+ type CastResult struct {
+ 	state         protoimpl.MessageState `protogen:"open.v1"`
+ 	Ok            bool                   `protobuf:"varint,1,opt,name=ok,proto3" json:"ok,omitempty"`
+@@ -1163,7 +1233,7 @@ type CastResult struct {
+ 
+ func (x *CastResult) Reset() {
+ 	*x = CastResult{}
+-	mi := &file_zeppelin_modules_interact_interact_proto_msgTypes[16]
++	mi := &file_zeppelin_modules_interact_interact_proto_msgTypes[17]
+ 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+ 	ms.StoreMessageInfo(mi)
+ }
+@@ -1175,7 +1245,7 @@ func (x *CastResult) String() string {
+ func (*CastResult) ProtoMessage() {}
+ 
+ func (x *CastResult) ProtoReflect() protoreflect.Message {
+-	mi := &file_zeppelin_modules_interact_interact_proto_msgTypes[16]
++	mi := &file_zeppelin_modules_interact_interact_proto_msgTypes[17]
+ 	if x != nil {
+ 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+ 		if ms.LoadMessageInfo() == nil {
+@@ -1188,7 +1258,7 @@ func (x *CastResult) ProtoReflect() protoreflect.Message {
+ 
+ // Deprecated: Use CastResult.ProtoReflect.Descriptor instead.
+ func (*CastResult) Descriptor() ([]byte, []int) {
+-	return file_zeppelin_modules_interact_interact_proto_rawDescGZIP(), []int{16}
++	return file_zeppelin_modules_interact_interact_proto_rawDescGZIP(), []int{17}
+ }
+ 
+ func (x *CastResult) GetOk() bool {
+@@ -1206,23 +1276,24 @@ func (x *CastResult) GetDetail() string {
+ }
+ 
+ type Event struct {
+-	state         protoimpl.MessageState `protogen:"open.v1"`
+-	Seq           uint32                 `protobuf:"varint,1,opt,name=seq,proto3" json:"seq,omitempty"`
+-	ClientTimeMs  uint32                 `protobuf:"varint,2,opt,name=client_time_ms,json=clientTimeMs,proto3" json:"client_time_ms,omitempty"`
+-	Kind          string                 `protobuf:"bytes,3,opt,name=kind,proto3" json:"kind,omitempty"` // quest_kill, quest_item, quest_complete, quest_reward, quest_failed, item, chat
+-	QuestId       uint32                 `protobuf:"varint,4,opt,name=quest_id,json=questId,proto3" json:"quest_id,omitempty"`
+-	Entry         uint32                 `protobuf:"varint,5,opt,name=entry,proto3" json:"entry,omitempty"` // creature/GO/item entry
+-	Count         uint32                 `protobuf:"varint,6,opt,name=count,proto3" json:"count,omitempty"`
+-	Required      uint32                 `protobuf:"varint,7,opt,name=required,proto3" json:"required,omitempty"`
+-	Text          string                 `protobuf:"bytes,8,opt,name=text,proto3" json:"text,omitempty"`
+-	Guid          uint64                 `protobuf:"varint,9,opt,name=guid,proto3" json:"guid,omitempty"` // chat: the speaker (count = chat type, e.g. 0x0F monster whisper)
++	state        protoimpl.MessageState `protogen:"open.v1"`
++	Seq          uint32                 `protobuf:"varint,1,opt,name=seq,proto3" json:"seq,omitempty"`
++	ClientTimeMs uint32                 `protobuf:"varint,2,opt,name=client_time_ms,json=clientTimeMs,proto3" json:"client_time_ms,omitempty"`
++	Kind         string                 `protobuf:"bytes,3,opt,name=kind,proto3" json:"kind,omitempty"` // quest_kill, quest_item, quest_complete, quest_reward, quest_failed, item, chat,
++	// spell_start (a creature/GO cast bar: guid caster, entry spell, count cast ms)
++	QuestId       uint32 `protobuf:"varint,4,opt,name=quest_id,json=questId,proto3" json:"quest_id,omitempty"`
++	Entry         uint32 `protobuf:"varint,5,opt,name=entry,proto3" json:"entry,omitempty"` // creature/GO/item entry
++	Count         uint32 `protobuf:"varint,6,opt,name=count,proto3" json:"count,omitempty"`
++	Required      uint32 `protobuf:"varint,7,opt,name=required,proto3" json:"required,omitempty"`
++	Text          string `protobuf:"bytes,8,opt,name=text,proto3" json:"text,omitempty"`
++	Guid          uint64 `protobuf:"varint,9,opt,name=guid,proto3" json:"guid,omitempty"` // chat: the speaker (count = chat type, e.g. 0x0F monster whisper)
+ 	unknownFields protoimpl.UnknownFields
+ 	sizeCache     protoimpl.SizeCache
+ }
+ 
+ func (x *Event) Reset() {
+ 	*x = Event{}
+-	mi := &file_zeppelin_modules_interact_interact_proto_msgTypes[17]
++	mi := &file_zeppelin_modules_interact_interact_proto_msgTypes[18]
+ 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+ 	ms.StoreMessageInfo(mi)
+ }
+@@ -1234,7 +1305,7 @@ func (x *Event) String() string {
+ func (*Event) ProtoMessage() {}
+ 
+ func (x *Event) ProtoReflect() protoreflect.Message {
+-	mi := &file_zeppelin_modules_interact_interact_proto_msgTypes[17]
++	mi := &file_zeppelin_modules_interact_interact_proto_msgTypes[18]
+ 	if x != nil {
+ 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+ 		if ms.LoadMessageInfo() == nil {
+@@ -1247,7 +1318,7 @@ func (x *Event) ProtoReflect() protoreflect.Message {
+ 
+ // Deprecated: Use Event.ProtoReflect.Descriptor instead.
+ func (*Event) Descriptor() ([]byte, []int) {
+-	return file_zeppelin_modules_interact_interact_proto_rawDescGZIP(), []int{17}
++	return file_zeppelin_modules_interact_interact_proto_rawDescGZIP(), []int{18}
+ }
+ 
+ func (x *Event) GetSeq() uint32 {
+@@ -1322,7 +1393,7 @@ type EventsRequest struct {
+ 
+ func (x *EventsRequest) Reset() {
+ 	*x = EventsRequest{}
+-	mi := &file_zeppelin_modules_interact_interact_proto_msgTypes[18]
++	mi := &file_zeppelin_modules_interact_interact_proto_msgTypes[19]
+ 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+ 	ms.StoreMessageInfo(mi)
+ }
+@@ -1334,7 +1405,7 @@ func (x *EventsRequest) String() string {
+ func (*EventsRequest) ProtoMessage() {}
+ 
+ func (x *EventsRequest) ProtoReflect() protoreflect.Message {
+-	mi := &file_zeppelin_modules_interact_interact_proto_msgTypes[18]
++	mi := &file_zeppelin_modules_interact_interact_proto_msgTypes[19]
+ 	if x != nil {
+ 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+ 		if ms.LoadMessageInfo() == nil {
+@@ -1347,7 +1418,7 @@ func (x *EventsRequest) ProtoReflect() protoreflect.Message {
+ 
+ // Deprecated: Use EventsRequest.ProtoReflect.Descriptor instead.
+ func (*EventsRequest) Descriptor() ([]byte, []int) {
+-	return file_zeppelin_modules_interact_interact_proto_rawDescGZIP(), []int{18}
++	return file_zeppelin_modules_interact_interact_proto_rawDescGZIP(), []int{19}
+ }
+ 
+ func (x *EventsRequest) GetSince() uint32 {
+@@ -1367,7 +1438,7 @@ type Events struct {
+ 
+ func (x *Events) Reset() {
+ 	*x = Events{}
+-	mi := &file_zeppelin_modules_interact_interact_proto_msgTypes[19]
++	mi := &file_zeppelin_modules_interact_interact_proto_msgTypes[20]
+ 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+ 	ms.StoreMessageInfo(mi)
+ }
+@@ -1379,7 +1450,7 @@ func (x *Events) String() string {
+ func (*Events) ProtoMessage() {}
+ 
+ func (x *Events) ProtoReflect() protoreflect.Message {
+-	mi := &file_zeppelin_modules_interact_interact_proto_msgTypes[19]
++	mi := &file_zeppelin_modules_interact_interact_proto_msgTypes[20]
+ 	if x != nil {
+ 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+ 		if ms.LoadMessageInfo() == nil {
+@@ -1392,7 +1463,7 @@ func (x *Events) ProtoReflect() protoreflect.Message {
+ 
+ // Deprecated: Use Events.ProtoReflect.Descriptor instead.
+ func (*Events) Descriptor() ([]byte, []int) {
+-	return file_zeppelin_modules_interact_interact_proto_rawDescGZIP(), []int{19}
++	return file_zeppelin_modules_interact_interact_proto_rawDescGZIP(), []int{20}
+ }
+ 
+ func (x *Events) GetEvents() []*Event {
+@@ -1431,7 +1502,7 @@ type SelfState struct {
+ 
+ func (x *SelfState) Reset() {
+ 	*x = SelfState{}
+-	mi := &file_zeppelin_modules_interact_interact_proto_msgTypes[20]
++	mi := &file_zeppelin_modules_interact_interact_proto_msgTypes[21]
+ 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+ 	ms.StoreMessageInfo(mi)
+ }
+@@ -1443,7 +1514,7 @@ func (x *SelfState) String() string {
+ func (*SelfState) ProtoMessage() {}
+ 
+ func (x *SelfState) ProtoReflect() protoreflect.Message {
+-	mi := &file_zeppelin_modules_interact_interact_proto_msgTypes[20]
++	mi := &file_zeppelin_modules_interact_interact_proto_msgTypes[21]
+ 	if x != nil {
+ 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+ 		if ms.LoadMessageInfo() == nil {
+@@ -1456,7 +1527,7 @@ func (x *SelfState) ProtoReflect() protoreflect.Message {
+ 
+ // Deprecated: Use SelfState.ProtoReflect.Descriptor instead.
+ func (*SelfState) Descriptor() ([]byte, []int) {
+-	return file_zeppelin_modules_interact_interact_proto_rawDescGZIP(), []int{20}
++	return file_zeppelin_modules_interact_interact_proto_rawDescGZIP(), []int{21}
+ }
+ 
+ func (x *SelfState) GetGuid() uint64 {
+@@ -1573,7 +1644,7 @@ type InventoryItem struct {
+ 
+ func (x *InventoryItem) Reset() {
+ 	*x = InventoryItem{}
+-	mi := &file_zeppelin_modules_interact_interact_proto_msgTypes[21]
++	mi := &file_zeppelin_modules_interact_interact_proto_msgTypes[22]
+ 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+ 	ms.StoreMessageInfo(mi)
+ }
+@@ -1585,7 +1656,7 @@ func (x *InventoryItem) String() string {
+ func (*InventoryItem) ProtoMessage() {}
+ 
+ func (x *InventoryItem) ProtoReflect() protoreflect.Message {
+-	mi := &file_zeppelin_modules_interact_interact_proto_msgTypes[21]
++	mi := &file_zeppelin_modules_interact_interact_proto_msgTypes[22]
+ 	if x != nil {
+ 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+ 		if ms.LoadMessageInfo() == nil {
+@@ -1598,7 +1669,7 @@ func (x *InventoryItem) ProtoReflect() protoreflect.Message {
+ 
+ // Deprecated: Use InventoryItem.ProtoReflect.Descriptor instead.
+ func (*InventoryItem) Descriptor() ([]byte, []int) {
+-	return file_zeppelin_modules_interact_interact_proto_rawDescGZIP(), []int{21}
++	return file_zeppelin_modules_interact_interact_proto_rawDescGZIP(), []int{22}
+ }
+ 
+ func (x *InventoryItem) GetGuid() uint64 {
+@@ -1667,7 +1738,7 @@ type Inventory struct {
+ 
+ func (x *Inventory) Reset() {
+ 	*x = Inventory{}
+-	mi := &file_zeppelin_modules_interact_interact_proto_msgTypes[22]
++	mi := &file_zeppelin_modules_interact_interact_proto_msgTypes[23]
+ 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+ 	ms.StoreMessageInfo(mi)
+ }
+@@ -1679,7 +1750,7 @@ func (x *Inventory) String() string {
+ func (*Inventory) ProtoMessage() {}
+ 
+ func (x *Inventory) ProtoReflect() protoreflect.Message {
+-	mi := &file_zeppelin_modules_interact_interact_proto_msgTypes[22]
++	mi := &file_zeppelin_modules_interact_interact_proto_msgTypes[23]
+ 	if x != nil {
+ 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+ 		if ms.LoadMessageInfo() == nil {
+@@ -1692,7 +1763,7 @@ func (x *Inventory) ProtoReflect() protoreflect.Message {
+ 
+ // Deprecated: Use Inventory.ProtoReflect.Descriptor instead.
+ func (*Inventory) Descriptor() ([]byte, []int) {
+-	return file_zeppelin_modules_interact_interact_proto_rawDescGZIP(), []int{22}
++	return file_zeppelin_modules_interact_interact_proto_rawDescGZIP(), []int{23}
+ }
+ 
+ func (x *Inventory) GetItems() []*InventoryItem {
+@@ -1726,7 +1797,7 @@ type UseItemRequest struct {
+ 
+ func (x *UseItemRequest) Reset() {
+ 	*x = UseItemRequest{}
+-	mi := &file_zeppelin_modules_interact_interact_proto_msgTypes[23]
++	mi := &file_zeppelin_modules_interact_interact_proto_msgTypes[24]
+ 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+ 	ms.StoreMessageInfo(mi)
+ }
+@@ -1738,7 +1809,7 @@ func (x *UseItemRequest) String() string {
+ func (*UseItemRequest) ProtoMessage() {}
+ 
+ func (x *UseItemRequest) ProtoReflect() protoreflect.Message {
+-	mi := &file_zeppelin_modules_interact_interact_proto_msgTypes[23]
++	mi := &file_zeppelin_modules_interact_interact_proto_msgTypes[24]
+ 	if x != nil {
+ 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+ 		if ms.LoadMessageInfo() == nil {
+@@ -1751,7 +1822,7 @@ func (x *UseItemRequest) ProtoReflect() protoreflect.Message {
+ 
+ // Deprecated: Use UseItemRequest.ProtoReflect.Descriptor instead.
+ func (*UseItemRequest) Descriptor() ([]byte, []int) {
+-	return file_zeppelin_modules_interact_interact_proto_rawDescGZIP(), []int{23}
++	return file_zeppelin_modules_interact_interact_proto_rawDescGZIP(), []int{24}
+ }
+ 
+ func (x *UseItemRequest) GetEntry() uint32 {
+@@ -1829,7 +1900,7 @@ type ItemSlot struct {
+ 
+ func (x *ItemSlot) Reset() {
+ 	*x = ItemSlot{}
+-	mi := &file_zeppelin_modules_interact_interact_proto_msgTypes[24]
++	mi := &file_zeppelin_modules_interact_interact_proto_msgTypes[25]
+ 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+ 	ms.StoreMessageInfo(mi)
+ }
+@@ -1841,7 +1912,7 @@ func (x *ItemSlot) String() string {
+ func (*ItemSlot) ProtoMessage() {}
+ 
+ func (x *ItemSlot) ProtoReflect() protoreflect.Message {
+-	mi := &file_zeppelin_modules_interact_interact_proto_msgTypes[24]
++	mi := &file_zeppelin_modules_interact_interact_proto_msgTypes[25]
+ 	if x != nil {
+ 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+ 		if ms.LoadMessageInfo() == nil {
+@@ -1854,7 +1925,7 @@ func (x *ItemSlot) ProtoReflect() protoreflect.Message {
+ 
+ // Deprecated: Use ItemSlot.ProtoReflect.Descriptor instead.
+ func (*ItemSlot) Descriptor() ([]byte, []int) {
+-	return file_zeppelin_modules_interact_interact_proto_rawDescGZIP(), []int{24}
++	return file_zeppelin_modules_interact_interact_proto_rawDescGZIP(), []int{25}
+ }
+ 
+ func (x *ItemSlot) GetBag() uint32 {
+@@ -1890,7 +1961,7 @@ type AddonMessage struct {
+ 
+ func (x *AddonMessage) Reset() {
+ 	*x = AddonMessage{}
+-	mi := &file_zeppelin_modules_interact_interact_proto_msgTypes[25]
++	mi := &file_zeppelin_modules_interact_interact_proto_msgTypes[26]
+ 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+ 	ms.StoreMessageInfo(mi)
+ }
+@@ -1902,7 +1973,7 @@ func (x *AddonMessage) String() string {
+ func (*AddonMessage) ProtoMessage() {}
+ 
+ func (x *AddonMessage) ProtoReflect() protoreflect.Message {
+-	mi := &file_zeppelin_modules_interact_interact_proto_msgTypes[25]
++	mi := &file_zeppelin_modules_interact_interact_proto_msgTypes[26]
+ 	if x != nil {
+ 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+ 		if ms.LoadMessageInfo() == nil {
+@@ -1915,7 +1986,7 @@ func (x *AddonMessage) ProtoReflect() protoreflect.Message {
+ 
+ // Deprecated: Use AddonMessage.ProtoReflect.Descriptor instead.
+ func (*AddonMessage) Descriptor() ([]byte, []int) {
+-	return file_zeppelin_modules_interact_interact_proto_rawDescGZIP(), []int{25}
++	return file_zeppelin_modules_interact_interact_proto_rawDescGZIP(), []int{26}
+ }
+ 
+ func (x *AddonMessage) GetPrefix() string {
+@@ -1950,7 +2021,7 @@ type ItemSpellRequest struct {
+ 
+ func (x *ItemSpellRequest) Reset() {
+ 	*x = ItemSpellRequest{}
+-	mi := &file_zeppelin_modules_interact_interact_proto_msgTypes[26]
++	mi := &file_zeppelin_modules_interact_interact_proto_msgTypes[27]
+ 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+ 	ms.StoreMessageInfo(mi)
+ }
+@@ -1962,7 +2033,7 @@ func (x *ItemSpellRequest) String() string {
+ func (*ItemSpellRequest) ProtoMessage() {}
+ 
+ func (x *ItemSpellRequest) ProtoReflect() protoreflect.Message {
+-	mi := &file_zeppelin_modules_interact_interact_proto_msgTypes[26]
++	mi := &file_zeppelin_modules_interact_interact_proto_msgTypes[27]
+ 	if x != nil {
+ 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+ 		if ms.LoadMessageInfo() == nil {
+@@ -1975,7 +2046,7 @@ func (x *ItemSpellRequest) ProtoReflect() protoreflect.Message {
+ 
+ // Deprecated: Use ItemSpellRequest.ProtoReflect.Descriptor instead.
+ func (*ItemSpellRequest) Descriptor() ([]byte, []int) {
+-	return file_zeppelin_modules_interact_interact_proto_rawDescGZIP(), []int{26}
++	return file_zeppelin_modules_interact_interact_proto_rawDescGZIP(), []int{27}
+ }
+ 
+ func (x *ItemSpellRequest) GetItemGuid() uint64 {
+@@ -2004,7 +2075,7 @@ type TrainerSpell struct {
+ 
+ func (x *TrainerSpell) Reset() {
+ 	*x = TrainerSpell{}
+-	mi := &file_zeppelin_modules_interact_interact_proto_msgTypes[27]
++	mi := &file_zeppelin_modules_interact_interact_proto_msgTypes[28]
+ 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+ 	ms.StoreMessageInfo(mi)
+ }
+@@ -2016,7 +2087,7 @@ func (x *TrainerSpell) String() string {
+ func (*TrainerSpell) ProtoMessage() {}
+ 
+ func (x *TrainerSpell) ProtoReflect() protoreflect.Message {
+-	mi := &file_zeppelin_modules_interact_interact_proto_msgTypes[27]
++	mi := &file_zeppelin_modules_interact_interact_proto_msgTypes[28]
+ 	if x != nil {
+ 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+ 		if ms.LoadMessageInfo() == nil {
+@@ -2029,7 +2100,7 @@ func (x *TrainerSpell) ProtoReflect() protoreflect.Message {
+ 
+ // Deprecated: Use TrainerSpell.ProtoReflect.Descriptor instead.
+ func (*TrainerSpell) Descriptor() ([]byte, []int) {
+-	return file_zeppelin_modules_interact_interact_proto_rawDescGZIP(), []int{27}
++	return file_zeppelin_modules_interact_interact_proto_rawDescGZIP(), []int{28}
+ }
+ 
+ func (x *TrainerSpell) GetSpellId() uint32 {
+@@ -2072,7 +2143,7 @@ type TrainerList struct {
+ 
+ func (x *TrainerList) Reset() {
+ 	*x = TrainerList{}
+-	mi := &file_zeppelin_modules_interact_interact_proto_msgTypes[28]
++	mi := &file_zeppelin_modules_interact_interact_proto_msgTypes[29]
+ 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+ 	ms.StoreMessageInfo(mi)
+ }
+@@ -2084,7 +2155,7 @@ func (x *TrainerList) String() string {
+ func (*TrainerList) ProtoMessage() {}
+ 
+ func (x *TrainerList) ProtoReflect() protoreflect.Message {
+-	mi := &file_zeppelin_modules_interact_interact_proto_msgTypes[28]
++	mi := &file_zeppelin_modules_interact_interact_proto_msgTypes[29]
+ 	if x != nil {
+ 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+ 		if ms.LoadMessageInfo() == nil {
+@@ -2097,7 +2168,7 @@ func (x *TrainerList) ProtoReflect() protoreflect.Message {
+ 
+ // Deprecated: Use TrainerList.ProtoReflect.Descriptor instead.
+ func (*TrainerList) Descriptor() ([]byte, []int) {
+-	return file_zeppelin_modules_interact_interact_proto_rawDescGZIP(), []int{28}
++	return file_zeppelin_modules_interact_interact_proto_rawDescGZIP(), []int{29}
+ }
+ 
+ func (x *TrainerList) GetGuid() uint64 {
+@@ -2138,7 +2209,7 @@ type TrainerBuyRequest struct {
+ 
+ func (x *TrainerBuyRequest) Reset() {
+ 	*x = TrainerBuyRequest{}
+-	mi := &file_zeppelin_modules_interact_interact_proto_msgTypes[29]
++	mi := &file_zeppelin_modules_interact_interact_proto_msgTypes[30]
+ 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+ 	ms.StoreMessageInfo(mi)
+ }
+@@ -2150,7 +2221,7 @@ func (x *TrainerBuyRequest) String() string {
+ func (*TrainerBuyRequest) ProtoMessage() {}
+ 
+ func (x *TrainerBuyRequest) ProtoReflect() protoreflect.Message {
+-	mi := &file_zeppelin_modules_interact_interact_proto_msgTypes[29]
++	mi := &file_zeppelin_modules_interact_interact_proto_msgTypes[30]
+ 	if x != nil {
+ 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+ 		if ms.LoadMessageInfo() == nil {
+@@ -2163,7 +2234,7 @@ func (x *TrainerBuyRequest) ProtoReflect() protoreflect.Message {
+ 
+ // Deprecated: Use TrainerBuyRequest.ProtoReflect.Descriptor instead.
+ func (*TrainerBuyRequest) Descriptor() ([]byte, []int) {
+-	return file_zeppelin_modules_interact_interact_proto_rawDescGZIP(), []int{29}
++	return file_zeppelin_modules_interact_interact_proto_rawDescGZIP(), []int{30}
+ }
+ 
+ func (x *TrainerBuyRequest) GetTarget() *Target {
+@@ -2190,7 +2261,7 @@ type TrainerBuyResult struct {
+ 
+ func (x *TrainerBuyResult) Reset() {
+ 	*x = TrainerBuyResult{}
+-	mi := &file_zeppelin_modules_interact_interact_proto_msgTypes[30]
++	mi := &file_zeppelin_modules_interact_interact_proto_msgTypes[31]
+ 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+ 	ms.StoreMessageInfo(mi)
+ }
+@@ -2202,7 +2273,7 @@ func (x *TrainerBuyResult) String() string {
+ func (*TrainerBuyResult) ProtoMessage() {}
+ 
+ func (x *TrainerBuyResult) ProtoReflect() protoreflect.Message {
+-	mi := &file_zeppelin_modules_interact_interact_proto_msgTypes[30]
++	mi := &file_zeppelin_modules_interact_interact_proto_msgTypes[31]
+ 	if x != nil {
+ 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+ 		if ms.LoadMessageInfo() == nil {
+@@ -2215,7 +2286,7 @@ func (x *TrainerBuyResult) ProtoReflect() protoreflect.Message {
+ 
+ // Deprecated: Use TrainerBuyResult.ProtoReflect.Descriptor instead.
+ func (*TrainerBuyResult) Descriptor() ([]byte, []int) {
+-	return file_zeppelin_modules_interact_interact_proto_rawDescGZIP(), []int{30}
++	return file_zeppelin_modules_interact_interact_proto_rawDescGZIP(), []int{31}
+ }
+ 
+ func (x *TrainerBuyResult) GetOk() bool {
+@@ -2244,7 +2315,7 @@ type LearnAllResult struct {
+ 
+ func (x *LearnAllResult) Reset() {
+ 	*x = LearnAllResult{}
+-	mi := &file_zeppelin_modules_interact_interact_proto_msgTypes[31]
++	mi := &file_zeppelin_modules_interact_interact_proto_msgTypes[32]
+ 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+ 	ms.StoreMessageInfo(mi)
+ }
+@@ -2256,7 +2327,7 @@ func (x *LearnAllResult) String() string {
+ func (*LearnAllResult) ProtoMessage() {}
+ 
+ func (x *LearnAllResult) ProtoReflect() protoreflect.Message {
+-	mi := &file_zeppelin_modules_interact_interact_proto_msgTypes[31]
++	mi := &file_zeppelin_modules_interact_interact_proto_msgTypes[32]
+ 	if x != nil {
+ 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+ 		if ms.LoadMessageInfo() == nil {
+@@ -2269,7 +2340,7 @@ func (x *LearnAllResult) ProtoReflect() protoreflect.Message {
+ 
+ // Deprecated: Use LearnAllResult.ProtoReflect.Descriptor instead.
+ func (*LearnAllResult) Descriptor() ([]byte, []int) {
+-	return file_zeppelin_modules_interact_interact_proto_rawDescGZIP(), []int{31}
++	return file_zeppelin_modules_interact_interact_proto_rawDescGZIP(), []int{32}
+ }
+ 
+ func (x *LearnAllResult) GetLearned() []uint32 {
+@@ -2309,7 +2380,7 @@ type KnownSpells struct {
+ 
+ func (x *KnownSpells) Reset() {
+ 	*x = KnownSpells{}
+-	mi := &file_zeppelin_modules_interact_interact_proto_msgTypes[32]
++	mi := &file_zeppelin_modules_interact_interact_proto_msgTypes[33]
+ 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+ 	ms.StoreMessageInfo(mi)
+ }
+@@ -2321,7 +2392,7 @@ func (x *KnownSpells) String() string {
+ func (*KnownSpells) ProtoMessage() {}
+ 
+ func (x *KnownSpells) ProtoReflect() protoreflect.Message {
+-	mi := &file_zeppelin_modules_interact_interact_proto_msgTypes[32]
++	mi := &file_zeppelin_modules_interact_interact_proto_msgTypes[33]
+ 	if x != nil {
+ 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+ 		if ms.LoadMessageInfo() == nil {
+@@ -2334,7 +2405,7 @@ func (x *KnownSpells) ProtoReflect() protoreflect.Message {
+ 
+ // Deprecated: Use KnownSpells.ProtoReflect.Descriptor instead.
+ func (*KnownSpells) Descriptor() ([]byte, []int) {
+-	return file_zeppelin_modules_interact_interact_proto_rawDescGZIP(), []int{32}
++	return file_zeppelin_modules_interact_interact_proto_rawDescGZIP(), []int{33}
+ }
+ 
+ func (x *KnownSpells) GetSpells() []uint32 {
+@@ -2358,7 +2429,7 @@ type VendorItem struct {
+ 
+ func (x *VendorItem) Reset() {
+ 	*x = VendorItem{}
+-	mi := &file_zeppelin_modules_interact_interact_proto_msgTypes[33]
++	mi := &file_zeppelin_modules_interact_interact_proto_msgTypes[34]
+ 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+ 	ms.StoreMessageInfo(mi)
+ }
+@@ -2370,7 +2441,7 @@ func (x *VendorItem) String() string {
+ func (*VendorItem) ProtoMessage() {}
+ 
+ func (x *VendorItem) ProtoReflect() protoreflect.Message {
+-	mi := &file_zeppelin_modules_interact_interact_proto_msgTypes[33]
++	mi := &file_zeppelin_modules_interact_interact_proto_msgTypes[34]
+ 	if x != nil {
+ 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+ 		if ms.LoadMessageInfo() == nil {
+@@ -2383,7 +2454,7 @@ func (x *VendorItem) ProtoReflect() protoreflect.Message {
+ 
+ // Deprecated: Use VendorItem.ProtoReflect.Descriptor instead.
+ func (*VendorItem) Descriptor() ([]byte, []int) {
+-	return file_zeppelin_modules_interact_interact_proto_rawDescGZIP(), []int{33}
++	return file_zeppelin_modules_interact_interact_proto_rawDescGZIP(), []int{34}
+ }
+ 
+ func (x *VendorItem) GetSlot() uint32 {
+@@ -2439,7 +2510,7 @@ type VendorList struct {
+ 
+ func (x *VendorList) Reset() {
+ 	*x = VendorList{}
+-	mi := &file_zeppelin_modules_interact_interact_proto_msgTypes[34]
++	mi := &file_zeppelin_modules_interact_interact_proto_msgTypes[35]
+ 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+ 	ms.StoreMessageInfo(mi)
+ }
+@@ -2451,7 +2522,7 @@ func (x *VendorList) String() string {
+ func (*VendorList) ProtoMessage() {}
+ 
+ func (x *VendorList) ProtoReflect() protoreflect.Message {
+-	mi := &file_zeppelin_modules_interact_interact_proto_msgTypes[34]
++	mi := &file_zeppelin_modules_interact_interact_proto_msgTypes[35]
+ 	if x != nil {
+ 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+ 		if ms.LoadMessageInfo() == nil {
+@@ -2464,7 +2535,7 @@ func (x *VendorList) ProtoReflect() protoreflect.Message {
+ 
+ // Deprecated: Use VendorList.ProtoReflect.Descriptor instead.
+ func (*VendorList) Descriptor() ([]byte, []int) {
+-	return file_zeppelin_modules_interact_interact_proto_rawDescGZIP(), []int{34}
++	return file_zeppelin_modules_interact_interact_proto_rawDescGZIP(), []int{35}
+ }
+ 
+ func (x *VendorList) GetGuid() uint64 {
+@@ -2499,7 +2570,7 @@ type VendorBuyRequest struct {
+ 
+ func (x *VendorBuyRequest) Reset() {
+ 	*x = VendorBuyRequest{}
+-	mi := &file_zeppelin_modules_interact_interact_proto_msgTypes[35]
++	mi := &file_zeppelin_modules_interact_interact_proto_msgTypes[36]
+ 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+ 	ms.StoreMessageInfo(mi)
+ }
+@@ -2511,7 +2582,7 @@ func (x *VendorBuyRequest) String() string {
+ func (*VendorBuyRequest) ProtoMessage() {}
+ 
+ func (x *VendorBuyRequest) ProtoReflect() protoreflect.Message {
+-	mi := &file_zeppelin_modules_interact_interact_proto_msgTypes[35]
++	mi := &file_zeppelin_modules_interact_interact_proto_msgTypes[36]
+ 	if x != nil {
+ 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+ 		if ms.LoadMessageInfo() == nil {
+@@ -2524,7 +2595,7 @@ func (x *VendorBuyRequest) ProtoReflect() protoreflect.Message {
+ 
+ // Deprecated: Use VendorBuyRequest.ProtoReflect.Descriptor instead.
+ func (*VendorBuyRequest) Descriptor() ([]byte, []int) {
+-	return file_zeppelin_modules_interact_interact_proto_rawDescGZIP(), []int{35}
++	return file_zeppelin_modules_interact_interact_proto_rawDescGZIP(), []int{36}
+ }
+ 
+ func (x *VendorBuyRequest) GetTarget() *Target {
+@@ -2559,7 +2630,7 @@ type VendorSellRequest struct {
+ 
+ func (x *VendorSellRequest) Reset() {
+ 	*x = VendorSellRequest{}
+-	mi := &file_zeppelin_modules_interact_interact_proto_msgTypes[36]
++	mi := &file_zeppelin_modules_interact_interact_proto_msgTypes[37]
+ 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+ 	ms.StoreMessageInfo(mi)
+ }
+@@ -2571,7 +2642,7 @@ func (x *VendorSellRequest) String() string {
+ func (*VendorSellRequest) ProtoMessage() {}
+ 
+ func (x *VendorSellRequest) ProtoReflect() protoreflect.Message {
+-	mi := &file_zeppelin_modules_interact_interact_proto_msgTypes[36]
++	mi := &file_zeppelin_modules_interact_interact_proto_msgTypes[37]
+ 	if x != nil {
+ 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+ 		if ms.LoadMessageInfo() == nil {
+@@ -2584,7 +2655,7 @@ func (x *VendorSellRequest) ProtoReflect() protoreflect.Message {
+ 
+ // Deprecated: Use VendorSellRequest.ProtoReflect.Descriptor instead.
+ func (*VendorSellRequest) Descriptor() ([]byte, []int) {
+-	return file_zeppelin_modules_interact_interact_proto_rawDescGZIP(), []int{36}
++	return file_zeppelin_modules_interact_interact_proto_rawDescGZIP(), []int{37}
+ }
+ 
+ func (x *VendorSellRequest) GetTarget() *Target {
+@@ -2618,7 +2689,7 @@ type VendorBuyResult struct {
+ 
+ func (x *VendorBuyResult) Reset() {
+ 	*x = VendorBuyResult{}
+-	mi := &file_zeppelin_modules_interact_interact_proto_msgTypes[37]
++	mi := &file_zeppelin_modules_interact_interact_proto_msgTypes[38]
+ 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+ 	ms.StoreMessageInfo(mi)
+ }
+@@ -2630,7 +2701,7 @@ func (x *VendorBuyResult) String() string {
+ func (*VendorBuyResult) ProtoMessage() {}
+ 
+ func (x *VendorBuyResult) ProtoReflect() protoreflect.Message {
+-	mi := &file_zeppelin_modules_interact_interact_proto_msgTypes[37]
++	mi := &file_zeppelin_modules_interact_interact_proto_msgTypes[38]
+ 	if x != nil {
+ 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+ 		if ms.LoadMessageInfo() == nil {
+@@ -2643,7 +2714,7 @@ func (x *VendorBuyResult) ProtoReflect() protoreflect.Message {
+ 
+ // Deprecated: Use VendorBuyResult.ProtoReflect.Descriptor instead.
+ func (*VendorBuyResult) Descriptor() ([]byte, []int) {
+-	return file_zeppelin_modules_interact_interact_proto_rawDescGZIP(), []int{37}
++	return file_zeppelin_modules_interact_interact_proto_rawDescGZIP(), []int{38}
+ }
+ 
+ func (x *VendorBuyResult) GetOk() bool {
+@@ -2755,6 +2826,12 @@ const file_zeppelin_modules_interact_interact_proto_rawDesc = "" +
+ 	"\vtarget_kind\x18\x03 \x01(\tR\n" +
+ 	"targetKind\x12\x1d\n" +
+ 	"\n" +
++	"timeout_ms\x18\x04 \x01(\rR\ttimeoutMs\"t\n" +
++	"\x0ePetCastRequest\x12\x10\n" +
++	"\x03pet\x18\x01 \x01(\x04R\x03pet\x12\x19\n" +
++	"\bspell_id\x18\x02 \x01(\rR\aspellId\x12\x16\n" +
++	"\x06target\x18\x03 \x01(\x04R\x06target\x12\x1d\n" +
++	"\n" +
+ 	"timeout_ms\x18\x04 \x01(\rR\ttimeoutMs\"4\n" +
+ 	"\n" +
+ 	"CastResult\x12\x0e\n" +
+@@ -2877,7 +2954,7 @@ const file_zeppelin_modules_interact_interact_proto_rawDesc = "" +
+ 	"\x05count\x18\x03 \x01(\rR\x05count\"9\n" +
+ 	"\x0fVendorBuyResult\x12\x0e\n" +
+ 	"\x02ok\x18\x01 \x01(\bR\x02ok\x12\x16\n" +
+-	"\x06detail\x18\x02 \x01(\tR\x06detail2\xaf\x13\n" +
++	"\x06detail\x18\x02 \x01(\tR\x06detail2\xd0\x14\n" +
+ 	"\bInteract\x12K\n" +
+ 	"\x04Find\x12!.zeppelin.interact.v1.FindRequest\x1a .zeppelin.interact.v1.FindResult\x12Q\n" +
+ 	"\tSendAddon\x12\".zeppelin.interact.v1.AddonMessage\x1a .zeppelin.interact.v1.CastResult\x12U\n" +
+@@ -2911,7 +2988,10 @@ const file_zeppelin_modules_interact_interact_proto_rawDesc = "" +
+ 	"\rGetVendorList\x12\x1c.zeppelin.interact.v1.Target\x1a .zeppelin.interact.v1.VendorList\x12Z\n" +
+ 	"\tVendorBuy\x12&.zeppelin.interact.v1.VendorBuyRequest\x1a%.zeppelin.interact.v1.VendorBuyResult\x12L\n" +
+ 	"\n" +
+-	"SpellClick\x12\x1c.zeppelin.interact.v1.Target\x1a .zeppelin.interact.v1.CastResult\x12L\n" +
++	"SpellClick\x12\x1c.zeppelin.interact.v1.Target\x1a .zeppelin.interact.v1.CastResult\x12Q\n" +
++	"\aPetCast\x12$.zeppelin.interact.v1.PetCastRequest\x1a .zeppelin.interact.v1.CastResult\x12L\n" +
++	"\n" +
++	"PetDismiss\x12\x1c.zeppelin.interact.v1.Target\x1a .zeppelin.interact.v1.CastResult\x12L\n" +
+ 	"\n" +
+ 	"SpiritHeal\x12\x1c.zeppelin.interact.v1.Target\x1a .zeppelin.interact.v1.CastResult\x12C\n" +
+ 	"\bOnPacket\x12\x1f.agentwow.module.v1.WorldPacket\x1a\x16.google.protobuf.EmptyBIZGgithub.com/agent-wow/agent-wow/zeppelin/modules/interact/api;interactv1b\x06proto3"
+@@ -2928,7 +3008,7 @@ func file_zeppelin_modules_interact_interact_proto_rawDescGZIP() []byte {
+ 	return file_zeppelin_modules_interact_interact_proto_rawDescData
+ }
+ 
+-var file_zeppelin_modules_interact_interact_proto_msgTypes = make([]protoimpl.MessageInfo, 38)
++var file_zeppelin_modules_interact_interact_proto_msgTypes = make([]protoimpl.MessageInfo, 39)
+ var file_zeppelin_modules_interact_interact_proto_goTypes = []any{
+ 	(*Target)(nil),            // 0: zeppelin.interact.v1.Target
+ 	(*WorldObject)(nil),       // 1: zeppelin.interact.v1.WorldObject
+@@ -2946,30 +3026,31 @@ var file_zeppelin_modules_interact_interact_proto_goTypes = []any{
+ 	(*LootResult)(nil),        // 13: zeppelin.interact.v1.LootResult
+ 	(*UseRequest)(nil),        // 14: zeppelin.interact.v1.UseRequest
+ 	(*CastRequest)(nil),       // 15: zeppelin.interact.v1.CastRequest
+-	(*CastResult)(nil),        // 16: zeppelin.interact.v1.CastResult
+-	(*Event)(nil),             // 17: zeppelin.interact.v1.Event
+-	(*EventsRequest)(nil),     // 18: zeppelin.interact.v1.EventsRequest
+-	(*Events)(nil),            // 19: zeppelin.interact.v1.Events
+-	(*SelfState)(nil),         // 20: zeppelin.interact.v1.SelfState
+-	(*InventoryItem)(nil),     // 21: zeppelin.interact.v1.InventoryItem
+-	(*Inventory)(nil),         // 22: zeppelin.interact.v1.Inventory
+-	(*UseItemRequest)(nil),    // 23: zeppelin.interact.v1.UseItemRequest
+-	(*ItemSlot)(nil),          // 24: zeppelin.interact.v1.ItemSlot
+-	(*AddonMessage)(nil),      // 25: zeppelin.interact.v1.AddonMessage
+-	(*ItemSpellRequest)(nil),  // 26: zeppelin.interact.v1.ItemSpellRequest
+-	(*TrainerSpell)(nil),      // 27: zeppelin.interact.v1.TrainerSpell
+-	(*TrainerList)(nil),       // 28: zeppelin.interact.v1.TrainerList
+-	(*TrainerBuyRequest)(nil), // 29: zeppelin.interact.v1.TrainerBuyRequest
+-	(*TrainerBuyResult)(nil),  // 30: zeppelin.interact.v1.TrainerBuyResult
+-	(*LearnAllResult)(nil),    // 31: zeppelin.interact.v1.LearnAllResult
+-	(*KnownSpells)(nil),       // 32: zeppelin.interact.v1.KnownSpells
+-	(*VendorItem)(nil),        // 33: zeppelin.interact.v1.VendorItem
+-	(*VendorList)(nil),        // 34: zeppelin.interact.v1.VendorList
+-	(*VendorBuyRequest)(nil),  // 35: zeppelin.interact.v1.VendorBuyRequest
+-	(*VendorSellRequest)(nil), // 36: zeppelin.interact.v1.VendorSellRequest
+-	(*VendorBuyResult)(nil),   // 37: zeppelin.interact.v1.VendorBuyResult
+-	(*emptypb.Empty)(nil),     // 38: google.protobuf.Empty
+-	(*v1.WorldPacket)(nil),    // 39: agentwow.module.v1.WorldPacket
++	(*PetCastRequest)(nil),    // 16: zeppelin.interact.v1.PetCastRequest
++	(*CastResult)(nil),        // 17: zeppelin.interact.v1.CastResult
++	(*Event)(nil),             // 18: zeppelin.interact.v1.Event
++	(*EventsRequest)(nil),     // 19: zeppelin.interact.v1.EventsRequest
++	(*Events)(nil),            // 20: zeppelin.interact.v1.Events
++	(*SelfState)(nil),         // 21: zeppelin.interact.v1.SelfState
++	(*InventoryItem)(nil),     // 22: zeppelin.interact.v1.InventoryItem
++	(*Inventory)(nil),         // 23: zeppelin.interact.v1.Inventory
++	(*UseItemRequest)(nil),    // 24: zeppelin.interact.v1.UseItemRequest
++	(*ItemSlot)(nil),          // 25: zeppelin.interact.v1.ItemSlot
++	(*AddonMessage)(nil),      // 26: zeppelin.interact.v1.AddonMessage
++	(*ItemSpellRequest)(nil),  // 27: zeppelin.interact.v1.ItemSpellRequest
++	(*TrainerSpell)(nil),      // 28: zeppelin.interact.v1.TrainerSpell
++	(*TrainerList)(nil),       // 29: zeppelin.interact.v1.TrainerList
++	(*TrainerBuyRequest)(nil), // 30: zeppelin.interact.v1.TrainerBuyRequest
++	(*TrainerBuyResult)(nil),  // 31: zeppelin.interact.v1.TrainerBuyResult
++	(*LearnAllResult)(nil),    // 32: zeppelin.interact.v1.LearnAllResult
++	(*KnownSpells)(nil),       // 33: zeppelin.interact.v1.KnownSpells
++	(*VendorItem)(nil),        // 34: zeppelin.interact.v1.VendorItem
++	(*VendorList)(nil),        // 35: zeppelin.interact.v1.VendorList
++	(*VendorBuyRequest)(nil),  // 36: zeppelin.interact.v1.VendorBuyRequest
++	(*VendorSellRequest)(nil), // 37: zeppelin.interact.v1.VendorSellRequest
++	(*VendorBuyResult)(nil),   // 38: zeppelin.interact.v1.VendorBuyResult
++	(*emptypb.Empty)(nil),     // 39: google.protobuf.Empty
++	(*v1.WorldPacket)(nil),    // 40: agentwow.module.v1.WorldPacket
+ }
+ var file_zeppelin_modules_interact_interact_proto_depIdxs = []int32{
+ 	1,  // 0: zeppelin.interact.v1.FindResult.objects:type_name -> zeppelin.interact.v1.WorldObject
+@@ -2982,79 +3063,83 @@ var file_zeppelin_modules_interact_interact_proto_depIdxs = []int32{
+ 	12, // 7: zeppelin.interact.v1.LootResult.received:type_name -> zeppelin.interact.v1.LootItem
+ 	0,  // 8: zeppelin.interact.v1.UseRequest.target:type_name -> zeppelin.interact.v1.Target
+ 	0,  // 9: zeppelin.interact.v1.CastRequest.target:type_name -> zeppelin.interact.v1.Target
+-	17, // 10: zeppelin.interact.v1.Events.events:type_name -> zeppelin.interact.v1.Event
+-	21, // 11: zeppelin.interact.v1.Inventory.items:type_name -> zeppelin.interact.v1.InventoryItem
+-	21, // 12: zeppelin.interact.v1.Inventory.equipped:type_name -> zeppelin.interact.v1.InventoryItem
++	18, // 10: zeppelin.interact.v1.Events.events:type_name -> zeppelin.interact.v1.Event
++	22, // 11: zeppelin.interact.v1.Inventory.items:type_name -> zeppelin.interact.v1.InventoryItem
++	22, // 12: zeppelin.interact.v1.Inventory.equipped:type_name -> zeppelin.interact.v1.InventoryItem
+ 	0,  // 13: zeppelin.interact.v1.UseItemRequest.target:type_name -> zeppelin.interact.v1.Target
+-	27, // 14: zeppelin.interact.v1.TrainerList.spells:type_name -> zeppelin.interact.v1.TrainerSpell
++	28, // 14: zeppelin.interact.v1.TrainerList.spells:type_name -> zeppelin.interact.v1.TrainerSpell
+ 	0,  // 15: zeppelin.interact.v1.TrainerBuyRequest.target:type_name -> zeppelin.interact.v1.Target
+-	33, // 16: zeppelin.interact.v1.VendorList.items:type_name -> zeppelin.interact.v1.VendorItem
++	34, // 16: zeppelin.interact.v1.VendorList.items:type_name -> zeppelin.interact.v1.VendorItem
+ 	0,  // 17: zeppelin.interact.v1.VendorBuyRequest.target:type_name -> zeppelin.interact.v1.Target
+ 	0,  // 18: zeppelin.interact.v1.VendorSellRequest.target:type_name -> zeppelin.interact.v1.Target
+ 	2,  // 19: zeppelin.interact.v1.Interact.Find:input_type -> zeppelin.interact.v1.FindRequest
+-	25, // 20: zeppelin.interact.v1.Interact.SendAddon:input_type -> zeppelin.interact.v1.AddonMessage
+-	26, // 21: zeppelin.interact.v1.Interact.ItemSpell:input_type -> zeppelin.interact.v1.ItemSpellRequest
++	26, // 20: zeppelin.interact.v1.Interact.SendAddon:input_type -> zeppelin.interact.v1.AddonMessage
++	27, // 21: zeppelin.interact.v1.Interact.ItemSpell:input_type -> zeppelin.interact.v1.ItemSpellRequest
+ 	8,  // 22: zeppelin.interact.v1.Interact.QuestAbandon:input_type -> zeppelin.interact.v1.QuestRequest
+-	24, // 23: zeppelin.interact.v1.Interact.Equip:input_type -> zeppelin.interact.v1.ItemSlot
+-	24, // 24: zeppelin.interact.v1.Interact.Destroy:input_type -> zeppelin.interact.v1.ItemSlot
++	25, // 23: zeppelin.interact.v1.Interact.Equip:input_type -> zeppelin.interact.v1.ItemSlot
++	25, // 24: zeppelin.interact.v1.Interact.Destroy:input_type -> zeppelin.interact.v1.ItemSlot
+ 	0,  // 25: zeppelin.interact.v1.Interact.GossipHello:input_type -> zeppelin.interact.v1.Target
+ 	7,  // 26: zeppelin.interact.v1.Interact.GossipSelect:input_type -> zeppelin.interact.v1.SelectRequest
+ 	0,  // 27: zeppelin.interact.v1.Interact.QuestHello:input_type -> zeppelin.interact.v1.Target
+ 	8,  // 28: zeppelin.interact.v1.Interact.QuestAccept:input_type -> zeppelin.interact.v1.QuestRequest
+ 	8,  // 29: zeppelin.interact.v1.Interact.QuestComplete:input_type -> zeppelin.interact.v1.QuestRequest
+-	38, // 30: zeppelin.interact.v1.Interact.GetQuestLog:input_type -> google.protobuf.Empty
++	39, // 30: zeppelin.interact.v1.Interact.GetQuestLog:input_type -> google.protobuf.Empty
+ 	14, // 31: zeppelin.interact.v1.Interact.Use:input_type -> zeppelin.interact.v1.UseRequest
+ 	14, // 32: zeppelin.interact.v1.Interact.Loot:input_type -> zeppelin.interact.v1.UseRequest
+-	18, // 33: zeppelin.interact.v1.Interact.GetEvents:input_type -> zeppelin.interact.v1.EventsRequest
++	19, // 33: zeppelin.interact.v1.Interact.GetEvents:input_type -> zeppelin.interact.v1.EventsRequest
+ 	15, // 34: zeppelin.interact.v1.Interact.Cast:input_type -> zeppelin.interact.v1.CastRequest
+-	38, // 35: zeppelin.interact.v1.Interact.GetSelf:input_type -> google.protobuf.Empty
+-	38, // 36: zeppelin.interact.v1.Interact.GetInventory:input_type -> google.protobuf.Empty
+-	23, // 37: zeppelin.interact.v1.Interact.UseItem:input_type -> zeppelin.interact.v1.UseItemRequest
+-	23, // 38: zeppelin.interact.v1.Interact.SetAmmo:input_type -> zeppelin.interact.v1.UseItemRequest
++	39, // 35: zeppelin.interact.v1.Interact.GetSelf:input_type -> google.protobuf.Empty
++	39, // 36: zeppelin.interact.v1.Interact.GetInventory:input_type -> google.protobuf.Empty
++	24, // 37: zeppelin.interact.v1.Interact.UseItem:input_type -> zeppelin.interact.v1.UseItemRequest
++	24, // 38: zeppelin.interact.v1.Interact.SetAmmo:input_type -> zeppelin.interact.v1.UseItemRequest
+ 	0,  // 39: zeppelin.interact.v1.Interact.Repair:input_type -> zeppelin.interact.v1.Target
+-	36, // 40: zeppelin.interact.v1.Interact.VendorSell:input_type -> zeppelin.interact.v1.VendorSellRequest
++	37, // 40: zeppelin.interact.v1.Interact.VendorSell:input_type -> zeppelin.interact.v1.VendorSellRequest
+ 	0,  // 41: zeppelin.interact.v1.Interact.GetTrainerList:input_type -> zeppelin.interact.v1.Target
+-	29, // 42: zeppelin.interact.v1.Interact.TrainerBuy:input_type -> zeppelin.interact.v1.TrainerBuyRequest
++	30, // 42: zeppelin.interact.v1.Interact.TrainerBuy:input_type -> zeppelin.interact.v1.TrainerBuyRequest
+ 	0,  // 43: zeppelin.interact.v1.Interact.TrainerLearnAll:input_type -> zeppelin.interact.v1.Target
+-	38, // 44: zeppelin.interact.v1.Interact.GetSpells:input_type -> google.protobuf.Empty
++	39, // 44: zeppelin.interact.v1.Interact.GetSpells:input_type -> google.protobuf.Empty
+ 	0,  // 45: zeppelin.interact.v1.Interact.GetVendorList:input_type -> zeppelin.interact.v1.Target
+-	35, // 46: zeppelin.interact.v1.Interact.VendorBuy:input_type -> zeppelin.interact.v1.VendorBuyRequest
++	36, // 46: zeppelin.interact.v1.Interact.VendorBuy:input_type -> zeppelin.interact.v1.VendorBuyRequest
+ 	0,  // 47: zeppelin.interact.v1.Interact.SpellClick:input_type -> zeppelin.interact.v1.Target
+-	0,  // 48: zeppelin.interact.v1.Interact.SpiritHeal:input_type -> zeppelin.interact.v1.Target
+-	39, // 49: zeppelin.interact.v1.Interact.OnPacket:input_type -> agentwow.module.v1.WorldPacket
+-	3,  // 50: zeppelin.interact.v1.Interact.Find:output_type -> zeppelin.interact.v1.FindResult
+-	16, // 51: zeppelin.interact.v1.Interact.SendAddon:output_type -> zeppelin.interact.v1.CastResult
+-	13, // 52: zeppelin.interact.v1.Interact.ItemSpell:output_type -> zeppelin.interact.v1.LootResult
+-	16, // 53: zeppelin.interact.v1.Interact.QuestAbandon:output_type -> zeppelin.interact.v1.CastResult
+-	16, // 54: zeppelin.interact.v1.Interact.Equip:output_type -> zeppelin.interact.v1.CastResult
+-	16, // 55: zeppelin.interact.v1.Interact.Destroy:output_type -> zeppelin.interact.v1.CastResult
+-	6,  // 56: zeppelin.interact.v1.Interact.GossipHello:output_type -> zeppelin.interact.v1.Menu
+-	6,  // 57: zeppelin.interact.v1.Interact.GossipSelect:output_type -> zeppelin.interact.v1.Menu
+-	6,  // 58: zeppelin.interact.v1.Interact.QuestHello:output_type -> zeppelin.interact.v1.Menu
+-	9,  // 59: zeppelin.interact.v1.Interact.QuestAccept:output_type -> zeppelin.interact.v1.QuestResult
+-	9,  // 60: zeppelin.interact.v1.Interact.QuestComplete:output_type -> zeppelin.interact.v1.QuestResult
+-	11, // 61: zeppelin.interact.v1.Interact.GetQuestLog:output_type -> zeppelin.interact.v1.QuestLog
+-	13, // 62: zeppelin.interact.v1.Interact.Use:output_type -> zeppelin.interact.v1.LootResult
+-	13, // 63: zeppelin.interact.v1.Interact.Loot:output_type -> zeppelin.interact.v1.LootResult
+-	19, // 64: zeppelin.interact.v1.Interact.GetEvents:output_type -> zeppelin.interact.v1.Events
+-	16, // 65: zeppelin.interact.v1.Interact.Cast:output_type -> zeppelin.interact.v1.CastResult
+-	20, // 66: zeppelin.interact.v1.Interact.GetSelf:output_type -> zeppelin.interact.v1.SelfState
+-	22, // 67: zeppelin.interact.v1.Interact.GetInventory:output_type -> zeppelin.interact.v1.Inventory
+-	16, // 68: zeppelin.interact.v1.Interact.UseItem:output_type -> zeppelin.interact.v1.CastResult
+-	16, // 69: zeppelin.interact.v1.Interact.SetAmmo:output_type -> zeppelin.interact.v1.CastResult
+-	16, // 70: zeppelin.interact.v1.Interact.Repair:output_type -> zeppelin.interact.v1.CastResult
+-	16, // 71: zeppelin.interact.v1.Interact.VendorSell:output_type -> zeppelin.interact.v1.CastResult
+-	28, // 72: zeppelin.interact.v1.Interact.GetTrainerList:output_type -> zeppelin.interact.v1.TrainerList
+-	30, // 73: zeppelin.interact.v1.Interact.TrainerBuy:output_type -> zeppelin.interact.v1.TrainerBuyResult
+-	31, // 74: zeppelin.interact.v1.Interact.TrainerLearnAll:output_type -> zeppelin.interact.v1.LearnAllResult
+-	32, // 75: zeppelin.interact.v1.Interact.GetSpells:output_type -> zeppelin.interact.v1.KnownSpells
+-	34, // 76: zeppelin.interact.v1.Interact.GetVendorList:output_type -> zeppelin.interact.v1.VendorList
+-	37, // 77: zeppelin.interact.v1.Interact.VendorBuy:output_type -> zeppelin.interact.v1.VendorBuyResult
+-	16, // 78: zeppelin.interact.v1.Interact.SpellClick:output_type -> zeppelin.interact.v1.CastResult
+-	16, // 79: zeppelin.interact.v1.Interact.SpiritHeal:output_type -> zeppelin.interact.v1.CastResult
+-	38, // 80: zeppelin.interact.v1.Interact.OnPacket:output_type -> google.protobuf.Empty
+-	50, // [50:81] is the sub-list for method output_type
+-	19, // [19:50] is the sub-list for method input_type
++	16, // 48: zeppelin.interact.v1.Interact.PetCast:input_type -> zeppelin.interact.v1.PetCastRequest
++	0,  // 49: zeppelin.interact.v1.Interact.PetDismiss:input_type -> zeppelin.interact.v1.Target
++	0,  // 50: zeppelin.interact.v1.Interact.SpiritHeal:input_type -> zeppelin.interact.v1.Target
++	40, // 51: zeppelin.interact.v1.Interact.OnPacket:input_type -> agentwow.module.v1.WorldPacket
++	3,  // 52: zeppelin.interact.v1.Interact.Find:output_type -> zeppelin.interact.v1.FindResult
++	17, // 53: zeppelin.interact.v1.Interact.SendAddon:output_type -> zeppelin.interact.v1.CastResult
++	13, // 54: zeppelin.interact.v1.Interact.ItemSpell:output_type -> zeppelin.interact.v1.LootResult
++	17, // 55: zeppelin.interact.v1.Interact.QuestAbandon:output_type -> zeppelin.interact.v1.CastResult
++	17, // 56: zeppelin.interact.v1.Interact.Equip:output_type -> zeppelin.interact.v1.CastResult
++	17, // 57: zeppelin.interact.v1.Interact.Destroy:output_type -> zeppelin.interact.v1.CastResult
++	6,  // 58: zeppelin.interact.v1.Interact.GossipHello:output_type -> zeppelin.interact.v1.Menu
++	6,  // 59: zeppelin.interact.v1.Interact.GossipSelect:output_type -> zeppelin.interact.v1.Menu
++	6,  // 60: zeppelin.interact.v1.Interact.QuestHello:output_type -> zeppelin.interact.v1.Menu
++	9,  // 61: zeppelin.interact.v1.Interact.QuestAccept:output_type -> zeppelin.interact.v1.QuestResult
++	9,  // 62: zeppelin.interact.v1.Interact.QuestComplete:output_type -> zeppelin.interact.v1.QuestResult
++	11, // 63: zeppelin.interact.v1.Interact.GetQuestLog:output_type -> zeppelin.interact.v1.QuestLog
++	13, // 64: zeppelin.interact.v1.Interact.Use:output_type -> zeppelin.interact.v1.LootResult
++	13, // 65: zeppelin.interact.v1.Interact.Loot:output_type -> zeppelin.interact.v1.LootResult
++	20, // 66: zeppelin.interact.v1.Interact.GetEvents:output_type -> zeppelin.interact.v1.Events
++	17, // 67: zeppelin.interact.v1.Interact.Cast:output_type -> zeppelin.interact.v1.CastResult
++	21, // 68: zeppelin.interact.v1.Interact.GetSelf:output_type -> zeppelin.interact.v1.SelfState
++	23, // 69: zeppelin.interact.v1.Interact.GetInventory:output_type -> zeppelin.interact.v1.Inventory
++	17, // 70: zeppelin.interact.v1.Interact.UseItem:output_type -> zeppelin.interact.v1.CastResult
++	17, // 71: zeppelin.interact.v1.Interact.SetAmmo:output_type -> zeppelin.interact.v1.CastResult
++	17, // 72: zeppelin.interact.v1.Interact.Repair:output_type -> zeppelin.interact.v1.CastResult
++	17, // 73: zeppelin.interact.v1.Interact.VendorSell:output_type -> zeppelin.interact.v1.CastResult
++	29, // 74: zeppelin.interact.v1.Interact.GetTrainerList:output_type -> zeppelin.interact.v1.TrainerList
++	31, // 75: zeppelin.interact.v1.Interact.TrainerBuy:output_type -> zeppelin.interact.v1.TrainerBuyResult
++	32, // 76: zeppelin.interact.v1.Interact.TrainerLearnAll:output_type -> zeppelin.interact.v1.LearnAllResult
++	33, // 77: zeppelin.interact.v1.Interact.GetSpells:output_type -> zeppelin.interact.v1.KnownSpells
++	35, // 78: zeppelin.interact.v1.Interact.GetVendorList:output_type -> zeppelin.interact.v1.VendorList
++	38, // 79: zeppelin.interact.v1.Interact.VendorBuy:output_type -> zeppelin.interact.v1.VendorBuyResult
++	17, // 80: zeppelin.interact.v1.Interact.SpellClick:output_type -> zeppelin.interact.v1.CastResult
++	17, // 81: zeppelin.interact.v1.Interact.PetCast:output_type -> zeppelin.interact.v1.CastResult
++	17, // 82: zeppelin.interact.v1.Interact.PetDismiss:output_type -> zeppelin.interact.v1.CastResult
++	17, // 83: zeppelin.interact.v1.Interact.SpiritHeal:output_type -> zeppelin.interact.v1.CastResult
++	39, // 84: zeppelin.interact.v1.Interact.OnPacket:output_type -> google.protobuf.Empty
++	52, // [52:85] is the sub-list for method output_type
++	19, // [19:52] is the sub-list for method input_type
+ 	19, // [19:19] is the sub-list for extension type_name
+ 	19, // [19:19] is the sub-list for extension extendee
+ 	0,  // [0:19] is the sub-list for field type_name
+@@ -3071,7 +3156,7 @@ func file_zeppelin_modules_interact_interact_proto_init() {
+ 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
+ 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_zeppelin_modules_interact_interact_proto_rawDesc), len(file_zeppelin_modules_interact_interact_proto_rawDesc)),
+ 			NumEnums:      0,
+-			NumMessages:   38,
++			NumMessages:   39,
+ 			NumExtensions: 0,
+ 			NumServices:   1,
+ 		},
+diff --git a/zeppelin/modules/interact/api/interact_grpc.pb.go b/zeppelin/modules/interact/api/interact_grpc.pb.go
+index b6712f8..c5b9967 100644
+--- a/zeppelin/modules/interact/api/interact_grpc.pb.go
++++ b/zeppelin/modules/interact/api/interact_grpc.pb.go
+@@ -50,6 +50,8 @@ const (
+ 	Interact_GetVendorList_FullMethodName   = "/zeppelin.interact.v1.Interact/GetVendorList"
+ 	Interact_VendorBuy_FullMethodName       = "/zeppelin.interact.v1.Interact/VendorBuy"
+ 	Interact_SpellClick_FullMethodName      = "/zeppelin.interact.v1.Interact/SpellClick"
++	Interact_PetCast_FullMethodName         = "/zeppelin.interact.v1.Interact/PetCast"
++	Interact_PetDismiss_FullMethodName      = "/zeppelin.interact.v1.Interact/PetDismiss"
+ 	Interact_SpiritHeal_FullMethodName      = "/zeppelin.interact.v1.Interact/SpiritHeal"
+ 	Interact_OnPacket_FullMethodName        = "/zeppelin.interact.v1.Interact/OnPacket"
+ )
+@@ -87,6 +89,8 @@ type InteractClient interface {
+ 	GetVendorList(ctx context.Context, in *Target, opts ...grpc.CallOption) (*VendorList, error)
+ 	VendorBuy(ctx context.Context, in *VendorBuyRequest, opts ...grpc.CallOption) (*VendorBuyResult, error)
+ 	SpellClick(ctx context.Context, in *Target, opts ...grpc.CallOption) (*CastResult, error)
++	PetCast(ctx context.Context, in *PetCastRequest, opts ...grpc.CallOption) (*CastResult, error)
++	PetDismiss(ctx context.Context, in *Target, opts ...grpc.CallOption) (*CastResult, error)
+ 	SpiritHeal(ctx context.Context, in *Target, opts ...grpc.CallOption) (*CastResult, error)
+ 	OnPacket(ctx context.Context, in *v1.WorldPacket, opts ...grpc.CallOption) (*emptypb.Empty, error)
+ }
+@@ -389,6 +393,26 @@ func (c *interactClient) SpellClick(ctx context.Context, in *Target, opts ...grp
+ 	return out, nil
+ }
+ 
++func (c *interactClient) PetCast(ctx context.Context, in *PetCastRequest, opts ...grpc.CallOption) (*CastResult, error) {
++	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
++	out := new(CastResult)
++	err := c.cc.Invoke(ctx, Interact_PetCast_FullMethodName, in, out, cOpts...)
++	if err != nil {
++		return nil, err
++	}
++	return out, nil
++}
++
++func (c *interactClient) PetDismiss(ctx context.Context, in *Target, opts ...grpc.CallOption) (*CastResult, error) {
++	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
++	out := new(CastResult)
++	err := c.cc.Invoke(ctx, Interact_PetDismiss_FullMethodName, in, out, cOpts...)
++	if err != nil {
++		return nil, err
++	}
++	return out, nil
++}
++
+ func (c *interactClient) SpiritHeal(ctx context.Context, in *Target, opts ...grpc.CallOption) (*CastResult, error) {
+ 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+ 	out := new(CastResult)
+@@ -442,6 +466,8 @@ type InteractServer interface {
+ 	GetVendorList(context.Context, *Target) (*VendorList, error)
+ 	VendorBuy(context.Context, *VendorBuyRequest) (*VendorBuyResult, error)
+ 	SpellClick(context.Context, *Target) (*CastResult, error)
++	PetCast(context.Context, *PetCastRequest) (*CastResult, error)
++	PetDismiss(context.Context, *Target) (*CastResult, error)
+ 	SpiritHeal(context.Context, *Target) (*CastResult, error)
+ 	OnPacket(context.Context, *v1.WorldPacket) (*emptypb.Empty, error)
+ 	mustEmbedUnimplementedInteractServer()
+@@ -541,6 +567,12 @@ func (UnimplementedInteractServer) VendorBuy(context.Context, *VendorBuyRequest)
+ func (UnimplementedInteractServer) SpellClick(context.Context, *Target) (*CastResult, error) {
+ 	return nil, status.Errorf(codes.Unimplemented, "method SpellClick not implemented")
+ }
++func (UnimplementedInteractServer) PetCast(context.Context, *PetCastRequest) (*CastResult, error) {
++	return nil, status.Errorf(codes.Unimplemented, "method PetCast not implemented")
++}
++func (UnimplementedInteractServer) PetDismiss(context.Context, *Target) (*CastResult, error) {
++	return nil, status.Errorf(codes.Unimplemented, "method PetDismiss not implemented")
++}
+ func (UnimplementedInteractServer) SpiritHeal(context.Context, *Target) (*CastResult, error) {
+ 	return nil, status.Errorf(codes.Unimplemented, "method SpiritHeal not implemented")
+ }
+@@ -1090,6 +1122,42 @@ func _Interact_SpellClick_Handler(srv interface{}, ctx context.Context, dec func
+ 	return interceptor(ctx, in, info, handler)
+ }
+ 
++func _Interact_PetCast_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
++	in := new(PetCastRequest)
++	if err := dec(in); err != nil {
++		return nil, err
++	}
++	if interceptor == nil {
++		return srv.(InteractServer).PetCast(ctx, in)
++	}
++	info := &grpc.UnaryServerInfo{
++		Server:     srv,
++		FullMethod: Interact_PetCast_FullMethodName,
++	}
++	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
++		return srv.(InteractServer).PetCast(ctx, req.(*PetCastRequest))
++	}
++	return interceptor(ctx, in, info, handler)
++}
++
++func _Interact_PetDismiss_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
++	in := new(Target)
++	if err := dec(in); err != nil {
++		return nil, err
++	}
++	if interceptor == nil {
++		return srv.(InteractServer).PetDismiss(ctx, in)
++	}
++	info := &grpc.UnaryServerInfo{
++		Server:     srv,
++		FullMethod: Interact_PetDismiss_FullMethodName,
++	}
++	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
++		return srv.(InteractServer).PetDismiss(ctx, req.(*Target))
++	}
++	return interceptor(ctx, in, info, handler)
++}
++
+ func _Interact_SpiritHeal_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+ 	in := new(Target)
+ 	if err := dec(in); err != nil {
+@@ -1249,6 +1317,14 @@ var Interact_ServiceDesc = grpc.ServiceDesc{
+ 			MethodName: "SpellClick",
+ 			Handler:    _Interact_SpellClick_Handler,
+ 		},
++		{
++			MethodName: "PetCast",
++			Handler:    _Interact_PetCast_Handler,
++		},
++		{
++			MethodName: "PetDismiss",
++			Handler:    _Interact_PetDismiss_Handler,
++		},
+ 		{
+ 			MethodName: "SpiritHeal",
+ 			Handler:    _Interact_SpiritHeal_Handler,
+diff --git a/zeppelin/modules/interact/interact.proto b/zeppelin/modules/interact/interact.proto
+index a5ef6f2..f85ed05 100644
+--- a/zeppelin/modules/interact/interact.proto
++++ b/zeppelin/modules/interact/interact.proto
+@@ -112,6 +112,14 @@ message CastRequest {
+   string target_kind = 3; // "unit" (default when a target is given), "go", "self", "weapon" / "offhand" (our equipped item)
+   uint32 timeout_ms = 4; // wait for SPELL_GO / failure; 0 = 12 s (covers cast times)
+ }
++// PetCast: the pet casts SPELL on TARGET (CMSG_PET_ACTION, spell | ACT_ENABLED << 24) - what clicking
++// a pet action-bar spell does. Waits for the pet's SPELL_GO or SMSG_PET_CAST_FAILED.
++message PetCastRequest {
++  uint64 pet = 1;        // pet guid (combat.state pet)
++  uint32 spell_id = 2;
++  uint64 target = 3;     // 0 = the pet's own pick
++  uint32 timeout_ms = 4; // 0 = 5 s
++}
+ message CastResult {
+   bool ok = 1;
+   string detail = 2;     // "spell_go", "cast_failed result N", "interrupted result N", "timeout"
+@@ -282,6 +290,8 @@ service Interact {
+   rpc GetVendorList(Target) returns (VendorList);
+   rpc VendorBuy(VendorBuyRequest) returns (VendorBuyResult);
+   rpc SpellClick(Target) returns (CastResult);
++  rpc PetCast(PetCastRequest) returns (CastResult); // CMSG_PET_ACTION spell: the pet casts a spell on a target
++  rpc PetDismiss(Target) returns (CastResult); // CMSG_PET_ACTION COMMAND_ABANDON: release a pet or a charmed creature (guid)
+   rpc SpiritHeal(Target) returns (CastResult); // CMSG_SPIRIT_HEALER_ACTIVATE: a ghost resurrects at the spirit healer
+   rpc OnPacket(agentwow.module.v1.WorldPacket) returns (google.protobuf.Empty);
+ }
+diff --git a/zeppelin/modules/interact/main.go b/zeppelin/modules/interact/main.go
+index 48d609b..3fa923e 100644
+--- a/zeppelin/modules/interact/main.go
++++ b/zeppelin/modules/interact/main.go
+@@ -1080,6 +1080,66 @@ func (s *service) QuestAbandon(ctx context.Context, req *interactv1.QuestRequest
+ 	return &interactv1.CastResult{Detail: "not in the quest log"}, nil
+ }
+ 
++// PetCast sends CMSG_PET_ACTION (u64 pet, u32 spell | ACT_ENABLED 0xC1 << 24, u64 target): the pet
++// casts the spell, as when its action-bar button is clicked. Answers with the pet's SPELL_GO, or
++// SMSG_PET_CAST_FAILED (u8 cast count, u32 spell, u8 result).
++func (s *service) PetCast(ctx context.Context, req *interactv1.PetCastRequest) (*interactv1.CastResult, error) {
++	if req.GetPet() == 0 || req.GetSpellId() == 0 {
++		return &interactv1.CastResult{Detail: "need pet guid and spell"}, nil
++	}
++	ch := s.listen(opcode.SMSGSpellGo, opcode.SMSGPetCastFailed)
++	defer s.unlisten(ch)
++	var w wow.Writer
++	w.U64(req.GetPet())
++	w.U32(req.GetSpellId() | 0xC1<<24)
++	w.U64(req.GetTarget())
++	if err := s.send(ctx, opcode.CMSGPetAction, &w); err != nil {
++		return nil, err
++	}
++	d := 5 * time.Second
++	if req.GetTimeoutMs() > 0 {
++		d = time.Duration(req.GetTimeoutMs()) * time.Millisecond
++	}
++	deadline := time.Now().Add(d)
++	for {
++		p, ok := await(ctx, ch, time.Until(deadline))
++		if !ok {
++			return &interactv1.CastResult{Detail: "timeout"}, nil
++		}
++		r := wow.NewReader(p.payload)
++		if p.op == opcode.SMSGPetCastFailed {
++			r.U8()
++			spell := r.U32()
++			return &interactv1.CastResult{Detail: fmt.Sprintf("pet_cast_failed spell %d result %d", spell, r.U8())}, nil
++		}
++		r.PackedGUID()
++		caster := r.PackedGUID()
++		r.U8()
++		spell := r.U32()
++		if caster == req.GetPet() && spell == req.GetSpellId() {
++			return &interactv1.CastResult{Ok: true, Detail: fmt.Sprintf("spell_go %d", spell)}, nil
++		}
++	}
++}
++
++// PetDismiss sends CMSG_PET_ACTION (u64 pet, u32 action | type<<24, u64 target) with ACT_COMMAND (7)
++// COMMAND_ABANDON (3): what the pet frame's Dismiss does. For a charmed creature the server calls
++// StopCastingCharm - the only way to free the charm slot early (a taming rod refuses to cast while a
++// charm is held: Gilneas/Lost Isles hunter chains, 15-min charm per beast).
++func (s *service) PetDismiss(ctx context.Context, req *interactv1.Target) (*interactv1.CastResult, error) {
++	if req.GetGuid() == 0 {
++		return &interactv1.CastResult{Detail: "no pet guid"}, nil
++	}
++	var w wow.Writer
++	w.U64(req.GetGuid())
++	w.U32(3 | 7<<24)
++	w.U64(0)
++	if err := s.send(ctx, opcode.CMSGPetAction, &w); err != nil {
++		return nil, err
++	}
++	return &interactv1.CastResult{Ok: true, Detail: "dismiss sent"}, nil
++}
++
+ // Equip sends CMSG_AUTOEQUIP_ITEM (u8 bag, u8 slot): the server picks the slot, and a container
+ // goes into a free bag slot. Errors come back as SMSG_INVENTORY_CHANGE_FAILURE (u8 result first).
+ func (s *service) Equip(ctx context.Context, req *interactv1.ItemSlot) (*interactv1.CastResult, error) {
+diff --git a/zeppelin/modules/interact/module.yaml b/zeppelin/modules/interact/module.yaml
+index 3b9c437..22c61b3 100644
+--- a/zeppelin/modules/interact/module.yaml
++++ b/zeppelin/modules/interact/module.yaml
+@@ -32,6 +32,8 @@ rpc:
+   vendor_sell: /zeppelin.interact.v1.Interact/VendorSell
+   spellclick: /zeppelin.interact.v1.Interact/SpellClick
+   spirit_heal: /zeppelin.interact.v1.Interact/SpiritHeal
++  pet_dismiss: /zeppelin.interact.v1.Interact/PetDismiss
++  pet_cast: /zeppelin.interact.v1.Interact/PetCast
+   equip: /zeppelin.interact.v1.Interact/Equip
+   quest_abandon: /zeppelin.interact.v1.Interact/QuestAbandon
+   addon: /zeppelin.interact.v1.Interact/SendAddon
+@@ -75,4 +77,5 @@ packets:
+   SMSG_REMOVED_SPELL: /zeppelin.interact.v1.Interact/OnPacket
+   SMSG_SUPERCEDED_SPELL: /zeppelin.interact.v1.Interact/OnPacket
+   SMSG_CAST_FAILED: /zeppelin.interact.v1.Interact/OnPacket
++  SMSG_PET_CAST_FAILED: /zeppelin.interact.v1.Interact/OnPacket
+   SMSG_SPELL_FAILURE: /zeppelin.interact.v1.Interact/OnPacket
+-- 
+2.34.1
+

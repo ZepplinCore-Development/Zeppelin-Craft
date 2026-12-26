@@ -1,0 +1,1239 @@
+From 575ea18a8ab0e6716becd84c614c2bcb694c6936 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Sun, 27 Dec 2026 02:50:14 +0800
+Subject: [PATCH] WIP: ACT-219 - combat.kill hard fight mode: potions and
+ defensive cooldowns (opt-in)
+
+- hard_fight + defensives on KillRequest, every use reported in hard_uses; combat.select
+- hard_fight.py: per-class defensives and a one-on-one fight driver; AW_HARD_FIGHT=1 for the runner
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
+---
+ zeppelin/modules/combat/api/combat.pb.go      | 338 +++++++++++++++---
+ zeppelin/modules/combat/api/combat_grpc.pb.go |  38 ++
+ zeppelin/modules/combat/combat.proto          |  25 ++
+ zeppelin/modules/combat/main.go               |  93 +++++
+ zeppelin/modules/combat/module.yaml           |   1 +
+ zeppelin/tests/fleet.py                       |   4 +-
+ zeppelin/tests/hard_fight.py                  | 272 ++++++++++++++
+ zeppelin/tests/quest_fleet.py                 |   2 +-
+ zeppelin/tests/start_area.py                  |   5 +
+ 9 files changed, 716 insertions(+), 62 deletions(-)
+ create mode 100644 zeppelin/tests/hard_fight.py
+
+diff --git a/zeppelin/modules/combat/api/combat.pb.go b/zeppelin/modules/combat/api/combat.pb.go
+index 2fb344d..a9c401b 100644
+--- a/zeppelin/modules/combat/api/combat.pb.go
++++ b/zeppelin/modules/combat/api/combat.pb.go
+@@ -53,7 +53,12 @@ type Ability struct {
+ 	BelowPowerPct  uint32 `protobuf:"varint,20,opt,name=below_power_pct,json=belowPowerPct,proto3" json:"below_power_pct,omitempty"`    // only while our power is below this % of max (Life Tap, Bloodrage); 0 = always
+ 	AfterDefense   bool   `protobuf:"varint,21,opt,name=after_defense,json=afterDefense,proto3" json:"after_defense,omitempty"`         // only within 5 s of us dodging, parrying or blocking (Counter, Chastise,
+ 	// Earthen Reprisal - AURA_STATE_DEFENSE strikes)
+-	CcMs          uint32 `protobuf:"varint,22,opt,name=cc_ms,json=ccMs,proto3" json:"cc_ms,omitempty"` // on_add crowd control: how long the add stays out (no DoT or swing on it);
++	CcMs uint32 `protobuf:"varint,22,opt,name=cc_ms,json=ccMs,proto3" json:"cc_ms,omitempty"` // on_add crowd control: how long the add stays out (no DoT or swing on it);
++	// 0 = 4 s
++	// hard fights only (KillRequest.defensives):
++	StanceSpell uint32 `protobuf:"varint,23,opt,name=stance_spell,json=stanceSpell,proto3" json:"stance_spell,omitempty"` // the stance this needs (Defensive 71 for Shield Wall, Battle 2457 for
++	// Retaliation): entered first when we are not known to be in it
++	GcdMs         uint32 `protobuf:"varint,24,opt,name=gcd_ms,json=gcdMs,proto3" json:"gcd_ms,omitempty"` // global cooldown it starts; 0 = none (potions, Last Stand, Evasion)
+ 	unknownFields protoimpl.UnknownFields
+ 	sizeCache     protoimpl.SizeCache
+ }
+@@ -242,6 +247,113 @@ func (x *Ability) GetCcMs() uint32 {
+ 	return 0
+ }
+ 
++func (x *Ability) GetStanceSpell() uint32 {
++	if x != nil {
++		return x.StanceSpell
++	}
++	return 0
++}
++
++func (x *Ability) GetGcdMs() uint32 {
++	if x != nil {
++		return x.GcdMs
++	}
++	return 0
++}
++
++// HardUse: one potion or defensive cooldown tried in a hard fight (the proof it was used, and when)
++type HardUse struct {
++	state         protoimpl.MessageState `protogen:"open.v1"`
++	AtMs          uint32                 `protobuf:"varint,1,opt,name=at_ms,json=atMs,proto3" json:"at_ms,omitempty"`                         // into this Kill call
++	HealthPct     uint32                 `protobuf:"varint,2,opt,name=health_pct,json=healthPct,proto3" json:"health_pct,omitempty"`          // our health when it was pressed
++	TargetHealth  uint32                 `protobuf:"varint,3,opt,name=target_health,json=targetHealth,proto3" json:"target_health,omitempty"` // the target's health then
++	SpellId       uint32                 `protobuf:"varint,4,opt,name=spell_id,json=spellId,proto3" json:"spell_id,omitempty"`
++	ItemId        uint32                 `protobuf:"varint,5,opt,name=item_id,json=itemId,proto3" json:"item_id,omitempty"` // the potion; 0 = a spell
++	Ok            bool                   `protobuf:"varint,6,opt,name=ok,proto3" json:"ok,omitempty"`
++	Detail        string                 `protobuf:"bytes,7,opt,name=detail,proto3" json:"detail,omitempty"` // the server's answer: spell_go, cast_failed result N, not in bags...
++	unknownFields protoimpl.UnknownFields
++	sizeCache     protoimpl.SizeCache
++}
++
++func (x *HardUse) Reset() {
++	*x = HardUse{}
++	mi := &file_zeppelin_modules_combat_combat_proto_msgTypes[1]
++	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
++	ms.StoreMessageInfo(mi)
++}
++
++func (x *HardUse) String() string {
++	return protoimpl.X.MessageStringOf(x)
++}
++
++func (*HardUse) ProtoMessage() {}
++
++func (x *HardUse) ProtoReflect() protoreflect.Message {
++	mi := &file_zeppelin_modules_combat_combat_proto_msgTypes[1]
++	if x != nil {
++		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
++		if ms.LoadMessageInfo() == nil {
++			ms.StoreMessageInfo(mi)
++		}
++		return ms
++	}
++	return mi.MessageOf(x)
++}
++
++// Deprecated: Use HardUse.ProtoReflect.Descriptor instead.
++func (*HardUse) Descriptor() ([]byte, []int) {
++	return file_zeppelin_modules_combat_combat_proto_rawDescGZIP(), []int{1}
++}
++
++func (x *HardUse) GetAtMs() uint32 {
++	if x != nil {
++		return x.AtMs
++	}
++	return 0
++}
++
++func (x *HardUse) GetHealthPct() uint32 {
++	if x != nil {
++		return x.HealthPct
++	}
++	return 0
++}
++
++func (x *HardUse) GetTargetHealth() uint32 {
++	if x != nil {
++		return x.TargetHealth
++	}
++	return 0
++}
++
++func (x *HardUse) GetSpellId() uint32 {
++	if x != nil {
++		return x.SpellId
++	}
++	return 0
++}
++
++func (x *HardUse) GetItemId() uint32 {
++	if x != nil {
++		return x.ItemId
++	}
++	return 0
++}
++
++func (x *HardUse) GetOk() bool {
++	if x != nil {
++		return x.Ok
++	}
++	return false
++}
++
++func (x *HardUse) GetDetail() string {
++	if x != nil {
++		return x.Detail
++	}
++	return ""
++}
++
+ type KillRequest struct {
+ 	state       protoimpl.MessageState `protogen:"open.v1"`
+ 	Guid        uint64                 `protobuf:"varint,1,opt,name=guid,proto3" json:"guid,omitempty"`   // target guid, or
+@@ -271,13 +383,20 @@ type KillRequest struct {
+ 	DragY         float32 `protobuf:"fixed32,19,opt,name=drag_y,json=dragY,proto3" json:"drag_y,omitempty"`
+ 	DragZ         float32 `protobuf:"fixed32,20,opt,name=drag_z,json=dragZ,proto3" json:"drag_z,omitempty"`
+ 	DragWhenSpent bool    `protobuf:"varint,21,opt,name=drag_when_spent,json=dragWhenSpent,proto3" json:"drag_when_spent,omitempty"` // a caster: only once no offensive spell is castable (thrift/mana spent),
++	// so the drag never costs a cast; a hunter/melee drags on melee contact
++	// hard fight (opt-in): potions and defensive cooldowns, tried before the rotation. Off by default, so
++	// ordinary runs and the fleet's KPIs do not change; `defensives` is ignored without hard_fight
++	HardFight  bool       `protobuf:"varint,22,opt,name=hard_fight,json=hardFight,proto3" json:"hard_fight,omitempty"`
++	Defensives []*Ability `protobuf:"bytes,23,rep,name=defensives,proto3" json:"defensives,omitempty"` // priority order; gates: below_health_pct, min_attackers, buff, interrupt,
++	// min_power, max_range (on_self), every_ms, item_id
++	HardReset     bool `protobuf:"varint,24,opt,name=hard_reset,json=hardReset,proto3" json:"hard_reset,omitempty"` // forget when the defensives were last used (a new fight after GM .cooldown)
+ 	unknownFields protoimpl.UnknownFields
+ 	sizeCache     protoimpl.SizeCache
+ }
+ 
+ func (x *KillRequest) Reset() {
+ 	*x = KillRequest{}
+-	mi := &file_zeppelin_modules_combat_combat_proto_msgTypes[1]
++	mi := &file_zeppelin_modules_combat_combat_proto_msgTypes[2]
+ 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+ 	ms.StoreMessageInfo(mi)
+ }
+@@ -289,7 +408,7 @@ func (x *KillRequest) String() string {
+ func (*KillRequest) ProtoMessage() {}
+ 
+ func (x *KillRequest) ProtoReflect() protoreflect.Message {
+-	mi := &file_zeppelin_modules_combat_combat_proto_msgTypes[1]
++	mi := &file_zeppelin_modules_combat_combat_proto_msgTypes[2]
+ 	if x != nil {
+ 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+ 		if ms.LoadMessageInfo() == nil {
+@@ -302,7 +421,7 @@ func (x *KillRequest) ProtoReflect() protoreflect.Message {
+ 
+ // Deprecated: Use KillRequest.ProtoReflect.Descriptor instead.
+ func (*KillRequest) Descriptor() ([]byte, []int) {
+-	return file_zeppelin_modules_combat_combat_proto_rawDescGZIP(), []int{1}
++	return file_zeppelin_modules_combat_combat_proto_rawDescGZIP(), []int{2}
+ }
+ 
+ func (x *KillRequest) GetGuid() uint64 {
+@@ -452,6 +571,27 @@ func (x *KillRequest) GetDragWhenSpent() bool {
+ 	return false
+ }
+ 
++func (x *KillRequest) GetHardFight() bool {
++	if x != nil {
++		return x.HardFight
++	}
++	return false
++}
++
++func (x *KillRequest) GetDefensives() []*Ability {
++	if x != nil {
++		return x.Defensives
++	}
++	return nil
++}
++
++func (x *KillRequest) GetHardReset() bool {
++	if x != nil {
++		return x.HardReset
++	}
++	return false
++}
++
+ type LootItem struct {
+ 	state         protoimpl.MessageState `protogen:"open.v1"`
+ 	ItemId        uint32                 `protobuf:"varint,1,opt,name=item_id,json=itemId,proto3" json:"item_id,omitempty"`
+@@ -462,7 +602,7 @@ type LootItem struct {
+ 
+ func (x *LootItem) Reset() {
+ 	*x = LootItem{}
+-	mi := &file_zeppelin_modules_combat_combat_proto_msgTypes[2]
++	mi := &file_zeppelin_modules_combat_combat_proto_msgTypes[3]
+ 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+ 	ms.StoreMessageInfo(mi)
+ }
+@@ -474,7 +614,7 @@ func (x *LootItem) String() string {
+ func (*LootItem) ProtoMessage() {}
+ 
+ func (x *LootItem) ProtoReflect() protoreflect.Message {
+-	mi := &file_zeppelin_modules_combat_combat_proto_msgTypes[2]
++	mi := &file_zeppelin_modules_combat_combat_proto_msgTypes[3]
+ 	if x != nil {
+ 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+ 		if ms.LoadMessageInfo() == nil {
+@@ -487,7 +627,7 @@ func (x *LootItem) ProtoReflect() protoreflect.Message {
+ 
+ // Deprecated: Use LootItem.ProtoReflect.Descriptor instead.
+ func (*LootItem) Descriptor() ([]byte, []int) {
+-	return file_zeppelin_modules_combat_combat_proto_rawDescGZIP(), []int{2}
++	return file_zeppelin_modules_combat_combat_proto_rawDescGZIP(), []int{3}
+ }
+ 
+ func (x *LootItem) GetItemId() uint32 {
+@@ -526,13 +666,14 @@ type KillResult struct {
+ 	AddAfterMs    uint32                 `protobuf:"varint,18,opt,name=add_after_ms,json=addAfterMs,proto3" json:"add_after_ms,omitempty"`        // when a 2nd attacker first joined, ms into the fight (0 = none joined)
+ 	AddOurHpPct   uint32                 `protobuf:"varint,19,opt,name=add_our_hp_pct,json=addOurHpPct,proto3" json:"add_our_hp_pct,omitempty"`   // our health % at that moment
+ 	Drags         uint32                 `protobuf:"varint,20,opt,name=drags,proto3" json:"drags,omitempty"`                                      // times we backpedalled to the drag point (0 or 1)
++	HardUses      []*HardUse             `protobuf:"bytes,21,rep,name=hard_uses,json=hardUses,proto3" json:"hard_uses,omitempty"`                 // hard_fight: every potion / defensive tried, in order
+ 	unknownFields protoimpl.UnknownFields
+ 	sizeCache     protoimpl.SizeCache
+ }
+ 
+ func (x *KillResult) Reset() {
+ 	*x = KillResult{}
+-	mi := &file_zeppelin_modules_combat_combat_proto_msgTypes[3]
++	mi := &file_zeppelin_modules_combat_combat_proto_msgTypes[4]
+ 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+ 	ms.StoreMessageInfo(mi)
+ }
+@@ -544,7 +685,7 @@ func (x *KillResult) String() string {
+ func (*KillResult) ProtoMessage() {}
+ 
+ func (x *KillResult) ProtoReflect() protoreflect.Message {
+-	mi := &file_zeppelin_modules_combat_combat_proto_msgTypes[3]
++	mi := &file_zeppelin_modules_combat_combat_proto_msgTypes[4]
+ 	if x != nil {
+ 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+ 		if ms.LoadMessageInfo() == nil {
+@@ -557,7 +698,7 @@ func (x *KillResult) ProtoReflect() protoreflect.Message {
+ 
+ // Deprecated: Use KillResult.ProtoReflect.Descriptor instead.
+ func (*KillResult) Descriptor() ([]byte, []int) {
+-	return file_zeppelin_modules_combat_combat_proto_rawDescGZIP(), []int{3}
++	return file_zeppelin_modules_combat_combat_proto_rawDescGZIP(), []int{4}
+ }
+ 
+ func (x *KillResult) GetKilled() bool {
+@@ -700,6 +841,13 @@ func (x *KillResult) GetDrags() uint32 {
+ 	return 0
+ }
+ 
++func (x *KillResult) GetHardUses() []*HardUse {
++	if x != nil {
++		return x.HardUses
++	}
++	return nil
++}
++
+ type RestRequest struct {
+ 	state         protoimpl.MessageState `protogen:"open.v1"`
+ 	UntilPct      uint32                 `protobuf:"varint,1,opt,name=until_pct,json=untilPct,proto3" json:"until_pct,omitempty"` // 0 = 90
+@@ -717,7 +865,7 @@ type RestRequest struct {
+ 
+ func (x *RestRequest) Reset() {
+ 	*x = RestRequest{}
+-	mi := &file_zeppelin_modules_combat_combat_proto_msgTypes[4]
++	mi := &file_zeppelin_modules_combat_combat_proto_msgTypes[5]
+ 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+ 	ms.StoreMessageInfo(mi)
+ }
+@@ -729,7 +877,7 @@ func (x *RestRequest) String() string {
+ func (*RestRequest) ProtoMessage() {}
+ 
+ func (x *RestRequest) ProtoReflect() protoreflect.Message {
+-	mi := &file_zeppelin_modules_combat_combat_proto_msgTypes[4]
++	mi := &file_zeppelin_modules_combat_combat_proto_msgTypes[5]
+ 	if x != nil {
+ 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+ 		if ms.LoadMessageInfo() == nil {
+@@ -742,7 +890,7 @@ func (x *RestRequest) ProtoReflect() protoreflect.Message {
+ 
+ // Deprecated: Use RestRequest.ProtoReflect.Descriptor instead.
+ func (*RestRequest) Descriptor() ([]byte, []int) {
+-	return file_zeppelin_modules_combat_combat_proto_rawDescGZIP(), []int{4}
++	return file_zeppelin_modules_combat_combat_proto_rawDescGZIP(), []int{5}
+ }
+ 
+ func (x *RestRequest) GetUntilPct() uint32 {
+@@ -821,7 +969,7 @@ type RestResult struct {
+ 
+ func (x *RestResult) Reset() {
+ 	*x = RestResult{}
+-	mi := &file_zeppelin_modules_combat_combat_proto_msgTypes[5]
++	mi := &file_zeppelin_modules_combat_combat_proto_msgTypes[6]
+ 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+ 	ms.StoreMessageInfo(mi)
+ }
+@@ -833,7 +981,7 @@ func (x *RestResult) String() string {
+ func (*RestResult) ProtoMessage() {}
+ 
+ func (x *RestResult) ProtoReflect() protoreflect.Message {
+-	mi := &file_zeppelin_modules_combat_combat_proto_msgTypes[5]
++	mi := &file_zeppelin_modules_combat_combat_proto_msgTypes[6]
+ 	if x != nil {
+ 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+ 		if ms.LoadMessageInfo() == nil {
+@@ -846,7 +994,7 @@ func (x *RestResult) ProtoReflect() protoreflect.Message {
+ 
+ // Deprecated: Use RestResult.ProtoReflect.Descriptor instead.
+ func (*RestResult) Descriptor() ([]byte, []int) {
+-	return file_zeppelin_modules_combat_combat_proto_rawDescGZIP(), []int{5}
++	return file_zeppelin_modules_combat_combat_proto_rawDescGZIP(), []int{6}
+ }
+ 
+ func (x *RestResult) GetDone() bool {
+@@ -895,7 +1043,7 @@ type ReviveResult struct {
+ 
+ func (x *ReviveResult) Reset() {
+ 	*x = ReviveResult{}
+-	mi := &file_zeppelin_modules_combat_combat_proto_msgTypes[6]
++	mi := &file_zeppelin_modules_combat_combat_proto_msgTypes[7]
+ 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+ 	ms.StoreMessageInfo(mi)
+ }
+@@ -907,7 +1055,7 @@ func (x *ReviveResult) String() string {
+ func (*ReviveResult) ProtoMessage() {}
+ 
+ func (x *ReviveResult) ProtoReflect() protoreflect.Message {
+-	mi := &file_zeppelin_modules_combat_combat_proto_msgTypes[6]
++	mi := &file_zeppelin_modules_combat_combat_proto_msgTypes[7]
+ 	if x != nil {
+ 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+ 		if ms.LoadMessageInfo() == nil {
+@@ -920,7 +1068,7 @@ func (x *ReviveResult) ProtoReflect() protoreflect.Message {
+ 
+ // Deprecated: Use ReviveResult.ProtoReflect.Descriptor instead.
+ func (*ReviveResult) Descriptor() ([]byte, []int) {
+-	return file_zeppelin_modules_combat_combat_proto_rawDescGZIP(), []int{6}
++	return file_zeppelin_modules_combat_combat_proto_rawDescGZIP(), []int{7}
+ }
+ 
+ func (x *ReviveResult) GetAlive() bool {
+@@ -959,7 +1107,7 @@ type CombatState struct {
+ 
+ func (x *CombatState) Reset() {
+ 	*x = CombatState{}
+-	mi := &file_zeppelin_modules_combat_combat_proto_msgTypes[7]
++	mi := &file_zeppelin_modules_combat_combat_proto_msgTypes[8]
+ 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+ 	ms.StoreMessageInfo(mi)
+ }
+@@ -971,7 +1119,7 @@ func (x *CombatState) String() string {
+ func (*CombatState) ProtoMessage() {}
+ 
+ func (x *CombatState) ProtoReflect() protoreflect.Message {
+-	mi := &file_zeppelin_modules_combat_combat_proto_msgTypes[7]
++	mi := &file_zeppelin_modules_combat_combat_proto_msgTypes[8]
+ 	if x != nil {
+ 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+ 		if ms.LoadMessageInfo() == nil {
+@@ -984,7 +1132,7 @@ func (x *CombatState) ProtoReflect() protoreflect.Message {
+ 
+ // Deprecated: Use CombatState.ProtoReflect.Descriptor instead.
+ func (*CombatState) Descriptor() ([]byte, []int) {
+-	return file_zeppelin_modules_combat_combat_proto_rawDescGZIP(), []int{7}
++	return file_zeppelin_modules_combat_combat_proto_rawDescGZIP(), []int{8}
+ }
+ 
+ func (x *CombatState) GetInCombat() bool {
+@@ -1036,11 +1184,55 @@ func (x *CombatState) GetAuras() []uint32 {
+ 	return nil
+ }
+ 
++type SelectRequest struct {
++	state         protoimpl.MessageState `protogen:"open.v1"`
++	Guid          uint64                 `protobuf:"varint,1,opt,name=guid,proto3" json:"guid,omitempty"`
++	unknownFields protoimpl.UnknownFields
++	sizeCache     protoimpl.SizeCache
++}
++
++func (x *SelectRequest) Reset() {
++	*x = SelectRequest{}
++	mi := &file_zeppelin_modules_combat_combat_proto_msgTypes[9]
++	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
++	ms.StoreMessageInfo(mi)
++}
++
++func (x *SelectRequest) String() string {
++	return protoimpl.X.MessageStringOf(x)
++}
++
++func (*SelectRequest) ProtoMessage() {}
++
++func (x *SelectRequest) ProtoReflect() protoreflect.Message {
++	mi := &file_zeppelin_modules_combat_combat_proto_msgTypes[9]
++	if x != nil {
++		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
++		if ms.LoadMessageInfo() == nil {
++			ms.StoreMessageInfo(mi)
++		}
++		return ms
++	}
++	return mi.MessageOf(x)
++}
++
++// Deprecated: Use SelectRequest.ProtoReflect.Descriptor instead.
++func (*SelectRequest) Descriptor() ([]byte, []int) {
++	return file_zeppelin_modules_combat_combat_proto_rawDescGZIP(), []int{9}
++}
++
++func (x *SelectRequest) GetGuid() uint64 {
++	if x != nil {
++		return x.Guid
++	}
++	return 0
++}
++
+ var File_zeppelin_modules_combat_combat_proto protoreflect.FileDescriptor
+ 
+ const file_zeppelin_modules_combat_combat_proto_rawDesc = "" +
+ 	"\n" +
+-	"$zeppelin/modules/combat/combat.proto\x12\x12zeppelin.combat.v1\x1a\x1bapi/module/v1/session.proto\x1a\x1bgoogle/protobuf/empty.proto\"\xa6\x05\n" +
++	"$zeppelin/modules/combat/combat.proto\x12\x12zeppelin.combat.v1\x1a\x1bapi/module/v1/session.proto\x1a\x1bgoogle/protobuf/empty.proto\"\xe0\x05\n" +
+ 	"\aAbility\x12\x19\n" +
+ 	"\bspell_id\x18\x01 \x01(\rR\aspellId\x12\x19\n" +
+ 	"\bevery_ms\x18\x02 \x01(\rR\aeveryMs\x12\x1b\n" +
+@@ -1065,7 +1257,18 @@ const file_zeppelin_modules_combat_combat_proto_rawDesc = "" +
+ 	"\x10above_health_pct\x18\x13 \x01(\rR\x0eaboveHealthPct\x12&\n" +
+ 	"\x0fbelow_power_pct\x18\x14 \x01(\rR\rbelowPowerPct\x12#\n" +
+ 	"\rafter_defense\x18\x15 \x01(\bR\fafterDefense\x12\x13\n" +
+-	"\x05cc_ms\x18\x16 \x01(\rR\x04ccMs\"\xfe\x04\n" +
++	"\x05cc_ms\x18\x16 \x01(\rR\x04ccMs\x12!\n" +
++	"\fstance_spell\x18\x17 \x01(\rR\vstanceSpell\x12\x15\n" +
++	"\x06gcd_ms\x18\x18 \x01(\rR\x05gcdMs\"\xbe\x01\n" +
++	"\aHardUse\x12\x13\n" +
++	"\x05at_ms\x18\x01 \x01(\rR\x04atMs\x12\x1d\n" +
++	"\n" +
++	"health_pct\x18\x02 \x01(\rR\thealthPct\x12#\n" +
++	"\rtarget_health\x18\x03 \x01(\rR\ftargetHealth\x12\x19\n" +
++	"\bspell_id\x18\x04 \x01(\rR\aspellId\x12\x17\n" +
++	"\aitem_id\x18\x05 \x01(\rR\x06itemId\x12\x0e\n" +
++	"\x02ok\x18\x06 \x01(\bR\x02ok\x12\x16\n" +
++	"\x06detail\x18\a \x01(\tR\x06detail\"\xf9\x05\n" +
+ 	"\vKillRequest\x12\x12\n" +
+ 	"\x04guid\x18\x01 \x01(\x04R\x04guid\x12\x14\n" +
+ 	"\x05entry\x18\x02 \x01(\rR\x05entry\x129\n" +
+@@ -1093,10 +1296,17 @@ const file_zeppelin_modules_combat_combat_proto_rawDesc = "" +
+ 	"\x06drag_x\x18\x12 \x01(\x02R\x05dragX\x12\x15\n" +
+ 	"\x06drag_y\x18\x13 \x01(\x02R\x05dragY\x12\x15\n" +
+ 	"\x06drag_z\x18\x14 \x01(\x02R\x05dragZ\x12&\n" +
+-	"\x0fdrag_when_spent\x18\x15 \x01(\bR\rdragWhenSpent\"9\n" +
++	"\x0fdrag_when_spent\x18\x15 \x01(\bR\rdragWhenSpent\x12\x1d\n" +
++	"\n" +
++	"hard_fight\x18\x16 \x01(\bR\thardFight\x12;\n" +
++	"\n" +
++	"defensives\x18\x17 \x03(\v2\x1b.zeppelin.combat.v1.AbilityR\n" +
++	"defensives\x12\x1d\n" +
++	"\n" +
++	"hard_reset\x18\x18 \x01(\bR\thardReset\"9\n" +
+ 	"\bLootItem\x12\x17\n" +
+ 	"\aitem_id\x18\x01 \x01(\rR\x06itemId\x12\x14\n" +
+-	"\x05count\x18\x02 \x01(\rR\x05count\"\xd9\x04\n" +
++	"\x05count\x18\x02 \x01(\rR\x05count\"\x93\x05\n" +
+ 	"\n" +
+ 	"KillResult\x12\x16\n" +
+ 	"\x06killed\x18\x01 \x01(\bR\x06killed\x12\x16\n" +
+@@ -1123,7 +1333,8 @@ const file_zeppelin_modules_combat_combat_proto_rawDesc = "" +
+ 	"\fadd_after_ms\x18\x12 \x01(\rR\n" +
+ 	"addAfterMs\x12#\n" +
+ 	"\x0eadd_our_hp_pct\x18\x13 \x01(\rR\vaddOurHpPct\x12\x14\n" +
+-	"\x05drags\x18\x14 \x01(\rR\x05drags\"\xac\x02\n" +
++	"\x05drags\x18\x14 \x01(\rR\x05drags\x128\n" +
++	"\thard_uses\x18\x15 \x03(\v2\x1b.zeppelin.combat.v1.HardUseR\bhardUses\"\xac\x02\n" +
+ 	"\vRestRequest\x12\x1b\n" +
+ 	"\tuntil_pct\x18\x01 \x01(\rR\buntilPct\x12\x1b\n" +
+ 	"\tbudget_ms\x18\x02 \x01(\rR\bbudgetMs\x12\x1b\n" +
+@@ -1156,8 +1367,11 @@ const file_zeppelin_modules_combat_combat_proto_rawDesc = "" +
+ 	"\x04dead\x18\x04 \x01(\bR\x04dead\x12\x14\n" +
+ 	"\x05ghost\x18\x05 \x01(\bR\x05ghost\x12\x10\n" +
+ 	"\x03pet\x18\x06 \x01(\x04R\x03pet\x12\x14\n" +
+-	"\x05auras\x18\a \x03(\rR\x05auras2\xa8\x03\n" +
+-	"\x06Combat\x12G\n" +
++	"\x05auras\x18\a \x03(\rR\x05auras\"#\n" +
++	"\rSelectRequest\x12\x12\n" +
++	"\x04guid\x18\x01 \x01(\x04R\x04guid2\xed\x03\n" +
++	"\x06Combat\x12C\n" +
++	"\x06Select\x12!.zeppelin.combat.v1.SelectRequest\x1a\x16.google.protobuf.Empty\x12G\n" +
+ 	"\x04Kill\x12\x1f.zeppelin.combat.v1.KillRequest\x1a\x1e.zeppelin.combat.v1.KillResult\x12G\n" +
+ 	"\x04Rest\x12\x1f.zeppelin.combat.v1.RestRequest\x1a\x1e.zeppelin.combat.v1.RestResult\x12B\n" +
+ 	"\x06Revive\x12\x16.google.protobuf.Empty\x1a .zeppelin.combat.v1.ReviveResult\x12C\n" +
+@@ -1177,39 +1391,45 @@ func file_zeppelin_modules_combat_combat_proto_rawDescGZIP() []byte {
+ 	return file_zeppelin_modules_combat_combat_proto_rawDescData
+ }
+ 
+-var file_zeppelin_modules_combat_combat_proto_msgTypes = make([]protoimpl.MessageInfo, 8)
++var file_zeppelin_modules_combat_combat_proto_msgTypes = make([]protoimpl.MessageInfo, 10)
+ var file_zeppelin_modules_combat_combat_proto_goTypes = []any{
+ 	(*Ability)(nil),        // 0: zeppelin.combat.v1.Ability
+-	(*KillRequest)(nil),    // 1: zeppelin.combat.v1.KillRequest
+-	(*LootItem)(nil),       // 2: zeppelin.combat.v1.LootItem
+-	(*KillResult)(nil),     // 3: zeppelin.combat.v1.KillResult
+-	(*RestRequest)(nil),    // 4: zeppelin.combat.v1.RestRequest
+-	(*RestResult)(nil),     // 5: zeppelin.combat.v1.RestResult
+-	(*ReviveResult)(nil),   // 6: zeppelin.combat.v1.ReviveResult
+-	(*CombatState)(nil),    // 7: zeppelin.combat.v1.CombatState
+-	(*emptypb.Empty)(nil),  // 8: google.protobuf.Empty
+-	(*v1.WorldPacket)(nil), // 9: agentwow.module.v1.WorldPacket
++	(*HardUse)(nil),        // 1: zeppelin.combat.v1.HardUse
++	(*KillRequest)(nil),    // 2: zeppelin.combat.v1.KillRequest
++	(*LootItem)(nil),       // 3: zeppelin.combat.v1.LootItem
++	(*KillResult)(nil),     // 4: zeppelin.combat.v1.KillResult
++	(*RestRequest)(nil),    // 5: zeppelin.combat.v1.RestRequest
++	(*RestResult)(nil),     // 6: zeppelin.combat.v1.RestResult
++	(*ReviveResult)(nil),   // 7: zeppelin.combat.v1.ReviveResult
++	(*CombatState)(nil),    // 8: zeppelin.combat.v1.CombatState
++	(*SelectRequest)(nil),  // 9: zeppelin.combat.v1.SelectRequest
++	(*emptypb.Empty)(nil),  // 10: google.protobuf.Empty
++	(*v1.WorldPacket)(nil), // 11: agentwow.module.v1.WorldPacket
+ }
+ var file_zeppelin_modules_combat_combat_proto_depIdxs = []int32{
+-	0, // 0: zeppelin.combat.v1.KillRequest.abilities:type_name -> zeppelin.combat.v1.Ability
+-	2, // 1: zeppelin.combat.v1.KillResult.loot:type_name -> zeppelin.combat.v1.LootItem
+-	1, // 2: zeppelin.combat.v1.Combat.Kill:input_type -> zeppelin.combat.v1.KillRequest
+-	4, // 3: zeppelin.combat.v1.Combat.Rest:input_type -> zeppelin.combat.v1.RestRequest
+-	8, // 4: zeppelin.combat.v1.Combat.Revive:input_type -> google.protobuf.Empty
+-	8, // 5: zeppelin.combat.v1.Combat.GetState:input_type -> google.protobuf.Empty
+-	9, // 6: zeppelin.combat.v1.Combat.OnPacket:input_type -> agentwow.module.v1.WorldPacket
+-	8, // 7: zeppelin.combat.v1.Combat.BeforeLogout:input_type -> google.protobuf.Empty
+-	3, // 8: zeppelin.combat.v1.Combat.Kill:output_type -> zeppelin.combat.v1.KillResult
+-	5, // 9: zeppelin.combat.v1.Combat.Rest:output_type -> zeppelin.combat.v1.RestResult
+-	6, // 10: zeppelin.combat.v1.Combat.Revive:output_type -> zeppelin.combat.v1.ReviveResult
+-	7, // 11: zeppelin.combat.v1.Combat.GetState:output_type -> zeppelin.combat.v1.CombatState
+-	8, // 12: zeppelin.combat.v1.Combat.OnPacket:output_type -> google.protobuf.Empty
+-	8, // 13: zeppelin.combat.v1.Combat.BeforeLogout:output_type -> google.protobuf.Empty
+-	8, // [8:14] is the sub-list for method output_type
+-	2, // [2:8] is the sub-list for method input_type
+-	2, // [2:2] is the sub-list for extension type_name
+-	2, // [2:2] is the sub-list for extension extendee
+-	0, // [0:2] is the sub-list for field type_name
++	0,  // 0: zeppelin.combat.v1.KillRequest.abilities:type_name -> zeppelin.combat.v1.Ability
++	0,  // 1: zeppelin.combat.v1.KillRequest.defensives:type_name -> zeppelin.combat.v1.Ability
++	3,  // 2: zeppelin.combat.v1.KillResult.loot:type_name -> zeppelin.combat.v1.LootItem
++	1,  // 3: zeppelin.combat.v1.KillResult.hard_uses:type_name -> zeppelin.combat.v1.HardUse
++	9,  // 4: zeppelin.combat.v1.Combat.Select:input_type -> zeppelin.combat.v1.SelectRequest
++	2,  // 5: zeppelin.combat.v1.Combat.Kill:input_type -> zeppelin.combat.v1.KillRequest
++	5,  // 6: zeppelin.combat.v1.Combat.Rest:input_type -> zeppelin.combat.v1.RestRequest
++	10, // 7: zeppelin.combat.v1.Combat.Revive:input_type -> google.protobuf.Empty
++	10, // 8: zeppelin.combat.v1.Combat.GetState:input_type -> google.protobuf.Empty
++	11, // 9: zeppelin.combat.v1.Combat.OnPacket:input_type -> agentwow.module.v1.WorldPacket
++	10, // 10: zeppelin.combat.v1.Combat.BeforeLogout:input_type -> google.protobuf.Empty
++	10, // 11: zeppelin.combat.v1.Combat.Select:output_type -> google.protobuf.Empty
++	4,  // 12: zeppelin.combat.v1.Combat.Kill:output_type -> zeppelin.combat.v1.KillResult
++	6,  // 13: zeppelin.combat.v1.Combat.Rest:output_type -> zeppelin.combat.v1.RestResult
++	7,  // 14: zeppelin.combat.v1.Combat.Revive:output_type -> zeppelin.combat.v1.ReviveResult
++	8,  // 15: zeppelin.combat.v1.Combat.GetState:output_type -> zeppelin.combat.v1.CombatState
++	10, // 16: zeppelin.combat.v1.Combat.OnPacket:output_type -> google.protobuf.Empty
++	10, // 17: zeppelin.combat.v1.Combat.BeforeLogout:output_type -> google.protobuf.Empty
++	11, // [11:18] is the sub-list for method output_type
++	4,  // [4:11] is the sub-list for method input_type
++	4,  // [4:4] is the sub-list for extension type_name
++	4,  // [4:4] is the sub-list for extension extendee
++	0,  // [0:4] is the sub-list for field type_name
+ }
+ 
+ func init() { file_zeppelin_modules_combat_combat_proto_init() }
+@@ -1223,7 +1443,7 @@ func file_zeppelin_modules_combat_combat_proto_init() {
+ 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
+ 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_zeppelin_modules_combat_combat_proto_rawDesc), len(file_zeppelin_modules_combat_combat_proto_rawDesc)),
+ 			NumEnums:      0,
+-			NumMessages:   8,
++			NumMessages:   10,
+ 			NumExtensions: 0,
+ 			NumServices:   1,
+ 		},
+diff --git a/zeppelin/modules/combat/api/combat_grpc.pb.go b/zeppelin/modules/combat/api/combat_grpc.pb.go
+index a3c8d2e..9d90775 100644
+--- a/zeppelin/modules/combat/api/combat_grpc.pb.go
++++ b/zeppelin/modules/combat/api/combat_grpc.pb.go
+@@ -21,6 +21,7 @@ import (
+ const _ = grpc.SupportPackageIsVersion9
+ 
+ const (
++	Combat_Select_FullMethodName       = "/zeppelin.combat.v1.Combat/Select"
+ 	Combat_Kill_FullMethodName         = "/zeppelin.combat.v1.Combat/Kill"
+ 	Combat_Rest_FullMethodName         = "/zeppelin.combat.v1.Combat/Rest"
+ 	Combat_Revive_FullMethodName       = "/zeppelin.combat.v1.Combat/Revive"
+@@ -33,6 +34,7 @@ const (
+ //
+ // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
+ type CombatClient interface {
++	Select(ctx context.Context, in *SelectRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
+ 	Kill(ctx context.Context, in *KillRequest, opts ...grpc.CallOption) (*KillResult, error)
+ 	Rest(ctx context.Context, in *RestRequest, opts ...grpc.CallOption) (*RestResult, error)
+ 	Revive(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*ReviveResult, error)
+@@ -49,6 +51,16 @@ func NewCombatClient(cc grpc.ClientConnInterface) CombatClient {
+ 	return &combatClient{cc}
+ }
+ 
++func (c *combatClient) Select(ctx context.Context, in *SelectRequest, opts ...grpc.CallOption) (*emptypb.Empty, error) {
++	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
++	out := new(emptypb.Empty)
++	err := c.cc.Invoke(ctx, Combat_Select_FullMethodName, in, out, cOpts...)
++	if err != nil {
++		return nil, err
++	}
++	return out, nil
++}
++
+ func (c *combatClient) Kill(ctx context.Context, in *KillRequest, opts ...grpc.CallOption) (*KillResult, error) {
+ 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+ 	out := new(KillResult)
+@@ -113,6 +125,7 @@ func (c *combatClient) BeforeLogout(ctx context.Context, in *emptypb.Empty, opts
+ // All implementations must embed UnimplementedCombatServer
+ // for forward compatibility.
+ type CombatServer interface {
++	Select(context.Context, *SelectRequest) (*emptypb.Empty, error)
+ 	Kill(context.Context, *KillRequest) (*KillResult, error)
+ 	Rest(context.Context, *RestRequest) (*RestResult, error)
+ 	Revive(context.Context, *emptypb.Empty) (*ReviveResult, error)
+@@ -129,6 +142,9 @@ type CombatServer interface {
+ // pointer dereference when methods are called.
+ type UnimplementedCombatServer struct{}
+ 
++func (UnimplementedCombatServer) Select(context.Context, *SelectRequest) (*emptypb.Empty, error) {
++	return nil, status.Errorf(codes.Unimplemented, "method Select not implemented")
++}
+ func (UnimplementedCombatServer) Kill(context.Context, *KillRequest) (*KillResult, error) {
+ 	return nil, status.Errorf(codes.Unimplemented, "method Kill not implemented")
+ }
+@@ -168,6 +184,24 @@ func RegisterCombatServer(s grpc.ServiceRegistrar, srv CombatServer) {
+ 	s.RegisterService(&Combat_ServiceDesc, srv)
+ }
+ 
++func _Combat_Select_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
++	in := new(SelectRequest)
++	if err := dec(in); err != nil {
++		return nil, err
++	}
++	if interceptor == nil {
++		return srv.(CombatServer).Select(ctx, in)
++	}
++	info := &grpc.UnaryServerInfo{
++		Server:     srv,
++		FullMethod: Combat_Select_FullMethodName,
++	}
++	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
++		return srv.(CombatServer).Select(ctx, req.(*SelectRequest))
++	}
++	return interceptor(ctx, in, info, handler)
++}
++
+ func _Combat_Kill_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+ 	in := new(KillRequest)
+ 	if err := dec(in); err != nil {
+@@ -283,6 +317,10 @@ var Combat_ServiceDesc = grpc.ServiceDesc{
+ 	ServiceName: "zeppelin.combat.v1.Combat",
+ 	HandlerType: (*CombatServer)(nil),
+ 	Methods: []grpc.MethodDesc{
++		{
++			MethodName: "Select",
++			Handler:    _Combat_Select_Handler,
++		},
+ 		{
+ 			MethodName: "Kill",
+ 			Handler:    _Combat_Kill_Handler,
+diff --git a/zeppelin/modules/combat/combat.proto b/zeppelin/modules/combat/combat.proto
+index 5a970ee..8d6b8af 100644
+--- a/zeppelin/modules/combat/combat.proto
++++ b/zeppelin/modules/combat/combat.proto
+@@ -36,6 +36,21 @@ message Ability {
+                                 // Earthen Reprisal - AURA_STATE_DEFENSE strikes)
+   uint32 cc_ms = 22;            // on_add crowd control: how long the add stays out (no DoT or swing on it);
+                                 // 0 = 4 s
++  // hard fights only (KillRequest.defensives):
++  uint32 stance_spell = 23;     // the stance this needs (Defensive 71 for Shield Wall, Battle 2457 for
++                                // Retaliation): entered first when we are not known to be in it
++  uint32 gcd_ms = 24;           // global cooldown it starts; 0 = none (potions, Last Stand, Evasion)
++}
++
++// HardUse: one potion or defensive cooldown tried in a hard fight (the proof it was used, and when)
++message HardUse {
++  uint32 at_ms = 1;          // into this Kill call
++  uint32 health_pct = 2;     // our health when it was pressed
++  uint32 target_health = 3;  // the target's health then
++  uint32 spell_id = 4;
++  uint32 item_id = 5;        // the potion; 0 = a spell
++  bool ok = 6;
++  string detail = 7;         // the server's answer: spell_go, cast_failed result N, not in bags...
+ }
+ 
+ message KillRequest {
+@@ -67,6 +82,12 @@ message KillRequest {
+   float drag_z = 20;
+   bool drag_when_spent = 21; // a caster: only once no offensive spell is castable (thrift/mana spent),
+                              // so the drag never costs a cast; a hunter/melee drags on melee contact
++  // hard fight (opt-in): potions and defensive cooldowns, tried before the rotation. Off by default, so
++  // ordinary runs and the fleet's KPIs do not change; `defensives` is ignored without hard_fight
++  bool hard_fight = 22;
++  repeated Ability defensives = 23; // priority order; gates: below_health_pct, min_attackers, buff, interrupt,
++                                    // min_power, max_range (on_self), every_ms, item_id
++  bool hard_reset = 24;      // forget when the defensives were last used (a new fight after GM .cooldown)
+ }
+ 
+ message LootItem {
+@@ -95,6 +116,7 @@ message KillResult {
+   uint32 add_after_ms = 18;  // when a 2nd attacker first joined, ms into the fight (0 = none joined)
+   uint32 add_our_hp_pct = 19; // our health % at that moment
+   uint32 drags = 20;         // times we backpedalled to the drag point (0 or 1)
++  repeated HardUse hard_uses = 21; // hard_fight: every potion / defensive tried, in order
+ }
+ 
+ message RestRequest {
+@@ -132,7 +154,10 @@ message CombatState {
+   repeated uint32 auras = 7; // our visible auras (spell ids): Stealth up or not before a rogue's trip
+ }
+ 
++message SelectRequest { uint64 guid = 1; } // 0 = ourselves
++
+ service Combat {
++  rpc Select(SelectRequest) returns (google.protobuf.Empty); // target a unit without attacking (GM commands act on it)
+   rpc Kill(KillRequest) returns (KillResult);
+   rpc Rest(RestRequest) returns (RestResult);
+   rpc Revive(google.protobuf.Empty) returns (ReviveResult);
+diff --git a/zeppelin/modules/combat/main.go b/zeppelin/modules/combat/main.go
+index f2c6fc3..701720b 100644
+--- a/zeppelin/modules/combat/main.go
++++ b/zeppelin/modules/combat/main.go
+@@ -76,6 +76,8 @@ type service struct {
+ 	lastOn                                        map[[2]uint64]time.Time // {spell, unit} -> last cast (DoTs)
+ 	comboTarget                                   uint64                  // SMSG_UPDATE_COMBO_POINTS: whose they are...
+ 	combo                                         uint8                   // ...and how many
++	stance                                        uint32                  // hard fights: the stance spell we last entered (0 = unknown)
++	hardNext                                      map[uint32]time.Time    // hard fights: defensive -> when it may be tried again
+ }
+ 
+ func main() {
+@@ -347,6 +349,18 @@ func (s *service) attack(ctx context.Context, guid uint64) error {
+ 	return s.send(ctx, opcode.CMSGAttackswing, &w)
+ }
+ 
++// Select targets a unit without attacking it; 0 = ourselves. GM commands (.cooldown, .modify hp, .die)
++// act on the selection, and a fight leaves it on the mob.
++func (s *service) Select(ctx context.Context, req *combatv1.SelectRequest) (*emptypb.Empty, error) {
++	guid := req.GetGuid()
++	if guid == 0 {
++		guid = s.myGUID(ctx)
++	}
++	var w wow.Writer
++	w.U64(guid)
++	return &emptypb.Empty{}, s.send(ctx, opcode.CMSGSetSelection, &w)
++}
++
+ func (s *service) castAt(ctx context.Context, spell uint32, guid uint64) error {
+ 	s.mu.Lock()
+ 	s.castCount++
+@@ -482,6 +496,9 @@ func (s *service) Kill(ctx context.Context, req *combatv1.KillRequest) (*combatv
+ 		s.lastOn = map[[2]uint64]time.Time{}
+ 	}
+ 	lastCast, lastOn := s.lastCast, s.lastOn // only this call's goroutine touches them
++	if s.hardNext == nil || req.GetHardReset() {
++		s.hardNext, s.stance = map[uint32]time.Time{}, 0
++	}
+ 	s.mu.Unlock()
+ 	var live []uint64 // units attacking us now, refreshed once a second
+ 	var counted time.Time
+@@ -588,6 +605,9 @@ func (s *service) Kill(ctx context.Context, req *combatv1.KillRequest) (*combatv
+ 				}
+ 			}
+ 		}
++		if req.GetHardFight() && s.defend(ctx, req, st, d, guid, live, res, t.GetHealth(), fightStart) {
++			continue // our health and power changed: look again before the rotation
++		}
+ 		if !openerDone {
+ 			// a stealth opener (Backstab): only unseen - from behind, before it has noticed us
+ 			s.mu.Lock()
+@@ -875,6 +895,79 @@ func (s *service) Kill(ctx context.Context, req *combatv1.KillRequest) (*combatv
+ 	}
+ }
+ 
++// defend is the hard-fight layer: the first potion or defensive cooldown whose gates are open, before
++// the rotation. It waits for the server's answer, so res.HardUses says what really happened, not what
++// was sent. True = one was used (or its stance entered).
++func (s *service) defend(ctx context.Context, req *combatv1.KillRequest, st *interactv1.SelfState, d float64,
++	guid uint64, live []uint64, res *combatv1.KillResult, targetHP uint32, start time.Time) bool {
++	if len(live) == 0 || st.GetMaxHealth() == 0 {
++		return false // nothing is on us yet: a cooldown now is a cooldown wasted
++	}
++	s.mu.Lock()
++	busy := time.Now().Before(s.selfCastUntil)
++	s.mu.Unlock()
++	if busy {
++		return false // our own cast bar or the global cooldown
++	}
++	pct := st.GetHealth() * 100 / st.GetMaxHealth()
++	for _, a := range req.GetDefensives() {
++		id := a.GetSpellId()
++		if p := a.GetBelowHealthPct(); p > 0 && pct >= p {
++			continue
++		}
++		if uint32(len(live)) < a.GetMinAttackers() || st.GetPower() < a.GetMinPower() || time.Now().Before(s.hardNext[id]) {
++			continue
++		}
++		if a.GetBuff() && s.hasAura(id) || a.GetInterrupt() && !s.isCasting(guid) {
++			continue
++		}
++		if m := float64(a.GetMaxRange()); m > 0 && d > m {
++			continue
++		}
++		if w := a.GetStanceSpell(); w != 0 && w != s.stance {
++			var cr interactv1.CastResult
++			err := s.invoke(ctx, "interact", "cast", &interactv1.CastRequest{SpellId: w, TargetKind: "self", TimeoutMs: 1000}, &cr)
++			s.stance = w // refused = we stand in it already; if not, the defensive's own answer says so
++			fmt.Fprintf(os.Stderr, "hard: stance %d ok %v %s err %v\n", w, cr.GetOk(), cr.GetDetail(), err)
++			return true
++		}
++		var cr interactv1.CastResult
++		var err error
++		if a.GetItemId() != 0 {
++			err = s.invoke(ctx, "interact", "use_item", &interactv1.UseItemRequest{Entry: a.GetItemId(), SpellId: id,
++				TargetKind: "self", TimeoutMs: 1000}, &cr)
++		} else {
++			cast := &interactv1.CastRequest{SpellId: id, TargetKind: "self", TimeoutMs: 1000}
++			if !a.GetOnSelf() {
++				cast.TargetKind, cast.Target = "unit", &interactv1.Target{Guid: guid}
++			}
++			err = s.invoke(ctx, "interact", "cast", cast, &cr)
++		}
++		use := &combatv1.HardUse{AtMs: uint32(time.Since(start).Milliseconds()), HealthPct: pct, TargetHealth: targetHP,
++			SpellId: id, ItemId: a.GetItemId(), Ok: err == nil && cr.GetOk(), Detail: cr.GetDetail()}
++		if err != nil {
++			use.Detail = status.Convert(err).Message()
++		}
++		res.HardUses = append(res.HardUses, use)
++		fmt.Fprintf(os.Stderr, "hard: %v\n", use)
++		if !use.Ok {
++			s.hardNext[id] = time.Now().Add(10 * time.Second) // refused: the next one in the list gets this tick
++			if a.GetStanceSpell() != 0 {
++				s.stance = 0 // perhaps knocked out of it: enter it again next time
++			}
++			continue
++		}
++		s.hardNext[id] = time.Now().Add(time.Duration(a.GetEveryMs()) * time.Millisecond)
++		if g := a.GetGcdMs(); g > 0 {
++			s.mu.Lock()
++			s.selfCastUntil = time.Now().Add(time.Duration(g) * time.Millisecond)
++			s.mu.Unlock()
++		}
++		return true
++	}
++	return false
++}
++
+ // castAbilities casts the first ability that is ready (priority order), at most one per tick.
+ func (s *service) castAbilities(ctx context.Context, req *combatv1.KillRequest, st *interactv1.SelfState,
+ 	me *movev1.Position, t *interactv1.WorldObject, guid uint64, live []uint64,
+diff --git a/zeppelin/modules/combat/module.yaml b/zeppelin/modules/combat/module.yaml
+index d41f24d..f014d74 100644
+--- a/zeppelin/modules/combat/module.yaml
++++ b/zeppelin/modules/combat/module.yaml
+@@ -8,6 +8,7 @@ grpc:
+   descriptor_set: module.pb
+ rpc:
+   kill: /zeppelin.combat.v1.Combat/Kill
++  select: /zeppelin.combat.v1.Combat/Select
+   rest: /zeppelin.combat.v1.Combat/Rest
+   revive: /zeppelin.combat.v1.Combat/Revive
+   state: /zeppelin.combat.v1.Combat/GetState
+diff --git a/zeppelin/tests/fleet.py b/zeppelin/tests/fleet.py
+index 94ceafe..dd3d825 100755
+--- a/zeppelin/tests/fleet.py
++++ b/zeppelin/tests/fleet.py
+@@ -88,10 +88,10 @@ def env_for(name):
+ 
+ 
+ def snapshot_runner(name):
+-    """Freeze the runner for this run: <area>/runner/ gets start_area.py, rpc.py, rpc.sh, zonemap.py."""
++    """Freeze the runner for this run: <area>/runner/ gets start_area.py, hard_fight.py, rpc.py, rpc.sh, zonemap.py."""
+     d = os.path.join(area_dir(name), "runner")
+     os.makedirs(d, exist_ok=True)
+-    for f in ("start_area.py", "rpc.py", "rpc.sh", "zonemap.py"):
++    for f in ("start_area.py", "hard_fight.py", "rpc.py", "rpc.sh", "zonemap.py"):
+         shutil.copy2(os.path.join(HERE, f), d)
+     return d
+ 
+diff --git a/zeppelin/tests/hard_fight.py b/zeppelin/tests/hard_fight.py
+new file mode 100644
+index 0000000..0080f46
+--- /dev/null
++++ b/zeppelin/tests/hard_fight.py
+@@ -0,0 +1,272 @@
++#!/usr/bin/env python3
++"""Hard fights: potions and defensive cooldowns for a scripted fight on a named mob (ACT-219).
++
++A plain combat.kill fights on its rotation alone, so losing to a named mob says nothing about the mob's
++tuning. `args(runner_or_spells...)` builds the opt-in part of a KillRequest (hard_fight + defensives):
++the best healing potion in the bags and the class's defensive cooldowns the character knows. Off unless
++asked for: start_area.py adds it only with AW_HARD_FIGHT=1, so fleet KPIs stay comparable.
++
++As a command it stages and records one fight on a running GM bot (AGENT_WOW_RPC_PORT):
++
++    zep world char test-setup NAME -r orc -c warrior -l 29 -a ACCOUNT --potions 5
++    hard_fight.py --char NAME --entry 900963            # mode off: rotation only
++    hard_fight.py --char NAME --entry 900963 --hard     # potions + defensives
++
++Each run: .go to the spawn, kill the other hostiles in reach with .die, full health, .cooldown,
++.gm off, then the fight. Prints every potion and cooldown with the server's answer, and one RESULT line.
++"""
++import argparse
++import os
++import sys
++import time
++
++sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
++from rpc import StepFailed, call  # noqa: E402
++
++BATTLE, DEFENSIVE = 2457, 71  # warrior stances
++STANCE_BIT = {1 << 16: BATTLE, 1 << 17: DEFENSIVE}  # spell.stances -> the stance to enter
++POTION_PCT = 45
++
++# class -> defensives in priority order: first rank, and when. Cooldown, cost, global cooldown, stance and
++# "needs a shield" come from the spell data; unknown spells are left out. Not here on purpose: what ends or
++# resets the fight (Vanish, Feign Death), what stops our own attack for its duration (Ice Block, Hand of
++# Protection), and what needs a druid form.
++DEFENSIVES = {
++    1: [{"spell_id": 12975, "below_health_pct": 35},                 # Last Stand
++        {"spell_id": 871, "below_health_pct": 50},                   # Shield Wall (shield)
++        {"spell_id": 20230, "below_health_pct": 80},                 # Retaliation: early, it is damage too
++        {"spell_id": 2565, "below_health_pct": 70},                  # Shield Block (shield)
++        {"spell_id": 55694, "below_health_pct": 50},                 # Enraged Regeneration
++        {"spell_id": 1160, "target": True, "every_ms": 28000, "max_range": 8}],  # Demoralizing Shout, kept up
++    2: [{"spell_id": 633, "below_health_pct": 15},                   # Lay on Hands
++        {"spell_id": 642, "below_health_pct": 25},                   # Divine Shield
++        {"spell_id": 498, "below_health_pct": 60}],                  # Divine Protection
++    3: [{"spell_id": 19263, "below_health_pct": 50}],                # Deterrence
++    4: [{"spell_id": 5277, "below_health_pct": 70}],                 # Evasion
++    5: [{"spell_id": 47585, "below_health_pct": 25},                 # Dispersion
++        {"spell_id": 33206, "below_health_pct": 40},                 # Pain Suppression
++        {"spell_id": 19236, "below_health_pct": 45},                 # Desperate Prayer
++        # Power Word: Shield (Weakened Soul 15 s). Not earlier: from 80 % it drank the mana the kill needs
++        {"spell_id": 17, "below_health_pct": 50, "every_ms": 16000},
++        {"spell_id": 8122, "min_attackers": 2, "max_range": 8}],     # Psychic Scream
++    6: [{"spell_id": 48707, "interrupt": True},                      # Anti-Magic Shell: only against a cast
++        {"spell_id": 48792, "below_health_pct": 60},                 # Icebound Fortitude
++        {"spell_id": 55233, "below_health_pct": 45}],                # Vampiric Blood
++    7: [{"spell_id": 30823, "below_health_pct": 60},                 # Shamanistic Rage
++        {"spell_id": 5730, "below_health_pct": 75}],                 # Stoneclaw Totem
++    8: [{"spell_id": 11426, "buff": True},                           # Ice Barrier
++        {"spell_id": 1463, "buff": True, "below_health_pct": 60, "every_ms": 10000}],  # Mana Shield
++    9: [{"spell_id": 6789, "target": True, "below_health_pct": 50}],  # Death Coil: heals and buys 3 s
++    11: [{"spell_id": 22812, "below_health_pct": 65}],               # Barkskin
++}
++RACIALS = {3: [{"spell_id": 20594, "below_health_pct": 60}],                        # Stoneform
++           6: [{"spell_id": 20549, "below_health_pct": 60, "max_range": 8}],        # War Stomp
++           11: [{"spell_id": s, "below_health_pct": 60}
++                for s in (28880, 59542, 59543, 59544, 59547, 59548)]}               # Gift of the Naaru
++
++
++def _items(sql, have):
++    """The best healing potion in the bags, as an ability (None when there is none)."""
++    if not have:
++        return None
++    rows = sql("SELECT entry,spellid_1 sp FROM item_template WHERE class=0 AND subclass=1 AND spellcategory_1=4 "
++               f"AND name LIKE '%Healing Potion' AND entry IN ({','.join(map(str, have))}) "
++               "ORDER BY RequiredLevel DESC,entry")
++    if not rows:
++        return None
++    return {"spell_id": int(rows[0]["sp"]), "item_id": int(rows[0]["entry"]), "on_self": True,
++            "below_health_pct": POTION_PCT, "every_ms": 60000}
++
++
++def args(cls, race, sql, dbc):
++    """KillRequest fields of the hard-fight mode for the character that is logged in."""
++    known = set(call("interact.spells").get("spells", []))
++    inv = call("interact.inventory")
++    worn = [int(i["entry"]) for i in inv.get("equipped", []) if i.get("entry")]
++    shield = bool(worn) and bool(sql("SELECT 1 x FROM item_template WHERE class=4 AND subclass=6 AND entry IN "
++                                     f"({','.join(map(str, worn))}) LIMIT 1"))
++    want = DEFENSIVES.get(cls, []) + RACIALS.get(race, [])
++    ranks = {}
++    if want:
++        for r in sql("SELECT first_spell_id f,spell_id s FROM spell_ranks WHERE first_spell_id IN "
++                     f"({','.join(str(w['spell_id']) for w in want)}) ORDER BY first_spell_id,`rank`"):
++            ranks.setdefault(int(r["f"]), []).append(int(r["s"]))
++    picked = []
++    for w in want:
++        have = [s for s in ranks.get(w["spell_id"], [w["spell_id"]]) if s in known]
++        if have:
++            picked.append((have[-1], w))
++    data = {}
++    if picked:
++        data = {int(r["id"]): r for r in dbc(
++            "SELECT id,stances,power_cost_percentage pct,recovery_time cd,category_recovery_time ccd,power_type pt,power_cost pc,"
++            "start_recovery_time gcd,equipped_item_class ec,equipped_item_subclass_mask es FROM spell WHERE id IN "
++            f"({','.join(str(s) for s, _ in picked)})")}
++    base = 0  # percent costs are of the class's base mana
++    if cls not in (1, 4, 6):
++        b = sql(f"SELECT BaseMana m FROM player_class_stats WHERE Class={cls} AND Level={call('interact.self')['level']}")
++        base = int(b[0]["m"]) if b else 0
++    out = []
++    pot = _items(sql, [int(i["entry"]) for i in inv.get("items", []) if i.get("entry")])
++    if pot:
++        out.append(pot)
++    for s, w in picked:
++        d = data[s]
++        if int(d["ec"]) == 4 and int(d["es"]) == 64 and not shield:
++            continue
++        a = {k: v for k, v in w.items() if k != "target"}
++        a["spell_id"] = s
++        if not w.get("target"):
++            a["on_self"] = True
++        a.setdefault("every_ms", max(int(d["cd"]), int(d["ccd"]), 1500))
++        cost = int(d["pc"]) + int(d["pct"]) * base // 100
++        if cost:
++            a["min_power"] = cost
++        if int(d["gcd"]):
++            a["gcd_ms"] = int(d["gcd"])
++        st = int(d["stances"])
++        if cls == 1 and st:
++            need = [sp for bit, sp in STANCE_BIT.items() if st & bit and sp in known]
++            if not need:
++                continue
++            a["stance_spell"] = need[0]
++        out.append(a)
++    return {"hard_fight": True, "defensives": out}
++
++
++def merge(kill_args, hard):
++    """Add the mode to combat.kill arguments: the rotation gives up what the defensives now decide."""
++    mine = {a["spell_id"] for a in hard["defensives"]}
++    kill_args["abilities"] = [a for a in kill_args.get("abilities", [])
++                              if not a.get("item_id") and a["spell_id"] not in mine]
++    kill_args.update(hard)
++    return kill_args
++
++
++def use_lines(r, t0=0):
++    """KillResult.hard_uses as log lines (t0 = ms of the fight before this Kill call)."""
++    for u in r.get("hardUses", []):
++        what = f"potion {u['itemId']} (spell {u['spellId']})" if u.get("itemId") else f"cooldown {u['spellId']}"
++        yield (f"  hard: {(t0 + u.get('atMs', 0)) / 1000:5.1f}s our hp {u.get('healthPct', 0)}% target hp "
++               f"{u.get('targetHealth', 0)}: {what} - {'used' if u.get('ok') else 'REFUSED'} ({u.get('detail', '')})")
++
++
++def gm(text, wait=700):
++    r = call("chat.say", text=text, wait_ms=wait)
++    return [x.get("text", "") for x in r.get("replies", [])]
++
++
++def main():
++    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
++    ap.add_argument("--char", required=True)
++    ap.add_argument("--entry", type=int, required=True, help="creature to fight (its first spawn)")
++    ap.add_argument("--hard", action="store_true", help="use potions and defensive cooldowns")
++    ap.add_argument("--clear", type=float, default=45, help="kill other hostiles within this many yards first")
++    ap.add_argument("--seconds", type=float, default=150, help="give up after this long")
++    o = ap.parse_args()
++    import start_area as sa
++    c = sa.sql(f"SELECT race,class,level FROM characters WHERE name='{o.char}'", "characters")[0]
++    cls, race = int(c["class"]), int(c["race"])
++    s = sa.sql(f"SELECT guid,map,position_x x,position_y y,position_z z FROM creature WHERE id={o.entry} LIMIT 1")[0]
++    known = set(call("interact.spells").get("spells", []))
++    call("combat.select")
++    gm(".gps")  # the first line after login can be swallowed by the language check
++    gm(".gm on"), gm(".cheat god on")
++    if call("interact.self").get("dead"):
++        gm(".revive")
++    gm(f".go xyz {float(s['x']) + 6} {s['y']} {float(s['z']) + 1} {s['map']}")
++    time.sleep(4)
++    objs = lambda **k: [x for x in call("interact.find", type=3, limit=60, **k).get("objects", []) if x.get("health", 0) > 0]
++    boss = next(iter(objs(entry=o.entry)), None)
++    for _ in range(4):
++        if boss:
++            break
++        gm(f".respawn creature guid {s['guid']}")
++        time.sleep(3)
++        boss = next(iter(objs(entry=o.entry)), None)
++    if not boss:
++        print(f"no living {o.entry} here"); return 2
++    # everything hostile to players in reach except the target: one on one means one on one
++    near = [x for x in objs() if x["guid"] != boss["guid"] and x.get("distance", 99) <= o.clear]
++    ents = {int(x["entry"]) for x in near if x.get("entry")}
++    hostile = set()
++    if ents:
++        # faction template hostile to players (enemy mask) - not critters, guards or quest givers
++        fac = {int(r["entry"]): int(r["faction"]) for r in sa.sql(
++            f"SELECT entry,faction FROM creature_template WHERE npcflag=0 AND type<>8 AND entry IN ({','.join(map(str, ents))})")}
++        side = 1 if race in (1, 3, 4, 7, 11, 12) else 2
++        if fac:
++            bad = {int(r["id"]) for r in sa.dbc("SELECT id FROM factiontemplate WHERE (enemy_group & "
++                   f"{1 | 2 * side}) AND id IN ({','.join(map(str, set(fac.values())))})")}
++            hostile = {e for e, f in fac.items() if f in bad}
++    guards = lambda: [x for x in objs() if int(x.get("entry", 0)) in hostile and x["guid"] != boss["guid"]
++                      and x.get("distance", 99) <= o.clear]
++    dead = 0
++    for _ in range(4):  # a wanderer may walk in meanwhile: go over them until none stands
++        for x in guards():
++            call("combat.select", guid=int(x["guid"]))
++            gm(".die", 400)
++            dead += 1
++        time.sleep(1)
++        if not guards():
++            break
++    left = [x["entry"] for x in guards()]
++    if left:
++        print(f"still {left} near the target: not one on one"); return 2
++    rot = []
++    for a in sa.RACE_ABILITIES.get(race, []) + sa.CLASS_ABILITIES.get(cls, []):
++        if a.get("charge") or a.get("pull_only"):
++            continue
++        rs = [int(r["s"]) for r in sa.sql("SELECT spell_id s FROM spell_ranks WHERE first_spell_id="
++                                          f"{a['spell_id']} ORDER BY `rank`")] or [a["spell_id"]]
++        have = [r for r in rs if r in known]
++        if have:
++            rot.append({**a, "spell_id": have[-1]})
++    k = {"guid": int(boss["guid"]), "abilities": rot}
++    if sa.CLASS_RANGE.get(cls):
++        k["range"] = sa.CLASS_RANGE[cls]
++    if o.hard:
++        merge(k, args(cls, race, sa.sql, sa.dbc))
++        print("defensives:", [(a.get("item_id") or a["spell_id"], a.get("below_health_pct", 0)) for a in k["defensives"]])
++    print("rotation:", [a["spell_id"] for a in rot])
++    # full health (.modify hp also sets the maximum, so give it our own), cooldowns ready, then mortal
++    # - god mode goes off last: the target may swing as soon as .gm off makes us visible to it
++    call("combat.select")  # ourselves: these commands act on the selection
++    gm(".gm off", 1200), gm(".cooldown"), gm(f".modify hp {call('interact.self')['maxHealth']}", 400)
++    me = call("interact.self")
++    if me.get("maxPower") and not me.get("powerType"):
++        gm(f".modify mana {me['maxPower']}", 400)
++        me = call("interact.self")
++    if me.get("health") != me.get("maxHealth"):
++        print(f"not at full health ({me.get('health')}/{me.get('maxHealth')}): no fight"); return 2
++    gm(".cheat god off", 100)
++    boss = next(iter(objs(entry=o.entry)), boss)
++    print(f"START {o.char} level {c['level']} hp {me.get('health')}/{me.get('maxHealth')} power {me.get('power', 0)}/{me.get('maxPower')} vs {o.entry} hp {boss.get('health')}"
++          f" | mode {'HARD' if o.hard else 'off'} | cleared {dead}", flush=True)
++    t0, tot, n, peak = time.time(), {"damageDone": 0, "damageTaken": 0}, 0, 0
++    r, spells = {}, []
++    while time.time() - t0 < o.seconds:
++        base = int((time.time() - t0) * 1000)
++        try:
++            r = call("combat.kill", **k, hard_reset=(o.hard and base < 500)) if o.hard else call("combat.kill", **k)
++        except StepFailed as e:
++            print("  retry:", e); continue
++        for ln in use_lines(r, base):
++            print(ln, flush=True)
++            n += "- used" in ln
++        spells += r.get("spells", [])
++        for f in tot:
++            tot[f] += r.get(f, 0)
++        peak = max(peak, r.get("peakAttackers", 0))
++        if r.get("reason") != "budget":
++            break
++    print(f"RESULT {o.entry} mode={'hard' if o.hard else 'off'}: {'WON' if r.get('killed') else 'LOST' if r.get('reason') == 'we died' else 'NO RESULT'}"
++          f" ({r.get('reason')}) in {time.time() - t0:.0f} s | dealt {tot['damageDone']} taken {tot['damageTaken']} | our hp "
++          f"{r.get('ourHealth', 0)}/{r.get('ourMaxHealth', 0)} target hp {r.get('targetHealth', 0)} | peak attackers {peak}"
++          f" | potions/cooldowns used {n} | casts {spells} fails {r.get('castFails', [])}", flush=True)
++    gm(".gm on")
++    return 0
++
++
++if __name__ == "__main__":
++    sys.exit(main())
+diff --git a/zeppelin/tests/quest_fleet.py b/zeppelin/tests/quest_fleet.py
+index ccac82b..eab2c8d 100644
+--- a/zeppelin/tests/quest_fleet.py
++++ b/zeppelin/tests/quest_fleet.py
+@@ -253,7 +253,7 @@ def main():
+     # freeze the runner for this run (a mid-run commit must not change what later quests run)
+     runner_dir = os.path.join(a.out, "runner")
+     os.makedirs(runner_dir, exist_ok=True)
+-    for f in ("start_area.py", "rpc.py", "rpc.sh", "zonemap.py"):
++    for f in ("start_area.py", "hard_fight.py", "rpc.py", "rpc.sh", "zonemap.py"):
+         shutil.copy(os.path.join(HERE, f), runner_dir)
+     if not a.no_build:
+         install_modules()
+diff --git a/zeppelin/tests/start_area.py b/zeppelin/tests/start_area.py
+index 180b19a..e131e18 100644
+--- a/zeppelin/tests/start_area.py
++++ b/zeppelin/tests/start_area.py
+@@ -21,6 +21,7 @@ import sys
+ import time
+ import traceback
+ 
++import hard_fight
+ import rpc
+ import zonemap
+ from rpc import StepFailed, call, ground, step
+@@ -1428,6 +1429,10 @@ class Runner:
+             a["kite_auras"] = KITE_SNARES[self.w.cls]  # step back from a snared mob between shots/casts
+         if self.w.cls == 4 and getattr(self, "_backstab", 0):
+             a["opener_spell"], a["opener_auras"] = self._backstab, sorted(STEALTH)  # from stealth, from behind
++        if os.environ.get("AW_HARD_FIGHT") == "1":  # opt-in: potions + defensive cooldowns (never in the fleet)
++            if not hasattr(self, "_hard") or time.time() - self._hard_t > 60:
++                self._hard_t, self._hard = time.time(), hard_fight.args(self.w.cls, self.w.race, sql, dbc)
++            hard_fight.merge(a, self._hard)
+         return a
+ 
+     def ensure_pet(self):
+-- 
+2.34.1
+
