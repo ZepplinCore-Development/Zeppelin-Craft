@@ -22,10 +22,10 @@ slot 1 0 2 3 2 2
 choice 1 0 2 0
 choice 1 0 2 202 tex=14
 choice 1 0 2 204 tex=15
-slot 1 0 3 22 16 0
+slot 1 0 3 22 16 16
 choice 1 0 3 0
 choice 1 0 3 1602
-choice 1 0 3 1603
+choice 1 0 3 1601
 choice 1 0 3 1604
 facial 1 1 legacy 18
 facial 2 0 hidden 0

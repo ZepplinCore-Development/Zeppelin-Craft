@@ -204,11 +204,14 @@ REMAP_CUTOFF = 3763
 LANDED = {'1_0', '10_0', '4_0', '11_0', '6_0', '3_0', '2_0', '7_0'}
 GRAFT = {
     # beards 103-108, moustaches 303-307, long sideburns 204 (retail's 202 is our 202), eyebrows 1602-1604 (retail
-    # 3401-3403; group 16 so the client's slot code can hide them). Values 3.. of the old paint-only REMAP are taken
+    # 3401-3403; group 16 so the client's slot code can hide them). The head's own brows are 1600 (curate_transforms
+    # relabel, ACI-457), so 0 = normal, 1602 = thin, 1601 = none (no mesh), 1604 = bushy; 1603 is 1600's twin, not
+    # offered. They follow group 16, not the hair: a hood must not bring the normal brows back.
+    # Values 3.. of the old paint-only REMAP are taken
     # by the new choices (no human male held one): REMAP drops 1_0 when landed.
     '1_0': dict(grafted={*range(103, 109), *range(303, 308), 204, 1602, 1603, 1604},
                 slots=[(0, 'BEARD', 1, 1, C(0, 102, *range(103, 109))), (1, 'MOUSTACHE', 3, 3, C(0, 302, *range(303, 308))),
-                       (2, 'SIDEBURNS', 2, 2, C(0, 202, 204)), (3, 'EYEBROWS', 16, 0, C(0, 1602, 1603, 1604))],
+                       (2, 'SIDEBURNS', 2, 2, C(0, 202, 204)), (3, 'EYEBROWS', 16, 16, C(0, 1602, 1601, 1604))],
                 remap=None),
     # legacy BEARD row -> slots (no painted facial hair: base row 0 shows nothing); retail beards 111-113 (retail
     # 102-110 are ours), eyebrows 1602
@@ -429,7 +432,9 @@ def main():
             if pof is not None and len(pof) != len(sl[4]):
                 problems.append(f'{k} slot {sl[0]}: PIECE_OF has {len(pof)} entries for {len(sl[4])} choices')
             for ci, (g, h, sf, st) in enumerate(sl[4]):
-                if g and g not in have[k] and g // 100 not in spec.get('virtual', ()):
+                if g and g % 100 == 1 and g in have[k]:
+                    problems.append(f'{k} slot {sl[0]}: geoset {g} (variant 01 = none) has a mesh')
+                if g and g % 100 != 1 and g not in have[k] and g // 100 not in spec.get('virtual', ()):
                     problems.append(f'{k} slot {sl[0]}: geoset {g} not in every LOD skin')
                 for x in (h, sf, st):
                     if x and x not in have[k]:
