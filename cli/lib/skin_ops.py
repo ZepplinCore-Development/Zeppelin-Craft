@@ -57,6 +57,8 @@ the bytes of the model it belongs to (vertex positions and bone weights live the
   {"op": "skin.geoset.copy", "from": 401, "to": [402, 403]}
       Every submesh with id `from` (and its batches) copied under each id in `to`: a piece that
       shows with every variant of the group (I-392: the one ear set kept on each wing variant).
+      Optional "submesh": n copies just that submesh (its index in the skin; its id must be `from`).
+      ACI-433: undead female 1702 = eyeball + stock glow; 1703 (a chosen eye's glow) needs the eyeball alone.
 
   {"op": "skin.import_rigid", "donor_model", "donor_skin", "submesh": 1, "bones": [27], ...}
       Triangles of a donor submesh whose dominant bone is under `bones`, as rigid pieces bound to
@@ -624,9 +626,10 @@ def _op_geoset_remap(sk: _Skin, model: bytes, cfg: Dict[str, Any]) -> str:
 
 def _op_geoset_copy(sk: _Skin, model: bytes, cfg: Dict[str, Any]) -> str:
     src, to = int(cfg['from']), [int(x) for x in cfg['to']]
-    js = [j for j in range(len(sk.subs)) if sk.sub(j)['id'] == src]
+    only = int(cfg['submesh']) if 'submesh' in cfg else None
+    js = [j for j in range(len(sk.subs)) if sk.sub(j)['id'] == src and only in (None, j)]
     if not js:
-        raise ValueError(f'geoset.copy: no submesh {src}')
+        raise ValueError(f'geoset.copy: no submesh {src}' + (f' at index {only}' if only is not None else ''))
     by_sub = collections.defaultdict(list)
     for b in sk.batches:
         by_sub[struct.unpack_from('<H', b, 4)[0]].append(b)

@@ -14532,5 +14532,69 @@
   ],
   "result_sha256": "106f875930e9cd3f9cfd9adc6b24092b8780e0779bfbbb740e64d7c4df06df58",
   "base_winner": true
+ },
+ "character/scourge/female/scourgefemale00.skin": {
+  "source": "patch-hd-creatures-mounts",
+  "note": "ACI-433: undead female eyeball (in 1702 with the stock yellow glow) also under 1703, the geoset a player's chosen eye glow draws: without it the glow hung over an empty socket and the eye colour paint never showed.",
+  "base_sha256": "40212d04bdbdba1c668f9142c73b0c8c0fdbde1b15fc23f94a2e14c879da96d6",
+  "result_sha256": "f8efd89d7d57248dd2df30955b99bf0ccbed437f3794eb1ff53f230ca2d6aeb6",
+  "ops": [
+   {
+    "op": "skin.geoset.copy",
+    "from": 1702,
+    "submesh": 51,
+    "to": [
+     1703
+    ]
+   }
+  ]
+ },
+ "character/scourge/female/scourgefemale01.skin": {
+  "source": "patch-hd-creatures-mounts",
+  "note": "ACI-433: undead female eyeball (in 1702 with the stock yellow glow) also under 1703, the geoset a player's chosen eye glow draws: without it the glow hung over an empty socket and the eye colour paint never showed.",
+  "base_sha256": "40a6a56f50cee1319e653d8d64059c44b443d565ec58043c308adff4e36b75ad",
+  "result_sha256": "0a0f2cadcbb766f095ca559f7d5d6f7f1813931c8790d141aaa3bffe7eee7860",
+  "ops": [
+   {
+    "op": "skin.geoset.copy",
+    "from": 1702,
+    "submesh": 85,
+    "to": [
+     1703
+    ]
+   }
+  ]
+ },
+ "character/scourge/female/scourgefemale02.skin": {
+  "source": "patch-hd-creatures-mounts",
+  "note": "ACI-433: undead female eyeball (in 1702 with the stock yellow glow) also under 1703, the geoset a player's chosen eye glow draws: without it the glow hung over an empty socket and the eye colour paint never showed.",
+  "base_sha256": "ae85b65138a60c58ad5658070737f0d7d2a73bf7919fe2f1e89fdf8f5a43d5c6",
+  "result_sha256": "ecfa9145bb8e4daefcb9e654d255dc02e6564015eb1e46eeda01feeb9c3f7a20",
+  "ops": [
+   {
+    "op": "skin.geoset.copy",
+    "from": 1702,
+    "submesh": 99,
+    "to": [
+     1703
+    ]
+   }
+  ]
+ },
+ "character/scourge/female/scourgefemale03.skin": {
+  "source": "patch-hd-creatures-mounts",
+  "note": "ACI-433: undead female eyeball (in 1702 with the stock yellow glow) also under 1703, the geoset a player's chosen eye glow draws: without it the glow hung over an empty socket and the eye colour paint never showed.",
+  "base_sha256": "1f35b0b9d99dd563c66ce9d4227bc9dd1e3b71c109e673727ee4165e6568d081",
+  "result_sha256": "fb1e717454f74b631a68cb850fbe2e5d98fac4484851681f79a73771bde24239",
+  "ops": [
+   {
+    "op": "skin.geoset.copy",
+    "from": 1702,
+    "submesh": 162,
+    "to": [
+     1703
+    ]
+   }
+  ]
  }
 }
