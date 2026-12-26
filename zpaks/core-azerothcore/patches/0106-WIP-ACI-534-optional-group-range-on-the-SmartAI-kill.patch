@@ -1,0 +1,63 @@
+From a627e70a27084a6f97437971248abd5dcab4d83d Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Sat, 26 Dec 2026 13:38:00 +0800
+Subject: [PATCH] WIP: ACI-534 - optional group range on the SmartAI kill
+ credit
+
+SMART_ACTION_CALL_KILLEDMONSTER action_param2 = yards within which the
+target player's group members share the credit (0 = MaxGroupXPDistance, 74).
+Quest 14416 delivers horses 87-212 yd from the herd the other members rope in.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
+---
+ src/server/game/AI/SmartScripts/SmartScript.cpp  | 7 +++++--
+ src/server/game/AI/SmartScripts/SmartScriptMgr.h | 3 ++-
+ 2 files changed, 7 insertions(+), 3 deletions(-)
+
+diff --git a/src/server/game/AI/SmartScripts/SmartScript.cpp b/src/server/game/AI/SmartScripts/SmartScript.cpp
+index e06f75f0d..4f56c4bcf 100644
+--- a/src/server/game/AI/SmartScripts/SmartScript.cpp
++++ b/src/server/game/AI/SmartScripts/SmartScript.cpp
+@@ -1229,12 +1229,15 @@ void SmartScript::ProcessAction(SmartScriptHolder& e, Unit* unit, uint32 var0, u
+                     if (!player)
+                         continue;
+ 
+-                    // Same rules as Player::RewardPlayerAndGroupAtEvent
++                    // Same rules as Player::RewardPlayerAndGroupAtEvent, but a row can widen the group range (ACI-534):
++                    // a delivery quest pays far from where the other group members are still working.
++                    float const groupDistance = float(e.action.killedMonster.groupDistance);
+                     if (Group* group = player->GetGroup())
+                     {
+                         for (GroupReference* itr = group->GetFirstMember(); itr != nullptr; itr = itr->next())
+                             if (Player* member = itr->GetSource())
+-                                if (member->IsAtGroupRewardDistance(player) && (member->IsAlive() || !member->GetCorpse()))
++                                if ((member->IsAtGroupRewardDistance(player) || (groupDistance > 0.f && member->IsWithinDistInMap(player, groupDistance, true, false))) &&
++                                    (member->IsAlive() || !member->GetCorpse()))
+                                     credited.insert(member);
+                     }
+                     else
+diff --git a/src/server/game/AI/SmartScripts/SmartScriptMgr.h b/src/server/game/AI/SmartScripts/SmartScriptMgr.h
+index 9cd5f6f94..20d2d7bbf 100644
+--- a/src/server/game/AI/SmartScripts/SmartScriptMgr.h
++++ b/src/server/game/AI/SmartScripts/SmartScriptMgr.h
+@@ -586,7 +586,7 @@ enum SMART_ACTION
+     SMART_ACTION_RANDOM_PHASE                       = 30,     // PhaseId1, PhaseId2, PhaseId3...
+     SMART_ACTION_RANDOM_PHASE_RANGE                 = 31,     // PhaseMin, PhaseMax
+     SMART_ACTION_RESET_GOBJECT                      = 32,     //
+-    SMART_ACTION_CALL_KILLEDMONSTER                 = 33,     // CreatureId,
++    SMART_ACTION_CALL_KILLEDMONSTER                 = 33,     // CreatureId, groupDistance (Zeppelin, explicit targets only: yards within which group members share the credit, 0 = MaxGroupXPDistance)
+     SMART_ACTION_SET_INST_DATA                      = 34,     // Field, Data
+     SMART_ACTION_SET_INST_DATA64                    = 35,     // Field,
+     SMART_ACTION_UPDATE_TEMPLATE                    = 36,     // Entry, UpdateLevel
+@@ -953,6 +953,7 @@ struct SmartAction
+         struct
+         {
+             uint32 creature;
++            uint32 groupDistance;                           // Zeppelin (ACI-534): 0 = MaxGroupXPDistance
+         } killedMonster;
+ 
+         struct
+-- 
+2.34.1
+

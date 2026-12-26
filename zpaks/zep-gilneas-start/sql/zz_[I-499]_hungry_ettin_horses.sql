@@ -14,6 +14,9 @@
 --     NOT SAI FOLLOW (29): a follower whose target rides a vehicle never moves once the vehicle
 --     drives off (ACI-534 Track A, both with the rider and with the owner-of-owner as target);
 --   hit by Lorna's dummy -> credit 36560 to the summoner (the rider) and despawn;
+--     action_param2 250 = group members within 250 yd of the rider get it too (Zeppelin core,
+--     ACI-534). The default MaxGroupXPDistance is 74 yd, but the herd stands 87-212 yd from
+--     Lorna, so a member still roping horses got nothing;
 --   a wild one hit by Rope in Horse -> despawn (it respawns on its spawn timer);
 --   0.3 s after the summon (phase 1, once) -> channel 68940 Rope Channel on the rider: the
 --     visible rope (SpellVisual 14528, channel kit 16866 -> stock rope chain 682). 68940 is
@@ -31,7 +34,7 @@ DELETE FROM smart_scripts WHERE source_type = 0 AND entryorguid = 36555;
 INSERT INTO smart_scripts (entryorguid, source_type, id, link, event_type, event_phase_mask, event_chance, event_flags, event_param1, event_param2, event_param3, event_param4, action_type, action_param1, action_param2, action_param3, action_param4, action_param5, action_param6, target_type, target_param1, target_param2, target_param3, target_x, target_y, target_z, target_o, comment) VALUES
   (36555, 0, 0, 0, 54, 0, 100, 0, 0, 0, 0, 0, 22, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 'Mountain Horse - On summoned - Event phase 1 (roped, I-534)'),
   (36555, 0, 4, 0, 60, 1, 100, 0, 500, 500, 1500, 1500, 69, 0, 0, 0, 3, 0, 0, 23, 0, 0, 0, 0, 0, 0, 0, 'Mountain Horse - Roped, every 1.5 s - Move to the rider (I-534)'),
-  (36555, 0, 1, 2, 8, 0, 100, 0, 68916, 0, 0, 0, 33, 36560, 0, 0, 0, 0, 0, 23, 0, 0, 0, 0, 0, 0, 0, 'Mountain Horse - On Lorna dummy hit - Credit 36560 to the summoner (rider) (I-499)'),
+  (36555, 0, 1, 2, 8, 0, 100, 0, 68916, 0, 0, 0, 33, 36560, 250, 0, 0, 0, 0, 23, 0, 0, 0, 0, 0, 0, 0, 'Mountain Horse - On Lorna dummy hit - Credit 36560 to the summoner (rider) and his group within 250 yd (I-499, I-534)'),
   (36555, 0, 2, 0, 61, 0, 100, 0, 0, 0, 0, 0, 41, 1000, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 'Mountain Horse - Linked - Despawn (I-499)'),
   (36555, 0, 3, 0, 8, 0, 100, 0, 68908, 0, 0, 0, 41, 500, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 'Mountain Horse - On roped (wild, never in phase 4) - Despawn (I-499)'),
   (36555, 0, 5, 0, 60, 1, 100, 0, 300, 300, 0, 0, 11, 68940, 0, 0, 0, 0, 0, 23, 0, 0, 0, 0, 0, 0, 0, 'Mountain Horse - Roped, once after 0.3 s - Cast Rope Channel on the rider (I-534)');
