@@ -981,6 +981,40 @@ UPDATE `creature_template` SET
     `Rank` = 0
 WHERE `entry` = 7874;
 
+-- Blackfathom_Deeps_Exterior
+
+-- Processing: Fallenroot Satyr as normal
+
+UPDATE `creature_template` SET
+    `DamageModifier` = 1.05,
+    `HealthModifier` = 1.15,
+    `Rank` = 0
+WHERE `entry` = 4788;
+
+-- Processing: Fallenroot Rogue as normal
+
+UPDATE `creature_template` SET
+    `DamageModifier` = 1.0,
+    `HealthModifier` = 1.14,
+    `Rank` = 0
+WHERE `entry` = 4789;
+
+-- Processing: Blackfathom Tide Priestess as normal
+
+UPDATE `creature_template` SET
+    `DamageModifier` = 1.09,
+    `HealthModifier` = 1.2,
+    `Rank` = 0
+WHERE `entry` = 4802;
+
+-- Processing: Blackfathom Oracle as normal
+
+UPDATE `creature_template` SET
+    `DamageModifier` = 1.01,
+    `HealthModifier` = 1.01,
+    `Rank` = 0
+WHERE `entry` = 4803;
+
 -- Rare_Hunts
 
 -- Processing: Brainwashed Noble as rare_solo
