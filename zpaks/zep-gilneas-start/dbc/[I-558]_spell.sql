@@ -8,3 +8,13 @@
 UPDATE spell SET
   `spell_missile_id` = 1824
 WHERE id = 68659;  -- was 0
+
+-- 69434 Ride Forsaken Catapult (aura 236 on the catapult 36283) came with duration_index 3 = 60 s.
+-- The accessory Forsaken Machinist 36292 boards with this spell, so one minute after every spawn the
+-- aura ran out and it was set down at the catapult's origin: standing underneath it, for good
+-- (packet capture 2026-12-26: aura gone and SMSG_MONSTER_MOVE at 60 s on every catapult). 21 =
+-- permanent, the stock value for ride spells. A player rider is still ejected after 120 s idle by
+-- SAI (actionlist 3628312). Server and client field: PATCH-Z parse build + worldserver restart.
+UPDATE spell SET
+  `duration_index` = 21
+WHERE id = 69434;  -- was 3
