@@ -198,6 +198,10 @@
    "display": 145,
    "respawn": 14400,
    "shape": "camp",
+   "abilities": [
+    {"spell": 5915, "note": "Crazed", "first": [2000, 4000], "repeat": [90000, 100000], "target": 1},
+    {"spell": 13443, "note": "Rend", "first": [6000, 8000], "repeat": [20000, 25000]}
+   ],
    "trophy": {
     "name": "Grimbristle's Tainted Pelt",
     "display": 8794,
@@ -418,6 +422,10 @@
    "display": 599,
    "respawn": 14400,
    "shape": "roaming",
+   "abilities": [
+    {"spell": 36332, "note": "Rake", "first": [3000, 5000], "repeat": [15000, 18000]},
+    {"spell": 3604, "note": "Tendon Rip", "first": [7000, 9000], "repeat": [20000, 25000]}
+   ],
    "trophy": {
     "name": "Duskfang's Fang",
     "display": 959,
@@ -1818,6 +1826,9 @@
    "display": 1220,
    "respawn": 14400,
    "shape": "roaming",
+   "abilities": [
+    {"spell": 31274, "note": "Knockdown", "first": [5000, 7000], "repeat": [15000, 20000]}
+   ],
    "trophy": {
     "name": "Longshanks' Hide Plate",
     "display": 28878,

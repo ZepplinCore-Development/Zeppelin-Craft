@@ -1196,7 +1196,7 @@ INSERT INTO `creature_template` SET
   `VehicleId` = 0,
   `mingold` = 0,
   `maxgold` = 0,
-  `AIName` = '',
+  `AIName` = 'SmartAI',
   `MovementType` = 1,
   `HoverHeight` = 1,
   `HealthModifier` = 2.25,
@@ -1218,6 +1218,9 @@ INSERT INTO `creature_equip_template` (`CreatureID`, `ID`, `ItemID1`, `ItemID2`,
   (9440402, 1, 5301, 0, 0, 18019);
 INSERT INTO `creature_questitem` (`CreatureEntry`, `Idx`, `ItemId`, `VerifiedBuild`) VALUES
   (9440402, 0, 23801, 0);
+INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_type`, `event_phase_mask`, `event_chance`, `event_flags`, `event_param1`, `event_param2`, `event_param3`, `event_param4`, `event_param5`, `event_param6`, `action_type`, `action_param1`, `action_param2`, `action_param3`, `action_param4`, `action_param5`, `action_param6`, `target_type`, `target_param1`, `target_param2`, `target_param3`, `target_param4`, `target_x`, `target_y`, `target_z`, `target_o`, `comment`) VALUES
+  (9440402, 0, 0, 0, 0, 0, 100, 0, 2000, 4000, 90000, 100000, 0, 0, 11, 5915, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Grimbristle the Maddened - In Combat - Cast Crazed'),
+  (9440402, 0, 1, 0, 0, 0, 100, 0, 6000, 8000, 20000, 25000, 0, 0, 11, 13443, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 'Grimbristle the Maddened - In Combat - Cast Rend');
 INSERT INTO `creature_loot_template` (`Entry`, `Item`, `Reference`, `Chance`, `QuestRequired`, `LootMode`, `GroupId`, `MinCount`, `MaxCount`, `Comment`) VALUES
   (9440402, 1, 1000108, 0, 0, 1, 5, 1, 1, 'Bristlelimb Ursa - World Loot Level 8'),
   (9440402, 2, 1000109, 0, 0, 1, 5, 1, 1, 'Bristlelimb Ursa - World Loot Level 9'),
@@ -2841,7 +2844,7 @@ INSERT INTO `creature_template` SET
   `VehicleId` = 0,
   `mingold` = 0,
   `maxgold` = 0,
-  `AIName` = '',
+  `AIName` = 'SmartAI',
   `MovementType` = 2,
   `HoverHeight` = 1,
   `HealthModifier` = 2.25,
@@ -2861,6 +2864,9 @@ INSERT INTO `creature_template_addon` (`entry`, `path_id`, `mount`, `bytes1`, `b
   (9440405, 0, 0, 0, 1, 0, 0, NULL);
 INSERT INTO `creature_template_movement` (`CreatureId`, `Ground`, `Swim`, `Flight`, `Rooted`, `Chase`, `Random`, `InteractionPauseTimer`) VALUES
   (9440405, 1, 0, 0, 0, 0, 0, NULL);
+INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_type`, `event_phase_mask`, `event_chance`, `event_flags`, `event_param1`, `event_param2`, `event_param3`, `event_param4`, `event_param5`, `event_param6`, `action_type`, `action_param1`, `action_param2`, `action_param3`, `action_param4`, `action_param5`, `action_param6`, `target_type`, `target_param1`, `target_param2`, `target_param3`, `target_param4`, `target_x`, `target_y`, `target_z`, `target_o`, `comment`) VALUES
+  (9440405, 0, 0, 0, 0, 0, 100, 0, 3000, 5000, 15000, 18000, 0, 0, 11, 36332, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 'Duskfang the Prowler - In Combat - Cast Rake'),
+  (9440405, 0, 1, 0, 0, 0, 100, 0, 7000, 9000, 20000, 25000, 0, 0, 11, 3604, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 'Duskfang the Prowler - In Combat - Cast Tendon Rip');
 INSERT INTO `creature_loot_template` (`Entry`, `Item`, `Reference`, `Chance`, `QuestRequired`, `LootMode`, `GroupId`, `MinCount`, `MaxCount`, `Comment`) VALUES
   (9440405, 1, 1000008, 0, 0, 1, 5, 1, 1, 'Nightstalker - World Loot Level 8'),
   (9440405, 2, 1000009, 0, 0, 1, 5, 1, 1, 'Nightstalker - World Loot Level 9'),
@@ -4463,7 +4469,7 @@ INSERT INTO `creature_template` SET
   `VehicleId` = 0,
   `mingold` = 0,
   `maxgold` = 0,
-  `AIName` = '',
+  `AIName` = 'SmartAI',
   `MovementType` = 2,
   `HoverHeight` = 1,
   `HealthModifier` = 2.25,
@@ -4481,6 +4487,8 @@ INSERT INTO `creature_template_model` (`CreatureID`, `Idx`, `CreatureDisplayID`,
   (9440407, 0, 1220, 1.556, 1, 0);
 INSERT INTO `creature_template_addon` (`entry`, `path_id`, `mount`, `bytes1`, `bytes2`, `emote`, `visibilityDistanceType`, `auras`) VALUES
   (9440407, 0, 0, 0, 1, 0, 0, NULL);
+INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_type`, `event_phase_mask`, `event_chance`, `event_flags`, `event_param1`, `event_param2`, `event_param3`, `event_param4`, `event_param5`, `event_param6`, `action_type`, `action_param1`, `action_param2`, `action_param3`, `action_param4`, `action_param5`, `action_param6`, `target_type`, `target_param1`, `target_param2`, `target_param3`, `target_param4`, `target_x`, `target_y`, `target_z`, `target_o`, `comment`) VALUES
+  (9440407, 0, 0, 0, 0, 0, 100, 0, 5000, 7000, 15000, 20000, 0, 0, 11, 31274, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 'Old Longshanks - In Combat - Cast Knockdown');
 INSERT INTO `creature_loot_template` (`Entry`, `Item`, `Reference`, `Chance`, `QuestRequired`, `LootMode`, `GroupId`, `MinCount`, `MaxCount`, `Comment`) VALUES
   (9440407, 1, 1000007, 0, 0, 1, 5, 1, 1, 'Greater Timberstrider - World Loot Level 7'),
   (9440407, 2, 1000008, 0, 0, 1, 5, 1, 1, 'Greater Timberstrider - World Loot Level 8'),
