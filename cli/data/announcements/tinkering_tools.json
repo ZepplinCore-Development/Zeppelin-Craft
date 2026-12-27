@@ -1,0 +1,25 @@
+{
+ "key": "tinkering_tools",
+ "kicker": "New feature",
+ "title": "Tinkering Tools",
+ "opener": "Engineers can now build four sets of Tinkering Tools that cut crafting time by up to 60%.",
+ "blurb": "Engineers can now build four sets of Tinkering Tools. Keep one in your bags and your Engineering recipes take less time to craft.",
+ "points": [
+  "Engineering trainers teach a new set at skill 75, 225, 300 and 375; the last one is taught in Northrend",
+  "Start with a Basic Smithing Hammer, an Arclight Spanner and 10 Medium Leather: each new set is made from the one before it plus engineering parts",
+  "Each tier takes off another 15%, from 15% with Journeyman to 60% with Grand Master",
+  "Harvesting parts from mechanical creatures is faster too",
+  "Master and Grand Master also extract gas clouds and show them on the minimap"
+ ],
+ "panels": [
+  {
+   "items": [{"entry": 57200, "with": []}, {"entry": 57201, "with": []}],
+   "caption": "Journeyman (skill 75) and Artisan (225)"
+  },
+  {
+   "items": [{"entry": 57202, "with": []}, {"entry": 57203, "with": []}],
+   "caption": "Master (skill 300) and Grand Master (375)"
+  }
+ ],
+ "issue": "ACF-001H"
+}
