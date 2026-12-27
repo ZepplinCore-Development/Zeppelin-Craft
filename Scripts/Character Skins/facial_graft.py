@@ -22,11 +22,15 @@ SLOT_GROUPS = {1, 2, 3, 14, 16}
 HAIR_2X = {'u_from': 0.5, 'u_scale': 2.0, 'u_offset': -0.9991}     # retail 2-copy hair atlas -> our single copy
 RACE_ID = {'human': 1, 'orc': 2, 'dwarf': 3, 'nightelf': 4, 'tauren': 6, 'gnome': 7, 'bloodelf': 10, 'draenei': 11}
 CFG = {
-    'human': dict(folder='HUMAN', fdid=1011653, template=102, uv=HAIR_2X,
+    'human': dict(folder='HUMAN', fdid=1011653, template=102,
+                  # ACI-457: retail puts these on the bright top of the strands, the others on the dark whisker patch, so
+                  # beard, moustache and brows had two tones of one hair colour. Lower on the strands = the patch's tone.
+                  uv={**HAIR_2X, 'v_add': {'103': 0.25, '104': 0.25, '105': 0.28, '303': 0.25, '304': 0.25, '305': 0.32}},
                   geosets=[[103, 103], [104, 104], [105, 105], [106, 106], [107, 107], [108, 108], [203, 204],
                            [303, 303], [304, 304], [305, 305], [306, 306], [307, 307], [3401, 1602], [3402, 1603], [3403, 1604]],
                   note='F-230: retail humanmale_hd facial hair grafted as new geosets (same rig and head; hair UV u -> 2u-1 onto our '
                        'single-copy hair atlas): beards 103-108, long sideburns 204 (retail 203; retail 202 = our 202), moustaches 303-307, '
+                       '103-105 / 303-305 slid down the strands to the tone of the rest (ACI-457), '
                        'eyebrows 1602-1604 (retail 3401-3403: group 34 is not a slot group the client hides). NPC rows name none of them.'),
     # retail 102-110 are our 102-110 (0.13 cm); hair atlas = ours (same layout): UVs as they are. Hair submeshes only.
     'bloodelf': dict(folder='BLOODELF', fdid=1100087, template=102, uv={}, tex_types=[6],

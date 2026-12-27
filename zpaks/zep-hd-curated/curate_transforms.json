@@ -7483,7 +7483,7 @@
  },
  "character/human/male/humanmale.m2": {
   "source": "patch-hd-creatures-mounts",
-  "note": "F-230: retail humanmale_hd facial hair grafted as new geosets (same rig and head; hair UV u -> 2u-1 onto our single-copy hair atlas): beards 103-108, long sideburns 204 (retail 203; retail 202 = our 202), moustaches 303-307, eyebrows 1602-1604 (retail 3401-3403: group 34 is not a slot group the client hides). NPC rows name none of them.",
+  "note": "F-230: retail humanmale_hd facial hair grafted as new geosets (same rig and head; hair UV u -> 2u-1 onto our single-copy hair atlas): beards 103-108, long sideburns 204 (retail 203; retail 202 = our 202), moustaches 303-307, 103-105 / 303-305 slid down the strands to the tone of the rest (ACI-457), eyebrows 1602-1604 (retail 3401-3403: group 34 is not a slot group the client hides). NPC rows name none of them.",
   "base_sha256": "b059ed5972a90664a751d0fb6e4375117b2f8ff5959de218742f6b0303e01682",
   "ops": [
    {
@@ -7558,7 +7558,15 @@
     "uv": {
      "u_from": 0.5,
      "u_scale": 2.0,
-     "u_offset": -0.9991
+     "u_offset": -0.9991,
+     "v_add": {
+      "103": 0.25,
+      "104": 0.25,
+      "105": 0.28,
+      "303": 0.25,
+      "304": 0.25,
+      "305": 0.32
+     }
     },
     "expect_vertices": 16271,
     "expect_bone_lookup": 963,
@@ -7566,11 +7574,11 @@
     "skel_sha256": "bf11af495f1c5297efd5e5c89434b26368ab9c5431ad065ab33603dc55d3dfc6"
    }
   ],
-  "result_sha256": "8d73e7589cdf14d0db64d6de8f8662a6186b7bb39c5c629dff100daebb8cd389"
+  "result_sha256": "4e5fdd597783d89a01b2db08cf823024e4a8dc066393fd85b16ff3b7f050be55"
  },
  "character/human/male/humanmale00.skin": {
   "source": "patch-hd-creatures-mounts",
-  "note": "ACI-457: the head's own eyebrows (hair-textured part of geoset 0) become 1600, the group's shown-by-default variant, so an eyebrow choice replaces them; NPCs and unset characters keep them. F-230: retail humanmale_hd facial hair grafted as new geosets (same rig and head; hair UV u -> 2u-1 onto our single-copy hair atlas): beards 103-108, long sideburns 204 (retail 203; retail 202 = our 202), moustaches 303-307, eyebrows 1602-1604 (retail 3401-3403: group 34 is not a slot group the client hides). NPC rows name none of them.",
+  "note": "ACI-457: the head's own eyebrows (hair-textured part of geoset 0) become 1600, the group's shown-by-default variant, so an eyebrow choice replaces them; NPCs and unset characters keep them. F-230: retail humanmale_hd facial hair grafted as new geosets (same rig and head; hair UV u -> 2u-1 onto our single-copy hair atlas): beards 103-108, long sideburns 204 (retail 203; retail 202 = our 202), moustaches 303-307, 103-105 / 303-305 slid down the strands to the tone of the rest (ACI-457), eyebrows 1602-1604 (retail 3401-3403: group 34 is not a slot group the client hides). NPC rows name none of them.",
   "base_sha256": "b5a901249ceda47a49ab406f4817f8d0b68b7768906e0b21558c799855a4b9ca",
   "ops": [
    {
@@ -7655,7 +7663,15 @@
     "uv": {
      "u_from": 0.5,
      "u_scale": 2.0,
-     "u_offset": -0.9991
+     "u_offset": -0.9991,
+     "v_add": {
+      "103": 0.25,
+      "104": 0.25,
+      "105": 0.28,
+      "303": 0.25,
+      "304": 0.25,
+      "305": 0.32
+     }
     },
     "expect_vertices": 16271,
     "expect_bone_lookup": 963,
@@ -7667,7 +7683,7 @@
  },
  "character/human/male/humanmale01.skin": {
   "source": "patch-hd-creatures-mounts",
-  "note": "ACI-457: the head's own eyebrows (hair-textured part of geoset 0) become 1600, the group's shown-by-default variant, so an eyebrow choice replaces them; NPCs and unset characters keep them. F-230: retail humanmale_hd facial hair grafted as new geosets (same rig and head; hair UV u -> 2u-1 onto our single-copy hair atlas): beards 103-108, long sideburns 204 (retail 203; retail 202 = our 202), moustaches 303-307, eyebrows 1602-1604 (retail 3401-3403: group 34 is not a slot group the client hides). NPC rows name none of them.",
+  "note": "ACI-457: the head's own eyebrows (hair-textured part of geoset 0) become 1600, the group's shown-by-default variant, so an eyebrow choice replaces them; NPCs and unset characters keep them. F-230: retail humanmale_hd facial hair grafted as new geosets (same rig and head; hair UV u -> 2u-1 onto our single-copy hair atlas): beards 103-108, long sideburns 204 (retail 203; retail 202 = our 202), moustaches 303-307, 103-105 / 303-305 slid down the strands to the tone of the rest (ACI-457), eyebrows 1602-1604 (retail 3401-3403: group 34 is not a slot group the client hides). NPC rows name none of them.",
   "base_sha256": "e798030e5a83fc1fb5378d279ad65709ad3257b77310c22a28afae2e4f2670b7",
   "ops": [
    {
@@ -7752,7 +7768,15 @@
     "uv": {
      "u_from": 0.5,
      "u_scale": 2.0,
-     "u_offset": -0.9991
+     "u_offset": -0.9991,
+     "v_add": {
+      "103": 0.25,
+      "104": 0.25,
+      "105": 0.28,
+      "303": 0.25,
+      "304": 0.25,
+      "305": 0.32
+     }
     },
     "expect_vertices": 16271,
     "expect_bone_lookup": 963,
@@ -7764,7 +7788,7 @@
  },
  "character/human/male/humanmale02.skin": {
   "source": "patch-hd-creatures-mounts",
-  "note": "ACI-457: the head's own eyebrows (hair-textured part of geoset 0) become 1600, the group's shown-by-default variant, so an eyebrow choice replaces them; NPCs and unset characters keep them. F-230: retail humanmale_hd facial hair grafted as new geosets (same rig and head; hair UV u -> 2u-1 onto our single-copy hair atlas): beards 103-108, long sideburns 204 (retail 203; retail 202 = our 202), moustaches 303-307, eyebrows 1602-1604 (retail 3401-3403: group 34 is not a slot group the client hides). NPC rows name none of them.",
+  "note": "ACI-457: the head's own eyebrows (hair-textured part of geoset 0) become 1600, the group's shown-by-default variant, so an eyebrow choice replaces them; NPCs and unset characters keep them. F-230: retail humanmale_hd facial hair grafted as new geosets (same rig and head; hair UV u -> 2u-1 onto our single-copy hair atlas): beards 103-108, long sideburns 204 (retail 203; retail 202 = our 202), moustaches 303-307, 103-105 / 303-305 slid down the strands to the tone of the rest (ACI-457), eyebrows 1602-1604 (retail 3401-3403: group 34 is not a slot group the client hides). NPC rows name none of them.",
   "base_sha256": "ba63f59934f34200c5fffccddd5550a79e4d1f6009f5d13fbc26b30c7d2d41e5",
   "ops": [
    {
@@ -7849,7 +7873,15 @@
     "uv": {
      "u_from": 0.5,
      "u_scale": 2.0,
-     "u_offset": -0.9991
+     "u_offset": -0.9991,
+     "v_add": {
+      "103": 0.25,
+      "104": 0.25,
+      "105": 0.28,
+      "303": 0.25,
+      "304": 0.25,
+      "305": 0.32
+     }
     },
     "expect_vertices": 16271,
     "expect_bone_lookup": 963,
@@ -7861,7 +7893,7 @@
  },
  "character/human/male/humanmale03.skin": {
   "source": "patch-hd-creatures-mounts",
-  "note": "ACI-457: the head's own eyebrows (hair-textured part of geoset 0) become 1600, the group's shown-by-default variant, so an eyebrow choice replaces them; NPCs and unset characters keep them. F-230: retail humanmale_hd facial hair grafted as new geosets (same rig and head; hair UV u -> 2u-1 onto our single-copy hair atlas): beards 103-108, long sideburns 204 (retail 203; retail 202 = our 202), moustaches 303-307, eyebrows 1602-1604 (retail 3401-3403: group 34 is not a slot group the client hides). NPC rows name none of them.",
+  "note": "ACI-457: the head's own eyebrows (hair-textured part of geoset 0) become 1600, the group's shown-by-default variant, so an eyebrow choice replaces them; NPCs and unset characters keep them. F-230: retail humanmale_hd facial hair grafted as new geosets (same rig and head; hair UV u -> 2u-1 onto our single-copy hair atlas): beards 103-108, long sideburns 204 (retail 203; retail 202 = our 202), moustaches 303-307, 103-105 / 303-305 slid down the strands to the tone of the rest (ACI-457), eyebrows 1602-1604 (retail 3401-3403: group 34 is not a slot group the client hides). NPC rows name none of them.",
   "base_sha256": "1b27e7d27343fea0c8d66490391a6c315a729f83014575e5897df4577517cdc6",
   "ops": [
    {
@@ -7946,7 +7978,15 @@
     "uv": {
      "u_from": 0.5,
      "u_scale": 2.0,
-     "u_offset": -0.9991
+     "u_offset": -0.9991,
+     "v_add": {
+      "103": 0.25,
+      "104": 0.25,
+      "105": 0.28,
+      "303": 0.25,
+      "304": 0.25,
+      "305": 0.32
+     }
     },
     "expect_vertices": 16271,
     "expect_bone_lookup": 963,

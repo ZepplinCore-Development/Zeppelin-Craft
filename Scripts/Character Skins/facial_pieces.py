@@ -141,6 +141,16 @@ def labels(alpha):
 # separate selector), night elf female (face tattoos), goblin female (scalp hair).
 AUTO = [(1, 0), (3, 0), (7, 0), (11, 0)]
 
+# (race_sex) -> mesh -> (look, slot groups whose regions it paints, clip margin or None = CLIP): the paint by hand where
+# the overlap score picks a cut-out of a fuller look. Human male (ACI-457): most meshes got a boxy piece of look 4 (the
+# full beard). Clean looks: 3 chin beard, 6 beard round the mouth, 7 moustache, 2 horseshoe. The full beards 103 / 104
+# reach the ears, so they take the sideburn region too; the tips of 303 / 304 stand off the cheek, so no margin there (303 a hair less: its mouth corners stretch in a roar).
+PAINT_LOOK = {
+    '1_0': {102: (3, {1}, None), 103: (4, {1, 2}, None), 104: (4, {1, 2}, None), 105: (6, {1}, None), 106: (3, {1}, None),
+            302: (7, {3}, None), 303: (7, {3}, -0.005), 304: (7, {3}, 0.0), 305: (7, {3}, None), 306: (7, {3}, None),
+            307: (2, {3}, None)},
+}
+
 
 def _split():
     return _load('facial_split')
@@ -299,10 +309,11 @@ def auto_race(race, sex, q, files):
     spec = fs.SLOTS_BASE[key]
     grafted = fs.GRAFTED.get(key, set())
     # a slot offering only grafted meshes (human eyebrows) has no legacy paint: no region, no pieces, migrates to none
-    slots = [sl for sl in spec['slots'] if sl[2] is not None and any(c[0] and c[0] not in grafted for c in sl[4])]
+    # (nor does one whose only other choice is a 'none' id without a mesh: 1601)
+    have = set.intersection(*[fs.skin_geosets(f) for f in fs.model_files(race, sex) if f.exists()])
+    slots = [sl for sl in spec['slots'] if sl[2] is not None and any(c[0] and c[0] in have and c[0] not in grafted for c in sl[4])]
     groups = [sl[2] for sl in slots]
     lab, footprint = region_map(race, sex, groups, grafted)
-    have = set.intersection(*[fs.skin_geosets(f) for f in fs.model_files(race, sex) if f.exists()])
     rows = {}
     for p in q(f'SELECT variation_id, geoset_1, geoset_2, geoset_3, geoset_4 FROM characterfacialhairstyles '
                f'WHERE race = {race} AND gender = {sex}'):
@@ -380,6 +391,9 @@ def auto_race(race, sex, q, files):
                 score, _neg, best = max(fits)
                 if cands.get(geo) or score >= FIT_MIN:
                     own[ci][1] = best
+        for ch in own:
+            if ch[0] in PAINT_LOOK.get(key, {}):
+                ch[1] = PAINT_LOOK[key][ch[0]][0]
         choices = own + extra
         if len(choices) > 15:
             sys.exit(f'{key} slot {sl[0]}: {len(choices)} choices with the paint variants (max 15)')
@@ -389,7 +403,8 @@ def auto_race(race, sex, q, files):
                 out.append(None)
                 continue
             piece_no += 1
-            pieces[piece_no] = (v, gi, geo)
+            _look, grp, margin = PAINT_LOOK.get(key, {}).get(geo, (v, {g}, None))
+            pieces[piece_no] = (v, [groups.index(x) for x in sorted(grp)], geo, CLIP[race] if margin is None else margin)
             out.append(piece_no)
         state['slots'][str(sl[0])] = {'group': g, 'extra': [geo for geo, _v in extra], 'pieces': out,
                                       'looks': [v for _g, v in choices]}
@@ -438,8 +453,8 @@ def main():
     for race, sex in AUTO:
         pieces, lab, st, fpr = auto_race(race, sex, q, files)
         state[f'{race}_{sex}'] = st
-        jobs.append((race, sex, {n: (t, (lambda lb, gi, dist, m: lambda block: clip(block[..., 3], lb == gi, dist, m))(
-            lab[t], gi, fpr.distance(geo), CLIP[race])) for n, (t, gi, geo) in pieces.items()}))
+        jobs.append((race, sex, {n: (t, (lambda lb, gis, dist, m: lambda block: clip(block[..., 3], np.isin(lb, gis), dist, m))(
+            lab[t], gis, fpr.distance(geo), m)) for n, (t, gis, geo, m) in pieces.items()}))
         print(f'{FOLDERS[race]} {SEXES[sex]}: {len(pieces)} pieces, reference colour {st["ref_colour"]}, ' +
               ', '.join(f'slot {k}: {len(v["pieces"])} choices ({len(v["extra"])} added)' for k, v in st['slots'].items()))
     for race, sex, pieces in jobs:

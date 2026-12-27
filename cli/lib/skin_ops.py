@@ -1426,6 +1426,7 @@ def graft_model(data: bytearray, cfg: Dict[str, Any]) -> str:
             if 'scale' in cfg:
                 struct.pack_into('<3f', r, 0, *(x * float(cfg['scale']) for x in struct.unpack_from('<3f', r, 0)))
             u, w = struct.unpack_from('<2f', r, 32)
+            w += float(((cfg.get('uv') or {}).get('v_add') or {}).get(str(e['dst']), 0.0))
             struct.pack_into('<2f', r, 32, _graft_uv(u, cfg, e['dst']), w)
             verts += r
         look += e['combo']
@@ -1440,7 +1441,7 @@ def graft_model(data: bytearray, cfg: Dict[str, Any]) -> str:
 def _op_graft(sk: _Skin, model: bytes, cfg: Dict[str, Any]) -> str:
     """skin.graft {"donor_fdid", "donor_sha256", "donor_skin_fdid", "donor_skin_sha256", "skel_fdid", "skel_sha256",
     "geosets": [[donor_id, our_id], ...], "template": 102 | {"<our_id or group>": geoset, "default": geoset},
-    "uv": {"u_from", "u_scale", "u_offset"}, "scale": s (donor = our rig scaled by 1/s), "bone_fallback": true (a donor-only bone rides its parent's twin),
+    "uv": {"u_from", "u_scale", "u_offset", "v_add": {"<our_id>": dv} (slide a piece down the hair strands: tone)}, "scale": s (donor = our rig scaled by 1/s), "bone_fallback": true (a donor-only bone rides its parent's twin),
     "bone_map": {"<donor bone>": our bone} (a model with the same rest pose but its own bones: pairs read off vertices
     both rigs share; wins over the pivot twin),
     "batch": {"<our_id or group>": {"texcombo": n, "material": n}} (the cloned batches draw another texture),
