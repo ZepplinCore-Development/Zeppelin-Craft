@@ -442,8 +442,9 @@ def item_purge_whites(ctx, dry_run):
     """F-081: flag non-vendor white statless gear as disenchantable.
 
     Items stay white (core patch 0033 lowers the disenchant quality gate);
-    each gets a +1 class-relevant stat and a 'Disenchantable.' description
-    as the signal. Vendor-sold items are excluded and reverted to stock.
+    each gets a 'Disenchantable.' description as the signal and no stats, so
+    whites never compete with greens. Items with stock flavor text keep it.
+    Vendor-sold items are excluded and reverted to stock.
     Re-run after adding white gear or changing vendor stock.
     """
     from lib.item.whites import run
@@ -456,8 +457,7 @@ def item_purge_whites(ctx, dry_run):
     if summary['_vendor_reverted']:
         click.echo(f"  Vendor-sold reverted to stock: {len(summary['_vendor_reverted'])}")
     click.echo(f"  Total items covered:   {summary['_total']}")
-    for name in sorted(k for k in summary if not k.startswith('_')):
-        click.echo(f"    +1 {name}: {summary[name]}")
+    click.echo(f"    with stock flavor text (no marker): {summary['_flavored']}")
     for path in written:
         click.echo(click.style(f"  {'would write' if dry_run else '✓'} {path}", fg='green'))
     for entry, name in summary['_skipped_unmapped']:
