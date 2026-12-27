@@ -1008,7 +1008,7 @@
   },
   {
    "source": "projectreforged-wotlk-1.5.5",
-   "note": "I-490 portrait camera: auto framing (zep model portrait-fix, ratio 1.6, y 0.2, min share 0.3).",
+   "note": "I-490 portrait camera: auto framing (zep model portrait-fix, ratio 1.6, y 0.2, min share 0.3). ACI-636: Swim/Fly starts at the flapping variation (the lookup named the gliding one, so it flew with still wings).",
    "base_sha256": "34e129c882e3a016d8152cac8a6904b84efa64fa9c87b1531b7f623b0a7445e4",
    "ops": [
     {
@@ -1025,9 +1025,15 @@
       2.5004
      ],
      "fov": 0.7
+    },
+    {
+     "op": "m2.sequence.lookup",
+     "anim_id": 42,
+     "expect": 17,
+     "value": 14
     }
    ],
-   "result_sha256": "69b8694650698682fad37fcf148f5bf7fde4d1b1639d345f4bf92b1e9f99a4ad",
+   "result_sha256": "bdf13aba84689e6317a153826e969455ed22c0bbbc1aa7fa707c182e23b47e46",
    "base_winner": true
   }
  ],

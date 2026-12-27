@@ -647,6 +647,45 @@ def _op_sequence_flags(data: bytearray, cfg: Dict[str, Any]) -> str:
     return f"sequence[{index}] (animID {anim_id}).flags {before:#x} -> {value:#x}"
 
 
+def _op_sequence_lookup(data: bytearray, cfg: Dict[str, Any]) -> str:
+    """{"op": "m2.sequence.lookup", "anim_id": 42, "expect": 17, "value": 14}
+
+    Point an animation id at another sequence. The client starts at the sequence the lookup names and picks a random
+    variation by following variationNext from there (M2Model.cpp FindSequenceIndex, PickRandomSequenceVariation), so
+    a lookup that names a later variation never plays the ones before it. ACI-636: netherdrake2 named its gliding
+    Swim variation, so the drake flew with still wings. The table is a hash (slot = id % size, then quadratic steps).
+    """
+    if any(k not in cfg for k in ('anim_id', 'expect', 'value')):
+        raise M2OpError("m2.sequence.lookup requires 'anim_id', 'expect' and 'value'")
+    aid, expect, value = int(cfg['anim_id']), int(cfg['expect']), int(cfg['value'])
+    base = read_m2_header(data, allow_no_vertices=True)['base_offset']
+    _require_wotlk(data, base)
+    n, ofs, size, lofs = struct.unpack_from('<4I', data, base + OFS_N_SEQUENCES)
+    if not size:
+        raise M2OpError("m2.sequence.lookup: model has no sequence lookup")
+    if not 0 <= value < n:
+        raise M2OpError(f"m2.sequence.lookup: sequence {value} but model has {n}")
+
+    def anim(i: int) -> int:
+        return struct.unpack_from('<H', data, base + ofs + i * SEQUENCE_STRIDE + SEQ_ANIM_ID_OFFSET)[0]
+
+    if anim(value) != aid:
+        raise M2OpError(f"m2.sequence.lookup: sequence {value} has animID {anim(value)}, expected {aid}")
+    slot = aid % size
+    for step in range(1, size + 2):
+        at = base + lofs + 2 * slot
+        cur = struct.unpack_from('<H', data, at)[0]
+        if cur == 0xFFFF or cur >= n:
+            break
+        if anim(cur) == aid:
+            if cur != expect:
+                raise M2OpError(f"m2.sequence.lookup: animID {aid} is sequence {cur}, expected {expect}")
+            struct.pack_into('<H', data, at, value)
+            return f"sequence lookup animID {aid}: {cur} -> {value}"
+        slot = (slot + step * step) % size
+    raise M2OpError(f"m2.sequence.lookup: animID {aid} is not in the lookup")
+
+
 OFS_N_TEXTURES = 0x50
 TEXTURE_STRIDE = 16
 
@@ -1139,6 +1178,7 @@ OPS: Dict[str, Callable[[bytearray, Dict[str, Any]], str]] = {
     'm2.bone.keybone': _op_bone_keybone,
     'm2.bone.swap_labels': _op_bone_swap_labels,
     'm2.sequence.flags': _op_sequence_flags,
+    'm2.sequence.lookup': _op_sequence_lookup,
     'm2.particle.blend': _op_particle_blend,
     'm2.particle.model': _op_particle_model,
     'm2.particle.life': _op_particle_life,
