@@ -28,7 +28,7 @@ from typing import Callable, Dict, Iterable, List, Optional, Set, Tuple
 
 ROOT = Path('/workspace/project/logs/retail_cache/casc')
 DATA, META, DB = ROOT / 'data', ROOT / 'meta', ROOT / 'files.sqlite'
-PATCH = 'http://us.patch.battle.net:1119/wow'
+PATCH_HOST = 'http://us.patch.battle.net:1119'
 STORE_DIRS = ('creature/', 'item/', 'character/', 'spells/', 'textures/')
 KEYS_URL = 'https://raw.githubusercontent.com/wowdev/TACTKeys/master/WoW.txt'   # community TACT keys
 KEYFILES = [ROOT / 'WoW.txt', Path('/workspace/project/Zeppelin-Tools/Wow Model Viewer/Support Files/tactkeys.txt')]
@@ -68,9 +68,10 @@ def _table(text: str) -> List[Dict[str, str]]:
 
 
 class CDN:
-    def __init__(self, region: str = 'us'):
-        ver = next(r for r in _table(_http(f'{PATCH}/versions').decode()) if r['Region'] == region)
-        cdn = next(r for r in _table(_http(f'{PATCH}/cdns').decode()) if r['Name'] == region)
+    def __init__(self, region: str = 'us', product: str = 'wow'):
+        patch = f'{PATCH_HOST}/{product}'
+        ver = next(r for r in _table(_http(f'{patch}/versions').decode()) if r['Region'] == region)
+        cdn = next(r for r in _table(_http(f'{patch}/cdns').decode()) if r['Name'] == region)
         self.build, self.version = ver['BuildId'], ver['VersionsName']
         self.hosts = cdn['Hosts'].split()
         self.path = cdn['Path']

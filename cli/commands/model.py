@@ -731,6 +731,133 @@ def model_retail_casc(workers, fdids):
         click.echo('  unknown TACT keys: ' + ', '.join(f'{k} ({n})' for k, n in st['encrypted_keys']))
 
 
+@model.command('casc-survey')
+@click.option('--product', default='wow_classic_beta', show_default=True, help='Product on Blizzard\'s patch server')
+@click.option('--map', 'maps', multiple=True, type=int, help='Survey this map: tiles, placed models, their files')
+@click.option('--area', 'areas', multiple=True, type=int, help='The same for one zone (AreaTable id with a world map)')
+@click.option('--race', 'races', multiple=True, type=int, help='The models of a playable race (ChrRaces id)')
+@click.option('--fdid', 'fdids', multiple=True, type=int, help='Download, decode and describe these files')
+@click.option('--out', type=click.Path(file_okay=False), help='Also save the --fdid files here')
+def model_casc_survey(product, maps, areas, races, fdids, out):
+    """ACF-210: which files of a client build are readable and which are sealed (encrypted).
+
+    \b
+    With no option: totals and one line per map that is not in retail or Classic Era.
+    States: open (no encryption), keyed (encrypted, key is public), part (some blocks under a key
+    that is not public), sealed (all of the file under such a key),
+    absent (id not in the build). They come from the build's own tables, so nothing is downloaded
+    for the totals; --map / --area / --race also decode every placed model and WMO root.
+    New = the FileDataID is in neither the retail nor the Classic Era build.
+    Reads the live build only: Blizzard's patch server lists no older ones.
+    Needs about 1.5 GB of memory and 10-60 s.
+
+    \b
+    Examples:
+        zep model casc-survey
+        zep model casc-survey --area 16591              # Riverglades
+        zep model casc-survey --map 2991 --race 95      # Zephras Isle, Skyborne
+        zep model casc-survey --fdid 7198644 --out /tmp/x
+    """
+    from lib import casc_store, casc_survey as cv
+    s = cv.Survey(product)
+    click.echo(f'{product} {s.version}: {len(s.root):,} files, {dict(s.count(s.root))}')
+    if fdids:
+        got = s.fetch(fdids)
+        for f in fdids:
+            d = got.get(f)
+            st, miss = s.state(f)
+            ok = isinstance(d, bytes)
+            click.echo(f'  {f} {st} {" ".join(miss)} ' + (f'{len(d):,} bytes, {cv.describe(d)}' if ok else f'{d!r}'))
+            if ok and out:
+                Path(out).mkdir(parents=True, exist_ok=True)
+                (Path(out) / str(f)).write_bytes(d)
+    if fdids and not (maps or areas or races):
+        return
+    known = set()
+    for p in ('wow', 'wow_classic_era'):
+        known |= casc_store.root(casc_store.CDN(product=p)).keys()
+
+    def line(label, ids):
+        ids = set(ids)
+        new = {i for i in ids if i not in known}
+        bad = sorted(i for i in ids if s.state(i)[0] in ('sealed', 'part', 'absent'))
+        click.echo(f'    {label:<22} {len(ids):>6,} {dict(s.count(ids))}; new {len(new):,} {dict(s.count(new))}'
+                   + (f'; e.g. not readable {bad[:4]}' if bad else '') + (f'; e.g. new {sorted(new)[:4]}' if new else ''))
+
+    def models(m2s):
+        data = s.fetch(m2s)
+        files = {}
+        for d in data.values():
+            if isinstance(d, bytes) and d[:4] == b'MD21':
+                for k, v in cv.m2_files(d).items():
+                    files.setdefault(k, set()).update(v)
+        click.echo(f'    decoded {sum(isinstance(d, bytes) for d in data.values()):,} of {len(set(m2s)):,} M2s')
+        for k, v in files.items():
+            line('M2 ' + k, v)
+
+    names = {int(r['ID']): r for r in cv.table('Map', s.version)}
+    jobs = [(m, None, None) for m in maps]
+    for a in areas:
+        m, t = cv.zone_tiles(a, s.version)
+        jobs.append((m, t, a))
+    if not (jobs or races):
+        fresh = {m: int(r['WdtFileDataID']) for m, r in names.items()
+                 if int(r['WdtFileDataID']) and int(r['WdtFileDataID']) not in known}
+        wdts = s.fetch(fresh.values())
+        for m, w in sorted(fresh.items()):
+            d = wdts.get(w)
+            n = names[m]['MapName_lang']
+            if not isinstance(d, bytes):
+                click.echo(f'  map {m} {n}: WDT {w} {s.state(w)[0]}')
+                continue
+            t = s.tiles(d)
+            click.echo(f'  map {m} {n}: WDT {w}, {len(t)} tiles, {dict(s.count(f for i in t.values() for f in i if f))}')
+        return
+    for m, only, area in jobs:
+        w = int(names[m]['WdtFileDataID'])
+        d = s.fetch([w]).get(w)
+        if not isinstance(d, bytes):
+            raise click.ClickException(f'map {m}: WDT {w} is {s.state(w)[0]}: {d!r}')
+        t = {k: v for k, v in s.tiles(d).items() if only is None or k in only}
+        if area:                                     # keep the tiles whose chunks belong to the zone
+            zone = {int(r['ID']) for r in cv.table('AreaTable', s.version)
+                    if area in (int(r['ID']), int(r['ParentAreaID']))}
+            roots = s.fetch(v[0] for v in t.values() if v[0])
+            t = {k: v for k, v in t.items() if not isinstance(roots.get(v[0]), bytes)
+                 or zone & cv.area_ids(roots[v[0]]).keys()}
+        click.echo(f'  map {m} {names[m]["MapName_lang"]}' + (f', area {area}' if area else '')
+                   + f': WDT {w}, {len(t)} tiles')
+        for i, k in enumerate(cv.TILE_FILES):
+            line('tile ' + k, (v[i] for v in t.values() if v[i]))
+        m2s, wmos = set(), set()
+        objs = s.fetch(v[1] for v in t.values() if v[1])
+        for d in objs.values():
+            if isinstance(d, bytes):
+                a, b = cv.placements(d)
+                m2s |= a
+                wmos |= b
+        g = cv.wdt_wmo(s.fetch([w])[w])
+        wmos |= {g} if g else set()
+        line('placed WMO', wmos)
+        parts = {}
+        for d in s.fetch(wmos).values():
+            if isinstance(d, bytes):
+                for k, v in cv.wmo_files(d).items():
+                    parts.setdefault(k, set()).update(v)
+        for k, v in parts.items():
+            line('WMO ' + k, v)
+        line('placed M2', m2s)
+        models(m2s | parts.get('doodad', set()))
+    for r in races:
+        rows = cv.race_models(r, s.version)
+        click.echo(f'  race {r}: (sex, model, skeleton) {rows}')
+        for f, d in sorted(s.fetch(x for q in rows for x in q[1:] if x).items()):
+            click.echo(f'    {f} {s.state(f)[0]} ' + (f'{len(d):,} bytes, {cv.describe(d)}'
+                                                      if isinstance(d, bytes) else repr(d)))
+        models({q[1] for q in rows})
+        line('customisation texture', cv.race_textures(r, s.version))
+
+
 @model.command('retail-store')
 @click.option('--gender', type=click.Choice(['male', 'female', 'both']), default='male', show_default=True,
               help='Which wardrobe region textures to store')
