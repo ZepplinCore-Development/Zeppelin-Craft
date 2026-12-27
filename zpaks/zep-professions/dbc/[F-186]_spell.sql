@@ -16,7 +16,7 @@
 --     zep-legacy/[BASE,F-044]_spell.sql
 -- Lifeblood rows exist in stock (original_dbc), so only the customized columns are
 -- set here. Stock per-rank base heal (R1 59, R2 95, R3 143, R4 179, R6 719) and
--- target-level lines are unchanged; only R5 differs from stock.
+-- target-level lines are unchanged; only R5 differs from stock (heal, level, level line).
 
 SET @lb_desc = 'Uses your skill in Herbalism to absorb energy and nutrients from the earth, healing you for $<heal> (scales with your maximum health) over $d.  Can be used while stealthed or invisible.';
 SET @lb_tip  = 'Healing $<healtick> every $t1 sec.';
@@ -25,7 +25,7 @@ UPDATE `spell` SET `spell_desc_variable_id` = 200, `spell_desc_enus` = @lb_desc,
 UPDATE `spell` SET `spell_desc_variable_id` = 200, `spell_desc_enus` = @lb_desc, `spell_tooltip_enus` = @lb_tip WHERE `id` = 55480;  -- Rank 2
 UPDATE `spell` SET `spell_desc_variable_id` = 200, `spell_desc_enus` = CONCAT(@lb_desc, 'Target must be level 10 or higher.'), `spell_tooltip_enus` = @lb_tip WHERE `id` = 55500;  -- Rank 3
 UPDATE `spell` SET `spell_desc_variable_id` = 200, `spell_desc_enus` = CONCAT(@lb_desc, 'Target must be level 25 or higher.'), `spell_tooltip_enus` = @lb_tip WHERE `id` = 55501;  -- Rank 4
--- Rank 5 also carries the heal buff: stock is level 40 / base 239 (heal 240); we
+-- Rank 5: text says 25 to match its spell_level (stock 40). It also carries the heal buff: stock is level 40 / base 239 (heal 240); we
 -- make it usable earlier and hit harder at level 25 / base 359 (heal 360).
-UPDATE `spell` SET `spell_desc_variable_id` = 200, `spell_desc_enus` = CONCAT(@lb_desc, 'Target must be level 40 or higher.'), `spell_tooltip_enus` = @lb_tip, `spell_level` = 25, `effect_base_points_1` = 359 WHERE `id` = 55502;  -- Rank 5
+UPDATE `spell` SET `spell_desc_variable_id` = 200, `spell_desc_enus` = CONCAT(@lb_desc, 'Target must be level 25 or higher.'), `spell_tooltip_enus` = @lb_tip, `spell_level` = 25, `effect_base_points_1` = 359 WHERE `id` = 55502;  -- Rank 5
 UPDATE `spell` SET `spell_desc_variable_id` = 200, `spell_desc_enus` = CONCAT(@lb_desc, 'Target must be level 55 or higher.'), `spell_tooltip_enus` = @lb_tip WHERE `id` = 55503;  -- Rank 6
