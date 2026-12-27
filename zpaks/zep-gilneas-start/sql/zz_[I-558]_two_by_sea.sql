@@ -117,28 +117,32 @@ INSERT INTO vehicle_template_accessory (entry, accessory_entry, seat_id, minion,
 -- duration of 60 s dropped every machinist under its catapult one minute after each spawn).
 -- A seated passenger never evades (Creature::SelectVictim returns early on a vehicle) and so stays
 -- "engaged" for good: SMART_EVENT_EVADE and UPDATE_OOC never fire, AGGRO only the first time. Hence
--- row 12 polls (every 5 s, only while it is not melee attacking, condition below) and row 15 (DAMAGED)
--- stops the shelling again in every later fight. Rows 21/22 on the catapult ignore repeats (phase masks).
+-- row 12 polls (every 5 s, only while it is not melee attacking, condition below), and in every later
+-- fight row 15 (DAMAGED) and row 16 (poll every 1 s while it IS melee attacking, for a fight in which
+-- nobody hits it) stop the shelling again. Rows 21/22 on the catapult ignore repeats (phase masks).
+-- DAMAGED needs a max damage in event_param2: 0 there rejects every hit.
 -- Rows 13/14: the catapult's own PASSENGER_BOARDED rows (donor 1-4, phase 1: catapult unselectable
 -- + passive, machinist selectable) never run for the accessory: the machinist boards while the
 -- catapult is still in event phase 0, so seat 0's PASSENGER_NOT_SELECTABLE flag stayed on the
 -- machinist (no nameplate, untargetable) and the catapult stayed a hostile, attackable mob (F-219
 -- 2026-12-17). 1 s after it is summoned (seated by then, in or out of combat) the machinist clears the flag on itself and
 -- tells the catapult (SET_DATA 3 1 -> row 23) to take the manned state.
-DELETE FROM smart_scripts WHERE source_type = 0 AND entryorguid = 36292 AND id IN (10, 11, 12, 13, 14, 15);
+DELETE FROM smart_scripts WHERE source_type = 0 AND entryorguid = 36292 AND id IN (10, 11, 12, 13, 14, 15, 16);
 INSERT INTO smart_scripts (entryorguid, source_type, id, link, event_type, event_phase_mask, event_chance, event_flags, event_param1, event_param2, event_param3, event_param4, event_param5, action_type, action_param1, action_param2, action_param3, action_param4, action_param5, action_param6, target_type, target_param1, target_param2, target_param3, target_param4, target_x, target_y, target_z, target_o, comment) VALUES
   (36292, 0, 10, 0, 6, 0, 100, 0, 0, 0, 0, 0, 0, 45, 1, 1, 0, 0, 0, 0, 12, 1, 0, 0, 0, 0, 0, 0, 0, 'Forsaken Machinist - On Death - Set Data 1 1 Forsaken Catapult (free the catapult, ACI-558)'),
   (36292, 0, 11, 0, 4, 0, 100, 0, 0, 0, 0, 0, 0, 45, 2, 1, 0, 0, 0, 0, 12, 1, 0, 0, 0, 0, 0, 0, 0, 'Forsaken Machinist - On Aggro - Set Data 2 1 Forsaken Catapult (stop shelling, ACI-558)'),
   (36292, 0, 12, 0, 0, 0, 100, 0, 5000, 5000, 5000, 5000, 0, 45, 2, 0, 0, 0, 0, 0, 12, 1, 0, 0, 0, 0, 0, 0, 0, 'Forsaken Machinist - Every 5 s, not attacking anyone (condition) - Set Data 2 0 Forsaken Catapult (resume shelling, ACI-558)'),
   (36292, 0, 13, 14, 0, 0, 100, 0, 1000, 1000, 0, 0, 0, 19, 33554688, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Forsaken Machinist - 1 s after spawn (IC or OOC) - Remove Unit Flags NOT_SELECTABLE, IMMUNE_TO_PC (seat flag, ACI-558)'),
   (36292, 0, 14, 0, 61, 0, 100, 0, 0, 0, 0, 0, 0, 45, 3, 1, 0, 0, 0, 0, 12, 1, 0, 0, 0, 0, 0, 0, 0, 'Forsaken Machinist - Linked - Set Data 3 1 Forsaken Catapult (manned, ACI-558)'),
-  (36292, 0, 15, 0, 32, 0, 100, 0, 0, 0, 0, 0, 0, 45, 2, 1, 0, 0, 0, 0, 12, 1, 0, 0, 0, 0, 0, 0, 0, 'Forsaken Machinist - On Damaged - Set Data 2 1 Forsaken Catapult (stop shelling, later fights, ACI-558)');
+  (36292, 0, 15, 0, 32, 0, 100, 0, 1, 9999999, 0, 0, 0, 45, 2, 1, 0, 0, 0, 0, 12, 1, 0, 0, 0, 0, 0, 0, 0, 'Forsaken Machinist - On Damaged - Set Data 2 1 Forsaken Catapult (stop shelling, later fights, ACI-558)'),
+  (36292, 0, 16, 0, 0, 0, 100, 0, 1000, 1000, 1000, 1000, 0, 45, 2, 1, 0, 0, 0, 0, 12, 1, 0, 0, 0, 0, 0, 0, 0, 'Forsaken Machinist - Every 1 s, attacking someone (condition) - Set Data 2 1 Forsaken Catapult (stop shelling, ACI-558)');
 
--- Row 12 only while the machinist is not melee attacking (21 UNIT_STATE, 2 = UNIT_STATE_MELEE_ATTACKING;
+-- Row 12 only while the machinist is not melee attacking, row 16 only while it is (21 UNIT_STATE, 2 = UNIT_STATE_MELEE_ATTACKING;
 -- ConditionTarget 1 = itself).
-DELETE FROM conditions WHERE SourceTypeOrReferenceId = 22 AND SourceGroup = 13 AND SourceEntry = 36292 AND SourceId = 0;
+DELETE FROM conditions WHERE SourceTypeOrReferenceId = 22 AND SourceGroup IN (13, 17) AND SourceEntry = 36292 AND SourceId = 0;
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, ErrorType, ErrorTextId, ScriptName, Comment) VALUES
-  (22, 13, 36292, 0, 0, 21, 1, 2, 0, 0, 1, 0, 0, '', 'Forsaken Machinist row 12 (resume shelling): only while not melee attacking (ACI-558)');
+  (22, 13, 36292, 0, 0, 21, 1, 2, 0, 0, 1, 0, 0, '', 'Forsaken Machinist row 12 (resume shelling): only while not melee attacking (ACI-558)'),
+  (22, 17, 36292, 0, 0, 21, 1, 2, 0, 0, 0, 0, 0, '', 'Forsaken Machinist row 16 (stop shelling): only while melee attacking (ACI-558)');
 
 -- ============================================================
 -- 3. The catapult
