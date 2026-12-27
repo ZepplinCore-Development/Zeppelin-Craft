@@ -265,3 +265,149 @@ def display_fill(ours: Sequence[str], siblings: Iterable[Sequence[str]], has_nam
         top = tup[0][1]
         out[i], how[i] = sorted(n for n, c in tup if c == top)[0], 'common'
     return tuple(out), how
+
+
+def slot_points(m2: bytes, skin: bytes, slot: int, geoset_data: int = 0):
+    """(centres N x 3, UVs N x 2) of the triangles whose base batch (material layer 0) samples skin slot
+    `slot` (0..2) on a geoset the display shows."""
+    import struct
+    import numpy as np
+    nv, ov = struct.unpack_from('<II', m2, 0x3C)
+    ni, oi, nt, ot, _, _, _, osub, _, ob = struct.unpack_from('<10I', skin, 4)
+    vert = np.frombuffer(m2, '<f4', nv * 12, ov).reshape(nv, 12)
+    idx, tri = np.frombuffer(skin, '<u2', ni, oi), np.frombuffer(skin, '<u2', nt, ot)
+    pos, uv = [], []
+    for b in sf.drawn(m2, skin).get(slot, []):
+        if b['layer'] or not visible(b['geoset'], geoset_data):
+            continue
+        sub = struct.unpack_from('<H', skin, ob + 24 * b['batch'] + 4)[0]
+        level, _, _, ts, tc = struct.unpack_from('<5H', skin, osub + 48 * sub + 2)
+        ts += level << 16
+        q = vert[idx[tri[ts:ts + tc]]].reshape(-1, 3, 12)
+        pos.append(q[:, :, :3].mean(axis=1))
+        uv.append(q[:, :, 8:10].mean(axis=1))
+    if not pos:
+        return np.zeros((0, 3)), np.zeros((0, 2))
+    return np.concatenate(pos), np.concatenate(uv)
+
+
+def uv_shift(new, old) -> float:
+    """How far a body part moved on the texture between two meshes (slot_points of each): the median UV
+    distance (wrapped, 0..0.7) between a triangle and the best of the 6 nearest triangles of the other mesh,
+    both scaled to a unit box, left and right folded together. 1.0 when either has no triangle.
+    Over all 305 curated mesh slots with a stock twin (ACI-604) the values split in two groups: < 0.08 (13
+    slots, the stock layout kept) and > 0.12 (a new layout). Comparing only the covered texture AREA does
+    not work: the retail and stock ethereal robes both cover the whole sheet."""
+    import numpy as np
+    (p, u), (q, v) = new, old
+    if not len(p) or not len(q):
+        return 1.0
+    if len(p) > 600:
+        k = np.linspace(0, len(p) - 1, 600).astype(int)
+        p, u = p[k], u[k]
+
+    def unit(a):
+        a = (a - a.min(axis=0)) / np.maximum(np.ptp(a, axis=0), 1e-6)
+        a[:, 1] = abs(a[:, 1] - 0.5)
+        return a
+    near = np.argsort(((unit(p)[:, None] - unit(q)[None]) ** 2).sum(axis=2), axis=1)[:, :6]
+    d = np.abs(u[:, None] - v[near])
+    d = np.minimum(d % 1, 1 - d % 1)
+    return float(np.median(np.hypot(d[..., 0], d[..., 1]).min(axis=1)))
+
+
+def small_blp(path, side: int = 128):
+    """The BLP as an image from its first mip with no edge over `side`: Pillow decodes DXT in pure Python,
+    so mip 0 of an HD skin costs up to a second (mip 0 when the file has no such mip or is paletted)."""
+    import io
+    import struct
+    from PIL import Image
+    from lib.wardrobe.blp import read_blp
+    d = bytearray(Path(path).read_bytes())
+    if d[:4] != b'BLP2' or d[8] != 2:
+        return read_blp(str(path))
+    w, h = struct.unpack_from('<2I', d, 12)
+    k = 0
+    while max(w >> k, h >> k) > side:
+        k += 1
+    off, ln = struct.unpack_from('<I', d, 20 + 4 * k)[0], struct.unpack_from('<I', d, 84 + 4 * k)[0]
+    if not k or not off or not ln or min(w >> k, h >> k) < 4:
+        return read_blp(str(path))
+    struct.pack_into('<2I', d, 12, w >> k, h >> k)
+    struct.pack_into('<I', d, 20, off)
+    struct.pack_into('<I', d, 84, ln)
+    return Image.open(io.BytesIO(bytes(d))).convert('RGBA')
+
+
+def stock_layout(cdi: Dict[int, dict], cmd: Dict[int, dict], m2_file, blp_file, only: Optional[set] = None,
+                 swapped=lambda path_n: True, min_shift: float = 0.1, min_corr: float = 0.5) -> List[dict]:
+    """ACI-604: displays whose SHIPPED skin still has the stock picture layout on a mesh with another UV layout
+    (kind LAYOUT): the name ships, so audit() passes it, but the picture lands on the wrong body parts
+    (Defias Strip Miner: a face drawn from the wooden chest of the stock peasant sheet).
+
+    A finding needs both: the mesh draws the body parts elsewhere on the texture than the stock mesh
+    (uv_shift over min_shift from every stock slot), and the shipped BLP is the stock picture
+    (correlation of 64x64 greys above min_corr; an HD repaint of the stock picture counts as stock).
+    It does not see a skin made for ANOTHER new mesh (Nexus-King Salhadaar's EtherialSkinRobeBWhite was such
+    a repaint, 23581 slot 1 too). Hint for those: siblings with the same stock name were renamed, this one not.
+    It is a candidate list, so look at each one: a small glow batch can move on its texture without harm
+    (nightsaber2mountarmored eye glow), and some stock rows name odd skins on purpose (20529 spittle).
+    m2_file(path_n) / blp_file(path_n) -> Path | None as the client loads them; swapped(path_n) -> bool."""
+    import numpy as np
+    from PIL import Image
+    from lib import model_sources as ms
+    scdi, scmd = ms.load_stock_dbc()
+    points, shifts, greys, out = {}, {}, {}, []
+
+    def pts(m2, skin, slot, gd):
+        k = (str(m2), slot, gd)
+        if k not in points:
+            points[k] = slot_points(m2.read_bytes(), skin.read_bytes(), slot, gd)
+        return points[k]
+
+    def shift(a, askin, b, bskin, slot, gd):
+        k = (str(a), str(b), slot, gd)
+        if k not in shifts:
+            shifts[k] = min(uv_shift(pts(a, askin, slot, gd), pts(b, bskin, j, gd)) for j in range(3))
+        return shifts[k]
+
+    def grey(f):
+        if str(f) not in greys:
+            a = np.asarray(small_blp(f).convert('L').resize((64, 64), Image.BOX), float)
+            greys[str(f)] = a - a.mean()
+        return greys[str(f)]
+
+    for did in sorted(cdi):
+        row = cdi[did]
+        if (only is not None and did not in only) or int(row.get('extended_display_info_id') or 0):
+            continue
+        m = cmd.get(int(row.get('model_id') or 0))
+        path = norm_model(m.get('model_path')) if m else ''
+        if not path or not swapped(path):
+            continue
+        sm = scmd.get(int(scdi[did]['model_id'])) if did in scdi else None
+        spath = norm_model(sm['model_path']) if sm else path
+        new, old = m2_file(path), ms.stock_asset(spath)
+        nskin, oskin = m2_file(path[:-3] + '00.skin'), ms.stock_asset(spath[:-3] + '00.skin')
+        if not (new and old and nskin and oskin):
+            continue
+        gd = int(row.get('creature_geoset_data') or 0)
+        for i, name in enumerate(names(row)):
+            if not name:
+                continue
+            f = blp_file(path.rsplit('/', 1)[0] + '/' + name.lower() + '.blp')
+            s = ms.stock_asset(spath.rsplit('/', 1)[0] + '/' + name.lower() + '.blp')
+            if not f or not s:
+                continue
+            n = len(pts(new, nskin, i, gd)[0])
+            if not n:
+                continue
+            moved = shift(new, nskin, old, oskin, i, gd)
+            if moved <= min_shift:
+                continue
+            x, y = grey(f), grey(s)
+            corr = float((x * y).sum() / max(1e-6, float(np.sqrt((x * x).sum() * (y * y).sum()))))
+            if corr > min_corr:
+                out.append({'display': did, 'model': path, 'slot': i + 1, 'kind': 'LAYOUT', 'name': name,
+                            'shift': moved, 'corr': corr, 'tris': n})
+    return out

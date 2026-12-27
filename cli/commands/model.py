@@ -2385,12 +2385,18 @@ def model_scene(at, map_id, out, facing, distance, pitch, turn, slide, bounce, s
         click.echo(f"{rep['gif']}  {rep['frames']} frames {rep['width']}x{rep['height']}, {rep['colours']} colours, "
                    f"{rep['size'] / 1e6:.1f} MB")
 
+
 @model.command('skin-slots')
 @click.option('--zpak', 'zpaks', multiple=True,
               help='Only displays this zpak\'s dbc/ SQL writes (repeatable), e.g. zep-gilneas-start')
 @click.option('--display', 'displays', multiple=True, type=int, help='Only these display ids (repeatable)')
 @click.option('--spawned-only', is_flag=True, help='Only displays a creature_template_model row uses')
-def model_skin_slots(zpaks, displays, spawned_only):
+@click.option('--fill-sql', type=click.Path(dir_okay=False),
+              help='Write an idempotent DBC SQL file filling each BLANK slot from its siblings (lib.skin_slots.sibling_fill)')
+@click.option('--layout', is_flag=True,
+              help='Also list shipped skins with the STOCK picture layout on a swapped mesh whose UVs differ (LAYOUT)')
+@click.option('--tag', default='I-604', show_default=True, help='Tracker tag for the --fill-sql header')
+def model_skin_slots(zpaks, displays, spawned_only, fill_sql, layout, tag):
     """ACI-564: displays whose LOADED model reads a skin slot the display leaves blank (draws WHITE).
 
     For every live CreatureDisplayInfo row (character-model rows with an extra are skipped) it loads the
@@ -2404,6 +2410,8 @@ def model_skin_slots(zpaks, displays, spawned_only):
                defect, the unset texture binds the renderer's white default, an additive white wash
                (HD water elemental slot 2, which the pack's own row 28992 fills with watersplasharm)
       STOCK    blank, but the mesh is the stock one: the row draws as in the stock client (Blizzard test rows)
+      LAYOUT   (--layout only) the skin ships, but it is the stock picture on a mesh with other UVs, so it
+               lands on the wrong body parts; candidates, look at each one (lib.skin_slots.stock_layout)
 
     A slot counts only when a batch of the loaded <name>00.skin, on a geoset the display shows
     (creature_geoset_data), samples it: HD meshes carry type 11/12/13 records no batch reads (ACI-604).
@@ -2422,6 +2430,7 @@ def model_skin_slots(zpaks, displays, spawned_only):
     Examples:
         zep model skin-slots --zpak zep-gilneas-start --zpak zep-goblin-start
         zep model skin-slots --display 30492
+        zep model skin-slots --spawned-only --layout
         zep model skin-slots --spawned-only --fill-sql 'zpaks/zep-hd-curated/dbc/[I-604]_creaturedisplayinfo.sql'
     """
     from commands.terrain import _dbc_query
@@ -2479,6 +2488,8 @@ def model_skin_slots(zpaks, displays, spawned_only):
         return p in win or ms.stock_asset(p) is not None
 
     found = skin_slots.audit(cdi, cmd, m2_file, has_blp, only, skin_file=skin_file)
+    if layout:
+        found += skin_slots.stock_layout(cdi, cmd, m2_file, m2_file, only, swapped=lambda p: p in win)
     for f in found:
         src = win.get(f['model'], ('stock',))[0]
         if f['kind'] == 'BLANK' and src == 'stock':
