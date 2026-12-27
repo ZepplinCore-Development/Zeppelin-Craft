@@ -270,8 +270,8 @@ def resolve(result: dict, ix: ai.AssetIndex, choices: dict, zpaks: List[dict], l
             if f is None and fpath not in want and fpath in base and not hc._is_stock(base[fpath].file) and \
                     _recipe_flag(hcf.recipes()[fpath], 'base_winner'):
                 # today's winner, which no pick touched (it never enters `want`): a recipe marked base_winner
-                # applies to it too (I-490: the Infernal pet's infernalH.m2). Opt-in: 22 older recipes match
-                # base winners and never shipped; switching them all on is its own, tested change
+                # applies to it too (I-490: the Infernal pet's infernalH.m2). Opt-in: a recipe on a winner is tested
+                # before it gets the flag. 10 particle-blend ones stay off: our retail conversion ships there (I-395)
                 f = base[fpath].file
             if f is None or fixed_dir in f.parents or (before is not None and before.get(fpath) == f):
                 continue

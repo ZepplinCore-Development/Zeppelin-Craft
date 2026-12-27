@@ -154,7 +154,8 @@
      "value": 1
     }
    ],
-   "ship": []
+   "ship": [],
+   "base_winner": true
   }
  ],
  "creature/drakegrand2/drakemount2grandalex.m2": [
@@ -184,7 +185,8 @@
      "value": 1
     }
    ],
-   "ship": []
+   "ship": [],
+   "base_winner": true
   }
  ],
  "creature/drakegrand2/drakemount2grandhalion.m2": [
@@ -214,7 +216,8 @@
      "value": 1
     }
    ],
-   "ship": []
+   "ship": [],
+   "base_winner": true
   }
  ],
  "creature/drakegrand2/drakemount2grandmalygos.m2": [
@@ -244,7 +247,8 @@
      "value": 1
     }
    ],
-   "ship": []
+   "ship": [],
+   "base_winner": true
   }
  ],
  "creature/drakegrand2/drakemount2grandnefarian.m2": [
@@ -304,7 +308,8 @@
      "value": 1
     }
    ],
-   "ship": []
+   "ship": [],
+   "base_winner": true
   }
  ],
  "creature/drakegrand2/drakemount2grandonyxia.m2": [
@@ -364,7 +369,8 @@
      "value": 1
     }
    ],
-   "ship": []
+   "ship": [],
+   "base_winner": true
   }
  ],
  "creature/drakegrand2/drakemount2grandysera.m2": [
@@ -394,7 +400,8 @@
      "value": 1
     }
    ],
-   "ship": []
+   "ship": [],
+   "base_winner": true
   }
  ],
  "creature/drakemount2/drakemount2.m2": [
@@ -484,7 +491,8 @@
      "value": 1
     }
    ],
-   "ship": []
+   "ship": [],
+   "base_winner": true
   }
  ],
  "creature/drakemount2/drakemount2elite.m2": [
@@ -514,7 +522,8 @@
      "value": 1
     }
    ],
-   "ship": []
+   "ship": [],
+   "base_winner": true
   }
  ],
  "creature/drakonid2/drakonid2.m2": [
@@ -734,7 +743,8 @@
    ],
    "ship": [
     "creature/elitegryphon/elitegryphon.blp"
-   ]
+   ],
+   "base_winner": true
   }
  ],
  "creature/gryphon2/gryphon.m2": [
@@ -1179,7 +1189,8 @@
      "value": 1
     }
    ],
-   "ship": []
+   "ship": [],
+   "base_winner": true
   }
  ],
  "creature/ridingraptor/zulgurubraptor.m2": [
@@ -1274,7 +1285,8 @@
    ],
    "ship": [
     "creature/flyingpanther/siberiantigergodwiskers.blp"
-   ]
+   ],
+   "base_winner": true
   }
  ],
  "creature/tiger2/tigernohair.m2": [
