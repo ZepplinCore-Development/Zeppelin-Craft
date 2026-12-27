@@ -232,9 +232,9 @@ UPDATE `spell` SET `effect_apply_aura_name_3` = 79, `effect_bonus_multiplier_3` 
 UPDATE `spell` SET `effect_apply_aura_name_3` = 79, `effect_bonus_multiplier_3` = '1.0000000000000000' WHERE `id` = 8408;
 UPDATE `spell` SET `effect_apply_aura_name_3` = 79, `effect_bonus_multiplier_3` = '1.0000000000000000' WHERE `id` = 8492;
 -- [F-014] relocated: UPDATE for spell 8494 now lives in zpaks/zep-classes/dbc/[F-014]_spell.sql
-UPDATE `spell` SET `cast_time_index` = 10, `spell_tooltip_flags` = 16712190 WHERE `id` = 8613;
-UPDATE `spell` SET `cast_time_index` = 10, `spell_tooltip_flags` = 16712190 WHERE `id` = 8617;
-UPDATE `spell` SET `cast_time_index` = 10, `spell_tooltip_flags` = 16712190 WHERE `id` = 8618;
+UPDATE `spell` SET `spell_tooltip_flags` = 16712190 WHERE `id` = 8613;
+UPDATE `spell` SET `spell_tooltip_flags` = 16712190 WHERE `id` = 8617;
+UPDATE `spell` SET `spell_tooltip_flags` = 16712190 WHERE `id` = 8618;
 UPDATE `spell` SET `max_level` = 80, `effect_real_points_per_level_1` = '0E-16', `spell_subtext_flags` = 16712190, `spell_tooltip_flags` = 16712190 WHERE `id` = 9053;
 UPDATE `spell` SET `max_level` = 80, `effect_real_points_per_level_1` = '0E-16', `spell_subtext_flags` = 16712190, `spell_tooltip_flags` = 16712190 WHERE `id` = 9532;
 UPDATE `spell` SET `max_level` = 80, `effect_real_points_per_level_1` = '0E-16', `spell_subtext_flags` = 16712190, `spell_tooltip_flags` = 16712190 WHERE `id` = 9613;
@@ -248,7 +248,7 @@ UPDATE `spell` SET `cast_time_index` = 14, `spell_tooltip_flags` = 16712190, `sp
 UPDATE `spell` SET `proc_charges` = 0, `spell_desc_enus` = 'The caster is surrounded by balls of lightning.  When a spell, melee or ranged attack hits the caster, the attacker will be struck for $26370s1 Nature damage.  This expends one lightning ball.  Only one ball will fire every few seconds.  Lasts $d.  Only one Elemental Shield can be active on the Shaman at any one time.', `spell_tooltip_enus` = 'Causes $26370s1 Nature damage to attacker on hit. ' WHERE `id` = 10431;
 UPDATE `spell` SET `proc_charges` = 0, `spell_desc_enus` = 'The caster is surrounded by balls of lightning.  When a spell, melee or ranged attack hits the caster, the attacker will be struck for $26363s1 Nature damage.  This expends one lightning ball.  Only one ball will fire every few seconds.  Lasts $d.  Only one Elemental Shield can be active on the Shaman at any one time.', `spell_tooltip_enus` = 'Causes $26363s1 Nature damage to attacker on hit.  ' WHERE `id` = 10432;
 UPDATE `spell` SET `spell_subtext_flags` = 16712190, `spell_tooltip_flags` = 16712190 WHERE `id` = 10716;
-UPDATE `spell` SET `cast_time_index` = 10, `spell_tooltip_flags` = 16712190 WHERE `id` = 10768;
+UPDATE `spell` SET `spell_tooltip_flags` = 16712190 WHERE `id` = 10768;
 -- [F-014] relocated: UPDATE for spell 11175 now lives in zpaks/zep-classes/dbc/[F-014]_spell.sql
 -- [F-014] relocated: UPDATE for spell 11189 now lives in zpaks/zep-classes/dbc/[F-014]_spell.sql
 -- [F-014] relocated: UPDATE for spell 11247 now lives in zpaks/zep-classes/dbc/[F-014]_spell.sql
@@ -382,7 +382,7 @@ UPDATE `spell` SET `reagent_1` = 0, `reagent_count_1` = 0, `spell_subtext_flags`
 UPDATE `spell` SET `reagent_1` = 0, `reagent_count_1` = 0 WHERE `id` = 32272;
 UPDATE `spell` SET `stack_amount` = 10, `effect_base_points_2` = -6, `effect_base_points_3` = -6, `spell_subtext_flags` = 16712190 WHERE `id` = 32346;
 UPDATE `spell` SET `cast_time_index` = 14, `spell_subtext_flags` = 16712190, `spell_desc_flags` = 16712190, `spell_tooltip_flags` = 16712190, `spell_class_set` = 14, `spell_class_mask_1` = 2 WHERE `id` = 32605;
-UPDATE `spell` SET `cast_time_index` = 10, `spell_tooltip_flags` = 16712190 WHERE `id` = 32678;
+UPDATE `spell` SET `spell_tooltip_flags` = 16712190 WHERE `id` = 32678;
 UPDATE `spell` SET `reagent_1` = 58302, `power_cost_percentage` = 0 WHERE `id` = 32999;
 UPDATE `spell` SET `reagent_1` = 0, `reagent_count_1` = 0, `spell_subtext_flags` = 16712190, `spell_tooltip_flags` = 16712190 WHERE `id` = 33690;
 UPDATE `spell` SET `proc_charges` = 0 WHERE `id` = 33736;
@@ -407,7 +407,7 @@ UPDATE `spell` SET `reagent_1` = 58302, `power_cost_percentage` = 0 WHERE `id` =
 UPDATE `spell` SET `reagent_1` = 58302, `power_cost_percentage` = 0 WHERE `id` = 48162;
 UPDATE `spell` SET `reagent_1` = 58302 WHERE `id` = 48470;
 UPDATE `spell` SET `spell_tooltip_flags` = 16712190, `spell_class_set` = 14, `spell_class_mask_1` = 2 WHERE `id` = 50300;
-UPDATE `spell` SET `cast_time_index` = 10, `spell_tooltip_flags` = 16712190 WHERE `id` = 50305;
+UPDATE `spell` SET `spell_tooltip_flags` = 16712190 WHERE `id` = 50305;
 UPDATE `spell` SET `attributes` = 16842768, `cast_time_index` = 14, `spell_tooltip_flags` = 16712190, `spell_class_set` = 14, `spell_class_mask_1` = 4 WHERE `id` = 50310;
 UPDATE `spell` SET `spell_icon_id` = 2598, `spell_desc_enus` = 'Clap back for $s1 damage at any target that strikes you for the next $d.', `spell_tooltip_enus` = 'Clap back when struck.' WHERE `id` = 50433;
 UPDATE `spell` SET `proc_charges` = 0, `spell_desc_enus` = 'The caster is surrounded by globes of water, granting $s2 mana per 5 sec.  When a spell, melee or ranged attack hits the caster, $52128s1 mana is restored to the caster. Activate once every few seconds.  Lasts $d.  Only one Elemental Shield can be active on the Shaman at any one time.', `spell_tooltip_enus` = '$s2 mana per 5 sec.  Attacks and spells used against you restore $52128s1 mana.' WHERE `id` = 52127;

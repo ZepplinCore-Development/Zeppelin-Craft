@@ -2440,12 +2440,9 @@ INSERT INTO `spell` SET
     `school_mask` = 1,
     `effect_bonus_multiplier_1` = 1.0;
 
--- Tag skinning ability spells with SpellFamily 14, mask 8 (Skinning)
--- Required for cast time reduction aura to affect skinning
-UPDATE spell SET spell_class_set = 14, spell_class_mask_1 = 8 WHERE ID IN (8613, 8617, 8618, 10768, 32678, 50305) AND spell_class_set != 14;
-
--- Fix skinning ability cast time: index 10 (1.0s) → index 11 (2.0s)
-UPDATE spell SET cast_time_index = 11 WHERE ID IN (8613, 8617, 8618, 10768, 32678, 50305) AND cast_time_index = 10;
+-- Skinning ranks: SpellFamily 14, mask 8 (so the knives' and Flayer's cast time mods hit them)
+-- and a 2.0 s base cast (index 11). Flayer is a flat -1.0 s, so a 1.0 s base made it instant (ACI-649).
+UPDATE spell SET spell_class_set = 14, spell_class_mask_1 = 8, cast_time_index = 11 WHERE ID IN (8613, 8617, 8618, 10768, 32678, 50305);
 
 -- Retarget the Worgen racial Flayer (68978) onto the relocated Skinning family.
 -- mod-worgoblin INSERTs Flayer as SpellFamily 3 (Mage) with its cast-time spellmod
