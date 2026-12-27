@@ -1,0 +1,580 @@
+{
+  "zone": 36,
+  "map": 0,
+  "zone_name": "Alterac Mountains",
+  "slot": 8,
+  "items_first": 86240,
+  "world_map_area": 15,
+  "bonding": 1,
+  "hubs": {
+    "A": {
+      "redpath": {
+        "npc": 2263,
+        "name": "Marshal Redpath",
+        "place": "Southshore in Hillsbrad Foothills",
+        "x": -852.9,
+        "y": -516.5,
+        "world_map_area": 24
+      },
+      "maleb": {
+        "npc": 2276,
+        "name": "Magistrate Henry Maleb",
+        "place": "Southshore in Hillsbrad Foothills",
+        "x": -861.0,
+        "y": -473.7,
+        "world_map_area": 24
+      },
+      "dibbs": {
+        "npc": 2277,
+        "name": "Loremaster Dibbs",
+        "place": "Southshore in Hillsbrad Foothills",
+        "x": -817.9,
+        "y": -551.6,
+        "world_map_area": 24
+      },
+      "jessen": {
+        "npc": 2430,
+        "name": "Chef Jessen",
+        "place": "Southshore in Hillsbrad Foothills",
+        "x": -851.8,
+        "y": -593.7,
+        "world_map_area": 24
+      },
+      "malvew": {
+        "npc": 2382,
+        "name": "Darren Malvew",
+        "place": "Southshore in Hillsbrad Foothills",
+        "x": -793.9,
+        "y": -610.8,
+        "world_map_area": 24
+      },
+      "farren": {
+        "npc": 2228,
+        "name": "Lieutenant Farren Orinelle",
+        "place": "Southshore in Hillsbrad Foothills",
+        "x": -845.6,
+        "y": -580.2,
+        "world_map_area": 24
+      }
+    },
+    "H": {
+      "krusk": {
+        "npc": 2229,
+        "name": "Krusk",
+        "place": "Tarren Mill in Hillsbrad Foothills",
+        "x": -40.7,
+        "y": -957.0,
+        "world_map_area": 24
+      },
+      "humbert": {
+        "npc": 2419,
+        "name": "Deathguard Humbert",
+        "place": "Tarren Mill in Hillsbrad Foothills",
+        "x": -31.1,
+        "y": -941.5,
+        "world_map_area": 24
+      },
+      "samsa": {
+        "npc": 2418,
+        "name": "Deathguard Samsa",
+        "place": "Tarren Mill in Hillsbrad Foothills",
+        "x": -20.3,
+        "y": -920.9,
+        "world_map_area": 24
+      },
+      "lydon": {
+        "npc": 2216,
+        "name": "Apothecary Lydon",
+        "place": "Tarren Mill in Hillsbrad Foothills",
+        "x": -6.6,
+        "y": -899.4,
+        "world_map_area": 24
+      },
+      "belvaril": {
+        "npc": 2437,
+        "name": "Keeper Bel'varil",
+        "place": "Tarren Mill in Hillsbrad Foothills",
+        "x": -46.6,
+        "y": -901.3,
+        "world_map_area": 24
+      },
+      "melisara": {
+        "npc": 2278,
+        "name": "Melisara",
+        "place": "Tarren Mill in Hillsbrad Foothills",
+        "x": -40.5,
+        "y": -937.5,
+        "world_map_area": 24
+      },
+      "hinott": {
+        "npc": 2391,
+        "name": "Serge Hinott",
+        "place": "Tarren Mill in Hillsbrad Foothills",
+        "x": -9.3,
+        "y": -905.5,
+        "world_map_area": 24
+      }
+    }
+  },
+  "reward": {
+    "xp_difficulty": 5,
+    "money": 2200,
+    "rep_value": 5
+  },
+  "demote": [],
+  "rares": [],
+  "stock": [
+    2258,
+    2447,
+    2452,
+    2453,
+    14221,
+    14222,
+    14223,
+    14281
+  ],
+  "stock_areas": {
+    "2258": "Strahnbrad",
+    "2447": "Chillwind Point",
+    "2452": "Ruins of Alterac",
+    "2453": "Crushridge Hold",
+    "14221": "Strahnbrad",
+    "14222": "Dalaran Crater",
+    "14223": "Dandred's Fold",
+    "14281": "Sofera's Naze"
+  },
+  "stock_trophies": [
+    {
+      "key": "stone_fury",
+      "entry": 2258,
+      "trophy": {
+        "name": "Stone Fury's Core",
+        "display": 136478,
+        "description": "It hums when you hold it close to the ground."
+      },
+      "quests": {
+        "A": {
+          "ender_key": "maleb",
+          "title": "The Fury Beneath",
+          "details": "This stone was the core of Stone Fury, an elemental that shook the hills near Strahnbrad. Travellers on the road felt the ground tremble long before they saw it.$B$BMagistrate Henry Maleb in Southshore has heard the reports of tremors in the mountains. Show him what caused them.",
+          "objectives": "Bring Stone Fury's Core to Magistrate Henry Maleb in Southshore.",
+          "request": "Is that stone humming, $N?",
+          "offer": "So the tremors had a name. We feared the mountain itself was coming down on us.$B$BSouthshore will sleep better tonight. You have our thanks, $N."
+        },
+        "H": {
+          "ender_key": "belvaril",
+          "title": "The Fury Beneath",
+          "details": "This stone was the core of Stone Fury, an elemental that shook the hills near Strahnbrad. Travellers on the road felt the ground tremble long before they saw it.$B$BKeeper Bel'varil in Tarren Mill studies magic of every kind. Take the core to him.",
+          "objectives": "Bring Stone Fury's Core to Keeper Bel'varil in Tarren Mill.",
+          "request": "I felt that stone before I saw it, $N. Set it down gently.",
+          "offer": "An elemental core, and still awake. I have only read about such things.$B$BThe Undercity will want to hear of this. You have earned your reward, $N."
+        }
+      },
+      "green": {
+        "base": 4717,
+        "name": "Stonefury Girdle",
+        "ilvl": 39,
+        "req": 34,
+        "class": "paladin",
+        "role": "healer"
+      },
+      "blue": {
+        "base": 4983,
+        "name": "Fury of the Uplands",
+        "ilvl": 39,
+        "req": 34,
+        "class": "warrior",
+        "role": "melee"
+      }
+    },
+    {
+      "key": "narillasanz",
+      "entry": 2447,
+      "trophy": {
+        "name": "Narillasanz's Horn",
+        "display": 135149,
+        "description": "Scorched at the tip and warm to the touch."
+      },
+      "quests": {
+        "A": {
+          "ender_key": "dibbs",
+          "title": "The Drake of Chillwind Point",
+          "details": "This horn was broken from the head of Narillasanz, the red drake that hunted above Chillwind Point. Few who saw its shadow on the snow lived to speak of it.$B$BLoremaster Dibbs in Southshore collects the old tales of these mountains. Bring him the end of this one.",
+          "objectives": "Bring Narillasanz's Horn to Loremaster Dibbs in Southshore.",
+          "request": "You smell of smoke, $N. What have you been fighting?",
+          "offer": "Narillasanz! I have three tales about that drake, and in each of them the hero is eaten.$B$BNow I can write a fourth. Take this, $N, and tell me everything."
+        },
+        "H": {
+          "ender_key": "krusk",
+          "title": "The Drake of Chillwind Point",
+          "details": "This horn was broken from the head of Narillasanz, the red drake that hunted above Chillwind Point. Few who saw its shadow on the snow lived to speak of it.$B$BKrusk in Tarren Mill respects a warrior who can face a dragon. Show him the horn.",
+          "objectives": "Bring Narillasanz's Horn to Krusk in Tarren Mill.",
+          "request": "You have a trophy there, $N. Let me see it.",
+          "offer": "A dragon's horn! There are warriors in Orgrimmar with less to boast about.$B$BLok'tar, $N. You honor the Horde."
+        }
+      },
+      "green": {
+        "base": 6428,
+        "name": "Narillasanz's Ember Gloves",
+        "ilvl": 46,
+        "req": 41,
+        "class": "mage",
+        "role": "caster"
+      },
+      "blue": {
+        "base": 8135,
+        "name": "Drakescale Bulwark",
+        "ilvl": 46,
+        "req": 41,
+        "class": "warrior",
+        "role": "tank"
+      }
+    },
+    {
+      "key": "skhowl",
+      "entry": 2452,
+      "trophy": {
+        "name": "Skhowl's Black Pelt",
+        "display": 141502,
+        "description": "Thick, matted and black as the ruins at night."
+      },
+      "quests": {
+        "A": {
+          "ender_key": "malvew",
+          "title": "The Howl in the Ruins",
+          "details": "This black pelt belonged to Skhowl, the beast that prowled the Ruins of Alterac. At night its howl carried down the mountain as far as the farms of Hillsbrad.$B$BDarren Malvew in Southshore keeps horses, and they have not had a quiet night in months. He will want to see this.",
+          "objectives": "Bring Skhowl's Black Pelt to Darren Malvew in Southshore.",
+          "request": "The horses went quiet when you walked in, $N. What is that?",
+          "offer": "That is what has been howling up there? No wonder my horses kick at their stalls.$B$BThey will rest now, and so will I. Thank you, $N."
+        },
+        "H": {
+          "ender_key": "humbert",
+          "title": "The Howl in the Ruins",
+          "details": "This black pelt belonged to Skhowl, the beast that prowled the Ruins of Alterac. At night its howl carried down the mountain as far as the farms of Hillsbrad.$B$BDeathguard Humbert in Tarren Mill has listened to that howl on every night watch. Take him the pelt.",
+          "objectives": "Bring Skhowl's Black Pelt to Deathguard Humbert in Tarren Mill.",
+          "request": "Something died in that fur, $N. I approve.",
+          "offer": "So the howling will stop. I had grown almost fond of it.$B$BAlmost. Here is your reward, $N."
+        }
+      },
+      "green": {
+        "own": 3011
+      },
+      "blue": {
+        "own": 6331
+      }
+    },
+    {
+      "key": "logrosh",
+      "entry": 2453,
+      "trophy": {
+        "name": "Lo'Grosh's Charred Skull Charm",
+        "display": 139036,
+        "description": "Black with soot. The eyes still glow a little."
+      },
+      "quests": {
+        "A": {
+          "ender_key": "redpath",
+          "title": "The Ogre Who Played with Fire",
+          "details": "This charm hung from the belt of Lo'Grosh, an ogre mage of the Crushridge clan. The other ogres of Alterac feared his fire more than they feared any enemy.$B$BMarshal Redpath in Southshore keeps watch on the ogres in the mountains. Bring him the charm.",
+          "objectives": "Bring Lo'Grosh's Charred Skull Charm to Marshal Redpath in Southshore.",
+          "request": "That looks like ogre work, $N.",
+          "offer": "Lo'Grosh is dead? My men have lost good friends to that ogre's fire.$B$BThe Crushridge will not march on us without him. Well done, $N."
+        },
+        "H": {
+          "ender_key": "lydon",
+          "title": "The Ogre Who Played with Fire",
+          "details": "This charm hung from the belt of Lo'Grosh, an ogre mage of the Crushridge clan. The other ogres of Alterac feared his fire more than they feared any enemy.$B$BApothecary Lydon in Tarren Mill has a use for anything touched by strange magic. Take the charm to him.",
+          "objectives": "Bring Lo'Grosh's Charred Skull Charm to Apothecary Lydon in Tarren Mill.",
+          "request": "Hand it over slowly, $N. I would like to keep my eyebrows.",
+          "offer": "Ogre magic, crude but strong. I can still feel the heat in the bone.$B$BThis will be useful in my work. You have done well, $N."
+        }
+      },
+      "green": {
+        "own": 4810
+      },
+      "blue": {
+        "own": [
+          1678,
+          6327
+        ]
+      }
+    },
+    {
+      "key": "gravis",
+      "entry": 14221,
+      "abilities": [
+        {
+          "spell": 6533,
+          "note": "Net",
+          "first": [
+            4000,
+            6000
+          ],
+          "repeat": [
+            16000,
+            20000
+          ]
+        },
+        {
+          "spell": 11976,
+          "note": "Strike",
+          "first": [
+            7000,
+            9000
+          ],
+          "repeat": [
+            9000,
+            12000
+          ]
+        }
+      ],
+      "trophy": {
+        "name": "Slipknot's Noose",
+        "display": 141649,
+        "description": "Tied by someone who has had a lot of practice."
+      },
+      "quests": {
+        "A": {
+          "ender_key": "farren",
+          "title": "The Hangman's Knot",
+          "details": "This rope belonged to Gravis Slipknot, a hangman of the Syndicate who worked in the hills near Strahnbrad. Those who would not pay the Syndicate were left to him.$B$BLieutenant Farren Orinelle in Southshore has sworn to break the Syndicate. Show him the rope.",
+          "objectives": "Bring Slipknot's Noose to Lieutenant Farren Orinelle in Southshore.",
+          "request": "I know that knot, $N. Where did you get it?",
+          "offer": "Gravis Slipknot. We cut down three of our own scouts who wore that knot.$B$BThey can rest now. Southshore is in your debt, $N."
+        },
+        "H": {
+          "ender_key": "samsa",
+          "title": "The Hangman's Knot",
+          "details": "This rope belonged to Gravis Slipknot, a hangman of the Syndicate who worked in the hills near Strahnbrad. Those who would not pay the Syndicate were left to him.$B$BDeathguard Samsa in Tarren Mill guards the town against the Syndicate. Bring him the rope.",
+          "objectives": "Bring Slipknot's Noose to Deathguard Samsa in Tarren Mill.",
+          "request": "A rope, $N? I have died once already. You do not scare me.",
+          "offer": "The Syndicate's hangman, brought to his own end. There is some justice in that.$B$BThe Deathguard thanks you, $N."
+        }
+      },
+      "green": {
+        "base": 6409,
+        "name": "Slipknot Cinch",
+        "ilvl": 38,
+        "req": 33,
+        "class": "rogue",
+        "role": "melee"
+      },
+      "blue": {
+        "base": 1996,
+        "name": "Hangman's Signet",
+        "ilvl": 38,
+        "req": 33,
+        "class": "hunter",
+        "role": "melee"
+      }
+    },
+    {
+      "key": "araga",
+      "entry": 14222,
+      "abilities": [
+        {
+          "spell": 43356,
+          "note": "Pounce",
+          "first": [
+            2000,
+            4000
+          ],
+          "repeat": [
+            18000,
+            22000
+          ]
+        },
+        {
+          "spell": 36332,
+          "note": "Rake",
+          "first": [
+            5000,
+            7000
+          ],
+          "repeat": [
+            12000,
+            15000
+          ]
+        }
+      ],
+      "trophy": {
+        "name": "Araga's Golden Pelt",
+        "display": 138424,
+        "description": "Soft, golden and without a single scar."
+      },
+      "quests": {
+        "A": {
+          "ender_key": "maleb",
+          "title": "The Golden Lioness",
+          "details": "This golden pelt belonged to Araga, a great cat that roamed the hills around the Dalaran Crater. Hunters on both sides of the mountains tried to catch her, and she always slipped away.$B$BMagistrate Henry Maleb in Southshore offered a bounty for this cat long ago. He will want to see the pelt.",
+          "objectives": "Bring Araga's Golden Pelt to Magistrate Henry Maleb in Southshore.",
+          "request": "What is it you carry there, $N?",
+          "offer": "Is that Araga? I offered that bounty so long ago that I had given up on it.$B$BI always pay my debts, $N. Here you are."
+        },
+        "H": {
+          "ender_key": "melisara",
+          "title": "The Golden Lioness",
+          "details": "This golden pelt belonged to Araga, a great cat that roamed the hills around the Dalaran Crater. Hunters on both sides of the mountains tried to catch her, and she always slipped away.$B$BMelisara in Tarren Mill has an eye for fine things. Show her the pelt.",
+          "objectives": "Bring Araga's Golden Pelt to Melisara in Tarren Mill.",
+          "request": "Oh, that color is lovely, $N. Let me touch it.",
+          "offer": "Not a scar on it! She was never caught, not once, until you came along.$B$BIt is a beautiful pelt, $N, and you have earned a fair reward."
+        }
+      },
+      "green": {
+        "base": 2805,
+        "name": "Goldmane Cloak",
+        "ilvl": 37,
+        "req": 32,
+        "class": "hunter",
+        "role": "melee"
+      },
+      "blue": {
+        "base": 4107,
+        "name": "Araga's Claws",
+        "ilvl": 37,
+        "req": 32,
+        "class": "druid",
+        "role": "melee"
+      }
+    },
+    {
+      "key": "benj",
+      "entry": 14223,
+      "abilities": [
+        {
+          "spell": 6730,
+          "note": "Head Butt",
+          "first": [
+            4000,
+            6000
+          ],
+          "repeat": [
+            14000,
+            17000
+          ]
+        },
+        {
+          "spell": 26064,
+          "note": "Shell Shield",
+          "first": [
+            10000,
+            13000
+          ],
+          "repeat": [
+            60000,
+            65000
+          ],
+          "target": 1
+        }
+      ],
+      "trophy": {
+        "name": "Cranky Benj's Cracked Shell",
+        "display": 141655,
+        "description": "It took a great deal to crack it."
+      },
+      "quests": {
+        "A": {
+          "ender_key": "jessen",
+          "title": "A Bad-Tempered Turtle",
+          "details": "This piece of shell came from Cranky Benj, the old turtle that ruled the river near Dandred's Fold. It snapped at every fisherman who came close, and it never forgot a face.$B$BChef Jessen in Southshore knows a hundred ways to cook what comes out of the water. Bring him the shell.",
+          "objectives": "Bring Cranky Benj's Cracked Shell to Chef Jessen in Southshore.",
+          "request": "Is there any meat left on that shell, $N?",
+          "offer": "Cranky Benj! That turtle once bit my best ladle in half.$B$BIt would have made a fine soup. Never mind, $N, this is for you."
+        },
+        "H": {
+          "ender_key": "hinott",
+          "title": "A Bad-Tempered Turtle",
+          "details": "This piece of shell came from Cranky Benj, the old turtle that ruled the river near Dandred's Fold. It snapped at every fisherman who came close, and it never forgot a face.$B$BSerge Hinott in Tarren Mill grinds shells for the potions he brews. Take him this one.",
+          "objectives": "Bring Cranky Benj's Cracked Shell to Serge Hinott in Tarren Mill.",
+          "request": "Hold it up to the light, $N. Yes, that will grind well.",
+          "offer": "A very old shell, and a very angry turtle by the look of it.$B$BThis will keep my mortar busy for a month. Thank you, $N."
+        }
+      },
+      "green": {
+        "base": 6406,
+        "name": "River-Worn Boots",
+        "ilvl": 34,
+        "req": 29,
+        "class": "priest",
+        "role": "healer"
+      },
+      "blue": {
+        "base": 3841,
+        "name": "Snapshell Pauldrons",
+        "ilvl": 34,
+        "req": 29,
+        "class": "warrior",
+        "role": "tank"
+      }
+    },
+    {
+      "key": "jimmy",
+      "entry": 14281,
+      "abilities": [
+        {
+          "spell": 13443,
+          "note": "Rend",
+          "first": [
+            3000,
+            5000
+          ],
+          "repeat": [
+            18000,
+            22000
+          ]
+        },
+        {
+          "spell": 14873,
+          "note": "Sinister Strike",
+          "first": [
+            5000,
+            7000
+          ],
+          "repeat": [
+            7000,
+            10000
+          ]
+        }
+      ],
+      "trophy": {
+        "name": "Jimmy's Notched Knife",
+        "display": 136154,
+        "description": "There is a notch for every victim. There are many notches."
+      },
+      "quests": {
+        "A": {
+          "ender_key": "redpath",
+          "title": "The Bleeder",
+          "details": "This knife belonged to Jimmy the Bleeder, a cutthroat of the Syndicate who hid near Sofera's Naze. He cut a notch in the blade for each person he robbed and killed.$B$BMarshal Redpath in Southshore has hunted this man for a long time. Bring him the knife.",
+          "objectives": "Bring Jimmy's Notched Knife to Marshal Redpath in Southshore.",
+          "request": "Careful with that blade, $N. Let me see the handle.",
+          "offer": "Those notches. I could put a name to most of them.$B$BThere will be no more. You have done right by the people of Southshore, $N."
+        },
+        "H": {
+          "ender_key": "krusk",
+          "title": "The Bleeder",
+          "details": "This knife belonged to Jimmy the Bleeder, a cutthroat of the Syndicate who hid near Sofera's Naze. He cut a notch in the blade for each person he robbed and killed.$B$BKrusk in Tarren Mill hates a killer who strikes from the shadows. Show him the knife.",
+          "objectives": "Bring Jimmy's Notched Knife to Krusk in Tarren Mill.",
+          "request": "That is a coward's weapon, $N. It cannot be yours.",
+          "offer": "This Bleeder killed the weak and called it work. There is no honor in that.$B$BYou faced him in the open. That is the way of the Horde, $N."
+        }
+      },
+      "green": {
+        "base": 4794,
+        "name": "Cutpurse Bracers",
+        "ilvl": 25,
+        "req": 20,
+        "class": "rogue",
+        "role": "melee"
+      },
+      "blue": {
+        "base": 1935,
+        "name": "Jimmy's Bloodletter",
+        "ilvl": 25,
+        "req": 20,
+        "class": "rogue",
+        "role": "melee"
+      }
+    }
+  ]
+}

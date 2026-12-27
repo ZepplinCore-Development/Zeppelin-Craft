@@ -403,8 +403,9 @@ def _icon(name):
 MAP_W, MAP_H = 1002, 668        # visible part of the 4x3 grid of 256 px world map tiles
 
 
-def map_data(qid: int, q: dict) -> dict | None:
-    """World map area, POI polygons and giver/ender spots for a quest (None: nothing to draw)."""
+def map_data(qid: int, q: dict, wma: int = 0) -> dict | None:
+    """World map area, POI polygons and giver/ender spots for a quest (None: nothing to draw).
+    `wma` = draw this WorldMapArea, not the one of the quest's POI (a rare handed in outside its own zone)."""
     poi = _dicts(f"SELECT id, ObjectiveIndex, MapID, WorldMapAreaId FROM quest_poi WHERE QuestID = {int(qid)} ORDER BY id")
     pts = {}
     for r in _q(f"SELECT Idx1, X, Y FROM quest_poi_points WHERE QuestID = {int(qid)} ORDER BY Idx1, Idx2"):
@@ -412,7 +413,7 @@ def map_data(qid: int, q: dict) -> dict | None:
     # the objective's map, not the turn-in's: a hunt in another zone (Steelsnap 1131: turn-in Mulgore,
     # objective Thousand Needles) drew the turn-in map and never showed the area
     obj = [r for r in poi if int(r['ObjectiveIndex']) >= 0]
-    wma = int((obj or poi)[0]['WorldMapAreaId']) if poi else 0
+    wma = int(wma) or (int((obj or poi)[0]['WorldMapAreaId']) if poi else 0)
     if not wma and int(q['QuestSortID']) > 0:
         r = _dbc(f"SELECT id FROM worldmaparea WHERE area_id = {int(q['QuestSortID'])}")
         wma = int(r[0]['id']) if r else 0

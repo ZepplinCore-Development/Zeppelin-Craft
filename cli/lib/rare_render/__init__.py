@@ -102,11 +102,27 @@ def _store(path):
 
 
 def _uses_skin_slot(pane, model, k):
-    """True when the pane's model file has a texture of display-skin type 11 + k (or cannot be read)."""
+    """True when a mesh batch of the pane's model draws display-skin type 11 + k (or the files cannot be read).
+
+    A listed texture is not enough: HD drake2 lists types 11-13 and draws only 11 (Narillasanz 2447, ACI-604)."""
+    import struct
     from lib.m2_unique import _texnames
-    cas = _json(f"data/maps/{pane['map']}.json").get(model)
-    m2 = (VIEWER / 'files' / 'cas' / cas).read_bytes() if cas else b''
-    return m2[:4] != b'MD20' or any(t == 11 + k for t, _ in _texnames(m2))
+    files = _json(f"data/maps/{pane['map']}.json")
+    read = lambda n: (VIEWER / 'files' / 'cas' / files[n]).read_bytes() if files.get(n) else b''  # noqa: E731
+    m2, skin = read(model), read(model.replace('.m2', '00.skin'))
+    if m2[:4] != b'MD20':
+        return True
+    types = [t for t, _ in _texnames(m2)]
+    if 11 + k not in types or skin[:4] != b'SKIN':
+        return 11 + k in types
+    n, ofs = struct.unpack_from('<2I', m2, 0x80)   # texture lookup
+    lookup = struct.unpack_from(f'<{n}H', m2, ofs)
+    n, ofs = struct.unpack_from('<2I', skin, 36)   # batches, 24 bytes each: texture count at 14, first lookup at 16
+    for i in range(n):
+        cnt, first = struct.unpack_from('<2H', skin, ofs + 24 * i + 14)
+        if any(j < len(types) and types[j] == 11 + k for j in lookup[first:first + cnt]):
+            return True
+    return False
 
 
 def _map_shipped(ovr, keys):
@@ -455,7 +471,8 @@ def zone_map(plan, i, width):
     from lib import quest_render as qr
     from lib import rare as rl
     _, r, I = rl.entries(plan)[i]
-    m = qr.map_data(I['quest'][rl.sides(plan)[-1]], {'QuestSortID': plan['zone']})
+    # the rare's own zone, also when the turn-in stands in another one (Alterac rares, Southshore / Tarren Mill)
+    m = qr.map_data(I['quest'][rl.sides(plan)[-1]], {'QuestSortID': plan['zone']}, plan['world_map_area'])
     if not m:
         return None
     m.update(polys=[], spots=[])
@@ -574,7 +591,10 @@ def card(plan, i, log=print):
     y += LINE['head'] * S
     rows = _q("SELECT it.entry, it.name, it.Quality, clt.Chance, it.displayid, it.startquest FROM creature_loot_template clt "
               f"JOIN item_template it ON it.entry = clt.Item WHERE clt.Entry = {I.get('lootid', I['entry'])} AND clt.Reference = 0 "
-              f"AND clt.Item IN ({I['trophy'][rl.sides(plan)[0]]}, {I['green']}, {I['blue']}) ORDER BY it.Quality DESC")
+              f"AND (clt.Item IN ({I['trophy'][rl.sides(plan)[0]]}, {I['green']}, {I['blue']}) "
+              # a stock rare can keep a second item of its own in the same one-drop group (Lo'Grosh 2453)
+              f"OR (clt.GroupId > 0 AND clt.GroupId = (SELECT b.GroupId FROM creature_loot_template b WHERE b.Entry = clt.Entry "
+              f"AND b.Item = {I['blue']} AND b.Reference = 0))) ORDER BY it.Quality DESC, clt.Item")
     for row in rows:
         icon = _q(f"SELECT id, icon_1 FROM itemdisplayinfo WHERE id = {row[4]}", dbc=True)
         ic = qr._icon(icon[0][1] if icon and len(icon[0]) > 1 else None).resize((42 * S, 42 * S))

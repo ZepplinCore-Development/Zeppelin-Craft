@@ -381,3 +381,48 @@ local AL = LibStub("AceLocale-3.0"):GetLocale("AtlasLoot");
 		Prev = "RaresGilneas";
 		Back = "RAREMENU";
 	};
+
+	AtlasLoot_Data["RaresAlteracMountains"] = {
+		{ 1, 0, "INV_Box_01", "=q6=Stone Fury", "=q5=Level 37"};
+		{ 2, 86280, "", "=q1=Stone Fury's Core", "=ds=#m3#", "", "100%" };
+		{ 3, 86283, "", "=q3=Fury of the Uplands", "=ds=#w6#", "", "19.4%" };
+		{ 4, 86282, "", "=q2=Stonefury Girdle", "=ds=#a3#", "", "80.6%" };
+		{ 6, 0, "INV_Box_01", "=q6=Narillasanz", "=q5=Level 44"};
+		{ 7, 86284, "", "=q1=Narillasanz's Horn", "=ds=#m3#", "", "100%" };
+		{ 8, 86287, "", "=q3=Drakescale Bulwark", "=ds=#w8#", "", "15.4%" };
+		{ 9, 86286, "", "=q2=Narillasanz's Ember Gloves", "=ds=#a1#", "", "84.6%" };
+		{ 11, 0, "INV_Box_01", "=q6=Skhowl", "=q5=Level 36"};
+		{ 12, 86288, "", "=q1=Skhowl's Black Pelt", "=ds=#m3#", "", "100%" };
+		{ 13, 6331, "", "=q3=Howling Blade", "=ds=#w4#", "", "24.8%" };
+		{ 14, 3011, "", "=q2=Feathered Headdress", "=ds=#a2#", "", "75.2%" };
+		{ 16, 0, "INV_Box_01", "=q6=Lo'Grosh", "=q5=Level 39"};
+		{ 17, 86292, "", "=q1=Lo'Grosh's Charred Skull Charm", "=ds=#m3#", "", "100%" };
+		{ 18, 1678, "", "=q3=Black Ogre Kickers", "=ds=#a3#", "", "8.90%" };
+		{ 19, 6327, "", "=q3=The Pacifier", "=ds=#w6#", "", "8.90%" };
+		{ 20, 4810, "", "=q2=Boulder Pads", "=ds=#a2#", "", "82.2%" };
+		{ 22, 0, "INV_Box_01", "=q6=Gravis Slipknot", "=q5=Level 36"};
+		{ 23, 86296, "", "=q1=Slipknot's Noose", "=ds=#m3#", "", "100%" };
+		{ 24, 86299, "", "=q3=Hangman's Signet", "=ds=#s13#", "", "23.9%" };
+		{ 25, 86298, "", "=q2=Slipknot Cinch", "=ds=#a2#", "", "76.1%" };
+		{ 27, 0, "INV_Box_01", "=q6=Araga", "=q5=Level 35"};
+		{ 28, 86300, "", "=q1=Araga's Golden Pelt", "=ds=#m3#", "", "100%" };
+		{ 29, 86303, "", "=q3=Araga's Claws", "=ds=#a2#", "", "19.9%" };
+		{ 30, 86302, "", "=q2=Goldmane Cloak", "=ds=#a1#", "", "80.1%" };
+		Next = "RaresAlteracMountains2";
+		Back = "RAREMENU";
+	};
+
+	AtlasLoot_Data["RaresAlteracMountains2"] = {
+		{ 1, 0, "INV_Box_01", "=q6=Cranky Benj", "=q5=Level 32"};
+		{ 2, 86304, "", "=q1=Cranky Benj's Cracked Shell", "=ds=#m3#", "", "100%" };
+		{ 3, 86307, "", "=q3=Snapshell Pauldrons", "=ds=#a3#", "", "23.4%" };
+		{ 4, 86306, "", "=q2=River-Worn Boots", "=ds=#a1#", "", "76.6%" };
+		{ 5, 5498, "", "=q2=Small Lustrous Pearl", "", "", "2.38%" };
+		{ 6, 5500, "", "=q2=Iridescent Pearl", "", "", "2.38%" };
+		{ 8, 0, "INV_Box_01", "=q6=Jimmy the Bleeder", "=q5=Level 23"};
+		{ 9, 86308, "", "=q1=Jimmy's Notched Knife", "=ds=#m3#", "", "100%" };
+		{ 10, 86311, "", "=q3=Jimmy's Bloodletter", "=ds=#w4#", "", "21.2%" };
+		{ 11, 86310, "", "=q2=Cutpurse Bracers", "=ds=#a2#", "", "78.8%" };
+		Prev = "RaresAlteracMountains";
+		Back = "RAREMENU";
+	};

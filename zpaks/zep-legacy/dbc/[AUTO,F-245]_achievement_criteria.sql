@@ -10,8 +10,8 @@ INSERT INTO `achievement_criteria` SET
   `achievement_id` = 5200,
   `type` = 11,
   `req_asset_id` = 36,
-  `req_asset_count` = 13,
-  `desc_enus` = 'Complete 13 quests in Alterac Mountains',
+  `req_asset_count` = 20,
+  `desc_enus` = 'Complete 20 quests in Alterac Mountains',
   `desc_flags` = 16712190,
   `flags` = 3,
   `ui_order` = 1;
@@ -817,7 +817,7 @@ INSERT INTO `achievement_criteria` SET
   `desc_enus` = 'Arathi Highlands Quests (Horde)',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 2;
+  `ui_order` = 3;
 
 INSERT INTO `achievement_criteria` SET
   `id` = 13783,
@@ -828,7 +828,7 @@ INSERT INTO `achievement_criteria` SET
   `desc_enus` = 'Badlands Quests (Horde)',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 4;
+  `ui_order` = 5;
 
 INSERT INTO `achievement_criteria` SET
   `id` = 13784,
@@ -839,7 +839,7 @@ INSERT INTO `achievement_criteria` SET
   `desc_enus` = 'Blasted Lands Quests (Horde)',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 6;
+  `ui_order` = 7;
 
 INSERT INTO `achievement_criteria` SET
   `id` = 13785,
@@ -850,7 +850,7 @@ INSERT INTO `achievement_criteria` SET
   `desc_enus` = 'Burning Steppes Quests (Horde)',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 8;
+  `ui_order` = 9;
 
 INSERT INTO `achievement_criteria` SET
   `id` = 13786,
@@ -861,7 +861,7 @@ INSERT INTO `achievement_criteria` SET
   `desc_enus` = 'Eastern Plaguelands Quests (Horde)',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 12;
+  `ui_order` = 13;
 
 INSERT INTO `achievement_criteria` SET
   `id` = 13787,
@@ -872,7 +872,7 @@ INSERT INTO `achievement_criteria` SET
   `desc_enus` = 'Eversong Woods Quests',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 15;
+  `ui_order` = 16;
 
 INSERT INTO `achievement_criteria` SET
   `id` = 13788,
@@ -883,7 +883,7 @@ INSERT INTO `achievement_criteria` SET
   `desc_enus` = 'Ghostlands Quests',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 16;
+  `ui_order` = 17;
 
 INSERT INTO `achievement_criteria` SET
   `id` = 13789,
@@ -894,7 +894,7 @@ INSERT INTO `achievement_criteria` SET
   `desc_enus` = 'Hillsbrad Foothills Quests (Horde)',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 17;
+  `ui_order` = 18;
 
 INSERT INTO `achievement_criteria` SET
   `id` = 13790,
@@ -905,7 +905,7 @@ INSERT INTO `achievement_criteria` SET
   `desc_enus` = 'Isle of Quel''Danas Quests (Horde)',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 19;
+  `ui_order` = 20;
 
 INSERT INTO `achievement_criteria` SET
   `id` = 13791,
@@ -916,7 +916,7 @@ INSERT INTO `achievement_criteria` SET
   `desc_enus` = 'Searing Gorge Quests (Horde)',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 23;
+  `ui_order` = 24;
 
 INSERT INTO `achievement_criteria` SET
   `id` = 13792,
@@ -927,7 +927,7 @@ INSERT INTO `achievement_criteria` SET
   `desc_enus` = 'Silverpine Forest Quests',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 25;
+  `ui_order` = 26;
 
 INSERT INTO `achievement_criteria` SET
   `id` = 13793,
@@ -938,7 +938,7 @@ INSERT INTO `achievement_criteria` SET
   `desc_enus` = 'Stranglethorn Vale Quests (Horde)',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 26;
+  `ui_order` = 27;
 
 INSERT INTO `achievement_criteria` SET
   `id` = 13794,
@@ -949,7 +949,7 @@ INSERT INTO `achievement_criteria` SET
   `desc_enus` = 'Swamp of Sorrows Quests (Horde)',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 28;
+  `ui_order` = 29;
 
 INSERT INTO `achievement_criteria` SET
   `id` = 13795,
@@ -960,7 +960,7 @@ INSERT INTO `achievement_criteria` SET
   `desc_enus` = 'The Hinterlands Quests (Horde)',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 30;
+  `ui_order` = 31;
 
 INSERT INTO `achievement_criteria` SET
   `id` = 13796,
@@ -971,7 +971,7 @@ INSERT INTO `achievement_criteria` SET
   `desc_enus` = 'Tirisfal Glades Quests',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 32;
+  `ui_order` = 33;
 
 INSERT INTO `achievement_criteria` SET
   `id` = 13798,
@@ -982,7 +982,7 @@ INSERT INTO `achievement_criteria` SET
   `desc_enus` = 'Western Plaguelands Quests (Horde)',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 33;
+  `ui_order` = 34;
 
 INSERT INTO `achievement_criteria` SET
   `id` = 13799,
@@ -993,7 +993,7 @@ INSERT INTO `achievement_criteria` SET
   `desc_enus` = 'Westfall Quests (Horde)',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 35;
+  `ui_order` = 36;
 
 INSERT INTO `achievement_criteria` SET
   `id` = 13800,
@@ -1001,10 +1001,10 @@ INSERT INTO `achievement_criteria` SET
   `type` = 8,
   `req_asset_id` = 5200,
   `req_asset_count` = 0,
-  `desc_enus` = 'Alterac Mountains Quests',
+  `desc_enus` = 'Alterac Mountains Quests (Alliance)',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 1;
+  `ui_order` = 2;
 
 INSERT INTO `achievement_criteria` SET
   `id` = 13801,
@@ -1015,7 +1015,7 @@ INSERT INTO `achievement_criteria` SET
   `desc_enus` = 'Arathi Highlands Quests (Alliance)',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 3;
+  `ui_order` = 4;
 
 INSERT INTO `achievement_criteria` SET
   `id` = 13802,
@@ -1026,7 +1026,7 @@ INSERT INTO `achievement_criteria` SET
   `desc_enus` = 'Badlands Quests (Alliance)',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 5;
+  `ui_order` = 6;
 
 INSERT INTO `achievement_criteria` SET
   `id` = 13803,
@@ -1037,7 +1037,7 @@ INSERT INTO `achievement_criteria` SET
   `desc_enus` = 'Blasted Lands Quests (Alliance)',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 7;
+  `ui_order` = 8;
 
 INSERT INTO `achievement_criteria` SET
   `id` = 13804,
@@ -1048,7 +1048,7 @@ INSERT INTO `achievement_criteria` SET
   `desc_enus` = 'Burning Steppes Quests (Alliance)',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 9;
+  `ui_order` = 10;
 
 INSERT INTO `achievement_criteria` SET
   `id` = 13805,
@@ -1059,7 +1059,7 @@ INSERT INTO `achievement_criteria` SET
   `desc_enus` = 'Dun Morogh Quests',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 10;
+  `ui_order` = 11;
 
 INSERT INTO `achievement_criteria` SET
   `id` = 13806,
@@ -1070,7 +1070,7 @@ INSERT INTO `achievement_criteria` SET
   `desc_enus` = 'Duskwood Quests',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 11;
+  `ui_order` = 12;
 
 INSERT INTO `achievement_criteria` SET
   `id` = 13807,
@@ -1081,7 +1081,7 @@ INSERT INTO `achievement_criteria` SET
   `desc_enus` = 'Eastern Plaguelands Quests (Alliance)',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 13;
+  `ui_order` = 14;
 
 INSERT INTO `achievement_criteria` SET
   `id` = 13808,
@@ -1092,7 +1092,7 @@ INSERT INTO `achievement_criteria` SET
   `desc_enus` = 'Elwynn Forest Quests',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 14;
+  `ui_order` = 15;
 
 INSERT INTO `achievement_criteria` SET
   `id` = 13809,
@@ -1103,7 +1103,7 @@ INSERT INTO `achievement_criteria` SET
   `desc_enus` = 'Hillsbrad Foothills Quests (Alliance)',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 18;
+  `ui_order` = 19;
 
 INSERT INTO `achievement_criteria` SET
   `id` = 13811,
@@ -1114,7 +1114,7 @@ INSERT INTO `achievement_criteria` SET
   `desc_enus` = 'Isle of Quel''Danas Quests (Alliance)',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 20;
+  `ui_order` = 21;
 
 INSERT INTO `achievement_criteria` SET
   `id` = 13812,
@@ -1125,7 +1125,7 @@ INSERT INTO `achievement_criteria` SET
   `desc_enus` = 'Loch Modan Quests',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 21;
+  `ui_order` = 22;
 
 INSERT INTO `achievement_criteria` SET
   `id` = 13813,
@@ -1136,7 +1136,7 @@ INSERT INTO `achievement_criteria` SET
   `desc_enus` = 'Redridge Mountains Quests',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 22;
+  `ui_order` = 23;
 
 INSERT INTO `achievement_criteria` SET
   `id` = 13814,
@@ -1147,7 +1147,7 @@ INSERT INTO `achievement_criteria` SET
   `desc_enus` = 'Searing Gorge Quests (Alliance)',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 24;
+  `ui_order` = 25;
 
 INSERT INTO `achievement_criteria` SET
   `id` = 13816,
@@ -1158,7 +1158,7 @@ INSERT INTO `achievement_criteria` SET
   `desc_enus` = 'Stranglethorn Vale Quests (Alliance)',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 27;
+  `ui_order` = 28;
 
 INSERT INTO `achievement_criteria` SET
   `id` = 13817,
@@ -1169,7 +1169,7 @@ INSERT INTO `achievement_criteria` SET
   `desc_enus` = 'Swamp of Sorrows Quests (Alliance)',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 29;
+  `ui_order` = 30;
 
 INSERT INTO `achievement_criteria` SET
   `id` = 13818,
@@ -1180,7 +1180,7 @@ INSERT INTO `achievement_criteria` SET
   `desc_enus` = 'The Hinterlands Quests (Alliance)',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 31;
+  `ui_order` = 32;
 
 INSERT INTO `achievement_criteria` SET
   `id` = 13819,
@@ -1191,7 +1191,7 @@ INSERT INTO `achievement_criteria` SET
   `desc_enus` = 'Western Plaguelands Quests (Alliance)',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 34;
+  `ui_order` = 35;
 
 INSERT INTO `achievement_criteria` SET
   `id` = 13820,
@@ -1202,7 +1202,7 @@ INSERT INTO `achievement_criteria` SET
   `desc_enus` = 'Westfall Quests (Alliance)',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 36;
+  `ui_order` = 37;
 
 INSERT INTO `achievement_criteria` SET
   `id` = 13821,
@@ -1213,7 +1213,7 @@ INSERT INTO `achievement_criteria` SET
   `desc_enus` = 'Wetlands Quests',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 37;
+  `ui_order` = 38;
 
 INSERT INTO `achievement_criteria` SET
   `id` = 13822,
@@ -1594,8 +1594,8 @@ INSERT INTO `achievement_criteria` SET
   `achievement_id` = 5200,
   `type` = 11,
   `req_asset_id` = 279,
-  `req_asset_count` = 13,
-  `desc_enus` = 'Complete 13 quests in Alterac Mountains',
+  `req_asset_count` = 20,
+  `desc_enus` = 'Complete 20 quests in Alterac Mountains',
   `desc_flags` = 16712190,
   `flags` = 3,
   `ui_order` = 2;
@@ -2079,10 +2079,10 @@ INSERT INTO `achievement_criteria` SET
   `type` = 8,
   `req_asset_id` = 5200,
   `req_asset_count` = 0,
-  `desc_enus` = 'Alterac Mountains Quests',
+  `desc_enus` = 'Alterac Mountains Quests (Alliance)',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 1;
+  `ui_order` = 2;
 
 INSERT INTO `achievement_criteria` SET
   `id` = 13905,
@@ -2093,7 +2093,7 @@ INSERT INTO `achievement_criteria` SET
   `desc_enus` = 'Arathi Highlands Quests (Alliance)',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 3;
+  `ui_order` = 4;
 
 INSERT INTO `achievement_criteria` SET
   `id` = 13906,
@@ -2104,7 +2104,7 @@ INSERT INTO `achievement_criteria` SET
   `desc_enus` = 'Badlands Quests (Alliance)',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 5;
+  `ui_order` = 6;
 
 INSERT INTO `achievement_criteria` SET
   `id` = 13907,
@@ -2115,7 +2115,7 @@ INSERT INTO `achievement_criteria` SET
   `desc_enus` = 'Blasted Lands Quests (Alliance)',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 7;
+  `ui_order` = 8;
 
 INSERT INTO `achievement_criteria` SET
   `id` = 13908,
@@ -2126,7 +2126,7 @@ INSERT INTO `achievement_criteria` SET
   `desc_enus` = 'Burning Steppes Quests (Alliance)',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 9;
+  `ui_order` = 10;
 
 INSERT INTO `achievement_criteria` SET
   `id` = 13909,
@@ -2137,7 +2137,7 @@ INSERT INTO `achievement_criteria` SET
   `desc_enus` = 'Dun Morogh Quests',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 10;
+  `ui_order` = 11;
 
 INSERT INTO `achievement_criteria` SET
   `id` = 13910,
@@ -2148,7 +2148,7 @@ INSERT INTO `achievement_criteria` SET
   `desc_enus` = 'Duskwood Quests',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 11;
+  `ui_order` = 12;
 
 INSERT INTO `achievement_criteria` SET
   `id` = 13911,
@@ -2159,7 +2159,7 @@ INSERT INTO `achievement_criteria` SET
   `desc_enus` = 'Eastern Plaguelands Quests (Alliance)',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 13;
+  `ui_order` = 14;
 
 INSERT INTO `achievement_criteria` SET
   `id` = 13912,
@@ -2170,7 +2170,7 @@ INSERT INTO `achievement_criteria` SET
   `desc_enus` = 'Elwynn Forest Quests',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 14;
+  `ui_order` = 15;
 
 INSERT INTO `achievement_criteria` SET
   `id` = 13913,
@@ -2181,7 +2181,7 @@ INSERT INTO `achievement_criteria` SET
   `desc_enus` = 'Hillsbrad Foothills Quests (Alliance)',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 18;
+  `ui_order` = 19;
 
 INSERT INTO `achievement_criteria` SET
   `id` = 13914,
@@ -2192,7 +2192,7 @@ INSERT INTO `achievement_criteria` SET
   `desc_enus` = 'Isle of Quel''Danas Quests (Alliance)',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 20;
+  `ui_order` = 21;
 
 INSERT INTO `achievement_criteria` SET
   `id` = 13915,
@@ -2203,7 +2203,7 @@ INSERT INTO `achievement_criteria` SET
   `desc_enus` = 'Loch Modan Quests',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 21;
+  `ui_order` = 22;
 
 INSERT INTO `achievement_criteria` SET
   `id` = 13916,
@@ -2214,7 +2214,7 @@ INSERT INTO `achievement_criteria` SET
   `desc_enus` = 'Redridge Mountains Quests',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 22;
+  `ui_order` = 23;
 
 INSERT INTO `achievement_criteria` SET
   `id` = 13917,
@@ -2225,7 +2225,7 @@ INSERT INTO `achievement_criteria` SET
   `desc_enus` = 'Searing Gorge Quests (Alliance)',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 24;
+  `ui_order` = 25;
 
 INSERT INTO `achievement_criteria` SET
   `id` = 13918,
@@ -2236,7 +2236,7 @@ INSERT INTO `achievement_criteria` SET
   `desc_enus` = 'Stranglethorn Vale Quests (Alliance)',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 27;
+  `ui_order` = 28;
 
 INSERT INTO `achievement_criteria` SET
   `id` = 13919,
@@ -2247,7 +2247,7 @@ INSERT INTO `achievement_criteria` SET
   `desc_enus` = 'Swamp of Sorrows Quests (Alliance)',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 29;
+  `ui_order` = 30;
 
 INSERT INTO `achievement_criteria` SET
   `id` = 13920,
@@ -2258,7 +2258,7 @@ INSERT INTO `achievement_criteria` SET
   `desc_enus` = 'The Hinterlands Quests (Alliance)',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 31;
+  `ui_order` = 32;
 
 INSERT INTO `achievement_criteria` SET
   `id` = 13921,
@@ -2269,7 +2269,7 @@ INSERT INTO `achievement_criteria` SET
   `desc_enus` = 'Western Plaguelands Quests (Alliance)',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 34;
+  `ui_order` = 35;
 
 INSERT INTO `achievement_criteria` SET
   `id` = 13922,
@@ -2280,7 +2280,7 @@ INSERT INTO `achievement_criteria` SET
   `desc_enus` = 'Westfall Quests (Alliance)',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 36;
+  `ui_order` = 37;
 
 INSERT INTO `achievement_criteria` SET
   `id` = 13923,
@@ -2291,7 +2291,7 @@ INSERT INTO `achievement_criteria` SET
   `desc_enus` = 'Wetlands Quests',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 37;
+  `ui_order` = 38;
 
 INSERT INTO `achievement_criteria` SET
   `id` = 13924,
@@ -2302,7 +2302,7 @@ INSERT INTO `achievement_criteria` SET
   `desc_enus` = 'Arathi Highlands Quests (Horde)',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 2;
+  `ui_order` = 3;
 
 INSERT INTO `achievement_criteria` SET
   `id` = 13925,
@@ -2313,7 +2313,7 @@ INSERT INTO `achievement_criteria` SET
   `desc_enus` = 'Badlands Quests (Horde)',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 4;
+  `ui_order` = 5;
 
 INSERT INTO `achievement_criteria` SET
   `id` = 13926,
@@ -2324,7 +2324,7 @@ INSERT INTO `achievement_criteria` SET
   `desc_enus` = 'Blasted Lands Quests (Horde)',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 6;
+  `ui_order` = 7;
 
 INSERT INTO `achievement_criteria` SET
   `id` = 13927,
@@ -2335,7 +2335,7 @@ INSERT INTO `achievement_criteria` SET
   `desc_enus` = 'Burning Steppes Quests (Horde)',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 8;
+  `ui_order` = 9;
 
 INSERT INTO `achievement_criteria` SET
   `id` = 13928,
@@ -2346,7 +2346,7 @@ INSERT INTO `achievement_criteria` SET
   `desc_enus` = 'Eastern Plaguelands Quests (Horde)',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 12;
+  `ui_order` = 13;
 
 INSERT INTO `achievement_criteria` SET
   `id` = 13929,
@@ -2357,7 +2357,7 @@ INSERT INTO `achievement_criteria` SET
   `desc_enus` = 'Eversong Woods Quests',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 15;
+  `ui_order` = 16;
 
 INSERT INTO `achievement_criteria` SET
   `id` = 13930,
@@ -2368,7 +2368,7 @@ INSERT INTO `achievement_criteria` SET
   `desc_enus` = 'Ghostlands Quests',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 16;
+  `ui_order` = 17;
 
 INSERT INTO `achievement_criteria` SET
   `id` = 13931,
@@ -2379,7 +2379,7 @@ INSERT INTO `achievement_criteria` SET
   `desc_enus` = 'Hillsbrad Foothills Quests (Horde)',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 17;
+  `ui_order` = 18;
 
 INSERT INTO `achievement_criteria` SET
   `id` = 13932,
@@ -2390,7 +2390,7 @@ INSERT INTO `achievement_criteria` SET
   `desc_enus` = 'Isle of Quel''Danas Quests (Horde)',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 19;
+  `ui_order` = 20;
 
 INSERT INTO `achievement_criteria` SET
   `id` = 13933,
@@ -2401,7 +2401,7 @@ INSERT INTO `achievement_criteria` SET
   `desc_enus` = 'Searing Gorge Quests (Horde)',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 23;
+  `ui_order` = 24;
 
 INSERT INTO `achievement_criteria` SET
   `id` = 13934,
@@ -2412,7 +2412,7 @@ INSERT INTO `achievement_criteria` SET
   `desc_enus` = 'Silverpine Forest Quests',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 25;
+  `ui_order` = 26;
 
 INSERT INTO `achievement_criteria` SET
   `id` = 13935,
@@ -2423,7 +2423,7 @@ INSERT INTO `achievement_criteria` SET
   `desc_enus` = 'Stranglethorn Vale Quests (Horde)',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 26;
+  `ui_order` = 27;
 
 INSERT INTO `achievement_criteria` SET
   `id` = 13936,
@@ -2434,7 +2434,7 @@ INSERT INTO `achievement_criteria` SET
   `desc_enus` = 'Swamp of Sorrows Quests (Horde)',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 28;
+  `ui_order` = 29;
 
 INSERT INTO `achievement_criteria` SET
   `id` = 13937,
@@ -2445,7 +2445,7 @@ INSERT INTO `achievement_criteria` SET
   `desc_enus` = 'The Hinterlands Quests (Horde)',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 30;
+  `ui_order` = 31;
 
 INSERT INTO `achievement_criteria` SET
   `id` = 13938,
@@ -2456,7 +2456,7 @@ INSERT INTO `achievement_criteria` SET
   `desc_enus` = 'Tirisfal Glades Quests',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 32;
+  `ui_order` = 33;
 
 INSERT INTO `achievement_criteria` SET
   `id` = 13939,
@@ -2467,7 +2467,7 @@ INSERT INTO `achievement_criteria` SET
   `desc_enus` = 'Western Plaguelands Quests (Horde)',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 33;
+  `ui_order` = 34;
 
 INSERT INTO `achievement_criteria` SET
   `id` = 13940,
@@ -2478,7 +2478,7 @@ INSERT INTO `achievement_criteria` SET
   `desc_enus` = 'Westfall Quests (Horde)',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 35;
+  `ui_order` = 36;
 
 INSERT INTO `achievement_criteria` SET
   `id` = 13941,
@@ -2985,3 +2985,47 @@ INSERT INTO `achievement_criteria` SET
   `desc_flags` = 16712190,
   `flags` = 0,
   `ui_order` = 24;
+
+INSERT INTO `achievement_criteria` SET
+  `id` = 13987,
+  `achievement_id` = 5282,
+  `type` = 11,
+  `req_asset_id` = 36,
+  `req_asset_count` = 9,
+  `desc_enus` = 'Complete 9 quests in Alterac Mountains',
+  `desc_flags` = 16712190,
+  `flags` = 3,
+  `ui_order` = 1;
+
+INSERT INTO `achievement_criteria` SET
+  `id` = 13988,
+  `achievement_id` = 5282,
+  `type` = 11,
+  `req_asset_id` = 279,
+  `req_asset_count` = 9,
+  `desc_enus` = 'Complete 9 quests in Alterac Mountains',
+  `desc_flags` = 16712190,
+  `flags` = 3,
+  `ui_order` = 2;
+
+INSERT INTO `achievement_criteria` SET
+  `id` = 13989,
+  `achievement_id` = 1677,
+  `type` = 8,
+  `req_asset_id` = 5282,
+  `req_asset_count` = 0,
+  `desc_enus` = 'Alterac Mountains Quests (Horde)',
+  `desc_flags` = 16712190,
+  `flags` = 0,
+  `ui_order` = 1;
+
+INSERT INTO `achievement_criteria` SET
+  `id` = 13990,
+  `achievement_id` = 1676,
+  `type` = 8,
+  `req_asset_id` = 5282,
+  `req_asset_count` = 0,
+  `desc_enus` = 'Alterac Mountains Quests (Horde)',
+  `desc_flags` = 16712190,
+  `flags` = 0,
+  `ui_order` = 1;
