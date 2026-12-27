@@ -1,7 +1,7 @@
 -- [F-016] zep-professions: Warbanners
 -- Spell block 901020-901050:
 --   901020          Rally Fatigue (shared by every banner)
---   901021-901025   level 60 banners (Haste, Might, Last Stand, Resilience, Versatility)
+--   901021-901025   level 60 banners (Shielding, Armor, Last Stand, Resilience, Versatility)
 --   901026-901030   level 70 banners (same order)
 --   901031-901035   level 80 banners (same order)
 --   901036-901050   Tailoring crafts (same order as the banners)
@@ -41,7 +41,7 @@ INSERT INTO `spell` SET
     `effect_damage_multiplier_3` = 1,
     `school_mask` = 1;
 
--- Warbanner of Haste, level 80: melee + ranged (aura 192) and casting speed (aura 65)
+-- Warbanner of Shielding, level 80: absorbs 5000 damage of any school (aura 69, school mask 127)
 DELETE FROM `spell` WHERE `id` = 901031;
 INSERT INTO `spell` SET
     `id` = 901031,
@@ -55,25 +55,20 @@ INSERT INTO `spell` SET
     `range_index` = 1,
     `equipped_item_class` = -1,
     `effect_1` = 6,
-    `effect_2` = 6,
     `effect_die_sides_1` = 1,
-    `effect_die_sides_2` = 1,
-    `effect_base_points_1` = 29,
-    `effect_base_points_2` = 29,
+    `effect_base_points_1` = 4999,
     `effect_implicit_target_a_1` = 56,
-    `effect_implicit_target_a_2` = 56,
     `effect_radius_index_1` = 12,
-    `effect_radius_index_2` = 12,
-    `effect_apply_aura_name_1` = 192,
-    `effect_apply_aura_name_2` = 65,
+    `effect_apply_aura_name_1` = 69,
+    `effect_misc_value_a_1` = 127,
     `spell_visual_1` = 90210,
     `spell_icon_id` = 5834,
-    `spell_name_enus` = 'Warbanner of Haste',
+    `spell_name_enus` = 'Warbanner of Shielding',
     `spell_name_flags` = 16712190,
     `spell_subtext_flags` = 16712172,
-    `spell_desc_enus` = 'Plant a warbanner that increases the melee, ranged, and spell casting speed of all party and raid members within $a1 yards by $s1% for $d.\r\n\r\nThose affected gain Rally Fatigue and cannot use or benefit from another Warbanner for $901020d.',
+    `spell_desc_enus` = 'Plant a warbanner that shields all party and raid members within $a1 yards, absorbing $s1 damage.  Lasts $d.\r\n\r\nThose affected gain Rally Fatigue and cannot use or benefit from another Warbanner for $901020d.',
     `spell_desc_flags` = 16712190,
-    `spell_tooltip_enus` = 'Melee, ranged, and spell casting speed increased by $s1%.',
+    `spell_tooltip_enus` = 'Absorbs $s1 damage.',
     `spell_tooltip_flags` = 16712190,
     `start_recovery_category` = 133,
     `start_recovery_time` = 1500,
