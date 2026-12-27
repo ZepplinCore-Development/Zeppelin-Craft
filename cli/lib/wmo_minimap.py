@@ -49,8 +49,11 @@ Traps:
         A tile rendered with neighbours (minimap-gen --composite) covers more than its own
         group, so only the group's uncovered part counts against it when the row is not stock.
   * NOROW quads also name the stock tile of that room when the stock WMO had it ('want').
-  * NOROW quads are reported, not fixed: Cata itself ships no tile for them (black there
-    too). Use `zep build minimap-gen` to render one where the black is a problem.
+  * --fix re-points WRONG and NOROW quads at the stock tile named by 'want' (a row only, the
+    stock file already ships). It leaves alone what has no usable stock tile: want None (new
+    geometry) or want_fit under MIN_FIT (Undercity's throne dome: the stock tile is blank).
+    Render those with `zep build minimap-gen`, or accept the black. NOROW without a want is
+    normal: Cata itself ships no tile for many quads.
 """
 import hashlib
 import math
@@ -266,7 +269,7 @@ class WmoMinimapAudit:
         for g, b in boxes.items():
             if same_room(b, bbox):
                 w = self.stock_trs.get(('%s_%03d_%02d_%02d.blp' % (stem, g, rec['x'], rec['y'])).lower())
-                rec['want'] = w[0] if w else None
+                rec['want'], rec['want_dst'], rec['want_dir'] = w or (None, None, None)
                 wt = w and self.stock_read('TEXTURES\\MINIMAP\\' + w[1])
                 wf = wt and tile_fit(wt, gd, rec['x'], rec['y'], *rec['texels'])
                 rec['want_fit'] = wf[0] if wf else None
@@ -420,16 +423,48 @@ class WmoMinimapAudit:
 
 
 # -- repair ------------------------------------------------------------------------
+def sql_rows(path: Path) -> Dict[str, tuple]:
+    """{src lower: (src, dst, dir)} of an md5translate SQL file emit_sql wrote ({} if none)."""
+    un = lambda v: v.replace("''", "'").replace('\\\\', '\\')
+    if not path.is_file():
+        return {}
+    rows = re.findall(r"^\('(.*)', '(.*)', '(.*)'\)[,;]$", path.read_text(), re.M)
+    return {un(r[0]).lower(): tuple(un(v) for v in r) for r in rows}
+
+
 def repair(records: List[dict], fs, zpak_dir: Path, sql_path: Path, task: str,
            dry: bool = False, log=print) -> List[tuple]:
-    """For every GREEN row: ship the tile it was meant to show under the stock name
-    Textures/Minimap/<md5(src)>.blp in zpak_dir source-assets, and write md5translate rows
-    re-pointing src at it. Tile source: the file the row names (load order, full name),
-    else the Cata 4.3.4 original."""
+    """Write the md5translate rows that repair `records`, and ship tiles where needed.
+
+    GREEN row: ship the tile it was meant to show under the stock name
+    Textures/Minimap/<md5(src)>.blp in zpak_dir source-assets and re-point src at it. Tile
+    source: the file the row names (load order, full name), else the Cata 4.3.4 original.
+    WRONG / NOROW quad with a fitting stock tile ('want'): row only, src -> that tile's file.
+    Rows an earlier run left in sql_path are kept, so a second run on what is left over (or
+    on another zone, same task) adds to the file."""
     from lib.trs_utils import emit_sql
     rows, seen = [], set()
     for r in records:
-        if r['status'] not in GREEN or r['src'].lower() in seen:
+        if r['src'].lower() in seen:
+            continue
+        if r['status'] == 'WRONG' or (r['status'] == 'NOROW' and r.get('want')):
+            seen.add(r['src'].lower())
+            fit = r.get('want_fit')         # None = quad (nearly) empty in the room itself
+            if not r.get('want') or (fit is not None and fit < MIN_FIT):
+                log('  SKIP %s (%s): %s, render one with minimap-gen' % (
+                    r['src'], r['status'], 'stock tile does not fit (%.2f)' % fit if r.get('want')
+                    else 'no stock tile'))
+                continue
+            if not fs.exists('TEXTURES\\MINIMAP\\' + r['want_dst']):
+                log('  SKIP %s: %s is not shipped' % (r['src'], r['want_dst']))
+                continue
+            # the stock row's own spelling with this room's group number
+            src = r['want'][:-len('_000_00_00.blp')] + r['src'][-len('_000_00_00.blp'):]
+            log('  %-9s row     %s -> %s (stock group %s)' % (
+                r['status'], src, r['want_dst'], r['want'][-len('000_00_00.blp'):][:3]))
+            rows.append((src, r['want_dst'], r['want_dir']))
+            continue
+        if r['status'] not in GREEN:
             continue
         seen.add(r['src'].lower())
         data = fs.read('TEXTURES\\MINIMAP\\' + r['dst']) if r.get('dst') else None
@@ -448,12 +483,15 @@ def repair(records: List[dict], fs, zpak_dir: Path, sql_path: Path, task: str,
         rows.append((r['src'], dst, r.get('dir') or ''))
     if rows and not dry:
         hdr = ['-- ' + '=' * 70,
-               '-- %s  minimap tiles the client could not load, re-pointed at stock names' % task,
+               '-- %s  minimap tiles the client drew wrong or not at all, re-pointed' % task,
                '-- Generated by `zep build wmo-minimap-check --fix` (cli/lib/wmo_minimap.py);',
-               '-- do not hand-edit: re-run the command. Each tile ships from this zpak as',
+               '-- do not hand-edit: re-run the command. A tile shipped by this zpak is',
                '-- Textures/Minimap/<md5(src)>.blp (36 chars: m_md5Name[40] truncates longer',
-               '-- names); the .trs is regenerated by trs-generate on the PATCH-Z build.',
+               '-- names); any other destination is a stock tile of the same room under its',
+               '-- stock group number. The .trs is regenerated on the PATCH-Z build.',
                '-- ' + '=' * 70]
+        keep = sql_rows(sql_path)
+        keep.update({r[0].lower(): r for r in rows})
         sql_path.parent.mkdir(parents=True, exist_ok=True)
-        sql_path.write_text(emit_sql(rows, hdr))
+        sql_path.write_text(emit_sql(list(keep.values()), hdr))
     return rows

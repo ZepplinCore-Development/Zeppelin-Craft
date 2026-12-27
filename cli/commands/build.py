@@ -1939,8 +1939,8 @@ def cinematic_fetch_retail(movie_id, out_dir):
               help="Also check EVERY served md5translate row (any map, terrain or WMO) for "
                    "destinations the client truncates")
 @click.option('--fix', is_flag=True,
-              help="Ship every GREEN tile under its stock md5 name and write the md5translate "
-                   "rows that point at it")
+              help="Write md5translate rows that repair GREEN quads (tile shipped under its stock "
+                   "md5 name) and WRONG / NOROW quads (re-pointed at the room's stock tile)")
 @click.option('--zpak', 'zpak_name', default=None,
               help="Zpak that ships the fixed tiles + SQL (required with --fix; a PATCH-Z zpak)")
 @click.option('--task', 'task_id', default='ACF-217', help="Task ID for the SQL file name (bare tag)")
@@ -1967,7 +1967,7 @@ def build_wmo_minimap_check(zones, all_rows, fix, zpak_name, task_id, wmo_filter
       WRONG      loads, but it is another room's picture: a patch replaced the WMO and
                  numbered its groups differently (Undercity). Shows the fit (tile / room
                  overlap, 1.00 = same shape) and the stock tile that belongs there.
-                 Not repaired by --fix.
+                 --fix re-points it; a room with no stock tile needs minimap-gen.
 
     \b
     Rules and traps (full list in cli/lib/wmo_minimap.py):
@@ -1977,13 +1977,15 @@ def build_wmo_minimap_check(zones, all_rows, fix, zpak_name, task_id, wmo_filter
       * Fixes ship the same bytes as Textures\\Minimap\\<md5(src)>.blp (the stock 36-char
         naming) and re-point the row. Rows reach the client only through
         `zep dbc db apply --changed` + `zep build patch-mpq -p Z --parse-build`.
-      * NOROW is not fixed (Cata ships no tile there either); render one with minimap-gen.
+      * NOROW is fixed only where a stock tile of the room exists ("wants"); Cata ships no
+        tile for many others. Render one with minimap-gen where the black is a problem.
       * First run extracts every tile and WMO into Zeppelin-Tools/zone-audio-cache (~6 min).
 
     \b
     Examples:
       zep build wmo-minimap-check 1497                       # Undercity (interior-only zone)
       zep build wmo-minimap-check 4714                       # Gilneas incl. GilneasPhase1/2
+      zep build wmo-minimap-check 1497 --trs-from-db --fix --zpak zep-legacy --task ACI-651
       zep build wmo-minimap-check --all-rows                 # every too-long trs row
       zep build wmo-minimap-check --all-rows --fix --zpak zep-legacy --task ACI-595
       zep dbc db apply --changed && zep build patch-mpq -p Z --parse-build
@@ -2026,7 +2028,7 @@ def build_wmo_minimap_check(zones, all_rows, fix, zpak_name, task_id, wmo_filter
         zdir = Path(__file__).resolve().parent.parent.parent / 'zpaks' / zpak_name
         sql = zdir / 'dbc' / ('[%s]_minimap_md5translate.sql' % file_tag(task_id))
         rows = repair(recs, w.fs, zdir, sql, task_id)
-        click.echo('%d tile(s) written, rows in %s' % (len(rows), sql))
+        click.echo('%d row(s) written to %s' % (len(rows), sql))
     elif any(r['status'] in BAD for r in recs):
         raise SystemExit(1)
 
@@ -2090,6 +2092,7 @@ def build_minimap_gen(ctx, wmo_root, wmo_rel, groups_opt, area_name, wmo_id, zcu
     from lib.minimap_gen import (AssetIndex, Renderer, group_data, tiles_for,
                                  auto_zcut, tile_resolution, CELL, TILE_PX)
     from lib.blp_image import write_minimap_blp
+    from lib.wmo_minimap import MD5NAME_MAX, stock_name
 
     craft_root = ctx.obj['craft_root']
     # textures for the WMO: STOCK (newest MPQ first), then the legacy retroport pack (was GAME ASSETS, 2026-11-09)
@@ -2172,10 +2175,10 @@ def build_minimap_gen(ctx, wmo_root, wmo_rel, groups_opt, area_name, wmo_id, zcu
     rend = Renderer(wmo_dir, stem, assets)
 
     rel_dir = Path(str(Path(wmo_rel).parent).lower())
-    out_dir = (craft_root / 'zpaks' / zpak_name / 'mpq' / 'source-assets' /
-               'Textures' / 'Minimap' / rel_dir)
+    tile_root = craft_root / 'zpaks' / zpak_name / 'mpq' / 'source-assets' / 'Textures' / 'Minimap'
     prev_dir = Path('/tmp/minimap-preview')
-    (prev_dir if preview else out_dir).mkdir(parents=True, exist_ok=True)
+    if preview:
+        prev_dir.mkdir(parents=True, exist_ok=True)
 
     # reuse the casing an existing md5translate row already uses, so a generated
     # layer never downgrades 'WMO\\Kalimdor\\Ogrimmar\\...' to lowercase
@@ -2250,7 +2253,6 @@ def build_minimap_gen(ctx, wmo_root, wmo_rel, groups_opt, area_name, wmo_id, zcu
             from PIL import Image
             Image.fromarray(img).save(prev_dir / name.replace('.blp', '.png'))
         else:
-            write_minimap_blp(out_dir / name, img)
             src = (f"WMO\\{Path(wmo_rel).parent.as_posix().replace('/', chr(92))}"
                    f"\\{stem}_{ci:03d}_00_00.blp")
             src = existing_src.get(src.lower(), src)
@@ -2267,6 +2269,11 @@ def build_minimap_gen(ctx, wmo_root, wmo_rel, groups_opt, area_name, wmo_id, zcu
                         src = f"{sib_dir}\\{stem_cased}_{tail}"
                         break
             dst = f"{str(rel_dir).replace('/', chr(92))}\\{name}"
+            if len(dst) > MD5NAME_MAX:      # the client cuts it at 39 chars: solid green (ACI-595)
+                dst = stock_name(src)
+            tile = tile_root.joinpath(*dst.split(chr(92)))
+            tile.parent.mkdir(parents=True, exist_ok=True)
+            write_minimap_blp(tile, img)
             rows.append((src, dst))
         click.echo(f"  group {gi:03d} -> tile {ci:03d}  {res[0]}x{res[1]}px covering "
                    f"{cover[3]-cover[0]:.0f}x{cover[4]-cover[1]:.0f} yd "
@@ -2293,6 +2300,6 @@ def build_minimap_gen(ctx, wmo_root, wmo_rel, groups_opt, area_name, wmo_id, zcu
         body.append("INSERT INTO `md5translate` (`src`, `dst`, `dir`) VALUES")
         body.append(",\n".join(f"({sql_str(s)}, {sql_str(dd)}, {sql_str(d)})" for s, dd in rows) + ";")
         f.write_text("\n".join(body) + "\n")
-        click.echo(click.style(f"\n{len(rows)} tiles -> {out_dir}", fg='green'))
+        click.echo(click.style(f"\n{len(rows)} tiles -> {tile_root}", fg='green'))
         click.echo(click.style(f"rows -> {f}", fg='green'))
         click.echo("next: zep dbc db rebuild -t md5translate && zep build patch-mpq -p Z --parse-build")
