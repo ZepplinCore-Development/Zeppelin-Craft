@@ -25,8 +25,6 @@ SEXES = {'Male': 'MALE', 'Female': 'FEMALE'}
 # (ACI-456, creator positions 1-based over the sub-race's colours). A colour leaves this list when its split ships.
 BAKED = {
     ('NIGHTELF', 'FEMALE'): {
-        25: (7, 8),      # Illidari skin 1: fire demon skin, face and body paint baked
-        36: (7,),        # Illidari skin 3: faint traces of a stripped face marking
         39: (7,), 40: (7,), 41: (7,), 42: (7,), 43: (7,),   # Cenarion skins 1-5: face textures carry markings
     },
 }

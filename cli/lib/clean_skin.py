@@ -13,9 +13,17 @@ from PIL import Image
 from scipy import ndimage
 
 # (race, sex, baked colour) -> new colour, plain colour it is built from, first CharSections id (40 ids each), why.
+# Options: cloth_from = colour whose underwear cloth is laid on the new body's own skin, so no tone edge shows (its body
+# must be unpainted under the underwear); without it the base's underwear is recoloured and takes the baked cloth.
+# move_from = colours whose characters move to the new one (default the baked colour). Pick the base with the best head art match and unbanded faces: stock
+# colours 0-8 have 256-colour palettes, the mod 907 ones fewer (colour 17's cheeks came out as contour rings).
 # Rows: ids 114000-114999 (markings_regroup.py skips them when it numbers colours). Never renumber a shipped colour.
 CLEAN = {
     (4, 0, 33): dict(new=44, base=13, id=114000, note='Illidari male skin 1, fire demon skin'),
+    (4, 1, 25): dict(new=44, base=8, id=114040, cloth_from=25, note='Illidari female skin 1, fire demon skin'),
+    # 27's first clean colour, 36, was colour 17 brightened: banded cheeks and a clipped white patch on the forehead
+    (4, 1, 27): dict(new=45, base=0, id=114080, cloth_from=17, move_from=(36,),
+                     note='Illidari female skin 3, white rune skin; replaces clean colour 36'),
 }
 ID_SPAN = 40
 FOLDERS = {1: 'Human', 3: 'Dwarf', 4: 'NightElf', 5: 'Scourge', 6: 'Tauren', 7: 'Gnome', 8: 'Troll',
@@ -96,6 +104,7 @@ def near_skin(rgb, body):
 def run(craft: Path, query, resolver, write_blp, eye_island, write=False):
     """Build every CLEAN entry. Returns report lines; writes textures, DBC SQL and the characters SQL when write."""
     from lib.wardrobe.blp import read_blp
+    from lib.wardrobe.compositor import REGIONS
     zpak = craft / 'zpaks' / 'zep-skin-expansion'
     src, parsed = zpak / 'mpq' / 'source-assets', zpak / 'mpq' / 'parsed-assets'
     report, images = [], {}
@@ -111,7 +120,8 @@ def run(craft: Path, query, resolver, write_blp, eye_island, write=False):
         sx = ('Male', 'Female')[sex]
         stem = f'Character\\{FOLDERS[race]}\\{sx}\\{FOLDERS[race]}{sx}'
         rows = {}
-        for c in (base, baked):
+        cloth_from = e.get('cloth_from', baked)
+        for c in {base, baked, cloth_from}:
             rows[c] = {}
             for r in query(f'SELECT id, base_section, type, flags, texture_1, texture_2 FROM charsections WHERE '
                            f'race = {race} AND gender = {sex} AND base_section IN (0, 1, 4) AND color_index = {c} '
@@ -130,6 +140,7 @@ def run(craft: Path, query, resolver, write_blp, eye_island, write=False):
         curve = tone_curve(load(rows[base][0, 0]['texture_2']), load(rows[baked][0, 0]['texture_2']))
         body = load(rows[base][0, 0]['texture_1'])
         body_px = np.asarray(body.convert('RGB').resize((512, 512), Image.BOX))[:, 256:]
+        cloth_body = load(rows[cloth_from][0, 0]['texture_1']).convert('RGB').resize((512, 512), Image.LANCZOS)
         eye = eye_island(race, sex)
         done = {}
 
@@ -141,7 +152,15 @@ def run(craft: Path, query, resolver, write_blp, eye_island, write=False):
             out = apply_curve(a[..., :3], curve)
             if kind == 'cloth':                       # underwear: only its skin moves; the cloth is the baked colour's
                 cloth = np.asarray(load(donor).convert('RGB').resize(im.size, Image.LANCZOS)).astype(np.float32)
-                d = near_skin(a[..., :3], body_px)
+                if 'cloth_from' in e:             # cloth = where that colour's underwear leaves its own body skin
+                    x, y, w_, h_ = REGIONS['TorsoUpper' if 'Torso' in path else 'LegUpper']
+                    box = (x * 2, y * 2, (x + w_) * 2, (y + h_) * 2)
+                    under = np.asarray(cloth_body.crop(box).resize(im.size, Image.LANCZOS))
+                    d = np.linalg.norm(lab(cloth) - lab(under), axis=2)
+                    a = np.asarray(body.resize((512, 512), Image.LANCZOS).crop(box).resize(im.size)).astype(np.float32)
+                    out = apply_curve(a[..., :3], curve)
+                else:
+                    d = near_skin(a[..., :3], body_px)
                 skin = ndimage.binary_opening(ndimage.median_filter(d, 3) < e.get('cloth', 7), iterations=2,
                                               border_value=1)
                 w = ndimage.gaussian_filter(skin.astype(np.float32), 0.8)[..., None]
@@ -169,14 +188,15 @@ def run(craft: Path, query, resolver, write_blp, eye_island, write=False):
                 own = rows[baked].get((1, kind)) or rows[baked][1, 0]
                 t1, t2 = recolour(t1, 'lower', own['texture_1']), recolour(t2, 'upper', own['texture_2'])
             else:
-                own = rows[baked][4, kind]
+                own = rows[cloth_from][4, kind]
                 t1 = recolour(t1, 'cloth', own['texture_1'])
                 t2 = recolour(t2, 'cloth', own['texture_2']) if t2 else ''
             dbc.append('INSERT INTO charsections (id, race, gender, base_section, texture_1, texture_2, texture_3, '
                        f"flags, type, color_index) VALUES ({e['id'] + n}, {race}, {sex}, {section}, '{esc(t1)}', "
                        f"'{esc(t2)}', '', {r['flags']}, {kind}, {new});")
-        chars += [f"-- {FOLDERS[race]} {sx} {baked} -> {new} ({e['note']})",
-                  f'UPDATE characters SET skin = {new} WHERE race = {race} AND gender = {sex} AND skin = {baked};']
+        for old in e.get('move_from', (baked,)):
+            chars += [f"-- {FOLDERS[race]} {sx} {old} -> {new} ({e['note']})",
+                      f'UPDATE characters SET skin = {new} WHERE race = {race} AND gender = {sex} AND skin = {old};']
         report.append(f'{FOLDERS[race]} {sx} {baked} -> {new}: {len(rows[base])} rows, {len(done)} textures from '
                       f'colour {base}, head art match {curve[3]:.3f}')
     if write:
