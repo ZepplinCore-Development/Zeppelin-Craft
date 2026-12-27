@@ -43,6 +43,12 @@ local modelSettings = {
 	["TrollFemale"] = {panMaxLeft = -0.4, panMaxRight = 0.4, panMaxTop = 1.5, panMaxBottom = -0.4, panValue = 31},
 	["BloodElfMale"] = {panMaxLeft = -0.5, panMaxRight = 0.4, panMaxTop = 1.3, panMaxBottom = -0.3, panValue = 36},
 	["BloodElfFemale"] = {panMaxLeft = -0.3, panMaxRight = 0.2, panMaxTop = 1.2, panMaxBottom = -0.3, panValue = 38},
+
+	-- Zeppelin (ACI-650): panValue fitted to the camera distance and field of view of each model, as on the stock races
+	["WorgenMale"] = {panMaxLeft = -0.7, panMaxRight = 0.7, panMaxTop = 1.3, panMaxBottom = -0.4, panValue = 30},
+	["WorgenFemale"] = {panMaxLeft = -0.6, panMaxRight = 0.6, panMaxTop = 1.5, panMaxBottom = -0.4, panValue = 26},
+	["GoblinMale"] = {panMaxLeft = -0.4, panMaxRight = 0.4, panMaxTop = 0.8, panMaxBottom = -0.2, panValue = 42},
+	["GoblinFemale"] = {panMaxLeft = -0.4, panMaxRight = 0.4, panMaxTop = 0.8, panMaxBottom = -0.2, panValue = 42},
 }
 
 local playerRaceSex
@@ -285,7 +291,7 @@ function MF:Model_OnUpdate(frame, elapsedTime, rotationsPerSecond)
 		local scale = UIParent:GetEffectiveScale()
 		ModelPanningFrame:Point("BOTTOMLEFT", cursorX / scale - 16, cursorY / scale - 16)	-- half the texture size to center it on the cursor
 		-- settings
-		local settings = modelSettings[playerRaceSex]
+		local settings = modelSettings[playerRaceSex] or modelSettings.HumanMale
 
 		local zoom = 1 + (frame.zoomLevel or 0)
 
