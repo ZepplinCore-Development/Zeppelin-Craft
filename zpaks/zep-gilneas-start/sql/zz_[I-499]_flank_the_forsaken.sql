@@ -1,8 +1,8 @@
 -- ACI-532 (ACF-242 Gilneas): quest 24677 "Flank the Forsaken" - the Stout Mountain Horse ride.
 -- File tag is [I-499] (the Gilneas chain issue) as the task asked; the content is tracked in ACI-532.
 --
--- Chain (all generated): Lord Hewell 38764 gossip 530028 (condition: 24677 taken) -> actionlist
--- 3876400: KILL_CREDIT 38764, close gossip, the player casts 72772 Summon Stout Mountain Horse
+-- Chain: Lord Hewell 38764 gossip 530028 (condition: 24677 in the log, see ACI-532 2026-12-27 below)
+-- -> KILL_CREDIT 38764, close gossip, the player casts 72772 Summon Stout Mountain Horse
 -- -> 38765 with SummonProperties 161 (control 4 = vehicle): AC seats the caster in vehicle 542,
 -- seat 6366 (flags 0x4000880B: CAN_CONTROL, no CAN_ENTER_OR_EXIT).
 --
@@ -27,6 +27,24 @@
 -- ACI-532 2026-12-24: the donor's 2 s wait before the path left the rider steering the unrooted
 -- horse on the CAN_CONTROL seat for ~3 s. Now the horse is rooted on summon (link 0 -> 5) and the
 -- boarding actionlist unroots and starts the path on the same tick, so there is no window.
+--
+-- ACI-532 2026-12-27: the kill credit is shared with the group (SAI action 33), so one player's
+-- click completed the quest for the whole party, and the generated condition (24677 INCOMPLETE) hid
+-- the option from everybody who had no horse yet. The option now stays while the quest is in the log,
+-- incomplete OR complete, until it is turned in; a rider who lost the horse can also ask again.
+-- Hewell's generated actionlist 3876400 is replaced by linked rows: an actionlist holds one invoker
+-- and restarts on the next click, so two players clicking together could cost one of them the horse.
+
+DELETE FROM conditions WHERE SourceTypeOrReferenceId = 15 AND SourceGroup = 530028;
+INSERT INTO conditions (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry`, `SourceId`, `ElseGroup`, `ConditionTypeOrReference`, `ConditionTarget`, `ConditionValue1`, `ConditionValue2`, `ConditionValue3`, `NegativeCondition`, `ErrorType`, `ErrorTextId`, `ScriptName`, `Comment`) VALUES
+(15, 530028, 0, 0, 0, 9, 0, 24677, 0, 0, 0, 0, 0, '', 'Lord Hewell - I need a horse - Flank the Forsaken incomplete'),
+(15, 530028, 0, 0, 1, 28, 0, 24677, 0, 0, 0, 0, 0, '', 'Lord Hewell - I need a horse - OR Flank the Forsaken complete, not turned in');
+
+DELETE FROM smart_scripts WHERE (entryorguid = 38764 AND source_type = 0) OR (entryorguid = 3876400 AND source_type = 9);
+INSERT INTO smart_scripts (`entryorguid`, `source_type`, `id`, `link`, `event_type`, `event_phase_mask`, `event_chance`, `event_flags`, `event_param1`, `event_param2`, `event_param3`, `event_param4`, `action_type`, `action_param1`, `action_param2`, `action_param3`, `action_param4`, `action_param5`, `action_param6`, `target_type`, `target_param1`, `target_param2`, `target_param3`, `target_param4`, `target_x`, `target_y`, `target_z`, `target_o`, `comment`) VALUES
+  (38764, 0, 0, 1, 62, 0, 100, 0, 530028, 0, 0, 0, 33, 38764, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 0, 'Lord Hewell - On gossip I need a horse - Quest credit'),
+  (38764, 0, 1, 2, 61, 0, 100, 0, 0, 0, 0, 0, 72, 0, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 0, 'Lord Hewell - Linked - Close gossip'),
+  (38764, 0, 2, 0, 61, 0, 100, 0, 0, 0, 0, 0, 134, 72772, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 0, 'Lord Hewell - Linked - Player casts Summon Stout Mountain Horse');
 
 UPDATE creature_template SET AIName = 'SmartAI' WHERE entry = 38765;
 
