@@ -1,0 +1,34 @@
+From 75ba720a9b50b1ab848a7c20f3f8bc9501ee4aba Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Sun, 27 Dec 2026 20:40:51 +0800
+Subject: [PATCH] fix: an open trainer window takes the new list the server
+ sends after a purchase (ACI-648)
+
+A trainer opened from a gossip option matched neither the last trainer request nor the gossip NPC,
+so the list sent after buying Cat Form was dropped and the cat spells stayed missing until reopening.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
+---
+ WoW/Source/Object/ObjectClient/Player_C.cpp | 5 ++++-
+ 1 file changed, 4 insertions(+), 1 deletion(-)
+
+diff --git a/WoW/Source/Object/ObjectClient/Player_C.cpp b/WoW/Source/Object/ObjectClient/Player_C.cpp
+index 30552247..30c553da 100644
+--- a/WoW/Source/Object/ObjectClient/Player_C.cpp
++++ b/WoW/Source/Object/ObjectClient/Player_C.cpp
+@@ -14016,7 +14016,10 @@ int32_t __stdcall CGPlayer_C::OnTrainerList(CDataStore* msg) {
+     const int32_t* pointCosts[2] = { talentCosts, professionCosts };
+     const int32_t* abilityReqs[3] = { abilityReqs0, abilityReqs1, abilityReqs2 };
+ 
+-    if (trainer == s_lastTrainerRequest || trainer == CGGossipInfo::m_gossip) {
++    // Zeppelin (ACI-648): also take a new list for the trainer whose window is open. The server sends one
++    // when a purchase brings more spells into it (Cat Form). A window opened from a gossip option matches
++    // neither of the first two, since the gossip is closed by then.
++    if (trainer == s_lastTrainerRequest || trainer == CGGossipInfo::m_gossip || (trainer && trainer == CGClassTrainer::m_trainer)) {
+         CGClassTrainer::SetTrainer(trainer, type);
+         CGClassTrainer::AddServices(count, spellIds, moneyCosts, pointCosts, levelReqs, skillReqs, skillRankReqs, stepSpells, abilityReqs, states, greeting);
+     }
+-- 
+2.34.1
+
