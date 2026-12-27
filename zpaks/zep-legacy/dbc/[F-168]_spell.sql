@@ -68,5 +68,9 @@ WHERE `id` = 64354;
 -- the bags is locked for a minute. The server sets no cooldown for this cast.
 UPDATE `spell` SET `category_recovery_time` = 0 WHERE `id` = 72623;
 
+-- Slippery Eel (59227) casts food 43180 the same way and locked every food in the bags (category 11, 60 sec).
+-- The items that use 43180 directly keep the 1 sec from item_template (I-639).
+UPDATE `spell` SET `category_recovery_time` = 0 WHERE `id` = 43180;
+
 -- [F-190] retire food/drink desc-var 186 (descs reverted to stock; addon owns the layer)
 DELETE FROM `spelldescriptionvariables` WHERE `id` = 186;
