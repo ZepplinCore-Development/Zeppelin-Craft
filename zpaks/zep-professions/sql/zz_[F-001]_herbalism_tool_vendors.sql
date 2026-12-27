@@ -4,7 +4,8 @@
 -- Adds Journeyman/Artisan/Master/Grand Master Pruning Shears
 -- to herbalism supply vendors, gated by quest completion.
 -- Players who lose their tools can repurchase at approximate
--- material cost of the original quest turn-in.
+-- material cost of the original quest turn-in. Prices (BuyPrice) are in
+-- the item rows of zz_[F-001]_pruning_shears.sql.
 
 -- ========================================
 -- NPC FLAG UPDATES
@@ -23,14 +24,6 @@ AND (`npcflag` & 128) = 0;
 DELETE FROM `gossip_menu_option` WHERE `MenuID` = 7691 AND `OptionID` = 1;
 INSERT INTO `gossip_menu_option` (`MenuID`, `OptionID`, `OptionIcon`, `OptionText`, `OptionType`, `OptionNpcFlag`, `ActionMenuID`, `ActionPoiID`) VALUES
 (7691, 1, 1, 'Let me browse your goods.', 3, 128, 0, 0);
-
--- ========================================
--- ITEM BUYPRICE UPDATES
--- ========================================
-UPDATE `item_template` SET `BuyPrice` = 10000  WHERE `entry` = 57300; -- Journeyman (1g)
-UPDATE `item_template` SET `BuyPrice` = 50000  WHERE `entry` = 57301; -- Artisan (5g)
-UPDATE `item_template` SET `BuyPrice` = 100000 WHERE `entry` = 57302; -- Master (10g)
-UPDATE `item_template` SET `BuyPrice` = 200000 WHERE `entry` = 57303; -- Grand Master (20g)
 
 -- ========================================
 -- NPC_VENDOR ENTRIES

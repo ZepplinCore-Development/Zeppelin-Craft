@@ -4,6 +4,7 @@
     SET `entry` = 57300,
         `class` = 5, -- Reagent
         `subclass` = 1, -- Tool
+        `BuyPrice` = 10000, -- 1g, replacement vendors
         `SellPrice` = 30, -- 30C
         `ItemLevel` = 20,
         `name` = 'Journeyman Pruning Shears',
@@ -21,6 +22,7 @@
     SET `entry` = 57301,
         `class` = 5, -- Reagent
         `subclass` = 1, -- Tool
+        `BuyPrice` = 50000, -- 5g, replacement vendors
         `SellPrice` = 90, -- 90C
         `ItemLevel` = 60,
         `name` = 'Artisan Pruning Shears',
@@ -38,6 +40,7 @@
     SET `entry` = 57302,
         `class` = 5, -- Reagent
         `subclass` = 1, -- Tool
+        `BuyPrice` = 100000, -- 10g, replacement vendors
         `SellPrice` = 900, -- 9S
         `ItemLevel` = 70,
         `name` = 'Master Pruning Shears',
@@ -55,6 +58,7 @@
     SET `entry` = 57303,
         `class` = 5, -- Reagent
         `subclass` = 1, -- Tool
+        `BuyPrice` = 200000, -- 20g, replacement vendors
         `SellPrice` = 9000, -- 90S
         `ItemLevel` = 80,
         `name` = 'Grand Master Pruning Shears',
