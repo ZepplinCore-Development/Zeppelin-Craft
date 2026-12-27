@@ -1,0 +1,25 @@
+{
+ "key": "jewelers_kits",
+ "kicker": "New feature",
+ "title": "Jeweler's Kits",
+ "opener": "Jewelcrafters can now build four better Jeweler's Kits that cut crafting time by up to 60% and can give extra gems when prospecting.",
+ "blurb": "Jewelcrafters can now build four better Jeweler's Kits. Keep one in your bags to craft faster, with a chance of extra gems every time you prospect.",
+ "points": [
+  "Jewelcrafting trainers teach a new kit at skill 75 and 225, at 300 in Outland and Northrend, and at 375 in Northrend",
+  "Each kit is made from the one before it, plus rivets from a Blacksmith, a drill from an Engineer and your own fasteners",
+  "Each tier cuts crafting time by another 15%, from 15% with Journeyman to 60% with Grand Master",
+  "The chance of extra gems grows from 10% with Journeyman to 40% with Grand Master",
+  "From Artisan on, the kit also cuts gems, so you no longer need a Simple Grinder"
+ ],
+ "panels": [
+  {
+   "items": [{"entry": 57504, "with": []}, {"entry": 57505, "with": []}],
+   "caption": "Journeyman (skill 75) and Artisan (225)"
+  },
+  {
+   "items": [{"entry": 57506, "with": []}, {"entry": 57507, "with": []}],
+   "caption": "Master (skill 300) and Grand Master (375)"
+  }
+ ],
+ "issue": "ACF-001J"
+}
