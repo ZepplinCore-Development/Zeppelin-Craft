@@ -6,6 +6,7 @@
 -- Position only; rotation and pool membership unchanged. Generated - rerun nodes-fix, do not hand-edit
 -- (except '-- keep: <guid> ... (why)' lines: nodes-fix never moves those guids).
 -- keep: 5712813 5712814 5712815 (Icecrown ice-crevice pool: FLOAT false positive, the pick hung under a crystal; F-219 2026-12-14)
+-- keep: 208308 208336 208364 (Swamp of Sorrows cave ore, pool 14644: BURIED false positive, the navmesh runs 2.6 yd over the drawn cave floor and the vein sits on that floor; I-485 2026-12-28)
 
 -- Copper Vein (map 0): was 4221.47 -4225.25 71.97, moved 3.0 yd
 UPDATE gameobject SET position_x = 4218.6807, position_y = -4224.1456, position_z = 76.3318 WHERE guid = 200603;
