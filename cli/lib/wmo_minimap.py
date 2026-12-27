@@ -36,12 +36,26 @@ Traps:
     blocks (~35%); Blizzard's are (almost) all c0 <= c1. Reported for information only: it is
     NOT shown to cause green (Cata originals with the same bytes structure still drew green in
     the ACI-595 cellar test, and the Vulkan/D3D BC1 paths decode both modes).
+  * WRONG = the tile loads but shows another room. A patch that replaces a WMO can store the
+    same rooms under other group numbers while the rows and tiles stay stock: Open Azeroth's
+    Undercity (PATCH-O) has stock group 205 as group 15, 204 as 16 and so on, so every room
+    drew a different room's picture (ACI-371's Orgrimmar "+9" was the same thing). Two tests:
+      - lineage: the row is still the stock row, and the stock WMO's group of that number is
+        a different room (floor box differs). Certain; 'want' names the stock tile that
+        belongs to the room, None when stock has no such room (new geometry).
+      - fit: overlap (intersection / union) of the tile's opaque pixels with the group's own
+        geometry seen from above. Undercity, stock tiles on the stock WMO: 0.8-1.0; the same
+        tiles on the served WMO: almost all under 0.7. Works for any WMO, stock or not.
+        A tile rendered with neighbours (minimap-gen --composite) covers more than its own
+        group, so only the group's uncovered part counts against it when the row is not stock.
+  * NOROW quads also name the stock tile of that room when the stock WMO had it ('want').
   * NOROW quads are reported, not fixed: Cata itself ships no tile for them (black there
     too). Use `zep build minimap-gen` to render one where the black is a problem.
 """
 import hashlib
 import math
 import os
+import re
 import struct
 from pathlib import Path
 from typing import Dict, List, Optional
@@ -53,6 +67,10 @@ MD5NAME_MAX = 39            # MINIMAPMD5NAME::m_md5Name[40] incl. the NUL
 QUAD = 128.0                # s_minimapTexelSize 0.5 * 256
 SWAPS_JSON = Path(__file__).resolve().parent.parent / 'data' / 'terrain_swaps.json'
 GREEN = ('MISSING', 'TRUNCATED', 'BROKEN')
+BAD = GREEN + ('WRONG',)
+MIN_FIT = 0.70              # tile / room overlap below this = another room's picture
+FIT_N = 64                  # both shapes are compared on a 64 x 64 grid
+SAME_ROOM = 2.0             # yards a floor box may differ between two builds of one room
 
 
 def _pow2_texels(size: float) -> int:
@@ -82,6 +100,69 @@ def blp_layout(data: bytes) -> str:
             if c0 > c1:
                 return 'mixed'
     return 'ok'
+
+
+def opaque_mask(data: bytes):
+    """FIT_N x FIT_N bool grid of a DXT1 minimap tile's opaque texels, None if not DXT1."""
+    import numpy as np
+    from PIL import Image
+    if data[8] != 2 or data[10] != 0:
+        return None
+    w, h = struct.unpack_from('<II', data, 12)
+    if w % 4 or h % 4:
+        return None
+    b = np.frombuffer(data, np.uint8, (w // 4) * (h // 4) * 8,
+                      struct.unpack_from('<I', data, 20)[0]).reshape(-1, 8)
+    c, bits = b[:, :4].copy().view('<u2'), b[:, 4:].copy().view('<u4')
+    idx = (bits >> (2 * np.arange(16, dtype=np.uint32))) & 3
+    op = ~((c[:, :1] <= c[:, 1:]) & (idx == 3))         # index 3 is clear only when c0 <= c1
+    op = op.reshape(h // 4, w // 4, 4, 4).transpose(0, 2, 1, 3).reshape(h, w)
+    return np.asarray(Image.fromarray(op.astype(np.uint8) * 255).resize((FIT_N, FIT_N), Image.BOX)) > 127
+
+
+def room_mask(group: bytes, x: int, y: int, tx: int, ty: int):
+    """FIT_N x FIT_N bool grid of a group's drawn triangles seen from above, over quad (x, y):
+    columns = world X, rows = world Y with +Y up, from the MOGP bbox minimum."""
+    import numpy as np
+    from PIL import Image, ImageDraw
+    im = Image.new('1', (FIT_N, FIT_N))
+    for m, o, sz in chunks(group):
+        if m == 'MOGP':
+            bbox = struct.unpack_from('<6f', group, o + 12)
+            sub = group[o + 68:o + sz]
+            break
+    c = {}
+    for m, o, sz in chunks(sub):
+        c.setdefault(m, sub[o:o + sz])
+    if not all(k in c for k in ('MOVT', 'MOVI', 'MOPY')):
+        return np.asarray(im)
+    v = np.frombuffer(c['MOVT'], '<f4').reshape(-1, 3)
+    tri = np.frombuffer(c['MOVI'], '<u2').reshape(-1, 3)
+    mat = np.frombuffer(c['MOPY'], np.uint8).reshape(-1, 2)[:, 1]
+    cw, ch = tx / 2.0, ty / 2.0
+    px = (v[:, 0] - bbox[0] - x * cw) / cw * FIT_N
+    py = (1 - (v[:, 1] - bbox[1] - y * ch) / ch) * FIT_N
+    draw = ImageDraw.Draw(im)
+    for t in tri[mat != 0xFF]:                          # 0xFF = collision only
+        draw.polygon([(px[i], py[i]) for i in t], fill=1)
+    return np.asarray(im)
+
+
+def tile_fit(tile: bytes, group: bytes, x: int, y: int, tx: int, ty: int):
+    """(overlap 0..1, share of the room the tile covers 0..1), or None when either shape is
+    (nearly) empty or the tile is not DXT1."""
+    a = opaque_mask(tile)
+    if a is None:
+        return None
+    r = room_mask(group, x, y, tx, ty)
+    if r.mean() < 0.02 or (a | r).mean() < 0.02:
+        return None
+    both = float((a & r).sum())
+    return round(both / float((a | r).sum()), 2), round(both / float(r.sum()), 2)
+
+
+def same_room(p, q) -> bool:
+    return max(abs(a - b) for a, b in zip(p, q)) <= SAME_ROOM
 
 
 def stock_name(src: str) -> str:
@@ -119,6 +200,77 @@ class WmoMinimapAudit:
             self.trs = parse_trs(self.fs.read('TEXTURES\\MINIMAP\\MD5TRANSLATE.TRS'))
         self.maps, self._ms = parse_wdbc(self.fs.read('DBFilesClient\\Map.dbc'))
         self._cata = None
+        # the stock layer: what the client had before our (PATCH-*) archives
+        self._stock = {}
+        rank = {m: i for i, m in enumerate(self.fs.order)}
+        for (mpq, k) in self.fs.orig:
+            if not os.path.basename(mpq).startswith('PATCH-') and rank[mpq] >= rank.get(self._stock.get(k), -1):
+                self._stock[k] = mpq
+        self.stock_trs = parse_trs(self.stock_read('TEXTURES\\MINIMAP\\MD5TRANSLATE.TRS') or b'')
+
+    def warm(self, paths) -> None:
+        """Extract files into the cache four at a time (one mpqcli run per file; first runs of
+        a city are otherwise minutes of waiting)."""
+        from concurrent.futures import ThreadPoolExecutor
+        with ThreadPoolExecutor(4) as pool:
+            for _ in pool.map(lambda p: self.fs.read(p) and None, {norm(p) for p in paths}):
+                pass
+
+    def stock_read(self, path: str) -> Optional[bytes]:
+        """The stock archives' copy of a file, whatever our patches put over it."""
+        k = norm(path)
+        if k not in self._stock:
+            return None
+        saved = self.fs.index[k]
+        self.fs.index[k] = self._stock[k]
+        try:
+            return self.fs.read(k)
+        finally:
+            self.fs.index[k] = saved
+
+    def stock_boxes(self, wmo: str) -> Dict[int, tuple]:
+        """{group number: MOGP bbox} of the stock WMO a patch replaced ({} if not replaced)."""
+        if self._stock.get(norm(wmo)) in (None, self.fs.where(wmo)):
+            return {}
+        out = {}
+        for g in range(1000):
+            d = self.stock_read('%s_%03d.WMO' % (wmo[:-4], g))
+            if d is None:
+                break
+            for m, o, sz in chunks(d):
+                if m == 'MOGP':
+                    out[g] = struct.unpack_from('<6f', d, o + 12)
+                    break
+        return out
+
+    def judge_art(self, rec: dict, bbox, gd: bytes, boxes: Dict[int, tuple], stem: str) -> None:
+        """Turn an OK record into WRONG when its tile shows another room (module docstring)."""
+        srow = self.stock_trs.get(rec['src'].lower())
+        is_stock = bool(srow) and srow[1].lower() == rec['dst'].lower()
+        fit = tile_fit(self.fs.read('TEXTURES\\MINIMAP\\' + rec['dst']), gd, rec['x'], rec['y'], *rec['texels'])
+        rec['fit'] = fit[0] if fit else None
+        if is_stock and rec['group'] in boxes:
+            if same_room(boxes[rec['group']], bbox):
+                return
+            rec.update(status='WRONG', why='tile of another room (stock numbering)')
+        elif fit and fit[0 if is_stock else 1] < MIN_FIT:
+            rec.update(status='WRONG', why='picture does not fit the room')
+        else:
+            return
+        self.find_want(rec, bbox, gd, boxes, stem)
+
+    def find_want(self, rec: dict, bbox, gd: bytes, boxes: Dict[int, tuple], stem: str) -> None:
+        """Name the stock tile drawn for this room (same floor box in the replaced stock WMO)
+        and how well it fits."""
+        rec['want'] = None
+        for g, b in boxes.items():
+            if same_room(b, bbox):
+                w = self.stock_trs.get(('%s_%03d_%02d_%02d.blp' % (stem, g, rec['x'], rec['y'])).lower())
+                rec['want'] = w[0] if w else None
+                wt = w and self.stock_read('TEXTURES\\MINIMAP\\' + w[1])
+                wf = wt and tile_fit(wt, gd, rec['x'], rec['y'], *rec['texels'])
+                rec['want_fit'] = wf[0] if wf else None
+                break
 
     def cata_tile(self, src: str) -> Optional[Path]:
         if self._cata is None:
@@ -157,18 +309,43 @@ class WmoMinimapAudit:
         dirs += [self._ms(self.maps[m][1]) for m in swaps if m in self.maps]
         return dirs
 
+    def interior_tiles(self, zone: int, mdir: str):
+        """(ADT tiles, wmoIDs) of a zone that is nothing but a WMO: no terrain chunk carries
+        its area id (Undercity 1497 lies under Tirisfal's), so take the tiles under its world
+        map rectangle and only the WMOs whose WMOAreaTable rows name the zone."""
+        fam = set(self.a.family(zone))
+        wids = {r[1] for r in self.a.WA.values() if r[10] in fam}
+        recs, _s = parse_wdbc(self.fs.read('DBFilesClient\\WorldMapArea.dbc'))
+        keep = set()
+        for r in recs.values():
+            if r[2] == zone and r[1] == self.a.AT[zone][1]:
+                left, right, top, bottom = struct.unpack('<4f', struct.pack('<4I', *[v & 0xFFFFFFFF for v in r[4:8]]))
+                cell = lambda v: int(32 - v / (1600 / 3.0))
+                keep |= {(x, y) for x in range(cell(left), cell(right) + 1)
+                         for y in range(cell(top), cell(bottom) + 1)}
+        return keep, wids
+
+    def wmo_id(self, wmo: str) -> int:
+        for m, o, sz in chunks(self.fs.read(wmo) or b''):
+            if m == 'MOHD':
+                return struct.unpack_from('<I', self.fs.read(wmo), o + 32)[0]
+        return 0
+
     def placed(self, zone: int) -> Dict[tuple, List[str]]:
         """{(WMO name, map dir): [tiles]} for every WMO placed on the zone's tiles of its base
         map (server AREA grid holds the zone) and on every tile of its swap dirs."""
         fam = set(self.a.family(zone))
-        out = {}
+        out, wids = {}, None
         for i, mdir in enumerate(self.map_dirs(zone)):
             pre = 'WORLD\\MAPS\\%s\\%s_' % (mdir.upper(), mdir.upper())
             tiles = sorted({k for k in self.fs.index if k.startswith(pre) and k.endswith('.ADT')
                             and '_OBJ' not in k and '_TEX' not in k and '_LOD' not in k})
             keep = self.a._server_tiles(mdir, fam) if i == 0 else None
+            if keep is not None and not keep:
+                keep, wids = self.interior_tiles(zone, mdir)
             if keep is not None:
                 tiles = [t for t in tiles if tuple(int(x) for x in t[len(pre):-4].split('_')[:2]) in keep]
+            self.warm(t[:-4] + '_OBJ0.ADT' if self.fs.exists(t[:-4] + '_OBJ0.ADT') else t for t in tiles)
             for t in tiles:
                 od = self.fs.read(t[:-4] + '_OBJ0.ADT') if self.fs.exists(t[:-4] + '_OBJ0.ADT') else self.fs.read(t)
                 if not od:
@@ -186,6 +363,8 @@ class WmoMinimapAudit:
                             out.setdefault((name, mdir), [])
                             if os.path.basename(t) not in out[(name, mdir)]:
                                 out[(name, mdir)].append(os.path.basename(t))
+        if wids is not None:
+            out = {k: v for k, v in out.items() if self.wmo_id(k[0]) in wids}
         return out
 
     # -- per quad ------------------------------------------------------------------
@@ -199,7 +378,10 @@ class WmoMinimapAudit:
             if m == 'MOHD':
                 ng = struct.unpack_from('<I', root, o + 4)[0]
         stem = wmo[len('WORLD\\'):-len('.WMO')]
-        out = []
+        out, boxes = [], self.stock_boxes(wmo)
+        self.warm('%s_%03d.WMO' % (wmo[:-4], g) for g in range(ng))
+        self.warm('TEXTURES\\MINIMAP\\' + r[1] for k, r in self.trs.items()
+                  if re.fullmatch(re.escape(stem.lower()) + r'_\d{3}_\d\d_\d\d\.blp', k))
         for g in range(ng):
             gd = self.fs.read('%s_%03d.WMO' % (wmo[:-4], g))
             if gd is None:
@@ -219,6 +401,10 @@ class WmoMinimapAudit:
                 rec = self.classify(row) if row else dict(src=src.lower(), dst=None, dir=None, status='NOROW')
                 rec.update(wmo=wmo, group=g, x=x, y=y, texels=(tx, ty), indoor=bool(flags & 0x2000))
                 rec['cata'] = str(self.cata_tile(rec['src']) or '') or None
+                if rec['status'] == 'OK':
+                    self.judge_art(rec, bbox, gd, boxes, stem)
+                elif rec['status'] == 'NOROW':
+                    self.find_want(rec, bbox, gd, boxes, stem)
                 out.append(rec)
         return out
 

@@ -1964,6 +1964,10 @@ def build_wmo_minimap_check(zones, all_rows, fix, zpak_name, task_id, wmo_filter
       MISSING    row, but no archive has the file: solid GREEN
       TRUNCATED  destination > 39 chars: MINIMAPMD5NAME::m_md5Name[40] cuts it: GREEN
       BROKEN     truncated / not a BLP2: GREEN
+      WRONG      loads, but it is another room's picture: a patch replaced the WMO and
+                 numbered its groups differently (Undercity). Shows the fit (tile / room
+                 overlap, 1.00 = same shape) and the stock tile that belongs there.
+                 Not repaired by --fix.
 
     \b
     Rules and traps (full list in cli/lib/wmo_minimap.py):
@@ -1978,6 +1982,7 @@ def build_wmo_minimap_check(zones, all_rows, fix, zpak_name, task_id, wmo_filter
 
     \b
     Examples:
+      zep build wmo-minimap-check 1497                       # Undercity (interior-only zone)
       zep build wmo-minimap-check 4714                       # Gilneas incl. GilneasPhase1/2
       zep build wmo-minimap-check --all-rows                 # every too-long trs row
       zep build wmo-minimap-check --all-rows --fix --zpak zep-legacy --task ACI-595
@@ -1986,7 +1991,7 @@ def build_wmo_minimap_check(zones, all_rows, fix, zpak_name, task_id, wmo_filter
     import collections
     import json
     from lib.task_ids import file_tag
-    from lib.wmo_minimap import WmoMinimapAudit, repair, GREEN
+    from lib.wmo_minimap import WmoMinimapAudit, repair, BAD
 
     if fix and not zpak_name:
         raise click.UsageError('--fix needs --zpak')
@@ -1995,10 +2000,17 @@ def build_wmo_minimap_check(zones, all_rows, fix, zpak_name, task_id, wmo_filter
     w = WmoMinimapAudit(trs_from_db=trs_from_db)
     recs = [r for r in w.scan(list(zones)) if not wmo_filter or wmo_filter.upper() in r['wmo']]
     for r in recs:
-        if show_all or r['status'] in GREEN:
-            click.echo('%-9s %-14s %s g%03d %02d_%02d  %s %s' % (
+        if show_all or r['status'] in BAD:
+            extra = '' if r.get('fit') is None else ' fit %.2f' % r['fit']
+            if r['status'] == 'WRONG':
+                extra += '  ' + r['why']
+            if r['status'] == 'WRONG' or r.get('want'):
+                extra += ', wants %s' % (r['want'] or 'a new tile').split('\\')[-1]
+                if r.get('want_fit') is not None:
+                    extra += ' (fit %.2f)' % r['want_fit']
+            click.echo('%-9s %-14s %s g%03d %02d_%02d  %s %s%s' % (
                 r['status'], r['map'], r['wmo'].split('\\')[-1], r['group'], r['x'], r['y'],
-                r.get('archive') or '', r.get('layout') or ''))
+                r.get('archive') or '', r.get('layout') or '', extra))
     if all_rows:
         longs = w.long_rows()
         known = {r['src'].lower() for r in recs}
@@ -2015,7 +2027,7 @@ def build_wmo_minimap_check(zones, all_rows, fix, zpak_name, task_id, wmo_filter
         sql = zdir / 'dbc' / ('[%s]_minimap_md5translate.sql' % file_tag(task_id))
         rows = repair(recs, w.fs, zdir, sql, task_id)
         click.echo('%d tile(s) written, rows in %s' % (len(rows), sql))
-    elif any(r['status'] in GREEN for r in recs):
+    elif any(r['status'] in BAD for r in recs):
         raise SystemExit(1)
 
 
