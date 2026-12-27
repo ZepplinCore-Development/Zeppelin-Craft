@@ -5,7 +5,10 @@
 -- on entering the zone, when a rare spawns and when it dies. We ask for it with the player command "zeprare" over
 -- AzerothCore's addon command channel (no chat is ever shown) on world entry and every POLL seconds while the
 -- player is in a rare zone, so the skull follows a rare that wanders.
--- ZepRaresData.lua (generated from the rare plans) gives each rare zone's map file and world bounds.
+-- The skull is green when this character has already handed in one of the rare's trophy quests (as the journal's tick,
+-- ZepJournal.lua). The completed quests are asked for on login, when the map opens and when a quest window closes.
+-- ZepRaresData.lua (generated from the rare plans) gives each rare zone's map file and world bounds, and
+-- ZepRareQuests: each rare's trophy quests.
 
 if ( not ZepRaresData ) then
 	return;
@@ -15,7 +18,17 @@ local POLL = 30;
 local ICON_SIZE = 24;
 local SKULL = "Interface\\TargetingFrame\\UI-RaidTargetingIcon_8";
 
-local state = {};               -- zone id -> { s = "A"|"D"|"N", x, y, name }
+local state = {};               -- zone id -> { s = "A"|"D"|"N", entry, x, y, name }
+local questsDone = {};          -- quest id -> true: this character's rewarded quests (GetQuestsCompleted)
+
+local function IsDone (entry)
+	for _, q in ipairs(ZepRareQuests and ZepRareQuests[entry] or {}) do
+		if ( questsDone[q] ) then
+			return true;
+		end
+	end
+	return false;
+end
 
 local icon = CreateFrame("Button", "ZepRaresMapIcon", WorldMapButton);
 icon:SetWidth(ICON_SIZE);
@@ -34,6 +47,9 @@ icon:SetScript("OnEnter", function (self)
 	WorldMapTooltip:SetOwner(self, "ANCHOR_RIGHT");
 	WorldMapTooltip:SetText(self.name or "Rare", 1, 0.5, 0);
 	WorldMapTooltip:AddLine("Rare hunt: last seen here.", 1, 1, 1, true);
+	if ( self.done ) then
+		WorldMapTooltip:AddLine("Trophy already turned in.", 0.1, 1, 0.1, true);
+	end
 	WorldMapTooltip:Show();
 end);
 icon:SetScript("OnLeave", function ()
@@ -56,6 +72,12 @@ local function Draw ()
 			local y = (zone.top - st.x) / (zone.top - zone.bottom);
 			if ( x >= 0 and x <= 1 and y >= 0 and y <= 1 ) then
 				icon.name = st.name;
+				icon.done = IsDone(st.entry);
+				if ( icon.done ) then
+					icon.tex:SetVertexColor(0.1, 1, 0.1);
+				else
+					icon.tex:SetVertexColor(1, 1, 1);
+				end
 				icon:ClearAllPoints();
 				icon:SetPoint("CENTER", WorldMapButton, "TOPLEFT", x * WorldMapButton:GetWidth(), -y * WorldMapButton:GetHeight());
 				icon:Show();
@@ -75,15 +97,17 @@ local elapsed, inZone = 0, false;
 events:RegisterEvent("CHAT_MSG_ADDON");
 events:RegisterEvent("PLAYER_ENTERING_WORLD");
 events:RegisterEvent("WORLD_MAP_UPDATE");
+events:RegisterEvent("QUEST_QUERY_COMPLETE");
+events:RegisterEvent("QUEST_FINISHED");
 events:SetScript("OnEvent", function (self, event, prefix, message)
 	if ( event == "CHAT_MSG_ADDON" ) then
 		if ( prefix ~= "ZEPRARE" ) then
 			return;
 		end
-		local s, zone, x, y, name = string.match(message or "", "^(%a) (%d+) %d+ %d+ (%-?%d+) (%-?%d+) ?(.*)$");
+		local s, zone, entry, x, y, name = string.match(message or "", "^(%a) (%d+) (%d+) %d+ (%-?%d+) (%-?%d+) ?(.*)$");
 		if ( s ) then
 			zone = tonumber(zone);
-			state[zone] = { s = s, x = tonumber(x), y = tonumber(y), name = name };
+			state[zone] = { s = s, entry = tonumber(entry), x = tonumber(x), y = tonumber(y), name = name };
 			-- the server answers for the player's own zone: keep polling while that is a rare zone
 			inZone = ZepRaresData[zone] ~= nil;
 			if ( WorldMapFrame:IsShown() ) then
@@ -92,6 +116,17 @@ events:SetScript("OnEvent", function (self, event, prefix, message)
 		end
 	elseif ( event == "PLAYER_ENTERING_WORLD" ) then
 		Ask();
+		QueryQuestsCompleted();
+	elseif ( event == "QUEST_FINISHED" ) then
+		-- a hand-in: the answer recolours an open map (a closed one asks when it opens)
+		if ( WorldMapFrame:IsShown() ) then
+			QueryQuestsCompleted();
+		end
+	elseif ( event == "QUEST_QUERY_COMPLETE" ) then
+		questsDone = GetQuestsCompleted();
+		if ( WorldMapFrame:IsShown() ) then
+			Draw();
+		end
 	else
 		Draw();
 	end
@@ -105,4 +140,7 @@ events:SetScript("OnUpdate", function (self, dt)
 		end
 	end
 end);
-WorldMapFrame:HookScript("OnShow", Draw);
+WorldMapFrame:HookScript("OnShow", function ()
+	QueryQuestsCompleted();
+	Draw();
+end);
