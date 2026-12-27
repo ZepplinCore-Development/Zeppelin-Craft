@@ -1332,10 +1332,10 @@ UPDATE `gameobject` SET `position_x` = -4919.50, `position_y` = -3371.57, `posit
 UPDATE `gameobject` SET `position_x` = -4927.05, `position_y` = -3439.29, `position_z` = 39.042 WHERE `guid` = 14850;
 -- Durotar Hallow's End G_Pumpkin_02: 0.4 yd over the ground
 UPDATE `gameobject` SET `position_z` = 15.692 WHERE `guid` = 36749;
--- Loch Modan nodes 51-55 yd inside an OA hill: slope beside (nodes-fix --level 345 / 337)
-UPDATE `gameobject` SET `position_x` = -4982.83, `position_y` = -4130.26, `position_z` = 344.549 WHERE `guid` = 204843;
-UPDATE `gameobject` SET `position_x` = -5005.53, `position_y` = -4141.62, `position_z` = 342.993 WHERE `guid` = 204969;
-UPDATE `gameobject` SET `position_x` = -5005.53, `position_y` = -4141.62, `position_z` = 342.993 WHERE `guid` = 205011;
+-- Loch Modan nodes 51-55 yd inside an OA hill: hollow at the foot of the Mo'grosh shelf (the shelf itself cannot be climbed, ACI-485)
+UPDATE `gameobject` SET `position_x` = -5028, `position_y` = -4092, `position_z` = 302.369 WHERE `guid` = 204843;
+UPDATE `gameobject` SET `position_x` = -5034, `position_y` = -4102, `position_z` = 304.401 WHERE `guid` = 204969;
+UPDATE `gameobject` SET `position_x` = -5034, `position_y` = -4102, `position_z` = 304.401 WHERE `guid` = 205011;
 -- Burning Steppes / Blasted Lands / Searing Gorge herbs inside cliff faces: cliff foot at their level (nodes-fix --hold-level)
 UPDATE `gameobject` SET `position_x` = -7270.81, `position_y` = -3491.24, `position_z` = 321.989 WHERE `guid` = 205681;
 UPDATE `gameobject` SET `position_x` = -7575.86, `position_y` = -1406.05, `position_z` = 170.401 WHERE `guid` = 206125;
