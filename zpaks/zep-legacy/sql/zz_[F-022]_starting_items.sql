@@ -139,6 +139,20 @@ INSERT INTO `playercreateinfo_item` SET
 
 INSERT INTO `playercreateinfo_item` SET
     `race` = 2,
+    `class` = 8,
+    `itemid` = 117,
+    `amount` = 10,
+    `Note` = 'Tough Jerky - Orc Mage (F-257)';
+
+INSERT INTO `playercreateinfo_item` SET
+    `race` = 2,
+    `class` = 8,
+    `itemid` = 159,
+    `amount` = 20,
+    `Note` = 'Refreshing Spring Water - Orc Mage (F-257)';
+
+INSERT INTO `playercreateinfo_item` SET
+    `race` = 2,
     `class` = 9,
     `itemid` = 117,
     `amount` = 10,

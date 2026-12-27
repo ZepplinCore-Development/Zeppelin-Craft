@@ -1,0 +1,28 @@
+-- [F-257] New race and class combos: character creation rows and class quests.
+-- Starting weapon skills live in zz_[AUTO,F-022]_starting_weapon_skills.sql (from cli/data/Race and
+-- Class Masks.xlsx) and starting food and drink in zz_[F-022]_starting_items.sql (both zep-legacy).
+-- playercreateinfo* is read at boot: a new combo needs a worldserver restart.
+
+-- ============================================================================
+-- Orc Mage (race 2, class 8): starts in the Valley of Trials like every orc
+-- ============================================================================
+DELETE FROM `playercreateinfo` WHERE `race` = 2 AND `class` = 8;
+INSERT INTO `playercreateinfo` SET
+  `race` = 2,
+  `class` = 8,
+  `map` = 1,
+  `zone` = 14,
+  `position_x` = -618.518,
+  `position_y` = -4251.67,
+  `position_z` = 38.718,
+  `orientation` = 0;
+
+-- Fireball, Frost Armor, Blood Fury (spell power version)
+DELETE FROM `playercreateinfo_action` WHERE `race` = 2 AND `class` = 8;
+INSERT INTO `playercreateinfo_action` (`race`, `class`, `button`, `action`, `type`) VALUES
+(2, 8, 0, 133, 0),
+(2, 8, 1, 168, 0),
+(2, 8, 2, 33702, 0);
+
+-- Glyphic Tablet (Gornek -> Mai'ah, Valley of Trials): was troll only (128), now orc + troll
+UPDATE `quest_template` SET `AllowableRaces` = 130 WHERE `ID` = 3086;
