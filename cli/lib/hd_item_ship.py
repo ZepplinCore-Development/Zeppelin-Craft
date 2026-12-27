@@ -68,19 +68,22 @@ def verified_files(m: dict) -> Dict[str, Path]:
 
 def apply(zpak_dir) -> Tuple[int, int]:
     """Put every planned file into mpq/source-assets (over the file already at that
-    path, whatever its case) and drop its parsed copy. Returns (written, unchanged)."""
+    path, whatever its case) and into parsed-assets, which is never left without a
+    copy: another session may pack at any moment (ACI-548). Returns (written, unchanged)."""
     files = verified_files(load(zpak_dir))
     have = dict(H.shipped_item_blps(str(zpak_dir)))
     parsed = Path(zpak_dir) / 'mpq' / 'parsed-assets'
     written = same = 0
     for rel, src in files.items():
         dest = Path(have.get(rel) or Path(zpak_dir) / 'mpq' / 'source-assets' / rel)
-        if dest.is_file() and _sha(dest) == _sha(src):
+        stale = [d for d in (dest, parsed / rel.upper())
+                 if not d.is_file() or _sha(d) != _sha(src)]
+        if not stale:
             same += 1
             continue
-        dest.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(src, dest)
-        (parsed / rel.upper()).unlink(missing_ok=True)
+        for d in stale:
+            d.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(src, d)
         written += 1
     return written, same
 
