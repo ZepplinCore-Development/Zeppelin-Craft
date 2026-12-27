@@ -1,0 +1,35 @@
+From 33fd899d332cf40275323051472d37ff60f60322 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Sun, 27 Dec 2026 20:17:34 +0800
+Subject: [PATCH] fix: the first preview point in an unlearnt talent counts as
+ one point, not two (ACI-641)
+
+- new talent items start with both ranks at -1, as the stock allocator (0x005C85C0) does; zeroed ranks meant "one point"
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
+---
+ WoW/Source/Ui/TalentInfo.h | 7 ++++---
+ 1 file changed, 4 insertions(+), 3 deletions(-)
+
+diff --git a/WoW/Source/Ui/TalentInfo.h b/WoW/Source/Ui/TalentInfo.h
+index dc076a55..f921cae4 100644
+--- a/WoW/Source/Ui/TalentInfo.h
++++ b/WoW/Source/Ui/TalentInfo.h
+@@ -21,9 +21,10 @@ struct TalentTabInfo {
+ };
+ 
+ struct TalentGroupItem_C : public TSHashObject<TalentGroupItem_C, HASHKEY_NONE> {
+-    /* 0018 */ int32_t m_talentId;
+-    /* 001C */ int32_t m_rank;
+-    /* 0020 */ int32_t m_previewRank;
++    /* 0018 */ int32_t m_talentId = 0;
++    // Ranks count from 0: -1 is "no points". Stock sets these in the node allocator (0x005C85C0); ACI-641.
++    /* 001C */ int32_t m_rank = -1;
++    /* 0020 */ int32_t m_previewRank = -1;
+ };
+ 
+ struct TalentGroupTierItem_C : public TSHashObject<TalentGroupTierItem_C, HASHKEY_NONE> {
+-- 
+2.34.1
+
