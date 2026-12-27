@@ -541,6 +541,7 @@ def underwear_cloth_cmd(ctx, race, sex, colours, write):
     - The files are gitignored: re-run after mod907_import.py writes them again.
     Example, Sand Troll male:
         zep build underwear-cloth -r 8 -s 0 -c 22 -c 32 -c 33 -c 34 -c 35 -c 36 -c 39 -c 40 --write
+    Dark Troll male: -s 0, colours 24-30 and 15-17 (death knight).
     Troll female: -s 1, colours 22, 24-30, 32-36, 39, 40, and 15-17 (death knight).
     """
     from commands.wardrobe import _dbc_query_fn

@@ -4,3 +4,8 @@
 UPDATE charsections SET texture_1 = 'Character\\Troll\\Female\\TrollFemaleNakedPelvisSkin00_06_cloth.blp', texture_2 = 'Character\\Troll\\Female\\TrollFemaleNakedTorsoSkin00_06_cloth.blp' WHERE id = 10756;
 UPDATE charsections SET texture_1 = 'Character\\Troll\\Female\\TrollFemaleNakedPelvisSkin00_07_cloth.blp', texture_2 = 'Character\\Troll\\Female\\TrollFemaleNakedTorsoSkin00_07_cloth.blp' WHERE id = 10758;
 UPDATE charsections SET texture_1 = 'Character\\Troll\\Female\\TrollFemaleNakedPelvisSkin00_08_cloth.blp', texture_2 = 'Character\\Troll\\Female\\TrollFemaleNakedTorsoSkin00_08_cloth.blp' WHERE id = 10760;
+
+-- Troll male death knight colours 15-17, the same (`-s 0 -c 24 ... -c 30 -c 15 -c 16 -c 17`).
+UPDATE charsections SET texture_1 = 'Character\\Troll\\Male\\TrollMaleNakedPelvisSkin00_06_cloth.blp' WHERE id = 10764;
+UPDATE charsections SET texture_1 = 'Character\\Troll\\Male\\TrollMaleNakedPelvisSkin00_07_cloth.blp' WHERE id = 10768;
+UPDATE charsections SET texture_1 = 'Character\\Troll\\Male\\TrollMaleNakedPelvisSkin00_08_cloth.blp' WHERE id = 10772;
