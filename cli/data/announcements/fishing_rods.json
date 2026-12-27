@@ -1,0 +1,33 @@
+{
+ "key": "fishing_rods",
+ "kicker": "New feature",
+ "title": "Fishing Rods",
+ "opener": "Fishing rods now work straight from your bags, so you can fish without unequipping your weapon.",
+ "blurb": "Fishing rods are now tools you carry, not weapons you wield. Keep one in your bags and you can cast your line and get its Fishing bonus, with your weapon still equipped.",
+ "points": [
+  "Works with every rod you already know; there is no new item to find",
+  "Eleven rods add Fishing skill, from +3 to +40; the plain Fishing Pole adds none, but still lets you fish",
+  "Only your best rod counts, so carrying two does not add up",
+  "Rods are now soulbound",
+  "Mastercraft Kalu'ak Fishing Pole also lets you breathe underwater while it is in your bags"
+ ],
+ "panels": [
+  {
+   "items": [{"entry": 12225, "with": []}, {"entry": 6365, "with": []}, {"entry": 6366, "with": []}],
+   "caption": "+3 from a quest, +5 from fishing vendors and +15 from rare drops"
+  },
+  {
+   "items": [{"entry": 6367, "with": []}, {"entry": 19022, "with": []}, {"entry": 25978, "with": []}],
+   "caption": "+20 from Shellfish Traps, a Horde quest in the Hinterlands and a quest in Shattrath"
+  },
+  {
+   "items": [{"entry": 45858, "with": []}, {"entry": 44050, "with": []}],
+   "caption": "+25 from Nat Pagle's quest and +30 from the Kalu'ak at Exalted"
+  },
+  {
+   "items": [{"entry": 45991, "with": []}, {"entry": 45992, "with": []}, {"entry": 19970, "with": []}],
+   "caption": "+30 from the Dalaran fishing dailies and +40 from the Fishing Extravaganza"
+  }
+ ],
+ "issue": "ACF-001M"
+}
