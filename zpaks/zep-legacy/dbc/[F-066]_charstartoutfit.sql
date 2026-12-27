@@ -1,6 +1,7 @@
--- F-066: Remove Hearthstone (6948) from CharStartOutfit
--- F-066 deletes the Hearthstone from item_template, so CharStartOutfit
--- references to it must also be cleared to suppress startup warnings.
+-- F-066: strip Hearthstone (6948) from CharStartOutfit
+-- The Hearthstone itself is back (F-166), but new characters get it from one playercreateinfo_item row
+-- (sql/zz_[F-166]_hearthstone.sql) that covers every race and class. The outfit rows carry it only for
+-- some, so it stays out of here: with both, a character would start with two.
 
 UPDATE `charstartoutfit` SET `item_1` = -1 WHERE `item_1` = 6948;
 UPDATE `charstartoutfit` SET `item_2` = -1 WHERE `item_2` = 6948;
