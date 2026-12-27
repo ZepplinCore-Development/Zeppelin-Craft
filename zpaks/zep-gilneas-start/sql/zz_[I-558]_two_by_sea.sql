@@ -109,6 +109,11 @@ DELETE FROM vehicle_template_accessory WHERE entry = 36283;
 INSERT INTO vehicle_template_accessory (entry, accessory_entry, seat_id, minion, description, summontype, summontimer) VALUES
   (36283, 36292, 0, 0, 'Forsaken Catapult - Forsaken Machinist (ACI-558)', 6, 30000);
 
+-- Its gun (2552 Monster - Gun, as the Duskhaven Watchmen): drawn in hand and gives Shoot its bullet.
+DELETE FROM creature_equip_template WHERE CreatureID = 36292;
+INSERT INTO creature_equip_template (CreatureID, ID, ItemID1, ItemID2, ItemID3) VALUES
+  (36292, 1, 0, 0, 2552);
+
 -- Machinist: tell the catapult when it fights, gives up, dies. Target = its own catapult, stored
 -- by donor row 0 (JUST_SUMMONED -> STORE_TARGET_LIST 1 = invoker = the catapult that summoned it
 -- as accessory; every catapult reset summons a new machinist, so it is always current). Not
@@ -127,7 +132,12 @@ INSERT INTO vehicle_template_accessory (entry, accessory_entry, seat_id, minion,
 -- machinist (no nameplate, untargetable) and the catapult stayed a hostile, attackable mob (F-219
 -- 2026-12-17). 1 s after it is summoned (seated by then, in or out of combat) the machinist clears the flag on itself and
 -- tells the catapult (SET_DATA 3 1 -> row 23) to take the manned state.
-DELETE FROM smart_scripts WHERE source_type = 0 AND entryorguid = 36292 AND id IN (10, 11, 12, 13, 14, 15, 16);
+-- Row 17: the seat holds it still, so with melee only it could not touch a player more than about 5 yd
+-- from the seat. It shoots instead: 41440 Shoot, a stock creature Shoot that scales with creature level
+-- and has NO minimum range (0-45 yd). The usual 6660 has a 5 yd minimum plus both combat reaches, which
+-- leaves a ring round the catapult where neither melee nor the gun reaches. Closer than 1 yd (edge to
+-- edge) it uses melee; 36 yd covers a hunter's reach. The gun is its creature_equip_template row (loads at boot).
+DELETE FROM smart_scripts WHERE source_type = 0 AND entryorguid = 36292 AND id IN (10, 11, 12, 13, 14, 15, 16, 17);
 INSERT INTO smart_scripts (entryorguid, source_type, id, link, event_type, event_phase_mask, event_chance, event_flags, event_param1, event_param2, event_param3, event_param4, event_param5, action_type, action_param1, action_param2, action_param3, action_param4, action_param5, action_param6, target_type, target_param1, target_param2, target_param3, target_param4, target_x, target_y, target_z, target_o, comment) VALUES
   (36292, 0, 10, 0, 6, 0, 100, 0, 0, 0, 0, 0, 0, 45, 1, 1, 0, 0, 0, 0, 12, 1, 0, 0, 0, 0, 0, 0, 0, 'Forsaken Machinist - On Death - Set Data 1 1 Forsaken Catapult (free the catapult, ACI-558)'),
   (36292, 0, 11, 0, 4, 0, 100, 0, 0, 0, 0, 0, 0, 45, 2, 1, 0, 0, 0, 0, 12, 1, 0, 0, 0, 0, 0, 0, 0, 'Forsaken Machinist - On Aggro - Set Data 2 1 Forsaken Catapult (stop shelling, ACI-558)'),
@@ -136,6 +146,22 @@ INSERT INTO smart_scripts (entryorguid, source_type, id, link, event_type, event
   (36292, 0, 14, 0, 61, 0, 100, 0, 0, 0, 0, 0, 0, 45, 3, 1, 0, 0, 0, 0, 12, 1, 0, 0, 0, 0, 0, 0, 0, 'Forsaken Machinist - Linked - Set Data 3 1 Forsaken Catapult (manned, ACI-558)'),
   (36292, 0, 15, 0, 32, 0, 100, 0, 1, 9999999, 0, 0, 0, 45, 2, 1, 0, 0, 0, 0, 12, 1, 0, 0, 0, 0, 0, 0, 0, 'Forsaken Machinist - On Damaged - Set Data 2 1 Forsaken Catapult (stop shelling, later fights, ACI-558)'),
   (36292, 0, 16, 0, 0, 0, 100, 0, 1000, 1000, 1000, 1000, 0, 45, 2, 1, 0, 0, 0, 0, 12, 1, 0, 0, 0, 0, 0, 0, 0, 'Forsaken Machinist - Every 1 s, attacking someone (condition) - Set Data 2 1 Forsaken Catapult (stop shelling, ACI-558)');
+INSERT INTO smart_scripts SET
+  entryorguid = 36292,
+  source_type = 0,
+  id = 17,
+  event_type = 9,          -- RANGE: victim between event_param5 and event_param6 yd (edge to edge)
+  event_chance = 100,
+  event_param1 = 500,
+  event_param2 = 1000,
+  event_param3 = 2300,
+  event_param4 = 3900,
+  event_param5 = 1,
+  event_param6 = 36,
+  action_type = 11,
+  action_param1 = 41440,
+  target_type = 2,
+  comment = 'Forsaken Machinist - Victim at 1-36 yd - Cast Shoot (fights back from the seat, ACI-558)';
 
 -- Row 12 only while the machinist is not melee attacking, row 16 only while it is (21 UNIT_STATE, 2 = UNIT_STATE_MELEE_ATTACKING;
 -- ConditionTarget 1 = itself).
