@@ -17,6 +17,7 @@
       "model-transforms",
       "item-dbc-sync",
       "loremaster-sync",
+      "rare-achievement-sync",
       "dbc-export",
       "trs-generate"
     ],

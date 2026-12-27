@@ -339,3 +339,38 @@ def rare_zones_cmd(do_build):
     flagged = [z['name'] for z in zones.values() if z['verdict'] == 'flag']
     click.echo(f"\nFLAGGED (need new rares): {', '.join(flagged) or '-'}")
     click.echo('NO STOCK RARE: ' + ', '.join(n for n, _ in rz.unrared_zones(zones)))
+
+
+@rare.command('achievements')
+@click.option('--apply', 'do_apply', is_flag=True, help='write the files and apply them to the DBC DB and the world DB')
+def rare_achievements_cmd(do_apply):
+    """One achievement per Rare Hunt zone: kill each of its rares (ACI-618). Default: list them, write nothing.
+
+    \b
+    Read from the live ZEPRARE zone pools, so apply a zone's SQL first. Runs AUTOMATICALLY in every PATCH-Z parse
+    build (zep-legacy preprocessor `rare-achievement-sync`). Players see a change after that build AND a
+    worldserver restart (server DBC + achievement_criteria_data are read at boot).
+    Achievements 5400-5499, criteria 14200-15199, ids kept in zpaks/zep-rares/achievement_ids.json: never edit
+    or drop an issued one (the worldserver deletes every character's row of an achievement that left the DBC).
+    Kills from before the achievement existed do not count; the core keeps no record of them.
+    """
+    from pathlib import Path
+    from commands.sql import run_mysql_query
+    from lib import rare_achievements as ra
+    from lib.dbc_utils import DBCConfig, run_sql
+
+    cfg = DBCConfig.from_env(Path(__file__).parent.parent / '.env')
+
+    def dbc_query(q):
+        return run_sql(q, cfg, cfg.live)
+
+    rows, changed = ra.generate(run_mysql_query, dbc_query, write=False)
+    side = {-1: 'both', 0: 'Horde', 1: 'Alliance'}
+    for zid, aid, z, retained in rows:
+        click.echo(f"{aid}  {zid:>5} {z['name']:<24} {side[z['faction']]:<8} category {z['category']}  "
+                   f"{len(z['rares']):>2} rares{'  RETAINED' if retained else ''}")
+    click.echo(f"{len(rows)} zones, {sum(len(r[2]['rares']) for r in rows)} rares; SQL {'changed' if changed else 'unchanged'}")
+    if do_apply:
+        ok, message = ra.sync(run_mysql_query, dbc_query, lambda q: run_sql(q, cfg))
+        click.echo(message)
+        raise SystemExit(0 if ok else 1)

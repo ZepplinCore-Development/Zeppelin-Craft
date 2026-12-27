@@ -531,6 +531,7 @@ def _run_named_preprocessor(name: str, zpak: Dict[str, Any]) -> bool:
     dispatch = {
         'item-dbc-sync': _preprocess_item_dbc_sync,
         'loremaster-sync': _preprocess_loremaster_sync,
+        'rare-achievement-sync': _preprocess_rare_achievement_sync,
         'dbc-export': _preprocess_dbc_export,
         'dbc-reorder': _preprocess_dbc_reorder,
         'trs-generate': _preprocess_trs_generate,
@@ -720,6 +721,23 @@ def _preprocess_loremaster_sync(zpak: Dict[str, Any]) -> bool:
                                       lambda sql: run_sql(sql, dbc_config))
     except RuntimeError as e:
         ok, message = False, f"loremaster-sync: {e}"
+    print(message)
+    return ok
+
+
+def _preprocess_rare_achievement_sync(zpak: Dict[str, Any]) -> bool:
+    """ACF-244: regenerate the per-zone Rare Hunt achievements from the live zone pools and apply them to the DBC
+    database and the world DB. Must run before dbc-export. Same as `zep world rare achievements --apply`."""
+    from commands.sql import run_mysql_query
+    from lib import rare_achievements
+
+    dbc_config = DBCConfig.from_env(Path(zpak['path']).parent.parent / 'cli' / '.env')
+    try:
+        ok, message = rare_achievements.sync(run_mysql_query,
+                                             lambda sql: run_sql(sql, dbc_config, dbc_config.live),
+                                             lambda sql: run_sql(sql, dbc_config))
+    except RuntimeError as e:
+        ok, message = False, f"rare-achievement-sync: {e}"
     print(message)
     return ok
 
