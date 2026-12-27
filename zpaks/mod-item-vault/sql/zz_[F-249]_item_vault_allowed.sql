@@ -712,6 +712,7 @@ INSERT INTO `zep_item_vault_allowed` (`item_id`, `name`, `section`, `sort_order`
 (9061, 'Goblin Rocket Fuel', 'miscellaneous', 690),
 (12735, 'Frayed Abomination Stitching', 'miscellaneous', 691),
 (11291, 'Star Wood', 'miscellaneous', 692),
+(17031, 'Rune of Teleportation', 'miscellaneous', 693),
 (17034, 'Maple Seed', 'miscellaneous', 693),
 (17035, 'Stranglethorn Seed', 'miscellaneous', 694),
 (814, 'Flask of Oil', 'miscellaneous', 695),
