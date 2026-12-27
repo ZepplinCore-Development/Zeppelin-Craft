@@ -186,8 +186,8 @@ INSERT INTO `achievement_criteria` SET
   `achievement_id` = 5216,
   `type` = 11,
   `req_asset_id` = 267,
-  `req_asset_count` = 36,
-  `desc_enus` = 'Complete 36 quests in Hillsbrad Foothills',
+  `req_asset_count` = 40,
+  `desc_enus` = 'Complete 40 quests in Hillsbrad Foothills',
   `desc_flags` = 16712190,
   `flags` = 1,
   `ui_order` = 1;
@@ -197,8 +197,8 @@ INSERT INTO `achievement_criteria` SET
   `achievement_id` = 5217,
   `type` = 11,
   `req_asset_id` = 267,
-  `req_asset_count` = 13,
-  `desc_enus` = 'Complete 13 quests in Hillsbrad Foothills',
+  `req_asset_count` = 18,
+  `desc_enus` = 'Complete 18 quests in Hillsbrad Foothills',
   `desc_flags` = 16712190,
   `flags` = 1,
   `ui_order` = 1;

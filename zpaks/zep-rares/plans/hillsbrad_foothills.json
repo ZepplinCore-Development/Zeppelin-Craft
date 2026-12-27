@@ -1,0 +1,463 @@
+{
+  "zone": 267,
+  "map": 0,
+  "zone_name": "Hillsbrad Foothills",
+  "slot": 9,
+  "items_first": 86320,
+  "world_map_area": 24,
+  "bonding": 1,
+  "hubs": {
+    "A": {
+      "mcallister": {
+        "npc": 3540,
+        "name": "Hal McAllister",
+        "place": "Southshore in Hillsbrad Foothills",
+        "x": -931.4,
+        "y": -528.7,
+        "world_map_area": 24
+      },
+      "maleb": {
+        "npc": 2276,
+        "name": "Magistrate Henry Maleb",
+        "place": "Southshore in Hillsbrad Foothills",
+        "x": -861.0,
+        "y": -473.7,
+        "world_map_area": 24
+      },
+      "redpath": {
+        "npc": 2263,
+        "name": "Marshal Redpath",
+        "place": "Southshore in Hillsbrad Foothills",
+        "x": -852.9,
+        "y": -516.5,
+        "world_map_area": 24
+      },
+      "lanyda": {
+        "npc": 3542,
+        "name": "Jaysin Lanyda",
+        "place": "Southshore in Hillsbrad Foothills",
+        "x": -859.1,
+        "y": -559.6,
+        "world_map_area": 24
+      },
+      "carlson": {
+        "npc": 2357,
+        "name": "Merideth Carlson",
+        "place": "Southshore in Hillsbrad Foothills",
+        "x": -783.6,
+        "y": -603.3,
+        "world_map_area": 24
+      }
+    },
+    "H": {
+      "hinott": {
+        "npc": 2391,
+        "name": "Serge Hinott",
+        "place": "Tarren Mill in Hillsbrad Foothills",
+        "x": -9.3,
+        "y": -905.5,
+        "world_map_area": 24
+      },
+      "belvaril": {
+        "npc": 2437,
+        "name": "Keeper Bel'varil",
+        "place": "Tarren Mill in Hillsbrad Foothills",
+        "x": -46.6,
+        "y": -901.3,
+        "world_map_area": 24
+      },
+      "krusk": {
+        "npc": 2229,
+        "name": "Krusk",
+        "place": "Tarren Mill in Hillsbrad Foothills",
+        "x": -40.7,
+        "y": -957.0,
+        "world_map_area": 24
+      },
+      "lydon": {
+        "npc": 2216,
+        "name": "Apothecary Lydon",
+        "place": "Tarren Mill in Hillsbrad Foothills",
+        "x": -6.6,
+        "y": -899.4,
+        "world_map_area": 24
+      },
+      "jeffcoat": {
+        "npc": 2393,
+        "name": "Christoph Jeffcoat",
+        "place": "Tarren Mill in Hillsbrad Foothills",
+        "x": -6.2,
+        "y": -926.6,
+        "world_map_area": 24
+      }
+    }
+  },
+  "reward": {
+    "xp_difficulty": 5,
+    "money": 1500,
+    "rep_value": 5
+  },
+  "demote": [],
+  "rares": [],
+  "stock": [
+    14276,
+    14277,
+    14278,
+    14279,
+    14280
+  ],
+  "stock_areas": {
+    "14276": "Western Strand",
+    "14277": "Eastern Strand",
+    "14278": "Nethander Stead",
+    "14279": "Hillsbrad Foothills",
+    "14280": "Durnholde Keep"
+  },
+  "stock_trophies": [
+    {
+      "key": "scargil",
+      "entry": 14276,
+      "abilities": [
+        {
+          "spell": 14030,
+          "note": "Hooked Net",
+          "first": [
+            3000,
+            5000
+          ],
+          "repeat": [
+            18000,
+            22000
+          ]
+        },
+        {
+          "spell": 13446,
+          "note": "Strike",
+          "first": [
+            6000,
+            8000
+          ],
+          "repeat": [
+            9000,
+            12000
+          ]
+        }
+      ],
+      "trophy": {
+        "name": "Scargil's Torn Fin",
+        "display": 136868,
+        "description": "It still smells of the Western Strand."
+      },
+      "quests": {
+        "A": {
+          "ender_key": "mcallister",
+          "title": "Trouble on the Western Strand",
+          "details": "This fin came from Scargil, the murloc that led the raids along the Western Strand. Boats that came too close to the shore were dragged under with hooked nets.$B$BHal McAllister in Southshore sells what the fishermen catch, and lately they have caught very little. Show him the fin.",
+          "objectives": "Bring Scargil's Torn Fin to Hal McAllister in Southshore.",
+          "request": "That is no fish I would sell, $N. What is it?",
+          "offer": "Scargil! That murloc has cut more nets than I can count.$B$BThe boats can go out again tomorrow. Take this, $N, with my thanks."
+        },
+        "H": {
+          "ender_key": "hinott",
+          "title": "Trouble on the Western Strand",
+          "details": "This fin came from Scargil, the murloc that led the raids along the Western Strand. Boats that came too close to the shore were dragged under with hooked nets.$B$BSerge Hinott in Tarren Mill always needs oils and fins for his potions. Take this one to him.",
+          "objectives": "Bring Scargil's Torn Fin to Serge Hinott in Tarren Mill.",
+          "request": "Ah, I can smell the sea from here. Set it on the table, $N.",
+          "offer": "A murloc fin of this size is hard to find. The oil in it will last me for weeks.$B$BA fine piece of work, $N. Here is your payment."
+        }
+      },
+      "green": {
+        "base": 4253,
+        "name": "Slickscale Gloves",
+        "ilvl": 32,
+        "req": 27,
+        "class": "shaman",
+        "role": "healer"
+      },
+      "blue": {
+        "base": 6679,
+        "name": "Scargil's Fishing Spear",
+        "ilvl": 32,
+        "req": 27,
+        "class": "hunter",
+        "role": "melee"
+      }
+    },
+    {
+      "key": "zephris",
+      "entry": 14277,
+      "abilities": [
+        {
+          "spell": 9532,
+          "note": "Lightning Bolt",
+          "first": [
+            1000,
+            2000
+          ],
+          "repeat": [
+            6000,
+            9000
+          ]
+        },
+        {
+          "spell": 992,
+          "note": "Shadow Word: Pain",
+          "first": [
+            4000,
+            6000
+          ],
+          "repeat": [
+            20000,
+            24000
+          ]
+        }
+      ],
+      "trophy": {
+        "name": "Lady Zephris' Singing Shell",
+        "display": 141652,
+        "description": "Hold it to your ear and you can hear her voice."
+      },
+      "quests": {
+        "A": {
+          "ender_key": "maleb",
+          "title": "The Voice in the Shell",
+          "details": "This shell belonged to Lady Zephris, a naga siren who ruled the Eastern Strand. At night she sang into it, and those who followed the song were never seen again.$B$BMagistrate Henry Maleb in Southshore keeps a list of the missing. Bring him the shell.",
+          "objectives": "Bring Lady Zephris' Singing Shell to Magistrate Henry Maleb in Southshore.",
+          "request": "Something about that shell makes me uneasy, $N. Where did you find it?",
+          "offer": "Then it was the naga all along. Now I can tell the families what became of their kin.$B$BIt is hard news, but it is better than none. Thank you, $N."
+        },
+        "H": {
+          "ender_key": "belvaril",
+          "title": "The Voice in the Shell",
+          "details": "This shell belonged to Lady Zephris, a naga siren who ruled the Eastern Strand. At night she sang into it, and those who followed the song were never seen again.$B$BKeeper Bel'varil in Tarren Mill studies magic of every kind. Take the shell to him.",
+          "objectives": "Bring Lady Zephris' Singing Shell to Keeper Bel'varil in Tarren Mill.",
+          "request": "Do not hold it to your ear, $N. Give it to me.",
+          "offer": "A siren's charm, and it still whispers. The naga guard such secrets well.$B$BI will study it with care. You have earned your reward, $N."
+        }
+      },
+      "green": {
+        "base": 7728,
+        "name": "Robes of the Eastern Tide",
+        "ilvl": 35,
+        "req": 30,
+        "class": "priest",
+        "role": "healer"
+      },
+      "blue": {
+        "base": 13031,
+        "name": "Orb of the Siren's Song",
+        "ilvl": 35,
+        "req": 30,
+        "class": "mage",
+        "role": "caster"
+      }
+    },
+    {
+      "key": "robark",
+      "entry": 14278,
+      "abilities": [
+        {
+          "spell": 3650,
+          "note": "Sling Mud",
+          "first": [
+            3000,
+            5000
+          ],
+          "repeat": [
+            30000,
+            35000
+          ]
+        },
+        {
+          "spell": 13443,
+          "note": "Rend",
+          "first": [
+            7000,
+            9000
+          ],
+          "repeat": [
+            18000,
+            22000
+          ]
+        }
+      ],
+      "trophy": {
+        "name": "Ro'Bark's Tooth Necklace",
+        "display": 134415,
+        "description": "Not all of these teeth came from animals."
+      },
+      "quests": {
+        "A": {
+          "ender_key": "redpath",
+          "title": "The Mudsnout Chief",
+          "details": "This necklace hung around the neck of Ro'Bark, the strongest of the Mudsnout gnolls. He added a tooth to it after every raid on the farms near Nethander Stead.$B$BMarshal Redpath in Southshore is sworn to protect those farms. Bring him the necklace.",
+          "objectives": "Bring Ro'Bark's Tooth Necklace to Marshal Redpath in Southshore.",
+          "request": "Is that a string of teeth, $N?",
+          "offer": "So Ro'Bark is dead. Without him the Mudsnout will fight each other before they fight us.$B$BThe farmers can sleep tonight. Well done, $N."
+        },
+        "H": {
+          "ender_key": "krusk",
+          "title": "The Mudsnout Chief",
+          "details": "This necklace hung around the neck of Ro'Bark, the strongest of the Mudsnout gnolls. He added a tooth to it after every raid on the farms near Nethander Stead.$B$BKrusk in Tarren Mill knows what a trophy like this is worth. Show it to him.",
+          "objectives": "Bring Ro'Bark's Tooth Necklace to Krusk in Tarren Mill.",
+          "request": "Teeth, $N? Tell me whose neck you took them from.",
+          "offer": "A gnoll who led by strength, beaten by one who is stronger. That is how it should be.$B$BWear your victory with pride, $N. Lok'tar!"
+        }
+      },
+      "green": {
+        "base": 9405,
+        "name": "Mudsnout War Girdle",
+        "ilvl": 30,
+        "req": 25,
+        "class": "warrior",
+        "role": "tank"
+      },
+      "blue": {
+        "base": 13048,
+        "name": "Ro'Bark's Skullknocker",
+        "ilvl": 30,
+        "req": 25,
+        "class": "warrior",
+        "role": "melee"
+      }
+    },
+    {
+      "key": "creepthess",
+      "entry": 14279,
+      "abilities": [
+        {
+          "spell": 3396,
+          "note": "Corrosive Poison",
+          "first": [
+            3000,
+            5000
+          ],
+          "repeat": [
+            31000,
+            36000
+          ]
+        },
+        {
+          "spell": 12023,
+          "note": "Web",
+          "first": [
+            8000,
+            10000
+          ],
+          "repeat": [
+            20000,
+            25000
+          ]
+        }
+      ],
+      "trophy": {
+        "name": "Creepthess' Fang",
+        "display": 136808,
+        "description": "A drop of venom still hangs from the tip."
+      },
+      "quests": {
+        "A": {
+          "ender_key": "lanyda",
+          "title": "Venom in the Hills",
+          "details": "This fang came from Creepthess, a huge spider that hunted in the hills of Hillsbrad. Its venom could eat through a steel breastplate.$B$BJaysin Lanyda in Southshore deals in poisons and will know what to do with it. Take the fang there, and do not touch the tip.",
+          "objectives": "Bring Creepthess' Fang to Jaysin Lanyda in Southshore.",
+          "request": "Careful with that, $N! Hold it by the thick end.",
+          "offer": "Look at the edge of my table. One drop, and the wood is gone!$B$BI will lock this away where it can do no harm. This is for your trouble, $N."
+        },
+        "H": {
+          "ender_key": "lydon",
+          "title": "Venom in the Hills",
+          "details": "This fang came from Creepthess, a huge spider that hunted in the hills of Hillsbrad. Its venom could eat through a steel breastplate.$B$BApothecary Lydon in Tarren Mill would give a great deal for such a venom. Take the fang to him.",
+          "objectives": "Bring Creepthess' Fang to Apothecary Lydon in Tarren Mill.",
+          "request": "Is that venom fresh, $N? Do not spill any.",
+          "offer": "Marvelous! It burns through metal and bone alike. The Royal Apothecary Society will be pleased.$B$BYou have done well, $N. Very well."
+        }
+      },
+      "green": {
+        "base": 6629,
+        "name": "Creepsilk Cloak",
+        "ilvl": 26,
+        "req": 21,
+        "class": "warlock",
+        "role": "caster"
+      },
+      "blue": {
+        "base": 2941,
+        "name": "Venomdrip Dirk",
+        "ilvl": 26,
+        "req": 21,
+        "class": "rogue",
+        "role": "melee"
+      }
+    },
+    {
+      "key": "samras",
+      "entry": 14280,
+      "abilities": [
+        {
+          "spell": 31279,
+          "note": "Swipe",
+          "first": [
+            3000,
+            5000
+          ],
+          "repeat": [
+            8000,
+            11000
+          ]
+        },
+        {
+          "spell": 15971,
+          "note": "Demoralizing Roar",
+          "first": [
+            6000,
+            8000
+          ],
+          "repeat": [
+            25000,
+            30000
+          ]
+        }
+      ],
+      "trophy": {
+        "name": "Big Samras' Pelt",
+        "display": 134890,
+        "description": "Heavy enough to need two hands."
+      },
+      "quests": {
+        "A": {
+          "ender_key": "carlson",
+          "title": "The Biggest Bear in Hillsbrad",
+          "details": "This pelt belonged to Big Samras, the great bear that roamed the hills near Durnholde Keep. Hunters told stories about its size, and most people thought they were lying.$B$BMerideth Carlson in Southshore breeds horses, and a bear like this is her worst fear. Show her that it is dead.",
+          "objectives": "Bring Big Samras' Pelt to Merideth Carlson in Southshore.",
+          "request": "What a huge pelt, $N! Please tell me the rest of it is not behind you.",
+          "offer": "Big Samras! I have kept my horses off the eastern road because of that bear.$B$BNow they can run again. You have made me very happy, $N."
+        },
+        "H": {
+          "ender_key": "jeffcoat",
+          "title": "The Biggest Bear in Hillsbrad",
+          "details": "This pelt belonged to Big Samras, the great bear that roamed the hills near Durnholde Keep. Hunters told stories about its size, and most people thought they were lying.$B$BChristoph Jeffcoat in Tarren Mill trades in goods of every kind. Let him see what a real pelt looks like.",
+          "objectives": "Bring Big Samras' Pelt to Christoph Jeffcoat in Tarren Mill.",
+          "request": "Put it on the counter, $N. If the counter can hold it.",
+          "offer": "I have bought a hundred bear pelts, and I could wrap any two of them inside this one.$B$BA fair price for a rare thing, $N. Here you are."
+        }
+      },
+      "green": {
+        "base": 7754,
+        "name": "Samras-Hide Boots",
+        "ilvl": 29,
+        "req": 24,
+        "class": "shaman",
+        "role": "melee"
+      },
+      "blue": {
+        "base": 13110,
+        "name": "Harness of the Great Bear",
+        "ilvl": 29,
+        "req": 24,
+        "class": "druid",
+        "role": "melee"
+      }
+    }
+  ]
+}

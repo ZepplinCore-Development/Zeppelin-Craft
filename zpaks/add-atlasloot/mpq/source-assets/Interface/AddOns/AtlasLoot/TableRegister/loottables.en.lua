@@ -2308,6 +2308,7 @@ end
 	AtlasLoot_TableNames["RaresGilneas2"] = { "Gilneas Rares", "AtlasLootWorldEvents" };
 	AtlasLoot_TableNames["RaresAlteracMountains"] = { "Alterac Mountains Rares", "AtlasLootWorldEvents" };
 	AtlasLoot_TableNames["RaresAlteracMountains2"] = { "Alterac Mountains Rares", "AtlasLootWorldEvents" };
+	AtlasLoot_TableNames["RaresHillsbradFoothills"] = { "Hillsbrad Foothills Rares", "AtlasLootWorldEvents" };
 	-- ACF-244 rare spawns END
 	AtlasLoot_TableNames["WORLDEVENTMENU"] = { AL["World Events"], "Menu" };
 	AtlasLoot_TableNames["ABYSSALMENU"] = { AL["Abyssal Council"], "Menu" };
