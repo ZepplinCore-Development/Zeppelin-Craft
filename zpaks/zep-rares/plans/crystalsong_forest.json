@@ -45,13 +45,6 @@
     "place": "Sunreaver's Sanctuary in Dalaran",
     "x": 5892.6,
     "y": 471.1
-   },
-   "vorel": {
-    "npc": 37780,
-    "name": "Dark Ranger Vorel",
-    "place": "Sunreaver's Sanctuary in Dalaran",
-    "x": 5915.8,
-    "y": 626.7
    }
   }
  },
@@ -488,12 +481,12 @@
      "offer": "Crystalfang. That wolf took three of my horsemen on the forest road.$B$BWell hunted, $N. Any ranger of Quel'Thalas would be proud of a kill like this."
     },
     "H": {
-     "ender_key": "vorel",
+     "ender_key": "aethas",
      "title": "Glass Teeth",
-     "details": "This long fang is as clear as crystal. It belonged to Crystalfang, the white wolf that hunted the Forlorn Woods below Dalaran. Its pack has fed on the crystal of the forest for so long that the crystal has grown into their teeth.$B$BDark Ranger Vorel in Sunreaver's Sanctuary has been tracking the wolf for weeks. Take him the fang.",
-     "objectives": "Bring Crystalfang's Fang to Dark Ranger Vorel in Sunreaver's Sanctuary in Dalaran.",
-     "request": "You smell of the forest floor, $N.",
-     "offer": "Crystalfang. I followed that wolf through the Forlorn Woods for weeks and never got a clear shot.$B$BYou did better than I did, $N. Take this."
+     "details": "This long fang is as clear as crystal. It belonged to Crystalfang, the white wolf that hunted the Forlorn Woods below Dalaran. Its pack has fed on the crystal of the forest for so long that the crystal has grown into their teeth.$B$BThe wolf has killed Sunreaver couriers on the forest road, and Archmage Aethas Sunreaver wants proof that it is dead. Take the fang to him in the Violet Citadel of Dalaran.",
+     "objectives": "Bring Crystalfang's Fang to Archmage Aethas Sunreaver in the Violet Citadel in Dalaran.",
+     "request": "You smell of the forest floor, $N. What have you brought me?",
+     "offer": "So this is Crystalfang's fang. I sent two rangers after that wolf, and neither of them came back.$B$BMy couriers can use the forest road again. The Sunreavers are grateful, $N."
     }
    },
    "green": {

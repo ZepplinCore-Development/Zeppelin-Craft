@@ -2324,10 +2324,10 @@ INSERT INTO `quest_template` SET
   `RewardFactionValue1` = 5,
   `AllowableRaces` = 946,
   `LogTitle` = 'Glass Teeth',
-  `LogDescription` = 'Bring Crystalfang''s Fang to Dark Ranger Vorel in Sunreaver''s Sanctuary in Dalaran.',
-  `QuestDescription` = 'This long fang is as clear as crystal. It belonged to Crystalfang, the white wolf that hunted the Forlorn Woods below Dalaran. Its pack has fed on the crystal of the forest for so long that the crystal has grown into their teeth.$B$BDark Ranger Vorel in Sunreaver''s Sanctuary has been tracking the wolf for weeks. Take him the fang.',
+  `LogDescription` = 'Bring Crystalfang''s Fang to Archmage Aethas Sunreaver in the Violet Citadel in Dalaran.',
+  `QuestDescription` = 'This long fang is as clear as crystal. It belonged to Crystalfang, the white wolf that hunted the Forlorn Woods below Dalaran. Its pack has fed on the crystal of the forest for so long that the crystal has grown into their teeth.$B$BThe wolf has killed Sunreaver couriers on the forest road, and Archmage Aethas Sunreaver wants proof that it is dead. Take the fang to him in the Violet Citadel of Dalaran.',
   `AreaDescription` = '',
-  `QuestCompletionLog` = 'Return to Dark Ranger Vorel at Sunreaver''s Sanctuary in Dalaran.',
+  `QuestCompletionLog` = 'Return to Archmage Aethas Sunreaver at the Violet Citadel in Dalaran.',
   `RequiredItemId1` = 85849,
   `RequiredItemCount1` = 1,
   `ObjectiveText1` = '',
@@ -2338,15 +2338,15 @@ INSERT INTO `quest_template` SET
 INSERT INTO `quest_template_addon` (`ID`, `MaxLevel`, `AllowableClasses`, `SourceSpellID`, `PrevQuestID`, `NextQuestID`, `ExclusiveGroup`, `SpecialFlags`) VALUES
   (244125, 0, 0, 0, 0, 0, 0, 0);
 INSERT INTO `quest_request_items` (`ID`, `EmoteOnComplete`, `EmoteOnIncomplete`, `CompletionText`, `VerifiedBuild`) VALUES
-  (244125, 1, 1, 'You smell of the forest floor, $N.', 0);
+  (244125, 1, 1, 'You smell of the forest floor, $N. What have you brought me?', 0);
 INSERT INTO `quest_offer_reward` (`ID`, `Emote1`, `Emote2`, `Emote3`, `Emote4`, `EmoteDelay1`, `EmoteDelay2`, `EmoteDelay3`, `EmoteDelay4`, `RewardText`, `VerifiedBuild`) VALUES
-  (244125, 1, 0, 0, 0, 0, 0, 0, 0, 'Crystalfang. I followed that wolf through the Forlorn Woods for weeks and never got a clear shot.$B$BYou did better than I did, $N. Take this.', 0);
+  (244125, 1, 0, 0, 0, 0, 0, 0, 0, 'So this is Crystalfang''s fang. I sent two rangers after that wolf, and neither of them came back.$B$BMy couriers can use the forest road again. The Sunreavers are grateful, $N.', 0);
 INSERT INTO `creature_questender` (`id`, `quest`) VALUES
-  (37780, 244125);
+  (30116, 244125);
 INSERT INTO `quest_poi` (`QuestID`, `id`, `ObjectiveIndex`, `MapID`, `WorldMapAreaId`, `Floor`, `Priority`, `Flags`, `VerifiedBuild`) VALUES
   (244125, 0, -1, 571, 510, 0, 0, 1, 0);
 INSERT INTO `quest_poi_points` (`QuestID`, `Idx1`, `Idx2`, `X`, `Y`, `VerifiedBuild`) VALUES
-  (244125, 0, 0, 5916, 627, 0);
+  (244125, 0, 0, 5801, 793, 0);
 INSERT INTO `creature` (`guid`, `id`, `map`, `zoneId`, `areaId`, `spawnMask`, `phaseMask`, `equipment_id`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`, `wander_distance`, `currentwaypoint`, `curhealth`, `curmana`, `MovementType`, `npcflag`, `unit_flags`, `dynamicflags`, `ScriptName`, `VerifiedBuild`, `CreateObject`, `Comment`) VALUES
   (14400320, 9440302, 571, 2817, 2817, 1, 1, 0, 5402.95, 184.41, 156.23, 0, 60, 0, 0, 1, 0, 2, 0, 0, 0, '', 0, 0, 'ACF-244 rare Crystalfang');
 INSERT INTO `pool_template` (`entry`, `max_limit`, `description`) VALUES
