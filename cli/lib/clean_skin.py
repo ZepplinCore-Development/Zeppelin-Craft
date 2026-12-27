@@ -15,6 +15,7 @@ from scipy import ndimage
 # (race, sex, baked colour) -> new colour, plain colour it is built from, first CharSections id (40 ids each), why.
 # Options: cloth_from = colour whose underwear cloth is laid on the new body's own skin, so no tone edge shows (its body
 # must be unpainted under the underwear); without it the base's underwear is recoloured and takes the baked cloth.
+# cloth_seed = a cloth patch must reach this Lab distance somewhere (default 0): drops bright flecks of the donor's skin.
 # move_from = colours whose characters move to the new one (default the baked colour). Pick the base with the best head art match and unbanded faces: stock
 # colours 0-8 have 256-colour palettes, the mod 907 ones fewer (colour 17's cheeks came out as contour rings).
 # Rows: ids 114000-114999 (markings_regroup.py skips them when it numbers colours). Never renumber a shipped colour.
@@ -24,6 +25,13 @@ CLEAN = {
     # 27's first clean colour, 36, was colour 17 brightened: banded cheeks and a clipped white patch on the forehead
     (4, 1, 27): dict(new=45, base=0, id=114080, cloth_from=17, move_from=(36,),
                      note='Illidari female skin 3, white rune skin; replaces clean colour 36'),
+    # 35 / 37 / 38 (first clean colours of 26 / 28 / 29) wore the grey-blue underwear skin of 18 / 19 on a moved body
+    (4, 1, 26): dict(new=46, base=19, id=114120, cloth_from=19, cloth_seed=14, move_from=(35,),
+                     note='Illidari female skin 2, dark red fel skin; replaces clean colour 35'),
+    (4, 1, 28): dict(new=47, base=5, id=114160, cloth_from=18, cloth_seed=14, move_from=(37,),
+                     note='Illidari female skin 4, grey violet rune skin; replaces clean colour 37'),
+    (4, 1, 29): dict(new=48, base=5, id=114200, cloth_from=19, cloth_seed=14, move_from=(38,),
+                     note='Illidari female skin 5, dark blue rune skin; replaces clean colour 38'),
 }
 ID_SPAN = 40
 FOLDERS = {1: 'Human', 3: 'Dwarf', 4: 'NightElf', 5: 'Scourge', 6: 'Tauren', 7: 'Gnome', 8: 'Troll',
@@ -161,8 +169,13 @@ def run(craft: Path, query, resolver, write_blp, eye_island, write=False):
                     out = apply_curve(a[..., :3], curve)
                 else:
                     d = near_skin(a[..., :3], body_px)
-                skin = ndimage.binary_opening(ndimage.median_filter(d, 3) < e.get('cloth', 7), iterations=2,
-                                              border_value=1)
+                if 'cloth_seed' in e:             # pale and not gold = the donor's highlight or a rim pixel, not cloth
+                    c, u = lab(cloth), lab(under)
+                    d = np.where((c[..., 0] > np.maximum(u[..., 0] - 12, 38)) & (c[..., 2] < 2), 0, d)
+                d = ndimage.median_filter(d, 3)
+                patch, _n = ndimage.label(d >= e.get('cloth', 7))
+                keep = np.unique(patch[(d >= e.get('cloth_seed', 0)) & (patch > 0)])
+                skin = ndimage.binary_opening(~np.isin(patch, keep), iterations=2, border_value=1)
                 w = ndimage.gaussian_filter(skin.astype(np.float32), 0.8)[..., None]
                 out = cloth + w * (out - cloth)
             elif kind in ('upper', 'lower'):          # the eyeball stays the baked colour's own

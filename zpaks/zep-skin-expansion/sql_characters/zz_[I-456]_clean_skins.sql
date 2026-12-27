@@ -3,5 +3,11 @@
 UPDATE characters SET skin = 44 WHERE race = 4 AND gender = 0 AND skin = 33;
 -- NightElf Female 25 -> 44 (Illidari female skin 1, fire demon skin)
 UPDATE characters SET skin = 44 WHERE race = 4 AND gender = 1 AND skin = 25;
+-- NightElf Female 35 -> 46 (Illidari female skin 2, dark red fel skin; replaces clean colour 35)
+UPDATE characters SET skin = 46 WHERE race = 4 AND gender = 1 AND skin = 35;
 -- NightElf Female 36 -> 45 (Illidari female skin 3, white rune skin; replaces clean colour 36)
 UPDATE characters SET skin = 45 WHERE race = 4 AND gender = 1 AND skin = 36;
+-- NightElf Female 37 -> 47 (Illidari female skin 4, grey violet rune skin; replaces clean colour 37)
+UPDATE characters SET skin = 47 WHERE race = 4 AND gender = 1 AND skin = 37;
+-- NightElf Female 38 -> 48 (Illidari female skin 5, dark blue rune skin; replaces clean colour 38)
+UPDATE characters SET skin = 48 WHERE race = 4 AND gender = 1 AND skin = 38;
