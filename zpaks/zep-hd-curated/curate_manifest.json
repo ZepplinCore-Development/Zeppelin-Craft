@@ -58474,8 +58474,8 @@
 "7b03c6510e452e8c4a51a97347a8861b11a79a82"
 ],
 "CREATURE/CROCODILE/CROCODILE.M2":[
-"patch-hd-creatures-mounts",
-"0789fb76154b9adc25ccf9a7896b671d78e80512"
+"patch-hd-creatures-mounts+fixed",
+"22e9d07dfd716496cd4b8babe2ec00f83603954b"
 ],
 "CREATURE/CROCODILE/CROCODILE00.SKIN":[
 "patch-hd-creatures-mounts",

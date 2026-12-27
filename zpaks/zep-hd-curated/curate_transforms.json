@@ -14672,5 +14672,29 @@
   ],
   "result_sha256": "7e42f55229567d4e44483a52f834df55124675780a7182a166ff4b942a22b03f",
   "base_winner": true
+ },
+ "creature/crocodile/crocodile.m2": {
+  "source": "patch-hd-creatures-mounts",
+  "note": "I-490 portrait camera: auto framing (zep model portrait-fix, ratio 1.05, y 0.05, min share 0.3, head at 2.75,0.15,0.6,1.9, view 45,10).",
+  "base_sha256": "ad8d80740e39073300dd58666fb7e0877eb3fbf0689e23551d4fa3bc78fa72af",
+  "ops": [
+   {
+    "op": "m2.camera.set",
+    "index": 0,
+    "pos": [
+     5.5154,
+     2.9154,
+     1.2389
+    ],
+    "target": [
+     2.7561,
+     0.1561,
+     0.5509
+    ],
+    "fov": 0.7
+   }
+  ],
+  "result_sha256": "64ba073e0bc87cc8fb5bbb2bb001eeb38603f6f51834517c291501d56c572807",
+  "base_winner": true
  }
 }
