@@ -513,12 +513,16 @@ local function FloorName (instance, floor)
 	return _G["DUNGEON_FLOOR_" .. strupper(instance.dmap) .. floor] or ("Level " .. floor);
 end
 -- spawn pins on a zone map: a numbered dot (the creature's place in the list), red for a world boss
+-- a scroll child's frames are drawn in creation order, whatever their frame level: the pins live in their own layer, so a
+-- frame created after the layer (front, below) is always drawn over every pin
+local pinLayer = CreateFrame("Frame", nil, mapFrame);
+pinLayer:SetAllPoints(mapFrame);
 local pins, pinsUsed = {}, 0;
 local function TakePin ()
 	pinsUsed = pinsUsed + 1;
 	local p = pins[pinsUsed];
 	if ( not p ) then
-		p = CreateFrame("Button", nil, mapFrame);
+		p = CreateFrame("Button", nil, pinLayer);
 		p:SetWidth(16);
 		p:SetHeight(16);
 		p:SetFrameLevel(mapFrame:GetFrameLevel() + 2);
@@ -557,9 +561,9 @@ local function StylePin (p, big, focus)
 	p.ring:SetVertexColor(1, focus and 1 or 0.82, focus and 1 or 0);
 	p:SetFrameLevel(mapFrame:GetFrameLevel() + (focus and 4 or 2));
 end
--- the creature under the mouse (marker or list row) gets a white ring and a halo; the halo lies under every marker,
--- so the other markers stay as they are
-local halo = CreateFrame("Frame", nil, mapFrame);
+-- the creature under the mouse (marker or list row) gets a white ring and a halo; the halo lies under every marker
+-- (a texture-only child of the pin layer, created before any pin), so the other markers stay as they are
+local halo = CreateFrame("Frame", nil, pinLayer);
 halo:SetWidth(30);
 halo:SetHeight(30);
 halo:SetFrameLevel(mapFrame:GetFrameLevel() + 1);
@@ -568,8 +572,22 @@ halo.tex:SetTexture("Interface\\CharacterFrame\\TempPortraitAlphaMask");
 halo.tex:SetVertexColor(1, 1, 1, 0.6);
 halo.tex:SetAllPoints(halo);
 halo:Hide();
+-- a copy of the hovered marker, drawn over all the others; it takes no mouse, the marker under it does
+local front = CreateFrame("Frame", nil, mapFrame);
+front:SetFrameLevel(mapFrame:GetFrameLevel() + 5);
+front.edge = front:CreateTexture(nil, "BACKGROUND");
+front.edge:SetTexture("Interface\\CharacterFrame\\TempPortraitAlphaMask");
+front.edge:SetPoint("TOPLEFT", front, "TOPLEFT", -1, 1);
+front.edge:SetPoint("BOTTOMRIGHT", front, "BOTTOMRIGHT", 1, -1);
+front.face = front:CreateTexture(nil, "ARTWORK");
+front.face:SetTexture("Interface\\CharacterFrame\\TempPortraitAlphaMask");
+front.face:SetAllPoints(front);
+front.label = front:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall");
+front.label:SetPoint("CENTER", front, "CENTER", 0, 0);
+front:Hide();
+local function ClearFocus () halo:Hide(); front:Hide(); end
 PinFocus = function (index)
-	halo:Hide();
+	ClearFocus();
 	if ( not mapView:IsShown() ) then return; end
 	for k = 1, pinsUsed do
 		local p = pins[k];
@@ -579,6 +597,13 @@ PinFocus = function (index)
 			halo:ClearAllPoints();
 			halo:SetPoint("CENTER", p, "CENTER", 0, 0);
 			halo:Show();
+			front:SetWidth(p:GetWidth());
+			front:SetHeight(p:GetHeight());
+			front.face:SetVertexColor(p.dot:GetVertexColor());
+			front.label:SetText(p.index);
+			front:ClearAllPoints();
+			front:SetPoint("CENTER", p, "CENTER", 0, 0);
+			front:Show();
 		end
 	end
 end
@@ -621,7 +646,7 @@ local function PlacePin (index, encId, e, x, y, big, w, h)
 end
 local function DrawPins (instance, only)
 	pinsUsed, dotsUsed = 0, 0;
-	halo:Hide();
+	ClearFocus();
 	local w, h = mapFrame:GetWidth(), mapFrame:GetHeight();
 	for index, encId in ipairs(instance.enc) do
 		local e = DATA.encounters[encId];
@@ -684,7 +709,7 @@ local function DrawMap (y, instance, only)
 	else
 		for _, p in ipairs(pins) do p:Hide(); end
 		for _, d in ipairs(dots) do d:Hide(); end
-		halo:Hide();
+		ClearFocus();
 		pinsUsed, dotsUsed = 0, 0;
 	end
 	return y + viewH + 8;
