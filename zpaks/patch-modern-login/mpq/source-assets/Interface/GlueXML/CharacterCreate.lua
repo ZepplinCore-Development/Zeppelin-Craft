@@ -196,12 +196,12 @@ CHAR_CREATE_SUBRACES = {
 		{ name = "Human", icon = "HUMAN",
 			faces = { MALE = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 35, 38},
 				FEMALE = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 32, 35} },
-			MALE = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 15},
-			FEMALE = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 15} },
+			MALE = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 15, 28, 29, 30, 31},	-- 28-31 / 34-37 = new tones (ACI-457, zep build skin-tones)
+			FEMALE = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 15, 34, 35, 36, 37} },
 		{ name = "Cultist", lore = "Some of Lordaeron's survivors found answers in the Cult of the Damned's whispers and kept the marks long after they turned away. Pale, painted and tattooed with old rites, they are feared in every human city. Those who fight for the Alliance swear the darkness now serves the light, and few dare ask them twice.", title = "Cultist", icon = "CULTISTHUMAN",
 			faces = { MALE = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 35, 38} },	-- 33 / 34 (+36 / 37) are face 2 / 14 + eye socket paint now (round 5)
-			MALE = {26, 27},	-- = 16, 17 without the paint (Face Markings 5, 6; batch 2)
-			FEMALE = {26, 27, 28, 29, 30, 31, 32, 33} },	-- 26-29 = 16, 17, 24, 25 without the tear paint (Face Markings 7-10, batch 2); 30-33 = 20-23 without the harness (Accessories 1, 2)
+			MALE = {26, 27, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42},	-- 26, 27 = 16, 17 without the paint (batch 2); 32 between them, 33-42 = copies of 0-9: the paint is a layer now, so any tone can wear it (ACI-457)
+			FEMALE = {26, 27, 28, 29, 30, 31, 32, 33, 38, 39, 40, 41, 42, 43, 44} },	-- 38 between 26 and 27, 39-44 = copies of 1-4, 6, 8 (ACI-457); 26-29 = 16, 17, 24, 25 without the tear paint (Face Markings 7-10, batch 2); 30-33 = 20-23 without the harness (Accessories 1, 2)
 	},
 	-- night elf, undead and worgen sub-races from the 2026-10-28 skin review (marked colours allowed, like Wildhammer)
 	["NIGHTELF"] = {
@@ -258,8 +258,8 @@ CHAR_CREATE_HUMAN_FORM = {
 	["WORGEN"] = {
 		default = "Gilnean",
 		["Gilnean"] = { as = "Human",	-- the plain human skins
-			MALE = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 15},
-			FEMALE = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 15} },
+			MALE = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 15, 28, 29, 30, 31},
+			FEMALE = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 15, 34, 35, 36, 37} },
 		["Bloodmoon"] = { as = "Human",	-- northern: the four palest
 			MALE = {0, 1, 2, 3},
 			FEMALE = {0, 1, 2, 3} },

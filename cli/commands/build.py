@@ -603,6 +603,58 @@ def clean_skin_cmd(ctx, write, preview):
 
 
 # =============================================================================
+# build skin-tones (ACI-457)
+# =============================================================================
+
+@build.command('skin-tones')
+@click.option('--write', is_flag=True, help='Write textures and SQL (default: report only)')
+@click.option('--preview', type=click.Path(dir_okay=False), help='Save a sheet of the new body textures (PNG)')
+@click.pass_context
+def skin_tones_cmd(ctx, write, preview):
+    """Build new plain skin tones and sub-race copies of existing ones (table TONES in cli/lib/skin_tones.py).
+
+    copy = same textures under a new number, blend = halfway between two colours, move = a colour moved to a target
+    tone (skin pixels only). Writes the textures (source- and parsed-assets of zep-skin-expansion) and
+    dbc/[I-457]_charsections_human_tones.sql.
+
+    \b
+    - Append to TONES only; never renumber or reorder a shipped colour (characters store the number).
+    - Then: put the new colours in the glue lists (CharacterCreate.lua CHAR_CREATE_SUBRACES and, for plain human tones,
+      CHAR_CREATE_HUMAN_FORM), apply the SQL, build PATCH-L and PATCH-Z together, restart the server (it checks a
+      worgen's human form against CharSections).
+    - The textures are gitignored: re-run after mod907_import.py.
+    Example:
+        zep build skin-tones --preview /abs/sheet.png
+        zep build skin-tones --write
+    """
+    import importlib.util
+    from commands.wardrobe import _dbc_query_fn
+    from lib import skin_tones
+    from lib.wardrobe.eye_islands import island
+    craft = Path(ctx.obj['craft_root'])
+    mods = {}
+    for name in ('subrace_icons', 'body_markings'):
+        spec = importlib.util.spec_from_file_location(name, craft / 'Scripts' / 'Character Skins' / f'{name}.py')
+        mods[name] = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mods[name])
+    report, images = skin_tones.run(craft, _dbc_query_fn('live'), mods['body_markings'].resolver(),
+                                    mods['subrace_icons'].write_blp_rgba, island, write)
+    for line in report:
+        click.echo(('wrote ' if write else 'would write ') + line)
+    if preview:
+        from PIL import Image, ImageDraw
+        names = [n for n in sorted(images) if 'Naked' in n or 'Skin00_' in n]
+        sheet = Image.new('RGB', (8 * 260, (len(names) + 7) // 8 * 276), (60, 120, 60))
+        draw = ImageDraw.Draw(sheet)
+        for i, n in enumerate(names):
+            im = images[n].convert('RGB')
+            im.thumbnail((256, 256))
+            sheet.paste(im, (i % 8 * 260, i // 8 * 276 + 14))
+            draw.text((i % 8 * 260, i // 8 * 276), n.rsplit('\\', 1)[-1][-34:], fill='white')
+        sheet.save(preview)
+
+
+# =============================================================================
 # build register
 # =============================================================================
 
