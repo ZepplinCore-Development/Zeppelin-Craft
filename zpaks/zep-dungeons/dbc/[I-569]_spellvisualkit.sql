@@ -9,3 +9,22 @@ INSERT INTO spellvisualkit SELECT * FROM _i569_kit;
 UPDATE _i569_kit SET id = 90212, anim_id = 181, base_effect = 3388, sound_id = 3090, shake_id = 7;
 INSERT INTO spellvisualkit SELECT * FROM _i569_kit;
 DROP TEMPORARY TABLE _i569_kit;
+
+-- == Sneed's Shredder + Sneed, Heroic + Mythic ==
+-- 90213 Overdrive cast: clone of stock 660 (red glow), anim 111: the shredder raises and swings its saw.
+--       The model has no Whirlwind (126) animation, so the channel keeps the walk (anim -1).
+-- 90214 Overdrive channel: clone of 660 (red glow, whirlwind loop sound) with the 2.25x saw ring 90121.
+-- 90215 Oil Slick / 90216 Burning Oil: clones of stock 8044 (flame patch on the ground) with oil 90120 / fire 3090.
+DELETE FROM spellvisualkit WHERE id IN (90213, 90214, 90215, 90216);
+CREATE TEMPORARY TABLE _i569_kit2 SELECT * FROM spellvisualkit WHERE id = 660;
+UPDATE _i569_kit2 SET id = 90213, anim_id = 111, base_effect = 0, sound_id = 3700;
+INSERT INTO spellvisualkit SELECT * FROM _i569_kit2;
+UPDATE _i569_kit2 SET id = 90214, anim_id = 4294967295, base_effect = 90121, sound_id = 4354;
+INSERT INTO spellvisualkit SELECT * FROM _i569_kit2;
+DROP TEMPORARY TABLE _i569_kit2;
+CREATE TEMPORARY TABLE _i569_kit3 SELECT * FROM spellvisualkit WHERE id = 8044;
+UPDATE _i569_kit3 SET id = 90215, base_effect = 90120;
+INSERT INTO spellvisualkit SELECT * FROM _i569_kit3;
+UPDATE _i569_kit3 SET id = 90216, base_effect = 3090, sound_id = 11835;
+INSERT INTO spellvisualkit SELECT * FROM _i569_kit3;
+DROP TEMPORARY TABLE _i569_kit3;
