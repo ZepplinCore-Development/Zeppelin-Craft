@@ -1,7 +1,7 @@
 -- =====================================================
--- TAILORING SCISSORS
+-- TAILORING NEEDLES
 -- Reduces craft time for tailoring recipes
--- 4 tiers: Journeyman (15%), Artisan (25%), Master (35%), Grand Master (45%)
+-- 4 tiers: Journeyman (15%), Artisan (30%), Master (45%), Grand Master (60%)
 -- =====================================================
 
 -- Delete existing entries
@@ -13,14 +13,14 @@ DELETE FROM `spell_group_stack_rules` WHERE `group_id` = 2018;
 -- ITEM TEMPLATES
 -- =====================================================
 
--- Journeyman Tailoring Scissors ITEM TEMPLATE
+-- Journeyman Tailoring Needles ITEM TEMPLATE
 DELETE FROM `item_template` WHERE (`entry` = 57404);
 INSERT INTO `item_template`
 SET `entry` = 57404,
     `class` = 5, -- Reagent
     `subclass` = 1, -- Tool
-    `name` = 'Journeyman Tailoring Scissors',
-    `displayid` = 140276, -- AO_Scissors10Cheap
+    `name` = 'Journeyman Tailoring Needles',
+    `displayid` = 140945, -- AO_TailoringDevice01
     `Quality` = 6, -- Artifact
     `ItemLevel` = 20,
     `RequiredSkill` = 0,
@@ -35,14 +35,14 @@ SET `entry` = 57404,
     `spellcategory_1` = 0,
     `spellcategorycooldown_1` = -1;
 
--- Artisan Tailoring Scissors ITEM TEMPLATE
+-- Artisan Tailoring Needles ITEM TEMPLATE
 DELETE FROM `item_template` WHERE (`entry` = 57405);
 INSERT INTO `item_template`
 SET `entry` = 57405,
     `class` = 5, -- Reagent
     `subclass` = 1, -- Tool
-    `name` = 'Artisan Tailoring Scissors',
-    `displayid` = 140277, -- AO_Scissors20Cheap
+    `name` = 'Artisan Tailoring Needles',
+    `displayid` = 140944, -- AO_TailoringDevice
     `Quality` = 6, -- Artifact
     `ItemLevel` = 60,
     `RequiredSkill` = 0,
@@ -57,14 +57,14 @@ SET `entry` = 57405,
     `spellcategory_1` = 0,
     `spellcategorycooldown_1` = -1;
 
--- Master Tailoring Scissors ITEM TEMPLATE
+-- Master Tailoring Needles ITEM TEMPLATE
 DELETE FROM `item_template` WHERE (`entry` = 57406);
 INSERT INTO `item_template`
 SET `entry` = 57406,
     `class` = 5, -- Reagent
     `subclass` = 1, -- Tool
-    `name` = 'Master Tailoring Scissors',
-    `displayid` = 140278, -- AO_Scissors30Cheap
+    `name` = 'Master Tailoring Needles',
+    `displayid` = 140946, -- AO_TailoringDevice03
     `Quality` = 6, -- Artifact
     `ItemLevel` = 70,
     `RequiredSkill` = 0,
@@ -79,14 +79,14 @@ SET `entry` = 57406,
     `spellcategory_1` = 0,
     `spellcategorycooldown_1` = -1;
 
--- Grand Master Tailoring Scissors ITEM TEMPLATE
+-- Grand Master Tailoring Needles ITEM TEMPLATE
 DELETE FROM `item_template` WHERE (`entry` = 57407);
 INSERT INTO `item_template`
 SET `entry` = 57407,
     `class` = 5, -- Reagent
     `subclass` = 1, -- Tool
-    `name` = 'Grand Master Tailoring Scissors',
-    `displayid` = 140279, -- AO_Scissors30Expensive
+    `name` = 'Grand Master Tailoring Needles',
+    `displayid` = 140947, -- AO_TailoringDevice50
     `Quality` = 6, -- Artifact
     `ItemLevel` = 80,
     `RequiredSkill` = 0,
@@ -102,7 +102,7 @@ SET `entry` = 57407,
     `spellcategorycooldown_1` = -1;
 
 -- =====================================================
--- Spell group + ranks: Tailoring Scissors (EXCLUSIVE + rank-aware patch)
+-- Spell group + ranks: Tailoring Needles (EXCLUSIVE + rank-aware patch)
 -- =====================================================
 DELETE FROM `spell_ranks` WHERE `first_spell_id` = 91164;
 

@@ -1,5 +1,5 @@
 -- =====================================================
--- TAILORING SCISSORS QUEST SYSTEM
+-- TAILORING NEEDLES QUEST SYSTEM
 -- =====================================================
 -- Journeyman: 8 city quests (90046-90053) [ExclusiveGroup 90046]
 -- Artisan: 8 city quests (90054-90061) [ExclusiveGroup 90054]
@@ -25,9 +25,9 @@ DELETE FROM `creature_queststarter` WHERE `quest` BETWEEN 90046 AND 90064 OR `qu
 DELETE FROM `creature_questender` WHERE `quest` BETWEEN 90046 AND 90064 OR `quest` = 90115;
 
 -- =====================================================
--- JOURNEYMAN TAILORING SCISSORS QUESTS (75+ Tailoring)
+-- JOURNEYMAN TAILORING NEEDLES QUESTS (75+ Tailoring)
 -- 10 Bolt of Linen Cloth + 10 Bolt of Woolen Cloth
--- Reward: Journeyman Tailoring Scissors (57404)
+-- Reward: Journeyman Tailoring Needles (57404)
 -- =====================================================
 
 -- -----------------------------------------------------
@@ -49,9 +49,9 @@ INSERT INTO `quest_template` SET
     `RequiredItemCount2` = 10,
     `RewardFactionID1` = 72, -- Stormwind
     `RewardFactionValue1` = 5,
-    `LogTitle` = 'My First Tailoring Scissors',
-    `LogDescription` = 'Collect bolts to exchange for Journeyman Tailoring Scissors',
-    `QuestDescription` = 'Cutting cloth with basic shears? Your stitching is taking twice as long as it should. I have proper scissors available - bring me 10 Bolts of Linen Cloth and 10 Bolts of Woolen Cloth to replenish my stock, and they''re yours. You''ll cut your weaving time in half with the right tools.$B$BRequired:$B- 10 Bolt of Linen Cloth$B- 10 Bolt of Woolen Cloth',
+    `LogTitle` = 'My First Tailoring Needles',
+    `LogDescription` = 'Collect bolts to exchange for Journeyman Tailoring Needles',
+    `QuestDescription` = 'Sewing with a basic needle? Your stitching is taking twice as long as it should. I have proper needles available - bring me 10 Bolts of Linen Cloth and 10 Bolts of Woolen Cloth to replenish my stock, and they''re yours. You''ll notice how much faster the work goes with the right tools.$B$BRequired:$B- 10 Bolt of Linen Cloth$B- 10 Bolt of Woolen Cloth',
     `QuestCompletionLog` = 'Return the bolts to Georgio Bolero in Stormwind',
     `RewardItem1` = 57404,
     `RewardAmount1` = 1,
@@ -65,7 +65,7 @@ INSERT INTO `quest_template_addon` SET
 
 INSERT INTO `quest_offer_reward` SET
     `ID` = @quest,
-    `RewardText` = 'Quality cloth. Here are your scissors - you''ll notice the speed improvement right away.';
+    `RewardText` = 'Quality cloth. Here are your needles - you''ll notice the speed improvement right away.';
 
 INSERT INTO `quest_request_items` SET
     `ID` = @quest,
@@ -96,9 +96,9 @@ INSERT INTO `quest_template` SET
     `RequiredItemCount2` = 10,
     `RewardFactionID1` = 47, -- Ironforge
     `RewardFactionValue1` = 5,
-    `LogTitle` = 'My First Tailoring Scissors',
-    `LogDescription` = 'Collect bolts to exchange for Journeyman Tailoring Scissors',
-    `QuestDescription` = 'Bah! Still usin'' basic shears, are ye? No wonder yer stitchin'' takes all day! I''ve got proper scissors here - fetch me 10 Bolts of Linen Cloth and 10 Bolts of Woolen Cloth fer me shop, and I''ll trade ye fer them. Ye''ll be weavin'' twice as fast, I guarantee it.$B$BRequired:$B- 10 Bolt of Linen Cloth$B- 10 Bolt of Woolen Cloth',
+    `LogTitle` = 'My First Tailoring Needles',
+    `LogDescription` = 'Collect bolts to exchange for Journeyman Tailoring Needles',
+    `QuestDescription` = 'Bah! Still usin'' a basic needle, are ye? No wonder yer stitchin'' takes all day! I''ve got proper needles here - fetch me 10 Bolts of Linen Cloth and 10 Bolts of Woolen Cloth fer me shop, and I''ll trade ye fer them. Ye''ll be stitchin'' faster than ye ever have, I guarantee it.$B$BRequired:$B- 10 Bolt of Linen Cloth$B- 10 Bolt of Woolen Cloth',
     `QuestCompletionLog` = 'Return the bolts to Jormund Stonebrow in Ironforge',
     `RewardItem1` = 57404,
     `RewardAmount1` = 1,
@@ -112,7 +112,7 @@ INSERT INTO `quest_template_addon` SET
 
 INSERT INTO `quest_offer_reward` SET
     `ID` = @quest,
-    `RewardText` = 'Aye, fine cloth this! Here ye go - these scissors''ll make yer work fly, mark me words!';
+    `RewardText` = 'Aye, fine cloth this! Here ye go - these needles''ll make yer work fly, mark me words!';
 
 INSERT INTO `quest_request_items` SET
     `ID` = @quest,
@@ -143,9 +143,9 @@ INSERT INTO `quest_template` SET
     `RequiredItemCount2` = 10,
     `RewardFactionID1` = 69, -- Darnassus
     `RewardFactionValue1` = 5,
-    `LogTitle` = 'My First Tailoring Scissors',
-    `LogDescription` = 'Collect bolts to exchange for Journeyman Tailoring Scissors',
-    `QuestDescription` = 'I see you weave without proper tools. Your hands work with grace, but precision scissors would quicken your craft considerably. I have scissors available. If you bring me 10 Bolts of Linen Cloth and 10 Bolts of Woolen Cloth for my work, I will trade them to you. You will find your stitching flows like water.$B$BRequired:$B- 10 Bolt of Linen Cloth$B- 10 Bolt of Woolen Cloth',
+    `LogTitle` = 'My First Tailoring Needles',
+    `LogDescription` = 'Collect bolts to exchange for Journeyman Tailoring Needles',
+    `QuestDescription` = 'I see you sew without proper tools. Your hands work with grace, but finer needles would quicken your craft considerably. I have needles available. If you bring me 10 Bolts of Linen Cloth and 10 Bolts of Woolen Cloth for my work, I will trade them to you. You will find your stitching flows like water.$B$BRequired:$B- 10 Bolt of Linen Cloth$B- 10 Bolt of Woolen Cloth',
     `QuestCompletionLog` = 'Return the bolts to Me''lynn in Darnassus',
     `RewardItem1` = 57404,
     `RewardAmount1` = 1,
@@ -159,7 +159,7 @@ INSERT INTO `quest_template_addon` SET
 
 INSERT INTO `quest_offer_reward` SET
     `ID` = @quest,
-    `RewardText` = 'Elune''s blessings upon you. This cloth is well-woven. May these scissors help you craft with greater harmony.';
+    `RewardText` = 'Elune''s blessings upon you. This cloth is well-woven. May these needles help you craft with greater harmony.';
 
 INSERT INTO `quest_request_items` SET
     `ID` = @quest,
@@ -190,9 +190,9 @@ INSERT INTO `quest_template` SET
     `RequiredItemCount2` = 10,
     `RewardFactionID1` = 76, -- Orgrimmar
     `RewardFactionValue1` = 5,
-    `LogTitle` = 'My First Tailoring Scissors',
-    `LogDescription` = 'Collect bolts to exchange for Journeyman Tailoring Scissors',
-    `QuestDescription` = 'Basic shears? Slow. Weaving takes too long. Need better scissors. I have scissors. 10 Bolts of Linen Cloth, 10 Bolts of Woolen Cloth. Bring. Trade for scissors. Work faster. Simple.$B$BRequired:$B- 10 Bolt of Linen Cloth$B- 10 Bolt of Woolen Cloth',
+    `LogTitle` = 'My First Tailoring Needles',
+    `LogDescription` = 'Collect bolts to exchange for Journeyman Tailoring Needles',
+    `QuestDescription` = 'Basic needle? Slow. Stitching takes too long. Need better needles. I have needles. 10 Bolts of Linen Cloth, 10 Bolts of Woolen Cloth. Bring. Trade for needles. Work faster. Simple.$B$BRequired:$B- 10 Bolt of Linen Cloth$B- 10 Bolt of Woolen Cloth',
     `QuestCompletionLog` = 'Return the bolts to Magar in Orgrimmar',
     `RewardItem1` = 57404,
     `RewardAmount1` = 1,
@@ -206,7 +206,7 @@ INSERT INTO `quest_template_addon` SET
 
 INSERT INTO `quest_offer_reward` SET
     `ID` = @quest,
-    `RewardText` = 'Good. Fine cloth. Take scissors. Work faster now. Lok''tar!';
+    `RewardText` = 'Good. Fine cloth. Take needles. Work faster now. Lok''tar!';
 
 INSERT INTO `quest_request_items` SET
     `ID` = @quest,
@@ -237,9 +237,9 @@ INSERT INTO `quest_template` SET
     `RequiredItemCount2` = 10,
     `RewardFactionID1` = 81, -- Thunder Bluff
     `RewardFactionValue1` = 5,
-    `LogTitle` = 'My First Tailoring Scissors',
-    `LogDescription` = 'Collect bolts to exchange for Journeyman Tailoring Scissors',
-    `QuestDescription` = '$GBrother:Sister;, I see you weave without proper tools. The Earth Mother teaches that respect for the craft brings greater speed. I have scissors here - bring me 10 Bolts of Linen Cloth and 10 Bolts of Woolen Cloth for my needs, and I will trade them to you. You will find your stitching quickens considerably.$B$BRequired:$B- 10 Bolt of Linen Cloth$B- 10 Bolt of Woolen Cloth',
+    `LogTitle` = 'My First Tailoring Needles',
+    `LogDescription` = 'Collect bolts to exchange for Journeyman Tailoring Needles',
+    `QuestDescription` = '$GBrother:Sister;, I see you sew without proper tools. The Earth Mother teaches that respect for the craft brings greater speed. I have needles here - bring me 10 Bolts of Linen Cloth and 10 Bolts of Woolen Cloth for my needs, and I will trade them to you. You will find your stitching quickens considerably.$B$BRequired:$B- 10 Bolt of Linen Cloth$B- 10 Bolt of Woolen Cloth',
     `QuestCompletionLog` = 'Return the bolts to Tepa in Thunder Bluff',
     `RewardItem1` = 57404,
     `RewardAmount1` = 1,
@@ -253,7 +253,7 @@ INSERT INTO `quest_template_addon` SET
 
 INSERT INTO `quest_offer_reward` SET
     `ID` = @quest,
-    `RewardText` = 'The Earth Mother smiles on this exchange. This cloth is well-crafted. May these scissors help you weave with wisdom.';
+    `RewardText` = 'The Earth Mother smiles on this exchange. This cloth is well-crafted. May these needles help you sew with wisdom.';
 
 INSERT INTO `quest_request_items` SET
     `ID` = @quest,
@@ -284,9 +284,9 @@ INSERT INTO `quest_template` SET
     `RequiredItemCount2` = 10,
     `RewardFactionID1` = 68, -- Undercity
     `RewardFactionValue1` = 5,
-    `LogTitle` = 'My First Tailoring Scissors',
-    `LogDescription` = 'Collect bolts to exchange for Journeyman Tailoring Scissors',
-    `QuestDescription` = 'Weaving with basic tools? How... inefficient. You''re wasting valuable time with each stitch. I have proper scissors available - bring me 10 Bolts of Linen Cloth and 10 Bolts of Woolen Cloth to replenish my stock, and I''ll part with them. Your crafting speed will become considerably less... pitiful.$B$BRequired:$B- 10 Bolt of Linen Cloth$B- 10 Bolt of Woolen Cloth',
+    `LogTitle` = 'My First Tailoring Needles',
+    `LogDescription` = 'Collect bolts to exchange for Journeyman Tailoring Needles',
+    `QuestDescription` = 'Sewing with a basic needle? How... inefficient. You''re wasting valuable time with each stitch. I have proper needles available - bring me 10 Bolts of Linen Cloth and 10 Bolts of Woolen Cloth to replenish my stock, and I''ll part with them. Your crafting speed will become considerably less... pitiful.$B$BRequired:$B- 10 Bolt of Linen Cloth$B- 10 Bolt of Woolen Cloth',
     `QuestCompletionLog` = 'Return the bolts to Josef Gregorian in Undercity',
     `RewardItem1` = 57404,
     `RewardAmount1` = 1,
@@ -300,7 +300,7 @@ INSERT INTO `quest_template_addon` SET
 
 INSERT INTO `quest_offer_reward` SET
     `ID` = @quest,
-    `RewardText` = 'Acceptable quality. Here are your scissors - do try not to waste so much time from now on.';
+    `RewardText` = 'Acceptable quality. Here are your needles - do try not to waste so much time from now on.';
 
 INSERT INTO `quest_request_items` SET
     `ID` = @quest,
@@ -331,10 +331,10 @@ INSERT INTO `quest_template` SET
     `RequiredItemCount2` = 10,
     `RewardFactionID1` = 930, -- Exodar
     `RewardFactionValue1` = 5,
-    `LogTitle` = 'My First Tailoring Scissors',
-    `LogDescription` = 'Collect bolts to exchange for Journeyman Tailoring Scissors',
-    `QuestDescription` = 'I observe you weave without refined instruments. Your technique is sound, but proper tools would increase your speed significantly. I have scissors available - if you bring me 10 Bolts of Linen Cloth and 10 Bolts of Woolen Cloth to replenish my supplies, I will trade them to you. The Light will guide your hands to swifter crafting.$B$BRequired:$B- 10 Bolt of Linen Cloth$B- 10 Bolt of Woolen Cloth',
-    `QuestCompletionLog` = 'Return the bolts to Mathreyn in The Exodar',
+    `LogTitle` = 'My First Tailoring Needles',
+    `LogDescription` = 'Collect bolts to exchange for Journeyman Tailoring Needles',
+    `QuestDescription` = 'I observe you sew without refined instruments. Your technique is sound, but proper tools would increase your speed significantly. I have needles available - if you bring me 10 Bolts of Linen Cloth and 10 Bolts of Woolen Cloth to replenish my supplies, I will trade them to you. The Light will guide your hands to swifter crafting.$B$BRequired:$B- 10 Bolt of Linen Cloth$B- 10 Bolt of Woolen Cloth',
+    `QuestCompletionLog` = 'Return the bolts to Refik in The Exodar',
     `RewardItem1` = 57404,
     `RewardAmount1` = 1,
     `VerifiedBuild` = '0';
@@ -347,7 +347,7 @@ INSERT INTO `quest_template_addon` SET
 
 INSERT INTO `quest_offer_reward` SET
     `ID` = @quest,
-    `RewardText` = 'The Light be with you. These materials are well-chosen. May these scissors aid you in your craft.';
+    `RewardText` = 'The Light be with you. These materials are well-chosen. May these needles aid you in your craft.';
 
 INSERT INTO `quest_request_items` SET
     `ID` = @quest,
@@ -378,9 +378,9 @@ INSERT INTO `quest_template` SET
     `RequiredItemCount2` = 10,
     `RewardFactionID1` = 911, -- Silvermoon City
     `RewardFactionValue1` = 5,
-    `LogTitle` = 'My First Tailoring Scissors',
-    `LogDescription` = 'Collect bolts to exchange for Journeyman Tailoring Scissors',
-    `QuestDescription` = 'Weaving with such... primitive methods? How do you expect to maximize your efficiency without proper tools? I have scissors available. Bring me 10 Bolts of Linen Cloth and 10 Bolts of Woolen Cloth - quality specimens, mind you - and I''ll trade them to you. Your stitching speed will improve dramatically.$B$BRequired:$B- 10 Bolt of Linen Cloth$B- 10 Bolt of Woolen Cloth',
+    `LogTitle` = 'My First Tailoring Needles',
+    `LogDescription` = 'Collect bolts to exchange for Journeyman Tailoring Needles',
+    `QuestDescription` = 'Sewing with such... primitive methods? How do you expect to maximize your efficiency without proper tools? I have needles available. Bring me 10 Bolts of Linen Cloth and 10 Bolts of Woolen Cloth - quality specimens, mind you - and I''ll trade them to you. Your stitching speed will improve dramatically.$B$BRequired:$B- 10 Bolt of Linen Cloth$B- 10 Bolt of Woolen Cloth',
     `QuestCompletionLog` = 'Return the bolts to Keelen Sheets in Silvermoon City',
     `RewardItem1` = 57404,
     `RewardAmount1` = 1,
@@ -394,7 +394,7 @@ INSERT INTO `quest_template_addon` SET
 
 INSERT INTO `quest_offer_reward` SET
     `ID` = @quest,
-    `RewardText` = 'Adequate specimens, I suppose. Here are your scissors - do try to maintain some standards with your weaving from now on.';
+    `RewardText` = 'Adequate specimens, I suppose. Here are your needles - do try to maintain some standards with your stitching from now on.';
 
 INSERT INTO `quest_request_items` SET
     `ID` = @quest,
@@ -407,9 +407,9 @@ INSERT INTO `creature_queststarter` VALUES (@npc, @quest);
 INSERT INTO `creature_questender` VALUES (@npc, @quest);
 
 -- =====================================================
--- ARTISAN TAILORING SCISSORS QUESTS (225+ Tailoring)
+-- ARTISAN TAILORING NEEDLES QUESTS (225+ Tailoring)
 -- 10 Bolt of Mageweave + 10 Bolt of Runecloth
--- Reward: Artisan Tailoring Scissors (57405)
+-- Reward: Artisan Tailoring Needles (57405)
 -- =====================================================
 
 -- -----------------------------------------------------
@@ -429,13 +429,13 @@ INSERT INTO `quest_template` SET
     `RequiredItemCount1` = 10,
     `RequiredItemId2` = 14048, -- Bolt of Runecloth
     `RequiredItemCount2` = 10,
-    `RequiredItemId3` = 57404, -- Journeyman Tailoring Scissors (trade-in)
+    `RequiredItemId3` = 57404, -- Journeyman Tailoring Needles (trade-in)
     `RequiredItemCount3` = 1,
     `RewardFactionID1` = 72, -- Stormwind
     `RewardFactionValue1` = 5,
-    `LogTitle` = 'Artisan Tailoring Scissors',
-    `LogDescription` = 'Trade in your Journeyman scissors and collect bolts to exchange for Artisan Scissors',
-    `QuestDescription` = 'Your skills are growing, but those Journeyman scissors are getting dull on finer cloth - your stitching is slowing down. I have Artisan scissors here. Trade in your old Journeyman scissors and bring me 10 Bolts of Mageweave and 10 Bolts of Runecloth for my stock, and the Artisan scissors are yours. Your crafting speed will increase considerably.$B$BRequired:$B- 10 Bolt of Mageweave$B- 10 Bolt of Runecloth',
+    `LogTitle` = 'Artisan Tailoring Needles',
+    `LogDescription` = 'Trade in your Journeyman needles and collect bolts to exchange for Artisan Needles',
+    `QuestDescription` = 'Your skills are growing, but those Journeyman needles are going blunt on finer cloth - your stitching is slowing down. I have Artisan needles here. Trade in your old Journeyman needles and bring me 10 Bolts of Mageweave and 10 Bolts of Runecloth for my stock, and the Artisan needles are yours. Your crafting speed will increase considerably.$B$BRequired:$B- 10 Bolt of Mageweave$B- 10 Bolt of Runecloth$B- Journeyman Tailoring Needles',
     `QuestCompletionLog` = 'Return the bolts to Georgio Bolero in Stormwind',
     `RewardItem1` = 57405,
     `RewardAmount1` = 1,
@@ -450,12 +450,12 @@ INSERT INTO `quest_template_addon` SET
 
 INSERT INTO `quest_offer_reward` SET
     `ID` = @quest,
-    `RewardText` = 'Perfect quality cloth. I''ll take those old scissors - here are your Artisan scissors. You''ll weave far faster with each piece now.';
+    `RewardText` = 'Perfect quality cloth. I''ll take those old needles - here are your Artisan needles. You''ll sew far faster with each piece now.';
 
 INSERT INTO `quest_request_items` SET
     `ID` = @quest,
     `EmoteOnComplete` = 1,
-    `CompletionText` = 'Did you bring the 10 Bolts of Mageweave, 10 Bolts of Runecloth, and your old Journeyman scissors?';
+    `CompletionText` = 'Did you bring the 10 Bolts of Mageweave, 10 Bolts of Runecloth, and your old Journeyman needles?';
 
 INSERT INTO `creature_queststarter` VALUES (@npc, @quest);
 INSERT INTO `creature_questender` VALUES (@npc, @quest);
@@ -477,13 +477,13 @@ INSERT INTO `quest_template` SET
     `RequiredItemCount1` = 10,
     `RequiredItemId2` = 14048, -- Bolt of Runecloth
     `RequiredItemCount2` = 10,
-    `RequiredItemId3` = 57404, -- Journeyman Tailoring Scissors (trade-in)
+    `RequiredItemId3` = 57404, -- Journeyman Tailoring Needles (trade-in)
     `RequiredItemCount3` = 1,
     `RewardFactionID1` = 47, -- Ironforge
     `RewardFactionValue1` = 5,
-    `LogTitle` = 'Artisan Tailoring Scissors',
-    `LogDescription` = 'Trade in your Journeyman scissors and collect bolts to exchange for Artisan Scissors',
-    `QuestDescription` = 'Yer outgrowin'' those Journeyman scissors, I see! They''re dullin'' on the finer cloth - yer stitchin''s slowin'' down! Time fer an upgrade, aye? Trade in yer old scissors and fetch me 10 Bolts of Mageweave and 10 Bolts of Runecloth fer me shop, and these Artisan scissors are yers. Ye''ll be weavin'' twice as fast.$B$BRequired:$B- 10 Bolt of Mageweave$B- 10 Bolt of Runecloth',
+    `LogTitle` = 'Artisan Tailoring Needles',
+    `LogDescription` = 'Trade in your Journeyman needles and collect bolts to exchange for Artisan Needles',
+    `QuestDescription` = 'Yer outgrowin'' those Journeyman needles, I see! They''re bluntin'' on the finer cloth - yer stitchin''s slowin'' down! Time fer an upgrade, aye? Trade in yer old needles and fetch me 10 Bolts of Mageweave and 10 Bolts of Runecloth fer me shop, and these Artisan needles are yers. Ye''ll be stitchin'' faster than ever.$B$BRequired:$B- 10 Bolt of Mageweave$B- 10 Bolt of Runecloth$B- Journeyman Tailoring Needles',
     `QuestCompletionLog` = 'Return the bolts to Jormund Stonebrow in Ironforge',
     `RewardItem1` = 57405,
     `RewardAmount1` = 1,
@@ -498,12 +498,12 @@ INSERT INTO `quest_template_addon` SET
 
 INSERT INTO `quest_offer_reward` SET
     `ID` = @quest,
-    `RewardText` = 'Aye, fine cloth this! I''ll take that old pair off yer hands. Here''s yer Artisan scissors - sharper than a razor!';
+    `RewardText` = 'Aye, fine cloth this! I''ll take that old set off yer hands. Here''s yer Artisan needles - sharper than a gryphon''s talon!';
 
 INSERT INTO `quest_request_items` SET
     `ID` = @quest,
     `EmoteOnComplete` = 1,
-    `CompletionText` = 'Got those bolts and yer old Journeyman scissors? 10 Mageweave, 10 Runecloth, and the old scissors, aye?';
+    `CompletionText` = 'Got those bolts and yer old Journeyman needles? 10 Mageweave, 10 Runecloth, and the old needles, aye?';
 
 INSERT INTO `creature_queststarter` VALUES (@npc, @quest);
 INSERT INTO `creature_questender` VALUES (@npc, @quest);
@@ -525,13 +525,13 @@ INSERT INTO `quest_template` SET
     `RequiredItemCount1` = 10,
     `RequiredItemId2` = 14048, -- Bolt of Runecloth
     `RequiredItemCount2` = 10,
-    `RequiredItemId3` = 57404, -- Journeyman Tailoring Scissors (trade-in)
+    `RequiredItemId3` = 57404, -- Journeyman Tailoring Needles (trade-in)
     `RequiredItemCount3` = 1,
     `RewardFactionID1` = 69, -- Darnassus
     `RewardFactionValue1` = 5,
-    `LogTitle` = 'Artisan Tailoring Scissors',
-    `LogDescription` = 'Trade in your Journeyman scissors and collect bolts to exchange for Artisan Scissors',
-    `QuestDescription` = 'Your craft deepens, friend. The Journeyman scissors have served well, but I see them struggling with finer cloth now - your stitching flows less smoothly. I have Artisan scissors available. Trade in your old Journeyman scissors and bring me 10 Bolts of Mageweave and 10 Bolts of Runecloth for my work, and the Artisan scissors are yours. Your weaving will flow like water with sharper tools.$B$BRequired:$B- 10 Bolt of Mageweave$B- 10 Bolt of Runecloth',
+    `LogTitle` = 'Artisan Tailoring Needles',
+    `LogDescription` = 'Trade in your Journeyman needles and collect bolts to exchange for Artisan Needles',
+    `QuestDescription` = 'Your craft deepens, friend. The Journeyman needles have served well, but I see them struggling with finer cloth now - your stitching flows less smoothly. I have Artisan needles available. Trade in your old Journeyman needles and bring me 10 Bolts of Mageweave and 10 Bolts of Runecloth for my work, and the Artisan needles are yours. Your thread will flow like water behind a finer point.$B$BRequired:$B- 10 Bolt of Mageweave$B- 10 Bolt of Runecloth$B- Journeyman Tailoring Needles',
     `QuestCompletionLog` = 'Return the bolts to Me''lynn in Darnassus',
     `RewardItem1` = 57405,
     `RewardAmount1` = 1,
@@ -546,12 +546,12 @@ INSERT INTO `quest_template_addon` SET
 
 INSERT INTO `quest_offer_reward` SET
     `ID` = @quest,
-    `RewardText` = 'This cloth speaks of your growing mastery. I will accept your old Journeyman scissors. May Elune guide your hands as these Artisan scissors serve you.';
+    `RewardText` = 'This cloth speaks of your growing mastery. I will accept your old Journeyman needles. May Elune guide your hands as these Artisan needles serve you.';
 
 INSERT INTO `quest_request_items` SET
     `ID` = @quest,
     `EmoteOnComplete` = 1,
-    `CompletionText` = 'Have you gathered the bolts and your old Journeyman scissors?';
+    `CompletionText` = 'Have you gathered the bolts and your old Journeyman needles?';
 
 INSERT INTO `creature_queststarter` VALUES (@npc, @quest);
 INSERT INTO `creature_questender` VALUES (@npc, @quest);
@@ -573,13 +573,13 @@ INSERT INTO `quest_template` SET
     `RequiredItemCount1` = 10,
     `RequiredItemId2` = 14048, -- Bolt of Runecloth
     `RequiredItemCount2` = 10,
-    `RequiredItemId3` = 57404, -- Journeyman Tailoring Scissors (trade-in)
+    `RequiredItemId3` = 57404, -- Journeyman Tailoring Needles (trade-in)
     `RequiredItemCount3` = 1,
     `RewardFactionID1` = 76, -- Orgrimmar
     `RewardFactionValue1` = 5,
-    `LogTitle` = 'Artisan Tailoring Scissors',
-    `LogDescription` = 'Trade in your Journeyman scissors and collect bolts to exchange for Artisan Scissors',
-    `QuestDescription` = 'Journeyman scissors too dull now. Finer cloth. Stitching slower. Need better scissors. Trade in old Journeyman scissors. 10 Bolts of Mageweave, 10 Bolts of Runecloth. Bring. Get Artisan scissors. Work faster with each piece.$B$BRequired:$B- 10 Bolt of Mageweave$B- 10 Bolt of Runecloth',
+    `LogTitle` = 'Artisan Tailoring Needles',
+    `LogDescription` = 'Trade in your Journeyman needles and collect bolts to exchange for Artisan Needles',
+    `QuestDescription` = 'Journeyman needles too blunt now. Finer cloth. Stitching slower. Need better needles. Trade in old Journeyman needles. 10 Bolts of Mageweave, 10 Bolts of Runecloth. Bring. Get Artisan needles. Work faster with each piece.$B$BRequired:$B- 10 Bolt of Mageweave$B- 10 Bolt of Runecloth$B- Journeyman Tailoring Needles',
     `QuestCompletionLog` = 'Return the bolts to Magar in Orgrimmar',
     `RewardItem1` = 57405,
     `RewardAmount1` = 1,
@@ -594,12 +594,12 @@ INSERT INTO `quest_template_addon` SET
 
 INSERT INTO `quest_offer_reward` SET
     `ID` = @quest,
-    `RewardText` = 'Good cloth. Fine. Give old scissors. Take Artisan scissors. Much better. Lok''tar!';
+    `RewardText` = 'Good cloth. Fine. Give old needles. Take Artisan needles. Much better. Lok''tar!';
 
 INSERT INTO `quest_request_items` SET
     `ID` = @quest,
     `EmoteOnComplete` = 1,
-    `CompletionText` = 'You have bolts and old Journeyman scissors? 10 Mageweave, 10 Runecloth, old scissors?';
+    `CompletionText` = 'You have bolts and old Journeyman needles? 10 Mageweave, 10 Runecloth, old needles?';
 
 INSERT INTO `creature_queststarter` VALUES (@npc, @quest);
 INSERT INTO `creature_questender` VALUES (@npc, @quest);
@@ -621,13 +621,13 @@ INSERT INTO `quest_template` SET
     `RequiredItemCount1` = 10,
     `RequiredItemId2` = 14048, -- Bolt of Runecloth
     `RequiredItemCount2` = 10,
-    `RequiredItemId3` = 57404, -- Journeyman Tailoring Scissors (trade-in)
+    `RequiredItemId3` = 57404, -- Journeyman Tailoring Needles (trade-in)
     `RequiredItemCount3` = 1,
     `RewardFactionID1` = 81, -- Thunder Bluff
     `RewardFactionValue1` = 5,
-    `LogTitle` = 'Artisan Tailoring Scissors',
-    `LogDescription` = 'Trade in your Journeyman scissors and collect bolts to exchange for Artisan Scissors',
-    `QuestDescription` = 'Friend, your journey continues. The Journeyman scissors have guided you well, but I see them dulling on finer cloth - your stitching slows. The Earth Mother teaches that better tools bring harmony with the craft. I have Artisan scissors for you. Trade in your old Journeyman scissors and bring me 10 Bolts of Mageweave and 10 Bolts of Runecloth from richer weaves, and we shall trade. Your work will flow more freely.$B$BRequired:$B- 10 Bolt of Mageweave$B- 10 Bolt of Runecloth',
+    `LogTitle` = 'Artisan Tailoring Needles',
+    `LogDescription` = 'Trade in your Journeyman needles and collect bolts to exchange for Artisan Needles',
+    `QuestDescription` = 'Friend, your journey continues. The Journeyman needles have guided you well, but I see them growing blunt on finer cloth - your stitching slows. The Earth Mother teaches that better tools bring harmony with the craft. I have Artisan needles for you. Trade in your old Journeyman needles and bring me 10 Bolts of Mageweave and 10 Bolts of Runecloth, and we shall trade. Your work will flow more freely.$B$BRequired:$B- 10 Bolt of Mageweave$B- 10 Bolt of Runecloth$B- Journeyman Tailoring Needles',
     `QuestCompletionLog` = 'Return the bolts to Tepa in Thunder Bluff',
     `RewardItem1` = 57405,
     `RewardAmount1` = 1,
@@ -642,12 +642,12 @@ INSERT INTO `quest_template_addon` SET
 
 INSERT INTO `quest_offer_reward` SET
     `ID` = @quest,
-    `RewardText` = 'The Earth Mother smiles on this trade. Your old Journeyman scissors have served their purpose well. These Artisan scissors will carry you far on your path.';
+    `RewardText` = 'The Earth Mother smiles on this trade. Your old Journeyman needles have served their purpose well. These Artisan needles will carry you far on your path.';
 
 INSERT INTO `quest_request_items` SET
     `ID` = @quest,
     `EmoteOnComplete` = 1,
-    `CompletionText` = 'Do you have the bolts and your old Journeyman scissors, friend?';
+    `CompletionText` = 'Do you have the bolts and your old Journeyman needles, friend?';
 
 INSERT INTO `creature_queststarter` VALUES (@npc, @quest);
 INSERT INTO `creature_questender` VALUES (@npc, @quest);
@@ -669,13 +669,13 @@ INSERT INTO `quest_template` SET
     `RequiredItemCount1` = 10,
     `RequiredItemId2` = 14048, -- Bolt of Runecloth
     `RequiredItemCount2` = 10,
-    `RequiredItemId3` = 57404, -- Journeyman Tailoring Scissors (trade-in)
+    `RequiredItemId3` = 57404, -- Journeyman Tailoring Needles (trade-in)
     `RequiredItemCount3` = 1,
     `RewardFactionID1` = 68, -- Undercity
     `RewardFactionValue1` = 5,
-    `LogTitle` = 'Artisan Tailoring Scissors',
-    `LogDescription` = 'Trade in your Journeyman scissors and collect bolts to exchange for Artisan Scissors',
-    `QuestDescription` = 'Ah, still struggling with those Journeyman scissors? How... wasteful. I see them failing on finer cloth - you''re wasting valuable time with each pathetic stitch. I have Artisan scissors available. Trade in that inadequate Journeyman pair and bring me 10 Bolts of Mageweave and 10 Bolts of Runecloth, and your... pitiful... crafting speed will improve considerably.$B$BRequired:$B- 10 Bolt of Mageweave$B- 10 Bolt of Runecloth',
+    `LogTitle` = 'Artisan Tailoring Needles',
+    `LogDescription` = 'Trade in your Journeyman needles and collect bolts to exchange for Artisan Needles',
+    `QuestDescription` = 'Ah, still struggling with those Journeyman needles? How... wasteful. I see them failing on finer cloth - you''re wasting valuable time with each pathetic stitch. I have Artisan needles available. Trade in that inadequate Journeyman set and bring me 10 Bolts of Mageweave and 10 Bolts of Runecloth, and your... pitiful... crafting speed will improve considerably.$B$BRequired:$B- 10 Bolt of Mageweave$B- 10 Bolt of Runecloth$B- Journeyman Tailoring Needles',
     `QuestCompletionLog` = 'Return the bolts to Josef Gregorian in Undercity',
     `RewardItem1` = 57405,
     `RewardAmount1` = 1,
@@ -690,12 +690,12 @@ INSERT INTO `quest_template_addon` SET
 
 INSERT INTO `quest_offer_reward` SET
     `ID` = @quest,
-    `RewardText` = 'Adequate quality, I suppose. I''ll dispose of those pitiful Journeyman scissors for you. Here are your Artisan scissors - do try to weave with a bit more... efficiency... from now on.';
+    `RewardText` = 'Adequate quality, I suppose. I''ll dispose of those pitiful Journeyman needles for you. Here are your Artisan needles - do try to sew with a bit more... efficiency... from now on.';
 
 INSERT INTO `quest_request_items` SET
     `ID` = @quest,
     `EmoteOnComplete` = 1,
-    `CompletionText` = 'Do you have the bolts and that old Journeyman pair?';
+    `CompletionText` = 'Do you have the bolts and that old Journeyman set?';
 
 INSERT INTO `creature_queststarter` VALUES (@npc, @quest);
 INSERT INTO `creature_questender` VALUES (@npc, @quest);
@@ -717,14 +717,14 @@ INSERT INTO `quest_template` SET
     `RequiredItemCount1` = 10,
     `RequiredItemId2` = 14048, -- Bolt of Runecloth
     `RequiredItemCount2` = 10,
-    `RequiredItemId3` = 57404, -- Journeyman Tailoring Scissors (trade-in)
+    `RequiredItemId3` = 57404, -- Journeyman Tailoring Needles (trade-in)
     `RequiredItemCount3` = 1,
     `RewardFactionID1` = 930, -- Exodar
     `RewardFactionValue1` = 5,
-    `LogTitle` = 'Artisan Tailoring Scissors',
-    `LogDescription` = 'Trade in your Journeyman scissors and collect bolts to exchange for Artisan Scissors',
-    `QuestDescription` = 'I see your mastery grows. Those Journeyman scissors served their purpose, but they struggle with finer cloth now - you lose valuable time with each weave. I have Artisan scissors available. Trade in your old Journeyman scissors and bring me 10 Bolts of Mageweave and 10 Bolts of Runecloth to replenish my workshop, and I will trade them to you. The Light will guide your hands to swifter crafting.$B$BRequired:$B- 10 Bolt of Mageweave$B- 10 Bolt of Runecloth',
-    `QuestCompletionLog` = 'Return the bolts to Mathreyn in The Exodar',
+    `LogTitle` = 'Artisan Tailoring Needles',
+    `LogDescription` = 'Trade in your Journeyman needles and collect bolts to exchange for Artisan Needles',
+    `QuestDescription` = 'I see your mastery grows. Those Journeyman needles served their purpose, but they struggle with finer cloth now - you lose valuable time with each seam. I have Artisan needles available. Trade in your old Journeyman needles and bring me 10 Bolts of Mageweave and 10 Bolts of Runecloth to replenish my workshop, and I will trade them to you. The Light will guide your hands to swifter crafting.$B$BRequired:$B- 10 Bolt of Mageweave$B- 10 Bolt of Runecloth$B- Journeyman Tailoring Needles',
+    `QuestCompletionLog` = 'Return the bolts to Refik in The Exodar',
     `RewardItem1` = 57405,
     `RewardAmount1` = 1,
     `VerifiedBuild` = '0';
@@ -738,12 +738,12 @@ INSERT INTO `quest_template_addon` SET
 
 INSERT INTO `quest_offer_reward` SET
     `ID` = @quest,
-    `RewardText` = 'The Light shines upon this exchange. I will accept your old Journeyman scissors. These materials are well-selected. This Artisan pair will aid your continued growth.';
+    `RewardText` = 'The Light shines upon this exchange. I will accept your old Journeyman needles. These materials are well-selected. This Artisan set will aid your continued growth.';
 
 INSERT INTO `quest_request_items` SET
     `ID` = @quest,
     `EmoteOnComplete` = 1,
-    `CompletionText` = 'Have you brought the materials and your old Journeyman scissors?';
+    `CompletionText` = 'Have you brought the materials and your old Journeyman needles?';
 
 INSERT INTO `creature_queststarter` VALUES (@npc, @quest);
 INSERT INTO `creature_questender` VALUES (@npc, @quest);
@@ -765,13 +765,13 @@ INSERT INTO `quest_template` SET
     `RequiredItemCount1` = 10,
     `RequiredItemId2` = 14048, -- Bolt of Runecloth
     `RequiredItemCount2` = 10,
-    `RequiredItemId3` = 57404, -- Journeyman Tailoring Scissors (trade-in)
+    `RequiredItemId3` = 57404, -- Journeyman Tailoring Needles (trade-in)
     `RequiredItemCount3` = 1,
     `RewardFactionID1` = 911, -- Silvermoon City
     `RewardFactionValue1` = 5,
-    `LogTitle` = 'Artisan Tailoring Scissors',
-    `LogDescription` = 'Trade in your Journeyman scissors and collect bolts to exchange for Artisan Scissors',
-    `QuestDescription` = 'Still using Journeyman scissors for artisan-level cloth? How do you expect to maximize efficiency with such inferior equipment? I see those dull blades wasting precious time. I have Artisan scissors available. Relinquish that inferior Journeyman pair and bring me 10 Bolts of Mageweave and 10 Bolts of Runecloth - quality specimens, please - and we shall trade. Your crafting efficiency will improve markedly.$B$BRequired:$B- 10 Bolt of Mageweave$B- 10 Bolt of Runecloth',
+    `LogTitle` = 'Artisan Tailoring Needles',
+    `LogDescription` = 'Trade in your Journeyman needles and collect bolts to exchange for Artisan Needles',
+    `QuestDescription` = 'Still using Journeyman needles for artisan-level cloth? How do you expect to maximize efficiency with such inferior equipment? I see those blunt points wasting precious time. I have Artisan needles available. Relinquish that inferior Journeyman set and bring me 10 Bolts of Mageweave and 10 Bolts of Runecloth - quality specimens, please - and we shall trade. Your crafting efficiency will improve markedly.$B$BRequired:$B- 10 Bolt of Mageweave$B- 10 Bolt of Runecloth$B- Journeyman Tailoring Needles',
     `QuestCompletionLog` = 'Return the bolts to Keelen Sheets in Silvermoon City',
     `RewardItem1` = 57405,
     `RewardAmount1` = 1,
@@ -786,20 +786,20 @@ INSERT INTO `quest_template_addon` SET
 
 INSERT INTO `quest_offer_reward` SET
     `ID` = @quest,
-    `RewardText` = 'Acceptable quality, I suppose. I''ll take that inferior Journeyman pair off your hands. Here are your Artisan scissors - now perhaps your weaving will meet proper standards.';
+    `RewardText` = 'Acceptable quality, I suppose. I''ll take that inferior Journeyman set off your hands. Here are your Artisan needles - now perhaps your stitching will meet proper standards.';
 
 INSERT INTO `quest_request_items` SET
     `ID` = @quest,
     `EmoteOnComplete` = 1,
-    `CompletionText` = 'Have you acquired the bolts and that inferior Journeyman pair?';
+    `CompletionText` = 'Have you acquired the bolts and that inferior Journeyman set?';
 
 INSERT INTO `creature_queststarter` VALUES (@npc, @quest);
 INSERT INTO `creature_questender` VALUES (@npc, @quest);
 
 -- =====================================================
--- MASTER TAILORING SCISSORS QUESTS (300+ Tailoring)
+-- MASTER TAILORING NEEDLES QUESTS (300+ Tailoring)
 -- 10 Bolt of Netherweave + 3 Bolt of Imbued Netherweave
--- Reward: Master Tailoring Scissors (57406)
+-- Reward: Master Tailoring Needles (57406)
 -- =====================================================
 
 -- -----------------------------------------------------
@@ -820,13 +820,13 @@ INSERT INTO `quest_template` SET
     `RequiredItemCount1` = 10,
     `RequiredItemId2` = 21842, -- Bolt of Imbued Netherweave
     `RequiredItemCount2` = 3,
-    `RequiredItemId3` = 57405, -- Artisan Tailoring Scissors (trade-in)
+    `RequiredItemId3` = 57405, -- Artisan Tailoring Needles (trade-in)
     `RequiredItemCount3` = 1,
     `RewardFactionID1` = 946, -- Honor Hold
     `RewardFactionValue1` = 5,
-    `LogTitle` = 'Master Tailoring Scissors',
-    `LogDescription` = 'Bring 10 Bolts of Netherweave, 3 Bolts of Imbued Netherweave and your Artisan Tailoring Scissors to Hama at Honor Hold in Hellfire Peninsula.',
-    `QuestDescription` = 'Every soldier in this keep is wearing something I''ve patched twice over, and the mending pile never shrinks. Netherweave blunts ordinary scissors by the third bolt - I can''t afford slow hands, and neither can you. Bring me netherweave for the war effort, trade in your Artisan scissors, and take a Master pair that never drags mid-cut.$B$BRequired:$B- 10 Bolt of Netherweave$B- 3 Bolt of Imbued Netherweave$B- Artisan Tailoring Scissors',
+    `LogTitle` = 'Master Tailoring Needles',
+    `LogDescription` = 'Bring 10 Bolts of Netherweave, 3 Bolts of Imbued Netherweave and your Artisan Tailoring Needles to Hama at Honor Hold in Hellfire Peninsula.',
+    `QuestDescription` = 'Every soldier in this keep is wearing something I''ve patched twice over, and the mending pile never shrinks. Netherweave blunts an ordinary needle by the third bolt - I can''t afford slow hands, and neither can you. Bring me netherweave for the war effort, trade in your Artisan needles, and take a Master set that never snags mid-stitch.$B$BRequired:$B- 10 Bolt of Netherweave$B- 3 Bolt of Imbued Netherweave$B- Artisan Tailoring Needles',
     `QuestCompletionLog` = 'Return the bolts to Hama at Honor Hold',
     `RewardItem1` = 57406,
     `RewardAmount1` = 1,
@@ -841,12 +841,12 @@ INSERT INTO `quest_template_addon` SET
 
 INSERT INTO `quest_offer_reward` SET
     `ID` = @quest,
-    `RewardText` = 'Excellent quality cloth from this shattered world. I''ll take those Artisan scissors - they served their purpose. These Master scissors are built for Outland''s harsh fabrics - they will serve you well here.';
+    `RewardText` = 'Excellent quality cloth from this shattered world. I''ll take those Artisan needles - they served their purpose. These Master needles are built for Outland''s harsh fabrics - they will serve you well here.';
 
 INSERT INTO `quest_request_items` SET
     `ID` = @quest,
     `EmoteOnComplete` = 1,
-    `CompletionText` = 'Did you bring the 10 Bolts of Netherweave, 3 Bolts of Imbued Netherweave, and your old Artisan scissors?';
+    `CompletionText` = 'Did you bring the 10 Bolts of Netherweave, 3 Bolts of Imbued Netherweave, and your old Artisan needles?';
 
 UPDATE `creature_template` SET `npcflag` = `npcflag` | 2 WHERE `entry` = @npc;
 
@@ -871,13 +871,13 @@ INSERT INTO `quest_template` SET
     `RequiredItemCount1` = 10,
     `RequiredItemId2` = 21842, -- Bolt of Imbued Netherweave
     `RequiredItemCount2` = 3,
-    `RequiredItemId3` = 57405, -- Artisan Tailoring Scissors (trade-in)
+    `RequiredItemId3` = 57405, -- Artisan Tailoring Needles (trade-in)
     `RequiredItemCount3` = 1,
     `RewardFactionID1` = 947, -- Thrallmar
     `RewardFactionValue1` = 5,
-    `LogTitle` = 'Master Tailoring Scissors',
-    `LogDescription` = 'Bring 10 Bolts of Netherweave, 3 Bolts of Imbued Netherweave and your Artisan Tailoring Scissors to Dalinna at Thrallmar in Hellfire Peninsula.',
-    `QuestDescription` = 'You feel it the first time you cut netherweave, $Gbrother:sister; - the cloth pushes back. It was spun in the Nether''s shadow and it has opinions about your scissors. Bring me bolts for Thrallmar''s stores, leave the Artisan pair with me, and the Master scissors will cut netherweave like it never learned to argue.$B$BRequired:$B- 10 Bolt of Netherweave$B- 3 Bolt of Imbued Netherweave$B- Artisan Tailoring Scissors',
+    `LogTitle` = 'Master Tailoring Needles',
+    `LogDescription` = 'Bring 10 Bolts of Netherweave, 3 Bolts of Imbued Netherweave and your Artisan Tailoring Needles to Dalinna at Thrallmar in Hellfire Peninsula.',
+    `QuestDescription` = 'You feel it the first time you stitch netherweave, $Gbrother:sister; - the cloth pushes back. It was spun in the Nether''s shadow and it has opinions about your needles. Bring me bolts for Thrallmar''s stores, leave the Artisan set with me, and the Master needles will slip through netherweave like it never learned to argue.$B$BRequired:$B- 10 Bolt of Netherweave$B- 3 Bolt of Imbued Netherweave$B- Artisan Tailoring Needles',
     `QuestCompletionLog` = 'Return the bolts to Dalinna at Thrallmar',
     `RewardItem1` = 57406,
     `RewardAmount1` = 1,
@@ -892,12 +892,12 @@ INSERT INTO `quest_template_addon` SET
 
 INSERT INTO `quest_offer_reward` SET
     `ID` = @quest,
-    `RewardText` = 'Strength honors this exchange. Your old Artisan scissors served well in Azeroth. These Master scissors will help you weave Outland''s fabrics more swiftly.';
+    `RewardText` = 'Strength honors this exchange. Your old Artisan needles served well in Azeroth. These Master needles will help you sew Outland''s fabrics more swiftly.';
 
 INSERT INTO `quest_request_items` SET
     `ID` = @quest,
     `EmoteOnComplete` = 1,
-    `CompletionText` = 'Do you have the Outland bolts and your old Artisan scissors, friend?';
+    `CompletionText` = 'Do you have the Outland bolts and your old Artisan needles, friend?';
 
 UPDATE `creature_template` SET `npcflag` = `npcflag` | 2 WHERE `entry` = @npc;
 
@@ -921,13 +921,13 @@ INSERT INTO `quest_template` SET
     `RequiredItemCount1` = 10,
     `RequiredItemId2` = 21842, -- Bolt of Imbued Netherweave
     `RequiredItemCount2` = 3,
-    `RequiredItemId3` = 57405, -- Artisan Tailoring Scissors (trade-in)
+    `RequiredItemId3` = 57405, -- Artisan Tailoring Needles (trade-in)
     `RequiredItemCount3` = 1,
     `RewardFactionID1` = 1011, -- Lower City
     `RewardFactionValue1` = 5,
-    `LogTitle` = 'Master Tailoring Scissors',
-    `LogDescription` = 'Bring 10 Bolts of Netherweave, 3 Bolts of Imbued Netherweave and your Artisan Tailoring Scissors to Eiin in Shattrath''s Lower City.',
-    `QuestDescription` = 'Tailor from Azeroth, welcome to Shattrath. The cloth here is unlike anything from your homeland - netherweave, touched by the Twisting Nether, resistant to ordinary blades. Your Artisan scissors will dull quickly, and your stitching will slow.$B$BI have Master scissors crafted specifically for Outland fabrics. Trade in your old Artisan scissors and bring me 10 Bolts of Netherweave and 3 Bolts of Imbued Netherweave from these harsh lands, and the Master scissors are yours. Reinforced blades, balanced for nether-touched fibers - you''ll cut faster and weave with greater precision.$B$BRequired:$B- 10 Bolt of Netherweave$B- 3 Bolt of Imbued Netherweave$B- Artisan Tailoring Scissors',
+    `LogTitle` = 'Master Tailoring Needles',
+    `LogDescription` = 'Bring 10 Bolts of Netherweave, 3 Bolts of Imbued Netherweave and your Artisan Tailoring Needles to Eiin in Shattrath''s Lower City.',
+    `QuestDescription` = 'Tailor from Azeroth, welcome to Shattrath. The cloth here is unlike anything from your homeland - netherweave, touched by the Twisting Nether, resistant to ordinary steel. Your Artisan needles will blunt quickly, and your stitching will slow.$B$BI have Master needles crafted specifically for Outland fabrics. Trade in your old Artisan needles and bring me 10 Bolts of Netherweave and 3 Bolts of Imbued Netherweave from these harsh lands, and the Master needles are yours. Reinforced shafts, points ground for nether-touched fibers - you''ll sew faster and with greater precision.$B$BRequired:$B- 10 Bolt of Netherweave$B- 3 Bolt of Imbued Netherweave$B- Artisan Tailoring Needles',
     `QuestCompletionLog` = 'Return the bolts to Eiin in Shattrath City',
     `RewardItem1` = 57406,
     `RewardAmount1` = 1,
@@ -942,12 +942,12 @@ INSERT INTO `quest_template_addon` SET
 
 INSERT INTO `quest_offer_reward` SET
     `ID` = @quest,
-    `RewardText` = 'Excellent quality cloth from the shattered world. I''ll take those Artisan scissors - they served their purpose in Azeroth. These Master scissors are built for Outland''s harsh fabrics - they will cut through netherweave like water and serve you well through your time here.';
+    `RewardText` = 'Excellent quality cloth from the shattered world. I''ll take those Artisan needles - they served their purpose in Azeroth. These Master needles are built for Outland''s harsh fabrics - they will pass through netherweave like water and serve you well through your time here.';
 
 INSERT INTO `quest_request_items` SET
     `ID` = @quest,
     `EmoteOnComplete` = 1,
-    `CompletionText` = 'Did you bring the 10 Bolts of Netherweave, 3 Bolts of Imbued Netherweave, and your old Artisan scissors?';
+    `CompletionText` = 'Did you bring the 10 Bolts of Netherweave, 3 Bolts of Imbued Netherweave, and your old Artisan needles?';
 
 UPDATE `creature_template` SET `npcflag` = `npcflag` | 2 WHERE `entry` = @npc;
 
@@ -955,9 +955,9 @@ INSERT INTO `creature_queststarter` VALUES (@npc, @quest);
 INSERT INTO `creature_questender` VALUES (@npc, @quest);
 
 -- =====================================================
--- GRAND MASTER TAILORING SCISSORS QUEST (375+ Tailoring)
+-- GRAND MASTER TAILORING NEEDLES QUEST (375+ Tailoring)
 -- 10 Bolt of Frostweave + 3 Bolt of Imbued Frostweave
--- Reward: Grand Master Tailoring Scissors (57407)
+-- Reward: Grand Master Tailoring Needles (57407)
 -- =====================================================
 
 -- -----------------------------------------------------
@@ -977,13 +977,13 @@ INSERT INTO `quest_template` SET
     `RequiredItemCount1` = 10,
     `RequiredItemId2` = 41511, -- Bolt of Imbued Frostweave
     `RequiredItemCount2` = 3,
-    `RequiredItemId3` = 57406, -- Master Tailoring Scissors (trade-in)
+    `RequiredItemId3` = 57406, -- Master Tailoring Needles (trade-in)
     `RequiredItemCount3` = 1,
     `RewardFactionID1` = 1090, -- Kirin Tor
     `RewardFactionValue1` = 5,
-    `LogTitle` = 'Grand Master Tailoring Scissors',
-    `LogDescription` = 'Bring 10 Bolts of Frostweave, 3 Bolts of Imbued Frostweave and your Master Tailoring Scissors to Charles Worth in Dalaran.',
-    `QuestDescription` = 'Frostweave is a marvel and a menace - lovely drape, but it comes off the loom half-frozen and it''ll wear your scissor pivots loose in a season. Mine are made here in Dalaran, cold-forged and rune-trued. Bring me frostweave bolts, trade in the Master pair, and I''ll set you up with Grand Master scissors that glide through it warm or frozen.$B$BRequired:$B- 10 Bolt of Frostweave$B- 3 Bolt of Imbued Frostweave$B- Master Tailoring Scissors',
+    `LogTitle` = 'Grand Master Tailoring Needles',
+    `LogDescription` = 'Bring 10 Bolts of Frostweave, 3 Bolts of Imbued Frostweave and your Master Tailoring Needles to Charles Worth in Dalaran.',
+    `QuestDescription` = 'Frostweave is a marvel and a menace - lovely drape, but it comes off the loom half-frozen and it''ll snap an ordinary needle before you finish a hem. Mine are made here in Dalaran, cold-forged and rune-trued. Bring me frostweave bolts, trade in the Master set, and I''ll set you up with Grand Master needles that glide through it warm or frozen.$B$BRequired:$B- 10 Bolt of Frostweave$B- 3 Bolt of Imbued Frostweave$B- Master Tailoring Needles',
     `QuestCompletionLog` = 'Return the bolts to Charles Worth in Dalaran',
     `RewardItem1` = 57407,
     `RewardAmount1` = 1,
@@ -997,12 +997,12 @@ INSERT INTO `quest_template_addon` SET
 
 INSERT INTO `quest_offer_reward` SET
     `ID` = @quest,
-    `RewardText` = 'Perfect quality cloth from the frozen wastes! I''ll take those Master scissors - you''ve outgrown them. These Grand Master scissors are masterfully crafted for Northrend''s brutal fabrics. You''ll weave far faster with each piece now!';
+    `RewardText` = 'Perfect quality cloth from the frozen wastes! I''ll take those Master needles - you''ve outgrown them. These Grand Master needles are masterfully crafted for Northrend''s brutal fabrics. You''ll sew far faster with each piece now!';
 
 INSERT INTO `quest_request_items` SET
     `ID` = @quest,
     `EmoteOnComplete` = 1,
-    `CompletionText` = 'Did you bring the 10 Bolts of Frostweave, 3 Bolts of Imbued Frostweave, and your old Master scissors?';
+    `CompletionText` = 'Did you bring the 10 Bolts of Frostweave, 3 Bolts of Imbued Frostweave, and your old Master needles?';
 
 UPDATE `creature_template` SET `npcflag` = `npcflag` | 2 WHERE `entry` = @npc;
 
@@ -1019,60 +1019,60 @@ INSERT INTO `creature_questender` VALUES (@npc, @quest);
 UPDATE `quest_template_addon` SET `PrevQuestID` = 0
     WHERE `ID` BETWEEN 90054 AND 90064 OR `ID` = 90115;
 
--- Reference condition -90046: completed ANY Journeyman scissors quest
+-- Reference condition -90046: completed ANY Journeyman needles quest
 DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId` = -90046;
 INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry`, `SourceId`, `ElseGroup`, `ConditionTypeOrReference`, `ConditionTarget`, `ConditionValue1`, `ConditionValue2`, `ConditionValue3`, `NegativeCondition`, `ErrorType`, `ErrorTextId`, `ScriptName`, `Comment`) VALUES
-(-90046, 0, 0, 0, 0, 8, 0, 90046, 0, 0, 0, 0, 0, '', 'JM scissors rewarded (Stormwind)'),
-(-90046, 0, 0, 0, 1, 8, 0, 90047, 0, 0, 0, 0, 0, '', 'JM scissors rewarded (Ironforge)'),
-(-90046, 0, 0, 0, 2, 8, 0, 90048, 0, 0, 0, 0, 0, '', 'JM scissors rewarded (Darnassus)'),
-(-90046, 0, 0, 0, 3, 8, 0, 90049, 0, 0, 0, 0, 0, '', 'JM scissors rewarded (Orgrimmar)'),
-(-90046, 0, 0, 0, 4, 8, 0, 90050, 0, 0, 0, 0, 0, '', 'JM scissors rewarded (Thunder Bluff)'),
-(-90046, 0, 0, 0, 5, 8, 0, 90051, 0, 0, 0, 0, 0, '', 'JM scissors rewarded (Undercity)'),
-(-90046, 0, 0, 0, 6, 8, 0, 90052, 0, 0, 0, 0, 0, '', 'JM scissors rewarded (Exodar)'),
-(-90046, 0, 0, 0, 7, 8, 0, 90053, 0, 0, 0, 0, 0, '', 'JM scissors rewarded (Silvermoon)');
+(-90046, 0, 0, 0, 0, 8, 0, 90046, 0, 0, 0, 0, 0, '', 'JM needles rewarded (Stormwind)'),
+(-90046, 0, 0, 0, 1, 8, 0, 90047, 0, 0, 0, 0, 0, '', 'JM needles rewarded (Ironforge)'),
+(-90046, 0, 0, 0, 2, 8, 0, 90048, 0, 0, 0, 0, 0, '', 'JM needles rewarded (Darnassus)'),
+(-90046, 0, 0, 0, 3, 8, 0, 90049, 0, 0, 0, 0, 0, '', 'JM needles rewarded (Orgrimmar)'),
+(-90046, 0, 0, 0, 4, 8, 0, 90050, 0, 0, 0, 0, 0, '', 'JM needles rewarded (Thunder Bluff)'),
+(-90046, 0, 0, 0, 5, 8, 0, 90051, 0, 0, 0, 0, 0, '', 'JM needles rewarded (Undercity)'),
+(-90046, 0, 0, 0, 6, 8, 0, 90052, 0, 0, 0, 0, 0, '', 'JM needles rewarded (Exodar)'),
+(-90046, 0, 0, 0, 7, 8, 0, 90053, 0, 0, 0, 0, 0, '', 'JM needles rewarded (Silvermoon)');
 
--- Reference condition -90054: completed ANY Artisan scissors quest
+-- Reference condition -90054: completed ANY Artisan needles quest
 DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId` = -90054;
 INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry`, `SourceId`, `ElseGroup`, `ConditionTypeOrReference`, `ConditionTarget`, `ConditionValue1`, `ConditionValue2`, `ConditionValue3`, `NegativeCondition`, `ErrorType`, `ErrorTextId`, `ScriptName`, `Comment`) VALUES
-(-90054, 0, 0, 0, 0, 8, 0, 90054, 0, 0, 0, 0, 0, '', 'Artisan scissors rewarded (Stormwind)'),
-(-90054, 0, 0, 0, 1, 8, 0, 90055, 0, 0, 0, 0, 0, '', 'Artisan scissors rewarded (Ironforge)'),
-(-90054, 0, 0, 0, 2, 8, 0, 90056, 0, 0, 0, 0, 0, '', 'Artisan scissors rewarded (Darnassus)'),
-(-90054, 0, 0, 0, 3, 8, 0, 90057, 0, 0, 0, 0, 0, '', 'Artisan scissors rewarded (Orgrimmar)'),
-(-90054, 0, 0, 0, 4, 8, 0, 90058, 0, 0, 0, 0, 0, '', 'Artisan scissors rewarded (Thunder Bluff)'),
-(-90054, 0, 0, 0, 5, 8, 0, 90059, 0, 0, 0, 0, 0, '', 'Artisan scissors rewarded (Undercity)'),
-(-90054, 0, 0, 0, 6, 8, 0, 90060, 0, 0, 0, 0, 0, '', 'Artisan scissors rewarded (Exodar)'),
-(-90054, 0, 0, 0, 7, 8, 0, 90061, 0, 0, 0, 0, 0, '', 'Artisan scissors rewarded (Silvermoon)');
+(-90054, 0, 0, 0, 0, 8, 0, 90054, 0, 0, 0, 0, 0, '', 'Artisan needles rewarded (Stormwind)'),
+(-90054, 0, 0, 0, 1, 8, 0, 90055, 0, 0, 0, 0, 0, '', 'Artisan needles rewarded (Ironforge)'),
+(-90054, 0, 0, 0, 2, 8, 0, 90056, 0, 0, 0, 0, 0, '', 'Artisan needles rewarded (Darnassus)'),
+(-90054, 0, 0, 0, 3, 8, 0, 90057, 0, 0, 0, 0, 0, '', 'Artisan needles rewarded (Orgrimmar)'),
+(-90054, 0, 0, 0, 4, 8, 0, 90058, 0, 0, 0, 0, 0, '', 'Artisan needles rewarded (Thunder Bluff)'),
+(-90054, 0, 0, 0, 5, 8, 0, 90059, 0, 0, 0, 0, 0, '', 'Artisan needles rewarded (Undercity)'),
+(-90054, 0, 0, 0, 6, 8, 0, 90060, 0, 0, 0, 0, 0, '', 'Artisan needles rewarded (Exodar)'),
+(-90054, 0, 0, 0, 7, 8, 0, 90061, 0, 0, 0, 0, 0, '', 'Artisan needles rewarded (Silvermoon)');
 
--- Reference condition -90062: completed ANY Master scissors quest
+-- Reference condition -90062: completed ANY Master needles quest
 DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId` = -90062;
 INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry`, `SourceId`, `ElseGroup`, `ConditionTypeOrReference`, `ConditionTarget`, `ConditionValue1`, `ConditionValue2`, `ConditionValue3`, `NegativeCondition`, `ErrorType`, `ErrorTextId`, `ScriptName`, `Comment`) VALUES
-(-90062, 0, 0, 0, 0, 8, 0, 90062, 0, 0, 0, 0, 0, '', 'Master scissors rewarded (Honor Hold)'),
-(-90062, 0, 0, 0, 1, 8, 0, 90063, 0, 0, 0, 0, 0, '', 'Master scissors rewarded (Thrallmar)'),
-(-90062, 0, 0, 0, 2, 8, 0, 90115, 0, 0, 0, 0, 0, '', 'Master scissors rewarded (Shattrath)');
+(-90062, 0, 0, 0, 0, 8, 0, 90062, 0, 0, 0, 0, 0, '', 'Master needles rewarded (Honor Hold)'),
+(-90062, 0, 0, 0, 1, 8, 0, 90063, 0, 0, 0, 0, 0, '', 'Master needles rewarded (Thrallmar)'),
+(-90062, 0, 0, 0, 2, 8, 0, 90115, 0, 0, 0, 0, 0, '', 'Master needles rewarded (Shattrath)');
 
--- Artisan quests: require any Journeyman scissors
+-- Artisan quests: require any Journeyman needles
 DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId` = 19 AND `SourceEntry` BETWEEN 90054 AND 90061;
 INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry`, `SourceId`, `ElseGroup`, `ConditionTypeOrReference`, `ConditionTarget`, `ConditionValue1`, `ConditionValue2`, `ConditionValue3`, `NegativeCondition`, `ErrorType`, `ErrorTextId`, `ScriptName`, `Comment`) VALUES
-(19, 0, 90054, 0, 0, -90046, 0, 0, 0, 0, 0, 0, 0, '', 'Artisan Scissors (SW) - any JM scissors'),
-(19, 0, 90055, 0, 0, -90046, 0, 0, 0, 0, 0, 0, 0, '', 'Artisan Scissors (IF) - any JM scissors'),
-(19, 0, 90056, 0, 0, -90046, 0, 0, 0, 0, 0, 0, 0, '', 'Artisan Scissors (Darn) - any JM scissors'),
-(19, 0, 90057, 0, 0, -90046, 0, 0, 0, 0, 0, 0, 0, '', 'Artisan Scissors (Org) - any JM scissors'),
-(19, 0, 90058, 0, 0, -90046, 0, 0, 0, 0, 0, 0, 0, '', 'Artisan Scissors (TB) - any JM scissors'),
-(19, 0, 90059, 0, 0, -90046, 0, 0, 0, 0, 0, 0, 0, '', 'Artisan Scissors (UC) - any JM scissors'),
-(19, 0, 90060, 0, 0, -90046, 0, 0, 0, 0, 0, 0, 0, '', 'Artisan Scissors (Exo) - any JM scissors'),
-(19, 0, 90061, 0, 0, -90046, 0, 0, 0, 0, 0, 0, 0, '', 'Artisan Scissors (SM) - any JM scissors');
+(19, 0, 90054, 0, 0, -90046, 0, 0, 0, 0, 0, 0, 0, '', 'Artisan Needles (SW) - any JM needles'),
+(19, 0, 90055, 0, 0, -90046, 0, 0, 0, 0, 0, 0, 0, '', 'Artisan Needles (IF) - any JM needles'),
+(19, 0, 90056, 0, 0, -90046, 0, 0, 0, 0, 0, 0, 0, '', 'Artisan Needles (Darn) - any JM needles'),
+(19, 0, 90057, 0, 0, -90046, 0, 0, 0, 0, 0, 0, 0, '', 'Artisan Needles (Org) - any JM needles'),
+(19, 0, 90058, 0, 0, -90046, 0, 0, 0, 0, 0, 0, 0, '', 'Artisan Needles (TB) - any JM needles'),
+(19, 0, 90059, 0, 0, -90046, 0, 0, 0, 0, 0, 0, 0, '', 'Artisan Needles (UC) - any JM needles'),
+(19, 0, 90060, 0, 0, -90046, 0, 0, 0, 0, 0, 0, 0, '', 'Artisan Needles (Exo) - any JM needles'),
+(19, 0, 90061, 0, 0, -90046, 0, 0, 0, 0, 0, 0, 0, '', 'Artisan Needles (SM) - any JM needles');
 
--- Master quests: require any Artisan scissors
+-- Master quests: require any Artisan needles
 DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId` = 19 AND `SourceEntry` IN (90062, 90063, 90115);
 INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry`, `SourceId`, `ElseGroup`, `ConditionTypeOrReference`, `ConditionTarget`, `ConditionValue1`, `ConditionValue2`, `ConditionValue3`, `NegativeCondition`, `ErrorType`, `ErrorTextId`, `ScriptName`, `Comment`) VALUES
-(19, 0, 90062, 0, 0, -90054, 0, 0, 0, 0, 0, 0, 0, '', 'Master Scissors (HH) - any Artisan scissors'),
-(19, 0, 90063, 0, 0, -90054, 0, 0, 0, 0, 0, 0, 0, '', 'Master Scissors (Thrall) - any Artisan scissors'),
-(19, 0, 90115, 0, 0, -90054, 0, 0, 0, 0, 0, 0, 0, '', 'Master Scissors (Shat) - any Artisan scissors');
+(19, 0, 90062, 0, 0, -90054, 0, 0, 0, 0, 0, 0, 0, '', 'Master Needles (HH) - any Artisan needles'),
+(19, 0, 90063, 0, 0, -90054, 0, 0, 0, 0, 0, 0, 0, '', 'Master Needles (Thrall) - any Artisan needles'),
+(19, 0, 90115, 0, 0, -90054, 0, 0, 0, 0, 0, 0, 0, '', 'Master Needles (Shat) - any Artisan needles');
 
--- Grand Master quest: require any Master scissors
+-- Grand Master quest: require any Master needles
 DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId` = 19 AND `SourceEntry` = 90064;
 INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry`, `SourceId`, `ElseGroup`, `ConditionTypeOrReference`, `ConditionTarget`, `ConditionValue1`, `ConditionValue2`, `ConditionValue3`, `NegativeCondition`, `ErrorType`, `ErrorTextId`, `ScriptName`, `Comment`) VALUES
-(19, 0, 90064, 0, 0, -90062, 0, 0, 0, 0, 0, 0, 0, '', 'GM Scissors (Dalaran) - any Master scissors');
+(19, 0, 90064, 0, 0, -90062, 0, 0, 0, 0, 0, 0, 0, '', 'GM Needles (Dalaran) - any Master needles');
 
 -- =====================================================
 -- QUEST POIs - turn-in map markers [I-195]
