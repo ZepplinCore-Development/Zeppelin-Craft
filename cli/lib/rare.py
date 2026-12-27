@@ -899,6 +899,25 @@ def _ability_rows(entry, r, sai):
     return out
 
 
+STOCK_SAI_MARK = ' (ACF-244)'   # comment suffix of the script rows build gives a stock rare
+
+
+def _stock_ability_sql(st, r):
+    """Plan key `abilities` on a stock rare (ACI-607): it keeps its template, so build owns only its AIName and script.
+    Only for a stock rare with no script of its own: rows without STOCK_SAI_MARK are someone else's and are refused."""
+    e = st['entry']
+    alien = [x['comment'] for x in _rows('smart_scripts', f'source_type = 0 AND entryorguid = {e}')
+             if not (x['comment'] or '').endswith(STOCK_SAI_MARK)]
+    script = _rows('creature_template', f'entry = {e}')[0]['ScriptName']
+    if alien or script:
+        raise ValueError(f"stock rare {e} {r['name']} already has a script ({script or alien}): leave out plan `abilities`")
+    rows = _ability_rows(e, r, [])
+    for x in rows:
+        x['comment'] += STOCK_SAI_MARK
+    return (f"DELETE FROM `smart_scripts` WHERE `source_type` = 0 AND `entryorguid` = {e};\n"
+            + _insert_values('smart_scripts', rows))
+
+
 def build(plan):
     """SQL for one zone plan. Owned rows: DELETE by the zone's ID ranges, then INSERT."""
     s = plan['slot']
@@ -915,9 +934,13 @@ def build(plan):
     a = out.append
 
     a("-- Stock rare elites in the zone -> rank 4 rare (Zeppelin has no open-world elites), named_solo_fight multipliers\n")
+    smart = [st['entry'] for st in plan.get('stock_trophies', []) if st.get('abilities')]
     for e in plan['demote']:
-        a(f"UPDATE `creature_template` SET `rank` = 4, `HealthModifier` = {RARE_HEALTH}, `DamageModifier` = {RARE_DAMAGE} "
-          f"WHERE `entry` = {e};\n")
+        a(f"UPDATE `creature_template` SET `rank` = 4, `HealthModifier` = {RARE_HEALTH}, `DamageModifier` = {RARE_DAMAGE}"
+          f"{', `AIName` = ' + repr('SmartAI') if e in smart else ''} WHERE `entry` = {e};\n")
+    for e in smart:
+        if e not in plan['demote']:
+            a(f"UPDATE `creature_template` SET `AIName` = 'SmartAI' WHERE `entry` = {e};\n")
     a('\n-- Clean the zone\'s owned ranges\n')
     for tbl, col in (('creature_template', 'entry'), ('creature_template_model', 'CreatureID'),
                      ('creature_template_addon', 'entry'), ('creature_template_spell', 'CreatureID'),
@@ -1055,6 +1078,8 @@ def build(plan):
             raise ValueError(f"stock rare {st['entry']} {r['name']}: lootid {lid} is "
                              f"{'unset' if not lid else f'shared by {sharers} templates'} - its trophy would drop elsewhere")
         a(f"\n-- ======== stock rare {r['name']} ({st['entry']}): quest starter + unique green/blue in its own loot table {lid}\n")
+        if st.get('abilities'):
+            a(_stock_ability_sql(st, r))
         loot = _trophy_loot(plan, lid, r, I) if st.get('trophy') else []
         gear = [(k, q) for k, q in (('green', 2), ('blue', 3)) if st.get(k) and 'own' not in st[k]]
         gear = [(k, second_quality(st[k]) if k == 'blue' else q) for k, q in gear]

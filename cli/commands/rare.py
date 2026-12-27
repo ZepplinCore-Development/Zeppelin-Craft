@@ -34,7 +34,7 @@ def rare():
         built as UPDATE_IC casts after the source rows, AIName SmartAI (Sunpelt: Pounce + Rend Flesh, ACI-512).
       - Stock rares (plan "stock_trophies": entry, key, trophy, quests, green, blue; null trophy / {"own": id}
         = keeps its stock starter / unique item) keep their template and
-        spawns; build adds trophies + gear to their own loot table (refused if the lootid is unset or
+        spawns; plan "abilities" works on them too (sets AIName + the script; refused if the rare has a script); build adds trophies + gear to their own loot table (refused if the lootid is unset or
         shared) and the same deliver quests. Leave out a stock rare that already drops its own starter.
       - IDs per zone slot: entries 9440000+100*slot, guids 14400000+100*slot, pools 244000+20*slot,
         quests 244000+40*slot (generated +2i, stock +20+2j), items items_first..+79 (generated +4i,

@@ -3,6 +3,11 @@
 -- Owned ranges: entries 9440500-9440599, guids 14400500-14400599, pools 244100-244119, quests 244200-244239, items 86000-86079.
 
 -- Stock rare elites in the zone -> rank 4 rare (Zeppelin has no open-world elites), named_solo_fight multipliers
+UPDATE `creature_template` SET `AIName` = 'SmartAI' WHERE `entry` = 14226;
+UPDATE `creature_template` SET `AIName` = 'SmartAI' WHERE `entry` = 14227;
+UPDATE `creature_template` SET `AIName` = 'SmartAI' WHERE `entry` = 14228;
+UPDATE `creature_template` SET `AIName` = 'SmartAI' WHERE `entry` = 14229;
+UPDATE `creature_template` SET `AIName` = 'SmartAI' WHERE `entry` = 18241;
 
 -- Clean the zone's owned ranges
 DELETE FROM `creature_template` WHERE `entry` BETWEEN 9440500 AND 9440599;
@@ -3892,6 +3897,10 @@ INSERT INTO `quest_poi_points` (`QuestID`, `Idx1`, `Idx2`, `X`, `Y`, `VerifiedBu
   (244223, 0, 0, -1178, 1870, 0);
 
 -- ======== stock rare Kaskk (14226): quest starter + unique green/blue in its own loot table 14226
+DELETE FROM `smart_scripts` WHERE `source_type` = 0 AND `entryorguid` = 14226;
+INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_type`, `event_phase_mask`, `event_chance`, `event_flags`, `event_param1`, `event_param2`, `event_param3`, `event_param4`, `event_param5`, `event_param6`, `action_type`, `action_param1`, `action_param2`, `action_param3`, `action_param4`, `action_param5`, `action_param6`, `target_type`, `target_param1`, `target_param2`, `target_param3`, `target_param4`, `target_x`, `target_y`, `target_z`, `target_o`, `comment`) VALUES
+  (14226, 0, 0, 0, 0, 0, 100, 0, 3000, 5000, 8000, 11000, 0, 0, 11, 15496, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 'Kaskk - In Combat - Cast Cleave (ACF-244)'),
+  (14226, 0, 1, 0, 0, 0, 100, 0, 7000, 9000, 18000, 22000, 0, 0, 11, 5164, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 'Kaskk - In Combat - Cast Knockdown (ACF-244)');
 INSERT INTO `creature_loot_template` (`Entry`, `Item`, `Reference`, `Chance`, `QuestRequired`, `LootMode`, `GroupId`, `MinCount`, `MaxCount`, `Comment`) VALUES
   (14226, 86048, 0, 100, 0, 1, 0, 1, 1, 'Kaskk - quest starter (A)'),
   (14226, 86049, 0, 100, 0, 1, 0, 1, 1, 'Kaskk - quest starter (H)'),
@@ -4534,6 +4543,9 @@ INSERT INTO `quest_poi_points` (`QuestID`, `Idx1`, `Idx2`, `X`, `Y`, `VerifiedBu
   (244225, 0, 0, -1150, 1884, 0);
 
 -- ======== stock rare Hissperak (14227): quest starter + unique green/blue in its own loot table 14227
+DELETE FROM `smart_scripts` WHERE `source_type` = 0 AND `entryorguid` = 14227;
+INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_type`, `event_phase_mask`, `event_chance`, `event_flags`, `event_param1`, `event_param2`, `event_param3`, `event_param4`, `event_param5`, `event_param6`, `action_type`, `action_param1`, `action_param2`, `action_param3`, `action_param4`, `action_param5`, `action_param6`, `target_type`, `target_param1`, `target_param2`, `target_param3`, `target_param4`, `target_x`, `target_y`, `target_z`, `target_o`, `comment`) VALUES
+  (14227, 0, 0, 0, 0, 0, 100, 0, 5000, 7000, 22000, 26000, 0, 0, 11, 3635, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 'Hissperak - In Combat - Cast Crystal Gaze (ACF-244)');
 INSERT INTO `creature_loot_template` (`Entry`, `Item`, `Reference`, `Chance`, `QuestRequired`, `LootMode`, `GroupId`, `MinCount`, `MaxCount`, `Comment`) VALUES
   (14227, 86052, 0, 100, 0, 1, 0, 1, 1, 'Hissperak - quest starter (A)'),
   (14227, 86053, 0, 100, 0, 1, 0, 1, 1, 'Hissperak - quest starter (H)'),
@@ -5176,6 +5188,10 @@ INSERT INTO `quest_poi_points` (`QuestID`, `Idx1`, `Idx2`, `X`, `Y`, `VerifiedBu
   (244227, 0, 0, -1221, 1742, 0);
 
 -- ======== stock rare Giggler (14228): quest starter + unique green/blue in its own loot table 14228
+DELETE FROM `smart_scripts` WHERE `source_type` = 0 AND `entryorguid` = 14228;
+INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_type`, `event_phase_mask`, `event_chance`, `event_flags`, `event_param1`, `event_param2`, `event_param3`, `event_param4`, `event_param5`, `event_param6`, `action_type`, `action_param1`, `action_param2`, `action_param3`, `action_param4`, `action_param5`, `action_param6`, `target_type`, `target_param1`, `target_param2`, `target_param3`, `target_param4`, `target_x`, `target_y`, `target_z`, `target_o`, `comment`) VALUES
+  (14228, 0, 0, 0, 0, 0, 100, 0, 3000, 5000, 14000, 18000, 0, 0, 11, 3604, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 'Giggler - In Combat - Cast Tendon Rip (ACF-244)'),
+  (14228, 0, 1, 0, 0, 0, 100, 0, 6000, 8000, 20000, 25000, 0, 0, 11, 11977, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 'Giggler - In Combat - Cast Rend (ACF-244)');
 INSERT INTO `creature_loot_template` (`Entry`, `Item`, `Reference`, `Chance`, `QuestRequired`, `LootMode`, `GroupId`, `MinCount`, `MaxCount`, `Comment`) VALUES
   (14228, 86056, 0, 100, 0, 1, 0, 1, 1, 'Giggler - quest starter (A)'),
   (14228, 86057, 0, 100, 0, 1, 0, 1, 1, 'Giggler - quest starter (H)'),
@@ -5818,6 +5834,10 @@ INSERT INTO `quest_poi_points` (`QuestID`, `Idx1`, `Idx2`, `X`, `Y`, `VerifiedBu
   (244229, 0, 0, -1656, 3190, 0);
 
 -- ======== stock rare Accursed Slitherblade (14229): quest starter + unique green/blue in its own loot table 14229
+DELETE FROM `smart_scripts` WHERE `source_type` = 0 AND `entryorguid` = 14229;
+INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_type`, `event_phase_mask`, `event_chance`, `event_flags`, `event_param1`, `event_param2`, `event_param3`, `event_param4`, `event_param5`, `event_param6`, `action_type`, `action_param1`, `action_param2`, `action_param3`, `action_param4`, `action_param5`, `action_param6`, `target_type`, `target_param1`, `target_param2`, `target_param3`, `target_param4`, `target_x`, `target_y`, `target_z`, `target_o`, `comment`) VALUES
+  (14229, 0, 0, 0, 0, 0, 100, 0, 3000, 5000, 20000, 25000, 0, 0, 11, 11977, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 'Accursed Slitherblade - In Combat - Cast Rend (ACF-244)'),
+  (14229, 0, 1, 0, 0, 0, 100, 0, 7000, 9000, 16000, 20000, 0, 0, 11, 9080, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 'Accursed Slitherblade - In Combat - Cast Hamstring (ACF-244)');
 INSERT INTO `creature_loot_template` (`Entry`, `Item`, `Reference`, `Chance`, `QuestRequired`, `LootMode`, `GroupId`, `MinCount`, `MaxCount`, `Comment`) VALUES
   (14229, 86060, 0, 100, 0, 1, 0, 1, 1, 'Accursed Slitherblade - quest starter (A)'),
   (14229, 86061, 0, 100, 0, 1, 0, 1, 1, 'Accursed Slitherblade - quest starter (H)'),
@@ -6460,6 +6480,9 @@ INSERT INTO `quest_poi_points` (`QuestID`, `Idx1`, `Idx2`, `X`, `Y`, `VerifiedBu
   (244231, 0, 0, -1733, 3185, 0);
 
 -- ======== stock rare Crusty (18241): quest starter + unique green/blue in its own loot table 18241
+DELETE FROM `smart_scripts` WHERE `source_type` = 0 AND `entryorguid` = 18241;
+INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_type`, `event_phase_mask`, `event_chance`, `event_flags`, `event_param1`, `event_param2`, `event_param3`, `event_param4`, `event_param5`, `event_param6`, `action_type`, `action_param1`, `action_param2`, `action_param3`, `action_param4`, `action_param5`, `action_param6`, `target_type`, `target_param1`, `target_param2`, `target_param3`, `target_param4`, `target_x`, `target_y`, `target_z`, `target_o`, `comment`) VALUES
+  (18241, 0, 0, 0, 0, 0, 100, 0, 4000, 6000, 12000, 15000, 0, 0, 11, 50245, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 'Crusty - In Combat - Cast Pin (ACF-244)');
 INSERT INTO `creature_loot_template` (`Entry`, `Item`, `Reference`, `Chance`, `QuestRequired`, `LootMode`, `GroupId`, `MinCount`, `MaxCount`, `Comment`) VALUES
   (18241, 86064, 0, 100, 0, 1, 0, 1, 1, 'Crusty - quest starter (A)'),
   (18241, 86065, 0, 100, 0, 1, 0, 1, 1, 'Crusty - quest starter (H)'),

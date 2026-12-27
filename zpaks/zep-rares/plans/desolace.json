@@ -838,6 +838,10 @@
     {
       "key": "kaskk",
       "entry": 14226,
+      "abilities": [
+        {"spell": 15496, "note": "Cleave", "first": [3000, 5000], "repeat": [8000, 11000]},
+        {"spell": 5164, "note": "Knockdown", "first": [7000, 9000], "repeat": [18000, 22000]}
+      ],
       "trophy": {
         "name": "Kaskk's Fel Rune",
         "display": 22952,
@@ -881,6 +885,9 @@
     {
       "key": "hissperak",
       "entry": 14227,
+      "abilities": [
+        {"spell": 3635, "note": "Crystal Gaze", "first": [5000, 7000], "repeat": [22000, 26000]}
+      ],
       "trophy": {
         "name": "Hissperak's Stone Claw",
         "display": 1498,
@@ -924,6 +931,10 @@
     {
       "key": "giggler",
       "entry": 14228,
+      "abilities": [
+        {"spell": 3604, "note": "Tendon Rip", "first": [3000, 5000], "repeat": [14000, 18000]},
+        {"spell": 11977, "note": "Rend", "first": [6000, 8000], "repeat": [20000, 25000]}
+      ],
       "trophy": {
         "name": "Giggler's Jawbone",
         "display": 2460,
@@ -967,6 +978,10 @@
     {
       "key": "slitherblade",
       "entry": 14229,
+      "abilities": [
+        {"spell": 11977, "note": "Rend", "first": [3000, 5000], "repeat": [20000, 25000]},
+        {"spell": 9080, "note": "Hamstring", "first": [7000, 9000], "repeat": [16000, 20000]}
+      ],
       "trophy": {
         "name": "Slitherblade's Cursed Scale",
         "display": 3668,
@@ -1010,6 +1025,9 @@
     {
       "key": "crusty",
       "entry": 18241,
+      "abilities": [
+        {"spell": 50245, "note": "Pin", "first": [4000, 6000], "repeat": [12000, 15000]}
+      ],
       "trophy": {
         "name": "Crusty's Big Claw",
         "display": 8743,
