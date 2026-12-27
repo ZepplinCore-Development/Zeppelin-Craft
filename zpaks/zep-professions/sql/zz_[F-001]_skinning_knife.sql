@@ -1,6 +1,6 @@
 -- =====================================================
 -- F-001: SKINNING KNIVES
--- Extra yield (loot conditions) + skinning time reduction (aura 108)
+-- Extra yield (loot conditions) + skinning time reduction (aura 108) + Skinning skill (aura 30)
 -- SpellFamily 14, mask 8 (Skinning)
 -- =====================================================
 
@@ -109,6 +109,20 @@ INSERT INTO `spell_ranks` (`first_spell_id`, `spell_id`, `rank`) VALUES
 (91240, 91241, 2),
 (91240, 91242, 3),
 (91240, 91243, 4);
+
+-- Skinning skill bonus: only the highest of the knives, Finkle's Skinner and Zulian Slicer counts.
+-- Rule 3 (same effect) leaves the auras up, so the knives keep their cast time and yield.
+-- It works on the group's most common aura, here aura 30 (MOD_SKILL).
+DELETE FROM `spell_group` WHERE `id` = 2036;
+DELETE FROM `spell_group_stack_rules` WHERE `group_id` = 2036;
+
+INSERT INTO `spell_group` (`id`, `spell_id`) VALUES
+(2036, 91240), -- Skinning Knives (first rank)
+(2036, 16718), -- Finkle's Skinner
+(2036, 24591); -- Zulian Slicer
+
+INSERT INTO `spell_group_stack_rules` (`group_id`, `stack_rule`, `description`) VALUES
+(2036, 3, 'Skinning skill bonus - highest counts');
 
 -- Remove spell_dbc overrides for skinning ability spells
 -- spell_dbc had SpellClassSet=3 (Mage) which overrode our DBC SpellClassSet=14 (Professions)
