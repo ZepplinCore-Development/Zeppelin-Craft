@@ -108,6 +108,8 @@
    "green": {
     "base": 5629,
     "name": "Shardhide Grips",
+    "buy": 1728,
+    "sell": 345,
     "ilvl": 20,
     "req": 15,
     "class": "rogue",
@@ -116,6 +118,8 @@
    "blue": {
     "base": 5426,
     "name": "Shardback Cleaver",
+    "buy": 9598,
+    "sell": 1919,
     "ilvl": 20,
     "req": 15,
     "class": "warrior",
@@ -177,6 +181,8 @@
    "green": {
     "base": 3559,
     "name": "Wyrmscar Scale Gauntlets",
+    "buy": 2002,
+    "sell": 400,
     "ilvl": 21,
     "req": 16,
     "class": "hunter",
@@ -185,6 +191,8 @@
    "blue": {
     "base": 6632,
     "name": "Blackscale Wingcloak",
+    "buy": 2960,
+    "sell": 592,
     "ilvl": 21,
     "req": 16,
     "class": "priest",
@@ -482,6 +490,8 @@
    "green": {
     "base": 15012,
     "name": "Paleclaw Treads",
+    "buy": 1634,
+    "sell": 326,
     "ilvl": 16,
     "req": 11,
     "class": "rogue",
@@ -490,6 +500,8 @@
    "blue": {
     "base": 25438,
     "name": "Paleclaw Fang Necklace",
+    "buy": 3000,
+    "sell": 750,
     "ilvl": 16,
     "req": 11,
     "class": "warrior",
@@ -997,6 +1009,8 @@
    "green": {
     "base": 14131,
     "name": "Bloodbound Sash",
+    "buy": 1519,
+    "sell": 303,
     "ilvl": 19,
     "req": 14,
     "class": "priest",
@@ -1005,6 +1019,8 @@
    "blue": {
     "base": 6332,
     "name": "Siren's Blood Pearl",
+    "buy": 4571,
+    "sell": 1142,
     "ilvl": 19,
     "req": 14,
     "class": "priest",
@@ -1066,6 +1082,8 @@
    "green": {
     "base": 2984,
     "name": "Hollowhorn Handwraps",
+    "buy": 1134,
+    "sell": 226,
     "ilvl": 17,
     "req": 12,
     "class": "mage",
@@ -1074,6 +1092,8 @@
    "blue": {
     "base": 1405,
     "name": "Felsworn Ritual Staff",
+    "buy": 6048,
+    "sell": 1209,
     "ilvl": 17,
     "req": 12,
     "class": "priest",
@@ -1135,6 +1155,8 @@
    "green": {
     "base": 1306,
     "name": "Ragefeather Wristwraps",
+    "buy": 1457,
+    "sell": 291,
     "ilvl": 19,
     "req": 14,
     "class": "rogue",
@@ -1143,11 +1165,17 @@
    "blue": {
     "base": 9783,
     "name": "Crystal-Laced Hauberk",
+    "buy": 4060,
+    "sell": 812,
     "ilvl": 19,
     "req": 14,
     "class": "warrior",
     "role": "melee"
    },
+   "abilities": [
+    {"spell": 43619, "note": "Wrath", "first": [2000, 4000], "repeat": [12000, 16000]},
+    {"spell": 36332, "note": "Rake", "first": [6000, 8000], "repeat": [15000, 18000]}
+   ],
    "points": [
     [
      8089.09,
@@ -1204,6 +1232,8 @@
    "green": {
     "base": 28303,
     "name": "Sunhawk Signet",
+    "buy": 2722,
+    "sell": 680,
     "ilvl": 21,
     "req": 16,
     "class": "priest",
@@ -1212,6 +1242,8 @@
    "blue": {
     "base": 6465,
     "name": "Robes of the Sunhawk Pyromancer",
+    "buy": 4626,
+    "sell": 925,
     "ilvl": 21,
     "req": 16,
     "class": "priest",
@@ -1273,6 +1305,8 @@
    "green": {
     "base": 26038,
     "name": "Bloodwash Scale Girdle",
+    "buy": 1768,
+    "sell": 353,
     "ilvl": 20,
     "req": 15,
     "class": "shaman",
@@ -1281,6 +1315,8 @@
    "blue": {
     "base": 6447,
     "name": "Blacksilt Shell Shield",
+    "buy": 5427,
+    "sell": 1085,
     "ilvl": 20,
     "req": 15,
     "class": "warrior",
@@ -1342,6 +1378,8 @@
    "green": {
     "base": 9763,
     "name": "Bristlemane Legguards",
+    "buy": 1427,
+    "sell": 285,
     "ilvl": 14,
     "req": 9,
     "class": "warrior",
@@ -1350,6 +1388,8 @@
    "blue": {
     "base": 4570,
     "name": "Stillpine-Breaker Maul",
+    "buy": 3859,
+    "sell": 771,
     "ilvl": 14,
     "req": 9,
     "class": "warrior",
@@ -1416,6 +1456,8 @@
    "blue": {
     "base": 2169,
     "name": "Fenissa's Venomkiss",
+    "buy": 9598,
+    "sell": 1919,
     "ilvl": 20,
     "req": 15,
     "class": "rogue",
