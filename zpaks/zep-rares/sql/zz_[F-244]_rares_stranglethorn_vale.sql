@@ -3,6 +3,7 @@
 -- Owned ranges: entries 9440600-9440699, guids 14400600-14400699, pools 244120-244139, quests 244240-244279, items 86080-86159.
 
 -- Stock rare elites in the zone -> rank 4 rare (Zeppelin has no open-world elites), named_solo_fight multipliers
+UPDATE `creature_template` SET `AIName` = 'SmartAI' WHERE `entry` = 14490;
 
 -- Clean the zone's owned ranges
 DELETE FROM `creature_template` WHERE `entry` BETWEEN 9440600 AND 9440699;
@@ -4609,6 +4610,10 @@ INSERT INTO `quest_poi_points` (`QuestID`, `Idx1`, `Idx2`, `X`, `Y`, `VerifiedBu
   (244267, 0, 0, -12398, 168, 0);
 
 -- ======== stock rare Rippa (14490): quest starter + unique green/blue in its own loot table 14490
+DELETE FROM `smart_scripts` WHERE `source_type` = 0 AND `entryorguid` = 14490;
+INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_type`, `event_phase_mask`, `event_chance`, `event_flags`, `event_param1`, `event_param2`, `event_param3`, `event_param4`, `event_param5`, `event_param6`, `action_type`, `action_param1`, `action_param2`, `action_param3`, `action_param4`, `action_param5`, `action_param6`, `target_type`, `target_param1`, `target_param2`, `target_param3`, `target_param4`, `target_x`, `target_y`, `target_z`, `target_o`, `comment`) VALUES
+  (14490, 0, 0, 0, 0, 0, 100, 0, 3000, 5000, 20000, 25000, 0, 0, 11, 13445, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 'Rippa - In Combat - Cast Rend (ACF-244)'),
+  (14490, 0, 1, 0, 0, 0, 100, 0, 6000, 8000, 14000, 18000, 0, 0, 11, 3604, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 'Rippa - In Combat - Cast Tendon Rip (ACF-244)');
 INSERT INTO `creature_loot_template` (`Entry`, `Item`, `Reference`, `Chance`, `QuestRequired`, `LootMode`, `GroupId`, `MinCount`, `MaxCount`, `Comment`) VALUES
   (14490, 86136, 0, 100, 0, 1, 0, 1, 1, 'Rippa - quest starter (A)'),
   (14490, 86137, 0, 100, 0, 1, 0, 1, 1, 'Rippa - quest starter (H)'),

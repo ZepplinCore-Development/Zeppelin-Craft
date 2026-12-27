@@ -636,6 +636,10 @@
     {
       "key": "rippa",
       "entry": 14490,
+      "abilities": [
+        {"spell": 13445, "note": "Rend", "first": [3000, 5000], "repeat": [20000, 25000]},
+        {"spell": 3604, "note": "Tendon Rip", "first": [6000, 8000], "repeat": [14000, 18000]}
+      ],
       "trophy": {
         "name": "Rippa's Jagged Tooth",
         "display": 959,
