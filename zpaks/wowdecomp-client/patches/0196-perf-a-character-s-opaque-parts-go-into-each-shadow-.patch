@@ -1,0 +1,264 @@
+From 33215130a0cd7fdd129b33ebe5bf6da2d61569da Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Sun, 27 Dec 2026 16:05:57 +0800
+Subject: [PATCH] perf: a character's opaque parts go into each shadow map as
+ one draw (ACI-480)
+
+- parts next to each other in a merged-geometry model, with the same bone palette, share one draw and one palette upload
+- billboard collection skips repeated entries of a model; the terrain doodad query tests the box before the model data
+- hdShadowMerge 0 = part by part, for comparing
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
+---
+ Engine/Source/Model2/M2Model.cpp       | 65 ++++++++++++++++++++++++--
+ Engine/Source/Model2/M2Model.h         |  5 +-
+ WoW/Source/WorldClient/HD/HdTime.cpp   |  3 ++
+ WoW/Source/WorldClient/HD/HdTime.h     |  1 +
+ WoW/Source/WorldClient/ShadowQuery.cpp | 16 ++++++-
+ 5 files changed, 83 insertions(+), 7 deletions(-)
+
+diff --git a/Engine/Source/Model2/M2Model.cpp b/Engine/Source/Model2/M2Model.cpp
+index 3b9b4f62..3efa399f 100644
+--- a/Engine/Source/Model2/M2Model.cpp
++++ b/Engine/Source/Model2/M2Model.cpp
+@@ -67,6 +67,7 @@ void CModelBatchList::Add(CM2Model* model, uint32_t batchIndex) {
+     if (this->m_count < this->m_maxCount) {
+         this->m_batches[this->m_count].m_model = model;
+         this->m_batches[this->m_count].m_batchIndex = batchIndex;
++        this->m_batches[this->m_count].m_merged = 0; // Zeppelin ACI-480
+         this->m_batches[this->m_count++].m_count = 1;
+     }
+ }
+@@ -2936,7 +2937,7 @@ void CM2Model::RenderModelBatchesForProjectedTexture() {
+ 
+ // VERIFY: be5156ea manual
+ // OFFSET: 0x00829BA0
+-void CM2Model::RenderBatchShadowMap(int32_t untextured, M2Batch* batch, const CModelBatchList& list, uint32_t index, M2SkinSection* section, M2SkinSection* prevSection) {
++void CM2Model::RenderBatchShadowMap(int32_t untextured, M2Batch* batch, const CModelBatchList& list, uint32_t index, M2SkinSection* section, M2SkinSection* prevSection, uint32_t indexCount) {
+     if (!untextured) {
+         M2Data* data = this->m_shared->m_data;
+         uint16_t textureIndex = data->m_textureCombos[batch->m_textureComboIndex];
+@@ -2984,7 +2985,8 @@ void CM2Model::RenderBatchShadowMap(int32_t untextured, M2Batch* batch, const CM
+             instances = total - done;
+         }
+ 
+-        if (total > 1 || !prevSection || section->m_boneComboIndex != prevSection->m_boneComboIndex) {
++        // Zeppelin ACI-480: also when this section reads more bones than the last upload held (merged sections)
++        if (total > 1 || !prevSection || section->m_boneComboIndex != prevSection->m_boneComboIndex || section->m_boneCount > prevSection->m_boneCount) {
+             float* constants = g_theGxDevicePtr->ShaderConstantsLock(GxSh_Vertex) + 31 * 4;
+             uint32_t registers = 0;
+ 
+@@ -3017,7 +3019,7 @@ void CM2Model::RenderBatchShadowMap(int32_t untextured, M2Batch* batch, const CM
+             CShaderEffect::SetDefaultShaders(section->m_boneInfluences);
+         }
+ 
+-        gxBatch.m_count = instances * section->m_indexCount;
++        gxBatch.m_count = instances * indexCount; // Zeppelin ACI-480 (stock: section->m_indexCount)
+         gxBatch.m_maxIndex = static_cast<uint16_t>(instances * this->m_shared->m_skinData->m_vertices.m_count - 1);
+         g_theGxDevicePtr->Draw(&gxBatch, 1);
+     }
+@@ -3026,6 +3028,8 @@ void CM2Model::RenderBatchShadowMap(int32_t untextured, M2Batch* batch, const CM
+ // VERIFY: ef747db8 manual
+ // OFFSET: 0x00829E40
+ void CM2Model::RenderModelBatchListShadowMap(int32_t untextured, const CModelBatchList& list) {
++    M2SkinSection merged[2]; // Zeppelin ACI-480: a merged run's section, and the one before it (prevSection)
++    uint32_t mergedSlot = 0;
+     M2SkinSection* prevSection = nullptr;
+     CM2Model* prevModel = nullptr;
+     uint32_t i = 0;
+@@ -3060,7 +3064,24 @@ void CM2Model::RenderModelBatchListShadowMap(int32_t untextured, const CModelBat
+             section = &shared->m_skinSections[batch->m_skinSectionIndex];
+         }
+ 
+-        model->RenderBatchShadowMap(untextured, batch, list, i, section, prevSection);
++        uint32_t indexCount = section->m_indexCount;
++
++        if (entry->m_merged) { // Zeppelin ACI-480: MergeShadowBatch checked that the parts lie one after another
++            const M2ModelOptGeo* optGeo = model->m_optGeo;
++            M2SkinSection* run = &merged[mergedSlot ^= 1];
++            *run = *section;
++
++            for (uint32_t n = 1; n <= entry->m_merged; n++) {
++                const M2SkinSection& next = optGeo->m_skinSections[optGeo->m_batches[entry->m_batchIndex + n].m_skinSectionIndex];
++                indexCount += next.m_indexCount;
++                run->m_boneCount = std::max(run->m_boneCount, next.m_boneCount);
++                run->m_boneInfluences = std::max(run->m_boneInfluences, next.m_boneInfluences);
++            }
++
++            section = run;
++        }
++
++        model->RenderBatchShadowMap(untextured, batch, list, i, section, prevSection, indexCount);
+         i += entry->m_count;
+         prevSection = section;
+     }
+@@ -7741,6 +7762,38 @@ static bool HdIsInvisibleMarker(const CM2Shared* shared) {
+     return name && SStrCmpI(name, "SpellObject_Invisible", 21) == 0;
+ }
+ 
++// Zeppelin ACI-480 (hdShadowMerge). An opaque part casts by its shape alone, so parts that differ only in texture or
++// material need no draw of their own in a shadow map. The HD character models keep one bone palette for the whole model
++// (110-150 bones) and were drawn part by part: a Forsaken soldier took about 12 draws and 3 palette uploads a map.
++// A part joins the entry before it when both are of the same merged-geometry model (its own index buffer, never
++// instanced), the next batch in line, with the same bone palette, and its indices follow on directly.
++bool CM2Model::s_mergeShadowBatches = true;
++
++bool CM2Model::MergeShadowBatch(CModelBatchList& untextured, uint32_t batchIndex) const {
++    const M2ModelOptGeo* optGeo = this->m_optGeo;
++
++    if (!CM2Model::s_mergeShadowBatches || !optGeo || !untextured.m_count) {
++        return false;
++    }
++
++    CModelBatch& entry = untextured.m_batches[untextured.m_count - 1];
++
++    if (entry.m_model != this || entry.m_batchIndex + entry.m_merged + 1 != batchIndex) {
++        return false;
++    }
++
++    const M2SkinSection& last = optGeo->m_skinSections[optGeo->m_batches[batchIndex - 1].m_skinSectionIndex];
++    const M2SkinSection& next = optGeo->m_skinSections[optGeo->m_batches[batchIndex].m_skinSectionIndex];
++
++    // no influences = another vertex shader path (one bone for the whole part): never mixed with a skinned part
++    if (last.m_boneComboIndex != next.m_boneComboIndex || !last.m_boneInfluences != !next.m_boneInfluences || last.IndexStart() + last.m_indexCount != next.IndexStart()) {
++        return false;
++    }
++
++    entry.m_merged++;
++    return true;
++}
++
+ // VERIFY: 3596777a manual
+ // OFFSET: 0x00834660
+ void CM2Model::GatherModelBatchesShadowMap(CModelBatchList& untextured, CModelBatchList& textured) {
+@@ -7803,7 +7856,9 @@ void CM2Model::GatherModelBatchesShadowMap(CModelBatchList& untextured, CModelBa
+         }
+ 
+         if (alpha >= 0.55000001f) {
+-            (material->m_blendMode ? textured : untextured).Add(this, i);
++            if (material->m_blendMode || !this->MergeShadowBatch(untextured, i)) { // Zeppelin ACI-480
++                (material->m_blendMode ? textured : untextured).Add(this, i);
++            }
+         }
+     }
+ 
+diff --git a/Engine/Source/Model2/M2Model.h b/Engine/Source/Model2/M2Model.h
+index 46c3824a..c5e19734 100644
+--- a/Engine/Source/Model2/M2Model.h
++++ b/Engine/Source/Model2/M2Model.h
+@@ -57,6 +57,7 @@ class CModelBatch {
+     /* 0000 */ CM2Model* m_model;
+     /* 0004 */ uint32_t m_batchIndex;
+     /* 0008 */ uint32_t m_count;
++    uint32_t m_merged; // Zeppelin ACI-480 (hdShadowMerge): this many of the model's next batches are drawn with this one
+ };
+ 
+ class CModelBatchList {
+@@ -228,6 +229,7 @@ class CM2Model {
+     static TSGrowableArray<uint32_t> s_collisionCodes;
+ 
+     static int32_t __stdcall SequenceCallback(void* callback, CM2Model* model, uint32_t boneId, uint32_t sequenceId, int32_t interrupted, uint32_t time, uint32_t sequenceIndex, uint32_t startTime, uint64_t param);
++    static bool s_mergeShadowBatches; // Zeppelin ACI-480: hdShadowMerge
+     static void RenderModelBatchesShadowMap(const CModelBatchList& untextured, const CModelBatchList& textured);
+     static void RenderModelBatchListShadowMap(int32_t untextured, const CModelBatchList& list);
+     static void TransformVertices_cpp(CM2Model* model, M2SkinSection* section, uint8_t* vertices, int32_t texCoord);
+@@ -362,7 +364,8 @@ class CM2Model {
+     void LinkToCallbackListTail();
+     int32_t OnSequenceInterrupted(uint32_t boneId, uint16_t boneIndex);
+     void ProcessCallbacksRecursive();
+-    void RenderBatchShadowMap(int32_t untextured, M2Batch* batch, const CModelBatchList& list, uint32_t index, M2SkinSection* section, M2SkinSection* prevSection);
++    void RenderBatchShadowMap(int32_t untextured, M2Batch* batch, const CModelBatchList& list, uint32_t index, M2SkinSection* section, M2SkinSection* prevSection, uint32_t indexCount);
++    bool MergeShadowBatch(CModelBatchList& untextured, uint32_t batchIndex) const; // Zeppelin ACI-480
+     void RenderModelBatchesForProjectedTexture();
+     int32_t Release();
+     int32_t SetIndices();
+diff --git a/WoW/Source/WorldClient/HD/HdTime.cpp b/WoW/Source/WorldClient/HD/HdTime.cpp
+index e1da23bd..b418efed 100644
+--- a/WoW/Source/WorldClient/HD/HdTime.cpp
++++ b/WoW/Source/WorldClient/HD/HdTime.cpp
+@@ -21,6 +21,7 @@ namespace {
+     CVar* s_hdShadowFarInterval = nullptr; // Zeppelin F-223A
+     CVar* s_hdShadowViewCull = nullptr; // Zeppelin ACI-475
+     CVar* s_hdShadowInnerSkip = nullptr; // Zeppelin ACI-475
++    CVar* s_hdShadowMerge = nullptr; // Zeppelin ACI-480
+     CVar* s_hdShadowCasterFade = nullptr;
+     CVar* s_hdShadowSunRefresh = nullptr;
+     CVar* s_hdShadowSunMin = nullptr;
+@@ -51,6 +52,7 @@ namespace {
+         s_hdShadowFarInterval = CVar::Register("hdShadowFarInterval", "HD: with the world shadows redrawn every frame (World Shadows High), the two far shadow maps take turns: each is redrawn every Nth frame (1 = every frame, original; 2 = alternate frames)", 1, "2", nullptr, CATEGORY_GRAPHICS, false, nullptr, false);
+         s_hdShadowNearLive = CVar::Register("hdShadowNearLive", "HD: 1 = with the world shadows drawn in tiles, the near shadow map (40 yards) is still redrawn every frame, so turning windmills, flags and birds cast one shadow that moves with them (no frozen copy), 0 = original", 1, "1", nullptr, CATEGORY_GRAPHICS, false, nullptr, false);
+         s_hdShadowViewCull = CVar::Register("hdShadowViewCull", "HD: 1 = with the Vulkan soft sun shadows, a cascade drawn every frame takes only the casters whose shadow can reach the view (a padded footprint, so turning never uncovers a missing one), 0 = every caster in the cascade (A/B)", 1, "1", nullptr, CATEGORY_GRAPHICS, false, nullptr, false);
++        s_hdShadowMerge = CVar::Register("hdShadowMerge", "HD: 1 = a character's opaque parts go into each shadow map as one draw (same picture, less CPU), 0 = part by part (A/B)", 1, "1", nullptr, CATEGORY_GRAPHICS, false, nullptr, false);
+         s_hdShadowInnerSkip = CVar::Register("hdShadowInnerSkip", "HD: 1 = with the Vulkan soft sun shadows, a cascade drawn every frame leaves out the casters deep inside the cascade before it (inside its blend zone less 4 yards, where the outer one is never read), 0 = every cascade draws them all again (A/B)", 1, "1", nullptr, CATEGORY_GRAPHICS, false, nullptr, false);
+         s_hdShadowCasterFade = CVar::Register("hdShadowCasterFade", "HD: 1 = bushes and trees stay in the near shadow maps (their shadows no longer blink as you move), 0 = original", 1, "1", nullptr, CATEGORY_GRAPHICS, false, nullptr, false);
+         s_hdShadowSunRefresh = CVar::Register("hdShadowSunRefresh", "HD: rebuild a cached sun shadow map once the sun has turned this many degrees (.01 to 5)", 1, "0.5", nullptr, CATEGORY_GRAPHICS, false, nullptr, false);
+@@ -137,6 +139,7 @@ int32_t HD::ShadowBillboardMode() {
+ 
+ // Zeppelin I-475 (Mado). Read once per CShadowQuery::Update / DayNight update, not per tile or vertex.
+ bool HD::ShadowSunCacheFix() { RegisterCVars(); return s_hdShadowSunCacheFix && s_hdShadowSunCacheFix->m_intValue != 0; }
++bool HD::ShadowMerge() { RegisterCVars(); return !s_hdShadowMerge || s_hdShadowMerge->m_intValue != 0; }
+ bool HD::ShadowInnerSkip() { RegisterCVars(); return !s_hdShadowInnerSkip || s_hdShadowInnerSkip->m_intValue != 0; }
+ bool HD::ShadowViewCull() { RegisterCVars(); return !s_hdShadowViewCull || s_hdShadowViewCull->m_intValue != 0; }
+ int HD::ShadowFarInterval() { RegisterCVars(); const int n = s_hdShadowFarInterval ? s_hdShadowFarInterval->m_intValue : 1; return n < 1 ? 1 : (n > 4 ? 4 : n); }
+diff --git a/WoW/Source/WorldClient/HD/HdTime.h b/WoW/Source/WorldClient/HD/HdTime.h
+index 650c95a6..f8527df8 100644
+--- a/WoW/Source/WorldClient/HD/HdTime.h
++++ b/WoW/Source/WorldClient/HD/HdTime.h
+@@ -35,6 +35,7 @@ namespace HD {
+ 
+     // Zeppelin I-475: Mado's 2026-11-03 shadow fixes (see CShadowCache::ConfigureSunCache / ConfigureTexelSnap)
+     bool ShadowSunCacheFix();        // hdShadowSunCacheFix: cached maps keep the sun direction they were drawn with
++    bool ShadowMerge();              // hdShadowMerge (ACI-480): a character's opaque parts go into the shadow maps as one draw
+     bool ShadowInnerSkip();          // hdShadowInnerSkip (ACI-475): outer cascades skip casters deep inside the inner one
+     bool ShadowViewCull();           // hdShadowViewCull (ACI-475): every-frame cascades culled to a padded view footprint
+     int ShadowFarInterval();         // hdShadowFarInterval (F-223A): every-frame cascades 1-2 redrawn every Nth frame, in turn
+diff --git a/WoW/Source/WorldClient/ShadowQuery.cpp b/WoW/Source/WorldClient/ShadowQuery.cpp
+index 7c4be8bf..4da3c212 100644
+--- a/WoW/Source/WorldClient/ShadowQuery.cpp
++++ b/WoW/Source/WorldClient/ShadowQuery.cpp
+@@ -135,6 +135,7 @@ void CShadowQuery::Update() {
+     CShadowCache::ConfigureTexelSnap(HD::ShadowTexelSnap()); // HD: hdShadowTexelSnap
+     CShadowCache::ConfigureLiveNearBand(HD::ShadowNearLive()); // Zeppelin ACI-475: hdShadowNearLive
+     CShadowCache::ConfigureFarInterval(HD::ShadowFarInterval()); // Zeppelin F-223A: hdShadowFarInterval
++    CM2Model::s_mergeShadowBatches = HD::ShadowMerge(); // Zeppelin ACI-480: hdShadowMerge
+     CShadowCache::PreUpdate(direction);
+     C3Vector viewer(0.0f, 0.0f, 0.0f);
+     GetViewerPosition(&viewer);
+@@ -524,9 +525,17 @@ namespace {
+     }
+ 
+     void HdCollectBillboardModels(const CModelBatchList& list) {
++        CM2Model* last = nullptr;
++
+         for (uint32_t i = 0; i < list.m_count; i++) {
+             CM2Model* model = list.m_batches[i].m_model;
+ 
++            if (model == last) {
++                continue; // Zeppelin ACI-480: a model's batches come one after another
++            }
++
++            last = model;
++
+             if (model && model->GetBillboardBoneCount() && model->m_boneMatrices && std::find(s_hdBillboardModels.begin(), s_hdBillboardModels.end(), model) == s_hdBillboardModels.end()) {
+                 s_hdBillboardModels.push_back(model);
+             }
+@@ -1202,9 +1211,14 @@ void CShadowQuery::QueryTerrainBand(CShadowCacheQueryData& data, int32_t band) {
+                     continue;
+                 }
+ 
++                // Zeppelin ACI-480: the box test first, it turns most away without reading the model's data
++                if (!extents.Intersects(doodad->m_bbox)) {
++                    continue;
++                }
++
+                 int32_t wanted = model->GetBillboardBoneCount() ? (data.m_queryFlags[band] & 0x4) : (data.m_queryFlags[band] & 0x8);
+ 
+-                if (wanted && extents.Intersects(doodad->m_bbox) && data.m_bandFrustums[band].Cull(doodad->m_bbox) && (!data.m_useCullFrustum[band] || data.m_cullFrustums[band].CullInv(doodad->m_bbox) != WorldCull_notOutside)) {
++                if (wanted && data.m_bandFrustums[band].Cull(doodad->m_bbox) && (!data.m_useCullFrustum[band] || data.m_cullFrustums[band].CullInv(doodad->m_bbox) != WorldCull_notOutside)) {
+                     model->GatherModelBatchesShadowMap(CShadowQuery::s_bandBuffers[band].m_untextured, CShadowQuery::s_bandBuffers[band].m_textured);
+                 }
+             }
+-- 
+2.34.1
+
