@@ -6,4 +6,10 @@
 -- same flags (257), joints (51) and smoothness (0.7227) that the stock "Rope" spells 69701/69702/
 -- 72687 and Tur's Chains use. The generator does not resolve chain-effect ids (ACI-534 note).
 -- 16866 is also the (unused) channel kit of 68908 Rope in Horse, an instant spell.
-UPDATE spellvisualkit SET char_param_0_1 = 682 WHERE id = 16866;
+-- anim_id 124 (ChannelCastDirected) -> -1 (none, as 272 other chain kits have it): the client plays
+-- the channel kit's animation in place of the movement animation for as long as the unit channels
+-- (CGUnit_C::GetSpellVisualKitAnim), so the roped horse slid along in a standing pose.
+UPDATE spellvisualkit SET
+  anim_id = 4294967295,
+  char_param_0_1 = 682
+WHERE id = 16866;
