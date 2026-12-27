@@ -1,0 +1,355 @@
+From cdbd91c5f04a301d5d8f65e160845496d958caae Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Sun, 27 Dec 2026 22:21:47 +0800
+Subject: [PATCH] WIP: ACF-233 - tool bag: 16 tool slots (150-165) behind the
+ quest log fields
+
+- CGPlayerLocalData ends with a padding field and 16 tool slot GUIDs; the player's bag reads slots 150-165 from there
+- item searches, tool (totem category) checks and the slot change handlers cover them; free backpack space does not
+- Lua container -5 = the tool bag (16 slots)
+- CMSG_PLAYER_LOGIN ends with "ZEPT" and capability bits, so the server only sends the new fields to this client
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
+---
+ WoW/Source/Object/ObjectClient/Bag_C.cpp      | 14 ++++++-----
+ WoW/Source/Object/ObjectClient/Bag_C.h        | 23 ++++++++++++++++++-
+ WoW/Source/Object/ObjectClient/Player_C.cpp   | 18 +++++++++++++--
+ WoW/Source/Object/Player.cpp                  | 17 ++++++++++++--
+ WoW/Source/Object/Player.h                    |  9 ++++++--
+ .../ObjectMgrClient/ObjectMgrClient.cpp       |  4 ++--
+ WoW/Source/UIUtil/Tooltip_Scripts.cpp         |  2 +-
+ WoW/Source/Ui/ContainerFrame.cpp              | 22 +++++++++++++++++-
+ WoW/Source/Ui/ContainerFrame_Scripts.cpp      |  2 ++
+ WoW/Source/WowServices/RealmConnection.cpp    |  4 ++++
+ 10 files changed, 98 insertions(+), 17 deletions(-)
+
+diff --git a/WoW/Source/Object/ObjectClient/Bag_C.cpp b/WoW/Source/Object/ObjectClient/Bag_C.cpp
+index e60dde9b..721ba2df 100644
+--- a/WoW/Source/Object/ObjectClient/Bag_C.cpp
++++ b/WoW/Source/Object/ObjectClient/Bag_C.cpp
+@@ -13,7 +13,9 @@
+ #include "WoW/Source/UIUtil/Tooltip.h"
+ 
+ // STATIC: 0x00A37B10
+-static const BAGSLOTRANGE s_bagSlotRanges[8] = { { 23, 38 }, { 19, 22 }, { 86, 117 }, { 39, 66 }, { 67, 73 }, { 118, 149 }, { 0, 18 }, { 74, 85 } };
++// Not in the original (ACF-233): the tool slots { 150, 165 }, before the last range (buyback), which ends every search
++static const BAGSLOTRANGE s_bagSlotRanges[9] = { { 23, 38 }, { 19, 22 }, { 86, 117 }, { 39, 66 }, { 67, 73 }, { 118, 149 }, { 0, 18 }, { ZepBagSlots::TOOL_FIRST, ZepBagSlots::TOOL_LAST }, { 74, 85 } };
++static constexpr uint32_t ZEP_LAST_SLOT_RANGE = sizeof(s_bagSlotRanges) / sizeof(s_bagSlotRanges[0]) - 1;
+ 
+ // VERIFY: 3944bddf auto
+ // OFFSET: 0x00753B00
+@@ -100,7 +102,7 @@ int32_t CGBag_C::GetNumFreeInvSlots() {
+ 
+     for (uint32_t slot = 0; slot < static_cast<uint32_t>(this->m_numSlots); slot++) {
+         if (this->m_hasBank) {
+-            if (slot <= 18 || (slot >= 39 && slot <= 66) || (slot >= 67 && slot <= 73) || (slot >= 86 && slot <= 117) || (slot >= 74 && slot <= 85) || slot - 118 <= 31) {
++            if (slot <= 18 || (slot >= 39 && slot <= 66) || (slot >= 67 && slot <= 73) || (slot >= 86 && slot <= 117) || (slot >= 74 && slot <= 85) || slot - 118 <= 31 || slot - ZepBagSlots::TOOL_FIRST < ZepBagSlots::TOOL_COUNT /* ACF-233 */) {
+                 continue;
+             }
+ 
+@@ -182,7 +184,7 @@ int32_t CGBag_C::GetNumItems() const {
+ // VERIFY: 724d9331 auto
+ // OFFSET: 0x00753A50
+ static int32_t __stdcall SlotMatchesSearchFlags(uint32_t slot, uint32_t flags) {
+-    return (slot <= 18 && (flags & 0x1)) || (slot - 23 <= 15 && (flags & 0x4)) || (slot - 19 <= 3 && (flags & 0x2)) || (((slot >= 39 && slot <= 66) || slot - 67 <= 6) && (flags & 0x8)) || (slot - 86 <= 31 && (flags & 0x40)) || (slot - 118 <= 31 && (flags & 0x200));
++    return (slot <= 18 && (flags & 0x1)) || (slot - 23 <= 15 && (flags & 0x4)) || (slot - 19 <= 3 && (flags & 0x2)) || (((slot >= 39 && slot <= 66) || slot - 67 <= 6) && (flags & 0x8)) || (slot - 86 <= 31 && (flags & 0x40)) || (slot - 118 <= 31 && (flags & 0x200)) || (slot - ZepBagSlots::TOOL_FIRST < ZepBagSlots::TOOL_COUNT && (flags & 0x4)) /* ACF-233: a tool counts as being in the backpack */;
+ }
+ 
+ // VERIFY: ddfa3202 auto
+@@ -830,14 +832,14 @@ CGItem_C* CGBag_C::FindItem(int32_t (*callback)(const CGItem_C* item, void* para
+             uint32_t range = 0;
+ 
+             while (s_bagSlotRanges[range].m_last != index) {
+-                if (++range >= 8) {
++                if (++range > ZEP_LAST_SLOT_RANGE) { // ACF-233: was ">= 8"
+                     break;
+                 }
+             }
+ 
+-            if (range >= 8) {
++            if (range > ZEP_LAST_SLOT_RANGE) { // ACF-233: was ">= 8"
+                 index++;
+-            } else if (range >= 7) {
++            } else if (range >= ZEP_LAST_SLOT_RANGE) { // ACF-233: was ">= 7"
+                 index = numSlots;
+             } else {
+                 index = s_bagSlotRanges[range + 1].m_first;
+diff --git a/WoW/Source/Object/ObjectClient/Bag_C.h b/WoW/Source/Object/ObjectClient/Bag_C.h
+index 5adc0a1a..5413f14d 100644
+--- a/WoW/Source/Object/ObjectClient/Bag_C.h
++++ b/WoW/Source/Object/ObjectClient/Bag_C.h
+@@ -19,10 +19,31 @@ struct ItemTypeCountParam {
+ 
+ class ItemStats_C;
+ 
++// Not in the original (ACF-233): the slot GUIDs of a bag. The active player's 16 tool slots (150-165) are separate player fields
++// behind the quest log extension, so slot numbers from TOOL_FIRST up are read from there. Bags and remote players have no tools.
++struct ZepBagSlots {
++    static constexpr uint32_t TOOL_FIRST = 150;
++    static constexpr uint32_t TOOL_COUNT = 16;
++    static constexpr uint32_t TOOL_LAST = TOOL_FIRST + TOOL_COUNT - 1;
++
++    WOWGUID* m_base = nullptr;
++    WOWGUID* m_tools = nullptr;
++
++    ZepBagSlots& operator=(WOWGUID* base) {
++        this->m_base = base;
++        this->m_tools = nullptr;
++        return *this;
++    }
++
++    WOWGUID& operator[](uint32_t slot) const {
++        return this->m_tools && slot >= TOOL_FIRST ? this->m_tools[slot - TOOL_FIRST] : this->m_base[slot];
++    }
++};
++
+ class CGBag_C {
+     public:
+     /* 0000 */ int32_t m_numSlots;
+-    /* 0004 */ WOWGUID* m_slots;
++    /* 0004 */ ZepBagSlots m_slots; // Not in the original (ACF-233): was WOWGUID*
+     /* 0008 */ WOWGUID m_guid;
+     /* 0010 */ uint8_t m_hasBank;
+ 
+diff --git a/WoW/Source/Object/ObjectClient/Player_C.cpp b/WoW/Source/Object/ObjectClient/Player_C.cpp
+index 30c553da..527fdbf9 100644
+--- a/WoW/Source/Object/ObjectClient/Player_C.cpp
++++ b/WoW/Source/Object/ObjectClient/Player_C.cpp
+@@ -2877,8 +2877,13 @@ CGPlayer_C::CGPlayer_C(uint32_t time, const CClientObjCreate& create)
+     bool activePlayer = this->m_obj->m_guid == ClntObjMgrGetActivePlayer();
+     this->m_bag.m_guid = this->m_obj->m_guid;
+     this->m_bag.m_hasBank = 1;
+-    this->m_bag.m_numSlots = activePlayer ? 150 : 0;
++    this->m_bag.m_numSlots = activePlayer ? ZepBagSlots::TOOL_LAST + 1 : 0; // Not in the original (ACF-233): was 150
+     this->m_bag.m_slots = reinterpret_cast<WOWGUID*>(player->m_playerFieldInvSlotHead);
++
++    if (activePlayer) {
++        this->m_bag.m_slots.m_tools = player->m_zepToolSlots;
++    }
++
+     this->m_combatTarget.m_guid = 0;
+ 
+     if (!this->m_unit->m_unitFieldDisplayid) {
+@@ -7284,6 +7289,11 @@ void CGPlayer_C::SetActiveMirrorHandlers() {
+         ClntObjMgrSetObjMirrorHandler(this->m_obj->m_guid, ID_PLAYER, i, 8, InventoryUpdate, nullptr, HANDLER_PRIORITY_NORMAL, 0);
+     }
+ 
++    // Not in the original (ACF-233): the tool slots
++    for (uint32_t i = offsetof(CGPlayerLocalData, m_zepToolSlots); i < offsetof(CGPlayerLocalData, m_zepToolSlots) + sizeof(CGPlayerLocalData::m_zepToolSlots); i += 8) {
++        ClntObjMgrSetObjMirrorHandler(this->m_obj->m_guid, ID_PLAYER, i, 8, InventoryUpdate, nullptr, HANDLER_PRIORITY_NORMAL, 0);
++    }
++
+     for (uint32_t i = 0x28; i < 0x21C; i += 20) {
+         ClntObjMgrSetObjMirrorHandler(this->m_obj->m_guid, ID_PLAYER, i, 20, OnUpdateQuest, nullptr, HANDLER_PRIORITY_NORMAL, 0);
+     }
+@@ -7384,6 +7394,10 @@ void CGPlayer_C::UnsetActiveMirrorHandlers() {
+         ClntObjMgrUnsetObjMirrorHandler(this->m_obj->m_guid, ID_PLAYER, i, InventoryUpdate, nullptr);
+     }
+ 
++    for (uint32_t i = offsetof(CGPlayerLocalData, m_zepToolSlots); i < offsetof(CGPlayerLocalData, m_zepToolSlots) + sizeof(CGPlayerLocalData::m_zepToolSlots); i += 8) {
++        ClntObjMgrUnsetObjMirrorHandler(this->m_obj->m_guid, ID_PLAYER, i, InventoryUpdate, nullptr); // Not in the original (ACF-233)
++    }
++
+     for (uint32_t i = 0x28; i < 0x21C; i += 20) {
+         ClntObjMgrUnsetObjMirrorHandler(this->m_obj->m_guid, ID_PLAYER, i, OnUpdateQuest, nullptr);
+     }
+@@ -10824,7 +10838,7 @@ int32_t InventoryUpdate(WOWGUID guid, uint32_t offset, uint32_t count, const voi
+         return 1;
+     }
+ 
+-    uint32_t slot = (offset - offsetof(CGPlayerLocalData, m_playerFieldInvSlotHead)) / sizeof(WOWGUID);
++    uint32_t slot = CGPlayer::ZepInvSlotFromOffset(offset); // ACF-233: tool slots too
+     WOWGUID item;
+     item.m_guid = player->m_bag.GetItemGuid(slot);
+ 
+diff --git a/WoW/Source/Object/Player.cpp b/WoW/Source/Object/Player.cpp
+index 3b58ade0..78e2e279 100644
+--- a/WoW/Source/Object/Player.cpp
++++ b/WoW/Source/Object/Player.cpp
+@@ -17,7 +17,7 @@ const uint32_t CGPlayer::s_mirrorFields[173] = {
+ };
+ 
+ // STATIC: 0x00AC4E80
+-const uint32_t CGPlayer::s_localMirrorFields[870 + 374] = {
++const uint32_t CGPlayer::s_localMirrorFields[870 + 374 + 33] = {
+     0xB0, 0xB1, 0xB2, 0xB3, 0xB4, 0xB5, 0xB6, 0xB7, 0xB8, 0xB9, 0xBA, 0xBB, 0xBC, 0xBD, 0xBE, 0xBF,
+     0xC0, 0xC1, 0xC2, 0xC3, 0xC4, 0xC5, 0xC6, 0xC7, 0xC8, 0xC9, 0xCA, 0xCB, 0xCC, 0xCD, 0xCE, 0xCF,
+     0xD0, 0xD1, 0xD2, 0xD3, 0xD4, 0xD5, 0xD6, 0xD7, 0xD8, 0xD9, 0xDA, 0xDB, 0xDC, 0xDD, 0xDE, 0xDF,
+@@ -97,7 +97,11 @@ const uint32_t CGPlayer::s_localMirrorFields[870 + 374] = {
+     0x5DB, 0x5DC, 0x5DD, 0x5DE, 0x5DF, 0x5E0, 0x5E1, 0x5E2, 0x5E3, 0x5E4, 0x5E5, 0x5E6, 0x5E7, 0x5E8, 0x5E9, 0x5EA,
+     0x5EB, 0x5EC, 0x5ED, 0x5EE, 0x5EF, 0x5F0, 0x5F1, 0x5F2, 0x5F3, 0x5F4, 0x5F5, 0x5F6, 0x5F7, 0x5F8, 0x5F9, 0x5FA,
+     0x5FB, 0x5FC, 0x5FD, 0x5FE, 0x5FF, 0x600, 0x601, 0x602, 0x603, 0x604, 0x605, 0x606, 0x607, 0x608, 0x609, 0x60A,
+-    0x60B, 0x60C, 0x60D, 0x60E, 0x60F, 0x610
++    0x60B, 0x60C, 0x60D, 0x60E, 0x60F, 0x610,
++    // Not in the original (ACF-233): padding and the 16 tool slots
++    0x611, 0x612, 0x613, 0x614, 0x615, 0x616, 0x617, 0x618, 0x619, 0x61A, 0x61B, 0x61C, 0x61D, 0x61E, 0x61F, 0x620,
++    0x621, 0x622, 0x623, 0x624, 0x625, 0x626, 0x627, 0x628, 0x629, 0x62A, 0x62B, 0x62C, 0x62D, 0x62E, 0x62F, 0x630,
++    0x631
+ };
+ 
+ // VERIFY: e6ab9c71 auto
+@@ -203,6 +207,15 @@ PlayerQuestLogEntry* CGPlayer::GetQuestLogEntry(uint32_t slot) {
+     return &this->m_player->m_playerQuestLog[slot];
+ }
+ 
++// Not in the original (ACF-233)
++uint32_t CGPlayer::ZepInvSlotFromOffset(uint32_t offset) {
++    if (offset >= offsetof(CGPlayerLocalData, m_zepToolSlots)) {
++        return 150 + (offset - offsetof(CGPlayerLocalData, m_zepToolSlots)) / sizeof(WOWGUID);
++    }
++
++    return (offset - offsetof(CGPlayerLocalData, m_playerFieldInvSlotHead)) / sizeof(WOWGUID);
++}
++
+ // Not in the original (F-171): the active player's quest log: slots 0-24 in the stock block, 25-99 in the appended block. Remote
+ // players store only the stock 324 fields, so never call this for them.
+ PlayerQuestLogEntry* CGPlayer::GetLocalQuestLogEntry(uint32_t slot) {
+diff --git a/WoW/Source/Object/Player.h b/WoW/Source/Object/Player.h
+index 72f6a09f..119c037a 100644
+--- a/WoW/Source/Object/Player.h
++++ b/WoW/Source/Object/Player.h
+@@ -29,13 +29,14 @@ class CGPlayer {
+     PlayerQuestLogEntry* GetQuestLogEntry(uint32_t slot);
+     // Not in the original (F-171): the active player's mirror lists cover player field indices 176.. (stock 1002 lists, + the 375
+     // appended quest log fields). Used by the allocation, construction, destruction and ClearMirrorLists.
+-    static constexpr uint32_t ZEP_LOCAL_MIRROR_LISTS = 1002 + 75 * 5;
++    static constexpr uint32_t ZEP_LOCAL_MIRROR_LISTS = 1002 + 75 * 5 + 1 + 16 * 2; // ACF-233: + padding and 16 tool slots
+     PlayerQuestLogEntry* GetLocalQuestLogEntry(uint32_t slot); // Not in the original (F-171): active player only: slots 0-99
++    static uint32_t ZepInvSlotFromOffset(uint32_t offset); // Not in the original (ACF-233): field offset -> inventory slot, tool slots included
+     uint32_t GetBuybackPrice(uint32_t slot);
+     bool HasPvpMedal(uint32_t medal);
+     bool HasAuraVision(uint8_t vision);
+     static const uint32_t s_mirrorFields[173];
+-    static const uint32_t s_localMirrorFields[870 + 374]; // Not in the original (F-171): + the appended quest log fields
++    static const uint32_t s_localMirrorFields[870 + 374 + 33]; // Not in the original (F-171, ACF-233): + the appended quest log and tool slot fields
+ 
+     static uint32_t DescriptorToMirrorOffset(uint32_t offset, uint32_t size, int32_t local, uint32_t base);
+     static uint32_t GetSavedIndexFromDataIndex(uint32_t index, uint32_t count, int32_t local);
+@@ -135,6 +136,10 @@ class CGPlayerLocalData : public CGPlayerData {
+     // Not in the original (F-171): quest log slots 26-100, appended after the stock PLAYER_END (0x52E) so no stock field
+     // moves. The server sends them only after CMSG_ZEP_CLIENT_CAPS (AzerothCore PLAYER_ZEP_QUEST_LOG_26_1).
+     /* 1268 */ PlayerQuestLogEntry m_zepQuestLog [75];
++    // Not in the original (ACF-233): inventory slots 150-165, the tool bag (AzerothCore PLAYER_ZEP_TOOL_SLOT_1). The padding field
++    // keeps the GUIDs on 8 bytes. An older server ends the player at the quest log; these then stay 0.
++    /* 1844 */ uint32_t m_zepToolPad;
++    /* 1848 */ WOWGUID m_zepToolSlots [16];
+ };
+ 
+ #endif
+diff --git a/WoW/Source/ObjectMgrClient/ObjectMgrClient.cpp b/WoW/Source/ObjectMgrClient/ObjectMgrClient.cpp
+index 008e5744..a1c7d5ec 100644
+--- a/WoW/Source/ObjectMgrClient/ObjectMgrClient.cpp
++++ b/WoW/Source/ObjectMgrClient/ObjectMgrClient.cpp
+@@ -42,11 +42,11 @@ static ObjectMgr* s_savedObjMgr;
+ 
+ // Not in the original (F-171): the active player's field count grows from 0x52E (1326) by the 75 appended quest log slots
+ // (5 fields each); remote players keep 324. ZEP_UPDATE_MASK_WORDS covers it (the original allowed 42 words).
+-static constexpr uint32_t ZEP_PLAYER_DWORD_COUNT = 0x52E + 75 * 5;
++static constexpr uint32_t ZEP_PLAYER_DWORD_COUNT = 0x52E + 75 * 5 + 1 + 16 * 2; // ACF-233: + padding and 16 tool slot GUIDs
+ static constexpr uint32_t ZEP_UPDATE_MASK_WORDS = (ZEP_PLAYER_DWORD_COUNT + 31) / 32;
+ // The data ends at the appended array; sizeof(CGPlayerLocalData) adds 4 bytes of padding for its 8-byte GUIDs.
+ static_assert(CGPlayer::ZEP_LOCAL_MIRROR_LISTS == ZEP_PLAYER_DWORD_COUNT - 0x94 - 176, "local mirror lists cover every player field from index 176");
+-static_assert((sizeof(CGObjectData) + sizeof(CGUnitData) + offsetof(CGPlayerLocalData, m_zepQuestLog) + sizeof(CGPlayerLocalData::m_zepQuestLog)) / sizeof(uint32_t) == ZEP_PLAYER_DWORD_COUNT, "player field layout");
++static_assert((sizeof(CGObjectData) + sizeof(CGUnitData) + offsetof(CGPlayerLocalData, m_zepToolSlots) + sizeof(CGPlayerLocalData::m_zepToolSlots)) / sizeof(uint32_t) == ZEP_PLAYER_DWORD_COUNT, "player field layout");
+ 
+ // STATIC: 0x00B4B020
+ static TSList<CMirrorHandler, TSGetLink<CMirrorHandler> > s_typeMirrorHandlers[NUM_CLIENT_OBJECT_TYPES][ZEP_PLAYER_DWORD_COUNT]; // Not in the original (F-171): was 1326
+diff --git a/WoW/Source/UIUtil/Tooltip_Scripts.cpp b/WoW/Source/UIUtil/Tooltip_Scripts.cpp
+index 59be2e61..84eba277 100644
+--- a/WoW/Source/UIUtil/Tooltip_Scripts.cpp
++++ b/WoW/Source/UIUtil/Tooltip_Scripts.cpp
+@@ -725,7 +725,7 @@ static int32_t Script_SetInventoryItem(lua_State* L) {
+ 
+     int32_t slot;
+ 
+-    if (!lua_isnumber(L, 3) || ((slot = static_cast<int32_t>(lua_tonumber(L, 3) - 1.0)) < 0 || slot > 22) && (slot < 39 || slot > 66) && (slot < 67 || slot > 73) && (slot < 86 || slot > 117) && (slot < 118 || slot > 149) && slot != -1) {
++    if (!lua_isnumber(L, 3) || ((slot = static_cast<int32_t>(lua_tonumber(L, 3) - 1.0)) < 0 || slot > 22) && (slot < 39 || slot > 66) && (slot < 67 || slot > 73) && (slot < 86 || slot > 117) && (slot < 118 || slot > 149) && (slot < 150 || slot > 165) /* ACF-233: tool slots */ && slot != -1) {
+         luaL_error(L, "Invalid inventory slot in SetInventoryItem");
+         return 0;
+     }
+diff --git a/WoW/Source/Ui/ContainerFrame.cpp b/WoW/Source/Ui/ContainerFrame.cpp
+index a38c8be4..b0fd47bc 100644
+--- a/WoW/Source/Ui/ContainerFrame.cpp
++++ b/WoW/Source/Ui/ContainerFrame.cpp
+@@ -46,6 +46,11 @@ void CGContainerInfo::EnterWorld() {
+         ClntObjMgrSetObjMirrorHandler(ClntObjMgrGetActivePlayer(), ID_PLAYER, offset, sizeof(WOWGUID), UpdateInvContents, nullptr, HANDLER_PRIORITY_NORMAL, 1);
+     }
+ 
++    // Not in the original (ACF-233): the tool slots
++    for (uint32_t offset = offsetof(CGPlayerLocalData, m_zepToolSlots); offset < offsetof(CGPlayerLocalData, m_zepToolSlots) + sizeof(CGPlayerLocalData::m_zepToolSlots); offset += sizeof(WOWGUID)) {
++        ClntObjMgrSetObjMirrorHandler(ClntObjMgrGetActivePlayer(), ID_PLAYER, offset, sizeof(WOWGUID), UpdateInvContents, nullptr, HANDLER_PRIORITY_NORMAL, 1);
++    }
++
+     for (uint32_t i = 0; i < sizeof(CGContainerInfo::m_containers) / sizeof(CGContainerInfo::m_containers[0]); i++) {
+         CGContainerInfo::m_containers[i] = WOWGUID();
+     }
+@@ -108,6 +113,11 @@ void CGContainerInfo::LeaveWorld() {
+     for (uint32_t offset = 0x670; offset <= 0x768; offset += sizeof(WOWGUID)) {
+         ClntObjMgrUnsetObjMirrorHandler(ClntObjMgrGetActivePlayer(), ID_PLAYER, offset, UpdateInvContents, nullptr);
+     }
++
++    // Not in the original (ACF-233): the tool slots
++    for (uint32_t offset = offsetof(CGPlayerLocalData, m_zepToolSlots); offset < offsetof(CGPlayerLocalData, m_zepToolSlots) + sizeof(CGPlayerLocalData::m_zepToolSlots); offset += sizeof(WOWGUID)) {
++        ClntObjMgrUnsetObjMirrorHandler(ClntObjMgrGetActivePlayer(), ID_PLAYER, offset, UpdateInvContents, nullptr);
++    }
+ }
+ 
+ // VERIFY: bf489b49 auto
+@@ -159,6 +169,16 @@ bool CGContainerInfo::GetLuaBagAndSlot(lua_State* L, CGBag_C** bag, int32_t* slo
+             case -5:
+                 return false;
+ 
++            // Not in the original (ACF-233): container -5 = the tool bag
++            case -6:
++                *slot += ZepBagSlots::TOOL_FIRST;
++
++                if (*slot > static_cast<int32_t>(ZepBagSlots::TOOL_LAST)) {
++                    return false;
++                }
++
++                break;
++
+             case -3:
+                 *slot += 86;
+ 
+@@ -323,7 +343,7 @@ int32_t UpdateInvContents(WOWGUID guid, uint32_t fieldOffset, uint32_t fieldSize
+         return 1;
+     }
+ 
+-    uint32_t slot = (fieldOffset - offsetof(CGPlayerLocalData, m_playerFieldInvSlotHead)) / sizeof(WOWGUID);
++    uint32_t slot = CGPlayer::ZepInvSlotFromOffset(fieldOffset); // ACF-233: tool slots too
+     WOWGUID newGuid = slot < static_cast<uint32_t>(player->m_bag.m_numSlots) ? player->m_bag.m_slots[slot] : WOWGUID();
+     const WOWGUID& oldGuid = *static_cast<const WOWGUID*>(oldValue);
+     CGItem_C* oldItem = static_cast<CGItem_C*>(ClntObjMgrObjectPtr(oldGuid, TYPEMASK_ITEM, __FILE__, __LINE__));
+diff --git a/WoW/Source/Ui/ContainerFrame_Scripts.cpp b/WoW/Source/Ui/ContainerFrame_Scripts.cpp
+index c3e3f620..32b7a2c1 100644
+--- a/WoW/Source/Ui/ContainerFrame_Scripts.cpp
++++ b/WoW/Source/Ui/ContainerFrame_Scripts.cpp
+@@ -128,6 +128,8 @@ static int32_t Script_GetContainerNumSlots(lua_State* L) {
+             slots = 28.0;
+         } else if (index == -3 || index == -5) {
+             slots = 32.0;
++        } else if (index == -6) { // Not in the original (ACF-233): container -5 = the tool bag
++            slots = ZepBagSlots::TOOL_COUNT;
+         } else if (static_cast<uint32_t>(index) <= 10) {
+             CGContainer_C* container = static_cast<CGContainer_C*>(ClntObjMgrObjectPtr(GetBagAtIndex(index), TYPEMASK_CONTAINER, __FILE__, __LINE__));
+ 
+diff --git a/WoW/Source/WowServices/RealmConnection.cpp b/WoW/Source/WowServices/RealmConnection.cpp
+index a249b45a..8cbf6717 100644
+--- a/WoW/Source/WowServices/RealmConnection.cpp
++++ b/WoW/Source/WowServices/RealmConnection.cpp
+@@ -479,6 +479,10 @@ void RealmConnection::RequestCharacterLogin(WOWGUID guid, int32_t a2) {
+     CDataStore msg;
+     msg.Put(static_cast<uint32_t>(CMSG_PLAYER_LOGIN));
+     msg.Put(guid.m_guid);
++    // Not in the original (ACF-233): "ZEPT" and the capability bits; bit 0 = the player fields end with the 16 tool slots. The
++    // server uses the tool bag only for clients that send this; a server without it ignores the extra bytes.
++    msg.Put(static_cast<uint32_t>(0x5450455A));
++    msg.Put(static_cast<uint32_t>(0x1));
+     msg.Finalize();
+     this->Send(&msg);
+ }
+-- 
+2.34.1
+

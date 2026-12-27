@@ -1,0 +1,67 @@
+From 7d6465a3d1ea5c91835bf4de486bbed18691a660 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Sun, 27 Dec 2026 22:21:47 +0800
+Subject: [PATCH] WIP: ACF-233 - opt-in tool bag login (AGENT_WOW_TOOL_BAG=1),
+ tool slots in the inventory list
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
+---
+ pkg/world/engine.go     | 10 +++++++++-
+ zeppelin/wow/objects.go |  5 +++++
+ 2 files changed, 14 insertions(+), 1 deletion(-)
+
+diff --git a/pkg/world/engine.go b/pkg/world/engine.go
+index a23aa24..d56ea66 100644
+--- a/pkg/world/engine.go
++++ b/pkg/world/engine.go
+@@ -5,6 +5,7 @@ import (
+ 	"encoding/binary"
+ 	"errors"
+ 	"fmt"
++	"os"
+ 	"time"
+ 
+ 	"github.com/agent-wow/agent-wow/pkg/opcode"
+@@ -87,7 +88,14 @@ func (e *engine) loop(packets <-chan packet) error {
+ 		case <-e.s.modules.Done():
+ 			return e.s.modules.Err()
+ 		case <-login:
+-			if err := e.write(opcode.CMSGPlayerLogin, binary.LittleEndian.AppendUint64(nil, e.s.state.Character.GUID)); err != nil {
++			body := binary.LittleEndian.AppendUint64(nil, e.s.state.Character.GUID)
++			// Zeppelin ACF-233: announce the tool bag like the x64 client ("ZEPT" + capability bits). Opt-in, so
++			// the other bots keep the tools in their normal bags.
++			if os.Getenv("AGENT_WOW_TOOL_BAG") == "1" {
++				body = binary.LittleEndian.AppendUint32(body, 0x5450455A)
++				body = binary.LittleEndian.AppendUint32(body, 1)
++			}
++			if err := e.write(opcode.CMSGPlayerLogin, body); err != nil {
+ 				return err
+ 			}
+ 			e.s.loginStarted.Store(true)
+diff --git a/zeppelin/wow/objects.go b/zeppelin/wow/objects.go
+index 447abf3..58ab8ce 100644
+--- a/zeppelin/wow/objects.go
++++ b/zeppelin/wow/objects.go
+@@ -32,6 +32,7 @@ const (
+ 	FieldUnitBytes1     = objectEnd + 0x0044 // byte 0 = stand state
+ 	FieldPlayerInvSlot  = unitEnd + 0x00B0   // 23 x guid: equipment 0-18, bags 19-22
+ 	FieldPlayerPackSlot = unitEnd + 0x00DE   // 16 x guid: backpack (bag 255, slots 23-38)
++	FieldPlayerToolSlot = unitEnd + 0x0612   // 16 x guid: Zeppelin tool bag (bag 255, slots 150-165, ACF-233)
+ 	FieldPlayerFlags    = unitEnd + 0x0002   // 0x10 = ghost
+ 	FieldPlayerXP       = unitEnd + 0x01E6
+ 	FieldPlayerNextXP   = unitEnd + 0x01E7
+@@ -427,6 +428,10 @@ func (s *Store) Inventory() []InventoryItem {
+ 	for i := 0; i < 16; i++ {
+ 		add(guidAt(me.Values, uint16(FieldPlayerPackSlot+2*i)), BagBackpack, uint8(23+i))
+ 	}
++	// ACF-233: only filled when we logged in with AGENT_WOW_TOOL_BAG=1
++	for i := 0; i < 16; i++ {
++		add(guidAt(me.Values, uint16(FieldPlayerToolSlot+2*i)), BagBackpack, uint8(150+i))
++	}
+ 	for b := 19; b <= 22; b++ {
+ 		bg := guidAt(me.Values, uint16(FieldPlayerInvSlot+2*b))
+ 		bag, ok := s.objects[bg]
+-- 
+2.34.1
+
