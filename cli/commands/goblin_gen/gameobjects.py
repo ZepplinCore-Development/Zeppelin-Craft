@@ -289,11 +289,23 @@ DATA_OVERRIDE = {
     196809: {"Data3": 0, "Data8": 0},
     196810: {"Data3": 0, "Data8": 0},
 
+    # 201775 Ball and Chain - quest 24575 Liberation Day (ACI-542). Same defect as the Naga
+    # Banner: consumable (Data5 1) with Data3 0 never enters the in-use state nor despawns,
+    # so one ball paid the whole quest with no villager beside it. 1000 ms: in use at once,
+    # gone a second later. RESPAWN_OVERRIDE brings it back after its villager.
+    201775: {"Data3": 1000},
+
     # Still open (I-277), deliberately NOT fixed here: 205061 Big Red Button
     # (Data10 151157) has the same dead-spell defect. TDB 4.3.4 offers Data0
     # 73892, but its quest (25207) is untested and the spell is unverified
     # against the client DBC. Left alone rather than reworked on inference.
 }
+
+# GO entry -> spawntimesecs for all its spawns, over the donor value.
+# 201775 Ball and Chain (ACI-542): villager 37694 leaves ~4 s after the key is used and
+# respawns 300 s later (plus the respawn check), the ball leaves after 1 s. 315 s puts the
+# ball back a few seconds after its villager, never before (donor: 100 s).
+RESPAWN_OVERRIDE = {201775: 315}
 
 # gameobject_loot_template Entry -> every row becomes QuestRequired 1. The donor ships these
 # as plain loot, which leaves the chest open to anyone, any number of times, once it is not
@@ -704,7 +716,7 @@ def emit(ctx):
             "orientation": float(s["orientation"]),
             "rotation0": rot[0], "rotation1": rot[1],
             "rotation2": rot[2], "rotation3": rot[3],
-            "spawntimesecs": _gi(s, "spawntimesecs", 300),
+            "spawntimesecs": RESPAWN_OVERRIDE.get(int(s["id"]), _gi(s, "spawntimesecs", 300)),
             "animprogress": _gi(s, "animprogress", 255), "state": _gi(s, "state"),
             "ScriptName": "", "VerifiedBuild": 0,
             "Comment": gen_tag,
