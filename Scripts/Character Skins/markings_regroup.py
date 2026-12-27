@@ -141,7 +141,8 @@ FORCE_CLEAN |= {(4, 0, c) for c in (34, 35, 36, 37)} | {(4, 1, c) for c in (26, 
 # marked colours whose paint is on the face only: the clean colour uses the marked colour's OWN body, _Extra and underwear
 # (one art, one tone); only the face rows are rebuilt (ACI-459). A recoloured base kept its opaque underwear, so chest
 # and thighs stayed in the base's tone.
-OWN_BODY = {(3, 0, 28), (3, 0, 29), (3, 1, 28), (3, 1, 29)}
+OWN_BODY = {(3, 0, 28), (3, 0, 29), (3, 1, 28), (3, 1, 29),
+            (7, 0, 13), (7, 0, 14), (7, 1, 5), (7, 1, 13), (7, 1, 14)}      # Cultist gnomes (ACI-647)
 # the body is painted too: the recoloured base stays, but the skin in its opaque underwear moves with it (ACI-459)
 UNDERWEAR_MOVES = {(3, 1, 32)}
 SUBRACE_COPIES = {(3, 0): ('Wildhammer', list(range(9))), (3, 1): ('Wildhammer', list(range(9))),
