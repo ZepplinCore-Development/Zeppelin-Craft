@@ -1,0 +1,29 @@
+{
+ "key": "earthwarden_shaman",
+ "kicker": "Class update",
+ "title": "Earthwarden, the Shaman Tank",
+ "meta": "Damage numbers: level 80, before gear",
+ "opener": "Shamans have a fourth talent tree, Earthwarden, built for tanking with a shield.",
+ "blurb": "A fourth talent tree for shamans who want to hold the line with a shield.",
+ "points": [
+  "Rocksteady: each stack adds 3% block chance, up to 12 stacks. Each block uses one",
+  "Melee hits and Rockslam build Rocksteady once you take its talents",
+  "Rockslam hits harder the more block value you have",
+  "Rockbiter Weapon now gives Strength and 20% more threat",
+  "Trainers teach Earthen Reprisal (level 6), the taunt Ancestral Warcry (10), Rockslam (20) and Rocksurge (24)",
+  "Enhancement also has new talents: Shock and Awe, Wolf's Hunger and Improved Lava Lash"
+ ],
+ "panels": [
+  {
+   "spells": [
+    900119,
+    900263,
+    900121,
+    900223,
+    900116,
+    900173
+   ]
+  }
+ ],
+ "issue": "ACF-164"
+}
