@@ -118,10 +118,10 @@ UPDATE `creature_template` SET `DamageModifier` = 1.5 WHERE `entry` = 39582;   -
 -- The donor chain: Sassy 38387 (REWARD_QUEST 25251) makes the player cast 83594 at
 -- the vehicle; 39598 answers SPELLHIT 83594 with 50630 Eject All Passengers and
 -- despawns. In AC the answer never comes: a player in seat 7638 (CAN_CONTROL) charms
--- the vehicle, and Unit::UpdateCharmAI swaps its SmartAI for PossessedAI until the
--- rider is out, so 39598's own rows (event flag 0x200 or not) do not run.
+-- the vehicle, and SmartScript::ProcessEvent skips every row of a charmed creature
+-- that lacks event flag 0x200 (WHILE_CHARMED). 39598's rows do not carry it.
 --
--- So Sassy, whose AI does run, takes the player out: EXIT_VEHICLE (203) on the quest
+-- So Sassy, who is never charmed, takes the player out: EXIT_VEHICLE (203) on the quest
 -- invoker. The shredder is the player's minion (73991, SummonProperties 827), and
 -- Unit::_ExitVehicle dismisses it. On foot the action does nothing.
 UPDATE `smart_scripts` SET
