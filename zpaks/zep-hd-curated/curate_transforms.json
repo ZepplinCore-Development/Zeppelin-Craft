@@ -14648,5 +14648,29 @@
     ]
    }
   ]
+ },
+ "creature/succubus/succubus.m2": {
+  "source": "patch-hd-creatures-mounts",
+  "note": "I-490 portrait camera: auto framing (zep model portrait-fix, ratio 0.9, y -0.15, min share 0.3, head at 0,0,1.74,0.58, view 20,5).",
+  "base_sha256": "660d2cf6148271a758cfb13f5b1c74c00f0a91b725c31eea3ce59e89eac38458",
+  "ops": [
+   {
+    "op": "m2.camera.set",
+    "index": 0,
+    "pos": [
+     1.1355,
+     0.4133,
+     1.8918
+    ],
+    "target": [
+     -0.0038,
+     -0.0014,
+     1.7858
+    ],
+    "fov": 0.7
+   }
+  ],
+  "result_sha256": "7e42f55229567d4e44483a52f834df55124675780a7182a166ff4b942a22b03f",
+  "base_winner": true
  }
 }

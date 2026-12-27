@@ -99034,8 +99034,8 @@
 "5a7d1f36e9b2f4af250cf3719fcd47b182c0ca79"
 ],
 "CREATURE/SUCCUBUS/SUCCUBUS.M2":[
-"patch-hd-creatures-mounts",
-"488f2b2a9ceaa7d17a52c61185484337c56134a2"
+"patch-hd-creatures-mounts+fixed",
+"449dce65c3335e3549586556cfb91b528b4f438e"
 ],
 "CREATURE/SUCCUBUS/SUCCUBUS00.SKIN":[
 "patch-hd-creatures-mounts",
