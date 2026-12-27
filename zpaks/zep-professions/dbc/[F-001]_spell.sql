@@ -2441,8 +2441,10 @@ INSERT INTO `spell` SET
     `effect_bonus_multiplier_1` = 1.0;
 
 -- Skinning ranks: SpellFamily 14, mask 8 (so the knives' and Flayer's cast time mods hit them)
--- and a 2.0 s base cast (index 11). Flayer is a flat -1.0 s, so a 1.0 s base made it instant (ACI-649).
-UPDATE spell SET spell_class_set = 14, spell_class_mask_1 = 8, cast_time_index = 11 WHERE ID IN (8613, 8617, 8618, 10768, 32678, 50305);
+-- and a flat 2.0 s base cast (index 5). Flayer is a flat -1.0 s, so a 1.0 s base made it instant (ACI-649).
+-- Not index 11: it loses 0.1 s per level down to 1.0 s. The server ignores that part, but the client counts
+-- skill / 5 as the level, so from skill 50 a Worgen's own client got 0 s and skipped the cast animation.
+UPDATE spell SET spell_class_set = 14, spell_class_mask_1 = 8, cast_time_index = 5 WHERE ID IN (8613, 8617, 8618, 10768, 32678, 50305);
 
 -- Retarget the Worgen racial Flayer (68978) onto the relocated Skinning family.
 -- mod-worgoblin INSERTs Flayer as SpellFamily 3 (Mage) with its cast-time spellmod
