@@ -8,10 +8,12 @@
 -- lose the Stormwind chain (Lost Isles equivalent: ACI-375). Shape follows stock 1688/1689:
 --
 --   91252 The Darkbinder: a Forsaken warlock, Darkbinder Ulric (900968), works his
---         binding rites alone in the hollow below Stormglen (-2380, 1580); bring back his
---         Bloodstone Choker (85484, quest drop). First placed inside the Veteran Dark Ranger
---         camp (-2130, 1618): ten level-11 rangers killed a level-15 test warlock four times
---         (fleet run 16), so he now stands 60 yd from any hostile and ~100 yd from Vitus
+--         binding rites alone on the ledge above Tal'doren, the northeast corner of the
+--         Blackwald (-1968, 1257); bring back his Bloodstone Choker (85484, quest drop).
+--         Not in the Veteran Dark Ranger camp (-2130, 1618): ten level-11 rangers kill the
+--         player. Not in the hollow below Stormglen (-2380, 1580): it lies on the path, and
+--         passing level 10 players ran into him. The ledge is 68 yd from the nearest creature
+--         (friendly Feral Worgen) and 76 yd from the nearest node or quest object
 --   91253 The Binding: the choker, attuned (85485, spell 900950 = clone of stock 7728),
 --         at the Summoning Circle beside Vitus calls the stock Summoned Voidwalker 5676;
 --         subdue it -> Summon Voidwalker (11520)
@@ -67,11 +69,11 @@ DELETE FROM creature_loot_template WHERE Entry = @ULRIC;
 INSERT INTO creature_loot_template (Entry, Item, Reference, Chance, QuestRequired, LootMode, GroupId, MinCount, MaxCount, Comment) VALUES
   (@ULRIC, @CHOKER, 0, 100, 1, 1, 0, 1, 1, 'Darkbinder Ulric - Bloodstone Choker (I-506)');
 
--- Alone in the hollow below Stormglen (server heightmap; walkable slope down from the village).
+-- Alone on the ledge above Tal'doren (server heightmap; steepest ground on the way up is 31 deg).
 -- Hand spawn block 14090000-14090099 (ACI-504..506).
 DELETE FROM creature WHERE guid = 14090007;
 INSERT INTO creature (guid, id, map, spawnMask, phaseMask, position_x, position_y, position_z, orientation, spawntimesecs, wander_distance, MovementType) VALUES
-  (14090007, @ULRIC, 0, 1, 8, -2380.0, 1580.0, -4.1, 2.2, 120, 0, 0);
+  (14090007, @ULRIC, 0, 1, 8, -1968.0, 1257.0, -58.88, 2.81, 120, 0, 0);
 
 -- Summoning Circle (stock 92015, focus 83) beside Vitus; the event summons 5676 inside it
 DELETE FROM gameobject WHERE guid = 7590001;
@@ -134,8 +136,8 @@ INSERT INTO quest_template SET
   RequiredItemId1 = @CHOKER,
   RequiredItemCount1 = 1,
   LogTitle = 'The Darkbinder',
-  LogDescription = 'Kill Darkbinder Ulric in the hollow below Stormglen and bring his Bloodstone Choker to Vitus Darkwalker.',
-  QuestDescription = 'The Forsaken did not come to Gilneas with only bows and plague. They brought a darkbinder, $N, a dead man who bends the Void to his will, and he works his rites in the hollow just below this village. Bold, or foolish.$B$BHis power lives in a bloodstone choker. Take it from him. In the right hands that choker can teach you to command what he only cowers before.$B$BKill him, and bring the choker to me.',
+  LogDescription = 'Kill Darkbinder Ulric on the ledge above Tal''doren, in the northeast corner of the Blackwald, and bring his Bloodstone Choker to Vitus Darkwalker.',
+  QuestDescription = 'The Forsaken did not come to Gilneas with only bows and plague. They brought a darkbinder, $N, a dead man who bends the Void to his will, and he works his rites on a ledge above Tal''doren, in the northeast corner of the Blackwald, where few ever walk. Bold, or foolish.$B$BHis power lives in a bloodstone choker. Take it from him. In the right hands that choker can teach you to command what he only cowers before.$B$BKill him, and bring the choker to me.',
   QuestCompletionLog = 'Return to Vitus Darkwalker.';
 
 INSERT INTO quest_template SET
@@ -181,16 +183,37 @@ INSERT INTO creature_questender (id, quest) VALUES (@VITUS, @Q_DARK), (@VITUS, @
 -- ---------------------------------------------------------------------------
 -- Quest POIs (539 = Gilneas WorldMapArea; 545 does not exist, ACI-504)
 -- ---------------------------------------------------------------------------
-DELETE FROM quest_poi WHERE QuestID IN (@Q_DARK, @Q_BIND);
+-- 91252: zep world quest poi-area 91252 --auto --turn-in --map 0 --phase 8
+DELETE FROM `quest_poi` WHERE `QuestID` IN (91252);
+DELETE FROM `quest_poi_points` WHERE `QuestID` IN (91252);
+INSERT INTO `quest_poi` (`QuestID`, `id`, `ObjectiveIndex`, `MapID`, `WorldMapAreaId`, `Floor`, `Priority`, `Flags`, `VerifiedBuild`) VALUES
+(91252, 0, -1, 0, 539, 0, 0, 1, 0),
+(91252, 1, 4, 0, 539, 0, 0, 1, 0);
+INSERT INTO `quest_poi_points` (`QuestID`, `Idx1`, `Idx2`, `X`, `Y`, `VerifiedBuild`) VALUES
+(91252, 0, 0, -2425, 1498, 0),
+(91252, 0, 1, -2433, 1508, 0),
+(91252, 0, 2, -2441, 1518, 0),
+(91252, 0, 3, -2456, 1519, 0),
+(91252, 0, 4, -2462, 1504, 0),
+(91252, 0, 5, -2461, 1492, 0),
+(91252, 0, 6, -2454, 1481, 0),
+(91252, 0, 7, -2441, 1477, 0),
+(91252, 0, 8, -2426, 1483, 0),
+(91252, 1, 0, -1923, 1257, 0),
+(91252, 1, 1, -1935, 1285, 0),
+(91252, 1, 2, -1961, 1296, 0),
+(91252, 1, 3, -1985, 1286, 0),
+(91252, 1, 4, -2004, 1270, 0),
+(91252, 1, 5, -2015, 1240, 0),
+(91252, 1, 6, -1989, 1221, 0),
+(91252, 1, 7, -1963, 1226, 0),
+(91252, 1, 8, -1938, 1232, 0);
+DELETE FROM quest_poi WHERE QuestID = @Q_BIND;
 INSERT INTO quest_poi (QuestID, id, ObjectiveIndex, MapID, WorldMapAreaId, Floor, Priority, Flags, VerifiedBuild) VALUES
-  (@Q_DARK, 0, -1, 0, 539, 0, 0, 1, 0),
-  (@Q_DARK, 1, 4,  0, 539, 0, 0, 1, 0),
   (@Q_BIND, 0, -1, 0, 539, 0, 0, 1, 0),
   (@Q_BIND, 1, 0,  0, 539, 0, 0, 1, 0);
-DELETE FROM quest_poi_points WHERE QuestID IN (@Q_DARK, @Q_BIND);
+DELETE FROM quest_poi_points WHERE QuestID = @Q_BIND;
 INSERT INTO quest_poi_points (QuestID, Idx1, Idx2, X, Y, VerifiedBuild) VALUES
-  (@Q_DARK, 0, 0, -2444, 1498, 0),
-  (@Q_DARK, 1, 0, -2380, 1580, 0),
   (@Q_BIND, 0, 0, -2444, 1498, 0),
   (@Q_BIND, 1, 0, -2455, 1486, 0);
 
