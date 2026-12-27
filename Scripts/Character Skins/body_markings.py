@@ -760,6 +760,10 @@ def split_markings(files, query, preview=None, table=None, extra=False):
                 body_r, _head_r, eye_r = regions(race, g)
                 layer = hue_paint(atlas(race, g, donor), layer, body_r, eye_r, *HUE_PAINT[(race, g, kind)])
                 how += ' - hue paint'
+            if extra and (race, g, kind) in DARK_LINES:
+                body_r, _head_r, eye_r = regions(race, g)
+                layer = dark_lines(atlas(race, g, donor), layer, body_r, eye_r, DARK_LINES[(race, g, kind)])
+                how += ' - dark lines'
             if extra and (race, g, kind) in FLAT:
                 body_r, head_r, eye_r = regions(race, g)
                 pd, pb = FLAT[(race, g, kind)]
@@ -1135,6 +1139,43 @@ def hue_paint(donor, old, body, eye, centre, reach, sat_ramp, val_ramp, mist=Non
     keep = ~body
     out[keep] = old[keep]
     return drop_bleed(out)
+
+
+# ACI-461: thin dark stripes baked on a far-off skin (troll female 37: the tone-matched cut kept the pale green skin
+# round every stripe and a patch of it on the chest). Only the dark lines are kept; their pink rim stays on the bake.
+# (race, sex, n) -> regions without any stripe, whose creases would pass for one
+DARK_LINES = {(8, 1, 111): ('Hand',)}
+
+
+def dark_lines(donor, old, body, eye, skip=(), lo=0.12, hi=0.3, size=15):
+    """512 RGBA layer: lines darker than the skin round them (neighbourhood median), soft-edged; old layer in the head."""
+    from lib.wardrobe.compositor import REGIONS as _R
+    rgb = np.asarray(donor, np.float32)
+    v = rgb.max(axis=2)
+    # box by box: across a box edge the median is another body part's skin, and the seam would pass for a stripe
+    bg, skin = np.zeros_like(v), np.zeros_like(rgb)
+    valid = body & ~eye
+    for n, box in _R.items():
+        x, y, w, h = (k * 2 for k in box)
+        sl = np.s_[y:y + h, x:x + w]
+        bg[sl] = ndimage.gaussian_filter(ndimage.median_filter(v[sl], size=size, mode='nearest'), 2, mode='nearest')
+        skin[sl] = np.dstack([ndimage.median_filter(rgb[sl][..., k], size=size, mode='nearest') for k in range(3)])
+        if n in skip:
+            valid[sl] = False
+    r = 1 - v / np.maximum(bg, 1)
+    inside = ndimage.binary_erosion(ndimage.binary_opening(bg > 24, iterations=2), iterations=3, border_value=1)
+    a = np.clip((r - lo) / (hi - lo), 0, 1) * (valid & inside)
+    lab, n = ndimage.label(a > 0.5, structure=np.ones((3, 3)))
+    keep = np.zeros(n + 1, bool)
+    for i, sl in enumerate(ndimage.find_objects(lab), 1):
+        own = lab[sl] == i
+        # a stripe is long and close to black somewhere; a fold in the skin is only a shade darker
+        keep[i] = sl[1].stop - sl[1].start >= 14 and own.sum() >= 20 and np.percentile(r[sl][own], 75) > 0.45
+    a *= ndimage.binary_dilation(keep[lab], iterations=2)
+    c = (rgb - (1 - a[..., None]) * skin) / np.maximum(a[..., None], 0.3)
+    out = np.dstack([np.clip(c, 0, 255), a * 255]).astype(np.uint8)
+    out[~body] = old[~body]
+    return out
 
 
 def drop_bleed(layer, max_px=12):

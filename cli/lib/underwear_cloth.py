@@ -38,6 +38,9 @@ def cloth_alpha(pairs):
     if n:
         size = ndimage.sum(solid, lab, range(1, n + 1))
         solid = np.isin(lab, 1 + np.flatnonzero(size >= MIN_CLOTH))
+    # one-pixel lines (the resampled border column of the HD atlases) are no cloth, thin tips next to cloth are
+    thick = ndimage.binary_opening(solid, np.ones((2, 2)))
+    solid &= ndimage.binary_dilation(thick, iterations=2)
     inner = ndimage.binary_erosion(solid, border_value=1)
     near = ndimage.binary_dilation(solid, iterations=2)
     a = np.where(inner, 1.0, np.where(near, a, 0.0))
@@ -68,15 +71,26 @@ def with_alpha(blob: bytes, alpha: Image.Image) -> bytes:
 
 
 def run(craft: Path, query, race: int, sex: int, colours, write=False):
-    """Returns [(texture path, share of the region that is cloth)]. All the colours must wear the same garment."""
-    roots = [craft / 'zpaks' / z / 'mpq' / 'source-assets' for z in ('zep-skin-expansion',)]
+    """Returns [(texture path, share of the region that is cloth)]. All the colours must wear the same garment.
+
+    A texture of the HD pack (PATCH-Q, which loads after PATCH-L) is not rewritten: its cut copy goes to
+    zep-skin-expansion as <stem>_cloth.blp, and the CharSections row has to name that copy."""
+    ours = craft / 'zpaks' / 'zep-skin-expansion' / 'mpq' / 'source-assets'
+    hd = craft / 'zpaks' / 'zep-hd-curated' / 'mpq' / 'parsed-assets'
 
     def find(rel):
         rel = rel.replace('\\\\', '\\').replace('\\', '/')
-        for r in roots:
-            if (r / rel).is_file():
-                return r / rel
-        raise FileNotFoundError(f'{rel}: not in zep-skin-expansion (only our own files are rewritten)')
+        rel = rel.replace('_cloth.blp', '.blp')     # the row already names the copy: cut the original again
+        for path in (ours / rel, hd / rel.upper()):
+            if path.is_file():
+                return path
+        raise FileNotFoundError(f'{rel}: not in zep-skin-expansion or zep-hd-curated')
+
+    def target(path):
+        if path.is_relative_to(ours):
+            return path
+        rel = next(r[c] for r in rows for c in REGION if int(r['base_section']) == 4 and r[c] and find(r[c]) == path).replace('\\\\', '\\').replace('\\', '/')
+        return ours / (rel.replace('_cloth.blp', '.blp')[:-4] + '_cloth.blp')
 
     rows = query(f"SELECT base_section, color_index, texture_1, texture_2 FROM charsections WHERE race = {race} AND "
                  f"gender = {sex} AND base_section IN (0, 4) AND type = 0 "
@@ -98,11 +112,11 @@ def run(craft: Path, query, race: int, sex: int, colours, write=False):
         cloth = float((np.asarray(alpha) > 127).mean())
         for u in own:
             blob = with_alpha(u.read_bytes(), alpha)
+            out = target(u)
             if write:
-                u.write_bytes(blob)
-                rel = u.relative_to(roots[0])
-                parsed = roots[0].parent / 'parsed-assets' / str(rel).upper()
-                parsed.parent.mkdir(parents=True, exist_ok=True)
-                parsed.write_bytes(blob)
-            result.append((u, cloth))
+                parsed = ours.parent / 'parsed-assets' / str(out.relative_to(ours)).upper()
+                for path in (out, parsed):
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    path.write_bytes(blob)
+            result.append((out, cloth))
     return result

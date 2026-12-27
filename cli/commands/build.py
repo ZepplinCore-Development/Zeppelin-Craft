@@ -536,9 +536,12 @@ def underwear_cloth_cmd(ctx, race, sex, colours, write):
     \b
     - Colours wearing a different garment (troll male 37 and 38) need their own run.
     - A texture shared by several colours changes for all of them.
+    - An HD pack texture (death knight and stock colours, PATCH-Q) gets a cut copy <stem>_cloth.blp in
+      zep-skin-expansion; point its charsections row at the copy, then ship PATCH-Z too.
     - The files are gitignored: re-run after mod907_import.py writes them again.
     Example, Sand Troll male:
         zep build underwear-cloth -r 8 -s 0 -c 22 -c 32 -c 33 -c 34 -c 35 -c 36 -c 39 -c 40 --write
+    Troll female: -s 1, colours 22, 24-30, 32-36, 39, 40, and 15-17 (death knight).
     """
     from commands.wardrobe import _dbc_query_fn
     from lib import underwear_cloth

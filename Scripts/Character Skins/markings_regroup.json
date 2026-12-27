@@ -5209,7 +5209,7 @@
      "id": 102566,
      "file": "Character\\Troll\\Female\\TrollFemaleMarkFace21.blp",
      "sources": [
-      "baked split of colour(s) 37 (cut 37/19, body+face)"
+      "baked split of colour(s) 37 (cut 37/19 - dark lines, body+face)"
      ]
     },
     {
@@ -5409,7 +5409,7 @@
      "id": 102588,
      "file": "Character\\Troll\\Female\\TrollFemaleMarkBody21.blp",
      "sources": [
-      "baked split of colour(s) 37 (cut 37/19, body+face)"
+      "baked split of colour(s) 37 (cut 37/19 - dark lines, body+face)"
      ]
     },
     {
