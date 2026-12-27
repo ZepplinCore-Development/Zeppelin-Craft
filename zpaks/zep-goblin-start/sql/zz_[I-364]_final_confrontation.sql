@@ -111,3 +111,21 @@ UPDATE `creature_template` SET `faction` = 2159 WHERE `entry` = 48962;   -- Keza
 -- Takes effect on his next respawn (Creature::Respawn -> SelectLevel) after
 -- `.reload creature_template 39582`, or at boot.
 UPDATE `creature_template` SET `DamageModifier` = 1.5 WHERE `entry` = 39582;   -- Trade Prince Gallywix (was 4)
+
+-- ---------------------------------------------------------------------------
+-- 4. Handing in 25251 from the shredder left the player in the shredder
+-- ---------------------------------------------------------------------------
+-- The donor chain: Sassy 38387 (REWARD_QUEST 25251) makes the player cast 83594 at
+-- the vehicle; 39598 answers SPELLHIT 83594 with 50630 Eject All Passengers and
+-- despawns. In AC the answer never comes: a player in seat 7638 (CAN_CONTROL) charms
+-- the vehicle, and Unit::UpdateCharmAI swaps its SmartAI for PossessedAI until the
+-- rider is out, so 39598's own rows (event flag 0x200 or not) do not run.
+--
+-- So Sassy, whose AI does run, takes the player out: EXIT_VEHICLE (203) on the quest
+-- invoker. The shredder is the player's minion (73991, SummonProperties 827), and
+-- Unit::_ExitVehicle dismisses it. On foot the action does nothing.
+UPDATE `smart_scripts` SET
+  `action_type` = 203,
+  `action_param1` = 0,
+  `comment` = 'Sassy Hardwrench - On Quest 25251 Rewarded - Player Exits Vehicle (shredder 39598)'
+WHERE `source_type` = 0 AND `entryorguid` = 38387 AND `id` = 13 AND `event_type` = 20 AND `event_param1` = 25251;
