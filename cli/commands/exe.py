@@ -300,8 +300,8 @@ def _md5(path: Path) -> str:
     return h.hexdigest()
 
 
-def _source_members() -> dict:
-    out = SOURCE_BUILD_DIR / 'src' / 'bin' / 'Win'
+def _source_members(build_dir: Path = SOURCE_BUILD_DIR) -> dict:
+    out = build_dir / 'src' / 'bin' / 'Win'
     meta = {}
     for name in SOURCE_MEMBERS:
         path = out / name
@@ -321,17 +321,96 @@ def exe_source():
     """Source-built x64 client (wowdecomp, F-223/F-224): reproducible build and hash-checked shipping."""
 
 
+def _variant_options(f):
+    f = click.option('--slot', default=None, metavar='NAME',
+                     help="Separate build folder to use (default 'ship' with --without). Alone it builds every "
+                          'committed patch, apart from the shared source tree.')(f)
+    return click.option('--without', multiple=True, metavar='NNNN',
+                        help='Leave this wowdecomp-client patch out (repeat, or 0191,0194).')(f)
+
+
+def _build_variant(craft_root: Path, without, slot):
+    """`source build --without`: upstream + the committed patches minus some, in a checkout of its own."""
+    import json
+    from lib import build_guard, source_variant as sv
+    try:
+        with sv.slot_lock(slot or sv.DEFAULT_SLOT) as root:
+            patches = sv.committed_patches(craft_root, SOURCE_ZPAK)
+            held, left_out = sv.split(patches, without)
+            stamp_path = root / 'src' / 'bin' / 'Win' / SOURCE_STAMP
+            stamp_path.unlink(missing_ok=True)              # a failed build must not leave a shippable stamp
+            commit = sv.checkout(root, patches, held, left_out)
+            sv.prepare(root, SOURCE_BUILD_DIR)
+            click.echo(f"source {commit[:8]} = upstream {sv.BASE} + {len(held)} of {len(patches)} patches, in {root}")
+            for n in left_out:
+                click.echo(f"  left out: {n}")
+            rc = build_guard.run(['bash', str(root / 'build.sh')], echo=click.echo).rc
+            if rc != 0:
+                raise click.ClickException(f"build.sh failed (exit {rc}); see {root / 'build.log'}. A compile error "
+                                           "in a held patch can mean it needs a left-out one")
+            meta = _source_members(root)
+            stamp = {'head': commit, 'upstream': sv.BASE, 'held': sv.fingerprint(patches, held), 'left_out': left_out,
+                     'files': {n: meta[n]['checksum'] for n in SOURCE_MEMBERS}}
+            stamp_path.write_text(json.dumps(stamp, indent=2))
+    except sv.VariantError as e:
+        raise click.ClickException(str(e))
+    for name in SOURCE_MEMBERS:
+        click.echo(f"  {name:18s} {meta[name]['size_mb']:6.2f} MB  md5={meta[name]['checksum']}")
+    click.echo(f"  combined           md5={_combined(meta)}")
+
+
+def _check_variant(craft_root: Path, without, root: Path):
+    """The stamped --without build in `root`, checked against its files, checkout and Craft's patches."""
+    import json
+    from lib import source_variant as sv
+    stamp_path = root / 'src' / 'bin' / 'Win' / SOURCE_STAMP
+    if not stamp_path.is_file():
+        raise click.ClickException(f"no finished build in {root}: run `zep build exe source build` with the same options")
+    stamp = json.loads(stamp_path.read_text())
+    meta = _source_members(root)
+    if stamp['files'] != {n: meta[n]['checksum'] for n in SOURCE_MEMBERS}:
+        raise click.ClickException(f"the files in {root}/src/bin/Win are not the ones that build made: rebuild")
+    if sv.checkout_state(root) != (stamp['head'], False):
+        raise click.ClickException(f"{root}/src was moved or edited after the build: rebuild")
+    patches = sv.committed_patches(craft_root, SOURCE_ZPAK)
+    held, left_out = sv.split(patches, without)
+    if sv.fingerprint(patches, held) != stamp['held']:
+        extra = [n for n in held if n not in stamp['held']]
+        gone = [n for n in stamp['held'] if n not in held]
+        changed = [n for n in held if n in stamp['held'] and sv.fingerprint(patches, [n])[n] != stamp['held'][n]]
+        raise click.ClickException(
+            "the build does not hold the patches you asked to ship."
+            + (f"\n  not in the build (add to --without, or rebuild): {', '.join(extra)}" if extra else '')
+            + (f"\n  in the build but left out here or no longer committed: {', '.join(gone)}" if gone else '')
+            + (f"\n  changed since the build (rebuild): {', '.join(changed)}" if changed else ''))
+    state = {'head': stamp['head'][:8], 'upstream': stamp['upstream'], 'patches': len(held)}
+    return state, meta, left_out
+
+
 @exe_source.command('build')
+@_variant_options
 @click.pass_context
-def exe_source_build(ctx):
+def exe_source_build(ctx, without, slot):
     """Build WowClient64.exe from the source tree as it is (uncommitted edits included, for testing).
 
     Writes bin/Win/build-source.json beside the output: the source revision, whether src had
     uncommitted edits, and whether every commit is captured as a wowdecomp-client patch. `ship` reads
     it and refuses a build that is not reproducible from Zeppelin-Craft.
+
+    With --without (or --slot) the shared source tree is not used at all: the build is upstream plus
+    the COMMITTED wowdecomp-client patches minus the named ones, in Zeppelin-Tools/wowdecomp-variants/<slot>/
+    (output src/bin/Win, own build.log and WowClient64.map). Stops and names the patch when one does not
+    apply without a left-out one. The first build of a slot is a full one, later ones are incremental.
+    Parallel builds need different slots.
+
+    \b
+    zep build exe source build --without 0191,0194
+    zep client drive <dir> --exe <slot>/src/bin/Win/WowClient64.exe      (test it)
+    zep build exe source ship  --without 0191,0194 --activate
     """
     import json
-    import subprocess
+    if without or slot:
+        return _build_variant(ctx.obj['craft_root'], without, slot)
     state = _source_state(ctx.obj['craft_root'])
     captured = not state['dirty'] and state['ours'] == state['patches']
     click.echo(f"source {state['head']} = upstream {state['upstream']} + {state['ours']} commit(s); "
@@ -352,31 +431,45 @@ def exe_source_build(ctx):
 @click.option('--activate', is_flag=True,
               help='Write the register entry: the launcher then pushes the client to players. Default: stage only.')
 @click.option('--dry-run', is_flag=True, help='Report only; copy nothing.')
+@_variant_options
 @click.pass_context
-def exe_source_ship(ctx, activate, dry_run):
+def exe_source_ship(ctx, activate, dry_run, without, slot):
     """Stage the built client for the launcher, skipping an identical rebuild.
 
     The combined checksum of WowClient64.exe and XvidDecoder.dll is compared with the registered
     WowClient64 entry. Identical: nothing is staged and the version is not bumped. Changed: the members
     are copied to nginx/wow/EXE64/ and the entry that --activate would write (version + 1) is printed.
     Refuses a test build (one made from uncommitted or uncaptured source).
+
+    With --without (or --slot) it ships the build that `source build` made with the same options. Name
+    every patch the build does not hold, also ones committed after it was made; it refuses when the
+    build's patch list, its files or its checkout do not match. The register entry lists what was left out.
     """
     from lib.env import NGINX_PATH
     from lib.patch_register import format_version, load_register, next_version, save_register
 
     import json
-    state = _source_state(ctx.obj['craft_root'])
-    meta = _source_members()
-    stamp_path = SOURCE_BUILD_DIR / 'src' / 'bin' / 'Win' / SOURCE_STAMP
-    stamp = json.loads(stamp_path.read_text()) if stamp_path.is_file() else None
-    # Only a build of fully captured source ships: reproducible from Zeppelin-Craft, and the binaries
-    # on disk are the ones that build produced.
-    if not stamp or not stamp.get('captured'):
-        raise click.ClickException("the current build is a test build (uncaptured source) or has no stamp: "
-                                   f"commit in src, `zep forge build-patch --name {SOURCE_ZPAK}`, then "
-                                   "`zep build exe source build` again")
-    if stamp.get('head') != state['head'] or stamp.get('files') != {n: meta[n]['checksum'] for n in SOURCE_MEMBERS}:
-        raise click.ClickException("bin/Win does not match the stamped build (source moved or files changed): rebuild")
+    left_out = []
+    if without or slot:
+        from lib import source_variant as sv
+        try:
+            root = ctx.with_resource(sv.slot_lock(slot or sv.DEFAULT_SLOT))    # no rebuild while we copy
+            state, meta, left_out = _check_variant(ctx.obj['craft_root'], without, root)
+        except sv.VariantError as e:
+            raise click.ClickException(str(e))
+    else:
+        state = _source_state(ctx.obj['craft_root'])
+        meta = _source_members()
+        stamp_path = SOURCE_BUILD_DIR / 'src' / 'bin' / 'Win' / SOURCE_STAMP
+        stamp = json.loads(stamp_path.read_text()) if stamp_path.is_file() else None
+        # Only a build of fully captured source ships: reproducible from Zeppelin-Craft, and the binaries
+        # on disk are the ones that build produced.
+        if not stamp or not stamp.get('captured'):
+            raise click.ClickException("the current build is a test build (uncaptured source) or has no stamp: "
+                                       f"commit in src, `zep forge build-patch --name {SOURCE_ZPAK}`, then "
+                                       "`zep build exe source build` again")
+        if stamp.get('head') != state['head'] or stamp.get('files') != {n: meta[n]['checksum'] for n in SOURCE_MEMBERS}:
+            raise click.ClickException("bin/Win does not match the stamped build (source moved or files changed): rebuild")
     combined = _combined(meta)
     register = load_register(NGINX_PATH)
     prev = register.get('patches', {}).get(SOURCE_KEY)
@@ -397,11 +490,14 @@ def exe_source_ship(ctx, activate, dry_run):
         'size_mb': round(sum(meta[n]['size_mb'] for n in SOURCE_MEMBERS), 2),
         'checksum': combined,
         'source': f"{state['head']} (upstream {state['upstream']} + {state['patches']} patches)",
+        'left_out': left_out,          # committed patches this build does not hold (--without)
         'last_modified': datetime.utcnow().isoformat() + 'Z',
         'files': [{'name': n, 'checksum': meta[n]['checksum'], 'size_mb': meta[n]['size_mb']} for n in SOURCE_MEMBERS],
     }
     was = f"v{format_version(prev['version'])} md5 {prev.get('checksum')}" if prev else 'not registered'
     click.echo(f"{SOURCE_KEY}: changed ({was} -> md5 {combined})")
+    for n in left_out:
+        click.echo(f"  left out: {n}")
 
     if dry_run:
         click.echo(f"[DRY RUN] would stage {', '.join(SOURCE_MEMBERS)} to {NGINX_PATH / SOURCE_SERVE_DIR}")
