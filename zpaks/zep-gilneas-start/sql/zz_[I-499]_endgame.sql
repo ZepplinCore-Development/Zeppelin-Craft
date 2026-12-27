@@ -30,9 +30,10 @@
 --     teleport the rider back to the Keel Harbor dock beside Lorna 43727, despawn the gunship and the crew.
 --
 -- Deck coordinates: gunship origin (-1110, 2170, 60), orientation 0, so a ship-local point (lx, ly, lz) is
--- world (-1110 + lx, 2170 + ly, 60 + lz). Local deck points are the ICC Orgrim's Hammer ones (same WMO
--- geometry, boss_icecrown_gunship_battle.cpp: teleport exit (7.46, 0.16, 35.73), battle mage (13.59, 0.39,
--- 34.99), Saurfang path (30.44, 0.15, 36.11) / (21.36, -3.06, 35.43) / (18.17, -17.36, 35.67)).
+-- world (-1110 + lx, 2170 + ly, 60 + lz). The crew is rooted and never drops to the floor, so every z below is
+-- the plank height measured in the drawn ND_HordeGunship_000.wmo triangles at that x y (ACI-546), NOT the ICC
+-- gunship script's z (0.4-4.8 yd above this deck). Main deck: local z 34.3 (lx 4) rising to 35.0 (lx 19); from
+-- lx 20 a 21 degree ramp goes down to the flat bow deck, z 30.10 from lx 36 on. Nobody stands on the ramp.
 --
 -- Limits: the gunship is a shared world object while it exists (AC has no personal GOs), so two players
 -- doing the quest at the same moment see two ships at one spot; each Lorna owns and removes her own ship.
@@ -150,7 +151,7 @@ INSERT INTO smart_scripts SET
   entryorguid = 4375100, source_type = 9, id = 0, link = 0,
   event_type = 0, event_flags = 512,
   action_type = 12, action_param1 = 900969, action_param2 = 3, action_param3 = 300000, action_param6 = 1,
-  target_type = 8, target_x = -1104.5, target_y = 2167.0, target_z = 95.9, target_o = 0,
+  target_type = 8, target_x = -1104.5, target_y = 2167.0, target_z = 94.35, target_o = 0,
   comment = 'Hippogryph (ride) - Actionlist - Summon Lorna Crowley (deck) on the deck now; she raises the gunship (personal: viewer = the rider, ACI-312)';
 INSERT INTO smart_scripts SET
   entryorguid = 4375100, source_type = 9, id = 1, link = 0,
@@ -198,26 +199,26 @@ INSERT INTO smart_scripts SET
   entryorguid = 4375100, source_type = 9, id = 8, link = 0,
   event_type = 0, event_flags = 512,
   action_type = 12, action_param1 = 43567, action_param2 = 3, action_param3 = 300000, action_param6 = 1,
-  target_type = 8, target_x = -1079.56, target_y = 2170.15, target_z = 96.2, target_o = 3.1416,
-  comment = 'Hippogryph (ride) - Actionlist - Summon Korm Bonegrind at the bow (ship-local 30.44, 0.15, 36.11)';
+  target_type = 8, target_x = -1073.0, target_y = 2170.15, target_z = 90.1, target_o = 3.1416,
+  comment = 'Hippogryph (ride) - Actionlist - Summon Korm Bonegrind on the flat bow deck (ship-local 37, 0.15, 30.10)';
 INSERT INTO smart_scripts SET
   entryorguid = 4375100, source_type = 9, id = 9, link = 0,
   event_type = 0, event_flags = 512,
   action_type = 12, action_param1 = 42141, action_param2 = 3, action_param3 = 300000, action_param6 = 1,
-  target_type = 8, target_x = -1096.42, target_y = 2170.39, target_z = 95.1, target_o = 3.1416,
-  comment = 'Hippogryph (ride) - Actionlist - Summon Gunship Grunt (ship-local 13.58, 0.39, 34.99)';
+  target_type = 8, target_x = -1096.42, target_y = 2170.39, target_z = 94.71, target_o = 3.1416,
+  comment = 'Hippogryph (ride) - Actionlist - Summon Gunship Grunt (ship-local 13.58, 0.39, 34.71)';
 INSERT INTO smart_scripts SET
   entryorguid = 4375100, source_type = 9, id = 10, link = 0,
   event_type = 0, event_flags = 512,
   action_type = 12, action_param1 = 42141, action_param2 = 3, action_param3 = 300000, action_param6 = 1,
-  target_type = 8, target_x = -1088.64, target_y = 2166.94, target_z = 95.5, target_o = 3.1416,
-  comment = 'Hippogryph (ride) - Actionlist - Summon Gunship Grunt (ship-local 21.36, -3.06, 35.43)';
+  target_type = 8, target_x = -1092.5, target_y = 2166.94, target_z = 94.87, target_o = 3.1416,
+  comment = 'Hippogryph (ride) - Actionlist - Summon Gunship Grunt (ship-local 17.5, -3.06, 34.87)';
 INSERT INTO smart_scripts SET
   entryorguid = 4375100, source_type = 9, id = 11, link = 0,
   event_type = 0, event_flags = 512,
   action_type = 12, action_param1 = 42141, action_param2 = 3, action_param3 = 300000, action_param6 = 1,
-  target_type = 8, target_x = -1091.83, target_y = 2152.64, target_z = 95.8, target_o = 1.5708,
-  comment = 'Hippogryph (ride) - Actionlist - Summon Gunship Grunt (ship-local 18.17, -17.36, 35.67)';
+  target_type = 8, target_x = -1091.83, target_y = 2152.64, target_z = 95.15, target_o = 1.5708,
+  comment = 'Hippogryph (ride) - Actionlist - Summon Gunship Grunt (ship-local 18.17, -17.36, 35.15)';
 INSERT INTO smart_scripts SET
   entryorguid = 4375100, source_type = 9, id = 12, link = 0,
   event_type = 0, event_flags = 512,
