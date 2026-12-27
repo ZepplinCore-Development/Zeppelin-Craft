@@ -1,0 +1,455 @@
+From 63cc980ed7134e662ad6f0b92fbcaac82039e26d Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Mon, 28 Dec 2026 05:11:28 +0800
+Subject: [PATCH] perf: a character's shadow parts are drawn once per bone
+ palette, whatever their order (ACI-480)
+
+- the client loads the 64-bone skin profile, whose parts of one palette do not follow each other, so joining neighbours saved little
+- merged geometry carries one more index run per palette (alpha-tested parts: per palette and texture); replaces the neighbour merge
+- hdShadowMerge 0 = part by part, as before
+- the terrain shadow query prefetches the chunk boxes it tests
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
+---
+ Engine/Source/Model2/M2Model.cpp       | 236 +++++++++++++++++++------
+ Engine/Source/Model2/M2Model.h         |  22 ++-
+ WoW/Source/WorldClient/ShadowQuery.cpp |   9 +
+ 3 files changed, 211 insertions(+), 56 deletions(-)
+
+diff --git a/Engine/Source/Model2/M2Model.cpp b/Engine/Source/Model2/M2Model.cpp
+index 3efa399f..a9ccd7ba 100644
+--- a/Engine/Source/Model2/M2Model.cpp
++++ b/Engine/Source/Model2/M2Model.cpp
+@@ -63,11 +63,11 @@ CM2ModelCall::CM2ModelCall() {
+ 
+ // VERIFY: 35d86a94 auto
+ // OFFSET: 0x00823D50
+-void CModelBatchList::Add(CM2Model* model, uint32_t batchIndex) {
++void CModelBatchList::Add(CM2Model* model, uint32_t batchIndex, uint32_t shadowGroup) {
+     if (this->m_count < this->m_maxCount) {
+         this->m_batches[this->m_count].m_model = model;
+         this->m_batches[this->m_count].m_batchIndex = batchIndex;
+-        this->m_batches[this->m_count].m_merged = 0; // Zeppelin ACI-480
++        this->m_batches[this->m_count].m_shadowGroup = shadowGroup; // Zeppelin ACI-480
+         this->m_batches[this->m_count++].m_count = 1;
+     }
+ }
+@@ -2719,6 +2719,27 @@ int32_t CM2Model::SetIndices() {
+             }
+         }
+ 
++        // Zeppelin ACI-480: then the shadow casting parts once more, one run per shadow group (BuildShadowGroups counted them)
++        for (uint32_t g = 0; g < this->m_optGeo->m_shadowGroupCount; g++) {
++            for (uint32_t i = 0; i < this->m_optGeo->m_batchCount; i++) {
++                if (this->m_optGeo->m_batchShadowGroups[i] != g + 1) {
++                    continue; // of another group, of none, or a repeat (REPEATED)
++                }
++
++                M2BatchRange* range = &this->m_optGeo->m_batchRanges[this->m_optGeo->m_batches[i].m_skinSectionIndex];
++
++                for (uint32_t b = range->m_first; b <= range->m_last; b++) {
++                    uint16_t sectionIndex = skin->m_batches[b].m_skinSectionIndex;
++
++                    if (this->m_skinSections[sectionIndex]) {
++                        M2SkinSection* section = &skin->m_skinSections[sectionIndex];
++                        memcpy(indices, &skin->m_indices[section->IndexStart()], section->m_indexCount * sizeof(uint16_t));
++                        indices += section->m_indexCount;
++                    }
++                }
++            }
++        }
++
+         buf = this->m_optGeo->m_indexBuf;
+         g_theGxDevicePtr->BufUnlock(buf, 0);
+         buf->m_hasData = 1;
+@@ -2985,7 +3006,7 @@ void CM2Model::RenderBatchShadowMap(int32_t untextured, M2Batch* batch, const CM
+             instances = total - done;
+         }
+ 
+-        // Zeppelin ACI-480: also when this section reads more bones than the last upload held (merged sections)
++        // Zeppelin ACI-480: also when this section reads more bones than the last upload held (shadow groups)
+         if (total > 1 || !prevSection || section->m_boneComboIndex != prevSection->m_boneComboIndex || section->m_boneCount > prevSection->m_boneCount) {
+             float* constants = g_theGxDevicePtr->ShaderConstantsLock(GxSh_Vertex) + 31 * 4;
+             uint32_t registers = 0;
+@@ -3028,8 +3049,6 @@ void CM2Model::RenderBatchShadowMap(int32_t untextured, M2Batch* batch, const CM
+ // VERIFY: ef747db8 manual
+ // OFFSET: 0x00829E40
+ void CM2Model::RenderModelBatchListShadowMap(int32_t untextured, const CModelBatchList& list) {
+-    M2SkinSection merged[2]; // Zeppelin ACI-480: a merged run's section, and the one before it (prevSection)
+-    uint32_t mergedSlot = 0;
+     M2SkinSection* prevSection = nullptr;
+     CM2Model* prevModel = nullptr;
+     uint32_t i = 0;
+@@ -3066,19 +3085,10 @@ void CM2Model::RenderModelBatchListShadowMap(int32_t untextured, const CModelBat
+ 
+         uint32_t indexCount = section->m_indexCount;
+ 
+-        if (entry->m_merged) { // Zeppelin ACI-480: MergeShadowBatch checked that the parts lie one after another
+-            const M2ModelOptGeo* optGeo = model->m_optGeo;
+-            M2SkinSection* run = &merged[mergedSlot ^= 1];
+-            *run = *section;
+-
+-            for (uint32_t n = 1; n <= entry->m_merged; n++) {
+-                const M2SkinSection& next = optGeo->m_skinSections[optGeo->m_batches[entry->m_batchIndex + n].m_skinSectionIndex];
+-                indexCount += next.m_indexCount;
+-                run->m_boneCount = std::max(run->m_boneCount, next.m_boneCount);
+-                run->m_boneInfluences = std::max(run->m_boneInfluences, next.m_boneInfluences);
+-            }
+-
+-            section = run;
++        if (entry->m_shadowGroup) { // Zeppelin ACI-480: all parts of one bone palette (and one cut-out texture)
++            M2ShadowGroup* group = &model->m_optGeo->m_shadowGroups[entry->m_shadowGroup - 1];
++            section = &group->m_section; // batch stays the group's first: its texture is every part's
++            indexCount = group->m_indexCount;
+         }
+ 
+         model->RenderBatchShadowMap(untextured, batch, list, i, section, prevSection, indexCount);
+@@ -4210,7 +4220,9 @@ void CM2Model::OptimizeVisibleGeometry() {
+         return;
+     }
+ 
+-    M2ModelOptGeo* optGeo = static_cast<M2ModelOptGeo*>(SMemAlloc((sizeof(M2Batch) + sizeof(CShaderEffect*)) * batchCount + (sizeof(M2SkinSection) + sizeof(M2BatchRange)) * sectionCount + sizeof(M2ModelOptGeo), __FILE__, __LINE__, 0));
++    // Zeppelin ACI-480: the shadow groups and each batch's group follow the original arrays
++    const uint32_t shadowBytes = sizeof(M2ShadowGroup) * M2ShadowGroup::MAX_GROUPS + sizeof(uint16_t) * batchCount;
++    M2ModelOptGeo* optGeo = static_cast<M2ModelOptGeo*>(SMemAlloc((sizeof(M2Batch) + sizeof(CShaderEffect*)) * batchCount + (sizeof(M2SkinSection) + sizeof(M2BatchRange)) * sectionCount + sizeof(M2ModelOptGeo) + shadowBytes, __FILE__, __LINE__, 0));
+ 
+     if (!optGeo) {
+         return;
+@@ -4236,6 +4248,9 @@ void CM2Model::OptimizeVisibleGeometry() {
+     }
+ 
+     optGeo->m_effects = effects;
++    optGeo->m_shadowGroups = reinterpret_cast<M2ShadowGroup*>(effects + batchCount); // Zeppelin ACI-480
++    optGeo->m_batchShadowGroups = reinterpret_cast<uint16_t*>(optGeo->m_shadowGroups + M2ShadowGroup::MAX_GROUPS);
++    optGeo->m_shadowGroupCount = 0;
+     this->m_optGeo = optGeo;
+ 
+     M2Batch* lastBatch = nullptr;
+@@ -4328,6 +4343,10 @@ void CM2Model::OptimizeVisibleGeometry() {
+         optGeo->m_effects[i] = this->m_shared->GetEffect(&optGeo->m_batches[i]);
+     }
+ 
++    if ((cacheFlags & 8) && keepVertices) {
++        indexCount = this->BuildShadowGroups(indexCount); // Zeppelin ACI-480
++    }
++
+     optGeo->m_indexPool = g_theGxDevicePtr->PoolCreate(GxPoolTarget_Index, GxPoolUsage_Static, sizeof(uint16_t) * indexCount, GxPoolHintBit_Unk0, this->m_shared->m_fileNameWithoutPath);
+     optGeo->m_indexBuf = g_theGxDevicePtr->BufCreate(optGeo->m_indexPool, sizeof(uint16_t), indexCount, 0);
+ 
+@@ -7762,36 +7781,123 @@ static bool HdIsInvisibleMarker(const CM2Shared* shared) {
+     return name && SStrCmpI(name, "SpellObject_Invisible", 21) == 0;
+ }
+ 
++// The batches a shadow map takes at all, whatever their alpha is now (moved out of GatherModelBatchesShadowMap).
++static bool CastsShadow(const M2Batch* batch, const M2Material* material) {
++    return batch->m_shader != 0x8000 && !(batch->m_flags & 4) && !batch->m_materialLayer && !(material->m_flags & 0x40) && ((material->m_flags & 0x80) || material->m_blendMode <= 1);
++}
++
+ // Zeppelin ACI-480 (hdShadowMerge). An opaque part casts by its shape alone, so parts that differ only in texture or
+-// material need no draw of their own in a shadow map. The HD character models keep one bone palette for the whole model
+-// (110-150 bones) and were drawn part by part: a Forsaken soldier took about 12 draws and 3 palette uploads a map.
+-// A part joins the entry before it when both are of the same merged-geometry model (its own index buffer, never
+-// instanced), the next batch in line, with the same bone palette, and its indices follow on directly.
++// material need no draw of their own in a shadow map. The client loads the 64-bone skin profile (01) of the HD
++// characters, where a dressed Forsaken has 28 opaque parts that use 4 bone palettes in mixed order. Parts of one palette
++// form a group: their indices are repeated behind the model's own (merged geometry has its own index buffer), so
++// the whole group is one draw and one palette upload. Alpha-tested parts (hair, straps, an Orc's armour) are cut out by
++// their texture, the only other state a shadow draw reads, so those group when the texture is the same too.
++// Returns the index count with the groups added.
+ bool CM2Model::s_mergeShadowBatches = true;
+ 
+-bool CM2Model::MergeShadowBatch(CModelBatchList& untextured, uint32_t batchIndex) const {
+-    const M2ModelOptGeo* optGeo = this->m_optGeo;
++uint32_t CM2Model::BuildShadowGroups(uint32_t indexCount) {
++    M2ModelOptGeo* optGeo = this->m_optGeo;
++    M2Data* data = this->m_shared->m_data;
++    uint16_t* groups = optGeo->m_batchShadowGroups;
++    uint32_t parts[M2ShadowGroup::MAX_GROUPS];
++    uint32_t cutouts[M2ShadowGroup::MAX_GROUPS]; // the texture that cuts the group's parts out, or OPAQUE_PARTS
++    const uint32_t OPAQUE_PARTS = 0xFFFFFFFF;
++    uint32_t count = 0;
+ 
+-    if (!CM2Model::s_mergeShadowBatches || !optGeo || !untextured.m_count) {
+-        return false;
+-    }
++    for (uint32_t i = 0; i < optGeo->m_batchCount; i++) {
++        groups[i] = 0;
++        const M2Batch* batch = &optGeo->m_batches[i];
++        const M2Material* material = &data->m_materials[batch->m_materialIndex];
++        const M2SkinSection& section = optGeo->m_skinSections[batch->m_skinSectionIndex];
++
++        // no influences = another vertex shader path (one bone for the whole part): never mixed with skinned parts
++        if (!CastsShadow(batch, material) || !section.m_boneInfluences) {
++            continue;
++        }
+ 
+-    CModelBatch& entry = untextured.m_batches[untextured.m_count - 1];
++        const uint32_t cutout = material->m_blendMode ? data->m_textureCombos[batch->m_textureComboIndex] : OPAQUE_PARTS;
+ 
+-    if (entry.m_model != this || entry.m_batchIndex + entry.m_merged + 1 != batchIndex) {
+-        return false;
++        uint32_t g = 0;
++
++        while (g < count && (cutouts[g] != cutout || optGeo->m_shadowGroups[g].m_section.m_boneComboIndex != section.m_boneComboIndex)) {
++            g++;
++        }
++
++        if (g == M2ShadowGroup::MAX_GROUPS) {
++            continue;
++        }
++
++        M2ShadowGroup& group = optGeo->m_shadowGroups[g];
++
++        if (g == count) {
++            group.m_section = section;
++            group.m_firstBatch = i;
++            group.m_batchCount = 0;
++            cutouts[count] = cutout;
++            parts[count++] = 0;
++        }
++
++        groups[i] = static_cast<uint16_t>(g + 1);
++        group.m_batchCount++;
++        group.m_section.m_boneCount = std::max(group.m_section.m_boneCount, section.m_boneCount);
++        group.m_section.m_boneInfluences = std::max(group.m_section.m_boneInfluences, section.m_boneInfluences);
++
++        for (uint32_t j = group.m_firstBatch; j < i; j++) {
++            const M2SkinSection& other = optGeo->m_skinSections[optGeo->m_batches[j].m_skinSectionIndex];
++
++            if (groups[j] == g + 1 && other.IndexStart() == section.IndexStart() && other.m_indexCount == section.m_indexCount) {
++                groups[i] |= M2ShadowGroup::REPEATED; // the same part under a second material: its shape is in already
++                break;
++            }
++        }
++
++        if (!(groups[i] & M2ShadowGroup::REPEATED)) {
++            parts[g]++;
++        }
+     }
+ 
+-    const M2SkinSection& last = optGeo->m_skinSections[optGeo->m_batches[batchIndex - 1].m_skinSectionIndex];
+-    const M2SkinSection& next = optGeo->m_skinSections[optGeo->m_batches[batchIndex].m_skinSectionIndex];
++    // SetIndices writes each part's sections in full, so count those, not the section's 16-bit index count
++    const M2SkinProfile* skin = this->m_shared->m_skinData;
++    optGeo->m_shadowGroupCount = count;
+ 
+-    // no influences = another vertex shader path (one bone for the whole part): never mixed with a skinned part
+-    if (last.m_boneComboIndex != next.m_boneComboIndex || !last.m_boneInfluences != !next.m_boneInfluences || last.IndexStart() + last.m_indexCount != next.IndexStart()) {
+-        return false;
++    for (uint32_t g = 0; g < count; g++) {
++        M2ShadowGroup& group = optGeo->m_shadowGroups[g];
++        group.m_indexCount = 0;
++
++        if (parts[g] < 2) { // one part: its own indices do
++            group.m_batchCount = 0;
++
++            for (uint32_t i = 0; i < optGeo->m_batchCount; i++) {
++                if ((groups[i] & ~M2ShadowGroup::REPEATED) == g + 1) {
++                    groups[i] = 0;
++                }
++            }
++
++            continue;
++        }
++
++        group.m_section.SetIndexStart(indexCount);
++
++        for (uint32_t i = 0; i < optGeo->m_batchCount; i++) {
++            if (groups[i] != g + 1) {
++                continue;
++            }
++
++            const M2BatchRange& range = optGeo->m_batchRanges[optGeo->m_batches[i].m_skinSectionIndex];
++
++            for (uint32_t b = range.m_first; b <= range.m_last; b++) {
++                uint16_t sectionIndex = skin->m_batches[b].m_skinSectionIndex;
++
++                if (this->m_skinSections[sectionIndex]) {
++                    group.m_indexCount += skin->m_skinSections[sectionIndex].m_indexCount;
++                }
++            }
++        }
++
++        indexCount += group.m_indexCount;
+     }
+ 
+-    entry.m_merged++;
+-    return true;
++    return indexCount;
+ }
+ 
+ // VERIFY: 3596777a manual
+@@ -7821,11 +7927,35 @@ void CM2Model::GatherModelBatchesShadowMap(CModelBatchList& untextured, CModelBa
+     bool optimized = this->m_optGeo != nullptr;
+     uint32_t count = optimized ? this->m_optGeo->m_batchCount : skin->m_batches.m_count;
+ 
++    M2Data* data = this->m_shared->m_data;
++    auto shows = [&](const M2Batch* batch) {
++        float alpha = this->m_alpha;
++
++        if (batch->m_colorIndex < data->m_colors.m_count) {
++            alpha *= this->m_colors[batch->m_colorIndex].m_alphaTrack.m_currentValue;
++        }
++
++        if (batch->m_textureCount) {
++            alpha *= this->m_textureWeights[data->m_textureWeightCombos[batch->m_textureWeightComboIndex]].m_currentValue;
++        }
++
++        return alpha >= 0.55000001f;
++    };
++
++    // Zeppelin ACI-480: parts of a shadow group are only counted here; the group goes in once, below
++    const uint32_t groupCount = optimized && CM2Model::s_mergeShadowBatches ? this->m_optGeo->m_shadowGroupCount : 0;
++    uint32_t shown[M2ShadowGroup::MAX_GROUPS] = {};
++
+     for (uint32_t i = 0; i < count; i++) {
+         M2Batch* batch;
+ 
+         if (optimized) {
+             batch = &this->m_optGeo->m_batches[i];
++
++            if (uint32_t group = groupCount ? this->m_optGeo->m_batchShadowGroups[i] & ~M2ShadowGroup::REPEATED : 0) {
++                shown[group - 1] += shows(batch);
++                continue;
++            }
+         } else {
+             batch = &skin->m_batches[i];
+ 
+@@ -7834,30 +7964,30 @@ void CM2Model::GatherModelBatchesShadowMap(CModelBatchList& untextured, CModelBa
+             }
+         }
+ 
+-        if (batch->m_shader == 0x8000 || (batch->m_flags & 4) || batch->m_materialLayer) {
+-            continue;
+-        }
+-
+-        M2Data* data = this->m_shared->m_data;
+         M2Material* material = &data->m_materials[batch->m_materialIndex];
+ 
+-        if ((material->m_flags & 0x40) || (!(material->m_flags & 0x80) && material->m_blendMode > 1)) {
+-            continue;
++        if (CastsShadow(batch, material) && shows(batch)) {
++            (material->m_blendMode ? textured : untextured).Add(this, i);
+         }
++    }
+ 
+-        float alpha = this->m_alpha;
++    for (uint32_t g = 0; g < groupCount; g++) {
++        const M2ShadowGroup& group = this->m_optGeo->m_shadowGroups[g];
+ 
+-        if (batch->m_colorIndex < data->m_colors.m_count) {
+-            alpha *= this->m_colors[batch->m_colorIndex].m_alphaTrack.m_currentValue;
++        if (!shown[g]) {
++            continue;
+         }
+ 
+-        if (batch->m_textureCount) {
+-            alpha *= this->m_textureWeights[data->m_textureWeightCombos[batch->m_textureWeightComboIndex]].m_currentValue;
++        CModelBatchList& list = data->m_materials[this->m_optGeo->m_batches[group.m_firstBatch].m_materialIndex].m_blendMode ? textured : untextured;
++
++        if (shown[g] == group.m_batchCount) {
++            list.Add(this, group.m_firstBatch, g + 1);
++            continue;
+         }
+ 
+-        if (alpha >= 0.55000001f) {
+-            if (material->m_blendMode || !this->MergeShadowBatch(untextured, i)) { // Zeppelin ACI-480
+-                (material->m_blendMode ? textured : untextured).Add(this, i);
++        for (uint32_t i = group.m_firstBatch; i < count; i++) { // some parts are faded out: the others one by one
++            if ((this->m_optGeo->m_batchShadowGroups[i] & ~M2ShadowGroup::REPEATED) == g + 1 && shows(&this->m_optGeo->m_batches[i])) {
++                list.Add(this, i);
+             }
+         }
+     }
+diff --git a/Engine/Source/Model2/M2Model.h b/Engine/Source/Model2/M2Model.h
+index c5e19734..15ea3472 100644
+--- a/Engine/Source/Model2/M2Model.h
++++ b/Engine/Source/Model2/M2Model.h
+@@ -57,7 +57,7 @@ class CModelBatch {
+     /* 0000 */ CM2Model* m_model;
+     /* 0004 */ uint32_t m_batchIndex;
+     /* 0008 */ uint32_t m_count;
+-    uint32_t m_merged; // Zeppelin ACI-480 (hdShadowMerge): this many of the model's next batches are drawn with this one
++    uint32_t m_shadowGroup; // Zeppelin ACI-480 (hdShadowMerge): 0 = the batch itself, else the model's shadow group + 1
+ };
+ 
+ class CModelBatchList {
+@@ -66,7 +66,7 @@ class CModelBatchList {
+     /* 0004 */ uint32_t m_count;
+     /* 0008 */ uint32_t m_maxCount;
+ 
+-    void Add(CM2Model* model, uint32_t batchIndex);
++    void Add(CM2Model* model, uint32_t batchIndex, uint32_t shadowGroup = 0); // Zeppelin ACI-480: shadowGroup
+     void Optimize();
+ };
+ 
+@@ -122,6 +122,18 @@ class M2BatchRange {
+     M2BatchRange();
+ };
+ 
++// Zeppelin ACI-480: the opaque parts of a merged-geometry model that share a bone palette, one draw in a shadow map
++class M2ShadowGroup {
++    public:
++    static constexpr uint32_t MAX_GROUPS = 16;
++    static constexpr uint32_t REPEATED = 0x8000; // the part's indices are in the group already
++
++    M2SkinSection m_section; // the palette, the most bones and influences of its parts, and the index start
++    uint32_t m_indexCount;
++    uint32_t m_firstBatch;
++    uint32_t m_batchCount;
++};
++
+ class M2ModelOptGeo {
+     public:
+     /* 0000 */ M2Batch* m_batches;
+@@ -132,6 +144,10 @@ class M2ModelOptGeo {
+     /* 0014 */ CGxPool* m_indexPool;
+     /* 0018 */ CGxBuf* m_indexBuf;
+     /* 001C */ CShaderEffect** m_effects;
++    // Zeppelin ACI-480 (hdShadowMerge)
++    M2ShadowGroup* m_shadowGroups;
++    uint16_t* m_batchShadowGroups; // per batch: 0 = no group, else group + 1 (| REPEATED)
++    uint32_t m_shadowGroupCount;
+ };
+ 
+ class CM2Model {
+@@ -365,7 +381,7 @@ class CM2Model {
+     int32_t OnSequenceInterrupted(uint32_t boneId, uint16_t boneIndex);
+     void ProcessCallbacksRecursive();
+     void RenderBatchShadowMap(int32_t untextured, M2Batch* batch, const CModelBatchList& list, uint32_t index, M2SkinSection* section, M2SkinSection* prevSection, uint32_t indexCount);
+-    bool MergeShadowBatch(CModelBatchList& untextured, uint32_t batchIndex) const; // Zeppelin ACI-480
++    uint32_t BuildShadowGroups(uint32_t indexCount); // Zeppelin ACI-480
+     void RenderModelBatchesForProjectedTexture();
+     int32_t Release();
+     int32_t SetIndices();
+diff --git a/WoW/Source/WorldClient/ShadowQuery.cpp b/WoW/Source/WorldClient/ShadowQuery.cpp
+index 4da3c212..6861f639 100644
+--- a/WoW/Source/WorldClient/ShadowQuery.cpp
++++ b/WoW/Source/WorldClient/ShadowQuery.cpp
+@@ -6,6 +6,7 @@
+ #include "Engine/Source/ConsoleBase/ConsoleVar.h"
+ #include "Engine/Source/ConsoleBase/Types.h"
+ #include "Engine/Source/Storm/H/storm.h"
++#include <xmmintrin.h>
+ #include <cmath>
+ #include <algorithm> // HD: hdShadowBillboard
+ #include <vector> // HD: hdShadowBillboard
+@@ -1185,6 +1186,14 @@ void CShadowQuery::QueryTerrainBand(CShadowCacheQueryData& data, int32_t band) {
+ 
+             CMapChunk* chunk = area->m_mapChunks[(col & 0xF) + 16 * (row & 0xF)];
+ 
++            // Zeppelin ACI-480: a wide band tests hundreds of chunks, and waiting for each one's box out of memory was
++            // most of this function's time: ask for the box a few chunks ahead
++            if ((col & 0xF) + 4 < 16) {
++                if (const CMapChunk* ahead = area->m_mapChunks[(col & 0xF) + 4 + 16 * (row & 0xF)]) {
++                    _mm_prefetch(reinterpret_cast<const char*>(&ahead->m_bbox), _MM_HINT_T0);
++                }
++            }
++
+             if (!chunk) {
+                 continue;
+             }
+-- 
+2.34.1
+
