@@ -20,6 +20,17 @@
 --   south-east: a player could stand in front of Sylvanas and nothing started.
 --   Credit 38854 goes to every player within 80 yd at "Such a waste" (no effect on players
 --   without 24904 in progress). Then she despawns and respawns 30 s later.
+--
+-- Staging, all on the line Sylvanas faces (orientation 2.443), distances from her:
+--   Genn lands at 17 yd. The wail stuns him there for 30 s; its knockback does not move him,
+--   because the stun roots him first.
+--   Liam appears at 29 yd, 8 yd to the side, 1 s after her "Let's see how brave ...", stands 1 s,
+--   then runs past Genn (18.8 yd at 8 yd/s = 2.4 s) to 12 yd: between the two, 5 yd before Genn.
+--   The arrow leaves 0.5 s after he arrives. Move one of these and the others have to follow.
+--   Liam must stand more than 10 yd from her: Shoot 20463 has a 5 yd minimum range and the server
+--   adds 5 yd of melee reach to it (Spell::CheckRange). Closer, the shot silently fails.
+--   Liam takes Genn's faction 2173: his own 2163 is neutral to Sylvanas (16), and a creature may
+--   only attack a hostile one, so the server refused her Shoot and no arrow ever flew.
 -- The rows are also kept out of the generator: smartai_exclude [0,38469,1..4] and
 -- [0,38474,0..1], AI_NAME_PORTS 38474 (cli/commands/goblin_gen/creatures.py).
 -- Needs a restart: the live Sylvanas keeps her boot copy of the rows (.reload smart_scripts
@@ -38,10 +49,10 @@ INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_
   (3846900, 9, 2, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - passive for the scene'),
   (3846900, 9, 3, 0, 0, 0, 100, 0, 2500, 2500, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - "Enough!" (2.5 s: the 40 yd leap takes 2 s, and the wail would knock Genn out of the air)'),
   (3846900, 9, 4, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 11, 72113, 2, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - Banshee Queen''s Wail (stun + knockback around her)'),
-  (3846900, 9, 5, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 12, 38474, 3, 60000, 0, 0, 0, 8, 0, 0, 0, 0, -1690, 1624, 20.6, 5.5, 'Lady Sylvanas Windrunner - Prince Liam Greymane 38474 runs in (after the wail, so it does not hit him)'),
-  (3846900, 9, 6, 0, 0, 0, 100, 0, 3000, 3000, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - "Let''s see how brave Gilneas gets on without its stubborn leader!"'),
-  (3846900, 9, 7, 0, 0, 0, 100, 0, 2500, 2500, 0, 0, 0, 11, 20463, 2, 0, 0, 0, 0, 19, 38474, 40, 0, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - the arrow meant for Genn hits Liam'),
-  (3846900, 9, 8, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 45, 0, 1, 0, 0, 0, 0, 19, 38474, 40, 0, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - Liam falls (his list 3847401)'),
+  (3846900, 9, 5, 0, 0, 0, 100, 0, 2500, 2500, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - "Let''s see how brave Gilneas gets on without its stubborn leader!"'),
+  (3846900, 9, 6, 0, 0, 0, 100, 0, 1000, 1000, 0, 0, 0, 12, 38474, 3, 60000, 0, 0, 0, 8, 0, 0, 0, 0, -1695.14, 1636.58, 20.6, 5.146, 'Lady Sylvanas Windrunner - Prince Liam Greymane 38474 appears behind Genn (after the wail, so it does not hit him)'),
+  (3846900, 9, 7, 0, 0, 0, 100, 0, 3900, 3900, 0, 0, 0, 11, 20463, 2, 0, 0, 0, 0, 19, 38474, 40, 0, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - the arrow meant for Genn, Liam is in its way'),
+  (3846900, 9, 8, 0, 0, 0, 100, 0, 300, 300, 0, 0, 0, 45, 0, 1, 0, 0, 0, 0, 19, 38474, 40, 0, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - the arrow lands (12 yd at speed 40): Liam falls (his list 3847401)'),
   (3846900, 9, 9, 0, 0, 0, 100, 0, 15000, 15000, 0, 0, 0, 1, 2, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - "Such a waste ... We will meet again!"'),
   (3846900, 9, 10, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 33, 38854, 0, 0, 0, 0, 0, 18, 80, 0, 0, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - credit 38854 Battle for Gilneas City to the players in the square'),
   (3846900, 9, 11, 0, 0, 0, 100, 0, 5000, 5000, 0, 0, 0, 41, 0, 30, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - leaves; back 30 s later for the next player'),
@@ -51,8 +62,10 @@ INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_
   (3847400, 9, 0, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Prince Liam Greymane - passive (the banshees must not pull him into a fight)'),
   (3847400, 9, 1, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 42, 0, 5, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Prince Liam Greymane - cannot be killed before his last words'),
   (3847400, 9, 2, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 59, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Prince Liam Greymane - run'),
-  (3847400, 9, 3, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 69, 1, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, -1682.5, 1616.5, 20.5, 0, 'Prince Liam Greymane - in front of his father'),
-  (3847400, 9, 4, 0, 0, 0, 100, 0, 1500, 1500, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Prince Liam Greymane - "FATHER!!!"'),
+  (3847400, 9, 3, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 117, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Prince Liam Greymane - no evade (a passive creature evades home when its combat ends)'),
+  (3847400, 9, 4, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 2, 2173, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Prince Liam Greymane - Genn''s faction, hostile to Sylvanas: she could not shoot him before'),
+  (3847400, 9, 5, 0, 0, 0, 100, 0, 1000, 1000, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Prince Liam Greymane - "FATHER!!!"'),
+  (3847400, 9, 6, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 69, 1, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, -1687.25, 1619.52, 20.5, 5.585, 'Prince Liam Greymane - runs past his father, stops between him and Sylvanas'),
   (3847401, 9, 0, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 90, 7, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Prince Liam Greymane - falls (stand state dead)'),
   (3847401, 9, 1, 0, 0, 0, 100, 0, 1500, 1500, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 19, 38470, 40, 0, 0, 0, 0, 0, 0, 'Prince Liam Greymane - King Genn Greymane 38470 "LIAM!! NO!!!"'),
   (3847401, 9, 2, 0, 0, 0, 100, 0, 3000, 3000, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Prince Liam Greymane - "We succeeded, father ..."'),
