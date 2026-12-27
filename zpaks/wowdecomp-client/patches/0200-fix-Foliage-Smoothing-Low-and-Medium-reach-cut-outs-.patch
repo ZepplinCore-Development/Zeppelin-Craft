@@ -1,0 +1,109 @@
+From 64ee8cae3168f9a19cbe89650d7cc2ba73f3beb8 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Mon, 28 Dec 2026 03:48:38 +0800
+Subject: [PATCH] fix: Foliage Smoothing Low and Medium reach cut-outs whose
+ shader tests its own alpha, such as iron fences (ACI-442)
+
+- pixel permutations with bit 8 (Combiners*, MapObj*) take the alpha reference in c2.w and discard on it themselves; the
+  render state is 0 for them, so coverage draws kept one hard answer a pixel and tested the samples against 0.5
+- coverage draws now lift that test (c2.w = 0) and pass its reference to the coverage module; the shadow and mirror
+  replays get it back
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
+---
+ .../wxl/src/vulkan/pipelines/Internal.hpp     |  1 +
+ .../wxl/src/vulkan/pipelines/Record.cpp       |  1 +
+ .../wxl/src/vulkan/pipelines/RecordInputs.cpp | 32 +++++++++++++++++--
+ 3 files changed, 32 insertions(+), 2 deletions(-)
+
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Internal.hpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Internal.hpp
+index e89d2c0c..fdb835ea 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Internal.hpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Internal.hpp
+@@ -939,6 +939,7 @@ namespace wxlvk::vk::pipelines::detail
+ 
+         // the ring slice (PlanSlice, WriteSlice)
+         float        misc[4];
++        float        coverPixel[Cmd::kPixelRegs][4];   ///< Zeppelin ACI-442: the pixel rows with the shader's own alpha test lifted; written only for the coverage draws that need it
+         uint32_t     highRows = 0;
+         uint32_t     padded   = 0;                 ///< the slice's size at the ring's alignment
+         SliceSection sections[4];
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Record.cpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Record.cpp
+index 20ca2f6b..449ec7bc 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Record.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Record.cpp
+@@ -422,6 +422,7 @@ namespace
+             const uint32_t count = Cmd::kPixelRegs + 1u + Cmd::kVertexRegs + dr.highRows;
+             std::memcpy(rows, s.lastSliceData[fs], static_cast<size_t>(count) * 16u);
+             rows[Cmd::kPixelRegs][0] = c.alphaRef >= 1u ? static_cast<float>(c.alphaRef) / 255.0f : 0.0f;
++            rows[2][3] = c.pixelConst[2][3];   // Zeppelin ACI-442: the shader's own test, lifted by PlanSlice
+             const uint32_t at = s.ringCursor[fs];
+             s.ringCursor[fs] += dr.padded;
+             std::memcpy(static_cast<char*>(RingBuffer(fs).block.mapped) + at, rows, static_cast<size_t>(count) * 16u);
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/RecordInputs.cpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/RecordInputs.cpp
+index 3a65f868..ce7fd4ae 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/RecordInputs.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/RecordInputs.cpp
+@@ -17,6 +17,8 @@
+ 
+ #include "vulkan/pipelines/Internal.hpp"
+ 
++#include <cstdlib>
++#include <cstring>
+ #include <intrin.h>
+ #include "wxl/game/Binding.hpp" // HD: diagnostics use the same verified texture fields as Wind.cpp.
+ #include "wxl/offsets/engine/Gx.hpp"
+@@ -24,6 +26,16 @@
+ 
+ namespace wxlvk::vk::pipelines::detail
+ {
++    /// Zeppelin ACI-442: the pixel permutations that test their own alpha against c2.w (texkill): the M2 combiners' and
++    /// the map objects' with bit 8. The engine sets the alpha reference's render state to 0 for them
++    /// (CShaderEffect::SetShaders). The killed value is the output alpha in every one of them.
++    static bool OwnAlphaTest(const char* ps)
++    {
++        if (std::strncmp(ps, "Combiners", 9) != 0 && std::strncmp(ps, "MapObj", 6) != 0) return false;
++        const char* permute = std::strchr(ps, ':');
++        return permute && (std::strtoul(permute + 1, nullptr, 10) & 8u) != 0u;
++    }
++
+     /**
+      * The textures, one per sampler slot the pixel shader declares.
+      *
+@@ -242,14 +254,30 @@ namespace wxlvk::vk::pipelines::detail
+             if (entry->key.bones & (kKeyAlphaCoverage | kKeyAlphaPerSample)) ++s.alphaAATaken;
+             else ++s.alphaAAMissed;
+         }
++        const float (*pixelRows)[4] = c.pixelConst;
+         if (entry->key.bones & kKeyAlphaCoverage)
+-            dr.misc[0] = s.alphaAASharp == 0u ? 0.0f : -(c.alphaRef >= 1u ? static_cast<float>(c.alphaRef) / 255.0f : 0.5f);
++        {
++            float ref = c.alphaRef >= 1u ? static_cast<float>(c.alphaRef) / 255.0f : 0.5f;
++            // Zeppelin ACI-442: a permutation that tests its alpha itself (OwnAlphaTest) gets the reference in c2.w, not
++            // in the render state. Its texkill ran on every coverage draw, one hard answer for the whole pixel, and the
++            // samples were then tested against the 0.5 above: the picture of no antialiasing at all on a hard-edged
++            // cut-out (iron fences). The test is lifted (c2.w = 0; those modules read it for nothing else) and its
++            // reference goes to the coverage module like the render state's.
++            if (OwnAlphaTest(entry->key.ps))
++            {
++                if (c.pixelConst[2][3] > 0.0f) ref = c.pixelConst[2][3];
++                std::memcpy(dr.coverPixel, c.pixelConst, sizeof dr.coverPixel);
++                dr.coverPixel[2][3] = 0.0f;
++                pixelRows = dr.coverPixel;
++            }
++            dr.misc[0] = s.alphaAASharp == 0u ? 0.0f : -ref;
++        }
+         dr.misc[1] = static_cast<float>(c.ffColorMode);
+         dr.misc[2] = static_cast<float>(c.ffColorOp);
+         dr.misc[3] = static_cast<float>(c.ffAlphaOp);
+         constexpr uint32_t kHighMax = Cmd::kVertexRegsHigh - Cmd::kVertexRegs;
+         dr.highRows = entry->vconst != Cmd::kVertexRegsHigh ? 0u : (c.highRows < kHighMax ? c.highRows : kHighMax);
+-        dr.sections[0] = { c.pixelConst, Cmd::kPixelRegs };
++        dr.sections[0] = { pixelRows, Cmd::kPixelRegs };
+         dr.sections[1] = { dr.misc, 1u };
+         dr.sections[2] = { c.vertexRows, Cmd::kVertexRegs };
+         dr.sections[3] = { c.vertexConstHigh, dr.highRows };
+-- 
+2.34.1
+
