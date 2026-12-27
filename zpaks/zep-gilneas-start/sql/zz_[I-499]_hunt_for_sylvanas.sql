@@ -29,6 +29,8 @@
 --     Sound 0 (the Cata VO SoundEntries 20492-20495/22620-22622/20917-20918 are not in our
 --     DBC), BroadcastTextId 0. Tobias's "Follow Tobias..." prompt (donor type 41 boss emote,
 --     heard by everyone near) is a boss whisper (42) to the player.
+--     The Sylvanas/Warhowl/Crenshaw lines are ours, not the donor's (Justin, 2026-12-27, ACI-547):
+--     the invasion is her own move under Warchief Thrall; no Garrosh, no Plague (section 4).
 --   * Sylvanas's final SET_DATA 1 on Tobias uses target 11 CREATURE_DISTANCE (38507, 45, 0) =
 --     (entry, maxDist, livingState) in AC: correct as generated, left alone. (Target 9
 --     CREATURE_RANGE is the one with min/max.)
@@ -62,10 +64,32 @@ INSERT INTO smart_scripts (`entryorguid`, `source_type`, `id`, `link`, `event_ty
 (38507, 0, 13, 0, 61, 0, 100, 0, 0, 0, 0, 0, 12, 38537, 3, 300000, 0, 0, 0, 8, 0, 0, 0, 0, -1569.5, 1543.6, 29.2, 3.8, 'Tobias Mistmantle - Linked - Summon High Executor Crenshaw');
 
 -- ============================================================
--- 3. Sylvanas's conversation -> Tobias: no change. Actionlist 3853000 row 11 targets
---    11 CREATURE_DISTANCE = (entry, maxDist, livingState) in AC: the generated (38507, 45, 0)
---    is already right. (An earlier draft swapped it to (38507, 0, 45) = 0 yd; reverted.)
+-- 3. The conversation: Sylvanas's list 3853000 (started at her mark) and Crenshaw's 3853701
+--    (started by 3853000 row 8). Both lists are owned here in full (they replace the AUTO rows),
+--    because the new script needs its own timing: Warhowl walks 32 yd to the door (~13 s) and
+--    must be gone before Crenshaw asks. Whole scene ~78 s from Sylvanas reaching her mark.
+--    Target 11 CREATURE_DISTANCE = (entry, maxDist, livingState), not min/max (that is 9).
 -- ============================================================
+DELETE FROM smart_scripts WHERE source_type = 9 AND entryorguid IN (3853000, 3853701);
+INSERT INTO smart_scripts (`entryorguid`, `source_type`, `id`, `link`, `event_type`, `event_phase_mask`, `event_chance`, `event_flags`, `event_param1`, `event_param2`, `event_param3`, `event_param4`, `action_type`, `action_param1`, `action_param2`, `action_param3`, `action_param4`, `action_param5`, `action_param6`, `target_type`, `target_param1`, `target_param2`, `target_param3`, `target_param4`, `target_x`, `target_y`, `target_z`, `target_o`, `comment`) VALUES
+(3853000, 9, 0, 0, 0, 0, 100, 0, 0, 0, 0, 0, 66, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 0, 0.33, 'Sylvanas - Face the others'),
+(3853000, 9, 1, 0, 0, 0, 100, 0, 1000, 1000, 0, 0, 1, 0, 0, 0, 0, 0, 0, 19, 38533, 40, 0, 0, 0, 0, 0, 0, 'Warhowl - Thrall wants it stopped'),
+(3853000, 9, 2, 0, 0, 0, 100, 0, 8000, 8000, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Sylvanas - Nearly done'),
+(3853000, 9, 3, 0, 0, 0, 100, 0, 6500, 6500, 0, 0, 1, 1, 0, 0, 0, 0, 0, 19, 38533, 40, 0, 0, 0, 0, 0, 0, 'Warhowl - One more enemy'),
+(3853000, 9, 4, 0, 0, 0, 100, 0, 11000, 11000, 0, 0, 1, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Sylvanas - We will withdraw'),
+(3853000, 9, 5, 0, 0, 0, 100, 0, 8000, 8000, 0, 0, 1, 2, 0, 0, 0, 0, 0, 19, 38533, 40, 0, 0, 0, 0, 0, 0, 'Warhowl - By your leave'),
+(3853000, 9, 6, 0, 0, 0, 100, 0, 4000, 4000, 0, 0, 45, 1, 1, 0, 0, 0, 0, 19, 38533, 40, 0, 0, 0, 0, 0, 0, 'Warhowl - Walk out (32 yd at 2.5 yd/s, despawns at the door)'),
+(3853000, 9, 7, 0, 0, 0, 100, 0, 1000, 1000, 0, 0, 1, 2, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Sylvanas - Go with honor'),
+(3853000, 9, 8, 0, 0, 0, 100, 0, 14000, 14000, 0, 0, 45, 1, 1, 0, 0, 0, 0, 19, 38537, 40, 0, 0, 0, 0, 0, 0, 'Crenshaw - Step up and ask (3853701), Warhowl is gone'),
+(3853000, 9, 9, 0, 0, 0, 100, 0, 0, 0, 0, 0, 66, 0, 0, 0, 0, 0, 0, 19, 38537, 40, 0, 0, 0, 0, 0, 0, 'Sylvanas - Face Crenshaw'),
+(3853000, 9, 10, 0, 0, 0, 100, 0, 6000, 6000, 0, 0, 1, 3, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Sylvanas - Of course not'),
+(3853000, 9, 11, 0, 0, 0, 100, 0, 9000, 9000, 0, 0, 1, 4, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Sylvanas - Wipe Gilneas off the map'),
+(3853000, 9, 12, 0, 0, 0, 100, 0, 7000, 7000, 0, 0, 45, 1, 1, 0, 0, 0, 0, 11, 38507, 45, 0, 0, 0, 0, 0, 0, 'Tobias - Pay the credit, free the player'),
+(3853000, 9, 13, 0, 0, 0, 100, 0, 2000, 2000, 0, 0, 53, 1, 3853000, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Sylvanas - Walk out'),
+(3853701, 9, 0, 0, 0, 0, 100, 0, 0, 0, 0, 0, 69, 1, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, -1598.92, 1518.1, 29.24, 2.96179, 'Crenshaw - Step up to Sylvanas'),
+(3853701, 9, 1, 0, 0, 0, 100, 0, 1000, 1000, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Crenshaw - Are we really leaving?'),
+(3853701, 9, 2, 0, 0, 0, 100, 0, 21500, 21500, 0, 0, 1, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Crenshaw - As you wish'),
+(3853701, 9, 3, 0, 0, 0, 100, 0, 2500, 2500, 0, 0, 53, 1, 3853700, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Crenshaw - Walk out');
 
 -- ============================================================
 -- 3b. Trigger 75137 first-arrival row: drop "not in water" (conditions 22/1/75137, type 40)
@@ -76,9 +100,13 @@ INSERT INTO smart_scripts (`entryorguid`, `source_type`, `id`, `link`, `event_ty
 -- ============================================================
 DELETE FROM conditions WHERE SourceTypeOrReferenceId = 22 AND SourceGroup = 1 AND SourceEntry = 75137
   AND SourceId = 0 AND ConditionTypeOrReference = 40;
+-- "No scene running" = no Sylvanas within 50 yd (donor: no Warhowl 38533). Warhowl now leaves
+-- ~35 s before the end, and a second player arriving then would start a second scene on top.
+UPDATE conditions SET ConditionValue1 = 38530 WHERE SourceTypeOrReferenceId = 22 AND SourceGroup = 1
+  AND SourceEntry = 75137 AND SourceId = 0 AND ConditionTypeOrReference = 29 AND ConditionValue1 = 38533;
 
 -- ============================================================
--- 4. Lines (Neltharion creature_text; sound 0, broadcast 0)
+-- 4. Lines (Tobias from Neltharion, the other three ours; sound 0, broadcast 0)
 -- ============================================================
 DELETE FROM creature_text WHERE CreatureID IN (38507, 38530, 38533, 38537);
 INSERT INTO creature_text (`CreatureID`, `GroupID`, `ID`, `Text`, `Type`, `Language`, `Probability`, `Emote`, `Duration`, `Sound`, `BroadcastTextId`, `TextRange`, `comment`) VALUES
@@ -87,15 +115,22 @@ INSERT INTO creature_text (`CreatureID`, `GroupID`, `ID`, `Text`, `Type`, `Langu
 (38507, 2, 0, 'Let''s do our best not to be seen, $N.', 12, 0, 100, 1, 0, 0, 0, 0, 'Tobias Mistmantle - 24902 sneak'),
 (38507, 3, 0, 'Did you hear that, $n? Sylvanas is headed to the cathedral. Let''s hurry!', 12, 0, 100, 1, 0, 0, 0, 0, 'Tobias Mistmantle - 24902 after the general'),
 (38507, 4, 0, 'Quick, hide in the water!', 12, 0, 100, 1, 0, 0, 0, 0, 'Tobias Mistmantle - 24902 at the pool'),
-(38530, 0, 0, 'You can assure Garrosh that this is a minor setback. Our victory in Gilneas will be absolute.', 12, 0, 100, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - 24902'),
-(38530, 1, 0, 'You''d do well to watch your tone, General. Neither you nor Garrosh have anything to worry about. We''ve ceased all production of the Plague, as he ordered. We''d never deploy it without his permission.', 12, 0, 100, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - 24902'),
+(38530, 0, 0, 'You may tell Thrall that Gilneas is a Forsaken matter, General. It is nearly done.', 12, 0, 100, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - 24902'),
+(38530, 1, 0, 'Then put the Warchief''s mind at ease. We will withdraw shortly. We have what we came for.', 12, 0, 100, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - 24902'),
 (38530, 2, 0, 'Go with honor, General.', 12, 0, 100, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - 24902'),
-(38530, 3, 0, 'What kind of question is that? Of course we''re deploying the Plague as planned! Let the Gilneans enjoy their small victory. Not even their bones will remain by tomorrow.', 12, 0, 100, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - 24902'),
-(38533, 0, 0, 'It appears you''re losing control of Gilneas, Sylvanas. Garrosh fears he''s going to have to carry out this invasion himself.', 12, 0, 100, 0, 0, 0, 0, 0, 'General Warhowl - 24902'),
-(38533, 1, 0, 'You sound very confident, your Majesty. I sincerely hope you do not plan to use the Plague. Garrosh has explicitly forbidden it.', 12, 0, 100, 0, 0, 0, 0, 0, 'General Warhowl - 24902'),
-(38533, 2, 0, 'I will deliver my report to our leader, then. By your leave, my lady.', 12, 0, 100, 0, 0, 0, 0, 0, 'General Warhowl - 24902'),
-(38537, 0, 0, 'My lady! Should I order my men to stop the deployment of the Plague? Or are we to continue as planned?', 12, 0, 100, 0, 0, 0, 0, 0, 'High Executor Crenshaw - 24902'),
+(38530, 3, 0, 'Of course not. I will not have a kingdom this close to Lordaeron, free to threaten the Forsaken and the Undercity.', 12, 0, 100, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - 24902'),
+(38530, 4, 0, 'We finish this. Wipe Gilneas off the map, and leave nothing that could ever stand against us.', 12, 0, 100, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - 24902'),
+(38533, 0, 0, 'Thrall has got wind of your invasion, Sylvanas, and he is not pleased. The Warchief wants it stopped.', 12, 0, 100, 0, 0, 0, 0, 0, 'General Warhowl - 24902'),
+(38533, 1, 0, 'Press the Gilneans any further and you will drive them into the arms of the Alliance. We have wars enough already. The Horde does not need one more enemy.', 12, 0, 100, 0, 0, 0, 0, 0, 'General Warhowl - 24902'),
+(38533, 2, 0, 'Then that is what I will tell him. By your leave, my lady.', 12, 0, 100, 0, 0, 0, 0, 0, 'General Warhowl - 24902'),
+(38537, 0, 0, 'My lady... are we really leaving?', 12, 0, 100, 0, 0, 0, 0, 0, 'High Executor Crenshaw - 24902'),
 (38537, 1, 0, 'As you wish!', 12, 0, 100, 0, 0, 0, 0, 0, 'High Executor Crenshaw - 24902');
+
+-- ============================================================
+-- 4b. Quest text around the scene: what the player overheard is her plan, not the Plague
+-- ============================================================
+UPDATE quest_offer_reward SET RewardText = 'She means to wipe us all out?  Even with her own Warchief telling her to stop?  I''d say this warrants notifying King Greymane.' WHERE ID = 24902;
+UPDATE quest_template SET QuestDescription = 'Tell Greymane that we have trackers on Sylvanas and tell him what she has planned for Gilneas.$B$BThe decision will be his.  Launch an all out attack against the leader of the Forsaken or try to evacuate our survivors.' WHERE ID = 24903;
 
 -- ============================================================
 -- 5. Actor paths: one-point `waypoints` paths never move in the cathedral (ACI-547, 2026-12-19)
