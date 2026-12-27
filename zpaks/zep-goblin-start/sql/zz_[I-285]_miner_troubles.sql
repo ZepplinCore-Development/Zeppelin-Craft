@@ -10,7 +10,7 @@
 -- ~54-point script_waypoint path that is not in the Neltharion data-only dump.
 -- Instead, six invisible ANCHORS (creature 900300) stand at positions measured
 -- in-game with .gps, one per Kaja'mite deposit. One DISTANCE_CREATURE event per
--- anchor guid, flagged NOT_REPEATABLE, fires once per summoned miner —
+-- anchor guid, flagged NOT_REPEATABLE | DONT_RESET, fires once per summoned miner —
 -- order-independent and re-trigger-proof. The farewell fires on QUEST COMPLETION
 -- (SMART_EVENT_QUEST_COMPLETED, 112 — a per-summon counter could not survive the
 -- objective being split across re-summons). Objective is 4 of 6.
@@ -173,7 +173,7 @@ INSERT INTO `smart_scripts`
 -- intro
 (@MINER, 0, 0, 0, 54, 0, 100, 0, 0, 0, 0, 0, 0,
    80, 3581300, 2, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 'Miner - On summon - intro'),
-(@MINER, 0, 1, 0, 75, 0, 100, 1, 0, @PAINTING, 25, 2000, 0,
+(@MINER, 0, 1, 0, 75, 0, 100, 257, 0, @PAINTING, 25, 2000, 0,
    1, 1, 0, 0, 0, 0, 0, 23, 0, 0, 0, 0, 0, 0, 0, 'Miner - Near the paintings (once) - Talk 1'),
 -- event phase 2 = escorting, 1 = quest complete. Kept through evade (action 211),
 -- otherwise a reset to phase 0 would switch the mining spots or the farewell off.
@@ -181,16 +181,18 @@ INSERT INTO `smart_scripts`
    211, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 'Miner - On summon - keep the event phase through resets'),
 (@MINER, 0, 22, 0, 61, 0, 100, 0, 0, 0, 0, 0, 0,
    22, 2, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 'Miner - On summon - escort phase'),
--- one row per mining spot; NOT_REPEATABLE (event_flags 1) = fires once. Only in
+-- one row per mining spot; event_flags 257 = NOT_REPEATABLE | DONT_RESET = fires
+-- once per summoned miner. Without DONT_RESET an evade (end of any monkey fight)
+-- re-arms the row and he mines the same deposit for a second credit. Only in
 -- the escort phase: a spot reached after the 4th deposit would otherwise replace
 -- the running farewell list with its own, and he never left.
-(@MINER, 0, 2, 6, 75, 2, 100, 1, 6700010, 0, 10, 1000, 0,
+(@MINER, 0, 2, 6, 75, 2, 100, 257, 6700010, 0, 10, 1000, 0,
    80, 3581301, 2, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 'Miner - Reached mining spot 1'),
-(@MINER, 0, 3, 7, 75, 2, 100, 1, 6700011, 0, 10, 1000, 0,
+(@MINER, 0, 3, 7, 75, 2, 100, 257, 6700011, 0, 10, 1000, 0,
    80, 3581302, 2, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 'Miner - Reached mining spot 2'),
-(@MINER, 0, 4, 8, 75, 2, 100, 1, 6700012, 0, 10, 1000, 0,
+(@MINER, 0, 4, 8, 75, 2, 100, 257, 6700012, 0, 10, 1000, 0,
    80, 3581303, 2, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 'Miner - Reached mining spot 3'),
-(@MINER, 0, 5, 9, 75, 2, 100, 1, 6700013, 0, 10, 1000, 0,
+(@MINER, 0, 5, 9, 75, 2, 100, 257, 6700013, 0, 10, 1000, 0,
    80, 3581304, 2, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 'Miner - Reached mining spot 4'),
 -- the "look, kaja'mite!" call-out, chained off each trigger
 (@MINER, 0, 6, 0, 61, 0, 100, 0, 0, 0, 0, 0, 0,
@@ -209,9 +211,9 @@ INSERT INTO `smart_scripts`
 -- without any single miner ever counting to 4 — the farewell never fired.
 (@MINER, 0, 10, 0, 112, 0, 100, 0, 14021, 1, 0, 0, 0,
    22, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 'Miner - quest 14021 complete - enter the finish phase'),
-(@MINER, 0, 11, 13, 75, 2, 100, 1, 6700014, 0, 10, 1000, 0,
+(@MINER, 0, 11, 13, 75, 2, 100, 257, 6700014, 0, 10, 1000, 0,
    80, 3581306, 2, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 'Miner - Reached mining spot 5'),
-(@MINER, 0, 12, 14, 75, 2, 100, 1, 6700015, 0, 10, 1000, 0,
+(@MINER, 0, 12, 14, 75, 2, 100, 257, 6700015, 0, 10, 1000, 0,
    80, 3581307, 2, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 'Miner - Reached mining spot 6'),
 (@MINER, 0, 13, 0, 61, 0, 100, 0, 0, 0, 0, 0, 0,
    1, 13, 0, 0, 0, 0, 0, 23, 0, 0, 0, 0, 0, 0, 0, 'Miner - Spotted a deposit - Talk 13'),
