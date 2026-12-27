@@ -7,6 +7,8 @@
 -- a waste ... We will meet again!" and leaves. Staging follows the 8.x version of the scene
 -- (youtube e3uu-LTQaMs, 6:10-6:35).
 --
+-- Donor row 0 of Sylvanas 38469 put her on a horse 1 s after every spawn (ADD_AURA 63643 Forsaken
+-- Warhorse, a mounted aura, so no addon mount shows it). It is deleted: she waits and fights on foot.
 -- The donor only had an ambient loop: Sylvanas 38469 rows 1-4 (event 1, every 180 s: yell 0,
 -- Banshee Queen's Wail on the players in range, Shoot on Liam 38474, yell 1) and Liam 38474
 -- rows 0-1 (yell 0 + die every 180 s) on a PHASE 1 spawn (13001157). In phase 1024 the player
@@ -43,12 +45,12 @@
 --   adds 5 yd of melee reach to it (Spell::CheckRange). Closer, the shot silently fails.
 --   Liam takes Genn's faction 2173: his own 2163 is neutral to Sylvanas (16), and a creature may
 --   only attack a hostile one, so the server refused her Shoot and no arrow ever flew.
--- The rows are also kept out of the generator: smartai_exclude [0,38469,1..4] and
+-- The rows are also kept out of the generator: smartai_exclude [0,38469,0..4] and
 -- [0,38474,0..1], AI_NAME_PORTS 38474 (cli/commands/goblin_gen/creatures.py).
--- Needs a restart: she stands on foot only after the spawn rows at the bottom are loaded.
+-- The spawn and template rows at the bottom load at boot only.
 
 -- Donor ambient loop out; our DATA_SET row in.
-DELETE FROM `smart_scripts` WHERE `entryorguid` = 38469 AND `source_type` = 0 AND `id` IN (1, 2, 3, 4, 10, 11);
+DELETE FROM `smart_scripts` WHERE `entryorguid` = 38469 AND `source_type` = 0 AND `id` IN (0, 1, 2, 3, 4, 10, 11);
 DELETE FROM `smart_scripts` WHERE `entryorguid` = 38474 AND `source_type` = 0;
 DELETE FROM `smart_scripts` WHERE `entryorguid` IN (3846900, 3847001, 3847002, 3847400, 3847401) AND `source_type` = 9;
 INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_type`, `event_phase_mask`, `event_chance`, `event_flags`, `event_param1`, `event_param2`, `event_param3`, `event_param4`, `event_param5`, `action_type`, `action_param1`, `action_param2`, `action_param3`, `action_param4`, `action_param5`, `action_param6`, `target_type`, `target_param1`, `target_param2`, `target_param3`, `target_param4`, `target_x`, `target_y`, `target_z`, `target_o`, `comment`) VALUES
@@ -113,7 +115,7 @@ INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_
   (38474, 0, 0, 0, 54, 0, 100, 0, 0, 0, 0, 0, 0, 80, 3847400, 2, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Prince Liam Greymane - summoned by Sylvanas''s showdown - run in (I-544)'),
   (38474, 0, 1, 0, 34, 0, 100, 0, 8, 1, 0, 0, 0, 80, 3847401, 2, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Prince Liam Greymane - arrived beside the line of fire - jump, arrow, last words (I-544)');
 
--- She fights on foot: no horse (mount 10721 on template and spawn, UNIT_FLAG_MOUNT 0x08000000 on
+-- She fights on foot: no horse here either (mount 10721 on template and spawn, UNIT_FLAG_MOUNT 0x08000000 on
 -- the spawn). Loaded at boot only.
 UPDATE `creature_template_addon` SET `mount` = 0 WHERE `entry` = 38469;
 UPDATE `creature_addon` SET `mount` = 0 WHERE `guid` = 13001152;
