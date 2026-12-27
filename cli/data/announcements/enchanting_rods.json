@@ -1,0 +1,29 @@
+{
+ "key": "enchanting_rods",
+ "kicker": "New feature",
+ "title": "Enchanting Rods",
+ "opener": "Your Runed Rods now cut Enchanting and Disenchant time by up to 60%, and can give extra materials when you disenchant.",
+ "blurb": "The Runed Rods you already craft now do more. Keep one in your bags and you enchant and disenchant faster, with a chance of extra materials from every disenchant.",
+ "points": [
+  "Works with nine rods, from Runed Copper to Runed Titanium; there is no new item to find",
+  "Better rods are faster: 15% less time with Copper, up to 60% with Titanium",
+  "The chance of extra materials grows from 5% with Copper to 50% with Titanium",
+  "Each rod is made from the one before it, and is now soulbound",
+  "Enchanting trainers teach most rods; vendors sell the Arcanite, Adamantite and Eternium formulas"
+ ],
+ "panels": [
+  {
+   "items": [{"entry": 6218, "with": []}, {"entry": 6339, "with": []}, {"entry": 11130, "with": []}],
+   "caption": "Copper (skill 1), Silver (100) and Golden (150)"
+  },
+  {
+   "items": [{"entry": 11145, "with": []}, {"entry": 16207, "with": []}, {"entry": 22461, "with": []}],
+   "caption": "Truesilver (skill 200), Arcanite (290) and Fel Iron (300)"
+  },
+  {
+   "items": [{"entry": 22462, "with": []}, {"entry": 22463, "with": []}, {"entry": 44452, "with": []}],
+   "caption": "Adamantite (skill 350), Eternium (375) and Titanium (425)"
+  }
+ ],
+ "issue": "ACF-001I"
+}
