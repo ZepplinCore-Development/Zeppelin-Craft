@@ -1,0 +1,24 @@
+{
+ "key": "blacksmithing_hammers",
+ "kicker": "New feature",
+ "title": "Smithing Hammers",
+ "opener": "Blacksmiths can now forge six Smithing Hammers that cut crafting time by up to 60%.",
+ "blurb": "Blacksmiths can now forge six Smithing Hammers. Keep one in your bags and your Blacksmithing recipes take less time to craft.",
+ "points": [
+  "Blacksmithing trainers teach a new hammer at skill 75, 150, 225, 300, 375 and 450",
+  "Start with a Basic Smithing Hammer from a vendor: each new hammer is made from the one before it, plus 6 bars and 2 gems or crystals",
+  "Each tier takes off another 10%, from 10% with Bronze to 60% with Titanium",
+  "Only your best hammer counts"
+ ],
+ "panels": [
+  {
+   "items": [{"entry": 57003, "with": []}, {"entry": 57004, "with": []}, {"entry": 57005, "with": []}],
+   "caption": "Bronze (skill 75), Iron (150) and Mithril (225)"
+  },
+  {
+   "items": [{"entry": 57006, "with": []}, {"entry": 57007, "with": []}, {"entry": 57008, "with": []}],
+   "caption": "Thorium (skill 300), Felsteel (375) and Titanium (450)"
+  }
+ ],
+ "issue": "ACF-001A"
+}
