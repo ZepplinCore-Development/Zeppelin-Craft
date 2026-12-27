@@ -15,13 +15,17 @@
 --  2. PASSENGER_BOARDED (WHILE_CHARMED 0x200: the CAN_CONTROL seat charms the bird, ACI-545) -> actionlist
 --     4375100: summon Lorna Crowley (deck) 900969 on the deck, whose JUST_SUMMONED raises the Horde Gunship
 --     900982 (type 33 WMO GO, ND_HordeGunship.wmo display 8253, server collision in GameObjectModels.dtree)
---     over the bay; store the rider; Flight 280% (50345); fly path 437510 from the dock up to the deck. The
---     drop is TIMED (a ridden CAN_CONTROL vehicle runs PossessedAI, WAYPOINT_* events are unreliable:
---     reference_charmed_vehicle_waypoint_events_possessedai): EXIT_VEHICLE, then 0.5 s later TELEPORT the
---     rider onto the deck (in the same tick the exit spline overrides the teleport).
---  3. Landing: hand the rider to Lorna (SEND_TARGET_TO_TARGET list 1, she outlives the ride), her landing
---     line, then Korm Bonegrind 43567 and three Gunship Grunts 42141. Summons in a timed actionlist cannot
---     use PreferUnit (`unit` is null there), so they are PersonalSpawn with the ride as summoner and inherit
+--     over the bay; store the rider; Flight 280% (50345); fly path 437510 (26 yd/s) from the
+--     dock up between the gas bag's rigging cables, then path 437511 (10 yd/s) over the port rail down onto the
+--     planks, where the rider is set down: one continuous flight, no TELEPORT (ACI-546; it drew a jump and a
+--     loading screen). EXIT_VEHICLE leaves the rider at the bird's own position, so the last point IS the
+--     landing spot. The legs and the drop are TIMED (a ridden CAN_CONTROL vehicle runs PossessedAI, WAYPOINT_*
+--     events are unreliable: reference_charmed_vehicle_waypoint_events_possessedai).
+--  3. The rider is handed to Lorna at take-off (SEND_TARGET_TO_TARGET list 1, she outlives the ride). On the
+--     final approach the crew is summoned, held passive until the landing, so nobody pops up beside the player:
+--     Korm Bonegrind 43567 and three Gunship Grunts 42141. Lorna's landing line follows. The bird goes in a
+--     puff of smoke (Poof 12244). Summons in a timed actionlist cannot use PreferUnit (`unit`
+--     is null there), so they are PersonalSpawn with the ride as summoner and inherit
 --     its viewer (core ACI-312): only the rider sees Lorna and the crew. The GO deck has no navmesh (the
 --     map-0 mesh is the sea below), so the crew is rooted (template Rooted 1 + SET_ROOT on summon/aggro/
 --     home: Rooted is lost on evade, ACI-558) and the player walks to them. Lorna is passive and IMMUNE_TO_NPC.
@@ -112,15 +116,21 @@ DELETE FROM creature_template_movement WHERE CreatureId = 43751;
 INSERT INTO creature_template_movement (CreatureId, Ground, Swim, Flight, Rooted, Chase, Random, InteractionPauseTimer) VALUES
   (43751, 0, 0, 1, 0, 0, 0, 0);       -- CanFly: the waypoint splines fly (as 38540)
 
--- Dock -> under the gas bag -> over the port rail -> the deck (ship-local (7.46, 0.16, 35.73) = landing).
-DELETE FROM waypoint_data WHERE id = 437510;
+-- Dock -> up between the rigging cables (nearest ship triangle 5.7 yd) -> over the port rail -> the planks.
+-- `velocity` of the first point is the speed of the whole smooth leg. Leg 2 starts while leg 1 still runs, from
+-- wherever the bird is, so the flight never stops. Last point = landing (ship-local 7.46, 0.16, plank 34.43 + 0.1).
+DELETE FROM waypoint_data WHERE id IN (437510, 437511);
 INSERT INTO waypoint_data (`id`, `point`, `position_x`, `position_y`, `position_z`, `orientation`, `velocity`, `delay`, `smoothTransition`, `move_type`, `action`, `action_chance`, `wpguid`) VALUES
-(437510, 1, -1275.0, 2126.0, 22.0, NULL, 0, 0, 1, 1, 0, 100, 0),
-(437510, 2, -1240.0, 2114.0, 50.0, NULL, 0, 0, 1, 1, 0, 100, 0),
-(437510, 3, -1195.0, 2102.0, 80.0, NULL, 0, 0, 1, 1, 0, 100, 0),
-(437510, 4, -1150.0, 2112.0, 100.0, NULL, 0, 0, 1, 1, 0, 100, 0),
-(437510, 5, -1120.0, 2142.0, 101.0, NULL, 0, 0, 1, 1, 0, 100, 0),
-(437510, 6, -1103.0, 2166.0, 97.5, NULL, 0, 0, 1, 1, 0, 100, 0);
+(437510, 1, -1275.0, 2128.0, 20.0, NULL, 26, 0, 1, 1, 0, 100, 0),
+(437510, 2, -1240.0, 2114.0, 50.0, NULL, 26, 0, 1, 1, 0, 100, 0),
+(437510, 3, -1195.0, 2102.0, 82.0, NULL, 26, 0, 1, 1, 0, 100, 0),
+(437510, 4, -1160.0, 2104.0, 100.0, NULL, 26, 0, 1, 1, 0, 100, 0),
+(437510, 5, -1138.0, 2112.0, 107.0, NULL, 26, 0, 1, 1, 0, 100, 0),
+(437511, 1, -1121.0, 2127.0, 108.0, NULL, 10, 0, 1, 1, 0, 100, 0),
+(437511, 2, -1114.0, 2146.0, 105.5, NULL, 10, 0, 1, 1, 0, 100, 0),
+(437511, 3, -1112.0, 2160.0, 100.5, NULL, 10, 0, 1, 1, 0, 100, 0),
+(437511, 4, -1108.5, 2168.0, 96.6, NULL, 10, 0, 1, 1, 0, 100, 0),
+(437511, 5, -1102.54, 2170.16, 94.53, NULL, 10, 0, 1, 1, 0, 100, 0);
 
 DELETE FROM smart_scripts WHERE entryorguid = 43751 AND source_type = 0;
 INSERT INTO smart_scripts SET
@@ -140,11 +150,11 @@ INSERT INTO smart_scripts SET
   event_type = 28, event_flags = 512,
   action_type = 41, action_param1 = 5000,
   target_type = 1,
-  comment = 'Hippogryph (ride) - On passenger removed - Despawn after 5 s (the actionlist still has to put the rider on the deck and summon the crew 1.5 s after the exit; a 1 s despawn killed it)';
+  comment = 'Hippogryph (ride) - On passenger removed - Despawn after 5 s (backstop: the actionlist still has to wake the crew after the exit and then despawns the ride itself)';
 
 -- Actionlist (invoker passed by PASSENGER_BOARDED, but inside a timed list `unit` is null: PreferUnit summons
 -- here would be skipped, so summons use flags 1 PersonalSpawn with the ride as summoner (viewer inherited
--- from the ride, ACI-312) and the rider travels to Lorna as stored target list 1). Drop time measured in
+-- from the ride, ACI-312) and the rider travels to Lorna as stored target list 1). Times measured in
 -- Track A (ACI-546).
 DELETE FROM smart_scripts WHERE entryorguid = 4375100 AND source_type = 9;
 INSERT INTO smart_scripts SET
@@ -164,7 +174,7 @@ INSERT INTO smart_scripts SET
   event_type = 0, event_flags = 512,
   action_type = 100, action_param1 = 1,
   target_type = 19, target_param1 = 900969, target_param2 = 300,
-  comment = 'Hippogryph (ride) - Actionlist - Hand the rider (list 1) to Lorna (deck) at take-off: she outlives the ride and gives the credit (sent at landing it was empty in the real client: the rider was mid-teleport)';
+  comment = 'Hippogryph (ride) - Actionlist - Hand the rider (list 1) to Lorna (deck) at take-off: she outlives the ride and gives the credit (at landing it was once empty in the real client)';
 INSERT INTO smart_scripts SET
   entryorguid = 4375100, source_type = 9, id = 3, link = 0,
   event_type = 0, event_flags = 512,
@@ -176,55 +186,85 @@ INSERT INTO smart_scripts SET
   event_type = 0, event_flags = 512, event_param1 = 1000, event_param2 = 1000,
   action_type = 232, action_param1 = 437510,
   target_type = 1,
-  comment = 'Hippogryph (ride) - Actionlist - After 1 s fly path 437510 to the gunship deck';
+  comment = 'Hippogryph (ride) - Actionlist - After 1 s fly path 437510 (26 yd/s) up to the gunship';
 INSERT INTO smart_scripts SET
   entryorguid = 4375100, source_type = 9, id = 5, link = 0,
-  event_type = 0, event_flags = 512, event_param1 = 8000, event_param2 = 8000,
-  action_type = 203,
-  target_type = 29,
-  comment = 'Hippogryph (ride) - Actionlist - 8 s into the path (240 yd at ~29 yd/s: the last point, over the deck) - Rider exits vehicle';
+  event_type = 0, event_flags = 512, event_param1 = 7200, event_param2 = 7200,
+  action_type = 232, action_param1 = 437511,
+  target_type = 1,
+  comment = 'Hippogryph (ride) - Actionlist - Just before leg 1 ends: glide path 437511 (10 yd/s) over the rail onto the deck';
 INSERT INTO smart_scripts SET
   entryorguid = 4375100, source_type = 9, id = 6, link = 0,
-  event_type = 0, event_flags = 512, event_param1 = 500, event_param2 = 500,
-  action_type = 62, action_param1 = 0,
-  target_type = 7, target_x = -1102.54, target_y = 2170.16, target_z = 95.9, target_o = 0,
-  comment = 'Hippogryph (ride) - Actionlist - 0.5 s later teleport the rider onto the deck (ship-local 7.46, 0.16, 35.73); in the same tick the exit spline overrode it';
-INSERT INTO smart_scripts SET
-  entryorguid = 4375100, source_type = 9, id = 7, link = 0,
-  event_type = 0, event_flags = 512, event_param1 = 1000, event_param2 = 1000,
-  action_type = 45, action_param1 = 2, action_param2 = 1,
-  target_type = 19, target_param1 = 900969, target_param2 = 30,
-  comment = 'Hippogryph (ride) - Actionlist - Set data 2 1 on Lorna (deck) - landing line';
-INSERT INTO smart_scripts SET
-  entryorguid = 4375100, source_type = 9, id = 8, link = 0,
   event_type = 0, event_flags = 512,
   action_type = 12, action_param1 = 43567, action_param2 = 3, action_param3 = 300000, action_param6 = 1,
   target_type = 8, target_x = -1073.0, target_y = 2170.15, target_z = 90.1, target_o = 3.1416,
   comment = 'Hippogryph (ride) - Actionlist - Summon Korm Bonegrind on the flat bow deck (ship-local 37, 0.15, 30.10)';
 INSERT INTO smart_scripts SET
-  entryorguid = 4375100, source_type = 9, id = 9, link = 0,
+  entryorguid = 4375100, source_type = 9, id = 7, link = 0,
   event_type = 0, event_flags = 512,
   action_type = 12, action_param1 = 42141, action_param2 = 3, action_param3 = 300000, action_param6 = 1,
   target_type = 8, target_x = -1096.42, target_y = 2170.39, target_z = 94.71, target_o = 3.1416,
   comment = 'Hippogryph (ride) - Actionlist - Summon Gunship Grunt (ship-local 13.58, 0.39, 34.71)';
 INSERT INTO smart_scripts SET
-  entryorguid = 4375100, source_type = 9, id = 10, link = 0,
+  entryorguid = 4375100, source_type = 9, id = 8, link = 0,
   event_type = 0, event_flags = 512,
   action_type = 12, action_param1 = 42141, action_param2 = 3, action_param3 = 300000, action_param6 = 1,
   target_type = 8, target_x = -1092.5, target_y = 2166.94, target_z = 94.87, target_o = 3.1416,
   comment = 'Hippogryph (ride) - Actionlist - Summon Gunship Grunt (ship-local 17.5, -3.06, 34.87)';
 INSERT INTO smart_scripts SET
-  entryorguid = 4375100, source_type = 9, id = 11, link = 0,
+  entryorguid = 4375100, source_type = 9, id = 9, link = 0,
   event_type = 0, event_flags = 512,
   action_type = 12, action_param1 = 42141, action_param2 = 3, action_param3 = 300000, action_param6 = 1,
   target_type = 8, target_x = -1091.83, target_y = 2152.64, target_z = 95.15, target_o = 1.5708,
   comment = 'Hippogryph (ride) - Actionlist - Summon Gunship Grunt (ship-local 18.17, -17.36, 35.15)';
 INSERT INTO smart_scripts SET
-  entryorguid = 4375100, source_type = 9, id = 12, link = 0,
+  entryorguid = 4375100, source_type = 9, id = 10, link = 0,
   event_type = 0, event_flags = 512,
-  action_type = 41, action_param1 = 500,
+  action_type = 8, action_param1 = 0,
+  target_type = 11, target_param1 = 43567, target_param2 = 150,
+  comment = 'Hippogryph (ride) - Actionlist - Hold Korm passive while the rider is in the air';
+INSERT INTO smart_scripts SET
+  entryorguid = 4375100, source_type = 9, id = 11, link = 0,
+  event_type = 0, event_flags = 512,
+  action_type = 8, action_param1 = 0,
+  target_type = 11, target_param1 = 42141, target_param2 = 150,
+  comment = 'Hippogryph (ride) - Actionlist - Hold the grunts passive while the rider is in the air';
+INSERT INTO smart_scripts SET
+  entryorguid = 4375100, source_type = 9, id = 12, link = 0,
+  event_type = 0, event_flags = 512, event_param1 = 7900, event_param2 = 7900,
+  action_type = 203,
+  target_type = 29,
+  comment = 'Hippogryph (ride) - Actionlist - The bird stands on the planks - Rider exits vehicle (set down at the bird, no teleport)';
+INSERT INTO smart_scripts SET
+  entryorguid = 4375100, source_type = 9, id = 13, link = 0,
+  event_type = 0, event_flags = 512, event_param1 = 500, event_param2 = 500,
+  action_type = 45, action_param1 = 2, action_param2 = 1,
+  target_type = 19, target_param1 = 900969, target_param2 = 30,
+  comment = 'Hippogryph (ride) - Actionlist - Set data 2 1 on Lorna (deck) - landing line';
+INSERT INTO smart_scripts SET
+  entryorguid = 4375100, source_type = 9, id = 14, link = 0,
+  event_type = 0, event_flags = 512,
+  action_type = 8, action_param1 = 2,
+  target_type = 11, target_param1 = 43567, target_param2 = 80,
+  comment = 'Hippogryph (ride) - Actionlist - Wake Korm (aggressive)';
+INSERT INTO smart_scripts SET
+  entryorguid = 4375100, source_type = 9, id = 15, link = 0,
+  event_type = 0, event_flags = 512,
+  action_type = 8, action_param1 = 2,
+  target_type = 11, target_param1 = 42141, target_param2 = 80,
+  comment = 'Hippogryph (ride) - Actionlist - Wake the grunts (aggressive)';
+INSERT INTO smart_scripts SET
+  entryorguid = 4375100, source_type = 9, id = 16, link = 0,
+  event_type = 0, event_flags = 512,
+  action_type = 11, action_param1 = 12244, action_param2 = 2,
   target_type = 1,
-  comment = 'Hippogryph (ride) - Actionlist - Despawn the ride';
+  comment = 'Hippogryph (ride) - Actionlist - Cast Poof (smoke puff)';
+INSERT INTO smart_scripts SET
+  entryorguid = 4375100, source_type = 9, id = 17, link = 0,
+  event_type = 0, event_flags = 512,
+  action_type = 41, action_param1 = 300,
+  target_type = 1,
+  comment = 'Hippogryph (ride) - Actionlist - The ride vanishes 0.3 s later';
 
 -- ============================================================
 -- Clickable Hippogryph 43747: the click now summons the ride (replaces donor actionlist 4374700;
