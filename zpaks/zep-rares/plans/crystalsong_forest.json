@@ -91,6 +91,8 @@
    "green": {
     "base": 36178,
     "name": "Witherbark Bindings",
+    "buy": 151596,
+    "sell": 30319,
     "ilvl": 182,
     "req": 78,
     "class": "druid",
@@ -99,6 +101,8 @@
    "blue": {
     "base": 36943,
     "name": "Seed of the Unbound Thicket",
+    "buy": 196578,
+    "sell": 49144,
     "ilvl": 182,
     "req": 78,
     "class": "mage",
@@ -415,6 +419,8 @@
    "green": {
     "base": 36398,
     "name": "Gauntlets of the Restless Watch",
+    "buy": 149412,
+    "sell": 29882,
     "ilvl": 182,
     "req": 78,
     "class": "warrior",
@@ -423,6 +429,8 @@
    "blue": {
     "base": 37109,
     "name": "Pauldrons of Fallen Shandaral",
+    "buy": 293173,
+    "sell": 58634,
     "ilvl": 187,
     "req": 80,
     "class": "warrior",
@@ -492,6 +500,8 @@
    "green": {
     "base": 36284,
     "name": "Crystalfang Treads",
+    "buy": 222084,
+    "sell": 44417,
     "ilvl": 182,
     "req": 78,
     "class": "hunter",
@@ -500,6 +510,8 @@
    "blue": {
     "base": 43482,
     "name": "Band of the Crystal Pack",
+    "buy": 196419,
+    "sell": 49104,
     "ilvl": 182,
     "req": 78,
     "class": "rogue",
@@ -746,6 +758,8 @@
    "green": {
     "base": 36059,
     "name": "Spellscale Cord",
+    "buy": 147579,
+    "sell": 29515,
     "ilvl": 182,
     "req": 78,
     "class": "mage",
@@ -754,11 +768,17 @@
    "blue": {
     "base": 43453,
     "name": "Hauberk of the Azure Front",
+    "buy": 408010,
+    "sell": 81602,
     "ilvl": 187,
     "req": 80,
     "class": "shaman",
     "role": "healer"
    },
+   "abilities": [
+    {"spell": 50705, "note": "Arcane Bolt", "first": [2000, 4000], "repeat": [10000, 14000]},
+    {"spell": 50573, "note": "Arcane Cleave", "first": [6000, 8000], "repeat": [9000, 12000]}
+   ],
    "points": [
     [
      5434.4,
