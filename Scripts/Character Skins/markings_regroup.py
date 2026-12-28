@@ -57,7 +57,7 @@ CRAFT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(CRAFT / 'cli'))
 sys.path.insert(0, str(CRAFT))
 from commands.wardrobe import _dbc_query_fn  # noqa: E402
-from lib import clean_skin  # noqa: E402
+from lib import blindfold, clean_skin  # noqa: E402
 from lib.wardrobe.blp import read_blp  # noqa: E402
 from lib.wardrobe.compositor import REGIONS, SCALE  # noqa: E402
 from lib.wardrobe.eye_islands import island  # noqa: E402
@@ -339,7 +339,9 @@ def build_pools(sources):
                      'sources': [i]}
                 pool.append(e)
                 source_values[i][row] = e
-    for pool in pools.values():
+    for key, pool in pools.items():
+        if key == (blindfold.RACE, blindfold.SEX, blindfold.FACE_ROW) and len(pool) >= min(blindfold.VALUES):
+            raise SystemExit(f'{key}: a new value would take {min(blindfold.VALUES)}, which cli/lib/blindfold.py ships')
         # by design (first appearance), then colour (first appearance within the design); entries made only of
         # `extra` sources (the second retail port) after all others, so the shipped values never move
         designs = []

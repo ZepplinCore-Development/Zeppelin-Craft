@@ -656,6 +656,48 @@ def skin_tones_cmd(ctx, write, preview):
 
 
 # =============================================================================
+# build female-blindfold (ACI-456)
+# =============================================================================
+
+@build.command('female-blindfold')
+@click.option('--write', is_flag=True, help='Write textures and SQL (default: report only)')
+@click.option('--preview', type=click.Path(file_okay=False), help='Save the layers as PNG into this folder')
+@click.pass_context
+def female_blindfold_cmd(ctx, write, preview):
+    """Build the night elf female's Illidari blindfolds from the male ones (cli/lib/blindfold.py).
+
+    The male layers (Face Markings 22 gold, 23 dark) are moved onto the female face by their place on the head, read
+    from the two HD models. Writes Face Markings 24 / 25 (source- and parsed-assets of zep-skin-expansion) and
+    dbc/[I-456]_charsections_female_blindfold.sql.
+
+    \b
+    - Re-run after markings_regroup.py changed the male layers, or after either night elf head mesh changed.
+    - The creator offers them through ADDED in Scripts/Character Skins/markings_glue.py: re-run that script, apply the
+      SQL, build PATCH-L and PATCH-Z together. The textures are gitignored.
+    Example:
+        zep build female-blindfold --preview /abs/dir
+        zep build female-blindfold --write
+    """
+    import importlib.util
+    from lib import blindfold
+    from lib.wardrobe.blp import read_blp
+    craft = Path(ctx.obj['craft_root'])
+    mods = {}
+    for name in ('subrace_icons', 'body_markings'):
+        spec = importlib.util.spec_from_file_location(name, craft / 'Scripts' / 'Character Skins' / f'{name}.py')
+        mods[name] = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mods[name])
+    report, images = blindfold.run(craft, mods['body_markings'].resolver(), mods['subrace_icons'].write_blp_rgba,
+                                   read_blp, write)
+    for line in report:
+        click.echo(('wrote ' if write else 'would write ') + line if '.' in line.split(' ')[0] else line)
+    if preview:
+        Path(preview).mkdir(parents=True, exist_ok=True)
+        for value, im in images.items():
+            im.save(Path(preview) / f'NightElfFemaleBlindfold{value}.png')
+
+
+# =============================================================================
 # build register
 # =============================================================================
 

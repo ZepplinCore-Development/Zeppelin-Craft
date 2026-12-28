@@ -51,6 +51,13 @@ DISABLED = {
     ('DWARF', 'Dark Iron', 'FEMALE', 7): (14,),
 }
 
+# Values made outside markings_regroup.py that a sub-race's gate gets as well, after its own (same key as DISABLED).
+# ACI-456: female Illidari 24 / 25 = the gold and dark blindfold (zep build female-blindfold). "None" stays.
+ADDED = {
+    ('NIGHTELF', 'Illidari', 'FEMALE', 7): (24, 25),
+}
+
+
 def baked_block():
     lines = ['-- skin colours with markings still baked in: the marking rows (7 face, 8 body) they turn off (ACI-434)',
              'CHAR_CREATE_BAKED_SKINS = {']
@@ -81,7 +88,7 @@ def block(gates):
                 index = int(re.match(r'filter (\d+)', name).group(1))
                 drop = set(DISABLED.get((RACES[folder], sub, SEXES[sex], index), ()))
                 tree.setdefault(RACES[folder], {}).setdefault(sub, {}).setdefault(SEXES[sex], {})[index] = \
-                    [v for v in values if v not in drop]
+                    [v for v in values if v not in drop] + list(ADDED.get((RACES[folder], sub, SEXES[sex], index), ()))
     lines = [BEGIN,
              '-- customization 7 = face markings, 8 = body markings, 9 = scars: the values a sub-race may pick (its',
              '-- exclusive set plus the race\'s common pool); a row with no list here offers every value',
