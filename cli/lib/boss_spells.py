@@ -69,6 +69,11 @@ def _sai_when(r: dict) -> Optional[str]:
         if p[2] or p[3]:
             txt += f", every {_secs(p[2]) if p[2] == p[3] else _secs(p[2]) + '-' + _secs(p[3])} sec"
         return txt
+    if ev in (3, 18):                               # MANA_PCT / TARGET_MANA_PCT min max, repeat min max
+        who = '' if ev == 3 else "target's "
+        txt = f"below {p[1]}% {who}mana" if p[0] == 0 else f"at {p[0]}-{p[1]}% {who}mana"
+        rep = None if r['event_flags'] & 1 else _rep(p[2], p[3])      # flag 1 = fires once per fight
+        return txt + (f", {rep}" if rep else '')
     if ev == 4:
         return 'on pull'
     if ev == 6:
@@ -379,13 +384,16 @@ def boss_abilities(db, entries) -> Dict[int, List[Ability]]:
 
 def absent_difficulties(db, entries) -> Dict[int, Set[int]]:
     """Difficulties a creature despawns itself on at spawn (SmartAI AI_INIT / JUST_CREATED / RESPAWN ->
-    FORCE_DESPAWN limited by event_flags): Miner Johnson exists on Heroic and Mythic only."""
+    FORCE_DESPAWN limited by event_flags): Miner Johnson exists on Heroic and Mythic only.
+    A row with no difficulty flag and event_chance < 100 is a rare's spawn roll (Blind Hunter, 70%), not an absence."""
     entries = {e for e in entries if e}
     out: Dict[int, Set[int]] = defaultdict(set)
     if entries:
-        for r in db.w("SELECT entryorguid, event_flags FROM smart_scripts WHERE source_type = 0 AND event_type IN "
+        for r in db.w("SELECT entryorguid, event_flags, event_chance FROM smart_scripts WHERE source_type = 0 AND event_type IN "
                       f"(11, 37, 63) AND action_type = 41 AND entryorguid IN ({','.join(map(str, sorted(entries)))})"):
-            out[r['entryorguid']] |= _diffs(r['event_flags']) or {0, 1, 2, 3}
+            ds = _diffs(r['event_flags'])
+            if ds or r['event_chance'] >= 100:
+                out[r['entryorguid']] |= ds or {0, 1, 2, 3}
     return dict(out)
 
 
