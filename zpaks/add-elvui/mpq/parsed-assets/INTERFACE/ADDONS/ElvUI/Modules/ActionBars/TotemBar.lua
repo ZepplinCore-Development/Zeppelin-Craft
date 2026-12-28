@@ -172,6 +172,22 @@ function AB:ShowMultiCastActionBar()
 	self:PositionAndSizeBarTotem()
 end
 
+--Zeppelin ACI-656: same point as the stock MultiCastSummonSpellButton_Update uses, so its re-anchoring in combat only shifts the button
+function AB:AnchorFirstTotemSlot()
+	MultiCastSlotButton1:Point("BOTTOMLEFT", MultiCastSummonSpellButton, "BOTTOMRIGHT", E:Scale(self.db.barTotem.buttonspacing), 0)
+end
+
+--Zeppelin ACI-656: the stock update (every page switch) has just moved the first slot to its own spacing, put ours back
+function AB:MultiCastSummonSpellButton_Update()
+	if InCombatLockdown() then
+		AB.NeedsPositionAndSizeBarTotem = true
+		AB:RegisterEvent("PLAYER_REGEN_ENABLED")
+		return
+	end
+
+	AB:AnchorFirstTotemSlot()
+end
+
 function AB:PositionAndSizeBarTotem()
 	if InCombatLockdown() then
 		AB.NeedsPositionAndSizeBarTotem = true
@@ -217,8 +233,7 @@ function AB:PositionAndSizeBarTotem()
 		button:Size(size)
 
 		if i == 1 then
-			--Zeppelin ACI-656: same point as MultiCastSummonSpellButton_Update uses, so its re-anchoring in combat only shifts the button
-			button:Point("BOTTOMLEFT", MultiCastSummonSpellButton, "BOTTOMRIGHT", buttonSpacing, 0)
+			self:AnchorFirstTotemSlot()
 		else
 			button:Point("LEFT", lastButton, "RIGHT", buttonSpacing, 0)
 		end
@@ -368,6 +383,7 @@ function AB:CreateTotemBar()
 	self:SecureHook("MultiCastSlotButton_Update", "StyleTotemSlotButton")
 	self:SecureHook("MultiCastFlyoutFrame_ToggleFlyout")
 	self:SecureHook("ShowMultiCastActionBar")
+	self:SecureHook("MultiCastSummonSpellButton_Update")
 
 	--Zeppelin ACI-656: size everything now, a login in combat locks the bar before the first update
 	self:PositionAndSizeBarTotem()
