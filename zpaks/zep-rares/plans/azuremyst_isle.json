@@ -1827,7 +1827,7 @@
    "respawn": 14400,
    "shape": "roaming",
    "abilities": [
-    {"spell": 31274, "note": "Knockdown", "first": [5000, 7000], "repeat": [15000, 20000]}
+    {"spell": 5164, "note": "Knockdown", "first": [5000, 7000], "repeat": [15000, 20000]}
    ],
    "trophy": {
     "name": "Longshanks' Hide Plate",

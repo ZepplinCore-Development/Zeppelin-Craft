@@ -4488,7 +4488,7 @@ INSERT INTO `creature_template_model` (`CreatureID`, `Idx`, `CreatureDisplayID`,
 INSERT INTO `creature_template_addon` (`entry`, `path_id`, `mount`, `bytes1`, `bytes2`, `emote`, `visibilityDistanceType`, `auras`) VALUES
   (9440407, 0, 0, 0, 1, 0, 0, NULL);
 INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_type`, `event_phase_mask`, `event_chance`, `event_flags`, `event_param1`, `event_param2`, `event_param3`, `event_param4`, `event_param5`, `event_param6`, `action_type`, `action_param1`, `action_param2`, `action_param3`, `action_param4`, `action_param5`, `action_param6`, `target_type`, `target_param1`, `target_param2`, `target_param3`, `target_param4`, `target_x`, `target_y`, `target_z`, `target_o`, `comment`) VALUES
-  (9440407, 0, 0, 0, 0, 0, 100, 0, 5000, 7000, 15000, 20000, 0, 0, 11, 31274, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 'Old Longshanks - In Combat - Cast Knockdown');
+  (9440407, 0, 0, 0, 0, 0, 100, 0, 5000, 7000, 15000, 20000, 0, 0, 11, 5164, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 'Old Longshanks - In Combat - Cast Knockdown');
 INSERT INTO `creature_loot_template` (`Entry`, `Item`, `Reference`, `Chance`, `QuestRequired`, `LootMode`, `GroupId`, `MinCount`, `MaxCount`, `Comment`) VALUES
   (9440407, 1, 1000007, 0, 0, 1, 5, 1, 1, 'Greater Timberstrider - World Loot Level 7'),
   (9440407, 2, 1000008, 0, 0, 1, 5, 1, 1, 'Greater Timberstrider - World Loot Level 8'),
