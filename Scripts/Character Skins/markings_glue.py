@@ -47,6 +47,9 @@ DISABLED = {
     ('DWARF', 'Wildhammer', 'FEMALE', 7): (13, 16),
     ('DWARF', 'Dark Iron', 'MALE', 7): (2, 22),
     ('DWARF', 'Dark Iron', 'FEMALE', 7): (14,),
+    # User 2026-12-28 (ACI-457): Cultist male 5 = Cultist pale points is the same mask as 1 (bat eye paint). 1 stays: it
+    # darkens every skin tone, 5 is a fixed grey that nearly vanishes on skin 27 and turns pale on the dark tones.
+    ('HUMAN', 'Cultist', 'MALE', 7): (5,),
 }
 
 # Values made outside markings_regroup.py that a sub-race's gate gets as well, after its own (same key as DISABLED).
