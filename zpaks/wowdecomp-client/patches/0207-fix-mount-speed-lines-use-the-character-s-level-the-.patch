@@ -1,0 +1,82 @@
+From 94ecb47778473e4d5fb368fee0f04a23e50646f1 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Mon, 28 Dec 2026 19:30:22 +0800
+Subject: [PATCH] fix: mount speed lines use the character's level, the Riding
+ Turtle swims at its ground speed (ACI-655)
+
+The level for a spell's per-level part came from its skill rank, which is
+always 1 for the Mounts skill, so every mount showed its base-level speed.
+Movement speed auras now use the character's level, clamped as on the server.
+Riding Turtle (30174): the swim value is the ground value, as in the server
+script spell_zep_riding_turtle_aura.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
+---
+ WoW/Source/Magic/MagicClient/Spell_C.cpp | 36 ++++++++++++++++++++++--
+ 1 file changed, 34 insertions(+), 2 deletions(-)
+
+diff --git a/WoW/Source/Magic/MagicClient/Spell_C.cpp b/WoW/Source/Magic/MagicClient/Spell_C.cpp
+index 62fe28bf..c275fd32 100644
+--- a/WoW/Source/Magic/MagicClient/Spell_C.cpp
++++ b/WoW/Source/Magic/MagicClient/Spell_C.cpp
+@@ -3985,6 +3985,11 @@ uint32_t Spell_C_ZepScalingSources(const SpellRec* spell) {
+     return sources;
+ }
+ 
++// Not in the original (ACI-655): auras whose amount is a movement speed (run, mounted, swim, flight).
++static bool IsMovementSpeedAura(int32_t aura) {
++    return aura == 31 || aura == 32 || aura == 58 || aura == 129 || aura == 130 || (aura >= 206 && aura <= 211);
++}
++
+ // VERIFY: ac5e661b manual
+ // OFFSET: 0x007FF770
+ void Spell_C_GetMinMaxPoints(const SpellRec* spell, uint32_t effectIndex, float* minPoints, float* maxPoints, int32_t spellLevel, int32_t isPet, int32_t isUnit, int32_t noModifiers) {
+@@ -4001,6 +4006,12 @@ void Spell_C_GetMinMaxPoints(const SpellRec* spell, uint32_t effectIndex, float*
+         return;
+     }
+ 
++    // Not in the original (ACI-655): the Riding Turtle swims as fast as it walks, bonuses included (server script
++    // spell_zep_riding_turtle_aura).
++    if (spell->m_id == 30174 && effectIndex == 2) {
++        effectIndex = 1;
++    }
++
+     bool periodic;
+     bool rounded;
+     bool damage = GetEffectModifierType(spell->m_effect[effectIndex], &periodic, spell->m_effectAura[effectIndex], &rounded);
+@@ -4010,8 +4021,29 @@ void Spell_C_GetMinMaxPoints(const SpellRec* spell, uint32_t effectIndex, float*
+         level = Spell_C_GetSpellLevel(spell, isPet, isUnit);
+     }
+ 
+-    if (spell->m_baseLevel > 0) {
+-        level -= spell->m_baseLevel;
++    int32_t baseLevel = spell->m_baseLevel;
++
++    // Not in the original (ACI-655): a movement speed grows with the character's level, as on the server
++    // (SpellEffectInfo::CalcValue). The skill rank used above is always 1 for the Mounts skill, so mounts showed their
++    // speed at the base level.
++    if (!spellLevel && !isPet && !isUnit && IsMovementSpeedAura(spell->m_effectAura[effectIndex])) {
++        CGPlayer_C* player = ClntObjMgrGetActivePlayerObj();
++
++        if (player && player->m_unit) {
++            level = player->m_unit->m_unitFieldLevel;
++
++            if (spell->m_maxLevel > 0 && level > spell->m_maxLevel) {
++                level = spell->m_maxLevel;
++            }
++
++            if (spell->m_spellLevel > baseLevel) {
++                baseLevel = spell->m_spellLevel;
++            }
++        }
++    }
++
++    if (baseLevel > 0) {
++        level -= baseLevel;
+     }
+ 
+     if (level < 0) {
+-- 
+2.34.1
+

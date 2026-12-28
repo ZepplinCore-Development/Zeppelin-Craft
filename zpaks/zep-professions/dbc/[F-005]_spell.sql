@@ -98,6 +98,8 @@ WHERE (`effect_apply_aura_name_1` = 78
 --    (section 3) applies. Mount description text is NOT set here: the F-005 speed
 --    desc variables ($<groundspeed>/$<flyingspeed>/$<swimspeed>...) were retired as
 --    redundant with the ZepTooltips addon, which shows Ground/Swim speed lines.
+--    Swim (effect 3) always equals the finished ground speed (effect 2), bonuses included:
+--    server script spell_zep_riding_turtle_aura (ACI-655) and the same rule in the client.
 -- ============================================================================
 UPDATE `spell` SET
     `attributes_ex_3` = 0,
@@ -116,7 +118,8 @@ UPDATE `spell` SET
     `effect_base_points_3` = 19,
     `effect_implicit_target_a_3` = 1,
     `effect_apply_aura_name_3` = 58,
-    `spell_subtext_flags` = 16712190
+    `spell_subtext_flags` = 16712190,
+    `spell_tooltip_enus` = 'Slow and steady... Increases ground speed by $s2% and swim speed by $s3%.'
 WHERE `id` = 30174;
 
 -- ============================================================================
