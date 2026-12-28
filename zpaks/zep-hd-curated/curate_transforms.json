@@ -14718,5 +14718,26 @@
   ],
   "result_sha256": "64ba073e0bc87cc8fb5bbb2bb001eeb38603f6f51834517c291501d56c572807",
   "base_winner": true
+ },
+ "world/kalimdor/desolace/passivedoodads/kodogravebones/bannercentaur04.m2": {
+  "source": "appletrey-2026-07",
+  "note": "ACI-474: the banner's cloth is a front and a back layer 3-4 mm apart, both drawn two-sided: they z-fight past about 100 yd, sunlit and shaded patches jump while you walk. One-sided cloth: each side shows its own layer.",
+  "base_sha256": "46f0c05885ef224cd4717376d97a371b707d809729cf8e8c790f653e8beec0e3",
+  "result_sha256": "c21fbe75189ff22586ba3dbc64d6ad381dc7385d07848656b92eea3f9eabbbce",
+  "ops": [
+   {
+    "op": "m2.material.flags",
+    "index": 0,
+    "expect": 4,
+    "value": 0
+   },
+   {
+    "op": "m2.material.flags",
+    "index": 1,
+    "expect": 4,
+    "value": 0
+   }
+  ],
+  "base_winner": true
  }
 }

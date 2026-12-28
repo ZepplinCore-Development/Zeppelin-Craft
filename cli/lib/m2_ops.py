@@ -33,6 +33,7 @@ M2_VERSION_WOTLK = 264
 OFS_VERSION = 4
 OFS_N_CAMERAS = 272
 OFS_OFS_CAMERAS = 276
+OFS_N_MATERIALS = 0x70  # uint32 count, uint32 offset; 4 bytes each: uint16 flags, uint16 blend
 
 CAMERA_STRIDE = 100
 CAMERA_FOV_OFFSET = 4  # after uint32 type
@@ -1269,10 +1270,36 @@ def _op_shear_z(data: bytearray, cfg: Dict[str, Any]) -> str:
     return f'm2.shear_z: {len(verts)} vertices + {len(hull)} collision, z {mesh[2]:.2f}..{mesh[5]:.2f}'
 
 
+def _op_material_flags(data: bytearray, cfg: Dict[str, Any]) -> str:
+    """Set the render flags of one material (0x1 unlit, 0x2 unfogged, 0x4 two-sided, 0x10 no depth write).
+
+    ACI-474: retail cloth is often two layers a few millimetres apart (a front and a back, each with its own
+    normals). Drawn two-sided, both layers show from either side and z-fight at a distance (one depth step is
+    about z * z * 2.7e-7 yards: 5 mm at 135 yd): sunlit and shaded patches jump with every camera step. Clearing
+    0x4 leaves one layer a side. Only for cloth whose every face HAS that opposite layer, else its back vanishes.
+    `expect` = the flags the recipe was written for.
+    """
+    if 'index' not in cfg or 'value' not in cfg or 'expect' not in cfg:
+        raise M2OpError("m2.material.flags requires 'index', 'expect' and 'value'")
+    index, value = int(cfg['index']), int(cfg['value'])
+    base = read_m2_header(data, allow_no_vertices=True)['base_offset']
+    _require_wotlk(data, base)
+    n, ofs = struct.unpack_from('<II', data, base + OFS_N_MATERIALS)
+    if not 0 <= index < n or base + ofs + n * 4 > len(data):
+        raise M2OpError(f'material index {index} but model has {n} material(s)')
+    at = base + ofs + index * 4
+    before = struct.unpack_from('<H', data, at)[0]
+    if before != int(cfg['expect']):
+        raise M2OpError(f'material {index} has flags {before:#x}, expected {int(cfg["expect"]):#x}, refusing')
+    struct.pack_into('<H', data, at, value)
+    return f'material[{index}].flags {before:#x} -> {value:#x}'
+
+
 OPS: Dict[str, Callable[[bytearray, Dict[str, Any]], str]] = {
     'm2.vertices.set': _op_vertices_set,
     'm2.shear_z': _op_shear_z,
     'm2.light.color': _op_light_color,
+    'm2.material.flags': _op_material_flags,
     'wmo.doodad.lift': _op_wmo_doodad_lift,
     'm2.texture.set': _op_texture_set,
     'm2.texture.add': _op_texture_add,
