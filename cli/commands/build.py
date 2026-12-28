@@ -1396,7 +1396,7 @@ def _deploy_talent_browser(ctx, dest: Path, database: str = 'live',
 
 def _deploy_db_site(ctx, dest: Path, database: str = 'live',
                     overwrite_icons: bool = False) -> bool:
-    """Build + deploy the Zeppelin Database site (ACF-246) to dest. Shared by
+    """Build + deploy the Zeppelin Database site (ACF-258) to dest. Shared by
     `zep build db-site` and the PATCH-Z post-build hook."""
     from lib.zepdb import deploy_site, PUBLIC_BASE_URL, SITE_PATH
     from commands.dbc import get_dbc_config
@@ -1411,6 +1411,10 @@ def _deploy_db_site(ctx, dest: Path, database: str = 'live',
     click.echo(click.style(
         f"  {res['achievements']} achievement pages ({res['statistics_skipped']} statistics skipped, "
         f"{res['removed_pages']} stale removed), {len(icons['converted'])} icons -> {dest}", fg='green'))
+    it = res['items']
+    click.echo(click.style(
+        f"  {it['items']:,} item pages ({it['custom']:,} custom), {it['written']:,} changed, {it['removed']} removed, "
+        f"{it['bytes'] / 1e6:.0f} MB", fg='green'))
     if icons['missing']:
         click.echo(click.style(f"  Icons with no source BLP (question mark used): "
                                f"{', '.join(icons['missing'][:10])}", fg='yellow'))
@@ -1739,17 +1743,17 @@ def build_talent_browser(ctx, target, database, overwrite_icons):
 @click.option('--overwrite-icons', is_flag=True, help='Re-convert icons even if a PNG exists')
 @click.pass_context
 def build_db_site(ctx, target, database, overwrite_icons):
-    """Deploy the Zeppelin Database static site (ACF-246) to <NGINX_PATH>/db.
+    """Deploy the Zeppelin Database static site (ACF-258) to <NGINX_PATH>/db.
 
-    Our own small wowhead: one static page per achievement (OpenGraph tags, so a
-    Discord link unfurls), a category index, a search box, and
+    Our own small wowhead: one static page per achievement and per item (OpenGraph
+    tags, so a Discord link unfurls), a search box, and
     db/wowchat/achievements.csv (our names, for the WoWChat bot).
     Also runs automatically at the end of a PATCH-Z build.
 
     \b
     Served at <site>/db/; WoWChat links <site>/db/?achievement=N, which nginx
-    rewrites to /db/achievement/N.html. ?item= / ?spell= / ?quest= go to the old
-    twinhead site until those modules exist (nginx.conf, location = /db/).
+    rewrites to /db/achievement/N.html, the same for ?item=N. Types without a
+    /db/<type>/index.html yet (spell, quest...) go to the old twinhead site.
     Public base for og:url/og:image: env ZEPDB_PUBLIC_URL (default the patch host).
     """
     from lib.env import NGINX_PATH

@@ -1,4 +1,4 @@
-/* Zeppelin Database (ACF-246) - shared styles */
+/* Zeppelin Database (ACF-258) - shared styles */
 :root{--bg:#121417;--panel:#1b1e23;--line:#2c3038;--text:#d8d8d8;--dim:#8d929b;--gold:#e6b422;--link:#6fb6ff;--horde:#c0392b;--alliance:#3a78c9}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -25,3 +25,19 @@ ul.crit.cols{columns:2}@media(max-width:640px){ul.crit.cols{columns:1}.search in
 section section{margin-left:16px}
 ul.modules{padding-left:18px}
 #results ul{list-style:none;padding:0}#results li{padding:3px 0}
+/* items */
+.q0{color:#9d9d9d}.q1{color:#fff}.q2{color:#1eff00}.q3{color:#2f8dff}.q4{color:#b55cff}.q5{color:#ff8000}.q6,.q7{color:#e6cc80}
+.tag.custom{background:#8a6a10;color:#fff}
+.item{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap;margin-top:12px}
+.tt{flex:0 1 380px;min-width:260px;background:#090a1a;border:1px solid #6d6d78;border-radius:5px;padding:10px 12px;color:#fff;font-size:14px;line-height:1.4}
+.tt div{overflow-wrap:anywhere}.tt div b{float:right;font-weight:400;margin-left:20px}.tt div::after{content:"";display:block;clear:both}
+.tt .name{font-size:17px}.tt .green{color:#0f0}.tt .yellow{color:#ffd200}.tt .grey{color:#8f8f8f}.tt .red{color:#ff4040}.tt .glyph{color:#6bf}
+.tt .plain{color:#fff}.tt .ind{padding-left:12px}.tt .gap{height:12px}
+.sock{display:inline-block;width:12px;height:12px;border:1px solid #888;margin-right:6px;vertical-align:-1px}
+.sock.meta{background:#777}.sock.red{background:#a01818}.sock.yellow{background:#a89018}.sock.blue{background:#1c50b0}
+.coin::after{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-left:3px}
+.coin.g::after{background:#ffd700}.coin.s::after{background:#c7c7cf}.coin.c::after{background:#c87537}
+table{border-collapse:collapse;font-size:14px}th{text-align:left;font-weight:400;color:var(--dim)}td,table.facts th{padding:4px 10px;border-bottom:1px solid var(--line)}
+table.facts{flex:1 1 260px}table.counts td,table.counts th{padding:4px 10px;border-bottom:1px solid var(--line)}table.counts td{text-align:right}
+table.counts th.q0{color:#9d9d9d}table.counts th.q1{color:#fff}table.counts th.q2{color:#1eff00}table.counts th.q3{color:#2f8dff}table.counts th.q4{color:#b55cff}table.counts th.q5{color:#ff8000}table.counts th.q6,table.counts th.q7{color:#e6cc80}
+.scroll{overflow-x:auto}

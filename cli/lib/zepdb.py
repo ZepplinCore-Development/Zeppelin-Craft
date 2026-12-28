@@ -1,8 +1,8 @@
-"""Zeppelin Database (ACF-246): a small, static, wowhead-style site built from our data.
+"""Zeppelin Database (ACF-258): a small, static, wowhead-style site built from our data.
 
 Served by the patch nginx at <site>/db/ (public base PUBLIC_BASE_URL, the same host
 as the ACF-185 talent browser at <site>/talents/). It grows one module at a time;
-today the only module is **achievement**.
+today: **achievement** (here) and **item** (zepdb_items.py).
 
 Layout under <nginx>/db/:
 
@@ -12,14 +12,16 @@ Layout under <nginx>/db/:
     achievement/<id>.html      one static page per achievement, with OpenGraph tags
                                so a Discord link unfurls into a card
     achievement/index.html     every achievement, grouped by category
-    search.json                [[type, id, name, icon], ...] for the search box
+    item/<entry>.html          one static page per item, tooltip as the client draws it
+    item/index.html            totals per class and quality
+    search.json                [[type, id, name, icon, tag, quality], ...] for the search box
     wowchat/achievements.csv   id,name from our DBC, for the WoWChat bot's name map
 
 WoWChat builds links as ``<item_database>?<type>=<id>`` (type = item, spell, quest,
-achievement). nginx answers ``/db/?achievement=N`` by an internal rewrite to
-``/db/achievement/N.html`` (Discord needs the OG tags without running JS); types we
-have no module for yet are redirected to the old twinhead site, so their links keep
-working. index.html repeats that dispatch in JS for any host without the rewrite.
+achievement). nginx answers ``/db/?<type>=N`` by an internal rewrite to
+``/db/<type>/N.html`` (Discord needs the OG tags without running JS); a type without
+``/db/<type>/index.html`` is redirected to the old twinhead site, so its links keep
+working, and a new module goes live by writing that file (no nginx change). index.html repeats that dispatch in JS for any host without the rewrite.
 
 Traps:
   * Statistics (achievement.flags & 0x1, ACHIEVEMENT_FLAG_COUNTER) are not
@@ -40,7 +42,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from .dbc_utils import DBCConfig, DBCConnection
-from .talent_export import _icon_basename, export_icons
+from .talent_export import _default_icon_dirs, _icon_basename, export_icons
 
 # Public address of the patch nginx (the launcher's base URL; talents live at /talents/).
 PUBLIC_BASE_URL = os.getenv('ZEPDB_PUBLIC_URL', 'http://159.196.84.172:8111').rstrip('/')
@@ -156,13 +158,13 @@ def _page(title: str, body: str, *, depth: int, og: Optional[Dict[str, str]] = N
 <link rel="stylesheet" href="{up}static/zepdb.css">
 </head><body>
 <header class="top"><a class="brand" href="{up}">{esc(SITE_NAME)}</a>
-<nav><a href="{up}achievement/">Achievements</a><a href="/talents/">Talents</a></nav>
+<nav><a href="{up}item/">Items</a><a href="{up}achievement/">Achievements</a><a href="/talents/">Talents</a></nav>
 <form class="search" action="{up}" method="get"><input name="q" placeholder="Search..." autocomplete="off"></form>
 </header>
 <main>
 {body}
 </main>
-<footer>Generated from the Zeppelin DBC. Butt Zeppelin realm.</footer>
+<footer>Generated from Zeppelin's own game data. Butt Zeppelin realm.</footer>
 <script src="{up}static/zepdb.js"></script>
 </body></html>
 """
@@ -270,16 +272,17 @@ def achievement_index(achs: Dict[int, dict], cats: Dict[int, dict]) -> str:
 
 def landing_page() -> str:
     body = f"""<h1>{esc(SITE_NAME)}</h1>
-<p class="desc">Achievements, talents and more, generated from Zeppelin's own game data.</p>
+<p class="desc">Items, achievements, talents and more, generated from Zeppelin's own game data.</p>
 <div id="results"></div>
 <ul class="modules">
+<li><a href="{SITE_PATH}item/">Items</a></li>
 <li><a href="{SITE_PATH}achievement/">Achievements</a></li>
 <li><a href="/talents/">Talent calculator</a></li>
 </ul>
 <script>window.ZEPDB_FALLBACK = {json.dumps(FALLBACK_SITE)};</script>"""
     return _page('Home', body, depth=0,
                  og={'type': 'website', 'title': SITE_NAME,
-                     'description': 'Zeppelin game data: achievements, talents and more.',
+                     'description': 'Zeppelin game data: items, achievements, talents and more.',
                      'url': f'{PUBLIC_BASE_URL}{SITE_PATH}'})
 
 
@@ -318,6 +321,9 @@ def deploy_site(src_dir: Path, dest: Path, config: DBCConfig, database: str = 'l
     (dest / 'index.html').write_text(landing_page(), encoding='utf-8')
     search = [['achievement', a['id'], a['name_enus'], a['icon'], FACTIONS.get(a['faction']) or '']
               for a in sorted(achs.values(), key=lambda r: r['id'])]
+    from . import zepdb_items
+    items = zepdb_items.deploy(dest)
+    search += items.pop('search')
     (dest / 'search.json').write_text(json.dumps(search, separators=(',', ':')), encoding='utf-8')
 
     # Bot name map: every row incl. statistics, in WoWChat's achievements.csv format.
@@ -326,12 +332,18 @@ def deploy_site(src_dir: Path, dest: Path, config: DBCConfig, database: str = 'l
                  for i, a in sorted(data['achievements'].items())]
     (dest / 'wowchat' / 'achievements.csv').write_text('\n'.join(csv_lines) + '\n', encoding='utf-8')
 
-    icons = export_icons(sorted({a['icon'] for a in achs.values()} | {DEFAULT_ICON}),
-                         dest / 'icons', overwrite=overwrite_icons)
-    # An icon with no source BLP would be a broken image: give it the question mark.
+    # A question mark written for a missing icon must not hide the real icon once its BLP exists.
     qm = dest / 'icons' / f'{DEFAULT_ICON}.png'
+    if qm.exists():
+        size, data_qm = qm.stat().st_size, qm.read_bytes()
+        for f in (dest / 'icons').glob('*.png'):
+            if f != qm and f.stat().st_size == size and f.read_bytes() == data_qm:
+                f.unlink()
+    icons = export_icons(sorted({a['icon'] for a in achs.values()} | items.pop('icons') | {DEFAULT_ICON}),
+                         dest / 'icons', dirs=_default_icon_dirs() + zepdb_items.ICON_DIRS, overwrite=overwrite_icons)
+    # An icon with no source BLP would be a broken image: give it the question mark.
     if qm.exists():
         for name in icons['missing']:
             shutil.copy2(qm, dest / 'icons' / f'{name}.png')
     return {'achievements': len(achs), 'statistics_skipped': len(data['achievements']) - len(achs),
-            'removed_pages': removed, 'icons': icons}
+            'removed_pages': removed, 'icons': icons, 'items': items}
