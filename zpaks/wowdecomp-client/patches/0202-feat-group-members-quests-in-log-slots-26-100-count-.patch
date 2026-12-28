@@ -1,0 +1,182 @@
+From 1a4019f6f3053e137fb33cc927e4a8ddac44733c Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Mon, 28 Dec 2026 09:49:42 +0800
+Subject: [PATCH] feat: group members' quests in log slots 26-100 count in
+ IsUnitOnQuest and the party count (ACF-223H)
+
+SMSG_ZEP_PARTY_QUESTS (0x181): uint64 player, uint8 n, n x uint32 quest id.
+IsUnitOnQuest("player") now looks at all 100 slots too.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
+---
+ WoW/Source/Net/Types.h             |  1 +
+ WoW/Source/Ui/QuestLog.cpp         | 61 ++++++++++++++++++++++++++++++
+ WoW/Source/Ui/QuestLog.h           |  3 ++
+ WoW/Source/Ui/QuestLog_Scripts.cpp | 10 ++---
+ 4 files changed, 68 insertions(+), 7 deletions(-)
+
+diff --git a/WoW/Source/Net/Types.h b/WoW/Source/Net/Types.h
+index 5c663d34..75aa178d 100644
+--- a/WoW/Source/Net/Types.h
++++ b/WoW/Source/Net/Types.h
+@@ -391,6 +391,7 @@ enum NETMESSAGE {
+     CMSG_QUERY_NPC_TEXT = 0x17F,
+     SMSG_QUERY_NPC_TEXT_RESPONSE = 0x180,
+     SMSG_NPC_WONT_TALK = 0x181,
++    SMSG_ZEP_PARTY_QUESTS = 0x181, // Not in the original (ACF-223H): reuses the unused 0x181; a group member's quests in log slots 26-100
+     CMSG_QUEST_GIVER_STATUS_QUERY = 0x182,
+     SMSG_QUEST_GIVER_STATUS = 0x183,
+     CMSG_QUEST_GIVER_HELLO = 0x184,
+diff --git a/WoW/Source/Ui/QuestLog.cpp b/WoW/Source/Ui/QuestLog.cpp
+index 304a6d99..fd279042 100644
+--- a/WoW/Source/Ui/QuestLog.cpp
++++ b/WoW/Source/Ui/QuestLog.cpp
+@@ -5,6 +5,8 @@
+ #include "WoW/Source/ObjectMgrClient/ObjectMgrClient.h"
+ #include "WoW/Source/WowSvcs/WowSvcsClient/ClientServices.h"
+ #include <cstring>
++#include <unordered_map>
++#include <vector>
+ #include "Engine/Source/Gx/CGxTexFlags.h"
+ #include "Engine/Source/ConsoleBase/ConsoleVar.h"
+ #include "Engine/Source/ConsoleBase/ConsoleCommand.h"
+@@ -55,6 +57,9 @@ int32_t CGQuestLog::m_numQuest;
+ 
+ // STATIC: 0x00C23AF4
+ static uint32_t s_questCallbackCount;
++// Not in the original (ACF-223H): player guid -> quests in that group member's log slots 26-100. Remote players carry only the
++// stock fields (slots 1-25), so the server sends the rest in SMSG_ZEP_PARTY_QUESTS.
++static std::unordered_map<uint64_t, std::vector<uint32_t> > s_zepPartyQuests;
+ 
+ // STATIC: 0x00AD1018
+ float CGQuestLog::m_questIconOverlapPushDist = 18.0f;
+@@ -164,6 +169,7 @@ void CGQuestLog::InitializeGame() {
+     flags.m_forceMipTracking = 1;
+     flags.m_renderTarget = 1;
+     ClientServices::SetMessageHandler(SMSG_QUERY_TIME_RESPONSE, Packet_SMSG_QUERY_TIME_RESPONSE, nullptr);
++    ClientServices::SetMessageHandler(SMSG_ZEP_PARTY_QUESTS, Packet_SMSG_ZEP_PARTY_QUESTS, nullptr); // Not in the original (ACF-223H)
+     s_cvPOIShiftComplete = CVar::Register("POIShiftComplete", nullptr, 0, "0.6", nullptr, 0, false, nullptr, false);
+     ConsoleCommandRegister("UpdatePOI", UpdateQuestPOIHandler, CATEGORY_GAME, "Updates Quest POI from User Server");
+ }
+@@ -818,6 +824,59 @@ int32_t Packet_SMSG_QUERY_TIME_RESPONSE(void* param, NETMESSAGE msgId, uint32_t
+     return 1;
+ }
+ 
++// Not in the original (ACF-223H): uint64 player, uint8 n, n x uint32 quest id. The list replaces the one held for that player.
++int32_t Packet_SMSG_ZEP_PARTY_QUESTS(void* param, NETMESSAGE msgId, uint32_t time, CDataStore* msg) {
++    WOWGUID guid = { 0 };
++    uint8_t count = 0;
++    msg->Get(guid.m_guid);
++    msg->Get(count);
++
++    std::vector<uint32_t> quests(count);
++
++    for (uint32_t& questId : quests) {
++        questId = 0;
++        msg->Get(questId);
++    }
++
++    if (quests.empty()) {
++        s_zepPartyQuests.erase(guid.m_guid);
++    } else {
++        s_zepPartyQuests[guid.m_guid] = std::move(quests);
++    }
++
++    // As PlayerQuestLogChangedHandler does when one of the stock 25 slots changes
++    Script_SendUnitSignal(guid, SCRIPT_EVENT_UNIT_QUEST_LOG_CHANGED);
++    return 1;
++}
++
++// Not in the original (ACF-223H)
++bool CGQuestLog::ZepIsPlayerOnQuest(CGPlayer_C* player, uint32_t questId) {
++    WOWGUID guid = player->m_obj->m_guid;
++    bool local = guid == ClntObjMgrGetActivePlayer();
++
++    for (uint32_t slot = 0; slot < (local ? ZEP_QUEST_LOG_SLOTS : 25); slot++) {
++        PlayerQuestLogEntry* entry = local ? player->GetLocalQuestLogEntry(slot) : player->GetQuestLogEntry(slot);
++
++        if (entry && entry->m_questId == questId) {
++            return true;
++        }
++    }
++
++    auto itr = s_zepPartyQuests.find(guid.m_guid);
++
++    if (local || itr == s_zepPartyQuests.end()) {
++        return false;
++    }
++
++    for (uint32_t id : itr->second) {
++        if (id == questId) {
++            return true;
++        }
++    }
++
++    return false;
++}
++
+ // VERIFY: f903a683 manual
+ // OFFSET: 0x005E08F0
+ static int32_t QSortQuestLogEntries(const void* a, const void* b) {
+@@ -2104,6 +2163,8 @@ int32_t CGQuestLog::UpdateAllQuestPOI() {
+ // OFFSET: 0x005E6F30
+ void CGQuestLog::ShutdownGame() {
+     ClientServices::ClearMessageHandler(SMSG_QUERY_TIME_RESPONSE);
++    ClientServices::ClearMessageHandler(SMSG_ZEP_PARTY_QUESTS); // Not in the original (ACF-223H)
++    s_zepPartyQuests.clear();
+ 
+     for (uint32_t i = 0; i < ZEP_QUEST_LOG_SLOTS; i++) {
+         QuestPOIInfo* poi = &CGQuestLog::m_questPOIs[i];
+diff --git a/WoW/Source/Ui/QuestLog.h b/WoW/Source/Ui/QuestLog.h
+index 82a85d29..3ea60970 100644
+--- a/WoW/Source/Ui/QuestLog.h
++++ b/WoW/Source/Ui/QuestLog.h
+@@ -8,6 +8,7 @@
+ #include "WoW/Source/Net/Types.h"
+ 
+ class CGItem_C;
++class CGPlayer_C;
+ class CDataStore;
+ 
+ struct lua_State;
+@@ -150,6 +151,7 @@ class CGQuestLog {
+     static void UpdateWatchTimers();
+     static void UpdateQuestItem(int32_t itemId);
+     static void HandlePOIQueryResponse(CDataStore* msg);
++    static bool ZepIsPlayerOnQuest(CGPlayer_C* player, uint32_t questId); // Not in the original (ACF-223H): all 100 slots, any group member
+ };
+ 
+ void QuestLogRegisterScriptFunctions();
+@@ -158,6 +160,7 @@ void AddQuestPointDisplay();
+ void RemoveQuestPointDisplay(int32_t questId);
+ void DisplayQuestFailed(int32_t id, const WOWGUID& guid, void* param, bool success);
+ int32_t Packet_SMSG_QUERY_TIME_RESPONSE(void* param, NETMESSAGE msgId, uint32_t time, CDataStore* msg);
++int32_t Packet_SMSG_ZEP_PARTY_QUESTS(void* param, NETMESSAGE msgId, uint32_t time, CDataStore* msg); // Not in the original (ACF-223H)
+ int32_t UpdateQuestPOIHandler(const char* command, const char* arguments);
+ 
+ 
+diff --git a/WoW/Source/Ui/QuestLog_Scripts.cpp b/WoW/Source/Ui/QuestLog_Scripts.cpp
+index 61fad683..1dba9a6b 100644
+--- a/WoW/Source/Ui/QuestLog_Scripts.cpp
++++ b/WoW/Source/Ui/QuestLog_Scripts.cpp
+@@ -1165,13 +1165,9 @@ static int32_t Script_IsUnitOnQuest(lua_State* L) {
+     WOWGUID guid;
+ 
+     if (index >= 0 && index < CGQuestLog::m_numQuest && !CGQuestLog::m_quests[index].m_isHeader && (questId = CGQuestLog::m_quests[index].m_questId) && (guid = GetGuidByKeyword(lua_tolstring(L, 2, nullptr)), CGPartyInfo::IsMember(guid)) && (member = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(guid, TYPEMASK_PLAYER, __FILE__, __LINE__))) && !(member->m_modelFlags & 0x10000)) {
+-        for (uint32_t slot = 0; slot < 25; slot++) {
+-            PlayerQuestLogEntry* entry = member->GetQuestLogEntry(slot);
+-
+-            if (entry && static_cast<int32_t>(entry->m_questId) == questId) {
+-                lua_pushnumber(L, 1.0);
+-                return 1;
+-            }
++        if (CGQuestLog::ZepIsPlayerOnQuest(member, static_cast<uint32_t>(questId))) { // Not in the original (ACF-223H): was slots 1-25 only
++            lua_pushnumber(L, 1.0);
++            return 1;
+         }
+     }
+ 
+-- 
+2.34.1
+
