@@ -9,7 +9,8 @@
 -- (the bot: "no spawn of c34981 in the area").
 --
 -- Replacement, same pattern as zep-goblin-start zz_[I-261]_bank_heist.sql:
---   * SmartGameObjectAI on the AUTO-owned door row; Data10 cleared (no dead cast).
+--   * SmartGameObjectAI on the door row; Data10 cleared (no dead cast). Both values
+--     come from the generator (cli/commands/goblin_gen/gameobjects.py, ACI-529).
 --   * Event 64 GOSSIP_HELLO with param1 = 1 fires once from GameObject::Use (not
 --     again from CMSG_GAMEOBJ_REPORT_USE). Row 0 summons the citizen at the door
 --     (summon type 3 TIMED_DESPAWN, 15 s); her own just-summoned actionlist
@@ -17,11 +18,6 @@
 --     the opener (action 33 CALL_KILLEDMONSTER 34981, target 7 action invoker) -
 --     Neltharion paid it from custom spell 151111, which no client has either.
 --   * Both rows gated on 14098 in the quest log (conditions 22, quest taken).
---
--- Overrides the generated zz_[AUTO,F-242]_20_gameobject_template.sql row for
--- AIName/Data10 only; filename sorts after it.
-
-UPDATE gameobject_template SET AIName = 'SmartGameObjectAI', Data10 = 0 WHERE entry = 195327;
 
 DELETE FROM smart_scripts WHERE source_type = 1 AND entryorguid = 195327;
 INSERT INTO smart_scripts (`entryorguid`, `source_type`, `id`, `link`, `event_type`, `event_phase_mask`, `event_chance`, `event_flags`, `event_param1`, `event_param2`, `event_param3`, `event_param4`, `action_type`, `action_param1`, `action_param2`, `action_param3`, `action_param4`, `action_param5`, `action_param6`, `target_type`, `target_param1`, `target_param2`, `target_param3`, `target_param4`, `target_x`, `target_y`, `target_z`, `target_o`, `comment`) VALUES

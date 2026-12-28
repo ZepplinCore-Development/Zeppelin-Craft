@@ -127,6 +127,10 @@ TEMPLATE_OVERRIDE = {
     # uses it): silver-blue leaves with drifting star motes - reads as a moon-touched
     # quest plant. Stock display, so no DBC row ships.
     201914: {"displayId": 419},
+    # 195327 Merchant Square Door (quest 14098, ACI-529): its SmartAI rows and conditions
+    # are in zep-gilneas-start zz_[I-499]_evacuate_merchant_square.sql and only run with
+    # this AIName. Kept here so re-applying the generated file cannot blank it.
+    195327: {"AIName": "SmartGameObjectAI"},
 }
 
 # I-277: per-entry corrections to the raw Cata Data0-23 block, applied last so
@@ -294,6 +298,11 @@ DATA_OVERRIDE = {
     # so one ball paid the whole quest with no villager beside it. 1000 ms: in use at once,
     # gone a second later. RESPAWN_OVERRIDE brings it back after its villager.
     201775: {"Data3": 1000},
+
+    # 195327 Merchant Square Door - quest 14098 (ACI-529). Data10 151171 is an empty custom
+    # Neltharion spell that no client has; SmartAI does the summon and the credit instead
+    # (AIName in TEMPLATE_OVERRIDE).
+    195327: {"Data10": 0},
 
     # Still open (I-277), deliberately NOT fixed here: 205061 Big Red Button
     # (Data10 151157) has the same dead-spell defect. TDB 4.3.4 offers Data0
