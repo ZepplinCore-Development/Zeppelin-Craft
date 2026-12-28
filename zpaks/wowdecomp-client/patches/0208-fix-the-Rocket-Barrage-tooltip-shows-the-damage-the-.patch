@@ -1,0 +1,96 @@
+From a26b6ac20916ccb99f0b97d9844739a0e3993eea Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Mon, 28 Dec 2026 19:51:42 +0800
+Subject: [PATCH] fix: the Rocket Barrage tooltip shows the damage the server
+ deals (ACI-615)
+
+The server script replaces the DBC roll (16 to 35) with level x 2 +
+0.429 x fire spell power + 0.25 x attack power (ranged for hunters). The
+client now computes the same value for $s1, names both sources in the
+"Scales with" line, and shows no crit line: the spell's damage class is NONE,
+which never crits on the server.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
+---
+ WoW/Source/Magic/MagicClient/Spell_C.cpp | 37 ++++++++++++++++++++++++
+ WoW/Source/UIUtil/Tooltip.cpp            |  5 ++++
+ 2 files changed, 42 insertions(+)
+
+diff --git a/WoW/Source/Magic/MagicClient/Spell_C.cpp b/WoW/Source/Magic/MagicClient/Spell_C.cpp
+index c275fd32..a1d75d93 100644
+--- a/WoW/Source/Magic/MagicClient/Spell_C.cpp
++++ b/WoW/Source/Magic/MagicClient/Spell_C.cpp
+@@ -3950,9 +3950,40 @@ static void ZepAddCasterBonus(const SpellRec* spell, uint32_t effectIndex, CSoft
+ }
+ 
+ 
++// Not in the original (ACI-615): the goblin racial Rocket Barrage. Its server script (spell_rocket_barrage, mod-worgoblin
++// Worgoblin.cpp) replaces the rolled value with level * 2 + 0.429 * fire spell power + 0.25 * attack power (ranged for
++// hunters), truncated after each term. Only the caster's damage percentage is applied after it.
++static const int32_t ZEP_ROCKET_BARRAGE = 69041;
++
++static bool ZepRocketBarrageDamage(float* damage) {
++    CGPlayer_C* player = ClntObjMgrGetActivePlayerObj();
++
++    if (!player || !player->m_player || !player->m_unit) {
++        return false;
++    }
++
++    CGUnitData* unit = player->m_unit;
++    CGPlayerLocalData* data = static_cast<CGPlayerLocalData*>(player->m_player);
++    float attackPower = unit->m_unitFieldBytes0[1] == 3          // hunter
++        ? (unit->m_unitFieldRangedAttackPower + unit->m_unitFieldRangedAttackPowerMods[0] + unit->m_unitFieldRangedAttackPowerMods[1]) * (1.0f + unit->m_unitFieldRangedAttackPowerMultiplier)
++        : (unit->m_unitFieldAttackPower + unit->m_unitFieldAttackPowerMods[0] + unit->m_unitFieldAttackPowerMods[1]) * (1.0f + unit->m_unitFieldAttackPowerMultiplier);
++    float damagePct;
++    memcpy(&damagePct, &data->m_playerFieldModDamageDonePct[2], sizeof(damagePct));
++
++    int32_t points = static_cast<int32_t>(unit->m_unitFieldLevel) * 2;
++    points = static_cast<int32_t>(points + static_cast<int32_t>(data->m_playerFieldModDamageDonePos[2]) * 0.429);
++    points = static_cast<int32_t>(points + (attackPower > 0.0f ? attackPower : 0.0f) * 0.25);
++    *damage = static_cast<float>(static_cast<int32_t>(points * damagePct));
++    return true;
++}
++
+ // Not in the original (F-227): what a spell's value scales with, for the tooltip's "Scales with" line. Same effect
+ // classification and coefficient rules as ZepAddCasterBonus.
+ uint32_t Spell_C_ZepScalingSources(const SpellRec* spell) {
++    if (spell->m_id == ZEP_ROCKET_BARRAGE) {
++        return 1 | 2;                                            // ACI-615: spell power and attack power, from its script
++    }
++
+     uint32_t sources = 0;
+     const ZepSpellBonus* bonus = ZepGetSpellBonus(spell->m_id);
+ 
+@@ -4006,6 +4037,12 @@ void Spell_C_GetMinMaxPoints(const SpellRec* spell, uint32_t effectIndex, float*
+         return;
+     }
+ 
++    // Not in the original (ACI-615): the damage the server script deals, not the DBC roll it replaces.
++    if (spell->m_id == ZEP_ROCKET_BARRAGE && effectIndex == 0 && !isPet && !isUnit && ZepRocketBarrageDamage(minPoints)) {
++        *maxPoints = *minPoints;
++        return;
++    }
++
+     // Not in the original (ACI-655): the Riding Turtle swims as fast as it walks, bonuses included (server script
+     // spell_zep_riding_turtle_aura).
+     if (spell->m_id == 30174 && effectIndex == 2) {
+diff --git a/WoW/Source/UIUtil/Tooltip.cpp b/WoW/Source/UIUtil/Tooltip.cpp
+index d299fd9a..86d4597b 100644
+--- a/WoW/Source/UIUtil/Tooltip.cpp
++++ b/WoW/Source/UIUtil/Tooltip.cpp
+@@ -3262,6 +3262,11 @@ static void ZepAddNativeSpellLines(CGTooltip* tooltip, const SpellRec* spell) {
+         tooltip->AddLine(line, nullptr, color, color, 1);
+     }
+ 
++    // ACI-615: Rocket Barrage has damage class NONE, which never crits on the server.
++    if (spell->m_id == 69041) {
++        return;
++    }
++
+     // Crit chance for the spell's first damage/heal effect, plus the crit hit.
+     for (uint32_t i = 0; i < 3; i++) {
+         int32_t effect = spell->m_effect[i];
+-- 
+2.34.1
+
