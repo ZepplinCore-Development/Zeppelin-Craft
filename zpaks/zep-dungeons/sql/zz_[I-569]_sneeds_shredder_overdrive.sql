@@ -330,6 +330,7 @@ INSERT INTO smart_scripts SET
   comment = 'Sneed - On Just Died - Despawn Oil Slicks (Heroic, Mythic)';
 
 -- Oil Slick. Evade is off: evading would strip its auras. Cast flags 34 = triggered + only if not burning yet.
+-- A lit slick drops the oil aura and gets it back when the fire is put out: the two pictures must never overlap.
 DELETE FROM smart_scripts WHERE entryorguid = 9109000 AND source_type = 0;
 INSERT INTO smart_scripts SET
   entryorguid = 9109000,
@@ -374,7 +375,7 @@ INSERT INTO smart_scripts SET
   entryorguid = 9109000,
   source_type = 0,
   id = 3,
-  link = 0,
+  link = 10,
   event_type = 8,
   event_phase_mask = 0,
   event_chance = 100,
@@ -389,7 +390,7 @@ INSERT INTO smart_scripts SET
   entryorguid = 9109000,
   source_type = 0,
   id = 4,
-  link = 0,
+  link = 10,
   event_type = 8,
   event_phase_mask = 0,
   event_chance = 100,
@@ -404,7 +405,7 @@ INSERT INTO smart_scripts SET
   entryorguid = 9109000,
   source_type = 0,
   id = 5,
-  link = 0,
+  link = 10,
   event_type = 8,
   event_phase_mask = 0,
   event_chance = 100,
@@ -419,7 +420,7 @@ INSERT INTO smart_scripts SET
   entryorguid = 9109000,
   source_type = 0,
   id = 6,
-  link = 0,
+  link = 10,
   event_type = 8,
   event_phase_mask = 0,
   event_chance = 100,
@@ -462,7 +463,7 @@ INSERT INTO smart_scripts SET
   entryorguid = 9109000,
   source_type = 0,
   id = 9,
-  link = 0,
+  link = 11,
   event_type = 61,
   event_phase_mask = 0,
   event_chance = 100,
@@ -470,3 +471,30 @@ INSERT INTO smart_scripts SET
   action_type = 27,
   target_type = 1,
   comment = 'Oil Slick - On Data Set 1 1 - Stop Combat';
+INSERT INTO smart_scripts SET
+  entryorguid = 9109000,
+  source_type = 0,
+  id = 10,
+  link = 0,
+  event_type = 61,
+  event_phase_mask = 0,
+  event_chance = 100,
+  event_flags = 0,
+  action_type = 28,
+  action_param1 = 901106,
+  target_type = 1,
+  comment = 'Oil Slick - On Lit - Remove Oil Slick (Burning Oil slows too)';
+INSERT INTO smart_scripts SET
+  entryorguid = 9109000,
+  source_type = 0,
+  id = 11,
+  link = 0,
+  event_type = 61,
+  event_phase_mask = 0,
+  event_chance = 100,
+  event_flags = 0,
+  action_type = 11,
+  action_param1 = 901106,
+  action_param2 = 34,
+  target_type = 1,
+  comment = 'Oil Slick - On Data Set 1 1 - Cast Oil Slick';

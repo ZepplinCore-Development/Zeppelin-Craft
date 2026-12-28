@@ -9,6 +9,8 @@ Rules that are easy to miss:
   SPELL has attributes_ex_5 0x40000000 (ALWAYS_SHOW_GROUND_TEXTURE). Always set it on the aura or cast.
 * Everything here blends with alpha (2), never additive: stacked copies settle on the texture's own
   colour, they do not add up to white.
+* Overlapping pictures at the same depth are drawn in memory-address order (CM2Scene::SortTransparent), so an
+  opaque one may cover any other. To change a zone's look, remove the old aura; never add the new picture on top.
 * Sizes are real yards: give the SpellVisualEffectName row scale 1 and min = max allowed scale 1, so the
   caster's own scale does not change them.
 * The texture needs a transparent border: outside the quad its edge pixels are stretched.
