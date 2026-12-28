@@ -760,6 +760,10 @@ def split_markings(files, query, preview=None, table=None, extra=False):
                 body_r, _head_r, eye_r = regions(race, g)
                 layer = hue_paint(atlas(race, g, donor), layer, body_r, eye_r, *HUE_PAINT[(race, g, kind)])
                 how += ' - hue paint'
+            if extra and (race, g, kind) in HUE_PAINT_HEAD:
+                _body_r, head_r, eye_r = regions(race, g)
+                layer = hue_paint_head(atlas(race, g, donor), layer, head_r, eye_r, *HUE_PAINT_HEAD[(race, g, kind)])
+                how += ' - hue paint head'
             if extra and (race, g, kind) in DARK_LINES:
                 body_r, _head_r, eye_r = regions(race, g)
                 layer = dark_lines(atlas(race, g, donor), layer, body_r, eye_r, DARK_LINES[(race, g, kind)])
@@ -1139,6 +1143,36 @@ def hue_paint(donor, old, body, eye, centre, reach, sat_ramp, val_ramp, mist=Non
     keep = ~body
     out[keep] = old[keep]
     return drop_bleed(out)
+
+
+# ACI-461: the head part of the same kind of paint (hue_paint() leaves the head to the old cut, which kept the pale skin
+# between and round the forehead stripes). On the head paint and skin are far apart in saturation (paint >= 0.5, skin
+# <= 0.33), and the bright stripes are lighter than the skin, so there is no value test.
+# (race, sex, n) -> hue centre, hue reach (degrees), saturation ramp (none, full), first atlas row with skin (above it
+# the box holds lashes, teeth and the eyeball)
+HUE_PAINT_HEAD = {(8, 1, 112): (0, 10, (0.33, 0.62), 366)}
+
+
+def hue_paint_head(donor, old, head, eye, centre, reach, sat_ramp, top, min_px=8):
+    """512 RGBA layer: inside the head box, donor pixels of the paint's colour, soft-edged; old layer elsewhere."""
+    d = np.asarray(donor, np.float32)
+    mx, mn = d.max(axis=2), d.min(axis=2)
+    sat = (mx - mn) / np.maximum(mx, 1)
+    hue = np.degrees(np.arctan2(np.sqrt(3) * (d[..., 1] - d[..., 2]), 2 * d[..., 0] - d[..., 1] - d[..., 2])) % 360
+    dist = np.minimum(np.abs(hue - centre), 360 - np.abs(hue - centre))
+    a = np.clip((sat - sat_ramp[0]) / (sat_ramp[1] - sat_ramp[0]), 0, 1) * np.clip((reach + 8 - dist) / 8, 0, 1)
+    a[~head | eye | (mx < 50)] = 0                                  # near-black: the eyeball's rim, not paint (>= 60)
+    a[:top] = 0
+    lab, n = ndimage.label(a > 0.4)
+    core = np.isin(lab, 1 + np.flatnonzero(ndimage.sum(lab > 0, lab, range(1, n + 1)) >= min_px))
+    a *= ndimage.binary_dilation(core, iterations=1)                 # the paint and its one-pixel soft rim only
+    # a rim pixel is paint mixed into the pale skin: it takes the colour of the nearest full paint
+    _, (iy, ix) = ndimage.distance_transform_edt(~(core & (a >= 1)), return_indices=True)
+    rgb = np.where((a >= 1)[..., None], d, d[iy, ix])
+    out = np.dstack([rgb, a * 255]).astype(np.uint8)
+    out[a == 0] = 0
+    out[~head] = old[~head]
+    return out
 
 
 # ACI-461: thin dark stripes baked on a far-off skin (troll female 37: the tone-matched cut kept the pale green skin
