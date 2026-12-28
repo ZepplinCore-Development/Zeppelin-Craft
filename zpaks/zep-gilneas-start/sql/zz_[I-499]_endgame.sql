@@ -24,8 +24,11 @@
 --  3. The rider is handed to Lorna at take-off (SEND_TARGET_TO_TARGET list 1, she outlives the ride). On the
 --     final approach the crew is summoned, held passive until the landing, so nobody pops up beside the player:
 --     Korm Bonegrind 43567 and three Gunship Grunts 42141. Lorna's landing line follows. The bird goes in a
---     puff of smoke (Poof 12244). Summons in a timed actionlist cannot use PreferUnit (`unit`
---     is null there), so they are PersonalSpawn with the ride as summoner and inherit
+--     puff of smoke. The bird does NOT cast it: a cast effect hangs on the caster's model and is deleted with
+--     it, so Poof 12244 on the bird never showed (ACI-546). Two invisible stalkers 17090 (stock, display 11686)
+--     stand under its front and rear, are summoned with the rider's exit so the client has them before the cast,
+--     and cast Spawn Smoke x2 (4335); the bird fades out inside the smoke.
+--     Summons in a timed actionlist cannot use PreferUnit (`unit` is null there), so they are PersonalSpawn with the ride as summoner and inherit
 --     its viewer (core ACI-312): only the rider sees Lorna and the crew. The GO deck has no navmesh (the
 --     map-0 mesh is the sea below), so the crew is rooted (template Rooted 1 + SET_ROOT on summon/aggro/
 --     home: Rooted is lost on evade, ACI-558) and the player walks to them. Lorna is passive and IMMUNE_TO_NPC.
@@ -247,34 +250,46 @@ INSERT INTO smart_scripts SET
   comment = 'Hippogryph (ride) - Actionlist - The bird stands on the planks - Rider exits vehicle (set down at the bird, no teleport)';
 INSERT INTO smart_scripts SET
   entryorguid = 4375100, source_type = 9, id = 13, link = 0,
+  event_type = 0, event_flags = 512,
+  action_type = 12, action_param1 = 17090, action_param2 = 3, action_param3 = 5000, action_param6 = 1,
+  target_type = 8, target_x = -1101.6, target_y = 2170.5, target_z = 94.5, target_o = 0,
+  comment = 'Hippogryph (ride) - Actionlist - Summon invisible smoke stalker under the bird, front (5 s)';
+INSERT INTO smart_scripts SET
+  entryorguid = 4375100, source_type = 9, id = 14, link = 0,
+  event_type = 0, event_flags = 512,
+  action_type = 12, action_param1 = 17090, action_param2 = 3, action_param3 = 5000, action_param6 = 1,
+  target_type = 8, target_x = -1103.48, target_y = 2169.82, target_z = 94.5, target_o = 0,
+  comment = 'Hippogryph (ride) - Actionlist - Summon invisible smoke stalker under the bird, rear (5 s)';
+INSERT INTO smart_scripts SET
+  entryorguid = 4375100, source_type = 9, id = 15, link = 0,
   event_type = 0, event_flags = 512, event_param1 = 500, event_param2 = 500,
   action_type = 45, action_param1 = 2, action_param2 = 1,
   target_type = 19, target_param1 = 900969, target_param2 = 30,
   comment = 'Hippogryph (ride) - Actionlist - Set data 2 1 on Lorna (deck) - landing line';
 INSERT INTO smart_scripts SET
-  entryorguid = 4375100, source_type = 9, id = 14, link = 0,
+  entryorguid = 4375100, source_type = 9, id = 16, link = 0,
   event_type = 0, event_flags = 512,
   action_type = 8, action_param1 = 2,
   target_type = 11, target_param1 = 43567, target_param2 = 80,
   comment = 'Hippogryph (ride) - Actionlist - Wake Korm (aggressive)';
 INSERT INTO smart_scripts SET
-  entryorguid = 4375100, source_type = 9, id = 15, link = 0,
+  entryorguid = 4375100, source_type = 9, id = 17, link = 0,
   event_type = 0, event_flags = 512,
   action_type = 8, action_param1 = 2,
   target_type = 11, target_param1 = 42141, target_param2 = 80,
   comment = 'Hippogryph (ride) - Actionlist - Wake the grunts (aggressive)';
 INSERT INTO smart_scripts SET
-  entryorguid = 4375100, source_type = 9, id = 16, link = 0,
+  entryorguid = 4375100, source_type = 9, id = 18, link = 0,
   event_type = 0, event_flags = 512,
-  action_type = 11, action_param1 = 12244, action_param2 = 2,
+  action_type = 86, action_param1 = 4335, action_param2 = 2, action_param3 = 11, action_param4 = 17090, action_param5 = 10,
   target_type = 1,
-  comment = 'Hippogryph (ride) - Actionlist - Cast Poof (smoke puff)';
+  comment = 'Hippogryph (ride) - Actionlist - Both smoke stalkers cast Spawn Smoke x2 (4335; must not hang on the bird, it is deleted with it)';
 INSERT INTO smart_scripts SET
-  entryorguid = 4375100, source_type = 9, id = 17, link = 0,
+  entryorguid = 4375100, source_type = 9, id = 19, link = 0,
   event_type = 0, event_flags = 512,
-  action_type = 41, action_param1 = 300,
+  action_type = 41, action_param1 = 500,
   target_type = 1,
-  comment = 'Hippogryph (ride) - Actionlist - The ride vanishes 0.3 s later';
+  comment = 'Hippogryph (ride) - Actionlist - The ride vanishes 0.5 s later, inside the smoke';
 
 -- ============================================================
 -- Clickable Hippogryph 43747: the click now summons the ride (replaces donor actionlist 4374700;
