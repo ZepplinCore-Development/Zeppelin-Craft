@@ -574,9 +574,48 @@ mapFrame:SetHeight(1);
 mapView:SetScrollChild(mapFrame);
 local mapTiles = {};
 for i = 1, 12 do
-	mapTiles[i] = mapFrame:CreateTexture(nil, "ARTWORK");
+	mapTiles[i] = mapFrame:CreateTexture(nil, "BACKGROUND");
 end
 local MAP_W, MAP_H = 1002, 668;
+-- a zone map's own tiles are the unexplored parchment; the explored areas are pictures laid over it (instance.over).
+-- The journal draws all of them, whatever the character has discovered; the world map (M) keeps its fog.
+-- Cut into tiles as WorldMapFrame.lua does: 256 px, the last column and row from a file of the next power of two
+-- (instance.tiles names the files of another size; the picture in them is 1:1 all the same).
+local overTiles = {};
+local function FileSize (px)
+	local size = 16;
+	while ( size < px ) do size = size * 2; end
+	return size;
+end
+local function DrawExplored (instance, scale)
+	local used, over = 0, instance.zone and instance.over or {};
+	local sizes = instance.tiles or {};
+	for i = 1, #over, 5 do
+		local path = "Interface\\WorldMap\\" .. instance.dmap .. "\\" .. over[i];
+		local width, height, left, top = over[i + 1], over[i + 2], over[i + 3], over[i + 4];
+		local n = 0;
+		for y = 0, height - 1, 256 do
+			for x = 0, width - 1, 256 do
+				n, used = n + 1, used + 1;
+				local w, h = math.min(256, width - x), math.min(256, height - y);
+				local t = overTiles[used];
+				if ( not t ) then
+					t = mapFrame:CreateTexture(nil, "ARTWORK");
+					overTiles[used] = t;
+				end
+				t:SetTexture(path .. n);
+				local size = sizes[over[i] .. n];
+				t:SetTexCoord(0, math.min(1, w / (size and size[1] or FileSize(w))), 0, math.min(1, h / (size and size[2] or FileSize(h))));
+				t:SetWidth(w * scale);
+				t:SetHeight(h * scale);
+				t:ClearAllPoints();
+				t:SetPoint("TOPLEFT", mapFrame, "TOPLEFT", (left + x) * scale, -(top + y) * scale);
+				t:Show();
+			end
+		end
+	end
+	for k = used + 1, #overTiles do overTiles[k]:Hide(); end
+end
 local function FloorName (instance, floor)
 	return _G["DUNGEON_FLOOR_" .. strupper(instance.dmap) .. floor] or ("Level " .. floor);
 end
@@ -772,6 +811,7 @@ local function DrawMap (y, instance, only)
 		t:ClearAllPoints();
 		t:SetPoint("TOPLEFT", mapFrame, "TOPLEFT", col * 256 * scale, -row * 256 * scale);
 	end
+	DrawExplored(instance, scale);
 	mapView:Show();
 	if ( instance.zone ) then DrawPins(instance, only);
 	else

@@ -6,6 +6,7 @@ nearest the middle of all of them); the creature's own page maps its camps (`pin
 it is up now: the journal shows everything, the world map shows what is live) and the route it patrols (`paths`).
 Patrol = creature.MovementType 2 with a path_id on creature_addon (per spawn) or creature_template_addon, the points in
 waypoint_data; the core walks the last point back to the first, so a path is drawn closed.
+The map is always drawn fully explored (`over`, map_overlays), whatever the character has discovered.
 Zone art (`art`, the zone's button and header, as the LFG art is for a dungeon) = retail's Adventure Board zone card
 interface/questionframe/answer-warboard-<classic|bc|wotlk>-<zone>.blp (256 x 128 DXT1, loads on 3.3.5), fetched by
 `zep build journal` into Interface\\ZepJournal\\<card>.blp. Fallback = our own aerial render Zone-<Name>.blp
@@ -32,6 +33,7 @@ Done tick: `quests` = a rare's trophy quests (trophy_quests), the client ticks i
 """
 from __future__ import annotations
 
+import struct
 from collections import defaultdict
 from typing import Dict, List
 
@@ -162,12 +164,50 @@ def trophy_quests(db) -> Dict[int, List[int]]:
     return {e: sorted(own.get(e) or shared[e]) for e in {*own, *shared}}
 
 
-def build(db, loot, text, load_items, zone_tiles: Dict[str, int], custom_min: int, blacklist,
+def overlay_tiles(w: int, h: int):
+    """The files of one explored-area picture, as WorldMapFrame.lua cuts it: [(number, x, y, width, height, file width,
+    file height)] - 256 px tiles, row by row; the last column and row are cut from the next power of two (16 up)."""
+    def cut(size):
+        out = []
+        for at in range(0, size, 256):
+            px = min(256, size - at)
+            f = 16
+            while f < px:
+                f *= 2
+            out.append((at, px, f))
+        return out
+    return [(n, x, y, pw, ph, fw, fh) for n, ((y, ph, fh), (x, pw, fw)) in
+            enumerate(((r, c) for r in cut(h) for c in cut(w)), 1)]
+
+
+def map_overlays(rows, files: Dict[str, object], zone: str, report=None) -> list:
+    """The explored-area pictures of a zone map: a zone map's own tiles are the unexplored parchment, the client lays
+    these over it as areas are discovered. A picture with a missing file is left out (it would draw as a green box).
+    Returns ([(name, width, height, x, y)], {tile file: (width, height)}): the second lists the tiles whose file is not
+    the size WorldMapFrame.lua assumes. Their picture is still 1:1, so the client needs the real size to cut it right."""
+    out, odd = [], {}
+    for n, w, h, x, y in rows:
+        lost = [i for i, *_ in overlay_tiles(w, h) if f'{n}{i}.blp'.lower() not in files]
+        if lost:
+            if report is not None:
+                report.append(f'  zone map {zone}: explored picture {n} left out, no file for tile {lost}')
+            continue
+        out.append((n, w, h, x, y))
+        for i, _, _, _, _, fw, fh in overlay_tiles(w, h):
+            with open(files[f'{n}{i}.blp'.lower()], 'rb') as fd:
+                size = struct.unpack('<2I', fd.read(20)[12:20])
+            if size != (fw, fh):
+                odd[f'{n}{i}'] = size
+    return out, odd
+
+
+def build(db, loot, text, load_items, zone_maps: tuple, custom_min: int, blacklist,
           out_inst: list, out_enc: list, used_items: set, stats, zpak_dir=None, report=None) -> None:
     from lib import rare as rl
     from lib.rare_zones import stock_ranks
     from lib.terrain_reader import MapHeightReader
 
+    zone_tiles, map_files = zone_maps                  # journal._world_map_tiles()[1:]
     area = {r['id']: (r['zone_id'], r['name_enus']) for r in db.d("SELECT id, zone_id, name_enus FROM areatable")}
     FOLD_NAMES.clear()
     FOLD_NAMES.update({area[c][1]: area[z][1] for c, z in FOLD.items() if c in area and z in area})
@@ -217,8 +257,12 @@ def build(db, loot, text, load_items, zone_tiles: Dict[str, int], custom_min: in
         if paths_of.get(r['guid']) in wp:
             z.setdefault('paths', defaultdict(list))[r['id']].append(paths_of[r['guid']])
 
-    wma = {r['area_id']: r for r in db.d("SELECT area_id, map_id, area_name, loc_left, loc_right, loc_top, loc_bottom "
+    wma = {r['area_id']: r for r in db.d("SELECT id, area_id, map_id, area_name, loc_left, loc_right, loc_top, loc_bottom "
                                          "FROM worldmaparea WHERE area_id > 0")}
+    over_rows = defaultdict(list)
+    for r in db.d("SELECT map_area_id, texture_name n, texture_width w, texture_height h, offset_x x, offset_y y "
+                  "FROM worldmapoverlay WHERE texture_name <> '' ORDER BY id"):
+        over_rows[r['map_area_id']].append((r['n'], r['w'], r['h'], r['x'], r['y']))
     from lib import retail
     by_path = retail.listfile()[0]
     ART_WANTED.clear()
@@ -305,5 +349,7 @@ def build(db, loot, text, load_items, zone_tiles: Dict[str, int], custom_min: in
         out_inst.append({'lore': '', 'map': z['map'], 'name': name, 'mname': name, 'exp': tier, 'raid': False,
                          'zone': zid, 'tex': '', 'art': art, 'diffs': [(0, 'Normal', levels)], 'enc': enc_ids,
                          'dmap': (w['area_name'], []) if has_map else None,
+                         'over': map_overlays(over_rows[w['id']], map_files[w['area_name'].lower()], name, report)
+                         if has_map else ([], {}),
                          'cont': z['map']})
         stats['zones'] += 1

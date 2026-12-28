@@ -994,7 +994,7 @@ def build(report: Optional[list] = None, refresh_retail: bool = False,
 
     # open-world zones: rares, rare elites, world bosses (cli/lib/journal_zones.py)
     from lib import journal_zones
-    journal_zones.build(db, loot, text, _load_items, _world_map_tiles()[1], THRESHOLDS['custom_item_min_id'],
+    journal_zones.build(db, loot, text, _load_items, _world_map_tiles()[1:], THRESHOLDS['custom_item_min_id'],
                         ITEM_BLACKLIST, out_inst, out_enc, used_items, stats,
                         zpak_dir=Path(__file__).resolve().parents[2] / 'zpaks' / 'zep-options', report=report)
     # the camera of each creature's model, for moving and zooming it in the panel (cli/lib/journal_camera.py)
@@ -1028,16 +1028,18 @@ _TILES = None
 def _world_map_tiles():
     """{folder (lower): {floor: tiles}} for every Interface\\WorldMap\\<folder>\\<folder><floor>_<tile>.blp the client
     gets: enabled zpak source-assets (patch-open-azeroth ships the Classic/TBC dungeon maps) plus stock (Wrath).
-    Returns (dungeon floors, {zone folder (lower): tiles}) - zone maps are <folder><1..12>.blp, no floor."""
+    Returns (dungeon floors, {zone folder (lower): tiles}, {folder: {file name: path}}, all lower case) - zone maps are
+    <folder><1..12>.blp, no floor; the path is the file the client reads (zpak over stock, later stock MPQ over earlier)."""
     global _TILES
     if _TILES is not None:
         return _TILES
     import os
     roots = [p for p in (CLI_DIR.parent / 'zpaks').glob('*/mpq/source-assets')]
-    roots += [STOCK_FILES / d for d in ('patch', 'patch-2', 'patch-3', 'patch-enUS', 'patch-enUS-2', 'patch-enUS-3',
-                                        'common', 'common-2', 'expansion', 'lichking', 'locale-enUS')]
+    roots += [STOCK_FILES / d for d in ('patch-enUS-3', 'patch-enUS-2', 'patch-enUS', 'patch-3', 'patch-2', 'patch',
+                                        'locale-enUS', 'lichking', 'expansion', 'common-2', 'common')]
     floors: Dict[str, Dict[int, int]] = defaultdict(lambda: defaultdict(int))
     zone_tiles: Dict[str, set] = defaultdict(set)
+    files: Dict[str, Dict[str, Path]] = defaultdict(dict)
     for root in roots:
         if not root.is_dir():
             continue
@@ -1052,13 +1054,14 @@ def _world_map_tiles():
                         continue
                     f = folder.name.lower()
                     for fn in os.listdir(folder):
+                        files[f].setdefault(fn.lower(), folder / fn)
                         mt = re.fullmatch(re.escape(f) + r'(\d+)_(\d+)\.blp', fn.lower())
                         if mt:
                             floors[f][int(mt.group(1))] += 1
                         mz = re.fullmatch(re.escape(f) + r'(\d+)\.blp', fn.lower())
                         if mz and 1 <= int(mz.group(1)) <= 12:
                             zone_tiles[f].add(int(mz.group(1)))
-    _TILES = (floors, {f: len(t) for f, t in zone_tiles.items()})
+    _TILES = (floors, {f: len(t) for f, t in zone_tiles.items()}, files)
     return _TILES
 
 
@@ -1109,6 +1112,7 @@ def _emit(instances, encounters, items, icons) -> str:
          ' enc = { encounter index } }',
          '--   instances[i].lore = retail journal instance text; dmap/floors = Interface\\WorldMap\\<dmap>\\<dmap><floor>_<1..12> tiles',
          '--   instances[i].zone = AreaTable zone id: an open-world zone (rares + world bosses); its map = <dmap>\\<dmap><1..12>, encounters[i].pins = { x, y, ... } (0-1 on that map) = its camps, mark = { x, y } its one marker on the zone page, level = "23" or "60-61", paths = { { x, y, ... } } patrol routes (closed), quests = { questId, ... } the trophy quests of a rare (green tick when one is done), instances[i].art = Interface\\ZepJournal\\<art> zone card (256x128)',
+         '--   instances[i].over = { name, width, height, x, y, ... }: the explored-area pictures laid over a zone map (WorldMapOverlay.dbc), <dmap>\\<name><1..n>, pixels on the 1002 x 668 map; tiles = { [name .. n] = { width, height } }: files of another size than the next power of two',
          '--   encounters[i] = { name, creature, loot = { [difficulty] = { itemId, chance x10, pool, ... } } (pool 0 = rolls alone, n = pool n), picks = { [difficulty] = { items pool n drops } }, desc,'
          ' sections = { { depth, kind (1 creature, 2 ability, 3 overview), title, body, icon, spellId[, when[, { difficulties } or false[, { [difficulty] = variant spellId }]]] } } }',
          '--   encounters[i].cam = { distance, target y, target z, fov, max zoom } of the creature\'s model (cli/lib/journal_camera.py)',
@@ -1126,6 +1130,10 @@ def _emit(instances, encounters, items, icons) -> str:
                  + (f", dmap = {_lua_str(i['dmap'][0])}, floors = {{ {', '.join(map(str, i['dmap'][1]))} }}" if i['dmap'] else '')
                  + (f", zone = {i['zone']}" if i.get('zone') else '')
                  + (f", art = {_lua_str(i['art'])}" if i.get('art') else '')
+                 + (", over = { " + ', '.join(f'{_lua_str(n)}, {w}, {h}, {x}, {y}' for n, w, h, x, y in i['over'][0]) + " }"
+                    if i.get('over') and i['over'][0] else '')
+                 + (", tiles = { " + ', '.join(f'[{_lua_str(n)}] = {{ {w}, {h} }}' for n, (w, h) in i['over'][1].items()) + " }"
+                    if i.get('over') and i['over'][1] else '')
                  + (f", cont = {i['cont']}" if i.get('cont') is not None else '')
                  + " },")
     L += ['\t},', '\tencounters = {']
