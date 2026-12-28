@@ -214,9 +214,11 @@ GRAFT = {
                        (2, 'SIDEBURNS', 2, 2, C(0, 202, 204)), (3, 'EYEBROWS', 16, 16, C(0, 1602, 1601, 1604))],
                 remap=None),
     # legacy BEARD row -> slots (no painted facial hair: base row 0 shows nothing); retail beards 111-113 (retail
-    # 102-110 are ours), eyebrows 1602
+    # 102-110 are ours). Eyebrows: the head's own brows are 1600 (curate_transforms relabel, ACI-661), so 0 = normal,
+    # 1601 = none (no mesh). Retail's 1602 is almost 1600's twin: in the model, not offered. They follow group 16, not
+    # the hair (see 1_0).
     '10_0': dict(grafted={111, 112, 113, 1602}, facial=('hidden', 0, None),
-                 slots=[(0, 'BEARD', 1, 1, C(0, *range(102, 114))), (1, 'EYEBROWS', 16, 0, C(0, 1602))]),
+                 slots=[(0, 'BEARD', 1, 1, C(0, *range(102, 114))), (1, 'EYEBROWS', 16, 16, C(0, 1601))]),
     # beards 108-111, eyebrows 308-311, sideburns 208/209, moustaches 1605-1608. 108 (small goatee) carries look 4's
     # chin paint (piece 3, as 107), 111 (short full beard) look 1's full painted beard (piece 4); looks 1 / 4 (paint,
     # no mesh) migrate onto them (renders 2026-10-31; before: the bigger 103 / 107)

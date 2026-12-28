@@ -407,9 +407,9 @@ choice 10 0 0 110
 choice 10 0 0 111
 choice 10 0 0 112
 choice 10 0 0 113
-slot 10 0 1 22 16 0
+slot 10 0 1 22 16 16
 choice 10 0 1 0
-choice 10 0 1 1602
+choice 10 0 1 1601
 facial 10 1 legacy 7
 facial 11 0 hidden 0
 slot 11 0 0 14 1 1

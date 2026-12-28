@@ -8118,10 +8118,20 @@
  },
  "character/bloodelf/male/bloodelfmale00.skin": {
   "source": "patch-hd-creatures-mounts",
-  "note": "F-230: retail bloodelfmale_hd facial hair grafted as new geosets (same rig, same hair atlas): beards 111-113 (retail 102-110 are ours), eyebrows 1602 (retail 3401). NPC rows name none of them.",
+  "note": "ACI-661: the head's own eyebrows (hair-textured part of geoset 0) become 1600, the group's shown-by-default variant, so the eyebrow choice none (1601) replaces them; NPCs and unset characters keep them. F-230: retail bloodelfmale_hd facial hair grafted as new geosets (same rig, same hair atlas): beards 111-113 (retail 102-110 are ours), eyebrows 1602 (retail 3401). NPC rows name none of them.",
   "base_sha256": "3b28a13d6a91f2fbe05289e4f644982e779b51ca5008bd5df44f67004055f711",
   "ops": [
    {
+    "op": "skin.geoset.relabel",
+    "relabel": [
+     {
+      "from": 0,
+      "to": 1600,
+      "tex_type": 6
+     }
+    ]
+   },
+   {
     "op": "skin.graft",
     "donor_fdid": 1100087,
     "donor_sha256": "eab4a2f51be57084124b89636b264b37c128a64047c2c382d1566262b4e7bdab",
@@ -8156,14 +8166,24 @@
     "skel_sha256": "7f92af3975ee6b77a4938a9a2069521bba2719774295fc5de6529904caed955b"
    }
   ],
-  "result_sha256": "897ab8035a09bd7b817f4065627be4e70610f4c9d97b5b33dc2dd1fdccee8aee"
+  "result_sha256": "a3f41119a6ffa2e5d8c26d496c698f178852d9d8102fe82a9f5b20a758cfe44b"
  },
  "character/bloodelf/male/bloodelfmale01.skin": {
   "source": "patch-hd-creatures-mounts",
-  "note": "F-230: retail bloodelfmale_hd facial hair grafted as new geosets (same rig, same hair atlas): beards 111-113 (retail 102-110 are ours), eyebrows 1602 (retail 3401). NPC rows name none of them.",
+  "note": "ACI-661: the head's own eyebrows (hair-textured part of geoset 0) become 1600, the group's shown-by-default variant, so the eyebrow choice none (1601) replaces them; NPCs and unset characters keep them. F-230: retail bloodelfmale_hd facial hair grafted as new geosets (same rig, same hair atlas): beards 111-113 (retail 102-110 are ours), eyebrows 1602 (retail 3401). NPC rows name none of them.",
   "base_sha256": "53d830f2c99f8a46d620da89951eae92209d4fe35ba86f72930915fda8d53f76",
   "ops": [
    {
+    "op": "skin.geoset.relabel",
+    "relabel": [
+     {
+      "from": 0,
+      "to": 1600,
+      "tex_type": 6
+     }
+    ]
+   },
+   {
     "op": "skin.graft",
     "donor_fdid": 1100087,
     "donor_sha256": "eab4a2f51be57084124b89636b264b37c128a64047c2c382d1566262b4e7bdab",
@@ -8198,55 +8218,23 @@
     "skel_sha256": "7f92af3975ee6b77a4938a9a2069521bba2719774295fc5de6529904caed955b"
    }
   ],
-  "result_sha256": "a97793e6338e598200e29d06222b6213a4952d8900ce1c2d6e322909224c81ef"
+  "result_sha256": "f23359719251ce9ae275303b643288fd5831c88483d88224ead906c44e48bff1"
  },
  "character/bloodelf/male/bloodelfmale02.skin": {
   "source": "patch-hd-creatures-mounts",
-  "note": "F-230: retail bloodelfmale_hd facial hair grafted as new geosets (same rig, same hair atlas): beards 111-113 (retail 102-110 are ours), eyebrows 1602 (retail 3401). NPC rows name none of them.",
+  "note": "ACI-661: the head's own eyebrows (hair-textured part of geoset 0) become 1600, the group's shown-by-default variant, so the eyebrow choice none (1601) replaces them; NPCs and unset characters keep them. F-230: retail bloodelfmale_hd facial hair grafted as new geosets (same rig, same hair atlas): beards 111-113 (retail 102-110 are ours), eyebrows 1602 (retail 3401). NPC rows name none of them.",
   "base_sha256": "bca16d1d34832a5b280124658757d656fb9879ee9684b23fde07b72f00786414",
   "ops": [
    {
-    "op": "skin.graft",
-    "donor_fdid": 1100087,
-    "donor_sha256": "eab4a2f51be57084124b89636b264b37c128a64047c2c382d1566262b4e7bdab",
-    "donor_skin_fdid": 1100099,
-    "donor_skin_sha256": "885b97588c2c1ba864c042da1307242bbe1f0b13c5328248451f1c4a627bf585",
-    "geosets": [
-     [
-      111,
-      111
-     ],
-     [
-      112,
-      112
-     ],
-     [
-      113,
-      113
-     ],
-     [
-      3401,
-      1602
-     ]
-    ],
-    "template": 102,
-    "uv": {},
-    "tex_types": [
-     6
-    ],
-    "expect_vertices": 17358,
-    "expect_bone_lookup": 1059,
-    "skel_fdid": 1838675,
-    "skel_sha256": "7f92af3975ee6b77a4938a9a2069521bba2719774295fc5de6529904caed955b"
-   }
-  ],
-  "result_sha256": "c97fae310e57b5ee7480818ae9bec74024bf0308e0baba2318b42d8934d99d7f"
- },
- "character/bloodelf/male/bloodelfmale03.skin": {
-  "source": "patch-hd-creatures-mounts",
-  "note": "F-230: retail bloodelfmale_hd facial hair grafted as new geosets (same rig, same hair atlas): beards 111-113 (retail 102-110 are ours), eyebrows 1602 (retail 3401). NPC rows name none of them.",
-  "base_sha256": "fb2beb4d7728538a0f323e39f0445d26177c5f019a955cd47bf861b8fafbae2f",
-  "ops": [
+    "op": "skin.geoset.relabel",
+    "relabel": [
+     {
+      "from": 0,
+      "to": 1600,
+      "tex_type": 6
+     }
+    ]
+   },
    {
     "op": "skin.graft",
     "donor_fdid": 1100087,
@@ -8282,7 +8270,59 @@
     "skel_sha256": "7f92af3975ee6b77a4938a9a2069521bba2719774295fc5de6529904caed955b"
    }
   ],
-  "result_sha256": "e864ecee41e08b164d2118fab3c497f47a3a91b41c9c44fbaf4115abd2e77c41"
+  "result_sha256": "bae6c6da83bfa0e515cfaa1b3eeac914267d786c4199158e2eb00016ed9efc43"
+ },
+ "character/bloodelf/male/bloodelfmale03.skin": {
+  "source": "patch-hd-creatures-mounts",
+  "note": "ACI-661: the head's own eyebrows (hair-textured part of geoset 0) become 1600, the group's shown-by-default variant, so the eyebrow choice none (1601) replaces them; NPCs and unset characters keep them. F-230: retail bloodelfmale_hd facial hair grafted as new geosets (same rig, same hair atlas): beards 111-113 (retail 102-110 are ours), eyebrows 1602 (retail 3401). NPC rows name none of them.",
+  "base_sha256": "fb2beb4d7728538a0f323e39f0445d26177c5f019a955cd47bf861b8fafbae2f",
+  "ops": [
+   {
+    "op": "skin.geoset.relabel",
+    "relabel": [
+     {
+      "from": 0,
+      "to": 1600,
+      "tex_type": 6
+     }
+    ]
+   },
+   {
+    "op": "skin.graft",
+    "donor_fdid": 1100087,
+    "donor_sha256": "eab4a2f51be57084124b89636b264b37c128a64047c2c382d1566262b4e7bdab",
+    "donor_skin_fdid": 1100099,
+    "donor_skin_sha256": "885b97588c2c1ba864c042da1307242bbe1f0b13c5328248451f1c4a627bf585",
+    "geosets": [
+     [
+      111,
+      111
+     ],
+     [
+      112,
+      112
+     ],
+     [
+      113,
+      113
+     ],
+     [
+      3401,
+      1602
+     ]
+    ],
+    "template": 102,
+    "uv": {},
+    "tex_types": [
+     6
+    ],
+    "expect_vertices": 17358,
+    "expect_bone_lookup": 1059,
+    "skel_fdid": 1838675,
+    "skel_sha256": "7f92af3975ee6b77a4938a9a2069521bba2719774295fc5de6529904caed955b"
+   }
+  ],
+  "result_sha256": "a55b9860fdb3297b13a4c2f6083430192fa661a09678d890624a84a856ca065d"
  },
  "character/nightelf/male/nightelfmale.m2": {
   "source": "patch-hd-creatures-mounts",
