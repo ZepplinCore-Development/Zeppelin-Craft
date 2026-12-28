@@ -22,9 +22,9 @@ raw=np.frombuffer(m,dtype=np.uint8,count=48*nv,offset=ov).reshape(nv,48)
 POS=raw[:,0:12].copy().view('<f4').reshape(nv,3)
 NRM=raw[:,20:32].copy().view('<f4').reshape(nv,3)
 UV=raw[:,32:40].copy().view('<f4').reshape(nv,2)
-nt,ot=arr(80); TEX=[]
+nt,ot=arr(80); TEX=[]; WRAP=[]     # WRAP: (u, v) from the texture flags, as the client samples
 for i in range(nt):
-    ty,fl,ln,lo=struct.unpack_from('<IIII',m,ot+16*i); TEX.append((ty,m[lo:lo+ln].rstrip(b'\0').decode(errors='replace')))
+    ty,fl,ln,lo=struct.unpack_from('<IIII',m,ot+16*i); TEX.append((ty,m[lo:lo+ln].rstrip(b'\0').decode(errors='replace'))); WRAP.append((fl&1,fl&2))
 nm,om=arr(112); MAT=[struct.unpack_from('<HH',m,om+4*i) for i in range(nm)]
 ntl,otl=arr(128); TL=[struct.unpack_from('<H',m,otl+2*i)[0] for i in range(ntl)]
 s=open(_ci(f'{STEM}{os.environ.get("ZV","00")}.SKIN'),'rb').read()
@@ -116,7 +116,8 @@ def render(geosets,body,extra,view='front',size=300,box=(0,1.8,0.25)):
                 if not ins.any(): continue
                 z=w0*depth[t[0]]+w1*depth[t[1]]+w2*depth[t[2]]
                 u=w0*UV[t[0],0]+w1*UV[t[1],0]+w2*UV[t[2],0]; v=w0*UV[t[0],1]+w1*UV[t[1],1]+w2*UV[t[2],1]
-                tx=((u%1)*tw).astype(int).clip(0,tw-1); ty=((v%1)*th).astype(int).clip(0,th-1)
+                wu,wv=WRAP[b['tex']]
+                tx=((u%1 if wu else u)*tw).astype(int).clip(0,tw-1); ty=((v%1 if wv else v)*th).astype(int).clip(0,th-1)
                 c=T[ty,tx]
                 n=w0[...,None]*N[t[0]]+w1[...,None]*N[t[1]]+w2[...,None]*N[t[2]]
                 n/=np.linalg.norm(n,axis=-1,keepdims=True)+1e-9

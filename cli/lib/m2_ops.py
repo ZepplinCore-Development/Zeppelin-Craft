@@ -700,18 +700,21 @@ TEXTURE_STRIDE = 16
 
 
 def _op_texture_set(data: bytearray, cfg: Dict[str, Any]) -> str:
-    """Set one texture record's type and/or filename.
+    """Set one texture record's type, filename and/or flags (1 = wrap U, 2 = wrap V; without them the edge pixels smear).
 
     F-216: patch-hd-everything's golemcannonstone combines its skin with a hardcoded texture
     whose filename was lost in conversion (type 0, empty name -> black); its sibling golemstone
     carries the same layer intact as Creature\\Golemstone\\orbreflect02.blp. A new name is
     APPENDED at the end of the file (nothing moves; .skin files index vertices, not file offsets).
 
-    `expect_type` / `expect_name` guard the write: texture indices only mean anything for the exact
+    ACI-458: Project Reforged's orc male clamps its hair texture, retail wraps it: grafted hair whose UVs run past
+    0..1 drew as one flat colour. `flags` 3 is retail's value.
+
+    `expect_type` / `expect_name` / `expect_flags` guard the write: texture indices only mean anything for the exact
     file the recipe was written against.
     """
-    if 'index' not in cfg or ('type' not in cfg and 'name' not in cfg):
-        raise M2OpError("m2.texture.set requires 'index' and 'type' and/or 'name'")
+    if 'index' not in cfg or not {'type', 'name', 'flags'} & set(cfg):
+        raise M2OpError("m2.texture.set requires 'index' and 'type', 'name' and/or 'flags'")
     index = int(cfg['index'])
     base = read_m2_header(data, allow_no_vertices=True)['base_offset']
     _require_wotlk(data, base)
@@ -725,7 +728,9 @@ def _op_texture_set(data: bytearray, cfg: Dict[str, Any]) -> str:
         raise M2OpError(f"texture {index} is type {typ}, expected {cfg['expect_type']} — wrong file, refusing")
     if 'expect_name' in cfg and old_name != str(cfg['expect_name']):
         raise M2OpError(f"texture {index} is named {old_name!r}, expected {cfg['expect_name']!r} — refusing")
-    new_type = int(cfg.get('type', typ))
+    if 'expect_flags' in cfg and flags != int(cfg['expect_flags']):
+        raise M2OpError(f"texture {index} has flags {flags}, expected {cfg['expect_flags']} — refusing")
+    new_type, new_flags = int(cfg.get('type', typ)), int(cfg.get('flags', flags))
     if 'name' in cfg:
         raw = str(cfg['name']).encode('latin1') + b'\0'
         while (len(data) - base) % 16:
@@ -733,9 +738,10 @@ def _op_texture_set(data: bytearray, cfg: Dict[str, Any]) -> str:
         name_at = len(data) - base
         data += raw
         ln, no = len(raw), name_at
-    struct.pack_into('<4I', data, at, new_type, flags, ln, no)
+    struct.pack_into('<4I', data, at, new_type, new_flags, ln, no)
     new_name = cfg.get('name', old_name)
-    return f"texture[{index}] type {typ} -> {new_type}, name {old_name!r} -> {new_name!r}"
+    note = f", flags {flags} -> {new_flags}" if new_flags != flags else ''
+    return f"texture[{index}] type {typ} -> {new_type}, name {old_name!r} -> {new_name!r}{note}"
 
 
 OFS_N_PARTICLES = 0x128

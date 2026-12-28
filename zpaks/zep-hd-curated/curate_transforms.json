@@ -9280,7 +9280,7 @@
   },
   {
    "source": "projectreforged-wotlk-1.5.5",
-   "note": "I-470: the pack labels a mirrored bone pair left-for-right (keyBoneId + boneNameCRC on the wrong side vs stock and retail). The model itself skins by index and looks fine; ZepEquipModels matches collection bones by label, so retail boot/collection pieces followed the opposite ankle (boots slipped off the feet). Swap the labels back; geometry untouched. F-230: retail orcmale_hd facial hair grafted (same rig, same hair atlas): beards 111-115 (retail 102/103/104/112/117), sideburns 202-207 / 209-212 (retail 201-206 / 208-211), nose rings 1602-1604; rings on them draw Creature\\Maghar_Male\\orcmale_hd_3623305.blp (ACI-458). Skin-textured retail parts left out. NPC rows name none of them.",
+   "note": "I-470: the pack labels a mirrored bone pair left-for-right (keyBoneId + boneNameCRC on the wrong side vs stock and retail). The model itself skins by index and looks fine; ZepEquipModels matches collection bones by label, so retail boot/collection pieces followed the opposite ankle (boots slipped off the feet). Swap the labels back; geometry untouched. F-230: retail orcmale_hd facial hair grafted (same rig, same hair atlas): beards 111-115 (retail 102/103/104/112/117), sideburns 202-207 / 209-212 (retail 201-206 / 208-211), nose rings 1602-1604; rings on them draw Creature\\Maghar_Male\\orcmale_hd_3623305.blp, hair texture wraps like retail's (ACI-458). Skin-textured retail parts left out. NPC rows name none of them.",
    "base_sha256": "281f7c81f432f4917bff16f6107773c50ae14770727c9d604a70d7b5fe364a88",
    "ops": [
     {
@@ -9346,6 +9346,13 @@
       4,
       5
      ]
+    },
+    {
+     "op": "m2.texture.set",
+     "index": 2,
+     "expect_type": 6,
+     "expect_flags": 0,
+     "flags": 3
     },
     {
      "op": "m2.graft",
@@ -9489,7 +9496,7 @@
      "skel_sha256": "a45034f88e915674ffed3ea55c4bbaaa5ac49d8d555f739bd20f21965e23d90a"
     }
    ],
-   "result_sha256": "a4b964881f9efd740cf3bc1995482954b6e42d09f5439921c1a64d2a3fca709c"
+   "result_sha256": "9d9ebcdeb7d030534bf7e5bd676d2e0dc1e8c0575e9e6621aec2fbe3f0e81469"
   }
  ],
  "character/orc/male/orcmale00.skin": [
@@ -9603,7 +9610,7 @@
   },
   {
    "source": "projectreforged-wotlk-1.5.5",
-   "note": "F-230: retail orcmale_hd facial hair grafted (same rig, same hair atlas): beards 111-115 (retail 102/103/104/112/117), sideburns 202-207 / 209-212 (retail 201-206 / 208-211), nose rings 1602-1604; rings on them draw Creature\\Maghar_Male\\orcmale_hd_3623305.blp (ACI-458). Skin-textured retail parts left out. NPC rows name none of them.",
+   "note": "F-230: retail orcmale_hd facial hair grafted (same rig, same hair atlas): beards 111-115 (retail 102/103/104/112/117), sideburns 202-207 / 209-212 (retail 201-206 / 208-211), nose rings 1602-1604; rings on them draw Creature\\Maghar_Male\\orcmale_hd_3623305.blp, hair texture wraps like retail's (ACI-458). Skin-textured retail parts left out. NPC rows name none of them.",
    "base_sha256": "6ab619be8e0a71881c860b553fee534e451b67900d8fa3cb4193fb3fdf34813e",
    "ops": [
     {

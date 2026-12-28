@@ -96,7 +96,10 @@ CFG = {
                 m2_before=[{'op': 'm2.texture.add', 'type': 0, 'name': 'Creature\\Maghar_Male\\orcmale_hd_3623305.blp',
                             'expect_count': 5},
                            {'op': 'm2.texlookup.set', 'expect': [0, 0, 1, 1, 2, 2, 3, 3, 4, 4],
-                            'values': [0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5]}],
+                            'values': [0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5]},
+                           # the model clamps its hair texture, retail wraps it; retail 201 / 204 / 205 / 208 / 211 and
+                           # 112 run past 0..1 and drew the edge pixels only: one flat colour (ACI-458)
+                           {'op': 'm2.texture.set', 'index': 2, 'expect_type': 6, 'expect_flags': 0, 'flags': 3}],
                 # donor bone -> Project Reforged bone, read off the vertices its model shares with the patch-hd-creatures-mounts
                 # one (whose bones are the donor's). It has one free beard bone (137, on 114): every braid joint rides it,
                 # as its own beards 105-108 do.
@@ -115,7 +118,7 @@ CFG = {
                         + [[1601, 1602], [1602, 1603], [1603, 1604]],
                 note='F-230: retail orcmale_hd facial hair grafted (same rig, same hair atlas): beards 111-115 (retail 102/103/104/'
                      '112/117), sideburns 202-207 / 209-212 (retail 201-206 / 208-211), nose rings 1602-1604; rings on them draw '
-                     'Creature\\Maghar_Male\\orcmale_hd_3623305.blp (ACI-458). Skin-textured retail parts left out. NPC rows name none of them.'),
+                     'Creature\\Maghar_Male\\orcmale_hd_3623305.blp, hair texture wraps like retail\'s (ACI-458). Skin-textured retail parts left out. NPC rows name none of them.'),
     # our HD tauren / gnome are the retail rig scaled by exactly 20/27 / 20/23 (every key bone, residual < 1e-6)
     # tauren: fur atlas u -> 0.75 u + 0.25 (exact on retail 102/202/203 = our 103/203/204). New facial hair 105 /
     # 108 / 110 / 111 / 112 as 108-112 (retail 107 = our 102's braid, 0.9 cm), hair 209 / 210 as 208 / 209 (retail 208
