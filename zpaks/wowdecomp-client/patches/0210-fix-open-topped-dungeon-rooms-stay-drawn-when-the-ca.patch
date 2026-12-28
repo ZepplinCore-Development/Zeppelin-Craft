@@ -1,0 +1,181 @@
+From a62d2eec8b3f42eb5d49dbb77ae97b81604202de Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Tue, 29 Dec 2026 01:24:05 +0800
+Subject: [PATCH] fix: open-topped dungeon rooms stay drawn when the camera is
+ zoomed out (ACI-662)
+
+Razorfen Kraul, Razorfen Downs and Old Stratholme have interior rooms without a roof (group flag 0x100). With the
+camera above the walls the view passes over the portals, or no room is below the camera at all, and the client left out
+rooms in plain view with the units in them. In instance maps, when the camera or the player is in such a room, all of the
+building's open rooms in the view frustum are now drawn.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
+---
+ WoW/Source/WorldClient/CWorldSceneRender.cpp |  5 +++
+ WoW/Source/WorldClient/MapObj.cpp            | 23 +++++++++++
+ WoW/Source/WorldClient/MapObj.h              |  3 ++
+ WoW/Source/WorldClient/World.cpp             | 41 ++++++++++++++++++++
+ WoW/Source/WorldClient/World.h               |  2 +
+ 5 files changed, 74 insertions(+)
+
+diff --git a/WoW/Source/WorldClient/CWorldSceneRender.cpp b/WoW/Source/WorldClient/CWorldSceneRender.cpp
+index 08fbd11a..07f1bd76 100644
+--- a/WoW/Source/WorldClient/CWorldSceneRender.cpp
++++ b/WoW/Source/WorldClient/CWorldSceneRender.cpp
+@@ -152,6 +152,11 @@ void CWorldScene::Render(const C3Vector& cameraPos, float time) {
+         CWorldScene::CullSortTable(&CWorldScene::frustumPortalView.m_rect);
+     }
+ 
++    // Not in the original (ACI-662)
++    if (CWorldScene::s_openRoomsMapObjDef && CWorldScene::s_openRoomsMapObjDef->m_owner) {
++        CWorldScene::s_openRoomsMapObjDef->m_owner->AddOpenRooms(CWorldScene::s_openRoomsMapObjDef);
++    }
++
+     CWorldScene::CullMapObjDefGroup();
+     CWorldScene::UpdateSortedModels();
+     CWorldScene::sortTable.m_pendingExteriorGroupList.UnlinkAll();
+diff --git a/WoW/Source/WorldClient/MapObj.cpp b/WoW/Source/WorldClient/MapObj.cpp
+index bf9d0ee0..6a86f70e 100644
+--- a/WoW/Source/WorldClient/MapObj.cpp
++++ b/WoW/Source/WorldClient/MapObj.cpp
+@@ -1770,6 +1770,29 @@ void CMapObj::RenderInterior(C44Matrix& mat, C44Matrix& invMat, C3Vector& worldP
+     }
+ }
+ 
++// Not in the original (ACI-662): every open-topped room in the view frustum, whatever the portals say. See
++// CWorldScene::LocateOpenRooms. A room that is already in the sort table only gets this wider frustum.
++void CMapObj::AddOpenRooms(CMapObjDef* mapObjDef) {
++    CMapObj::SetGroupRenderCallback(reinterpret_cast<RENDER_CALLBACK>(CWorldScene::AddMapObjDefGroupToSortTable), mapObjDef);
++    s_curGroupIsInterior = 1;
++
++    CAaBox box;
++    box.b = C3Vector(0.0f, 0.0f, 0.0f);
++    box.t = C3Vector(0.0f, 0.0f, 0.0f);
++
++    for (uint32_t i = 0; i < static_cast<uint32_t>(this->m_groupInfoCount); i++) {
++        if (!CMapObj::IsOpenRoom(this->GetGroupFlags(i)) || !this->GetGroup(i, 0)) {
++            continue;
++        }
++
++        CWorldMath::TransformAABox(mapObjDef->m_mat, this->m_groupInfo[i].m_boundingBox, box);
++
++        if (!CWorldScene::FrustumCull(&box)) {
++            CMapObj::gRenderCallback(i, CMapObj::gRenderUserParam);
++        }
++    }
++}
++
+ // VERIFY: 8c94ba81 auto
+ // OFFSET: 0x007AD350
+ void CMapObj::RenderThruPortalsExterior(C44Matrix& mat, C44Matrix& invMat, C3Vector& worldPos, C3Vector& camTarget, CRect& ndcRect, int32_t groupNum) {
+diff --git a/WoW/Source/WorldClient/MapObj.h b/WoW/Source/WorldClient/MapObj.h
+index 9567ebe0..39a4fd44 100644
+--- a/WoW/Source/WorldClient/MapObj.h
++++ b/WoW/Source/WorldClient/MapObj.h
+@@ -221,6 +221,9 @@ class CMapObj : public CMapObjIndex, public TSHashObject<CMapObj, HASHKEY_NONE>
+     void TransformPortal(SMOPortal* portal, SPortalExt* portalExt);
+     void AddInteriorPortalView(SMOPortal* portal, SMOPortalRef* ref, SPortalExt* ext, TSGrowableArray<CPortalView>* views);
+     void RenderThruPortals(uint32_t groupNum, uint32_t fromGroup, CRect& ndcRect, uint32_t depth, int32_t interior);
++    // Not in the original (ACI-662): an interior group that is open to the sky
++    static bool IsOpenRoom(uint32_t groupFlags) { return (groupFlags & 0x2100) == 0x2100 && !(groupFlags & 0x10008); }
++    void AddOpenRooms(CMapObjDef* mapObjDef);
+     void RenderInterior(C44Matrix& mat, C44Matrix& invMat, C3Vector& worldPos, C3Vector& camTarget, TSGrowableArray<uint32_t>* groups);
+     bool VectorIntersectPortal(const C3Segment& seg, float* t, uint32_t* groups, int32_t useSphere);
+     void RenderThruPortalsExterior(C44Matrix& mat, C44Matrix& invMat, C3Vector& worldPos, C3Vector& camTarget, CRect& ndcRect, int32_t groupNum);
+diff --git a/WoW/Source/WorldClient/World.cpp b/WoW/Source/WorldClient/World.cpp
+index 94b1950d..45a73371 100644
+--- a/WoW/Source/WorldClient/World.cpp
++++ b/WoW/Source/WorldClient/World.cpp
+@@ -401,6 +401,9 @@ int32_t CWorldScene::s_unk_CD8620;
+ // STATIC: 0x00CD87A4
+ CMapObjDef* CWorldScene::s_viewerMapObjDef;
+ 
++// Not in the original (ACI-662): the dungeon building whose open-topped rooms are all drawn this frame.
++CMapObjDef* CWorldScene::s_openRoomsMapObjDef;
++
+ // STATIC: 0x00CD87AC
+ float CWorldScene::s_lodFarClip;
+ 
+@@ -1522,6 +1525,7 @@ void World::UnloadMap() {
+     }
+ 
+     CWorldScene::s_viewerMapObjDef = nullptr;
++    CWorldScene::s_openRoomsMapObjDef = nullptr; // Not in the original (ACI-662)
+ }
+ 
+ // VERIFY: 940255f7 manual
+@@ -1599,6 +1603,7 @@ void CWorld::Update(C3Vector* camPos, C3Vector* camTarget, C3Vector* position) {
+     }
+ 
+     CWorldScene::LocateViewer3();
++    CWorldScene::LocateOpenRooms(*position); // Not in the original (ACI-662)
+     DayNight::Update(CWorld::status.m_chunksChanged | CWorld::status.m_prepareAll, camPos);
+     CWorld::farFog = DayNight::GetInfo()->m_fog.m_end;
+ 
+@@ -3053,6 +3058,42 @@ void CWorldScene::LocateViewer3() {
+     }
+ }
+ 
++// Not in the original (ACI-662). Razorfen Kraul, Razorfen Downs and Old Stratholme have interior rooms without a roof
++// (group flag 0x100). A camera zoomed out above the walls looks over the portals, or stands past the outer wall where no
++// room is below it: the client then leaves out rooms that are in plain view, with every unit in them. When the camera or
++// the player is in such a room, Render adds all of the building's open rooms (CMapObj::AddOpenRooms).
++void CWorldScene::LocateOpenRooms(const C3Vector& playerPos) {
++    CWorldScene::s_openRoomsMapObjDef = nullptr;
++
++    MapRec* rec = s_mapId >= 0 && g_mapDB.m_loaded && g_mapDB.m_recordsById ? g_mapDB.GetRecord(s_mapId) : nullptr;
++
++    if (!rec || !rec->m_instanceType || !(CWorld::enables & Enable_MapObjs)) {
++        return;
++    }
++
++    if (CWorldScene::s_viewerMapObjDef) {
++        for (uint32_t i = 0; i < CWorldScene::s_viewerMapObjGroups.m_count; i++) {
++            if (CMapObj::IsOpenRoom(CWorldScene::s_viewerMapObjDef->m_owner->GetGroupFlags(CWorldScene::s_viewerMapObjGroups.m_data[i]))) {
++                CWorldScene::s_openRoomsMapObjDef = CWorldScene::s_viewerMapObjDef;
++                return;
++            }
++        }
++    }
++
++    C3Vector start(playerPos.x, playerPos.y, playerPos.z + 1.0f);
++    C3Vector end(playerPos.x, playerPos.y, playerPos.z - 1760.0f);
++    float dist = 1.0f;
++    CMapChunk* chunk = nullptr;
++    CMap::VectorIntersectTerrain(&start, &end, &dist, 0x100, &chunk);
++
++    CMapObjDef* defs[2];
++    uint32_t groups[4];
++
++    if (CMap::LocateViewerMapObjs(start, end, dist, defs, groups) && defs[0] && groups[0] != 0xFFFF && CMapObj::IsOpenRoom(defs[0]->m_owner->GetGroupFlags(groups[0]))) {
++        CWorldScene::s_openRoomsMapObjDef = defs[0];
++    }
++}
++
+ // VERIFY: a040cfec manual
+ // OFFSET: 0x007964A0
+ void CWorldScene::RenderMapObjDefGroups() {
+diff --git a/WoW/Source/WorldClient/World.h b/WoW/Source/WorldClient/World.h
+index 339f7919..c1f3bcbd 100644
+--- a/WoW/Source/WorldClient/World.h
++++ b/WoW/Source/WorldClient/World.h
+@@ -186,6 +186,7 @@ class CWorldScene {
+     static TSGrowableArray<CPortalView> s_portalViews;
+     static CMapObjDef* s_curMapObjDef;
+     static CMapObjDef* s_viewerMapObjDef;
++    static CMapObjDef* s_openRoomsMapObjDef; // Not in the original (ACI-662)
+     static CMapObjDef* s_viewerMovedMapObjDef;
+     static TSList<void, TSGetExplicitLink<void> > s_unkList9FreeList;
+     static TSGrowableArray<uint32_t> s_viewerMovedMapObjGroups;
+@@ -283,6 +284,7 @@ class CWorldScene {
+     static void __stdcall ClipVerts(C3Vector* verts, uint32_t count, C3Vector** outVerts, uint32_t* outCount);
+     static void __stdcall CalcScreenRectFromVerts(CRect& rect, C3Vector* clippedVerts, uint32_t clippedCount);
+     static void LocateViewer3();
++    static void LocateOpenRooms(const C3Vector& playerPos); // Not in the original (ACI-662)
+     static void RenderCollisionDebug();
+     static uint32_t AddViewerGroup(TSGrowableArray<uint32_t>* groups, uint32_t group);
+     static void SetupLighting(CM2Lighting* lighting, C3Vector* view);
+-- 
+2.34.1
+
