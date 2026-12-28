@@ -1,0 +1,126 @@
+From afbe322c992cd9e863f05383d8ee7c8795183f37 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Mon, 28 Dec 2026 20:59:50 +0800
+Subject: [PATCH] fix: the trade skill list stays valid while a new recipe's
+ item loads (ACI-201)
+
+A recipe learned with the profession window open (glyph discovery) makes an
+item the client has not seen yet. RefreshList rebuilt the list at once,
+without headers and unsorted, and told the UI only when the item arrived, so
+the UI's selected index pointed at another recipe or past the end: "Invalid
+trade skill item in SetTradeSkillItem". The finished list now stays on show
+until every item is known, then is rebuilt in one step.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
+---
+ WoW/Source/Ui/TradeSkillFrame.cpp | 55 +++++++++++++++++++++++++++++++
+ 1 file changed, 55 insertions(+)
+
+diff --git a/WoW/Source/Ui/TradeSkillFrame.cpp b/WoW/Source/Ui/TradeSkillFrame.cpp
+index 9bab299d..f938b257 100644
+--- a/WoW/Source/Ui/TradeSkillFrame.cpp
++++ b/WoW/Source/Ui/TradeSkillFrame.cpp
+@@ -195,6 +195,10 @@ void CGTradeSkillInfo::CommitPendingRecast(int32_t spellId) {
+     CGTradeSkillInfo::m_pendingRecastSpellID = 0;
+ }
+ 
++// Not in the original (ACI-201): the list is complete (headers, sorted, announced to the UI) for the open window
++static bool s_listComplete;
++static TSGrowableArray<int32_t> s_pendingItems;
++
+ // VERIFY: b4e8cb94 auto
+ // OFFSET: 0x005D9F80
+ static void TradeSkillListItemCallback(int32_t id, const WOWGUID& guid, void* param, bool success) {
+@@ -242,9 +246,47 @@ void CGTradeSkillInfo::ClearItemCallbacks() {
+         }
+     }
+ 
++    // Not in the original: items of recipes that are not in the list yet (ACI-201)
++    for (uint32_t i = 0; i < s_pendingItems.Count(); i++) {
++        g_itemDBCache.CancelCallback(s_pendingItems.m_data[i], TradeSkillListItemCallback, nullptr);
++    }
++
++    s_pendingItems.SetCount(0);
+     CGTradeSkillInfo::m_itemsPending = 0;
+ }
+ 
++// Not in the original (ACI-201): asks for the items of the player's recipes that the client does not know yet.
++// Returns true when at least one is missing; TradeSkillListItemCallback rebuilds the list when all have arrived.
++static bool QueryUnknownRecipeItems() {
++    CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPEMASK_PLAYER, __FILE__, __LINE__));
++    TSGrowableArray<int32_t>* spells = player ? player->GetTradeSkillSpells(CGTradeSkillInfo::m_skillLineID) : nullptr;
++
++    s_pendingItems.SetCount(0);
++
++    if (!spells) {
++        return false;
++    }
++
++    for (uint32_t i = 0; i < spells->Count(); i++) {
++        SpellRec spell;
++
++        if (!g_spellDB.GetRecord(spells->m_data[i], &spell) || (spell.m_effect[0] != 24 && spell.m_effect[0] != 157 && spell.m_effect[0] != 59) || !spell.m_effectItemType[0]) {
++            continue;
++        }
++
++        WOWGUID requester;
++        requester.m_guid = static_cast<uint32_t>(spells->m_data[i]) | 0x1FE0000000000000ULL;
++
++        if (!g_itemDBCache.GetRecord(spell.m_effectItemType[0], requester, TradeSkillListItemCallback, nullptr, false)) {
++            int32_t itemId = spell.m_effectItemType[0];
++            s_pendingItems.Add(1, &itemId);
++            CGTradeSkillInfo::m_itemsPending++;
++        }
++    }
++
++    return CGTradeSkillInfo::m_itemsPending != 0;
++}
++
+ // VERIFY: 4ce9d9f6 manual
+ // OFFSET: 0x005DCC40
+ void CGTradeSkillInfo::SetInvTypeFilter(int32_t a1) {
+@@ -339,6 +381,16 @@ void CGTradeSkillInfo::SetInvTypeFilter(int32_t a1) {
+ // OFFSET: 0x005DD5A0
+ void CGTradeSkillInfo::RefreshList(int32_t full) {
+     CGTradeSkillInfo::ClearItemCallbacks();
++
++    // Not in the original (ACI-201): a recipe learned with the window open (glyph discovery) makes an item the
++    // client has not seen yet. The original rebuilt the list at once, without headers and unsorted, and told the UI
++    // only when the item arrived. Until then the UI's selected index meant another recipe or lay past the end
++    // ("Invalid trade skill item in SetTradeSkillItem"). Keep the list on show until every item is known.
++    if (s_listComplete && CGTradeSkillInfo::m_skillLineID && !CGTradeSkillInfo::m_linkData && QueryUnknownRecipeItems()) {
++        return;
++    }
++
++    s_listComplete = false;
+     CGTradeSkillInfo::m_numDisplayEntries = 0;
+ 
+     uint32_t savedCount = CGTradeSkillInfo::m_numSubClasses;
+@@ -639,6 +691,7 @@ void CGTradeSkillInfo::RefreshList(int32_t full) {
+         }
+     }
+ 
++    s_listComplete = true;
+     FrameScript_SignalEvent(SCRIPT_EVENT_TRADE_SKILL_UPDATE, nullptr);
+ }
+ 
+@@ -653,6 +706,7 @@ void CGTradeSkillInfo::ShutdownGame() {
+         delete CGTradeSkillInfo::m_subClassList.m_data[i];
+     }
+ 
++    s_listComplete = false;
+     CGTradeSkillInfo::m_playerGuid = WOWGUID();
+     CGTradeSkillInfo::m_spellID = 0;
+     CGTradeSkillInfo::m_skillLineID = 0;
+@@ -1384,6 +1438,7 @@ void CGTradeSkillInfo::SetTradeSkill(int32_t spellId, const WOWGUID& guid, const
+         CGTradeSkillInfo::m_selectedSkill = 0;
+     }
+ 
++    s_listComplete = false;
+     CGTradeSkillInfo::RefreshList(1);
+     CGTradeSkillInfo::m_lastSkillLineID = CGTradeSkillInfo::m_skillLineID;
+ 
+-- 
+2.34.1
+
