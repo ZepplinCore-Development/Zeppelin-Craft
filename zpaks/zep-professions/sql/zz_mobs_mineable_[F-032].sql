@@ -30,11 +30,13 @@ UPDATE `creature_template` SET `type_flags` = 512, `skinloot` = 100022 WHERE (`e
 UPDATE `creature_template` SET `type_flags` = 512, `skinloot` = 100022, `lootid` = 4661 WHERE (`entry` = 4661);
 -- Stone Rumbler
 UPDATE `creature_template` SET `type_flags` = 512, `skinloot` = 100022, `lootid` = 4528 WHERE (`entry` = 4528);
--- Stone Rumbler
+-- Searing Infernal
 UPDATE `creature_template` SET `type_flags` = 512, `skinloot` = 100022 WHERE (`entry` = 6073);
 
 -- 36 - 50 VANILLA CREATURES
 
+-- Lesser Infernal
+UPDATE `creature_template` SET `type_flags` = 512, `skinloot` = 100023 WHERE (`entry` = 4676);
 -- Rumbling Exile
 UPDATE `creature_template` SET `type_flags` = 512, `skinloot` = 100023 WHERE (`entry` = 2592);
 -- Ground Pounder
@@ -102,6 +104,8 @@ UPDATE `creature_template` SET `type_flags` = 512, `skinloot` = 100023 WHERE (`e
 
 -- 51 - 60+ VANILLA CREATURES
 
+-- Infernal Sentry
+UPDATE `creature_template` SET `type_flags` = 512, `skinloot` = 100024 WHERE (`entry` = 7136);
 -- Stone Guardian
 UPDATE `creature_template` SET `type_flags` = 512, `skinloot` = 100024 WHERE (`entry` = 6560);
 -- Earthen Templar
@@ -243,6 +247,8 @@ UPDATE `creature_template` SET `type_flags` = 512, `skinloot` = 100027, `lootid`
 
 -- TBC Creatures 70+
 
+-- Darkflame Infernal
+UPDATE `creature_template` SET `type_flags` = 512, `skinloot` = 100028 WHERE (`entry` = 22289);
 -- Netherock
 UPDATE `creature_template` SET `type_flags` = 512, `skinloot` = 100028 WHERE (`entry` = 20772);
 -- Cyrukh the Firelord
