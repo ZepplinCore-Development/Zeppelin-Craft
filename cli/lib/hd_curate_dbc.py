@@ -162,6 +162,12 @@ def apply_files(table: str, rows: Dict[tuple, dict], files: Iterable[Path]) -> D
                     r = _coerce(table, r)
                     rows[_key(table, r)] = r
                 continue
+            # col LIKE 'text%' ([I-135]) is not known to the scan's parser: taken out here, matched below
+            likes = []
+            stmt = re.sub(r"(?i)`?(\w+)`?\s+like\s+'([^']*)'\s+and\s+|\s+and\s+`?(\w+)`?\s+like\s+'([^']*)'",
+                          lambda m_: likes.append((m_.group(1) or m_.group(3), m_.group(2) or m_.group(4))) or '', stmt)
+            likes = [(c_.lower(), re.compile('.*'.join('.'.join(re.escape(y) for y in x.split('_')) for x in t_.split('%')), re.I | re.S))
+                     for c_, t_ in likes]
             preds = ms._parse_where(stmt)
             if preds is None:
                 raise RuntimeError(f'{f.name}: unsupported WHERE: {" ".join(stmt.split())[:160]}')
@@ -169,6 +175,7 @@ def apply_files(table: str, rows: Dict[tuple, dict], files: Iterable[Path]) -> D
                 hits = [(int(v),) for v in preds[0][2] if (int(v),) in rows]      # fast path: by id
             else:
                 hits = [k for k, r in rows.items() if ms._match(r, preds)]
+            hits = [k for k in hits if all(x.fullmatch(str(rows[k].get(c_) or '')) for c_, x in likes)]
             if kind == 'delete':
                 for k in hits:
                     rows.pop(k, None)
@@ -239,6 +246,40 @@ class Layers:
                 self._state[k] = apply_files(table, self.stock(table), _zpak_files(self.root, source, table))
         return self._state[k]
 
+    def live(self, table: str) -> Dict[tuple, dict]:
+        """What the curated zpak ships today (ACI-395): stock + its generated [F-216]_<table>.sql."""
+        k = (table, 'curated zpak')
+        if k not in self._state:
+            f = self.root / 'zpaks' / 'zep-hd-curated' / 'dbc' / f'[F-216]_{table}.sql'
+            self._state[k] = apply_files(table, self.stock(table), [f] if f.is_file() else [])
+        return self._state[k]
+
+    def own_fixes(self, table: str, rows: Dict[tuple, dict]) -> Dict[tuple, dict]:
+        """rows with the zpak's hand-written SQL ([I-nnn]_*.sql) on top: what the client reads in the end. Every file,
+        whatever its name: [I-604]_creaturedisplayinfo_skins.sql does not end in the table's name."""
+        d = self.root / 'zpaks' / 'zep-hd-curated' / 'dbc'
+        fs = sorted(p for p in d.glob('*.sql') if not p.name.startswith('[F-216]'))
+        return apply_files(table, rows, fs)
+
+    def apply_row_fixes(self, assets_of: Dict[str, dict]) -> int:
+        """pack_row_fixes.json on the pack states too: the scan corrects its own copy of the rows, but curate builds
+        the SQL from these (display 2002 went back to the pack's scale 0.2, ACI-616)."""
+        import json
+        t, n = 'creaturedisplayinfo', 0
+        fixes = {k.lower(): v for k, v in json.loads(ms.PACK_ROW_FIXES.read_text()).items() if not k.startswith('_')}
+        for path, fx in fixes.items():
+            for name, assets in assets_of.items():
+                if path not in assets:
+                    continue
+                for src in [name] + (['base'] if name == self.BASE_ZPAK else []):
+                    st = self.state(t, src)
+                    for did, cols in (fx.get('rows') or {}).items():
+                        new = ms.fixed_pack_row(st[(int(did),)], cols) if (int(did),) in st else None
+                        if new is not None:
+                            st[(int(did),)] = new
+                            n += 1
+        return n
+
 
 def row_needs(result: dict, choices: Dict[str, dict], layers: Layers) -> Dict[Tuple[str, tuple], Dict[str, set]]:
     """(table, key) -> {source: displays} for every DBC row a choice depends on."""
@@ -308,10 +349,11 @@ def base_tables(layers: Layers) -> List[str]:
     return sorted(out)
 
 
-def final_state(table: str, layers: Layers, wanted: Dict[Tuple[str, tuple], Optional[dict]]) -> Dict[tuple, dict]:
-    """The curated collection's rows: the base pack's state, with every row a pick
-    depends on replaced by the picked source's row."""
-    rows = dict(layers.state(table, 'base'))
+def final_state(table: str, layers: Layers, wanted: Dict[Tuple[str, tuple], Optional[dict]],
+                keep_live: bool = False) -> Dict[tuple, dict]:
+    """The curated collection's rows: the base pack's state (keep_live: what the zpak ships today), with
+    every row a pick depends on replaced by the picked source's row."""
+    rows = dict(layers.live(table) if keep_live else layers.state(table, 'base'))
     for (t, key), row in wanted.items():
         if t != table:
             continue
@@ -383,7 +425,7 @@ def pack_dbc_sql(dbc_dirs: Iterable[Path]) -> Dict[str, List[str]]:
 
 
 def curated_sql(layers: Layers, wanted: Dict[Tuple[str, tuple], Optional[dict]],
-                prev_dbc_dir: Optional[Path] = None) -> Dict[str, List[str]]:
+                prev_dbc_dir: Optional[Path] = None, keep_live: bool = False) -> Dict[str, List[str]]:
     """{table: statements} for every table the base pack or a pick touches, or the previous
     curated file touched (prev_dbc_dir = the zpak's dbc/, read before it is rewritten)."""
     prev = {}
@@ -392,4 +434,4 @@ def curated_sql(layers: Layers, wanted: Dict[Tuple[str, tuple], Optional[dict]],
             t = f.stem[len('[F-216]_'):]
             prev[t] = previous_touched(t, prev_dbc_dir)
     tables = sorted(set(base_tables(layers)) | {t for t, _ in wanted} | {t for t in prev if t in TABLES})
-    return {t: stock_diff_sql(t, final_state(t, layers, wanted), layers.stock(t), prev.get(t)) for t in tables}
+    return {t: stock_diff_sql(t, final_state(t, layers, wanted, keep_live), layers.stock(t), prev.get(t)) for t in tables}

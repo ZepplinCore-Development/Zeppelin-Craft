@@ -11,6 +11,7 @@
          the picked bake's CDX row, the picked character mesh's race tables
          (hair/facial geosets, CharSections), retail display skins (CDI)
 """
+import json
 import re
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
@@ -26,16 +27,41 @@ RACE_DIRS = {'human': 1, 'orc': 2, 'dwarf': 3, 'nightelf': 4, 'scourge': 5, 'tau
 
 
 
-def _traced_rows(log) -> dict:
+class _Tracked(dict):
+    """A dict that remembers WHY a key was written: while `by` is set, every write (or request, setdefault) of a key
+    notes it in `why`. curate ships a change to what is live only for a key something asked for (ACI-395)."""
+    def __init__(self):
+        super().__init__()
+        self.by: Optional[str] = None
+        self.why: Dict = {}
+
+    def __setitem__(self, k, v):
+        if self.by:
+            self.why[k] = self.by
+        super().__setitem__(k, v)
+
+    def setdefault(self, k, v=None):
+        if k not in self or (self.by and self[k] == v):
+            self[k] = v
+        return self[k]
+
+    def drop_unasked(self) -> int:
+        out = [k for k in self if k not in self.why]
+        for k in out:
+            del self[k]
+        return len(out)
+
+
+def _traced_rows(log) -> '_Tracked':
     """The wanted-rows dict. ZEP_CURATE_TRACE=10918,1454 logs every write of those displays' rows with the
     line that made it (I-478: which stage gave a display its skin names)."""
     import os
     ids = {int(x) for x in os.environ.get('ZEP_CURATE_TRACE', '').replace(' ', '').split(',') if x.isdigit()}
     if not ids:
-        return {}
+        return _Tracked()
     import sys
 
-    class Traced(dict):
+    class Traced(_Tracked):
         def __setitem__(self, k, v):
             if k[0] == 'creaturedisplayinfo' and k[1][0] in ids:
                 f = sys._getframe(1)
@@ -84,17 +110,52 @@ def _wmo_motx(f: Path) -> List[str]:
     return []
 
 
+def _same_ship(p: str, entry: 'hc.Entry', f: Path, sha1) -> bool:
+    """Is f what `entry` (live_manifest) ships at p? But for the area ids sync_parsed stamps into a WMO after copying
+    it (ACI-567). sha1 = the index's cached hasher: 90,000 pairs are compared, reading them all took minutes."""
+    live = entry.file
+    if live.stat().st_size == f.stat().st_size and (sha1(f) == entry.sha or hc._same(live, f)):
+        return True
+    if not p.endswith('.wmo') or live.stat().st_size != f.stat().st_size:
+        return False
+    a, b = bytearray(live.read_bytes()), bytearray(f.read_bytes())
+    at = {b'DHOM': 20 + 32, b'PGOM': 20 + 56}.get(bytes(b[12:16]))     # MOHD wmoID / MOGP groupID
+    if at is None:
+        return False
+    a[at:at + 4] = b[at:at + 4]
+    return a == b
+
+
+def _model_part(p: str) -> str:
+    """The model a file belongs to: x00.skin / x0060-00.anim / x_001.wmo -> x.m2 / x.wmo; anything else itself."""
+    if p.endswith('.skin'):
+        return p[:-7] + '.m2'
+    if p.endswith('.anim'):
+        return p[:-12] + '.m2'
+    return _WMO_GROUP.sub('.wmo', p)
+
+
 def resolve(result: dict, ix: ai.AssetIndex, choices: dict, zpaks: List[dict], layers: hd.Layers,
-            log=print) -> dict:
-    picks = Picks(ix, result, choices)
+            log=print, live: Optional[Dict[str, 'hc.Entry']] = None) -> dict:
+    """live (hd_curate.live_manifest, ACI-395): what PATCH-Q ships today, the starting point. A file or a row then
+    changes only when an explicit pick, a display edit or a recorded fix asks for it, or when a model whose file
+    changed needs it (textures, bakes, spawned models). New packs, a fresh index and "largest texture wins" no
+    longer touch anything nobody picked. Without live (first build) the enabled packs' winners are the base."""
+    live = live or {}
+    picks = Picks(ix, result, choices, live or None)
     srcs = {s.name: s for s in ix.sources}
     win = hc.winners(zpaks)
     base = hc.base_manifest(win)
     rest = hc.winners_excluding(zpaks, hc.COMMUNITY)
-    want: Dict[str, Optional[Path]] = {}
+    want: Dict[str, Optional[Path]] = _Tracked()
     wanted_rows: Dict[Tuple[str, tuple], Optional[dict]] = _traced_rows(log)
     report = {'meshes': 0, 'retail_meshes': 0, 'textures': 0, 'textures_unresolved': [], 'bakes': 0,
               'bakes_changed': 0, 'bake_no_compatible': []}
+    layers.apply_row_fixes({s.name: s.assets for s in ix.sources})
+    base_state = layers.live if live else (lambda t_: layers.state(t_, 'base'))   # the rows nobody asks to change
+
+    def _asked(reason_: Optional[str]) -> None:
+        want.by = wanted_rows.by = reason_
 
     # ---- layer 1: meshes ------------------------------------------------------------
     chosen_mesh: Dict[str, ai.Option] = {}
@@ -105,6 +166,7 @@ def resolve(result: dict, ix: ai.AssetIndex, choices: dict, zpaks: List[dict], l
         if o is None:
             continue
         chosen_mesh[p] = o
+        _asked('mesh pick' if picks.picked(p) else None)
         for x in a.options:
             for k in x.files:
                 want.setdefault(k, None)                  # paths only another option has: drop
@@ -113,6 +175,7 @@ def resolve(result: dict, ix: ai.AssetIndex, choices: dict, zpaks: List[dict], l
         report['meshes'] += 1
         if 'retail' in o.sources:
             report['retail_meshes'] += 1
+    _asked(None)
     # A character mesh pick may name a "look_option": the option whose race tables (CharSections, hair / facial
     # geosets), skins and NPC bakes ship with it, when that is not the picked file's own pack (I-476: human female, orc and
     # goblin male ship one pack's model with patch-hd-everything's tables; naming the shipped file alone would have
@@ -129,17 +192,20 @@ def resolve(result: dict, ix: ai.AssetIndex, choices: dict, zpaks: List[dict], l
 
     # ---- layer 2: textures ------------------------------------------------------------
     for t, a in ix.textures.items():
-        if len(a.options) < 2:
-            continue
+        if len(a.options) < 2 or (live and t not in picks.tex_choice):
+            continue                                   # what ships stays; a moved model's textures are chosen at "settle"
         o, why = picks.texture(t, look)
         if o is None:
             report['textures_unresolved'].append(t)
             continue
+        _asked('texture pick' if o.key == picks.tex_choice.get(t) else None)
         want[t] = o.files[t]
         report['textures'] += 1
+    _asked(None)
 
     # ---- NPC bakes: per character display, the largest compatible bake ----------------
     cdi_eff, cmd_eff = result['effective_dbc']
+    bakes_of: Dict[str, List[tuple]] = {}      # character mesh -> its (bake row key, bake file)
     char_sources = ['stock'] + [s.name for s in ix.sources if s.cdx]
     for did, row in cdi_eff.items():
         ext = int(row.get('extended_display_info_id') or 0)
@@ -163,8 +229,10 @@ def resolve(result: dict, ix: ai.AssetIndex, choices: dict, zpaks: List[dict], l
                 bp = 'textures/bakednpctextures/' + str(x['texture']).lower()
                 f = srcs[zp].assets.get(bp)
                 if f is not None:
+                    _asked('display option')
                     want[bp] = f
                     wanted_rows[('creaturedisplayinfoextra', (ext,))] = dict(x, id=ext)
+                    _asked(None)
                     report['bakes'] += 1
                     report.setdefault('display_options', []).append(f'{did}: {dpk[4:]}')
                     continue
@@ -189,10 +257,14 @@ def resolve(result: dict, ix: ai.AssetIndex, choices: dict, zpaks: List[dict], l
         if explicit:
             cands = [c for c in cands if c[1] == explicit] or cands
         size, src, bp, f = max(cands)
+        _asked('bake pick' if explicit and src == explicit else None)
         want[bp] = f
         row_src = layers.state('creaturedisplayinfoextra', src).get((ext,))
-        if row_src is not None:
+        # a row one of our enabled zpaks ships in its own dbc/ is not written a second time (zep-npc-wardrobe's bakes)
+        if row_src is not None and (explicit or src == 'stock' or srcs[src].kind == 'library' or not srcs[src].enabled):
             wanted_rows[('creaturedisplayinfoextra', (ext,))] = row_src
+        _asked(None)
+        bakes_of.setdefault(mesh, []).append((('creaturedisplayinfoextra', (ext,)), bp))
         report['bakes'] += 1
         cur_x = result['effective_char_dbc'][0].get(ext) or {}
         if str(cur_x.get('texture') or '').lower() != str(row_src.get('texture') if row_src else '').lower():
@@ -203,6 +275,7 @@ def resolve(result: dict, ix: ai.AssetIndex, choices: dict, zpaks: List[dict], l
         rg = _race_of(mesh)
         if not rg:
             continue
+        _asked('mesh pick' if picks.picked(mesh) else None)
         o = look.get(mesh, o)
         src = next((s for s in o.sources if s != 'stock'), 'stock')
         for t in ('characterfacialhairstyles', 'charhairgeosets', 'charsections'):
@@ -212,6 +285,7 @@ def resolve(result: dict, ix: ai.AssetIndex, choices: dict, zpaks: List[dict], l
             for k in keys:
                 wanted_rows[(t, k)] = st.get(k)
 
+    _asked(None)
     # ---- displays wear the skins of their mesh option's own source ----------------------
     # Packs rename skins in their display rows (697 displays) to textures painted for their
     # mesh; with another option picked, the row's skins come back from that option's source.
@@ -225,6 +299,7 @@ def resolve(result: dict, ix: ai.AssetIndex, choices: dict, zpaks: List[dict], l
     for mesh, o in chosen_mesh.items():
         if 'retail' in o.sources:
             continue
+        _asked('mesh pick' if picks.picked(mesh) else None)
         for did in by_mesh.get(mesh, []):
             # brow, not base: `base` is today's winner manifest, which the manifest step below starts from
             brow = layers.state('creaturedisplayinfo', 'base').get((did,))
@@ -256,6 +331,7 @@ def resolve(result: dict, ix: ai.AssetIndex, choices: dict, zpaks: List[dict], l
             wanted_rows[('creaturedisplayinfo', (did,))] = new
             report['skins_restored'] += 1
 
+    _asked(None)
     # ---- recorded fixes for pack files we ship (zep-hd-curated/curate_transforms.json) ----
     from lib import hd_curate_fixes as hcf
     report.setdefault('fixed', [])
@@ -267,7 +343,15 @@ def resolve(result: dict, ix: ai.AssetIndex, choices: dict, zpaks: List[dict], l
     def _apply_fixes(before=None):
         for fpath in sorted(hcf.recipes(), key=lambda p_: not p_.endswith('.m2')):
             f = want.get(fpath)
-            if f is None and fpath not in want and fpath in base and not hc._is_stock(base[fpath].file) and \
+            if f is None and fpath not in want and live:
+                # nobody picked it: the recipe is for the file of the pack that ships there (a texture several packs
+                # have needs no flag, as before). Only the first pass: later, "not in want" means "settled as live"
+                e_ = live.get(fpath) if before is None else None
+                if e_ is not None and (_recipe_flag(hcf.recipes()[fpath], 'base_winner') or
+                                       len(getattr(ix.textures.get(fpath), 'options', ())) > 1):
+                    f = ix._src_files(e_.zpak.split('+')[0].strip()).get(fpath)
+                    f = f or (base[fpath].file if fpath in base and not hc._is_stock(base[fpath].file) else None)
+            elif f is None and fpath not in want and fpath in base and not hc._is_stock(base[fpath].file) and \
                     _recipe_flag(hcf.recipes()[fpath], 'base_winner'):
                 # today's winner, which no pick touched (it never enters `want`): a recipe marked base_winner
                 # applies to it too (I-490: the Infernal pet's infernalH.m2). Opt-in: a recipe on a winner is tested
@@ -276,6 +360,8 @@ def resolve(result: dict, ix: ai.AssetIndex, choices: dict, zpaks: List[dict], l
             if f is None or fixed_dir in f.parents or (before is not None and before.get(fpath) == f):
                 continue
             mf = want.get(re.sub(r'\d\d\.skin$', '.m2', fpath)) if fpath.endswith('.skin') else None
+            if mf is None and fpath.endswith('.skin') and re.sub(r'\d\d\.skin$', '.m2', fpath) in live:
+                mf = live[re.sub(r'\d\d\.skin$', '.m2', fpath)].file        # settled as live: that model, grafts included
             try:
                 fx = hcf.fixed(fpath, f.read_bytes(), log, model=mf.read_bytes() if mf else None)
             except Exception as e:
@@ -297,12 +383,14 @@ def resolve(result: dict, ix: ai.AssetIndex, choices: dict, zpaks: List[dict], l
             out_f.parent.mkdir(parents=True, exist_ok=True)
             out_f.write_bytes(fx[0])
             fixed_from[fpath] = f
+            _asked('recipe')
             want[fpath] = out_f
             o = chosen_mesh.get(fpath)
             for t in fx[1].get('ship') or []:
                 src = next((x for x in (o.sources if o else []) if t in ix._src_files(x)), None)
-                if src and want.get(t) is None:
+                if src and want.get(t) is None and t not in live:
                     want[t] = ix._src_files(src)[t]
+            _asked(None)
             if fpath not in report['fixed']:
                 report['fixed'].append(fpath)
             fixed_src[fpath] = fx[1].get('source', '?')
@@ -316,6 +404,7 @@ def resolve(result: dict, ix: ai.AssetIndex, choices: dict, zpaks: List[dict], l
         f = o.files.get(mesh)
         if 'retail' in o.sources or f is None or not mesh.endswith('.m2'):
             continue
+        _asked('mesh pick' if picks.picked(mesh) else None)
         table = sf.texture_table(f.read_bytes())
         need = sf.needed(table)
         if not need:
@@ -340,6 +429,7 @@ def resolve(result: dict, ix: ai.AssetIndex, choices: dict, zpaks: List[dict], l
             wanted_rows[('creaturedisplayinfo', (d,))] = r
             report['skins_filled'] += 1
 
+    _asked('mesh pick')                                # a retail mesh is always a pick
     # ---- Retail meshes: their displays wear the retail skins -----------------------------
     for mesh, o in chosen_mesh.items():
         if 'retail' not in o.sources:
@@ -370,6 +460,7 @@ def resolve(result: dict, ix: ai.AssetIndex, choices: dict, zpaks: List[dict], l
             new['creature_geoset_data'] = retail.pack_nibbles(retail.set_nibbles(rfd, fds))
             wanted_rows[('creaturedisplayinfo', (did,))] = new
 
+    _asked('display pick')
     # ---- display-level picks: the chosen pack's display rows + its model files -------------
     # model-level picks decide every display of their model; explicit display picks override
     display_picks: Dict[str, dict] = {}
@@ -410,7 +501,20 @@ def resolve(result: dict, ix: ai.AssetIndex, choices: dict, zpaks: List[dict], l
             # retail remaster was saved as ['retail']. A real retail pick carries its fdid; without one,
             # the pick is the pack that ships that path
             tp_ = ms.norm(str(dp.get('option') or ''))
-            own = next((n for n in srcs if tp_ in ix._src_files(n)), None)
+            r_ = base_state('creaturedisplayinfo').get((did,)) or {}
+            if live and ms.norm(str((base_state('creaturemodeldata').get((int(r_.get('model_id') or 0),)) or {}).get(
+                    'model_path') or '')).replace('.mdx', '.m2') == tp_:
+                continue                                       # the display ships on that model already
+            # of the packs that ship it: one whose own row puts this display on that model, then the model's picked
+            # pack, a picker-only pack last (18921 Khadgar: the first pack in the list had no such row, so the
+            # display fell back to stock, ACI-395)
+            mc_ = (choices.get('mesh') or {}).get(tp_) or {}
+            def _rank(n_):
+                r_ = srcs[n_].cdi.get(did) or {}
+                m_ = srcs[n_].cmd.get(int(r_.get('model_id') or 0)) or {}
+                return (ms.norm(str(m_.get('model_path') or '')).replace('.mdx', '.m2') != tp_,
+                        n_ not in (mc_.get('sources') or []), srcs[n_].kind == 'library' and not srcs[n_].enabled)
+            own = min((n for n in srcs if tp_ in ix._src_files(n)), key=_rank, default=None)
             if own:
                 dp = {**dp, 'sources': [own]}
                 src = own
@@ -543,6 +647,9 @@ def resolve(result: dict, ix: ai.AssetIndex, choices: dict, zpaks: List[dict], l
 
     # ---- layer 3: per-display customisation --------------------------------------------
     # AFTER the display picks: a customisation edits the row its display ships (the picked option's)
+    if live:                                           # an edit starts from the row that ships, not from a default nobody asked for
+        for k_ in [k_ for k_ in wanted_rows if k_[0] == 'creaturedisplayinfo' and k_ not in wanted_rows.why]:
+            del wanted_rows[k_]
     outfits = {}
     for did_s, cu in sorted((choices.get('custom') or {}).items(), key=lambda kv: int(kv[0]) if kv[0].isdigit() else 0):
         if not did_s.isdigit() or not cu:
@@ -569,7 +676,7 @@ def resolve(result: dict, ix: ai.AssetIndex, choices: dict, zpaks: List[dict], l
                     continue
         if cu.get('geosets'):
             row = dict(wanted_rows.get(('creaturedisplayinfo', (did,))) or
-                       layers.state('creaturedisplayinfo', 'base').get((did,)) or {})
+                       base_state('creaturedisplayinfo').get((did,)) or {})
             if row:
                 row['creature_geoset_data'] = sum((int(v) & 0xF) << (4 * k) for k, v in enumerate(cu['geosets'][:8]))
                 custom_geo.add(did)                    # deliberate: the geoset fix below leaves it alone
@@ -577,7 +684,7 @@ def resolve(result: dict, ix: ai.AssetIndex, choices: dict, zpaks: List[dict], l
         if cu.get('skins') and cu.get('path'):
             # display skin slots picked in Customise (texture stems in the model's folder)
             row = dict(wanted_rows.get(('creaturedisplayinfo', (did,))) or
-                       layers.state('creaturedisplayinfo', 'base').get((did,)) or {})
+                       base_state('creaturedisplayinfo').get((did,)) or {})
             if row:
                 folder = ms.norm(cu['path']).rsplit('/', 1)[0]
                 o_c = chosen_mesh.get(ms.norm(cu['path']))
@@ -595,7 +702,7 @@ def resolve(result: dict, ix: ai.AssetIndex, choices: dict, zpaks: List[dict], l
         if 'hair_style' in cu or 'facial_hair' in cu:
             ext = int((wanted_rows.get(('creaturedisplayinfo', (did,))) or cdi_eff.get(did) or {}).get('extended_display_info_id') or 0)
             row = dict(wanted_rows.get(('creaturedisplayinfoextra', (ext,))) or
-                       layers.state('creaturedisplayinfoextra', 'base').get((ext,)) or {}) if ext else {}
+                       base_state('creaturedisplayinfoextra').get((ext,)) or {}) if ext else {}
             if row:
                 for k in ('hair_style', 'facial_hair'):
                     if k in cu:
@@ -606,13 +713,90 @@ def resolve(result: dict, ix: ai.AssetIndex, choices: dict, zpaks: List[dict], l
     report['customised'] = len(choices.get('custom') or {})
     report['outfits'] = {str(k): v for k, v in outfits.items()}
 
+    _asked(None)
+
+    # ---- settle: what nobody asked for stays as it ships today (ACI-395) ------------------
+    from lib import retroport as rp
+    stock_dbc = ({k[0]: v for k, v in layers.state('creaturedisplayinfo', 'stock').items()},
+                 {k[0]: v for k, v in layers.state('creaturemodeldata', 'stock').items()})
+    rps = rp.retroports(ix.sources, log, stock_dbc=stock_dbc)
+    owner_of = lambda p_: live[p_].zpak.split('+')[0].strip()
+
+    def _source_of(p_, f_) -> str:                     # the pack a file comes from, through a recipe's output
+        orig = fixed_from.get(p_, f_) if fixed_dir in f_.parents else f_
+        return 'retail' if '/retail_cache/' in str(orig) else ai_owner(orig)
+
+    def _is_live(p_, f_) -> bool:
+        """Does wanted file f_ mean what already ships at p_? A pack's retroport ships as our conversion of retail's
+        model: the pick is unchanged while that pack is still one the conversion stands for."""
+        m_ = _model_part(p_)
+        if m_ in live and owner_of(m_) == 'retail-retroport' and _source_of(p_, f_) in (rps.get(m_) or {}).get('sources', ()):
+            return True
+        if p_ not in live:
+            return False
+        if _same_ship(p_, live[p_], f_, ix.hash):
+            return True
+        # one option, several packs that draw the same: what ships is another of them (the index leads with the first
+        # pack by name, so a newly imported pack took over the picked water lilies)
+        o_, own_ = chosen_mesh.get(m_), owner_of(p_)
+        g_ = ix._src_files(own_).get(p_) if o_ is not None and own_ in o_.sources and o_.files.get(p_) == f_ else None
+        return g_ is not None and _same_ship(p_, live[p_], g_, ix.hash)
+
+    kept_skin: Dict[str, Path] = {}      # model whose live conversion stays -> the picked pack's 00.skin
+    if live:
+        # a display pick may have put a pack's plain file back over its recipe's output: fix it again first, or the
+        # model looks moved and its textures and bakes are chosen anew
+        _apply_fixes(want_after_fixes)
+        want_after_fixes = dict(want)
+        moved = {p_ for p_, f_ in want.items() if f_ is not None and p_.endswith(('.m2', '.wmo')) and p_ in want.why
+                 and not hc._is_stock(f_) and not _is_live(p_, f_)
+                 and not (p_ in rest and (hc._same(rest[p_].file, f_) or _ours_custom(p_, rest[p_])))}   # our zpak ships it
+        moved |= {p_ for p_, f_ in want.items() if p_ in want.why and p_ in live and p_.endswith(('.m2', '.wmo'))
+                  and (f_ is None or hc._is_stock(f_))}          # a pick back to stock moves the model too
+        moved = {_WMO_GROUP.sub('.wmo', p_) for p_ in moved}
+        for m_ in moved:
+            fold_ = m_.rsplit('/', 1)[0] + '/'
+            race_ = [t_ for t_, refs_ in ix.tex_refs.items() if t_.startswith(fold_) and any(k_ == 'race' for k_, _ in refs_)] \
+                if m_.startswith('character/') else []
+            for t_ in [*ix.asset_tex.get(('mesh', m_), ()), *race_]:
+                if t_ in want or len(getattr(ix.textures.get(t_), 'options', ())) < 2:
+                    continue
+                o_, _ = picks.texture(t_, look)
+                if o_ is None:
+                    report['textures_unresolved'].append(t_)
+                else:
+                    want[t_] = o_.files[t_]
+                    want.why[t_] = f'texture of {m_}'
+                    report['textures'] += 1
+            for key_, bp_ in bakes_of.get(m_, ()):
+                want.why.setdefault(bp_, f'bake of {m_}')
+                wanted_rows.why.setdefault(key_, f'bake of {m_}')
+        report['models_moved'] = {m_: f'{live[m_].zpak if m_ in live else None} -> {want.get(m_)}' for m_ in sorted(moved)}
+        # a mesh pick drops the other options' extra files only when it moved the model: what is live is already the
+        # picked set (retail's LOD skins / anims beside a conversion are no pack's: they looked like leftovers)
+        for p_ in [p_ for p_, f_ in want.items() if f_ is None and want.why.get(p_) == 'mesh pick' and _model_part(p_) not in moved]:
+            del want[p_]
+        report['kept_live'] = {'files': want.drop_unasked(), 'rows': wanted_rows.drop_unasked()}
+        # a pack's own LOD skins / anims beside a conversion that stays: retail's set replaced them
+        for p_ in [p_ for p_, f_ in want.items() if f_ is not None and _is_live(p_, f_)]:
+            if p_.endswith('00.skin') and owner_of(_model_part(p_)) == 'retail-retroport':
+                kept_skin[_model_part(p_)] = want[p_]
+            del want[p_]
+
+    def _ships(p_) -> Optional[Path]:                  # what PATCH-Q will hold at a path (None: nothing)
+        return want[p_] if p_ in want else live[p_].file if p_ in live else None
+
+    def _shipped(ext_) -> list:
+        return [(p_, _ships(p_)) for p_ in dict.fromkeys([*live, *want]) if p_.endswith(ext_)]
+
     # ---- geoset data naming geosets the shipped mesh lacks (lib/geoset_fix) -------------
     from lib import geoset_fix as gf
     report['geosets_fixed'] = 0
-    base_cdi = layers.state('creaturedisplayinfo', 'base')
-    base_cmd = layers.state('creaturemodeldata', 'base')
+    base_cdi = base_state('creaturedisplayinfo')
+    base_cmd = base_state('creaturemodeldata')
     gs_cache: Dict[str, set] = {}
-    for key in set(base_cdi) | {k for t, k in wanted_rows if t == 'creaturedisplayinfo'}:
+    _asked('geoset fix')
+    for key in ({k for t, k in wanted_rows if t == 'creaturedisplayinfo'} | (set() if live else set(base_cdi))):
         if key[0] in custom_geo:
             continue                                   # an edit may hide a group on purpose (an absent variant)
         row = wanted_rows.get(('creaturedisplayinfo', key)) or base_cdi.get(key)
@@ -622,7 +806,7 @@ def resolve(result: dict, ix: ai.AssetIndex, choices: dict, zpaks: List[dict], l
         mid = (int(row.get('model_id') or 0),)
         mrow = wanted_rows.get(('creaturemodeldata', mid)) or base_cmd.get(mid)
         mp = ms.norm(str((mrow or {}).get('model_path') or '')).replace('.mdx', '.m2')
-        sk = want.get(mp[:-3] + '00.skin') if mp.endswith('.m2') else None
+        sk = (kept_skin.get(mp) or _ships(mp[:-3] + '00.skin')) if mp.endswith('.m2') else None
         if sk is None:
             continue
         if mp not in gs_cache:
@@ -635,6 +819,62 @@ def resolve(result: dict, ix: ai.AssetIndex, choices: dict, zpaks: List[dict], l
         wanted_rows[('creaturedisplayinfo', key)] = new
         report['geosets_fixed'] += 1
 
+    # ---- dependency closure: models a shipped pack model's particles spawn ship with it -----
+    # A particle emitter can spawn a MODEL (geometry / recursion filename). The pick ships the emitting model
+    # with its own skins / anims only, so a spawned model only that pack has shipped nowhere: the HD blood
+    # spurts (particles/bloodspurts/bloodspurt*.m2) spawn splats/bloodsplat*01.m2 and every hit drew blue
+    # missing-model cubes (I-464). Pull each spawned model (m2 + its skins / anims) from the emitter's own
+    # pack unless it already ships, is stock or comes from another enabled zpak. Runs to a fixed point (a
+    # spawned model may spawn more), and BEFORE the texture closure so the pulled models' textures close too.
+    _asked('needed by a shipped model')
+    report['models_closed'] = []
+    report['models_missing'] = []
+    def _pack_of(p_, f_) -> Tuple[str, Path]:
+        """(pack, original file) of a shipped file. A recipe's output (logs/curate_fixed) belongs to the pack file it
+        was made from, a live file to the manifest's pack; our retail conversions count as 'retail'."""
+        if p_ not in want:
+            o_ = owner_of(p_)
+            return ('retail' if o_ in ('retail', 'retail-retroport') else o_), f_
+        return _source_of(p_, f_), fixed_from.get(p_, f_) if fixed_dir in f_.parents else f_
+
+    infos: Dict[Path, object] = {}
+
+    def _info(f_):                                     # both closures read every shipped model: decode each once
+        if f_ not in infos:
+            infos[f_] = ms.decode_m2(f_)
+        return infos[f_]
+
+    seen_ = set()
+    while True:
+        todo_ = [(p_, f_) for p_, f_ in _shipped('.m2') if p_ not in seen_ and f_ is not None and not hc._is_stock(f_)
+                 and _pack_of(p_, f_)[0] != 'retail']
+        if not todo_:
+            break
+        for mp_, f_ in todo_:
+            seen_.add(mp_)
+            try:
+                info_ = _info(f_)
+            except Exception:
+                continue
+            owner_ = _pack_of(mp_, f_)[0]
+            files_ = ix._src_files(owner_) if owner_ in srcs else {}
+            for n_ in getattr(info_, 'spawned_models', None) or ():
+                sp_ = ms.norm(n_)
+                for ext_ in ('.mdx', '.mdl'):
+                    if sp_.endswith(ext_):
+                        sp_ = sp_[:-4] + '.m2'
+                if _ships(sp_) is not None or sp_ in ix.stock or sp_ in rest:
+                    continue
+                if sp_ not in files_:
+                    report['models_missing'].append(f'{mp_}: {sp_}')
+                    continue
+                stem_ = sp_[:-3]
+                for k_, kf_ in files_.items():
+                    if k_ == sp_ or (k_.startswith(stem_) and k_.endswith(('.skin', '.anim'))):
+                        if _ships(k_) is None:
+                            want[k_] = kf_
+                report['models_closed'].append(sp_)
+
     # ---- dependency closure: a shipped pack model's textures ship with it ------------------
     # A display pick or model swap ships the pack MODEL (m2 / skins / anims); the textures it reads were
     # left to the texture layer, which only weighs paths several sources ship. A texture only that pack has
@@ -644,13 +884,15 @@ def resolve(result: dict, ix: ai.AssetIndex, choices: dict, zpaks: List[dict], l
     # else it is taken from the model's own pack.
     report['textures_closed'] = []
     report['textures_missing'] = []
-    cdi_now = dict(layers.state('creaturedisplayinfo', 'base'))
-    cmd_now = dict(layers.state('creaturemodeldata', 'base'))
+    cdi_now, cmd_now = dict(base_cdi), dict(base_cmd)
     for (t_, k_), r_ in wanted_rows.items():
         if t_ == 'creaturedisplayinfo':
             cdi_now[k_] = r_
         elif t_ == 'creaturemodeldata':
             cmd_now[k_] = r_
+    # our hand-written rows apply last in the client: a skin only they name is needed too (ACI-604)
+    cdi_now = layers.own_fixes('creaturedisplayinfo', {k_: r_ for k_, r_ in cdi_now.items() if r_})
+    cmd_now = layers.own_fixes('creaturemodeldata', {k_: r_ for k_, r_ in cmd_now.items() if r_})
     skins_of: Dict[str, set] = {}
     for r_ in cdi_now.values():
         if not r_:
@@ -665,16 +907,16 @@ def resolve(result: dict, ix: ai.AssetIndex, choices: dict, zpaks: List[dict], l
                 str(r_.get(f'texture_variation_{i}') or '').lower() for i in (1, 2, 3))
     from lib.model_viewer_deploy import client_texture_name
     from lib.retail import CACHE as _RETAIL_CACHE
-    for mp_, f_ in list(want.items()):
+    for mp_, f_ in _shipped(('.m2', '.wmo')):
         if f_ is None or hc._is_stock(f_):
             continue
         # a fixed file (logs/curate_fixed) has no owner of its own: its pack file's owner closes its textures
         # (I-490: the 47 portrait-camera recipes dropped 14 pack-only textures, frostwurm_body_full.blp ...)
-        orig_ = fixed_from.get(mp_, f_) if fixed_dir in f_.parents else f_
+        owner_, orig_ = _pack_of(mp_, f_)
         # our retail conversions close from the converter's own output (logs/retail_cache/out/<path>): the same
         # retail model's textures, never another model's. Skipped before, so their hardcoded textures shipped
         # nowhere: void terror solid green, darkhound / naga lord / prairie dog without reflection maps (I-438)
-        retail_ = '/retail_cache/' in str(orig_)
+        retail_ = owner_ == 'retail'
         if retail_ and not mp_.endswith('.m2'):
             continue
         if mp_.endswith('.wmo'):
@@ -686,7 +928,7 @@ def resolve(result: dict, ix: ai.AssetIndex, choices: dict, zpaks: List[dict], l
             needed_ = {client_texture_name(ms.norm(n_)) for n_ in _wmo_motx(f_)}
         elif mp_.endswith('.m2'):
             try:
-                info_ = ms.decode_m2(f_)
+                info_ = _info(f_)
             except Exception:
                 continue
             if not info_ or getattr(info_, 'error', None):
@@ -700,9 +942,8 @@ def resolve(result: dict, ix: ai.AssetIndex, choices: dict, zpaks: List[dict], l
                 needed_ |= {f'{folder_}/{n_}.blp' for n_ in skins_of.get(mp_, ()) if n_}
         else:
             continue
-        owner_ = ai_owner(orig_)
         for tp_ in sorted(needed_):
-            if want.get(tp_) is not None or tp_ in ix.stock or tp_ in rest:
+            if _ships(tp_) is not None or tp_ in ix.stock or tp_ in rest:
                 continue
             if retail_:
                 src_f = _RETAIL_CACHE / 'out' / tp_
@@ -728,9 +969,13 @@ def resolve(result: dict, ix: ai.AssetIndex, choices: dict, zpaks: List[dict], l
     # first pass, so the Reforged file shipped without its ankle-label swap and retail boots slipped off again.
     # Only paths a later stage changed are redone.
     _apply_fixes(want_after_fixes)
+    _asked(None)
+    if live:                                           # ... which may give the file that ships already
+        for p_ in [p_ for p_, f_ in want.items() if f_ is not None and _is_live(p_, f_)]:
+            del want[p_]
 
     # ---- the manifest ------------------------------------------------------------------
-    manifest = dict(base)
+    manifest = dict(live) if live else dict(base)
     dropped = stock_copies = 0
     # ACI-490 zpak overrides: where one of OUR enabled zpaks ships a path PATCH-Q also ships, one of them wins.
     # - our OWN art (not a byte copy of stock): ours wins by default (patch-modern-login's green glue buttons came
@@ -748,6 +993,9 @@ def resolve(result: dict, ix: ai.AssetIndex, choices: dict, zpaks: List[dict], l
     keep_ = {z['name']: tuple(x.upper() for x in ((ms.load_manifest(z['path'] / 'zpak.json') or {}).get('q_shadow_keep') or []))
              for z in zpaks if z.get('path') is not None and (z['path'] / 'zpak.json').is_file()}
     packs_ = {s.name for s in ix.sources if s.kind == 'library'}
+
+    yf_ = layers.root / 'zpaks' / hc.CURATED_ZPAK / hc.YIELD_FILE
+    yields_now = json.loads(yf_.read_text()) if live and yf_.is_file() else {}
 
     def _custom(p_, under_):
         return hc._arc(p_).startswith(keep_.get(under_.zpak) or ('\0',)) or _ours_custom(p_, under_)
@@ -810,7 +1058,13 @@ def resolve(result: dict, ix: ai.AssetIndex, choices: dict, zpaks: List[dict], l
         under = rest.get(p)
         if under is None or hc._same(under.file, manifest[p].file):
             continue
-        if _custom(p, under):
+        if p in live and _custom(p, under) and not _explicit(p) and \
+                (under.letter < 'Q' or hc._arc(p) in (yields_now.get(under.zpak) or {})):
+            # both ship and PATCH-Q's file is the one players see today: that stays (28 HD helmet textures left
+            # PATCH-Q for mod-worgoblin's smaller PATCH-G copies). Only new art in a LATER patch wins by default
+            _zone(p, under, 'PATCH-Q (live)')
+            _yield(p, under, manifest[p].file)
+        elif _custom(p, under):
             if _explicit(p):
                 _zone(p, under, 'PATCH-Q (picked)')
                 _yield(p, under, manifest[p].file)
@@ -823,12 +1077,11 @@ def resolve(result: dict, ix: ai.AssetIndex, choices: dict, zpaks: List[dict], l
     report['zpak_yield'] = zpak_yield
     report['zone_art'] = zone_art
     # ---- retroports: a pack model that is retail's downported ships OUR conversion of retail's ----------
-    stock_dbc = ({k[0]: v for k, v in layers.state('creaturedisplayinfo', 'stock').items()},
-                 {k[0]: v for k, v in layers.state('creaturemodeldata', 'stock').items()})
-    _retroport_swap(manifest, wanted_rows, base_cdi, base_cmd, ix, report, log, stock_dbc)
+    _retroport_swap(manifest, wanted_rows, base_cdi, base_cmd, ix, report, log, rps, live, kept_skin)
     # ---- item fits (F-165 transform; borrow = another race's model for this variant) ---------
     fits_done, fits_skipped = 0, []
     fit_dir = Path('/workspace/project/logs/fit_cache')
+    _asked('fit')
     for path, fit in (choices.get('fit') or {}).items():
         a = ix.meshes.get(path)
         cur = picks.mesh(path) if a else None
@@ -874,7 +1127,9 @@ def resolve(result: dict, ix: ai.AssetIndex, choices: dict, zpaks: List[dict], l
     report['fits_skipped'] = fits_skipped
     report.update({'files': len(manifest), 'dropped': dropped, 'stock_copies': stock_copies,
                    'rows': len(wanted_rows)})
-    return {'manifest': manifest, 'wanted_rows': wanted_rows, 'report': report}
+    return {'manifest': manifest, 'wanted_rows': wanted_rows, 'report': report,
+            'why': {'files': {hc._arc(k): v for k, v in want.why.items()},
+                    'rows': {f'{t} {" ".join(map(str, k))}': v for (t, k), v in wanted_rows.why.items()}}}
 
 
 _MODEL_FILE_SUFFIX = re.compile(r'\d\d\.skin|\d{4}-\d\d\.anim')
@@ -1072,18 +1327,60 @@ def _recipe_flag(rec, flag: str) -> bool:
 
 
 def _retroport_swap(manifest: dict, wanted_rows: dict, base_cdi: dict, base_cmd: dict, ix, report: dict,
-                    log=print, stock_dbc=None) -> None:
+                    log=print, rps: Optional[dict] = None, live: Optional[dict] = None,
+                    kept_skin: Optional[Dict[str, Path]] = None) -> None:
     """lib/retroport: where the shipped .m2 is a pack's RETROPORT of the current retail model (same vertices,
     no added animations), ship our WXL conversion of retail's model instead (.m2 / .skin / .anim at the
     same path: retail's particle blends and gravity, every LOD) and keep the pack's skins and display rows.
     Each display on that model gets geosets that draw on retail's full mesh what the pack's trimmed mesh
     drew (retroport.retroport_nibbles)."""
     from lib import retroport as rp, retail
-    rps = rp.retroports(ix.sources, log, stock_dbc=stock_dbc)
+    from lib import hd_curate_fixes as hcf
+    rps, live = rps or {}, live or {}
+    def _translate(path, info, pack_skin, rows_too) -> int:
+        """The pack's rows were written for its trimmed mesh: give every display on `path` (the wanted rows and
+        rows_too) geosets that draw the same on retail's full mesh. -> rows changed"""
+        pmesh = rp.mesh_variants(pack_skin.read_bytes()) if pack_skin is not None else {}
+        rmesh = retail.mesh_geosets(info['fdid'])
+        mids = {k for k, r in base_cmd.items() if ms.norm(str(r.get('model_path') or '')).replace('.mdx', '.m2') == path}
+        mids |= {k for (t, k), r in wanted_rows.items() if t == 'creaturemodeldata' and r and
+                 ms.norm(str(r.get('model_path') or '')).replace('.mdx', '.m2') == path}
+        n = 0
+        for key in (set(rows_too) | {k for t, k in wanted_rows if t == 'creaturedisplayinfo'}) if rmesh else ():
+            row = wanted_rows.get(('creaturedisplayinfo', key)) or base_cdi.get(key)
+            if not row or (int(row.get('model_id') or 0),) not in mids:
+                continue
+            cg = int(row.get('creature_geoset_data') or 0)
+            new_cg = retail.pack_nibbles(rp.retroport_nibbles(cg, pmesh, rmesh))
+            if new_cg != cg:
+                wanted_rows[('creaturedisplayinfo', key)] = dict(row, creature_geoset_data=new_cg)
+                n += 1
+        return n
+
+    # a conversion that ships already stays; rows a pick wrote again for its pack still need the translation
+    for path, sk in sorted((kept_skin or {}).items()):
+        _translate(path, rps[path], sk, ())
+    # ... and a recipe written for it since then (or changed) is applied
+    for path in sorted(hcf.recipes()):
+        e = manifest.get(path)
+        if e is None or e is not live.get(path) or e.zpak.split('+')[0] != 'retail-retroport' or path not in rps:
+            continue
+        try:
+            conv = retail.convert(path, log=lambda *a: None, fdid=rps[path]['fdid'] if rps[path].get('retail_path') else None)
+            fx = hcf.fixed(path, conv[path].read_bytes(), log) if conv and path in conv else None
+        except Exception as ex:
+            log(f'  {path}: the live conversion stays, its recipe could not run: {str(ex)[:120]}')
+            continue
+        if fx and fx[0] != e.file.read_bytes():
+            out_f = Path('/workspace/project/logs/curate_fixed') / path
+            out_f.parent.mkdir(parents=True, exist_ok=True)
+            out_f.write_bytes(fx[0])
+            manifest[path] = hc.Entry('retail-retroport+fixed', 'Q', 0, out_f)
+            report.setdefault('fixed', []).append(path)
     report['retroports'], report['retroport_failed'] = [], {}
     for path, info in sorted(rps.items()):
         e = manifest.get(path)
-        if e is None or e.zpak.split('+')[0] not in info['sources']:      # '<pack>+fixed': a particle recipe's output
+        if e is None or e is live.get(path) or e.zpak.split('+')[0] not in info['sources']:      # '<pack>+fixed': a particle recipe's output
             continue                                   # the shipped file is stock / another pack / ours
         stem = path[:-3]
         old_skin = manifest.get(stem + '00.skin')
@@ -1119,25 +1416,7 @@ def _retroport_swap(manifest: dict, wanted_rows: dict, base_cdi: dict, base_cmd:
                 # retail's hardcoded textures (particle / FX, named in TXID) - without them the emitters
                 # draw untextured quads (creature/imp2 fel fire); the pack's same-named skins still win
                 manifest[k] = hc.Entry('retail-retroport', 'Q', 0, f)
-        # geosets: the pack's rows were written for its trimmed mesh
-        pmesh = rp.mesh_variants(old_skin.file.read_bytes()) if old_skin is not None else {}
-        rmesh = retail.mesh_geosets(info['fdid'])
-        mids = {k for k, r in base_cmd.items() if ms.norm(str(r.get('model_path') or '')).replace('.mdx', '.m2') == path}
-        mids |= {k for (t, k), r in wanted_rows.items() if t == 'creaturemodeldata' and r and
-                 ms.norm(str(r.get('model_path') or '')).replace('.mdx', '.m2') == path}
-        nfix = 0
-        if rmesh:
-            for key in set(base_cdi) | {k for t, k in wanted_rows if t == 'creaturedisplayinfo'}:
-                row = wanted_rows.get(('creaturedisplayinfo', key)) or base_cdi.get(key)
-                if not row or (int(row.get('model_id') or 0),) not in mids:
-                    continue
-                cg = int(row.get('creature_geoset_data') or 0)
-                new_cg = retail.pack_nibbles(rp.retroport_nibbles(cg, pmesh, rmesh))
-                if new_cg != cg:
-                    r2 = dict(row)
-                    r2['creature_geoset_data'] = new_cg
-                    wanted_rows[('creaturedisplayinfo', key)] = r2
-                    nfix += 1
+        nfix = _translate(path, info, old_skin.file if old_skin is not None else None, base_cdi)
         src = e.zpak.split('+')[0]
         report['retroports'].append([path, src, nfix, info.get('extra_verts', {}).get(src, 0),
                                      info.get('added_anims', {}).get(src, [])])

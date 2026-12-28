@@ -996,7 +996,8 @@ def _op_attachment_add(data: bytearray, cfg: Dict[str, Any]) -> str:
 # ops that only ever APPEND to the file (allowed to grow it), and m2.bone.swap_labels, which edits in place and moves
 # nothing, so it may stand in one recipe with them (orc male, ACI-458)
 APPEND_ONLY = {'m2.texture.set', 'm2.particle.model', 'm2.particle.life', 'm2.texture.add', 'm2.texlookup.set', 'm2.views.count',
-               'm2.attachment.add', 'm2.bone.swap_labels'}
+               'm2.attachment.add', 'm2.bone.swap_labels',
+               'm2.camera.set'}      # in place, so it may follow an appending op (ACI-395: tigernohair's recipe had stopped running)
 
 # WMO group header (I-372): SMOGroupHeader batch counts at MOGP data + 0x28 (trans), 0x2A (int), 0x2C (ext);
 # file offset 0x3C/0x3E/0x40 after MVER (12 B) and the MOGP chunk header (8 B). Transition batches are drawn twice

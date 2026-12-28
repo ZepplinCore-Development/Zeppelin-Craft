@@ -107,9 +107,15 @@ class Picks:
     """Current layer-1 / layer-2 picks: explicit v2 choices, migrated v1 mesh picks,
     else today's winner; textures: explicit, else largest compatible."""
 
-    def __init__(self, ix: ai.AssetIndex, result: dict, choices: dict):
+    def __init__(self, ix: ai.AssetIndex, result: dict, choices: dict, live: Optional[dict] = None):
+        """live (curate only, ACI-395): what PATCH-Q ships today, path -> hd_curate.Entry. Then "today's winner" of
+        an unpicked path is that file's pack; an unpicked path PATCH-Q does not ship is never a pack's (None when no
+        stock / own zpak file exists), and a picker-only pack (source.json default.enabled false) is never a default."""
         self.ix, self.result = ix, result
         self.owner = result['effective_owner']
+        self.live = live
+        self._packs = {s.name for s in ix.sources if s.kind == 'library'}
+        self._picker_only = {s.name for s in ix.sources if s.kind == 'library' and not s.enabled} if live is not None else set()
         # a model-level pick names its file option separately (file_option) when it also repoints displays
         self.mesh_choice = {p: c.get('file_option') or c['option'] for p, c in (choices.get('mesh') or {}).items()}
         self.tex_choice = {p: c['option'] for p, c in (choices.get('texture') or {}).items()}
@@ -125,9 +131,21 @@ class Picks:
             k = self.mesh_choice.get(path)
             o = next((x for x in a.options if x.key == k or (k == 'retail' and 'retail' in x.sources)
                       or k in (x.meta.get('same_look') or [])), None) if k else None
-            o = o or a.option_of(self.owner.get(path, 'stock')) or a.option_of('stock') or a.options[0]
+            if o is None and self.live is not None:
+                own = self.live[path].zpak.split('+')[0].strip() if path in self.live else self.owner.get(path, 'stock')
+                if path not in self.live and own in self._packs:
+                    own = 'stock'
+                o = a.option_of(own) or a.option_of('stock')
+            elif o is None:
+                o = a.option_of(self.owner.get(path, 'stock')) or a.option_of('stock') or a.options[0]
         self._mesh_cache[path] = o
         return o
+
+    def picked(self, path: str) -> bool:
+        """Does an explicit mesh pick whose option still exists decide this path?"""
+        a, k = self.ix.meshes.get(path), self.mesh_choice.get(path)
+        return bool(a and k) and any(x.key == k or (k == 'retail' and 'retail' in x.sources)
+                                     or k in (x.meta.get('same_look') or []) for x in a.options)
 
     def texture(self, path: str, override: Dict[str, ai.Option]) -> Tuple[Optional[ai.Option], List[str]]:
         a = self.ix.textures.get(path)
@@ -149,7 +167,7 @@ class Picks:
         if ck not in self._tex_cache:
             chosen = {m: (override.get(m) or self.mesh(m)) for m in meshes}
             chosen = {m: o for m, o in chosen.items() if o is not None}
-            self._tex_cache[ck] = self.ix.default_texture(path, chosen)
+            self._tex_cache[ck] = self.ix.default_texture(path, chosen, self._picker_only)
         return self._tex_cache[ck]
 
 

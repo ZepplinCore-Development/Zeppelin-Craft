@@ -39,6 +39,7 @@ class Entry:
     letter: str
     priority: int
     file: Path
+    sha: str = ''          # live_manifest: the manifest's sha1 of the shipped copy
 
     @property
     def rank(self) -> Tuple[str, int]:
@@ -331,15 +332,18 @@ def write_dbc_sql(craft_root: Path, zpak_dir: Path, overrides: Dict[str, List[st
     table the base pack or a pick touches; then our own [I-xxx] fixes that lived in the
     base packs, as they are (they sort after [F-216], so they still apply on top).
     The packs' [BASE,*] files are NOT copied: the stock diff replaces them.
-    sql/: the base packs' server SQL (our own I-xxx fixes) as they are."""
+    sql/: the base packs' server SQL (our own I-xxx fixes) as they are.
+    Only the generated [F-216]_*.sql are replaced. Hand-written files in the zpak stay (ACI-395: an apply deleted
+    the three [I-604] ones); the packs' copies are taken only while the zpak has no manifest yet, after that the
+    zpak's own copy is the one we edit."""
     import shutil
     dbc_dir, sql_dir = zpak_dir / 'dbc', zpak_dir / 'sql'
     dbc_dir.mkdir(exist_ok=True)
     sql_dir.mkdir(exist_ok=True)
-    for old in list(dbc_dir.glob('*.sql')) + list(sql_dir.glob('*.sql')):
+    for old in dbc_dir.glob('[[]F-216[]]_*.sql'):
         old.unlink()
     n_dbc = n_sql = 0
-    for z in BASE_ZPAKS_WITH_DATA:
+    for z in () if (zpak_dir / 'curate_manifest.json').is_file() else BASE_ZPAKS_WITH_DATA:
         from lib.model_sources import pack_dir
         for f in sorted((pack_dir(z) / 'dbc').glob('*.sql')):
             if f.name.startswith('[BASE,'):
@@ -432,6 +436,41 @@ def write_manifest(manifest: Dict[str, Entry], zpak_dir: Path, meta: dict) -> Pa
         dst = parsed / _arc(p)
         rows[_arc(p)] = [e.zpak, _sha1(dst if dst.is_file() else e.file)]
     out.write_text(json.dumps({'meta': meta, 'files': rows}, indent=0, separators=(',', ':')))
+    return out
+
+
+def live_manifest(zpak_dir: Path) -> Dict[str, Entry]:
+    """What PATCH-Q ships today (ACI-395): normalised path -> Entry on the zpak's parsed-assets copy; {} before the
+    first apply. A listed file missing on disk is an error: curate would silently drop or re-choose it."""
+    import json
+    f, root = zpak_dir / 'curate_manifest.json', zpak_dir / 'mpq' / 'parsed-assets'
+    if not f.is_file():
+        return {}
+    out = {_norm(p): Entry(v[0], 'Q', 0, root / p, v[1]) for p, v in json.loads(f.read_text())['files'].items()}
+    gone = [p for p, e in out.items() if not e.file.is_file()]
+    if gone:
+        raise RuntimeError(f'{len(gone)} files of curate_manifest.json are missing in {root}, e.g. {gone[0]}')
+    return out
+
+
+def diff_live(manifest: Dict[str, Entry], live: Dict[str, Entry], sql: Dict[str, List[str]], dbc_dir: Path) -> dict:
+    """What an apply would change against what ships today (ACI-395): files new / changed / gone, and per table the
+    generated SQL statements that differ from the zpak's current [F-216] file."""
+    out = {'new': {}, 'changed': {}, 'gone': {}, 'sql': {}}
+    for p, e in manifest.items():
+        o = live.get(p)
+        if o is None:
+            out['new'][_arc(p)] = e.zpak
+        elif o is not e and not _same(o.file, e.file):
+            out['changed'][_arc(p)] = [o.zpak, e.zpak]
+    out['gone'] = {_arc(p): e.zpak for p, e in live.items() if p not in manifest}
+    for t in sorted(set(sql) | {f.stem[len('[F-216]_'):] for f in dbc_dir.glob('[[]F-216[]]_*.sql')}):
+        f = dbc_dir / f'[F-216]_{t}.sql'
+        old = [x for x in f.read_text().splitlines() if x and not x.startswith('--')] if f.is_file() else []
+        new = [x for st in sql.get(t) or [] for x in st.splitlines() if x]
+        a, b = set(old), set(new)
+        if a != b:
+            out['sql'][t] = {'removed': [x for x in old if x not in b], 'added': [x for x in new if x not in a]}
     return out
 
 

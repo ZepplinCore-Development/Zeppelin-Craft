@@ -860,6 +860,18 @@ def run_scan(craft_root: Path, cache_path: Path, include_disabled: bool = True) 
 PACK_ROW_FIXES = Path(__file__).resolve().parents[2] / 'zpaks' / 'zep-hd-curated' / 'pack_row_fixes.json'
 
 
+def fixed_pack_row(row: dict, cols: dict) -> Optional[dict]:
+    """A display row with one pack_row_fixes.json correction applied, or None when its 'only_if' does not hold."""
+    def same(a, b):
+        try:
+            return abs(float(a) - float(b)) < 1e-5                 # one reader gives 0.2, the other '0.2000000029802322'
+        except (TypeError, ValueError):
+            return str(a or '') == str(b)
+    if any(not same(row.get(k), v) for k, v in (cols.get('only_if') or {}).items()):
+        return None
+    return {**row, **{k: v for k, v in cols.items() if k != 'only_if'}}
+
+
 def apply_pack_row_fixes(res: dict) -> int:
     """zep-hd-curated/pack_row_fixes.json: display-row corrections for every pack that ships the named model
     (a pack that replaced a model in place but left some of its displays naming the OLD model's skins).
@@ -880,11 +892,9 @@ def apply_pack_row_fixes(res: dict) -> int:
                 row = s.cdi.get(int(did))
                 if not row:
                     continue
-                want = cols.get('only_if') or {}
-                if any(str(row.get(k) or '') != str(v) for k, v in want.items()):
+                new = fixed_pack_row(row, cols)
+                if new is None:
                     continue
-                new = dict(row)
-                new.update({k: v for k, v in cols.items() if k != 'only_if'})
                 s.cdi[int(did)] = new
                 n += 1
     return n

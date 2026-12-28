@@ -406,6 +406,12 @@ def model_curate(ctx, do_apply, choices_path, model_info):
     as their own zpaks. Without --apply this is a dry run: counts, collisions,
     and the picker's conflict list (data/curate_conflicts.json) are refreshed.
 
+    The starting point is what PATCH-Q ships today (curate_manifest.json, parsed-assets, dbc/[F-216]_*.sql), so
+    manifest deltas and hand fixes survive (ACI-395). Only an explicit pick, a display edit, a recorded fix, or
+    a file those need changes anything; nothing is taken from a pack because it is new or larger. Taking a pick
+    away therefore keeps the file it shipped: pick stock (or another option) to undo it. Hand-written
+    [I-nnn] SQL in the zpak is never touched. READ THE DIFF of a dry run (logs/hd_curate_diff.json) before --apply.
+
     A display created in the picker also needs a server creature_model_info row, or a creature that
     uses it does not load (.morph does not need it, so a morph test hides the gap). --apply writes it to
     zep-hd-curated/sql; when the new rows were spliced into dbc/ as a delta instead, run --model-info
@@ -473,9 +479,12 @@ def model_curate(ctx, do_apply, choices_path, model_info):
             n = ix.add_retail(retail_picks, log=click.echo, fdids=rmap)
             click.echo(f'  retail: {n}/{len(retail_picks)} picked models converted the WXL way')
         ix.pack_refs(result)
-        res = hc2.resolve(result, ix, lc, zpaks, layers, log=click.echo)
+        # what ships today is the starting point: only picks, edits, recipes and what they need change it (ACI-395)
+        zdir = craft_root / 'zpaks' / hc.CURATED_ZPAK
+        live = hc.live_manifest(zdir)
+        res = hc2.resolve(result, ix, lc, zpaks, layers, log=click.echo, live=live)
         manifest, rep = res['manifest'], res['report']
-        sql = hd.curated_sql(layers, res['wanted_rows'], craft_root / 'zpaks' / hc.CURATED_ZPAK / 'dbc')
+        sql = hd.curated_sql(layers, res['wanted_rows'], zdir / 'dbc', keep_live=bool(live))
         click.echo(f"  files: {rep['files']:,} ({rep['meshes']:,} mesh assets, {rep['retail_meshes']:,} retail; "
                    f"{rep['textures']:,} textures; {rep['bakes']:,} NPC bakes, {rep['bakes_changed']:,} changed); "
                    f"{rep['dropped']:,} dropped to OA/worgoblin/ours, {rep['stock_copies']:,} stock copies")
@@ -489,6 +498,11 @@ def model_curate(ctx, do_apply, choices_path, model_info):
                    f"{sum(map(len, zy.values())):,} zpak copies yield to PATCH-Q"
                    + (f" ({', '.join(f'{z} {len(v)}' for z, v in sorted(zy.items()))})" if zy else ''))
         (logs / 'hd_curate_report.json').write_text(json.dumps(rep, indent=1, default=str))
+        df = {**hc.diff_live(manifest, live, sql, zdir / 'dbc'), 'why': res['why']}
+        (logs / 'hd_curate_diff.json').write_text(json.dumps(df, indent=1))
+        click.echo(f"  against what ships today: {len(df['new']):,} new files, {len(df['changed']):,} changed, {len(df['gone']):,} gone; "
+                   + (', '.join(f"{t} -{len(v['removed'])} +{len(v['added'])}" for t, v in df['sql'].items()) or 'no DBC row changes')
+                   + f"  (list: {logs / 'hd_curate_diff.json'})")
         if not do_apply:
             if rep.get('new_displays'):
                 click.echo(f"  created displays: {', '.join(map(str, rep['new_displays']))} (shipping them as a dbc/ delta? "

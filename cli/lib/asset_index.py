@@ -624,13 +624,22 @@ class AssetIndex:
         mesh_ships_tex = any(tex in self._src_files(s) for s in msrc if s != 'stock')
         return not own_mesh and not mesh_ships_tex
 
-    def default_texture(self, tex: str, mesh_choices: Dict[str, Option]) -> Tuple[Optional[Option], List[str]]:
+    def default_texture(self, tex: str, mesh_choices: Dict[str, Option],
+                        picker_only: Iterable[str] = ()) -> Tuple[Optional[Option], List[str]]:
         """Largest option compatible with every chosen mesh that uses this texture.
-        -> (option, reasons it could not auto-pick)."""
+        -> (option, reasons it could not auto-pick).
+        picker_only: packs that are never a default (ACI-395): their textures count only for a chosen
+        mesh of the same pack."""
         a = self.textures.get(tex)
         if a is None:
             return None, ['no options']
         meshes = [m for k, m in self.tex_refs.get(tex, set()) if k == 'mesh' and m in mesh_choices]
+        options = a.options
+        if picker_only:
+            own = {s for m in meshes for s in self.mesh_sources(m, mesh_choices[m])}
+            options = [o for o in a.options if any(s not in picker_only or s in own for s in o.sources)]
+            if not options:
+                return None, ['only picker-only packs have it']
         if not meshes and any(k == 'race' for k, _ in self.tex_refs.get(tex, set())):
             # a race texture (CharSections: skins, fins, faces) paints the character model in its own
             # folder: the stock naga must not wear the HD packs' fins
@@ -648,13 +657,13 @@ class AssetIndex:
             # override: a community pack's black TrollFemaleFaceLower00_18 replaced ours)
             from lib.hd_curate import COMMUNITY
             # (an option that IS the stock file - a resource-parser copy in one of ours - is not our art)
-            ours = [o for o in a.options if 'stock' not in o.sources
+            ours = [o for o in options if 'stock' not in o.sources
                     and any(x not in COMMUNITY and x != 'retail' for x in o.sources)]
             if ours:
                 return max(ours, key=lambda o: o.size), []
-            cand = [o for o in a.options if ('stock' in o.sources) == stock_mesh] or list(a.options)
+            cand = [o for o in options if ('stock' in o.sources) == stock_mesh] or list(options)
             return max(cand, key=lambda o: (o.size, o.sources[0] == 'stock')), []
-        ok = [o for o in a.options if all(self.compatible(tex, o, m, mesh_choices[m]) for m in meshes)]
+        ok = [o for o in options if all(self.compatible(tex, o, m, mesh_choices[m]) for m in meshes)]
         if not ok:
             return None, [f'no option fits all of: {", ".join(sorted(meshes)[:4])}']
         return max(ok, key=lambda o: (o.size, o.sources[0] == 'stock')), []
