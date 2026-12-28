@@ -1,0 +1,83 @@
+From e4c56ac4f2cb1ecf3bae57ebe27d0c41804c4c15 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Mon, 28 Dec 2026 18:10:55 +0800
+Subject: [PATCH] perf: Worgen shadow parts merge too, parts hidden at rest get
+ shadow groups of their own (ACI-480)
+
+- the Worgen models carry spare body and glove parts at alpha 0; counted into the groups, they kept every group from being drawn whole
+- a part's group now also depends on whether it shows in the first sequence
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
+---
+ Engine/Source/Model2/M2Model.cpp | 28 +++++++++++++++++++++++++++-
+ 1 file changed, 27 insertions(+), 1 deletion(-)
+
+diff --git a/Engine/Source/Model2/M2Model.cpp b/Engine/Source/Model2/M2Model.cpp
+index a9ccd7ba..4f1d073d 100644
+--- a/Engine/Source/Model2/M2Model.cpp
++++ b/Engine/Source/Model2/M2Model.cpp
+@@ -7792,15 +7792,34 @@ static bool CastsShadow(const M2Batch* batch, const M2Material* material) {
+ // form a group: their indices are repeated behind the model's own (merged geometry has its own index buffer), so
+ // the whole group is one draw and one palette upload. Alpha-tested parts (hair, straps, an Orc's armour) are cut out by
+ // their texture, the only other state a shadow draw reads, so those group when the texture is the same too.
++// The Worgen carry spare body and glove parts that are always loaded and stay at alpha 0 except in a rare sequence.
++// A group is one draw only while all its parts show, so parts hidden at rest get groups of their own.
+ // Returns the index count with the groups added.
+ bool CM2Model::s_mergeShadowBatches = true;
+ 
++// True when the track starts its first sequence (Stand) below the alpha a shadow needs. Only decides who shares a group:
++// GatherModelBatchesShadowMap still asks each part for its alpha of this moment.
++static bool HiddenAtRest(const M2Data* data, const M2Track<fixed16>& track) {
++    if (!track.m_sequenceKeys.m_count) {
++        return false;
++    }
++
++    // keys of a sequence without flag 0x20 are in an .anim file, not here
++    if (track.m_loopIndex == 0xFFFF && track.m_sequenceKeys.m_count > 1 && !(data->m_sequences[0].m_flags & 0x20)) {
++        return false;
++    }
++
++    const M2Array<fixed16>& keys = track.m_sequenceKeys[0];
++    return keys.m_count && keys[0].m_value * (1.0f / 32767.0f) < 0.55000001f;
++}
++
+ uint32_t CM2Model::BuildShadowGroups(uint32_t indexCount) {
+     M2ModelOptGeo* optGeo = this->m_optGeo;
+     M2Data* data = this->m_shared->m_data;
+     uint16_t* groups = optGeo->m_batchShadowGroups;
+     uint32_t parts[M2ShadowGroup::MAX_GROUPS];
+     uint32_t cutouts[M2ShadowGroup::MAX_GROUPS]; // the texture that cuts the group's parts out, or OPAQUE_PARTS
++    bool hiddenGroups[M2ShadowGroup::MAX_GROUPS]; // its parts are hidden at rest
+     const uint32_t OPAQUE_PARTS = 0xFFFFFFFF;
+     uint32_t count = 0;
+ 
+@@ -7816,10 +7835,16 @@ uint32_t CM2Model::BuildShadowGroups(uint32_t indexCount) {
+         }
+ 
+         const uint32_t cutout = material->m_blendMode ? data->m_textureCombos[batch->m_textureComboIndex] : OPAQUE_PARTS;
++        bool hidden = batch->m_colorIndex < data->m_colors.m_count && HiddenAtRest(data, data->m_colors[batch->m_colorIndex].m_alpha);
++
++        if (batch->m_textureCount && batch->m_textureWeightComboIndex < data->m_textureWeightCombos.m_count) { // two Orc parts point past the end
++            const uint16_t weight = data->m_textureWeightCombos[batch->m_textureWeightComboIndex];
++            hidden |= weight < data->m_textureWeights.m_count && HiddenAtRest(data, data->m_textureWeights[weight].m_weight);
++        }
+ 
+         uint32_t g = 0;
+ 
+-        while (g < count && (cutouts[g] != cutout || optGeo->m_shadowGroups[g].m_section.m_boneComboIndex != section.m_boneComboIndex)) {
++        while (g < count && (cutouts[g] != cutout || hiddenGroups[g] != hidden || optGeo->m_shadowGroups[g].m_section.m_boneComboIndex != section.m_boneComboIndex)) {
+             g++;
+         }
+ 
+@@ -7834,6 +7859,7 @@ uint32_t CM2Model::BuildShadowGroups(uint32_t indexCount) {
+             group.m_firstBatch = i;
+             group.m_batchCount = 0;
+             cutouts[count] = cutout;
++            hiddenGroups[count] = hidden;
+             parts[count++] = 0;
+         }
+ 
+-- 
+2.34.1
+
