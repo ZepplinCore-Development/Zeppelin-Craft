@@ -17,8 +17,9 @@
 -- of them are level 10 against level 12-13 Forsaken, and the square holds ~45 of them), and waits (MOVEMENT_PAUSE) whenever no player is within 30 yd,
 -- so a player who falls behind or dies is waited for. On reaching point 48 (WAYPOINT_REACHED 48,
 -- WAYPOINT_ENDED as a backup; the list refuses a second start) he yells, King Genn Greymane 38470
--- yells line 2, and the player (Liam's summoner) gets credit 38854. Lorna's OOC_LOS row
--- (zz_[I-499]_hunt_for_sylvanas.sql 1b) then starts Genn's charge at Sylvanas as before.
+-- yells line 2. Being near Sylvanas starts the showdown (zz_[I-544]_battle_showdown.sql), and that
+-- pays credit 38854 to everyone in the square. The march pays none: the showdown starts only for
+-- players without the credit, so a march credit would skip it.
 -- Stall nets: Liam and the militia are 15 min timed summons.
 --
 -- Owners: Krennan 38553 rows 0 and 10 (row 0 in smartai_exclude; generated actionlist 3855300
@@ -44,7 +45,7 @@ INSERT INTO smart_scripts (`entryorguid`, `source_type`, `id`, `link`, `event_ty
 (38553, 0, 10, 0, 61, 0, 100, 0, 0, 0, 0, 0, 0, 0, 12, 38218, 3, 900000, 0, 0, 3, 7, 0, 0, 0, 0, 2, -2, 0, 0, 'Krennan Aranas - linked - summon Prince Liam Greymane (battle) beside the player (player = summoner, personal, 15 min)');
 
 -- ============================================================
--- 2. Prince Liam Greymane 38218: speech, squad, march, credit
+-- 2. Prince Liam Greymane 38218: speech, squad, march
 -- ============================================================
 -- Stop rows use MOVEMENTINFORM (34, type 2 = WAYPOINT_MOTION_TYPE, point, path), not
 -- WAYPOINT_REACHED (108): AC raises 108 twice per node (SmartAI::MovementInform and
@@ -89,10 +90,9 @@ INSERT INTO smart_scripts (`entryorguid`, `source_type`, `id`, `link`, `event_ty
 -- 3821801: victory at the cathedral square
 (3821801, 9, 0, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Prince Liam Greymane - passive: he holds the square and no longer chases the Forsaken (a chase kept the rest of this list from the player)'),
 (3821801, 9, 1, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 0, 1, 14, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'Prince Liam Greymane - "The square is ours!"'),
-(3821801, 9, 2, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 0, 33, 38854, 0, 0, 0, 0, 0, 23, 0, 0, 0, 0, 0, 0, 0, 0, 'Prince Liam Greymane - credit 38854 Battle for Gilneas City to the player (summoner)'),
 (3821801, 9, 3, 0, 0, 0, 100, 0, 4000, 4000, 0, 0, 0, 0, 1, 2, 0, 0, 0, 0, 0, 19, 38470, 200, 0, 0, 0, 0, 0, 0, 'Prince Liam Greymane - King Genn Greymane 38470 yells "Block their retreat, Liam!"'),
-(3821801, 9, 4, 0, 0, 0, 100, 0, 4000, 4000, 0, 0, 0, 0, 1, 15, 0, 0, 0, 0, 0, 23, 0, 0, 0, 0, 0, 0, 0, 0, 'Prince Liam Greymane - whisper the player to report to Lorna'),
-(3821801, 9, 5, 0, 0, 0, 100, 0, 40000, 40000, 0, 0, 0, 0, 41, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Prince Liam Greymane - despawn');
+(3821801, 9, 4, 0, 0, 0, 100, 0, 36000, 36000, 0, 0, 0, 0, 1, 15, 0, 0, 0, 0, 0, 23, 0, 0, 0, 0, 0, 0, 0, 0, 'Prince Liam Greymane - whisper the player to report to Lorna (the showdown and its credit are over by then)'),
+(3821801, 9, 5, 0, 0, 0, 100, 0, 8000, 8000, 0, 0, 0, 0, 41, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Prince Liam Greymane - despawn');
 
 -- ============================================================
 -- 3. Gilnean Militia 382210: Genn's wave vs Liam's squad

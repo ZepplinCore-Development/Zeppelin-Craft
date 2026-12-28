@@ -15,15 +15,19 @@
 -- saw her two yells with nobody to shoot, and nothing ever ended (Justin 2026-12-22).
 --
 -- Chain now (all players, with or without Prince Liam 38218's march, catapult drivers too):
---   Sylvanas 38469 id 11: every 2 s, any player (GM off) within 50 yd -> data 0 1 on Genn 38470 ->
+--   Sylvanas 38469 id 11: every 2 s, any player (GM off) within 50 yd who still needs the credit
+--   (condition: 24904 taken and not complete) -> data 0 1 on Genn 38470 ->
 --   his charge + leap (zz_[I-499]_genn_jump.sql; he takes that data once per spawn, so repeats are
 --   harmless) -> on landing Genn sets data 1 1 on Sylvanas -> her actionlist 3846900 below.
---   No quest condition is needed: phase 1024 is given only while 24904 is in the log.
+--   The condition stops the replay: phase 1024 stays until the turn-in, so without it the scene ran
+--   again every ~74 s for a player who already had the credit (Justin 2026-12-27). The event has no
+--   invoker; the core counts only players who meet the row's conditions (Zeppelin-Core, ACI-544).
 --   Not a sight event (OOC_LOS / IC_LOS): vmaps block the view to her from much of the south, east
 --   and north of the square. The first trigger was Lorna 38611's OOC_LOS, 26 yd to Sylvanas's
 --   south-east: a player could stand in front of Sylvanas and nothing started.
 --   Credit 38854 goes to every player within 80 yd at "Such a waste" (no effect on players
---   without 24904 in progress). Then she despawns and respawns 30 s later.
+--   without 24904 in progress). It is the ONLY credit: Prince Liam's march (zz_[I-499]_battle_for_gilneas.sql)
+--   no longer pays its own, or a marcher would arrive with the credit and never see the showdown. Then she despawns and respawns 30 s later.
 --
 -- Staging: "ahead" = yards from Sylvanas along direction 2.7 rad, "side" = across it. Not her
 --   spawn facing 2.443: Genn would stand on a navmesh seam there, and a knockback that starts on
@@ -55,7 +59,7 @@ DELETE FROM `smart_scripts` WHERE `entryorguid` = 38474 AND `source_type` = 0;
 DELETE FROM `smart_scripts` WHERE `entryorguid` IN (3846900, 3847001, 3847002, 3847400, 3847401) AND `source_type` = 9;
 INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_type`, `event_phase_mask`, `event_chance`, `event_flags`, `event_param1`, `event_param2`, `event_param3`, `event_param4`, `event_param5`, `action_type`, `action_param1`, `action_param2`, `action_param3`, `action_param4`, `action_param5`, `action_param6`, `target_type`, `target_param1`, `target_param2`, `target_param3`, `target_param4`, `target_x`, `target_y`, `target_z`, `target_o`, `comment`) VALUES
   (38469, 0, 10, 0, 38, 0, 100, 0, 1, 1, 0, 0, 0, 80, 3846900, 2, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - Genn landed beside her (data 1 1) - showdown (I-544)'),
-  (38469, 0, 11, 0, 101, 0, 100, 0, 1, 50, 2000, 2000, 2000, 45, 0, 1, 0, 0, 0, 0, 19, 38470, 150, 0, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - a player (phase 1024 = on 24904) within 50 yd - King Genn Greymane charges (I-544)'),
+  (38469, 0, 11, 0, 101, 0, 100, 0, 1, 50, 2000, 2000, 2000, 45, 0, 1, 0, 0, 0, 0, 19, 38470, 150, 0, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - a player who still needs the credit (conditions 22/12) within 50 yd - King Genn Greymane charges (I-544)'),
   (3846900, 9, 0, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 24, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - drops any fight and returns to her spot'),
   (3846900, 9, 1, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - passive for the scene'),
   (3846900, 9, 2, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 42, 0, 5, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - cannot be killed during the scene'),
@@ -114,6 +118,11 @@ INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_
   (3847401, 9, 8, 0, 0, 0, 100, 0, 3000, 3000, 0, 0, 0, 37, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Prince Liam Greymane - dies'),
   (38474, 0, 0, 0, 54, 0, 100, 0, 0, 0, 0, 0, 0, 80, 3847400, 2, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Prince Liam Greymane - summoned by Sylvanas''s showdown - run in (I-544)'),
   (38474, 0, 1, 0, 34, 0, 100, 0, 8, 1, 0, 0, 0, 80, 3847401, 2, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Prince Liam Greymane - arrived beside the line of fire - jump, arrow, last words (I-544)');
+
+-- Only a player with 24904 taken and not complete starts the scene (SourceGroup = row id 11 + 1).
+DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId` = 22 AND `SourceGroup` = 12 AND `SourceEntry` = 38469 AND `SourceId` = 0;
+INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry`, `SourceId`, `ElseGroup`, `ConditionTypeOrReference`, `ConditionTarget`, `ConditionValue1`, `ConditionValue2`, `ConditionValue3`, `NegativeCondition`, `ErrorType`, `ErrorTextId`, `ScriptName`, `Comment`) VALUES
+  (22, 12, 38469, 0, 0, 9, 0, 24904, 0, 0, 0, 0, 0, '', 'Lady Sylvanas Windrunner - showdown starts only for a player with 24904 in progress, not complete (I-544)');
 
 -- She fights on foot: no horse here either (mount 10721 on template and spawn, UNIT_FLAG_MOUNT 0x08000000 on
 -- the spawn). Loaded at boot only.
