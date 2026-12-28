@@ -62,6 +62,7 @@ choice 2 0 3 0
 choice 2 0 3 1602
 choice 2 0 3 1603
 choice 2 0 3 1604
+model 2 0 4 26 - Character\Orc\Male\OrcMaleHunched.m2
 facial 2 1 hidden 0
 slot 2 1 0 7 3 3
 choice 2 1 0 0

@@ -712,6 +712,36 @@ def model_strip_rider(model_path, out_path, rider_texture, zpak):
                f'seat on bone {rep["seat_bone"]} at {tuple(round(v, 3) for v in rep["seat"])}')
 
 
+@model.command('posture')
+@click.option('--check', is_flag=True, help='Compare with the zpak files, write nothing')
+def model_posture(check):
+    """ACI-458: build the second body of a race (orc male Hunched) into zep-skin-expansion (PATCH-L).
+
+    \b
+    Source: the HD pack's orc male (retail rig, hunched) + its own facial-hair graft recipe from
+    zep-hd-curated/curate_transforms.json, written as Character/Orc/Male/OrcMaleHunched.m2 with its
+    LOD skins and .anim files (source-assets and parsed-assets; the files are not in git).
+    The client loads it for a player whose posture slot names it: `model` record of
+    CharCustomizations.txt (Scripts/Character Skins/facial_split.py), client patch 0206+.
+
+    \b
+    Traps:
+      - A new facial-hair graft on the upright body needs a recipe for the pack file too
+        (facial_graft.py keeps one per pack), then this command again: facial_split.py checks both bodies.
+      - NPCs always use the race's normal model.
+    """
+    from lib import posture_models
+    bad = 0
+    for name in posture_models.MODELS:
+        files = posture_models.build(name)
+        n = posture_models.write(files, check)
+        bad += n
+        click.echo(f'  {name}: {len(files)} files, {sum(map(len, files.values())) / 1e6:.1f} MB, '
+                   f'{n} {"differ" if check else "written"}')
+    if check and bad:
+        raise SystemExit(1)
+
+
 @model.command('retail-casc')
 @click.option('--workers', default=16, show_default=True, help='Parallel CDN requests')
 @click.option('--fdid', 'fdids', multiple=True, type=int, help='Only these FileDataIDs (a test)')

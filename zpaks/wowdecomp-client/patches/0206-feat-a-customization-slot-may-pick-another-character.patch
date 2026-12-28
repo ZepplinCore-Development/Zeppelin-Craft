@@ -1,0 +1,421 @@
+From 5d1b96a8d131ec438a4babe0a1ecc0114695cbce Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Mon, 28 Dec 2026 19:21:35 +0800
+Subject: [PATCH] feat: a customization slot may pick another character model
+ (orc male posture, ACI-458)
+
+CharCustomizations.txt "model <race> <sex> <slot> <type> <file> <file>...": the choice names the M2 a player is
+drawn with ("-" = the race's own). Used at character create (the row rebuilds the character, Randomize leaves it
+alone), character select, in the world, in the dress-up frame, and when the slot changes in the world (ZepFormSwap).
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
+---
+ .../ComponentCore/CharacterComponent.cpp      |  2 +-
+ .../ComponentCore/ZepCustomizations.cpp       | 43 +++++++++++++++++-
+ WoW/Common/ComponentCore/ZepCustomizations.h  | 12 ++++-
+ WoW/Source/Glue/CharacterCreation.cpp         |  5 ++-
+ WoW/Source/Glue/CharacterCreation_Scripts.cpp | 16 +++++++
+ WoW/Source/Glue/CharacterSelection.cpp        |  4 +-
+ WoW/Source/Object/ObjectClient/Player_C.cpp   | 11 +++++
+ WoW/Source/Object/ObjectClient/Unit_C.cpp     | 45 +++++++++++++++----
+ WoW/Source/Object/ObjectClient/Unit_C.h       |  1 +
+ WoW/Source/Object/ObjectClient/ZepFormSwap.h  |  3 +-
+ WoW/Source/Ui/DressUpModelFrame.cpp           |  9 ++++
+ 11 files changed, 136 insertions(+), 15 deletions(-)
+
+diff --git a/WoW/Common/ComponentCore/CharacterComponent.cpp b/WoW/Common/ComponentCore/CharacterComponent.cpp
+index 243524a3..04da0e2b 100644
+--- a/WoW/Common/ComponentCore/CharacterComponent.cpp
++++ b/WoW/Common/ComponentCore/CharacterComponent.cpp
+@@ -4496,7 +4496,7 @@ bool CCharacterComponent::ZepPiecesReplaceFacial() const {
+     }
+ 
+     for (uint32_t s = 0; s < 6; s++) {
+-        if (ZepSlotValue(def, prefs, s)) {
++        if (ZepSlotValue(def, prefs, s) && def->slots[s]->models.empty()) {     // a posture alone says nothing about hair
+             return true;
+         }
+     }
+diff --git a/WoW/Common/ComponentCore/ZepCustomizations.cpp b/WoW/Common/ComponentCore/ZepCustomizations.cpp
+index 1af6dbda..b2f7df94 100644
+--- a/WoW/Common/ComponentCore/ZepCustomizations.cpp
++++ b/WoW/Common/ComponentCore/ZepCustomizations.cpp
+@@ -7,6 +7,8 @@
+ //   choice <race> <sex> <slot> <geoset> [host=<geoset>] [swap=<from>:<to>] [tex=<piece>]
+ //          tex = the painted part under this choice: CharSections base_section 10, type <piece>, colour = hair colour
+ //   link   <race> <sex> <slot> <type> <follow> <dest>:<src>[,<dest>:<src>...]
++//   model  <race> <sex> <slot> <type> <file> <file> [...]
++//          one character model per choice, "-" = the race's own (ACI-458: posture); no spaces in a file name
+ //   imply  <race> <sex> <srcGeoset> <dstGeoset>
+ //   exclude <race> <sex> <keepGeoset> <dropGeoset>[,<dropGeoset>...]
+ //   eyeglow <race> <sex> eyerow
+@@ -113,7 +115,7 @@ void Parse(const std::string& text) {
+ 
+         const std::string& kw = t[0];
+ 
+-        if (kw != "facial" && kw != "slot" && kw != "choice" && kw != "link" && kw != "imply" && kw != "exclude"
++        if (kw != "facial" && kw != "slot" && kw != "choice" && kw != "link" && kw != "model" && kw != "imply" && kw != "exclude"
+             && kw != "eyeglow") {
+             continue;   // forward compatible
+         }
+@@ -258,6 +260,26 @@ void Parse(const std::string& text) {
+                 continue;
+             }
+ 
++            def->slots[slot] = s;
++        } else if (kw == "model") {
++            uint32_t slot = Num(t[3]);
++
++            if (t.size() < 7 || slot >= 6 || def->slots[slot]) {
++                sExtensionMgr->Log("F-230: CharCustomizations.txt line %u: model slot %u rejected", lineNo, slot);
++                continue;
++            }
++
++            ZepSlotDef* s = new ZepSlotDef();
++            s->slot = static_cast<uint8_t>(slot);
++            s->type = static_cast<uint8_t>(Num(t[4]));
++            s->group = 0;
++            s->follow = 0;
++            s->link = true;
++
++            for (size_t i = 5; i < t.size(); i++) {
++                s->models.push_back(t[i] == "-" ? std::string() : t[i]);
++            }
++
+             def->slots[slot] = s;
+         } else if (kw == "imply") {
+             uint32_t src = Num(t[3]);
+@@ -360,6 +382,25 @@ uint32_t ZepSlotValue(const ZepRaceDef* def, const CharacterPreferences& prefs,
+     return v >= 1 && v <= def->slots[slot]->Count() ? v : 0;
+ }
+ 
++const char* ZepCharacterModelName(uint32_t race, uint32_t sex, const uint8_t* zepSlots, const char* stock) {
++    const ZepRaceDef* def = ZepCustomizationsGet(race, sex);
++
++    if (!def) {
++        return stock;
++    }
++
++    for (uint32_t s = 0; s < 6; s++) {
++        const ZepSlotDef* slot = def->slots[s];
++        uint32_t v = zepSlots[s];
++
++        if (slot && v >= 1 && v <= slot->models.size() && !slot->models[v - 1].empty()) {
++            return slot->models[v - 1].c_str();
++        }
++    }
++
++    return stock;
++}
++
+ void ZepUnpackPadding(uint32_t pad, CharacterPreferences& prefs) {
+     for (uint32_t s = 0; s < 6; s++) {
+         prefs.m_zepSlot[s] = static_cast<uint8_t>((pad >> (4 * s)) & 0xF);
+diff --git a/WoW/Common/ComponentCore/ZepCustomizations.h b/WoW/Common/ComponentCore/ZepCustomizations.h
+index 4c11f322..2f32dffe 100644
+--- a/WoW/Common/ComponentCore/ZepCustomizations.h
++++ b/WoW/Common/ComponentCore/ZepCustomizations.h
+@@ -7,6 +7,7 @@
+ // render exactly as stock.
+ 
+ #include <cstdint>
++#include <string>
+ #include <utility>
+ #include <vector>
+ 
+@@ -27,9 +28,14 @@ struct ZepSlotDef {
+     bool link;              // on/off slot: value 1 off, 2 on
+     std::vector<ZepChoice> choices;
+     std::vector<std::pair<uint8_t, uint8_t>> linkPairs;    // dest group, src group
++    // ACI-458, a "model" slot (posture): the character model of each choice, "" = the race's own. It shows no geoset;
++    // link is set as well (without pairs), so every geoset / paint consumer of `choices` passes it by.
++    std::vector<std::string> models;
+ 
+     // choices the creator cycles through (a link slot has off / on)
+-    uint32_t Count() const { return this->link ? 2 : static_cast<uint32_t>(this->choices.size()); }
++    uint32_t Count() const {
++        return !this->models.empty() ? static_cast<uint32_t>(this->models.size()) : this->link ? 2 : static_cast<uint32_t>(this->choices.size());
++    }
+ };
+ 
+ struct ZepRaceDef {
+@@ -58,6 +64,10 @@ const ZepRaceDef* ZepCustomizationsGet(uint32_t race, uint32_t sex);
+ // The active slot value of a slot (1..Count()), 0 when unset, undefined or out of range.
+ uint32_t ZepSlotValue(const ZepRaceDef* def, const CharacterPreferences& prefs, uint32_t slot);
+ 
++// ACI-458: the character model file a player's choices ask for (a "model" slot: the orc male posture), else `stock`,
++// the race's CreatureModelData file. The pointer stays valid for the life of the client. Not for NPCs.
++const char* ZepCharacterModelName(uint32_t race, uint32_t sex, const uint8_t* zepSlots, const char* stock);
++
+ // OBJECT_FIELD_PADDING of a player: nibble s = slot s (s = 0..5), byte 3 = jewellery layer.
+ void ZepUnpackPadding(uint32_t pad, CharacterPreferences& prefs);
+ 
+diff --git a/WoW/Source/Glue/CharacterCreation.cpp b/WoW/Source/Glue/CharacterCreation.cpp
+index 6b801a04..4f914a2e 100644
+--- a/WoW/Source/Glue/CharacterCreation.cpp
++++ b/WoW/Source/Glue/CharacterCreation.cpp
+@@ -8,6 +8,7 @@
+ #include "Engine/Source/Storm/H/storm.h"
+ #include "Engine/Source/Tempest/CRandom.h"
+ #include "WoW/Common/ComponentCore/CharacterComponent.h"
++#include "WoW/Common/ComponentCore/ZepCustomizations.h"    // Not in the original (ACI-458)
+ #include "WoW/Source/DB/DBClient/DBClient.h"
+ #include "WoW/Source/DB/Rec/CharBaseInfoRec.h"
+ #include "WoW/Source/DB/Rec/CharStartOutfitRec.h"
+@@ -656,7 +657,9 @@ void CCharacterCreation::InitCharacterComponents(ComponentData* data, bool rando
+     }
+ 
+     CCharacterCreation::m_character = CCharacterComponent::AllocComponent();
+-    data->m_model = CCharacterCreation::m_charCustomizeFrame->GetScene()->CreateModel(modelRec->m_modelName, 0);
++    // Not in the original (ACI-458): the posture slot may name another body
++    const char* modelName = ZepCharacterModelName(data->m_preferences.m_raceID, data->m_preferences.m_sexID, data->m_preferences.m_zepSlot, modelRec->m_modelName);
++    data->m_model = CCharacterCreation::m_charCustomizeFrame->GetScene()->CreateModel(modelName, 0);
+ 
+     if (!data->m_model) {
+         return;
+diff --git a/WoW/Source/Glue/CharacterCreation_Scripts.cpp b/WoW/Source/Glue/CharacterCreation_Scripts.cpp
+index 848e032a..f6d55267 100644
+--- a/WoW/Source/Glue/CharacterCreation_Scripts.cpp
++++ b/WoW/Source/Glue/CharacterCreation_Scripts.cpp
+@@ -765,6 +765,16 @@ static void ZepCycleSlot(int32_t slot, int32_t delta) {
+ 
+         if (CharCustomizationAllowed(type, index)) {
+             prefs.m_zepSlot[slot] = static_cast<uint8_t>(index + 1);
++
++            // ACI-458: another body (posture) is another model: rebuild the character with every choice kept
++            if (!ZepCustomizationsGet(prefs.m_raceID, prefs.m_sexID)->slots[slot]->models.empty()) {
++                ComponentData data;
++                data.m_preferences = prefs;
++                CCharacterCreation::InitCharacterComponents(&data, false);
++                CGlueLoading::StartLoad(CCharacterCreation::m_character, 1);
++                return;
++            }
++
+             ZepReapplyFacial();
+             CGlueLoading::StartLoad(CCharacterCreation::m_character, 1);
+             return;
+@@ -793,6 +803,12 @@ void CCharacterCreation::ZepApplyDefaults(bool random) {
+         CHAR_CUSTOMIZATION_TYPE type = static_cast<CHAR_CUSTOMIZATION_TYPE>(CHAR_CUSTOMIZATION_ZEP_SLOT0 + s);
+         std::vector<int32_t> allowed;
+ 
++        // ACI-458: the model is already built: a posture is only changed by its own row, never by Randomize
++        if (count && !def->slots[s]->models.empty()) {
++            prefs.m_zepSlot[s] = prefs.m_zepSlot[s] ? prefs.m_zepSlot[s] : 1;
++            continue;
++        }
++
+         for (uint32_t i = 0; i < count; i++) {
+             if (CharCustomizationAllowed(type, static_cast<int32_t>(i))) {
+                 allowed.push_back(static_cast<int32_t>(i));
+diff --git a/WoW/Source/Glue/CharacterSelection.cpp b/WoW/Source/Glue/CharacterSelection.cpp
+index 000a63fd..defa922e 100644
+--- a/WoW/Source/Glue/CharacterSelection.cpp
++++ b/WoW/Source/Glue/CharacterSelection.cpp
+@@ -13,6 +13,7 @@
+ #include "Engine/Source/Tempest/C44Matrix.h"
+ #include "Engine/Source/Tempest/CAaSphere.h"
+ #include "WoW/Common/ComponentCore/CharacterComponent.h"
++#include "WoW/Common/ComponentCore/ZepCustomizations.h"    // Not in the original (ACI-458)
+ #include "WoW/Source/Client.h"
+ #include "WoW/Source/DB/DBClient/DBClient.h"
+ #include "WoW/Source/DB/Rec/CreatureDisplayInfoRec.h"
+@@ -482,7 +483,8 @@ void CCharacterSelection::ShowCharacter() {
+             memcpy(data.m_preferences.m_zepSlot, &look[10], sizeof(data.m_preferences.m_zepSlot));
+         }
+ 
+-        data.m_model = CCharacterSelection::m_modelFrame->GetScene()->CreateModel(playerRec->m_modelName, 0);
++        data.m_model = CCharacterSelection::m_modelFrame->GetScene()->CreateModel(
++            ZepCharacterModelName(data.m_preferences.m_raceID, data.m_preferences.m_sexID, data.m_preferences.m_zepSlot, playerRec->m_modelName), 0);    // ACI-458: posture
+         data.m_flags |= 0x2;
+ 
+         CCharacterSelection::s_characterList[CCharacterSelection::s_selectionIndex].m_component->Init(&data, nullptr);
+diff --git a/WoW/Source/Object/ObjectClient/Player_C.cpp b/WoW/Source/Object/ObjectClient/Player_C.cpp
+index fbcae641..694726f7 100644
+--- a/WoW/Source/Object/ObjectClient/Player_C.cpp
++++ b/WoW/Source/Object/ObjectClient/Player_C.cpp
+@@ -658,6 +658,17 @@ static int32_t OnUpdatePlayerZepSlots(WOWGUID guid, uint32_t fieldOffset, uint32
+     bool activePlayer = ClntObjMgrGetActivePlayer() == guid;
+     CCharacterComponent* component = player->m_characterComponent;
+ 
++    // ACI-458: another posture is another model: rebuilt from the update fields, seamlessly like a form change
++    if (component && player->m_unit->m_unitFieldDisplayid == player->m_unit->m_unitFieldNativedisplayid && !player->ZepComponentIsPosture(component)) {
++        ZepFormSwap::Begin(player, 1);
++
++        if (!activePlayer) {
++            CGGameUI::UnitModelUpdate(guid, 3);
++        }
++
++        return 1;
++    }
++
+     if (component) {
+         uint8_t jewellery = component->m_data.m_preferences.m_jewelleryId;
+         ZepUnpackPadding(player->m_obj->m_pad, component->m_data.m_preferences);
+diff --git a/WoW/Source/Object/ObjectClient/Unit_C.cpp b/WoW/Source/Object/ObjectClient/Unit_C.cpp
+index 093b73b3..1b6b54d3 100644
+--- a/WoW/Source/Object/ObjectClient/Unit_C.cpp
++++ b/WoW/Source/Object/ObjectClient/Unit_C.cpp
+@@ -8094,6 +8094,20 @@ int32_t CGUnit_C::GetModelFileName(const char** name) const {
+ 
+     if (modelData) {
+         *name = modelData->m_modelName;
++
++        // Not in the original (ACI-458): a player showing its own character model may have chosen another body (posture)
++        if (*name && (this->m_obj->m_type & TYPEMASK_PLAYER) && (modelData->m_flags & 0x4)) {
++            uint32_t race = this->IsInAlteredForm() ? ClientGetAlteredFormRace(this->m_unit->m_unitFieldBytes0[0]) : this->m_unit->m_unitFieldBytes0[0];
++            uint32_t sex = this->m_unit->m_unitFieldBytes0[2];
++            CreatureDisplayInfoRec* displayInfo = g_creatureDisplayInfoDB.GetRecord(this->GetLocalDisplayID());
++
++            if (sex < 2 && displayInfo && !displayInfo->m_extendedDisplayInfoID && GetModelDataRec(race, sex) == modelData) {
++                CharacterPreferences look;
++                ZepUnpackPadding(this->m_obj->m_pad, look);
++                *name = ZepCharacterModelName(race, sex, look.m_zepSlot, *name);
++            }
++        }
++
+         return *name != nullptr;
+     }
+ 
+@@ -9963,6 +9977,14 @@ void CGUnit_C::RefreshDataPointers() {
+     }
+ }
+ 
++// Not in the original (ACI-458): whether a component was built on the body (posture) this player's look asks for
++bool CGUnit_C::ZepComponentIsPosture(const CCharacterComponent* component) const {
++    const CharacterPreferences& prefs = component->m_data.m_preferences;
++    CharacterPreferences look;
++    ZepUnpackPadding(this->m_obj->m_pad, look);
++    return ZepCharacterModelName(prefs.m_raceID, prefs.m_sexID, prefs.m_zepSlot, nullptr) == ZepCharacterModelName(prefs.m_raceID, prefs.m_sexID, look.m_zepSlot, nullptr);
++}
++
+ // VERIFY: 6c3e7cce auto
+ // OFFSET: 0x0071CFA0
+ void CGUnit_C::InitializeActivePlayerComponent() {
+@@ -9977,7 +9999,8 @@ void CGUnit_C::InitializeActivePlayerComponent() {
+     uint32_t race = this->m_unit->m_unitFieldBytes0[0];
+     uint32_t drawnRace = this->IsInAlteredForm() ? ClientGetAlteredFormRace(race) : race;
+ 
+-    if (this->m_modelData && (this->m_modelData->m_flags & 0x4) && CGPlayer_C::s_displayId == this->m_unit->m_unitFieldDisplayid && component->m_data.m_preferences.m_raceID == drawnRace) {
++    if (this->m_modelData && (this->m_modelData->m_flags & 0x4) && CGPlayer_C::s_displayId == this->m_unit->m_unitFieldDisplayid && component->m_data.m_preferences.m_raceID == drawnRace
++        && this->ZepComponentIsPosture(component)) {
+         this->SetCharacterModel(CCharacterComponent::m_activePlayerComponent->m_data.m_model);
+         this->m_characterComponent = component;
+         CCharacterComponent::m_activePlayerComponent = nullptr;
+@@ -24209,7 +24232,8 @@ namespace ZepFormSwap {
+     struct Prep {
+         CGUnit_C* unit;
+         uint64_t guid;
+-        const char* fileName;               // the target CreatureModelData file (DBC string, stable)
++        const char* fileName;               // the target model file (DBC or ZepCustomizations string, stable)
++        int32_t force;                      // ACI-458: same display, other body (posture)
+         CM2Model* model;                    // the new form's model, one reference held
+         CM2Model* warmModel;                // a second instance of it for the warm component, so the component's
+                                             // helm / shoulder / ZepEquipModels attachments never land on `model`
+@@ -24297,7 +24321,7 @@ namespace ZepFormSwap {
+         prep->component = nullptr;      // kept alive (its textures stay resident) until the real component has baked
+         prep->warmModel = nullptr;
+ 
+-        unit->UpdateDisplayInfo(0);     // takes the prepared model through TakeModel, which ends the swap
++        unit->UpdateDisplayInfo(prep->force);     // takes the prepared model through TakeModel, which ends the swap
+ 
+         if (unit->m_worldModel == prepared && (unit->m_clientFlags & 0x400000) && unit->InitializeComponent() && unit->m_characterComponent) {
+             unit->m_characterComponent->RenderPrep(1);      // bake now from the warm textures: no hidden frame
+@@ -24312,39 +24336,42 @@ namespace ZepFormSwap {
+         }
+     }
+ 
+-    void Begin(CGUnit_C* unit) {
++    void Begin(CGUnit_C* unit, int32_t force) {
+         Erase(unit);
+ 
+         // A flip back to the form still drawn (before a swap finished) needs nothing
+-        if (!unit->DisplayInfoNeedsUpdate()) {
++        if (!force && !unit->DisplayInfoNeedsUpdate()) {
+             return;
+         }
+ 
+         CreatureDisplayInfoRec* displayRec = g_creatureDisplayInfoDB.GetRecord(unit->GetLocalDisplayID());
+         CreatureModelDataRec* modelData = displayRec ? g_creatureModelDataDB.GetRecord(displayRec->m_modelID) : nullptr;
+         CM2Model* model = nullptr;
++        const char* fileName = nullptr;
++        unit->GetModelFileName(&fileName);
+ 
+         // Only a player character model built from the look fields can be prepared like this; anything else (an NPC
+         // display, a mirror image) swaps the stock way
+         if ((unit->m_obj->m_type & TYPEMASK_PLAYER) && modelData && modelData->m_modelName && (modelData->m_flags & 0x4) && !displayRec->m_extendedDisplayInfoID && !(unit->m_unit->m_unitFieldFlags2 & 0x10)) {
+-            model = World::s_m2Scene->CreateModel(modelData->m_modelName, 0);
++            model = World::s_m2Scene->CreateModel(fileName, 0);
+         }
+ 
+-        CM2Model* warmModel = model ? World::s_m2Scene->CreateModel(modelData->m_modelName, 0) : nullptr;
++        CM2Model* warmModel = model ? World::s_m2Scene->CreateModel(fileName, 0) : nullptr;
+ 
+         if (!warmModel) {
+             if (model) {
+                 model->Release();
+             }
+ 
+-            unit->UpdateDisplayInfo(0);
++            unit->UpdateDisplayInfo(force);
+             return;
+         }
+ 
+         Prep prep = {};
+         prep.unit = unit;
+         prep.guid = unit->m_obj->m_guid.m_guid;
+-        prep.fileName = modelData->m_modelName;
++        prep.fileName = fileName;
++        prep.force = force;
+         prep.model = model;
+         prep.warmModel = warmModel;
+         prep.start = OsGetAsyncTimeMs();
+diff --git a/WoW/Source/Object/ObjectClient/Unit_C.h b/WoW/Source/Object/ObjectClient/Unit_C.h
+index 8040b49b..f097079a 100644
+--- a/WoW/Source/Object/ObjectClient/Unit_C.h
++++ b/WoW/Source/Object/ObjectClient/Unit_C.h
+@@ -762,6 +762,7 @@ class CGUnit_C : public CGObject_C, public CGUnit {
+     void CreateVehicleData(const CClientObjCreate* create, int32_t vehicleId);
+     void RefreshDataPointers();
+     void InitializeActivePlayerComponent();
++    bool ZepComponentIsPosture(const CCharacterComponent* component) const;    // Not in the original (ACI-458)
+     void PlayBaseAnimation(uint32_t animId, int32_t flags);
+     void SetAnimType(uint8_t animTier);
+     void RegisterScript(uint32_t flags);
+diff --git a/WoW/Source/Object/ObjectClient/ZepFormSwap.h b/WoW/Source/Object/ObjectClient/ZepFormSwap.h
+index 4f7337d3..78d22e7d 100644
+--- a/WoW/Source/Object/ObjectClient/ZepFormSwap.h
++++ b/WoW/Source/Object/ObjectClient/ZepFormSwap.h
+@@ -19,7 +19,8 @@ class CM2Model;
+ 
+ namespace ZepFormSwap {
+     // The OBJECT_FIELD_PADDING form bit flipped (the look fields arrived in the same update): start the swap
+-    void Begin(CGUnit_C* unit);
++    // force: the display stays the same but the player's body changed (ACI-458, posture)
++    void Begin(CGUnit_C* unit, int32_t force = 0);
+ 
+     // Every frame from CGUnit_C::ShouldRender: finish the swap once the new form is ready
+     void Tick(CGUnit_C* unit);
+diff --git a/WoW/Source/Ui/DressUpModelFrame.cpp b/WoW/Source/Ui/DressUpModelFrame.cpp
+index b1f2f16d..c14b5c84 100644
+--- a/WoW/Source/Ui/DressUpModelFrame.cpp
++++ b/WoW/Source/Ui/DressUpModelFrame.cpp
+@@ -204,6 +204,15 @@ CM2Model* CGDressUpModelFrame::GetDuplicateUnitCharacterModel(CGUnit_C* unit) {
+         return nullptr;
+     }
+ 
++    // Not in the original (ACI-458): a player's posture slot may name another body
++    if (unit->m_obj->m_type & TYPEMASK_PLAYER) {
++        uint32_t race = unit->m_unit->m_unitFieldBytes0[0];
++        uint32_t altered = unit->HasAlteredFormBit() ? ClientGetAlteredFormRace(race) : 0;
++        CharacterPreferences look;
++        ZepUnpackPadding(unit->m_obj->m_pad, look);
++        modelName = ZepCharacterModelName(altered ? altered : race, static_cast<CGPlayer_C*>(unit)->m_player->m_playerBytes3[0], look.m_zepSlot, modelName);
++    }
++
+     return this->GetScene()->CreateModel(modelName, 0);
+ }
+ 
+-- 
+2.34.1
+

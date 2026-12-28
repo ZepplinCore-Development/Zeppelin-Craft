@@ -47,7 +47,7 @@ RACE = ['', 'HUMAN', 'ORC', 'DWARF', 'NIGHTELF', 'SCOURGE', 'TAUREN', 'GNOME', '
 # option type ids (spec section 1; GlueStrings ZEP_CUSTOMIZATION_TYPE_<id>)
 T = dict(BEARD=1, MOUSTACHE=2, SIDEBURNS=3, CHIN=4, JAW=5, EARS=6, EARRINGS=7, NOSE=8, NOSERING=9, TUSKS=10,
          FACEFEAT=11, HEADSTRAPS=12, HAIR=13, TENDRILS=14, WHISKERS=15, HORNS=16, ORNAMENTS=17, PIERCINGS=18,
-         MARKINGS=19, FACIALTEX=20, SCALPTEX=21, EYEBROWS=22, STUBBLE=23, JAWSKIN=24, STUDS=25)
+         MARKINGS=19, FACIALTEX=20, SCALPTEX=21, EYEBROWS=22, STUBBLE=23, JAWSKIN=24, STUDS=25, POSTURE=26)
 
 
 def C(*g):
@@ -274,6 +274,10 @@ for _k in sorted(LANDED):
         MIG_FIX[_k] = _g['mig_fix']
     if 'remap' in _g:
         REMAP.pop(_k, None)
+# a slot whose choices are whole bodies (ACI-458): race_sex -> (slot, type, model file per choice, '-' = the race's own).
+# The client loads that model instead of the race's for players; NPCs keep the race's. The extra bodies are built by
+# `zep model posture` into zep-skin-expansion and must offer every geoset the race's slots name (checked below).
+MODEL_SLOTS = {'2_0': (4, 'POSTURE', ['-', 'Character\\Orc\\Male\\OrcMaleHunched.m2'])}
 HIDDEN_BASE = {'1_0': 8, '3_0': 0, '7_0': 0, '11_0': 0}
 
 
@@ -366,6 +370,13 @@ def main():
     for k in SLOTS:
         race, sex = map(int, k.split('_'))
         sets = [skin_geosets(f) for f in model_files(race, sex) if f.exists()]
+        for body in MODEL_SLOTS.get(k, (0, 0, []))[2]:
+            if body != '-':
+                stem = ZPAKS / 'zep-skin-expansion' / 'mpq' / 'parsed-assets' / body.upper().replace('\\', '/')[:-3]
+                skins = sorted(stem.parent.glob(stem.name + '0?.SKIN'))
+                if not skins or not Path(f'{stem}.M2').exists():
+                    sys.exit(f'{k}: {body} is not built (zep model posture)')
+                sets += [skin_geosets(f) for f in skins]
         if not sets:
             sys.exit(f'{k}: no skins at {model_files(race, sex)[0].parent}')
         have[k] = set.intersection(*sets)
@@ -452,6 +463,11 @@ def main():
                                         '(run facial_pieces.py and apply its SQL)')
                     line += f' tex={piece}'
                 out.append(line)
+        if k in MODEL_SLOTS:
+            slot, typ, bodies = MODEL_SLOTS[k]
+            if slot in [sl[0] for sl in spec['slots']] + RETIRED.get(k, []):
+                problems.append(f'{k} model slot {slot} is taken or retired')
+            out.append(f'model {r} {s} {slot} {T[typ]} ' + ' '.join(bodies))
         legacy = {100 * g + v for row in rows[k].values() for g, v in zip((1, 3, 2, 16), row) if v}
         for src, dst in spec.get('imply', []):
             if dst not in have[k]:

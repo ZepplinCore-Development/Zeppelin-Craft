@@ -2554,7 +2554,9 @@ function CharCreateLayout_OptionLabel(id)
 end
 
 -- F-230 slot types whose choices are all shapes (no "none" first): never a tickbox
-CHAR_CREATE_SHAPE_SLOT_TYPES = { [4] = true, [5] = true, [6] = true, [8] = true, [10] = true, [24] = true };
+CHAR_CREATE_SHAPE_SLOT_TYPES = { [4] = true, [5] = true, [6] = true, [8] = true, [10] = true, [24] = true, [26] = true };
+-- slot types whose choices have names instead of "position / count" (ACI-458: 26 = Posture)
+CHAR_CREATE_SLOT_VALUE_NAMES = { [26] = { "ZEP_POSTURE_UPRIGHT", "ZEP_POSTURE_HUNCHED" } };
 
 -- a row whose two reachable choices are "none" and one thing: the F-151 / F-230 layers (7-10, value 0 = none) and the
 -- feature slots (11-16) whose first choice is "none" (every slot type but the shapes)
@@ -2616,7 +2618,8 @@ function CharCreateLayout_RefreshOptions()
 					row.value:SetText("");
 					row.check:SetChecked(position == 2);
 				elseif ( count and count > 0 ) then
-					row.value:SetText(position.." / "..count);
+					local names = id >= 11 and CHAR_CREATE_SLOT_VALUE_NAMES[(GetZepCustomizationSlot(id - 11))];
+					row.value:SetText(names and _G[names[position]] or position.." / "..count);
 				else
 					row.value:SetText("");
 				end
