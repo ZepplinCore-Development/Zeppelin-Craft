@@ -1,0 +1,31 @@
+{
+ "key": "zeppelin_database",
+ "kicker": "New feature",
+ "title": "The Zeppelin Database",
+ "meta": "159.196.84.172:8111/db",
+ "opener": "Zeppelin has its own database site, with every achievement and a talent calculator: <http://159.196.84.172:8111/db/>",
+ "blurb": "Our own database site, made from Zeppelin's game data, so our custom achievements and talents are in it.",
+ "points": [
+  "Achievements: a page for each one, with what you need to do, its points and any reward",
+  "Search: find any achievement by name",
+  "Talents: plan a build for any class, Earthwarden Shaman included, and copy a link to share it"
+ ],
+ "shots": [
+  {
+   "file": "/workspace/project/quest-renders/announcements/models/acf258/search.png",
+   "crop": [0, 0, 1520, 736],
+   "caption": "Searching for \"mythic\""
+  },
+  {
+   "file": "/workspace/project/quest-renders/announcements/models/acf258/achievement.png",
+   "crop": [0, 100, 1520, 690],
+   "caption": "An achievement page"
+  },
+  {
+   "file": "/workspace/project/quest-renders/announcements/models/acf258/talents.png",
+   "crop": [0, 0, 2144, 1520],
+   "caption": "The talent calculator"
+  }
+ ],
+ "issue": "ACF-258"
+}
