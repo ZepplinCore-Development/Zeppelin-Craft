@@ -6817,7 +6817,7 @@
  },
  "character/draenei/male/draeneimale00.skin": {
   "source": "patch-hd-creatures-mounts",
-  "note": "F-230: draenei male whiskers 204-206 split: sideburns stay 2xx; moustache islands in front of the face (x >= 0.17) move to 3xx, jaw goatee islands to 16xx. 202/203 are sideburns only. NPC looks kept by imply lines. F-230: retail draeneimale_hd facial hair grafted as whiskers 207-213 (retail 102/103/106-110), split like our 204-206 into sideburns 209/210, moustaches 308/309/313 and goatees 1610/1612 (208 = our 204, dropped); retail 102 whole as sideburns 207, retail 108 whole as beard 1613. Retail 101/104/105 are our 202/205/206. NPC rows name none of them.",
+  "note": "F-230: draenei male whiskers 204-206 split: sideburns stay 2xx; moustache islands in front of the face (x >= 0.17) move to 3xx, jaw goatee islands to 16xx. 202/203 are sideburns only. NPC looks kept by imply lines. F-230: retail draeneimale_hd facial hair grafted as whiskers 207-213 (retail 102/103/106-110), split like our 204-206 into sideburns 209/210, moustaches 308/309/313 and goatees 1610/1612 (208 = our 204, dropped); retail 102 whole as sideburns 207, retail 108 whole as beard 1613 with its gold braid band (DraeneiMale_BeardJewelry.blp, ACI-660). Retail 101/104/105 are our 202/205/206. NPC rows name none of them.",
   "base_sha256": "0defc08a9ee348ae2dabb4eee7393a2e5d3a2593cf20950cb3be8150ef5b6c68",
   "ops": [
    {
@@ -6857,7 +6857,7 @@
    {
     "op": "skin.graft",
     "donor_fdid": 1005887,
-    "donor_sha256": "a4bd22edaf7fb08ea2c3b333bb3b4aa6428894f8a78fd05d6a1b18bbd39dd28c",
+    "donor_sha256": "2797a3096e722ceff8ab3cf962297809e1bd091ab821658f0a7cc22eef910ea8",
     "donor_skin_fdid": 1005885,
     "donor_skin_sha256": "1e55cd25473fa081806ca2079c10b92190152292fe33b21cfb589a66423de0d2",
     "geosets": [
@@ -6895,9 +6895,20 @@
      "16": 1605
     },
     "uv": {},
-    "tex_types": [
-     6
-    ],
+    "tex_types": {
+     "1613": [
+      6,
+      20
+     ],
+     "default": [
+      6
+     ]
+    },
+    "batch": {
+     "tex20": {
+      "texcombo": 11
+     }
+    },
     "expect_vertices": 15684,
     "expect_bone_lookup": 970,
     "skel_fdid": 1685880,
@@ -6988,11 +6999,11 @@
     }
    }
   ],
-  "result_sha256": "5d8ef44c35eb71dd14962ce520b6b6ec5ab527fec01a2b462d5fb4102c9a682c"
+  "result_sha256": "967273a77f80d1a261488be9c0b072fa3d871ecff01a7b5970c83dcae0fe86c2"
  },
  "character/draenei/male/draeneimale01.skin": {
   "source": "patch-hd-creatures-mounts",
-  "note": "F-230: draenei male whiskers 204-206 split: sideburns stay 2xx; moustache islands in front of the face (x >= 0.17) move to 3xx, jaw goatee islands to 16xx. 202/203 are sideburns only. NPC looks kept by imply lines. F-230: retail draeneimale_hd facial hair grafted as whiskers 207-213 (retail 102/103/106-110), split like our 204-206 into sideburns 209/210, moustaches 308/309/313 and goatees 1610/1612 (208 = our 204, dropped); retail 102 whole as sideburns 207, retail 108 whole as beard 1613. Retail 101/104/105 are our 202/205/206. NPC rows name none of them.",
+  "note": "F-230: draenei male whiskers 204-206 split: sideburns stay 2xx; moustache islands in front of the face (x >= 0.17) move to 3xx, jaw goatee islands to 16xx. 202/203 are sideburns only. NPC looks kept by imply lines. F-230: retail draeneimale_hd facial hair grafted as whiskers 207-213 (retail 102/103/106-110), split like our 204-206 into sideburns 209/210, moustaches 308/309/313 and goatees 1610/1612 (208 = our 204, dropped); retail 102 whole as sideburns 207, retail 108 whole as beard 1613 with its gold braid band (DraeneiMale_BeardJewelry.blp, ACI-660). Retail 101/104/105 are our 202/205/206. NPC rows name none of them.",
   "base_sha256": "ce9d72b48dae75769b06cf88be1c6205864c8d5b86209fd444bd3d0635d98de5",
   "ops": [
    {
@@ -7032,7 +7043,7 @@
    {
     "op": "skin.graft",
     "donor_fdid": 1005887,
-    "donor_sha256": "a4bd22edaf7fb08ea2c3b333bb3b4aa6428894f8a78fd05d6a1b18bbd39dd28c",
+    "donor_sha256": "2797a3096e722ceff8ab3cf962297809e1bd091ab821658f0a7cc22eef910ea8",
     "donor_skin_fdid": 1005885,
     "donor_skin_sha256": "1e55cd25473fa081806ca2079c10b92190152292fe33b21cfb589a66423de0d2",
     "geosets": [
@@ -7070,9 +7081,20 @@
      "16": 1605
     },
     "uv": {},
-    "tex_types": [
-     6
-    ],
+    "tex_types": {
+     "1613": [
+      6,
+      20
+     ],
+     "default": [
+      6
+     ]
+    },
+    "batch": {
+     "tex20": {
+      "texcombo": 11
+     }
+    },
     "expect_vertices": 15684,
     "expect_bone_lookup": 970,
     "skel_fdid": 1685880,
@@ -7163,11 +7185,11 @@
     }
    }
   ],
-  "result_sha256": "4c1576202a5f6b2779f2498c24266ea835f4a415973ee78a4fea820a8c6a89fc"
+  "result_sha256": "0771683e71989403bea865c4512f805e8656e5e09feb3d07c5195be4532105aa"
  },
  "character/draenei/male/draeneimale02.skin": {
   "source": "patch-hd-creatures-mounts",
-  "note": "F-230: draenei male whiskers 204-206 split: sideburns stay 2xx; moustache islands in front of the face (x >= 0.17) move to 3xx, jaw goatee islands to 16xx. 202/203 are sideburns only. NPC looks kept by imply lines. F-230: retail draeneimale_hd facial hair grafted as whiskers 207-213 (retail 102/103/106-110), split like our 204-206 into sideburns 209/210, moustaches 308/309/313 and goatees 1610/1612 (208 = our 204, dropped); retail 102 whole as sideburns 207, retail 108 whole as beard 1613. Retail 101/104/105 are our 202/205/206. NPC rows name none of them.",
+  "note": "F-230: draenei male whiskers 204-206 split: sideburns stay 2xx; moustache islands in front of the face (x >= 0.17) move to 3xx, jaw goatee islands to 16xx. 202/203 are sideburns only. NPC looks kept by imply lines. F-230: retail draeneimale_hd facial hair grafted as whiskers 207-213 (retail 102/103/106-110), split like our 204-206 into sideburns 209/210, moustaches 308/309/313 and goatees 1610/1612 (208 = our 204, dropped); retail 102 whole as sideburns 207, retail 108 whole as beard 1613 with its gold braid band (DraeneiMale_BeardJewelry.blp, ACI-660). Retail 101/104/105 are our 202/205/206. NPC rows name none of them.",
   "base_sha256": "dd73d4427504a3f9a4218f1cbcc0fd69b4c53a96738fad678a7eeaa0daf1191b",
   "ops": [
    {
@@ -7207,7 +7229,7 @@
    {
     "op": "skin.graft",
     "donor_fdid": 1005887,
-    "donor_sha256": "a4bd22edaf7fb08ea2c3b333bb3b4aa6428894f8a78fd05d6a1b18bbd39dd28c",
+    "donor_sha256": "2797a3096e722ceff8ab3cf962297809e1bd091ab821658f0a7cc22eef910ea8",
     "donor_skin_fdid": 1005885,
     "donor_skin_sha256": "1e55cd25473fa081806ca2079c10b92190152292fe33b21cfb589a66423de0d2",
     "geosets": [
@@ -7245,9 +7267,20 @@
      "16": 1605
     },
     "uv": {},
-    "tex_types": [
-     6
-    ],
+    "tex_types": {
+     "1613": [
+      6,
+      20
+     ],
+     "default": [
+      6
+     ]
+    },
+    "batch": {
+     "tex20": {
+      "texcombo": 11
+     }
+    },
     "expect_vertices": 15684,
     "expect_bone_lookup": 970,
     "skel_fdid": 1685880,
@@ -7338,11 +7371,11 @@
     }
    }
   ],
-  "result_sha256": "d5f783cc2eaa4ca9a3b7b91dbd64a7a9657f4538f3a1dc193a389c90cd186489"
+  "result_sha256": "7e9f190256de01634ff5ae30463321340d543f185831acd31f73030e0658c43a"
  },
  "character/draenei/male/draeneimale03.skin": {
   "source": "patch-hd-creatures-mounts",
-  "note": "F-230: draenei male whiskers 204-206 split: sideburns stay 2xx; moustache islands in front of the face (x >= 0.17) move to 3xx, jaw goatee islands to 16xx. 202/203 are sideburns only. NPC looks kept by imply lines. F-230: retail draeneimale_hd facial hair grafted as whiskers 207-213 (retail 102/103/106-110), split like our 204-206 into sideburns 209/210, moustaches 308/309/313 and goatees 1610/1612 (208 = our 204, dropped); retail 102 whole as sideburns 207, retail 108 whole as beard 1613. Retail 101/104/105 are our 202/205/206. NPC rows name none of them.",
+  "note": "F-230: draenei male whiskers 204-206 split: sideburns stay 2xx; moustache islands in front of the face (x >= 0.17) move to 3xx, jaw goatee islands to 16xx. 202/203 are sideburns only. NPC looks kept by imply lines. F-230: retail draeneimale_hd facial hair grafted as whiskers 207-213 (retail 102/103/106-110), split like our 204-206 into sideburns 209/210, moustaches 308/309/313 and goatees 1610/1612 (208 = our 204, dropped); retail 102 whole as sideburns 207, retail 108 whole as beard 1613 with its gold braid band (DraeneiMale_BeardJewelry.blp, ACI-660). Retail 101/104/105 are our 202/205/206. NPC rows name none of them.",
   "base_sha256": "e768052f84be66d76fd5b35dff4ef5473747fe4ba12d9f15fac07ab2dcfa4a12",
   "ops": [
    {
@@ -7382,7 +7415,7 @@
    {
     "op": "skin.graft",
     "donor_fdid": 1005887,
-    "donor_sha256": "a4bd22edaf7fb08ea2c3b333bb3b4aa6428894f8a78fd05d6a1b18bbd39dd28c",
+    "donor_sha256": "2797a3096e722ceff8ab3cf962297809e1bd091ab821658f0a7cc22eef910ea8",
     "donor_skin_fdid": 1005885,
     "donor_skin_sha256": "1e55cd25473fa081806ca2079c10b92190152292fe33b21cfb589a66423de0d2",
     "geosets": [
@@ -7420,9 +7453,20 @@
      "16": 1605
     },
     "uv": {},
-    "tex_types": [
-     6
-    ],
+    "tex_types": {
+     "1613": [
+      6,
+      20
+     ],
+     "default": [
+      6
+     ]
+    },
+    "batch": {
+     "tex20": {
+      "texcombo": 11
+     }
+    },
     "expect_vertices": 15684,
     "expect_bone_lookup": 970,
     "skel_fdid": 1685880,
@@ -7513,7 +7557,7 @@
     }
    }
   ],
-  "result_sha256": "212edcbd1f086aeaf1e5bf3c15c375e11b0979f00e4aaf557beb3f49ff8a9f2f"
+  "result_sha256": "7403ce353342ea5e79657b715af41e7061eabb11ffe59507c38f5435a1c3a6e9"
  },
  "character/human/male/humanmale.m2": {
   "source": "patch-hd-creatures-mounts",
@@ -8370,13 +8414,49 @@
  },
  "character/draenei/male/draeneimale.m2": {
   "source": "patch-hd-creatures-mounts",
-  "note": "F-230: retail draeneimale_hd facial hair grafted as whiskers 207-213 (retail 102/103/106-110), split like our 204-206 into sideburns 209/210, moustaches 308/309/313 and goatees 1610/1612 (208 = our 204, dropped); retail 102 whole as sideburns 207, retail 108 whole as beard 1613. Retail 101/104/105 are our 202/205/206. NPC rows name none of them.",
+  "note": "F-230: retail draeneimale_hd facial hair grafted as whiskers 207-213 (retail 102/103/106-110), split like our 204-206 into sideburns 209/210, moustaches 308/309/313 and goatees 1610/1612 (208 = our 204, dropped); retail 102 whole as sideburns 207, retail 108 whole as beard 1613 with its gold braid band (DraeneiMale_BeardJewelry.blp, ACI-660). Retail 101/104/105 are our 202/205/206. NPC rows name none of them.",
   "base_sha256": "0483cc49fdb24b3e055f5a6df5003beb236958792596c828a0636ec99447f438",
   "ops": [
    {
+    "op": "m2.texture.add",
+    "type": 0,
+    "name": "Character\\Draenei\\Male\\DraeneiMale_BeardJewelry.blp",
+    "expect_count": 9
+   },
+   {
+    "op": "m2.texlookup.set",
+    "expect": [
+     1,
+     5,
+     2,
+     0,
+     3,
+     5,
+     7,
+     5,
+     4,
+     6,
+     8
+    ],
+    "values": [
+     1,
+     5,
+     2,
+     0,
+     3,
+     5,
+     7,
+     5,
+     4,
+     6,
+     8,
+     9
+    ]
+   },
+   {
     "op": "m2.graft",
     "donor_fdid": 1005887,
-    "donor_sha256": "a4bd22edaf7fb08ea2c3b333bb3b4aa6428894f8a78fd05d6a1b18bbd39dd28c",
+    "donor_sha256": "2797a3096e722ceff8ab3cf962297809e1bd091ab821658f0a7cc22eef910ea8",
     "donor_skin_fdid": 1005885,
     "donor_skin_sha256": "1e55cd25473fa081806ca2079c10b92190152292fe33b21cfb589a66423de0d2",
     "geosets": [
@@ -8414,16 +8494,27 @@
      "16": 1605
     },
     "uv": {},
-    "tex_types": [
-     6
-    ],
+    "tex_types": {
+     "1613": [
+      6,
+      20
+     ],
+     "default": [
+      6
+     ]
+    },
+    "batch": {
+     "tex20": {
+      "texcombo": 11
+     }
+    },
     "expect_vertices": 15684,
     "expect_bone_lookup": 970,
     "skel_fdid": 1685880,
     "skel_sha256": "f30d9919cd0da59803d712ae0aad14d0890244613ad1799ecc6730a00519cd14"
    }
   ],
-  "result_sha256": "452de2d534a97a97e31874b70e785a2a612b6029d89c6f6ae51485d55d72552a"
+  "result_sha256": "31a2b1a3fbadf3e17de688e38f6793f81ed0dea18854c049fd4b0d81baf7a32f"
  },
  "character/tauren/male/taurenmale.m2": {
   "source": "patch-hd-creatures-mounts",

@@ -57,8 +57,16 @@ CFG = {
                           '301-304), eyebrows 308-311 (retail 3402/3406-3408). Retail meshes equal to ours left out. NPC rows name none.'),
     # same rig, same hair atlas. Retail "Facial Hair" 1xx are whole whiskers (sideburns + moustache + goatee, like our
     # stock 2xx): grafted as 2xx, then cut by the SAME island rules our 204-206 were (moustache -> 3xx, goatee -> 16xx).
-    # Retail 101 / 104 / 105 = our 202 / 205 / 206. Hair submeshes only (106-108's type-20 jewellery stays out).
-    'draenei': dict(folder='DRAENEI', fdid=1005887, uv={}, tex_types=[6],
+    # Retail 101 / 104 / 105 = our 202 / 205 / 206. Hair submeshes only, but 108 keeps its type-20 jewellery: the
+    # gold band round the braid, without it the beard has a gap (ACI-660). 106 / 107's beads stay out (their islands
+    # are cut into other slots). The band names a retail "Jewelry Color" texture, shipped from zep-skin-expansion.
+    'draenei': dict(folder='DRAENEI', fdid=1005887, uv={}, tex_types={'1613': [6, 20], 'default': [6]},
+                    m2_before=[{'op': 'm2.texture.add', 'type': 0,
+                                'name': 'Character\\Draenei\\Male\\DraeneiMale_BeardJewelry.blp', 'expect_count': 9},
+                               {'op': 'm2.texlookup.set', 'expect': [1, 5, 2, 0, 3, 5, 7, 5, 4, 6, 8],
+                                'values': [1, 5, 2, 0, 3, 5, 7, 5, 4, 6, 8, 9]}],
+                    batch={'tex20': {'texcombo': 11}},
+                    ship={'CHARACTER/DRAENEI/MALE/DRAENEIMALE_BEARDJEWELRY.BLP': 3622233},
                     # 102 (cheek whiskers) stays whole as sideburns 207; 108 (full beard + braid) whole as beard 1613:
                     # cut by the rules they came apart (the braid tip fell into another slot)
                     template={'2': 202, '16': 1605},
@@ -74,7 +82,7 @@ CFG = {
                         {'op': 'skin.geoset.remap', 'map': {'208': -1, '1910': -1}}],     # 208 = our 204
                     note='F-230: retail draeneimale_hd facial hair grafted as whiskers 207-213 (retail 102/103/106-110), split '
                          'like our 204-206 into sideburns 209/210, moustaches 308/309/313 and goatees 1610/1612 (208 = our 204, dropped); retail 102 '
-                         'whole as sideburns 207, retail 108 whole as beard 1613. Retail 101/104/105 '
+                         'whole as sideburns 207, retail 108 whole as beard 1613 with its gold braid band (DraeneiMale_BeardJewelry.blp, ACI-660). Retail 101/104/105 '
                          'are our 202/205/206. NPC rows name none of them.'),
     # same rig, same hair atlas. Retail beards 102-117 as 111+ (ours 102-110 stay for NPCs and legacy looks),
     # sideburns 201-211 as 202-212 (group 2 is free on the orc), nose rings 1601-1603 as 1602-1604. Rings on retail

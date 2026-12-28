@@ -1368,8 +1368,9 @@ def _graft_plan(model: bytes, cfg: Dict[str, Any]):
     bmap = {}
     entries = []
     types = _donor_sub_textypes(dm, dsk)
-    allowed = set(cfg.get('tex_types') or [])
+    tt = cfg.get('tex_types') or []
     for src, dst in cfg['geosets']:
+        allowed = set(tt.get(str(dst), tt.get('default', [])) if isinstance(tt, dict) else tt)
         subs = [j for j in range(len(dsk.subs)) if dsk.sub(j)['id'] == int(src)]
         if not subs:
             raise ValueError(f'graft: donor has no geoset {src}')
@@ -1445,6 +1446,7 @@ def _op_graft(sk: _Skin, model: bytes, cfg: Dict[str, Any]) -> str:
     "bone_map": {"<donor bone>": our bone} (a model with the same rest pose but its own bones: pairs read off vertices
     both rigs share; wins over the pivot twin),
     "batch": {"<our_id or group>": {"texcombo": n, "material": n}} (the cloned batches draw another texture),
+    "tex_types": [6] | {"<our_id>": [6, 20], "default": [6]} (only donor submeshes drawing these texture types),
     "expect_vertices": n, "expect_bone_lookup": n}
     Retail pieces (F-230 facial hair) on a model of the SAME rig: the model op m2.graft appends the donor geosets'
     vertices (bones mapped by pivot twin, UVs mapped to our texture layout) and one bone combo per geoset; this
