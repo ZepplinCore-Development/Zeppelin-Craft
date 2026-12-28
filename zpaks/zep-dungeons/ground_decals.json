@@ -1,0 +1,23 @@
+{
+  "note": "Source of the flat ground pictures of this zpak (yards). Build: zep build ground-decal -z zep-dungeons",
+  "decals": {
+    "SPELLS\\ZEP_OILSLICK": {
+      "note": "ACI-569 Oil Slick 901106: slows within 4 yd",
+      "half_size": 5,
+      "texture": {"kind": "pool", "radius": 4, "seed": 3}
+    },
+    "SPELLS\\ZEP_OILFIRE": {
+      "note": "ACI-569 Burning Oil 901110 / 901111: burns within 4 yd. Low, sparse flames: up to 12 slicks can share a spot",
+      "half_size": 5,
+      "texture": {"kind": "burning", "radius": 4, "seed": 3},
+      "flames": {"texture": "SPELLS\\ZEP_FLAMELICK", "rate": 20, "life": 0.7, "speed": 1.3, "length": 6, "width": 6,
+                 "size": [1.0, 0.9, 0.3], "height": 0.35}
+    },
+    "SPELLS\\ZEP_SAWRING": {
+      "note": "ACI-569 Overdrive 901101 / 901102: saws hit within 8 yd",
+      "half_size": 8.5,
+      "texture": {"kind": "sawring", "radius": 8, "teeth": 40, "pixels": 1024},
+      "spin_seconds": 6
+    }
+  }
+}

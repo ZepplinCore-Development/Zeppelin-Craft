@@ -60,6 +60,8 @@ INSERT INTO spell SET
 --   the landing spot (creature entry condition in the world DB, SmartAI SPELLHIT on the slick).
 -- 901110/901111 Burning Oil: aura on a lit slick: 901112/901113 damage (4 yd) every second, and 901114
 --   every 3 s, which lights slicks within 6 yd (the fire spreads along a trail).
+-- attributes_ex_5 0x40000000: the ground picture shows even with Projected Textures off (the client default).
+-- attributes_ex_3 0x40000 (always hits): a missed dynamite or spread would leave the oil unlit.
 -- attributes_ex_1 0x400 (no threat): a slick never pulls a player who is out of combat into combat.
 DELETE FROM spell WHERE id BETWEEN 901101 AND 901114;
 INSERT INTO spell SET
@@ -73,7 +75,7 @@ INSERT INTO spell SET
   range_index = 1,
   equipped_item_class = -1,
   attributes_ex_1 = 64,
-  attributes_ex_5 = 1,
+  attributes_ex_5 = 1073741825,
   duration_index = 28,
   effect_1 = 6,
   effect_2 = 6,
@@ -120,7 +122,7 @@ INSERT INTO spell SET
   range_index = 1,
   equipped_item_class = -1,
   attributes_ex_1 = 64,
-  attributes_ex_5 = 1,
+  attributes_ex_5 = 1073741825,
   duration_index = 28,
   effect_1 = 6,
   effect_2 = 6,
@@ -259,6 +261,7 @@ INSERT INTO spell SET
   spell_level = 60,
   range_index = 1,
   equipped_item_class = -1,
+  attributes_ex_5 = 1073741824,
   duration_index = 21,
   effect_1 = 6,
   effect_die_sides_1 = 1,
@@ -326,6 +329,7 @@ INSERT INTO spell SET
   spell_level = 60,
   range_index = 4,
   equipped_item_class = -1,
+  attributes_ex_3 = 262144,
   targets = 64,
   speed = 14,
   effect_1 = 2,
@@ -363,6 +367,7 @@ INSERT INTO spell SET
   spell_level = 60,
   range_index = 4,
   equipped_item_class = -1,
+  attributes_ex_3 = 262144,
   targets = 64,
   speed = 14,
   effect_1 = 2,
@@ -400,6 +405,7 @@ INSERT INTO spell SET
   spell_level = 60,
   range_index = 1,
   equipped_item_class = -1,
+  attributes_ex_5 = 1073741824,
   duration_index = 21,
   effect_1 = 6,
   effect_2 = 6,
@@ -440,6 +446,7 @@ INSERT INTO spell SET
   spell_level = 60,
   range_index = 1,
   equipped_item_class = -1,
+  attributes_ex_5 = 1073741824,
   duration_index = 21,
   effect_1 = 6,
   effect_2 = 6,
@@ -543,6 +550,7 @@ INSERT INTO spell SET
   range_index = 1,
   equipped_item_class = -1,
   attributes_ex_1 = 1024,
+  attributes_ex_3 = 262144,
   effect_1 = 3,
   effect_die_sides_1 = 1,
   effect_base_points_1 = 0,

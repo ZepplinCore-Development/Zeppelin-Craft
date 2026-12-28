@@ -701,6 +701,28 @@ def female_blindfold_cmd(ctx, write, preview):
 # build register
 # =============================================================================
 
+@build.command('ground-decal')
+@click.option('--zpak', '-z', required=True, help='zpak with a ground_decals.json')
+@click.option('--preview', type=click.Path(file_okay=False), help='also write the textures as PNG here')
+def build_ground_decal(zpak, preview):
+    """Build flat ground pictures for boss mechanics from ground_decals.json (ACI-569).
+
+    Pools, danger rings and burning ground as projected M2s with their own textures, sized in yards. Written to
+    source-assets and parsed-assets (gitignored: the JSON is the source). Then ship with patch-mpq.
+
+    \b
+    The spell needs attributes_ex_5 0x40000000, or players with Projected Textures off (the client
+    default) see nothing. Use a SpellVisualEffectName row with scale = min = max = 1.
+
+    \b
+    zep build ground-decal -z zep-dungeons --preview /tmp/decals
+    """
+    from lib.ground_decal import run
+    craft = Path(__file__).resolve().parents[2]
+    for f in run(craft / 'zpaks' / zpak, craft.parent / 'Zeppelin-Tools', Path(preview) if preview else None):
+        click.echo('wrote ' + f)
+
+
 @build.command('adt-place')
 @click.option('--recipe', '-r', 'recipe_path', required=True,
               type=click.Path(exists=True, dir_okay=False),
