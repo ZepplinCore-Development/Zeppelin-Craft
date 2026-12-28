@@ -123,11 +123,19 @@ def _track_is_zero(data: bytes, base: int, track_at: int) -> bool:
     is only the effective position/aim when every key is zero.  Glue scenes
     ship 2-key all-zero tracks (a 33s loop that never moves), which is why
     editing the base works at all — but check, never assume.
+
+    A sequence without flag 0x20 keeps its keys in its external .anim file: the
+    offsets are relative to that file, so reading them here gives unrelated bytes
+    (tigernohair was refused as "animated" for this, I-490).  Those sequences are
+    skipped; global-sequence tracks always have their keys in the M2.
     """
-    interp, _gs = struct.unpack_from('<HH', data, track_at)
+    interp, gs = struct.unpack_from('<Hh', data, track_at)
+    n_seq, o_seq = struct.unpack_from('<II', data, base + 0x1C)
     _nts, _ots, nvs, ovs = struct.unpack_from('<IIII', data, track_at + 4)
     stride = 36 if interp > 1 else 12  # M2SplineKey<C3Vector> vs plain C3Vector
     for k in range(nvs):
+        if gs < 0 and k < n_seq and not struct.unpack_from('<I', data, base + o_seq + 64 * k + 12)[0] & 0x20:
+            continue
         n2, o2 = struct.unpack_from('<II', data, base + ovs + 8 * k)
         for j in range(n2):
             v = struct.unpack_from('<3f', data, base + o2 + stride * j)
