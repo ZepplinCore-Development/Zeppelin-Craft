@@ -49,6 +49,11 @@
 --   adds 5 yd of melee reach to it (Spell::CheckRange). Closer, the shot silently fails.
 --   Liam takes Genn's faction 2173: his own 2163 is neutral to Sylvanas (16), and a creature may
 --   only attack a hostile one, so the server refused her Shoot and no arrow ever flew.
+-- Her acting: the client drops an emote on a unit that attacks (CGUnit_C::PlayEmoteAnimation), so
+--   both stop fighting just before "Enough!". (Heavy swing 54 / parry 441 emotes in the duel never
+--   showed for that reason and are gone; the real swings are the fight.) Talk 1, exclamation 5 and
+--   shout 22 also put any weapon away (AnimationData weapon flag 0x10), roar 15 does not: she roars
+--   with swords in hand, gestures empty-handed, and only then draws the bow.
 -- The rows are also kept out of the generator: smartai_exclude [0,38469,0..4] and
 -- [0,38474,0..1], AI_NAME_PORTS 38474 (cli/commands/goblin_gen/creatures.py).
 -- The spawn and template rows at the bottom load at boot only.
@@ -69,28 +74,26 @@ INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_
   (3846900, 9, 6, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 8, 2, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - aggressive for the duel (a passive creature drops its victim every tick)'),
   (3846900, 9, 7, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 49, 0, 0, 0, 0, 0, 0, 19, 38470, 100, 0, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - her side of the sword fight'),
   (3846900, 9, 8, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 123, 1000000, 0, 0, 0, 0, 0, 19, 38470, 100, 0, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - nobody else can draw her off Genn'),
-  (3846900, 9, 9, 0, 0, 0, 100, 0, 1700, 1700, 0, 0, 0, 5, 54, 0, 0, 0, 0, 0, 19, 38470, 100, 0, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - King Genn Greymane 38470: heavy swing'),
-  (3846900, 9, 10, 0, 0, 0, 100, 0, 200, 200, 0, 0, 0, 5, 441, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - parries'),
-  (3846900, 9, 11, 0, 0, 0, 100, 0, 2200, 2200, 0, 0, 0, 5, 54, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - heavy swing'),
-  (3846900, 9, 12, 0, 0, 0, 100, 0, 200, 200, 0, 0, 0, 5, 441, 0, 0, 0, 0, 0, 19, 38470, 100, 0, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - King Genn Greymane 38470: parries'),
-  (3846900, 9, 13, 0, 0, 0, 100, 0, 2400, 2400, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - "Enough!"'),
-  (3846900, 9, 14, 0, 0, 0, 100, 0, 1000, 1000, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 19, 38470, 100, 0, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - the fight stops: King Genn Greymane 38470 passive'),
-  (3846900, 9, 15, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - the fight stops: passive'),
-  (3846900, 9, 16, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 224, 0, 0, 0, 0, 0, 0, 19, 38470, 100, 0, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - King Genn Greymane 38470 lowers his sword'),
-  (3846900, 9, 17, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 224, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - the fight stops'),
-  (3846900, 9, 18, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 218, 10689, 2, 133, 0, 0, 0, 19, 38470, 100, 0, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - throws Genn back to 17 yd (Knockback 10689)'),
-  (3846900, 9, 19, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 229, 6803, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - shadow nova around her (SpellVisualKit 6803, the one of her wail)'),
-  (3846900, 9, 20, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 229, 2350, 0, 0, 0, 0, 0, 19, 38470, 100, 0, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - shadow burst on King Genn Greymane 38470 (SpellVisualKit 2350)'),
-  (3846900, 9, 21, 0, 0, 0, 100, 0, 2100, 2100, 0, 0, 0, 27, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - out of combat, so the bow poses show'),
-  (3846900, 9, 22, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 66, 1, 0, 0, 0, 0, 0, 19, 38470, 100, 0, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - faces Genn'),
-  (3846900, 9, 23, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 75, 62627, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - her arrow cannot miss (NPC Hit Buffs 62627, +100 % hit)'),
-  (3846900, 9, 24, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 40, 2, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - draws her bow'),
-  (3846900, 9, 25, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - "Let''s see how brave Gilneas gets on without its stubborn leader!"'),
-  (3846900, 9, 26, 0, 0, 0, 100, 0, 900, 900, 0, 0, 0, 17, 384, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - arrow on the string, aims at Genn (STATE_HOLD_BOW)'),
-  (3846900, 9, 27, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 12, 38474, 3, 60000, 0, 0, 0, 8, 0, 0, 0, 0, -1687.59, 1638.44, 20.5, 4.73, 'Lady Sylvanas Windrunner - Prince Liam Greymane 38474 appears to the side; he runs the next part (lists 3847400 and 3847401)'),
-  (3846900, 9, 28, 0, 0, 0, 100, 0, 18000, 18000, 0, 0, 0, 1, 2, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - "Such a waste ... We will meet again!"'),
-  (3846900, 9, 29, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 33, 38854, 0, 0, 0, 0, 0, 18, 80, 0, 0, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - credit 38854 Battle for Gilneas City to the players in the square'),
-  (3846900, 9, 30, 0, 0, 0, 100, 0, 5000, 5000, 0, 0, 0, 41, 0, 30, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - leaves; back 30 s later for the next player'),
+  (3846900, 9, 9, 0, 0, 0, 100, 0, 6700, 6700, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 19, 38470, 100, 0, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - the fight stops (6.7 s of real swings): King Genn Greymane 38470 passive'),
+  (3846900, 9, 10, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - the fight stops: passive'),
+  (3846900, 9, 11, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 224, 0, 0, 0, 0, 0, 0, 19, 38470, 100, 0, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - King Genn Greymane 38470 lowers his sword'),
+  (3846900, 9, 12, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 224, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - lowers her swords, before the yell: the client plays no emote on a unit that attacks'),
+  (3846900, 9, 13, 0, 0, 0, 100, 0, 200, 200, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - "Enough!" (roars, creature_text emote 15)'),
+  (3846900, 9, 14, 0, 0, 0, 100, 0, 1200, 1200, 0, 0, 0, 218, 10689, 2, 133, 0, 0, 0, 19, 38470, 100, 0, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - throws Genn back to 17 yd (Knockback 10689)'),
+  (3846900, 9, 15, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 229, 6803, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - shadow nova around her (SpellVisualKit 6803, the one of her wail)'),
+  (3846900, 9, 16, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 229, 2350, 0, 0, 0, 0, 0, 19, 38470, 100, 0, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - shadow burst on King Genn Greymane 38470 (SpellVisualKit 2350)'),
+  (3846900, 9, 17, 0, 0, 0, 100, 0, 2100, 2100, 0, 0, 0, 27, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - out of combat, so the bow poses show'),
+  (3846900, 9, 18, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 66, 1, 0, 0, 0, 0, 0, 19, 38470, 100, 0, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - faces Genn'),
+  (3846900, 9, 19, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 75, 62627, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - her arrow cannot miss (NPC Hit Buffs 62627, +100 % hit)'),
+  (3846900, 9, 20, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - "Let''s see how brave Gilneas gets on without its stubborn leader!" (gestures 3 s with empty hands, creature_text emote 5)'),
+  (3846900, 9, 21, 0, 0, 0, 100, 0, 3000, 3000, 0, 0, 0, 40, 2, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - draws her bow when the gesture ends (the talk animations put any weapon away)'),
+  (3846900, 9, 22, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 17, 384, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - arrow on the string, aims at Genn (STATE_HOLD_BOW)'),
+  (3846900, 9, 23, 0, 0, 0, 100, 0, 700, 700, 0, 0, 0, 12, 38474, 3, 60000, 0, 0, 0, 8, 0, 0, 0, 0, -1687.59, 1638.44, 20.5, 4.73, 'Lady Sylvanas Windrunner - Prince Liam Greymane 38474 appears to the side; he runs the next part (lists 3847400 and 3847401)'),
+  (3846900, 9, 24, 0, 0, 0, 100, 0, 18000, 18000, 0, 0, 0, 40, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - puts the bow away'),
+  (3846900, 9, 25, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 1, 2, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - "Such a waste ... We will meet again!" (talks 4 s, creature_text emote 1)'),
+  (3846900, 9, 26, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 33, 38854, 0, 0, 0, 0, 0, 18, 80, 0, 0, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - credit 38854 Battle for Gilneas City to the players in the square'),
+  (3846900, 9, 27, 0, 0, 0, 100, 0, 4200, 4200, 0, 0, 0, 5, 5, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - a last gesture on "We will meet again!"'),
+  (3846900, 9, 28, 0, 0, 0, 100, 0, 3600, 3600, 0, 0, 0, 41, 0, 30, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - leaves; back 30 s later for the next player'),
   (3847001, 9, 0, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 101, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'King Genn Greymane - home is here now: his post is 90 yd away, and a creature that far from home may not attack'),
   (3847001, 9, 1, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 42, 0, 5, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'King Genn Greymane - cannot be killed during the scene'),
   (3847001, 9, 2, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 21, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'King Genn Greymane - no combat movement'),
@@ -118,6 +121,9 @@ INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_
   (3847401, 9, 8, 0, 0, 0, 100, 0, 3000, 3000, 0, 0, 0, 37, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Prince Liam Greymane - dies'),
   (38474, 0, 0, 0, 54, 0, 100, 0, 0, 0, 0, 0, 0, 80, 3847400, 2, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Prince Liam Greymane - summoned by Sylvanas''s showdown - run in (I-544)'),
   (38474, 0, 1, 0, 34, 0, 100, 0, 8, 1, 0, 0, 0, 80, 3847401, 2, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Prince Liam Greymane - arrived beside the line of fire - jump, arrow, last words (I-544)');
+
+-- Emotes of her three lines (generated rows, donor emote 0): roar, exclamation, talk.
+UPDATE `creature_text` SET `Emote` = CASE `GroupID` WHEN 0 THEN 15 WHEN 1 THEN 5 ELSE 1 END WHERE `CreatureID` = 38469 AND `GroupID` IN (0, 1, 2);
 
 -- Only a player with 24904 taken and not complete starts the scene (SourceGroup = row id 11 + 1).
 DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId` = 22 AND `SourceGroup` = 12 AND `SourceEntry` = 38469 AND `SourceId` = 0;

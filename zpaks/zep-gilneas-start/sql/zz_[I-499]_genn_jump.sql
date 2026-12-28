@@ -15,7 +15,7 @@
 -- Genn takes the DATA_SET once per spawn (flags 257 = NOT_REPEATABLE + DONT_RESET on ids 0, 1, 32
 -- and 33), so a repeat during the scene cannot restart the charge or the militia wave.
 -- This file keeps only Genn's own reset:
---   * Genn 38470 id 31: 45 s after the leap (the showdown, ACI-544, runs ~36 s) he despawns, and he respawns at his post 30 s
+--   * Genn 38470 id 31: 45 s after the leap (the showdown, ACI-544, runs ~42 s) he despawns, and he respawns at his post 30 s
 --     later. He is a shared spawn, so this resets the scene for the next player.
 --   * Genn 38470 id 32: on the same DATA_SET 0 1 he goes passive for the charge. Without it the
 --     Soultethered Banshees 38473 round Sylvanas pulled him into combat mid-leap and combat
@@ -51,7 +51,7 @@ DELETE FROM `smart_scripts` WHERE (`entryorguid` = 3855300 AND `source_type` = 9
                                OR (`entryorguid` = 38470 AND `source_type` = 0 AND `id` IN (0, 31, 32, 33, 34, 35, 36));
 INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_type`, `event_phase_mask`, `event_chance`, `event_flags`, `event_param1`, `event_param2`, `event_param3`, `event_param4`, `event_param5`, `action_type`, `action_param1`, `action_param2`, `action_param3`, `action_param4`, `action_param5`, `action_param6`, `target_type`, `target_param1`, `target_param2`, `target_param3`, `target_param4`, `target_x`, `target_y`, `target_z`, `target_o`, `comment`) VALUES
   (38470, 0, 0, 0, 38, 0, 100, 257, 0, 1, 0, 0, 0, 41, 0, 0, 0, 0, 0, 0, 11, 382210, 250, 0, 0, 0, 0, 0, 0, 'King Genn Greymane - charge starts: despawn the previous militia wave first (one wave at a time, I-499)'),
-  (38470, 0, 31, 0, 34, 0, 100, 0, 8, 3847000, 0, 0, 0, 41, 45000, 30, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'King Genn Greymane - after the leap: despawn 45 s (the I-544 showdown runs ~36 s), respawn 30 s (reset the scene) (I-499)'),
+  (38470, 0, 31, 0, 34, 0, 100, 0, 8, 3847000, 0, 0, 0, 41, 45000, 30, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'King Genn Greymane - after the leap: despawn 45 s (the I-544 showdown runs ~42 s), respawn 30 s (reset the scene) (I-499)'),
   (38470, 0, 32, 0, 38, 0, 100, 257, 0, 1, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'King Genn Greymane - charge starts: passive, so the banshees cannot pull him out of the leap (I-499)'),
   (38470, 0, 33, 0, 38, 0, 100, 257, 0, 1, 0, 0, 0, 48, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'King Genn Greymane - charge starts: active object, so he runs even with the player far from his post (I-544)'),
   (38470, 0, 34, 0, 38, 0, 100, 257, 0, 1, 0, 0, 0, 117, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'King Genn Greymane - charge starts: no evade, so he cannot run home out of the scene (I-544)'),
