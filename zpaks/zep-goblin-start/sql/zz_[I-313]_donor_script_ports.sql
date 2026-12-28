@@ -13,11 +13,10 @@
 -- Zeppelin-Core/src/server/scripts/Custom/zeppelin_goblin_creatures.cpp.
 -- These rows do nothing until that core build is deployed.
 --
+-- Ported elsewhere, as SmartAI: 38455 Ace (I-336), 38195 Wild Clucker Egg (I-320),
+-- 38928 Sassy Hardwrench and her bomber (I-343).
+--
 -- Deliberately NOT wired here (documented in the I-313 note):
---   38195 Wild Clucker Egg, 38455 Ace, 37676 Hot Rod, 38928 Sassy Hardwrench —
---   each blocked on donor entities the port never collected (creature templates
---   38457/38450/37680/38918/75113) and, for two of them, Cata spells absent from
---   our DBC (66726, 71355, 73137). Wave 2.
 --   35075 Kezan Citizen, 50310 Goblin Captive, 205065 Big Red Button,
 --   207355 Boarding Mortar — the donor DB names a ScriptName but ships NO code for
 --   it; there is nothing to port. Dangling references, left blank on purpose.
@@ -56,3 +55,66 @@ WHERE entry IN (39198, 39199, 39200, 39201);
 -- The 39203/39204/39205 "_2" variants the donor also pointed at this script were
 -- never collected into our DB, so there is nothing to wire for them yet; they are
 -- part of the same wave-2 closure gap.
+
+-- ---- q14126 "Life Savings" ----
+-- Sassy's gossip option casts 70321 on the player: the car appears, she drives, the
+-- player sits beside her, and the script takes them from headquarters to the yacht.
+-- The spell side of it is dbc/[I-313]_spell.sql.
+UPDATE creature_template SET
+  `ScriptName` = 'npc_zep_life_savings_hot_rod'
+WHERE entry = 37676;
+
+-- Start of the drive: first point of the donor path (-8419.166 1335.844 102.48).
+DELETE FROM spell_target_position WHERE ID = 70321;
+INSERT INTO spell_target_position (`ID`, `EffectIndex`, `MapID`, `PositionX`, `PositionY`, `PositionZ`, `Orientation`) VALUES
+  (70321, 0, 1, -8952.4993, -11464.156, 102.48, 0);
+
+-- The Sassy at the wheel. The donor script summons her, so the port never saw her.
+-- Unit flags 768 = cannot be attacked by players or creatures (ours: the car drives
+-- through a burning city, and she would drop into combat).
+DELETE FROM creature_template WHERE entry = 37680;
+INSERT INTO creature_template SET
+  `entry` = 37680,
+  `name` = 'Sassy Hardwrench',
+  `subname` = 'Your Executive Assistant',
+  `minlevel` = 5,
+  `maxlevel` = 5,
+  `exp` = 0,
+  `faction` = 35,
+  `npcflag` = 0,
+  `speed_walk` = 1,
+  `speed_run` = 1.14286,
+  `speed_swim` = 1,
+  `speed_flight` = 1.14286,
+  `detection_range` = 18,
+  `rank` = 0,
+  `DamageModifier` = 0.75,
+  `BaseAttackTime` = 2000,
+  `RangeAttackTime` = 2000,
+  `BaseVariance` = 1,
+  `RangeVariance` = 1,
+  `unit_class` = 1,
+  `unit_flags` = 768,
+  `unit_flags2` = 2048,
+  `type` = 7,
+  `VehicleId` = 0,
+  `AIName` = '',
+  `MovementType` = 0,
+  `HoverHeight` = 1,
+  `HealthModifier` = 1,
+  `ManaModifier` = 1,
+  `ArmorModifier` = 1,
+  `ExperienceModifier` = 1,
+  `RegenHealth` = 1,
+  `ScriptName` = '',
+  `VerifiedBuild` = 0;
+
+DELETE FROM creature_template_model WHERE CreatureID = 37680;
+INSERT INTO creature_template_model (`CreatureID`, `Idx`, `CreatureDisplayID`, `DisplayScale`, `Probability`, `VerifiedBuild`) VALUES
+  (37680, 0, 29464, 1, 1, 0);
+
+DELETE FROM creature_text WHERE CreatureID = 37680;
+INSERT INTO creature_text (`CreatureID`, `GroupID`, `ID`, `Text`, `Type`, `Language`, `Probability`, `Emote`, `Duration`, `Sound`, `BroadcastTextId`, `TextRange`, `comment`) VALUES
+  (37680, 0, 0, 'We''ll have to go around.', 12, 0, 100, 0, 0, 0, 0, 0, 'Sassy Hardwrench - drive to the yacht, at the blocked road'),
+  (37680, 1, 0, 'OUT OF THE WAY!', 14, 0, 100, 0, 0, 0, 0, 0, 'Sassy Hardwrench - drive to the yacht, turning back'),
+  (37680, 2, 0, 'Here we are, safe and... OH NO! We''ve been double-crossed!', 12, 0, 100, 0, 0, 0, 0, 0, 'Sassy Hardwrench - drive to the yacht, on the deck');
