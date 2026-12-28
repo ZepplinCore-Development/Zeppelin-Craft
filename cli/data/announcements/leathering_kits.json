@@ -3,22 +3,22 @@
  "kicker": "New feature",
  "title": "Leathering Kits",
  "opener": "Leatherworkers can now earn five Leathering Kits that cut crafting time by up to 50%.",
- "blurb": "Leatherworkers can now earn five Leathering Kits through quests. Keep one in your bags and your Leatherworking recipes take less time to craft.",
+ "blurb": "Leatherworkers can now earn five Leathering Kits through quests. Keep your kit in your bags while you craft.",
  "points": [
   "New quests at skill 75, 150 and 225 from Leatherworking trainers in the capital cities, at 300 in Outland and at 375 in Dalaran",
   "Bring 5 hides or leathers and 5 armor kits; from the second kit on, you also trade in your old one",
-  "Each tier takes off another 10%, from 10% with Journeyman to 50% with Grand Master",
   "Only your best kit counts",
   "Lost your kit? Leatherworking suppliers sell replacements for the ones you have earned"
  ],
  "panels": [
   {
-   "items": [{"entry": 57612, "with": []}, {"entry": 57613, "with": []}, {"entry": 57614, "with": []}],
-   "caption": "Journeyman (skill 75), Expert (150) and Artisan (225)"
-  },
-  {
-   "items": [{"entry": 57615, "with": []}, {"entry": 57616, "with": []}],
-   "caption": "Master (skill 300) and Grand Master (375)"
+   "tiers": [
+    {"entry": 57612, "points": ["-10% crafting time"]},
+    {"entry": 57613, "points": ["-20% crafting time"]},
+    {"entry": 57614, "points": ["-30% crafting time"]},
+    {"entry": 57615, "points": ["-40% crafting time"]},
+    {"entry": 57616, "points": ["-50% crafting time"]}
+   ]
   }
  ],
  "issue": "ACF-001F"
