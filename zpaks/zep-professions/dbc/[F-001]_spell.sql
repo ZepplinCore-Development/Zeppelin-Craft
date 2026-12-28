@@ -2506,19 +2506,7 @@ INSERT INTO `spell` SET
 -- skill / 5 as the level, so from skill 50 a Worgen's own client got 0 s and skipped the cast animation.
 UPDATE spell SET spell_class_set = 14, spell_class_mask_1 = 8, cast_time_index = 5 WHERE ID IN (8613, 8617, 8618, 10768, 32678, 50305);
 
--- Retarget the Worgen racial Flayer (68978) onto the relocated Skinning family.
--- mod-worgoblin INSERTs Flayer as SpellFamily 3 (Mage) with its cast-time spellmod
--- (effect 2, aura 107, SPELLMOD_CASTING_TIME) aimed at mask_3 bit 6 — the family it
--- also (over-broadly) assigns Skinning. We move Skinning to the Professions family
--- (14, mask_1 bit 8) above, so Flayer must follow or it stops reducing Skinning cast
--- time. Move family -> 14 and the effect-2 mask from b_3 (mask_3 bit6) to b_1 (mask_1
--- bit 8 = Skinning), matching the knife spellmods (91240-91243). effect_1 is a flat
--- MOD_SKILL (skill 393) and is family-independent, so it is left untouched. F-001
--- (priority 100) applies after worgoblin (20), so this UPDATE wins on rebuild.
-UPDATE spell SET spell_class_set = 14,
-    effect_spell_class_mask_b_1 = 8,
-    effect_spell_class_mask_b_3 = 0
-WHERE ID = 68978;
+-- The Worgen racial Flayer (68978) is retargeted onto this family in [F-259]_spell.sql.
 
 -- Tag tailoring crafting spells with SpellFamily 14, mask 32 (Tailoring)
 -- Required for cast time reduction aura from Tailoring Needles to affect crafting recipes
