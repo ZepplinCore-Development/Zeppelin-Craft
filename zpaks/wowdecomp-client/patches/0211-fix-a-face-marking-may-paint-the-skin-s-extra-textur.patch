@@ -1,0 +1,77 @@
+From 0eb537515c300db7c347f195e74150b3ca6b6deb Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Tue, 29 Dec 2026 05:22:57 +0800
+Subject: [PATCH] fix: a face marking may paint the skin's extra texture too,
+ ears and under the jaw (ACI-461)
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
+---
+ .../ComponentCore/CharacterComponent.cpp      | 37 +++++++++++++++++++
+ 1 file changed, 37 insertions(+)
+
+diff --git a/WoW/Common/ComponentCore/CharacterComponent.cpp b/WoW/Common/ComponentCore/CharacterComponent.cpp
+index 04da0e2b..0b2816e8 100644
+--- a/WoW/Common/ComponentCore/CharacterComponent.cpp
++++ b/WoW/Common/ComponentCore/CharacterComponent.cpp
+@@ -1958,6 +1958,10 @@ void CCharacterComponent::LoadFaceLayers(const char* debug) {
+ 
+     this->m_flags |= 0x4;   // geosets: the eye glow may come or go
+ 
++    if (this->m_data.m_model) {
++        this->ReplaceExtraSkinTexture(debug);   // ACI-461: a face marking may paint the extra texture too
++    }
++
+     // the full layers cover the whole character texture: every section is redrawn when one changes
+     for (COMPONENT_VARIATIONS layer : FULL_LAYERS) {
+         bool had = this->m_baseVariation[layer].m_texture[0] != nullptr;
+@@ -2067,6 +2071,38 @@ static int32_t GetConditionalGeoset(CharacterPreferences* prefs) {
+     return 1;
+ }
+ 
++// Not in the original (F-151, ACI-461): the marking layers only reach the composited skin, but HD heads draw the ears
++// and the skin under the jaw from the skin's own extra texture. When the face marking has a painted copy of it, s_path
++// is pointed there: "<extra>_<marking file name from Mark on>.blp", e.g. TrollFemaleSkin00_22_Extra_MarkFace22.blp.
++static void ZepMarkedExtraPath(const CharacterPreferences& prefs) {
++    if (!prefs.m_markingId) {
++        return;
++    }
++
++    CharSectionsRec* rec = ComponentGetSectionsRecord(CCharacterComponent::s_chrVarArray, prefs.m_raceID, prefs.m_sexID, VARIATION_MARKINGS, prefs.m_markingId, 0, nullptr);
++
++    if (!rec || !rec->m_textureName[0]) {
++        return;
++    }
++
++    const char* fileName = strrchr(rec->m_textureName[0], '\\');
++    const char* mark = strstr(fileName ? fileName : rec->m_textureName[0], "Mark");
++    size_t length = strlen(s_path);
++
++    if (!mark || length < 4 || length + strlen(mark) + 2 > sizeof(s_path)) {
++        return;
++    }
++
++    char plain[sizeof(s_path)];
++    strcpy(plain, s_path);
++    s_path[length - 4] = '_';           // over ".blp"; the marking's name brings its own
++    strcpy(s_path + length - 3, mark);
++
++    if (!SFile::FileExists(s_path)) {
++        strcpy(s_path, plain);
++    }
++}
++
+ // VERIFY: 4a5d8b79 manual
+ // OFFSET: 0x004EA0B0
+ void CCharacterComponent::ReplaceExtraSkinTexture(const char* debug) {
+@@ -2081,6 +2117,7 @@ void CCharacterComponent::ReplaceExtraSkinTexture(const char* debug) {
+     }
+ 
+     strcpy(s_pathEnd, textureName);
++    ZepMarkedExtraPath(this->m_data.m_preferences);     // Not in the original (F-151)
+     CTexture* texture = CreateTexture(s_path, &s_status);
+ 
+     if (texture) {
+-- 
+2.34.1
+

@@ -551,6 +551,46 @@ def underwear_cloth_cmd(ctx, race, sex, colours, write):
 
 
 # =============================================================================
+# build marked-extra (ACI-461)
+# =============================================================================
+
+@build.command('marked-extra')
+@click.option('--write', is_flag=True, help='Write the textures (default: report only)')
+@click.option('--preview', type=click.Path(dir_okay=False), help='Save a sheet of the painted textures (PNG)')
+@click.pass_context
+def marked_extra_cmd(ctx, write, preview):
+    """Paint a face marking onto the skins' _Extra textures (ears and the skin under the jaw of HD heads).
+
+    The client lays markings on the composited skin only. When <extra>_Mark<...>.blp exists beside a skin's
+    _Extra texture, the source client draws it in place of the plain one while that face marking is chosen.
+    This writes those copies for every marking in PAINT (cli/lib/marked_extra.py) into zep-skin-expansion's
+    source-assets and parsed-assets. Pack PATCH-L after it; no DBC row is needed.
+
+    \b
+    - Needs a client exe with the ACI-461 change; older ones ignore the files.
+    - The paint belongs to the FACE marking: a body marking alone leaves ears and jaw plain.
+    - A new skin colour for that sub-race goes into the colours of PAINT, or its ears stay plain.
+    - The files are gitignored: re-run after mod907_import.py changes an _Extra texture.
+    """
+    import importlib.util
+    from commands.wardrobe import _dbc_query_fn
+    from lib import marked_extra
+    craft = Path(ctx.obj['craft_root'])
+    spec = importlib.util.spec_from_file_location('subrace_icons', craft / 'Scripts' / 'Character Skins' / 'subrace_icons.py')
+    icons = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(icons)
+    done = marked_extra.run(craft, _dbc_query_fn('live'), icons.write_blp_rgba, write)
+    for rel, _, share in done:
+        click.echo(f"{'wrote' if write else 'would write'} {rel}: {share:.0%} painted")
+    if preview:
+        from PIL import Image
+        sheet = Image.new('RGB', (6 * 400, (len(done) + 5) // 6 * 400))
+        for i, (_, im, _) in enumerate(done):
+            sheet.paste(im.resize((396, 396)), (i % 6 * 400, i // 6 * 400))
+        sheet.save(preview)
+
+
+# =============================================================================
 # build clean-skin (ACI-456)
 # =============================================================================
 
