@@ -407,9 +407,6 @@ for race, subs in pairs(CHAR_CREATE_MARK_GATES) do
 end
 -- skin colours with markings still baked in: the marking rows (7 face, 8 body) they turn off (ACI-434)
 CHAR_CREATE_BAKED_SKINS = {
-	["NIGHTELF"] = {
-		FEMALE = { [39] = {7}, [40] = {7}, [41] = {7}, [42] = {7}, [43] = {7} },
-	},
 };
 -- END GENERATED marking gates
 

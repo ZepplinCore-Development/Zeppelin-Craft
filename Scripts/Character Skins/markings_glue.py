@@ -23,11 +23,9 @@ SEXES = {'Male': 'MALE', 'Female': 'FEMALE'}
 # Baked skins not yet split: (race, sex) -> skin colour (CharSections color_index) -> customization rows turned off
 # (7 = Face Markings, 8 = Body Markings). Found by `zep build skin-check --baked` and the 2026-11-02 creator pass
 # (ACI-456, creator positions 1-based over the sub-race's colours). A colour leaves this list when its split ships.
-BAKED = {
-    ('NIGHTELF', 'FEMALE'): {
-        39: (7,), 40: (7,), 41: (7,), 42: (7,), 43: (7,),   # Cenarion skins 1-5: face textures carry markings
-    },
-}
+# Empty since 2026-12-28. Night elf F 39-43 (Cenarion) were listed by mistake: their faces match the plain colours; the
+# paint seen on them was a layer (Face Markings without "None", or the stock Markings row, which starts at random).
+BAKED = {}
 
 
 # Creator choices taken out of a sub-race's gate (race, sub-race, sex, customization index) -> values, applied over

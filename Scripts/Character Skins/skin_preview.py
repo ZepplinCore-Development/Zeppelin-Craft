@@ -403,7 +403,6 @@ def main():
     work = viewer.work
     items = [(str(c), *bake(files, query, a.race, a.sex, c, a.face, layers)) for c in colours]
     viewer.strip(a.race, a.sex, items, {'_front': (0, 0.08, 1.05), '_body': (0.6, 0.15, 1.15)})
-    viewer.close()
 
     T, COLS = 260, 12                                     # a row of the sheet = up to COLS colours, face over body
     rows = -(-len(colours) // COLS)
@@ -417,6 +416,7 @@ def main():
         w, h = body.size
         sheet.paste(body.crop((w * 0.1, h * 0.05, w * 0.9, h * 0.95)).resize((T, T)), (x, y + 18 + T))
         d.text((x + 4, y + 3), f'race {a.race} sex {a.sex} colour {c}', fill=(255, 255, 0))
+    viewer.close()                                        # deletes its work folder: only after the shots are read
     sheet.save(a.out)
     print(a.out)
 

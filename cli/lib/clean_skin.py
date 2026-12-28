@@ -33,6 +33,12 @@ CLEAN = {
     (4, 1, 29): dict(new=48, base=5, id=114200, cloth_from=19, cloth_seed=14, move_from=(38,),
                      note='Illidari female skin 5, dark blue rune skin; replaces clean colour 38'),
 }
+# Single faces whose shipped texture is a poor recolour (contour rings), rebuilt in place from a stock colour's same face
+# type: (race, sex, colour, face type) -> base colour, colours that share its files. Same file names, no SQL. Run again
+# after mod907_import.py or accessories.py, which write the poor version.
+FACES = {
+    (4, 1, 34, 12): dict(base=5, also=(43,)),        # Cenarion female skin 5, death knight face 4 (ACI-456)
+}
 ID_SPAN = 40
 FOLDERS = {1: 'Human', 3: 'Dwarf', 4: 'NightElf', 5: 'Scourge', 6: 'Tauren', 7: 'Gnome', 8: 'Troll',
            10: 'BloodElf', 11: 'Draenei'}
@@ -212,6 +218,24 @@ def run(craft: Path, query, resolver, write_blp, eye_island, write=False):
                       f'UPDATE characters SET skin = {new} WHERE race = {race} AND gender = {sex} AND skin = {old};']
         report.append(f'{FOLDERS[race]} {sx} {baked} -> {new}: {len(rows[base])} rows, {len(done)} textures from '
                       f'colour {base}, head art match {curve[3]:.3f}')
+    for (race, sex, colour, kind), e in sorted(FACES.items()):
+        def one(c, section, t):
+            r = query(f'SELECT texture_1, texture_2 FROM charsections WHERE race = {race} AND gender = {sex} AND '
+                      f'base_section = {section} AND type = {t} AND color_index = {c} ORDER BY id DESC LIMIT 1')[0]
+            return [r[k].replace('\\\\', '\\') for k in ('texture_1', 'texture_2')]
+
+        def art(p):
+            return read_blp(resolver.find(p)).convert('RGBA')
+
+        curve = tone_curve(art(one(e['base'], 0, 0)[1]), art(one(colour, 0, 0)[1]))
+        source = one(e['base'], 1, kind)
+        for c in (colour, *e['also']):
+            for path, name in zip(source, one(c, 1, kind)):
+                a = np.asarray(art(path)).astype(np.float32)
+                out = apply_curve(a[..., :3], curve, detail=1.0)
+                images[name] = Image.fromarray(np.dstack([out, a[..., 3]]).round().clip(0, 255).astype(np.uint8), 'RGBA')
+        report.append(f'{FOLDERS[race]} {("Male", "Female")[sex]} {colour} face type {kind}: rebuilt from colour '
+                      f"{e['base']}, head art match {curve[3]:.3f}")
     if write:
         for name, im in images.items():
             rel = name.replace('\\', '/')
