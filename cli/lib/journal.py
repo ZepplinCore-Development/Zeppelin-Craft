@@ -997,6 +997,12 @@ def build(report: Optional[list] = None, refresh_retail: bool = False,
     journal_zones.build(db, loot, text, _load_items, _world_map_tiles()[1], THRESHOLDS['custom_item_min_id'],
                         ITEM_BLACKLIST, out_inst, out_enc, used_items, stats,
                         zpak_dir=Path(__file__).resolve().parents[2] / 'zpaks' / 'zep-options', report=report)
+    # the camera of each creature's model, for moving and zooming it in the panel (cli/lib/journal_camera.py)
+    from lib import journal_camera
+    cams = journal_camera.views(db, [e['creature'] for e in out_enc], report)
+    for e in out_enc:
+        e['cam'] = cams.get(e['creature'])
+    stats['cameras'] = len(cams)
     if collect is not None:
         collect.update(instances=out_inst, encounters=out_enc, items=loot.items, ct=ct)
     lua = _emit(out_inst, out_enc, {i: loot.items[i] for i in used_items}, icons)
@@ -1105,6 +1111,7 @@ def _emit(instances, encounters, items, icons) -> str:
          '--   instances[i].zone = AreaTable zone id: an open-world zone (rares + world bosses); its map = <dmap>\\<dmap><1..12>, encounters[i].pins = { x, y, ... } (0-1 on that map) = its camps, mark = { x, y } its one marker on the zone page, level = "23" or "60-61", paths = { { x, y, ... } } patrol routes (closed), quests = { questId, ... } the trophy quests of a rare (green tick when one is done), instances[i].art = Interface\\ZepJournal\\<art> zone card (256x128)',
          '--   encounters[i] = { name, creature, loot = { [difficulty] = { itemId, chance x10, pool, ... } } (pool 0 = rolls alone, n = pool n), picks = { [difficulty] = { items pool n drops } }, desc,'
          ' sections = { { depth, kind (1 creature, 2 ability, 3 overview), title, body, icon, spellId[, when[, { difficulties } or false[, { [difficulty] = variant spellId }]]] } } }',
+         '--   encounters[i].cam = { distance, target y, target z, fov, max zoom } of the creature\'s model (cli/lib/journal_camera.py)',
          '--   ZepJournalItems[id] = { name, quality, icon, inventoryType, class, subclass, allowableClass, itemLevel }',
          'ZepJournalData = {',
          '\ttiers = { ' + ', '.join(_lua_str(e) for e in EXPANSIONS) + ' },',
@@ -1132,6 +1139,7 @@ def _emit(instances, encounters, items, icons) -> str:
         L.append(f"\t\t{{ name = {_lua_str(e['name'])}, creature = {e['creature']}, loot = {{ {', '.join(parts)} }}, picks = {{ {picks} }}, "
                  + ("trash = true, " if e.get('trash') else "") + ("optional = true, " if e.get('optional') else "")
                  + (f"only = {{ {', '.join(map(str, e['only']))} }}, " if e.get('only') else "")
+                 + (f"cam = {{ {', '.join(f'{v:.4g}' for v in e['cam'])} }}, " if e.get('cam') else "")
                  + (f"level = {_lua_str(e['level'])}, " if e.get('level') else "")
                  + (f"quests = {{ {', '.join(map(str, e['quests']))} }}, " if e.get('quests') else "")
                  + (f"pins = {{ {', '.join(f'{x}, {y}' for x, y in e['pins'])} }}, " if e.get('pins') else "")
