@@ -11,7 +11,7 @@
 --   66202 Azeroth Mythic Armor Cache     66203 Azeroth Mythic Weapon Cache
 --
 -- Quests per `lfg_dungeon_rewards`: dungeon 401 = 90003 / 90004, dungeon 406 = 90005 / 90006.
--- Azerite Shards (58302): Heroic 5, Mythic 8, every run.
+-- Azerite Shards (58302): Heroic 5 first, 3 on repeats; Mythic 8 first, 5 on repeats (ACF-061).
 
 -- Heroic 1st-of-day
 UPDATE `quest_template` SET
@@ -25,7 +25,7 @@ WHERE `ID` = 90003;
 UPDATE `quest_template` SET
     `RewardItem1` = 66200, `RewardAmount1` = 1,
     `RewardItem2` = 66201, `RewardAmount2` = 1,
-    `RewardItem3` = 58302, `RewardAmount3` = 5,
+    `RewardItem3` = 58302, `RewardAmount3` = 3,
     `RewardItem4` = 0,     `RewardAmount4` = 0
 WHERE `ID` = 90004;
 
@@ -41,6 +41,6 @@ WHERE `ID` = 90005;
 UPDATE `quest_template` SET
     `RewardItem1` = 66202, `RewardAmount1` = 1,
     `RewardItem2` = 66203, `RewardAmount2` = 1,
-    `RewardItem3` = 58302, `RewardAmount3` = 8,
+    `RewardItem3` = 58302, `RewardAmount3` = 5,
     `RewardItem4` = 0,     `RewardAmount4` = 0
 WHERE `ID` = 90006;

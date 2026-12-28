@@ -236,6 +236,27 @@ SET @CLASSIC_HEROIC_SATCHEL = 58300,
 
     -- Mythic Outland Quests
 
+-- Northrend Quests (stock Emblem rewards stay in RewardItem1)
+    -- Normal Northrend Quests
+        -- Daily Normal Random (1st)
+            UPDATE `quest_template` SET
+            `RewardItem2` = @AZERITE_SHARD,
+            `RewardAmount2` = 3
+            WHERE `ID` = 24790;
+
+    -- Heroic Northrend Quests
+        -- Daily Heroic Random (1st)
+            UPDATE `quest_template` SET
+            `RewardItem2` = @AZERITE_SHARD,
+            `RewardAmount2` = 5
+            WHERE `ID` = 24788;
+
+        -- Daily Heroic Random (Nth)
+            UPDATE `quest_template` SET
+            `RewardItem2` = @AZERITE_SHARD,
+            `RewardAmount2` = 3
+            WHERE `ID` = 24789;
+
 -- LFG Rewards
 
     DELETE FROM `lfg_dungeon_rewards` WHERE `dungeonId` IN (258, 259, 260, 261, 262);
