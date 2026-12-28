@@ -443,7 +443,8 @@ def item_purge_whites(ctx, dry_run):
 
     Items stay white (core patch 0033 lowers the disenchant quality gate);
     each gets a 'Disenchantable.' description as the signal and no stats, so
-    whites never compete with greens. Items with stock flavor text keep it.
+    whites never compete with greens. Materials follow item level: each item
+    uses the disenchant table of a stock green of its class and level. Items with stock flavor text keep it.
     Vendor-sold items are excluded and reverted to stock.
     Re-run after adding white gear or changing vendor stock.
     """
