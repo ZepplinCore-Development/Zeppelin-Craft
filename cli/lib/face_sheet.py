@@ -8,13 +8,15 @@ An announcement spec lists them under "sheets"; `zep world announce faces KEY` r
   skin      CharSections colour (refused unless its live row is playable: flag 0x1)
   hair      hair style (CharHairGeosets variation)      hair_colour  CharSections section 3 colour
   mark      Face Markings value (base_section 6)
+  eye       eye colour (base_section 5 type; left out = the eyes painted on the face, which the creator may not offer)
   features  split facial features: {slot: choice index} of Zeppelin/CharCustomizations.txt (0 = none)
   yaw / centre / half / x   head turn in degrees (20) / camera height and half height / sideways shift in yards
             (default: from the model top)
 
 The textures and geosets are the live DBC's and the shipped HD model's; the body stands in the first frame of Stand
-(the females' rest pose has closed eyes). Draws head shots only: no armour, no eye colour choice, no eye glow.
-Whether a sub-race offers the colour is glue data (CHAR_CREATE_SUBRACES in CharacterCreate.lua): check it by hand.
+(the females' rest pose has closed eyes). Draws head shots only: no armour, no eye glow. Whether a
+sub-race offers a skin, eye or marking is glue data (CHAR_CREATE_SUBRACES, CHAR_CREATE_MARK_GATES in
+CharacterCreate.lua): check it by hand.
 """
 import importlib
 import os
@@ -24,6 +26,7 @@ from pathlib import Path
 CRAFT = Path(__file__).resolve().parents[2]
 SKINS = CRAFT / 'Scripts' / 'Character Skins'
 CUSTOM = CRAFT / 'zpaks' / 'zep-skin-expansion' / 'mpq' / 'source-assets' / 'Zeppelin' / 'CharCustomizations.txt'
+PARSED = CRAFT / 'zpaks' / 'zep-hd-curated' / 'mpq' / 'parsed-assets'
 TILE, OVERSAMPLE = 400, 3
 BARE = {401, 501, 701, 702, 802, 902, 1002, 1102, 1202, 1301, 1502}          # the undressed body and its ears
 STAND = 0
@@ -49,6 +52,8 @@ def _renderer(race: int, sex: int):
     os.environ['ZR'], os.environ['ZS'] = str(race), str(sex)
     sys.modules.pop('facial_render', None)
     r = importlib.import_module('facial_render')
+    find, shipped = r.files.find, r.sp.FileResolver([PARSED], ('creature',))          # pack textures ship from parsed-assets only
+    r.files.find = lambda path: find(path) or shipped.find(path)
     mats = np.array(bone_matrices(r.m, STAND), np.float32)
     w = r.raw[:, 12:16].astype(np.float32)
     w /= np.maximum(w.sum(1, keepdims=True), 1)
@@ -72,6 +77,11 @@ def _tile(r, t: dict):
         raise ValueError(f'race {r.RACE} sex {sex}: no hair style {style}')
     colour = int(t.get('hair_colour', 0))
     canvas, extra = r.sp.bake(r.files, r.query, r.RACE, sex, skin, int(t.get('face', 0)), (int(t.get('mark', 0)), 0, 0))
+    if t.get('eye') is not None:
+        eyes = r.section_rows(5, int(t['eye']), 0)
+        if not eyes:
+            raise ValueError(f'race {r.RACE} sex {sex}: no eye colour {t["eye"]}')
+        r.put_face(canvas, eyes)
     geosets, offered = BARE | {int(hair[0]['geoset'])}, choices(r.RACE, sex)
     for slot, n in t.get('features', {}).items():
         geoset, piece = offered[int(slot)][int(n)]
