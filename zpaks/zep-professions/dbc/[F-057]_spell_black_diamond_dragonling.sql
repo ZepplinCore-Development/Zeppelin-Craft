@@ -37,6 +37,8 @@ INSERT INTO `spell` SET
     `effect_damage_multiplier_2` = 1.0,
     `effect_damage_multiplier_3` = 1.0,
     `totem_category_1` = 191,
+    `spell_class_set` = 14,
+    `spell_class_mask_1` = 512,
     `school_mask` = 1,
     `effect_bonus_multiplier_3` = 1.0;
 

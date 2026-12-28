@@ -3642,14 +3642,17 @@ UPDATE spell s JOIN skilllineability sla ON s.ID = sla.spell_id
   WHERE sla.skill_line = 171 AND s.effect_1 = 24 AND s.spell_class_set = 0;
 
 -- Jewelcrafting crafting spells (skill_line 755) -> spell_class_set=14, spell_class_mask_1 bit 9
+-- effect_1 = 157 (Create Item 2): cuts of the Northrend uncommon gems, Prismatic Black Diamond
 UPDATE spell s JOIN skilllineability sla ON s.ID = sla.spell_id
   SET s.spell_class_set = 14, s.spell_class_mask_1 = s.spell_class_mask_1 | 512
-  WHERE sla.skill_line = 755 AND s.effect_1 = 24 AND s.spell_class_set = 0;
+  WHERE sla.skill_line = 755 AND s.effect_1 IN (24, 157) AND s.spell_class_set = 0;
 
 -- Inscription crafting spells (skill_line 773) -> spell_class_set=14, spell_class_mask_1 bit 11
+-- effect_1 = 157 (Create Item 2): tarots, Darkmoon cards, Rituals of the New Moon, and both
+-- Inscription Research spells (61177, 61288)
 UPDATE spell s JOIN skilllineability sla ON s.ID = sla.spell_id
   SET s.spell_class_set = 14, s.spell_class_mask_1 = s.spell_class_mask_1 | 1024
-  WHERE sla.skill_line = 773 AND s.effect_1 = 24 AND s.spell_class_set = 0;
+  WHERE sla.skill_line = 773 AND s.effect_1 IN (24, 157) AND s.spell_class_set = 0;
 
 -- Tailoring crafting spells (skill_line 197) -> spell_class_set=14, spell_class_mask_1 bit 5
 UPDATE spell s JOIN skilllineability sla ON s.ID = sla.spell_id
@@ -3754,14 +3757,3 @@ UPDATE `spell`
 SET `totem_1` = 0,
     `totem_category_1` = 222
 WHERE `totem_1` = 20824;
-
--- =====================================================
--- F-001: Inscription Research benefits from Writing Table cast-time reduction
--- Tag Minor Inscription Research (61288) into SpellFamilyName 14 + family-flag
--- bit 11 (1024) so the Writing Table SPELLMOD_CASTING_TIME modifier
--- (91248-91251) reduces its 3s cast, the same as other inscription recipes.
--- Northrend Research (61177) left untagged: still cooldown-gated, so a
--- cast-time cut is moot.
--- =====================================================
-UPDATE `spell` SET `spell_class_set` = 14, `spell_class_mask_1` = 1024 WHERE `id` = 61288;
-

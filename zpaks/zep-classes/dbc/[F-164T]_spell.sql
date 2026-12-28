@@ -182,6 +182,8 @@ INSERT INTO `spell` SET
     `equipped_item_class` = -1,
     `effect_1` = 24,
     `effect_item_type_1` = 57496,
+    `spell_class_set` = 14,
+    `spell_class_mask_1` = 1024,
     `effect_die_sides_1` = 1,
     `effect_implicit_target_a_1` = 1,
     `reagent_1` = 43120,
