@@ -1025,6 +1025,7 @@
     {
       "key": "crusty",
       "entry": 18241,
+      "rare_stats": true,
       "abilities": [
         {"spell": 53547, "note": "Pin (Rank 5)", "first": [4000, 6000], "repeat": [12000, 15000]}
       ],

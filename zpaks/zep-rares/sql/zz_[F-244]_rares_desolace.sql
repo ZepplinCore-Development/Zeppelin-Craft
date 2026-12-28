@@ -3,11 +3,11 @@
 -- Owned ranges: entries 9440500-9440599, guids 14400500-14400599, pools 244100-244119, quests 244200-244239, items 86000-86079.
 
 -- Stock rare elites in the zone -> rank 4 rare (Zeppelin has no open-world elites), named_solo_fight multipliers
+UPDATE `creature_template` SET `rank` = 4, `HealthModifier` = 2.25, `DamageModifier` = 2.15, `AIName` = 'SmartAI' WHERE `entry` = 18241;
 UPDATE `creature_template` SET `AIName` = 'SmartAI' WHERE `entry` = 14226;
 UPDATE `creature_template` SET `AIName` = 'SmartAI' WHERE `entry` = 14227;
 UPDATE `creature_template` SET `AIName` = 'SmartAI' WHERE `entry` = 14228;
 UPDATE `creature_template` SET `AIName` = 'SmartAI' WHERE `entry` = 14229;
-UPDATE `creature_template` SET `AIName` = 'SmartAI' WHERE `entry` = 18241;
 
 -- Clean the zone's owned ranges
 DELETE FROM `creature_template` WHERE `entry` BETWEEN 9440500 AND 9440599;

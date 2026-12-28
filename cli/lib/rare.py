@@ -944,11 +944,14 @@ def build(plan):
 
     a("-- Stock rare elites in the zone -> rank 4 rare (Zeppelin has no open-world elites), named_solo_fight multipliers\n")
     smart = [st['entry'] for st in plan.get('stock_trophies', []) if st.get('abilities')]
-    for e in plan['demote']:
+    # plan key `rare_stats` on a stock rare: same multipliers for one whose stock health / damage is a normal mob's (ACI-607)
+    boosted = plan['demote'] + [st['entry'] for st in plan.get('stock_trophies', [])
+                                if st.get('rare_stats') and st['entry'] not in plan['demote']]
+    for e in boosted:
         a(f"UPDATE `creature_template` SET `rank` = 4, `HealthModifier` = {RARE_HEALTH}, `DamageModifier` = {RARE_DAMAGE}"
           f"{', `AIName` = ' + repr('SmartAI') if e in smart else ''} WHERE `entry` = {e};\n")
     for e in smart:
-        if e not in plan['demote']:
+        if e not in boosted:
             a(f"UPDATE `creature_template` SET `AIName` = 'SmartAI' WHERE `entry` = {e};\n")
     a('\n-- Clean the zone\'s owned ranges\n')
     for tbl, col in (('creature_template', 'entry'), ('creature_template_model', 'CreatureID'),
