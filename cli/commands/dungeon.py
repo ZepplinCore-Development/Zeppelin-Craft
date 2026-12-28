@@ -78,7 +78,9 @@ def dungeon_quests(ctx, output, quiet):
 
     Reads quest definitions from cli/lib/dungeon/data/Dungeon Daily Quests.csv
     and generates quest templates, pool assignments, boss loot tables, NPC links,
-    and POI entries for 80 daily quests across 40 dungeons.
+    and POI entries for the Normal quests, and for the Mythic quests (F-018A) in
+    a second file next to it, zz_[F-018A]_daily_mythic_dungeon_quests.sql. Apply that one
+    after the F-074 / F-179 loot files, which rebuild the Mythic loot tables.
 
     Examples:
         zep world dungeon quests
@@ -99,13 +101,13 @@ def dungeon_quests(ctx, output, quiet):
 
     try:
         from lib.dungeon.quests import run
-        quest_count, _ = run(
+        quest_count, mythic_count = run(
             output_path=output_path,
             verbose=not quiet
         )
 
         click.echo()
-        click.echo(f"Processed: {quest_count} quests")
+        click.echo(f"Processed: {quest_count} quests ({mythic_count} Mythic)")
         click.echo(click.style(f"Output written: {output_path}", fg='green'))
 
     except FileNotFoundError as e:

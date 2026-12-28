@@ -77,3 +77,65 @@
 441230,Mechanar,Sha'tar,58743,Arcane Abacus,138439,"Mah''duun has heard of a valuable artifact in the Mechanar sought by the Sha''tar. Pathaleon the Calculator possesses an Arcane Abacus, a tool the Sunfury are using to dangerous ends.$B$BYour task is to infiltrate the Mechanar, defeat Pathaleon, and recover the Abacus. Your reward will be substantial.$B$BTake this teleport orb; it will transport you directly to the dungeon.",3845,Pathaleon the Calculator,19220,1,72,300020,69,70,Outland Normal
 441231,Arcatraz,Sha'tar,58744,Qiraji Hive Mind,135423,"Mah''duun knows your next mission. Harbinger Skyriss, in the Arcatraz, possesses a Qiraji Hive Mind. The Sha''tar seek to study how Skyriss infiltrated the minds of the Wardens.$B$BVenture into the Arcatraz, defeat Skyriss, and bring me the Qiraji Hive Mind. Your efforts will be richly rewarded.$B$BHere, take this teleport orb to transport yourself directly to the dungeon.",3845,Harbinger Skyriss,20912,0,72,300020,69,70,Outland Normal
 441232,Magister''s Terrace,Shattered Sun Offensive,58745,Necro-demon Crystal,135973,"Mah''duun knows your final task. The Necro-demon Crystal in the Magister''s Terrace is used to resurrect Kael''thas Sunstrider. The Shattered Sun Offensive requires this crystal to prevent its dark magic from being used again.$B$BVenture into the terrace, defeat Kael''thas, and retrieve the crystal. Your efforts will be richly rewarded.$B$BHere, take this teleport orb to transport yourself directly to the dungeon.",4131,Kael''thas Sunstrider,24664,1,72,300020,69,70,Outland Normal
+441241,Maraudon Orange,Horde,58747,Mythic Razor Petal,148466,,2100,Razorlash,12258,4,63,300021,60,63,Vanilla Mythic
+441242,Maraudon Purple,Horde,58748,Mythic Carved Horn of Remulos,134621,,2100,Celebras the Cursed,12225,4,63,300021,60,63,Vanilla Mythic
+441243,Stormwind Stockade,Horde,58749,Mythic Prison Wallet,33681,,717,Bazil Thredd,1716,4,63,300021,60,63,Vanilla Mythic
+441244,Shadowfang Keep,Horde,58750,Mythic Fangfire Amulet,134413,,209,Archmage Arugal,4275,4,63,300021,60,63,Vanilla Mythic
+441245,Razorfen Kraul,Horde,58751,Mythic Gauntlets of Growth,137053,,1717,Charlga Razorflank,4421,4,63,300021,60,63,Vanilla Mythic
+441246,Razorfen Downs,Horde,58752,Mythic Frozen Bone,135035,,722,Amnennar the Coldbringer,7358,4,63,300021,60,63,Vanilla Mythic
+441247,Wailing Caverns,Horde,58753,Mythic Everliving Spore,140658,,718,Verdan the Everliving,5775,4,63,300021,60,63,Vanilla Mythic
+441248,Ragefire Chasm,Horde,58754,Mythic Searing Stone,145286,,2437,Jergosh the Invoker,11518,4,63,300021,60,63,Vanilla Mythic
+441249,Gnomeregan,Horde,58755,Mythic Plugg Nuts,139111,,133,Mekgineer Thermaplugg,7800,4,63,300021,60,63,Vanilla Mythic
+441250,Blackfathom Deeps,Horde,58756,Mythic Void Pearl,148534,,719,Aku''mai,4829,4,63,300021,60,63,Vanilla Mythic
+441251,Scarlet Monastery Graveyard,Horde,58757,Mythic Bloodfire Amulet,141737,,796,Bloodmage Thalnos,4543,4,63,300021,60,63,Vanilla Mythic
+441252,Uldaman West,Horde,58758,Mythic Resonating Stone of Unity,148088,,1517,Archaedas,2748,4,63,300021,60,63,Vanilla Mythic
+441253,Zul''Farrak,Horde,58759,Mythic Sandfury War Drum,136443,,978,Chief Ukorz Sandscalp,7267,4,63,300021,60,63,Vanilla Mythic
+441254,Sunken Temple Upper,Horde,58760,Mythic Dream Seed,148062,,1417,Shade of Eranikus,5709,4,63,300021,60,63,Vanilla Mythic
+441255,Blackrock Depths Prison,Horde,58761,Mythic Incendiary Core,153546,,1584,Lord Incendius,9017,4,63,300021,60,63,Vanilla Mythic
+441256,Blackrock Spire Lower,Horde,58762,Mythic Wyrmthalak''s War Horn,140886,,1583,Overlord Wyrmthalak,9568,4,63,300021,60,63,Vanilla Mythic
+441257,Dire Maul East,Horde,58763,Mythic Scepter of Sylvan Corruption,140672,,2557,Alzzin the Wildshaper,11492,4,63,300021,60,63,Vanilla Mythic
+441258,Dire Maul West,Horde,58764,Mythic Immol''thar''s Fel Essence,136147,,2557,Immol''thar,11496,4,63,300021,60,63,Vanilla Mythic
+441259,Dire Maul North,Horde,58765,Mythic Gordok''s Skull Goblet,140518,,2557,King Gordok,11501,4,63,300021,60,63,Vanilla Mythic
+441260,Stratholme Living,Horde,58766,Mythic Dathrohan''s Tainted Medallion,136366,,2017,Balnazzar,10813,4,63,300021,60,63,Vanilla Mythic
+441261,Blackrock Spire Upper,Horde,58767,Mythic Black Dragonflight Cipher,135043,,1583,General Drakkisath,10363,4,63,300021,60,63,Vanilla Mythic
+441262,Scarlet Monastery Armory,Horde,58768,Mythic Herod''s War Banner,135378,,796,Herod,3975,4,63,300021,60,63,Vanilla Mythic
+441263,Scarlet Monastery Cathedral,Horde,58769,Mythic Whitemane''s Prayer Book,139331,,796,High Inquisitor Whitemane,3977,4,63,300021,60,63,Vanilla Mythic
+441264,Scarlet Monastery Library,Horde,58770,Mythic Arcane Orb of Doan,139137,,796,Arcanist Doan,6487,4,63,300021,60,63,Vanilla Mythic
+441265,Maraudon Pristine Waters,Horde,58771,Mythic Face of Theradras,149685,,2100,Princess Theradras,12201,4,63,300021,60,63,Vanilla Mythic
+441266,Stratholme Undead,Horde,58772,Mythic Rivendare''s Runeblade,134259,,2017,Baron Rivendare,10440,4,63,300021,60,63,Vanilla Mythic
+441267,Blackrock Depths Upper City,Horde,58773,Mythic Emperor''s Dark Iron Seal,136368,,1584,Emperor Dagran Thaurissan,9019,4,63,300021,60,63,Vanilla Mythic
+441268,Scholomance,Horde,58774,Mythic Gandling''s Plague Formula,135039,,2057,Darkmaster Gandling,1853,4,63,300021,60,63,Vanilla Mythic
+441269,Deadmines,Horde,58775,Mythic Stabby Patty Secret Formula,140306,,1581,Cookie,645,4,63,300021,60,63,Vanilla Mythic
+441270,Uldaman East,Horde,58776,Mythic Titanforged Beacon,134883,,1517,Ironaya,7228,4,63,300021,60,63,Vanilla Mythic
+441271,Sunken Temple Lower,Horde,58777,Mythic Shirvallah''s Tear,141656,,1417,Atal''alarion,8580,4,63,300021,60,63,Vanilla Mythic
+441272,Maraudon Orange,Alliance,58747,Mythic Razor Petal,148466,,2100,Razorlash,12258,4,63,300022,60,63,Vanilla Mythic
+441273,Maraudon Purple,Alliance,58748,Mythic Carved Horn of Remulos,134621,,2100,Celebras the Cursed,12225,4,63,300022,60,63,Vanilla Mythic
+441274,Stormwind Stockade,Alliance,58749,Mythic Prison Wallet,33681,,717,Bazil Thredd,1716,4,63,300022,60,63,Vanilla Mythic
+441275,Shadowfang Keep,Alliance,58750,Mythic Fangfire Amulet,134413,,209,Archmage Arugal,4275,4,63,300022,60,63,Vanilla Mythic
+441276,Razorfen Kraul,Alliance,58751,Mythic Gauntlets of Growth,137053,,1717,Charlga Razorflank,4421,4,63,300022,60,63,Vanilla Mythic
+441277,Razorfen Downs,Alliance,58752,Mythic Frozen Bone,135035,,722,Amnennar the Coldbringer,7358,4,63,300022,60,63,Vanilla Mythic
+441278,Wailing Caverns,Alliance,58753,Mythic Everliving Spore,140658,,718,Verdan the Everliving,5775,4,63,300022,60,63,Vanilla Mythic
+441279,Ragefire Chasm,Alliance,58754,Mythic Searing Stone,145286,,2437,Jergosh the Invoker,11518,4,63,300022,60,63,Vanilla Mythic
+441280,Gnomeregan,Alliance,58755,Mythic Plugg Nuts,139111,,133,Mekgineer Thermaplugg,7800,4,63,300022,60,63,Vanilla Mythic
+441281,Blackfathom Deeps,Alliance,58756,Mythic Void Pearl,148534,,719,Aku''mai,4829,4,63,300022,60,63,Vanilla Mythic
+441282,Scarlet Monastery Graveyard,Alliance,58757,Mythic Bloodfire Amulet,141737,,796,Bloodmage Thalnos,4543,4,63,300022,60,63,Vanilla Mythic
+441283,Uldaman West,Alliance,58758,Mythic Resonating Stone of Unity,148088,,1517,Archaedas,2748,4,63,300022,60,63,Vanilla Mythic
+441284,Zul''Farrak,Alliance,58759,Mythic Sandfury War Drum,136443,,978,Chief Ukorz Sandscalp,7267,4,63,300022,60,63,Vanilla Mythic
+441285,Sunken Temple Upper,Alliance,58760,Mythic Dream Seed,148062,,1417,Shade of Eranikus,5709,4,63,300022,60,63,Vanilla Mythic
+441286,Blackrock Depths Prison,Alliance,58761,Mythic Incendiary Core,153546,,1584,Lord Incendius,9017,4,63,300022,60,63,Vanilla Mythic
+441287,Blackrock Spire Lower,Alliance,58762,Mythic Wyrmthalak''s War Horn,140886,,1583,Overlord Wyrmthalak,9568,4,63,300022,60,63,Vanilla Mythic
+441288,Dire Maul East,Alliance,58763,Mythic Scepter of Sylvan Corruption,140672,,2557,Alzzin the Wildshaper,11492,4,63,300022,60,63,Vanilla Mythic
+441289,Dire Maul West,Alliance,58764,Mythic Immol''thar''s Fel Essence,136147,,2557,Immol''thar,11496,4,63,300022,60,63,Vanilla Mythic
+441290,Dire Maul North,Alliance,58765,Mythic Gordok''s Skull Goblet,140518,,2557,King Gordok,11501,4,63,300022,60,63,Vanilla Mythic
+441291,Stratholme Living,Alliance,58766,Mythic Dathrohan''s Tainted Medallion,136366,,2017,Balnazzar,10813,4,63,300022,60,63,Vanilla Mythic
+441292,Blackrock Spire Upper,Alliance,58767,Mythic Black Dragonflight Cipher,135043,,1583,General Drakkisath,10363,4,63,300022,60,63,Vanilla Mythic
+441293,Scarlet Monastery Armory,Alliance,58768,Mythic Herod''s War Banner,135378,,796,Herod,3975,4,63,300022,60,63,Vanilla Mythic
+441294,Scarlet Monastery Cathedral,Alliance,58769,Mythic Whitemane''s Prayer Book,139331,,796,High Inquisitor Whitemane,3977,4,63,300022,60,63,Vanilla Mythic
+441295,Scarlet Monastery Library,Alliance,58770,Mythic Arcane Orb of Doan,139137,,796,Arcanist Doan,6487,4,63,300022,60,63,Vanilla Mythic
+441296,Maraudon Pristine Waters,Alliance,58771,Mythic Face of Theradras,149685,,2100,Princess Theradras,12201,4,63,300022,60,63,Vanilla Mythic
+441297,Stratholme Undead,Alliance,58772,Mythic Rivendare''s Runeblade,134259,,2017,Baron Rivendare,10440,4,63,300022,60,63,Vanilla Mythic
+441298,Blackrock Depths Upper City,Alliance,58773,Mythic Emperor''s Dark Iron Seal,136368,,1584,Emperor Dagran Thaurissan,9019,4,63,300022,60,63,Vanilla Mythic
+441299,Scholomance,Alliance,58774,Mythic Gandling''s Plague Formula,135039,,2057,Darkmaster Gandling,1853,4,63,300022,60,63,Vanilla Mythic
+441300,Deadmines,Alliance,58775,Mythic Stabby Patty Secret Formula,140306,,1581,Cookie,645,4,63,300022,60,63,Vanilla Mythic
+441301,Uldaman East,Alliance,58776,Mythic Titanforged Beacon,134883,,1517,Ironaya,7228,4,63,300022,60,63,Vanilla Mythic
+441302,Sunken Temple Lower,Alliance,58777,Mythic Shirvallah''s Tear,141656,,1417,Atal''alarion,8580,4,63,300022,60,63,Vanilla Mythic
