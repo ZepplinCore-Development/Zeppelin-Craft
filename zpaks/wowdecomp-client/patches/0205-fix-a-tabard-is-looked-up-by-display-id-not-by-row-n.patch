@@ -1,0 +1,32 @@
+From 0a408b99444ec4d3ed775657038d5ca6c4dce333 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Mon, 28 Dec 2026 18:39:31 +0800
+Subject: [PATCH] fix: a tabard is looked up by display id, not by row number,
+ when it is put on (ACI-486)
+
+LoadGuildTextures passed the display id to GetRecordByIndex. Ids above the row
+count (79277) found nothing, so the tabard was not added; lower ids read the
+flags of another row, so the Guild Tabard (20621) lost its emblem flag.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
+---
+ WoW/Source/Object/ObjectClient/Player_C.cpp | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/WoW/Source/Object/ObjectClient/Player_C.cpp b/WoW/Source/Object/ObjectClient/Player_C.cpp
+index 527fdbf9..fbcae641 100644
+--- a/WoW/Source/Object/ObjectClient/Player_C.cpp
++++ b/WoW/Source/Object/ObjectClient/Player_C.cpp
+@@ -11599,7 +11599,7 @@ void CGPlayer_C::SaveTabard(int32_t emblemStyle, int32_t emblemColor, int32_t bo
+ bool CGPlayer_C::LoadGuildTextures(int32_t displayId) {
+     ItemDisplayInfoRec rec;
+ 
+-    if (!this->m_characterComponent || !g_itemDisplayInfoDB.GetRecordByIndex(displayId, &rec) || (this->m_characterComponent->m_flags & 0x40)) {
++    if (!this->m_characterComponent || !g_itemDisplayInfoDB.GetRecord(displayId, &rec) || (this->m_characterComponent->m_flags & 0x40)) {
+         return false;
+     }
+ 
+-- 
+2.34.1
+
