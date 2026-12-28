@@ -726,5 +726,39 @@
       }
     ],
     "result_sha256": "bff001e4c06798f593e646ef1b3291a1f1873ac1b1eba3af37a4980b6d4edaee"
+  },
+  "WORLD/WMO/KALIMDOR/BUILDINGS/ORCFORTRESS/BLACKROCKORCFORTRESS_001.WMO": {
+    "note": "ACI-657 Thunder Axe Fortress (Desolace), same file in Blackrock Mountain: Blizzard's patch.MPQ version of the exterior shell added pier bases that run through the corner rooms. The camera stopped on them inside the room, the client found an exterior face below it, took the camera for outdoors and stopped drawing the building and the player. These 16 faces leave the collision tree and are still drawn; none can be seen or reached from outside.",
+    "base": {
+      "kind": "client",
+      "path": "World/wmo/Kalimdor/Buildings/OrcFortress/BlackrockOrcFortress_001.wmo",
+      "sha256": "a4bb073ae39b473b10de016b1e2a9a8ce1b20b582c6ddf3febc8fbdab95b6ea6",
+      "note": "stock patch.MPQ"
+    },
+    "ops": [
+      {
+        "op": "wmo.group.bsp_drop_faces",
+        "expect_faces": 3560,
+        "faces": [
+          3110,
+          3126,
+          3127,
+          3128,
+          3129,
+          3132,
+          3133,
+          3134,
+          3135,
+          3136,
+          3219,
+          3226,
+          3227,
+          3230,
+          3295,
+          3303
+        ]
+      }
+    ],
+    "result_sha256": "ece902eee26b47e310c00e1811cdb599ea9849772f04be55864a4da290c3179c"
   }
 }

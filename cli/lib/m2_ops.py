@@ -1060,6 +1060,52 @@ def _op_wmo_group_trans_to_int(data: bytearray, cfg: Dict[str, Any]) -> str:
     return f'batches {first}..{trans - 1} trans -> int ({hi - lo + 1} vertices, MOCV alpha {alpha})'
 
 
+# ACI-657: faces out of a WMO group's collision tree (still drawn). The client uses the BSP for camera and player
+# collision AND to decide which group the camera is in (CMap::LocateViewerMapObjs: the first BSP face straight below
+# the camera; a face of an exterior group = outdoors, and then the interior and everybody in it is not drawn).
+def _op_wmo_group_bsp_drop_faces(data: bytearray, cfg: Dict[str, Any]) -> str:
+    """{"op": "wmo.group.bsp_drop_faces", "faces": [...], "expect_faces": MOVI triangle count}
+
+    Removes the faces' references from every MOBN leaf (MOBR compacted inside the leaf, so no size or offset moves).
+    Geometry, MOPY and batches stay, so the group looks the same. For exterior-shell faces that run through an
+    interior group. The server's vmaps are built from MOPY / MOVI and do not change."""
+    op = 'wmo.group.bsp_drop_faces'
+    if bytes(data[12:16]) != b'PGOM':
+        raise M2OpError(f'{op}: not a WMO group file (no MOGP at 12)')
+    chunks: Dict[bytes, Tuple[int, int]] = {}
+    off = 20 + 68                                       # MVER, MOGP chunk header, SMOGroupHeader
+    while off + 8 <= len(data):
+        size = struct.unpack_from('<I', data, off + 4)[0]
+        chunks.setdefault(bytes(data[off:off + 4])[::-1], (off + 8, size))
+        off += 8 + size
+    if any(k not in chunks for k in (b'MOVI', b'MOBN', b'MOBR')):
+        raise M2OpError(f'{op}: group has no MOVI, MOBN or MOBR')
+    total = chunks[b'MOVI'][1] // 6
+    if total != int(cfg['expect_faces']):
+        raise M2OpError(f"{op}: {total} faces != expected {cfg['expect_faces']}")
+    drop = {int(f) for f in cfg['faces']}
+    (mobn, mobn_size), (mobr, mobr_size) = chunks[b'MOBN'], chunks[b'MOBR']
+    found, refs = set(), 0
+    for node in range(mobn, mobn + mobn_size, 16):      # {u16 flags, i16 neg, i16 pos, u16 nFaces, u32 start, f32 dist}
+        flags, _, _, count, start = struct.unpack_from('<HhhHI', data, node)
+        if not flags & 0x4 or not count:                # leaves only
+            continue
+        if (start + count) * 2 > mobr_size:
+            raise M2OpError(f'{op}: leaf runs past MOBR')
+        faces = struct.unpack_from(f'<{count}H', data, mobr + start * 2)
+        gone = [f for f in faces if f in drop]
+        if not gone:
+            continue
+        kept = [f for f in faces if f not in drop]
+        struct.pack_into(f'<{count}H', data, mobr + start * 2, *kept, *gone)
+        struct.pack_into('<H', data, node + 6, len(kept))
+        found.update(gone)
+        refs += len(gone)
+    if found != drop:
+        raise M2OpError(f'{op}: faces not in the tree: {sorted(drop - found)}')
+    return f'{len(drop)} faces out of the BSP ({refs} leaf references)'
+
+
 # WMO root doodads (I-109): MODD entries are 40 B {nameOfs:24|flags:8, pos C3Vector, rot C4Quaternion, scale, color};
 # pos is model space, z up. Open Azeroth raised Stormwind's street terrain above the WMO's outdoor floors, so
 # props placed on those floors (wagons, barrels, braziers, signposts) render with their bases in the ground.
@@ -1257,6 +1303,7 @@ from lib.blp_ops import OPS as _BLP_OPS  # noqa: E402
 OPS.update(_BLP_OPS)
 OPS['wmo.group.batch_counts'] = _op_wmo_group_batch_counts
 OPS['wmo.group.trans_to_int'] = _op_wmo_group_trans_to_int
+OPS['wmo.group.bsp_drop_faces'] = _op_wmo_group_bsp_drop_faces
 
 # ops that read another model / skin (patch_builder passes their bytes as cfg['_donor_model'] / ['_donor_skin'])
 from lib.skin_ops import import_vertices as _import_vertices, table_append as _table_append, \
