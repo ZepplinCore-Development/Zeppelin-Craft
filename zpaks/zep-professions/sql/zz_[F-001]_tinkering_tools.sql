@@ -3,7 +3,7 @@
 -- Reduces craft time for engineering recipes
 -- 4 tiers: Journeyman (15%), Artisan (30%), Master (45%), Grand Master (60%)
 -- Carries TotemCategory 220 (type 24, mask 7) to replace
--- Arclight Spanner, Gyromatic Micro-Adjustor, and Smithing Hammer
+-- Arclight Spanner and Gyromatic Micro-Adjustor (not the Smithing Hammer: category 162 is type 4)
 -- Master/GM tiers also carry Zapthrottle Mote Extractor functionality
 -- =====================================================
 -- Delete existing entries
@@ -28,7 +28,7 @@ INSERT INTO `item_template` SET
     `class` = 5,
     `subclass` = 1,
     `name` = 'Journeyman Tinkering Tools',
-    `description` = 'Works as a Blacksmith Hammer and Arclight Spanner.',
+    `description` = 'Works as an Arclight Spanner.',
     `displayid` = 134962,
     `Quality` = 6,
     `ItemLevel` = 20,
@@ -46,7 +46,7 @@ INSERT INTO `item_template` SET
     `class` = 5,
     `subclass` = 1,
     `name` = 'Artisan Tinkering Tools',
-    `description` = 'Works as a Blacksmith Hammer, Arclight Spanner and Gyromatic Micro-Adjustor.',
+    `description` = 'Works as an Arclight Spanner and Gyromatic Micro-Adjustor.',
     `displayid` = 134961,
     `Quality` = 6,
     `ItemLevel` = 60,
@@ -65,7 +65,7 @@ INSERT INTO `item_template` SET
     `class` = 5,
     `subclass` = 1,
     `name` = 'Master Tinkering Tools',
-    `description` = 'Works as a Blacksmith Hammer, Arclight Spanner, Gyromatic Micro-Adjustor and Zapthrottle Mote Extractor.',
+    `description` = 'Works as an Arclight Spanner, Gyromatic Micro-Adjustor and Zapthrottle Mote Extractor.',
     `displayid` = 134963,
     `Quality` = 6,
     `ItemLevel` = 70,
@@ -87,7 +87,7 @@ INSERT INTO `item_template` SET
     `class` = 5,
     `subclass` = 1,
     `name` = 'Grand Master Tinkering Tools',
-    `description` = 'Works as a Blacksmith Hammer, Arclight Spanner, Gyromatic Micro-Adjustor and Zapthrottle Mote Extractor.',
+    `description` = 'Works as an Arclight Spanner, Gyromatic Micro-Adjustor and Zapthrottle Mote Extractor.',
     `displayid` = 134964,
     `Quality` = 6,
     `ItemLevel` = 80,
