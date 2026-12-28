@@ -462,6 +462,16 @@ def item_tooltip(entry, width=None, effects=()):
 
 
 A_BLUE, H_RED, RARE_MARK = (60, 140, 255), (230, 50, 40), (255, 209, 0)
+HUB_R = 15     # turn-in marker radius on the map, px
+
+
+def hub_marks(hubs):
+    """[((x, y), [ring colour, ...])] for the turn-in markers [((x, y), colour), ...]. Two markers closer than
+    one radius would hide each other, so they become one between them with both colours (half a ring each)."""
+    if len(hubs) == 2 and math.dist(hubs[0][0], hubs[1][0]) < HUB_R:
+        (a, ca), (b, cb) = hubs
+        return [(((a[0] + b[0]) / 2, (a[1] + b[1]) / 2), [ca, cb])]
+    return [(p, [c]) for p, c in hubs]
 
 
 def zone_map(plan, i, width):
@@ -505,14 +515,19 @@ def zone_map(plan, i, width):
     f = ImageFont.truetype(str(qr.FONT), 24)
     for x, y in spots:                              # skull-ish rare marker
         d.ellipse([x - 9, y - 9, x + 9, y + 9], fill=(20, 10, 0), outline=RARE_MARK, width=3)
-    hubs = []
+    hubs, marks = [], []
     for sd, col in [(s_, c_) for s_, c_ in (('A', A_BLUE), ('H', H_RED)) if s_ in rl.sides(plan)]:
         h = plan['hubs'][sd][r['quests'][sd]['ender_key']]
         x, y = xy(h['x'], h['y'])
         x, y = min(max(x, 16), W - 16), min(max(y, 16), H - 16)
-        d.ellipse([x - 15, y - 15, x + 15, y + 15], fill=(10, 10, 10), outline=col, width=4)
-        d.text((x, y + 1), '?', font=f, fill=(255, 209, 0), anchor='mm', stroke_width=1, stroke_fill=(0, 0, 0))
+        marks.append(((x, y), col))
         hubs.append((sd, col, h))
+    for (x, y), cols in hub_marks(marks):
+        box = [x - HUB_R, y - HUB_R, x + HUB_R, y + HUB_R]
+        d.ellipse(box, fill=(10, 10, 10), outline=cols[0], width=4)
+        if len(cols) == 2:                          # Alliance left half, Horde right half
+            d.arc(box, -90, 90, fill=cols[1], width=4)
+        d.text((x, y + 1), '?', font=f, fill=(255, 209, 0), anchor='mm', stroke_width=1, stroke_fill=(0, 0, 0))
     # legend column
     LW = width - W - 12 * S
     out = Image.new('RGB', (width, H), qr.PANEL)
