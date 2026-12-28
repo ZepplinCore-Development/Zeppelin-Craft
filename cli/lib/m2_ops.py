@@ -1161,8 +1161,63 @@ def _op_vertices_set(data: bytearray, cfg: Dict[str, Any]) -> str:
     return f"m2.vertices.set: {len(verts)} vertices moved, at most {far:.4f}"
 
 
+def _op_shear_z(data: bytearray, cfg: Dict[str, Any]) -> str:
+    """Shear a static prop: z += `per_x` * x + `per_y` * y, on the mesh AND its collision hull (ACF-242).
+
+    Levels or re-slopes a ramp or gangplank while its posts stay upright. Prefer it to pitching the gameobject:
+    the client applies the full rotation quaternion, the server's GameObjectModel only the yaw, so a pitched ramp
+    has two different collision shapes. Normals, bounding boxes and spheres (header, sequences) are recomputed.
+    Bone pivots, lights, cameras and attachments are not moved, so a model with more than one bone is refused.
+    """
+    kx, ky = float(cfg.get('per_x', 0.0)), float(cfg.get('per_y', 0.0))
+    if not kx and not ky:
+        raise M2OpError("m2.shear_z requires 'per_x' and / or 'per_y'")
+    base = read_m2_header(data)['base_offset']
+    _require_wotlk(data, base)
+    if struct.unpack_from('<I', data, base + OFS_N_BONES)[0] > 1:
+        raise M2OpError('m2.shear_z: static one-bone props only')
+
+    def block(header_at, stride):
+        n, ofs = struct.unpack_from('<II', data, base + header_at)
+        if base + ofs + n * stride > len(data):
+            raise M2OpError(f'm2.shear_z: block at header {header_at:#x} runs past EOF')
+        return [base + ofs + i * stride for i in range(n)]
+
+    def points(ats):
+        out = []
+        for at in ats:
+            x, y, z = struct.unpack_from('<3f', data, at)
+            out.append((x, y, z + kx * x + ky * y))
+            struct.pack_into('<3f', data, at, *out[-1])
+        return out
+
+    def normals(ats):
+        for at in ats:
+            x, y, z = struct.unpack_from('<3f', data, at)
+            x, y = x - kx * z, y - ky * z
+            ln = (x * x + y * y + z * z) ** 0.5
+            if ln > 1e-9:
+                struct.pack_into('<3f', data, at, x / ln, y / ln, z / ln)
+
+    def bounds(pts):
+        return ([min(p[k] for p in pts) for k in range(3)] + [max(p[k] for p in pts) for k in range(3)]
+                + [max(sum(c * c for c in p) ** 0.5 for p in pts)])
+
+    verts, hull = block(0x3C, 48), block(0xE0, 12)
+    mesh = bounds(points(verts))
+    normals([at + 20 for at in verts])
+    struct.pack_into('<7f', data, base + 0xA0, *mesh)
+    for at in block(0x1C, 64):
+        struct.pack_into('<7f', data, at + 32, *mesh)
+    if hull:
+        struct.pack_into('<7f', data, base + 0xBC, *bounds(points(hull)))
+        normals(block(0xE8, 12))
+    return f'm2.shear_z: {len(verts)} vertices + {len(hull)} collision, z {mesh[2]:.2f}..{mesh[5]:.2f}'
+
+
 OPS: Dict[str, Callable[[bytearray, Dict[str, Any]], str]] = {
     'm2.vertices.set': _op_vertices_set,
+    'm2.shear_z': _op_shear_z,
     'm2.light.color': _op_light_color,
     'wmo.doodad.lift': _op_wmo_doodad_lift,
     'm2.texture.set': _op_texture_set,

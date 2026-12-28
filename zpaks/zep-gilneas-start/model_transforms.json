@@ -1,0 +1,25 @@
+{
+  "WORLD/GENERIC/PASSIVEDOODADS/SHIPS/SHIPRAMPS/SHIPRAMP01_LEVEL.M2": {
+    "note": "ACF-242: gangplank from the Rut'theran pier to the Gilnean ship (GO 900983, display 10520). Stock ShipRamp01 rises 20 degrees; pier and deck are level here, so it is sheared almost flat (0.26 yd down over its length at scale 0.95) and its rope posts stay upright. Under its own name: stock ShipRamp01 placements keep their slope.",
+    "base": {
+      "kind": "client",
+      "path": "World/GENERIC/PASSIVEDOODADS/Ships/SHIPRAMPS/ShipRamp01.m2",
+      "sha256": "eee28eb04e7a8c728aa05e2d80c86e4991561b40955ff694144622ce258aea98"
+    },
+    "ops": [
+      {
+        "op": "m2.shear_z",
+        "per_x": 0.4096
+      }
+    ],
+    "result_sha256": "988c6018606fafe4d3c6b233eeca50db588641f81494518bf32065e1c386950b"
+  },
+  "WORLD/GENERIC/PASSIVEDOODADS/SHIPS/SHIPRAMPS/SHIPRAMP01_LEVEL00.SKIN": {
+    "note": "ACF-242: skin of SHIPRAMP01_LEVEL.M2, stock bytes (the shear keeps the vertex order).",
+    "base": {
+      "kind": "client",
+      "path": "World/GENERIC/PASSIVEDOODADS/Ships/SHIPRAMPS/ShipRamp0100.skin",
+      "sha256": "5bec3c7ab2e48645fe57de27d70e005121af7b8d543cffb19fad46b4b87bf8ec"
+    }
+  }
+}
