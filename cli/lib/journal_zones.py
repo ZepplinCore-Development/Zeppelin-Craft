@@ -16,8 +16,9 @@ A capital or Dire Maul is not a zone of its own: FOLD lists them under the zone 
 Who is in a zone:
   * rare = creature_template rank 4, rare elite = rank 2 (the de-L33TER demotes 2 -> 4, so stock rank comes from the
     base creature_template.sql, as `zep world rare zones` does); world boss = rank 3 with a loot table.
-  * hostile to players (factiontemplate groups), attackable, not a trigger, not a vendor; spawned in phase 1 on the
-    four continents (0, 1, 530, 571), not by a game event.
+  * hostile to players (factiontemplate groups; one side's creature only when it has a trophy quest), attackable, not a trigger, not a vendor; spawned in phase 1 on the
+    four continents (0, 1, 530, 571), not by a game event. A zone that is phased throughout (PHASED_ZONES: Gilneas)
+    has no phase 1 spawns: there every rare counts whatever its phase, but no rank 3 (the bosses there are quest actors).
   * zone = the .map area grid under the spawn, walked up AreaTable to its top zone (rare.top_zone): creature.zoneId
     is mostly 0 here. Several spawns in different zones (the Emerald dragons) list it in each.
 Tier by continent (`cont` = map): 0 Eastern Kingdoms and 1 Kalimdor = tier 1 (the Blood Elf / Draenei isles sit on
@@ -47,6 +48,9 @@ CATA_ZONES = {'Hyjal', 'Uldum', "Vashj'ir", "Kelp'thar Forest", 'Shimmering Expa
               'Tol Barad Peninsula', 'Highlands'}
 
 
+# zones whose creatures stand in quest phases only, never in phase 1. Everywhere else a spawn outside phase 1 is left out:
+# those are event camps, raid gates and quest actors.
+PHASED_ZONES = {4714}                                         # Gilneas (its rares: phase mask 3100, ACI-609)
 # a capital (or Dire Maul's outdoor ruins) is part of the zone round it: its rares are listed there
 FOLD = {1519: 12, 1537: 1, 1657: 141, 3557: 3524,             # Stormwind, Ironforge, Darnassus, Exodar
         1637: 14, 1638: 215, 1497: 85, 3487: 3430,            # Orgrimmar, Thunder Bluff, Undercity, Silvermoon
@@ -62,6 +66,7 @@ ZONE_LEVELS = {
     36: (30, 40), 45: (30, 40), 33: (30, 45), 3: (35, 45),       # Alterac, Arathi, Stranglethorn, Badlands
     8: (35, 45), 47: (40, 50), 51: (43, 50), 4: (45, 55),        # Swamp of Sorrows, Hinterlands, Searing, Blasted
     46: (50, 58), 28: (51, 58), 139: (53, 60),                   # Burning Steppes, W Plaguelands, E Plaguelands
+    4714: (1, 13),                                               # Gilneas (the Worgen start zone)
     # Kalimdor (and the Draenei isles)
     14: (1, 10), 215: (1, 10), 141: (1, 10), 3524: (1, 10),      # Durotar, Mulgore, Teldrassil, Azuremyst
     148: (10, 20), 3525: (10, 20), 17: (10, 25), 406: (15, 27),  # Darkshore, Bloodmyst, Barrens, Stonetalon
@@ -168,18 +173,18 @@ def build(db, loot, text, load_items, zone_tiles: Dict[str, int], custom_min: in
     FOLD_NAMES.update({area[c][1]: area[z][1] for c, z in FOLD.items() if c in area and z in area})
     ft = {r['id']: (r['faction_group'], r['friend_group']) for r in
           db.d("SELECT id, faction_group, friend_group FROM factiontemplate")}
+    trophies = trophy_quests(db)
     tmpl = {}
     for r in db.w("SELECT entry, name, subname, minlevel, maxlevel, `rank`, faction, lootid FROM creature_template "
                   "WHERE `rank` IN (2, 3, 4) AND type <> 8 AND npcflag = 0 AND (unit_flags & 0x02000002) = 0 "
                   "AND (flags_extra & 0x80) = 0"):
         g, fr = ft.get(r['faction'], (0, 0))
-        if (g | fr) & 7:
-            continue                                   # friendly to players
+        if (g | fr) & 7 and r['entry'] not in trophies:
+            continue                                   # friendly to a side (a trophy rare is hunted by the other one)
         if r['rank'] == 3 and not r['lootid']:
             continue                                   # a scripted quest 'boss', not a world boss
         tmpl[r['entry']] = r
     stock = stock_ranks()
-    trophies = trophy_quests(db)
     event = {r['guid'] for r in db.w("SELECT guid FROM game_event_creature")}
     reader = MapHeightReader(rl.DATA_MAPS, cache_size=256)
     zones: Dict[int, dict] = {}
@@ -195,14 +200,17 @@ def build(db, loot, text, load_items, zone_tiles: Dict[str, int], custom_min: in
         for r in db.w(f"SELECT id, position_x x, position_y y FROM waypoint_data WHERE id IN "
                       f"({','.join(map(str, set(paths_of.values())))}) ORDER BY id, point"):
             wp[r['id']].append((r['x'], r['y']))
-    for r in db.w(f"SELECT guid, id, map, position_x x, position_y y FROM creature WHERE map IN "
-                  f"({','.join(map(str, CONTINENTS))}) AND (phaseMask & 1) AND id IN "
+    for r in db.w(f"SELECT guid, id, map, phaseMask, position_x x, position_y y FROM creature WHERE map IN "
+                  f"({','.join(map(str, CONTINENTS))}) AND id IN "
                   f"({','.join(map(str, tmpl)) or 0})"):
         if r['guid'] in event:
             continue
+        phase1 = bool(r['phaseMask'] & 1)
+        if not phase1 and tmpl[r['id']]['rank'] == 3:
+            continue
         zid = rl.top_zone(area, reader.get_area(r['map'], r['x'], r['y']))
         zid = FOLD.get(zid, zid)
-        if not zid:
+        if not zid or not (phase1 or zid in PHASED_ZONES):
             continue
         z = zones.setdefault(zid, {'map': r['map'], 'rares': defaultdict(list)})
         z['rares'][r['id']].append((r['x'], r['y']))
