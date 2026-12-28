@@ -1431,6 +1431,32 @@
   {
    "key": "fenissa",
    "entry": 22060,
+   "abilities": [
+    {
+     "spell": 15581,
+     "note": "Sinister Strike",
+     "first": [
+      2000,
+      4000
+     ],
+     "repeat": [
+      7000,
+      10000
+     ]
+    },
+    {
+     "spell": 12540,
+     "note": "Gouge",
+     "first": [
+      8000,
+      10000
+     ],
+     "repeat": [
+      18000,
+      22000
+     ]
+    }
+   ],
    "trophy": {
     "name": "Fenissa's Sealed Orders",
     "display": 34749,
