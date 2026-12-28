@@ -21,7 +21,7 @@ ENC_FIELDS = ('creature', 'level', 'trash', 'optional', 'only', 'quests')
 INST_FIELDS = ('name', 'mname', 'exp', 'raid', 'tex', 'diffs', 'lore', 'dmap', 'floors', 'art', 'cont')
 LONG = {'lore', 'diffs'}
 
-_TOK = re.compile(r'\s+|--[^\n]*|(?P<str>"(?:[^"\\]|\\.)*")|(?P<num>-?\d+(?:\.\d+)?)|(?P<id>[A-Za-z_]\w*)|(?P<p>[{}\[\]=,;])',
+_TOK = re.compile(r'\s+|--[^\n]*|(?P<str>"(?:[^"\\]|\\.)*")|(?P<num>-?\d+(?:\.\d+)?(?:e[-+]?\d+)?)|(?P<id>[A-Za-z_]\w*)|(?P<p>[{}\[\]=,;])',
                   re.S)
 _ESC = {'n': '\n'}
 
@@ -52,7 +52,7 @@ def parse(text: str) -> dict:
         if kind == 'str':
             return re.sub(r'\\(.)', lambda m: _ESC.get(m.group(1), m.group(1)), t[1:-1], flags=re.S)
         if kind == 'num':
-            return float(t) if '.' in t else int(t)
+            return float(t) if '.' in t or 'e' in t else int(t)
         if kind == 'id' and t in ('true', 'false', 'nil'):
             return {'true': True, 'false': False, 'nil': None}[t]
         if (kind, t) != ('p', '{'):

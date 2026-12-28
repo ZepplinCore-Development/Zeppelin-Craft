@@ -1026,7 +1026,7 @@
       "key": "crusty",
       "entry": 18241,
       "abilities": [
-        {"spell": 50245, "note": "Pin", "first": [4000, 6000], "repeat": [12000, 15000]}
+        {"spell": 53547, "note": "Pin (Rank 5)", "first": [4000, 6000], "repeat": [12000, 15000]}
       ],
       "trophy": {
         "name": "Crusty's Big Claw",

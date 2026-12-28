@@ -6482,7 +6482,7 @@ INSERT INTO `quest_poi_points` (`QuestID`, `Idx1`, `Idx2`, `X`, `Y`, `VerifiedBu
 -- ======== stock rare Crusty (18241): quest starter + unique green/blue in its own loot table 18241
 DELETE FROM `smart_scripts` WHERE `source_type` = 0 AND `entryorguid` = 18241;
 INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_type`, `event_phase_mask`, `event_chance`, `event_flags`, `event_param1`, `event_param2`, `event_param3`, `event_param4`, `event_param5`, `event_param6`, `action_type`, `action_param1`, `action_param2`, `action_param3`, `action_param4`, `action_param5`, `action_param6`, `target_type`, `target_param1`, `target_param2`, `target_param3`, `target_param4`, `target_x`, `target_y`, `target_z`, `target_o`, `comment`) VALUES
-  (18241, 0, 0, 0, 0, 0, 100, 0, 4000, 6000, 12000, 15000, 0, 0, 11, 50245, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 'Crusty - In Combat - Cast Pin (ACF-244)');
+  (18241, 0, 0, 0, 0, 0, 100, 0, 4000, 6000, 12000, 15000, 0, 0, 11, 53547, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 'Crusty - In Combat - Cast Pin (Rank 5) (ACF-244)');
 INSERT INTO `creature_loot_template` (`Entry`, `Item`, `Reference`, `Chance`, `QuestRequired`, `LootMode`, `GroupId`, `MinCount`, `MaxCount`, `Comment`) VALUES
   (18241, 86064, 0, 100, 0, 1, 0, 1, 1, 'Crusty - quest starter (A)'),
   (18241, 86065, 0, 100, 0, 1, 0, 1, 1, 'Crusty - quest starter (H)'),
