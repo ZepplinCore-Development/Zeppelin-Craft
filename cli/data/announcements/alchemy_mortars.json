@@ -12,12 +12,12 @@
  ],
  "panels": [
   {
-   "items": [{"entry": 56900, "with": []}, {"entry": 56901, "with": []}],
-   "caption": "Journeyman (skill 75) and Artisan (225)"
-  },
-  {
-   "items": [{"entry": 56902, "with": []}, {"entry": 56903, "with": []}],
-   "caption": "Master (skill 300) and Grand Master (375)"
+   "tiers": [
+    {"entry": 56900, "points": ["-15% crafting time", "+10% potion strength"]},
+    {"entry": 56901, "points": ["-30% crafting time", "+15% potion strength"]},
+    {"entry": 56902, "points": ["-45% crafting time", "+20% potion strength"]},
+    {"entry": 56903, "points": ["-60% crafting time", "+25% potion strength"]}
+   ]
   },
   {
    "items": [{"entry": 13446, "with": []}, {"entry": 13446, "with": [91203]}],
