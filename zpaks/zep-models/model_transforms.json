@@ -760,5 +760,137 @@
       }
     ],
     "result_sha256": "ece902eee26b47e310c00e1811cdb599ea9849772f04be55864a4da290c3179c"
+  },
+  "ITEM/OBJECTCOMPONENTS/SHIELD/SHIELD_HORDE_A_04GREY.BLP": {
+    "note": "ACI-653: grey-white turtle shell shield (Chalkback's Shell 86339, display 204000): stock green shield texture to chalk grey by brightness, alpha untouched.",
+    "base": {
+      "kind": "pack",
+      "pack": "projectreforged-wotlk-1.5.5",
+      "path": "ITEM/OBJECTCOMPONENTS/SHIELD/Shield_Horde_A_04.blp",
+      "sha256": "a393c0643d9a0019198da413c0dc805e949f847157477643e3eb936bd79773ae",
+      "note": "the HD texture PATCH-Q ships for this shield"
+    },
+    "ops": [
+      {
+        "op": "blp.recolour",
+        "weights": [
+          [
+            -10.0,
+            -10.0,
+            -10.0
+          ],
+          [
+            105.0,
+            102.9,
+            97.3
+          ],
+          [
+            150.0,
+            147.0,
+            139.0
+          ],
+          [
+            45.0,
+            44.1,
+            41.7
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ]
+      }
+    ]
+  },
+  "INTERFACE/ICONS/INV_SHIELD_21_GREY.BLP": {
+    "note": "ACI-653: grey-white turtle shell shield (Chalkback's Shell 86339, display 204000): stock green icon INV_Shield_21 to chalk grey by brightness, alpha untouched.",
+    "base": {
+      "kind": "library",
+      "path": "STOCK/files/locale-enUS/Interface/Icons/INV_Shield_21.blp",
+      "sha256": "c6ea7bf1af2f0b71d7b02b1de30203c927020b42001e460218c2c5d0856013f4"
+    },
+    "ops": [
+      {
+        "op": "blp.recolour",
+        "weights": [
+          [
+            -10.0,
+            -10.0,
+            -10.0
+          ],
+          [
+            105.0,
+            102.9,
+            97.3
+          ],
+          [
+            150.0,
+            147.0,
+            139.0
+          ],
+          [
+            45.0,
+            44.1,
+            41.7
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ]
+      }
+    ]
   }
 }

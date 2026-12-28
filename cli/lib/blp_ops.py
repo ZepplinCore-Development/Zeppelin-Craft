@@ -343,18 +343,35 @@ def _op_alpha_bleed(data: bytearray, cfg: Dict[str, Any]) -> str:
             f"across {levels} mip level(s), alpha untouched")
 
 
+def _map_dxt1_block(block: bytes, remap) -> bytes:
+    """A DXT1 block with its two colours mapped. c0 > c1 selects four colours, else three plus transparent, so the
+    order is restored by swapping the colours and their indices."""
+    c0, c1, idx = struct.unpack('<HHI', block)
+    four = c0 > c1
+    n0, n1 = _pack565(remap(_unpack565(c0))), _pack565(remap(_unpack565(c1)))
+    if four and n0 == n1:
+        return struct.pack('<HHI', n0, n1, 0)   # one colour left; index 3 would now read as transparent
+    if (n0 > n1) != four and n0 != n1:
+        n0, n1 = n1, n0
+        swap = (1, 0, 3, 2) if four else (1, 0, 2, 3)
+        idx = sum(swap[(idx >> (2 * j)) & 3] << (2 * j) for j in range(16))
+    return struct.pack('<HHI', n0, n1, idx)
+
+
 def _op_recolour(data: bytearray, cfg: Dict[str, Any]) -> str:
     """blp.recolour {"weights": [[r, g, b] x 10]}: every texel's RGB through a quadratic colour map,
     out = [1, r, g, b, r², g², b², rg, rb, gb] . weights (channels 0..1 in, 0..255 out, clipped).
     Colour halves are re-encoded, DXT3/DXT5 alpha halves copied byte for byte, so alpha is exact.
+    DXT1 (most icons): only the two block colours are mapped, the texel indices stay, so 1-bit alpha is exact too.
     The weights are fitted on two pixel-aligned colours of one texture (I-392: retail dragonspawn2
     armour black -> red carries the boss armour, whose palette is the black set's, to red)."""
     w = cfg['weights']
     if len(w) != 10 or any(len(r) != 3 for r in w):
         raise BlpOpError("blp.recolour needs 10 x 3 weights")
     hdr = BlpHeader(data)
-    if hdr.color_type != COLOR_DXT or hdr.alpha_type not in (ALPHA_DXT3, ALPHA_DXT5):
-        raise BlpOpError(f"blp.recolour supports DXT3/DXT5 only (colorType {hdr.color_type}, alphaType {hdr.alpha_type})")
+    dxt1 = hdr.alpha_type == 0
+    if hdr.color_type != COLOR_DXT or not (dxt1 or hdr.alpha_type in (ALPHA_DXT3, ALPHA_DXT5)):
+        raise BlpOpError(f"blp.recolour supports DXT1/DXT3/DXT5 only (colorType {hdr.color_type}, alphaType {hdr.alpha_type})")
     cache: Dict[Tuple[int, int, int], Tuple[int, int, int]] = {}
 
     def remap(c: Tuple[int, int, int]) -> Tuple[int, int, int]:
@@ -366,10 +383,15 @@ def _op_recolour(data: bytearray, cfg: Dict[str, Any]) -> str:
     blocks = levels = 0
     for _lvl, offset, size, wd, ht in hdr.levels():
         nblocks = max(1, wd // 4) * max(1, ht // 4)
-        if nblocks * 16 > size:
+        if nblocks * (8 if dxt1 else 16) > size:
             break
         levels += 1
         for bi in range(nblocks):
+            if dxt1:
+                base = offset + bi * 8
+                data[base:base + 8] = _map_dxt1_block(bytes(data[base:base + 8]), remap)
+                blocks += 1
+                continue
             base = offset + bi * 16 + 8
             texels = [remap(c) for c in _decode_colour_block(bytes(data[base:base + 8]), four_colour_only=True)]
             data[base:base + 8] = _encode_colour_block(texels)

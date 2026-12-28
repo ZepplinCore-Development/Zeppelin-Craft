@@ -3605,7 +3605,7 @@ INSERT INTO `item_template` SET
   `subclass` = 6,
   `SoundOverrideSubclass` = -1,
   `name` = 'Chalkback''s Shell',
-  `displayid` = 6274,
+  `displayid` = 204000,
   `Quality` = 3,
   `Flags` = 0,
   `FlagsExtra` = 0,

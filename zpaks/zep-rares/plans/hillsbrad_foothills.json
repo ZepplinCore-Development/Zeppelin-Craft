@@ -673,6 +673,7 @@
       },
       "blue": {
         "base": 9830,
+        "displayid": 204000,
         "name": "Chalkback's Shell",
         "ilvl": 34,
         "req": 29,
