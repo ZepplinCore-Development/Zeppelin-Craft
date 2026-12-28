@@ -122,7 +122,329 @@
     "rep_value": 5
   },
   "demote": [],
-  "rares": [],
+  "rares": [
+    {
+      "key": "rimefur",
+      "source": 2250,
+      "name": "Old Rimefur",
+      "subname": "",
+      "level": 34,
+      "size": 1.15,
+      "display": 931,
+      "respawn": 14400,
+      "shape": "camp",
+      "trophy": {
+        "name": "Rimefur's Frozen Heart",
+        "display": 137525,
+        "description": "It never melts, not even beside a fire."
+      },
+      "quests": {
+        "A": {
+          "ender_key": "jessen",
+          "title": "A Heart of Ice",
+          "details": "This heart was cut from Old Rimefur, the yeti that ruled the caves above the Dalaran Crater. It is frozen solid, and no fire will melt it.$B$BChef Jessen in Southshore is always looking for a way to keep his fish fresh. He may have a use for something that stays this cold.",
+          "objectives": "Bring Rimefur's Frozen Heart to Chef Jessen in Southshore.",
+          "request": "Shut the door, $N! There is a cold wind coming in. Or is that you?",
+          "offer": "A yeti's heart that never melts? I will put it at the bottom of the fish barrel, and nobody needs to know.$B$BMy catch will stay fresh all summer. Here, $N, you have earned this."
+        },
+        "H": {
+          "ender_key": "lydon",
+          "title": "A Heart of Ice",
+          "details": "This heart was cut from Old Rimefur, the yeti that ruled the caves above the Dalaran Crater. It is frozen solid, and no fire will melt it.$B$BApothecary Lydon in Tarren Mill studies strange things from these mountains. Take the heart to him.",
+          "objectives": "Bring Rimefur's Frozen Heart to Apothecary Lydon in Tarren Mill.",
+          "request": "Your fingers have turned blue, $N. It is a good color on you.",
+          "offer": "A heart that makes its own frost. Imagine what it could do inside a living man.$B$BI will do more than imagine it. Take your reward, $N."
+        }
+      },
+      "green": {
+        "base": 15150,
+        "name": "Rimefur Mantle",
+        "ilvl": 36,
+        "req": 31,
+        "class": "druid",
+        "role": "healer"
+      },
+      "blue": {
+        "base": 1523,
+        "name": "Growless Bonebreaker",
+        "ilvl": 36,
+        "req": 31,
+        "class": "shaman",
+        "role": "melee"
+      },
+      "points": [
+        [
+          218.63,
+          -186.96,
+          138.51,
+          5.215
+        ],
+        [
+          123.56,
+          -352.9,
+          155.5,
+          5.695
+        ],
+        [
+          317.51,
+          -49.55,
+          142.33,
+          0.135
+        ],
+        [
+          244.25,
+          -312.78,
+          152.79,
+          3.374
+        ]
+      ],
+      "area": "Growless Cave"
+    },
+    {
+      "key": "rustleg",
+      "source": 2349,
+      "name": "Rustleg",
+      "subname": "",
+      "level": 26,
+      "size": 1.15,
+      "display": 366,
+      "respawn": 14400,
+      "shape": "roaming",
+      "trophy": {
+        "name": "Rustleg's Venom Glands",
+        "display": 137879,
+        "description": "Swollen, red and still dripping."
+      },
+      "quests": {
+        "A": {
+          "ender_key": "malvew",
+          "title": "The Red Spider",
+          "details": "These glands came from Rustleg, a giant red spider that wandered the hills around the Dalaran Crater. Its venom ate through leather, and through steel if it was given the time.$B$BDarren Malvew in Southshore has lost animals to spider bites on the mountain roads. Show him that this one will bite no more.",
+          "objectives": "Bring Rustleg's Venom Glands to Darren Malvew in Southshore.",
+          "request": "Keep that away from the horses, $N. What is it?",
+          "offer": "From the red spider? One bite, and my best mare was dead before I could reach her.$B$BI cannot thank you enough, $N. Please, take this."
+        },
+        "H": {
+          "ender_key": "hinott",
+          "title": "The Red Spider",
+          "details": "These glands came from Rustleg, a giant red spider that wandered the hills around the Dalaran Crater. Its venom ate through leather, and through steel if it was given the time.$B$BSerge Hinott in Tarren Mill knows how to use a good poison. Bring him the glands before they dry out.",
+          "objectives": "Bring Rustleg's Venom Glands to Serge Hinott in Tarren Mill.",
+          "request": "Do not squeeze them, $N. Set them down on the table.",
+          "offer": "Both glands, and both of them full! Most people burst at least one.$B$BThis venom can eat through a suit of armor. I will find a use for it, $N."
+        }
+      },
+      "green": {
+        "base": 14183,
+        "name": "Rustsilk Leggings",
+        "ilvl": 28,
+        "req": 23,
+        "class": "warlock",
+        "role": "caster"
+      },
+      "blue": {
+        "base": 791,
+        "name": "Rustleg's Walking Leg",
+        "ilvl": 28,
+        "req": 23,
+        "class": "mage",
+        "role": "caster"
+      },
+      "path": [
+        [
+          129.99,
+          157.03,
+          54.24
+        ],
+        [
+          113.08,
+          58.53,
+          53.81
+        ],
+        [
+          77.24,
+          48.86,
+          55.02
+        ],
+        [
+          14.28,
+          85.71,
+          52.4
+        ],
+        [
+          22.59,
+          105.97,
+          49.95
+        ],
+        [
+          49.1,
+          129.43,
+          50.1
+        ],
+        [
+          -31.2,
+          151.43,
+          53.75
+        ],
+        [
+          -24.69,
+          375.41,
+          51.51
+        ],
+        [
+          -110.3,
+          375.52,
+          80.4
+        ],
+        [
+          -157.1,
+          341.1,
+          86.89
+        ],
+        [
+          -213.84,
+          268.44,
+          94.59
+        ],
+        [
+          -142.33,
+          107.27,
+          59.93
+        ],
+        [
+          -60.64,
+          39.84,
+          74.19
+        ],
+        [
+          16.83,
+          -24.3,
+          93.03
+        ],
+        [
+          40.29,
+          -59.11,
+          103.03
+        ],
+        [
+          127.55,
+          -13.63,
+          79.69
+        ],
+        [
+          195.68,
+          8.68,
+          64.76
+        ],
+        [
+          267.74,
+          67.58,
+          54.11
+        ],
+        [
+          318.01,
+          82.73,
+          49.15
+        ],
+        [
+          443.78,
+          119.65,
+          42.25
+        ],
+        [
+          318.01,
+          82.73,
+          49.15
+        ],
+        [
+          267.74,
+          67.58,
+          54.11
+        ],
+        [
+          195.68,
+          8.68,
+          64.76
+        ],
+        [
+          127.55,
+          -13.63,
+          79.69
+        ],
+        [
+          40.29,
+          -59.11,
+          103.03
+        ],
+        [
+          16.83,
+          -24.3,
+          93.03
+        ],
+        [
+          -60.64,
+          39.84,
+          74.19
+        ],
+        [
+          -142.33,
+          107.27,
+          59.93
+        ],
+        [
+          -213.84,
+          268.44,
+          94.59
+        ],
+        [
+          -157.1,
+          341.1,
+          86.89
+        ],
+        [
+          -110.3,
+          375.52,
+          80.4
+        ],
+        [
+          -24.69,
+          375.41,
+          51.51
+        ],
+        [
+          -31.2,
+          151.43,
+          53.75
+        ],
+        [
+          49.1,
+          129.43,
+          50.1
+        ],
+        [
+          22.59,
+          105.97,
+          49.95
+        ],
+        [
+          14.28,
+          85.71,
+          52.4
+        ],
+        [
+          77.24,
+          48.86,
+          55.02
+        ],
+        [
+          113.08,
+          58.53,
+          53.81
+        ]
+      ],
+      "long_legs": [],
+      "area": "Roams the hills around the Dalaran Crater"
+    }
+  ],
   "stock": [
     2258,
     2447,

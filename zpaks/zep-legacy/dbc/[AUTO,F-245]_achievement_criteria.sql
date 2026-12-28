@@ -10,8 +10,8 @@ INSERT INTO `achievement_criteria` SET
   `achievement_id` = 5200,
   `type` = 11,
   `req_asset_id` = 36,
-  `req_asset_count` = 20,
-  `desc_enus` = 'Complete 20 quests in Alterac Mountains',
+  `req_asset_count` = 22,
+  `desc_enus` = 'Complete 22 quests in Alterac Mountains',
   `desc_flags` = 16712190,
   `flags` = 3,
   `ui_order` = 1;
@@ -1594,8 +1594,8 @@ INSERT INTO `achievement_criteria` SET
   `achievement_id` = 5200,
   `type` = 11,
   `req_asset_id` = 279,
-  `req_asset_count` = 20,
-  `desc_enus` = 'Complete 20 quests in Alterac Mountains',
+  `req_asset_count` = 22,
+  `desc_enus` = 'Complete 22 quests in Alterac Mountains',
   `desc_flags` = 16712190,
   `flags` = 3,
   `ui_order` = 2;
@@ -2991,8 +2991,8 @@ INSERT INTO `achievement_criteria` SET
   `achievement_id` = 5282,
   `type` = 11,
   `req_asset_id` = 36,
-  `req_asset_count` = 9,
-  `desc_enus` = 'Complete 9 quests in Alterac Mountains',
+  `req_asset_count` = 11,
+  `desc_enus` = 'Complete 11 quests in Alterac Mountains',
   `desc_flags` = 16712190,
   `flags` = 3,
   `ui_order` = 1;
@@ -3002,8 +3002,8 @@ INSERT INTO `achievement_criteria` SET
   `achievement_id` = 5282,
   `type` = 11,
   `req_asset_id` = 279,
-  `req_asset_count` = 9,
-  `desc_enus` = 'Complete 9 quests in Alterac Mountains',
+  `req_asset_count` = 11,
+  `desc_enus` = 'Complete 11 quests in Alterac Mountains',
   `desc_flags` = 16712190,
   `flags` = 3,
   `ui_order` = 2;

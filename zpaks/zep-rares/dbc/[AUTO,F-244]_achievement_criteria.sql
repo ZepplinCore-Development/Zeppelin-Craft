@@ -78,7 +78,7 @@ INSERT INTO `achievement_criteria` SET
   `desc_enus` = 'Skhowl',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 7;
+  `ui_order` = 9;
 
 INSERT INTO `achievement_criteria` SET
   `id` = 14207,
@@ -89,7 +89,7 @@ INSERT INTO `achievement_criteria` SET
   `desc_enus` = 'Stone Fury',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 8;
+  `ui_order` = 10;
 
 INSERT INTO `achievement_criteria` SET
   `id` = 14208,
@@ -4402,3 +4402,25 @@ INSERT INTO `achievement_criteria` SET
   `desc_flags` = 16712190,
   `flags` = 0,
   `ui_order` = 4;
+
+INSERT INTO `achievement_criteria` SET
+  `id` = 14600,
+  `achievement_id` = 5400,
+  `type` = 0,
+  `req_asset_id` = 9440800,
+  `req_asset_count` = 1,
+  `desc_enus` = 'Old Rimefur',
+  `desc_flags` = 16712190,
+  `flags` = 0,
+  `ui_order` = 7;
+
+INSERT INTO `achievement_criteria` SET
+  `id` = 14601,
+  `achievement_id` = 5400,
+  `type` = 0,
+  `req_asset_id` = 9440801,
+  `req_asset_count` = 1,
+  `desc_enus` = 'Rustleg',
+  `desc_flags` = 16712190,
+  `flags` = 0,
+  `ui_order` = 8;
