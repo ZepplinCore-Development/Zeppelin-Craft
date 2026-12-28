@@ -1,0 +1,28 @@
+{
+ "key": "alchemy_mortars",
+ "kicker": "New feature",
+ "title": "Alchemy Mortars",
+ "opener": "Alchemists can now earn four Alchemy Mortars that speed up crafting and make the potions they drink stronger.",
+ "blurb": "Alchemists can now earn four Alchemy Mortars through quests. Keep one in your bags to craft faster and get more out of the healing and mana potions you drink.",
+ "points": [
+  "New quests at Alchemy skill 75 and 225 from trainers in the capital cities, at 300 in Outland and at 375 in Dalaran",
+  "Bring 5 healing and 5 mana potions; from the second mortar on, you also trade in your old one",
+  "Potion tooltips show the stronger amount while the mortar is in your bags",
+  "Lost your mortar? Alchemy suppliers sell replacements for the ones you have earned"
+ ],
+ "panels": [
+  {
+   "items": [{"entry": 56900, "with": []}, {"entry": 56901, "with": []}],
+   "caption": "Journeyman (skill 75) and Artisan (225)"
+  },
+  {
+   "items": [{"entry": 56902, "with": []}, {"entry": 56903, "with": []}],
+   "caption": "Master (skill 300) and Grand Master (375)"
+  },
+  {
+   "items": [{"entry": 13446, "with": []}, {"entry": 13446, "with": [91203]}],
+   "caption": "The same potion without a mortar (left) and with the Grand Master mortar (right)"
+  }
+ ],
+ "issue": "ACF-001G"
+}
