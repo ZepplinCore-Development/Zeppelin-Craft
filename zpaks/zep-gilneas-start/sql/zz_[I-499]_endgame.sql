@@ -29,9 +29,18 @@
 --     its viewer (core ACI-312): only the rider sees Lorna and the crew. The GO deck has no navmesh (the
 --     map-0 mesh is the sea below), so the crew is rooted (template Rooted 1 + SET_ROOT on summon/aggro/
 --     home: Rooted is lost on evade, ACI-558) and the player walks to them. Lorna is passive and IMMUNE_TO_NPC.
---  4. Korm JUST_DIED -> SET_DATA 1 1 on the closest deck Lorna -> her list 90096900: "charges set" line,
---     furnace explosions (46419 / 46225 cosmetic), Fade to Black (89147) on the rider, KILL_CREDIT 43729,
---     teleport the rider back to the Keel Harbor dock beside Lorna 43727, despawn the gunship and the crew.
+--  4. Korm JUST_DIED -> SET_DATA 1 1 on the closest deck Lorna -> her list 90096900: grunts passive, "charges
+--     set" line, furnace explosions (46419 / 46225 cosmetic), KILL_CREDIT 43729. With the big explosion she
+--     summons the invisible vehicle Parachute 900973 at the rider, and the rider boards it (46598).
+--     900973 PASSENGER_BOARDED -> its list 90097300: path 9009731 (28 yd/s) throws the rider up and over the
+--     port rail, then Parachute (54168) opens and path 9009732 (17 yd/s) drifts down to the Keel Harbor dock
+--     beside Lorna 43727. No TELEPORT and no Fade to Black (ACI-546): one continuous view. The rider leaves
+--     the seat just above the planks and lands under the parachute, so there is no fall damage. A vehicle and
+--     not a jump: SAI JUMP_TO_POS moves creatures only, and the seat also brings a hunter's pet along.
+--     Its seat 9574 has no CAN_CONTROL, so 900973 is not charmed and runs its own SmartAI.
+--     900973 is NOT a personal spawn: with flags 1 the rider's client never got the vehicle (ACI-546), and other
+--     players could not see the rider hanging in it. Its model is invisible.
+--     The gunship blows up and is gone about 4 s after the launch, with Lorna and the crew.
 --
 -- Deck coordinates: gunship origin (-1110, 2170, 60), orientation 0, so a ship-local point (lx, ly, lz) is
 -- world (-1110 + lx, 2170 + ly, 60 + lz). The crew is rooted and never drops to the floor, so every z below is
@@ -41,7 +50,8 @@
 --
 -- Limits: the gunship is a shared world object while it exists (AC has no personal GOs), so two players
 -- doing the quest at the same moment see two ships at one spot; each Lorna owns and removes her own ship.
--- New templates (43751, 43567, 42141, 900969) and GO 900982 load at worldserver boot only.
+-- New templates (43751, 43567, 42141, 900969, 900973) and GO 900982 load at worldserver boot only. 900973 also
+-- needs vehicle 1419 / seat 9574 (dbc/[I-546]_vehicle.sql, [I-546]_vehicleseat.sql) on server and client.
 
 -- ============================================================
 -- Gunship (hand GO 900982; ACF-242 hand GO block 900980+)
@@ -173,8 +183,8 @@ INSERT INTO smart_scripts SET
   entryorguid = 4375100, source_type = 9, id = 2, link = 0,
   event_type = 0, event_flags = 512,
   action_type = 100, action_param1 = 1,
-  target_type = 19, target_param1 = 900969, target_param2 = 300,
-  comment = 'Hippogryph (ride) - Actionlist - Hand the rider (list 1) to Lorna (deck) at take-off: she outlives the ride and gives the credit (at landing it was once empty in the real client)';
+  target_type = 11, target_param1 = 900969, target_param2 = 300,
+  comment = 'Hippogryph (ride) - Actionlist - Hand the rider (list 1) to every Lorna (deck) at take-off: one left from an earlier try (5 min) must not keep the old rider, or no credit and no parachute (ACI-546)';
 INSERT INTO smart_scripts SET
   entryorguid = 4375100, source_type = 9, id = 3, link = 0,
   event_type = 0, event_flags = 512,
@@ -529,60 +539,201 @@ DELETE FROM smart_scripts WHERE entryorguid = 90096900 AND source_type = 9;
 INSERT INTO smart_scripts SET
   entryorguid = 90096900, source_type = 9, id = 0, link = 0,
   event_type = 0,
+  action_type = 8, action_param1 = 0,
+  target_type = 11, target_param1 = 42141, target_param2 = 80,
+  comment = 'Lorna Crowley (deck) - Actionlist - The grunts stop fighting (passive)';
+INSERT INTO smart_scripts SET
+  entryorguid = 90096900, source_type = 9, id = 1, link = 0,
+  event_type = 0,
   action_type = 1, action_param1 = 1,
   target_type = 12, target_param1 = 1,
   comment = 'Lorna Crowley (deck) - Actionlist - Say 1 to the rider';
 INSERT INTO smart_scripts SET
-  entryorguid = 90096900, source_type = 9, id = 1, link = 0,
+  entryorguid = 90096900, source_type = 9, id = 2, link = 0,
   event_type = 0, event_param1 = 3000, event_param2 = 3000,
   action_type = 11, action_param1 = 46419, action_param2 = 2,
   target_type = 1,
   comment = 'Lorna Crowley (deck) - Actionlist - Furnace explosion (Cosmetic - Explosion)';
 INSERT INTO smart_scripts SET
-  entryorguid = 90096900, source_type = 9, id = 2, link = 0,
+  entryorguid = 90096900, source_type = 9, id = 3, link = 0,
   event_type = 0, event_param1 = 1500, event_param2 = 1500,
   action_type = 11, action_param1 = 46225, action_param2 = 2,
   target_type = 1,
   comment = 'Lorna Crowley (deck) - Actionlist - Ship explosion (Cosmetic - Huge Explosion)';
 INSERT INTO smart_scripts SET
-  entryorguid = 90096900, source_type = 9, id = 3, link = 0,
-  event_type = 0, event_param1 = 1000, event_param2 = 1000,
-  action_type = 11, action_param1 = 89147, action_param2 = 2,
-  target_type = 12, target_param1 = 1,
-  comment = 'Lorna Crowley (deck) - Actionlist - Fade to Black on the rider';
-INSERT INTO smart_scripts SET
   entryorguid = 90096900, source_type = 9, id = 4, link = 0,
-  event_type = 0, event_param1 = 1500, event_param2 = 1500,
+  event_type = 0,
   action_type = 33, action_param1 = 43729,
   target_type = 12, target_param1 = 1,
   comment = 'Lorna Crowley (deck) - Actionlist - Quest credit Finale Credit 43729 (Gunship destroyed)';
 INSERT INTO smart_scripts SET
   entryorguid = 90096900, source_type = 9, id = 5, link = 0,
   event_type = 0,
-  action_type = 62, action_param1 = 0,
-  target_type = 12, target_param1 = 1, target_x = -1296.5, target_y = 2126.0, target_z = 5.8, target_o = 2.3,
-  comment = 'Lorna Crowley (deck) - Actionlist - Rider back to the Keel Harbor dock beside Lorna 43727';
+  action_type = 12, action_param1 = 900973, action_param2 = 3, action_param3 = 40000,
+  target_type = 12, target_param1 = 1,
+  comment = 'Lorna Crowley (deck) - Actionlist - Summon the Parachute vehicle where the rider stands (NOT personal: a personal one never reached the rider client)';
 INSERT INTO smart_scripts SET
   entryorguid = 90096900, source_type = 9, id = 6, link = 0,
-  event_type = 0,
+  event_type = 0, event_param1 = 100, event_param2 = 100,
+  action_type = 86, action_param1 = 46598, action_param2 = 2, action_param3 = 12, action_param4 = 1,
+  target_type = 19, target_param1 = 900973, target_param2 = 100,
+  comment = 'Lorna Crowley (deck) - Actionlist - The rider casts Ride Vehicle Hardcoded on the Parachute: blown off the deck';
+INSERT INTO smart_scripts SET
+  entryorguid = 90096900, source_type = 9, id = 7, link = 0,
+  event_type = 0, event_param1 = 3000, event_param2 = 3000,
+  action_type = 11, action_param1 = 46225, action_param2 = 2,
+  target_type = 1,
+  comment = 'Lorna Crowley (deck) - Actionlist - The gunship blows up behind the rider';
+INSERT INTO smart_scripts SET
+  entryorguid = 90096900, source_type = 9, id = 8, link = 0,
+  event_type = 0, event_param1 = 800, event_param2 = 800,
   action_type = 41,
   target_type = 20, target_param1 = 900982, target_param2 = 100,
   comment = 'Lorna Crowley (deck) - Actionlist - Despawn the gunship';
 INSERT INTO smart_scripts SET
-  entryorguid = 90096900, source_type = 9, id = 7, link = 0,
+  entryorguid = 90096900, source_type = 9, id = 9, link = 0,
   event_type = 0,
   action_type = 41,
   target_type = 11, target_param1 = 42141, target_param2 = 80,
   comment = 'Lorna Crowley (deck) - Actionlist - Despawn the grunts';
 INSERT INTO smart_scripts SET
-  entryorguid = 90096900, source_type = 9, id = 8, link = 0,
+  entryorguid = 90096900, source_type = 9, id = 10, link = 0,
   event_type = 0,
   action_type = 41,
   target_type = 11, target_param1 = 43567, target_param2 = 80,
   comment = 'Lorna Crowley (deck) - Actionlist - Despawn Korm';
 INSERT INTO smart_scripts SET
-  entryorguid = 90096900, source_type = 9, id = 9, link = 0,
+  entryorguid = 90096900, source_type = 9, id = 11, link = 0,
   event_type = 0,
   action_type = 41, action_param1 = 500,
   target_type = 1,
   comment = 'Lorna Crowley (deck) - Actionlist - Despawn';
+
+-- ============================================================
+-- Parachute 900973: the way off the gunship (ACF-242 hand creature block)
+-- ============================================================
+DELETE FROM creature_template WHERE entry = 900973;
+INSERT INTO creature_template SET
+  `entry` = 900973,
+  `name` = 'Parachute',
+  `subname` = NULL,
+  `IconName` = '',
+  `minlevel` = 12,
+  `maxlevel` = 12,
+  `exp` = 0,
+  `faction` = 35,
+  `npcflag` = 0,
+  `speed_walk` = 1,
+  `speed_run` = 1.14286,
+  `speed_swim` = 1,
+  `speed_flight` = 1.14286,
+  `detection_range` = 18,
+  `rank` = 0,
+  `DamageModifier` = 1,
+  `BaseAttackTime` = 2000,
+  `RangeAttackTime` = 2000,
+  `BaseVariance` = 1,
+  `RangeVariance` = 1,
+  `unit_class` = 1,
+  `unit_flags` = 33555200,    -- NOT_SELECTABLE | IMMUNE_TO_PC | IMMUNE_TO_NPC
+  `unit_flags2` = 2048,
+  `type` = 10,
+  `type_flags` = 0,
+  `VehicleId` = 1419,
+  `AIName` = 'SmartAI',
+  `MovementType` = 0,
+  `HoverHeight` = 1,
+  `HealthModifier` = 1,
+  `ManaModifier` = 1,
+  `ArmorModifier` = 1,
+  `ExperienceModifier` = 1,
+  `RegenHealth` = 1,
+  `ScriptName` = '';
+
+DELETE FROM creature_template_model WHERE CreatureID = 900973;
+INSERT INTO creature_template_model (CreatureID, Idx, CreatureDisplayID, DisplayScale, Probability, VerifiedBuild) VALUES
+  (900973, 0, 11686, 1, 1, 0);        -- invisible
+
+DELETE FROM creature_template_movement WHERE CreatureId = 900973;
+INSERT INTO creature_template_movement (CreatureId, Ground, Swim, Flight, Rooted, Chase, Random, InteractionPauseTimer) VALUES
+  (900973, 0, 0, 1, 0, 0, 0, 0);
+
+-- 9009731: up between the rigging and out over the port rail. Checked against the drawn ship from seven standing
+-- spots on both decks: never nearer than 2.8 yd. 9009732 starts while 9009731 still runs: past the moored night elf
+-- ship on its north side, down to the dock planks (z 5.5).
+DELETE FROM waypoint_data WHERE id IN (9009731, 9009732);
+INSERT INTO waypoint_data (`id`, `point`, `position_x`, `position_y`, `position_z`, `orientation`, `velocity`, `delay`, `smoothTransition`, `move_type`, `action`, `action_chance`, `wpguid`) VALUES
+(9009731, 1, -1098.0, 2158.6, 111.9, NULL, 28, 0, 1, 1, 0, 100, 0),
+(9009731, 2, -1094.0, 2129.0, 102.5, NULL, 28, 0, 1, 1, 0, 100, 0),
+(9009731, 3, -1106.0, 2101.0, 102.5, NULL, 28, 0, 1, 1, 0, 100, 0),
+(9009732, 1, -1132.0, 2091.0, 92.5, NULL, 17, 0, 1, 1, 0, 100, 0),
+(9009732, 2, -1180.0, 2102.0, 68.0, NULL, 17, 0, 1, 1, 0, 100, 0),
+(9009732, 3, -1225.0, 2131.0, 42.5, NULL, 17, 0, 1, 1, 0, 100, 0),
+(9009732, 4, -1262.0, 2147.0, 20.5, NULL, 17, 0, 1, 1, 0, 100, 0),
+(9009732, 5, -1282.0, 2145.5, 10.0, NULL, 17, 0, 1, 1, 0, 100, 0),
+(9009732, 6, -1296.0, 2138.5, 5.8, NULL, 17, 0, 1, 1, 0, 100, 0);
+
+DELETE FROM smart_scripts WHERE entryorguid = 900973 AND source_type = 0;
+INSERT INTO smart_scripts SET
+  entryorguid = 900973, source_type = 0, id = 0, link = 0,
+  event_type = 27,
+  action_type = 80, action_param1 = 90097300, action_param2 = 2, action_param3 = 1,
+  target_type = 1,
+  comment = 'Parachute - On passenger boarded - Run actionlist (blast, parachute, landing)';
+
+-- Times are measured, not event-driven (ACI-548: WAYPOINT_ENDED is unreliable on smooth paths).
+DELETE FROM smart_scripts WHERE entryorguid = 90097300 AND source_type = 9;
+INSERT INTO smart_scripts SET
+  entryorguid = 90097300, source_type = 9, id = 0, link = 0,
+  event_type = 0,
+  action_type = 64, action_param1 = 1,
+  target_type = 29,
+  comment = 'Parachute - Actionlist - Store the rider as target list 1';
+INSERT INTO smart_scripts SET
+  entryorguid = 90097300, source_type = 9, id = 1, link = 0,
+  event_type = 0,
+  action_type = 11, action_param1 = 46419, action_param2 = 2,
+  target_type = 1,
+  comment = 'Parachute - Actionlist - Explosion under the rider (Cosmetic - Explosion)';
+INSERT INTO smart_scripts SET
+  entryorguid = 90097300, source_type = 9, id = 2, link = 0,
+  event_type = 0, event_param1 = 100, event_param2 = 100,
+  action_type = 232, action_param1 = 9009731,
+  target_type = 1,
+  comment = 'Parachute - Actionlist - Fly path 9009731 (28 yd/s): blown up and over the port rail';
+INSERT INTO smart_scripts SET
+  entryorguid = 90097300, source_type = 9, id = 3, link = 0,
+  event_type = 0, event_param1 = 3000, event_param2 = 3000,
+  action_type = 75, action_param1 = 54168,
+  target_type = 29,
+  comment = 'Parachute - Actionlist - The parachute opens (aura on the rider)';
+INSERT INTO smart_scripts SET
+  entryorguid = 90097300, source_type = 9, id = 4, link = 0,
+  event_type = 0, event_param1 = 100, event_param2 = 100,
+  action_type = 232, action_param1 = 9009732,
+  target_type = 1,
+  comment = 'Parachute - Actionlist - Fly path 9009732 (17 yd/s): drift down to Keel Harbor';
+INSERT INTO smart_scripts SET
+  entryorguid = 90097300, source_type = 9, id = 5, link = 0,
+  event_type = 0, event_param1 = 13500, event_param2 = 13500,
+  action_type = 203,
+  target_type = 29,
+  comment = 'Parachute - Actionlist - Just above the planks: the rider leaves the seat and lands under the parachute';
+INSERT INTO smart_scripts SET
+  entryorguid = 90097300, source_type = 9, id = 6, link = 0,
+  event_type = 0, event_param1 = 2000, event_param2 = 2000,
+  action_type = 28, action_param1 = 54168,
+  target_type = 12, target_param1 = 1,
+  comment = 'Parachute - Actionlist - Landed: remove the parachute';
+INSERT INTO smart_scripts SET
+  entryorguid = 90097300, source_type = 9, id = 7, link = 0,
+  event_type = 0,
+  action_type = 28, action_param1 = 45472,
+  target_type = 12, target_param1 = 1,
+  comment = 'Parachute - Actionlist - Landed: remove the parachute the core gives on leaving a flying vehicle';
+INSERT INTO smart_scripts SET
+  entryorguid = 90097300, source_type = 9, id = 8, link = 0,
+  event_type = 0,
+  action_type = 41,
+  target_type = 1,
+  comment = 'Parachute - Actionlist - Despawn';
