@@ -7,13 +7,7 @@
 -- material cost of the original quest turn-in.
 -- Mirrors the leatherworking/mining/tailoring tool vendor pattern.
 
--- ========================================
--- ITEM BUYPRICE UPDATES
--- ========================================
-UPDATE `item_template` SET `BuyPrice` = 10000 WHERE `entry` = 57486; -- Journeyman (1g)
-UPDATE `item_template` SET `BuyPrice` = 50000 WHERE `entry` = 57487; -- Artisan (5g)
-UPDATE `item_template` SET `BuyPrice` = 100000 WHERE `entry` = 57488; -- Master (10g)
-UPDATE `item_template` SET `BuyPrice` = 200000 WHERE `entry` = 57489; -- Grand Master (20g)
+-- Prices (BuyPrice) are in the item rows: zz_[F-001]_writing_tables.sql
 
 -- ========================================
 -- NPC_VENDOR ENTRIES
