@@ -7,7 +7,8 @@ Powers the public Talent Tree Browser (F-185). The DBC tables involved:
     talent     - one cell in a tree's grid. spec_id -> talenttab.id, with
                  tier_id (row) + column_index (column). rank_1..rank_9 hold the
                  spell id for each rank (0 = no such rank). pre_req_talent_* /
-                 pre_req_rank_* encode arrows between cells.
+                 pre_req_rank_* encode arrows between cells. pre_req_rank_* counts
+                 from 0 (0 = 1 point); the export writes the points needed.
     spell      - per-rank spell rows: name, description, tooltip, icon id.
     spellicon  - icon id -> texture path (e.g. Interface\\Icons\\Spell_Foo).
 
@@ -769,7 +770,7 @@ def build_talent_data(config: DBCConfig, database: str = "live") -> Dict[str, An
                    "name": "...", "icon": "...", "flags": 0,
                    "ranks": [{"rank": 1, "spell_id": 12281,
                               "desc": "...", "tooltip": "..."}, ...],
-                   "prereqs": [{"talent_id": 2970, "rank": 4}]}
+                   "prereqs": [{"talent_id": 2970, "rank": 5}]}  # rank = points needed
                 ]}
              ]}
           ]
@@ -845,6 +846,7 @@ def build_talent_data(config: DBCConfig, database: str = "live") -> Dict[str, An
 
     # Group talents by tree.
     talents_by_tree: Dict[int, List[dict]] = {}
+    talent_ids = {t["id"] for t in talent_rows}
     icons: set = set()
     n_with_tokens = 0      # ranks whose raw text had at least one $token
     n_unresolved = 0       # ranks still holding a $token after resolution
@@ -886,11 +888,13 @@ def build_talent_data(config: DBCConfig, database: str = "live") -> Dict[str, An
                 "tooltip": tooltip,
             })
 
+        # The DBC rank counts from 0, the calculator wants points: + 1. Two stock rows
+        # (1756, 1993) name a talent that is not in Talent.dbc; the server ignores those.
         prereqs = []
         for i in range(1, 4):
             pre = t[f"pre_req_talent_{i}"]
-            if pre:
-                prereqs.append({"talent_id": pre, "rank": t[f"pre_req_rank_{i}"]})
+            if pre in talent_ids:
+                prereqs.append({"talent_id": pre, "rank": t[f"pre_req_rank_{i}"] + 1})
 
         icon = _icon_basename(t["icon_path"])
         if icon:
