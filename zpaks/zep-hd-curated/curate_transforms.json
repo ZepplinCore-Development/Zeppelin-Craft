@@ -12722,74 +12722,74 @@
  },
  "creature/arakkoaoutland/arakkoaoutland.m2": {
   "source": "retail-retroport",
-  "note": "I-490 portrait camera: auto framing (zep model portrait-fix, ratio 1.6, y 0.2, min share 0.3).",
+  "note": "I-490 portrait camera: auto framing (zep model portrait-fix, ratio 1.17, y 0.0, min share 0.3, head at 0.66,-0.28,1.86,1.05, view -48,3).",
   "base_sha256": "4a35b23232646913eed0d42be95f195bdca219ad9964886dd21b36abda0087d3",
   "ops": [
    {
     "op": "m2.camera.set",
     "index": 0,
     "pos": [
-     1.7985,
-     0.5059,
-     1.8522
+     2.0968,
+     -1.8758,
+     1.9725
     ],
     "target": [
-     0.6641,
-     -0.2914,
-     1.7986
+     0.66,
+     -0.28,
+     1.86
     ],
     "fov": 0.7854
    }
   ],
-  "result_sha256": "1761ee3893a440faee149b2e7bc484ad4273d3a715c438a92ae7e30219bff53f",
+  "result_sha256": "6a856534b7ab26c9a2aacd424fefb0598c3765f40e94e849415f8f0077e7c0b4",
   "base_winner": true
  },
  "creature/arakkoaoutland/arakkoaoutlans.m2": {
   "source": "retail-retroport",
-  "note": "I-490 portrait camera: auto framing (zep model portrait-fix, ratio 1.6, y 0.2, min share 0.3).",
+  "note": "I-490 portrait camera: auto framing (zep model portrait-fix, ratio 1.17, y 0.0, min share 0.3, head at 0.66,-0.28,1.86,1.05, view -48,3).",
   "base_sha256": "4a35b23232646913eed0d42be95f195bdca219ad9964886dd21b36abda0087d3",
   "ops": [
    {
     "op": "m2.camera.set",
     "index": 0,
     "pos": [
-     1.7985,
-     0.5059,
-     1.8522
+     2.0968,
+     -1.8758,
+     1.9725
     ],
     "target": [
-     0.6641,
-     -0.2914,
-     1.7986
+     0.66,
+     -0.28,
+     1.86
     ],
     "fov": 0.7854
    }
   ],
-  "result_sha256": "1761ee3893a440faee149b2e7bc484ad4273d3a715c438a92ae7e30219bff53f",
+  "result_sha256": "6a856534b7ab26c9a2aacd424fefb0598c3765f40e94e849415f8f0077e7c0b4",
   "base_winner": true
  },
  "creature/arakkoaoutland/arakkoaoutlanw.m2": {
   "source": "retail-retroport",
-  "note": "I-490 portrait camera: auto framing (zep model portrait-fix, ratio 1.6, y 0.2, min share 0.3).",
+  "note": "I-490 portrait camera: auto framing (zep model portrait-fix, ratio 1.17, y 0.0, min share 0.3, head at 0.66,-0.28,1.86,1.05, view -48,3).",
   "base_sha256": "4a35b23232646913eed0d42be95f195bdca219ad9964886dd21b36abda0087d3",
   "ops": [
    {
     "op": "m2.camera.set",
     "index": 0,
     "pos": [
-     1.7985,
-     0.5059,
-     1.8522
+     2.0968,
+     -1.8758,
+     1.9725
     ],
     "target": [
-     0.6641,
-     -0.2914,
-     1.7986
+     0.66,
+     -0.28,
+     1.86
     ],
     "fov": 0.7854
    }
   ],
-  "result_sha256": "1761ee3893a440faee149b2e7bc484ad4273d3a715c438a92ae7e30219bff53f",
+  "result_sha256": "6a856534b7ab26c9a2aacd424fefb0598c3765f40e94e849415f8f0077e7c0b4",
   "base_winner": true
  },
  "creature/cosmicflyermount/cosmicflyermount.m2": {
