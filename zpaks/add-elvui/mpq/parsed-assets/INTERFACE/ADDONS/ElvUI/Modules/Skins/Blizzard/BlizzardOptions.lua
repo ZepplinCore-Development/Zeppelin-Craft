@@ -263,6 +263,7 @@ S:AddCallback("Skin_BlizzardOptions", function()
 		"InterfaceOptionsCameraPanelFollowSpeedSlider",
 		"InterfaceOptionsMousePanelMouseLookSpeedSlider",
 		"InterfaceOptionsMousePanelMouseSensitivitySlider",
+		"ZepInventoryOptionsPanelColumns",
 
 		"AudioOptionsSoundPanelSoundQuality",
 		"AudioOptionsSoundPanelSoundChannels",

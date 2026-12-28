@@ -13,14 +13,16 @@
 --          recipes: green = already known, red = can't learn yet, none = learnable now.
 --   Bag bar toggle (Bags tab) shows the four bag slots above the grid: drop a bag on a slot to equip it, drag one
 --          off to remove it; hovering a slot dims every other bag's items.
+--   Bag columns (Interface options, "Inventory" page): 8 to 20, default 12, both tabs; kept per account.
 -- Vault order = ZepVaultOrderData.lua (`zep build vault-order`, from the world table zep_item_vault_allowed).
 -- The keyring and the bank's own bags stay stock container frames. ElvUI's bag module is switched off while this
 -- frame exists (add-elvui Init.lua / Core.lua). Needs the WowClient64 ZepItemVault extension for the vault: without
 -- GetItemVaultItems the Vault tab and the Deposit button are hidden.
 
-local COLS, SIZE, GAP, PAD = 12, 32, 3, 8;
+local MIN_COLS, DEFAULT_COLS, MAX_COLS = 8, 12, 20;
+local COLS, SIZE, GAP, PAD = DEFAULT_COLS, 32, 3, 8;   -- COLS follows the Bag columns setting (SetColumns)
 local HEADER, FOOTER = PAD + 20 + 8, 30;
-local VAULT_COLS = COLS - 1;   -- the 12th column holds the Vault tab's scroll bar, so both tabs keep one width
+local VAULT_COLS = COLS - 1;   -- the last column holds the Vault tab's scroll bar, so both tabs keep one width
 local BAR = SIZE + GAP + 4;
 local MIN_VAULT_ROWS = 6;
 local BACKDROP = { bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interface\\Buttons\\WHITE8X8", edgeSize = 1 };
@@ -744,6 +746,17 @@ local function SetTabLook (tab, active)
 	end
 end
 
+-- The header keeps one row at every width: the search box gives way first, below 10 columns the tabs get narrower too.
+local TAB_WIDTH, NARROW_TAB_WIDTH, SEARCH_WIDTH = 64, 48, 150;
+local function LayoutHeader (total)
+	local tab = COLS < 10 and NARROW_TAB_WIDTH or TAB_WIDTH;
+	frame.bagsTab:SetWidth(tab);
+	frame.vaultTab:SetWidth(tab);
+	local tabs = PAD + tab * 2 + 4;
+	local buttons = 3 * 24 + PAD + 22;   -- key ring, bag slots, sort; the close button
+	frame.search:SetWidth(math.min(SEARCH_WIDTH, total - tabs - PAD - buttons));
+end
+
 function ZepInventory_Update ()
 	state.dirty = nil;
 	local bagRows = LayoutBags();
@@ -764,6 +777,7 @@ function ZepInventory_Update ()
 	else
 		frame.bar:Hide();
 	end
+	LayoutHeader(width + PAD * 2);
 	SetTabLook(frame.barToggle, bar);
 	SetTabLook(frame.keyring, state.showKeys);
 
@@ -1034,3 +1048,87 @@ function CloseAllBags ()
 	frame:Hide();
 	stockCloseAllBags();
 end
+
+-- ---------------------------------------------------------------------------------------------------------------------
+-- Bag columns: the "Inventory" page of the Interface options
+-- ---------------------------------------------------------------------------------------------------------------------
+
+-- Kept in the client's own per-account SavedVariables.lua: a CVar registered from Lua is never written to Config.wtf.
+ZEP_INVENTORY_COLUMNS = DEFAULT_COLS;
+RegisterForSave("ZEP_INVENTORY_COLUMNS");
+
+local function SetColumns (value)
+	value = math.max(MIN_COLS, math.min(MAX_COLS, math.floor((tonumber(value) or DEFAULT_COLS) + 0.5)));
+	ZEP_INVENTORY_COLUMNS = value;
+	if ( value == COLS ) then
+		return;
+	end
+	COLS, VAULT_COLS = value, value - 1;
+	FauxScrollFrame_SetOffset(frame.vault.scroll, 0);
+	_G["ZepInventoryVaultScrollScrollBar"]:SetValue(0);
+	if ( frame:IsShown() ) then
+		ZepInventory_Update();
+	end
+end
+
+local panel = CreateFrame("Frame", "ZepInventoryOptionsPanel", InterfaceOptionsFramePanelContainer);
+panel.name = "Inventory";
+panel:Hide();
+
+panel.title = panel:CreateFontString("ZepInventoryOptionsPanelTitle", "ARTWORK", "GameFontNormalLarge");
+panel.title:SetPoint("TOPLEFT", 16, -16);
+panel.title:SetText("Inventory");
+
+panel.subText = panel:CreateFontString("ZepInventoryOptionsPanelSubText", "ARTWORK", "GameFontHighlightSmall");
+panel.subText:SetPoint("TOPLEFT", panel.title, "BOTTOMLEFT", 0, -8);
+panel.subText:SetPoint("RIGHT", -32, 0);
+panel.subText:SetJustifyH("LEFT");
+panel.subText:SetText("These options change the bag window and its Vault tab.");
+
+local slider = CreateFrame("Slider", "ZepInventoryOptionsPanelColumns", panel, "OptionsSliderTemplate");
+slider:SetWidth(220);
+slider:SetPoint("TOPLEFT", panel.subText, "BOTTOMLEFT", 4, -36);
+slider:SetMinMaxValues(MIN_COLS, MAX_COLS);
+slider:SetValueStep(1);
+slider.tooltipText = "How many columns of slots the bag window shows, on the Bags tab and the Vault tab.";
+_G[slider:GetName() .. "Low"]:SetText(MIN_COLS);
+_G[slider:GetName() .. "High"]:SetText(MAX_COLS);
+
+local function ShowColumns ()
+	_G[slider:GetName() .. "Text"]:SetText("Bag columns: " .. COLS);
+end
+
+slider:SetValue(DEFAULT_COLS);
+ShowColumns();
+slider:SetScript("OnValueChanged", function (self, value)
+	SetColumns(value);
+	ShowColumns();
+end);
+
+-- Changes apply while the slider moves; Cancel goes back to the value the options were opened with.
+panel.okay = function () end;
+panel.refresh = function (self)
+	self.oldColumns = COLS;
+	slider:SetValue(COLS);
+end;
+panel.cancel = function (self)
+	slider:SetValue(self.oldColumns or COLS);
+end;
+panel.default = function ()
+	slider:SetValue(DEFAULT_COLS);
+end;
+InterfaceOptions_AddCategory(panel);
+
+-- The saved value is loaded after this file, before VARIABLES_LOADED, and it is tainted: used as it is it would taint
+-- the bag buttons, and using an item from them would be blocked. A frame ID carries only the number across.
+local carrier = CreateFrame("Frame");
+carrier:SetID(DEFAULT_COLS);
+carrier:RegisterEvent("VARIABLES_LOADED");
+carrier:SetScript("OnEvent", function (self)
+	securecall(function ()
+		self:SetID(tonumber(ZEP_INVENTORY_COLUMNS) or DEFAULT_COLS);
+	end);
+	SetColumns(self:GetID());
+	slider:SetValue(COLS);
+	ShowColumns();
+end);
