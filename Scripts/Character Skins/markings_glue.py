@@ -34,7 +34,12 @@ BAKED = {}
 # (female body row counts None first): Illidari male Body Markings 27 / 30 = 37 fel slashes / 40 blue runes (low
 # quality); female 24 / 25 / 27 = 33 fel slashes / 34 white runes (cut off, misses skin sections) / 36 blue runes.
 DISABLED = {
-    ('NIGHTELF', 'Illidari', 'MALE', 8): (37, 40),
+    # User 2026-12-28 (ACI-456): male Body Markings never repeat between the sub-races. Cenarion alone has the four druid
+    # designs (moon 1, ancient 2, wild 3, owl 4 and their purple / blue cuts 29-36, which look like 1-4 on most skins).
+    # The six demon hunter designs are locked by colour: purple 6-16 even = Kaldorei (ADDED), fel green 5-15 odd,
+    # dark green 17-27 odd and red 18-28 even = Illidari, with the runes 38 / 39.
+    ('NIGHTELF', 'Kaldorei', 'MALE', 8): (1, 4),
+    ('NIGHTELF', 'Illidari', 'MALE', 8): (1, 4, 6, 8, 10, 12, 14, 16, 37, 40),
     ('NIGHTELF', 'Illidari', 'FEMALE', 8): (33, 34, 36),
     # User 2026-11-02 (ACI-459), positions count None as 1: designs that sit on the scalp or nape, so hair hides them.
     # Wildhammer male 2 / 3 / 12 / 13 / 17 = Gryphon and Thunder (Woad, Mithril), brow tattoo; Dark Iron male 2 =
@@ -56,6 +61,7 @@ DISABLED = {
 # ACI-456: female Illidari 24 / 25 = the gold and dark blindfold (zep build female-blindfold). "None" stays.
 ADDED = {
     ('NIGHTELF', 'Illidari', 'FEMALE', 7): (24, 25),
+    ('NIGHTELF', 'Kaldorei', 'MALE', 8): (6, 8, 10, 12, 14, 16),
 }
 
 
