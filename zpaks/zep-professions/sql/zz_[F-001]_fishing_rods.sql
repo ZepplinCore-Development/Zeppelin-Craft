@@ -32,6 +32,7 @@ UPDATE `item_template` SET
     `delay` = 0,
     `sheath` = 0,
     `armor` = 0,
+    `shadow_res` = 0,       -- Bone Fishing Pole (45991) had +40; no other rod has a resistance
     -- Strip equippable stats: rods are bag tools now, stats can't apply (F-157)
     -- e.g. Seth's Graphite Fishing Pole (25978) had +52 Stamina
     `stat_type1` = 0, `stat_value1` = 0,
