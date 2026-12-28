@@ -1149,11 +1149,18 @@ def hue_paint(donor, old, body, eye, centre, reach, sat_ramp, val_ramp, mist=Non
 # between and round the forehead stripes). On the head paint and skin are far apart in saturation (paint >= 0.5, skin
 # <= 0.33), and the bright stripes are lighter than the skin, so there is no value test.
 # (race, sex, n) -> hue centre, hue reach (degrees), saturation ramp (none, full), first atlas row with skin (above it
-# the box holds lashes, teeth and the eyeball)
-HUE_PAINT_HEAD = {(8, 1, 112): (0, 10, (0.33, 0.62), 366)}
+# the box holds lashes, teeth and the eyeball), then optionally: darkest paint value, boxes (y0, y1, x0, x1) to leave out, pixels to leave
+# out round the eyeball, value under which holes in the paint are filled
+HUE_PAINT_HEAD = {
+    (8, 1, 112): (0, 10, (0.33, 0.62), 366),
+    # male: paint >= 0.6, his teeth are reddish up to 0.45. His dark red eyelids are paint too, down to 18, and the
+    # near-black between them has no stable hue, so it is filled. Left out: the dark hole at the tusk's root
+    (8, 0, 112): (0, 14, (0.45, 0.68), 320, 18, ((341, 353, 163, 193),), 4, 90),
+}
 
 
-def hue_paint_head(donor, old, head, eye, centre, reach, sat_ramp, top, min_px=8):
+def hue_paint_head(donor, old, head, eye, centre, reach, sat_ramp, top, darkest=50, skip=(),
+                   eye_rim=0, fill=0, min_px=8):
     """512 RGBA layer: inside the head box, donor pixels of the paint's colour, soft-edged; old layer elsewhere."""
     d = np.asarray(donor, np.float32)
     mx, mn = d.max(axis=2), d.min(axis=2)
@@ -1161,8 +1168,17 @@ def hue_paint_head(donor, old, head, eye, centre, reach, sat_ramp, top, min_px=8
     hue = np.degrees(np.arctan2(np.sqrt(3) * (d[..., 1] - d[..., 2]), 2 * d[..., 0] - d[..., 1] - d[..., 2])) % 360
     dist = np.minimum(np.abs(hue - centre), 360 - np.abs(hue - centre))
     a = np.clip((sat - sat_ramp[0]) / (sat_ramp[1] - sat_ramp[0]), 0, 1) * np.clip((reach + 8 - dist) / 8, 0, 1)
-    a[~head | eye | (mx < 50)] = 0                                  # near-black: the eyeball's rim, not paint (>= 60)
+    if eye_rim:
+        eye = ndimage.binary_dilation(eye, iterations=eye_rim)
+    a[~head | eye | (mx < darkest)] = 0                             # female near-black: the eyeball's rim (paint >= 60)
     a[:top] = 0
+    for y0, y1, x0, x1 in skip:
+        a[y0:y1, x0:x1] = 0
+    if fill:
+        holes = ndimage.binary_fill_holes(ndimage.binary_closing(a > 0.4, iterations=2)) & (mx < fill) & head & ~eye
+        for y0, y1, x0, x1 in skip:
+            holes[y0:y1, x0:x1] = False
+        a[holes] = 1
     lab, n = ndimage.label(a > 0.4)
     core = np.isin(lab, 1 + np.flatnonzero(ndimage.sum(lab > 0, lab, range(1, n + 1)) >= min_px))
     a *= ndimage.binary_dilation(core, iterations=1)                 # the paint and its one-pixel soft rim only
