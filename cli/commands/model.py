@@ -912,8 +912,10 @@ def model_library_dbc(pack, task):
 @model.command('viewer')
 @click.option('--rebuild-index', is_flag=True, help='Re-hash everything (otherwise hashes are cached)')
 @click.option('--reuse-index', is_flag=True, help='Load logs/asset_index.pkl instead of re-indexing')
+@click.option('--spells', 'spells_only', is_flag=True,
+              help='Refresh only the Spells tab data and the page (about 40 s, little memory)')
 @click.pass_context
-def model_viewer(ctx, rebuild_index, reuse_index):
+def model_viewer(ctx, rebuild_index, reuse_index, spells_only):
     """F-216 layered picker: 3D assets, textures, displays, customise (nginx /modelviewer/).
 
     \b
@@ -922,6 +924,10 @@ def model_viewer(ctx, rebuild_index, reuse_index):
     largest option compatible with the picked mesh. Incremental: unchanged panes
     are reused. Safe to run any time: a run started while another is going is
     queued, and the running deploy does one more pass when it finishes.
+
+    \b
+    --spells: after a change to spells or spell visuals (DBC database), rebuild data/v2/spells.json
+    (lib/spell_viewer.py, ACT-216A) and republish the page; every other tab keeps its data.
     """
     import fcntl
     logs = ctx.obj['craft_root'].parent / 'logs'
@@ -932,6 +938,13 @@ def model_viewer(ctx, rebuild_index, reuse_index):
     except OSError:
         pending.touch()
         click.echo('  a viewer deploy is already running - queued; it will do another pass when it finishes')
+        return
+    if spells_only:
+        try:
+            _model_viewer_spells(ctx)
+        finally:
+            fcntl.flock(lock_f, fcntl.LOCK_UN)
+            lock_f.close()
         return
     try:
         while True:
@@ -944,6 +957,20 @@ def model_viewer(ctx, rebuild_index, reuse_index):
     finally:
         fcntl.flock(lock_f, fcntl.LOCK_UN)
         lock_f.close()
+
+
+def _model_viewer_spells(ctx):
+    """ACT-216A: the Spells tab's data and the picker page into the live viewer, nothing else."""
+    from lib import model_sources as ms, spell_viewer
+    from lib.model_viewer_deploy import publish_page
+    craft_root = ctx.obj['craft_root']
+    out = craft_root.parent / 'nginx' / 'wow' / 'modelviewer'
+    if not (out / 'data' / 'v2').is_dir():
+        raise click.ClickException('no deployed viewer yet - run `zep model viewer` first')
+    spell_viewer.build(craft_root, ms.discover_sources(craft_root), out / 'data' / 'v2', click.echo)
+    publish_page('layers.html', out)
+    (out / 'layers.html').replace(out / 'index.html')
+    click.echo('  Open /modelviewer/?layer=spell')
 
 
 def _model_viewer_run(ctx, rebuild_index, reuse_index):
@@ -1097,6 +1124,13 @@ def _model_viewer_run(ctx, rebuild_index, reuse_index):
         click.echo(f'  mounts: {len(seats) - n_veh} mount models + {n_veh} vehicle models ({len(dids)} mount displays)')
     except Exception as ex:
         click.echo(f'  mounts: skipped - {ex}')
+    from lib import spell_viewer
+    try:                                             # the Spells tab (ACT-216A)
+        spell_viewer.build(craft_root, result['sources'], out / 'data' / 'v2.new', click.echo)
+    except Exception as ex:                          # never block a deploy: keep the last good file
+        click.echo(f'  spells: kept the last file - {ex}')
+        if (out / 'data' / 'v2' / 'spells.json').exists():
+            shutil.copy2(out / 'data' / 'v2' / 'spells.json', out / 'data' / 'v2.new' / 'spells.json')
     from lib.viewer_v2 import swap_v2
     swap_v2(out)
     (out / 'index.html').write_text((out / 'layers.html').read_text())

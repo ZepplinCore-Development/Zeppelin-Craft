@@ -116,6 +116,14 @@
   .info .stats { color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
   .use, .usecust { justify-self: start; }
   .empty { color: var(--muted); padding: 30px; }
+  .spcard { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; display: grid; gap: 8px; align-content: start; }
+  .spcard h3 { margin: 0; font-size: 14px; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .spcard .stage { border-top: 1px solid var(--line); padding-top: 6px; display: grid; gap: 3px; font-size: 12px; }
+  .spcard .stage .sh { color: var(--muted); } .spcard .stage .sh b { color: var(--text); font-size: 13px; }
+  .spcard .part { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 8px; overflow-wrap: anywhere; }
+  .spcard .part > span:first-child, .spcard .part small { color: var(--muted); }
+  .spcard .part .bad { color: var(--bad); } .spcard .part .own { color: var(--good); }
+  .spwide { grid-column: 1 / -1; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
   .help { color: var(--muted); font-size: 12px; padding: 0 14px 8px; }
   .prov summary { cursor: pointer; font-size: 12px; color: var(--muted); }
   .uniq details summary { cursor: pointer; font-size: 11px; color: var(--muted); }
@@ -199,6 +207,7 @@
         <button data-tab="display">Displays</button>
         <button data-tab="texture">Textures</button>
         <button data-tab="custom">Display editor</button>
+        <button data-tab="spell">Spells</button>
     </div>
     <div class="drawer">
     <header>
@@ -514,9 +523,11 @@ const FILTERS = {
   asset: [['todo', 'Undecided'], ['review', 'Review'], ['all', 'All'], ['retail', 'Retail'], ['wish', 'Favourites']],
   texture: [['decide', 'Needs decision'], ['review', 'Review'], ['all', 'All']],
   custom: [['all', 'All'], ['done', 'Edited'], ['new', 'New displays']],
+  spell: [['all', 'All'], ['ours', 'Ours'], ['missile', 'Missile'], ['packs', 'Packs differ']],
 };
+const filterKind = (t) => t === 'texture' || t === 'custom' || t === 'spell' ? t : 'asset';
 // a tab's filter buttons: Retail only where the catalogue has retail-only models (creatures, objects)
-const filtersOf = (t) => (FILTERS[t === 'texture' ? 'texture' : t === 'custom' ? 'custom' : 'asset'])
+const filtersOf = (t) => FILTERS[filterKind(t)]
   .filter(([k]) => k !== 'retail' || t === 'creature' || t === 'object');
 const HELP = {
   display: 'Display-level 3D choice: packs that point this display at a DIFFERENT model. Each option is drawn with that ' +
@@ -526,6 +537,8 @@ const HELP = {
   custom: 'Display editor — edit one display: geosets and skins (creatures), hair / facial hair (characters), or an outfit ' +
           '(retail item ids, built by the F-198 wardrobe with a new bake). It starts from the option that ships; saving makes our own ' +
           'option on the display, activated on its Displays page.',
+  spell: 'Every spell visual of the DBC database with the models its parts use, per source. Search a spell name, a spell ID ' +
+         'or a visual ID. "In game" is the database; a pack is listed when its own tables or files differ from stock.',
   texture: 'Layer 2 — pick the texture. Default = the largest file among options painted for the chosen mesh. ' +
            '"Needs decision": no option fits every mesh using it, or the largest one is painted for another mesh.',
 };
@@ -1364,7 +1377,7 @@ function texMatches(t) {
 }
 function render() {
   const isTex = tab === 'texture', isCust = tab === 'custom';
-  const fk = isTex ? 'texture' : isCust ? 'custom' : 'asset';
+  const fk = filterKind(tab);
   $('filters').innerHTML = filtersOf(tab).map(([k, l]) =>
     `<button data-f="${k}" class="${k === filter ? 'on' : ''}">${l}</button>`).join('') +
     (isCust ? '<button data-newdisp title="Wire up a new display id (the next id of the picker block, 800000+) on any creature model, then dress it here">+ New display</button>' : '');
@@ -1372,6 +1385,7 @@ function render() {
   $('help').textContent = tab === 'display' ? HELP.display : HELP[fk];
   $('title').title = $('help').textContent;
   $('mode').hidden = !isTex;
+  if (tab === 'spell') return renderSpells();
   if (isCust) {
     const num = /^\d+$/.test(search);
     const crank = (c) => !search ? 0 : String(c.display) === search ? 0 : num && String(c.display).startsWith(search) ? 1 : 2;
@@ -2472,6 +2486,154 @@ async function openTexture(t) {
   });
 }
 
+// ---- spells (ACT-216A): data/v2/spells.json, layout in cli/lib/spell_viewer.py ------------------------
+let spells = null, spellsLoading = null;
+function loadSpells() {
+  if (!spellsLoading) spellsLoading = fetch('data/v2/spells.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(d => {
+    const used = new Map(), none = [];
+    d.spells.forEach(sp => {
+      if (!sp[3] && !sp[4]) none.push(sp);
+      new Set([sp[3], sp[4]]).forEach(v => { if (v) used.has(v) ? used.get(v).push(sp) : used.set(v, [sp]); });
+    });
+    const list = Object.keys(d.visuals.live).map(id => {
+      const sps = used.get(+id) || [], names = [...new Set(sps.map(s => s[1]).filter(Boolean))];
+      return { visual: +id, spells: sps, names, low: names.map(n => n.toLowerCase()), ids: new Set(sps.map(s => s[0])) };
+    });
+    d.none = none; d.list = list; d.byId = new Map(list.map(v => [v.visual, v]));
+    return (spells = d);
+  }).catch(e => { spellsLoading = null; throw e; });
+  return spellsLoading;
+}
+// a source's row: stock is stored as differences from the live table, a pack as differences from stock
+function spellRow(table, src, id) {
+  for (const s of src === 'live' ? ['live'] : src === 'stock' ? ['stock', 'live'] : [src, 'stock', 'live']) {
+    const t = spells[table][s];
+    if (t && id in t) return t[id];
+  }
+  return null;
+}
+// a source's visual; one a pack's tables do not have (made by us) is read with the live rows
+function spellLook(v, src) {
+  let from = src, row = spellRow('visuals', src, v.visual);
+  if (!row && src !== 'live' && src !== 'stock') { from = 'live'; row = spellRow('visuals', 'live', v.visual); }
+  if (!row) return null;
+  const n = spells.stages.length;
+  const stages = spells.stages.map(([, name], i) => row[i] ? { name, kit: row[i], row: spellRow('kits', from, row[i]) } : null).filter(Boolean);
+  return { from, stages, hasMissile: row[n], missile: row[n + 1], attach: row[n + 2], dest: row[n + 3] };
+}
+const lookFiles = (l) => new Set([...l.stages.flatMap(s => s.row ? s.row[3].map(p => p[1]) : []), l.missile ? l.missile[0] : -1].filter(f => f >= 0));
+const lookSig = (l) => l && JSON.stringify([l.stages, l.hasMissile, l.missile, l.attach, l.dest]);
+// a pack counts as different when its rows say something else than stock's (the live ones for a visual of
+// ours) or it ships its own version of a model the visual uses
+function packDiffers(v, src) {
+  const l = spellLook(v, src);
+  if (l.from !== 'live' && lookSig(l) !== lookSig(spellLook(v, 'stock'))) return true;
+  const have = spells.have[src] || {};
+  return [...lookFiles(l)].some(f => have[f] && !have[f][1]);
+}
+function spellMatches(v) {
+  if (filter === 'ours') return v.spells.some(s => s[6]) || v.visual in spells.visuals.stock;
+  if (filter === 'missile') { const l = spellLook(v, 'live'); return !!(l.hasMissile || l.missile); }
+  if (filter === 'packs') return v.packs === undefined ? (v.packs = spells.packs.some(p => packDiffers(v, p))) : v.packs;
+  return true;
+}
+// 0 = best. A number finds exactly that spell or visual ID; words find spell names, else model paths.
+function spellRank(v) {
+  if (/^\d+$/.test(search)) return v.visual === +search ? 1 : v.ids.has(+search) ? 0 : -1;
+  if (v.low.includes(search)) return 0;
+  const words = searchWords(), hit = (h) => words.every(alts => alts.some(w => h.includes(w)));
+  if (v.low.some(n => n.startsWith(search))) return 1;
+  if (v.low.some(hit)) return 2;
+  if (v.paths === undefined) v.paths = [...lookFiles(spellLook(v, 'live'))].map(f => spells.files[f]).join(' ');
+  return hit(v.paths) ? 3 : -1;
+}
+const spellsWithoutVisual = () => !search ? [] : /^\d+$/.test(search) ? spells.none.filter(s => s[0] === +search)
+  : spells.none.filter(s => s[1].toLowerCase() === search);
+function renderSpells() {
+  if (!spells) {
+    view = []; $('list').innerHTML = ''; $('progress').textContent = 'loading the spell visuals…';
+    loadSpells().then(() => { if (tab === 'spell') { render(); if (!cur || cur.visual === undefined) openItem(view[0]); } },
+      (e) => { if (tab === 'spell') $('progress').textContent = 'The spell visuals did not load: ' + e.message; });
+    return;
+  }
+  view = spells.list.filter(spellMatches);
+  if (search) {
+    const rk = new Map(view.map(v => [v, spellRank(v)]));
+    view = view.filter(v => rk.get(v) >= 0).sort((a, b) => rk.get(a) - rk.get(b) || b.spells.length - a.spells.length || a.visual - b.visual);
+  }
+  const none = spellsWithoutVisual();
+  $('progress').textContent = `${spells.list.length.toLocaleString()} spell visuals · ${view.length.toLocaleString()} shown`;
+  $('listtoggle').textContent = 'List · ' + view.length.toLocaleString();
+  const num = /^\d+$/.test(search) ? +search : 0;
+  $('list').innerHTML = (none.length ? `<div class="more">No visual of its own: ${none.slice(0, 12).map(s => `${esc(s[1])} (spell ${s[0]})`).join(', ')}${none.length > 12 ? ` and ${none.length - 12} more` : ''}</div>` : '')
+    + view.slice(0, 400).map(v => {
+      const by = num && v.spells.find(s => s[0] === num), first = by ? by[1] : v.names.find(n => n.toLowerCase().includes(search)) || v.names[0];
+      const rest = v.names.filter(n => n !== first);
+      return `<div class="q${cur === v ? ' cur' : ''}" data-v="${v.visual}"><div class="t"><b>${v.visual}</b> ${esc(first || 'no spell uses it')}
+        ${v.spells.some(s => s[6]) ? '<span class="chip ok">ours</span>' : ''}${by ? `<span class="chip">spell ${num}</span>` : ''}</div>
+        <div class="n">${v.spells.length} spell${v.spells.length === 1 ? '' : 's'}${rest.length ? ' · ' + esc(rest.slice(0, 3).join(', ')) + (rest.length > 3 ? '…' : '') : ''}</div></div>`;
+    }).join('') + (view.length > 400 ? `<div class="more">${(view.length - 400).toLocaleString()} more — refine the search</div>` : '');
+}
+const WEAPON_MISSILE = { '-1': "the caster's main-hand weapon", '-2': "the caster's off-hand weapon", '-3': "the caster's ranged weapon", '-4': 'the ammo', '-5': 'the ammo' };
+function spellPart(slot, file, eff, scale, src) {
+  if (file < 0) return `<div class="part"><span>${esc(slot)}</span><span class="bad">effect ${eff}: no such row, or it names no model</span></div>`;
+  const path = spells.files[file], stock = spells.have.stock[file], own = src !== 'live' && src !== 'stock' && (spells.have[src] || {})[file];
+  let note, cls = '';
+  if (src === 'live') { const o = spells.owner[file]; note = o || (stock ? 'stock file' : 'no file in game'); cls = o ? 'own' : stock ? '' : 'bad'; }
+  else if (src === 'stock') { note = stock ? mb(stock[0]) : 'no stock file'; cls = stock ? '' : 'bad'; }
+  else if (own) { note = `${own[1] ? 'its copy, same as stock' : 'its own file'} · ${mb(own[0])}`; cls = own[1] ? '' : 'own'; }
+  else { note = stock ? 'stock file' : spells.owner[file] ? 'not in this pack, in game from ' + spells.owner[file] : 'no file'; cls = stock || spells.owner[file] ? '' : 'bad'; }
+  return `<div class="part"><span>${esc(slot)}</span><span>${esc(path)}<br><small>effect ${eff}${scale !== 1 ? ` · scale ${scale}` : ''} · <span class="${cls}">${esc(note)}</span></small></span></div>`;
+}
+function spellCard(v, src, title, chips = '') {
+  const l = spellLook(v, src), anim = (a) => a > 0 || a === 0 ? `${animNames[a] || 'animation'} (${a})` : '';
+  const kit = (s) => {
+    const r = s.row, bits = [`kit ${s.kit}`];
+    if (r) { if (r[0] > 0) bits.push('starts with ' + anim(r[0])); if (r[1] >= 0) bits.push(anim(r[1])); if (r[2] > 0) bits.push('sound ' + r[2]); } else bits.push('no such row');
+    return `<div class="stage"><div class="sh"><b>${s.name}</b> · ${esc(bits.join(' · '))}</div>${r && r[3].length ? r[3].map(p => spellPart(...p, src)).join('') : '<div class="part"><span></span><small>no model</small></div>'}</div>`;
+  };
+  let mis = '';
+  if (l && (l.hasMissile || l.missile)) {
+    const m = l.missile, speeds = [...new Set(v.spells.map(s => s[5]))].filter(Boolean).sort((a, b) => a - b);
+    mis = `<div class="stage"><div class="sh"><b>Missile</b>${speeds.length ? ` · ${speeds.slice(0, 6).join(' / ')}${speeds.length > 6 ? ' / …' : ''} yd/s` : ' · no spell gives it a speed'}${l.hasMissile ? '' : ' · only for spells that use ammo (has_missile 0)'}</div>${
+      m && m[1] > -6 && m[1] < 0 ? `<div class="part"><span>model</span><span>${WEAPON_MISSILE[m[1]]}</span></div>`
+      : m ? spellPart('model', ...m, src) : '<div class="part"><span>model</span><span>none set: the ammo, when the spell uses ammo</span></div>'}</div>`;
+  }
+  const order = l ? [...l.stages.filter(s => s.name === 'Precast' || s.name === 'Cast').map(kit), mis, ...l.stages.filter(s => s.name !== 'Precast' && s.name !== 'Cast').map(kit)].join('') : '';
+  return `<div class="spcard" data-src="${esc(src)}"><h3>${esc(title)}${chips}${l && l.from !== src ? '<span class="chip" title="This visual is ours: the pack has no row for it, so its files are shown on our rows">on our rows</span>' : ''}</h3>${order || '<div class="stage">This visual has no parts.</div>'}</div>`;
+}
+function openSpell(v) {
+  cur = v;
+  resetAnims();
+  render();
+  $('riderbox').hidden = true;
+  $('title').textContent = `${v.names[0] || 'Spell visual'} · visual ${v.visual}`;
+  $('subtitle').textContent = v.spells.length ? `${v.spells.length} spell${v.spells.length === 1 ? '' : 's'}: `
+    + v.spells.slice(0, 12).map(s => `${s[1]}${s[2] ? ` (${s[2]})` : ''} ${s[0]}`).join(', ') + (v.spells.length > 12 ? '…' : '') : 'No spell uses this visual.';
+  history.replaceState(history.state, '', `${location.pathname}?layer=spell&visual=${v.visual}`);
+  const inStock = !!spellRow('visuals', 'stock', v.visual), live = spellLook(v, 'live');
+  const same = inStock && lookSig(live) === lookSig(spellLook(v, 'stock'));
+  const differ = spells.packs.filter(p => packDiffers(v, p)), rest = spells.packs.filter(p => !differ.includes(p));
+  const files = new Set([...lookFiles(live), ...(inStock ? lookFiles(spellLook(v, 'stock')) : [])]);
+  const rt = [...files].filter(f => spells.retail[f]);
+  $('panes').style.gridTemplateColumns = '';
+  $('panes').innerHTML = spellCard(v, 'live', 'In game', !inStock ? '<span class="chip ok">our visual</span>' : same ? '' : '<span class="chip ok">changed from stock</span>')
+    + (inStock ? spellCard(v, 'stock', 'stock') : '')
+    + differ.map(p => spellCard(v, p, p, (spells.tables[p] || []).length ? '<span class="chip" title="The pack ships its own spell visual tables">own tables</span>' : '')).join('')
+    + `<div class="spwide">${rest.length ? `Nothing different for this visual in: ${esc(rest.join(', '))}.<br>` : ''}${files.size ? `Retail still has ${rt.length} of these ${files.size} model paths${rt.length ? ': ' + rt.map(f => `${esc(spells.files[f])} (${spells.retail[f]})`).join(', ') : ''}.` : ''}</div>`;
+}
+// ?layer=spell&visual=567 or &spell=2643
+async function openSpellLink(u) {
+  openLayer('spell', false, false);
+  try { await loadSpells(); } catch (e) { return; }
+  const sp = u.get('spell') ? spells.spells.find(s => s[0] === +u.get('spell')) : null;
+  const v = spells.byId.get(+(sp ? sp[3] || sp[4] : u.get('visual')));
+  if (sp) { search = u.get('spell'); $('search').value = search; }
+  render();
+  if (v) openItem(v); else $('panes').innerHTML = `<div class="empty">${sp ? `${esc(sp[1])} (spell ${sp[0]}) has no visual.` : 'No such spell or visual.'}</div>`;
+  closeDrawer();
+}
+
 // ---- layer 3: customise one display ---------------------------------------------------------------
 function meshPaneOf(path) {
   // a single-option model (stock only, e.g. display 13's hufmcitizenlow) lives in the All catalogue
@@ -3325,7 +3487,7 @@ async function saveCustom(did, pick) {
 
 function openItem(x) {
   if (!x) { $('panes').innerHTML = '<div class="empty">Nothing here.</div>'; return; }
-  if (Array.isArray(x)) openTexture(x); else if (x.display !== undefined && x.groups) openCustom(x);
+  if (x.visual !== undefined) openSpell(x); else if (Array.isArray(x)) openTexture(x); else if (x.display !== undefined && x.groups) openCustom(x);
   else if (x.standin && !x.panes.length && !x.looked) openDisplay(x.display, false); else openAsset(x);
 }
 
@@ -3340,9 +3502,11 @@ const LAYERS = [
   ['display', 'Displays', 'Per-display choices: packs pointing one display at another model'],
   ['texture', 'Textures', 'Layer 2: which texture ships for each path'],
   ['custom', 'Display editor', 'Edit one display: geosets, skins, hair, outfit'],
+  ['spell', 'Spells', 'Every spell visual by spell name, spell ID or visual ID, with the models of each part per source'],
 ];
 // home tiles: undecided / review / completed per layer (the same filters the layer's list uses)
 function layerCounts(t) {
+  if (t === 'spell') return {};              // nothing to decide here yet
   if (t === 'custom') return { done: Object.keys(choices.custom || {}).length, of: customList.length };
   const keep = [tab, filter, search];
   tab = t; search = '';
@@ -3362,11 +3526,11 @@ function layerCounts(t) {
 }
 function showHome(push = true) {
   $('tiles').innerHTML = LAYERS.map(([k, name, d]) => { const c = layerCounts(k), f = (n) => n.toLocaleString();
-    const nums = c.of !== undefined
+    const nums = c.of === undefined && c.und === undefined ? '' : c.of !== undefined
       ? `<span class="nums"><span><b>${f(c.done)}</b> edited</span><span>of ${f(c.of)}</span></span>`
       : `<span class="nums"><span class="u"><b>${f(c.und)}</b> undecided</span><span class="r"><b>${f(c.rev)}</b> review</span><span class="c"><b>${f(c.done)}</b> completed</span></span>`;
     // progress: completed / review / undecided as one bar (the Display editor counts edits, not decisions)
-    const tot = c.of === undefined ? c.und + c.rev + c.done : 0, pc = (n) => tot ? (100 * n / tot) : 0;
+    const tot = c.of === undefined && c.und !== undefined ? c.und + c.rev + c.done : 0, pc = (n) => tot ? (100 * n / tot) : 0;
     const bar = tot ? `<span class="pbar" title="${f(c.done)} completed · ${f(c.rev)} review · ${f(c.und)} undecided of ${f(tot)}">`
       + `<i class="c" style="width:${pc(c.done)}%"></i><i class="r" style="width:${pc(c.rev)}%"></i></span>`
       + `<span class="ppct">${Math.floor(pc(c.done))}% done</span>` : '';
@@ -3536,7 +3700,8 @@ $('tiles').onclick = (ev) => { const b = ev.target.closest('.tile'); if (!b) ret
 addEventListener('popstate', () => { const u = new URLSearchParams(location.search), t = u.get('layer');
   t === 'creator' ? openCharCreator(u.get('code'), false)
     : t === 'custom' && u.get('display') ? openCustom_(u.get('display'), false)
-    : t === 'display' && u.get('display') ? openDisplay(u.get('display'), false) : t ? openLayer(t, false) : showHome(false); });
+    : t === 'display' && u.get('display') ? openDisplay(u.get('display'), false)
+    : t === 'spell' && (u.get('spell') || u.get('visual')) ? openSpellLink(u) : t ? openLayer(t, false) : showHome(false); });
 $('homebtn').onclick = () => showHome();
 // the hamburger hides / shows the list: phones open the drawer, desktop folds the side bar (remembered)
 const phone = () => matchMedia('(max-width: 760px)').matches;
@@ -3553,7 +3718,7 @@ if (innerWidth <= 760) $('side').classList.add('open');              // phones s
 // reopening the Displays page - keeps it instead of falling back to Undecided. Per browser.
 const lastFilter = (() => { try { return JSON.parse(localStorage.getItem('mv.filters') || '{}'); } catch (e) { return {}; } })();
 function tabFilter(t) {
-  const fk = t === 'texture' ? 'texture' : t === 'custom' ? 'custom' : 'asset';
+  const fk = filterKind(t);
   const keep = lastFilter[t];
   return filtersOf(t).some(([k]) => k === keep) ? keep : FILTERS[fk][0][0];
 }
@@ -3586,7 +3751,8 @@ $('list').onclick = (ev) => {
     if (e) saveWish(e, !(choices.wish || {})[e.path]);
     return;
   }
-  if (q.dataset.d !== undefined && !q.dataset.p) {
+  if (q.dataset.v !== undefined) openItem(spells.byId.get(+q.dataset.v));
+  else if (q.dataset.d !== undefined && !q.dataset.p) {
     const c0 = customList.find(c => String(c.display) === q.dataset.d);
     if (c0 && c0.isNew) openItem(c0); else openCustom_(q.dataset.d, false);
   } else openItem(q.dataset.p !== undefined ? texIndex.find(t => t[0] === q.dataset.p) : pool().find(e => e.id === q.dataset.id));
@@ -3718,6 +3884,7 @@ function unshare(cu) {
   if (startLayer === 'creator') openCharCreator(new URLSearchParams(location.search).get('code'), false);
   else if (startLayer === 'custom' && startDisplay) openCustom_(startDisplay, false);
   else if (startLayer === 'display' && startDisplay) openDisplay(startDisplay, false);
+  else if (startLayer === 'spell' && /[?&](spell|visual)=/.test(location.search)) openSpellLink(new URLSearchParams(location.search));
   else if (startLayer && new URLSearchParams(location.search).get('path')) {     // ?layer=creature&path=<model>
     const pth = new URLSearchParams(location.search).get('path');
     openLayer(startLayer, false);
