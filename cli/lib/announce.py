@@ -18,6 +18,10 @@ One JSON spec per announcement in cli/data/announcements/<key>.json:
             tooltips side by side, read from item_template). An item may be {entry, with: [aura spell ids]}:
             its spell lines are then drawn as the client words them, with those auras' percentage
             modifiers applied (with: [] = the plain numbers). A spec needs shots or panels.
+            {tiers: [{entry, points: [1-2 short effects], name}, ...], caption} = an item progression (profession
+            tools): per tier a large icon, the item name (from item_template unless name is given) and the points,
+            with arrows from tier to tier. No tooltips, so the points are the only place for the effects.
+            Up to 5 tiers stand in one row; more are split into even rows joined by an arrow.
   card      optional {blurb, points}: shorter wording for the CARD (keep the card succinct)
   issue     tracker (ACF-/ACI-), shown top right on the card and after the heading in the text; the post
             rule: announce only what passed its ACF-219 test
@@ -119,6 +123,99 @@ def items_panel(pn: dict, width: int):
     return out
 
 
+TIERS_PER_ROW = 5
+
+
+def tiers_panel(pn: dict, width: int):
+    """An item progression: per tier a large icon, the item name and 1-2 dot points, arrows from tier to tier.
+    Every row reads left to right; a line from the end of a row leads down into the first icon of the next."""
+    from PIL import Image, ImageDraw, ImageFont
+    from lib import quest_render as qr
+    S, tiers = qr.SCALE, pn['tiers']
+    if len(tiers) < 2:
+        raise ValueError('a tiers panel needs at least 2 tiers')
+    for t in tiers:
+        if not 1 <= len(t.get('points', [])) <= 2:
+            raise ValueError(f"tiers panel: item {t['entry']} needs 1 or 2 points")
+    ids = {int(t['entry']) for t in tiers}
+    rows = {int(r['entry']): r for r in qr._dicts(
+        f'SELECT entry, name, Quality, displayid FROM item_template WHERE entry IN ({qr._ids_sql(ids)})')}
+    if missing := sorted(ids - rows.keys()):
+        raise ValueError(f'tiers panel: no item_template row for {missing}')
+    icons = {int(r['id']): r['icon_1'] for r in qr._dbc(
+        f"SELECT id, icon_1 FROM itemdisplayinfo WHERE id IN ({qr._ids_sql({int(r['displayid']) for r in rows.values()})})")}
+    if missing := sorted(e for e, r in rows.items() if not icons.get(int(r['displayid']))):
+        raise ValueError(f'tiers panel: no icon for {missing}')
+
+    font = lambda n: ImageFont.truetype(str(qr.FONT), n * S)  # noqa: E731
+    f_name, f_point = font(16), font(15)
+    pad, icon, bullet = 16 * S, 72 * S, 13 * S
+    name_h, line_h = 21 * S, 20 * S
+    n_rows = -(-len(tiers) // TIERS_PER_ROW)
+    per_row = -(-len(tiers) // n_rows)
+    col = (width - 2 * pad) // per_row
+    text_w = col - 14 * S
+    probe = ImageDraw.Draw(Image.new('RGB', (1, 1)))
+
+    def wrap(text, f, w):
+        lines = qr._wrap(probe, text, f, w)
+        if too_wide := [x for x in lines if probe.textlength(x, font=f) > w]:
+            raise ValueError(f'tiers panel: {too_wide[0]!r} is wider than its column')
+        return lines
+
+    cells = []
+    for t in tiers:
+        r = rows[int(t['entry'])]
+        cells.append({'icon': qr._icon(icons[int(r['displayid'])]), 'colour': qr.QUALITY.get(int(r['Quality']), qr.TEXT),
+                      'name': wrap(t.get('name') or qr._unescape(r['name']), f_name, text_w),
+                      'points': [wrap(p, f_point, text_w - bullet) for p in t['points']]})
+    grid = [cells[i:i + per_row] for i in range(0, len(cells), per_row)]
+
+    top, turn = (46 if pn.get('caption') else 20) * S, 44 * S        # turn = the space the row-to-row line runs in
+    names = [max(len(c['name']) for c in g) * name_h for g in grid]  # points of a row start on one line
+    heights = [icon + 8 * S + nh + 6 * S + max(sum(len(p) * line_h + 3 * S for p in c['points']) for c in g)
+               for g, nh in zip(grid, names)]
+    out = Image.new('RGB', (width, top + sum(heights) + turn * (len(grid) - 1) + pad), qr.BOX)
+    d = ImageDraw.Draw(out)
+    if pn.get('caption'):
+        d.text((pad, 12 * S), pn['caption'], font=font(16), fill=qr.GOLD)
+
+    line, head = 3 * S, 8 * S
+    centre = lambda k: pad + col * k + col // 2  # noqa: E731
+    y = top
+    for n, (g, nh, h) in enumerate(zip(grid, names, heights)):
+        mid = y + icon // 2
+        for k, c in enumerate(g):
+            cx = centre(k)
+            x = cx - icon // 2
+            d.rectangle([x - S, y - S, x + icon, y + icon], fill=c['colour'])
+            out.paste(c['icon'].resize((icon - 2 * S, icon - 2 * S), Image.LANCZOS), (x + S, y + S))
+            ty = y + icon + 8 * S
+            for ln in c['name']:
+                d.text((cx, ty), ln, font=f_name, fill=c['colour'], anchor='ma')
+                ty += name_h
+            ty = y + icon + 8 * S + nh + 6 * S
+            left = cx - (bullet + max(d.textlength(ln, font=f_point) for p in c['points'] for ln in p)) / 2
+            for p in c['points']:
+                d.ellipse([left, ty + 6 * S, left + 6 * S, ty + 12 * S], fill=ACCENT)
+                for ln in p:
+                    d.text((left + bullet, ty), ln, font=f_point, fill=qr.TEXT)
+                    ty += line_h
+                ty += 3 * S
+            if k + 1 < len(g):
+                x0, x1 = x + icon + 10 * S, centre(k + 1) - icon // 2 - 10 * S
+                d.rectangle([x0, mid - line // 2, x1 - head, mid + line // 2], fill=ACCENT)
+                d.polygon([(x1, mid), (x1 - head * 3 // 2, mid - head), (x1 - head * 3 // 2, mid + head)], fill=ACCENT)
+        if n + 1 < len(grid):
+            nxt = y + h + turn
+            x0, x1, xr, ym = centre(len(g) - 1) + icon // 2 + 10 * S, centre(0), width - pad // 2, y + h + 12 * S
+            tip = nxt - 6 * S
+            d.line([(x0, mid), (xr, mid), (xr, ym), (x1, ym), (x1, tip - head)], fill=ACCENT, width=line, joint='curve')
+            d.polygon([(x1, tip), (x1 - head, tip - head * 3 // 2), (x1 + head, tip - head * 3 // 2)], fill=ACCENT)
+        y += h + turn
+    return out
+
+
 def card(key: str) -> Path:
     """OUT_DIR/<key>_card.png in the quest/rare card style: kicker, title, meta, blurb, bullets, then each shot
     cropped, scaled to the card width, with its caption above it."""
@@ -165,6 +262,8 @@ def card(key: str) -> Path:
         for pn in s['panels']:
             if pn.get('items'):
                 parts.append(items_panel(pn, W))
+            elif pn.get('tiers'):
+                parts.append(tiers_panel(pn, W))
             elif pn.get('family'):
                 parts.append(spell_card.family_panel(pn, W))
             else:
