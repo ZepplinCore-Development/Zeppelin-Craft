@@ -9,6 +9,7 @@ local gsub, match = string.gsub, string.match
 --WoW API / Variables
 local InCombatLockdown = InCombatLockdown
 local RegisterStateDriver = RegisterStateDriver
+local MAX_TOTEMS = MAX_TOTEMS
 
 if E.myclass ~= "SHAMAN" then return end
 
@@ -56,10 +57,6 @@ function AB:MultiCastActionButton_Update(button, _, _, slot)
 	if color then
 		button:SetBackdropBorderColor(color.r, color.g, color.b)
 	end
-
-	if InCombatLockdown() then bar.eventFrame:RegisterEvent("PLAYER_REGEN_ENABLED") return end
-	button:ClearAllPoints()
-	button:SetAllPoints(button.slotButton)
 end
 
 function AB:StyleTotemSlotButton(button, slot)
@@ -185,6 +182,8 @@ function AB:PositionAndSizeBarTotem()
 	local buttonSpacing = E:Scale(self.db.barTotem.buttonspacing)
 	local size = E:Scale(self.db.barTotem.buttonsize)
 	local numActiveSlots = MultiCastActionBarFrame.numActiveSlots
+	--Zeppelin ACI-656: at login the totems are not known yet, so lay out for a full bar
+	if not numActiveSlots or numActiveSlots == 0 then numActiveSlots = MAX_TOTEMS end
 
 	bar:Width((size * (2 + numActiveSlots)) + (buttonSpacing * (2 + numActiveSlots - 1)))
 	MultiCastActionBarFrame:Width((size * (2 + numActiveSlots)) + (buttonSpacing * (2 + numActiveSlots - 1)))
@@ -210,7 +209,7 @@ function AB:PositionAndSizeBarTotem()
 	MultiCastSummonSpellButton:Size(size)
 	MultiCastSummonSpellButton:Point("BOTTOMLEFT", E.Border*2, E.Border*2)
 
-	for i = 1, numActiveSlots do
+	for i = 1, MAX_TOTEMS do
 		local button = _G["MultiCastSlotButton"..i]
 		local lastButton = _G["MultiCastSlotButton"..i - 1]
 
@@ -218,7 +217,8 @@ function AB:PositionAndSizeBarTotem()
 		button:Size(size)
 
 		if i == 1 then
-			button:Point("LEFT", MultiCastSummonSpellButton, "RIGHT", buttonSpacing, 0)
+			--Zeppelin ACI-656: same point as MultiCastSummonSpellButton_Update uses, so its re-anchoring in combat only shifts the button
+			button:Point("BOTTOMLEFT", MultiCastSummonSpellButton, "BOTTOMRIGHT", buttonSpacing, 0)
 		else
 			button:Point("LEFT", lastButton, "RIGHT", buttonSpacing, 0)
 		end
@@ -255,13 +255,6 @@ end
 function AB:CreateTotemBar()
 	bar:Point("BOTTOM", E.UIParent, "BOTTOM", 0, 250)
 	bar.buttons = {}
-
-	bar.eventFrame = CreateFrame("Frame")
-	bar.eventFrame:Hide()
-	bar.eventFrame:SetScript("OnEvent", function(self)
-		AB:PositionAndSizeBarTotem()
-		self:UnregisterEvent("PLAYER_REGEN_ENABLED")
-	end)
 
 	MultiCastActionBarFrame:SetParent(bar)
 	MultiCastActionBarFrame:ClearAllPoints()
@@ -351,6 +344,11 @@ function AB:CreateTotemBar()
 		normal:Hide()
 		normal:SetAlpha(0)
 
+		--Zeppelin ACI-656: action button i always belongs to this slot button. Anchor it once, here: button.slotButton
+		--is nil until the totems are known, and SetAllPoints(nil) fills the screen (stuck there when login is in combat)
+		button:ClearAllPoints()
+		button:SetAllPoints(_G["MultiCastSlotButton"..((i - 1) % MAX_TOTEMS + 1)])
+
 		_G["MultiCastActionButton"..i.."HotKey"].SetVertexColor = E.noop
 
 		E:RegisterCooldown(cooldown)
@@ -370,6 +368,9 @@ function AB:CreateTotemBar()
 	self:SecureHook("MultiCastSlotButton_Update", "StyleTotemSlotButton")
 	self:SecureHook("MultiCastFlyoutFrame_ToggleFlyout")
 	self:SecureHook("ShowMultiCastActionBar")
+
+	--Zeppelin ACI-656: size everything now, a login in combat locks the bar before the first update
+	self:PositionAndSizeBarTotem()
 
 	E:CreateMover(bar, "ElvBar_Totem", TUTORIAL_TITLE47, nil, nil, nil,"ALL,ACTIONBARS", nil, "actionbar,barTotem")
 end
