@@ -462,5 +462,43 @@ local AL = LibStub("AceLocale-3.0"):GetLocale("AtlasLoot");
 		{ 27, 86376, "", "=q1=Big Samras' Pelt", "=ds=#m3#", "", "100%" };
 		{ 28, 86379, "", "=q3=Harness of the Great Bear", "=ds=#a2#", "", "19.8%" };
 		{ 29, 86378, "", "=q2=Samras-Hide Boots", "=ds=#a2#", "", "80.2%" };
+		Next = "RaresHillsbradFoothills2";
+		Back = "RAREMENU";
+	};
+
+	AtlasLoot_Data["RaresHillsbradFoothills2"] = {
+		{ 1, 0, "INV_Box_01", "=q6=Nightbinder Corwen", "=q5=Level 23"};
+		{ 2, 86320, "", "=q1=Corwen's Black Grimoire", "=ds=#m3#", "", "100%" };
+		{ 3, 86323, "", "=q3=Corwen's Ritual Knife", "=ds=#w4#", "", "20.4%" };
+		{ 4, 86322, "", "=q2=Nightbinder's Cuffs", "=ds=#a1#", "", "79.6%" };
+		{ 6, 0, "INV_Box_01", "=q6=Mudseer Grukk", "=q5=Level 29"};
+		{ 7, 86324, "", "=q1=Grukk's Horned Skull", "=ds=#m3#", "", "100%" };
+		{ 8, 86327, "", "=q3=Grukk's Bone Rattle", "=ds=#w6#", "", "24.2%" };
+		{ 9, 86326, "", "=q2=Mudseer's Kilt", "=ds=#a2#", "", "75.8%" };
+		{ 16, 0, "INV_Box_01", "=q6=Shessra the Shrill", "=q5=Level 31"};
+		{ 17, 86328, "", "=q1=Shessra's Bright Scales", "=ds=#m3#", "", "100%" };
+		{ 18, 86331, "", "=q3=Pendant of the Silent Shore", "=ds=#s2#", "", "20.8%" };
+		{ 19, 86330, "", "=q2=Shrillscale Pauldrons", "=ds=#a3#", "", "79.2%" };
+		{ 20, 3336, "", "=q2=Flesh Piercer", "=ds=#w4#", "", "1.10%" };
+		{ 21, 5498, "", "=q2=Small Lustrous Pearl", "", "", "0.14%" };
+		{ 22, 5500, "", "=q2=Iridescent Pearl", "", "", "0.04%" };
+		{ 24, 0, "INV_Box_01", "=q6=Dunstalker", "=q5=Level 29"};
+		{ 25, 86332, "", "=q1=Dunstalker's Claws", "=ds=#m3#", "", "100%" };
+		{ 26, 86335, "", "=q3=Pelt of the Dunstalker", "=ds=#a1#", "", "15.0%" };
+		{ 27, 86334, "", "=q2=Dunstalker Grips", "=ds=#a2#", "", "85.0%" };
+		{ 28, 5498, "", "=q2=Small Lustrous Pearl", "", "", "0.02%" };
+		Prev = "RaresHillsbradFoothills";
+		Next = "RaresHillsbradFoothills3";
+		Back = "RAREMENU";
+	};
+
+	AtlasLoot_Data["RaresHillsbradFoothills3"] = {
+		{ 1, 0, "INV_Box_01", "=q6=Chalkback", "=q5=Level 32"};
+		{ 2, 86336, "", "=q1=Chalkback's Head", "=ds=#m3#", "", "100%" };
+		{ 3, 86339, "", "=q3=Chalkback's Shell", "=ds=#w8#", "", "19.3%" };
+		{ 4, 86338, "", "=q2=Chalkback Breastplate", "=ds=#a3#", "", "80.7%" };
+		{ 5, 5498, "", "=q2=Small Lustrous Pearl", "", "", "0.04%" };
+		{ 6, 5500, "", "=q2=Iridescent Pearl", "", "", "0.02%" };
+		Prev = "RaresHillsbradFoothills2";
 		Back = "RAREMENU";
 	};

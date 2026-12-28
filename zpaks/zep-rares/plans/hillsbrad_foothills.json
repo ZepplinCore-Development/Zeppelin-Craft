@@ -47,6 +47,38 @@
         "x": -783.6,
         "y": -603.3,
         "world_map_area": 24
+      },
+      "dibbs": {
+        "npc": 2277,
+        "name": "Loremaster Dibbs",
+        "place": "Southshore in Hillsbrad Foothills",
+        "x": -817.9,
+        "y": -551.6,
+        "world_map_area": 24
+      },
+      "jessen": {
+        "npc": 2430,
+        "name": "Chef Jessen",
+        "place": "Southshore in Hillsbrad Foothills",
+        "x": -851.8,
+        "y": -593.7,
+        "world_map_area": 24
+      },
+      "malvew": {
+        "npc": 2382,
+        "name": "Darren Malvew",
+        "place": "Southshore in Hillsbrad Foothills",
+        "x": -793.9,
+        "y": -610.8,
+        "world_map_area": 24
+      },
+      "farren": {
+        "npc": 2228,
+        "name": "Lieutenant Farren Orinelle",
+        "place": "Southshore in Hillsbrad Foothills",
+        "x": -845.6,
+        "y": -580.2,
+        "world_map_area": 24
       }
     },
     "H": {
@@ -89,6 +121,14 @@
         "x": -6.2,
         "y": -926.6,
         "world_map_area": 24
+      },
+      "humbert": {
+        "npc": 2419,
+        "name": "Deathguard Humbert",
+        "place": "Tarren Mill in Hillsbrad Foothills",
+        "x": -31.1,
+        "y": -941.5,
+        "world_map_area": 24
       }
     }
   },
@@ -98,7 +138,603 @@
     "rep_value": 5
   },
   "demote": [],
-  "rares": [],
+  "rares": [
+    {
+      "key": "corwen",
+      "source": 2244,
+      "name": "Nightbinder Corwen",
+      "subname": "",
+      "level": 23,
+      "size": 1.15,
+      "display": 4018,
+      "respawn": 14400,
+      "shape": "camp",
+      "trophy": {
+        "name": "Corwen's Black Grimoire",
+        "display": 135039,
+        "description": "The pages whisper when the lights are low."
+      },
+      "quests": {
+        "A": {
+          "ender_key": "dibbs",
+          "title": "The Black Grimoire",
+          "details": "This grimoire belonged to Nightbinder Corwen, who taught shadow magic to the Syndicate inside the ruins of Durnholde Keep. Every page is filled with curses.$B$BLoremaster Dibbs in Southshore knows more about old books than anyone in Hillsbrad. This one should be kept in safe hands.",
+          "objectives": "Bring Corwen's Black Grimoire to Loremaster Dibbs in Southshore.",
+          "request": "A book, $N? I am always glad to see a new book. Oh. Perhaps not this one.",
+          "offer": "So this is how the Syndicate learned its curses. I will lock it in a chest, and I will not read it after dark.$B$BWithout a teacher, their mages will learn nothing new. Well done, $N."
+        },
+        "H": {
+          "ender_key": "belvaril",
+          "title": "The Black Grimoire",
+          "details": "This grimoire belonged to Nightbinder Corwen, who taught shadow magic to the Syndicate inside the ruins of Durnholde Keep. Every page is filled with curses.$B$BKeeper Bel'varil in Tarren Mill studies magic of every kind. Take the book to him.",
+          "objectives": "Bring Corwen's Black Grimoire to Keeper Bel'varil in Tarren Mill.",
+          "request": "I can feel the shadow in that book from here, $N. Did you open it?",
+          "offer": "The work of a human, and yet not without skill. There are curses in here that even I have never seen.$B$BIt will be put to better use in Tarren Mill. Take this for your trouble, $N."
+        }
+      },
+      "green": {
+        "base": 4036,
+        "name": "Nightbinder's Cuffs",
+        "ilvl": 25,
+        "req": 20,
+        "class": "warlock",
+        "role": "caster"
+      },
+      "blue": {
+        "base": 5540,
+        "name": "Corwen's Ritual Knife",
+        "ilvl": 25,
+        "req": 20,
+        "class": "mage",
+        "role": "caster"
+      },
+      "points": [
+        [
+          -489.81,
+          -1480.94,
+          88.2,
+          5.748
+        ],
+        [
+          -459.75,
+          -1342.88,
+          53.96,
+          5.988
+        ],
+        [
+          -465.85,
+          -1603.3,
+          65.37,
+          3.792
+        ],
+        [
+          -601.58,
+          -1519.81,
+          54.02,
+          3.047
+        ]
+      ],
+      "area": "Durnholde Keep"
+    },
+    {
+      "key": "grukk",
+      "source": 2373,
+      "name": "Mudseer Grukk",
+      "subname": "",
+      "level": 29,
+      "size": 1.15,
+      "display": 501,
+      "respawn": 14400,
+      "shape": "camp",
+      "trophy": {
+        "name": "Grukk's Horned Skull",
+        "display": 140518,
+        "description": "Sparks still jump between the horns."
+      },
+      "quests": {
+        "A": {
+          "ender_key": "farren",
+          "title": "The Mudseer",
+          "details": "This skull was the sacred charm of Mudseer Grukk, the shaman of the Mudsnout gnolls. The gnolls believed that he called down lightning with it and healed their wounds.$B$BLieutenant Farren Orinelle in Southshore should hear that the Mudsnout have lost their shaman.",
+          "objectives": "Bring Grukk's Horned Skull to Lieutenant Farren Orinelle in Southshore.",
+          "request": "What have you brought me, $N? It made my hair stand up.",
+          "offer": "Their shaman! My soldiers would wound ten gnolls, and the next day all ten would be back on their feet.$B$BThat ends now. Southshore owes you for this, $N."
+        },
+        "H": {
+          "ender_key": "krusk",
+          "title": "The Mudseer",
+          "details": "This skull was the sacred charm of Mudseer Grukk, the shaman of the Mudsnout gnolls. The gnolls believed that he called down lightning with it and healed their wounds.$B$BKrusk in Tarren Mill has respect for a strong enemy. Show him the skull.",
+          "objectives": "Bring Grukk's Horned Skull to Krusk in Tarren Mill.",
+          "request": "That skull has power in it, $N. Who carried it?",
+          "offer": "A gnoll who spoke to the storm? The elements must have been in a strange mood.$B$BYou stood in the lightning and won. That deserves a reward, $N."
+        }
+      },
+      "green": {
+        "base": 4832,
+        "name": "Mudseer's Kilt",
+        "ilvl": 31,
+        "req": 26,
+        "class": "shaman",
+        "role": "healer"
+      },
+      "blue": {
+        "base": 1958,
+        "name": "Grukk's Bone Rattle",
+        "ilvl": 31,
+        "req": 26,
+        "class": "shaman",
+        "role": "healer"
+      },
+      "points": [
+        [
+          -920.91,
+          -985.44,
+          30.47,
+          0.994
+        ],
+        [
+          -903.49,
+          -1054.08,
+          30.43,
+          1.902
+        ],
+        [
+          -955.81,
+          -934.95,
+          30.43,
+          1.745
+        ],
+        [
+          -863.45,
+          -972.39,
+          30.53,
+          1.239
+        ]
+      ],
+      "area": "Nethander Stead"
+    },
+    {
+      "key": "shessra",
+      "source": 2370,
+      "name": "Shessra the Shrill",
+      "subname": "",
+      "level": 31,
+      "size": 1.15,
+      "display": 4972,
+      "respawn": 14400,
+      "shape": "camp",
+      "trophy": {
+        "name": "Shessra's Bright Scales",
+        "display": 140266,
+        "description": "They hum softly when the wind blows over them."
+      },
+      "quests": {
+        "A": {
+          "ender_key": "maleb",
+          "title": "Silence on the Strand",
+          "details": "These scales came from Shessra the Shrill, a naga of the Daggerspine tribe. Her scream could be heard far beyond the Eastern Strand, and no spell could be spoken while it lasted.$B$BMagistrate Henry Maleb in Southshore will be glad to know that the strand is quiet again.",
+          "objectives": "Bring Shessra's Bright Scales to Magistrate Henry Maleb in Southshore.",
+          "request": "It has been very quiet today, $N. Do you know anything about that?",
+          "offer": "So she is dead! Half of the town has not slept through a night since the naga came ashore.$B$BTonight we will. You have the thanks of Southshore, $N."
+        },
+        "H": {
+          "ender_key": "lydon",
+          "title": "Silence on the Strand",
+          "details": "These scales came from Shessra the Shrill, a naga of the Daggerspine tribe. Her scream could be heard far beyond the Eastern Strand, and no spell could be spoken while it lasted.$B$BApothecary Lydon in Tarren Mill collects samples of rare creatures. Bring him the scales.",
+          "objectives": "Bring Shessra's Bright Scales to Apothecary Lydon in Tarren Mill.",
+          "request": "Naga scales, $N? Hold them up to the light for me.",
+          "offer": "Listen! They hum when I tap them. A scream that silences a caster, stored in the skin itself.$B$BIf I can put that into a bottle, our enemies will be very quiet. Here is your reward, $N."
+        }
+      },
+      "green": {
+        "base": 9842,
+        "name": "Shrillscale Pauldrons",
+        "ilvl": 33,
+        "req": 28,
+        "class": "paladin",
+        "role": "healer"
+      },
+      "blue": {
+        "base": 12019,
+        "name": "Pendant of the Silent Shore",
+        "ilvl": 33,
+        "req": 28,
+        "class": "priest",
+        "role": "caster"
+      },
+      "points": [
+        [
+          -1308.75,
+          -1026.17,
+          9.5,
+          4.386
+        ],
+        [
+          -1437.3,
+          -1071.42,
+          5.53,
+          1.449
+        ],
+        [
+          -1368.12,
+          -1061.61,
+          14.99,
+          2.34
+        ],
+        [
+          -1241.35,
+          -973.99,
+          10.92,
+          4.385
+        ]
+      ],
+      "area": "Eastern Strand"
+    },
+    {
+      "key": "dunstalker",
+      "source": 2385,
+      "name": "Dunstalker",
+      "subname": "",
+      "level": 29,
+      "size": 1.15,
+      "display": 1933,
+      "respawn": 14400,
+      "shape": "roaming",
+      "trophy": {
+        "name": "Dunstalker's Claws",
+        "display": 940,
+        "description": "Sharp enough to cut through chain mail."
+      },
+      "quests": {
+        "A": {
+          "ender_key": "malvew",
+          "title": "The Lion of Dun Garok",
+          "details": "These claws came from Dunstalker, a golden mountain lion that hunted in the hills around Dun Garok. It made no sound until it jumped.$B$BDarren Malvew in Southshore keeps horses close to those hills. Bring him the claws, so that he knows the lion is gone.",
+          "objectives": "Bring Dunstalker's Claws to Darren Malvew in Southshore.",
+          "request": "The horses are nervous, $N. What have you got in that bag?",
+          "offer": "Those are the claws that left marks on my stable door! I have sat up with a lantern every night this week.$B$BNow I can go to bed. Thank you, $N. Please take this."
+        },
+        "H": {
+          "ender_key": "humbert",
+          "title": "The Lion of Dun Garok",
+          "details": "These claws came from Dunstalker, a golden mountain lion that hunted in the hills around Dun Garok. It made no sound until it jumped.$B$BDeathguard Humbert in Tarren Mill sends patrols past those hills. Bring him the claws.",
+          "objectives": "Bring Dunstalker's Claws to Deathguard Humbert in Tarren Mill.",
+          "request": "Report, $N. Did you find what has been following our patrols?",
+          "offer": "A lion. We thought that it was a dwarven scout.$B$BIt was a better hunter than any dwarf. Good work, $N. The patrols will march again tonight."
+        }
+      },
+      "green": {
+        "base": 6408,
+        "name": "Dunstalker Grips",
+        "ilvl": 31,
+        "req": 26,
+        "class": "rogue",
+        "role": "melee"
+      },
+      "blue": {
+        "base": 14673,
+        "name": "Pelt of the Dunstalker",
+        "ilvl": 31,
+        "req": 26,
+        "class": "hunter",
+        "role": "melee"
+      },
+      "path": [
+        [
+          -686.35,
+          -884.8,
+          25.97
+        ],
+        [
+          -666.1,
+          -775.35,
+          14.29
+        ],
+        [
+          -785.94,
+          -806.04,
+          17.26
+        ],
+        [
+          -805.9,
+          -820.65,
+          19.36
+        ],
+        [
+          -847.33,
+          -858.31,
+          22.21
+        ],
+        [
+          -865.34,
+          -778.99,
+          17.46
+        ],
+        [
+          -881.77,
+          -747.65,
+          12.65
+        ],
+        [
+          -1026.26,
+          -889.8,
+          36.78
+        ],
+        [
+          -1072.53,
+          -910.57,
+          47.15
+        ],
+        [
+          -1123.78,
+          -937.33,
+          60.35
+        ],
+        [
+          -1049.88,
+          -968.22,
+          48.86
+        ],
+        [
+          -1016.44,
+          -1012.79,
+          42.5
+        ],
+        [
+          -1077.51,
+          -1009.13,
+          55.4
+        ],
+        [
+          -1157.18,
+          -1016.31,
+          53.04
+        ],
+        [
+          -1180.64,
+          -1053.61,
+          45.46
+        ],
+        [
+          -1206.92,
+          -1055.9,
+          42.64
+        ],
+        [
+          -1325.3,
+          -1108.3,
+          33.11
+        ],
+        [
+          -1187.82,
+          -1146.49,
+          42.87
+        ],
+        [
+          -1050.34,
+          -1184.69,
+          50.78
+        ],
+        [
+          -1187.82,
+          -1146.49,
+          42.87
+        ],
+        [
+          -1325.3,
+          -1108.3,
+          33.11
+        ],
+        [
+          -1206.92,
+          -1055.9,
+          42.64
+        ],
+        [
+          -1180.64,
+          -1053.61,
+          45.46
+        ],
+        [
+          -1157.18,
+          -1016.31,
+          53.04
+        ],
+        [
+          -1077.51,
+          -1009.13,
+          55.4
+        ],
+        [
+          -1016.44,
+          -1012.79,
+          42.5
+        ],
+        [
+          -1049.88,
+          -968.22,
+          48.86
+        ],
+        [
+          -1123.78,
+          -937.33,
+          60.35
+        ],
+        [
+          -1072.53,
+          -910.57,
+          47.15
+        ],
+        [
+          -1026.26,
+          -889.8,
+          36.78
+        ],
+        [
+          -881.77,
+          -747.65,
+          12.65
+        ],
+        [
+          -865.34,
+          -778.99,
+          17.46
+        ],
+        [
+          -847.33,
+          -858.31,
+          22.21
+        ],
+        [
+          -805.9,
+          -820.65,
+          19.36
+        ],
+        [
+          -785.94,
+          -806.04,
+          17.26
+        ],
+        [
+          -666.1,
+          -775.35,
+          14.29
+        ]
+      ],
+      "long_legs": [],
+      "area": "Roams the hills around Dun Garok",
+      "abilities": [
+        {
+          "spell": 43356,
+          "note": "Pounce",
+          "first": [
+            2000,
+            4000
+          ],
+          "repeat": [
+            18000,
+            22000
+          ]
+        },
+        {
+          "spell": 36332,
+          "note": "Rake",
+          "first": [
+            5000,
+            7000
+          ],
+          "repeat": [
+            12000,
+            15000
+          ]
+        }
+      ]
+    },
+    {
+      "key": "chalkback",
+      "source": 2408,
+      "name": "Chalkback",
+      "subname": "",
+      "level": 32,
+      "size": 1.15,
+      "display": 2307,
+      "respawn": 14400,
+      "shape": "camp",
+      "trophy": {
+        "name": "Chalkback's Head",
+        "display": 141278,
+        "description": "The beak could still take off a finger."
+      },
+      "quests": {
+        "A": {
+          "ender_key": "jessen",
+          "title": "Turtle Soup",
+          "details": "This is the head of Chalkback, a pale old snapjaw that lived in the river between Southshore and Tarren Mill. Nobody could cross the water safely while it was hungry, and it was always hungry.$B$BChef Jessen in Southshore has wanted to cook a snapjaw of this size for years.",
+          "objectives": "Bring Chalkback's Head to Chef Jessen in Southshore.",
+          "request": "That is a big beak, $N. Is there a turtle behind it?",
+          "offer": "Chalkback! My father told me about that turtle, and his father told him.$B$BI will make a soup that this town will talk about for a year. This is for you, $N, and so is the first bowl."
+        },
+        "H": {
+          "ender_key": "jeffcoat",
+          "title": "A Head for Trade",
+          "details": "This is the head of Chalkback, a pale old snapjaw that lived in the river between Southshore and Tarren Mill. Nobody could cross the water safely while it was hungry, and it was always hungry.$B$BChristoph Jeffcoat in Tarren Mill trades in goods of every kind. He will know what it is worth.",
+          "objectives": "Bring Chalkback's Head to Christoph Jeffcoat in Tarren Mill.",
+          "request": "I buy almost anything, $N. Put it down, and mind the beak.",
+          "offer": "This old beast turned over two of my supply boats. I never thought that I would get to look it in the eye.$B$BIt will hang over my door, where every customer can see it. Here is your payment, $N."
+        }
+      },
+      "green": {
+        "base": 5755,
+        "name": "Chalkback Breastplate",
+        "ilvl": 34,
+        "req": 29,
+        "class": "warrior",
+        "role": "tank"
+      },
+      "blue": {
+        "base": 9830,
+        "name": "Chalkback's Shell",
+        "ilvl": 34,
+        "req": 29,
+        "class": "warrior",
+        "role": "tank"
+      },
+      "points": [
+        [
+          -446.44,
+          -979.25,
+          29.38,
+          0.667
+        ],
+        [
+          109.99,
+          -1144.96,
+          35.81,
+          0.16
+        ],
+        [
+          -817.78,
+          -722.53,
+          5.99,
+          4.839
+        ],
+        [
+          -217.32,
+          -1112.84,
+          36.51,
+          3.044
+        ]
+      ],
+      "area": "The river through Hillsbrad Foothills",
+      "abilities": [
+        {
+          "spell": 3604,
+          "note": "Tendon Rip",
+          "first": [
+            4000,
+            6000
+          ],
+          "repeat": [
+            14000,
+            17000
+          ]
+        },
+        {
+          "spell": 26064,
+          "note": "Shell Shield",
+          "first": [
+            10000,
+            13000
+          ],
+          "repeat": [
+            60000,
+            65000
+          ],
+          "target": 1
+        }
+      ]
+    }
+  ],
   "stock": [
     14276,
     14277,

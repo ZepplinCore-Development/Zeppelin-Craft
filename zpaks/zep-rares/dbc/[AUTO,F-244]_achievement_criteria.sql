@@ -1013,7 +1013,7 @@ INSERT INTO `achievement_criteria` SET
   `desc_enus` = 'Creepthess',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 2;
+  `ui_order` = 3;
 
 INSERT INTO `achievement_criteria` SET
   `id` = 14292,
@@ -1024,7 +1024,7 @@ INSERT INTO `achievement_criteria` SET
   `desc_enus` = 'Lady Zephris',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 3;
+  `ui_order` = 5;
 
 INSERT INTO `achievement_criteria` SET
   `id` = 14293,
@@ -1035,7 +1035,7 @@ INSERT INTO `achievement_criteria` SET
   `desc_enus` = 'Ro''Bark',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 4;
+  `ui_order` = 8;
 
 INSERT INTO `achievement_criteria` SET
   `id` = 14294,
@@ -1046,7 +1046,7 @@ INSERT INTO `achievement_criteria` SET
   `desc_enus` = 'Scargil',
   `desc_flags` = 16712190,
   `flags` = 0,
-  `ui_order` = 5;
+  `ui_order` = 9;
 
 INSERT INTO `achievement_criteria` SET
   `id` = 14295,
@@ -4424,3 +4424,58 @@ INSERT INTO `achievement_criteria` SET
   `desc_flags` = 16712190,
   `flags` = 0,
   `ui_order` = 8;
+
+INSERT INTO `achievement_criteria` SET
+  `id` = 14602,
+  `achievement_id` = 5412,
+  `type` = 0,
+  `req_asset_id` = 9440904,
+  `req_asset_count` = 1,
+  `desc_enus` = 'Chalkback',
+  `desc_flags` = 16712190,
+  `flags` = 0,
+  `ui_order` = 2;
+
+INSERT INTO `achievement_criteria` SET
+  `id` = 14603,
+  `achievement_id` = 5412,
+  `type` = 0,
+  `req_asset_id` = 9440903,
+  `req_asset_count` = 1,
+  `desc_enus` = 'Dunstalker',
+  `desc_flags` = 16712190,
+  `flags` = 0,
+  `ui_order` = 4;
+
+INSERT INTO `achievement_criteria` SET
+  `id` = 14604,
+  `achievement_id` = 5412,
+  `type` = 0,
+  `req_asset_id` = 9440901,
+  `req_asset_count` = 1,
+  `desc_enus` = 'Mudseer Grukk',
+  `desc_flags` = 16712190,
+  `flags` = 0,
+  `ui_order` = 6;
+
+INSERT INTO `achievement_criteria` SET
+  `id` = 14605,
+  `achievement_id` = 5412,
+  `type` = 0,
+  `req_asset_id` = 9440900,
+  `req_asset_count` = 1,
+  `desc_enus` = 'Nightbinder Corwen',
+  `desc_flags` = 16712190,
+  `flags` = 0,
+  `ui_order` = 7;
+
+INSERT INTO `achievement_criteria` SET
+  `id` = 14606,
+  `achievement_id` = 5412,
+  `type` = 0,
+  `req_asset_id` = 9440902,
+  `req_asset_count` = 1,
+  `desc_enus` = 'Shessra the Shrill',
+  `desc_flags` = 16712190,
+  `flags` = 0,
+  `ui_order` = 10;
