@@ -13,7 +13,7 @@
   },
   "contents": {
     "dbc": ["dbc/*.sql"],
-    "sql": ["../../../Zeppelin-Core/modules/mod-clan-centaur/SQL/*.sql"]
+    "sql": ["sql/*.sql"]
   },
   "feature_id": "ACF-042",
   "enabled": true,
