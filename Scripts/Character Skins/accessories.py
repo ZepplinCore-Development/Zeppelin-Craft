@@ -11,7 +11,8 @@ cuts each one into
   a clean colour         the baked colour without it, in its own tone: its skin and faces with the accessory pixels
                          replaced by the plain base colour moved to the baked colour's local tone (body_markings.cut's
                          `matched`); the base colour's underwear moved to that tone (markings_regroup.apply_map, skin
-                         pixels only), since the baked underwear is the clothing itself; _Extra unchanged.
+                         pixels only), since the baked underwear is the clothing itself; _Extra unchanged, or cleaned by
+                         `zep build clean-skin` (EXTRAS in cli/lib/clean_skin.py; re-run that and `underwear-cloth` after this).
 
 The baked colour leaves the creator (glue lists: the clean colour takes its place) and characters on it move to the
 clean colour + the accessory (migration). The baked rows stay in CharSections: NPC displays may use them.
@@ -43,6 +44,7 @@ CRAFT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(CRAFT / 'cli'))
 sys.path.insert(0, str(CRAFT))
 from commands.wardrobe import _dbc_query_fn  # noqa: E402
+from lib.clean_skin import EXTRAS  # noqa: E402
 from lib.wardrobe.blp import read_blp  # noqa: E402
 from lib.wardrobe.eye_islands import island  # noqa: E402
 
@@ -226,6 +228,8 @@ def main():
                         made[key] = f'{stem}Skin00_za{clean:02d}.blp'
                         writes.append((made[key], inpaint(at.img(key), None, alpha, matched, box)))
                     t['texture_1'] = made[key]
+                    if (race, sex, clean) in EXTRAS:    # its own head texture, written by `zep build clean-skin`
+                        t['texture_2'] = f'{stem}Skin00_za{clean:02d}_Extra.blp'
                 else:
                     boxes = {'texture_1': (0, 384, 256, 128), 'texture_2': (0, 320, 256, 64)}
                     for col, box in boxes.items():

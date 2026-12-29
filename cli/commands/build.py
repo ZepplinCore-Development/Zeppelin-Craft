@@ -599,8 +599,9 @@ def marked_extra_cmd(ctx, write, preview):
 @build.command('clean-skin')
 @click.option('--write', is_flag=True, help='Write textures and SQL (default: report only)')
 @click.option('--preview', type=click.Path(dir_okay=False), help='Save a sheet of the new textures (PNG)')
+@click.option('--only', help='Limit --write / --preview to textures with this text in the name, and write no SQL')
 @click.pass_context
-def clean_skin_cmd(ctx, write, preview):
+def clean_skin_cmd(ctx, write, preview, only):
     """Build clean twins of skin colours that have markings baked in (table CLEAN in cli/lib/clean_skin.py).
 
     Each twin is a plain colour moved to the baked colour's tone, measured between the two colours' _Extra (HD head)
@@ -612,10 +613,12 @@ def clean_skin_cmd(ctx, write, preview):
     - Then: put the new colour in the glue list (CharacterCreate.lua), drop the baked one from BAKED in
       markings_glue.py and re-run it, apply both SQL files, build PATCH-L and PATCH-Z together.
     - The textures are gitignored: re-run after mod907_import.py.
+    - It also patches single shipped textures (tables FACES, BODIES, EXTRAS); --only za42_Extra writes one of those alone.
     - It writes opaque underwear: run `zep build underwear-cloth` for the night elf female after it (see its help).
     Example:
         zep build clean-skin --preview /abs/sheet.png
         zep build clean-skin --write
+        zep build clean-skin --write --only _za42_Extra
     """
     import importlib.util
     from commands.wardrobe import _dbc_query_fn
@@ -630,9 +633,11 @@ def clean_skin_cmd(ctx, write, preview):
     bm = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(bm)
     report, images = clean_skin.run(craft, _dbc_query_fn('live'), bm.resolver(), regroup.icons.write_blp_rgba, island,
-                                    write)
-    for line in report:
+                                    write, only)
+    for line in ([] if only else report):
         click.echo(('wrote ' if write else 'would write ') + line)
+    for name in (sorted(images) if only else []):
+        click.echo(('wrote ' if write else 'would write ') + name)
     if preview:
         from PIL import Image, ImageDraw
         names = sorted(images)

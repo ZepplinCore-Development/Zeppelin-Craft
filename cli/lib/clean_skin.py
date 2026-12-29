@@ -45,6 +45,13 @@ FACES = {
 BODIES = {
     (4, 1, 43): 5,        # Cenarion female skin 5: dark scratches of the moonsilver on shoulder, arms, belly (ACI-456)
 }
+# Head textures (_Extra: ears, scalp) with a removed accessory still painted on: (race, sex, colour) -> the baked colour
+# whose _Extra is cleaned, a stock colour of the same art, the box (x0, y0, x1, y1 of the texture) to clean. Written as
+# <stem>Skin00_za<colour>_Extra.blp, which accessories.py puts in the colour's row; the baked colour keeps its own file.
+EXTRAS = {
+    (4, 1, 42): dict(baked=33, base=6, box=(0, 0.45, 0.17, 1)),    # Cenarion female skins 4 and 5: three moonsilver
+    (4, 1, 43): dict(baked=34, base=5, box=(0, 0.45, 0.17, 1)),    # ear studs (ACI-456)
+}
 BODY_SCRAP = 9          # Lab distance from the plain body that makes a pixel a scrap
 ID_SPAN = 40
 FOLDERS = {1: 'Human', 3: 'Dwarf', 4: 'NightElf', 5: 'Scourge', 6: 'Tauren', 7: 'Gnome', 8: 'Troll',
@@ -122,8 +129,9 @@ def near_skin(rgb, body):
     return d
 
 
-def run(craft: Path, query, resolver, write_blp, eye_island, write=False):
-    """Build every CLEAN entry. Returns report lines; writes textures, DBC SQL and the characters SQL when write."""
+def run(craft: Path, query, resolver, write_blp, eye_island, write=False, only=None):
+    """Build every CLEAN entry. Returns report lines; writes textures, DBC SQL and the characters SQL when write.
+    only = text in the file name: writes just those textures and no SQL."""
     from lib.wardrobe.blp import read_blp
     from lib.wardrobe.compositor import REGIONS
     zpak = craft / 'zpaks' / 'zep-skin-expansion'
@@ -259,6 +267,28 @@ def run(craft: Path, query, resolver, write_blp, eye_island, write=False):
                 images[name] = Image.fromarray(np.dstack([out, a[..., 3]]).round().clip(0, 255).astype(np.uint8), 'RGBA')
         report.append(f'{FOLDERS[race]} {("Male", "Female")[sex]} {colour} face type {kind}: rebuilt from colour '
                       f"{e['base']}, head art match {curve[3]:.3f}")
+    for (race, sex, colour), e in sorted(EXTRAS.items()):
+        own, plain = art(one(race, sex, e['baked'], 0, 0)[1]), art(one(race, sex, e['base'], 0, 0)[1])
+        a = np.asarray(own).astype(np.float32)
+        curve = tone_curve(plain, own)
+        new = apply_curve(np.asarray(plain.resize(own.size, Image.LANCZOS)).astype(np.float32)[..., :3], curve, detail=1.0)
+        new += ndimage.median_filter(a[..., :3] - new, (25, 25, 1))                   # the ear's own local tone
+        inside = np.zeros(a.shape[:2], bool)
+        x0, y0, x1, y1 = (round(v * n) for v, n in zip(e['box'], own.size * 2))
+        inside[y0:y1, x0:x1] = True
+        d = np.linalg.norm(lab(a[..., :3]) - lab(np.clip(new, 0, 255)), axis=2)
+        patch, _n = ndimage.label((d > BODY_SCRAP) & inside)
+        bad = np.isin(patch, np.unique(patch[(d > 2.5 * BODY_SCRAP) & (patch > 0)]))  # a stud, not a palette step
+        bad = ndimage.binary_dilation(bad, iterations=3)
+        w = ndimage.gaussian_filter(bad.astype(np.float32), 0.8)[..., None]
+        out = a[..., :3] + w * (new - a[..., :3])
+        sx = ('Male', 'Female')[sex]
+        images[f'Character\\{FOLDERS[race]}\\{sx}\\{FOLDERS[race]}{sx}Skin00_za{colour:02d}_Extra.blp'] = Image.fromarray(
+            np.dstack([out, a[..., 3]]).round().clip(0, 255).astype(np.uint8), 'RGBA')
+        report.append(f"{FOLDERS[race]} {sx} {colour} head texture: {ndimage.label(bad)[1]} spots, {int(bad.sum())} px "
+                      f"patched from colour {e['base']}, head art match {curve[3]:.3f}")
+    if only:
+        images = {n: im for n, im in images.items() if only.lower() in n.lower()}
     if write:
         for name, im in images.items():
             rel = name.replace('\\', '/')
@@ -266,6 +296,8 @@ def run(craft: Path, query, resolver, write_blp, eye_island, write=False):
             dst = parsed / rel.upper()
             dst.parent.mkdir(parents=True, exist_ok=True)
             dst.write_bytes((src / rel).read_bytes())
+        if only:
+            return report, images
         (zpak / 'dbc' / SQL).write_text('\n'.join(dbc) + '\n')
         (zpak / 'sql_characters' / CHAR_SQL).write_text('\n'.join(chars) + '\n')
     return report, images
