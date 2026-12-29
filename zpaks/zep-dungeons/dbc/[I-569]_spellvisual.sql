@@ -59,3 +59,16 @@ INSERT INTO spellvisual SELECT * FROM _i569_vis7;
 UPDATE _i569_vis7 SET id = 90222, state_kit = 90224;
 INSERT INTO spellvisual SELECT * FROM _i569_vis7;
 DROP TEMPORARY TABLE _i569_vis7;
+
+-- == Mr. Smite, Heroic + Mythic ==
+-- 90223 Swig of Rum: clone of stock 147 (Cookie's Cooking: food heal at the end) with a tankard in his hand while he drinks.
+-- 90224 Light the Powder: he works at the keg, then fire on everyone hit.
+DELETE FROM spellvisual WHERE id IN (90223, 90224);
+CREATE TEMPORARY TABLE _i569_vis8 SELECT * FROM spellvisual WHERE id = 147;
+UPDATE _i569_vis8 SET id = 90223, precast_kit = 90225;
+INSERT INTO spellvisual SELECT * FROM _i569_vis8;
+DROP TEMPORARY TABLE _i569_vis8;
+CREATE TEMPORARY TABLE _i569_vis9 SELECT * FROM spellvisual WHERE id = 8182;
+UPDATE _i569_vis9 SET id = 90224, precast_kit = 90226, state_kit = 0, impact_kit = 608;
+INSERT INTO spellvisual SELECT * FROM _i569_vis9;
+DROP TEMPORARY TABLE _i569_vis9;
