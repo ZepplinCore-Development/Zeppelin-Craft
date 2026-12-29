@@ -3712,10 +3712,11 @@ UPDATE spell SET spell_class_mask_1 = spell_class_mask_1 | 4
   WHERE id IN (436,437,438,2023,6612,6613,9512,11903,17528,17530,17531,21395,21396,28499,28718,29236,41304,41617,41618,43186,49748,58864,67487,67490)
   AND spell_class_set = 13;
 
--- Rejuvenation Potions: spell_class_mask_1 |= 8 (0x08, bit 4)
--- (8 others already tagged via [BASE,F-044]_spell.sql)
+-- Health + other power (Noth's Special Brew): spell_class_mask_1 |= 8 (0x08, bit 4)
+-- Only the health half (effect 1) is boosted. Health + mana potions use bit 16
+-- instead, set in zep-items [F-027]_spell.sql.
 UPDATE spell SET spell_class_mask_1 = spell_class_mask_1 | 8
-  WHERE id IN (11387,18832,19199,52697,53750)
+  WHERE id IN (52697)
   AND spell_class_set = 13;
 
 
