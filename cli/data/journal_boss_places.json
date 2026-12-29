@@ -87,5 +87,11 @@
   {"map": 600, "name": "King Dred", "pos": [1, 0.612, 0.863]},
   {"map": 668, "name": "Escaped from Arthas", "pos": [1, 0.105, 0.275]},
   {"map": 631, "name": "Deathbringer Saurfang", "pos": [3, 0.513, 0.217]}
+ ],
+ "also_about": "A boss's marker on a further picture that shows his room again: Ahn'kahet's second picture, and Yogg-Saron's brain in The Mind's Eye. His own page keeps the map of his place.",
+ "also": [
+  {"map": 619, "name": "Herald Volazj", "pos": [2, 0.399, 0.51]},
+  {"map": 619, "name": "Jedoga Shadowseeker", "pos": [2, 0.676, 0.759]},
+  {"map": 603, "name": "Yogg-Saron", "pos": [5, 0.54, 0.647]}
  ]
 }

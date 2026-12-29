@@ -827,6 +827,10 @@ local function DrawPins (instance, only, floor)
 		local e = DATA.encounters[encId];
 		if ( not only and e.mark and (instance.zone or e.places[1] == floor) ) then
 			PlacePin(index, encId, e, e.mark[1], e.mark[2], true, w, h);
+		elseif ( not only ) then                            -- another floor's picture shows his room again
+			for k = 1, #(e.also or {}), 3 do
+				if ( e.also[k] == floor ) then PlacePin(index, encId, e, e.also[k + 1], e.also[k + 2], true, w, h); end
+			end
 		elseif ( only == index ) then
 			for _, route in ipairs(e.paths or {}) do DrawPath(route, w, h); end
 			for k = 1, #(e.pins or {}), 2 do PlacePin(index, encId, e, e.pins[k], e.pins[k + 1], false, w, h); end

@@ -218,7 +218,7 @@ def _encounter(old: dict, new: dict, items_old, items_new, labels) -> List[str]:
     if old.get('desc') != new.get('desc'):
         out.append('description changed')
     out += _sections(old.get('sections') or [], new.get('sections') or [])
-    if old.get('pins') != new.get('pins') or old.get('mark') != new.get('mark'):
+    if old.get('pins') != new.get('pins') or any(old.get(k) != new.get(k) for k in ('mark', 'also')):
         a, b = (len(x.get('pins') or []) // 2 for x in (old, new))
         out.append(f'map: spawn points changed ({a} -> {b})' if a or b else 'map: marker moved')
     if old.get('paths') != new.get('paths'):

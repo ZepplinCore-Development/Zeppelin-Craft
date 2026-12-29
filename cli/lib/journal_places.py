@@ -189,3 +189,11 @@ def load() -> Dict[Tuple[int, str], dict]:
     no spawn row places, or whose spawn row is not where they are fought. Used before the spawn rows."""
     rows = json.loads(PLACES_FILE.read_text())['places'] if PLACES_FILE.exists() else []
     return {(r['map'], r['name']): r for r in rows}
+
+
+def load_also() -> Dict[Tuple[int, str], List[Place]]:
+    """(map, boss name) -> [(floor, x, y)]: his markers on further pictures of the instance that show his room again."""
+    out = defaultdict(list)
+    for r in json.loads(PLACES_FILE.read_text()).get('also', []) if PLACES_FILE.exists() else []:
+        out[r['map'], r['name']].append(tuple(r['pos']))
+    return dict(out)

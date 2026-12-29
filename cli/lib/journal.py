@@ -945,7 +945,7 @@ def build(report: Optional[list] = None, refresh_retail: bool = False,
         return None
 
     from lib import journal_places
-    places, placed = journal_places.Places(db), journal_places.load()
+    places, placed, also = journal_places.Places(db), journal_places.load(), journal_places.load_also()
     story, story_used = stories(), set()
 
     def boss_places(m: int, e: dict, dmap) -> List[tuple]:
@@ -986,7 +986,13 @@ def build(report: Optional[list] = None, refresh_retail: bool = False,
         for e in here:
             if e.get('places'):
                 on[e['places'][0][0]].append(e)
-        for floor, es in on.items():
+        again = defaultdict(list)                      # floor -> pixels of the markers on further pictures
+        for e in here:
+            e['also'] = also.pop((m, e['name']), None)
+            for floor, x, y in e['also'] or []:
+                again[floor].append((x * w, y * h))
+        for floor in sorted({*on, *again}):
+            es = on.get(floor, [])
             painted = skulls.get(f'{dmap[0].lower()}/{floor}', [])
             at = [[(x * w, y * h) for _, x, y in e['places']] for e in es]
             his = journal_skulls.assign([{'name': e['name'], 'optional': e.get('optional'), 'at': a} for e, a in zip(es, at)],
@@ -1000,8 +1006,10 @@ def build(report: Optional[list] = None, refresh_retail: bool = False,
             for e, (x, y) in zip(es, journal_skulls.spread([a[0] for a in at], [k is not None for k in his])):
                 e['mark'] = (round(x / w, 3), round(y / h, 3))
             stats['skulls_painted'] += len(painted)
-            stats['skulls_covered'] += sum(k is not None for k in his)
-            for k in set(range(len(painted))) - set(his):
+            covered = {k for k in his if k is not None}
+            covered |= {k for k, (x, y) in enumerate(painted) for ax, ay in again[floor] if math.hypot(ax - x, ay - y) < 3}
+            stats['skulls_covered'] += len(covered)
+            for k in sorted(set(range(len(painted))) - covered):
                 x, y = painted[k]
                 who = [n for n, dx, dy in dots if math.hypot(dx - x, dy - y) < 16]
                 report.append(f"  painted skull with no boss of ours: {dmap[0]} floor {floor} at {x}, {y}"
@@ -1312,7 +1320,7 @@ def build(report: Optional[list] = None, refresh_retail: bool = False,
             if not e['desc']:
                 report.append(f"  no story: {e['creature']} {e['name']} (journal_stories.txt)")
     report += [f'  story of nothing in the journal: {k}' for k in sorted(set(story) - story_used)]
-    report += [f'  place of nothing in the journal: {m}/{n}' for m, n in sorted(placed)]
+    report += [f'  place of nothing in the journal: {m}/{n}' for m, n in sorted({*placed, *also})]
     # an encounter without a boss of its own (a chest, an event) still shows someone (journal_chests.json, models)
     stand_in = {(x['map'], _norm(x['encounter_label'])): x['creature']
                 for x in json.loads(EXTRA_CHESTS_FILE.read_text()).get('models', [])}
@@ -1438,7 +1446,7 @@ def _emit(instances, encounters, items, icons) -> str:
          '--   encounters[i] = { name, creature, loot = { [difficulty] = { itemId, chance x10, pool, ... } } (pool 0 = rolls alone, n = pool n), picks = { [difficulty] = { items pool n drops } }, desc,'
          ' sections = { { depth, kind (1 creature, 2 ability, 3 overview), title, body, icon, spellId[, when[, { difficulties } or false[, { [difficulty] = variant spellId }]]] } } }',
          '--   encounters[i].desc = its story (retail, else cli/data/journal_stories.txt); places = { floor, x, y, ... } where a dungeon or raid boss stands on the map (0-1, all on one floor; floor 0 = <dmap><1..12>, no floor number); info = "Rare. 4 spawn points. Patrols." (zones)',
-         '--   encounters[i].mark = { x, y } of a boss: its marker on the instance page, on the floor of places (on the skull painted into the map where there is one, cli/lib/journal_skulls.py)',
+         '--   encounters[i].mark = { x, y } of a boss: its marker on the instance page, on the floor of places (on the skull painted into the map where there is one, cli/lib/journal_skulls.py); also = { floor, x, y, ... }: his markers on further floor pictures that show his room again',
          '--   encounters[i].cam = { distance, middle y, z, fov, max zoom, own camera 1/0, rise, start zoom, y, z over a map, start zoom, y, z at full height[, far clip, reach, camera x, y, z] } of the creature\'s model (cli/lib/journal_camera.py)',
          '--   ZepJournalItems[id] = { name, quality, icon, inventoryType, class, subclass, allowableClass, itemLevel }',
          'ZepJournalData = {',
@@ -1478,6 +1486,7 @@ def _emit(instances, encounters, items, icons) -> str:
                  + (f"places = {{ {', '.join(f'{f}, {x}, {y}' for f, x, y in e['places'])} }}, " if e.get('places') else "")
                  + (f"info = {_lua_str(e['info'])}, " if e.get('info') else "")
                  + (f"mark = {{ {e['mark'][0]}, {e['mark'][1]} }}, " if e.get('mark') else "")
+                 + (f"also = {{ {', '.join(f'{f}, {x}, {y}' for f, x, y in e['also'])} }}, " if e.get('also') else "")
                  + ("paths = { " + ', '.join('{ ' + ', '.join(f'{x}, {y}' for x, y in r) + ' }' for r in e['paths']) + " }, "
                     if e.get('paths') else "")
                  + f"desc = {_lua_str(e['desc'])}, sections = {{ {secs} }} }},")
