@@ -185,11 +185,12 @@ def ring(width, glow, rgb):
     return Image.fromarray(a, 'RGBA')
 
 
-def write_blp_rgba(path, im):
+def write_blp_rgba(path, im, kmeans=0):
     """BLP2, encoding 1 (256-colour palette) with 8-bit alpha, full mip chain: per mip the palette indices,
-    then one alpha byte per pixel."""
+    then one alpha byte per pixel. kmeans > 0 refines the palette: plain median cut can give a small bright area the
+    hue of a neighbouring cluster (a cool patch on a warm forehead, ACI-456)."""
     rgb = im.convert('RGB')
-    q = rgb.quantize(256, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
+    q = rgb.quantize(256, method=Image.Quantize.MEDIANCUT, kmeans=kmeans, dither=Image.Dither.NONE)
     pal = (q.getpalette()[:768] + [0] * 768)[:768]
     mips, cur, cq = [], im, q
     while True:

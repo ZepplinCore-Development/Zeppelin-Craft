@@ -148,6 +148,13 @@ UNDERWEAR_MOVES = {(3, 1, 32)}
 # the same, but the cloth is too close to the skin's hue for a skin mask by colour (draenei leather and gold, ACI-660):
 # the base's cloth, found as the difference to the base's own body, is laid on the new body's skin
 UNDERWEAR_CLOTH = {(11, 0, 30), (11, 0, 31), (11, 1, 30), (11, 1, 31)}
+# marked colours whose tone gain clips the base's highlights (a flat white patch on the forehead, ACI-456):
+# (base colour's forehead shine, marked colour's own); the gained highlights roll off to the second. Round-4 method only.
+HIGHLIGHT = {(4, 1, 30): ((255, 239, 238), (248, 239, 235)), (4, 1, 31): ((243, 222, 238), (238, 206, 226))}
+# the glow of the eye, painted in the top right corner of FaceUpper and _Extra, is no skin: (left edge, bottom edge) as
+# parts of the texture, per texture; it keeps the plain gain
+HIGHLIGHT_NOT = {(4, 1): {'FaceUpper': (0.80, 0.42), 'Extra': (0.82, 0.20)}}
+HIGHLIGHT_SPAN = 55                              # the roll-off starts this far below the marked colour's shine
 SUBRACE_COPIES = {(3, 0): ('Wildhammer', list(range(9))), (3, 1): ('Wildhammer', list(range(9))),
                   # the tauren copies left the glue in round 4 (Grimtotem offers the darker originals themselves); the
                   # rows stay for append-only numbers and the round-4 migration moves their characters (COPIES_RETIRED)
@@ -518,9 +525,9 @@ def insert(rid, race, g, section, t1, t2, flags, kind, colour, comment=''):
             f"{colour});" + (f'  -- {comment}' if comment else ''))
 
 
-def write_blp(rel, im):
+def write_blp(rel, im, kmeans=0):
     """The shipped file, and its parsed-assets copy (the resource parser's upper-case path) for the skin check."""
-    icons.write_blp_rgba(ASSETS / rel.replace('\\', '/'), im)
+    icons.write_blp_rgba(ASSETS / rel.replace('\\', '/'), im, kmeans)
     dst = PARSED / rel.replace('\\', '/').upper()
     dst.parent.mkdir(parents=True, exist_ok=True)
     dst.write_bytes((ASSETS / rel.replace('\\', '/')).read_bytes())
@@ -718,7 +725,8 @@ def retire_baked(sources, src_values, files, query, bm, preview):
         else:
             rows, rid = clean_colour_r4(race, g, base, new, coef, files, rows_of, b_at, rid, gain,
                                         underwear=(race, g, entry['colour']) in UNDERWEAR_MOVES,
-                                        cloth=(race, g, entry['colour']) in UNDERWEAR_CLOTH)
+                                        cloth=(race, g, entry['colour']) in UNDERWEAR_CLOTH,
+                                        highlight=HIGHLIGHT.get((race, g, entry['colour'])))
         sql.extend(rows)
         entry.update({'replacement': new, 'map_error': round(err, 2)})
         return rid
@@ -796,10 +804,23 @@ def retire_baked(sources, src_values, files, query, bm, preview):
     return retire, sql, glue_list_changes(glue, retire, copies), copies
 
 
-def apply_gain(im, gain, weight):
+def apply_gain(im, gain, weight, highlight=None, glow=None):
+    """rgb * gain where weight is set. highlight = a HIGHLIGHT entry: each channel rolls off smoothly so that the base's
+    shine lands on the marked colour's instead of clipping; darker pixels, and the `glow` corner (HIGHLIGHT_NOT), are plain rgb * gain."""
     a = np.asarray(im.convert('RGBA')).astype(np.float32)
     rgb = a[..., :3]
-    out = rgb + weight[..., None] * (np.clip(rgb * gain, 0, 255) - rgb)
+    new = rgb * gain
+    if highlight:
+        shine, top = (np.array(v, np.float32) for v in highlight)
+        knee = top - HIGHLIGHT_SPAN
+        bend = np.clip(1 / HIGHLIGHT_SPAN - 1 / (shine * gain - knee), 0, None)
+        u = np.clip(new - knee, 0, None)
+        soft = np.minimum(new, knee) + u / (1 + u * bend)
+        if glow:
+            h, w = soft.shape[:2]
+            soft[:round(glow[1] * h), round(glow[0] * w):] = new[:round(glow[1] * h), round(glow[0] * w):]
+        new = soft
+    out = rgb + weight[..., None] * (np.clip(new, 0, 255) - rgb)
     return Image.fromarray(np.dstack([np.clip(out, 0, 255), a[..., 3]]).astype(np.uint8), 'RGBA')
 
 
@@ -901,7 +922,7 @@ def cloth_on_body(under, base_body, new_body, box):
 
 
 def clean_colour_r4(race, g, base, new, coef, files, rows_of, base_atlas, rid, gain=None, underwear=False,
-                    cloth=False):
+                    cloth=False, highlight=None):
     """Round-4 (shipped) clean colour method, kept for every clean colour whose Lab redo has not passed a proof yet.
     CharSections rows (and BLPs) of colour `new` = colour `base` recoloured to the new tone. Only skin moves (round 4,
     user report: a sand troll clean colour got yellow tusks and a lime loincloth): body skin, faces and _Extra (the HD
@@ -914,7 +935,7 @@ def clean_colour_r4(race, g, base, new, coef, files, rows_of, base_atlas, rid, g
     last = {}
     for r in rows:                               # highest id wins (F-225)
         last[(r['base_section'], r['type'])] = r
-    eye = island(race, g)
+    eye, glow = island(race, g), HIGHLIGHT_NOT.get((race, g), {})
     # what does not change across the race's stock colours is not skin: tusks, horns, teeth, eyes, jewellery, cloth
     # (round 4: the quadratic map turned sand troll tusks yellow). Same section / type / texture of colours 0-9.
     stock = {}
@@ -962,18 +983,19 @@ def clean_colour_r4(race, g, base, new, coef, files, rows_of, base_atlas, rid, g
             if section == 1:
                 y0, h = (64, 128) if col == 'texture_1' else (0, 64)
                 keep = np.asarray(Image.fromarray((eye[y0:y0 + h] * 255).astype(np.uint8)).resize(im.size, Image.NEAREST)) > 127
-                out = apply_gain(im, g_, np.where(keep, 0, w))
+                out = apply_gain(im, g_, np.where(keep, 0, w), highlight,
+                                 glow.get('FaceUpper') if col == 'texture_2' else None)
                 name = f"{stem}{'FaceLower' if col == 'texture_1' else 'FaceUpper'}{kind:02d}_zc{new:02d}.blp"
             elif section == 0 and col == 'texture_1':
-                out, name = apply_gain(im, g_, w), f'{stem}Skin00_zc{new:02d}.blp'
+                out, name = apply_gain(im, g_, w, highlight), f'{stem}Skin00_zc{new:02d}.blp'
                 bodies = (im, out)
             elif section == 4:
-                out = apply_gain(im, g_, w)
+                out = apply_gain(im, g_, w, highlight)
                 name = f"{stem}{'NakedPelvisSkin00' if col == 'texture_1' else 'NakedTorsoSkin00'}_zc{new:02d}.blp"
             else:
-                out = apply_gain(im, g_, w)
+                out = apply_gain(im, g_, w, highlight, glow.get('Extra'))
                 name = f'{stem}Skin00_zc{new:02d}_Extra.blp'
-            write_blp(name, out)
+            write_blp(name, out, 3 if highlight else 0)
             t[col] = name
         sql.append(insert(rid, race, g, section, t['texture_1'], t['texture_2'], r['flags'], kind, new))
         rid = next_skin_id(rid)
@@ -1054,7 +1076,8 @@ def redo_clean(keys):
             gain = np.median(a[m], axis=0) / np.maximum(np.median(b_at[m], axis=0), 1.0)
             rows, end = clean_colour_r4(race, g, base, new, None, files, rows_of, b_at, rid, gain,
                                         underwear=(race, g, c) in UNDERWEAR_MOVES,
-                                        cloth=(race, g, c) in UNDERWEAR_CLOTH)
+                                        cloth=(race, g, c) in UNDERWEAR_CLOTH,
+                                        highlight=HIGHLIGHT.get((race, g, c)))
         else:
             raise SystemExit(f'{race}:{g}:{c}: made by clean_colour (Lab), not supported here')
         if len(rows) != old[0].count('\n'):
