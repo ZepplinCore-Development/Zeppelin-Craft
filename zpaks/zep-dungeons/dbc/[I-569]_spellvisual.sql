@@ -72,3 +72,23 @@ CREATE TEMPORARY TABLE _i569_vis9 SELECT * FROM spellvisual WHERE id = 8182;
 UPDATE _i569_vis9 SET id = 90224, precast_kit = 90226, state_kit = 0, impact_kit = 608;
 INSERT INTO spellvisual SELECT * FROM _i569_vis9;
 DROP TEMPORARY TABLE _i569_vis9;
+
+-- == Mr. Smite, Mythic only: Anchor Throw ==
+-- 90225 his cast (wind-up, throw), 90226 the mark, 90227 the anchor in flight (no cast kit: with a kit animation the
+-- client holds the missile until that animation's event), 90228 the hit: stock 11055 (Scourge Hook) without its throw
+-- animation, which he has just done.
+DELETE FROM spellvisual WHERE id BETWEEN 90225 AND 90228;
+CREATE TEMPORARY TABLE _i569_vis10 SELECT * FROM spellvisual WHERE id = 8182;
+UPDATE _i569_vis10 SET id = 90225, precast_kit = 90231, cast_kit = 90232, state_kit = 0;
+INSERT INTO spellvisual SELECT * FROM _i569_vis10;
+UPDATE _i569_vis10 SET id = 90226, precast_kit = 0, cast_kit = 0, state_kit = 90233;
+INSERT INTO spellvisual SELECT * FROM _i569_vis10;
+DROP TEMPORARY TABLE _i569_vis10;
+CREATE TEMPORARY TABLE _i569_vis11 SELECT * FROM spellvisual WHERE id = 8306;
+UPDATE _i569_vis11 SET id = 90227, cast_kit = 0, impact_kit = 0, missile_model = 90130, missile_cast_offset_z = 1.5;
+INSERT INTO spellvisual SELECT * FROM _i569_vis11;
+DROP TEMPORARY TABLE _i569_vis11;
+CREATE TEMPORARY TABLE _i569_vis12 SELECT * FROM spellvisual WHERE id = 11055;
+UPDATE _i569_vis12 SET id = 90228, cast_kit = 90235;
+INSERT INTO spellvisual SELECT * FROM _i569_vis12;
+DROP TEMPORARY TABLE _i569_vis12;

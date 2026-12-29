@@ -38,3 +38,13 @@ INSERT INTO spellvisualeffectname SELECT * FROM _i569_evn4;
 UPDATE _i569_evn4 SET id = 90128, name = 'Molten Metal Lane (I-569)', file_name = 'SPELLS\\Zep_MoltenLane.mdx';
 INSERT INTO spellvisualeffectname SELECT * FROM _i569_evn4;
 DROP TEMPORARY TABLE _i569_evn4;
+
+-- == Mr. Smite, Mythic only ==
+-- 90129 the mark (6 yd ring), 90130 the anchor in flight: the stock Deadmines anchor (6.45 yd high) at 0.45.
+DELETE FROM spellvisualeffectname WHERE id IN (90129, 90130);
+CREATE TEMPORARY TABLE _i569_evn5 SELECT * FROM spellvisualeffectname WHERE id = 3434;
+UPDATE _i569_evn5 SET id = 90129, name = 'Anchor Throw Mark (I-569)', file_name = 'SPELLS\\Zep_AnchorRing.mdx', scale = 1, min_allowed_scale = 1, max_allowed_scale = 1;
+INSERT INTO spellvisualeffectname SELECT * FROM _i569_evn5;
+UPDATE _i569_evn5 SET id = 90130, name = 'Missile: Anchor Throw (I-569)', file_name = 'World\\Generic\\Human\\Passive Doodads\\Anchor\\DeadMineAnchor.mdx', scale = 0.45, min_allowed_scale = 0.45, max_allowed_scale = 0.45;
+INSERT INTO spellvisualeffectname SELECT * FROM _i569_evn5;
+DROP TEMPORARY TABLE _i569_evn5;

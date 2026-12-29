@@ -33,7 +33,8 @@
       "spin_seconds": 12
     },
     "SPELLS\\ZEP_POURLANE": {"note": "ACI-569 Pour the Crucible 901122: marks the lane for 3 s. 30 yd ahead, 3 yd to each side (trigger reach 1.5 + player reach 1.5)", "box": [-0.5, 31, 3.5], "on_top": 60, "texture": {"kind": "lane", "start": 0.0, "length": 30, "half_width": 3.0, "pixels": 256}},
-    "SPELLS\\ZEP_MOLTENLANE": {"note": "ACI-569 Molten Metal 901123: burns the same lane for 20 s", "box": [-0.5, 31, 3.5], "texture": {"kind": "molten", "start": 0.0, "length": 30, "half_width": 3.0, "seed": 7, "pixels": 256}, "flames": {"texture": "SPELLS\\ZEP_FLAMELICK", "rate": 45, "life": 0.7, "speed": 1.2, "length": 4.6, "width": 28, "size": [0.9, 0.8, 0.3], "height": 0.3, "forward": 15}}
+    "SPELLS\\ZEP_MOLTENLANE": {"note": "ACI-569 Molten Metal 901123: burns the same lane for 20 s", "box": [-0.5, 31, 3.5], "texture": {"kind": "molten", "start": 0.0, "length": 30, "half_width": 3.0, "seed": 7, "pixels": 256}, "flames": {"texture": "SPELLS\\ZEP_FLAMELICK", "rate": 45, "life": 0.7, "speed": 1.2, "length": 4.6, "width": 28, "size": [0.9, 0.8, 0.3], "height": 0.3, "forward": 15}},
+    "SPELLS\\ZEP_ANCHORRING": {"note": "ACI-569 Anchor Throw 901130: whoever is within 6 yd when the anchor lands is dragged to Smite", "half_size": 6.5, "on_top": 60, "texture": {"kind": "anchorring", "radius": 6, "links": 30, "pixels": 1024}}
   },
   "countdowns": {
     "SPELLS\\ZEP_BOMBTIMER6": {

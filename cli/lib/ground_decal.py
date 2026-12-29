@@ -29,7 +29,7 @@ import struct
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 from lib.wardrobe.blp import read_blp, write_blp_dxt
 
@@ -125,6 +125,36 @@ def paint_dashring(n, half, radius, dashes=16, **_):
     return _rgba((1 - k) * np.array([200, 70, 5]) + k * np.array([255, 190, 70]), .95 * a)
 
 
+def paint_anchorring(n, half, radius, links=30, **_):
+    """Danger area: a ring of chain links whose outer edge is at `radius`, faint red fill, an anchor in the middle."""
+    r, ang = _polar(n, half)
+    inside = 1 - _smooth(r, radius - .1, radius)
+    fill = inside * (.16 + .20 * _smooth(r, radius * .3, radius))
+    px = n / (2 * half)                               # pixels per yard
+    glyph = Image.new('L', (n, n), 0)
+    pen, c, u = ImageDraw.Draw(glyph), n / 2, px * radius / 6
+    pen.ellipse([c - .55 * u, c - 2.9 * u, c + .55 * u, c - 1.8 * u], outline=255, width=int(.25 * u))   # eye
+    pen.rectangle([c - .19 * u, c - 1.9 * u, c + .19 * u, c + 2.3 * u], fill=255)                        # shank
+    pen.rectangle([c - 1.2 * u, c - 1.35 * u, c + 1.2 * u, c - 1.0 * u], fill=255)                       # stock
+    pen.arc([c - 2.0 * u, c - 1.5 * u, c + 2.0 * u, c + 2.5 * u], 15, 165, fill=255, width=int(.42 * u)) # arms
+    for s in (-1, 1):
+        x, y = c + s * 1.75 * u, c + 1.0 * u
+        pen.polygon([(x - .5 * u, y + .15 * u), (x + .5 * u, y + .15 * u), (x + s * .1 * u, y - .75 * u)], fill=255)
+    mark = np.asarray(glyph.filter(ImageFilter.GaussianBlur(px * .03))).astype(np.float32) / 255
+    # links: flat ones (an outlined oval) and edge-on ones (a bar) take turns
+    ph = (ang / (2 * math.pi) * links) % 1.0
+    along, across = (ph - .5) * 2 * math.pi * radius / links, r - (radius - .32)
+    pitch = 2 * math.pi * radius / links
+    oval = np.hypot(along / (pitch * .52), across / .30)
+    flat = _smooth(oval, .50, .60) * (1 - _smooth(oval, .94, 1.02))
+    edge = (1 - _smooth(np.abs(across), .06, .10)) * (1 - _smooth(np.abs(along), pitch * .50, pitch * .56))
+    even = (np.floor(ang / (2 * math.pi) * links) % 2) == 0
+    chain = np.where(even, flat, edge) * (r < radius)
+    k = np.maximum(chain, mark)[..., None]
+    a = np.maximum(np.maximum(fill, .97 * chain), .80 * mark)
+    return _rgba((1 - k) * np.array([205, 22, 10]) + k * np.array([255, 150, 60]), a)
+
+
 def paint_lane(n, box, start, length, half_width, **_):
     """Danger lane along +X from `start` to `length`: red fill, slanted saw teeth on both edges, chevrons forward."""
     rows, cols = n * 4, n                            # rows run along the lane (v = x), columns across (u = y)
@@ -170,7 +200,7 @@ def paint_molten(n, box, start, length, half_width, seed=1, **_):
 
 
 PAINT = {'pool': paint_pool, 'burning': paint_burning, 'sawring': paint_sawring, 'dashring': paint_dashring,
-         'lane': paint_lane, 'molten': paint_molten}
+         'anchorring': paint_anchorring, 'lane': paint_lane, 'molten': paint_molten}
 FONT = '/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf'
 SHEET = (4, 2)                                       # countdown cells: numbers from `seconds` down, then empty
 

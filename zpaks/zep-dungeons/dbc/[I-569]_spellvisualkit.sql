@@ -89,3 +89,25 @@ CREATE TEMPORARY TABLE _i569_kit10 SELECT * FROM spellvisualkit WHERE id = 237;
 UPDATE _i569_kit10 SET id = 90230, right_weapon_effect = 0, right_hand_effect = 417;
 INSERT INTO spellvisualkit SELECT * FROM _i569_kit10;
 DROP TEMPORARY TABLE _i569_kit10;
+
+-- == Mr. Smite, Mythic only: Anchor Throw ==
+-- 90231 wind-up: anim 108 ReadyThrown + rattling chain; 90232 throw: anim 107 AttackThrown.
+-- 90233 the mark on the ground (90129). 90234 the anchor lands: low dust + heavy metal hit, sent by the script to the mark.
+-- 90235 the iron chain from him to whoever is caught: stock 10198 without its throw animation.
+DELETE FROM spellvisualkit WHERE id BETWEEN 90231 AND 90235;
+CREATE TEMPORARY TABLE _i569_kit11 SELECT * FROM spellvisualkit WHERE id = 90229;
+UPDATE _i569_kit11 SET id = 90231, anim_id = 108, base_effect = 0, sound_id = 12214, shake_id = 0;
+INSERT INTO spellvisualkit SELECT * FROM _i569_kit11;
+UPDATE _i569_kit11 SET id = 90232, anim_id = 107, sound_id = 0;
+INSERT INTO spellvisualkit SELECT * FROM _i569_kit11;
+UPDATE _i569_kit11 SET id = 90234, anim_id = 4294967295, base_effect = 5382, sound_id = 982, shake_id = 4;
+INSERT INTO spellvisualkit SELECT * FROM _i569_kit11;
+DROP TEMPORARY TABLE _i569_kit11;
+CREATE TEMPORARY TABLE _i569_kit12 SELECT * FROM spellvisualkit WHERE id = 8044;
+UPDATE _i569_kit12 SET id = 90233, base_effect = 90129;
+INSERT INTO spellvisualkit SELECT * FROM _i569_kit12;
+DROP TEMPORARY TABLE _i569_kit12;
+CREATE TEMPORARY TABLE _i569_kit13 SELECT * FROM spellvisualkit WHERE id = 10198;
+UPDATE _i569_kit13 SET id = 90235, anim_id = 4294967295;
+INSERT INTO spellvisualkit SELECT * FROM _i569_kit13;
+DROP TEMPORARY TABLE _i569_kit13;
