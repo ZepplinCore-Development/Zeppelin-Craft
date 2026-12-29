@@ -29,3 +29,24 @@ INSERT INTO spellvisualkit SELECT * FROM _i569_kit3;
 UPDATE _i569_kit3 SET id = 90216, base_effect = 90122, sound_id = 11835;
 INSERT INTO spellvisualkit SELECT * FROM _i569_kit3;
 DROP TEMPORARY TABLE _i569_kit3;
+
+-- == Sneed's Shredder + Sneed, Mythic only ==
+-- 90217 Sawblade Launch cast: anim 108 ReadyThrown (loops on the shredder), lane 90124 at his feet, saw loop sound.
+-- 90218 Sawblade Launch throw: anim 107 AttackThrown, shredder saw attack sound.
+-- 90219 Sticky Bomb throw: clone of 239 (dynamite throw) with a bomb in the hand.
+-- 90220 Sticky Bomb on the player: countdown over the head, range ring on the ground.
+DELETE FROM spellvisualkit WHERE id BETWEEN 90217 AND 90220;
+CREATE TEMPORARY TABLE _i569_kit4 SELECT * FROM spellvisualkit WHERE id = 660;
+UPDATE _i569_kit4 SET id = 90217, anim_id = 108, base_effect = 90124, sound_id = 3700;
+INSERT INTO spellvisualkit SELECT * FROM _i569_kit4;
+UPDATE _i569_kit4 SET id = 90218, anim_id = 107, base_effect = 0, sound_id = 10862;
+INSERT INTO spellvisualkit SELECT * FROM _i569_kit4;
+DROP TEMPORARY TABLE _i569_kit4;
+CREATE TEMPORARY TABLE _i569_kit5 SELECT * FROM spellvisualkit WHERE id = 239;
+UPDATE _i569_kit5 SET id = 90219, right_hand_effect = 1862;
+INSERT INTO spellvisualkit SELECT * FROM _i569_kit5;
+DROP TEMPORARY TABLE _i569_kit5;
+CREATE TEMPORARY TABLE _i569_kit6 SELECT * FROM spellvisualkit WHERE id = 2950;
+UPDATE _i569_kit6 SET id = 90220, head_effect = 90126, base_effect = 90125;
+INSERT INTO spellvisualkit SELECT * FROM _i569_kit6;
+DROP TEMPORARY TABLE _i569_kit6;

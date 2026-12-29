@@ -750,6 +750,10 @@ def build_ground_decal(zpak, preview):
     Pools, danger rings and burning ground as projected M2s with their own textures, sized in yards. Written to
     source-assets and parsed-assets (gitignored: the JSON is the source). Then ship with patch-mpq.
 
+    Also lanes (a straight strip in front of the caster: `box`, painter `lane`) and head countdowns
+    (`countdowns`: a billboard that counts down once from N seconds, for a head_effect). `on_top` (yards) draws a
+    decal over others it overlaps, such as a warning over oil.
+
     \b
     The spell needs attributes_ex_5 0x40000000, or players with Projected Textures off (the client
     default) see nothing. Use a SpellVisualEffectName row with scale = min = max = 1.

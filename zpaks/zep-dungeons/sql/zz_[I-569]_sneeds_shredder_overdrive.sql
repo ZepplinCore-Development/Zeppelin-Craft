@@ -5,6 +5,9 @@
 -- Heroic casts 901101 / 901108 (flag 0x04), Mythic 901102 / 901109 (flag 0x08).
 -- Event phases on 642: 1 = normal, 2 = the tank is feared by Terrify (Overdrive waits 4.5 s), 3 = Overdrive
 -- (Terrify waits: a fear inside the saws could not be survived). Timers of masked rows stand still.
+-- Mythic only (flag 0x08): the Shredder's Sawblade Launch (901115, once between two Overdrives: he turns to a random
+-- player, shows a 40 yd lane for 2.5 s, then the blade flies down it) and Sneed's Sticky Bomb (901117, 6 s on a random
+-- player, lights slicks within 8 yd of the carrier). Phase 4 on 642 = blade: Terrify and Overdrive wait until it flew.
 -- Rows live on the Normal entries: the Heroic / Mythic clones read their scripts.
 
 DELETE FROM creature_template WHERE entry = 9109000;
@@ -66,9 +69,34 @@ INSERT INTO creature_text SET
   BroadcastTextId = 0,
   TextRange = 0,
   comment = 'Sneed''s Shredder - Overdrive (Heroic, Mythic)';
+DELETE FROM creature_text WHERE CreatureID = 643 AND GroupID = 0;
+INSERT INTO creature_text SET
+  CreatureID = 643,
+  GroupID = 0,
+  ID = 0,
+  Text = '%s sticks a bomb on $n! Get away from the oil!',
+  Type = 41,
+  Language = 0,
+  Probability = 100,
+  Emote = 0,
+  Duration = 0,
+  Sound = 0,
+  BroadcastTextId = 0,
+  TextRange = 0,
+  comment = 'Sneed - Sticky Bomb (Mythic)';
 
--- Dynamite (effect 2) and Spreading Flames (effect 1) reach oil slicks only
-DELETE FROM conditions WHERE SourceTypeOrReferenceId = 13 AND SourceEntry IN (901108, 901109, 901114);
+-- 901115: effect 1 counts as positive, so the core drops his target while he casts and he cannot turn.
+-- 901116: the "cone" is a line in front of him.
+DELETE FROM spell_custom_attr WHERE spell_id IN (901115, 901116);
+INSERT INTO spell_custom_attr SET
+  spell_id = 901115,
+  attributes = 0x02000000;
+INSERT INTO spell_custom_attr SET
+  spell_id = 901116,
+  attributes = 0x00000004;
+
+-- Dynamite and Sticky Bomb (effect 2) and Spreading Flames (effect 1) reach oil slicks only
+DELETE FROM conditions WHERE SourceTypeOrReferenceId = 13 AND SourceEntry IN (901108, 901109, 901114, 901118);
 INSERT INTO conditions SET
   SourceTypeOrReferenceId = 13,
   SourceGroup = 2,
@@ -117,10 +145,26 @@ INSERT INTO conditions SET
   ErrorTextId = 0,
   ScriptName = '',
   Comment = 'Spreading Flames - lights Oil Slicks only';
+INSERT INTO conditions SET
+  SourceTypeOrReferenceId = 13,
+  SourceGroup = 2,
+  SourceEntry = 901118,
+  SourceId = 0,
+  ElseGroup = 0,
+  ConditionTypeOrReference = 31,
+  ConditionTarget = 0,
+  ConditionValue1 = 3,
+  ConditionValue2 = 9109000,
+  ConditionValue3 = 0,
+  NegativeCondition = 0,
+  ErrorType = 0,
+  ErrorTextId = 0,
+  ScriptName = '',
+  Comment = 'Sticky Bomb - lights Oil Slicks only';
 
 -- Shredder. Stock row 0 (Terrify) only gains the phase; every difficulty is in phase 1 from the pull.
 UPDATE smart_scripts SET event_phase_mask = 1 WHERE entryorguid = 642 AND source_type = 0 AND id = 0;
-DELETE FROM smart_scripts WHERE entryorguid = 642 AND source_type = 0 AND id BETWEEN 3 AND 11;
+DELETE FROM smart_scripts WHERE entryorguid = 642 AND source_type = 0 AND id BETWEEN 3 AND 15;
 INSERT INTO smart_scripts SET
   entryorguid = 642,
   source_type = 0,
@@ -256,9 +300,71 @@ INSERT INTO smart_scripts SET
   target_param1 = 9109000,
   target_param2 = 200,
   comment = 'Sneeds Shredder - On Evade - Despawn Oil Slicks (Heroic, Mythic)';
+INSERT INTO smart_scripts SET
+  entryorguid = 642,
+  source_type = 0,
+  id = 12,
+  link = 13,
+  event_type = 0,
+  event_phase_mask = 1,
+  event_chance = 100,
+  event_flags = 8,
+  event_param1 = 4000,
+  event_param2 = 5000,
+  event_param3 = 10000,
+  event_param4 = 10000,
+  action_type = 66,
+  action_param1 = 1,
+  target_type = 5,
+  target_param1 = 40,
+  target_param2 = 1,
+  comment = 'Sneeds Shredder - In Combat - Turn To A Random Player (Mythic)';
+INSERT INTO smart_scripts SET
+  entryorguid = 642,
+  source_type = 0,
+  id = 13,
+  link = 14,
+  event_type = 61,
+  event_phase_mask = 0,
+  event_chance = 100,
+  event_flags = 8,
+  action_type = 11,
+  action_param1 = 901115,
+  target_type = 1,
+  comment = 'Sneeds Shredder - In Combat - Cast Sawblade Launch (Mythic)';
+INSERT INTO smart_scripts SET
+  entryorguid = 642,
+  source_type = 0,
+  id = 14,
+  link = 0,
+  event_type = 61,
+  event_phase_mask = 0,
+  event_chance = 100,
+  event_flags = 8,
+  action_type = 22,
+  action_param1 = 4,
+  target_type = 1,
+  comment = 'Sneeds Shredder - In Combat - Set Event Phase 4, Terrify And Overdrive Wait (Mythic)';
+INSERT INTO smart_scripts SET
+  entryorguid = 642,
+  source_type = 0,
+  id = 15,
+  link = 0,
+  event_type = 0,
+  event_phase_mask = 8,
+  event_chance = 100,
+  event_flags = 8,
+  event_param1 = 3000,
+  event_param2 = 3000,
+  event_param3 = 3000,
+  event_param4 = 3000,
+  action_type = 22,
+  action_param1 = 1,
+  target_type = 1,
+  comment = 'Sneeds Shredder - In Combat - Set Event Phase 1 After Sawblade Launch (Mythic)';
 
 -- Sneed. Stock rows 0-1 are not touched. After a wipe the slicks stay, but the fire goes out.
-DELETE FROM smart_scripts WHERE entryorguid = 643 AND source_type = 0 AND id BETWEEN 2 AND 5;
+DELETE FROM smart_scripts WHERE entryorguid = 643 AND source_type = 0 AND id BETWEEN 2 AND 9;
 INSERT INTO smart_scripts SET
   entryorguid = 643,
   source_type = 0,
@@ -328,6 +434,67 @@ INSERT INTO smart_scripts SET
   target_param1 = 9109000,
   target_param2 = 200,
   comment = 'Sneed - On Just Died - Despawn Oil Slicks (Heroic, Mythic)';
+INSERT INTO smart_scripts SET
+  entryorguid = 643,
+  source_type = 0,
+  id = 6,
+  link = 0,
+  event_type = 0,
+  event_phase_mask = 0,
+  event_chance = 100,
+  event_flags = 8,
+  event_param1 = 8000,
+  event_param2 = 9000,
+  event_param3 = 15000,
+  event_param4 = 18000,
+  action_type = 11,
+  action_param1 = 901117,
+  target_type = 5,
+  target_param1 = 30,
+  target_param2 = 1,
+  comment = 'Sneed - In Combat - Cast Sticky Bomb (Mythic)';
+INSERT INTO smart_scripts SET
+  entryorguid = 643,
+  source_type = 0,
+  id = 7,
+  link = 0,
+  event_type = 31,
+  event_phase_mask = 0,
+  event_chance = 100,
+  event_flags = 8,
+  event_param1 = 901117,
+  action_type = 1,
+  action_param1 = 0,
+  target_type = 7,
+  comment = 'Sneed - On Sticky Bomb Hit - Emote Warning (Mythic)';
+INSERT INTO smart_scripts SET
+  entryorguid = 643,
+  source_type = 0,
+  id = 8,
+  link = 0,
+  event_type = 6,
+  event_phase_mask = 0,
+  event_chance = 100,
+  event_flags = 8,
+  action_type = 28,
+  action_param1 = 901117,
+  target_type = 18,
+  target_param1 = 100,
+  comment = 'Sneed - On Just Died - Remove Sticky Bomb From Players (Mythic)';
+INSERT INTO smart_scripts SET
+  entryorguid = 643,
+  source_type = 0,
+  id = 9,
+  link = 0,
+  event_type = 7,
+  event_phase_mask = 0,
+  event_chance = 100,
+  event_flags = 8,
+  action_type = 28,
+  action_param1 = 901117,
+  target_type = 18,
+  target_param1 = 100,
+  comment = 'Sneed - On Evade - Remove Sticky Bomb From Players (Mythic)';
 
 -- Oil Slick. Evade is off: evading would strip its auras. Cast flags 34 = triggered + only if not burning yet.
 -- A lit slick drops the oil aura and gets it back when the fire is put out: the two pictures must never overlap.
@@ -498,3 +665,18 @@ INSERT INTO smart_scripts SET
   action_param2 = 34,
   target_type = 1,
   comment = 'Oil Slick - On Data Set 1 1 - Cast Oil Slick';
+INSERT INTO smart_scripts SET
+  entryorguid = 9109000,
+  source_type = 0,
+  id = 12,
+  link = 10,
+  event_type = 8,
+  event_phase_mask = 0,
+  event_chance = 100,
+  event_flags = 0,
+  event_param1 = 901118,
+  action_type = 11,
+  action_param1 = 901111,
+  action_param2 = 34,
+  target_type = 1,
+  comment = 'Oil Slick - On Sticky Bomb Hit - Cast Burning Oil (Mythic)';

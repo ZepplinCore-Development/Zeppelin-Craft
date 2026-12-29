@@ -18,3 +18,23 @@ INSERT INTO spellvisual SELECT * FROM _i569_vis2;
 UPDATE _i569_vis2 SET id = 90214, precast_kit = 0, state_kit = 90216;
 INSERT INTO spellvisual SELECT * FROM _i569_vis2;
 DROP TEMPORARY TABLE _i569_vis2;
+
+-- == Sneed's Shredder + Sneed, Mythic only ==
+-- 90215 Sawblade Launch cast (lane + wind-up, then the throw), 90216 the blade itself: missile to the landing point.
+--   90216 has no cast kit on purpose: with a kit animation the client holds the missile until that animation's event.
+-- 90217 Sticky Bomb (clone of 148 Throw Dynamite), 90218 its explosion, once at the carrier (impact_area_kit 9318).
+DELETE FROM spellvisual WHERE id BETWEEN 90215 AND 90218;
+CREATE TEMPORARY TABLE _i569_vis3 SELECT * FROM spellvisual WHERE id = 8182;
+UPDATE _i569_vis3 SET id = 90215, precast_kit = 90217, cast_kit = 90218, state_kit = 0;
+INSERT INTO spellvisual SELECT * FROM _i569_vis3;
+UPDATE _i569_vis3 SET id = 90218, precast_kit = 0, cast_kit = 0, impact_area_kit = 9318;
+INSERT INTO spellvisual SELECT * FROM _i569_vis3;
+DROP TEMPORARY TABLE _i569_vis3;
+CREATE TEMPORARY TABLE _i569_vis4 SELECT * FROM spellvisual WHERE id = 8306;
+UPDATE _i569_vis4 SET id = 90216, cast_kit = 0, missile_model = 90123, missile_impact_offset_z = 1;
+INSERT INTO spellvisual SELECT * FROM _i569_vis4;
+DROP TEMPORARY TABLE _i569_vis4;
+CREATE TEMPORARY TABLE _i569_vis5 SELECT * FROM spellvisual WHERE id = 148;
+UPDATE _i569_vis5 SET id = 90217, cast_kit = 90219, impact_kit = 0, state_kit = 90220, missile_model = 1863, impact_area_kit = 0;
+INSERT INTO spellvisual SELECT * FROM _i569_vis5;
+DROP TEMPORARY TABLE _i569_vis5;

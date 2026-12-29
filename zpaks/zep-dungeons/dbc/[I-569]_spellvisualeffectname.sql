@@ -11,3 +11,20 @@ INSERT INTO spellvisualeffectname SELECT * FROM _i569_evn;
 UPDATE _i569_evn SET id = 90122, name = 'Burning Oil (I-569)', file_name = 'SPELLS\\Zep_OilFire.mdx';
 INSERT INTO spellvisualeffectname SELECT * FROM _i569_evn;
 DROP TEMPORARY TABLE _i569_evn;
+
+-- == Sneed's Shredder + Sneed, Mythic only ==
+-- 90123 stock saw blade, 4.2 yd wide in flight; 90124 saw lane (40 x 7 yd), 90125 bomb range ring (8 yd),
+-- 90126 bomb with a 6 s countdown (`countdowns` in ground_decals.json).
+DELETE FROM spellvisualeffectname WHERE id BETWEEN 90123 AND 90126;
+CREATE TEMPORARY TABLE _i569_evn2 SELECT * FROM spellvisualeffectname WHERE id = 5100;
+UPDATE _i569_evn2 SET id = 90123, name = 'Missile: Sawblade Launch (I-569)', scale = 1.7;
+INSERT INTO spellvisualeffectname SELECT * FROM _i569_evn2;
+DROP TEMPORARY TABLE _i569_evn2;
+CREATE TEMPORARY TABLE _i569_evn3 SELECT * FROM spellvisualeffectname WHERE id = 3434;
+UPDATE _i569_evn3 SET id = 90124, name = 'Sawblade Lane (I-569)', file_name = 'SPELLS\\Zep_SawLane.mdx', scale = 1, min_allowed_scale = 1, max_allowed_scale = 1;
+INSERT INTO spellvisualeffectname SELECT * FROM _i569_evn3;
+UPDATE _i569_evn3 SET id = 90125, name = 'Sticky Bomb Ring (I-569)', file_name = 'SPELLS\\Zep_BombRing.mdx';
+INSERT INTO spellvisualeffectname SELECT * FROM _i569_evn3;
+UPDATE _i569_evn3 SET id = 90126, name = 'Sticky Bomb Countdown (I-569)', file_name = 'SPELLS\\Zep_BombTimer6.mdx';
+INSERT INTO spellvisualeffectname SELECT * FROM _i569_evn3;
+DROP TEMPORARY TABLE _i569_evn3;

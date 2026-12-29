@@ -1,4 +1,4 @@
-"""Flat ground pictures (decals) for boss mechanics: pools, danger rings, burning ground (ACI-569).
+"""Flat ground pictures (decals) for boss mechanics: pools, danger rings, burning ground, lanes (ACI-569).
 
 A decal is a four-corner M2 whose batch carries flag 0x4: the client projects its texture onto the
 terrain and WMO floor under it (CM2SceneRender::DrawBatchProj, +-2 yd in height). Stock spell pools do
@@ -11,9 +11,15 @@ Rules that are easy to miss:
   colour, they do not add up to white.
 * Overlapping pictures at the same depth are drawn in memory-address order (CM2Scene::SortTransparent), so an
   opaque one may cover any other. To change a zone's look, remove the old aura; never add the new picture on top.
+* `on_top` (yards) sorts a picture that much nearer to the camera: a warning must show over pools (60 = always).
+* `half_size` is a square around the caster; `box` [back, front, half width] is a lane along the way he faces.
+  A lane turns with the caster: he must not turn while it shows (a cast on himself that counts as positive).
 * Sizes are real yards: give the SpellVisualEffectName row scale 1 and min = max allowed scale 1, so the
   caster's own scale does not change them.
 * The texture needs a transparent border: outside the quad its edge pixels are stretched.
+
+`countdowns` in the same JSON builds the other warning: a bomb with a running number for a kit's head_effect.
+It always faces the camera and starts at `seconds` when the aura lands (the model's own animation, 1 s steps).
 
 Binaries are gitignored; ground_decals.json in the zpak is the source (`zep build ground-decal`).
 """
@@ -23,7 +29,7 @@ import struct
 from pathlib import Path
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFont
 
 from lib.wardrobe.blp import read_blp, write_blp_dxt
 
@@ -107,7 +113,66 @@ def paint_sawring(n, half, radius, teeth=40, **_):
     return _rgba((1 - k) * np.array([205, 22, 10]) + k * np.array([255, 110, 40]), a)
 
 
-PAINT = {'pool': paint_pool, 'burning': paint_burning, 'sawring': paint_sawring}
+def paint_dashring(n, half, radius, dashes=16, **_):
+    """Range marker, not a danger area: a dashed orange line whose outer edge is at `radius`, no fill."""
+    r, ang = _polar(n, half)
+    ph = np.abs((ang / (2 * math.pi) * dashes) % 1.0 - .5)
+    dash = 1 - _smooth(ph, .30, .33)
+    a = dash * _smooth(r, radius - .42, radius - .36) * (1 - _smooth(r, radius - .06, radius))
+    core = dash * np.exp(-((r - (radius - .21)) / .09) ** 2)
+    k = core[..., None]
+    return _rgba((1 - k) * np.array([200, 70, 5]) + k * np.array([255, 190, 70]), .95 * a)
+
+
+def paint_lane(n, box, start, length, half_width, **_):
+    """Danger lane along +X from `start` to `length`: red fill, slanted saw teeth on both edges, chevrons forward."""
+    rows, cols = n * 4, n                            # rows run along the lane (v = x), columns across (u = y)
+    x = (box[0] + (np.arange(rows) + .5) / rows * (box[1] - box[0]))[:, None]
+    y = (-box[2] + (np.arange(cols) + .5) / cols * 2 * box[2])[None, :]
+    d = np.abs(y)
+    ends = _smooth(x, start, start + .3) * (1 - _smooth(x, length - .3, length))
+    tip = half_width - .55 * ((x / 1.6) % 1.0)       # teeth lean forward; their points are the real edge
+    band = _smooth(d, half_width - 1.0, half_width - .9) * (1 - _smooth(d, tip - .04, tip + .04))
+    line = np.exp(-((d - (half_width - .95)) / .07) ** 2)
+    inside = 1 - _smooth(d, half_width - 1.0, half_width - .9)
+    ph = ((x + d * .8) / 4.0) % 1.0
+    chevron = inside * (1 - _smooth(np.abs(ph - .5), .09, .12))
+    a = np.maximum(np.maximum(.88 * band, .95 * line), np.maximum(.55 * chevron, .22 * inside)) * ends
+    k = np.maximum(line, .6 * chevron)[..., None] * np.ones((rows, cols, 1))
+    return _rgba((1 - k) * np.array([205, 22, 10]) + k * np.array([255, 110, 40]), a)
+
+
+PAINT = {'pool': paint_pool, 'burning': paint_burning, 'sawring': paint_sawring, 'dashring': paint_dashring,
+         'lane': paint_lane}
+FONT = '/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf'
+SHEET = (4, 2)                                       # countdown cells: numbers from `seconds` down, then empty
+
+
+def countdown_sheet(seconds, cell=256):
+    """Black bombs with a lit fuse and the seconds left, one per cell; the last three in red."""
+    if seconds > SHEET[0] * SHEET[1] - 1:
+        raise ValueError('a countdown holds 7 numbers at most')
+    ss = 3
+    im = Image.new('RGBA', (cell * SHEET[0] * ss, cell * SHEET[1] * ss), (0, 0, 0, 0))
+    dr = ImageDraw.Draw(im)
+    font = ImageFont.truetype(FONT, int(cell * .56 * ss))
+    for i in range(seconds):
+        ox, oy = i % SHEET[0] * cell * ss, i // SHEET[0] * cell * ss
+
+        def box(cx, cy, r):
+            return [ox + (cx - r) * ss, oy + (cy - r) * ss, ox + (cx + r) * ss, oy + (cy + r) * ss]
+        cx, cy, r = cell * .47, cell * .58, cell * .345
+        fuse = [(ox + a * cell * ss, oy + b * cell * ss) for a, b in ((.68, .33), (.74, .25), (.80, .20), (.85, .17))]
+        dr.line(fuse, fill=(150, 112, 62, 255), width=int(cell * .045 * ss), joint='curve')
+        dr.ellipse(box(cell * .855, cell * .165, cell * .062), fill=(255, 120, 20, 255))
+        dr.ellipse(box(cell * .855, cell * .165, cell * .034), fill=(255, 240, 150, 255))
+        left = seconds - i
+        dr.ellipse(box(cx, cy, r + cell * .025), fill=(230, 60, 20, 255) if left <= 3 else (235, 150, 40, 255))
+        dr.ellipse(box(cx, cy, r), fill=(20, 19, 24, 255))
+        dr.ellipse(box(cx - r * .42, cy - r * .5, r * .16), fill=(92, 92, 108, 255))
+        dr.text((ox + cx * ss, oy + (cy + cell * .01) * ss), str(left), font=font, anchor='mm',
+                fill=(255, 70, 40, 255) if left <= 3 else (255, 225, 120, 255))
+    return im.resize((cell * SHEET[0], cell * SHEET[1]), Image.LANCZOS)
 
 
 def flame_sheet(tools):
@@ -199,12 +264,12 @@ def build_m2(tools, name, cfg):
     fire = (tools / FIRE).read_bytes()
     if struct.unpack_from('<2I', d, 0x3C) != (4, 896) or struct.unpack_from('<2I', d, 0x50) != (4, 1200):
         raise ValueError('quad donor changed')
-    half = cfg['half_size']
+    x0, x1, half = _box(cfg)
     struct.pack_into('<II', d, 0x128, 0, 0)           # donor emitters off
     struct.pack_into('<II', d, 8, *_string(d, name.split('\\')[-1]))
     for i in range(4):                                # keep the donor's corner order and UVs
         x, y = struct.unpack_from('<2f', d, 896 + 48 * i)
-        struct.pack_into('<3f', d, 896 + 48 * i, math.copysign(half, x), math.copysign(half, y), 0)
+        struct.pack_into('<3f', d, 896 + 48 * i, x1 if x > 0 else x0, math.copysign(half, y), 0)
     textures = [name + '.BLP'] + ([cfg['flames']['texture'] + '.BLP'] if 'flames' in cfg else [])
     for i, t in enumerate(textures):
         struct.pack_into('<4I', d, 1200 + 16 * i, 0, 0, *_string(d, t))
@@ -236,18 +301,88 @@ def build_m2(tools, name, cfg):
         struct.pack_into('<I', d, 400 + 4, 0x200)     # bone is transformed
     if 'flames' in cfg:
         _add_flames(d, fire, 1, cfg['flames'])
-    r = half * 1.5
+    r = max(half, x1, -x0) * 1.5
     struct.pack_into('<7f', d, 0xA0, -r, -r, -2, r, r, 3, r)
     return bytes(d)
 
 
-def build_skin(tools, half):
+def build_countdown(tools, name, cfg):
+    """An upright quad that faces the camera and steps through the cells of `countdown_sheet` once a second."""
+    d = bytearray((tools / QUAD).read_bytes())
+    seconds, size, height = cfg['seconds'], cfg['size'] / 2, cfg['height']
+    struct.pack_into('<II', d, 0x128, 0, 0)
+    struct.pack_into('<II', d, 8, *_string(d, name.split('\\')[-1]))
+    corners = [(-1, 1, 0, 0), (1, 1, 1, 0), (-1, -1, 0, 1), (1, -1, 1, 1)]   # y, z, u, v seen from +X
+    for i, (y, z, u, v) in enumerate(corners):
+        at = 896 + 48 * i
+        struct.pack_into('<3f', d, at, 0, y * size, height + z * size)
+        struct.pack_into('<5f', d, at + 20, 1, 0, 0, u / SHEET[0], v / SHEET[1])
+    struct.pack_into('<4I', d, 1200, 0, 0, *_string(d, name + '.BLP'))
+    struct.pack_into('<I', d, 0x50, 1)
+    struct.pack_into('<4H', d, struct.unpack_from('<I', d, 0x84)[0], 0, 0, 0, 0)
+    struct.pack_into('<HH', d, struct.unpack_from('<II', d, 0x70)[1], 0x17, 2)   # unlit, no fog, two-sided, alpha
+    _, _, _, _, _, ov = struct.unpack_from('<hhIIII', d, 1088)
+    struct.pack_into('<3f', d, struct.unpack_from('<II', d, ov)[1], 1, 1, 1)
+    _, _, _, ot, _, ov = struct.unpack_from('<hhIIII', d, 1424)
+    struct.pack_into('<hh', d, 1424, 0, -1)
+    struct.pack_into('<I', d, ot, 1)
+    struct.pack_into('<I', d, ov, 1)
+    struct.pack_into('<h', d, struct.unpack_from('<II', d, ov)[1], 32767)
+    struct.pack_into('<I', d, 336 + 4, (seconds + 60) * 1000)                    # one long empty tail, no loop
+    struct.pack_into('<I', d, 400 + 4, 0x208)                                    # bone 0: billboard, transformed
+    struct.pack_into('<3f', d, 400 + 76, 0, 0, height)
+    times = _pad(d)
+    d += struct.pack(f'<{seconds + 1}I', *[1000 * i for i in range(seconds + 1)])
+    keys = _pad(d)
+    for i in range(seconds + 1):
+        d += struct.pack('<3f', i % SHEET[0] / SHEET[0], i // SHEET[0] / SHEET[1], 0)
+    inner_t = _pad(d)
+    d += struct.pack('<II', seconds + 1, times)
+    inner_v = _pad(d)
+    d += struct.pack('<II', seconds + 1, keys)
+    rec = _pad(d)
+    d += struct.pack('<hhIIII', 0, -1, 1, inner_t, 1, inner_v) + struct.pack('<hhIIII', 0, -1, 0, 0, 0, 0) * 2
+    struct.pack_into('<II', d, 0x60, 1, rec)
+    struct.pack_into('<h', d, struct.unpack_from('<II', d, 0x98)[1], 0)
+    r = height + size * 1.5
+    struct.pack_into('<7f', d, 0xA0, -r, -r, 0, r, r, r, r)
+    return bytes(d)
+
+
+def _box(cfg):
+    if 'box' in cfg:
+        return cfg['box']
+    return -cfg['half_size'], cfg['half_size'], cfg['half_size']
+
+
+def countdown_skin(tools):
+    s = bytearray((tools / QUAD_SKIN).read_bytes())
+    s[struct.unpack_from('<I', s, 4 + 4 * 9)[0]] = 0  # not projected
+    return bytes(s)
+
+
+def build_skin(tools, cfg):
     s = bytearray((tools / QUAD_SKIN).read_bytes())
     ofs = struct.unpack_from('<I', s, 4 + 4 * 7)[0]   # submesh: sort radius
-    struct.pack_into('<f', s, ofs + 44, half * 1.415)
-    if not s[struct.unpack_from('<I', s, 4 + 4 * 9)[0]] & 4:
+    x0, x1, half = _box(cfg)
+    struct.pack_into('<3f', s, ofs + 32, (x0 + x1) / 2, 0, 0)
+    struct.pack_into('<f', s, ofs + 44, math.hypot((x1 - x0) / 2, half) if 'box' in cfg else half * 1.415)
+    batch = struct.unpack_from('<I', s, 4 + 4 * 9)[0]
+    if not s[batch] & 4:
         raise ValueError('quad donor batch is not projected')
+    if cfg.get('on_top'):
+        s[batch] |= 1                                 # sort by the point `on_top` yards nearer to the camera
+        struct.pack_into('<f', s, ofs + 44, cfg['on_top'])
     return bytes(s)
+
+
+def _write(zpak, files):
+    for root in ('source-assets', 'parsed-assets'):
+        for rel, data in files.items():
+            p = zpak / 'mpq' / root / rel.replace('\\', '/')
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_bytes(data)
+    return list(files)
 
 
 def run(zpak: Path, tools: Path, preview: Path = None):
@@ -256,16 +391,14 @@ def run(zpak: Path, tools: Path, preview: Path = None):
     done, images = [], {}
     for name, cfg in spec['decals'].items():
         tex = dict(cfg['texture'])
-        images[name] = PAINT[tex.pop('kind')](tex.pop('pixels', 512), cfg['half_size'], **tex)
-        files = {name + '.M2': build_m2(tools, name, cfg), name + '00.SKIN': build_skin(tools, cfg['half_size'])}
+        images[name] = PAINT[tex.pop('kind')](tex.pop('pixels', 512), cfg.get('box') or cfg['half_size'], **tex)
+        files = {name + '.M2': build_m2(tools, name, cfg), name + '00.SKIN': build_skin(tools, cfg)}
         if 'flames' in cfg:
             images[cfg['flames']['texture']] = flame_sheet(tools)
-        for root in ('source-assets', 'parsed-assets'):
-            for rel, data in files.items():
-                p = zpak / 'mpq' / root / rel.replace('\\', '/')
-                p.parent.mkdir(parents=True, exist_ok=True)
-                p.write_bytes(data)
-        done += list(files)
+        done += _write(zpak, files)
+    for name, cfg in spec.get('countdowns', {}).items():
+        images[name] = countdown_sheet(cfg['seconds'])
+        done += _write(zpak, {name + '.M2': build_countdown(tools, name, cfg), name + '00.SKIN': countdown_skin(tools)})
     for name, im in images.items():
         for root in ('source-assets', 'parsed-assets'):
             write_blp_dxt(im, zpak / 'mpq' / root / (name.replace('\\', '/') + '.BLP'), 'DXT5')

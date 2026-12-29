@@ -18,6 +18,27 @@
       "half_size": 8.5,
       "texture": {"kind": "sawring", "radius": 8, "teeth": 40, "pixels": 1024},
       "spin_seconds": 6
+    },
+    "SPELLS\\ZEP_SAWLANE": {
+      "note": "ACI-569 Sawblade Launch 901115: hits 40 yd ahead, 3.5 yd to each side (boss reach 2 + player reach 1.5)",
+      "box": [-0.5, 41, 4],
+      "on_top": 60,
+      "texture": {"kind": "lane", "start": 0.5, "length": 40, "half_width": 3.5, "pixels": 256}
+    },
+    "SPELLS\\ZEP_BOMBRING": {
+      "note": "ACI-569 Sticky Bomb 901117: lights oil slicks within 8 yd of the player",
+      "half_size": 8.5,
+      "on_top": 14,
+      "texture": {"kind": "dashring", "radius": 8, "dashes": 24, "pixels": 1024},
+      "spin_seconds": 12
+    }
+  },
+  "countdowns": {
+    "SPELLS\\ZEP_BOMBTIMER6": {
+      "note": "ACI-569 Sticky Bomb 901117: 6 s, over the player's head",
+      "seconds": 6,
+      "size": 1.8,
+      "height": 1.3
     }
   }
 }
