@@ -662,7 +662,8 @@ def _op_sequence_lookup(data: bytearray, cfg: Dict[str, Any]) -> str:
     Point an animation id at another sequence. The client starts at the sequence the lookup names and picks a random
     variation by following variationNext from there (M2Model.cpp FindSequenceIndex, PickRandomSequenceVariation), so
     a lookup that names a later variation never plays the ones before it. ACI-636: netherdrake2 named its gliding
-    Swim variation, so the drake flew with still wings. The table is a hash (slot = id % size, then quadratic steps).
+    Swim variation, so the drake flew with still wings. A lookup that names a later variation is not wrong by itself:
+    measure both first. On the drake and proto-drake mounts variation 1 IS the flap (ACI-395). The table is a hash (slot = id % size, then quadratic steps).
     """
     if any(k not in cfg for k in ('anim_id', 'expect', 'value')):
         raise M2OpError("m2.sequence.lookup requires 'anim_id', 'expect' and 'value'")
