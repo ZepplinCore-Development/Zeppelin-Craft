@@ -11241,26 +11241,26 @@
  },
  "creature/thunderlizard/thunderlizard.m2": {
   "source": "patch-hd-creatures-mounts",
-  "note": "I-490 portrait camera: auto framing (zep model portrait-fix, ratio 1.6, y 0.2).",
+  "note": "I-490 portrait camera: auto framing (zep model portrait-fix, ratio 1.38, y 0.0, min share 0.3, head at 2.47,0.1,1.87,2.6, view -68,8).",
   "base_sha256": "da9cd7dc0df8baee39747a68fb32cf9704403fd3a476cc2c1a9f0c24e653b950",
   "ops": [
    {
     "op": "m2.camera.set",
     "index": 0,
     "pos": [
-     5.3016,
-     5.497,
-     1.8354
+     5.1136,
+     -6.4431,
+     2.8618
     ],
     "target": [
-     2.4469,
-     0.1185,
-     1.3398
+     2.47,
+     0.1,
+     1.87
     ],
     "fov": 0.7
    }
   ],
-  "result_sha256": "6cf0e7238350cb8240af12105fcf723ac592b098e949d9c6ac207e20a8bbec75",
+  "result_sha256": "d8b01a5c33e698d8773f101a54c8706daf20593529c8297a51e5039cc1afd77f",
   "base_winner": true
  },
  "creature/turtle/turtle.m2": {
