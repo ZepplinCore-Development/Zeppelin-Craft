@@ -13,6 +13,9 @@ Rules that are easy to miss:
   (the WMO stands at -91). The core script (zeppelin_deadmines.cpp) holds the same four world angles.
 * The gameobject's origin is ORIGIN_Z above the doodad's, over the basin: the client looks for the room a
   gameobject stands in from its origin, and the doodad's own origin is inside the pillar.
+* An M2 event needs a timeline for every sequence: the client does not check, and crashes on the first pour
+  (CM2Model::ProcessEventCallbacks). Animation tracks are checked. The crucible has no events: the doodad beside it
+  keeps the stock ones, so its sound loop (3382) still plays, and only once.
 * The basin meets the pillar at PIVOT; the opposite corner rises to about 14 yd at TILT, below the small pots (16.4).
 """
 import math
@@ -163,6 +166,7 @@ def _crucible(stock, pose):
     n, o = struct.unpack_from('<2I', d, 0x128)
     struct.pack_into('<2I', d, 0x128, 1, o + 476 * (n - 1))        # the steam over the basin only
     struct.pack_into('<8I', d, 0xD8, *([0] * 8))                   # collision stays with the doodad
+    struct.pack_into('<2I', d, 0x100, 0, 0)                        # so do the sound events, see above
     _, bo = struct.unpack_from('<2I', d, 0x2C)
     bone = lambda i: bo + 88 * i
     for i in [B_LAVA, *range(4, 24), 50]:
