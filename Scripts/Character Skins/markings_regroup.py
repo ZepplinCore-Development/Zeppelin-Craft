@@ -145,6 +145,9 @@ OWN_BODY = {(3, 0, 28), (3, 0, 29), (3, 1, 28), (3, 1, 29),
             (7, 0, 13), (7, 0, 14), (7, 1, 5), (7, 1, 13), (7, 1, 14)}      # Cultist gnomes (ACI-647)
 # the body is painted too: the recoloured base stays, but the skin in its opaque underwear moves with it (ACI-459)
 UNDERWEAR_MOVES = {(3, 1, 32)}
+# the same, but the cloth is too close to the skin's hue for a skin mask by colour (draenei leather and gold, ACI-660):
+# the base's cloth, found as the difference to the base's own body, is laid on the new body's skin
+UNDERWEAR_CLOTH = {(11, 0, 30), (11, 0, 31), (11, 1, 30), (11, 1, 31)}
 SUBRACE_COPIES = {(3, 0): ('Wildhammer', list(range(9))), (3, 1): ('Wildhammer', list(range(9))),
                   # the tauren copies left the glue in round 4 (Grimtotem offers the darker originals themselves); the
                   # rows stay for append-only numbers and the round-4 migration moves their characters (COPIES_RETIRED)
@@ -714,7 +717,8 @@ def retire_baked(sources, src_values, files, query, bm, preview):
             rows, rid = clean_colour(race, g, base, new, fit_lab(b_at, a, m), files, rows_of, b_at, rid, gain)
         else:
             rows, rid = clean_colour_r4(race, g, base, new, coef, files, rows_of, b_at, rid, gain,
-                                        underwear=(race, g, entry['colour']) in UNDERWEAR_MOVES)
+                                        underwear=(race, g, entry['colour']) in UNDERWEAR_MOVES,
+                                        cloth=(race, g, entry['colour']) in UNDERWEAR_CLOTH)
         sql.extend(rows)
         entry.update({'replacement': new, 'map_error': round(err, 2)})
         return rid
@@ -875,7 +879,29 @@ def clean_colour(race, g, base, new, coef, files, rows_of, base_atlas, rid, gain
     return sql, rid
 
 
-def clean_colour_r4(race, g, base, new, coef, files, rows_of, base_atlas, rid, gain=None, underwear=False):
+def cloth_on_body(under, base_body, new_body, box):
+    """An underwear texture with the base's cloth on the new body's own skin, so the thighs and chest have no tone edge.
+    Cloth = where the underwear differs from the base's body at the same place (atlas region `box`)"""
+    def region(body):
+        s = body.width / 256
+        x, y, w, h = (round(v * s) for v in box)
+        return np.asarray(body.convert('RGB').crop((x, y, x + w, y + h)).resize(under.size, Image.LANCZOS))
+    a = np.asarray(under).astype(np.float32)
+    old, new = region(base_body).astype(np.float32), region(new_body).astype(np.float32)
+    d = np.linalg.norm(clean_skin.lab(a[..., :3]) - clean_skin.lab(old), axis=2)
+    pad = 6                                      # the garment runs on past the texture's edge
+    keep = ndimage.binary_opening(ndimage.binary_closing(np.pad(d, pad, mode='edge') >= 7, iterations=2))
+    keep = ndimage.binary_erosion(ndimage.binary_fill_holes(keep))
+    k = ndimage.gaussian_filter(keep.astype(np.float32), 0.7)[pad:-pad, pad:-pad, None]
+    # off the cloth the underwear moves as the body under it does: plain skin becomes the new body's, and the strap's
+    # soft rim and shadow take the new tone instead of leaving a line of the old one
+    moved = a[..., :3] * np.clip((new + 4) / (old + 4), 0, 4)
+    rgb = k * a[..., :3] + (1 - k) * np.where((d < 2)[..., None], new, moved)
+    return Image.fromarray(np.dstack([rgb, a[..., 3]]).round().clip(0, 255).astype(np.uint8), 'RGBA')
+
+
+def clean_colour_r4(race, g, base, new, coef, files, rows_of, base_atlas, rid, gain=None, underwear=False,
+                    cloth=False):
     """Round-4 (shipped) clean colour method, kept for every clean colour whose Lab redo has not passed a proof yet.
     CharSections rows (and BLPs) of colour `new` = colour `base` recoloured to the new tone. Only skin moves (round 4,
     user report: a sand troll clean colour got yellow tusks and a lime loincloth): body skin, faces and _Extra (the HD
@@ -919,6 +945,12 @@ def clean_colour_r4(race, g, base, new, coef, files, rows_of, base_atlas, rid, g
                 t[col] = ''
                 continue
             im = read_blp(f).convert('RGBA')
+            if section == 4 and cloth:           # section 0 comes first, so the new body is there
+                box = REGIONS['LegUpper' if col == 'texture_1' else 'TorsoUpper']
+                name = f"{stem}{'NakedPelvisSkin00' if col == 'texture_1' else 'NakedTorsoSkin00'}_zc{new:02d}.blp"
+                write_blp(name, cloth_on_body(im, *bodies, box))
+                t[col] = name
+                continue
             if section == 4 and not underwear:   # underwear: the base colour's own
                 t[col] = path
                 continue
@@ -934,6 +966,7 @@ def clean_colour_r4(race, g, base, new, coef, files, rows_of, base_atlas, rid, g
                 name = f"{stem}{'FaceLower' if col == 'texture_1' else 'FaceUpper'}{kind:02d}_zc{new:02d}.blp"
             elif section == 0 and col == 'texture_1':
                 out, name = apply_gain(im, g_, w), f'{stem}Skin00_zc{new:02d}.blp'
+                bodies = (im, out)
             elif section == 4:
                 out = apply_gain(im, g_, w)
                 name = f"{stem}{'NakedPelvisSkin00' if col == 'texture_1' else 'NakedTorsoSkin00'}_zc{new:02d}.blp"
@@ -1020,7 +1053,8 @@ def redo_clean(keys):
             m, _face = regions(race, g, paint)
             gain = np.median(a[m], axis=0) / np.maximum(np.median(b_at[m], axis=0), 1.0)
             rows, end = clean_colour_r4(race, g, base, new, None, files, rows_of, b_at, rid, gain,
-                                        underwear=(race, g, c) in UNDERWEAR_MOVES)
+                                        underwear=(race, g, c) in UNDERWEAR_MOVES,
+                                        cloth=(race, g, c) in UNDERWEAR_CLOTH)
         else:
             raise SystemExit(f'{race}:{g}:{c}: made by clean_colour (Lab), not supported here')
         if len(rows) != old[0].count('\n'):
