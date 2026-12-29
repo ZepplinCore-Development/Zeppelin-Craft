@@ -793,6 +793,9 @@ def split_markings(files, query, preview=None, table=None, extra=False):
             if extra and (race, g, kind) in LEAF_ARMS:
                 layer = leaf_arms(atlas(race, g, donor), layer, atlas(race, g, LEAF_ARMS[(race, g, kind)]))
                 how += ' - whole arms'
+            if extra and (race, g, kind) in LEAF_THIGHS:
+                layer = leaf_thighs(atlas(race, g, donor), layer, atlas(race, g, LEAF_THIGHS[(race, g, kind)]))
+                how += ' - whole thighs'
             if extra and (race, g, kind) in LEAF_LEGS:
                 layer = leaf_legs(atlas(race, g, donor), layer, atlas(race, g, LEAF_LEGS[(race, g, kind)]))
                 how += ' - whole legs'
@@ -1378,6 +1381,34 @@ def leaf_legs(donor, layer, shape, zoom=8):
     layer[368:381, 345:425] = 0
     new = np.dstack([fill_paint(rgb, seen), a * 255]).round().clip(0, 255).astype(np.uint8)
     layer[y0:y1, x0:x1][a > 0] = new[a > 0]
+    return layer
+
+
+# ACI-456: waist, hips, thighs and knees. Nothing covers the paint there, but the cut against the plain skin tore the lines
+# where paint and skin are about equally light; colour 30 (green on pale skin) separates them everywhere.
+LEAF_THIGHS = {(4, 1, n): 30 for n in (116, 117, 118)}
+
+
+def leaf_thighs(donor, layer, shape, lo=22, hi=48, box=(256, 96, 512, 381), floor=0.6):
+    """512 RGBA layer with the box's lines cut again from `shape`, in `donor`'s own paint. The faint thin side lines and the
+    faint heart (median 39-60 over the skin, 74 and up for the rest) stay out, as before. Run it before `leaf_legs`."""
+    x0, y0, x1, y1 = box
+    rgb, form = (np.asarray(v, np.float32)[..., :3] for v in (donor, shape))
+    green = form[..., 1] - form[..., 0]
+    over_skin = (green - ndimage.median_filter(green, size=41, mode='nearest'))[y0:y1, x0:x1]
+    rgb = rgb[y0:y1, x0:x1]
+    a = np.clip((over_skin - lo) / (hi - lo), 0, 1)
+    lab, n = ndimage.label(a > 0.6, structure=np.ones((3, 3)))
+    size, strong = (np.asarray(f(v, lab, range(1, n + 1))) for f, v in ((ndimage.sum, lab > 0), (ndimage.median, over_skin)))
+    a *= ndimage.binary_dilation(np.isin(lab, 1 + np.flatnonzero((size >= 30) & (strong > 67))), iterations=2)
+    # the paint itself, not the line's dark rim: as strong as the strongest texel beside it
+    seen = (a > 0.9) & (over_skin > 0.8 * ndimage.maximum_filter(over_skin, size=3))
+    paint = fill_paint(rgb, seen)
+    # colour 32's own shadows turn the blue to near black, a black line on a pale skin: no darker than `floor` of the usual paint
+    value = np.maximum(paint.max(axis=2), 1)
+    paint *= np.maximum(floor * np.median(value[a > 0.9]) / value, 1)[..., None]
+    layer = np.array(layer)
+    layer[y0:y1, x0:x1] = np.dstack([paint, a * 255]).round().clip(0, 255).astype(np.uint8)
     return layer
 
 
