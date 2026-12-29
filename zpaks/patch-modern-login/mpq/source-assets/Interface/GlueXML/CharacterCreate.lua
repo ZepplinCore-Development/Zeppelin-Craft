@@ -286,7 +286,7 @@ CHAR_CREATE_MARK_GATES = {
 			FEMALE = { [8] = {0} },
 		},
 		["Eredar"] = {
-			MALE = { [8] = {0, 5} },
+			MALE = { [8] = {0} },
 			FEMALE = { [8] = {0, 5} },
 		},
 		["Lightforged"] = {
