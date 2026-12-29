@@ -1,9 +1,104 @@
 {
-  "_comment": "ACF-248 / ACI-561: instances (map ids) whose journal abilities come from what our bosses cast (cli/lib/boss_spells.py: SmartAI + C++ script + template auras) instead of the retail list. Add a map only after its bosses were checked against their scripts; the others keep the retail text. Pilot: 36 Deadmines.",
+  "_comment": "ACF-248 / ACI-561 / ACI-663: instances (map ids) whose journal abilities come from what our bosses cast (cli/lib/boss_spells.py: SmartAI + C++ script + template auras) instead of the retail list. The others (raids) keep the retail text. casters = map -> encounter -> {header: creature entry} when the fight is not simply the loot creature's (one creature = no header). partners = ScriptName -> variables in that script holding a partner whose casts belong to the page.",
   "maps": [
+    33,
+    34,
     36,
+    43,
     47,
+    48,
+    70,
+    90,
+    109,
+    129,
+    189,
+    209,
+    229,
     230,
-    574
-  ]
+    269,
+    289,
+    329,
+    349,
+    389,
+    429,
+    540,
+    542,
+    543,
+    545,
+    546,
+    547,
+    552,
+    553,
+    554,
+    555,
+    556,
+    557,
+    558,
+    560,
+    574,
+    575,
+    576,
+    578,
+    585,
+    595,
+    599,
+    600,
+    601,
+    602,
+    604,
+    608,
+    619,
+    632,
+    650,
+    658,
+    668
+  ],
+  "casters": {
+    "229": {
+      "Warchief Rend Blackhand": {
+        "Warchief Rend Blackhand": 10429,
+        "Gyth": 10339
+      }
+    },
+    "329": {
+      "Balnazzar": {
+        "Balnazzar": 10812
+      }
+    },
+    "543": {
+      "Vazruden the Herald": {
+        "Vazruden": 17537,
+        "Nazan": 17536
+      }
+    },
+    "575": {
+      "Svala Sorrowgrave": {
+        "Svala Sorrowgrave": 29281
+      }
+    },
+    "604": {
+      "Drakkari Colossus": {
+        "Drakkari Colossus": 29307,
+        "Drakkari Elemental": 29573
+      }
+    },
+    "650": {
+      "Argent Champion": {
+        "Eadric the Pure": 35119,
+        "Argent Confessor Paletress": 34928
+      },
+      "Grand Champions": {
+        "Jacob Alerius / Mokra (Warrior)": 34705,
+        "Ambrose Boltspark / Eressea (Mage)": 34702,
+        "Colosos / Runok (Shaman)": 34701,
+        "Jaelyne / Zul'tore (Hunter)": 34657,
+        "Lana Stouthammer / Visceri (Rogue)": 34703
+      }
+    }
+  },
+  "partners": {
+    "boss_ick": [
+      "k"
+    ]
+  }
 }

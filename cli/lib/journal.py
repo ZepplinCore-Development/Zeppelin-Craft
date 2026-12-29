@@ -262,6 +262,7 @@ def _sentences(txt: str) -> List[str]:
 # spells a boss casts that are plumbing, not mechanics
 IGNORE_ABILITIES = {'Dual Wield', 'Attack', 'Auto Shot', 'Shoot', 'Throw', 'Kill Credit', 'Root Self', 'Stun Self',
                     'Stealth Detection', 'Despawn', 'Cosmetic', 'Dummy', 'Bonus Loot'}
+PLUMBING_SPELL = re.compile(r'\bVisual\b|\(DND\)|\bCosmetic\b|\bSpawn Effect\b')
 PLUMBING_NPC = re.compile(r'\b(dummy|trigger|bunny|invisible|stalker|target)\b', re.I)
 BOSS_SPELLS_FILE = CLI_DIR / 'data' / 'journal_boss_spells.json'
 
@@ -413,6 +414,23 @@ class _Text:
         Returns (rows, retail abilities dropped, our spells hidden as plumbing)."""
         variants = variants or {}
         hidden = []
+        n = len(retail)
+        # retail rows under another creature's header (Angerforge's Anvilrage Reservist) describe THAT creature
+        mine = {_norm(owner)} | {_norm(g) for g, _ in groups or []}
+        foreign, stack = [False] * n, []
+        for i, sec in enumerate(retail):
+            while stack and stack[-1][0] >= sec[0]:
+                stack.pop()
+            foreign[i] = any(k == 1 and t not in mine for _, k, t in stack)
+            stack.append((sec[0], sec[1], _norm(sec[2])))
+        # retail's own words, for a cast of ours whose spell has no description in our DBC
+        retail_text = {}
+        for i, sec in enumerate(retail):
+            if sec[1] == 2 and sec[3] and not foreign[i]:
+                # without its health threshold: ours is in the timing line
+                retail_text.setdefault(_norm(sec[2]), re.sub(
+                    r'\bWhen [^.,]*? reaches [\d%, and]*% (?:remaining health|health remaining|health), (\w)',
+                    lambda m: m.group(1).upper(), sec[3]))
 
         def entries(abils):
             ours: Dict[str, dict] = {}
@@ -428,10 +446,13 @@ class _Text:
                     ch = sp.get('proc_chance') or 0
                     when = [f"passive, {ch}% chance on hit" if ch and ch < 100 else 'passive']
                 ssp = self.spells[show]
-                name = (ssp['spell_name_enus'] or '').strip()
+                name = re.sub(r' Targeting$', '', (ssp['spell_name_enus'] or '').strip())    # Blade Dance Targeting
                 if not name or name in IGNORE_ABILITIES:
                     continue
-                body = self.spell_desc(show)
+                if PLUMBING_SPELL.search(name):
+                    hidden.append(name)
+                    continue
+                body = own = self.spell_desc(show)
                 if not body:
                     summoned = [creature_names.get(ssp[f'effect_misc_value_a_{k}'])
                                 for k in (1, 2, 3) if ssp[f'effect_{k}'] in (28, 56)]
@@ -440,6 +461,7 @@ class _Text:
                         summoned = []                # a dummy / trigger / bunny: script plumbing
                     if summoned:
                         body = 'Summons ' + ', '.join(sorted(set(summoned))) + '.'
+                body = body or retail_text.get(_norm(name), '')
                 if not body:
                     hidden.append(name)              # no text, no summon: plumbing (transform, resurrection)
                     continue
@@ -449,12 +471,13 @@ class _Text:
                 o = ours.get(key)
                 if o:
                     o['when'] += [w for w in when if w not in o['when']]
-                    o['body'] = o['body'] or body
+                    if own and not o['own']:         # an earlier spell of that name only had borrowed text
+                        o.update(body=body, own=True, sid=show, icon=self.icon_of.get(show, '') or o['icon'])
                     o['diffs'] = None if o['diffs'] is None or ds is None else o['diffs'] | ds
                     o['var'].update(var)
                     o['vbody'].update(vbody)
                 else:
-                    ours[key] = {'name': name, 'sid': show, 'icon': self.icon_of.get(show, ''), 'body': body,
+                    ours[key] = {'name': name, 'sid': show, 'icon': self.icon_of.get(show, ''), 'body': body, 'own': bool(own),
                                  'when': when, 'diffs': set(ds) if ds else None, 'var': var, 'vbody': vbody}
             return ours
 
@@ -464,16 +487,7 @@ class _Text:
 
         ours = entries(abilities)
         out, dropped, used = [], [], set()
-        n = len(retail)
         keep = [False] * n
-        # retail rows under another creature's header (Angerforge's Anvilrage Reservist) describe THAT creature
-        mine = {_norm(owner)} | {_norm(g) for g, _ in groups or []}
-        foreign, stack = [False] * n, []
-        for i, sec in enumerate(retail):
-            while stack and stack[-1][0] >= sec[0]:
-                stack.pop()
-            foreign[i] = any(k == 1 and t not in mine for _, k, t in stack)
-            stack.append((sec[0], sec[1], _norm(sec[2])))
         for i, sec in enumerate(retail):
             depth, kind, title = sec[0], sec[1], sec[2]
             leaf = i + 1 >= n or retail[i + 1][0] <= depth
@@ -492,6 +506,7 @@ class _Text:
                     keep[i] = True
                     break
                 j += 1
+        listed = set()
         for i, sec in enumerate(retail):
             if not keep[i]:
                 continue
@@ -499,6 +514,11 @@ class _Text:
             o = None if foreign[i] else ours.get(_norm(title))
             if o and kind == 2:
                 used.add(_norm(title))
+                # retail lists a Normal and a Heroic version side by side: ours is one row per header
+                up = next((j for j in range(i - 1, -1, -1) if retail[j][0] < depth), -1)
+                if (up, _norm(title)) in listed:
+                    continue
+                listed.add((up, _norm(title)))
                 out.append(row(depth, dict(o, body=o['body'] or body, icon=o['icon'] or icon)))
             else:
                 out.append((depth, kind, title, body, icon, sid, '', None, {}))
@@ -953,7 +973,8 @@ def build(report: Optional[list] = None, refresh_retail: bool = False,
             bosses = [e for e in here if not e.get('trash')]
             base_of = {id(e): next((c for _, c in sorted((e.get('cres') or {}).items()) if c), e['creature'])
                        for e in bosses}
-            group_ents = {x for e in bosses for x in e.get('group') or []}
+            cast_by = {id(e): boss_spells.casters(m, e['name']) for e in bosses}
+            group_ents = {x for e in bosses for x in [*(e.get('group') or []), *cast_by[id(e)].values()]}
             abil = boss_spells.boss_abilities(db, set(base_of.values()) | group_ents)
             heroic_diffs = ({2, 3} if raid else {1, 2, 3}) & {d for d, _, _ in dlist}
             for v in abil.values():
@@ -973,8 +994,13 @@ def build(report: Optional[list] = None, refresh_retail: bool = False,
             gnames = {r['entry']: r['name'] for r in db.w(
                 f"SELECT entry, name FROM creature_template WHERE entry IN ({','.join(map(str, group_ents))})")} if group_ents else {}
             for e in bosses:
-                groups = [(gnames.get(x, str(x)), abil.get(x, [])) for x in e.get('group') or []]
-                own = [a for _, v in groups for a in v] if groups else abil.get(base_of[id(e)], [])
+                who = cast_by[id(e)]
+                if not who and not e.get('group') and not base_of[id(e)]:
+                    report.append(f"  no creature to read casts from, retail text kept: {name}: {e['name']}")
+                    continue
+                groups = ([(h, abil.get(x, [])) for h, x in who.items()] if len(who) != 1 else []) or \
+                    [(gnames.get(x, str(x)), abil.get(x, [])) for x in ([] if who else e.get('group') or [])]
+                own = [a for _, v in groups for a in v] if groups else abil.get(next(iter(who.values()), base_of[id(e)]), [])
                 e['sections'], e['retail_only'], e['hidden'] = text.our_sections(
                     e['sections'], own, cnames, groups=groups, variants=variants, diffs=[d for d, _, _ in dlist],
                     owner=e['name'])

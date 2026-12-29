@@ -1329,7 +1329,7 @@ def build_atlasloot(ctx, dry_run, verbose, rep):
               'kind, detail) to this TSV')
 @click.option('--instance', '-i', help='With --gaps: print the rows of instances whose name contains this')
 @click.option('--abilities', is_flag=True, help='With -i: print what boss_spells reads for each boss (check it '
-              'against the scripts before adding the map to cli/data/journal_boss_spells.json)')
+              'against the scripts; maps read this way: cli/data/journal_boss_spells.json)')
 @click.pass_context
 def build_journal(ctx, report, gaps, gaps_tsv, instance, abilities):
     """Generate ZepJournalData.lua for the native Encounter Journal (ACF-248).
@@ -1367,12 +1367,13 @@ def build_journal(ctx, report, gaps, gaps_tsv, instance, abilities):
       zep build journal --gaps                       # per-instance summary
       zep build journal --gaps -i Deadmines          # + that instance's rows
       zep build journal --gaps-tsv /path/gaps.tsv    # every row
-      zep build journal --abilities -i "Utgarde Keep"   # raw boss casts, for a hand check of a new dungeon
+      zep build journal --abilities -i "Utgarde Keep"   # raw boss casts with source and timing
 
     \b
-    Adding a dungeon to the cast-built journal: run --abilities -i NAME, compare every boss with its SmartAI rows
-    and C++ script by hand, fix boss_spells until they match, then add the map to journal_boss_spells.json and
-    open one gap issue for the dungeon from --gaps -i NAME (ACF-248 / ACF-252).
+    Adding an instance to the cast-built journal (every 5-man is on it, raids are not): add the map to
+    journal_boss_spells.json, compare --abilities -i NAME with the SmartAI rows and C++ scripts, fix what is read
+    wrong in boss_spells (never boss by boss), and look for `loot -` in `zep build journal-check -i NAME`
+    before the ship. `casters` there = whose casts an encounter shows; open one gap issue from --gaps -i NAME (ACF-248 / ACF-252).
     """
     from lib import journal
     zpak_dir = ctx.obj['craft_root'] / 'zpaks' / 'zep-options'

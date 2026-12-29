@@ -10,14 +10,19 @@ boss_abilities(db, entries) -> {entry: [Ability]} for each creature entry, from 
            CastCustomSpell), resolved from the enums of that file and the headers it includes with quotes.
   auras    creature_template_addon.auras (passives such as Thrash, Nimble Reflexes): source 'aura'.
 
-Difficulty entries (difficulty_entry_N) run the BASE entry's AI, so pass base entries.
+Difficulty entries (difficulty_entry_N) run the BASE entry's AI: boss_abilities resolves them itself.
 
 NOT a source: creature_template_spell. It is the action bar a player gets when charming / riding the creature, not
 what its AI casts (Mr. Smite lists Thrash + Nimble Reflexes there; his script casts Smite Stomp + Smite Slam).
 
+journal_boss_spells.json can name the casters of an encounter (`casters`) and script variables that hold a partner
+whose casts belong to the same fight (`partners`: Krick in boss_ick).
+
 Limits: spells cast by the creature's summons are not followed; ALE (Lua) scripts are not read; C++ spells that
 come only from a header outside the quoted includes are missed.
 """
+import functools
+import json
 import re
 from collections import defaultdict
 from dataclasses import dataclass, field
@@ -27,10 +32,27 @@ from typing import Dict, List, Optional, Set
 CORE = Path('/workspace/project/Zeppelin-Core')
 SCRIPT_DIRS = [CORE / 'src' / 'server' / 'scripts', CORE / 'modules']
 CAST_ACTIONS = (11, 85, 86, 134)          # CAST, SELF_CAST, CROSS_CAST, INVOKER_CAST
-CAST_CALL = re.compile(r'\b(?:CastSpell|CastCustomSpell|DoCast\w*|AddAura)\s*\(([^;]*?)\)\s*;', re.S)
+CAST_CALL = re.compile(r'\b(?:CastSpell|CastCustomSpell|\w*DoCast\w*|DoSpellAttackIfReady|AddAura)\s*\(([^;]*?)\)\s*;', re.S)
 SPELL_IDENT = re.compile(r'\b(SPELL_\w+)\b')
 ENUM_VALUE = re.compile(r'\b(SPELL_\w+)\s*=\s*(\d+)\b')
 LITERAL_ID = re.compile(r'(?:^|[,(]\s*)(\d{3,7})\s*(?:[,)]|$)')
+
+
+CONFIG_FILE = Path(__file__).resolve().parent.parent / 'data' / 'journal_boss_spells.json'
+_CONFIG = None
+
+
+def _config() -> dict:
+    global _CONFIG
+    if _CONFIG is None:
+        _CONFIG = {'casters': {}, 'partners': {}, **json.loads(CONFIG_FILE.read_text())}
+    return _CONFIG
+
+
+def casters(m: int, name: str) -> Dict[str, int]:
+    """{header: creature} whose casts make the page of encounter `name` on map m, when that is not simply the creature
+    the loot comes from (journal_boss_spells.json, `casters`); {} = no override."""
+    return _config()['casters'].get(str(m), {}).get(name, {})
 
 
 @dataclass
@@ -66,7 +88,7 @@ def _sai_when(r: dict) -> Optional[str]:
         who = '' if ev == 2 else "target's "
         txt = (f"below {p[1]}% {who}health" if p[0] == 0 else
                f"at {p[0]}-{p[1]}% {who}health" if p[0] != p[1] else f"at {p[0]}% {who}health")
-        if p[2] or p[3]:
+        if max(p[2], p[3]) >= 1000:
             txt += f", every {_secs(p[2]) if p[2] == p[3] else _secs(p[2]) + '-' + _secs(p[3])} sec"
         return txt
     if ev in (3, 18):                               # MANA_PCT / TARGET_MANA_PCT min max, repeat min max
@@ -182,8 +204,8 @@ def _includes(f: Path, txt: str) -> List[Path]:
 def _script_region(txt: str, name: str) -> Optional[str]:
     """The source of script `name`: its class/struct (name or nameAI, or the class whose constructor passes
     CreatureScript("name")) up to the next top-level class/struct; a nameAI struct right after it is included."""
-    top = re.compile(r'^(?:class|struct)\s+(\w+)', re.M)
-    m = re.search(r'^(?:class|struct)\s+' + re.escape(name) + r'(?:AI)?\b', txt, re.M)
+    top = re.compile(r'^ ?(?:class|struct)\s+(\w+)', re.M)
+    m = re.search(r'^ ?(?:class|struct)\s+' + re.escape(name) + r'(?:AI)?\b', txt, re.M)
     if m:
         start = m.start()
     else:
@@ -202,8 +224,9 @@ def _script_region(txt: str, name: str) -> Optional[str]:
     return txt[start:end]
 
 
-FUNC_WHEN = {'JustDied': 'on death', 'JustEngagedWith': 'on pull', 'EnterCombat': 'on pull',
+FUNC_WHEN = {'JustDied': 'on death', 'JustEngagedWith': 'on pull', 'EnterCombat': 'on pull', 'ScheduleTasks': 'on pull',
              'KilledUnit': 'on killing a player', 'JustReachedHome': None, 'Reset': None}
+RAND = r'(?:(?:urand|randtime|RAND)\s*\(\s*)?'
 DURATION = r'(\d+(?:\.\d+)?)\s*(ms|s|min)?\b(?:\s*\*\s*IN_MILLISECONDS)?'
 
 
@@ -216,18 +239,155 @@ def _ms(num: str, unit: Optional[str], tail: str) -> float:
     return v
 
 
-def _cpp_when(region: str, pos: int) -> Optional[str]:
-    """Timing of a cast inside an EventMap switch: the `case EVENT_X:` block holding it -> 'at N% health' from a
-    HealthBelowPct(N) test there, 'every T sec' from ScheduleEvent / Repeat of the same event in the block."""
-    # BossAI lambda timer: ScheduleTimedEvent(first, [&] { ...cast... }, repeatMin[, repeatMax])
-    lam = region.rfind('ScheduleTimedEvent(', 0, pos)
-    if lam >= 0 and region.rfind('case ', lam, pos) < 0:
-        t = re.compile(r'\}\s*,\s*' + DURATION + r'(?:\s*,\s*' + DURATION + r')?\s*\)').search(region, pos)
-        if t and region.find('ScheduleTimedEvent(', lam + 1, t.start()) < 0:
-            g = t.groups()
-            lo = _ms(g[0], g[1], t.group(0))
-            hi = _ms(g[2], g[3], t.group(0)) if g[2] else lo
-            return f"every {_secs(lo)} sec" if lo == hi else f"every {_secs(lo)}-{_secs(hi)} sec"
+def _strip_comments(txt: str) -> str:
+    """Comments blanked with spaces (positions kept): a commented-out cast is not a cast."""
+    return re.sub(r'"(?:\\.|[^"\\\n])*"|//[^\n]*|/\*.*?\*/',
+                  lambda m: m.group(0) if m.group(0)[0] == '"' else re.sub(r'[^\n]', ' ', m.group(0)), txt, flags=re.S)
+
+
+@functools.lru_cache(maxsize=None)
+def _source(f: Path) -> str:
+    """A script file ready for reading: no comments, `7 * IN_MILLISECONDS` as 7000, a Heroic duration choice
+    `IsHeroic() ? 15s : 25s` as DUNGEON_MODE(25s, 15s)."""
+    txt = _strip_comments(f.read_text(errors='ignore'))
+    txt = re.sub(r'\b(\d+)\s*\*\s*IN_MILLISECONDS\b', lambda m: str(int(m.group(1)) * 1000), txt)
+    return re.sub(r'(?:\w+(?:\(\))?(?:->|\.))*\bIsHeroic\(\)\s*\?\s*(\d+(?:ms|s|min))\s*:\s*(\d+(?:ms|s|min))',
+                  r'DUNGEON_MODE(\2, \1)', txt)
+
+
+def _close(txt: str, i: int) -> int:
+    """Index of the bracket that closes the one at i (len(txt) when none does)."""
+    op, cl = txt[i], {'{': '}', '(': ')'}[txt[i]]
+    depth = 0
+    for j in range(i, len(txt)):
+        depth += (txt[j] == op) - (txt[j] == cl)
+        if depth == 0:
+            return j
+    return len(txt)
+
+
+def _every(args: str) -> Optional[str]:
+    """'every 9-14 sec' from the argument text of a Repeat: 9s, 14s | urand(9000, 14000) | randtime(9s, 14s) |
+    DUNGEON_MODE(45s, 32s) (-> 'every 45 sec (Heroic 32)'). None when it is computed some other way."""
+    m = re.fullmatch(r'\s*DUNGEON_MODE\(\s*' + DURATION + r'\s*,\s*' + DURATION + r'\s*\)\s*', args)
+    if m:
+        return _by_mode(_ms(m.group(1), m.group(2), ''), _ms(m.group(3), m.group(4), ''))
+    m = re.fullmatch(r'\s*(?:(?:urand|randtime|RAND)\s*\(\s*)?' + DURATION + r'(?:\s*,\s*' + DURATION + r')?\s*\)?\s*', args)
+    if not m:
+        return None
+    lo = _ms(m.group(1), m.group(2), '')
+    hi = _ms(m.group(3), m.group(4), '') if m.group(3) else lo
+    return _rep(lo, hi) if lo >= 1000 else None
+
+
+def _by_mode(normal: float, heroic: float) -> Optional[str]:
+    if normal <= 1000:                             # done at once on Normal, a real timer on Heroic only (Sarannis)
+        return f"every {_secs(heroic)} sec (Heroic)" if heroic > 1000 else None
+    return f"every {_secs(normal)} sec" + (f" (Heroic {_secs(heroic)})" if heroic != normal else '')
+
+
+TIMER_LAMBDA = re.compile(r'\[[^\[\]]*\]\s*(?:\([^()]*\))?\s*(?:mutable\s*)?$')
+TIMER_CALLS = ('Schedule', 'ScheduleTimedEvent', 'ScheduleUniqueTimedEvent', 'ScheduleHealthCheckEvent')
+
+
+def _timer_lambdas(region: str) -> List[dict]:
+    """Every lambda handed to a TaskScheduler / BossAI timer call: {call, args (before the lambda), after (behind
+    it), start, end (its body)}."""
+    out = []
+    for m in re.finditer(r'\b(' + '|'.join(TIMER_CALLS) + r')\s*\(', region):
+        o = m.end() - 1
+        c = _close(region, o)
+        b = region.find('{', o)
+        while 0 <= b < c and not TIMER_LAMBDA.search(region, o, b):
+            b = region.find('{', b + 1)              # the { 75, 50, 25 } list of a health check
+        if not 0 <= b < c:
+            continue
+        lam = TIMER_LAMBDA.search(region, o, b)
+        e = _close(region, b)
+        out.append({'call': m.group(1), 'args': region[o + 1: lam.start()].strip().rstrip(','),
+                    'after': region[e + 1: c], 'start': b, 'end': e})
+    return out
+
+
+def _lambda_when(region: str, pos: int):
+    """(found, when, once) for a cast inside timer lambdas, innermost first: context.Repeat / the repeat arguments give
+    the interval, a health check the health; `once` = a one-shot delay, so its function says when it starts."""
+    all_l = _timer_lambdas(region)
+    around = sorted((l for l in all_l if l['start'] < pos < l['end']), key=lambda l: -l['start'])
+    every = health = delay = None
+    for l in around:
+        if l['call'] == 'ScheduleHealthCheckEvent':
+            pct = re.findall(r'\d+', l['args'])
+            health = health or pct
+            mode = 'MODE' in l['args'] and len(pct) == 2
+        elif every is None and not health:
+            if l['call'] == 'ScheduleTimedEvent':
+                every = _every(l['after'].strip().lstrip(','))
+            elif l['call'] == 'Schedule':
+                inner = [x for x in all_l if l['start'] < x['start'] and x['end'] < l['end']]
+                reps = [m for m in re.finditer(r'\bRepeat\s*\(', region[:l['end']])
+                        if m.start() > l['start'] and not any(x['start'] < m.start() < x['end'] for x in inner)]
+                for r in sorted(reps, key=lambda r: (r.start() < pos, r.start())):    # the one after the cast first
+                    args = region[r.end(): _close(region, r.end() - 1)]
+                    # Repeat() = the delay it was scheduled with; its group id is not a time
+                    every = _every(args if args.strip() else re.sub(r',\s*[A-Z_]\w*\s*$', '', l['args']))
+                    if every:
+                        break
+                if reps:
+                    every = every or ''
+                else:
+                    delay = delay or l['args']
+    if health:
+        if mode:
+            return True, f"at {health[0]}% health (Heroic {health[1]}%)", False
+        txt = ', '.join(h + '%' for h in health[:-1]) + (' and ' if health[:-1] else '') + health[-1] + '% health'
+        return True, (f"below {txt}, {every}" if every else f"at {txt}"), False
+    if delay and every is None:                    # a one-shot a minute or more into the fight: an enrage timer
+        m = re.match(DURATION, delay)
+        if m and _ms(m.group(1), m.group(2), '') >= 60000:
+            return True, _after(_ms(m.group(1), m.group(2), '')), False
+    return bool(around), every or None, bool(around) and every is None
+
+
+def _after(ms: float) -> str:
+    return f"after {ms / 60000:g} min" if ms >= 120000 else f"after {_secs(ms)} sec"
+
+
+def _function_of(region: str, pos: int):
+    """The match of the member function holding pos: group 1 = its name, group 2 = 'override' for a core hook."""
+    fn = None
+    for fm in re.finditer(r'\b(?:void|bool|uint32)\s+(\w+)\s*\([^;{]*\)\s*(override)?\s*\{', region[:pos]):
+        fn = fm
+    return fn
+
+
+def _cpp_when(region: str, pos: int, depth: int = 0) -> Optional[str]:
+    """Timing of the cast at pos; a cast in a helper function takes the timing of the calls of that helper (two at most)."""
+    when = _when_here(region, pos)
+    if when or depth > 1:
+        return when
+    fn = _function_of(region, pos)
+    if not fn or fn.group(2) or fn.group(1) in FUNC_WHEN:
+        return when
+    calls = []
+    for m in re.finditer(r'(?<![\w:])' + re.escape(fn.group(1)) + r'\s*\(', region):
+        if m.start() != fn.start(1):
+            w = _cpp_when(region, m.start(), depth + 1)
+            if w and w not in calls:
+                calls.append(w)
+    return ', '.join([w for w in calls if w != 'once in combat'][:2] or calls[:1]) or None
+
+
+def _when_here(region: str, pos: int) -> Optional[str]:
+    """Timing of a cast from the code round it: timer lambdas (_lambda_when), else inside an EventMap switch the
+    `case EVENT_X:` block holding it -> 'at N% health' from a HealthBelowPct(N) test there, 'every T sec' from
+    ScheduleEvent / Repeat of the same event in the block, else the function it sits in."""
+    found, when, once = _lambda_when(region, pos)
+    if when:
+        return when
+    if found:
+        fn = _function_of(region, pos)
+        return 'once in combat' if once and fn and FUNC_WHEN.get(fn.group(1)) == 'on pull' else None
     # old-style countdown: if (_xTimer <= diff) { ...cast...; _xTimer = 7000 | urand(a, b); }
     old = None
     for om in re.finditer(r'if\s*\(\s*(\w+)\s*<=\s*diff\s*\)', region[:pos]):
@@ -258,9 +418,11 @@ def _cpp_when(region: str, pos: int) -> Optional[str]:
           re.search(r'GetHealthPct\s*\(\s*\)\s*<=?\s*(\d+)', block))
     # the LAST reschedule of this event in the block is the real timer; earlier ones are 'busy, retry in 3s'
     pats = [r'(?:Re[sS]|S)cheduleEvent\s*\(\s*(?:' + re.escape(ev) + r'|eventId)\s*,[^;]*?\?\s*' + DURATION,   # ok ? 10s : 500ms
-            r'(?:Re[sS]|S)cheduleEvent\s*\(\s*(?:' + re.escape(ev) + r'|eventId)\s*,\s*' + DURATION
+            r'(?:Re[sS]|S)cheduleEvent\s*\(\s*(?:' + re.escape(ev) + r'|eventId)\s*,\s*' + RAND + DURATION
             + r'(?:\s*,\s*' + DURATION + r')?',
-            r'\bRepeat\s*\(\s*' + DURATION + r'(?:\s*,\s*' + DURATION + r')?']
+            r'\bRepeat\s*\(\s*' + RAND + DURATION + r'(?:\s*,\s*' + DURATION + r')?',
+            r'(?:cheduleEvent\s*\(\s*(?:' + re.escape(ev) + r'|eventId)\s*,|\bRepeat\s*\()\s*DUNGEON_MODE\(\s*' + DURATION
+            + r'\s*,\s*' + DURATION]
     # the reschedule that follows the cast is its timer (an earlier one is the 'busy, retry in 3s' path; a later
     # one in another if/else branch belongs to the other spell): first match ending after the cast
     at = pos - head
@@ -270,8 +432,8 @@ def _cpp_when(region: str, pos: int) -> Optional[str]:
         g = r.groups() + (None, None)
         lo = _ms(g[0], g[1], r.group(0))
         hi = _ms(g[2], g[3], r.group(0)) if (k > 0 and g[2]) else lo
-        if lo >= (2000 if hp else 1000):          # a health gate polled every 1 s fires once: no repeat
-            parts.append(f"every {_secs(lo)} sec" if lo == hi else f"every {_secs(lo)}-{_secs(hi)} sec")
+        if lo > 1000:                             # a condition polled every second (health, z, a flag): no repeat
+            parts.append(_by_mode(lo, hi) or '' if k == 3 else f"every {_secs(lo)} sec" if lo == hi else f"every {_secs(lo)}-{_secs(hi)} sec")
             break
     if hp:   # a health gate on a repeating event = below; on a one-off check = at
         parts.insert(0, f"{'below' if parts else 'at'} {hp.group(1)}% health")
@@ -320,6 +482,17 @@ def _in_heroic(region: str, pos: int, spans, only) -> bool:
     return any(a <= pos < b for a, b in spans) or _case_of(region, pos) in only
 
 
+def _other_entries_events(region: str, entry: int, values: Dict[str, int]) -> Set[str]:
+    """One script for several creatures (the Grand Champions): `case NPC_X: ... ScheduleEvent(EVENT_Y` blocks say
+    whose event it is. Returns the events scheduled only for creatures other than `entry`."""
+    whose = defaultdict(set)
+    for m in re.finditer(r'((?:\bcase\s+NPC_\w+\s*:\s*)+)(.*?)(?=\bbreak\s*;|\bcase\b|\bdefault\b)', region, re.S):
+        npcs = {values.get(x) for x in re.findall(r'NPC_\w+', m.group(1))}
+        for ev in re.findall(r'cheduleEvent\s*\(\s*(\w+)', m.group(2)):
+            whose[ev] |= npcs
+    return {ev for ev, npcs in whose.items() if entry not in npcs}
+
+
 def _cpp(db, entries: Set[int], out: Dict[int, Dict[int, Ability]]):
     ids = ','.join(map(str, sorted(entries)))
     names = {r['entry']: r['ScriptName'] for r in
@@ -329,7 +502,7 @@ def _cpp(db, entries: Set[int], out: Dict[int, Dict[int, Ability]]):
     pat = re.compile(r'\b(' + '|'.join(sorted(map(re.escape, set(names.values())))) + r')\b')
     where = defaultdict(list)
     for f in _all_files():
-        txt = f.read_text(errors='ignore')
+        txt = _source(f)
         for n in set(pat.findall(txt)):
             where[n].append((f, txt))
     for e, n in names.items():
@@ -339,13 +512,24 @@ def _cpp(db, entries: Set[int], out: Dict[int, Dict[int, Ability]]):
                 continue
             enums = {k: int(v) for k, v in ENUM_VALUE.findall(txt)}
             for h in _includes(f, txt):
-                enums.update({k: int(v) for k, v in ENUM_VALUE.findall(h.read_text(errors='ignore'))})
+                enums.update({k: int(v) for k, v in ENUM_VALUE.findall(_strip_comments(h.read_text(errors='ignore')))})
+            values = dict(enums)
+            for x in [txt] + [_strip_comments(h.read_text(errors='ignore')) for h in _includes(f, txt)]:
+                values.update({k: int(v) for k, v in re.findall(r'\b(NPC_\w+)\s*=\s*(\d+)\b', x)})
+            others = _other_entries_events(region, e, values)
+            partners = ('me', 'this') + tuple(_config()['partners'].get(n, ()))
+            chosen = {}                                 # uint32 id = RAND(SPELL_A, SPELL_B); ... DoCast(id)
+            for v, rhs in re.findall(r'\b(\w+)\s*=\s*(RAND\([^;()]*\)|SPELL_\w+|[^;=(){}]*(?:\(\))?\s*\?\s*SPELL_\w+\s*:\s*SPELL_\w+)\s*;', region):
+                chosen.setdefault(v, []).extend(SPELL_IDENT.findall(rhs))
             heroic_spans, heroic_only = _heroic(region)
             for call in CAST_CALL.finditer(region):
                 caster = re.search(r'(\w+)\s*->\s*$', region[max(0, call.start() - 40):call.start()])
-                if caster and caster.group(1) not in ('me', 'this'):
+                if caster and caster.group(1) not in partners:
                     continue                        # another unit casts it (Annhylde's beam on Ingvar)
+                if _case_of(region, call.start()) in others:
+                    continue                        # the event of another creature that shares the script
                 args = call.group(1)
+                args += ' ' + ' '.join(i for w in set(re.findall(r'\b[a-z]\w*', args)) for i in chosen.get(w, []))
                 when = _cpp_when(region, call.start())
                 hero = _in_heroic(region, call.start(), heroic_spans, heroic_only)
                 for ident in SPELL_IDENT.findall(args):
@@ -353,6 +537,10 @@ def _cpp(db, entries: Set[int], out: Dict[int, Dict[int, Ability]]):
                         _add(out[e], enums[ident], 'cpp', when, heroic=hero)
                 for lit in LITERAL_ID.findall(args):
                     _add(out[e], int(lit), 'cpp', when, heroic=hero)
+            for m in re.finditer(r'\bScheduleEnrageTimer\s*\(\s*(SPELL_\w+)\s*,\s*' + DURATION, region):
+                if m.group(1) in enums:
+                    _add(out[e], enums[m.group(1)], 'cpp', _after(_ms(m.group(2), m.group(3), '')),
+                         heroic=_in_heroic(region, m.start(), heroic_spans, heroic_only))
             # the spell id used as the event id (`case SPELL_HEAL:` + a helper call taking SPELL_HEAL): Moira's heals
             for cm in re.finditer(r'\bcase\s+(SPELL_\w+)\s*:', region):
                 ident = cm.group(1)
@@ -372,14 +560,37 @@ def _auras(db, entries: Set[int], out: Dict[int, Dict[int, Ability]]):
                 _add(out[r['entry']], int(x), 'aura', 'passive')
 
 
+def base_entries(db, entries) -> Dict[int, int]:
+    """Difficulty clone -> the creature whose AI it runs (difficulty_entry_N points at it), others -> themselves."""
+    out = {e: e for e in entries}
+    if entries:
+        ids = ','.join(map(str, sorted(entries)))
+        for k in (1, 2, 3):
+            for r in db.w(f"SELECT entry, difficulty_entry_{k} d FROM creature_template WHERE difficulty_entry_{k} IN ({ids})"):
+                out[r['d']] = r['entry']
+    return out
+
+
+def _tidy(when: List[str]) -> List[str]:
+    """Drop a timing another one already says: 'at 20% health' next to 'below 20% health, every 30 sec'; 'once in
+    combat' next to anything."""
+    out = [w for w in when if not (w.startswith('at ') and any(x.startswith('below ' + w[3:]) for x in when))]
+    return [w for w in out if w != 'once in combat' or len(out) == 1]
+
+
 def boss_abilities(db, entries) -> Dict[int, List[Ability]]:
     entries = {e for e in entries if e}
+    base = base_entries(db, entries)
     out: Dict[int, Dict[int, Ability]] = defaultdict(dict)
     if entries:
-        _sai(db, entries, out)
-        _cpp(db, entries, out)
-        _auras(db, entries, out)
-    return {e: sorted(d.values(), key=lambda a: a.order) for e, d in out.items()}
+        ents = set(base.values())
+        _sai(db, ents, out)
+        _cpp(db, ents, out)
+        _auras(db, ents, out)
+    for d in out.values():
+        for a in d.values():
+            a.when = _tidy(a.when)
+    return {e: sorted(out[b].values(), key=lambda a: a.order) for e, b in base.items() if b in out}
 
 
 def absent_difficulties(db, entries) -> Dict[int, Set[int]]:
@@ -417,7 +628,7 @@ def spell_variants(db) -> Dict[int, List[int]]:
 
 def dump(db, collected: dict, name: str) -> List[str]:
     """The raw read of every boss of instances whose name contains `name`, for checking against a hand read of the
-    scripts before the map goes into journal_boss_spells.json (`zep build journal --abilities -i NAME`).
+    scripts when a page looks wrong (`zep build journal --abilities -i NAME`).
     Line per cast: spell id, name, source (sai/cpp/aura), timing, SmartAI difficulty set, HEROIC (IsHeroic())."""
     out, encs = [], collected['encounters']
     for inst in collected['instances']:
@@ -426,7 +637,8 @@ def dump(db, collected: dict, name: str) -> List[str]:
         out.append(f"##### {inst['name']} map {inst['map']} {[d[1] for d in inst['diffs']]}")
         bosses = [encs[i - 1] for i in inst['enc'] if not encs[i - 1].get('trash')]
         base = {id(e): next((x for _, x in sorted((e.get('cres') or {}).items()) if x), e['creature']) for e in bosses}
-        ents = set(base.values()) | {x for e in bosses for x in e.get('group') or []}
+        cast = {id(e): list(casters(inst['map'], e['name']).values()) or e.get('group') or [base[id(e)]] for e in bosses}
+        ents = {x for v in cast.values() for x in v}
         ab = boss_abilities(db, ents)
         ids = {a.spell for v in ab.values() for a in v} or {0}
         nm = {r['id']: r['spell_name_enus'] for r in db.d(
@@ -436,7 +648,7 @@ def dump(db, collected: dict, name: str) -> List[str]:
             f"WHERE entry IN ({','.join(map(str, ents or {0}))})")}
         for e in bosses:
             out.append(f"{e['name']}" + (' (optional)' if e.get('optional') else '') + f"  cres={e.get('cres')}")
-            for c in (e.get('group') or [base[id(e)]]):
+            for c in cast[id(e)]:
                 r = ct.get(c, {})
                 out.append(f"  [{c} {r.get('name', '')}: {r.get('AIName') or ''}{r.get('ScriptName') or ''} "
                            f"heroic={r.get('difficulty_entry_1')}]")
