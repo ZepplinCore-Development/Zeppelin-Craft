@@ -2568,6 +2568,16 @@ if ( SetCharCustomizationFilter and not CHAR_CREATE_FILTER_HOOKED ) then
 	end
 end
 
+-- a tickbox slot whose FIRST choice is the thing and the second is "none" (ACI-661: male blood elf eyebrows, normal /
+-- none): ticked = first choice. Eyebrow slots (type 22) of other races have more choices and "none" first.
+function CharCreateLayout_IsOnFirst(id)
+	if ( id < 11 or not GetZepCustomizationSlot ) then
+		return false;
+	end
+	local slotType, total = GetZepCustomizationSlot(id - 11);
+	return slotType == 22 and total == 2;
+end
+
 function CharCreateLayout_IsToggle(id, count)
 	if ( count ~= 2 ) then
 		return false;
@@ -2613,7 +2623,7 @@ function CharCreateLayout_RefreshOptions()
 				local toggle = CharCreateLayout_IsToggle(id, count);
 				if ( toggle ) then
 					row.value:SetText("");
-					row.check:SetChecked(position == 2);
+					row.check:SetChecked(position == (CharCreateLayout_IsOnFirst(id) and 1 or 2));
 				elseif ( count and count > 0 ) then
 					local names = id >= 11 and CHAR_CREATE_SLOT_VALUE_NAMES[(GetZepCustomizationSlot(id - 11))];
 					row.value:SetText(names and _G[names[position]] or position.." / "..count);

@@ -1,0 +1,63 @@
+From 02d6bb878b893f7a506bdd17eef0ef71e0fe2634 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Tue, 29 Dec 2026 08:37:06 +0800
+Subject: [PATCH] fix: a helm that hides the eyebrows no longer shows the male
+ blood elf's own brows (ACI-661)
+
+HideZepCustomizationsUnderHelm wrote variant 00 over AddHelm's variant 01.
+In group 16 variant 00 is the human and blood elf males' own eyebrow mesh,
+so closed helms (HelmetGeosetVisData 376) drew the brows on everyone, also
+on characters without eyebrows. Hidden is now 1601 in that group.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
+---
+ WoW/Common/ComponentCore/CharacterComponent.cpp | 12 +++++++++---
+ 1 file changed, 9 insertions(+), 3 deletions(-)
+
+diff --git a/WoW/Common/ComponentCore/CharacterComponent.cpp b/WoW/Common/ComponentCore/CharacterComponent.cpp
+index 0b2816e8..976e4631 100644
+--- a/WoW/Common/ComponentCore/CharacterComponent.cpp
++++ b/WoW/Common/ComponentCore/CharacterComponent.cpp
+@@ -4416,6 +4416,12 @@ void CCharacterComponent::ApplyZepCustomizations() {
+     this->m_flags |= 0x4;
+ }
+ 
++// Not in the original (ACI-661): the geoset that stands for "hidden" in a slot's group. Variant 00, except in group 16:
++// 1600 is the human and blood elf males' own eyebrow mesh (ACI-457, ACI-661), and no race has a mesh on 1601.
++static uint32_t ZepHiddenGeoset(uint32_t group) {
++    return group == 16 ? 1601 : group * 100;
++}
++
+ // Not in the original (F-230): AddHelm's m_hideGeoset[] rule for the groups the geoset slots own. A set slot hides
+ // when the helm hides the stock group it follows; an implied geoset hides with its source group.
+ void CCharacterComponent::HideZepCustomizationsUnderHelm(uint32_t raceMask, const int32_t* hideGeoset) {
+@@ -4443,14 +4449,14 @@ void CCharacterComponent::HideZepCustomizationsUnderHelm(uint32_t raceMask, cons
+             ownedSet[slot->group] = true;
+ 
+             if (hide) {
+-                geosets[slot->group] = slot->group * 100;
++                geosets[slot->group] = ZepHiddenGeoset(slot->group);
+             }
+         } else {
+             for (const auto& pair : slot->linkPairs) {
+                 ownedSet[pair.first] = true;
+ 
+                 if (hide) {
+-                    geosets[pair.first] = pair.first * 100;
++                    geosets[pair.first] = ZepHiddenGeoset(pair.first);
+                 }
+             }
+         }
+@@ -4461,7 +4467,7 @@ void CCharacterComponent::HideZepCustomizationsUnderHelm(uint32_t raceMask, cons
+         int32_t bit = ZepFollowBit(imply.first / 100);
+ 
+         if (!ownedSet[target] && geosets[target] == imply.second && bit >= 0 && (raceMask & hideGeoset[bit])) {
+-            geosets[target] = target * 100;
++            geosets[target] = ZepHiddenGeoset(target);
+         }
+     }
+ }
+-- 
+2.34.1
+
