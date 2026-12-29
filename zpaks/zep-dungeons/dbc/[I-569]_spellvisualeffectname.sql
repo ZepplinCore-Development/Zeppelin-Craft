@@ -28,3 +28,13 @@ INSERT INTO spellvisualeffectname SELECT * FROM _i569_evn3;
 UPDATE _i569_evn3 SET id = 90126, name = 'Sticky Bomb Countdown (I-569)', file_name = 'SPELLS\\Zep_BombTimer6.mdx';
 INSERT INTO spellvisualeffectname SELECT * FROM _i569_evn3;
 DROP TEMPORARY TABLE _i569_evn3;
+
+-- == Gilnid, Mythic only ==
+-- 90127 marked lane, 90128 molten metal (both 30 x 6 yd).
+DELETE FROM spellvisualeffectname WHERE id IN (90127, 90128);
+CREATE TEMPORARY TABLE _i569_evn4 SELECT * FROM spellvisualeffectname WHERE id = 3434;
+UPDATE _i569_evn4 SET id = 90127, name = 'Pour the Crucible Lane (I-569)', file_name = 'SPELLS\\Zep_PourLane.mdx', scale = 1, min_allowed_scale = 1, max_allowed_scale = 1;
+INSERT INTO spellvisualeffectname SELECT * FROM _i569_evn4;
+UPDATE _i569_evn4 SET id = 90128, name = 'Molten Metal Lane (I-569)', file_name = 'SPELLS\\Zep_MoltenLane.mdx';
+INSERT INTO spellvisualeffectname SELECT * FROM _i569_evn4;
+DROP TEMPORARY TABLE _i569_evn4;

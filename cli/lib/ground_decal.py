@@ -40,6 +40,7 @@ FIRE = STOCK / 'patch/SPELLS/Archimonde_Fire.m2'     # emitter 3 = flame licks (
 FLAMES = STOCK / 'patch/ITEM/OBJECTCOMPONENTS/WEAPON/FLAMELICKSMALL.BLP'
 FIRE_EMITTER = 3
 STRIDE = 476                                         # M2ParticleOld, v264
+# the client turns an emitter 90 degrees: 'width' spreads the flames along the model's X (ahead), 'length' along its Y
 P_TRACKS = {'speed': 0x34, 'speed_var': 0x48, 'spread': 0x5C, 'hrange': 0x70, 'gravity': 0x84, 'life': 0x98,
             'rate': 0xB0, 'length': 0xC8, 'width': 0xDC, 'zsource': 0xF0, 'enabled': 0x1C8}
 P_FBLOCKS = {'colour': 0x104, 'alpha': 0x114, 'scale': 0x124, 'head': 0x13C, 'tail': 0x14C}
@@ -142,8 +143,34 @@ def paint_lane(n, box, start, length, half_width, **_):
     return _rgba((1 - k) * np.array([205, 22, 10]) + k * np.array([255, 110, 40]), a)
 
 
+def paint_molten(n, box, start, length, half_width, seed=1, **_):
+    """Molten metal along +X: bright yellow core, orange body, dark crust plates drifting in it, an uneven glowing rim."""
+    rows, cols = n * 4, n
+    x = (box[0] + (np.arange(rows) + .5) / rows * (box[1] - box[0]))[:, None]
+    y = (-box[2] + (np.arange(cols) + .5) / cols * 2 * box[2])[None, :]
+
+    def noise(size, k):                              # cells of `size` yards, square on the ground
+        g = np.random.default_rng(seed + k).random((max(4, int((box[1] - box[0]) / size)), max(3, int(2 * box[2] / size))))
+        return np.clip(np.asarray(Image.fromarray(g.astype(np.float32), 'F').resize((cols, rows), Image.BICUBIC)), 0, 1)
+    edge = half_width - .55 + .6 * noise(1.6, 1)     # never far past the real edge, which is half_width
+    d = np.abs(y)
+    ends = _smooth(x, start, start + .8) * (1 - _smooth(x, length - 1.2, length))
+    inside = (1 - _smooth(d, edge - .2, edge + .05)) * ends
+    v = noise(1.5, 2) * .6 + noise(.7, 3) * .4
+    crust = _smooth(v, .52, .62) * _smooth(d, .3, half_width * .8)
+    core = (1 - _smooth(d, 0, half_width * .75)) * (.6 + .4 * noise(1.1, 4))
+    rim = np.exp(-((d - (edge - .3)) / .22) ** 2)
+    k = np.clip(core, 0, 1)[..., None]
+    rgb = (1 - k) * np.array([238, 92, 10]) + k * np.array([255, 208, 70])
+    c = np.clip(crust * (1 - rim), 0, 1)[..., None]
+    rgb = (1 - c) * rgb + c * np.array([96, 24, 6])
+    r = rim[..., None]
+    rgb = (1 - r) * rgb + r * np.array([255, 150, 30])
+    return _rgba(rgb, inside * .97)
+
+
 PAINT = {'pool': paint_pool, 'burning': paint_burning, 'sawring': paint_sawring, 'dashring': paint_dashring,
-         'lane': paint_lane}
+         'lane': paint_lane, 'molten': paint_molten}
 FONT = '/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf'
 SHEET = (4, 2)                                       # countdown cells: numbers from `seconds` down, then empty
 
@@ -243,7 +270,7 @@ def _add_flames(d, fire, tex, cfg):
         if struct.unpack_from('<I', d, rec + a)[0] > 1:
             raise ValueError('flame emitter uses a model or a spline')
         struct.pack_into('<II', d, rec + a, 0, 0)
-    struct.pack_into('<3f', d, rec + 8, 0, 0, cfg.get('height', .1))
+    struct.pack_into('<3f', d, rec + 8, cfg.get('forward', 0), 0, cfg.get('height', .1))
     struct.pack_into('<HH', d, rec + 0x14, 0, tex)
     d[rec + 0x28] = 2                                 # alpha blend: stacks do not add up to white
     for k in ('speed', 'life', 'rate', 'length', 'width'):

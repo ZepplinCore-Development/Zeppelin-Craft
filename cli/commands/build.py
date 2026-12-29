@@ -775,6 +775,27 @@ def build_ground_decal(zpak, preview):
         click.echo('wrote ' + f)
 
 
+@build.command('crucible')
+@click.option('--pose', type=click.IntRange(0, 3), help='PREVIEW ONLY: the standing model is a still of this pour')
+def build_crucible(pose):
+    """Build the Deadmines crucible that tips and pours (ACI-569, Gilnid Mythic).
+
+    Splits the stock GoblinMeltingPot doodad: the doodad keeps the cauldron, chains and small pots, the basin on
+    the pillar becomes gameobject model Zep_Crucible.m2 with a pour over each corner (Custom0-3). Written to
+    zep-dungeons source-assets and parsed-assets (gitignored: lib/crucible.py is the source). Ship with PATCH-Z.
+
+    \b
+    Never ship a --pose build. Preview (the offline scene renderer draws no gameobjects inside a dungeon building):
+      zep build crucible --pose 0
+      python3 ../Zeppelin-Tools/i569-blade/cruc_preview.py OUT.png 0.3 48 8
+      zep build crucible
+    """
+    from lib.crucible import build as run
+    craft = Path(__file__).resolve().parents[2]
+    for f in run(craft / 'zpaks/zep-dungeons', craft.parent / 'Zeppelin-Tools', pose):
+        click.echo('wrote ' + f)
+
+
 @build.command('adt-place')
 @click.option('--recipe', '-r', 'recipe_path', required=True,
               type=click.Path(exists=True, dir_okay=False),

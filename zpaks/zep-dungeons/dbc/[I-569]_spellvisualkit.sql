@@ -50,3 +50,20 @@ CREATE TEMPORARY TABLE _i569_kit6 SELECT * FROM spellvisualkit WHERE id = 2950;
 UPDATE _i569_kit6 SET id = 90220, head_effect = 90126, base_effect = 90125;
 INSERT INTO spellvisualkit SELECT * FROM _i569_kit6;
 DROP TEMPORARY TABLE _i569_kit6;
+
+-- == Gilnid, Mythic only ==
+-- 90221 Pour the Crucible cast: anim 52 ReadySpellOmni, red glow; 90222 its end: anim 54 SpellCastOmni.
+-- 90223 marked lane 90127 + steam sound; 90224 molten metal 90128 + stock lava flow sound.
+DELETE FROM spellvisualkit WHERE id BETWEEN 90221 AND 90224;
+CREATE TEMPORARY TABLE _i569_kit7 SELECT * FROM spellvisualkit WHERE id = 660;
+UPDATE _i569_kit7 SET id = 90221, anim_id = 52, base_effect = 0, sound_id = 3381;
+INSERT INTO spellvisualkit SELECT * FROM _i569_kit7;
+UPDATE _i569_kit7 SET id = 90222, anim_id = 54, sound_id = 0;
+INSERT INTO spellvisualkit SELECT * FROM _i569_kit7;
+DROP TEMPORARY TABLE _i569_kit7;
+CREATE TEMPORARY TABLE _i569_kit8 SELECT * FROM spellvisualkit WHERE id = 8044;
+UPDATE _i569_kit8 SET id = 90223, base_effect = 90127, sound_id = 3381;
+INSERT INTO spellvisualkit SELECT * FROM _i569_kit8;
+UPDATE _i569_kit8 SET id = 90224, base_effect = 90128, sound_id = 3052;
+INSERT INTO spellvisualkit SELECT * FROM _i569_kit8;
+DROP TEMPORARY TABLE _i569_kit8;

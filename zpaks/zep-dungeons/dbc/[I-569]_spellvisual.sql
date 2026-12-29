@@ -47,3 +47,15 @@ CREATE TEMPORARY TABLE _i569_vis6 SELECT * FROM spellvisual WHERE id = 9473;
 UPDATE _i569_vis6 SET id = 90219, impact_kit = 9313;
 INSERT INTO spellvisual SELECT * FROM _i569_vis6;
 DROP TEMPORARY TABLE _i569_vis6;
+
+-- == Gilnid, Mythic only ==
+-- 90220 Pour the Crucible (his cast), 90221 the marked lane, 90222 the burning lane.
+DELETE FROM spellvisual WHERE id BETWEEN 90220 AND 90222;
+CREATE TEMPORARY TABLE _i569_vis7 SELECT * FROM spellvisual WHERE id = 8182;
+UPDATE _i569_vis7 SET id = 90220, precast_kit = 90221, cast_kit = 90222, state_kit = 0;
+INSERT INTO spellvisual SELECT * FROM _i569_vis7;
+UPDATE _i569_vis7 SET id = 90221, precast_kit = 0, cast_kit = 0, state_kit = 90223;
+INSERT INTO spellvisual SELECT * FROM _i569_vis7;
+UPDATE _i569_vis7 SET id = 90222, state_kit = 90224;
+INSERT INTO spellvisual SELECT * FROM _i569_vis7;
+DROP TEMPORARY TABLE _i569_vis7;
