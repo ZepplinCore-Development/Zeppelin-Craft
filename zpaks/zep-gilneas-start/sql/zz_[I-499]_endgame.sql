@@ -13,11 +13,11 @@
 --     everyone). The clicked bird leaves (FORCE_DESPAWN, back after 30 s). 43751 JUST_SUMMONED: its summoner
 --     casts Ride Vehicle Hardcoded (46598) on it - vehicle 641 seat 0 (CAN_CONTROL, the 24920 bat's rail).
 --  2. PASSENGER_BOARDED (WHILE_CHARMED 0x200: the CAN_CONTROL seat charms the bird, ACI-545) -> actionlist
---     4375100: summon Lorna Crowley (deck) 900969 on the deck, whose JUST_SUMMONED raises the Horde Gunship
---     900982 (type 33 WMO GO, ND_HordeGunship.wmo display 8253, server collision in GameObjectModels.dtree)
+--     4375100: summon Lorna Crowley (deck) 900969 on the deck, whose JUST_SUMMONED raises the Forsaken zeppelin
+--     900982 (type 33 WMO GO, transport_zeppelin.wmo display 3031, server collision in GameObjectModels.dtree)
 --     over the bay; store the rider; Flight 280% (50345); fly path 437510 (26 yd/s) from the
---     dock up between the gas bag's rigging cables, then path 437511 (10 yd/s) over the port rail down onto the
---     planks, where the rider is set down: one continuous flight, no TELEPORT (ACI-546; it drew a jump and a
+--     dock up beside the zeppelin, then path 437511 (10 yd/s) under the balloon, between two rigging cables and
+--     over the rail down onto the fore deck, where the rider is set down: one continuous flight, no TELEPORT (ACI-546; it drew a jump and a
 --     loading screen). EXIT_VEHICLE leaves the rider at the bird's own position, so the last point IS the
 --     landing spot. The legs and the drop are TIMED (a ridden CAN_CONTROL vehicle runs PossessedAI, WAYPOINT_*
 --     events are unreliable: reference_charmed_vehicle_waypoint_events_possessedai).
@@ -37,37 +37,39 @@
 --  4. Korm JUST_DIED -> SET_DATA 1 1 on the closest deck Lorna -> her list 90096900: grunts passive, "charges
 --     set" line, furnace explosions (46419 / 46225 cosmetic), KILL_CREDIT 43729. With the big explosion she
 --     summons the invisible vehicle Parachute 900973 at the rider, and the rider boards it (46598).
---     900973 PASSENGER_BOARDED -> its list 90097300: path 9009731 (28 yd/s) throws the rider up and over the
---     port rail, then Parachute (54168) opens and path 9009732 (17 yd/s) drifts down to the Keel Harbor dock
+--     900973 PASSENGER_BOARDED -> its list 90097300: path 9009731 (28 yd/s) throws the rider up and out over the
+--     rail between two rigging cables (the balloon is right above, so out and not up), then Parachute (54168) opens and path 9009732 (17 yd/s) drifts down to the Keel Harbor dock
 --     beside Lorna 43727. No TELEPORT and no Fade to Black (ACI-546): one continuous view. The rider leaves
 --     the seat just above the planks and lands under the parachute, so there is no fall damage. A vehicle and
 --     not a jump: SAI JUMP_TO_POS moves creatures only, and the seat also brings a hunter's pet along.
 --     Its seat 9574 has no CAN_CONTROL, so 900973 is not charmed and runs its own SmartAI.
 --     900973 is NOT a personal spawn: with flags 1 the rider's client never got the vehicle (ACI-546), and other
 --     players could not see the rider hanging in it. Its model is invisible.
---     The gunship blows up and is gone about 4 s after the launch, with Lorna and the crew.
+--     The zeppelin blows up and is gone about 4 s after the launch, with Lorna and the crew.
 --
--- Deck coordinates: gunship origin (-1110, 2170, 60), orientation 0, so a ship-local point (lx, ly, lz) is
--- world (-1110 + lx, 2170 + ly, 60 + lz). The crew is rooted and never drops to the floor, so every z below is
--- the plank height measured in the drawn ND_HordeGunship_000.wmo triangles at that x y (ACI-546), NOT the ICC
--- gunship script's z (0.4-4.8 yd above this deck). Main deck: local z 34.3 (lx 4) rising to 35.0 (lx 19); from
--- lx 20 a 21 degree ramp goes down to the flat bow deck, z 30.10 from lx 36 on. Nobody stands on the ramp.
+-- Deck coordinates: zeppelin origin (-1091, 2178, 111.4), orientation 0 (nose west, towards Keel Harbor), so a
+-- ship-local point (lx, ly, lz) is world (-1091 + lx, 2178 + ly, 111.4 + lz); the middle line is ly -7.8. The crew
+-- is rooted and never drops to the floor, so every z below is the plank height in the drawn (HD) WMO triangles
+-- (ACI-546); the collision floor is at most 0.25 yd off. One open deck, lx -19..6, ly -15..0: z -15 at the nose,
+-- sloping down to -18.1 aft. In its middle the roof of the companionway (lx -8.5..-2) and the open stairs
+-- (lx -2..0); aft of lx 7 the engine. Balloon from z -7.7 up. Kit: Zeppelin-Tools/agent-wow-i499eg/zep/.
 --
--- Limits: the gunship is a shared world object while it exists (AC has no personal GOs), so two players
+-- Limits: the zeppelin is a shared world object while it exists (AC has no personal GOs), so two players
 -- doing the quest at the same moment see two ships at one spot; each Lorna owns and removes her own ship.
 -- New templates (43751, 43567, 42141, 900969, 900973) and GO 900982 load at worldserver boot only. 900973 also
 -- needs vehicle 1419 / seat 9574 (dbc/[I-546]_vehicle.sql, [I-546]_vehicleseat.sql) on server and client.
 
 -- ============================================================
--- Gunship (hand GO 900982; ACF-242 hand GO block 900980+)
+-- The ship: the Undercity zeppelin (hand GO 900982; ACF-242 hand GO block 900980+)
 -- ============================================================
 DELETE FROM gameobject_template WHERE entry = 900982;
 INSERT INTO gameobject_template SET
   `entry` = 900982,
   `type` = 33,                -- DESTRUCTIBLE_BUILDING: the 3.3.5a client draws a WMO display only on types 11/14/15/33
                               -- (reference_wmo_gameobject_type); 33 is also infinitely visible (IsInfiniteGameObject)
-  `displayId` = 8253,         -- World\wmo\Northrend\Buildings\WinterOrc\ND_HordeGunship.wmo (stock, in GameObjectModels.dtree)
-  `name` = 'Horde Gunship',
+  `displayId` = 3031,         -- World\wmo\transports\transport_zeppelin\transport_zeppelin.wmo, the Undercity zeppelins 164871 /
+                              -- 176495 (in GameObjectModels.dtree; Justin 2026-12-29: Forsaken ship, not the Horde gunship 8253)
+  `name` = 'Forsaken Zeppelin',
   `IconName` = '',
   `castBarCaption` = '',
   `unk1` = '',
@@ -131,21 +133,22 @@ DELETE FROM creature_template_movement WHERE CreatureId = 43751;
 INSERT INTO creature_template_movement (CreatureId, Ground, Swim, Flight, Rooted, Chase, Random, InteractionPauseTimer) VALUES
   (43751, 0, 0, 1, 0, 0, 0, 0);       -- CanFly: the waypoint splines fly (as 38540)
 
--- Dock -> up between the rigging cables (nearest ship triangle 5.7 yd) -> over the port rail -> the planks.
+-- Dock -> up beside the zeppelin -> under the balloon, over the rail between two cables (bird and rider 2 yd clear, wings
+-- at +-3 yd 1 yd clear) -> the fore deck.
 -- `velocity` of the first point is the speed of the whole smooth leg. Leg 2 starts while leg 1 still runs, from
--- wherever the bird is, so the flight never stops. Last point = landing (ship-local 7.46, 0.16, plank 34.43 + 0.1).
+-- wherever the bird is, so the flight never stops. Last point = landing (ship-local -12.3, -8.5, plank -16.5 + 0.1).
 DELETE FROM waypoint_data WHERE id IN (437510, 437511);
 INSERT INTO waypoint_data (`id`, `point`, `position_x`, `position_y`, `position_z`, `orientation`, `velocity`, `delay`, `smoothTransition`, `move_type`, `action`, `action_chance`, `wpguid`) VALUES
 (437510, 1, -1275.0, 2128.0, 20.0, NULL, 26, 0, 1, 1, 0, 100, 0),
-(437510, 2, -1240.0, 2114.0, 50.0, NULL, 26, 0, 1, 1, 0, 100, 0),
-(437510, 3, -1195.0, 2102.0, 82.0, NULL, 26, 0, 1, 1, 0, 100, 0),
-(437510, 4, -1160.0, 2104.0, 100.0, NULL, 26, 0, 1, 1, 0, 100, 0),
-(437510, 5, -1138.0, 2112.0, 107.0, NULL, 26, 0, 1, 1, 0, 100, 0),
-(437511, 1, -1121.0, 2127.0, 108.0, NULL, 10, 0, 1, 1, 0, 100, 0),
-(437511, 2, -1114.0, 2146.0, 105.5, NULL, 10, 0, 1, 1, 0, 100, 0),
-(437511, 3, -1112.0, 2160.0, 100.5, NULL, 10, 0, 1, 1, 0, 100, 0),
-(437511, 4, -1108.5, 2168.0, 96.6, NULL, 10, 0, 1, 1, 0, 100, 0),
-(437511, 5, -1102.54, 2170.16, 94.53, NULL, 10, 0, 1, 1, 0, 100, 0);
+(437510, 2, -1240.0, 2114.0, 48.0, NULL, 26, 0, 1, 1, 0, 100, 0),
+(437510, 3, -1195.0, 2102.0, 76.0, NULL, 26, 0, 1, 1, 0, 100, 0),
+(437510, 4, -1160.0, 2104.0, 93.0, NULL, 26, 0, 1, 1, 0, 100, 0),
+(437510, 5, -1132.0, 2116.0, 99.5, NULL, 26, 0, 1, 1, 0, 100, 0),
+(437511, 1, -1113.0, 2134.0, 101.0, NULL, 10, 0, 1, 1, 0, 100, 0),
+(437511, 2, -1101.5, 2151.0, 100.0, NULL, 10, 0, 1, 1, 0, 100, 0),
+(437511, 3, -1099.2, 2161.0, 98.6, NULL, 10, 0, 1, 1, 0, 100, 0),
+(437511, 4, -1100.4, 2166.0, 96.7, NULL, 10, 0, 1, 1, 0, 100, 0),
+(437511, 5, -1103.3, 2169.5, 94.98, NULL, 10, 0, 1, 1, 0, 100, 0);
 
 DELETE FROM smart_scripts WHERE entryorguid = 43751 AND source_type = 0;
 INSERT INTO smart_scripts SET
@@ -159,7 +162,7 @@ INSERT INTO smart_scripts SET
   event_type = 27, event_flags = 512,
   action_type = 80, action_param1 = 4375100, action_param2 = 2, action_param3 = 1,
   target_type = 1,
-  comment = 'Hippogryph (ride) - On passenger boarded (while charmed) - Run actionlist (gunship, flight, timed drop on the deck)';
+  comment = 'Hippogryph (ride) - On passenger boarded (while charmed) - Run actionlist (zeppelin, flight, timed drop on the deck)';
 INSERT INTO smart_scripts SET
   entryorguid = 43751, source_type = 0, id = 2, link = 0,
   event_type = 28, event_flags = 512,
@@ -176,8 +179,8 @@ INSERT INTO smart_scripts SET
   entryorguid = 4375100, source_type = 9, id = 0, link = 0,
   event_type = 0, event_flags = 512,
   action_type = 12, action_param1 = 900969, action_param2 = 3, action_param3 = 300000, action_param6 = 1,
-  target_type = 8, target_x = -1104.5, target_y = 2167.0, target_z = 94.35, target_o = 0,
-  comment = 'Hippogryph (ride) - Actionlist - Summon Lorna Crowley (deck) on the deck now; she raises the gunship (personal: viewer = the rider, ACI-312)';
+  target_type = 8, target_x = -1107.0, target_y = 2172.5, target_z = 95.78, target_o = 5.6,
+  comment = 'Hippogryph (ride) - Actionlist - Summon Lorna Crowley (deck) on the deck now; she raises the zeppelin (personal: viewer = the rider, ACI-312)';
 INSERT INTO smart_scripts SET
   entryorguid = 4375100, source_type = 9, id = 1, link = 0,
   event_type = 0, event_flags = 512,
@@ -201,7 +204,7 @@ INSERT INTO smart_scripts SET
   event_type = 0, event_flags = 512, event_param1 = 1000, event_param2 = 1000,
   action_type = 232, action_param1 = 437510,
   target_type = 1,
-  comment = 'Hippogryph (ride) - Actionlist - After 1 s fly path 437510 (26 yd/s) up to the gunship';
+  comment = 'Hippogryph (ride) - Actionlist - After 1 s fly path 437510 (26 yd/s) up to the zeppelin';
 INSERT INTO smart_scripts SET
   entryorguid = 4375100, source_type = 9, id = 5, link = 0,
   event_type = 0, event_flags = 512, event_param1 = 7200, event_param2 = 7200,
@@ -212,26 +215,26 @@ INSERT INTO smart_scripts SET
   entryorguid = 4375100, source_type = 9, id = 6, link = 0,
   event_type = 0, event_flags = 512,
   action_type = 12, action_param1 = 43567, action_param2 = 3, action_param3 = 300000, action_param6 = 1,
-  target_type = 8, target_x = -1073.0, target_y = 2170.15, target_z = 90.1, target_o = 3.1416,
-  comment = 'Hippogryph (ride) - Actionlist - Summon Korm Bonegrind on the flat bow deck (ship-local 37, 0.15, 30.10)';
+  target_type = 8, target_x = -1086.5, target_y = 2173.5, target_z = 93.28, target_o = 3.38,
+  comment = 'Hippogryph (ride) - Actionlist - Summon Korm Bonegrind aft by the engine (ship-local 4.5, -4.5, -18.12)';
 INSERT INTO smart_scripts SET
   entryorguid = 4375100, source_type = 9, id = 7, link = 0,
   event_type = 0, event_flags = 512,
   action_type = 12, action_param1 = 42141, action_param2 = 3, action_param3 = 300000, action_param6 = 1,
-  target_type = 8, target_x = -1096.42, target_y = 2170.39, target_z = 94.71, target_o = 3.1416,
-  comment = 'Hippogryph (ride) - Actionlist - Summon Gunship Grunt (ship-local 13.58, 0.39, 34.71)';
+  target_type = 8, target_x = -1096.5, target_y = 2175.2, target_z = 93.74, target_o = 3.84,
+  comment = 'Hippogryph (ride) - Actionlist - Summon Gunship Grunt (ship-local -5.5, -2.8, -17.66)';
 INSERT INTO smart_scripts SET
   entryorguid = 4375100, source_type = 9, id = 8, link = 0,
   event_type = 0, event_flags = 512,
   action_type = 12, action_param1 = 42141, action_param2 = 3, action_param3 = 300000, action_param6 = 1,
-  target_type = 8, target_x = -1092.5, target_y = 2166.94, target_z = 94.87, target_o = 3.1416,
-  comment = 'Hippogryph (ride) - Actionlist - Summon Gunship Grunt (ship-local 17.5, -3.06, 34.87)';
+  target_type = 8, target_x = -1096.5, target_y = 2165.0, target_z = 93.74, target_o = 2.56,
+  comment = 'Hippogryph (ride) - Actionlist - Summon Gunship Grunt (ship-local -5.5, -13, -17.66)';
 INSERT INTO smart_scripts SET
   entryorguid = 4375100, source_type = 9, id = 9, link = 0,
   event_type = 0, event_flags = 512,
   action_type = 12, action_param1 = 42141, action_param2 = 3, action_param3 = 300000, action_param6 = 1,
-  target_type = 8, target_x = -1091.83, target_y = 2152.64, target_z = 95.15, target_o = 1.5708,
-  comment = 'Hippogryph (ride) - Actionlist - Summon Gunship Grunt (ship-local 18.17, -17.36, 35.15)';
+  target_type = 8, target_x = -1087.5, target_y = 2165.0, target_z = 93.24, target_o = 2.86,
+  comment = 'Hippogryph (ride) - Actionlist - Summon Gunship Grunt (ship-local 3.5, -13, -18.16)';
 INSERT INTO smart_scripts SET
   entryorguid = 4375100, source_type = 9, id = 10, link = 0,
   event_type = 0, event_flags = 512,
@@ -246,7 +249,7 @@ INSERT INTO smart_scripts SET
   comment = 'Hippogryph (ride) - Actionlist - Hold the grunts passive while the rider is in the air';
 INSERT INTO smart_scripts SET
   entryorguid = 4375100, source_type = 9, id = 12, link = 0,
-  event_type = 0, event_flags = 512, event_param1 = 7900, event_param2 = 7900,
+  event_type = 0, event_flags = 512, event_param1 = 7500, event_param2 = 7500,
   action_type = 203,
   target_type = 29,
   comment = 'Hippogryph (ride) - Actionlist - The bird stands on the planks - Rider exits vehicle (set down at the bird, no teleport)';
@@ -254,25 +257,25 @@ INSERT INTO smart_scripts SET
   entryorguid = 4375100, source_type = 9, id = 13, link = 0,
   event_type = 0, event_flags = 512,
   action_type = 12, action_param1 = 17090, action_param2 = 3, action_param3 = 5000, action_param6 = 1,
-  target_type = 8, target_x = -1100.66, target_y = 2170.84, target_z = 94.5, target_o = 0,
+  target_type = 8, target_x = -1104.66, target_y = 2170.97, target_z = 95.29, target_o = 0,
   comment = 'Hippogryph (ride) - Actionlist - Summon invisible smoke stalker at the bird, head (5 s)';
 INSERT INTO smart_scripts SET
   entryorguid = 4375100, source_type = 9, id = 14, link = 0,
   event_type = 0, event_flags = 512,
   action_type = 12, action_param1 = 17090, action_param2 = 3, action_param3 = 5000, action_param6 = 1,
-  target_type = 8, target_x = -1103.39, target_y = 2169.85, target_z = 94.5, target_o = 0,
+  target_type = 8, target_x = -1102.69, target_y = 2168.84, target_z = 94.8, target_o = 0,
   comment = 'Hippogryph (ride) - Actionlist - Summon invisible smoke stalker at the bird, rear (5 s)';
 INSERT INTO smart_scripts SET
   entryorguid = 4375100, source_type = 9, id = 15, link = 0,
   event_type = 0, event_flags = 512,
   action_type = 12, action_param1 = 17090, action_param2 = 3, action_param3 = 5000, action_param6 = 1,
-  target_type = 8, target_x = -1102.68, target_y = 2172.02, target_z = 94.5, target_o = 0,
+  target_type = 8, target_x = -1104.67, target_y = 2168.23, target_z = 95.29, target_o = 0,
   comment = 'Hippogryph (ride) - Actionlist - Summon invisible smoke stalker at the bird, left wing (5 s)';
 INSERT INTO smart_scripts SET
   entryorguid = 4375100, source_type = 9, id = 16, link = 0,
   event_type = 0, event_flags = 512,
   action_type = 12, action_param1 = 17090, action_param2 = 3, action_param3 = 5000, action_param6 = 1,
-  target_type = 8, target_x = -1101.46, target_y = 2168.64, target_z = 94.5, target_o = 0,
+  target_type = 8, target_x = -1101.93, target_y = 2170.77, target_z = 94.61, target_o = 0,
   comment = 'Hippogryph (ride) - Actionlist - Summon invisible smoke stalker at the bird, right wing (5 s)';
 INSERT INTO smart_scripts SET
   entryorguid = 4375100, source_type = 9, id = 17, link = 0,
@@ -485,7 +488,7 @@ INSERT INTO creature_template_movement (CreatureId, Ground, Swim, Flight, Rooted
 
 DELETE FROM creature_text WHERE CreatureID IN (900969, 43567);
 INSERT INTO creature_text (CreatureID, GroupID, ID, Text, Type, Language, Probability, Emote, Duration, Sound, BroadcastTextId, TextRange, comment) VALUES
-  (900969, 0, 0, 'Hold the deck, $N! Their machinist is up at the bow -- take him down and I''ll get these charges into the furnace!', 14, 0, 100, 5, 0, 0, 0, 0, 'Lorna Crowley (deck) - landing'),
+  (900969, 0, 0, 'Hold the deck, $N! Their machinist is aft, by the engine -- take him down and I''ll get these charges into the furnace!', 14, 0, 100, 5, 0, 0, 0, 0, 'Lorna Crowley (deck) - landing'),
   (900969, 1, 0, 'The charges are set! This ship is going down -- get out of here, $N!', 14, 0, 100, 5, 0, 0, 0, 0, 'Lorna Crowley (deck) - Korm dead'),
   (43567, 0, 0, 'Gilnean dogs on my deck? I''ll grind your bones into the gears!', 14, 0, 100, 0, 0, 0, 0, 0, 'Korm Bonegrind - aggro'),
   (43567, 1, 0, 'The... engines... Warchief...', 14, 0, 100, 0, 0, 0, 0, 0, 'Korm Bonegrind - death');
@@ -495,8 +498,8 @@ INSERT INTO smart_scripts SET
   entryorguid = 900969, source_type = 0, id = 0, link = 0,
   event_type = 54,
   action_type = 50, action_param1 = 900982, action_param2 = 300,
-  target_type = 8, target_x = -1110, target_y = 2170, target_z = 60, target_o = 0,
-  comment = 'Lorna Crowley (deck) - On just summoned - Raise the Horde Gunship over the bay (5 min; owned by her: a GO summoned by the ride died with the ride, SUMMON_GO ignores its summonType param)';
+  target_type = 8, target_x = -1091, target_y = 2178, target_z = 111.4, target_o = 0,
+  comment = 'Lorna Crowley (deck) - On just summoned - Raise the Forsaken zeppelin over the bay (5 min; owned by her: a GO summoned by the ride died with the ride, SUMMON_GO ignores its summonType param)';
 INSERT INTO smart_scripts SET
   entryorguid = 900969, source_type = 0, id = 1, link = 0,
   event_type = 54,
@@ -618,13 +621,13 @@ INSERT INTO smart_scripts SET
   event_type = 0, event_param1 = 3000, event_param2 = 3000,
   action_type = 11, action_param1 = 46225, action_param2 = 2,
   target_type = 1,
-  comment = 'Lorna Crowley (deck) - Actionlist - The gunship blows up behind the rider';
+  comment = 'Lorna Crowley (deck) - Actionlist - The zeppelin blows up behind the rider';
 INSERT INTO smart_scripts SET
   entryorguid = 90096900, source_type = 9, id = 8, link = 0,
   event_type = 0, event_param1 = 800, event_param2 = 800,
   action_type = 41,
   target_type = 20, target_param1 = 900982, target_param2 = 100,
-  comment = 'Lorna Crowley (deck) - Actionlist - Despawn the gunship';
+  comment = 'Lorna Crowley (deck) - Actionlist - Despawn the zeppelin';
 INSERT INTO smart_scripts SET
   entryorguid = 90096900, source_type = 9, id = 9, link = 0,
   event_type = 0,
@@ -645,7 +648,7 @@ INSERT INTO smart_scripts SET
   comment = 'Lorna Crowley (deck) - Actionlist - Despawn';
 
 -- ============================================================
--- Parachute 900973: the way off the gunship (ACF-242 hand creature block)
+-- Parachute 900973: the way off the zeppelin (ACF-242 hand creature block)
 -- ============================================================
 DELETE FROM creature_template WHERE entry = 900973;
 INSERT INTO creature_template SET
@@ -693,15 +696,15 @@ DELETE FROM creature_template_movement WHERE CreatureId = 900973;
 INSERT INTO creature_template_movement (CreatureId, Ground, Swim, Flight, Rooted, Chase, Random, InteractionPauseTimer) VALUES
   (900973, 0, 0, 1, 0, 0, 0, 0);
 
--- 9009731: up between the rigging and out over the port rail. Checked against the drawn ship from seven standing
--- spots on both decks: never nearer than 2.8 yd. 9009732 starts while 9009731 still runs: past the moored night elf
--- ship on its north side, down to the dock planks (z 5.5).
+-- 9009731: up under the balloon and out over the rail between two cables. Checked against the drawn ship from ten
+-- standing spots: the rider passes 1.3-1.9 yd clear, 0.6 yd from the far (north) side deck. 9009732 starts while
+-- 9009731 still runs: past the moored night elf ship on its north side, down to the dock planks (z 5.5).
 DELETE FROM waypoint_data WHERE id IN (9009731, 9009732);
 INSERT INTO waypoint_data (`id`, `point`, `position_x`, `position_y`, `position_z`, `orientation`, `velocity`, `delay`, `smoothTransition`, `move_type`, `action`, `action_chance`, `wpguid`) VALUES
-(9009731, 1, -1098.0, 2158.6, 111.9, NULL, 28, 0, 1, 1, 0, 100, 0),
-(9009731, 2, -1094.0, 2129.0, 102.5, NULL, 28, 0, 1, 1, 0, 100, 0),
-(9009731, 3, -1106.0, 2101.0, 102.5, NULL, 28, 0, 1, 1, 0, 100, 0),
-(9009732, 1, -1132.0, 2091.0, 92.5, NULL, 17, 0, 1, 1, 0, 100, 0),
+(9009731, 1, -1096.1, 2170.9, 99.7, NULL, 28, 0, 1, 1, 0, 100, 0),
+(9009731, 2, -1101.6, 2150.3, 98.6, NULL, 28, 0, 1, 1, 0, 100, 0),
+(9009731, 3, -1106.0, 2122.0, 100.5, NULL, 28, 0, 1, 1, 0, 100, 0),
+(9009732, 1, -1132.0, 2094.0, 90.0, NULL, 17, 0, 1, 1, 0, 100, 0),
 (9009732, 2, -1180.0, 2102.0, 68.0, NULL, 17, 0, 1, 1, 0, 100, 0),
 (9009732, 3, -1225.0, 2131.0, 42.5, NULL, 17, 0, 1, 1, 0, 100, 0),
 (9009732, 4, -1262.0, 2147.0, 20.5, NULL, 17, 0, 1, 1, 0, 100, 0),
@@ -735,10 +738,10 @@ INSERT INTO smart_scripts SET
   event_type = 0, event_param1 = 100, event_param2 = 100,
   action_type = 232, action_param1 = 9009731,
   target_type = 1,
-  comment = 'Parachute - Actionlist - Fly path 9009731 (28 yd/s): blown up and over the port rail';
+  comment = 'Parachute - Actionlist - Fly path 9009731 (28 yd/s): blown up and out over the rail';
 INSERT INTO smart_scripts SET
   entryorguid = 90097300, source_type = 9, id = 3, link = 0,
-  event_type = 0, event_param1 = 3000, event_param2 = 3000,
+  event_type = 0, event_param1 = 1400, event_param2 = 1400,
   action_type = 75, action_param1 = 54168,
   target_type = 29,
   comment = 'Parachute - Actionlist - The parachute opens (aura on the rider)';
@@ -750,7 +753,7 @@ INSERT INTO smart_scripts SET
   comment = 'Parachute - Actionlist - Fly path 9009732 (17 yd/s): drift down to Keel Harbor';
 INSERT INTO smart_scripts SET
   entryorguid = 90097300, source_type = 9, id = 5, link = 0,
-  event_type = 0, event_param1 = 13500, event_param2 = 13500,
+  event_type = 0, event_param1 = 15400, event_param2 = 15400,
   action_type = 203,
   target_type = 29,
   comment = 'Parachute - Actionlist - Just above the planks: the rider leaves the seat and lands under the parachute';
