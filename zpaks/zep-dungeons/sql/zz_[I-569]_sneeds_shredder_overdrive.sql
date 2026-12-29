@@ -95,6 +95,12 @@ INSERT INTO spell_custom_attr SET
   spell_id = 901116,
   attributes = 0x00000004;
 
+-- 901116: the core script gives the blade its landing point (Custom/zeppelin_deadmines.cpp).
+DELETE FROM spell_script_names WHERE spell_id = 901116;
+INSERT INTO spell_script_names SET
+  spell_id = 901116,
+  ScriptName = 'spell_zep_sawblade_launch';
+
 -- Dynamite and Sticky Bomb (effect 2) and Spreading Flames (effect 1) reach oil slicks only
 DELETE FROM conditions WHERE SourceTypeOrReferenceId = 13 AND SourceEntry IN (901108, 901109, 901114, 901118);
 INSERT INTO conditions SET

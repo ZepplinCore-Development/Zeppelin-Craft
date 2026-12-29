@@ -595,7 +595,7 @@ INSERT INTO spell SET
 --   attributes_ex_5: 0x40000000 ground picture always shows + 0x80000 do not turn while casting.
 -- 901116 Sawblade: effect 1 hits everyone in a line in front (spell_custom_attr 0x4, 40 yd; half width = his reach 2
 --   + the player's reach 1.5), later the further away; effect 2 only gives the blade its landing point (40 yd or wall).
---   Target 55 follows the ground up and down slopes; 47 (caster front) stops at the first slope of this room.
+--   The core script spell_zep_sawblade_launch hooks target 55 and works out that point; both must change together.
 -- 901117 Sticky Bomb: 1 s cast, sticks to a player for 6 s (one tick at the end), then triggers 901118.
 -- 901118 Sticky Bomb explosion: hits the carrier only; effect 2 lights oil slicks within 8 yd (entry condition in the
 --   world DB, SPELLHIT on the slick). attributes_ex_1 0x80: Spell Reflection must not stick it to Sneed.
