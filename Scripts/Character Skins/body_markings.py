@@ -786,6 +786,10 @@ def split_markings(files, query, preview=None, table=None, extra=False):
                 layer[..., :3] = np.clip(layer[..., :3].astype(np.float32) * scale, 0, 255).astype(np.uint8)
                 layer[..., 3] = np.clip(layer[..., 3].astype(np.float32) * gain, 0, 255).astype(np.uint8)
                 how += f' - darker x{scale} alpha x{gain}'
+            if extra and (race, g, kind) in CHEST_LINE:
+                scrap, line_box, shape = CHEST_LINE[(race, g, kind)]
+                layer = chest_line(atlas(race, g, donor), layer, scrap, line_box, atlas(race, g, shape))
+                how += ' - chest line'
             if extra and (race, g, kind) in ROUND2_DROP:
                 layer = drop_regions(layer, ROUND2_DROP[(race, g, kind)])
                 how += ' - ' + ', '.join(ROUND2_DROP[(race, g, kind)])
@@ -1237,6 +1241,30 @@ def drop_bleed(layer, max_px=12):
     for i in set(np.unique(lab[:, 0])) - {0}:
         if (lab == i).sum() < max_px:
             box[lab == i] = 0
+    return layer
+
+
+# ACI-456: paint next to the underwear, seen once that is cut to its cloth. (race, sex, n) -> (box to empty: a scrap of the
+# donor's necklace, box of a pale line the cut lost because the skin round it is nearly as light, colour of the same art
+# that gives the line's shape); boxes are x0, y0, x1, y1 of 512
+CHEST_LINE = {(4, 1, n): ((254, 48, 272, 70), (268, 20, 382, 66), 30) for n in (116, 117, 118)}
+
+
+def chest_line(donor, layer, scrap, box, shape, lo=8, hi=20):
+    """512 RGBA layer without the scrap, with the box's line: painted by `donor`, shaped by `shape` (brighter than the skin round it)."""
+    layer = np.array(layer)
+    x0, y0, x1, y1 = scrap
+    layer[y0:y1, x0:x1] = 0
+    x0, y0, x1, y1 = box
+    rgb, form = (np.asarray(v, np.float32)[y0:y1, x0:x1, :3] for v in (donor, shape))
+    skin = np.dstack([ndimage.median_filter(form[..., k], size=31, mode='nearest') for k in range(3)])
+    a = np.clip(((form - skin).max(axis=2) - lo) / (hi - lo), 0, 1)
+    lab, n = ndimage.label(a > 0.5, structure=np.ones((3, 3)))
+    if not n:
+        raise SystemExit('chest_line: no line in the box')
+    line = lab == 1 + int(np.argmax(ndimage.sum(lab > 0, lab, range(1, n + 1))))
+    a *= ndimage.binary_dilation(ndimage.binary_fill_holes(line), iterations=1)
+    layer[y0:y1, x0:x1] = np.dstack([rgb, a * 255]).round().astype(np.uint8)
     return layer
 
 

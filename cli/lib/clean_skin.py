@@ -39,6 +39,13 @@ CLEAN = {
 FACES = {
     (4, 1, 34, 12): dict(base=5, also=(43,)),        # Cenarion female skin 5, death knight face 4 (ACI-456)
 }
+# Shipped bodies with scraps of a removed accessory on them, patched in place from a stock colour of the same art:
+# (race, sex, colour) -> base colour. The face box stays as it is (the face textures cover it). No SQL. Run again after
+# accessories.py.
+BODIES = {
+    (4, 1, 43): 5,        # Cenarion female skin 5: dark scratches of the moonsilver on shoulder, arms, belly (ACI-456)
+}
+BODY_SCRAP = 9          # Lab distance from the plain body that makes a pixel a scrap
 ID_SPAN = 40
 FOLDERS = {1: 'Human', 3: 'Dwarf', 4: 'NightElf', 5: 'Scourge', 6: 'Tauren', 7: 'Gnome', 8: 'Troll',
            10: 'BloodElf', 11: 'Draenei'}
@@ -218,19 +225,35 @@ def run(craft: Path, query, resolver, write_blp, eye_island, write=False):
                       f'UPDATE characters SET skin = {new} WHERE race = {race} AND gender = {sex} AND skin = {old};']
         report.append(f'{FOLDERS[race]} {sx} {baked} -> {new}: {len(rows[base])} rows, {len(done)} textures from '
                       f'colour {base}, head art match {curve[3]:.3f}')
+
+    def one(race, sex, c, section, t):
+        r = query(f'SELECT texture_1, texture_2 FROM charsections WHERE race = {race} AND gender = {sex} AND '
+                  f'base_section = {section} AND type = {t} AND color_index = {c} ORDER BY id DESC LIMIT 1')[0]
+        return [r[k].replace('\\\\', '\\') for k in ('texture_1', 'texture_2')]
+
+    def art(p):
+        return read_blp(resolver.find(p)).convert('RGBA')
+
+    for (race, sex, colour), base in sorted(BODIES.items()):
+        (plain, extra), (name, own_extra) = one(race, sex, base, 0, 0), one(race, sex, colour, 0, 0)
+        im = art(name)
+        a = np.asarray(im).astype(np.float32)
+        new = np.asarray(art(plain).resize(im.size, Image.LANCZOS)).astype(np.float32)[..., :3]
+        new = apply_curve(new, tone_curve(art(extra), art(own_extra)), detail=1.0)
+        d = lab(a[..., :3]) - lab(new)
+        d = np.linalg.norm(d - ndimage.median_filter(d, (31, 31, 1)), axis=2)        # a tone step is no scrap
+        bad = ndimage.binary_dilation(d > BODY_SCRAP, iterations=2)
+        bad[im.height * 5 // 8:, :im.width // 2] = False
+        w = ndimage.gaussian_filter(bad.astype(np.float32), 0.8)[..., None]
+        out = a[..., :3] + w * (new - a[..., :3])
+        images[name] = Image.fromarray(np.dstack([out, a[..., 3]]).round().clip(0, 255).astype(np.uint8), 'RGBA')
+        report.append(f'{FOLDERS[race]} {("Male", "Female")[sex]} {colour} body: {bad.mean():.1%} patched from colour '
+                      f'{base}')
     for (race, sex, colour, kind), e in sorted(FACES.items()):
-        def one(c, section, t):
-            r = query(f'SELECT texture_1, texture_2 FROM charsections WHERE race = {race} AND gender = {sex} AND '
-                      f'base_section = {section} AND type = {t} AND color_index = {c} ORDER BY id DESC LIMIT 1')[0]
-            return [r[k].replace('\\\\', '\\') for k in ('texture_1', 'texture_2')]
-
-        def art(p):
-            return read_blp(resolver.find(p)).convert('RGBA')
-
-        curve = tone_curve(art(one(e['base'], 0, 0)[1]), art(one(colour, 0, 0)[1]))
-        source = one(e['base'], 1, kind)
+        curve = tone_curve(art(one(race, sex, e['base'], 0, 0)[1]), art(one(race, sex, colour, 0, 0)[1]))
+        source = one(race, sex, e['base'], 1, kind)
         for c in (colour, *e['also']):
-            for path, name in zip(source, one(c, 1, kind)):
+            for path, name in zip(source, one(race, sex, c, 1, kind)):
                 a = np.asarray(art(path)).astype(np.float32)
                 out = apply_curve(a[..., :3], curve, detail=1.0)
                 images[name] = Image.fromarray(np.dstack([out, a[..., 3]]).round().clip(0, 255).astype(np.uint8), 'RGBA')

@@ -531,6 +531,8 @@ def clear_old():
     for root in (ASSETS / 'Character', PARSED / 'CHARACTER'):
         for pat in pats:
             for f in root.glob('*/*/' + (pat.upper() if root.name.isupper() else pat)):
+                if '_extra_markface' in f.name.lower():       # written by `zep build marked-extra`, not by this script
+                    continue
                 f.unlink()
                 n += 1
     return n
@@ -544,6 +546,9 @@ def max_character_guid():
 
 def main():
     args = sys.argv[1:]
+    if '--help' in args or '-h' in args:                      # a full run deletes and rewrites every layer file
+        print(__doc__)
+        return
     if '--clean' in args:
         redo_clean([tuple(int(v) for v in k.split(':')) for k in args[args.index('--clean') + 1].split(',')])
         return

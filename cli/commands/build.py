@@ -543,6 +543,8 @@ def underwear_cloth_cmd(ctx, race, sex, colours, write):
         zep build underwear-cloth -r 8 -s 0 -c 22 -c 32 -c 33 -c 34 -c 35 -c 36 -c 39 -c 40 --write
     Dark Troll male: -s 0, colours 24-30 and 15-17 (death knight).
     Troll female: -s 1, colours 22, 24-30, 32-36, 39, 40, and 15-17 (death knight).
+    Night elf female: -r 4 -s 1, colours 0-11, 13-24, 39-43, 45-48; then 44 alone (own garment).
+    `clean-skin --write` writes night elf 44-48 opaque again: run both night elf cuts after it.
     """
     from commands.wardrobe import _dbc_query_fn
     from lib import underwear_cloth
@@ -610,6 +612,7 @@ def clean_skin_cmd(ctx, write, preview):
     - Then: put the new colour in the glue list (CharacterCreate.lua), drop the baked one from BAKED in
       markings_glue.py and re-run it, apply both SQL files, build PATCH-L and PATCH-Z together.
     - The textures are gitignored: re-run after mod907_import.py.
+    - It writes opaque underwear: run `zep build underwear-cloth` for the night elf female after it (see its help).
     Example:
         zep build clean-skin --preview /abs/sheet.png
         zep build clean-skin --write
