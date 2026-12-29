@@ -1,0 +1,1750 @@
+entry	name	group	posture
+29	Kanrethad	named	upright
+334	Gath'Ilzogg	named	upright
+347	Grizzle Halfmane	named	upright
+373	Murak Winterborn	named	upright
+435	Blackrock Champion	B	hunched
+436	Blackrock Shadowcaster	B	hunched
+437	Blackrock Renegade	B	hunched
+440	Blackrock Grunt	B	hunched
+485	Blackrock Outrunner	B	hunched
+486	Tharil'zun	named	upright
+584	Kazon	named	upright
+615	Blackrock Tracker	B	hunched
+861	Stonard Scout	A	upright
+862	Stonard Explorer	A	upright
+863	Stonard Hunter	A	upright
+864	Stonard Orc	commoners	hunched
+865	Stonard Wayfinder	A	upright
+866	Stonard Grunt	A	upright
+867	Stonard Cartographer	A	upright
+868	Stonard Shaman	A	upright
+980	Grimnal	named	upright
+981	Hartash	named	upright
+982	Thultash	named	upright
+983	Thultazor	named	upright
+984	Thralosh	named	upright
+985	Malosh	named	upright
+986	Haromm	named	upright
+987	Ogromm	named	upright
+988	Kartosh	named	upright
+989	Banalash	named	upright
+1034	Dragonmaw Raider	B	hunched
+1035	Dragonmaw Swamprunner	B	hunched
+1036	Dragonmaw Centurion	B	hunched
+1037	Dragonmaw Battlemaster	B	hunched
+1038	Dragonmaw Shadowwarder	B	hunched
+1057	Dragonmaw Bonewarder	B	hunched
+1058	[UNUSED] Truek	left alone	unchanged
+1064	Grom'gol Grunt	A	upright
+1068	Gorn	named	upright
+1146	Vharr	named	upright
+1147	Hragran	named	upright
+1149	Uthok	named	upright
+1227	Rygal Rocknell	named	upright
+1381	Krakk	named	upright
+1382	Mudduk	named	upright
+1383	Snarl	named	upright
+1384	Z'tark	named	upright
+1385	Brawn	named	upright
+1386	Rogvar	named	upright
+1403	Mogwah	named	upright
+1404	Kragg	named	upright
+1406	Ghok	named	upright
+1408	Thragg	named	upright
+1442	Helgrum the Swift	named	upright
+1443	Fel'zerul	named	upright
+1618	Hunter 1	left alone	unchanged
+1620	Hunter 5	left alone	unchanged
+1621	Hunter 10	left alone	unchanged
+1623	Hunter 15	left alone	unchanged
+1625	Hunter 20	left alone	unchanged
+1628	Hunter 30	left alone	unchanged
+1631	Hunter 40	left alone	unchanged
+1696	Targorr the Dread	named	upright
+1775	Zun'dartha	named	upright
+2090	Ma'ruk Wyrmscale	named	upright
+2091	Chieftain Nek'rosh	named	upright
+2102	Dragonmaw Grunt	B	hunched
+2103	Dragonmaw Scout	B	hunched
+2108	Garneg Charskull	named	upright
+2229	Krusk	named	upright
+2238	Tog'thar	named	upright
+2239	Drull	named	upright
+2280	Horde Battleguard	A	upright
+2282	[PH] Orgrun Iceflow	left alone	unchanged
+2316	Gol'dir	named	upright
+2320	Nagaz	named	upright
+2339	Twilight Thug	C	hunched
+2464	Commander Aggro'gosh	named	upright
+2465	Far Seer Mok'thardin	named	upright
+2477	Gradok	named	upright
+2547	Ironpatch	named	upright
+2618	Hammerfall Peon	peons	hunched
+2619	Hammerfall Grunt	A	upright
+2621	Hammerfall Guardian	A	upright
+2771	Drum Fel	named	upright
+2787	Zaruk	named	upright
+2792	Gor'mul	named	upright
+2797	Hovrak Gutrender	named	upright
+2804	Kurden Bloodclaw	named	upright
+2813	[UNUSED] Thurgas	left alone	unchanged
+2818	Slagg	named	upright
+2819	Tunkk	named	upright
+2820	Graud	named	upright
+2844	Hurklor	named	upright
+2855	Snang	named	upright
+2856	Angrun	named	upright
+2857	Thund	named	upright
+2858	Gringer	named	upright
+2861	Gorrik	named	upright
+2908	Grawl	named	upright
+3139	Gar'Thok	named	upright
+3142	Orgnil Soulscar	named	upright
+3143	Gornek	named	upright
+3144	Eitrigg	named	upright
+3146	Gurek	named	upright
+3147	Furl Scornbrow	named	upright
+3148	[UNUSED] Torc the Orc	left alone	unchanged
+3153	Frang	named	upright
+3155	Rwag	named	upright
+3156	Nartok	named	upright
+3159	Kzan Thornslash	named	upright
+3160	Huklah	named	upright
+3161	Rarc	named	upright
+3163	Uhgar	named	upright
+3164	Jark	named	upright
+3165	Ghrawt	named	upright
+3166	Cutac	named	upright
+3167	Wuark	named	upright
+3168	Flakk	named	upright
+3169	Tarshaw Jaggedscar	named	upright
+3170	Kaplak	named	upright
+3171	Thotar	named	upright
+3172	Dhugru Gorelust	named	upright
+3173	Swart	named	upright
+3174	Dwukk	named	upright
+3175	Krunn	named	upright
+3176	[UNUSED] [PH] Durotar Engineering Trainer	left alone	unchanged
+3183	Yarrog Baneshadow	named	upright
+3191	Cook Torka	named	upright
+3195	Burning Blade Thug	C	hunched
+3196	Burning Blade Neophyte	C	hunched
+3197	Burning Blade Fanatic	C	hunched
+3198	Burning Blade Apprentice	C	hunched
+3199	Burning Blade Cultist	C	hunched
+3204	Gazz'uz	named	upright
+3208	Margoz	named	upright
+3216	Neeru Fireblade	named	upright
+3230	Nazgrel	named	upright
+3292	Brewmaster Drohn	named	upright
+3294	Ophek	named	upright
+3296	Orgrimmar Grunt	A	upright
+3307	[UNUSED] Orgrun Blacktusk	left alone	unchanged
+3309	Karus	named	upright
+3310	Doras	named	upright
+3313	Trak'gen	named	upright
+3314	Urtharo	named	upright
+3315	Tor'phan	named	upright
+3316	Handor	named	upright
+3317	Ollanus	named	upright
+3318	Koma	named	upright
+3320	Soran	named	upright
+3321	Morgum	named	upright
+3323	Horthus	named	upright
+3324	Grol'dar	named	upright
+3326	Zevrost	named	upright
+3327	Gest	named	upright
+3328	Ormok	named	upright
+3329	Kor'jus	named	upright
+3330	Muragus	named	upright
+3331	Kareth	named	upright
+3332	Lumak	named	upright
+3334	Rekkul	named	upright
+3335	Hagrus	named	upright
+3336	Takrin Pathseeker	named	upright
+3337	Kargal Battlescar	named	upright
+3343	Grelkor	named	upright
+3345	Godan	named	upright
+3347	Yelmak	named	upright
+3348	Kor'geld	named	upright
+3349	Ukra'nor	named	upright
+3350	Asoran	named	upright
+3351	Magenius	named	upright
+3352	Ormak Grimshot	named	upright
+3353	Grezz Ragefist	named	upright
+3354	Sorek	named	upright
+3355	Saru Steelfury	named	upright
+3357	Makaru	named	upright
+3360	Koru	named	upright
+3361	Shoma	named	upright
+3362	Ogunaro Wolfrunner	named	upright
+3363	Magar	named	upright
+3364	Borya	named	upright
+3365	Karolek	named	upright
+3366	Tamar	named	upright
+3368	Borstan	named	upright
+3369	Gotri	named	upright
+3370	Urtrun Clanbringer	named	upright
+3371	Tamaro	named	upright
+3372	Sarlek	named	upright
+3373	Arnok	named	upright
+3379	Burning Blade Bruiser	C	hunched
+3380	Burning Blade Acolyte	C	hunched
+3389	Regthar Deathgate	named	upright
+3429	Thork	named	upright
+3432	Mankrik	named	upright
+3433	Tatternack Steelforge	named	upright
+3443	Grub	named	upright
+3449	Darsok Swiftdagger	named	upright
+3464	Gazrog	named	upright
+3477	Hraq	named	upright
+3478	Traugh	named	upright
+3479	Nargal Deatheye	named	upright
+3481	Barg	named	upright
+3485	Wrahk	named	upright
+3488	Uthrok	named	upright
+3489	Zargh	named	upright
+3501	Horde Guard	A	upright
+3521	Ak'Zeloth	named	upright
+3539	Ott	named	upright
+3615	Devrak	named	upright
+3620	Harruk	named	upright
+3621	Kurll	named	upright
+3622	Grokor	named	upright
+3623	[UNUSED] Tursk	left alone	unchanged
+3624	Zudd	named	upright
+3625	Rarck	named	upright
+3664	Ilkrud Magthrull	named	upright
+3682	Vrang Wildgore	named	upright
+3879	Dark Strand Assassin	C	hunched
+3881	Grimtak	named	upright
+3882	Zlagk	named	upright
+3890	Brakgul Deathbringer	named	upright
+4043	Galthuk	named	upright
+4047	Zor Lonetree	named	upright
+4064	Blackrock Scout	B	hunched
+4065	Blackrock Sentry	B	hunched
+4082	Grawnal	named	upright
+4311	Holgar Stormaxe	named	upright
+4314	Gorkas	named	upright
+4462	Blackrock Hunter	B	hunched
+4463	Blackrock Summoner	B	hunched
+4464	Blackrock Gladiator	B	hunched
+4483	Moktar Krin	named	upright
+4485	Belgrom Rockmaul	named	upright
+4544	Krueg Skullsplitter	named	upright
+4545	Nag'zehn	named	upright
+4546	Bor'zehn	named	upright
+4547	Tarkreu Shadowstalker	named	upright
+4563	Kaal Soulreaper	named	upright
+4618	Martek the Exiled	named	upright
+4663	Burning Blade Augur	C	hunched
+4664	Burning Blade Reaver	C	hunched
+4665	Burning Blade Adept	C	hunched
+4666	Burning Blade Felsworn	C	hunched
+4667	Burning Blade Shadowmage	C	hunched
+4668	Burning Blade Summoner	C	hunched
+4669	Burning Blade Conjuror	C	hunched
+4705	Burning Blade Invoker	C	hunched
+4752	Kildar	named	upright
+4791	Nazeer Bloodpike	named	upright
+4810	Twilight Reaver	C	hunched
+4814	Twilight Elementalist	C	hunched
+4832	Twilight Lord Kelris	named	upright
+4875	Turhaw	named	upright
+4926	Krog	named	upright
+4954	Uttnar	named	upright
+4972	Kagoro	named	upright
+5050	[UNUSED] Rallus	left alone	unchanged
+5395	Felgur Twocuts	named	upright
+5546	Grunt Zuul	named	upright
+5547	Grunt Tharlak	named	upright
+5557	[PH] Horde Commander	left alone	unchanged
+5559	[PH] Horde Guard	left alone	unchanged
+5561	[PH] Horde Raider	left alone	unchanged
+5563	[PH] Horde Archer	left alone	unchanged
+5589	[PH] Horde Mine Boss	left alone	unchanged
+5590	[PH] Horde Mine Guard	left alone	unchanged
+5591	Dar	named	upright
+5592	Tok'Kar	named	upright
+5593	Katar	named	upright
+5597	Grunt Komak	named	upright
+5604	[UNUSED] [PH] Orcish Barfly	left alone	unchanged
+5606	Goma	named	upright
+5609	Zazo	named	upright
+5611	Barkeep Morag	named	upright
+5614	Sarok	named	upright
+5639	Craven Drok	named	upright
+5640	Keldran	named	upright
+5641	Takata Steelblade	named	upright
+5765	Ruzan	named	upright
+5771	Jugkar Grim'rod	named	upright
+5773	Jugkar Grim'rod's Image	left alone	unchanged
+5810	Uzzek	named	upright
+5814	Innkeeper Thulbek	named	upright
+5815	Kurgul	named	upright
+5822	Felweaver Scornn	named	upright
+5862	Twilight Geomancer	C	hunched
+5870	Krond	named	upright
+5871	Larhka	named	upright
+5875	Gan'rul Bloodeye	named	upright
+5876	[UNUSED] Grumol	left alone	unchanged
+5877	[UNUSED] Yar'luk	left alone	unchanged
+5878	Thun'grim Firegaze	named	upright
+5903	Nyx Bloodrage	named	upright
+5907	Kranal Fiss	named	upright
+5908	Grunt Dogran	named	upright
+5909	Cazul	named	upright
+5911	Grunt Logmar	named	upright
+5943	Rawrk	named	upright
+5952	Den Grunt	D	upright
+5953	Razor Hill Grunt	A	upright
+5961	World Gnome Male Mage Trainer	left alone	unchanged
+5962	World Orc Male Warlock Trainer	left alone	unchanged
+5970	World Orc Female Warlock Trainer	left alone	unchanged
+6005	Shadowsworn Thug	C	hunched
+6007	Shadowsworn Enforcer	C	hunched
+6009	Shadowsworn Dreadweaver	C	hunched
+6022	Captain Drakoar	named	upright
+6023	Kernon Shadowclaw	named	upright
+6026	Breyk	named	upright
+6032	[UNUSED] Sharn	left alone	unchanged
+6240	Affray Challenger	A	upright
+6326	Horde Wargryphoner	A	upright
+6446	Therzok	named	upright
+6567	Ghok'kah	named	upright
+6586	Rokar Bladeshadow	named	upright
+6607	Harroc	named	upright
+6786	Ukor	named	upright
+6787	Yelnagi Blackarm	named	upright
+6928	Innkeeper Grosk	named	upright
+6930	Innkeeper Karakul	named	upright
+6986	Dran Droffers	named	upright
+6987	Malton Droffers	named	upright
+7006	Blackrock Assassin	B	hunched
+7008	Blackrock Reaver	B	hunched
+7013	Blackrock Rampager	B	hunched
+7014	Commander Kartak Dwarfdefiler	named	upright
+7025	Blackrock Soldier	B	hunched
+7026	Blackrock Sorcerer	B	hunched
+7027	Blackrock Slayer	B	hunched
+7028	Blackrock Warlock	B	hunched
+7029	Blackrock Battlemaster	B	hunched
+7088	Thuwd	named	upright
+7112	Jaedenar Cultist	C	hunched
+7113	Jaedenar Guardian	C	hunched
+7114	Jaedenar Enforcer	C	hunched
+7115	Jaedenar Adept	C	hunched
+7116	Jaedenar Dreadweaver	C	hunched
+7117	Jaedenar Instigator	C	hunched
+7118	Jaedenar Darkweaver	C	hunched
+7119	Jaedenar Summoner	C	hunched
+7120	Jaedenar Warlock	C	hunched
+7121	Jaedenar Arch Warlock	C	hunched
+7122	Shadow Council Champion	C	hunched
+7123	Shadow Council Master	C	hunched
+7124	Shadow Council Highlord	C	hunched
+7170	Thragomm	named	upright
+7231	Kelgruk Bloodaxe	named	upright
+7325	Master Kang	named	upright
+7485	Nargatt	named	upright
+7572	Fallen Hero of the Horde	named	upright
+7606	Oro Eyegouge	named	upright
+7623	Dispatch Commander Ruag	named	upright
+7643	Bengor	named	upright
+7668	Servant of Razelikh	C	hunched
+7669	Servant of Grol	C	hunched
+7670	Servant of Allistarj	C	hunched
+7671	Servant of Sevine	C	hunched
+7730	Stonetalon Grunt	A	upright
+7790	Orokk Omosh	named	upright
+7792	Aturk the Anvil	named	upright
+7824	Bulkrek Ragefist	named	upright
+7867	Thorkaf Dragoneye	named	upright
+7951	Zas'Tysh	named	upright
+8016	Barrens Guard	A	upright
+8148	Waurg	named	upright
+8155	Kargath Grunt	A	upright
+8176	Gharash	named	upright
+8177	Rartar	named	upright
+8304	Dreadscorn	named	upright
+8306	Duhng	named	upright
+8576	Ag'tor Bloodfist	named	upright
+8582	Kadrak	named	upright
+8586	Haggrum Bloodfist	named	upright
+8610	Kroum	named	upright
+8673	Auctioneer Thathung	named	upright
+8724	Auctioneer Wabang	named	upright
+8917	Quarry Slave	slaves	hunched
+8979	Gruklash	named	upright
+9020	Commander Gor'shak	named	upright
+9027	Gorosh the Dervish	named	upright
+9043	Scarshield Grunt	B	hunched
+9044	Scarshield Sentry	B	hunched
+9045	Scarshield Acolyte	B	hunched
+9046	Scarshield Quartermaster	B	hunched
+9077	Warlord Goretooth	named	upright
+9080	Lexlort	named	upright
+9085	Initiate Amakkar	named	upright
+9086	Grunt Gargal	named	upright
+9097	Scarshield Legionnaire	B	hunched
+9098	Scarshield Spellbinder	B	hunched
+9257	Scarshield Warlock	B	hunched
+9258	Scarshield Raider	B	hunched
+9259	Firebrand Grunt	B	hunched
+9260	Firebrand Legionnaire	B	hunched
+9261	Firebrand Darkweaver	B	hunched
+9262	Firebrand Invoker	B	hunched
+9263	Firebrand Dreadweaver	B	hunched
+9264	Firebrand Pyromancer	B	hunched
+9356	Innkeeper Shul'kar	named	upright
+9457	Horde Defender	A	upright
+9517	Shadow Lord Fel'dan	named	upright
+9520	Grark Lorkrub	named	upright
+9522	Blackrock Ambusher	B	hunched
+9538	High Executioner Nuzrak	named	upright
+9539	Shadow of Lexlort	named	upright
+9549	Borand	named	upright
+9555	Mu'uta	named	upright
+9580	Orgrimmar Talent Master	A	upright
+9583	Bloodaxe Veteran	B	hunched
+9596	Bannok Grimaxe	named	upright
+9605	Blackrock Raider	B	hunched
+9681	Jaz	named	upright
+9692	Bloodaxe Raider	B	hunched
+9693	Bloodaxe Evoker	B	hunched
+9702	Grurk	named	upright
+9703	Il'thurk	named	upright
+9704	Lumurk	named	upright
+9716	Bloodaxe Warmonger	B	hunched
+9717	Bloodaxe Summoner	B	hunched
+9718	Ghok Bashguud	named	upright
+9736	Quartermaster Zigris	named	upright
+9796	Galgar	named	upright
+9817	Blackhand Dreadweaver	B	hunched
+9819	Blackhand Veteran	B	hunched
+9856	Auctioneer Grimful	named	upright
+9976	Tharlidun	named	upright
+9990	Lanti'gah	named	upright
+10048	Gereck	named	upright
+10049	Hekkru	named	upright
+10058	Greth	named	upright
+10176	Kaltunk	named	upright
+10182	Rexxar	named	upright
+10256	[UNUSED] World Weapon Master Trainer	left alone	unchanged
+10266	Ug'thok	named	upright
+10299	Scarshield Infiltrator	B	hunched
+10306	Trull Failbane	named	upright
+10316	Blackhand Incarcerator	B	hunched
+10317	Blackhand Elite	B	hunched
+10318	Blackhand Assassin	B	hunched
+10319	Blackhand Iron Guard	B	hunched
+10360	Kergul Bloodaxe	named	upright
+10361	Gruul Darkblade	named	upright
+10429	Warchief Rend Blackhand	named	upright
+10509	Jed Runewatcher	named	upright
+10556	Lazy Peon	peons	hunched
+10676	Raider Jhash	named	upright
+10680	Summoned Blackhand Dreadweaver	B	hunched
+10681	Summoned Blackhand Veteran	B	hunched
+10682	Raider Kerr	named	upright
+10719	Herald of Thrall	A	upright
+10742	Blackhand Dragon Handler	B	hunched
+10762	Blackhand Thug	B	hunched
+10783	Orb of Deception (Orc, Male)	left alone	unchanged
+10839	Argent Officer Garush	named	upright
+10880	Warcaller Gorlach	named	upright
+10898	Blackhand Armorsmith	B	hunched
+10899	Goraluk Anvilcrack	named	upright
+10996	Fallen Hero	E	upright
+11025	Mukdrak	named	upright
+11046	Whuut	named	upright
+11066	Jhag	named	upright
+11074	Hgarth	named	upright
+11139	Yugrek	named	upright
+11176	Krathok Moltenfist	named	upright
+11177	Okothos Ironrager	named	upright
+11178	Borgosh Corebender	named	upright
+11322	Searing Blade Cultist	C	hunched
+11323	Searing Blade Enforcer	C	hunched
+11324	Searing Blade Warlock	C	hunched
+11378	Foreman Thazz'ril	J	upright
+11518	Jergosh the Invoker	named	upright
+11543	TEST GEAR SHAMAN	left alone	unchanged
+11656	Warsong Peon	peons	hunched
+11680	Horde Scout	A	upright
+11681	Horde Deforester	peons	hunched
+11682	Warsong Grunt	A	upright
+11683	Warsong Shaman	A	upright
+11804	Twilight Keeper Havunth	named	upright
+11820	Locke Okarr	named	upright
+11821	Darn Talongrip	named	upright
+11829	Fahrak	named	upright
+11868	Sayoc	named	upright
+11880	Twilight Avenger	C	hunched
+11900	Brakkar	named	upright
+11901	Andruk	named	upright
+11946	Drek'Thar	named	upright
+11947	Captain Galvangar	named	upright
+11980	Zuluhed the Whacked	named	upright
+11998	Frostwolf Herald	D	upright
+12051	Frostwolf Legionnaire	D	upright
+12052	Frostwolf Warrior	D	upright
+12053	Frostwolf Guardian	D	upright
+12097	Frostwolf Quartermaster	D	upright
+12319	Burning Blade Toxicologist	C	hunched
+12320	Burning Blade Crusher	C	hunched
+12416	Blackwing Legionnaire	B	hunched
+12420	Blackwing Mage	B	hunched
+12421	[NOT USED] Blackwing Assassin	left alone	unchanged
+12458	Blackwing Taskmaster	B	hunched
+12459	Blackwing Warlock	B	hunched
+12462	[NOT USED] Blackwing Warlord	left alone	unchanged
+12470	[NOT USED] Death Talon Firetongue	left alone	unchanged
+12557	Grethok the Controller	named	upright
+12717	Muglash	named	upright
+12737	Mastok Wrilehiss	named	upright
+12740	Faustron	named	upright
+12757	Karang Amakkar	named	upright
+12776	Hraug	named	upright
+12794	Stone Guard Zarg	named	upright
+12796	Raider Bork	named	upright
+12797	Grunt Korf	named	upright
+12858	Torek	named	upright
+12859	Splintertree Raider	A	upright
+12862	Warsong Scout	A	upright
+12863	Warsong Runner	A	upright
+12864	Warsong Outrider	A	upright
+12877	Ertog Ragetusk	named	upright
+12903	Splintertree Guard	A	upright
+12923	Injured Soldier	H	hunched
+12943	Werg Thickblade	named	upright
+13019	Burning Blade Seer	C	hunched
+13079	Keetar	named	upright
+13081	Irondeep Raider	D	upright
+13089	Coldmine Guard	D	upright
+13097	Coldmine Surveyor	D	upright
+13099	Irondeep Explorer	D	upright
+13137	Lieutenant Rugba	named	upright
+13140	Commander Dardosh	named	upright
+13152	Commander Malgor	named	upright
+13176	Smith Regzar	named	upright
+13177	Vahgruk	named	upright
+13181	Wing Commander Mulverick	named	upright
+13316	Coldmine Peon	peons	hunched
+13328	Seasoned Guardian	D	upright
+13329	Seasoned Legionnaire	D	upright
+13330	Seasoned Warrior	D	upright
+13332	Veteran Guardian	D	upright
+13334	Veteran Legionnaire	D	upright
+13337	Veteran Warrior	D	upright
+13357	Frostwolf Mine Layer	D	upright
+13359	Frostwolf Bowman	D	upright
+13397	Irondeep Peon	peons	hunched
+13421	Champion Guardian	D	upright
+13425	Champion Legionnaire	D	upright
+13428	Champion Warrior	D	upright
+13440	Frostwolf Wolf Rider	D	upright
+13441	Frostwolf Wolf Rider Commander	D	upright
+13445	Great-father Winter	named	upright
+13449	Warmaster Garrick	named	upright
+13528	Frostwolf Reaver	D	upright
+13529	Seasoned Reaver	D	upright
+13530	Veteran Reaver	D	upright
+13531	Champion Reaver	D	upright
+13534	Seasoned Coldmine Guard	D	upright
+13535	Veteran Coldmine Guard	D	upright
+13536	Champion Coldmine Guard	D	upright
+13537	Seasoned Coldmine Surveyor	D	upright
+13538	Veteran Coldmine Surveyor	D	upright
+13539	Champion Coldmine Surveyor	D	upright
+13540	Seasoned Irondeep Explorer	D	upright
+13541	Veteran Irondeep Explorer	D	upright
+13542	Champion Irondeep Explorer	D	upright
+13543	Seasoned Irondeep Raider	D	upright
+13544	Veteran Irondeep Raider	D	upright
+13545	Champion Irondeep Raider	D	upright
+13597	Frostwolf Explosives Expert	D	upright
+13798	Jotek	named	upright
+13817	Voggah Deathgrip	named	upright
+13840	Warmaster Laggrond	named	upright
+13857	Horde Res Fixer	left alone	unchanged
+14142	Frostwolf Reclaimer	D	upright
+14285	Frostwolf Battleguard	D	upright
+14304	Kor'kron Elite	A	upright
+14375	Scout Stronghand	named	upright
+14377	Scout Tharr	named	upright
+14392	Overlord Runthak	named	upright
+14456	Blackwing Guardsman	B	hunched
+14522	Ur'dan	named	upright
+14523	Ulathek	named	upright
+14623	Warsong Gulch Battlemaster	A	upright
+14644	[PH] Horde Herald	left alone	unchanged
+14717	Horde Elite	A	upright
+14718	Horde Laborer	peons	hunched
+14737	Smith Slagtree	named	upright
+14746	[PH] Horde Tower Lieutenant	left alone	unchanged
+14754	Kelm Hargunth	named	upright
+14770	Dun Baldar North Warmaster	D	upright
+14771	Dun Baldar South Warmaster	D	upright
+14772	East Frostwolf Warmaster	D	upright
+14773	Iceblood Warmaster	D	upright
+14774	Icewing Warmaster	D	upright
+14775	Stonehearth Warmaster	D	upright
+14776	Tower Point Warmaster	D	upright
+14777	West Frostwolf Warmaster	D	upright
+14781	Captain Shatterskull	named	upright
+14843	Kruban Darkblade	named	upright
+14849	Darkmoon Faire Carnie	left alone	unchanged
+14859	Guard Taruc	named	upright
+14879	Arathi Basin Battlemaster	A	upright
+14893	Guard Kurall	named	upright
+14901	Peon	peons	hunched
+15012	Javnir Nashak	named	upright
+15105	Warsong Emissary	A	upright
+15106	Frostwolf Emissary	D	upright
+15115	Honored Ancestor	F	upright
+15136	Hammerfall Elite	A	upright
+15350	Horde Warbringer	A	upright
+15394	Hero of the Horde	A	upright
+15460	Grunt Maug	named	upright
+15539	General Zog	named	upright
+15612	Krug Skullsplit	named	upright
+15616	Orgrimmar Legion Grunt	A	upright
+15618	Orgrimmar Legion Hexxer	A	upright
+15619	silithus test mob	left alone	unchanged
+15696	War Effort Recruit	A	upright
+15700	Warlord Gorchuk	named	upright
+15736	Orgrimmar Commendation Officer	A	upright
+15776	Christmas Warchief Rend Blackhand	left alone	unchanged
+15791	Orc Male Winter Reveler	commoners	hunched
+15796	Christmas Goraluk Anvilcrack	left alone	unchanged
+15839	Might of Kalimdor Grunt	A	upright
+15840	Might of Kalimdor Sergeant	A	upright
+15845	Might of Kalimdor Captain	A	upright
+15852	Orgrimmar Elite Shieldguard	A	upright
+15853	Orgrimmar Elite Infantryman	A	upright
+15854	Orgrimmar Elite Cavalryman	A	upright
+15865	Might of Kalimdor Major	A	upright
+15908	Orgrimmar Reveler	commoners	hunched
+15972	Alterac Valley Battlemaster	A	upright
+16007	Orok Deathbane	named	upright
+16012	Mokvar	named	upright
+16076	Tharl Stonebleeder	named	upright
+16094	Durik	named	upright
+16156	Dark Touched Warrior	E	upright
+16255	Argent Scout	E	upright
+16359	Argent Messenger	E	upright
+16378	Argent Sentry	E	upright
+16494	Lieutenant Rukag	named	upright
+16540	Shadow Pillager	C	hunched
+16556	Orc Grunt UNUSED	left alone	unchanged
+16557	Orc Warlock UNUSED	left alone	unchanged
+16560	Orc Necrolyte UNUSED	left alone	unchanged
+16563	Warchief Blackhand UNUSED	left alone	unchanged
+16576	Overlord Hun Maimfist	named	upright
+16580	Thrallmar Grunt	A	upright
+16583	Rohok	named	upright
+16584	Watch Commander Krunk	named	upright
+16585	Cookie One-Eye	named	upright
+16589	Guard Captain Cragtar	named	upright
+16590	Injured Thrallmar Grunt	H	hunched
+16591	Thrallmar Peon	peons	hunched
+16599	Thrallmar Wolf Rider	A	upright
+16695	Gurak	named	upright
+16696	Krukk	named	upright
+16699	Shattered Hand Reaver	B	hunched
+16807	Grand Warlock Nethekurse	named	upright
+16846	Mag'har Grunt	D	upright
+16847	Debilitated Mag'har Grunt	H	hunched
+16848	Provisioner Braknar	named	upright
+16858	Grelag	named	upright
+16870	Shattered Hand Captain	B	hunched
+16893	Orgrimmar Celebrant	commoners	hunched
+16909	Bonechewer Savage	B	hunched
+16910	Mag'har Outrunner	D	upright
+16911	Mag'har Watcher	D	upright
+16912	Mag'har Hunter	D	upright
+16925	Bonechewer Raider	B	hunched
+16964	Warlord Morkh	named	upright
+16969	Bone Magus Warlor	named	upright
+17009	Durotan	named	upright
+17011	Blackhand the Destroyer	named	upright
+17012	Orgrim Doomhammer	named	upright
+17016	Dragonmaw Clan Soldier	B	hunched
+17017	Blackrock Clan Soldier	B	hunched
+17019	Frostwolf Clan Soldier	D	upright
+17021	Warsong Clan Soldier	A	upright
+17023	Shadow Council Enforcer	C	hunched
+17026	Grom Hellscream	named	upright
+17027	Rend Blackhand	named	upright
+17028	Maim Blackhand	named	upright
+17032	Varl Stonebleeder	named	upright
+17041	Orgrimmar Fireeater	G	hunched
+17062	Fel Orc Corpse	I	upright
+17072	Emissary Gormok	named	upright
+17081	Scout Bloodfist	named	upright
+17146	Kil'sorrow Spellbinder	C	hunched
+17147	Kil'sorrow Cultist	C	hunched
+17148	Kil'sorrow Deathsworn	C	hunched
+17256	Hellfire Channeler	C	hunched
+17271	Bonechewer Destroyer	B	hunched
+17296	Captain Boneshatter	named	upright
+17297	Scout Orgarr	named	upright
+17301	Shattered Hand Executioner	B	hunched
+17304	Overseer Gorthak	named	upright
+17370	Laughing Skull Enforcer	B	hunched
+17371	Shadowmoon Warlock	B	hunched
+17385	Shattered Hand Elite	B	hunched
+17386	Korgoth	named	upright
+17396	Shadowmoon Sorcerer	B	hunched
+17405	Krun Spinebreaker	named	upright
+17414	Shadowmoon Technician	B	hunched
+17416	Orc Captive	slaves	hunched
+17417	Mag'har Escort	D	upright
+17455	Bonechewer Beastmaster	B	hunched
+17469	Orc Grunt	A	upright
+17478	Bleeding Hollow Scryer	B	hunched
+17491	Laughing Skull Rogue	B	hunched
+17493	Stone Guard Stok'ton	named	upright
+17558	Caza'rez	named	upright
+17593	Hellfire Wolf Rider	A	upright
+17594	Captain Korfang	named	upright
+17623	Reaver Guard	B	hunched
+17624	Laughing Skull Warden	B	hunched
+17653	Shadowmoon Channeler	B	hunched
+17671	Shattered Hand Champion	B	hunched
+17695	Shattered Hand Assassin	B	hunched
+17852	Thrall	named	upright
+17876	Thrall	named	upright
+17932	Horde Grunt	A	upright
+17936	Horde Shaman	A	upright
+17937	Horde Peon	peons	hunched
+18043	Agitated Orc Spirit	F	upright
+18050	Bleeding Hollow Scryer (1)	B	hunched
+18051	Bonechewer Beastmaster (1)	B	hunched
+18052	Bonechewer Destroyer (1)	B	hunched
+18066	Farseer Kurkush	named	upright
+18067	Farseer Corhuk	named	upright
+18068	Farseer Margadesh	named	upright
+18071	Elementalist Untrag	named	upright
+18076	Grom Hellscream	named	upright
+18090	Captain Kroghan	named	upright
+18091	Messenger Gazgrigg	named	upright
+18106	Jorin Deadeye	named	upright
+18210	Mag'har Captive	slaves	hunched
+18229	Saurfang the Younger	named	upright
+18234	Elementalist Yal'hah	named	upright
+18240	Sunspring Villager	commoners	hunched
+18248	Nekthar	named	upright
+18261	Lantresor of the Blade	named	upright
+18273	Kilrath	named	upright
+18292	Bleeding Hollow Refugee	commoners	hunched
+18293	Sunspring Post Refugee	commoners	hunched
+18300	Elkay'gan the Mystic	named	upright
+18383	Kurgatok	named	upright
+18384	Malukaz	named	upright
+18386	Rokag	named	upright
+18397	Kil'sorrow Invader	C	hunched
+18407	Warden Bullrok	named	upright
+18414	Elder Yorley	named	upright
+18415	Elder Ungriz	named	upright
+18428	Mag'har Prisoner	slaves	hunched
+18439	Garokk	named	upright
+18443	Lookout Nodak	named	upright
+18489	Garadar Defender	D	upright
+18496	Dugar	named	upright
+18564	Horde Field Scout	A	upright
+18598	Orc Prisoner	slaves	hunched
+18608	Laughing Skull Enforcer (1)	B	hunched
+18610	Laughing Skull Rogue (1)	B	hunched
+18611	Laughing Skull Warden (1)	B	hunched
+18613	Orc Captive (1)	slaves	hunched
+18618	Shadowmoon Technician (1)	B	hunched
+18619	Shadowmoon Warlock (1)	B	hunched
+18620	Shadowmoon Channeler (1)	B	hunched
+18632	Cabal Executioner	C	hunched
+18633	Cabal Acolyte	C	hunched
+18635	Cabal Deathsworn	C	hunched
+18636	Cabal Assassin	C	hunched
+18640	Cabal Warlock	C	hunched
+18658	Kil'sorrow Ritualist	C	hunched
+18662	Orc Ancestor	F	upright
+18688	Ancient Orc Ancestor	F	upright
+18705	Mawg Grimshot	named	upright
+18716	Shadowy Initiate	F	upright
+18718	Shadowy Hunter	F	upright
+18720	Shadowmaster Grieve	named	upright
+18732	Grandmaster Vorpil	named	upright
+18747	Krugosh	named	upright
+18769	Young Thrall (Equipped)	named	upright
+18794	Cabal Ritualist	C	hunched
+18829	Hellfire Warder	C	hunched
+18891	Spy To'gun	named	upright
+18950	Orgrimmar Grunt	A	upright
+18959	Dod'ss	named	upright
+18960	Rungor	named	upright
+18962	Bar Talet	named	upright
+18972	Orgrimmar Shaman	A	upright
+18973	Stonebreaker Grunt	A	upright
+18984	Trag	named	upright
+18989	Stonebreaker Guard	A	upright
+19002	Gardok Ripjaw	named	upright
+19011	Osrok the Immovable	named	upright
+19013	Vanteg	named	upright
+19015	Mathar G'ochar	named	upright
+19048	Stonebreaker Peon	peons	hunched
+19068	Garadar Wolf Rider	D	upright
+19087	[PH] Gossip NPC Orc Male, Christmas	left alone	unchanged
+19103	[PH] Gossip NPC Orc Male, Lunar Festival	left alone	unchanged
+19117	[PH] Gossip NPC, Orc Male	left alone	unchanged
+19144	Mag'har Refugee	commoners	hunched
+19150	Orc Refugee	commoners	hunched
+19158	Garadar Guard Captain	D	upright
+19175	Orc Commoner	commoners	hunched
+19196	Cro Threadstrong	named	upright
+19208	Summoned Cabal Acolyte	C	hunched
+19209	Summoned Cabal Deathsworn	C	hunched
+19253	Lieutenant General Orion	named	upright
+19254	Warlord Dar'toon	named	upright
+19255	General Krakork	named	upright
+19256	Sergeant Shatterskull	named	upright
+19274	Ushtug the Temporary	named	upright
+19317	Drek'Gol	named	upright
+19319	Innkeeper Darg Bloodclaw	named	upright
+19322	Argent Guardian	E	upright
+19333	Grokom Deatheye	named	upright
+19339	Korthul	named	upright
+19341	Grutah	named	upright
+19342	Krek Cragcrush	named	upright
+19343	Trop Rendlimb	named	upright
+19347	Tredge	named	upright
+19348	Targrom	named	upright
+19355	Shadowmoon Peon	peons	hunched
+19362	Kor'kron Defender	A	upright
+19364	Kor'kron Rider	A	upright
+19401	Wing Commander Brack	named	upright
+19410	Shattered Hand Neophyte	B	hunched
+19411	Shattered Hand Warlock	B	hunched
+19413	Shattered Hand Mage	B	hunched
+19422	Bleeding Hollow Necrolyte	B	hunched
+19424	Bleeding Hollow Tormentor	B	hunched
+19425	Orgrimmar Peon	peons	hunched
+19426	Peon Overseer	A	upright
+19432	Injured Grunt	H	hunched
+19436	Supply Master Broog	named	upright
+19449	Thunderlord Grunt	D	upright
+19457	Grillok "Darkeye"	named	upright
+19471	Old Orok	named	upright
+19472	Threlc	named	upright
+19474	Karnaze	named	upright
+19476	Lor	named	upright
+19502	Lower City Healer	E	upright
+19503	Cabal Agent	C	hunched
+19559	Mondul	named	upright
+19561	Hagash the Blind	named	upright
+19562	Peon Bolgar	J	upright
+19592	Kor'kron Warrior	A	upright
+19594	Kor'kron Honor Guard	A	upright
+19604	Drek'Thar	named	upright
+19606	Grek	named	upright
+19614	Malukaz in Wolf Regalia	named	upright
+19647	Thrall	named	upright
+19683	Ogath the Mad	named	upright
+19749	Shadowmoon Specter	F	upright
+19751	Vengeful Shadowmoon Wraith	F	upright
+19772	Spirit Sage Gartok	named	upright
+19862	Urtrak	named	upright
+19910	Gargok	named	upright
+20002	Hurlog Horde	named	upright
+20022	Kelm Hargunth	named	upright
+20080	Galgrom	named	upright
+20081	Bortega	named	upright
+20124	Kradu Grimblade	named	upright
+20200	Netherstorm Battlemaster	A	upright
+20269	Montok Redhands	named	upright
+20500	Olrokk	named	upright
+20541	Orc Prisoner (1)	slaves	hunched
+20548	Thrall (1)	named	upright
+20550	Young Thrall (Equipped) (1)	named	upright
+20568	Grand Warlock Nethekurse (1)	named	upright
+20575	Reaver Guard (1)	B	hunched
+20580	Shattered Hand Assassin (1)	B	hunched
+20584	Shattered Hand Champion (1)	B	hunched
+20585	Shattered Hand Executioner (1)	B	hunched
+20590	Shattered Hand Reaver (1)	B	hunched
+20638	Cabal Acolyte (1)	C	hunched
+20639	Cabal Assassin (1)	C	hunched
+20641	Cabal Deathsworn (1)	C	hunched
+20642	Cabal Executioner (1)	C	hunched
+20645	Cabal Ritualist (1)	C	hunched
+20649	Cabal Warlock (1)	C	hunched
+20653	Grandmaster Vorpil (1)	named	upright
+20659	Spy To'gun (1)	named	upright
+20660	Summoned Cabal Acolyte (1)	C	hunched
+20661	Summoned Cabal Deathsworn (1)	C	hunched
+20872	Deathforge Summoner	C	hunched
+20878	Deathforge Guardian	C	hunched
+20884	Deathforge Cultist	C	hunched
+20995	Shadowmoon Villager	commoners	hunched
+21024	Earthmender Torlok	named	upright
+21049	Spirit of the Past	F	upright
+21081	Mok'Nathal Hunter	D	upright
+21082	Krugash	named	upright
+21083	Erool	named	upright
+21084	Braagor	named	upright
+21085	Ragar	named	upright
+21103	Spiritcaller Grakosh	named	upright
+21105	Spiritcaller Roxnak	named	upright
+21106	Spiritcaller Skrash	named	upright
+21117	Gor'drek	named	upright
+21147	Tor'chunk Twoclaws	named	upright
+21153	Kor'kron Wyvern Rider	A	upright
+21183	Oronok Torn-heart	named	upright
+21188	Thadok	named	upright
+21192	Kugnar	named	upright
+21207	Summoner Skartax	named	upright
+21256	Vurtok Axebreaker	named	upright
+21276	Kil'sorrow Agent	C	hunched
+21291	Grom'tor, Son of Oronok	named	upright
+21292	Ar'tor, Son of Oronok	named	upright
+21293	Borak, Son of Oronok	named	upright
+21300	Fel Corrupter	C	hunched
+21302	Shadow Council Warlock	C	hunched
+21318	Spirit of Ar'tor	named	upright
+21332	Spirit Hunter	F	upright
+21336	Gedrah	named	upright
+21356	Designer Island Bear Orc Leader [PH]	left alone	unchanged
+21359	Blood Guard Gulmok	named	upright
+21361	Designer Island Orc Trainee [PH]	left alone	unchanged
+21382	Wyrmcult Zealot	C	hunched
+21388	Designer Island Horde [PH]	left alone	unchanged
+21412	Designer Island Horde Leader	left alone	unchanged
+21415	Designer Island Horde Archer [PH]	left alone	unchanged
+21475	Scout Zagran	named	upright
+21476	Mokthar Grimblade	named	upright
+21496	Dertrok	named	upright
+21642	Alrumi	named	upright
+21647	Shadowmoon Sorcerer (1)	B	hunched
+21660	Cabal Abjurist	C	hunched
+21661	Cabal Skirmisher	C	hunched
+21662	Cabal Tomb-Raider	C	hunched
+21685	Oronok Torn-heart	named	upright
+21686	Borak, Son of Oronok	named	upright
+21687	Grom'tor, Son of Oronok	named	upright
+21692	Cansis	named	upright
+21725	Kagrosh	named	upright
+21747	Orc Necrolyte	B	hunched
+21749	Shadowmoon Scout	B	hunched
+21750	Orc Warlock	B	hunched
+21752	Warchief Blackhand	named	upright
+21753	Shadow Council Felsworn	C	hunched
+21754	Shadow Council Zealot	C	hunched
+21769	Overlord Or'barokh	named	upright
+21788	Shadowmoon Zealot	B	hunched
+21795	Shadowmoon Harbinger	B	hunched
+21797	Ancient Shadowmoon Spirit	F	upright
+21810	Wyrmcult Hewer	C	hunched
+21895	Taerek	named	upright
+21902	Cabal Spell-weaver	C	hunched
+21907	Cabal Initiate	C	hunched
+21950	Garm Wolfbrother	named	upright
+21951	Thunderlord Clan Sub-Chief	D	upright
+21972	Shadowy Disguise Male Transform	left alone	unchanged
+21998	Kor'kron Wind Rider	A	upright
+22004	Leoroxx	named	upright
+22019	Kolphis Darkscale	named	upright
+22043	Sergeant Kargrul	named	upright
+22098	Grizzled Gladiator	A	upright
+22205	Lord Corruptor	named	upright
+22217	Felstorm Corruptor	C	hunched
+22231	Zezzak	named	upright
+22254	Wrath Corruptor	C	hunched
+22312	Spiritcaller Dohgar	named	upright
+22341	Deathshadow Acolyte	C	hunched
+22342	Deathshadow Spellbinder	C	hunched
+22343	Deathshadow Archon	C	hunched
+22359	Wyrmcult Aspirant	C	hunched
+22363	Deathshadow Warlock	C	hunched
+22372	Mok'Nathal Spirit	F	upright
+22378	Cabal Interrogator	C	hunched
+22407	Caravan Defender	A	upright
+22433	Ja'y Nosliw	named	upright
+22455	Sky-Master Maxxor	named	upright
+22468	Ogrin	named	upright
+22489	Grunt Grahk	named	upright
+22516	Eye of the Storm Battlemaster	A	upright
+22522	Unkillable Test Dummy 73 Warrior RAID SPECIAL	left alone	unchanged
+22530	Champion Coldmine Guard (1)	D	upright
+22532	Champion Coldmine Surveyor (1)	D	upright
+22534	Champion Irondeep Explorer (1)	D	upright
+22536	Champion Irondeep Raider (1)	D	upright
+22538	Champion Legionnaire (1)	D	upright
+22543	Dun Baldar North Warmaster (1)	D	upright
+22545	Dun Baldar South Warmaster (1)	D	upright
+22548	East Frostwolf Warmaster (1)	D	upright
+22549	Frostwolf Herald (1)	D	upright
+22552	Frostwolf Wolf Rider Commander (1)	D	upright
+22560	Iceblood Warmaster (1)	D	upright
+22562	Icewing Warmaster (1)	D	upright
+22571	Smith Regzar (1)	named	upright
+22573	Stonehearth Warmaster (1)	D	upright
+22580	Tower Point Warmaster (1)	D	upright
+22589	Veteran Guardian (1)	D	upright
+22592	Veteran Reaver (1)	D	upright
+22596	West Frostwolf Warmaster (1)	D	upright
+22598	Wing Commander Mulverick (1)	named	upright
+22602	[PH] Horde Herald (1)	left alone	unchanged
+22603	[PH] Horde Tower Lieutenant (1)	left alone	unchanged
+22606	Captain Galvangar (1)	named	upright
+22609	Champion Guardian (1)	D	upright
+22612	Champion Reaver (1)	D	upright
+22613	Commander Dardosh <old> (1)	named	upright
+22617	Commander Malgor (1)	named	upright
+22622	Frostwolf Battleguard (1)	D	upright
+22623	Frostwolf Explosives Expert (1)	D	upright
+22624	Frostwolf Mine Layer (1)	D	upright
+22638	Voggah Deathgrip (1)	named	upright
+22639	Warmaster Garrick (1)	named	upright
+22640	Warmaster Laggrond (1)	named	upright
+22641	Drek'Thar (1)	named	upright
+22647	Frostwolf Emissary (1)	D	upright
+22648	Frostwolf Quartermaster (1)	D	upright
+22649	Frostwolf Warrior (1)	D	upright
+22650	Grelkor (1)	named	upright
+22654	Rarck (1)	named	upright
+22664	Seasoned Warrior (1)	D	upright
+22665	Frostwolf Legionnaire (1)	D	upright
+22669	Veteran Warrior (1)	D	upright
+22673	Champion Warrior (1)	D	upright
+22674	Frostwolf Guardian (1)	D	upright
+22676	Frostwolf Reaver (1)	D	upright
+22677	Frostwolf Reclaimer (1)	D	upright
+22679	Frostwolf Wolf Rider (1)	D	upright
+22683	Keetar (1)	named	upright
+22688	Seasoned Legionnaire (1)	D	upright
+22707	Lieutenant Rugba (1)	named	upright
+22715	Seasoned Guardian (1)	D	upright
+22718	Seasoned Reaver (1)	D	upright
+22720	Veteran Legionnaire (1)	D	upright
+22723	Jotek (1)	named	upright
+22730	Coldmine Guard (1)	D	upright
+22733	Coldmine Peon (1)	peons	hunched
+22734	Coldmine Surveyor (1)	D	upright
+22739	Frostwolf Bowman (1)	D	upright
+22741	Irondeep Explorer (1)	D	upright
+22745	Irondeep Peon (1)	peons	hunched
+22746	Irondeep Raider (1)	D	upright
+22752	Seasoned Coldmine Guard (1)	D	upright
+22754	Seasoned Coldmine Surveyor (1)	D	upright
+22755	Seasoned Irondeep Explorer (1)	D	upright
+22757	Seasoned Irondeep Raider (1)	D	upright
+22771	Veteran Coldmine Guard (1)	D	upright
+22773	Veteran Coldmine Surveyor (1)	D	upright
+22774	Veteran Irondeep Explorer (1)	D	upright
+22776	Veteran Irondeep Raider (1)	D	upright
+22871	Teron Gorefiend	named	upright
+22882	Shadowmoon Deathshaper	B	hunched
+22886	Black Temple Captive	slaves	hunched
+22945	Shadowmoon Blood Mage	B	hunched
+23018	Shadowmoon Houndmaster	B	hunched
+23030	Dragonmaw Sky Stalker	B	hunched
+23047	Shadowmoon Soldier	B	hunched
+23049	Shadowmoon Weapon Master	B	hunched
+23126	[UNUSED] Boss Teron Gorefiend (Mounted)	left alone	unchanged
+23129	Fel Orc Illusion (Male)	left alone	unchanged
+23147	Shadowmoon Grunt	B	hunched
+23154	Mana-debt Slave	slaves	hunched
+23237	Bonechewer Blood Prophet	B	hunched
+23280	Agadai	named	upright
+23291	Chief Overseer Mudlump	J	upright
+23330	Dragonmaw Wind Reaver	B	hunched
+23340	Murg "Oldie" Muckjaw	named	upright
+23346	Wing Commander Mulverick	named	upright
+23393	Deathshadow Agent	C	hunched
+23509	Spirit of the Past	F	upright
+23565	Turgore	named	upright
+23605	Bron	named	upright
+23607	[PH] Brewfest Orc Reveler	left alone	unchanged
+23634	[PH] Darkmoon Faire Carnie APPEARANCE F	left alone	unchanged
+23745	Garg	named	upright
+23766	Morgom	named	upright
+24024	Kraz	named	upright
+24309	[PH] Gossip NPC Orc Male, Halloween	left alone	unchanged
+24444	Kraz's Corpse	I	upright
+24498	Cort Gorestein	named	upright
+24501	Drohn's Distillery Apprentice	G	hunched
+24881	Karrtog	named	upright
+24984	Christmas Grand Warlock Nethekurse	left alone	unchanged
+24985	Christmas Grandmaster Vorpil	left alone	unchanged
+25145	Budd's Bodyguard	E	upright
+25151	Samuro	named	upright
+25242	Warsong Battleguard	A	upright
+25243	Warsong Honor Guard	A	upright
+25252	Horde Grunt (Northrend)	left alone	unchanged
+25257	Saurfang the Younger	named	upright
+25270	Warsong Peon	peons	hunched
+25272	Sauranok the Mystic	named	upright
+25273	Warsong Recruitment Officer	A	upright
+25274	Armorer Orkuruk	named	upright
+25275	Warsong Blacksmith	A	upright
+25279	Overlord Razgor	named	upright
+25286	Warsong Wind Rider	A	upright
+25326	Overlord Bor'gorok	named	upright
+25327	Quartermaster Holgoth	named	upright
+25329	Gorge the Corpsegrinder	named	upright
+25337	Warsong Standard Bearer	A	upright
+25338	Warsong Caravan Guard	A	upright
+25340	Dead Caravan Guard Transform	left alone	unchanged
+25341	Dead Caravan Worker Transform	left alone	unchanged
+25344	Seer Cragh Grimtusk	named	upright
+25345	Earthen Ring Horde Disguise	left alone	unchanged
+25348	Vision of Thrall	named	upright
+25359	Force-Commander Steeljaw	named	upright
+25374	Ortrosh	named	upright
+25379	Warden Nork Bloodfrenzy	named	upright
+25384	Steeljaw's Corpse	I	upright
+25414	Warsong Hold Warrior	A	upright
+25439	Warsong Scout	A	upright
+25440	Scout Tungok	named	upright
+25446	Warsong Captain	A	upright
+25526	Naked Caravan Guard - Orc Male Transform	left alone	unchanged
+25530	Naked Caravan Worker - Orc Male Transform	left alone	unchanged
+25586	Warsong Orc Disguise Male Transform	left alone	unchanged
+25607	Farmer Torp	named	upright
+25609	En'kilah Necrolord	C	hunched
+25610	Scourge Prisoner	slaves	hunched
+25730	En'kilah Necrolord	C	hunched
+25751	High Overlord Saurfang	named	upright
+25806	Loot Crazed Poacher	G	hunched
+25857	Festival Flamekeeper Costume: Orc	left alone	unchanged
+25866	Twilight Flameguard	C	hunched
+25875	Midsummer Celebrant Costume: Orc	left alone	unchanged
+25884	Ashenvale Flame Keeper	I	upright
+25923	Arathi Flame Keeper	I	upright
+25925	Badlands Flame Keeper	I	upright
+25926	Blade's Edge Flame Keeper	I	upright
+25927	Burning Steppes Flame Keeper	I	upright
+25934	Hellfire Peninsula Flame Keeper	I	upright
+25937	Nagrand Flame Keeper	I	upright
+25938	Shadowmoon Valley Flame Keeper	I	upright
+25941	Swamp of Sorrows Flame Keeper	I	upright
+25942	Terokkar Forest Flame Keeper	I	upright
+25943	The Barrens Flame Keeper	I	upright
+25970	Fire Dancer	G	hunched
+25974	Master Fire Dancer	G	hunched
+25979	Loot Crazed Hunter	G	hunched
+25994	Flame Eater	G	hunched
+26044	Durkot Wolfbrother	named	upright
+26109	Off-duty Battleguard	A	upright
+26112	Bor'gorok Peon	peons	hunched
+26113	Master Flame Eater	G	hunched
+26180	Blood Guard Roh'kill	named	upright
+26183	Kor'kron Elite	A	upright
+26221	Earthen Ring Elder	E	upright
+26379	Overlord Agmar	named	upright
+26415	Senior Sergeant Juktok	named	upright
+26441	Envoy Ripfang	named	upright
+26486	Horde Warrior	D	upright
+26564	Borus Ironbender	named	upright
+26565	Agmar's Siegesmith	A	upright
+26574	Valnok Windrager	named	upright
+26580	Quartermaster Gakzug	named	upright
+26603	Kor'kron Windrager	A	upright
+26617	Grunt Tar'yug	named	upright
+26618	Captain Gort	named	upright
+26649	Messenger Torvus	named	upright
+26655	High Cultist Zangus	named	upright
+26666	Scout Vor'takh	named	upright
+26798	Commander Kolurg	named	upright
+26839	Conquest Hold Legionnaire	A	upright
+26850	Numo Spiritbreeze	named	upright
+26852	Kragh	named	upright
+26864	Conquest Hold Outrider	A	upright
+26868	Provisioner Lorkran	named	upright
+26869	Pit-Fighting Spectator	G	hunched
+26886	Kraz	named	upright
+26938	Groll	named	upright
+26941	Brokkan Bear-Arms	named	upright
+26981	Crog Steelspine	named	upright
+26985	Barracks Master Harga	named	upright
+27021	Tradesman Kontor	named	upright
+27058	Korag Keeneye	named	upright
+27063	Vrok	named	upright
+27067	Drigoth	named	upright
+27073	Bor'gorok Battleguard	A	upright
+27106	Injured Warsong Warrior	H	hunched
+27109	Injured Warsong Proxy	left alone	unchanged
+27118	Conquest Hold Raider	A	upright
+27120	Raider Captain Kronn	named	upright
+27124	[TDB] Killcredit Quest XXXXX	left alone	unchanged
+27125	Barracks Master Rhekku	named	upright
+27133	Seer Yagnar	named	upright
+27204	Captain Bonemaw	named	upright
+27266	Sergeant Thurkin	named	upright
+27388	Sergeant Nazgrim	named	upright
+27422	Lurz	named	upright
+27423	Grekk	named	upright
+27424	Conquest Hold Marauder	A	upright
+27425	Darrok	named	upright
+27432	Warsong Hold Peon	peons	hunched
+27451	Commander Bargok	named	upright
+27456	Conquest Hold Skirmisher	A	upright
+27457	Skirmisher Corpse	I	upright
+27463	Wounded Skirmisher	H	hunched
+27470	Conquest Hold Grunt	A	upright
+27488	Lohger	named	upright
+27493	Sergeant Bonesnap	named	upright
+27500	Conquest Hold Berserker	A	upright
+27532	General Khazgar	named	upright
+27550	Conquest Hold Champion	A	upright
+27553	Kor'kron Vanguard	A	upright
+27557	Warsong Elite	A	upright
+27558	Warsong Peon	peons	hunched
+27559	Kor'kron Windrager	A	upright
+27563	Centurion Kaggrum	named	upright
+27565	Gurtor	named	upright
+27665	Kor'kron Pillager	A	upright
+27708	General Gorlok	named	upright
+27718	Horgrenn Hellcleave	named	upright
+27748	Conquest Hold Defender	A	upright
+27749	Horde Conscript	A	upright
+27751	Captain Drayzen	named	upright
+27804	Golluck Rockfist	named	upright
+27918	Horde Recruiter	A	upright
+27919	Herald of the Horde	A	upright
+27947	Horde Commander	A	upright
+28028	Argent Shieldman	E	upright
+28041	Argent Soldier	E	upright
+28046	Korg the Cleaver	named	upright
+28063	Conquest Hold Windrager	A	upright
+28244	Eitrigg	named	upright
+28392	Death Knight Initiate	E	upright
+28406	Death Knight Initiate	E	upright
+28430	DK (Orc Male)	left alone	unchanged
+28489	Disciple of Blood	C	hunched
+28501	Ronakada	named	upright
+28613	Orgrimmar Wolf Rider	A	upright
+28792	Noggra	named	upright
+28865	Ebon Watch Guardian	E	upright
+29072	Kug Ironjaw	named	upright
+29101	Death Knight Champion	E	upright
+29106	Death Knight Champion	E	upright
+29202	Knight of the Ebon Blade	E	upright
+29251	Kor	named	upright
+29253	Koloth	named	upright
+29519	Unworthy Initiate	E	upright
+29651	Boktar Bloodfury	named	upright
+29757	Kabarg Windtamer	named	upright
+29833	Dark Touched Warrior (1)	E	upright
+29916	Field Corpse (Type A)	I	upright
+29942	Warsong Hold Grunt	A	upright
+29944	Peon Gakra	J	upright
+30070	Initiate Gahark	named	upright
+30102	Amphitheater Spectator	G	hunched
+30179	Twilight Apostle	C	hunched
+30195	Ebon Blade Prisoner	slaves	hunched
+30199	Ebon Blade Knight	E	upright
+30397	Commander Kolurg (1)	named	upright
+30472	Olut Alegut	named	upright
+30567	Strand of the Ancients Envoy	A	upright
+30610	War-Hunter Molog	named	upright
+30618		left alone	unchanged
+30619	Wintergrasp Peon	peons	hunched
+30735	Kul Inkspiller	named	upright
+30739	Warsong Champion	A	upright
+30752	Orgrim's Hammer Gunner	A	upright
+30754	Orgrim's Hammer Crew	A	upright
+30755	Kor'kron Reaver	A	upright
+30824	Sky-Reaver Korm Blackscar	named	upright
+30840	Munch	named	upright
+31042	Death Knight Adept	E	upright
+31055	Captain Galvangar (2)	named	upright
+31085	Sky-Reaver Klum	named	upright
+31091	Commander Dardosh	named	upright
+31094	Knight of the Ebon Blade	E	upright
+31151	Tactical Officer Kilrath	named	upright
+31240	Warlord Hork Strongbrow	named	upright
+31273	Dying Berserker	H	hunched
+31285	(Wrathgate Horde) Warsong Elite	A	upright
+31318	Death Knight Adept	E	upright
+31325	Death Knight Adept	E	upright
+31328	Fleeing Horde Soldier	H	hunched
+31397	Saronite Mine Slave	slaves	hunched
+31416	Orgrimmar Grunt	A	upright
+31417	Kor'kron Elite	A	upright
+31420	Karus	named	upright
+31421	Koma	named	upright
+31422	Soran	named	upright
+31426	Doras	named	upright
+31430	Auctioneer Thathung	named	upright
+31431	Overlord Runthak	named	upright
+31434	Orc Commoner	commoners	hunched
+31435	Warsong Raider	A	upright
+31471	Twilight Apostle (1)	C	hunched
+31563	Warsong Battleguard	A	upright
+31564	Warsong Battleguard	A	upright
+31654	Horde Demolitionist	A	upright
+31726	Grunt Gritch	named	upright
+31739	Warsong Battleguard	A	upright
+31819	Drek'Thar (2)	named	upright
+31825	Wing Commander Mulverick (2)	named	upright
+31829	West Frostwolf Warmaster (2)	D	upright
+31832	Kor'kron Infantry	A	upright
+31833	Kor'kron Squad Leader	A	upright
+31834	Ground Commander Xutjja	named	upright
+31882	Kor'kron Infiltrator	A	upright
+31891	Kor'kron Transport Pilot	A	upright
+31904	Veteran Reaver (2)	D	upright
+31909	Tower Point Warmaster (2)	D	upright
+31928	Champion Coldmine Guard (2)	D	upright
+31930	Champion Coldmine Surveyor (2)	D	upright
+31933	Champion Guardian (2)	D	upright
+31935	Champion Irondeep Explorer (2)	D	upright
+31937	Champion Irondeep Raider (2)	D	upright
+31939	Champion Legionnaire (2)	D	upright
+31943	Champion Reaver (2)	D	upright
+31945	Champion Warrior (2)	D	upright
+31947	Coldmine Guard (2)	D	upright
+31950	Coldmine Peon (2)	peons	hunched
+31951	Coldmine Surveyor (2)	D	upright
+31952	Commander Dardosh <old> (2)	named	upright
+31956	Commander Malgor (2)	named	upright
+31967	Dun Baldar North Warmaster (2)	D	upright
+31969	Dun Baldar South Warmaster (2)	D	upright
+31972	East Frostwolf Warmaster (2)	D	upright
+31976	Frostwolf Battleguard (2)	D	upright
+31978	Frostwolf Bowman (2)	D	upright
+31979	Frostwolf Emissary (2)	D	upright
+31980	Frostwolf Explosives Expert (2)	D	upright
+31981	Frostwolf Guardian (2)	D	upright
+31982	Frostwolf Herald (2)	D	upright
+31983	Frostwolf Legionnaire (2)	D	upright
+31984	Frostwolf Mine Layer (2)	D	upright
+31986	Frostwolf Quartermaster (2)	D	upright
+31987	Frostwolf Reaver (2)	D	upright
+31988	Frostwolf Reclaimer (2)	D	upright
+31992	Frostwolf Warrior (2)	D	upright
+31993	Frostwolf Wolf Rider (2)	D	upright
+31994	Frostwolf Wolf Rider Commander (2)	D	upright
+31999	Grelkor (2)	named	upright
+32007	Iceblood Warmaster (2)	D	upright
+32009	Icewing Warmaster (2)	D	upright
+32012	Irondeep Explorer (2)	D	upright
+32016	Irondeep Peon (2)	peons	hunched
+32017	Irondeep Raider (2)	D	upright
+32025	Jotek (2)	named	upright
+32026	Keetar (2)	named	upright
+32038	Lieutenant Rugba (2)	named	upright
+32052	Rarck (2)	named	upright
+32058	Seasoned Coldmine Guard (2)	D	upright
+32060	Seasoned Coldmine Surveyor (2)	D	upright
+32063	Seasoned Guardian (2)	D	upright
+32065	Seasoned Irondeep Explorer (2)	D	upright
+32067	Seasoned Irondeep Raider (2)	D	upright
+32069	Seasoned Legionnaire (2)	D	upright
+32073	Seasoned Reaver (2)	D	upright
+32075	Seasoned Warrior (2)	D	upright
+32080	Smith Regzar (2)	named	upright
+32087	Stonehearth Warmaster (2)	D	upright
+32122	Veteran Coldmine Guard (2)	D	upright
+32124	Veteran Coldmine Surveyor (2)	D	upright
+32126	Veteran Guardian (2)	D	upright
+32128	Veteran Irondeep Explorer (2)	D	upright
+32130	Veteran Irondeep Raider (2)	D	upright
+32132	Veteran Legionnaire (2)	D	upright
+32135	Veteran Warrior (2)	D	upright
+32137	Voggah Deathgrip (2)	named	upright
+32251	Shokavis	named	upright
+32252	Wanathan	named	upright
+32259	Void Summoner	C	hunched
+32275	Wracked Prisoner	slaves	hunched
+32296	Stone Guard Mukar	named	upright
+32301	Warbringer Davos Rioht	named	upright
+32307	Warsong Guard	A	upright
+32309	Ebon Knight	E	upright
+32315	High Overlord Saurfang	named	upright
+32321	Green Warrior	B	hunched
+32367	Kor'kron Elite	A	upright
+32412	Mato	named	upright
+32476	Copperpot Goon	G	hunched
+32488	Ebon Blade Vindicator	E	upright
+32510	Warsong Battleguard	A	upright
+32600	Dalaran Visitor	commoners	hunched
+32601	Dalaran Visitor	commoners	hunched
+32602	Dalaran Visitor	commoners	hunched
+32615	Horde Warbringer	A	upright
+32649	Gorky	named	upright
+32697	Dak'hal the Black	named	upright
+32702	Drog Skullbreaker	named	upright
+32743	Willard Blauvelt	named	upright
+32809	Borean Tundra Flame Keeper	I	upright
+32837	Noblegarden Merchant	commoners	hunched
+32870	The Real Ronakada	named	upright
+33306	Orgrimmar Valiant	A	upright
+33361	Mokra the Skullcrusher	named	upright
+33405	Akinos	named	upright
+33425	Horde Engineer [PH]	left alone	unchanged
+33459	Orgrimmar Champion	A	upright
+33460	Orgrimmar Valiant	A	upright
+33461	Orgrimmar Aspirant	A	upright
+33466	Silvermoon Aspirant	A	upright
+33498	Maloric	named	upright
+33503	Horde Commander [PH]	left alone	unchanged
+33520	[ph] Tournament - Mounted Combatant - Valiant Test	left alone	unchanged
+33521	[ph] Tournament - Mounted Combatant - Champion Test	left alone	unchanged
+33695	Cultist Bombardier	C	hunched
+33762	Crok Scourgebane	named	upright
+33764	OCL Test Creature	left alone	unchanged
+33805	Horde Defender [PH]	left alone	unchanged
+33822	Twilight Guardian	C	hunched
+33824	Twilight Shadowblade	C	hunched
+33828	Twilight Guardian (1)	C	hunched
+33831	Twilight Shadowblade (1)	C	hunched
+33962	Turned Champion	E	upright
+34444	Thrakgar	named	upright
+34450	Harkzog	named	upright
+34458	Gorgrim Shadowcleave	named	upright
+34477	Cheerful Orc Spirit	F	upright
+34505	Copperpot Goon	G	hunched
+34546	Orc Scout	A	upright
+34859	Orcish Coliseum Spectator	G	hunched
+34918	Kor'kron Guard	A	upright
+34922	Overlord Agmar	named	upright
+34949	Isle of Conquest Envoy	A	upright
+34951	Isle of Conquest Envoy	A	upright
+34955	Karg Skullgore	named	upright
+34977	Argent Crusade Spectator	G	hunched
+35003	Horde Gunship Captain	A	upright
+35017	Gorom Warfang	named	upright
+35021	Marog	named	upright
+35022	Orgo Ribcrusher	named	upright
+35127	Cult Assassin	left alone	unchanged
+35251	Ghostly Orc Celebrant	F	upright
+35314	Orgrimmar Champion	A	upright
+35405	Overlord Agmar (1)	named	upright
+35407	Kor'kron Guard (1)	A	upright
+35460	Kor'kron Elite	A	upright
+35492	Zephyr Guard	E	upright
+35572	Mokra the Skullcrusher	named	upright
+35692	Gorgrim Shadowcleave (1)	named	upright
+35693	Gorgrim Shadowcleave (2)	named	upright
+35694	Gorgrim Shadowcleave (3)	named	upright
+35695	Harkzog (1)	named	upright
+35696	Harkzog (2)	named	upright
+35697	Harkzog (3)	named	upright
+35740	Thrakgar (1)	named	upright
+35741	Thrakgar (2)	named	upright
+35742	Thrakgar (3)	named	upright
+35837	Dead Orc Scout	I	upright
+35882	Orc Survivor	commoners	hunched
+35893	Kilag Gorefang	named	upright
+35894	Orc Scout	A	upright
+35917	Kilag Gorefang	named	upright
+35918	Orc Scout	A	upright
+36042	Orc Scout	A	upright
+36063	Orc Scout	A	upright
+36089	Mokra the Skullcrusher (1)	named	upright
+36100	Orc Scout	A	upright
+36104	Orc Battlesworn	A	upright
+36112	Scout Brax	named	upright
+36117	Kilag Gorefang	named	upright
+36124	Harkzog	named	upright
+36128	Frostwyrm Rider	E	upright
+36164	Kor'kron Reaver	A	upright
+36169	[DND] Bor'gorok Peon	left alone	unchanged
+36208	Xerash Fireblade	named	upright
+36213	Kor'kron Overseer	A	upright
+36217	Overseer Kraggosh	named	upright
+36273	Bragor Bloodfist	named	upright
+36417	Kilag Gorefang	named	upright
+36421	Orc Survivor	commoners	hunched
+36422	Orc Scout	A	upright
+36423	Orc Battlesworn	A	upright
+36424	Scout Brax	named	upright
+36432	Chawg	named	upright
+36464	Chawg	named	upright
+36465	Chawg	named	upright
+36770	Horde Slave	slaves	hunched
+36792	[PH] Unused Quarry Overseer	left alone	unchanged
+36957	Kor'kron Reaver	A	upright
+36971	Orgrim's Hammer Crew	A	upright
+37032	Kor'kron Defender	A	upright
+37072	Rogg	named	upright
+37101	Horde Warbringer - Orgrimmar Appearance (DND)	left alone	unchanged
+37129	Crok Scourgebane	named	upright
+37146	Kor'kron Sniper	A	upright
+37189	Kor'kron General	A	upright
+37244	Captain Galvangar (3)	named	upright
+37246	Champion Coldmine Guard (3)	D	upright
+37248	Champion Coldmine Surveyor (3)	D	upright
+37251	Champion Guardian (3)	D	upright
+37253	Champion Irondeep Explorer (3)	D	upright
+37255	Champion Irondeep Raider (3)	D	upright
+37257	Champion Legionnaire (3)	D	upright
+37261	Champion Reaver (3)	D	upright
+37263	Champion Warrior (3)	D	upright
+37265	Coldmine Guard (3)	D	upright
+37268	Coldmine Peon (3)	peons	hunched
+37269	Coldmine Surveyor (3)	D	upright
+37270	Commander Dardosh <old> (3)	named	upright
+37274	Commander Malgor (3)	named	upright
+37283	Drek'Thar (3)	named	upright
+37286	Dun Baldar North Warmaster (3)	D	upright
+37288	Dun Baldar South Warmaster (3)	D	upright
+37291	East Frostwolf Warmaster (3)	D	upright
+37295	Frostwolf Battleguard (3)	D	upright
+37297	Frostwolf Bowman (3)	D	upright
+37298	Frostwolf Emissary (3)	D	upright
+37299	Frostwolf Explosives Expert (3)	D	upright
+37300	Frostwolf Guardian (3)	D	upright
+37301	Frostwolf Herald (3)	D	upright
+37302	Frostwolf Legionnaire (3)	D	upright
+37303	Frostwolf Mine Layer (3)	D	upright
+37305	Frostwolf Quartermaster (3)	D	upright
+37306	Frostwolf Reaver (3)	D	upright
+37307	Frostwolf Reclaimer (3)	D	upright
+37311	Frostwolf Warrior (3)	D	upright
+37312	Frostwolf Wolf Rider (3)	D	upright
+37313	Frostwolf Wolf Rider Commander (3)	D	upright
+37318	Grelkor (3)	named	upright
+37326	Iceblood Warmaster (3)	D	upright
+37328	Icewing Warmaster (3)	D	upright
+37331	Irondeep Explorer (3)	D	upright
+37335	Irondeep Peon (3)	peons	hunched
+37336	Irondeep Raider (3)	D	upright
+37345	Jotek (3)	named	upright
+37346	Keetar (3)	named	upright
+37358	Lieutenant Rugba (3)	named	upright
+37373	Rarck (3)	named	upright
+37379	Seasoned Coldmine Guard (3)	D	upright
+37381	Seasoned Coldmine Surveyor (3)	D	upright
+37384	Seasoned Guardian (3)	D	upright
+37386	Seasoned Irondeep Explorer (3)	D	upright
+37388	Seasoned Irondeep Raider (3)	D	upright
+37390	Seasoned Legionnaire (3)	D	upright
+37394	Seasoned Reaver (3)	D	upright
+37396	Seasoned Warrior (3)	D	upright
+37401	Smith Regzar (3)	named	upright
+37408	Stonehearth Warmaster (3)	D	upright
+37435	Tower Point Warmaster (3)	D	upright
+37446	Veteran Coldmine Guard (3)	D	upright
+37448	Veteran Coldmine Surveyor (3)	D	upright
+37451	Veteran Guardian (3)	D	upright
+37453	Veteran Irondeep Explorer (3)	D	upright
+37455	Veteran Irondeep Raider (3)	D	upright
+37457	Veteran Legionnaire (3)	D	upright
+37461	Veteran Reaver (3)	D	upright
+37463	Veteran Warrior (3)	D	upright
+37465	Voggah Deathgrip (3)	named	upright
+37468	West Frostwolf Warmaster (3)	D	upright
+37482	Wing Commander Mulverick (3)	named	upright
+37577	Freed Horde Slave	slaves	hunched
+37581	Gorkun Ironskull	named	upright
+37584	Coliseum Champion	A	upright
+37592	Gorkun Ironskull	named	upright
+37607	Gorkun Ironskull (1)	named	upright
+37618	Gorkun Ironskull (1)	named	upright
+37620	Freed Horde Slave (1)	slaves	hunched
+37624	Coliseum Champion (1)	A	upright
+37649	Horde Slave (1)	slaves	hunched
+37658	[PH] Unused Quarry Overseer (1)	left alone	unchanged
+37713	Deathwhisper Torturer	C	hunched
+37813	Deathbringer Saurfang	named	upright
+37825	Kor'kron Overseer	A	upright
+37833	Sky-Reaver Korm Blackscar	named	upright
+37869	Orgrimmar Grunt	A	upright
+37920	Kor'kron Reaver	A	upright
+37930	Warsong Peon	peons	hunched
+37967	Ebon Blade Commander	E	upright
+37996	Ebon Champion	E	upright
+38000	Crok Scourgebane (1)	named	upright
+38026	Deathwhisper Torturer (1)	C	hunched
+38050	Orgrimmar Grunt	A	upright
+38087	Kor'kron Defender (1)	A	upright
+38093	Kor'kron Sniper (1)	A	upright
+38158	[PH] Orgrimmar Mage	left alone	unchanged
+38181	Haragg the Unseen	named	upright
+38194	Torgo the Elder	named	upright
+38402	Deathbringer Saurfang (1)	named	upright
+38404	Kor'kron Reaver (1)	A	upright
+38491	Kor'kron Lieutenant	A	upright
+38495	Kor'kron Lieutenant (1)	A	upright
+38505	Knight of the Ebon Blade	E	upright
+38533	General Warhowl	named	upright
+38582	Deathbringer Saurfang (2)	named	upright
+38583	Deathbringer Saurfang (3)	named	upright
+38679	Kor'kron Reaver (2)	A	upright
+38680	Kor'kron Reaver (3)	A	upright
+39044	Orc Battlesworn	A	upright
+39058	[PH] Orc Firefighter	left alone	unchanged
+39063	Chawg	named	upright
+39064	Orc Survivor	commoners	hunched
+39066	Kilag Gorefang	named	upright
+39067	Scout Brax	named	upright
+39068	Orc Scout	A	upright
+39090	Durak Flamespeaker	named	upright
+39328	Doomsayer	C	hunched
+39343	Orgrimmar Citizen	commoners	hunched
+39448	Blood Guard Torek	named	upright
+39591	Orc Battlesworn	A	upright
+39609	Kor'kron Loyalist	A	upright
+39632	Orgrimmar Citizen	commoners	hunched
+39648	Doomsday Cultist	C	hunched
+39655	Orc Survivor	commoners	hunched
+39757	Cultist Kagarn	named	upright
+39758	Cultist Agtar	named	upright
+39861	Worried Citizen	commoners	hunched
+39934	Zeppelin Sentry	A	upright
+40891	Dranosh'ar Laborer	peons	hunched
+40893	Dranosh'ar Fisherman	peons	hunched
+41621	Commander Thorak	named	upright
+42141	Gunship Grunt	A	upright
+43567	Korm Bonegrind	named	upright
+112051	Frostwolf Legionnaire	D	upright
+112794	Stone Guard Zarg	named	upright
+112796	Raider Bork	named	upright
+113081	Irondeep Raider	D	upright
+113089	Coldmine Guard	D	upright
+113097	Coldmine Surveyor	D	upright
+113099	Irondeep Explorer	D	upright
+113181	Wing Commander Mulverick	named	upright
+113316	Coldmine Peon	peons	hunched
+113359	Frostwolf Bowman	D	upright
+113397	Irondeep Peon	peons	hunched
+115350	Horde Warbringer	A	upright
+122730	Coldmine Guard (1)	D	upright
+122733	Coldmine Peon (1)	peons	hunched
+122734	Coldmine Surveyor (1)	D	upright
+122739	Frostwolf Bowman (1)	D	upright
+122741	Irondeep Explorer (1)	D	upright
+122745	Irondeep Peon (1)	peons	hunched
+122746	Irondeep Raider (1)	D	upright
+131947	Coldmine Guard (2)	D	upright
+131950	Coldmine Peon (2)	peons	hunched
+131951	Coldmine Surveyor (2)	D	upright
+131978	Frostwolf Bowman (2)	D	upright
+132012	Irondeep Explorer (2)	D	upright
+132016	Irondeep Peon (2)	peons	hunched
+132017	Irondeep Raider (2)	D	upright
+182753	Kor'kron Honor Guard	A	upright
+182754	Kor'kron Honor Guard	A	upright
+182755	Kor'kron Warrior	A	upright
+182756	Kor'kron Warrior	A	upright
+182757	Kor'kron Warrior	A	upright
+182758	Kor'kron Warrior	A	upright
+182759	Kor'kron Warrior	A	upright
+182760	Kor'kron Warrior	A	upright
+182761	Kor'kron Warrior	A	upright
+182762	Kor'kron Warrior	A	upright
+182763	Kor'kron Warrior	A	upright
+182764	Kor'kron Warrior	A	upright
+182765	Kor'kron Warrior	A	upright
+182766	Kor'kron Warrior	A	upright
+182767	Kor'kron Warrior	A	upright
+182768	Kor'kron Warrior	A	upright
+182769	Kor'kron Warrior	A	upright
+182770	Kor'kron Warrior	A	upright
+182771	Kor'kron Warrior	A	upright
+182772	Kor'kron Warrior	A	upright
+215350	Horde Warbringer	A	upright
+616255	Argent Scout	E	upright
+616359	Argent Messenger	E	upright
+616494	Lieutenant Rukag	named	upright
+902207	F-220 Fel Orc Drake Rider	left alone	unchanged
+902215	F-220 Wyvern Rider	left alone	unchanged
+902233	F-220 HD Rider Rend Blackhand	left alone	unchanged
+9100004	Heroic Searing Blade Cultist	C	hunched
+9100005	Heroic Searing Blade Enforcer	C	hunched
+9100006	Heroic Searing Blade Warlock	C	hunched
+9100008	Heroic Jergosh the Invoker	named	upright
+9100018	Mythic Searing Blade Cultist	C	hunched
+9100019	Mythic Searing Blade Enforcer	C	hunched
+9100020	Mythic Searing Blade Warlock	C	hunched
+9100022	Mythic Jergosh the Invoker	named	upright
+9100405	Heroic Targorr the Dread	named	upright
+9100416	Mythic Targorr the Dread	named	upright
+9100516	Heroic Twilight Elementalist	C	hunched
+9100517	Heroic Twilight Reaver	C	hunched
+9100526	Heroic Twilight Lord Kelris	named	upright
+9100550	Mythic Twilight Elementalist	C	hunched
+9100551	Mythic Twilight Reaver	C	hunched
+9100560	Mythic Twilight Lord Kelris	named	upright
+9101102	Heroic Oro Eyegouge	named	upright
+9101144	Mythic Oro Eyegouge	named	upright
+9101411	Heroic Commander Gor'shak	named	upright
+9101421	Heroic Jaz	named	upright
+9101463	Heroic Gorosh the Dervish	named	upright
+9101527	Mythic Commander Gor'shak	named	upright
+9101537	Mythic Jaz	named	upright
+9101579	Mythic Gorosh the Dervish	named	upright
+9101700	Heroic Scarshield Acolyte	B	hunched
+9101701	Heroic Scarshield Infiltrator	B	hunched
+9101702	Heroic Scarshield Legionnaire	B	hunched
+9101703	Heroic Scarshield Spellbinder	B	hunched
+9101704	Heroic Scarshield Warlock	B	hunched
+9101710	Heroic Scarshield Raider	B	hunched
+9101716	Heroic Firebrand Darkweaver	B	hunched
+9101717	Heroic Firebrand Grunt	B	hunched
+9101718	Heroic Firebrand Invoker	B	hunched
+9101725	Heroic Bloodaxe Raider	B	hunched
+9101726	Heroic Bloodaxe Summoner	B	hunched
+9101727	Heroic Bloodaxe Warmonger	B	hunched
+9101728	Heroic Firebrand Dreadweaver	B	hunched
+9101729	Heroic Firebrand Legionnaire	B	hunched
+9101730	Heroic Firebrand Pyromancer	B	hunched
+9101736	Heroic Bloodaxe Evoker	B	hunched
+9101737	Heroic Bloodaxe Veteran	B	hunched
+9101742	Heroic Blackhand Dragon Handler	B	hunched
+9101743	Heroic Blackhand Dreadweaver	B	hunched
+9101745	Heroic Blackhand Veteran	B	hunched
+9101748	Heroic Summoned Blackhand Dreadweaver	B	hunched
+9101749	Heroic Summoned Blackhand Veteran	B	hunched
+9101752	Heroic Blackhand Thug	B	hunched
+9101754	Heroic Blackhand Assassin	B	hunched
+9101755	Heroic Blackhand Elite	B	hunched
+9101756	Heroic Blackhand Iron Guard	B	hunched
+9101767	Heroic Warchief Rend Blackhand	named	upright
+9101774	Heroic Quartermaster Zigris	named	upright
+9101780	Heroic Bannok Grimaxe	named	upright
+9101783	Heroic Ghok Bashguud	named	upright
+9101787	Heroic Jed Runewatcher	named	upright
+9101788	Heroic Goraluk Anvilcrack	named	upright
+9101800	Heroic Blackhand Incarcerator	B	hunched
+9101801	Mythic Scarshield Acolyte	B	hunched
+9101802	Mythic Scarshield Infiltrator	B	hunched
+9101803	Mythic Scarshield Legionnaire	B	hunched
+9101804	Mythic Scarshield Spellbinder	B	hunched
+9101805	Mythic Scarshield Warlock	B	hunched
+9101811	Mythic Scarshield Raider	B	hunched
+9101817	Mythic Firebrand Darkweaver	B	hunched
+9101818	Mythic Firebrand Grunt	B	hunched
+9101819	Mythic Firebrand Invoker	B	hunched
+9101826	Mythic Bloodaxe Raider	B	hunched
+9101827	Mythic Bloodaxe Summoner	B	hunched
+9101828	Mythic Bloodaxe Warmonger	B	hunched
+9101829	Mythic Firebrand Dreadweaver	B	hunched
+9101830	Mythic Firebrand Legionnaire	B	hunched
+9101831	Mythic Firebrand Pyromancer	B	hunched
+9101837	Mythic Bloodaxe Evoker	B	hunched
+9101838	Mythic Bloodaxe Veteran	B	hunched
+9101843	Mythic Blackhand Dragon Handler	B	hunched
+9101844	Mythic Blackhand Dreadweaver	B	hunched
+9101846	Mythic Blackhand Veteran	B	hunched
+9101849	Mythic Summoned Blackhand Dreadweaver	B	hunched
+9101850	Mythic Summoned Blackhand Veteran	B	hunched
+9101853	Mythic Blackhand Thug	B	hunched
+9101855	Mythic Blackhand Assassin	B	hunched
+9101856	Mythic Blackhand Elite	B	hunched
+9101857	Mythic Blackhand Iron Guard	B	hunched
+9101868	Mythic Warchief Rend Blackhand	named	upright
+9101875	Mythic Quartermaster Zigris	named	upright
+9101881	Mythic Bannok Grimaxe	named	upright
+9101884	Mythic Ghok Bashguud	named	upright
+9101888	Mythic Jed Runewatcher	named	upright
+9101889	Mythic Goraluk Anvilcrack	named	upright
+9101901	Mythic Blackhand Incarcerator	B	hunched
+9103009	Bonechewer Destroyer (2)	B	hunched
+9103013	Bonechewer Beastmaster (2)	B	hunched
+9103014	Bleeding Hollow Scryer (2)	B	hunched

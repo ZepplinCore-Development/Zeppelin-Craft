@@ -6,6 +6,7 @@ Commands:
     zep creature elite      Run Elite Scaler
     zep creature heroic     Generate heroic & mythic creature templates
     zep creature mythic-outland  Generate Outland Mythic creatures
+    zep creature posture    Hunched or upright body per orc male NPC (ACI-458)
     zep creature all        Run all creature scaling scripts
 """
 
@@ -256,6 +257,57 @@ def creature_immunity(ctx, output, target, quiet):
         click.echo(click.style(f"Output written: {output_path}", fg='green'))
     except Exception as e:
         raise click.ClickException(f"Failed: {e}")
+
+
+@creature.command('posture')
+@click.option('--check', 'check_only', is_flag=True, help='Write nothing; compare the live rows with the list')
+@click.pass_context
+def creature_posture(ctx, check_only):
+    """Hunched or upright body per orc male NPC (ACI-458).
+
+    Reads cli/lib/creature/data/orc_male_posture.tsv (entry, name, group, posture) and writes the DBC and world
+    SQL in zep-creatures. An NPC missing from the list stays upright and is reported: add its line and run again.
+    Apply the two DBC files first, export both tables, then the world file, build PATCH-Z, restart.
+
+    \b
+    Examples:
+        zep world creature posture
+        zep world creature posture --check
+    """
+    from commands.sql import run_mysql_query
+    from commands.terrain import _dbc_query
+    from lib.creature import posture
+
+    def rows(result):
+        ok, out = result
+        if not ok:
+            raise click.ClickException(out)
+        return [line.split('\t') for line in out.splitlines()[1:]]
+
+    def world(q):
+        return rows(run_mysql_query(q))
+
+    def dbc(q):
+        return rows(_dbc_query(q))
+
+    if check_only:
+        bad, count = posture.check(world, dbc)
+        click.echo('Entries that can show an orc male: ' + ', '.join(f'{k} {v}' for k, v in sorted(count.items())))
+        for b in bad:
+            click.echo(f'  WRONG {b[0]} {b[1]}: wanted {b[2]}, displays {b[3]}')
+        if bad:
+            raise click.ClickException(f'{len(bad)} entries can show the wrong body')
+        click.echo(click.style('Every entry has the body its line lists', fg='green'))
+        return
+    p = posture.plan(world, dbc)
+    files = posture.write(ctx.obj['craft_root'], p, [r[0] for r in world('SHOW COLUMNS FROM creature_model_info')],
+                          {t: [r[0] for r in dbc(f'SHOW COLUMNS FROM {t}')] for t in ('creaturemodeldata', 'creaturedisplayinfo')})
+    click.echo(f'{len(p["whole"])} displays repointed, {len(p["copy"])} copied')
+    for label in ('unlisted', 'missing'):
+        if p[label]:
+            click.echo(f'{label}: {p[label]}')
+    for f in files:
+        click.echo(f'Written: {f}')
 
 
 @creature.command('all')
