@@ -26,6 +26,7 @@
 59400,59499,Outland Normal Dungeon Loot,
 59700,59799,Outland Raid Loot,
 59800,59899,Northrend Normal Dungeon Loot,
+59900,59999,Azeroth Heroic/Mythic Hand-made Dungeon Loot,"59900-59903 Verek (Heroic Fang + Pelt, Mythic Fang + Pelt) [ACI-572] | Next item: 59904 (60000 is a used reference_loot_template entry)"
 60100,60199,Northrend Raid Loot,
 60200,61199,Azeroth Heroic Dungeon Loot (F-013 AUTO),"1000 IDs reserved by zep world item generate --tier azeroth --difficulty heroic"
 61200,62199,Azeroth Mythic Dungeon Loot (F-013 AUTO),"1000 IDs reserved by zep world item generate --tier azeroth --difficulty mythic"
