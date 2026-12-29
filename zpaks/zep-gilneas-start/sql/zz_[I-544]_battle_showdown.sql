@@ -119,6 +119,7 @@ INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_
   (3847401, 9, 6, 0, 0, 0, 100, 0, 3000, 3000, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Prince Liam Greymane - "We succeeded, father ..."'),
   (3847401, 9, 7, 0, 0, 0, 100, 0, 4000, 4000, 0, 0, 0, 1, 2, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Prince Liam Greymane - "We took back our city ... We have ..."'),
   (3847401, 9, 8, 0, 0, 0, 100, 0, 3000, 3000, 0, 0, 0, 37, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Prince Liam Greymane - dies'),
+  (38474, 0, 2, 0, 54, 0, 100, 0, 0, 0, 0, 0, 0, 41, 0, 0, 0, 0, 0, 0, 9, 38218, 0, 110, 0, 0, 0, 0, 0, 'Prince Liam Greymane - a march Liam 38218 still within 110 yd is gone: one Liam in the square'),
   (38474, 0, 0, 0, 54, 0, 100, 0, 0, 0, 0, 0, 0, 80, 3847400, 2, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Prince Liam Greymane - summoned by Sylvanas''s showdown - run in (I-544)'),
   (38474, 0, 1, 0, 34, 0, 100, 0, 8, 1, 0, 0, 0, 80, 3847401, 2, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Prince Liam Greymane - arrived beside the line of fire - jump, arrow, last words (I-544)');
 

@@ -17,7 +17,8 @@
 -- of them are level 10 against level 12-13 Forsaken, and the square holds ~45 of them), and waits (MOVEMENT_PAUSE) whenever no player is within 30 yd,
 -- so a player who falls behind or dies is waited for. On reaching point 48 (WAYPOINT_REACHED 48,
 -- WAYPOINT_ENDED as a backup; the list refuses a second start) he yells, King Genn Greymane 38470
--- yells line 2. Being near Sylvanas starts the showdown (zz_[I-544]_battle_showdown.sql), and that
+-- yells line 2, Liam sends the player to Lorna, runs back down the street and is gone 15.5 s after
+-- his yell: the showdown has its own Liam 38474, who dies there. Being near Sylvanas starts the showdown (zz_[I-544]_battle_showdown.sql), and that
 -- pays credit 38854 to everyone in the square. The march pays none: the showdown starts only for
 -- players without the credit, so a march credit would skip it.
 -- Stall nets: Liam and the militia are 15 min timed summons.
@@ -68,7 +69,7 @@ INSERT INTO smart_scripts (`entryorguid`, `source_type`, `id`, `link`, `event_ty
 (38218, 0, 5, 0, 54, 0, 100, 0, 0, 0, 0, 0, 0, 0, 12, 382210, 3, 900000, 0, 0, 3, 1, 0, 0, 0, 0, 3, 0, 0, 0, 'Prince Liam Greymane - summoned - Gilnean Militia for the player (personal)'),
 (38218, 0, 6, 0, 54, 0, 100, 0, 0, 0, 0, 0, 0, 0, 12, 382210, 3, 900000, 0, 0, 3, 1, 0, 0, 0, 0, -1, -5, 0, 0, 'Prince Liam Greymane - summoned - Gilnean Militia for the player (personal)'),
 (38218, 0, 7, 0, 54, 0, 100, 0, 0, 0, 0, 0, 0, 0, 12, 382210, 3, 900000, 0, 0, 3, 1, 0, 0, 0, 0, 1, -5, 0, 0, 'Prince Liam Greymane - summoned - Gilnean Militia for the player (personal)'),
-(38218, 0, 8, 0, 102, 0, 100, 0, 1, 30, 5000, 2500, 2500, 0, 235, 3000, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Prince Liam Greymane - no player within 30 yd - hold the march'),
+(38218, 0, 8, 0, 102, 1, 100, 0, 1, 30, 5000, 2500, 2500, 0, 235, 3000, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Prince Liam Greymane - no player within 30 yd - hold the march (phase 1: not while he leaves the square)'),
 (38218, 0, 9, 0, 34, 0, 100, 0, 2, 6, 3821800, 0, 0, 0, 1, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'Prince Liam Greymane - point 6 (Merchant Square) - "Attack!"'),
 (38218, 0, 10, 21, 34, 0, 100, 0, 2, 14, 3821800, 0, 0, 0, 1, 12, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'Prince Liam Greymane - point 14 - "Push them back!"'),
 (38218, 0, 11, 12, 34, 0, 100, 0, 2, 21, 3821800, 0, 0, 0, 1, 9, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'Prince Liam Greymane - point 21 - abominations ahead'),
@@ -86,13 +87,18 @@ INSERT INTO smart_scripts (`entryorguid`, `source_type`, `id`, `link`, `event_ty
 (3821800, 9, 5, 0, 0, 0, 100, 0, 8000, 8000, 0, 0, 0, 0, 1, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'Prince Liam Greymane - speech 5 "NEVER SURRENDER"'),
 (3821800, 9, 6, 0, 0, 0, 100, 0, 3000, 3000, 0, 0, 0, 0, 1, 6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'Prince Liam Greymane - "FOR GILNEAS!!!"'),
 (3821800, 9, 7, 0, 0, 0, 100, 0, 1000, 1000, 0, 0, 0, 0, 8, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Prince Liam Greymane - defensive: fights what attacks him, keeps marching'),
-(3821800, 9, 8, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 0, 232, 3821800, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Prince Liam Greymane - lead the assault (waypoint_data 3821800, run)'),
+(3821800, 9, 8, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 0, 211, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Prince Liam Greymane - keeps the script phase through every evade'),
+(3821800, 9, 9, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 0, 22, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Prince Liam Greymane - phase 1: row 8 holds the march for the player'),
+(3821800, 9, 10, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 0, 232, 3821800, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Prince Liam Greymane - lead the assault (waypoint_data 3821800, run)'),
 -- 3821801: victory at the cathedral square
-(3821801, 9, 0, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Prince Liam Greymane - passive: he holds the square and no longer chases the Forsaken (a chase kept the rest of this list from the player)'),
-(3821801, 9, 1, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 0, 1, 14, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'Prince Liam Greymane - "The square is ours!"'),
-(3821801, 9, 3, 0, 0, 0, 100, 0, 4000, 4000, 0, 0, 0, 0, 1, 2, 0, 0, 0, 0, 0, 19, 38470, 200, 0, 0, 0, 0, 0, 0, 'Prince Liam Greymane - King Genn Greymane 38470 yells "Block their retreat, Liam!"'),
-(3821801, 9, 4, 0, 0, 0, 100, 0, 36000, 36000, 0, 0, 0, 0, 1, 15, 0, 0, 0, 0, 0, 23, 0, 0, 0, 0, 0, 0, 0, 0, 'Prince Liam Greymane - whisper the player to report to Lorna (the showdown and its credit are over by then)'),
-(3821801, 9, 5, 0, 0, 0, 100, 0, 8000, 8000, 0, 0, 0, 0, 41, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Prince Liam Greymane - despawn');
+(3821801, 9, 0, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 0, 22, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Prince Liam Greymane - phase 0: row 8 no longer stops him'),
+(3821801, 9, 1, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 0, 117, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Prince Liam Greymane - no evade (a passive creature evades home when its combat ends)'),
+(3821801, 9, 2, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Prince Liam Greymane - passive: he no longer chases the Forsaken (a chase kept the rest of this list from the player)'),
+(3821801, 9, 3, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 0, 1, 14, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'Prince Liam Greymane - "The square is ours!"'),
+(3821801, 9, 4, 0, 0, 0, 100, 0, 3000, 3000, 0, 0, 0, 0, 1, 2, 0, 0, 0, 0, 0, 19, 38470, 200, 0, 0, 0, 0, 0, 0, 'Prince Liam Greymane - King Genn Greymane 38470 yells "Block their retreat, Liam!"'),
+(3821801, 9, 5, 0, 0, 0, 100, 0, 2500, 2500, 0, 0, 0, 0, 1, 15, 0, 0, 0, 0, 0, 23, 0, 0, 0, 0, 0, 0, 0, 0, 'Prince Liam Greymane - whisper the player to report to Lorna, before the showdown kills Liam 38474'),
+(3821801, 9, 6, 0, 0, 0, 100, 0, 1500, 1500, 0, 0, 0, 0, 232, 3821801, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Prince Liam Greymane - runs off to block the retreat (waypoint_data 3821801)'),
+(3821801, 9, 7, 0, 0, 0, 100, 0, 8500, 8500, 0, 0, 0, 0, 41, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Prince Liam Greymane - despawn about 80 yd down the street, before Liam 38474 runs in (I-544)');
 
 -- ============================================================
 -- 3. Gilnean Militia 382210: Genn's wave vs Liam's squad
@@ -130,7 +136,7 @@ INSERT INTO conditions (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry`,
 -- ============================================================
 -- 4. Liam's route: waypoint_data 3821800 (run, navmesh-pathed legs; stops B/C/E pause 3/6/3 s)
 -- ============================================================
-DELETE FROM waypoint_data WHERE id = 3821800;
+DELETE FROM waypoint_data WHERE id IN (3821800, 3821801);
 INSERT INTO waypoint_data (`id`, `point`, `position_x`, `position_y`, `position_z`, `orientation`, `velocity`, `delay`, `smoothTransition`, `move_type`, `action`, `action_chance`, `wpguid`) VALUES
 (3821800, 1, -1401.80, 1263.24, 37.11, NULL, 0, 0, 0, 1, 0, 100, 0),
 (3821800, 2, -1408.00, 1280.00, 36.56, NULL, 0, 0, 0, 1, 0, 100, 0),
@@ -179,7 +185,15 @@ INSERT INTO waypoint_data (`id`, `point`, `position_x`, `position_y`, `position_
 (3821800, 45, -1692.93, 1559.60, 20.31, NULL, 0, 0, 0, 1, 0, 100, 0),
 (3821800, 46, -1679.20, 1561.87, 21.72, NULL, 0, 0, 0, 1, 0, 100, 0),
 (3821800, 47, -1672.00, 1568.00, 20.65, NULL, 0, 0, 0, 1, 0, 100, 0),
-(3821800, 48, -1664.00, 1578.67, 20.92, NULL, 0, 0, 0, 1, 0, 100, 0); -- stop end
+(3821800, 48, -1664.00, 1578.67, 20.92, NULL, 0, 0, 0, 1, 0, 100, 0), -- stop end
+-- 3821801: after the victory he leaves the way he came (points 47-41 of the march)
+(3821801, 1, -1672.00, 1568.00, 20.65, NULL, 0, 0, 0, 1, 0, 100, 0),
+(3821801, 2, -1679.20, 1561.87, 21.72, NULL, 0, 0, 0, 1, 0, 100, 0),
+(3821801, 3, -1692.93, 1559.60, 20.31, NULL, 0, 0, 0, 1, 0, 100, 0),
+(3821801, 4, -1706.67, 1557.33, 18.51, NULL, 0, 0, 0, 1, 0, 100, 0),
+(3821801, 5, -1728.00, 1555.20, 17.45, NULL, 0, 0, 0, 1, 0, 100, 0),
+(3821801, 6, -1748.27, 1548.44, 18.69, NULL, 0, 0, 0, 1, 0, 100, 0),
+(3821801, 7, -1768.53, 1541.69, 19.38, NULL, 0, 0, 0, 1, 0, 100, 0);
 
 -- ============================================================
 -- 5. Lines: Prince Liam Greymane 38218 (Neltharion creature_text, French/duplicate variants
