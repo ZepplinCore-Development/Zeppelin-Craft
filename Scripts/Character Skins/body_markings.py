@@ -793,6 +793,9 @@ def split_markings(files, query, preview=None, table=None, extra=False):
             if extra and (race, g, kind) in LEAF_ARMS:
                 layer = leaf_arms(atlas(race, g, donor), layer, atlas(race, g, LEAF_ARMS[(race, g, kind)]))
                 how += ' - whole arms'
+            if extra and (race, g, kind) in LEAF_LEGS:
+                layer = leaf_legs(atlas(race, g, donor), layer, atlas(race, g, LEAF_LEGS[(race, g, kind)]))
+                how += ' - whole legs'
             if extra and (race, g, kind) in ROUND2_DROP:
                 layer = drop_regions(layer, ROUND2_DROP[(race, g, kind)])
                 how += ' - ' + ', '.join(ROUND2_DROP[(race, g, kind)])
@@ -1325,14 +1328,56 @@ def leaf_arms(donor, layer, shape, lo=22, hi=48, width=256, height=320, zoom=8):
     # paint that shows: green, light (a bead is dark), away from the line's dark rim
     seen = (green > 25) & (form[..., 0] > 95) & (a > 0.9)
     seen[LEAF_SPLIT:] = ndimage.binary_erosion(seen[LEAF_SPLIT:])
+    layer = np.array(layer)
+    layer[:height, :width] = np.dstack([fill_paint(rgb, seen), a * 255]).round().clip(0, 255).astype(np.uint8)
+    return layer
+
+
+def fill_paint(rgb, seen):
+    """The paint where it is `seen`, and everywhere else the colour of the nearest seen paint."""
     fill = None
     for sigma in (24, 8, 3):
         w = ndimage.gaussian_filter(seen.astype(np.float32), sigma)[..., None]
         blur = np.dstack([ndimage.gaussian_filter(rgb[..., k] * seen, sigma) for k in range(3)]) / np.maximum(w, 1e-6)
         fill = blur if fill is None else fill + np.clip(w / 0.1, 0, 1) * (blur - fill)
     keep = ndimage.gaussian_filter(seen.astype(np.float32), 0.7)[..., None] * seen[..., None]
+    return fill + keep * (rgb - fill)
+
+
+# ACI-456: the same cords cross the branched design on the lower leg. Traced on colour 30 in texels of the 512 atlas, 's' =
+# sharp corner: the stem on the calf, then clockwise the outer and inner branch of each side. The parts under the cords
+# join what shows between them. The tips end above row 448: the foot region starts there and bends them into a tick.
+LEAF_LEGS = {(4, 1, n): 30 for n in (116, 117, 118)}
+LEAF_LEG = [
+    (382.6, 371.6, 's'), (387.4, 371.6, 's'), (387.6, 377.6), (391.7, 383.4), (396.7, 388), (405.3, 393), (416, 398.7),
+    (427.4, 405.5), (440.3, 413.9), (447, 418), (455, 422.5), (463, 427.2), (469, 430), (474, 432.3, 's'),
+    (465, 430), (457.5, 426.8), (450, 423.9), (440, 419.3), (431, 414.6), (416, 406.2), (406.4, 400.2, 's'),
+    (411, 407.3), (416.7, 414), (419.9, 420.5), (421.3, 427.6), (422.6, 432.8), (423.5, 440), (422.6, 443.5),
+    (418.9, 447.4, 's'), (417.3, 443.5), (416.7, 439.4), (415.6, 432.8), (414.2, 426.6), (411.4, 419.8), (408.1, 413.7),
+    (401.7, 406.2), (396, 399), (389.6, 392.6), (386.4, 388.4), (385.1, 386.7, 's'),
+    (383.1, 388.7), (380.3, 393), (373.1, 400.1), (366.7, 407.6), (362.1, 414), (358.9, 419.8), (356.4, 425.1),
+    (354.6, 432.3), (353.1, 440), (352.6, 443.8), (351.9, 447.4, 's'), (348.7, 445), (346.9, 441), (347.1, 435.9),
+    (348.1, 430.9), (349.4, 425.1), (351, 418.7), (353.9, 412.6), (358.9, 405.9), (363.7, 400.1, 's'),
+    (356, 404.8), (346.7, 410.1), (339.6, 414.2), (332, 417.8), (325, 421), (318.5, 424), (311, 427.4), (304, 430),
+    (296, 432.3, 's'), (301, 429.5), (307, 426.5), (315.6, 421.8), (326, 416.1), (336, 409.8),
+    (346, 403.4), (356, 397), (366, 391.9), (376, 386.2), (380.6, 381.6), (382.6, 377.6)]
+
+
+def leaf_legs(donor, layer, shape, zoom=8):
+    """512 RGBA layer with the lower-leg design redrawn whole from the trace, in `donor`'s own paint. Everything else
+    below the knee lines goes: cord and bead scraps, and the piece of a faint side line that only green had."""
+    from PIL import ImageDraw
+    x0, y0, x1, y1 = 256, 320, 512, 512
+    rgb, form = (np.asarray(v, np.float32)[y0:y1, x0:x1, :3] for v in (donor, shape))
+    im = Image.new('L', ((x1 - x0) * zoom, (y1 - y0) * zoom))
+    ImageDraw.Draw(im).polygon([((x - x0) * zoom, (y - y0) * zoom) for x, y in outline(LEAF_LEG)], fill=255)
+    a = np.asarray(im.resize((x1 - x0, y1 - y0), Image.BOX), np.float32) / 255
+    seen = ndimage.binary_erosion((form[..., 1] - form[..., 0] > 45) & (a > 0.9))
     layer = np.array(layer)
-    layer[:height, :width] = np.dstack([fill + keep * (rgb - fill), a * 255]).round().clip(0, 255).astype(np.uint8)
+    layer[381:, x0:] = 0
+    layer[368:381, 345:425] = 0
+    new = np.dstack([fill_paint(rgb, seen), a * 255]).round().clip(0, 255).astype(np.uint8)
+    layer[y0:y1, x0:x1][a > 0] = new[a > 0]
     return layer
 
 
