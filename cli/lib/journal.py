@@ -261,9 +261,31 @@ def _sentences(txt: str) -> List[str]:
 
 # spells a boss casts that are plumbing, not mechanics
 IGNORE_ABILITIES = {'Dual Wield', 'Attack', 'Auto Shot', 'Shoot', 'Throw', 'Kill Credit', 'Root Self', 'Stun Self',
-                    'Stealth Detection', 'Despawn', 'Cosmetic', 'Dummy', 'Bonus Loot'}
-PLUMBING_SPELL = re.compile(r'\bVisual\b|\(DND\)|\bCosmetic\b|\bSpawn Effect\b')
+                    'Stealth Detection', 'Despawn', 'Cosmetic', 'Dummy', 'Bonus Loot',
+                    'Suicide', 'Full Heal', 'Greater Invisibility'}      # a script's exit or reset
+PLUMBING_SPELL = re.compile(r'\bVisual\b|[(\[]DND[)\]]|\bCosmetic\b|\bSpawn Effect\b')
 PLUMBING_NPC = re.compile(r'\b(dummy|trigger|bunny|invisible|stalker|target)\b', re.I)
+# (effect, aura) pairs that say nothing about what a spell does: dummies, scripts, triggers, summons
+EMPTY_SHAPES = {(3, 0), (77, 0), (64, 0), (32, 0), (28, 0), (56, 0), (140, 0), (6, 4), (6, 23), (6, 42), (6, 56)}
+PLAYER_WORDS = re.compile(r'\b(?:you|your|Paladin|Mage|Warrior|Rogue|Priest|Druid|Shaman|Warlock|Hunter)\b')
+SCHOOLS = {1: 'Physical', 2: 'Holy', 4: 'Fire', 8: 'Nature', 16: 'Frost', 32: 'Shadow', 64: 'Arcane'}
+
+
+def _no_threshold(txt: str) -> str:
+    """Retail text without the health it names: ours is in the timing line."""
+    return re.sub(r'\b(?:When [^.,]*? reaches|At) [\d%, and]*% (?:remaining health|health remaining|health), (\w)',
+                  lambda m: m.group(1).upper(), txt)
+
+
+def _loose(name: str) -> str:
+    """An ability name without what retail and we spell differently: "Summon Noxxion's Spawns" = "Summon Noxxion Spawn",
+    "Summon Nether Charge" = "Nether Charges"."""
+    words = re.sub(r"'s\b", '', (name or '').lower()).split()
+    if len(words) > 1 and words[0] in ('summon', 'summons'):
+        words = words[1:]
+    return _norm(' '.join(w[:-1] if len(w) > 3 and w.endswith('s') and not w.endswith('ss') else w for w in words))
+
+
 BOSS_SPELLS_FILE = CLI_DIR / 'data' / 'journal_boss_spells.json'
 
 
@@ -308,11 +330,15 @@ class _Text:
         self._db, self._te, self._icons = db, te, icons
         self.known_icons = {(v or '').lower().split('\\')[-1] for v in icons.values()}
         self.unresolved = 0
+        self._stale = False
         self.dropped = 0
         self.partial = 0
         self.emptied = 0
         self.unresolved_samples = []
         self._by_id = None
+        self.helper_casts: Dict[int, List[int]] = {}
+        self.same_name: Dict[str, List[int]] = defaultdict(list)
+        self.client_lacks: set = set()
 
     def render(self, raw: str, sid: int = 0) -> str:
         if not raw:
@@ -386,22 +412,167 @@ class _Text:
         name = path.replace('/', '\\').split('\\')[-1].rsplit('.', 1)[0]
         return name if path.lower().startswith('interface/icons/') and name.lower() in self.known_icons else ''
 
-    def add_spells(self, ids) -> None:
-        """Load more of our spells (the bosses' own casts) into the text renderer."""
-        ids = {i for i in ids if i and 'effect_trigger_spell_1' not in self.spells.get(i, {})}
+    def prepare(self, ids) -> Dict[int, str]:
+        """Load what the pages of these casts need: the spells and what they trigger, the creatures they summon
+        (returned: entry -> name), what a summoned dummy casts, and the spells that share a textless one's name."""
+        ids, want = {i for i in ids if i}, set()
+        cnames: Dict[int, str] = {}
+        summoned = lambda i: {self.spells[i][f'effect_misc_value_a_{k}'] for k in (1, 2, 3)
+                              if self.spells[i][f'effect_{k}'] in (28, 56)} - {0}
+
+        def load(more):
+            for _ in range(4):                       # a trigger can trigger another (Swarm -> summon -> summon)
+                more = {i for i in more if i} - want
+                want.update(more)
+                self.add_spells(more, ctx=False)
+                more = {self.spells[i][f'effect_trigger_spell_{k}'] for i in more if i in self.spells for k in (1, 2, 3)}
+        load(ids)
+        npcs = {n for i in want if i in self.spells for n in summoned(i)}
+        if npcs:
+            cnames = {r['entry']: r['name'] for r in self._db.w(
+                f"SELECT entry, name FROM creature_template WHERE entry IN ({','.join(map(str, npcs))})")}
+        helpers = {n for i in want if i in self.spells and not self.spells[i]['spell_desc_enus'] for n in summoned(i)
+                   if n not in self.helper_casts and (i in self.client_lacks or PLUMBING_NPC.search(cnames.get(n, '')))}
+        if helpers:
+            casts = boss_spells.boss_abilities(self._db, helpers)
+            self.helper_casts.update({n: [a.spell for a in casts.get(n, [])] for n in helpers})
+            load({s for n in helpers for s in self.helper_casts[n]})
+        names = {self.spells[i]['spell_name_enus'] for i in want if i in self.spells and not self.spells[i]['spell_desc_enus']}
+        names = {n for n in names if n and n not in self.same_name and not PLUMBING_SPELL.search(n)}
+        if names:
+            quoted = ','.join("'" + n.replace('\\', '').replace("'", "''") + "'" for n in sorted(names))
+            for r in self._db.d(f"SELECT id, spell_name_enus n FROM spell WHERE spell_name_enus IN ({quoted}) "
+                                "AND spell_desc_enus <> '' ORDER BY id"):
+                self.same_name[r['n']].append(r['id'])
+            load({i for n in names for i in self.same_name[n]})
+        self.add_spells((), ctx=True)
+        return cnames
+
+    def _server_only(self, ids) -> None:
+        """Spells the client does not have (world table spell_dbc: Capacitus' Nether Charge summons)."""
+        blank = dict.fromkeys(next(iter(self.spells.values())), 0)
+        for r in self._db.w(f"SELECT * FROM spell_dbc WHERE ID IN ({','.join(map(str, sorted(ids)))})"):
+            row = dict(blank, id=r['ID'], spell_name_enus=r['Name_Lang_enUS'] or '', spell_desc_enus='',
+                       spell_tooltip_enus='', school_mask=r['SchoolMask'], duration_index=r['DurationIndex'])
+            for k in (1, 2, 3):
+                row.update({f'effect_{k}': r[f'Effect_{k}'], f'effect_apply_aura_name_{k}': r[f'EffectAura_{k}'],
+                            f'effect_misc_value_a_{k}': r[f'EffectMiscValue_{k}'],
+                            f'effect_trigger_spell_{k}': r[f'EffectTriggerSpell_{k}'],
+                            f'effect_base_points_{k}': r[f'EffectBasePoints_{k}'],
+                            f'effect_die_sides_{k}': r[f'EffectDieSides_{k}']})
+            self.spells[r['ID']] = row
+            self.icon_of[r['ID']] = ''
+            self.client_lacks.add(r['ID'])
+
+    def add_spells(self, ids, ctx: bool = True) -> None:
+        """Load more of our spells (the bosses' own casts) into the text renderer. ctx=False: more follow, the token
+        context is made by the last call."""
+        ids = {i for i in ids if i and 'school_mask' not in self.spells.get(i, {})}
         if not ids:
+            if ctx and self._stale:
+                self.ctx = self._te.build_spell_ctx(_DictCur(self._db.dbc.cursor(pymysql.cursors.DictCursor)), self.spells)
+                self._stale = False
             return
         cur = self._db.dbc.cursor(pymysql.cursors.DictCursor)
         for chunk in _chunks(sorted(ids), 2000):
             cur.execute(f"SELECT id, spell_name_enus, spell_desc_enus, spell_tooltip_enus, spell_icon_id, range_index, "
                         f"proc_chance, effect_apply_aura_name_1, effect_trigger_spell_1, effect_1, effect_2, effect_3, "
+                        f"effect_trigger_spell_2, effect_trigger_spell_3, school_mask, "
                         f"effect_misc_value_a_1, effect_misc_value_a_2, effect_misc_value_a_3, "
                         f"{self._te._NUMERIC_COLS} FROM spell WHERE id IN ({','.join(map(str, chunk))})")
             for r in cur.fetchall():
                 self.spells[r['id']] = r
                 self.icon_of[r['id']] = (self._icons.get(r['spell_icon_id']) or '').replace('/', '\\').split('\\')[-1]
-        self.ctx = self._te.build_spell_ctx(_DictCur(cur), self.spells)
+        missing = {i for i in ids if i not in self.spells}
+        if missing:
+            self._server_only(missing)
+        self._stale = not ctx
+        if ctx:
+            self.ctx = self._te.build_spell_ctx(_DictCur(cur), self.spells)
         cur.close()
+
+    def _described(self, ids, depth: int = 0) -> int:
+        """The first of these spells, or of those they trigger, that has a text and an icon in the client (0 = none)."""
+        for s in ids:
+            r = self.spells.get(s)
+            if not r or s in self.client_lacks:
+                continue
+            if self.icon_of.get(s) and r['spell_desc_enus']:
+                return s
+            sub = depth < 3 and self._described([r[f'effect_trigger_spell_{k}'] for k in (1, 2, 3)], depth + 1)
+            if sub:
+                return sub
+        return 0
+
+    def _shape(self, sid: int) -> set:
+        r = self.spells[sid]
+        return {(r[f'effect_{k}'], r[f'effect_apply_aura_name_{k}'] if r[f'effect_{k}'] in (6, 27) else 0)
+                for k in (1, 2, 3) if r[f'effect_{k}']} - EMPTY_SHAPES
+
+    def cast_text(self, sid: int, creature_names: Dict[int, str], retail: str = '', depth: int = 0) -> str:
+        """What a cast without a description does, '' = nothing to say (plumbing). In order: retail's words for it, the
+        creatures it summons, what a summoned dummy casts (Flame Strike), a spell of the same name that does the same
+        (with OUR numbers), the spell it triggers (Warlord's Rage), its plain damage or healing, its own name when that
+        is "Summon X"."""
+        own = self.spell_desc(sid)
+        if own or retail:
+            return own or retail
+        r = self.spells.get(sid)
+        if not r or depth > 3:
+            return ''
+        if r['duration_index'] == 21:                # lasts until removed: "for $d" has no value (Warlord's Rage)
+            own = self.render(re.sub(r'\s+for \$d\b', '', r['spell_desc_enus'] or ''), sid)
+            if own:
+                return own
+        name = r['spell_name_enus'] or ''
+        npcs = [r[f'effect_misc_value_a_{k}'] for k in (1, 2, 3) if r[f'effect_{k}'] in (28, 56)]
+        shown = sorted({creature_names[n] for n in npcs if creature_names.get(n)})
+        if shown and not all(PLUMBING_NPC.search(x) for x in shown):
+            return 'Summons ' + ', '.join(shown) + '.'
+        for n in npcs:
+            for s in self.helper_casts.get(n, []):
+                txt = self.cast_text(s, creature_names, depth=depth + 1)
+                if txt:
+                    return txt
+        shape, best = self._shape(sid), []
+        for o in self.same_name.get(name, []):
+            common = shape & self._shape(o) if o != sid else set()
+            summons = name.startswith('Summon ') and self.spells[o]['spell_desc_enus'].startswith('Summons')
+            if common or (summons and o != sid):
+                raw = self.spells[o]['spell_desc_enus']
+                best.append((bool(PLAYER_WORDS.search(raw)), -len(common), len(self._shape(o) ^ shape), o, raw))
+        for _, _, _, o, raw in sorted(best):
+            parts = _sentences(self.render(raw, o if name.startswith('Summon ') else sid))
+            txt = ' '.join([x for x in parts if not PLAYER_WORDS.search(x)] or parts)
+            if txt:
+                return txt
+        said = []
+        school = SCHOOLS.get(r.get('school_mask'), '')
+        for k in (1, 2, 3):
+            eff, aura = r[f'effect_{k}'], r[f'effect_apply_aura_name_{k}']
+            amount = (r[f'effect_base_points_{k}'] or 0) + (r[f'effect_die_sides_{k}'] or 0)
+            if eff == 67 and 'Resurrection' in name:
+                said.append('Raises the target from the dead at full health.')
+            elif amount <= 1:
+                continue
+            elif eff == 2:
+                said.append(f'Inflicts $s{k} {school} damage.')
+            elif eff in (6, 27) and aura == 3:
+                said.append(f'Inflicts $s{k} {school} damage every $t{k} sec. for $d.')
+            elif eff == 10:
+                said.append(f'Heals for $s{k}.')
+        said = [self.render(x, sid) for x in said]
+        for k in (1, 2, 3):
+            t = r[f'effect_trigger_spell_{k}']
+            if t and t != sid and t in self.spells:
+                txt, tname = self.cast_text(t, creature_names, depth=depth + 1), self.spells[t]['spell_name_enus'] or ''
+                if txt and not depth and not (txt.startswith('Summons ') or _norm(tname) == _norm(name)):
+                    txt = f'Triggers {tname}: {txt}'
+                if txt and txt not in said:
+                    said.append(txt)
+        if said:
+            return ' '.join(said)
+        return f'Summons {name[7:]}.' if name.startswith('Summon ') else ''
 
     def our_sections(self, retail: List[tuple], abilities, creature_names: Dict[int, str], groups=None,
                      variants=None, diffs=None, owner: str = '') -> Tuple[List[tuple], List[str], List[str]]:
@@ -427,10 +598,7 @@ class _Text:
         retail_text = {}
         for i, sec in enumerate(retail):
             if sec[1] == 2 and sec[3] and not foreign[i]:
-                # without its health threshold: ours is in the timing line
-                retail_text.setdefault(_norm(sec[2]), re.sub(
-                    r'\bWhen [^.,]*? reaches [\d%, and]*% (?:remaining health|health remaining|health), (\w)',
-                    lambda m: m.group(1).upper(), sec[3]))
+                retail_text.setdefault(_loose(sec[2]), _no_threshold(sec[3]))
 
         def entries(abils):
             ours: Dict[str, dict] = {}
@@ -441,27 +609,23 @@ class _Text:
                 show, when, ds = a.spell, list(a.when), a.diffs
                 # a passive proc aura on the template (apply aura 42 + trigger): describe the spell it triggers.
                 # A proc buff the boss CASTS (Seal of Reckoning below 20%) keeps its own name and timing.
-                if a.source == 'aura' and sp['effect_apply_aura_name_1'] == 42 and sp['effect_trigger_spell_1'] in self.spells:
+                if a.source == 'aura' and sp['effect_apply_aura_name_1'] == 42 and \
+                        sp['effect_trigger_spell_1'] in self.spells and sp['effect_trigger_spell_1'] not in self.client_lacks:
                     show = sp['effect_trigger_spell_1']
                     ch = sp.get('proc_chance') or 0
                     when = [f"passive, {ch}% chance on hit" if ch and ch < 100 else 'passive']
+                elif re.search(r' Proc$', sp['spell_name_enus'] or '') and sp['effect_trigger_spell_1'] in self.spells:
+                    show = sp['effect_trigger_spell_1']          # Poison Proc -> Poison
                 ssp = self.spells[show]
-                name = re.sub(r' Targeting$', '', (ssp['spell_name_enus'] or '').strip())    # Blade Dance Targeting
+                # Blade Dance Targeting, Summon Nether Charge NE
+                name = re.sub(r' (?:Targeting|NE|NW|SE|SW)$', '', (ssp['spell_name_enus'] or '').strip())
                 if not name or name in IGNORE_ABILITIES:
                     continue
                 if PLUMBING_SPELL.search(name):
                     hidden.append(name)
                     continue
-                body = own = self.spell_desc(show)
-                if not body:
-                    summoned = [creature_names.get(ssp[f'effect_misc_value_a_{k}'])
-                                for k in (1, 2, 3) if ssp[f'effect_{k}'] in (28, 56)]
-                    summoned = [x for x in summoned if x]
-                    if summoned and all(PLUMBING_NPC.search(x) for x in summoned):
-                        summoned = []                # a dummy / trigger / bunny: script plumbing
-                    if summoned:
-                        body = 'Summons ' + ', '.join(sorted(set(summoned))) + '.'
-                body = body or retail_text.get(_norm(name), '')
+                own = self.spell_desc(show)
+                body = own or self.cast_text(show, creature_names, retail_text.get(_loose(name), ''))
                 if not body:
                     hidden.append(name)              # no text, no summon: plumbing (transform, resurrection)
                     continue
@@ -476,9 +640,17 @@ class _Text:
                     o['diffs'] = None if o['diffs'] is None or ds is None else o['diffs'] | ds
                     o['var'].update(var)
                     o['vbody'].update(vbody)
+                elif show in self.client_lacks:          # no tooltip or icon in the client: those of what it leads to
+                    npc = [ssp[f'effect_misc_value_a_{k}'] for k in (1, 2, 3) if ssp[f'effect_{k}'] in (28, 56)]
+                    alt = self._described(s for n in npc for s in self.helper_casts.get(n, []))
+                    ours[key] = {'name': name, 'sid': alt, 'icon': self.icon_of.get(alt, ''), 'body': body, 'own': False,
+                                 'when': when, 'diffs': set(ds) if ds else None, 'var': {}, 'vbody': {}}
                 else:
                     ours[key] = {'name': name, 'sid': show, 'icon': self.icon_of.get(show, ''), 'body': body, 'own': bool(own),
                                  'when': when, 'diffs': set(ds) if ds else None, 'var': var, 'vbody': vbody}
+            for o in ours.values():                  # Normal and Heroic each with a spell of their own: everywhere
+                if o['diffs'] and diffs and o['diffs'] >= set(diffs):
+                    o['diffs'] = None
             return ours
 
         def row(depth, o):
@@ -486,13 +658,15 @@ class _Text:
                     o['vbody'])
 
         ours = entries(abilities)
+        by_loose = {_loose(o['name']): k for k, o in reversed(list(ours.items()))}
+        listed_as = lambda title: _norm(title) if _norm(title) in ours else by_loose.get(_loose(title), '')
         out, dropped, used = [], [], set()
         keep = [False] * n
         for i, sec in enumerate(retail):
             depth, kind, title = sec[0], sec[1], sec[2]
             leaf = i + 1 >= n or retail[i + 1][0] <= depth
             if leaf and kind == 2:
-                if _norm(title) in ours and not foreign[i]:
+                if listed_as(title) and not foreign[i]:
                     keep[i] = True
                 elif (sec[4] or sec[5]) and not foreign[i]:
                     dropped.append(title)
@@ -506,22 +680,28 @@ class _Text:
                     keep[i] = True
                     break
                 j += 1
-        listed = set()
+        listed, heads = set(), []
         for i, sec in enumerate(retail):
             if not keep[i]:
                 continue
             depth, kind, title, body, icon, sid = sec[:6]
-            o = None if foreign[i] else ours.get(_norm(title))
+            key = listed_as(title)
+            o = None if foreign[i] else ours.get(key)
             if o and kind == 2:
-                used.add(_norm(title))
+                used.add(key)
                 # retail lists a Normal and a Heroic version side by side: ours is one row per header
                 up = next((j for j in range(i - 1, -1, -1) if retail[j][0] < depth), -1)
-                if (up, _norm(title)) in listed:
+                if (up, key) in listed:
                     continue
-                listed.add((up, _norm(title)))
+                listed.add((up, key))
                 out.append(row(depth, dict(o, body=o['body'] or body, icon=o['icon'] or icon)))
             else:
                 out.append((depth, kind, title, body, icon, sid, '', None, {}))
+                heads.append(len(out) - 1)
+        for h in heads:                          # its own abilities say when: not retail's health as well
+            under = next((j for j in range(h + 1, len(out)) if out[j][0] <= out[h][0]), len(out))
+            if any('% health' in x[6] for x in out[h + 1:under]):
+                out[h] = out[h][:3] + (_no_threshold(out[h][3]),) + out[h][4:]
         if groups:
             for gname, gab in groups:
                 rows = [row(1, o) for k, o in entries(gab).items() if k not in used]
@@ -979,17 +1159,11 @@ def build(report: Optional[list] = None, refresh_retail: bool = False,
             heroic_diffs = ({2, 3} if raid else {1, 2, 3}) & {d for d, _, _ in dlist}
             for v in abil.values():
                 for a in v:
-                    if a.heroic and a.diffs is None:
-                        a.diffs = set(heroic_diffs)
+                    if a.mode and a.diffs is None:
+                        a.diffs = set(heroic_diffs) if a.mode == 'H' else {d for d, _, _ in dlist} - heroic_diffs
             ids = {a.spell for v in abil.values() for a in v}
             variants = boss_spells.spell_variants(db)
-            text.add_spells({x for i in ids for x in variants.get(i, [])})
-            text.add_spells(ids)
-            text.add_spells({text.spells[i]['effect_trigger_spell_1'] for i in ids if i in text.spells})
-            summons = {text.spells[i][f'effect_misc_value_a_{k}'] for i in ids if i in text.spells
-                       for k in (1, 2, 3) if text.spells[i][f'effect_{k}'] in (28, 56)} - {0}
-            cnames = {r['entry']: r['name'] for r in db.w(
-                f"SELECT entry, name FROM creature_template WHERE entry IN ({','.join(map(str, summons))})")} if summons else {}
+            cnames = text.prepare(ids | {x for i in ids for x in variants.get(i, [])})
             gone = boss_spells.absent_difficulties(db, set(base_of.values()))
             gnames = {r['entry']: r['name'] for r in db.w(
                 f"SELECT entry, name FROM creature_template WHERE entry IN ({','.join(map(str, group_ents))})")} if group_ents else {}

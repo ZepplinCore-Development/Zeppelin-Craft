@@ -271,12 +271,7 @@ def build(db, loot, text, load_items, zone_maps: tuple, custom_min: int, blackli
     ART_WANTED.clear()
     abil = boss_spells.boss_abilities(db, {e for z in zones.values() for e in z['rares']})
     ids = {a.spell for v in abil.values() for a in v}
-    text.add_spells(ids)
-    text.add_spells({text.spells[i]['effect_trigger_spell_1'] for i in ids if i in text.spells})
-    summons = {text.spells[i][f'effect_misc_value_a_{k}'] for i in ids if i in text.spells
-               for k in (1, 2, 3) if text.spells[i][f'effect_{k}'] in (28, 56)} - {0}
-    cnames = {r['entry']: r['name'] for r in db.w(
-        f"SELECT entry, name FROM creature_template WHERE entry IN ({','.join(map(str, summons))})")} if summons else {}
+    cnames = text.prepare(ids)
 
     for zid, z in sorted(zones.items(), key=lambda kv: area.get(kv[0], (0, ''))[1]):
         name = area.get(zid, (0, f'Zone {zid}'))[1]

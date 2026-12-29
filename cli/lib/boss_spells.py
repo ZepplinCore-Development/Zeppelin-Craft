@@ -62,7 +62,9 @@ class Ability:
     when: List[str] = field(default_factory=list)
     order: int = 0                  # first appearance in the script
     diffs: Optional[Set[int]] = None   # difficulties it is used on (None = all): SmartAI event_flags 0x02..0x10
-    heroic: bool = False            # C++: only under IsHeroic() (dungeon: Heroic + Mythic; raid: the heroic modes)
+    mode: Optional[str] = None      # C++: 'H' = only under IsHeroic() (dungeon: Heroic + Mythic; raid: the heroic
+                                    # modes), 'N' = only in its else / under !IsHeroic(), None = always
+    timed: Dict[str, Set[Optional[str]]] = field(default_factory=dict)     # timing -> the modes it was read under
 
 
 def _secs(ms: int) -> str:
@@ -169,16 +171,18 @@ def _diffs(flags: int) -> Optional[Set[int]]:
 
 
 def _add(d: Dict[int, Ability], spell: int, source: str, when: Optional[str], diffs: Optional[Set[int]] = None,
-         heroic: bool = False):
+         mode: Optional[str] = None):
     a = d.get(spell)
     if not a:
-        a = d[spell] = Ability(spell, source, order=len(d), diffs=set(diffs) if diffs else None, heroic=heroic)
+        a = d[spell] = Ability(spell, source, order=len(d), diffs=set(diffs) if diffs else None, mode=mode)
     else:
-        a.heroic = a.heroic and heroic          # cast outside a heroic block anywhere = every difficulty
+        a.mode = a.mode if a.mode == mode else None     # cast outside that block anywhere = every difficulty
         if a.diffs is not None:
             a.diffs = None if diffs is None else a.diffs | diffs
-    if when and when not in a.when:
-        a.when.append(when)
+    if when:
+        a.timed.setdefault(when, set()).add(mode)
+        if when not in a.when:
+            a.when.append(when)
 
 
 _FILES: Optional[List[Path]] = None
@@ -277,7 +281,7 @@ def _every(args: str) -> Optional[str]:
         return None
     lo = _ms(m.group(1), m.group(2), '')
     hi = _ms(m.group(3), m.group(4), '') if m.group(3) else lo
-    return _rep(lo, hi) if lo >= 1000 else None
+    return _rep(lo, hi) if lo > 1000 else None       # every second = polling a condition, not a timer
 
 
 def _by_mode(normal: float, heroic: float) -> Optional[str]:
@@ -334,7 +338,8 @@ def _lambda_when(region: str, pos: int):
                     if every:
                         break
                 if reps:
-                    every = every or ''
+                    # only a retry each second is left (Anastari's Possess, scheduled anew afterwards): its own delay
+                    every = every or _every(re.sub(r',\s*[A-Z_]\w*\s*$', '', l['args'])) or ''
                 else:
                     delay = delay or l['args']
     if health:
@@ -440,34 +445,44 @@ def _when_here(region: str, pos: int) -> Optional[str]:
     return ', '.join(parts) or None
 
 
-def _heroic(region: str):
-    """(spans of `if (IsHeroic())` bodies, events scheduled only inside them)."""
-    spans = []
-    for m in re.finditer(r'\bif\s*\(\s*(?:me->GetMap\(\)->|instance->)?IsHeroic\(\)\s*\)\s*', region):
-        i = m.end()
-        if i < len(region) and region[i] == '{':
-            depth, j = 0, i
-            while j < len(region):
-                depth += {'{': 1, '}': -1}.get(region[j], 0)
-                if depth == 0:
-                    break
-                j += 1
-            spans.append((i, j))
-        else:
-            spans.append((i, region.find(';', i) + 1))
-    inside = lambda pos: any(a <= pos < b for a, b in spans)
-    sched = defaultdict(set)
-    for m in re.finditer(r'(?:Re[sS]|S)cheduleEvent\s*\(\s*(\w+)', region):
-        sched[m.group(1)].add(inside(m.start()))
-    # scheduled only from heroic blocks (rescheduling inside its own case block does not count as 'normal')
-    only = set()
-    for ev, where in sched.items():
-        if True in where:
-            normal = [m for m in re.finditer(r'(?:Re[sS]|S)cheduleEvent\s*\(\s*' + re.escape(ev) + r'\b', region)
-                      if not inside(m.start()) and _case_of(region, m.start()) != ev]
-            if not normal:
+def _statement(txt: str, i: int):
+    """(start, end) of the statement at i: a { block }, a nested if with its condition, or up to the next ';'."""
+    i += len(txt[i:]) - len(txt[i:].lstrip())
+    m = re.compile(r'if\s*\(').match(txt, i)
+    if m:
+        return i, _statement(txt, _close(txt, m.end() - 1) + 1)[1]
+    if txt[i:i + 1] == '{':
+        return i, _close(txt, i)
+    end = txt.find(';', i)
+    return i, len(txt) if end < 0 else end + 1
+
+
+def _modes(region: str) -> Dict[str, tuple]:
+    """{'H': ..., 'N': ...}: for casts of Heroic only and of Normal only, (spans of the code, events scheduled only from
+    it). `if (IsHeroic()) A else B`: A is Heroic, B Normal, an `else if` chain included; `!IsHeroic()` is the reverse."""
+    spans = {'H': [], 'N': []}
+    for m in re.finditer(r'\bif\s*\(\s*(!?)\s*(?:\w+(?:\(\))?(?:->|\.))*IsHeroic\(\)\s*\)', region):
+        first, other = ('N', 'H') if m.group(1) else ('H', 'N')
+        s, e = _statement(region, m.end())
+        spans[first].append((s, e))
+        nxt = re.compile(r'\}?\s*else\b')
+        while True:
+            n = nxt.match(region, e)
+            if not n:
+                break
+            s, e = _statement(region, n.end())
+            spans[other].append((s, e))
+    out = {}
+    for mode, sp in spans.items():
+        inside = lambda pos: any(a <= pos < b for a, b in sp)
+        only = set()
+        for ev in {m.group(1) for m in re.finditer(r'(?:Re[sS]|S)cheduleEvent\s*\(\s*(\w+)', region) if inside(m.start())}:
+            # rescheduling inside its own case block does not count as scheduled elsewhere
+            if not [m for m in re.finditer(r'(?:Re[sS]|S)cheduleEvent\s*\(\s*' + re.escape(ev) + r'\b', region)
+                    if not inside(m.start()) and _case_of(region, m.start()) != ev]:
                 only.add(ev)
-    return spans, only
+        out[mode] = (sp, only)
+    return out
 
 
 def _case_of(region: str, pos: int) -> Optional[str]:
@@ -478,8 +493,11 @@ def _case_of(region: str, pos: int) -> Optional[str]:
     return m.group(1) if m else None
 
 
-def _in_heroic(region: str, pos: int, spans, only) -> bool:
-    return any(a <= pos < b for a, b in spans) or _case_of(region, pos) in only
+def _mode_at(region: str, pos: int, modes: Dict[str, tuple]) -> Optional[str]:
+    for mode, (spans, only) in modes.items():
+        if any(a <= pos < b for a, b in spans) or _case_of(region, pos) in only:
+            return mode
+    return None
 
 
 def _other_entries_events(region: str, entry: int, values: Dict[str, int]) -> Set[str]:
@@ -521,7 +539,9 @@ def _cpp(db, entries: Set[int], out: Dict[int, Dict[int, Ability]]):
             chosen = {}                                 # uint32 id = RAND(SPELL_A, SPELL_B); ... DoCast(id)
             for v, rhs in re.findall(r'\b(\w+)\s*=\s*(RAND\([^;()]*\)|SPELL_\w+|[^;=(){}]*(?:\(\))?\s*\?\s*SPELL_\w+\s*:\s*SPELL_\w+)\s*;', region):
                 chosen.setdefault(v, []).extend(SPELL_IDENT.findall(rhs))
-            heroic_spans, heroic_only = _heroic(region)
+            for v, ids in re.findall(r'\bfor\s*\([^;:()]*?(\w+)\s*:\s*\{([^{}]*)\}\s*\)', region):    # for (spell : { A, B })
+                chosen.setdefault(v, []).extend(SPELL_IDENT.findall(ids))
+            modes = _modes(region)
             for call in CAST_CALL.finditer(region):
                 caster = re.search(r'(\w+)\s*->\s*$', region[max(0, call.start() - 40):call.start()])
                 if caster and caster.group(1) not in partners:
@@ -531,16 +551,16 @@ def _cpp(db, entries: Set[int], out: Dict[int, Dict[int, Ability]]):
                 args = call.group(1)
                 args += ' ' + ' '.join(i for w in set(re.findall(r'\b[a-z]\w*', args)) for i in chosen.get(w, []))
                 when = _cpp_when(region, call.start())
-                hero = _in_heroic(region, call.start(), heroic_spans, heroic_only)
+                mode = _mode_at(region, call.start(), modes)
                 for ident in SPELL_IDENT.findall(args):
                     if ident in enums:
-                        _add(out[e], enums[ident], 'cpp', when, heroic=hero)
+                        _add(out[e], enums[ident], 'cpp', when, mode=mode)
                 for lit in LITERAL_ID.findall(args):
-                    _add(out[e], int(lit), 'cpp', when, heroic=hero)
+                    _add(out[e], int(lit), 'cpp', when, mode=mode)
             for m in re.finditer(r'\bScheduleEnrageTimer\s*\(\s*(SPELL_\w+)\s*,\s*' + DURATION, region):
                 if m.group(1) in enums:
                     _add(out[e], enums[m.group(1)], 'cpp', _after(_ms(m.group(2), m.group(3), '')),
-                         heroic=_in_heroic(region, m.start(), heroic_spans, heroic_only))
+                         mode=_mode_at(region, m.start(), modes))
             # the spell id used as the event id (`case SPELL_HEAL:` + a helper call taking SPELL_HEAL): Moira's heals
             for cm in re.finditer(r'\bcase\s+(SPELL_\w+)\s*:', region):
                 ident = cm.group(1)
@@ -549,7 +569,7 @@ def _cpp(db, entries: Set[int], out: Dict[int, Dict[int, Ability]]):
                 if (ident in enums and enums[ident] not in out[e] and
                         re.search(r'\b(?!(?:Re[sS]|S)cheduleEvent\b)\w+\s*\([^;]*\b' + ident + r'\b', block)):
                     _add(out[e], enums[ident], 'cpp', _cpp_when(region, cm.end()),
-                         heroic=_in_heroic(region, cm.end(), heroic_spans, heroic_only))
+                         mode=_mode_at(region, cm.end(), modes))
 
 
 def _auras(db, entries: Set[int], out: Dict[int, Dict[int, Ability]]):
@@ -590,21 +610,39 @@ def boss_abilities(db, entries) -> Dict[int, List[Ability]]:
     for d in out.values():
         for a in d.values():
             a.when = _tidy(a.when)
+            a.when = _by_difficulty(a)
     return {e: sorted(out[b].values(), key=lambda a: a.order) for e, b in base.items() if b in out}
+
+
+def _by_difficulty(a: Ability) -> List[str]:
+    """The timings of an ability, each saying the difficulty it belongs to: 'every 20 sec (Heroic 11)' on a cast only
+    Normal has is 'every 20 sec', on one only Heroic has 'every 11 sec'; with both, a timing read only in the
+    IsHeroic() block or only in its else is marked."""
+    out = []
+    for w in a.when:
+        m = re.fullmatch(r'every ([\d.]+) sec \(Heroic ([\d.]+)\)', w)
+        if a.mode:
+            w = f"every {m.group(1 if a.mode == 'N' else 2)} sec" if m else w.replace(' (Heroic)', '')
+        elif len(a.when) > 1 and '(Heroic' not in w:
+            modes = a.timed.get(w, {None})
+            w += ' (Heroic)' if modes == {'H'} else ' (Normal)' if modes == {'N'} else ''
+        if w not in out:
+            out.append(w)
+    return out
 
 
 def absent_difficulties(db, entries) -> Dict[int, Set[int]]:
     """Difficulties a creature despawns itself on at spawn (SmartAI AI_INIT / JUST_CREATED / RESPAWN ->
     FORCE_DESPAWN limited by event_flags): Miner Johnson exists on Heroic and Mythic only.
-    A row with no difficulty flag and event_chance < 100 is a rare's spawn roll (Blind Hunter, 70%), not an absence."""
+    A row with event_chance < 100 is a rare's spawn roll, not an absence, with a difficulty flag too (Blind Hunter 70%
+    everywhere, Bannok Grimaxe 85% on Normal): it still spawns there the rest of the time."""
     entries = {e for e in entries if e}
     out: Dict[int, Set[int]] = defaultdict(set)
     if entries:
         for r in db.w("SELECT entryorguid, event_flags, event_chance FROM smart_scripts WHERE source_type = 0 AND event_type IN "
                       f"(11, 37, 63) AND action_type = 41 AND entryorguid IN ({','.join(map(str, sorted(entries)))})"):
-            ds = _diffs(r['event_flags'])
-            if ds or r['event_chance'] >= 100:
-                out[r['entryorguid']] |= ds or {0, 1, 2, 3}
+            if r['event_chance'] >= 100:
+                out[r['entryorguid']] |= _diffs(r['event_flags']) or {0, 1, 2, 3}
     return dict(out)
 
 
@@ -629,7 +667,7 @@ def spell_variants(db) -> Dict[int, List[int]]:
 def dump(db, collected: dict, name: str) -> List[str]:
     """The raw read of every boss of instances whose name contains `name`, for checking against a hand read of the
     scripts when a page looks wrong (`zep build journal --abilities -i NAME`).
-    Line per cast: spell id, name, source (sai/cpp/aura), timing, SmartAI difficulty set, HEROIC (IsHeroic())."""
+    Line per cast: spell id, name, source (sai/cpp/aura), timing, SmartAI difficulty set, HEROIC / NORMAL (IsHeroic() / its else)."""
     out, encs = [], collected['encounters']
     for inst in collected['instances']:
         if name.lower() not in inst['name'].lower():
@@ -654,6 +692,7 @@ def dump(db, collected: dict, name: str) -> List[str]:
                            f"heroic={r.get('difficulty_entry_1')}]")
                 for a in ab.get(c, []):
                     out.append(f"    {a.spell} {nm.get(a.spell)} [{a.source}] {', '.join(a.when) or '-'}"
-                               f"{' diffs=' + str(sorted(a.diffs)) if a.diffs else ''}{' HEROIC' if a.heroic else ''}")
+                               f"{' diffs=' + str(sorted(a.diffs)) if a.diffs else ''}"
+                               + {'H': ' HEROIC', 'N': ' NORMAL'}.get(a.mode, ''))
     return out
 
