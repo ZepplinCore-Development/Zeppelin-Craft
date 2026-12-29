@@ -148,7 +148,7 @@ UNDERWEAR_MOVES = {(3, 1, 32)}
 # the same, but the cloth is too close to the skin's hue for a skin mask by colour (draenei leather and gold, ACI-660):
 # the base's cloth, found as the difference to the base's own body, is laid on the new body's skin
 UNDERWEAR_CLOTH = {(11, 0, 30), (11, 0, 31), (11, 1, 30), (11, 1, 31), (11, 1, 32)}
-# the base's underwear skin has another hue than its body (retail Lightforged), so one colour's difference is not cloth:
+# the base's underwear skin had another hue than its body (Lightforged before ACI-660 job 5), so one colour's difference is not cloth:
 # find the garment as what differs in all these colours, which wear it in the same shape
 CLOTH_SHARED = {(11, 1, 32): (33, 34, 35, 37, 38, 39, 40)}
 # marked colours whose tone gain clips the base's highlights (a flat white patch on the forehead, ACI-456):

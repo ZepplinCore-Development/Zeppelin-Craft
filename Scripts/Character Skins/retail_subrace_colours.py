@@ -7,7 +7,8 @@ retail paints their skins in the same layout as the base race's HD skins, which 
   faces      ours: every face type of the nearest stock colour, recoloured to the new skin (transfer), the eyeball
              (lib/wardrobe/eye_islands.py) kept. Retail's own face squares are not used: retail draws eyeballs as a separate
              part, so its faces have the lids painted shut and render eyeless on our model
-  underwear  retail nakedpelvisskin / nakedtorsoskin as they are (256x128)
+  underwear  retail nakedpelvisskin / nakedtorsoskin as they are (256x128). Lightforged have none: the nearest colour's
+             garment laid on the new colour's own body skin (garment_on_body)
   _Extra     the skin row's texture_2: the nearest existing colour's (retail has no counterpart for most races)
 
 A retail colour whose body is (nearly) the same as one we already offer is not added again; it is reported as the
@@ -18,6 +19,8 @@ Writes <Race><Sex>{Skin00,FaceUpper,FaceLower,NakedPelvisSkin00,NakedTorsoSkin00
 (PATCH-L) and [F-151]_charsections_subracecolours.sql (ids 90000-99999).
 
   python3 "Scripts/Character Skins/retail_subrace_colours.py"
+  python3 "Scripts/Character Skins/retail_subrace_colours.py" --underwear    # only the Lightforged underwear files of the
+                                                                             # colours already in the DBC; no SQL change
 """
 import collections
 import importlib.util
@@ -27,14 +30,15 @@ from pathlib import Path
 
 import numpy as np
 from PIL import Image
+from scipy import ndimage
 
 CRAFT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(CRAFT / 'cli'))
 sys.path.insert(0, str(CRAFT))
 from commands.wardrobe import EXTERNAL_ROOTS, _dbc_query_fn  # noqa: E402
-from lib import retail  # noqa: E402
+from lib import clean_skin, retail  # noqa: E402
 from lib.wardrobe.blp import read_blp  # noqa: E402
-from lib.wardrobe.compositor import FileResolver  # noqa: E402
+from lib.wardrobe.compositor import REGIONS, FileResolver  # noqa: E402
 from lib.wardrobe.eye_islands import island  # noqa: E402
 
 
@@ -62,6 +66,7 @@ SKIN, FACE, UNDERWEAR = 0, 1, 4
 FACE_TARGETS = ('4', '5')                       # ChrModelTextureTarget of the face square (draenei use 4)
 DARK = 25.0                                      # mean brightness under which a retail skin needs a material we lack (renders black)
 SAME_COLOUR = 6.0                                 # mean |rgb| between bodies under which a colour is already offered
+DONOR_LAST = 32                                   # underwear donors: colours that existed before this script's own
 STOCK_LAST = 9                                    # colours 0-9: Blizzard's own, plain faces (the face donors)
 # (base race id, its folder, allied ChrRaces id, sub-race name)
 PAIRS = [(3, 'Dwarf', 34, 'Dark Iron'), (10, 'BloodElf', 29, 'Void Elf'),
@@ -203,12 +208,91 @@ def transfer_skin(im, old_body, new_body):
     return Image.fromarray(np.dstack([np.clip(out, 0, 255), a[..., 3]]).astype(np.uint8), 'RGBA')
 
 
+def region(body, box, size):
+    """The part of a body atlas that an underwear texture covers, as RGB floats at the texture's size."""
+    k = body.width / 256
+    x, y, w, h = (round(v * k) for v in box)
+    return np.asarray(body.convert('RGB').crop((x, y, x + w, y + h)).resize(size, Image.LANCZOS)).astype(np.float32)
+
+
+def garment_mask(pairs, box):
+    """Where a race's underwear has cloth: (underwear, body) images of the stock colours, which all wear the same cut.
+    Cloth = the median colour's difference to its own body, so one colour whose cloth is close to its skin leaves no hole
+    (black leather on draenei male 23's dark green)."""
+    lab_ = clean_skin.lab
+    d = np.median([np.linalg.norm(lab_(np.asarray(u.convert('RGB')).astype(np.float32)) - lab_(region(b, box, u.size)), axis=2)
+                   for u, b in pairs], axis=0)
+    pad = 6                                      # the garment runs on past the texture's edge
+    keep = ndimage.binary_opening(ndimage.binary_closing(np.pad(d, pad, mode='edge') >= 7, iterations=2))
+    return ndimage.binary_erosion(ndimage.binary_fill_holes(keep))[pad:-pad, pad:-pad]
+
+
+def garment_on_body(under, old_body, new_body, box, garment):
+    """An underwear texture with its garment as it is and everything else the new body's own skin, plus the garment's
+    shadow. Moving the donor's skin by hue (transfer_skin) left thighs of another hue than the body, with an edge above
+    the knee (ACI-660)."""
+    a = np.asarray(under.convert('RGBA')).astype(np.float32)
+    old, new = region(old_body, box, under.size), region(new_body, box, under.size)
+    k = ndimage.gaussian_filter(garment.astype(np.float32), 0.7)[..., None]
+    near = np.clip(1 - ndimage.distance_transform_edt(~garment) / 8, 0, 1)
+    lum = [ndimage.gaussian_filter(x[..., :3].mean(axis=2), 0.7) + 4 for x in (a, old)]
+    shade = np.clip(lum[0] / lum[1], 0.4, 1.1)
+    rgb = k * a[..., :3] + (1 - k) * new * (1 + near * (shade - 1))[..., None]
+    return Image.fromarray(np.dstack([rgb, a[..., 3]]).round().clip(0, 255).astype(np.uint8), 'RGBA')
+
+
+UNDERWEAR_PARTS = (('13', 'texture_1', 'NakedPelvisSkin00', 'LegUpper'), ('14', 'texture_2', 'NakedTorsoSkin00', 'TorsoUpper'))
+
+
+def borrowed_underwear(ours, files, dist, stem, c):
+    """Write colour c's underwear with the nearest colour's garment -> {retail target: path}. ours[(section, type, colour)]
+    = row, dist = {colour: distance of its body to c's}; c's body BLP is already written."""
+    d = next(k for k in sorted(dist, key=dist.get) if k <= DONOR_LAST and (UNDERWEAR, 0, k) in ours)
+    load = lambda path: read_blp(files.find(path))  # noqa: E731
+    new_body = read_blp(ASSETS / f'{stem}Skin00_zs{c:02d}.blp'.replace('\\', '/'))
+    under = {}
+    for target, col, part, reg in UNDERWEAR_PARTS:
+        if not (ours[(UNDERWEAR, 0, d)][col] and files.find(ours[(UNDERWEAR, 0, d)][col])):
+            continue
+        stock = [(load(ours[(UNDERWEAR, 0, k)][col]), load(ours[(SKIN, 0, k)]['texture_1'])) for k in range(STOCK_LAST + 1)]
+        out = garment_on_body(load(ours[(UNDERWEAR, 0, d)][col]), load(ours[(SKIN, 0, d)]['texture_1']), new_body,
+                              REGIONS[reg], garment_mask(stock, REGIONS[reg]))
+        under[target] = f'{stem}{part}_zs{c:02d}.blp'
+        icons.write_blp_rgba(ASSETS / under[target].replace('\\', '/'), out, kmeans=3)      # keeps the small gem's colours
+    print(f'   {stem.rsplit(chr(92), 1)[-1]} {c}: underwear of colour {d}, {len(under)} files')
+    return under
+
+
+def resolver():
+    first = [ASSETS, CURATED] + [p for p in COMMUNITY if p.is_dir()]
+    return FileResolver(first + [p for p in EXTERNAL_ROOTS if Path(p).resolve() not in {f.resolve() for f in first}])
+
+
+def small_body(path):
+    return np.asarray(read_blp(path).convert('RGB').resize((128, 128))).astype(np.float32)
+
+
+def redo_underwear(subrace='Lightforged'):
+    """--underwear: only the borrowed underwear BLPs of the colours already shipped. Paths and rows stay."""
+    base, folder = next((b, f) for b, f, _, name in PAIRS if name == subrace)
+    files, query = resolver(), _dbc_query_fn('live')
+    for g, sex in SEXES.items():
+        ours = {}
+        for row in sorted(query(f'SELECT id, base_section, type, color_index, texture_1, texture_2 FROM charsections WHERE '
+                                f'race = {base} AND gender = {g} AND base_section IN ({SKIN}, {UNDERWEAR}) AND type = 0'),
+                          key=lambda x: x['id']):
+            ours[(row['base_section'], row['type'], row['color_index'])] = row
+        body = {c: small_body(files.find(ours[(s, t, c)]['texture_1'])) for (s, t, c) in ours if s == SKIN}
+        for c in json.loads(OUT.read_text())[subrace][sex]['new']:
+            dist = {k: float(np.abs(body[c] - b).mean()) for k, b in body.items() if k <= DONOR_LAST}
+            borrowed_underwear(ours, files, dist, f'Character\\{folder}\\{sex}\\{folder}{sex}', c)
+
+
 def main():
     r = Retail()
     # the HD character art ships from zep-hd-curated's packed copy (its sources live in the Asset Library's COMMUNITY
     # packs, which EXTERNAL_ROOTS does not list): without it, faces resolve to the classic stock files
-    first = [ASSETS, CURATED] + [p for p in COMMUNITY if p.is_dir()]
-    files = FileResolver(first + [p for p in EXTERNAL_ROOTS if Path(p).resolve() not in {f.resolve() for f in first}])
+    files = resolver()
     query = _dbc_query_fn('live')
     for old in ASSETS.glob('Character/*/*/*_zs[0-9]*.blp'):
         old.unlink()
@@ -301,16 +385,8 @@ def main():
                         under[target] = p
                 if not under:
                     # retail paints none (Lightforged): the nearest colour's, so the colour stays selectable
-                    # (character create offers a skin only with an underwear row). Ours paint the donor's skin
-                    # round the cloth, so they are recoloured like the _Extra (preview: off-colour thighs).
-                    c2 = next(c2 for c2 in sorted(dist, key=dist.get) if (UNDERWEAR, 0, c2) in ours)
-                    donor = ours[(UNDERWEAR, 0, c2)]
-                    for target, col, part in (('13', 'texture_1', 'NakedPelvisSkin00'), ('14', 'texture_2', 'NakedTorsoSkin00')):
-                        if donor[col] and files.find(donor[col]):
-                            p = f'{stem}{part}_zs{c:02d}.blp'
-                            src = read_blp(files.find(donor[col])).resize((256, 128), Image.LANCZOS)
-                            icons.write_blp_rgba(ASSETS / p.replace('\\', '/'), transfer_skin(src, body[c2], small))
-                            under[target] = p
+                    # (character create offers a skin only with an underwear row)
+                    under = borrowed_underwear(ours, files, dist, stem, c)
                 sql.append(_insert(rid, base, g, UNDERWEAR, under.get('13', ''), under.get('14', ''), flags[UNDERWEAR], 0, c))
                 rid += 1
                 new.append(c)
@@ -333,4 +409,4 @@ def _insert(rid, race, g, section, t1, t2, flags, kind, colour):
 
 
 if __name__ == '__main__':
-    main()
+    redo_underwear() if '--underwear' in sys.argv[1:] else main()
