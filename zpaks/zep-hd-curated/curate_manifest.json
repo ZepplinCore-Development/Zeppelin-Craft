@@ -59638,8 +59638,8 @@
 "55618518ecff731c0059ca27e40686d59b808fe2"
 ],
 "CREATURE/DOOMGUAR2/DOOMGUAR2.M2":[
-"patch-hd-creatures-mounts",
-"2c918120513444e21b28012e8d771d178582a6dd"
+"patch-hd-creatures-mounts+fixed",
+"05c49a4f7836634ecc1a61079ed1d4b0ec1eedf4"
 ],
 "CREATURE/DOOMGUAR2/DOOMGUAR200.SKIN":[
 "patch-hd-creatures-mounts",
@@ -59762,8 +59762,8 @@
 "55618518ecff731c0059ca27e40686d59b808fe2"
 ],
 "CREATURE/DOOMGUARD/DOOMGUARD.M2":[
-"patch-hd-everything",
-"b4dafd6e04c5df7f2318b3573b5a63ec5ebb5010"
+"patch-hd-everything+fixed",
+"0439b3759b136556473fa72c4026969b3398eb9a"
 ],
 "CREATURE/DOOMGUARD/DOOMGUARD00.SKIN":[
 "patch-hd-everything",

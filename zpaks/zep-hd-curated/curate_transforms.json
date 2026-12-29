@@ -14877,5 +14877,53 @@
    }
   ],
   "base_winner": true
+ },
+ "creature/doomguard/doomguard.m2": {
+  "source": "patch-hd-everything",
+  "note": "I-490 portrait camera: auto framing (zep model portrait-fix, ratio 1.0, y 0.0, min share 0.1, head at 0.5,-0.05,2.15,0.85, view -20,0).",
+  "base_sha256": "f193c0823d84718fb5d526dae61a6681630fb40729a66589a0ec58c015fe8afd",
+  "ops": [
+   {
+    "op": "m2.camera.set",
+    "index": 0,
+    "pos": [
+     2.0864,
+     -0.6274,
+     2.15
+    ],
+    "target": [
+     0.5,
+     -0.05,
+     2.15
+    ],
+    "fov": 0.7
+   }
+  ],
+  "result_sha256": "51ca8eac300ae90da33e4b7a1482dfb626498f8d6230641c4096f67493554f5d",
+  "base_winner": true
+ },
+ "creature/doomguar2/doomguar2.m2": {
+  "source": "patch-hd-creatures-mounts",
+  "note": "I-490 portrait camera: auto framing (zep model portrait-fix, ratio 1.0, y 0.0, min share 0.1, head at 0.5,-0.05,2.15,0.85, view -20,0).",
+  "base_sha256": "34119d4bd0556f77bf0c8c8c0879b22007e656a0524a5ee03d27ef0230ca6670",
+  "ops": [
+   {
+    "op": "m2.camera.set",
+    "index": 0,
+    "pos": [
+     2.0864,
+     -0.6274,
+     2.15
+    ],
+    "target": [
+     0.5,
+     -0.05,
+     2.15
+    ],
+    "fov": 0.7
+   }
+  ],
+  "result_sha256": "a2a7264fb0c5e0d6985bef79643c7a929d71d758457fca3b11f726b116c0f8a0",
+  "base_winner": true
  }
 }
