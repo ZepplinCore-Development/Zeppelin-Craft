@@ -1,4 +1,8 @@
--- ACI-546 / ACI-499: 26706 Endgame - "Jump on a Hippogryph when Tobias signals you and destroy the Horde Gunship."
+-- ACI-546 / ACI-499: 26706 Endgame - "Jump on a Hippogryph when Tobias signals you and destroy the Forsaken Zeppelin."
+--
+-- The invasion is Sylvanas's own, without the Horde (Justin 2026-12-29, as ACI-535): retail's Horde gunship and orc crew
+-- are a Forsaken zeppelin and crew here. Entries, stats, spots and scripts are the donor's / ours; only looks, names,
+-- weapons, faction and text changed.
 --
 -- Donor state: Neltharion shortcut the whole encounter. Hippogryph 43747's spellclick (56685) ran actionlist
 -- 4374700 = Fade to Black + KILL_CREDIT 43729 after 1.5 s, so the quest finished on the click (user report
@@ -23,7 +27,7 @@
 --     events are unreliable: reference_charmed_vehicle_waypoint_events_possessedai).
 --  3. The rider is handed to Lorna at take-off (SEND_TARGET_TO_TARGET list 1, she outlives the ride). On the
 --     final approach the crew is summoned, held passive until the landing, so nobody pops up beside the player:
---     Korm Bonegrind 43567 and three Gunship Grunts 42141. Lorna's landing line follows. The bird goes in a
+--     Captain Moulder 43567 (retail: Korm Bonegrind) and three Forsaken Crewmen 42141 (retail: Gunship Grunts). Lorna's landing line follows. The bird goes in a
 --     puff of smoke. The bird does NOT cast it: a cast effect hangs on the caster's model and is deleted with
 --     it, so Poof 12244 on the bird never showed (ACI-546). Four invisible stalkers 17090 (stock,
 --     display 11686) stand under its head, rear and wings, are summoned with the rider's exit so the client has
@@ -34,7 +38,7 @@
 --     its viewer (core ACI-312): only the rider sees Lorna and the crew. The GO deck has no navmesh (the
 --     map-0 mesh is the sea below), so the crew is rooted (template Rooted 1 + SET_ROOT on summon/aggro/
 --     home: Rooted is lost on evade, ACI-558) and the player walks to them. Lorna is passive and IMMUNE_TO_NPC.
---  4. Korm JUST_DIED -> SET_DATA 1 1 on the closest deck Lorna -> her list 90096900: grunts passive, "charges
+--  4. The captain JUST_DIED -> SET_DATA 1 1 on the closest deck Lorna -> her list 90096900: crewmen passive, "charges
 --     set" line, furnace explosions (46419 / 46225 cosmetic), KILL_CREDIT 43729. With the big explosion she
 --     summons the invisible vehicle Parachute 900973 at the rider, and the rider boards it (46598).
 --     900973 PASSENGER_BOARDED -> its list 90097300: path 9009731 (28 yd/s) throws the rider up and out over the
@@ -216,37 +220,37 @@ INSERT INTO smart_scripts SET
   event_type = 0, event_flags = 512,
   action_type = 12, action_param1 = 43567, action_param2 = 3, action_param3 = 300000, action_param6 = 1,
   target_type = 8, target_x = -1086.5, target_y = 2173.5, target_z = 93.28, target_o = 3.38,
-  comment = 'Hippogryph (ride) - Actionlist - Summon Korm Bonegrind aft by the engine (ship-local 4.5, -4.5, -18.12)';
+  comment = 'Hippogryph (ride) - Actionlist - Summon Captain Moulder aft by the engine (ship-local 4.5, -4.5, -18.12)';
 INSERT INTO smart_scripts SET
   entryorguid = 4375100, source_type = 9, id = 7, link = 0,
   event_type = 0, event_flags = 512,
   action_type = 12, action_param1 = 42141, action_param2 = 3, action_param3 = 300000, action_param6 = 1,
   target_type = 8, target_x = -1096.5, target_y = 2175.2, target_z = 93.74, target_o = 3.84,
-  comment = 'Hippogryph (ride) - Actionlist - Summon Gunship Grunt (ship-local -5.5, -2.8, -17.66)';
+  comment = 'Hippogryph (ride) - Actionlist - Summon Forsaken Crewman (ship-local -5.5, -2.8, -17.66)';
 INSERT INTO smart_scripts SET
   entryorguid = 4375100, source_type = 9, id = 8, link = 0,
   event_type = 0, event_flags = 512,
   action_type = 12, action_param1 = 42141, action_param2 = 3, action_param3 = 300000, action_param6 = 1,
   target_type = 8, target_x = -1096.5, target_y = 2165.0, target_z = 93.74, target_o = 2.56,
-  comment = 'Hippogryph (ride) - Actionlist - Summon Gunship Grunt (ship-local -5.5, -13, -17.66)';
+  comment = 'Hippogryph (ride) - Actionlist - Summon Forsaken Crewman (ship-local -5.5, -13, -17.66)';
 INSERT INTO smart_scripts SET
   entryorguid = 4375100, source_type = 9, id = 9, link = 0,
   event_type = 0, event_flags = 512,
   action_type = 12, action_param1 = 42141, action_param2 = 3, action_param3 = 300000, action_param6 = 1,
   target_type = 8, target_x = -1087.5, target_y = 2165.0, target_z = 93.24, target_o = 2.86,
-  comment = 'Hippogryph (ride) - Actionlist - Summon Gunship Grunt (ship-local 3.5, -13, -18.16)';
+  comment = 'Hippogryph (ride) - Actionlist - Summon Forsaken Crewman (ship-local 3.5, -13, -18.16)';
 INSERT INTO smart_scripts SET
   entryorguid = 4375100, source_type = 9, id = 10, link = 0,
   event_type = 0, event_flags = 512,
   action_type = 8, action_param1 = 0,
   target_type = 11, target_param1 = 43567, target_param2 = 150,
-  comment = 'Hippogryph (ride) - Actionlist - Hold Korm passive while the rider is in the air';
+  comment = 'Hippogryph (ride) - Actionlist - Hold the captain passive while the rider is in the air';
 INSERT INTO smart_scripts SET
   entryorguid = 4375100, source_type = 9, id = 11, link = 0,
   event_type = 0, event_flags = 512,
   action_type = 8, action_param1 = 0,
   target_type = 11, target_param1 = 42141, target_param2 = 150,
-  comment = 'Hippogryph (ride) - Actionlist - Hold the grunts passive while the rider is in the air';
+  comment = 'Hippogryph (ride) - Actionlist - Hold the crewmen passive while the rider is in the air';
 INSERT INTO smart_scripts SET
   entryorguid = 4375100, source_type = 9, id = 12, link = 0,
   event_type = 0, event_flags = 512, event_param1 = 7500, event_param2 = 7500,
@@ -288,13 +292,13 @@ INSERT INTO smart_scripts SET
   event_type = 0, event_flags = 512,
   action_type = 8, action_param1 = 2,
   target_type = 11, target_param1 = 43567, target_param2 = 80,
-  comment = 'Hippogryph (ride) - Actionlist - Wake Korm (aggressive)';
+  comment = 'Hippogryph (ride) - Actionlist - Wake the captain (aggressive)';
 INSERT INTO smart_scripts SET
   entryorguid = 4375100, source_type = 9, id = 19, link = 0,
   event_type = 0, event_flags = 512,
   action_type = 8, action_param1 = 2,
   target_type = 11, target_param1 = 42141, target_param2 = 80,
-  comment = 'Hippogryph (ride) - Actionlist - Wake the grunts (aggressive)';
+  comment = 'Hippogryph (ride) - Actionlist - Wake the crewmen (aggressive)';
 INSERT INTO smart_scripts SET
   entryorguid = 4375100, source_type = 9, id = 20, link = 0,
   event_type = 0, event_flags = 512,
@@ -381,18 +385,19 @@ DELETE FROM creature_equip_template WHERE CreatureID = 900969;
 INSERT INTO creature_equip_template (CreatureID, ID, ItemID1, ItemID2, ItemID3, VerifiedBuild) VALUES
   (900969, 1, 2184, 0, 15460, 0);     -- as 43727
 
--- Korm Bonegrind 43567 "The Machinist" (donor template; display 33417 is not in our client -> stock
--- Sky-Reaver Korm Blackscar 27336, the Orgrim's Hammer orc). ACF-080: rank 1 -> 0, named_solo_fight.
+-- Captain Moulder 43567 (donor template: Korm Bonegrind "The Machinist", an orc). Look: the stock Forsaken ship captain
+-- 28129 (Dread Captain Winge 32659), not worn by anyone else in Gilneas. Faction 118 Undercity has the same flags and
+-- groups as the donor's 125 Orgrimmar. ACF-080: rank 1 -> 0, named_solo_fight.
 DELETE FROM creature_template WHERE entry = 43567;
 INSERT INTO creature_template SET
   `entry` = 43567,
-  `name` = 'Korm Bonegrind',
-  `subname` = 'The Machinist',
+  `name` = 'Captain Moulder',
+  `subname` = NULL,
   `IconName` = '',
   `minlevel` = 12,
   `maxlevel` = 12,
   `exp` = 0,
-  `faction` = 125,
+  `faction` = 118,
   `npcflag` = 0,
   `speed_walk` = 1,
   `speed_run` = 0.992063,
@@ -425,23 +430,23 @@ INSERT INTO creature_template SET
 
 DELETE FROM creature_template_model WHERE CreatureID = 43567;
 INSERT INTO creature_template_model (CreatureID, Idx, CreatureDisplayID, DisplayScale, Probability, VerifiedBuild) VALUES
-  (43567, 0, 27336, 1, 1, 0);
+  (43567, 0, 28129, 1, 1, 0);
 
 DELETE FROM creature_equip_template WHERE CreatureID = 43567;
 INSERT INTO creature_equip_template (CreatureID, ID, ItemID1, ItemID2, ItemID3, VerifiedBuild) VALUES
-  (43567, 1, 10612, 0, 0, 0);
+  (43567, 1, 3364, 0, 0, 0);
 
--- Gunship Grunt 42141 (donor template, stock orc grunt displays and the donor's weapons).
+-- Forsaken Crewman 42141 (donor template: Gunship Grunt, an orc). Looks and weapons of the Forsaken Sailors 36396.
 DELETE FROM creature_template WHERE entry = 42141;
 INSERT INTO creature_template SET
   `entry` = 42141,
-  `name` = 'Gunship Grunt',
+  `name` = 'Forsaken Crewman',
   `subname` = NULL,
   `IconName` = '',
   `minlevel` = 11,
   `maxlevel` = 12,
   `exp` = 0,
-  `faction` = 125,
+  `faction` = 118,
   `npcflag` = 0,
   `speed_walk` = 1,
   `speed_run` = 1.14286,
@@ -471,13 +476,13 @@ INSERT INTO creature_template SET
 
 DELETE FROM creature_template_model WHERE CreatureID = 42141;
 INSERT INTO creature_template_model (CreatureID, Idx, CreatureDisplayID, DisplayScale, Probability, VerifiedBuild) VALUES
-  (42141, 0, 9796, 1, 1, 0),
-  (42141, 1, 9794, 1, 1, 0),
-  (42141, 2, 9797, 1, 1, 0);
+  (42141, 0, 21956, 1, 1, 0),
+  (42141, 1, 21957, 1, 1, 0),
+  (42141, 2, 21958, 1, 1, 0);
 
 DELETE FROM creature_equip_template WHERE CreatureID = 42141;
 INSERT INTO creature_equip_template (CreatureID, ID, ItemID1, ItemID2, ItemID3, VerifiedBuild) VALUES
-  (42141, 1, 10612, 11019, 0, 0);
+  (42141, 1, 3364, 3364, 0, 0);
 
 -- The deck has no navmesh: crew and Lorna stand where they are summoned.
 DELETE FROM creature_template_movement WHERE CreatureId IN (900969, 43567, 42141);
@@ -488,10 +493,10 @@ INSERT INTO creature_template_movement (CreatureId, Ground, Swim, Flight, Rooted
 
 DELETE FROM creature_text WHERE CreatureID IN (900969, 43567);
 INSERT INTO creature_text (CreatureID, GroupID, ID, Text, Type, Language, Probability, Emote, Duration, Sound, BroadcastTextId, TextRange, comment) VALUES
-  (900969, 0, 0, 'Hold the deck, $N! Their machinist is aft, by the engine -- take him down and I''ll get these charges into the furnace!', 14, 0, 100, 5, 0, 0, 0, 0, 'Lorna Crowley (deck) - landing'),
-  (900969, 1, 0, 'The charges are set! This ship is going down -- get out of here, $N!', 14, 0, 100, 5, 0, 0, 0, 0, 'Lorna Crowley (deck) - Korm dead'),
-  (43567, 0, 0, 'Gilnean dogs on my deck? I''ll grind your bones into the gears!', 14, 0, 100, 0, 0, 0, 0, 0, 'Korm Bonegrind - aggro'),
-  (43567, 1, 0, 'The... engines... Warchief...', 14, 0, 100, 0, 0, 0, 0, 0, 'Korm Bonegrind - death');
+  (900969, 0, 0, 'Hold the deck, $N! Their captain is aft, by the engine -- take him down and I''ll get these charges into the furnace!', 14, 0, 100, 5, 0, 0, 0, 0, 'Lorna Crowley (deck) - landing'),
+  (900969, 1, 0, 'The charges are set! This ship is going down -- get out of here, $N!', 14, 0, 100, 5, 0, 0, 0, 0, 'Lorna Crowley (deck) - the captain dead'),
+  (43567, 0, 0, 'Living vermin on my deck? I''ll feed your bones to the furnace!', 14, 0, 100, 0, 0, 0, 0, 0, 'Captain Moulder - aggro'),
+  (43567, 1, 0, 'The... engines... Dark Lady...', 14, 0, 100, 0, 0, 0, 0, 0, 'Captain Moulder - death');
 
 DELETE FROM smart_scripts WHERE entryorguid IN (900969, 43567, 42141) AND source_type = 0;
 INSERT INTO smart_scripts SET
@@ -511,7 +516,7 @@ INSERT INTO smart_scripts SET
   event_type = 38, event_param1 = 1, event_param2 = 1,
   action_type = 80, action_param1 = 90096900, action_param2 = 2, action_param3 = 1,
   target_type = 1,
-  comment = 'Lorna Crowley (deck) - On data 1 1 (Korm dead) - Run actionlist (blow the ship, credit, home)';
+  comment = 'Lorna Crowley (deck) - On data 1 1 (the captain dead) - Run actionlist (blow the ship, credit, home)';
 INSERT INTO smart_scripts SET
   entryorguid = 900969, source_type = 0, id = 3, link = 0,
   event_type = 38, event_param1 = 2, event_param2 = 1,
@@ -523,55 +528,55 @@ INSERT INTO smart_scripts SET
   event_type = 54,
   action_type = 103, action_param1 = 1,
   target_type = 1,
-  comment = 'Korm Bonegrind - On just summoned - Root (no deck navmesh)';
+  comment = 'Captain Moulder - On just summoned - Root (no deck navmesh)';
 INSERT INTO smart_scripts SET
   entryorguid = 43567, source_type = 0, id = 1, link = 2,
   event_type = 4,
   action_type = 103, action_param1 = 1,
   target_type = 1,
-  comment = 'Korm Bonegrind - On aggro - Root';
+  comment = 'Captain Moulder - On aggro - Root';
 INSERT INTO smart_scripts SET
   entryorguid = 43567, source_type = 0, id = 2, link = 0,
   event_type = 61,
   action_type = 1, action_param1 = 0,
   target_type = 1,
-  comment = 'Korm Bonegrind - Linked - Say 0';
+  comment = 'Captain Moulder - Linked - Say 0';
 INSERT INTO smart_scripts SET
   entryorguid = 43567, source_type = 0, id = 3, link = 0,
   event_type = 21,
   action_type = 103, action_param1 = 1,
   target_type = 1,
-  comment = 'Korm Bonegrind - On reached home - Root (lost on evade, ACI-558)';
+  comment = 'Captain Moulder - On reached home - Root (lost on evade, ACI-558)';
 INSERT INTO smart_scripts SET
   entryorguid = 43567, source_type = 0, id = 4, link = 5,
   event_type = 6,
   action_type = 1, action_param1 = 1,
   target_type = 1,
-  comment = 'Korm Bonegrind - On death - Say 1';
+  comment = 'Captain Moulder - On death - Say 1';
 INSERT INTO smart_scripts SET
   entryorguid = 43567, source_type = 0, id = 5, link = 0,
   event_type = 61,
   action_type = 45, action_param1 = 1, action_param2 = 1,
   target_type = 19, target_param1 = 900969, target_param2 = 80,
-  comment = 'Korm Bonegrind - Linked - Set data 1 1 on Lorna Crowley (deck)';
+  comment = 'Captain Moulder - Linked - Set data 1 1 on Lorna Crowley (deck)';
 INSERT INTO smart_scripts SET
   entryorguid = 42141, source_type = 0, id = 0, link = 0,
   event_type = 54,
   action_type = 103, action_param1 = 1,
   target_type = 1,
-  comment = 'Gunship Grunt - On just summoned - Root (no deck navmesh)';
+  comment = 'Forsaken Crewman - On just summoned - Root (no deck navmesh)';
 INSERT INTO smart_scripts SET
   entryorguid = 42141, source_type = 0, id = 1, link = 0,
   event_type = 4,
   action_type = 103, action_param1 = 1,
   target_type = 1,
-  comment = 'Gunship Grunt - On aggro - Root';
+  comment = 'Forsaken Crewman - On aggro - Root';
 INSERT INTO smart_scripts SET
   entryorguid = 42141, source_type = 0, id = 2, link = 0,
   event_type = 21,
   action_type = 103, action_param1 = 1,
   target_type = 1,
-  comment = 'Gunship Grunt - On reached home - Root (lost on evade, ACI-558)';
+  comment = 'Forsaken Crewman - On reached home - Root (lost on evade, ACI-558)';
 
 DELETE FROM smart_scripts WHERE entryorguid = 90096900 AND source_type = 9;
 INSERT INTO smart_scripts SET
@@ -579,7 +584,7 @@ INSERT INTO smart_scripts SET
   event_type = 0,
   action_type = 8, action_param1 = 0,
   target_type = 11, target_param1 = 42141, target_param2 = 80,
-  comment = 'Lorna Crowley (deck) - Actionlist - The grunts stop fighting (passive)';
+  comment = 'Lorna Crowley (deck) - Actionlist - The crewmen stop fighting (passive)';
 INSERT INTO smart_scripts SET
   entryorguid = 90096900, source_type = 9, id = 1, link = 0,
   event_type = 0,
@@ -603,7 +608,7 @@ INSERT INTO smart_scripts SET
   event_type = 0,
   action_type = 33, action_param1 = 43729,
   target_type = 12, target_param1 = 1,
-  comment = 'Lorna Crowley (deck) - Actionlist - Quest credit Finale Credit 43729 (Gunship destroyed)';
+  comment = 'Lorna Crowley (deck) - Actionlist - Quest credit Finale Credit 43729 (Zeppelin destroyed)';
 INSERT INTO smart_scripts SET
   entryorguid = 90096900, source_type = 9, id = 5, link = 0,
   event_type = 0,
@@ -633,13 +638,13 @@ INSERT INTO smart_scripts SET
   event_type = 0,
   action_type = 41,
   target_type = 11, target_param1 = 42141, target_param2 = 80,
-  comment = 'Lorna Crowley (deck) - Actionlist - Despawn the grunts';
+  comment = 'Lorna Crowley (deck) - Actionlist - Despawn the crewmen';
 INSERT INTO smart_scripts SET
   entryorguid = 90096900, source_type = 9, id = 10, link = 0,
   event_type = 0,
   action_type = 41,
   target_type = 11, target_param1 = 43567, target_param2 = 80,
-  comment = 'Lorna Crowley (deck) - Actionlist - Despawn Korm';
+  comment = 'Lorna Crowley (deck) - Actionlist - Despawn the captain';
 INSERT INTO smart_scripts SET
   entryorguid = 90096900, source_type = 9, id = 11, link = 0,
   event_type = 0,
@@ -775,3 +780,12 @@ INSERT INTO smart_scripts SET
   action_type = 41,
   target_type = 1,
   comment = 'Parachute - Actionlist - Despawn';
+
+-- ============================================================
+-- Quest text: a Forsaken zeppelin, no Horde gunship (offer reward and progress text need no change)
+-- ============================================================
+UPDATE quest_template SET
+  LogDescription = 'Jump on a Hippogryph when Tobias signals you and destroy the Forsaken Zeppelin.',
+  QuestDescription = 'We need to get rid of that Forsaken zeppelin if our people have any chance of escaping.$B$BHere''s the plan.  Keel Harbor had its share of rebel sympathizers in the old days.  I''ve managed to round up a hefty amount of incendiary explosives from one of our storehouses.$B$BWe''re going to hit the enemy with a force small enough to fly undetected.  The night elf hippogryphs should do the trick.$B$BTobias will give you the signal when we''re ready to go.',
+  ObjectiveText1 = 'Zeppelin destroyed'
+WHERE ID = 26706;
