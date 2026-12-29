@@ -86,6 +86,6 @@ UPDATE _i569_kit9 SET id = 90229, base_effect = 5382, sound_id = 12143, shake_id
 INSERT INTO spellvisualkit SELECT * FROM _i569_kit9;
 DROP TEMPORARY TABLE _i569_kit9;
 CREATE TEMPORARY TABLE _i569_kit10 SELECT * FROM spellvisualkit WHERE id = 237;
-UPDATE _i569_kit10 SET id = 90230, special_effect_1 = 0, right_hand_effect = 417;
+UPDATE _i569_kit10 SET id = 90230, right_weapon_effect = 0, right_hand_effect = 417;
 INSERT INTO spellvisualkit SELECT * FROM _i569_kit10;
 DROP TEMPORARY TABLE _i569_kit10;
