@@ -1348,6 +1348,8 @@ def build_journal(ctx, report, gaps, gaps_tsv, instance, abilities):
     \b
     Sources (all live): DungeonEncounter + LFGDungeons + Map/MapDifficulty (DBC database), instance_encounters,
     creature spawns, difficulty_entry_N, creature_template.lootid, creature/gameobject/reference loot (world DB).
+    Story of a boss or rare retail has no text for: cli/data/journal_stories.txt; the place of a boss a script summons:
+    cli/data/journal_boss_places.json (both listed as missing by --report).
     Chest-reward and multi-boss encounters: cli/data/journal_chests.json (+ cli/lib/loot/data/encounter_chests.json).
     Loot is filtered with the ACF-007 AtlasLoot thresholds (cli/lib/atlasloot/data/section_mappings.json).
 

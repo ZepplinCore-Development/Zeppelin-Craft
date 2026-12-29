@@ -13,6 +13,9 @@ Data model (all from live data, nothing hand-listed except the chest registry):
   loot       = creature_template.lootid (NOT entry: 935 creatures differ), direct rows + references, with the
                ACF-007 notability filter (section_mappings.json thresholds / white- and blacklist). Encounters whose
                reward is a chest take it from cli/lib/loot/data/encounter_chests.json (+ data/journal_chests.json).
+  desc       = the story: retail's journal text, else data/journal_stories.txt (ours). Every boss and rare has one.
+  places     = where a boss stands on the dungeon map (cli/lib/journal_places.py; bosses a script summons:
+               data/journal_boss_places.json). --report lists a boss without a story or a place.
   extra      = instances with no DungeonEncounter rows (Naxxramas 40 = map 533 difficulty 2, Classic tier) are listed
                in data/journal_extra_instances.json: boss order, names and forced creatures.
   optional   = after the bosses, every other creature spawned on the map (game_event spawns left out: holiday bosses
@@ -55,12 +58,14 @@ from lib.dbc_utils import DBCConfig
 CLI_DIR = Path(__file__).resolve().parent.parent
 CHESTS_FILE = CLI_DIR / 'lib' / 'loot' / 'data' / 'encounter_chests.json'
 EXTRA_CHESTS_FILE = CLI_DIR / 'data' / 'journal_chests.json'
+STORIES_FILE = CLI_DIR / 'data' / 'journal_stories.txt'
 EXTRA_INSTANCES_FILE = CLI_DIR / 'data' / 'journal_extra_instances.json'
 DATA_REL = Path('Interface') / 'FrameXML' / 'ZepJournalData.lua'
 RETAIL_DIR = Path('/workspace/project/Zeppelin-Tools/wago-retail-cache/journal')
 RETAIL_TABLES = ('JournalInstance', 'JournalEncounter', 'JournalEncounterSection')
 EXPANSIONS = ['Classic', 'Burning Crusade', 'Wrath of the Lich King']
 MAX_DIFF = 3
+MAX_PLACES = 12                  # markers of one dungeon boss on its map
 
 
 def _norm(name: str) -> str:
@@ -246,6 +251,21 @@ _LINK = re.compile(r'\|H[^|]*\|h\[?([^\]|]*)\]?\|h')
 
 
 _ABBREV = re.compile(r'(?:\b(?:Mr|Mrs|Ms|Dr|St|Lt|Sgt|Capt|Gen|Col|Jr|Sr|vs|No)|\b[A-Z])\.$')
+
+
+def stories() -> Dict[str, str]:
+    """journal_stories.txt: '<creature entry>' (rares) or '<map id>/<normalised boss name>' -> the story on its Overview page."""
+    out = {}
+    for n, line in enumerate(STORIES_FILE.read_text().splitlines(), 1):
+        if not line.strip() or line.startswith('#'):
+            continue
+        key, bar, txt = line.partition('|')
+        m, slash, boss = key.strip().partition('/')
+        key = f'{m}/{_norm(boss)}' if slash else m
+        if not bar or not txt.strip() or key in out:
+            raise ValueError(f'{STORIES_FILE.name}:{n}: no text, or a second one for {key}')
+        out[key] = txt.strip()
+    return out
 
 
 def _sentences(txt: str) -> List[str]:
@@ -906,7 +926,7 @@ def build(report: Optional[list] = None, refresh_retail: bool = False,
         inst[(m, exp)][_norm(r['name_enus'])][d] = r
 
     out_inst, out_enc, used_items = [], [], set()
-    map_floors = _dungeon_map_floors()
+    map_floors, zone_tiles = _world_map_tiles()[:2]
     wma = defaultdict(list)
     for r in db.d("SELECT map_id, area_name FROM worldmaparea WHERE area_id <> 0 ORDER BY id"):
         wma[r['map_id']].append(r['area_name'])
@@ -918,7 +938,41 @@ def build(report: Optional[list] = None, refresh_retail: bool = False,
             full = sorted(f for f, n in (fl or {}).items() if n >= 12)
             if full:
                 return area, full
+        for area in wma.get(m, []):                    # all terrain (Zul'Gurub, Hyjal): the picture without a floor number
+            if zone_tiles.get((area or '').lower(), 0) >= 12:
+                return area, [0]
         return None
+
+    from lib import journal_places
+    places, placed = journal_places.Places(db), journal_places.load()
+    story, story_used = stories(), set()
+
+    def boss_places(m: int, e: dict, dmap) -> List[tuple]:
+        """[(floor, x, y)] of the encounter on the instance's map, all on one floor (the one with most of its spawns)."""
+        floors = list(dmap[1])
+        if 0 not in floors and zone_tiles.get(dmap[0].lower(), 0) >= 12:
+            floors.insert(0, 0)
+        fix = placed.pop((m, e['name']), None) or used_places.get((m, e['name']))
+        if fix:
+            used_places[m, e['name']] = fix
+            if 'pos' in fix:
+                return [tuple(fix['pos'])]
+            p = places.on_floor(m, fix['floor'], *fix['at'][:2]) if 'floor' in fix else places.place(m, floors, *fix['at'])
+            return [p] if p else []
+        for ids in ({e['creature'], *(e.get('cres') or {}).values()}, set(e.get('group') or [])):
+            ids = [i for i in ids if i]
+            got = []
+            for r in db.w(f"SELECT position_x x, position_y y, position_z z FROM creature WHERE map = %s AND id IN "
+                          f"({','.join(map(str, ids))}) ORDER BY guid", (m,)) if ids else []:
+                p = places.place(m, floors, r['x'], r['y'], r['z'])
+                if p and not any(p[0] == q[0] and abs(p[1] - q[1]) + abs(p[2] - q[2]) < 0.03 for q in got):
+                    got.append(p)
+            if got:
+                on = [p[0] for p in got]
+                best = max(on, key=on.count)
+                return [p for p in got if p[0] == best][:MAX_PLACES]
+        return []
+    used_places: Dict[tuple, dict] = {}
 
     stats = defaultdict(int)
     boss_spell_maps = set(json.loads(BOSS_SPELLS_FILE.read_text()).get('maps', [])) if BOSS_SPELLS_FILE.exists() else set()
@@ -1185,8 +1239,27 @@ def build(report: Optional[list] = None, refresh_retail: bool = False,
                     for d in away:
                         e['loot'].pop(d, None)
                         e['picks'].pop(d, None)
+        # its story (retail's text, else ours) and its place on the map
+        dmap = dungeon_map(m)
+        for e in here:
+            if e.get('trash'):
+                continue
+            key = f"{m}/{_norm(e['name'])}"
+            if not e['desc']:
+                e['desc'] = story.get(key, '')
+                story_used.add(key)
+                if not e['desc']:
+                    report.append(f"  no story: {name}: {key} (journal_stories.txt)")
+            if dmap:
+                e['places'] = boss_places(m, e, dmap)
+                if e['places']:
+                    stats['bosses_on_map'] += 1
+                    if e['places'][0][0] not in dmap[1]:
+                        dmap = (dmap[0], sorted({*dmap[1], e['places'][0][0]}))
+                else:
+                    report.append(f"  no place on the map: {name}: {e['name']} (journal_boss_places.json)")
         out_inst.append({'lore': text.instance_lore(m, matched), 'map': m, 'name': name, 'mname': mp.get('name_enus') or '', 'exp': min(exp, len(EXPANSIONS) - 1), 'raid': raid,
-                         'tex': lf0.get('texture') or '', 'diffs': dlist, 'enc': enc_ids, 'dmap': dungeon_map(m)})
+                         'tex': lf0.get('texture') or '', 'diffs': dlist, 'enc': enc_ids, 'dmap': dmap})
         if not out_inst[-1]['dmap']:
             report.append(f"  no dungeon map art: {name} (map {m})")
         stats['dungeon_maps'] += 1 if out_inst[-1]['dmap'] else 0
@@ -1197,6 +1270,14 @@ def build(report: Optional[list] = None, refresh_retail: bool = False,
     journal_zones.build(db, loot, text, _load_items, _world_map_tiles()[1:], THRESHOLDS['custom_item_min_id'],
                         ITEM_BLACKLIST, out_inst, out_enc, used_items, stats,
                         zpak_dir=Path(__file__).resolve().parents[2] / 'zpaks' / 'zep-options', report=report)
+    for e in out_enc:
+        if e.get('info'):                              # a zone creature
+            e['desc'] = story.get(str(e['creature']), '')
+            story_used.add(str(e['creature']))
+            if not e['desc']:
+                report.append(f"  no story: {e['creature']} {e['name']} (journal_stories.txt)")
+    report += [f'  story of nothing in the journal: {k}' for k in sorted(set(story) - story_used)]
+    report += [f'  place of nothing in the journal: {m}/{n}' for m, n in sorted(placed)]
     # the camera of each creature's model, for moving and zooming it in the panel (cli/lib/journal_camera.py)
     from lib import journal_camera
     cams = journal_camera.views(db, [e['creature'] for e in out_enc], report)
@@ -1216,10 +1297,6 @@ def build(report: Optional[list] = None, refresh_retail: bool = False,
 
 
 STOCK_FILES = Path('/workspace/project/Zeppelin-Tools/Asset Library/STOCK/files')
-
-
-def _dungeon_map_floors() -> Dict[str, Dict[int, int]]:
-    return _world_map_tiles()[0]
 
 
 _TILES = None
@@ -1315,6 +1392,7 @@ def _emit(instances, encounters, items, icons) -> str:
          '--   instances[i].over = { name, width, height, x, y, ... }: the explored-area pictures laid over a zone map (WorldMapOverlay.dbc), <dmap>\\<name><1..n>, pixels on the 1002 x 668 map; tiles = { [name .. n] = { width, height } }: files of another size than the next power of two',
          '--   encounters[i] = { name, creature, loot = { [difficulty] = { itemId, chance x10, pool, ... } } (pool 0 = rolls alone, n = pool n), picks = { [difficulty] = { items pool n drops } }, desc,'
          ' sections = { { depth, kind (1 creature, 2 ability, 3 overview), title, body, icon, spellId[, when[, { difficulties } or false[, { [difficulty] = variant spellId }]]] } } }',
+         '--   encounters[i].desc = its story (retail, else cli/data/journal_stories.txt); places = { floor, x, y, ... } where a dungeon or raid boss stands on the map (0-1, all on one floor; floor 0 = <dmap><1..12>, no floor number); info = "Rare. 4 spawn points. Patrols." (zones)',
          '--   encounters[i].cam = { distance, target y, target z, fov, max zoom } of the creature\'s model (cli/lib/journal_camera.py)',
          '--   ZepJournalItems[id] = { name, quality, icon, inventoryType, class, subclass, allowableClass, itemLevel }',
          'ZepJournalData = {',
@@ -1351,6 +1429,8 @@ def _emit(instances, encounters, items, icons) -> str:
                  + (f"level = {_lua_str(e['level'])}, " if e.get('level') else "")
                  + (f"quests = {{ {', '.join(map(str, e['quests']))} }}, " if e.get('quests') else "")
                  + (f"pins = {{ {', '.join(f'{x}, {y}' for x, y in e['pins'])} }}, " if e.get('pins') else "")
+                 + (f"places = {{ {', '.join(f'{f}, {x}, {y}' for f, x, y in e['places'])} }}, " if e.get('places') else "")
+                 + (f"info = {_lua_str(e['info'])}, " if e.get('info') else "")
                  + (f"mark = {{ {e['mark'][0]}, {e['mark'][1]} }}, " if e.get('mark') else "")
                  + ("paths = { " + ', '.join('{ ' + ', '.join(f'{x}, {y}' for x, y in r) + ' }' for r in e['paths']) + " }, "
                     if e.get('paths') else "")

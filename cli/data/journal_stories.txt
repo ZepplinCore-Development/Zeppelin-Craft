@@ -1,0 +1,784 @@
+# ACF-248 Encounter Journal: the story on the Overview page, for every boss and rare without a retail journal text.
+# One per line, two sentences or so:  <map id>/<boss name as in DungeonEncounter or creature_template> | <text>   (dungeons, raids)
+#                                     <creature entry> | <text>                                                  (rares, world bosses)
+# Plain ASCII. A trophy rare's story follows its trophy quest. Missing ones are listed by `zep build journal --report`.
+
+# Ragefire Chasm
+389/Oggleflint | Oggleflint leads the Ragefire troggs that broke into the tunnels beneath Orgrimmar. His tribe is too dim to know whose city stands above them, and too many to be left alone.
+389/Taragaman the Hungerer | This felguard answers to the Searing Blade cult, which keeps him fed on whatever it can drag down into the chasm. He waits on a platform above the lava, and he is always hungry.
+389/Bazzalan | Bazzalan is a satyr of the Burning Legion who watches over the Searing Blade cultists. He makes sure that the orcs who study under Jergosh do not forget whom they serve.
+389/Jergosh the Invoker | Jergosh is a warlock of the Searing Blade, a cult of the Shadow Council hidden right under the Warchief's feet. He calls demons into the chasm and trains orcs of the Horde to do the same.
+# Deadmines
+36/Miner Johnson | Miner Johnson worked the Deadmines and never left them. He still haunts a side tunnel of the mine, close to where the Defias dig today.
+# Wailing Caverns
+43/Deviate Faerie Dragon | The nightmare that seeped out of Naralex's dream twisted most of the creatures in the caverns. This faerie dragon was changed as well, and it rarely lets itself be seen.
+# Shadowfang Keep
+33/Rethilgore | Rethilgore guards the cells of Shadowfang Keep. The worgen jailer decides who among Arugal's prisoners is fed, and who is food.
+33/Razorclaw the Butcher | The kitchens of Shadowfang Keep belong to Razorclaw. Nobody who has seen what hangs from his hooks asks where the meat came from.
+33/Odo the Blindwatcher | Odo keeps watch from the battlements of the keep, although he cannot see. His hearing and his bats tell him all he needs to know.
+33/Fenrus the Devourer | Fenrus is the great wolf that Arugal keeps beside his own chambers. The archmage raised the beast himself, and only he can come near it.
+33/Wolf Master Nandos | Nandos runs with the wolves of Shadowfang Keep and commands them like a pack leader. He holds the last hall before Arugal's tower.
+33/Archmage Arugal | Arugal of the Kirin Tor called the worgen into this world to fight the Scourge, and lost control of them. Driven mad by guilt, he took the beasts as his children and Baron Silverlaine's keep as his home.
+33/Deathsworn Captain | This captain served Baron Silverlaine in life and died with the rest of the garrison when the worgen came. He still walks his rounds on the walls.
+33/Sever | Sever is an abomination of the Scourge, stitched together badly and sent out to kill. It appears in the keep only when the dead are on the march.
+# Blackfathom Deeps
+48/Lady Sarevess | Lady Sarevess leads the Blackfathom naga that hold the flooded halls of the temple. Her people came with the sea, and share the ruins with the Twilight's Hammer.
+48/Gelihast | Gelihast rules the Blindlight murlocs in the lower caves. They built a shrine there, and they pray to something that lives deeper down.
+48/Lorgus Jett | Lorgus Jett is a zealot of the Twilight's Hammer who worships the Old Gods in the drowned temple. The Earthen Ring wants him dead before his prayers are answered.
+48/Old Serra'kis | Old Serra'kis is a thresher that has grown huge in the dark water below the temple. The cultists leave it alone and take the longer way round.
+48/Twilight Lord Kelris | Kelris leads the Twilight's Hammer in Blackfathom Deeps. He hears the whispers of the Old Gods in his dreams, and he keeps the way open to their pet, Aku'mai.
+# Stormwind Stockade
+34/Targorr the Dread | Targorr is an orc of the Blackrock clan who was sentenced to hang for his crimes in Redridge. The riot broke out before the sentence could be carried out.
+34/Kam Deepfury | Kam Deepfury is a Dark Iron dwarf who took part in the attack on the Thandol Span. The bridge still stands, but many who were on it that day do not.
+34/Hamhock | Hamhock is an ogre whom even the guards of the Stockade were afraid to move. Since the riot nobody has tried to put him back in his cell.
+34/Dextren Ward | Dextren Ward robbed the graves of Duskwood and sold the bodies to those who had a use for them. The people of Darkshire still count the empty coffins.
+34/Bazil Thredd | Bazil Thredd was one of the leaders of the Defias Brotherhood after VanCleef. He planned the riot from his cell, with friends outside whose names he will not give.
+34/Bruegal Ironknuckle | Bruegal Ironknuckle is a Dark Iron dwarf locked away deep inside the Stockade. He is seldom seen, but those who meet him remember his fists.
+# Razorfen Kraul
+47/Death Speaker Jargba | Jargba leads the Death's Head, the quilboar cult that studies the powers of death. His spells reach into the minds of those who come against him and turn them on their friends.
+47/Aggem Thorncurse | Aggem Thorncurse is a prophet of the Death's Head. He calls on the spirits of boars to fight for Charlga and the tribe.
+47/Overlord Ramtusk | Ramtusk commands the warriors of the Razorfen. He holds the camp in the heart of the Kraul, and no quilboar there raises a spear without his word.
+47/Agathelos the Raging | Agathelos is a giant boar that the quilboar honour as a child of Agamaggan. They keep it behind thorns, because its rage does not tell friend from foe.
+47/Blind Hunter | This huge pale bat roosts in the darkest corner of the Kraul. It has never needed its eyes to find a meal.
+47/Earthcaller Halmgar | Halmgar is a mystic of the Razorfen who speaks to the earth beneath the great thorns. The quilboar believe that the vines grow where she tells them to.
+47/Razorfen Spearhide | The Spearhides are the strongest guards of the Razorfen. Overlord Ramtusk keeps them at his side.
+# Gnomeregan
+90/Dark Iron Ambassador | Emperor Thaurissan sent this ambassador to Gnomeregan to see what the ruined city could still offer the Dark Iron. Mekgineer Thermaplugg has given him an escort, and he has no wish to be interrupted.
+# Scarlet Monastery
+189/Interrogator Vishas | Vishas draws confessions out of the prisoners in the monastery's graveyard wing. The Crusade does not ask him how he does it, and it seldom gets a prisoner back.
+189/Bloodmage Thalnos | Thalnos was a blood mage who died in the Crusade's cells and rose again in its crypt. He still suffers, and he shares his pain with everyone he meets.
+189/Houndmaster Loksey | Loksey breeds and trains the hounds of the Scarlet Crusade. He sends them out against the undead, and against anyone else who smells wrong to him.
+189/Arcanist Doan | Doan rules the monastery's library and the magic that is locked away in it. The key to the inner halls lies in his strongbox, and he would rather burn the books than give them up.
+189/Herod | Herod is the champion of the Scarlet Crusade, and he trains its recruits in the armory. His double-bladed axe and his whirling charge have ended more duels than anyone has counted.
+189/High Inquisitor Fairbanks | Fairbanks served Highlord Mograine and learned how he had been betrayed. The Crusade locked him away in a hidden room of the cathedral, where the plague took him.
+189/High Inquisitor Whitemane | Sally Whitemane lost her family to the plague and gave her life to the Crusade. She leads the cathedral, and she can call its fallen commander back to his feet.
+189/Azshir the Sleepless | Azshir wanders the monastery's graveyard and has not found rest in all the years since his death. He drains the life of visitors to ease his own torment.
+189/Fallen Champion | This knight fought in the wars of old and was buried with honour in the monastery. The Scourge raised him, and his sword arm has not grown weak.
+189/Ironspine | Ironspine is a restless skeleton of the monastery's graveyard. His bones have turned as hard as the iron he is named for.
+189/Scarlet Commander Mograine | Renault Mograine killed his own father with the Ashbringer and took command of the Scarlet Crusade's forces here. He trusts High Inquisitor Whitemane with his life, and more than once.
+189/Scorn | Scorn is a lich of the Scourge that comes to the monastery's graveyard when the necropolises are in the sky. It raises the dead there to use them against the living.
+# Razorfen Downs
+129/Tuten'kash | Tuten'kash is the oldest of the tomb spiders in the Downs. The quilboar sound a gong to call it out of the depths, and they do not stay to watch.
+129/Glutton | Glutton is an abomination that the Scourge left to clean up after its work. It has eaten everything that the necromancers of the Downs threw away, and it wants more.
+129/Lady Falther'ess | Lady Falther'ess was an elven noblewoman who now serves the Scourge as a ghost. She comes to the Downs when the Scourge's armies are on the move.
+129/Ragglesnout | Ragglesnout is a quilboar warlock of the Death's Head. He was among the first of his people to accept the gifts of the Scourge.
+# Zul'Farrak
+209/Nekrum Gutchewer | Nekrum was a champion of the Sandfury trolls. The priests raised him from the dead to guard the prisoners on the great pyramid.
+209/Shadowpriest Sezz'ziz | Sezz'ziz commands the trolls who hold the great pyramid of Zul'Farrak. He heals and shields Nekrum while his followers rush up the steps.
+209/Dustwraith | Dustwraith is a dead troll wrapped in the dust of the desert. It rises among the graves of Zul'Farrak and wants company.
+209/Zerillis | Zerillis is a Sandfury headhunter who walks the streets of Zul'Farrak with his bow. The city's guards let him choose his own prey.
+# Maraudon
+349/Meshlok the Harvester | Meshlok is a bog giant that gathers the spores and fungus of Maraudon's orange caverns. It treats trespassers as part of the harvest.
+# Sunken Temple
+109/Atal'alarion | Atal'alarion guards the idol of Hakkar at the bottom of the temple. The stone giant appears only to those who have found the secret of the serpent statues.
+109/Hukku | Hukku is one of the six Atal'ai who guard the balconies and hold up the shield round Jammal'an. He calls on demons to help him.
+109/Loro | Loro is one of the six Atal'ai who guard the balconies of the temple. While they live, no one can enter the prophet's chamber.
+109/Mijan | Mijan is one of the six Atal'ai who guard the balconies of the temple. She is a healer, and she keeps the others in the fight.
+109/Gasher | Gasher is one of the six Atal'ai who guard the balconies of the temple. He settles most questions with his blade.
+109/Zul'Lor | Zul'Lor is one of the six Atal'ai who guard the balconies of the temple. He gave himself to Hakkar, and he is proud of what the god has made of him.
+109/Dreamscythe | Dreamscythe is a green drake sent by Ysera to watch over the sunken temple. The Nightmare reached the guardians, and they no longer know their own mistress.
+109/Weaver | Weaver came to the temple with Dreamscythe to keep Hakkar from waking. Now the drake sleeps with open eyes and attacks whatever comes near.
+109/Morphaz | Morphaz guards the hall before the Shade of Eranikus together with Hazzas. The dragon's mind was lost in the same nightmare as its master's.
+109/Hazzas | Hazzas has stood beside Morphaz since the green dragonflight sank the temple. The two fight as one, and fall as one.
+109/Spawn of Hakkar | These winged serpents carry the blood of the god Hakkar. The Atal'ai hatch them in the depths of the temple and use their blood in their rites.
+# Blackrock Depths
+230/Ribbly Screwspigot | Ribbly owes money to half of the goblin bosses of Azeroth and hides from them in the Grim Guzzler. His bodyguards are his cousins, and they are not very loyal.
+230/Panzor the Invincible | Panzor is a golem built by Argelmach's workshops to be stronger than all the others. It walks the halls of the Manufactory and has never been stopped.
+230/Princess Moira Bronzebeard | Moira is the only daughter of King Magni of Ironforge. Her father believes that Emperor Thaurissan has her under a spell, but she heals him in battle of her own free will.
+230/Verek | Verek is the hound of Warder Stilgiss, and it helps him to guard the vaults of the city. No thief has outrun it so far.
+# Dire Maul
+429/Pimgib | Pimgib is the imp of Lethtendris, a blood elf who drains the magic of Dire Maul. He does most of the work and gets none of the thanks.
+429/Revanchion | Revanchion is a spirit of vengeance that comes to Dire Maul when the Scourge attacks. The dead Highborne of the Athenaeum make room for it.
+429/Tsu'zee | Tsu'zee was one of the Highborne of Eldre'Thalas. Her ghost still slips through the halls of the Athenaeum, and she strikes from behind as she did in life.
+# Blackrock Spire
+229/Pyroguard Emberseer | The Blackhand orcs keep the fire elemental Emberseer in chains and drain his power for their master. Break the spell and he is free, but he has no thanks to give.
+229/Solakar Flamewreath | Solakar guards the rookery where the black dragonflight hatches its young. Touch the father flame, and he will come with everything he has.
+229/Warchief Rend Blackhand | Rend is a son of the first Warchief of the Horde, and he has never accepted Thrall. He sold his orcs to the black dragonflight, and calls himself Warchief from the back of the drake Gyth.
+229/The Beast | This great core hound came up from the fires below the mountain. The Blackhand orcs chained it in the upper Spire, and the chain has not always held.
+229/General Drakkisath | Drakkisath leads the army of Nefarian in the upper Spire. His mark opens the way to Blackwing Lair, and he brands only those he trusts.
+229/Bannok Grimaxe | Bannok is a legionnaire of the Firebrand orcs in Hordemar City. He follows the War Master's orders, when he feels like it.
+229/Burning Felguard | The warlocks of the Blackhand call felguards from the Twisting Nether to strengthen their ranks. This one burns so hot that even the orcs step aside.
+229/Crystal Fang | Crystal Fang is an ice-cold spider in the hottest mountain of Azeroth. The Spire spiders give way to it, and so do the trolls.
+229/Ghok Bashguud | Ghok is an ogre whom the Blackhand orcs use as a champion. He looks forward to every fight, and he hardly ever asks who it is against.
+229/Goraluk Anvilcrack | Goraluk is the finest smith of the Blackhand clan. He forges the arms of Rend's army and holds plans that no other smith has ever seen.
+229/Jed Runewatcher | Jed watches the halls of the upper Spire for the Blackhand clan. He is sure that somebody will come for the rune chambers one day.
+229/Spirestone Battle Lord | The Battle Lord leads the Spirestone ogres into war. His clan lives in the lower Spire and serves the Blackhand for food and fights.
+229/Spirestone Butcher | The Spirestone ogres eat well, and the Butcher is the reason. His victims are chopped up long before the pot is hot.
+229/Spirestone Lord Magus | Magic is rare among the Spirestone ogres, and this one has more of it than all the others together. That makes him a lord.
+# Scholomance
+289/Kirtonos the Herald | Kirtonos is a gargoyle that serves the masters of Scholomance. It comes to the brazier on the porch when the blood of innocents is offered to it.
+289/Jandice Barov | Jandice is a daughter of the house of Barov, whose parents sold Caer Darrow to Kel'Thuzad. She became a master of illusion, and few can tell her from her own images.
+289/Rattlegore | Rattlegore is a giant built from the bones of failed students. The necromancers use it to guard the ossuary.
+289/Marduk Blackpool | Marduk was a knight of Lordaeron, and now he trains the death knights of Scholomance. An old battle flag of his kingdom can still show him what he has lost.
+289/Vectus | Vectus is a lich who studies the eggs of the black dragonflight. He and Marduk want to raise an army of undead dragons for the Scourge.
+289/Ras Frostwhisper | Ras Frostwhisper was a man with a name and a family before he chose to be a lich. He has buried his old life so deep that only a keepsake can bring it back.
+289/Instructor Malicia | Malicia teaches curses and corruption to the students of Scholomance. She likes to use them as examples.
+289/Doctor Theolen Krastinov | Krastinov is called the Butcher, and he runs the slaughterhouse beneath the school. He killed Eva and Lucien Sarkhoff, two servants of the Barovs, and enjoyed his work.
+289/Lorekeeper Polkelt | Polkelt was a scholar until his own studies of the plague destroyed his body. He keeps the forbidden books of Scholomance and knows most of them by heart.
+289/The Ravenian | The Ravenian is a huge abomination with a taste for knowledge, or at least for scholars. The students feed it before class.
+289/Lord Alexei Barov | Alexei Barov gave the deeds of his lands to Kel'Thuzad in exchange for eternal life. He got what he asked for, and he now haunts his own cellar.
+289/Lady Illucia Barov | Lady Illucia agreed to every step of her husband's bargain with Kel'Thuzad. Undeath has not made her regret it.
+289/Darkmaster Gandling | Gandling is the headmaster of Scholomance, chosen by Kel'Thuzad himself. He shows himself when all his teachers have fallen, and his lesson is short.
+289/Lord Blackwood | Lord Blackwood was a nobleman and a fine archer. The Scourge raised him, and he comes to Scholomance when its armies are on the march.
+# Stratholme
+329/Cannon Master Willey | Willey commands the cannons of the Scarlet Bastion. He keeps them loaded, and he does not mind turning them on the inside of his own halls.
+329/Malor the Zealous | Malor is a paladin of the Scarlet Crusade who guards its treasures in Stratholme. Doubt has never troubled him, and mercy has not either.
+329/Archivist Galford | Galford looks after the archives of the Scarlet Bastion. He knows secrets about the Crusade that he would burn rather than share.
+329/Baron Rivendare | Rivendare was a lord of Lordaeron, and now he rules the undead half of Stratholme for the Scourge. He rides Deathcharger, and the plague that surrounds him obeys his every word.
+329/Balzaphon | Balzaphon is a lich who arrives in Stratholme with the armies of the Scourge. He brings the cold of Northrend with him.
+329/Skul | Skul is a skeleton mage that wanders the streets of Stratholme. Nobody remembers who he was, and he does not seem to miss it.
+329/Stonespine | Stonespine is a gargoyle that has settled on the walls of undead Stratholme. It drops on anyone who forgets to look up.
+# Zul'Gurub
+309/High Priestess Jeklik | Jeklik is the priestess of Hir'eek, the bat god. She was sent to Zul'Gurub to stop Hakkar, and the Blood God made her his servant.
+309/High Priest Venoxis | Venoxis serves Hethiss, the snake god of the jungle trolls. Hakkar broke his will, and he now guards the way to the Blood God's altar with poison and holy fire.
+309/High Priestess Mar'li | Mar'li is the priestess of Shadra, the spider goddess. She came to seal Hakkar away and ended up lending him her webs and her children.
+309/Bloodlord Mandokir | Mandokir leads the armies of the Gurubashi on the back of the raptor Ohgan. He has his eyes on everyone, and he grows stronger with each enemy he kills.
+309/Edge of Madness | Four dead heroes of the trolls can be called back at the Edge of Madness: Gri'lek, Hazza'rah, Renataki and Wushoolay. Each was a legend in life, and each was driven mad by Hakkar.
+309/High Priest Thekal | Thekal is the priest of Shirvallah, the tiger god. He fights beside the zealots Lor'Khan and Zath, and none of the three stays dead alone.
+309/Gahz'ranka | Gahz'ranka is a huge beast that sleeps in the waters of Zul'Gurub. A good angler with the right bait can wake it, and may regret it.
+309/High Priestess Arlokk | Arlokk is the priestess of Bethekk, the panther goddess. She vanishes into the shadows, and her panthers hunt whoever she has marked.
+309/Jin'do the Hexxer | Jin'do was not forced to serve Hakkar: he wanted the power. His totems and curses turn the strongest enemies into tools for his own use.
+309/Hakkar | Hakkar the Soulflayer is the Blood God of the trolls, and he demanded so many souls that his own people rose against him. The Atal'ai have brought him back into the world, and Zul'Gurub is his temple.
+# Molten Core
+409/Lucifron | Lucifron is one of the flamewaker lieutenants of Ragnaros. He guards the entrance to the Molten Core with curses that wear down the mind.
+409/Magmadar | Magmadar is the largest of the core hounds and is said to be the mother of the rest. Both her heads are fast, and both are angry.
+409/Gehennas | Gehennas is a flamewaker who punished the slaves of the Firelord. His curse stops wounds from closing, and his fire takes care of the rest.
+409/Garr | Garr is a lieutenant of the Firelord, and he took one half of the bindings of Thunderaan, Prince of Air. Eight Firesworn stand round him and burst into flame when they die.
+409/Shazzrah | Shazzrah studied the arcane as no other flamewaker did. He steps through the air into the middle of his enemies, and lets go of all that he has learned.
+409/Baron Geddon | Baron Geddon is a lord of fire who shared the bindings of Thunderaan with Garr. He walks through the Core and turns those who oppose him into living bombs.
+409/Sulfuron Harbinger | Sulfuron is the herald of Ragnaros and the leader of his priests. His four flamewakers would rather die than see him fall.
+409/Golemagg the Incinerator | Golemagg is a giant of molten rock that guards the deepest hall together with two core hounds. The great hammer of the Firelord was to be forged in his fires.
+409/Majordomo Executus | Executus is the steward of the Molten Core and the voice of its master. When he is beaten he calls Ragnaros, and he pays for it with his life.
+409/Ragnaros | Ragnaros the Firelord is the ruler of all fire, and he served the Old Gods when the world was young. The Dark Iron dwarves called him by mistake three hundred years ago, and he has made Blackrock Mountain his own.
+# Blackwing Lair
+469/Razorgore the Untamed | Razorgore guards the eggs from which Nefarian wants to raise his new dragonflight. An orb controls his mind, and whoever holds it decides what happens to the eggs.
+469/Vaelastrasz the Corrupt | Vaelastrasz the Red came to Blackrock in disguise to stop Nefarian, and was caught. The corruption is killing him, and he asks his friends to end it while he still can.
+469/Broodlord Lashlayer | Lashlayer is the master of the whelp pens in Blackwing Lair. No one has come this far before, and he does not intend to let it happen twice.
+469/Firemaw | Firemaw is one of the three drakes who guard the laboratories of Nefarian. His fire sticks to its victims and burns hotter with each breath.
+469/Ebonroc | Ebonroc is one of the three drakes who guard the laboratories of Nefarian. A shadow falls on those who fight him, and every blow against them makes him stronger.
+469/Flamegor | Flamegor is one of the three drakes who guard the laboratories of Nefarian. He is the wildest of them and loses his temper again and again.
+469/Chromaggus | Chromaggus was made from the blood of all the dragonflights. Nefarian calls it an experiment, but it guards his door like a beloved dog.
+469/Nefarian | Nefarian is the eldest son of Deathwing, and he was known in Stormwind as Lord Victor Nefarius. He mixes the blood of dragons in his lair to build an army that nobody could stop.
+# Ruins of Ahn'Qiraj
+509/Kurinnaxx | Kurinnaxx is a giant sand reaver that guards the outer gates of Ahn'Qiraj. It buried many of the heroes who fought here a thousand years ago.
+509/General Rajaxx | Rajaxx led the qiraji armies in the War of the Shifting Sands and killed Fandral Staghelm's son before his father's eyes. He still sends his soldiers out in waves.
+509/Moam | Moam is an obsidian statue built by the qiraji to drain magic. When it has drunk enough, it pours the magic out again all at once.
+509/Buru the Gorger | Buru is an armoured silithid that chases one victim at a time and does not let go. Its own eggs are the only thing that can break its shell.
+509/Ayamiss the Hunter | Ayamiss is the mother of the hive's flying swarms. She drags her prey to an altar, where her larvae wait to be fed.
+509/Ossirian the Unscarred | Ossirian was a guardian of Uldum until the qiraji took him and turned his strength to their own ends. The crystals in the sand are the only weakness they left in him.
+# Temple of Ahn'Qiraj
+531/The Prophet Skeram | Skeram stands before the doors of the temple and speaks for C'Thun. He splits himself into copies and bends the minds of those who fight him.
+531/Silithid Royalty | Vem, Lord Kri and Princess Yauj rule the silithid of the temple together. The one that dies last is the worst, and the order is up to you.
+531/Battleguard Sartura | Sartura commands the royal guard of the qiraji. She spins through the ranks of her enemies with her blades out, and her guards do the same.
+531/Fankriss the Unyielding | Fankriss watches over the hive's tunnels and breeding grounds. It calls up worms and swarms, and it never seems to run out of them.
+531/Viscidus | Viscidus is a mass of living poison that the qiraji drained from their hives. Only a body frozen solid can be broken to pieces.
+531/Princess Huhuran | Huhuran is the greatest of the wasps in the temple. She grows more savage with each wound, and her poison puts whole ranks to sleep.
+531/Twin Emperors | Emperor Vek'lor and Emperor Vek'nilash rule the qiraji empire in the name of C'Thun. One commands magic and the other steel, and they heal each other when they stand together.
+531/Ouro | Ouro is a giant sand worm that dug the deepest tunnels of the hive. The qiraji feed it and stay off the sand.
+531/C'thun | C'Thun is an Old God that the titans believed dead. It lay under the sands of Silithus, made the qiraji out of the silithid, and now the great eye is open.
+# Naxxramas
+533/Anub'Rekhan | Anub'Rekhan was a lord of the nerubian empire, and the Scourge raised him after its fall. He guards the Arachnid Quarter and lets loose swarms of locusts.
+533/Grand Widow Faerlina | Faerlina leads the cult that breeds spiders and poisons for Kel'Thuzad. She has made her own body immune to venom, and she lost her patience on the way.
+533/Maexxna | Maexxna is the mother of the spiders of Naxxramas. She spins her prey into webs on the wall and saves it for her children.
+533/Noth the Plaguebringer | Noth was a mage of Dalaran who gave his talents to the Scourge. He spread the first plague through Lordaeron, and he has improved it since then.
+533/Heigan the Unclean | Heigan keeps the plague cauldrons of Naxxramas boiling. His whole floor erupts in turn, and those who stand still do not live long.
+533/Loatheb | Loatheb is a bog giant changed by the plague until little else was left. Its spores and its aura stop almost every healing spell.
+533/Instructor Razuvious | Razuvious teaches the death knights of Naxxramas. His blows would kill anyone but his own students.
+533/Gothik the Harvester | Gothik is a master of necromancy who gathers the souls of the fallen. Those who die on one side of his hall rise again on the other.
+533/The Four Horsemen | The Four Horsemen are the strongest death knights in Kel'Thuzad's service. Each brings a doom of their own, and no one can stand against all four for long.
+533/Grobbulus | Grobbulus was the first of the flesh giants and is filled with the plague slime of Naxxramas. What it injects into its victims bursts out of them again.
+533/Gluth | Gluth is a plague dog as large as a house. It eats the zombies that the abominations leave behind, and it heals with every bite.
+533/Thaddius | Thaddius was sewn together from the bodies of women and children, and their souls are still inside. Lightning wakes him, and its charge runs through everyone near him.
+533/Sapphiron | Sapphiron was one of the oldest blue dragons of Northrend until Arthas killed him. He rose as a frost wyrm and guards the way to Kel'Thuzad.
+533/Kel'Thuzad | Kel'Thuzad was an archmage of the Kirin Tor who left it to serve the Lich King. He founded the Cult of the Damned, died for his master, and came back as the lich who rules Naxxramas.
+# Old Hillsbrad
+560/Don Carlos | Don Carlos wanders the hills of Old Hillsbrad with his coyote and a fine hat. Nobody can say how he got into this time, and he will not explain.
+# Karazhan
+532/Attumen the Huntsman | Attumen was the huntsman of Medivh's tower, and he still cares for its stables. If his horse Midnight is harmed, he will ride out.
+532/Moroes | Moroes was the steward of Karazhan, and he served Medivh until the end. His guests died long ago, but the dinner goes on.
+532/Maiden of the Virtue | The Maiden is a construct that Medivh placed in the guest chambers to keep his visitors honest. She sees sin everywhere, and she punishes it.
+532/Opera Event | The ghosts of Karazhan put on a play each night. It may be the Big Bad Wolf, the Wizard of Oz or Romulo and Julianne, but the audience always becomes part of it.
+532/The Curator | The Curator guards the collection of magical beasts in the Menagerie. It takes its power from the tower itself, and it runs hot when it is used too hard.
+532/Terestian Illhoof | Illhoof is a satyr who works in a hidden room behind the library. He made a pact with the demon Kil'rek, and he pays for it with the lives of others.
+532/Shade of Aran | Nielas Aran was the court mage of Stormwind and the father of Medivh. His shade still looks for something in the library, and he takes visitors for thieves.
+532/Netherspite | Netherspite is a dragon of the nether flight that was drawn to the tower's magic. He bathes in the beams that break through the walls of the Celestial Watch.
+532/Chess Event | An enchanted chess board fills the Gamesman's Hall, and the pieces fight for real. The Echo of Medivh plays the other side, and he cheats.
+532/Prince Malchezaar | Malchezaar is a lord of the eredar who came to Karazhan for its magic. At the top of the tower he keeps the souls and the weapons of those he has beaten.
+532/Nightbane | Nightbane was the blue dragon Arcanagos, who came to warn Medivh and was burned from the inside by him. His skeleton answers to the urn on the Master's Terrace.
+# Hyjal Summit
+534/Rage Winterchill | The lich Rage Winterchill leads the first wave of the Scourge against the slopes of Mount Hyjal. Death and frost go before him.
+534/Anetheron | Anetheron is a dreadlord who came to Hyjal with the armies of the Legion. He puts the defenders to sleep and calls down infernals on those who stay awake.
+534/Kaz'rogal | Kaz'rogal is a doomguard commander of the Burning Legion. His mark burns away magic, and it bursts when there is no more of it to burn.
+534/Azgalor | Azgalor is a pit lord of the Burning Legion, and his rain of fire falls wherever he looks. He leads the last attack before Archimonde himself takes the field.
+534/Archimonde | Archimonde the Defiler was one of the rulers of Argus, and Sargeras gave him command of the Legion. He destroyed Dalaran with one spell, and now he climbs towards the World Tree.
+# Magtheridon's Lair
+544/Magtheridon | Magtheridon ruled Outland until Illidan took it from him. The pit lord lies chained under Hellfire Citadel, and his blood is used to make new fel orcs.
+# Serpentshrine Cavern
+548/Hydross the Unstable | Hydross was brought from Azeroth to keep the waters of Coilfang clean. The naga caught him between two beams, and he changes from pure to corrupted and back again.
+548/The Lurker Below | The Lurker has lived in the deep pool of the cavern since before the naga came. Only a patient angler can bring it to the surface.
+548/Leotheras the Blind | Leotheras was one of the first of Illidan's demon hunters. The demon inside him won, and the three seers who hold him in chains can barely stand it.
+548/Fathom-Lord Karathress | Karathress guards the control stations of Lady Vashj with three advisors. When one of them dies he takes their power for his own.
+548/Morogrim Tidewalker | Morogrim is a sea giant who joined the naga after they had taken his kind as slaves. His blows shake the caves, and murlocs come running.
+548/Lady Vashj | Lady Vashj was a handmaiden of Queen Azshara before she became a naga. She leads Illidan's naga in Outland and wants to control all the water that is left there.
+# Tempest Keep
+550/Al'ar | Al'ar is the phoenix of Prince Kael'thas, and it guards the entrance to the Eye. Fire cannot kill it, and neither can its own death.
+550/Void Reaver | The Void Reaver is a fel reaver that the blood elves found and rebuilt. It guards one wing of Tempest Keep and crushes whatever comes too close.
+550/High Astromancer Solarian | Solarian reads the stars for Prince Kael'thas. She has looked too long into the void between them, and the void has moved in.
+550/Kael'thas Sunstrider | Kael'thas is the last of the Sunstrider kings and led the blood elves to Outland to save them. He sold them to the Legion for the magic that his people cannot live without.
+# Black Temple
+564/High Warlord Naj'entus | Naj'entus commands the naga that guard the sewers of the Black Temple. Only his own spines can break the shield of water around him.
+564/Supremus | Supremus is a giant abyssal that stands in the courtyard of the Black Temple. Fire and molten rock follow wherever he walks.
+564/Shade of Akama | Akama of the Ashtongue gave a part of his soul to Illidan as the price for his people's safety. The Illidari guard it well, and he wants it back.
+564/Teron Gorefiend | Teron Gorefiend was the first death knight, raised by Gul'dan from the souls of the Shadow Council. He serves Illidan now, and those he kills must fight for him.
+564/Gurtogg Bloodboil | Gurtogg leads the fel orcs of the Bonechewer clan in the Black Temple. His blood runs hot, and he makes his enemies' blood boil too.
+564/Reliquary of Souls | Souls from all over Draenor are locked inside the Reliquary. Suffering, Desire and Anger come out of it, one after the other.
+564/Mother Shahraz | Mother Shahraz is a shivarra who rules Illidan's den of delights. Her smile is as deadly as the blades in her many hands.
+564/The Illidari Council | Four blood elves lead the Illidari and speak with the voice of their lord. They were loyal to Kael'thas once, and they share both their orders and their wounds.
+564/Illidan Stormrage | Illidan was the first demon hunter, and he drank the power of demons to fight them. His brother Malfurion locked him up for ten thousand years, and now he calls himself Lord of Outland.
+# Gruul's Lair
+565/High King Maulgar | Maulgar is the greatest of the ogre kings of Blade's Edge and rules them for the sons of Gruul. His council of ogre mages stands with him.
+565/Gruul the Dragonkiller | Gruul is the father of the gronn and once ruled the Blade's Edge Mountains alone. He killed black dragons and hung them on the peaks, and his roar turns men to stone.
+# Zul'Aman
+568/Zul'jin | Zul'jin united the forest trolls during the Second War and cut off his own arm to escape the elves. He has gathered the Amani again and given them the power of four animal gods.
+# Sunwell Plateau
+580/Kalecgos | Kalecgos of the blue dragonflight came to the Sunwell to help Anveena. The dreadlord Sathrovarr holds his mind, and it must be fought in two worlds at the same time.
+580/Brutallus | Brutallus is a pit lord with no interest in anything but a good fight. He killed the dragon Madrigosa in front of the Sunwell, and he was still bored.
+580/Felmyst | The blue dragon Madrigosa died at the hands of Brutallus. His fel blood soaked into her body, and she rose again as Felmyst.
+580/Eredar Twins | Lady Sacrolash and Grand Warlock Alythess were called to Azeroth by the Legion. One sister commands shadow and the other fire, and they mourn each other loudly.
+580/M'uru | The naaru M'uru was captured in Tempest Keep and drained by the blood knights of Silvermoon. Nothing of its light is left, and the darkness inside is about to break out.
+580/Kil'jaeden | Kil'jaeden the Deceiver leads the Burning Legion in the name of Sargeras. He corrupted the orcs, he made the Lich King, and the Sunwell is his door into Azeroth.
+# The Nexus
+576/Frozen Commander | The commander of an expedition to the Nexus was frozen here with all his soldiers by the blue dragonflight. The ice breaks when the enemy comes near, and the old war goes on.
+# Violet Hold
+608/First Prisoner | The Violet Hold keeps some of the most dangerous creatures known to the Kirin Tor. The blue dragonflight's attack opens the first cell, and nobody can say beforehand who comes out.
+608/Second Prisoner | While the portals keep opening, the blue dragonflight breaks a second cell of the Violet Hold. Its prisoner has waited a long time for this.
+# Onyxia's Lair
+249/Onyxia | Onyxia is the daughter of Deathwing, and she ruled over Stormwind's nobles as Lady Katrana Prestor. She raises her brood in a cave in the Dustwallow Marsh.
+# Ulduar
+603/The Iron Council | Steelbreaker, Runemaster Molgeim and Stormcaller Brundir command the iron dwarves of Ulduar. When one of them falls, his power goes to the others.
+# The Obsidian Sanctum
+615/Vesperon | Vesperon is one of the three twilight drakes who guard the eggs of the Obsidian Sanctum. If he lives, he comes to Sartharion's aid.
+615/Tenebron | Tenebron is one of the three twilight drakes who guard the eggs of the Obsidian Sanctum. She hatches whelps in the twilight while the battle goes on.
+615/Shadron | Shadron is one of the three twilight drakes who guard the eggs of the Obsidian Sanctum. His acolyte in the twilight realm protects him and his master.
+615/Sartharion | Sartharion is the guardian of the black dragonflight's most secret eggs. He has sworn to Deathwing's kin that they will hatch, and he lets the lava rise to keep his word.
+# The Eye of Eternity
+616/Malygos | Malygos is the Aspect of magic, and grief for his dead flight drove him mad for thousands of years. He now sees mortal magic as the danger, and he makes war on everyone who uses it.
+# Vault of Archavon
+624/Archavon the Stone Watcher | Archavon is one of the giants that the titans set to watch over their vault. Whoever holds Wintergrasp must get past him first.
+624/Emalon the Storm Watcher | Emalon guards his part of the titans' vault with lightning. He overloads his own servants until they burst.
+624/Koralon the Flame Watcher | Koralon guards his part of the titans' vault with fire. His fists burn, and so does the floor on which he fights.
+624/Toravon the Ice Watcher | Toravon guards his part of the titans' vault with frost. Orbs of ice follow his enemies until nothing moves any more.
+# Icecrown Citadel
+631/Lord Marrowgar | Marrowgar was made from the bones of a thousand fallen heroes. He guards the entrance of Icecrown Citadel, and he adds the bones of those who fail.
+631/Lady Deathwhisper | Lady Deathwhisper leads the Cult of the Damned inside the citadel. She preaches undeath to her followers and gives it to them without being asked.
+631/Icecrown Gunship Battle | The Skybreaker and the Orgrim's Hammer both want to be the first to reach the upper citadel. High above the walls, the Alliance and the Horde settle it with cannons.
+631/Deathbringer Saurfang | Dranosh Saurfang fell at the Wrathgate, and the Lich King raised him as his strongest champion. His father, High Overlord Varok Saurfang, has come to take his body home.
+631/Festergut | Festergut is one of Professor Putricide's two favourite creations. He breathes in the blight of the whole room, and then he lets it out again.
+631/Rotface | Rotface is the other favourite of Professor Putricide, and he only wants to play. The slime that he spreads flows together into something much worse.
+631/Professor Putricide | Putricide invents new plagues for the Lich King, and he loves his work. Good news, everyone who enters his laboratory can take part in the experiments.
+631/Blood Council | Valanar, Keleseth and Taldaram died in Northrend, and Queen Lana'thel gave them new life. The three princes share one source of power and pass it on in battle.
+631/Queen Lana'thel | Lana'thel was a blood elf who followed Kael'thas to Icecrown and fell to Frostmourne. She rules the San'layn, and her bite makes others thirst for blood.
+631/Valithria Dreamwalker | Valithria is a green dragon who was captured by the Scourge and is slowly being corrupted. She is not an enemy: she must be healed before the nightmare takes her.
+631/Sindragosa | Sindragosa was the consort of Malygos and died in the ice of Icecrown. The Lich King raised her as queen of his frost wyrms, and she blames all mortals for her pain.
+631/The Lich King | Arthas Menethil was the prince of Lordaeron, and he took up Frostmourne to save his people. The sword took his soul, he put on the crown of the Lich King, and now all the dead of the world kneel to him.
+# Trial of the Crusader
+649/Northrend Beasts | The Argent Crusade has brought the worst beasts of Northrend to its arena. Gormok the Impaler, the jormungar Acidmaw and Dreadscale, and the yeti Icehowl enter one after the other.
+649/Lord Jaraxxus | The warlock Wilfred Fizzlebang wanted to call a doomguard into the arena. Jaraxxus, eredar lord of the Burning Legion, came instead, and killed him before he could finish his sentence.
+649/Faction Champions | Both sides have sent their best fighters to the tournament. For the honour of the Alliance or the Horde, they fight against you as one group.
+649/Val'kyr Twins | Fjola Lightbane and Eydis Darkbane are val'kyr who left the Lich King to fight here. One carries the light and the other the dark, and their power answers to its own kind.
+649/Anub'arak | Anub'arak was the king of the nerubians and serves the Lich King in death. He was beaten once in Azjol-Nerub, and he waits in the caves under the coliseum.
+# Trial of the Champion
+650/Argent Champion | A champion of the Argent Crusade tests all who want to fight the Lich King. It is Eadric the Pure or Argent Confessor Paletress, and both are strict teachers.
+# Pit of Saron
+658/Krick | Krick is a leper gnome who runs the pit from the back of Ick, a huge plague ghoul. The brains sit on top and the muscle walks below.
+658/Overlrod Tyrannus | Scourgelord Tyrannus is the master of the Pit of Saron and drives its slaves to work. He watches from the back of the frost wyrm Rimefang.
+# Ruby Sanctum
+724/Baltharus the Warborn | Baltharus leads the twilight warriors who broke into the Ruby Sanctum. When he is wounded he splits in two, and both halves keep fighting.
+724/Saviana Ragefire | Saviana commands the drakes of the twilight dragonflight in the Ruby Sanctum. Her fire jumps from one enemy to the next.
+724/General Zarithrian | Zarithrian leads the army that holds the Ruby Sanctum for Halion. He cuts through armour, and there are always more of his soldiers on the way.
+724/Halion | Halion is a lord of the twilight dragonflight who came for the eggs of the red flight. He fights in this world and in the twilight at the same time.
+
+# ---------- Rares and world bosses, by creature entry ----------
+# Alterac Mountains
+14281 | Jimmy the Bleeder is a cutthroat of the Syndicate who hides near Sofera's Naze. He cuts a notch in his knife for each person he has robbed and killed.
+9440801 | This giant red spider wanders the hills around the Dalaran Crater. Its venom eats through leather, and through steel if it is given the time.
+14223 | The old turtle rules the river near Dandred's Fold and snaps at every fisherman who comes close. They say that it never forgets a face.
+9440800 | Old Rimefur is the yeti that rules the caves above the Dalaran Crater. His heart is frozen solid, and no fire will melt it.
+14222 | Araga is a great golden cat that roams the hills around the Dalaran Crater. Hunters on both sides of the mountains have tried to catch her, and she always slips away.
+14221 | Gravis Slipknot is a hangman of the Syndicate who works in the hills near Strahnbrad. Those who will not pay the Syndicate are left to him.
+2452 | A black beast prowls the Ruins of Alterac. At night its howl carries down the mountain as far as the farms of Hillsbrad.
+2258 | Stone Fury is an elemental that shakes the hills near Strahnbrad. Travellers on the road feel the ground tremble long before they see it.
+2453 | Lo'Grosh is an ogre mage of the Crushridge clan. The other ogres of Alterac fear his fire more than they fear any enemy.
+2447 | The red drake Narillasanz hunts above Chillwind Point. Few who see its shadow on the snow live to speak of it.
+# Arathi Highlands
+2600 | Singer is one of the Syndicate's own in the Arathi Highlands. Her voice breaks the courage of her enemies, and sometimes it takes their will as well.
+2603 | Kovork is an ogre of the Arathi Highlands with a very short temper. When he is hurt he only fights harder.
+2606 | Nimar the Slayer is a warband leader of the Witherbark trolls. He fights at the front of his warriors and has earned his name there.
+2604 | Molok the Crusher is one of the strongest ogres of the Arathi Highlands. The back of his hand is enough for most travellers.
+2609 | Flintdagger is a geomancer of the kobolds in the Arathi Highlands. He has learned to call fire out of the stone in which his people dig.
+2605 | Zalas leads a warband of the Witherbark trolls and knows their old magic. His enemies are frozen, withered or turned into sheep, as he likes.
+2779 | Prince Nazjak leads the naga who search the wrecks off the coast of Faldir's Cove. What lies on the sea floor there belongs to him, or so he says.
+# Ashenvale
+10559 | Lady Vespia is a naga witch on the Zoram Strand. She came out of the sea with her people to take back the ruins of the old night elf coast.
+10644 | Mist Howler is a pale wolf of the Ashenvale woods. Its howl is heard on foggy nights, and other animals fall silent when it starts.
+10643 | Mugglefin is a murloc of Ashenvale who carries a foul sickness. Even his own tribe keeps some distance.
+10641 | Branch Snapper is a bog beast of Ashenvale whose sap has turned to poison. It breaks whatever walks beneath the trees.
+10639 | Rorgish Jowl is a furbolg of the Thistlefur tribe. The corruption that took his people took his gentleness first.
+3773 | Akkrilus is a servant of the Burning Legion in Ashenvale. He burns the forest that the night elves have guarded for ten thousand years.
+10642 | Eck'alom is a spirit of water that rose from a lake in Ashenvale. The cold in it is far older than the lake.
+10640 | Oakpaw is a furbolg of Ashenvale who still knows the healing magic of his tribe. He uses it only for his own.
+12037 | Ursol'lok is a bear of enormous size in the woods of Ashenvale. The furbolgs treat it with a respect that they give to no other beast.
+10647 | Prince Raze rules the satyrs of Xavian. Fire is his favourite weapon, and his followers share in his gifts.
+3792 | This Terrowulf leads the pack that hunts in Ashenvale. The other worgen come when he roars, and nobody else should.
+# Azshara
+8660 | The Evalcharr is a strange winged beast of Azshara that breathes both fire and lightning. No one has found another of its kind.
+6118 | This ghost once served Varo'then, captain of Queen Azshara's guard. He still keeps watch in the ruins of an empire that sank ten thousand years ago.
+6651 | Gatekeeper Rageroar guards the path to Timbermaw Hold in Azshara. He has decided that nobody will pass, friend or enemy.
+6648 | Antilos is the largest of the hippogryphs of Azshara. It drops out of the sky on whatever it takes for prey.
+6650 | General Fangferror commands the naga army that is camped in the ruins of Azshara. His orders come from the sea, and from the queen below it.
+6649 | Lady Sesspira is a naga of high rank on the coast of Azshara. She walks through ruins in which her people once danced.
+6647 | Magister Hawkhelm leads her people into the ruins of Azshara to look for old magic. She has made a pact with the naga there, and she shoots at those who follow her.
+6652 | Master Feardred is a satyr who haunts the hills of Azshara. The arcane power of the old empire drew him there, and he feeds on what is left.
+13896 | Scalebeard is the oldest turtle in the bay of Azshara. One bite of his is said to have sunk a boat.
+6646 | Monnos is the eldest of the giants who walk the coast of Azshara. He has forgotten more of the world's early days than others ever knew.
+# Azuremyst Isle
+9440404 | Sedrael leads the blood elf bandits who strip the wreckage of the Exodar. They were pulling crystals out of the escape pods while the survivors were still crawling from them.
+9440400 | Vashreen is the champion of the Wrathscale naga. The naga at Wrathscale Point take his orders as if they came from Queen Azshara herself.
+9440401 | Brrglok is the oldest oracle of the Siltfin murlocs. When he sings into his spiral shell the tide rises, and the whole tribe comes running.
+9440403 | Clackjaw is an old crawler as big as a cart. It has snapped fishing lines and fishermen's fingers all along the coast of Azuremyst Isle.
+9440405 | Duskfang is the great nightstalker that prowls from Moongraze Woods to the hills below Stillpine Hold. The moongraze herds scatter whenever it is near.
+9440402 | Grimbristle is the largest of the Bristlelimb furbolgs. The crystal dust of the crashed Exodar drove him mad before it drove the rest of his tribe to war.
+9440406 | Hollowhoot is the oldest owlbeast of Silvermyst Isle. Crystal shards from the Exodar have grown into its claws, and it screams at the moon every night.
+9440407 | Old Longshanks is the oldest timberstrider on Azuremyst Isle. It stands twice as tall as the others and can kick down a tree.
+# Badlands
+2751 | The Dark Iron dwarves built war golems to guard their diggings in the Badlands. This one lost its orders, but not its strength.
+2850 | Broken Tooth is a cougar of the Badlands and one of the fastest cats that hunters have ever seen. Many want to tame it, and few find it first.
+2753 | Barnabus is a gaunt wolf that roams the Badlands. It hunts alone, which is rare in its kind, and it does not go hungry.
+7057 | Shovelphlange is a goblin who leads a dig in the Badlands. He knows how to break stone, and he uses the same blows on intruders.
+2744 | This commander leads the Shadowforge dwarves who search the ruins of Uldaman. Emperor Thaurissan wants what lies there, and he does not accept delays.
+2749 | This siege golem was made to break walls for the Dark Iron dwarves. There are no walls in the Badlands, so it breaks other things.
+14224 | 7:XT is a machine that was sent out to find lost equipment in the Badlands. It has never reported back, and it takes everyone for lost property.
+2754 | Anathemus is a giant of stone who wanders the eastern Badlands. The dwarves mark his path on their maps so that they can stay off it.
+2752 | Rumbler is an elemental that rolls through the canyons of the Badlands. Loose stones begin to dance before it comes round the corner.
+2931 | Zaricotl is the greatest of the buzzards of the Badlands. It circles over the desert and waits, though not always until its prey is dead.
+# Blade's Edge Mountains
+18692 | Hemathion is a black dragon in the Blade's Edge Mountains, where Gruul hung the bodies of his kin on the peaks. He has not forgiven anyone for it.
+18690 | Morcrush is a stone giant who walks the valleys of the Blade's Edge Mountains. Pieces break off him in battle, and they get up and fight.
+18693 | Speaker Mar'grom is an ogre mage of the Blade's Edge Mountains. He speaks for his clan with frost and fire, and most listen.
+# Blasted Lands
+7846 | Teremus is a black dragon that flies over the Blasted Lands and swallows the souls of those he kills. Lone travellers learn too late what the shadow above them was.
+12397 | Lord Kazzak is one of the great doomlords of the Burning Legion, and he was left behind when the Dark Portal closed. The souls of the dead heal him, so the weak only make him stronger.
+14446 | Fingat is a murloc who lives where the Swamp of Sorrows meets the Blasted Lands. He belongs to no tribe and trusts no visitor.
+8296 | Mojo the Twisted is an ogre mage of the Dreadmaul clan. He has stared at the Dark Portal for too long, and its shadows now answer him.
+8302 | Deatheye is an old basilisk of the Blasted Lands. The ones that it turned to stone stand around its lair as a warning.
+8303 | Grunter is a boar of the Blasted Lands with a hide like old leather. It charges first and has never needed to do anything else.
+8300 | Ravage is a hyena that leads the packs of the Blasted Lands. The fel dust there has made its bite sick with disease.
+8299 | Spiteflayer is a huge vulture of the Blasted Lands. The curse that it carries makes the smallest wound a deep one.
+8301 | Clack the Reaver is a scorpid of the red desert before the Dark Portal. Its claws knock people down, and its tail does the rest.
+8298 | Akubar the Seer is a Lost One, one of the broken draenei of the Blasted Lands. He calls down lightning from the red sky.
+8297 | Magronos is a Dreadmaul ogre of the Blasted Lands who has never taken a step back. Wounds only make him angry.
+8304 | Dreadscorn is an orc who stayed in the Blasted Lands when the Horde moved on. He still serves the demons who once ruled his people.
+# Bloodmyst Isle
+9440208 | Grumhide Bristlemane is a war-leader of the Bristlelimb. He leads the raids on the Stillpine furbolgs and has carried off many of their young.
+9440202 | Old Paleclaw is pure white, which is rare among the brown bears of Bloodmyst. The bear roams the whole isle, and no hunter's trap has ever held it.
+9440204 | Vel'thazz calls the Legion's fire down on the Nazzivian ruins. The other satyrs obey him out of fear.
+9440205 | Hoothrak is the eldest wildkin of Ragefeather Ridge. He roosted beside a fallen crystal until the light got into his blood, and now the whole ridge follows his rage.
+9440203 | Sszalith drank deepest of the red water around the Bloodcursed Reef, and the curse binds her more tightly than any of her kin. The others follow her from reef to reef.
+22060 | Fenissa is an assassin of the Sunhawks. Her sealed orders name draenei officers at Blood Watch as her targets.
+9440207 | Mrrglosh is the eldest seer of the Blacksilt murlocs. He rallies them against anyone who comes near the Bloodwash.
+9440200 | Skreeshak fed on the crystal fragments that rained down when the Exodar fell. The ravager grew larger and madder with every one, and shards now grow out of its bones.
+9440201 | Cindrax hatched among the green whelps of Wyrmscar Island. The poisoned water turned its scales black and its temper vicious, and it hunts its own broodmates along the shore.
+9440206 | Ithelas Sunflare commands the blood elf camps near Vindicator's Rest. His fire has burned every draenei scout who came near.
+# Borean Tundra
+32358 | Fumblub is a gnome who was turned into a machine and now flies over the Borean Tundra. He shoots at everything that still has a heart.
+32361 | Icehorn is a great rhino of the Borean Tundra. The herds make way for it, and hunters should do the same.
+32357 | Old Crystalbark is an ancient tree of Coldarra whose wood has turned to crystal. The blue dragonflight's magic runs through it like sap.
+# Burning Steppes
+10077 | Deathmaw is a worg of the Burning Steppes with jaws strong enough to break bone. The orcs of Blackrock never managed to put a saddle on it.
+9604 | Gorgon'och is an ogre mage of the Firegut clan. He lights his enemies like torches and laughs while they run.
+9602 | Hahk'Zor is an ogre of the Burning Steppes, where only the strongest clans survive. He is the reason why his clan did.
+9046 | The quartermaster of the Scarshield Legion waits outside Blackrock Spire with supplies for Rend's army. He carries an orb that leads to Blackwing Lair, and orders not to lose it.
+10078 | Terrorspark is an imp from the fires of the Burning Steppes. It calls up more flamekin whenever it gets into trouble, and it often does.
+8981 | This reaver was built in the workshops of Blackrock Mountain and went wrong. It has left a trail of broken things across the Burning Steppes.
+8978 | Thauris Balgarr is a Dark Iron dwarf of the Burning Steppes. He buries land mines along the paths and waits nearby with a net.
+8979 | Gruklash is an orc of the Blackrock clan who is happiest in a brawl. He has been sent outside the mountain for good reason.
+8976 | Hematos is a black dragon who flies over the Burning Steppes. The land is as dark and burned as he likes it.
+10119 | Volchan is a giant of molten rock who walks the Burning Steppes. The ground catches fire where he sets his feet.
+# Crystalsong Forest
+9440302 | Crystalfang is the white wolf that hunts the Forlorn Woods below Dalaran. Its pack has fed on the crystal of the forest for so long that it has grown into their teeth.
+9440300 | Gnarlwither is the oldest of the ents that went wild in the Unbound Thicket. It drags the corruption from tree to tree, and rot grows in its heart.
+9440301 | Ilvaris was the captain of the watch of Shandaral. The city fell long ago, but he has never stopped guarding its ruins.
+9440303 | Kalythos is the dragonspawn who leads Malygos's forces on the Azure Front below the Violet Stand. The runes of the blue dragonflight are cut into his scales.
+32435 | Vern is a small crocolisk that has found its way into the Crystalsong Forest. Nobody knows how it got there, and it does not like the question.
+# Darkshore
+2175 | Shadowclaw is a black nightsaber of Darkshore. The night elves say that bad luck follows everyone who meets it.
+2191 | Licillin is a grell who hides in the ruins of Darkshore. The little demon curses everyone who comes near, and laughs about it.
+7017 | Lord Sinslayer leads the naga on the northern beaches of Darkshore. His spear has kept the night elves from their own coast.
+2186 | Carnivous is a warrior of the furbolgs of Darkshore. The corruption drove his tribe mad, and it made him the strongest.
+7015 | Flagglemurk is the cruellest of the Greymist murlocs. He takes what the sea throws on the beach, sailors included.
+2184 | Lady Moongazer was a Highborne when the ruins of Darkshore were still a city. Her ghost walks there at night and catches the living in her nets.
+2192 | Firecaller Radison studies fire with the Twilight's Hammer at the Master's Glaive. It has told him things, and he has not been the same since.
+2172 | This tallstrider guards the largest nest in Darkshore. Anyone who comes near her eggs gets sand in the eyes and a kick to follow it.
+7016 | Lady Vespira is a naga of the Darkshore coast. Forked lightning comes from her hands, and shipwrecks lie behind her.
+# Desolace
+18241 | Crusty is the old crab that rules the beach at Sar'theris Strand. Fishermen and travellers alike give it a wide berth.
+14225 | Prince Kellen leads the Hatefury satyrs of Sargeron. They serve the Burning Legion, and he is among the cruellest of them.
+14228 | The cackling laugh of this hyena carries across the dead plains of Desolace. Caravans hear it at night and know that they are being followed.
+9440500 | Hakar Stormhoof is the warlord of the Kolkar centaurs in northern Desolace. His raiders strike at every caravan on the road.
+14227 | Hissperak is the great basilisk that hunts the hills near Ghost Walker Post. Its stare can turn a traveller to stone, and the Gritjaw basilisks follow it like a pack.
+14229 | This naga hunts the shallows of Sar'theris Strand. The Slitherblade have made the coast their own, and this one is the most feared of them.
+9440501 | Old Stormback is the eldest of the thunder lizards that wander Desolace. His stampedes have flattened more than one camp.
+14226 | Kaskk is the felguard who stands watch over the Mannoroc Coven. The demons there guard the remains of Mannoroth, and he is the strongest of them.
+9440502 | Kezzik is the largest of the Scorpashi that hunt the hills of southern Desolace. Her venom killed two diggers before they could reach the Karnitol wreck.
+11688 | This spirit roams the Valley of Spears and will not rest. The ghosts of the valley gather close to the Maraudine camps, and travellers who wander among them seldom return.
+# Dragonblight
+32409 | This tuskarr is the last survivor of the village of Indu'le, which the Scourge destroyed. Grief and rage have left him unable to tell friend from enemy.
+32417 | Highlord Daion commands soldiers of the Scarlet Onslaught in the Dragonblight. She followed the Crusade to the end of the world and would go further.
+32400 | Tukemuth is an old mammoth of the Dragonblight. It walks among the bones of dragons and makes the ground shake.
+# Dun Morogh
+1137 | Edan the Howler is a wendigo from the caves of Dun Morogh. His howl can be heard over a snowstorm.
+1132 | Timber is a white wolf of Dun Morogh that carries rabies. The mountaineers have been after it for more than one winter.
+8503 | Gibblewilt is a leper gnome who found his way out of Gnomeregan. He took some of its fire with him.
+1260 | Arctikus is the oldest of the Frostmane trolls in Dun Morogh. His people were here before the dwarves, and he has not stopped saying so.
+1130 | Bjarn is a huge bear of the snowfields of Dun Morogh. Its claws are so cold that they burn.
+1119 | Hammerspine is a trogg of Dun Morogh with a back as hard as rock. Dwarven picks have broken on it.
+# Durotar
+5826 | Geolord Mottle is a shaman of the Razormane quilboar. He heals his warriors and calls on lightning against the orcs who settled on their land.
+5808 | Warlord Kolkanis leads the Kolkar centaurs who raid Durotar. The new home of the orcs is just another hunting ground to him.
+5824 | Flat Tusk is the captain of the Razormane battleguard. He protects the quilboar camps in the hills of Durotar.
+5823 | Death Flayer is a black scorpid of Durotar. The peons who work the fields look under every stone since it was first seen.
+5822 | Scornn is a warlock of the Burning Blade. He teaches forbidden magic in the caves of Durotar, close to Thrall's own city.
+# Duskwood
+521 | Lupos is a dark wolf that roams the forest of Duskwood. Hunters say that there is something about it that is not quite of this world.
+574 | Naraxis is a giant spider that nests near the road through Duskwood. Those who left the path to go round it met it anyway.
+503 | Lord Malathrom was a nobleman buried in the Raven Hill Cemetery. He has risen, and so have the servants who were buried with him.
+771 | Commander Felstrom was a soldier once and will not stay in his grave. Each time he falls, something calls him back.
+507 | Fenros is a worgen of Duskwood who knows the magic of frost and fire. He must have been a mage before the curse.
+534 | Nefaru is one of the leaders of the worgen of Duskwood. When he howls, the Night Watch locks the gates of Darkshire.
+# Dustwallow Marsh
+14231 | Drogoth is a great elemental that wanders the shallow water of the Dustwallow Marsh. It moves slowly, and nothing makes it turn aside.
+14230 | Burgle Eye is a one-eyed murloc of the Dustwallow coast. He steals from fishermen, and he is good at it.
+14232 | Dart is a small and very fast raptor of the Dustwallow Marsh. Most people see it only after it has bitten them.
+14233 | Ripscale is a crocolisk that lies in the brown water of the Dustwallow Marsh. It looks like a log until it opens its mouth.
+14234 | Hayoc is a wind serpent of the Dustwallow Marsh that hunts over the reeds. Its colours are the last thing that many frogs see.
+14237 | The Oozeworm crawls through the mud of the Dustwallow Marsh. It eats dead things, and it is not particular about how dead they are.
+14235 | The Rot is a heap of slime that grew from all that has died in the Dustwallow Marsh. The smell arrives long before it does.
+14236 | Lord Angler is the largest of the makrura on the Dustwallow coast. He sees every fishing line as a personal insult.
+4339 | Brimgore is a black dragon of the Dustwallow Marsh who guards the way to Onyxia's lair. The burned trees show how far his breath reaches.
+# Eastern Plaguelands
+10817 | Duggan is a Wildhammer dwarf who lost his way and his mind in the plagued land. He takes everybody for one of the Scourge.
+10827 | Selendre preaches for the Cult of the Damned in the Eastern Plaguelands. She promises eternal life, and she does keep that promise.
+10825 | Gish is a gargoyle that sits so still that it is taken for a statue. By the time it moves it is too late.
+10821 | Hed'mush is a dead ogre who shambles through the Eastern Plaguelands. He loses pieces on the way, but his fists still work.
+10826 | Lord Darkscythe is a death knight of the Scourge. He rides through the Eastern Plaguelands and gathers the dead for his master's army.
+10822 | Thresh'jin is a warlord of the Mossflayer trolls. He has held Zul'Mashar against the living, but he could not hold it against the plague.
+10828 | High General Abbendis leads the forces of the Scarlet Crusade in the Eastern Plaguelands. Her zeal is greater than her mercy, and her soldiers follow her anywhere.
+10823 | Zul'Brin Warpbranch is a witch doctor of the Mossflayer trolls. His curses are as old as the forest that used to stand here.
+# Elwynn Forest
+99 | Morgaine is a thief who stays out of sight in Elwynn Forest. She poisons her knives and strikes from behind.
+471 | Mother Fang lives deep in the Jasperlode Mine with her brood. The miners left when they found out how large she was.
+79 | Narg is the taskmaster of the kobolds in the Fargodeep Mine. He makes them dig, and he counts the candles himself.
+61 | Thuros Lightfingers is a thief who works along the roads of Elwynn Forest. Travellers often do not notice him until they want to pay for something.
+472 | Fedfennel leads the Riverpaw gnolls of eastern Elwynn. He is quicker on his feet than a gnoll of his size should be.
+100 | Gruff Swiftbite is a Riverpaw gnoll from the woods of Elwynn. He carries messages about stolen gold for someone who pays well.
+3581 | This crocolisk grew up in the canals of Stormwind and lives on what the city throws away. Some of the missing pets of the Trade District are its work.
+# Eversong Woods
+16855 | Tregla is a troll who leads raids into the Eversong Woods. The Amani have never accepted that the forest belongs to the elves.
+16854 | Eldinarcus is a creature of raw magic that broke loose in the Eversong Woods. The blood elves made it, although none of them will admit to it.
+# Felwood
+14339 | Death Howl is a wolf that the corruption of Felwood has turned into something worse. The forest falls silent when it calls.
+14344 | Mongress is a bear that hunts in the dead woods of Felwood. The more it bleeds, the faster it attacks.
+14342 | Ragepaw is a chieftain of the Deadwood furbolgs. His tribe was the first to fall to the corruption of Felwood, and he was the first of the tribe.
+14345 | The Ongar is a slime that rose from the poisoned pools of Felwood. It covers whatever it touches in dark sludge.
+14340 | Alshirr Banebreath is a satyr of Felwood. The ruins of Jaedenar shelter his masters, and he looks after the woods outside.
+7104 | Dessecus is an elemental of Felwood that was driven mad by the poison in the land. Lightning runs over its body and jumps at anyone near.
+7137 | Immolatus is an infernal that fell on Felwood during the war. The craters in the forest show how he arrived.
+# Feralas
+5356 | Snarler is a black wolf of Feralas that can vanish into the shade of the trees. Its growl is the only warning it gives.
+5354 | Gnarl Leafbrother is an ancient of the forests of Feralas. He holds intruders fast with roots and has no patience with axes.
+5345 | Diamond Head is a huge makrura of the coast of Feralas. Nothing has broken its shell yet, and its claws knock grown men down.
+5343 | Lady Szallah is a naga siren of the Hatecrest on the Isle of Dread. She commands wind and lightning, and ships sail around her island.
+5350 | Qirot is a silithid of the Writhing Deep in Feralas. It carries a poison that the hive uses only against its worst enemies.
+5347 | Antilus the Soarer is a great hippogryph of the peaks of Feralas. It has flown there for so long that the harpies leave it alone.
+5346 | Bloodroar is a yeti who hunts in the hills of Feralas. He follows a scent for days, and he howls when he has found it.
+5349 | Arash-ethis is a wind serpent that lives in the high places of Feralas. Storms gather above its nest, and it seems to enjoy them.
+11498 | Skarr is a champion of the Gordunni ogres who fights in the Maul of Dire Maul. Anyone who steps into the arena has agreed to face him.
+11447 | Mushgog is a creature of roots and spores that grew in the ruins of Dire Maul. The ogres put it into their arena and stay well away from it.
+11497 | The Razza is a chimaera that the ogres of Dire Maul keep for their arena. One head spits poison and the other lightning.
+# Ghostlands
+9440102 | Grulgrim led the Grimscale murlocs long before the Scourge came. The plague killed him and raised him again, and he still leads his dead tribe from Windrunner Village to Shalandis Isle.
+9440104 | Gnashfur is the old shaman of the Blackpaw gnolls. He led his tribe into the Underlight Mines, and he calls on the spirits of the deep earth to keep the miners out.
+9440105 | Gravewing is the oldest gargoyle of the Stonewing flight. It keeps watch over the ruins of Windrunner Village and hunts anyone who comes to mourn there.
+22062 | Dr. Whitherlimb is the Scourge surgeon of Deatholme. His journal is full of notes on stitching dead bodies together into abominations.
+9440100 | Mournclaw is the great plagued lynx that hunts the whole southern Ghostlands. It has fed so well on the dead that its pelt has turned the red of old blood.
+9440101 | Ithissa is the oldest of the Spindleweb spiders. She spins her webs over the dead along the Dead Scar and feeds on the plague in the ground.
+9440106 | Anub'kesh is the nerubian centurion who commands Deatholme's guards for Dar'Khan Drathir. Scourge runes are carved into his black armour.
+9440103 | Zan'jabu is the greatest of the Shadowpine catlords. The Amani say that the war-cats of Zeb'Nowa would follow no one else.
+# Gilneas
+9440700 | Captain Drowne lost his ship when the sea took the coast. He gathered what was left of his crew on the rocks by the Hayward fishery, and he waits for another Forsaken fleet.
+9440701 | Gloomweb is a pale spider that nests around Stormglen. The vilebrood gives it room, and the villagers who go out for firewood have learned to do the same.
+9440702 | When Grubnok blows his horn, the ogres of Koroth's Den come to eat. Nobody asks where the meat is from.
+9440704 | Elsbeth is a banshee of the Blackwald. The others serve the Forsaken because they must, but she leads the hunt for the refugees because she wants to.
+9440703 | Old Mirejaw is a white crocolisk as long as a stagecoach. It lies in the marsh where the coaches from Duskhaven crashed, and it has been feeding well.
+9440705 | Ashmane is the white wolf that leads the Blackwald pack. The hunters of Gilneas set traps for it every winter and never caught more than a tuft of fur.
+9440706 | Palecrown is the white stag of the Emberstone hills. Three generations of Gilnean nobles rode out to hunt it, and all of them came home with nothing but a story.
+9440707 | Taskmaster Vane keeps a book with a mark for every villager the Forsaken drove into the Emberstone mine. He draws a line through every mark that has stopped working.
+9440709 | Brinegurgle is the largest murloc on the Emberstone shore. The fishermen who lived in the shacks there fled, and he helped himself to what they left.
+9440708 | Sir Aldous was a knight buried at Aderic's Repose before the Greymane Wall was built. When the earth shook, the tomb opened and he walked out with his sword drawn.
+# Grizzly Hills
+32429 | Seething Hate is a beast of dark flesh that crawled out of the ground in the Grizzly Hills. Something evil bleeds into the forest there, and this is what it looks like.
+32438 | Syreian is a vrykul bonecarver who hunts in the Grizzly Hills with bow and frost. The trophies that she carves are not all from animals.
+38453 | Arcturis is a spirit bear that shines like the night sky. Only hunters who understand spirit beasts can hope to win its trust.
+32422 | Grocklar is a stone giant of the Grizzly Hills. The iron dwarves have come for his kind, and he makes no difference between them and other small folk.
+# Hellfire Peninsula
+18728 | Kazzak returned through the Dark Portal to rule the Legion's forces on the Hellfire Peninsula. He feeds on the souls of the fallen, as he did in the Blasted Lands.
+18677 | Mekthorg is a fel orc of the Hellfire Peninsula whom even his own clan could not control. He leaps into battle with his pike and does not come out until it is over.
+18678 | Fulgorge is one of the great worms that dig through the red earth of the Hellfire Peninsula. It swallows its prey whole and leaves only a hole.
+18679 | Vorakem announces the coming of Doom Lord Kazzak on the Hellfire Peninsula. His words are fire, and he does not repeat them.
+# Hillsbrad Foothills
+9440900 | Corwen teaches shadow magic to the Syndicate inside the ruins of Durnholde Keep. Every page of the Nightbinder's black grimoire is filled with curses.
+14279 | Creepthess is a huge spider that hunts in the hills of Hillsbrad. Its venom can eat through a steel breastplate.
+14280 | Big Samras is the great bear that roams the hills near Durnholde Keep. Hunters tell stories about its size, and most people think that they are lying.
+14278 | Ro'Bark is the strongest of the Mudsnout gnolls. He adds a tooth to his necklace after every raid on the farms near Nethander Stead.
+9440903 | Dunstalker is a golden mountain lion that hunts in the hills around Dun Garok. It makes no sound until it jumps.
+9440901 | Mudseer Grukk is the shaman of the Mudsnout gnolls. They believe that he calls down lightning with his skull charm and heals their wounds.
+14276 | Scargil is the murloc that leads the raids along the Western Strand. Boats that come too close to the shore are dragged under with hooked nets.
+9440902 | Shessra is a naga of the Daggerspine tribe. Her scream can be heard far beyond the Eastern Strand, and no spell can be spoken while it lasts.
+9440904 | Chalkback is a pale old snapjaw that lives in the river between Southshore and Tarren Mill. Nobody can cross the water safely while it is hungry, and it is always hungry.
+14277 | Lady Zephris is a naga siren who rules the Eastern Strand. At night she sings into her shell, and those who follow the song are never seen again.
+# Howling Fjord
+32398 | King Ping rules the penguins on the coast of the Howling Fjord. He defends his kingdom with his belly and both flippers.
+32377 | Perobas is a worgen of the Howling Fjord who has given in to the curse completely. He gnaws on bones even while he fights.
+32386 | Vigdis is a war maiden of the vrykul of the Howling Fjord. She fights to be chosen by the Val'kyr, and every enemy brings her closer.
+# Icecrown
+32487 | Putridus is an ancient giant whom the Scourge raised to serve in Icecrown. He kicks aside whatever stands in his way, soldiers and siege engines alike.
+32501 | Jorfus was a thane of the Ymirheim vrykul before he became a death knight. He leads the dead of his clan just as he led the living.
+32495 | Hildana is one of the Val'kyr who gather the souls of fallen warriors for the Lich King. Her touch is the last thing they feel.
+# Loch Modan
+1425 | Grizlak is a kobold geomancer of the mines around Loch Modan. He has learned to heal with the light of his candle, or so he believes.
+14268 | Lord Condar is the greatest of the buzzards above Loch Modan. It goes for the eyes first.
+14267 | Emogg the Crusher is an ogre of the Mo'grosh stronghold. He settled the question of who is the strongest there with a single blow.
+14266 | Shanda is a forest spider of Loch Modan. Whole deer hang in her webs between the trees.
+1399 | Magosh is the shaman of the Stonesplinter troggs. He calls down lightning on the dwarves who want to drive his tribe out of the valley.
+1398 | Boss Galgosh is the chieftain of the Stonesplinter troggs. His tribe came up from below, and he means to keep what it has taken.
+2476 | This crocolisk is the largest in Loch Modan. The fishermen of Thelsamar tell their children to stay out of the deep water, and they stay out of it themselves.
+# Mulgore
+3068 | Mazzranache is a plainstrider of Mulgore that looks like no other. Tauren hunters have chased it for years, and it has kicked most of them.
+5786 | Snagglespear is a gnoll who hunts in Mulgore. He throws a net over his victims and takes his time after that.
+5807 | The Rake is a tawny lion of Mulgore with claws that leave deep wounds. Many hunters have wanted it at their side.
+5787 | Emilgund is an ogre who works for the Venture Co. in Mulgore. He makes sure that the diggers keep digging, whatever the tauren think of it.
+5785 | Sister Hatelash leads a band of the Windfury harpies in Mulgore. She has no love for the tauren and even less for their totems.
+3056 | Ghost Howl is an old white wolf of Mulgore. Its hide still bears a terrible wound from battles against the Burning Legion.
+# Nagrand
+17144 | Goretooth is a crocolisk that lives in the lakes of Nagrand. Everything that drinks there has learned to look at the water first.
+18684 | Bro'Gaz was driven out of his clan, and he now walks through Nagrand alone. He fights ogres and strangers with the same pleasure.
+18683 | Voidhunter Yar is a creature of the Void who prowls the edge of Nagrand. He takes the magic of others and uses every school of it.
+# Netherstorm
+18698 | Ever-Core is a machine that was built to guard the magic of the Netherstorm. Its makers are gone, but it still punishes trespassers.
+18697 | Lorthander is the chief engineer of the blood elves in the Netherstorm. He serves Kael'thas at the manaforges and keeps their secrets.
+20932 | Nuramoc is a chimaera of the Netherstorm. The storm of raw magic has given it a shield that shines in all colours.
+# Redridge Mountains
+14271 | Ribchaser is a gnoll of the Redridge pack. His name comes from what he likes to eat.
+14272 | Snarlflare is a black whelp that has grown larger than its kin. It hunts in the Redridge Mountains and burns more than it can eat.
+14270 | Squiddic is a murloc of Lake Everstill. The fishermen of Lakeshire have lost more nets to him than to the rocks.
+14269 | Seeker Aqualon is an elemental that rises from Lake Everstill. Nobody knows what it is looking for.
+616 | Chatter is a tarantula of the Redridge Mountains. The clicking of its jaws is heard shortly before its poison is felt.
+14273 | Boulderheart is a giant of the Redridge Mountains. He throws rocks at anyone he can see, and his eyes are good.
+947 | Rohh is a gnoll assassin of the Redridge pack. For a gnoll he makes remarkably little noise.
+584 | Kazon is an orc of the Blackrock clan in the Redridge Mountains. He fights with his bare fists when he has lost his axe, and he does not miss it.
+# Searing Gorge
+8279 | This war golem of the Dark Iron dwarves was built badly and turned out to be hard to stop. It marches through the Searing Gorge with no one to guide it.
+8280 | Shleipnarr is a dreadsteed that runs through the Searing Gorge without a rider. It burns the magic out of anyone who tries to catch it.
+8277 | Rekk'tilac is a giant spider of the Searing Gorge. Its body is as hot as the rock on which it lives.
+8281 | Scald is a spirit of fire that broke free in the Searing Gorge. The Dark Iron dwarves have not managed to bind it again.
+8283 | Slave Master Blackheart runs the slave gangs of the Dark Iron in the Searing Gorge. His net brings back those who try to run.
+8278 | Smoldar is an elemental of molten metal that came out of the Dark Iron forges. It cools down for nobody.
+8924 | The Behemoth is a dire troll who serves the Dark Iron dwarves near Blackrock Mountain. He is so large that nobody has asked him for his real name.
+# Shadowmoon Valley
+17711 | Doomwalker is a fel reaver that the Legion sent against the gates of the Black Temple. The earth breaks open where it walks.
+18686 | Doomsayer Jurim is a warlock of the Shadow Council who foretells the end of the world. He is working hard to be proved right.
+18694 | Collidus is a great eye that watches the magic of Shadowmoon Valley for the Legion. It sees everyone who comes near, and it does not like any of them.
+18696 | Kraator is an infernal of Shadowmoon Valley that burns with green fire. The Hand of Gul'dan throws out more of his kind each day.
+18695 | Ambassador Jerrikar carries the words of Illidan to those who do not serve him yet. He expects to be protected by his office, and he strikes first.
+# Sholazar Basin
+32481 | Aotona is a rare and beautiful parrot of the Sholazar Basin. It pecks at the eyes of those who come for its feathers.
+32485 | King Krush is the greatest devilsaur of the Sholazar Basin. Everything there runs when he does, and few run fast enough.
+32517 | Loque'nahak is a spirit beast and the mate of the troll goddess Har'koa. The great spotted cat appears in the Sholazar Basin, and hunters travel the world to find it.
+# Silithus
+14476 | Krellack is a black scorpid of the desert of Silithus. One sting is enough, and it always gives more.
+14472 | Gretheer is a great spider of the sands of Silithus. The silithid leave it alone, which says enough.
+14475 | Rex Ashil is one of the strongest warriors of the silithid hives. It breaks armour like the shell of an egg.
+14477 | Grubthor is a sand worm of Silithus. A moving hill in the desert is the only sign that it is coming.
+14478 | Huricanian is a spirit of wind that rages over Silithus. The Twilight's Hammer called it, and nobody has been able to send it home.
+14474 | Zora is a wasp of the silithid hives. It guards the way in and spits its poison from the air.
+14473 | Lapress is a silithid that hunts far from the hive. It drags everything that it kills back into the tunnels.
+14479 | Twilight Lord Everun leads the Twilight's Hammer in Silithus. He waits for the master who lies under the sand, and he speaks to him every night.
+14471 | Setis is an Anubisath of Ahn'Qiraj that walks outside the walls. The statue was made to crush whole armies, and it has not forgotten how.
+# Silverpine Forest
+12431 | Gorefang is a worg of the Silverpine Forest. The Forsaken find its prey along the road in the morning.
+12432 | Old Vicejaw is an old and scarred bear of the Silverpine Forest. It has outlived all of the hunters who gave it those scars.
+12433 | Krethis is a spider of the Silverpine Forest that uses shadow magic. Nobody knows who taught it.
+2283 | The ghostly regent rules the undead of the old ruins in the Silverpine Forest. Its touch brings pain to the living.
+1944 | This gnoll was raised from the dead by Thule Ravenclaw. The Rot Hide use him to guard the graves from which they came.
+1948 | Snarlmane leads the Rot Hide gnolls at Fenris Keep. The rage of Thule Ravenclaw runs through him and gives him his strength.
+# Stonetalon Mountains
+5932 | Whipfang is a gnoll who drives workers through the Stonetalon Mountains. His roar works better than any whip.
+5931 | Foreman Rigger runs a logging camp of the Venture Co. in the Stonetalon Mountains. He is paid by the tree, and he hates to be held up.
+4015 | This wyvern is the oldest male of the Pridewing. He defends the cliffs of the Stonetalon Mountains with the poison in his tail.
+5928 | Sorrow Wing is a dark wyvern of the Stonetalon Mountains. Those whom it has wounded say that it took more than blood.
+5930 | Sister Riven is a harpy of the Bloodfury. She sets fire to the woods below her nest and enjoys the view.
+4066 | Nal'taszar is a dragon of the Stonetalon Mountains. It strikes with lightning and burns the magic out of those who fight back.
+4030 | This ancient of the Charred Vale saw its forest burn. It takes revenge on everyone who still walks there.
+# Stranglethorn Vale
+9440600 | Nightrake is a black raptor that leads the packs in the hills of northwestern Stranglethorn. Hunters who track it often find that it is tracking them.
+9440601 | Headtaker Voss is one of Colonel Kurzen's followers. Kurzen's men learned dark things in this jungle, and Voss learned them better than most.
+14487 | Gluggle is the biggest murloc of the Kal'ai Ruins. The murlocs of the western shore have grown bold under him and raid anyone who walks the beach.
+14488 | Roloch is an ogre who leads the Mosh'Ogg war bands out of the Mizjah Ruins. When his horn sounds, ogres come running.
+9440602 | Warlord Zan'thul leads the Skullsplitter trolls into battle in blood-red armour. He carves a mark in his tusk for every skull he has split.
+14491 | Kurmokk is a great silverback that roams the hills of the Cape of Stranglethorn. Travellers on the road to Booty Bay have learned to fear its roar.
+14492 | Verifonix is the surveyor who maps the Cape of Stranglethorn for the logging crews of the Venture Co. Where he walks, the saws soon follow.
+14490 | Rippa is a huge frenzy that hunts the waters off the Wild Shore. Swimmers, fishermen and more than a few sailors have lost limbs to it.
+2541 | Lord Sakrasis is the naga who rules the waters around the Nek'mani Wellspring. The ships out of Booty Bay give that shore a wide berth.
+1552 | Scale Belly is the oldest basilisk in the southern jungle. Hunters have chased it through the hills for years and come home with nothing but tales and stiff legs.
+# Swamp of Sorrows
+1106 | This Lost One cooks for his camp in the Swamp of Sorrows. The other broken draenei do not ask him about his recipes.
+763 | The chieftain leads the Lost Ones of the Swamp of Sorrows. His people were draenei once, and he is one of the few who remember it.
+14448 | Molt Thorn is a creature of thorns and rot from the Swamp of Sorrows. It throws its thorns in all directions when it is touched.
+14447 | Gilmorian is a murloc of the Swamp of Sorrows. He goes for the eyes and leaves with the purse.
+14445 | Wyrmak is a captain of the green dragonspawn who guard the Sunken Temple. He holds the shore of the lake, and nobody passes without a fight.
+1063 | Jade is a green dragon who flies over the Pool of Tears. She watches the sunken temple to make sure that nothing comes out of it.
+5399 | Veyzhak is a troll of the Atal'ai who lives in the Swamp of Sorrows. He earned his name honestly.
+5400 | Zekkis is a dead Atal'ai troll who still walks the Pool of Tears. The rot in him spreads to everyone he touches.
+# Tanaris
+8208 | Murderous Blisterpaw is a hyena of the desert of Tanaris. It follows caravans from Gadgetzan until somebody falls behind.
+8199 | Krazzilak is a war leader of the desert trolls of Tanaris. His warriors hold the sands around Zul'Farrak.
+8207 | The Greater Firebird circles high above Tanaris. Its feathers glow like coals when the sun goes down.
+8200 | Jin'Zallah is a troll of the Sandfury who commands the desert wind. When he raises his arms, the dunes begin to move.
+8203 | Kregg Keelhaul is a pirate of the Southsea Freebooters. He has made more people walk the plank than he can count, though he cannot count far.
+8202 | Cyclok is an ogre mage of the Dunemaul clan. The other ogres call him mad, and they mean it as praise.
+8205 | Haarka is a silithid that is never full. It hunts around the hives of Tanaris and eats its own kind when it finds nothing else.
+8201 | Omgorn left the Dunemaul ogres and lost his way in the desert. He is angry about it, and he blames whoever he meets.
+8204 | Soriid is a silithid from the hives of southern Tanaris. It bites through shield and armour to get at what is inside.
+# Teldrassil
+14432 | Threggil is a grell of Teldrassil. He steals from the night elves and laughs about it from the branches.
+14428 | Uruson is a furbolg of the Gnarlpine tribe. He was a guardian of his people before the corruption reached Teldrassil.
+14431 | Shelda is a harpy of the Bloodfeather. The night elves hear her screech before they see her.
+14430 | Duskstalker is a dark cat that hunts in the shade of Teldrassil. Sentinels have followed its tracks and found that they led back to them.
+14429 | Grimmaw is a furbolg of the Gnarlpine tribe. His bite is worse than his roar, and his roar is terrible.
+3535 | Blackmoss is a bog beast of Teldrassil that is covered with dark, oily moss. Its heart keeps beating even after it has died.
+# Terokkar Forest
+18685 | Okrek is a warlock among the arakkoa of the Terokkar Forest. He serves the dark powers that his people worship in Skettis.
+18689 | Crippler is an undead creature of the Bone Wastes. The blast that destroyed Auchindoun woke the dead there, and this one hates the living most.
+# The Barrens
+5865 | Dishu is a lioness of the Barrens who never leaves her cubs. Whoever attacks her will have to fight them all.
+3270 | Razorsnout is the eldest of the Razormane mystics in the Barrens. The thorns grew over the plains because of quilboar like him.
+3470 | Rathorian is a demon of the Burning Legion who hides in Dreadmist Peak. The warlocks of the Burning Blade called him, and he stayed.
+5837 | Stonearm is a warrior of the Kolkar centaurs in the Barrens. He once stopped a kodo with one hand, and he has told everyone about it since.
+5838 | Brokespear is a Kolkar centaur who puts poison on his weapons. Those whom he has hit do not run very far.
+5841 | Rocklance is a champion of the Kolkar centaurs in the Barrens. He fights with great care and waits for his enemy to make a mistake.
+5829 | This hyena of the Barrens follows travellers and spits at them. Its laughter has a way of drawing the rest of the pack.
+5836 | Whirleygig is an engineer of the Venture Co. in the Barrens. His sheep explode, and he considers that a success.
+5863 | Gukk'rok is a priest of the Bristleback quilboar. He prays to the earth and heals the warriors of his tribe.
+5830 | Sister Rathtalon leads the Witchwing harpies of the northern Barrens. Wind and lightning obey her, and so do her sisters.
+3295 | The Sludge Beast crawled out of the waste of the Sludge Fen. The Venture Co. drills there day and night and has never apologised for it.
+5842 | Takk is a very fast raptor of the Barrens. It covers the distance to its prey in one jump.
+3652 | Trigore is a hydra that lives in the pools around the Wailing Caverns. It has more heads than any fight needs.
+3672 | Boahn is a druid of the Fang who guards the way to the Wailing Caverns. The nightmare of Naralex speaks to him in his sleep.
+3398 | Gesharahan is a hydra of the waters around the Wailing Caverns. Its poison comes from the nightmare below.
+5831 | Swiftmane is a zhevra stallion of the Barrens. No lion has ever caught it, and several have been trampled.
+5864 | Swinegart is a warrior of the Bristleback quilboar. He fights for every step of the land that his tribe has left.
+5828 | Humar is the black lion that rules the prides of the Barrens. Hunters of the Horde dream of having him at their side.
+3253 | This harvester gathers food for the silithid hive in the southern Barrens. The strange insect calls for help when it is disturbed, and a lot of help comes.
+5832 | Thunderstomp is a great thunder lizard of the southern Barrens. Lightning jumps from its horns when it is angry.
+5834 | Azzere is a wind serpent that breathes fire instead of lightning. It rules the sky above the southern Barrens.
+5859 | Hagg Taurenbane is the champion of the Razormane quilboar. He took his name after his first battle with the tauren and has lived up to it since.
+5827 | Brontus is an old kodo bull of the southern Barrens. When it starts to run it does not stop for anything.
+7895 | Ambassador Bloodrage was sent to the quilboar of the Barrens by the Scourge. He offers them the gifts of undeath, and some have accepted.
+4380 | This spider lives where the Barrens end and the Dustwallow Marsh begins. She carries her young on her back and lets them go when she is attacked.
+# The Hinterlands
+8211 | Old Cliff Jumper is a wolf of the Hinterlands. It hunts along the edges of the cliffs, where other wolves do not dare to go.
+8219 | Zul'arek is a shadow priest of the Vilebranch trolls. He breeds hatred among his people as others breed owls.
+8210 | Razortalon is an owlbeast of the Hinterlands. Deep scratches in the trees mark the borders of its hunting ground.
+8218 | Witherheart is a scout of the Vilebranch trolls. He creeps through the woods of the Hinterlands with a knife in his hand.
+8216 | Retherokk is a berserker of the Vilebranch trolls in the Hinterlands. Pain makes him forget everything but the fight.
+8212 | The Reak is a mass of black sludge from the Hinterlands. Its breath alone has emptied a whole camp.
+8215 | Grimungous is a giant of stone who walks the Hinterlands. The gryphon riders of Aerie Peak see him from the air and do not land.
+8213 | Ironback is a giant turtle on the coast of the Hinterlands. Neither axe nor harpoon has ever broken its shell.
+# The Storm Peaks
+32500 | Dirkee is a clockwork gnome of the Storm Peaks with a bad temper. It shoots at everything in sight, and it kicks what comes too close.
+35189 | Skoll is a spirit wolf that runs through the Storm Peaks in a cloak of lightning. Hunters have waited weeks in the snow for one look at it.
+32491 | This drake is lost in time and flies through the Storm Peaks as if nothing had changed in a thousand years. Many riders search the sky for it, and few have seen it twice.
+32630 | Vyragosa is a blue dragon who patrols the Storm Peaks. She is often seen by those who were hoping for another drake.
+# Thousand Needles
+14426 | Harb Foulmountain is a Grimtotem brute who rules Darkcloud Pinnacle. The black stones on his necklace are taken from the graves of his enemies.
+14427 | Gibblesnik leads the kobolds through the tunnels of Windbreak Canyon. He wears a candle on his head, and no one takes it.
+9440000 | Grakhoof is a warlord of the Galak centaurs. The bone beads and teeth in his braid come from slain Kolkar.
+9440002 | Sunpelt is the great cougar that stalks the whole length of the Needles. Hunters have talked about the golden cat for years, but few have seen it, and fewer have lived to tell of it.
+5933 | The centaur khans drove Achellios out of the clans forever. No clan would take him back, so he hunts alone in the canyons and kills anyone he finds there.
+9440001 | Kreeshala is the harpy matriarch who calls the storms over the Screeching Canyon. Her feathers hum as if the wind were caught inside them.
+5934 | Heartrazor is the wild wyvern that nests above Highperch. It strikes from the sky without warning and carries off anything that walks the mesa tops.
+5937 | Vile Sting is the great scorpid that hunts the Shimmering Flats. Racers who break down on the salt never make it back to the raceway.
+4132 | This silithid is one of the hunters of the swarm that spreads through the Needles. Its shell is stronger than any armour made by hands.
+5935 | Ironeye is the old basilisk of the Shimmering Flats. The goblins of the Mirage Raceway say that its stare turned two of their drivers to stone, and their bullets bounced off its hide.
+# Tirisfal Glades
+1531 | This ghost walks the Tirisfal Glades and does not know that it is dead. Its wailing brings others of its kind.
+1936 | Farmer Solliden kept his farm in the Tirisfal Glades when everybody else fled. He defends his pumpkins against the Forsaken with a pitchfork.
+1533 | The plague took this man from his family, and he has not found rest since. His spirit cries through the Tirisfal Glades at night.
+10356 | Bayne is a dark hound that hunts in the Tirisfal Glades. The Forsaken think that it was a demon's pet once.
+1910 | Muad is an oracle of the Vile Fin murlocs. He heals his tribe and drives strangers from the coast of the Tirisfal Glades.
+10357 | Ressan is a great bat of the Tirisfal Glades. Its cry can knock a man off his feet.
+1911 | Deeb is a murloc oracle on the northern coast of the Tirisfal Glades. He calls lightning out of a clear sky.
+10358 | Fellicent was a mage of Lordaeron when the plague came. Her shade still knows her spells, but it no longer knows her friends.
+10359 | Sri'skulk is a spider that has grown fat on the dead of the Tirisfal Glades. Its poison is as bad as anything the apothecaries have made.
+# Un'Goro Crater
+6581 | The matriarch leads the ravasaurs of Un'Goro Crater. The pack attacks when she does, and from the sides.
+6585 | Uhk'loc is the strongest gorilla of Un'Goro Crater. He beats his chest to call the others and then settles things alone.
+6582 | Zavas is the mother of the Gorishi hive in Un'Goro Crater. She lays her eggs in the slithering scar and guards each of them.
+6583 | Gruff is a great plated beast of Un'Goro Crater. Lightning runs over its back, and it is as friendly as its name.
+6584 | King Mosh is the largest devilsaur of Un'Goro Crater. If the ground shakes and the birds have stopped singing, he is already close.
+# Western Plaguelands
+1847 | Foulmane is a ghoul of the Western Plaguelands that has slipped away from its masters. Its bite passes the plague on.
+1848 | Lord Maldazzar teaches necromancy in the Western Plaguelands. The skeletons that work for him were his neighbours.
+1844 | Foreman Marcrid oversees the lumber camp of the Scarlet Crusade in the Western Plaguelands. He builds barricades against the Scourge and trusts no one from outside.
+1850 | Putridius is an abomination of the Western Plaguelands. Its stench is so strong that even other undead keep upwind.
+1885 | This smith makes weapons for the Scarlet Crusade in the Western Plaguelands. She tests them herself, and she does not test them on dummies.
+1841 | The Crusade gives this man the prisoners that it has judged. He has never asked whether they were guilty.
+1837 | This judge decides who is infected and who is not for the Scarlet Crusade. So far he has not found anyone innocent.
+1838 | This man asks the questions for the Scarlet Crusade, and he uses fire to get his answers. Most prisoners say what he wants to hear.
+1843 | Foreman Jerris oversees the workers of the Scarlet Crusade in the Western Plaguelands. He kicks those who are too slow, and he kicks harder outside work.
+1851 | The Husk was a living tree until the plague hollowed it out. What walks through the Western Plaguelands now is only the bark and the hunger.
+1839 | This cleric heals the soldiers of the Scarlet Crusade in the Western Plaguelands. He believes that the Light speaks to nobody else.
+# Westfall
+1424 | This digger is the best that the kobolds of Westfall have. He found gold in the Jangolode Mine and shares it with nobody.
+519 | Slark is a murloc of the Westfall coast. The fishermen left their huts because of him, and he has moved in.
+596 | This nobleman came to the Deadmines as a prisoner of the Defias. He no longer remembers it, and he now fights for them.
+599 | Marisa du'Paige is a noblewoman from Stormwind who joined the Defias Brotherhood. Her spells are as elegant as her manners were.
+506 | Brashclaw is a sergeant of the Riverpaw gnolls in Westfall. He barks his orders, and the pack goes wild.
+520 | Brack is a murloc of Westfall who fights better than most soldiers. He has kept the coast near the lighthouse to himself for years.
+573 | Foe Reaper 4000 is a harvest machine that was changed to harvest people. It walks the fields of Westfall, and nobody has found the switch.
+462 | Vultros is a black buzzard that circles over the dead fields of Westfall. The farmers count their chickens when they see it.
+# Wetlands
+2090 | Ma'ruk Wyrmscale is a warlord of the Dragonmaw orcs who hold Grim Batol's foothills. His clan once chained the red dragons, and he wants that time back.
+14425 | Gnawbone is a gnoll of the Mosshide pack. The bones around his den are not all from animals.
+1112 | The Leech Widow lives in the caves of the Wetlands. Her poison flows both ways: what her prey loses, she gains.
+14424 | Mirelow is a bog beast of the Wetlands. It rises out of the mud and holds its victims with roots.
+2108 | Garneg is a mage among the Dragonmaw orcs. He learned about fire from the dragons that his clan had enslaved.
+1037 | The battlemaster trains the warriors of the Dragonmaw clan in the Wetlands. His lessons are short and painful.
+14433 | Sludginn is an ooze that lives in the marshes of the Wetlands. It sticks to everything, and it does not let go.
+# Winterspring
+10197 | Mezzir is a wendigo from the snow of Winterspring. His howl has emptied more than one camp in the night.
+10196 | Colbatann is a general of the blue dragonspawn at Mazthoril. He guards the caves of the dragonflight against everyone who wants its magic.
+10200 | Rak'shiri is a frostsaber of Winterspring with a pale coat and burning eyes. Even the cats of its own kind fear it.
+10202 | Azurous is a blue dragon that flies over the south of Winterspring. The caves of Mazthoril are his home, and he keeps the sky above them clear.
+10199 | Grizzle Snowpaw is a furbolg of the Winterfall tribe. Their firewater has made him strong and left him with very little sense.
+10198 | Kashoch is a frost giant who walks the valleys of Winterspring. He swings his arms like scythes, and the snow falls red.
+10201 | Lady Hederine is a succubus who rules the demons in the Darkwhisper Gorge. She takes the minds of her visitors and keeps those that she likes.
+# Zangarmarsh
+18682 | The Bog Lurker sleeps under the water of the Zangarmarsh and looks like a small island. The mushrooms on its back are its own.
+18681 | This emissary carries Lady Vashj's orders from the Coilfang Reservoir to the naga in the marsh. The pumps are draining the Zangarmarsh, and nobody is allowed to stop them.
+18680 | Marticar is a great strider that wades through the lakes of the Zangarmarsh. It pulls its prey close and does not let it go again.
+# Zul'Drak
+32471 | Griegen is a huge dead creature that serves the Scourge in Zul'Drak. It breaks the old walls of the trolls one blow at a time.
+32475 | The Terror Spinner is a giant spider in the ruins of Zul'Drak. Its webs hang between the temples, and there are trolls in them.
+33776 | Gondria is a spirit cat that roams the snow of Zul'Drak. The Drakkari killed their own gods, but this beast is still free.
+32447 | This stone guardian was made by the Drakkari to protect their city. The city is dying, and the sentinel still does its duty.

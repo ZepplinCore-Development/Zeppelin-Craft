@@ -324,11 +324,11 @@ def build(db, loot, text, load_items, zone_maps: tuple, custom_min: int, blackli
             kind = {3: 'World Boss', 2: 'Rare Elite', 4: 'Rare'}[rank]
             level = f"{t['minlevel']}" if t['minlevel'] == t['maxlevel'] else f"{t['minlevel']}-{t['maxlevel']}"
             n = len(z['rares'][e])
-            desc = f"{kind}. {n} spawn point{'s' if n > 1 else ''}." + (" Patrols." if routes else "")
+            info = f"{kind}. {n} spawn point{'s' if n > 1 else ''}." + (" Patrols." if routes else "")
             secs, _, _ = text.our_sections([], abil.get(e, []), cnames, owner=t['name'])
             out_enc.append({'name': t['name'], 'creature': e, 'level': level, 'optional': rank != 3,
                             'loot': {0: [(i, p, 0) for i, p in keep]} if keep else {}, 'picks': {},
-                            'desc': desc, 'sections': secs, 'pins': pins[:MAX_PINS], 'mark': mark,
+                            'info': info, 'desc': '', 'sections': secs, 'pins': pins[:MAX_PINS], 'mark': mark,
                             'paths': routes, 'quests': trophies.get(e, [])})
             enc_ids.append(len(out_enc))
             used_items.update(i for i, _ in keep)
