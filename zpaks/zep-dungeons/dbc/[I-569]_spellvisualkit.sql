@@ -72,7 +72,9 @@ DROP TEMPORARY TABLE _i569_kit8;
 -- 90225 drinking: tankard in the hand, drinking sound (the script plays the drink emote every 2 s).
 -- 90226 lighting the powder: anim 123 UseStandingLoop, sizzle sound.
 -- 90228 the powder keg explodes, 90229 a keg breaks: sent by the script (SMSG_PLAY_SPELL_VISUAL) to the marker at the keg.
-DELETE FROM spellvisualkit WHERE id IN (90225, 90226, 90228, 90229);
+-- 90229 uses the low dust nova at half size (5382); 4716 fills the screen. 90230 his last swig: stock 237 with the tankard
+-- in place of Cookie's red potion.
+DELETE FROM spellvisualkit WHERE id IN (90225, 90226, 90228, 90229, 90230);
 CREATE TEMPORARY TABLE _i569_kit9 SELECT * FROM spellvisualkit WHERE id = 660;
 UPDATE _i569_kit9 SET id = 90225, base_effect = 0, right_hand_effect = 417, sound_id = 3373;
 INSERT INTO spellvisualkit SELECT * FROM _i569_kit9;
@@ -80,6 +82,10 @@ UPDATE _i569_kit9 SET id = 90226, anim_id = 123, right_hand_effect = 0, sound_id
 INSERT INTO spellvisualkit SELECT * FROM _i569_kit9;
 UPDATE _i569_kit9 SET id = 90228, anim_id = 4294967295, base_effect = 4715, sound_id = 11564, shake_id = 4;
 INSERT INTO spellvisualkit SELECT * FROM _i569_kit9;
-UPDATE _i569_kit9 SET id = 90229, base_effect = 4716, sound_id = 12143, shake_id = 0;
+UPDATE _i569_kit9 SET id = 90229, base_effect = 5382, sound_id = 12143, shake_id = 0;
 INSERT INTO spellvisualkit SELECT * FROM _i569_kit9;
 DROP TEMPORARY TABLE _i569_kit9;
+CREATE TEMPORARY TABLE _i569_kit10 SELECT * FROM spellvisualkit WHERE id = 237;
+UPDATE _i569_kit10 SET id = 90230, special_effect_1 = 0, right_hand_effect = 417;
+INSERT INTO spellvisualkit SELECT * FROM _i569_kit10;
+DROP TEMPORARY TABLE _i569_kit10;

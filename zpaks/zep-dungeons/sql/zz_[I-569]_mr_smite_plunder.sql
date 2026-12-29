@@ -2,7 +2,7 @@
 -- At each weapon swap he takes a keg out of his chest, and once he is armed he uses it (6 s cast): rum at 67% heals him,
 -- powder at 34% hits everyone. Breaking the keg stops him. 9109003 rum, 9109004 powder, 9109005 invisible marker that
 -- plays the break / explosion. He summons them himself, so AutoBalance scales their health on the boss curve
--- (about 2,000 with 5 players, 570 solo).
+-- (about 2,000 with 5 players, 570 solo). flags_extra: no XP, civilian, and they cannot dodge, parry or block.
 DELETE FROM creature_template WHERE entry BETWEEN 9109003 AND 9109005;
 INSERT INTO creature_template SET
   entry = 9109003,
@@ -26,7 +26,7 @@ INSERT INTO creature_template SET
   ManaModifier = 1,
   ArmorModifier = 0.2,
   RegenHealth = 0,
-  flags_extra = 66,
+  flags_extra = 8388694,
   VerifiedBuild = 0;
 INSERT INTO creature_template SET
   entry = 9109004,
@@ -50,7 +50,7 @@ INSERT INTO creature_template SET
   ManaModifier = 1,
   ArmorModifier = 0.2,
   RegenHealth = 0,
-  flags_extra = 66,
+  flags_extra = 8388694,
   VerifiedBuild = 0;
 INSERT INTO creature_template SET
   entry = 9109005,

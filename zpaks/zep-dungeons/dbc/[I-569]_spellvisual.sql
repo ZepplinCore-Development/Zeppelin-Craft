@@ -65,7 +65,7 @@ DROP TEMPORARY TABLE _i569_vis7;
 -- 90224 Light the Powder: he works at the keg, then fire on everyone hit.
 DELETE FROM spellvisual WHERE id IN (90223, 90224);
 CREATE TEMPORARY TABLE _i569_vis8 SELECT * FROM spellvisual WHERE id = 147;
-UPDATE _i569_vis8 SET id = 90223, precast_kit = 90225;
+UPDATE _i569_vis8 SET id = 90223, precast_kit = 90225, cast_kit = 90230;
 INSERT INTO spellvisual SELECT * FROM _i569_vis8;
 DROP TEMPORARY TABLE _i569_vis8;
 CREATE TEMPORARY TABLE _i569_vis9 SELECT * FROM spellvisual WHERE id = 8182;

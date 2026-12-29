@@ -1,0 +1,67 @@
+{
+  "WORLD/GENERIC/HUMAN/PASSIVE DOODADS/BEERKEGS/ZEP_RUMKEG.M2": {
+    "note": "ACI-569: Mr. Smite's keg of rum, a copy of the HD beer keg. No gold texture in the lookup, see the skin.",
+    "base": {
+      "kind": "pack",
+      "pack": "projectreforged-wotlk-1.5.5",
+      "path": "WORLD/GENERIC/HUMAN/PASSIVE DOODADS/BEERKEGS/BEERKEG01.M2",
+      "sha256": "e5245c96f2919356da32331629e44b7b378d09d036d77c372be3e1ba94b3f15e",
+      "note": "the HD keg PATCH-Q ships"
+    },
+    "ops": [
+      {
+        "op": "m2.texlookup.set",
+        "expect": [
+          0,
+          1,
+          0,
+          0,
+          2,
+          1,
+          2,
+          2
+        ],
+        "values": [
+          0,
+          0,
+          0,
+          0,
+          2,
+          2,
+          2,
+          2
+        ]
+      }
+    ],
+    "result_sha256": "e593656437fbff81c296bdc5de3aacf09dac2d8a42f64ea0d0dc6b986717ab8f"
+  },
+  "WORLD/GENERIC/HUMAN/PASSIVE DOODADS/BEERKEGS/ZEP_RUMKEG00.SKIN": {
+    "note": "ACI-569: Mr. Smite's keg of rum, a copy of the HD beer keg. The HD keg draws wood with a gold shine, then the plain wood again on top, which hides the gold. When a creature fades out the top layer turns see-through and the keg lights up gold (seen in the real client). Here the wood is drawn once, without the gold: the same look at rest.",
+    "base": {
+      "kind": "pack",
+      "pack": "projectreforged-wotlk-1.5.5",
+      "path": "WORLD/GENERIC/HUMAN/PASSIVE DOODADS/BEERKEGS/BEERKEG0100.SKIN",
+      "sha256": "434cdc991d338ab4f161455286af652546d1a5a9a2374be1a32768ebd535d837",
+      "note": "the HD keg PATCH-Q ships"
+    },
+    "ops": [
+      {
+        "op": "skin.batch.set",
+        "match": {
+          "layer": 0
+        },
+        "set": {
+          "textures": 1
+        }
+      },
+      {
+        "op": "skin.batch.set",
+        "match": {
+          "layer": 1
+        },
+        "replace": []
+      }
+    ],
+    "result_sha256": "a6c84d5d9071f451275885ce8952323715caad3c5138845981b0e91fa4406f11"
+  }
+}
