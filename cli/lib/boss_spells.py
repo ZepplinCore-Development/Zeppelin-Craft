@@ -16,7 +16,8 @@ NOT a source: creature_template_spell. It is the action bar a player gets when c
 what its AI casts (Mr. Smite lists Thrash + Nimble Reflexes there; his script casts Smite Stomp + Smite Slam).
 
 journal_boss_spells.json can name the casters of an encounter (`casters`) and script variables that hold a partner
-whose casts belong to the same fight (`partners`: Krick in boss_ick).
+whose casts belong to the same fight (`partners`: Krick in boss_ick), casts a spell script makes on the boss (`extra`:
+ScriptName -> spell -> when), and the words for a cast whose spell data says nothing (`texts`, see told()).
 
 Limits: spells cast by the creature's summons are not followed; ALE (Lua) scripts are not read; C++ spells that
 come only from a header outside the quoted includes are missed.
@@ -45,7 +46,7 @@ _CONFIG = None
 def _config() -> dict:
     global _CONFIG
     if _CONFIG is None:
-        _CONFIG = {'casters': {}, 'partners': {}, **json.loads(CONFIG_FILE.read_text())}
+        _CONFIG = {'casters': {}, 'partners': {}, 'extra': {}, 'texts': {}, **json.loads(CONFIG_FILE.read_text())}
     return _CONFIG
 
 
@@ -53,6 +54,12 @@ def casters(m: int, name: str) -> Dict[str, int]:
     """{header: creature} whose casts make the page of encounter `name` on map m, when that is not simply the creature
     the loot comes from (journal_boss_spells.json, `casters`); {} = no override."""
     return _config()['casters'].get(str(m), {}).get(name, {})
+
+
+def told(spell: int) -> dict:
+    """What the page says of a cast whose spell data does not tell (journal_boss_spells.json, `texts`: a server-side
+    spell with a C++ spell script); {} = nothing, read it from the spell."""
+    return _config()['texts'].get(str(spell), {})
 
 
 @dataclass
@@ -383,6 +390,40 @@ def _cpp_when(region: str, pos: int, depth: int = 0) -> Optional[str]:
     return ', '.join([w for w in calls if w != 'once in combat'][:2] or calls[:1]) or None
 
 
+def _health_gate(region: str, start: int, pos: int) -> Optional[str]:
+    """'at 10% health' when the cast at pos sits in an `if (... HealthBelowPct(10) ...)` of the code from start on
+    (Golemagg's DamageTaken); the innermost such test counts."""
+    out = None
+    for m in re.finditer(r'\bif\s*\(', region[start:pos]):
+        o = start + m.end() - 1
+        c = _close(region, o)
+        a, b = _statement(region, c + 1)
+        hp = re.search(r'(?<!!)\b(?:\w+(?:->|\.))?(?:HealthBelowPct(?:Damaged)?\s*\(\s*|GetHealthPct\s*\(\s*\)\s*<=?\s*)(\d+)', region[o:c])
+        if hp and a <= pos < b:
+            out = f"at {hp.group(1)}% health"
+    return out
+
+
+def _armed(region: str, countdown, period: int) -> str:
+    """What starts an old-style countdown, as the words before its interval: 'below 10% health, ' when every place that
+    sets it sits behind that health test (Golemagg's Earthquake), 'after 10 min, ' when it is first set to a minute or
+    more (Garr's Massive Eruption); else ''."""
+    a, b = _statement(region, countdown.end())
+    sets = [(m.start(), int(m.group(1))) for m in
+            re.finditer(r'\b' + re.escape(countdown.group(1)) + r'\s*=\s*(\d+)\s*;', region) if not a <= m.start() < b]
+    sets = [(at, v) for at, v in sets if v]
+    if not sets or re.search(r'\b' + re.escape(countdown.group(1)) + r'\s*=\s*[^\d\s=]', region):
+        return ''
+    gates = set()
+    for at, _ in sets:
+        fn = _function_of(region, at)
+        gates.add(_health_gate(region, fn.end(), at) if fn else None)
+    if len(gates) == 1 and None not in gates:
+        return 'below ' + gates.pop()[3:] + ', '
+    first = {v for _, v in sets}
+    return _after(first.pop()) + ', ' if len(first) == 1 and min(first) >= 60000 and min(first) != period else ''
+
+
 def _when_here(region: str, pos: int) -> Optional[str]:
     """Timing of a cast from the code round it: timer lambdas (_lambda_when), else inside an EventMap switch the
     `case EVENT_X:` block holding it -> 'at N% health' from a HealthBelowPct(N) test there, 'every T sec' from
@@ -402,14 +443,14 @@ def _when_here(region: str, pos: int) -> Optional[str]:
         if t and t.start() < region.find('}', pos) + 400:
             lo, hi = (int(t.group(1)), int(t.group(2))) if t.group(1) else (int(t.group(3)), int(t.group(3)))
             if lo >= 1000:
-                return f"every {_secs(lo)} sec" if lo == hi else f"every {_secs(lo)}-{_secs(hi)} sec"
+                return _armed(region, old, lo) + _rep(lo, hi)
     head = region.rfind('case ', 0, pos)
     func = re.compile(r'\b(?:void|bool|uint32)\s+(\w+)\s*\([^;{]*\)\s*(?:override)?\s*\{')
     fn = None
     for fm in func.finditer(region, 0, pos):
         fn = fm
     if fn and fn.start() > head:                  # not inside a switch case of this function
-        return FUNC_WHEN.get(fn.group(1))
+        return FUNC_WHEN.get(fn.group(1)) or _health_gate(region, fn.end(), pos)
     if head < 0 or region.rfind('switch', 0, pos) > head:
         return None
     m = re.match(r'case\s+(\w+)\s*:', region[head:])
@@ -572,6 +613,18 @@ def _cpp(db, entries: Set[int], out: Dict[int, Dict[int, Ability]]):
                          mode=_mode_at(region, cm.end(), modes))
 
 
+def _extra(db, entries: Set[int], out: Dict[int, Dict[int, Ability]]):
+    """Casts a spell script makes on the boss, which no script class of his shows (Garr's Frenzy, `extra`)."""
+    extra = _config()['extra']
+    if not extra:
+        return
+    names = ','.join(f"'{n}'" for n in extra)
+    for r in db.w(f"SELECT entry, ScriptName n FROM creature_template WHERE ScriptName IN ({names}) "
+                  f"AND entry IN ({','.join(map(str, sorted(entries)))})"):
+        for spell, when in extra[r['n']].items():
+            _add(out[r['entry']], int(spell), 'extra', when)
+
+
 def _auras(db, entries: Set[int], out: Dict[int, Dict[int, Ability]]):
     ids = ','.join(map(str, sorted(entries)))
     for r in db.w(f"SELECT entry, auras FROM creature_template_addon WHERE entry IN ({ids}) AND auras <> ''"):
@@ -606,6 +659,7 @@ def boss_abilities(db, entries) -> Dict[int, List[Ability]]:
         ents = set(base.values())
         _sai(db, ents, out)
         _cpp(db, ents, out)
+        _extra(db, ents, out)
         _auras(db, ents, out)
     for d in out.values():
         for a in d.values():

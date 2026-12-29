@@ -447,7 +447,9 @@ class _Text:
                 want.update(more)
                 self.add_spells(more, ctx=False)
                 more = {self.spells[i][f'effect_trigger_spell_{k}'] for i in more if i in self.spells for k in (1, 2, 3)}
-        load(ids)
+        told = [boss_spells.told(i) for i in ids]
+        load(ids | {int(x) for t in told for x in re.findall(r'\$(\d+)', t.get('text', ''))} |
+             {t[k] for t in told for k in ('like', 'icon') if t.get(k)})
         npcs = {n for i in want if i in self.spells for n in summoned(i)}
         if npcs:
             cnames = {r['entry']: r['name'] for r in self._db.w(
@@ -628,6 +630,20 @@ class _Text:
                 if not sp:
                     continue
                 show, when, ds = a.spell, list(a.when), a.diffs
+                told = boss_spells.told(a.spell)         # our own words for it (journal_boss_spells.json, `texts`)
+                if told.get('hide'):
+                    hidden.append(sp['spell_name_enus'] or str(a.spell))
+                    continue
+                if told.get('text'):
+                    when = [told['when']] if told.get('when') else when
+                    like = told.get('like', 0 if a.spell in self.client_lacks else a.spell)
+                    name = told.get('name') or sp['spell_name_enus']
+                    o = ours.setdefault(_norm(name), {
+                        'name': name, 'sid': like, 'icon': self.icon_of.get(told.get('icon') or like, ''), 'when': [],
+                        'body': self.render(told['text'], like), 'own': True, 'diffs': set(ds) if ds else None,
+                        'var': {}, 'vbody': {}})
+                    o['when'] += [w for w in when if w not in o['when']]
+                    continue
                 # a passive proc aura on the template (apply aura 42 + trigger): describe the spell it triggers.
                 # A proc buff the boss CASTS (Seal of Reckoning below 20%) keeps its own name and timing.
                 if a.source == 'aura' and sp['effect_apply_aura_name_1'] == 42 and \
@@ -637,6 +653,7 @@ class _Text:
                     when = [f"passive, {ch}% chance on hit" if ch and ch < 100 else 'passive']
                 elif re.search(r' Proc$', sp['spell_name_enus'] or '') and sp['effect_trigger_spell_1'] in self.spells:
                     show = sp['effect_trigger_spell_1']          # Poison Proc -> Poison
+                when = [told['when']] if told.get('when') else when
                 ssp = self.spells[show]
                 # Blade Dance Targeting, Summon Nether Charge NE
                 name = re.sub(r' (?:Targeting|NE|NW|SE|SW)$', '', (ssp['spell_name_enus'] or '').strip())

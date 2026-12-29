@@ -1,5 +1,5 @@
 {
-  "_comment": "ACF-248 / ACI-561 / ACI-663: instances (map ids) whose journal abilities come from what our bosses cast (cli/lib/boss_spells.py: SmartAI + C++ script + template auras) instead of the retail list. The others (raids) keep the retail text. casters = map -> encounter -> {header: creature entry} when the fight is not simply the loot creature's (one creature = no header). partners = ScriptName -> variables in that script holding a partner whose casts belong to the page.",
+  "_comment": "ACF-248 / ACI-561 / ACI-663: instances (map ids) whose journal abilities come from what our bosses cast (cli/lib/boss_spells.py: SmartAI + C++ script + template auras) instead of the retail list. The other raids keep the retail text. casters = map -> encounter -> {header: creature entry} when the fight is not simply the loot creature's (one creature = no header). partners = ScriptName -> variables in that script holding a partner whose casts belong to the page. extra = ScriptName -> spell -> when: casts a spell script makes on the boss. texts = spell -> what the page says when the spell data does not (a server-side spell with a C++ spell script): text ($19516s1 = our numbers), name, when (instead of the timing read from the script), like (the spell whose icon and tooltip it shows), icon (only the icon of that spell), or hide (why it is not an ability). Write them from the script, never from memory.",
   "maps": [
     33,
     34,
@@ -20,6 +20,7 @@
     329,
     349,
     389,
+    409,
     429,
     540,
     542,
@@ -100,5 +101,102 @@
     "boss_ick": [
       "k"
     ]
+  },
+  "extra": {
+    "boss_garr": {
+      "19516": "each time a Firesworn dies"
+    }
+  },
+  "texts": {
+    "18943": {
+      "text": "His melee hits can give him an extra attack.",
+      "when": "passive, 50% chance on hit"
+    },
+    "19451": {
+      "text": "Increases his attack speed by $19451s1% for $19451d."
+    },
+    "19516": {
+      "text": "Increases Garr's attack speed by $19516s1%. Stacks up to 10 times."
+    },
+    "19774": {
+      "hide": "after the fight, when a player talks to him"
+    },
+    "19798": {
+      "text": "Inflicts $19798s1 Physical damage to all enemies within 18 yards."
+    },
+    "20478": {
+      "text": "Stops moving and attacking. After $20478d he explodes and deals $20479s2 Fire damage to all enemies near him."
+    },
+    "20482": {
+      "name": "Massive Eruption",
+      "text": "Makes one of the Firesworn explode, banished or not. It dies, deals $20483s1 Fire damage to all enemies within 30 yards and knocks them back.",
+      "like": 20483
+    },
+    "20544": {
+      "hide": "makes the Core Ragers hold on to their target; nothing to see"
+    },
+    "20556": {
+      "text": "Core Ragers near Golemagg deal $20553s1 more damage and attack $20553s2% faster.",
+      "like": 20553
+    },
+    "20563": {
+      "when": "on each melee hit"
+    },
+    "20565": {
+      "when": "every 4 sec while nobody is in melee range"
+    },
+    "20618": {
+      "text": "Teleports the enemy he is fighting into the midst of burning coals, and 10 sec. later a random one. Each time he forgets all threat."
+    },
+    "20619": {
+      "when": "every 30 sec, this or Damage Shield"
+    },
+    "21075": {
+      "when": "every 30 sec, this or Magic Reflection"
+    },
+    "21086": {
+      "text": "The Flamewakers still alive deal $21086s1% more damage. Stacks up to 10 times.",
+      "when": "each time a Flamewaker dies"
+    },
+    "21087": {
+      "text": "The Flamewaker Healers still alive can no longer be polymorphed.",
+      "icon": 20619,
+      "when": "when four Flamewakers are left"
+    },
+    "21090": {
+      "text": "Heals the last Flamewaker to full health and makes it attack 50% faster.",
+      "icon": 21086,
+      "when": "when one Flamewaker is left"
+    },
+    "21094": {
+      "text": "A Flamewaker more than 40 yards away from Majordomo deals $21095s1% more damage.",
+      "like": 21095,
+      "when": "passive"
+    },
+    "21108": {
+      "name": "Submerge",
+      "text": "Ragnaros sinks into the lava, where nobody can attack him, and calls eight Sons of Flame. He rises again when all of them are dead, or after 90 sec.",
+      "icon": 20567,
+      "when": "3 min after the pull and after each time he rises"
+    },
+    "21154": {
+      "text": "Strikes a random player who uses mana with a blast of flame that deals $21155s1 Fire damage to all enemies within 20 yards and knocks them back."
+    },
+    "21387": {
+      "text": "The weapon of an enemy who strikes Ragnaros can lose durability.",
+      "like": 21388,
+      "when": "passive, 15% chance when hit"
+    },
+    "21908": {
+      "name": "Lava Burst",
+      "text": "Three bursts of lava break out round the room, one after another. Each deals $21158s1 Fire damage to all enemies within 35 yards.",
+      "like": 21158,
+      "when": "every 13 sec"
+    },
+    "23487": {
+      "text": "A Firesworn more than 40 yards away from Garr deals $23492s1% more damage and can no longer be banished.",
+      "like": 23492,
+      "when": "passive"
+    }
   }
 }
