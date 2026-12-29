@@ -12249,26 +12249,26 @@
  },
  "creature/nagamale/nagamale.m2": {
   "source": "patch-hd-creatures-mounts",
-  "note": "I-490 portrait camera: auto framing (zep model portrait-fix, ratio 1.6, y 0.2, min share 0.3).",
+  "note": "I-490 portrait camera: auto framing (zep model portrait-fix, ratio 1.2, y 0.0, min share 0.3, head at 0.45,0.03,1.92,0.6, view 15,10).",
   "base_sha256": "d30d25a7958a4503affae520bc8f4b3af17d69e4e1a8269173ccba7ae506e0de",
   "ops": [
    {
     "op": "m2.camera.set",
     "index": 0,
     "pos": [
-     1.5876,
-     1.2437,
-     1.9712
+     2.0201,
+     0.4507,
+     2.2066
     ],
     "target": [
-     0.5226,
-     -0.004,
-     1.7882
+     0.45,
+     0.03,
+     1.92
     ],
     "fov": 0.7
    }
   ],
-  "result_sha256": "5975b03c6c3a25b1212f6e6a63fda397feb4a903951cb81ee28ee9d8eed46e42",
+  "result_sha256": "502ada49ac7f54a123f7953218cd784b029202b4b0f096e888c4f62ed6ea5bba",
   "base_winner": true
  },
  "creature/nerubianspiderling/nerubianspiderling.m2": {
