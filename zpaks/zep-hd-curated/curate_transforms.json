@@ -12489,26 +12489,26 @@
  },
  "creature/basilisk/basilisk.m2": {
   "source": "patch-hd-creatures-mounts",
-  "note": "I-490 portrait camera: auto framing (zep model portrait-fix, ratio 1.6, y 0.2, min share 0.3).",
+  "note": "I-490 portrait camera: auto framing (zep model portrait-fix, ratio 1.15, y 0.0, min share 0.3, head at 2.45,-0.03,0.47,1.3, view 0,-3).",
   "base_sha256": "19df9a56319f67735d23edb9329d7c3fa5ac6626237214e248b7cd17aaee90cc",
   "ops": [
    {
     "op": "m2.camera.set",
     "index": 0,
     "pos": [
-     5.0364,
-     2.1152,
-     0.4315
+     5.4152,
+     -0.03,
+     0.3146
     ],
     "target": [
-     2.4448,
-     0.0103,
-     0.2407
+     2.45,
+     -0.03,
+     0.47
     ],
     "fov": 0.7
    }
   ],
-  "result_sha256": "c29fdae2d8d6006c1afe1a7a13840058627b7a619ccb4bcf0d2d43ceeb1d0ba5",
+  "result_sha256": "d1d7f8ff6a64135dc5683dfba0400727eab48c80ca10c976ff3d5137204d9e53",
   "base_winner": true
  },
  "creature/silithidtank/silithidtank.m2": {
