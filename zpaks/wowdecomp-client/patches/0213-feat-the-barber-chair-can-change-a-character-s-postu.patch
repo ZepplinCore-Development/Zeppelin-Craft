@@ -1,0 +1,466 @@
+From 3ef67079a2164df597e5f608e14b228439215ce0 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Tue, 29 Dec 2026 10:56:26 +0800
+Subject: [PATCH] feat: the barber chair can change a character's posture (orc
+ male, ACI-458)
+
+The posture slot (0206) gets a live preview while the barber window is open: the active player's body is rebuilt
+through ZepFormSwap with the previewed hair, colours and skin and the barber's item stripping kept. Okay sends the
+chosen slot in the existing ZEPF block, Reset / leaving goes back to the stored body. Lua: ZepBarberPosture(),
+ZepBarberNextPosture([backward]), used by ZepBarber.lua (zep-options). Free of charge: the server's cost is unchanged.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
+---
+ WoW/Source/Object/ObjectClient/Player_C.cpp |   1 +
+ WoW/Source/Object/ObjectClient/Unit_C.cpp   |  13 +-
+ WoW/Source/Ui/BarberShop.cpp                | 226 ++++++++++++++++----
+ WoW/Source/Ui/BarberShop.h                  |  16 ++
+ WoW/Source/Ui/BarberShop_Scripts.cpp        |  28 +++
+ 5 files changed, 240 insertions(+), 44 deletions(-)
+
+diff --git a/WoW/Source/Object/ObjectClient/Player_C.cpp b/WoW/Source/Object/ObjectClient/Player_C.cpp
+index 694726f7..9d61e0fa 100644
+--- a/WoW/Source/Object/ObjectClient/Player_C.cpp
++++ b/WoW/Source/Object/ObjectClient/Player_C.cpp
+@@ -670,6 +670,7 @@ static int32_t OnUpdatePlayerZepSlots(WOWGUID guid, uint32_t fieldOffset, uint32
+     }
+ 
+     if (component) {
++        ZepFormSwap::Drop(player);      // ACI-458: the right body is drawn, a swap still pending is out of date
+         uint8_t jewellery = component->m_data.m_preferences.m_jewelleryId;
+         ZepUnpackPadding(player->m_obj->m_pad, component->m_data.m_preferences);
+         component->SetBeardStyle(player->m_player->m_playerBytes2[0], true, nullptr);
+diff --git a/WoW/Source/Object/ObjectClient/Unit_C.cpp b/WoW/Source/Object/ObjectClient/Unit_C.cpp
+index 1b6b54d3..f2002ec2 100644
+--- a/WoW/Source/Object/ObjectClient/Unit_C.cpp
++++ b/WoW/Source/Object/ObjectClient/Unit_C.cpp
+@@ -8103,7 +8103,7 @@ int32_t CGUnit_C::GetModelFileName(const char** name) const {
+ 
+             if (sex < 2 && displayInfo && !displayInfo->m_extendedDisplayInfoID && GetModelDataRec(race, sex) == modelData) {
+                 CharacterPreferences look;
+-                ZepUnpackPadding(this->m_obj->m_pad, look);
++                ZepUnpackPadding(CGBarberShop::ZepPreviewPadding(this), look);
+                 *name = ZepCharacterModelName(race, sex, look.m_zepSlot, *name);
+             }
+         }
+@@ -9981,7 +9981,7 @@ void CGUnit_C::RefreshDataPointers() {
+ bool CGUnit_C::ZepComponentIsPosture(const CCharacterComponent* component) const {
+     const CharacterPreferences& prefs = component->m_data.m_preferences;
+     CharacterPreferences look;
+-    ZepUnpackPadding(this->m_obj->m_pad, look);
++    ZepUnpackPadding(CGBarberShop::ZepPreviewPadding(this), look);
+     return ZepCharacterModelName(prefs.m_raceID, prefs.m_sexID, prefs.m_zepSlot, nullptr) == ZepCharacterModelName(prefs.m_raceID, prefs.m_sexID, look.m_zepSlot, nullptr);
+ }
+ 
+@@ -14078,7 +14078,8 @@ int32_t CGUnit_C::InitializeExtendedDisplay(CGPlayer_C* player, int32_t hasDispl
+         data.m_preferences.m_markingId = (player->m_unit->m_unitFieldPadding >> 8) & 0xFF;
+         data.m_preferences.m_bodyMarkingId = (player->m_unit->m_unitFieldPadding >> 16) & 0xFF;
+         data.m_preferences.m_warPaintId = (player->m_unit->m_unitFieldPadding >> 24) & 0xFF;
+-        ZepUnpackPadding(player->m_obj->m_pad, data.m_preferences);     // Not in the original (F-230): OBJECT_FIELD_PADDING
++        ZepUnpackPadding(CGBarberShop::ZepPreviewPadding(player), data.m_preferences);     // Not in the original (F-230): OBJECT_FIELD_PADDING
++        CGBarberShop::ZepPreviewLook(player, data.m_preferences);                          // Not in the original (ACI-458)
+     } else {
+         data.m_preferences.m_skinID = this->m_displayInfoExtra->m_skinID;
+         data.m_preferences.m_faceId = this->m_displayInfoExtra->m_faceID;
+@@ -14187,6 +14188,12 @@ int32_t CGUnit_C::InitializeComponent() {
+     }
+ 
+     this->ApplyComponentItemsFromEffects();
++
++    // Not in the original (ACI-458): rebuilt in the barber chair (another posture): keep the barber's look
++    if (CGBarberShop::m_barberShopEnabled && this->m_characterComponent && this->m_obj->m_guid == ClntObjMgrGetActivePlayer()) {
++        CGBarberShop::ZepStripItems(static_cast<CGPlayer_C*>(this), this->m_characterComponent);
++    }
++
+     CGGameUI::UnitModelUpdate(this->m_obj->m_guid, 3);
+     return 1;
+ }
+diff --git a/WoW/Source/Ui/BarberShop.cpp b/WoW/Source/Ui/BarberShop.cpp
+index 4f74dcf9..18dd68f5 100644
+--- a/WoW/Source/Ui/BarberShop.cpp
++++ b/WoW/Source/Ui/BarberShop.cpp
+@@ -11,6 +11,8 @@
+ #include "WoW/Source/ObjectMgrClient/ObjectMgrClient.h"
+ #include "WoW/Common/ComponentCore/CharacterComponent.h"
+ #include "WoW/Common/ComponentCore/Types.h"
++#include "WoW/Common/ComponentCore/ZepCustomizations.h"    // Not in the original (ACI-458)
++#include "WoW/Source/Object/ObjectClient/ZepFormSwap.h"    // Not in the original (ACI-458)
+ #include "WoW/Source/DB/Rec/BarberShopStyleRec.h"
+ #include "WoW/Source/Object/ObjectClient/VisibleItem_C.h"
+ #include "WoW/Source/Object/Unit.h"
+@@ -83,6 +85,153 @@ static void ZepBuildUseableStyles(int32_t race, int32_t sex) {
+     }
+ }
+ 
++// Not in the original (ACI-458): the posture slot, see BarberShop.h
++static uint32_t s_zepPosture;                   // previewed value of the posture slot (0 = unset, the first choice)
++static bool s_zepApplied;                       // the server took the look: its update fields are on the way
++static CharacterPreferences s_zepLook;          // the look previewed in the chair
++
++static int32_t ZepPostureSlot(CGPlayer_C* player, uint32_t* count) {
++    const ZepRaceDef* def = player ? ZepCustomizationsGet(ZepBarberStyleRace(player), player->m_unit->m_unitFieldBytes0[2]) : nullptr;
++
++    for (int32_t s = 0; def && s < 6; s++) {
++        if (def->slots[s] && !def->slots[s]->models.empty()) {
++            *count = def->slots[s]->Count();
++            return s;
++        }
++    }
++
++    *count = 0;
++    return -1;
++}
++
++static uint32_t ZepStoredPosture(CGPlayer_C* player, int32_t slot) {
++    return (player->m_obj->m_pad >> (4 * slot)) & 0xF;
++}
++
++uint32_t CGBarberShop::ZepPreviewPadding(const CGUnit_C* unit) {
++    uint32_t pad = unit->m_obj->m_pad;
++
++    if (!CGBarberShop::m_barberShopEnabled || unit->m_obj->m_guid != ClntObjMgrGetActivePlayer()) {
++        return pad;
++    }
++
++    uint32_t count;
++    int32_t slot = ZepPostureSlot(ClntObjMgrGetActivePlayerObj(), &count);
++
++    if (slot < 0) {
++        return pad;
++    }
++
++    return (pad & ~(0xFu << (4 * slot))) | (s_zepPosture << (4 * slot));
++}
++
++void CGBarberShop::ZepPreviewLook(const CGUnit_C* unit, CharacterPreferences& prefs) {
++    if (!CGBarberShop::m_barberShopEnabled || unit->m_obj->m_guid != ClntObjMgrGetActivePlayer() || s_zepLook.m_raceID != prefs.m_raceID || s_zepLook.m_sexID != prefs.m_sexID) {
++        return;
++    }
++
++    prefs.m_skinID = s_zepLook.m_skinID;
++    prefs.m_hairStyleId = s_zepLook.m_hairStyleId;
++    prefs.m_hairColorId = s_zepLook.m_hairColorId;
++    prefs.m_facialHairId = s_zepLook.m_facialHairId;
++}
++
++void CGBarberShop::ZepStripItems(CGPlayer_C* player, CCharacterComponent* component) {
++    if (!(player->m_player->m_playerFlags & 0x400)) {
++        if (player->CanEquipItemsInThisForm()) {
++            component->RemoveItemBySlot(INVSLOT_HEAD);
++        }
++
++        CGBarberShop::m_helmHidden = 1;
++    }
++
++    component->RemoveItemBySlot(INVSLOT_SHOULDER);
++    VisibleItem_C* offhand = const_cast<VisibleItem_C*>(player->GetVisibleItem(INVSLOT_OFFHAND));
++
++    if (offhand->GetDisplayID() && offhand->GetInventoryType() == INVTYPE_SHIELD) {
++        const CGUnitVirtualItem* ranged = player->GetVirtualItem(2, false);
++
++        if ((!ranged || (ranged->m_inventoryType != 26 && ranged->m_inventoryType != 25)) && player->m_unit->m_unitFieldBytes2[0] == 2) {
++            CM2Model* attached = nullptr;
++
++            for (CM2Model* child = player->m_worldModel->m_attachList; child; child = child->m_attachNext) {
++                if (child->m_attachmentId == 2) {
++                    child->m_refCount++;
++                    attached = child;
++                    attached->DetachFromParent();
++                    break;
++                }
++            }
++
++            CCharacterComponent::RemoveHandItem(attached, INVSLOT_OFFHAND, static_cast<SHEATHE_TYPE>(offhand->GetSheatheType()), offhand->GetInventoryType() == INVTYPE_SHIELD);
++
++            if (attached) {
++                attached->AttachToParent(attached, 2, nullptr, 0);
++                attached->Release();
++            }
++        } else {
++            CM2Model* model = player->m_worldModel;
++            CCharacterComponent::RemoveHandItem(model, INVSLOT_OFFHAND, static_cast<SHEATHE_TYPE>(offhand->GetSheatheType()), offhand->GetInventoryType() == INVTYPE_SHIELD);
++        }
++    }
++
++    component->AddItemBySlot(INVSLOT_TABARD, 54559, 0);
++}
++
++uint32_t CGBarberShop::ZepPostureCount() {
++    uint32_t count = 0;
++
++    if (CGBarberShop::m_barberShopEnabled) {
++        ZepPostureSlot(ClntObjMgrGetActivePlayerObj(), &count);
++    }
++
++    return count;
++}
++
++uint32_t CGBarberShop::ZepPosture() {
++    return s_zepPosture ? s_zepPosture : 1;
++}
++
++bool CGBarberShop::ZepPostureIsCurrent() {
++    CGPlayer_C* player = ClntObjMgrGetActivePlayerObj();
++    uint32_t count;
++    int32_t slot = CGBarberShop::m_barberShopEnabled ? ZepPostureSlot(player, &count) : -1;
++
++    if (slot < 0) {
++        return true;
++    }
++
++    uint32_t stored = ZepStoredPosture(player, slot);
++    return (stored ? stored : 1) == CGBarberShop::ZepPosture();
++}
++
++// Swaps the active player to the body its look now asks for; a swap still under way to another body is dropped
++static void ZepUpdateBody(CGPlayer_C* player) {
++    uint32_t count;
++
++    if (ZepPostureSlot(player, &count) < 0 || player->m_unit->m_unitFieldDisplayid != player->m_unit->m_unitFieldNativedisplayid) {
++        return;
++    }
++
++    if (player->m_characterComponent && player->ZepComponentIsPosture(player->m_characterComponent)) {
++        ZepFormSwap::Drop(player);
++    } else {
++        ZepFormSwap::Begin(player, 1);
++    }
++}
++
++void CGBarberShop::ZepSetNextPosture(bool backward) {
++    uint32_t count = CGBarberShop::ZepPostureCount();
++    CGPlayer_C* player = ClntObjMgrGetActivePlayerObj();
++
++    if (!count || !player->m_characterComponent) {
++        return;
++    }
++
++    s_zepPosture = (CGBarberShop::ZepPosture() - 1 + (backward ? count - 1 : 1)) % count + 1;
++    ZepUpdateBody(player);
++}
++
+ // VERIFY: 28b6e499 auto
+ // OFFSET: 0x0052E480
+ float CGBarberShop::GetMinCameraDistance() {
+@@ -119,6 +268,7 @@ int32_t Packet_SMSG_BARBER_SHOP_RESULT(void* param, NETMESSAGE msgId, uint32_t t
+ 
+     switch (result) {
+         case 0:
++            s_zepApplied = true;    // ACI-458
+             FrameScript_SignalEvent(SCRIPT_EVENT_BARBER_SHOP_SUCCESS, nullptr);
+             break;
+         case 1:
+@@ -175,6 +325,16 @@ void CGBarberShop::Reset() {
+     }
+ 
+     CGBarberShop::ResetAppearance();
++
++    // Not in the original (ACI-458)
++    s_zepLook = player->m_characterComponent->m_data.m_preferences;
++    uint32_t count;
++    int32_t slot = ZepPostureSlot(player, &count);
++
++    if (slot >= 0) {
++        s_zepPosture = ZepStoredPosture(player, slot);
++        ZepUpdateBody(player);
++    }
+ }
+ 
+ // VERIFY: 054a94e9 manual
+@@ -192,49 +352,17 @@ int32_t Packet_SMSG_ENABLE_BARBER_SHOP(void* param, NETMESSAGE msgId, uint32_t t
+         return 1;
+     }
+ 
+-    if (!(player->m_player->m_playerFlags & 0x400)) {
+-        if (player->CanEquipItemsInThisForm()) {
+-            component->RemoveItemBySlot(INVSLOT_HEAD);
+-        }
+-
+-        CGBarberShop::m_helmHidden = 1;
+-    }
+-
+-    component->RemoveItemBySlot(INVSLOT_SHOULDER);
+-    VisibleItem_C* offhand = const_cast<VisibleItem_C*>(player->GetVisibleItem(INVSLOT_OFFHAND));
+-
+-    if (offhand->GetDisplayID() && offhand->GetInventoryType() == INVTYPE_SHIELD) {
+-        const CGUnitVirtualItem* ranged = player->GetVirtualItem(2, false);
+-
+-        if ((!ranged || (ranged->m_inventoryType != 26 && ranged->m_inventoryType != 25)) && player->m_unit->m_unitFieldBytes2[0] == 2) {
+-            CM2Model* attached = nullptr;
+-
+-            for (CM2Model* child = player->m_worldModel->m_attachList; child; child = child->m_attachNext) {
+-                if (child->m_attachmentId == 2) {
+-                    child->m_refCount++;
+-                    attached = child;
+-                    attached->DetachFromParent();
+-                    break;
+-                }
+-            }
+-
+-            CCharacterComponent::RemoveHandItem(attached, INVSLOT_OFFHAND, static_cast<SHEATHE_TYPE>(offhand->GetSheatheType()), offhand->GetInventoryType() == INVTYPE_SHIELD);
+-
+-            if (attached) {
+-                attached->AttachToParent(attached, 2, nullptr, 0);
+-                attached->Release();
+-            }
+-        } else {
+-            CM2Model* model = player->m_worldModel;
+-            CCharacterComponent::RemoveHandItem(model, INVSLOT_OFFHAND, static_cast<SHEATHE_TYPE>(offhand->GetSheatheType()), offhand->GetInventoryType() == INVTYPE_SHIELD);
+-        }
+-    }
+-
+-    component->AddItemBySlot(INVSLOT_TABARD, 54559, 0);
++    CGBarberShop::ZepStripItems(player, component);     // ACI-458: the stock block, now also used after a posture rebuild
+     ZepBuildUseableStyles(ZepBarberStyleRace(player), player->m_player->m_playerBytes3[0]);     // Zeppelin F-236
+     CGBarberShop::m_currentHairStyle = CGBarberShop::GetStyle(0, ZepBarberStyleRace(player), player->m_player->m_playerBytes3[0], player->m_player->m_playerBytes[2]);
+     CGBarberShop::m_currentFacialHair = CGBarberShop::GetStyle(2, ZepBarberStyleRace(player), player->m_player->m_playerBytes3[0], player->m_player->m_playerBytes2[0]);
+     CGBarberShop::m_currentSkinColor = CGBarberShop::GetStyle(3, ZepBarberStyleRace(player), player->m_player->m_playerBytes3[0], component->m_data.m_preferences.m_skinID);
++    // Not in the original (ACI-458)
++    uint32_t postureCount;
++    int32_t postureSlot = ZepPostureSlot(player, &postureCount);
++    s_zepPosture = postureSlot >= 0 ? ZepStoredPosture(player, postureSlot) : 0;
++    s_zepLook = component->m_data.m_preferences;
++    s_zepApplied = false;
+     CGBarberShop::m_barberShopEnabled = 1;
+     FrameScript_SignalEvent(SCRIPT_EVENT_BARBER_SHOP_OPEN, nullptr);
+     CGBarberShop::m_minCameraDistance = 1.0f;
+@@ -327,6 +455,7 @@ void CGBarberShop::SetNextBarberShopStyle(int32_t type, bool backward) {
+             break;
+     }
+ 
++    s_zepLook = component->m_data.m_preferences;    // Not in the original (ACI-458): kept through a posture rebuild
+     component->m_data.m_model->IsDrawable(1, 1);
+     component->RenderPrep(1);
+ }
+@@ -465,6 +594,11 @@ void CGBarberShop::DisableBarberShop() {
+     CCharacterComponent* component = player->m_characterComponent;
+ 
+     if (!component || player->m_unit->m_unitFieldDisplayid != player->m_unit->m_unitFieldNativedisplayid) {
++        // Not in the original (ACI-458): a previewed body still being built has no component yet
++        if (!component && !s_zepApplied) {
++            ZepUpdateBody(player);
++        }
++
+         return;
+     }
+ 
+@@ -505,6 +639,13 @@ void CGBarberShop::DisableBarberShop() {
+         CGGameUI::UnitModelUpdate(guid, 3);
+         CGBarberShop::m_resetPortrait = 0;
+     }
++
++    // Not in the original (ACI-458): left without paying, so back to the stored body. After a paid change the stand-up
++    // packet comes before the new look fields: the previewed body stays and OnUpdatePlayerZepSlots finds it right.
++    // Last, because a swap that cannot be prepared frees the component at once.
++    if (!s_zepApplied) {
++        ZepUpdateBody(player);
++    }
+ }
+ 
+ // VERIFY: ba4d94bb manual
+@@ -564,7 +705,7 @@ void CGBarberShop::ApplyAppearanceChange() {
+         return;
+     }
+ 
+-    if (player->m_player->m_playerBytes[3] == component->m_data.m_preferences.m_hairColorId && player->m_player->m_playerBytes[2] == CGBarberShop::m_currentHairStyle->m_rec->m_data && player->m_player->m_playerBytes2[0] == CGBarberShop::m_currentFacialHair->m_rec->m_data && (!CGBarberShop::m_currentSkinColor || player->m_player->m_playerBytes[0] == CGBarberShop::m_currentSkinColor->m_rec->m_data)) {
++    if (player->m_player->m_playerBytes[3] == component->m_data.m_preferences.m_hairColorId && player->m_player->m_playerBytes[2] == CGBarberShop::m_currentHairStyle->m_rec->m_data && player->m_player->m_playerBytes2[0] == CGBarberShop::m_currentFacialHair->m_rec->m_data && (!CGBarberShop::m_currentSkinColor || player->m_player->m_playerBytes[0] == CGBarberShop::m_currentSkinColor->m_rec->m_data) && CGBarberShop::ZepPostureIsCurrent()) {   // ACI-458: && posture
+         return;
+     }
+ 
+@@ -604,8 +745,11 @@ void CGBarberShop::ApplyAppearanceChange() {
+     msg.Put(static_cast<uint8_t>(prefs.m_bodyMarkingId));
+     msg.Put(static_cast<uint8_t>(prefs.m_warPaintId));
+     msg.Put(static_cast<uint8_t>(prefs.m_jewelleryId & 0x7F));
++    uint32_t postureCount;
++    int32_t postureSlot = CGBarberShop::ZepPostureIsCurrent() ? -1 : ZepPostureSlot(player, &postureCount);
+     for (int32_t s = 0; s < 6; s++) {
+-        msg.Put(static_cast<uint8_t>(prefs.m_zepSlot[s]));
++        // ACI-458: the chosen posture, also while its body is still loading
++        msg.Put(static_cast<uint8_t>(s == postureSlot ? s_zepPosture : prefs.m_zepSlot[s]));
+     }
+ 
+     msg.Finalize();
+diff --git a/WoW/Source/Ui/BarberShop.h b/WoW/Source/Ui/BarberShop.h
+index 35942daa..99d2ee71 100644
+--- a/WoW/Source/Ui/BarberShop.h
++++ b/WoW/Source/Ui/BarberShop.h
+@@ -8,6 +8,11 @@
+ #include "WoW/Source/Ui/USEABLESTYLE.h"
+ 
+ struct lua_State;
++struct CharacterPreferences;
++
++class CCharacterComponent;
++class CGPlayer_C;
++class CGUnit_C;
+ 
+ class CDataStore;
+ 
+@@ -43,6 +48,17 @@ class CGBarberShop {
+     static void ShutdownGame();
+     static void RegisterScriptFunctions();
+     static void UnregisterScriptFunctions();
++
++    // Not in the original (ACI-458): the posture (a "model" slot of CharCustomizations.txt, client patch 0206) in the
++    // barber chair. The previewed body is a real model rebuild (ZepFormSwap), so everything that builds the active
++    // player's character reads the previewed look through these two while the barber is open.
++    static uint32_t ZepPreviewPadding(const CGUnit_C* unit);                            // OBJECT_FIELD_PADDING, previewed posture included
++    static void ZepPreviewLook(const CGUnit_C* unit, CharacterPreferences& prefs);      // hair, colours and skin as previewed
++    static void ZepStripItems(CGPlayer_C* player, CCharacterComponent* component);      // no helm / shoulders / shield, barber cape on
++    static uint32_t ZepPostureCount();                                                  // 0 = this character has no posture choice
++    static uint32_t ZepPosture();                                                       // the previewed choice, 1..count
++    static bool ZepPostureIsCurrent();
++    static void ZepSetNextPosture(bool backward);
+ };
+ 
+ #endif
+diff --git a/WoW/Source/Ui/BarberShop_Scripts.cpp b/WoW/Source/Ui/BarberShop_Scripts.cpp
+index 7a8a95b7..42001f30 100644
+--- a/WoW/Source/Ui/BarberShop_Scripts.cpp
++++ b/WoW/Source/Ui/BarberShop_Scripts.cpp
+@@ -126,6 +126,32 @@ static int32_t Script_GetFacialHairCustomization(lua_State* L) {
+     return 1;
+ }
+ 
++// Not in the original (ACI-458): posture, count, isCurrent = ZepBarberPosture(); nothing when the character has no choice
++static int32_t Script_ZepBarberPosture(lua_State* L) {
++    uint32_t count = CGBarberShop::ZepPostureCount();
++
++    if (!count) {
++        return 0;
++    }
++
++    lua_pushinteger(L, CGBarberShop::ZepPosture());
++    lua_pushinteger(L, count);
++
++    if (CGBarberShop::ZepPostureIsCurrent()) {
++        lua_pushnumber(L, 1.0);
++    } else {
++        lua_pushnil(L);
++    }
++
++    return 3;
++}
++
++// Not in the original (ACI-458): ZepBarberNextPosture([backward])
++static int32_t Script_ZepBarberNextPosture(lua_State* L) {
++    CGBarberShop::ZepSetNextPosture(StringToBOOL(L, 1, 0) != 0);
++    return 0;
++}
++
+ // STATIC: 0x00ACC790
+ static FrameScript_Method s_ScriptFunctions[] = {
+     { "GetBarberShopStyleInfo", &Script_GetBarberShopStyleInfo },
+@@ -137,6 +163,8 @@ static FrameScript_Method s_ScriptFunctions[] = {
+     { "GetFacialHairCustomization", &Script_GetFacialHairCustomization },
+     { "BarberShopReset", &Script_BarberShopReset },
+     { "CanAlterSkin", &Script_CanAlterSkin },
++    { "ZepBarberPosture", &Script_ZepBarberPosture },            // Not in the original (ACI-458)
++    { "ZepBarberNextPosture", &Script_ZepBarberNextPosture },    // Not in the original (ACI-458)
+ };
+ 
+ // VERIFY: 5397546f auto
+-- 
+2.34.1
+

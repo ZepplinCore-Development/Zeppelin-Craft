@@ -15,7 +15,7 @@ S:AddCallbackForAddon("Blizzard_BarbershopUI", "Skin_Blizzard_BarbershopUI", fun
 
 	BarberShopFrameBackground:Kill()
 
-	for i = 1, 4 do
+	for i = 1, BarberShopFrameSelector5 and 5 or 4 do	-- 5 = Posture (ZepBarber.lua, ACI-458)
 		S:HandleNextPrevButton(_G["BarberShopFrameSelector"..i.."Prev"])
 		S:HandleNextPrevButton(_G["BarberShopFrameSelector"..i.."Next"])
 	end
