@@ -13353,26 +13353,26 @@
  },
  "creature/nagafemale/siren.m2": {
   "source": "patch-hd-creatures-mounts",
-  "note": "I-490 portrait camera: auto framing (zep model portrait-fix, ratio 1.6, y 0.2, min share 0.3).",
+  "note": "I-490 portrait camera: auto framing (zep model portrait-fix, ratio 1.18, y 0.0, min share 0.3, head at -0.145,0,1.952,0.6, view 39,9).",
   "base_sha256": "700325124df223b8c295ed3c8e4794dd17857cef846848b972ceb7b27ff01e51",
   "ops": [
    {
     "op": "m2.camera.set",
     "index": 0,
     "pos": [
-     0.7975,
-     0.5712,
-     2.1065
+     0.9344,
+     0.874,
+     2.172
     ],
     "target": [
-     -0.0382,
-     -0.0035,
-     1.9933
+     -0.145,
+     0.0,
+     1.952
     ],
     "fov": 0.7
    }
   ],
-  "result_sha256": "aff5cd0223d9d28b98040311a3fa66fc50952afdf20c89d69fef72e8e7fb9682",
+  "result_sha256": "b57302cdbe7bbdc50dc3264531a70251e00d87809cb47523bd7115f490feeed4",
   "base_winner": true
  },
  "creature/necromancer/necromancer.m2": {
