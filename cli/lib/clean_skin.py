@@ -52,14 +52,12 @@ EXTRAS = {
     (4, 1, 42): dict(baked=33, base=6, box=(0, 0.45, 0.17, 1)),    # Cenarion female skins 4 and 5: three moonsilver
     (4, 1, 43): dict(baked=34, base=5, box=(0, 0.45, 0.17, 1)),    # ear studs (ACI-456)
 }
-# Faces whose forehead shine is one flat palette entry far lighter than the skin round it (a hard-edged pale patch):
+# Faces whose forehead shine is one flat palette entry lighter than the skin round it (a hard-edged pale patch):
 # (race, sex, colour, face type) -> the shine colour of the colour's other faces. Patched in place in the upper face
 # texture, no SQL; a second run changes nothing. Run again after mod907_import.py.
 SHINES = {
     (4, 1, 10, 17): (236, 222, 178),        # female death knight, yellow-green skin, last face (ACI-456)
-    (4, 1, 11, 13): (218, 189, 173),        # the same on the brown skin
-    (4, 1, 11, 15): (218, 189, 173),
-    (4, 1, 11, 17): (218, 189, 173),
+    **{(4, 1, 11, t): (218, 189, 173) for t in range(9, 18)},       # the same on the brown skin, all nine extra faces
 }
 SHINE_BOX = (0.5, 0.1, 0.62, 0.95)          # mid forehead of the upper face texture (x0, y0, x1, y1): no eyes, no eye glow
 BODY_SCRAP = 9          # Lab distance from the plain body that makes a pixel a scrap
@@ -283,7 +281,10 @@ def run(craft: Path, query, resolver, write_blp, eye_island, write=False, only=N
         a = np.asarray(im).astype(np.float32)
         x0, y0, x1, y1 = (round(v * n) for v, n in zip(SHINE_BOX, im.size * 2))
         bad = np.zeros(a.shape[:2], bool)
-        bad[y0:y1, x0:x1] = lab(a[y0:y1, x0:x1, :3])[..., 0] > lab(np.array(shine))[0] + 1
+        light, top = lab(a[y0:y1, x0:x1, :3])[..., 0], lab(np.array(shine))[0]
+        # tones between skin and shine = the edge is soft already (a second run); a flat entry has none
+        if not ((light > top - 5) & (light < top - 1)).any():
+            bad[y0:y1, x0:x1] = light > top - 1
         if bad.any():
             flat = np.where(bad[..., None], np.float32(shine), a[..., :3])
             near = ndimage.binary_dilation(bad, iterations=2)[..., None]                # soften the step round it
