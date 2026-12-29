@@ -1,0 +1,13 @@
+-- [I-544] 24904 The Battle for Gilneas City - the Forsaken Infantry never fight Lady Sylvanas
+--
+-- Forsaken Infantry 38192 wandering within about 10 yd of Lady Sylvanas 38469 attacked her, and she
+-- fought back. Donor factions: infantry 83 (Horde Generic), Sylvanas 16 (Monster). Our world table
+-- `factiontemplate_dbc` overrides the DBC row of 83 with enemy group 10 (Alliance + monsters), so 83
+-- is hostile to 16. In the DBC file it is only neutral.
+--
+-- 2213 (Undercity) is the faction of the Forsaken Crossbowmen 38210 in the same battle: neutral to
+-- Sylvanas, hostile to Gilneans and players, and like the 83 override it does not answer calls for help.
+-- Not Sylvanas's faction: every template friendly to the Forsaken is hostile to the Gilnean Militia
+-- (2166), so Prince Liam's squad would then attack her during the showdown.
+-- Loaded at boot (live spawns keep their faction until then).
+UPDATE `creature_template` SET `faction` = 2213 WHERE `entry` = 38192;
