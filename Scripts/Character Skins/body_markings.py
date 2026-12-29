@@ -790,6 +790,9 @@ def split_markings(files, query, preview=None, table=None, extra=False):
                 scrap, line_box, shape = CHEST_LINE[(race, g, kind)]
                 layer = chest_line(atlas(race, g, donor), layer, scrap, line_box, atlas(race, g, shape))
                 how += ' - chest line'
+            if extra and (race, g, kind) in LEAF_ARMS:
+                layer = leaf_arms(atlas(race, g, donor), layer, atlas(race, g, LEAF_ARMS[(race, g, kind)]))
+                how += ' - whole arms'
             if extra and (race, g, kind) in ROUND2_DROP:
                 layer = drop_regions(layer, ROUND2_DROP[(race, g, kind)])
                 how += ' - ' + ', '.join(ROUND2_DROP[(race, g, kind)])
@@ -1265,6 +1268,71 @@ def chest_line(donor, layer, scrap, box, shape, lo=8, hi=20):
     line = lab == 1 + int(np.argmax(ndimage.sum(lab > 0, lab, range(1, n + 1))))
     a *= ndimage.binary_dilation(ndimage.binary_fill_holes(line), iterations=1)
     layer[y0:y1, x0:x1] = np.dstack([rgb, a * 255]).round().astype(np.uint8)
+    return layer
+
+
+# ACI-456: the leaf tattoos on the arms. Colours 30-32 have bead cords painted over the forearm design, so the cut kept
+# only the scraps between the cords, and it tore the lines on the upper arm. (race, sex, n) -> colour of the same art with
+# the clearest paint (green on pale skin), which gives the shape for all three.
+LEAF_ARMS = {(4, 1, n): 30 for n in (116, 117, 118)}
+# The forearm design traced on colour 30, one outline per side of the arm: points in 1/7 texel, y from texel row 170,
+# 's' = sharp corner. The parts under the cords follow the other side, which shows them.
+LEAF_FOREARM = (
+    [(908, 318, 's'), (935, 280), (975, 238), (1040, 195), (1110, 180), (1190, 192), (1290, 230), (1365, 280),
+     (1385, 325), (1370, 360), (1310, 388), (1205, 396, 's'), (1290, 372), (1330, 345), (1326, 322), (1280, 300),
+     (1190, 276), (1100, 268), (1035, 282), (1002, 315), (988, 365), (996, 410), (1020, 443), (1110, 460), (1200, 490),
+     (1275, 530), (1307, 585), (1300, 625), (1268, 668, 's'), (1282, 620), (1270, 585), (1215, 556), (1120, 526),
+     (1030, 502), (960, 465), (908, 402, 's')],
+    [(908, 318, 's'), (872, 272), (815, 237), (745, 217), (675, 214), (600, 230), (530, 264), (470, 308), (438, 352),
+     (442, 388), (480, 420), (545, 435), (608, 407, 's'), (550, 413), (502, 394), (484, 368), (502, 340), (585, 308),
+     (690, 284), (775, 284), (822, 320), (838, 370), (824, 430), (770, 475), (690, 495), (600, 522), (545, 560),
+     (525, 605), (535, 650), (566, 692, 's'), (553, 640), (562, 605), (610, 567), (700, 535), (810, 502), (870, 462),
+     (908, 402, 's')])
+LEAF_SPLIT = 189        # texel row between the open upper-arm lines and the corded forearm design
+
+
+def outline(points, steps=12):
+    """Closed smooth curve (Hermite) through the points; a sharp corner has no shared tangent."""
+    p, sharp, n = np.array([q[:2] for q in points], float), [len(q) > 2 for q in points], len(points)
+    out = []
+    for i in range(n):
+        a, b = p[i], p[(i + 1) % n]
+        ta = b - a if sharp[i] else (b - p[i - 1]) / 2
+        tb = b - a if sharp[(i + 1) % n] else (p[(i + 2) % n] - a) / 2
+        for t in np.arange(steps) / steps:
+            out.append((2 * t**3 - 3 * t * t + 1) * a + (t**3 - 2 * t * t + t) * ta + (3 * t * t - 2 * t**3) * b
+                       + (t**3 - t * t) * tb)
+    return out
+
+
+def leaf_arms(donor, layer, shape, lo=22, hi=48, width=256, height=320, zoom=8):
+    """512 RGBA layer with the arm part (width x height, top left) redrawn: whole lines on the upper arm, cut from `shape`,
+    and the traced forearm design; painted with `donor`'s own paint, filled in where a cord covers it."""
+    from PIL import ImageDraw
+    rgb, form = (np.asarray(v, np.float32)[:height, :width, :3] for v in (donor, shape))
+    green = form[..., 1] - form[..., 0]
+    over_skin = green - ndimage.median_filter(green, size=41, mode='nearest')
+    a = np.clip((over_skin - lo) / (hi - lo), 0, 1)
+    a[LEAF_SPLIT:] = 0
+    lab, n = ndimage.label(a > 0.6, structure=np.ones((3, 3)))
+    # the faint thin lines (median 48 and 55 here, 60 and up for the rest) are mostly skin: left out, as before
+    size, strong = (np.asarray(f(v, lab, range(1, n + 1))) for f, v in ((ndimage.sum, lab > 0), (ndimage.median, over_skin)))
+    a *= ndimage.binary_dilation(np.isin(lab, 1 + np.flatnonzero((size >= 60) & (strong > 58))), iterations=1)
+    im = Image.new('L', (width * zoom, height * zoom))
+    for side in LEAF_FOREARM:
+        ImageDraw.Draw(im).polygon([(x / 7 * zoom, (y / 7 + 170) * zoom) for x, y in outline(side)], fill=255)
+    a = np.maximum(a, np.asarray(im.resize((width, height), Image.BOX), np.float32) / 255)
+    # paint that shows: green, light (a bead is dark), away from the line's dark rim
+    seen = (green > 25) & (form[..., 0] > 95) & (a > 0.9)
+    seen[LEAF_SPLIT:] = ndimage.binary_erosion(seen[LEAF_SPLIT:])
+    fill = None
+    for sigma in (24, 8, 3):
+        w = ndimage.gaussian_filter(seen.astype(np.float32), sigma)[..., None]
+        blur = np.dstack([ndimage.gaussian_filter(rgb[..., k] * seen, sigma) for k in range(3)]) / np.maximum(w, 1e-6)
+        fill = blur if fill is None else fill + np.clip(w / 0.1, 0, 1) * (blur - fill)
+    keep = ndimage.gaussian_filter(seen.astype(np.float32), 0.7)[..., None] * seen[..., None]
+    layer = np.array(layer)
+    layer[:height, :width] = np.dstack([fill + keep * (rgb - fill), a * 255]).round().clip(0, 255).astype(np.uint8)
     return layer
 
 
