@@ -38,3 +38,12 @@ CREATE TEMPORARY TABLE _i569_vis5 SELECT * FROM spellvisual WHERE id = 148;
 UPDATE _i569_vis5 SET id = 90217, cast_kit = 90219, impact_kit = 0, state_kit = 90220, missile_model = 1863, impact_area_kit = 0;
 INSERT INTO spellvisual SELECT * FROM _i569_vis5;
 DROP TEMPORARY TABLE _i569_vis5;
+
+-- == Gilnid, Heroic + Mythic ==
+-- 90219 Quench: clone of stock 9473 (Headless Horseman fire bucket: throw, bucket in flight, splash) with a big steam
+--   cloud + hiss on the target (stock kit 9313). Overheat uses stock 4101 (burning) as it is.
+DELETE FROM spellvisual WHERE id = 90219;
+CREATE TEMPORARY TABLE _i569_vis6 SELECT * FROM spellvisual WHERE id = 9473;
+UPDATE _i569_vis6 SET id = 90219, impact_kit = 9313;
+INSERT INTO spellvisual SELECT * FROM _i569_vis6;
+DROP TEMPORARY TABLE _i569_vis6;
