@@ -83,7 +83,7 @@ ZONE_LEVELS = {
     66: (74, 77), 2817: (74, 80), 3711: (76, 78), 67: (77, 80),  # Zul'Drak, Crystalsong, Sholazar, Storm Peaks
     210: (77, 80),                                               # Icecrown
 }
-FOLD_NAMES: Dict[str, str] = {}                 # 'Stormwind City' -> 'Elwynn Forest', for J in a city (filled by build)
+FOLD_NAMES: Dict[str, str] = {}                 # 'Stormwind City' -> 'Elwynn Forest', 'Gilneas City' -> 'Gilneas', for J there (filled by build)
 ART_DIR = 'Interface/ZepJournal'
 ART_PREFIX = 'interface/questionframe/answer-warboard-'
 # our zone (lower case) -> the retail card that shows it: zones Cataclysm split keep their old name here
@@ -211,6 +211,9 @@ def build(db, loot, text, load_items, zone_maps: tuple, custom_min: int, blackli
     area = {r['id']: (r['zone_id'], r['name_enus']) for r in db.d("SELECT id, zone_id, name_enus FROM areatable")}
     FOLD_NAMES.clear()
     FOLD_NAMES.update({area[c][1]: area[z][1] for c, z in FOLD.items() if c in area and z in area})
+    # the client's zone name is the DIRECT parent of the area stood in: inside Gilneas City or Northshire that is a part
+    # of a zone, not the zone (ACI-561). Every such area is named here, under the zone at the top of its chain.
+    sub_zones = {p: rl.top_zone(area, p) for p in {z for z, _ in area.values()} if p in area and area[p][0]}
     ft = {r['id']: (r['faction_group'], r['friend_group']) for r in
           db.d("SELECT id, faction_group, friend_group FROM factiontemplate")}
     trophies = trophy_quests(db)
@@ -352,4 +355,5 @@ def build(db, loot, text, load_items, zone_maps: tuple, custom_min: int, blackli
                          'over': map_overlays(over_rows[w['id']], map_files[w['area_name'].lower()], name, report)
                          if has_map else ([], {}),
                          'cont': z['map']})
+        FOLD_NAMES.update({area[p][1]: name for p, top in sub_zones.items() if FOLD.get(top, top) == zid})
         stats['zones'] += 1
