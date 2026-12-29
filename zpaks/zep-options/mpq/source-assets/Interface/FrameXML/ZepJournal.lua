@@ -383,6 +383,7 @@ modelHint:SetText("Drag: turn    Right-drag: move    Wheel: zoom");
 --   4 fov, over the panel's diagonal   5 largest zoom   6 own camera: 1, else the client's default one
 --   7 rise: a step up on the panel is this much longer on the model, seen from above or below
 --   8 zoom, 9, 10 the model's point (y, z) to put in the middle: the start view over a map; 11-13 at full height
+--   14 far clip, 15 the mesh's reach, 16-18 the camera's place: only for an own camera whose far clip can cut the body
 local DEFAULT_FACING, ZOOM_OUT, ZOOM_STEP = 0.6, 0.5, 1.15;
 local DEFAULT_CAM = { 5.5, 0, 1.3, 0.97, 3, 1, 1, 0.7, 0, 1.3, 1, 0, 1.3 };
 model:EnableMouse(true);
@@ -413,9 +414,20 @@ local function ApplyView ()
 		scale, size = zoom / (ui * size), 1 / ui;
 	end
 	local unit = 2 * cam[1] * math.tan(cam[4] / 2 / math.sqrt(1 + (w / h) ^ 2)) / h;
-	model:SetModelScale(scale);
-	model:SetPosition(0, (cam[2] - zoom * start[2] + model.panX * unit) * size,
-		(cam[3] - zoom * start[3] + model.panY * unit * cam[7]) * size);
+	-- k times as large at k times the distance from the camera is the same picture. Particles are drawn in world units
+	-- and a far clip does not scale either: with the default camera the model is drawn at its true size, further away;
+	-- a camera of the model's own that cannot see that far gets the model nearer.
+	local k, x, y, z = 1, 0, 0, 0;
+	if ( cam[6] == 0 ) then
+		k, x, y, z = 1 / zoom, 5.5555558, 0, 2.4166667;
+	elseif ( cam[14] ) then
+		k = math.min(1, 0.95 * cam[14] / ((cam[1] + cam[15] * zoom) * size * model:GetEffectiveScale()));
+		x, y, z = cam[16], cam[17], cam[18];
+	end
+	x, y, z = x * size, y * size, z * size;
+	model:SetModelScale(scale * k);
+	model:SetPosition(x - k * x, y + k * ((cam[2] - zoom * start[2] + model.panX * unit) * size - y),
+		z + k * ((cam[3] - zoom * start[3] + model.panY * unit * cam[7]) * size - z));
 	model:SetFacing(model.rotation);
 end
 -- Back to the start view. The client takes the model's own camera from its position and scale at the moment the model
@@ -426,6 +438,9 @@ local function ResetView (cam)
 	model.cam, model.start = cam, { cam[k], cam[k + 1], cam[k + 2] };
 	model.rotation, model.zoom, model.panX, model.panY = DEFAULT_FACING, model.start[1], 0, 0;
 	model.drag, model.ready = nil, nil;
+	-- the default camera does not care where the model is: in its place from the first frame, or the particles it sends
+	-- out before it is ready hang in front of the camera for seconds
+	if ( cam[6] == 0 ) then ApplyView(); return; end
 	model:SetModelScale(1);
 	model:SetPosition(0, 0, 0);
 	model:SetFacing(DEFAULT_FACING);

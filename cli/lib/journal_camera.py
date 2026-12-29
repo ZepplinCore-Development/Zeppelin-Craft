@@ -14,12 +14,20 @@ Per creature entry: (distance, middle y, middle z, fov, max zoom, own, rise, zoo
   rise      how much further the model moves up for the same step on the panel, because the camera looks up or down
   zoom y z  the start view over a map (LOW), then in the panel of full height (FULL): the zoom at which the whole
             body shows, and the point of the model that belongs in the middle of the panel
+  then only for a camera of the model's own whose far clip can cut the body off:
+  far, reach, x y z    its far clip, the mesh's reach round the middle point, where it stands
 
 The two cameras are not in the same units. A model's own camera is scaled with the model when it loads, so everything
 is in model units and zoom 1 is the camera's own view, whatever the UI scale. The default camera is fixed in world
 units (at (5.5556, 0, 2.4167), aimed at the middle of the header's bounding box, fov 0.5) while the model is drawn at
 UI scale x screen factor: its zoom is world units per model unit, and ZepJournal.lua divides by that factor.
 Most of the very large bosses have no camera 1: seen from 5.6 yards they fill the panel with skin (ACI-561).
+
+Two things do not scale with the model, so ZepJournal.lua moves it along the line of sight instead of only shrinking it
+(k times as large at k times the distance is the same picture):
+  - particles are drawn in world units: Ragnaros at 1/40 stood in a white panel of his own full-size fire. A model
+    without a camera of its own is drawn at its true size, further away; the default camera's far clip is 5000.
+  - a camera's far clip: Kologarn's stands 97 units away with a far clip of 27.8, so nothing of him was drawn.
 """
 
 from __future__ import annotations
@@ -34,6 +42,7 @@ from pathlib import Path
 from typing import Dict, Iterable, List, Optional, Tuple
 
 ZOOM_MIN, ZOOM_MAX = 1.5, 4.0      # the most a model may be zoomed in, of its start view: at least / at most
+FAR_SHARE = 0.95                   # the mesh stays inside this share of the camera's far clip (ZepJournal.lua too)
 NEAR_SHARE = 0.85                  # the mesh may come this share of the way to the camera
 DEFAULT_CAMERA = (5.5555558, 0.0, 2.4166667)
 DEFAULT_FOV = 0.5
@@ -150,6 +159,7 @@ def view_of(data: bytes, anim_loader=None, skin: Optional[bytes] = None, geosets
     # CM2Model stops making cameras at the first one with a bad angle or clip range (several HD models have such)
     good = next((i for i, c in enumerate(mf.cameras) if not 0 < c.fov < math.pi or c.far <= c.near), len(mf.cameras))
     own = 0 <= idx < good
+    clip = ()
     if own:
         cam = mf.cameras[idx]
         pos, target, fov = cam.pos, cam.target, cam.fov
@@ -166,6 +176,7 @@ def view_of(data: bytes, anim_loader=None, skin: Optional[bytes] = None, geosets
     dist = math.dist(pos, target)
     # the body as it stands (Stand, two moments), not the mesh's rest pose: Ragnaros rests 50 yards tall
     pts = [np.array(pc.stand_pose(data, anim_loader, t).verts, float) for t in (0.0, 0.5)]
+    every = pts
     body = body_vertices(d, skin, geosets, character)
     pts = np.concatenate(pts if body is None else [p[body] for p in pts])
     # the 95th percentile of the vertices' distance from the turning axis: one long tail does not decide it
@@ -176,7 +187,12 @@ def view_of(data: bytes, anim_loader=None, skin: Optional[bytes] = None, geosets
     low, full = (fit(turned, pos, target, fov, PANEL_W, h, top) for h in (LOW, FULL))
     near = NEAR_SHARE * math.hypot(pos[0], pos[1]) / radius if radius > 1e-3 else ZOOM_MAX * full[0]
     most = max(ZOOM_MIN * max(low[0], full[0]), min(ZOOM_MAX * max(low[0], full[0]), near))
-    return tuple(float(x) for x in (dist, target[1], target[2], fov, most, own, 1 / level, *low, *full))
+    if own:
+        middle = (0.0, full[1], full[2])
+        reach = max(float(np.linalg.norm(p - middle, axis=1).max()) for p in every)
+        if dist + reach * most > FAR_SHARE * cam.far:
+            clip = (cam.far, reach, *pos)
+    return tuple(float(x) for x in (dist, target[1], target[2], fov, most, own, 1 / level, *low, *full, *clip))
 
 
 def views(db, entries: Iterable[int], report: Optional[List[str]] = None) -> Dict[int, View]:

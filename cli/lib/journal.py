@@ -1403,7 +1403,7 @@ def _emit(instances, encounters, items, icons) -> str:
          '--   encounters[i] = { name, creature, loot = { [difficulty] = { itemId, chance x10, pool, ... } } (pool 0 = rolls alone, n = pool n), picks = { [difficulty] = { items pool n drops } }, desc,'
          ' sections = { { depth, kind (1 creature, 2 ability, 3 overview), title, body, icon, spellId[, when[, { difficulties } or false[, { [difficulty] = variant spellId }]]] } } }',
          '--   encounters[i].desc = its story (retail, else cli/data/journal_stories.txt); places = { floor, x, y, ... } where a dungeon or raid boss stands on the map (0-1, all on one floor; floor 0 = <dmap><1..12>, no floor number); info = "Rare. 4 spawn points. Patrols." (zones)',
-         '--   encounters[i].cam = { distance, middle y, z, fov, max zoom, own camera 1/0, rise, start zoom, y, z over a map, start zoom, y, z at full height } of the creature\'s model (cli/lib/journal_camera.py)',
+         '--   encounters[i].cam = { distance, middle y, z, fov, max zoom, own camera 1/0, rise, start zoom, y, z over a map, start zoom, y, z at full height[, far clip, reach, camera x, y, z] } of the creature\'s model (cli/lib/journal_camera.py)',
          '--   ZepJournalItems[id] = { name, quality, icon, inventoryType, class, subclass, allowableClass, itemLevel }',
          'ZepJournalData = {',
          '\ttiers = { ' + ', '.join(_lua_str(e) for e in EXPANSIONS) + ' },',
