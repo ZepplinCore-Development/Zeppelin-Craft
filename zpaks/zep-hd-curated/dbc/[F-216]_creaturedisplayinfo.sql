@@ -311,7 +311,7 @@ UPDATE `creaturedisplayinfo` SET `model_id` = 5036, `creature_model_scale` = '1.
 UPDATE `creaturedisplayinfo` SET `model_id` = 5036, `creature_model_scale` = '1.0000000000000000', `texture_variation_2` = '', `creature_geoset_data` = 17 WHERE `id` = 1999;
 UPDATE `creaturedisplayinfo` SET `model_id` = 5036, `creature_model_scale` = '1.1000000238418580', `texture_variation_2` = '', `creature_geoset_data` = 16 WHERE `id` = 2000;
 UPDATE `creaturedisplayinfo` SET `model_id` = 5036, `creature_model_scale` = '0.9499999880790710', `texture_variation_2` = '', `creature_geoset_data` = 16 WHERE `id` = 2001;
-UPDATE `creaturedisplayinfo` SET `model_id` = 5036, `creature_model_scale` = '1.2000000476837158', `texture_variation_2` = '', `creature_geoset_data` = 16 WHERE `id` = 2002;
+UPDATE `creaturedisplayinfo` SET `model_id` = 5036, `creature_model_scale` = 1.2, `texture_variation_2` = '', `creature_geoset_data` = 16 WHERE `id` = 2002;
 UPDATE `creaturedisplayinfo` SET `model_id` = 5036, `creature_model_scale` = '1.1000000238418580', `texture_variation_2` = '', `creature_geoset_data` = 17 WHERE `id` = 2003;
 UPDATE `creaturedisplayinfo` SET `model_id` = 5036, `creature_model_scale` = '1.1499999761581420', `texture_variation_2` = '', `creature_geoset_data` = 16 WHERE `id` = 2004;
 UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'bogbeast2_red', `texture_variation_2` = 'bogbeast2_plants_red', `texture_variation_3` = 'bogbeast2_hair_red', `creature_geoset_data` = 3 WHERE `id` = 2022;
@@ -485,6 +485,7 @@ UPDATE `creaturedisplayinfo` SET `texture_variation_2` = 'SkinDarkBlack' WHERE `
 UPDATE `creaturedisplayinfo` SET `texture_variation_2` = 'SkinPurple' WHERE `id` = 6472;
 UPDATE `creaturedisplayinfo` SET `texture_variation_2` = 'SkinGreen' WHERE `id` = 6473;
 UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'FireElementalSkin1', `texture_variation_2` = 'FireElementalSkin2', `texture_variation_3` = 'FireElementalSkin3' WHERE `id` = 6537;
+UPDATE `creaturedisplayinfo` SET `texture_variation_2` = 'Mechastrider1' WHERE `id` = 6544;
 UPDATE `creaturedisplayinfo` SET `texture_variation_2` = 'GnomeMechaStriderSkinBlue1' WHERE `id` = 6569;
 UPDATE `creaturedisplayinfo` SET `texture_variation_2` = 'HydraSkinWhite1' WHERE `id` = 6674;
 UPDATE `creaturedisplayinfo` SET `texture_variation_2` = 'MageGray' WHERE `id` = 6704;
@@ -752,6 +753,8 @@ UPDATE `creaturedisplayinfo` SET `creature_geoset_data` = 35 WHERE `id` = 10621;
 UPDATE `creaturedisplayinfo` SET `model_id` = 5014, `texture_variation_1` = 'gnoll2_spotted_green', `texture_variation_2` = 'gnoll2_armor_blue', `creature_geoset_data` = 572658467 WHERE `id` = 10642;
 UPDATE `creaturedisplayinfo` SET `model_id` = 5014, `texture_variation_1` = 'gnoll2_spotted_blue', `texture_variation_2` = 'gnoll2_armor_brown', `creature_geoset_data` = 572658467 WHERE `id` = 10643;
 UPDATE `creaturedisplayinfo` SET `texture_variation_2` = 'MechaStriderSkin_GrayGreen1' WHERE `id` = 10661;
+UPDATE `creaturedisplayinfo` SET `texture_variation_2` = 'MechaStriderSkin_BluePurple1' WHERE `id` = 10662;
+UPDATE `creaturedisplayinfo` SET `texture_variation_2` = 'MechaStriderSkin_RedBlue1' WHERE `id` = 10664;
 UPDATE `creaturedisplayinfo` SET `texture_variation_2` = 'MechaStriderSkin_WhiteBlue1' WHERE `id` = 10666;
 UPDATE `creaturedisplayinfo` SET `texture_variation_2` = 'MechaStriderSkin_YellowGreen1' WHERE `id` = 10667;
 UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'UndeadHorseSkinRed2', `texture_variation_2` = 'Red2' WHERE `id` = 10670;
@@ -1086,6 +1089,7 @@ UPDATE `creaturedisplayinfo` SET `texture_variation_2` = 'PvPRidingRamSkinDarkGr
 UPDATE `creaturedisplayinfo` SET `texture_variation_2` = 'PvPRidingRamSkinDarkBlack1' WHERE `id` = 14577;
 UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'GreatBrownKodo_skin', `texture_variation_2` = 'GreatBrownKodo_armor' WHERE `id` = 14578;
 UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'GreatGrayKodo_skin', `texture_variation_2` = 'GreatGrayKodo_armor' WHERE `id` = 14579;
+UPDATE `creaturedisplayinfo` SET `texture_variation_2` = 'PvPMechaStriderSkin_Metal1' WHERE `id` = 14581;
 UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'Ghost1' WHERE `id` = 14593;
 UPDATE `creaturedisplayinfo` SET `texture_variation_3` = 'PVPRidingTigerSkinBlackSpotted2' WHERE `id` = 14632;
 UPDATE `creaturedisplayinfo` SET `model_id` = 205, `sound_id` = 0, `extended_display_info_id` = 0, `creature_model_scale` = 0.5, `creature_model_alpha` = 255, `texture_variation_1` = 'ForestGiant', `texture_variation_2` = '', `texture_variation_3` = '', `portrait_texture_name` = '', `blood_level` = -1, `blood_id` = 0, `npc_sound_id` = 0, `praticle_color_id` = 0, `creature_geoset_data` = 0, `obj_effect_package_id` = 0 WHERE `id` = 14675;
@@ -2605,6 +2609,7 @@ UPDATE `creaturedisplayinfo` SET `texture_variation_2` = 'LeavesCorrupted', `tex
 UPDATE `creaturedisplayinfo` SET `texture_variation_2` = 'LeavesCorrupted', `texture_variation_3` = 'Belt_Corrupted' WHERE `id` = 28533;
 UPDATE `creaturedisplayinfo` SET `texture_variation_2` = 'LeavesCorrupted', `texture_variation_3` = 'Belt_Corrupted' WHERE `id` = 28534;
 UPDATE `creaturedisplayinfo` SET `texture_variation_2` = 'Leaves3', `texture_variation_3` = 'Belt_3' WHERE `id` = 28535;
+UPDATE `creaturedisplayinfo` SET `texture_variation_2` = 'GnomeMechaStriderSkinRed1' WHERE `id` = 28539;
 UPDATE `creaturedisplayinfo` SET `texture_variation_2` = 'Molten' WHERE `id` = 28550;
 UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'N_fel_reaver1Red', `texture_variation_2` = 'N_fel_reaver2Red', `texture_variation_3` = 'N_fel_reaver3red' WHERE `id` = 28551;
 UPDATE `creaturedisplayinfo` SET `model_id` = 6018, `texture_variation_1` = 'GreatGoldenKodo_skin', `texture_variation_2` = 'GreatGoldenKodo_Armor' WHERE `id` = 28556;
@@ -2755,6 +2760,8 @@ UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'FireElementalSkin1', `
 UPDATE `creaturedisplayinfo` SET `model_id` = 5050, `extended_display_info_id` = 0 WHERE `id` = 31428;
 UPDATE `creaturedisplayinfo` SET `texture_variation_2` = 'ArcaneVoidWraithBlue2' WHERE `id` = 31471;
 UPDATE `creaturedisplayinfo` SET `model_id` = 571, `sound_id` = 191, `extended_display_info_id` = 0, `creature_model_scale` = 1.75, `creature_model_alpha` = 255, `texture_variation_1` = 'DrakeSkinBlack1', `texture_variation_2` = 'DrakeSkinBlack2', `texture_variation_3` = 'DrakeSkinBlack3', `portrait_texture_name` = '', `blood_level` = -1, `blood_id` = 0, `npc_sound_id` = 0, `praticle_color_id` = 0, `creature_geoset_data` = 0, `obj_effect_package_id` = 0 WHERE `id` = 31577;
+UPDATE `creaturedisplayinfo` SET `texture_variation_2` = 'GnomeMechaStriderSkinRed1' WHERE `id` = 31670;
+UPDATE `creaturedisplayinfo` SET `texture_variation_2` = 'PvPMechaStriderSkin_BlueBlack1' WHERE `id` = 31692;
 UPDATE `creaturedisplayinfo` SET `texture_variation_2` = 'white' WHERE `id` = 31722;
 UPDATE `creaturedisplayinfo` SET `texture_variation_2` = 'white' WHERE `id` = 31723;
 UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'Taxi1', `texture_variation_2` = 'Taxi2', `texture_variation_3` = 'Taxi3' WHERE `id` = 31725;
