@@ -147,7 +147,10 @@ OWN_BODY = {(3, 0, 28), (3, 0, 29), (3, 1, 28), (3, 1, 29),
 UNDERWEAR_MOVES = {(3, 1, 32)}
 # the same, but the cloth is too close to the skin's hue for a skin mask by colour (draenei leather and gold, ACI-660):
 # the base's cloth, found as the difference to the base's own body, is laid on the new body's skin
-UNDERWEAR_CLOTH = {(11, 0, 30), (11, 0, 31), (11, 1, 30), (11, 1, 31)}
+UNDERWEAR_CLOTH = {(11, 0, 30), (11, 0, 31), (11, 1, 30), (11, 1, 31), (11, 1, 32)}
+# the base's underwear skin has another hue than its body (retail Lightforged), so one colour's difference is not cloth:
+# find the garment as what differs in all these colours, which wear it in the same shape
+CLOTH_SHARED = {(11, 1, 32): (33, 34, 35, 37, 38, 39, 40)}
 # marked colours whose tone gain clips the base's highlights (a flat white patch on the forehead, ACI-456):
 # (base colour's forehead shine, marked colour's own); the gained highlights roll off to the second. Round-4 method only.
 HIGHLIGHT = {(4, 1, 30): ((255, 239, 238), (248, 239, 235)), (4, 1, 31): ((243, 222, 238), (238, 206, 226))}
@@ -726,6 +729,7 @@ def retire_baked(sources, src_values, files, query, bm, preview):
             rows, rid = clean_colour_r4(race, g, base, new, coef, files, rows_of, b_at, rid, gain,
                                         underwear=(race, g, entry['colour']) in UNDERWEAR_MOVES,
                                         cloth=(race, g, entry['colour']) in UNDERWEAR_CLOTH,
+                                        shared=CLOTH_SHARED.get((race, g, entry['colour']), ()),
                                         highlight=HIGHLIGHT.get((race, g, entry['colour'])))
         sql.extend(rows)
         entry.update({'replacement': new, 'map_error': round(err, 2)})
@@ -900,15 +904,57 @@ def clean_colour(race, g, base, new, coef, files, rows_of, base_atlas, rid, gain
     return sql, rid
 
 
-def cloth_on_body(under, base_body, new_body, box):
+def body_region(body, box, size):
+    """The part of a body atlas that an underwear texture covers, as RGB floats at the texture's size"""
+    s = body.width / 256
+    x, y, w, h = (round(v * s) for v in box)
+    return np.asarray(body.convert('RGB').crop((x, y, x + w, y + h)).resize(size, Image.LANCZOS)).astype(np.float32)
+
+
+def shared_cloth(pairs, box):
+    """-> (garment, tinted) masks of a garment that several colours wear in the same shape (CLOTH_SHARED).
+    pairs = (underwear, body) images. Each colour's smooth skin tone difference is taken out; what is left in most
+    colours is the garment. tinted = pixels in each colour's own lit skin tone: gaps in the garment, shine on its rim"""
+    ds, labs = [], []
+    for under, body in pairs:
+        e = clean_skin.lab(np.asarray(under.convert('RGB')).astype(np.float32)) \
+            - clean_skin.lab(body_region(body, box, under.size))
+        e -= np.stack([ndimage.median_filter(e[..., i], size=61, mode='nearest') for i in range(3)], -1)
+        ds.append(np.linalg.norm(e, axis=2))
+        labs.append(clean_skin.lab(np.asarray(under.convert('RGB')).astype(np.float32)))
+    pad = 6
+    keep = ndimage.binary_closing(np.pad(np.median(ds, axis=0), pad, mode='edge') >= 7, iterations=3)
+    keep = ndimage.binary_opening(ndimage.binary_fill_holes(keep), iterations=3)
+    lab, n = ndimage.label(keep)
+    keep = lab == 1 + np.argmax(ndimage.sum(keep, lab, range(1, n + 1)))     # one garment; creases of the skin drop out
+    keep = keep[pad:-pad, pad:-pad]
+    off = []
+    for a in labs:
+        skin = a[~keep]
+        lit = np.median(skin[skin[:, 0] >= np.percentile(skin[:, 0], 70)], axis=0)
+        off.append(np.where(a[..., 0] >= lit[0] - 6, np.linalg.norm((a - lit)[..., 1:], axis=2), 99))
+    return keep, np.median(off, axis=0) < 6
+
+
+def cloth_on_body(under, base_body, new_body, box, garment=None):
     """An underwear texture with the base's cloth on the new body's own skin, so the thighs and chest have no tone edge.
-    Cloth = where the underwear differs from the base's body at the same place (atlas region `box`)"""
-    def region(body):
-        s = body.width / 256
-        x, y, w, h = (round(v * s) for v in box)
-        return np.asarray(body.convert('RGB').crop((x, y, x + w, y + h)).resize(under.size, Image.LANCZOS))
+    Cloth = where the underwear differs from the base's body at the same place (atlas region `box`), or the masks
+    `garment` = shared_cloth(); then only the garment's shadow is taken from the underwear, all other skin is the body's"""
     a = np.asarray(under).astype(np.float32)
-    old, new = region(base_body).astype(np.float32), region(new_body).astype(np.float32)
+    old, new = body_region(base_body, box, under.size), body_region(new_body, box, under.size)
+    if garment is not None:
+        garment, tinted = garment
+        lum = a[..., :3].mean(2)
+        lit = ~garment & (lum >= np.percentile(lum[~garment], 70))
+        gain = np.median(new[lit], axis=0) / np.median(a[lit][:, :3], axis=0)
+        t = ndimage.gaussian_filter((garment & tinted).astype(np.float32), 0.5)[..., None]
+        a[..., :3] *= 1 + t * (gain - 1)
+        k = ndimage.gaussian_filter(garment.astype(np.float32), 0.7)[..., None]
+        near = np.clip(1 - ndimage.distance_transform_edt(~garment) / 8, 0, 1)
+        shade = ndimage.gaussian_filter((a[..., :3].mean(2) + 4) / (old.mean(2) + 4), 0.7)
+        skin = new * (1 + near * (np.clip(shade, 0.5, 1) - 1))[..., None]
+        rgb = k * a[..., :3] + (1 - k) * skin
+        return Image.fromarray(np.dstack([rgb, a[..., 3]]).round().clip(0, 255).astype(np.uint8), 'RGBA')
     d = np.linalg.norm(clean_skin.lab(a[..., :3]) - clean_skin.lab(old), axis=2)
     pad = 6                                      # the garment runs on past the texture's edge
     keep = ndimage.binary_opening(ndimage.binary_closing(np.pad(d, pad, mode='edge') >= 7, iterations=2))
@@ -922,7 +968,7 @@ def cloth_on_body(under, base_body, new_body, box):
 
 
 def clean_colour_r4(race, g, base, new, coef, files, rows_of, base_atlas, rid, gain=None, underwear=False,
-                    cloth=False, highlight=None):
+                    cloth=False, highlight=None, shared=()):
     """Round-4 (shipped) clean colour method, kept for every clean colour whose Lab redo has not passed a proof yet.
     CharSections rows (and BLPs) of colour `new` = colour `base` recoloured to the new tone. Only skin moves (round 4,
     user report: a sand troll clean colour got yellow tusks and a lime loincloth): body skin, faces and _Extra (the HD
@@ -969,7 +1015,13 @@ def clean_colour_r4(race, g, base, new, coef, files, rows_of, base_atlas, rid, g
             if section == 4 and cloth:           # section 0 comes first, so the new body is there
                 box = REGIONS['LegUpper' if col == 'texture_1' else 'TorsoUpper']
                 name = f"{stem}{'NakedPelvisSkin00' if col == 'texture_1' else 'NakedTorsoSkin00'}_zc{new:02d}.blp"
-                write_blp(name, cloth_on_body(im, *bodies, box))
+                garment = None
+                if shared:
+                    texs = [{x['base_section']: x for x in rows_of(race, g, c) if x['base_section'] in (0, 4)}
+                            for c in shared]
+                    garment = shared_cloth([(read_blp(files.find(x[4][col])), read_blp(files.find(x[0]['texture_1'])))
+                                            for x in texs], box)
+                write_blp(name, cloth_on_body(im, *bodies, box, garment), 3 if shared else 0)   # 3: keeps the small gem's colours
                 t[col] = name
                 continue
             if section == 4 and not underwear:   # underwear: the base colour's own
@@ -1077,6 +1129,7 @@ def redo_clean(keys):
             rows, end = clean_colour_r4(race, g, base, new, None, files, rows_of, b_at, rid, gain,
                                         underwear=(race, g, c) in UNDERWEAR_MOVES,
                                         cloth=(race, g, c) in UNDERWEAR_CLOTH,
+                                        shared=CLOTH_SHARED.get((race, g, c), ()),
                                         highlight=HIGHLIGHT.get((race, g, c)))
         else:
             raise SystemExit(f'{race}:{g}:{c}: made by clean_colour (Lab), not supported here')
