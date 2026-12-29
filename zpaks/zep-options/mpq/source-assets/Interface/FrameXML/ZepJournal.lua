@@ -177,11 +177,18 @@ dungeonsButton:SetScript("OnClick", function () state.raid, state.zones = false,
 raidsButton:SetScript("OnClick", function () state.raid, state.zones = true, false; state.top = true; Refresh(); end);
 zonesButton:SetScript("OnClick", function () state.raid, state.zones = false, true; state.top = true; Refresh(); end);
 
+-- A scroll bar shows only when the content overflows. The template reads scrollBarHideable in its OnLoad (too early for
+-- us) and when the scroll range changes, so a page that never overflowed would keep the bar: hide it here as well.
+local function HideableScrollBar (scrollFrame)
+	scrollFrame.scrollBarHideable = 1;
+	_G[scrollFrame:GetName() .. "ScrollBar"]:Hide();
+end
+
 -- the grid scrolls (mouse wheel or the bar); buttons and continent headers are made as needed
 local gridScroll = CreateFrame("ScrollFrame", "ZepJournalGridScroll", home, "UIPanelScrollFrameTemplate");
 gridScroll:SetPoint("TOPLEFT", home, "TOPLEFT", 0, -30);
 gridScroll:SetPoint("BOTTOMRIGHT", home, "BOTTOMRIGHT", -26, 4);
-gridScroll.scrollBarHideable = 1;
+HideableScrollBar(gridScroll);
 local gridContent = CreateFrame("Frame", nil, gridScroll);
 gridContent:SetWidth(GRID_COLS * (BUTTON_W + GRID_GAP) + GRID_GAP);
 gridContent:SetHeight(1);
@@ -340,6 +347,7 @@ UIDropDownMenu_SetWidth(floorDrop, 150);
 local scroll = CreateFrame("ScrollFrame", "ZepJournalScroll", pane, "UIPanelScrollFrameTemplate");
 scroll:SetPoint("TOPLEFT", pane, "TOPLEFT", 0, -92);
 scroll:SetPoint("BOTTOMRIGHT", pane, "BOTTOMLEFT", FULL_W, 6);
+HideableScrollBar(scroll);
 local content = CreateFrame("Frame", nil, scroll);
 content:SetWidth(FULL_W);
 content:SetHeight(10);
