@@ -9,7 +9,9 @@
 --              marker each, numbered as in the list; a creature's page maps its camps and patrol route.
 --              J outside an instance opens the zone you are in. A green tick = this character has done the rare's
 --              trophy quest (e.quests, asked from the server each time the journal opens; ACI-618).
---   Instance   boss list on the left; the dungeon map (floor menu) and lore until a boss is picked; the instance
+--   Instance   boss list on the left; the dungeon map (floor menu) and lore until a boss is picked. The map has a skull
+--              per boss (e.mark, on the skull painted into the map art): hover names it, a click opens its page; the
+--              instance
 --              name in the breadcrumb and the art above the list lead back here
 --   Boss       every boss and rare has the same two pages (Trash has Loot only):
 --              Overview  left: its story and its abilities (retail journal text rendered against our spells);
@@ -671,7 +673,9 @@ local function FloorName (instance, floor)
 	local name = _G["DUNGEON_FLOOR_" .. strupper(instance.dmap) .. floor];
 	return name and strtrim(name) or (floor == 0 and "Outside" or ("Level " .. floor));
 end
--- spawn pins on a zone map: a numbered dot (the creature's place in the list), red for a world boss
+-- pins: on a zone map a numbered dot (the creature's place in the list), red for a world boss; on a dungeon or raid map
+-- the world map's skull (the one ZepRares.lua marks a live rare with), nothing else
+local SKULL = "Interface\\TargetingFrame\\UI-RaidTargetingIcon_8";
 -- a scroll child's frames are drawn in creation order, whatever their frame level: the pins live in their own layer, so a
 -- frame created after the layer (front, below) is always drawn over every pin
 local pinLayer = CreateFrame("Frame", nil, mapFrame);
@@ -695,10 +699,9 @@ local function TakePin ()
 		p.ring:SetPoint("BOTTOMRIGHT", p, "BOTTOMRIGHT", 1, -1);
 		p.num = p:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall");
 		p.num:SetPoint("CENTER", p, "CENTER", 0, 0);
-		p.skull = p:CreateTexture(nil, "OVERLAY");       -- a dungeon boss: no number, its list has none
-		p.skull:SetTexture("Interface\\TargetingFrame\\UI-TargetingFrame-Skull");
-		p.skull:SetPoint("TOPLEFT", p, "TOPLEFT", 2, -2);
-		p.skull:SetPoint("BOTTOMRIGHT", p, "BOTTOMRIGHT", -2, 2);
+		p.skull = p:CreateTexture(nil, "OVERLAY");
+		p.skull:SetTexture(SKULL);
+		p.skull:SetAllPoints(p);
 		p:SetScript("OnEnter", function (self)
 			PinFocus(self.index);
 			local e = DATA.encounters[self.encId];
@@ -714,10 +717,10 @@ local function TakePin ()
 	end
 	return p;
 end
--- the zone page draws one marker per creature (e.mark), numbered as in the list; a creature's page draws its camps
+-- the zone page draws one marker per creature (e.mark), numbered as in the list, the instance page one skull per boss; a creature's page draws its camps
 -- (every spawn point, e.pins) with its number and the routes it patrols (e.paths, closed loops) as a dotted line
 local function StylePin (p, big, focus)
-	local size = big and 16 or 12;
+	local size = p.boss and 20 or big and 16 or 12;
 	p:SetWidth(size);
 	p:SetHeight(size);
 	if ( big ) then p.num:SetFontObject(GameFontHighlightSmall); else p.num:SetFontObject(GameFontHighlightExtraSmall or GameFontHighlightSmall); end
@@ -726,6 +729,10 @@ local function StylePin (p, big, focus)
 end
 -- the creature under the mouse (marker or list row) gets a white ring and a halo; the halo lies under every marker
 -- (a texture-only child of the pin layer, created before any pin), so the other markers stay as they are
+-- a boss's pin is the skull alone; every other pin is the dot in its ring
+local function ShowBoss (skull, boss, ring, dot)
+	if ( boss ) then skull:Show(); ring:Hide(); dot:Hide(); else skull:Hide(); ring:Show(); dot:Show(); end
+end
 local halo = CreateFrame("Frame", nil, pinLayer);
 halo:SetWidth(30);
 halo:SetHeight(30);
@@ -748,9 +755,8 @@ front.face:SetAllPoints(front);
 front.label = front:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall");
 front.label:SetPoint("CENTER", front, "CENTER", 0, 0);
 front.skull = front:CreateTexture(nil, "OVERLAY");
-front.skull:SetTexture("Interface\\TargetingFrame\\UI-TargetingFrame-Skull");
-front.skull:SetPoint("TOPLEFT", front, "TOPLEFT", 2, -2);
-front.skull:SetPoint("BOTTOMRIGHT", front, "BOTTOMRIGHT", -2, 2);
+front.skull:SetTexture(SKULL);
+front.skull:SetAllPoints(front);
 front:Hide();
 local function ClearFocus () halo:Hide(); front:Hide(); end
 PinFocus = function (index)
@@ -768,7 +774,7 @@ PinFocus = function (index)
 			front:SetHeight(p:GetHeight());
 			front.face:SetVertexColor(p.dot:GetVertexColor());
 			front.label:SetText(p.num:GetText() or "");
-			if ( p.skull:IsShown() ) then front.skull:Show(); else front.skull:Hide(); end
+			ShowBoss(front.skull, p.boss, front.edge, front.face);
 			front:ClearAllPoints();
 			front:SetPoint("CENTER", p, "CENTER", 0, 0);
 			front:Show();
@@ -804,21 +810,22 @@ local function DrawPath (pts, w, h)
 end
 local function PlacePin (index, encId, e, x, y, big, w, h)
 	local p = TakePin();
-	p.index, p.encId, p.big = index, encId, big;
-	if ( e.places ) then p.num:SetText(""); p.skull:Show(); else p.num:SetText(index); p.skull:Hide(); end
+	p.index, p.encId, p.big, p.boss = index, encId, big, e.places and true or false;
+	p.num:SetText(p.boss and "" or index);
+	ShowBoss(p.skull, p.boss, p.ring, p.dot);
 	if ( e.optional ) then p.dot:SetVertexColor(0.08, 0.08, 0.08); else p.dot:SetVertexColor(0.6, 0.05, 0.05); end
 	p:ClearAllPoints();
 	p:SetPoint("CENTER", mapFrame, "TOPLEFT", x * w, -y * h);
 	StylePin(p, big, false);
 	p:Show();
 end
-local function DrawPins (instance, only)
+local function DrawPins (instance, only, floor)
 	pinsUsed, dotsUsed = 0, 0;
 	ClearFocus();
 	local w, h = mapFrame:GetWidth(), mapFrame:GetHeight();
 	for index, encId in ipairs(instance.enc) do
 		local e = DATA.encounters[encId];
-		if ( not only and e.mark ) then
+		if ( not only and e.mark and (instance.zone or e.places[1] == floor) ) then
 			PlacePin(index, encId, e, e.mark[1], e.mark[2], true, w, h);
 		elseif ( only == index ) then
 			for _, route in ipairs(e.paths or {}) do DrawPath(route, w, h); end
@@ -891,13 +898,7 @@ local function DrawMap (y, instance, only)
 	end
 	DrawExplored(instance, scale);
 	mapView:Show();
-	if ( instance.zone or only ) then DrawPins(instance, only);
-	else
-		for _, p in ipairs(pins) do p:Hide(); end
-		for _, d in ipairs(dots) do d:Hide(); end
-		ClearFocus();
-		pinsUsed, dotsUsed = 0, 0;
-	end
+	DrawPins(instance, only, floor);
 	return y + viewH + 8;
 end
 -- The right half of an Overview page: model, then caption and map. One without the other has it to itself.

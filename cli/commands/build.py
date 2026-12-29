@@ -1359,8 +1359,10 @@ def build_atlasloot(ctx, dry_run, verbose, rep):
 @click.option('--instance', '-i', help='With --gaps: print the rows of instances whose name contains this')
 @click.option('--abilities', is_flag=True, help='With -i: print what boss_spells reads for each boss (check it '
               'against the scripts; maps read this way: cli/data/journal_boss_spells.json)')
+@click.option('--skulls', is_flag=True, help='First look for the boss skulls painted into the dungeon map art again '
+              '(-> cli/data/journal_map_skulls.json; after map art was added or changed)')
 @click.pass_context
-def build_journal(ctx, report, gaps, gaps_tsv, instance, abilities):
+def build_journal(ctx, report, gaps, gaps_tsv, instance, abilities, skulls):
     """Generate ZepJournalData.lua for the native Encounter Journal (ACF-248).
 
     Writes Interface/FrameXML/ZepJournalData.lua into zpak zep-options (source- and parsed-assets); it also runs
@@ -1370,7 +1372,9 @@ def build_journal(ctx, report, gaps, gaps_tsv, instance, abilities):
     Sources (all live): DungeonEncounter + LFGDungeons + Map/MapDifficulty (DBC database), instance_encounters,
     creature spawns, difficulty_entry_N, creature_template.lootid, creature/gameobject/reference loot (world DB).
     Story of a boss or rare retail has no text for: cli/data/journal_stories.txt; the place of a boss a script summons:
-    cli/data/journal_boss_places.json (both listed as missing by --report).
+    cli/data/journal_boss_places.json (both listed as missing by --report). A boss's marker lies on the skull painted
+    into the map for him (cli/lib/journal_skulls.py, positions in cli/data/journal_map_skulls.json, found by --skulls);
+    --report lists painted skulls that belong to no boss of ours.
     Chest-reward and multi-boss encounters: cli/data/journal_chests.json (+ cli/lib/loot/data/encounter_chests.json).
     Loot is filtered with the ACF-007 AtlasLoot thresholds (cli/lib/atlasloot/data/section_mappings.json).
 
@@ -1409,6 +1413,9 @@ def build_journal(ctx, report, gaps, gaps_tsv, instance, abilities):
     from lib import journal
     zpak_dir = ctx.obj['craft_root'] / 'zpaks' / 'zep-options'
     lines = []
+    if skulls:
+        found = journal.find_skulls()
+        click.echo(f"{sum(map(len, found.values()))} painted skulls on {len(found)} map pictures")
     collected = {} if (gaps or gaps_tsv or abilities) else None
     stats = journal.write(zpak_dir, lines, collect=collected)
     click.echo(f"ZepJournalData.lua: {stats['instances']} instances, {stats['encounters']} encounters, "

@@ -44,6 +44,7 @@ Traps:
 from __future__ import annotations
 
 import json
+import math
 import re
 from collections import defaultdict
 from pathlib import Path
@@ -972,6 +973,39 @@ def build(report: Optional[list] = None, refresh_retail: bool = False,
                 best = max(on, key=on.count)
                 return [p for p in got if p[0] == best][:MAX_PLACES]
         return []
+    from lib import journal_skulls
+    skulls = journal_skulls.load()
+
+    def boss_marks(m: int, here: List[dict], dmap) -> None:
+        """e['mark'] = (x, y), the boss's one marker on the instance page: on the skull painted there for him (his place moves
+        onto it too), else at his place, clear of the others."""
+        w, h = journal_skulls.W, journal_skulls.H
+        dots = [(r['Name_lang'], float(r['Map_0'] or 0) * w, float(r['Map_1'] or 0) * h) for r in text.je_by_map.get(m, [])]
+        rebuilt = maps.get(m, {}).get('expansion', 0) == 0 and maps.get(m, {}).get('instance_type') != 2
+        on = defaultdict(list)
+        for e in here:
+            if e.get('places'):
+                on[e['places'][0][0]].append(e)
+        for floor, es in on.items():
+            painted = skulls.get(f'{dmap[0].lower()}/{floor}', [])
+            at = [[(x * w, y * h) for _, x, y in e['places']] for e in es]
+            his = journal_skulls.assign([{'name': e['name'], 'optional': e.get('optional'), 'at': a} for e, a in zip(es, at)],
+                                        painted, dots, rebuilt)
+            for e, a, k in zip(es, at, his):
+                if k is not None:                      # the nearest of his places is the painted one, and comes first
+                    x, y = painted[k]
+                    n = min(range(len(a)), key=lambda i: math.hypot(a[i][0] - x, a[i][1] - y))
+                    a.insert(0, (a.pop(n), (x, y))[1])
+                    e['places'] = [(floor, round(px / w, 3), round(py / h, 3)) for px, py in a]
+            for e, (x, y) in zip(es, journal_skulls.spread([a[0] for a in at], [k is not None for k in his])):
+                e['mark'] = (round(x / w, 3), round(y / h, 3))
+            stats['skulls_painted'] += len(painted)
+            stats['skulls_covered'] += sum(k is not None for k in his)
+            for k in set(range(len(painted))) - set(his):
+                x, y = painted[k]
+                who = [n for n, dx, dy in dots if math.hypot(dx - x, dy - y) < 16]
+                report.append(f"  painted skull with no boss of ours: {dmap[0]} floor {floor} at {x}, {y}"
+                              + (f" (retail: {', '.join(who)})" if who else ''))
     used_places: Dict[tuple, dict] = {}
 
     stats = defaultdict(int)
@@ -1258,6 +1292,7 @@ def build(report: Optional[list] = None, refresh_retail: bool = False,
                         dmap = (dmap[0], sorted({*dmap[1], e['places'][0][0]}))
                 else:
                     report.append(f"  no place on the map: {name}: {e['name']} (journal_boss_places.json)")
+        boss_marks(m, here, dmap)
         out_inst.append({'lore': text.instance_lore(m, matched), 'map': m, 'name': name, 'mname': mp.get('name_enus') or '', 'exp': min(exp, len(EXPANSIONS) - 1), 'raid': raid,
                          'tex': lf0.get('texture') or '', 'diffs': dlist, 'enc': enc_ids, 'dmap': dmap})
         if not out_inst[-1]['dmap']:
@@ -1403,6 +1438,7 @@ def _emit(instances, encounters, items, icons) -> str:
          '--   encounters[i] = { name, creature, loot = { [difficulty] = { itemId, chance x10, pool, ... } } (pool 0 = rolls alone, n = pool n), picks = { [difficulty] = { items pool n drops } }, desc,'
          ' sections = { { depth, kind (1 creature, 2 ability, 3 overview), title, body, icon, spellId[, when[, { difficulties } or false[, { [difficulty] = variant spellId }]]] } } }',
          '--   encounters[i].desc = its story (retail, else cli/data/journal_stories.txt); places = { floor, x, y, ... } where a dungeon or raid boss stands on the map (0-1, all on one floor; floor 0 = <dmap><1..12>, no floor number); info = "Rare. 4 spawn points. Patrols." (zones)',
+         '--   encounters[i].mark = { x, y } of a boss: its marker on the instance page, on the floor of places (on the skull painted into the map where there is one, cli/lib/journal_skulls.py)',
          '--   encounters[i].cam = { distance, middle y, z, fov, max zoom, own camera 1/0, rise, start zoom, y, z over a map, start zoom, y, z at full height[, far clip, reach, camera x, y, z] } of the creature\'s model (cli/lib/journal_camera.py)',
          '--   ZepJournalItems[id] = { name, quality, icon, inventoryType, class, subclass, allowableClass, itemLevel }',
          'ZepJournalData = {',
@@ -1454,6 +1490,18 @@ def _emit(instances, encounters, items, icons) -> str:
                  f"{it['ItemLevel']} }},")
     L.append('};')
     return '\n'.join(L) + '\n'
+
+
+def find_skulls() -> Dict[str, list]:
+    """Look for the boss skulls painted into every instance's map art again (cli/lib/journal_skulls.py)."""
+    from lib import journal_skulls
+    floors, zone_tiles, files = _world_map_tiles()
+    todo = []
+    for r in _Db().d("SELECT DISTINCT area_name FROM worldmaparea WHERE map_id IN (SELECT map_id FROM dungeonencounter)"):
+        f = (r['area_name'] or '').lower()
+        todo += [(f, n) for n, tiles in floors.get(f, {}).items() if tiles >= 12]
+        todo += [(f, 0)] if zone_tiles.get(f, 0) >= 12 else []
+    return journal_skulls.find(todo, files)
 
 
 def write(zpak_dir: Path, report: Optional[list] = None, refresh_retail: bool = False,
