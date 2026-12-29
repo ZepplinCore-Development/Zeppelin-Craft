@@ -1354,6 +1354,29 @@ STOCK_FILES = Path('/workspace/project/Zeppelin-Tools/Asset Library/STOCK/files'
 
 _TILES = None
 
+# instance maps no other zpak ships: retail's picture, 12 tiles, drawn for the same WorldMapArea bounds as ours
+RETAIL_MAPS = ('RuinsofAhnQiraj',)
+
+
+def retail_maps(zpak_dir: Path) -> List[str]:
+    """Fetch the missing tiles of RETAIL_MAPS into zpak_dir's source-assets (BLPs are not in git). The world map (M) in
+    the instance shows them too. Returns the tiles that could not be had: then the instance has no map."""
+    from lib import retail
+    failed = []
+    for name in RETAIL_MAPS:
+        out = zpak_dir / 'mpq' / 'source-assets' / 'Interface' / 'WorldMap' / name
+        for n in range(1, 13):
+            dst = out / f'{name}{n}.blp'
+            if dst.exists():
+                continue
+            data = retail.fetch(retail.listfile()[0].get(f'interface/worldmap/{name}/{name}{n}.blp'.lower(), 0))
+            if not data or data[:4] != b'BLP2':
+                failed.append(dst.name)
+                continue
+            out.mkdir(parents=True, exist_ok=True)
+            dst.write_bytes(data)
+    return failed
+
 
 def _world_map_tiles():
     """{folder (lower): {floor: tiles}} for every Interface\\WorldMap\\<folder>\\<folder><floor>_<tile>.blp the client
@@ -1504,6 +1527,7 @@ def _emit(instances, encounters, items, icons) -> str:
 def find_skulls() -> Dict[str, list]:
     """Look for the boss skulls painted into every instance's map art again (cli/lib/journal_skulls.py)."""
     from lib import journal_skulls
+    retail_maps(CLI_DIR.parent / 'zpaks' / 'zep-options')
     floors, zone_tiles, files = _world_map_tiles()
     todo = []
     for r in _Db().d("SELECT DISTINCT area_name FROM worldmaparea WHERE map_id IN (SELECT map_id FROM dungeonencounter)"):
@@ -1516,6 +1540,9 @@ def find_skulls() -> Dict[str, list]:
 def write(zpak_dir: Path, report: Optional[list] = None, refresh_retail: bool = False,
           collect: Optional[dict] = None) -> dict:
     """Generate and write ZepJournalData.lua into zpak_dir's source- and parsed-assets."""
+    failed = retail_maps(zpak_dir)
+    if failed and report is not None:
+        report.append(f"  retail map tiles not found: {', '.join(failed)}")
     lua, stats = build(report, refresh_retail, collect)
     src = zpak_dir / 'mpq' / 'source-assets' / DATA_REL
     parsed = zpak_dir / 'mpq' / 'parsed-assets' / Path(*(p.upper() for p in DATA_REL.parts))
