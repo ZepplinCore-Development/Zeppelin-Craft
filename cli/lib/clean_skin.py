@@ -52,6 +52,16 @@ EXTRAS = {
     (4, 1, 42): dict(baked=33, base=6, box=(0, 0.45, 0.17, 1)),    # Cenarion female skins 4 and 5: three moonsilver
     (4, 1, 43): dict(baked=34, base=5, box=(0, 0.45, 0.17, 1)),    # ear studs (ACI-456)
 }
+# Faces whose forehead shine is one flat palette entry far lighter than the skin round it (a hard-edged pale patch):
+# (race, sex, colour, face type) -> the shine colour of the colour's other faces. Patched in place in the upper face
+# texture, no SQL; a second run changes nothing. Run again after mod907_import.py.
+SHINES = {
+    (4, 1, 10, 17): (236, 222, 178),        # female death knight, yellow-green skin, last face (ACI-456)
+    (4, 1, 11, 13): (218, 189, 173),        # the same on the brown skin
+    (4, 1, 11, 15): (218, 189, 173),
+    (4, 1, 11, 17): (218, 189, 173),
+}
+SHINE_BOX = (0.5, 0.1, 0.62, 0.95)          # mid forehead of the upper face texture (x0, y0, x1, y1): no eyes, no eye glow
 BODY_SCRAP = 9          # Lab distance from the plain body that makes a pixel a scrap
 ID_SPAN = 40
 FOLDERS = {1: 'Human', 3: 'Dwarf', 4: 'NightElf', 5: 'Scourge', 6: 'Tauren', 7: 'Gnome', 8: 'Troll',
@@ -267,6 +277,20 @@ def run(craft: Path, query, resolver, write_blp, eye_island, write=False, only=N
                 images[name] = Image.fromarray(np.dstack([out, a[..., 3]]).round().clip(0, 255).astype(np.uint8), 'RGBA')
         report.append(f'{FOLDERS[race]} {("Male", "Female")[sex]} {colour} face type {kind}: rebuilt from colour '
                       f"{e['base']}, head art match {curve[3]:.3f}")
+    for (race, sex, colour, kind), shine in sorted(SHINES.items()):
+        name = one(race, sex, colour, 1, kind)[1]
+        im = art(name)
+        a = np.asarray(im).astype(np.float32)
+        x0, y0, x1, y1 = (round(v * n) for v, n in zip(SHINE_BOX, im.size * 2))
+        bad = np.zeros(a.shape[:2], bool)
+        bad[y0:y1, x0:x1] = lab(a[y0:y1, x0:x1, :3])[..., 0] > lab(np.array(shine))[0] + 1
+        if bad.any():
+            flat = np.where(bad[..., None], np.float32(shine), a[..., :3])
+            near = ndimage.binary_dilation(bad, iterations=2)[..., None]                # soften the step round it
+            a[..., :3] = np.where(near, ndimage.gaussian_filter(flat, (1.2, 1.2, 0)), flat)
+        images[name] = Image.fromarray(a.round().clip(0, 255).astype(np.uint8), 'RGBA')
+        report.append(f'{FOLDERS[race]} {("Male", "Female")[sex]} {colour} face type {kind}: forehead shine, '
+                      f'{int(bad.sum())} px toned down')
     for (race, sex, colour), e in sorted(EXTRAS.items()):
         own, plain = art(one(race, sex, e['baked'], 0, 0)[1]), art(one(race, sex, e['base'], 0, 0)[1])
         a = np.asarray(own).astype(np.float32)

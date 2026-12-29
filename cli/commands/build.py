@@ -613,7 +613,7 @@ def clean_skin_cmd(ctx, write, preview, only):
     - Then: put the new colour in the glue list (CharacterCreate.lua), drop the baked one from BAKED in
       markings_glue.py and re-run it, apply both SQL files, build PATCH-L and PATCH-Z together.
     - The textures are gitignored: re-run after mod907_import.py.
-    - It also patches single shipped textures (tables FACES, BODIES, EXTRAS); --only za42_Extra writes one of those alone.
+    - It also patches single shipped textures (tables FACES, BODIES, SHINES, EXTRAS); --only za42_Extra writes one of those alone.
     - It writes opaque underwear: run `zep build underwear-cloth` for the night elf female after it (see its help).
     Example:
         zep build clean-skin --preview /abs/sheet.png
