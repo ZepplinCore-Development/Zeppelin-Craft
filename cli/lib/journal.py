@@ -1278,6 +1278,16 @@ def build(report: Optional[list] = None, refresh_retail: bool = False,
                 report.append(f"  no story: {e['creature']} {e['name']} (journal_stories.txt)")
     report += [f'  story of nothing in the journal: {k}' for k in sorted(set(story) - story_used)]
     report += [f'  place of nothing in the journal: {m}/{n}' for m, n in sorted(placed)]
+    # an encounter without a boss of its own (a chest, an event) still shows someone (journal_chests.json, models)
+    stand_in = {(x['map'], _norm(x['encounter_label'])): x['creature']
+                for x in json.loads(EXTRA_CHESTS_FILE.read_text()).get('models', [])}
+    for i in out_inst:
+        for k in i['enc']:
+            e = out_enc[k - 1]
+            if not e['creature'] and not e.get('trash'):
+                e['creature'] = stand_in.get((i['map'], _norm(e['name'])), 0)
+                if not e['creature']:
+                    report.append(f"  no model: {i['name']} / {e['name']} (journal_chests.json, models)")
     # the camera of each creature's model, for moving and zooming it in the panel (cli/lib/journal_camera.py)
     from lib import journal_camera
     cams = journal_camera.views(db, [e['creature'] for e in out_enc], report)
@@ -1393,7 +1403,7 @@ def _emit(instances, encounters, items, icons) -> str:
          '--   encounters[i] = { name, creature, loot = { [difficulty] = { itemId, chance x10, pool, ... } } (pool 0 = rolls alone, n = pool n), picks = { [difficulty] = { items pool n drops } }, desc,'
          ' sections = { { depth, kind (1 creature, 2 ability, 3 overview), title, body, icon, spellId[, when[, { difficulties } or false[, { [difficulty] = variant spellId }]]] } } }',
          '--   encounters[i].desc = its story (retail, else cli/data/journal_stories.txt); places = { floor, x, y, ... } where a dungeon or raid boss stands on the map (0-1, all on one floor; floor 0 = <dmap><1..12>, no floor number); info = "Rare. 4 spawn points. Patrols." (zones)',
-         '--   encounters[i].cam = { distance, target y, target z, fov, max zoom } of the creature\'s model (cli/lib/journal_camera.py)',
+         '--   encounters[i].cam = { distance, middle y, z, fov, max zoom, own camera 1/0, rise, start zoom, y, z over a map, start zoom, y, z at full height } of the creature\'s model (cli/lib/journal_camera.py)',
          '--   ZepJournalItems[id] = { name, quality, icon, inventoryType, class, subclass, allowableClass, itemLevel }',
          'ZepJournalData = {',
          '\ttiers = { ' + ', '.join(_lua_str(e) for e in EXPANSIONS) + ' },',

@@ -43,7 +43,7 @@ CONTINENTS = (0, 1, 530, 571)
 TIER = {0: 0, 1: 0, 530: 1, 571: 2}
 MAX_PINS = 64 
 PATH_STEP = 0.006                # path points closer than this (map fraction) to the last kept one are dropped
-MAX_PATH = 120                   # path points per creature, all its routes together
+MAX_PATH = 120                   # path points per creature, all its routes together: longer ones lose their straightest points
                    # spawn points drawn per creature (Foe Reaper 4000 has 41)
 # Cataclysm zones are empty on this server (rare_zones.NO_RARE_ZONES, user 2026-12-15): no journal page
 CATA_ZONES = {'Hyjal', 'Uldum', "Vashj'ir", "Kelp'thar Forest", 'Shimmering Expanse', 'Abyssal Depths', 'Tol Barad',
@@ -201,6 +201,35 @@ def map_overlays(rows, files: Dict[str, object], zone: str, report=None) -> list
     return out, odd
 
 
+def _bends(pts: list, tol: float) -> list:
+    """pts without the points that lie within tol of the line between the ones kept (Douglas-Peucker)."""
+    keep, todo = {0, len(pts) - 1}, [(0, len(pts) - 1)]
+    while todo:
+        a, b = todo.pop()
+        (ax, ay), (bx, by) = pts[a], pts[b]
+        dx, dy = bx - ax, by - ay
+        far, at = tol, None
+        for i in range(a + 1, b):
+            x, y = pts[i][0] - ax, pts[i][1] - ay
+            t = max(0.0, min(1.0, (x * dx + y * dy) / (dx * dx + dy * dy))) if dx or dy else 0.0
+            d = ((x - t * dx) ** 2 + (y - t * dy) ** 2) ** 0.5
+            if d > far:
+                far, at = d, i
+        if at:
+            keep.add(at)
+            todo += [(a, at), (at, b)]
+    return [pts[i] for i in sorted(keep)]
+
+
+def thin_routes(routes: list) -> list:
+    """A creature's routes with MAX_PATH points at most, all of them kept (Sunpelt walks 476 points)."""
+    tol, out = 0.0005, routes
+    while sum(map(len, out)) > MAX_PATH and tol < 0.1:
+        out = [_bends(r, tol) for r in routes]
+        tol *= 1.25
+    return out
+
+
 def build(db, loot, text, load_items, zone_maps: tuple, custom_min: int, blacklist,
           out_inst: list, out_enc: list, used_items: set, stats, zpak_dir=None, report=None) -> None:
     from lib import rare as rl
@@ -308,16 +337,16 @@ def build(db, loot, text, load_items, zone_maps: tuple, custom_min: int, blackli
             if pins:                                    # the spawn point nearest the middle of all of them
                 cx, cy = sum(p[0] for p in pins) / len(pins), sum(p[1] for p in pins) / len(pins)
                 mark = min(pins, key=lambda p: (p[0] - cx) ** 2 + (p[1] - cy) ** 2)
-            routes, budget = [], MAX_PATH
+            routes = []
             for pid in dict.fromkeys(z.get('paths', {}).get(e, [])):
                 pts = []
                 for x, y in wp[pid]:
                     p = pin(x, y)
                     if p and (not pts or abs(p[0] - pts[-1][0]) + abs(p[1] - pts[-1][1]) >= PATH_STEP):
                         pts.append(p)
-                if len(pts) >= 2 and budget >= len(pts):
+                if len(pts) >= 2:
                     routes.append(pts)
-                    budget -= len(pts)
+            routes = thin_routes(routes)
             rank = t['rank']
             if rank in (2, 4):
                 rank = 2 if stock.get(e) == 2 else 4

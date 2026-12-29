@@ -1,5 +1,15 @@
 {
-  "_comment": "ACF-248 Encounter Journal: encounters whose reward is a summoned chest, or whose boss is never spawned, keyed by the DungeonEncounter name. gameobject_by_difficulty = DungeonEncounter difficulty -> chest gameobject entries (all of them are merged, so hard-mode chests show too). Ids come from the core instance headers (ulduar.h, icecrown_citadel.h, trial_of_the_crusader.h, trial_of_the_champion.h, naxxramas.h, halls_of_stone.h, halls_of_reflection.h, culling_of_stratholme.h, eye_of_eternity.h, karazhan.h). creature = the boss whose loot the encounter shows when no spawn or credit resolves it. Read by cli/lib/journal.py together with cli/lib/loot/data/encounter_chests.json. creatures = several bosses whose loot is merged (council fights, the Opera's rotating play, the Ring of Law's random challenger, Skarvald + Dalronn; DungeonEncounter spells it 'Skarvold'); abilities are read from each of them too, under a header per creature; their difficulty_entry_N clones are followed.",
+  "_comment": "ACF-248 Encounter Journal: encounters whose reward is a summoned chest, or whose boss is never spawned, keyed by the DungeonEncounter name. gameobject_by_difficulty = DungeonEncounter difficulty -> chest gameobject entries (all of them are merged, so hard-mode chests show too). Ids come from the core instance headers (ulduar.h, icecrown_citadel.h, trial_of_the_crusader.h, trial_of_the_champion.h, naxxramas.h, halls_of_stone.h, halls_of_reflection.h, culling_of_stratholme.h, eye_of_eternity.h, karazhan.h). creature = the boss whose loot the encounter shows when no spawn or credit resolves it. Read by cli/lib/journal.py together with cli/lib/loot/data/encounter_chests.json. creatures = several bosses whose loot is merged (council fights, the Opera's rotating play, the Ring of Law's random challenger, Skarvald + Dalronn; DungeonEncounter spells it 'Skarvold'); abilities are read from each of them too, under a header per creature; their difficulty_entry_N clones are followed. models = the creature the page draws when no boss spawn or credit resolves the encounter; it adds no loot and no abilities.",
+  "models": [
+    {"encounter_label": "Algalon the Observer", "map": 603, "creature": 32871},
+    {"encounter_label": "Tribunal of Ages", "map": 599, "creature": 28070, "why": "Brann, whom the players guard: the three Tribunal heads are invisible triggers"},
+    {"encounter_label": "The Four Horsemen", "map": 533, "creature": 30549, "why": "Baron Rivendare"},
+    {"encounter_label": "Icecrown Gunship Battle", "map": 631, "creature": 36948, "why": "Muradin, captain of the Skybreaker"},
+    {"encounter_label": "Faction Champions", "map": 649, "creature": 34458, "why": "Gorgrim Shadowcleave, one of them"},
+    {"encounter_label": "Grand Champions", "map": 650, "creature": 34705, "why": "Marshal Jacob Alerius, one of them"},
+    {"encounter_label": "Argent Champion", "map": 650, "creature": 35119, "why": "Eadric the Pure, one of the two"},
+    {"encounter_label": "Escaped from Arthas", "map": 668, "creature": 36954, "why": "the Lich King of the chase"}
+  ],
   "chests": [
     {
       "encounter_label": "The Four Horsemen",

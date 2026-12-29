@@ -377,49 +377,60 @@ local modelHint = model:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
 modelHint:SetPoint("BOTTOM", model, "BOTTOM", 0, 4);
 modelHint:SetText("Drag: turn    Right-drag: move    Wheel: zoom");
 
--- The view: facing, zoom (model scale) and pan (how far the model is moved, in UI units on the panel).
--- encounter.cam = { distance, target y, target z, fov, max zoom } of the model's own camera (cli/lib/journal_camera.py):
--- Lua cannot read it, and creatures' cameras stand 1 to 146 units off, so no fixed drag speed would suit them all.
-local DEFAULT_FACING, ZOOM_MIN, ZOOM_STEP = 0.6, 0.5, 1.15;
-local DEFAULT_CAM = { 5.5, 0, 1.3, 0.97, 3 };
+-- The view: facing, zoom and pan (how far the player has moved the model, in UI units on the panel).
+-- encounter.cam (cli/lib/journal_camera.py): what Lua cannot read from the model. The camera never moves:
+--   1 its distance to the model's turning axis   2, 3 the point (y, z) of that axis in the middle of the panel
+--   4 fov, over the panel's diagonal   5 largest zoom   6 own camera: 1, else the client's default one
+--   7 rise: a step up on the panel is this much longer on the model, seen from above or below
+--   8 zoom, 9, 10 the model's point (y, z) to put in the middle: the start view over a map; 11-13 at full height
+local DEFAULT_FACING, ZOOM_OUT, ZOOM_STEP = 0.6, 0.5, 1.15;
+local DEFAULT_CAM = { 5.5, 0, 1.3, 0.97, 3, 1, 1, 0.7, 0, 1.3, 1, 0, 1.3 };
 model:EnableMouse(true);
 model:EnableMouseWheel(true);
+-- The panel's size. Not model:GetWidth(): a model frame sized by its anchors answers with its 3D model's own size.
+local function PanelSize ()
+	return HALF_W - 10, inst:GetHeight() - SIDE_TOP - SIDE_BOTTOM - 10 - (model.low or 0);
+end
+-- GetModel() names the file as soon as it is asked for. GetWidth(true) = no fallback to the anchors: 0 for this frame,
+-- which has no size of its own, until the model has loaded; from then on the model's size.
+local function ModelLoaded ()
+	return model:GetWidth(true) > 0 or model:GetHeight(true) > 0;
+end
 local function ApplyView ()
-	local cam, zoom = model.cam, model.zoom;
-	local w, h = model:GetWidth(), model:GetHeight();
+	local cam, zoom, start = model.cam, model.zoom, model.start;
+	local w, h = PanelSize();
 	-- pan is kept with the picture's size, and never past the panel's edge
-	local limitX, limitY = w / 2 * math.max(1, zoom), h / 2 * math.max(1, zoom);
+	local limitX, limitY = w / 2 * math.max(1, zoom / start[1]), h / 2 * math.max(1, zoom / start[1]);
 	model.panX = math.max(-limitX, math.min(limitX, model.panX));
 	model.panY = math.max(-limitY, math.min(limitY, model.panY));
-	-- the client draws a UI model at 1.6667 x the screen height (screen diagonal = 1), its position without that factor;
-	-- the camera's fov spans the panel's diagonal
+	-- the client draws a UI model at UI scale x 1.6667 x the screen height (screen diagonal = 1), its position at UI
+	-- scale only. A camera of the model's own was scaled along with it; the default camera stands in world units.
 	local aspect = GetScreenWidth() / GetScreenHeight();
 	local size = 1.6666666 / math.sqrt(1 + aspect * aspect);
-	local unit = 2 * cam[1] * size * math.tan(cam[4] / 2 / math.sqrt(1 + (w / h) ^ 2)) / h;
-	-- the scale grows the model out of its feet: move it back so the camera's target stays in the middle
-	model:SetModelScale(zoom);
-	model:SetPosition(0, cam[2] * size * (1 - zoom) + model.panX * unit, cam[3] * size * (1 - zoom) + model.panY * unit);
+	local scale = zoom;
+	if ( cam[6] == 0 ) then
+		local ui = model:GetEffectiveScale();
+		scale, size = zoom / (ui * size), 1 / ui;
+	end
+	local unit = 2 * cam[1] * math.tan(cam[4] / 2 / math.sqrt(1 + (w / h) ^ 2)) / h;
+	model:SetModelScale(scale);
+	model:SetPosition(0, (cam[2] - zoom * start[2] + model.panX * unit) * size,
+		(cam[3] - zoom * start[3] + model.panY * unit * cam[7]) * size);
 	model:SetFacing(model.rotation);
 end
--- Back to the default view. The client places its camera from the model's position and scale at the moment the model
--- has loaded, so this comes before every SetCreature, and the mouse does nothing until the model is there (ready).
+-- Back to the start view. The client takes the model's own camera from its position and scale at the moment the model
+-- has loaded, so this comes before every SetCreature: scale 1 at the origin until then (ready), the view after it.
 local function ResetView (cam)
-	model.cam = cam or DEFAULT_CAM;
-	model.rotation, model.zoom, model.panX, model.panY = DEFAULT_FACING, 1, 0, 0;
+	cam = cam or model.cam or DEFAULT_CAM;
+	local k = (model.low or 0) > 0 and 8 or 11;
+	model.cam, model.start = cam, { cam[k], cam[k + 1], cam[k + 2] };
+	model.rotation, model.zoom, model.panX, model.panY = DEFAULT_FACING, model.start[1], 0, 0;
 	model.drag, model.ready = nil, nil;
 	model:SetModelScale(1);
 	model:SetPosition(0, 0, 0);
 	model:SetFacing(DEFAULT_FACING);
 end
 ResetView();
--- The camera's fov spans the panel's diagonal, so the panel over a map (lower, so wider for its height) sees less from
--- head to foot than one of full height. Start zoomed out by that much: the whole creature shows on both.
-local function FitZoom ()
-	local w, h, full = model:GetWidth(), model:GetHeight(), inst:GetHeight() - SIDE_TOP - SIDE_BOTTOM - 10;
-	if ( h >= full - 1 ) then return 1; end
-	local half = (model.cam or DEFAULT_CAM)[4] / 2;
-	return math.tan(half / math.sqrt(1 + (w / h) ^ 2)) / math.tan(half / math.sqrt(1 + (w / full) ^ 2));
-end
 local function CursorUI ()
 	local x, y = GetCursorPosition();
 	local scale = model:GetEffectiveScale();
@@ -437,7 +448,7 @@ model:SetScript("OnHide", function (self) self.creature = nil; ResetView(self.ca
 model:SetScript("OnMouseWheel", function (self, delta)
 	if ( not self.ready ) then return; end
 	local old = self.zoom;
-	self.zoom = math.max(ZOOM_MIN, math.min(self.cam[5], old * ZOOM_STEP ^ delta));
+	self.zoom = math.max(self.start[1] * ZOOM_OUT, math.min(self.cam[5], old * ZOOM_STEP ^ delta));
 	-- what is in the middle of the panel stays there
 	self.panX, self.panY = self.panX * self.zoom / old, self.panY * self.zoom / old;
 	ApplyView();
@@ -445,18 +456,19 @@ end);
 -- SetCreature draws only a creature the client has cached (the stock client never queries the server on a miss),
 -- so retry for 2 s; a boss that still has no model gives its half back to the text (noModel, this session).
 local noModel = {};
-local MODEL_TRIES = 4;
+local MODEL_TRIES, LOAD_TRIES = 4, 20;   -- half seconds: for the creature's answer, for its file to load
 model:SetScript("OnUpdate", function (self, elapsed)
-	if ( self.creature and self.tries < MODEL_TRIES ) then
+	if ( self.creature and not self.ready ) then
 		self.wait = (self.wait or 0) + elapsed;
 		if ( self.wait > 0.5 ) then
 			self.wait, self.tries = 0, self.tries + 1;
 			local file = self:GetModel();
 			if ( type(file) == "string" and file ~= "" ) then
-				self.tries, self.ready = MODEL_TRIES, true;
-				self.zoom = FitZoom();
-				if ( self.zoom ~= 1 ) then ApplyView(); end
-				self:SetAlpha(1);
+				if ( ModelLoaded() or self.tries >= LOAD_TRIES ) then
+					self.ready = true;
+					ApplyView();
+					self:SetAlpha(1);
+				end
 			elseif ( self.tries >= MODEL_TRIES ) then
 				noModel[self.creature] = true;
 				self.creature = nil;
@@ -720,6 +732,10 @@ front.face:SetTexture("Interface\\CharacterFrame\\TempPortraitAlphaMask");
 front.face:SetAllPoints(front);
 front.label = front:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall");
 front.label:SetPoint("CENTER", front, "CENTER", 0, 0);
+front.skull = front:CreateTexture(nil, "OVERLAY");
+front.skull:SetTexture("Interface\\TargetingFrame\\UI-TargetingFrame-Skull");
+front.skull:SetPoint("TOPLEFT", front, "TOPLEFT", 2, -2);
+front.skull:SetPoint("BOTTOMRIGHT", front, "BOTTOMRIGHT", -2, 2);
 front:Hide();
 local function ClearFocus () halo:Hide(); front:Hide(); end
 PinFocus = function (index)
@@ -736,7 +752,8 @@ PinFocus = function (index)
 			front:SetWidth(p:GetWidth());
 			front:SetHeight(p:GetHeight());
 			front.face:SetVertexColor(p.dot:GetVertexColor());
-			front.label:SetText(p.index);
+			front.label:SetText(p.num:GetText() or "");
+			if ( p.skull:IsShown() ) then front.skull:Show(); else front.skull:Hide(); end
 			front:ClearAllPoints();
 			front:SetPoint("CENTER", p, "CENTER", 0, 0);
 			front:Show();
@@ -1259,11 +1276,12 @@ Refresh = function (keepScroll)
 	elseif ( showModel ) then
 		modelBox:Show();
 		model:ClearModel();
-		ResetView(encounter.cam);
+		model.low = showMap and SIDE_MAP_H + CAPTION_H + 4 or 0;   -- the panel is this much lower (LayoutSide)
+		ResetView(encounter.cam or DEFAULT_CAM);
 		model.creature, model.tries, model.wait = encounter.creature, 0, 0;
 		model:SetCreature(encounter.creature);
 		model:SetFacing(model.rotation);
-		model:SetAlpha(showMap and 0.01 or 1);   -- unseen until FitZoom has set its size (OnUpdate, once it has loaded)
+		model:SetAlpha(0.01);   -- unseen until it stands in its start view (OnUpdate, once it has loaded)
 	else
 		model.creature = nil;
 		modelBox:Hide();
