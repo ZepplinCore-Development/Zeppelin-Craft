@@ -1,0 +1,83 @@
+From bd101d978c3a3389d04d286ebec5bccea205633e Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Wed, 30 Dec 2026 16:26:16 +0800
+Subject: [PATCH] fix: a druid form's buff text includes the crop and glyph
+ bonus of its speed (ACI-049)
+
+Buff texts are built without the caster's modifiers, and the server sends
+amounts only for the buff's own spell. The forms read their speed from a hidden
+passive ($5419s2), so the buff said 50% while the character ran at 58% with a
+Journeyman Riding Crop. On the player's own self-cast buff, a movement speed
+read from another spell now gets the modifiers.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
+---
+ WoW/Source/Magic/MagicClient/Spell_C.cpp | 14 ++++++++++++++
+ WoW/Source/Magic/MagicClient/Spell_C.h   |  1 +
+ WoW/Source/UIUtil/Tooltip.cpp            |  4 ++++
+ 3 files changed, 19 insertions(+)
+
+diff --git a/WoW/Source/Magic/MagicClient/Spell_C.cpp b/WoW/Source/Magic/MagicClient/Spell_C.cpp
+index a1d75d93..d11e4b6c 100644
+--- a/WoW/Source/Magic/MagicClient/Spell_C.cpp
++++ b/WoW/Source/Magic/MagicClient/Spell_C.cpp
+@@ -3759,6 +3759,13 @@ void Spell_C_ZepClearAuraOverride() {
+     s_zepAuraOverride.mask = 0;
+ }
+ 
++// Not in the original (ACI-049): the buff on the local player, cast by the local player, whose text is being built.
++static int32_t s_zepOwnBuff = 0;
++
++void Spell_C_ZepSetOwnBuff(int32_t spellId) {
++    s_zepOwnBuff = spellId;
++}
++
+ // SMSG_ZEP_AURA_AMOUNTS = packed target guid, uint8 slot, uint32 spell id, uint8 effect mask, 3 x int32 amount.
+ int32_t Packet_SMSG_ZEP_AURA_AMOUNTS(void* param, NETMESSAGE msgId, uint32_t time, CDataStore* msg) {
+     SmartGUID guid;
+@@ -4058,6 +4065,13 @@ void Spell_C_GetMinMaxPoints(const SpellRec* spell, uint32_t effectIndex, float*
+         level = Spell_C_GetSpellLevel(spell, isPet, isUnit);
+     }
+ 
++    // Not in the original (ACI-049): buff texts leave the caster's modifiers out, and the server sends amounts only for
++    // the buff itself. A druid form reads its speed from a hidden passive ($5419s2), so without this the text misses the
++    // riding crop and glyph bonus that the character really has.
++    if (noModifiers && s_zepOwnBuff && spell->m_id != s_zepOwnBuff && IsMovementSpeedAura(spell->m_effectAura[effectIndex])) {
++        noModifiers = 0;
++    }
++
+     int32_t baseLevel = spell->m_baseLevel;
+ 
+     // Not in the original (ACI-655): a movement speed grows with the character's level, as on the server
+diff --git a/WoW/Source/Magic/MagicClient/Spell_C.h b/WoW/Source/Magic/MagicClient/Spell_C.h
+index cd68dd8b..6606a579 100644
+--- a/WoW/Source/Magic/MagicClient/Spell_C.h
++++ b/WoW/Source/Magic/MagicClient/Spell_C.h
+@@ -165,6 +165,7 @@ int32_t Packet_SMSG_ZEP_AURA_AMOUNTS(void* param, NETMESSAGE msgId, uint32_t tim
+ bool Spell_C_ZepGetAuraAmounts(uint64_t guid, uint8_t slot, int32_t spellId, int32_t amounts[3], uint8_t* mask); // Not in the original (F-227)
+ void Spell_C_ZepSetAuraOverride(int32_t spellId, uint8_t mask, const float values[3]); // Not in the original (F-227)
+ void Spell_C_ZepClearAuraOverride(); // Not in the original (F-227)
++void Spell_C_ZepSetOwnBuff(int32_t spellId); // Not in the original (ACI-049); 0 = none
+ uint32_t Spell_C_ZepScalingSources(const SpellRec* spell); // Not in the original (F-227): bit 0 SP, 1 AP, 2+n stat n (F-188 id)
+ int32_t Packet_SMSG_GAMEOBJECT_RESET_STATE(void* param, NETMESSAGE msgId, uint32_t time, CDataStore* msg);
+ int32_t Packet_SMSG_FEIGN_DEATH_RESISTED(void* param, NETMESSAGE msgId, uint32_t time, CDataStore* msg);
+diff --git a/WoW/Source/UIUtil/Tooltip.cpp b/WoW/Source/UIUtil/Tooltip.cpp
+index 86d4597b..fa219769 100644
+--- a/WoW/Source/UIUtil/Tooltip.cpp
++++ b/WoW/Source/UIUtil/Tooltip.cpp
+@@ -4160,7 +4160,11 @@ int32_t SetTooltipUnitAura(CGTooltip* tooltip, ScriptAuraInfo* info) {
+                 Spell_C_ZepSetAuraOverride(zepSpellId, zepMask, values);
+             }
+ 
++            // Not in the original (ACI-049): flag 0x8 = the unit cast this aura on itself
++            bool ownBuff = (flags & 0x8) && unit->m_obj->m_guid.m_guid == ClntObjMgrGetActivePlayer().m_guid;
++            Spell_C_ZepSetOwnBuff(ownBuff ? zepSpellId : 0);
+             tooltip->SetBuff(unit->GetAuraSpellId(slot), level, stackCount, flags, 0, 0);
++            Spell_C_ZepSetOwnBuff(0);
+             Spell_C_ZepClearAuraOverride();
+             AuraData* aura = unit->GetAura(slot);
+ 
+-- 
+2.34.1
+

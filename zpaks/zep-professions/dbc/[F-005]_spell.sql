@@ -151,9 +151,19 @@ WHERE (`effect_apply_aura_name_1` = 207
 --    [BASE,F-044] accidentally set all form casts to index 6 (5 seconds)
 -- ============================================================================
 -- Druid forms: restore to instant (cast_time_index 1 = 0ms)
-UPDATE `spell` SET `cast_time_index` = 1 WHERE `id` = 783;   -- Travel Form
+-- Travel Form: the text reads the speed from effect 2 of passive 5419 (moved there in Part B, ACI-049)
+UPDATE `spell` SET
+    `cast_time_index` = 1,
+    `spell_desc_enus` = REPLACE(`spell_desc_enus`, '$5419s1', '$5419s2'),
+    `spell_tooltip_enus` = REPLACE(`spell_tooltip_enus`, '$5419s1', '$5419s2')
+WHERE `id` = 783;
 
-UPDATE `spell` SET `cast_time_index` = 1 WHERE `id` = 1066;  -- Aquatic Form
+-- Aquatic Form: the text reads the speed from effect 2 of passive 5421 (moved there in Part B, ACI-049)
+UPDATE `spell` SET
+    `cast_time_index` = 1,
+    `spell_desc_enus` = REPLACE(`spell_desc_enus`, '$5421s1', '$5421s2'),
+    `spell_tooltip_enus` = REPLACE(`spell_tooltip_enus`, '$5421s1', '$5421s2')
+WHERE `id` = 1066;
 
 UPDATE `spell` SET `cast_time_index` = 1 WHERE `id` = 33943; -- Flight Form
 
@@ -178,22 +188,6 @@ UPDATE `spell` SET
     `effect_base_points_2` = 19,
     `effect_real_points_per_level_2` = '2.0000000000000000'
 WHERE `id` = 2645;
-
--- ============================================================================
--- 8b. TRAVEL FORM (783) - Tooltip crop bonus + broken $5419s1 fix
---     Section 9 swapped speed from effect 1 -> 2 on passive 5419, breaking
---     the $5419s1 reference. Use variable 182 with $<travelspeed> which
---     references $5419m2 (cross-spell) + crop bonus.
--- ============================================================================
-
--- ============================================================================
--- 8c. AQUATIC FORM (1066) - Tooltip with variable 199 (cross-spell ref to 5421)
---     Section 10 swapped swim speed from E1 -> E2 on passive 5421, breaking
---     the old $5421s1 reference. Use variable 199 with $<swimspeed> which
---     references $5421m2 (cross-spell) + crop + glyph bonus.
---     Cannot reuse variable 184 because 1066's own $m2 is mechanic immunity,
---     not swim speed — need cross-spell refs in a separate variable.
--- ============================================================================
 
 -- ============================================================================
 -- 9. TRAVEL FORM PASSIVE (5419) - Family 14, mask to bit 28
@@ -245,11 +239,9 @@ UPDATE `spell` SET
     `effect_real_points_per_level_2` = '2.0000000000000000',
     `effect_base_points_2` = 19,
     `effect_apply_aura_name_2` = 58,
-    `effect_implicit_target_a_2` = 1
+    `effect_implicit_target_a_2` = 1,
+    `spell_desc_enus` = REPLACE(`spell_desc_enus`, '$s1%', '$s2%')
 WHERE `id` = 5421;
-
--- Aquatic form: description + tooltip with crop and glyph conditional variables
--- Variable 184 defined in [F-005]_spelldescriptionvariables.sql
 
 -- ============================================================================
 -- 11. FLIGHT FORM PASSIVE (33948) - Family 14, mask to bit 28
