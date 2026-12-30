@@ -322,7 +322,7 @@ def _hours(s):
 SLOT = {1: 'Head', 2: 'Neck', 3: 'Shoulder', 4: 'Shirt', 5: 'Chest', 6: 'Waist', 7: 'Legs', 8: 'Feet', 9: 'Wrist',
         10: 'Hands', 11: 'Finger', 12: 'Trinket', 13: 'One-Hand', 14: 'Off Hand', 15: 'Ranged', 16: 'Back',
         17: 'Two-Hand', 19: 'Tabard', 20: 'Chest', 21: 'Main Hand', 22: 'Off Hand', 23: 'Held In Off-hand'}
-ARMOR_TYPE = {1: 'Cloth', 2: 'Leather', 3: 'Mail', 4: 'Plate'}
+ARMOR_TYPE = {1: 'Cloth', 2: 'Leather', 3: 'Mail', 4: 'Plate', 6: 'Shield'}
 PRIMARY = {3: 'Agility', 4: 'Strength', 5: 'Intellect', 6: 'Spirit', 7: 'Stamina'}
 EQUIP = {12: 'Increases defense rating by {}.', 13: 'Increases your dodge rating by {}.',
          14: 'Increases your parry rating by {}.', 15: 'Increases your shield block rating by {}.',
