@@ -127,3 +127,15 @@ CREATE TEMPORARY TABLE _i569_vis16 SELECT * FROM spellvisual WHERE id = 8306;
 UPDATE _i569_vis16 SET id = 90234, cast_kit = 0, impact_kit = 0, missile_model = 90133, missile_motion = 38, missile_cast_offset_z = 1.5;
 INSERT INTO spellvisual SELECT * FROM _i569_vis16;
 DROP TEMPORARY TABLE _i569_vis16;
+
+-- == Captain Greenskin, Heroic + Mythic: Powder Keg Fuse ==
+-- 90236 he lights the fuse, 90237 a piece of fuse, 90238 the spark. The blast uses Mr. Smite's 90224.
+DELETE FROM spellvisual WHERE id BETWEEN 90236 AND 90238;
+CREATE TEMPORARY TABLE _i569_vis17 SELECT * FROM spellvisual WHERE id = 8182;
+UPDATE _i569_vis17 SET id = 90236, precast_kit = 90246, cast_kit = 0, state_kit = 0;
+INSERT INTO spellvisual SELECT * FROM _i569_vis17;
+UPDATE _i569_vis17 SET id = 90237, precast_kit = 0, state_kit = 90247;
+INSERT INTO spellvisual SELECT * FROM _i569_vis17;
+UPDATE _i569_vis17 SET id = 90238, state_kit = 90248;
+INSERT INTO spellvisual SELECT * FROM _i569_vis17;
+DROP TEMPORARY TABLE _i569_vis17;

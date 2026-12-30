@@ -324,7 +324,34 @@ def paint_rotpuddle(n, half, radius, seed=1, **_):
     return _rgba(for_screen(rgb), .9 * (1 - _smooth(r, edge - .3, edge + .05)))
 
 
-PAINT = {'pool': paint_pool, 'burning': paint_burning, 'sawring': paint_sawring, 'dashring': paint_dashring,
+def paint_fuse(n, box, length, half_width, **_):
+    """A piece of rope fuse along X, centred: twisted strands, black powder shadow, a faint red glow so it is found quickly.
+    The twist repeats once per yard, so whole-yard pieces laid end to end join up."""
+    rows, cols = n * 4, n
+    x = (box[0] + (np.arange(rows) + .5) / rows * (box[1] - box[0]))[:, None]
+    y = (-box[2] + (np.arange(cols) + .5) / cols * 2 * box[2])[None, :]
+    d = np.abs(y)
+    ends = 1 - _smooth(np.abs(x), length / 2, length / 2 + .02)
+    rope = 1 - _smooth(d, half_width - .02, half_width + .02)
+    twist = .5 + .5 * np.sin(2 * np.pi * (6 * x + 2.2 * y / half_width / 2))
+    light = (.55 + .45 * twist) * (1 - .45 * (d / half_width).clip(0, 1) ** 2)
+    shadow = .75 * (1 - _smooth(d, half_width, half_width + .1))
+    glow = .5 * (1 - _smooth(d, half_width, box[2] - .05))
+    k = (light * rope)[..., None]
+    g = ((1 - rope) * (1 - shadow / .75))[..., None]
+    rgb = (1 - g) * (np.array([30, 16, 8]) + k * np.array([205, 160, 92])) + g * np.array([215, 60, 16])
+    return _rgba(for_screen(rgb), np.maximum(np.maximum(.98 * rope, shadow), glow) * ends)
+
+
+def paint_glow(n, half, radius, **_):
+    """Firelight on the ground: a hot yellow middle that fades to orange and out."""
+    r, _ang = _polar(n, half)
+    v = (1 - _smooth(r, 0, radius))[..., None]
+    rgb = (1 - v) * np.array([235, 80, 12]) + v * np.array([255, 225, 130])
+    return _rgba(for_screen(rgb), .9 * v[..., 0])
+
+
+PAINT = {'fuse': paint_fuse, 'glow': paint_glow, 'pool': paint_pool, 'burning': paint_burning, 'sawring': paint_sawring, 'dashring': paint_dashring,
          'anchorring': paint_anchorring, 'lane': paint_lane, 'molten': paint_molten,
          'stew': paint_stew, 'rotring': paint_rotring, 'rotpuddle': paint_rotpuddle}
 FONT = '/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf'

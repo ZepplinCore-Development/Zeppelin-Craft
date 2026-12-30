@@ -70,3 +70,13 @@ INSERT INTO spellvisualeffectname SELECT * FROM _i569_evn7;
 UPDATE _i569_evn7 SET id = 90135, name = 'Item: Rotten Ingredients (I-569)', scale = 0.6, min_allowed_scale = 0.6, max_allowed_scale = 0.6;
 INSERT INTO spellvisualeffectname SELECT * FROM _i569_evn7;
 DROP TEMPORARY TABLE _i569_evn7;
+
+-- == Captain Greenskin, Heroic + Mythic: Powder Keg Fuse ==
+-- 90136 a 2 yd piece of fuse, 90137 the fire that runs along it.
+DELETE FROM spellvisualeffectname WHERE id IN (90136, 90137);
+CREATE TEMPORARY TABLE _i569_evn8 SELECT * FROM spellvisualeffectname WHERE id = 3434;
+UPDATE _i569_evn8 SET id = 90136, name = 'Powder Keg Fuse (I-569)', file_name = 'SPELLS\\Zep_Fuse.mdx', scale = 1, min_allowed_scale = 1, max_allowed_scale = 1;
+INSERT INTO spellvisualeffectname SELECT * FROM _i569_evn8;
+UPDATE _i569_evn8 SET id = 90137, name = 'Powder Keg Fuse Spark (I-569)', file_name = 'SPELLS\\Zep_FuseSpark.mdx';
+INSERT INTO spellvisualeffectname SELECT * FROM _i569_evn8;
+DROP TEMPORARY TABLE _i569_evn8;

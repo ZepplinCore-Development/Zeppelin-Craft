@@ -159,3 +159,18 @@ INSERT INTO spellvisualkit SELECT * FROM _i569_kit19;
 UPDATE _i569_kit19 SET id = 90245, base_effect = 90134, sound_id = 1575;
 INSERT INTO spellvisualkit SELECT * FROM _i569_kit19;
 DROP TEMPORARY TABLE _i569_kit19;
+
+-- == Captain Greenskin, Heroic + Mythic: Powder Keg Fuse ==
+-- 90246 he bends down with a torch (stock effect 3032) in his hand: anim 123 UseStandingLoop, sizzle sound.
+-- 90247 a piece of fuse on the ground, 90248 the spark + the sizzle sound of burning powder.
+DELETE FROM spellvisualkit WHERE id BETWEEN 90246 AND 90248;
+CREATE TEMPORARY TABLE _i569_kit20 SELECT * FROM spellvisualkit WHERE id = 90226;
+UPDATE _i569_kit20 SET id = 90246, right_hand_effect = 3032;
+INSERT INTO spellvisualkit SELECT * FROM _i569_kit20;
+DROP TEMPORARY TABLE _i569_kit20;
+CREATE TEMPORARY TABLE _i569_kit21 SELECT * FROM spellvisualkit WHERE id = 8044;
+UPDATE _i569_kit21 SET id = 90247, base_effect = 90136;
+INSERT INTO spellvisualkit SELECT * FROM _i569_kit21;
+UPDATE _i569_kit21 SET id = 90248, base_effect = 90137, sound_id = 6763;
+INSERT INTO spellvisualkit SELECT * FROM _i569_kit21;
+DROP TEMPORARY TABLE _i569_kit21;
