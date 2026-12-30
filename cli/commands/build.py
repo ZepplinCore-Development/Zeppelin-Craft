@@ -1405,12 +1405,12 @@ def build_journal(ctx, report, gaps, gaps_tsv, instance, abilities, skulls):
       zep build journal --abilities -i "Utgarde Keep"   # raw boss casts with source and timing
 
     \b
-    Adding an instance to the cast-built journal (every 5-man is on it; raids one by one, Molten Core and Blackwing Lair so far): add the map to
+    Adding an instance to the cast-built journal (every 5-man is on it; raids one by one, Molten Core, Blackwing Lair and Ahn'Qiraj Ruins so far): add the map to
     journal_boss_spells.json, compare --abilities -i NAME with the SmartAI rows and C++ scripts, fix what is read
     wrong in boss_spells (never boss by boss), and look for `loot -` in `zep build journal-check -i NAME`
     before the ship. `casters` there = whose casts an encounter shows; `texts` = our words for a server-side
     spell whose data says nothing (texts take the client's DBC values: check SpellInfoCorrections.cpp
-    before writing a $ radius or duration), `extra` = a cast a spell script makes on the boss; open one gap issue from --gaps -i NAME (ACF-248 / ACF-252).
+    before writing a $ radius or duration), `extra` = a cast a spell script makes on the boss, `timing` = a timing the script hides in a phase; open one gap issue from --gaps -i NAME (ACF-248 / ACF-252).
     """
     from lib import journal
     zpak_dir = ctx.obj['craft_root'] / 'zpaks' / 'zep-options'

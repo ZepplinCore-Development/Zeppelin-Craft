@@ -17,7 +17,7 @@ what its AI casts (Mr. Smite lists Thrash + Nimble Reflexes there; his script ca
 
 journal_boss_spells.json can name the casters of an encounter (`casters`) and script variables that hold a partner
 whose casts belong to the same fight (`partners`: Krick in boss_ick), casts a spell script makes on the boss (`extra`:
-ScriptName -> spell -> when), and the words for a cast whose spell data says nothing (`texts`, see told()).
+ScriptName -> spell -> when), a timing the reader cannot see (`timing`, same shape: a cast of one phase), and the words for a cast whose spell data says nothing (`texts`, see told()).
 
 Limits: spells cast by the creature's summons are not followed; ALE (Lua) scripts are not read; C++ spells that
 come only from a header outside the quoted includes are missed.
@@ -46,7 +46,7 @@ _CONFIG = None
 def _config() -> dict:
     global _CONFIG
     if _CONFIG is None:
-        _CONFIG = {'casters': {}, 'partners': {}, 'extra': {}, 'texts': {}, **json.loads(CONFIG_FILE.read_text())}
+        _CONFIG = {'casters': {}, 'partners': {}, 'extra': {}, 'timing': {}, 'texts': {}, **json.loads(CONFIG_FILE.read_text())}
     return _CONFIG
 
 
@@ -654,6 +654,19 @@ def _auras(db, entries: Set[int], out: Dict[int, Dict[int, Ability]]):
                 _add(out[r['entry']], int(x), 'aura', 'passive')
 
 
+def _timing(db, entries: Set[int], out: Dict[int, Dict[int, Ability]]):
+    """The timings we wrote down because the script hides them in a phase (Ayamiss' Lash on the ground, `timing`)."""
+    timing = _config()['timing']
+    if not timing:
+        return
+    names = ','.join(f"'{n}'" for n in timing)
+    for r in db.w(f"SELECT entry, ScriptName n FROM creature_template WHERE ScriptName IN ({names}) "
+                  f"AND entry IN ({','.join(map(str, sorted(entries)))})"):
+        for spell, when in timing[r['n']].items():
+            if int(spell) in out[r['entry']]:
+                out[r['entry']][int(spell)].when = [when]
+
+
 def base_entries(db, entries) -> Dict[int, int]:
     """Difficulty clone -> the creature whose AI it runs (difficulty_entry_N points at it), others -> themselves."""
     out = {e: e for e in entries}
@@ -682,6 +695,7 @@ def boss_abilities(db, entries) -> Dict[int, List[Ability]]:
         _cpp(db, ents, out)
         _extra(db, ents, out)
         _auras(db, ents, out)
+        _timing(db, ents, out)
     for d in out.values():
         for a in d.values():
             a.when = _tidy(a.when)

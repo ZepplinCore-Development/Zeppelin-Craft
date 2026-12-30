@@ -1,5 +1,5 @@
 {
-  "_comment": "ACF-248 / ACI-561 / ACI-663: instances (map ids) whose journal abilities come from what our bosses cast (cli/lib/boss_spells.py: SmartAI + C++ script + template auras) instead of the retail list. The other raids keep the retail text. casters = map -> encounter -> {header: creature entry} when the fight is not simply the loot creature's (one creature = no header). partners = ScriptName -> variables in that script holding a partner whose casts belong to the page. extra = ScriptName -> spell -> when: casts a spell script makes on the boss. texts = spell -> what the page says when the spell data does not (a server-side spell with a C++ spell script): text ($19516s1 = our numbers), name, when (instead of the timing read from the script), like (the spell whose icon and tooltip it shows), icon (only the icon of that spell), or hide (why it is not an ability). Write them from the script, never from memory.",
+  "_comment": "ACF-248 / ACI-561 / ACI-663: instances (map ids) whose journal abilities come from what our bosses cast (cli/lib/boss_spells.py: SmartAI + C++ script + template auras) instead of the retail list. The other raids keep the retail text. casters = map -> encounter -> {header: creature entry} when the fight is not simply the loot creature's (one creature = no header). partners = ScriptName -> variables in that script holding a partner whose casts belong to the page. extra = ScriptName -> spell -> when: casts a spell script makes on the boss. timing = ScriptName -> spell -> when, instead of the timing read from the script (a cast of one phase only). texts = spell -> what the page says when the spell data does not (a server-side spell with a C++ spell script): text ($19516s1 = our numbers), name, when (instead of the timing read from the script), like (the spell whose icon and tooltip it shows), icon (only the icon of that spell), or hide (why it is not an ability). Write them from the script, never from memory.",
   "maps": [
     33,
     34,
@@ -23,6 +23,7 @@
     409,
     429,
     469,
+    509,
     540,
     542,
     543,
@@ -122,9 +123,33 @@
     },
     "boss_victor_nefarius": {
       "22653": "10 sec after the pull"
+    },
+    "boss_kurinnaxx": {
+      "25648": "every 5-15 sec"
+    }
+  },
+  "timing": {
+    "boss_ayamiss": {
+      "3391": "below 70% health, every 16 sec",
+      "25852": "below 70% health, every 8-15 sec",
+      "25748": "in the air, above 70% health, every 2-3 sec"
+    },
+    "boss_buru": {
+      "96": "above 20% health, every 5 sec",
+      "1834": "above 20% health, every 9 sec",
+      "20512": "below 20% health, every 6 sec"
     }
   },
   "texts": {
+    "96": {
+      "text": "A melee hit that also makes the target bleed for $96s2 damage every $96t2 sec for $96d. Stacks up to 20 times."
+    },
+    "1557": {
+      "text": "He breaks out of his shell: he loses Thorns and Gathering Speed, forgets all threat and runs $1557s1% faster. The Buru Eggs that are left burst, and a Hive'Zara Hatchling comes out of each."
+    },
+    "1834": {
+      "text": "He runs $1834s1% faster with each cast, up to 20 times. When he kills a player or the raid destroys a Buru Egg, he slows down again and goes after a random player."
+    },
     "16337": {
       "hide": "Blackrock Spire: he casts it on Gyth"
     },
@@ -167,6 +192,9 @@
       "name": "Massive Eruption",
       "text": "Makes one of the Firesworn explode, banished or not. It dies, deals $20483s1 Fire damage to all enemies within 30 yards and knocks them back.",
       "like": 20483
+    },
+    "20512": {
+      "text": "Inflicts $20512s1 Nature damage every $20512t1 sec to all enemies for $20512d. Stacks up to 20 times."
     },
     "20544": {
       "hide": "makes the Core Ragers hold on to their target; nothing to see"
@@ -328,6 +356,85 @@
       "text": "A Firesworn more than 40 yards away from Garr deals $23492s1% more damage and can no longer be banished.",
       "like": 23492,
       "when": "passive"
+    },
+    "24721": {
+      "hide": "the new look at 20% health; Full Speed tells of it"
+    },
+    "25176": {
+      "text": "Ossirian deals $25176s1% more Physical damage. An Ossirian Crystal used near him takes this away for $25177d and makes him take twice the damage from one random school: Fire, Frost, Nature, Arcane or Shadow.",
+      "when": "on pull, and again when a crystal's effect ends"
+    },
+    "25184": {
+      "name": "Speed Burst",
+      "text": "Doubles his running speed for the rest of the fight.",
+      "icon": 2983,
+      "when": "10 sec after the pull"
+    },
+    "25188": {
+      "text": "Inflicts $25188s1 Physical damage to all enemies within 20 yards and knocks them back."
+    },
+    "25195": {
+      "text": "Curses all enemies within 45 yards for $25195d: they cast spells 75% slower and can only speak Demonic."
+    },
+    "25599": {
+      "text": "All enemies lose half of the health they have left (100 at least) and are knocked back. General Rajaxx forgets all threat."
+    },
+    "25640": {
+      "text": "Anyone who hits him in melee takes 177 Nature damage.",
+      "when": "on pull, until 20% health"
+    },
+    "25646": {
+      "text": "Reduces the healing the target receives by 10% for $25646d. Stacks up to 10 times."
+    },
+    "25648": {
+      "text": "A trap opens under a random player, not the one he is fighting. After 5 sec it goes off: $25656s1 Nature damage to all enemies within 6 yards. For $25656d they cannot cast spells and their chance to hit is reduced by 75%.",
+      "like": 25656
+    },
+    "25672": {
+      "text": "Inflicts $25672s1 Arcane damage to all enemies within 45 yards and knocks them back.",
+      "when": "each time his mana is full"
+    },
+    "25676": {
+      "name": "Drain Mana",
+      "text": "Takes $25671s1 mana from each of up to 6 random players and gives him twice that amount.",
+      "like": 25671
+    },
+    "25684": {
+      "name": "Summon Mana Fiends",
+      "text": "Three Mana Fiends appear around him. They cast Arcane Explosion and interrupt casters with Counterspell.",
+      "icon": 25681,
+      "when": "with each Energize"
+    },
+    "25685": {
+      "text": "Turns to stone: he cannot move or attack, but gains $25685s2 mana every sec. He wakes after 90 sec, or sooner when his mana is full or all Mana Fiends are dead.",
+      "when": "90 sec after the pull and after each time he wakes"
+    },
+    "25708": {
+      "name": "Hive'Zara Swarmers",
+      "text": "Swarmers gather in the air, one after another. When 28 are there, they all attack at once, each a random player.",
+      "icon": 25749,
+      "when": "one every 2.4-3.6 sec"
+    },
+    "25725": {
+      "text": "Throws a random player onto the altar and stuns them for $25725d. A Hive'Zara Larva crawls towards the altar. If it arrives while it is alive, it eats the player, who dies, and a Hive'Zara Hornet comes out."
+    },
+    "25749": {
+      "text": "Inflicts $25749s1 Nature damage to all enemies."
+    },
+    "25844": {
+      "hide": "the signal for the Swarmers to attack"
+    },
+    "25852": {
+      "text": "Stuns the target for $25852d."
+    },
+    "26538": {
+      "hide": "the larva of Paralyze"
+    },
+    "26539": {
+      "hide": "the larva of Paralyze"
+    },
+    "27630": {
+      "hide": "drops the Large Obsidian Chunk when he dies"
     },
     "49576": {
       "text": "Death Knights: Nefarian pulls every player to him.",
