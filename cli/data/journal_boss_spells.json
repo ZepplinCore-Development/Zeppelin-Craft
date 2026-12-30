@@ -157,7 +157,7 @@
       "hide": "the orb's part of the explosion"
     },
     "20038": {
-      "text": "Kills all players within $20038a1 yards.",
+      "text": "Kills every player in the raid, wherever they stand.",
       "when": "if he dies before all eggs are destroyed"
     },
     "20478": {
