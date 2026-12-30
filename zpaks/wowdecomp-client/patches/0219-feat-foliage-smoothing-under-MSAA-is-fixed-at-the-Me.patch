@@ -1,0 +1,99 @@
+From 3c01f48203047d1c50d73f2e5629f7bd61a81793 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Thu, 31 Dec 2026 00:39:08 +0800
+Subject: [PATCH] feat: foliage smoothing under MSAA is fixed at the Medium
+ look, no player setting (ACI-442)
+
+- hdAlphaAA and hdAlphaAASharp are gone, so a value saved by the removed Foliage Smoothing slider changes nothing.
+- Every multisampled pass reads the texture's alpha at each sample (what Medium did).
+- hdFoliageAATest (0 off, 1 low, 2 medium, 3 high) picks another step for tests; it is not saved.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
+---
+ .../Gx/CGxDeviceVulkan/hd/HdVulkanAlphaAA.cpp | 25 +++++++++++--------
+ .../Gx/CGxDeviceVulkan/hd/HdVulkanAlphaAA.h   |  4 +--
+ 2 files changed, 17 insertions(+), 12 deletions(-)
+
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanAlphaAA.cpp b/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanAlphaAA.cpp
+index 039b691c..2c216722 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanAlphaAA.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanAlphaAA.cpp
+@@ -1,5 +1,7 @@
+ // SPDX-License-Identifier: GPL-3.0-or-later
+-// Zeppelin I-442: hdAlphaAA -- antialiasing of the alpha test on the multisampled Vulkan passes (I-442's MSAA).
++// Zeppelin I-442: antialiasing of the alpha test on the multisampled Vulkan passes (I-442's MSAA). There is no player
++// setting (Justin, 2026-12-30): every multisampled pass uses remedy 1 with the texture's alpha read at each sample
++// ("Medium"). The console CVar hdFoliageAATest picks another remedy for tests; it is never saved.
+ //
+ // The engine's alpha test reaches Vulkan as a discard in every pixel module (translated stock shaders, the HD blobs
+ // such as HdGrass, ff.frag, combiners_mod.frag): `if (misc.x > 0 && a < misc.x) discard`, misc.x = alphaRef / 255 from
+@@ -25,8 +27,7 @@
+ 
+ namespace HD::VulkanAlphaAA {
+ namespace {
+-CVar* mode = nullptr;
+-CVar* sharp = nullptr;   // Zeppelin F-223A
++CVar* test = nullptr;
+ CVar* info = nullptr;
+ CVar* gbuffer = nullptr; // Zeppelin ACI-475
+ CVar* lite = nullptr;
+@@ -59,10 +60,12 @@ static void RegisterCVars() {
+     if (!recordThread)
+         recordThread = Var("hdVkRecordThread", "HD (Vulkan): 1 records the draws' binds and draw calls on a second CPU thread while the game's "
+                            "thread prepares the next (same picture, less frame time); 0 records them on the game's thread", "1");
+-    if (!mode) {
+-        mode = Var("hdAlphaAA", "HD: Vulkan MSAA on alpha-tested grass/leaves: 0 off, 1 alpha to coverage, 2 supersampled alpha test", "2");
++    // Zeppelin ACI-442: a new name and flag 0x80 (not archived), so a hdAlphaAA / hdAlphaAASharp line left in an old
++    // Config.wtf by the removed Foliage Smoothing slider changes nothing.
++    if (!test) {
++        test = Var("hdFoliageAATest", "HD (Vulkan): tests only, not saved: smoothing of cut-out grass, leaves and fences under MSAA: 0 off, 1 texture "
++                   "alpha read at two points, 2 at each sample (what players get), 3 the whole shader run per sample", "2", 0x80);
+         info = Var("hdAlphaAAInfo", "HD: alpha-test antialiasing status", "off", 0x80);
+-        sharp = Var("hdAlphaAASharp", "HD: coverage edges (hdAlphaAA 1): 0 plain alpha to coverage / 1 texture alpha read at two points -> sample mask (ground grass: sharpened) / 2 analytic (alpha slope at each sample -> sample mask) / 3 texture alpha read at each sample -> sample mask (default)", "3");
+     }
+ }
+ static HD::StartupCVars s_startupCVars(&RegisterCVars);
+@@ -77,10 +80,12 @@ void UpdateMsaaGBuffer() {
+ void Update() {
+     RegisterCVars();
+     wxlvk::vk::pipelines::SetRecordThread(recordThread && recordThread->m_intValue != 0);   // Zeppelin ACI-475
+-    const uint32_t style = !sharp ? 3u : sharp->m_intValue <= 0 ? 0u : sharp->m_intValue >= 3 ? 3u : sharp->m_intValue == 2 ? 2u : 1u;
++    // Zeppelin ACI-442: the step -> SetAlphaAA mode (0 / 1 / 1 / 2) and SetAlphaAASharp style (1 for step 1, else 3)
++    const int step = !test ? 2 : test->m_intValue < 0 ? 0 : test->m_intValue > 3 ? 3 : test->m_intValue;
++    const uint32_t style = step == 1 ? 1u : 3u;
++    const uint32_t requested = step == 0 ? 0u : step == 3 ? 2u : 1u;
+     wxlvk::vk::pipelines::SetAlphaAASharp(style);
+-    const int requested = mode ? mode->m_intValue : 0;
+-    const uint32_t used = wxlvk::vk::pipelines::SetAlphaAA(requested > 0 ? static_cast<uint32_t>(requested) : 0u);
++    const uint32_t used = wxlvk::vk::pipelines::SetAlphaAA(requested);
+     const uint32_t samples = wxlvk::native::present::MultisampleCount();
+     // Zeppelin F-223A: the draws it reached, averaged over about a second of frames (shown in the status line)
+     static uint32_t frames = 0, taken = 0, missed = 0, shownTaken = 0, shownMissed = 0;
+@@ -101,7 +106,7 @@ void Update() {
+     else if (used == 0)
+         std::snprintf(line, sizeof line, "off");
+     else
+-        std::snprintf(line, sizeof line, "%s at %ux%s: %u draws, %u missed", used == 2 ? "supersampled alpha test" : style == 3 ? "coverage from per-sample texture alpha" : style == 2 ? "analytic coverage" : style == 1 ? "coverage from texture alpha at two points" : "alpha to coverage", samples,
++        std::snprintf(line, sizeof line, "%s at %ux%s: %u draws, %u missed", used == 2 ? "supersampled alpha test" : style == 3 ? "coverage from per-sample texture alpha" : "coverage from texture alpha at two points", samples,
+                       requested == 2 && used == 1 ? " (no sampleRateShading)" : "", shownTaken, shownMissed);
+     Info(line);
+ }
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanAlphaAA.h b/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanAlphaAA.h
+index 82572ab4..a90d0792 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanAlphaAA.h
++++ b/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanAlphaAA.h
+@@ -1,8 +1,8 @@
+ // SPDX-License-Identifier: GPL-3.0-or-later
+-// Zeppelin I-442: hdAlphaAA, antialiasing of the alpha test (grass, leaves, fences) on the multisampled Vulkan passes.
++// Zeppelin I-442: antialiasing of the alpha test (grass, leaves, fences) on the multisampled Vulkan passes.
+ #pragma once
+ namespace HD::VulkanAlphaAA {
+-// Reads hdAlphaAA (registering it on first use) and hands it to the pipelines (wxlvk::vk::pipelines::SetAlphaAA);
++// Hands the fixed foliage step (or the test CVar hdFoliageAATest) to the pipelines (wxlvk::vk::pipelines::SetAlphaAA);
+ // sets hdAlphaAAInfo. Called before the world scene and the glue's model scene, so a change applies next frame.
+ void Update();
+ // Zeppelin I-442: reads hdMsaaGBuffer (registering it on first use) and hands it to the device
+-- 
+2.34.1
+

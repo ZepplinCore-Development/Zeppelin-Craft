@@ -458,23 +458,14 @@ local PAGES = {
 		-- Zeppelin F-223A: all the anti-aliasing on its own page, Multisampling included (the stock drop-down, moved
 		-- here from the Display page below; user, 2026-11-05). topSpace leaves room for it above the columns.
 		name = "ZepVideoAAPanel", title = "Anti-Aliasing", topSpace = 56,
-		subText = "Multisampling, smoothing of foliage and edges, and temporal anti-aliasing.",
+		subText = "Multisampling, edge smoothing and temporal anti-aliasing.",
 		columns = {
 			{
 				-- Zeppelin ACI-475 (I-442): the G-buffer drawn multisampled with the world (HdVulkanAlphaAA.cpp UpdateMsaaGBuffer).
 				C{ cvar = "hdMsaaGBuffer", text = "Effects With Multisampling", vulkan = true,
 				   info = "Lets soft sun shadows, finer ambient occlusion and Temporal AA Medium and High work with Multisampling. Off, they are greyed out or simpler while Multisampling is on.",
 				   cost = "about 230 MB GPU memory at 1080p 4x; 2.1x the frame time on the F-219 iGPU." },
-				-- Zeppelin ACI-475 (user, 2026-12-13): Foliage AA and Coverage Edges folded into one quality slider.
-				P{ key = "zepFoliageAA", needs = "hdAlphaAA", scene = "grass", text = "Foliage Smoothing", minValue = 0, maxValue = 3, valueStep = 1, names = QUALITY_OFF_HIGH, vulkan = true,
-				   steps = { [0] = { hdAlphaAA = 0 }, { hdAlphaAA = 1, hdAlphaAASharp = 1 }, { hdAlphaAA = 1, hdAlphaAASharp = 3 }, { hdAlphaAA = 2 } },
-				   read = function (get)
-					   local mode = get("hdAlphaAA");
-					   if ( mode == "0" ) then return 0; elseif ( mode == "1" ) then return get("hdAlphaAASharp") == "3" and 2 or 1; end
-					   return 3;
-				   end,
-				   info = "Smooths the jagged edges of grass, leaves and fences. Low: crisp edges. Medium: thin blades stay fine. High: the most exact. Needs Multisampling above 1 (top of this page).",
-				   cost = "High about 1.4 to 3.1 ms GPU per frame at 4K with 4x MSAA; Low and Medium a small fraction of that." },
+				-- Zeppelin ACI-442: no Foliage Smoothing control: Multisampling always smooths cut-out edges (HdVulkanAlphaAA.cpp).
 				-- Zeppelin F-223A: CMAA2 (Intel, Apache-2.0) on the finished world, after MSAA (hd/HdVulkanCMAA2.cpp).
 				C{ cvar = "hdCMAA", text = "Edge Smoothing (CMAA2)", vulkan = true,
 				   info = "Smooths the jagged edges Multisampling leaves: the water's edge along the shore, leaves and fences against the sky. Works with or without Multisampling. Does not stop the shimmer of moving grass.",
