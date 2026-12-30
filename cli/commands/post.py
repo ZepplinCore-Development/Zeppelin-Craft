@@ -55,7 +55,7 @@ def post_add(kind, refs, refresh):
     else:
         if len(refs) < 2:
             raise click.ClickException('rare needs ZONE_NAME then one or more rare keys')
-        items = [pq.rare_item(refs[0], k) for k in refs[1:]]
+        items = [pq.rare_item(refs[0], k, redraw=refresh) for k in refs[1:]]
     try:
         pq.add(items, refresh=refresh)
     except ValueError as e:

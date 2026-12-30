@@ -8,6 +8,7 @@ by any creature before the rare) is fine: the pane comes from the model, the ski
 """
 from __future__ import annotations
 
+import fcntl
 import hashlib
 import json
 import math
@@ -302,6 +303,17 @@ CARDS = Path(os.environ.get('ZEP_QUEST_RENDER_DIR', CRAFT.parent / 'quest-render
 MANIFEST = CARDS / 'manifest.json'
 
 
+def _manifest_update(entry, **fields):
+    """Merge fields into one rare's manifest row under a lock, so cards can be drawn in parallel."""
+    with open(MANIFEST.with_suffix('.lock'), 'w') as fh:
+        fcntl.flock(fh, fcntl.LOCK_EX)
+        man = json.loads(MANIFEST.read_text()) if MANIFEST.exists() else {}
+        man.setdefault(str(entry), {}).update(fields)
+        tmp = MANIFEST.with_suffix('.tmp')
+        tmp.write_text(json.dumps(man, indent=1))
+        tmp.replace(MANIFEST)
+
+
 def _hours(s):
     h = s / 3600
     return f'{h:g} h' if h >= 1 else f'{s // 60} min'
@@ -561,12 +573,12 @@ def zone_map(plan, i, width):
 
 def _route_note(r):
     """Movement line under the respawn line: patrol spread from the real route (Heartrazor's stock path
-    spans ~100 yd: 'long patrol' was wrong), else camps / nothing for a fixed spot."""
+    spans ~100 yd: 'long patrol' was wrong), else several spots / nothing for a fixed one."""
     if r.get('path'):
         pts = r['path']   # spread, not walked length: a short path walked back and forth is still short
         yd = max(math.dist(a[:2], b[:2]) for a in pts for b in pts)
         return 'Roams a long patrol' if yd >= 500 else 'Patrols a short route'
-    return 'Turns up at one of several camps' if len(r.get('points') or []) > 1 else ''
+    return 'Turns up at one of several spots' if len(r.get('points') or []) > 1 else ''
 
 
 def card(plan, i, log=print):
@@ -639,9 +651,7 @@ def card(plan, i, log=print):
     f = CARDS / f"{I['entry']}_{r['key']}.png"
     out.save(f)
     shot.unlink(missing_ok=True)
-    man = json.loads(MANIFEST.read_text()) if MANIFEST.exists() else {}
-    man.setdefault(str(I['entry']), {}).update(file=str(f), hash=plan_hash(plan, i), model=info)
-    MANIFEST.write_text(json.dumps(man, indent=1))
+    _manifest_update(I['entry'], file=str(f), hash=plan_hash(plan, i), model=info)
     return f
 
 
@@ -655,13 +665,13 @@ def _item_name(entry):
     return _q(f"SELECT entry, name FROM item_template WHERE entry = {int(entry)}")[0][1]
 
 
-def payload(plan, i, log=print):
-    """(Discord message, card PNG) for rare i; re-renders a card whose plan changed."""
+def payload(plan, i, log=print, redraw=False):
+    """(Discord message, card PNG) for rare i; re-renders a card whose plan changed (redraw=True: always)."""
     from lib import rare as rl
     _, r, I = rl.entries(plan)[i]
     man = json.loads(MANIFEST.read_text()) if MANIFEST.exists() else {}
     ent = man.get(str(I['entry']), {})
-    if ent.get('hash') != plan_hash(plan, i) or not Path(ent.get('file', '')).exists():
+    if redraw or ent.get('hash') != plan_hash(plan, i) or not Path(ent.get('file', '')).exists():
         card(plan, i, log=log)
         ent = json.loads(MANIFEST.read_text())[str(I['entry'])]
     png = Path(ent['file'])
@@ -682,10 +692,8 @@ def payload(plan, i, log=print):
 
 
 def mark_posted(entry, plan, i, at=None, message_id=None):
-    man = json.loads(MANIFEST.read_text()) if MANIFEST.exists() else {}
-    man.setdefault(str(entry), {})['posted'] = dict(hash=plan_hash(plan, i), message=message_id,
-                                                    at=at or __import__('time').strftime('%Y-%m-%d %H:%M:%S'))
-    MANIFEST.write_text(json.dumps(man, indent=1))
+    _manifest_update(entry, posted=dict(hash=plan_hash(plan, i), message=message_id,
+                                        at=at or __import__('time').strftime('%Y-%m-%d %H:%M:%S')))
 
 
 def post(plan, i, dry_run=False, channel=None, log=print):

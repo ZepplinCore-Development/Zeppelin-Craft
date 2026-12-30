@@ -116,7 +116,8 @@ def quest_item(qid: int) -> dict:
     return _item('quest', str(qid), payload, png)
 
 
-def rare_item(zone_name: str, key: str) -> dict:
+def rare_item(zone_name: str, key: str, redraw=False) -> dict:
+    """redraw=True draws the card again even if the rare's plan is unchanged (the drawing code or text changed)."""
     from lib import rare as rl
     from lib import rare_render as rr
     plan = json.loads(rl.plan_path(zone_name).read_text())
@@ -124,7 +125,7 @@ def rare_item(zone_name: str, key: str) -> dict:
     i = next((n for n, e in enumerate(ent) if e[0] == key), None)
     if i is None:
         raise ValueError(f"no rare '{key}' in {zone_name}: {[e[0] for e in ent]}")
-    payload, png = rr.payload(plan, i, log=lambda s: None)
+    payload, png = rr.payload(plan, i, log=lambda s: None, redraw=redraw)
     it = _item('rare', str(ent[i][2]['entry']), payload, png)
     it['plan'] = dict(zone=zone_name, key=key)
     return it
