@@ -199,21 +199,42 @@ def paint_molten(n, box, start, length, half_width, seed=1, **_):
     return _rgba(rgb, inside * .97)
 
 
+SEEN_GAIN, SEEN_CHROMA = 1.354, 1.667
+
+
+def seen(rgb):
+    """Texture colour -> colour on the screen. The client shows a ground picture brighter and more saturated than its
+    texture; fitted on the first soup pool (152 74 16 came out as 225 95 17)."""
+    rgb = np.asarray(rgb, np.float32)
+    lum = (rgb @ np.array([.3, .59, .11], np.float32))[..., None]
+    return np.clip(SEEN_GAIN * lum + SEEN_CHROMA * (rgb - lum), 0, 255)
+
+
+def for_screen(rgb):
+    """Reverse of `seen`: the texture colour that shows up as `rgb`."""
+    rgb = np.asarray(rgb, np.float32)
+    lum = (rgb @ np.array([.3, .59, .11], np.float32))[..., None]
+    return np.clip(lum / SEEN_GAIN + (rgb - lum) / SEEN_CHROMA, 0, 255)
+
+
 def paint_stew(n, half, radius, seed=1, **_):
-    """Hot stew: glossy brown broth spilled with an uneven edge and splashes, vegetables, steam-lit bubbles; ends at `radius`."""
+    """Hot stew: glossy brown broth spilled with an uneven edge and splashes, vegetables, bubbles; ends at `radius`.
+
+    Colours here are the ones wanted on the screen (`for_screen` at the end). Keep the broth a dull brown: orange with a
+    bright rim reads as lava (ACI-569)."""
     r, ang = _polar(n, half)
     edge = radius - .08 + _wobble(ang, seed, .2) + _wobble(ang * 3, seed + 9, .06)   # the real edge is `radius`
     inside = 1 - _smooth(r, edge - .16, edge + .05)
     v = _noise(n, 9, seed + 1) * .55 + _noise(n, 21, seed + 2) * .45
     k = _smooth(v, .3, .7)[..., None]
-    rgb = (1 - k) * np.array([122, 50, 12]) + k * np.array([192, 94, 24])
+    rgb = (1 - k) * np.array([98, 57, 24]) + k * np.array([156, 100, 46])
     swirl = np.abs(np.sin(r * 2.6 + ang * 2 + 5 * _noise(n, 6, seed + 3)))
     s = (.22 * _smooth(swirl, .9, .99))[..., None]
-    rgb = (1 - s) * rgb + s * np.array([246, 170, 62])
+    rgb = (1 - s) * rgb + s * np.array([194, 142, 76])
     # wet shine: thin pale glints along the ripples
     glint = (1 - _smooth(np.abs(_noise(n, 14, seed + 7) - .5), .0, .022)) * _smooth(_noise(n, 8, seed + 8), .5, .7)
-    g = (.6 * glint)[..., None]
-    rgb = (1 - g) * rgb + g * np.array([255, 224, 170])
+    g = (.45 * glint)[..., None]
+    rgb = (1 - g) * rgb + g * np.array([226, 204, 168])
     ss = 2
     bits = Image.new('RGBA', (n * ss, n * ss), (0, 0, 0, 0))
     pen, px, rnd = ImageDraw.Draw(bits), n * ss / (2 * half), np.random.default_rng(seed + 4)
@@ -243,22 +264,22 @@ def paint_stew(n, half, radius, seed=1, **_):
             blob(size * .6, size * .35, (134, 62, 32, 255), -.02, -.02)
         else:                                         # bubble
             size = rnd.uniform(.05, .13)
-            blob(size, size, (255, 206, 112, 230))
-            blob(size * .68, size * .68, (206, 104, 26, 255), .01, .01)
+            blob(size, size, (206, 168, 116, 230))
+            blob(size * .68, size * .68, (126, 80, 42, 255), .01, .01)
     b = np.asarray(bits.resize((n, n), Image.LANCZOS)).astype(np.float32)
     m = (b[..., 3:] / 255)
     rgb = (1 - m) * rgb + m * b[..., :3]
     dark = np.exp(-((r - (edge - .06)) / .1) ** 2)[..., None]                     # the thick lip of the liquid
-    rgb = (1 - .7 * dark) * rgb + .7 * dark * np.array([58, 22, 6])
+    rgb = (1 - .7 * dark) * rgb + .7 * dark * np.array([44, 24, 10])
     rim = np.exp(-((r - (edge - .24)) / .07) ** 2) * _smooth(_noise(n, 12, seed + 6), .3, .6)
-    c = np.clip(.9 * rim, 0, 1)[..., None]
-    rgb = (1 - c) * rgb + c * np.array([255, 190, 96])
+    c = np.clip(.8 * rim, 0, 1)[..., None]
+    rgb = (1 - c) * rgb + c * np.array([212, 166, 108])
     drops = np.zeros((n, n), np.float32)                                          # splashes around it
     x, y = r * np.cos(ang), r * np.sin(ang)
     for _i in range(26):
         a, d, size = rnd.uniform(0, 2 * math.pi), radius + rnd.uniform(.0, .3), rnd.uniform(.05, .13)
         drops = np.maximum(drops, 1 - _smooth(np.hypot(x - d * math.cos(a), y - d * math.sin(a)), size * .75, size))
-    return _rgba(rgb, np.maximum(inside * .96, drops * .92))
+    return _rgba(for_screen(rgb), np.maximum(inside * .96, drops * .92))
 
 
 PAINT = {'pool': paint_pool, 'burning': paint_burning, 'sawring': paint_sawring, 'dashring': paint_dashring,
