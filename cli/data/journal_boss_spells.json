@@ -34,6 +34,7 @@
     545,
     546,
     547,
+    548,
     550,
     552,
     553,
@@ -185,6 +186,14 @@
         "Master Engineer Telonicus": 20063,
         "Kael'thas Sunstrider": 19622
       }
+    },
+    "548": {
+      "Fathom-Lord Karathress": {
+        "Fathom-Guard Sharkkis": 21966,
+        "Fathom-Guard Tidalvess": 21965,
+        "Fathom-Guard Caribdis": 21964,
+        "Fathom-Lord Karathress": 21214
+      }
     }
   },
   "partners": {
@@ -304,6 +313,18 @@
     },
     "npc_thaladred": {
       "34719": "every 10 sec"
+    },
+    "boss_fathomlord_karathress": {
+      "38449": "at 75% health",
+      "38455": "when Sharkkis dies",
+      "38452": "when Tidalvess dies",
+      "38451": "when Caribdis dies"
+    },
+    "boss_lady_vashj": {
+      "38112": "at 70% health"
+    },
+    "boss_morogrim_tidewalker": {
+      "37854": "below 25% health, every 25 sec"
     }
   },
   "timing": {
@@ -568,6 +589,80 @@
       "36201": null,
       "36290": null,
       "36291": null
+    },
+    "boss_hydross_the_unstable": {
+      "36459": null,
+      "36461": null,
+      "37961": "while he is outside the beams",
+      "38188": "each time he turns corrupted",
+      "38198": "each time he turns pure",
+      "38219": "while corrupted, every 15 sec",
+      "38220": null,
+      "38221": null,
+      "38222": null,
+      "38230": null,
+      "40583": null,
+      "38215": "while pure, every 15 sec",
+      "38216": null,
+      "38217": null,
+      "38218": null,
+      "38231": null,
+      "40584": null,
+      "38246": "while corrupted, every 9.7-32.8 sec",
+      "38235": "while pure, every 9.7-32.8 sec"
+    },
+    "boss_the_lurker_below": {
+      "37478": "every 10.2-54.9 sec, but not during Spout",
+      "37660": "18 sec after the pull, then 20 sec after each Spout begins",
+      "37431": "39 sec after the pull; after each dive 10 and 70 sec after he comes up",
+      "37429": null,
+      "37430": null,
+      "34098": null,
+      "28819": "91 sec after the pull, then 91 sec after he comes up",
+      "37138": "every 2 sec while he has nobody in melee range"
+    },
+    "boss_leotheras_the_blind": {
+      "37750": null,
+      "42459": null,
+      "37781": "at 15% health",
+      "37640": "as a night elf, first after 25-33 sec, then every 30.3-34.9 sec",
+      "37673": "above 15% health, after each 60 sec as a night elf",
+      "37676": "as a demon, 24 sec after he changes",
+      "37674": "as a demon, every 2 sec"
+    },
+    "boss_fathomguard_sharkkis": {
+      "38455": null,
+      "38371": null,
+      "38433": null,
+      "38431": "every 30.3 sec"
+    },
+    "boss_fathomguard_tidalvess": {
+      "38452": null,
+      "38236": "every 13.4-24.3 sec one of his three totems, if it is not standing",
+      "38304": "every 13.4-24.3 sec one of his three totems, if it is not standing",
+      "38306": "every 13.4-24.3 sec one of his three totems, if it is not standing"
+    },
+    "boss_fathomguard_caribdis": {
+      "38451": null,
+      "38330": "every 20 sec, if one of them has lost 150000 health"
+    },
+    "boss_morogrim_tidewalker": {
+      "38028": "above 25% health, every 25 sec",
+      "39813": "8 sec after each Earthquake"
+    },
+    "boss_lady_vashj": {
+      "39495": null,
+      "38509": "above 70% health and once the barrier is down, every 10.9-25.1 sec",
+      "38280": "above 70% health and once the barrier is down, every 7.3-27.1 sec",
+      "38316": "above 70% health and once the barrier is down, every 18.2-51.5 sec",
+      "38145": "behind the barrier, every 2.4-12.5 sec",
+      "38017": "behind the barrier, every 2.5 sec",
+      "38248": "behind the barrier, every 45 sec",
+      "38241": "behind the barrier, every 60 sec",
+      "38140": "behind the barrier, every 50 sec",
+      "38494": "once the barrier is down, first after 5 sec, then every 20 sec and faster each time, down to 4 sec",
+      "37770": "every 2 sec while the enemy she is fighting is out of melee range",
+      "38310": "instead of Shoot, 33% of the time"
     }
   },
   "texts": {
@@ -1292,11 +1387,20 @@
     "27897": {
       "text": "Every 4 sec he casts an Arcane Explosion that deals $26643s1 Arcane damage to all enemies within 100 yards."
     },
+    "28819": {
+      "name": "Submerge",
+      "text": "He dives, and six Coilfang Ambushers and three Coilfang Guardians climb out of the water. He comes back up when all nine are dead, or after 60 sec.",
+      "like": 0,
+      "icon": 37431
+    },
     "29425": {
       "text": "Deals $29425s1 damage to the enemy he is fighting and stuns them for $29425d. Any damage ends the stun."
     },
     "29431": {
       "hide": "told in Vanish"
+    },
+    "29436": {
+      "text": "Burns $29436s1 mana of a random mana user every $29436t1 sec for $29436d and deals as much Nature damage to them."
     },
     "29448": {
       "text": "Moroes disappears and nobody can attack him. After 5-7 sec he comes back behind a random player and garrotes them: $37066s1 Physical damage every $37066t1 sec for $37066d. It ends when Moroes dies."
@@ -1842,6 +1946,9 @@
       "name": "Rain of Bones",
       "text": "At 75%, 50% and 25% health Nightbane takes off for about 40 sec. Bones rain on the spot where a random player stood: $37091s2 Physical damage every 0.4 sec for $37098d to everyone within 6 yards. Five Restless Skeletons get up there and attack."
     },
+    "37138": {
+      "text": "Deals $37138s1 Frost damage to a random enemy. The cast takes 1 sec."
+    },
     "37406": {
       "name": "Footman and Grunt",
       "text": "Heroic Blow, Vicious Strike: $37406s1 damage to the piece in front. Shield Block, Weapon Deflection: absorbs $37414s1 Physical damage for $37414d."
@@ -1849,6 +1956,10 @@
     "37427": {
       "name": "Water Elemental and Daemon",
       "text": "Geyser, Hellfire: $37427s1 damage to all enemy pieces around it. Water Shield, Fire Shield: takes 50% less damage for $37432d."
+    },
+    "37431": {
+      "text": "Takes a deep breath for 3 sec, then turns once all the way round in 16 sec. The jet of water deals $37433s2 Frost damage to every player in front of him within 100 yards and knocks them back. Players who are in the water are safe.",
+      "like": 37429
     },
     "37453": {
       "name": "Charger and Wolf",
@@ -1871,6 +1982,177 @@
     "37471": {
       "name": "King Llane and Warchief Blackhand",
       "text": "Heroism, Bloodlust: all friendly pieces nearby deal $37471s1% more damage for $37471d. Sweep, Cleave: $37474s1 damage to up to three pieces next to him. The side that loses its king loses the game."
+    },
+    "37478": {
+      "text": "A geyser breaks out under a random player: $37478s1 Frost damage to everyone within 10 yards, who are knocked back."
+    },
+    "37640": {
+      "text": "Spins for $37640d. Every sec he deals $37641s1 Physical damage to all enemies within 10 yards, makes them bleed for $37641s2 damage every $37641t2 sec for $37641d, and forgets all threat."
+    },
+    "37660": {
+      "text": "Deals $37363s1 Physical damage to all enemies within 25 yards and knocks them back."
+    },
+    "37673": {
+      "text": "Turns into a demon for $37673d and forgets all threat. He stops using his blades and casts Chaos Blast."
+    },
+    "37674": {
+      "text": "Hits the enemy he is fighting and everyone within 8 yards of them. Each hit makes them take $37675s2 more damage from every Fire hit for $37675d, so each blast hurts more than the last. It stacks up to 20 times."
+    },
+    "37676": {
+      "text": "Up to five random players, not the one he is fighting, each meet their own Inner Demon. Only that player can hurt it. If it is not dead after $37676d, its player goes insane and attacks the raid for 10 min."
+    },
+    "37730": {
+      "text": "Deals $37730s1 Frost damage to all enemies in front of him within 35 yards and makes them attack much more slowly for $37730d. The cast takes 2 sec."
+    },
+    "37764": {
+      "text": "Deals $37764s1 Physical damage to all enemies within 50 yards."
+    },
+    "37770": {
+      "text": "Shoots the enemy she is fighting for normal weapon damage."
+    },
+    "37781": {
+      "name": "Shadow of Leotheras",
+      "text": "Leotheras kneels, and his inner demon steps out of him. After 6 sec both fight on: the Shadow of Leotheras casts Chaos Blast every 2 sec, and he goes on as a night elf.",
+      "like": 0,
+      "icon": 37673
+    },
+    "37854": {
+      "name": "Water Globules",
+      "text": "Four Water Globules appear and each goes slowly after a random player for up to $37854d. One that reaches its player deals $37871s1 Frost damage, stuns them for $37871d and is gone. They cannot be attacked.",
+      "icon": 37871
+    },
+    "37961": {
+      "text": "Outside the two blue beams he is corrupted: his blows deal Nature damage and Nature spells cannot hurt him. Inside them he is pure: Frost blows, and Frost spells cannot hurt him. Each change makes him forget all threat and starts his Marks again."
+    },
+    "38017": {
+      "name": "Enchanted Elemental",
+      "text": "An Enchanted Elemental walks slowly up to Vashj. If it reaches her, she deals $38044s2% more damage for the rest of the fight. It stacks.",
+      "like": 0,
+      "icon": 38044
+    },
+    "38028": {
+      "text": "Four random players, not the one he is fighting, are carried off into water bubbles and stunned for $38023d. Then each bubble bursts: $37852s1 Frost damage to the player and all allies within 9 yards."
+    },
+    "38112": {
+      "text": "She goes to the middle of the platform, and four shield generators make her immune to everything. A Tainted Core used on a generator shuts it down and takes 5% of her health. When all four are off she fights on."
+    },
+    "38140": {
+      "name": "Tainted Elemental",
+      "text": "A Tainted Elemental appears at the foot of the stairs for 15 sec and throws Poison Bolts ($38253s1 Nature damage). It carries the Tainted Core, and whoever holds the core cannot move.",
+      "like": 0,
+      "icon": 38253
+    },
+    "38145": {
+      "text": "Deals $38145s2 Nature damage to all enemies in a cone towards a random player. The cast takes 2 sec."
+    },
+    "38188": {
+      "name": "Tainted Spawns",
+      "text": "Four Tainted Spawns of Hydross appear around him and attack. Nature spells cannot hurt them.",
+      "like": 0,
+      "icon": 38246
+    },
+    "38198": {
+      "name": "Pure Spawns",
+      "text": "Four Pure Spawns of Hydross appear around him and attack. Frost spells cannot hurt them.",
+      "like": 0,
+      "icon": 38235
+    },
+    "38215": {
+      "text": "All enemies within 100 yards take $38215s1% more Frost damage for $38215d. Each Mark replaces the last and is stronger: $38216s1%, $38217s1%, $38218s1%, $38231s1%, then $40584s1%."
+    },
+    "38219": {
+      "text": "All enemies within 100 yards take $38219s1% more Nature damage for $38219d. Each Mark replaces the last and is stronger: $38220s1%, $38221s1%, $38222s1%, $38230s1%, then $40583s1%."
+    },
+    "38234": {
+      "text": "Deals $38234s2 Frost damage to the enemy he is fighting and slows them by 70% for $38234d."
+    },
+    "38235": {
+      "text": "Stuns a random player and all allies within 5 yards of them for $38235d. They take $38235s2 Frost damage every sec."
+    },
+    "38236": {
+      "text": "Sets up a totem for $38236d. Every 3 sec it deals $38296s1 Fire damage to five enemies within 45 yards."
+    },
+    "38241": {
+      "name": "Coilfang Strider",
+      "text": "A Coilfang Strider joins the fight. Every 2 sec it frightens all enemies within 11 yards, and it hits players within 40 yards with Mind Blast for $38259s1 Shadow damage.",
+      "like": 0,
+      "icon": 38258
+    },
+    "38246": {
+      "text": "A random player takes $38246s1 Nature damage every $38246t1 sec for $38246d and deals 50% less damage and healing."
+    },
+    "38248": {
+      "name": "Coilfang Elite",
+      "text": "A Coilfang Elite joins the fight. It uses Cleave and Hamstring.",
+      "like": 0,
+      "icon": 38260
+    },
+    "38280": {
+      "text": "Charges a random player for $38280d. Every $38280t1 sec they and all allies within 10 yards take $38281s1 Nature damage."
+    },
+    "38304": {
+      "text": "Sets up a totem for $38304d. It slows all enemies within 10 yards by 50%."
+    },
+    "38306": {
+      "text": "Sets up a totem for $38306d. Every 3 sec it removes poison from allies within 30 yards."
+    },
+    "38310": {
+      "text": "Shoots the enemy she is fighting and up to four others near them for $38310s1 Physical damage."
+    },
+    "38316": {
+      "text": "Roots all enemies within 15 yards for $38316d. They take $38316s2 Nature damage every $38316t2 sec."
+    },
+    "38330": {
+      "text": "Heals herself or an ally within 60 yards for $38330s1. The cast can be interrupted."
+    },
+    "38335": {
+      "text": "Deals $38335s1 Frost damage to all enemies within 45 yards."
+    },
+    "38337": {
+      "text": "A cyclone appears near a random player and wanders about for $38337d. It throws players within 4 yards into the air and makes them cast more slowly."
+    },
+    "38358": {
+      "text": "Deals $38358s1 Frost damage to all enemies within 10 yards."
+    },
+    "38366": {
+      "text": "Deals $38366s1 Physical damage to a random enemy and up to two others near them."
+    },
+    "38373": {
+      "text": "He deals $38373s2% more damage for $38373d, and his beasts deal $38371s2% more."
+    },
+    "38374": {
+      "text": "Deals $38374s1 Physical damage to a random enemy who is 5 to 30 yards away."
+    },
+    "38431": {
+      "name": "Summon Beast",
+      "text": "Calls a Fathom Lurker or a Fathom Sporebat to fight for him."
+    },
+    "38441": {
+      "text": "Deals Shadow damage equal to half of the maximum health of a random mana user within 50 yards and stuns them for $38441d."
+    },
+    "38445": {
+      "text": "Deals $38445s1 Fire damage to all enemies within 8 yards. The cast takes 2 sec."
+    },
+    "38449": {
+      "text": "Each of his guards who is still alive blesses him: he deals $38449s1% more damage and attacks $38449s2% faster for $38449d. It stacks."
+    },
+    "38451": {
+      "text": "Karathress gains Tidal Surge and uses it every 22 sec."
+    },
+    "38452": {
+      "text": "Karathress gains the Spitfire Totem and sets one up every 27 sec."
+    },
+    "38455": {
+      "text": "Karathress gains The Beast Within: every 48 sec he deals $38373s2% more damage for $38373d."
+    },
+    "38494": {
+      "name": "Toxic Sporebat",
+      "text": "A Toxic Sporebat flies about. Every 15 sec it drops spores under a random player: for $38575d everyone within 5 yards takes $38575s1 Nature damage every sec.",
+      "like": 0,
+      "icon": 38575
+    },
+    "38509": {
+      "text": "Deals $38509s1 Nature damage to the enemy she is fighting and stuns them for $38509d."
     },
     "38523": {
       "text": "Deals $38524s1 Arcane damage to all enemies in a cone towards a random player and knocks them back.",
@@ -1900,6 +2182,12 @@
     },
     "39345": {
       "text": "Fire burns for $39345d under up to three of your pieces. It deals $39384s1 Fire damage every 5 sec to any piece that stays in it."
+    },
+    "39813": {
+      "name": "Murlocs",
+      "text": "The Earthquake has woken the murlocs: ten Tidewalker Lurkers join the fight.",
+      "like": 0,
+      "icon": 24939
     },
     "39833": {
       "name": "Banish",
