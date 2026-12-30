@@ -775,6 +775,8 @@ end
 	AtlasLoot_TableNames["BRDTomb"] = { "Summoner's Tomb", "AtlasLootOriginalWoW" };
 	AtlasLoot_TableNames["BRDLyceum"] = { AL["Shadowforge Flame Keeper"], "AtlasLootOriginalWoW" };
 	AtlasLoot_TableNames["BRDChestOfTheSeven"] = { "Chest of the Seven", "AtlasLootOriginalWoW" };
+	AtlasLoot_TableNames["BRDChestOfTheSevenMYTHIC"] = { "Mythic Chest of The Seven (Mythic)", "AtlasLootOriginalWoW" };
+	AtlasLoot_TableNames["BRDChestOfTheSevenHEROIC"] = { "Heroic Chest of The Seven (Heroic)", "AtlasLootOriginalWoW" };
 	AtlasLoot_TableNames["BRDMagmus"] = { BabbleBoss["Magmus"], "AtlasLootOriginalWoW" };
 	AtlasLoot_TableNames["BRDMagmusMYTHIC"] = { "Mythic Magmus (Mythic)", "AtlasLootOriginalWoW" };
 	AtlasLoot_TableNames["BRDMagmusHEROIC"] = { "Heroic Magmus (Heroic)", "AtlasLootOriginalWoW" };
