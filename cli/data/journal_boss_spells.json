@@ -30,6 +30,7 @@
     540,
     542,
     543,
+    544,
     545,
     546,
     547,
@@ -168,6 +169,12 @@
         "Kiggler the Crazed": 18835,
         "Blindeye the Seer": 18836
       }
+    },
+    "544": {
+      "Magtheridon": {
+        "Hellfire Channeler": 17256,
+        "Magtheridon": 17257
+      }
     }
   },
   "partners": {
@@ -277,6 +284,9 @@
     },
     "16816": {
       "37455": "every 45-100 sec, one of the three cheats"
+    },
+    "boss_magtheridon": {
+      "30631": "every 20 sec after the ceiling has fallen"
     }
   },
   "timing": {
@@ -468,6 +478,15 @@
     "boss_gruul": {
       "36240": "29 sec after the pull, then faster each time, down to every 3.5 sec",
       "33654": "9.7 sec after each Ground Slam"
+    },
+    "boss_magtheridon": {
+      "30205": "from the pull",
+      "30168": "once he is free, when five players use the cubes",
+      "30657": "about every 70 sec",
+      "30616": "about every min",
+      "27680": "about 30 min after he breaks free",
+      "36449": "15 sec after he falls to 30% health",
+      "36455": null
     }
   },
   "texts": {
@@ -1321,6 +1340,11 @@
     "30131": {
       "text": "Deals normal damage plus 365 to the enemy he is fighting and to one more next to them."
     },
+    "30168": {
+      "name": "Shadow Grasp",
+      "text": "When five players use the five Manticron Cubes at the same time, Magtheridon is stunned and takes 100% more damage until one of them lets go, for up to 10 sec. This stops Blast Nova. Each of the five takes $30410s2 Shadow damage every sec and cannot use a cube again for $44032d.",
+      "like": 30410
+    },
     "30170": {
       "hide": "told in Rain of Bones"
     },
@@ -1332,6 +1356,12 @@
     },
     "30179": {
       "hide": "the second of the Fiendish Portals"
+    },
+    "30205": {
+      "text": "Magtheridon is caged and cannot be attacked. He breaks free after 2 min, or as soon as all five Hellfire Channelers are dead."
+    },
+    "30207": {
+      "hide": "the beam that holds Magtheridon before the fight"
     },
     "30210": {
       "text": "Deals $30210s1 Fire damage to all enemies in front of him and another $30210s2 every $30210t2 sec for $30210d."
@@ -1384,8 +1414,40 @@
       "like": 30421,
       "icon": 30465
     },
+    "30510": {
+      "text": "Deals $30510s1 Shadow damage to all enemies within 30 yards. The cast takes 2 sec and can be interrupted."
+    },
+    "30511": {
+      "text": "A Burning Abyssal crashes down on a random player: $30511s2 Fire damage to all enemies within 10 yards. It fights for $30511d."
+    },
     "30522": {
       "text": "Deals $30523s1 Shadow damage to all enemies every $30522t1 sec until the portals close."
+    },
+    "30528": {
+      "text": "Heals the most wounded ally for $30528s1. The cast takes 2 sec and can be interrupted.",
+      "when": "every 14.5-15 sec, if an ally within 30 yards is below 50% health"
+    },
+    "30530": {
+      "text": "A random player within 30 yards, not the one the channeler is fighting, flees in fear for $30530d."
+    },
+    "30531": {
+      "text": "When a channeler dies, each one still alive deals $30531s1% more damage and casts $30531s2% faster for the rest of the fight. It stacks."
+    },
+    "30541": {
+      "text": "Sets the ground under a random player on fire for 2 min. The fire deals $30757s1 Fire damage every sec to everyone within 5 yards, and goes on burning them for 8 sec.",
+      "icon": 30757
+    },
+    "30616": {
+      "text": "After a cast of 2 sec he deals $30613s1 Fire damage to all enemies within 200 yards every 2 sec for $30616d. Shadow Grasp stops it."
+    },
+    "30631": {
+      "name": "Debris",
+      "text": "A part of the ceiling breaks loose over one of twelve spots in the room. After 5 sec it deals $30631s1 Physical damage to every player within 8 yards.",
+      "icon": 36449
+    },
+    "30657": {
+      "text": "The ground shakes for $30657d. Again and again all players are knocked back. He does not attack in that time.",
+      "icon": 33525
     },
     "30752": {
       "text": "All enemies within 10 yards flee in fear for $30752d."
@@ -1556,6 +1618,10 @@
     },
     "36300": {
       "text": "Gruul grows and deals $36300s2% more damage. It stacks up to 30 times and lasts until the fight ends."
+    },
+    "36449": {
+      "name": "Collapse",
+      "text": "Magtheridon stops attacking and brings down the ceiling: $36449s1 Physical damage to all players, who are stunned for $36449d. Then he goes on fighting."
     },
     "37057": {
       "hide": "the Smoking Blast at a random player"
