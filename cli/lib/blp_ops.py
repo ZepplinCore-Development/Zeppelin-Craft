@@ -18,6 +18,7 @@ byte-for-byte, so alpha is bit-exact by construction and the file keeps its
 original encoding, dimensions and mip count.
 """
 
+import math
 import struct
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -279,12 +280,99 @@ def _dilate(rgb: List[Optional[Tuple[int, int, int]]], w: int, h: int) -> int:
     return filled
 
 
+def _edge_depth(kept: List[bool], w: int, h: int, limit: int) -> List[int]:
+    """4-neighbour steps from the cut-out edge, 1 = outermost kept texel, capped at `limit`; 0 = transparent.
+    The border of the image is not an edge (the art runs on past it)."""
+    depth = [limit if k else 0 for k in kept]
+    front = [i for i, k in enumerate(kept) if not k]
+    for step in range(1, limit):
+        nxt = []
+        for i in front:
+            x, y = i % w, i // w
+            for nx, ny in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+                if 0 <= nx < w and 0 <= ny < h:
+                    j = ny * w + nx
+                    if depth[j] > step:
+                        depth[j] = step
+                        nxt.append(j)
+        front = nxt
+    return depth
+
+
+def _repaint_rim(rgb: List[Tuple[int, int, int]], alpha: List[int], w: int, h: int,
+                 threshold: int, rim: int) -> Tuple[List[Optional[Tuple[int, int, int]]], int]:
+    """`rgb` with the outer `rim` kept texels repainted from the art further in, transparent texels None.
+
+    Each takes the distance-weighted mean of the inner art within 2 * rim + 1 texels (a nearest-texel fill
+    leaves streaks across the leaf). A part too thin to have an inside is painted from its own middle line.
+    Returns (rgb, texels repainted).
+    """
+    depth = _edge_depth([a >= threshold for a in alpha], w, h, rim + 1)
+    out = [c if d > rim else None for c, d in zip(rgb, depth)]
+    reach = 2 * rim + 1
+    window = [(dx, dy, math.exp(-(dx * dx + dy * dy) / (2.0 * rim * rim)))
+              for dy in range(-reach, reach + 1) for dx in range(-reach, reach + 1)
+              if dx * dx + dy * dy <= reach * reach]
+
+    def paint(todo, art):
+        rest = []
+        for i in todo:
+            x, y = i % w, i // w
+            total, acc = 0.0, [0.0, 0.0, 0.0]
+            for dx, dy, wt in window:
+                nx, ny = x + dx, y + dy
+                if 0 <= nx < w and 0 <= ny < h:
+                    c = art[ny * w + nx]
+                    if c is not None:
+                        total += wt
+                        for k in range(3):
+                            acc[k] += wt * c[k]
+            if total:
+                out[i] = tuple(int(v / total + 0.5) for v in acc)
+            else:
+                rest.append(i)
+        return rest
+
+    todo = [i for i, d in enumerate(depth) if 0 < d <= rim]
+    thin = paint(todo, list(out))
+    if thin:
+        middle: List[Optional[Tuple[int, int, int]]] = [None] * len(rgb)
+        left = set(thin)
+        for i in thin:
+            x, y = i % w, i // w
+            if all(depth[i] >= depth[ny * w + nx]
+                   for nx in range(max(0, x - 1), min(w, x + 2)) for ny in range(max(0, y - 1), min(h, y + 2))
+                   if ny * w + nx in left):
+                middle[i] = rgb[i]
+        paint(thin, middle)
+    return out, len(todo)
+
+
+def _half(rgb: List[Tuple[int, int, int]], w: int, h: int) -> Tuple[List[Tuple[int, int, int]], int, int]:
+    """The next mip level's colours, 2x2 box."""
+    nw, nh = max(1, w // 2), max(1, h // 2)
+    out = []
+    for y in range(nh):
+        for x in range(nw):
+            q = [rgb[min(h - 1, 2 * y + dy) * w + min(w - 1, 2 * x + dx)] for dy in (0, 1) for dx in (0, 1)]
+            out.append(tuple((q[0][k] + q[1][k] + q[2][k] + q[3][k] + 2) // 4 for k in range(3)))
+    return out, nw, nh
+
+
 # --------------------------------------------------------------------------
 # the op
 # --------------------------------------------------------------------------
 
 def _op_alpha_bleed(data: bytearray, cfg: Dict[str, Any]) -> str:
+    """Dilate the opaque RGB into the transparent texels, alpha untouched.
+
+    `rim` (default 0): the outer `rim` kept texels of mip 0 are background too, repaint them from the art
+    further in. For an upscale whose alpha mask came out wider than its painted leaves (ACI-692): there the
+    dark outline is inside the cut-out, and a plain bleed would spread it. The smaller mips' colours are then
+    rebuilt from the repainted level 0, so no level keeps the old outline.
+    """
     threshold = int(cfg.get('threshold', DEFAULT_THRESHOLD))
+    rim = int(cfg.get('rim', 0))
     hdr = BlpHeader(data)
 
     if hdr.color_type != COLOR_DXT:
@@ -298,6 +386,8 @@ def _op_alpha_bleed(data: bytearray, cfg: Dict[str, Any]) -> str:
 
     total_filled = 0
     levels = 0
+    repainted = 0
+    above = None        # rim: (rgb, w, h) of the level above, fully known
     for _lvl, offset, size, w, h in hdr.levels():
         bw, bh = max(1, w // 4), max(1, h // 4)
         nblocks = bw * bh
@@ -317,10 +407,22 @@ def _op_alpha_bleed(data: bytearray, cfg: Dict[str, Any]) -> str:
                 x, y = bx + (j % 4), by + (j // 4)
                 p = y * iw + x
                 alpha[p] = av[j]
-                rgb[p] = cv[j] if av[j] >= threshold else None
+                rgb[p] = cv[j] if rim or av[j] >= threshold else None
 
+        if rim and above is None:
+            rgb, repainted = _repaint_rim(rgb, alpha, iw, bh * 4, threshold, rim)
+        elif rim:
+            small, sw, sh = _half(*above)
+            if (sw, sh) == (iw, bh * 4):
+                rgb = small
+            else:                       # under 4 px: the block repeats the last row / column
+                rgb = [small[min(y, sh - 1) * sw + min(x, sw - 1)] for y in range(bh * 4) for x in range(iw)]
         filled = _dilate(rgb, iw, bh * 4)
-        if not filled:
+        if rim:
+            if None in rgb:
+                raise BlpOpError(f'rim {rim}: level {_lvl} has nothing opaque to paint from')
+            above = (rgb, iw, bh * 4) if above is None or (sw, sh) == (iw, bh * 4) else (small, sw, sh)
+        if not filled and not rim:
             continue
         total_filled += filled
         levels += 1
@@ -337,6 +439,9 @@ def _op_alpha_bleed(data: bytearray, cfg: Dict[str, Any]) -> str:
             base = offset + bi * 16 + 8
             data[base:base + 8] = enc
 
+    if rim:
+        return (f"blp.alpha_bleed: repainted {repainted} edge texels (rim {rim}), dilated RGB into {total_filled} "
+                f"transparent texels, colours of {levels} mip level(s) rewritten, alpha untouched")
     if not total_filled:
         return "blp.alpha_bleed: nothing to bleed (no transparent texels)"
     return (f"blp.alpha_bleed: dilated RGB into {total_filled} transparent texels "

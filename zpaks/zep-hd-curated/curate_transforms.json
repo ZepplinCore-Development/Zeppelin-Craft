@@ -14960,5 +14960,19 @@
    }
   ],
   "base_winner": true
+ },
+ "world/environment/doodad/swampofsorrows/plants/reeds/texture/swampreeds01a.blp": {
+  "source": "projectreforged-wotlk-1.5.5",
+  "note": "ACI-692: the upscale's alpha mask is wider than its painted blades, so the outer 3-4 kept texels are the dark background and draw as a black outline (stock's soft alpha cuts that ring away). Repaint the ring from the blade's own colour, bleed it outward, rebuild the mips' colours. Alpha untouched.",
+  "base_sha256": "a51dc6ad9706554271df3ee7139485065dc639f9a1c3126f5f50d7387fe848ae",
+  "result_sha256": "a0b684347b720d0ed5af1e2eb49b9a53359931f2884886ec8140543a5c158f89",
+  "ops": [
+   {
+    "op": "blp.alpha_bleed",
+    "threshold": 128,
+    "rim": 4
+   }
+  ],
+  "base_winner": true
  }
 }
