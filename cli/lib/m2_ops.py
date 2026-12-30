@@ -404,6 +404,24 @@ def _op_wmo_group_drop_chunk(data: bytearray, cfg: Dict[str, Any]) -> str:
     raise M2OpError(f"no {name} sub-chunk in MOGP")
 
 
+def _op_bounds_box(data: bytearray, cfg: Dict[str, Any]) -> str:
+    """Set the M2 bounding box (header +0xA0, two C3Vectors) from the model's own vertices.
+
+    WHY: for a creature without attachment 18 (props used as creatures) the client puts the name plate at
+    1.25 x the height of this box. Some HD props have a box several times their real size, and the plate then
+    floats far above them (ACI-569, FishPlatter01: box 2.75 yd, dish 0.52 yd). The sphere radius stays.
+    """
+    _require_wotlk(data, 0)
+    n, ofs = struct.unpack_from('<II', data, 0x3C)
+    if n == 0 or ofs + n * 48 > len(data):
+        raise M2OpError(f"m2.bounds.box: vertex block out of range (n={n}, ofs={ofs}, size={len(data)})")
+    pts = [struct.unpack_from('<3f', data, ofs + i * 48) for i in range(n)]
+    old = struct.unpack_from('<6f', data, 0xA0)
+    box = [min(c) for c in zip(*pts)] + [max(c) for c in zip(*pts)]
+    struct.pack_into('<6f', data, 0xA0, *box)
+    return f"m2.bounds.box: height {old[5] - old[2]:.3f} -> {box[5] - box[2]:.3f} (from {n} vertices)"
+
+
 def _op_bounds_sphere_radius(data: bytearray, cfg: Dict[str, Any]) -> str:
     """Set the M2 bounding-sphere radius (header +0xB8).
 
@@ -1318,6 +1336,7 @@ OPS: Dict[str, Callable[[bytearray, Dict[str, Any]], str]] = {
     'm2.camera.pan': _op_camera_pan,
     'm2.camera.set': _op_camera_set,
     'm2.bounds.sphere_radius': _op_bounds_sphere_radius,
+    'm2.bounds.box': _op_bounds_box,
     'm2.global_flags.mask': _op_global_flags_mask,
     'm2.bone.keybone': _op_bone_keybone,
     'm2.bone.swap_labels': _op_bone_swap_labels,

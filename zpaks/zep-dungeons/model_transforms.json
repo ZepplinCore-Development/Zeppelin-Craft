@@ -63,5 +63,33 @@
       }
     ],
     "result_sha256": "a6c84d5d9071f451275885ce8952323715caad3c5138845981b0e91fa4406f11"
+  },
+  "WORLD/GENERIC/HUMAN/PASSIVE DOODADS/FOOD/ZEP_FISHPLATTER.M2": {
+    "note": "ACI-569: Cookie's Fish Platter, a copy of the HD fish platter. Its bounding box is 2.75 yd high for a dish of half a yard, and the client puts a creature's name plate on top of that box.",
+    "base": {
+      "kind": "pack",
+      "pack": "patch-hd-everything",
+      "path": "WORLD/GENERIC/HUMAN/PASSIVE DOODADS/FOOD/FISHPLATTER01.M2",
+      "sha256": "6ec1d9979ffa65903357495c7bbd48f8b1857c24acf80cecf958422d931e8aa0",
+      "note": "the HD fish platter PATCH-Q ships"
+    },
+    "ops": [
+      {
+        "op": "m2.bounds.box"
+      }
+    ],
+    "result_sha256": "98c827dd67795a4266adbf3c9f908fc774953d818b5dbadb6286af52ea443856"
+  },
+  "WORLD/GENERIC/HUMAN/PASSIVE DOODADS/FOOD/ZEP_FISHPLATTER00.SKIN": {
+    "note": "ACI-569: the unchanged skin of the model above, under its name.",
+    "base": {
+      "kind": "pack",
+      "pack": "patch-hd-everything",
+      "path": "WORLD/GENERIC/HUMAN/PASSIVE DOODADS/FOOD/FISHPLATTER0100.SKIN",
+      "sha256": "4d6e419d19b478739e7457b30fc1e88947b0d47c4dffa9369e7a7fc4885ba595",
+      "note": "the HD fish platter PATCH-Q ships"
+    },
+    "ops": [],
+    "result_sha256": "4d6e419d19b478739e7457b30fc1e88947b0d47c4dffa9369e7a7fc4885ba595"
   }
 }

@@ -17,7 +17,7 @@ CREATE TEMPORARY TABLE _i569_cmd2 SELECT * FROM creaturemodeldata WHERE id = 288
 UPDATE _i569_cmd2 SET id = 950092, model_path = 'World\\Generic\\Human\\Passive Doodads\\Food\\RoastBoarPlatter_nocollision.mdx', collision_width = 0.9, collision_height = 1.25,
   geo_box_min_x = -1.12, geo_box_min_y = -1.66, geo_box_min_z = 0, geo_box_max_x = 1.01, geo_box_max_y = 1.28, geo_box_max_z = 1.25;
 INSERT INTO creaturemodeldata SELECT * FROM _i569_cmd2;
-UPDATE _i569_cmd2 SET id = 950093, model_path = 'World\\Generic\\Human\\Passive Doodads\\Food\\FishPlatter01.mdx', collision_width = 0.7, collision_height = 0.5,
+UPDATE _i569_cmd2 SET id = 950093, model_path = 'World\\Generic\\Human\\Passive Doodads\\Food\\Zep_FishPlatter.mdx', collision_width = 0.7, collision_height = 0.5,
   geo_box_min_x = -0.75, geo_box_min_y = -0.97, geo_box_min_z = 0, geo_box_max_x = 0.75, geo_box_max_y = 0.97, geo_box_max_z = 0.36;
 INSERT INTO creaturemodeldata SELECT * FROM _i569_cmd2;
 UPDATE _i569_cmd2 SET id = 950094, model_path = 'World\\Generic\\Human\\Passive Doodads\\Food\\GoldFruitBowl01.mdx', collision_width = 0.55, collision_height = 0.55,

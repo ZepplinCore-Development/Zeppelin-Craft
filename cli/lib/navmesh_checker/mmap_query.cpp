@@ -443,6 +443,34 @@ static int coreFixupCorridor(dtPolyRef* path, int npath, const dtPolyRef* visite
     return req + size;
 }
 
+// PathGenerator::BuildCornerPath + SetMeshHeight (ACI-569): used when the smooth path ran out of points, which mostly means
+// that it bounced around a corner. Returns the number of points, or CORE_MAX_PATH when this way is too long as well.
+// SMOOTH_OLD_CORE=1 in the environment = the core before that fix.
+static int coreCornerPath(dtNavMeshQuery* q, const float* s, const float* e, const dtPolyRef* polys, int npolys, float* out) {
+    float c[CORE_MAX_PATH * 3], pts[CORE_MAX_PATH * 3];
+    int nc = 0, n = 0;
+    dtStatus st = q->findStraightPath(s, e, polys, npolys, c, nullptr, nullptr, &nc, CORE_MAX_PATH);
+    if (dtStatusFailed(st) || dtStatusDetail(st, DT_BUFFER_TOO_SMALL) || nc < 2) return CORE_MAX_PATH;
+    dtVcopy(&pts[3 * n++], c);
+    for (int i = 1; i < nc; ++i) {
+        const float *a = &c[(i - 1) * 3], *b = &c[i * 3];
+        int steps = std::max(1, (int)ceilf(dtVdist(a, b) / CORE_STEP));
+        if (n + steps >= CORE_MAX_PATH) return CORE_MAX_PATH;
+        for (int k = 1; k <= steps; ++k) {
+            float* p = &pts[3 * n++];
+            dtVlerp(p, a, b, float(k) / float(steps));
+            if (k == steps && i + 1 == nc) continue;
+            float best = 1e30f, h;
+            for (int j = 0; j < npolys; ++j)
+                if (dtStatusSucceed(q->getPolyHeight(polys[j], p, &h)) && fabsf(h - p[1]) < fabsf(best - p[1])) best = h;
+            if (best < 1e29f) p[1] = best;
+            p[1] += 0.5f;
+        }
+    }
+    memcpy(out, pts, n * 3 * sizeof(float));
+    return n;
+}
+
 static void smoothPathCmd(uint32_t mapId, float x1, float y1, float z1, float x2, float y2, float z2) {
     MapData* mapData = loadMapData(mapId);
     if (!mapData) { printf("SMOOTH NOPATH 0\n"); return; }
@@ -481,6 +509,8 @@ static void smoothPathCmd(uint32_t mapId, float x1, float y1, float z1, float x2
         straight("NOPATH"); return;
     }
     const int full = npolys;
+    dtPolyRef corridor[CORE_MAX_PATH];
+    memcpy(corridor, polys, sizeof(corridor));
     float it[3], tgt[3], out[CORE_MAX_PATH * 3];
     int n = 0;
     bool failed = false;
@@ -520,6 +550,7 @@ static void smoothPathCmd(uint32_t mapId, float x1, float y1, float z1, float x2
     }
     if (full == 1 && n == 1 && !failed) dtVcopy(&out[3 * n++], e);
     if (failed || n < 2) { straight("NOPATH"); return; }
+    if (n >= CORE_MAX_PATH && !getenv("SMOOTH_OLD_CORE")) n = coreCornerPath(q, s, e, corridor, full, out);
     if (n >= CORE_MAX_PATH) { straight("SHORTCUT"); return; }
     printf("SMOOTH OK %d", n);
     for (int i = 0; i < n; ++i) printf(" %.2f %.2f %.2f", out[i * 3 + 2], out[i * 3], out[i * 3 + 1]);
