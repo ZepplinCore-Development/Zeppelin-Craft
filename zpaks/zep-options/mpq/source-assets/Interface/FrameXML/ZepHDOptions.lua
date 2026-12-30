@@ -34,8 +34,9 @@ local STATUS_LINES = 5;
 -- Measured costs come from the user's own performance logs on one machine.
 local RIG = "RTX 3080 Ti, 3840x2160, Vulkan";
 local NO_COST = "no measurable cost.";
--- Zeppelin F-223A: this session's measured costs (Performance page, Measure Costs), by CVar: { text = "..." }.
+-- Zeppelin F-223A: this session's measured costs (Performance page, Measure Costs), by CVar or key: { text = "..." }.
 local benchResults = {};
+local benchMsaa; -- Multisampling for Measure Costs: () -> { entry, own, ownText, off } (format numbers), set by its slider
 
 -- Zeppelin F-223A: Cataclysm's own presets (HdCataViewDistance.h Profiles): view distance in yards; object detail
 -- distance x0.5 / 0.75 / 1 / 1.25 / 1.5.
@@ -67,8 +68,12 @@ local VulkanRunning, MsaaRunning;
 --   write  (position, panel), or the step's values
 -- The position is derived from the CVars each time the page opens, and nothing is written unless the player moves the
 -- slider, so an old config keeps its picture until then. Children (parent = key) are greyed below parentMin (1).
+local putSaved; -- Measure Costs: the value each CVar had before the test in progress wrote it
 local function Put (cvar, value)
-	if ( GetCVar(cvar) ~= nil ) then SetCVar(cvar, value); end
+	if ( GetCVar(cvar) ~= nil ) then
+		if ( putSaved and putSaved[cvar] == nil ) then putSaved[cvar] = GetCVar(cvar); end
+		SetCVar(cvar, value);
+	end
 end
 
 local function StepRead (entry, get)
@@ -234,7 +239,7 @@ local PAGES = {
 				   info = "How far past the view distance the low-detail horizon is drawn, as a multiple of it. Greyed out unless Cataclysm View Distance is Off." },
 				-- Zeppelin ACI-475 (user, 2026-12-14): a setting that can be switched off is one slider with Off at the left
 				-- (was a Cataclysm View Distance check box + a View Quality slider).
-				P{ key = "zepCataView", needs = "hdCataViewDistance", text = "Cataclysm View Distance", minValue = 0, maxValue = 5, valueStep = 1, names = CATA_VIEW,
+				P{ key = "zepCataView", needs = "hdCataViewDistance", text = "Cataclysm View Distance", minValue = 0, maxValue = 5, valueStep = 1, names = CATA_VIEW, benchLow = 1, benchSettle = 1.5,
 				   steps = { [0] = { hdCataViewDistance = 0 }, { hdCataViewDistance = 1, hdCataViewQuality = 0 }, { hdCataViewDistance = 1, hdCataViewQuality = 1 },
 				             { hdCataViewDistance = 1, hdCataViewQuality = 2 }, { hdCataViewDistance = 1, hdCataViewQuality = 3 }, { hdCataViewDistance = 1, hdCataViewQuality = 4 } },
 				   read = function (get)
@@ -397,15 +402,15 @@ local PAGES = {
 			},
 			{
 				-- Zeppelin I-475 (after Mado's PAGES1): hills and mountains shade the grid fog's sunlight
-				C{ cvar = "hdFogTerrainShadow", parent = "zepFog", text = "Hills Shade the Fog", vulkan = true, live = true,
+				C{ cvar = "hdFogTerrainShadow", parent = "zepFog", text = "Hills Shade the Fog", vulkan = true, live = true, bench = true,
 				   tooltip = "Hills and mountains cast their shadow into the fog, so the fog behind a hill stays dark when the sun is low behind it. Without it the sun lights the fog straight through the terrain (the sun's shadow maps hold models and buildings only). Needs Volumetric Fog.",
 				   cost = "about 1 ms on an integrated GPU at 1080p (Rocktusk Farm, Durotar, at sunset), against 28 ms for the fog without it." },
 				-- Zeppelin I-475 (after Mado's LAMPES1): lamps light the grid's fog; Death Effect moved to Textures & Effects for room
-				S{ cvar = "hdFogLamps", parent = "zepFog", text = "Lamp Glow in Fog", minValue = 0, maxValue = 4, valueStep = 0.25, vulkan = true, live = true,
+				S{ cvar = "hdFogLamps", parent = "zepFog", text = "Lamp Glow in Fog", minValue = 0, maxValue = 4, valueStep = 0.25, vulkan = true, live = true, bench = true,
 				   tooltip = "How brightly lamps, torches, fires and braziers light the fog around them, as a glow that fades with distance. There is no glow where there is no fog. 0 is off.",
 				   cost = "about 3 ms on an integrated GPU at 1080p in a lamp-lit town at night (Darkshire, 49 lamps), against 28 ms for the fog without it." },
 				-- Zeppelin I-475 (after Mado's BANC3): Lumenveil's fog banks in the grid; Full-Screen Glow moved to Textures & Effects for room
-				S{ cvar = "hdFogBanks", parent = "zepFog", text = "Fog Banks", minValue = 0, maxValue = 4, valueStep = 0.25, vulkan = true, live = true,
+				S{ cvar = "hdFogBanks", parent = "zepFog", text = "Fog Banks", minValue = 0, maxValue = 4, valueStep = 0.25, vulkan = true, live = true, bench = true,
 				   tooltip = "Low banks of mist that gather over lakes, the sea and damp ground at dawn, dusk and night, drifting with the wind (Lumenveil's fog banks). Higher is thicker. 0 is off.",
 				   cost = "about 3 ms on an integrated GPU at 1080p (Menethil Harbor at dawn), against 29 ms for the fog without them, and 0.3 ms of CPU." },
 				-- Zeppelin ACI-475 (after Mado's SOLEIL1): the sun and moon glares fade behind thick fog (HdFog.cpp).
@@ -413,7 +418,7 @@ local PAGES = {
 				   info = "The glare round the sun and moon fades when thick fog lies between you and them, so a foggy dawn has no full-strength sun disc. Clear air leaves it unchanged. Needs Volumetric Fog.",
 				   cost = NO_COST },
 				-- Zeppelin ACI-475 (after Mado's BRUIT1): For Ever's drifting fog noise (forever_data\\hd_forever_fognoise.txt).
-				S{ cvar = "hdFogNoise", parent = "zepFog", text = "Drifting Fog", minValue = 0, maxValue = 1, valueStep = 0.25, decimals = 2, zeroText = "Off", zeroBelow = 0.05, vulkan = true,
+				S{ cvar = "hdFogNoise", parent = "zepFog", text = "Drifting Fog", minValue = 0, maxValue = 1, valueStep = 0.25, decimals = 2, zeroText = "Off", zeroBelow = 0.05, vulkan = true, bench = true,
 				   info = "Breaks the fog layers WoW Forever marks as patchy into thicker and thinner wisps drifting with the wind. Off is even fog; 1 (default) is Forever's full strength.",
 				   cost = "no measurable cost (F-219 iGPU, 1080p)." },
 			},
@@ -428,7 +433,7 @@ local PAGES = {
 		subText = "Ground detail, ground clutter and the grass.",
 		columns = {
 			{
-				S{ cvar = "environmentDetail", text = "ENVIRONMENT_DETAIL", minValue = 0.5, maxValue = 1.5, valueStep = 0.25,
+				S{ cvar = "environmentDetail", text = "ENVIRONMENT_DETAIL", minValue = 0.5, maxValue = 1.5, valueStep = 0.25, bench = true,
 				   info = "How far trees, rocks and other objects in the world are drawn, as a share of the view distance." },
 				S{ label = "TerrainMip", text = "TERRAIN_MIP", minValue = 0, maxValue = 1, valueStep = 1, names = LOW_HIGH,
 				   logout = 1, tooltip = OPTION_TOOLTIP_TERRAIN_TEXTURE, tooltipRequirement = LOGOUT_REQUIREMENT, setup = TerrainMipSetup,
@@ -548,7 +553,7 @@ local PAGES = {
 			{
 				S{ cvar = "spellEffectLevel", text = "Spell Detail", minValue = 0, maxValue = 9, valueStep = 1,
 				   tooltip = "How many particles spell effects emit. 9 is full detail." },
-				S{ cvar = "particleDensity", text = "PARTICLE_DENSITY", minValue = 0.1, maxValue = 1, valueStep = 0.1,
+				S{ cvar = "particleDensity", text = "PARTICLE_DENSITY", minValue = 0.1, maxValue = 1, valueStep = 0.1, bench = true,
 				   info = "How many particles fires, smoke, sparks and other effects in the world emit." },
 				C{ cvar = "ffxNetherWorld", scene = "invisible", text = "Invisibility Effect",
 				   tooltip = "Tints the screen while you are invisible or in the spirit world." },
@@ -720,8 +725,9 @@ local function ShowInfo (panel, entry)
 	box.name:SetText(Label(entry));
 	box.text:SetText(Explain(entry));
 	box.works:SetText(Needs(entry));
-	if ( entry.cvar and benchResults[entry.cvar] ) then
-		box.cost:SetText("|cffffd100Measured on this PC:|r "..benchResults[entry.cvar].text);
+	local measured = benchResults[entry.key or entry.cvar or ""];
+	if ( measured ) then
+		box.cost:SetText("|cffffd100Measured on this PC:|r "..measured.text);
 	elseif ( entry.cost ) then
 		box.cost:SetText("|cffffd100Cost|r ("..RIG.."): "..entry.cost);
 	else
@@ -1174,7 +1180,7 @@ do
 			return count <= 1 and "Off" or (count.."x");
 		end
 
-		local entry = { text = "Multisampling",
+		local entry = { text = "Multisampling", key = "zepMsaa",
 			info = "Smooths the jagged edges of everything drawn: characters, buildings, terrain. Higher is smoother. Applies when you press Okay (the screen flickers once).",
 			cost = "4x about 2x the frame time with Effects With Multisampling on the F-219 iGPU at 1080p; 8x more again, and more GPU memory." };
 		local slider = CreateFrame("Slider", "ZepVideoAAPanelMultisample", aa, "OptionsSliderTemplate");
@@ -1205,6 +1211,14 @@ do
 			msaa.newValue = (index ~= msaa.value) and index or nil;
 		end);
 		HookExplain(aa, slider, entry);
+		benchMsaa = function ()
+			Formats();
+			local own = GetCurrentMultisampleFormat() or 1;
+			local off = steps[1] and steps[1].count <= 1 and steps[1].index or nil;
+			local ownStep = stepOf[own];
+			if ( ownStep == 1 ) then off = own; end
+			return { entry = entry, own = own, ownText = StepName(ownStep or 1), off = off };
+		end
 		aa:HookScript("OnShow", Refresh);
 		hooksecurefunc(msaa, "RefreshValue", function () if ( aa:IsShown() ) then Refresh(); end end);
 		Refresh();
@@ -1245,19 +1259,28 @@ if ( IN_GLUE ) then
 	return;
 end
 
--- [[ Zeppelin F-223A: Measure Costs ]] --
--- Flips every setting on the themed pages between its lowest and highest value while the player stands still and
--- times the frames: the cost in frames per second on this PC. Each setting runs low, high, low (quick: low, high), so
--- a slow drift in the scene cancels; a full run takes about 3 minutes, inside the AFK timer. Each setting goes back to its own value afterwards. Results show in each setting's box
--- ("Measured on this PC") and are written to Logs\Bench.log (hdBenchLog). Skipped: the Performance and Time &
--- Weather pages, settings that need a logout or reload textures, and children whose parent is off.
--- Each phase: BENCH_SETTLE seconds and BENCH_SKIP frames are thrown away (a setting's first frames can hitch:
--- shaders compiling, terrain loading), then at least BENCH_MEASURE seconds and BENCH_MIN frames are kept. The phase's
--- figure is the mean of the middle 60% of its frame times: the frame timer ticks in whole milliseconds, so a median
--- could only land on 10, 11, 12 ... ms (the first user run, 2026-11-04); the trimmed mean resolves fractions of one
--- and still ignores hitches.
--- Short enough that a full run (about 2 minutes) stays well inside the client's AFK timer (user, 2026-11-04).
-local BENCH_SETTLE, BENCH_MEASURE, BENCH_SKIP, BENCH_MIN = 0.3, 1.2, 3, 20;
+-- [[ Zeppelin F-223A: Measure Costs (rewritten for ACI-480) ]] --
+-- Names what makes the frame rate poor here, on this PC: every setting is switched from the player's own value to off (or
+-- its lowest) while the player stands still, and the time a frame gets shorter by is what the setting costs.
+--   /zepbench         two rounds, own value against off; the button on the Performance page
+--   /zepbench quick   one round
+--   /zepbench range   the lowest against the highest value of each setting, whatever the player uses
+--   /zepbench stop    stops and puts everything back
+-- The run is own, A off, own, B off, own ... : each "off" window is compared with the own-settings windows on both sides
+-- of it, so a scene that slowly changes cancels out. The own windows also say how far off a figure can be: each against
+-- the mean of its two neighbours should differ by nothing, and what it does differ by is the noise.
+-- Times come from the client's hdBenchClock (HdBenchClock.cpp): frame, processor (the game thread less its waits for the
+-- graphics card and the screen) and graphics card, in milliseconds a frame. A client without it, or Direct3D 9, gives the
+-- frame time only. Results: chat, each setting's box, Logs\Bench.log (hdBenchLog).
+-- Left out, and said so in the log: settings already at their lowest, settings that need a logout or restart, and those
+-- whose cost the scene cannot show (death, invisibility, footprints, weather).
+-- Each window: its settling time (a setting's first frames can hitch: shaders compiling, terrain loading) and BENCH_SKIP
+-- frames are thrown away, then at least BENCH_MEASURE seconds and BENCH_MIN frames are kept; the figure is the mean of the
+-- middle 60% of them. A full run must stay inside the client's 5 minute AFK timer (user, 2026-11-04).
+local BENCH_SETTLE, BENCH_MEASURE, BENCH_SKIP, BENCH_MIN = 0.3, 1.0, 4, 12;
+local BENCH_LINES = 10; -- results named in chat; at least the first BENCH_TOP, however small
+local BENCH_TOP = 5;
+local BENCH_TAG = "|cffffd100Measure Costs:|r ";
 local bench = CreateFrame("Frame");
 bench:Hide();
 local benchText = UIParent:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge");
@@ -1270,155 +1293,343 @@ local function BenchLog (line)
 	end
 end
 
--- Zeppelin F-223A: what a scene-dependent setting needs on screen (entry.scene, user 2026-11-04). Weather is made for the
--- test (rain through hdWeather); death, invisibility and footprints need a state the run cannot make, so they are left
--- out unless the player is in it; water, the sun and grass are measured with a note, as the cost depends on the view.
+local function BenchSay (line)
+	DEFAULT_CHAT_FRAME:AddMessage(line);
+end
+
 local SCENE_NOTE = { water = "only costs with water in view", sun = "only costs with the sun in view",
 	grass = "depends on how much grass is in view" };
 local function SceneSkip (scene)
 	if ( scene == "dead" and not UnitIsDeadOrGhost("player") ) then return "needs your character dead"; end
 	if ( scene == "invisible" and not IsStealthed() ) then return "needs your character stealthed or invisible"; end
 	if ( scene == "moving" ) then return "needs your character moving"; end
-	if ( scene == "weather" and not GetCVar("hdWeather") ) then return "needs the weather override (this client)"; end
+	if ( scene == "weather" and (tonumber(GetCVar("hdWeather") or "") or -1) < 1 ) then return "needs rain or snow (force it with Weather on the Lamps page)"; end
 	return nil;
 end
-local benchWeather;
-local function BenchSceneStart (test)
-	if ( test and test.entry.scene == "weather" ) then
-		benchWeather = { GetCVar("hdWeather"), GetCVar("hdWeatherIntensity") };
-		SetCVar("hdWeatherIntensity", 1);
-		SetCVar("hdWeather", 1);
+
+-- Parts of a preset slider worth a figure of their own: { parent key, label, CVar, value that switches it off }.
+local BENCH_PARTS = {
+	zepWorldShadows = {
+		{ key = "benchSun", text = "Soft Sun Shadows", cvar = "hdSunShadows", off = 0, offText = "Off" },
+		{ key = "benchShadowUpdate", text = "World Shadows Redrawn Every Frame", cvar = "hdShadowWorldUpdate", off = 0, offText = "Off" },
+		{ key = "benchShadowCasters", text = "World Shadows of Trees and Objects", cvar = "hdShadowWorldCasters", off = 0, offText = "Buildings only" },
+	},
+};
+
+local benchEntries;
+local function BenchParentOn (e)
+	local parent = (e.parentVulkan and VulkanRunning()) and e.parentVulkan or e.parent;
+	if ( not parent or (e.msaaAlone and MsaaRunning()) ) then
+		return true;
 	end
-end
-local function BenchSceneEnd (test)
-	if ( benchWeather ) then
-		SetCVar("hdWeather", benchWeather[1]);
-		SetCVar("hdWeatherIntensity", benchWeather[2]);
-		benchWeather = nil;
+	local p = benchEntries[parent];
+	if ( not p or not p.key ) then
+		return GetCVar(parent) ~= "0";
 	end
+	local position = p.read(GetCVar);
+	if ( e.parentValue ) then
+		return position == e.parentValue;
+	end
+	return position >= (e.parentMin or 1);
 end
 
-local function BenchCandidates ()
+-- A test: low() switches the setting off, high() to its highest (range only); own / lowText / highText name the values.
+local function BenchCandidates (range)
 	local tests, skipped = {}, {};
+	benchEntries = {};
 	for _, def in ipairs(PAGES) do
-		if ( def.name ~= "ZepVideoTimeWeatherPanel" ) then
-			for _, entries in ipairs(def.columns) do
-				for _, raw in ipairs(entries) do
-					local e = Resolve(raw);
-					local parent = (e.parentVulkan and VulkanRunning()) and e.parentVulkan or e.parent;
-					if ( e.msaaAlone and MsaaRunning() ) then
-						parent = nil;
-					end
-					if ( (def.name ~= "ZepVideoPerformancePanel" or e.bench) and e.cvar and not e.logout and not e.gameRestart and not e.restart and not e.setup and not e.after and not e.label and not e.key and not e.live
-						and Usable(e) and Exists(e) and (not parent or GetCVar(parent) ~= "0")
-						and (not e.parentValue or tonumber(GetCVar(parent)) == e.parentValue) ) then
-						local low, high = 0, 1;
-						-- Strength, colour and radius sliders change the look, not the frame rate: left out unless
-						-- marked bench = true (a continuous slider that does cost frames).
-						local continuous = e.kind == CONTROLTYPE_SLIDER and not e.names and (e.decimals or e.valueStep < 1);
-						if ( e.kind == CONTROLTYPE_SLIDER ) then
-							low, high = e.minValue, e.maxValue;
-							if ( e.invert ) then low, high = high, low; end -- from quality 1 up
-						end
-						local skip = e.scene and SceneSkip(e.scene);
-						if ( skip ) then
-							tinsert(skipped, Label(e)..": "..skip);
-						elseif ( low ~= high and (not continuous or e.bench) ) then
-							tinsert(tests, { entry = e, low = low, high = high, original = GetCVar(e.cvar), ms = { {}, {} } });
-						end
-					end
+		for _, entries in ipairs(def.columns) do
+			for _, raw in ipairs(entries) do
+				local e = Resolve(raw);
+				if ( e.key or e.cvar ) then benchEntries[e.key or e.cvar] = e; end
+			end
+		end
+	end
+	local function Skip (label, why) tinsert(skipped, label..": "..why); end
+	local function Add (e)
+		if ( e.d3d9 and VulkanRunning() and e.key ) then
+			Skip(Label(e), "Direct3D 9 only, not drawn now");
+			return;
+		end
+		if ( not Usable(e) or not Exists(e) or e.logout or e.gameRestart or e.restart or e.setup or e.after or e.label and not e.key or (e.live and not e.bench) ) then
+			return;
+		end
+		local low, high, own = 0, 1, nil;
+		if ( e.key ) then
+			if ( not e.needs ) then return; end -- a colour or darkness slider
+			low, high = e.benchLow or e.minValue, e.maxValue;
+			own = e.read(GetCVar);
+		else
+			if ( e.kind == CONTROLTYPE_SLIDER ) then
+				-- Strength, colour and radius sliders change the look, not the frame rate: left out unless marked bench.
+				if ( not e.names and (e.decimals or e.valueStep < 1) and not e.bench ) then return; end
+				low, high = e.minValue, e.maxValue;
+			end
+			own = tonumber(GetCVar(e.cvar)) or low;
+		end
+		if ( (e.cvar == "farclip" or e.cvar == "horizonFarclipScale") and GetCVar("hdCataViewDistance") == "1" ) then
+			Skip(Label(e), "Cataclysm View Distance decides it");
+			return;
+		end
+		if ( not BenchParentOn(e) ) then
+			Skip(Label(e), "the setting it belongs to is off");
+			return;
+		end
+		local skip = e.scene and SceneSkip(e.scene);
+		if ( skip ) then
+			Skip(Label(e), skip);
+			return;
+		end
+		if ( not range and own <= low + 0.001 ) then
+			Skip(Label(e), "already off or at its lowest");
+			return;
+		end
+		local function Name (value)
+			if ( e.kind == CONTROLTYPE_CHECKBOX ) then return value == 0 and "Off" or "On"; end
+			return FormatValue(e, value);
+		end
+		local function Set (value)
+			if ( e.key ) then e.write(value); else Put(e.cvar, value); end
+		end
+		tinsert(tests, { entry = e, key = e.key or e.cvar, label = Label(e), settle = e.benchSettle, own = Name(own), lowText = Name(low), highText = Name(high),
+			low = function () Set(low); end, high = function () Set(high); end });
+		if ( not range and BENCH_PARTS[e.key or ""] ) then
+			for _, part in ipairs(BENCH_PARTS[e.key]) do
+				local value = tonumber(GetCVar(part.cvar) or "");
+				if ( value and value ~= part.off ) then
+					tinsert(tests, { entry = part, key = part.key, label = part.text, own = "On", lowText = part.offText,
+						low = function () Put(part.cvar, part.off); end });
 				end
 			end
 		end
 	end
+	for _, def in ipairs(PAGES) do
+		if ( def.name ~= "ZepVideoPerformancePanel" ) then
+			for _, entries in ipairs(def.columns) do
+				for _, raw in ipairs(entries) do Add(Resolve(raw)); end
+			end
+		end
+	end
+	-- Multisampling restarts the graphics device at every change (about a second), so it is measured once, at the end.
+	local ms = benchMsaa and not range and benchMsaa();
+	if ( ms and ms.off and ms.own ~= ms.off ) then
+		tests.last = { entry = ms.entry, key = ms.entry.key, label = Label(ms.entry), settle = 3, own = ms.ownText, lowText = "Off",
+			low = function () SetMultisampleFormat(ms.off); RestartGx(); end,
+			restore = function () SetMultisampleFormat(ms.own); RestartGx(); end };
+	elseif ( ms and not range ) then
+		Skip(Label(ms.entry), "already off or at its lowest");
+	end
 	return tests, skipped;
 end
 
-local function BenchValueName (e, value)
-	if ( e.kind == CONTROLTYPE_CHECKBOX ) then
-		return value == 0 and "Off" or "On";
+-- The run as a flat list of windows. "base" windows are what the others are compared with: the own settings, or in a
+-- range run the setting's lowest value.
+local function BenchPhases (tests, range, rounds)
+	local phases = {};
+	local function Window (side, test, settle) tinsert(phases, { side = side, test = test, settle = settle or BENCH_SETTLE }); end
+	if ( range ) then
+		for _, t in ipairs(tests) do
+			Window("base", t, t.settle); Window("alt", t, t.settle); Window("base", t, t.settle);
+		end
+		return phases;
 	end
-	if ( e.invert ) then value = e.maxValue - value + e.minValue; end
-	return FormatValue(e, value);
-end
-
-local function BenchFinish (cancelled)
-	local run = bench.run;
-	bench:Hide();
-	benchText:Hide();
-	if ( not run ) then
-		return;
-	end
-	local test = run.tests[run.index];
-	if ( test ) then
-		SetCVar(test.entry.cvar, test.original);
-	end
-	SetCVar("maxFPS", run.maxFPS);
-	SetCVar("maxFPSBk", run.maxFPSBk);
-	BenchSceneEnd(test);
-	bench.run = nil;
-	if ( cancelled ) then
-		DEFAULT_CHAT_FRAME:AddMessage("|cffffd100Measure Costs:|r cancelled; settings restored.");
-		BenchLog("bench cancelled");
-		return;
-	end
-	local ranked = {};
-	for _, t in ipairs(run.tests) do
-		if ( t.result ) then
-			tinsert(ranked, t);
+	Window("base", nil, 1);
+	for _ = 1, rounds do
+		for _, t in ipairs(tests) do
+			Window("alt", t, t.settle); Window("base", nil, t.settle);
 		end
 	end
-	sort(ranked, function (a, b) return a.result.costFps > b.result.costFps; end);
-	DEFAULT_CHAT_FRAME:AddMessage(format("|cffffd100Measure Costs:|r done, %d settings. Most expensive (lowest to highest):", #ranked));
-	for i = 1, min(10, #ranked) do
-		local t = ranked[i];
-		DEFAULT_CHAT_FRAME:AddMessage(format("  %s: %s", Label(t.entry), benchResults[t.entry.cvar].text));
+	if ( tests.last ) then
+		Window("alt", tests.last, tests.last.settle); Window("base", nil, tests.last.settle);
 	end
-	DEFAULT_CHAT_FRAME:AddMessage("Point at a setting in Video Options to see its measured cost. All results: Logs\\Bench.log.");
+	return phases;
+end
+
+-- Puts back every CVar the current test wrote (Put remembers them).
+local function BenchRestore (run)
+	local saved = putSaved;
+	putSaved = nil;
+	for cvar, value in pairs(saved or {}) do SetCVar(cvar, value); end
+	if ( run.restore ) then
+		local restore = run.restore;
+		run.restore = nil;
+		restore();
+	end
+end
+
+local function BenchClock (on)
+	if ( GetCVar("hdBenchClock") ~= nil ) then
+		SetCVar("hdBenchClock", on and "1" or "0");
+	end
+end
+
+local function BenchStop (run)
+	bench:Hide();
+	benchText:Hide();
+	BenchClock(false);
+	BenchRestore(run);
+	SetCVar("maxFPS", run.maxFPS);
+	SetCVar("maxFPSBk", run.maxFPSBk);
+	bench.run = nil;
+end
+
+local function BenchCancel ()
+	if ( bench.run ) then
+		BenchStop(bench.run);
+		BenchSay(BENCH_TAG.."cancelled; settings restored.");
+		BenchLog("bench cancelled");
+	end
+end
+
+-- What a frame waits for. cpu and gpu are nil without the client's clock.
+local function BenchLimit (w)
+	if ( not w.cpu or not w.gpu ) then
+		return nil;
+	end
+	local cpu, gpu = w.cpu >= w.frame * 0.9, w.gpu >= w.frame * 0.9;
+	if ( cpu and gpu ) then return "both", "the processor and the graphics card are both at their limit"; end
+	if ( cpu ) then return "processor", "the processor is the limit"; end
+	if ( gpu or w.gpu > w.cpu ) then return "graphics card", "the graphics card is the limit"; end
+	return "other", "neither is the limit: VSync, a frame cap or the driver holds the frame";
+end
+
+local function BenchMean (list, field)
+	local sum, n = 0, 0;
+	for _, w in ipairs(list) do
+		if ( w[field] ) then sum = sum + w[field]; n = n + 1; end
+	end
+	return n > 0 and sum / n or nil;
+end
+
+local function BenchDelta (window, before, after, field, sign)
+	if ( window[field] and before[field] and after[field] ) then
+		return sign * ((before[field] + after[field]) / 2 - window[field]);
+	end
+end
+
+local function BenchMs (value)
+	return value and format("%.2f", value) or "-";
+end
+
+local function BenchFinish (run)
+	BenchStop(run);
+	local phases, range = run.phases, run.range;
+	local bases, nulls, tested, order = {}, {}, {}, {};
+	for i, w in ipairs(phases) do
+		if ( w.side == "base" ) then
+			tinsert(bases, w);
+			local a, b = phases[i - 2], phases[i + 2];
+			if ( range ) then
+				-- a setting's two windows at its lowest value differ by noise only (scaled to the noise of a cost)
+				if ( b and b.side == "base" and b.test == w.test ) then tinsert(nulls, abs(w.frame - b.frame) * 0.87); end
+			elseif ( a and b ) then
+				tinsert(nulls, abs((a.frame + b.frame) / 2 - w.frame));
+			end
+		else
+			local t, before, after = w.test, phases[i - 1], phases[i + 1];
+			if ( not tested[t] ) then tested[t] = {}; tinsert(order, t); end
+			local sign = range and -1 or 1;
+			tinsert(tested[t], { frame = BenchDelta(w, before, after, "frame", sign), cpu = BenchDelta(w, before, after, "cpu", sign),
+				gpu = BenchDelta(w, before, after, "gpu", sign), base = (before.frame + after.frame) / 2, window = w });
+		end
+	end
+	-- The usual size of a difference that means nothing, from the middle one, so a single hitch does not count; twice
+	-- that is what a cost must exceed to be believed.
+	sort(nulls);
+	local noise = max(0.05, 2 * 1.48 * (nulls[ceil(#nulls / 2)] or 0));
+	local own = { frame = BenchMean(bases, "frame"), cpu = BenchMean(bases, "cpu"), gpu = BenchMean(bases, "gpu") };
+	local limit, limitText = BenchLimit(own);
+	for _, t in ipairs(order) do
+		local list = tested[t];
+		t.cost, t.cpu, t.gpu = BenchMean(list, "frame"), BenchMean(list, "cpu"), BenchMean(list, "gpu");
+		t.margin = noise / math.sqrt(#list);
+		t.clear = t.cost > t.margin;
+		t.rounds = {};
+		for _, r in ipairs(list) do tinsert(t.rounds, format("%.2f", r.frame)); end
+		if ( range ) then
+			t.from, t.to = BenchMean(list, "base"), nil;
+			t.to = t.from + t.cost;
+			t.change = t.lowText.." to "..t.highText;
+		else
+			t.from = own.frame;
+			t.to = max(own.frame - t.cost, 0.1);
+			t.change = t.own.." to "..t.lowText;
+		end
+		t.after = BenchLimit({ frame = BenchMean({ list[1].window }, "frame"), cpu = list[1].window.cpu, gpu = list[1].window.gpu });
+	end
+	sort(order, function (a, b) if ( a.cost == b.cost ) then return a.key < b.key; end return a.cost > b.cost; end);
+
+	local where = tostring(GetRealZoneText());
+	local head;
+	if ( range ) then
+		head = where..". Highest value against the lowest, most expensive first";
+	else
+		head = format("%s, %.0f fps, %.1f ms a frame", where, 1000 / own.frame, own.frame);
+		if ( limit ) then
+			head = head..format(" (processor %.1f, graphics card %.1f): |cffffffff%s|r", own.cpu, own.gpu, limitText);
+		end
+		head = head..". What each setting costs, most expensive first";
+	end
+	BenchSay(BENCH_TAG..head..":");
+	BenchLog(format("bench base frame_ms=%.3f cpu_ms=%s gpu_ms=%s limit=\"%s\" noise_ms=%.2f windows=%d", own.frame, BenchMs(own.cpu), BenchMs(own.gpu),
+		limit or "unknown", noise, #bases));
+	for i, t in ipairs(order) do
+		local split = (t.cpu and t.gpu) and format("; processor %.1f, graphics card %.1f", t.cpu, t.gpu) or "";
+		local fps = format("%.0f to %.0f fps", 1000 / t.from, 1000 / t.to);
+		if ( i <= BENCH_TOP or (i <= BENCH_LINES and t.clear) ) then
+			BenchSay(format("  %d. %s, %s: |cffffffff%.1f ms|r (%s%s)%s", i, t.label, t.change, t.cost, fps, split, t.clear and "" or " |cff808080too small to be sure|r"));
+		end
+		local text;
+		if ( t.clear ) then
+			text = format("%s: %.1f ms a frame, %s%s.", t.change, t.cost, fps, split);
+		else
+			text = format("%s: too small to measure (under %.1f ms)%s.", t.change, t.margin, split);
+		end
+		if ( t.entry.scene and SCENE_NOTE[t.entry.scene] ) then
+			text = text.." ("..SCENE_NOTE[t.entry.scene]..")";
+		end
+		benchResults[t.key] = { text = text };
+		BenchLog(format("bench rank=%d cost_ms=%.2f cpu_ms=%s gpu_ms=%s sure=%s label=\"%s\" change=\"%s\" fps=%.1f->%.1f rounds=%s limit_after=\"%s\"", i, t.cost,
+			BenchMs(t.cpu), BenchMs(t.gpu), t.clear and "yes" or "no", t.label, t.change, 1000 / t.from, 1000 / t.to, table.concat(t.rounds, "/"), t.after or "unknown"));
+	end
+	BenchSay(format("Differences under about %.1f ms mean nothing here. The costs overlap, so they do not add up.", noise / math.sqrt(range and 1 or run.rounds)));
+	BenchSay("Point at a setting in Video Options to see its cost. All results: Logs\\Bench.log.");
 	BenchLog("bench done");
 end
 
-local function BenchPhaseValue (run)
-	local t = run.tests[run.index];
-	-- The phase's place in the sequence: low, high, low (quick: low, high).
-	local high = run.phase == 2;
-	return t, high and t.high or t.low, high and 2 or 1;
-end
-
 local function BenchStartPhase (run)
-	local t, value = BenchPhaseValue(run);
-	if ( run.phase == 1 ) then BenchSceneStart(t); end
-	SetCVar(t.entry.cvar, value);
+	local w = run.phases[run.index];
+	-- The setting switched off in the window before goes back first.
+	BenchRestore(run);
+	if ( w.side == "alt" or run.range ) then
+		local t = w.test;
+		run.restore = t.restore;
+		putSaved = {};
+		if ( run.range and w.side == "alt" ) then t.high(); else t.low(); end
+	end
 	run.elapsed, run.measured, run.seen = 0, 0, 0;
 	run.samples = {};
-	benchText:SetText(format("Measuring costs: %s (%d of %d)\nStand still and do not move the camera.  /zepbench stop to cancel",
-		Label(t.entry), run.index, #run.tests));
+	run.timing = false;
+	local t = w.test or (run.phases[run.index + 1] or run.phases[run.index - 1]).test;
+	benchText:SetText(format("Measuring costs: %s (%d%%)\nStand still and do not move the camera.  /zepbench stop to cancel",
+		t.label, floor((run.index - 1) / #run.phases * 100)));
 end
 
-local function BenchResult (run, t)
-	local function Mean (list) local s = 0; for _, v in ipairs(list) do s = s + v; end return #list > 0 and s / #list or 0; end
-	local msLow, msHigh = Mean(t.ms[1]), Mean(t.ms[2]);
-	if ( msLow <= 0 or msHigh <= 0 ) then
-		return;
+local function BenchEndPhase (run)
+	local w = run.phases[run.index];
+	BenchClock(false);
+	sort(run.samples);
+	local first, last, sum = floor(#run.samples * 0.2) + 1, ceil(#run.samples * 0.8), 0;
+	for i = first, last do sum = sum + run.samples[i]; end
+	w.frame = sum / (last - first + 1);
+	local info = GetCVar("hdBenchClockInfo");
+	if ( info ) then
+		local frame, cpu, gpu = strmatch(info, "frame=([%d%.%-]+) cpu=([%d%.%-]+) gpu=([%d%.%-]+)");
+		frame, cpu, gpu = tonumber(frame), tonumber(cpu), tonumber(gpu);
+		if ( frame and frame > 0 ) then w.frame = frame; end
+		if ( cpu and cpu >= 0 ) then w.cpu = cpu; end
+		if ( gpu and gpu >= 0 ) then w.gpu = gpu; end
 	end
-	local fpsLow, fpsHigh = 1000 / msLow, 1000 / msHigh;
-	local costFps, costMs = fpsLow - fpsHigh, msHigh - msLow;
-	local e = t.entry;
-	local change = BenchValueName(e, t.low).." to "..BenchValueName(e, t.high);
-	local text;
-	if ( math.abs(costFps) < 0.5 and math.abs(costMs) < 0.05 ) then
-		text = format("%s: no measurable cost (%.0f fps).", change, fpsLow);
-	else
-		text = format("%s: %s%.1f fps (%.0f to %.0f fps), %s%.2f ms a frame.", change, costFps >= 0 and "-" or "+",
-			math.abs(costFps), fpsLow, fpsHigh, costMs >= 0 and "+" or "-", math.abs(costMs));
-	end
-	if ( e.scene and SCENE_NOTE[e.scene] ) then
-		text = text.." ("..SCENE_NOTE[e.scene]..")";
-	end
-	t.result = { costFps = costFps };
-	benchResults[e.cvar] = { text = text };
-	BenchLog(format("bench cvar=%s label=\"%s\" low=%s high=%s fps_low=%.1f fps_high=%.1f ms_low=%.3f ms_high=%.3f cost_fps=%.1f cost_ms=%.3f",
-		e.cvar, Label(e), tostring(t.low), tostring(t.high), fpsLow, fpsHigh, msLow, msHigh, costFps, costMs));
 end
 
 bench:SetScript("OnUpdate", function (self, elapsed)
@@ -1427,9 +1638,14 @@ bench:SetScript("OnUpdate", function (self, elapsed)
 		self:Hide();
 		return;
 	end
-	run.elapsed = run.elapsed + elapsed;
-	run.seen = run.seen + 1;
-	if ( run.elapsed <= BENCH_SETTLE or run.seen <= BENCH_SKIP ) then
+	if ( not run.timing ) then
+		-- One long frame (terrain loading, the graphics device restarting) does not use up the settling time.
+		run.elapsed = run.elapsed + min(elapsed, 0.25);
+		run.seen = run.seen + 1;
+		if ( run.elapsed > run.phases[run.index].settle and run.seen > BENCH_SKIP ) then
+			run.timing = true;
+			BenchClock(true);
+		end
 		return;
 	end
 	tinsert(run.samples, elapsed * 1000);
@@ -1437,60 +1653,45 @@ bench:SetScript("OnUpdate", function (self, elapsed)
 	if ( run.measured < BENCH_MEASURE or #run.samples < BENCH_MIN ) then
 		return;
 	end
-	local t, _, slot = BenchPhaseValue(run);
-	sort(run.samples);
-	local first, last = floor(#run.samples * 0.2) + 1, ceil(#run.samples * 0.8);
-	local sum = 0;
-	for i = first, last do
-		sum = sum + run.samples[i];
-	end
-	tinsert(t.ms[slot], sum / (last - first + 1));
-	run.phase = run.phase + 1;
-	if ( run.phase > run.phases ) then
-		SetCVar(t.entry.cvar, t.original);
-		BenchSceneEnd(t);
-		BenchResult(run, t);
-		run.phase = 1;
-		run.index = run.index + 1;
-		if ( run.index > #run.tests ) then
-			BenchFinish(false);
-			return;
-		end
+	BenchEndPhase(run);
+	run.index = run.index + 1;
+	if ( run.index > #run.phases ) then
+		BenchFinish(run);
+		return;
 	end
 	BenchStartPhase(run);
 end);
 
 bench:RegisterEvent("PLAYER_LEAVING_WORLD");
-bench:SetScript("OnEvent", function () if ( bench.run ) then BenchFinish(true); end end);
+bench:SetScript("OnEvent", BenchCancel);
 
-local function BenchStart (quick)
+local function BenchStart (quick, range)
 	if ( bench.run ) then
 		return;
 	end
-	local tests, skipped = BenchCandidates();
+	local tests, skipped = BenchCandidates(range);
 	if ( #tests == 0 ) then
-		DEFAULT_CHAT_FRAME:AddMessage("|cffffd100Measure Costs:|r nothing to measure (open Video Options once first).");
+		BenchSay(BENCH_TAG.."nothing to measure.");
 		return;
 	end
 	if ( VideoOptionsFrame:IsShown() ) then
 		VideoOptionsFrame:Hide();
 	end
-	local phases = quick and 2 or 3;
-	local run = { tests = tests, index = 1, phase = 1, phases = phases, maxFPS = GetCVar("maxFPS"), maxFPSBk = GetCVar("maxFPSBk") };
+	local rounds = quick and 1 or 2;
+	local run = { phases = BenchPhases(tests, range, rounds), index = 1, rounds = rounds, range = range, maxFPS = GetCVar("maxFPS"), maxFPSBk = GetCVar("maxFPSBk") };
 	SetCVar("maxFPS", "0");
 	SetCVar("maxFPSBk", "0"); -- a window without focus is held at its background cap (the first user run read 29.7 fps flat)
-	local seconds = #tests * phases * (BENCH_SETTLE + BENCH_MEASURE + 0.1);
-	DEFAULT_CHAT_FRAME:AddMessage(format("|cffffd100Measure Costs:|r %d settings, about %d seconds. Stand still somewhere typical and do not touch the mouse.", #tests, ceil(seconds / 10) * 10));
+	local seconds = 0;
+	for _, w in ipairs(run.phases) do seconds = seconds + w.settle + BENCH_MEASURE + 0.15; end
+	local count = #tests + (tests.last and 1 or 0);
+	BenchSay(BENCH_TAG..format("%d settings, about %d seconds. Stand still where the frame rate is poor and do not touch the mouse.", count, ceil(seconds / 10) * 10));
 	if ( GetCVar("gxVSync") == "1" ) then
-		DEFAULT_CHAT_FRAME:AddMessage("|cffff2020VSync is on:|r the frame rate cannot go above your screen's refresh, so costs below that are hidden. Turn VSync off (Display page, restart) for true figures.");
+		BenchSay("|cffff2020VSync is on:|r the frame rate cannot go above your screen's refresh, so costs below that are hidden. Turn VSync off (Display page, restart) for true figures.");
 	end
-	BenchLog(format("bench start renderer=%s resolution=%s msaa=%s vsync=%s zone=\"%s\" settings=%d phases=%d", RendererName(),
-		tostring(GetCVar("gxResolution")), tostring(GetCVar("gxMultisample")), tostring(GetCVar("gxVSync")),
-		tostring(GetRealZoneText()), #tests, phases));
-	for _, line in ipairs(skipped) do
-		DEFAULT_CHAT_FRAME:AddMessage("|cffffd100Measure Costs:|r left out: "..line);
-		BenchLog("bench skipped "..line);
-	end
+	BenchLog(format("bench start mode=%s renderer=%s resolution=%s msaa=%s vsync=%s record_thread=%s zone=\"%s\" settings=%d windows=%d", range and "range" or (quick and "quick" or "own"),
+		RendererName(), tostring(GetCVar("gxResolution")), tostring(GetCVar("gxMultisample")), tostring(GetCVar("gxVSync")), tostring(GetCVar("hdVkRecordThread")),
+		tostring(GetRealZoneText()), count, #run.phases));
+	for _, line in ipairs(skipped) do BenchLog("bench skipped "..line); end
 	bench.run = run;
 	benchText:Show();
 	BenchStartPhase(run);
@@ -1501,9 +1702,9 @@ SLASH_ZEPBENCH1 = "/zepbench";
 SlashCmdList.ZEPBENCH = function (msg)
 	msg = strlower(strtrim(msg or ""));
 	if ( msg == "stop" ) then
-		BenchFinish(true);
+		BenchCancel();
 	else
-		BenchStart(msg == "quick");
+		BenchStart(msg == "quick", msg == "range");
 	end
 end
 
@@ -1516,13 +1717,13 @@ do
 	button:SetText("Measure Costs");
 	button:SetScript("OnClick", function ()
 		if ( VideoOptionsFrameApply:IsEnabled() == 1 or VideoOptionsFrameApply:IsEnabled() == true ) then
-			DEFAULT_CHAT_FRAME:AddMessage("|cffffd100Measure Costs:|r apply or cancel your changes first.");
+			BenchSay(BENCH_TAG.."apply or cancel your changes first.");
 			return;
 		end
 		BenchStart(false);
 	end);
 	local info = { text = "Measure Costs",
-		info = "Measures what each setting on these pages costs in frames per second on this PC: each is switched between its lowest and highest value while you stand still. Takes about 3 minutes (/zepbench quick: 2). Strength and colour sliders are left out. Results show in each setting's box.",
+		info = "Finds what makes the frame rate poor where you stand: each setting is switched off for a second or two, against your own value. Lists the most expensive first, with processor and graphics card time. About 4 minutes (/zepbench quick: 2). Stand still meanwhile.",
 		cost = "nothing afterwards: every setting goes back to its own value." };
 	button:HookScript("OnEnter", function () ShowInfo(panel, info); end);
 	button:HookScript("OnLeave", function () ShowStatus(panel); end);

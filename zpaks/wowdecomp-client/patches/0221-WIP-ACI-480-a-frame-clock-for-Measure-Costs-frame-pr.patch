@@ -1,0 +1,312 @@
+From c12a6ee0b5f11bbfff9dd58ab55e2dc5de821ba9 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Thu, 31 Dec 2026 05:35:52 +0800
+Subject: [PATCH] WIP: ACI-480 - a frame clock for Measure Costs: frame,
+ processor and graphics card time
+
+hdBenchClock 1 / 0 times the frames in between; hdBenchClockInfo holds the mean of the middle 60%.
+Processor time is the frame less the game thread's waits for the GPU and the screen (GxWaitScope).
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
+---
+ .../wxl/src/native/Present.cpp                |  2 +
+ .../wxl/src/native/present/FrameGpu.cpp       |  2 +
+ .../wxl/src/native/present/Images.cpp         |  1 +
+ .../wxl/src/native/present/Internal.hpp       |  1 +
+ .../wxl/src/native/present/PresentPass.cpp    |  5 +-
+ .../wxl/src/native/present/ReadBack.cpp       |  5 +-
+ Engine/Source/Gx/GxSeam.cpp                   |  3 +
+ Engine/Source/Gx/GxSeam.h                     | 21 +++++
+ WoW/Source/WorldClient/HD/HdBenchClock.cpp    | 94 +++++++++++++++++++
+ WoW/Source/WorldClient/HD/HdBenchClock.h      |  6 ++
+ .../WorldClient/HD/HdCataRenderPerf.cpp       |  3 +
+ 11 files changed, 141 insertions(+), 2 deletions(-)
+ create mode 100644 WoW/Source/WorldClient/HD/HdBenchClock.cpp
+ create mode 100644 WoW/Source/WorldClient/HD/HdBenchClock.h
+
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/Present.cpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/Present.cpp
+index fbe4a190..1a3fe841 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/Present.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/Present.cpp
+@@ -52,6 +52,7 @@ namespace wxlvk::native::present
+         VkResult r = VK_SUCCESS;
+         {
+             wxlvk::native::perf::Scope t(wxlvk::native::perf::kFenceWait);   // the GPU two frames behind
++            GxWaitScope wait;   // Zeppelin ACI-480
+             r = d.WaitForFences(s.device, 1, &slot.fence, VK_TRUE, UINT64_MAX);
+         }
+         if (r != VK_SUCCESS)
+@@ -431,6 +432,7 @@ namespace wxlvk::native::present
+             // The slot that submitted `serial` still holds it; a slot that moved past it waited it.
+             if (slot.serial < serial) continue;
+             wxlvk::native::perf::Scope t(wxlvk::native::perf::kFlush);
++            GxWaitScope wait;   // Zeppelin ACI-480
+             const VkResult r = s.dapi->WaitForFences(s.device, 1, &slot.fence, VK_TRUE, UINT64_MAX);
+             if (r != VK_SUCCESS)
+             {
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/present/FrameGpu.cpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/present/FrameGpu.cpp
+index f3636e20..1f05593c 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/present/FrameGpu.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/present/FrameGpu.cpp
+@@ -156,6 +156,8 @@ namespace wxlvk::native::present::detail
+                     if (sl.pre && Read(sl, kPreStart, 1, &pre) && ((ends[0] - pre) & t.mask) < (t.mask >> 1)) start = pre;
+                     const double ms = Ms(start, ends[1]);
+                     t.frame.Note(ms, t.harvests);
++                    g_gxGpuFrameMs = ms;   // Zeppelin ACI-480: Measure Costs
++                    ++g_gxGpuFrameCount;
+                     t.sessionSum += ms;
+                     t.sessionMax = ms > t.sessionMax ? ms : t.sessionMax;
+                     ++t.sessionCount;
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/present/Images.cpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/present/Images.cpp
+index 2a777950..2337feb3 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/present/Images.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/present/Images.cpp
+@@ -374,6 +374,7 @@ namespace wxlvk::native::present::detail
+             return false;
+         }
+         uint32_t image = 0;
++        GxWaitScope wait;   // Zeppelin ACI-480: to the end of the function, the image's fence below included
+         VkResult r = s.dapi->AcquireNextImageKHR(s.device, h->swapchain, UINT64_MAX, slot.imageAvailable,
+                                                  VK_NULL_HANDLE, &image);
+         if (r == VK_ERROR_OUT_OF_DATE_KHR)
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/present/Internal.hpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/present/Internal.hpp
+index 413876db..3250d9e8 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/present/Internal.hpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/present/Internal.hpp
+@@ -19,6 +19,7 @@
+ 
+ 
+ #include "native/Present.hpp"
++#include "Engine/Source/Gx/GxSeam.h"   // Zeppelin ACI-480: GxWaitScope
+ 
+ #include "host/Host.hpp"
+ #include "common/Settings.hpp"
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/present/PresentPass.cpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/present/PresentPass.cpp
+index 9aec99ab..9f25e0c8 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/present/PresentPass.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/present/PresentPass.cpp
+@@ -478,7 +478,10 @@ namespace wxlvk::native::present::detail
+             present.swapchainCount     = 1;
+             present.pSwapchains        = &h->swapchain;
+             present.pImageIndices      = &s.image;
+-            r = d.QueuePresentKHR(h->presentQueue, &present);
++            {
++                GxWaitScope wait;   // Zeppelin ACI-480
++                r = d.QueuePresentKHR(h->presentQueue, &present);
++            }
+             ++s.presentedCount;
+             ++s.stats.presented;
+             if (r == VK_ERROR_OUT_OF_DATE_KHR || r == VK_SUBOPTIMAL_KHR) s.rebuild = true;
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/present/ReadBack.cpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/present/ReadBack.cpp
+index 6535b6ea..250836f2 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/present/ReadBack.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/present/ReadBack.cpp
+@@ -378,7 +378,10 @@ namespace wxlvk::native::present
+             Fail("vkQueueSubmit (flush)", r);
+             return false;
+         }
+-        r = d.WaitForFences(s.device, 1, &slot.fence, VK_TRUE, UINT64_MAX);
++        {
++            GxWaitScope wait;   // Zeppelin ACI-480
++            r = d.WaitForFences(s.device, 1, &slot.fence, VK_TRUE, UINT64_MAX);
++        }
+         if (r != VK_SUCCESS)
+         {
+             Fail("vkWaitForFences (flush)", r);
+diff --git a/Engine/Source/Gx/GxSeam.cpp b/Engine/Source/Gx/GxSeam.cpp
+index 8625bc48..3000618a 100644
+--- a/Engine/Source/Gx/GxSeam.cpp
++++ b/Engine/Source/Gx/GxSeam.cpp
+@@ -18,6 +18,9 @@ uint32_t g_gxShadowList = 0;
+ bool (*g_gxGpuFrame)(GxGpuFrame* out) = nullptr;
+ uint32_t (*g_gxStageTimes)(char* out, uint32_t size) = nullptr; // Zeppelin F-223A
+ int32_t g_gxGpuTimerWanted = 0;
++uint64_t g_gxWaitNs = 0;                                        // Zeppelin ACI-480 (GxSeam.h)
++double g_gxGpuFrameMs = 0.0;
++uint64_t g_gxGpuFrameCount = 0;
+ 
+ // HD: the Cata water reflection plane (GxSeam.h).
+ GxCataPlane g_gxCataPlane = {};
+diff --git a/Engine/Source/Gx/GxSeam.h b/Engine/Source/Gx/GxSeam.h
+index 489693e0..a986d3f7 100644
+--- a/Engine/Source/Gx/GxSeam.h
++++ b/Engine/Source/Gx/GxSeam.h
+@@ -1,6 +1,7 @@
+ #ifndef ENGINE_SOURCE_GX_GX_SEAM_H
+ #define ENGINE_SOURCE_GX_GX_SEAM_H
+ 
++#include <chrono>
+ #include <cstdint>
+ 
+ // HD: the points where the Vulkan device (CGxDeviceVulkan, adapted from wxl-vulkan-api) brackets an engine
+@@ -91,6 +92,26 @@ struct GxGpuFrame {
+ extern bool (*g_gxGpuFrame)(GxGpuFrame* out);
+ extern int32_t g_gxGpuTimerWanted;   // the perf log is on: the D3D9 device times its frames
+ 
++// Zeppelin ACI-480: what Measure Costs (hdBenchClock, WoW/Source/WorldClient/HD/HdBenchClock.cpp) needs to split a frame
++// between the processor and the graphics card. Filled by the Vulkan device, always (a few clock reads a frame).
++// g_gxWaitNs: time the game thread has stood still for the graphics card or the screen (the frame slot's fence, the
++// swapchain image, the present, a mid-frame flush). It only grows. A wait for our own record thread is not counted:
++// that is processor work. g_gxGpuFrameMs: the last frame the GPU finished, g_gxGpuFrameCount: how many it has timed.
++extern uint64_t g_gxWaitNs;
++extern double g_gxGpuFrameMs;
++extern uint64_t g_gxGpuFrameCount;
++
++struct GxWaitScope {
++    std::chrono::steady_clock::time_point m_start = std::chrono::steady_clock::now();
++    GxWaitScope() = default;
++    ~GxWaitScope() {
++        g_gxWaitNs += static_cast<uint64_t>(
++            std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::steady_clock::now() - m_start).count());
++    }
++    GxWaitScope(const GxWaitScope&) = delete;
++    GxWaitScope& operator=(const GxWaitScope&) = delete;
++};
++
+ // Zeppelin F-223A: each Vulkan effect stage's GPU time over the perf log's window, as " name=ms ..." (average per run
+ // since the last call); the length written. Set by the Vulkan device (hd/HdVulkanPerf.cpp), null otherwise.
+ extern uint32_t (*g_gxStageTimes)(char* out, uint32_t size);
+diff --git a/WoW/Source/WorldClient/HD/HdBenchClock.cpp b/WoW/Source/WorldClient/HD/HdBenchClock.cpp
+new file mode 100644
+index 00000000..376884ab
+--- /dev/null
++++ b/WoW/Source/WorldClient/HD/HdBenchClock.cpp
+@@ -0,0 +1,94 @@
++// Zeppelin ACI-480: frame, processor and graphics card time for Measure Costs (ZepHDOptions.lua).
++//
++// Lua's own frame timer ticks in whole milliseconds and knows nothing about the graphics card. The menu sets
++// hdBenchClock 1 when a setting has settled and 0 when it has seen enough frames; hdBenchClockInfo then holds
++//   frames=36 frame=33.702 cpu=33.120 gpu=11.504
++// in milliseconds. Each figure is the mean of the middle 60% of the frames, so hitches do not count.
++//   frame  from the start of one world render to the next
++//   cpu    the same less the time the game thread stood still for the graphics card or the screen (g_gxWaitNs, GxSeam.h)
++//   gpu    the graphics card's time for a frame, from its timestamps. It arrives two frames late: the menu's settling
++//          frames cover that.
++// cpu and gpu are -1 where the device does not fill them in (Direct3D 9, or no timestamps).
++#include "HdBenchClock.h"
++#include <algorithm>
++#include <chrono>
++#include <cstdio>
++#include <cstring>
++#include <vector>
++#include "Engine/Source/ConsoleBase/ConsoleVar.h"
++#include "Engine/Source/ConsoleBase/Types.h"
++#include "Engine/Source/Gx/CGxDevice/CGxDevice.h"
++#include "Engine/Source/Gx/GxSeam.h"
++#include "Engine/Source/Gx/Types.h"
++
++namespace HD::BenchClock {
++namespace {
++constexpr size_t kMaxFrames = 4096;   // a menu that never stops the clock costs a little memory, not more and more
++
++bool s_running = false;
++bool s_haveLast = false;
++std::chrono::steady_clock::time_point s_last;
++uint64_t s_lastWaitNs = 0;
++uint64_t s_lastGpuCount = 0;
++std::vector<double> s_frame, s_cpu, s_gpu;
++CVar* s_info = nullptr;
++
++double MiddleMean(std::vector<double>& v) {
++    if (v.empty()) return -1.0;
++    std::sort(v.begin(), v.end());
++    const size_t first = v.size() / 5;
++    const size_t last = v.size() - first;
++    double sum = 0.0;
++    for (size_t i = first; i < last; ++i) sum += v[i];
++    return sum / static_cast<double>(last - first);
++}
++
++void Stop() {
++    s_running = false;
++    const size_t frames = s_frame.size();
++    const double frame = MiddleMean(s_frame), cpu = MiddleMean(s_cpu), gpu = MiddleMean(s_gpu);
++    char text[128];
++    std::snprintf(text, sizeof text, "frames=%u frame=%.3f cpu=%.3f gpu=%.3f", static_cast<unsigned>(frames), frame, cpu, gpu);
++    if (s_info) s_info->Set(text, true, false, false, false);
++}
++
++bool Toggle(CVar*, const char*, const char* value, void*) {
++    if (!value || (std::strcmp(value, "0") && std::strcmp(value, "1"))) return false;
++    if (value[0] == '1') {
++        s_frame.clear();
++        s_cpu.clear();
++        s_gpu.clear();
++        s_haveLast = false;
++        s_running = true;
++    } else if (s_running) {
++        Stop();
++    }
++    return true;
++}
++}
++
++void Initialize() {
++    CVar::Register("hdBenchClock", "HD: 1 times the frames, 0 stops and writes hdBenchClockInfo (the menu's Measure Costs)", 0x80, "0",
++                   Toggle, CATEGORY_GRAPHICS, false, nullptr, false);
++    s_info = CVar::Register("hdBenchClockInfo", "HD: the last hdBenchClock window, milliseconds a frame", 0x80, "", nullptr,
++                            CATEGORY_GRAPHICS, false, nullptr, false);
++}
++
++void Frame() {
++    if (!s_running) return;
++    const auto now = std::chrono::steady_clock::now();
++    const bool vulkan = g_theGxDevicePtr && g_theGxDevicePtr->DeviceApi() == GxApi_Vulkan;
++    if (s_haveLast && s_frame.size() < kMaxFrames) {
++        const double frame = std::chrono::duration<double, std::milli>(now - s_last).count();
++        s_frame.push_back(frame);
++        if (vulkan) {
++            s_cpu.push_back(std::max(0.0, frame - static_cast<double>(g_gxWaitNs - s_lastWaitNs) / 1.0e6));
++            if (g_gxGpuFrameCount != s_lastGpuCount) s_gpu.push_back(g_gxGpuFrameMs);
++        }
++    }
++    s_haveLast = true;
++    s_last = now;
++    s_lastWaitNs = g_gxWaitNs;
++    s_lastGpuCount = g_gxGpuFrameCount;
++}
++}
+diff --git a/WoW/Source/WorldClient/HD/HdBenchClock.h b/WoW/Source/WorldClient/HD/HdBenchClock.h
+new file mode 100644
+index 00000000..dfdf0c33
+--- /dev/null
++++ b/WoW/Source/WorldClient/HD/HdBenchClock.h
+@@ -0,0 +1,6 @@
++// Zeppelin ACI-480: the clock behind Measure Costs (ZepHDOptions.lua). See HdBenchClock.cpp.
++#pragma once
++namespace HD::BenchClock {
++void Initialize();
++void Frame();   // once per world frame, at the start of the scene's render
++}
+diff --git a/WoW/Source/WorldClient/HD/HdCataRenderPerf.cpp b/WoW/Source/WorldClient/HD/HdCataRenderPerf.cpp
+index 43acac8e..d4f417e0 100644
+--- a/WoW/Source/WorldClient/HD/HdCataRenderPerf.cpp
++++ b/WoW/Source/WorldClient/HD/HdCataRenderPerf.cpp
+@@ -21,6 +21,7 @@
+ #include "Engine/Source/FrameScript/FrameScript.h"
+ #include "Engine/Source/lua-5.1/src/lua.h"
+ #include "WoW/Source/Ui/AddOns.h"
++#include "WoW/Source/WorldClient/HD/HdBenchClock.h"
+ #include "WoW/Source/WorldClient/HD/HdCpuProfile.h"
+ namespace HD::CataRenderPerf {
+ namespace {
+@@ -187,6 +188,7 @@ bool BenchLog(CVar*,const char*,const char*s,void*){
+ void Initialize(){
+  if(initialized)return;
+  HD::CpuProfile::Initialize(); // Zeppelin I-480
++ HD::BenchClock::Initialize(); // Zeppelin ACI-480
+  CVar::Register("hdBenchLog","HD: a line set here is appended to Logs\\Bench.log (the menu's cost measurement)",0x80,"",BenchLog,CATEGORY_GRAPHICS,false,nullptr,false);
+  CVar*toggle=CVar::Register("hdCataRenderPerf","HD: CPU stages; Logs/CataRenderPerf.log every 2s, no FPS limit changes",1,"0",Toggle,CATEGORY_GRAPHICS,false,nullptr,false);
+  info=CVar::Register("hdCataRenderPerfInfo","HD: last CPU measurements (milliseconds per scene render)",0x80,"off",nullptr,CATEGORY_GRAPHICS,false,nullptr,false);
+@@ -207,6 +209,7 @@ void LuaEventLeave(){if(luaDepth>0&&--luaDepth==0&&luaStart){End(Stage::LuaEvent
+ void Add(Counter c,uint64_t n){if(enabled&&size_t(c)<NC){counters[size_t(c)]+=n;passCounters[size_t(c)]+=n;}}
+ // Wall time from one scene render to the next: everything the client does for one image, present and caps included.
+ void FrameStart(){
++ HD::BenchClock::Frame(); // Zeppelin ACI-480
+  luaDepth=0;luaStart=0; // Zeppelin F-234: a dispatch left by longjmp does not stop the count for good
+  if(!enabled){lastFrame=0;return;}
+  const uint64_t now=Now();if(lastFrame){End(Stage::Frame,lastFrame);frameMs.push_back(float((now-lastFrame)/1e6));}lastFrame=now;
+-- 
+2.34.1
+
