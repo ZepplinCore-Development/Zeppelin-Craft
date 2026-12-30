@@ -21,7 +21,7 @@ One JSON spec per announcement in cli/data/announcements/<key>.json:
             {tiers: [{entry, points: [1-2 short effects], name}, ...], caption} = an item progression (profession
             tools): per tier a large icon, the item name (from item_template unless name is given) and the points,
             with arrows from tier to tier. No tooltips, so the points are the only place for the effects.
-            Up to 5 tiers stand in one row; more are split into even rows joined by an arrow.
+            Up to 4 tiers stand in one row; more are split into even rows (5 = 3 + 2) joined by an arrow.
   card      optional {blurb, points}: shorter wording for the CARD (keep the card succinct)
   issue     tracker (ACF-/ACI-), shown top right on the card and after the heading in the text; the post
             rule: announce only what passed its ACF-219 test
@@ -123,7 +123,7 @@ def items_panel(pn: dict, width: int):
     return out
 
 
-TIERS_PER_ROW = 5
+TIERS_PER_ROW = 4                    # 5 columns are too narrow for "-10% crafting time" on one line
 
 
 def tiers_panel(pn: dict, width: int):

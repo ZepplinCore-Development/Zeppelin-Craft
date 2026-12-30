@@ -40,8 +40,8 @@ def announce():
               an item can be {"entry": 13446, "with": [91203]}: also draws its spell lines ("Use: ...") with
               the percentage bonuses of those aura spells applied ("with": [] = plain numbers)
     tiers     {"tiers": [{"entry": 57003, "points": ["-10% crafting time"]}, ...]}: a tool or item progression.
-              Large icon, item name and 1-2 dot points per tier, arrows between them, no tooltips. 2-5 tiers =
-              one row, more = even rows joined by an arrow (6 = 3 + 3, 9 = 5 + 4). Optional "caption", and
+              Large icon, item name and 1-2 dot points per tier, arrows between them, no tooltips. 2-4 tiers =
+              one row, more = even rows joined by an arrow (5 = 3 + 2, 9 = 3 + 3 + 3). Optional "caption", and
               "name" per tier to shorten a long name. The effects then stand here and not in blurb or points.
     Numbers of spell panels come from the spell rows through the talent browser's token resolver, so they match the game.
     \b
