@@ -1,0 +1,1496 @@
+From 126b21db69bf4a6afe2a07da6464ed59d6d9b776 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Wed, 30 Dec 2026 23:11:38 +0800
+Subject: [PATCH] perf: each Vulkan draw call costs less on the game thread
+ (ACI-480)
+
+- Motion vectors keep the place of last frame's constants instead of copying them: the uniform and palette rings
+  have one slot more than the frames in flight. The batch histories are found by a recent-owner cache.
+- Forgotten models give their histories back: after 8,192 batches in one session new models got no motion vectors.
+- A pipeline's slice holds only the vertex rows its shaders can read (scanned from the SPIR-V), so palette draws
+  compare and write 48 or 51 rows, not 81.
+- Descriptor sets that changed are bound in one call; sets 4 and 5 are bound only when they change.
+- The capture list is filled in place; shader resolving, wind lookups and the model light row are remembered.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
+---
+ .../hd/HdVulkanModelLights.cpp                |  12 +-
+ .../wxl/src/capture/Capture.cpp               |   6 +-
+ .../wxl/src/capture/Capture.hpp               |   8 +-
+ .../CGxDeviceVulkan/wxl/src/draw/Reader.cpp   |  47 +++--
+ .../CGxDeviceVulkan/wxl/src/native/Draw.cpp   |   5 +-
+ .../wxl/src/vulkan/Pipelines.cpp              |  17 +-
+ .../wxl/src/vulkan/Shaders.cpp                |  77 +++++++++
+ .../wxl/src/vulkan/Shaders.hpp                |   4 +
+ .../CGxDeviceVulkan/wxl/src/vulkan/Wind.cpp   |  22 ++-
+ .../wxl/src/vulkan/pipelines/Build.cpp        |  12 ++
+ .../wxl/src/vulkan/pipelines/Emit.cpp         |  74 +++++---
+ .../wxl/src/vulkan/pipelines/Internal.hpp     |  56 ++++--
+ .../wxl/src/vulkan/pipelines/Keys.cpp         |   6 +-
+ .../wxl/src/vulkan/pipelines/Motion.cpp       | 163 ++++++++++--------
+ .../wxl/src/vulkan/pipelines/Record.cpp       |  36 ++--
+ .../wxl/src/vulkan/pipelines/RecordInputs.cpp |  44 ++---
+ .../wxl/src/vulkan/pipelines/Ring.cpp         |  46 ++---
+ 17 files changed, 413 insertions(+), 222 deletions(-)
+
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanModelLights.cpp b/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanModelLights.cpp
+index 4bf6f4c6..8bc6f051 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanModelLights.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/hd/HdVulkanModelLights.cpp
+@@ -11,6 +11,7 @@
+ #include "Engine/Source/Gx/CGxDevice/CGxDevice.h"
+ #include "Engine/Source/Gx/Types.h"
+ #include "Engine/Source/ShaderEffect/ShaderEffect.h"
++#include "native/Present.hpp" // Zeppelin ACI-480: the frame's serial
+ #include "WoW/Source/WorldClient/HD/HdTerrain.h" // Zeppelin (after Mado's MODELES1): HD::TerrainHemisphere
+ #endif
+ namespace HD::VulkanModelLights {
+@@ -91,12 +92,15 @@ void ForeverRow(float row[4]){
+     if(!active||!g_theGxDevicePtr||!forever||forever->m_intValue==0)return;
+     CGxMatrixStack& stack=g_theGxDevicePtr->m_xforms[GxXform_View];
+     const C44Matrix& view=stack.m_mtx[stack.m_level];
++    struct Cache {float c0=0,c1=0,c2=0,h[3]{},g[3]{};bool valid=false;float row[4]{};uint64_t frame=0;};
++    static Cache cache; // only the game's thread builds draws
++    // Zeppelin ACI-480: every M2 draw asks; the same frame and view is the same answer.
++    const uint64_t frame=wxlvk::native::present::Serial();
++    if(cache.valid&&cache.frame==frame&&cache.c0==view.c0&&cache.c1==view.c1&&cache.c2==view.c2){std::memcpy(row,cache.row,sizeof cache.row);return;}
+     float h[3]={1,1,1},g[3]={1,1,1};
+     HD::TerrainHemisphere(h,g); // once per frame inside; then a copy
+-    struct Cache {float c0=0,c1=0,c2=0,h[3]{},g[3]{};bool valid=false;float row[4]{};};
+-    thread_local Cache cache;
+     if(cache.valid&&cache.c0==view.c0&&cache.c1==view.c1&&cache.c2==view.c2&&!std::memcmp(cache.h,h,sizeof h)&&!std::memcmp(cache.g,g,sizeof g)){
+-        std::memcpy(row,cache.row,sizeof cache.row);return;
++        cache.frame=frame;std::memcpy(row,cache.row,sizeof cache.row);return;
+     }
+     // the world's +z in view space: the view matrix's third row (row vectors)
+     float ux=view.c0,uy=view.c1,uz=view.c2;const float len=std::sqrt(ux*ux+uy*uy+uz*uz);
+@@ -106,7 +110,7 @@ void ForeverRow(float row[4]){
+     cache.row[1]=1.0f+Q(h[0],0,4)+4096.0f*Q(h[1],0,4); // + : Mado's "linear" sign, unused by our modules
+     cache.row[2]=Q(h[2],0,4)+4096.0f*Q(g[0],0,4);
+     cache.row[3]=Q(g[1],0,4)+4096.0f*Q(g[2],0,4);
+-    cache.c0=view.c0;cache.c1=view.c1;cache.c2=view.c2;std::memcpy(cache.h,h,sizeof h);std::memcpy(cache.g,g,sizeof g);cache.valid=true;
++    cache.c0=view.c0;cache.c1=view.c1;cache.c2=view.c2;std::memcpy(cache.h,h,sizeof h);std::memcpy(cache.g,g,sizeof g);cache.valid=true;cache.frame=frame;
+     std::memcpy(row,cache.row,sizeof cache.row);
+ }
+ #endif
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/capture/Capture.cpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/capture/Capture.cpp
+index 6c217ef0..7172b51a 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/capture/Capture.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/capture/Capture.cpp
+@@ -82,9 +82,11 @@ namespace wxlvk::capture
+         return false;
+     }
+ 
+-    void Note(const Draw& d)
++    Draw& Next() { return g.draws[g.count]; }
++
++    void Note()
+     {
+-        g.draws[g.count++] = d;
++        const Draw& d = g.draws[g.count++];
+         g.stats.lastFrame = g.count;
+         ++g.stats.taken;
+         if (d.live) ++g.stats.movers;
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/capture/Capture.hpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/capture/Capture.hpp
+index c98e50fe..43325496 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/capture/Capture.hpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/capture/Capture.hpp
+@@ -82,8 +82,12 @@ namespace wxlvk::capture
+      */
+     bool Open();
+ 
+-    /// Appends one record (the caller has checked Open() and the draw's state).
+-    void Note(const Draw& d);
++    /// The record the next Note() appends, to be filled in place (its old contents are stale: every field is the
++    /// caller's to write; windPush only for a wind draw). Only after Open() said yes for this draw.
++    Draw& Next();
++
++    /// Appends the record Next() gave.
++    void Note();
+ 
+     /// The frame's records; valid until the next frame opens.
+     const Draw* Draws(uint32_t& count);
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/draw/Reader.cpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/draw/Reader.cpp
+index 37e0a2fd..430bbb56 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/draw/Reader.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/draw/Reader.cpp
+@@ -143,7 +143,7 @@ namespace
+     }
+ 
+     /**
+-     * What the reader last read off the shader bound on one stage: the name as a Cmd carries it,
++     * What the reader read off a shader bound on one stage: the name as a Cmd carries it,
+      * NUL-padded to the field's full width, and -- vertex stage -- the slice class. A frame is runs
+      * of draws on one shader, so the name walk, the validity read and the record read happen once
+      * per run and the other draws of the run cost one compare and one fixed 40-byte copy.
+@@ -164,8 +164,18 @@ namespace
+         /// it answers from changes only at a shader create, which moves the generation and so refreshes the memo.
+         const manifest::Record* resolved = nullptr;
+         bool      resolvedKnown = false;
++        bool      combiners     = false;                ///< pixel stage: an M2 module (Combiners_*)
++        bool      mapObj        = false;                ///< vertex stage: a map object's module (MapObj*)
+     };
+-    ShaderMemo g_shaderMemo[2];   ///< [0] vertex, [1] pixel
++    /// By stage ([0] vertex, [1] pixel) and the shader's address: a frame goes back and forth between a few dozen.
++    constexpr uint32_t kShaderMemos = 64;
++    ShaderMemo  g_shaderMemo[2][kShaderMemos];
++    ShaderMemo* g_bound[2] = {};   ///< the memo of the draw being read, null with no shader
++
++    inline ShaderMemo& MemoOf(unsigned stage, uintptr_t shader)
++    {
++        return g_shaderMemo[stage][((shader >> 4) ^ (shader >> 10)) & (kShaderMemos - 1)];
++    }
+ 
+     /**
+      * The name of the shader a render state holds, into a Cmd field, and the vertex slice class.
+@@ -184,15 +194,18 @@ namespace
+      * @param Resolver& r : the lookups
+      * @param uintptr table : the state array
+      * @param unsigned id : kRsVertexShader or kRsPixelShader
+-     * @param ShaderMemo& m : the stage's memo
++     * @param unsigned stage : 0 vertex, 1 pixel; g_bound[stage] is its memo afterwards
+      * @param char (&dst)[kNameChars] : receives the name; already zero (Reset) for a null state
+      * @return uint32 vconst : the slice class, kVertexRegs or kVertexRegsHigh
+      */
+-    inline uint32_t ReadShader(const Resolver& r, uintptr_t table, unsigned id, ShaderMemo& m,
++    inline uint32_t ReadShader(const Resolver& r, uintptr_t table, unsigned id, unsigned stage,
+                                char (&dst)[Cmd::kNameChars])
+     {
+         const uintptr_t shader = RsPtr(table, id); // HD: pointer state
++        g_bound[stage] = nullptr;
+         if (!shader) return Cmd::kVertexRegs;
++        ShaderMemo& m = MemoOf(stage, shader);
++        g_bound[stage] = &m;
+         const uint32_t valid      = wxl::game::At<const uint32_t>(shader, gxdev::kShaderValid);
+         const uint32_t generation = *r.shaderGeneration;
+         if (shader != m.shader || valid != m.valid || generation != m.generation)
+@@ -211,6 +224,8 @@ namespace
+                 const manifest::Record* row = wxl::game::At<const manifest::Record* const>(shader, gxdev::kShaderApiObject);
+                 if (row) m.vconst = row->vconst;
+             }
++            m.combiners = std::strncmp(m.name, "Combiners", 9) == 0;
++            m.mapObj    = std::strncmp(m.name, "MapObj", 6) == 0;
+         }
+         std::memcpy(dst, m.name, sizeof m.name);   // a fixed 40 bytes: inlined, no CRT call
+         return m.vconst;
+@@ -383,10 +398,10 @@ namespace
+      */
+     void ReadMaterial(const Resolver& r, uintptr_t table, const Stages& st, Cmd& c)
+     {
+-        c.vconst = ReadShader(r, table, gxdev::kRsVertexShader, g_shaderMemo[0], c.vs);
++        c.vconst = ReadShader(r, table, gxdev::kRsVertexShader, 0, c.vs);
+         // HD: a pixel record filed as vconst=256 (the HD materials' modules, tools/bls_tools/hd_blobs.py)
+         // reads its constants c13.. from v[64..]: the draw takes the 256-row slice whatever its vertex shader.
+-        if (ReadShader(r, table, gxdev::kRsPixelShader, g_shaderMemo[1], c.ps) == Cmd::kVertexRegsHigh)
++        if (ReadShader(r, table, gxdev::kRsPixelShader, 1, c.ps) == Cmd::kVertexRegsHigh)
+             c.vconst = Cmd::kVertexRegsHigh;
+ 
+         // The bound stages, and only those: a translated pixel module may sample any slot up to
+@@ -490,23 +505,17 @@ namespace
+         // renderers bracketed). Every indoor group's MapObj vertex module (exterior-lit ones too) places the
+         // group's box in view space through its c31..c33.
+         if (wxlvk::native::render::wmogroups::InteriorDraw()) row[1] = 1.0f;
+-        if (wxlvk::native::render::wmogroups::EnclosedDraw() && std::strncmp(c.vs, "MapObj", 6) == 0)
++        if (wxlvk::native::render::wmogroups::EnclosedDraw() && g_bound[0] && g_bound[0]->mapObj)
+             wxlvk::native::render::wmogroups::NoteInteriorDraw(c.vertexRows);
+         if (c.vs[0] == '\0') return;
+         // c.vs is the vertex memo's name (ReadMaterial ran first): its Resolve is memoised with it.
+-        ShaderMemo& memo = g_shaderMemo[0];
+-        const wxlvk::vk::manifest::Record* vr = nullptr;
+-        if (std::memcmp(memo.name, c.vs, sizeof memo.name) == 0)
++        ShaderMemo& memo = *g_bound[0];   // a name says there is one
++        if (!memo.resolvedKnown)
+         {
+-            if (!memo.resolvedKnown)
+-            {
+-                memo.resolved      = wxlvk::shaders::translated::Resolve(c.vs, false);
+-                memo.resolvedKnown = true;
+-            }
+-            vr = memo.resolved;
++            memo.resolved      = wxlvk::shaders::translated::Resolve(c.vs, false);
++            memo.resolvedKnown = memo.resolved || manifest::Loaded();   // no answer before the manifest is there
+         }
+-        else
+-            vr = wxlvk::shaders::translated::Resolve(c.vs, false);
++        const wxlvk::vk::manifest::Record* const vr = memo.resolved;
+         if (!vr || (vr->inputMask & (1u << wxlvk::vk::manifest::kBlendWeight0)) == 0u) return;
+         if (wxlvk::vk::wind::MoverDraw(c)) row[0] = 1.0f;
+     }
+@@ -953,7 +962,7 @@ namespace wxlvk::draw
+         // Zeppelin (after Mado's MODELES1): an M2 draw's pixel modules (Combiners_*) read p[13] for For Ever's lighting of
+         // the models per pixel (their G-buffer variants, vulkan/MotionSpirv.hpp PatchModelForever); no shipped pixel
+         // record reads c13, so only these draws get it. Zero = off.
+-        if (std::strncmp(c.ps, "Combiners", 9) == 0)
++        if (g_bound[1] && g_bound[1]->combiners)
+             HD::VulkanModelLights::ForeverRow(c.pixelConst[13]);
+ 
+         // The slice class came with the vertex shader (ReadMaterial): 256 when its module indexes
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/Draw.cpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/Draw.cpp
+index ae040926..ddc55ba2 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/Draw.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/native/Draw.cpp
+@@ -228,9 +228,10 @@ namespace
+     {
+         const uint32_t enabled = At<const uint32_t>(device, gxdev::kAttribEnabled);
+         const void*    last    = nullptr;
+-        for (unsigned a = 0; a < gxdev::kAttribCount; ++a)
++        for (uint32_t bits = enabled & ((1u << gxdev::kAttribCount) - 1u); bits; bits &= bits - 1)
+         {
+-            if (!(enabled & (1u << a))) continue;
++            unsigned long a = 0;
++            _BitScanForward(&a, bits);
+             const void* buf = At<const void* const>(device, gxdev::kAttribBufs + a * sizeof(void*));
+             if (buf && buf != last) wxlvk::native::impl::NoteBufDrawn(buf);
+             last = buf;
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/Pipelines.cpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/Pipelines.cpp
+index 46ec702c..3234b0bb 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/Pipelines.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/Pipelines.cpp
+@@ -472,8 +472,7 @@ namespace wxlvk::vk::pipelines
+         // The slot's set-0 sets and their cache live across its frames (kSetCacheSlots): the pool
+         // is reset whole, and the cache forgotten with it, only once the cache is nearly full or
+         // the last frame of the slot spilled past the pool -- everything allocated from either
+-        // belongs to frames whose fences the frame has waited on. The ring's bytes for this slot
+-        // are free again for the same reason, every frame.
++        // belongs to frames whose fences the frame has waited on.
+         SetCache& cache = g_setCache[frameSlot];
+         if (s.poolActive[frameSlot] != 0 || cache.count >= kSetCacheFlushEntries || cache.used >= kSetCacheFlushWords)
+         {
+@@ -497,11 +496,15 @@ namespace wxlvk::vk::pipelines
+             cache.count = 0;
+             ++s.stats.setCacheFlushes;
+         }
+-        s.ringActive[frameSlot] = 0;
+-        s.ringCursor[frameSlot] = 0;
+-        s.lastSlice[frameSlot].valid = false;   // its bytes are about to be rewritten
+-        s.boneCursor[frameSlot]  = 0;
+-        s.lastPalette[frameSlot] = State::LastPalette();
++        // The rings move on by one of their own slots (kRingSlots): its bytes were written three frames ago and last read,
++        // by the motion draws, two frames ago -- the frame whose fence this one has waited on, or an earlier one.
++        s.ringSlot = (s.ringSlot + 1) % kRingSlots;
++        const uint32_t ringSlot = s.ringSlot;
++        s.ringActive[ringSlot] = 0;
++        s.ringCursor[ringSlot] = 0;
++        s.lastSlice[ringSlot].valid = false;   // its bytes are about to be rewritten
++        s.boneCursor[ringSlot]  = 0;
++        s.lastPalette[ringSlot] = State::LastPalette();
+         // A new command buffer: nothing bound is trusted.
+         DrainRecordThread();   // Zeppelin ACI-475: the cache is the record thread's while draws are queued
+         s.bound = State::Bound();
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/Shaders.cpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/Shaders.cpp
+index b4c3a268..927157c9 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/Shaders.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/Shaders.cpp
+@@ -63,6 +63,7 @@ namespace
+         char           name[kMaxName + 1] = {};
+         VkShaderModule module             = VK_NULL_HANDLE; ///< VK_NULL_HANDLE when `failed`
+         bool           failed             = false;          ///< the load failed; do not retry
++        uint32_t       sliceRows          = ~0u;            ///< SliceRows()
+     };
+ 
+     /// Everything this file owns, in one place.
+@@ -712,6 +713,73 @@ namespace
+         return 1;
+     }
+ 
++    /// Zeppelin ACI-480: SliceRows() of a module's words. Every use of the set-1 block's variable must be an access chain
++    /// to a member at a known offset and, past the member, a constant row; anything else is "unknown".
++    uint32_t ScanSliceRows(const std::vector<uint32_t>& w)
++    {
++        constexpr uint32_t kUnknown = ~0u, kMiscOffset = 256u;   // the misc row: one vec4, not an array
++        const uint32_t bound = w.size() > 5 ? w[3] : 0u;
++        if (!bound || bound > 65536u) return kUnknown;
++        std::vector<uint32_t> value(bound, 0u), pointee(bound, 0u), type(bound, 0u);
++        std::vector<uint8_t>  constant(bound, 0u), inSet1(bound, 0u), regs(bound, 0u);
++        struct Offset { uint32_t type, member, bytes; };
++        std::vector<Offset> offsets;
++        uint32_t rows = 0;
++        for (size_t i = 5; i < w.size();)
++        {
++            const uint32_t op = w[i] & 0xFFFFu, n = w[i] >> 16;
++            if (!n || i + n > w.size()) return kUnknown;
++            const uint32_t* a = &w[i + 1];
++            const uint32_t  count = n - 1u;
++            i += n;
++            const auto id = [bound](uint32_t v) { return v < bound; };
++            if (op == 71)   // OpDecorate
++            {
++                if (count == 3 && a[1] == 34u && a[2] == 1u && id(a[0])) inSet1[a[0]] = 1u;   // DescriptorSet 1
++            }
++            else if (op == 72)   // OpMemberDecorate
++            {
++                if (count == 4 && a[2] == 35u) offsets.push_back({ a[0], a[1], a[3] });   // Offset
++            }
++            else if (op == 43)   // OpConstant, 32 bits
++            {
++                if (count == 3 && id(a[1])) { value[a[1]] = a[2]; constant[a[1]] = 1u; }
++            }
++            else if (op == 32)   // OpTypePointer
++            {
++                if (count == 3 && id(a[0])) pointee[a[0]] = a[2];
++            }
++            else if (op == 59)   // OpVariable
++            {
++                if (count >= 3 && id(a[0]) && id(a[1]) && inSet1[a[1]]) { regs[a[1]] = 1u; type[a[1]] = pointee[a[0]]; }
++            }
++            else if (op == 65 || op == 66)   // OpAccessChain, OpInBoundsAccessChain
++            {
++                if (count < 3 || !id(a[2])) return kUnknown;
++                if (!regs[a[2]]) continue;
++                if (count < 4 || !id(a[3]) || !constant[a[3]]) return kUnknown;
++                uint32_t bytes = kUnknown;
++                for (const Offset& o : offsets)
++                    if (o.type == type[a[2]] && o.member == value[a[3]]) bytes = o.bytes;
++                if (bytes == kUnknown) return kUnknown;
++                uint32_t row = bytes / 16u;
++                if (bytes != kMiscOffset)
++                {
++                    if (count < 5 || !id(a[4]) || !constant[a[4]] || value[a[4]] > 255u) return kUnknown;
++                    row += value[a[4]];
++                }
++                if (row + 1u > rows) rows = row + 1u;
++            }
++            else if (op == 61 || op == 62 || op == 63 || op == 57 || op == 67 || op == 70 || op == 83)
++            {
++                // A load, store, copy, call or pointer chain on the block itself.
++                for (uint32_t k = 0; k < count; ++k)
++                    if (id(a[k]) && regs[a[k]]) return kUnknown;
++            }
++        }
++        return rows;
++    }
++
+     /**
+      * The shared load: one key, one path under shaders/, the cache, the checks and the create.
+      *
+@@ -816,6 +884,7 @@ namespace
+             return VK_NULL_HANDLE;
+         }
+         std::memcpy(words.data(), bytes.data(), bytes.size());
++        e.sliceRows = ScanSliceRows(words);   // of the module as translated: the patches below repeat its reads, no more
+         if (lite)   // Zeppelin ACI-475: first, on the module as translated (main's three runs)
+         {
+             const char* refusal = "";
+@@ -950,6 +1019,14 @@ namespace wxlvk::vk::shaders
+         return true;
+     }
+ 
++    uint32_t SliceRows(VkShaderModule module)
++    {
++        if (module != VK_NULL_HANDLE)
++            for (uint32_t i = 0; i < s.count; ++i)
++                if (s.entries[i].module == module) return s.entries[i].sliceRows;
++        return ~0u;
++    }
++
+     VkShaderModule Get(const char* name)
+     {
+         if (!s.ready || !name || !*name) return VK_NULL_HANDLE;
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/Shaders.hpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/Shaders.hpp
+index d3f40bce..83d3d5c9 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/Shaders.hpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/Shaders.hpp
+@@ -96,6 +96,10 @@ namespace wxlvk::vk::shaders
+     /// the models per pixel (MotionSpirv.hpp PatchModelForever), cached as "path#fe"; VK_NULL_HANDLE when the module
+     /// cannot take it (the caller takes the plain one).
+     VkShaderModule GetPathForever(const char* path);
++    /// Zeppelin ACI-480: how many 16-byte rows of the uniform slice (set 1: 16 pixel rows, the misc row, then the vertex
++    /// registers) a module loaded here can read, from the offsets its code names; ~0u when the code indexes the block
++    /// at run time or reads it in a way the scan does not know. The patches add no read of the block's vertex rows.
++    uint32_t SliceRows(VkShaderModule module);
+     /// Zeppelin ACI-475 (hdMsaaGBufferLite): while on, every module asked for is the lite G-buffer variant (key suffix
+     /// "#lt", motion_spirv::PatchGBufLite first): the pipeline build brackets a lite G-buffer draw's pixel module with it.
+     void SetGBufLitePatch(bool on);
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/Wind.cpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/Wind.cpp
+index fa3480e4..2c675f81 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/Wind.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/Wind.cpp
+@@ -127,7 +127,7 @@ namespace
+         uint64_t lastKey = 0;
+         uint32_t lastModel = 0;
+         bool     lastValid = false;
+-        /// MoverDraw's previous inputs and answer.
++        /// MoverDraw's inputs and answers, by the vertex place and the texture.
+         struct MoverMemo
+         {
+             bool        valid = false;
+@@ -138,7 +138,9 @@ namespace
+             const void* tex  = nullptr;
+             uintptr_t   user = 0, fill = 0;
+             bool        mover = false;
+-        } mover;
++            uint32_t    version = 0;
++        } movers[256];
++        uint32_t moverVersion = 1;   ///< moved whenever unitModels or the texture list changes: older answers are asked again
+         uint64_t frame = 0;
+         Job      job;
+ 
+@@ -502,12 +504,15 @@ namespace wxlvk::vk::wind
+             user = *reinterpret_cast<const uintptr_t*>(t + gxdev::kTexUserArg);
+             fill = *reinterpret_cast<const uintptr_t*>(t + gxdev::kTexFillCallback);
+         }
+-        Wind::MoverMemo& m = g.mover;
+-        if (m.valid && m.vb == c.vertexBuffer && m.vertexOffset == c.vertexOffset && m.stride == c.vertexStride
++        const uint64_t slot = ((uint64_t)(c.vertexBuffer) >> 4) ^ (static_cast<uint64_t>(static_cast<uint32_t>(c.vertexOffset)) * 0x9E3779B1ull)
++                              ^ (reinterpret_cast<uintptr_t>(tex) >> 5);
++        Wind::MoverMemo& m = g.movers[(slot ^ (slot >> 17)) & 255u];
++        if (m.valid && m.version == g.moverVersion && m.vb == c.vertexBuffer && m.vertexOffset == c.vertexOffset && m.stride == c.vertexStride
+             && m.bufId == static_cast<uint64_t>(c.vertexBufId) && m.tex == tex && m.user == user && m.fill == fill)
+             return m.mover;
+         const bool mover = UnitModel(c) || UnnamedTexture(tex);
+         m.valid        = true;
++        m.version      = g.moverVersion;   // after UnitModel: its own change is in the answer
+         m.vb           = c.vertexBuffer;
+         m.vertexOffset = c.vertexOffset;
+         m.stride       = c.vertexStride;
+@@ -528,11 +533,16 @@ namespace wxlvk::vk::wind
+         if (it != g.unitModels.end() && it->second != static_cast<uint64_t>(c.vertexBufId))
+         {
+             g.unitModels.erase(it);
++            ++g.moverVersion;
+             it = g.unitModels.end();
+         }
+         if (it != g.unitModels.end()) return true;
+         if (!Texture(c.engineTex0).unit) return false;
+-        if (g.unitModels.size() < 4096) g.unitModels.emplace(key, static_cast<uint64_t>(c.vertexBufId));
++        if (g.unitModels.size() < 4096)
++        {
++            g.unitModels.emplace(key, static_cast<uint64_t>(c.vertexBufId));
++            ++g.moverVersion;
++        }
+         return true;
+     }
+ 
+@@ -786,7 +796,7 @@ namespace wxlvk::vk::wind
+         for (uint32_t i = 0; substrings && i < count; ++i)
+             if (substrings[i] && substrings[i][0]) g.patterns.push_back(Lower(substrings[i]));
+         g.textures.clear();   // looked at again against the new list
+-        g.mover.valid = false;
++        ++g.moverVersion;
+         g.watching = !g.patterns.empty();
+         wxl::ScriptMgr::Log(WXL_LOG_INFO, "vulkan: wind: watching %u texture pattern(s) for tree models",
+                             static_cast<unsigned>(g.patterns.size()));
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Build.cpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Build.cpp
+index 53bffe11..9cfa3d09 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Build.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Build.cpp
+@@ -575,10 +575,22 @@ namespace wxlvk::vk::pipelines::detail
+             out.cubeMask  = pr->cubeMask;
+             // The variant declares the 64-row block: its slice is the 64-row class.
+             out.vconst    = pixelHigh ? Cmd::kVertexRegsHigh : (bones ? Cmd::kVertexRegs : vr->vconst); // HD: pixelHigh
++            // Zeppelin ACI-480: the vertex rows the pair can read (the shadow and mirror replays' variants read the same ones
++            // as the module they are made from). The 256-row class keeps every row: its high rows follow the 64th.
++            if (out.vconst == Cmd::kVertexRegs)
++            {
++                constexpr uint32_t kBefore = Cmd::kPixelRegs + 1u;   // the pixel rows and the misc row
++                const uint32_t vertRows = shaders::SliceRows(vertUse), fragRows = shaders::SliceRows(fragUse);
++                const uint32_t most     = vertRows > fragRows ? vertRows : fragRows;   // ~0u: not known
++                if (most < kBefore + Cmd::kVertexRegs) out.vertexRows = most > kBefore ? most - kBefore : 1u;
++            }
+             out.bones     = bones;
+             out.wind      = windVar;
+             out.gbuf      = gbufVar;
+             out.vrec      = vr;
++            out.family    = std::strncmp(k.vs, "Terrain", 7) == 0 ? kFamilyTerrain
++                          : std::strncmp(k.vs, "Diffuse_", 8) == 0 ? kFamilyDiffuse
++                          : std::strncmp(k.vs, "MapObj", 6) == 0 ? kFamilyMapObj : uint8_t(0);
+             out.prec      = pr;
+         }
+         else if (ffVertex)
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Emit.cpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Emit.cpp
+index d2e5c1ac..c30ab071 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Emit.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Emit.cpp
+@@ -256,6 +256,8 @@ namespace wxlvk::vk::pipelines::detail
+             b.set0   = VK_NULL_HANDLE;
+             b.set1   = VK_NULL_HANDLE;
+             b.set2   = VK_NULL_HANDLE;
++            b.set4   = VK_NULL_HANDLE;
++            b.set5   = VK_NULL_HANDLE;
+             b.push   = false;
+         }
+         if (!(e.flags & kEmitUsesRing))
+@@ -281,39 +283,40 @@ namespace wxlvk::vk::pipelines::detail
+         }
+         else
+         {
+-            if (b.set0 != e.set0)
++            // Sets 0 (the textures), 1 (the slice) and 2 (the palette): what changed, neighbours in one call. A change of
++            // set 0 takes set 1 with it, as ever.
++            const bool textures = b.set0 != e.set0;
++            const bool slice    = textures || b.set1 != e.ringSet || b.set1Offset != e.dynamicOffset;
++            const bool palette  = (e.flags & kEmitBones) && (b.set2 != e.boneSet || b.set2Offset != e.paletteOffset);
++            if (slice)
+             {
+-                // Set 0 and set 1 in one call; the one dynamic offset is set 1's slice.
+-                const VkDescriptorSet sets[2] = { e.set0, e.ringSet };
+-                d.CmdBindDescriptorSets(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, e.layout, 0, 2, sets, 1, &e.dynamicOffset);
+-                ++st.setBinds;
+-            }
+-            else if (b.set1 != e.ringSet || b.set1Offset != e.dynamicOffset)
+-            {
+-                // The same textures: only the slice moves.
+-                d.CmdBindDescriptorSets(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, e.layout, 1, 1, &e.ringSet, 1, &e.dynamicOffset);
++                const VkDescriptorSet sets[3]    = { e.set0, e.ringSet, e.boneSet };
++                const uint32_t        offsets[2] = { e.dynamicOffset, e.paletteOffset };
++                const uint32_t        first      = textures ? 0u : 1u;
++                d.CmdBindDescriptorSets(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, e.layout, first, (palette ? 3u : 2u) - first,
++                                        sets + first, palette ? 2u : 1u, offsets);
++                b.set0       = e.set0;
++                b.set1       = e.ringSet;
++                b.set1Offset = e.dynamicOffset;
+                 ++st.setBinds;
+             }
+             else
+-                ++st.setBindsSkipped;
+-            b.set0       = e.set0;
+-            b.set1       = e.ringSet;
+-            b.set1Offset = e.dynamicOffset;
+-
+-            if (e.flags & kEmitBones)
+             {
+-                // Set 2, the palette: only a palette change rebinds it.
+-                if (b.set2 != e.boneSet || b.set2Offset != e.paletteOffset)
++                ++st.setBindsSkipped;
++                if (palette)
+                 {
+                     d.CmdBindDescriptorSets(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, e.layout, 2, 1, &e.boneSet, 1,
+                                             &e.paletteOffset);
+-                    b.set2       = e.boneSet;
+-                    b.set2Offset = e.paletteOffset;
+                     ++st.setBinds;
+                 }
+-                else
+-                    ++st.setBindsSkipped;
+             }
++            if (palette)
++            {
++                b.set2       = e.boneSet;
++                b.set2Offset = e.paletteOffset;
++            }
++            else if (e.flags & kEmitBones)
++                ++st.setBindsSkipped;
+             if (e.flags & kEmitWind)
+             {
+                 // Set 3 (the wind block and the per-vertex data) and the model's push values. The push range is the
+@@ -324,10 +327,29 @@ namespace wxlvk::vk::pipelines::detail
+             }
+             if (e.flags & kEmitMotion)
+             {
+-                // Zeppelin I-442: last frame's slice (set 4, the same ring) and palette (set 5).
+-                d.CmdBindDescriptorSets(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, e.layout, 4, 1, &e.ringSet, 1, &e.prevOffset);
+-                if (e.flags & kEmitBones)
+-                    d.CmdBindDescriptorSets(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, e.layout, 5, 1, &e.boneSet, 1, &e.prevPalOffset);
++                // Zeppelin I-442: last frame's slice (set 4) and palette (set 5), in last frame's rings; a model's batches
++                // share the palette, so it is bound once for the run.
++                const bool prevSlice   = b.set4 != e.prevRingSet || b.set4Offset != e.prevOffset;
++                const bool prevPalette = (e.flags & kEmitBones) && (b.set5 != e.prevBoneSet || b.set5Offset != e.prevPalOffset);
++                if (prevSlice || prevPalette)
++                {
++                    const VkDescriptorSet sets[2]    = { e.prevRingSet, e.prevBoneSet };
++                    const uint32_t        offsets[2] = { e.prevOffset, e.prevPalOffset };
++                    const uint32_t        first      = prevSlice ? 0u : 1u;
++                    const uint32_t        count      = (prevPalette ? 2u : 1u) - first;
++                    d.CmdBindDescriptorSets(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, e.layout, 4 + first, count, sets + first,
++                                            count, offsets + first);
++                    ++st.setBinds;
++                    b.set4       = e.prevRingSet;
++                    b.set4Offset = e.prevOffset;
++                    if (prevPalette)
++                    {
++                        b.set5       = e.prevBoneSet;
++                        b.set5Offset = e.prevPalOffset;
++                    }
++                }
++                else
++                    ++st.setBindsSkipped;
+             }
+         }
+ 
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Internal.hpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Internal.hpp
+index fdb835ea..dfb4da06 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Internal.hpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Internal.hpp
+@@ -285,6 +285,12 @@ namespace wxlvk::vk::pipelines::detail
+     // (World Shadows High, Gilneas City: ~300 NPCs within 100 yd) ran it dry; the fallback 256-row slices cost 3x the
+     // uniform ring, which then ran dry too and the frame's world draws were skipped (black world).
+     constexpr uint32_t kBoneRingBytes = 16u * 1024u * 1024u;
++
++    /// The slots of the uniform and the palette ring: one more than the frames in flight, so last frame's constants
++    /// are still in place while this frame is recorded and drawn, and a motion draw reads them where they are
++    /// (Motion.cpp) instead of copying them forward. Slot n is written in frame n, n + 3, ...: BeginFrame() of frame
++    /// n + 3 has waited for frame n + 1, the last one that reads frame n's bytes.
++    constexpr uint32_t kRingSlots = wxlvk::vk::pipelines::kFrameSlots + 1;
+     constexpr uint32_t kBoneRange     = manifest::kBoneRows * 16u;
+     static_assert(Cmd::kPaletteBase == manifest::kBoneBase, "the reader's palette base is the variant's b[0]");
+ 
+@@ -429,6 +435,9 @@ namespace wxlvk::vk::pipelines::detail
+         VkPipelineLayout      motionBones = VK_NULL_HANDLE;
+     };
+ 
++    /// PipelineEntry::family: what the shadow capture asks of a draw's vertex module, read off the name once per pipeline.
++    constexpr uint8_t kFamilyTerrain = 1, kFamilyDiffuse = 2, kFamilyMapObj = 4;
++
+     /// One pipeline, for one key, built against one render pass.
+     struct PipelineEntry
+     {
+@@ -453,6 +462,8 @@ namespace wxlvk::vk::pipelines::detail
+         bool         gbuf         = false; ///< built from the modules' G-buffer variants (tools/gbuffer): the pass's three extra attachments written
+         bool         gbufNull     = false; ///< a depth-writing pipeline on a G-buffer pass WITHOUT the variants: its pixels leave no record (Build)
+         bool         motion       = false; ///< Zeppelin I-442: the motion variants (kKeyMotionVel): sets 4/5 hold last frame's slice and palette
++        uint32_t     vertexRows   = Cmd::kVertexRegs; ///< of the slice's first 64 vertex rows, how many the modules can read (shaders::SliceRows): the rest is neither compared nor written
++        uint8_t      family       = 0;     ///< kFamily*: the vertex module's family, by its name (Capture)
+         bool         motionNone   = false; ///< Zeppelin I-442: the pixel module's "no motion" variant (kKeyMotionNone)
+         bool         constStream  = false; ///< a stride-0 binding at index `streams` feeds the attributes the layout lacks (State::constVb)
+         bool         prewarmed    = false; ///< built at bring-up from the persisted key list, not yet checked against a draw (VerifyPrewarmed)
+@@ -502,21 +513,23 @@ namespace wxlvk::vk::pipelines::detail
+         uint32_t              layoutCount = 0;
+         VkDescriptorPool      pools[wxlvk::vk::pipelines::kFrameSlots] = {};
+ 
+-        // The ring: one buffer, one set and one byte cursor per slot; the alignment is the device's.
++        // The ring: one buffer, one set and one byte cursor per ring slot (kRingSlots: BeginFrame() moves ringSlot on
++        // once a frame); the alignment is the device's.
++        uint32_t         ringSlot                                     = 0;
+         VkDescriptorPool regsPool                                     = VK_NULL_HANDLE;
+-        VkDescriptorSet  regsSets[wxlvk::vk::pipelines::kFrameSlots]  = {};
+-        memory::Buffer   ring[wxlvk::vk::pipelines::kFrameSlots];
+-        uint32_t         ringCursor[wxlvk::vk::pipelines::kFrameSlots] = {};
++        VkDescriptorSet  regsSets[kRingSlots]  = {};
++        memory::Buffer   ring[kRingSlots];
++        uint32_t         ringCursor[kRingSlots] = {};
+         uint32_t         ringAlign                                    = 1;
+         uint32_t         padded64                                     = kSliceBytes64;  ///< a class-64 slice at ringAlign
+         uint32_t         padded256                                    = kSliceBytes256; ///< a class-256 slice at ringAlign
+ 
+         // What a frame spills into once its ring buffer or its descriptor pool
+         // is full (kRingSpill / kPoolSpill). Index 0 of ringActive / poolActive is the slot's own.
+-        memory::Buffer   ringSpill[wxlvk::vk::pipelines::kFrameSlots][kRingSpill];
+-        VkDescriptorSet  ringSpillSets[wxlvk::vk::pipelines::kFrameSlots][kRingSpill] = {};
++        memory::Buffer   ringSpill[kRingSlots][kRingSpill];
++        VkDescriptorSet  ringSpillSets[kRingSlots][kRingSpill] = {};
+         VkDescriptorPool ringSpillPool                                = VK_NULL_HANDLE;
+-        uint32_t         ringActive[wxlvk::vk::pipelines::kFrameSlots] = {};
++        uint32_t         ringActive[kRingSlots] = {};
+         VkDescriptorPool poolSpill[wxlvk::vk::pipelines::kFrameSlots][kPoolSpill] = {};
+         uint32_t         poolActive[wxlvk::vk::pipelines::kFrameSlots] = {};
+ 
+@@ -535,9 +548,9 @@ namespace wxlvk::vk::pipelines::detail
+         uint32_t              alphaAASharp = 3;   // Zeppelin F-223A: hdAlphaAASharp 0 plain / 1 sharp / 2 analytic / 3 per-sample texture alpha (coverage draws: misc.x = -ref)
+         VkDescriptorSetLayout bonesLayout = VK_NULL_HANDLE;
+         VkDescriptorPool      bonesPool   = VK_NULL_HANDLE;
+-        VkDescriptorSet       bonesSets[wxlvk::vk::pipelines::kFrameSlots] = {};
+-        memory::Buffer        boneRing[wxlvk::vk::pipelines::kFrameSlots];
+-        uint32_t              boneCursor[wxlvk::vk::pipelines::kFrameSlots] = {};
++        VkDescriptorSet       bonesSets[kRingSlots] = {};
++        memory::Buffer        boneRing[kRingSlots];
++        uint32_t              boneCursor[kRingSlots] = {};
+         uint32_t              boneAlign   = 1;
+         struct LastPalette
+         {
+@@ -546,7 +559,7 @@ namespace wxlvk::vk::pipelines::detail
+             uint32_t count  = 0;
+             uint32_t offset = 0;
+         };
+-        LastPalette lastPalette[wxlvk::vk::pipelines::kFrameSlots];
++        LastPalette lastPalette[kRingSlots];
+ 
+         PipelineEntry pipelines[kMaxPipelines] = {};
+         uint32_t      pipelineCount           = 0;
+@@ -652,9 +665,10 @@ namespace wxlvk::vk::pipelines::detail
+             uint32_t ring     = 0;   ///< ringActive when it was written
+             uint32_t vconst   = 0;
+             uint32_t highRows = 0;
++            uint32_t vertexRows = 0; ///< how many of the first 64 vertex rows it holds; the copy's others are older
+         };
+-        LastSlice lastSlice[wxlvk::vk::pipelines::kFrameSlots];
+-        float     lastSliceData[wxlvk::vk::pipelines::kFrameSlots][kRingRange / 16][4] = {};
++        LastSlice lastSlice[kRingSlots];
++        float     lastSliceData[kRingSlots][kRingRange / 16][4] = {};
+ 
+         /// What the command buffer being recorded has bound through Record(), so a draw that binds
+         /// what the previous one bound records nothing for it. Forgotten whenever something else may
+@@ -670,6 +684,10 @@ namespace wxlvk::vk::pipelines::detail
+             uint32_t         set1Offset = 0;
+             VkDescriptorSet  set2      = VK_NULL_HANDLE;   ///< the palette ring, valid with set2Offset while not null
+             uint32_t         set2Offset = 0;
++            VkDescriptorSet  set4      = VK_NULL_HANDLE;   ///< last frame's slice (motion), valid with set4Offset while not null
++            uint32_t         set4Offset = 0;
++            VkDescriptorSet  set5      = VK_NULL_HANDLE;   ///< last frame's palette (motion)
++            uint32_t         set5Offset = 0;
+             bool             viewport  = false;
+             bool             scissor   = false;
+             bool             bias      = false;
+@@ -819,7 +837,7 @@ namespace wxlvk::vk::pipelines::detail
+     void DropRing();
+ 
+     // Keys.cpp
+-    void MakeKey(const Cmd& c, uint32_t frameSlot, bool windy, bool gbuffer, Key& out, uint32_t samples = 1);
++    void MakeKey(const Cmd& c, uint32_t ringSlot, bool windy, bool gbuffer, Key& out, uint32_t samples = 1);
+ 
+     /// Zeppelin I-442: key bits 3 and 4 (Key::bones): an alpha-tested draw on a multisampled pass, antialiased by
+     /// alpha to coverage (its discard lifted, RecordInputs.cpp PlanSlice) or by sample shading.
+@@ -925,6 +943,7 @@ namespace wxlvk::vk::pipelines::detail
+     struct Draft
+     {
+         uint32_t                   frameSlot = 0;
++        uint32_t                   ringSlot  = 0;   ///< State::ringSlot: the constants' ring
+         Key                        key;
+         const PipelineEntry*       entry = nullptr;
+         const wxlvk::vk::wind::Draw* windDraw = nullptr;   ///< the windy draw's push values, null otherwise
+@@ -954,8 +973,10 @@ namespace wxlvk::vk::pipelines::detail
+ 
+         // Zeppelin I-442: motion vectors (Motion.cpp)
+         struct MotionHist* motionHist    = nullptr;   ///< the draw's history, recorded after the slice is written
+-        uint32_t           prevOffset    = 0;         ///< set 4's dynamic offset: last frame's slice
+-        uint32_t           prevPalOffset = 0;         ///< set 5's: last frame's palette
++        VkDescriptorSet    prevRingSet   = VK_NULL_HANDLE;   ///< set 4 and its dynamic offset: last frame's slice, in its own ring
++        VkDescriptorSet    prevBoneSet   = VK_NULL_HANDLE;   ///< set 5 and its offset: last frame's palette
++        uint32_t           prevOffset    = 0;
++        uint32_t           prevPalOffset = 0;
+ 
+         Draft() = default;
+         Draft(const Draft&) = delete;
+@@ -970,7 +991,7 @@ namespace wxlvk::vk::pipelines::detail
+     void WritePalette(const Cmd& c, Draft& dr);
+ 
+     // Motion.cpp (Zeppelin I-442): the key bits after MakeKey, the fall-back when a motion pipeline cannot be had, last
+-    // frame's slice and palette written beside this frame's (and this frame's kept), the layouts, and their teardown.
++    // frame's slice and palette found in their ring (and this frame's place kept), the layouts, and their teardown.
+     void MotionKey(VkRenderPass pass, const Cmd& c, Draft& dr);
+     bool MotionCheck(const Cmd& c, Draft& dr);   ///< after the pipeline: false = re-key as kKeyMotionNone
+     void MotionWrite(const Cmd& c, Draft& dr);
+@@ -996,6 +1017,7 @@ namespace wxlvk::vk::pipelines::detail
+         VkDescriptorSet  ringSet  = VK_NULL_HANDLE;
+         VkDescriptorSet  boneSet  = VK_NULL_HANDLE;
+         VkDescriptorSet  windSet  = VK_NULL_HANDLE;
++        VkDescriptorSet  prevRingSet = VK_NULL_HANDLE, prevBoneSet = VK_NULL_HANDLE;   ///< kEmitMotion: sets 4 and 5
+         uint32_t         dynamicOffset = 0, paletteOffset = 0, prevOffset = 0, prevPalOffset = 0;
+         uint32_t         indexCount = 0, firstIndex = 0;
+         int32_t          vertexOffset = 0;
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Keys.cpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Keys.cpp
+index 37d07928..f212460c 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Keys.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Keys.cpp
+@@ -32,12 +32,12 @@ namespace wxlvk::vk::pipelines::detail
+      * (SameKey) and the hash (KeyHash) see no stale byte, and nothing is zeroed first.
+      *
+      * @param const Cmd& c : the draw
+-     * @param uint32 frameSlot : the slot it is recorded in (the palette ring's room)
++     * @param uint32 ringSlot : the ring slot it is recorded in (the palette ring's room)
+      * @param bool windy : a tree-wind draw
+      * @param bool gbuffer : the draw's pass is of the G-buffer class
+      * @param Key& k : receives the key
+      */
+-    void MakeKey(const Cmd& c, uint32_t frameSlot, bool windy, bool gbuffer, Key& k, uint32_t samples)
++    void MakeKey(const Cmd& c, uint32_t ringSlot, bool windy, bool gbuffer, Key& k, uint32_t samples)
+     {
+         // The names are copied whole: the reader pads them with NUL to the field's full width
+         // (src/draw/Reader.cpp ReadShader), and the last byte is always NUL there, so a name the
+@@ -76,7 +76,7 @@ namespace wxlvk::vk::pipelines::detail
+         k.bones = 0;
+         if (s.bonesReady && c.vconst == Cmd::kVertexRegsHigh && c.paletteRows)
+         {
+-            if (PaletteFits(frameSlot, c)) k.bones = 1u;
++            if (PaletteFits(ringSlot, c)) k.bones = 1u;
+             else                           ++s.stats.bonesRingFull;
+         }
+         if (windy) k.bones |= 2u;
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Motion.cpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Motion.cpp
+index f7bf8290..9fd3d803 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Motion.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Motion.cpp
+@@ -4,23 +4,23 @@
+ // The TAA reprojects every pixel by its depth and the camera's motion alone, so whatever moves on its own -- a unit
+ // walking, a creature's limbs, a model's animation -- drags last frame's image behind it (the neighbourhood clip
+ // shortens the ghost; it cannot remove it). Here a model batch the engine names (GxSeam.h g_gxMotionOwner, set around
+-// CM2SceneRender::DrawBatch's draw) keeps a copy of the constants it drew with -- its ring slice, its bone palette --
++// CM2SceneRender::DrawBatch's draw) keeps the place of the constants it drew with -- its ring slice, its bone palette --
+ // and next frame draws with the modules' motion variants (vulkan/MotionSpirv.hpp): the vertex module run a second time
+-// on those copies (sets 4 and 5), the difference of the two clip positions written into the G-buffer's motion
++// on those (sets 4 and 5), the difference of the two clip positions written into the G-buffer's motion
+ // attachment. Every other depth-writing draw on that pass writes "no vector" (the pixel module's none variant), so a
+ // static surface in front of a mover never keeps the mover's vector; the TAA reprojects those pixels by depth, as before.
+ //
+ // Only on a G-buffer class -- the single-sampled one, or under MSAA the multisampled one hdMsaaGBuffer makes (its motion
+ // resolved by sample 0; the pixel variants chain after the hdAlphaAA patches, Build.cpp) -- only while the TAA asks
+-// (SetMotion), and only for the translated modules. A tree-wind draw is "no vector" (its sway is not tracked yet). The copies are written into
+-// THIS frame's ring beside this frame's slice: the previous frame slot's ring may already be rewritten.
++// (SetMotion), and only for the translated modules. A tree-wind draw is "no vector" (its sway is not tracked yet).
++// Nothing is copied (Zeppelin ACI-480): the rings have a slot more than the frames in flight (kRingSlots), so last
++// frame's bytes are still where the draw wrote them, and only their set and offset are kept.
+ #include "vulkan/pipelines/Internal.hpp"
+ #include "native/Present.hpp"   // Zeppelin I-442: GBufferRequests
+ 
+ #include "Engine/Source/Gx/GxSeam.h"
+ #include "vulkan/Pipelines.hpp"
+ 
+-#include <memory>
+ #include <unordered_map>
+ #include <vector>
+ 
+@@ -33,11 +33,11 @@ namespace wxlvk::vk::pipelines::detail
+     {
+         uint32_t part = 0, firstIndex = 0, indexCount = 0;   ///< which batch of the owner (with the owner, the key)
+         uint64_t frame = 0;                                   ///< the motion frame it drew in (0: never)
+-        uint32_t vconst = 0, highRows = 0, sliceRows = 0;
++        uint32_t vconst = 0, highRows = 0, vertexRows = 0;
+         bool     bones = false;
+-        uint32_t paletteCount = 0, paletteRows = 0;
+-        std::vector<float> slice;     ///< sliceRows x 4
+-        std::vector<float> palette;   ///< paletteRows x 4
++        uint32_t paletteCount = 0;
++        VkDescriptorSet ringSet = VK_NULL_HANDLE, boneSet = VK_NULL_HANDLE;   ///< that frame's rings
++        uint32_t ringOffset = 0, boneOffset = 0;              ///< the slice and the palette in them
+     };
+ }
+ 
+@@ -45,8 +45,9 @@ namespace
+ {
+     struct Owner
+     {
+-        std::vector<std::unique_ptr<MotionHist>> parts;
++        std::vector<MotionHist> parts;
+         uint64_t seen = 0;
++        uint32_t next = 0;   ///< the part after the one last found: a model's batches draw in the same order every frame
+     };
+ 
+     struct Motion
+@@ -62,9 +63,37 @@ namespace
+     };
+     Motion g;
+ 
+-    constexpr uint32_t kMaxHist = 8192;   ///< batches kept at most (about 8 KiB each at worst)
++    constexpr uint32_t kMaxHist = 8192;   ///< batches kept at most
+ 
+-    void Forget(const void* owner) { g.owners.erase(owner); }
++    /// The owners looked up lately, by address: the map's nodes stay put until erased, and every erase drops its entry.
++    constexpr uint32_t kRecent = 256;
++    struct Recent
++    {
++        const void* owner = nullptr;
++        Owner*      at    = nullptr;
++    };
++    Recent g_recent[kRecent];
++
++    Recent& RecentOf(const void* owner)
++    {
++        const uintptr_t p = reinterpret_cast<uintptr_t>(owner);
++        return g_recent[((p >> 4) ^ (p >> 12)) & (kRecent - 1)];
++    }
++
++    void ForgetRecent()
++    {
++        for (Recent& e : g_recent) e = Recent();
++    }
++
++    void Forget(const void* owner)
++    {
++        const auto it = g.owners.find(owner);
++        if (it == g.owners.end()) return;
++        Recent& e = RecentOf(owner);
++        if (e.owner == owner) e = Recent();
++        g.histCount -= static_cast<uint32_t>(it->second.parts.size());
++        g.owners.erase(it);
++    }
+ 
+     bool Limits()
+     {
+@@ -94,29 +123,37 @@ namespace
+         return g.empty;
+     }
+ 
+-    MotionHist* Find(const void* owner, uint32_t part, const Cmd& c, bool create)
++    /// The batch's history, made when there is none. The pointer holds until the next Find().
++    MotionHist* Find(const void* owner, uint32_t part, const Cmd& c)
+     {
+-        auto it = g.owners.find(owner);
+-        if (it == g.owners.end())
++        Recent& e = RecentOf(owner);
++        if (e.owner != owner)
+         {
+-            if (!create) return nullptr;
+-            it = g.owners.emplace(owner, Owner()).first;
++            e.at    = &g.owners[owner];
++            e.owner = owner;
+         }
+-        Owner& o = it->second;
++        Owner& o = *e.at;
+         o.seen = g.frame;
+-        for (auto& h : o.parts)
+-            if (h->part == part && h->firstIndex == c.firstIndex && h->indexCount == c.indexCount) return h.get();
+-        if (!create || g.histCount >= kMaxHist) return nullptr;
+-        auto h = std::make_unique<MotionHist>();
+-        h->part       = part;
+-        h->firstIndex = c.firstIndex;
+-        h->indexCount = c.indexCount;
+-        o.parts.push_back(std::move(h));
++        const uint32_t count = static_cast<uint32_t>(o.parts.size());
++        for (uint32_t n = 0, i = o.next < count ? o.next : 0; n < count; ++n, i = i + 1 < count ? i + 1 : 0)
++        {
++            MotionHist& h = o.parts[i];
++            if (h.part != part || h.firstIndex != c.firstIndex || h.indexCount != c.indexCount) continue;
++            o.next = i + 1;
++            return &h;
++        }
++        if (g.histCount >= kMaxHist) return nullptr;
++        o.parts.emplace_back();
++        MotionHist& h = o.parts.back();
++        h.part       = part;
++        h.firstIndex = c.firstIndex;
++        h.indexCount = c.indexCount;
++        o.next       = count + 1;
+         ++g.histCount;
+-        return o.parts.back().get();
++        return &h;
+     }
+ 
+-    bool Usable(const MotionHist* h) { return h && h->frame + 1 == g.frame && h->sliceRows; }
++    bool Usable(const MotionHist* h) { return h && h->frame + 1 == g.frame && h->ringSet != VK_NULL_HANDLE; }
+ }
+ 
+ namespace wxlvk::vk::pipelines::detail
+@@ -126,6 +163,8 @@ namespace wxlvk::vk::pipelines::detail
+         ++g.frame;
+         // Owners not drawn for a second are dropped (a model the engine destroyed without the forget, one out of view).
+         if ((g.frame & 63u) == 0)
++        {
++            ForgetRecent();
+             for (auto it = g.owners.begin(); it != g.owners.end();)
+             {
+                 if (it->second.seen + 60 < g.frame)
+@@ -136,6 +175,7 @@ namespace wxlvk::vk::pipelines::detail
+                 else
+                     ++it;
+             }
++        }
+     }
+ 
+     void MotionKey(VkRenderPass pass, const Cmd& c, Draft& dr)
+@@ -154,21 +194,11 @@ namespace wxlvk::vk::pipelines::detail
+         const void* owner = g_gxMotionOwner;
+         if (!owner || c.fixedFunction || (k.bones & 2u)) return;
+         if (g.mode == 1 && !(c.pixelConst[Cmd::kMoverRow][0] > 0.5f)) return;
+-        MotionHist* h = Find(owner, g_gxMotionPart, c, true);
++        MotionHist* h = Find(owner, g_gxMotionPart, c);
+         if (!h) return;
+         dr.motionHist = h;
+-        if (h->frame == g.frame) return;   // drawn already this frame: its copy is this frame's now
++        if (h->frame == g.frame) return;   // drawn already this frame: its place is this frame's now
+         if (!Usable(h)) return;
+-        // Room for last frame's slice and palette beside this frame's: else this frame without a vector.
+-        // This frame's slice advances the cursor by its PADDED size (WriteSlice; up to s.padded256, which is above
+-        // kRingRange whenever the device's alignment is above 16), and last frame's copy then needs kRingRange more
+-        // (its rows, and the bind's offset + range). 2 * kRingRange let the copy run up to padded256 - kRingRange
+-        // bytes past the end of the ring: an access violation in MotionWrite when the ring's mapping ended there.
+-        // The palette ring the same way, with this frame's palette rounded up to the storage alignment.
+-        const uint32_t slot     = dr.frameSlot;
+-        const uint32_t boneStep = (kBoneRange + s.boneAlign - 1) / s.boneAlign * s.boneAlign;
+-        if (s.ringCursor[slot] + s.padded256 + kRingRange > kRingBytes && !SpillRing(slot)) return;
+-        if (h->bones && s.boneCursor[slot] + boneStep + kBoneRange > kBoneRingBytes) return;
+         k.bones = (k.bones & ~kKeyMotionNone) | kKeyMotionVel;
+     }
+ 
+@@ -180,7 +210,8 @@ namespace wxlvk::vk::pipelines::detail
+         if (!h) return false;
+         constexpr uint32_t kHighMax = Cmd::kVertexRegsHigh - Cmd::kVertexRegs;
+         const uint32_t highRows = e->vconst != Cmd::kVertexRegsHigh ? 0u : (c.highRows < kHighMax ? c.highRows : kHighMax);
+-        if (h->vconst != e->vconst || h->bones != e->bones || h->highRows != highRows) return false;
++        if (h->vconst != e->vconst || h->bones != e->bones || h->highRows != highRows
++            || h->vertexRows < e->vertexRows) return false;
+         if (e->bones && h->paletteCount != c.paletteCount) return false;
+         return true;
+     }
+@@ -192,44 +223,26 @@ namespace wxlvk::vk::pipelines::detail
+         if (e->motion) ++g.stats.velDraws;
+         else if (e->motionNone) ++g.stats.noneDraws;
+         if (!h || !e->usesRing) return;
+-        const uint32_t slot = dr.frameSlot;
+         if (e->motion)
+         {
+-            // Last frame's slice at the cursor (MotionKey made the room), its palette in the palette ring.
+-            dr.prevOffset = s.ringCursor[slot];
+-            s.ringCursor[slot] += dr.padded;
+-            wxlvk::simd::CopyRows(static_cast<char*>(RingBuffer(slot).block.mapped) + dr.prevOffset, h->slice.data(), h->sliceRows);
+-            memory::FlushHost(RingBuffer(slot).block);
+-            if (e->bones)
+-            {
+-                dr.prevPalOffset = s.boneCursor[slot];
+-                if (h->paletteRows)
+-                    wxlvk::simd::CopyRows(static_cast<char*>(s.boneRing[slot].block.mapped) + dr.prevPalOffset, h->palette.data(),
+-                                          h->paletteRows);
+-                memory::FlushHost(s.boneRing[slot].block);
+-                const uint32_t step = h->paletteRows ? h->paletteRows * 16u : 16u;
+-                s.boneCursor[slot] += (step + s.boneAlign - 1) / s.boneAlign * s.boneAlign;
+-            }
++            // Last frame's slice and palette, where last frame wrote them.
++            dr.prevRingSet   = h->ringSet;
++            dr.prevOffset    = h->ringOffset;
++            dr.prevBoneSet   = h->boneSet;
++            dr.prevPalOffset = h->boneOffset;
+         }
+         if (h->frame == g.frame) return;
+-        // This frame's, for the next: the slice as WriteSlice left it in the slot's copy, the palette from the Cmd.
+-        uint32_t rows = 0;
+-        for (const SliceSection& sec : dr.sections) rows += sec.rows;
+-        h->frame     = g.frame;
+-        h->vconst    = e->vconst;
+-        h->bones     = e->bones;
+-        h->highRows  = dr.highRows;
+-        h->sliceRows = rows;
+-        h->slice.resize(static_cast<size_t>(rows) * 4u);
+-        wxlvk::simd::CopyRows(h->slice.data(), s.lastSliceData[slot][0], rows);
++        // This frame's, for the next.
++        h->frame        = g.frame;
++        h->vconst       = e->vconst;
++        h->bones        = e->bones;
++        h->highRows     = dr.highRows;
++        h->vertexRows   = s.lastSlice[dr.ringSlot].vertexRows;   // the slice bound: this draw's, or a fuller one reused
+         h->paletteCount = c.paletteCount;
+-        h->paletteRows  = 0;
+-        if (e->bones && c.paletteRows)
+-        {
+-            h->paletteRows = c.paletteCount < manifest::kBoneRows ? c.paletteCount : manifest::kBoneRows;
+-            h->palette.resize(static_cast<size_t>(h->paletteRows) * 4u);
+-            wxlvk::simd::CopyRows(h->palette.data(), c.paletteRows, h->paletteRows);
+-        }
++        h->ringSet      = RingSet(dr.ringSlot);
++        h->ringOffset   = dr.dynamicOffset;
++        h->boneSet      = e->bones ? s.bonesSets[dr.ringSlot] : VK_NULL_HANDLE;
++        h->boneOffset   = dr.paletteOffset;
+     }
+ 
+     VkPipelineLayout MotionLayoutFor(uint32_t index, bool bones)
+@@ -272,6 +285,7 @@ namespace wxlvk::vk::pipelines::detail
+         if (g.empty != VK_NULL_HANDLE) d.DestroyDescriptorSetLayout(device, g.empty, nullptr);
+         g.empty = VK_NULL_HANDLE;
+         g.owners.clear();
++        ForgetRecent();
+         g.histCount     = 0;
+         g.limitsChecked = false;
+     }
+@@ -288,6 +302,7 @@ namespace wxlvk::vk::pipelines
+         if (!mode)
+         {
+             g.owners.clear();
++            ForgetRecent();
+             g.histCount = 0;
+         }
+     }
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Record.cpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Record.cpp
+index 449ec7bc..a4699fe0 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Record.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Record.cpp
+@@ -47,7 +47,7 @@ namespace
+     {
+         // Tree wind: the draw noted against the watched models; its push values when it is a windy one.
+         dr.windDraw = wxlvk::vk::wind::Observe(c, dr.frameSlot);
+-        MakeKey(c, dr.frameSlot, dr.windDraw != nullptr, IsGBufferPass(pass), dr.key, static_cast<uint32_t>(SamplesOf(pass)));
++        MakeKey(c, dr.ringSlot, dr.windDraw != nullptr, IsGBufferPass(pass), dr.key, static_cast<uint32_t>(SamplesOf(pass)));
+         MotionKey(pass, c, dr);   // Zeppelin I-442: kKeyMotionVel / kKeyMotionNone
+         Key& key = dr.key;
+ 
+@@ -208,7 +208,6 @@ namespace
+     {
+         const PipelineEntry*   entry  = dr.entry;
+         const LayoutEntry&     layout = s.layouts[entry->layout];
+-        const uint32_t         frameSlot  = dr.frameSlot;
+         const VkPipelineLayout pipeLayout = entry->motion ? (entry->bones ? layout.motionBones : layout.motion)   // Zeppelin I-442
+                                           : entry->bones ? (entry->wind ? layout.windBones : layout.bones)
+                                                          : (entry->wind ? layout.wind : layout.pipeline);
+@@ -264,19 +263,19 @@ namespace
+             return true;
+         }
+         e.flags |= kEmitUsesRing;
+-        e.ringSet       = RingSet(frameSlot);
++        e.ringSet       = RingSet(dr.ringSlot);
+         e.dynamicOffset = dr.dynamicOffset;
+         if (entry->bones)
+         {
+             e.flags |= kEmitBones;
+-            e.boneSet       = s.bonesSets[frameSlot];
++            e.boneSet       = s.bonesSets[dr.ringSlot];
+             e.paletteOffset = dr.paletteOffset;
+             ++s.stats.bonesDraws;
+         }
+         if (entry->wind)
+         {
+             // Never a wind pipeline without its set: the draw is skipped rather than read nothing.
+-            e.windSet = wxlvk::vk::wind::Set(frameSlot);
++            e.windSet = wxlvk::vk::wind::Set(dr.frameSlot);
+             if (e.windSet == VK_NULL_HANDLE)
+             {
+                 ++s.stats.skippedUnsupported;
+@@ -288,11 +287,12 @@ namespace
+         }
+         if (entry->motion)
+         {
+-            // Zeppelin I-442: last frame's slice (set 4, the same ring) and palette (set 5), written by MotionWrite.
++            // Zeppelin I-442: last frame's slice (set 4) and palette (set 5), each in last frame's ring (MotionWrite).
+             e.flags |= kEmitMotion;
++            e.prevRingSet   = dr.prevRingSet;
++            e.prevBoneSet   = dr.prevBoneSet;
+             e.prevOffset    = dr.prevOffset;
+             e.prevPalOffset = dr.prevPalOffset;
+-            s.stats.setBinds += entry->bones ? 2u : 1u;
+         }
+         return true;
+     }
+@@ -395,12 +395,12 @@ namespace
+                                          : (entry->bones ? entry->vrec->shadowBones : entry->vrec->shadow);
+         if (!variant || !key.depthWrite || !key.depthTest || key.blend > 1u || key.colorWrite == 0u || entry->pointList)
+             return;
+-        wxlvk::capture::Draw cd = {};
++        wxlvk::capture::Draw& cd = wxlvk::capture::Next();   // filled in place, every field the replay reads; Note() keeps it
+         cd.entry       = static_cast<uint32_t>(entry - s.pipelines);
+         cd.set0        = dr.set;
+-        cd.ring        = RingSet(dr.frameSlot);
++        cd.ring        = RingSet(dr.ringSlot);
+         cd.ringOffset  = dr.dynamicOffset;
+-        cd.bones       = entry->bones ? s.bonesSets[dr.frameSlot] : VK_NULL_HANDLE;
++        cd.bones       = entry->bones ? s.bonesSets[dr.ringSlot] : VK_NULL_HANDLE;
+         cd.bonesOffset = dr.paletteOffset;
+         static_assert(sizeof cd.vbs / sizeof cd.vbs[0] >= Cmd::kMaxStreams, "every stream of a draw");
+         for (uint32_t i = 0; i < vbCount && i < sizeof cd.vbs / sizeof cd.vbs[0]; ++i) cd.vbs[i] = vbs[i];
+@@ -416,10 +416,10 @@ namespace
+             // Zeppelin I-442: the draw's own slice has misc.x zeroed for alpha to coverage, but the replays
+             // (the Cata water's mirror, the shadow cut-outs) run its pixel module single-sampled and need the hard
+             // test back: they get a copy of the slice with the reference restored, or not this draw at all.
+-            const uint32_t fs = dr.frameSlot;
++            const uint32_t fs = dr.ringSlot;
+             if (s.ringCursor[fs] + kRingRange > kRingBytes) return;
+             float rows[kRingRange / 16][4];
+-            const uint32_t count = Cmd::kPixelRegs + 1u + Cmd::kVertexRegs + dr.highRows;
++            const uint32_t count = Cmd::kPixelRegs + 1u + entry->vertexRows + dr.highRows;
+             std::memcpy(rows, s.lastSliceData[fs], static_cast<size_t>(count) * 16u);
+             rows[Cmd::kPixelRegs][0] = c.alphaRef >= 1u ? static_cast<float>(c.alphaRef) / 255.0f : 0.0f;
+             rows[2][3] = c.pixelConst[2][3];   // Zeppelin ACI-442: the shader's own test, lifted by PlanSlice
+@@ -442,16 +442,17 @@ namespace
+         // The reader decided it (draw/Reader.cpp WriteMoverRow, the row the G-buffer variants read too).
+         cd.live = c.pixelConst[Cmd::kMoverRow][0] > 0.5f && !entry->wind ? 1u : 0u;
+         // The terrain's draws, for a replay that wants the ground alone (WXL_VK_REPLAY_TERRAIN_ONLY).
+-        cd.terrain = std::strncmp(c.vs, "Terrain", 7) == 0 ? 1u : 0u;
++        cd.terrain = entry->family == kFamilyTerrain ? 1u : 0u;
+         // A static M2 doodad (the engine's M2 draws go through the Diffuse_ vertex family; vulkan/Wind.cpp reads them
+         // the same way): what a DYNAMIC_ONLY replay adds with WXL_VK_REPLAY_WITH_DOODADS (a units' shadow
+         // map: the small doodads the light bake leaves out cast their own silhouette round the player).
+-        cd.doodad = cd.live == 0u && !entry->wind && std::strncmp(c.vs, "Diffuse_", 8) == 0 ? 1u : 0u;
++        cd.doodad = cd.live == 0u && !entry->wind && entry->family == kFamilyDiffuse ? 1u : 0u;
+         // A map object's draw (every MapObj vertex family, exterior and interior groups): what a DYNAMIC_ONLY replay adds
+         // with WXL_VK_REPLAY_WITH_MAPOBJECTS (the units' map round the player: the roofs' real shadow).
+-        cd.mapobj = cd.live == 0u && !entry->wind && std::strncmp(c.vs, "MapObj", 6) == 0 ? 1u : 0u;
++        cd.mapobj = cd.live == 0u && !entry->wind && entry->family == kFamilyMapObj ? 1u : 0u;
+         // Its bound for the replay's culling: the units' and the M2 doodads' (and the swaying trees'); a map object's its
+         // group's box (the engine's group renderer runs round this draw: native/render/WmoGroups.cpp); none for the terrain.
++        cd.bound[0] = cd.bound[1] = cd.bound[2] = 0.0f;
+         cd.bound[3] = -1.0f;
+         if (cd.live || cd.doodad || entry->wind)
+         {
+@@ -474,6 +475,8 @@ namespace
+             }
+         }
+         else if (cd.mapobj && c.vertexRows) wxlvk::native::render::wmogroups::DrawBound(c.vertexRows, cd.bound);
++        cd.wind = 0u;
++        cd.windSet = VK_NULL_HANDLE;
+         if (entry->wind)
+         {
+             // A swaying tree's shadow sways with it: the same set 3 and the same model values.
+@@ -483,7 +486,7 @@ namespace
+             cd.windSet = wxlvk::vk::wind::Set(dr.frameSlot);
+             std::memcpy(cd.windPush, dr.windDraw ? dr.windDraw : &still, sizeof cd.windPush);
+         }
+-        wxlvk::capture::Note(cd);
++        wxlvk::capture::Note();
+     }
+ }
+ 
+@@ -510,6 +513,7 @@ namespace wxlvk::vk::pipelines
+ 
+         Draft dr;
+         dr.frameSlot = frameSlot;
++        dr.ringSlot  = s.ringSlot;
+         if (s.split)
+         {
+             // The same phases, each timed with the time-stamp counter (WXL_VK_RECORD_SPLIT): what a draw's recording
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/RecordInputs.cpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/RecordInputs.cpp
+index ce7fd4ae..00b37aeb 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/RecordInputs.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/RecordInputs.cpp
+@@ -239,7 +239,7 @@ namespace wxlvk::vk::pipelines::detail
+     bool PlanSlice(const Cmd& c, Draft& dr)
+     {
+         const PipelineEntry* entry = dr.entry;
+-        const uint32_t frameSlot = dr.frameSlot;
++        const uint32_t ringSlot = dr.ringSlot;
+         dr.padded = entry->vconst == Cmd::kVertexRegsHigh ? s.padded256 : s.padded64;
+ 
+         dr.misc[0] = c.alphaRef >= 1u ? static_cast<float>(c.alphaRef) / 255.0f : 0.0f;
+@@ -279,17 +279,18 @@ namespace wxlvk::vk::pipelines::detail
+         dr.highRows = entry->vconst != Cmd::kVertexRegsHigh ? 0u : (c.highRows < kHighMax ? c.highRows : kHighMax);
+         dr.sections[0] = { pixelRows, Cmd::kPixelRegs };
+         dr.sections[1] = { dr.misc, 1u };
+-        dr.sections[2] = { c.vertexRows, Cmd::kVertexRegs };
++        dr.sections[2] = { c.vertexRows, entry->vertexRows };
+         dr.sections[3] = { c.vertexConstHigh, dr.highRows };
+         dr.reuse     = false;
+         dr.firstDiff = 0;
+         dr.diffRow   = 0;
+         if (entry->usesRing)
+         {
+-            const State::LastSlice& ls = s.lastSlice[frameSlot];
+-            if (ls.valid && ls.ring == s.ringActive[frameSlot] && ls.vconst == entry->vconst && ls.highRows == dr.highRows)
++            const State::LastSlice& ls = s.lastSlice[ringSlot];
++            if (ls.valid && ls.ring == s.ringActive[ringSlot] && ls.vconst == entry->vconst && ls.highRows == dr.highRows
++                && ls.vertexRows >= entry->vertexRows)
+             {
+-                const char* copy = reinterpret_cast<const char*>(s.lastSliceData[frameSlot]);
++                const char* copy = reinterpret_cast<const char*>(s.lastSliceData[ringSlot]);
+                 for (; dr.firstDiff < 4; ++dr.firstDiff)
+                 {
+                     const SliceSection& sec = dr.sections[dr.firstDiff];
+@@ -300,7 +301,7 @@ namespace wxlvk::vk::pipelines::detail
+             }
+         }
+ 
+-        if (entry->usesRing && !dr.reuse && s.ringCursor[frameSlot] + kRingRange > kRingBytes && !SpillRing(frameSlot))
++        if (entry->usesRing && !dr.reuse && s.ringCursor[ringSlot] + kRingRange > kRingBytes && !SpillRing(ringSlot))
+         {
+             ++s.stats.uniformExhausted;
+             CountSkip(kSkipUniforms, dr.key, c, entry, -1, 0, "the frame slot's uniform ring and its spills are full");
+@@ -310,7 +311,7 @@ namespace wxlvk::vk::pipelines::detail
+                 wxl::ScriptMgr::Log(WXL_LOG_WARN,
+                                     "vulkan: pipelines: the uniform ring for slot %u is full (%u KiB, kRingBytes); the "
+                                     "frame has more ring draws than fit. Further exhaustions are counted only",
+-                                    frameSlot, kRingBytes / 1024);
++                                    ringSlot, kRingBytes / 1024);
+             }
+             return false;
+         }
+@@ -465,30 +466,31 @@ namespace wxlvk::vk::pipelines::detail
+     {
+         dr.dynamicOffset = 0;
+         if (!dr.entry->usesRing) return;
+-        const uint32_t frameSlot = dr.frameSlot;
+-        State::LastSlice& ls = s.lastSlice[frameSlot];
++        const uint32_t ringSlot = dr.ringSlot;
++        State::LastSlice& ls = s.lastSlice[ringSlot];
+         if (dr.reuse)
+         {
+             dr.dynamicOffset = ls.offset;
+             ++s.stats.slicesReused;
+             return;
+         }
+-        char*    copy = reinterpret_cast<char*>(s.lastSliceData[frameSlot]);
++        char*    copy = reinterpret_cast<char*>(s.lastSliceData[ringSlot]);
+         uint32_t at   = dr.diffRow;
+         for (uint32_t i = dr.firstDiff; i < 4; ++i)
+         {
+             if (dr.sections[i].rows) wxlvk::simd::CopyRows(copy + at * 16u, dr.sections[i].src, dr.sections[i].rows);
+             at += dr.sections[i].rows;
+         }
+-        dr.dynamicOffset = s.ringCursor[frameSlot];
+-        s.ringCursor[frameSlot] += dr.padded;
+-        wxlvk::simd::CopyRows(static_cast<char*>(RingBuffer(frameSlot).block.mapped) + dr.dynamicOffset, copy, at);
+-        memory::FlushHost(RingBuffer(frameSlot).block);
++        dr.dynamicOffset = s.ringCursor[ringSlot];
++        s.ringCursor[ringSlot] += dr.padded;
++        wxlvk::simd::CopyRows(static_cast<char*>(RingBuffer(ringSlot).block.mapped) + dr.dynamicOffset, copy, at);
++        memory::FlushHost(RingBuffer(ringSlot).block);
+         ls.valid    = true;
+         ls.offset   = dr.dynamicOffset;
+-        ls.ring     = s.ringActive[frameSlot];
++        ls.ring     = s.ringActive[ringSlot];
+         ls.vconst   = dr.entry->vconst;
+         ls.highRows = dr.highRows;
++        ls.vertexRows = dr.entry->vertexRows;
+         ++s.stats.slicesWritten;
+         s.stats.sliceBytes += static_cast<uint64_t>(at) * 16u;
+         constexpr uint32_t kHighMax = Cmd::kVertexRegsHigh - Cmd::kVertexRegs;
+@@ -505,8 +507,8 @@ namespace wxlvk::vk::pipelines::detail
+     {
+         dr.paletteOffset = 0;
+         if (!dr.entry->bones) return;
+-        const uint32_t frameSlot = dr.frameSlot;
+-        State::LastPalette& lp = s.lastPalette[frameSlot];
++        const uint32_t ringSlot = dr.ringSlot;
++        State::LastPalette& lp = s.lastPalette[ringSlot];
+         if (lp.valid && lp.serial == c.paletteSerial && lp.count == c.paletteCount)
+         {
+             dr.paletteOffset = lp.offset;
+@@ -515,12 +517,12 @@ namespace wxlvk::vk::pipelines::detail
+         }
+         const uint32_t rows  = c.paletteCount < manifest::kBoneRows ? c.paletteCount : manifest::kBoneRows;
+         const uint32_t bytes = rows * 16u;
+-        dr.paletteOffset = s.boneCursor[frameSlot];
++        dr.paletteOffset = s.boneCursor[ringSlot];
+         if (rows)
+-            wxlvk::simd::CopyRows(static_cast<char*>(s.boneRing[frameSlot].block.mapped) + dr.paletteOffset, c.paletteRows, rows);
+-        memory::FlushHost(s.boneRing[frameSlot].block);
++            wxlvk::simd::CopyRows(static_cast<char*>(s.boneRing[ringSlot].block.mapped) + dr.paletteOffset, c.paletteRows, rows);
++        memory::FlushHost(s.boneRing[ringSlot].block);
+         const uint32_t step = bytes ? bytes : 16u;
+-        s.boneCursor[frameSlot] += (step + s.boneAlign - 1) / s.boneAlign * s.boneAlign;
++        s.boneCursor[ringSlot] += (step + s.boneAlign - 1) / s.boneAlign * s.boneAlign;
+         lp.valid  = true;
+         lp.serial = c.paletteSerial;
+         lp.count  = c.paletteCount;
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Ring.cpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Ring.cpp
+index 5eed9287..642a5554 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Ring.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Ring.cpp
+@@ -49,10 +49,10 @@ namespace wxlvk::vk::pipelines::detail
+             {
+                 VkDescriptorPoolSize size = {};
+                 size.type            = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER_DYNAMIC;
+-                size.descriptorCount = wxlvk::vk::pipelines::kFrameSlots * kRingSpill;
++                size.descriptorCount = kRingSlots * kRingSpill;
+                 VkDescriptorPoolCreateInfo pool = {};
+                 pool.sType         = VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO;
+-                pool.maxSets       = wxlvk::vk::pipelines::kFrameSlots * kRingSpill;
++                pool.maxSets       = kRingSlots * kRingSpill;
+                 pool.poolSizeCount = 1;
+                 pool.pPoolSizes    = &size;
+                 const VkResult r = d.CreateDescriptorPool(s.device, &pool, nullptr, &s.ringSpillPool);
+@@ -198,7 +198,7 @@ namespace wxlvk::vk::pipelines::detail
+                             static_cast<double>(props.limits.pointSizeRange[1]),
+                             static_cast<double>(props.limits.pointSizeGranularity));
+ 
+-        for (uint32_t i = 0; i < wxlvk::vk::pipelines::kFrameSlots; ++i)
++        for (uint32_t i = 0; i < kRingSlots; ++i)
+         {
+             // Device-local host-visible memory when there is some (ReBAR or the 256 MiB BAR window,
+             // memory::Where::Stream), so the GPU reads the ring from VRAM.
+@@ -225,16 +225,16 @@ namespace wxlvk::vk::pipelines::detail
+             std::memset(s.ring[i].block.mapped, 0, kRingBytes);
+         }
+ 
+-        // One tiny pool for the kFrameSlots ring sets, separate from the per-slot pools: those are
++        // One tiny pool for the kRingSlots ring sets, separate from the per-slot pools: those are
+         // reset every frame, and these sets live for the session.
+         VkDescriptorPoolSize size = {};
+         size.type            = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER_DYNAMIC;
+-        size.descriptorCount = wxlvk::vk::pipelines::kFrameSlots;
++        size.descriptorCount = kRingSlots;
+ 
+         VkDescriptorPoolCreateInfo pool = {};
+         pool.sType         = VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO;
+         pool.flags         = 0;
+-        pool.maxSets       = wxlvk::vk::pipelines::kFrameSlots;
++        pool.maxSets       = kRingSlots;
+         pool.poolSizeCount = 1;
+         pool.pPoolSizes    = &size;
+ 
+@@ -246,13 +246,13 @@ namespace wxlvk::vk::pipelines::detail
+             return false;
+         }
+ 
+-        VkDescriptorSetLayout layouts[wxlvk::vk::pipelines::kFrameSlots];
++        VkDescriptorSetLayout layouts[kRingSlots];
+         for (VkDescriptorSetLayout& l : layouts) l = s.regsLayout;
+ 
+         VkDescriptorSetAllocateInfo alloc = {};
+         alloc.sType              = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_ALLOCATE_INFO;
+         alloc.descriptorPool     = s.regsPool;
+-        alloc.descriptorSetCount = wxlvk::vk::pipelines::kFrameSlots;
++        alloc.descriptorSetCount = kRingSlots;
+         alloc.pSetLayouts        = layouts;
+ 
+         r = d.AllocateDescriptorSets(s.device, &alloc, s.regsSets);
+@@ -267,9 +267,9 @@ namespace wxlvk::vk::pipelines::detail
+         // dynamic offset selects the slice. A 64-row shader reads the first 1296 bytes of a range
+         // that covers 4368, which is allowed -- the range bounds the binding, the block bounds the
+         // shader -- and is what lets one descriptor serve both classes.
+-        VkDescriptorBufferInfo infos[wxlvk::vk::pipelines::kFrameSlots] = {};
+-        VkWriteDescriptorSet   writes[wxlvk::vk::pipelines::kFrameSlots] = {};
+-        for (uint32_t i = 0; i < wxlvk::vk::pipelines::kFrameSlots; ++i)
++        VkDescriptorBufferInfo infos[kRingSlots] = {};
++        VkWriteDescriptorSet   writes[kRingSlots] = {};
++        for (uint32_t i = 0; i < kRingSlots; ++i)
+         {
+             infos[i].buffer = s.ring[i].handle;
+             infos[i].offset = 0;
+@@ -283,7 +283,7 @@ namespace wxlvk::vk::pipelines::detail
+             writes[i].descriptorType  = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER_DYNAMIC;
+             writes[i].pBufferInfo     = &infos[i];
+         }
+-        d.UpdateDescriptorSets(s.device, wxlvk::vk::pipelines::kFrameSlots, writes, 0, nullptr);
++        d.UpdateDescriptorSets(s.device, kRingSlots, writes, 0, nullptr);
+ 
+         const uint32_t padded64  = (kSliceBytes64 + s.ringAlign - 1) / s.ringAlign * s.ringAlign;
+         const uint32_t padded256 = (kSliceBytes256 + s.ringAlign - 1) / s.ringAlign * s.ringAlign;
+@@ -292,7 +292,7 @@ namespace wxlvk::vk::pipelines::detail
+                             "host-visible and mapped; slices of %u bytes (64-row class, %u padded, "
+                             "%u per slot) or %u bytes (256-row class, %u padded, %u per slot) at "
+                             "minUniformBufferOffsetAlignment %u; descriptor range %u",
+-                            kRingBytes / 1024, wxlvk::vk::pipelines::kFrameSlots,
++                            kRingBytes / 1024, kRingSlots,
+                             kSliceBytes64, padded64, (kRingBytes - kRingRange) / padded64 + 1,
+                             kSliceBytes256, padded256, (kRingBytes - kRingRange) / padded256 + 1,
+                             s.ringAlign, kRingRange);
+@@ -348,7 +348,7 @@ namespace wxlvk::vk::pipelines::detail
+             return;
+         }
+ 
+-        for (uint32_t i = 0; i < kFrameSlots; ++i)
++        for (uint32_t i = 0; i < kRingSlots; ++i)
+         {
+             if (!memory::CreateBuffer(kBoneRingBytes, VK_BUFFER_USAGE_STORAGE_BUFFER_BIT, memory::Where::Stream,
+                                       s.boneRing[i])
+@@ -363,10 +363,10 @@ namespace wxlvk::vk::pipelines::detail
+ 
+         VkDescriptorPoolSize size = {};
+         size.type            = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER_DYNAMIC;
+-        size.descriptorCount = kFrameSlots;
++        size.descriptorCount = kRingSlots;
+         VkDescriptorPoolCreateInfo pool = {};
+         pool.sType         = VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO;
+-        pool.maxSets       = kFrameSlots;
++        pool.maxSets       = kRingSlots;
+         pool.poolSizeCount = 1;
+         pool.pPoolSizes    = &size;
+         r = d.CreateDescriptorPool(s.device, &pool, nullptr, &s.bonesPool);
+@@ -376,12 +376,12 @@ namespace wxlvk::vk::pipelines::detail
+             undo("vkCreateDescriptorPool (set 2)", r);
+             return;
+         }
+-        VkDescriptorSetLayout layouts[kFrameSlots];
++        VkDescriptorSetLayout layouts[kRingSlots];
+         for (VkDescriptorSetLayout& l : layouts) l = s.bonesLayout;
+         VkDescriptorSetAllocateInfo alloc = {};
+         alloc.sType              = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_ALLOCATE_INFO;
+         alloc.descriptorPool     = s.bonesPool;
+-        alloc.descriptorSetCount = kFrameSlots;
++        alloc.descriptorSetCount = kRingSlots;
+         alloc.pSetLayouts        = layouts;
+         r = d.AllocateDescriptorSets(s.device, &alloc, s.bonesSets);
+         if (r != VK_SUCCESS)
+@@ -389,9 +389,9 @@ namespace wxlvk::vk::pipelines::detail
+             undo("vkAllocateDescriptorSets (set 2)", r);
+             return;
+         }
+-        VkDescriptorBufferInfo infos[kFrameSlots]  = {};
+-        VkWriteDescriptorSet   writes[kFrameSlots] = {};
+-        for (uint32_t i = 0; i < kFrameSlots; ++i)
++        VkDescriptorBufferInfo infos[kRingSlots]  = {};
++        VkWriteDescriptorSet   writes[kRingSlots] = {};
++        for (uint32_t i = 0; i < kRingSlots; ++i)
+         {
+             infos[i].buffer = s.boneRing[i].handle;
+             infos[i].offset = 0;
+@@ -403,11 +403,11 @@ namespace wxlvk::vk::pipelines::detail
+             writes[i].descriptorType  = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER_DYNAMIC;
+             writes[i].pBufferInfo     = &infos[i];
+         }
+-        d.UpdateDescriptorSets(s.device, kFrameSlots, writes, 0, nullptr);
++        d.UpdateDescriptorSets(s.device, kRingSlots, writes, 0, nullptr);
+         s.bonesReady = true;
+         wxl::ScriptMgr::Log(WXL_LOG_DEBUG,
+                             "vulkan: pipelines: bone-palette ring: %u KiB per slot x %u slot(s), mapped; "
+                             "palettes of up to %u bytes at minStorageBufferOffsetAlignment %u",
+-                            kBoneRingBytes / 1024, kFrameSlots, kBoneRange, s.boneAlign);
++                            kBoneRingBytes / 1024, kRingSlots, kBoneRange, s.boneAlign);
+     }
+ }
+-- 
+2.34.1
+
