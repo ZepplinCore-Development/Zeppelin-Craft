@@ -17,6 +17,7 @@
     230,
     269,
     289,
+    309,
     329,
     349,
     389,
@@ -62,6 +63,23 @@
       "Warchief Rend Blackhand": {
         "Warchief Rend Blackhand": 10429,
         "Gyth": 10339
+      }
+    },
+    "309": {
+      "Bloodlord Mandokir": {
+        "Bloodlord Mandokir": 11382,
+        "Ohgan": 14988
+      },
+      "Edge of Madness": {
+        "Gri'lek": 15082,
+        "Hazza'rah": 15083,
+        "Renataki": 15084,
+        "Wushoolay": 15085
+      },
+      "High Priest Thekal": {
+        "High Priest Thekal": 14509,
+        "Zealot Lor'Khan": 11347,
+        "Zealot Zath": 11348
       }
     },
     "329": {
@@ -179,6 +197,16 @@
       "26332": "every 13.8 sec",
       "26143": "every 30 sec",
       "26478": "one of each every min"
+    },
+    "boss_jeklik": {
+      "24023": "above 50% health, every 30 sec",
+      "23970": "below 50% health, up to two riders"
+    },
+    "boss_mandokir": {
+      "24341": "when he or Ohgan kills a player"
+    },
+    "boss_arlokk": {
+      "24246": "every 6 sec"
     }
   },
   "timing": {
@@ -227,6 +255,69 @@
     "boss_cthun": {
       "26476": "on each player he swallows",
       "26156": "until both Flesh Tentacles are dead"
+    },
+    "boss_jeklik": {
+      "22911": "above 50% health, every 15-30 sec",
+      "12097": "above 50% health, every 20-30 sec",
+      "22644": "above 50% health, every 10-20 sec",
+      "23918": "above 50% health, every 20-30 sec",
+      "23919": "above 50% health, every 20-30 sec"
+    },
+    "boss_venoxis": {
+      "23858": "above 50% health, every 10-24 sec",
+      "23859": "above 50% health, every 15-20 sec",
+      "23860": "above 50% health, every 10-24 sec",
+      "23895": "above 50% health, every 25-30 sec",
+      "23979": "above 50% health, every 12-22 sec"
+    },
+    "boss_marli": {
+      "24083": "on pull, and in troll form every 20 sec",
+      "24099": "in troll form, every 10-20 sec",
+      "24300": "in troll form, every 20-50 sec",
+      "24109": "in troll form, every 20-40 sec",
+      "24084": "after each min in troll form",
+      "24110": "in spider form, every 15-20 sec",
+      "22911": "in spider form, right after Enveloping Webs",
+      "24111": "in spider form, every 25-35 sec",
+      "24112": "in spider form, every 10 sec"
+    },
+    "boss_mandokir": {
+      "24318": "when Ohgan dies",
+      "25104": "on a player he cannot reach",
+      "24312": "each time he has killed three players",
+      "7160": "every 7-14 sec while the enemy he is fighting is below 20% health",
+      "20691": "every 10-20 sec while at least 5 enemies are in melee range"
+    },
+    "boss_renataki": {
+      "3417": "passive, 10% chance on hit",
+      "24337": "5 sec after each Vanish"
+    },
+    "boss_thekal": {
+      "24171": "10 sec after one of the three falls",
+      "24169": "when all three are down",
+      "8269": "in tiger form, every 30 sec, and at 20% health",
+      "24189": "in tiger form, every 16-21 sec",
+      "24193": "in tiger form, every 15-22 sec",
+      "24183": "in tiger form, every 10-14 sec"
+    },
+    "boss_gahzranka": {
+      "3417": "passive, 10% chance on hit"
+    },
+    "boss_arlokk": {
+      "24212": "in troll form, every 5-7 sec",
+      "12540": "once each time she is in troll form",
+      "24223": "after 30 sec in troll form",
+      "24190": "after each Vanish",
+      "24213": "in panther form, every 10-14 sec"
+    },
+    "boss_hakkar": {
+      "24692": "passive",
+      "24318": "after 1 min, then every 90 sec",
+      "24687": "while Jeklik is alive, every 24 sec",
+      "24688": "while Venoxis is alive, every 16-18 sec",
+      "24686": "while Mar'li is alive, every 45 sec",
+      "24689": "while Thekal is alive, every 15 sec",
+      "24690": "while Arlokk is alive, every 10-15 sec"
     }
   },
   "texts": {
@@ -273,6 +364,9 @@
     },
     "7393": {
       "text": "Heals the other brother for $7393s1."
+    },
+    "13540": {
+      "hide": "what she does before the fight"
     },
     "16337": {
       "hide": "Blackrock Spire: he casts it on Gyth"
@@ -393,6 +487,9 @@
     "22539": {
       "text": "Inflicts $22539s1 Shadow damage to enemies in a cone in front of the caster. Anyone without an Onyxia Scale Cloak also burns for $22682s1 Shadow damage every second for $22682d."
     },
+    "22644": {
+      "text": "Drains 189 health from all enemies within 10 yards and heals her for three times as much."
+    },
     "22653": {
       "name": "Drakonids",
       "text": "Drakonids of two colors, and Chromatic ones, keep coming out of the two side tunnels. When 42 of them are dead, Nefarian himself flies in.",
@@ -485,8 +582,240 @@
       "like": 23492,
       "when": "passive"
     },
+    "23849": {
+      "name": "Snake Form",
+      "text": "He turns into a giant snake, deals 75% more Physical damage and forgets all threat."
+    },
+    "23858": {
+      "text": "Deals $23858s1 Holy damage to all enemies within 15 yards and heals his allies there, himself included, for $23858s2."
+    },
+    "23859": {
+      "text": "Removes one harmful magic effect from himself."
+    },
+    "23860": {
+      "text": "Deals $23860s1 Fire damage to a random player and another $23860s2 every $23860t2 sec for $23860d."
+    },
+    "23861": {
+      "text": "A cloud of poison stays where he stands for $23861d. It deals $23861s1 Nature damage every second to all enemies within 8 yards."
+    },
+    "23862": {
+      "hide": "never cast: the script casts it on himself, and it only takes an enemy as its target"
+    },
+    "23866": {
+      "text": "Calls a Parasitic Serpent. Its bite deals $23865s1 Nature damage every $23865t1 sec for $23865d."
+    },
+    "23895": {
+      "text": "Heals himself for $23895s1 every $23895t1 sec for $23895d."
+    },
+    "23918": {
+      "text": "Deals $23918s1 Physical damage to all enemies within 20 yards and keeps them from casting spells for $23918d."
+    },
+    "23952": {
+      "text": "Deals $23952s1 Shadow damage every $23952t1 sec for $23952d to a random player who stands close to her."
+    },
+    "23953": {
+      "text": "Deals $23953s1 Shadow damage every second for $23953d to the enemy she is fighting and up to 4 others near it, and slows her target by 80%."
+    },
+    "23954": {
+      "text": "Heals herself for 20% of her health. The cast takes 4 sec."
+    },
+    "23966": {
+      "hide": "her bat form; the timings tell of it"
+    },
+    "23970": {
+      "name": "Bat Riders",
+      "text": "Gurubashi Bat Riders circle above and cannot be attacked. Every 8 sec each throws Liquid Fire at a random player: $23970s1 Fire damage, and a fire that burns on the ground for 20 sec."
+    },
+    "23979": {
+      "text": "Deals $23979s1 Holy damage to the enemy he is fighting and jumps on from enemy to enemy, 30% stronger each time."
+    },
+    "24023": {
+      "name": "Bloodseeker Bats",
+      "text": "Six Bloodseeker Bats fly in, charge a random player and stay to fight.",
+      "icon": 17206
+    },
+    "24082": {
+      "hide": "the later eggs; Spawn of Mar'li tells of them"
+    },
+    "24083": {
+      "name": "Spawn of Mar'li",
+      "text": "The four nearest spider eggs hatch, later one at a time. Every 4 sec a Spawn of Mar'li grows and deals 25% more damage, five times in all. Then it is full grown and attacks 50% faster.",
+      "icon": 24083
+    },
+    "24084": {
+      "name": "Spider Form",
+      "text": "She turns into a spider for 1 min and deals 35% more damage."
+    },
+    "24085": {
+      "hide": "the look when she changes back"
+    },
+    "24099": {
+      "text": "Deals $24099s1 Nature damage to all enemies within 30 yards and another $24099s2 every $24099t2 sec for $24099d. Stacks up to 3 times."
+    },
+    "24109": {
+      "text": "Every ally in the fight grows and deals $24109s1% more Physical damage for $24109d."
+    },
+    "24110": {
+      "text": "Roots all enemies within 10 yards, halves their attack speed and keeps them from casting spells for $24110d. She forgets the threat of anyone it hits."
+    },
+    "24112": {
+      "text": "Deals $24112s1 Nature damage to a random player and all enemies within 10 yards of them."
+    },
+    "24169": {
+      "name": "Tiger Form",
+      "text": "Thekal gets up again 9 sec later as a tiger. He has full health and attacks $24169s3% faster. The two zealots stay dead."
+    },
+    "24171": {
+      "name": "Resurrection",
+      "text": "Thekal, Lor'Khan and Zath have to fall within 10 sec of each other. If they do not, the one who fell gets up again with full health, and Thekal is healed to full health too."
+    },
+    "24183": {
+      "name": "Zulian Guardians",
+      "text": "Calls two Zulian Guardians, who fight at his side."
+    },
+    "24189": {
+      "text": "Deals $24189s2 Physical damage to all enemies within 45 yards and knocks them back."
+    },
+    "24190": {
+      "name": "Panther Form",
+      "text": "She comes back as a panther and attacks a random player. She deals 35% more damage. After 30-40 sec she is a troll again."
+    },
+    "24193": {
+      "text": "Charges a random player more than 8 yards away, deals normal damage plus 75 and stuns them for 2 sec. He forgets all threat."
+    },
+    "24208": {
+      "text": "Heals one of the three, the one who is hurt the most, for $24208s1. The cast takes 4 sec."
+    },
+    "24210": {
+      "text": "Marks a player for $24210d. The Zulian Prowlers near that player attack them."
+    },
+    "24212": {
+      "text": "Deals $24212s1 Shadow damage every $24212t1 sec for $24212d to the enemy she is fighting."
+    },
+    "24222": {
+      "hide": "the smoke of Vanish"
+    },
+    "24223": {
+      "text": "She forgets all threat and is gone for about 50 sec. The Prowlers keep coming."
+    },
+    "24235": {
+      "hide": "the second half of Vanish"
+    },
+    "24246": {
+      "name": "Zulian Prowlers",
+      "text": "A Zulian Prowler sneaks in from each side of the room. Up to 15 can be there from each side.",
+      "icon": 10787
+    },
+    "24262": {
+      "name": "Brain Wash Totem",
+      "text": "The totem takes control of a random player, not the one he is fighting. It ends when the totem is destroyed."
+    },
+    "24300": {
+      "text": "Drains $24300s1 health from a random player every second for $24300d and heals her for 25 times as much."
+    },
+    "24306": {
+      "text": "Curses a random player for $24306d: $24306s1 Shadow damage every $24306t1 sec. A Shade of Jin'do appears as well and attacks with Shadow Shocks. Only cursed players can see and attack the Shades."
+    },
+    "24309": {
+      "text": "A ward that heals Jin'do for $24311s1 every 3 sec. It stands for $24309d or until it is destroyed."
+    },
+    "24312": {
+      "text": "He grows and deals $24312s1% more Physical damage for the rest of the fight. Stacks."
+    },
+    "24314": {
+      "text": "Watches a random player for $24314d. If that player does anything that causes threat in that time, he charges and strikes with Guillotine: normal damage plus $24316s1."
+    },
+    "24315": {
+      "hide": "the charge of Threatening Gaze"
+    },
+    "24317": {
+      "text": "Reduces the armor of the enemy he is fighting by 1000 for $24317d. Stacks up to 20 times."
+    },
+    "24318": {
+      "text": "Increases attack speed by $24318s2% and Physical damage by $24318s1% for $24318d."
+    },
+    "24324": {
+      "text": "Stuns up to 20 random players for $24324d and drains 200 health from each every second. Hakkar is healed for 5 times as much. A player with Poisonous Blood hurts him instead, for 200 every second. It comes from the cloud a Son of Hakkar leaves when he dies."
+    },
+    "24326": {
+      "name": "Slam",
+      "text": "Deals normal damage plus $24326s1 to all enemies within 30 yards and knocks back those within 20 yards. He forgets the threat of anyone he knocks back, unless he hits the whole raid."
+    },
+    "24328": {
+      "text": "Deals $24328s1 Shadow damage to the enemy he is fighting and everyone within 10 yards of them, and another $24328s2 every $24328t2 sec for $24328d."
+    },
+    "24337": {
+      "text": "Appears next to a random player and strikes for normal damage plus 300 to 364."
+    },
+    "24341": {
+      "name": "Chained Spirits",
+      "text": "Twenty Chained Spirits stand round the arena. One of them flies to the dead player and offers to bring them back to life, then it is gone."
+    },
+    "24407": {
+      "text": "Deals normal damage plus $24407s1. It cannot be blocked, dodged or parried."
+    },
+    "24408": {
+      "text": "Charges the nearest player, deals normal damage plus 75 and stuns them for 2 sec. Everyone within 8 yards then flees in fear for $19134d. He forgets the threat of the enemy who had the most."
+    },
+    "24466": {
+      "text": "Teleports a random player into the pit of the Sacrificed Trolls."
+    },
+    "24646": {
+      "text": "He forgets all threat and goes after a random player for 13 sec. For $24646d he deals $24646s1% more Physical damage but moves 75% slower."
+    },
+    "24649": {
+      "text": "Deals $24649s1 Physical damage to 2 to 5 random players, one after the other. Those out of melee range come first."
+    },
+    "24664": {
+      "text": "Puts all enemies to sleep for $24664d. Damage wakes them."
+    },
+    "24680": {
+      "text": "Deals $24680s1 Nature damage to a random player and jumps on to up to 9 others, 10% weaker each time."
+    },
+    "24681": {
+      "name": "Nightmare Illusions",
+      "text": "Three Nightmare Illusions appear and attack 5 sec after he calls them. They hit very hard but have little health, and they last $24681d."
+    },
+    "24683": {
+      "text": "A cloud of lightning appears at a random player for $24683d. It deals $24683s1 Nature damage at once and another $24683s2 every $24683t2 sec to all enemies within 10 yards."
+    },
+    "24684": {
+      "text": "Burns $24684s1 mana of a random player who uses mana, but not of the enemy he is fighting, and jumps to up to 2 more. Each takes half of the burned mana as Shadow damage."
+    },
+    "24686": {
+      "text": "Stuns the enemy he is fighting for $24686d and forgets their threat."
+    },
+    "24687": {
+      "text": "Deals $24687s1 Physical damage to all enemies within 45 yards and keeps them from casting spells for $24687d."
+    },
+    "24688": {
+      "text": "Deals $24688s1 Nature damage to all enemies within 45 yards and another $24688s2 every $24688t2 sec for $24688d. Stacks up to 3 times."
+    },
+    "24689": {
+      "text": "Increases his attack speed by $24689s1% for $24689d."
+    },
+    "24690": {
+      "text": "Stuns the enemy he is fighting for $24690d and forgets their threat."
+    },
+    "24692": {
+      "name": "Hakkar's Power",
+      "text": "For each of the five high priests who is still alive, Hakkar deals 20% more Physical damage and has 10% more health.",
+      "icon": 24318
+    },
+    "24698": {
+      "text": "Deals $24698s1 damage to all enemies within 8 yards and stuns them for $24698d. Damage wakes them. He leaves them alone while they are stunned."
+    },
+    "24699": {
+      "text": "Vanishes from sight for 5 sec."
+    },
     "24721": {
       "hide": "the new look at 20% health; Full Speed tells of it"
+    },
+    "24728": {
+      "hide": "the second of the three illusions"
+    },
+    "24729": {
+      "hide": "the third of the three illusions"
     },
     "25174": {
       "text": "Inflicts more than normal damage to up to 3 enemies and reduces their armor for $25174d."
