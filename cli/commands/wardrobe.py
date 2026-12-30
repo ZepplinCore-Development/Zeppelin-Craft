@@ -5,6 +5,7 @@ Commands:
     zep wardrobe build     Build every outfit manifest in a zpak (assets, bakes, SQL)
     zep wardrobe item      Show how a retail item would import (what 3.3.5 can show)
     zep wardrobe pool      List the stock appearance pool for a race/sex
+    zep wardrobe fel-orc-bake  Bake a FelOrcMale NPC from the fel orc skin and its own clothes (ACI-691)
 
 Manifests live in <zpak>/outfits/*.json. `kind` is "unique" (one appearance) or
 "uniform" (up to 10 variants of one outfit). See the F-198 Joplin note for the format.
@@ -175,3 +176,60 @@ def wardrobe_pool(race, gender):
         click.echo(f'  extra {p["source_extra"]:>6}: skin {p["skin_color"]} face {p["face_type"]} '
                    f'hair {p["hair_style"]}/{p["hair_color"]} facial {p["facial_hair"]}')
     click.echo(f'{len(pool)} distinct appearances')
+
+
+def _fel_orc_sections(base, typ, color):
+    """CharSections of the FelOrcMale mesh, by file name: mod-worgoblin gave their race (12) to the worgen, so no row
+    is left. Tone 0-2, one face, no hair or beard (tusks, spikes and ears are painted in the face regions)."""
+    c = 'Character\\FelOrc\\Male\\FelOrcMale'
+    if base == 0:
+        return {'texture_1': f'{c}Skin00_{color:02d}.blp'}
+    if base == 1:
+        return {'texture_1': f'{c}FaceLower00_{color:02d}.blp', 'texture_2': f'{c}FaceUpper00_{color:02d}.blp'}
+    if base == 4:
+        return {'texture_1': f'{c}NakedPelvisSkin00_{color:02d}.blp', 'texture_2': ''}
+    return None
+
+
+@wardrobe.command('fel-orc-bake')
+@click.argument('extra_id', type=int)
+@click.option('--tone', type=click.IntRange(0, 2), required=True, help='Fel orc skin: FelOrcMaleSkin00_<tone>')
+@click.option('--name', help='Bake file name without .blp  [default: CreatureDisplayExtra-<id>_FelOrc]')
+@click.option('--out', type=click.Path(file_okay=False, path_type=Path),
+              help='Write PNG + BLP here for a look, not into zep-npc-wardrobe')
+def wardrobe_fel_orc_bake(extra_id, tone, name, out):
+    """Bake a FelOrcMale NPC from the fel orc skin and the clothes of its own CreatureDisplayInfoExtra row (ACI-691).
+
+    The FelOrcMale mesh (model 2299) is the stock one and reads the fel orc atlas: face in profile, tusks, spikes and
+    ears beside it. A bake made with ORC skin files (extra race 2) paints an orc face, beard and braids on those parts;
+    an HD orc bake (face from the front) is worse. The item layers come from the live row, the skin from the HD pack.
+    The extra row must then name the bake: UPDATE creaturedisplayinfoextra SET texture = '<name>.blp'.
+
+    \b
+    Example (Dragonmaw Foreman 23376):
+        zep wardrobe fel-orc-bake 14575 --tone 0
+        zep dbc db apply --changed ; zep build patch-mpq -p Z --parse-build
+    """
+    from lib.wardrobe import blp, extra_bake
+    from lib.wardrobe.compositor import FileResolver
+    q = _dbc_query_fn('live')
+    rows = q(f'SELECT * FROM creaturedisplayinfoextra WHERE id = {extra_id}')
+    if not rows:
+        raise click.ClickException(f'no CreatureDisplayInfoExtra row {extra_id}')
+    row = dict(rows[0], skin_color=tone, face_type=0)
+    hd = ASSET_LIBRARY_PATH / 'COMMUNITY' / 'patch-hd-everything' / 'mpq' / 'source-assets'
+    res = FileResolver([hd, *EXTERNAL_ROOTS])
+    idi = lambda did: next(iter(q(f'SELECT * FROM itemdisplayinfo WHERE id = {did}')), None)   # noqa: E731
+    img, log, problems = extra_bake.bake_extra(row, _fel_orc_sections, idi, res)
+    for line in log + [f'PROBLEM {p}' for p in problems]:
+        click.echo(f'  {line}')
+    name = name or f'CreatureDisplayExtra-{extra_id}_FelOrc'
+    mpq = CRAFT_ROOT / 'zpaks' / 'zep-npc-wardrobe' / 'mpq'
+    dest = (out or mpq / 'source-assets' / 'Textures' / 'BakedNpcTextures') / f'{name}.blp'
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    blp.write_blp_dxt(img, dest)
+    if out:
+        img.convert('RGB').save(dest.with_suffix('.png'))
+    else:   # same byte count after a rebake: --parse-build would keep the old parsed copy
+        (mpq / 'parsed-assets' / 'TEXTURES' / 'BAKEDNPCTEXTURES' / f'{name}.blp'.upper()).unlink(missing_ok=True)
+    click.echo(f'{dest}')
