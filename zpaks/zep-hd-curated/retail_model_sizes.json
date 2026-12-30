@@ -1,0 +1,7 @@
+{
+ "_doc": "ACT-216: retail remasters whose mesh is not the classic size (lib/hd_curate_v2._sized_row). Keyed by lowercase retail model path. scale = classic height / retail height, both posed in Stand; it becomes the CreatureModelData model_scale of the row the retail model ships with.",
+ "creature/moltengiant/moltengiant.m2": {
+  "scale": 0.465,
+  "note": "ACI-395: 16.02 yd in Stand against 7.45 yd for the stock mountaingiant its displays wore; retail shows it at 0.5 to 1.5 where 3.3.5 has 0.5 to 2.5."
+ }
+}

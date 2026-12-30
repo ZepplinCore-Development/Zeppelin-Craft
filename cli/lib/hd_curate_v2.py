@@ -1425,12 +1425,34 @@ def _retroport_swap(manifest: dict, wanted_rows: dict, base_cdi: dict, base_cmd:
         f"{len(report['retroport_failed']):,} kept the pack file)")
 
 
+RETAIL_SIZES = Path(__file__).resolve().parents[2] / 'zpaks' / 'zep-hd-curated' / 'retail_model_sizes.json'
+
+
+def _sized_row(tp: str, fd: int, smodel: dict) -> dict:
+    """The stock model row a retail remaster copies, corrected for a mesh retail built at another size (retail then
+    evens it out in its own display scales, which we do not take). retail_model_sizes.json: {path: {scale}} = classic
+    height / retail height in Stand. The client and the server multiply the box, collision, mount height, footprint and
+    attached effects by model_scale, so those are divided by it (the box is retail's own) and stay as they were."""
+    s = float(((json.loads(RETAIL_SIZES.read_text()) if RETAIL_SIZES.exists() else {}).get(tp) or {}).get('scale') or 0)
+    row = dict(smodel)
+    if not s:
+        return row
+    from lib import retail
+    own = retail.model_data_row(fd) or {}
+    row['model_scale'] = round(float(row.get('model_scale') or 1) * s, 4)
+    for k in ('collision_width', 'collision_height', 'mount_height', 'footprint_texture_length',
+              'footprint_texture_width', 'attached_effect_scale'):
+        row[k] = round(float(row.get(k) or 0) / s, 4)
+    row.update({k: round(v, 6) for k, v in own.items() if k.startswith('geo_box_')})
+    return row
+
+
 def _retail_display(did: int, dp: dict, layers: hd.Layers, result: dict, srcs: dict,
                     want: Dict[str, Optional[Path]], wanted_rows: dict, log=print,
                     row: Optional[dict] = None, smodel: Optional[dict] = None) -> str:
     """Display `did` -> the retail model dp['option'] (converted the WXL way at its OWN path) as
     a new CreatureModelData row on the retail id (a copy of the display's stock model row: a
-    remaster keeps the classic size and collision), wearing the picked retail skins dp['skins']
+    remaster keeps the classic size and collision, _sized_row), wearing the picked retail skins dp['skins']
     as retail_<fdid>.blp beside the model. A display we create passes its own `row` and `smodel`
     (retail's model row) instead of the stock ones. '' when done, else why not."""
     from lib import retail
@@ -1448,10 +1470,14 @@ def _retail_display(did: int, dp: dict, layers: hd.Layers, result: dict, srcs: d
     mid = retail.model_data_id(fd)
     if not mid:
         return f'retail has no CreatureModelData row for {fd}'
-    # the retail id must be free: any row already there must be this same model
+    # the retail id must be free: any row already there must be this same model. A picker-only pack's rows do not
+    # ship, so they hold no id (wotlkhdclient-2026-10 has a warhorse on 4011, retail's moltengiant: ACI-395); a
+    # row of one that a pick did ship is in wanted_rows
     for name, rows in [('stock', layers.state('creaturemodeldata', 'stock')), ('base', layers.state('creaturemodeldata', 'base')),
-                       ('live', result['effective_dbc'][1])] + [(n, s.cmd) for n, s in srcs.items()]:
-        r_ = rows.get((mid,)) if name in ('stock', 'base') else rows.get(mid)
+                       ('live', result['effective_dbc'][1]), ('another pick', wanted_rows)] + \
+                      [(n, s.cmd) for n, s in srcs.items() if s.kind != 'library' or s.enabled]:
+        r_ = rows.get(('creaturemodeldata', (mid,))) if rows is wanted_rows else \
+            rows.get((mid,)) if name in ('stock', 'base') else rows.get(mid)
         if r_ and ms.norm(str(r_.get('model_path') or '')).replace('.mdx', '.m2') != tp:
             return f'CreatureModelData {mid} is taken by {name} ({r_.get("model_path")})'
     files = retail.convert(tp, log)
@@ -1459,7 +1485,7 @@ def _retail_display(did: int, dp: dict, layers: hd.Layers, result: dict, srcs: d
         return f'convert failed for {tp}'
     for k, f in files.items():
         want[k] = f
-    mrow = dict(wanted_rows.get(('creaturemodeldata', (mid,))) or smodel)
+    mrow = dict(wanted_rows.get(('creaturemodeldata', (mid,))) or _sized_row(tp, fd, smodel))
     mrow['id'] = mid
     mrow['model_path'] = tp[:-3].replace('/', '\\') + '.mdx'
     wanted_rows[('creaturemodeldata', (mid,))] = mrow
