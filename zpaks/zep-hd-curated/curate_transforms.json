@@ -14940,5 +14940,25 @@
    }
   ],
   "base_winner": true
+ },
+ "creature/lich/lich00.skin": {
+  "source": "patch-hd-everything",
+  "note": "ACI-669: six body submeshes declare 0 vertices, so the client never uploads theirs and the lich's body draws as stretched triangles. Real counts from their triangles.",
+  "base_sha256": "8fa75140572111b551fdc0edaafea4be6cfde90886cdd5408ea8fc95aed2bee9",
+  "result_sha256": "ab891c2b6fcca6231641ed47577b767a934872eca3de6e0630eb6888b04002a9",
+  "ops": [
+   {
+    "op": "skin.submesh.vertex_count",
+    "submeshes": [
+     5,
+     7,
+     8,
+     9,
+     14,
+     17
+    ]
+   }
+  ],
+  "base_winner": true
  }
 }

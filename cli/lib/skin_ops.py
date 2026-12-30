@@ -112,6 +112,13 @@ the bytes of the model it belongs to (vertex positions and bone weights live the
       creature_geoset_data can name. Variant ids should share one geoset group (101/102/103),
       so a display picks exactly one.
 
+  {"op": "skin.submesh.vertex_count", "submeshes": [5, 7]}
+      Submeshes that declare 0 vertices but do draw triangles get their real count, IN PLACE (ACI-669 lich).
+      The client copies vertices into its buffer submesh by submesh (CM2Shared::SetVertices), so a zero
+      count leaves that range unwritten and its triangles stretch across the screen; the model viewer draws
+      from the index list and looks fine. The count comes from the submesh's own triangles, which must start
+      at its vertexStart and end where the next submesh begins; anything else is an error.
+
 """
 import collections
 import struct
@@ -1529,7 +1536,29 @@ def _op_graft(sk: _Skin, model: bytes, cfg: Dict[str, Any]) -> str:
     return 'graft: ' + ' '.join(made)
 
 
+def _op_submesh_vertex_count(sk: _Skin, model: bytes, cfg: Dict[str, Any]) -> str:
+    """skin.submesh.vertex_count: see the module doc. Only edits vertexCount (in place in sk.subs)."""
+    out = []
+    starts = sorted({struct.unpack_from('<H', raw, 4)[0] for raw in sk.subs} | {len(sk.lookup)})
+    for j in cfg['submeshes']:
+        if not 0 <= int(j) < len(sk.subs):
+            raise ValueError(f'skin.submesh.vertex_count: submesh {j} but the skin has {len(sk.subs)}')
+        raw, s = sk.subs[int(j)], sk.sub(int(j))
+        vstart, vcount = struct.unpack_from('<2H', raw, 4)
+        tri = sk.idx[s['istart']:s['istart'] + s['icount']]
+        if vcount or not tri:
+            raise ValueError(f'skin.submesh.vertex_count: submesh {j} has {vcount} vertices, {len(tri)} indices - refusing')
+        nxt = next((x for x in starts if x > vstart), None)
+        if min(tri) != vstart or max(tri) + 1 != nxt:
+            raise ValueError(f'skin.submesh.vertex_count: submesh {j} draws vertices {min(tri)}..{max(tri)}, '
+                             f'not {vstart}..{nxt} (exclusive) - refusing')
+        struct.pack_into('<H', raw, 6, nxt - vstart)
+        out.append(f'#{j} 0->{nxt - vstart}')
+    return 'submesh.vertex_count: ' + ', '.join(out)
+
+
 OPS = {
+    'skin.submesh.vertex_count': _op_submesh_vertex_count,
     'skin.graft': _op_graft,
     'skin.overlay': _op_overlay,
     'skin.lod_rebase': _op_lod_rebase,
@@ -1566,4 +1595,4 @@ def apply_ops_bytes(skin: bytes, model: bytes, ops: List[Dict[str, Any]]) -> Tup
 
 
 # ops that only rewrite submesh records in place: a recipe made only of these keeps the donor's layout
-_IN_PLACE = {'skin.geoset.relabel'}
+_IN_PLACE = {'skin.geoset.relabel', 'skin.submesh.vertex_count'}
