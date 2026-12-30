@@ -24,6 +24,7 @@
     429,
     469,
     509,
+    531,
     540,
     542,
     543,
@@ -72,6 +73,21 @@
       "Nefarian": {
         "Lord Victor Nefarius": 10162,
         "Nefarian": 11583
+      }
+    },
+    "531": {
+      "Silithid Royalty": {
+        "Vem": 15544,
+        "Lord Kri": 15511,
+        "Princess Yauj": 15543
+      },
+      "Twin Emperors": {
+        "Emperor Vek'nilash": 15275,
+        "Emperor Vek'lor": 15276
+      },
+      "C'thun": {
+        "Eye of C'Thun": 15589,
+        "C'Thun": 15727
       }
     },
     "543": {
@@ -126,6 +142,43 @@
     },
     "boss_kurinnaxx": {
       "25648": "every 5-15 sec"
+    },
+    "boss_skeram": {
+      "4801": "every 10-30 sec"
+    },
+    "boss_vem": {
+      "17683": "when Lord Kri or Princess Yauj dies"
+    },
+    "boss_kri": {
+      "17683": "when Vem or Princess Yauj dies",
+      "26590": "on death, unless he is the last of the three"
+    },
+    "boss_yauj": {
+      "17683": "when Vem or Lord Kri dies",
+      "25788": "on death, unless she is the last of the three"
+    },
+    "boss_fankriss": {
+      "720": "every 25-55 sec",
+      "518": "every 22-70 sec"
+    },
+    "boss_veknilash": {
+      "27680": "after 15 min",
+      "7393": "every 3.6 sec while the brothers are within 10 yards of each other",
+      "1177": "passive"
+    },
+    "boss_veklor": {
+      "27897": "after 15 min",
+      "7393": "every 3.6 sec while the brothers are within 10 yards of each other",
+      "1177": "passive"
+    },
+    "boss_eye_of_cthun": {
+      "26139": "every 8 sec, but not during Dark Glare",
+      "26143": "every 45 sec, but not during Dark Glare"
+    },
+    "boss_cthun": {
+      "26332": "every 13.8 sec",
+      "26143": "every 30 sec",
+      "26478": "one of each every min"
     }
   },
   "timing": {
@@ -138,17 +191,88 @@
       "96": "above 20% health, every 5 sec",
       "1834": "above 20% health, every 9 sec",
       "20512": "below 20% health, every 6 sec"
+    },
+    "boss_skeram": {
+      "26194": "every 1.2 sec while the enemy he is fighting is out of melee range",
+      "747": "at 75%, 50% and 25% health"
+    },
+    "boss_vem": {
+      "25790": "on death, or when he is the last of the three"
+    },
+    "boss_yauj": {
+      "25808": "every 10-15 sec, if an ally needs it"
+    },
+    "boss_sartura": {
+      "26083": "every 20-26 sec",
+      "27680": "after 10 min"
+    },
+    "boss_huhuran": {
+      "26068": "at 30% health, or after 5 min",
+      "26052": "every 4 sec during Enrage, every 2 sec during Berserk"
+    },
+    "boss_veklor": {
+      "568": "every 7-12 sec while a player is in melee range"
+    },
+    "boss_ouro": {
+      "26058": "with each Submerge, and every 20 sec below 20% health",
+      "26063": "90 sec after he comes up, or sooner when nobody is in melee range",
+      "26100": "each time he comes up",
+      "91067": "each time he comes up",
+      "26616": "below 20% health, while nobody is in melee range"
+    },
+    "boss_eye_of_cthun": {
+      "26134": "every 3 sec, but not during Dark Glare",
+      "26029": "46 sec after the pull and after each Dark Glare"
+    },
+    "boss_cthun": {
+      "26476": "on each player he swallows",
+      "26156": "until both Flesh Tentacles are dead"
     }
   },
   "texts": {
     "96": {
       "text": "A melee hit that also makes the target bleed for $96s2 damage every $96t2 sec for $96d. Stacks up to 20 times."
     },
+    "518": {
+      "name": "Summon Worms",
+      "text": "One to three Spawns of Fankriss come up from the tunnels. A Spawn that is still alive after 30 sec goes berserk: it deals 500% more damage and attacks 150% faster."
+    },
+    "720": {
+      "text": "Pulls a random player, not the one he is fighting, into one of the three side tunnels and roots them there for $720d. At the same time four Vekniss Hatchlings appear in each of the tunnels."
+    },
+    "747": {
+      "text": "Two copies of Skeram appear. After 2 sec all three jump to different platforms and he forgets all threat. The copies cast the same spells but have little health: 10% of his at the first split, 20% at the second and 50% at the third."
+    },
+    "785": {
+      "text": "Takes control of the second nearest player for $785d. The player deals $785s2% more damage during that time."
+    },
+    "799": {
+      "text": "The brothers trade places and forget all threat. They stand still for 2 sec, then each attacks the player nearest to him."
+    },
+    "800": {
+      "hide": "the second half of Twin Teleport"
+    },
+    "802": {
+      "text": "A Qiraji Scarab or Scorpion within 25 yards turns hostile. It has $802s1% more health and deals $802s3% more damage, and its hits can poison."
+    },
+    "804": {
+      "text": "A Qiraji Scarab or Scorpion within 40 yards turns hostile. After 3 sec it explodes and deals $26059s1 Fire damage to everyone within 15 yards."
+    },
+    "1177": {
+      "text": "The brothers share their health: what one of them loses, the other loses too. When one dies, so does the other.",
+      "icon": 7393
+    },
     "1557": {
       "text": "He breaks out of his shell: he loses Thorns and Gathering Speed, forgets all threat and runs $1557s1% faster. The Buru Eggs that are left burst, and a Hive'Zara Hatchling comes out of each."
     },
     "1834": {
       "text": "He runs $1834s1% faster with each cast, up to 20 times. When he kills a player or the raid destroys a Buru Egg, he slows down again and goes after a random player."
+    },
+    "4801": {
+      "text": "Jumps to one of the three platforms and forgets all threat."
+    },
+    "7393": {
+      "text": "Heals the other brother for $7393s1."
     },
     "16337": {
       "hide": "Blackrock Spire: he casts it on Gyth"
@@ -158,6 +282,10 @@
     },
     "17507": {
       "hide": "holds him in place while Nefarian fights"
+    },
+    "17683": {
+      "name": "Devour",
+      "text": "Runs to the dying one, eats the body and is healed to full health. All threat is forgotten."
     },
     "18173": {
       "text": "Doubles an enemy's damage and makes all its spells instant for $18173d, but takes $23619s1% of its maximum health every second. The first two go to random players who use mana, the third to the enemy he is fighting."
@@ -360,6 +488,9 @@
     "24721": {
       "hide": "the new look at 20% health; Full Speed tells of it"
     },
+    "25174": {
+      "text": "Inflicts more than normal damage to up to 3 enemies and reduces their armor for $25174d."
+    },
     "25176": {
       "text": "Ossirian deals $25176s1% more Physical damage. An Ossirian Crystal used near him takes this away for $25177d and makes him take twice the damage from one random school: Fire, Frost, Nature, Arcane or Shadow.",
       "when": "on pull, and again when a crystal's effect ends"
@@ -421,11 +552,128 @@
     "25749": {
       "text": "Inflicts $25749s1 Nature damage to all enemies."
     },
+    "25788": {
+      "name": "Yauj Broods",
+      "text": "Ten Yauj Broods crawl out of her body and attack the raid.",
+      "icon": 25788,
+      "like": 0
+    },
+    "25790": {
+      "text": "Increases attack speed by $25790s1% and Physical damage by $25790s2% for $25790d. If he dies before the others, they get it. If he is the last one left, he gets it himself."
+    },
+    "25807": {
+      "text": "Heals herself for $25807s1 when she is at 93% health or less. Otherwise she heals the ally who is hurt the most."
+    },
+    "25808": {
+      "text": "Removes up to 5 harmful magic effects from an ally who is feared, frozen, stunned or confused."
+    },
+    "25812": {
+      "text": "Deals $25812s1 Nature damage to all enemies and another $25812s2 every $25812t2 sec for $25812d. Stacks up to 20 times."
+    },
     "25844": {
       "hide": "the signal for the Swarmers to attack"
     },
     "25852": {
       "text": "Stuns the target for $25852d."
+    },
+    "25937": {
+      "name": "Freeze",
+      "text": "Frost hits slow him down: he is slower after 10 and slower still after 15. After 20 Frost hits he is frozen solid for $25937d. If he is not shattered in that time, the count starts again.",
+      "when": "after 20 Frost hits"
+    },
+    "25938": {
+      "name": "Shatter",
+      "text": "He breaks into one Glob of Viscidus for every 5% of health he has left. The Globs run to the middle of the room, and each one that gets there gives him 5% health back. If he has 5% or less left, he dies instead.",
+      "when": "after 30 melee swings while he is frozen",
+      "like": 0,
+      "icon": 25938
+    },
+    "25991": {
+      "text": "Deals $25991s1 Nature damage to all enemies and another $25991s2 every $25991t2 sec for $25991d."
+    },
+    "25994": {
+      "text": "He takes 50% less damage. His health cannot be brought below 5%: only Shatter kills him.",
+      "icon": 25938,
+      "when": "passive"
+    },
+    "26006": {
+      "text": "Deals $26006s1 Shadow damage to the enemy he is fighting."
+    },
+    "26029": {
+      "text": "The eye turns red and sweeps half the room in 35 sec, to the left or to the right. Every second it deals $26029s1 Shadow damage to everyone in the beam."
+    },
+    "26050": {
+      "text": "Deals $26050s1 Nature damage to the enemy she is fighting every $26050t1 sec for $26050d. Stacks."
+    },
+    "26051": {
+      "text": "Increases her attack speed by $26051s1% for $26051d. She also casts Poison Bolt every 4 sec."
+    },
+    "26052": {
+      "text": "Deals $26052s1 Nature damage to the 15 enemies nearest to her."
+    },
+    "26053": {
+      "text": "Deals $26053s1 Nature damage every $26053t1 sec for $26053d to a random player and everyone within 15 yards of them."
+    },
+    "26058": {
+      "name": "Dirt Mounds",
+      "text": "Two Dirt Mounds chase random players. The ground quakes round them and deals $26093s1 Nature damage to everyone within 8 yards. After 30 sec each mound turns into three Ouro Scarabs.",
+      "icon": 26093
+    },
+    "26063": {
+      "name": "Submerge",
+      "text": "Ouro dives into the sand, where nobody can attack him. 30 sec later he comes up out of one of the Dirt Mounds. Below 20% health he no longer does this.",
+      "icon": 26100,
+      "like": 0
+    },
+    "26068": {
+      "text": "Increases her attack speed by $26068s1%. She also casts Poison Bolt every 2 sec."
+    },
+    "26083": {
+      "text": "Spins for $26083d, immune to stuns, and deals normal damage plus 804 to 1044 to all enemies within 10 yards. Every 2-7 sec she forgets all threat and goes after a random player."
+    },
+    "26100": {
+      "text": "Deals $26100s1 Physical damage to all enemies within 10 yards and knocks them back. Rupture Weakness makes this 80% less."
+    },
+    "26102": {
+      "text": "Deals $26102s1 Nature damage to all enemies in front of him and stuns them for $26102d. Ouro forgets the threat of anyone it hits."
+    },
+    "26103": {
+      "text": "Deals $26103s1 Physical damage to all enemies within 10 yards and knocks them back."
+    },
+    "26133": {
+      "hide": "the hole he comes out of"
+    },
+    "26139": {
+      "name": "Claw Tentacles",
+      "text": "A Claw Tentacle comes up under a random player. It deals $26139s1 damage to all enemies within 10 yards, knocks them back, and then slows its target with Hamstring."
+    },
+    "26143": {
+      "name": "Eye Tentacles",
+      "text": "Eye Tentacles come up in a ring round C'Thun: eight of them, fewer in a small group. Each casts Mind Flay on random players: $26143s1 Shadow damage every second for $26143d."
+    },
+    "26156": {
+      "name": "Carapace of C'Thun",
+      "text": "C'Thun takes 99% less damage. When both Flesh Tentacles in his stomach are dead, the carapace is gone for 45 sec and he calls no tentacles. Then it comes back, with two new Flesh Tentacles.",
+      "icon": 871
+    },
+    "26180": {
+      "text": "Puts the 10 nearest enemies to sleep for $26180d. Damage does not wake them. Anyone who is dispelled takes 3000 Nature damage."
+    },
+    "26192": {
+      "text": "Deals $26192s1 Arcane damage to all enemies within 30 yards."
+    },
+    "26332": {
+      "name": "Mouth Tentacle",
+      "text": "Swallows a random player, who lands in C'Thun's stomach. The exit there throws the player back up into the room.",
+      "icon": 26476,
+      "like": 0
+    },
+    "26476": {
+      "text": "Deals $26476s1 Nature damage every $26476t1 sec to a player in the stomach. Each time it hits, it stacks once more. It ends when the player gets out."
+    },
+    "26478": {
+      "name": "Giant Tentacles",
+      "text": "A Giant Claw Tentacle (five in all) and a Giant Eye Tentacle come up under random players. Each deals $26478s1 damage to all enemies within 15 yards and knocks them back. The Giant Eye Tentacle then fires Eye Beams."
     },
     "26538": {
       "hide": "the larva of Paralyze"
@@ -433,8 +681,31 @@
     "26539": {
       "hide": "the larva of Paralyze"
     },
+    "26580": {
+      "text": "All enemies within 45 yards flee in fear for $26580d. Yauj forgets all threat."
+    },
+    "26584": {
+      "text": "A Toxic Slime appears at a random player. Its cloud deals $25989s1 Nature damage every $25989t1 sec to everyone within 5 yards and slows them by 40%."
+    },
+    "26590": {
+      "name": "Poison Cloud",
+      "text": "A cloud of poison stays where he died for 2 min. It deals $25786s1 Nature damage every second to all enemies within 8 yards.",
+      "like": 25786
+    },
+    "26607": {
+      "text": "Deals $26607s1 Frost damage every $26607t1 sec for $26607d to everyone within 10 yards of the spot where a random player stood, and slows them by 30%."
+    },
+    "26615": {
+      "text": "Increases his attack speed by $26615s1%. He stays above ground for the rest of the fight."
+    },
+    "26616": {
+      "text": "Hurls a boulder at a random player: $26616s1 Physical damage and a knock back."
+    },
     "27630": {
       "hide": "drops the Large Obsidian Chunk when he dies"
+    },
+    "27897": {
+      "text": "Every 4 sec he casts an Arcane Explosion that deals $26643s1 Arcane damage to all enemies within 100 yards."
     },
     "49576": {
       "text": "Death Knights: Nefarian pulls every player to him.",
@@ -442,6 +713,9 @@
     },
     "56219": {
       "when": "at 55% health, if the volunteer dies in the ritual"
+    },
+    "91067": {
+      "text": "For $91067d Ouro deals 80% less Physical damage."
     }
   }
 }

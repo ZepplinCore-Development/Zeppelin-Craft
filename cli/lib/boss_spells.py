@@ -497,7 +497,7 @@ def _when_here(region: str, pos: int, past: int = 0) -> Optional[str]:
         g = r.groups() + (None, None)
         lo = _ms(g[0], g[1], r.group(0))
         hi = _ms(g[2], g[3], r.group(0)) if (k > 0 and g[2]) else lo
-        if lo > 1000:                             # a condition polled every second (health, z, a flag): no repeat
+        if hi > 1000:                             # a condition polled every second (health, z, a flag): no repeat
             parts.append(_by_mode(lo, hi) or '' if k == 3 else f"every {_secs(lo)} sec" if lo == hi else f"every {_secs(lo)}-{_secs(hi)} sec")
             break
     if hp:   # a health gate on a repeating event = below; on a one-off check = at
