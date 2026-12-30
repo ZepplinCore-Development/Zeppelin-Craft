@@ -410,6 +410,7 @@ def _op_bounds_box(data: bytearray, cfg: Dict[str, Any]) -> str:
     WHY: for a creature without attachment 18 (props used as creatures) the client puts the name plate at
     1.25 x the height of this box. Some HD props have a box several times their real size, and the plate then
     floats far above them (ACI-569, FishPlatter01: box 2.75 yd, dish 0.52 yd). The sphere radius stays.
+    m2.bounds.box: 'top' (yards) caps the height, for a model with something small high above it (flies over a meat pile).
     """
     _require_wotlk(data, 0)
     n, ofs = struct.unpack_from('<II', data, 0x3C)
@@ -418,6 +419,8 @@ def _op_bounds_box(data: bytearray, cfg: Dict[str, Any]) -> str:
     pts = [struct.unpack_from('<3f', data, ofs + i * 48) for i in range(n)]
     old = struct.unpack_from('<6f', data, 0xA0)
     box = [min(c) for c in zip(*pts)] + [max(c) for c in zip(*pts)]
+    if 'top' in cfg:
+        box[5] = min(box[5], float(cfg['top']))
     struct.pack_into('<6f', data, 0xA0, *box)
     return f"m2.bounds.box: height {old[5] - old[2]:.3f} -> {box[5] - box[2]:.3f} (from {n} vertices)"
 

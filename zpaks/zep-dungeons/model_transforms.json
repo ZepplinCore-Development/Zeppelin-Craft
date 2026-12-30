@@ -91,5 +91,107 @@
     },
     "ops": [],
     "result_sha256": "4d6e419d19b478739e7457b30fc1e88947b0d47c4dffa9369e7a7fc4885ba595"
+  },
+  "WORLD/GENERIC/HUMAN/PASSIVE DOODADS/MEAT/ZEP_ROTTENMEAT.M2": {
+    "note": "ACI-569: Cookie's Rotten Ingredients, a copy of the HD meat pile with its flies. Own green texture, and a true bounding box, because the client puts a creature's name plate on top of it.",
+    "base": {
+      "kind": "pack",
+      "pack": "projectreforged-wotlk-1.5.5",
+      "path": "WORLD/GENERIC/HUMAN/PASSIVE DOODADS/MEAT/BLOODYMEAT01.M2",
+      "sha256": "e1c7ad3157898eeaa87a56397225411b1743987d5dc89dd46fe4efee658c2364",
+      "note": "the HD file PATCH-Q ships"
+    },
+    "ops": [
+      {
+        "op": "m2.bounds.box",
+        "top": 0.5
+      },
+      {
+        "op": "m2.texture.set",
+        "index": 1,
+        "name": "WORLD\\GENERIC\\HUMAN\\PASSIVE DOODADS\\MEAT\\ZEP_ROTTENMEAT.BLP"
+      }
+    ],
+    "result_sha256": "2845dbf815ac978ea1930ad5b1ac489b52371c37aa4cf0896521224a6aa92603"
+  },
+  "WORLD/GENERIC/HUMAN/PASSIVE DOODADS/MEAT/ZEP_ROTTENMEAT00.SKIN": {
+    "note": "ACI-569: the unchanged skin of the model above, under its name.",
+    "base": {
+      "kind": "pack",
+      "pack": "projectreforged-wotlk-1.5.5",
+      "path": "WORLD/GENERIC/HUMAN/PASSIVE DOODADS/MEAT/BLOODYMEAT0100.SKIN",
+      "sha256": "26b21a94304ee532e0509747a4272cdcf42e42649aa44e06e89e3c1f878121c1",
+      "note": "the HD file PATCH-Q ships"
+    },
+    "ops": [],
+    "result_sha256": "26b21a94304ee532e0509747a4272cdcf42e42649aa44e06e89e3c1f878121c1"
+  },
+  "WORLD/GENERIC/HUMAN/PASSIVE DOODADS/MEAT/ZEP_ROTTENMEAT.BLP": {
+    "note": "ACI-569: Cookie's Rotten Ingredients, a copy of the HD meat pile with its flies. The red meat and pale bones turned mouldy green.",
+    "base": {
+      "kind": "pack",
+      "pack": "projectreforged-wotlk-1.5.5",
+      "path": "WORLD/EXPANSION04/DOODADS/SAUROK/SAUROK_BONES_01.BLP",
+      "sha256": "63b6054c7d6bfca938ce702b3d3ef71f14068358ff2512eeeda02a673d874481",
+      "note": "the HD file PATCH-Q ships"
+    },
+    "ops": [
+      {
+        "op": "blp.recolour",
+        "weights": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            118,
+            88,
+            24
+          ],
+          [
+            62,
+            86,
+            30
+          ],
+          [
+            0,
+            0,
+            70
+          ],
+          [
+            25,
+            45,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ]
+      }
+    ],
+    "result_sha256": "33fad62d8f995e76577d6e2d8afb9f6b983d83aabc6093d4c38128691e6620bd"
   }
 }

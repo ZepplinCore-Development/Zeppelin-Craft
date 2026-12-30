@@ -24,3 +24,11 @@ UPDATE _i569_cmd2 SET id = 950094, model_path = 'World\\Generic\\Human\\Passive 
   geo_box_min_x = -0.54, geo_box_min_y = -0.66, geo_box_min_z = -0.11, geo_box_max_x = 0.59, geo_box_max_y = 0.64, geo_box_max_z = 0.52;
 INSERT INTO creaturemodeldata SELECT * FROM _i569_cmd2;
 DROP TEMPORARY TABLE _i569_cmd2;
+
+-- Cookie's Rotten Ingredients (Mythic): the HD meat pile with its flies, green (Zep_RottenMeat, model_transforms.json).
+DELETE FROM creaturemodeldata WHERE id = 950095;
+CREATE TEMPORARY TABLE _i569_cmd3 SELECT * FROM creaturemodeldata WHERE id = 2884;
+UPDATE _i569_cmd3 SET id = 950095, model_path = 'World\\Generic\\Human\\Passive Doodads\\Meat\\Zep_RottenMeat.mdx', collision_width = 0.3, collision_height = 0.5,
+  geo_box_min_x = -0.35, geo_box_min_y = -0.4, geo_box_min_z = 0, geo_box_max_x = 0.35, geo_box_max_y = 0.4, geo_box_max_z = 0.5;
+INSERT INTO creaturemodeldata SELECT * FROM _i569_cmd3;
+DROP TEMPORARY TABLE _i569_cmd3;

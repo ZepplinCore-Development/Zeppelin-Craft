@@ -17,3 +17,14 @@ INSERT INTO creaturedisplayinfo SELECT * FROM _i569_cdi2;
 UPDATE _i569_cdi2 SET id = 900794, model_id = 950094;
 INSERT INTO creaturedisplayinfo SELECT * FROM _i569_cdi2;
 DROP TEMPORARY TABLE _i569_cdi2;
+
+-- Cookie's Rotten Ingredients (Mythic): 900795 the heap (model 950095), 900796 the galley rat = stock rat 16143 at 3 x.
+DELETE FROM creaturedisplayinfo WHERE id IN (900795, 900796);
+CREATE TEMPORARY TABLE _i569_cdi3 SELECT * FROM creaturedisplayinfo WHERE id = 26252;
+UPDATE _i569_cdi3 SET id = 900795, model_id = 950095, creature_model_scale = 1;
+INSERT INTO creaturedisplayinfo SELECT * FROM _i569_cdi3;
+DROP TEMPORARY TABLE _i569_cdi3;
+CREATE TEMPORARY TABLE _i569_cdi4 SELECT * FROM creaturedisplayinfo WHERE id = 16143;
+UPDATE _i569_cdi4 SET id = 900796, creature_model_scale = 3;
+INSERT INTO creaturedisplayinfo SELECT * FROM _i569_cdi4;
+DROP TEMPORARY TABLE _i569_cdi4;

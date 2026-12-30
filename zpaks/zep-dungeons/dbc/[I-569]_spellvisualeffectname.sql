@@ -56,3 +56,17 @@ CREATE TEMPORARY TABLE _i569_evn6 SELECT * FROM spellvisualeffectname WHERE id =
 UPDATE _i569_evn6 SET id = 90131, name = 'Soup Pool (I-569)', file_name = 'SPELLS\\Zep_SoupPool.mdx', scale = 1, min_allowed_scale = 1, max_allowed_scale = 1;
 INSERT INTO spellvisualeffectname SELECT * FROM _i569_evn6;
 DROP TEMPORARY TABLE _i569_evn6;
+
+-- == Cookie, Mythic only: Rotten Ingredients ==
+-- 90132 the mark (5 yd ring), 90133 the sack in flight, 90134 the puddle under the heap (2.2 yd), 90135 the sack in his hand.
+DELETE FROM spellvisualeffectname WHERE id BETWEEN 90132 AND 90135;
+CREATE TEMPORARY TABLE _i569_evn7 SELECT * FROM spellvisualeffectname WHERE id = 3434;
+UPDATE _i569_evn7 SET id = 90132, name = 'Rotten Ingredients Mark (I-569)', file_name = 'SPELLS\\Zep_RotRing.mdx', scale = 1, min_allowed_scale = 1, max_allowed_scale = 1;
+INSERT INTO spellvisualeffectname SELECT * FROM _i569_evn7;
+UPDATE _i569_evn7 SET id = 90134, name = 'Rotten Ingredients Puddle (I-569)', file_name = 'SPELLS\\Zep_RotPuddle.mdx';
+INSERT INTO spellvisualeffectname SELECT * FROM _i569_evn7;
+UPDATE _i569_evn7 SET id = 90133, name = 'Missile: Rotten Ingredients (I-569)', file_name = 'World\\Expansion02\\Doodads\\Generic\\Vrykul\\Quest\\VR_Sack_03_Q.mdx';
+INSERT INTO spellvisualeffectname SELECT * FROM _i569_evn7;
+UPDATE _i569_evn7 SET id = 90135, name = 'Item: Rotten Ingredients (I-569)', scale = 0.6, min_allowed_scale = 0.6, max_allowed_scale = 0.6;
+INSERT INTO spellvisualeffectname SELECT * FROM _i569_evn7;
+DROP TEMPORARY TABLE _i569_evn7;

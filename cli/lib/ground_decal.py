@@ -282,9 +282,51 @@ def paint_stew(n, half, radius, seed=1, **_):
     return _rgba(for_screen(rgb), np.maximum(inside * .96, drops * .92))
 
 
+def paint_rotring(n, half, radius, **_):
+    """Danger area: a sickly green band of drips whose outer edge is at `radius`, faint fill, a fish skeleton in the middle."""
+    r, ang = _polar(n, half)
+    inside = 1 - _smooth(r, radius - .08, radius)
+    fill = inside * (.18 + .20 * _smooth(r, radius * .3, radius))
+    drip = .55 + .28 * np.sin(ang * 23) * np.sin(ang * 9 + 1) + .16 * np.sin(ang * 41 + 2)   # inner edge runs into the ring
+    band = inside * _smooth(r, radius - drip - .06, radius - drip + .06)
+    line = np.exp(-((r - (radius - .12)) / .07) ** 2)
+    px, c = n / (2 * half), n / 2
+    glyph = Image.new('L', (n, n), 0)
+    pen = ImageDraw.Draw(glyph)
+
+    def at(x, y):
+        return c + x * px, c + y * px
+    pen.line([at(-1.5, 0), at(1.35, 0)], fill=255, width=int(.17 * px))                              # spine
+    for i, h in enumerate((.42, .62, .7, .62, .45)):
+        x = -.75 + i * .42
+        for s in (-1, 1):
+            pen.line([at(x, 0), at(x + .22, s * h)], fill=255, width=int(.13 * px))                  # ribs
+    pen.polygon([at(1.25, 0), at(2.05, -.62), at(1.8, 0), at(2.05, .62)], fill=255)                  # tail
+    pen.polygon([at(-1.05, -.55), at(-1.05, .55), at(-1.6, .5), at(-2.2, .08), at(-2.2, -.08), at(-1.6, -.5)], fill=255)
+    pen.ellipse([*at(-1.74, -.32), *at(-1.46, -.04)], fill=0)                                        # eye
+    mark = np.asarray(glyph.filter(ImageFilter.GaussianBlur(px * .03))).astype(np.float32) / 255
+    a = np.maximum(np.maximum(fill, .88 * band), np.maximum(.97 * line * inside, .85 * mark))
+    k = np.maximum(line, mark)[..., None]
+    b = (band * .5)[..., None]
+    rgb = (1 - b) * np.array([92, 150, 20]) + b * np.array([120, 190, 30])
+    return _rgba(for_screen((1 - k) * rgb + k * np.array([214, 250, 110])), a)
+
+
+def paint_rotpuddle(n, half, radius, seed=1, **_):
+    """Slime under rotten food: dull olive, uneven edge, a few pale bubbles. Harmless, so no rim that reads as a border."""
+    r, ang = _polar(n, half)
+    edge = radius - .15 + _wobble(ang, seed, .28)
+    v = _noise(n, 9, seed + 1) * .6 + _noise(n, 19, seed + 2) * .4
+    k = _smooth(v, .3, .7)[..., None]
+    rgb = (1 - k) * np.array([52, 60, 18]) + k * np.array([98, 112, 34])
+    spots = _smooth(_noise(n, 34, seed + 3), .74, .82)[..., None]
+    rgb = (1 - .7 * spots) * rgb + .7 * spots * np.array([164, 174, 84])
+    return _rgba(for_screen(rgb), .9 * (1 - _smooth(r, edge - .3, edge + .05)))
+
+
 PAINT = {'pool': paint_pool, 'burning': paint_burning, 'sawring': paint_sawring, 'dashring': paint_dashring,
          'anchorring': paint_anchorring, 'lane': paint_lane, 'molten': paint_molten,
-         'stew': paint_stew}
+         'stew': paint_stew, 'rotring': paint_rotring, 'rotpuddle': paint_rotpuddle}
 FONT = '/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf'
 SHEET = (4, 2)                                       # countdown cells: numbers from `seconds` down, then empty
 

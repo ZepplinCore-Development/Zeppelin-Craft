@@ -110,3 +110,20 @@ INSERT INTO spellvisual SELECT * FROM _i569_vis14;
 UPDATE _i569_vis14 SET id = 90231, precast_kit = 0, cast_kit = 0, state_kit = 90240;
 INSERT INTO spellvisual SELECT * FROM _i569_vis14;
 DROP TEMPORARY TABLE _i569_vis14;
+
+-- == Cookie, Mythic only: Rotten Ingredients ==
+-- 90232 his cast (wind-up, throw), 90233 the mark, 90235 the puddle, 90234 the sack in flight (missile motion 38: spins in
+-- an arc; no cast kit, or the client holds the missile until that animation's event).
+DELETE FROM spellvisual WHERE id BETWEEN 90232 AND 90235;
+CREATE TEMPORARY TABLE _i569_vis15 SELECT * FROM spellvisual WHERE id = 8182;
+UPDATE _i569_vis15 SET id = 90232, precast_kit = 90241, cast_kit = 90242, state_kit = 0;
+INSERT INTO spellvisual SELECT * FROM _i569_vis15;
+UPDATE _i569_vis15 SET id = 90233, precast_kit = 0, cast_kit = 0, state_kit = 90243;
+INSERT INTO spellvisual SELECT * FROM _i569_vis15;
+UPDATE _i569_vis15 SET id = 90235, state_kit = 90245;
+INSERT INTO spellvisual SELECT * FROM _i569_vis15;
+DROP TEMPORARY TABLE _i569_vis15;
+CREATE TEMPORARY TABLE _i569_vis16 SELECT * FROM spellvisual WHERE id = 8306;
+UPDATE _i569_vis16 SET id = 90234, cast_kit = 0, impact_kit = 0, missile_model = 90133, missile_motion = 38, missile_cast_offset_z = 1.5;
+INSERT INTO spellvisual SELECT * FROM _i569_vis16;
+DROP TEMPORARY TABLE _i569_vis16;

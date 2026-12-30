@@ -139,3 +139,23 @@ CREATE TEMPORARY TABLE _i569_kit17 SELECT * FROM spellvisualkit WHERE id = 8044;
 UPDATE _i569_kit17 SET id = 90240, base_effect = 90131, sound_id = 3379;
 INSERT INTO spellvisualkit SELECT * FROM _i569_kit17;
 DROP TEMPORARY TABLE _i569_kit17;
+
+-- == Cookie, Mythic only: Rotten Ingredients ==
+-- 90241 wind-up with a sack in his hand (anim 108 ReadyThrown, as for the soup); 90242 throw: anim 107 AttackThrown.
+-- 90243 the mark on the ground. 90244 the sack bursts: green splash (stock effect 621) + stock pumpkin burst sound,
+--   sent by the script to the marker. 90245 the puddle at the heap + fly buzz loop (the heap's model has the flies).
+DELETE FROM spellvisualkit WHERE id BETWEEN 90241 AND 90245;
+CREATE TEMPORARY TABLE _i569_kit18 SELECT * FROM spellvisualkit WHERE id = 660;
+UPDATE _i569_kit18 SET id = 90241, anim_id = 108, base_effect = 0, right_hand_effect = 90135, sound_id = 0;
+INSERT INTO spellvisualkit SELECT * FROM _i569_kit18;
+UPDATE _i569_kit18 SET id = 90242, anim_id = 107, right_hand_effect = 0;
+INSERT INTO spellvisualkit SELECT * FROM _i569_kit18;
+UPDATE _i569_kit18 SET id = 90244, anim_id = 4294967295, base_effect = 621, sound_id = 11837;
+INSERT INTO spellvisualkit SELECT * FROM _i569_kit18;
+DROP TEMPORARY TABLE _i569_kit18;
+CREATE TEMPORARY TABLE _i569_kit19 SELECT * FROM spellvisualkit WHERE id = 8044;
+UPDATE _i569_kit19 SET id = 90243, base_effect = 90132, sound_id = 0;
+INSERT INTO spellvisualkit SELECT * FROM _i569_kit19;
+UPDATE _i569_kit19 SET id = 90245, base_effect = 90134, sound_id = 1575;
+INSERT INTO spellvisualkit SELECT * FROM _i569_kit19;
+DROP TEMPORARY TABLE _i569_kit19;
