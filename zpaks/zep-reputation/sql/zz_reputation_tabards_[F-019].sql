@@ -697,3 +697,43 @@ INSERT INTO `npc_vendor` (`entry`, `item`) VALUES
     (16610, 22999),  -- Kredis (Silvermoon)
     (5188, 22999),   -- Garyl (Orgrimmar)
     (5189, 22999);   -- Thrumn (Thunder Bluff)
+
+-- ------------------------------------------------------------------------------
+-- Custom classic tabards (factions without a stock tabard)
+-- ------------------------------------------------------------------------------
+
+-- Timbermaw Hold Tabard (faction 576) - Spell 91301
+-- Uses the stitched-hide Mag'har Tabard model (displayid 44433)
+-- Sold by: Meilosh (11557, Timbermaw Hold) and all 8 city tabard vendors
+DELETE FROM `item_template` WHERE `entry` = 58385;
+INSERT INTO `item_template` SET
+    `entry` = 58385,
+    `class` = 4,
+    `name` = 'Timbermaw Hold Tabard',
+    `displayid` = 44433,
+    `Quality` = 1,
+    `BuyPrice` = 10000,
+    `SellPrice` = 2500,
+    `InventoryType` = 19,
+    `ItemLevel` = 1,
+    `maxcount` = 1,
+    `bonding` = 1,
+    `Material` = 7,
+    `RequiredReputationFaction` = 576,
+    `RequiredReputationRank` = 5,
+    `spellid_1` = 91301,
+    `spelltrigger_1` = 1;
+
+DELETE FROM `npc_vendor` WHERE `item` = 58385;
+INSERT INTO `npc_vendor` (`entry`, `item`) VALUES
+    (11557, 58385),  -- Meilosh (Timbermaw Hold)
+    -- Alliance City Vendors
+    (5049, 58385),   -- Lyesa Steelbrow (Ironforge)
+    (5191, 58385),   -- Shalumon (Darnassus)
+    (16766, 58385),  -- Issca (Exodar)
+    (5193, 58385),   -- Rebecca Laughlin (Stormwind)
+    -- Horde City Vendors
+    (5190, 58385),   -- Merill Pleasance (Undercity)
+    (16610, 58385),  -- Kredis (Silvermoon)
+    (5188, 58385),   -- Garyl (Orgrimmar)
+    (5189, 58385);   -- Thrumn (Thunder Bluff)

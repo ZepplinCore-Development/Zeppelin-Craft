@@ -964,3 +964,35 @@ INSERT INTO `spell` SET
   `spell_tooltip_enus` = 'Increases Argent Dawn reputation gained from all sources by $s1%.',
   `spell_tooltip_flags` = 16712190,
   `effect_damage_multiplier_1` = '1.0000000000000000';
+
+-- Champion of Timbermaw Hold (faction 576) - Spell 91301
+-- Uses aura 156 (all sources), icon 3685 (Achievement_Reputation_timbermaw)
+DELETE FROM `spell` WHERE `id` = 91301;
+INSERT INTO `spell` SET
+  `id` = 91301,
+  `attributes` = 2164261120,
+  `attributes_ex_3` = 1048576,
+  `attributes_ex_4` = 128,
+  `attributes_ex_6` = 4096,
+  `cast_time_index` = 1,
+  `proc_chance` = 101,
+  `duration_index` = 21,
+  `range_index` = 1,
+  `equipped_item_class` = -1,
+  `effect_1` = 6,
+  `effect_die_sides_1` = 1,
+  `effect_base_points_1` = 24,
+  `effect_implicit_target_a_1` = 1,
+  `effect_apply_aura_name_1` = 156,
+  `effect_misc_value_a_1` = 576,
+  `spell_icon_id` = 3685,
+  `active_icon_id` = 2625,
+  `spell_name_enus` = 'Champion of Timbermaw Hold',
+  `spell_name_flags` = 16712190,
+  `spell_subtext_enus` = '',
+  `spell_subtext_flags` = 16712190,
+  `spell_desc_enus` = 'You champion the cause of Timbermaw Hold. Increases Timbermaw Hold reputation gained from all sources by $s1%.',
+  `spell_desc_flags` = 16712190,
+  `spell_tooltip_enus` = 'Increases Timbermaw Hold reputation gained from all sources by $s1%.',
+  `spell_tooltip_flags` = 16712190,
+  `effect_damage_multiplier_1` = '1.0000000000000000';
