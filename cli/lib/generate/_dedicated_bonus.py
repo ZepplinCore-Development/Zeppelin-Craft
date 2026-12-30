@@ -35,6 +35,16 @@ appears twice in one template can only ever be gated once. Giving every source
 reference row its own sub-mirror keeps item ids unique within each template that
 carries conditions (prospecting entry 23425 references ref 13001 twice).
 
+EVERY TIER NEEDS ITS OWN GROUP ID
+---------------------------------
+All tier references roll for every player; the aura gate only hides the result.
+Hidden items still count for `LootGroupInvalidSelector`, which drops an item from
+a group once the loot holds 3 of it *with the same group id*. With the source's
+group id on every mirror, the hidden rolls used up the common material and pushed
+the main roll onto the rare rows (ACI-665). So a tier's groups are shifted past
+the source's groups and the other tiers' (`_shift_group`): no roll sees another.
+Ungrouped rows (group 0) have no such cap and stay ungrouped.
+
 Reference ids are drawn from one band: tier mirrors from the bottom up,
 sub-mirrors from the top down, so the two never collide.
 """
@@ -51,6 +61,33 @@ SYNTHETIC_ITEM_BASE = 90000000
 
 # Guard against a pathological reference chain; real data is 1 level deep.
 MAX_REF_DEPTH = 5
+
+# LootStoreItem stores the group id in a 7 bit field.
+MAX_GROUP_ID = 127
+
+
+def _shift_group(group_id: int, tier_id: int, group_step: int) -> int:
+    """Group id of a mirrored row: unique per tier, never one of the source's."""
+    if group_id == 0:
+        return 0
+    shifted = group_id + tier_id * group_step
+    if shifted > MAX_GROUP_ID:
+        raise RuntimeError(f'group id {shifted} does not fit in 7 bits')
+    return shifted
+
+
+def _max_group(rows: list, ref_start: int, ref_end: int, cache: Dict[int, list],
+               depth: int = 1) -> int:
+    """Highest group id used by the source rows and the references behind them."""
+    if depth > MAX_REF_DEPTH:
+        raise RuntimeError(f'reference chain deeper than {MAX_REF_DEPTH} levels')
+    top = 0
+    for row in rows:
+        top = max(top, row['group_id'])
+        if row['reference'] > 0:
+            sub = _query_reference_rows(row['reference'], ref_start, ref_end, cache)
+            top = max(top, _max_group(sub, ref_start, ref_end, cache, depth + 1))
+    return top
 
 
 class RefPool:
@@ -199,6 +236,8 @@ def _header(lines, loot_tables, loot_table, tiers, ref_start, ref_end, label, ac
     lines.append('-- Aura conditions are attached to PLAIN ITEM rows only -- AzerothCore')
     lines.append('-- never evaluates conditions on rows with Reference <> 0, so a mirrored')
     lines.append('-- reference row gets a sub-mirror and the gate lives one level down.')
+    lines.append('-- Each tier has its own GroupId, so the hidden rolls of tiers the player')
+    lines.append('-- does not have cannot change the main roll (ACI-665).')
     lines.append('-- =====================================================')
     lines.append('')
     lines.append('-- Cleanup existing entries')
@@ -220,10 +259,11 @@ def _emit_ref_row(lines, template_id: int, item: int, reference: int, row: dict,
 def _mirror_rows(lines, template_id: int, rows: list, pool: RefPool,
                  ref_start: int, ref_end: int, cache: Dict[int, list],
                  comment: str, gates: List[Tuple[int, int]],
-                 depth: int, warnings: List[str], context: str):
+                 depth: int, warnings: List[str], context: str,
+                 tier_id: int, group_step: int):
     """Copy `rows` into reference template `template_id`.
 
-    Plain item rows are copied verbatim and registered in `gates` so phase 3
+    Plain item rows are copied (group id shifted per tier) and registered in `gates` so phase 3
     hangs the aura conditions on them. Reference rows are copied as references
     to a freshly allocated sub-mirror, which is filled by recursing -- that is
     where the gate ends up, because the core ignores conditions on the
@@ -235,7 +275,8 @@ def _mirror_rows(lines, template_id: int, rows: list, pool: RefPool,
         )
 
     seen = set()
-    for idx, row in enumerate(rows):
+    for idx, src in enumerate(rows):
+        row = {**src, 'group_id': _shift_group(src['group_id'], tier_id, group_step)}
         if row['reference'] > 0:
             sub_id = pool.take_sub()
             _emit_ref_row(lines, template_id, SYNTHETIC_ITEM_BASE + idx, sub_id,
@@ -245,7 +286,8 @@ def _mirror_rows(lines, template_id: int, rows: list, pool: RefPool,
                 warnings.append(f'{context}: reference {row["reference"]} has no rows')
                 continue
             _mirror_rows(lines, sub_id, sub_rows, pool, ref_start, ref_end, cache,
-                         comment, gates, depth + 1, warnings, context)
+                         comment, gates, depth + 1, warnings, context,
+                         tier_id, group_step)
         else:
             _emit_ref_row(lines, template_id, row['item'], 0, row, comment)
             if row['item'] in seen:
@@ -276,6 +318,7 @@ def _phase1_mirrors(lines, loot_tables, loot_table, tiers, pool: RefPool,
             continue
 
         block = pool.take_block(n)
+        group_step = _max_group(rows, ref_start, ref_end, cache)
         lines.append(f"-- {name} (Entry: {entry})")
 
         tier_plan = []
@@ -287,7 +330,8 @@ def _phase1_mirrors(lines, loot_tables, loot_table, tiers, pool: RefPool,
             gates: List[Tuple[int, int]] = []
             _mirror_rows(lines, tier_ref_id, rows, pool, ref_start, ref_end, cache,
                          comment, gates, 1, warnings,
-                         context=f'{name} (Entry {entry}) {tier["name"]}')
+                         context=f'{name} (Entry {entry}) {tier["name"]}',
+                         tier_id=tier['tier_id'], group_step=group_step)
             lines.append('')
 
             tier_plan.append({'tier': tier, 'ref_id': tier_ref_id, 'gates': gates})
