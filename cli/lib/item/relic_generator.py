@@ -135,6 +135,12 @@ def scale_value(effect: str, ilvl: int) -> int:
     raise ValueError(f"unknown effect: {effect}")
 
 
+def entry_value(entry: dict) -> int:
+    """Displayed value of one relic_plan entry: its explicit `value` when the
+    ilvl formula would round to no gain at all, else the formula."""
+    return entry.get("value", scale_value(entry["effect"], entry["ilvl"]))
+
+
 # -- Target mask resolution ----------------------------------------------------
 
 def _spell_mask(sp: dict, effect: Optional[str]) -> tuple[int, int, int]:
@@ -378,7 +384,7 @@ def gen_spell(entry: dict, class_set_dbc: dict, class_spells: dict) -> str:
     name = entry["name_hint"]
     mask1, mask2, mask3, display_target = resolve_target_mask(entry["target"], cls, class_spells, eff)
     tpl = EFFECT_TPL[eff]
-    displayed = scale_value(eff, ilvl)
+    displayed = entry_value(entry)
     base_points = displayed - 1
     desc = EFFECT_DESC_TPL[eff].format(target=display_target)
     cls_set = class_set_dbc[cls]

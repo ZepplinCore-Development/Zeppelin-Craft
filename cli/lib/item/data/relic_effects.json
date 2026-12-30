@@ -666,7 +666,9 @@
         "name_hint": "Libram of Mechanized Faith",
         "dungeon": "Gnomeregan",
         "item_id": 59050,
-        "spell_id": 900368
+        "spell_id": 900368,
+        "value": 28,
+        "_value_note": "Consecration takes 0.04 of spell power per tick, rounded down: the ilvl formula's 19 gives 0.76 = nothing. 28 is the least that adds 1 per tick with the best rank at every level 32-60."
       },
       {
         "class": "druid",

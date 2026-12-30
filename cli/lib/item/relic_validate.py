@@ -14,6 +14,8 @@ happens:
      by a separate spell the totem casts, which the mod never reaches.
   3. The mask misses a word. Claw's flag lives in spell_class_mask_3; a mask
      that only sets word 1 covers Rake and silently drops Claw.
+  4. The gain rounds to nothing. The server adds int(bonus * coefficient), so
+     +19 spell power on Consecration (0.04 per tick) adds 0.
 
 This module re-derives, from the live DBC, which spells each generated relic
 actually reaches, and asserts that set is non-empty, covers every spell named
@@ -30,11 +32,13 @@ from .relic_generator import (
     DATA,
     EFFECT_REQUIRES,
     PROJECT_ROOT,
+    entry_value,
     resolve_target_mask,
 )
 
 import json
 import re
+import sys
 
 ENV_PATH = PROJECT_ROOT / "cli" / ".env"
 
@@ -70,7 +74,7 @@ def _load_family(conn, families) -> list:
         "SELECT id, spell_name_enus, spell_level, base_level, power_cost,"
         " power_cost_percentage, recovery_time, category_recovery_time,"
         " spell_class_set, spell_class_mask_1, spell_class_mask_2, spell_class_mask_3,"
-        " effect_1, effect_2, effect_3,"
+        " max_level, effect_1, effect_2, effect_3,"
         " effect_apply_aura_name_1, effect_apply_aura_name_2, effect_apply_aura_name_3"
         " FROM spell WHERE spell_class_set IN (%s)"
         % ",".join(str(int(f)) for f in families)
@@ -145,6 +149,53 @@ def _player_ranks(rows: list, name: str, family: int, learnable: set) -> list:
     ]
 
 
+def _bonus_coefficients() -> dict:
+    """spell_bonus_data as {id: best coefficient}; empty when unreachable."""
+    cli_dir = str(PROJECT_ROOT / "cli")
+    if cli_dir not in sys.path:
+        sys.path.append(cli_dir)          # commands/ imports its siblings as `lib`
+    try:
+        from commands.sql import run_mysql_query
+        ok, out = run_mysql_query(
+            "SELECT entry, GREATEST(direct_bonus, dot_bonus) FROM spell_bonus_data")
+    except Exception as exc:
+        ok, out = False, str(exc)
+    if not ok:
+        print(f"WARNING: spell_bonus_data unreachable, zero-gain check skipped ({out})")
+    coeffs = {}
+    for line in out.splitlines() if ok else []:
+        cells = line.split("\t")
+        if len(cells) == 2 and cells[0].isdigit():
+            coeffs[int(cells[0])] = float(cells[1])
+    return coeffs
+
+
+def _level_penalty(row: dict, level: int) -> float:
+    """Unit::CalculateLevelPenalty for a player."""
+    sl = row["spell_level"]
+    if sl <= 0 or sl >= (row["max_level"] or 0):
+        return 1.0
+    return min(1.0, (sl + 6) / level) * (1 - max(0, 20 - sl) * 0.0375)
+
+
+def _dead_gain_level(value, ranks, req_level, coeffs):
+    """First level up to 60 at which the best known rank gains less than 1
+    point from `value` spell power, or None. Ranks use their own coefficient,
+    else the lowest rank's (as SpellMgr::GetSpellBonusData does)."""
+    known = [r["id"] for r in sorted(ranks, key=lambda r: r["spell_level"]) if r["id"] in coeffs]
+    if not known:
+        return None
+    for level in range(req_level, 61):
+        usable = [r for r in ranks if 0 < r["spell_level"] <= level]
+        if not usable:
+            continue
+        best = max(usable, key=lambda r: r["spell_level"])
+        coeff = coeffs.get(best["id"], coeffs[known[0]])
+        if int(value * coeff * _level_penalty(best, level) + 1e-6) < 1:
+            return level
+    return None
+
+
 def validate(verbose: bool = False) -> list:
     """Returns a list of human-readable problem strings (empty == all good)."""
     conn = _connect()
@@ -156,6 +207,7 @@ def validate(verbose: bool = False) -> list:
     class_set_dbc = d["_class_set_dbc"]
     rows = _load_family(conn, sorted(set(class_set_dbc.values())))
     learnable = _learnable_ids(conn)
+    coeffs = _bonus_coefficients()
 
     problems = []
     entries = []
@@ -235,6 +287,14 @@ def validate(verbose: bool = False) -> list:
             if not ranks:
                 continue  # display-only phrasing, or nothing that can carry it
             hit = [r for r in ranks if _matches(r, mask)]
+            if eff.startswith("spell_power"):
+                dead = _dead_gain_level(entry_value(e), hit, e["req_level"], coeffs)
+                if dead:
+                    problems.append(
+                        f"{label}: +{entry_value(e)} spell power adds less than 1 "
+                        f"point to '{name}' at level {dead} (rounds to nothing); "
+                        f"set a higher `value` on the plan entry"
+                    )
             if not hit:
                 problems.append(
                     f"{label}: target names '{name}' but the mask covers none of "

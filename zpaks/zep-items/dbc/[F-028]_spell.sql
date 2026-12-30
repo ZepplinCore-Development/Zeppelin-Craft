@@ -432,7 +432,7 @@ INSERT INTO `spell` SET
     `equipped_item_class` = -1,
     `effect_1` = 6,
     `effect_die_sides_1` = 1,
-    `effect_base_points_1` = 18,
+    `effect_base_points_1` = 27,
     `effect_implicit_target_a_1` = 1,
     `effect_apply_aura_name_1` = 112,
     `effect_item_type_1` = 0,
