@@ -28,7 +28,7 @@ DROP TEMPORARY TABLE _i569_cmd2;
 -- Cookie's Rotten Ingredients (Mythic): the HD meat pile with its flies, green (Zep_RottenMeat, model_transforms.json).
 DELETE FROM creaturemodeldata WHERE id = 950095;
 CREATE TEMPORARY TABLE _i569_cmd3 SELECT * FROM creaturemodeldata WHERE id = 2884;
-UPDATE _i569_cmd3 SET id = 950095, model_path = 'World\\Generic\\Human\\Passive Doodads\\Meat\\Zep_RottenMeat.mdx', collision_width = 0.3, collision_height = 0.5,
-  geo_box_min_x = -0.35, geo_box_min_y = -0.4, geo_box_min_z = 0, geo_box_max_x = 0.35, geo_box_max_y = 0.4, geo_box_max_z = 0.5;
+UPDATE _i569_cmd3 SET id = 950095, model_path = 'World\\Generic\\Human\\Passive Doodads\\Meat\\Zep_RottenMeat.mdx', collision_width = 0.8, collision_height = 1.25,
+  geo_box_min_x = -1.16, geo_box_min_y = -1.04, geo_box_min_z = -0.02, geo_box_max_x = 0.76, geo_box_max_y = 0.79, geo_box_max_z = 1.25;
 INSERT INTO creaturemodeldata SELECT * FROM _i569_cmd3;
 DROP TEMPORARY TABLE _i569_cmd3;

@@ -93,7 +93,7 @@
     "result_sha256": "4d6e419d19b478739e7457b30fc1e88947b0d47c4dffa9369e7a7fc4885ba595"
   },
   "WORLD/GENERIC/HUMAN/PASSIVE DOODADS/MEAT/ZEP_ROTTENMEAT.M2": {
-    "note": "ACI-569: Cookie's Rotten Ingredients, a copy of the HD meat pile with its flies. Own green texture, and a true bounding box, because the client puts a creature's name plate on top of it.",
+    "note": "ACI-569: Cookie's Rotten Ingredients, a copy of the HD meat pile with its flies. Own green texture and a true bounding box. The pile is 1.9 yd wide and 1.25 yd high (attachment 18, the name plate, at 1.5), so it is used at scale 1. The four flies are 3.5 x bigger (4 cm to 14 cm) and follow their own bones again (the pack's bone lookup was all zeroes).",
     "base": {
       "kind": "pack",
       "pack": "projectreforged-wotlk-1.5.5",
@@ -103,8 +103,319 @@
     },
     "ops": [
       {
-        "op": "m2.bounds.box",
-        "top": 0.5
+        "op": "m2.vertices.set",
+        "vertices": [
+          {
+            "v": 0,
+            "from": [
+              0.060369,
+              -0.296812,
+              0.618421
+            ],
+            "pos": [
+              0.06037,
+              -0.24637,
+              0.56798
+            ],
+            "normal": [
+              -1.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "v": 1,
+            "from": [
+              0.060369,
+              -0.337163,
+              0.618421
+            ],
+            "pos": [
+              0.06037,
+              -0.3876,
+              0.56798
+            ],
+            "normal": [
+              -1.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "v": 2,
+            "from": [
+              0.060369,
+              -0.337163,
+              0.658771
+            ],
+            "pos": [
+              0.06037,
+              -0.3876,
+              0.70921
+            ],
+            "normal": [
+              -1.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "v": 3,
+            "from": [
+              0.060369,
+              -0.296812,
+              0.658771
+            ],
+            "pos": [
+              0.06037,
+              -0.24637,
+              0.70921
+            ],
+            "normal": [
+              -1.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "v": 4,
+            "from": [
+              -0.061532,
+              -0.580246,
+              0.739009
+            ],
+            "pos": [
+              -0.06153,
+              -0.63372,
+              0.79249
+            ],
+            "normal": [
+              -1.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "v": 5,
+            "from": [
+              -0.061532,
+              -0.537464,
+              0.739009
+            ],
+            "pos": [
+              -0.06153,
+              -0.48399,
+              0.79249
+            ],
+            "normal": [
+              -1.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "v": 6,
+            "from": [
+              -0.061532,
+              -0.537464,
+              0.696226
+            ],
+            "pos": [
+              -0.06153,
+              -0.48399,
+              0.64275
+            ],
+            "normal": [
+              -1.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "v": 7,
+            "from": [
+              -0.061532,
+              -0.580246,
+              0.696226
+            ],
+            "pos": [
+              -0.06153,
+              -0.63372,
+              0.64275
+            ],
+            "normal": [
+              -1.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "v": 8,
+            "from": [
+              -0.061532,
+              -0.318553,
+              0.854946
+            ],
+            "pos": [
+              -0.06153,
+              -0.36636,
+              0.90275
+            ],
+            "normal": [
+              -1.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "v": 9,
+            "from": [
+              -0.061532,
+              -0.280307,
+              0.854946
+            ],
+            "pos": [
+              -0.06153,
+              -0.2325,
+              0.90275
+            ],
+            "normal": [
+              -1.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "v": 10,
+            "from": [
+              -0.061532,
+              -0.280307,
+              0.816701
+            ],
+            "pos": [
+              -0.06153,
+              -0.2325,
+              0.76889
+            ],
+            "normal": [
+              -1.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "v": 11,
+            "from": [
+              -0.061532,
+              -0.318553,
+              0.816701
+            ],
+            "pos": [
+              -0.06153,
+              -0.36636,
+              0.76889
+            ],
+            "normal": [
+              -1.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "v": 12,
+            "from": [
+              0.054391,
+              -0.318553,
+              0.944361
+            ],
+            "pos": [
+              0.05439,
+              -0.36636,
+              0.99217
+            ],
+            "normal": [
+              -1.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "v": 13,
+            "from": [
+              0.054391,
+              -0.280307,
+              0.944361
+            ],
+            "pos": [
+              0.05439,
+              -0.2325,
+              0.99217
+            ],
+            "normal": [
+              -1.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "v": 14,
+            "from": [
+              0.054391,
+              -0.280307,
+              0.906116
+            ],
+            "pos": [
+              0.05439,
+              -0.2325,
+              0.85831
+            ],
+            "normal": [
+              -1.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "v": 15,
+            "from": [
+              0.054391,
+              -0.318553,
+              0.906116
+            ],
+            "pos": [
+              0.05439,
+              -0.36636,
+              0.85831
+            ],
+            "normal": [
+              -1.0,
+              0.0,
+              0.0
+            ]
+          }
+        ]
+      },
+      {
+        "op": "m2.bonelookup.set",
+        "expect": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "values": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          0
+        ]
+      },
+      {
+        "op": "m2.bounds.box"
       },
       {
         "op": "m2.texture.set",
@@ -112,7 +423,7 @@
         "name": "WORLD\\GENERIC\\HUMAN\\PASSIVE DOODADS\\MEAT\\ZEP_ROTTENMEAT.BLP"
       }
     ],
-    "result_sha256": "2845dbf815ac978ea1930ad5b1ac489b52371c37aa4cf0896521224a6aa92603"
+    "result_sha256": "2813287b43ccdee19c49d789c68b98747bcaf995d15406b73cab4087d23d8e00"
   },
   "WORLD/GENERIC/HUMAN/PASSIVE DOODADS/MEAT/ZEP_ROTTENMEAT00.SKIN": {
     "note": "ACI-569: the unchanged skin of the model above, under its name.",

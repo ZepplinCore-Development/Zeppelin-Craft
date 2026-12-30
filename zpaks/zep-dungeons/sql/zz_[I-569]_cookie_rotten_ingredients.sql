@@ -93,7 +93,7 @@ INSERT INTO creature_template_model SET
   CreatureID = 9109015,
   Idx = 0,
   CreatureDisplayID = 900795,
-  DisplayScale = 2.8,
+  DisplayScale = 1,
   Probability = 1,
   VerifiedBuild = 0;
 INSERT INTO creature_template_model SET
@@ -106,8 +106,8 @@ INSERT INTO creature_template_model SET
 DELETE FROM creature_model_info WHERE DisplayID IN (900795, 900796);
 INSERT INTO creature_model_info SET
   DisplayID = 900795,
-  BoundingRadius = 0.3,
-  CombatReach = 0.5,
+  BoundingRadius = 0.8,
+  CombatReach = 1.4,
   Gender = 2,
   DisplayID_Other_Gender = 0,
   VerifiedBuild = 0;

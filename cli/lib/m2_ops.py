@@ -954,6 +954,31 @@ def _op_texlookup_set(data: bytearray, cfg: Dict[str, Any]) -> str:
     return f"texture lookup {before} -> {values}"
 
 
+OFS_N_BONE_LOOKUP = 0x78
+
+
+def _op_bonelookup_set(data: bytearray, cfg: Dict[str, Any]) -> str:
+    """Replace the bone lookup table (a section's boneComboIndex + a vertex's palette index -> bone), in place.
+
+    ACI-569: the HD meat pile's table is all zeroes, so its four animated flies follow bone 0 and hang still in the air.
+    `expect` guards the current table; the count must stay the same.
+    """
+    if 'values' not in cfg or 'expect' not in cfg:
+        raise M2OpError("m2.bonelookup.set requires 'values' and 'expect'")
+    values = [int(v) for v in cfg['values']]
+    base = read_m2_header(data)['base_offset']
+    _require_wotlk(data, base)
+    n, ofs = struct.unpack_from('<II', data, base + OFS_N_BONE_LOOKUP)
+    before = list(struct.unpack_from('<%dH' % n, data, base + ofs))
+    if before != [int(v) for v in cfg['expect']]:
+        raise M2OpError(f"bone lookup is {before}, expected {cfg['expect']} - refusing")
+    nbones = struct.unpack_from('<I', data, base + 0x2C)[0]
+    if len(values) != n or any(not 0 <= v < nbones for v in values):
+        raise M2OpError(f"m2.bonelookup.set needs {n} values below {nbones}")
+    struct.pack_into('<%dH' % n, data, base + ofs, *values)
+    return f"bone lookup {before} -> {values}"
+
+
 OFS_N_VIEWS = 0x44
 
 
@@ -1023,7 +1048,7 @@ def _op_attachment_add(data: bytearray, cfg: Dict[str, Any]) -> str:
 
 # ops that only ever APPEND to the file (allowed to grow it), and m2.bone.swap_labels, which edits in place and moves
 # nothing, so it may stand in one recipe with them (orc male, ACI-458)
-APPEND_ONLY = {'m2.bounds.box', 'm2.texture.set', 'm2.particle.model', 'm2.particle.life', 'm2.texture.add', 'm2.texlookup.set', 'm2.views.count',
+APPEND_ONLY = {'m2.bounds.box', 'm2.vertices.set', 'm2.bonelookup.set', 'm2.texture.set', 'm2.particle.model', 'm2.particle.life', 'm2.texture.add', 'm2.texlookup.set', 'm2.views.count',
                'm2.attachment.add', 'm2.bone.swap_labels',
                'm2.camera.set'}      # in place, so it may follow an appending op (ACI-395: tigernohair's recipe had stopped running)
 
@@ -1359,6 +1384,7 @@ OPS: Dict[str, Callable[[bytearray, Dict[str, Any]], str]] = {
     'm2.texture.set': _op_texture_set,
     'm2.texture.add': _op_texture_add,
     'm2.texlookup.set': _op_texlookup_set,
+    'm2.bonelookup.set': _op_bonelookup_set,
     'm2.views.count': _op_views_count,
     'm2.attachment.add': _op_attachment_add,
     'm2.camera.fov': _op_camera_fov,
