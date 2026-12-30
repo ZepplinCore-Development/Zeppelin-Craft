@@ -28,7 +28,7 @@ import re
 from collections import defaultdict
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Dict, List, Optional, Set
+from typing import Dict, List, Optional, Set, Tuple
 
 CORE = Path('/workspace/project/Zeppelin-Core')
 SCRIPT_DIRS = [CORE / 'src' / 'server' / 'scripts', CORE / 'modules']
@@ -277,6 +277,16 @@ def _close(txt: str, i: int) -> int:
     return len(txt)
 
 
+def _switch_of(region: str, head: int) -> Optional[Tuple[int, int]]:
+    """(start, closing brace) of the innermost switch holding the case at head; None when none is found."""
+    at = head
+    while (at := region.rfind('switch', 0, at)) >= 0:
+        o = region.find('{', at)
+        if 0 <= o < head and (c := _close(region, o)) > head:
+            return at, c
+    return None
+
+
 def _every(args: str) -> Optional[str]:
     """'every 9-14 sec' from the argument text of a Repeat: 9s, 14s | urand(9000, 14000) | randtime(9s, 14s) |
     DUNGEON_MODE(45s, 32s) (-> 'every 45 sec (Heroic 32)'). None when it is computed some other way."""
@@ -424,10 +434,12 @@ def _armed(region: str, countdown, period: int) -> str:
     return _after(first.pop()) + ', ' if len(first) == 1 and min(first) >= 60000 and min(first) != period else ''
 
 
-def _when_here(region: str, pos: int) -> Optional[str]:
+def _when_here(region: str, pos: int, past: int = 0) -> Optional[str]:
     """Timing of a cast from the code round it: timer lambdas (_lambda_when), else inside an EventMap switch the
     `case EVENT_X:` block holding it -> 'at N% health' from a HealthBelowPct(N) test there, 'every T sec' from
-    ScheduleEvent / Repeat of the same event in the block, else the function it sits in."""
+    ScheduleEvent / Repeat of the same event in the block, else the function it sits in. A cast in a switch inside
+    such a block (Krick's one of three, Nefarian's class calls) takes the timing of the outer block: past = where that
+    inner switch ends."""
     found, when, once = _lambda_when(region, pos)
     if when:
         return when
@@ -457,8 +469,15 @@ def _when_here(region: str, pos: int) -> Optional[str]:
     if not m:
         return None
     ev = m.group(1)
-    nxt = re.compile(r'\bcase\s+\w+\s*:|\bdefault\s*:').search(region, head + m.end())
-    block = region[head: nxt.start() if nxt else len(region)]
+    nxt = re.compile(r'\bcase\s+\w+\s*:|\bdefault\s*:').search(region, max(head + m.end(), past))
+    end = nxt.start() if nxt else len(region)
+    switch = _switch_of(region, head)             # the last case ends with its switch, not with the next one
+    if switch:
+        shut = switch[1]
+        if pos > shut:                            # after the switch (Chromaggus' Frenzy below 20%)
+            return (FUNC_WHEN.get(fn.group(1)) or _health_gate(region, fn.end(), pos)) if fn else None
+        end = min(end, shut)
+    block = region[head: end]
     parts = []
     hp = (re.search(r'HealthBelowPct(?:Damaged)?\s*\(\s*(\d+)', block) or
           re.search(r'GetHealthPct\s*\(\s*\)\s*<=?\s*(\d+)', block))
@@ -483,6 +502,8 @@ def _when_here(region: str, pos: int) -> Optional[str]:
             break
     if hp:   # a health gate on a repeating event = below; on a one-off check = at
         parts.insert(0, f"{'below' if parts else 'at'} {hp.group(1)}% health")
+    if not parts and switch and _case_of(region, switch[0]):
+        return _when_here(region, switch[0], switch[1])
     return ', '.join(parts) or None
 
 

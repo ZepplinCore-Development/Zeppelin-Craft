@@ -22,6 +22,7 @@
     389,
     409,
     429,
+    469,
     540,
     542,
     543,
@@ -66,6 +67,12 @@
         "Balnazzar": 10812
       }
     },
+    "469": {
+      "Nefarian": {
+        "Lord Victor Nefarius": 10162,
+        "Nefarian": 11583
+      }
+    },
     "543": {
       "Vazruden the Herald": {
         "Vazruden": 17537,
@@ -105,9 +112,31 @@
   "extra": {
     "boss_garr": {
       "19516": "each time a Firesworn dies"
+    },
+    "boss_chromaggus": {
+      "23308": "every 60 sec, if it is one of his two breaths",
+      "23310": "every 60 sec, if it is one of his two breaths",
+      "23313": "every 60 sec, if it is one of his two breaths",
+      "23315": "every 60 sec, if it is one of his two breaths",
+      "23187": "every 60 sec, if it is one of his two breaths"
+    },
+    "boss_victor_nefarius": {
+      "22653": "10 sec after the pull"
     }
   },
   "texts": {
+    "16337": {
+      "hide": "Blackrock Spire: he casts it on Gyth"
+    },
+    "16354": {
+      "hide": "Blackrock Spire: his exit"
+    },
+    "17507": {
+      "hide": "holds him in place while Nefarian fights"
+    },
+    "18173": {
+      "text": "Doubles an enemy's damage and makes all its spells instant for $18173d, but takes $23619s1% of its maximum health every second. The first two go to random players who use mana, the third to the enemy he is fighting."
+    },
     "18943": {
       "text": "His melee hits can give him an extra attack.",
       "when": "passive, 50% chance on hit"
@@ -123,6 +152,13 @@
     },
     "19798": {
       "text": "Inflicts $19798s1 Physical damage to all enemies within 18 yards."
+    },
+    "20037": {
+      "hide": "the orb's part of the explosion"
+    },
+    "20038": {
+      "text": "Kills all players within $20038a1 yards.",
+      "when": "if he dies before all eggs are destroyed"
     },
     "20478": {
       "text": "Stops moving and attacking. After $20478d he explodes and deals $20479s2 Fire damage to all enemies near him."
@@ -193,10 +229,112 @@
       "like": 21158,
       "when": "every 13 sec"
     },
+    "22276": {
+      "name": "Elemental Shield",
+      "text": "Chromaggus takes 75% less magic damage, except from one random school: Fire, Frost, Shadow, Nature or Arcane. From that one he takes three times as much.",
+      "like": 22277
+    },
+    "22539": {
+      "text": "Inflicts $22539s1 Shadow damage to enemies in a cone in front of the caster. Anyone without an Onyxia Scale Cloak also burns for $22682s1 Shadow damage every second for $22682d."
+    },
+    "22653": {
+      "name": "Drakonids",
+      "text": "Drakonids of two colors, and Chromatic ones, keep coming out of the two side tunnels. When 42 of them are dead, Nefarian himself flies in.",
+      "icon": 22680
+    },
+    "22663": {
+      "text": "Nothing can harm him as long as he is in his human form.",
+      "when": "on pull"
+    },
+    "22664": {
+      "text": "Teleports to a spot near a random player."
+    },
+    "22992": {
+      "name": "Shadow Flame on Arrival",
+      "text": "Bathes the throne room in fire before he lands. Each blast deals $22972s1 Shadow damage. Anyone without an Onyxia Scale Cloak also burns for $22682s1 Shadow damage every second for $22682d.",
+      "when": "once, as he flies in"
+    },
+    "23040": {
+      "text": "Heals Razorgore to full health. From now on he fights the raid himself.",
+      "when": "when the last egg is destroyed"
+    },
+    "23128": {
+      "text": "Increases his attack speed by $23128s1% for $23128d."
+    },
+    "23174": {
+      "text": "A player who has all five Brood Afflictions at once turns into a Chromatic Drakonid under Chromaggus' control.",
+      "when": "with the fifth affliction"
+    },
+    "23310": {
+      "text": "Reduces the maximum health and the movement speed of all enemies by $23310s2% for $23310d. Chromaggus does not attack anyone frozen in time."
+    },
+    "23313": {
+      "text": "Deals $23313s1 Nature damage to all enemies every $23313t1 sec and reduces their armor by 3938 to 5062 for $23313d."
+    },
+    "23315": {
+      "text": "Deals $23315s1 Fire damage to all enemies every $23315t1 sec for $23315d. Stacks up to 10 times."
+    },
+    "23340": {
+      "text": "Whenever the target is hit in melee, Ebonroc is healed for $23394s1% of his health. Lasts $23340d."
+    },
+    "23341": {
+      "text": "Inflicts $23341s1 Fire damage to all enemies and increases the Fire damage they take by $23341s2 for $23341d. Stacks up to 50 times."
+    },
+    "23342": {
+      "text": "Increases his attack speed by $23342s1% for $23342d. He also casts Fire Nova every 2 sec: $23462s1 Fire damage to all enemies near him."
+    },
+    "23362": {
+      "name": "Raise Drakonids",
+      "text": "The bones of the dead drakonids rise as Bone Constructs.",
+      "icon": 17467
+    },
+    "23397": {
+      "text": "Warriors are forced into Berserker Stance for $23397d and take $23397s3% more damage.",
+      "when": "class call, one class every 30-35 sec"
+    },
+    "23398": {
+      "text": "Druids are forced into cat form for $23398d.",
+      "when": "class call, one class every 30-35 sec"
+    },
+    "23401": {
+      "text": "Priests: for $23401d their direct healing spells do not heal. They deal $23402s1 damage every second to the target instead, and this stacks.",
+      "when": "class call, one class every 30-35 sec"
+    },
+    "23410": {
+      "text": "Mages: for $23410d, every 5 sec a random player near them is polymorphed for $23603d.",
+      "when": "class call, one class every 30-35 sec"
+    },
+    "23414": {
+      "text": "Rogues are pulled in front of Nefarian and cannot move for $23414d. Vanish does not work.",
+      "when": "class call, one class every 30-35 sec"
+    },
+    "23418": {
+      "text": "Paladins within 10 yards of Nefarian cast a blessing on him every 5 sec for $23418d. It makes him immune to physical attacks for $23415d.",
+      "when": "class call, one class every 30-35 sec"
+    },
+    "23425": {
+      "text": "Shamans: for $23425d, every 4 sec a corrupted totem appears that helps Nefarian: Fire Nova, Stoneskin, Healing Stream or Windfury.",
+      "when": "class call, one class every 30-35 sec"
+    },
+    "23427": {
+      "text": "Warlocks: two Corrupted Infernals appear at each of them for $23426d.",
+      "when": "class call, one class every 30-35 sec"
+    },
+    "23436": {
+      "text": "Hunters: the weapon in their ranged slot loses all its durability.",
+      "when": "class call, one class every 30-35 sec"
+    },
     "23487": {
       "text": "A Firesworn more than 40 yards away from Garr deals $23492s1% more damage and can no longer be banished.",
       "like": 23492,
       "when": "passive"
+    },
+    "49576": {
+      "text": "Death Knights: Nefarian pulls every player to him.",
+      "when": "class call, one class every 30-35 sec"
+    },
+    "56219": {
+      "when": "at 55% health, if the volunteer dies in the ritual"
     }
   }
 }
