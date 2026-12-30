@@ -116,6 +116,9 @@ def _sai_when(r: dict) -> Optional[str]:
         return 'interrupts casters' + (f", {r}" if r else '')
     if ev in (23, 16):                              # HAS_AURA (missing) / FRIENDLY_MISSING_BUFF: keeps a buff up
         return 'keeps it up'
+    if ev == 101:                                   # NEAR_PLAYERS: count, radius, first, repeatMin, repeatMax
+        rep = _rep(p[3], r['event_param5'])
+        return (f"with {p[0]} or more players" if p[0] > 1 else 'near players') + (f", {rep}" if rep else '')
     if ev == 74:
         return 'heals hurt allies' + (f", {_rep(p[2], p[3])}" if _rep(p[2], p[3]) else '')
     if ev == 14:
@@ -133,7 +136,7 @@ def _sai_when(r: dict) -> Optional[str]:
 
 def _sai(db, entries: Set[int], out: Dict[int, Dict[int, Ability]]):
     ids = ','.join(map(str, sorted(entries)))
-    rows = db.w("SELECT entryorguid, id, link, event_type, event_flags, event_param1, event_param2, event_param3, event_param4, "
+    rows = db.w("SELECT entryorguid, id, link, event_type, event_flags, event_param1, event_param2, event_param3, event_param4, event_param5, "
                 "action_type, action_param1, action_param2, action_param3, action_param4, action_param5, "
                 f"action_param6 FROM smart_scripts WHERE source_type = 0 AND entryorguid IN ({ids}) "
                 "ORDER BY entryorguid, id")
