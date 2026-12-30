@@ -149,6 +149,13 @@ class _Loot:
         self.items: Dict[int, dict] = {}
         # item -> "one of these" pool of the last creature()/gameobject() call: (table, entry, GroupId)
         self.pool_of: Dict[int, tuple] = {}
+        # Items shown on some difficulties only (CONDITION_DIFFICULTY_ID 49): (table kind, Entry, Item) -> difficulties
+        self.gates: Dict[tuple, set] = defaultdict(set)
+        kinds = {1: 'c', 4: 'g', 10: 'ref'}
+        for r in db.w("SELECT SourceTypeOrReferenceId t, SourceGroup g, SourceEntry i, ConditionValue1 d FROM conditions "
+                      "WHERE SourceTypeOrReferenceId IN (1, 4, 10) AND ConditionTypeOrReference = 49 "
+                      "AND NegativeCondition = 0"):
+            self.gates[(kinds[r['t']], r['g'], r['i'])].add(r['d'])
 
     @staticmethod
     def _group_chances(rows: List[dict]) -> List[Tuple[dict, float]]:
@@ -169,12 +176,13 @@ class _Loot:
         return out
 
     def resolve(self, rows: List[dict], scale: float = 1.0, depth: int = 0, table: tuple = (),
-                picks: int = 1) -> Dict[int, float]:
+                picks: int = 1, difficulty: Optional[int] = None) -> Dict[int, float]:
         """item id -> drop chance (percent) from loot rows; references followed when they always roll
         (Chance >= 100, or Chance 0 outside a group: the ACF-007 rule that skips world-drop tables).
         Records in pool_of the items of a "one of these" pool: a group of 2+ item rows whose chances total
         90-110% (the ACF-007 AtlasLoot rule) in a table that always rolls; picks = how many times it rolls
-        (a reference with MaxCount 2 = "two of these"), 0 when it may not roll at all."""
+        (a reference with MaxCount 2 = "two of these"), 0 when it may not roll at all.
+        difficulty: leave out the items a difficulty condition hides there (chances stay as rolled)."""
         res: Dict[int, float] = {}
         if depth > 4:
             return res
@@ -190,11 +198,14 @@ class _Loot:
                     continue
                 rolls = max(1, r['MaxCount'] or 1)
                 sub = self.resolve(self.ref.get(r['Reference'], []), 1.0, depth + 1, ('ref', r['Reference']),
-                                   picks * rolls if ch >= 100 and (r['MinCount'] or 1) == rolls else 0)
+                                   picks * rolls if ch >= 100 and (r['MinCount'] or 1) == rolls else 0, difficulty)
                 for iid, c in sub.items():
                     p = min(100.0, c * rolls) * scale * min(ch, 100.0) / 100.0
                     res[iid] = max(res.get(iid, 0.0), p)
             elif r['Item'] > 0:
+                gate = self.gates.get(table[:2] + (r['Item'],))
+                if gate and difficulty is not None and difficulty not in gate:
+                    continue
                 p = min(100.0, ch) * scale
                 res[r['Item']] = max(res.get(r['Item'], 0.0), p)
                 g = r['GroupId']
@@ -209,14 +220,14 @@ class _Loot:
         return self.resolve(self.db.w("SELECT Item, Reference, Chance, GroupId, MinCount, MaxCount "
                                       "FROM creature_loot_template WHERE Entry=%s", (lootid,)), table=('c', lootid))
 
-    def gameobject(self, go_entry: int) -> Dict[int, float]:
+    def gameobject(self, go_entry: int, difficulty: Optional[int] = None) -> Dict[int, float]:
         self.pool_of = {}
         row = self.db.w("SELECT type, data1 FROM gameobject_template WHERE entry=%s", (go_entry,))
         if not row or row[0]['type'] != 3 or not row[0]['data1']:
             return {}
         return self.resolve(self.db.w("SELECT Item, Reference, Chance, GroupId, MinCount, MaxCount "
                                       "FROM gameobject_loot_template WHERE Entry=%s", (row[0]['data1'],)),
-                            table=('g', row[0]['data1']))
+                            table=('g', row[0]['data1']), difficulty=difficulty)
 
 
 def _load_chests() -> List[dict]:
@@ -1106,7 +1117,7 @@ def build(report: Optional[list] = None, refresh_retail: bool = False,
                             boss_ents.add(e)
                     gos = (c.get('gameobject_by_difficulty') or {}).get(str(d), c.get('gameobject_id'))
                     for goid in (gos if isinstance(gos, list) else [gos] if gos else []):
-                        for iid, p in loot.gameobject(goid).items():
+                        for iid, p in loot.gameobject(goid, d).items():
                             items[iid] = max(items.get(iid, 0.0), p)
                         for iid, k in loot.pool_of.items():
                             pools.setdefault(iid, k)

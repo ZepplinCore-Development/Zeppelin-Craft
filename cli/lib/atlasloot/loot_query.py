@@ -694,7 +694,31 @@ class LootDatabase:
             logger.error(f"Query error in get_gameobject_name: {err}")
             return None
 
-    def get_gameobject_loot(self, gameobject_entry: int) -> List[Dict]:
+    def _difficulty_gates(self, source_type: int, loot_id: int) -> Dict[int, set]:
+        """item id -> difficulties that see it (CONDITION_DIFFICULTY_ID 49) in one gameobject (4) or
+        reference (10) loot table; items without such a condition are left out."""
+        cursor = self.connection.cursor(pymysql.cursors.DictCursor)
+        cursor.execute("SELECT SourceEntry, ConditionValue1 FROM conditions WHERE SourceTypeOrReferenceId = %s "
+                       "AND SourceGroup = %s AND ConditionTypeOrReference = 49 AND NegativeCondition = 0",
+                       (source_type, loot_id))
+        gates: Dict[int, set] = {}
+        for row in cursor.fetchall():
+            gates.setdefault(row['SourceEntry'], set()).add(row['ConditionValue1'])
+        cursor.close()
+        return gates
+
+    def get_gameobject_difficulties(self, gameobject_entry: int) -> set:
+        """Difficulties a chest's own loot rows are gated to (one chest for every difficulty), else empty."""
+        cursor = self.connection.cursor(pymysql.cursors.DictCursor)
+        cursor.execute("SELECT Data1 AS loot_id FROM gameobject_template WHERE entry = %s AND type = 3",
+                       (gameobject_entry,))
+        row = cursor.fetchone()
+        cursor.close()
+        if not row or not row['loot_id']:
+            return set()
+        return set().union(*self._difficulty_gates(4, row['loot_id']).values())
+
+    def get_gameobject_loot(self, gameobject_entry: int, difficulty: int = None) -> List[Dict]:
         """
         Get loot items for a gameobject (chest, container, etc).
 
@@ -703,6 +727,7 @@ class LootDatabase:
 
         Args:
             gameobject_entry: Gameobject entry ID
+            difficulty: 0 / 1 / 2 leaves out items a difficulty condition hides there; None = all items
 
         Returns:
             List of loot items with full details
@@ -771,8 +796,12 @@ class LootDatabase:
             results = list(cursor.fetchall())
             cursor.close()
 
+            if difficulty is not None:
+                gates = self._difficulty_gates(4, loot_template_id)
+                results = [i for i in results if difficulty in gates.get(i['item_id'], {difficulty})]
+
             # Also resolve reference loot if any
-            ref_items = self._resolve_gameobject_reference_loot(loot_template_id)
+            ref_items = self._resolve_gameobject_reference_loot(loot_template_id, difficulty)
             results.extend(ref_items)
 
             return results
@@ -781,7 +810,7 @@ class LootDatabase:
             logger.error(f"Gameobject loot query error: {err}")
             return []
 
-    def _resolve_gameobject_reference_loot(self, loot_template_id: int) -> List[Dict]:
+    def _resolve_gameobject_reference_loot(self, loot_template_id: int, difficulty: int = None) -> List[Dict]:
         """
         Resolve reference loot tables for a gameobject.
 
@@ -820,6 +849,9 @@ class LootDatabase:
             all_ref_items = []
             for ref_id in unique_ref_ids:
                 ref_items = self._get_reference_items(ref_id)
+                if difficulty is not None:
+                    gates = self._difficulty_gates(10, ref_id)
+                    ref_items = [i for i in ref_items if difficulty in gates.get(i['item_id'], {difficulty})]
                 all_ref_items.extend(ref_items)
 
             return all_ref_items

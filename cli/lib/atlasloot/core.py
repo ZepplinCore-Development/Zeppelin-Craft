@@ -602,11 +602,28 @@ def generate_single_boss_section(lua_file_path: str, section_name: str,
 def generate_single_boss_go_section(lua_file_path: str, section_name: str,
                                      gameobject_id: int, db: LootDatabase,
                                      dry_run: bool = False, verbose: bool = False) -> bool:
-    """Generate a single-boss section where loot comes from a gameobject."""
+    """Generate a single-boss section where loot comes from a gameobject.
+
+    A chest that serves every difficulty and gates its loot with CONDITION_DIFFICULTY_ID also gets its
+    HEROIC / MYTHIC sections here (Chest of The Seven, ACI-572); they are created when missing."""
+    suffix, label, slen, slot = parse_difficulty_suffix(section_name)
+    gated = db.get_gameobject_difficulties(gameobject_id)
+    if not suffix:
+        for d_suffix, _, _, d_slot in DIFFICULTY_SUFFIXES:
+            if d_slot in gated:
+                generate_single_boss_go_section(lua_file_path, section_name + d_suffix, gameobject_id, db,
+                                                dry_run=dry_run, verbose=verbose)
     logger.info(f"--- Processing single-boss GO section: {section_name} (GO: {gameobject_id}) ---")
 
     parser = AtlasLootParser(lua_file_path)
     bounds = parser.find_section_bounds(section_name)
+    section_created = False
+    if not bounds and suffix and parser.section_exists(section_name[:-slen]):
+        logger.info(f"Creating new {suffix} section '{section_name}'")
+        parser.insert_section_after(section_name[:-slen], section_name,
+                                    '    { 1, 0, "INV_Box_01", "=q6=Placeholder", "" };\n')
+        section_created = True
+        bounds = parser.find_section_bounds(section_name)
     if not bounds:
         logger.error(f"FAILED: Section '{section_name}' not found in Lua file")
         return False
@@ -620,7 +637,12 @@ def generate_single_boss_go_section(lua_file_path: str, section_name: str,
         go_name = f"Gameobject {gameobject_id}"
         logger.warning(f"No name found for gameobject {gameobject_id}, using fallback")
 
-    loot_items = db.get_gameobject_loot(gameobject_id)
+    if suffix:
+        go_name = f"{label} {go_name}"
+    if section_created:
+        ensure_section_registered(section_name, go_name, "AtlasLootOriginalWoW", dry_run=dry_run)
+
+    loot_items = db.get_gameobject_loot(gameobject_id, (slot or 0) if gated else None)
     if not loot_items:
         logger.warning(f"No loot items found for gameobject {gameobject_id} in section '{section_name}'")
         return False
