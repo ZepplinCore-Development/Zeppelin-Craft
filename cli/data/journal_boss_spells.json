@@ -27,6 +27,7 @@
     509,
     531,
     532,
+    534,
     540,
     542,
     543,
@@ -325,6 +326,10 @@
     },
     "boss_morogrim_tidewalker": {
       "37854": "below 25% health, every 25 sec"
+    },
+    "boss_archimonde": {
+      "31943": "every 8 sec",
+      "32054": "2-10 sec after a player dies"
     }
   },
   "timing": {
@@ -663,6 +668,32 @@
       "38494": "once the barrier is down, first after 5 sec, then every 20 sec and faster each time, down to 4 sec",
       "37770": "every 2 sec while the enemy she is fighting is out of melee range",
       "38310": "instead of Shoot, 33% of the time"
+    },
+    "boss_rage_winterchill": {
+      "31249": "every 9-15 sec, with a longer break around Death & Decay",
+      "31250": "every 24-45 sec",
+      "31256": "every 45-75 sec",
+      "26662": "after 10 min"
+    },
+    "boss_anetheron": {
+      "26662": "after 10 min",
+      "31302": null
+    },
+    "boss_kazrogal": {
+      "31447": "45 sec after the pull, then after 40 sec and 5 sec sooner each time, down to every 10 sec"
+    },
+    "boss_azgalor": {
+      "26662": "after 10 min"
+    },
+    "boss_archimonde": {
+      "38528": "at 10% health",
+      "39349": null,
+      "32111": null,
+      "39140": null,
+      "39141": null,
+      "35354": "every 3 sec after 10 min, or once he is within 75 yards of the World Tree",
+      "31984": "every 3.5 sec while nobody is in melee range",
+      "31970": "every 42-57 sec"
     }
   },
   "texts": {
@@ -1720,6 +1751,72 @@
       "text": "Tinhead rusts and moves 10% slower for $31086d. Stacks up to 8 times.",
       "when": "every 6 sec, eight times in all"
     },
+    "31249": {
+      "text": "Deals $31249s1 Frost damage to a random enemy and stuns them for $31249d. They take $31249s3 more Frost damage every sec."
+    },
+    "31250": {
+      "text": "Bursts around a random player: $31250s1 Frost damage to everyone within 20 yards, who are rooted for up to $31250d."
+    },
+    "31256": {
+      "text": "He gains $31256s1 armor and $31256s2 Frost resistance for $31256d. Anyone who hits him in melee moves 50% slower and attacks 25% slower for $31257d."
+    },
+    "31258": {
+      "text": "Fills the ground within 20 yards of a random player for $31258d. Everyone in it loses $31258s1% of their maximum health every sec as Shadow damage. He stands still and channels it, and casts nothing else meanwhile."
+    },
+    "31298": {
+      "text": "Puts up to three random enemies within 55 yards to sleep for $31298d, but not the one he is fighting. Any damage wakes them."
+    },
+    "31299": {
+      "text": "A Towering Infernal crashes down on a random player: $31302s1 Fire damage to everyone within 10 yards, who are stunned for $31302d. Then it fights on and burns everyone within 10 yards for $31303s1 Fire damage every 2 sec. The cast takes 3.5 sec."
+    },
+    "31306": {
+      "text": "A wave of dark magic rolls out in a cone up to 65 yards long towards a random enemy. Everyone hit takes $31306s3 Shadow damage and heals for 75% less for $31306d."
+    },
+    "31317": {
+      "text": "His melee hits heal him for 300% of the damage they deal. All his allies within 25 yards have the same aura, his infernals too."
+    },
+    "31340": {
+      "text": "Fire rains within 15 yards of a random enemy for $31340d: $31340s1 Fire damage every $31340t1 sec. It also sets everyone in it alight for $31341s1 Fire damage every sec, until $31341d after they leave."
+    },
+    "31344": {
+      "text": "Silences all enemies within 100 yards for $31344d."
+    },
+    "31345": {
+      "text": "Hits the enemy he is fighting and up to four others near them for weapon damage plus $31345s1."
+    },
+    "31347": {
+      "text": "Marks a random enemy, but not the one he is fighting. After $31347d they die, and a Lesser Doomguard comes out of the body and attacks. It comes as well if they die earlier. The Doomguard uses Cripple and War Stomp."
+    },
+    "31436": {
+      "text": "Deals $31436s1 Physical damage, shared evenly between the enemy he is fighting and up to two others near them."
+    },
+    "31447": {
+      "text": "Marks everyone who uses mana and drains $31447s1 mana every sec for $31447d. Anyone with too little mana left explodes: $31463s1 Shadow damage to them and all allies within 15 yards."
+    },
+    "31477": {
+      "text": "A random enemy within 20 yards and up to four others near them move and attack 75% slower and lose 75% of their Strength for $31477d."
+    },
+    "31480": {
+      "text": "Deals $31480s3 Physical damage to all enemies within 12 yards and stuns them for $31480d."
+    },
+    "31943": {
+      "text": "A pillar of fire appears 15 yards from him and wanders about for 27 sec. The ground it crosses burns for $31943d. Whoever touches it takes $31944s1 Fire damage and then burns for 45 sec: 2250 Fire damage after 3 sec, and a little less every 3 sec."
+    },
+    "31970": {
+      "text": "All enemies within 99 yards flee in fear for up to $31970d. The cast takes 1.5 sec."
+    },
+    "31972": {
+      "text": "A curse on a random enemy: $31972s1 Shadow damage every $31972t1 sec for $31972d, or until somebody removes it."
+    },
+    "31984": {
+      "text": "Deals $31984s1 Shadow damage to a random enemy. The cast takes 1 sec."
+    },
+    "32014": {
+      "text": "Deals $32014s1 Nature damage to a random player, but not the one with the most threat, and to everyone within 13 yards of them. They are thrown high into the air. The cast takes 1.7 sec."
+    },
+    "32054": {
+      "text": "He takes the soul of each player who dies and unleashes it on all enemies within 200 yards. Mage, priest or warlock: $32053s1 Fire damage and silenced for $32053d. Death knight, paladin, rogue or warrior: $32054s1 Physical damage and $32054s2% more damage taken for $32054d. Druid, hunter or shaman: loses $32057s2 mana and takes $32057s1 Nature damage every $32057t1 sec for $32057d."
+    },
     "32334": {
       "name": "Cyclone",
       "text": "A cyclone wanders over the stage for 15 sec and throws anyone it touches into the air.",
@@ -1843,6 +1940,9 @@
     },
     "35181": {
       "text": "He flies up and vanishes, then dives at a random player: $35181s1 Fire damage, shared by everyone within 10 yards. 6 sec later he is reborn on that spot and deals $35369s1 Fire damage to all enemies within 15 yards, who are knocked back."
+    },
+    "35354": {
+      "text": "Kills everybody: $35354s1 Shadow damage to all enemies."
     },
     "35369": {
       "hide": "told in Dive Bomb"
@@ -2157,6 +2257,9 @@
     "38523": {
       "text": "Deals $38524s1 Arcane damage to all enemies in a cone towards a random player and knocks them back.",
       "like": 38524
+    },
+    "38528": {
+      "text": "He stops fighting, and nothing can hurt the players for $38528d. Ancient Wisps gather and strike him, and he dies within about 46 sec."
     },
     "38549": {
       "text": "Increases his damage by $38549s1% until the portals close."
