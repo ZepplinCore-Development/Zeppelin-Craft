@@ -14925,5 +14925,20 @@
   ],
   "result_sha256": "a2a7264fb0c5e0d6985bef79643c7a929d71d758457fca3b11f726b116c0f8a0",
   "base_winner": true
+ },
+ "world/kalimdor/durotar/passivedoodads/trees/durotartree01.m2": {
+  "source": "appletrey-2026-07",
+  "note": "ACI-438: the leaves are cut out by the canopy texture's alpha, but the pack left their material opaque (blend 0), so the transparent texels drew as black trim. Alpha key (blend 1), as the pack's own durotartree03 and 05 have it with the same texture.",
+  "base_sha256": "908dcb56817ad89a9946456b84ba8866c71c9851b46f412e79c6cb504e934d5a",
+  "result_sha256": "7ed7eb666a56d1893af508c99b03971c441c78dd8110080813806db893f63ac1",
+  "ops": [
+   {
+    "op": "m2.material.blend",
+    "index": 0,
+    "expect": 0,
+    "value": 1
+   }
+  ],
+  "base_winner": true
  }
 }

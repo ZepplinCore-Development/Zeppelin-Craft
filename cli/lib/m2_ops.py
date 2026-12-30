@@ -1324,11 +1324,37 @@ def _op_material_flags(data: bytearray, cfg: Dict[str, Any]) -> str:
     return f'material[{index}].flags {before:#x} -> {value:#x}'
 
 
+def _op_material_blend(data: bytearray, cfg: Dict[str, Any]) -> str:
+    """Set the blending mode of one material (0 opaque, 1 alpha key, 2 alpha, 3 no-alpha add, 4 add, 5 mod, 6 mod2x).
+
+    ACI-438: a pack model whose leaves are cut out by the texture's alpha but whose material is opaque (0) draws the
+    transparent texels solid, black here: the client has no alpha test on mode 0. `expect` = the mode the recipe was
+    written for. The batch's shader id follows by itself (the client derives it from the mode for a 3.3.5 skin).
+    """
+    if 'index' not in cfg or 'value' not in cfg or 'expect' not in cfg:
+        raise M2OpError("m2.material.blend requires 'index', 'expect' and 'value'")
+    index, value = int(cfg['index']), int(cfg['value'])
+    if not 0 <= value <= 6:
+        raise M2OpError(f'm2.material.blend value {value} is not a 3.3.5 blending mode (0-6)')
+    base = read_m2_header(data, allow_no_vertices=True)['base_offset']
+    _require_wotlk(data, base)
+    n, ofs = struct.unpack_from('<II', data, base + OFS_N_MATERIALS)
+    if not 0 <= index < n or base + ofs + n * 4 > len(data):
+        raise M2OpError(f'material index {index} but model has {n} material(s)')
+    at = base + ofs + index * 4 + 2
+    before = struct.unpack_from('<H', data, at)[0]
+    if before != int(cfg['expect']):
+        raise M2OpError(f'material {index} has blend {before}, expected {int(cfg["expect"])}, refusing')
+    struct.pack_into('<H', data, at, value)
+    return f'material[{index}].blend {before} -> {value}'
+
+
 OPS: Dict[str, Callable[[bytearray, Dict[str, Any]], str]] = {
     'm2.vertices.set': _op_vertices_set,
     'm2.shear_z': _op_shear_z,
     'm2.light.color': _op_light_color,
     'm2.material.flags': _op_material_flags,
+    'm2.material.blend': _op_material_blend,
     'wmo.doodad.lift': _op_wmo_doodad_lift,
     'm2.texture.set': _op_texture_set,
     'm2.texture.add': _op_texture_add,
