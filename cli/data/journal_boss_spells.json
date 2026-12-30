@@ -41,6 +41,7 @@
     557,
     558,
     560,
+    565,
     574,
     575,
     576,
@@ -157,6 +158,15 @@
       "Chess Event": {
         "The pieces": 22520,
         "Echo of Medivh": 16816
+      }
+    },
+    "565": {
+      "High King Maulgar": {
+        "High King Maulgar": 18831,
+        "Krosh Firehand": 18832,
+        "Olm the Summoner": 18834,
+        "Kiggler the Crazed": 18835,
+        "Blindeye the Seer": 18836
       }
     }
   },
@@ -438,6 +448,26 @@
     "npc_echo_of_medivh": {
       "39339": "every 45-100 sec, one of the three cheats",
       "39345": "every 45-100 sec, one of the three cheats"
+    },
+    "boss_high_king_maulgar": {
+      "26561": "below 50% health, every 35 sec, at a random player"
+    },
+    "boss_olm_the_summoner": {
+      "33130": "below 90% health, every 6-13.5 sec"
+    },
+    "boss_kiggler_the_crazed": {
+      "33237": "every 30 sec, if a player is within 30 yards"
+    },
+    "boss_krosh_firehand": {
+      "33061": "every 7.2 sec, if a player is within 15 yards"
+    },
+    "boss_blindeye_the_seer": {
+      "33144": "every 7.2 sec, if one of them has lost 50000 health",
+      "33152": "right after Greater Power Word: Shield"
+    },
+    "boss_gruul": {
+      "36240": "29 sec after the pull, then faster each time, down to every 3.5 sec",
+      "33654": "9.7 sec after each Ground Slam"
     }
   },
   "texts": {
@@ -1455,11 +1485,77 @@
     "32965": {
       "text": "Attacks 75% faster and deals $32963s1 Shadow damage to all enemies within 60 yards every 2 sec."
     },
+    "33051": {
+      "text": "Deals $33051s1 Fire damage to the enemy he is fighting. The cast takes 3 sec."
+    },
+    "33054": {
+      "text": "Reduces the magic damage he takes by 75% for $33054d. It is a magic effect: it can be dispelled, and a mage can steal it."
+    },
+    "33061": {
+      "text": "Deals $33061s1 Fire damage to all enemies within 15 yards and slows them by 70% for $33061d."
+    },
+    "33129": {
+      "text": "Deals $33129s1 Shadow damage every $33129t1 sec for $33129d to the enemy he is fighting. It stacks."
+    },
+    "33130": {
+      "text": "Deals $33130s1 Shadow damage to a random player, who flees in horror for $33130d. Olm heals himself for twice the damage."
+    },
+    "33131": {
+      "text": "Summons a Wild Fel Stalker for $33131d. It bites for $33086s1 Physical damage every 6-10 sec."
+    },
+    "33144": {
+      "text": "Heals the most wounded ogre of the five for $33144s1. The cast takes 1.5 sec."
+    },
+    "33147": {
+      "text": "For $33147d he absorbs up to $33147s1 damage and cannot be interrupted or stunned."
+    },
+    "33152": {
+      "text": "Heals all five ogres for $33152s1. The cast takes 4 sec and cannot be interrupted until his shield is broken."
+    },
+    "33173": {
+      "text": "Turns the enemy he is fighting into a sheep for $33173d. Damage ends it."
+    },
+    "33175": {
+      "text": "Deals $33175s1 Arcane damage to the enemy he is fighting and disarms them for $33175d."
+    },
+    "33230": {
+      "text": "Deals 139% to 161% weapon damage to the enemy he is fighting and knocks them back."
+    },
+    "33232": {
+      "text": "Attacks 200% faster and with both hands, but deals 50% less damage. It lasts for the rest of the fight."
+    },
+    "33237": {
+      "text": "Deals $33237s1 Arcane damage to all enemies within 30 yards and knocks them back."
+    },
+    "33238": {
+      "text": "For $33238d he spins and deals weapon damage to all enemies within 8 yards every 2 sec. He moves 50% slower in that time."
+    },
+    "33525": {
+      "text": "Throws every player in a random direction. Then each of them gets 20% slower every second, and after 5 sec turns to stone until Shatter."
+    },
+    "33654": {
+      "text": "Frees all players from the stone. Each of them deals up to $33671s1 Physical damage to every other player within 20 yards: the closer they stand, the more."
+    },
+    "33813": {
+      "text": "Deals $33813s1 Physical damage to the enemy with the second highest threat within 5 yards. If there is none, he hits the one he is fighting."
+    },
     "33814": {
       "name": "Infernals",
       "text": "An infernal falls from the sky and stays where it lands for 3 min. After 4 sec it starts to burn: $30860s1 Fire damage every second to all enemies within 20 yards. It cannot be killed.",
       "like": 0,
       "icon": 33814
+    },
+    "36152": {
+      "text": "Deals $36152s1 Nature damage to the enemy he is fighting."
+    },
+    "36240": {
+      "text": "Rocks fall at a random player: $36240s1 Physical damage every $36240t1 sec for $36240d to everyone within 8 yards."
+    },
+    "36297": {
+      "text": "Silences all enemies within 100 yards for $36297d."
+    },
+    "36300": {
+      "text": "Gruul grows and deals $36300s2% more damage. It stacks up to 30 times and lasts until the fight ends."
     },
     "37057": {
       "hide": "the Smoking Blast at a random player"
@@ -1516,6 +1612,9 @@
     },
     "39095": {
       "text": "A random player, not the one he is fighting, takes $39095s1% more damage for $39095d."
+    },
+    "39144": {
+      "text": "Deals 125% weapon damage to all enemies in front of him within 10 yards."
     },
     "39339": {
       "text": "One to four of Medivh's pieces deal $39339s2% more damage for $39339d."
