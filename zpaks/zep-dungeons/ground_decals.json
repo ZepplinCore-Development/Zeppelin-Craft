@@ -39,7 +39,8 @@
     "SPELLS\\ZEP_ROTRING": {"note": "ACI-569 Rotten Ingredients 901144: the sack hits within 5 yd (ROTTEN_RADIUS in boss_cookie.cpp)", "half_size": 5.5, "on_top": 60, "texture": {"kind": "rotring", "radius": 5, "pixels": 1024}},
     "SPELLS\\ZEP_ROTPUDDLE": {"note": "ACI-569 Rotten Ingredients 901147: under the heap, harmless", "half_size": 2.6, "texture": {"kind": "rotpuddle", "radius": 2.2, "seed": 11}},
     "SPELLS\\ZEP_FUSE": {"note": "ACI-569 Powder Keg Fuse 901152: one 2 yd piece (FUSE_PIECE in boss_captain_greenskin.cpp), the ends meet the next piece; the box is longer so that the far mip levels keep a clear edge", "box": [-1.2, 1.2, 0.5], "on_top": 20, "texture": {"kind": "fuse", "length": 2, "half_width": 0.13, "pixels": 128}},
-    "SPELLS\\ZEP_FUSESPARK": {"note": "ACI-569 Powder Keg Fuse 901153: runs along the fuse", "half_size": 1.0, "on_top": 40, "texture": {"kind": "glow", "radius": 0.9, "pixels": 128}, "flames": {"texture": "SPELLS\\ZEP_FLAMELICK", "rate": 40, "life": 0.5, "speed": 1.8, "length": 0.35, "width": 0.35, "size": [0.75, 0.6, 0.15], "height": 0.2}}
+    "SPELLS\\ZEP_FUSESPARK": {"note": "ACI-569 Powder Keg Fuse 901153: runs along the fuse", "half_size": 1.0, "on_top": 40, "texture": {"kind": "glow", "radius": 0.9, "pixels": 128}, "flames": {"texture": "SPELLS\\ZEP_FLAMELICK", "rate": 40, "life": 0.5, "speed": 1.8, "length": 0.35, "width": 0.35, "size": [0.75, 0.6, 0.15], "height": 0.2}},
+    "SPELLS\\ZEP_KNIFECONE": {"note": "ACI-569 Fan of Knives 901156 / 901157: hits within 15 yd, 60 degrees to each side (FAN_RADIUS, FAN_ANGLE in boss_edwin_vancleef.cpp)", "box": [-0.5, 15.5, 13.5], "on_top": 60, "texture": {"kind": "knifecone", "radius": 15, "angle": 120, "pixels": 1024}}
   },
   "countdowns": {
     "SPELLS\\ZEP_BOMBTIMER6": {

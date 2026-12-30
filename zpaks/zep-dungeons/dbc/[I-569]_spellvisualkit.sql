@@ -187,3 +187,14 @@ CREATE TEMPORARY TABLE _i569_kit23 SELECT * FROM spellvisualkit WHERE id = 90247
 UPDATE _i569_kit23 SET id = 90250, anim_id = 474, base_effect = 0;
 INSERT INTO spellvisualkit SELECT * FROM _i569_kit23;
 DROP TEMPORARY TABLE _i569_kit23;
+
+-- == Edwin VanCleef, Heroic + Mythic: Fan of Knives ==
+-- 90251 wind-up: anim 108 ReadyThrown, the rogue spell's glowing knives (stock effect 4813) at both weapons, the cone on the
+--   ground. 90252 throw: anim 107 AttackThrown + the sound of the rogue spell.
+DELETE FROM spellvisualkit WHERE id IN (90251, 90252);
+CREATE TEMPORARY TABLE _i569_kit24 SELECT * FROM spellvisualkit WHERE id = 90232;
+UPDATE _i569_kit24 SET id = 90251, anim_id = 108, base_effect = 90138, left_weapon_effect = 4813, right_weapon_effect = 4813, sound_id = 0, shake_id = 0;
+INSERT INTO spellvisualkit SELECT * FROM _i569_kit24;
+UPDATE _i569_kit24 SET id = 90252, anim_id = 107, base_effect = 0, left_weapon_effect = 0, right_weapon_effect = 0, sound_id = 13913;
+INSERT INTO spellvisualkit SELECT * FROM _i569_kit24;
+DROP TEMPORARY TABLE _i569_kit24;

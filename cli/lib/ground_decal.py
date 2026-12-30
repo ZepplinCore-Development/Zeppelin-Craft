@@ -199,6 +199,33 @@ def paint_molten(n, box, start, length, half_width, seed=1, **_):
     return _rgba(rgb, inside * .97)
 
 
+def paint_knifecone(n, box, radius, angle, knives=9, **_):
+    """Danger cone along +X, `angle` degrees wide, `radius` yards from its tip at the caster: red fill, bright edges, daggers
+    that point outward in a fan. Rows run along X as in paint_lane."""
+    x = (box[0] + (np.arange(n) + .5) / n * (box[1] - box[0]))[:, None]
+    y = (-box[2] + (np.arange(n) + .5) / n * 2 * box[2])[None, :]
+    r, ang = np.hypot(x, y), np.arctan2(y, x)
+    half = math.radians(angle) / 2
+    side = r * np.sin(np.clip(half - np.abs(ang), -math.pi / 2, math.pi / 2))   # yards inside the nearer straight edge
+    depth = np.minimum(side, radius - r)                                         # yards inside the nearest edge
+    inside = _smooth(depth, 0, .08)
+    line = inside * (1 - _smooth(depth, .22, .34))
+    fill = inside * (.18 + .20 * _smooth(r, radius * .2, radius))
+    # daggers: blade, guard and grip in their own frame (u outward, v across)
+    step = 2 * half / knives
+    k = np.clip(np.round((ang + half) / step - .5), 0, knives - 1)
+    turn = ang - (-half + step * (k + .5))
+    u, v = r * np.cos(turn) - radius * .72, np.abs(r * np.sin(turn))
+    width = np.where(u < 2.0, .36, .36 * np.clip((3.3 - u) / 1.3, 0, 1))
+    blade = (1 - _smooth(v, width - .05, width + .03)) * (u > 0) * (u < 3.3)
+    guard = (1 - _smooth(np.abs(u + .12), .12, .18)) * (1 - _smooth(v, .72, .8))
+    grip = (1 - _smooth(v, .13, .19)) * (u > -1.5) * (u < 0)
+    knife = np.maximum(np.maximum(blade, guard), grip) * inside
+    m = np.maximum(line, knife)[..., None]
+    a = np.maximum(np.maximum(fill, .95 * line), .85 * knife)
+    return _rgba((1 - m) * np.array([205, 22, 10]) + m * np.array([255, 130, 50]), a)
+
+
 SEEN_GAIN, SEEN_CHROMA = 1.354, 1.667
 
 
@@ -352,7 +379,7 @@ def paint_glow(n, half, radius, **_):
 
 
 PAINT = {'fuse': paint_fuse, 'glow': paint_glow, 'pool': paint_pool, 'burning': paint_burning, 'sawring': paint_sawring, 'dashring': paint_dashring,
-         'anchorring': paint_anchorring, 'lane': paint_lane, 'molten': paint_molten,
+         'anchorring': paint_anchorring, 'knifecone': paint_knifecone, 'lane': paint_lane, 'molten': paint_molten,
          'stew': paint_stew, 'rotring': paint_rotring, 'rotpuddle': paint_rotpuddle}
 FONT = '/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf'
 SHEET = (4, 2)                                       # countdown cells: numbers from `seconds` down, then empty

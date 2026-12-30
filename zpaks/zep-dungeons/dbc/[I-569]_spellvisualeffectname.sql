@@ -80,3 +80,11 @@ INSERT INTO spellvisualeffectname SELECT * FROM _i569_evn8;
 UPDATE _i569_evn8 SET id = 90137, name = 'Powder Keg Fuse Spark (I-569)', file_name = 'SPELLS\\Zep_FuseSpark.mdx';
 INSERT INTO spellvisualeffectname SELECT * FROM _i569_evn8;
 DROP TEMPORARY TABLE _i569_evn8;
+
+-- == Edwin VanCleef, Heroic + Mythic: Fan of Knives ==
+-- 90138 the cone on the ground (15 yd, 120 degrees).
+DELETE FROM spellvisualeffectname WHERE id = 90138;
+CREATE TEMPORARY TABLE _i569_evn9 SELECT * FROM spellvisualeffectname WHERE id = 3434;
+UPDATE _i569_evn9 SET id = 90138, name = 'Fan of Knives Cone (I-569)', file_name = 'SPELLS\\Zep_KnifeCone.mdx', scale = 1, min_allowed_scale = 1, max_allowed_scale = 1;
+INSERT INTO spellvisualeffectname SELECT * FROM _i569_evn9;
+DROP TEMPORARY TABLE _i569_evn9;

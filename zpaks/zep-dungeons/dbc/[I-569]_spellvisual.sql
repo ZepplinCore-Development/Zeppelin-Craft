@@ -154,3 +154,18 @@ CREATE TEMPORARY TABLE _i569_vis19 SELECT * FROM spellvisual WHERE id = 90237;
 UPDATE _i569_vis19 SET id = 90240, state_kit = 90250;
 INSERT INTO spellvisual SELECT * FROM _i569_vis19;
 DROP TEMPORARY TABLE _i569_vis19;
+
+-- == Edwin VanCleef, Heroic + Mythic: Fan of Knives ==
+-- 90241 his cast (cone, throw), 90242 a knife in flight: stock 13008 of the rogue spell (no cast kit, or the client holds the
+-- missile until that animation's event), 90243 the hit: impact of the rogue spell.
+DELETE FROM spellvisual WHERE id BETWEEN 90241 AND 90243;
+CREATE TEMPORARY TABLE _i569_vis20 SELECT * FROM spellvisual WHERE id = 8182;
+UPDATE _i569_vis20 SET id = 90241, precast_kit = 90251, cast_kit = 90252, state_kit = 0;
+INSERT INTO spellvisual SELECT * FROM _i569_vis20;
+UPDATE _i569_vis20 SET id = 90243, precast_kit = 0, cast_kit = 0, impact_kit = 11408;
+INSERT INTO spellvisual SELECT * FROM _i569_vis20;
+DROP TEMPORARY TABLE _i569_vis20;
+CREATE TEMPORARY TABLE _i569_vis21 SELECT * FROM spellvisual WHERE id = 13008;
+UPDATE _i569_vis21 SET id = 90242;
+INSERT INTO spellvisual SELECT * FROM _i569_vis21;
+DROP TEMPORARY TABLE _i569_vis21;
