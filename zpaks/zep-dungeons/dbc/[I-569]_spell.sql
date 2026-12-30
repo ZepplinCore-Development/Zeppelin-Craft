@@ -1911,3 +1911,40 @@ INSERT INTO spell SET
   effect_damage_multiplier_2 = 1,
   effect_damage_multiplier_3 = 1,
   school_mask = 4;
+
+-- == Captain Greenskin, Mythic only: Boarding Party ==
+-- 901154 the rope: channelled by the pirate (creature 9109019) on an invisible creature above the deck while he swings.
+-- The values of the ported Rope Channel 68940 (ACI-534); attributes_ex_5 0x1 lets him move while he channels.
+DELETE FROM spell WHERE id = 901154;
+INSERT INTO spell SET
+  id = 901154,
+  attributes = 696254848,
+  attributes_ex_1 = 1060,
+  attributes_ex_2 = 273170437,
+  attributes_ex_3 = 1245696,
+  attributes_ex_4 = 8392832,
+  attributes_ex_5 = 393225,
+  attributes_ex_6 = 4608,
+  cast_time_index = 1,
+  proc_chance = 101,
+  duration_index = 21,
+  range_index = 13,
+  equipped_item_class = -1,
+  effect_1 = 6,
+  effect_die_sides_1 = 1,
+  effect_implicit_target_a_1 = 25,
+  effect_apply_aura_name_1 = 4,
+  spell_visual_1 = 90239,
+  spell_icon_id = 2452,
+  spell_name_enus = 'Boarding Party',
+  spell_name_flags = 16712190,
+  spell_subtext_flags = 16712188,
+  spell_desc_enus = 'Every 25 sec, a Defias Pirate swings onto the deck on a rope and joins the fight.',
+  spell_desc_flags = 16712190,
+  spell_tooltip_flags = 16712188,
+  damage_class = 1,
+  prevention_type = 0,
+  effect_damage_multiplier_1 = 1,
+  effect_damage_multiplier_2 = 1,
+  effect_damage_multiplier_3 = 1,
+  school_mask = 1;

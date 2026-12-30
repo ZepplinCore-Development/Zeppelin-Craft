@@ -139,3 +139,11 @@ INSERT INTO spellvisual SELECT * FROM _i569_vis17;
 UPDATE _i569_vis17 SET id = 90238, state_kit = 90248;
 INSERT INTO spellvisual SELECT * FROM _i569_vis17;
 DROP TEMPORARY TABLE _i569_vis17;
+
+-- == Captain Greenskin, Mythic only: Boarding Party ==
+-- 90239 the pirate's rope, from the stock Rope 69701: missile_attachment 1 = it starts at his right hand.
+DELETE FROM spellvisual WHERE id = 90239;
+CREATE TEMPORARY TABLE _i569_vis18 SELECT * FROM spellvisual WHERE id = 14731;
+UPDATE _i569_vis18 SET id = 90239, channel_kit = 90249;
+INSERT INTO spellvisual SELECT * FROM _i569_vis18;
+DROP TEMPORARY TABLE _i569_vis18;

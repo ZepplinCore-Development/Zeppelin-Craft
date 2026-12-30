@@ -174,3 +174,11 @@ INSERT INTO spellvisualkit SELECT * FROM _i569_kit21;
 UPDATE _i569_kit21 SET id = 90248, base_effect = 90137, sound_id = 6763;
 INSERT INTO spellvisualkit SELECT * FROM _i569_kit21;
 DROP TEMPORARY TABLE _i569_kit21;
+
+-- == Captain Greenskin, Mythic only: Boarding Party ==
+-- 90249 the rope (stock kit 9901, chain effect 682 RopeBeam). anim 40 Fall = right arm up, knees bent: he hangs on it.
+DELETE FROM spellvisualkit WHERE id = 90249;
+CREATE TEMPORARY TABLE _i569_kit22 SELECT * FROM spellvisualkit WHERE id = 9901;
+UPDATE _i569_kit22 SET id = 90249, anim_id = 40;
+INSERT INTO spellvisualkit SELECT * FROM _i569_kit22;
+DROP TEMPORARY TABLE _i569_kit22;
