@@ -141,9 +141,16 @@ INSERT INTO spellvisual SELECT * FROM _i569_vis17;
 DROP TEMPORARY TABLE _i569_vis17;
 
 -- == Captain Greenskin, Mythic only: Boarding Party ==
--- 90239 the pirate's rope, from the stock Rope 69701: missile_attachment 1 = it starts at his right hand.
-DELETE FROM spellvisual WHERE id = 90239;
+-- 90239 the pirate's rope, from the stock Rope 69701. missile_attachment 4 = it starts at his right hand: the client reads
+--   this field through its table s_effectAttachmentIds (4 = M2 attachment 22; 1 = attachment 34, the chest).
+-- 90240 how he hangs on it: a STATE kit, because only a state kit's animation goes before the flying animation and moves
+--   the whole body. A channel kit's 474 would only move his upper body, with swimming legs.
+DELETE FROM spellvisual WHERE id IN (90239, 90240);
 CREATE TEMPORARY TABLE _i569_vis18 SELECT * FROM spellvisual WHERE id = 14731;
-UPDATE _i569_vis18 SET id = 90239, channel_kit = 90249;
+UPDATE _i569_vis18 SET id = 90239, channel_kit = 90249, missile_attachment = 4;
 INSERT INTO spellvisual SELECT * FROM _i569_vis18;
 DROP TEMPORARY TABLE _i569_vis18;
+CREATE TEMPORARY TABLE _i569_vis19 SELECT * FROM spellvisual WHERE id = 90237;
+UPDATE _i569_vis19 SET id = 90240, state_kit = 90250;
+INSERT INTO spellvisual SELECT * FROM _i569_vis19;
+DROP TEMPORARY TABLE _i569_vis19;
