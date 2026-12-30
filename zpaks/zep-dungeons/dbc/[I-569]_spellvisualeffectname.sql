@@ -48,3 +48,11 @@ INSERT INTO spellvisualeffectname SELECT * FROM _i569_evn5;
 UPDATE _i569_evn5 SET id = 90130, name = 'Missile: Anchor Throw (I-569)', file_name = 'World\\Generic\\Human\\Passive Doodads\\Anchor\\DeadMineAnchor.mdx', scale = 0.45, min_allowed_scale = 0.45, max_allowed_scale = 0.45;
 INSERT INTO spellvisualeffectname SELECT * FROM _i569_evn5;
 DROP TEMPORARY TABLE _i569_evn5;
+
+-- == Cookie, Heroic + Mythic: Soup's On ==
+-- 90131 the pool of soup (5 yd).
+DELETE FROM spellvisualeffectname WHERE id = 90131;
+CREATE TEMPORARY TABLE _i569_evn6 SELECT * FROM spellvisualeffectname WHERE id = 3434;
+UPDATE _i569_evn6 SET id = 90131, name = 'Soup Pool (I-569)', file_name = 'SPELLS\\Zep_SoupPool.mdx', scale = 1, min_allowed_scale = 1, max_allowed_scale = 1;
+INSERT INTO spellvisualeffectname SELECT * FROM _i569_evn6;
+DROP TEMPORARY TABLE _i569_evn6;

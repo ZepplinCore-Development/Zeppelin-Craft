@@ -100,3 +100,13 @@ CREATE TEMPORARY TABLE _i569_vis13 SELECT * FROM spellvisual WHERE id = 147;
 UPDATE _i569_vis13 SET id = 90229, precast_kit = 90236, cast_kit = 90237;
 INSERT INTO spellvisual SELECT * FROM _i569_vis13;
 DROP TEMPORARY TABLE _i569_vis13;
+
+-- == Cookie, Heroic + Mythic: Soup's On ==
+-- 90230 he pours it, 90231 the pool on the ground.
+DELETE FROM spellvisual WHERE id IN (90230, 90231);
+CREATE TEMPORARY TABLE _i569_vis14 SELECT * FROM spellvisual WHERE id = 8182;
+UPDATE _i569_vis14 SET id = 90230, precast_kit = 90238, cast_kit = 90239, state_kit = 0;
+INSERT INTO spellvisual SELECT * FROM _i569_vis14;
+UPDATE _i569_vis14 SET id = 90231, precast_kit = 0, cast_kit = 0, state_kit = 90240;
+INSERT INTO spellvisual SELECT * FROM _i569_vis14;
+DROP TEMPORARY TABLE _i569_vis14;

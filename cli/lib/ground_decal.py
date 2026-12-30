@@ -199,8 +199,60 @@ def paint_molten(n, box, start, length, half_width, seed=1, **_):
     return _rgba(rgb, inside * .97)
 
 
+def paint_stew(n, half, radius, seed=1, **_):
+    """Hot stew: thick orange-brown broth, carrot, potato and herb bits, grease eyes, a bright simmering rim at `radius`."""
+    r, ang = _polar(n, half)
+    edge = radius - .12 + _wobble(ang, seed, .16)     # the real edge is `radius`
+    inside = 1 - _smooth(r, edge - .16, edge + .05)
+    v = _noise(n, 9, seed + 1) * .55 + _noise(n, 21, seed + 2) * .45
+    k = _smooth(v, .3, .7)[..., None]
+    rgb = (1 - k) * np.array([132, 48, 10]) + k * np.array([214, 104, 24])
+    swirl = np.abs(np.sin(r * 2.6 + ang * 2 + 5 * _noise(n, 6, seed + 3)))
+    s = (.45 * _smooth(swirl, .86, .99))[..., None]
+    rgb = (1 - s) * rgb + s * np.array([246, 170, 62])
+    ss = 2
+    bits = Image.new('RGBA', (n * ss, n * ss), (0, 0, 0, 0))
+    pen, px, rnd = ImageDraw.Draw(bits), n * ss / (2 * half), np.random.default_rng(seed + 4)
+    for i in range(150):
+        d, a = (radius - .75) * math.sqrt(rnd.random()), rnd.uniform(0, 2 * math.pi)
+        cx, cy, turn = half * px + d * px * math.cos(a), half * px + d * px * math.sin(a), rnd.uniform(0, math.pi)
+        kind = i % 5
+
+        def blob(w, h, colour, dx=0.0, dy=0.0):
+            pts = [(w * math.cos(b), h * math.sin(b)) for b in np.linspace(0, 2 * math.pi, 14, endpoint=False)]
+            pen.polygon([(cx + (dx + x * math.cos(turn) - y * math.sin(turn)) * px,
+                          cy + (dy + x * math.sin(turn) + y * math.cos(turn)) * px) for x, y in pts], fill=colour)
+        if kind == 0:                                 # carrot slice
+            size = rnd.uniform(.13, .19)
+            blob(size + .03, size + .02, (96, 34, 6, 255), .03, .03)
+            blob(size, size * .9, (255, 132, 20, 255))
+            blob(size * .45, size * .4, (255, 186, 84, 255))
+        elif kind == 1:                               # potato
+            size = rnd.uniform(.16, .25)
+            blob(size + .03, size * .75, (96, 40, 10, 255), .03, .03)
+            blob(size, size * .7, (240, 208, 130, 255))
+        elif kind == 2:                               # herbs
+            blob(rnd.uniform(.08, .14), .035, (96, 136, 34, 255))
+        elif kind == 3:                               # meat
+            size = rnd.uniform(.13, .2)
+            blob(size, size * .7, (84, 32, 14, 255))
+            blob(size * .6, size * .35, (134, 62, 32, 255), -.02, -.02)
+        else:                                         # bubble
+            size = rnd.uniform(.05, .13)
+            blob(size, size, (255, 206, 112, 230))
+            blob(size * .68, size * .68, (206, 104, 26, 255), .01, .01)
+    b = np.asarray(bits.resize((n, n), Image.LANCZOS)).astype(np.float32)
+    m = (b[..., 3:] / 255)
+    rgb = (1 - m) * rgb + m * b[..., :3]
+    rim = np.exp(-((r - (edge - .2)) / .16) ** 2) * (.75 + .25 * _noise(n, 40, seed + 6))
+    c = np.clip(rim, 0, 1)[..., None]
+    rgb = (1 - c) * rgb + c * np.array([255, 196, 84])
+    return _rgba(rgb, inside * .95)
+
+
 PAINT = {'pool': paint_pool, 'burning': paint_burning, 'sawring': paint_sawring, 'dashring': paint_dashring,
-         'anchorring': paint_anchorring, 'lane': paint_lane, 'molten': paint_molten}
+         'anchorring': paint_anchorring, 'lane': paint_lane, 'molten': paint_molten,
+         'stew': paint_stew}
 FONT = '/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf'
 SHEET = (4, 2)                                       # countdown cells: numbers from `seconds` down, then empty
 

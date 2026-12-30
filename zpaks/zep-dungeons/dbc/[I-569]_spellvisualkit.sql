@@ -124,3 +124,18 @@ CREATE TEMPORARY TABLE _i569_kit15 SELECT * FROM spellvisualkit WHERE id = 237;
 UPDATE _i569_kit15 SET id = 90237, right_weapon_effect = 0, right_hand_effect = 3537, sound_id = 45;
 INSERT INTO spellvisualkit SELECT * FROM _i569_kit15;
 DROP TEMPORARY TABLE _i569_kit15;
+
+-- == Cookie, Heroic + Mythic: Soup's On ==
+-- 90238 he lifts a bucket (stock effect 3618; anim 108 ReadyThrown, which loops on the murloc), stirring sound.
+-- 90239 he pours it out: anim 107 AttackThrown, splash. 90240 the pool on the ground + bubbling cauldron loop.
+DELETE FROM spellvisualkit WHERE id BETWEEN 90238 AND 90240;
+CREATE TEMPORARY TABLE _i569_kit16 SELECT * FROM spellvisualkit WHERE id = 660;
+UPDATE _i569_kit16 SET id = 90238, anim_id = 108, base_effect = 0, right_hand_effect = 3618, sound_id = 7035;
+INSERT INTO spellvisualkit SELECT * FROM _i569_kit16;
+UPDATE _i569_kit16 SET id = 90239, anim_id = 107, sound_id = 12142;
+INSERT INTO spellvisualkit SELECT * FROM _i569_kit16;
+DROP TEMPORARY TABLE _i569_kit16;
+CREATE TEMPORARY TABLE _i569_kit17 SELECT * FROM spellvisualkit WHERE id = 8044;
+UPDATE _i569_kit17 SET id = 90240, base_effect = 90131, sound_id = 3379;
+INSERT INTO spellvisualkit SELECT * FROM _i569_kit17;
+DROP TEMPORARY TABLE _i569_kit17;
