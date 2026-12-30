@@ -34,6 +34,7 @@
     545,
     546,
     547,
+    550,
     552,
     553,
     554,
@@ -175,6 +176,15 @@
         "Hellfire Channeler": 17256,
         "Magtheridon": 17257
       }
+    },
+    "550": {
+      "Kael'thas Sunstrider": {
+        "Thaladred the Darkener": 20064,
+        "Lord Sanguinar": 20060,
+        "Grand Astromancer Capernian": 20062,
+        "Master Engineer Telonicus": 20063,
+        "Kael'thas Sunstrider": 19622
+      }
     }
   },
   "partners": {
@@ -287,6 +297,13 @@
     },
     "boss_magtheridon": {
       "30631": "every 20 sec after the ceiling has fallen"
+    },
+    "boss_alar": {
+      "34133": "most times he flies on to the next platform, and two with each Dive Bomb",
+      "35383": "in phase two, every 30-45 sec"
+    },
+    "npc_thaladred": {
+      "34719": "every 10 sec"
     }
   },
   "timing": {
@@ -487,6 +504,70 @@
       "27680": "about 30 min after he breaks free",
       "36449": "15 sec after he falls to 30% health",
       "36455": null
+    },
+    "boss_alar": {
+      "34229": "in phase one, 30-150 sec after the pull, then every 46-166 sec",
+      "34121": "every 2 sec while he has nobody in melee range",
+      "34341": "when his health runs out for the first time",
+      "34342": "12 sec after he falls",
+      "35412": "in phase two, every 30-45 sec",
+      "35410": "in phase two, every 75-90 sec",
+      "35181": "in phase two, every 57 sec",
+      "45078": "10 min after phase two begins",
+      "34098": null,
+      "35367": null
+    },
+    "boss_void_reaver": {
+      "25778": "about every 22 sec",
+      "34172": "every 2.4-9 sec"
+    },
+    "boss_high_astromancer_solarian": {
+      "33031": "above 20% health, every 3-7 sec",
+      "42783": "above 20% health, about every 24 sec",
+      "33009": "above 20% health, every 35-70 sec",
+      "33244": "above 20% health, 52 sec after the pull, then every 90 sec",
+      "33365": null
+    },
+    "npc_thaladred": {
+      "30225": "every 3.6-15.2 sec, if the player he is after is casting"
+    },
+    "npc_capernian": {
+      "37018": "about every 40 sec",
+      "36970": "every 12-30 sec, if an enemy is within 8 yards"
+    },
+    "npc_telonicus": {
+      "37027": "about every 20 sec"
+    },
+    "boss_kaelthas": {
+      "36976": "when all four advisors have fallen",
+      "36450": "100 sec after the weapons come",
+      "36735": "every 30-80 sec",
+      "36723": "every 45-55 sec, below 50% health every 1.5-2.5 min",
+      "36797": "above 50% health, every 23-36 sec",
+      "36834": "3 sec after each Mind Control",
+      "36815": "with each round of Pyroblasts, and three times in each Gravity Lapse",
+      "36819": "above 50% health, every 50 sec three in a row",
+      "36091": "at 50% health",
+      "35941": "below 50% health, every 90 sec",
+      "35869": "during Gravity Lapse, every 4 sec",
+      "35865": null,
+      "39497": null,
+      "36376": null,
+      "36184": null,
+      "36375": null,
+      "36364": null,
+      "36373": null,
+      "36370": null,
+      "36354": null,
+      "36371": null,
+      "36092": null,
+      "52241": null,
+      "34807": null,
+      "36187": null,
+      "36709": null,
+      "36201": null,
+      "36290": null,
+      "36291": null
     }
   },
   "texts": {
@@ -1053,6 +1134,9 @@
     "25749": {
       "text": "Inflicts $25749s1 Nature damage to all enemies."
     },
+    "25778": {
+      "text": "Deals normal damage plus $25778s1 to an enemy, knocks it back and lowers its threat by 25%."
+    },
     "25788": {
       "name": "Yauj Broods",
       "text": "Ten Yauj Broods crawl out of her body and attack the raid.",
@@ -1366,6 +1450,9 @@
     "30210": {
       "text": "Deals $30210s1 Fire damage to all enemies in front of him and another $30210s2 every $30210t2 sec for $30210d."
     },
+    "30225": {
+      "text": "Silences all enemies within 10 yards for $30225d."
+    },
     "30236": {
       "name": "Astral Flares",
       "text": "Calls an Astral Flare, which costs him 10% of his mana. Every second it deals $30235s1 Arcane damage to an enemy near it and jumps to up to two more.",
@@ -1547,6 +1634,12 @@
     "32965": {
       "text": "Attacks 75% faster and deals $32963s1 Shadow damage to all enemies within 60 yards every 2 sec."
     },
+    "33009": {
+      "text": "Deals $33009s1 Arcane damage to all enemies."
+    },
+    "33031": {
+      "text": "Fires missiles at a random enemy within 40 yards for $33031d. Each of the three deals $39414s1 Arcane damage."
+    },
     "33051": {
       "text": "Deals $33051s1 Fire damage to the enemy he is fighting. The cast takes 3 sec."
     },
@@ -1592,6 +1685,12 @@
     "33238": {
       "text": "For $33238d he spins and deals weapon damage to all enemies within 8 yards every 2 sec. He moves 50% slower in that time."
     },
+    "33244": {
+      "name": "Solarium Agents",
+      "text": "She goes to the middle of the room and vanishes. Three beams of light come down, and four Solarium Agents step out of each. After 20 sec Solarian comes back out of one beam and a Solarium Priest out of each of the other two. The priests heal her and silence players.",
+      "like": 0,
+      "icon": 36994
+    },
     "33525": {
       "text": "Throws every player in a random direction. Then each of them gets 20% slower every second, and after 5 sec turns to stone until Shatter."
     },
@@ -1606,6 +1705,65 @@
       "text": "An infernal falls from the sky and stays where it lands for 3 min. After 4 sec it starts to burn: $30860s1 Fire damage every second to all enemies within 20 yards. It cannot be killed.",
       "like": 0,
       "icon": 33814
+    },
+    "34121": {
+      "text": "Deals $34121s1 Fire damage to all enemies and makes them take $34121s2% more Fire damage for $34121d. It stacks."
+    },
+    "34133": {
+      "name": "Ember of Al'ar",
+      "text": "An Ember of Al'ar appears and attacks. When it dies it explodes: $34133s1 Fire damage to all enemies within 15 yards, who are knocked back. Al'ar loses 2% of his health with it.",
+      "like": 0,
+      "icon": 36723
+    },
+    "34162": {
+      "text": "Pounds the ground for $34162d. Every sec it deals $34164s1 Arcane damage to all enemies within 18 yards."
+    },
+    "34172": {
+      "text": "Fires an orb at a random player more than 20 yards away, or at one close to him if nobody is that far. It deals $34190s1 Arcane damage to everyone within 20 yards of where it lands and silences them for $34190d."
+    },
+    "34229": {
+      "text": "He flies up to the middle of the room. For $34229d volleys of burning quills hit the upper ledge. Each quill deals $34269s1 Fire damage to everyone within 35 yards of where it lands."
+    },
+    "34341": {
+      "text": "Al'ar falls and deals $34341s1 Fire damage to all enemies within 8 yards, who are knocked back.",
+      "icon": 34121
+    },
+    "34342": {
+      "text": "He rises again in the middle of the room with full health, and phase two begins. The flames deal $34342s1 Fire damage to all enemies within 15 yards and knock them back."
+    },
+    "34719": {
+      "name": "Gaze",
+      "text": "He forgets all threat and goes after a random player.",
+      "like": 0,
+      "icon": 34719
+    },
+    "35181": {
+      "text": "He flies up and vanishes, then dives at a random player: $35181s1 Fire damage, shared by everyone within 10 yards. 6 sec later he is reborn on that spot and deals $35369s1 Fire damage to all enemies within 15 yards, who are knocked back."
+    },
+    "35369": {
+      "hide": "told in Dive Bomb"
+    },
+    "35383": {
+      "text": "Sets the ground under a random player on fire for 2 min. Every sec the fire deals $35383s1 Fire damage to everyone within 6 yards and makes them take $35383s2% more Fire damage for $35383d. It stacks."
+    },
+    "35410": {
+      "text": "Reduces the armor of the enemy he is fighting by 80% for $35410d."
+    },
+    "35412": {
+      "text": "Charges a random player within 50 yards and deals $35412s2 Fire damage."
+    },
+    "35869": {
+      "text": "Strikes five random players for $35873s1 Arcane damage each. Each beam jumps on to allies nearby, up to 10 targets in all.",
+      "like": 35873
+    },
+    "35941": {
+      "text": "Pulls every player to him and throws them into the air, where they can fly for $39432d."
+    },
+    "36091": {
+      "name": "Gaining Power",
+      "text": "Kael'thas floats up and draws power from the keep. For about 45 sec nobody can attack him, then he comes down and fights on.",
+      "like": 0,
+      "icon": 35869
     },
     "36152": {
       "text": "Deals $36152s1 Nature damage to the enemy he is fighting."
@@ -1622,6 +1780,57 @@
     "36449": {
       "name": "Collapse",
       "text": "Magtheridon stops attacking and brings down the ceiling: $36449s1 Physical damage to all players, who are stunned for $36449d. Then he goes on fighting."
+    },
+    "36450": {
+      "text": "The four advisors rise again with twice as much health, and now fight all at once. Kael'thas himself attacks when they are dead, or after 3 min."
+    },
+    "36723": {
+      "text": "Summons a Phoenix. Every 2 sec it deals $36721s1 Fire damage to all enemies within 8 yards and burns away 5% of its own health. When it falls it leaves an egg, and if the egg is not destroyed in 15 sec the Phoenix is reborn."
+    },
+    "36735": {
+      "text": "Marks the ground under a random player. After $36730d a pillar of flame deals $36731s1 Fire damage to everyone within 6 yards. The ground then burns for $36731d: $36731s2 Fire damage every sec within 10 yards."
+    },
+    "36797": {
+      "text": "Takes control of up to three random players, not the one he is fighting, for $36797d. They deal $36797s3% more damage."
+    },
+    "36805": {
+      "text": "Deals $36805s1 Fire damage to the enemy he is fighting. The cast takes 2 sec and can be interrupted."
+    },
+    "36815": {
+      "text": "Absorbs $36815s1 damage and lasts $36815d. While it holds, his casts cannot be interrupted."
+    },
+    "36819": {
+      "text": "Deals $36819s1 Fire damage to the enemy he is fighting. The cast takes 4 sec."
+    },
+    "36834": {
+      "text": "Deals $36834s1 Arcane damage to all enemies and disorients them for $36834d."
+    },
+    "36965": {
+      "text": "Deals $36965s1 Physical damage to the player he is after every $36965t1 sec for $36965d. It stacks."
+    },
+    "36966": {
+      "text": "Deals $36966s1 Physical damage to the player he is after and knocks them back."
+    },
+    "36970": {
+      "text": "Deals $36970s1 Arcane damage to all enemies within 10 yards, knocks them back and slows them by 70% for $36970d."
+    },
+    "36971": {
+      "text": "Deals $36971s1 Fire damage to the enemy she is fighting."
+    },
+    "36976": {
+      "name": "Enchanted Weapons",
+      "text": "Seven weapons attack the raid: Cosmic Infuser, Devastation, Infinity Blade, Netherstrand Longbow, Phaseshift Bulwark, Staff of Disintegration and Warp Slicer. Each one that falls can be looted and used in this fight.",
+      "like": 0,
+      "icon": 36981
+    },
+    "37018": {
+      "text": "Sets a random player within 30 yards and everyone within 8 yards of them on fire for $37018d. They wander about, take $37018s1 Fire damage every sec, and deal as much to allies within 5 yards."
+    },
+    "37027": {
+      "text": "Puts a remote control on a random player for $37027d. Every 5 sec it can stun them for $37029d (66% chance)."
+    },
+    "37036": {
+      "text": "Throws a bomb at the enemy he is fighting: $37036s1 Fire damage to all enemies within 5 yards."
     },
     "37057": {
       "hide": "the Smoking Blast at a random player"
@@ -1679,6 +1888,10 @@
     "39095": {
       "text": "A random player, not the one he is fighting, takes $39095s1% more damage for $39095d."
     },
+    "39117": {
+      "text": "Solarian turns into a voidwalker for the rest of the fight. Her armor is five times as high.",
+      "icon": 39329
+    },
     "39144": {
       "text": "Deals 125% weapon damage to all enemies in front of him within 10 yards."
     },
@@ -1693,6 +1906,12 @@
       "text": "The portals close. For 30 sec Netherspite stays where he is and uses Netherbreath. Then he forgets all threat and the portals open again, often in other places.",
       "icon": 39833,
       "like": 0
+    },
+    "42783": {
+      "text": "Marks a random player. After $42783d the mark explodes, deals $42787s1 Arcane damage to the marked player and all allies within 10 yards, and throws them into the air."
+    },
+    "45078": {
+      "text": "Al'ar deals $45078s1% more damage and attacks $45078s3% faster for the rest of the fight."
     },
     "49576": {
       "text": "Death Knights: Nefarian pulls every player to him.",
