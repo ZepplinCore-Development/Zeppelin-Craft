@@ -1,0 +1,46 @@
+From 662afe8b8cf1731e0b82c1ba76fefe034af709f4 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Wed, 30 Dec 2026 17:09:22 +0800
+Subject: [PATCH] fix: the tooltip crit line shows the crit of the direct hit,
+ not of a periodic tick (ACI-664)
+
+ZepAddNativeSpellLines took the first damage or heal effect in slot order.
+Immolate, Moonfire, Lacerate and Spirit Strike have the periodic part in slot 1
+and the direct hit in slot 2, so the crit number was one tick x 1.5. A periodic
+effect is now used only when the spell has no direct one.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
+---
+ WoW/Source/UIUtil/Tooltip.cpp | 11 +++++++++--
+ 1 file changed, 9 insertions(+), 2 deletions(-)
+
+diff --git a/WoW/Source/UIUtil/Tooltip.cpp b/WoW/Source/UIUtil/Tooltip.cpp
+index fa219769..6b17dcba 100644
+--- a/WoW/Source/UIUtil/Tooltip.cpp
++++ b/WoW/Source/UIUtil/Tooltip.cpp
+@@ -3267,12 +3267,19 @@ static void ZepAddNativeSpellLines(CGTooltip* tooltip, const SpellRec* spell) {
+         return;
+     }
+ 
+-    // Crit chance for the spell's first damage/heal effect, plus the crit hit.
++    // Crit chance for the spell's first direct damage/heal effect, plus the crit hit.
++    // ACI-664: a periodic effect counts only without a direct one (Immolate has its periodic part first).
++    bool direct = false;
++
++    for (uint32_t i = 0; i < 3; i++) {
++        direct = direct || spell->m_effect[i] == 2 || spell->m_effect[i] == 10;
++    }
++
+     for (uint32_t i = 0; i < 3; i++) {
+         int32_t effect = spell->m_effect[i];
+         int32_t aura = spell->m_effectAura[i];
+ 
+-        if (!(effect == 2 || effect == 10 || aura == 3 || aura == 8)) {
++        if (!(effect == 2 || effect == 10 || (!direct && (aura == 3 || aura == 8)))) {
+             continue;
+         }
+ 
+-- 
+2.34.1
+
