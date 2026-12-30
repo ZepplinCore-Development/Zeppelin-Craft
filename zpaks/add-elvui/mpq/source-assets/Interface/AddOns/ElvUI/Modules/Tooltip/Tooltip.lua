@@ -444,7 +444,7 @@ function TT:GameTooltip_OnTooltipSetUnit(tt)
 	if unit and self.db.npcID and not isPlayerUnit then
 		local guid = UnitGUID(unit)
 		if guid then
-			local id = tonumber(sub(guid, 8, 12), 16)
+			local id = tonumber(sub(guid, 7, 12), 16)
 			if id then
 				tt:AddLine(format("|cFFCA3C3C%s|r %d", ID, id))
 			end
