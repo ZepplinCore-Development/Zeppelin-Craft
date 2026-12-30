@@ -638,14 +638,14 @@ def _cpp(db, entries: Set[int], out: Dict[int, Dict[int, Ability]]):
 
 
 def _extra(db, entries: Set[int], out: Dict[int, Dict[int, Ability]]):
-    """Casts a spell script makes on the boss, which no script class of his shows (Garr's Frenzy, `extra`)."""
+    """Casts a spell script makes on the boss, which no script class of his shows (Garr's Frenzy, `extra`; keyed by
+    ScriptName, or by creature entry where many creatures share the script: Karazhan's chess pieces)."""
     extra = _config()['extra']
     if not extra:
         return
-    names = ','.join(f"'{n}'" for n in extra)
-    for r in db.w(f"SELECT entry, ScriptName n FROM creature_template WHERE ScriptName IN ({names}) "
-                  f"AND entry IN ({','.join(map(str, sorted(entries)))})"):
-        for spell, when in extra[r['n']].items():
+    for r in db.w("SELECT entry, ScriptName n FROM creature_template "
+                  f"WHERE entry IN ({','.join(map(str, sorted(entries)))})"):
+        for spell, when in {**extra.get(r['n'] or '', {}), **extra.get(str(r['entry']), {})}.items():
             _add(out[r['entry']], int(spell), 'extra', when)
 
 
@@ -658,7 +658,8 @@ def _auras(db, entries: Set[int], out: Dict[int, Dict[int, Ability]]):
 
 
 def _timing(db, entries: Set[int], out: Dict[int, Dict[int, Ability]]):
-    """The timings we wrote down because the script hides them in a phase (Ayamiss' Lash on the ground, `timing`)."""
+    """The timings we wrote down because the script hides them in a phase (Ayamiss' Lash on the ground, `timing`);
+    null = this boss's page leaves the cast out, though another boss's page tells it (Aran's Attract Magic)."""
     timing = _config()['timing']
     if not timing:
         return
@@ -667,7 +668,10 @@ def _timing(db, entries: Set[int], out: Dict[int, Dict[int, Ability]]):
                   f"AND entry IN ({','.join(map(str, sorted(entries)))})"):
         for spell, when in timing[r['n']].items():
             if int(spell) in out[r['entry']]:
-                out[r['entry']][int(spell)].when = [when]
+                if when is None:
+                    del out[r['entry']][int(spell)]
+                else:
+                    out[r['entry']][int(spell)].when = [when]
 
 
 def base_entries(db, entries) -> Dict[int, int]:

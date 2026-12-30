@@ -1,5 +1,5 @@
 {
-  "_comment": "ACF-248 / ACI-561 / ACI-663: instances (map ids) whose journal abilities come from what our bosses cast (cli/lib/boss_spells.py: SmartAI + C++ script + template auras) instead of the retail list. The other raids keep the retail text. casters = map -> encounter -> {header: creature entry} when the fight is not simply the loot creature's (one creature = no header). partners = ScriptName -> variables in that script holding a partner whose casts belong to the page. extra = ScriptName -> spell -> when: casts a spell script makes on the boss. timing = ScriptName -> spell -> when, instead of the timing read from the script (a cast of one phase only). texts = spell -> what the page says when the spell data does not (a server-side spell with a C++ spell script): text ($19516s1 = our numbers), name, when (instead of the timing read from the script), like (the spell whose icon and tooltip it shows), icon (only the icon of that spell), or hide (why it is not an ability). Write them from the script, never from memory.",
+  "_comment": "ACF-248 / ACI-561 / ACI-663: instances (map ids) whose journal abilities come from what our bosses cast (cli/lib/boss_spells.py: SmartAI + C++ script + template auras) instead of the retail list. The other raids keep the retail text. casters = map -> encounter -> {header: creature entry} when the fight is not simply the loot creature's (one creature = no header). partners = ScriptName -> variables in that script holding a partner whose casts belong to the page. extra = ScriptName (or creature entry) -> spell -> when: casts a spell script makes on the boss. timing = ScriptName -> spell -> when, instead of the timing read from the script (a cast of one phase only); null = not on this boss's page. texts = spell -> what the page says when the spell data does not (a server-side spell with a C++ spell script): text ($19516s1 = our numbers), name, when (instead of the timing read from the script), like (the spell whose icon and tooltip it shows), icon (only the icon of that spell), or hide (why it is not an ability). Write them from the script, never from memory.",
   "maps": [
     33,
     34,
@@ -26,6 +26,7 @@
     469,
     509,
     531,
+    532,
     540,
     542,
     543,
@@ -137,6 +138,26 @@
         "Jaelyne / Zul'tore (Hunter)": 34657,
         "Lana Stouthammer / Visceri (Rogue)": 34703
       }
+    },
+    "532": {
+      "Attumen the Huntsman": {
+        "Midnight": 16151,
+        "Attumen the Huntsman": 16152
+      },
+      "Opera Event": {
+        "The Big Bad Wolf": 17521,
+        "Dorothee (Wizard of Oz)": 17535,
+        "Roar (Wizard of Oz)": 17546,
+        "Strawman (Wizard of Oz)": 17543,
+        "Tinhead (Wizard of Oz)": 17547,
+        "The Crone (Wizard of Oz)": 18168,
+        "Julianne": 17534,
+        "Romulo": 17533
+      },
+      "Chess Event": {
+        "The pieces": 22520,
+        "Echo of Medivh": 16816
+      }
     }
   },
   "partners": {
@@ -207,6 +228,45 @@
     },
     "boss_arlokk": {
       "24246": "every 6 sec"
+    },
+    "boss_moroes": {
+      "29562": "from the start"
+    },
+    "boss_dorothee": {
+      "31014": "41 sec after the pull"
+    },
+    "boss_crone": {
+      "32334": "every 22 sec"
+    },
+    "boss_shade_of_aran": {
+      "29954": "again and again, a random one of Frostbolt, Fireball and Arcane Missiles",
+      "29953": "again and again, a random one of Frostbolt, Fireball and Arcane Missiles",
+      "29955": "again and again, a random one of Frostbolt, Fireball and Arcane Missiles",
+      "29973": "every 35-40 sec, one of the three, never the same twice in a row",
+      "30004": "every 35-40 sec, one of the three, never the same twice in a row",
+      "29969": "every 35-40 sec, one of the three, never the same twice in a row",
+      "29962": "at 40% health",
+      "29952": "after 12 min, then every min"
+    },
+    "boss_netherspite": {
+      "30465": "for 1 min, then again after each Banish",
+      "30464": "for 1 min, then again after each Banish",
+      "30463": "for 1 min, then again after each Banish"
+    },
+    "boss_malchezaar": {
+      "33814": "every 45 sec, below 30% health every 15 sec",
+      "30858": "at 30% health"
+    },
+    "22520": {
+      "37406": "",
+      "37453": "",
+      "37459": "",
+      "37462": "",
+      "37427": "",
+      "37471": ""
+    },
+    "16816": {
+      "37455": "every 45-100 sec, one of the three cheats"
     }
   },
   "timing": {
@@ -318,6 +378,66 @@
       "24686": "while Mar'li is alive, every 45 sec",
       "24689": "while Thekal is alive, every 15 sec",
       "24690": "while Arlokk is alive, every 10-15 sec"
+    },
+    "boss_attumen": {
+      "29847": "mounted, every 10-25 sec",
+      "29711": "mounted, every 25-35 sec",
+      "29799": "when he or Midnight is below 25% health"
+    },
+    "boss_midnight": {
+      "29714": "at 95% health"
+    },
+    "boss_romulo": {
+      "30815": "every 15-30 sec, if someone is behind him"
+    },
+    "boss_julianne": {
+      "30907": "the first time she runs out of health"
+    },
+    "boss_curator": {
+      "30236": "above 15% health, every 10 sec",
+      "30254": "each time his mana runs out"
+    },
+    "boss_terestian_illhoof": {
+      "30066": "from the start, and 45 sec after each death",
+      "30171": "10 sec after the pull"
+    },
+    "boss_shade_of_aran": {
+      "29961": "every 5-20 sec, this or Chains of Ice",
+      "29991": "every 5-20 sec, this or Counterspell",
+      "29963": "once, when his mana runs low",
+      "30024": "right after Mass Polymorph",
+      "29978": "after Drink",
+      "32453": "when he has too little mana for his next spell",
+      "32265": null
+    },
+    "boss_netherspite": {
+      "38549": "10 sec after the portals open",
+      "30522": "10 sec after the portals open",
+      "37063": "while the portals are open, every 15 sec",
+      "38523": "during Banish, every 5 sec",
+      "39833": "after 1 min of portals",
+      "42716": null
+    },
+    "boss_malchezaar": {
+      "30857": "at 60% health",
+      "12787": "from 60% to 30% health, 35% chance on hit",
+      "30854": "above 60% health every 20 sec on the enemy he is fighting, below 30% health every 20 sec on a random one",
+      "30843": "above 30% health, every 30 sec"
+    },
+    "boss_nightbane": {
+      "30129": "on the ground, every 20 sec",
+      "30210": "on the ground, every 20 sec",
+      "36922": "on the ground, every 32-40 sec",
+      "25653": "on the ground, every 15 sec, if someone is behind him",
+      "30131": "on the ground, every 6-12 sec",
+      "30282": "every 3 sec while someone is more than 40 yards away",
+      "37098": "in the air, once each time",
+      "30128": "in the air, every 1.5 sec, and every 6 sec at a random player",
+      "30130": "in the air, once each time"
+    },
+    "npc_echo_of_medivh": {
+      "39339": "every 45-100 sec, one of the three cheats",
+      "39345": "every 45-100 sec, one of the three cheats"
     }
   },
   "texts": {
@@ -364,6 +484,9 @@
     },
     "7393": {
       "text": "Heals the other brother for $7393s1."
+    },
+    "10389": {
+      "hide": "the smoke when the mounted Attumen appears"
     },
     "13540": {
       "hide": "what she does before the fight"
@@ -1035,6 +1158,376 @@
     },
     "27897": {
       "text": "Every 4 sec he casts an Arcane Explosion that deals $26643s1 Arcane damage to all enemies within 100 yards."
+    },
+    "29425": {
+      "text": "Deals $29425s1 damage to the enemy he is fighting and stuns them for $29425d. Any damage ends the stun."
+    },
+    "29431": {
+      "hide": "told in Vanish"
+    },
+    "29448": {
+      "text": "Moroes disappears and nobody can attack him. After 5-7 sec he comes back behind a random player and garrotes them: $37066s1 Physical damage every $37066t1 sec for $37066d. It ends when Moroes dies."
+    },
+    "29511": {
+      "text": "Deals $29511s1 Holy damage to all enemies within 100 yards and stuns them for $29511d. Any damage ends the stun."
+    },
+    "29522": {
+      "text": "Deals $29522s1 Fire damage to a random player and another $29522s2 every $29522t2 sec for $29522d."
+    },
+    "29523": {
+      "name": "Holy Ground",
+      "text": "Every 2 sec the ground around her deals $29512s1 Holy damage to all enemies within 12 yards and silences them for $29512d.",
+      "like": 29512
+    },
+    "29562": {
+      "name": "Dinner Guests",
+      "text": "Four guests fight at his side. Two are from this group: Lady Keira Berrybuck (heals, Cleanse, Divine Shield), Lady Catriona Von'Indi (heals, Dispel Magic, Holy Fire), Lord Crispin Ference (Disarm, Shield Bash, Shield Wall). Two are from this one: Baron Rafe Dreuger (Hammer of Justice, Judgement of Command), Baroness Dorothea Millstipe (Mana Burn, Mind Flay, Shadow Word: Pain), Lord Robin Daris (Mortal Strike, Hamstring, Whirlwind).",
+      "like": 0,
+      "icon": 29562
+    },
+    "29651": {
+      "hide": "he holds two weapons"
+    },
+    "29711": {
+      "text": "Deals $29711s1 Physical damage to the enemy he is fighting and knocks them down for $29711d."
+    },
+    "29714": {
+      "text": "Attumen the Huntsman comes to help his horse. Until he mounts, neither of the two can die.",
+      "like": 0,
+      "icon": 458
+    },
+    "29770": {
+      "hide": "told in Mount Up"
+    },
+    "29799": {
+      "name": "Mount Up",
+      "text": "Attumen gets on Midnight's back. From then on the two are one enemy, with the health of the one who had more left.",
+      "icon": 29714,
+      "like": 0
+    },
+    "29832": {
+      "text": "Deals his weapon damage minus 1500, as Shadow damage, to the enemy he is fighting and up to two more next to them."
+    },
+    "29833": {
+      "text": "All enemies within 10 yards of him have 50% less chance to hit with attacks and spells for $29833d."
+    },
+    "29847": {
+      "text": "Charges a random player 8 to 25 yards away and deals normal damage plus $29847s2. For $34719d he attacks only that player, 50% faster."
+    },
+    "29952": {
+      "name": "Shadows of Aran",
+      "text": "Five Shadows of Aran appear. Each casts Pyroblast for 6800 Fire damage every 5 sec.",
+      "icon": 29978,
+      "like": 0
+    },
+    "29953": {
+      "text": "Deals $29953s1 Fire damage to a random player."
+    },
+    "29954": {
+      "text": "Deals $29954s1 Frost damage to a random player and slows them by 65% for $29954d."
+    },
+    "29955": {
+      "text": "Deals $29956s1 Arcane damage to a random player every second for $29955d."
+    },
+    "29961": {
+      "text": "Interrupts all enemies within 9 yards who are casting. They cannot use that school of magic for $29961d."
+    },
+    "29962": {
+      "text": "Four Water Elementals appear for $29962d. They cast Water Bolt for $31012s1 Frost damage.",
+      "icon": 37427
+    },
+    "29963": {
+      "text": "Turns all enemies within 100 yards into sheep for $29963d. Damage ends it."
+    },
+    "29967": {
+      "hide": "he goes to the middle of the room before each of his three big spells"
+    },
+    "29969": {
+      "name": "Blizzard",
+      "text": "For 20 sec a blizzard moves through the room. It deals $29951s1 Frost damage every $29951t1 sec to everyone in it and slows them by 65%."
+    },
+    "29973": {
+      "text": "Pulls all enemies to the middle of the room and slows them by 60% for $30035d. 10 sec later he deals $29973s1 Arcane damage to everyone within 21 yards."
+    },
+    "29975": {
+      "hide": "the water for Drink"
+    },
+    "29978": {
+      "text": "Deals 6800 Fire damage to all enemies within 100 yards."
+    },
+    "29991": {
+      "text": "Holds a random player in place for $29991d."
+    },
+    "30004": {
+      "text": "Puts a ring of fire around up to three random players for $29946d. If a player steps out of a ring, it explodes: $29949s1 Fire damage to everyone within 45 yards, and a knock back."
+    },
+    "30024": {
+      "text": "Sits down for 6 sec and drinks until his mana is back, then casts Pyroblast. If he is hit while he drinks, he gets up and casts it at once."
+    },
+    "30035": {
+      "hide": "told in Arcane Explosion"
+    },
+    "30055": {
+      "text": "Deals $30055s1 Shadow damage to the enemy he is fighting."
+    },
+    "30066": {
+      "name": "Kil'rek",
+      "text": "The imp Kil'rek fights at his side. Every 10-20 sec he casts Amplify Flames: his target takes 500 more damage from each Fire hit for $30053d. When Kil'rek dies, Illhoof takes 25% more damage until the imp is back.",
+      "like": 0,
+      "icon": 30066
+    },
+    "30115": {
+      "text": "Moves a random player to the circle, stuns them and drains $30115s3 health every second for $30115d. Kill the Demon Chains to free them."
+    },
+    "30128": {
+      "text": "Deals $30128s1 Physical damage to the enemy with the most threat and another $30127s1 Fire damage every $30127t1 sec for $30127d."
+    },
+    "30129": {
+      "text": "Sets the ground on fire at a random player: $30129s1 Fire damage every $30129t1 sec for $30129d to everyone within 10 yards."
+    },
+    "30130": {
+      "text": "A random player has 30% less chance to hit with attacks and spells for $30130d."
+    },
+    "30131": {
+      "text": "Deals normal damage plus 365 to the enemy he is fighting and to one more next to them."
+    },
+    "30170": {
+      "hide": "told in Rain of Bones"
+    },
+    "30171": {
+      "name": "Fiendish Portals",
+      "text": "Two portals open and stay for the whole fight. Every 2.4 to 8 sec each lets out a Fiendish Imp, which casts Firebolt for $30050s1 Fire damage.",
+      "like": 0,
+      "icon": 30171
+    },
+    "30179": {
+      "hide": "the second of the Fiendish Portals"
+    },
+    "30210": {
+      "text": "Deals $30210s1 Fire damage to all enemies in front of him and another $30210s2 every $30210t2 sec for $30210d."
+    },
+    "30236": {
+      "name": "Astral Flares",
+      "text": "Calls an Astral Flare, which costs him 10% of his mana. Every second it deals $30235s1 Arcane damage to an enemy near it and jumps to up to two more.",
+      "icon": 30235,
+      "like": 30235
+    },
+    "30239": {
+      "hide": "told in Astral Flares"
+    },
+    "30240": {
+      "hide": "told in Astral Flares"
+    },
+    "30241": {
+      "hide": "told in Astral Flares"
+    },
+    "30254": {
+      "text": "Gets back $30254s1% of his mana every second for $30254d and takes 200% more damage. He does nothing else in that time."
+    },
+    "30282": {
+      "text": "Deals $30282s1 Fire damage to every player more than 40 yards away."
+    },
+    "30383": {
+      "text": "Deals $30383s1 Arcane damage to the enemy with the second highest threat within 45 yards. If there is none, he fires at the one he is fighting."
+    },
+    "30403": {
+      "text": "Each of his melee hits deals another $30403s1 Arcane damage. He calls no more Astral Flares."
+    },
+    "30407": {
+      "text": "All enemies take 500% more Arcane damage for $30407d."
+    },
+    "30463": {
+      "name": "Blue Beam",
+      "text": "Netherspite deals 1% more damage with each stack, one every second, unless a player blocks it. The player gains a stack every second: 5% more damage dealt, but 1% less healing taken and 8% more magic damage taken. After leaving the beam they cannot use it again for $38639d.",
+      "like": 30423,
+      "icon": 30463
+    },
+    "30464": {
+      "name": "Green Beam",
+      "text": "Heals Netherspite for 4000 every second, more with each stack, unless a player blocks it. The player gains a stack every second: 5% more healing done and 1% cheaper spells, but 200 less mana. After leaving the beam they cannot use it again for $38638d.",
+      "like": 30422,
+      "icon": 30464
+    },
+    "30465": {
+      "name": "Red Beam",
+      "text": "Netherspite attacks the player who stands in the beam. Every second they gain a stack: 1% less damage taken and 5 more defense, but 1000 less health from the 30000 extra health it gives. After leaving the beam they cannot use it again for $38637d.",
+      "like": 30421,
+      "icon": 30465
+    },
+    "30522": {
+      "text": "Deals $30523s1 Shadow damage to all enemies every $30522t1 sec until the portals close."
+    },
+    "30752": {
+      "text": "All enemies within 10 yards flee in fear for $30752d."
+    },
+    "30761": {
+      "text": "Stuns all enemies in front of him for $30761d."
+    },
+    "30768": {
+      "text": "Turns a random player into Little Red Riding Hood for $30756d. The Wolf chases them. They run 50% faster, but have no armor and cannot attack or cast."
+    },
+    "30815": {
+      "text": "Deals $30815s1 Physical damage to a player behind him and knocks them back."
+    },
+    "30817": {
+      "text": "Deals 110% weapon damage to a random player in melee range and to one more next to them."
+    },
+    "30822": {
+      "text": "Deals weapon damage plus $30822s1 and lowers all stats by 10% for $30822d. Stacks up to 8 times."
+    },
+    "30841": {
+      "text": "Increases his Physical damage by $30841s1% and his attack speed by $30841s2% for $30841d."
+    },
+    "30843": {
+      "text": "Up to 5 random players, not the one he is fighting, are left with 1 health and cannot be healed. After $30843d they get the health back that they had."
+    },
+    "30854": {
+      "text": "Deals $30854s1 Shadow damage every $30854t1 sec for $30854d."
+    },
+    "30857": {
+      "text": "Takes an axe in each hand and strikes with both, until 30% health.",
+      "icon": 26679,
+      "like": 0
+    },
+    "30858": {
+      "name": "Flying Axes",
+      "text": "He throws his axes away. They fight on their own for the rest of the fight, against a random player, and pick a new one every 7.5 to 20 sec.",
+      "icon": 26679,
+      "like": 0
+    },
+    "30878": {
+      "text": "Heals herself for $30878s1. When Romulo fights beside her, she may heal him instead."
+    },
+    "30887": {
+      "text": "Increases her Holy damage by 50% and her casting speed by 50% for $30887d."
+    },
+    "30889": {
+      "text": "Stuns a random player for $30889d."
+    },
+    "30890": {
+      "text": "Deals $30890s1 Holy damage to a random player and another $30890s2 every second for $30890d."
+    },
+    "30901": {
+      "text": "Lowers the armor of the enemy he is fighting by 1000 for $30901d. Stacks up to 5 times."
+    },
+    "30907": {
+      "text": "Julianne falls, and Romulo comes on stage. When he falls too, both get up again with full health and fight together. Then the second one has to fall within 10 sec of the first, or the first gets up again.",
+      "icon": 30822,
+      "like": 0
+    },
+    "31012": {
+      "text": "Deals $31012s1 Frost damage to a random player."
+    },
+    "31014": {
+      "text": "Her dog Tito joins the fight. Every 10 sec he yips at the enemy he is fighting, who then cannot attack or cast for $31015d.",
+      "like": 0,
+      "icon": 31014
+    },
+    "31043": {
+      "text": "Deals normal damage plus $31043s1 to the enemy he is fighting and up to two more next to them."
+    },
+    "31069": {
+      "text": "Silences a random player for $31069d and drains $31069s2 mana."
+    },
+    "31075": {
+      "text": "Fire confuses him: he wanders around for $31075d.",
+      "when": "10% chance each time a Fire spell hits him"
+    },
+    "31086": {
+      "text": "Tinhead rusts and moves 10% slower for $31086d. Stacks up to 8 times.",
+      "when": "every 6 sec, eight times in all"
+    },
+    "32334": {
+      "name": "Cyclone",
+      "text": "A cyclone wanders over the stage for 15 sec and throws anyone it touches into the air.",
+      "like": 0,
+      "icon": 32334
+    },
+    "32337": {
+      "text": "Deals $32337s1 Nature damage to the enemy she is fighting and jumps to up to 4 more. Each jump deals 10% less."
+    },
+    "32445": {
+      "text": "Deals $32445s1 Holy damage to a random player and jumps on to others, up to 10 in all. Each jump deals 40% more."
+    },
+    "32453": {
+      "text": "Gives him back $32453s1 mana."
+    },
+    "32965": {
+      "text": "Attacks 75% faster and deals $32963s1 Shadow damage to all enemies within 60 yards every 2 sec."
+    },
+    "33814": {
+      "name": "Infernals",
+      "text": "An infernal falls from the sky and stays where it lands for 3 min. After 4 sec it starts to burn: $30860s1 Fire damage every second to all enemies within 20 yards. It cannot be killed.",
+      "like": 0,
+      "icon": 33814
+    },
+    "37057": {
+      "hide": "the Smoking Blast at a random player"
+    },
+    "37063": {
+      "text": "A zone of darkness opens under a random player for $37063d. It deals $28865s1 Shadow damage every 2.5 sec to everyone within 2 yards."
+    },
+    "37098": {
+      "name": "Rain of Bones",
+      "text": "At 75%, 50% and 25% health Nightbane takes off for about 40 sec. Bones rain on the spot where a random player stood: $37091s2 Physical damage every 0.4 sec for $37098d to everyone within 6 yards. Five Restless Skeletons get up there and attack."
+    },
+    "37406": {
+      "name": "Footman and Grunt",
+      "text": "Heroic Blow, Vicious Strike: $37406s1 damage to the piece in front. Shield Block, Weapon Deflection: absorbs $37414s1 Physical damage for $37414d."
+    },
+    "37427": {
+      "name": "Water Elemental and Daemon",
+      "text": "Geyser, Hellfire: $37427s1 damage to all enemy pieces around it. Water Shield, Fire Shield: takes 50% less damage for $37432d."
+    },
+    "37453": {
+      "name": "Charger and Wolf",
+      "text": "Smash, Bite: $37453s1 damage to the piece in front. Stomp, Howl: the three pieces in front deal 50% less Physical damage for $37498d."
+    },
+    "37455": {
+      "name": "Heal the King",
+      "text": "Medivh's king gets all his health back.",
+      "like": 0,
+      "icon": 37455
+    },
+    "37459": {
+      "name": "Cleric and Necrolyte",
+      "text": "Holy Lance, Shadow Spear: $37459s1 damage to the pieces on the three spaces in front. Healing, Shadow Mend: heals one piece for $37455s1."
+    },
+    "37462": {
+      "name": "Conjurer and Warlock",
+      "text": "Elemental Blast, Fireball: $37462s1 damage to one piece. Rain of Fire, Poison Cloud: $37465s1 damage every $37465t1 sec for $37465d to all enemy pieces in a small area."
+    },
+    "37471": {
+      "name": "King Llane and Warchief Blackhand",
+      "text": "Heroism, Bloodlust: all friendly pieces nearby deal $37471s1% more damage for $37471d. Sweep, Cleave: $37474s1 damage to up to three pieces next to him. The side that loses its king loses the game."
+    },
+    "38523": {
+      "text": "Deals $38524s1 Arcane damage to all enemies in a cone towards a random player and knocks them back.",
+      "like": 38524
+    },
+    "38549": {
+      "text": "Increases his damage by $38549s1% until the portals close."
+    },
+    "38684": {
+      "hide": "his roar with Nether Infusion"
+    },
+    "38688": {
+      "text": "Increases his damage by $38688s1% for the rest of the fight."
+    },
+    "39095": {
+      "text": "A random player, not the one he is fighting, takes $39095s1% more damage for $39095d."
+    },
+    "39339": {
+      "text": "One to four of Medivh's pieces deal $39339s2% more damage for $39339d."
+    },
+    "39345": {
+      "text": "Fire burns for $39345d under up to three of your pieces. It deals $39384s1 Fire damage every 5 sec to any piece that stays in it."
+    },
+    "39833": {
+      "name": "Banish",
+      "text": "The portals close. For 30 sec Netherspite stays where he is and uses Netherbreath. Then he forgets all threat and the portals open again, often in other places.",
+      "icon": 39833,
+      "like": 0
     },
     "49576": {
       "text": "Death Knights: Nefarian pulls every player to him.",
