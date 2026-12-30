@@ -92,3 +92,11 @@ CREATE TEMPORARY TABLE _i569_vis12 SELECT * FROM spellvisual WHERE id = 11055;
 UPDATE _i569_vis12 SET id = 90228, cast_kit = 90235;
 INSERT INTO spellvisual SELECT * FROM _i569_vis12;
 DROP TEMPORARY TABLE _i569_vis12;
+
+-- == Cookie, all difficulties ==
+-- 90229 Feast Table: clone of stock 147 (Cookie's Cooking: food heal at the end), he eats a leg of meat.
+DELETE FROM spellvisual WHERE id = 90229;
+CREATE TEMPORARY TABLE _i569_vis13 SELECT * FROM spellvisual WHERE id = 147;
+UPDATE _i569_vis13 SET id = 90229, precast_kit = 90236, cast_kit = 90237;
+INSERT INTO spellvisual SELECT * FROM _i569_vis13;
+DROP TEMPORARY TABLE _i569_vis13;

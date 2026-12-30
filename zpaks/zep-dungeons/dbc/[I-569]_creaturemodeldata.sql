@@ -10,3 +10,17 @@ UPDATE _i569_cmd SET id = 950091, model_path = 'World\\Generic\\Dwarf\\Passive D
   geo_box_min_x = -0.31, geo_box_min_y = -0.36, geo_box_min_z = 0, geo_box_max_x = 0.31, geo_box_max_y = 0.35, geo_box_max_z = 0.97;
 INSERT INTO creaturemodeldata SELECT * FROM _i569_cmd;
 DROP TEMPORARY TABLE _i569_cmd;
+
+-- Cookie's dishes (all difficulties); the boxes are those of the same models in gameobjectdisplayinfo (566, 564, 563).
+DELETE FROM creaturemodeldata WHERE id BETWEEN 950092 AND 950094;
+CREATE TEMPORARY TABLE _i569_cmd2 SELECT * FROM creaturemodeldata WHERE id = 2884;
+UPDATE _i569_cmd2 SET id = 950092, model_path = 'World\\Generic\\Human\\Passive Doodads\\Food\\RoastBoarPlatter_nocollision.mdx', collision_width = 0.9, collision_height = 1.25,
+  geo_box_min_x = -1.12, geo_box_min_y = -1.66, geo_box_min_z = 0, geo_box_max_x = 1.01, geo_box_max_y = 1.28, geo_box_max_z = 1.25;
+INSERT INTO creaturemodeldata SELECT * FROM _i569_cmd2;
+UPDATE _i569_cmd2 SET id = 950093, model_path = 'World\\Generic\\Human\\Passive Doodads\\Food\\FishPlatter01.mdx', collision_width = 0.7, collision_height = 0.5,
+  geo_box_min_x = -0.75, geo_box_min_y = -0.97, geo_box_min_z = 0, geo_box_max_x = 0.75, geo_box_max_y = 0.97, geo_box_max_z = 0.36;
+INSERT INTO creaturemodeldata SELECT * FROM _i569_cmd2;
+UPDATE _i569_cmd2 SET id = 950094, model_path = 'World\\Generic\\Human\\Passive Doodads\\Food\\GoldFruitBowl01.mdx', collision_width = 0.55, collision_height = 0.55,
+  geo_box_min_x = -0.54, geo_box_min_y = -0.66, geo_box_min_z = -0.11, geo_box_max_x = 0.59, geo_box_max_y = 0.64, geo_box_max_z = 0.52;
+INSERT INTO creaturemodeldata SELECT * FROM _i569_cmd2;
+DROP TEMPORARY TABLE _i569_cmd2;

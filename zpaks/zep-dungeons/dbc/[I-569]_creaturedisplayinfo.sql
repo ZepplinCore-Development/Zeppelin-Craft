@@ -6,3 +6,14 @@ INSERT INTO creaturedisplayinfo SELECT * FROM _i569_cdi;
 UPDATE _i569_cdi SET id = 900791, model_id = 950091;
 INSERT INTO creaturedisplayinfo SELECT * FROM _i569_cdi;
 DROP TEMPORARY TABLE _i569_cdi;
+
+-- Cookie's dishes: 900792 roast boar, 900793 fish platter, 900794 fruit bowl (models 950092-950094).
+DELETE FROM creaturedisplayinfo WHERE id BETWEEN 900792 AND 900794;
+CREATE TEMPORARY TABLE _i569_cdi2 SELECT * FROM creaturedisplayinfo WHERE id = 26252;
+UPDATE _i569_cdi2 SET id = 900792, model_id = 950092, creature_model_scale = 1;
+INSERT INTO creaturedisplayinfo SELECT * FROM _i569_cdi2;
+UPDATE _i569_cdi2 SET id = 900793, model_id = 950093;
+INSERT INTO creaturedisplayinfo SELECT * FROM _i569_cdi2;
+UPDATE _i569_cdi2 SET id = 900794, model_id = 950094;
+INSERT INTO creaturedisplayinfo SELECT * FROM _i569_cdi2;
+DROP TEMPORARY TABLE _i569_cdi2;

@@ -111,3 +111,16 @@ CREATE TEMPORARY TABLE _i569_kit13 SELECT * FROM spellvisualkit WHERE id = 10198
 UPDATE _i569_kit13 SET id = 90235, anim_id = 4294967295;
 INSERT INTO spellvisualkit SELECT * FROM _i569_kit13;
 DROP TEMPORARY TABLE _i569_kit13;
+
+-- == Cookie, all difficulties: Feast Table ==
+-- 90236 eating: a leg of meat (stock effect 3537) in his hand, eating sound (the script plays the eat emote every 1.5 s).
+-- 90237 the last bite: stock 237 with the meat in place of the red potion.
+DELETE FROM spellvisualkit WHERE id IN (90236, 90237);
+CREATE TEMPORARY TABLE _i569_kit14 SELECT * FROM spellvisualkit WHERE id = 660;
+UPDATE _i569_kit14 SET id = 90236, base_effect = 0, right_hand_effect = 3537, sound_id = 45;
+INSERT INTO spellvisualkit SELECT * FROM _i569_kit14;
+DROP TEMPORARY TABLE _i569_kit14;
+CREATE TEMPORARY TABLE _i569_kit15 SELECT * FROM spellvisualkit WHERE id = 237;
+UPDATE _i569_kit15 SET id = 90237, right_weapon_effect = 0, right_hand_effect = 3537, sound_id = 45;
+INSERT INTO spellvisualkit SELECT * FROM _i569_kit15;
+DROP TEMPORARY TABLE _i569_kit15;
