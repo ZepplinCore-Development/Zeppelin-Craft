@@ -611,7 +611,9 @@ def run(zpak: Path, tools: Path, preview: Path = None):
         done += _write(zpak, {name + '.M2': build_countdown(tools, name, cfg), name + '00.SKIN': countdown_skin(tools)})
     for name, im in images.items():
         for root in ('source-assets', 'parsed-assets'):
-            write_blp_dxt(im, zpak / 'mpq' / root / (name.replace('\\', '/') + '.BLP'), 'DXT5')
+            # the client draws a projected picture on every whole triangle its box touches and stretches the texture's edge over
+            # the rest, so an edge texel that is not clear in some mip level becomes a line or a tint outside the picture
+            write_blp_dxt(im, zpak / 'mpq' / root / (name.replace('\\', '/') + '.BLP'), 'DXT5', clear_border=name in spec['decals'])
         done.append(name + '.BLP')
         if preview:
             preview.mkdir(parents=True, exist_ok=True)

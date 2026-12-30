@@ -42,15 +42,26 @@ def read_blp(path) -> Image.Image:
     return Image.fromarray(arr.astype(np.uint8), 'RGBA')
 
 
-def write_blp_dxt(img: Image.Image, path, pixel_format: str = 'DXT1') -> None:
+def write_blp_dxt(img: Image.Image, path, pixel_format: str = 'DXT1', clear_border: bool = False) -> None:
     """Write a BLP2 (compression 2) with a full mip chain.
 
     DXT1 -> alphaDepth 0 (opaque bakes, like the HD pack's own NPC bakes);
     DXT5 -> alphaDepth 8 / alphaType 7.
+    clear_border -> the outermost texels of EVERY mip level are transparent (projected ground pictures: the client stretches
+    them over the whole triangle below).
     """
     img = img.convert('RGBA')
+
+    def bordered(im):
+        if clear_border:
+            mask = Image.new('L', im.size, 0)
+            if min(im.size) > 2:
+                mask.paste(im.getchannel('A').crop((1, 1, im.width - 1, im.height - 1)), (1, 1))
+            im.putalpha(mask)
+        return im
+
     w, h = img.size
-    levels, lw, lh, im = [], w, h, img
+    levels, lw, lh, im = [], w, h, bordered(img.copy())
     while len(levels) < 16:
         buf = io.BytesIO()
         im.save(buf, format='DDS', pixel_format=pixel_format)
@@ -58,7 +69,7 @@ def write_blp_dxt(img: Image.Image, path, pixel_format: str = 'DXT1') -> None:
         if lw == 1 and lh == 1:
             break
         lw, lh = max(1, lw // 2), max(1, lh // 2)
-        im = img.resize((lw, lh), Image.LANCZOS)
+        im = bordered(img.resize((lw, lh), Image.LANCZOS))
     adepth, atype = (0, 0) if pixel_format == 'DXT1' else (8, 7)
     hdr = bytearray(b'BLP2' + struct.pack('<I', 1) + bytes([2, adepth, atype, 1]) + struct.pack('<II', w, h))
     offs, sizes, o = [], [], 148 + 1024
