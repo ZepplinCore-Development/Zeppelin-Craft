@@ -1107,16 +1107,20 @@ local BabbleFaction = AtlasLoot_GetLocaleLibBabble("LibBabble-Faction-3.0")
     { 1, 0, "RoM_stellar_dice", "=q6=Mythic Verek", "=q5=CHANCE TO DROP"};
     { 2, 66202, "", "=q4=Azeroth Mythic Armor Cache", "=ds=#e10#", "", "25.0%" };
     { 3, 66203, "", "=q4=Azeroth Mythic Weapon Cache", "=ds=#e10#", "", "25.0%" };
-    { 4, 69929, "", "=q4=Verek's Leash", "=ds=#a3#", "", "13.0%" };
-    { 5, 69530, "", "=q4=Verek's Collar", "=ds=#s2#", "", "12.0%" };
+    { 4, 59903, "", "=q4=Pelt of Verek", "=ds=#a1#", "", "13.0%" };
+    { 5, 69929, "", "=q4=Verek's Leash", "=ds=#a3#", "", "13.0%" };
+    { 6, 59902, "", "=q4=Verek's Fang", "=ds=#w4#", "", "12.0%" };
+    { 7, 69530, "", "=q4=Verek's Collar", "=ds=#s2#", "", "12.0%" };
 	};
 
 	AtlasLoot_Data["BRDVerekHEROIC"] = {
     { 1, 0, "RoM_stellar_dice", "=q6=Heroic Verek", "=q5=CHANCE TO DROP"};
     { 2, 66200, "", "=q4=Azeroth Heroic Armor Cache", "=ds=#e10#", "", "25.0%" };
     { 3, 66201, "", "=q4=Azeroth Heroic Weapon Cache", "=ds=#e10#", "", "25.0%" };
-    { 4, 66929, "", "=q4=Verek's Leash", "=ds=#a3#", "", "13.0%" };
-    { 5, 66530, "", "=q4=Verek's Collar", "=ds=#s2#", "", "12.0%" };
+    { 4, 59901, "", "=q4=Pelt of Verek", "=ds=#a1#", "", "13.0%" };
+    { 5, 66929, "", "=q4=Verek's Leash", "=ds=#a3#", "", "13.0%" };
+    { 6, 59900, "", "=q4=Verek's Fang", "=ds=#w4#", "", "12.0%" };
+    { 7, 66530, "", "=q4=Verek's Collar", "=ds=#s2#", "", "12.0%" };
 	};
 
 	AtlasLoot_Data["BRDFineousDarkvire"] = {
