@@ -57,10 +57,13 @@ WHERE (`effect_apply_aura_name_1` = 78
 --             (Argent ponies — speed adapts to your riding skill, not level)
 --    These four use the non-scaling $<groundspeedfixed>/$<groundspeedfixed2>
 --    variables instead (set below); see [F-005]_spelldescriptionvariables.sql.
+--    The per-level part counts from the higher of base_level and spell_level, so a
+--    spell_level above 20 makes the mount slower (ACI-658: the class chargers had 40 / 55).
 -- ============================================================================
 UPDATE `spell` SET
     `max_level` = 60,
     `base_level` = 20,
+    `spell_level` = LEAST(`spell_level`, 20),
     `effect_real_points_per_level_2` = '2.0000000000000000',
     `effect_base_points_2` = 19
 WHERE (`effect_apply_aura_name_1` = 78
