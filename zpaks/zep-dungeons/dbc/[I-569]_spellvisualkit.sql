@@ -198,3 +198,16 @@ INSERT INTO spellvisualkit SELECT * FROM _i569_kit24;
 UPDATE _i569_kit24 SET id = 90252, anim_id = 107, base_effect = 0, left_weapon_effect = 0, right_weapon_effect = 0, sound_id = 13913;
 INSERT INTO spellvisualkit SELECT * FROM _i569_kit24;
 DROP TEMPORARY TABLE _i569_kit24;
+
+-- == Edwin VanCleef, Mythic only: Vanish and Ambush ==
+-- 90253 the smoke where he disappears and comes back: stock 404 (Vanish) without its animation, sent by the script to a helper
+--   creature. 90254 the mark on the ground (90139).
+DELETE FROM spellvisualkit WHERE id IN (90253, 90254);
+CREATE TEMPORARY TABLE _i569_kit25 SELECT * FROM spellvisualkit WHERE id = 404;
+UPDATE _i569_kit25 SET id = 90253, anim_id = 4294967295;
+INSERT INTO spellvisualkit SELECT * FROM _i569_kit25;
+DROP TEMPORARY TABLE _i569_kit25;
+CREATE TEMPORARY TABLE _i569_kit26 SELECT * FROM spellvisualkit WHERE id = 90233;
+UPDATE _i569_kit26 SET id = 90254, base_effect = 90139;
+INSERT INTO spellvisualkit SELECT * FROM _i569_kit26;
+DROP TEMPORARY TABLE _i569_kit26;

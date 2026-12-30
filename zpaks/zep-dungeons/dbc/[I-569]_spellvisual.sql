@@ -169,3 +169,15 @@ CREATE TEMPORARY TABLE _i569_vis21 SELECT * FROM spellvisual WHERE id = 13008;
 UPDATE _i569_vis21 SET id = 90242;
 INSERT INTO spellvisual SELECT * FROM _i569_vis21;
 DROP TEMPORARY TABLE _i569_vis21;
+
+-- == Edwin VanCleef, Mythic only: Vanish and Ambush ==
+-- 90244 the mark, 90245 his stab: cast kit of the rogue's Ambush, 90246 the hit: impact kit of the rogue's Ambush.
+DELETE FROM spellvisual WHERE id BETWEEN 90244 AND 90246;
+CREATE TEMPORARY TABLE _i569_vis22 SELECT * FROM spellvisual WHERE id = 8182;
+UPDATE _i569_vis22 SET id = 90244, precast_kit = 0, cast_kit = 0, state_kit = 90254;
+INSERT INTO spellvisual SELECT * FROM _i569_vis22;
+UPDATE _i569_vis22 SET id = 90245, cast_kit = 253, state_kit = 0;
+INSERT INTO spellvisual SELECT * FROM _i569_vis22;
+UPDATE _i569_vis22 SET id = 90246, cast_kit = 0, impact_kit = 410;
+INSERT INTO spellvisual SELECT * FROM _i569_vis22;
+DROP TEMPORARY TABLE _i569_vis22;

@@ -199,6 +199,30 @@ def paint_molten(n, box, start, length, half_width, seed=1, **_):
     return _rgba(rgb, inside * .97)
 
 
+def _dagger(u, v):
+    """Coverage of a 4.8 yd dagger: u along the blade (guard at 0, point at 3.3), v = distance from its axis."""
+    width = np.where(u < 2.0, .36, .36 * np.clip((3.3 - u) / 1.3, 0, 1))
+    blade = (1 - _smooth(v, width - .05, width + .03)) * (u > 0) * (u < 3.3)
+    guard = (1 - _smooth(np.abs(u + .12), .12, .18)) * (1 - _smooth(v, .72, .8))
+    grip = (1 - _smooth(v, .13, .19)) * (u > -1.5) * (u < 0)
+    return np.maximum(np.maximum(blade, guard), grip)
+
+
+def paint_ambushring(n, half, radius, knives=8, **_):
+    """Danger area: a red ring whose outer edge is at `radius`, faint red fill, daggers that point at the middle."""
+    r, ang = _polar(n, half)
+    inside = 1 - _smooth(r, radius - .1, radius)
+    fill = inside * (.18 + .20 * _smooth(r, radius * .3, radius))
+    line = inside * _smooth(r, radius - .34, radius - .22)
+    step = 2 * math.pi / knives
+    turn = (ang + step / 2) % step - step / 2
+    size = radius / 6.4                                    # guard at .74 radius, point at .22
+    knife = _dagger((radius * .74 - r * np.cos(turn)) / size, np.abs(r * np.sin(turn)) / size) * inside
+    m = np.maximum(line, knife)[..., None]
+    a = np.maximum(np.maximum(fill, .95 * line), .85 * knife)
+    return _rgba((1 - m) * np.array([205, 22, 10]) + m * np.array([255, 130, 50]), a)
+
+
 def paint_knifecone(n, box, radius, angle, knives=9, **_):
     """Danger cone along +X, `angle` degrees wide, `radius` yards from its tip at the caster: red fill, bright edges, daggers
     that point outward in a fan. Rows run along X as in paint_lane."""
@@ -216,11 +240,7 @@ def paint_knifecone(n, box, radius, angle, knives=9, **_):
     k = np.clip(np.round((ang + half) / step - .5), 0, knives - 1)
     turn = ang - (-half + step * (k + .5))
     u, v = r * np.cos(turn) - radius * .72, np.abs(r * np.sin(turn))
-    width = np.where(u < 2.0, .36, .36 * np.clip((3.3 - u) / 1.3, 0, 1))
-    blade = (1 - _smooth(v, width - .05, width + .03)) * (u > 0) * (u < 3.3)
-    guard = (1 - _smooth(np.abs(u + .12), .12, .18)) * (1 - _smooth(v, .72, .8))
-    grip = (1 - _smooth(v, .13, .19)) * (u > -1.5) * (u < 0)
-    knife = np.maximum(np.maximum(blade, guard), grip) * inside
+    knife = _dagger(u, v) * inside
     m = np.maximum(line, knife)[..., None]
     a = np.maximum(np.maximum(fill, .95 * line), .85 * knife)
     return _rgba((1 - m) * np.array([205, 22, 10]) + m * np.array([255, 130, 50]), a)
@@ -379,7 +399,7 @@ def paint_glow(n, half, radius, **_):
 
 
 PAINT = {'fuse': paint_fuse, 'glow': paint_glow, 'pool': paint_pool, 'burning': paint_burning, 'sawring': paint_sawring, 'dashring': paint_dashring,
-         'anchorring': paint_anchorring, 'knifecone': paint_knifecone, 'lane': paint_lane, 'molten': paint_molten,
+         'anchorring': paint_anchorring, 'knifecone': paint_knifecone, 'ambushring': paint_ambushring, 'lane': paint_lane, 'molten': paint_molten,
          'stew': paint_stew, 'rotring': paint_rotring, 'rotpuddle': paint_rotpuddle}
 FONT = '/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf'
 SHEET = (4, 2)                                       # countdown cells: numbers from `seconds` down, then empty

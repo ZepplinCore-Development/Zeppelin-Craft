@@ -88,3 +88,11 @@ CREATE TEMPORARY TABLE _i569_evn9 SELECT * FROM spellvisualeffectname WHERE id =
 UPDATE _i569_evn9 SET id = 90138, name = 'Fan of Knives Cone (I-569)', file_name = 'SPELLS\\Zep_KnifeCone.mdx', scale = 1, min_allowed_scale = 1, max_allowed_scale = 1;
 INSERT INTO spellvisualeffectname SELECT * FROM _i569_evn9;
 DROP TEMPORARY TABLE _i569_evn9;
+
+-- == Edwin VanCleef, Mythic only: Vanish and Ambush ==
+-- 90139 the mark on the ground (5 yd ring).
+DELETE FROM spellvisualeffectname WHERE id = 90139;
+CREATE TEMPORARY TABLE _i569_evn10 SELECT * FROM spellvisualeffectname WHERE id = 3434;
+UPDATE _i569_evn10 SET id = 90139, name = 'Ambush Mark (I-569)', file_name = 'SPELLS\\Zep_AmbushRing.mdx', scale = 1, min_allowed_scale = 1, max_allowed_scale = 1;
+INSERT INTO spellvisualeffectname SELECT * FROM _i569_evn10;
+DROP TEMPORARY TABLE _i569_evn10;
