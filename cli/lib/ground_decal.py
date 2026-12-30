@@ -331,7 +331,7 @@ def paint_fuse(n, box, length, half_width, **_):
     x = (box[0] + (np.arange(rows) + .5) / rows * (box[1] - box[0]))[:, None]
     y = (-box[2] + (np.arange(cols) + .5) / cols * 2 * box[2])[None, :]
     d = np.abs(y)
-    ends = 1 - _smooth(np.abs(x), length / 2, length / 2 + .02)
+    ends = 1 - _smooth(np.abs(x), length / 2 + .03, length / 2 + .07)      # pieces overlap a little, or a thin gap shows at each joint
     rope = 1 - _smooth(d, half_width - .02, half_width + .02)
     twist = .5 + .5 * np.sin(2 * np.pi * (6 * x + 2.2 * y / half_width / 2))
     light = (.55 + .45 * twist) * (1 - .45 * (d / half_width).clip(0, 1) ** 2)
