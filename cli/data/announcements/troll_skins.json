@@ -1,0 +1,289 @@
+{
+ "key": "troll_skins",
+ "kicker": "New feature",
+ "title": "New Troll Looks",
+ "opener": "Trolls can now be Dark Trolls or Sand Trolls, with war paint for face and body and a choice of tusks at character creation.",
+ "blurb": "Trolls have many more looks to choose from when you create a character.",
+ "points": [
+  "Two new sub-races, Dark Troll and Sand Troll, each with skin colours of their own",
+  "New skin colours for the Darkspear too",
+  "Face paint in many colours: war masks, skulls, stripes and more, with different sets for each sub-race",
+  "Dark Trolls and Sand Trolls can paint their bodies as well",
+  "Males pick their tusks (5 styles) separately from the paint"
+ ],
+ "sheets": [
+  {
+   "file": "/workspace/project/quest-renders/announcements/models/acf230h/subraces.png",
+   "race": 8,
+   "cols": 4,
+   "tiles": [
+    {
+     "sex": 1,
+     "skin": 31,
+     "face": 1,
+     "hair": 1,
+     "hair_colour": 2,
+     "mark": 20,
+     "eye": 0,
+     "features": {},
+     "label": "Darkspear",
+     "centre": 2.3,
+     "half": 0.25,
+     "x": -0.06
+    },
+    {
+     "sex": 1,
+     "skin": 25,
+     "face": 4,
+     "hair": 3,
+     "hair_colour": 16,
+     "mark": 11,
+     "eye": 2,
+     "features": {},
+     "label": "Dark Troll",
+     "centre": 2.3,
+     "half": 0.25,
+     "x": -0.06
+    },
+    {
+     "sex": 1,
+     "skin": 36,
+     "face": 2,
+     "hair": 2,
+     "hair_colour": 9,
+     "mark": 4,
+     "eye": 1,
+     "features": {},
+     "label": "Sand Troll",
+     "centre": 2.3,
+     "half": 0.25,
+     "x": -0.06
+    },
+    {
+     "sex": 1,
+     "skin": 40,
+     "face": 5,
+     "hair": 4,
+     "hair_colour": 14,
+     "mark": 13,
+     "eye": 3,
+     "features": {},
+     "label": "Sand Troll",
+     "centre": 2.3,
+     "half": 0.25,
+     "x": -0.06
+    },
+    {
+     "sex": 0,
+     "skin": 2,
+     "face": 0,
+     "hair": 2,
+     "hair_colour": 5,
+     "mark": 1,
+     "eye": 0,
+     "features": {
+      "0": 0
+     },
+     "label": "Darkspear",
+     "centre": 2.1,
+     "half": 0.3,
+     "x": 0.18
+    },
+    {
+     "sex": 0,
+     "skin": 26,
+     "face": 2,
+     "hair": 3,
+     "hair_colour": 7,
+     "mark": 72,
+     "eye": 1,
+     "features": {
+      "0": 3
+     },
+     "label": "Dark Troll",
+     "centre": 2.1,
+     "half": 0.3,
+     "x": 0.18
+    },
+    {
+     "sex": 0,
+     "skin": 36,
+     "face": 4,
+     "hair": 5,
+     "hair_colour": 17,
+     "mark": 42,
+     "eye": 2,
+     "features": {
+      "0": 4
+     },
+     "label": "Sand Troll",
+     "centre": 2.1,
+     "half": 0.3,
+     "x": 0.18
+    },
+    {
+     "sex": 0,
+     "skin": 40,
+     "face": 1,
+     "hair": 1,
+     "hair_colour": 3,
+     "mark": 28,
+     "eye": 3,
+     "features": {
+      "0": 1
+     },
+     "label": "Sand Troll",
+     "centre": 2.1,
+     "half": 0.3,
+     "x": 0.18
+    }
+   ]
+  },
+  {
+   "file": "/workspace/project/quest-renders/announcements/models/acf230h/tusks_paint.png",
+   "race": 8,
+   "cols": 4,
+   "tiles": [
+    {
+     "sex": 0,
+     "skin": 20,
+     "face": 0,
+     "hair": 0,
+     "hair_colour": 1,
+     "mark": 0,
+     "eye": 3,
+     "features": {
+      "0": 0
+     },
+     "label": "",
+     "centre": 2.1,
+     "half": 0.3,
+     "x": 0.18
+    },
+    {
+     "sex": 0,
+     "skin": 1,
+     "face": 1,
+     "hair": 3,
+     "hair_colour": 19,
+     "mark": 53,
+     "eye": 0,
+     "features": {
+      "0": 1
+     },
+     "label": "",
+     "centre": 2.1,
+     "half": 0.3,
+     "x": 0.18
+    },
+    {
+     "sex": 0,
+     "skin": 5,
+     "face": 3,
+     "hair": 1,
+     "hair_colour": 3,
+     "mark": 19,
+     "eye": 1,
+     "features": {
+      "0": 2
+     },
+     "label": "",
+     "centre": 2.1,
+     "half": 0.3,
+     "x": 0.18
+    },
+    {
+     "sex": 0,
+     "skin": 27,
+     "face": 10,
+     "hair": 5,
+     "hair_colour": 21,
+     "mark": 17,
+     "eye": 2,
+     "features": {
+      "0": 3
+     },
+     "label": "",
+     "centre": 2.1,
+     "half": 0.3,
+     "x": 0.18
+    },
+    {
+     "sex": 0,
+     "skin": 24,
+     "face": 4,
+     "hair": 2,
+     "hair_colour": 5,
+     "mark": 65,
+     "eye": 1,
+     "features": {
+      "0": 4
+     },
+     "label": "",
+     "centre": 2.1,
+     "half": 0.3,
+     "x": 0.18
+    },
+    {
+     "sex": 0,
+     "skin": 30,
+     "face": 2,
+     "hair": 4,
+     "hair_colour": 13,
+     "mark": 75,
+     "eye": 3,
+     "features": {
+      "0": 0
+     },
+     "label": "",
+     "centre": 2.1,
+     "half": 0.3,
+     "x": 0.18
+    },
+    {
+     "sex": 0,
+     "skin": 33,
+     "face": 0,
+     "hair": 2,
+     "hair_colour": 15,
+     "mark": 34,
+     "eye": 0,
+     "features": {
+      "0": 1
+     },
+     "label": "",
+     "centre": 2.1,
+     "half": 0.3,
+     "x": 0.18
+    },
+    {
+     "sex": 0,
+     "skin": 39,
+     "face": 10,
+     "hair": 1,
+     "hair_colour": 9,
+     "mark": 60,
+     "eye": 2,
+     "features": {
+      "0": 3
+     },
+     "label": "",
+     "centre": 2.1,
+     "half": 0.3,
+     "x": 0.18
+    }
+   ]
+  }
+ ],
+ "shots": [
+  {
+   "file": "/workspace/project/quest-renders/announcements/models/acf230h/subraces.png",
+   "caption": "The three sub-races"
+  },
+  {
+   "file": "/workspace/project/quest-renders/announcements/models/acf230h/tusks_paint.png",
+   "caption": "Tusks and face paint, mixed freely"
+  }
+ ],
+ "issue": "ACF-230H"
+}

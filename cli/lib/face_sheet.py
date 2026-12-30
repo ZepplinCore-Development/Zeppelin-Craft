@@ -17,6 +17,8 @@ The textures and geosets are the live DBC's and the shipped HD model's; the body
 (the females' rest pose has closed eyes). Draws head shots only: no armour, no eye glow. Whether a
 sub-race offers a skin, eye or marking is glue data (CHAR_CREATE_SUBRACES, CHAR_CREATE_MARK_GATES in
 CharacterCreate.lua): check it by hand.
+Faces and hair rows are not checked either: flag 0x4 in charsections = death knights only (their faces have painted
+glowing eyes), a hair row without 0x1 (flag 18) has no creator flag. Pick rows with 0x1 and without 0x4.
 """
 import importlib
 import os
