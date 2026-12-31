@@ -63,15 +63,13 @@ UPDATE `skilllineability` SET `skill_line` = 9001
 WHERE `id` IN (8764, 8765, 8766, 8767, 8769, 8770, 13295, 13297, 20070, 20071);
 
 -- Spirit Communion (active 900185) on Restoration skill line (374), trainer-learned at L12
--- Passive (900183) is taught via spell_linked_spell type=2 when active is learned —
--- acquire_method=0 here keeps it off the auto-learn path so low-level shamans don't
--- get the Spirited proc before they have the active to consume it.
--- Only the active (900185) needs an SLA — the passive (900183) is taught via
--- spell_linked_spell type=2 when 900185 is learned, and is hidden from the
--- spellbook via attributes_ex_4 = 0x8000 (NOT_IN_SPELLBOOK) on the spell.
+-- Passive (900183): acquire_method 2 = the server gives it to every Shaman with the skill, at login
+-- too (not saved in character_spell). It procs only once 900185 is known: `conditions` row in
+-- sql/zz_[F-164H]_shaman_guardian_spells.sql. Hidden from the spellbook (attributes_ex_4 0x8000).
 DELETE FROM `skilllineability` WHERE `id` IN (200083, 200084);
 INSERT INTO `skilllineability` (`id`, `skill_line`, `spell_id`, `required_races`, `required_classes`, `excluded_races`, `excluded_classes`, `min_skill_value`, `spell_parent_id`, `acquire_method`, `skill_grey_level`, `skill_yellow_level`, `character_points_1`, `character_points_2`) VALUES
-(200083, 374, 900185, 0, 64, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+(200083, 374, 900185, 0, 64, 0, 0, 0, 0, 0, 0, 0, 0, 0),
+(200084, 374, 900183, 0, 64, 0, 0, 1, 0, 2, 0, 0, 0, 0);
 
 -- Wolf's Hunger (900216) on Enhancement skill line (373) - talent-granted active
 DELETE FROM `skilllineability` WHERE `id` = 200085;

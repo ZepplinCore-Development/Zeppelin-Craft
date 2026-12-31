@@ -12,7 +12,8 @@
 -- On killing an enemy that yields exp/honor, gain "Spirited" buff (20 sec).
 -- While Spirited, can activate Spirit Communion to restore 10% max HP and mana.
 -- ============================================================================
--- 900183 - Spirit Communion (Passive)
+-- 900183 - Spirited State (Passive)
+-- Must not share the active's name: the client then finds neither by name (/cast, macros).
 -- Hidden passive aura, procs on kill (PROC_FLAG_KILL = 0x2), triggers Spirited buff
 DELETE FROM `spell` WHERE `id` = 900183;
 
@@ -33,7 +34,7 @@ INSERT INTO `spell` SET
     `effect_trigger_spell_1` = 900184,
     `effect_implicit_target_a_1` = 1,
     `spell_icon_id` = 5302,
-    `spell_name_enus` = 'Spirit Communion',
+    `spell_name_enus` = 'Spirited State',
     `spell_name_flags` = 16712190,
     `spell_desc_enus` = '',
     `spell_desc_flags` = 16712190,
