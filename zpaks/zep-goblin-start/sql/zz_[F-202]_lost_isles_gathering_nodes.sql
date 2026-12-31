@@ -40,6 +40,9 @@
 --     >=20yd from existing nodes (raptors); then greedy max-min spread
 --     (>=22yd cavern, >=30yd vale, >=35/40yd open areas).
 --   * Z = meshZ + area bias + 0.1 (F-170 gameobject lift).
+--   * Vein 6950021 was re-placed by hand: the pipeline reads one height at the centre,
+--     so its first spot (94, -9942) hung over a steep wall foot. Its spot now has the
+--     server collision floor within 0.2 yd of the vein's z on 1 and 1.5 yd rings.
 --
 -- phaseMask 65535 matches the gen-ported nodes: harvestable in every F-194
 -- Lost Isles stage. Guid block: 6950018-6950035 (6950022 retired with the
@@ -55,7 +58,7 @@ INSERT INTO `gameobject` (`guid`, `id`, `map`, `zoneId`, `areaId`, `spawnMask`, 
   (6950018, 1731, 1, 0, 0, 1, 65535, 124.0000, -9873.0000, 0.1473, 0.7000, 0, 0, 0.342898, 0.939373, 900, 100, 1, '', 0, 'F-202 Kaja''mite Cavern copper vein - E wall'),
   (6950019, 1731, 1, 0, 0, 1, 65535, 25.0000, -9903.0000, -7.6252, 2.4000, 0, 0, 0.932039, 0.362358, 900, 100, 1, '', 0, 'F-202 Kaja''mite Cavern copper vein - W chamber'),
   (6950020, 1731, 1, 0, 0, 1, 65535, 100.0000, -9792.0000, -13.1912, 4.1000, 0, 0, 0.887362, -0.461073, 900, 100, 1, '', 0, 'F-202 Kaja''mite Cavern copper vein - N deep floor'),
-  (6950021, 1731, 1, 0, 0, 1, 65535, 94.0000, -9942.0000, -6.1819, 5.5000, 0, 0, 0.381661, -0.924302, 900, 100, 1, '', 0, 'F-202 Kaja''mite Cavern copper vein - S branch'),
+  (6950021, 1731, 1, 0, 0, 1, 65535, 92.5000, -9937.5000, -7.7400, 5.5000, 0, 0, 0.381661, -0.924302, 900, 100, 1, '', 0, 'F-202 Kaja''mite Cavern copper vein - S branch'),
   (6950023, 1618, 1, 0, 0, 1, 65535, -70.0000, -9894.0000, 12.6083, 3.1000, 0, 0, 0.999784, 0.020795, 900, 100, 1, '', 0, 'F-202 monkey jungle Peacebloom - W ridge'),
   (6950024, 1617, 1, 0, 0, 1, 65535, 194.0000, -9522.0000, 4.9569, 0.3000, 0, 0, 0.149438, 0.988771, 900, 100, 1, '', 0, 'F-202 monkey jungle Silverleaf - N beach edge'),
   (6950025, 1618, 1, 0, 0, 1, 65535, 214.0000, -9802.0000, 14.7876, 5.9000, 0, 0, 0.190423, -0.981702, 900, 100, 1, '', 0, 'F-202 monkey jungle Peacebloom - E rise'),
