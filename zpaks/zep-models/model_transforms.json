@@ -892,5 +892,204 @@
         ]
       }
     ]
+  },
+  "ITEM/OBJECTCOMPONENTS/SHOULDER/SHOULDER_ROBE_RAIDPRIEST_B_01REDGLOW.BLP": {
+    "note": "ACI-676: glow layer (crystals, runes, orb) of the red Tier 2 look-alike priest shoulder, cyan to orange by brightness; black stays black (additive layer).",
+    "base": {
+      "kind": "pack",
+      "pack": "appletrey-2026-07",
+      "path": "Item/ObjectComponents/Shoulder/6032760_6076065.blp",
+      "sha256": "19c6d84ce0ec830aac51379d3e459dae1deade2177bc531f49fce44bf2783780",
+      "note": "the file PATCH-Q ships"
+    },
+    "ops": [
+      {
+        "op": "blp.recolour",
+        "weights": [
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            298.3,
+            52.2,
+            -12.9
+          ],
+          [
+            144.5,
+            -38.8,
+            -58.2
+          ],
+          [
+            78.3,
+            7.4,
+            24.4
+          ],
+          [
+            22.5,
+            21.5,
+            52.4
+          ],
+          [
+            12.9,
+            50.6,
+            31.6
+          ],
+          [
+            198.5,
+            139.9,
+            7.7
+          ],
+          [
+            -106.9,
+            204.5,
+            126.4
+          ],
+          [
+            -191.1,
+            -136.0,
+            -71.3
+          ],
+          [
+            -181.8,
+            -53.1,
+            21.4
+          ]
+        ]
+      }
+    ]
+  },
+  "ITEM/OBJECTCOMPONENTS/SHOULDER/LSHOULDER_ROBE_RAIDPRIEST_B_01RED.M2": {
+    "note": "ACI-676: the HD priest shoulder draws its crystals and runes from a cyan texture with a fixed name and its smoke in cyan, whatever the item's colour. Copy for ItemDisplayInfo 43628 (OutlandRed) with an orange glow texture and orange smoke.",
+    "base": {
+      "kind": "pack",
+      "pack": "appletrey-2026-07",
+      "path": "Item/ObjectComponents/Shoulder/LShoulder_Robe_RaidPriest_B_01.m2",
+      "sha256": "ee5e6a01909e972fa56fc26ccb6924482ad8ef6711641e270ec5de7ea04135fd",
+      "note": "the file PATCH-Q ships"
+    },
+    "ops": [
+      {
+        "op": "m2.texture.set",
+        "index": 2,
+        "expect_name": "Item\\ObjectComponents\\Shoulder\\6032760_6076065.blp",
+        "name": "Item\\ObjectComponents\\Shoulder\\Shoulder_Robe_RaidPriest_B_01RedGlow.blp"
+      },
+      {
+        "op": "m2.particle.color",
+        "index": 0,
+        "expect": [
+          [
+            65,
+            255,
+            226
+          ],
+          [
+            133,
+            214,
+            238
+          ],
+          [
+            178,
+            226,
+            248
+          ]
+        ],
+        "values": [
+          [
+            255,
+            110,
+            30
+          ],
+          [
+            255,
+            150,
+            70
+          ],
+          [
+            255,
+            195,
+            130
+          ]
+        ]
+      }
+    ]
+  },
+  "ITEM/OBJECTCOMPONENTS/SHOULDER/LSHOULDER_ROBE_RAIDPRIEST_B_01RED00.SKIN": {
+    "note": "ACI-676: skin of the red copy, unchanged.",
+    "base": {
+      "kind": "pack",
+      "pack": "appletrey-2026-07",
+      "path": "Item/ObjectComponents/Shoulder/LShoulder_Robe_RaidPriest_B_0100.skin",
+      "sha256": "eade8f7baae922c9cb81dc6f3c873cc9a27b7f93537802455c76df9015d1a517",
+      "note": "the file PATCH-Q ships"
+    }
+  },
+  "ITEM/OBJECTCOMPONENTS/SHOULDER/RSHOULDER_ROBE_RAIDPRIEST_B_01RED.M2": {
+    "note": "ACI-676: the HD priest shoulder draws its crystals and runes from a cyan texture with a fixed name and its smoke in cyan, whatever the item's colour. Copy for ItemDisplayInfo 43628 (OutlandRed) with an orange glow texture and orange smoke.",
+    "base": {
+      "kind": "pack",
+      "pack": "appletrey-2026-07",
+      "path": "Item/ObjectComponents/Shoulder/RShoulder_Robe_RaidPriest_B_01.m2",
+      "sha256": "b2c66ea98d8ef62a69c5c26e5d1370506e542036dc7b7a72ab15b6281871d4bf",
+      "note": "the file PATCH-Q ships"
+    },
+    "ops": [
+      {
+        "op": "m2.texture.set",
+        "index": 2,
+        "expect_name": "Item\\ObjectComponents\\Shoulder\\6032760_6076065.blp",
+        "name": "Item\\ObjectComponents\\Shoulder\\Shoulder_Robe_RaidPriest_B_01RedGlow.blp"
+      },
+      {
+        "op": "m2.particle.color",
+        "index": 0,
+        "expect": [
+          [
+            65,
+            255,
+            226
+          ],
+          [
+            133,
+            214,
+            238
+          ],
+          [
+            178,
+            226,
+            248
+          ]
+        ],
+        "values": [
+          [
+            255,
+            110,
+            30
+          ],
+          [
+            255,
+            150,
+            70
+          ],
+          [
+            255,
+            195,
+            130
+          ]
+        ]
+      }
+    ]
+  },
+  "ITEM/OBJECTCOMPONENTS/SHOULDER/RSHOULDER_ROBE_RAIDPRIEST_B_01RED00.SKIN": {
+    "note": "ACI-676: skin of the red copy, unchanged.",
+    "base": {
+      "kind": "pack",
+      "pack": "appletrey-2026-07",
+      "path": "Item/ObjectComponents/Shoulder/RShoulder_Robe_RaidPriest_B_0100.skin",
+      "sha256": "12863750b5480a4a20827c82016aaa199b91b97fd922859983c5f5de32789678",
+      "note": "the file PATCH-Q ships"
+    }
   }
 }

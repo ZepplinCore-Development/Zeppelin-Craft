@@ -843,6 +843,37 @@ def _op_particle_life(data: bytearray, cfg: Dict[str, Any]) -> str:
     return f"emitter[{i}] lifespan {old} -> {value} s"
 
 
+PARTICLE_COLOR_AT = 0x104       # FBlock<C3Vector> colour over life (0..255 per channel) in M2ParticleOld
+
+
+def _op_particle_color(data: bytearray, cfg: Dict[str, Any]) -> str:
+    """Set one emitter's colour over life, in place: {"index": i, "values": [[r, g, b] per key], "expect": [old]}.
+
+    ACI-676: the HD Tier 2 priest shoulder's smoke is cyan for every item colour; the red look-alike's copy
+    of the model needs orange smoke. One value per existing key (0..255); `expect` guards the write.
+    """
+    if 'index' not in cfg or 'values' not in cfg:
+        raise M2OpError("m2.particle.color requires 'index' and 'values'")
+    i, vals = int(cfg['index']), [[float(c) for c in v] for v in cfg['values']]
+    if any(len(v) != 3 or not all(0.0 <= c <= 255.0 for c in v) for v in vals):
+        raise M2OpError("m2.particle.color: every value must be 3 floats in [0, 255]")
+    base = read_m2_header(data, allow_no_vertices=True)['base_offset']
+    _require_wotlk(data, base)
+    n, ofs = struct.unpack_from('<II', data, base + OFS_N_PARTICLES)
+    if i >= n:
+        raise M2OpError(f"emitter {i} but model has {n} emitter(s)")
+    nk, ok = struct.unpack_from('<II', data, base + ofs + PARTICLE_STRIDE * i + PARTICLE_COLOR_AT + 8)
+    if nk != len(vals):
+        raise M2OpError(f"emitter {i} has {nk} colour key(s), got {len(vals)} — wrong file, refusing")
+    old = [[round(c, 1) for c in struct.unpack_from('<3f', data, base + ok + 12 * k)] for k in range(nk)]
+    exp = cfg.get('expect')
+    if exp is not None and (len(exp) != nk or any(abs(a - float(b)) > 0.5 for o, e in zip(old, exp) for a, b in zip(o, e))):
+        raise M2OpError(f"emitter {i} colours are {old}, expected {exp} — wrong file, refusing")
+    for k, v in enumerate(vals):
+        struct.pack_into('<3f', data, base + ok + 12 * k, *v)
+    return f"emitter[{i}] colour {old} -> {vals}"
+
+
 PARTICLE_MODEL_AT = {'geometry': 0x18, 'recursion': 0x20}   # M2Array<char> in M2ParticleOld
 
 
@@ -1048,7 +1079,7 @@ def _op_attachment_add(data: bytearray, cfg: Dict[str, Any]) -> str:
 
 # ops that only ever APPEND to the file (allowed to grow it), and m2.bone.swap_labels, which edits in place and moves
 # nothing, so it may stand in one recipe with them (orc male, ACI-458)
-APPEND_ONLY = {'m2.bounds.box', 'm2.vertices.set', 'm2.bonelookup.set', 'm2.texture.set', 'm2.particle.model', 'm2.particle.life', 'm2.texture.add', 'm2.texlookup.set', 'm2.views.count',
+APPEND_ONLY = {'m2.bounds.box', 'm2.vertices.set', 'm2.bonelookup.set', 'm2.texture.set', 'm2.particle.model', 'm2.particle.life', 'm2.particle.color', 'm2.texture.add', 'm2.texlookup.set', 'm2.views.count',
                'm2.attachment.add', 'm2.bone.swap_labels',
                'm2.camera.set'}      # in place, so it may follow an appending op (ACI-395: tigernohair's recipe had stopped running)
 
@@ -1400,6 +1431,7 @@ OPS: Dict[str, Callable[[bytearray, Dict[str, Any]], str]] = {
     'm2.particle.blend': _op_particle_blend,
     'm2.particle.model': _op_particle_model,
     'm2.particle.life': _op_particle_life,
+    'm2.particle.color': _op_particle_color,
     'wmo.fog.end': _op_wmo_fog_end,
     'wmo.fog.start_scalar': _op_wmo_fog_start_scalar,
     'wmo.group.drop_chunk': _op_wmo_group_drop_chunk,

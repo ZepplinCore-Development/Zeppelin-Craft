@@ -467,6 +467,7 @@ def _op_recolour(data: bytearray, cfg: Dict[str, Any]) -> str:
     """blp.recolour {"weights": [[r, g, b] x 10]}: every texel's RGB through a quadratic colour map,
     out = [1, r, g, b, r², g², b², rg, rb, gb] . weights (channels 0..1 in, 0..255 out, clipped).
     Colour halves are re-encoded, DXT3/DXT5 alpha halves copied byte for byte, so alpha is exact.
+    Palettised files: only the palette is mapped (ACI-676).
     DXT1 (most icons): only the two block colours are mapped, the texel indices stay, so 1-bit alpha is exact too.
     The weights are fitted on two pixel-aligned colours of one texture (I-392: retail dragonspawn2
     armour black -> red carries the boss armour, whose palette is the black set's, to red)."""
@@ -475,8 +476,10 @@ def _op_recolour(data: bytearray, cfg: Dict[str, Any]) -> str:
         raise BlpOpError("blp.recolour needs 10 x 3 weights")
     hdr = BlpHeader(data)
     dxt1 = hdr.alpha_type == 0
-    if hdr.color_type != COLOR_DXT or not (dxt1 or hdr.alpha_type in (ALPHA_DXT3, ALPHA_DXT5)):
-        raise BlpOpError(f"blp.recolour supports DXT1/DXT3/DXT5 only (colorType {hdr.color_type}, alphaType {hdr.alpha_type})")
+    palettised = hdr.color_type == COLOR_PAL
+    dxt = hdr.color_type == COLOR_DXT and (dxt1 or hdr.alpha_type in (ALPHA_DXT3, ALPHA_DXT5))
+    if not (palettised or dxt):
+        raise BlpOpError(f"blp.recolour supports palettised and DXT1/DXT3/DXT5 only (colorType {hdr.color_type}, alphaType {hdr.alpha_type})")
     cache: Dict[Tuple[int, int, int], Tuple[int, int, int]] = {}
 
     def remap(c: Tuple[int, int, int]) -> Tuple[int, int, int]:
@@ -485,6 +488,10 @@ def _op_recolour(data: bytearray, cfg: Dict[str, Any]) -> str:
             f = (1.0, r, g, b, r * r, g * g, b * b, r * g, r * b, g * b)
             cache[c] = tuple(max(0, min(255, int(round(sum(f[i] * w[i][k] for i in range(10)))))) for k in range(3))
         return cache[c]
+    if palettised:                                     # 256 BGRA entries after the 148-byte header; indices and alpha stay
+        for at in range(PALETTE_OFFSET, PALETTE_OFFSET + 1024, 4):
+            data[at:at + 3] = bytes(remap((data[at + 2], data[at + 1], data[at]))[::-1])
+        return "blp.recolour: 256 palette entries, alpha untouched"
     blocks = levels = 0
     for _lvl, offset, size, wd, ht in hdr.levels():
         nblocks = max(1, wd // 4) * max(1, ht // 4)
