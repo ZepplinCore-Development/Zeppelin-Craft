@@ -182351,7 +182351,7 @@
 ],
 "ITEM/OBJECTCOMPONENTS/HEAD/HELM_ROBE_RAIDWARLOCK_D_01_BEF.M2":[
 "patch-hd-creatures-mounts + patch-hd-everything+fixed",
-"f0e36dbab8f7c8c190725be162d1c0380b9512aa"
+"5c5869c7e7fb035c98a93172cd5a803bacacf5f7"
 ],
 "ITEM/OBJECTCOMPONENTS/HEAD/HELM_ROBE_RAIDWARLOCK_D_01_BEF00.SKIN":[
 "patch-hd-creatures-mounts",
@@ -182359,7 +182359,7 @@
 ],
 "ITEM/OBJECTCOMPONENTS/HEAD/HELM_ROBE_RAIDWARLOCK_D_01_BEM.M2":[
 "patch-hd-creatures-mounts + patch-hd-everything+fixed",
-"10a2a7d193a616f3aff1a92018decae1a9ec81d5"
+"a67bb647fa0b2cc0bcaa62345d08720e0af8874c"
 ],
 "ITEM/OBJECTCOMPONENTS/HEAD/HELM_ROBE_RAIDWARLOCK_D_01_BEM00.SKIN":[
 "patch-hd-creatures-mounts",
@@ -182367,7 +182367,7 @@
 ],
 "ITEM/OBJECTCOMPONENTS/HEAD/HELM_ROBE_RAIDWARLOCK_D_01_DRF.M2":[
 "patch-hd-creatures-mounts + patch-hd-everything+fixed",
-"7e9b3774dc61d56558fd501bdbbafdb1ab7df7eb"
+"c4bbdb6c0aaa590059461afecc3e15a53b4e67ff"
 ],
 "ITEM/OBJECTCOMPONENTS/HEAD/HELM_ROBE_RAIDWARLOCK_D_01_DRF00.SKIN":[
 "patch-hd-creatures-mounts",
@@ -182375,7 +182375,7 @@
 ],
 "ITEM/OBJECTCOMPONENTS/HEAD/HELM_ROBE_RAIDWARLOCK_D_01_DRM.M2":[
 "patch-hd-creatures-mounts + patch-hd-everything+fixed",
-"0b921f02dd7717308f04e4619c18a6dafd84a0fd"
+"bb42f2f330eb795e278f1c8e91937b19df6db73a"
 ],
 "ITEM/OBJECTCOMPONENTS/HEAD/HELM_ROBE_RAIDWARLOCK_D_01_DRM00.SKIN":[
 "patch-hd-creatures-mounts",
@@ -182383,7 +182383,7 @@
 ],
 "ITEM/OBJECTCOMPONENTS/HEAD/HELM_ROBE_RAIDWARLOCK_D_01_DWF.M2":[
 "patch-hd-creatures-mounts + patch-hd-everything+fixed",
-"bf60a3d0f6ba8e1c9739f88b42e6ebf0c31a4cbf"
+"69308115cb9df8f92f9ccdd52d95d3ed35334737"
 ],
 "ITEM/OBJECTCOMPONENTS/HEAD/HELM_ROBE_RAIDWARLOCK_D_01_DWF00.SKIN":[
 "patch-hd-creatures-mounts",
@@ -182391,7 +182391,7 @@
 ],
 "ITEM/OBJECTCOMPONENTS/HEAD/HELM_ROBE_RAIDWARLOCK_D_01_DWM.M2":[
 "patch-hd-creatures-mounts + patch-hd-everything+fixed",
-"16ca6dd20e29614b3c230fe7a4610f8b4315d83e"
+"b70f32097c6214a0d68b1065e126c64265f21cdd"
 ],
 "ITEM/OBJECTCOMPONENTS/HEAD/HELM_ROBE_RAIDWARLOCK_D_01_DWM00.SKIN":[
 "patch-hd-creatures-mounts",
@@ -182399,7 +182399,7 @@
 ],
 "ITEM/OBJECTCOMPONENTS/HEAD/HELM_ROBE_RAIDWARLOCK_D_01_GNF.M2":[
 "patch-hd-creatures-mounts + patch-hd-everything+fixed",
-"d93f41cf83998118b04a20fd33238a3c47843ece"
+"058f37430eab8fdc8af55a8e116ebfb78c8a003e"
 ],
 "ITEM/OBJECTCOMPONENTS/HEAD/HELM_ROBE_RAIDWARLOCK_D_01_GNF00.SKIN":[
 "patch-hd-creatures-mounts",
@@ -182407,7 +182407,7 @@
 ],
 "ITEM/OBJECTCOMPONENTS/HEAD/HELM_ROBE_RAIDWARLOCK_D_01_GNM.M2":[
 "patch-hd-creatures-mounts + patch-hd-everything+fixed",
-"fe8e639b70d9e4d0ee169e35ab5dc20d138055fb"
+"5950a81df62467ba9900c74c194a2bba9591f5d3"
 ],
 "ITEM/OBJECTCOMPONENTS/HEAD/HELM_ROBE_RAIDWARLOCK_D_01_GNM00.SKIN":[
 "patch-hd-creatures-mounts",
@@ -182415,7 +182415,7 @@
 ],
 "ITEM/OBJECTCOMPONENTS/HEAD/HELM_ROBE_RAIDWARLOCK_D_01_HUF.M2":[
 "patch-hd-creatures-mounts + patch-hd-everything+fixed",
-"6ccbc31ceb22f84223ba89778e107eb511c5fb0d"
+"4eb750a0ea312acb03892c66d2b1a3d25a9eabd8"
 ],
 "ITEM/OBJECTCOMPONENTS/HEAD/HELM_ROBE_RAIDWARLOCK_D_01_HUF00.SKIN":[
 "patch-hd-creatures-mounts",
@@ -182423,7 +182423,7 @@
 ],
 "ITEM/OBJECTCOMPONENTS/HEAD/HELM_ROBE_RAIDWARLOCK_D_01_HUM.M2":[
 "patch-hd-creatures-mounts + patch-hd-everything+fixed",
-"29531dff1186e46c30fd3d3bc0dc9ecada27075d"
+"908e524659a59f1bd9b22faa34ec55bb4f570ba3"
 ],
 "ITEM/OBJECTCOMPONENTS/HEAD/HELM_ROBE_RAIDWARLOCK_D_01_HUM00.SKIN":[
 "patch-hd-creatures-mounts",
@@ -182431,7 +182431,7 @@
 ],
 "ITEM/OBJECTCOMPONENTS/HEAD/HELM_ROBE_RAIDWARLOCK_D_01_NIF.M2":[
 "patch-hd-creatures-mounts + patch-hd-everything+fixed",
-"45c37dc9df4d56de67cf569da23765614a06535d"
+"a201efa6d75149cc0c410f35c64b24f931339909"
 ],
 "ITEM/OBJECTCOMPONENTS/HEAD/HELM_ROBE_RAIDWARLOCK_D_01_NIF00.SKIN":[
 "patch-hd-creatures-mounts",
@@ -182439,7 +182439,7 @@
 ],
 "ITEM/OBJECTCOMPONENTS/HEAD/HELM_ROBE_RAIDWARLOCK_D_01_NIM.M2":[
 "patch-hd-creatures-mounts + patch-hd-everything+fixed",
-"8ae68222ddedfbcd5a5bedf4d206c9e7f8a770fb"
+"63725ae62aa0281b0363b6bf5875e50b31d0cda8"
 ],
 "ITEM/OBJECTCOMPONENTS/HEAD/HELM_ROBE_RAIDWARLOCK_D_01_NIM00.SKIN":[
 "patch-hd-creatures-mounts",
@@ -182447,7 +182447,7 @@
 ],
 "ITEM/OBJECTCOMPONENTS/HEAD/HELM_ROBE_RAIDWARLOCK_D_01_ORF.M2":[
 "patch-hd-creatures-mounts + patch-hd-everything+fixed",
-"ed8e70435fcb19f759683c7bdc18539fc4996f7b"
+"5883e0591dc8808fc815e851fb6ce9013eafb403"
 ],
 "ITEM/OBJECTCOMPONENTS/HEAD/HELM_ROBE_RAIDWARLOCK_D_01_ORF00.SKIN":[
 "patch-hd-creatures-mounts",
@@ -182455,7 +182455,7 @@
 ],
 "ITEM/OBJECTCOMPONENTS/HEAD/HELM_ROBE_RAIDWARLOCK_D_01_ORM.M2":[
 "patch-hd-creatures-mounts + patch-hd-everything+fixed",
-"d3bbcd8484d653afe5f6c5ad79e2733eadde3148"
+"d8c5429f2d2dd0dccee6cf0f8e4d6fcdc3e2e708"
 ],
 "ITEM/OBJECTCOMPONENTS/HEAD/HELM_ROBE_RAIDWARLOCK_D_01_ORM00.SKIN":[
 "patch-hd-creatures-mounts",
@@ -182463,7 +182463,7 @@
 ],
 "ITEM/OBJECTCOMPONENTS/HEAD/HELM_ROBE_RAIDWARLOCK_D_01_SCF.M2":[
 "patch-hd-creatures-mounts + patch-hd-everything+fixed",
-"fa78fabf15103685d92def7f52c22f03b13746c0"
+"a0cbeb7e3de75fd34538af7d37083aa60c045ff6"
 ],
 "ITEM/OBJECTCOMPONENTS/HEAD/HELM_ROBE_RAIDWARLOCK_D_01_SCF00.SKIN":[
 "patch-hd-creatures-mounts",
@@ -182471,7 +182471,7 @@
 ],
 "ITEM/OBJECTCOMPONENTS/HEAD/HELM_ROBE_RAIDWARLOCK_D_01_SCM.M2":[
 "patch-hd-creatures-mounts + patch-hd-everything+fixed",
-"cf71dccd982bf3930828c1b77631a3a40607176a"
+"6f02789c5243b5894bd037ec2838c4d32ba5e45b"
 ],
 "ITEM/OBJECTCOMPONENTS/HEAD/HELM_ROBE_RAIDWARLOCK_D_01_SCM00.SKIN":[
 "patch-hd-creatures-mounts",
@@ -182479,7 +182479,7 @@
 ],
 "ITEM/OBJECTCOMPONENTS/HEAD/HELM_ROBE_RAIDWARLOCK_D_01_TAF.M2":[
 "patch-hd-creatures-mounts + patch-hd-everything+fixed",
-"acf1a6cca2d4b33b2fa1082155b8ba142f947ee8"
+"5376f80f91aec3cdd6b649bf8c8ee45d8ad3ba83"
 ],
 "ITEM/OBJECTCOMPONENTS/HEAD/HELM_ROBE_RAIDWARLOCK_D_01_TAF00.SKIN":[
 "patch-hd-creatures-mounts",
@@ -182487,7 +182487,7 @@
 ],
 "ITEM/OBJECTCOMPONENTS/HEAD/HELM_ROBE_RAIDWARLOCK_D_01_TAM.M2":[
 "patch-hd-creatures-mounts + patch-hd-everything+fixed",
-"4c202adba624ee696e7fd6cd9ec584e17159e17f"
+"8386bfeb5864df225deddf4d72f9430899473317"
 ],
 "ITEM/OBJECTCOMPONENTS/HEAD/HELM_ROBE_RAIDWARLOCK_D_01_TAM00.SKIN":[
 "patch-hd-creatures-mounts",
@@ -182495,7 +182495,7 @@
 ],
 "ITEM/OBJECTCOMPONENTS/HEAD/HELM_ROBE_RAIDWARLOCK_D_01_TRF.M2":[
 "patch-hd-creatures-mounts + patch-hd-everything+fixed",
-"fda80b821ea4f59277dfd2ce68593f7257cf0dfd"
+"d7923bc4f982749675c5aa436154ff08476d20de"
 ],
 "ITEM/OBJECTCOMPONENTS/HEAD/HELM_ROBE_RAIDWARLOCK_D_01_TRF00.SKIN":[
 "patch-hd-creatures-mounts",
@@ -182503,7 +182503,7 @@
 ],
 "ITEM/OBJECTCOMPONENTS/HEAD/HELM_ROBE_RAIDWARLOCK_D_01_TRM.M2":[
 "patch-hd-creatures-mounts + patch-hd-everything+fixed",
-"265df56326adffdb127251ea23da9bc6713079ed"
+"47f3bb6991748fa80a6d4323ba8352dba931e147"
 ],
 "ITEM/OBJECTCOMPONENTS/HEAD/HELM_ROBE_RAIDWARLOCK_D_01_TRM00.SKIN":[
 "patch-hd-creatures-mounts",

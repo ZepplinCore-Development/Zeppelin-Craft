@@ -3186,9 +3186,9 @@
  },
  "item/objectcomponents/head/helm_robe_raidwarlock_d_01_bef.m2": {
   "source": "patch-hd-creatures-mounts + patch-hd-everything",
-  "note": "Downport of retail's model with its particle emitters forced additive (4); restore the blend our WXL conversion keeps (retail's, 7 BlendAdd -> 3) so smoke / dust / glow match retail.",
+  "note": "The pack's downport forces every emitter additive (4). Stock 3.3.5 alpha-blends only emitter 0 (the Tornado2c smoke); starfield02 and the two GlowBall02 eyes have no alpha channel and must stay additive, or they draw as black squares (ACI-677: the recipe had the 2 on the wrong emitter, taken from retail's different emitter order).",
   "base_sha256": "ae7c1a236a6d65316d70260440fb926f63acc751699d37a5d5e6e39cd0101631",
-  "result_sha256": "f143e0fbf8f35c9084e7447e1bc345eb39c4fbc2827e7d55d4a4d45c234a6594",
+  "result_sha256": "6358cada4c29155a4efa30b48b7322f494496598d485363a3cf88fbc59a70e9c",
   "ops": [
    {
     "op": "m2.particle.blend",
@@ -3199,19 +3199,19 @@
      4
     ],
     "values": [
+     2,
      4,
      4,
-     4,
-     2
+     4
     ]
    }
   ]
  },
  "item/objectcomponents/head/helm_robe_raidwarlock_d_01_bem.m2": {
   "source": "patch-hd-creatures-mounts + patch-hd-everything",
-  "note": "Downport of retail's model with its particle emitters forced additive (4); restore the blend our WXL conversion keeps (retail's, 7 BlendAdd -> 3) so smoke / dust / glow match retail.",
+  "note": "The pack's downport forces every emitter additive (4). Stock 3.3.5 alpha-blends only emitter 0 (the Tornado2c smoke); starfield02 and the two GlowBall02 eyes have no alpha channel and must stay additive, or they draw as black squares (ACI-677: the recipe had the 2 on the wrong emitter, taken from retail's different emitter order).",
   "base_sha256": "b5f6e2122e23b3034e4a91d344ac76e25b9e40fbb034aad3c33db936e940fbb2",
-  "result_sha256": "06661dded30d11cd5c6aef7437af511ec8dc50b0d5fc6b6c944152b686419dac",
+  "result_sha256": "34d9075fe3fdef5c2aaf77cda2a07f57075bb8500d5d9ef8e09439e00901b710",
   "ops": [
    {
     "op": "m2.particle.blend",
@@ -3222,19 +3222,19 @@
      4
     ],
     "values": [
+     2,
      4,
      4,
-     4,
-     2
+     4
     ]
    }
   ]
  },
  "item/objectcomponents/head/helm_robe_raidwarlock_d_01_drf.m2": {
   "source": "patch-hd-creatures-mounts + patch-hd-everything",
-  "note": "Downport of retail's model with its particle emitters forced additive (4); restore the blend our WXL conversion keeps (retail's, 7 BlendAdd -> 3) so smoke / dust / glow match retail.",
+  "note": "The pack's downport forces every emitter additive (4). Stock 3.3.5 alpha-blends only emitter 0 (the Tornado2c smoke); starfield02 and the two GlowBall02 eyes have no alpha channel and must stay additive, or they draw as black squares (ACI-677: the recipe had the 2 on the wrong emitter, taken from retail's different emitter order).",
   "base_sha256": "84387cc47bc00732c1c2da4c27816b88c19f404ce8a9c1c48a9f192177c4263f",
-  "result_sha256": "c78ea067c757462b9a491522bcd59759aa0828c6efd29ed34dd0cbd3fb9701e6",
+  "result_sha256": "663fa80c45d032526b4fc525b95eb7debdd1856f5081965ca968f15c9a96d2d4",
   "ops": [
    {
     "op": "m2.particle.blend",
@@ -3245,8 +3245,8 @@
      4
     ],
     "values": [
-     4,
      2,
+     4,
      4,
      4
     ]
@@ -3255,9 +3255,9 @@
  },
  "item/objectcomponents/head/helm_robe_raidwarlock_d_01_drm.m2": {
   "source": "patch-hd-creatures-mounts + patch-hd-everything",
-  "note": "Downport of retail's model with its particle emitters forced additive (4); restore the blend our WXL conversion keeps (retail's, 7 BlendAdd -> 3) so smoke / dust / glow match retail.",
+  "note": "The pack's downport forces every emitter additive (4). Stock 3.3.5 alpha-blends only emitter 0 (the Tornado2c smoke); starfield02 and the two GlowBall02 eyes have no alpha channel and must stay additive, or they draw as black squares (ACI-677: the recipe had the 2 on the wrong emitter, taken from retail's different emitter order).",
   "base_sha256": "27e902655af529d2cdc2a3b09b4550cd2e88972511769397ad3fbc296be3e917",
-  "result_sha256": "2e020d4a6e4457af5efedac5f6ace34d59567741169524a6a0a679f444f99cb1",
+  "result_sha256": "f5b30e7dbd3d90aaa3ece22cee5151d1313d4a9f1fa4ba781ac73c379377013a",
   "ops": [
    {
     "op": "m2.particle.blend",
@@ -3268,8 +3268,8 @@
      4
     ],
     "values": [
-     4,
      2,
+     4,
      4,
      4
     ]
@@ -3278,9 +3278,9 @@
  },
  "item/objectcomponents/head/helm_robe_raidwarlock_d_01_dwf.m2": {
   "source": "patch-hd-creatures-mounts + patch-hd-everything",
-  "note": "Downport of retail's model with its particle emitters forced additive (4); restore the blend our WXL conversion keeps (retail's, 7 BlendAdd -> 3) so smoke / dust / glow match retail.",
+  "note": "The pack's downport forces every emitter additive (4). Stock 3.3.5 alpha-blends only emitter 0 (the Tornado2c smoke); starfield02 and the two GlowBall02 eyes have no alpha channel and must stay additive, or they draw as black squares (ACI-677: the recipe had the 2 on the wrong emitter, taken from retail's different emitter order).",
   "base_sha256": "76bb22ee108043803f230db2eb20e2ba3e8c255992a9fcbcef6323e94285b7b9",
-  "result_sha256": "c60a22f5cb239481beb4752a5f22fed348312c6196361f759a52af1acfef63ae",
+  "result_sha256": "93dad335ec580e889c4c59d8b82b81305c5c5813ac597f2428c379eabc62e013",
   "ops": [
    {
     "op": "m2.particle.blend",
@@ -3291,8 +3291,8 @@
      4
     ],
     "values": [
-     4,
      2,
+     4,
      4,
      4
     ]
@@ -3301,9 +3301,9 @@
  },
  "item/objectcomponents/head/helm_robe_raidwarlock_d_01_dwm.m2": {
   "source": "patch-hd-creatures-mounts + patch-hd-everything",
-  "note": "Downport of retail's model with its particle emitters forced additive (4); restore the blend our WXL conversion keeps (retail's, 7 BlendAdd -> 3) so smoke / dust / glow match retail.",
+  "note": "The pack's downport forces every emitter additive (4). Stock 3.3.5 alpha-blends only emitter 0 (the Tornado2c smoke); starfield02 and the two GlowBall02 eyes have no alpha channel and must stay additive, or they draw as black squares (ACI-677: the recipe had the 2 on the wrong emitter, taken from retail's different emitter order).",
   "base_sha256": "1e5566d93c7407418757a78c737ec74f5106973e1c7ad82f48f834295162bcec",
-  "result_sha256": "21a70ef75cac7a4e2df9573466c49ea70e80d23974e6167b863fae9cf3d11de2",
+  "result_sha256": "2672ddfb52cb1cab5f3500617d5c30d3cfc73fa2b19b9f56450bad87947dda6a",
   "ops": [
    {
     "op": "m2.particle.blend",
@@ -3314,8 +3314,8 @@
      4
     ],
     "values": [
-     4,
      2,
+     4,
      4,
      4
     ]
@@ -3324,9 +3324,9 @@
  },
  "item/objectcomponents/head/helm_robe_raidwarlock_d_01_gnf.m2": {
   "source": "patch-hd-creatures-mounts + patch-hd-everything",
-  "note": "Downport of retail's model with its particle emitters forced additive (4); restore the blend our WXL conversion keeps (retail's, 7 BlendAdd -> 3) so smoke / dust / glow match retail.",
+  "note": "The pack's downport forces every emitter additive (4). Stock 3.3.5 alpha-blends only emitter 0 (the Tornado2c smoke); starfield02 and the two GlowBall02 eyes have no alpha channel and must stay additive, or they draw as black squares (ACI-677: the recipe had the 2 on the wrong emitter, taken from retail's different emitter order).",
   "base_sha256": "7d333827f9698615f51a547a7ae6058278ad811eb298072f17ad357e2f0f0d8a",
-  "result_sha256": "10e2889d457141a8b05a89b032b055d2b9980eb2e21de4d3d904e87fd348a724",
+  "result_sha256": "49fd4a03a949fc97735654742174b088e72e54a52ed2f7a487b6d084ac5ef819",
   "ops": [
    {
     "op": "m2.particle.blend",
@@ -3337,19 +3337,19 @@
      4
     ],
     "values": [
+     2,
      4,
      4,
-     4,
-     2
+     4
     ]
    }
   ]
  },
  "item/objectcomponents/head/helm_robe_raidwarlock_d_01_gnm.m2": {
   "source": "patch-hd-creatures-mounts + patch-hd-everything",
-  "note": "Downport of retail's model with its particle emitters forced additive (4); restore the blend our WXL conversion keeps (retail's, 7 BlendAdd -> 3) so smoke / dust / glow match retail.",
+  "note": "The pack's downport forces every emitter additive (4). Stock 3.3.5 alpha-blends only emitter 0 (the Tornado2c smoke); starfield02 and the two GlowBall02 eyes have no alpha channel and must stay additive, or they draw as black squares (ACI-677: the recipe had the 2 on the wrong emitter, taken from retail's different emitter order).",
   "base_sha256": "9f949ce7afda419c58b14c072843944dd09b82c85942dbf821898dc01bff08b1",
-  "result_sha256": "a45b4e533096232590e546d37d8f1cfd043072dd893d9de0db7ee3ab7f979a24",
+  "result_sha256": "974f3f0ed8e787ac1e96d581503c679ebfc62e98b711664d981f3edff687ba22",
   "ops": [
    {
     "op": "m2.particle.blend",
@@ -3360,8 +3360,8 @@
      4
     ],
     "values": [
-     4,
      2,
+     4,
      4,
      4
     ]
@@ -3370,9 +3370,9 @@
  },
  "item/objectcomponents/head/helm_robe_raidwarlock_d_01_huf.m2": {
   "source": "patch-hd-creatures-mounts + patch-hd-everything",
-  "note": "Downport of retail's model with its particle emitters forced additive (4); restore the blend our WXL conversion keeps (retail's, 7 BlendAdd -> 3) so smoke / dust / glow match retail.",
+  "note": "The pack's downport forces every emitter additive (4). Stock 3.3.5 alpha-blends only emitter 0 (the Tornado2c smoke); starfield02 and the two GlowBall02 eyes have no alpha channel and must stay additive, or they draw as black squares (ACI-677: the recipe had the 2 on the wrong emitter, taken from retail's different emitter order).",
   "base_sha256": "d560449a7eebeea1fffe5178588569fb8a8ecc818f40cd387500b1a0da76d217",
-  "result_sha256": "423c90b000bb98b09a91926c710bbc3e45984f6e0623fbd9a302bd73b912a58a",
+  "result_sha256": "139e912ebcf4045419c1f45245aae9f431bbd1533f6b0cfd2116f0ccab728b40",
   "ops": [
    {
     "op": "m2.particle.blend",
@@ -3383,19 +3383,19 @@
      4
     ],
     "values": [
+     2,
      4,
      4,
-     4,
-     2
+     4
     ]
    }
   ]
  },
  "item/objectcomponents/head/helm_robe_raidwarlock_d_01_hum.m2": {
   "source": "patch-hd-creatures-mounts + patch-hd-everything",
-  "note": "Downport of retail's model with its particle emitters forced additive (4); restore the blend our WXL conversion keeps (retail's, 7 BlendAdd -> 3) so smoke / dust / glow match retail.",
+  "note": "The pack's downport forces every emitter additive (4). Stock 3.3.5 alpha-blends only emitter 0 (the Tornado2c smoke); starfield02 and the two GlowBall02 eyes have no alpha channel and must stay additive, or they draw as black squares (ACI-677: the recipe had the 2 on the wrong emitter, taken from retail's different emitter order).",
   "base_sha256": "82df0899d2a202ae14c2d8d672995dad9af9c7df030c2b3632e99d79e62362dd",
-  "result_sha256": "2e80816d8ca10502c4e9c546ef0fbfd1d3625c424ef17de882a9a7a1f5c299f7",
+  "result_sha256": "ce4d7cf8ec870c42c89ba376c519daaa93f846c6f20059f112cf6f2a32100e04",
   "ops": [
    {
     "op": "m2.particle.blend",
@@ -3406,19 +3406,19 @@
      4
     ],
     "values": [
+     2,
      4,
      4,
-     4,
-     2
+     4
     ]
    }
   ]
  },
  "item/objectcomponents/head/helm_robe_raidwarlock_d_01_nif.m2": {
   "source": "patch-hd-creatures-mounts + patch-hd-everything",
-  "note": "Downport of retail's model with its particle emitters forced additive (4); restore the blend our WXL conversion keeps (retail's, 7 BlendAdd -> 3) so smoke / dust / glow match retail.",
+  "note": "The pack's downport forces every emitter additive (4). Stock 3.3.5 alpha-blends only emitter 0 (the Tornado2c smoke); starfield02 and the two GlowBall02 eyes have no alpha channel and must stay additive, or they draw as black squares (ACI-677: the recipe had the 2 on the wrong emitter, taken from retail's different emitter order).",
   "base_sha256": "58b9f60bf821c08a98e7ca22b8216e3b3fae412b0a59a9d01588e056178d39c6",
-  "result_sha256": "099263f8cc8faa28787ead1e5a9cc74a58b97c7fd7194314123413ddb6ea0fc8",
+  "result_sha256": "19c9a5019e7db9d9024d8453ad9c2257679ce7d96bd6a853c131c5d5b8c543f9",
   "ops": [
    {
     "op": "m2.particle.blend",
@@ -3429,19 +3429,19 @@
      4
     ],
     "values": [
+     2,
      4,
      4,
-     4,
-     2
+     4
     ]
    }
   ]
  },
  "item/objectcomponents/head/helm_robe_raidwarlock_d_01_nim.m2": {
   "source": "patch-hd-creatures-mounts + patch-hd-everything",
-  "note": "Downport of retail's model with its particle emitters forced additive (4); restore the blend our WXL conversion keeps (retail's, 7 BlendAdd -> 3) so smoke / dust / glow match retail.",
+  "note": "The pack's downport forces every emitter additive (4). Stock 3.3.5 alpha-blends only emitter 0 (the Tornado2c smoke); starfield02 and the two GlowBall02 eyes have no alpha channel and must stay additive, or they draw as black squares (ACI-677: the recipe had the 2 on the wrong emitter, taken from retail's different emitter order).",
   "base_sha256": "683091d79727ec2baa4b8f2081b84923a88c1a63743d0ed7e79a5b1e18f4e961",
-  "result_sha256": "6cdcbda595e5a806eb54aa58b6bb305fa57794f79d20a2c3c8e8ddf3a0e372e5",
+  "result_sha256": "4f5e71a711c114c42423327ac6141d3198b0c1b86756293610506ea878a37e76",
   "ops": [
    {
     "op": "m2.particle.blend",
@@ -3452,8 +3452,8 @@
      4
     ],
     "values": [
-     4,
      2,
+     4,
      4,
      4
     ]
@@ -3462,9 +3462,9 @@
  },
  "item/objectcomponents/head/helm_robe_raidwarlock_d_01_orf.m2": {
   "source": "patch-hd-creatures-mounts + patch-hd-everything",
-  "note": "Downport of retail's model with its particle emitters forced additive (4); restore the blend our WXL conversion keeps (retail's, 7 BlendAdd -> 3) so smoke / dust / glow match retail.",
+  "note": "The pack's downport forces every emitter additive (4). Stock 3.3.5 alpha-blends only emitter 0 (the Tornado2c smoke); starfield02 and the two GlowBall02 eyes have no alpha channel and must stay additive, or they draw as black squares (ACI-677: the recipe had the 2 on the wrong emitter, taken from retail's different emitter order).",
   "base_sha256": "68cec8bf68eb0110215a1b3f7fb06f937a4372b518646dc4281c4d954a31c878",
-  "result_sha256": "97fa92ac342812b36368f1e126e397bbeb5c4011809964cc8d4b0848e4aaa2be",
+  "result_sha256": "9be697b1c7ef84bed25459d5af8979396c7b63be88f27dd74c269c63a6a47437",
   "ops": [
    {
     "op": "m2.particle.blend",
@@ -3475,8 +3475,8 @@
      4
     ],
     "values": [
-     4,
      2,
+     4,
      4,
      4
     ]
@@ -3485,9 +3485,9 @@
  },
  "item/objectcomponents/head/helm_robe_raidwarlock_d_01_orm.m2": {
   "source": "patch-hd-creatures-mounts + patch-hd-everything",
-  "note": "Downport of retail's model with its particle emitters forced additive (4); restore the blend our WXL conversion keeps (retail's, 7 BlendAdd -> 3) so smoke / dust / glow match retail.",
+  "note": "The pack's downport forces every emitter additive (4). Stock 3.3.5 alpha-blends only emitter 0 (the Tornado2c smoke); starfield02 and the two GlowBall02 eyes have no alpha channel and must stay additive, or they draw as black squares (ACI-677: the recipe had the 2 on the wrong emitter, taken from retail's different emitter order).",
   "base_sha256": "b1098ac87d8415d4c3c0ec1e1cb44062fe68a889d3803c55d82dae5d5f9a806e",
-  "result_sha256": "7ce2cd3c3fb23f646573710d83d42a2d0e8adb4582c270e8af724ac9767316a0",
+  "result_sha256": "d2f058c95cd8bbc423cefc1f69987a073877554cd4a7ba971617c3d176b268f0",
   "ops": [
    {
     "op": "m2.particle.blend",
@@ -3498,8 +3498,8 @@
      4
     ],
     "values": [
-     4,
      2,
+     4,
      4,
      4
     ]
@@ -3508,9 +3508,9 @@
  },
  "item/objectcomponents/head/helm_robe_raidwarlock_d_01_scf.m2": {
   "source": "patch-hd-creatures-mounts + patch-hd-everything",
-  "note": "Downport of retail's model with its particle emitters forced additive (4); restore the blend our WXL conversion keeps (retail's, 7 BlendAdd -> 3) so smoke / dust / glow match retail.",
+  "note": "The pack's downport forces every emitter additive (4). Stock 3.3.5 alpha-blends only emitter 0 (the Tornado2c smoke); starfield02 and the two GlowBall02 eyes have no alpha channel and must stay additive, or they draw as black squares (ACI-677: the recipe had the 2 on the wrong emitter, taken from retail's different emitter order).",
   "base_sha256": "3f858445aae723f8879b563a0a4b666367dbef73cf5e1334b1874c3d97a8f03e",
-  "result_sha256": "826a216eacf54d0009d91e8092b89702206441fb2715062945407c52cbc6267e",
+  "result_sha256": "afea7f6b784379ba1d5d32464bb23082ae52b280588d4db09dbd69021d3f9fec",
   "ops": [
    {
     "op": "m2.particle.blend",
@@ -3521,8 +3521,8 @@
      4
     ],
     "values": [
-     4,
      2,
+     4,
      4,
      4
     ]
@@ -3531,9 +3531,9 @@
  },
  "item/objectcomponents/head/helm_robe_raidwarlock_d_01_scm.m2": {
   "source": "patch-hd-creatures-mounts + patch-hd-everything",
-  "note": "Downport of retail's model with its particle emitters forced additive (4); restore the blend our WXL conversion keeps (retail's, 7 BlendAdd -> 3) so smoke / dust / glow match retail.",
+  "note": "The pack's downport forces every emitter additive (4). Stock 3.3.5 alpha-blends only emitter 0 (the Tornado2c smoke); starfield02 and the two GlowBall02 eyes have no alpha channel and must stay additive, or they draw as black squares (ACI-677: the recipe had the 2 on the wrong emitter, taken from retail's different emitter order).",
   "base_sha256": "40c0c103bfb5061238bf843940332881017affeba083b1e909cb03b576eff31f",
-  "result_sha256": "23f4c6149460fb5eb64a644bb5e660b84dbe1aa29b82281e241dd888407c95bd",
+  "result_sha256": "20e10cc61de179d90a629fd9e9c625a4a20cf805afce32986c0a5b14bda79dcb",
   "ops": [
    {
     "op": "m2.particle.blend",
@@ -3544,8 +3544,8 @@
      4
     ],
     "values": [
-     4,
      2,
+     4,
      4,
      4
     ]
@@ -3554,9 +3554,9 @@
  },
  "item/objectcomponents/head/helm_robe_raidwarlock_d_01_taf.m2": {
   "source": "patch-hd-creatures-mounts + patch-hd-everything",
-  "note": "Downport of retail's model with its particle emitters forced additive (4); restore the blend our WXL conversion keeps (retail's, 7 BlendAdd -> 3) so smoke / dust / glow match retail.",
+  "note": "The pack's downport forces every emitter additive (4). Stock 3.3.5 alpha-blends only emitter 0 (the Tornado2c smoke); starfield02 and the two GlowBall02 eyes have no alpha channel and must stay additive, or they draw as black squares (ACI-677: the recipe had the 2 on the wrong emitter, taken from retail's different emitter order).",
   "base_sha256": "a51d65d6355e42c66ac6642bdc599c690025c5eeeca71655cd672dee6ba98a59",
-  "result_sha256": "37ffedc9b5966c04e2024d71ed6e42b5411ae0690b6a5437f67b891b969a5953",
+  "result_sha256": "7297baa221bc3bb9659d1acca7dc2e9a75bc0e29026e4de4b14965a8291badc2",
   "ops": [
    {
     "op": "m2.particle.blend",
@@ -3567,8 +3567,8 @@
      4
     ],
     "values": [
-     4,
      2,
+     4,
      4,
      4
     ]
@@ -3577,9 +3577,9 @@
  },
  "item/objectcomponents/head/helm_robe_raidwarlock_d_01_tam.m2": {
   "source": "patch-hd-creatures-mounts + patch-hd-everything",
-  "note": "Downport of retail's model with its particle emitters forced additive (4); restore the blend our WXL conversion keeps (retail's, 7 BlendAdd -> 3) so smoke / dust / glow match retail.",
+  "note": "The pack's downport forces every emitter additive (4). Stock 3.3.5 alpha-blends only emitter 0 (the Tornado2c smoke); starfield02 and the two GlowBall02 eyes have no alpha channel and must stay additive, or they draw as black squares (ACI-677: the recipe had the 2 on the wrong emitter, taken from retail's different emitter order).",
   "base_sha256": "df017edda9cf491fc08fb71f72bdb08d14b93af3c37107f2a3d7fa7b190068e0",
-  "result_sha256": "8b771d00d86d95ca2212adfeddc8fb43bc499bd43d5fc7a83347ec6887848ce7",
+  "result_sha256": "184e45838623a45bfd627933336b654a317171863dfc10488f2d456031f8d3a7",
   "ops": [
    {
     "op": "m2.particle.blend",
@@ -3590,8 +3590,8 @@
      4
     ],
     "values": [
-     4,
      2,
+     4,
      4,
      4
     ]
@@ -3600,9 +3600,9 @@
  },
  "item/objectcomponents/head/helm_robe_raidwarlock_d_01_trf.m2": {
   "source": "patch-hd-creatures-mounts + patch-hd-everything",
-  "note": "Downport of retail's model with its particle emitters forced additive (4); restore the blend our WXL conversion keeps (retail's, 7 BlendAdd -> 3) so smoke / dust / glow match retail.",
+  "note": "The pack's downport forces every emitter additive (4). Stock 3.3.5 alpha-blends only emitter 0 (the Tornado2c smoke); starfield02 and the two GlowBall02 eyes have no alpha channel and must stay additive, or they draw as black squares (ACI-677: the recipe had the 2 on the wrong emitter, taken from retail's different emitter order).",
   "base_sha256": "38ccf241e5b43b02a04edabf439599c87a15784e2bdb40484c217f8902101cb2",
-  "result_sha256": "263f016a0c7769c392aef21532b1515cce96724b9b6b970dcbadeb46aeb1cc56",
+  "result_sha256": "b745be7ab4e667582297b155c796f6eb98ca211bc9ad80c8ef2177bdaddd63c7",
   "ops": [
    {
     "op": "m2.particle.blend",
@@ -3613,8 +3613,8 @@
      4
     ],
     "values": [
-     4,
      2,
+     4,
      4,
      4
     ]
@@ -3623,9 +3623,9 @@
  },
  "item/objectcomponents/head/helm_robe_raidwarlock_d_01_trm.m2": {
   "source": "patch-hd-creatures-mounts + patch-hd-everything",
-  "note": "Downport of retail's model with its particle emitters forced additive (4); restore the blend our WXL conversion keeps (retail's, 7 BlendAdd -> 3) so smoke / dust / glow match retail.",
+  "note": "The pack's downport forces every emitter additive (4). Stock 3.3.5 alpha-blends only emitter 0 (the Tornado2c smoke); starfield02 and the two GlowBall02 eyes have no alpha channel and must stay additive, or they draw as black squares (ACI-677: the recipe had the 2 on the wrong emitter, taken from retail's different emitter order).",
   "base_sha256": "2075c54b79767e01047dc84e40eb7ffa66e947a56872c34554aca36e5252a459",
-  "result_sha256": "66175c31315aa842638c65f35d0ab0161a7a91a40b98ddc27e27559e9c4d3fd0",
+  "result_sha256": "7a00bb2e851caec861ec8ad1ae229a9d1cd22562a43b82f49814fdad5646b5df",
   "ops": [
    {
     "op": "m2.particle.blend",
@@ -3636,10 +3636,10 @@
      4
     ],
     "values": [
+     2,
      4,
      4,
-     4,
-     2
+     4
     ]
    }
   ]
