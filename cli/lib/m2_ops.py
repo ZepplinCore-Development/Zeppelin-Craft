@@ -1455,6 +1455,16 @@ OPS['m2.table.append'] = _table_append
 OPS['m2.vertices.slice'] = _vertices_slice
 OPS['m2.import_rigid'] = _import_rigid
 OPS['m2.graft'] = _graft_model
+
+
+def _op_fel_orc_neck(data: bytearray, cfg: Dict[str, Any]) -> str:
+    """blp.fel_orc_neck {tone: 0-2}: match the neck edge of a fel orc NPC bake to its torso (ACF-049)."""
+    from lib.wardrobe.fel_orc_neck import soften_blp   # numpy and PIL only when a recipe needs them
+    data[:] = soften_blp(bytes(data), int(cfg['tone']))
+    return f'fel_orc_neck: tone {cfg["tone"]}'
+
+
+OPS['blp.fel_orc_neck'] = _op_fel_orc_neck
 APPEND_ONLY.update({'m2.import_vertices', 'm2.table.append', 'm2.vertices.slice', 'm2.import_rigid', 'm2.graft'})
 
 

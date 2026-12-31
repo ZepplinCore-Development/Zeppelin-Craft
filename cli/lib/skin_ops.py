@@ -60,6 +60,9 @@ the bytes of the model it belongs to (vertex positions and bone weights live the
       Optional "submesh": n copies just that submesh (its index in the skin; its id must be `from`).
       ACI-433: undead female 1702 = eyeball + stock glow; 1703 (a chosen eye's glow) needs the eyeball alone.
 
+  {"op": "skin.triangles.add", "submesh": 1, "expect_id": 0, "tris": [[a, b, c], ...]}
+      Add triangles between model vertices the submesh already uses: closes T-junction cracks (ACF-049).
+
   {"op": "skin.import_rigid", "donor_model", "donor_skin", "submesh": 1, "bones": [27], ...}
       Triangles of a donor submesh whose dominant bone is under `bones`, as rigid pieces bound to
       this model's key bone `bind_key`, on the vertices the model op m2.import_rigid wrote (same
@@ -1557,6 +1560,39 @@ def _op_submesh_vertex_count(sk: _Skin, model: bytes, cfg: Dict[str, Any]) -> st
     return 'submesh.vertex_count: ' + ', '.join(out)
 
 
+def _op_triangles_add(sk: _Skin, model: bytes, cfg: Dict[str, Any]) -> str:
+    """Add triangles between vertices a submesh already uses: {submesh, expect_id, tris: [[a, b, c], ...]} with MODEL
+    vertex numbers.
+
+    ACF-049: closes T-junctions. Where one side of a seam has a vertex in the middle of the other side's edge, the two
+    meet in the bind pose and part by a hair when the bones move, and the sky shows through. A flat triangle (edge
+    start, middle, edge end) fills that; give both windings, because it can open to either side. The triangles go to
+    the end of the submesh's own index range, so the later ranges move and no bone palette changes.
+    """
+    j = int(cfg['submesh'])
+    if j >= len(sk.subs) or sk.sub(j)['id'] != int(cfg['expect_id']):
+        raise ValueError(f'skin.triangles.add: submesh {j} is not geoset {cfg["expect_id"]} - refusing')
+    s = sk.sub(j)
+    end = s['istart'] + s['icount']
+    local = {sk.lookup[i]: i for i in sk.idx[s['istart']:end]}
+    try:
+        add = [local[int(v)] for t in cfg['tris'] for v in t]
+    except KeyError as e:
+        raise ValueError(f'skin.triangles.add: submesh {j} does not use vertex {e} - refusing')
+    if s['icount'] + len(add) > 0xFFFF:
+        raise ValueError(f'skin.triangles.add: submesh {j} would hold more than 65535 indices')
+    sk.idx[end:end] = add
+    for k, raw in enumerate(sk.subs):
+        start = sk.sub(k)['istart']
+        if k != j and start >= end:
+            struct.pack_into('<H', raw, 2, (start + len(add)) >> 16)
+            struct.pack_into('<H', raw, 8, (start + len(add)) & 0xFFFF)
+        elif k != j and start + sk.sub(k)['icount'] > s['istart'] and start < end and sk.sub(k)['icount']:
+            raise ValueError(f'skin.triangles.add: submesh {k} shares the index range of {j} - refusing')
+    struct.pack_into('<H', sk.subs[j], 10, s['icount'] + len(add))
+    return f'triangles.add: {len(add) // 3} in submesh {j}'
+
+
 OPS = {
     'skin.submesh.vertex_count': _op_submesh_vertex_count,
     'skin.graft': _op_graft,
@@ -1571,6 +1607,7 @@ OPS = {
     'skin.geoset.relabel': _op_geoset_relabel,
     'skin.geoset.island_split': _op_geoset_island_split,
     'skin.batch.set': _op_batch_set,
+    'skin.triangles.add': _op_triangles_add,
 }
 
 

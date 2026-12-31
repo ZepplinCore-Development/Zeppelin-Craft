@@ -200,7 +200,7 @@ def _fel_orc_sections(base, typ, color):
 def wardrobe_fel_orc_bake(extra_id, tone, name, out):
     """Bake a FelOrcMale NPC from the fel orc skin and the clothes of its own CreatureDisplayInfoExtra row (ACI-691).
 
-    The FelOrcMale mesh (model 2299) is the stock one and reads the fel orc atlas: face in profile, tusks, spikes and
+    The FelOrcMale mesh (model 2299, Project Reforged's since ACF-049) reads the fel orc atlas: face in profile, tusks, spikes and
     ears beside it. A bake made with ORC skin files (extra race 2) paints an orc face, beard and braids on those parts;
     an HD orc bake (face from the front) is worse. The item layers come from the live row, the skin from the HD pack.
     The extra row must then name the bake: UPDATE creaturedisplayinfoextra SET texture = '<name>.blp'.
@@ -223,6 +223,8 @@ def wardrobe_fel_orc_bake(extra_id, tone, name, out):
     img, log, problems = extra_bake.bake_extra(row, _fel_orc_sections, idi, res)
     for line in log + [f'PROBLEM {p}' for p in problems]:
         click.echo(f'  {line}')
+    from lib.wardrobe.fel_orc_neck import bare_skin, soften
+    img = soften(img, bare_skin(hd, tone))   # the HD mesh joins face and torso paint at the neck (ACF-049)
     name = name or f'CreatureDisplayExtra-{extra_id}_FelOrc'
     mpq = CRAFT_ROOT / 'zpaks' / 'zep-npc-wardrobe' / 'mpq'
     dest = (out or mpq / 'source-assets' / 'Textures' / 'BakedNpcTextures') / f'{name}.blp'

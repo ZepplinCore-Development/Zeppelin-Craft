@@ -14974,5 +14974,2801 @@
    }
   ],
   "base_winner": true
- }
+ },
+ "character/felorc/male/felorcmale.m2": [
+  {
+   "source": "projectreforged-wotlk-1.5.5",
+   "note": "ACF-049: neck ring normals averaged where the face and torso parts of the atlas meet (split normals drew a hard line). Used by every fel orc NPC on CreatureModelData 2299.",
+   "base_sha256": "554512197fd2de5469aedaf73e2a10bfeb6191e08e19609d9cd165d8ef335dc1",
+   "ops": [
+    {
+     "op": "m2.vertices.set",
+     "vertices": [
+      {
+       "v": 760,
+       "from": [
+        0.059103,
+        -0.086992,
+        2.141456
+       ],
+       "pos": [
+        0.05910279601812363,
+        -0.08699166774749756,
+        2.14145565032959
+       ],
+       "normal": [
+        -0.111813,
+        -0.765546,
+        0.633591
+       ]
+      },
+      {
+       "v": 762,
+       "from": [
+        0.059103,
+        -0.086992,
+        2.141456
+       ],
+       "pos": [
+        0.05910279601812363,
+        -0.08699166774749756,
+        2.14145565032959
+       ],
+       "normal": [
+        -0.111813,
+        -0.765546,
+        0.633591
+       ]
+      },
+      {
+       "v": 763,
+       "from": [
+        0.041703,
+        -0.061461,
+        2.159589
+       ],
+       "pos": [
+        0.04170279577374458,
+        -0.061461105942726135,
+        2.1595890522003174
+       ],
+       "normal": [
+        -0.323579,
+        -0.622088,
+        0.712954
+       ]
+      },
+      {
+       "v": 767,
+       "from": [
+        0.113664,
+        0.121892,
+        2.060139
+       ],
+       "pos": [
+        0.11366391181945801,
+        0.12189166992902756,
+        2.0601391792297363
+       ],
+       "normal": [
+        0.122938,
+        0.982302,
+        0.141312
+       ]
+      },
+      {
+       "v": 768,
+       "from": [
+        0.030211,
+        0.031625,
+        2.175211
+       ],
+       "pos": [
+        0.03021112084388733,
+        0.03162499889731407,
+        2.175211191177368
+       ],
+       "normal": [
+        -0.458997,
+        0.500245,
+        0.734218
+       ]
+      },
+      {
+       "v": 769,
+       "from": [
+        0.041703,
+        0.061461,
+        2.159589
+       ],
+       "pos": [
+        0.04170279577374458,
+        0.061461105942726135,
+        2.1595890522003174
+       ],
+       "normal": [
+        -0.323473,
+        0.621854,
+        0.713206
+       ]
+      },
+      {
+       "v": 773,
+       "from": [
+        0.030211,
+        -0.031625,
+        2.175211
+       ],
+       "pos": [
+        0.03021112084388733,
+        -0.03162499889731407,
+        2.175211191177368
+       ],
+       "normal": [
+        -0.458997,
+        -0.500245,
+        0.734218
+       ]
+      },
+      {
+       "v": 774,
+       "from": [
+        0.018672,
+        -0.0,
+        2.187122
+       ],
+       "pos": [
+        0.018672235310077667,
+        -2.9492633514408353e-14,
+        2.187122344970703
+       ],
+       "normal": [
+        -0.646295,
+        0.090461,
+        0.757706
+       ]
+      },
+      {
+       "v": 776,
+       "from": [
+        0.077619,
+        -0.105572,
+        2.111556
+       ],
+       "pos": [
+        0.07761947065591812,
+        -0.10557222366333008,
+        2.111555814743042
+       ],
+       "normal": [
+        0.049105,
+        -0.918818,
+        0.391614
+       ]
+      },
+      {
+       "v": 779,
+       "from": [
+        0.059103,
+        0.086992,
+        2.141456
+       ],
+       "pos": [
+        0.05910279601812363,
+        0.08699166774749756,
+        2.14145565032959
+       ],
+       "normal": [
+        -0.134167,
+        0.771962,
+        0.621349
+       ]
+      },
+      {
+       "v": 781,
+       "from": [
+        0.077619,
+        0.105572,
+        2.111556
+       ],
+       "pos": [
+        0.07761947065591812,
+        0.10557222366333008,
+        2.111555814743042
+       ],
+       "normal": [
+        0.035351,
+        0.904218,
+        0.425606
+       ]
+      },
+      {
+       "v": 783,
+       "from": [
+        0.059103,
+        0.086992,
+        2.141456
+       ],
+       "pos": [
+        0.05910279601812363,
+        0.08699166774749756,
+        2.14145565032959
+       ],
+       "normal": [
+        -0.134167,
+        0.771962,
+        0.621349
+       ]
+      },
+      {
+       "v": 785,
+       "from": [
+        0.113664,
+        -0.121892,
+        2.060139
+       ],
+       "pos": [
+        0.11366391181945801,
+        -0.12189166992902756,
+        2.0601391792297363
+       ],
+       "normal": [
+        0.100565,
+        -0.9823,
+        0.158028
+       ]
+      },
+      {
+       "v": 787,
+       "from": [
+        0.150475,
+        0.119456,
+        2.008261
+       ],
+       "pos": [
+        0.15047501027584076,
+        0.11945555359125137,
+        2.008261203765869
+       ],
+       "normal": [
+        0.459128,
+        0.861226,
+        0.217922
+       ]
+      },
+      {
+       "v": 788,
+       "from": [
+        0.217489,
+        0.038272,
+        1.933872
+       ],
+       "pos": [
+        0.21748892962932587,
+        0.03827222064137459,
+        1.9338722229003906
+       ],
+       "normal": [
+        0.772099,
+        0.50257,
+        -0.388956
+       ]
+      },
+      {
+       "v": 789,
+       "from": [
+        0.231061,
+        0.0,
+        1.925067
+       ],
+       "pos": [
+        0.2310611754655838,
+        7.363567085727149e-14,
+        1.925066590309143
+       ],
+       "normal": [
+        0.532418,
+        -0.0,
+        -0.846482
+       ]
+      },
+      {
+       "v": 790,
+       "from": [
+        0.177072,
+        -0.107528,
+        1.976508
+       ],
+       "pos": [
+        0.17707225680351257,
+        -0.10752778500318527,
+        1.9765082597732544
+       ],
+       "normal": [
+        0.702708,
+        -0.698614,
+        0.134688
+       ]
+      },
+      {
+       "v": 791,
+       "from": [
+        0.150475,
+        -0.119456,
+        2.008261
+       ],
+       "pos": [
+        0.15047501027584076,
+        -0.11945555359125137,
+        2.008261203765869
+       ],
+       "normal": [
+        0.459163,
+        -0.867205,
+        0.192677
+       ]
+      },
+      {
+       "v": 792,
+       "from": [
+        0.177072,
+        0.107528,
+        1.976508
+       ],
+       "pos": [
+        0.17707225680351257,
+        0.10752778500318527,
+        1.9765082597732544
+       ],
+       "normal": [
+        0.73208,
+        0.674246,
+        0.097219
+       ]
+      },
+      {
+       "v": 793,
+       "from": [
+        0.195267,
+        0.079797,
+        1.953858
+       ],
+       "pos": [
+        0.19526676833629608,
+        0.07979722321033478,
+        1.9538582563400269
+       ],
+       "normal": [
+        0.799106,
+        0.590598,
+        -0.112355
+       ]
+      },
+      {
+       "v": 794,
+       "from": [
+        0.217489,
+        -0.038272,
+        1.933872
+       ],
+       "pos": [
+        0.21748892962932587,
+        -0.03827222064137459,
+        1.9338722229003906
+       ],
+       "normal": [
+        0.772101,
+        -0.502569,
+        -0.388954
+       ]
+      },
+      {
+       "v": 795,
+       "from": [
+        0.195267,
+        -0.079797,
+        1.953858
+       ],
+       "pos": [
+        0.19526676833629608,
+        -0.07979722321033478,
+        1.9538582563400269
+       ],
+       "normal": [
+        0.820776,
+        -0.559547,
+        -0.115039
+       ]
+      },
+      {
+       "v": 1430,
+       "from": [
+        0.231061,
+        0.0,
+        1.925067
+       ],
+       "pos": [
+        0.2310611754655838,
+        7.363567085727149e-14,
+        1.925066590309143
+       ],
+       "normal": [
+        0.532418,
+        -0.0,
+        -0.846482
+       ]
+      },
+      {
+       "v": 1431,
+       "from": [
+        0.217489,
+        0.038272,
+        1.933872
+       ],
+       "pos": [
+        0.21748892962932587,
+        0.03827222064137459,
+        1.9338722229003906
+       ],
+       "normal": [
+        0.772099,
+        0.50257,
+        -0.388956
+       ]
+      },
+      {
+       "v": 1436,
+       "from": [
+        0.195267,
+        -0.079797,
+        1.953858
+       ],
+       "pos": [
+        0.19526676833629608,
+        -0.07979722321033478,
+        1.9538582563400269
+       ],
+       "normal": [
+        0.820776,
+        -0.559547,
+        -0.115039
+       ]
+      },
+      {
+       "v": 1438,
+       "from": [
+        0.195267,
+        0.079797,
+        1.953858
+       ],
+       "pos": [
+        0.19526676833629608,
+        0.07979722321033478,
+        1.9538582563400269
+       ],
+       "normal": [
+        0.799106,
+        0.590598,
+        -0.112355
+       ]
+      },
+      {
+       "v": 1439,
+       "from": [
+        0.217489,
+        -0.038272,
+        1.933872
+       ],
+       "pos": [
+        0.21748892962932587,
+        -0.03827222064137459,
+        1.9338722229003906
+       ],
+       "normal": [
+        0.772101,
+        -0.502569,
+        -0.388954
+       ]
+      },
+      {
+       "v": 1440,
+       "from": [
+        0.231061,
+        0.0,
+        1.925067
+       ],
+       "pos": [
+        0.2310611754655838,
+        7.363567085727149e-14,
+        1.925066590309143
+       ],
+       "normal": [
+        0.532418,
+        -0.0,
+        -0.846482
+       ]
+      },
+      {
+       "v": 1452,
+       "from": [
+        0.177072,
+        0.107528,
+        1.976508
+       ],
+       "pos": [
+        0.17707225680351257,
+        0.10752778500318527,
+        1.9765082597732544
+       ],
+       "normal": [
+        0.73208,
+        0.674246,
+        0.097219
+       ]
+      },
+      {
+       "v": 1453,
+       "from": [
+        0.150475,
+        0.119456,
+        2.008261
+       ],
+       "pos": [
+        0.15047501027584076,
+        0.11945555359125137,
+        2.008261203765869
+       ],
+       "normal": [
+        0.459128,
+        0.861226,
+        0.217922
+       ]
+      },
+      {
+       "v": 1454,
+       "from": [
+        0.150475,
+        -0.119456,
+        2.008261
+       ],
+       "pos": [
+        0.15047501027584076,
+        -0.11945555359125137,
+        2.008261203765869
+       ],
+       "normal": [
+        0.459163,
+        -0.867205,
+        0.192677
+       ]
+      },
+      {
+       "v": 1455,
+       "from": [
+        0.177072,
+        -0.107528,
+        1.976508
+       ],
+       "pos": [
+        0.17707225680351257,
+        -0.10752778500318527,
+        1.9765082597732544
+       ],
+       "normal": [
+        0.702708,
+        -0.698614,
+        0.134688
+       ]
+      },
+      {
+       "v": 1456,
+       "from": [
+        0.113664,
+        -0.121892,
+        2.060139
+       ],
+       "pos": [
+        0.11366391181945801,
+        -0.12189166992902756,
+        2.0601391792297363
+       ],
+       "normal": [
+        0.100565,
+        -0.9823,
+        0.158028
+       ]
+      },
+      {
+       "v": 1457,
+       "from": [
+        0.195267,
+        0.079797,
+        1.953858
+       ],
+       "pos": [
+        0.19526676833629608,
+        0.07979722321033478,
+        1.9538582563400269
+       ],
+       "normal": [
+        0.799106,
+        0.590598,
+        -0.112355
+       ]
+      },
+      {
+       "v": 1458,
+       "from": [
+        0.113664,
+        0.121892,
+        2.060139
+       ],
+       "pos": [
+        0.11366391181945801,
+        0.12189166992902756,
+        2.0601391792297363
+       ],
+       "normal": [
+        0.122938,
+        0.982302,
+        0.141312
+       ]
+      },
+      {
+       "v": 1459,
+       "from": [
+        0.195267,
+        -0.079797,
+        1.953858
+       ],
+       "pos": [
+        0.19526676833629608,
+        -0.07979722321033478,
+        1.9538582563400269
+       ],
+       "normal": [
+        0.820776,
+        -0.559547,
+        -0.115039
+       ]
+      },
+      {
+       "v": 1491,
+       "from": [
+        0.018672,
+        -0.0,
+        2.187122
+       ],
+       "pos": [
+        0.018672235310077667,
+        -2.9492633514408353e-14,
+        2.187122344970703
+       ],
+       "normal": [
+        -0.646295,
+        0.090461,
+        0.757706
+       ]
+      },
+      {
+       "v": 1492,
+       "from": [
+        0.059103,
+        -0.086992,
+        2.141456
+       ],
+       "pos": [
+        0.05910279601812363,
+        -0.08699166774749756,
+        2.14145565032959
+       ],
+       "normal": [
+        -0.111813,
+        -0.765546,
+        0.633591
+       ]
+      },
+      {
+       "v": 1493,
+       "from": [
+        0.030211,
+        -0.031625,
+        2.175211
+       ],
+       "pos": [
+        0.03021112084388733,
+        -0.03162499889731407,
+        2.175211191177368
+       ],
+       "normal": [
+        -0.458997,
+        -0.500245,
+        0.734218
+       ]
+      },
+      {
+       "v": 1494,
+       "from": [
+        0.041703,
+        0.061461,
+        2.159589
+       ],
+       "pos": [
+        0.04170279577374458,
+        0.061461105942726135,
+        2.1595890522003174
+       ],
+       "normal": [
+        -0.323473,
+        0.621854,
+        0.713206
+       ]
+      },
+      {
+       "v": 1495,
+       "from": [
+        0.030211,
+        0.031625,
+        2.175211
+       ],
+       "pos": [
+        0.03021112084388733,
+        0.03162499889731407,
+        2.175211191177368
+       ],
+       "normal": [
+        -0.458997,
+        0.500245,
+        0.734218
+       ]
+      },
+      {
+       "v": 1496,
+       "from": [
+        0.041703,
+        -0.061461,
+        2.159589
+       ],
+       "pos": [
+        0.04170279577374458,
+        -0.061461105942726135,
+        2.1595890522003174
+       ],
+       "normal": [
+        -0.323579,
+        -0.622088,
+        0.712954
+       ]
+      },
+      {
+       "v": 1497,
+       "from": [
+        0.059103,
+        0.086992,
+        2.141456
+       ],
+       "pos": [
+        0.05910279601812363,
+        0.08699166774749756,
+        2.14145565032959
+       ],
+       "normal": [
+        -0.134167,
+        0.771962,
+        0.621349
+       ]
+      },
+      {
+       "v": 1498,
+       "from": [
+        0.113664,
+        0.121892,
+        2.060139
+       ],
+       "pos": [
+        0.11366391181945801,
+        0.12189166992902756,
+        2.0601391792297363
+       ],
+       "normal": [
+        0.122938,
+        0.982302,
+        0.141312
+       ]
+      },
+      {
+       "v": 1503,
+       "from": [
+        0.077619,
+        -0.105572,
+        2.111556
+       ],
+       "pos": [
+        0.07761947065591812,
+        -0.10557222366333008,
+        2.111555814743042
+       ],
+       "normal": [
+        0.049105,
+        -0.918818,
+        0.391614
+       ]
+      },
+      {
+       "v": 1504,
+       "from": [
+        0.113664,
+        -0.121892,
+        2.060139
+       ],
+       "pos": [
+        0.11366391181945801,
+        -0.12189166992902756,
+        2.0601391792297363
+       ],
+       "normal": [
+        0.100565,
+        -0.9823,
+        0.158028
+       ]
+      },
+      {
+       "v": 1505,
+       "from": [
+        0.077619,
+        0.105572,
+        2.111556
+       ],
+       "pos": [
+        0.07761947065591812,
+        0.10557222366333008,
+        2.111555814743042
+       ],
+       "normal": [
+        0.035351,
+        0.904218,
+        0.425606
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "character/felorc/male/felorcmale00.skin": [
+  {
+   "source": "projectreforged-wotlk-1.5.5",
+   "note": "ACF-049: 36 T-junctions on the two arm rings closed (the sky showed through when posed).",
+   "base_sha256": "31ae8d5ac8352e85fd073a23022aff4b545c893b9b320248e35c257846d7a4bb",
+   "ops": [
+    {
+     "op": "skin.triangles.add",
+     "submesh": 1,
+     "expect_id": 0,
+     "tris": [
+      [
+       1748,
+       2284,
+       1747
+      ],
+      [
+       1747,
+       2284,
+       1748
+      ],
+      [
+       1748,
+       2394,
+       1749
+      ],
+      [
+       1749,
+       2394,
+       1748
+      ],
+      [
+       1752,
+       2445,
+       1749
+      ],
+      [
+       1749,
+       2445,
+       1752
+      ],
+      [
+       1752,
+       2103,
+       1757
+      ],
+      [
+       1757,
+       2103,
+       1752
+      ],
+      [
+       1757,
+       2447,
+       1760
+      ],
+      [
+       1760,
+       2447,
+       1757
+      ],
+      [
+       1761,
+       2142,
+       1762
+      ],
+      [
+       1762,
+       2142,
+       1761
+      ],
+      [
+       1761,
+       2144,
+       1764
+      ],
+      [
+       1764,
+       2144,
+       1761
+      ],
+      [
+       1764,
+       2400,
+       1766
+      ],
+      [
+       1766,
+       2400,
+       1764
+      ],
+      [
+       1772,
+       2258,
+       1762
+      ],
+      [
+       1762,
+       2258,
+       1772
+      ],
+      [
+       1774,
+       2294,
+       1747
+      ],
+      [
+       1747,
+       2294,
+       1774
+      ],
+      [
+       1776,
+       2554,
+       1774
+      ],
+      [
+       1774,
+       2554,
+       1776
+      ],
+      [
+       1780,
+       2109,
+       1776
+      ],
+      [
+       1776,
+       2109,
+       1780
+      ],
+      [
+       1783,
+       2402,
+       1780
+      ],
+      [
+       1780,
+       2402,
+       1783
+      ],
+      [
+       1798,
+       2405,
+       1772
+      ],
+      [
+       1772,
+       2405,
+       1798
+      ],
+      [
+       1799,
+       2458,
+       1798
+      ],
+      [
+       1798,
+       2458,
+       1799
+      ],
+      [
+       1799,
+       2560,
+       1803
+      ],
+      [
+       1803,
+       2560,
+       1799
+      ],
+      [
+       1806,
+       2271,
+       1803
+      ],
+      [
+       1803,
+       2271,
+       1806
+      ],
+      [
+       1808,
+       2461,
+       1806
+      ],
+      [
+       1806,
+       2461,
+       1808
+      ],
+      [
+       1819,
+       1998,
+       1814
+      ],
+      [
+       1814,
+       1998,
+       1819
+      ],
+      [
+       1823,
+       1999,
+       1822
+      ],
+      [
+       1822,
+       1999,
+       1823
+      ],
+      [
+       1822,
+       2000,
+       1824
+      ],
+      [
+       1824,
+       2000,
+       1822
+      ],
+      [
+       1824,
+       2363,
+       1819
+      ],
+      [
+       1819,
+       2363,
+       1824
+      ],
+      [
+       1831,
+       2219,
+       1826
+      ],
+      [
+       1826,
+       2219,
+       1831
+      ],
+      [
+       1834,
+       2002,
+       1831
+      ],
+      [
+       1831,
+       2002,
+       1834
+      ],
+      [
+       1834,
+       2310,
+       1835
+      ],
+      [
+       1835,
+       2310,
+       1834
+      ],
+      [
+       1836,
+       2366,
+       1835
+      ],
+      [
+       1835,
+       2366,
+       1836
+      ],
+      [
+       1837,
+       2469,
+       1836
+      ],
+      [
+       1836,
+       2469,
+       1837
+      ],
+      [
+       1846,
+       2470,
+       1845
+      ],
+      [
+       1845,
+       2470,
+       1846
+      ],
+      [
+       1855,
+       2523,
+       1854
+      ],
+      [
+       1854,
+       2523,
+       1855
+      ],
+      [
+       1848,
+       2066,
+       1861
+      ],
+      [
+       1861,
+       2066,
+       1848
+      ],
+      [
+       1861,
+       2472,
+       1863
+      ],
+      [
+       1863,
+       2472,
+       1861
+      ],
+      [
+       1863,
+       2067,
+       1823
+      ],
+      [
+       1823,
+       2067,
+       1863
+      ],
+      [
+       1866,
+       2070,
+       1848
+      ],
+      [
+       1848,
+       2070,
+       1866
+      ],
+      [
+       1868,
+       2229,
+       1866
+      ],
+      [
+       1866,
+       2229,
+       1868
+      ],
+      [
+       1845,
+       2521,
+       1837
+      ],
+      [
+       1837,
+       2521,
+       1845
+      ],
+      [
+       1854,
+       2522,
+       1846
+      ],
+      [
+       1846,
+       2522,
+       1854
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/120a896bfcd967aeb941a68d804adde0.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "699a99edebad2432f084479cacf11361579d463293ec2694c8b4f0b449eacd47",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 1
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/12b1439ec1938737b6f3ab78351bd409.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "f665f2372b7711e1478b68337f978cef208daee6e980122826a7d3e4137d28c1",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 2
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/137fc07cd46bed0dff5b6f27bd436cfb.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "c0cef2a2de9a9e56bc9b0e91850feb5c15d5574cb4e5b44cfe48b7fa8b298f58",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 0
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/13d7790bb84c82149b95dd85af32aed8.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "348f436de63d14cb4e5f6e8d31d4499b4e5e34a7df0e7dbcb20c5a87d3370d45",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 0
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/17eb7c4fc02200498f1e6507e3a49677.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "39a07de697e6d387b5c76fe9760b8340f40160a2e635e8e80105532f8c6897d1",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 0
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/1c713ba8acd2d3b27842c1b712fb40cb.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "53e29de574b611d537d7186c244035b34f82a2c654817e0b1d4c1dc69ffa030b",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 0
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/1e754bf4f771124eae56387468b50ba4.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "d6c4ab2865f97f75ebb12fa7a93088156f6099f7f0842b5c25f68b3b903f4dc7",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 0
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/207435892cdb9b0dbb37a7ead733fec6.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "0a16ee689a8fb0f4a69644eb3dd60c6904095e1fdf59793a09b9329f5be561e9",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 0
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/2079872aa15ed3f094ab0e93b4ee0376.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "c5276ec8c497074fa52b2a2dcd8215c8ea23abf53c3035e695681fd5660c1597",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 0
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/20fe0846eaffe0dff6f5990f1e2461d.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "be769ca2ca8bffdf28b93710f379cb1527249d05cd6c3bd4d716bf9d63d7c8a2",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 0
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/2162e8bc3b772c44e7e3b3667484cc8d.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "72a7a960122223178ec0b4a9ff503038b0718fb17eb225a1aa315521ac719ba5",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 0
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/217097b54779edc72f04e1dedc98dace.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "ba3f57573cf57e41cd0f146dd1dfaa363cbccf2ea54f445344bf5a188c8c8379",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 0
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/225e19d98786f6bf78e1b2c29e7fd65f.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "5dd9deea86e2eede17e928ac02eee83822d7af6797d50e2cbe6b3f1afa9a2161",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 0
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/22cc960b8161f96fe8e463cf1f0c7f8e.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "6d5980c0dd43c69d53bca55fa6b11587713de9150778834497ebb036c65b0b67",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 0
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/23000b1d7e554caf5c6226f097b25ac.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "72632832103ef2ed470c11385e6b0092d359ce2b9c1e04ae95cc25e399982f18",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 0
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/249324b83ae97d4c3617ab8dabdc1e1a.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "7451846c156b5342901592a29bfdd7b32b8ac0867a5f7f4d6c0024a670d8ff39",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 0
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/26c095affdb964f48b3e5351d6eeda44.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "8d801105e141783a81bfcd877bb38d3f024e18236f3b64b7ec9a38103aba6c2e",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 0
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/2a41a94992f374ebd5dd762f2531f7c5.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "f8441b1bdd87cb335e852a9cbd6a60e8786030fce118bb510edca1b0390596f1",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 0
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/2bc78dd036d94c40cb2091c6a66c9a79.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "505fa0dcaf9e7cdefd6f5bfd5ff7bbce7919fc87313ed392ca938fda79db2d41",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 0
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/2cb87b0c0f26f2f7ec60962b24a47f2.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "324363bf08f2eac094553bf8d7decbfbf8b4345650a105aefaa1a7bc8716e365",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 0
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/2e78eb85987d55cd4b9c969d48df4ee8.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "4f2c5c4775eda95bced062fbceb781c47a2c2fd94ff3e5593ee6a62fe6fd8b0b",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 2
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/2f46681f51efc4d2281465a0847dad.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "d2e0e7d44979cf621c65fe360ee91b9be2f23191a5e7fe19703a4a3147c4c5c5",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 2
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/30fb89903b4014c9473299f916397534.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "a5071a3bf4cfb2736814294a5437fa8cc054d6a0a3085effbf446c6ee84b8158",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 0
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/35fcba04c03adcea5eb55c4ebe00a37.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "5921f0d095b706904e2c8e285498db9693b8eb97d77a67fbcff1b09dea72a3e0",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 0
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/39c7990ec1cceb7a5532452e74b3cfb.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "76dbb3d41c8ec349ef1512dc05a72756b23847a79637b9b1fb4d0389b1aebb38",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 2
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/3aeef084187d0d5c9afd1a476a5e8977.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "0f0fe7faf99174cabfa6aad42beaba24163c80f231834beec92c793c7252b4ea",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 0
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/3af989cae087e7ca9890404fd7191739.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "72285cf9eccc2ba4a47a446152d1c1931b77ced3e18cfb8909a032cc1ef89ae1",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 0
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/3b99ff5ea8578f31f0e64a8a30bb83f6.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "881bb580cad45eecc99dab49799ba6c9dbb47185da3497b67e8f76a4c7af90e6",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 0
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/3dd88b5c91c4976fb01cede22335c68.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "56a1ca5666e5ec2a39494a673724a8995c3ea0e342b1e88e68af8e7af034cabf",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 0
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/3edf236dd8478064e03b4f21fa1a9ede.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "affb7603a5b15dc612f50e18ab77d0a2d7d2ae94d2ad171d53dae98500b74cfc",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 0
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/3edfea18376f0a8082286a25b1fb79a.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "eaca161a434e8c6878d91e2c7a32a56433f79da15d03c0cd1f6d09cce40f513d",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 0
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/3f5a27f4effddc9531dea04ac52a8a77.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "66a5f8878496ca65c1480e8a1b18a9d044e829fd40a182478c20b3efe85b8ff5",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 2
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/443cc7d6894f60273e4619459f1086f2.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "3a11bf9efe9ea84001eaa28658ff77af76d7dcd789b008c248887fe9a38895a4",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 0
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/4857f664a882487f12dace39b2501655.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "59f355cc2e1da4cafd2d220fd7f9f604f6f16bb42391acd50562d6c6ac01316c",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 0
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/499178efc343902d5176de9ed540c98f.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "1a1fd5c88e1b36416ec6012bd61c4108e0b46d0ac846ba4884bf45a44f3dd015",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 0
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/4bd0b4c6dafb85facfdae7de70496ce.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "aac92437b4cd8bb84746a428fdd8ce6c9c0c16d492050e88a624559ea9b1ef93",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 0
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/4c2dd3c25df6c3e52f95094f77cf4e84.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "347f83b568c79f743f0451ad73f17c04832638b48159c7eee174f1d3f6bcd98c",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 0
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/4d770a5720fce0fe2d1b5e0bc0022b.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "c2cf7072aae707bfc3acf680a8b4ae920b18a7a9742385b24c2c52959ecddbe3",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 2
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/4dc8449e155647be80b02e02dbadb0e.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "42eb9957e05170fdd570febe89e9debff7310b71bcf69ff5ac439806cc12cfc3",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 0
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/4eaa8a72bdb918e09505095b61146b48.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "5527483e8786cabd12f3a1f2b142c943c7196c85e2a0ce23ab528d486c050245",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 1
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/4f27eab8ee574e92db0e7dec4a76371.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "28e47714be12d575517d6116241f62e005f0ec7a7810c62629593070baa6552c",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 0
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/503eeb98719a83a9782addb9f1accecf.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "8da38918a73cdb13609089331f308a310b7701df90c72ebff7980e4ce9fc966c",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 0
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/52c2b322e78b8130caf912651d9b21f3.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "3261e828861cc18d471eec19b8891bc0658e4136c029207562db3f2a9f44ff8c",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 1
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/548e3f0dc19eecb7fa92f5d03e31ac01.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "4fb31e2d5b2d0dd72a141969fe6317332693beb7265445e9f91d9c73d2a930bc",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 1
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/56ee57647e48c7bfedf79fa7759476.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "7405a20e663786844996dd663c966668e6f26cd824ae99b3a9d1c2ef7a9f5064",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 1
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/58170f2461d68e3a2840db0050564edd.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "0c5f235fcbaa53a7463c3f9a3708d08ca900051001de510f2aa0edf4d3536326",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 0
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/5e802b9ff4d5bf2de082758677a6773e.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "914d4a84e95320a3d1328ffb3091ba2dce3dc5599dac236ae62461c5b80b22a3",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 0
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/64c4ad8107ed86a6b57b8e24d9ec07e.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "b94c370eaf95f58fe5f1b22f660cd215b07c19e783c1308681ffb9b8ec18f7f5",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 0
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/677e4802c3c4126ec387c0bfe5f6ab9.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "48a69a9131f72b122fb5b1e9cf12dd2270a3ebfbd96a588cc61482aca42911e1",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 0
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/67fa0052b5c808c22adb343e6410388b.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "2ca1b9531774dcf580ab4a4cdbfe99bd22f91b380f25ac6e971b62ceecd0f42c",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 2
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/6a38d128cd167b52a88b255133cbe923.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "7902c6fe976d78fb4d029be443cc4f069e98625672e304b9dbb088aff227df51",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 1
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/6b09573c7d502ed487115545b8fae4f6.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "18dc67b30c8b84e2bc636696be798992440e2ee78e175f3ee32d008c56c0c0e6",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 0
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/6b50ee80cc9bd40524f9af47f239aff.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "92d55f708202f2134477610d22af2eca05b65db26db38b84bbeb897bebf5974b",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 1
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/6b8210f43997cee3fb48833a30d8ee3c.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "97cf7a2ba195682cc2be8fef27f65fb5027e378e35eb568feda4a9672c06a9b6",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 0
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/6d4f187d3b542d712eba4d73a865635f.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "5a46ae9712dcf4000bf04e1597950592a1704e04ef64d769d513346d08fb5882",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 1
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/6d5b2835913c90fde557fb10b8ca769f.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "96616dc9160ae6cfc8b814354fc4122958845b2ca33a32ebd2ceccae190c7447",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 0
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/714592a1973b5dfdd1afc6d87ddbba4.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "6bc99a25331728a67951d041f23b5cb2de91506f54f926f0b3f3fcc53a39cc50",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 0
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/7314871c208ced67ca03aef3e370c97.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "7cc775c9438f6bf5dde61073c652b7a0746f550424bd699ca75a867a9816de04",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 0
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/739f9704f048dbbf8086db6ec52bb78e.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "21199a07c55ab26a5161d42a80f55e93b7af596ca602a5725eecdc60cf2de4c8",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 0
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/73e606857109134f11380336f094c67d.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "92fcdf1d11a76143b072ec6c7b9082875eccc579753b76c11198a5afa9382e27",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 0
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/74e2034acc1df33ac1a48801a25dfda.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "bcadb347ea4c86320da209f2fc988587235b5a91f5f662516a5bd88d3722cf8e",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 1
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/7795cfb35eb47058143a5394ad378edf.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "e584f41e7ffd291d892fff166bf127b2abc51235134ee86d2ffb133487507373",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 1
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/816a4e0e42753968cb89c2263fb3c980.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "027dbde3ba47d5e7cc56081e259e495532a419f09aae87a41b2c8096899f8812",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 2
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/84312ee6829fb6033292cc51764c2e64.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "d2517bdd32f3b79806fcba7398ceb384257451962c42a56ff40cf0d34f5a3fd5",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 1
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/870fafbe3b06d2fa67c4f3f028957d73.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "7f682e4b1fdfc79004d5609357500d6bd1b2f2b07fce0ca585b754e20000804d",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 0
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/87e4d09af6750493af525218656e1f7d.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "80e7f838ff18ca16b3c3d251373b8eb83ce4d36604a4d5fd142f0a95e64f9f41",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 2
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/89b8d68de10e7d26ea1b5b924bd7a666.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "238c116cec6e6f7af71911358347c401db2137d9a323eee6bebfda64b7bffd9a",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 0
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/8ce49ee827f2f4788c14aede7314ee1.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "607b0c5f52d1085603badc60e44dc146af0474056920b8460daaa4522e30b8db",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 0
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/8e4e8396fa36992a69031f70c3c433d5.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "15fe8bd8eaafb2cafcb93852e332312e5aa8c504f96e2404fa685066cb8c9c92",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 2
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/923e1c0c01bd3716508842ece4744d1.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "503560cc89b16c6546f8959e3ba0107a73d374562c6804572dd262bb23920639",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 0
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/9289f7dbea8535f6abc643b24ca1eeae.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "9dcae71e18d3cdf5aea02c5be11e186331247a0858128981707d4441d6da3e40",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 0
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/92f6389046ffe9f8f1f40ad3f175e30.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "94930df56256c957c5fc488de9e9224014b46ff68ace80c703848a43a797c0a2",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 0
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/9cb37fb3189c6f9ceb18b2b998df186b.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "cb3964f705f96a6cfd27e2745cefcf0afffee9b877fea9cd31a7d6f3cb85433f",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 0
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/9ec3103ece86ac12c788e840b9cc74a4.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "85b6cf78cb951cb812f4f6edb38ce39487a50458d328ad8a9afa309910b365ab",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 0
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/a089bb2d8e5e5cfeb6d407c816ec048b.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "a0022e745b6a81621859e33790921015d5ef5ff8eea5347620e418cee91160dc",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 0
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/a200e6c753fc40d2cc51ccb34df52bcb.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "103b645eece1fc17ed506b65ac8ba1914aba358d802f38490ed8dc5c2bc3e8d4",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 0
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/a43b385b87772976d71710f155c27610.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "a287afe5a30fd39345a519e3b7be43002959d393d22d83dcf25460dac84e67c0",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 0
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/a8193d24cc91e07df7ef6343c19c085.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "1a4636b155061dc11a3b784a48fe78faadb3411a515ad6ab5822ec6e21e2aa58",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 0
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/a9b09f4dfb6c3392fc23529e4983e251.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "5bf2aea28ca490fa2288b07000397445424e8a3071ad118a5b0dcc93e1cc9d3a",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 0
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/a9e1c2fea9ce33162f396e21956076cc.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "f0985ca96cffd90c8ba158a726f7289389231e64b1977b12a54ceed856e28c6d",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 2
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/abb13b615e326c2670171a8be6477d05.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "883b86fc6ab2bb13b628519368572961b13e7b5dad625ee24e08a9588cdd04a7",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 1
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/add9a0109e1a5d3a4cef447d249cf2a3.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "8b5a8f9f4f9625fea775ca4f2131c96457de5befd6e217d762e1cdfe1412fd1d",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 0
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/af10bae32d6f4bfa37160c7073309d71.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "503821b0c74bc0968ca2c53108779fb4cc8fb1c5b041078d51786560880ba645",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 1
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/b37ffbedb98f5f6629c021a560cedfc.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "beba4e258c95e513cd23471fe4031b41df7908562ee969fc551e04e96635a1a1",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 2
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/b42eaeb31b6cbaf7c3bd9acca2085b12.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "5917b9a6c22ad4b10b903779b65bb7230f2ac9b899e7f2b7de3ac1eb0f4a5030",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 0
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/b6a8d97172c815ee78444f0ee4bb5bb1.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "d1af4f385e6a527da1732a8ff8f9b17895150f4ed223fa3aeebc7f83526d6bd6",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 2
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/b8b23590e07f7fd4592ead64e193aac0.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "1a3498634c48684698907bae21b5e95417516663f8c67088259c5ec70dbba462",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 0
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/bb2ec24ef75fccbad518ab49e016a22.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "65d0413d0f6a65a0727a001254d2477ebe0a15e9990cc0ea6fa260829ba98952",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 0
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/bdf338f8e3b595c3901ccb7750251299.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "45c584465ab64d74e0595661079cd9447421ead355b773adcc693fb27b43892a",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 0
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/bf70daa93afbfa441deea6f9546853eb.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "fce79ed4d076f58aa6500319f2c05b259158661f5cf1f935f98069c9920868b1",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 0
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/bff4011c97c7a33cdcc509e1bf17cb9.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "4dec4c72d21e1740b2e4ace810c2d1486b886e05e50937b1a5c8f22c9e9825dd",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 1
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/c01361d190d59745b5294a7284615c11.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "54288e54db2eab6a70aa13c82926ec9753290ce29e76c8f5cb86083efebd9960",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 2
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/c1ab4cd68f85e97da8212313c1913e32.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "af752ba4560a6995d7ebaaa7f074a9b1b3c65d8151781ee2359453e3c16f47fb",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 0
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/c1df800c94b1f136f6fada4fcb93850f.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "d899e08bb4eba45e66d96fcd615136e8e44de51992e0dce21e90b0a859e1b5a4",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 0
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/c595919dfde5c28ec1bf44cf57b4e2af.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "667827f073745a6412b5af0ae2bca2801ed41e0fcf74ddc25a9a2b733e973f69",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 0
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/c5e3a0bc396e5ce52c931b5dacc15387.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "99876e96e2dcdc3cf7cf7362c0a286be6b8b41c765c0605a99912e312b4cc483",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 0
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/c78d2782bdd8457358e19b7152a72750.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "1388901aa1ee77958bdc22909f6cc6f91cbeb3deb623129044ef36086d874e3a",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 0
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/c9856d8971126d3859cb032784680635.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "2cb3e88473da0997ee1ea1273b035d4f66b87125d71cf4819f16488ddfac4a12",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 0
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/ccc68c44b35d15a2e756a8195e670642.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "7b667bf8a4bc8a9960bb8417352f3daca648ad214054cc73d685818b892f8f8d",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 0
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/cd769394b86145889a6c5beff48ce089.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "4343f2b924a4a9b8e9977a361c8926bc9878b67f3b8685258853e40d7a54332e",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 0
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/cf24c6e6d26a216cb9469895fe8f9f7e.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "81c125060d37cf62f80da0bf82839a515f67e2a0bdb599ef18fa2ac3a32673d0",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 0
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/d019b859d7951bdc5fa59103d0a7484a.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "7676ab548db6e1e888f3efe7be1887f109e10e5ca5d8994e89af1bff7809dc09",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 0
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/d3e23dd9274e2dfe52658a43672ce9cd.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "7f974d270f48610e13797a6199a694edc02e343443754fc0d47c0057b03ed432",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 2
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/d5693d05187d5ad4a9061d4ee18173f.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "7f6587ff0259afb45cb8d6c34aa3885a43f1352015d88f5b28c58f6ca7878717",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 0
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/d78fa2e9d49c78c4283c783ddd8d1a2.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "9d0c102983972f5703fd7466a6582dc304b0b1c0071b918ee5556fe18d212e13",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 1
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/d89783d939300e50afb89aeac6424e94.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "263b86abf62b7c27a2025d893072d0a68777e700460208afb2f8afa084e50e1d",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 0
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/daa350e257ffe7ebef89b05256a69461.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "5555c9982c5a247b5fc5c1a955af8dc92323cf21247d50c037a42ea276b92060",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 0
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/df991b60effa8fb083c32d736728e056.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "da1786662a7bd3090fc3d39231c54b50a04221865cee2a60e6da9b9df33f5003",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 0
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/e0f9af43e3fa7a4df88dd0c2d57948fc.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "bb7ec6639368e7a72abda2e56b03ae15abc3feac7ec9b8fc672cb3f57195bb96",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 0
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/e2a2a68762e4e4a5554632c8b7a73a.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "ad9abd1ea75dcbf0f69692998bdcd76ae1aed62d21866eb9cf8cec1637a9028c",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 0
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/e3a324e41df1ce85c4a594fdf910c274.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "9d4ff5b94f61a2afc949321b628279a7737ac3331ccb222a6ceee787c6553d78",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 0
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/e55cce22f8eb3833bec624584711f9ed.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "082b23eb61a948a0e5e89c652bdf2dd10e8f98936accee9fe4f9c51577bc0295",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 0
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/e6868f49c3b69bdb7a424d90c4f0d360.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "0ecf69e0c70d828b6b9fcea239d71322197b8c2a0413f25fe3f6f2340cb0892f",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 1
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/e769043f70dee8ceb8f0a609ecbdb54a.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "107754b283b667eb8eb00b452b9dc494e1986d1dfc8343393187f4190e68970e",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 1
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/ea2a6ee81ba4880e3c389438fa8c341.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "1a9f97f3152c77bbf7b291e07edcaf200f5268e48e166460c34a415fb3ee20f2",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 0
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/ed5bfbab3cda3832fee991b1f8e551cb.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "accd466da39aa6e6203e731760329e240e1f9d8b91888aad39a7997d955fb146",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 2
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/eff3ec0463cc162197ed11df58faea7a.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "06ca7c14a2ca12a17e9df5a6e21af06acafdebcf35cf0cacdd553b241467a451",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 0
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/f68d8810c4eab579756ef8bbeec5e06f.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "d148a144d5a4bd01fded290328bc90b211eb6fa80460e63c8a4a8fc23fecf232",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 0
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/f9f81b1ee62dc2ba5db9ba6592251d0.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "5c3005919c5d2d7bac2a95d8d565fe20ef3b83a6f125cc70082a2a44cccff5ac",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 0
+    }
+   ]
+  }
+ ],
+ "textures/bakednpctextures/ffee4108dcabb5de4c0ab3343dd4d282.blp": [
+  {
+   "source": "patch-hd-everything",
+   "note": "ACF-049: neck edge matched to the torso skin for the HD fel orc mesh.",
+   "base_sha256": "bd26c07a7de1900e5994b3f8a2f6272cdf6458e3cd3d12b802d54a81bbff4b36",
+   "ops": [
+    {
+     "op": "blp.fel_orc_neck",
+     "tone": 0
+    }
+   ]
+  }
+ ]
 }
