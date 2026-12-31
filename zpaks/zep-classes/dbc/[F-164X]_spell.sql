@@ -24,6 +24,8 @@
 -- 20/28/31 in mask_1 = Earth/Flame/Frost Shock, combined 2416967680).
 -- E2: PROC_TRIGGER_SPELL → debuff (900213/214/215). spell_proc filters to
 -- shock casts only (SpellPhaseMask=1 CAST, excludes Flame Shock periodic ticks).
+-- E3: ADD_PCT_MODIFIER SPELLMOD_DOT (22) on Flame Shock (bit 28): SPELLMOD_DAMAGE
+-- leaves periodic ticks out, so the ticks need their own modifier.
 -- Pattern: Concussion (16035-16108) for shock damage boost.
 -- ----------------------------------------------------------------------------
 -- Shock and Awe R1 (+2% shock damage, triggers -2% armor debuff)
@@ -38,15 +40,22 @@ INSERT INTO `spell` SET
     `equipped_item_class` = -1,
     `effect_1` = 6,
     `effect_2` = 6,
+    `effect_3` = 6,
     `effect_die_sides_1` = 1,
     `effect_die_sides_2` = 1,
+    `effect_die_sides_3` = 1,
     `effect_base_points_1` = 1,
+    `effect_base_points_3` = 1,
     `effect_implicit_target_a_1` = 1,
     `effect_implicit_target_a_2` = 1,
+    `effect_implicit_target_a_3` = 1,
     `effect_apply_aura_name_1` = 108,
     `effect_apply_aura_name_2` = 42,
+    `effect_apply_aura_name_3` = 108,
+    `effect_misc_value_a_3` = 22,
     `effect_trigger_spell_2` = 900213,
     `effect_spell_class_mask_a_1` = 2416967680,
+    `effect_spell_class_mask_c_1` = 268435456,
     `spell_icon_id` = 5445,
     `spell_name_enus` = 'Shock and Awe',
     `spell_name_flags` = 16712190,
@@ -58,6 +67,7 @@ INSERT INTO `spell` SET
     `spell_class_set` = 11,
     `effect_damage_multiplier_1` = 1.0,
     `effect_damage_multiplier_2` = 1.0,
+    `effect_damage_multiplier_3` = 1.0,
     `school_mask` = 1;
 
 -- Shock and Awe R2 (+4% shock damage, triggers -4% armor debuff)
@@ -72,15 +82,22 @@ INSERT INTO `spell` SET
     `equipped_item_class` = -1,
     `effect_1` = 6,
     `effect_2` = 6,
+    `effect_3` = 6,
     `effect_die_sides_1` = 1,
     `effect_die_sides_2` = 1,
+    `effect_die_sides_3` = 1,
     `effect_base_points_1` = 3,
+    `effect_base_points_3` = 3,
     `effect_implicit_target_a_1` = 1,
     `effect_implicit_target_a_2` = 1,
+    `effect_implicit_target_a_3` = 1,
     `effect_apply_aura_name_1` = 108,
     `effect_apply_aura_name_2` = 42,
+    `effect_apply_aura_name_3` = 108,
+    `effect_misc_value_a_3` = 22,
     `effect_trigger_spell_2` = 900214,
     `effect_spell_class_mask_a_1` = 2416967680,
+    `effect_spell_class_mask_c_1` = 268435456,
     `spell_icon_id` = 5445,
     `spell_name_enus` = 'Shock and Awe',
     `spell_name_flags` = 16712190,
@@ -92,6 +109,7 @@ INSERT INTO `spell` SET
     `spell_class_set` = 11,
     `effect_damage_multiplier_1` = 1.0,
     `effect_damage_multiplier_2` = 1.0,
+    `effect_damage_multiplier_3` = 1.0,
     `school_mask` = 1;
 
 -- Shock and Awe R3 (+6% shock damage, triggers -6% armor debuff)
@@ -106,15 +124,22 @@ INSERT INTO `spell` SET
     `equipped_item_class` = -1,
     `effect_1` = 6,
     `effect_2` = 6,
+    `effect_3` = 6,
     `effect_die_sides_1` = 1,
     `effect_die_sides_2` = 1,
+    `effect_die_sides_3` = 1,
     `effect_base_points_1` = 5,
+    `effect_base_points_3` = 5,
     `effect_implicit_target_a_1` = 1,
     `effect_implicit_target_a_2` = 1,
+    `effect_implicit_target_a_3` = 1,
     `effect_apply_aura_name_1` = 108,
     `effect_apply_aura_name_2` = 42,
+    `effect_apply_aura_name_3` = 108,
+    `effect_misc_value_a_3` = 22,
     `effect_trigger_spell_2` = 900215,
     `effect_spell_class_mask_a_1` = 2416967680,
+    `effect_spell_class_mask_c_1` = 268435456,
     `spell_icon_id` = 5445,
     `spell_name_enus` = 'Shock and Awe',
     `spell_name_flags` = 16712190,
@@ -126,6 +151,7 @@ INSERT INTO `spell` SET
     `spell_class_set` = 11,
     `effect_damage_multiplier_1` = 1.0,
     `effect_damage_multiplier_2` = 1.0,
+    `effect_damage_multiplier_3` = 1.0,
     `school_mask` = 1;
 
 -- ----------------------------------------------------------------------------
