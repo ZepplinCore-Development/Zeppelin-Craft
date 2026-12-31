@@ -148,6 +148,9 @@ def clear(names: List[str], launcher: bool = False) -> List[str]:
     if launcher and dev.pop('launcher', None) is not None:
         gone.append('launcher')
     save_dev(dev)
+    if launcher:
+        for p in (DEV_DIR / 'LAUNCHER').glob('*'):
+            p.unlink(missing_ok=True)
     return gone
 
 

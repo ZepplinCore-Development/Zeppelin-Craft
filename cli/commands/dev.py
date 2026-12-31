@@ -16,6 +16,7 @@ which the agent does before every client launch. DEV/ is served unprotected on 8
 nginx (Justin, 2026-12-06): anything published here is downloadable by anyone who knows the path.
 
 Traps:
+- A DEV `launcher` block hides the release launcher, a newer one too: `clear --launcher` once it ships to release.
 - A DEV entry replaces the release entry WHOLE: a DEV WowClient64 lists both members, always.
 - DEV versions sit 0x80000 above release (vCF -> v800D0): a version shared by DEV and release leaves a host on
   whichever file it fetched first. Clear a DEV entry once its change ships to release.
@@ -133,7 +134,7 @@ def dev_publish_stock():
 
 @dev.command('clear')
 @click.argument('names', nargs=-1)
-@click.option('--launcher', is_flag=True, help='also drop the DEV launcher block')
+@click.option('--launcher', is_flag=True, help='also drop the DEV launcher block and its binaries')
 def dev_clear(names, launcher):
     """Drop DEV entries and their files. Test hosts return to the release build on their next sync."""
     gone = dev_channel.clear(list(names), launcher)
