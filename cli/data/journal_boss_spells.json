@@ -51,6 +51,7 @@
     575,
     576,
     578,
+    580,
     585,
     595,
     599,
@@ -216,6 +217,27 @@
         "Darkheart": 24246,
         "Koragg": 24247
       }
+    },
+    "580": {
+      "Kalecgos": {
+        "Kalecgos": 24850,
+        "Sathrovarr the Corruptor": 24892
+      },
+      "Eredar Twins": {
+        "Lady Sacrolash": 25165,
+        "Grand Warlock Alythess": 25166
+      },
+      "M'uru": {
+        "M'uru": 25741,
+        "Shadowsword Berserker": 25798,
+        "Shadowsword Fury Mage": 25799,
+        "Void Sentinel": 25772,
+        "Entropius": 25840
+      },
+      "Kil'jaeden": {
+        "Hand of the Deceiver": 25588,
+        "Kil'jaeden": 25315
+      }
     }
   },
   "partners": {
@@ -376,6 +398,23 @@
       "42606": "at 60% health",
       "42607": "at 40% health",
       "42608": "at 20% health"
+    },
+    "boss_kalecgos": {
+      "44978": "every 6-7 sec"
+    },
+    "boss_felmyst": {
+      "45582": "three times in each flight"
+    },
+    "boss_sacrolash": {
+      "45271": "every 8-12 sec",
+      "45347": "with each hit of her abilities"
+    },
+    "boss_alythess": {
+      "45348": "with each hit of her abilities"
+    },
+    "boss_kiljaeden": {
+      "45680": "above 25% health, every 40 sec",
+      "46474": "about 37 sec after he is down to 25% health"
     }
   },
   "timing": {
@@ -798,6 +837,87 @@
       "43213": "below 20% health, every 12-26 sec",
       "43216": "below 20% health, every 5-25 sec",
       "43215": "below 20% health, every 6-25 sec"
+    },
+    "boss_kalecgos": {
+      "45001": null,
+      "45002": null,
+      "45004": null,
+      "45006": null,
+      "45010": null,
+      "44801": null,
+      "44836": null,
+      "44800": null,
+      "46648": null,
+      "44869": "13 sec after the pull, then every 20-30 sec",
+      "45122": "every 15 sec",
+      "44807": "when he or Sathrovarr is at 10% health"
+    },
+    "boss_sathrovarr": {
+      "44800": null,
+      "44801": null,
+      "45050": null,
+      "44836": null,
+      "44807": "when he or Kalecgos is at 10% health"
+    },
+    "boss_brutallus": {
+      "42459": null,
+      "45884": null,
+      "26662": "after 6 min"
+    },
+    "boss_felmyst": {
+      "45495": null,
+      "45078": "after 10 min",
+      "47002": "from her first landing on",
+      "19983": "on the ground, every 7.5 sec",
+      "45866": "on the ground, every 30-39 sec",
+      "45855": "on the ground, every 18-43 sec",
+      "45661": "on the ground, every 26-53 sec",
+      "45391": "5 and 17 sec after each take-off"
+    },
+    "boss_sacrolash": {
+      "45455": null,
+      "45232": "when she is pulled 50 yards away",
+      "45366": "when her sister dies",
+      "45342": "once her sister is dead, every 30-35 sec",
+      "45329": "until her sister dies, every 30-35 sec"
+    },
+    "boss_alythess": {
+      "45457": null,
+      "45455": null,
+      "45456": null,
+      "45366": "when her sister dies",
+      "45329": "once her sister is dead, every 20-26 sec",
+      "45342": "until her sister dies, every 30-35 sec",
+      "45230": "every 21-34 sec",
+      "46771": "every 10-15 sec",
+      "45235": "every 3.8 sec",
+      "45232": null
+    },
+    "boss_muru": {
+      "46009": "from the start, every sec",
+      "46041": "10 sec after the pull, then every 60 sec",
+      "45994": "every 30 sec",
+      "45998": "every 45 sec",
+      "26662": "after 10 min",
+      "46177": null,
+      "46217": null
+    },
+    "boss_entropius": {
+      "46223": null,
+      "46284": "from the start, every sec"
+    },
+    "boss_kiljaeden": {
+      "44200": null,
+      "45800": null,
+      "47113": "every sec",
+      "46548": "with each melee hit",
+      "45892": "at 85%, 55% and 25% health",
+      "46680": "right after each Sinister Reflection",
+      "45737": "below 85% health, every 20 sec",
+      "46605": "below 85% health, every 45 sec; below 25% health, every 25 sec",
+      "45921": "below 55% health, every 40 sec and after each Darkness; below 25% health, every 20 sec",
+      "45664": "every 30 sec; below 25% health, every 15 sec",
+      "45641": "every 40 sec; below 25% health, every 20 sec"
     }
   },
   "texts": {
@@ -2626,8 +2746,226 @@
     "44779": {
       "text": "Deals $44779s1% more Physical damage and attacks $44779s2% faster for $44779d."
     },
+    "44799": {
+      "text": "Deals $44799s1 Frost damage to all enemies in a cone up to 30 yards long in front of him. They attack 75% slower for $44799d. The cast takes 1 sec."
+    },
+    "44807": {
+      "text": "Kalecgos and Sathrovarr both deal 10% more Physical damage and attack 10% faster, and get another 10% every 5 sec."
+    },
+    "44869": {
+      "text": "Tears a random player into the Spectral Realm, but not the one he is fighting: $44866s2 Arcane damage to everyone within 10 yards, who are thrown back. The rift stays open for 15 sec, and others can follow through it. After $46021d in there they are sent back, and cannot use a rift again for $44867d."
+    },
+    "44978": {
+      "text": "Changes a random player for $44978d. One of six: healing done +100%, casting time +100%, chance to hit with melee and ranged attacks -50%, critical damage +100%, threat +100%, or spells and abilities cost 50% less.",
+      "like": 0,
+      "icon": 44978
+    },
+    "45018": {
+      "text": "Deals $45018s1 Arcane damage to all enemies within 99 yards. They take $45018s2 more damage from each Arcane hit for $45018d. Stacks up to 50 times."
+    },
+    "45029": {
+      "text": "Deals $45029s2 Shadow damage to the enemy he is fighting and stuns them for $45029d, with $45029s3 more Shadow damage every sec."
+    },
+    "45031": {
+      "text": "Deals $45031s1 Shadow damage to the enemy he is fighting and up to two others near them. The cast takes 1 sec."
+    },
+    "45032": {
+      "text": "A curse on a random player: $45032s1 Shadow damage every sec for $45032d, and the damage doubles every 5 sec. When it ends or somebody removes it, it jumps to another player nearby."
+    },
     "45078": {
       "text": "Deals $45078s1% more damage and attacks $45078s3% faster for the rest of the fight."
+    },
+    "45122": {
+      "text": "Deals $45122s2 Physical damage to all enemies within 30 yards behind him and stuns them for $45122d."
+    },
+    "45141": {
+      "text": "Sets a random player alight for $46394d. It deals $46394s1 Fire damage every sec at first, and doubles every 11 sec. It spreads to every ally who comes within 2 yards."
+    },
+    "45150": {
+      "text": "Deals $45150s1 Fire damage, shared evenly between all enemies in a cone up to 65 yards long in front of him. Each of them takes $45150s2% more Fire damage for $45150d, and this stacks. The cast takes 1 sec."
+    },
+    "45185": {
+      "text": "Deals $45185s1 Physical damage to the enemy he is fighting and halves their armor for $45185d. It also puts out Burn on them."
+    },
+    "45230": {
+      "text": "Her Fire damage is $45230s1% higher for $45230d. It is a magic effect that can be dispelled."
+    },
+    "45232": {
+      "text": "Deals $45232s1 Fire damage to all enemies, and the fight starts over."
+    },
+    "45235": {
+      "text": "Deals $45235s1 Fire damage to her target. The ground under them burns for 15 sec: $45246s1 Fire damage to everyone within 3 yards. The cast takes 2.5 sec."
+    },
+    "45248": {
+      "text": "Deals $45248s1 Shadow damage to all enemies within 20 yards. The cast takes 1.5 sec."
+    },
+    "45256": {
+      "text": "Deals $45256s1 Shadow damage to the enemy she is fighting, who wanders about confused and 60% slower for up to $45256d."
+    },
+    "45271": {
+      "name": "Shadow Images",
+      "text": "An image of her attacks a random player within 50 yards for 10 sec. It either strikes every 3 sec for $45271s1 Shadow damage and $45271s2 more every 2 sec, which stacks up to 5 times, or casts Shadowfury once: $45270s1 Shadow damage to everyone within 10 yards, who are stunned for $45270d.",
+      "like": 0,
+      "icon": 45271
+    },
+    "45329": {
+      "text": "Deals $45329s1 Shadow damage to everyone within 10 yards of the target: one of the six players with the most threat on the other sister, or any player once she is dead. The cast takes 3.5 sec."
+    },
+    "45342": {
+      "text": "Sets everyone within 8 yards of the target alight for $45342d: $45342s1 Fire damage every sec, and they run about confused and burn allies within 8 yards. The target is one of the six players with the most threat on the other sister, or any player once she is dead. The cast takes 3.5 sec."
+    },
+    "45347": {
+      "text": "Healing on the player is 5% weaker for 3 min. Stacks up to 20 times. A hit by one of Alythess' Fire abilities burns it off, and for 3 sec neither sister can mark the player again."
+    },
+    "45348": {
+      "text": "The player takes $45348s1 Fire damage every 2 sec for 3 min. Stacks up to 20 times. A hit by one of Sacrolash's Shadow abilities puts it out, and for 3 sec neither sister can mark the player again."
+    },
+    "45366": {
+      "text": "Heals her for $45366s1 and lets her use her dead sister's spell as well."
+    },
+    "45391": {
+      "name": "Demonic Vapor",
+      "text": "A cloud of vapor hunts a random player for 10 sec and leaves a trail that stays for 20 sec. Whoever touches it takes $45402s1 Nature damage and $45402s2 more every sec for $45402d, and the trail raises Unyielding Dead there.",
+      "like": 0,
+      "icon": 45402
+    },
+    "45442": {
+      "text": "Deals $45442s1 Shadow damage every sec for $45442d to the enemy he is fighting, who moves 70% slower."
+    },
+    "45582": {
+      "text": "She breathes fog over one of three lanes, at random each time. Players in it turn on their friends: they deal $45717s2% more damage and run twice as fast. When the charm ends, they die.",
+      "like": 0,
+      "icon": 45717
+    },
+    "45641": {
+      "text": "Sets five random players alight for $45641d. Every 2 sec each of them deals $45642s1 Fire damage to themselves and everyone within 10 yards. The cast takes 1 sec."
+    },
+    "45661": {
+      "text": "Lifts a random player within 50 yards into an orb of energy and stuns them for $45665d. Every sec it deals $45662s1 Arcane damage to them and all allies within 20 yards. The cast takes 1 sec."
+    },
+    "45664": {
+      "text": "Deals $45664s1 Shadow damage to a random enemy within 40 yards and up to four others near them, and burns $45664s2 mana of each. The cast takes 1.5 sec."
+    },
+    "45680": {
+      "name": "Shield Orbs",
+      "text": "One orb flies in circles around him and shoots a random enemy for $45680s1 Shadow damage every 0.5 sec, until somebody kills it. Below 85% health two orbs come each time, and below 55% health three.",
+      "like": 0,
+      "icon": 45680
+    },
+    "45737": {
+      "text": "Deals $45737s1 Fire damage to all enemies, who move 50% slower for $45737d. Each dart explodes for $45746s1 more Fire damage to allies within 5 yards. The cast takes 1 sec."
+    },
+    "45770": {
+      "text": "Deals $45770s1 Shadow damage to all enemies within 35 yards. They take $45770s2 more damage from each Shadow hit for $45770d, and this stacks."
+    },
+    "45772": {
+      "text": "It grows, and nothing can stun or silence it for the rest of the fight."
+    },
+    "45855": {
+      "text": "Deals $45855s3 Nature damage to all enemies within 100 yards. Then they lose $45855s1 health and $45855s2 mana every 2 sec for $45855d, or until somebody dispels it. The cast takes 1 sec."
+    },
+    "45866": {
+      "text": "Deals $45866s1 Nature damage to the enemy she is fighting, who takes twice the Physical damage for $45866d."
+    },
+    "45892": {
+      "text": "Four copies of a random player step out and fight the raid with abilities of that player's class."
+    },
+    "45921": {
+      "text": "For $45921d a meteor falls every 2 sec on the spot where a random player within 60 yards stands. It lands after about 6 sec: $45915s1 Fire damage to everyone within 9 yards."
+    },
+    "45994": {
+      "name": "Open Portal",
+      "text": "A portal opens, and a Void Sentinel steps out about 5 sec later.",
+      "like": 0,
+      "icon": 46087
+    },
+    "45998": {
+      "name": "Darkness",
+      "text": "He goes dark for 20 sec: everyone within 15 yards takes $45996s1 Shadow damage every sec and cannot be healed. Eight Dark Fiends rise and hunt random players. One that reaches its player bursts for $45944s2 Shadow damage and $45944s1 more every sec for $45944d to everyone within 50 yards. Only a dispel gets rid of a fiend.",
+      "like": 0,
+      "icon": 45996
+    },
+    "46009": {
+      "name": "Negative Energy",
+      "text": "Deals $46008s1 Shadow damage to five random enemies.",
+      "like": 0,
+      "icon": 46009
+    },
+    "46041": {
+      "name": "Shadowsword Reinforcements",
+      "text": "Four Shadowsword Berserkers and two Shadowsword Fury Mages run in and join the fight.",
+      "like": 0,
+      "icon": 46160
+    },
+    "46071": {
+      "name": "Void Spawns",
+      "text": "It bursts into eight Void Spawns. They hit everyone within 20 yards with Shadow Bolt Volley: $46082s1 Shadow damage, every 15-20 sec.",
+      "like": 0,
+      "icon": 46082
+    },
+    "46086": {
+      "name": "Shadow Pulse",
+      "text": "Deals $46087s1 Shadow damage to all enemies within 10 yards.",
+      "when": "every 3 sec",
+      "like": 46087
+    },
+    "46087": {
+      "text": "Deals $46087s1 Shadow damage to all enemies within 10 yards."
+    },
+    "46101": {
+      "text": "Deals $46101s1 Fire damage to the enemy it is fighting. The cast takes 2 sec."
+    },
+    "46102": {
+      "text": "For $46102d all its spells are instant and deal $46102s2% more magic damage, but it cannot move. It is a magic effect that can be dispelled."
+    },
+    "46160": {
+      "text": "Attacks and moves twice as fast for $46160d."
+    },
+    "46161": {
+      "text": "Deals $46161s1 Shadow damage to the enemy it is fighting, who attacks 35% slower for $46161d. The cast takes 1.5 sec."
+    },
+    "46269": {
+      "text": "A void zone opens under a random player within 50 yards and stays for the rest of the fight: $46264s1 Shadow damage every sec to everyone within 3 yards. After 3 sec a Dark Fiend rises from it."
+    },
+    "46282": {
+      "text": "A singularity appears at a random player. After 8 sec it begins to chase players for about 10 sec, and throws everyone within 7 yards about. Its middle deals $46238s1 Shadow damage several times a sec.",
+      "like": 0,
+      "icon": 46087
+    },
+    "46284": {
+      "name": "Negative Energy",
+      "text": "Strikes one enemy for $46285s1 Shadow damage and jumps to up to two others near them for less. Every 12 sec he strikes one more enemy at the same time.",
+      "like": 0,
+      "icon": 46009
+    },
+    "46474": {
+      "text": "Anveena gives her life. Kil'jaeden stands still for 7 sec, and takes $46474s1% more Holy damage from then on."
+    },
+    "46548": {
+      "text": "Each melee hit knocks back the enemy he is fighting."
+    },
+    "46587": {
+      "text": "Deals $46587s1% more damage and attacks $46587s2% faster."
+    },
+    "46605": {
+      "text": "Gathers darkness for $46605d, then deals $45657s1 Shadow damage to all enemies. An Orb of the Blue Flight gives a player control of a blue dragon: its Shield of the Blue takes away 95% of the damage for everyone within 12 yards."
+    },
+    "46680": {
+      "text": "For $46680d a bolt flies at a random player within 60 yards every 3 sec: $45885s1 Shadow damage to everyone within 8 yards, who are healed for 50% less for $45885d."
+    },
+    "46771": {
+      "text": "Burns up to five random enemies, but not her target: $46771s1 Fire damage, and $46771s2 more every 0.5 sec for $46771d."
+    },
+    "46875": {
+      "text": "Opens a portal for $46875d. Every 3 sec a Volatile Felfire Fiend comes out, runs at a player and explodes: $45779s1 Fire damage to everyone within 10 yards."
+    },
+    "47002": {
+      "text": "Deals $47002s1 Nature damage every 3 sec to all enemies within 100 yards."
+    },
+    "47113": {
+      "text": "Throws back everyone who comes within 9 yards of his middle.",
+      "like": 0,
+      "icon": 46548
     },
     "49576": {
       "text": "Death Knights: Nefarian pulls every player to him.",
