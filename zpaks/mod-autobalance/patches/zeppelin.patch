@@ -1,7 +1,7 @@
 From b807173e04db1dd1ffb48ae944cd27b10cd48cdd Mon Sep 17 00:00:00 2001
 From: Claude <claude@buttzeppelin>
 Date: Sun, 30 Aug 2026 12:47:10 +0000
-Subject: [PATCH] feat: Per-stat inflection points and boss classification
+Subject: [PATCH 1/2] feat: Per-stat inflection points and boss classification
  overrides (F-207)
 
 Per-stat inflection points
@@ -758,6 +758,87 @@ index b7ae787..5b5588e 100644
      //
      // StatModifier*
      // warn the console if deprecated values are detected
+-- 
+2.34.1
+
+
+From 6674cf8ae4020ff684d18982d14913bf8f4ce194 Mon Sep 17 00:00:00 2001
+From: Claude <claude@buttzeppelin>
+Date: Thu, 31 Dec 2026 18:01:36 +0800
+Subject: [PATCH 2/2] WIP: ACF-093 - Understudies keep their own level when
+ Razuvious summons them
+
+AutoBalance gave them the summoner's level (63), so a level 60 priest's
+Mind Control was refused. New list creatureIDsThatKeepTheirLevel.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJTqnFCFj7mc2AgHcU2
+---
+ src/ABConfig.cpp |  7 +++++++
+ src/ABConfig.h   |  1 +
+ src/ABUtils.cpp  | 12 ++++++++++++
+ 3 files changed, 20 insertions(+)
+
+diff --git a/src/ABConfig.cpp b/src/ABConfig.cpp
+index f66e40b..4c67337 100644
+--- a/src/ABConfig.cpp
++++ b/src/ABConfig.cpp
+@@ -69,6 +69,13 @@ std::list<uint32> creatureIDsThatAreNotClones =
+     16152       // Attumen the Huntsman (Karazhan) combined form
+ };
+ 
++// creature IDs that keep their own template level when another creature summons them
++// handles cases where the level itself matters, e.g. it decides whether players can mind control the summon
++std::list<uint32> creatureIDsThatKeepTheirLevel =
++{
++    351084      // Deathknight Understudy (Naxxramas 40, summoned by the level 63 Instructor Razuvious)
++};
++
+ int8          PlayerCountDifficultyOffset;
+ 
+ bool          LevelScaling;
+diff --git a/src/ABConfig.h b/src/ABConfig.h
+index 0040ea9..83aa026 100644
+--- a/src/ABConfig.h
++++ b/src/ABConfig.h
+@@ -42,6 +42,7 @@ extern std::map<uint32, uint8>                                       minPlayersP
+ extern std::list<uint32>                                             spellIdsThatSpendPlayerHealth;
+ extern std::list<uint32>                                             spellIdsToNeverModify;
+ extern std::list<uint32>                                             creatureIDsThatAreNotClones;
++extern std::list<uint32>                                             creatureIDsThatKeepTheirLevel;
+ 
+ extern int8                                                          PlayerCountDifficultyOffset;
+ 
+diff --git a/src/ABUtils.cpp b/src/ABUtils.cpp
+index 71cc9bb..ba785f0 100644
+--- a/src/ABUtils.cpp
++++ b/src/ABUtils.cpp
+@@ -12,6 +12,7 @@
+ #include "Player.h"
+ #include "TemporarySummon.h"
+ 
++#include <algorithm>
+ #include <chrono>
+ #include <sstream>
+ 
+@@ -112,6 +113,17 @@ void AddCreatureToMapCreatureList(Creature* creature, bool addToCreatureList, bo
+                     }
+                 }
+                 //
++                // If the creature must keep its own level, leave it alone
++                //
++                else if (std::find(creatureIDsThatKeepTheirLevel.begin(), creatureIDsThatKeepTheirLevel.end(), creature->GetEntry()) != creatureIDsThatKeepTheirLevel.end())
++                {
++                    LOG_DEBUG("module.AutoBalance", "AutoBalance::AddCreatureToMapCreatureList: Creature {} ({}) (summon) | keeps its own level instead of the summoner's ({}).",
++                        creature->GetName(),
++                        creatureABInfo->UnmodifiedLevel,
++                        summonerABInfo->UnmodifiedLevel
++                    );
++                }
++                //
+                 // If the creature is not a trigger, match the summoner's level
+                 //
+                 else
 -- 
 2.34.1
 
