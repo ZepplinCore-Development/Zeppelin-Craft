@@ -208,7 +208,10 @@ def build(ship_after, activate):
         raise click.ClickException("build.sh not found: %s" % _WXL_BUILD_SH)
     click.echo("Building WarcraftXL binaries (llvm-mingw cross-compile)...")
     from lib import build_guard
-    rc = build_guard.run(["bash", _WXL_BUILD_SH], echo=click.echo).rc  # memory/core guard
+    out = build_guard.run(["bash", _WXL_BUILD_SH], echo=click.echo)  # memory/core guard
+    if out.gave_up:
+        raise SystemExit(build_guard.RC_GAVE_UP)          # no memory in time: not a compile failure
+    rc = out.rc
     if rc != 0:
         raise click.ClickException("build.sh failed (exit %d)" % rc)
     click.echo("Build complete: %s" % _WXL_BUILD_OUT)

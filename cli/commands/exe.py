@@ -344,7 +344,10 @@ def _build_variant(craft_root: Path, without, slot):
             click.echo(f"source {commit[:8]} = upstream {sv.BASE} + {len(held)} of {len(patches)} patches, in {root}")
             for n in left_out:
                 click.echo(f"  left out: {n}")
-            rc = build_guard.run(['bash', str(root / 'build.sh')], echo=click.echo).rc
+            out = build_guard.run(['bash', str(root / 'build.sh')], echo=click.echo)
+            if out.gave_up:
+                raise SystemExit(build_guard.RC_GAVE_UP)          # no memory in time: not a compile failure
+            rc = out.rc
             if rc != 0:
                 raise click.ClickException(f"build.sh failed (exit {rc}); see {root / 'build.log'}. A compile error "
                                            "in a held patch can mean it needs a left-out one")
@@ -416,7 +419,10 @@ def exe_source_build(ctx, without, slot):
     click.echo(f"source {state['head']} = upstream {state['upstream']} + {state['ours']} commit(s); "
                f"{state['patches']} forge patch(es){'' if captured else ' - TEST BUILD (uncaptured source, not shippable)'}")
     from lib import build_guard
-    rc = build_guard.run(['bash', str(SOURCE_BUILD_DIR / 'build.sh')], echo=click.echo).rc  # memory/core guard
+    out = build_guard.run(['bash', str(SOURCE_BUILD_DIR / 'build.sh')], echo=click.echo)  # memory/core guard
+    if out.gave_up:
+        raise SystemExit(build_guard.RC_GAVE_UP)          # no memory in time: not a compile failure
+    rc = out.rc
     if rc != 0:
         raise click.ClickException(f"build.sh failed (exit {rc}); see {SOURCE_BUILD_DIR / 'build.log'}")
     meta = _source_members()
