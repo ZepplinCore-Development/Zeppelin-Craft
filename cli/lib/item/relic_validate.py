@@ -16,6 +16,10 @@ happens:
      that only sets word 1 covers Rake and silently drops Claw.
   4. The gain rounds to nothing. The server adds int(bonus * coefficient), so
      +19 spell power on Consecration (0.04 per tick) adds 0.
+  5. The damage bonus raises the wrong effect. Earth and Frost Shock have their
+     slow in effect 1 and the damage in effect 2 (ladder key `damage_effect`).
+
+Check 5 also covers the heroic / mythic relics of F-013 (PHASE6_DEFAULTS).
 
 This module re-derives, from the live DBC, which spells each generated relic
 actually reaches, and asserts that set is non-empty, covers every spell named
@@ -31,6 +35,7 @@ from typing import Optional
 from .relic_generator import (
     DATA,
     EFFECT_REQUIRES,
+    PHASE6_DEFAULTS,
     PROJECT_ROOT,
     entry_value,
     resolve_target_mask,
@@ -47,6 +52,7 @@ ENV_PATH = PROJECT_ROOT / "cli" / ".env"
 # from the row that actually carries the damage.
 DAMAGE_EFFECTS = {2, 9, 30, 62}          # SCHOOL_DAMAGE, HEALTH_LEECH, POWER_BURN, WEAPON_DAMAGE
 DAMAGE_AURAS = {3, 89, 200}              # PERIODIC_DAMAGE, PERIODIC_DAMAGE_PERCENT, ...
+WEAPON_DAMAGE_EFFECTS = {17, 31, 58, 121}  # flat, percent, weapon, normalized
 HEAL_EFFECTS = {10, 75}                  # HEAL, HEAL_MAX_HEALTH
 HEAL_AURAS = {8, 20}                     # PERIODIC_HEAL, OBS_MOD_HEALTH
 
@@ -196,6 +202,26 @@ def _dead_gain_level(value, ranks, req_level, coeffs):
     return None
 
 
+def _wrong_damage_effects(target: str, cls: str, class_spells: dict, rows: list,
+                          family: int, learnable: set) -> list:
+    """Problems where `damage_effect` points at an effect without damage."""
+    problems = []
+    for name in (p.strip() for p in target.split("+")):
+        n = class_spells[cls].get(name, {}).get("damage_effect", 1)
+        bad = [
+            r["id"] for r in _player_ranks(rows, name, family, learnable)
+            if _can_carry(r, "damage")
+            and (r[f"effect_{n}"] or 0) not in DAMAGE_EFFECTS | WEAPON_DAMAGE_EFFECTS
+            and (r[f"effect_apply_aura_name_{n}"] or 0) not in DAMAGE_AURAS
+        ]
+        if bad:
+            problems.append(
+                f"the damage bonus raises effect {n} of '{name}', which deals no "
+                f"damage (spells {bad[:4]}); set `damage_effect` on its ladder entry"
+            )
+    return problems
+
+
 def validate(verbose: bool = False) -> list:
     """Returns a list of human-readable problem strings (empty == all good)."""
     conn = _connect()
@@ -214,6 +240,14 @@ def validate(verbose: bool = False) -> list:
     for band, v in d["relic_plan"].items():
         if isinstance(v, list):
             entries.extend(v)
+
+    for (cls, role), preset in PHASE6_DEFAULTS.items():
+        if preset["effect"] == "ability_damage_bonus":
+            problems += [
+                f"F-013 {cls} {role} '{preset['base_name']}': {p}"
+                for p in _wrong_damage_effects(preset["target"], cls, class_spells, rows,
+                                               class_set_dbc[cls], learnable)
+            ]
 
     for e in entries:
         cls = e["class"]
@@ -252,6 +286,13 @@ def validate(verbose: bool = False) -> list:
                     f"(e.g. {sorted({r['spell_name_enus'] for r in reached})[:4]})"
                 )
                 continue
+
+        if eff == "ability_damage_bonus" and "(mask" not in e["target"]:
+            problems += [
+                f"{label}: {p}"
+                for p in _wrong_damage_effects(e["target"], cls, class_spells, rows,
+                                               family, learnable)
+            ]
 
         # 2. Is every spell named in the target string actually covered?
         named = [p.strip() for p in re.sub(r"\s*\(mask[^)]*\)", "", e["target"]).split("+")]

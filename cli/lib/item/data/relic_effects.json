@@ -85,6 +85,7 @@
         "level": 4,
         "mask_1": 1048576,
         "mask_2": 0,
+        "damage_effect": 2,
         "rank1_id": 8042,
         "effects": [
           "spell_power_damage",
@@ -151,6 +152,7 @@
         "level": 20,
         "mask_1": 2147483648,
         "mask_2": 0,
+        "damage_effect": 2,
         "rank1_id": 8056,
         "effects": [
           "spell_power_damage"

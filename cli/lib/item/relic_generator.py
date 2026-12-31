@@ -75,6 +75,10 @@ EFFECT_TPL = {
     "spell_power_damage":   {"aura": 112, "misc": 4554, "school_mask": 1},
     "spell_power_heal":     {"aura": 112, "misc": 3736, "school_mask": 2},
     "mana_cost_reduction":  {"aura": 107, "misc": 14,   "school_mask": 1},
+    # Raises the target's own damage effect: misc 3 (SPELLMOD_EFFECT1) or, for a
+    # ladder entry with `damage_effect: 2`, misc 12 (SPELLMOD_EFFECT2). Earth and
+    # Frost Shock keep their slow in effect 1 and the damage in effect 2, so misc
+    # 3 would weaken the slow and add no damage. See spell_mods().
     "ability_damage_bonus": {"aura": 107, "misc": 3,    "school_mask": 1},
     "cooldown_reduction":   {"aura": 107, "misc": 11,   "school_mask": 1},
     # SPELLMOD_EFFECT1 (misc 3) flat-adds to the target's effect-1 value. For an
@@ -210,6 +214,66 @@ def resolve_target_mask(
     return w1, w2, w3, target_str
 
 
+# SPELLMOD_EFFECT1 / 2 / 3: raises the value of the target spell's effect N.
+EFFECT_VALUE_MOD = {1: 3, 2: 12, 3: 23}
+
+# Targets whose bonus lands on every tick of a periodic effect, not once.
+PER_PERIOD_TARGETS = {"Consecration"}
+
+
+def spell_mods(
+    target_str: str,
+    cls: str,
+    class_spells: dict,
+    effect: str,
+) -> list[tuple[int, tuple[int, int, int]]]:
+    """[(spellmod op, target mask)], one item per effect the relic spell needs.
+
+    Only `ability_damage_bonus` can need more than one: its targets are grouped
+    by the effect that carries their damage (`damage_effect` on the ladder entry,
+    default 1), so one relic can cover Flame Shock (1) and Earth Shock (2).
+    """
+    whole = resolve_target_mask(target_str, cls, class_spells, effect)[:3]
+    if effect != "ability_damage_bonus" or "(mask" in target_str:
+        return [(EFFECT_TPL[effect]["misc"], whole)]
+    groups: dict[int, list[int]] = {}
+    for part in (p.strip() for p in target_str.split(" + ")):
+        sp = class_spells[cls][part]
+        words = groups.setdefault(sp.get("damage_effect", 1), [0, 0, 0])
+        for i, word in enumerate(_spell_mask(sp, effect)):
+            words[i] |= word
+    return [(EFFECT_VALUE_MOD[n], tuple(groups[n])) for n in sorted(groups)]
+
+
+def describe(effect: str, target_str: str, display_target: str) -> str:
+    """Tooltip text. All effects of a relic spell share one value, so $s1 fits."""
+    names = display_target.split(" and ")
+    if len(names) > 2:
+        display_target = ", ".join(names[:-1]) + " and " + names[-1]
+    desc = EFFECT_DESC_TPL[effect].format(target=display_target)
+    if effect == "ability_damage_bonus" and target_str in PER_PERIOD_TARGETS:
+        desc = desc.replace("by $s1.", "by $s1 per period.")
+    return desc
+
+
+def _extra_effects_sql(tpl: dict, base_points: int, mods: list) -> str:
+    """Column lines for effects 2 and 3 (none for a one-effect relic)."""
+    lines = []
+    for n, (misc, mask) in enumerate(mods[1:], start=2):
+        letter = "abc"[n - 1]
+        lines += [
+            f"    `effect_{n}` = 6,",
+            f"    `effect_die_sides_{n}` = 1,",
+            f"    `effect_base_points_{n}` = {base_points},",
+            f"    `effect_implicit_target_a_{n}` = 1,",
+            f"    `effect_apply_aura_name_{n}` = {tpl['aura']},",
+            f"    `effect_misc_value_a_{n}` = {misc},",
+            *(f"    `effect_spell_class_mask_{letter}_{w}` = {mask[w - 1]}," for w in (1, 2, 3)),
+            f"    `effect_damage_multiplier_{n}` = 1.0,",
+        ]
+    return "".join(line + "\n" for line in lines)
+
+
 # -- Per-(class, role) defaults for F-013 Phase 6 ------------------------------
 #
 # Maps a matrix cell's (class, role) to a default (effect_template, target).
@@ -297,11 +361,13 @@ def build_relic_for_cell(
 
     class_spells = relic_effects_data["class_spells"]
     class_set_dbc = relic_effects_data["_class_set_dbc"]
-    mask1, mask2, mask3, display_target = resolve_target_mask(target, cls, class_spells, effect)
+    display_target = resolve_target_mask(target, cls, class_spells, effect)[3]
+    mods = spell_mods(target, cls, class_spells, effect)
+    misc, (mask1, mask2, mask3) = mods[0]
     tpl = EFFECT_TPL[effect]
     displayed = scale_value(effect, ilvl)
     base_points = displayed - 1
-    desc = EFFECT_DESC_TPL[effect].format(target=display_target)
+    desc = describe(effect, target, display_target)
     cls_set = class_set_dbc[cls]
 
     item_name = f"{tier_prefix} {base_name}"
@@ -321,11 +387,11 @@ INSERT INTO `spell` SET
     `effect_implicit_target_a_1` = 1,
     `effect_apply_aura_name_1` = {tpl['aura']},
     `effect_item_type_1` = 0,
-    `effect_misc_value_a_1` = {tpl['misc']},
+    `effect_misc_value_a_1` = {misc},
     `effect_spell_class_mask_a_1` = {mask1},
     `effect_spell_class_mask_a_2` = {mask2},
     `effect_spell_class_mask_a_3` = {mask3},
-    `spell_icon_id` = 13,
+{_extra_effects_sql(tpl, base_points, mods)}    `spell_icon_id` = 13,
     `spell_name_enus` = '{sql_escape(item_name)}',
     `spell_name_flags` = 16712190,
     `spell_subtext_flags` = 16712188,
@@ -382,11 +448,13 @@ def gen_spell(entry: dict, class_set_dbc: dict, class_spells: dict) -> str:
     sid = entry["spell_id"]
     ilvl = entry["ilvl"]
     name = entry["name_hint"]
-    mask1, mask2, mask3, display_target = resolve_target_mask(entry["target"], cls, class_spells, eff)
+    display_target = resolve_target_mask(entry["target"], cls, class_spells, eff)[3]
+    mods = spell_mods(entry["target"], cls, class_spells, eff)
+    misc, (mask1, mask2, mask3) = mods[0]
     tpl = EFFECT_TPL[eff]
     displayed = entry_value(entry)
     base_points = displayed - 1
-    desc = EFFECT_DESC_TPL[eff].format(target=display_target)
+    desc = describe(eff, entry["target"], display_target)
     cls_set = class_set_dbc[cls]
 
     return f"""DELETE FROM `spell` WHERE `id` = {sid};
@@ -404,11 +472,11 @@ INSERT INTO `spell` SET
     `effect_implicit_target_a_1` = 1,
     `effect_apply_aura_name_1` = {tpl['aura']},
     `effect_item_type_1` = 0,
-    `effect_misc_value_a_1` = {tpl['misc']},
+    `effect_misc_value_a_1` = {misc},
     `effect_spell_class_mask_a_1` = {mask1},
     `effect_spell_class_mask_a_2` = {mask2},
     `effect_spell_class_mask_a_3` = {mask3},
-    `spell_icon_id` = 13,
+{_extra_effects_sql(tpl, base_points, mods)}    `spell_icon_id` = 13,
     `spell_name_enus` = '{sql_escape(name)}',
     `spell_name_flags` = 16712190,
     `spell_subtext_flags` = 16712188,
