@@ -1,0 +1,45 @@
+{
+ "key": "player_commands",
+ "kicker": "New feature",
+ "title": "Chat Commands for Everyone",
+ "opener": "Three commands that used to be for GMs only now work for every player: .gps, .npc info and .npc guid.",
+ "blurb": "Three commands that used to be for GMs only now work for every player. Type them in chat; only you see the answer.",
+ "points": [
+  ".gps: where you are standing, or where your target stands",
+  ".npc info: the details of the NPC you have targeted",
+  ".npc guid: the short version, with just the NPC's IDs, look and faction",
+  "Found a bug? Paste the answer in your report and we can find the exact spot or NPC"
+ ],
+ "panels": [
+  {
+   "chat": [
+    {
+     "type": ".gps",
+     "reply": [
+      "You are outdoors",
+      "Map: 1 (Kalimdor) Zone: 14 (Durotar) Area: 374 (Bladefist Bay) Phase: 1",
+      "X: 1468.8 Y: -5012.3 Z: 4.834 Orientation: 3.349687",
+      "..."
+     ]
+    },
+    {
+     "type": ".npc info",
+     "reply": [
+      "Player selected NPC",
+      "DB GUID: 11961013, current GUID: GUID Full: 0xf130009752000084 Type: Creature Entry: 38738  Low: 132.",
+      "Current Entry: 38738 of (38738, 0, 0).",
+      "DisplayID: 30513 (Native: 30513).",
+      "Faction: 2231.",
+      "npcFlags: 1.",
+      "Level: 5.",
+      "EquipmentId: 1 (Original: 1).",
+      "Health (base): 123. (max): 123. (current): 123.",
+      "..."
+     ]
+    }
+   ],
+   "caption": "In Bladefist Bay, with Coach Crosscheck as the target for .npc info"
+  }
+ ],
+ "issue": "ACF-076"
+}

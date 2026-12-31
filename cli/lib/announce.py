@@ -22,6 +22,9 @@ One JSON spec per announcement in cli/data/announcements/<key>.json:
             tools): per tier a large icon, the item name (from item_template unless name is given) and the points,
             with arrows from tier to tier. No tooltips, so the points are the only place for the effects.
             Up to 4 tiers stand in one row; more are split into even rows (5 = 3 + 2) joined by an arrow.
+            {chat: [{type: '.gps', reply: [line, ...]}, ...], caption} = chat commands and the server's answers, drawn
+            as a chat box: the typed line in white, the reply in system yellow. Copy the reply from a real run (packet
+            bot, player account); cut a long one with a '...' line.
   card      optional {blurb, points}: shorter wording for the CARD (keep the card succinct)
   issue     tracker (ACF-/ACI-), shown top right on the card and after the heading in the text; the post
             rule: announce only what passed its ACF-219 test
@@ -216,6 +219,39 @@ def tiers_panel(pn: dict, width: int):
     return out
 
 
+def chat_panel(pn: dict, width: int):
+    """Chat commands with their replies: per command the typed line in an edit box, the server's lines under it."""
+    from PIL import Image, ImageDraw, ImageFont
+    from lib import quest_render as qr
+    S = qr.SCALE
+    font = lambda n: ImageFont.truetype(str(qr.FONT), n * S)  # noqa: E731
+    f_type, f_line = font(16), font(15)
+    pad, inset, line_h, box_h = 16 * S, 12 * S, 21 * S, 30 * S
+    probe = ImageDraw.Draw(Image.new('RGB', (1, 1)))
+    blocks = []
+    for e in pn['chat']:
+        if not e.get('type') or not e.get('reply'):
+            raise ValueError("chat panel: every entry needs 'type' and 'reply'")
+        blocks.append((e['type'], [ln for r in e['reply'] for ln in qr._wrap(probe, r, f_line, width - 2 * (pad + inset))]))
+    top, gap = (46 if pn.get('caption') else 16) * S, 14 * S
+    heights = [box_h + 8 * S + len(lines) * line_h + 10 * S for _, lines in blocks]
+    out = Image.new('RGB', (width, top + sum(heights) + gap * (len(blocks) - 1) + pad), qr.BOX)
+    d = ImageDraw.Draw(out)
+    if pn.get('caption'):
+        d.text((pad, 12 * S), pn['caption'], font=f_type, fill=qr.GOLD)
+    y = top
+    for (typed, lines), h in zip(blocks, heights):
+        d.rounded_rectangle([pad, y, width - pad, y + h], 4 * S, fill=(8, 8, 10), outline=qr.INNER, width=S)
+        d.line([(pad, y + box_h), (width - pad, y + box_h)], fill=qr.INNER, width=S)
+        d.text((pad + inset, y + box_h // 2), typed, font=f_type, fill=(255, 255, 255), anchor='lm')
+        ty = y + box_h + 8 * S
+        for ln in lines:
+            d.text((pad + inset, ty), ln, font=f_line, fill=(255, 255, 0))       # the client's CHAT_MSG_SYSTEM colour
+            ty += line_h
+        y += h + gap
+    return out
+
+
 def card(key: str) -> Path:
     """OUT_DIR/<key>_card.png in the quest/rare card style: kicker, title, meta, blurb, bullets, then each shot
     cropped, scaled to the card width, with its caption above it."""
@@ -264,6 +300,8 @@ def card(key: str) -> Path:
                 parts.append(items_panel(pn, W))
             elif pn.get('tiers'):
                 parts.append(tiers_panel(pn, W))
+            elif pn.get('chat'):
+                parts.append(chat_panel(pn, W))
             elif pn.get('family'):
                 parts.append(spell_card.family_panel(pn, W))
             else:

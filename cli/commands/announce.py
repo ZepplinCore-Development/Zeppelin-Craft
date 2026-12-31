@@ -43,6 +43,8 @@ def announce():
               Large icon, item name and 1-2 dot points per tier, arrows between them, no tooltips. 2-4 tiers =
               one row, more = even rows joined by an arrow (5 = 3 + 2, 9 = 3 + 3 + 3). Optional "caption", and
               "name" per tier to shorten a long name. The effects then stand here and not in blurb or points.
+    chat      {"chat": [{"type": ".gps", "reply": ["line", ...]}, ...], "caption": "..."}: chat commands and the
+              server's answers in a chat box; copy the reply from a real run (example player_commands)
     Numbers of spell panels come from the spell rows through the talent browser's token resolver, so they match the game.
     \b
     Flow:
