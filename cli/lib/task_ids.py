@@ -1,4 +1,4 @@
-"""Tracker (task) IDs: ACF-NNN features, ACI-NNN issues, with the legacy bare form still accepted.
+"""Tracker (task) IDs: ACF-NNN features, ACT-NNN tools, ACI-NNN issues, with the legacy bare form still accepted.
 
 Since 2026-12-11 (STANDARDS.md "ID Numbering System") every tracker ID carries the project's
 two-letter prefix. Ours is AC, so feature F-164D is now ACF-164D and issue I-236 is ACI-236.
@@ -19,7 +19,9 @@ Rules this module enforces for the whole zep CLI:
   so renaming an existing file re-applies it and everything after it. ``file_tag()`` gives the
   spelling to put in a filename; ``prefixed_filename_warning()`` flags a hand-named ``[ACF-...]`` file.
   Readers still accept a prefixed filename (``find_ids``, ``filename_task``, ``task_matches_file``).
-- Bare ``T-NNN`` is a global tool code, never a test; only ``ACT-NNN`` is a test ID here.
+- ``ACT-NNN`` is an internal tool. Tools share the feature counter and most are former features, so
+  ``ACT-044``, ``ACF-044`` and ``F-044`` are one item: ``normalize()`` gives ``ACF-044`` for all three
+  and filenames carry ``[F-044]``. Bare ``T-NNN`` is a global tool code and never ours.
 """
 
 import re
@@ -30,7 +32,7 @@ PREFIX = "AC"
 # One tracker ID anywhere in a string (filenames, commit messages). Group 1 = optional prefix,
 # 2 = kind letter, 3 = number, 4 = sub-feature letter. The lookarounds stop it matching inside
 # longer words (PATCH-F..., UTF-8) while still finding IDs in "[AUTO,F-011]_" and "zz_[I-377]_".
-ID_RE = re.compile(r'(?<![A-Za-z0-9])(AC)?([FI])-(\d{3})([A-Z]?)(?![A-Za-z0-9])')
+ID_RE = re.compile(r'(?<![A-Za-z0-9])(AC(?=[FIT])|(?=[FI]))([FIT])-(\d{3})([A-Z]?)(?![A-Za-z0-9])')
 # A whole string that is one ID, case-insensitive, dash optional (for user input).
 _INPUT_RE = re.compile(r'^(AC)?([FIT])-?(\d{1,4})([A-Z]?)$', re.I)
 
@@ -39,7 +41,8 @@ def normalize(value: Optional[str]) -> Optional[str]:
     """Canonical prefixed ID, or None if value is not a tracker ID.
 
     'F-164d' -> 'ACF-164D', 'acf-4' -> 'ACF-004', 'I-236' -> 'ACI-236', '164' -> 'ACF-164'.
-    A bare 'T-...' is a tool code and returns None; 'ACT-005' is a test ID.
+    'ACT-044' (an internal tool) -> 'ACF-044': tools and features share one counter, so the number
+    names one item in every spelling. A bare 'T-...' is a global tool code and returns None.
     """
     if not value:
         return None
@@ -50,26 +53,29 @@ def normalize(value: Optional[str]) -> Optional[str]:
     if not m:
         return None
     prefix, kind, num, sub = m.groups()
-    if kind == 'T' and not prefix:
-        return None
+    if kind == 'T':
+        if not prefix:
+            return None
+        kind = 'F'
     return f"{PREFIX}{kind}-{int(num):03d}{sub}"
 
 
 def is_valid(value: Optional[str]) -> bool:
-    """True for ACF-NNN[X] / ACI-NNN[X] / ACT-NNN and the legacy F-NNN[X] / I-NNN[X], case-sensitive."""
-    return bool(value) and bool(re.fullmatch(r'(AC)?[FI]-\d{3}[A-Z]?|ACT-\d{3}', value))
+    """True for ACF-NNN[X] / ACI-NNN[X] / ACT-NNN[X] and the legacy F-NNN[X] / I-NNN[X], case-sensitive."""
+    return bool(value) and bool(re.fullmatch(r'(AC)?[FI]-\d{3}[A-Z]?|ACT-\d{3}[A-Z]?', value))
 
 
 def legacy(value: str) -> str:
-    """Bare spelling of an ID: 'ACF-164D' -> 'F-164D' (for matching old filenames)."""
+    """Bare spelling of an ID, as in filenames: 'ACF-164D' -> 'F-164D', 'ACT-044' -> 'F-044'."""
     n = normalize(value) or value
     return n[len(PREFIX):] if n.startswith(PREFIX) else n
 
 
 def spellings(value: str) -> tuple:
-    """Both spellings of an ID, prefixed first: ('ACF-164D', 'F-164D')."""
+    """Every spelling of an ID, canonical first: ('ACF-044', 'F-044', 'ACT-044'), ('ACI-236', 'I-236')."""
     n = normalize(value) or value
-    return (n, legacy(n))
+    old = legacy(n)
+    return (n, old, f"{PREFIX}T{old[1:]}") if n.startswith(f"{PREFIX}F-") else (n, old)
 
 
 def same(a: Optional[str], b: Optional[str]) -> bool:
@@ -86,7 +92,7 @@ def parent(value: str) -> str:
 
 def find_ids(text: str) -> Set[str]:
     """Every tracker ID in a string (e.g. a filename), canonical: '[BASE,F-044]_spell.sql' -> {'ACF-044'}."""
-    return {f"{PREFIX}{k}-{n}{s}" for _, k, n, s in ID_RE.findall(text or '')}
+    return {f"{PREFIX}{'F' if k == 'T' else k}-{n}{s}" for _, k, n, s in ID_RE.findall(text or '')}
 
 
 def normalize_set(values: Iterable[str]) -> Set[str]:
@@ -102,17 +108,17 @@ def file_task_ids(filename: str) -> Set[str]:
 
 def filename_task(filename: str) -> Optional[str]:
     """The task ID a DBC/SQL filename belongs to (first ID in brackets), canonical, or None."""
-    m = re.search(r'\[(?:[A-Z]+,)?((?:AC)?[FI]-\d{3}[A-Z]?)\]', filename)
+    m = re.search(r'\[(?:[A-Z]+,)?((?:(?:AC)?[FI]|ACT)-\d{3}[A-Z]?)\]', filename)
     return normalize(m.group(1)) if m else None
 
 
 def task_matches_file(task_id: str, filename: str) -> bool:
-    """True if a '[<task>]_...' filename belongs to task_id, in either spelling.
+    """True if a '[<task>]_...' filename belongs to task_id, in any spelling.
 
     A base feature rolls up to its lettered sub-features (--task ACF-164 matches
     [F-164C]_* and [ACF-164R]_*); a sub-feature matches only its own files.
     """
-    m = re.match(r'^\[((?:AC)?[FI]-\d{3}[A-Z]?)\]_', filename)
+    m = re.match(r'^\[((?:(?:AC)?[FI]|ACT)-\d{3}[A-Z]?)\]_', filename)
     if not m:
         return False
     file_id, want = normalize(m.group(1)), normalize(task_id)
@@ -127,9 +133,9 @@ def file_tag(task_id: str) -> str:
 
 
 def tag_variants(task_id: str, fmt: str) -> tuple:
-    """fmt filled with each spelling, bare first: tag_variants('ACF-4', '[BASE,{}]_') -> ('[BASE,F-004]_', '[BASE,ACF-004]_')."""
-    n, old = spellings(task_id)
-    return (fmt.format(old), fmt.format(n)) if old != n else (fmt.format(n),)
+    """fmt filled with each spelling, bare first: tag_variants('ACI-4', '[BASE,{}]_') -> ('[BASE,I-004]_', '[BASE,ACI-004]_')."""
+    n, old, *tool = spellings(task_id)
+    return tuple(dict.fromkeys(fmt.format(s) for s in (old, n, *tool)))
 
 
 def prefixed_filename_warning(filename: str) -> Optional[str]:

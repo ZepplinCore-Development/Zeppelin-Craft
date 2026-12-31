@@ -130,7 +130,7 @@ def find_zpak_for_feature(craft_root: Path, feature_id: str, registry: Registry)
 
     Args:
         craft_root: Path to Zeppelin-Craft
-        feature_id: Feature ID (ACF-XXX or ACI-XXX; legacy F-XXX / I-XXX accepted)
+        feature_id: Feature ID (ACF-XXX, ACT-XXX or ACI-XXX; legacy F-XXX / I-XXX accepted)
         registry: Registry instance
 
     Returns:
@@ -428,7 +428,7 @@ def dbc_export_talents(ctx, output: str, database: str, pretty: bool,
 @edit.command('modify')
 @click.argument('sql_file', type=click.Path(exists=True))
 @click.option('--task', '-t', 'task_id',
-              help='Task ID (ACF-XXX or ACI-XXX) — auto-detected from filename if not given')
+              help='Task ID (ACF-XXX, ACT-XXX or ACI-XXX) — auto-detected from filename if not given')
 @click.option('--no-cascade', is_flag=True,
               help='Skip the I-244 cascade (re-apply of later-sorting, previously-applied '
                    'zpak files) — later overrides on this file\'s rows may be reverted')
@@ -483,7 +483,7 @@ def dbc_modify(ctx, sql_file: str, task_id: Optional[str], no_cascade: bool):
     if not validate_task_id(task_id):
         raise click.ClickException(
             f"Invalid task ID: {task_id}\n"
-            "Must be in format ACF-XXX or ACI-XXX (legacy F-XXX / I-XXX accepted)"
+            "Must be in format ACF-XXX, ACT-XXX or ACI-XXX (legacy F-XXX / I-XXX accepted)"
         )
 
     config = get_dbc_config(ctx)
@@ -795,7 +795,7 @@ def dbc_light_port(ctx, lights, zpak, task_id, from_map, to_map, offset, new_ids
 @click.argument('source_id', type=int)
 @click.argument('new_id', type=int)
 @click.option('--task', '-t', 'task_id', required=True,
-              help='Task ID (ACF-XXX or ACI-XXX)')
+              help='Task ID (ACF-XXX, ACT-XXX or ACI-XXX)')
 @click.option('--name', '-n', 'new_name',
               help='Custom name for cloned spell')
 @click.pass_context
@@ -1054,7 +1054,7 @@ def _print_talent_audit(config, talent_ids: List[int]) -> None:
 @click.option('--save', 'save_to_zpak', is_flag=True,
               help='Save diff SQL to a zpak and sync expected_dbc')
 @click.option('--task', 'task_id',
-              help='Task ID for --save (ACF-XXX or ACI-XXX)')
+              help='Task ID for --save (ACF-XXX, ACT-XXX or ACI-XXX)')
 @click.option('--zpak', '-z', 'zpak_name',
               help='Target zpak for --save')
 @click.pass_context
@@ -1073,7 +1073,7 @@ def dbc_diff(ctx, output_sql: bool, table_name: Optional[str],
     # --save mode: write diff SQL to zpak and sync expected_dbc
     if save_to_zpak:
         if not task_id:
-            task_id = click.prompt("Task ID (ACF-XXX or ACI-XXX)")
+            task_id = click.prompt("Task ID (ACF-XXX, ACT-XXX or ACI-XXX)")
         if not validate_task_id(task_id):
             raise click.ClickException(f"Invalid task ID: {task_id}")
 
@@ -1908,7 +1908,7 @@ def dbc_strip_base(ctx, zpak_name: Optional[str], table_name: Optional[str],
         fname = sql_file.name
         if fname.startswith('[BASE,') or fname.startswith('[AUTO,'):
             base_files[tbl] = sql_file
-        elif re.match(r'^\[(?:AC)?[FI]-', fname):
+        elif re.match(r'^\[(?:(?:AC)?[FI]|ACT)-', fname):
             feat_files.setdefault(tbl, []).append(sql_file)
 
     # ── Find overlapping tables ─────────────────────────────────────────
@@ -2573,7 +2573,7 @@ def _check_apply_conflicts(changed_files: List[Tuple[Path, str, str]],
 @db.command('apply')
 @click.argument('target', required=False)
 @click.option('--task', '-t', 'task_id',
-              help='Apply only files for specific task (ACF-XXX or ACI-XXX)')
+              help='Apply only files for specific task (ACF-XXX, ACT-XXX or ACI-XXX)')
 @click.option('--zpak', '-z', 'zpak_name',
               help='Apply from specific zpak only')
 @click.option('--changed', '-c', is_flag=True,
@@ -2807,7 +2807,7 @@ def dbc_apply(ctx, target: Optional[str], task_id: Optional[str], zpak_name: Opt
 @click.option('--name', '-n', required=True,
               help='Name for the extracted source (zpak name)')
 @click.option('--task', '-t', 'task_id', required=True,
-              help='Task ID (ACF-XXX or ACI-XXX) - REQUIRED for file naming')
+              help='Task ID (ACF-XXX, ACT-XXX or ACI-XXX) - REQUIRED for file naming')
 @click.option('--priority', '-p', type=int, default=100,
               help='Priority (default: 100)')
 @click.option('--zpak', '-z', 'zpak_name',

@@ -189,13 +189,14 @@ class Registry:
         Returns:
             True if registered, False if already exists with different zpak
         """
-        from lib.task_ids import normalize, legacy
+        from lib.task_ids import normalize, spellings
         existing = self.get_zpak_for_feature(feature_id)
         if existing and existing != zpak_name:
             return False
 
         index = self._data.setdefault('feature_index', {})
-        index.pop(legacy(feature_id), None)  # one key per ID: the legacy key moves to the prefixed one
+        for key in spellings(feature_id):  # one key per ID: other spellings move to the canonical one
+            index.pop(key, None)
         index[normalize(feature_id) or feature_id] = zpak_name
         return True
 

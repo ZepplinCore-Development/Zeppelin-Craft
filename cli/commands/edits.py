@@ -75,11 +75,11 @@ def _validate_task(task: str) -> str:
 
 def _file_tag(task: str) -> str:
     """Tag for the filename. Tool files keep the feature letter: ACT-208 -> F-208 (STANDARDS.md)."""
-    return re.sub(r'^T-', 'F-', task_ids.file_tag(task))
+    return task_ids.file_tag(task)
 
 
 def _task_clause(task: str) -> str:
-    """WHERE fragment matching a task in either spelling (the in-game editor may have stored I-359 or ACI-359)."""
+    """WHERE fragment matching a task in any spelling (the in-game editor may have stored I-359 or ACI-359)."""
     return " AND `task_id` IN (" + ", ".join(_sql_str(t) for t in task_ids.spellings(task)) + ")"
 
 
@@ -211,7 +211,7 @@ def edits():
 
 
 @edits.command('list')
-@click.option('--task', '-t', help='Only this ACF-xxx / ACI-xxx (legacy F-/I- accepted)')
+@click.option('--task', '-t', help='Only this ACF-xxx / ACT-xxx / ACI-xxx (legacy F-/I- accepted)')
 @click.option('--pending', '-p', is_flag=True, help='Only edits not yet emitted')
 def edits_list(task: Optional[str], pending: bool):
     """List journalled edits."""
@@ -237,7 +237,7 @@ def edits_list(task: Optional[str], pending: bool):
 
 
 @edits.command('diff')
-@click.option('--task', '-t', help='Only this ACF-xxx / ACI-xxx (legacy F-/I- accepted)')
+@click.option('--task', '-t', help='Only this ACF-xxx / ACT-xxx / ACI-xxx (legacy F-/I- accepted)')
 @click.option('--id', 'entry_id', type=int, help='A single journal row')
 @click.option('--pending/--all', default=True, help='Pending only (default) or everything')
 def edits_diff(task: Optional[str], entry_id: Optional[int], pending: bool):
@@ -289,7 +289,7 @@ def _isfloat(value: str) -> bool:
 
 
 @edits.command('emit')
-@click.option('--task', '-t', required=True, help='ACF-xxx / ACI-xxx to emit (legacy F-/I- accepted)')
+@click.option('--task', '-t', required=True, help='ACF-xxx / ACT-xxx / ACI-xxx to emit (legacy F-/I- accepted)')
 @click.option('--zpak', '-z', 'zpak_name', required=True, help='Target zpak (file lands in its sql/)')
 @click.option('--file', 'filename', help='Override the generated filename')
 @click.option('--slug', default='spawn_transforms', help='Filename slug (default: spawn_transforms)')
@@ -497,7 +497,7 @@ def _build_sql(task: str, targets) -> Tuple[str, List[int], int, List[str]]:
 
 
 @edits.command('drain')
-@click.option('--task', '-t', help='Only this ACF-xxx / ACI-xxx (legacy F-/I- accepted)')
+@click.option('--task', '-t', help='Only this ACF-xxx / ACT-xxx / ACI-xxx (legacy F-/I- accepted)')
 @click.option('--purge', is_flag=True, help='Delete the rows instead of marking them emitted')
 @click.option('--force', '-f', is_flag=True, help='Skip confirmation')
 def edits_drain(task: Optional[str], purge: bool, force: bool):

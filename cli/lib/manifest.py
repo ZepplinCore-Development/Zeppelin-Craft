@@ -97,9 +97,9 @@ def validate_manifest(path: Path) -> Tuple[bool, str]:
 
     # Validate feature_id format if present
     feature_id = manifest.get('feature_id')
-    if feature_id and not re.match(r'^(AC)?F-\d{3}[A-Z]?$', feature_id):
+    if feature_id and not re.match(r'^((AC)?F|ACT)-\d{3}[A-Z]?$', feature_id):
         return False, (f"Invalid feature_id format: {feature_id} "
-                       "(must be ACF-XXX or sub-feature ACF-XXXL; legacy F-XXX still accepted)")
+                       "(must be ACF-XXX, sub-feature ACF-XXXL or tool ACT-XXX; legacy F-XXX still accepted)")
 
     # Validate priority is integer if present
     priority = manifest.get('priority')
