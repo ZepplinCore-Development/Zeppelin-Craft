@@ -14,6 +14,8 @@ sibling path. See F-197.
 import os
 import struct
 import subprocess
+import time
+import urllib.error
 import urllib.request
 
 import click
@@ -50,8 +52,19 @@ def _wago_url(fdid, build):
 
 def _download(fdid, build):
     req = urllib.request.Request(_wago_url(fdid, build), headers={"User-Agent": "zep-wxl/1.0"})
-    with urllib.request.urlopen(req, timeout=60) as r:
-        return r.read()
+    for left in (3, 2, 1, 0):
+        try:
+            with urllib.request.urlopen(req, timeout=60) as r:
+                return r.read()
+        except urllib.error.HTTPError as e:
+            if e.code != 429 or not left:
+                raise
+            after = e.headers.get("Retry-After") or ""          # wago.tools asks for a pause
+            wait = int(after) if after.isdigit() else 30
+            if wait > 300:
+                raise
+            click.echo("  wago.tools: too many requests, waiting %d s" % wait, err=True)
+            time.sleep(wait)
 
 
 def _chunks(data):
@@ -62,22 +75,25 @@ def _chunks(data):
         sz = struct.unpack_from("<I", data, i + 4)[0]
         out[mag] = (i + 8, sz)
         i += 8 + sz
-        if sz == 0 or sz > len(data):
+        if sz > len(data):
             break
     return out
 
 
-def _closure_fdids(m2):
-    """FileDataIDs the M2 references: SFID/TXID/BFID/SKID/PFID (u32 arrays) + AFID
-    ({u16 animId, u16 subId, u32 fileId})."""
-    ch = _chunks(m2)
+def _chunk_u32(data, mag):
+    """A top-level chunk as a list of u32 ([] when the file has no such chunk)."""
+    o, s = _chunks(data).get(mag, (0, 0))
+    return list(struct.unpack_from("<%dI" % (s // 4), data, o))
+
+
+def _closure_fdids(data):
+    """FileDataIDs an M2 or its .skel references: SFID/TXID/BFID/SKID/PFID/RPID (u32 arrays) + AFID
+    ({u16 animId, u16 subId, u32 fileId}). A model with an external skeleton (SKID) has no AFID of its
+    own: the list of its streamed animations is in the .skel."""
     fdids = set()
 
     def u32(mag):
-        if mag not in ch:
-            return []
-        o, s = ch[mag]
-        return list(struct.unpack_from("<%dI" % (s // 4), m2, o))
+        return _chunk_u32(data, mag)
 
     for mag in ("SFID", "TXID", "BFID", "SKID", "PFID", "RPID"):
         fdids |= {x for x in u32(mag) if x}
@@ -101,6 +117,9 @@ def acquire(target, zpak, build, listfile, force):
     """Pull a modern M2 + its sub-file closure into <zpak>/mpq/wxl-assets/ at native paths.
 
     TARGET is a FileDataID or a listfile path (e.g. character/foresttroll/male/foresttrollmale.m2).
+
+    A model with an external skeleton (SKID) lists its .anim files in the .skel; both lists are followed.
+    Animations of a parent skeleton (SKPD) are not fetched: ZepModernM2 does not load them.
     """
     fwd, rev = _load_listfile(listfile)
     if target.isdigit():
@@ -122,10 +141,25 @@ def acquire(target, zpak, build, listfile, force):
     if m2[:4] not in (b"MD21", b"MD20"):
         raise click.ClickException("downloaded FDID %d is not an M2 (magic %r)" % (root, m2[:4]))
 
+    cached = {root: m2}
     fdids = {root} | _closure_fdids(m2)
+    for skid in filter(None, _chunk_u32(m2, "SKID")):
+        spath = fwd.get(skid)
+        on_disk = os.path.join(out_root, spath.replace("/", os.sep)) if spath else None
+        if on_disk and os.path.exists(on_disk) and not force:
+            with open(on_disk, "rb") as f:
+                skel = f.read()
+        else:
+            skel = cached[skid] = _download(skid, build)
+        fdids |= _closure_fdids(skel)
+        click.echo("External skeleton: FDID %d -> %s, %d streamed animation(s)"
+                   % (skid, spath, len(_chunk_u32(skel, "AFID")) // 2))
+        if "SKPD" in _chunks(skel):
+            click.echo("NOTE the skeleton has a parent (SKPD): the parent's streamed animations are not "
+                       "fetched, the client does not load them", err=True)
     click.echo("Sub-file closure: %d files (skins/anims/textures/bones)" % (len(fdids) - 1))
 
-    unresolved, written, skipped, cached = [], 0, 0, {root: m2}
+    unresolved, written, skipped = [], 0, 0
     for fid in sorted(fdids):
         path = fwd.get(fid)
         if not path:
