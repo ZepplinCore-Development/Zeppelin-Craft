@@ -221,14 +221,20 @@ def creature_mythic_outland(ctx, output):
 @click.option('--target', '-t', type=float, default=None,
               help='Target damage mitigation (0.30-0.40, default 0.35)')
 @click.option('--quiet', '-q', is_flag=True, help='Suppress per-creature output')
+@click.option('--recompute-only', is_flag=True,
+              help='Only recompute the creatures already in the shipped file; add none')
 @click.pass_context
-def creature_immunity(ctx, output, target, quiet):
+def creature_immunity(ctx, output, target, quiet, recompute_only=False):
     """Convert creature spell-school immunities to level-scaled resistances (F-187).
 
     Only pure-school immunity sets (no crowd-control mechanics) are converted;
     boss-style school+CC sets are left untouched. Each converted creature loses
     its immunity and gains a creature_template_resistance row sized so a
-    level-appropriate attacker is mitigated by the target percentage.
+    caster of its own level is mitigated by the target percentage.
+
+    The shipped SQL file is also the list of converted creatures (they are on no
+    immunity set any more): a run keeps and recomputes everyone in it, then adds
+    those still on a pure-school set. Never delete the file before a run.
     """
     craft_root = ctx.obj['craft_root']
 
@@ -250,6 +256,7 @@ def creature_immunity(ctx, output, target, quiet):
             output_path=output_path,
             target=target,
             verbose=not quiet,
+            recompute_only=recompute_only,
         )
         click.echo()
         click.echo(f"Converted: {converted} creatures")

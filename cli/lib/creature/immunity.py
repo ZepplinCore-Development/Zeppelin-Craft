@@ -15,21 +15,33 @@ Only the PURE-SCHOOL sets (school bits set, MechanicsMask == 0) are converted.
 Sets that pair a school immunity with a crowd-control mechanic mask are
 deliberate boss/encounter design and are left untouched.
 
-Resistance math (AC, no AutoBalance level scaling on this server)
-----------------------------------------------------------------
-    averageResist = R / (R + level * 5)        # non-boss resistance constant
-=>  R = (T / (1 - T)) * 5 * level               # to hit target mitigation T
+Resistance math (Unit::GetEffectiveResistChance, no level scaling here)
+---------------------------------------------------------------------
+    averageResist = R / (R + C)             # C follows the CASTER's level
+=>  R = (T / (1 - T)) * C                   # to hit target mitigation T
 
-Default target 35% -> R = round(2.69 * level). Per-creature level is taken as
-round((minlevel + maxlevel) / 2).
+C is 50 up to level 20, 50 + (L - 20) * 2.5 up to 60 and
+150 + (L - 60) * (L - 67.5) above. It is NOT level * 5: the two only meet at
+80. R is sized for a caster of the creature's own level, taken as
+round((minlevel + maxlevel) / 2). Default target 35% -> R = 0.538 * C.
+
+Which creatures
+---------------
+A converted creature is no longer on an immunity set, so the live DB alone
+cannot name it. The generated file is therefore also the roster: every
+(creature, school) already in it is kept and recomputed, and creatures still on
+a pure-school set are added. Never delete the file before a run.
 """
 
+import re
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
 from .common import get_db_connection, write_sql_file
 
 OUTPUT_FILENAME = "zz_[AUTO,F-187]_immunity_to_resist.sql"
+ROSTER_PATH = (Path(__file__).resolve().parents[3] / 'zpaks' / 'zep-creatures' / 'sql'
+               / OUTPUT_FILENAME)
 
 # Default mitigation target (band 0.30-0.40 acceptable per F-187).
 DEFAULT_TARGET = 0.35
@@ -50,11 +62,29 @@ SCHOOL_BITS = {
 SCHOOL_NAMES = {1: "Holy", 2: "Fire", 3: "Nature", 4: "Frost", 5: "Shadow", 6: "Arcane"}
 
 
+def resistance_constant(level: int) -> float:
+    """The core's resistance constant for a caster of `level` (Unit::GetEffectiveResistChance)."""
+    if level > 60:
+        return 150.0 + (level - 60) * (level - 67.5)
+    if level > 20:
+        return 50.0 + (level - 20) * 2.5
+    return 50.0
+
+
 def resistance_for(level: int, target: float) -> int:
-    """Resistance value yielding `target` average mitigation at `level`."""
-    if level <= 0:
-        level = 1
-    return round((target / (1.0 - target)) * 5.0 * level)
+    """Resistance value yielding `target` average mitigation for a caster of `level`."""
+    return round((target / (1.0 - target)) * resistance_constant(level))
+
+
+def read_roster(path: Path) -> Dict[int, List[int]]:
+    """Return {entry: [school, ...]} of the creatures an earlier run already converted."""
+    roster: Dict[int, List[int]] = {}
+    if path.exists():
+        for entry, school in re.findall(
+                r"^INSERT INTO `creature_template_resistance` .*VALUES \((\d+), (\d+), \d+\);",
+                path.read_text(encoding='utf-8'), re.M):
+            roster.setdefault(int(entry), []).append(int(school))
+    return roster
 
 
 def fetch_pure_school_sets(cursor) -> Dict[int, int]:
@@ -67,16 +97,16 @@ def fetch_pure_school_sets(cursor) -> Dict[int, int]:
     return {row[0]: row[1] for row in cursor.fetchall()}
 
 
-def fetch_creatures(cursor, set_ids: List[int]) -> List[Tuple]:
-    """Return (entry, name, minlevel, maxlevel, CreatureImmunitiesId) for affected creatures."""
-    if not set_ids:
+def fetch_creatures(cursor, column: str, values: List[int]) -> List[Tuple]:
+    """Return (entry, name, minlevel, maxlevel, CreatureImmunitiesId) where `column` is in `values`."""
+    if not values:
         return []
-    placeholders = ", ".join(["%s"] * len(set_ids))
+    placeholders = ", ".join(["%s"] * len(values))
     cursor.execute(
         f"SELECT entry, name, minlevel, maxlevel, CreatureImmunitiesId "
-        f"FROM creature_template WHERE CreatureImmunitiesId IN ({placeholders}) "
+        f"FROM creature_template WHERE {column} IN ({placeholders}) "
         f"ORDER BY entry",
-        tuple(set_ids),
+        tuple(values),
     )
     return cursor.fetchall()
 
@@ -112,9 +142,12 @@ def generate_sql(entry: int, name: str, level: int, school_indices: List[int],
 
 
 def run(output_path: Path, target: float = DEFAULT_TARGET,
-        verbose: bool = True) -> Tuple[int, int]:
+        verbose: bool = True, recompute_only: bool = False) -> Tuple[int, int]:
     """
     Generate the immunity->resistance conversion SQL.
+
+    Creatures already in the shipped file are always kept; `recompute_only`
+    leaves out creatures that are still on an immunity set.
 
     Returns (creatures_converted, resistance_rows_written).
     """
@@ -122,22 +155,30 @@ def run(output_path: Path, target: float = DEFAULT_TARGET,
         raise ValueError(f"target must be between 0 and 0.95, got {target}")
 
     all_queries = [
-        f"-- Target mitigation: {int(target * 100)}%  (R = round({target/(1-target)*5:.3f} * level))",
+        f"-- Target mitigation: {int(target * 100)}%  for a caster of the creature's level "
+        f"(R = round({target/(1-target):.3f} * core resistance constant))",
         "",
     ]
     converted = 0
     resist_rows = 0
 
+    # The shipped file, not output_path: a run with --output must not lose anyone.
+    roster = read_roster(ROSTER_PATH)
+
     conn = get_db_connection()
     try:
         cursor = conn.cursor()
         pure_sets = fetch_pure_school_sets(cursor)
-        set_ids = list(pure_sets.keys())
-        creatures = fetch_creatures(cursor, set_ids)
+        found = {row[0]: row for row in fetch_creatures(cursor, 'entry', list(roster))}
+        for entry in sorted(set(roster) - set(found)):
+            print(f"  WARNING: {entry} is in the file but has no creature_template row, dropped")
+        if not recompute_only:
+            for row in fetch_creatures(cursor, 'CreatureImmunitiesId', list(pure_sets)):
+                found[row[0]] = row
 
-        for entry, name, minlevel, maxlevel, set_id in creatures:
-            mask = pure_sets[set_id]
-            school_indices = schools_from_mask(mask)
+        for entry, name, minlevel, maxlevel, set_id in (found[e] for e in sorted(found)):
+            school_indices = sorted(set(roster.get(entry, []))
+                                    | set(schools_from_mask(pure_sets.get(set_id, 0))))
             if not school_indices:
                 # School mask was Physical-only (0x01); nothing resistance can model.
                 if verbose:
