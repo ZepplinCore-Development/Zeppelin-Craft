@@ -1,0 +1,594 @@
+From 5cf2a3a8292dda0f95824f6a8666d0a09101f0ec Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Thu, 31 Dec 2026 13:27:13 +0800
+Subject: [PATCH] perf: creature animation asks for its tracks ahead and skips
+ the ones that hold still, draw lists sort by noted keys (ACI-480)
+
+- AnimateMT: prefetch of track headers and keys, steady tracks read once per animation, bone matrix in registers
+- draw lists: merge sort on keys noted once per element instead of M2HeapSort
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
+---
+ Engine/Source/Model2/M2Model.cpp | 259 +++++++++++++++++++++++++++----
+ Engine/Source/Model2/M2Model.h   |   3 +
+ Engine/Source/Model2/M2Scene.cpp | 199 +++++++++++++++++++++++-
+ 3 files changed, 431 insertions(+), 30 deletions(-)
+
+diff --git a/Engine/Source/Model2/M2Model.cpp b/Engine/Source/Model2/M2Model.cpp
+index e1dfc656..cac83138 100644
+--- a/Engine/Source/Model2/M2Model.cpp
++++ b/Engine/Source/Model2/M2Model.cpp
+@@ -7,6 +7,7 @@
+ #include <new>
+ #include <vector>
+ #include <xmmintrin.h>
++#include <emmintrin.h>
+ #if defined(_MSC_VER)
+ #include <malloc.h>
+ #else
+@@ -3830,6 +3831,7 @@ M2ModelBone::M2ModelBone() {
+     this->m_blendEndTime = 0;
+     this->m_animListPrev = nullptr;
+     this->m_animListNext = 0xFFFF;
++    this->m_steadyAnim[0] = this->m_steadyAnim[1] = this->m_steadyAnim[2] = 0;
+ }
+ 
+ // INLINED
+@@ -5153,6 +5155,180 @@ void CM2Model::GetCollisionFacets(const CAaBox& box, const C44Matrix& transform,
+     }
+ }
+ 
++// Zeppelin ACI-480, begin: the bone tracks of AnimateMT.
++// Most of a creature's animation time was the wait for its tracks: per track the headers of the current
++// animation's times and values, then the two keys, each somewhere else in memory. PrefetchBoneTracks asks for
++// them several bones ahead, and AnimateBoneTrack does not read a track again that holds still (about half of
++// a character's tracks while it fights or walks). The values are those of M2AnimateTrack, bit for bit.
++static inline void PrefetchLine(const void* address) {
++    _mm_prefetch(static_cast<const char*>(address), _MM_HINT_T0);
++}
++
++static const uint32_t s_trackHeaderLead = 10; // bones ahead: the headers of the animation
++static const uint32_t s_trackKeyLead = 5;     // bones ahead: the keys (their headers have arrived by then)
++
++template <class K, class V>
++static inline void PrefetchTrackHeaders(const M2Track<K>& track, const M2ModelTrack<V>&, uint16_t steady, uint32_t anim) {
++    uint32_t count = track.m_sequenceTimes.m_count;
++
++    if (count && track.m_sequenceKeys.m_count && steady != static_cast<uint16_t>(anim + 1)) {
++        PrefetchLine(&track.m_sequenceTimes[track.m_loopIndex == 0xFFFF && anim < count ? anim : 0]);
++        PrefetchLine(&track.m_sequenceKeys[anim < track.m_sequenceKeys.m_count ? anim : 0]);
++    }
++}
++
++template <class K, class V>
++static inline void PrefetchTrackKeys(const M2Track<K>& track, const M2ModelTrack<V>& modelTrack, uint16_t steady, uint32_t anim) {
++    uint32_t count = track.m_sequenceTimes.m_count;
++
++    if (count && track.m_sequenceKeys.m_count && steady != static_cast<uint16_t>(anim + 1)) {
++        const M2Array<uint32_t>& times = track.m_sequenceTimes[track.m_loopIndex == 0xFFFF && anim < count ? anim : 0];
++        const M2Array<K>& keys = track.m_sequenceKeys[anim < track.m_sequenceKeys.m_count ? anim : 0];
++
++        if (keys.m_count) {
++            // Addresses only: the key of the last frame is where the search starts.
++            if (times.m_count > 1) {
++                PrefetchLine(times.Data() + modelTrack.m_currentKey);
++            }
++
++            PrefetchLine(keys.Data() + modelTrack.m_currentKey);
++        }
++    }
++}
++
++static inline void PrefetchBoneTracks(const M2ModelBone* bones, const M2CompBone* boneData, uint32_t index, uint32_t count) {
++    // The animation of the last frame stands for the one the bone is about to get.
++    if (index + s_trackHeaderLead < count) {
++        const M2ModelBone& bone = bones[index + s_trackHeaderLead];
++        const M2CompBone& data = boneData[index + s_trackHeaderLead];
++        PrefetchLine(&bones[index + s_trackHeaderLead + 4].m_sequence); // may be past the end: a hint, never read
++
++        if ((data.m_flags | bone.m_flags) & 0x280) {
++            uint32_t anim = bone.m_sequence.m_animIndex;
++            PrefetchTrackHeaders(data.m_translationTrack, bone.m_translation, bone.m_steadyAnim[0], anim);
++            PrefetchTrackHeaders(data.m_rotationTrack, bone.m_rotation, bone.m_steadyAnim[1], anim);
++            PrefetchTrackHeaders(data.m_scaleTrack, bone.m_scale, bone.m_steadyAnim[2], anim);
++        }
++    }
++
++    if (index + s_trackKeyLead < count) {
++        const M2ModelBone& bone = bones[index + s_trackKeyLead];
++        const M2CompBone& data = boneData[index + s_trackKeyLead];
++
++        if ((data.m_flags | bone.m_flags) & 0x280) {
++            uint32_t anim = bone.m_sequence.m_animIndex;
++            PrefetchTrackKeys(data.m_translationTrack, bone.m_translation, bone.m_steadyAnim[0], anim);
++            PrefetchTrackKeys(data.m_rotationTrack, bone.m_rotation, bone.m_steadyAnim[1], anim);
++            PrefetchTrackKeys(data.m_scaleTrack, bone.m_scale, bone.m_steadyAnim[2], anim);
++        }
++    }
++}
++
++static inline __m128 UnpackCompQuat(const M2CompQuat& q) {
++    const __m128i words = _mm_unpacklo_epi16(_mm_loadl_epi64(reinterpret_cast<const __m128i*>(q.m_values)), _mm_setzero_si128());
++    return _mm_sub_ps(_mm_mul_ps(_mm_cvtepi32_ps(words), _mm_set1_ps(0.000030518044f)), _mm_set1_ps(1.0f));
++}
++
++static inline void MixKeys(const M2CompQuat& k0, const M2CompQuat& k1, float ratio, bool mix, C4Quaternion& out) {
++    __m128 q = UnpackCompQuat(k0);
++
++    if (mix) {
++        // C4Quaternion::Nlerp
++        q = _mm_add_ps(_mm_mul_ps(_mm_sub_ps(UnpackCompQuat(k1), q), _mm_set1_ps(ratio)), q);
++        const __m128 squares = _mm_mul_ps(q, q);
++        const __m128 zz = _mm_movehl_ps(squares, squares);
++        const __m128 ww = _mm_shuffle_ps(squares, squares, 0xFF);
++        const __m128 yy = _mm_shuffle_ps(squares, squares, 0x55);
++        float length = _mm_cvtss_f32(_mm_add_ss(_mm_add_ss(_mm_add_ss(ww, zz), yy), squares));
++        float scale = 1.021435f - (length - 0.95906597f) * 0.532516f;
++
++        if (length <= 0.91521198f) {
++            scale = scale * (1.021435f - (scale * scale * length - 0.95906597f) * 0.532516f);
++
++            if (length <= 0.6521197f) {
++                scale = (1.021435f - (length * (scale * scale) - 0.95906597f) * 0.532516f) * scale;
++            }
++        }
++
++        q = _mm_mul_ps(q, _mm_set1_ps(scale));
++    }
++
++    _mm_storeu_ps(&out.x, q);
++}
++
++static inline void MixKeys(const C3Vector& k0, const C3Vector& k1, float ratio, bool mix, C3Vector& out) {
++    if (mix) {
++        out.x = (k1.x - k0.x) * ratio + k0.x;
++        out.y = (k1.y - k0.y) * ratio + k0.y;
++        out.z = ratio * (k1.z - k0.z) + k0.z;
++    } else {
++        out = k0;
++    }
++}
++
++template <class K, class V>
++static inline void AnimateBoneTrack(CM2Model* model, M2ModelBone* bone, const M2Track<K>& track, M2ModelTrack<V>& modelTrack, uint16_t& steady, const V& defaultValue) {
++    if (bone->m_blendFactor != 0.0f) {
++        // Going over from one animation to the next: both are read, and the result holds for this frame only.
++        steady = 0;
++        M2AnimateTrack<K, V>(model, bone, track, modelTrack, defaultValue);
++        return;
++    }
++
++    uint32_t anim = bone->m_sequence.m_animIndex;
++    uint16_t tag = static_cast<uint16_t>(anim + 1);
++
++    if (steady == tag && tag) {
++        return;
++    }
++
++    steady = 0;
++    const M2Array<K>& keys = track.m_sequenceKeys[anim < track.m_sequenceKeys.m_count ? anim : 0];
++
++    if (!keys.m_count) {
++        modelTrack.m_currentValue = defaultValue;
++        steady = tag;
++        return;
++    }
++
++    uint32_t key1;
++    float ratio;
++    model->FindKey(&bone->m_sequence, track, modelTrack.m_currentKey, key1, ratio);
++    MixKeys(keys[modelTrack.m_currentKey], keys[key1], ratio, track.m_trackType != 0, modelTrack.m_currentValue);
++
++    uint32_t count = track.m_sequenceTimes.m_count;
++
++    if (!count || track.m_sequenceTimes[track.m_loopIndex == 0xFFFF && anim < count ? anim : 0].m_count <= 1) {
++        steady = tag;
++    }
++}
++
++// C44Matrix::FromQuaternion
++static inline void BoneRotationRows(const C4Quaternion& q, __m128& a, __m128& b, __m128& c) {
++    float x2 = q.x * 2.0f;
++    float y2 = q.y * 2.0f;
++    float z2 = 2.0f * q.z;
++    float wx = q.w * x2;
++    float wy = q.w * y2;
++    float wz = q.w * z2;
++    float xx = x2 * q.x;
++    float xy = q.x * y2;
++    float xz = q.x * z2;
++    float yy = y2 * q.y;
++    float yz = q.y * z2;
++    float zz = z2 * q.z;
++    a = _mm_setr_ps(1.0f - (zz + yy), xy + wz, xz - wy, 0.0f);
++    b = _mm_setr_ps(xy - wz, 1.0f - (zz + xx), yz + wx, 0.0f);
++    c = _mm_setr_ps(wy + xz, yz - wx, 1.0f - (xx + yy), 0.0f);
++}
++
++static inline __m128 MulRow(__m128 v, __m128 a, __m128 b, __m128 c, __m128 d) {
++    const __m128 ab = _mm_add_ps(_mm_mul_ps(_mm_shuffle_ps(v, v, 0x00), a), _mm_mul_ps(_mm_shuffle_ps(v, v, 0x55), b));
++    const __m128 cd = _mm_add_ps(_mm_mul_ps(_mm_shuffle_ps(v, v, 0xAA), c), _mm_mul_ps(_mm_shuffle_ps(v, v, 0xFF), d));
++    return _mm_add_ps(ab, cd);
++}
++// Zeppelin ACI-480, end
++
+ // VERIFY: d48ec2da manual
+ // OFFSET: 0x0082F0F0
+ void CM2Model::AnimateMT(const C44Matrix* view, const C3Vector& diffuse, const C3Vector& emissive, float alpha, float alpha2) {
+@@ -5242,6 +5418,7 @@ void CM2Model::AnimateMT(const C44Matrix* view, const C3Vector& diffuse, const C
+     for (uint32_t i = 0; i < data->m_bones.m_count; i++) {
+         M2ModelBone* bone = &this->m_bones[i];
+         M2CompBone* boneData = &data->m_bones[i];
++        PrefetchBoneTracks(this->m_bones, data->m_bones.Data(), i, data->m_bones.m_count);
+ 
+         if (bone->m_sequence.m_sequenceIndex != 0xFFFF) {
+             if (this->m_lastAnimTime) {
+@@ -5475,6 +5652,10 @@ void CM2Model::AnimateMT(const C44Matrix* view, const C3Vector& diffuse, const C
+         C44Matrix& boneMatrix = this->m_boneMatrices[i];
+ 
+         if (animated) {
++            // Zeppelin ACI-480: the bone's matrix stays in registers (stock: a C44Matrix built float by float,
++            // copied and multiplied through calls).
++            __m128 rowsA, rowsB, rowsC;
++
+             if (boneData->m_rotationTrack.m_sequenceTimes.m_count) {
+                 uint32_t count = boneData->m_rotationTrack.m_sequenceTimes.m_count;
+ 
+@@ -5484,27 +5665,14 @@ void CM2Model::AnimateMT(const C44Matrix* view, const C3Vector& diffuse, const C
+                     rotation.y = 0.0f;
+                     rotation.z = 0.0f;
+                     rotation.w = 1.0f;
+-                    M2AnimateTrack<M2CompQuat, C4Quaternion>(this, bone, boneData->m_rotationTrack, bone->m_rotation, rotation);
++                    AnimateBoneTrack<M2CompQuat, C4Quaternion>(this, bone, boneData->m_rotationTrack, bone->m_rotation, bone->m_steadyAnim[1], rotation);
+                 }
+ 
+-                local = C44Matrix(bone->m_rotation.m_currentValue);
++                BoneRotationRows(bone->m_rotation.m_currentValue, rowsA, rowsB, rowsC);
+             } else {
+-                local.d3 = 1.0f;
+-                local.c2 = 1.0f;
+-                local.b1 = 1.0f;
+-                local.a0 = 1.0f;
+-                local.d2 = 0.0f;
+-                local.d1 = 0.0f;
+-                local.d0 = 0.0f;
+-                local.c3 = 0.0f;
+-                local.c1 = 0.0f;
+-                local.c0 = 0.0f;
+-                local.b3 = 0.0f;
+-                local.b2 = 0.0f;
+-                local.b0 = 0.0f;
+-                local.a3 = 0.0f;
+-                local.a2 = 0.0f;
+-                local.a1 = 0.0f;
++                rowsA = _mm_setr_ps(1.0f, 0.0f, 0.0f, 0.0f);
++                rowsB = _mm_setr_ps(0.0f, 1.0f, 0.0f, 0.0f);
++                rowsC = _mm_setr_ps(0.0f, 0.0f, 1.0f, 0.0f);
+             }
+ 
+             if (boneData->m_scaleTrack.m_sequenceTimes.m_count) {
+@@ -5512,14 +5680,27 @@ void CM2Model::AnimateMT(const C44Matrix* view, const C3Vector& diffuse, const C
+ 
+                 if (count > 1 || (count == 1 && boneData->m_scaleTrack.m_sequenceTimes[0].m_count > this->m_uint90)) {
+                     C3Vector one(1.0f, 1.0f, 1.0f);
+-                    M2AnimateTrack<C3Vector, C3Vector>(this, bone, boneData->m_scaleTrack, bone->m_scale, one);
++                    AnimateBoneTrack<C3Vector, C3Vector>(this, bone, boneData->m_scaleTrack, bone->m_scale, bone->m_steadyAnim[2], one);
+                 }
+ 
+-                local.Scale(bone->m_scale.m_currentValue);
++                const C3Vector& size = bone->m_scale.m_currentValue;
++                rowsA = _mm_mul_ps(rowsA, _mm_set1_ps(size.x));
++                rowsB = _mm_mul_ps(rowsB, _mm_set1_ps(size.y));
++                rowsC = _mm_mul_ps(rowsC, _mm_set1_ps(size.z));
+             }
+ 
++            __m128 rowsD = _mm_setr_ps(0.0f, 0.0f, 0.0f, 1.0f);
++
+             if ((boneFlags & 0x80) && bone->m_proceduralTransform) {
++                _mm_storeu_ps(&local.a0, rowsA);
++                _mm_storeu_ps(&local.b0, rowsB);
++                _mm_storeu_ps(&local.c0, rowsC);
++                _mm_storeu_ps(&local.d0, rowsD);
+                 local *= *bone->m_proceduralTransform;
++                rowsA = _mm_loadu_ps(&local.a0);
++                rowsB = _mm_loadu_ps(&local.b0);
++                rowsC = _mm_loadu_ps(&local.c0);
++                rowsD = _mm_loadu_ps(&local.d0);
+             }
+ 
+             C3Vector offset = boneData->m_pivot;
+@@ -5529,7 +5710,7 @@ void CM2Model::AnimateMT(const C44Matrix* view, const C3Vector& diffuse, const C
+ 
+                 if (count > 1 || (count == 1 && boneData->m_translationTrack.m_sequenceTimes[0].m_count > this->m_uint90)) {
+                     C3Vector zero(0.0f, 0.0f, 0.0f);
+-                    M2AnimateTrack<C3Vector, C3Vector>(this, bone, boneData->m_translationTrack, bone->m_translation, zero);
++                    AnimateBoneTrack<C3Vector, C3Vector>(this, bone, boneData->m_translationTrack, bone->m_translation, bone->m_steadyAnim[0], zero);
+                 }
+ 
+                 offset.x = offset.x + bone->m_translation.m_currentValue.x;
+@@ -5537,13 +5718,37 @@ void CM2Model::AnimateMT(const C44Matrix* view, const C3Vector& diffuse, const C
+                 offset.z = bone->m_translation.m_currentValue.z + offset.z;
+             }
+ 
+-            local.d0 = offset.x + local.d0;
+-            local.d1 = offset.y + local.d1;
+-            local.d2 = offset.z + local.d2;
+-            local.Translate(C3Vector(-boneData->m_pivot.x, -boneData->m_pivot.y, -boneData->m_pivot.z));
+-            boneMatrix = local * *parentMatrix;
++            // Move by the offset, then back by the pivot in the bone's own axes.
++            const C3Vector& pivot = boneData->m_pivot;
++            rowsD = _mm_add_ps(_mm_setr_ps(offset.x, offset.y, offset.z, 0.0f), rowsD);
++            __m128 back = _mm_add_ps(_mm_mul_ps(rowsC, _mm_set1_ps(-pivot.z)), _mm_mul_ps(rowsB, _mm_set1_ps(-pivot.y)));
++            back = _mm_add_ps(back, _mm_mul_ps(rowsA, _mm_set1_ps(-pivot.x)));
++            rowsD = _mm_add_ps(_mm_and_ps(back, _mm_castsi128_ps(_mm_setr_epi32(-1, -1, -1, 0))), rowsD);
++
++            const __m128 parentA = _mm_loadu_ps(&parentMatrix->a0);
++            const __m128 parentB = _mm_loadu_ps(&parentMatrix->b0);
++            const __m128 parentC = _mm_loadu_ps(&parentMatrix->c0);
++            const __m128 parentD = _mm_loadu_ps(&parentMatrix->d0);
++            _mm_storeu_ps(&boneMatrix.a0, MulRow(rowsA, parentA, parentB, parentC, parentD));
++            _mm_storeu_ps(&boneMatrix.b0, MulRow(rowsB, parentA, parentB, parentC, parentD));
++            _mm_storeu_ps(&boneMatrix.c0, MulRow(rowsC, parentA, parentB, parentC, parentD));
++            _mm_storeu_ps(&boneMatrix.d0, MulRow(rowsD, parentA, parentB, parentC, parentD));
++
++            if (boneFlags & 0x78) {
++                // the billboards below start from the bone's own rotation
++                _mm_storeu_ps(&local.a0, rowsA);
++                _mm_storeu_ps(&local.b0, rowsB);
++                _mm_storeu_ps(&local.c0, rowsC);
++            }
+         } else {
+-            boneMatrix = *parentMatrix;
++            const __m128 parentA = _mm_loadu_ps(&parentMatrix->a0);
++            const __m128 parentB = _mm_loadu_ps(&parentMatrix->b0);
++            const __m128 parentC = _mm_loadu_ps(&parentMatrix->c0);
++            const __m128 parentD = _mm_loadu_ps(&parentMatrix->d0);
++            _mm_storeu_ps(&boneMatrix.a0, parentA);
++            _mm_storeu_ps(&boneMatrix.b0, parentB);
++            _mm_storeu_ps(&boneMatrix.c0, parentC);
++            _mm_storeu_ps(&boneMatrix.d0, parentD);
+         }
+ 
+         uint32_t billboard = boneFlags & 0x78;
+diff --git a/Engine/Source/Model2/M2Model.h b/Engine/Source/Model2/M2Model.h
+index 4d1ca3df..2e23a5f1 100644
+--- a/Engine/Source/Model2/M2Model.h
++++ b/Engine/Source/Model2/M2Model.h
+@@ -463,6 +463,9 @@ class M2ModelBone {
+     /* 00A0 */ float m_invBlendDuration;
+     /* 00A4 */ float m_blendWeightMax;
+     /* 00A8 */ float m_blendFactor;
++    // Zeppelin ACI-480: the animation (+ 1; 0 = none) in which m_translation, m_rotation and m_scale have a
++    // single value, already in m_currentValue. Such a track is not read again until the animation changes.
++    uint16_t m_steadyAnim[3];
+ 
+     M2ModelBone();
+ };
+diff --git a/Engine/Source/Model2/M2Scene.cpp b/Engine/Source/Model2/M2Scene.cpp
+index e20fd895..9512f441 100644
+--- a/Engine/Source/Model2/M2Scene.cpp
++++ b/Engine/Source/Model2/M2Scene.cpp
+@@ -3,6 +3,7 @@
+ #include <cstdint>
+ #include <cstring>
+ #include <new>
++#include <vector>
+ #include <xmmintrin.h>
+ #include "Engine/Source/Model2/M2Scene.h"
+ #include "Engine/Source/Base/ObjectAlloc.h"
+@@ -1684,6 +1685,198 @@ M2Element* CM2Scene::AddParticleElement(CParticleEmitter2* emitter, CM2Model* mo
+     return element;
+ }
+ 
++// Zeppelin ACI-480, begin: the draw lists are sorted by values noted once per element.
++// Stock sorted with M2HeapSort, whose every comparison read the elements, models, batches, shaders and
++// materials of both sides again. The keys hold what SortOpaque and SortTransparent compare first; what they
++// leave equal is decided by those functions themselves. The order is the stock one, and equal elements
++// (stock: in any order) keep the order they were added in.
++struct OpaqueSortKey {
++    int32_t m_type;
++    uint32_t m_layer;
++    uintptr_t m_vertexShader;
++    uintptr_t m_pixelShader;
++    uintptr_t m_shared;
++    uintptr_t m_model;
++    uint32_t m_optimized;
++    uint32_t m_boneCombo;
++    uint32_t m_index;
++};
++
++struct TransparentSortKey {
++    uint32_t m_sortDepth; // both depths as integers in the order of the floats
++    uint32_t m_depth;
++    int32_t m_priorityPlane;
++    uint32_t m_split;
++    uint32_t m_index;
++};
++
++static inline uint32_t FloatOrder(float value) {
++    value += 0.0f; // -0 counts as 0
++    uint32_t bits;
++    memcpy(&bits, &value, sizeof(bits));
++    return bits & 0x80000000 ? ~bits : bits | 0x80000000;
++}
++
++static inline void MakeSortKey(const CM2Scene* scene, uint32_t index, OpaqueSortKey& key) {
++    const M2Element* element = &scene->m_elements.m_data[index];
++    memset(&key, 0, sizeof(key));
++    key.m_type = element->m_type;
++    key.m_index = index;
++
++    if (element->m_type == 0) {
++        key.m_layer = element->m_batch->m_materialLayer;
++
++        if (element->m_effect) {
++            key.m_vertexShader = reinterpret_cast<uintptr_t>(element->m_effect->m_vertexShaders[element->m_vertexPermute]);
++            key.m_pixelShader = reinterpret_cast<uintptr_t>(element->m_effect->m_pixelShaders[element->m_pixelPermute]);
++        }
++
++        key.m_shared = reinterpret_cast<uintptr_t>(element->m_model->m_shared);
++        key.m_optimized = element->m_flags & 4;
++        key.m_model = reinterpret_cast<uintptr_t>(element->m_model);
++        key.m_boneCombo = element->m_skinSection->m_boneComboIndex;
++    }
++}
++
++static inline void MakeSortKey(const CM2Scene* scene, uint32_t index, TransparentSortKey& key) {
++    const M2Element* element = &scene->m_elements.m_data[index];
++    key.m_sortDepth = FloatOrder(element->m_sortDepth);
++    key.m_depth = FloatOrder(element->m_depth);
++    key.m_priorityPlane = element->m_priorityPlane;
++    key.m_split = element->m_flags & 1;
++    key.m_index = index;
++}
++
++// Whether b has to be drawn before a.
++static inline bool DrawnAfter(const CM2Scene* scene, const OpaqueSortKey& a, const OpaqueSortKey& b) {
++    if (a.m_type != b.m_type) {
++        return a.m_type > b.m_type;
++    }
++
++    if (a.m_layer != b.m_layer) {
++        return a.m_layer > b.m_layer;
++    }
++
++    if (a.m_vertexShader != b.m_vertexShader) {
++        return a.m_vertexShader > b.m_vertexShader;
++    }
++
++    if (a.m_pixelShader != b.m_pixelShader) {
++        return a.m_pixelShader > b.m_pixelShader;
++    }
++
++    if (a.m_shared != b.m_shared) {
++        return a.m_shared > b.m_shared;
++    }
++
++    if (a.m_optimized != b.m_optimized) {
++        return a.m_optimized > b.m_optimized;
++    }
++
++    if (a.m_model != b.m_model) {
++        return a.m_model > b.m_model;
++    }
++
++    if (a.m_boneCombo != b.m_boneCombo) {
++        return a.m_boneCombo > b.m_boneCombo;
++    }
++
++    return CM2Scene::SortOpaque(a.m_index, b.m_index, scene) > 0;
++}
++
++static inline bool DrawnAfter(const CM2Scene* scene, const TransparentSortKey& a, const TransparentSortKey& b) {
++    if (a.m_sortDepth != b.m_sortDepth) {
++        return a.m_sortDepth < b.m_sortDepth;
++    }
++
++    if (a.m_split != b.m_split) {
++        return a.m_split < b.m_split;
++    }
++
++    if (a.m_priorityPlane != b.m_priorityPlane) {
++        return a.m_priorityPlane > b.m_priorityPlane;
++    }
++
++    if (a.m_depth != b.m_depth) {
++        return a.m_depth < b.m_depth;
++    }
++
++    return CM2Scene::SortTransparent(a.m_index, b.m_index, scene) > 0;
++}
++
++// A merge sort: it stays inside its arrays whatever the comparison answers (SortTransparent can go in a
++// circle for elements at the same depth, which std::sort does not survive).
++template <class Key>
++static void SortElements(const CM2Scene* scene, TSGrowableArray<uint32_t>& list, std::vector<Key>& keys) {
++    const uint32_t count = list.m_count;
++
++    if (count <= 1) {
++        return;
++    }
++
++    if (keys.size() < count * 2) {
++        keys.resize(count * 2 + 256);
++    }
++
++    Key* from = keys.data();
++    Key* to = from + count;
++
++    for (uint32_t i = 0; i < count; i++) {
++        if (i + 8 < count) {
++            _mm_prefetch(reinterpret_cast<const char*>(&scene->m_elements.m_data[list.m_data[i + 8]]), _MM_HINT_T0);
++        }
++
++        MakeSortKey(scene, list.m_data[i], from[i]);
++    }
++
++    const uint32_t run = 8;
++
++    for (uint32_t begin = 0; begin < count; begin += run) {
++        const uint32_t end = count - begin < run ? count : begin + run;
++
++        for (uint32_t i = begin + 1; i < end; i++) {
++            const Key key = from[i];
++            uint32_t slot = i;
++
++            while (slot > begin && DrawnAfter(scene, from[slot - 1], key)) {
++                from[slot] = from[slot - 1];
++                slot--;
++            }
++
++            from[slot] = key;
++        }
++    }
++
++    for (uint32_t width = run; width < count; width *= 2) {
++        for (uint32_t begin = 0; begin < count; begin += width * 2) {
++            const uint32_t middle = count - begin < width ? count : begin + width;
++            const uint32_t end = count - begin < width * 2 ? count : begin + width * 2;
++            uint32_t left = begin;
++            uint32_t right = middle;
++
++            for (uint32_t out = begin; out < end; out++) {
++                if (left < middle && (right >= end || !DrawnAfter(scene, from[left], from[right]))) {
++                    to[out] = from[left++];
++                } else {
++                    to[out] = from[right++];
++                }
++            }
++        }
++
++        Key* swap = from;
++        from = to;
++        to = swap;
++    }
++
++    for (uint32_t i = 0; i < count; i++) {
++        list.m_data[i] = from[i].m_index;
++    }
++}
++
++static std::vector<OpaqueSortKey> s_opaqueKeys;
++static std::vector<TransparentSortKey> s_transparentKeys;
++// Zeppelin ACI-480, end
++
+ // VERIFY: d0feeb6c manual
+ // OFFSET: 0x00821A20
+ int32_t CM2Scene::Animate(const C3Vector& cameraPos) {
+@@ -2204,9 +2397,9 @@ int32_t CM2Scene::Animate(const C3Vector& cameraPos) {
+ 
+     this->m_doodadElements.SetCount(out);
+ 
+-    M2HeapSort(&CM2Scene::SortOpaque, this->m_passElements[0].m_data, this->m_passElements[0].m_count, this);
+-    M2HeapSort(&CM2Scene::SortTransparent, this->m_passElements[1].m_data, this->m_passElements[1].m_count, this);
+-    M2HeapSort(&CM2Scene::SortTransparent, this->m_passElements[2].m_data, this->m_passElements[2].m_count, this);
++    SortElements(this, this->m_passElements[0], s_opaqueKeys); // Zeppelin ACI-480 (stock: M2HeapSort)
++    SortElements(this, this->m_passElements[1], s_transparentKeys);
++    SortElements(this, this->m_passElements[2], s_transparentKeys);
+ 
+     if ((this->m_cache->m_flags & 0x80) && additiveCount > 1) {
+         this->SortAdditiveParticleElements(1);
+-- 
+2.34.1
+
