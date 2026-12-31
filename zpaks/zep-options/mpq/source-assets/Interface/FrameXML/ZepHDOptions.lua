@@ -394,7 +394,9 @@ local PAGES = {
 				   steps = { [0] = { hdFog = 0 }, { hdFog = 1, hdFogShadow = 0 }, { hdFog = 1, hdFogShadow = 1, hdFogShaftSamples = 2 }, { hdFog = 1, hdFogShadow = 1, hdFogShaftSamples = 4 } },
 				   weights = { hdFogShadow = 4 },
 				   info = "Fog that fills the air in layers, lit by the sun. Low: the fog darkens under trees and roofs but draws no beams. Medium: beams of light through trees and windows. High: finer, less grainy beams.",
-				   cost = "Low about 28 ms on the F-219 iGPU at 1080p; Medium about 1.2x that, High about 1.7x." },
+				   -- ACI-480: 77 readings of the Fog stage, median 0.86 ms (user's log, Gilneas City, 2026-12-30, on the fog grid).
+				   -- The old ratios (Medium 1.2x, High 1.7x) were the per-pixel march's; on the grid the steps are not measured apart.
+				   cost = "High about 0.9 ms GPU per frame (Gilneas City); Low and Medium not measured." },
 				S{ cvar = "hdFogDensity", parent = "zepFog", text = "Fog Density", minValue = 0, maxValue = 3, valueStep = 0.05,
 				   tooltip = "How thick the fog is. 1 is Forever's.", cost = NO_COST },
 				S{ cvar = "hdFogSun", parent = "zepFog", text = "Fog Sunlight", minValue = 0, maxValue = 3, valueStep = 0.05,
