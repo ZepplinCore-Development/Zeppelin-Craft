@@ -1,0 +1,118 @@
+From ffc7135dc960db6e1ae1dae18820a176216948fe Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Thu, 31 Dec 2026 16:22:06 +0800
+Subject: [PATCH] fix: a model frame lets go of a model that is still loading,
+ no crash when it finishes later (ACI-670)
+
+- SetModel and the destructor take the frame's loaded callback off the old model
+- ModelLoaded ignores a model the frame no longer shows
+- UpdateModel and ConfigureCamera return when the frame has no model
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
+---
+ Engine/Source/Frame/CSimpleModel.cpp | 29 +++++++++++++++++++++++++++-
+ WoW/Source/Ui/CharacterModelBase.cpp | 12 ++++++++++++
+ 2 files changed, 40 insertions(+), 1 deletion(-)
+
+diff --git a/Engine/Source/Frame/CSimpleModel.cpp b/Engine/Source/Frame/CSimpleModel.cpp
+index 4fd95624..80593339 100644
+--- a/Engine/Source/Frame/CSimpleModel.cpp
++++ b/Engine/Source/Frame/CSimpleModel.cpp
+@@ -203,6 +203,16 @@ static void ZepApplyCameraZoom(const CSimpleModel* model, CCamera* camera) {
+     CShaderEffect::UpdateProjMatrix();
+ }
+ 
++// Not in the original (Zeppelin I-670): takes the frame's loaded callback off a model it lets go of. The model can
++// outlive the frame's reference (SetCreature's NPC outfit, I-490, holds one until the next UpdateModel): after
++// ClearModel it finished loading and called back into a frame without a model, which crashed in UpdateModel.
++static void ZepDropLoadedCallback(CSimpleModel* frame, CM2Model* model) {
++    if (model->m_loadedArg == frame) {
++        model->m_loadedCallback = nullptr;
++        model->m_loadedArg = nullptr;
++    }
++}
++
+ // VERIFY: d4b291b5 auto
+ // OFFSET: [0x0095F3A0, 0x0095F670, 0x0095F7D0]
+ CSimpleModel::~CSimpleModel() {
+@@ -214,6 +224,7 @@ CSimpleModel::~CSimpleModel() {
+     }
+ 
+     if (this->m_model) {
++        ZepDropLoadedCallback(this, this->m_model);   // Not in the original (I-670)
+         this->m_model->Release();
+     }
+ 
+@@ -259,7 +270,14 @@ void CSimpleModel::GetScriptTime(lua_State* L, double* time, uint32_t* count, in
+ // VERIFY: a46fe975 auto
+ // OFFSET: 0x0095F4D0
+ void CSimpleModel::ModelLoaded(CM2Model* model, void* arg) {
+-    static_cast<CSimpleModel*>(arg)->OnModelLoaded(model);
++    CSimpleModel* simpleModel = static_cast<CSimpleModel*>(arg);
++
++    // Zeppelin I-670: a model the frame no longer shows must not set up its camera and bounds. Not in the original.
++    if (simpleModel->m_model != model) {
++        return;
++    }
++
++    simpleModel->OnModelLoaded(model);
+ }
+ 
+ // VERIFY: 21715380 auto
+@@ -516,6 +534,11 @@ void CSimpleModel::UpdateModel() {
+         this->RunScript(this->m_onUpdateModel, 0, nullptr);
+     }
+ 
++    // Zeppelin I-670: no model, or the script above cleared it. Not in the original.
++    if (!this->m_model) {
++        return;
++    }
++
+     float height = NDCToDDCHeight(1.0f) * 1.6666666f;
+     float layoutScale = this->m_layoutScale;
+ 
+@@ -648,6 +671,10 @@ void CSimpleModel::SetModel(CM2Model* model) {
+     }
+ 
+     if (this->m_model) {
++        if (this->m_model != model) {
++            ZepDropLoadedCallback(this, this->m_model);   // Not in the original (I-670)
++        }
++
+         this->m_model->Release();
+     }
+ 
+diff --git a/WoW/Source/Ui/CharacterModelBase.cpp b/WoW/Source/Ui/CharacterModelBase.cpp
+index b2dd925b..2015b970 100644
+--- a/WoW/Source/Ui/CharacterModelBase.cpp
++++ b/WoW/Source/Ui/CharacterModelBase.cpp
+@@ -411,6 +411,11 @@ void CGCharacterModelBase::SetUpModel(CreatureStats_C* stats) {
+ // VERIFY: 24702114 auto
+ // OFFSET: 0x005974A0
+ void CGCharacterModelBase::ConfigureCamera() {
++    // Zeppelin I-670: a frame without a model has no camera to set up. Not in the original.
++    if (!this->m_model) {
++        return;
++    }
++
+     this->SetCameraByID(1);
+     CCamera* camera;
+ 
+@@ -418,6 +423,13 @@ void CGCharacterModelBase::ConfigureCamera() {
+         float facing = this->m_facing;
+         this->m_facing = 0.0f;
+         this->UpdateModel();
++
++        // Zeppelin I-670: UpdateModel's script can clear the model. Not in the original.
++        if (!this->m_model) {
++            this->m_facing = facing;
++            return;
++        }
++
+         this->m_model->SetAnimating(1);
+         this->GetScene()->Animate(C3Vector(0.0f, 0.0f, 0.0f));
+         this->m_facing = facing;
+-- 
+2.34.1
+
