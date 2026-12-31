@@ -4,6 +4,7 @@ INSERT INTO `gameobject` SET
     `guid` = '40673',
     `id` = 123329,
     `map` = 70,
+    `spawnMask` = 7,
     `position_x` = -37.8287,
     `position_y` = 221.357,
     `position_z` = -48.3416,
