@@ -913,11 +913,12 @@
       "46548": "with each melee hit",
       "45892": "at 85%, 55% and 25% health",
       "46680": "right after each Sinister Reflection",
-      "45737": "below 85% health, every 20 sec",
-      "46605": "below 85% health, every 45 sec; below 25% health, every 25 sec",
-      "45921": "below 55% health, every 40 sec and after each Darkness; below 25% health, every 20 sec",
-      "45664": "every 30 sec; below 25% health, every 15 sec",
-      "45641": "every 40 sec; below 25% health, every 20 sec"
+      "45442": "every 3-5 sec",
+      "45737": "below 85% health, about every 20 sec",
+      "46605": "below 85% health, every 45 sec; below 25% health, about every 30 sec",
+      "45921": "below 55% health, about every 40 sec and after each Darkness; below 25% health, about every 25 sec",
+      "45664": "every 30 sec; below 25% health, about every 20 sec",
+      "45641": "every 40 sec; below 25% health, about every 25 sec"
     }
   },
   "texts": {
@@ -2871,11 +2872,11 @@
       "text": "Four copies of a random player step out and fight the raid with abilities of that player's class."
     },
     "45921": {
-      "text": "For $45921d a meteor falls every 2 sec on the spot where a random player within 60 yards stands. It lands after about 6 sec: $45915s1 Fire damage to everyone within 9 yards."
+      "text": "For $45921d meteors fall on the spots where random players within 60 yards stand, up to three at a time. A meteor lands after about 9 sec: $45915s1 Fire damage to everyone within 9 yards. Some fade before they land."
     },
     "45994": {
       "name": "Open Portal",
-      "text": "A portal opens, and a Void Sentinel steps out about 5 sec later.",
+      "text": "A portal opens, and a Void Sentinel steps out about 6 sec later.",
       "like": 0,
       "icon": 46087
     },
@@ -2951,7 +2952,7 @@
       "text": "Gathers darkness for $46605d, then deals $45657s1 Shadow damage to all enemies. An Orb of the Blue Flight gives a player control of a blue dragon: its Shield of the Blue takes away 95% of the damage for everyone within 12 yards."
     },
     "46680": {
-      "text": "For $46680d a bolt flies at a random player within 60 yards every 3 sec: $45885s1 Shadow damage to everyone within 8 yards, who are healed for 50% less for $45885d."
+      "text": "For $46680d a bolt flies at a random player within 60 yards every 3 sec: $45885s1 Shadow damage to everyone within 8 yards, who are healed for 50% less for $45885d. He channels it and casts nothing else meanwhile."
     },
     "46771": {
       "text": "Burns up to five random enemies, but not her target: $46771s1 Fire damage, and $46771s2 more every 0.5 sec for $46771d."
