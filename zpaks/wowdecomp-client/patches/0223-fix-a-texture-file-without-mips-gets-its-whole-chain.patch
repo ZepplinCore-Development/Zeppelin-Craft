@@ -1,0 +1,142 @@
+From 391f1882d59b929d47056bedab0b01b2d857e888 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Thu, 31 Dec 2026 11:11:13 +0800
+Subject: [PATCH] fix: a texture file without mips gets its whole chain built,
+ not the previous texture's levels (ACI-481)
+
+- A file without m_hasMips stores one level, but a texture made with a mip filter has the whole chain, and the
+  device copies every level: levels 1 and up were read through the pointers the previous texture left in the
+  shared chain, into a freed file buffer (garbage mips, access violation once it was unmapped). 0133 covered
+  only files that say they have mips.
+- PumpBlpTextureAsync asks LockChain2 for the whole chain when the texture has one; LockChain always builds it
+- A file whose first level is empty fails to load instead of using stale pointers
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
+---
+ Engine/Source/BLPFile/blp.cpp      | 27 +++++++++++++++++++--------
+ Engine/Source/BLPFile/blp.h        |  2 +-
+ Engine/Source/Services/Texture.cpp |  9 ++++++++-
+ 3 files changed, 28 insertions(+), 10 deletions(-)
+
+diff --git a/Engine/Source/BLPFile/blp.cpp b/Engine/Source/BLPFile/blp.cpp
+index 58369d5e..33e9878f 100644
+--- a/Engine/Source/BLPFile/blp.cpp
++++ b/Engine/Source/BLPFile/blp.cpp
+@@ -55,6 +55,8 @@ static BlitFormat GetBlitFormat(PIXEL_FORMAT format) {
+ // file buffer already freed: garbage mips, and an access violation once that buffer was unmapped. The
+ // copying chains failed on the first missing level (white default texture). The levels the file lacks
+ // are built here from its last stored one (box filter; DXT through a decode and a range-fit encode).
++// The same goes for a file without m_hasMips (one level) when the texture is made with a mip filter: the
++// device still copies the whole chain, so the caller asks for it (wholeChain).
+ namespace {
+     std::vector<uint8_t> s_genLevels; // the in-place chain's built levels, valid until the next in-place chain
+     std::vector<uint8_t> s_genWork[2];
+@@ -1082,16 +1084,18 @@ int32_t CBLPFile::LockChain(PIXEL_FORMAT format, MipBits*& images, uint32_t mipL
+         }
+     }
+ 
+-    uint32_t stored = StoredLevels(this->m_header, this->m_numLevels); // Zeppelin I-481
++    // Zeppelin I-481: a file without mips gets the whole chain too (the images hold one)
++    uint32_t levels = this->HasMips() ? this->m_numLevels : CalcLevelCount(this->m_header.m_width, this->m_header.m_height);
++    uint32_t stored = StoredLevels(this->m_header, this->m_numLevels);
+ 
+-    for (uint32_t i = 0; mipLevel < this->m_numLevels; i++, mipLevel++) {
++    for (uint32_t i = 0; mipLevel < levels; i++, mipLevel++) {
+         uint8_t* data;
+         uint32_t stride;
+ 
+         if (i && mipLevel >= stored) {
+             // Zeppelin I-481: the file stores no more levels: the rest from the last one copied
+             uint8_t* targets[16];
+-            uint32_t count = this->m_numLevels - mipLevel < 16 ? this->m_numLevels - mipLevel : 16;
++            uint32_t count = levels - mipLevel < 16 ? levels - mipLevel : 16;
+ 
+             for (uint32_t j = 0; j < count; j++) {
+                 targets[j] = reinterpret_cast<uint8_t*>(images[i + j].m_mip[0]);
+@@ -1222,11 +1226,14 @@ int32_t CBLPFile::Open(const char* fileName, int32_t flags) {
+ 
+ // VERIFY: 3d8e87b0 manual
+ // OFFSET: 0x006AFFD0
+-int32_t CBLPFile::LockChain2(const char* fileName, PIXEL_FORMAT format, MipBits*& images, uint32_t mipLevel, int32_t inPlace) {
++int32_t CBLPFile::LockChain2(const char* fileName, PIXEL_FORMAT format, MipBits*& images, uint32_t mipLevel, int32_t inPlace, int32_t wholeChain) {
+     if (!this->IsValidMip(mipLevel)) {
+         return 0;
+     }
+ 
++    // Zeppelin I-481: the levels the caller's texture has, more than the file's when it has no mips
++    uint32_t levels = this->HasMips() || !wholeChain ? this->m_numLevels : CalcLevelCount(this->m_header.m_width, this->m_header.m_height);
++
+     if (!images) {
+         images = MippedImgAllocA(format, this->Width(mipLevel), this->Height(mipLevel), __FILE__, __LINE__);
+ 
+@@ -1251,9 +1258,13 @@ int32_t CBLPFile::LockChain2(const char* fileName, PIXEL_FORMAT format, MipBits*
+                 stored = i + 1;
+             }
+ 
+-            if (stored && stored < this->m_numLevels && this->m_numLevels <= 16) {
++            if (!stored) {
++                return 0; // no level at all: every pointer would be the previous texture's
++            }
++
++            if (stored < levels && levels <= 16) {
+                 PIXEL_FORMAT stored_format = this->m_header.m_colorEncoding == 2 ? format : PIXEL_ARGB8888;
+-                uint32_t count = this->m_numLevels - stored;
++                uint32_t count = levels - stored;
+                 uint32_t total = 0;
+ 
+                 for (uint32_t j = 0; j < count; j++) {
+@@ -1282,13 +1293,13 @@ int32_t CBLPFile::LockChain2(const char* fileName, PIXEL_FORMAT format, MipBits*
+ 
+     uint32_t storedLevels = StoredLevels(this->m_header, this->m_numLevels); // Zeppelin I-481
+ 
+-    for (uint32_t i = 0; mipLevel < this->m_numLevels; i++, mipLevel++) {
++    for (uint32_t i = 0; mipLevel < levels; i++, mipLevel++) {
+         uint32_t stride;
+ 
+         if (i && mipLevel >= storedLevels) {
+             // Zeppelin I-481: the file stores no more levels: the rest from the last one written
+             uint8_t* targets[16];
+-            uint32_t count = this->m_numLevels - mipLevel < 16 ? this->m_numLevels - mipLevel : 16;
++            uint32_t count = levels - mipLevel < 16 ? levels - mipLevel : 16;
+ 
+             for (uint32_t j = 0; j < count; j++) {
+                 targets[j] = reinterpret_cast<uint8_t*>(images[i + j].m_mip[0]);
+diff --git a/Engine/Source/BLPFile/blp.h b/Engine/Source/BLPFile/blp.h
+index cc0a04e3..215b2c28 100644
+--- a/Engine/Source/BLPFile/blp.h
++++ b/Engine/Source/BLPFile/blp.h
+@@ -34,7 +34,7 @@ class CBLPFile {
+     int32_t Lock(PIXEL_FORMAT format, uint32_t mipLevel, uint8_t*& data, uint32_t& stride);
+     int32_t Lock2(const char* fileName, PIXEL_FORMAT format, uint32_t mipLevel, uint8_t* data, uint32_t& stride);
+     int32_t LockChain(PIXEL_FORMAT format, MipBits*& images, uint32_t mipLevel);
+-    int32_t LockChain2(const char* fileName, PIXEL_FORMAT format, MipBits*& images, uint32_t mipLevel, int32_t inPlace);
++    int32_t LockChain2(const char* fileName, PIXEL_FORMAT format, MipBits*& images, uint32_t mipLevel, int32_t inPlace, int32_t wholeChain = 0);
+     int32_t Open(const char* fileName, int32_t flags);
+     uint32_t Pixels(uint32_t mipLevel) const;
+     int32_t Source(void* data);
+diff --git a/Engine/Source/Services/Texture.cpp b/Engine/Source/Services/Texture.cpp
+index 6ff20774..82667788 100644
+--- a/Engine/Source/Services/Texture.cpp
++++ b/Engine/Source/Services/Texture.cpp
+@@ -1795,9 +1795,16 @@ int32_t PumpBlpTextureAsync(CTexture* texture, void* data) {
+     EGxTexFormat gxTexFormat;
+     TextureGetTextureFormats(pixelFormat, gxTexFormat, static_cast<PIXEL_FORMAT>(image.m_header.m_preferredFormat), image.m_header.m_alphaSize);
+ 
++    // Zeppelin I-481: does the texture get more than one level (CGxDevice::ITexWHDStartEnd)? Then a file
++    // without mips needs the others built, or the device copies them through the previous texture's
++    // pointers. Below 256 wide such a file is switched to GxTex_Nearest further down: one level.
++    const CGxTexFlags& texFlags = texture->m_gxTexFlags;
++    int32_t faceSize = width == 6 * height ? height : width;
++    int32_t wholeChain = texFlags.m_forceMipTracking || (!texFlags.m_generateMipMaps && texFlags.m_filter > GxTex_Linear && faceSize >= 256);
++
+     s_pumping = 1;
+ 
+-    if (!image.LockChain2(texture->m_filename, pixelFormat, s_mipBits, texture->m_bestMip, 1)) {
++    if (!image.LockChain2(texture->m_filename, pixelFormat, s_mipBits, texture->m_bestMip, 1, wholeChain)) {
+         s_pumping = 0;
+         texture->m_status.Add(STATUS_FATAL, "BLP Texture failure: \"%s\" decompression failed.\n", texture->m_filename);
+         return 0;
+-- 
+2.34.1
+
