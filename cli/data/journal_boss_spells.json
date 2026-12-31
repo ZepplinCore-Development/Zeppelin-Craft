@@ -2730,7 +2730,7 @@
       "text": "Shoots three random players within 80 yards for $39835s1 Physical damage each. Every needle bursts for $39968s1 Frost damage to everyone within 6 yards."
     },
     "39837": {
-      "text": "Deals $39837s1 Physical damage to a random player and pins them down for $39837d, with $39837s2 more damage every 3 sec. An ally can pull the spine out, and keeps it to throw at his Tidal Shield."
+      "text": "Deals $39837s1 Physical damage to a random player, but not the one he is fighting, and pins them down for $39837d, with $39837s2 more damage every 3 sec. An ally can pull the spine out, and keeps it to throw at his Tidal Shield."
     },
     "39869": {
       "text": "Deals $39869s1% more damage and moves three times as fast."
@@ -2814,7 +2814,7 @@
       "text": "Charges the chosen player."
     },
     "40604": {
-      "text": "He fixes on a random player within 40 yards. That player has 30,000 more health and 15,000 more armor, deals 300% more damage and gets twice the healing for $40604d. He deals 85% more damage for $40594d, and gets faster as he fights."
+      "text": "He fixes on a random player within 40 yards, but not the one he is fighting. That player has 30,000 more health and 15,000 more armor, deals 300% more damage and gets twice the healing for $40604d. He deals 85% more damage for $40594d, and gets faster as he fights."
     },
     "40610": {
       "text": "The ground under the enemy it is fighting burns for $40610d: $40611s1 Fire damage every sec to everyone within 8 yards."
