@@ -391,7 +391,7 @@ UPDATE `spell` SET `effect_base_points_1` = 29, `effect_apply_aura_name_1` = 87,
 UPDATE `spell` SET `effect_apply_aura_name_3` = 79, `effect_bonus_multiplier_3` = '1.0000000000000000' WHERE `id` = 38697;
 -- Thermal Anvil moved to zep-professions/dbc/[F-085]_spell.sql (Portable Forge and Anvil).
 UPDATE `spell` SET `spell_subtext_flags` = 16712190, `spell_desc_flags` = 16712190, `spell_tooltip_flags` = 16712190 WHERE `id` = 42016;
--- Summon Guild Bank moved to zep-legacy/dbc/[F-184]_spell.sql (Guild Bank perk spell-tab).
+-- Summon Guild Bank (42766) retired, spell is stock "Fishing Chair" again, cast by item 33223 (ACF-184).
 UPDATE `spell` SET `effect_apply_aura_name_3` = 79, `effect_bonus_multiplier_3` = '1.0000000000000000' WHERE `id` = 42841;
 UPDATE `spell` SET `effect_apply_aura_name_3` = 79, `effect_bonus_multiplier_3` = '1.0000000000000000' WHERE `id` = 42842;
 UPDATE `spell` SET `effect_apply_aura_name_3` = 79, `effect_bonus_multiplier_3` = '1.0000000000000000' WHERE `id` = 42930;
