@@ -1087,6 +1087,7 @@ def build(report: Optional[list] = None, refresh_retail: bool = False,
                 if not base and c.get('creature') in ct:
                     base = c['creature']
             loot_by_d, pools_by_d, cres = {}, {}, {}
+            used_gos = defaultdict(list)               # difficulty -> chests this page shows (journal_chests.py)
             creature_for_model = base
             for d in sorted(rows):
                 cre = rows[d].get('creature')
@@ -1116,6 +1117,7 @@ def build(report: Optional[list] = None, refresh_retail: bool = False,
                             boss_ents.add(e)
                     gos = (c.get('gameobject_by_difficulty') or {}).get(str(d), c.get('gameobject_id'))
                     for goid in (gos if isinstance(gos, list) else [gos] if gos else []):
+                        used_gos[d].append(goid)
                         for iid, p in loot.gameobject(goid, d).items():
                             items[iid] = max(items.get(iid, 0.0), p)
                         for iid, k in loot.pool_of.items():
@@ -1159,7 +1161,7 @@ def build(report: Optional[list] = None, refresh_retail: bool = False,
                 matched.append(je)
                 stats['text_matched'] += 1
             out_enc.append({'name': ename, 'creature': creature_for_model or 0, 'loot': enc_loot, 'picks': enc_picks,
-                            'cres': cres, 'diffs': sorted(rows), 'chest': bool(chest_list),
+                            'cres': cres, 'diffs': sorted(rows), 'chest': bool(chest_list), 'gos': dict(used_gos),
                             'group': [x for c in chest_list for x in c.get('creatures', [])], '_je': je, 'desc': '', 'sections': []})
             enc_ids.append(len(out_enc))
             stats['encounters'] += 1

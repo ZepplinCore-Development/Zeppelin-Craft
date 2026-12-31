@@ -1472,7 +1472,12 @@ def build_journal_check(instance, against, save_live):
 
     Read-only: takes ZepJournalData.lua out of the served PATCH-A, runs the journal generator in memory on the live
     world + DBC databases, and lists what differs per instance or zone and boss (shipped -> live). It never writes
-    ZepJournalData.lua and never builds a patch. About 10 seconds.
+    ZepJournalData.lua and never builds a patch. About 40 seconds.
+
+    Then it lists dungeon and raid loot no page shows because a hand-kept list lacks it (cli/lib/journal_chests.py): a
+    chest with boss loot, the creatures of a boss group, a boss whose page is empty. Each line names the boss (or says
+    he is not clear) and the chest or creature with its entry. Add it to cli/data/journal_chests.json: under chests to
+    show it, under not_missing (with a reason) when the journal leaves it out on purpose.
 
     \b
     Reported: bosses and instances added or gone; loot per difficulty (+ item, - item, drop chance, pool); abilities
@@ -1492,27 +1497,44 @@ def build_journal_check(instance, against, save_live):
       zep build journal-check --save-live /tmp/before.lua     # then change loot, then:
       zep build journal-check --against /tmp/before.lua       # only that change
     """
-    from lib import journal, journal_sync
+    from lib import journal, journal_chests, journal_sync
     src = against or get_patch_output_path(DEFAULT_NGINX_PATH, 'PATCH-A.MPQ', {})
     try:
         shipped = journal_sync.shipped_text(src) if src.suffix.lower() == '.mpq' else src.read_text(encoding='utf-8')
-        live, _ = journal.build()
+        built = {}
+        live, _ = journal.build(collect=built)
+        names = {i['name'] for i in built['instances']} | {
+            i['name'] for i in journal_sync.parse(shipped)['ZepJournalData']['instances']}
+        if instance and not any(instance.lower() in n.lower() for n in names):
+            raise click.ClickException(f'no instance or zone of the journal has {instance!r} in its name')
         rows = journal_sync.compare(shipped, live, instance or '')
+        missing = journal_chests.report(journal._Db(), built, instance or '')
     except (OSError, ValueError) as e:
         raise click.ClickException(str(e))
     if save_live:
         save_live.write_text(live, encoding='utf-8')
-    if not rows:
-        click.echo(f"No differences: {src.name} matches the live databases"
-                   + (f" for {instance!r}." if instance else "."))
-        return
-    last = None
-    for inst, boss, what in rows:
-        if inst != last:
-            click.echo(inst)
-            last = inst
-        click.echo(f"  {boss + ': ' if boss else ''}{what}")
-    click.echo(f"{len(rows)} difference(s) in {len({r[0] for r in rows})} place(s), {src.name} -> live databases.")
+
+    def show(lines):
+        last = None
+        for inst, boss, what in lines:
+            if inst != last:
+                click.echo(inst)
+                last = inst
+            click.echo(f"  {boss + ': ' if boss else ''}{what}")
+
+    where = f" for {instance!r}" if instance else ""
+    if rows:
+        show(rows)
+        click.echo(f"{len(rows)} difference(s) in {len({r[0] for r in rows})} place(s), {src.name} -> live databases.")
+    else:
+        click.echo(f"No differences: {src.name} matches the live databases{where}.")
+    click.echo()
+    if missing:
+        click.echo("Boss loot no journal page shows (add to cli/data/journal_chests.json):")
+        show(missing)
+        click.echo(f"{len(missing)} line(s) in {len({r[0] for r in missing})} instance(s).")
+    else:
+        click.echo(f"No boss loot is missing from the chest lists{where}.")
 
 
 # =============================================================================
