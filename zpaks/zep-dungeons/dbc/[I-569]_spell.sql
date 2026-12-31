@@ -2290,6 +2290,8 @@ INSERT INTO spell SET
 --   stands still (aura 26) and cannot swing (aura 25). The script takes the aura off when the pick is back.
 --   No effect mechanic: he is immune to roots by mechanic.
 -- 901166 / 901167 the pick on its way out (from his hand) / back (from the invisible creature 9109023): only the missile.
+--   attributes_ex_2 0x4, no line of sight needed: the core adds the thrower's height to the target point, which put it in the low
+--   ceiling over the high eastern floor and refused the throw. The script checks the way itself (FindEnd).
 -- 901168 the hit on one player: 1,235-1,365 Physical with 5 players, before armour. Always hits (attributes_ex_3 0x40000), cannot
 --   be reflected (attributes_ex_1 0x80).
 -- 901169 the lane on the ground (25 yd, 2.5 yd to each side), an aura on 9109023. attributes_ex_5 0x40000000: always shows.
@@ -2342,6 +2344,7 @@ INSERT INTO spell SET
   spell_level = 60,
   range_index = 13,
   equipped_item_class = -1,
+  attributes_ex_2 = 4,
   effect_implicit_target_a_1 = 87,
   speed = 12,
   spell_visual_1 = 90248,
@@ -2372,6 +2375,7 @@ INSERT INTO spell SET
   spell_level = 60,
   range_index = 13,
   equipped_item_class = -1,
+  attributes_ex_2 = 4,
   effect_implicit_target_a_1 = 87,
   speed = 12,
   spell_visual_1 = 90249,
@@ -2409,7 +2413,7 @@ INSERT INTO spell SET
   effect_die_sides_1 = 131,
   effect_base_points_1 = 1234,
   effect_implicit_target_a_1 = 6,
-  spell_visual_1 = 90246,
+  spell_visual_1 = 90252,
   spell_icon_id = 514646,
   spell_name_enus = 'Pickaxe Boomerang',
   spell_name_flags = 16712190,
