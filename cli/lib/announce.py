@@ -21,7 +21,8 @@ One JSON spec per announcement in cli/data/announcements/<key>.json:
             {tiers: [{entry, points: [1-2 short effects], name}, ...], caption} = an item progression (profession
             tools): per tier a large icon, the item name (from item_template unless name is given) and the points,
             with arrows from tier to tier. No tooltips, so the points are the only place for the effects.
-            Up to 4 tiers stand in one row; more are split into even rows (5 = 3 + 2) joined by an arrow.
+            Up to 4 tiers stand in one row; more are split into even rows (5 = 3 + 2) that run back
+            and forth: row 2 reads right to left, row 3 left to right, a short down arrow at each row end.
             {chat: [{type: '.gps', reply: [line, ...]}, ...], caption} = chat commands and the server's answers, drawn
             as a chat box: the typed line in white, the reply in system yellow. Copy the reply from a real run (packet
             bot, player account); cut a long one with a '...' line.
@@ -131,7 +132,8 @@ TIERS_PER_ROW = 4                    # 5 columns are too narrow for "-10% crafti
 
 def tiers_panel(pn: dict, width: int):
     """An item progression: per tier a large icon, the item name and 1-2 dot points, arrows from tier to tier.
-    Every row reads left to right; a line from the end of a row leads down into the first icon of the next."""
+    Rows run back and forth (odd rows left to right, even rows right to left), so the next row starts directly
+    under the end of the last one and a short arrow leads straight down to it."""
     from PIL import Image, ImageDraw, ImageFont
     from lib import quest_render as qr
     S, tiers = qr.SCALE, pn['tiers']
@@ -174,7 +176,7 @@ def tiers_panel(pn: dict, width: int):
                       'points': [wrap(p, f_point, text_w - bullet) for p in t['points']]})
     grid = [cells[i:i + per_row] for i in range(0, len(cells), per_row)]
 
-    top, turn = (46 if pn.get('caption') else 20) * S, 44 * S        # turn = the space the row-to-row line runs in
+    top, turn = (46 if pn.get('caption') else 20) * S, 44 * S        # turn = the space of the row-to-row arrow
     names = [max(len(c['name']) for c in g) * name_h for g in grid]  # points of a row start on one line
     heights = [icon + 8 * S + nh + 6 * S + max(sum(len(p) * line_h + 3 * S for p in c['points']) for c in g)
                for g, nh in zip(grid, names)]
@@ -184,12 +186,16 @@ def tiers_panel(pn: dict, width: int):
         d.text((pad, 12 * S), pn['caption'], font=font(16), fill=qr.GOLD)
 
     line, head = 3 * S, 8 * S
-    centre = lambda k: pad + col * k + col // 2  # noqa: E731
+
+    def centre(n, k):
+        """Middle of tier k of row n; every second row is filled from the right."""
+        return pad + col * (per_row - 1 - k if n % 2 else k) + col // 2
+
     y = top
     for n, (g, nh, h) in enumerate(zip(grid, names, heights)):
         mid = y + icon // 2
         for k, c in enumerate(g):
-            cx = centre(k)
+            cx = centre(n, k)
             x = cx - icon // 2
             d.rectangle([x - S, y - S, x + icon, y + icon], fill=c['colour'])
             out.paste(c['icon'].resize((icon - 2 * S, icon - 2 * S), Image.LANCZOS), (x + S, y + S))
@@ -206,15 +212,15 @@ def tiers_panel(pn: dict, width: int):
                     ty += line_h
                 ty += 3 * S
             if k + 1 < len(g):
-                x0, x1 = x + icon + 10 * S, centre(k + 1) - icon // 2 - 10 * S
-                d.rectangle([x0, mid - line // 2, x1 - head, mid + line // 2], fill=ACCENT)
-                d.polygon([(x1, mid), (x1 - head * 3 // 2, mid - head), (x1 - head * 3 // 2, mid + head)], fill=ACCENT)
+                way = -1 if n % 2 else 1
+                x0, x1 = cx + way * (icon // 2 + 10 * S), centre(n, k + 1) - way * (icon // 2 + 10 * S)
+                d.rectangle([min(x0, x1 - way * head), mid - line // 2, max(x0, x1 - way * head), mid + line // 2], fill=ACCENT)
+                d.polygon([(x1, mid), (x1 - way * (head * 3 // 2), mid - head),
+                           (x1 - way * (head * 3 // 2), mid + head)], fill=ACCENT)
         if n + 1 < len(grid):
-            nxt = y + h + turn
-            x0, x1, xr, ym = centre(len(g) - 1) + icon // 2 + 10 * S, centre(0), width - pad // 2, y + h + 12 * S
-            tip = nxt - 6 * S
-            d.line([(x0, mid), (xr, mid), (xr, ym), (x1, ym), (x1, tip - head)], fill=ACCENT, width=line, joint='curve')
-            d.polygon([(x1, tip), (x1 - head, tip - head * 3 // 2), (x1 + head, tip - head * 3 // 2)], fill=ACCENT)
+            cx, tip = centre(n + 1, 0), y + h + turn - 6 * S
+            d.rectangle([cx - line // 2, y + h + 6 * S, cx + line // 2, tip - head], fill=ACCENT)
+            d.polygon([(cx, tip), (cx - head, tip - head * 3 // 2), (cx + head, tip - head * 3 // 2)], fill=ACCENT)
         y += h + turn
     return out
 
