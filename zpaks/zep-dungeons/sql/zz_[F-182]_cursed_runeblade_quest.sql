@@ -1,13 +1,13 @@
 -- =====================================================================
 -- F-182 The Cursed Runeblade (Frostmourne quest)
--- Broll Bearmantle (32376) sends the player into Icecrown Citadel to
+-- Broll Bearmantle (900974) sends the player into Icecrown Citadel to
 -- defeat Arthas / The Lich King (36597). The cursed Frostmourne drops as
 -- the "Cursed Runeblade" quest item; Broll uncurses it on turn-in and
 -- grants the wieldable Frostmourne (33475).
 -- =====================================================================
 
 SET @QUESTID        := 91182;
-SET @BROLL          := 32376;   -- Broll Bearmantle (quest giver + ender)
+SET @BROLL          := 900974;  -- Broll Bearmantle at the tournament, faction 35 (zep-creatures F-182)
 SET @LICHKING       := 36597;   -- The Lich King, 10 Normal (ICC encounter, boss_the_lich_king)
 SET @LICHKING_25N   := 39166;   -- difficulty_entry_1
 SET @LICHKING_10H   := 39167;   -- difficulty_entry_2
@@ -154,9 +154,9 @@ INSERT INTO `quest_request_items` SET
     `ID`             = @QUESTID,
     `CompletionText` = 'Frostmourne must be torn from the Lich King''s grasp before I can cleanse it. Return to me when the deed is done.';
 
--- Quest giver / ender = Broll Bearmantle
-DELETE FROM `creature_queststarter` WHERE `id` = @BROLL AND `quest` = @QUESTID;
+-- Quest giver / ender = the tournament Broll only, not stock 32376
+DELETE FROM `creature_queststarter` WHERE `quest` = @QUESTID;
 INSERT INTO `creature_queststarter` SET `id` = @BROLL, `quest` = @QUESTID;
 
-DELETE FROM `creature_questender` WHERE `id` = @BROLL AND `quest` = @QUESTID;
+DELETE FROM `creature_questender` WHERE `quest` = @QUESTID;
 INSERT INTO `creature_questender` SET `id` = @BROLL, `quest` = @QUESTID;
