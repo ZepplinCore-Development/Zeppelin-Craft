@@ -1,0 +1,32 @@
+{
+ "key": "shared_mounts_pets",
+ "kicker": "New feature",
+ "title": "Shared Mounts and Pets",
+ "opener": "Mounts and companion pets are now shared by all characters on your account.",
+ "blurb": "Learn a mount or companion pet on one character, and the others on your account get it too, Alliance and Horde alike.",
+ "points": [
+  "Log out after learning it; your other characters know it the next time they log in",
+  "Riding skill, level, class and profession requirements still apply to each character",
+  "Bind on pickup mounts your account already has no longer show up in your loot; group members without them can still win them"
+ ],
+ "panels": [
+  {
+   "tiers": [
+    {
+     "entry": 19029,
+     "points": [
+      "Learned on a Horde character"
+     ]
+    },
+    {
+     "entry": 19030,
+     "points": [
+      "What your Alliance characters get"
+     ]
+    }
+   ],
+   "caption": "Faction mounts and pets swap to the other side's version, in both directions"
+  }
+ ],
+ "issue": "ACF-212"
+}
