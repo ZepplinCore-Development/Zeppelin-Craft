@@ -1,0 +1,98 @@
+From ea118fdcd2ffdd2f05758292b1dd3df522b8830a Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Thu, 31 Dec 2026 13:55:54 +0800
+Subject: [PATCH] fix: a texture file larger than 4 MB loads on its own, its
+ model is no longer invisible at first (ACI-561)
+
+- Texture files are read through a 4 MB budget. A file larger than that never fitted: it stayed in the waiting list
+  and every model using it stayed undrawable. Such a file may now start whenever the budget is not used up.
+- A texture destroyed while it still waited was subtracted from the budget though it had never been added. That drift
+  is what let the big file through later (HD Zul'jin in the Encounter Journal: empty first, there on a later visit).
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJTqnFCFj7mc2AgHcU2
+---
+ Engine/Source/Services/Texture.cpp | 36 +++++++++++++++++++++---------
+ 1 file changed, 26 insertions(+), 10 deletions(-)
+
+diff --git a/Engine/Source/Services/Texture.cpp b/Engine/Source/Services/Texture.cpp
+index 82667788..6131cf0c 100644
+--- a/Engine/Source/Services/Texture.cpp
++++ b/Engine/Source/Services/Texture.cpp
+@@ -98,6 +98,21 @@ static int32_t s_gxTexCacheMaxSize;
+ // STATIC: 0x00B49CA0
+ static uint32_t s_asyncLoadBufferUsed;
+ 
++// Zeppelin ACI-561: may a texture file of this size be read into the async load buffer (4 MB) now? The original asked
++// for `0x400000 - used >= size`, which a file larger than the buffer never meets: it stayed in the waiting list, and
++// every model using it stayed undrawable (HD Zul'jin, a 5.3 MB BLP) until `used` had drifted below zero (see
++// ~CTexture), which made the buffer look larger. Such a file may now start whenever the buffer is not full; the rest wait until it is
++// done, so at most one of them is over the limit at a time. Not in the original.
++static int32_t ZepAsyncLoadFits(uint32_t size) {
++    static const uint32_t limit = 0x400000;
++
++    if (s_asyncLoadBufferUsed >= limit) {
++        return 0;
++    }
++
++    return size > limit || limit - s_asyncLoadBufferUsed >= size;
++}
++
+ // STATIC: 0x00B49CA4
+ static TSHashTableReuse<CTexture, HASHKEY_TEXTUREFILE> s_textureCache;
+ 
+@@ -1208,14 +1223,11 @@ void FillInSolidTexture(const CImVector& color, CTexture* texture) {
+ // VERIFY: f77dd4dd manual
+ // OFFSET: 0x004B69E0
+ void AsyncTextureHandler() {
+-    uint32_t available = 0x400000 - s_asyncLoadBufferUsed;
+-
+     for (CAsyncObject* object = s_asyncLoadList.Head(); !s_asyncLoadList.IsEnd(object); ) {
+         CAsyncObject* next = s_asyncLoadList.RawNext(object);
+ 
+-        if (available >= object->m_size) {
+-            AsyncTextureProcess(object, 0);
+-            available -= object->m_size;
++        if (ZepAsyncLoadFits(object->m_size)) {
++            AsyncTextureProcess(object, 0);   // adds the size to s_asyncLoadBufferUsed
+         }
+ 
+         object = next;
+@@ -1224,9 +1236,8 @@ void AsyncTextureHandler() {
+     for (CAsyncObject* object = s_asyncTextureList.Head(); !s_asyncTextureList.IsEnd(object); ) {
+         CAsyncObject* next = s_asyncTextureList.RawNext(object);
+ 
+-        if (available >= object->m_size) {
+-            AsyncTextureProcess(object, 0);
+-            available -= object->m_size;
++        if (ZepAsyncLoadFits(object->m_size)) {
++            AsyncTextureProcess(object, 0);   // adds the size to s_asyncLoadBufferUsed
+         }
+ 
+         object = next;
+@@ -2129,7 +2140,12 @@ CTexture::~CTexture() {
+             void* buffer = this->m_asyncObject->m_buffer;
+ 
+             if (AsyncFile::Cancel(this->m_asyncObject, AsyncTextureDestroyedCallback)) {
+-                s_asyncLoadBufferUsed -= this->m_asyncObject->m_size;
++                // Zeppelin ACI-561: a file still in the waiting list has no buffer and was never counted. The
++                // original subtracted it all the same, so the count drifted below zero.
++                if (buffer) {
++                    s_asyncLoadBufferUsed -= this->m_asyncObject->m_size;
++                }
++
+                 SMemFree(buffer, __FILE__, __LINE__, 0);
+             }
+         }
+@@ -2253,7 +2269,7 @@ CTexture* CreateBlpAsync(char* extension, const char* fileName, uint32_t flags,
+ 
+     CAsyncObject* object = texture->m_asyncObject;
+ 
+-    if (0x400000 - s_asyncLoadBufferUsed < object->m_size) {
++    if (!ZepAsyncLoadFits(object->m_size)) {
+         s_asyncTextureList.LinkNode(object, 2, nullptr);
+     } else {
+         AsyncTextureProcess(object, 0);
+-- 
+2.34.1
+
