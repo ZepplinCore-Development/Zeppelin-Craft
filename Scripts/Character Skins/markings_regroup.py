@@ -147,7 +147,8 @@ OWN_BODY = {(3, 0, 28), (3, 0, 29), (3, 1, 28), (3, 1, 29),
 UNDERWEAR_MOVES = {(3, 1, 32)}
 # the same, but the cloth is too close to the skin's hue for a skin mask by colour (draenei leather and gold, ACI-660):
 # the base's cloth, found as the difference to the base's own body, is laid on the new body's skin
-UNDERWEAR_CLOTH = {(11, 0, 30), (11, 0, 31), (11, 1, 30), (11, 1, 31), (11, 1, 32)}
+UNDERWEAR_CLOTH = {(11, 0, 30), (11, 0, 31), (11, 1, 30), (11, 1, 31), (11, 1, 32),
+                   (4, 0, 34)}       # Illidari male 40 wore 14's greyer hips and thighs (ACI-456); underwear-cloth -r 4 -s 0 after it
 # the base's underwear skin had another hue than its body (Lightforged before ACI-660 job 5), so one colour's difference is not cloth:
 # find the garment as what differs in all these colours, which wear it in the same shape
 CLOTH_SHARED = {(11, 1, 32): (33, 34, 35, 37, 38, 39, 40)}

@@ -544,6 +544,7 @@ def underwear_cloth_cmd(ctx, race, sex, colours, write):
     Dark Troll male: -s 0, colours 24-30 and 15-17 (death knight).
     Troll female: -s 1, colours 22, 24-30, 32-36, 39, 40, and 15-17 (death knight).
     Night elf female: -r 4 -s 1, colours 0-11, 13-24, 39-43, 45-48; then 44 alone (own garment).
+    Illidari male: -r 4 -s 0, colours 40-44 (their runes run over the hips); again after `markings_regroup.py --clean 4:0:34`.
     `clean-skin --write` writes night elf 44-48 opaque again: run both night elf cuts after it.
     """
     from commands.wardrobe import _dbc_query_fn
