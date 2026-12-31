@@ -17,7 +17,8 @@ One JSON spec per announcement in cli/data/announcements/<key>.json:
             'Also knows' chips), {spells} (plain spell tooltips) or {items: [entry, ...], caption} (up to 3 item
             tooltips side by side, read from item_template). An item may be {entry, with: [aura spell ids]}:
             its spell lines are then drawn as the client words them, with those auras' percentage
-            modifiers applied (with: [] = the plain numbers). A spec needs shots or panels.
+            modifiers applied (with: [] = the plain numbers). A spec with neither
+            shots nor panels draws a text-only card and needs points.
             {tiers: [{entry, points: [1-2 short effects], name}, ...], caption} = an item progression (profession
             tools): per tier a large icon, the item name (from item_template unless name is given) and the points,
             with arrows from tier to tier. No tooltips, so the points are the only place for the effects.
@@ -58,8 +59,8 @@ def load(key: str) -> dict:
     s.setdefault('points', [])
     s.setdefault('shots', [])
     s.setdefault('panels', [])
-    if not s['shots'] and not s['panels']:
-        raise ValueError(f'{p}: needs shots or panels')
+    if not s['shots'] and not s['panels'] and not s['points']:
+        raise ValueError(f'{p}: needs shots, panels or points')
     for sh in s['shots']:
         if not Path(sh['file']).exists():
             raise ValueError(f"{key}: shot {sh['file']} not found")

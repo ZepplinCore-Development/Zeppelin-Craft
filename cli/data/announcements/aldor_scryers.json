@@ -9,18 +9,5 @@
   "Helping one side no longer lowers your standing with the other",
   "Work for either side still raises the Sha'tar as well"
  ],
- "panels": [
-  {
-   "items": [29123, 29126],
-   "caption": "An Exalted reward from each side: Aldor (left) and Scryers (right)"
-  }
- ],
- "shots": [
-  {
-   "file": "/workspace/project/Zeppelin-Tools/f219-runs/acf072/card/reputation_panel.png",
-   "crop": [10, 306, 718, 560],
-   "caption": "A Night Elf with Khadgar, right after both allegiance quests"
-  }
- ],
  "issue": "ACF-072"
 }
