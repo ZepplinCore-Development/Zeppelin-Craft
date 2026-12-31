@@ -1091,5 +1091,37 @@
       "sha256": "12863750b5480a4a20827c82016aaa199b91b97fd922859983c5f5de32789678",
       "note": "the file PATCH-Q ships"
     }
+  },
+  "WORLD/SKILLACTIVATED/TRADESKILLNODES/BUSH_SILVERLEAF01.M2": {
+    "note": "ACI-322: the HD Silverleaf stayed on screen after gathering. Its only animation has length 0 (stock 3333), so the client never removed the node. The converter also left a collision radius of 56755 yd on a model without a collision mesh.",
+    "base": {
+      "kind": "pack",
+      "pack": "patch-hd-everything",
+      "path": "World/SKILLACTIVATED/TradeskillNodes/Bush_Silverleaf01.m2",
+      "sha256": "3f918f8f738257ea9d68e9b1b12c20e5576866811a819e26ac37c96d0d2b6f31"
+    },
+    "ops": [
+      {
+        "op": "m2.sequence.length",
+        "index": 0,
+        "expect_anim_id": 0,
+        "expect": 0,
+        "value": 1000
+      },
+      {
+        "op": "m2.collision.clear"
+      }
+    ],
+    "result_sha256": "2d3a33ff4dbb8e08f341b5360ba6980214fb3dfd8f7d50d2b8ed28d799e69abf"
+  },
+  "WORLD/SKILLACTIVATED/TRADESKILLNODES/BUSH_SILVERLEAF0100.SKIN": {
+    "note": "ACI-322: skin of the Silverleaf above, unchanged; ships with the model so the two always match.",
+    "base": {
+      "kind": "pack",
+      "pack": "patch-hd-everything",
+      "path": "World/SKILLACTIVATED/TradeskillNodes/Bush_Silverleaf0100.skin",
+      "sha256": "ddbc802b7eeb4033df86ac23880818db87c2d6bd37217dedb44a1ca010c5d9f8"
+    },
+    "result_sha256": "ddbc802b7eeb4033df86ac23880818db87c2d6bd37217dedb44a1ca010c5d9f8"
   }
 }

@@ -616,6 +616,7 @@ OFS_OFS_SEQUENCES = 0x20
 SEQUENCE_STRIDE = 64
 SEQ_ANIM_ID_OFFSET = 0      # uint16
 SEQ_SUB_ID_OFFSET = 2       # uint16
+SEQ_LENGTH_OFFSET = 4       # uint32, milliseconds
 SEQ_FLAGS_OFFSET = 12       # uint32
 SEQ_ALIAS_NEXT_OFFSET = 62  # uint16
 
@@ -675,6 +676,66 @@ def _op_sequence_flags(data: bytearray, cfg: Dict[str, Any]) -> str:
         )
     struct.pack_into('<I', data, at + SEQ_FLAGS_OFFSET, value)
     return f"sequence[{index}] (animID {anim_id}).flags {before:#x} -> {value:#x}"
+
+
+def _op_sequence_length(data: bytearray, cfg: Dict[str, Any]) -> str:
+    """{"op": "m2.sequence.length", "index": 0, "value": 1000, "expect": 0, "expect_anim_id": 0}
+
+    Set one animation sequence's length in milliseconds. ACI-322: the HD Silverleaf's only sequence has length 0
+    (stock 3333), so the client never takes the gathered node off the screen. Keyframes are not touched: this is for
+    a sequence with a wrong length, not for changing its speed. `expect` (the length now) and `expect_anim_id` are
+    optional guards.
+    """
+    if 'index' not in cfg or 'value' not in cfg:
+        raise M2OpError("m2.sequence.length requires 'index' and 'value'")
+    index, value = int(cfg['index']), int(cfg['value'])
+    if not 1 <= value <= 3600000:
+        raise M2OpError(f"m2.sequence.length: {value} ms is outside 1-3600000")
+    base = read_m2_header(data, allow_no_vertices=True)['base_offset']
+    _require_wotlk(data, base)
+    n, ofs = struct.unpack_from('<2I', data, base + OFS_N_SEQUENCES)
+    if not 0 <= index < n:
+        raise M2OpError(f"sequence index {index} but model has {n} sequence(s)")
+    at = base + ofs + index * SEQUENCE_STRIDE
+    if base + ofs + n * SEQUENCE_STRIDE > len(data):
+        raise M2OpError(f"sequence block runs past EOF ({len(data)})")
+    anim_id = struct.unpack_from('<H', data, at + SEQ_ANIM_ID_OFFSET)[0]
+    before = struct.unpack_from('<I', data, at + SEQ_LENGTH_OFFSET)[0]
+    if cfg.get('expect_anim_id') is not None and anim_id != int(cfg['expect_anim_id']):
+        raise M2OpError(f"sequence {index} has animID {anim_id}, expected {cfg['expect_anim_id']}, refusing")
+    if cfg.get('expect') is not None and before != int(cfg['expect']):
+        raise M2OpError(f"sequence {index} has length {before}, expected {cfg['expect']}, refusing")
+    struct.pack_into('<I', data, at + SEQ_LENGTH_OFFSET, value)
+    return f"sequence[{index}] (animID {anim_id}).length {before} -> {value} ms"
+
+
+# Collision block of the header: box (two C3Vectors), sphere radius, then count + offset of the triangle
+# indices, vertices and normals.
+OFS_COLLISION_BOX = 0xBC
+OFS_COLLISION_RADIUS = 0xD4
+OFS_N_COLLISION_INDICES = 0xD8
+COLLISION_EMPTY = 10000000.0
+
+
+def _op_collision_clear(data: bytearray, cfg: Dict[str, Any]) -> str:
+    """{"op": "m2.collision.clear"}
+
+    Give a model Blizzard's "no collision" header: box +10000000 to -10000000 (min above max on purpose), radius 0, no
+    collision mesh. Converters that see no mesh leave a box of 32768 and a radius of 56755 instead (ACI-322). A model
+    that does have a collision mesh is refused unless `expect_indices` gives its index count (three per triangle), as
+    players would then walk through it. The drawing bounds (m2.bounds.*) are another part of the header.
+    """
+    base = read_m2_header(data, allow_no_vertices=True)['base_offset']
+    _require_wotlk(data, base)
+    n = struct.unpack_from('<I', data, base + OFS_N_COLLISION_INDICES)[0]
+    if n != int(cfg.get('expect_indices', 0)):
+        raise M2OpError(f"m2.collision.clear: model has {n} collision indices, "
+                        f"expected {int(cfg.get('expect_indices', 0))}, refusing")
+    radius = struct.unpack_from('<f', data, base + OFS_COLLISION_RADIUS)[0]
+    struct.pack_into('<7f', data, base + OFS_COLLISION_BOX, *[COLLISION_EMPTY] * 3, *[-COLLISION_EMPTY] * 3, 0.0)
+    if n:
+        struct.pack_into('<6I', data, base + OFS_N_COLLISION_INDICES, *[0] * 6)
+    return f"collision cleared (radius {radius:.3f} -> 0, {n} indices dropped)"
 
 
 def _op_sequence_lookup(data: bytearray, cfg: Dict[str, Any]) -> str:
@@ -1427,6 +1488,8 @@ OPS: Dict[str, Callable[[bytearray, Dict[str, Any]], str]] = {
     'm2.bone.keybone': _op_bone_keybone,
     'm2.bone.swap_labels': _op_bone_swap_labels,
     'm2.sequence.flags': _op_sequence_flags,
+    'm2.sequence.length': _op_sequence_length,
+    'm2.collision.clear': _op_collision_clear,
     'm2.sequence.lookup': _op_sequence_lookup,
     'm2.particle.blend': _op_particle_blend,
     'm2.particle.model': _op_particle_model,
