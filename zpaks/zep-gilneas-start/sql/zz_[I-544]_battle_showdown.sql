@@ -28,6 +28,11 @@
 --   Credit 38854 goes to every player within 80 yd at "Such a waste" (no effect on players
 --   without 24904 in progress). It is the ONLY credit: Prince Liam's march (zz_[I-499]_battle_for_gilneas.sql)
 --   no longer pays its own, or a marcher would arrive with the credit and never see the showdown. Then she despawns and respawns 30 s later.
+--   The respawn is only for players who still need her. She is one shared spawn, so whoever just saw
+--   her leave found her back 30 s later (Justin 2026-12-31). An object visibility condition hides her
+--   from a player without 24904 in progress, except while she wears aura 62627, i.e. during a
+--   scene: the credit comes 7.8 s before she leaves, and it must not cut her last line. So a player
+--   with the credit sees her again only while a scene plays for somebody else. GM mode always sees her.
 --
 -- Staging: "ahead" = yards from Sylvanas along direction 2.7 rad, "side" = across it. Not her
 --   spawn facing 2.443: Genn would stand on a navmesh seam there, and a knockback that starts on
@@ -41,7 +46,7 @@
 --   test). The donor's Banshee Queen's Wail 72113 is gone: it stuns everything within 150 yd for
 --   30 s, the player and the militia included. A boss (type_flags 0x4) is never knocked back, so
 --   the flag comes off Genn at the bottom of this file.
---   For the same reason she wears NPC Hit Buffs 62627 for the shot: Shoot missed Liam once too.
+--   For the same reason she wears NPC Hit Buffs 62627: Shoot missed Liam once too.
 --   Liam appears at 20 ahead / 20 to the side, runs to 13.5 / 7 and jumps to 12 / 0: between the
 --   two, 5 yd before Genn. HIS list fires her arrow in mid-jump, so shot and jump cannot drift
 --   apart. It hits as he lands (12 yd at speed 40 = 0.3 s).
@@ -69,22 +74,22 @@ INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_
   (3846900, 9, 1, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - passive for the scene'),
   (3846900, 9, 2, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 42, 0, 5, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - cannot be killed during the scene'),
   (3846900, 9, 3, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 117, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - no evade (a passive creature evades home when its combat ends)'),
-  (3846900, 9, 4, 0, 0, 0, 100, 0, 2200, 2200, 0, 0, 0, 45, 2, 1, 0, 0, 0, 0, 19, 38470, 100, 0, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - Genn has landed (the leap takes 2 s): his side of the sword fight (list 3847001)'),
-  (3846900, 9, 5, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 21, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - stands her ground: no combat movement'),
-  (3846900, 9, 6, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 8, 2, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - aggressive for the duel (a passive creature drops its victim every tick)'),
-  (3846900, 9, 7, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 49, 0, 0, 0, 0, 0, 0, 19, 38470, 100, 0, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - her side of the sword fight'),
-  (3846900, 9, 8, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 123, 1000000, 0, 0, 0, 0, 0, 19, 38470, 100, 0, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - nobody else can draw her off Genn'),
-  (3846900, 9, 9, 0, 0, 0, 100, 0, 6700, 6700, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 19, 38470, 100, 0, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - the fight stops (6.7 s of real swings): King Genn Greymane 38470 passive'),
-  (3846900, 9, 10, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - the fight stops: passive'),
-  (3846900, 9, 11, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 224, 0, 0, 0, 0, 0, 0, 19, 38470, 100, 0, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - King Genn Greymane 38470 lowers his sword'),
-  (3846900, 9, 12, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 224, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - lowers her swords, before the yell: the client plays no emote on a unit that attacks'),
-  (3846900, 9, 13, 0, 0, 0, 100, 0, 200, 200, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - "Enough!" (roars, creature_text emote 15)'),
-  (3846900, 9, 14, 0, 0, 0, 100, 0, 1200, 1200, 0, 0, 0, 218, 10689, 2, 133, 0, 0, 0, 19, 38470, 100, 0, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - throws Genn back to 17 yd (Knockback 10689)'),
-  (3846900, 9, 15, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 229, 6803, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - shadow nova around her (SpellVisualKit 6803, the one of her wail)'),
-  (3846900, 9, 16, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 229, 2350, 0, 0, 0, 0, 0, 19, 38470, 100, 0, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - shadow burst on King Genn Greymane 38470 (SpellVisualKit 2350)'),
-  (3846900, 9, 17, 0, 0, 0, 100, 0, 2100, 2100, 0, 0, 0, 27, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - out of combat, so the bow poses show'),
-  (3846900, 9, 18, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 66, 1, 0, 0, 0, 0, 0, 19, 38470, 100, 0, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - faces Genn'),
-  (3846900, 9, 19, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 75, 62627, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - her arrow cannot miss (NPC Hit Buffs 62627, +100 % hit)'),
+  (3846900, 9, 4, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 75, 62627, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - NPC Hit Buffs 62627 for the whole scene: her arrow cannot miss, and everyone sees her while she wears it (conditions 30/0/38469)'),
+  (3846900, 9, 5, 0, 0, 0, 100, 0, 2200, 2200, 0, 0, 0, 45, 2, 1, 0, 0, 0, 0, 19, 38470, 100, 0, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - Genn has landed (the leap takes 2 s): his side of the sword fight (list 3847001)'),
+  (3846900, 9, 6, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 21, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - stands her ground: no combat movement'),
+  (3846900, 9, 7, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 8, 2, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - aggressive for the duel (a passive creature drops its victim every tick)'),
+  (3846900, 9, 8, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 49, 0, 0, 0, 0, 0, 0, 19, 38470, 100, 0, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - her side of the sword fight'),
+  (3846900, 9, 9, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 123, 1000000, 0, 0, 0, 0, 0, 19, 38470, 100, 0, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - nobody else can draw her off Genn'),
+  (3846900, 9, 10, 0, 0, 0, 100, 0, 6700, 6700, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 19, 38470, 100, 0, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - the fight stops (6.7 s of real swings): King Genn Greymane 38470 passive'),
+  (3846900, 9, 11, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - the fight stops: passive'),
+  (3846900, 9, 12, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 224, 0, 0, 0, 0, 0, 0, 19, 38470, 100, 0, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - King Genn Greymane 38470 lowers his sword'),
+  (3846900, 9, 13, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 224, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - lowers her swords, before the yell: the client plays no emote on a unit that attacks'),
+  (3846900, 9, 14, 0, 0, 0, 100, 0, 200, 200, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - "Enough!" (roars, creature_text emote 15)'),
+  (3846900, 9, 15, 0, 0, 0, 100, 0, 1200, 1200, 0, 0, 0, 218, 10689, 2, 133, 0, 0, 0, 19, 38470, 100, 0, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - throws Genn back to 17 yd (Knockback 10689)'),
+  (3846900, 9, 16, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 229, 6803, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - shadow nova around her (SpellVisualKit 6803, the one of her wail)'),
+  (3846900, 9, 17, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 229, 2350, 0, 0, 0, 0, 0, 19, 38470, 100, 0, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - shadow burst on King Genn Greymane 38470 (SpellVisualKit 2350)'),
+  (3846900, 9, 18, 0, 0, 0, 100, 0, 2100, 2100, 0, 0, 0, 27, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - out of combat, so the bow poses show'),
+  (3846900, 9, 19, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 66, 1, 0, 0, 0, 0, 0, 19, 38470, 100, 0, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - faces Genn'),
   (3846900, 9, 20, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - "Let''s see how brave Gilneas gets on without its stubborn leader!" (gestures 3 s with empty hands, creature_text emote 5)'),
   (3846900, 9, 21, 0, 0, 0, 100, 0, 3000, 3000, 0, 0, 0, 40, 2, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - draws her bow when the gesture ends (the talk animations put any weapon away)'),
   (3846900, 9, 22, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 17, 384, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - arrow on the string, aims at Genn (STATE_HOLD_BOW)'),
@@ -130,6 +135,13 @@ UPDATE `creature_text` SET `Emote` = CASE `GroupID` WHEN 0 THEN 15 WHEN 1 THEN 5
 DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId` = 22 AND `SourceGroup` = 12 AND `SourceEntry` = 38469 AND `SourceId` = 0;
 INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry`, `SourceId`, `ElseGroup`, `ConditionTypeOrReference`, `ConditionTarget`, `ConditionValue1`, `ConditionValue2`, `ConditionValue3`, `NegativeCondition`, `ErrorType`, `ErrorTextId`, `ScriptName`, `Comment`) VALUES
   (22, 12, 38469, 0, 0, 9, 0, 24904, 0, 0, 0, 0, 0, '', 'Lady Sylvanas Windrunner - showdown starts only for a player with 24904 in progress, not complete (I-544)');
+
+-- Who sees her: a player with 24904 in progress (ElseGroup 0), or anybody during a scene (ElseGroup 1,
+-- ConditionTarget 1 = Sylvanas herself wears 62627, effect 0). SourceGroup 0 = creature.
+DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId` = 30 AND `SourceGroup` = 0 AND `SourceEntry` = 38469 AND `SourceId` = 0;
+INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry`, `SourceId`, `ElseGroup`, `ConditionTypeOrReference`, `ConditionTarget`, `ConditionValue1`, `ConditionValue2`, `ConditionValue3`, `NegativeCondition`, `ErrorType`, `ErrorTextId`, `ScriptName`, `Comment`) VALUES
+  (30, 0, 38469, 0, 0, 9, 0, 24904, 0, 0, 0, 0, 0, '', 'Lady Sylvanas Windrunner - visible to a player with 24904 in progress, not complete (I-544)'),
+  (30, 0, 38469, 0, 1, 1, 1, 62627, 0, 0, 0, 0, 0, '', 'Lady Sylvanas Windrunner - visible to everyone while her showdown plays: she wears 62627 (I-544)');
 
 -- She fights on foot: no horse here either (mount 10721 on template and spawn, UNIT_FLAG_MOUNT 0x08000000 on
 -- the spawn). Loaded at boot only.
