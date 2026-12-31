@@ -1,0 +1,26 @@
+{
+ "key": "alchemy_masteries",
+ "kicker": "Improvement",
+ "title": "More Alchemy Mastery Bonuses",
+ "opener": "Six more alchemy recipes can now give extra items to alchemists with the right mastery.",
+ "blurb": "Potion, Elixir and Transmutation Masters sometimes make more than one item in a single craft. Six recipes that never gave this bonus now do.",
+ "points": [
+  "The four potions and the elixir have a 14% chance of an extra item, Eternal Might 16%",
+  "Lucky crafts can give several extras at once, at no extra reagent cost",
+  "Only the matching mastery gives the bonus"
+ ],
+ "panels": [
+  {
+   "items": [{"entry": 118, "with": []}, {"entry": 13443, "with": []}],
+   "caption": "Potion Mastery"
+  },
+  {
+   "items": [{"entry": 13446, "with": []}, {"entry": 13460, "with": []}]
+  },
+  {
+   "items": [{"entry": 45621, "with": []}, {"entry": 40248, "with": []}],
+   "caption": "Elixir Mastery (left) and Transmutation Mastery (right)"
+  }
+ ],
+ "issue": "ACF-082"
+}
