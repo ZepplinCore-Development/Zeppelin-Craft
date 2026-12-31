@@ -23,7 +23,10 @@ TOOLS = Path(__file__).resolve().parents[3] / 'Zeppelin-Tools'
 REGISTRY = TOOLS / 'agent-wow-ports.json'
 LOCK = TOOLS / '.agent-wow-ports.lock'
 RANGE = range(8100, 8400)
-TESTER2_RANGE = range(8400, 8500)   # [AC] TESTER2's own block: the first one is full, and its kits lend each other ports
+PERSONA_RANGES = {                  # testers with their own block: the first one is full, and its kits lend each other ports
+    'ac-tester2': range(8400, 8500),
+    'ac-tester3': range(8500, 8600),
+}
 RESERVED = {8086: 'agent-wow-run (ZEPPKT, the shared single bot)'}
 
 
@@ -73,7 +76,7 @@ def bound(port: int) -> bool:
 
 
 def my_range() -> range:
-    return TESTER2_RANGE if Path(os.environ.get('AC_PERSONA_RUN', '')).name == 'ac-tester2' else RANGE
+    return PERSONA_RANGES.get(Path(os.environ.get('AC_PERSONA_RUN', '')).name, RANGE)
 
 
 def allocate(instance_dir: Path | str, owner: str, account: str = '') -> int:
