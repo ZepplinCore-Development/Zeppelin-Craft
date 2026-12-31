@@ -1,0 +1,505 @@
+From 195515c9478ac7cb7b4cf36d286d98f76511a8c5 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Thu, 31 Dec 2026 08:33:16 +0800
+Subject: [PATCH] perf: the shadow pass waits less for memory, a skipped far
+ map asks for no casters (ACI-480)
+
+- QueryCallback: a far map that sits the frame out (hdShadowFarInterval) no longer walks every chunk and doodad
+- QueryTerrainBand: chunks, doodads and casters in three passes with prefetch; same casters
+- CModelBatch notes its sort key and billboards when gathered; Optimize and the billboard pass read no models
+- RenderBatchShadowMap: bones of the next casters are prefetched, copied four floats at a time
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
+---
+ Engine/Source/Model2/M2Model.cpp       | 145 ++++++++-----------
+ Engine/Source/Model2/M2Model.h         |   6 +
+ WoW/Source/WorldClient/ShadowQuery.cpp | 189 +++++++++++++++++++------
+ 3 files changed, 214 insertions(+), 126 deletions(-)
+
+diff --git a/Engine/Source/Model2/M2Model.cpp b/Engine/Source/Model2/M2Model.cpp
+index 5b90975a..198512ec 100644
+--- a/Engine/Source/Model2/M2Model.cpp
++++ b/Engine/Source/Model2/M2Model.cpp
+@@ -65,10 +65,18 @@ CM2ModelCall::CM2ModelCall() {
+ // OFFSET: 0x00823D50
+ void CModelBatchList::Add(CM2Model* model, uint32_t batchIndex, uint32_t shadowGroup) {
+     if (this->m_count < this->m_maxCount) {
+-        this->m_batches[this->m_count].m_model = model;
+-        this->m_batches[this->m_count].m_batchIndex = batchIndex;
+-        this->m_batches[this->m_count].m_shadowGroup = shadowGroup; // Zeppelin ACI-480
+-        this->m_batches[this->m_count++].m_count = 1;
++        const M2ModelOptGeo* optGeo = model->m_optGeo;
++        const CM2Shared* shared = model->m_shared;
++        CModelBatch& entry = this->m_batches[this->m_count];
++        entry.m_model = model;
++        entry.m_batchIndex = batchIndex;
++        entry.m_count = 1;
++        entry.m_shadowGroup = shadowGroup; // Zeppelin ACI-480, and all below
++        entry.m_order = this->m_count++;
++        entry.m_influences = optGeo ? optGeo->m_skinSections[optGeo->m_batches[batchIndex].m_skinSectionIndex].m_boneInfluences : shared->m_skinSections[shared->m_skinData->m_batches[batchIndex].m_skinSectionIndex].m_boneInfluences;
++        entry.m_billboards = shared->m_billboardBoneCount != 0;
++        entry.m_geometry = optGeo;
++        entry.m_sharedKey = shared;
+     }
+ }
+ 
+@@ -2956,6 +2964,25 @@ void CM2Model::RenderModelBatchesForProjectedTexture() {
+     }
+ }
+ 
++// Zeppelin ACI-480: a shadow list visits thousands of models once each; ask for the ones ahead while this one is drawn.
++// bone = the first bone this section reads, a good guess for the next copies of the same model.
++static inline void PrefetchShadowCaster(const CModelBatchList& list, uint32_t index, uint32_t bone) {
++    if (index + 8 < list.m_count) {
++        const CM2Model* model = list.m_batches[index + 8].m_model;
++        _mm_prefetch(reinterpret_cast<const char*>(&model->m_boneMatrices), _MM_HINT_T0);
++        _mm_prefetch(reinterpret_cast<const char*>(&model->m_optGeo), _MM_HINT_T0);
++    }
++
++    if (index + 4 < list.m_count) {
++        const C44Matrix* bones = list.m_batches[index + 4].m_model->m_boneMatrices;
++
++        if (bones) {
++            _mm_prefetch(reinterpret_cast<const char*>(&bones[bone].a0), _MM_HINT_T0);
++            _mm_prefetch(reinterpret_cast<const char*>(&bones[bone].d3), _MM_HINT_T0);
++        }
++    }
++}
++
+ // VERIFY: be5156ea manual
+ // OFFSET: 0x00829BA0
+ void CM2Model::RenderBatchShadowMap(int32_t untextured, M2Batch* batch, const CModelBatchList& list, uint32_t index, M2SkinSection* section, M2SkinSection* prevSection, uint32_t indexCount) {
+@@ -3011,23 +3038,25 @@ void CM2Model::RenderBatchShadowMap(int32_t untextured, M2Batch* batch, const CM
+             float* constants = g_theGxDevicePtr->ShaderConstantsLock(GxSh_Vertex) + 31 * 4;
+             uint32_t registers = 0;
+ 
++            const uint32_t boneCount = section->m_boneCount;
++            const uint16_t* boneCombos = boneCount ? &this->m_shared->m_data->m_boneCombos[section->m_boneComboIndex] : nullptr;
++
+             for (uint32_t n = 0; n < instances; n++) {
+                 CM2Model* model = list.m_batches[done + index + n].m_model;
+-
+-                for (uint32_t i = 0; i < section->m_boneCount; i++) {
+-                    const C44Matrix& bone = model->m_boneMatrices[this->m_shared->m_data->m_boneCombos[i + section->m_boneComboIndex]];
+-                    constants[0] = bone.a0;
+-                    constants[1] = bone.b0;
+-                    constants[2] = bone.c0;
+-                    constants[3] = bone.d0;
+-                    constants[4] = bone.a1;
+-                    constants[5] = bone.b1;
+-                    constants[6] = bone.c1;
+-                    constants[7] = bone.d1;
+-                    constants[8] = bone.a2;
+-                    constants[9] = bone.b2;
+-                    constants[10] = bone.c2;
+-                    constants[11] = bone.d2;
++                const C44Matrix* bones = model->m_boneMatrices;
++                PrefetchShadowCaster(list, done + index + n, boneCount ? boneCombos[0] : 0);
++
++                for (uint32_t i = 0; i < boneCount; i++) {
++                    // Zeppelin ACI-480: the first three columns, as rows (stock: twelve single floats)
++                    const C44Matrix& bone = bones[boneCombos[i]];
++                    __m128 a = _mm_loadu_ps(&bone.a0);
++                    __m128 b = _mm_loadu_ps(&bone.b0);
++                    __m128 c = _mm_loadu_ps(&bone.c0);
++                    __m128 d = _mm_loadu_ps(&bone.d0);
++                    _MM_TRANSPOSE4_PS(a, b, c, d);
++                    _mm_storeu_ps(constants, a);
++                    _mm_storeu_ps(constants + 4, b);
++                    _mm_storeu_ps(constants + 8, c);
+                     constants += 12;
+                     registers++;
+                 }
+@@ -6983,86 +7012,32 @@ void CM2Model::SetBoneSequence(uint32_t boneId, uint32_t sequenceId, uint32_t va
+ }
+ 
+ // OFFSET: 0x00824B70
++// Zeppelin ACI-480: compares what Add noted (stock followed five pointers a side for every comparison); the same order,
++// and batches that are equal in it stay as gathered.
+ bool SModelBatchLessThan::operator()(const CModelBatch& a, const CModelBatch& b) const {
+-    CM2Model* modelA = a.m_model;
+-    M2ModelOptGeo* optGeoA = modelA->m_optGeo;
+-    uint32_t batchA = a.m_batchIndex;
+-    M2SkinSection* sectionA;
+-
+-    if (optGeoA) {
+-        sectionA = &optGeoA->m_skinSections[optGeoA->m_batches[batchA].m_skinSectionIndex];
+-    } else {
+-        sectionA = &modelA->m_shared->m_skinSections[modelA->m_shared->m_skinData->m_batches[batchA].m_skinSectionIndex];
++    if (a.m_influences != b.m_influences) {
++        return a.m_influences < b.m_influences;
+     }
+ 
+-    CM2Model* modelB = b.m_model;
+-    uint32_t batchB = b.m_batchIndex;
+-    M2SkinSection* sectionB;
+-
+-    if (modelB->m_optGeo) {
+-        sectionB = &modelB->m_optGeo->m_skinSections[modelB->m_optGeo->m_batches[batchB].m_skinSectionIndex];
+-    } else {
+-        sectionB = &modelB->m_shared->m_skinSections[modelB->m_shared->m_skinData->m_batches[batchB].m_skinSectionIndex];
++    if (a.m_geometry != b.m_geometry) {
++        return reinterpret_cast<uintptr_t>(a.m_geometry) < reinterpret_cast<uintptr_t>(b.m_geometry);
+     }
+ 
+-    uint16_t influencesA = sectionA->m_boneInfluences;
+-    uint16_t influencesB = sectionB->m_boneInfluences;
+-
+-    if (influencesA < influencesB) {
+-        return true;
++    if (a.m_sharedKey != b.m_sharedKey) {
++        return reinterpret_cast<uintptr_t>(a.m_sharedKey) < reinterpret_cast<uintptr_t>(b.m_sharedKey);
+     }
+ 
+-    if (influencesA > influencesB) {
+-        return false;
+-    }
+-
+-    uintptr_t geoA = reinterpret_cast<uintptr_t>(modelA->m_optGeo);
+-    uintptr_t geoB = reinterpret_cast<uintptr_t>(modelB->m_optGeo);
+-
+-    if (geoA < geoB) {
+-        return true;
++    if (a.m_batchIndex != b.m_batchIndex) {
++        return a.m_batchIndex < b.m_batchIndex;
+     }
+ 
+-    if (geoA > geoB) {
+-        return false;
+-    }
+-
+-    uintptr_t sharedA = reinterpret_cast<uintptr_t>(modelA->m_shared);
+-    uintptr_t sharedB = reinterpret_cast<uintptr_t>(modelB->m_shared);
+-
+-    if (sharedA < sharedB) {
+-        return true;
+-    }
+-
+-    if (sharedA > sharedB) {
+-        return false;
+-    }
+-
+-    return batchA < batchB;
++    return a.m_order < b.m_order;
+ }
+ 
+ // VERIFY: dda4a700 manual
+ // OFFSET: 0x00824C60
+ static bool CanCombineBatches(const CModelBatch& a, const CModelBatch& b) {
+-    CM2Model* modelA = a.m_model;
+-    CM2Model* modelB = b.m_model;
+-
+-    if (modelA->m_shared != modelB->m_shared || a.m_batchIndex != b.m_batchIndex || modelA->m_optGeo != modelB->m_optGeo) {
+-        return false;
+-    }
+-
+-    M2SkinSection* sectionA;
+-    M2SkinSection* sectionB;
+-
+-    if (modelA->m_optGeo) {
+-        sectionA = &modelA->m_optGeo->m_skinSections[modelA->m_optGeo->m_batches[a.m_batchIndex].m_skinSectionIndex];
+-        sectionB = &modelB->m_optGeo->m_skinSections[modelB->m_optGeo->m_batches[b.m_batchIndex].m_skinSectionIndex];
+-    } else {
+-        sectionA = &modelA->m_shared->m_skinSections[modelA->m_shared->m_skinData->m_batches[a.m_batchIndex].m_skinSectionIndex];
+-        sectionB = &modelB->m_shared->m_skinSections[modelB->m_shared->m_skinData->m_batches[b.m_batchIndex].m_skinSectionIndex];
+-    }
+-
+-    return sectionA->m_boneInfluences == sectionB->m_boneInfluences;
++    return a.m_sharedKey == b.m_sharedKey && a.m_batchIndex == b.m_batchIndex && a.m_geometry == b.m_geometry && a.m_influences == b.m_influences;
+ }
+ 
+ // VERIFY: 01820d35 manual
+diff --git a/Engine/Source/Model2/M2Model.h b/Engine/Source/Model2/M2Model.h
+index 15ea3472..48a2bf3d 100644
+--- a/Engine/Source/Model2/M2Model.h
++++ b/Engine/Source/Model2/M2Model.h
+@@ -58,6 +58,12 @@ class CModelBatch {
+     /* 0004 */ uint32_t m_batchIndex;
+     /* 0008 */ uint32_t m_count;
+     uint32_t m_shadowGroup; // Zeppelin ACI-480 (hdShadowMerge): 0 = the batch itself, else the model's shadow group + 1
++    // Zeppelin ACI-480: what Optimize sorts by and the shadow pass asks for, noted while the model is at hand
++    uint32_t m_order;        // place in the list as gathered
++    uint16_t m_influences;
++    bool m_billboards;       // the model has billboard bones
++    const void* m_geometry;  // the model's m_optGeo
++    const void* m_sharedKey; // the model's m_shared
+ };
+ 
+ class CModelBatchList {
+diff --git a/WoW/Source/WorldClient/ShadowQuery.cpp b/WoW/Source/WorldClient/ShadowQuery.cpp
+index 6861f639..3e779aae 100644
+--- a/WoW/Source/WorldClient/ShadowQuery.cpp
++++ b/WoW/Source/WorldClient/ShadowQuery.cpp
+@@ -421,7 +421,9 @@ int32_t CShadowQuery::QueryCallback(CShadowCacheQueryData& data, uint32_t frame)
+         }
+     } else {
+         for (int32_t band = 0; band <= data.m_lastBand; band++) {
+-            if (flags & 0xC) {
++            // Zeppelin ACI-480 (stock: flags & 0xC, any band's): a far map that sits this frame out (hdShadowFarInterval)
++            // asks for nothing, and still had every chunk and doodad in its box walked
++            if (data.m_queryFlags[band] & 0xC) {
+                 CWorldOcclusion::ClearVolumes();
+                 { HD::CataRenderPerf::Scope hdPerf(HD::CataRenderPerf::Stage::ShadowQueryWmo); CShadowQuery::QueryMapObjDefsBand(data, band); }
+                 { HD::CataRenderPerf::Scope hdPerf(HD::CataRenderPerf::Stage::ShadowQueryTerrain); CShadowQuery::QueryTerrainBand(data, band); }
+@@ -525,20 +527,12 @@ namespace {
+         m = s * fromSun;
+     }
+ 
++    // Zeppelin ACI-480: the batch says whether its model has billboards, so the models themselves are not read here.
++    // A model with several batches comes in several times; HdShadowBillboards sorts the repeats out.
+     void HdCollectBillboardModels(const CModelBatchList& list) {
+-        CM2Model* last = nullptr;
+-
+         for (uint32_t i = 0; i < list.m_count; i++) {
+-            CM2Model* model = list.m_batches[i].m_model;
+-
+-            if (model == last) {
+-                continue; // Zeppelin ACI-480: a model's batches come one after another
+-            }
+-
+-            last = model;
+-
+-            if (model && model->GetBillboardBoneCount() && model->m_boneMatrices && std::find(s_hdBillboardModels.begin(), s_hdBillboardModels.end(), model) == s_hdBillboardModels.end()) {
+-                s_hdBillboardModels.push_back(model);
++            if (list.m_batches[i].m_billboards) {
++                s_hdBillboardModels.push_back(list.m_batches[i].m_model);
+             }
+         }
+     }
+@@ -554,6 +548,8 @@ namespace {
+ 
+         HdCollectBillboardModels(buffers.m_untextured);
+         HdCollectBillboardModels(buffers.m_textured);
++        std::sort(s_hdBillboardModels.begin(), s_hdBillboardModels.end());
++        s_hdBillboardModels.erase(std::unique(s_hdBillboardModels.begin(), s_hdBillboardModels.end()), s_hdBillboardModels.end());
+ 
+         if (s_hdBillboardModels.empty()) {
+             return;
+@@ -583,6 +579,10 @@ namespace {
+         C44Matrix fromSun = toSun.Inverse(toSunDet);
+ 
+         for (CM2Model* model : s_hdBillboardModels) {
++            if (!model->m_boneMatrices) {
++                continue;
++            }
++
+             M2Data* data = model->m_shared->m_data;
+             uint32_t count = data->m_bones.m_count;
+             s_hdBoneDelta.resize(count);
+@@ -1162,6 +1162,42 @@ void CShadowQuery::QueryMapObjDefs(CShadowCacheQueryData& data, int32_t firstBan
+     }
+ }
+ 
++// Zeppelin ACI-480. The far maps look at thousands of chunks and doodads a frame, scattered over memory, and nearly all of
++// the time went into waiting for them one after another. The three passes below ask for the memory of several at once
++// and come back to it: chunk boxes, then the doodad lists of eight chunks side by side, then the models that cast.
++// The casters are the same as before, their order is not (the batch lists are sorted before they are drawn).
++namespace {
++    std::vector<CMapChunk*> s_casterChunks;
++    std::vector<CM2Model*> s_casterModels;
++
++    inline void Prefetch(const void* address) {
++        _mm_prefetch(static_cast<const char*>(address), _MM_HINT_T0);
++    }
++
++    // First and last byte: a box may lie across two cache lines
++    inline void PrefetchBox(const CAaBox& box) {
++        Prefetch(&box.b.x);
++        Prefetch(&box.t.z);
++    }
++
++    void CollectCasterChunks(CMapChunk* const* chunks, uint32_t count, const CAaBox& extents, CFrustum& frustum, CFrustum* cullFrustum) {
++        for (uint32_t i = 0; i < count; i++) {
++            CMapChunk* chunk = chunks[i];
++
++            if (!(extents.t.x >= chunk->m_bbox.b.x && extents.t.y >= chunk->m_bbox.b.y && extents.t.z >= chunk->m_bbox.b.z && extents.b.x <= chunk->m_bbox.t.x && extents.b.y <= chunk->m_bbox.t.y && extents.b.z <= chunk->m_bbox.t.z)) {
++                continue;
++            }
++
++            if (!frustum.Cull(chunk->m_bbox) || (cullFrustum && cullFrustum->CullInv(chunk->m_bbox) == WorldCull_notOutside)) {
++                continue;
++            }
++
++            Prefetch(&chunk->m_doodadDefLinkList);
++            s_casterChunks.push_back(chunk);
++        }
++    }
++}
++
+ // VERIFY: 896bfb08 manual
+ // OFFSET: 0x007BCF20
+ void CShadowQuery::QueryTerrainBand(CShadowCacheQueryData& data, int32_t band) {
+@@ -1169,6 +1205,8 @@ void CShadowQuery::QueryTerrainBand(CShadowCacheQueryData& data, int32_t band) {
+     float maxSize;
+     CShadowQuery::GetSize(data, band, &minSize, &maxSize);
+     CAaBox& extents = data.m_extents[band];
++    CFrustum& frustum = data.m_bandFrustums[band];
++    CFrustum* cullFrustum = data.m_useCullFrustum[band] ? &data.m_cullFrustums[band] : nullptr;
+     CiRect rect;
+     rect.minY = 0;
+     rect.minX = 0;
+@@ -1176,63 +1214,132 @@ void CShadowQuery::QueryTerrainBand(CShadowCacheQueryData& data, int32_t band) {
+     rect.maxX = 0;
+     GetChunkRect(extents, rect);
+ 
++    // 1. the chunks in the band
++    const uint32_t BLOCK = 64;
++    CMapChunk* block[BLOCK];
++    uint32_t blockCount = 0;
++    s_casterChunks.clear();
++    s_casterModels.clear();
++
+     for (int32_t row = rect.minY; row <= rect.maxY; row++) {
+         for (int32_t col = rect.minX; col <= rect.maxX; col++) {
+             CMapArea* area = CMap::m_areaTable[(((row >> 4) & 0x3F) << 6) + ((col >> 4) & 0x3F)];
+ 
+             if (!area || area->m_asyncObject) {
++                col |= 0xF; // no chunk of this tile
+                 continue;
+             }
+ 
+             CMapChunk* chunk = area->m_mapChunks[(col & 0xF) + 16 * (row & 0xF)];
+ 
+-            // Zeppelin ACI-480: a wide band tests hundreds of chunks, and waiting for each one's box out of memory was
+-            // most of this function's time: ask for the box a few chunks ahead
+-            if ((col & 0xF) + 4 < 16) {
+-                if (const CMapChunk* ahead = area->m_mapChunks[(col & 0xF) + 4 + 16 * (row & 0xF)]) {
+-                    _mm_prefetch(reinterpret_cast<const char*>(&ahead->m_bbox), _MM_HINT_T0);
+-                }
+-            }
+-
+             if (!chunk) {
+                 continue;
+             }
+ 
+-            if (!(extents.t.x >= chunk->m_bbox.b.x && extents.t.y >= chunk->m_bbox.b.y && extents.t.z >= chunk->m_bbox.b.z && extents.b.x <= chunk->m_bbox.t.x && extents.b.y <= chunk->m_bbox.t.y && extents.b.z <= chunk->m_bbox.t.z)) {
+-                continue;
+-            }
++            PrefetchBox(chunk->m_bbox);
++            block[blockCount++] = chunk;
+ 
+-            if (!data.m_bandFrustums[band].Cull(chunk->m_bbox) || (data.m_useCullFrustum[band] && data.m_cullFrustums[band].CullInv(chunk->m_bbox) == WorldCull_notOutside)) {
+-                continue;
++            if (blockCount == BLOCK) {
++                CollectCasterChunks(block, blockCount, extents, frustum, cullFrustum);
++                blockCount = 0;
+             }
++        }
++    }
+ 
+-            for (CMapBaseObjLink* link = chunk->m_doodadDefLinkList.Head(); link; link = chunk->m_doodadDefLinkList.Next(link)) {
+-                CMapDoodadDef* doodad = static_cast<CMapDoodadDef*>(link->m_owner);
++    CollectCasterChunks(block, blockCount, extents, frustum, cullFrustum);
+ 
+-                if (doodad->m_shadowStamps[band] == CShadowQuery::s_stamp) {
+-                    continue;
+-                }
++    // 2. their doodads
++    const int32_t queryFlags = data.m_queryFlags[band];
+ 
+-                doodad->m_shadowStamps[band] = CShadowQuery::s_stamp;
+-                CM2Model* model = doodad->m_model;
++    auto test = [&](CMapDoodadDef* doodad) {
++        if (doodad->m_shadowStamps[band] == CShadowQuery::s_stamp) {
++            return;
++        }
+ 
+-                if (!model || !(doodad->m_flags & 0x80) || ShadowBeyondFade(data, band, doodad->m_sphere.c, doodad->m_fadeLevel) || maxSize < doodad->m_sphere.r) {
+-                    continue;
+-                }
++        doodad->m_shadowStamps[band] = CShadowQuery::s_stamp;
++        CM2Model* model = doodad->m_model;
++
++        if (!model || !(doodad->m_flags & 0x80) || maxSize < doodad->m_sphere.r) {
++            return;
++        }
++
++        // the box test before the rest, it turns most away
++        if (!extents.Intersects(doodad->m_bbox) || ShadowBeyondFade(data, band, doodad->m_sphere.c, doodad->m_fadeLevel)) {
++            return;
++        }
++
++        // both kinds wanted (World Shadow Detail at its highest): no need to read the model for its kind
++        if ((queryFlags & 0xC) != 0xC && !(model->GetBillboardBoneCount() ? (queryFlags & 0x4) : (queryFlags & 0x8))) {
++            return;
++        }
+ 
+-                // Zeppelin ACI-480: the box test first, it turns most away without reading the model's data
+-                if (!extents.Intersects(doodad->m_bbox)) {
++        if (frustum.Cull(doodad->m_bbox) && (!cullFrustum || cullFrustum->CullInv(doodad->m_bbox) != WorldCull_notOutside)) {
++            Prefetch(&model->m_fFlags);
++            Prefetch(&model->m_optGeo);
++            Prefetch(&model->m_boneMatrices);
++            s_casterModels.push_back(model);
++        }
++    };
++
++    const uint32_t LANES = 8;
++    struct {
++        CMapChunk* chunk;
++        CMapBaseObjLink* link;
++        CMapDoodadDef* doodad; // asked for in the last round
++    } lanes[LANES] = {};
++    size_t nextChunk = 0;
++    bool busy = true;
++
++    while (busy) {
++        busy = false;
++
++        for (auto& lane : lanes) {
++            if (lane.doodad) {
++                test(lane.doodad);
++                lane.doodad = nullptr;
++            }
++
++            if (!lane.link) {
++                if (nextChunk == s_casterChunks.size()) {
+                     continue;
+                 }
+ 
+-                int32_t wanted = model->GetBillboardBoneCount() ? (data.m_queryFlags[band] & 0x4) : (data.m_queryFlags[band] & 0x8);
++                lane.chunk = s_casterChunks[nextChunk++];
++                lane.link = lane.chunk->m_doodadDefLinkList.Head();
+ 
+-                if (wanted && data.m_bandFrustums[band].Cull(doodad->m_bbox) && (!data.m_useCullFrustum[band] || data.m_cullFrustums[band].CullInv(doodad->m_bbox) != WorldCull_notOutside)) {
+-                    model->GatherModelBatchesShadowMap(CShadowQuery::s_bandBuffers[band].m_untextured, CShadowQuery::s_bandBuffers[band].m_textured);
++                if (lane.link) {
++                    Prefetch(lane.link);
+                 }
++
++                busy = true;
++                continue;
+             }
++
++            CMapDoodadDef* doodad = static_cast<CMapDoodadDef*>(lane.link->m_owner);
++            Prefetch(&doodad->m_flags);
++            Prefetch(&doodad->m_shadowStamps);
++            PrefetchBox(doodad->m_bbox);
++            lane.doodad = doodad;
++            lane.link = lane.chunk->m_doodadDefLinkList.Next(lane.link);
++
++            if (lane.link) {
++                Prefetch(lane.link);
++            }
++
++            busy = true;
+         }
+     }
++
++    // 3. the casters
++    const size_t count = s_casterModels.size();
++
++    for (size_t i = 0; i < count; i++) {
++        if (i + 4 < count) {
++            Prefetch(s_casterModels[i + 4]->m_boneMatrices);
++        }
++
++        s_casterModels[i]->GatherModelBatchesShadowMap(CShadowQuery::s_bandBuffers[band].m_untextured, CShadowQuery::s_bandBuffers[band].m_textured);
++    }
+ }
+ 
+ // VERIFY: ba8a3951 manual
+-- 
+2.34.1
+
