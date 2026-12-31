@@ -5,6 +5,7 @@
         `class` = 9, -- Recipe
         `subclass` = 10, -- Jewelcrafting
         `name` = 'Design: Black Diamond Dragonling',
+        `description` = 'Teaches you how to craft a Black Diamond Dragonling.',
         `displayid` = 6270,
         `SellPrice` = 100000, -- 10G 
         `Quality` = 3, -- Rare
