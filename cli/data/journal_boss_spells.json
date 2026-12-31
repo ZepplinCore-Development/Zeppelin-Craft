@@ -365,7 +365,6 @@
       "43444": "every 10 sec",
       "43461": "every 3-10 sec",
       "43432": "every 10 sec",
-      "43550": "every 5-15 sec",
       "57599": "every 2-10 sec",
       "43435": "every 8-10 sec",
       "43428": "every 2-5 sec",
@@ -2572,15 +2571,9 @@
     },
     "43545": {
       "name": "Soul of a Druid",
-      "text": "Moonfire ($43545s2 Arcane damage and $43545s1 every $43545t1 sec for $43545d), Lifebloom (heals him for $43421s1 every sec for $43421d) or Thorns ($43420s1 Nature damage to whoever hits him, for $43420d).",
+      "text": "Moonfire ($43545s2 Arcane damage and $43545s1 every $43545t1 sec for $43545d), Lifebloom (heals him for $43421s1 every sec for $43421d) or Thorns ($43420s1 Nature damage to whoever hits him, for $43420d). The soul of a priest in Shadowform gives him these powers too.",
       "like": 0,
       "icon": 43545
-    },
-    "43550": {
-      "name": "Soul of a Shadow Priest",
-      "text": "Mind Control ($43550d), Mind Blast ($41374s1 Shadow damage) or Shadow Word: Death ($41375s1 Shadow damage).",
-      "like": 0,
-      "icon": 43550
     },
     "43575": {
       "text": "Heals a hurt ally within 40 yards for $43575s1. The cast takes 2 sec."
