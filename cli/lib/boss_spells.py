@@ -57,17 +57,34 @@ def _call_args(args: str) -> str:
 def _config() -> dict:
     global _CONFIG
     if _CONFIG is None:
-        _CONFIG = {'casters': {}, 'partners': {}, 'extra': {}, 'timing': {}, 'texts': {}, **json.loads(CONFIG_FILE.read_text())}
+        _CONFIG = {'casters': {}, 'partners': {}, 'extra': {}, 'timing': {}, 'texts': {}, 'page_texts': {}, **json.loads(CONFIG_FILE.read_text())}
     return _CONFIG
 
 
-def own_words(m: int) -> bool:
+_PAGE = ''            # the instance whose pages are being written, see set_page()
+
+
+def page_key(m: int, exp: int) -> Optional[str]:
+    """The key an instance has in journal_boss_spells.json (`maps`, `own_words`, `casters`, `page_texts`): its map, or
+    'map/expansion' where one map holds two raids (533/0 = Naxxramas for level 60; 533 alone would be both). None = its
+    pages are not built from casts."""
+    maps = {str(x) for x in _config().get('maps', [])}
+    return next((k for k in (f'{m}/{exp}', str(m)) if k in maps), None)
+
+
+def set_page(key: str):
+    """told() prefers this instance's own words from now on."""
+    global _PAGE
+    _PAGE = key or ''
+
+
+def own_words(m) -> bool:
     """None of the retail journal's rows on this map: they describe another version (Cataclysm's heroic Zul'Aman), or repeat our
     casts under every stage with timers that are not ours (Black Temple)."""
-    return m in _config().get('own_words', [])
+    return str(m) in {str(x) for x in _config().get('own_words', [])}
 
 
-def casters(m: int, name: str) -> Dict[str, int]:
+def casters(m, name: str) -> Dict[str, int]:
     """{header: creature} whose casts make the page of encounter `name` on map m, when that is not simply the creature
     the loot comes from (journal_boss_spells.json, `casters`); {} = no override."""
     return _config()['casters'].get(str(m), {}).get(name, {})
@@ -75,8 +92,9 @@ def casters(m: int, name: str) -> Dict[str, int]:
 
 def told(spell: int) -> dict:
     """What the page says of a cast whose spell data does not tell (journal_boss_spells.json, `texts`: a server-side
-    spell with a C++ spell script); {} = nothing, read it from the spell."""
-    return _config()['texts'].get(str(spell), {})
+    spell with a C++ spell script); {} = nothing, read it from the spell. `page_texts` (instance key -> spell -> text) is
+    for an instance whose scripts give shared spells numbers of their own (Naxxramas for level 60)."""
+    return _config()['page_texts'].get(_PAGE, {}).get(str(spell)) or _config()['texts'].get(str(spell), {})
 
 
 @dataclass
@@ -676,14 +694,14 @@ def _auras(db, entries: Set[int], out: Dict[int, Dict[int, Ability]]):
 
 def _timing(db, entries: Set[int], out: Dict[int, Dict[int, Ability]]):
     """The timings we wrote down because the script hides them in a phase (Ayamiss' Lash on the ground, `timing`);
-    null = this boss's page leaves the cast out, though another boss's page tells it (Aran's Attract Magic)."""
+    null = this boss's page leaves the cast out, though another boss's page tells it (Aran's Attract Magic). Keyed like
+    `extra`: by creature entry where one script serves several (the Four Horsemen)."""
     timing = _config()['timing']
     if not timing:
         return
-    names = ','.join(f"'{n}'" for n in timing)
-    for r in db.w(f"SELECT entry, ScriptName n FROM creature_template WHERE ScriptName IN ({names}) "
-                  f"AND entry IN ({','.join(map(str, sorted(entries)))})"):
-        for spell, when in timing[r['n']].items():
+    for r in db.w("SELECT entry, ScriptName n FROM creature_template "
+                  f"WHERE entry IN ({','.join(map(str, sorted(entries)))})"):
+        for spell, when in {**timing.get(r['n'] or '', {}), **timing.get(str(r['entry']), {})}.items():
             if int(spell) in out[r['entry']]:
                 if when is None:
                     del out[r['entry']][int(spell)]
@@ -788,7 +806,7 @@ def dump(db, collected: dict, name: str) -> List[str]:
         out.append(f"##### {inst['name']} map {inst['map']} {[d[1] for d in inst['diffs']]}")
         bosses = [encs[i - 1] for i in inst['enc'] if not encs[i - 1].get('trash')]
         base = {id(e): next((x for _, x in sorted((e.get('cres') or {}).items()) if x), e['creature']) for e in bosses}
-        cast = {id(e): list(casters(inst['map'], e['name']).values()) or e.get('group') or [base[id(e)]] for e in bosses}
+        cast = {id(e): list(casters(page_key(inst['map'], inst['exp']) or inst['map'], e['name']).values()) or e.get('group') or [base[id(e)]] for e in bosses}
         ents = {x for v in cast.values() for x in v}
         ab = boss_abilities(db, ents)
         ids = {a.spell for v in ab.values() for a in v} or {0}

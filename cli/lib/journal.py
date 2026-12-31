@@ -1045,7 +1045,6 @@ def build(report: Optional[list] = None, refresh_retail: bool = False,
     used_places: Dict[tuple, dict] = {}
 
     stats = defaultdict(int)
-    boss_spell_maps = set(json.loads(BOSS_SPELLS_FILE.read_text()).get('maps', [])) if BOSS_SPELLS_FILE.exists() else set()
     for (m, exp), encs in sorted(inst.items(), key=lambda kv: (kv[0][1], _inst_sort(kv[0], lfg), kv[0][0])):
         mp = maps.get(m, {})
         diffs = sorted({d for rows in encs.values() for d in rows})
@@ -1272,12 +1271,14 @@ def build(report: Optional[list] = None, refresh_retail: bool = False,
                 pje, sec = src
                 e['desc'] = text.render(text._known_sentences(sec['BodyText_lang']) or '', 0)
                 e['sections'] = text.sections(pje, root=sec['ID'])
-        if m in boss_spell_maps:
+        page = boss_spells.page_key(m, exp) if BOSS_SPELLS_FILE.exists() else None
+        boss_spells.set_page(page)
+        if page:
             # abilities = what our bosses cast (boss_spells), retail text only where it names one of those spells
             bosses = [e for e in here if not e.get('trash')]
             base_of = {id(e): next((c for _, c in sorted((e.get('cres') or {}).items()) if c), e['creature'])
                        for e in bosses}
-            cast_by = {id(e): boss_spells.casters(m, e['name']) for e in bosses}
+            cast_by = {id(e): boss_spells.casters(page, e['name']) for e in bosses}
             group_ents = {x for e in bosses for x in [*(e.get('group') or []), *cast_by[id(e)].values()]}
             abil = boss_spells.boss_abilities(db, set(base_of.values()) | group_ents)
             heroic_diffs = ({2, 3} if raid else {1, 2, 3}) & {d for d, _, _ in dlist}
@@ -1300,7 +1301,7 @@ def build(report: Optional[list] = None, refresh_retail: bool = False,
                     [(gnames.get(x, str(x)), abil.get(x, [])) for x in ([] if who else e.get('group') or [])]
                 own = [a for _, v in groups for a in v] if groups else abil.get(next(iter(who.values()), base_of[id(e)]), [])
                 e['sections'], e['retail_only'], e['hidden'] = text.our_sections(
-                    [] if boss_spells.own_words(m) else e['sections'], own, cnames, groups=groups, variants=variants, diffs=[d for d, _, _ in dlist],
+                    [] if boss_spells.own_words(page) else e['sections'], own, cnames, groups=groups, variants=variants, diffs=[d for d, _, _ in dlist],
                     owner=e['name'])
                 stats['bosses_from_casts'] += 1
                 away = gone.get(base_of[id(e)], set())
