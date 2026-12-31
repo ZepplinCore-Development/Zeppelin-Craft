@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import fcntl
 import json
+import os
 import re
 import socket
 import time
@@ -22,6 +23,7 @@ TOOLS = Path(__file__).resolve().parents[3] / 'Zeppelin-Tools'
 REGISTRY = TOOLS / 'agent-wow-ports.json'
 LOCK = TOOLS / '.agent-wow-ports.lock'
 RANGE = range(8100, 8400)
+TESTER2_RANGE = range(8400, 8500)   # [AC] TESTER2's own block: the first one is full, and its kits lend each other ports
 RESERVED = {8086: 'agent-wow-run (ZEPPKT, the shared single bot)'}
 
 
@@ -70,6 +72,10 @@ def bound(port: int) -> bool:
             return True
 
 
+def my_range() -> range:
+    return TESTER2_RANGE if Path(os.environ.get('AC_PERSONA_RUN', '')).name == 'ac-tester2' else RANGE
+
+
 def allocate(instance_dir: Path | str, owner: str, account: str = '') -> int:
     """The instance's registered port, or a new one that nothing else registers, configures or binds."""
     d = str(Path(instance_dir).resolve())
@@ -83,14 +89,14 @@ def allocate(instance_dir: Path | str, owner: str, account: str = '') -> int:
         if mine and str(mine) not in reg and mine not in RESERVED and all(x == d for x in conf.get(mine, [])):
             reg[str(mine)] = dict(dir=d, owner=owner, account=account, at=time.strftime('%Y-%m-%d %H:%M:%S'))
             return mine        # an instance keeps the port it already has when nobody else claims it
-        for p in RANGE:
+        for p in my_range():
             if str(p) in reg or p in RESERVED or bound(p):
                 continue
             if any(x != d for x in conf.get(p, [])):
                 continue
             reg[str(p)] = dict(dir=d, owner=owner, account=account, at=time.strftime('%Y-%m-%d %H:%M:%S'))
             return p
-    raise RuntimeError(f'no free agent-wow port in {RANGE.start}-{RANGE.stop - 1}')
+    raise RuntimeError(f'no free agent-wow port in {my_range().start}-{my_range().stop - 1}')
 
 
 def release(instance_dir: Path | str):
