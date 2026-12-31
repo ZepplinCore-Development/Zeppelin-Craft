@@ -21976,48 +21976,6 @@ INSERT INTO `dbc`.`spell` SET
     `school_mask` = 1,
     `spell_description_variable_id` = 182;
 
-DELETE FROM `dbc`.`spell` WHERE `id` = 91071;
-INSERT INTO `dbc`.`spell` SET 
-    `id` = 91071,
-    `mechanic` = 21,
-    `attributes` = 269844752,
-    `attributes_ex_6` = 131072,
-    `casting_time_index` = 14,
-    `interrupt_flags` = 31,
-    `proc_chance` = 101,
-    `maximum_level` = 60,
-    `base_level` = 20,
-    `spell_level` = 20,
-    `duration_index` = 21,
-    `range_index` = 1,
-    `equipped_item_class` = -1,
-    `effect_1` = 6,
-    `effect_2` = 6,
-    `effect_die_sides_2` = 1,
-    `effect_real_points_per_level_2` = 2.0,
-    `effect_base_points_2` = 19,
-    `effect_implicit_target_a_1` = 1,
-    `effect_implicit_target_a_2` = 1,
-    `effect_apply_aura_name_1` = 78,
-    `effect_apply_aura_name_2` = 32,
-    `effect_misc_value_1` = 9102598,
-    `spell_visual_1` = 5160,
-    `spell_icon_id` = 4145,
-    `spell_name_0` = 'Butt Zeppelin',
-    `spell_name_flag_7` = 16712190,
-    `spell_rank_flags_7` = 16712190,
-    `spell_description_0` = 'Summons and dismisses a rideable Butt Zeppelinm. It may be slow, but it gets you off your feet! Increases speed by $<groundspeed2>%.',
-    `spell_description_flags_7` = 16712190,
-    `spell_tool_tip_0` = 'Increases speed by $<groundspeed>%.',
-    `spell_tool_tip_flags_7` = 16712190,
-    `spell_family_name` = 14,
-    `spell_family_flags` = 2147483648,
-    `effect_damage_multiplier_1` = 1.0,
-    `effect_damage_multiplier_2` = 1.0,
-    `effect_damage_multiplier_3` = 1.0,
-    `school_mask` = 1,
-    `spell_description_variable_id` = 182;
-
 DELETE FROM `dbc`.`spell` WHERE `id` = 91072;
 INSERT INTO `dbc`.`spell` SET 
     `id` = 91072,
