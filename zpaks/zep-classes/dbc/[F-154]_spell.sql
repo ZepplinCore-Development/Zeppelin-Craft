@@ -114,3 +114,8 @@ UPDATE `spell` SET `duration_index` = 6 WHERE `id` = 11550;
 
 UPDATE `spell` SET `duration_index` = 6 WHERE `id` = 11551;
 
+UPDATE `spell` SET `duration_index` = 6 WHERE `id` = 25289;
+
+UPDATE `spell` SET `duration_index` = 6 WHERE `id` = 2048;
+
+UPDATE `spell` SET `duration_index` = 6 WHERE `id` = 47436;
