@@ -1723,7 +1723,7 @@ do
 		BenchStart(false);
 	end);
 	local info = { text = "Measure Costs",
-		info = "Finds what makes the frame rate poor where you stand: each setting is switched off for a second or two, against your own value. Lists the most expensive first, with processor and graphics card time. About 4 minutes (/zepbench quick: 2). Stand still meanwhile.",
+		info = "Finds what costs the most frames where you stand: switches each setting off for a moment and lists the dearest first. Stand still for about 4 minutes (/zepbench quick: about 2).",
 		cost = "nothing afterwards: every setting goes back to its own value." };
 	button:HookScript("OnEnter", function () ShowInfo(panel, info); end);
 	button:HookScript("OnLeave", function () ShowStatus(panel); end);
