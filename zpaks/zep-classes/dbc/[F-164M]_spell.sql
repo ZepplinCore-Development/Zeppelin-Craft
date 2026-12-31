@@ -186,7 +186,6 @@ DELETE FROM `spell` WHERE `id` IN (900207, 900208);
 
 -- Molten Plating (900161-900163) - 3 ranks, passive (dropped from 5 ranks)
 -- E1 aura 142 (MOD_BASE_RESISTANCE_PCT, armor): +10/20/30% armor from items.
--- E2 aura 150 (MOD_SHIELD_BLOCKVALUE_PCT): +5/10/15% block value (feeds Rockslam scaling).
 -- E3 aura 187 (MOD_ATTACKER_MELEE_CRIT_CHANCE): -2/4/6% crit taken -> -6% (uncrittable) at max R3.
 --   EW mail has no Defense itemization, so this is its only route to uncrittable (cf. Druid SotF).
 -- Icon 4644. Ranks 4-5 (900203/900204) retired below.
@@ -295,9 +294,9 @@ DELETE FROM `spell` WHERE `id` IN (900203, 900204);
 
 -- Bulwark (900187, 900188, 900202) - Passive, 3 ranks
 -- Straight clone of Critical Block (47294-47296) for Shaman.
--- Crit block chance 20/40/60% (E1 base 19/39/59), Rockslam crit +5/10/15%
+-- Critical block chance 10/20/30% (E1 base 9/19/29, F-192), block value +5/10/15%
 -- (E2 base 4/9/14). Icon 5121.
--- E1: aura 253 (MOD_CRITICAL_BLOCK_CHANCE) - chance for blocks to block double.
+-- E1: aura 253 (MOD_CRITICAL_BLOCK_CHANCE) - chance for a critical block (x1.5, Block.CritMult in worldserver.conf).
 -- E2: aura 150 (MOD_SHIELD_BLOCKVALUE_PCT) - +5/10/15% block value (moved here from Molten Plating).
 -- ============================================================================
 DELETE FROM `spell` WHERE `id` = 900187;
@@ -326,7 +325,7 @@ INSERT INTO `spell` SET
     `spell_name_flags` = 16712190,
     `spell_subtext_enus` = 'Rank 1',
     `spell_subtext_flags` = 16712190,
-    `spell_desc_enus` = 'Your successful blocks have a $s1% chance to block double the normal amount, and increase your block value by $s2%.',
+    `spell_desc_enus` = 'Your successful blocks have a $s1% chance to block 50% more than the normal amount. Increases your block value by $s2%.',
     `spell_desc_flags` = 16712190,
     `spell_tooltip_flags` = 16712188,
     `effect_damage_multiplier_1` = 1.0,
@@ -361,7 +360,7 @@ INSERT INTO `spell` SET
     `spell_name_flags` = 16712190,
     `spell_subtext_enus` = 'Rank 2',
     `spell_subtext_flags` = 16712190,
-    `spell_desc_enus` = 'Your successful blocks have a $s1% chance to block double the normal amount, and increase your block value by $s2%.',
+    `spell_desc_enus` = 'Your successful blocks have a $s1% chance to block 50% more than the normal amount. Increases your block value by $s2%.',
     `spell_desc_flags` = 16712190,
     `spell_tooltip_flags` = 16712188,
     `effect_damage_multiplier_1` = 1.0,
@@ -397,7 +396,7 @@ INSERT INTO `spell` SET
     `spell_name_flags` = 16712190,
     `spell_subtext_enus` = 'Rank 3',
     `spell_subtext_flags` = 16712190,
-    `spell_desc_enus` = 'Your successful blocks have a $s1% chance to block double the normal amount, and increase your block value by $s2%.',
+    `spell_desc_enus` = 'Your successful blocks have a $s1% chance to block 50% more than the normal amount. Increases your block value by $s2%.',
     `spell_desc_flags` = 16712190,
     `spell_tooltip_flags` = 16712188,
     `effect_damage_multiplier_1` = 1.0,
