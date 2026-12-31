@@ -4,7 +4,7 @@
 -- The satchel (58300 Heroic, 58301 Mythic; zz_[F-060]_satchel_classic_heroic_mythic.sql)
 -- holds either the armor cache or the weapon cache, 50/50. A quest cannot give a random
 -- item, so the satchel does the roll.
--- Later runs (90004 Heroic, 90006 Mythic): both caches directly, plus shards.
+-- Later runs the same day (90004 Heroic, 90006 Mythic): shards only, no satchel or cache.
 --
 -- Caches (owned by F-074):
 --   66200 Azeroth Heroic Armor Cache     66201 Azeroth Heroic Weapon Cache
@@ -23,9 +23,9 @@ WHERE `ID` = 90003;
 
 -- Heroic Nth
 UPDATE `quest_template` SET
-    `RewardItem1` = 66200, `RewardAmount1` = 1,
-    `RewardItem2` = 66201, `RewardAmount2` = 1,
-    `RewardItem3` = 58302, `RewardAmount3` = 3,
+    `RewardItem1` = 58302, `RewardAmount1` = 3,
+    `RewardItem2` = 0,     `RewardAmount2` = 0,
+    `RewardItem3` = 0,     `RewardAmount3` = 0,
     `RewardItem4` = 0,     `RewardAmount4` = 0
 WHERE `ID` = 90004;
 
@@ -39,8 +39,8 @@ WHERE `ID` = 90005;
 
 -- Mythic Nth
 UPDATE `quest_template` SET
-    `RewardItem1` = 66202, `RewardAmount1` = 1,
-    `RewardItem2` = 66203, `RewardAmount2` = 1,
-    `RewardItem3` = 58302, `RewardAmount3` = 5,
+    `RewardItem1` = 58302, `RewardAmount1` = 5,
+    `RewardItem2` = 0,     `RewardAmount2` = 0,
+    `RewardItem3` = 0,     `RewardAmount3` = 0,
     `RewardItem4` = 0,     `RewardAmount4` = 0
 WHERE `ID` = 90006;
