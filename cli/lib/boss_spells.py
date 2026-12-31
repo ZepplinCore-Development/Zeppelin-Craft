@@ -782,10 +782,13 @@ def spell_variants(db) -> Dict[int, List[int]]:
     """What the core casts per difficulty (SpellMgr::GetSpellIdForDifficulty, dungeons and raids only): every
     member spell of a spelldifficulty_dbc row -> [spell on difficulty 0, 1, 2, 3]. Rows without both a difficulty 0
     and 1 spell are ignored (DBCStores.cpp); an empty slot above 1 falls back two steps (5-man Mythic = Normal,
-    25H with no entry = 25N)."""
+    25H with no entry = 25N). The core loads SpellDifficulty.dbc (stock: nearly every 10/25 player raid spell) and lays
+    the world table spelldifficulty_dbc over it, row by row: both are read here."""
     out = {}
-    for r in db.w("SELECT DifficultySpellID_1 a, DifficultySpellID_2 b, DifficultySpellID_3 c, DifficultySpellID_4 d "
-                  "FROM spelldifficulty_dbc"):
+    rows = {r['id']: r for r in db.d("SELECT id, difficulty_1 a, difficulty_2 b, difficulty_3 c, difficulty_4 d FROM spelldifficulty")}
+    rows.update({r['id']: r for r in db.w("SELECT ID id, DifficultySpellID_1 a, DifficultySpellID_2 b, "
+                                          "DifficultySpellID_3 c, DifficultySpellID_4 d FROM spelldifficulty_dbc")})
+    for _, r in sorted(rows.items()):
         v = [r['a'], r['b'], r['c'], r['d']]
         if not (v[0] > 0 and v[1] > 0):
             continue

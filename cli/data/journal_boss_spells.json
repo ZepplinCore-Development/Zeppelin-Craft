@@ -1,5 +1,5 @@
 {
-  "_comment": "ACF-248 / ACI-561 / ACI-663: instances (map ids) whose journal abilities come from what our bosses cast (cli/lib/boss_spells.py: SmartAI + C++ script + template auras) instead of the retail list. The other raids keep the retail text. own_words = maps where none of retail's rows are used, because retail describes another version (Cataclysm's heroic Zul'Aman). casters = map -> encounter -> {header: creature entry} when the fight is not simply the loot creature's (one creature = no header). partners = ScriptName -> variables in that script holding a partner whose casts belong to the page. extra = ScriptName (or creature entry) -> spell -> when: casts a spell script makes on the boss. timing = ScriptName -> spell -> when, instead of the timing read from the script (a cast of one phase only); null = not on this boss's page. texts = spell -> what the page says when the spell data does not (a server-side spell with a C++ spell script): text ($19516s1 = our numbers), name, when (instead of the timing read from the script), like (the spell whose icon and tooltip it shows), icon (only the icon of that spell), or hide (why it is not an ability). Write them from the script, never from memory. An instance that shares its map with another one is written 'map/expansion' (533/0 = Naxxramas for level 60) in maps, own_words and casters. timing also takes a creature entry. page_texts = instance -> texts that hold on its pages only (Naxxramas for level 60: its scripts give shared spells numbers of their own).",
+  "_comment": "ACF-248 / ACI-561 / ACI-663: instances (map ids) whose journal abilities come from what our bosses cast (cli/lib/boss_spells.py: SmartAI + C++ script + template auras) instead of the retail list. The other raids keep the retail text. own_words = maps where none of retail's rows are used, because retail describes another version (Cataclysm's heroic Zul'Aman). casters = map -> encounter -> {header: creature entry} when the fight is not simply the loot creature's (one creature = no header). partners = ScriptName -> variables in that script holding a partner whose casts belong to the page. extra = ScriptName (or creature entry) -> spell -> when: casts a spell script makes on the boss. timing = ScriptName -> spell -> when, instead of the timing read from the script (a cast of one phase only); null = not on this boss's page. texts = spell -> what the page says when the spell data does not (a server-side spell with a C++ spell script): text ($19516s1 = our numbers), name, when (instead of the timing read from the script), like (the spell whose icon and tooltip it shows), icon (only the icon of that spell), or hide (why it is not an ability). Write them from the script, never from memory. An instance that shares its map with another one is written 'map/expansion' (533/0 = Naxxramas for level 60) in maps, own_words and casters. timing also takes a creature entry. page_texts = instance -> texts that hold on its pages only (Naxxramas for level 60: its scripts give shared spells numbers of their own). A text can carry by = {difficulty: {text, like}}: other words and another tooltip spell there (Onyxia's Lair, 249: 10 and 25 Player).",
   "maps": [
     33,
     34,
@@ -66,6 +66,7 @@
     650,
     658,
     668,
+    249,
     "533/0"
   ],
   "own_words": [
@@ -326,6 +327,12 @@
         "Unstoppable Abomination": 351074,
         "Soul Weaver": 351075,
         "Guardian of Icecrown": 351076
+      }
+    },
+    "249": {
+      "Onyxia": {
+        "Onyxia": 10184,
+        "Onyxian Lair Guard": 36561
       }
     }
   },
@@ -613,6 +620,12 @@
     },
     "351086": {
       "30138": "5-8 sec after the pull, then every 13-15 sec"
+    },
+    "boss_onyxia": {
+      "17086": "in the air, first 25-35 sec after 65% health, then every 37-62 sec",
+      "17646": "when she takes off",
+      "68968": "in the air, every 46 sec",
+      "17731": "with each Bellowing Roar"
     }
   },
   "timing": {
@@ -1394,6 +1407,16 @@
     "351076": {
       "28467": null,
       "28468": null
+    },
+    "boss_onyxia": {
+      "68800": null,
+      "18435": "on the ground, every 10-20 sec",
+      "18500": "above 65% health, every 15-30 sec",
+      "68867": "on the ground, every 15-20 sec",
+      "68868": "on the ground, every 2-5 sec",
+      "18392": "in the air, 3 to 5 times from each spot, every 3.6 sec",
+      "22191": "with each Deep Breath",
+      "18431": "when she lands (from 40% health), then every 22-26 sec"
     }
   },
   "page_texts": {
@@ -1776,6 +1799,100 @@
         "text": "Sprays slime over everyone in front of him for 3200 to 4800 Nature damage. A Fallout Slime appears for each player it hits.",
         "like": 0,
         "icon": 28157
+      }
+    },
+    "249": {
+      "18435": {
+        "text": "After a 2 sec cast, everyone in front of her takes 3063 to 3937 Fire damage.",
+        "like": 0,
+        "icon": 18435,
+        "by": {
+          "1": {
+            "text": "After a 2 sec cast, everyone in front of her takes $68970s1 Fire damage.",
+            "like": 68970
+          }
+        }
+      },
+      "18500": {
+        "text": "After a 0.5 sec cast, everyone in front of her within 20 yards takes 563 to 937 damage and is knocked back. Armor does not reduce it.",
+        "like": 0,
+        "icon": 18500,
+        "by": {
+          "1": {
+            "text": "After a 0.5 sec cast, everyone in front of her within 20 yards takes $69293s2 damage and is knocked back. Armor does not reduce it.",
+            "like": 69293
+          }
+        }
+      },
+      "18392": {
+        "text": "After a 3 sec cast at a random player, everyone within 8 yards of them takes 1700 to 2300 Fire damage.",
+        "like": 0,
+        "icon": 18392,
+        "by": {
+          "1": {
+            "text": "After a 3 sec cast at a random player, everyone within 8 yards of them takes $68926s1 Fire damage.",
+            "like": 68926
+          }
+        }
+      },
+      "17731": {
+        "text": "Lava breaks out of the cracks in the floor. Anyone within 5 yards of one takes 657 to 1031 Fire damage.",
+        "like": 0,
+        "icon": 17731,
+        "by": {
+          "1": {
+            "text": "Lava breaks out of the cracks in the floor. Anyone within 5 yards of one takes $69294s1 Fire damage.",
+            "like": 69294
+          }
+        }
+      },
+      "68867": {
+        "text": "Everyone behind her within 30 yards takes $68867s1 damage and is knocked back.",
+        "by": {
+          "1": {
+            "text": "Everyone behind her within 30 yards takes $69286s1 damage and is knocked back.",
+            "like": 69286
+          }
+        }
+      },
+      "68868": {
+        "text": "Hits the player she is fighting and those next to them, up to $68868x1 in all, for $68868s1% weapon damage."
+      },
+      "17086": {
+        "name": "Deep Breath",
+        "text": "She takes a deep breath for 8 sec, then flies across the lair and burns the ground below her path. Each blast deals 6375 to 6825 Fire damage to everyone within 18 yards.",
+        "like": 0,
+        "icon": 17086
+      },
+      "22191": {
+        "text": "The ground under her path burns for $22191d and deals $22191s1 Fire damage every second to anyone on it."
+      },
+      "18431": {
+        "text": "After a 2.5 sec cast, every player within 100 yards flees in fear for $18431d."
+      },
+      "17646": {
+        "name": "Onyxian Whelps",
+        "text": "Eleven whelps attack at once. Until she lands, ten of them are replaced 30 to 60 sec after they die. A whelp that appears beside an egg hatches it, and one more joins the fight.",
+        "like": 0,
+        "icon": 5433
+      },
+      "68968": {
+        "name": "Onyxian Lair Guard",
+        "text": "A Lair Guard comes in through the entrance and joins the fight.",
+        "like": 0,
+        "icon": 4294
+      },
+      "68958": {
+        "text": "After a 5 sec cast, everyone within 15 yards takes $68958s1 Fire damage."
+      },
+      "68959": {
+        "text": "For 10 sec each melee hit also deals $68960s1 Fire damage to everyone within 5 yards of the target. He cannot do this while he is disarmed.",
+        "by": {
+          "1": {
+            "text": "For 10 sec each melee hit also deals $68963s1 Fire damage to everyone within 5 yards of the target. He cannot do this while he is disarmed.",
+            "like": 68964
+          }
+        }
       }
     }
   },

@@ -1416,7 +1416,7 @@ def build_journal(ctx, report, gaps, gaps_tsv, instance, abilities, skulls):
       zep build journal --abilities -i "Utgarde Keep"   # raw boss casts with source and timing
 
     \b
-    Adding an instance to the cast-built journal (every 5-man is on it; raids one by one, Molten Core, Blackwing Lair, Zul'Gurub, Ahn'Qiraj Ruins, Ahn'Qiraj Temple, Karazhan, Gruul's Lair, Magtheridon's Lair, Tempest Keep, Serpentshrine Cavern, Hyjal, Zul'Aman, Sunwell Plateau, Black Temple and Naxxramas (Level 60) so far): add the map (or `map/expansion` where two raids share it: 533/0) to
+    Adding an instance to the cast-built journal (every 5-man is on it; raids one by one, Molten Core, Blackwing Lair, Zul'Gurub, Ahn'Qiraj Ruins, Ahn'Qiraj Temple, Karazhan, Gruul's Lair, Magtheridon's Lair, Tempest Keep, Serpentshrine Cavern, Hyjal, Zul'Aman, Sunwell Plateau, Black Temple, Naxxramas (Level 60) and Onyxia's Lair so far): add the map (or `map/expansion` where two raids share it: 533/0) to
     journal_boss_spells.json, compare --abilities -i NAME with the SmartAI rows and C++ scripts, fix what is read
     wrong in boss_spells (never boss by boss), and look for `loot -` in `zep build journal-check -i NAME`
     before the ship. `casters` there = whose casts an encounter shows; `texts` = our words for a server-side

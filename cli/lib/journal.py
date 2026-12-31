@@ -649,10 +649,13 @@ class _Text:
                     when = [told['when']] if told.get('when') else when
                     like = told.get('like', 0 if a.spell in self.client_lacks else a.spell)
                     name = told.get('name') or sp['spell_name_enus']
+                    # {"by": {"1": {"text", "like"}}}: other words (and tooltip spell) on that difficulty (Onyxia on 25 Player)
+                    by = {int(d): v for d, v in told.get('by', {}).items() if not diffs or int(d) in diffs}
                     o = ours.setdefault(_norm(name), {
                         'name': name, 'sid': like, 'icon': self.icon_of.get(told.get('icon') or like, ''), 'when': [],
                         'body': self.render(told['text'], like), 'own': True, 'diffs': set(ds) if ds else None,
-                        'var': {}, 'vbody': {}})
+                        'var': {d: v['like'] for d, v in by.items() if v.get('like')},
+                        'vbody': {d: self.render(v['text'], v.get('like', like)) for d, v in by.items()}})
                     o['when'] += [w for w in when if w not in o['when']]
                     continue
                 # a passive proc aura on the template (apply aura 42 + trigger): describe the spell it triggers.
