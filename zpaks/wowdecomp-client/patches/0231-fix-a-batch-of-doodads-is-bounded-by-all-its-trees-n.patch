@@ -1,0 +1,110 @@
+From d81dbbe1726296e9412638085ad6f05ade03d3bb Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Fri, 1 Jan 2027 03:01:13 +0800
+Subject: [PATCH] fix: a batch of doodads is bounded by all its trees, not the
+ first one (ACI-480)
+
+- ModelBound took a draw for skinned by its blend weights; the one-bone shaders every doodad batch uses read only the bone index, so a batch's other trees lost their reflection (and could lose their lamp shadow)
+- A trunk and its swaying crown no longer share a cached bound; a bone stretched along one axis is measured in full
+- Bones not known = never culled
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
+---
+ .../wxl/src/vulkan/pipelines/Internal.hpp     |  1 +
+ .../wxl/src/vulkan/pipelines/Record.cpp       | 35 ++++++++++++-------
+ 2 files changed, 24 insertions(+), 12 deletions(-)
+
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Internal.hpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Internal.hpp
+index 3b28379b..10b080bf 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Internal.hpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Internal.hpp
+@@ -631,6 +631,7 @@ namespace wxlvk::vk::pipelines::detail
+         uint64_t    boundSerial                  = 0;
+         uint32_t    boundCount                   = 0;
+         float       boundReach                   = 0.0f;   ///< Zeppelin ACI-480: g_gxModelReach it was made with
++        bool        boundWind                    = false;  ///< Zeppelin ACI-480: with a swaying crown's reach
+         bool        boundValid                   = false;
+         float       boundValue[4]                = {};
+ 
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Record.cpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Record.cpp
+index 15b7e54b..5d509ea2 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Record.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Record.cpp
+@@ -323,7 +323,13 @@ namespace
+                           + r0[2] * (r1[0] * r2[1] - r1[1] * r2[0]);
+         const float big = s0 > s1 ? (s0 > s2 ? s0 : s2) : (s1 > s2 ? s1 : s2);
+         if (!(big > 4e-4f && big < 2500.0f) || !(std::fabs(det) > 1e-6f)) return 0.0f;
+-        return std::sqrt(big);
++        // Zeppelin ACI-480: a bone stretched along one axis reaches farther than its longest row says: the rows' products
++        // bound it (nothing to add for an evenly scaled one, whose rows are at right angles).
++        const float d01 = std::fabs(r0[0] * r1[0] + r0[1] * r1[1] + r0[2] * r1[2]);
++        const float d02 = std::fabs(r0[0] * r2[0] + r0[1] * r2[1] + r0[2] * r2[2]);
++        const float d12 = std::fabs(r1[0] * r2[0] + r1[1] * r2[1] + r1[2] * r2[2]);
++        const float a = s0 + d01 + d02, b = s1 + d01 + d12, c = s2 + d02 + d12;
++        return std::sqrt(a > b ? (a > c ? a : c) : (b > c ? b : c));
+     }
+ 
+     /**
+@@ -335,6 +341,13 @@ namespace
+      * whose frustum misses its sphere). Radius < 0 (never culled) for a draw with no model rows or a sphere so wide the
+      * test would be worth nothing.
+      */
++    /// Zeppelin ACI-480: the vertex module picks its bone per vertex. By the bone INDEX: the one-bone shaders (Diffuse_*:10
++    /// to :19, every batch of doodads) read no weight, and by the weight only a batch's first tree was in its bound.
++    bool Skinned(const PipelineEntry* entry)
++    {
++        return (entry->vrec->inputMask & (1u << wxlvk::vk::manifest::kBlendIndices0)) != 0u;
++    }
++
+     void ModelBound(const Cmd& c, const PipelineEntry* entry, float out[4])
+     {
+         constexpr float    kModelReach = 30.0f;    ///< yd round a model's transforms its geometry is taken to stay within
+@@ -344,18 +357,14 @@ namespace
+         out[0] = out[1] = out[2] = 0.0f;
+         out[3] = -1.0f;
+         if (!c.vertexRows || !entry->vrec) return;
+-        const bool skinned = (entry->vrec->inputMask & (1u << wxlvk::vk::manifest::kBlendWeight0)) != 0u;
++        const bool skinned = Skinned(entry);
+         const float (*rows)[4] = c.vertexRows + Cmd::kPaletteBase;
+         uint32_t bones = 1;
+         if (skinned)
+         {
+-            if (entry->bones && c.paletteRows && c.paletteBones >= 3)
+-            {
+-                rows  = c.paletteRows;
+-                bones = c.paletteBones / 3;
+-            }
+-            else
+-                bones = (Cmd::kVertexRegs - Cmd::kPaletteBase) / 3;
++            if (!c.paletteRows || c.paletteBones < 3) return;   // Zeppelin ACI-480: its bones are not known: never culled
++            rows  = c.paletteRows;
++            bones = c.paletteBones / 3;
+             if (bones > kMaxBones) bones = kMaxBones;
+         }
+         float lo[3] = { 3.0e38f, 3.0e38f, 3.0e38f }, hi[3] = { -3.0e38f, -3.0e38f, -3.0e38f };
+@@ -467,9 +476,10 @@ namespace
+         {
+             // A bone-palette draw's bound is a function of its palette (the serial moves whenever a row from c31 up
+             // changes, WritePalette's own test): a model's batches share it, so it is computed once for the run.
+-            const bool palette = entry->bones && c.paletteRows && c.paletteBones >= 3
+-                                 && (entry->vrec->inputMask & (1u << wxlvk::vk::manifest::kBlendWeight0)) != 0u;
+-            if (palette && s.boundValid && s.boundSerial == c.paletteSerial && s.boundCount == c.paletteBones && s.boundReach == g_gxModelReach)
++            // Zeppelin ACI-480: a tree's trunk and its swaying crown share a palette, not a bound (kWindReach).
++            const bool palette = c.paletteRows && c.paletteBones >= 3 && Skinned(entry);
++            if (palette && s.boundValid && s.boundSerial == c.paletteSerial && s.boundCount == c.paletteBones && s.boundReach == g_gxModelReach
++                && s.boundWind == entry->wind)
+                 std::memcpy(cd.bound, s.boundValue, sizeof cd.bound);
+             else
+             {
+@@ -480,6 +490,7 @@ namespace
+                     s.boundSerial = c.paletteSerial;
+                     s.boundCount  = c.paletteBones;
+                     s.boundReach  = g_gxModelReach;
++                    s.boundWind   = entry->wind;
+                     std::memcpy(s.boundValue, cd.bound, sizeof cd.bound);
+                 }
+             }
+-- 
+2.34.1
+
