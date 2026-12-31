@@ -45,8 +45,8 @@ def rare():
       - Phased zone (Gilneas, ACI-609): plan "phase_mask" = every phase players may hunt in (default 1). Test bots
         reach that phase through plan "test_done" (rewarded quests) and "test_race"; turn-in NPCs must stand in
         every phase of the mask. "drop_sai": true on a rare = do not copy the source's script.
-      - Plan "bonding": 1 = the zone's green / blue drops bind on pickup, kept stock items ("own") included (default 2 = on
-        equip). Hub "world_map_area" = the map of a turn-in NPC outside the rare's zone (Alterac: Southshore, Tarren Mill = 24).
+      - Every green / blue drop binds on pickup, kept stock items ("own") included.
+      - Hub "world_map_area" = the map of a turn-in NPC outside the rare's zone (Alterac: Southshore, Tarren Mill = 24).
       - A base item's resistances, unique flag and armor bonus are copied: pick a base without them (Alterac, ACI-652).
       - test / test-all take stock keys too (trophy, quest, turn-in; no green/blue).
     """
