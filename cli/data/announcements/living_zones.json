@@ -1,0 +1,25 @@
+{
+ "key": "living_zones",
+ "kicker": "New feature",
+ "title": "Zones That Change As You Quest",
+ "opener": "The goblin and worgen starting zones now change around you as their story moves on.",
+ "blurb": "In the goblin and worgen starting zones, what you do changes the world around you. Finish the right quest and the ground itself can be different.",
+ "points": [
+  "People, enemies and objects come and go as the story moves on",
+  "In Gilneas, an earthquake drops part of Duskhaven into the sea",
+  "In the Lost Isles, a goblin town springs up out of a box, and later the volcano erupts",
+  "Your world map is redrawn to match",
+  "Each player sees their own point in the story, so friends may see different places"
+ ],
+ "shots": [
+  {
+   "file": "/workspace/project/Zeppelin-Tools/f219-runs/acf194/card/duskhaven.png",
+   "caption": "Duskhaven in Gilneas, from the same spot"
+  },
+  {
+   "file": "/workspace/project/Zeppelin-Tools/f219-runs/acf194/card/isles.png",
+   "caption": "The Lost Isles on your world map"
+  }
+ ],
+ "issue": "ACF-194"
+}
