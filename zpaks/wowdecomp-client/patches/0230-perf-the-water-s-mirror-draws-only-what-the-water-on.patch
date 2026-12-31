@@ -1,0 +1,557 @@
+From 42780eb1b6d19ea4b0905f908344698401f2f6d5 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Fri, 1 Jan 2027 01:24:21 +0800
+Subject: [PATCH] perf: the water's mirror draws only what the water on screen
+ can reflect (ACI-480)
+
+- The engine hands the device the boxes of the water at the mirror's height; a captured draw whose mirrored sphere lies outside them on screen, under the water or outside the view is left out
+- Model draws carry their real reach (farthest vertex) and terrain chunks their sphere; every bone of the palette counts (was the first 64)
+- Vertex, index and wind binds are skipped when unchanged
+- hdCataMirrorWaterOnly 0 = draw everything (A/B, same picture)
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJTqnFCFj7mc2AgHcU2
+---
+ .../Gx/CGxDeviceVulkan/hd/CataMirror.cpp      | 148 +++++++++++++++++-
+ .../Source/Gx/CGxDeviceVulkan/hd/CataMirror.h |   4 +-
+ .../wxl/src/vulkan/pipelines/Internal.hpp     |   1 +
+ .../wxl/src/vulkan/pipelines/Record.cpp       |  14 +-
+ Engine/Source/Gx/GxSeam.cpp                   |   2 +
+ Engine/Source/Gx/GxSeam.h                     |  18 +++
+ Engine/Source/Model2/CM2SceneRender.cpp       |   2 +
+ Engine/Source/Model2/M2Shared.cpp             |  18 +++
+ Engine/Source/Model2/M2Shared.h               |   2 +
+ WoW/Source/WorldClient/HD/HdCataMirror.cpp    |  58 +++++++
+ WoW/Source/WorldClient/World.cpp              |  13 ++
+ 11 files changed, 269 insertions(+), 11 deletions(-)
+
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/hd/CataMirror.cpp b/Engine/Source/Gx/CGxDeviceVulkan/hd/CataMirror.cpp
+index 4c14cb99..ce35973b 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/hd/CataMirror.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/hd/CataMirror.cpp
+@@ -5,6 +5,7 @@
+ // SHADER_READ_ONLY_OPTIMAL for the water (step C) and hdCataDebug 3.
+ #include "CataMirror.h"
+ 
++#include <algorithm>
+ #include <cmath>
+ #include <cstring>
+ 
+@@ -612,6 +613,102 @@ bool Mirror::Matrix(const WXL_VkSceneConstants& scene, float height, float out[1
+     return true;
+ }
+ 
++// Zeppelin ACI-480: which draws the water can show. The mirror target is aligned with the screen, and the water reads it only
++// near itself on screen (GxCataPlane::m_boxes), so a draw whose sphere, mirrored, lies outside every water tile of a coarse
++// screen grid, or wholly under the water, or outside the view, cannot change a pixel of the picture.
++class WaterView {
++public:
++    static constexpr int kGrid = 48;
++
++    // False: not known, everything is drawn.
++    bool Make(const WXL_VkSceneConstants& scene, float height, VkExtent2D extent) {
++        const GxCataPlane& plane = g_gxCataPlane;
++        if (!plane.m_boxesKnown || (plane.m_boxCount && !plane.m_boxes)) return false;
++        for (int i = 0; i < 16; ++i) {
++            P_[i] = scene.projection[i];
++            if (!std::isfinite(P_[i])) return false;
++        }
++        const float* V = scene.view;
++        n_[0] = V[8]; n_[1] = V[9]; n_[2] = V[10];
++        const double len = std::sqrt(n_[0] * n_[0] + n_[1] * n_[1] + n_[2] * n_[2]);
++        if (!(len > 0.99 && len < 1.01)) return false;
++        for (double& x : n_) x /= len;
++        dh_ = static_cast<double>(plane.m_eyeZ) - height;
++        const int axes[3] = {0, 1, 3};
++        for (int a = 0; a < 3; ++a) {
++            const int c = axes[a];
++            norm_[a] = std::sqrt(P_[c] * P_[c] + P_[4 + c] * P_[4 + c] + P_[8 + c] * P_[8 + c]);
++        }
++        padX_ = 6.0 / extent.width;    // three pixels of the mirror: the filter and the temporal jitter
++        padY_ = 6.0 / extent.height;
++        int32_t marks[kGrid][kGrid] = {};
++        for (uint32_t b = 0; b < plane.m_boxCount; ++b) {
++            const float* box = plane.m_boxes + b * 6;
++            double corner[8][3];   // clip x, y, w
++            for (int k = 0; k < 8; ++k) {
++                const double r[3] = {box[(k & 1) ? 3 : 0], box[(k & 2) ? 4 : 1], box[(k & 4) ? 5 : 2]};
++                double v[3];
++                for (int c = 0; c < 3; ++c) v[c] = r[0] * V[c] + r[1] * V[4 + c] + r[2] * V[8 + c];
++                for (int a = 0; a < 3; ++a) corner[k][a] = Clip(v, axes[a]);
++            }
++            double x0 = 1e30, x1 = -1e30, y0 = 1e30, y1 = -1e30;
++            auto take = [&](double x, double y, double w) {
++                x0 = std::min(x0, x / w); x1 = std::max(x1, x / w);
++                y0 = std::min(y0, y / w); y1 = std::max(y1, y / w);
++            };
++            for (int k = 0; k < 8; ++k) {
++                if (corner[k][2] >= kNear) take(corner[k][0], corner[k][1], corner[k][2]);
++                for (int bit = 1; bit < 8; bit <<= 1) {   // the box's edges, cut where they pass the eye's plane
++                    const int o = k | bit;
++                    if (o == k || (corner[k][2] >= kNear) == (corner[o][2] >= kNear)) continue;
++                    const double t = (kNear - corner[k][2]) / (corner[o][2] - corner[k][2]);
++                    take(corner[k][0] + t * (corner[o][0] - corner[k][0]), corner[k][1] + t * (corner[o][1] - corner[k][1]), kNear);
++                }
++            }
++            int c0, c1, r0, r1;
++            if (!Tiles(x0 - padX_, x1 + padX_, y0 - padY_, y1 + padY_, c0, c1, r0, r1)) continue;
++            for (int r = r0; r <= r1; ++r)
++                for (int c = c0; c <= c1; ++c) marks[r][c] = 1;
++        }
++        for (int r = 0; r < kGrid; ++r)
++            for (int c = 0; c < kGrid; ++c) sum_[r + 1][c + 1] = marks[r][c] + sum_[r][c + 1] + sum_[r + 1][c] - sum_[r][c];
++        return true;
++    }
++
++    bool Out(const float b[4]) const {
++        const double r = b[3];
++        if (!(r > 0.0)) return false;   // no bound: always drawn
++        const double over = b[0] * n_[0] + b[1] * n_[1] + b[2] * n_[2] + dh_;   // the centre above the water
++        if (over + r < -kClipBias) return true;
++        const double v[3] = {b[0] - 2.0 * over * n_[0], b[1] - 2.0 * over * n_[1], b[2] - 2.0 * over * n_[2]};
++        const double w = Clip(v, 3), rw = r * norm_[2];
++        if (w + rw <= 0.0) return true;   // behind the eye
++        if (w - rw < kNear) return false; // round the eye: no screen box
++        const double x = Clip(v, 0), rx = r * norm_[0], y = Clip(v, 1), ry = r * norm_[1];
++        auto low = [&](double e) { return e / (e < 0.0 ? w - rw : w + rw); };
++        auto high = [&](double e) { return e / (e > 0.0 ? w - rw : w + rw); };
++        int c0, c1, r0, r1;
++        if (!Tiles(low(x - rx) - padX_, high(x + rx) + padX_, low(y - ry) - padY_, high(y + ry) + padY_, c0, c1, r0, r1)) return true;
++        return sum_[r1 + 1][c1 + 1] - sum_[r0][c1 + 1] - sum_[r1 + 1][c0] + sum_[r0][c0] == 0;
++    }
++
++private:
++    static constexpr double kNear = 0.05;   // yards before the eye
++
++    double Clip(const double v[3], int c) const { return v[0] * P_[c] + v[1] * P_[4 + c] + v[2] * P_[8 + c] + P_[12 + c]; }
++
++    // The tiles an NDC box covers; false when it is off the screen (or empty).
++    static bool Tiles(double x0, double x1, double y0, double y1, int& c0, int& c1, int& r0, int& r1) {
++        if (!(x0 <= x1 && y0 <= y1) || x1 < -1.0 || x0 > 1.0 || y1 < -1.0 || y0 > 1.0) return false;
++        auto tile = [](double e) { return std::min(kGrid - 1, static_cast<int>((std::max(-1.0, std::min(1.0, e)) + 1.0) * 0.5 * kGrid)); };
++        c0 = tile(x0); c1 = tile(x1); r0 = tile(y0); r1 = tile(y1);
++        return true;
++    }
++
++    double P_[16] = {}, n_[3] = {}, norm_[3] = {}, dh_ = 0.0, padX_ = 0.0, padY_ = 0.0;
++    int32_t sum_[kGrid + 1][kGrid + 1] = {};
++};
++
+ void Mirror::Record(const WXL_VkStageContext& ctx) {
+     const context::Handles* h = context::Get();
+     if (!enabled_ || ctx.structSize < sizeof ctx || ctx.frameSlot >= slots_.size() || !ctx.cmd ||
+@@ -722,9 +819,26 @@ void Mirror::Record(const WXL_VkStageContext& ctx) {
+         VkPipelineLayout boundLayout = VK_NULL_HANDLE;
+         VkDescriptorSet boundSet0 = VK_NULL_HANDLE, boundRing = VK_NULL_HANDLE, boundBones = VK_NULL_HANDLE;
+         uint32_t boundRingOffset = 0xFFFFFFFFu, boundBonesOffset = 0xFFFFFFFFu;
++        WaterView water;   // Zeppelin ACI-480
++        const bool culls = water.Make(*ctx.scene, height, extent);
++        uint32_t culled = 0, pipeEntry = 0xFFFFFFFFu, boundVbs = 0;
++        const Pipe* pipe = nullptr;
++        VkBuffer boundVb[4] = {}, boundIb = VK_NULL_HANDLE;
++        VkDescriptorSet boundWind = VK_NULL_HANDLE;
++        int32_t boundPush[4] = {};
++        bool pushed = false;
++        const VkDeviceSize zeros[4] = {};
+         for (uint32_t i = 0; i < count; ++i) {
+             const Draw& dr = draws[i];
+-            const Pipe* p = (dr.wind && !dr.windSet) ? nullptr : PipeFor(dr.entry);
++            if (culls && water.Out(dr.bound)) {
++                ++culled;
++                continue;
++            }
++            if (dr.entry != pipeEntry) {   // draws come sorted by material: the table is asked at a change only
++                pipeEntry = dr.entry;
++                pipe = PipeFor(dr.entry);
++            }
++            const Pipe* p = (dr.wind && !dr.windSet) ? nullptr : pipe;
+             if (!p || !dr.set0 || !dr.ring) {
+                 ++stats_.skipped;
+                 continue;
+@@ -738,6 +852,8 @@ void Mirror::Record(const WXL_VkStageContext& ctx) {
+                 boundLayout = p->layout;
+                 boundSet0 = boundRing = boundBones = VK_NULL_HANDLE;
+                 boundRingOffset = boundBonesOffset = 0xFFFFFFFFu;
++                boundWind = VK_NULL_HANDLE;
++                pushed = false;
+                 d.CmdPushConstants(ctx.cmd, p->layout, VK_SHADER_STAGE_VERTEX_BIT, p->wind ? sizeof dr.windPush : 0u,
+                                    16 * sizeof(float), m);
+             }
+@@ -754,13 +870,27 @@ void Mirror::Record(const WXL_VkStageContext& ctx) {
+                 boundBonesOffset = dr.bonesOffset;
+             }
+             if (p->wind) {
+-                d.CmdBindDescriptorSets(ctx.cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, p->layout, 3, 1, &dr.windSet, 0, nullptr);
+-                d.CmdPushConstants(ctx.cmd, p->layout, VK_SHADER_STAGE_VERTEX_BIT, 0, sizeof dr.windPush, dr.windPush);
++                if (boundWind != dr.windSet) {
++                    d.CmdBindDescriptorSets(ctx.cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, p->layout, 3, 1, &dr.windSet, 0, nullptr);
++                    boundWind = dr.windSet;
++                }
++                if (!pushed || std::memcmp(boundPush, dr.windPush, sizeof boundPush) != 0) {
++                    d.CmdPushConstants(ctx.cmd, p->layout, VK_SHADER_STAGE_VERTEX_BIT, 0, sizeof dr.windPush, dr.windPush);
++                    std::memcpy(boundPush, dr.windPush, sizeof boundPush);
++                    pushed = true;
++                }
++            }
++            // The pools' buffers are few and every draw binds them at offset 0: most draws share the last one's.
++            if (dr.vbCount && (boundVbs < dr.vbCount || std::memcmp(boundVb, dr.vbs, dr.vbCount * sizeof(VkBuffer)) != 0)) {
++                d.CmdBindVertexBuffers(ctx.cmd, 0, dr.vbCount, dr.vbs, zeros);
++                std::memcpy(boundVb, dr.vbs, dr.vbCount * sizeof(VkBuffer));
++                boundVbs = std::max(boundVbs, dr.vbCount);
+             }
+-            const VkDeviceSize zeros[4] = {};
+-            d.CmdBindVertexBuffers(ctx.cmd, 0, dr.vbCount, dr.vbs, zeros);
+             if (dr.indexed) {
+-                d.CmdBindIndexBuffer(ctx.cmd, dr.ib, 0, VK_INDEX_TYPE_UINT16);
++                if (boundIb != dr.ib) {
++                    d.CmdBindIndexBuffer(ctx.cmd, dr.ib, 0, VK_INDEX_TYPE_UINT16);
++                    boundIb = dr.ib;
++                }
+                 d.CmdDrawIndexed(ctx.cmd, dr.count, 1, dr.firstIndex, dr.vertexOffset, 0);
+             } else {
+                 d.CmdDraw(ctx.cmd, dr.count, 1, static_cast<uint32_t>(dr.vertexOffset), 0);
+@@ -769,6 +899,8 @@ void Mirror::Record(const WXL_VkStageContext& ctx) {
+         }
+         d.CmdEndRenderPass(ctx.cmd);
+         mirrored = true;
++        stats_.lastCulled = culled;
++        stats_.culled += culled;
+     }
+     if (!skyDrawn && !mirrored) return;
+     // The draws' bind tracking knows nothing of what was bound here (the chain also invalidates after its stages).
+@@ -792,6 +924,10 @@ void Mirror::Record(const WXL_VkStageContext& ctx) {
+     stats_.drawn += drawn;
+     stats_.lastDrawn = drawn;
+     stats_.lastCaptured = count;
++    if (g_gxGpuTimerWanted && stats_.frames % 200 == 0)   // Zeppelin ACI-480: while the perf log is on
++        wxl::ScriptMgr::Log(WXL_LOG_INFO, "cata water: mirror of frame %llu: %u of %u captured draw(s) drawn, %u left out (not in the water on screen), %u water box(es)%s",
++                            static_cast<unsigned long long>(ctx.serial), drawn, count, stats_.lastCulled, g_gxCataPlane.m_boxCount,
++                            g_gxCataPlane.m_boxesKnown ? "" : " (not known: all drawn)");
+     if (stats_.frames == 1) {
+         wxl::ScriptMgr::Log(WXL_LOG_INFO, "cata water: first mirror (frame %llu): water z %.2f, eye %.2f above it, %u of %u "
+                             "captured draw(s) mirrored into %ux%u, %s",
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/hd/CataMirror.h b/Engine/Source/Gx/CGxDeviceVulkan/hd/CataMirror.h
+index 6a4adc6d..bf385203 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/hd/CataMirror.h
++++ b/Engine/Source/Gx/CGxDeviceVulkan/hd/CataMirror.h
+@@ -35,8 +35,8 @@ public:
+         float mainToMirror[16]{};             ///< main clip -> mirror clip (row vectors), for the water's lookup
+     };
+     struct Stats {
+-        uint64_t frames = 0, drawn = 0, skipped = 0, noPlane = 0, noCapture = 0, skyFrames = 0, skyTexFrames = 0;   // HD: + tranche 3
+-        uint32_t lastDrawn = 0, lastCaptured = 0, pipelines = 0, failedPipelines = 0;
++        uint64_t frames = 0, drawn = 0, skipped = 0, culled = 0, noPlane = 0, noCapture = 0, skyFrames = 0, skyTexFrames = 0;   // HD: + tranche 3
++        uint32_t lastDrawn = 0, lastCaptured = 0, lastCulled = 0, pipelines = 0, failedPipelines = 0;
+     };
+ 
+     bool Initialize(const WXL_VkRenderApi* api);
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Internal.hpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Internal.hpp
+index 3e2ada56..3b28379b 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Internal.hpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Internal.hpp
+@@ -630,6 +630,7 @@ namespace wxlvk::vk::pipelines::detail
+         /// palette (its serial and count), so its bound is the same; computed again only when they move.
+         uint64_t    boundSerial                  = 0;
+         uint32_t    boundCount                   = 0;
++        float       boundReach                   = 0.0f;   ///< Zeppelin ACI-480: g_gxModelReach it was made with
+         bool        boundValid                   = false;
+         float       boundValue[4]                = {};
+ 
+diff --git a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Record.cpp b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Record.cpp
+index fa5bd3a5..15b7e54b 100644
+--- a/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Record.cpp
++++ b/Engine/Source/Gx/CGxDeviceVulkan/wxl/src/vulkan/pipelines/Record.cpp
+@@ -18,6 +18,7 @@
+ #include "vulkan/pipelines/Internal.hpp"
+ 
+ #include "native/render/WmoGroups.hpp"
++#include "Engine/Source/Gx/GxSeam.h"   // Zeppelin ACI-480: g_gxModelReach, g_gxDrawSphere
+ 
+ #include <intrin.h>
+ 
+@@ -337,8 +338,9 @@ namespace
+     void ModelBound(const Cmd& c, const PipelineEntry* entry, float out[4])
+     {
+         constexpr float    kModelReach = 30.0f;    ///< yd round a model's transforms its geometry is taken to stay within
++        constexpr float    kWindReach  = 8.0f;     ///< Zeppelin ACI-480: yd a swaying tree's crown may be blown past its own reach
+         constexpr float    kMaxRadius  = 250.0f;   ///< past this the bound is dropped (unknown)
+-        constexpr uint32_t kMaxBones   = 64;
++        constexpr uint32_t kMaxBones   = 256;     ///< Zeppelin ACI-480: every bone (was 64): with the exact reach a bone left out is geometry left out
+         out[0] = out[1] = out[2] = 0.0f;
+         out[3] = -1.0f;
+         if (!c.vertexRows || !entry->vrec) return;
+@@ -384,7 +386,11 @@ namespace
+             const float h = 0.5f * (hi[k] - lo[k]);
+             half2 += h * h;
+         }
+-        const float radius = std::sqrt(half2) + kModelReach * (scale > 1.0f ? scale : 1.0f);
++        // Zeppelin ACI-480: the model's own reach where the engine gives it (GxSeam.h g_gxModelReach, its farthest vertex from
++        // the origin): exact, so neither a small prop is taken for 60 yards of scenery nor a giant tree for less than it is.
++        const float radius = g_gxModelReach > 0.0f
++                                 ? std::sqrt(half2) + g_gxModelReach * scale + (entry->wind ? kWindReach * (scale > 1.0f ? scale : 1.0f) : 0.25f)
++                                 : std::sqrt(half2) + kModelReach * (scale > 1.0f ? scale : 1.0f);
+         if (radius < kMaxRadius) out[3] = radius;
+     }
+ 
+@@ -463,7 +469,7 @@ namespace
+             // changes, WritePalette's own test): a model's batches share it, so it is computed once for the run.
+             const bool palette = entry->bones && c.paletteRows && c.paletteBones >= 3
+                                  && (entry->vrec->inputMask & (1u << wxlvk::vk::manifest::kBlendWeight0)) != 0u;
+-            if (palette && s.boundValid && s.boundSerial == c.paletteSerial && s.boundCount == c.paletteBones)
++            if (palette && s.boundValid && s.boundSerial == c.paletteSerial && s.boundCount == c.paletteBones && s.boundReach == g_gxModelReach)
+                 std::memcpy(cd.bound, s.boundValue, sizeof cd.bound);
+             else
+             {
+@@ -473,11 +479,13 @@ namespace
+                 {
+                     s.boundSerial = c.paletteSerial;
+                     s.boundCount  = c.paletteBones;
++                    s.boundReach  = g_gxModelReach;
+                     std::memcpy(s.boundValue, cd.bound, sizeof cd.bound);
+                 }
+             }
+         }
+         else if (cd.mapobj && c.vertexRows) wxlvk::native::render::wmogroups::DrawBound(c.vertexRows, cd.bound);
++        else if (cd.terrain && g_gxDrawSphere[3] > 0.0f) std::memcpy(cd.bound, g_gxDrawSphere, sizeof cd.bound);   // Zeppelin ACI-480
+         cd.wind = 0u;
+         cd.windSet = VK_NULL_HANDLE;
+         if (entry->wind)
+diff --git a/Engine/Source/Gx/GxSeam.cpp b/Engine/Source/Gx/GxSeam.cpp
+index 3000618a..75bcf521 100644
+--- a/Engine/Source/Gx/GxSeam.cpp
++++ b/Engine/Source/Gx/GxSeam.cpp
+@@ -13,6 +13,8 @@ uint32_t g_gxMotionPart = 0;
+ void (*g_gxMotionForget)(const void* owner) = nullptr;
+ uint32_t g_gxPaletteRows = 0;                                   // Zeppelin ACI-480 (GxSeam.h)
+ uint32_t g_gxShadowList = 0;
++float g_gxModelReach = 0.0f;
++float g_gxDrawSphere[4] = {0.0f, 0.0f, 0.0f, -1.0f};
+ 
+ // Zeppelin F-234: the GPU frame time for the perf log (GxSeam.h).
+ bool (*g_gxGpuFrame)(GxGpuFrame* out) = nullptr;
+diff --git a/Engine/Source/Gx/GxSeam.h b/Engine/Source/Gx/GxSeam.h
+index a986d3f7..66c84e44 100644
+--- a/Engine/Source/Gx/GxSeam.h
++++ b/Engine/Source/Gx/GxSeam.h
+@@ -74,6 +74,18 @@ extern void (*g_gxMotionForget)(const void* owner);
+ extern uint32_t g_gxPaletteRows;
+ extern uint32_t g_gxShadowList;
+ 
++// Zeppelin ACI-480: how far the next draws reach, for the Cata water's mirror (which leaves out what its water cannot show).
++// g_gxModelReach: the farthest vertex of the model drawn from the model's own origin (yards, unscaled), set around a model
++// batch's draw; 0 = not known. g_gxDrawSphere: the bounding sphere of the terrain drawn, in the frame's VIEW space (xyz,
++// radius), set around a map chunk's draw; radius <= 0 = not known.
++extern float g_gxModelReach;
++extern float g_gxDrawSphere[4];
++
++struct GxModelReachScope {
++    explicit GxModelReachScope(float reach) { g_gxModelReach = reach; }
++    ~GxModelReachScope() { g_gxModelReach = 0.0f; }
++};
++
+ struct GxPaletteScope {
+     explicit GxPaletteScope(uint32_t rows) { g_gxPaletteRows = rows; }
+     ~GxPaletteScope() { g_gxPaletteRows = 0; }
+@@ -127,6 +139,12 @@ struct GxCataPlane {
+     float m_eyeZ;       // engine: the camera's world z when it chose (CWorldScene::s_activeWorldView)
+     uint32_t m_frame;   // engine: incremented at every choice
+     int32_t m_liquid;   // engine (Zeppelin I-480): some liquid is queued this frame; 0 = the water stages have nothing to do
++    // Zeppelin ACI-480: where the water that may show this frame's reflection lies: m_boxCount boxes of 6 floats (min xyz,
++    // max xyz), relative to the camera, along the world's axes, widened by the farthest the material moves its lookup. The
++    // device draws only what reflects there. m_boxesKnown 0 = not known, the whole mirror is drawn. Valid this frame only.
++    const float* m_boxes;
++    uint32_t m_boxCount;
++    int32_t m_boxesKnown;
+ };
+ 
+ extern GxCataPlane g_gxCataPlane;
+diff --git a/Engine/Source/Model2/CM2SceneRender.cpp b/Engine/Source/Model2/CM2SceneRender.cpp
+index 4cd2b003..b4a9ea22 100644
+--- a/Engine/Source/Model2/CM2SceneRender.cpp
++++ b/Engine/Source/Model2/CM2SceneRender.cpp
+@@ -473,6 +473,7 @@ void CM2SceneRender::DrawBatch() {
+         ~MotionScope() { g_gxMotionOwner = nullptr; }
+     } motionScope(this->m_curModel, static_cast<uint32_t>(reinterpret_cast<uintptr_t>(this->m_curBatch) >> 2));   // the batch: stable in the shared data
+     GxPaletteScope paletteScope(3 * this->m_curSkinSection->m_boneCount); // Zeppelin ACI-480 (GxSeam.h)
++    GxModelReachScope reachScope(this->m_curShared->ZepReach());          // Zeppelin ACI-480 (GxSeam.h)
+ 
+     CGxBatch batch;
+     batch.m_primType = GxPrim_Triangles;
+@@ -675,6 +676,7 @@ void CM2SceneRender::DrawBatchDoodad(M2Element* elements, uint32_t* indices) {
+             batch.m_count = instances * this->m_curSkinSection->m_indexCount;
+             batch.m_maxIndex = static_cast<uint16_t>(instances * this->m_curShared->m_skinData->m_vertices.m_count - 1);
+             GxPaletteScope paletteScope(3 * registers); // Zeppelin ACI-480 (GxSeam.h)
++            GxModelReachScope reachScope(this->m_curShared->ZepReach());
+             g_theGxDevicePtr->Draw(&batch, 1);
+         }
+     } else {
+diff --git a/Engine/Source/Model2/M2Shared.cpp b/Engine/Source/Model2/M2Shared.cpp
+index 9606e656..1fd97c67 100644
+--- a/Engine/Source/Model2/M2Shared.cpp
++++ b/Engine/Source/Model2/M2Shared.cpp
+@@ -1551,6 +1551,24 @@ CM2Shared::CM2Shared(CM2Cache* cache) {
+     this->m_zepRetailAlphaKey = 0; // Zeppelin I-471
+ }
+ 
++// Zeppelin ACI-480: not in the original (M2Shared.h m_zepReach). The bind pose's farthest vertex from the origin: a bone moves
++// its vertices to no more than this times its scale from where it puts the origin.
++float CM2Shared::ZepReach() {
++    if (this->m_zepReach == 0.0f && this->m_data) {
++        float far2 = 0.0f;
++
++        for (uint32_t i = 0; i < this->m_data->m_vertices.m_count; i++) {
++            const C3Vector& p = this->m_data->m_vertices[i].m_position;
++            const float d2 = p.x * p.x + p.y * p.y + p.z * p.z;
++            far2 = d2 > far2 ? d2 : far2;
++        }
++
++        this->m_zepReach = far2 > 0.0f && far2 < 1.0e8f ? sqrtf(far2) : -1.0f;
++    }
++
++    return this->m_zepReach > 0.0f ? this->m_zepReach : 0.0f;
++}
++
+ // INLINED
+ int32_t M2Init(uint8_t* base, uint32_t size, M2Data& data) {
+     if (reinterpret_cast<uint8_t*>(&data) < base || reinterpret_cast<uint8_t*>(&data + 1) > base + size) {
+diff --git a/Engine/Source/Model2/M2Shared.h b/Engine/Source/Model2/M2Shared.h
+index b0524cb1..11e7de71 100644
+--- a/Engine/Source/Model2/M2Shared.h
++++ b/Engine/Source/Model2/M2Shared.h
+@@ -72,6 +72,8 @@ class CM2Shared {
+     /* 0198 */ uint16_t m_billboardBoneCount;
+     /* 019C */ uint32_t m_lastUsedTime;
+     /* 01A0 */ TSLink<CM2Shared> m_updateLink;
++    float m_zepReach = 0.0f; // Zeppelin ACI-480: the farthest vertex from the model's origin; 0 = not measured yet, < 0 = unknown
++    float ZepReach();        // > 0, or 0 when it is not known
+     uint8_t m_zepRetailAlphaKey; // Zeppelin I-471: alpha key at 128 (retail), see M2AlphaKey.h
+ 
+     static void LoadFailedCallback(void* param);
+diff --git a/WoW/Source/WorldClient/HD/HdCataMirror.cpp b/WoW/Source/WorldClient/HD/HdCataMirror.cpp
+index ff9b4148..2d6631e6 100644
+--- a/WoW/Source/WorldClient/HD/HdCataMirror.cpp
++++ b/WoW/Source/WorldClient/HD/HdCataMirror.cpp
+@@ -7,6 +7,8 @@
+ #include <climits>
+ #include <cmath>
+ #include <map>
++#include <set>
++#include <vector>
+ #include "Engine/Source/ConsoleBase/ConsoleVar.h"
+ #include "Engine/Source/ConsoleBase/Types.h"
+ #include "Engine/Source/Gx/GxSeam.h"
+@@ -152,10 +154,65 @@ namespace {
+         }
+         return false;
+     }
++
++    // Zeppelin ACI-480: the boxes of the water that may show the reflection (GxCataPlane::m_boxes), so the device draws only
++    // what is reflected there instead of the whole captured world. Taken are all the queued liquids at the plane's height,
++    // whatever their material (HdCataWater.cpp gives the mirror to those within kPlaneMatch, 0.25 yards, of it).
++    // The material looks the mirror up at P + 20 lerp(V, (-N.xy, 0), t), projected: V the unit view ray, N the rippled
++    // normal, t = 0.55 + 0.45 V.N at most. The part along V leaves the screen position alone, the rest moves it sideways by
++    // under kLookup yards at the water's own distance even for normals 50 degrees off.
++    // hdCataMirrorWaterOnly 0 = the whole mirror (A/B only, same picture).
++    const float kLookup = 14.0f;     // yards, along the ground
++    const float kHeightSlack = 1.5f; // yards, up and down
++    CVar* s_waterOnly = nullptr;
++    std::vector<float> s_boxes;
++
++    void WaterBoxes(GxCataPlane& plane, const C3Vector& camera) {
++        s_boxes.clear();
++        plane.m_boxes = nullptr;
++        plane.m_boxCount = 0;
++        plane.m_boxesKnown = 0;
++        if (!s_waterOnly) s_waterOnly = CVar::Register("hdCataMirrorWaterOnly", "HD: 1 = the Cataclysm water's reflection draws only what the water on screen can show, 0 = everything in view (same picture, slower)", 1, "1", nullptr, CATEGORY_GRAPHICS, false, nullptr, false);
++        if (!plane.m_valid || !s_waterOnly || !s_waterOnly->m_intValue) return;
++        auto add = [&](const CAaBox& box) {
++            if (!std::isfinite(box.b.x + box.b.y + box.b.z + box.t.x + box.t.y + box.t.z)) return false;
++            if (plane.m_height < box.b.z - 0.5f || plane.m_height > box.t.z + 0.5f) return true; // another height: never the mirror
++            const float b[6] = {box.b.x - camera.x - kLookup, box.b.y - camera.y - kLookup, plane.m_height - camera.z - kHeightSlack,
++                                box.t.x - camera.x + kLookup, box.t.y - camera.y + kLookup, plane.m_height - camera.z + kHeightSlack};
++            s_boxes.insert(s_boxes.end(), b, b + 6);
++            return true;
++        };
++        static std::set<const Liquid::CInstance*> seen;
++        seen.clear();
++        for (CChunkLiquid* water = CMap::s_mapChunkLiquidUpdateList.Head(); water;
++             water = CMap::s_mapChunkLiquidUpdateList.Next(water)) {
++            if (!water->m_instance || !water->m_instance->m_queued) continue;
++            if (!water->m_owner) return;
++            CAaBox box;
++            water->GetAaBox(box);
++            if (!add(box)) return;
++            seen.insert(water->m_instance);
++        }
++        if (CWorldScene::s_liquidRenderer) {
++            for (const auto& queued : CWorldScene::s_liquidRenderer->m_instances) {
++                for (uint32_t i = 0; i < queued.m_count; i++) {
++                    const Liquid::CInstance* instance = queued.m_data[i];
++                    if (!instance || !instance->m_queued || seen.count(instance)) continue;
++                    CAaBox box;
++                    if (!HD::CataMirrorMeshWaterBox(instance->m_geomFactory, instance->m_transform, box) || !add(box)) return; // unknown water: the whole mirror
++                }
++            }
++        }
++        plane.m_boxes = s_boxes.data();
++        plane.m_boxCount = static_cast<uint32_t>(s_boxes.size() / 6);
++        plane.m_boxesKnown = 1;
++    }
+ }
+ 
+ void HD::CataMirrorChoosePlane() {
+     GxCataPlane& plane = g_gxCataPlane;
++    plane.m_boxesKnown = 0;
++    plane.m_boxCount = 0;
+     if (!plane.m_wanted) {
+         plane.m_valid = 0;
+         plane.m_liquid = 0;
+@@ -255,6 +312,7 @@ void HD::CataMirrorChoosePlane() {
+     }
+     s_chosenAt = camera;
+     s_chosenDir = direction;
++    WaterBoxes(plane, camera); // Zeppelin ACI-480
+ }
+ 
+ void HD::CataMirrorWidenCulling() {
+diff --git a/WoW/Source/WorldClient/World.cpp b/WoW/Source/WorldClient/World.cpp
+index 45a73371..4b71fbb2 100644
+--- a/WoW/Source/WorldClient/World.cpp
++++ b/WoW/Source/WorldClient/World.cpp
+@@ -3752,6 +3752,10 @@ void CWorldScene::CullDoodads(CSortEntry* entry, uint16_t fadeLevel) {
+ void CWorldScene::RenderChunksSinglePass() {
+     TSExplicitList<CMapRenderChunk, offsetof(CMapRenderChunk, m_renderChunkLink)> singlePassList;
+ 
++    // Zeppelin ACI-480: the chunks' spheres in view space for the Cata water's mirror (GxSeam.h g_gxDrawSphere)
++    C44Matrix sphereView;
++    GxXformView(sphereView);
++
+     for (uint32_t pass = 0; pass < 4; pass++) {
+         switch (pass) {
+             case 0:
+@@ -3783,6 +3787,14 @@ void CWorldScene::RenderChunksSinglePass() {
+                 CMapRenderChunk* next = list.RawNext(renderChunk);
+                 renderChunk->RenderSetup(1);
+ 
++                if (g_gxCataPlane.m_wanted) { // Zeppelin ACI-480
++                    const C3Vector rel = renderChunk->m_sphere.c - CWorldScene::s_activeWorldView;
++                    g_gxDrawSphere[0] = rel.x * sphereView.a0 + rel.y * sphereView.b0 + rel.z * sphereView.c0;
++                    g_gxDrawSphere[1] = rel.x * sphereView.a1 + rel.y * sphereView.b1 + rel.z * sphereView.c1;
++                    g_gxDrawSphere[2] = rel.x * sphereView.a2 + rel.y * sphereView.b2 + rel.z * sphereView.c2;
++                    g_gxDrawSphere[3] = renderChunk->m_sphere.r + 1.0f;
++                }
++
+                 if (CWorld::enables & Enable_Chunks) {
+                     if (CMapRenderChunk::s_currentShaderX[layers - 1]) {
+                         if (CMap::enableTerrainShaderVertex) {
+@@ -3795,6 +3807,7 @@ void CWorldScene::RenderChunksSinglePass() {
+                     }
+                 }
+ 
++                g_gxDrawSphere[3] = -1.0f; // Zeppelin ACI-480
+                 renderChunk->m_renderChunkLink.Unlink();
+ 
+                 if (CWorld::enables & Enable_ShowNormals) {
+-- 
+2.34.1
+
