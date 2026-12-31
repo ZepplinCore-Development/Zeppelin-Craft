@@ -1,0 +1,24 @@
+{
+ "key": "mining_picks",
+ "kicker": "New feature",
+ "title": "Mining Picks",
+ "opener": "Miners can now earn four Mining Picks that cut mining time by up to 60% and can find extra ore.",
+ "blurb": "Miners can now earn four Mining Picks through quests. Keep your pick in your bags while you mine ore veins, or creatures that can be mined.",
+ "points": [
+  "New quests at Mining skill 75 and 225 from trainers in the capital cities, at 300 in Hellfire Peninsula and at 375 in Dalaran",
+  "Bring 20 each of two ores and trade in your old pick, starting with the Basic Mining Pick",
+  "Only your best pick counts",
+  "Lost your pick? Mining suppliers sell replacements for the ones you have earned"
+ ],
+ "panels": [
+  {
+   "tiers": [
+    {"entry": 57700, "points": ["-15% mining time", "10% chance of extra ore"]},
+    {"entry": 57701, "points": ["-30% mining time", "20% chance of extra ore"]},
+    {"entry": 57702, "points": ["-45% mining time", "30% chance of extra ore"]},
+    {"entry": 57703, "points": ["-60% mining time", "40% chance of extra ore"]}
+   ]
+  }
+ ],
+ "issue": "ACF-001C"
+}
