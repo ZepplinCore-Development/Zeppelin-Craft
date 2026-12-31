@@ -33,7 +33,8 @@ from typing import Dict, List, Optional, Set, Tuple
 CORE = Path('/workspace/project/Zeppelin-Core')
 SCRIPT_DIRS = [CORE / 'src' / 'server' / 'scripts', CORE / 'modules']
 CAST_ACTIONS = (11, 85, 86, 134)          # CAST, SELF_CAST, CROSS_CAST, INVOKER_CAST
-CAST_CALL = re.compile(r'\b(?:CastSpell|CastCustomSpell|\w*DoCast\w*|DoSpellAttackIfReady|AddAura)\s*\(([^;]*?)\)\s*;', re.S)
+CAST_CALL = re.compile(r'\b(?:CastSpell|CastCustomSpell|\w*DoCast\w*|DoSpellAttackIfReady|AddAura)\s*\(([^;]*?)\)\s*'
+                       r'(?:;|[=!]=\s*SPELL_CAST_OK\s*\)\s*\{)', re.S)     # `if (CastSpell(..) == SPELL_CAST_OK) { n++;` (Loatheb's Doom)
 SPELL_IDENT = re.compile(r'\b(SPELL_\w+)\b')
 ENUM_VALUE = re.compile(r'\b(SPELL_\w+)\s*=\s*(\d+)\b')
 LITERAL_ID = re.compile(r'(?:^|[,(]\s*)(\d{3,7})\s*(?:[,)]|$)')
