@@ -1,0 +1,24 @@
+{
+ "key": "item_balancing",
+ "kicker": "Improvement",
+ "title": "Old Items, Less Hassle",
+ "opener": "A handful of older items lost the limits that made them a chore, and the Manual Crowd Pummeler never runs out.",
+ "blurb": "A handful of older items have been reworked, so they are worth keeping and easier to use.",
+ "points": [
+  "Manual Crowd Pummeler (Gnomeregan) has no charges, so it never runs out",
+  "Harbinger of Doom (Naxxramas) is no longer Unique-Equipped, so you can wear two",
+  "Security DELTA Data Access Cards and Chipped Power Cores are no longer Unique",
+  "The epic gems from Ornate Gem Caches no longer bind, so you can trade or sell them"
+ ],
+ "panels": [
+  {
+   "items": [{"entry": 9449, "with": []}, {"entry": 17739, "with": []}],
+   "caption": "New: a shorter cooldown (left) and Strength (right)"
+  },
+  {
+   "items": [{"entry": 23044, "with": []}, {"entry": 22754, "with": []}],
+   "caption": "New: attack power in place of hit (left) and a shorter cooldown (right)"
+  }
+ ],
+ "issue": "ACF-056"
+}
