@@ -17,8 +17,9 @@ UPDATE spell SET attributes = 128, attributes_ex_1 = 268437504 WHERE id IN (9120
 -- Alchemist's 45051 and Crazy Alchemist's 53750. Bit 8 boosts effect 1 only.
 UPDATE spell SET spell_class_mask_1 = 16 WHERE id IN (2370, 2599, 2600, 11387, 18832, 19199, 22729, 28517, 45051, 53750, 53761, 61371);
 
--- Mythical Mana Potion's spell (I-672): the generated row has mask 0. Bit 4 = mana potions.
-UPDATE spell SET spell_class_mask_1 = 4 WHERE id = 78990;
+-- Bit 4 = mana potions. Mythical Mana Potion 78990 (I-672): the generated row has mask 0.
+-- Fel Mana 38929: stock mask 0; effect 1 is the periodic mana, which bit 4 boosts.
+UPDATE spell SET spell_class_mask_1 = 4 WHERE id IN (38929, 78990);
 
 -- Alchemist's Stone: +40% ALL_EFFECTS on the rejuvenation-potion bit (effect 2 mask = b_1)
 UPDATE spell SET
