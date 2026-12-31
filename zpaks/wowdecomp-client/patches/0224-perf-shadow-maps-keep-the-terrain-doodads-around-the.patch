@@ -1,0 +1,774 @@
+From 03aec80cebd35ee720fe8de98c9a4d36659aa051 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Thu, 31 Dec 2026 11:21:47 +0800
+Subject: [PATCH] perf: shadow maps keep the terrain doodads around them in a
+ list, cheaper sort and leaf cards (ACI-480)
+
+- QueryTerrainBand: chunks and link lists are walked only when a map leaves its surroundings or a terrain doodad
+  is linked, unlinked, freed or gets other bounds; every other frame tests a compact list
+- the caster gather, the bone copy and the billboard pass ask for memory further ahead
+- CModelBatchList::Optimize sorts 16-byte keys and moves the batches once, same order
+- HdShadowBillboards inverts a bone only when another bone hangs under it
+- C44Matrix product: a row at a time
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
+---
+ Engine/Source/Model2/M2Model.cpp        |  69 +++++-
+ Engine/Source/Model2/M2Model.h          |   3 +
+ Engine/Source/Tempest/C44Matrix.cpp     |  32 +--
+ WoW/Source/WorldClient/Map.cpp          |   8 +
+ WoW/Source/WorldClient/MapArea.cpp      |   2 +
+ WoW/Source/WorldClient/MapChunk.cpp     |   2 +
+ WoW/Source/WorldClient/MapDoodadDef.cpp |   3 +
+ WoW/Source/WorldClient/MapEntity.cpp    |   1 +
+ WoW/Source/WorldClient/MapLoad.h        |   3 +-
+ WoW/Source/WorldClient/ShadowQuery.cpp  | 308 +++++++++++++-----------
+ WoW/Source/WorldClient/ShadowQuery.h    |   6 +
+ 11 files changed, 278 insertions(+), 159 deletions(-)
+
+diff --git a/Engine/Source/Model2/M2Model.cpp b/Engine/Source/Model2/M2Model.cpp
+index 198512ec..e1dfc656 100644
+--- a/Engine/Source/Model2/M2Model.cpp
++++ b/Engine/Source/Model2/M2Model.cpp
+@@ -5,6 +5,7 @@
+ #include <cstdint>
+ #include <cstring>
+ #include <new>
++#include <vector>
+ #include <xmmintrin.h>
+ #if defined(_MSC_VER)
+ #include <malloc.h>
+@@ -2967,14 +2968,14 @@ void CM2Model::RenderModelBatchesForProjectedTexture() {
+ // Zeppelin ACI-480: a shadow list visits thousands of models once each; ask for the ones ahead while this one is drawn.
+ // bone = the first bone this section reads, a good guess for the next copies of the same model.
+ static inline void PrefetchShadowCaster(const CModelBatchList& list, uint32_t index, uint32_t bone) {
+-    if (index + 8 < list.m_count) {
+-        const CM2Model* model = list.m_batches[index + 8].m_model;
++    if (index + 16 < list.m_count) {
++        const CM2Model* model = list.m_batches[index + 16].m_model;
+         _mm_prefetch(reinterpret_cast<const char*>(&model->m_boneMatrices), _MM_HINT_T0);
+         _mm_prefetch(reinterpret_cast<const char*>(&model->m_optGeo), _MM_HINT_T0);
+     }
+ 
+-    if (index + 4 < list.m_count) {
+-        const C44Matrix* bones = list.m_batches[index + 4].m_model->m_boneMatrices;
++    if (index + 7 < list.m_count) {
++        const C44Matrix* bones = list.m_batches[index + 7].m_model->m_boneMatrices;
+ 
+         if (bones) {
+             _mm_prefetch(reinterpret_cast<const char*>(&bones[bone].a0), _MM_HINT_T0);
+@@ -3046,7 +3047,15 @@ void CM2Model::RenderBatchShadowMap(int32_t untextured, M2Batch* batch, const CM
+                 const C44Matrix* bones = model->m_boneMatrices;
+                 PrefetchShadowCaster(list, done + index + n, boneCount ? boneCombos[0] : 0);
+ 
++                for (uint32_t i = 1; i < boneCount && i < 12; i++) { // the first bones all at once, then one ahead for each copied
++                    _mm_prefetch(reinterpret_cast<const char*>(&bones[boneCombos[i]].a0), _MM_HINT_T0);
++                }
++
+                 for (uint32_t i = 0; i < boneCount; i++) {
++                    if (i + 12 < boneCount) {
++                        _mm_prefetch(reinterpret_cast<const char*>(&bones[boneCombos[i + 12]].a0), _MM_HINT_T0);
++                    }
++
+                     // Zeppelin ACI-480: the first three columns, as rows (stock: twelve single floats)
+                     const C44Matrix& bone = bones[boneCombos[i]];
+                     __m128 a = _mm_loadu_ps(&bone.a0);
+@@ -7043,7 +7052,36 @@ static bool CanCombineBatches(const CModelBatch& a, const CModelBatch& b) {
+ // VERIFY: 01820d35 manual
+ // OFFSET: 0x00832DD0
+ void CModelBatchList::Optimize() {
+-    std::sort(this->m_batches, this->m_batches + this->m_count, SModelBatchLessThan());
++    // Zeppelin ACI-480: SModelBatchLessThan's groups, sorted as small keys: the influences, the geometry (its own, or the
++    // shared one when it has none of its own), the batch; equal ones stay as gathered. The batches move once, at the end.
++    struct Key {
++        uint64_t group;
++        uint32_t index;
++
++        bool operator<(const Key& other) const {
++            return this->group != other.group ? this->group < other.group : this->index < other.index;
++        }
++    };
++
++    static std::vector<Key> s_keys;
++    static std::vector<CModelBatch> s_sorted;
++    s_keys.resize(this->m_count);
++    s_sorted.resize(this->m_count);
++
++    for (uint32_t i = 0; i < this->m_count; i++) {
++        const CModelBatch& batch = this->m_batches[i];
++        const uint64_t geometry = reinterpret_cast<uintptr_t>(batch.m_geometry ? batch.m_geometry : batch.m_sharedKey) >> 3 & 0xFFFFFFFFFFFull; // 47 bits of address
++        s_keys[i].group = static_cast<uint64_t>(batch.m_influences & 0x7) << 61 | static_cast<uint64_t>(batch.m_geometry != nullptr) << 60 | geometry << 16 | (batch.m_batchIndex & 0xFFFF);
++        s_keys[i].index = i;
++    }
++
++    std::sort(s_keys.begin(), s_keys.end());
++
++    for (uint32_t i = 0; i < this->m_count; i++) {
++        s_sorted[i] = this->m_batches[s_keys[i].index];
++    }
++
++    std::copy(s_sorted.begin(), s_sorted.end(), this->m_batches);
+ 
+     for (uint32_t i = 0; i < this->m_count; i += this->m_batches[i].m_count) {
+         CModelBatch* batch = &this->m_batches[i];
+@@ -7909,6 +7947,27 @@ uint32_t CM2Model::BuildShadowGroups(uint32_t indexCount) {
+     return indexCount;
+ }
+ 
++// Zeppelin ACI-480
++void CM2Model::PrefetchShadowGather() const {
++    auto prefetch = [](const void* address) { _mm_prefetch(static_cast<const char*>(address), _MM_HINT_T0); };
++    prefetch(&this->m_fFlags);
++    prefetch(&this->m_shared);
++    prefetch(&this->m_boneMatrices); // m_skinSections, m_colors and m_textureWeights lie beside it
++    prefetch(&this->m_worldTransform.a0);
++    prefetch(&this->m_worldTransform.d3);
++    prefetch(&this->m_alpha);
++    prefetch(&this->m_optGeo);
++}
++
++void CM2Model::PrefetchShadowGatherParts() const {
++    auto prefetch = [](const void* address) { _mm_prefetch(static_cast<const char*>(address), _MM_HINT_T0); };
++    prefetch(this->m_boneMatrices);
++    prefetch(this->m_skinSections);
++    prefetch(this->m_textureWeights);
++    prefetch(this->m_bones);
++    prefetch(this->m_optGeo);
++}
++
+ // VERIFY: 3596777a manual
+ // OFFSET: 0x00834660
+ void CM2Model::GatherModelBatchesShadowMap(CModelBatchList& untextured, CModelBatchList& textured) {
+diff --git a/Engine/Source/Model2/M2Model.h b/Engine/Source/Model2/M2Model.h
+index 48a2bf3d..4d1ca3df 100644
+--- a/Engine/Source/Model2/M2Model.h
++++ b/Engine/Source/Model2/M2Model.h
+@@ -309,6 +309,9 @@ class CM2Model {
+     void Animate();
+     void AttachToScene(CM2Scene* scene);
+     void AttachToSceneRecursive(CM2Scene* scene);
++    // Zeppelin ACI-480: ask for the memory GatherModelBatchesShadowMap reads: first the model, some models later its arrays
++    void PrefetchShadowGather() const;
++    void PrefetchShadowGatherParts() const;
+     void GatherModelBatchesShadowMap(CModelBatchList& untextured, CModelBatchList& textured);
+     uint32_t GetBillboardBoneCount() const;
+     void CallCallbacks();
+diff --git a/Engine/Source/Tempest/C44Matrix.cpp b/Engine/Source/Tempest/C44Matrix.cpp
+index 0e05034f..c3f61e3c 100644
+--- a/Engine/Source/Tempest/C44Matrix.cpp
++++ b/Engine/Source/Tempest/C44Matrix.cpp
+@@ -1,4 +1,5 @@
+ #include <cmath>
++#include <xmmintrin.h>
+ #include "Engine/Source/Tempest/C33Matrix.h"
+ #include "Engine/Source/Tempest/C34Matrix.h"
+ #include "Engine/Source/Tempest/C44Matrix.h"
+@@ -261,23 +262,22 @@ C44Matrix operator+(const C44Matrix& l, const C44Matrix& r) {
+ // VERIFY: 11dc36b4 auto
+ // OFFSET: 0x004C1F00
+ C44Matrix operator*(const C44Matrix& l, const C44Matrix& r) {
++    // Zeppelin ACI-480: a row at a time (stock: sixteen sums of single floats, in the same precision)
+     C44Matrix result;
+-    result.a0 = r.c0 * l.a2 + l.a1 * r.b0 + l.a3 * r.d0 + l.a0 * r.a0;
+-    result.a1 = r.c1 * l.a2 + l.a1 * r.b1 + r.a1 * l.a0 + r.d1 * l.a3;
+-    result.a2 = l.a1 * r.b2 + l.a3 * r.d2 + r.a2 * l.a0 + l.a2 * r.c2;
+-    result.a3 = r.c3 * l.a2 + r.a3 * l.a0 + l.a1 * r.b3 + r.d3 * l.a3;
+-    result.b0 = l.b1 * r.b0 + r.c0 * l.b2 + l.b3 * r.d0 + l.b0 * r.a0;
+-    result.b1 = l.b1 * r.b1 + r.c1 * l.b2 + r.d1 * l.b3 + l.b0 * r.a1;
+-    result.b2 = r.d2 * l.b3 + l.b2 * r.c2 + l.b1 * r.b2 + l.b0 * r.a2;
+-    result.b3 = l.b1 * r.b3 + r.d3 * l.b3 + r.c3 * l.b2 + l.b0 * r.a3;
+-    result.c0 = l.c1 * r.b0 + r.c0 * l.c2 + l.c3 * r.d0 + l.c0 * r.a0;
+-    result.c1 = l.c1 * r.b1 + r.d1 * l.c3 + r.c1 * l.c2 + l.c0 * r.a1;
+-    result.c2 = l.c3 * r.d2 + l.c2 * r.c2 + l.c1 * r.b2 + l.c0 * r.a2;
+-    result.c3 = l.c1 * r.b3 + r.d3 * l.c3 + r.c3 * l.c2 + l.c0 * r.a3;
+-    result.d0 = l.d1 * r.b0 + r.c0 * l.d2 + l.d3 * r.d0 + l.d0 * r.a0;
+-    result.d1 = l.d1 * r.b1 + r.d1 * l.d3 + r.c1 * l.d2 + l.d0 * r.a1;
+-    result.d2 = l.d3 * r.d2 + l.d2 * r.c2 + l.d1 * r.b2 + l.d0 * r.a2;
+-    result.d3 = l.d1 * r.b3 + r.d3 * l.d3 + r.c3 * l.d2 + l.d0 * r.a3;
++    const __m128 a = _mm_loadu_ps(&r.a0);
++    const __m128 b = _mm_loadu_ps(&r.b0);
++    const __m128 c = _mm_loadu_ps(&r.c0);
++    const __m128 d = _mm_loadu_ps(&r.d0);
++    const float* row = &l.a0;
++    float* out = &result.a0;
++
++    for (uint32_t i = 0; i < 4; i++, row += 4, out += 4) {
++        const __m128 v = _mm_loadu_ps(row);
++        const __m128 ab = _mm_add_ps(_mm_mul_ps(_mm_shuffle_ps(v, v, 0x00), a), _mm_mul_ps(_mm_shuffle_ps(v, v, 0x55), b));
++        const __m128 cd = _mm_add_ps(_mm_mul_ps(_mm_shuffle_ps(v, v, 0xAA), c), _mm_mul_ps(_mm_shuffle_ps(v, v, 0xFF), d));
++        _mm_storeu_ps(out, _mm_add_ps(ab, cd));
++    }
++
+     return result;
+ }
+ 
+diff --git a/WoW/Source/WorldClient/Map.cpp b/WoW/Source/WorldClient/Map.cpp
+index 2451c286..92c9b969 100644
+--- a/WoW/Source/WorldClient/Map.cpp
++++ b/WoW/Source/WorldClient/Map.cpp
+@@ -1,4 +1,5 @@
+ #include "WoW/Source/WorldClient/HD/HdFog.h" // Zeppelin I-440: IsLightRayProp
++#include "WoW/Source/WorldClient/ShadowQuery.h"
+ #include "WoW/Source/WorldClient/HD/HdCataHorizonIndex.h"
+ #include "WoW/Source/WorldClient/HD/HdCataWmoStreaming.h"
+ #include "WoW/Source/WorldClient/HD/HdCataRenderPerf.h"
+@@ -3195,6 +3196,7 @@ CMapDoodadDef* CMap::AllocDoodadDef() {
+ // VERIFY: ef01a812 manual
+ // OFFSET: 0x007C0240
+ void CMap::FreeDoodadDef(CMapDoodadDef* doodadDef) {
++    CShadowQuery::TerrainDoodadsChanged(); // Zeppelin ACI-480
+     SI2::StopSound(&doodadDef->m_soundKitObject, 0, -1.0f, 1);
+     doodadDef->m_lameAssLink.Unlink();
+     CMap::doodadDefHash.Unlink(doodadDef);
+@@ -3423,6 +3425,10 @@ CChunkLiquid* CMap::AllocChunkLiquid() {
+ // VERIFY: c9309208 manual
+ // OFFSET: 0x007C09F0
+ void CMap::FreeBaseObjLink(CMapBaseObjLink* link) {
++    if (link->m_owner->m_type & 0x40) {
++        CShadowQuery::TerrainDoodadsChanged(); // Zeppelin ACI-480
++    }
++
+     link->m_ownerLink.Unlink();
+     link->m_refLink.Unlink();
+     link->m_owner->m_refCount--;
+@@ -3635,6 +3641,7 @@ bool CMap::LinkObjectToMapExterior(CMapStaticEntity* object) {
+                 }
+             } else if (object->m_type & 0x40) {
+                 chunk->m_doodadDefLinkList.LinkToTail(link);
++                CShadowQuery::TerrainDoodadsChanged(); // Zeppelin ACI-480
+             }
+ 
+             object->m_flags = static_cast<MapObjFlag>(object->m_flags | MAPOBJ_FLAG_EXTERIOR);
+@@ -6484,6 +6491,7 @@ void CMap::UpdateDoodadDefBounds(CMapDoodadDef* doodadDef) {
+     doodadDef->m_staticFlags &= ~0x1u;
+     doodadDef->m_flags = static_cast<MapObjFlag>((doodadDef->m_flags & 0xFFFFFFF8) | MAPOBJ_FLAG_UNPLACED);
+     CMap::LinkStaticEntity(doodadDef);
++    CShadowQuery::TerrainDoodadChanged(doodadDef); // Zeppelin ACI-480
+     doodadDef->ExtendChunkBounds();
+     CMap::doodadDefList.LinkToTail(doodadDef);
+ }
+diff --git a/WoW/Source/WorldClient/MapArea.cpp b/WoW/Source/WorldClient/MapArea.cpp
+index 314bae20..6c888916 100644
+--- a/WoW/Source/WorldClient/MapArea.cpp
++++ b/WoW/Source/WorldClient/MapArea.cpp
+@@ -7,6 +7,7 @@
+ #include "Engine/Source/Services/Texture.h"
+ #include "Engine/Source/Gx/CGxDevice/CGxDevice.h"
+ #include "WoW/Source/WorldClient/CMapBaseObjLink.h"
++#include "WoW/Source/WorldClient/ShadowQuery.h"
+ #include "WoW/Source/WorldClient/Map.h"
+ #include "WoW/Source/WorldClient/MapChunk.h"
+ #include "WoW/Source/WorldClient/MapRenderChunk.h"
+@@ -360,6 +361,7 @@ void CMapArea::AsyncCallback(void* param) {
+ 
+     AsyncFileReadDestroyObject(area->m_asyncObject);
+     area->m_asyncObject = nullptr;
++    CShadowQuery::TerrainDoodadsChanged(); // Zeppelin ACI-480
+     area->m_file = nullptr;
+ }
+ 
+diff --git a/WoW/Source/WorldClient/MapChunk.cpp b/WoW/Source/WorldClient/MapChunk.cpp
+index 8e145595..aa1f3a41 100644
+--- a/WoW/Source/WorldClient/MapChunk.cpp
++++ b/WoW/Source/WorldClient/MapChunk.cpp
+@@ -1,5 +1,6 @@
+ #include "MapChunk.h"
+ #include "WoW/Source/WorldClient/DetailDoodad.h"
++#include "WoW/Source/WorldClient/ShadowQuery.h"
+ #include "WoW/Source/WorldClient/CDetailDoodadData.h"
+ #include "Engine/Source/Tempest/CRandom.h"
+ #include "Engine/Source/Tempest/C3Ray.h"
+@@ -1009,6 +1010,7 @@ void CMapChunk::CreateRefs(CMapArea* area, uint32_t* mcrfPtr, uint32_t doodadRef
+         CMapBaseObjLink* link = CMap::AllocBaseObjLink(doodadDef);
+         link->m_ref = this;
+         this->m_doodadDefLinkList.LinkToTail(link);
++        CShadowQuery::TerrainDoodadsChanged(); // Zeppelin ACI-480
+         doodadDef->m_diffuseLightScale = 1.0f;
+         doodadDef->m_flags = static_cast<MapObjFlag>(doodadDef->m_flags | MAPOBJ_FLAG_EXTERIOR);
+ 
+diff --git a/WoW/Source/WorldClient/MapDoodadDef.cpp b/WoW/Source/WorldClient/MapDoodadDef.cpp
+index 28aba0ec..b2f6896e 100644
+--- a/WoW/Source/WorldClient/MapDoodadDef.cpp
++++ b/WoW/Source/WorldClient/MapDoodadDef.cpp
+@@ -6,6 +6,7 @@
+ #include "Engine/Source/Tempest/C3Vector.h"
+ #include "Engine/Source/Tempest/CAaSphere.h"
+ #include "WoW/Source/WorldClient/CMapBaseObjLink.h"
++#include "WoW/Source/WorldClient/ShadowQuery.h"
+ #include "WoW/Source/WorldClient/CWorldMath.h"
+ #include "WoW/Source/WorldClient/DayNight__DNInfo.h"
+ #include "WoW/Source/WorldClient/Map.h"
+@@ -102,6 +103,7 @@ void CMapDoodadDef::UpdateBounds() {
+     }
+ 
+     this->m_fadeLevel = fadeLevel;
++    CShadowQuery::TerrainDoodadChanged(this); // Zeppelin ACI-480
+ 
+     if (!(CWorld::enables & Enable_NoAnimation) && fadeLevel < 3) {
+         this->m_model->m_fFlags &= ~0x40u;
+@@ -291,6 +293,7 @@ void CMapDoodadDef::UpdateMatrixOnly(const C44Matrix& matrix) {
+     this->m_sphere.r = this->m_scale * sphere.r;
+     CWorldMath::TransformAABox(this->m_mat, box, this->m_bbox);
+     CWorldMath::TransformAABox(this->m_mat, collisionBox, this->m_bboxDoodadDef);
++    CShadowQuery::TerrainDoodadChanged(this); // Zeppelin ACI-480
+     CM2Model* model = this->m_model;
+     model->m_fFlags |= 0x8000;
+     model->m_worldTransform = this->m_mat;
+diff --git a/WoW/Source/WorldClient/MapEntity.cpp b/WoW/Source/WorldClient/MapEntity.cpp
+index 633cf545..2215edf3 100644
+--- a/WoW/Source/WorldClient/MapEntity.cpp
++++ b/WoW/Source/WorldClient/MapEntity.cpp
+@@ -40,6 +40,7 @@ CMapStaticEntity::CMapStaticEntity() {
+     this->m_shadowStamps[2] = 0;
+     this->unused_002B = 0;
+     this->m_fadeLevel = 0;
++    this->m_nearListStamp = 0; // Zeppelin ACI-480
+     this->m_vec2 = C3Vector(0.0f, 0.0f, 0.0f);
+     this->m_culled = 2;
+ }
+diff --git a/WoW/Source/WorldClient/MapLoad.h b/WoW/Source/WorldClient/MapLoad.h
+index ec228d4a..b3c23e32 100644
+--- a/WoW/Source/WorldClient/MapLoad.h
++++ b/WoW/Source/WorldClient/MapLoad.h
+@@ -31,8 +31,7 @@ class CMapStaticEntity : public CMapBaseObj {
+ 
+     /* 0024 */ uint8_t m_fadeLevel;
+     /* 0025 */ uint8_t m_culled;
+-    /* 0026 */ uint8_t unused_0026;
+-    /* 0027 */ uint8_t unused_0027;
++    /* 0026 */ uint16_t m_nearListStamp; // Zeppelin ACI-480: was unused_0026, unused_0027; CShadowQuery's doodad lists
+     /* 0028 */ uint8_t m_shadowStamps[3];
+     /* 002B */ uint8_t unused_002B;
+     /* 002C */ int32_t m_unkCounter;
+diff --git a/WoW/Source/WorldClient/ShadowQuery.cpp b/WoW/Source/WorldClient/ShadowQuery.cpp
+index 3e779aae..a79ff98e 100644
+--- a/WoW/Source/WorldClient/ShadowQuery.cpp
++++ b/WoW/Source/WorldClient/ShadowQuery.cpp
+@@ -447,7 +447,26 @@ namespace {
+     std::vector<HdSavedBone> s_hdSavedBones;
+     std::vector<CM2Model*> s_hdBillboardModels;
+     std::vector<C44Matrix> s_hdBoneDelta;
+-    std::vector<uint8_t> s_hdBoneMoved;
++    std::vector<uint8_t> s_hdBoneMoved;    // 0 = as animated, 1 = moved, 2 = moved and s_hdBoneDelta holds by how much
++    std::vector<uint32_t> s_hdBoneSaved;   // a moved bone's place in s_hdSavedBones
++
++    // How far a bone was moved, worked out only when a bone hangs under it: leaf cards mostly carry none (ACI-480).
++    // false = it was flat and cannot be undone, its children stay where they are.
++    bool HdBoneDelta(const CM2Model* model, uint32_t bone) {
++        if (s_hdBoneMoved[bone] == 1) {
++            const C44Matrix& original = s_hdSavedBones[s_hdBoneSaved[bone]].saved;
++            const float det = original.Determinant();
++
++            if (fabsf(det) > 0.0000001f) {
++                s_hdBoneDelta[bone] = original.Inverse(det) * model->m_boneMatrices[bone];
++                s_hdBoneMoved[bone] = 2;
++            } else {
++                s_hdBoneMoved[bone] = 0;
++            }
++        }
++
++        return s_hdBoneMoved[bone] != 0;
++    }
+ 
+     // Same math as the billboard block of CM2Model::Animate, done in a camera placed at the sun.
+     void HdSunBillboard(C44Matrix& m, uint32_t billboard, const C3Vector& p, const C44Matrix& toSun, const C44Matrix& fromSun) {
+@@ -578,7 +597,13 @@ namespace {
+ 
+         C44Matrix fromSun = toSun.Inverse(toSunDet);
+ 
+-        for (CM2Model* model : s_hdBillboardModels) {
++        for (size_t m = 0; m < s_hdBillboardModels.size(); m++) {
++            CM2Model* model = s_hdBillboardModels[m];
++
++            if (m + 3 < s_hdBillboardModels.size()) {
++                _mm_prefetch(reinterpret_cast<const char*>(&s_hdBillboardModels[m + 3]->m_boneMatrices), _MM_HINT_T0);
++            }
++
+             if (!model->m_boneMatrices) {
+                 continue;
+             }
+@@ -586,13 +611,14 @@ namespace {
+             M2Data* data = model->m_shared->m_data;
+             uint32_t count = data->m_bones.m_count;
+             s_hdBoneDelta.resize(count);
++            s_hdBoneSaved.resize(count);
+             s_hdBoneMoved.assign(count, 0);
+ 
+             for (uint32_t i = 0; i < count; i++) {
+                 M2CompBone& boneData = data->m_bones[i];
+                 uint32_t billboard = boneData.m_flags & 0x78;
+                 uint16_t parent = boneData.m_parentIndex;
+-                bool parentMoved = parent < count && parent < i && s_hdBoneMoved[parent];
++                bool parentMoved = parent < count && parent < i && s_hdBoneMoved[parent] && (mode == 2 || HdBoneDelta(model, parent));
+ 
+                 if (!billboard && !parentMoved) {
+                     continue;
+@@ -600,6 +626,7 @@ namespace {
+ 
+                 C44Matrix& bone = model->m_boneMatrices[i];
+                 C44Matrix original = bone;
++                s_hdBoneSaved[i] = static_cast<uint32_t>(s_hdSavedBones.size());
+                 s_hdSavedBones.push_back({ &bone, original });
+ 
+                 if (mode == 2) {
+@@ -620,12 +647,7 @@ namespace {
+                     HdSunBillboard(bone, billboard, boneData.m_pivot, toSun, fromSun);
+                 }
+ 
+-                float det = original.Determinant();
+-
+-                if (fabsf(det) > 0.0000001f) {
+-                    s_hdBoneDelta[i] = original.Inverse(det) * bone;
+-                    s_hdBoneMoved[i] = 1;
+-                }
++                s_hdBoneMoved[i] = 1;
+             }
+         }
+     }
+@@ -1162,38 +1184,122 @@ void CShadowQuery::QueryMapObjDefs(CShadowCacheQueryData& data, int32_t firstBan
+     }
+ }
+ 
+-// Zeppelin ACI-480. The far maps look at thousands of chunks and doodads a frame, scattered over memory, and nearly all of
+-// the time went into waiting for them one after another. The three passes below ask for the memory of several at once
+-// and come back to it: chunk boxes, then the doodad lists of eight chunks side by side, then the models that cast.
+-// The casters are the same as before, their order is not (the batch lists are sorted before they are drawn).
++// Zeppelin ACI-480. The maps look at thousands of doodads a frame, and nearly all of the time went into waiting for
++// them: chunk, link, doodad, model, each somewhere else in memory. So every map keeps what the test needs of the doodads
++// around it side by side, and walks chunks only when it leaves that surrounding or when a doodad on terrain came, went
++// or changed (TerrainDoodadsChanged). The doodad and its model are read for the ones that pass alone.
++// The casters are the ones the walk found, plus now and then one at the edge whose chunk the walk had left out; their
++// order differs (the batch lists are sorted before they are drawn).
++uint32_t CShadowQuery::s_terrainDoodads = 1;
++
++void CShadowQuery::TerrainDoodadChanged(CMapDoodadDef* doodad) {
++    for (CMapBaseObjLink* link = doodad->m_parentLinkList.Head(); link; link = doodad->m_parentLinkList.Next(link)) {
++        if (link->m_ref && (link->m_ref->m_type & 0x4)) { // on a chunk; the doodads of a moving WMO change every frame
++            CShadowQuery::TerrainDoodadsChanged();
++            return;
++        }
++    }
++}
++
+ namespace {
+-    std::vector<CMapChunk*> s_casterChunks;
++    struct NearDoodad {
++        CAaBox box;
++        CAaSphere sphere;
++        CMapDoodadDef* doodad;
++        uint32_t fadeLevel;
++    };
++
++    struct NearDoodads {
++        std::vector<NearDoodad> entries;
++        C4Plane planes[6];   // what they were collected in: the map's box, grown by the margin
++        uint32_t generation = 0; // s_terrainDoodads then; 0 = never
++        uint32_t uses = 0;
++    };
++
++    NearDoodads s_nearDoodads[3];
++    std::vector<CMapDoodadDef*> s_casterDoodads;
+     std::vector<CM2Model*> s_casterModels;
+ 
+     inline void Prefetch(const void* address) {
+         _mm_prefetch(static_cast<const char*>(address), _MM_HINT_T0);
+     }
+ 
+-    // First and last byte: a box may lie across two cache lines
+-    inline void PrefetchBox(const CAaBox& box) {
+-        Prefetch(&box.b.x);
+-        Prefetch(&box.t.z);
++    // Both boxes are convex: all corners inside = the whole box inside
++    bool HoldsFrustum(const NearDoodads& list, const CFrustum& frustum) {
++        for (const C4Plane& plane : list.planes) {
++            for (const C3Vector& corner : frustum.corners) {
++                // a corner is up to 4000 yd away, where a float is good for a few hundredths
++                if (plane.n.x * corner.x + plane.n.y * corner.y + plane.n.z * corner.z + plane.d < -0.1f) {
++                    return false;
++                }
++            }
++        }
++
++        return true;
+     }
+ 
+-    void CollectCasterChunks(CMapChunk* const* chunks, uint32_t count, const CAaBox& extents, CFrustum& frustum, CFrustum* cullFrustum) {
+-        for (uint32_t i = 0; i < count; i++) {
+-            CMapChunk* chunk = chunks[i];
++    void CollectNearDoodads(NearDoodads& list, const CFrustum& frustum, const CAaBox& extents, float margin) {
++        // which list a doodad is in already; it hangs on every chunk it touches
++        static uint16_t s_listStamp = 0;
+ 
+-            if (!(extents.t.x >= chunk->m_bbox.b.x && extents.t.y >= chunk->m_bbox.b.y && extents.t.z >= chunk->m_bbox.b.z && extents.b.x <= chunk->m_bbox.t.x && extents.b.y <= chunk->m_bbox.t.y && extents.b.z <= chunk->m_bbox.t.z)) {
+-                continue;
+-            }
++        if (!++s_listStamp) {
++            s_listStamp = 1;
++        }
+ 
+-            if (!frustum.Cull(chunk->m_bbox) || (cullFrustum && cullFrustum->CullInv(chunk->m_bbox) == WorldCull_notOutside)) {
+-                continue;
+-            }
++        list.entries.clear();
++        list.generation = CShadowQuery::s_terrainDoodads;
++        list.uses = 0;
++        CFrustum grown = frustum;
++
++        for (C4Plane& plane : grown.planes) {
++            plane.d += margin;
++        }
++
++        for (uint32_t i = 0; i < 6; i++) {
++            list.planes[i] = grown.planes[i];
++        }
++
++        CAaBox box = extents;
++        box.b.x -= margin;
++        box.b.y -= margin;
++        box.t.x += margin;
++        box.t.y += margin;
++        CiRect rect;
++        rect.minY = 0;
++        rect.minX = 0;
++        rect.maxY = 0;
++        rect.maxX = 0;
++        GetChunkRect(box, rect);
++
++        for (int32_t row = rect.minY; row <= rect.maxY; row++) {
++            for (int32_t col = rect.minX; col <= rect.maxX; col++) {
++                CMapArea* area = CMap::m_areaTable[(((row >> 4) & 0x3F) << 6) + ((col >> 4) & 0x3F)];
++
++                if (!area || area->m_asyncObject) {
++                    col |= 0xF; // no chunk of this tile
++                    continue;
++                }
++
++                CMapChunk* chunk = area->m_mapChunks[(col & 0xF) + 16 * (row & 0xF)];
++
++                if (!chunk || !grown.Cull(chunk->m_bbox)) {
++                    continue;
++                }
+ 
+-            Prefetch(&chunk->m_doodadDefLinkList);
+-            s_casterChunks.push_back(chunk);
++                for (CMapBaseObjLink* link = chunk->m_doodadDefLinkList.Head(); link; link = chunk->m_doodadDefLinkList.Next(link)) {
++                    CMapDoodadDef* doodad = static_cast<CMapDoodadDef*>(link->m_owner);
++
++                    if (doodad->m_nearListStamp == s_listStamp) {
++                        continue;
++                    }
++
++                    doodad->m_nearListStamp = s_listStamp;
++
++                    if (grown.Cull(doodad->m_bbox)) {
++                        list.entries.push_back({ doodad->m_bbox, doodad->m_sphere, doodad, doodad->m_fadeLevel });
++                    }
++                }
++            }
+         }
+     }
+ }
+@@ -1207,138 +1313,68 @@ void CShadowQuery::QueryTerrainBand(CShadowCacheQueryData& data, int32_t band) {
+     CAaBox& extents = data.m_extents[band];
+     CFrustum& frustum = data.m_bandFrustums[band];
+     CFrustum* cullFrustum = data.m_useCullFrustum[band] ? &data.m_cullFrustums[band] : nullptr;
+-    CiRect rect;
+-    rect.minY = 0;
+-    rect.minX = 0;
+-    rect.maxY = 0;
+-    rect.maxX = 0;
+-    GetChunkRect(extents, rect);
++    const int32_t queryFlags = data.m_queryFlags[band];
++    NearDoodads& nearby = s_nearDoodads[band];
+ 
+-    // 1. the chunks in the band
+-    const uint32_t BLOCK = 64;
+-    CMapChunk* block[BLOCK];
+-    uint32_t blockCount = 0;
+-    s_casterChunks.clear();
+-    s_casterModels.clear();
++    // 1. the doodads around the map. The whole box is kept, not the part the view leaves of it: turning costs nothing
++    const bool changed = nearby.generation != CShadowQuery::s_terrainDoodads;
+ 
+-    for (int32_t row = rect.minY; row <= rect.maxY; row++) {
+-        for (int32_t col = rect.minX; col <= rect.maxX; col++) {
+-            CMapArea* area = CMap::m_areaTable[(((row >> 4) & 0x3F) << 6) + ((col >> 4) & 0x3F)];
+-
+-            if (!area || area->m_asyncObject) {
+-                col |= 0xF; // no chunk of this tile
+-                continue;
+-            }
++    if (changed || !HoldsFrustum(nearby, data.m_frustums[band]) || !HoldsFrustum(nearby, frustum)) {
++        // while tiles stream in the list lasts a frame or two: no margin then, it would only be more to collect
++        const bool shortLived = changed && nearby.generation && nearby.uses < 4;
++        CollectNearDoodads(nearby, data.m_frustums[band], extents, shortLived ? 0.0f : 32.0f);
++    }
+ 
+-            CMapChunk* chunk = area->m_mapChunks[(col & 0xF) + 16 * (row & 0xF)];
++    nearby.uses++;
+ 
+-            if (!chunk) {
+-                continue;
+-            }
++    // 2. the ones in the map
++    s_casterDoodads.clear();
++    s_casterModels.clear();
+ 
+-            PrefetchBox(chunk->m_bbox);
+-            block[blockCount++] = chunk;
++    for (const NearDoodad& entry : nearby.entries) {
++        if (maxSize < entry.sphere.r || !extents.Intersects(entry.box) || ShadowBeyondFade(data, band, entry.sphere.c, entry.fadeLevel)) {
++            continue;
++        }
+ 
+-            if (blockCount == BLOCK) {
+-                CollectCasterChunks(block, blockCount, extents, frustum, cullFrustum);
+-                blockCount = 0;
+-            }
++        if (frustum.Cull(entry.box) && (!cullFrustum || cullFrustum->CullInv(entry.box) != WorldCull_notOutside)) {
++            Prefetch(&entry.doodad->m_flags);
++            Prefetch(&entry.doodad->m_model);
++            s_casterDoodads.push_back(entry.doodad);
+         }
+     }
+ 
+-    CollectCasterChunks(block, blockCount, extents, frustum, cullFrustum);
+-
+-    // 2. their doodads
+-    const int32_t queryFlags = data.m_queryFlags[band];
+-
+-    auto test = [&](CMapDoodadDef* doodad) {
++    // 3. their models
++    for (CMapDoodadDef* doodad : s_casterDoodads) {
+         if (doodad->m_shadowStamps[band] == CShadowQuery::s_stamp) {
+-            return;
++            continue; // the WMO query had it
+         }
+ 
+         doodad->m_shadowStamps[band] = CShadowQuery::s_stamp;
+         CM2Model* model = doodad->m_model;
+ 
+-        if (!model || !(doodad->m_flags & 0x80) || maxSize < doodad->m_sphere.r) {
+-            return;
+-        }
+-
+-        // the box test before the rest, it turns most away
+-        if (!extents.Intersects(doodad->m_bbox) || ShadowBeyondFade(data, band, doodad->m_sphere.c, doodad->m_fadeLevel)) {
+-            return;
+-        }
+-
+-        // both kinds wanted (World Shadow Detail at its highest): no need to read the model for its kind
+-        if ((queryFlags & 0xC) != 0xC && !(model->GetBillboardBoneCount() ? (queryFlags & 0x4) : (queryFlags & 0x8))) {
+-            return;
+-        }
+-
+-        if (frustum.Cull(doodad->m_bbox) && (!cullFrustum || cullFrustum->CullInv(doodad->m_bbox) != WorldCull_notOutside)) {
+-            Prefetch(&model->m_fFlags);
+-            Prefetch(&model->m_optGeo);
+-            Prefetch(&model->m_boneMatrices);
++        if (model && (doodad->m_flags & MAPOBJ_FLAG_PREPARED)) {
+             s_casterModels.push_back(model);
+         }
+-    };
+-
+-    const uint32_t LANES = 8;
+-    struct {
+-        CMapChunk* chunk;
+-        CMapBaseObjLink* link;
+-        CMapDoodadDef* doodad; // asked for in the last round
+-    } lanes[LANES] = {};
+-    size_t nextChunk = 0;
+-    bool busy = true;
+-
+-    while (busy) {
+-        busy = false;
+-
+-        for (auto& lane : lanes) {
+-            if (lane.doodad) {
+-                test(lane.doodad);
+-                lane.doodad = nullptr;
+-            }
+-
+-            if (!lane.link) {
+-                if (nextChunk == s_casterChunks.size()) {
+-                    continue;
+-                }
+-
+-                lane.chunk = s_casterChunks[nextChunk++];
+-                lane.link = lane.chunk->m_doodadDefLinkList.Head();
+-
+-                if (lane.link) {
+-                    Prefetch(lane.link);
+-                }
+-
+-                busy = true;
+-                continue;
+-            }
+-
+-            CMapDoodadDef* doodad = static_cast<CMapDoodadDef*>(lane.link->m_owner);
+-            Prefetch(&doodad->m_flags);
+-            Prefetch(&doodad->m_shadowStamps);
+-            PrefetchBox(doodad->m_bbox);
+-            lane.doodad = doodad;
+-            lane.link = lane.chunk->m_doodadDefLinkList.Next(lane.link);
+-
+-            if (lane.link) {
+-                Prefetch(lane.link);
+-            }
+-
+-            busy = true;
+-        }
+     }
+ 
+-    // 3. the casters
++    // 4. the casters
+     const size_t count = s_casterModels.size();
+ 
+     for (size_t i = 0; i < count; i++) {
++        if (i + 10 < count) {
++            s_casterModels[i + 10]->PrefetchShadowGather();
++        }
++
+         if (i + 4 < count) {
+-            Prefetch(s_casterModels[i + 4]->m_boneMatrices);
++            s_casterModels[i + 4]->PrefetchShadowGatherParts();
+         }
+ 
+-        s_casterModels[i]->GatherModelBatchesShadowMap(CShadowQuery::s_bandBuffers[band].m_untextured, CShadowQuery::s_bandBuffers[band].m_textured);
++        CM2Model* model = s_casterModels[i];
++
++        // both kinds wanted (World Shadow Detail at its highest): no need to ask the model for its kind
++        if ((queryFlags & 0xC) == 0xC || (model->GetBillboardBoneCount() ? (queryFlags & 0x4) : (queryFlags & 0x8))) {
++            model->GatherModelBatchesShadowMap(CShadowQuery::s_bandBuffers[band].m_untextured, CShadowQuery::s_bandBuffers[band].m_textured);
++        }
+     }
+ }
+ 
+diff --git a/WoW/Source/WorldClient/ShadowQuery.h b/WoW/Source/WorldClient/ShadowQuery.h
+index 1aae6497..804ef8ca 100644
+--- a/WoW/Source/WorldClient/ShadowQuery.h
++++ b/WoW/Source/WorldClient/ShadowQuery.h
+@@ -6,6 +6,7 @@
+ #include "Engine/Source/Model2/M2Model.h"
+ 
+ struct CVar;
++class CMapDoodadDef;
+ 
+ extern CVar* g_shadowCull;
+ extern CVar* g_shadowScissor;
+@@ -34,6 +35,11 @@ class CShadowQuery {
+     static void QueryMapObjDefsBand(CShadowCacheQueryData& data, int32_t band);
+     static void QueryTerrainBand(CShadowCacheQueryData& data, int32_t band);
+     static uint8_t s_stamp;
++    // Zeppelin ACI-480: call one of these whenever a doodad on terrain is linked, unlinked, freed or gets other bounds.
++    // The shadow maps keep pointers to the doodads around them until this count changes.
++    static uint32_t s_terrainDoodads;
++    static void TerrainDoodadsChanged() { if (!++s_terrainDoodads) { s_terrainDoodads = 1; } }
++    static void TerrainDoodadChanged(CMapDoodadDef* doodad);
+     static void Clear(CGxTex* target, CGxTex* depthTarget, float* rect);
+     static void GetSize(CShadowCacheQueryData& data, int32_t band, float* minSize, float* maxSize);
+     static void FrustumCallback(CFrustum& frustum, C44Matrix& matrix, const C3Vector& direction, CShadowCacheQueryData& data, int32_t band, const C3Vector& sun);
+-- 
+2.34.1
+
