@@ -17,7 +17,7 @@ INSERT INTO `item_template` SET
     `entry` = 59337,
     `class` = 15,
     `name` = 'Qiraji Weapon Cache',
-    `displayid` = 20758,
+    `displayid` = 134589, -- AO_ArtefactChest (green gems, PATCH-I); 20758 had no itemdisplayinfo row = "?" (I-622)
     `Quality` = 4,
     `Flags` = 4,
     `ItemLevel` = 60,
