@@ -108,7 +108,7 @@ INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_
   (3847002, 9, 0, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 69, 2, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, -1690.87, 1616.54, 20.5, 0, 'King Genn Greymane - runs to his fallen son'),
   (3847002, 9, 1, 0, 0, 0, 100, 0, 1200, 1200, 0, 0, 0, 66, 0, 0, 0, 0, 0, 0, 19, 38474, 100, 0, 0, 0, 0, 0, 0, 'King Genn Greymane - looks at him'),
   (3847002, 9, 2, 0, 0, 0, 100, 0, 300, 300, 0, 0, 0, 90, 8, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'King Genn Greymane - kneels beside him'),
-  (3847400, 9, 0, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Prince Liam Greymane - passive (the banshees must not pull him into a fight)'),
+  (3847400, 9, 0, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Prince Liam Greymane - passive (no Forsaken nearby may pull him into a fight)'),
   (3847400, 9, 1, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 42, 0, 5, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Prince Liam Greymane - cannot be killed before his last words'),
   (3847400, 9, 2, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 59, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Prince Liam Greymane - run'),
   (3847400, 9, 3, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 117, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Prince Liam Greymane - no evade (a passive creature evades home when its combat ends)'),
@@ -155,3 +155,8 @@ UPDATE `creature_template` SET `type_flags` = 262144 WHERE `entry` = 38470;
 -- The donor's phase-1 Liam who died on a loop in the square: gone (the showdown summons him).
 DELETE FROM `creature` WHERE `guid` = 13001157 AND `id` = 38474;
 DELETE FROM `creature_addon` WHERE `guid` = 13001157;
+
+-- The three Soultethered Banshees 38473 round Sylvanas: gone. They had no script, no quest or
+-- credit uses them, and they only stood there (Justin 2026-12-31).
+DELETE FROM `creature` WHERE `guid` IN (13001154, 13001155, 13001156) AND `id` = 38473;
+DELETE FROM `creature_addon` WHERE `guid` IN (13001154, 13001155, 13001156);
