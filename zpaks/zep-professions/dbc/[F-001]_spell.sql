@@ -24,7 +24,7 @@ INSERT INTO `spell` SET
     `effect_die_sides_1` = 1,
     `effect_die_sides_2` = 1,
     `effect_base_points_1` = -11,
-    `effect_base_points_2` = 2, -- free craft chance 3% (ACF-001A)
+    `effect_base_points_2` = 4, -- free craft chance 5% (ACF-001A)
     `effect_implicit_target_a_1` = 1,
     `effect_implicit_target_a_2` = 1,
     `effect_apply_aura_name_1` = 108,
@@ -107,7 +107,7 @@ INSERT INTO `spell` SET
     `effect_die_sides_1` = 1,
     `effect_die_sides_2` = 1,
     `effect_base_points_1` = -21,
-    `effect_base_points_2` = 5, -- free craft chance 6% (ACF-001A)
+    `effect_base_points_2` = 7, -- free craft chance 8% (ACF-001A)
     `effect_implicit_target_a_1` = 1,
     `effect_implicit_target_a_2` = 1,
     `effect_apply_aura_name_1` = 108,
@@ -120,7 +120,7 @@ INSERT INTO `spell` SET
     `spell_name_flags` = 16712190,
     `spell_subtext_enus` = '',
     `spell_subtext_flags` = 16712190,
-    `spell_desc_enus` = 'Reduces craft time for Blacksmithing recipes by $s1% and gives them a $s2% chance to use no materials. Does not stack with other Smithing Hammer effects.',
+    `spell_desc_enus` = 'Reduces craft time for Blacksmithing recipes by $s1% and gives them an $s2% chance to use no materials. Does not stack with other Smithing Hammer effects.',
     `spell_desc_flags` = 16712190,
     `spell_tooltip_enus` = '',
     `spell_tooltip_flags` = 16712190,
@@ -189,7 +189,7 @@ INSERT INTO `spell` SET
     `effect_die_sides_1` = 1,
     `effect_die_sides_2` = 1,
     `effect_base_points_1` = -31,
-    `effect_base_points_2` = 8, -- free craft chance 9% (ACF-001A)
+    `effect_base_points_2` = 10, -- free craft chance 11% (ACF-001A)
     `effect_implicit_target_a_1` = 1,
     `effect_implicit_target_a_2` = 1,
     `effect_apply_aura_name_1` = 108,
@@ -202,7 +202,7 @@ INSERT INTO `spell` SET
     `spell_name_flags` = 16712190,
     `spell_subtext_enus` = '',
     `spell_subtext_flags` = 16712190,
-    `spell_desc_enus` = 'Reduces craft time for Blacksmithing recipes by $s1% and gives them a $s2% chance to use no materials. Does not stack with other Smithing Hammer effects.',
+    `spell_desc_enus` = 'Reduces craft time for Blacksmithing recipes by $s1% and gives them an $s2% chance to use no materials. Does not stack with other Smithing Hammer effects.',
     `spell_desc_flags` = 16712190,
     `spell_tooltip_enus` = '',
     `spell_tooltip_flags` = 16712190,
@@ -271,7 +271,7 @@ INSERT INTO `spell` SET
     `effect_die_sides_1` = 1,
     `effect_die_sides_2` = 1,
     `effect_base_points_1` = -41,
-    `effect_base_points_2` = 11, -- free craft chance 12% (ACF-001A)
+    `effect_base_points_2` = 13, -- free craft chance 14% (ACF-001A)
     `effect_implicit_target_a_1` = 1,
     `effect_implicit_target_a_2` = 1,
     `effect_apply_aura_name_1` = 108,
@@ -353,7 +353,7 @@ INSERT INTO `spell` SET
     `effect_die_sides_1` = 1,
     `effect_die_sides_2` = 1,
     `effect_base_points_1` = -51,
-    `effect_base_points_2` = 14, -- free craft chance 15% (ACF-001A)
+    `effect_base_points_2` = 16, -- free craft chance 17% (ACF-001A)
     `effect_implicit_target_a_1` = 1,
     `effect_implicit_target_a_2` = 1,
     `effect_apply_aura_name_1` = 108,
@@ -435,7 +435,7 @@ INSERT INTO `spell` SET
     `effect_die_sides_1` = 1,
     `effect_die_sides_2` = 1,
     `effect_base_points_1` = -61,
-    `effect_base_points_2` = 17, -- free craft chance 18% (ACF-001A)
+    `effect_base_points_2` = 19, -- free craft chance 20% (ACF-001A)
     `effect_implicit_target_a_1` = 1,
     `effect_implicit_target_a_2` = 1,
     `effect_apply_aura_name_1` = 108,
