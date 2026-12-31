@@ -327,37 +327,37 @@
         INSERT INTO `npc_vendor` SET
             `entry` = 12777,
             `item` = 23272,
-            `ExtendedCost` = 3000;
+            `ExtendedCost` = 2998;
 
         -- Knight-Captain's Lamellar Leggings
         INSERT INTO `npc_vendor` SET
             `entry` = 12777,
             `item` = 23273,
-            `ExtendedCost` = 3000;
+            `ExtendedCost` = 2998;
 
         -- Knight-Lieutenant's Lamellar Gauntlets
         INSERT INTO `npc_vendor` SET
             `entry` = 12777,
             `item` = 23274,
-            `ExtendedCost` = 3000;
+            `ExtendedCost` = 2998;
 
         -- Knight-Lieutenant's Lamellar Sabatons
         INSERT INTO `npc_vendor` SET
             `entry` = 12777,
             `item` = 23275,
-            `ExtendedCost` = 3000;
+            `ExtendedCost` = 2998;
 
         -- Lieutenant Commander's Lamellar Headguard
         INSERT INTO `npc_vendor` SET
             `entry` = 12777,
             `item` = 23276,
-            `ExtendedCost` = 3000;
+            `ExtendedCost` = 2998;
 
         -- Lieutenant Commander's Lamellar Shoulders
         INSERT INTO `npc_vendor` SET
         `entry` = 12777,
         `item` = 23277,
-        `ExtendedCost` = 3000,
+        `ExtendedCost` = 2998,
         `VerifiedBuild` = NULL;
 
     -- HUNTER RARES --
