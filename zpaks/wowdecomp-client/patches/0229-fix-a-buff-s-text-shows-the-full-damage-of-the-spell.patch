@@ -1,0 +1,47 @@
+From b2f059257e5e31b9c76fcf42f75a7d63f1b5b256 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Thu, 31 Dec 2026 20:15:35 +0800
+Subject: [PATCH] fix: a buff's text shows the full damage of the spell it
+ triggers, armor and spell power included (ACF-164D)
+
+- Own buffs that read damage or healing from another spell ($<spell>s1) use the caster's modifiers and stat share
+- Volcanic Shield's buff said 281 where the eruption and the spell tooltip say 670
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJTqnFCFj7mc2AgHcU2
+---
+ WoW/Source/Magic/MagicClient/Spell_C.cpp | 11 ++++++++++-
+ 1 file changed, 10 insertions(+), 1 deletion(-)
+
+diff --git a/WoW/Source/Magic/MagicClient/Spell_C.cpp b/WoW/Source/Magic/MagicClient/Spell_C.cpp
+index d11e4b6c..072c0e6a 100644
+--- a/WoW/Source/Magic/MagicClient/Spell_C.cpp
++++ b/WoW/Source/Magic/MagicClient/Spell_C.cpp
+@@ -4028,6 +4028,13 @@ static bool IsMovementSpeedAura(int32_t aura) {
+     return aura == 31 || aura == 32 || aura == 58 || aura == 129 || aura == 130 || (aura >= 206 && aura <= 211);
+ }
+ 
++// Not in the original (ACF-164D): effects whose value ZepAddCasterBonus works out: direct and periodic damage and healing.
++static bool IsDamageOrHealEffect(const SpellRec* spell, uint32_t effectIndex) {
++    int32_t effect = spell->m_effect[effectIndex];
++    int32_t aura = spell->m_effectAura[effectIndex];
++    return effect == 2 || effect == 9 || effect == 10 || aura == 3 || aura == 53 || aura == 8;
++}
++
+ // VERIFY: ac5e661b manual
+ // OFFSET: 0x007FF770
+ void Spell_C_GetMinMaxPoints(const SpellRec* spell, uint32_t effectIndex, float* minPoints, float* maxPoints, int32_t spellLevel, int32_t isPet, int32_t isUnit, int32_t noModifiers) {
+@@ -4068,7 +4075,9 @@ void Spell_C_GetMinMaxPoints(const SpellRec* spell, uint32_t effectIndex, float*
+     // Not in the original (ACI-049): buff texts leave the caster's modifiers out, and the server sends amounts only for
+     // the buff itself. A druid form reads its speed from a hidden passive ($5419s2), so without this the text misses the
+     // riding crop and glyph bonus that the character really has.
+-    if (noModifiers && s_zepOwnBuff && spell->m_id != s_zepOwnBuff && IsMovementSpeedAura(spell->m_effectAura[effectIndex])) {
++    // ACF-164D: the same for damage and healing done by another spell. Volcanic Shield's buff reads its eruption
++    // ($900122s1), and the text missed the armor share that the hit and the spell tooltip include.
++    if (noModifiers && s_zepOwnBuff && spell->m_id != s_zepOwnBuff && (IsMovementSpeedAura(spell->m_effectAura[effectIndex]) || IsDamageOrHealEffect(spell, effectIndex))) {
+         noModifiers = 0;
+     }
+ 
+-- 
+2.34.1
+
