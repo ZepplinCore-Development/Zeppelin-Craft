@@ -1,0 +1,88 @@
+From 4f06c517a2279da60648c39cd0df182b8cae5696 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Thu, 31 Dec 2026 15:03:09 +0800
+Subject: [PATCH] perf: Character Shadows off no longer draws the full near
+ shadow map (ACI-480)
+
+- the player map kept hdShadowCharRadius and up to 4096 with units left out, and drew buildings, trees and ground
+  in it a second time; without units it is now 1024 over at most 10 yards, the cascades cover the rest
+- World Shadow casters 1 (foliage only in this map) keeps its range, at 2048 at most
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJTqnFCFj7mc2AgHcU2
+---
+ Engine/Source/ShaderEffect/ShadowCache.cpp | 30 +++++++++++++++++++---
+ Engine/Source/ShaderEffect/ShadowCache.h   |  2 ++
+ 2 files changed, 29 insertions(+), 3 deletions(-)
+
+diff --git a/Engine/Source/ShaderEffect/ShadowCache.cpp b/Engine/Source/ShaderEffect/ShadowCache.cpp
+index f367e5fe..d07fb534 100644
+--- a/Engine/Source/ShaderEffect/ShadowCache.cpp
++++ b/Engine/Source/ShaderEffect/ShadowCache.cpp
+@@ -262,6 +262,29 @@ uint32_t CShadowCache::CharSizeForQuality(int32_t quality, float radius) {
+     return step <= 0 ? 1024 : (step == 1 ? 2048 : 4096);
+ }
+ 
++// Zeppelin ACI-480: Character Shadows off only left the units out. The player map was still made over the whole
++// hdShadowCharRadius, at up to 4096, and drew every building, tree and the ground in it again (PlayerMapQueryFlags),
++// although the cascades hold them too: at 40 yards Off cost the graphics card more than On at 10. Without units it is
++// now no larger than the smallest map with them, and the cascades take over outside it, as they do at range 10.
++// World Shadow casters 1 is the exception: foliage is drawn in this map only, so it keeps its range (2048 at most).
++void CShadowCache::PlayerMapShape(uint32_t& size, float& radius) {
++    size = CShadowCache::s_split.charSize >= 4096 ? 4096 : (CShadowCache::s_split.charSize >= 2048 ? 2048 : 1024);
++    radius = CShadowCache::s_split.charRadius;
++    radius = radius < 5.0f ? 5.0f : (radius > 80.0f ? 80.0f : radius);
++
++    if (CShadowCache::CharacterShadows() || !CShadowCache::WorldShadows()) {
++        return;
++    }
++
++    if (CShadowCache::s_split.worldCasters == 1) {
++        size = size > 2048 ? 2048 : size;
++        return;
++    }
++
++    size = 1024;
++    radius = radius > 10.0f ? 10.0f : radius;
++}
++
+ void CShadowCache::ApplySplitSettings() {
+     if (CShadowCache::s_charQuality >= 0) { // Zeppelin ACI-475: the quality decides on/off and the size (hdShadowChar ignored)
+         CShadowCache::s_split.charShadows = CShadowCache::s_charQuality > 0;
+@@ -1194,7 +1217,9 @@ void CShadowCache::Init() {
+     // cascades when they are on.
+     // Zeppelin ACI-475: hdShadowChar 3 = 4096, so the menu's Character Shadows quality keeps its sharpness over a longer
+     // range (one map covers the whole range); held to the device's largest 2D texture.
+-    uint32_t charSize = CShadowCache::s_split.charSize >= 4096 ? 4096 : (CShadowCache::s_split.charSize >= 2048 ? 2048 : 1024);
++    uint32_t charSize;
++    float charRadius;
++    CShadowCache::PlayerMapShape(charSize, charRadius); // Zeppelin ACI-480
+     while (charSize > 1024 && g_theGxDevicePtr && g_theGxDevicePtr->Caps().m_texMaxSize[GxTex_2d] && charSize > g_theGxDevicePtr->Caps().m_texMaxSize[GxTex_2d]) charSize >>= 1;
+     CShadowCache::s_charMapSize = charSize;
+     CShadowCache::s_bandMapSize = CShadowCache::s_split.worldSize >= 2048 ? 2048 : 1024;
+@@ -1240,8 +1265,7 @@ void CShadowCache::Init() {
+ 
+         CShadowCache::s_intDynShadow = TextureCreate(GxTex_2d, size, size, 0, format, format, flags, nullptr, ShadowCacheTextureCallback, "ShadowCache", 0);
+         // Zeppelin F-223B: hdShadowCharRadius (stock 20)
+-        float radius = CShadowCache::s_split.charRadius;
+-        CShadowCache::s_extDynShadow.m_radius = radius < 5.0f ? 5.0f : (radius > 80.0f ? 80.0f : radius);
++        CShadowCache::s_extDynShadow.m_radius = charRadius;
+ 
+         if (CShadowCache::WorldShadows()) { // Zeppelin F-223B (stock: s_shadowMode > SHADOW_MEDIUM)
+             uint32_t bandSize = CShadowCache::s_bandMapSize;
+diff --git a/Engine/Source/ShaderEffect/ShadowCache.h b/Engine/Source/ShaderEffect/ShadowCache.h
+index 7501152f..f6ab8c92 100644
+--- a/Engine/Source/ShaderEffect/ShadowCache.h
++++ b/Engine/Source/ShaderEffect/ShadowCache.h
+@@ -109,6 +109,8 @@ class CShadowCache {
+     // sharpness over hdShadowCharRadius (CharSizeForQuality)
+     static int32_t s_charQuality;
+     static uint32_t CharSizeForQuality(int32_t quality, float radius);
++    // Zeppelin ACI-480: size and half size the player map is really made with (smaller while units are left out)
++    static void PlayerMapShape(uint32_t& size, float& radius);
+     static void ApplySplitSettings();
+     static void SetWorldShadowsForced(int32_t forced);
+     static bool CharacterShadows() { return s_shadowMode != SHADOW_LOWEST && s_split.charShadows; }
+-- 
+2.34.1
+
