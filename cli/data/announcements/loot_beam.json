@@ -1,0 +1,21 @@
+{
+ "key": "loot_beam",
+ "kicker": "New feature",
+ "title": "Loot Beams",
+ "opener": "Every corpse you can still loot now sends up a beam of light, coloured by the best item on it.",
+ "blurb": "Never miss a drop again. A beam of light rises over every corpse you can still loot, in the colour of the best item on it.",
+ "points": [
+  "The colour shows as soon as the creature dies, before you open the corpse",
+  "The beam fades away once the corpse is looted",
+  "Only want the good drops? Set a Minimum Quality to hide the rest",
+  "Change the height, width, brightness and sparkles, or turn it off, under Video Options, Loot Beam",
+  "Based on wxl-loot-beam by manatactical"
+ ],
+ "shots": [
+  {
+   "file": "/workspace/project/Zeppelin-Tools/f219-runs/acf223j/card/beam_colours.png",
+   "caption": "One look tells you what is worth the walk"
+  }
+ ],
+ "issue": "ACF-223J"
+}
