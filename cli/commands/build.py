@@ -152,6 +152,11 @@ def build_patch(ctx, patch_letter: Optional[str],
         click.echo("\n[DRY RUN] Preview of build operations:\n")
 
     # --- Step 2: Build selected patches ---
+    # ACT-219: until building.end() a starting test client gets the complete set from before this build.
+    building = None
+    if not dry_run and not dev and any(not m.get('parse_only') for m in modes.values()):
+        from lib import patch_snapshot
+        building = patch_snapshot.begin_build(nginx_path)
     start = time.time()
     built = 0
     failed = 0
@@ -201,6 +206,9 @@ def build_patch(ctx, patch_letter: Optional[str],
             v = register.get('patches', {}).get(pname, register.get('patches', {}).get(pname.replace('.MPQ', ''), {})).get('version')
             click.echo(click.style(f"\nDEV {pname} v{format_version(v) if v else '?'} - test hosts get it on their next sync", fg='green'))
 
+    if building and not built:
+        building.end()
+
     # Save register and regenerate to keep in sync with manifests (release channel only)
     if not dry_run and built > 0 and not dev:
         if save_register(register, nginx_path):
@@ -212,15 +220,17 @@ def build_patch(ctx, patch_letter: Optional[str],
         else:
             click.echo(click.style("\nWarning: Failed to save patch register", fg='yellow'))
 
-        # F-219: patches are symlinked into the test client, so only a NEW letter needs this.
-        from commands.client import refresh_if_present
-        refresh_if_present()
-
         # Auto-regenerate to sync metadata from zpak manifests
         regen = regenerate_register(craft_root, nginx_path)
         orphans = regen.get('orphans', [])
         if orphans:
             click.echo(f"  Cleaned {len(orphans)} orphan register entries")
+
+        # F-219: idle test client slots take the new patches; a locked or running one does at its next start.
+        if building:
+            building.end()
+        from commands.client import refresh_if_present
+        refresh_if_present()
 
         # PATCH-Z just exported the DBC database to .dbc files; regenerate the
         # talent browser from that same data so client + web stay in sync.

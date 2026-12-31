@@ -37,8 +37,9 @@ stale, so another session can launch on top of them (I-490, 2026-12-12: a mado r
     zep client refresh            re-sync exe/patch links (setup minus the downloads)
 
 Kept current automatically: `zep build exe source ship` and `zep build patch-mpq`
-call refresh_if_present() after writing to nginx. PATCH-*.MPQ are symlinks into nginx, so a
-rebuilt patch is live with no copy at all; the patch-mpq hook only matters for a NEW letter.
+call refresh_if_present() after writing to nginx. Patches: every start takes a hardlink snapshot of the served
+PATCH-*.MPQ for its slot (lib/patch_snapshot.py), so a running client keeps the version it started with while
+patches are built, and the next start has the new one. The build hook renews only idle, unlocked slots.
 
 Layout (none of it tracked except this file):
     ~/.local/xvfb/usr     Xvfb, xdotool, xkbcomp unpacked from Ubuntu jammy .debs (no root)
@@ -513,9 +514,23 @@ def _sync_tree(src, dst):
 
 
 def _patch_files():
-    """{name: file} of the PATCH-*.MPQ a slot links: nginx MPQ/, or a test host's launcher Data/."""
-    src = FILES_SRC / 'Data' if FILES_SRC else NGINX / 'MPQ'
-    return {f.name: f for f in src.glob('PATCH-*.MPQ')}
+    """{name: file} of the PATCH-*.MPQ in a test host's launcher Data/, which its slots link directly."""
+    return {f.name: f for f in (FILES_SRC / 'Data').glob('PATCH-*.MPQ')}
+
+
+def _snapshot_patches(starting=False):
+    """Give this slot its own hardlink snapshot of the served patches; returns how many changed. A test host's
+    slots link their launcher install instead (0). starting=False (setup, refresh, build hooks) leaves a slot
+    alone that is locked or running: its client reads the snapshot, and its next start takes a new one."""
+    if FILES_SRC:
+        return 0
+    from lib import patch_snapshot
+    allowed = None if starting else (lambda: not LOCK_FILE.exists() and not _client_running_in(str(WINEPREFIX)))
+    changed, foreign = patch_snapshot.take(NGINX, CLIENT_DIR, keep_foreign=starting, allowed=allowed)
+    if foreign:
+        click.echo(click.style(f"slot {SLOT}: patch link(s) set by hand, kept: {', '.join(foreign)} "
+                               f"(`zep client release` + `refresh` puts the live ones back)", fg='yellow'), err=True)
+    return changed
 
 
 def _exe_source(name):
@@ -526,12 +541,13 @@ def _exe_source(name):
 def refresh_files(force_exe=False):
     """Bring the client's exe copies and PATCH links in line with nginx (or, on a test host, with its
     launcher install). Returns change count. A slot whose lock records a staged test exe (`drive --exe`)
-    keeps it unless force_exe (unstaging): build hooks and a test host's /sync refresh every slot."""
+    keeps it unless force_exe (unstaging): build hooks and a test host's /sync refresh every slot.
+    Patches of a locked or running slot are left alone (_snapshot_patches)."""
     data = CLIENT_DIR / 'Data'
     keep_exe = not force_exe and ((_read_lock_at(LOCK_FILE) or {}).get('staged') or {}).get('exe')
-    changed = 0
-    want = _patch_files()
-    for f in data.glob('PATCH-*.MPQ'):
+    changed = 0 if FILES_SRC else _snapshot_patches()
+    want = _patch_files() if FILES_SRC else {}
+    for f in data.glob('PATCH-*.MPQ') if FILES_SRC else []:
         if f.is_symlink() and (f.name not in want or os.readlink(f) != str(want[f.name])):
             f.unlink()
     for name, f in sorted(want.items()):
@@ -670,7 +686,7 @@ def client_setup(realm):
     """Build or refresh the test client environment. Idempotent.
 
     One-time per machine. After that, exe ships and patch builds refresh the client
-    themselves (refresh_if_present); PATCH-*.MPQ are symlinks into nginx so rebuilds need nothing.
+    themselves (refresh_if_present), and every start takes a fresh snapshot of the served patches.
     On a test host (F-241) the slot is assembled from its launcher install instead.
     """
     _setup(realm)
@@ -723,7 +739,7 @@ def _setup(realm):
     for f in enus_mpqs:
         _link(f, data / 'enUS')
 
-    # Our patches (symlinked) + the x64 exe (copied) = exactly what the launcher serves.
+    # Our patches (a snapshot) + the x64 exe (copied) = exactly what the launcher serves.
     refresh_files()
     if SLOT:
         # Loose test addons (ZepMapTest) are shared with slot 0; the Wine prefix is cloned so the
@@ -751,7 +767,9 @@ def _setup(realm):
 
 @client.command('refresh')
 def client_refresh():
-    """Re-sync the exe copies and PATCH links from nginx (setup without the downloads).
+    """Re-sync the exe copies and the patch snapshot from nginx (setup without the downloads).
+
+    The patches of a locked or running slot stay as they are; its next start takes a new snapshot.
 
     Builds call this automatically; run it by hand after copying files into nginx another way.
     """
@@ -1303,6 +1321,7 @@ def _latest_crash():
 @hostcall
 def _start(timeout, opengl, wait, fps_cap=None):
     _require_setup()
+    _snapshot_patches(starting=True)   # callers hold the slot's lock and have stopped its client
     _xvfb_up()
     # The x64 client drops gxResolution from Config.wtf when it saves; without it the window opens at its 1024x768
     # default and no longer matches SCREEN (F-200 test, 2026-10-19).
@@ -1403,6 +1422,12 @@ def _status_report(owner):
     if running:
         lines.append(f"renderer: {_renderer_now()}  maxFPS {_cfg_value('maxFPS')}  gxApi {_cfg_value('gxApi')}")
         lines.append(f"gpu libs mapped: {', '.join(_gpu_driver_libs()) or 'none'}")
+    if not FILES_SRC:
+        from lib import patch_snapshot
+        old = patch_snapshot.behind(NGINX, CLIENT_DIR)
+        lines.append('patches: ' + ('no snapshot yet (the next start takes one)' if old is None else
+                                    'snapshot = live' if not old else
+                                    f"snapshot differs from live in {', '.join(old)} (the next start takes the new ones)"))
     latest = CLIENT_DIR / 'wine.log'
     lines.append(f'latest wine log: {os.readlink(latest) if latest.is_symlink() else "none"}')
     crash = _latest_crash()
