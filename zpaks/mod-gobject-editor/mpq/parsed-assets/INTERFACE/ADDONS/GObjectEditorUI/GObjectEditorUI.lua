@@ -218,14 +218,13 @@ local function MakeButton(parent, text, width, height, onClick, tooltip)
     return btn
 end
 
-local NPC_ROTATION_UNSUPPORTED_STATUS = "Status: NPCs do not support rotation buttons. Face your character before placing an NPC."
-local NPC_ROTATION_UNSUPPORTED_TOOLTIP = "GameObjects only. NPCs do not support rotation buttons.\nFor NPC facing, turn your character before placing the NPC."
-local GOBJ_YAW_LEFT_TOOLTIP = "GameObjects: yaw left by the current Step value in degrees.\nNPCs: rotation buttons are not supported."
-local GOBJ_YAW_RIGHT_TOOLTIP = "GameObjects: yaw right by the current Step value in degrees.\nNPCs: rotation buttons are not supported."
-local GOBJ_PITCH_FORWARD_TOOLTIP = "GameObjects: pitch forward by the current Step value in degrees.\nNPCs: rotation buttons are not supported."
-local GOBJ_PITCH_BACK_TOOLTIP = "GameObjects: pitch backward by the current Step value in degrees.\nNPCs: rotation buttons are not supported."
-local GOBJ_ROLL_LEFT_TOOLTIP = "GameObjects: roll left by the current Step value in degrees.\nNPCs: rotation buttons are not supported."
-local GOBJ_ROLL_RIGHT_TOOLTIP = "GameObjects: roll right by the current Step value in degrees.\nNPCs: rotation buttons are not supported."
+local NPC_ROTATION_UNSUPPORTED_STATUS = "Status: NPCs can only yaw. Pitch and roll are for GameObjects."
+local YAW_LEFT_TOOLTIP = "Turn the selected [GOBJ] or [NPC] left by the current Step value in degrees (5 at most per click)."
+local YAW_RIGHT_TOOLTIP = "Turn the selected [GOBJ] or [NPC] right by the current Step value in degrees (5 at most per click)."
+local GOBJ_PITCH_FORWARD_TOOLTIP = "GameObjects only: pitch forward by the current Step value in degrees."
+local GOBJ_PITCH_BACK_TOOLTIP = "GameObjects only: pitch backward by the current Step value in degrees."
+local GOBJ_ROLL_LEFT_TOOLTIP = "GameObjects only: roll left by the current Step value in degrees."
+local GOBJ_ROLL_RIGHT_TOOLTIP = "GameObjects only: roll right by the current Step value in degrees."
 
 local function SetButtonListEnabled(buttons, enabled)
     for _, btn in ipairs(buttons) do
@@ -306,16 +305,18 @@ local function RefreshEnabledState()
         end
     end
 
-    -- Movement works for both GameObjects and NPCs.
-    -- Rotation buttons are GameObject-only; NPC facing is controlled by player orientation when placing.
-    local canMoveOrRotate = state.access and hasSelection
-    local movementRotationButtons = {
+    -- Movement and yaw work for both GameObjects and NPCs; a creature row only
+    -- stores a facing, so pitch and roll are GameObject-only.
+    SetButtonListEnabled({
         frame.forwardButton, frame.backButton, frame.upButton, frame.leftButton, frame.rightButton, frame.downButton,
-        frame.yawLeftButton, frame.yawRightButton, frame.pitchForwardButton, frame.pitchBackButton, frame.rollLeftButton, frame.rollRightButton,
+        frame.yawLeftButton, frame.yawRightButton,
         frame.coForwardButton, frame.coBackButton, frame.coUpButton, frame.coLeftButton, frame.coRightButton, frame.coDownButton,
-        frame.coYawLeftButton, frame.coYawRightButton, frame.coPitchForwardButton, frame.coPitchBackButton, frame.coRollLeftButton, frame.coRollRightButton,
-    }
-    SetButtonListEnabled(movementRotationButtons, canMoveOrRotate)
+        frame.coYawLeftButton, frame.coYawRightButton,
+    }, state.access and hasSelection)
+    SetButtonListEnabled({
+        frame.pitchForwardButton, frame.pitchBackButton, frame.rollLeftButton, frame.rollRightButton,
+        frame.coPitchForwardButton, frame.coPitchBackButton, frame.coRollLeftButton, frame.coRollRightButton,
+    }, state.access and gobjectSelected)
 end
 
 local function CurrentRadius()
@@ -376,10 +377,8 @@ end
 
 local function Rotate(axis, sign)
     if state.selectedGuid and state.selectedKind == "NPC" then
-        SetText(frame.status, NPC_ROTATION_UNSUPPORTED_STATUS)
-        if frame.controlsOnlyStatus and frame.controlsOnlyFrame and frame.controlsOnlyFrame:IsShown() then
-            frame.controlsOnlyStatus:SetText("NPC rotation is not supported. Face before placing.")
-        end
+        SetText(frame.status, "Status: turning NPC GUID " .. tostring(state.selectedGuid) .. "...")
+        SendGE("ROTATE_CREATURE:" .. tostring(state.selectedGuid) .. ":" .. axis .. ":" .. tostring(sign * CurrentStep()))
         return
     end
 
@@ -420,7 +419,7 @@ end
 
 local function SaveSelectedPosition()
     if state.selectedGuid and state.selectedKind == "NPC" then
-        SetText(frame.status, "Status: marking NPC restore position for GUID " .. tostring(state.selectedGuid) .. "...")
+        SetText(frame.status, "Status: saving NPC GUID " .. tostring(state.selectedGuid) .. "...")
         SendGE("SAVE_CREATURE:" .. tostring(state.selectedGuid))
         return
     end
@@ -492,14 +491,16 @@ frame.sessionTitle:SetPoint("TOPLEFT", frame.leftPanel, "TOPLEFT", 12, -10)
 frame.status = MakeLabel(frame.leftPanel, "Status: Checking GM access...", "GameFontNormalSmall")
 frame.status:SetPoint("TOPLEFT", frame.leftPanel, "TOPLEFT", 12, -34)
 frame.status:SetWidth(121)
+frame.status:SetHeight(46)   -- four lines; longer text is cut, never drawn over the task box
+frame.status:SetJustifyV("TOP")
 
 -- Zeppelin fork (F-208): every edit is attributed to a feature/issue id before it
 -- is allowed to happen, so `zep world edits emit` can put it in a tagged SQL file.
-frame.taskLabel = MakeLabel(frame.leftPanel, "Task (F/I-xxx)", "GameFontNormalSmall")
-frame.taskLabel:SetPoint("TOPLEFT", frame.leftPanel, "TOPLEFT", 12, -58)
+frame.taskLabel = MakeLabel(frame.leftPanel, "Task (ACF/ACI/ACT)", "GameFontNormalSmall")
+frame.taskLabel:SetPoint("TOPLEFT", frame.leftPanel, "TOPLEFT", 12, -82)
 
 frame.taskBox = MakeEditBox(frame.leftPanel, "", 82)
-frame.taskBox:SetPoint("TOPLEFT", frame.leftPanel, "TOPLEFT", 18, -74)
+frame.taskBox:SetPoint("TOPLEFT", frame.leftPanel, "TOPLEFT", 18, -98)
 frame.taskBox:SetScript("OnEnterPressed", function(self)
     SendGE("TASK:" .. (self:GetText() or ""))
     self:ClearFocus()
@@ -507,11 +508,11 @@ end)
 
 frame.taskSetButton = MakeButton(frame.leftPanel, "Set", 30, 22, function()
     SendGE("TASK:" .. (frame.taskBox:GetText() or ""))
-end, "Attach every edit in this session to this F-xxx / I-xxx.\nRequired before anything may be moved or saved.")
-frame.taskSetButton:SetPoint("TOPLEFT", frame.leftPanel, "TOPLEFT", 104, -73)
+end, "Attach every edit in this session to this ACF-xxx / ACI-xxx / ACT-xxx.\nRequired before anything may be moved or saved.")
+frame.taskSetButton:SetPoint("TOPLEFT", frame.leftPanel, "TOPLEFT", 104, -97)
 
 frame.taskState = MakeLabel(frame.leftPanel, "No task set", "GameFontDisableSmall")
-frame.taskState:SetPoint("TOPLEFT", frame.leftPanel, "TOPLEFT", 12, -98)
+frame.taskState:SetPoint("TOPLEFT", frame.leftPanel, "TOPLEFT", 12, -122)
 frame.taskState:SetWidth(121)
 
 frame.searchButton = MakeButton(frame.leftPanel, "Search", 115, 30, function()
@@ -521,37 +522,37 @@ frame.searchButton = MakeButton(frame.leftPanel, "Search", 115, 30, function()
     frame.searchPlaceFrame:Raise()
     SetText(frame.status, "Status: search window opened")
 end, "Open the Search / Place window.")
-frame.searchButton:SetPoint("TOPLEFT", frame.leftPanel, "TOPLEFT", 15, -126)
+frame.searchButton:SetPoint("TOPLEFT", frame.leftPanel, "TOPLEFT", 15, -150)
 
 frame.deleteButton = MakeButton(frame.leftPanel, "Delete", 115, 30, function()
     DeleteSelectedObject()
 end, "Delete the selected [GOBJ] or [NPC] from Objects in View.")
-frame.deleteButton:SetPoint("TOPLEFT", frame.leftPanel, "TOPLEFT", 15, -164)
+frame.deleteButton:SetPoint("TOPLEFT", frame.leftPanel, "TOPLEFT", 15, -188)
 
 frame.undoButton = MakeButton(frame.leftPanel, "Undo", 115, 30, function()
     UndoSelectedPosition()
 end, "Undo the last movement step for the selected [GOBJ] or [NPC].")
-frame.undoButton:SetPoint("TOPLEFT", frame.leftPanel, "TOPLEFT", 15, -202)
+frame.undoButton:SetPoint("TOPLEFT", frame.leftPanel, "TOPLEFT", 15, -226)
 
 frame.resetButton = MakeButton(frame.leftPanel, "Reset", 115, 30, function()
     ResetToOriginalPosition()
 end, "Jump the selected [GOBJ] or [NPC] back to the original selected/scanned position.")
-frame.resetButton:SetPoint("TOPLEFT", frame.leftPanel, "TOPLEFT", 15, -240)
+frame.resetButton:SetPoint("TOPLEFT", frame.leftPanel, "TOPLEFT", 15, -264)
 
 frame.faceButton = MakeButton(frame.leftPanel, "Face Me", 115, 30, function()
     SendGE("FACE_ME")
 end, "Face the selected preview object toward your character.")
-frame.faceButton:SetPoint("TOPLEFT", frame.leftPanel, "TOPLEFT", 15, -278)
+frame.faceButton:SetPoint("TOPLEFT", frame.leftPanel, "TOPLEFT", 15, -302)
 
 frame.saveButton = MakeButton(frame.leftPanel, "Save to DB", 115, 30, function()
     SaveSelectedPosition()
-end, "GameObjects: save preview to DB.\nNPCs: mark current position as the restore point.")
-frame.saveButton:SetPoint("TOPLEFT", frame.leftPanel, "TOPLEFT", 15, -316)
+end, "GameObjects: save preview to DB.\nNPCs: moves are live at once; Save records them for the task's SQL file\nand marks the restore point.")
+frame.saveButton:SetPoint("TOPLEFT", frame.leftPanel, "TOPLEFT", 15, -340)
 
 frame.restoreButton = MakeButton(frame.leftPanel, "Restore\nSaved Position", 115, 42, function()
     RestoreSelectedPosition()
 end, "Restore the selected [GOBJ] or [NPC] to its saved position from this session.")
-frame.restoreButton:SetPoint("TOPLEFT", frame.leftPanel, "TOPLEFT", 15, -354)
+frame.restoreButton:SetPoint("TOPLEFT", frame.leftPanel, "TOPLEFT", 15, -378)
 
 frame.undoStatusText = MakeLabel(frame.leftPanel, "At original position", "GameFontNormalSmall")
 frame.undoStatusText:SetPoint("TOPLEFT", frame.leftPanel, "TOPLEFT", 12, -425)
@@ -731,10 +732,10 @@ end, "The selected object's rotation quaternion disagrees with its orientation c
 frame.fixRotButton:SetPoint("TOPLEFT", frame.controlsPanel, "TOPLEFT", 180, -104)
 frame.fixRotButton:Hide()
 
-frame.yawLeftButton = MakeButton(frame.controlsPanel, "Yaw Left", buttonW, buttonH, function() Rotate("YAW", -1) end, GOBJ_YAW_LEFT_TOOLTIP)
+frame.yawLeftButton = MakeButton(frame.controlsPanel, "Yaw Left", buttonW, buttonH, function() Rotate("YAW", -1) end, YAW_LEFT_TOOLTIP)
 PlaceGridButton(frame.yawLeftButton, 1, 1, -126)
 
-frame.yawRightButton = MakeButton(frame.controlsPanel, "Yaw Right", buttonW, buttonH, function() Rotate("YAW", 1) end, GOBJ_YAW_RIGHT_TOOLTIP)
+frame.yawRightButton = MakeButton(frame.controlsPanel, "Yaw Right", buttonW, buttonH, function() Rotate("YAW", 1) end, YAW_RIGHT_TOOLTIP)
 PlaceGridButton(frame.yawRightButton, 2, 1, -126)
 
 frame.pitchForwardButton = MakeButton(frame.controlsPanel, "Pitch Forward", buttonW, buttonH, function() Rotate("PITCH", 1) end, GOBJ_PITCH_FORWARD_TOOLTIP)
@@ -809,7 +810,7 @@ frame.previewText:SetPoint("TOPLEFT", frame.rightPanel, "TOPLEFT", 10, -340)
 frame.previewText:SetWidth(141)
 
 
-frame.versionText = MakeLabel(frame.rightPanel, "Version: 0.3.2", "GameFontDisableSmall")
+frame.versionText = MakeLabel(frame.rightPanel, "Version: 0.3.3", "GameFontDisableSmall")
 frame.versionText:SetPoint("BOTTOMLEFT", frame.rightPanel, "BOTTOMLEFT", 10, 10)
 frame.versionText:SetWidth(141)
 
@@ -908,10 +909,8 @@ end
 
 local function ControlsOnlyRotate(axis, sign)
     if state.selectedGuid and state.selectedKind == "NPC" then
-        SetText(frame.status, NPC_ROTATION_UNSUPPORTED_STATUS)
-        if frame.controlsOnlyStatus then
-            frame.controlsOnlyStatus:SetText("NPC rotation is not supported. Face before placing.")
-        end
+        SetText(frame.status, "Status: turning NPC GUID " .. tostring(state.selectedGuid) .. "...")
+        SendGE("ROTATE_CREATURE:" .. tostring(state.selectedGuid) .. ":" .. axis .. ":" .. tostring(sign * CurrentControlsOnlyStep()))
         return
     end
 
@@ -951,10 +950,10 @@ PlaceControlsOnlyGridButton(frame.coDownButton, 3, 2, -78)
 frame.controlsOnlyRotationLabel = MakeLabel(frame.controlsOnlyFrame, "Rotation", "GameFontNormal")
 frame.controlsOnlyRotationLabel:SetPoint("TOPLEFT", frame.controlsOnlyFrame, "TOPLEFT", 10, -132)
 
-frame.coYawLeftButton = MakeButton(frame.controlsOnlyFrame, "Yaw Left", coButtonW, coButtonH, function() ControlsOnlyRotate("YAW", -1) end, GOBJ_YAW_LEFT_TOOLTIP)
+frame.coYawLeftButton = MakeButton(frame.controlsOnlyFrame, "Yaw Left", coButtonW, coButtonH, function() ControlsOnlyRotate("YAW", -1) end, YAW_LEFT_TOOLTIP)
 PlaceControlsOnlyGridButton(frame.coYawLeftButton, 1, 1, -152)
 
-frame.coYawRightButton = MakeButton(frame.controlsOnlyFrame, "Yaw Right", coButtonW, coButtonH, function() ControlsOnlyRotate("YAW", 1) end, GOBJ_YAW_RIGHT_TOOLTIP)
+frame.coYawRightButton = MakeButton(frame.controlsOnlyFrame, "Yaw Right", coButtonW, coButtonH, function() ControlsOnlyRotate("YAW", 1) end, YAW_RIGHT_TOOLTIP)
 PlaceControlsOnlyGridButton(frame.coYawRightButton, 2, 1, -152)
 
 frame.coPitchForwardButton = MakeButton(frame.controlsOnlyFrame, "Pitch Forward", coButtonW, coButtonH, function() ControlsOnlyRotate("PITCH", 1) end, GOBJ_PITCH_FORWARD_TOOLTIP)
@@ -1879,7 +1878,11 @@ UpdateSelectedText = function(obj)
         "Z: " .. FormatNumber(obj.z)
     )
     frame.rotationValue:SetText("Orientation: " .. FormatNumber(obj.o))
-    frame.previewText:SetText("Preview active.\nOriginal object is unchanged until saved.")
+    if obj.kind == "NPC" then
+        frame.previewText:SetText("NPC moves are live at once.\nPress Save to record them for the task.")
+    else
+        frame.previewText:SetText("Preview active.\nOriginal object is unchanged until saved.")
+    end
 end
 
 local function ResetSessionState()
@@ -2088,7 +2091,7 @@ eventFrame:SetScript("OnEvent", function(_, event, ...)
         end
 
         if opcode == "TASK_FAIL" then
-            SetText(frame.status, "Status: bad task id - use F-123 or I-456")
+            SetText(frame.status, "Status: bad task id - use ACF-123, ACI-456 or ACT-789")
             SetText(frame.taskState, "Invalid task id")
             frame.taskState:SetFontObject(GameFontRedSmall)
             return
@@ -2117,7 +2120,7 @@ eventFrame:SetScript("OnEvent", function(_, event, ...)
 
         -- Any handler refusing for want of a task id reports it the same way.
         if parts[2] == "NO_TASK_ID_SET" then
-            SetText(frame.status, "Status: set a task id (F/I-xxx) before editing")
+            SetText(frame.status, "Status: set a task id before editing")
             SetText(frame.taskState, "No task set - editing is locked")
             frame.taskState:SetFontObject(GameFontRedSmall)
             return
@@ -2231,7 +2234,7 @@ eventFrame:SetScript("OnEvent", function(_, event, ...)
         elseif opcode == "CREATURE_UNDONE" then
             SetText(frame.status, "Status: undone NPC movement for GUID " .. tostring(parts[2]))
         elseif opcode == "CREATURE_SAVED" then
-            SetText(frame.status, "Status: marked NPC restore position for GUID " .. tostring(parts[2]))
+            SetText(frame.status, "Status: saved NPC GUID " .. tostring(parts[2]))
         elseif opcode == "CREATURE_RESTORED" then
             SetText(frame.status, "Status: restored NPC saved position for GUID " .. tostring(parts[2]))
         elseif opcode == "CREATURE_RESET_ORIGINAL" then

@@ -1,7 +1,7 @@
 From 58c3c2c77812a60c84d201eebd4e4a5b6f150f8f Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Sun, 6 Sep 2026 05:30:40 +0000
-Subject: [PATCH] feat: Edit journal, task attribution and rotation
+Subject: [PATCH 1/2] feat: Edit journal, task attribution and rotation
  reconciliation (F-208)
 
 Fork of Grimoire's GObject Editor Tool for the Zeppelin server.
@@ -611,6 +611,191 @@ index 7524822..fb3c3fa 100644
          ClearEditorSession(player);
      }
  };
+-- 
+2.34.1
+
+
+From b60efbbf2c86ab2fd6e62d8c3848bfa91d2014e2 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Fri, 1 Jan 2027 01:37:12 +0800
+Subject: [PATCH 2/2] WIP: ACT-208 - creature path: move in place, ACF/ACI/ACT
+ task ids, rotate undo, delete journalled
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJTqnFCFj7mc2AgHcU2
+---
+ src/GObjectEditor.cpp | 76 +++++++++++++++++++++++++------------------
+ 1 file changed, 44 insertions(+), 32 deletions(-)
+
+diff --git a/src/GObjectEditor.cpp b/src/GObjectEditor.cpp
+index fb3c3fa..eec0945 100644
+--- a/src/GObjectEditor.cpp
++++ b/src/GObjectEditor.cpp
+@@ -20,6 +20,7 @@
+ #include "WorldSession.h"
+ 
+ #include <algorithm>
++#include <cctype>
+ #include <cmath>
+ #include <iomanip>
+ #include <limits>
+@@ -349,31 +350,32 @@ static bool JournalRequiresTask()
+     return sConfigMgr->GetOption<bool>("GObjectEditor.Journal.RequireTask", true);
+ }
+ 
+-// Task id (F-xxx / I-xxx) currently attached to each editing session.
++// Task id (ACF-xxx / ACI-xxx / ACT-xxx) currently attached to each editing session.
+ std::unordered_map<uint64, std::string> TaskIdByPlayer;
+ 
+-// Accepts F-123, I-045, F-164D — the project's feature / issue id format,
+-// including the single-letter sub-feature suffix.
++// Accepts ACF-123 / ACI-045 / ACT-208, the legacy bare F-123 / I-045, and the
++// single-letter sub-feature suffix (ACF-164D). A bare T-nnn is not one of our ids.
+ static bool IsValidTaskId(std::string const& id)
+ {
+-    if (id.size() < 5 || id.size() > 7)
+-        return false;
++    size_t i = 0;
++    bool const prefixed = id.compare(0, 2, "AC") == 0;
++    if (prefixed)
++        i = 2;
+ 
+-    if ((id[0] != 'F' && id[0] != 'I') || id[1] != '-')
++    if (id.size() < i + 5 || id.size() > i + 6)
+         return false;
+ 
+-    size_t digits = 0;
+-    size_t i = 2;
+-    for (; i < id.size() && id[i] >= '0' && id[i] <= '9'; ++i)
+-        ++digits;
++    if (id[i] != 'F' && id[i] != 'I' && !(prefixed && id[i] == 'T'))
++        return false;
+ 
+-    if (digits != 3)
++    if (id[i + 1] != '-')
+         return false;
+ 
+-    if (i == id.size())
+-        return true;
++    for (size_t digit = i + 2; digit < i + 5; ++digit)
++        if (id[digit] < '0' || id[digit] > '9')
++            return false;
+ 
+-    return (i + 1 == id.size()) && id[i] >= 'A' && id[i] <= 'Z';
++    return id.size() == i + 5 || (id[i + 5] >= 'A' && id[i + 5] <= 'Z');
+ }
+ 
+ static std::string GetTaskId(Player* player)
+@@ -1069,8 +1071,11 @@ static bool LoadEditableCreature(Player* player, uint32 guid, Creature*& creatur
+         return false;
+     }
+ 
++    // A spawn that is dead and waiting to respawn has no live object, but its row
++    // can still be edited: it comes back at the new position. `creature` stays
++    // null then and ApplyCreaturePosition() only updates the data.
+     creature = ChatHandler(player->GetSession()).GetCreatureFromPlayerMapByDbGuid(guid);
+-    if (!creature || creature->IsPet() || creature->IsTotem())
++    if (data->mapid != player->GetMapId() || (creature && (creature->IsPet() || creature->IsTotem())))
+     {
+         SendAddonPayload(player, std::string(failPrefix) + ":CREATURE_NOT_LOADED_OR_NOT_ON_PLAYER_MAP:" + std::to_string(guid));
+         return false;
+@@ -1158,10 +1163,10 @@ static bool ParseCreatureGuidFromParts(Player* player, std::vector<std::string>
+ 
+ static void ApplyCreaturePosition(Creature* creature, CreatureData const* data, uint32 guid, float x, float y, float z, float o)
+ {
+-    // Mirror AzerothCore's .npc move persistence/refresh path, but use the
+-    // calculated editor coordinates instead of the player's current position.
+-    // Direct SQL formatting was not reliable enough here; the prepared
+-    // statement keeps this on the same path as cs_npc.cpp.
++    // Same persistence as AzerothCore's .npc move (spawn data + prepared
++    // statement), but the live creature is teleported in place. .npc move kills
++    // and respawns it, which removes the object for up to 5 seconds, and every
++    // editor action in that time was refused.
+     if (data)
+     {
+         CreatureData* mutableData = const_cast<CreatureData*>(data);
+@@ -1171,16 +1176,11 @@ static void ApplyCreaturePosition(Creature* creature, CreatureData const* data,
+         mutableData->orientation = o;
+     }
+ 
+-    if (creature)
++    // A dead creature respawns from the spawn data above.
++    if (creature && creature->IsAlive())
+     {
+-        creature->SetPosition(x, y, z, o);
+-        creature->GetMotionMaster()->Initialize();
+-
+-        if (creature->IsAlive())
+-        {
+-            creature->setDeathState(DeathState::JustDied);
+-            creature->Respawn();
+-        }
++        creature->SetHomePosition(x, y, z, o);
++        creature->NearTeleportTo(x, y, z, o);
+     }
+ 
+     WorldDatabasePreparedStatement* stmt = WorldDatabase.GetPreparedStatement(WORLD_UPD_CREATURE_POSITION);
+@@ -1382,6 +1382,9 @@ static void HandleRotateCreature(Player* player, std::vector<std::string> const&
+     if (!LoadEditableCreature(player, guid, creature, data, "ROTATE_CREATURE_FAIL"))
+         return;
+ 
++    CreatureEditState& editState = GetCreatureEditState(player, guid, data);
++    editState.undoHistory.push_back(MakeCreatureTransform(data));
++
+     float const x = data->posX;
+     float const y = data->posY;
+     float const z = data->posZ;
+@@ -1389,6 +1392,7 @@ static void HandleRotateCreature(Player* player, std::vector<std::string> const&
+ 
+     ApplyCreaturePosition(creature, data, guid, x, y, z, o);
+     SendCreatureUpdated(player, guid);
++    SendCreatureUndoRestoreStatus(player, guid, editState);
+ }
+ 
+ 
+@@ -1448,8 +1452,9 @@ static void HandleSaveCreature(Player* player, std::vector<std::string> const& p
+     CreatureEditState& editState = GetCreatureEditState(player, guid, data);
+     CreatureTransform const nowAt = MakeCreatureTransform(data);
+     // Creature nudges write straight through to the DB for the realtime feel, so
+-    // the journal records intent at Save time: original-at-selection -> current.
+-    JournalCreatureDiff(player, guid, editState.hasOriginal ? editState.original : nowAt, nowAt);
++    // the journal records intent at Save time: last journalled state -> current.
++    // `saved` starts as the original, so moving back after a Save is journalled too.
++    JournalCreatureDiff(player, guid, editState.saved, nowAt);
+ 
+     editState.saved = nowAt;
+     editState.hasSaved = true;
+@@ -1963,10 +1968,15 @@ static void HandleDeleteCreatureSelected(Player* player, std::vector<std::string
+         return;
+     }
+ 
++    CreatureData const* doomed = sObjectMgr->GetCreatureData(guid);
++    uint32 const deletedEntry = doomed ? doomed->id : 0;
++
+     std::string deletedName;
+     if (!DeleteCreatureByDbGuid(player, guid, deletedName))
+         return;
+ 
++    JournalSpawnDelete(player, "creature", guid, deletedEntry);
++
+     if (placedItr != LastPlacedCreatureGuidByPlayer.end() && placedItr->second == guid)
+         LastPlacedCreatureGuidByPlayer.erase(playerGuid);
+ 
+@@ -2490,10 +2500,12 @@ static void HandleSetTask(Player* player, std::vector<std::string> const& parts)
+         return;
+     }
+ 
+-    std::string const task = Trim(parts[1]);
++    std::string task = Trim(parts[1]);
++    std::transform(task.begin(), task.end(), task.begin(),
++        [](unsigned char c) { return static_cast<char>(std::toupper(c)); });
+     if (!IsValidTaskId(task))
+     {
+-        SendAddonPayload(player, "TASK_FAIL:INVALID_FORMAT_EXPECTED_F_OR_I_NNN");
++        SendAddonPayload(player, "TASK_FAIL:INVALID_FORMAT_EXPECTED_ACF_ACI_OR_ACT_NNN");
+         return;
+     }
+ 
 -- 
 2.34.1
 

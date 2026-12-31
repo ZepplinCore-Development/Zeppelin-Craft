@@ -18,6 +18,7 @@ DELETE + INSERT for rows we do, one column per line.
 """
 
 import re
+import struct
 import sys
 from collections import OrderedDict
 from datetime import datetime
@@ -36,7 +37,7 @@ EMITTABLE = {
     'creature': ['position_x', 'position_y', 'position_z', 'orientation'],
 }
 
-TASK_RE = re.compile(r'^(AC)?[FI]-\d{3}[A-Z]?$')
+TASK_RE = re.compile(r'^((AC)?[FI]|ACT)-\d{3}[A-Z]?$')
 
 
 def _rows(query: str) -> List[Dict[str, str]]:
@@ -67,9 +68,14 @@ def _validate_task(task: str) -> str:
     task = task.strip().upper()
     if not TASK_RE.match(task):
         raise click.ClickException(
-            f"'{task}' is not a valid task id — expected ACF-xxx or ACI-xxx (e.g. ACI-359, ACF-164D; "
+            f"'{task}' is not a valid task id — expected ACF-xxx, ACI-xxx or ACT-xxx (e.g. ACI-359, ACF-164D; "
             "legacy I-359 accepted)")
     return task_ids.normalize(task)
+
+
+def _file_tag(task: str) -> str:
+    """Tag for the filename. Tool files keep the feature letter: ACT-208 -> F-208 (STANDARDS.md)."""
+    return re.sub(r'^T-', 'F-', task_ids.file_tag(task))
 
 
 def _task_clause(task: str) -> str:
@@ -124,9 +130,78 @@ def _collapse(entries: List[Dict[str, str]]) -> "OrderedDict":
     return targets
 
 
+_COLUMNS: Dict[str, List[Tuple[str, str]]] = {}
+
+
+def _table_columns(table: str) -> List[Tuple[str, str]]:
+    """[(column, data type)] of a spawn table, in table order."""
+    if table not in _COLUMNS:
+        _COLUMNS[table] = [(r['c'], r['t'].lower()) for r in _rows(
+            "SELECT COLUMN_NAME AS c, DATA_TYPE AS t FROM information_schema.COLUMNS "
+            f"WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = {_sql_str(table)} ORDER BY ORDINAL_POSITION")]
+    return _COLUMNS[table]
+
+
+def _float32_text(value: str) -> str:
+    """Shortest decimal that MySQL stores as exactly this FLOAT."""
+    number = float(value)
+    for digits in range(6, 10):
+        text = f"{number:.{digits}g}"
+        if struct.pack('f', float(text)) == struct.pack('f', number):
+            return text
+    return repr(number)
+
+
 def _live_row(table: str, guid: int) -> Optional[Dict[str, str]]:
-    rows = _rows(f"SELECT * FROM `{table}` WHERE `guid` = {guid}")
-    return rows[0] if rows else None
+    """The live row, with FLOAT columns at full precision.
+
+    MySQL prints a FLOAT with 6 digits (16220.65137 -> 16220.7), which would move a
+    spawn by up to 5 cm. Adding 0e0 makes it a DOUBLE, printed in full.
+    """
+    columns = _table_columns(table)
+    selected = ", ".join(f"`{c}` + 0e0 AS `{c}`" if t == 'float' else f"`{c}`" for c, t in columns)
+    rows = _rows(f"SELECT {selected} FROM `{table}` WHERE `guid` = {guid}")
+    if not rows:
+        return None
+    for column, data_type in columns:
+        if data_type == 'float' and _isfloat(rows[0][column]):
+            rows[0][column] = _float32_text(rows[0][column])
+    return rows[0]
+
+
+_STATEMENT_RES = (
+    re.compile(r"^UPDATE\s+`?(?P<table>\w+)`?\s+SET\s+(?P<sets>.*?)\s+WHERE\s+`?guid`?\s*=\s*(?P<guid>\d+)$", re.S | re.I),
+    re.compile(r"^DELETE\s+FROM\s+`?(?P<table>\w+)`?\s+WHERE\s+`?guid`?\s*=\s*(?P<guid>\d+)$", re.S | re.I),
+    re.compile(r"^INSERT\s+INTO\s+`?(?P<table>\w+)`?\s+SET\s+`?guid`?\s*=\s*(?P<guid>\d+)\s*,.*$", re.S | re.I),
+)
+
+
+def _uncovered(sql_text: str, targets) -> List[str]:
+    """Edits in an existing file that the journal cannot reproduce.
+
+    `emit` rewrites the whole file from the journal, so anything listed here (hand
+    additions, or rows purged from the journal) would be lost.
+    """
+    lost = []
+    for statement in re.sub(r"--[^\n]*", "", sql_text).split(';'):
+        statement = statement.strip()
+        if not statement:
+            continue
+        match = next((m for m in (r.match(statement) for r in _STATEMENT_RES) if m), None)
+        if not match:
+            lost.append(" ".join(statement.split())[:90])
+            continue
+        table, guid = match['table'], int(match['guid'])
+        target = targets.get((table, guid))
+        if target is None:
+            lost.append(f"{table}#{guid}")
+        elif target['op'] == 'update':
+            if not statement.upper().startswith('UPDATE'):
+                lost.append(f"{table}#{guid} (whole row)")
+                continue
+            columns = re.findall(r"(?:^|,)\s*`?(\w+)`?\s*=", match['sets'])
+            lost.extend(f"{table}#{guid}.{c}" for c in columns if c not in target['cols'])
+    return lost
 
 
 @click.group('edits')
@@ -186,8 +261,7 @@ def edits_diff(task: Optional[str], entry_id: Optional[int], pending: bool):
             continue
         for column, (old, new) in target['cols'].items():
             current = live.get(column, '')
-            same = abs(float(current) - float(new)) < 0.0001 if _isfloat(current) and _isfloat(new) \
-                else current == new
+            same = _same_value(current, new)
             mark = ' ' if same else '!'
             if not same:
                 drift += 1
@@ -200,7 +274,9 @@ def edits_diff(task: Optional[str], entry_id: Optional[int], pending: bool):
 
 def _same_value(a: str, b: str) -> bool:
     if _isfloat(a) and _isfloat(b):
-        return abs(float(a) - float(b)) < 0.00005
+        # The journal rounds to 4 decimals, and a FLOAT column steps by about 1e-7 of its value.
+        x, y = float(a), float(b)
+        return abs(x - y) < 0.0001 + max(abs(x), abs(y)) * 1.2e-7
     return a == b
 
 
@@ -222,7 +298,11 @@ def _isfloat(value: str) -> bool:
 @click.pass_context
 def edits_emit(ctx, task: str, zpak_name: str, filename: Optional[str], slug: str,
                include_emitted: bool, dry_run: bool):
-    """Write journalled edits to a tagged, idempotent zpak SQL file."""
+    """Write journalled edits to a tagged, idempotent zpak SQL file.
+
+    The file is rewritten whole: pending edits plus those already emitted to the same
+    file. If the file holds something the journal cannot reproduce, nothing is written.
+    """
     task = _validate_task(task)
     craft_root: Path = ctx.obj['craft_root']
 
@@ -233,19 +313,34 @@ def edits_emit(ctx, task: str, zpak_name: str, filename: Optional[str], slug: st
     if not sql_dir.is_dir():
         raise click.ClickException(f"{zpak_name} has no sql/ directory")
 
-    entries = _fetch(task, not include_emitted)
+    out_name = filename or f"zz_[{_file_tag(task)}]_{slug}.sql"  # bare tag in filenames
+    out_path = sql_dir / out_name
+    out_rel = str(out_path.relative_to(craft_root))
+
+    entries = _fetch(task, False)
+    if not include_emitted:
+        if all(e['emitted_at'] for e in entries):
+            click.echo(f"No pending edits for {task}.")
+            return
+        entries = [e for e in entries if not e['emitted_at'] or e['emitted_file'] == out_rel]
     if not entries:
-        click.echo(f"No {'pending ' if not include_emitted else ''}edits for {task}.")
+        click.echo(f"No edits for {task}.")
         return
 
     targets = _collapse(entries)
+    if out_path.exists():
+        lost = _uncovered(out_path.read_text(encoding='utf-8'), targets)
+        if lost:
+            raise click.ClickException(
+                f"{out_rel} holds edits the journal does not have, and emit would drop them:\n    "
+                + "\n    ".join(lost) + "\n  Nothing written. Use --slug for a second file.")
+
     body, emitted_ids, skipped, drifted = _build_sql(task, targets)
     if not body:
-        click.echo("Nothing emittable (all edits were on columns outside the allow-list).")
-        return
-
-    out_name = filename or f"zz_[{task_ids.file_tag(task)}]_{slug}.sql"  # bare tag in filenames
-    out_path = sql_dir / out_name
+        if not emitted_ids:
+            click.echo("Nothing emittable (all edits were on columns outside the allow-list).")
+            return
+        body = "-- No net change left: every edit was moved back.\n"
 
     header = [
         "-- " + "=" * 74,
@@ -284,7 +379,7 @@ def edits_emit(ctx, task: str, zpak_name: str, filename: Optional[str], slug: st
     ids = ",".join(str(i) for i in emitted_ids)
     ok, err = run_mysql_query(
         f"UPDATE `zep_edit_journal` SET `emitted_at` = NOW(), "
-        f"`emitted_file` = {_sql_str(str(out_path.relative_to(craft_root)))} "
+        f"`emitted_file` = {_sql_str(out_rel)} "
         f"WHERE `id` IN ({ids})")
     if not ok:
         raise click.ClickException(f"Wrote the file but failed to mark the journal: {err}")
@@ -334,10 +429,13 @@ def _build_sql(task: str, targets) -> Tuple[str, List[int], int, List[str]]:
 
         # Drop columns whose net change is nothing — a builder who nudged out and
         # back leaves journal rows that describe no edit at all.
-        allowed = [(c, ov, nv) for c, (ov, nv) in target['cols'].items()
-                   if c in EMITTABLE[table] and not _same_value(ov, nv)]
-        if not allowed:
+        emittable = [(c, ov, nv) for c, (ov, nv) in target['cols'].items() if c in EMITTABLE[table]]
+        if not emittable:
             skipped += len(target['ids'])
+            continue
+        allowed = [(c, ov, nv) for c, ov, nv in emittable if not _same_value(ov, nv)]
+        if not allowed:
+            emitted_ids.extend(target['ids'])  # dealt with: there is nothing to write
             continue
 
         # Emit the LIVE value, not the journal's copy. The module journals through
@@ -382,7 +480,7 @@ def _build_sql(task: str, targets) -> Tuple[str, List[int], int, List[str]]:
         # was moved and then moved back across two editing sessions.
         allowed = [(c, ov, nv) for c, ov, nv in rescued if not _same_value(ov, nv)]
         if not allowed:
-            skipped += len(target['ids'])
+            emitted_ids.extend(target['ids'])
             continue
 
         # The comma must precede the comment: `--` runs to end of line, so a
