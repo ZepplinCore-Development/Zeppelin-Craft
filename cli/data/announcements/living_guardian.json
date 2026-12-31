@@ -1,0 +1,22 @@
+{
+ "key": "living_guardian",
+ "kicker": "New shaman talent",
+ "title": "Living Guardian",
+ "meta": "Earthwarden talent, row 4",
+ "opener": "Earthwarden shamans can turn the heals they receive into a protective shield.",
+ "blurb": "A talent for shaman tanks: the heals that keep you up also shield you from the next hits.",
+ "points": [
+  "Heals from anyone count, your own included",
+  "Heals over time, such as Renew, do not trigger it",
+  "Ranks 1 and 2 have a 33% and 66% chance. Rank 3, shown here, always works",
+  "Needs 3 points in Bastion of Earth"
+ ],
+ "panels": [
+  {
+   "spells": [
+    900169
+   ]
+  }
+ ],
+ "issue": "ACF-164L"
+}

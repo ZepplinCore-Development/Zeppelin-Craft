@@ -56,7 +56,7 @@ def load_spells(ids) -> dict:
         cur.execute(
             f"SELECT s.id, s.spell_name_enus, s.spell_subtext_enus, s.spell_desc_enus, s.spell_tooltip_enus, "
             f"s.spell_desc_variable_id, s.power_type, s.power_cost, s.recovery_time, s.category_recovery_time, "
-            f"s.attributes_ex_1, s.range_index, s.base_level, i.name AS icon, c.time AS cast_ms, "
+            f"s.attributes, s.attributes_ex_1, s.range_index, s.base_level, i.name AS icon, c.time AS cast_ms, "
             f"r.max_range_hostile AS range_raw, {te._NUMERIC_COLS} FROM spell s "
             f"LEFT JOIN spellicon i ON i.id = s.spell_icon_id LEFT JOIN spellcasttimes c ON c.id = s.cast_time_index "
             f"LEFT JOIN spellrange r ON r.id = s.range_index WHERE s.id IN ({','.join(map(str, need))})")
@@ -176,7 +176,8 @@ def tooltip_lines(sid: int, level_word: str = 'pet level') -> list[tuple]:
     ax = int(r['attributes_ex_1'] or 0)
     cast = 'Channeled' if ax & 0x44 else ('Instant' if not r['cast_ms'] else f"{_secs(r['cast_ms'])} cast")
     cd = max(int(r['recovery_time'] or 0), int(r['category_recovery_time'] or 0))
-    rows.append((cast, WHITE, f"{_secs(cd)} cooldown" if cd else '', WHITE, 'body'))
+    if not int(r['attributes'] or 0) & 0x40:   # passive: the client draws no cast time line (Tooltip.cpp)
+        rows.append((cast, WHITE, f"{_secs(cd)} cooldown" if cd else '', WHITE, 'body'))
     rows.append((describe(sid), YELLOW, '', None, 'wrap'))
     lv = rank_levels(sid)
     if len(lv) > 1:
