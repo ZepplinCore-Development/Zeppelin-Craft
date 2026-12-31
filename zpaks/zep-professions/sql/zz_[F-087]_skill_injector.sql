@@ -4,6 +4,7 @@
     SET `entry` = 57211,
         `class` = 9, -- Recipe
         `name` = 'Schematic: Skill Injector',
+        `description` = 'Teaches you how to make a Skill Injector.',
         `displayid` = 1301,
         `SellPrice` = 100000, -- 10G 
         `Quality` = 4, -- Epic
