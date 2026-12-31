@@ -1,0 +1,596 @@
+From dd9c5fcfd721aa679e20603cb03b25a84789e4de Mon Sep 17 00:00:00 2001
+From: Claude <claude@buttzeppelin>
+Date: Thu, 31 Dec 2026 14:41:42 +0800
+Subject: [PATCH] WIP: ACF-069 - raid teleporters no longer mix up raids
+
+- destinations are looked up from the pad's own map each time; the script object kept them for the whole server
+- each stop carries its own encounter slot instead of a skip list
+- Ayamiss: pad and landing moved off the boss
+- gold is taken only when the teleport succeeds
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJTqnFCFj7mc2AgHcU2
+---
+ sql/world/base/gameobject.sql |   2 +-
+ src/RaidTeleporter.cpp        | 234 +++++++++++-----------------------
+ src/RaidTeleporter.h          |  14 +-
+ src/dungeonmaps.h             | 225 ++++++++++++++++----------------
+ 4 files changed, 193 insertions(+), 282 deletions(-)
+
+diff --git a/sql/world/base/gameobject.sql b/sql/world/base/gameobject.sql
+index aa03e57..444fa0d 100644
+--- a/sql/world/base/gameobject.sql
++++ b/sql/world/base/gameobject.sql
+@@ -35,7 +35,7 @@ REPLACE INTO `gameobject` (`guid`, `id`, `map`, `zoneId`, `areaId`, `spawnMask`,
+ (5537033, 902003, 509, 0, 0, 1, 1, -8939.7, 1550.76, 21.5357, 3.05521, 0, 0, -0.819342, -0.573306, 300, 0, 1, '', NULL),
+ (5537034, 902003, 509, 0, 0, 1, 1, -8842.1, 2133.74, 24.0825, 1.58022, 0, 0, -0.819342, -0.573306, 300, 0, 1, '', NULL),
+ (5537035, 902003, 509, 0, 0, 1, 1, -9357.65, 1283.82, -23.5464, 6.0711, 0, 0, -0.819342, -0.573306, 300, 0, 1, '', NULL),
+-(5537036, 902003, 509, 0, 0, 1, 1, -9719.61, 1514.75, 27.5523, 0.767945, 0, 0, -0.819342, -0.573306, 300, 0, 1, '', NULL),
++(5537036, 902003, 509, 0, 0, 1, 1, -9600, 1685, 24.2327, 4.1, 0, 0, -0.819342, -0.573306, 300, 0, 1, '', NULL),
+ (5537037, 902003, 509, 0, 0, 1, 1, -9410.12, 1952.01, 85.5561, 2.36323, 0, 0, -0.819342, -0.573306, 300, 0, 1, '', NULL),
+ (5537038, 902004, 531, 0, 0, 1, 1, -8194.11, 2026.18, 130.309, 1.4962, 0, 0, -0.819342, -0.573306, 300, 0, 1, '', NULL),
+ (5537039, 902004, 531, 0, 0, 1, 1, -8248.62, 2130.02, 124.88, 3.57758, 0, 0, -0.819342, -0.573306, 300, 0, 1, '', NULL),
+diff --git a/src/RaidTeleporter.cpp b/src/RaidTeleporter.cpp
+index d3e2e80..ea4a09b 100644
+--- a/src/RaidTeleporter.cpp
++++ b/src/RaidTeleporter.cpp
+@@ -27,182 +27,100 @@ enum TeleMode{
+     TARGET =2
+ };
+ 
+-#define DONE 3
++using Destinations = std::vector<RaidTeleLocations::Teleport_destination>;
+ 
++// One script object serves every raid and every map thread, so the destinations are looked up
++// from the teleporter's own map each time and never kept in the script object.
++static Destinations const* GetDestinations(uint32 mapId)
++{
++    switch (mapId)
++    {
++        case MOLTEN_CORE:           return &RaidTeleLocations::MC;
++        case BLACKWING_LAIR:        return &RaidTeleLocations::BWL;
++        case ZULGURUB:              return &RaidTeleLocations::ZG;
++        case RUINS_OF_AHNQIRAJ:     return &RaidTeleLocations::AQ20;
++        case TEMPLE_OF_AHNQIRAJ:    return &RaidTeleLocations::AQ40;
++        case KARAZHAN:              return &RaidTeleLocations::Kara;
++        case GRUULS_LAIR:           return &RaidTeleLocations::Gruul;
++        case MAGTHERIDONS_LAIR:     return &RaidTeleLocations::Mag_Lair;
++        case SERPENTSHRINE_CAVERN:  return &RaidTeleLocations::SSC;
++        case THE_EYE:               return &RaidTeleLocations::The_Eye;
++        case BLACK_TEMPLE:          return &RaidTeleLocations::BT;
++        case ZULAMAN:               return &RaidTeleLocations::ZA;
++        case NAXX40:                return &RaidTeleLocations::Naxx40;
++        default:                    return nullptr;
++    }
++}
+ 
+-bool RaidTeleporterScript::OnGossipHello(Player* player, GameObject* go) {
+-	ZonePrep(go); // prepares the object by working out which zone it is in
+-	uint32 gosMenuId = go->GetGOInfo()->GetGossipMenuId();
+-    if(sConfigMgr->GetOption<bool>("RaidTeleporter.Enable",false)){
+-	    if (InstanceScript* instance = go->GetInstanceScript()) {
+-            uint8 mode = sConfigMgr->GetOption<uint8>("RaidTeleporter.Mode",false);
+-            if (teleLocations.size() < 1){ // final safety catch
+-                return true;
+-            }
+-            AddGossipItemFor(player, gosMenuId, 0, 0 , 0,sConfigMgr->GetOption<uint32>("RaidTeleporter.Cost",false)); // always provide a teleport to the entrance
+-            std::string cost = CopperToString(sConfigMgr->GetOption<uint32>("RaidTeleporter.Cost",false));
+-            player->SendSystemMessage(cost); // sends cost into chat
+-            int skipper = 0; // total amount of values skipped
+-            int timeSinceLastlegal = 0; // shift since last legal shift
+-            bool targetskip = false; // to level speed farm know what is skipped
+-            switch(mode){
+-                // iterator is equal to offset + 1 to stop a potential underflow error
+-                // the value you saved to the gossip option is always iterator - offset +1
+-                // the +1 is to offset the first teleport option always being the entrance and handles seperatetly
+-                // skipper is used to handle neccesary skip when there's non boss information listed in bosses 
+-                // by subtracting it from the sent value this maintains the sync
+-                // potentially negates the need for offset
+-                case PROGESSION:{
+-                    for (int i = 0; i < teleLocations.size() + ToSkip.size(); i++) { // offset is needed as some boss lists don't start at 0
+-                        if(ToSkip.size() > 0 && i == 0){ //Handles the instances that start at 1 instead of 0
+-                            if(ToSkip[0] == 0){
+-                                i++;
+-                                skipper++;
+-                            }
+-                        }
+-                        if(CheckForSkip(i)){//adds one to skipper 
+-                            skipper++;
+-                        }
+-			            else if (instance->GetBossState(i) == DONE) {
+-				            AddGossipItemFor(player, gosMenuId, i + 1 - skipper, i + 1 - skipper , 0,sConfigMgr->GetOption<uint32>("RaidTeleporter.Cost",false)); // sends the index to select
+-			            }
+-		            }
++bool RaidTeleporterScript::OnGossipHello(Player* player, GameObject* go)
++{
++    uint32 const menuId = go->GetGOInfo()->GetGossipMenuId();
++    Destinations const* destinations = GetDestinations(go->GetMapId());
++    InstanceScript* instance = go->GetInstanceScript();
++
++    if (destinations && instance && sConfigMgr->GetOption<bool>("RaidTeleporter.Enable", false))
++    {
++        uint8 const mode = sConfigMgr->GetOption<uint8>("RaidTeleporter.Mode", 0);
++        uint32 const cost = sConfigMgr->GetOption<uint32>("RaidTeleporter.Cost", 0);
++        player->SendSystemMessage(CopperToString(cost)); // sends cost into chat
++
++        // The index in the list is the OptionID of the gossip menu and the sender of the option.
++        AddGossipItemFor(player, menuId, 0, 0, 0, cost); // the entrance is always there
++        bool nextOpen = true; // speed mode: the first stop is always there, later ones after the stop before them
++        for (uint32 i = 1; i < destinations->size(); ++i)
++        {
++            int const boss = (*destinations)[i].boss;
++            bool const done = boss >= 0 && instance->GetBossState(boss) == DONE;
++            bool show = false;
++            switch (mode)
++            {
++                case PROGESSION:
++                    show = done;
+                     break;
+-                }
+-                case SPEED:{
+-                    AddGossipItemFor(player, gosMenuId,1, 1, 0,sConfigMgr->GetOption<uint32>("RaidTeleporter.Cost",false)); // creates the first entry then correctly works
+-                    for (int i = 0; i < teleLocations.size() + ToSkip.size()+1+skipper; i++) { // offset is needed as some boss lists don't start at 
+-                        if(ToSkip.size() > 0 && i == 0){ //Handles the instances that start at 1 instead of 0
+-                            if(ToSkip[0] == 0){
+-                                i++;
+-                                skipper++;
+-                           }
+-                        }
+-                        if(CheckForSkip(i)){//adds one to skipper 
+-                            skipper++;
+-                            timeSinceLastlegal++;
+-                            targetskip = true;
+-                        }
+-			            else if (instance->GetBossState(i-1-timeSinceLastlegal) == DONE && targetskip) { // checks if the previous boss is dead
+-				            AddGossipItemFor(player, gosMenuId, i + 1 - skipper, i + 1 - skipper, 0,sConfigMgr->GetOption<uint32>("RaidTeleporter.Cost",false)); // sends the index to select
+-                            targetskip = false;
+-                            timeSinceLastlegal = 0;
+-			            }
+-                        else if (instance->GetBossState(i-1-timeSinceLastlegal) == DONE && !targetskip) { // checks if the previous boss is dead
+-				            AddGossipItemFor(player, gosMenuId, i + 1 - skipper, i + 1 - skipper, 0,sConfigMgr->GetOption<uint32>("RaidTeleporter.Cost",false)); // sends the index to select
+-			            }
+-                    }
++                case SPEED:
++                    show = nextOpen;
++                    if (boss >= 0) // a stop without a boss passes the state on
++                        nextOpen = done;
+                     break;
+-                }
+-                case TARGET:{
+-                    for (int i = 0; i < teleLocations.size() + ToSkip.size(); i++) { // offset is needed as some boss lists don't start at 0
+-                        if(CheckForSkip(i)){//adds one to skipper 
+-                            skipper++;
+-                        }
+-                        else{
+-				            AddGossipItemFor(player, gosMenuId, i + 1 - skipper, i + 1 - skipper , 0,sConfigMgr->GetOption<uint32>("RaidTeleporter.Cost",false)); // sends the index to select
+-                        }
+-		            }
++                case TARGET:
++                    show = true;
++                    break;
++                default:
+                     break;
+-                }
+             }
+ 
+-		    
+-	    }
++            if (show)
++                AddGossipItemFor(player, menuId, i, i, 0, cost);
++        }
+     }
+-	SendGossipMenuFor(player, player->GetGossipTextId(go), go->GetGUID());
+-	return true;
++
++    SendGossipMenuFor(player, player->GetGossipTextId(go), go->GetGUID());
++    return true;
+ }
+ 
+-bool RaidTeleporterScript::OnGossipSelect(Player* player, GameObject* go, uint32 sender, uint32 action) // sender provides the index of the bosss
++bool RaidTeleporterScript::OnGossipSelect(Player* player, GameObject* go, uint32 sender, uint32 /*action*/) // sender = index of the destination
+ {
+     ClearGossipMenuFor(player);
+     CloseGossipMenuFor(player);
+-    if(player->IsInCombat()){
++
++    Destinations const* destinations = GetDestinations(go->GetMapId());
++    if (!destinations || sender >= destinations->size())
++        return true;
++
++    if (player->IsInCombat())
++    {
+         player->SendSystemMessage("No Teleporting in combat!");
+-        return true; // stops it working if player is in combat
+-    }
+-    uint32 cost = sConfigMgr->GetOption<uint32>("RaidTeleporter.Cost",false);
+-    if(cost > player->GetMoney()) return true; // checks if player has enough money in theory this check is redundant
+-    else {
+-        player->TeleportTo(teleLocations[sender].map,teleLocations[sender].x,teleLocations[sender].y,teleLocations[sender].z,teleLocations[sender].o);
+-        player->SetMoney(player->GetMoney() - cost); // takes the fee as the gossip item will only take what is in the databse despite claims otherwise
+         return true;
+     }
+-    
+-}
+-
+ 
++    uint32 const cost = sConfigMgr->GetOption<uint32>("RaidTeleporter.Cost", 0);
++    if (!player->HasEnoughMoney(cost))
++        return true;
+ 
+-void RaidTeleporterScript::ZonePrep(GameObject* go) {
+-
+-	uint32 raid = go->GetMapId();
+-	switch (raid) {
+-    case MOLTEN_CORE:{
+-        teleLocations = RaidTeleLocations::MC;
+-        break;
+-    }
+-    case BLACKWING_LAIR:{
+-        teleLocations = RaidTeleLocations::BWL;
+-        break;
+-    }
+-    case ZULGURUB:{
+-        teleLocations = RaidTeleLocations::ZG;
+-        break;
+-    }
+-    case RUINS_OF_AHNQIRAJ:{
+-        teleLocations = RaidTeleLocations::AQ20;
+-        break;
+-    }
+-    case TEMPLE_OF_AHNQIRAJ:{
+-        teleLocations = RaidTeleLocations::AQ40;
+-        ToSkip = {0};
+-        break;
+-    }
+-    case KARAZHAN:{
+-        teleLocations = RaidTeleLocations::Kara;
+-        ToSkip = {3};
+-        break;
+-    }
+-    case GRUULS_LAIR:{
+-        teleLocations = RaidTeleLocations::Gruul;
+-        break;
+-    }
+-    case MAGTHERIDONS_LAIR:{
+-        teleLocations = RaidTeleLocations::Mag_Lair;
+-        break;
+-    }
+-    case SERPENTSHRINE_CAVERN:{
+-        teleLocations = RaidTeleLocations::SSC;
+-        ToSkip = {5};
+-        break;
+-    }
+-    case THE_EYE:{
+-        teleLocations = RaidTeleLocations::The_Eye;
+-        break;
+-    }
+-    case BLACK_TEMPLE:{
+-        teleLocations = RaidTeleLocations::BT;
+-        ToSkip = {8};
+-        break;
+-    }
+-    case ZULAMAN:{
+-        teleLocations = RaidTeleLocations::ZA;
+-        break;
+-    }
+-    case NAXX40:{
+-        teleLocations = RaidTeleLocations::Naxx40;
+-        break;
+-    }
+-    }
+-};
+-bool RaidTeleporterScript::CheckForSkip(int toCheck){
+-    for(int i = 0; i < ToSkip.size(); i++){
+-        if(toCheck == ToSkip[i]){
+-            return true;
+-        }
+-    }
+-    return false;
++    RaidTeleLocations::Teleport_destination const& to = (*destinations)[sender];
++    if (player->TeleportTo(to.map, to.x, to.y, to.z, to.o))
++        player->SetMoney(player->GetMoney() - cost); // the gossip item itself only takes what is in the database
++    return true;
+ }
+ 
+ std::string RaidTeleporterScript::CopperToString(int copper){
+diff --git a/src/RaidTeleporter.h b/src/RaidTeleporter.h
+index aae44de..9d7f4a7 100644
+--- a/src/RaidTeleporter.h
++++ b/src/RaidTeleporter.h
+@@ -11,18 +11,10 @@
+ 
+ 
+ class RaidTeleporterScript : public GameObjectScript {
+-private:
+-    int offset = 0;
+-    int totalBosses = 0;
+-    std::vector<RaidTeleLocations::Teleport_destination> teleLocations;
+-    std::vector<int> ToSkip;
+-
+ public:
+-	void ZonePrep(GameObject* go);
+-	RaidTeleporterScript() : GameObjectScript("RaidTeleporter") { }
+-	bool OnGossipHello(Player* player, GameObject* go) override;
+-	bool OnGossipSelect(Player* player, GameObject* /*go*/, uint32 sender, uint32 action) override;
+-    bool CheckForSkip(int toCheck);
++    RaidTeleporterScript() : GameObjectScript("RaidTeleporter") { }
++    bool OnGossipHello(Player* player, GameObject* go) override;
++    bool OnGossipSelect(Player* player, GameObject* go, uint32 sender, uint32 action) override;
+     std::string CopperToString(int copper);
+ 
+ };
+diff --git a/src/dungeonmaps.h b/src/dungeonmaps.h
+index 5d95977..9474da7 100644
+--- a/src/dungeonmaps.h
++++ b/src/dungeonmaps.h
+@@ -7,154 +7,155 @@ namespace RaidTeleLocations {
+         float y;
+         float z;
+         float o;
++        int boss; // encounter slot in the instance script (GetBossState), -1 = not a boss
+     };
+     
+     const std::vector<Teleport_destination> MC{
+-        { 409 , 1062.778198 , -480.816895 , -107.440491 , 5.564210 }, //Entrance
+-        { 409 , 924.377930 , -925.167542 , -189.862503 , 5.776258 }, //Lucifron
+-        { 409 , 1072.108643 , -990.759644 , -185.634933 , 5.803744 }, //Magmadar
+-        { 409 , 910.440430 , -585.134766 , -204.416977 , 1.851622 }, //Gehennas
+-        { 409 , 745.196960 , -553.855835 , -214.613266 , 2.209756 }, //Garr
+-        { 409 , 623.538025 , -773.925049 , -208.188278 , 3.749617 }, //Shazzrah
+-        { 409 , 700.304565 , -718.663574 , -209.375488 , 4.071134 }, //Baron Geddon
+-        { 409 , 608.168701 , -1124.508667 , -201.637161 , 4.580853 }, //Sulfuron Harbinger
+-        { 409 , 904.778992 , -1012.652466 , -193.731766 , 3.047344 }, //Golemagg the Incinerator
+-        { 409 , 674.861511 , -1185.466553 , -122.302368 , 6.231722 }, //Majordomo Executus
+-        { 409 , 871.394836 , -752.360779 , -223.553055 , 4.421371 } //Ragnaros
++        { 409 , 1062.778198 , -480.816895 , -107.440491 , 5.564210 , -1 }, //Entrance
++        { 409 , 924.377930 , -925.167542 , -189.862503 , 5.776258 , 0 }, //Lucifron
++        { 409 , 1072.108643 , -990.759644 , -185.634933 , 5.803744 , 1 }, //Magmadar
++        { 409 , 910.440430 , -585.134766 , -204.416977 , 1.851622 , 2 }, //Gehennas
++        { 409 , 745.196960 , -553.855835 , -214.613266 , 2.209756 , 3 }, //Garr
++        { 409 , 623.538025 , -773.925049 , -208.188278 , 3.749617 , 4 }, //Shazzrah
++        { 409 , 700.304565 , -718.663574 , -209.375488 , 4.071134 , 5 }, //Baron Geddon
++        { 409 , 608.168701 , -1124.508667 , -201.637161 , 4.580853 , 6 }, //Sulfuron Harbinger
++        { 409 , 904.778992 , -1012.652466 , -193.731766 , 3.047344 , 7 }, //Golemagg the Incinerator
++        { 409 , 674.861511 , -1185.466553 , -122.302368 , 6.231722 , 8 }, //Majordomo Executus
++        { 409 , 871.394836 , -752.360779 , -223.553055 , 4.421371 , 9 } //Ragnaros
+     };
+     const std::vector<Teleport_destination> BWL{
+-        { 469 , -7671.777344 , -1106.104492 , 397.024353 , 0.640516 }, //Entrance
+-        { 469 , -7624.415039 , -1073.630371 , 408.489899 , 0.589470 }, //Razorgore the Untamed
+-        { 469 , -7530.373047 , -1007.434998 , 408.569794 , 6.059759 }, //Vaelastrasz the Corrupt
+-        { 469 , -7572.543945 , -1077.316895 , 449.165314 , 1.579033 }, //Broodlord Lashlayer
+-        { 469 , -7536.491211 , -1057.814697 , 449.242249 , 1.199683 }, //Firemaw
+-        { 469 , -7457.131836 , -921.167603 , 464.983856 , 5.552338 }, //Ebonroc
+-        { 469 , -7358.589355 , -996.054810 , 477.161438 , 3.721591 }, //Flamegor
+-        { 469 , -7438.342773 , -1039.989136 , 477.154388 , 3.769502 }, //Chromaggus
+-        { 469 , -7527.526367 , -1217.940674 , 476.794373 , 3.804834 } //Nefarian
++        { 469 , -7671.777344 , -1106.104492 , 397.024353 , 0.640516 , -1 }, //Entrance
++        { 469 , -7624.415039 , -1073.630371 , 408.489899 , 0.589470 , 0 }, //Razorgore the Untamed
++        { 469 , -7530.373047 , -1007.434998 , 408.569794 , 6.059759 , 1 }, //Vaelastrasz the Corrupt
++        { 469 , -7572.543945 , -1077.316895 , 449.165314 , 1.579033 , 2 }, //Broodlord Lashlayer
++        { 469 , -7536.491211 , -1057.814697 , 449.242249 , 1.199683 , 3 }, //Firemaw
++        { 469 , -7457.131836 , -921.167603 , 464.983856 , 5.552338 , 4 }, //Ebonroc
++        { 469 , -7358.589355 , -996.054810 , 477.161438 , 3.721591 , 5 }, //Flamegor
++        { 469 , -7438.342773 , -1039.989136 , 477.154388 , 3.769502 , 6 }, //Chromaggus
++        { 469 , -7527.526367 , -1217.940674 , 476.794373 , 3.804834 , 7 } //Nefarian
+     };
+     const std::vector<Teleport_destination> ZG{
+-        { 309 , -11921.583008 , -1257.860474 , 93.744987 , 4.739861 }, //Entrance
+-        { 309 , -12260.121094 , -1455.413818 , 130.601135 , 1.991766 }, //High Priestess Jeklik
+-        { 309 , -11993.593750 , -1658.501953 , 32.803112 , 4.453205 }, //High Priest Venoxis
+-        { 309 , -12315.456055 , -1628.311035 , 130.383789 , 1.767907 }, //High Priestess Mar'li
+-        { 309 , -11500.465820 , -1606.088623 , 41.298088 , 4.580410 }, //High Priestess Arlokk
+-        { 309 , -11709.535156 , -1935.229736 , 55.903732 , 4.732801 }, //High Priest Thekal
+-        { 309 , -11754.585938 , -1608.441040 , 52.897259 , 4.676915 },  //Hakkar
+-        { 309 , -12227.419922 , -1973.492432 , 132.951889 , 0.685580 }, //Bloodlord Mandokir & Ohgan
+-        { 309 , -11562.206055 , -1276.595093 , 78.115242 , 0.156215 }, //Jin'do the Hexxer
+-        { 309 , -11685.333008 , -1780.543823 , 12.592258 , 2.437011 }, //Gahz'ranka
+-        { 309 , -11873.329102 , -1854.653687 , 64.123207 , 4.252089 } //Edge of Madness
++        { 309 , -11921.583008 , -1257.860474 , 93.744987 , 4.739861 , -1 }, //Entrance
++        { 309 , -12260.121094 , -1455.413818 , 130.601135 , 1.991766 , 0 }, //High Priestess Jeklik
++        { 309 , -11993.593750 , -1658.501953 , 32.803112 , 4.453205 , 1 }, //High Priest Venoxis
++        { 309 , -12315.456055 , -1628.311035 , 130.383789 , 1.767907 , 2 }, //High Priestess Mar'li
++        { 309 , -11500.465820 , -1606.088623 , 41.298088 , 4.580410 , 3 }, //High Priestess Arlokk
++        { 309 , -11709.535156 , -1935.229736 , 55.903732 , 4.732801 , 4 }, //High Priest Thekal
++        { 309 , -11754.585938 , -1608.441040 , 52.897259 , 4.676915 , 5 },  //Hakkar
++        { 309 , -12227.419922 , -1973.492432 , 132.951889 , 0.685580 , 6 }, //Bloodlord Mandokir & Ohgan
++        { 309 , -11562.206055 , -1276.595093 , 78.115242 , 0.156215 , 7 }, //Jin'do the Hexxer
++        { 309 , -11685.333008 , -1780.543823 , 12.592258 , 2.437011 , 8 }, //Gahz'ranka
++        { 309 , -11873.329102 , -1854.653687 , 64.123207 , 4.252089 , 9 } //Edge of Madness
+     };
+ 
+     const std::vector<Teleport_destination> AQ20{
+-        { 509 , -8460.490234 , 1565.661743 , 32.267838 , 3.950558 }, //Entrance
+-        { 509 , -8694.395508 , 1625.243408 , 21.434206 , 3.176944 }, //Kurinnaxx
+-        { 509 , -8939.699219 , 1550.758301 , 21.535719 , 3.055207 }, //General Rajaxx
+-        { 509 , -8842.097656 , 2133.738770 , 24.082478 , 1.580217 }, //Moam
+-        { 509 , -9357.653320 , 1283.822021 , -23.546387 , 6.071098 }, //Buru the Gorger
+-        { 509 , -9719.610352 , 1514.750000 , 27.552299 , 0.767945 }, //Ayamiss the Hunter
+-        { 509 , -9410.119141 , 1952.009766 , 85.556107 , 2.363235 } //Ossirian the Unscarred
++        { 509 , -8460.490234 , 1565.661743 , 32.267838 , 3.950558 , -1 }, //Entrance
++        { 509 , -8694.395508 , 1625.243408 , 21.434206 , 3.176944 , 0 }, //Kurinnaxx
++        { 509 , -8939.699219 , 1550.758301 , 21.535719 , 3.055207 , 1 }, //General Rajaxx
++        { 509 , -8842.097656 , 2133.738770 , 24.082478 , 1.580217 , 2 }, //Moam
++        { 509 , -9357.653320 , 1283.822021 , -23.546387 , 6.071098 , 3 }, //Buru the Gorger
++        { 509 , -9600.000000 , 1685.000000 , 24.300000 , 4.100000 , 4 }, //Ayamiss the Hunter (the old spot was under the boss)
++        { 509 , -9410.119141 , 1952.009766 , 85.556107 , 2.363235 , 5 } //Ossirian the Unscarred
+     };
+ 
+     const std::vector<Teleport_destination> AQ40{
+-        { 531 , -8194.105469 , 2026.177490 , 130.308899 , 1.496198 }, //Entrance
+-        { 531 , -8248.617188 , 2130.019287 , 124.880234 , 3.577579 }, //The Prophet Skeram
+-        { 531 , -8564.168945 , 2067.374756 , -1.687461 , 2.101877 }, // bug trio
+-        { 531 , -8357.482422 , 1576.918823 , -25.428408 , 0.723392 }, // Battleguard Sartura
+-        { 531 , -8151.260742 , 1129.545166 , -84.599464 , 0.739746 }, // Fankriss the Unyielding
+-        { 531 , -7993.670898 , 1013.691223 , -28.818352 , 4.662901 }, // Viscidus
+-        { 531 , -8508.574219 , 1641.537842 , -91.834106 , 2.268728 }, // Princess Huhuran
+-        { 531 , -8933.227539 , 1342.176514 , -104.246887 , 3.951336 },// Twin Emperors: Vek'lor & Vek'nilash
+-        { 531 , -9045.399414 , 2016.765015 , -59.966148 , 2.600439 }, //Ouro
+-        { 531 , -8582.077148 , 1899.214233 , 108.776497 , 2.741677 } //Cthun
++        { 531 , -8194.105469 , 2026.177490 , 130.308899 , 1.496198 , -1 }, //Entrance
++        { 531 , -8248.617188 , 2130.019287 , 124.880234 , 3.577579 , 1 }, //The Prophet Skeram
++        { 531 , -8564.168945 , 2067.374756 , -1.687461 , 2.101877 , 2 }, // bug trio
++        { 531 , -8357.482422 , 1576.918823 , -25.428408 , 0.723392 , 3 }, // Battleguard Sartura
++        { 531 , -8151.260742 , 1129.545166 , -84.599464 , 0.739746 , 4 }, // Fankriss the Unyielding
++        { 531 , -7993.670898 , 1013.691223 , -28.818352 , 4.662901 , 5 }, // Viscidus
++        { 531 , -8508.574219 , 1641.537842 , -91.834106 , 2.268728 , 6 }, // Princess Huhuran
++        { 531 , -8933.227539 , 1342.176514 , -104.246887 , 3.951336 , 7 },// Twin Emperors: Vek'lor & Vek'nilash
++        { 531 , -9045.399414 , 2016.765015 , -59.966148 , 2.600439 , 8 }, //Ouro
++        { 531 , -8582.077148 , 1899.214233 , 108.776497 , 2.741677 , 9 } //Cthun
+     };
+ 
+     const std::vector<Teleport_destination> Kara{
+-        { 532 , -11081.505859 , -1993.207031 , 49.891087 , 1.610853 }, //Entrance
+-        { 532 , -11168.107422 , -1916.936523 , 49.890190 , 0.031405 }, //Attumen the Huntsman
+-        { 532 , -11018.336914 , -1938.732544 , 78.868217 , 0.918111 }, //Moroes
+-        { 532 , -10920.400391 , -2060.091309 , 92.197380 , 5.398723 }, //Maiden of Virtue
+-        { 532 , -10858.788086 , -1772.000366 , 90.467606 , 3.728127 }, //Opera Event
+-        { 532 , -11029.061523 , -1860.936401 , 165.767014 , 0.763150 }, //The Curator
+-        { 532 , -11203.907227 , -1863.216187 , 227.643478 , 5.377340 }, //Shade of Aran
+-        { 532 , -11182.913086 , -1686.125732 , 182.341766 , 2.195657 }, //Terestian Illhoof
+-        { 532 , -11261.377930 , -1719.458618 , 290.348389 , 0.719090 }, //Netherspite
+-        { 532 , -11127.426758 , -1871.421753 , 221.070541 , 6.277322 }, //Chess Event
+-        { 532 , -11022.465820 , -1949.283081 , 274.932709 , 4.929811 }, //Prince Malchezaar
+-        { 532 , -11089.603516 , -1909.920532 , 91.471733 , 1.612405 }, //Nightbane
+-        { 532 , -11066.530273 , -2023.773926 , 49.880363 , 1.266058 } // Servant Quarters
++        { 532 , -11081.505859 , -1993.207031 , 49.891087 , 1.610853 , -1 }, //Entrance
++        { 532 , -11168.107422 , -1916.936523 , 49.890190 , 0.031405 , 0 }, //Attumen the Huntsman
++        { 532 , -11018.336914 , -1938.732544 , 78.868217 , 0.918111 , 1 }, //Moroes
++        { 532 , -10920.400391 , -2060.091309 , 92.197380 , 5.398723 , 2 }, //Maiden of Virtue
++        { 532 , -10858.788086 , -1772.000366 , 90.467606 , 3.728127 , 4 }, //Opera Event
++        { 532 , -11029.061523 , -1860.936401 , 165.767014 , 0.763150 , 5 }, //The Curator
++        { 532 , -11203.907227 , -1863.216187 , 227.643478 , 5.377340 , 6 }, //Shade of Aran
++        { 532 , -11182.913086 , -1686.125732 , 182.341766 , 2.195657 , 7 }, //Terestian Illhoof
++        { 532 , -11261.377930 , -1719.458618 , 290.348389 , 0.719090 , 8 }, //Netherspite
++        { 532 , -11127.426758 , -1871.421753 , 221.070541 , 6.277322 , 9 }, //Chess Event
++        { 532 , -11022.465820 , -1949.283081 , 274.932709 , 4.929811 , 10 }, //Prince Malchezaar
++        { 532 , -11089.603516 , -1909.920532 , 91.471733 , 1.612405 , 11 }, //Nightbane
++        { 532 , -11066.530273 , -2023.773926 , 49.880363 , 1.266058 , 12 } // Servant Quarters
+     };
+ 
+     const std::vector<Teleport_destination> Gruul{
+-        { 565 , 72.410522 , 39.823349 , -4.573750 , 1.549007 }, //Entrance
+-        { 565 , 91.105515 , 239.929123 , -2.843714 , 5.636975 }, //High King Maulgar
+-        { 565 , 191.018204 , 389.021667 , 4.530794 , 5.778340 }  //Gruul the Dragonkiller
++        { 565 , 72.410522 , 39.823349 , -4.573750 , 1.549007 , -1 }, //Entrance
++        { 565 , 91.105515 , 239.929123 , -2.843714 , 5.636975 , 0 }, //High King Maulgar
++        { 565 , 191.018204 , 389.021667 , 4.530794 , 5.778340 , 1 }  //Gruul the Dragonkiller
+     };
+ 
+     const std::vector<Teleport_destination> Mag_Lair{
+-        { 544 , 191.686386 , -30.019520 , 68.261726 , 1.582556 }, //Entrance
+-        { 544 , -99.234695 , -4.098014 , -0.405668 , 0.127276 } //Magtheridon
++        { 544 , 191.686386 , -30.019520 , 68.261726 , 1.582556 , -1 }, //Entrance
++        { 544 , -99.234695 , -4.098014 , -0.405668 , 0.127276 , 0 } //Magtheridon
+     };
+ 
+     const std::vector<Teleport_destination> SSC{
+-        { 548 , 15.989534 , 23.491465 , 824.049377 , 5.574558 }, //Entrance
+-        { 548 , -331.366455 , -313.307007 , -1.529416 , 6.206871 }, //Hydross the Unstable
+-        { 548 , -0.059935 , -468.941681 , -19.793449 , 0.917195 }, //The Lurker Below
+-        { 548 , 409.119476 , -413.740906 , 31.173447 , 3.736084 }, //Leotheras the Blind
+-        { 548 , 488.355927 , -423.724152 , -9.168414 , 5.035131 }, //Fathom-Lord Karathress
+-        { 548 , 437.375610 , -722.750977 , -7.144321 , 3.138377 }, //Morogrim Tidewalker
+-        { 548 , -28.356020 , -785.859924 , 29.257710 , 5.261751 } //Lady Vashj
++        { 548 , 15.989534 , 23.491465 , 824.049377 , 5.574558 , -1 }, //Entrance
++        { 548 , -331.366455 , -313.307007 , -1.529416 , 6.206871 , 0 }, //Hydross the Unstable
++        { 548 , -0.059935 , -468.941681 , -19.793449 , 0.917195 , 1 }, //The Lurker Below
++        { 548 , 409.119476 , -413.740906 , 31.173447 , 3.736084 , 2 }, //Leotheras the Blind
++        { 548 , 488.355927 , -423.724152 , -9.168414 , 5.035131 , 3 }, //Fathom-Lord Karathress
++        { 548 , 437.375610 , -722.750977 , -7.144321 , 3.138377 , 4 }, //Morogrim Tidewalker
++        { 548 , -28.356020 , -785.859924 , 29.257710 , 5.261751 , 5 } //Lady Vashj
+     };
+     const std::vector<Teleport_destination> The_Eye{
+-        { 550 , 0.706312 , 4.167906 , -2.428330 , 6.208568 }, //Entrance
+-        { 550 , 272.636139 , 98.897644 , 20.180021 , 5.368171 }, //Al'ar
+-        { 550 , 494.468689 , -276.130707 , 20.183348 , 4.305511 }, //High Astromancer Solarian
+-        { 550 , 508.918823 , 285.331055 , 20.198210 , 2.473933 }, //Void Reaver
+-        { 550 , 659.960144 , 56.236580 , 46.804256 , 5.466990 } //Kael'thas Sunstrider
++        { 550 , 0.706312 , 4.167906 , -2.428330 , 6.208568 , -1 }, //Entrance
++        { 550 , 272.636139 , 98.897644 , 20.180021 , 5.368171 , 0 }, //Al'ar
++        { 550 , 494.468689 , -276.130707 , 20.183348 , 4.305511 , 1 }, //High Astromancer Solarian
++        { 550 , 508.918823 , 285.331055 , 20.198210 , 2.473933 , 2 }, //Void Reaver
++        { 550 , 659.960144 , 56.236580 , 46.804256 , 5.466990 , 3 } //Kael'thas Sunstrider
+     };
+ 
+     const std::vector<Teleport_destination> BT{
+-        { 564 , 119.323334 , 1014.014893 , -81.154716 , 5.707503 }, //Entrance
+-        { 564 , 478.289673 , 888.553284 , 15.466577 , 3.691394 }, //High Warlord Naj'entus
+-        { 564 , 576.170105 , 607.319580 , 87.212654 , 1.266030 }, //Supremus
+-        { 564 , 555.759216 , 413.539948 , 112.784691 , 3.165924 }, //Shade of Akama
+-        { 564 , 556.469666 , 427.848114 , 193.200638 , 4.649448 }, //Teron Gorefiend
+-        { 564 , 831.352905 , 293.877716 , 71.745972 , 3.359010 }, //Gurtogg Bloodboil
+-        { 564 , 471.936584 , 104.130974 , 100.920601 , 1.441256 }, //Reliquary of Souls
+-        { 564 , 913.952820 , 232.180191 , 192.848953 , 0.300727 }, //Mother Shahraz
+-        { 564 , 634.174072 , 336.490662 , 271.689819 , 5.905324 }, //The Illidari Council
+-        { 564 , 769.987000 , 229.079956 , 353.171448 , 2.460879 } //Illidan Stormrage
++        { 564 , 119.323334 , 1014.014893 , -81.154716 , 5.707503 , -1 }, //Entrance
++        { 564 , 478.289673 , 888.553284 , 15.466577 , 3.691394 , 0 }, //High Warlord Naj'entus
++        { 564 , 576.170105 , 607.319580 , 87.212654 , 1.266030 , 1 }, //Supremus
++        { 564 , 555.759216 , 413.539948 , 112.784691 , 3.165924 , 2 }, //Shade of Akama
++        { 564 , 556.469666 , 427.848114 , 193.200638 , 4.649448 , 3 }, //Teron Gorefiend
++        { 564 , 831.352905 , 293.877716 , 71.745972 , 3.359010 , 4 }, //Gurtogg Bloodboil
++        { 564 , 471.936584 , 104.130974 , 100.920601 , 1.441256 , 5 }, //Reliquary of Souls
++        { 564 , 913.952820 , 232.180191 , 192.848953 , 0.300727 , 6 }, //Mother Shahraz
++        { 564 , 634.174072 , 336.490662 , 271.689819 , 5.905324 , 7 }, //The Illidari Council
++        { 564 , 769.987000 , 229.079956 , 353.171448 , 2.460879 , 9 } //Illidan Stormrage
+     };
+ 
+     const std::vector<Teleport_destination> ZA{
+-        { 568 , 107.751831 , 1757.762939 , 42.021614 , 4.779776 }, //Entrance
+-        { 568 , 134.375336 , 1652.535645 , 42.021633 , 4.342113 }, //Gong
+-        { 568 , 69.178848 , 1396.157471 , 1.591356 , 2.335414 }, //Nalorakk (Bear)
+-        { 568 , 301.642975 , 1460.510254 , 81.529556 , 5.524850 }, //Akil'zon (Eagle)
+-        { 568 , -58.653271 , 1156.671265 , 17.088526 , 6.123728 }, //Jan'alai (Dragonhawk)
+-        { 568 , 314.287811 , 1106.172729 , 9.776308 , 6.243083 }, //Halazzi (Lynx)
+-        { 568 , 127.906593 , 1029.390015 , 33.243549 , 1.575243 }, //Hex Lord Malacrass
+-        { 568 , 144.456711 , 750.646484 , 33.766369 , 3.035158 } //Zul'jin
++        { 568 , 107.751831 , 1757.762939 , 42.021614 , 4.779776 , -1 }, //Entrance
++        { 568 , 134.375336 , 1652.535645 , 42.021633 , 4.342113 , -1 }, //Gong
++        { 568 , 69.178848 , 1396.157471 , 1.591356 , 2.335414 , 1 }, //Nalorakk (Bear)
++        { 568 , 301.642975 , 1460.510254 , 81.529556 , 5.524850 , 0 }, //Akil'zon (Eagle)
++        { 568 , -58.653271 , 1156.671265 , 17.088526 , 6.123728 , 2 }, //Jan'alai (Dragonhawk)
++        { 568 , 314.287811 , 1106.172729 , 9.776308 , 6.243083 , 3 }, //Halazzi (Lynx)
++        { 568 , 127.906593 , 1029.390015 , 33.243549 , 1.575243 , 4 }, //Hex Lord Malacrass
++        { 568 , 144.456711 , 750.646484 , 33.766369 , 3.035158 , 5 } //Zul'jin
+     };
+ 
+     const std::vector<Teleport_destination> Naxx40{
+-        { 533 , 2957.047363 , -3434.121582 , 299.550079 , 6.273925 }, //Entrance
+-        { 533 , 3080.735840 , -3180.901855 , 294.063416 , 0.865625 }, //patchwerk
+-        { 533 , 3275.115967 , -3260.147461 , 292.595306 , 4.710142 }, //grobbulus
+-        { 533 , 3252.823486 , -3190.107422 , 317.909027 , 0.783151 }, //Gluth
+-        { 533 , 2727.207275 , -3455.746826 , 262.011841 , 3.983648 }, //noth
+-        { 533 , 2781.315186 , -3637.845215 , 273.601593 , 4.786996 }, //heigan
+-        { 533 , 2909.335938 , -3931.662598 , 276.831543 , 4.688839 }, //loatheb
+-        { 533 , 3218.576172 , -3489.172852 , 287.073090 , 2.092210 }, //Anub
+-        { 533 , 3338.916016 , -3710.017822 , 259.081146 , 1.613948 }, //grand
+-        { 533 , 3431.551514 , -3870.763184 , 310.199860 , 0.003908 }, //Maexxna
+-        { 533 , 3438.601807 , -3001.809570 , 296.717560 , 0.763516 }, //Thaddius
+-        { 533 , 2828.023193 , -3064.761963 , 273.752197 , 4.665261 }, //Instructor
+-        { 533 , 2766.220703 , -3395.933105 , 267.683838 , 1.562890 }, //Gothik
+-        { 533 , 2567.641357 , -2921.748535 , 248.400528 , 3.801304 }, //The
+-        { 533 , 3501.017822 , -5337.743652 , 144.960922 , 1.350863 }, //Sapphiron
+-        { 533 , 3642.127441 , -5101.958984 , 143.702927 , 6.275273 } //Kel'Thuzad
++        { 533 , 2957.047363 , -3434.121582 , 299.550079 , 6.273925 , -1 }, //Entrance
++        { 533 , 3080.735840 , -3180.901855 , 294.063416 , 0.865625 , 0 }, //patchwerk
++        { 533 , 3275.115967 , -3260.147461 , 292.595306 , 4.710142 , 1 }, //grobbulus
++        { 533 , 3252.823486 , -3190.107422 , 317.909027 , 0.783151 , 2 }, //Gluth
++        { 533 , 2727.207275 , -3455.746826 , 262.011841 , 3.983648 , 3 }, //noth
++        { 533 , 2781.315186 , -3637.845215 , 273.601593 , 4.786996 , 4 }, //heigan
++        { 533 , 2909.335938 , -3931.662598 , 276.831543 , 4.688839 , 5 }, //loatheb
++        { 533 , 3218.576172 , -3489.172852 , 287.073090 , 2.092210 , 6 }, //Anub
++        { 533 , 3338.916016 , -3710.017822 , 259.081146 , 1.613948 , 7 }, //grand
++        { 533 , 3431.551514 , -3870.763184 , 310.199860 , 0.003908 , 8 }, //Maexxna
++        { 533 , 3438.601807 , -3001.809570 , 296.717560 , 0.763516 , 9 }, //Thaddius
++        { 533 , 2828.023193 , -3064.761963 , 273.752197 , 4.665261 , 10 }, //Instructor
++        { 533 , 2766.220703 , -3395.933105 , 267.683838 , 1.562890 , 11 }, //Gothik
++        { 533 , 2567.641357 , -2921.748535 , 248.400528 , 3.801304 , 12 }, //The Four Horsemen
++        { 533 , 3501.017822 , -5337.743652 , 144.960922 , 1.350863 , 13 }, //Sapphiron
++        { 533 , 3642.127441 , -5101.958984 , 143.702927 , 6.275273 , 14 } //Kel'Thuzad
+     };
+ 
+ 
+-- 
+2.34.1
+

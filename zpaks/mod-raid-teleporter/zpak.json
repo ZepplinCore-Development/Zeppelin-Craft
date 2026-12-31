@@ -8,7 +8,7 @@
   "acore": {
     "module": "RaidTeleporter",
     "source": "https://github.com/ZepplinCore-Development/RaidTeleporter.git",
-    "branch": "master",
+    "branch": "main",
     "patch_mode": "single"
   },
   "contents": {
