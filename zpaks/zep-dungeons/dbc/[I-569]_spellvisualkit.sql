@@ -211,3 +211,20 @@ CREATE TEMPORARY TABLE _i569_kit26 SELECT * FROM spellvisualkit WHERE id = 90233
 UPDATE _i569_kit26 SET id = 90254, base_effect = 90139;
 INSERT INTO spellvisualkit SELECT * FROM _i569_kit26;
 DROP TEMPORARY TABLE _i569_kit26;
+
+-- == Miner Johnson, Mythic only: Pickaxe Boomerang ==
+-- 90255 wind-up: anim 108 ReadyThrown. 90256 throw: anim 107 AttackThrown + the sound of the warrior's Heroic Throw.
+-- 90257 the lane on the ground (90140). 90258 the pick stuck in the wall (90141) + pick on rock sound.
+DELETE FROM spellvisualkit WHERE id BETWEEN 90255 AND 90258;
+CREATE TEMPORARY TABLE _i569_kit27 SELECT * FROM spellvisualkit WHERE id = 90252;
+UPDATE _i569_kit27 SET id = 90255, anim_id = 108, sound_id = 0;
+INSERT INTO spellvisualkit SELECT * FROM _i569_kit27;
+UPDATE _i569_kit27 SET id = 90256, anim_id = 107, sound_id = 15229;
+INSERT INTO spellvisualkit SELECT * FROM _i569_kit27;
+DROP TEMPORARY TABLE _i569_kit27;
+CREATE TEMPORARY TABLE _i569_kit28 SELECT * FROM spellvisualkit WHERE id = 90254;
+UPDATE _i569_kit28 SET id = 90257, base_effect = 90140;
+INSERT INTO spellvisualkit SELECT * FROM _i569_kit28;
+UPDATE _i569_kit28 SET id = 90258, base_effect = 90141, sound_id = 3782;
+INSERT INTO spellvisualkit SELECT * FROM _i569_kit28;
+DROP TEMPORARY TABLE _i569_kit28;

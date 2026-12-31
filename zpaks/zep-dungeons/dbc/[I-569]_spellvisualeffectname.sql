@@ -96,3 +96,14 @@ CREATE TEMPORARY TABLE _i569_evn10 SELECT * FROM spellvisualeffectname WHERE id 
 UPDATE _i569_evn10 SET id = 90139, name = 'Ambush Mark (I-569)', file_name = 'SPELLS\\Zep_AmbushRing.mdx', scale = 1, min_allowed_scale = 1, max_allowed_scale = 1;
 INSERT INTO spellvisualeffectname SELECT * FROM _i569_evn10;
 DROP TEMPORARY TABLE _i569_evn10;
+
+-- == Miner Johnson, Mythic only: Pickaxe Boomerang ==
+-- 90140 the lane (25 x 5 yd), 90141 the pick in flight: stock model of effect 171, the same pick as in his hand, about 2 yd long.
+-- An item's own model has no texture as a missile; this one names its texture itself.
+DELETE FROM spellvisualeffectname WHERE id IN (90140, 90141);
+CREATE TEMPORARY TABLE _i569_evn11 SELECT * FROM spellvisualeffectname WHERE id = 3434;
+UPDATE _i569_evn11 SET id = 90140, name = 'Pickaxe Boomerang Lane (I-569)', file_name = 'SPELLS\\Zep_PickLane.mdx', scale = 1, min_allowed_scale = 1, max_allowed_scale = 1;
+INSERT INTO spellvisualeffectname SELECT * FROM _i569_evn11;
+UPDATE _i569_evn11 SET id = 90141, name = 'Missile: Pickaxe Boomerang (I-569)', file_name = 'Spells\\MiningPick_SpellObject.mdx', scale = 2.2, min_allowed_scale = 2.2, max_allowed_scale = 2.2;
+INSERT INTO spellvisualeffectname SELECT * FROM _i569_evn11;
+DROP TEMPORARY TABLE _i569_evn11;

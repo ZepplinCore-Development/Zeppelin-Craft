@@ -181,3 +181,24 @@ INSERT INTO spellvisual SELECT * FROM _i569_vis22;
 UPDATE _i569_vis22 SET id = 90246, cast_kit = 0, impact_kit = 410;
 INSERT INTO spellvisual SELECT * FROM _i569_vis22;
 DROP TEMPORARY TABLE _i569_vis22;
+
+-- == Miner Johnson, Mythic only: Pickaxe Boomerang ==
+-- 90247 his cast (wind-up, throw), 90248 the pick on its way out: from his right hand (missile_attachment 4), 90249 on its way
+-- back: from an invisible creature that hangs 1.5 yd above the floor. Missile motion 701: spins end over end on a straight line; the stock
+-- boomerang motions fly in a curve beside the lane. No cast kit on the missiles, or the client holds them until that animation's
+-- event. 90250 the lane, 90251 the pick stuck in the wall. The hit uses VanCleef's 90246.
+DELETE FROM spellvisual WHERE id BETWEEN 90247 AND 90251;
+CREATE TEMPORARY TABLE _i569_vis23 SELECT * FROM spellvisual WHERE id = 90241;
+UPDATE _i569_vis23 SET id = 90247, precast_kit = 90255, cast_kit = 90256;
+INSERT INTO spellvisual SELECT * FROM _i569_vis23;
+UPDATE _i569_vis23 SET id = 90250, precast_kit = 0, cast_kit = 0, state_kit = 90257;
+INSERT INTO spellvisual SELECT * FROM _i569_vis23;
+UPDATE _i569_vis23 SET id = 90251, state_kit = 90258;
+INSERT INTO spellvisual SELECT * FROM _i569_vis23;
+DROP TEMPORARY TABLE _i569_vis23;
+CREATE TEMPORARY TABLE _i569_vis24 SELECT * FROM spellvisual WHERE id = 90242;
+UPDATE _i569_vis24 SET id = 90248, missile_model = 90141, missile_motion = 701;
+INSERT INTO spellvisual SELECT * FROM _i569_vis24;
+UPDATE _i569_vis24 SET id = 90249, missile_attachment = 4294967295;
+INSERT INTO spellvisual SELECT * FROM _i569_vis24;
+DROP TEMPORARY TABLE _i569_vis24;

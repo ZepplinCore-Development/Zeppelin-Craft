@@ -173,6 +173,26 @@ def paint_lane(n, box, start, length, half_width, **_):
     return _rgba((1 - k) * np.array([205, 22, 10]) + k * np.array([255, 110, 40]), a)
 
 
+def paint_returnlane(n, box, start, length, half_width, **_):
+    """Lane along +X for something that flies out and comes back: red fill, dashed edges, arrows ahead on one half and back
+    on the other."""
+    rows, cols = n * 4, n
+    x = (box[0] + (np.arange(rows) + .5) / rows * (box[1] - box[0]))[:, None]
+    y = (-box[2] + (np.arange(cols) + .5) / cols * 2 * box[2])[None, :]
+    d = np.abs(y)
+    ends = _smooth(x, start, start + .3) * (1 - _smooth(x, length - .3, length))
+    inside = 1 - _smooth(d, half_width - .08, half_width)
+    dash = np.abs((x / 1.5) % 1.0 - .5)
+    edge = _smooth(d, half_width - .38, half_width - .32) * inside * (1 - _smooth(dash, .34, .38))
+    middle = (half_width - .38) / 2
+    w = np.abs(d - middle)                           # from the axis of its own row of arrows
+    ph = ((np.where(y > 0, x, -x) + w) / 2.5) % 1.0
+    arrow = (1 - _smooth(np.abs(ph - .5), .10, .14)) * (1 - _smooth(w, .62, .70))
+    a = np.maximum(np.maximum(.95 * edge, .80 * arrow), .26 * inside) * ends
+    k = np.maximum(edge, arrow)[..., None] * np.ones((rows, cols, 1))
+    return _rgba((1 - k) * np.array([205, 22, 10]) + k * np.array([255, 125, 45]), a)
+
+
 def paint_molten(n, box, start, length, half_width, seed=1, **_):
     """Molten metal along +X: bright yellow core, orange body, dark crust plates drifting in it, an uneven glowing rim."""
     rows, cols = n * 4, n
@@ -399,7 +419,7 @@ def paint_glow(n, half, radius, **_):
 
 
 PAINT = {'fuse': paint_fuse, 'glow': paint_glow, 'pool': paint_pool, 'burning': paint_burning, 'sawring': paint_sawring, 'dashring': paint_dashring,
-         'anchorring': paint_anchorring, 'knifecone': paint_knifecone, 'ambushring': paint_ambushring, 'lane': paint_lane, 'molten': paint_molten,
+         'anchorring': paint_anchorring, 'knifecone': paint_knifecone, 'ambushring': paint_ambushring, 'lane': paint_lane, 'returnlane': paint_returnlane, 'molten': paint_molten,
          'stew': paint_stew, 'rotring': paint_rotring, 'rotpuddle': paint_rotpuddle}
 FONT = '/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf'
 SHEET = (4, 2)                                       # countdown cells: numbers from `seconds` down, then empty
