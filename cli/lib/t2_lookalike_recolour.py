@@ -1,5 +1,5 @@
 """
-ACI-676: priest, paladin, druid and warrior Tier 2 look-alike textures for the appletrey HD meshes.
+ACI-676: priest, paladin, druid, warrior, hunter and warlock Tier 2 look-alike textures for the appletrey HD meshes.
 
 Paladin and druid: no pack has these two colours in the layout of the shipped mesh in stock's colours: Project Reforged's paladin
 art belongs to another mesh, and its "OutlandRed" druid shoulder is brown. Both are recoloured from the appletrey
@@ -20,9 +20,16 @@ have stock's body colours. All are recoloured from the appletrey Wrath art (its 
 - OutlandGreen: green plates, bronze trim, blue glow; the helmet's gold brow is green.
 - OutlandPurple: violet plates, crimson trim, cyan glow, cool steel; the brow is crimson.
 
+Hunter and warlock: Project Reforged's colours fit the meshes but are its own (blue-grey "purple", yellow-black "red",
+magenta "blue"), while the body textures of these sets have stock's colours. Recoloured to stock's from the normal
+colour: hunter from the appletrey file, warlock from Project Reforged's 512 px copy of the same art. Alt is the
+normal picture, as in stock. The hunter's red eye glow and the warlock's green flames are in stock's models too
+and are the same for every colour. Shoulder_Mail_D_02Orange is Project Reforged's file as it is.
+
     python3 -m cli.lib.t2_lookalike_recolour OUT_DIR
 """
 
+import shutil
 import sys
 from pathlib import Path
 
@@ -49,6 +56,17 @@ WARRIOR_BONE = [[(0, 0), (485, 0), (485, 230), (400, 450), (0, 450)], [(485, 0),
 WRATH = {'Shoulder': 'Shoulder_Plate_RaidWarrior_B_01Black.blp', 'Head': 'HELM_PLATE_RAIDWARRIOR_B_01BLACK.BLP'}
 WARRIOR_BROW = [[(95, 410), (270, 330), (440, 395), (440, 590), (330, 590), (210, 640), (105, 790)],      # front and back inset
                 [(440, 605), (565, 605), (565, 790), (490, 940), (305, 925), (425, 790)]]
+
+# Hunter and warlock parts, in thousandths of the texture
+HUNTER_EYE = {'Shoulder': [[(147, 195), (178, 240), (168, 285), (145, 305), (120, 290), (118, 240)]],
+              'Head': [[(640, 820), (668, 865), (668, 910), (645, 935), (618, 915), (615, 860)]]}
+HUNTER_PANEL = {'Shoulder': [[(490, 420), (850, 240), (850, 890), (740, 890), (490, 640)], [(400, 800), (640, 800), (640, 1000), (400, 1000)]],
+                'Head': [[(690, 40), (850, 40), (850, 310), (780, 310), (690, 130)], [(280, 140), (430, 140), (430, 300), (280, 300)]]}
+HUNTER_CAP = [[(60, 700), (170, 640), (240, 700), (310, 850), (310, 1000), (60, 1000)]]
+WARLOCK_RUNE = [[(240, 630), (345, 630), (345, 755), (240, 755)]]
+WARLOCK_TRIM = [[(0, 310), (440, 560), (440, 1000), (0, 1000)], [(435, 585), (830, 585), (830, 990), (435, 990)]]
+WARLOCK_CLOTH = [[(350, 160), (440, 95), (700, 20), (905, 20), (905, 490), (640, 330), (350, 320)],
+                 [(0, 690), (130, 690), (130, 900), (0, 900)], [(170, 500), (300, 500), (300, 640), (170, 640)]]
 
 
 def _shape(img, polygons):
@@ -77,6 +95,12 @@ def _finish(img, layers):
     for new, w in layers:
         rgb = rgb * (1 - w[..., None]) + new * w[..., None]
     return Image.fromarray(np.dstack([rgb, a[..., 3]]).clip(0, 255).astype('uint8'), 'RGBA')
+
+
+def _soft(img, layers):
+    """`_finish` with weights smoothed over the colour noise of the packed source's 4x4 blocks."""
+    blur = lambda w: np.asarray(Image.fromarray((w * 255).clip(0, 255).astype('uint8')).filter(ImageFilter.GaussianBlur(0.8))).astype(float) / 255
+    return _finish(img, [(rgb, blur(w)) for rgb, w in layers])
 
 
 def paladin_gold(img):
@@ -129,6 +153,64 @@ def warrior(img, colour, helmet):
         (_rgb(187, np.clip(sat * 0.9, 0, 1), val), glow)])
 
 
+def hunter(img, colour, part):
+    hue, sat, val = _hsv(img)
+    signed = (hue + 180) % 360 - 180
+    eye = _shape(img, HUNTER_EYE[part]) * np.clip((22 - np.abs(signed)) / 6, 0, 1) * np.clip((sat - 0.45) / 0.15, 0, 1)
+    panel = _shape(img, HUNTER_PANEL[part])
+    dark = np.clip((10 - np.abs(signed)) / 4, 0, 1) * np.clip((0.36 - val) / 0.08, 0, 1) * np.clip((sat - 0.4) / 0.2, 0, 1)
+    dark = np.maximum(dark, panel * np.clip((7 - signed) / 4, 0, 1) * np.clip((signed + 52) / 8, 0, 1) * np.clip((0.42 - val) / 0.08, 0, 1))
+    warm = np.clip((signed + 40) / 10, 0, 1) * np.clip((80 - signed) / 10, 0, 1) * (1 - eye) * (1 - dark)
+    cloth = np.clip((hue - 215) / 12, 0, 1) * np.clip((322 - hue) / 8, 0, 1) * np.clip((sat - 0.1) / 0.1, 0, 1)
+    cap = _shape(img, HUNTER_CAP) if part == 'Head' else 0 * panel
+    wing = cloth * (1 - panel) * (1 - cap)
+    dim = lambda f: np.clip(val * f, 0, 1)
+    if colour == 'purple':
+        return _soft(img, [
+            (_rgb(41, sat * 0.62, dim(0.93)), warm),
+            (_rgb(150, sat * 0.3, dim(1.2)), wing),
+            (_rgb(110, sat * 0.3, dim(0.8)), cloth * panel),
+            (_rgb(288, sat * 0.6, val), dark)])
+    if colour == 'green':
+        return _soft(img, [
+            (_rgb(212, sat * 0.2, dim(0.72)), warm),
+            (_rgb(100, np.clip(sat * 1.5, 0, 0.78), dim(0.82)), wing + cloth * cap),
+            (_rgb(346, np.clip(sat * 1.05, 0, 0.72), dim(0.8)), cloth * panel),
+            (_rgb(168, sat * 0.85, dim(1.1)), eye)])
+    return _soft(img, [
+        (_rgb(1, np.clip(sat * 2.5, 0, 0.92), dim(0.88)), wing),
+        (_rgb(6, np.clip(sat * 1.6, 0, 0.88), dim(1.25)), cloth * panel * (part == 'Shoulder')),
+        (_rgb(14, np.clip(sat * 1.8, 0, 0.93), dim(1.15)), cloth * cap),
+        (_rgb(272, sat, dim(1.05)), eye)])
+
+
+def warlock(img, colour, part):
+    hue, sat, val = _hsv(img)
+    helmet = part == 'Head'
+    fabric = _shape(img, WARLOCK_CLOTH) if helmet else 0 * val
+    green = np.clip((hue - 58) / 6, 0, 1) * np.clip((215 - hue) / 10, 0, 1)
+    glow = green * np.clip((165 - hue) / 10, 0, 1) * np.clip((sat - 0.36) / 0.14, 0, 1) * (1 - fabric)
+    box = 0 * val if helmet else _shape(img, WARLOCK_RUNE)
+    rune = glow * box
+    glow = glow - rune
+    purple = np.clip((hue - 222) / 10, 0, 1) * np.clip((335 - hue) / 10, 0, 1) * np.clip((sat - 0.28) / 0.12, 0, 1)
+    purple = np.maximum(purple, box * (1 - rune) * np.clip((0.5 - val) / 0.1, 0, 1))     # painted edge of the rune
+    cloth = green * np.clip((sat - 0.28) / 0.12, 0, 1) * fabric
+    trim = np.clip((72 - hue) / 8, 0, 1) * np.clip((sat - 0.12) / 0.1, 0, 1) * (0 if helmet else _shape(img, WARLOCK_TRIM))
+    dim = lambda f: np.clip(val * f, 0, 1)
+    bright = np.clip((105 - hue) / 40, 0, 1)                                   # 0 deep green, 1 yellow-green
+    lamp, mark = {'red': (12 + 30 * bright, 352), 'blue': (207 - 18 * bright, 192), 'green': (40 + 13 * bright, 52)}[colour]
+    layers = [(_rgb(lamp, np.clip(sat * 1.05, 0, 0.95), dim(1.08)), glow), (_rgb(mark, sat * 0.95, dim(1.05)), rune)]
+    if helmet:
+        return _soft(img, layers + [
+            (_rgb(356, np.clip(sat * 1.15, 0, 0.93), dim(1.35)), cloth),
+            (_rgb({'red': 6, 'blue': 205}[colour], np.clip(sat * 1.1, 0, 0.85), dim(1.35 if colour == 'red' else 1.1)), purple * fabric)])
+    if colour == 'green':
+        return _soft(img, layers + [(_rgb(160, np.clip(sat * 1.0, 0, 0.8), dim(1.15)), purple),
+                                      (_rgb(43, np.clip(sat * 1.9, 0, 0.78), dim(1.1)), trim)])
+    return _soft(img, layers + [(_rgb(355, np.clip(sat * 1.35, 0, 0.93), dim(1.45)), purple)])
+
+
 def repair(img, normal, rounds=2):
     """Fill clipped pixels of a pack's recolour, guided by the shipped normal colour (same layout)."""
     a = np.asarray(img.convert('RGB')).astype(float)
@@ -176,6 +258,21 @@ def build(out_dir) -> list:
         looks = [('', 'normal'), ('OutlandGreen', 'green'), ('OutlandPurple', 'purple')] + [('Alt', 'normal')] * (folder == 'Head')
         for suffix, colour in looks:
             save(warrior(wrath, colour, folder == 'Head'), f'{folder}/{stem}{suffix}.BLP'.upper())
+    for part, stem in (('Shoulder', 'Shoulder_Mail_RaidHunter_B_01'), ('Head', 'Helm_Mail_RaidHunter_B_01')):
+        normal = read_blp(PACK / part / f'{stem}.blp')
+        for suffix, colour in (('OutlandDarkPurple', 'purple'), ('OutlandGreen', 'green'), ('OutlandRed', 'red')):
+            if (part, colour) != ('Head', 'purple'):                          # on no item look
+                save(hunter(normal, colour, part), f'{part}/{stem}{suffix}.BLP'.upper())
+    for part, folder, stem in (('Shoulder', 'SHOULDER', 'Shoulder_Robe_RaidWarlock_B_01'), ('Head', 'Head', 'HELM_ROBE_RAIDWARLOCK_B_01')):
+        normal = read_blp(REFORGED / folder / f'{stem}.blp').convert('RGB')   # solid, as the shipped normal colour
+        for colour in ('red', 'blue', 'green'):
+            if (part, colour) != ('Head', 'green'):                           # on no item look
+                save(warlock(normal, colour, part), f'{part}/{stem}Outland{colour}.BLP'.upper())
+    for source, name in ((PACK / 'Head/Helm_Mail_RaidHunter_B_01.blp', 'HEAD/HELM_MAIL_RAIDHUNTER_B_01ALT.BLP'),
+                         (PACK / 'Head/Helm_Robe_RaidWarlock_B_01.blp', 'HEAD/HELM_ROBE_RAIDWARLOCK_B_01ALT.BLP'),
+                         (REFORGED / 'SHOULDER/SHOULDER_MAIL_D_02ORANGE.blp', 'SHOULDER/SHOULDER_MAIL_D_02ORANGE.BLP')):
+        shutil.copyfile(source, Path(out_dir) / name)
+        done.append(Path(out_dir) / name)
     return done
 
 
