@@ -8,13 +8,14 @@ An announcement spec lists them under "sheets"; `zep world announce faces KEY` r
   skin      CharSections colour (refused unless its live row is playable: flag 0x1)
   hair      hair style (CharHairGeosets variation)      hair_colour  CharSections section 3 colour
   mark      Face Markings value (base_section 6)
+  body      Body Markings value (base_section 7); widen the view with half / centre to show the chest and arms
   eye       eye colour (base_section 5 type; left out = the eyes painted on the face, which the creator may not offer)
   features  split facial features: {slot: choice index} of Zeppelin/CharCustomizations.txt (0 = none)
   yaw / centre / half / x   head turn in degrees (20) / camera height and half height / sideways shift in yards
             (default: from the model top)
 
 The textures and geosets are the live DBC's and the shipped HD model's; the body stands in the first frame of Stand
-(the females' rest pose has closed eyes). Draws head shots only: no armour, no eye glow. Whether a
+(the females' rest pose has closed eyes). Head and chest shots only (the body has a gap below the waist): no armour, no eye glow. Whether a
 sub-race offers a skin, eye or marking is glue data (CHAR_CREATE_SUBRACES, CHAR_CREATE_MARK_GATES in
 CharacterCreate.lua): check it by hand.
 Faces and hair rows are not checked either: flag 0x4 in charsections = death knights only (their faces have painted
@@ -78,7 +79,7 @@ def _tile(r, t: dict):
     if not hair:
         raise ValueError(f'race {r.RACE} sex {sex}: no hair style {style}')
     colour = int(t.get('hair_colour', 0))
-    canvas, extra = r.sp.bake(r.files, r.query, r.RACE, sex, skin, int(t.get('face', 0)), (int(t.get('mark', 0)), 0, 0))
+    canvas, extra = r.sp.bake(r.files, r.query, r.RACE, sex, skin, int(t.get('face', 0)), (int(t.get('mark', 0)), int(t.get('body', 0)), 0))
     if t.get('eye') is not None:
         eyes = r.section_rows(5, int(t['eye']), 0)
         if not eyes:

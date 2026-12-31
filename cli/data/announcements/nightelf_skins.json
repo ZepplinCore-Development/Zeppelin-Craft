@@ -1,0 +1,264 @@
+{
+ "key": "nightelf_skins",
+ "kicker": "New feature",
+ "title": "New Night Elf Looks",
+ "opener": "Night elves can now be Illidari or Cenarion, with rune tattoos, blindfolds and mix-and-match beards at character creation.",
+ "blurb": "Night elves have many more looks to choose from when you create a character.",
+ "points": [
+  "Two new sub-races, Illidari and Cenarion, each with skin colours of their own",
+  "New skin colours for the Kaldorei too",
+  "Illidari wear a gold or dark blindfold: males always, females if they like",
+  "Tattoos for face and body, with different sets for each sub-race",
+  "Males pick beard (7), eyebrows (10), sideburns (5) and moustache (5) separately"
+ ],
+ "sheets": [
+  {
+   "file": "/workspace/project/quest-renders/announcements/models/acf230d/subraces.png",
+   "race": 4,
+   "cols": 4,
+   "tiles": [
+    {
+     "sex": 1,
+     "skin": 4,
+     "face": 1,
+     "hair": 2,
+     "hair_colour": 6,
+     "mark": 20,
+     "eye": 0,
+     "features": {},
+     "label": "Kaldorei",
+     "half": 0.17
+    },
+    {
+     "sex": 1,
+     "skin": 46,
+     "face": 3,
+     "hair": 5,
+     "hair_colour": 4,
+     "mark": 24,
+     "eye": 1,
+     "features": {},
+     "label": "Illidari",
+     "half": 0.17
+    },
+    {
+     "sex": 1,
+     "skin": 40,
+     "face": 4,
+     "hair": 3,
+     "hair_colour": 1,
+     "mark": 6,
+     "eye": 3,
+     "features": {},
+     "label": "Cenarion",
+     "half": 0.17
+    },
+    {
+     "sex": 1,
+     "skin": 42,
+     "face": 2,
+     "hair": 1,
+     "hair_colour": 2,
+     "mark": 12,
+     "eye": 2,
+     "features": {},
+     "label": "Cenarion",
+     "half": 0.17
+    },
+    {
+     "sex": 0,
+     "skin": 1,
+     "face": 0,
+     "hair": 6,
+     "hair_colour": 5,
+     "mark": 13,
+     "eye": 0,
+     "features": {},
+     "label": "Kaldorei"
+    },
+    {
+     "sex": 0,
+     "skin": 42,
+     "face": 3,
+     "hair": 3,
+     "hair_colour": 3,
+     "mark": 23,
+     "eye": 1,
+     "features": {},
+     "label": "Illidari"
+    },
+    {
+     "sex": 0,
+     "skin": 22,
+     "face": 1,
+     "hair": 1,
+     "hair_colour": 2,
+     "mark": 18,
+     "eye": 0,
+     "features": {},
+     "label": "Cenarion"
+    },
+    {
+     "sex": 0,
+     "skin": 3,
+     "face": 4,
+     "hair": 5,
+     "hair_colour": 7,
+     "mark": 15,
+     "eye": 2,
+     "features": {},
+     "label": "Cenarion"
+    }
+   ]
+  },
+  {
+   "file": "/workspace/project/quest-renders/announcements/models/acf230d/tattoos.png",
+   "race": 4,
+   "cols": 4,
+   "tiles": [
+    {
+     "sex": 0,
+     "skin": 4,
+     "face": 1,
+     "hair": 3,
+     "hair_colour": 3,
+     "mark": 9,
+     "body": 12,
+     "eye": 0,
+     "features": {},
+     "label": "Kaldorei",
+     "half": 0.465,
+     "centre": 1.965
+    },
+    {
+     "sex": 0,
+     "skin": 40,
+     "face": 2,
+     "hair": 1,
+     "hair_colour": 4,
+     "mark": 22,
+     "body": 38,
+     "eye": 1,
+     "features": {},
+     "label": "Illidari",
+     "half": 0.465,
+     "centre": 1.965
+    },
+    {
+     "sex": 0,
+     "skin": 42,
+     "face": 3,
+     "hair": 5,
+     "hair_colour": 6,
+     "mark": 22,
+     "body": 5,
+     "eye": 1,
+     "features": {},
+     "label": "Illidari",
+     "half": 0.465,
+     "centre": 1.965
+    },
+    {
+     "sex": 0,
+     "skin": 22,
+     "face": 4,
+     "hair": 7,
+     "hair_colour": 1,
+     "mark": 18,
+     "body": 3,
+     "eye": 0,
+     "features": {},
+     "label": "Cenarion",
+     "half": 0.465,
+     "centre": 1.965
+    }
+   ]
+  },
+  {
+   "file": "/workspace/project/quest-renders/announcements/models/acf230d/facial_hair.png",
+   "race": 4,
+   "cols": 4,
+   "tiles": [
+    {
+     "sex": 0,
+     "skin": 1,
+     "face": 0,
+     "hair": 1,
+     "hair_colour": 0,
+     "mark": 0,
+     "eye": 0,
+     "features": {
+      "0": 1,
+      "1": 1,
+      "2": 1,
+      "3": 2
+     },
+     "label": ""
+    },
+    {
+     "sex": 0,
+     "skin": 2,
+     "face": 1,
+     "hair": 5,
+     "hair_colour": 4,
+     "mark": 0,
+     "eye": 0,
+     "features": {
+      "0": 5,
+      "1": 5,
+      "2": 5,
+      "3": 1
+     },
+     "label": ""
+    },
+    {
+     "sex": 0,
+     "skin": 13,
+     "face": 2,
+     "hair": 6,
+     "hair_colour": 5,
+     "mark": 0,
+     "eye": 2,
+     "features": {
+      "0": 6,
+      "1": 6,
+      "2": 4,
+      "3": 1
+     },
+     "label": ""
+    },
+    {
+     "sex": 0,
+     "skin": 5,
+     "face": 3,
+     "hair": 3,
+     "hair_colour": 3,
+     "mark": 0,
+     "eye": 0,
+     "features": {
+      "0": 4,
+      "1": 10,
+      "2": 0,
+      "3": 0
+     },
+     "label": ""
+    }
+   ]
+  }
+ ],
+ "shots": [
+  {
+   "file": "/workspace/project/quest-renders/announcements/models/acf230d/subraces.png",
+   "caption": "The three sub-races"
+  },
+  {
+   "file": "/workspace/project/quest-renders/announcements/models/acf230d/tattoos.png",
+   "caption": "Body tattoos"
+  },
+  {
+   "file": "/workspace/project/quest-renders/announcements/models/acf230d/facial_hair.png",
+   "caption": "Beards, eyebrows, sideburns and moustaches, mixed freely"
+  }
+ ],
+ "issue": "ACF-230D"
+}
