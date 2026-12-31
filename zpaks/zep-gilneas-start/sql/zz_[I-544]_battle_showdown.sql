@@ -1,7 +1,7 @@
 -- [I-544] 24904 The Battle for Gilneas City - the showdown in Light's Dawn Cathedral square
 --
 -- Retail ending: Genn charges Sylvanas and they cross swords, she throws him back with a shadow
--- burst ("Enough!"), draws her bow ("Let's see how brave Gilneas gets on without its stubborn
+-- burst ("ENOUGH!"), draws her bow ("Let's see how brave Gilneas gets on without its stubborn
 -- leader!") and aims at him. Prince Liam runs in from the side ("FATHER!!!"), jumps in front of
 -- him and takes the poisoned arrow. Genn cries "LIAM!! NO!!!", Liam's last words, Sylvanas "Such
 -- a waste ... We will meet again!" and leaves. Staging follows the 8.x version of the scene
@@ -55,7 +55,7 @@
 --   Liam takes Genn's faction 2173: his own 2163 is neutral to Sylvanas (16), and a creature may
 --   only attack a hostile one, so the server refused her Shoot and no arrow ever flew.
 -- Her acting: the client drops an emote on a unit that attacks (CGUnit_C::PlayEmoteAnimation), so
---   both stop fighting just before "Enough!". (Heavy swing 54 / parry 441 emotes in the duel never
+--   both stop fighting just before "ENOUGH!". (Heavy swing 54 / parry 441 emotes in the duel never
 --   showed for that reason and are gone; the real swings are the fight.) Talk 1, exclamation 5 and
 --   shout 22 also put any weapon away (AnimationData weapon flag 0x10), roar 15 does not: she roars
 --   with swords in hand, gestures empty-handed, and only then draws the bow.
@@ -84,7 +84,7 @@ INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_
   (3846900, 9, 11, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - the fight stops: passive'),
   (3846900, 9, 12, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 224, 0, 0, 0, 0, 0, 0, 19, 38470, 100, 0, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - King Genn Greymane 38470 lowers his sword'),
   (3846900, 9, 13, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 224, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - lowers her swords, before the yell: the client plays no emote on a unit that attacks'),
-  (3846900, 9, 14, 0, 0, 0, 100, 0, 200, 200, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - "Enough!" (roars, creature_text emote 15)'),
+  (3846900, 9, 14, 0, 0, 0, 100, 0, 200, 200, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - "ENOUGH!" (roars, creature_text emote 15)'),
   (3846900, 9, 15, 0, 0, 0, 100, 0, 1200, 1200, 0, 0, 0, 218, 10689, 2, 133, 0, 0, 0, 19, 38470, 100, 0, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - throws Genn back to 17 yd (Knockback 10689)'),
   (3846900, 9, 16, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 229, 6803, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - shadow nova around her (SpellVisualKit 6803, the one of her wail)'),
   (3846900, 9, 17, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 229, 2350, 0, 0, 0, 0, 0, 19, 38470, 100, 0, 0, 0, 0, 0, 0, 'Lady Sylvanas Windrunner - shadow burst on King Genn Greymane 38470 (SpellVisualKit 2350)'),
@@ -128,8 +128,16 @@ INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_
   (38474, 0, 0, 0, 54, 0, 100, 0, 0, 0, 0, 0, 0, 80, 3847400, 2, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Prince Liam Greymane - summoned by Sylvanas''s showdown - run in (I-544)'),
   (38474, 0, 1, 0, 34, 0, 100, 0, 8, 1, 0, 0, 0, 80, 3847401, 2, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 'Prince Liam Greymane - arrived beside the line of fire - jump, arrow, last words (I-544)');
 
--- Emotes of her three lines (generated rows, donor emote 0): roar, exclamation, talk.
-UPDATE `creature_text` SET `Emote` = CASE `GroupID` WHEN 0 THEN 15 WHEN 1 THEN 5 ELSE 1 END WHERE `CreatureID` = 38469 AND `GroupID` IN (0, 1, 2);
+-- Her three lines (generated rows). Text of 0 and 2 = the exact words of the voice files 20457 / 20458
+-- (transcribed; the donor text had "wasted" where she says "spent"). Line 1 has no retail voice.
+-- Emotes (donor 0): roar, exclamation, talk.
+UPDATE `creature_text` SET
+  `Text` = CASE `GroupID`
+    WHEN 0 THEN 'ENOUGH!'
+    WHEN 2 THEN 'Such a waste! That arrow''s poison was not meant to be spent on your whelp! We will meet again!'
+    ELSE `Text` END,
+  `Emote` = CASE `GroupID` WHEN 0 THEN 15 WHEN 1 THEN 5 ELSE 1 END
+WHERE `CreatureID` = 38469 AND `GroupID` IN (0, 1, 2);
 
 -- Only a player with 24904 taken and not complete starts the scene (SourceGroup = row id 11 + 1).
 DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId` = 22 AND `SourceGroup` = 12 AND `SourceEntry` = 38469 AND `SourceId` = 0;
