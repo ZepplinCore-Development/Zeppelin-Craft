@@ -3,7 +3,8 @@
     INSERT INTO `item_template`
     SET `entry` = 57207,
         `class` = 9, -- Recipe
-        `subclass` = 4, -- Engineering
+        `subclass` = 3, -- Engineering
+        `BagFamily` = 128, -- Engineering bag, as stock schematics
         `name` = 'Schematic: Fel Iron Arrows',
         `displayid` = 6270,
         `SellPrice` = 100000, -- 10G 
