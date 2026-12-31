@@ -94,6 +94,7 @@ SET @tb_ap_coeff = 0.2;
 -- Shockwave category 1201 is shared with Crag Strike (900262/900300-306), so a
 -- category_recovery_time on 1201 put Crag Strike on cooldown whenever TB was cast.
 -- category=0 + recovery_time=10000 isolates TB's cooldown (matches Rockslam/Rocksurge).
+-- Radius index 13 = 10 yd (index 17 is 13 yd), same as stock Shockwave.
 -- ----------------------------------------------------------------------------
 DELETE FROM `spell` WHERE `id` = 900121;
 
@@ -117,13 +118,13 @@ INSERT INTO `spell` SET
     `effect_real_points_per_level_1` = @tb_dmg_perlevel,
     `effect_base_points_1` = @tb_dmg_base,
     `effect_implicit_target_a_1` = 104,
-    `effect_radius_index_1` = 17,
+    `effect_radius_index_1` = 13,
     `effect_2` = 6,
     `effect_apply_aura_name_2` = 166,
     `effect_base_points_2` = -11,
     `effect_die_sides_2` = 1,
     `effect_implicit_target_a_2` = 104,
-    `effect_radius_index_2` = 17,
+    `effect_radius_index_2` = 13,
     `spell_visual_1` = 90040,
     `spell_icon_id` = 5366,
     `spell_name_enus` = 'Tectonic Blast',
