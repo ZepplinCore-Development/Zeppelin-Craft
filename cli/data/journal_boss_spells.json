@@ -1,5 +1,5 @@
 {
-  "_comment": "ACF-248 / ACI-561 / ACI-663: instances (map ids) whose journal abilities come from what our bosses cast (cli/lib/boss_spells.py: SmartAI + C++ script + template auras) instead of the retail list. The other raids keep the retail text. casters = map -> encounter -> {header: creature entry} when the fight is not simply the loot creature's (one creature = no header). partners = ScriptName -> variables in that script holding a partner whose casts belong to the page. extra = ScriptName (or creature entry) -> spell -> when: casts a spell script makes on the boss. timing = ScriptName -> spell -> when, instead of the timing read from the script (a cast of one phase only); null = not on this boss's page. texts = spell -> what the page says when the spell data does not (a server-side spell with a C++ spell script): text ($19516s1 = our numbers), name, when (instead of the timing read from the script), like (the spell whose icon and tooltip it shows), icon (only the icon of that spell), or hide (why it is not an ability). Write them from the script, never from memory.",
+  "_comment": "ACF-248 / ACI-561 / ACI-663: instances (map ids) whose journal abilities come from what our bosses cast (cli/lib/boss_spells.py: SmartAI + C++ script + template auras) instead of the retail list. The other raids keep the retail text. own_words = maps where none of retail's rows are used, because retail describes another version (Cataclysm's heroic Zul'Aman). casters = map -> encounter -> {header: creature entry} when the fight is not simply the loot creature's (one creature = no header). partners = ScriptName -> variables in that script holding a partner whose casts belong to the page. extra = ScriptName (or creature entry) -> spell -> when: casts a spell script makes on the boss. timing = ScriptName -> spell -> when, instead of the timing read from the script (a cast of one phase only); null = not on this boss's page. texts = spell -> what the page says when the spell data does not (a server-side spell with a C++ spell script): text ($19516s1 = our numbers), name, when (instead of the timing read from the script), like (the spell whose icon and tooltip it shows), icon (only the icon of that spell), or hide (why it is not an ability). Write them from the script, never from memory.",
   "maps": [
     33,
     34,
@@ -46,6 +46,7 @@
     558,
     560,
     565,
+    568,
     574,
     575,
     576,
@@ -63,6 +64,9 @@
     650,
     658,
     668
+  ],
+  "own_words": [
+    568
   ],
   "casters": {
     "229": {
@@ -194,6 +198,23 @@
         "Fathom-Guard Tidalvess": 21965,
         "Fathom-Guard Caribdis": 21964,
         "Fathom-Lord Karathress": 21214
+      }
+    },
+    "568": {
+      "Halazzi": {
+        "Halazzi": 23577,
+        "Spirit of the Lynx": 24143
+      },
+      "Hex Lord Malacrass": {
+        "Hex Lord Malacrass": 24239,
+        "Alyson Antille": 24240,
+        "Thurg": 24241,
+        "Lord Raadan": 24243,
+        "Slither": 24242,
+        "Gazakroth": 24244,
+        "Fenstalker": 24245,
+        "Darkheart": 24246,
+        "Koragg": 24247
       }
     }
   },
@@ -330,6 +351,32 @@
     "boss_archimonde": {
       "31943": "every 8 sec",
       "32054": "2-10 sec after a player dies"
+    },
+    "boss_akilzon": {
+      "44732": "5 sec after each Electrical Storm"
+    },
+    "boss_janalai": {
+      "43299": "10 sec after the pull, then every 90 sec until all eggs have hatched"
+    },
+    "boss_hexlord_malacrass": {
+      "43420": "from the start",
+      "43443": "every 6-10 sec",
+      "43429": "every 10 sec",
+      "43444": "every 10 sec",
+      "43461": "every 3-10 sec",
+      "43432": "every 10 sec",
+      "43550": "every 5-15 sec",
+      "57599": "every 2-10 sec",
+      "43435": "every 8-10 sec",
+      "43428": "every 2-5 sec",
+      "43439": "every 10 sec",
+      "43545": "every 8-10 sec"
+    },
+    "boss_zuljin": {
+      "42594": "at 80% health",
+      "42606": "at 60% health",
+      "42607": "at 40% health",
+      "42608": "at 20% health"
     }
   },
   "timing": {
@@ -694,6 +741,64 @@
       "35354": "every 3 sec after 10 min, or once he is within 75 yards of the World Tree",
       "31984": "every 3.5 sec while nobody is in melee range",
       "31970": "every 42-57 sec"
+    },
+    "boss_akilzon": {
+      "45078": "after 10 min"
+    },
+    "boss_nalorakk": {
+      "42402": "as a troll, every 15-20 sec",
+      "42384": "as a troll, every 15-25 sec",
+      "42389": "as a troll, every 6-34 sec",
+      "42377": "each time he has been a troll for 45-50 sec",
+      "42395": "as a bear, every 4-26 sec",
+      "42397": "as a bear, every 6-21 sec",
+      "42398": "as a bear, every 11-24 sec"
+    },
+    "boss_janalai": {
+      "44779": "at 20% health, or after 5 min",
+      "43140": "every 8 sec, but not during Fire Bomb",
+      "45078": "after 10 min",
+      "42471": null,
+      "43113": "with each Fire Bomb",
+      "42630": "30 sec after the pull, then every 20-40 sec",
+      "42621": null,
+      "43098": null,
+      "43096": null,
+      "42628": null
+    },
+    "boss_halazzi": {
+      "45078": "after 10 min",
+      "43145": null,
+      "43271": null,
+      "43272": null,
+      "43143": null,
+      "43267": "as a lynx, every 5-15 sec",
+      "43139": "as a lynx, every 20-35 sec",
+      "44054": "at 75%, 50% and 25% health",
+      "43305": "as a troll, every 10-15 sec, at a target that is casting",
+      "43303": "as a troll, every 10-15 sec, at a target that is not casting",
+      "43302": "as a troll and after the last merge, every 20 sec"
+    },
+    "boss_hexlord_malacrass": {
+      "44131": "below 80% health, every 30-41 sec",
+      "43383": "30 sec after the pull, then every 40 sec",
+      "43501": "right after each Spirit Bolts"
+    },
+    "boss_zuljin": {
+      "17207": "above 80% health, every 12-29 sec",
+      "43093": "above 80% health, every 7-23 sec",
+      "45078": "after 10 min",
+      "43095": "from 80% to 60% health, every 26-30 sec",
+      "43456": "from 80% to 60% health, when his target dodges, at most every 5 sec",
+      "43983": "from 60% to 40% health",
+      "43112": "from 60% to 40% health",
+      "42583": "from 40% to 20% health, every 15-20 sec",
+      "43149": null,
+      "43152": null,
+      "43153": "from 40% to 20% health, every 15-20 sec",
+      "43213": "below 20% health, every 12-26 sec",
+      "43216": "below 20% health, every 5-25 sec",
+      "43215": "below 20% health, every 6-25 sec"
     }
   },
   "texts": {
@@ -1892,6 +1997,9 @@
       "like": 0,
       "icon": 36994
     },
+    "33390": {
+      "text": "Silences all enemies within 8 yards for $33390d."
+    },
     "33525": {
       "text": "Throws every player in a random direction. Then each of them gets 20% slower every second, and after 5 sec turns to stone until Shatter."
     },
@@ -2298,11 +2406,235 @@
       "icon": 39833,
       "like": 0
     },
+    "42377": {
+      "text": "Turns into a bear for $42377d. He attacks 25% slower and uses other abilities."
+    },
+    "42384": {
+      "text": "Deals $42384s1 Physical damage, shared evenly between the enemy he is fighting and one other near them."
+    },
+    "42389": {
+      "text": "Hits the enemy he is fighting for $42389s1% of weapon damage. They take $42389s2% more damage from bleeds for $42389d. The first time he is a troll, he renews it as soon as his target does not have it."
+    },
+    "42395": {
+      "text": "The enemy he is fighting bleeds for $42395s1 damage every $42395t1 sec for $42395d."
+    },
+    "42397": {
+      "text": "Deals $42397s1 Physical damage to the enemy he is fighting, who then bleeds for $42397s2 damage every sec for $42397d."
+    },
+    "42398": {
+      "text": "Deals $42398s1 Physical damage to all enemies within 50 yards and silences them for $42398d."
+    },
+    "42402": {
+      "text": "Charges a random enemy within 45 yards, but not the one he is fighting. Deals $42402s3 Physical damage to everyone within 10 yards of them and knocks them back."
+    },
+    "42583": {
+      "text": "Charges a random player and strikes them every half second for $43149d: $43150s1 Physical damage each time, and $43150s2 more from each strike to the next. They cannot move."
+    },
+    "42594": {
+      "text": "Turns into a bear for the next 20% of his health and deals $42594s2% more Physical damage. At each change he runs to the middle of the room and forgets all threat."
+    },
+    "42606": {
+      "text": "Turns into an eagle. He stays in the middle of the room and does not attack."
+    },
+    "42607": {
+      "text": "Turns into a lynx and attacks $42607s2% faster."
+    },
+    "42608": {
+      "text": "Turns into a dragonhawk for the rest of the fight."
+    },
+    "42630": {
+      "text": "He goes to the middle of the platform and pulls in every player who is not on it. Forty bombs land all over the platform. After 11 sec they all blow up: each deals $42630s1 Fire damage to everyone within 4 yards."
+    },
     "42783": {
       "text": "Marks a random player. After $42783d the mark explodes, deals $42787s1 Arcane damage to the marked player and all allies within 10 yards, and throws them into the air."
     },
+    "43093": {
+      "text": "Throws his axe at a random player: $43093s2 Physical damage, then $43093s1 more every $43093t1 sec until they are healed to full health."
+    },
+    "43095": {
+      "text": "A magic effect on all enemies within 99 yards. Whoever still has it after $43095d takes $43437s2 Nature damage and is stunned for $43437d."
+    },
+    "43112": {
+      "text": "Four Feather Vortices chase random players. Everyone within 4 yards of one takes $43121s1 Nature damage every sec and is knocked back.",
+      "name": "Feather Vortices"
+    },
+    "43113": {
+      "text": "Walls of fire close off the four sides of the platform until the bombs blow up. Whoever comes within 3 yards burns for $43114s1 Fire damage every sec for $43114d."
+    },
+    "43139": {
+      "text": "Attacks $43139s1% faster for $43139d. Spells that remove enrage effects end it."
+    },
+    "43140": {
+      "text": "Breathes fire at a random enemy: $43140s2 Fire damage to everyone in a narrow cone up to 50 yards long. The cast takes 1 sec."
+    },
+    "43144": {
+      "text": "All eggs that are left hatch at once. The cast takes 2 sec.",
+      "icon": 43144
+    },
+    "43153": {
+      "text": "Charges a random player every sec, nine times in all. Each time: $43153s2 Physical damage, and they bleed for $43153s3 every $43153t3 sec for $43153d."
+    },
+    "43213": {
+      "text": "Deals $43208s1 Fire damage to all enemies, who take $44090s2% more Fire damage for $44090d. Stacks up to 10 times."
+    },
+    "43215": {
+      "text": "Deals $43215s1 Fire damage to all enemies in a cone up to 15 yards long in front of him."
+    },
+    "43216": {
+      "text": "A pillar of fire rises at a random player and burns for $43216d: $43217s2 Fire damage every sec to everyone within 4 yards."
+    },
+    "43243": {
+      "text": "Takes 1000 armor from the enemy it is fighting for $43243d. Stacks up to 10 times."
+    },
+    "43267": {
+      "text": "Deals $43267s1 Physical damage, shared evenly between the enemy he is fighting and one other near them."
+    },
+    "43290": {
+      "text": "Attacks 75% faster for $43290d, but deals 50% less damage."
+    },
+    "43299": {
+      "name": "Amani'shi Hatchers",
+      "text": "Two hatchers run to the dragonhawk eggs, 20 on each side, and hatch them: one egg first, then one more each time, every 5 sec. Each hatchling casts Flame Buffet: $43299s1 Fire damage, and its target takes $43299s2% more Fire damage for $43299d. It stacks.",
+      "like": 0,
+      "icon": 42471
+    },
+    "43302": {
+      "text": "Sets a totem for up to $43302d. Every 2-4 sec it strikes with lightning for $43301s1 Nature damage, which jumps to up to four more enemies."
+    },
+    "43303": {
+      "text": "Deals $43303s1 Fire damage to a random enemy and $43303s2 more every $43303t2 sec for $43303d."
+    },
+    "43305": {
+      "text": "Deals $43305s1 Nature damage to a random enemy and interrupts their spell. They cannot cast spells of that school for $43305d."
+    },
+    "43383": {
+      "text": "Channels for $43383d: every half second $43382s1 Shadow damage to all enemies."
+    },
+    "43420": {
+      "name": "His Companions",
+      "text": "Four companions fight at his side, one of each pair: Alyson Antille or Thurg, Lord Raadan or Slither, Gazakroth or Fenstalker, Darkheart or Koragg.",
+      "like": 0,
+      "icon": 43578
+    },
+    "43428": {
+      "name": "Soul of a Mage",
+      "text": "Fireball ($41383s1 Fire damage), Frostbolt ($43428s1 Frost damage, 50% slower for $43428d) or Ice Lance ($43427s1 Frost damage, three times as much to a frozen target).",
+      "like": 0,
+      "icon": 43428
+    },
+    "43429": {
+      "name": "Soul of a Paladin",
+      "text": "Consecration ($43429s1 Holy damage every sec around him for $43429d), Avenging Wrath ($43430s1% more damage for $43430d) or Holy Light (heals an ally for $43451s1).",
+      "like": 0,
+      "icon": 43429
+    },
+    "43432": {
+      "name": "Soul of a Priest",
+      "text": "Heal (an ally, for $41372s1), Psychic Scream (up to five enemies within 8 yards flee for $43432d) or Pain Suppression (lowers the threat of all enemies by 5%).",
+      "like": 0,
+      "icon": 43432
+    },
+    "43435": {
+      "name": "Soul of a Shaman",
+      "text": "Chain Lightning ($43435s1 Nature damage to up to five enemies) or Healing Wave (heals himself for $43548s1).",
+      "like": 0,
+      "icon": 43435
+    },
+    "43439": {
+      "name": "Soul of a Warlock",
+      "text": "Curse of Doom ($43439s1 Shadow damage after $43439d), Rain of Fire ($43440s1 Fire damage every $43440t1 sec within 5 yards for $43440d) or Unstable Affliction ($43522s1 Shadow damage every $43522t1 sec for $43522d; whoever dispels it takes $43523s1 and is silenced for $43523d).",
+      "like": 0,
+      "icon": 43439
+    },
+    "43443": {
+      "name": "Soul of a Warrior",
+      "text": "Spell Reflection, Whirlwind or Mortal Strike ($43441s1% weapon damage, 50% less healing for $43441d).",
+      "like": 0,
+      "icon": 43441
+    },
+    "43444": {
+      "name": "Soul of a Hunter",
+      "text": "Lays a trap at his feet: Explosive Trap ($43446s1 Fire damage, then $43446s2 every 2 sec for $43446d), Freezing Trap (freezes everyone within 10 yards for up to $43448d) or Snake Trap (eight snakes).",
+      "like": 0,
+      "icon": 43444
+    },
+    "43456": {
+      "text": "Hits the enemy he is fighting for weapon damage plus $43456s1. It cannot be dodged, blocked or parried."
+    },
+    "43461": {
+      "name": "Soul of a Rogue",
+      "text": "Wound Poison ($43461s2 Nature damage, 10% less healing, stacks up to 5 times), Slice and Dice (attacks $43547s1% faster for $43547d) or Blind (up to $43433d).",
+      "like": 0,
+      "icon": 43461
+    },
+    "43501": {
+      "text": "Takes the soul of a random player and their powers with it. After up to 15 sec he begins to use abilities of that player's class, one of them at random each time, until his next Spirit Bolts."
+    },
+    "43545": {
+      "name": "Soul of a Druid",
+      "text": "Moonfire ($43545s2 Arcane damage and $43545s1 every $43545t1 sec for $43545d), Lifebloom (heals him for $43421s1 every sec for $43421d) or Thorns ($43420s1 Nature damage to whoever hits him, for $43420d).",
+      "like": 0,
+      "icon": 43545
+    },
+    "43550": {
+      "name": "Soul of a Shadow Priest",
+      "text": "Mind Control ($43550d), Mind Blast ($41374s1 Shadow damage) or Shadow Word: Death ($41375s1 Shadow damage).",
+      "like": 0,
+      "icon": 43550
+    },
+    "43575": {
+      "text": "Heals a hurt ally within 40 yards for $43575s1. The cast takes 2 sec."
+    },
+    "43577": {
+      "text": "Removes one harmful magic effect from an ally. With no ally near, removes a helpful one from a player."
+    },
+    "43579": {
+      "text": "Spits at a random enemy: $43579s1 Nature damage and $43579s2 more every sec for $43579d. Stacks up to 3 times. The cast takes 2 sec."
+    },
+    "43584": {
+      "text": "Deals $43584s1 Fire damage to the enemy it is fighting."
+    },
+    "43586": {
+      "text": "Gives the enemy it is fighting a disease for $43586d. Every $43586t1 sec it deals $43587s1 Nature damage to them and their allies within 10 yards."
+    },
+    "43590": {
+      "text": "Deals $43590s3 Shadow damage to all enemies within 5 yards, who flee in fear for $43590d."
+    },
+    "43593": {
+      "text": "A curse on a random enemy for $43593d: each spell or ability they use deals $43594s1 Frost damage to them, and then the curse jumps to another player nearby."
+    },
+    "43621": {
+      "text": "Throws a random player high into the air, but not the one he is fighting."
+    },
+    "43622": {
+      "text": "Deals $44008s1 Nature damage to a random enemy and everyone within 12 yards of them. They take $44008s2% more Nature damage for $44008d. Stacks up to 10 times. The cast takes 1 sec."
+    },
+    "43648": {
+      "text": "Lifts a random player within 50 yards into the air and stuns them for $43648d. A storm rages around them: everyone more than 10 yards away takes $43657s1 Nature damage in the first second, and $43657s1 more with each second after it. He channels it and casts nothing else meanwhile."
+    },
+    "43661": {
+      "text": "Deals $43661s1 Nature damage to the enemy he is fighting."
+    },
+    "43983": {
+      "text": "Whoever casts a spell that costs mana within 99 yards of him takes $43137s1 Nature damage."
+    },
+    "44054": {
+      "text": "Deals $44054s1 Nature damage to all enemies. He becomes a troll with full health of his own, and after 3 sec the Spirit of the Lynx joins him. When either of them is down to 20% health, the two merge. Halazzi is a lynx again and goes on with 75%, 50% or 25% of his health."
+    },
+    "44131": {
+      "text": "All enemies deal 1% less damage for $44131d, and he deals 1% more for each enemy hit. Both stack."
+    },
+    "44732": {
+      "name": "Soaring Eagles",
+      "text": "Soaring Eagles fly in until there are eight of them. Every 5-10 sec each one swoops down on a random enemy for $44732s2 Physical damage.",
+      "like": 0,
+      "icon": 44732
+    },
+    "44779": {
+      "text": "Deals $44779s1% more Physical damage and attacks $44779s2% faster for $44779d."
+    },
     "45078": {
-      "text": "Al'ar deals $45078s1% more damage and attacks $45078s3% faster for the rest of the fight."
+      "text": "Deals $45078s1% more damage and attacks $45078s3% faster for the rest of the fight."
     },
     "49576": {
       "text": "Death Knights: Nefarian pulls every player to him.",
@@ -2310,6 +2642,12 @@
     },
     "56219": {
       "when": "at 55% health, if the volunteer dies in the ritual"
+    },
+    "57599": {
+      "name": "Soul of a Death Knight",
+      "text": "Plague Strike (weapon damage and Blood Plague) or Death and Decay on the ground where he stands.",
+      "like": 0,
+      "icon": 57599
     },
     "91067": {
       "text": "For $91067d Ouro deals 80% less Physical damage."

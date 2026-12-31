@@ -1300,7 +1300,7 @@ def build(report: Optional[list] = None, refresh_retail: bool = False,
                     [(gnames.get(x, str(x)), abil.get(x, [])) for x in ([] if who else e.get('group') or [])]
                 own = [a for _, v in groups for a in v] if groups else abil.get(next(iter(who.values()), base_of[id(e)]), [])
                 e['sections'], e['retail_only'], e['hidden'] = text.our_sections(
-                    e['sections'], own, cnames, groups=groups, variants=variants, diffs=[d for d, _, _ in dlist],
+                    [] if boss_spells.own_words(m) else e['sections'], own, cnames, groups=groups, variants=variants, diffs=[d for d, _, _ in dlist],
                     owner=e['name'])
                 stats['bosses_from_casts'] += 1
                 away = gone.get(base_of[id(e)], set())

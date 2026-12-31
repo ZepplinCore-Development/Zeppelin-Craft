@@ -43,11 +43,27 @@ CONFIG_FILE = Path(__file__).resolve().parent.parent / 'data' / 'journal_boss_sp
 _CONFIG = None
 
 
+def _call_args(args: str) -> str:
+    """The arguments of the cast call alone. CAST_CALL runs on to the next `);`: good for a second spell in the same
+    statement, but the 5000 of `if (DoCastVictim(SPELL_A) == OK) me->AddSpellCooldown(SPELL_A, 0, 5000);` is no spell."""
+    depth = 0
+    for i, ch in enumerate(args):
+        depth += (ch == '(') - (ch == ')')
+        if depth < 0:
+            return args[:i]
+    return args
+
+
 def _config() -> dict:
     global _CONFIG
     if _CONFIG is None:
         _CONFIG = {'casters': {}, 'partners': {}, 'extra': {}, 'timing': {}, 'texts': {}, **json.loads(CONFIG_FILE.read_text())}
     return _CONFIG
+
+
+def own_words(m: int) -> bool:
+    """Retail's journal describes another version of this instance (Cataclysm's heroic Zul'Aman): none of its rows."""
+    return m in _config().get('own_words', [])
 
 
 def casters(m: int, name: str) -> Dict[str, int]:
@@ -620,7 +636,7 @@ def _cpp(db, entries: Set[int], out: Dict[int, Dict[int, Ability]]):
                 for ident in SPELL_IDENT.findall(args):
                     if ident in enums:
                         _add(out[e], enums[ident], 'cpp', when, mode=mode)
-                for lit in LITERAL_ID.findall(args):
+                for lit in LITERAL_ID.findall(_call_args(args)):
                     _add(out[e], int(lit), 'cpp', when, mode=mode)
             for m in re.finditer(r'\bScheduleEnrageTimer\s*\(\s*(SPELL_\w+)\s*,\s*' + DURATION, region):
                 if m.group(1) in enums:
