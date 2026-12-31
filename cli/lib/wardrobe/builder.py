@@ -26,6 +26,9 @@ creature keeps the display it rolled when it spawned, so an id no manifest build
 lose its row (blue cube) or its bake (untextured): _retire() writes it an alias row, a copy of a
 current display of the same model and sex. To delete an id for good instead, add
 "deleted": "<why>" to its registry entry and DELETE its rows in a hand-written file.
+
+Variant order decides which display id is male and which female, so a changed gender count can give an id
+the other sex. The build goes on, but warns with the display id (sex_changes, against the registry).
 """
 
 import hashlib
@@ -71,6 +74,9 @@ ICON2_NO_SUFFIX = '::6'       # flags 0x2|0x4: file name takes neither race nor 
 ITEM_TEMPLATE_COLS = ['class', 'subclass', 'SoundOverrideSubclass', 'Quality', 'Flags', 'BuyCount', 'BuyPrice',
                       'SellPrice', 'InventoryType', 'AllowableClass', 'AllowableRace', 'ItemLevel', 'RequiredLevel',
                       'maxcount', 'stackable', 'Material', 'sheath', 'delay', 'bonding', 'dmg_min1', 'dmg_max1']
+
+
+SEX = {0: 'male', 1: 'female'}
 
 
 def q(v) -> str:
@@ -126,6 +132,7 @@ class WardrobeBuilder:
         self.skipped_existing: List[str] = []    # paths the client already ships (_write)
         self.registry: Dict[str, Dict] = self.ids.setdefault('displays', {})   # every display id ever emitted
         self.emitted: Dict[int, Dict] = {}          # display -> {display: row, info: creature_model_info row}
+        self.sex_changes: List[str] = []            # one warning per display whose sex the last build had otherwise
         self.options: Dict[int, Dict] = {}          # display -> {ship, options: {name: CDIExtra row}}
         self._case: Dict[str, str] = {}
         self.items: Dict[Tuple[int, int], ImportedItem] = {}
@@ -675,12 +682,18 @@ class WardrobeBuilder:
         info = self._model_info_row(did, mi[0])
         out['world_model_info'].append(insert_set('creature_model_info', 'DisplayID', info, backtick=False))
         self.emitted[did] = {'display': disp, 'info': info}
+        before = self.registry.get(str(did))
+        if before and int(before['gender']) != g:
+            self.sex_changes.append(f'display {did} ({name}) was {SEX[int(before["gender"])]} in the previous build'
+                                    + (f' (manifest {before["name"]})' if before['name'] != name else '')
+                                    + f', is now {SEX[g]}')
         self.registry[str(did)] = dict(task=task, name=name, model=disp['model_id'], gender=g, base=base_display,
                                        **({'omit': sorted(v['omit'])} if v.get('omit') else {}))
         geos = self._missing_geosets(int(bd['model_id']), worn)
         self.echo(f'   display {did}: {"M" if g == 0 else "F"} skin {v["skin_color"]} face {v["face_type"]} '
                   f'hair {v["hair_style"]}/{v["hair_color"]} fh {v["facial_hair"]}{omit}'
-                  + (f'\n              ! model lacks geosets {geos}' if geos else ''))
+                  + (f'\n              ! model lacks geosets {geos}' if geos else '')
+                  + (f'\n              ! WARNING: {self.sex_changes[-1]}' if before and int(before['gender']) != g else ''))
 
     def _missing_geosets(self, model_id: int, worn) -> List[int]:
         path = self.dbc(f'SELECT model_path FROM creaturemodeldata WHERE id = {model_id}')[0]['model_path']

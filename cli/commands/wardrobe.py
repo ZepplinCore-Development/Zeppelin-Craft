@@ -95,6 +95,8 @@ def wardrobe_build(zpak_name, retail_build):
     files a previous build produced that are no longer needed. A display id that stops
     being built gets an alias row to a current display of the same model and sex (registry:
     wardrobe_ids.json "displays"; "deleted": "<why>" on an entry turns that off).
+    Warns, naming the display id, when an id's sex differs from the previous build (a manifest's gender
+    counts or order changed): every NPC on that id changes sex. Reorder display_ids to keep each id's sex.
     --zpak also takes an absolute path (a scratch copy; keep the folder name). Apply afterwards with
     `zep dbc db apply --changed`, `zep world sql changed`, `zep build patch-mpq -p Z --parse-build`.
     """
@@ -141,6 +143,11 @@ def wardrobe_build(zpak_name, retail_build):
     click.echo(f'Assets: {len(b.produced)} files (asset_provenance.json)')
     if b.skipped_existing:
         click.echo(f'Not shipped (the client already has them): {len(set(b.skipped_existing))} file(s)')
+    if b.sex_changes:
+        click.secho(f'\nWARNING: {len(b.sex_changes)} display id(s) changed sex since the previous build. NPCs using them '
+                    'change sex too; reorder display_ids in the manifest to keep each id\'s sex.', fg='yellow')
+        for c in b.sex_changes:
+            click.secho(f'   {c}', fg='yellow')
 
 
 @wardrobe.command('item')
