@@ -2,11 +2,12 @@
 -- ACF-251: every mount, companion and tabard obtainable here. Lists are in name order.
 -- entry: id (spell; tabard = item), name, icon, items = teaching items, npc / display = 3D model, desc,
 --   races / classes = bit masks of who can use it (left out = everyone), level, skill + rank, fly,
---   rep = { faction, rank 0-7 }, twin = the other faction's version, unshared = not on the account share list
+--   rep = { faction, rank 0-7 } (tabards; a mount or companion has it on the source), twin = the other faction's version, unshared = not on the account share list
 -- src: k = vendor quest drop world object fishing container use craft trainer achievement npc arena racial,
 --   name, zones, side "A"/"H", races / classes, event, chance %, money (copper), honor, arena, cur = { {item, count, name} },
 --   diff = easiest mode that drops it, 1-3, when not the first (5-man: Heroic, Mythic; raid: 25, 10H, 25H),
---   by = quest giver, teach = item it gives, via = sources of the container, prog = progression stage needed
+--   by = quest giver, teach = item it gives, rep = { faction, rank } that item needs, prog = progression stage needed,
+--   via = sources of the container, or the quest / item that makes the object appear
 ZepCollectionsData = {
 	mount = {
 		{ id = 48778, name = "Acherus Deathcharger", icon = "Spell_DeathKnight_SummonDeathCharger", npc = 28302, display = 25280, level = 55, skill = 762, rank = 150, desc = "Some horses merely adopt the dark. This horse was born in it, molded by it.", classes = 32,
@@ -187,7 +188,7 @@ ZepCollectionsData = {
 			} },
 		{ id = 39803, name = "Blue Riding Nether Ray", icon = "Ability_Hunter_Pet_NetherRay", npc = 22978, display = 21156, level = 70, skill = 762, rank = 300, fly = true, desc = "Nether Rays are among the most trusted, versatile mounts in all of Outland and beyond.", items = { 32319 },
 			src = {
-				{ k = "vendor", name = "Grella", zones = { "Terokkar Forest" }, npc = 23367, teach = 32319, money = 2000000 },
+				{ k = "vendor", name = "Grella", zones = { "Terokkar Forest" }, npc = 23367, teach = 32319, money = 2000000, rep = { "Sha'tari Skyguard", 7 } },
 			} },
 		{ id = 17463, name = "Blue Skeletal Horse", icon = "Ability_Mount_Undeadhorse", npc = 11154, display = 10671, level = 20, skill = 762, rank = 75, twin = 10793, desc = "The Forsaken believe that without a purpose, even beasts of burden suffer in undeath.", races = 946, items = { 13332 },
 			src = {
@@ -238,7 +239,7 @@ ZepCollectionsData = {
 			} },
 		{ id = 43927, name = "Cenarion War Hippogryph", icon = "Ability_Mount_WarHippogryph", npc = 24488, display = 22473, level = 70, skill = 762, rank = 300, fly = true, desc = "Members of the Cenarion Circle have shared a long and prosperous partnership with their hippogryph allies. When conflict is unavoidable, the Cenarion War Hippogryph is called into service.", items = { 33999 },
 			src = {
-				{ k = "vendor", name = "Fedryen Swiftspear", zones = { "Zangarmarsh" }, npc = 17904, teach = 33999, money = 20000000 },
+				{ k = "vendor", name = "Fedryen Swiftspear", zones = { "Zangarmarsh" }, npc = 17904, teach = 33999, money = 20000000, rep = { "Cenarion Expedition", 7 } },
 			} },
 		{ id = 23214, name = "Charger", icon = "Ability_Mount_Charger", npc = 14565, display = 14584, level = 40, skill = 762, rank = 150, twin = 34767, desc = "Redeemed by the Light. Devoted to your cause.", races = 3149, classes = 2,
 			src = {
@@ -259,13 +260,13 @@ ZepCollectionsData = {
 			} },
 		{ id = 39315, name = "Cobalt Riding Talbuk", icon = "INV_Misc_Foot_Centaur", npc = 22510, display = 21073, level = 40, skill = 762, rank = 150, desc = "The orcs once hunted these graceful herd animals as part of the om'riggor rite of passage ceremony.", items = { 31829, 31830 },
 			src = {
-				{ k = "vendor", name = "Provisioner Nasela", zones = { "Nagrand" }, npc = 20241, teach = 31829, side = "H", money = 700000 },
-				{ k = "vendor", name = "Trader Narasu", zones = { "Nagrand" }, npc = 20240, teach = 31830, side = "A", money = 700000 },
+				{ k = "vendor", name = "Provisioner Nasela", zones = { "Nagrand" }, npc = 20241, teach = 31829, side = "H", money = 700000, rep = { "The Mag'har", 7 } },
+				{ k = "vendor", name = "Trader Narasu", zones = { "Nagrand" }, npc = 20240, teach = 31830, side = "A", money = 700000, rep = { "Kurenai", 7 } },
 			} },
 		{ id = 34896, name = "Cobalt War Talbuk", icon = "INV_Misc_Foot_Centaur", npc = 20072, display = 19375, level = 40, skill = 762, rank = 150, desc = "Despite their docile nature, talbuks have been known to gore seasoned warriors to death when threatened.", items = { 29102, 29227 },
 			src = {
-				{ k = "vendor", name = "Provisioner Nasela", zones = { "Nagrand" }, npc = 20241, teach = 29102, side = "H", money = 1000000 },
-				{ k = "vendor", name = "Trader Narasu", zones = { "Nagrand" }, npc = 20240, teach = 29227, side = "A", money = 1000000 },
+				{ k = "vendor", name = "Provisioner Nasela", zones = { "Nagrand" }, npc = 20241, teach = 29102, side = "H", money = 1000000, rep = { "The Mag'har", 7 } },
+				{ k = "vendor", name = "Trader Narasu", zones = { "Nagrand" }, npc = 20240, teach = 29227, side = "A", money = 1000000, rep = { "Kurenai", 7 } },
 			} },
 		{ id = 73313, name = "Crimson Deathcharger", icon = "Spell_DeathKnight_SummonDeathCharger", npc = 39046, display = 25279, level = 20, skill = 762, rank = 75, desc = "Stabled in the Icecrown Citadel to serve the Lich King's most favored minions.", items = { 52200 },
 			src = {
@@ -388,11 +389,11 @@ ZepCollectionsData = {
 			} },
 		{ id = 61469, name = "Grand Ice Mammoth", icon = "Ability_Mount_Mammoth_White_3seater", npc = 31857, display = 27239, level = 40, skill = 762, rank = 150, twin = 61470, desc = "At home on the narrow, icy trails of the Storm Peaks, these mammoths are the only mounts the ice giants trust to carry large loads and multiple riders.", races = 946, items = { 44086 },
 			src = {
-				{ k = "vendor", name = "Lillehoff", zones = { "The Storm Peaks" }, npc = 32540, teach = 44086, side = "H", money = 100000000 },
+				{ k = "vendor", name = "Lillehoff", zones = { "The Storm Peaks" }, npc = 32540, teach = 44086, side = "H", money = 100000000, rep = { "The Sons of Hodir", 7 } },
 			} },
 		{ id = 61470, name = "Grand Ice Mammoth", icon = "Ability_Mount_Mammoth_White_3seater", npc = 31858, display = 27242, level = 40, skill = 762, rank = 150, twin = 61469, desc = "Due to high winds and avalanches, the Sons of Hodir recommend bringing at least two companions if venturing into the dangerous Storm Peaks.", races = 3149, items = { 43961 },
 			src = {
-				{ k = "vendor", name = "Lillehoff", zones = { "The Storm Peaks" }, npc = 32540, teach = 43961, side = "A", money = 100000000 },
+				{ k = "vendor", name = "Lillehoff", zones = { "The Storm Peaks" }, npc = 32540, teach = 43961, side = "A", money = 100000000, rep = { "The Sons of Hodir", 7 } },
 			} },
 		{ id = 35710, name = "Gray Elekk", icon = "Ability_Mount_RidingElekk_Grey", npc = 20846, display = 19869, level = 20, skill = 762, rank = 75, twin = 34795, desc = "Patient and strong, the Elekk exemplify the Draenei attitude towards the hardships of life.", races = 3149, items = { 29744 },
 			src = {
@@ -423,7 +424,7 @@ ZepCollectionsData = {
 		{ id = 65641, name = "Great Golden Kodo", icon = "Ability_Mount_Kodo_01", npc = 34558, display = 28556, level = 40, skill = 762, rank = 150, twin = 65642, desc = "An alpha member of the herd, this kodo is a prime example of the mighty creatures which thunder through the Southern Barrens.", races = 946, items = { 46750, 46755 },
 			src = {
 				{ k = "vendor", name = "Doru Thunderhorn", zones = { "Icecrown" }, npc = 33556, teach = 46750, side = "H", money = 5000000, cur = { { 44990, 5, "Champion's Seal" } } },
-				{ k = "vendor", name = "Doru Thunderhorn", zones = { "Icecrown" }, npc = 33556, teach = 46755, side = "H", money = 5000000, cur = { { 44990, 5, "Champion's Seal" } } },
+				{ k = "vendor", name = "Doru Thunderhorn", zones = { "Icecrown" }, npc = 33556, teach = 46755, side = "H", money = 5000000, rep = { "Thunder Bluff", 7 }, cur = { { 44990, 5, "Champion's Seal" } } },
 			} },
 		{ id = 23248, name = "Great Gray Kodo", icon = "Ability_Mount_Kodo_01", npc = 14550, display = 14579, level = 40, skill = 762, rank = 150, twin = 23223, desc = "An alpha member of the herd, this kodo is a prime example of the mighty creatures which thunder through Desolace.", races = 946, items = { 18795 },
 			src = {
@@ -442,7 +443,7 @@ ZepCollectionsData = {
 		{ id = 65637, name = "Great Red Elekk", icon = "Ability_Mount_RidingElekkElite", npc = 34551, display = 28606, level = 40, skill = 762, rank = 150, twin = 65639, desc = "Never seen in Nagrand, the first red elekk calves were born in Azeroth after the Exodar's arrival. Some breeders theorize that the unique coloration is somehow caused by the same radiation which ravaged Bloodmyst Isle.", races = 3149, items = { 46745, 46756 },
 			src = {
 				{ k = "vendor", name = "Irisee", zones = { "Icecrown" }, npc = 33657, teach = 46745, side = "A", money = 5000000, cur = { { 44990, 5, "Champion's Seal" } } },
-				{ k = "vendor", name = "Irisee", zones = { "Icecrown" }, npc = 33657, teach = 46756, side = "A", money = 5000000, cur = { { 44990, 5, "Champion's Seal" } } },
+				{ k = "vendor", name = "Irisee", zones = { "Icecrown" }, npc = 33657, teach = 46756, side = "A", money = 5000000, rep = { "Exodar", 7 }, cur = { { 44990, 5, "Champion's Seal" } } },
 			} },
 		{ id = 23247, name = "Great White Kodo", icon = "Ability_Mount_Kodo_01", npc = 14542, display = 14349, level = 40, skill = 762, rank = 150, twin = 23222, desc = "A rare albino of the species first spotted in Desolace.  The centaur claim that a white kodo is a harbinger of doom.", races = 946, items = { 18793 },
 			src = {
@@ -456,7 +457,7 @@ ZepCollectionsData = {
 			} },
 		{ id = 61294, name = "Green Proto-Drake", icon = "Ability_Mount_Drake_Proto", npc = 32562, display = 28053, level = 70, skill = 762, rank = 300, fly = true, desc = "The vrykul were the first to recognize their potential. Or maybe the second, depending on how you look at it.", items = { 44707 },
 			src = {
-				{ k = "container", name = "Cracked Egg", item = 39883, teach = 44707, chance = 2, via = { { k = "use", name = "Mysterious Egg", item = 39878, via = { { k = "vendor", name = "Geen", zones = { "Sholazar Basin" }, npc = 31910, money = 30000 } } } } },
+				{ k = "container", name = "Cracked Egg", item = 39883, teach = 44707, chance = 2, via = { { k = "use", name = "Mysterious Egg", item = 39878, via = { { k = "vendor", name = "Geen", zones = { "Sholazar Basin" }, npc = 31910, money = 30000, rep = { "The Oracles", 6 } } } } } },
 			} },
 		{ id = 26056, name = "Green Qiraji Battle Tank", icon = "INV_Misc_QirajiCrystal_03", npc = 15715, display = 15679, skill = 762, rank = 75, desc = "This (relatively) domesticated silithid is at home only in the desert sands of Ahn'Qiraj.", items = { 21323 },
 			src = {
@@ -464,7 +465,7 @@ ZepCollectionsData = {
 			} },
 		{ id = 39798, name = "Green Riding Nether Ray", icon = "Ability_Hunter_Pet_NetherRay", npc = 22958, display = 21152, level = 70, skill = 762, rank = 300, fly = true, desc = "Nether Rays are among the most trusted, versatile mounts in all of Outland and beyond.", items = { 32314 },
 			src = {
-				{ k = "vendor", name = "Grella", zones = { "Terokkar Forest" }, npc = 23367, teach = 32314, money = 2000000 },
+				{ k = "vendor", name = "Grella", zones = { "Terokkar Forest" }, npc = 23367, teach = 32314, money = 2000000, rep = { "Sha'tari Skyguard", 7 } },
 			} },
 		{ id = 17465, name = "Green Skeletal Warhorse", icon = "Ability_Mount_Undeadhorse", npc = 11156, display = 10720, level = 40, skill = 762, rank = 150, twin = 23338, desc = "When fallen heroes are raised into undeath, so too are their horses.", races = 946, items = { 13334 },
 			src = {
@@ -483,11 +484,11 @@ ZepCollectionsData = {
 			} },
 		{ id = 59797, name = "Ice Mammoth", icon = "Ability_Mount_Mammoth_White", npc = 31854, display = 27246, level = 40, skill = 762, rank = 150, twin = 59799, desc = "The Sons of Hodir believe that riding an ice-white mammoth will protect the rider from frostbite and snow blindness.", races = 946, items = { 44080 },
 			src = {
-				{ k = "vendor", name = "Lillehoff", zones = { "The Storm Peaks" }, npc = 32540, teach = 44080, side = "H", money = 10000000 },
+				{ k = "vendor", name = "Lillehoff", zones = { "The Storm Peaks" }, npc = 32540, teach = 44080, side = "H", money = 10000000, rep = { "The Sons of Hodir", 6 } },
 			} },
 		{ id = 59799, name = "Ice Mammoth", icon = "Ability_Mount_Mammoth_White", npc = 31855, display = 27248, level = 40, skill = 762, rank = 150, twin = 59797, desc = "Many ice giants claim that they have trained their favored white mammoths to trigger avalanches with their trumpeting calls.", races = 3149, items = { 43958 },
 			src = {
-				{ k = "vendor", name = "Lillehoff", zones = { "The Storm Peaks" }, npc = 32540, teach = 43958, side = "A", money = 10000000 },
+				{ k = "vendor", name = "Lillehoff", zones = { "The Storm Peaks" }, npc = 32540, teach = 43958, side = "A", money = 10000000, rep = { "The Sons of Hodir", 6 } },
 			} },
 		{ id = 72807, name = "Icebound Frostbrood Vanquisher", icon = "ability_mount_redfrostwyrm_01", npc = 38695, display = 31154, level = 70, skill = 762, rank = 300, fly = true, desc = "Raised from the chilling depths of Icecrown, Frostbrood Vanquishers are considered among the fiercest and most relentless of all frost wyrms.", items = { 51955 },
 			src = {
@@ -511,11 +512,11 @@ ZepCollectionsData = {
 			} },
 		{ id = 55531, name = "Mechano-hog", icon = "INV_Misc_Key_14", npc = 29929, display = 25871, level = 40, skill = 762, rank = 150, twin = 60424, desc = "Difficult to build and to maintain, these hogs more than make up for their expense through sheer cool factor.", races = 946, items = { 41508 },
 			src = {
-				{ k = "craft", name = "Engineering", spell = 60866, skill = 202, rank = 450, teach = 41508, side = "H", via = { { k = "vendor", name = "Gara Skullcrush", zones = { "Borean Tundra" }, npc = 32565, teach = 44502, side = "H", money = 4000000 }, { k = "vendor", name = "Sebastian Crane", zones = { "Howling Fjord" }, npc = 32774, teach = 44502, side = "H", money = 4000000 } } },
+				{ k = "craft", name = "Engineering", spell = 60866, skill = 202, rank = 450, teach = 41508, side = "H", via = { { k = "vendor", name = "Gara Skullcrush", zones = { "Borean Tundra" }, npc = 32565, teach = 44502, side = "H", money = 4000000, rep = { "Horde Expedition", 7 } }, { k = "vendor", name = "Sebastian Crane", zones = { "Howling Fjord" }, npc = 32774, teach = 44502, side = "H", money = 4000000, rep = { "Horde Expedition", 7 } } } },
 			} },
 		{ id = 60424, name = "Mekgineer's Chopper", icon = "INV_Misc_Key_14", npc = 32286, display = 25870, level = 40, skill = 762, rank = 150, twin = 55531, desc = "Sporting superb engineering craftsmanship, this chopper is one of the few personal vehicles on Azeroth built for two.", races = 3149, items = { 44413 },
 			src = {
-				{ k = "craft", name = "Engineering", spell = 60867, skill = 202, rank = 450, teach = 44413, side = "A", via = { { k = "vendor", name = "Logistics Officer Silverstone", zones = { "Borean Tundra" }, npc = 32564, teach = 44503, side = "A", money = 4000000 }, { k = "vendor", name = "Logistics Officer Brighton", zones = { "Howling Fjord" }, npc = 32773, teach = 44503, side = "A", money = 4000000 } } },
+				{ k = "craft", name = "Engineering", spell = 60867, skill = 202, rank = 450, teach = 44413, side = "A", via = { { k = "vendor", name = "Logistics Officer Silverstone", zones = { "Borean Tundra" }, npc = 32564, teach = 44503, side = "A", money = 4000000, rep = { "Alliance Vanguard", 7 } }, { k = "vendor", name = "Logistics Officer Brighton", zones = { "Howling Fjord" }, npc = 32773, teach = 44503, side = "A", money = 4000000, rep = { "Alliance Vanguard", 7 } } } },
 			} },
 		{ id = 63796, name = "Mimiron's Head", icon = "INV_Misc_EngGizmos_03", npc = 33848, display = 28890, level = 70, skill = 762, rank = 300, fly = true, desc = "A token of titan craftsmanship hoarded by the Old God, Yogg-Saron. Currently the single largest mechanical gnome head in Azeroth.", items = { 45693 },
 			src = {
@@ -564,7 +565,7 @@ ZepCollectionsData = {
 			} },
 		{ id = 39801, name = "Purple Riding Nether Ray", icon = "Ability_Hunter_Pet_NetherRay", npc = 22975, display = 21155, level = 70, skill = 762, rank = 300, fly = true, desc = "Nether Rays are among the most trusted, versatile mounts in all of Outland and beyond.", items = { 32316 },
 			src = {
-				{ k = "vendor", name = "Grella", zones = { "Terokkar Forest" }, npc = 23367, teach = 32316, money = 2000000 },
+				{ k = "vendor", name = "Grella", zones = { "Terokkar Forest" }, npc = 23367, teach = 32316, money = 2000000, rep = { "Sha'tari Skyguard", 7 } },
 			} },
 		{ id = 23246, name = "Purple Skeletal Warhorse", icon = "Ability_Mount_Undeadhorse", npc = 14558, display = 10721, level = 40, skill = 762, rank = 150, twin = 23219, desc = "When fallen heroes are raised into undeath, so too are their horses.", races = 946, items = { 18791 },
 			src = {
@@ -572,7 +573,7 @@ ZepCollectionsData = {
 			} },
 		{ id = 66090, name = "Quel'dorei Steed", icon = "Ability_Mount_RidingHorse", npc = 33840, display = 28888, level = 40, skill = 762, rank = 150, twin = 66091, desc = "Comes from a lineage of fine horses that once grazed near the shores of the Well of Eternity.", races = 3149, items = { 46815 },
 			src = {
-				{ k = "vendor", name = "Hiren Loresong", zones = { "Icecrown" }, npc = 34881, teach = 46815, side = "A", cur = { { 44990, 100, "Champion's Seal" } } },
+				{ k = "vendor", name = "Hiren Loresong", zones = { "Icecrown" }, npc = 34881, teach = 46815, side = "A", rep = { "The Silver Covenant", 7 }, cur = { { 44990, 100, "Champion's Seal" } } },
 			} },
 		{ id = 41252, name = "Raven Lord", icon = "INV-Mount_Raven_54", npc = 23408, display = 21473, level = 40, skill = 762, rank = 150, desc = "The rest be forgotten to walk upon the ground, clipped wings and shame. -Word of the Raven", items = { 32768 },
 			src = {
@@ -584,7 +585,7 @@ ZepCollectionsData = {
 			} },
 		{ id = 59570, name = "Red Drake", icon = "Ability_Mount_Drake_Red", npc = 31697, display = 25835, level = 70, skill = 762, rank = 300, fly = true, desc = "You should never listen to minstrels' fancies. A dragon would never hurt a soul, unless they tried to hurt him first.", items = { 43955 },
 			src = {
-				{ k = "vendor", name = "Cielstrasza", zones = { "Dragonblight" }, npc = 32533, teach = 43955, money = 20000000 },
+				{ k = "vendor", name = "Cielstrasza", zones = { "Dragonblight" }, npc = 32533, teach = 43955, money = 20000000, rep = { "The Wyrmrest Accord", 7 } },
 			} },
 		{ id = 34795, name = "Red Hawkstrider", icon = "Ability_Mount_CockatriceMount", npc = 19280, display = 18696, level = 20, skill = 762, rank = 75, twin = 35710, desc = "Some of our brethren prefer horses, but the hawkstrider will always be the true symbol of Silvermoon. -Winaestra", races = 946, items = { 28927 },
 			src = {
@@ -604,7 +605,7 @@ ZepCollectionsData = {
 			} },
 		{ id = 39800, name = "Red Riding Nether Ray", icon = "Ability_Hunter_Pet_NetherRay", npc = 22976, display = 21158, level = 70, skill = 762, rank = 300, fly = true, desc = "Nether Rays are among the most trusted, versatile mounts in all of Outland and beyond.", items = { 32317 },
 			src = {
-				{ k = "vendor", name = "Grella", zones = { "Terokkar Forest" }, npc = 23367, teach = 32317, money = 2000000 },
+				{ k = "vendor", name = "Grella", zones = { "Terokkar Forest" }, npc = 23367, teach = 32317, money = 2000000, rep = { "Sha'tari Skyguard", 7 } },
 			} },
 		{ id = 17462, name = "Red Skeletal Horse", icon = "Ability_Mount_Undeadhorse", npc = 11153, display = 10670, level = 20, skill = 762, rank = 75, twin = 66847, desc = "The Forsaken believe that without a purpose, even beasts of burden suffer in undeath.", races = 946, items = { 13331 },
 			src = {
@@ -637,21 +638,21 @@ ZepCollectionsData = {
 			} },
 		{ id = 66087, name = "Silver Covenant Hippogryph", icon = "Ability_Mount_WarHippogryph", npc = 35147, display = 22474, level = 70, skill = 762, rank = 300, twin = 66088, fly = true, desc = "Silver Covenant Hippogryphs are fiercely loyal, both to their riding partners, and to the Alliance.", races = 3149, items = { 46813 },
 			src = {
-				{ k = "vendor", name = "Hiren Loresong", zones = { "Icecrown" }, npc = 34881, teach = 46813, side = "A", cur = { { 44990, 150, "Champion's Seal" } } },
+				{ k = "vendor", name = "Hiren Loresong", zones = { "Icecrown" }, npc = 34881, teach = 46813, side = "A", rep = { "The Silver Covenant", 7 }, cur = { { 44990, 150, "Champion's Seal" } } },
 			} },
 		{ id = 39802, name = "Silver Riding Nether Ray", icon = "Ability_Hunter_Pet_NetherRay", npc = 22977, display = 21157, level = 70, skill = 762, rank = 300, fly = true, desc = "Nether Rays are among the most trusted, versatile mounts in all of Outland and beyond.", items = { 32318 },
 			src = {
-				{ k = "vendor", name = "Grella", zones = { "Terokkar Forest" }, npc = 23367, teach = 32318, money = 2000000 },
+				{ k = "vendor", name = "Grella", zones = { "Terokkar Forest" }, npc = 23367, teach = 32318, money = 2000000, rep = { "Sha'tari Skyguard", 7 } },
 			} },
 		{ id = 39317, name = "Silver Riding Talbuk", icon = "INV_Misc_Foot_Centaur", npc = 22512, display = 21075, level = 40, skill = 762, rank = 150, desc = "The orcs once hunted these graceful herd animals as part of the om'riggor rite of passage ceremony.", items = { 31831, 31832 },
 			src = {
-				{ k = "vendor", name = "Provisioner Nasela", zones = { "Nagrand" }, npc = 20241, teach = 31831, side = "H", money = 700000 },
-				{ k = "vendor", name = "Trader Narasu", zones = { "Nagrand" }, npc = 20240, teach = 31832, side = "A", money = 700000 },
+				{ k = "vendor", name = "Provisioner Nasela", zones = { "Nagrand" }, npc = 20241, teach = 31831, side = "H", money = 700000, rep = { "The Mag'har", 7 } },
+				{ k = "vendor", name = "Trader Narasu", zones = { "Nagrand" }, npc = 20240, teach = 31832, side = "A", money = 700000, rep = { "Kurenai", 7 } },
 			} },
 		{ id = 34898, name = "Silver War Talbuk", icon = "INV_Misc_Foot_Centaur", npc = 20152, display = 19378, level = 40, skill = 762, rank = 150, desc = "Despite their docile nature, talbuks have been known to gore seasoned warriors to death when threatened.", items = { 29104, 29229 },
 			src = {
-				{ k = "vendor", name = "Provisioner Nasela", zones = { "Nagrand" }, npc = 20241, teach = 29104, side = "H", money = 1000000 },
-				{ k = "vendor", name = "Trader Narasu", zones = { "Nagrand" }, npc = 20240, teach = 29229, side = "A", money = 1000000 },
+				{ k = "vendor", name = "Provisioner Nasela", zones = { "Nagrand" }, npc = 20241, teach = 29104, side = "H", money = 1000000, rep = { "The Mag'har", 7 } },
+				{ k = "vendor", name = "Trader Narasu", zones = { "Nagrand" }, npc = 20240, teach = 29229, side = "A", money = 1000000, rep = { "Kurenai", 7 } },
 			} },
 		{ id = 63642, name = "Silvermoon Hawkstrider", icon = "Ability_Mount_CockatriceMountElite_Purple", npc = 33418, display = 29262, level = 40, skill = 762, rank = 150, twin = 63639, desc = "So I says I feel like chicken tonight. Next thing, I am flat out and that thing is trying to see what my eyes taste like. -Bozzle Blastbolt", races = 946, items = { 45596 },
 			src = {
@@ -699,11 +700,11 @@ ZepCollectionsData = {
 			} },
 		{ id = 66088, name = "Sunreaver Dragonhawk", icon = "Ability_Hunter_Pet_DragonHawk", npc = 35148, display = 29696, level = 70, skill = 762, rank = 300, twin = 66087, fly = true, desc = "The Sunreavers of Dalaran select only the swiftest and most formidable of dragonhawks as their mounts.", races = 946, items = { 46814 },
 			src = {
-				{ k = "vendor", name = "Vasarin Redmorn", zones = { "Icecrown" }, npc = 34772, teach = 46814, side = "H", cur = { { 44990, 150, "Champion's Seal" } } },
+				{ k = "vendor", name = "Vasarin Redmorn", zones = { "Icecrown" }, npc = 34772, teach = 46814, side = "H", rep = { "The Sunreavers", 7 }, cur = { { 44990, 150, "Champion's Seal" } } },
 			} },
 		{ id = 66091, name = "Sunreaver Hawkstrider", icon = "Ability_Mount_CockatriceMountElite_Purple", npc = 33841, display = 28889, level = 40, skill = 762, rank = 150, twin = 66090, desc = "I demand speed, grace and discipline on the battlefield. This one will serve nicely. -Eressea Dawnsinger", races = 946, items = { 46816 },
 			src = {
-				{ k = "vendor", name = "Vasarin Redmorn", zones = { "Icecrown" }, npc = 34772, teach = 46816, side = "H", cur = { { 44990, 100, "Champion's Seal" } } },
+				{ k = "vendor", name = "Vasarin Redmorn", zones = { "Icecrown" }, npc = 34772, teach = 46816, side = "H", rep = { "The Sunreavers", 7 }, cur = { { 44990, 100, "Champion's Seal" } } },
 			} },
 		{ id = 68057, name = "Swift Alliance Steed", icon = "Ability_Mount_RidingHorse", npc = 35808, display = 29284, level = 40, skill = 762, rank = 150, twin = 68056, desc = "A few of the Argent Crusade's swiftest mounts were awarded to those members of the Alliance who performed exceptionally during the tournament in Icecrown.", races = 3149, items = { 49044 },
 			src = {
@@ -767,7 +768,7 @@ ZepCollectionsData = {
 		{ id = 65640, name = "Swift Gray Steed", icon = "Ability_Mount_RidingHorse", npc = 34557, display = 29043, level = 40, skill = 762, rank = 150, twin = 65646, desc = "A veteran of some of the toughest battles fought by the Argent Crusade.", races = 3149, items = { 46752, 46758 },
 			src = {
 				{ k = "vendor", name = "Corporal Arthur Flew", zones = { "Icecrown" }, npc = 33307, teach = 46752, side = "A", money = 5000000, cur = { { 44990, 5, "Champion's Seal" } } },
-				{ k = "vendor", name = "Corporal Arthur Flew", zones = { "Icecrown" }, npc = 33307, teach = 46758, side = "A", money = 5000000, cur = { { 44990, 5, "Champion's Seal" } } },
+				{ k = "vendor", name = "Corporal Arthur Flew", zones = { "Icecrown" }, npc = 33307, teach = 46758, side = "A", money = 5000000, rep = { "Stormwind", 7 }, cur = { { 44990, 5, "Champion's Seal" } } },
 			} },
 		{ id = 23252, name = "Swift Gray Wolf", icon = "Ability_Mount_WhiteDireWolf", npc = 14541, display = 14574, level = 40, skill = 762, rank = 150, twin = 23228, desc = "The wolves of the Horde are befriended, not domesticated.", races = 946, items = { 18798 },
 			src = {
@@ -812,7 +813,7 @@ ZepCollectionsData = {
 		{ id = 65638, name = "Swift Moonsaber", icon = "Ability_Mount_WhiteTiger", npc = 34550, display = 14333, level = 40, skill = 762, rank = 150, twin = 65645, desc = "Many night elves revere these proud mounts because their shimmering coats symbolize the goddess of the moon, Elune.", races = 3149, items = { 46744, 46759 },
 			src = {
 				{ k = "vendor", name = "Rook Hawkfist", zones = { "Icecrown" }, npc = 33653, teach = 46744, side = "A", money = 5000000, cur = { { 44990, 5, "Champion's Seal" } } },
-				{ k = "vendor", name = "Rook Hawkfist", zones = { "Icecrown" }, npc = 33653, teach = 46759, side = "A", money = 5000000, cur = { { 44990, 5, "Champion's Seal" } } },
+				{ k = "vendor", name = "Rook Hawkfist", zones = { "Icecrown" }, npc = 33653, teach = 46759, side = "A", money = 5000000, rep = { "Darnassus", 7 }, cur = { { 44990, 5, "Champion's Seal" } } },
 			} },
 		{ id = 23242, name = "Swift Olive Raptor", icon = "Ability_Mount_Raptor", npc = 14543, display = 14344, level = 40, skill = 762, rank = 150, twin = 23240, desc = "Longtime allies of the trolls, these jungle hunters form a special bond with their masters. They become mount, guardian, and friend.", races = 946, items = { 18789 },
 			src = {
@@ -852,7 +853,7 @@ ZepCollectionsData = {
 		{ id = 65644, name = "Swift Purple Raptor", icon = "Ability_Mount_Raptor", npc = 34549, display = 14343, level = 40, skill = 762, rank = 150, twin = 65643, desc = "Longtime allies of the trolls, these jungle hunters form a special bond with their masters. They become mount, guardian, and friend.", races = 946, items = { 46743, 46760 },
 			src = {
 				{ k = "vendor", name = "Samamba", zones = { "Icecrown" }, npc = 33554, teach = 46743, side = "H", money = 5000000, cur = { { 44990, 5, "Champion's Seal" } } },
-				{ k = "vendor", name = "Samamba", zones = { "Icecrown" }, npc = 33554, teach = 46760, side = "H", money = 5000000, cur = { { 44990, 5, "Champion's Seal" } } },
+				{ k = "vendor", name = "Samamba", zones = { "Icecrown" }, npc = 33554, teach = 46760, side = "H", money = 5000000, rep = { "Darkspear Trolls", 7 }, cur = { { 44990, 5, "Champion's Seal" } } },
 			} },
 		{ id = 32297, name = "Swift Purple Wind Rider", icon = "ability_mount_swiftpurplewindrider", npc = 18379, display = 17721, level = 70, skill = 762, rank = 300, twin = 32292, fly = true, desc = "I still don't get why they fly faster when you put armor on them. -Drakma", races = 946, items = { 25533 },
 			src = {
@@ -875,7 +876,7 @@ ZepCollectionsData = {
 		{ id = 65639, name = "Swift Red Hawkstrider", icon = "Ability_Mount_CockatriceMountElite_Purple", npc = 34556, display = 28607, level = 40, skill = 762, rank = 150, twin = 65637, desc = "What do you mean is it dyed? Oh, the bird. We did touch up the red just a little. -Trellis Morningsun", races = 946, items = { 46751, 46761 },
 			src = {
 				{ k = "vendor", name = "Trellis Morningsun", zones = { "Icecrown" }, npc = 33557, teach = 46751, side = "H", money = 5000000, cur = { { 44990, 5, "Champion's Seal" } } },
-				{ k = "vendor", name = "Trellis Morningsun", zones = { "Icecrown" }, npc = 33557, teach = 46761, side = "H", money = 5000000, cur = { { 44990, 5, "Champion's Seal" } } },
+				{ k = "vendor", name = "Trellis Morningsun", zones = { "Icecrown" }, npc = 33557, teach = 46761, side = "H", money = 5000000, rep = { "Silvermoon City", 7 }, cur = { { 44990, 5, "Champion's Seal" } } },
 			} },
 		{ id = 32246, name = "Swift Red Wind Rider", icon = "ability_mount_swiftredwindrider", npc = 18377, display = 17719, level = 70, skill = 762, rank = 300, twin = 32289, fly = true, desc = "I still don't get why they fly faster when you put armor on them. -Drakma", races = 946, items = { 25477 },
 			src = {
@@ -899,7 +900,7 @@ ZepCollectionsData = {
 		{ id = 65643, name = "Swift Violet Ram", icon = "Ability_Mount_MountainRam", npc = 34554, display = 28612, level = 40, skill = 762, rank = 150, twin = 65644, desc = "The Barak Tor'ol ram's thick bony skull and massive horns make it the ideal mount for charging through groups of armored enemies.", races = 3149, items = { 46748, 46762 },
 			src = {
 				{ k = "vendor", name = "Derrick Brindlebeard", zones = { "Icecrown" }, npc = 33310, teach = 46748, side = "A", money = 5000000, cur = { { 44990, 5, "Champion's Seal" } } },
-				{ k = "vendor", name = "Derrick Brindlebeard", zones = { "Icecrown" }, npc = 33310, teach = 46762, side = "A", money = 5000000, cur = { { 44990, 5, "Champion's Seal" } } },
+				{ k = "vendor", name = "Derrick Brindlebeard", zones = { "Icecrown" }, npc = 33310, teach = 46762, side = "A", money = 5000000, rep = { "Ironforge", 7 }, cur = { { 44990, 5, "Champion's Seal" } } },
 			} },
 		{ id = 46628, name = "Swift White Hawkstrider", icon = "Ability_Mount_CockatriceMountElite_White", npc = 26131, display = 19483, level = 40, skill = 762, rank = 150, desc = "I may question Prince Kael'thas's loyalties, but never his style. -Elrodan", items = { 35513 },
 			src = {
@@ -944,13 +945,13 @@ ZepCollectionsData = {
 			} },
 		{ id = 39318, name = "Tan Riding Talbuk", icon = "INV_Misc_Foot_Centaur", npc = 22513, display = 21077, level = 40, skill = 762, rank = 150, desc = "The orcs once hunted these graceful herd animals as part of the om'riggor rite of passage ceremony.", items = { 31833, 31834 },
 			src = {
-				{ k = "vendor", name = "Provisioner Nasela", zones = { "Nagrand" }, npc = 20241, teach = 31833, side = "H", money = 700000 },
-				{ k = "vendor", name = "Trader Narasu", zones = { "Nagrand" }, npc = 20240, teach = 31834, side = "A", money = 700000 },
+				{ k = "vendor", name = "Provisioner Nasela", zones = { "Nagrand" }, npc = 20241, teach = 31833, side = "H", money = 700000, rep = { "The Mag'har", 7 } },
+				{ k = "vendor", name = "Trader Narasu", zones = { "Nagrand" }, npc = 20240, teach = 31834, side = "A", money = 700000, rep = { "Kurenai", 7 } },
 			} },
 		{ id = 34899, name = "Tan War Talbuk", icon = "INV_Misc_Foot_Centaur", npc = 20150, display = 19376, level = 40, skill = 762, rank = 150, desc = "Despite their docile nature, talbuks have been known to gore seasoned warriors to death when threatened.", items = { 29105, 29230 },
 			src = {
-				{ k = "vendor", name = "Provisioner Nasela", zones = { "Nagrand" }, npc = 20241, teach = 29105, side = "H", money = 1000000 },
-				{ k = "vendor", name = "Trader Narasu", zones = { "Nagrand" }, npc = 20240, teach = 29230, side = "A", money = 1000000 },
+				{ k = "vendor", name = "Provisioner Nasela", zones = { "Nagrand" }, npc = 20241, teach = 29105, side = "H", money = 1000000, rep = { "The Mag'har", 7 } },
+				{ k = "vendor", name = "Trader Narasu", zones = { "Nagrand" }, npc = 20240, teach = 29230, side = "A", money = 1000000, rep = { "Kurenai", 7 } },
 			} },
 		{ id = 32243, name = "Tawny Wind Rider", icon = "ability_mount_tawnywindrider", npc = 18363, display = 17699, level = 60, skill = 762, rank = 225, twin = 32239, fly = true, desc = "After being freed from vicious harpies by Cairne and Thrall, many of these creatures became valuable companions of the Horde.", races = 946, items = { 25474 },
 			src = {
@@ -986,7 +987,7 @@ ZepCollectionsData = {
 		{ id = 65642, name = "Turbostrider", icon = "Ability_Mount_MechaStrider", npc = 34553, display = 14375, level = 40, skill = 762, rank = 150, twin = 65641, desc = "The mirror's not so you can look back, but so your foes can see something besides your tailpipes. -Rillie Spindlenut", races = 3149, items = { 46747, 46763 },
 			src = {
 				{ k = "vendor", name = "Rillie Spindlenut", zones = { "Icecrown" }, npc = 33650, teach = 46747, side = "A", money = 5000000, cur = { { 44990, 5, "Champion's Seal" } } },
-				{ k = "vendor", name = "Rillie Spindlenut", zones = { "Icecrown" }, npc = 33650, teach = 46763, side = "A", money = 5000000, cur = { { 44990, 5, "Champion's Seal" } } },
+				{ k = "vendor", name = "Rillie Spindlenut", zones = { "Icecrown" }, npc = 33650, teach = 46763, side = "A", money = 5000000, rep = { "Gnomeregan Exiles", 7 }, cur = { { 44990, 5, "Champion's Seal" } } },
 			} },
 		{ id = 10796, name = "Turquoise Raptor", icon = "Ability_Mount_Raptor", npc = 7707, display = 6472, level = 20, skill = 762, rank = 75, twin = 6898, desc = "Bred from the fiercest stock anywhere and guaranteed not to bite (much).", races = 946, items = { 8591 },
 			src = {
@@ -1041,18 +1042,18 @@ ZepCollectionsData = {
 			} },
 		{ id = 39319, name = "White Riding Talbuk", icon = "INV_Misc_Foot_Centaur", npc = 22514, display = 21076, level = 40, skill = 762, rank = 150, desc = "The orcs once hunted these graceful herd animals as part of the om'riggor rite of passage ceremony.", items = { 31835, 31836 },
 			src = {
-				{ k = "vendor", name = "Provisioner Nasela", zones = { "Nagrand" }, npc = 20241, teach = 31835, side = "H", money = 700000 },
-				{ k = "vendor", name = "Trader Narasu", zones = { "Nagrand" }, npc = 20240, teach = 31836, side = "A", money = 700000 },
+				{ k = "vendor", name = "Provisioner Nasela", zones = { "Nagrand" }, npc = 20241, teach = 31835, side = "H", money = 700000, rep = { "The Mag'har", 7 } },
+				{ k = "vendor", name = "Trader Narasu", zones = { "Nagrand" }, npc = 20240, teach = 31836, side = "A", money = 700000, rep = { "Kurenai", 7 } },
 			} },
 		{ id = 65645, name = "White Skeletal Warhorse", icon = "Ability_Mount_Undeadhorse", npc = 34552, display = 28605, level = 40, skill = 762, rank = 150, twin = 65638, desc = "When fallen heroes are raised into undeath, so too are their horses.", races = 946, items = { 46746, 46764 },
 			src = {
 				{ k = "vendor", name = "Eliza Killian", zones = { "Icecrown" }, npc = 33555, teach = 46746, side = "H", money = 5000000, cur = { { 44990, 5, "Champion's Seal" } } },
-				{ k = "vendor", name = "Eliza Killian", zones = { "Icecrown" }, npc = 33555, teach = 46764, side = "H", money = 5000000, cur = { { 44990, 5, "Champion's Seal" } } },
+				{ k = "vendor", name = "Eliza Killian", zones = { "Icecrown" }, npc = 33555, teach = 46764, side = "H", money = 5000000, rep = { "Undercity", 7 }, cur = { { 44990, 5, "Champion's Seal" } } },
 			} },
 		{ id = 34897, name = "White War Talbuk", icon = "INV_Misc_Foot_Centaur", npc = 20151, display = 19377, level = 40, skill = 762, rank = 150, desc = "Despite their docile nature, talbuks have been known to gore seasoned warriors to death when threatened.", items = { 29103, 29231 },
 			src = {
-				{ k = "vendor", name = "Provisioner Nasela", zones = { "Nagrand" }, npc = 20241, teach = 29103, side = "H", money = 1000000 },
-				{ k = "vendor", name = "Trader Narasu", zones = { "Nagrand" }, npc = 20240, teach = 29231, side = "A", money = 1000000 },
+				{ k = "vendor", name = "Provisioner Nasela", zones = { "Nagrand" }, npc = 20241, teach = 29103, side = "H", money = 1000000, rep = { "The Mag'har", 7 } },
+				{ k = "vendor", name = "Trader Narasu", zones = { "Nagrand" }, npc = 20240, teach = 29231, side = "A", money = 1000000, rep = { "Kurenai", 7 } },
 			} },
 		{ id = 54729, name = "Winged Steed of the Ebon Blade", icon = "ability_mount_ebonblade", npc = 29582, display = 28108, level = 60, skill = 762, rank = 225, desc = "Dead or alive, you're coming with me.", classes = 32, items = { 40775 },
 			src = {
@@ -1091,10 +1092,18 @@ ZepCollectionsData = {
 		{ id = 62746, name = "Argent Gruntling", icon = "Achievement_Reputation_ArgentChampion", npc = 33239, display = 28948, twin = 62609, desc = "These young orcs strive to embody the Argent Crusade's virtues: valor, strength, and integrity.", races = 946, items = { 45022 },
 			src = {
 				{ k = "quest", name = "A Champion Rises", zones = { "Icecrown" }, quest = 13736, teach = 45022, side = "H", races = 258, by = "Mokra the Skullcrusher" },
+				{ k = "quest", name = "A Champion Rises", zones = { "Icecrown" }, quest = 13737, teach = 45022, side = "H", races = 128, by = "Zul'tore" },
+				{ k = "quest", name = "A Champion Rises", zones = { "Icecrown" }, quest = 13738, teach = 45022, side = "H", races = 32, by = "Runok Wildmane" },
+				{ k = "quest", name = "A Champion Rises", zones = { "Icecrown" }, quest = 13739, teach = 45022, side = "H", races = 16, by = "Deathstalker Visceri" },
+				{ k = "quest", name = "A Champion Rises", zones = { "Icecrown" }, quest = 13740, teach = 45022, side = "H", races = 512, by = "Eressea Dawnsinger" },
 			} },
 		{ id = 62609, name = "Argent Squire", icon = "Achievement_Reputation_ArgentChampion", npc = 33238, display = 28946, twin = 62746, desc = "Many of Stormwind's youth joined the Argent Crusade as squires, hoping to one day serve the Holy Light in battle.", races = 3149, items = { 44998 },
 			src = {
 				{ k = "quest", name = "A Champion Rises", zones = { "Icecrown" }, quest = 13702, teach = 44998, side = "A", races = 2049, by = "Marshal Jacob Alerius" },
+				{ k = "quest", name = "A Champion Rises", zones = { "Icecrown" }, quest = 13732, teach = 44998, side = "A", races = 4, by = "Lana Stouthammer" },
+				{ k = "quest", name = "A Champion Rises", zones = { "Icecrown" }, quest = 13733, teach = 44998, side = "A", races = 64, by = "Ambrose Boltspark" },
+				{ k = "quest", name = "A Champion Rises", zones = { "Icecrown" }, quest = 13734, teach = 44998, side = "A", races = 1024, by = "Colosos" },
+				{ k = "quest", name = "A Champion Rises", zones = { "Icecrown" }, quest = 13735, teach = 44998, side = "A", races = 8, by = "Jaelyne Evensong" },
 			} },
 		{ id = 10696, name = "Azure Whelpling", icon = "INV_Misc_Head_Dragon_Blue", npc = 7547, display = 6293, desc = "Like other members of the blue dragonflight, these whimsical little critters display an affinity to arcane magic.", items = { 34535 },
 			src = {
@@ -1153,7 +1162,7 @@ ZepCollectionsData = {
 			} },
 		{ id = 61351, name = "Cobra Hatchling", icon = "Ability_Hunter_CobraStrikes", npc = 32591, display = 28084, desc = "The cobras of Azeroth are renowned for their fast-acting venom and swift strikes.", items = { 39898 },
 			src = {
-				{ k = "container", name = "Cracked Egg", item = 39883, teach = 39898, chance = 20, via = { { k = "use", name = "Mysterious Egg", item = 39878, via = { { k = "vendor", name = "Geen", zones = { "Sholazar Basin" }, npc = 31910, money = 30000 } } } } },
+				{ k = "container", name = "Cracked Egg", item = 39883, teach = 39898, chance = 20, via = { { k = "use", name = "Mysterious Egg", item = 39878, via = { { k = "vendor", name = "Geen", zones = { "Sholazar Basin" }, npc = 31910, money = 30000, rep = { "The Oracles", 6 } } } } } },
 			} },
 		{ id = 10680, name = "Cockatiel", icon = "INV_Feather_08", npc = 7390, display = 6191, desc = "Some say this clever bird can be taught to speak--but it's smart enough to keep its beak shut.", items = { 8496 },
 			src = {
@@ -1182,6 +1191,7 @@ ZepCollectionsData = {
 		{ id = 65381, name = "Curious Oracle Hatchling", icon = "achievement_reputation_murlocoracle", npc = 33530, display = 25173, desc = "The bouncy gurloc is a distant cousin of the murloc.", items = { 46545 },
 			src = {
 				{ k = "quest", name = "Back To The Orphanage", quest = 13960, teach = 46545, event = "Children's Week", by = "Wolvar Orphan" },
+				{ k = "quest", name = "Back To The Orphanage", quest = 13959, teach = 46545, event = "Children's Week", by = "Oracle Orphan" },
 			} },
 		{ id = 65382, name = "Curious Wolvar Pup", icon = "achievement_reputation_wolvar", npc = 33529, display = 25384, desc = "Despite their smaller stature, the wolvar are some of the most aggressive creatures in Northrend. This often makes their curious nature intimidating.", items = { 46544 },
 			src = {
@@ -1215,7 +1225,8 @@ ZepCollectionsData = {
 			} },
 		{ id = 40614, name = "Egbert", icon = "inv_pet_egbert", npc = 23258, display = 21382, desc = "The sin'dorei use hawkstriders as mounts, but this little one was deemed unfit after being diagnosed with numerous anxiety disorders.", items = { 32616 },
 			src = {
-				{ k = "quest", name = "Back to the Orphanage", quest = 10966, teach = 32616, event = "Children's Week", by = "Draenei Orphan" },
+				{ k = "quest", name = "Back to the Orphanage", quest = 10966, teach = 32616, side = "A", event = "Children's Week", by = "Draenei Orphan" },
+				{ k = "quest", name = "Back to the Orphanage", quest = 10967, teach = 32616, side = "H", event = "Children's Week", by = "Blood Elf Orphan" },
 			} },
 		{ id = 62516, name = "Elwynn Lamb", icon = "Spell_Nature_Polymorph", npc = 33200, display = 16205, desc = "Unlike the polymorphed variety, trueborn sheep can be quite scary.", items = { 44974 },
 			src = {
@@ -1341,7 +1352,7 @@ ZepCollectionsData = {
 			} },
 		{ id = 51716, name = "Nether Ray Fry", icon = "Ability_Hunter_Pet_NetherRay", npc = 28470, display = 25457, desc = "Native to the Terokkar Forest, nether rays spawn during the rainy season. Out of the hundreds of offspring resulting from one hatching, very few survive to adulthood.", items = { 38628 },
 			src = {
-				{ k = "vendor", name = "Grella", zones = { "Terokkar Forest" }, npc = 23367, teach = 38628, money = 400000 },
+				{ k = "vendor", name = "Grella", zones = { "Terokkar Forest" }, npc = 23367, teach = 38628, money = 400000, rep = { "Sha'tari Skyguard", 7 } },
 			} },
 		{ id = 67417, name = "Obsidian Hatchling", icon = "Ability_Mount_Raptor", npc = 35399, display = 29809, desc = "This hatchling is coveted for its unique coloration. Despite Breanni's loving care, the raptor's feral nature cannot be restrained.", items = { 48120 },
 			src = {
@@ -1353,7 +1364,8 @@ ZepCollectionsData = {
 			} },
 		{ id = 40634, name = "Peanut", icon = "INV_Belt_16", npc = 23266, display = 21393, desc = "Domesticated elekks are trained as mounts by the draenei people. In the wild they are hunted for their ivory tusks.", items = { 32622 },
 			src = {
-				{ k = "quest", name = "Back to the Orphanage", quest = 10966, teach = 32622, event = "Children's Week", by = "Draenei Orphan" },
+				{ k = "quest", name = "Back to the Orphanage", quest = 10966, teach = 32622, side = "A", event = "Children's Week", by = "Draenei Orphan" },
+				{ k = "quest", name = "Back to the Orphanage", quest = 10967, teach = 32622, side = "H", event = "Children's Week", by = "Blood Elf Orphan" },
 			} },
 		{ id = 27570, name = "Peddlefeet", icon = "INV_Ammo_Arrow_02", npc = 16085, display = 15992, desc = "The power of love can be a dangerous thing, especially when wielded by an airborne, ill-tempered goblin.", items = { 22235 },
 			src = {
@@ -1361,8 +1373,8 @@ ZepCollectionsData = {
 			} },
 		{ id = 61357, name = "Pengu", icon = "inv_pet_nurturedpenguinegg", npc = 32595, display = 28216, desc = "Notable for its wide eyes and sassy slide.", items = { 44723 },
 			src = {
-				{ k = "vendor", name = "Tanaika", zones = { "Howling Fjord" }, npc = 31916, teach = 44723, money = 120000 },
-				{ k = "vendor", name = "Sairuk", zones = { "Dragonblight" }, npc = 32763, teach = 44723, money = 120000 },
+				{ k = "vendor", name = "Tanaika", zones = { "Howling Fjord" }, npc = 31916, teach = 44723, money = 120000, rep = { "The Kalu'ak", 7 } },
+				{ k = "vendor", name = "Sairuk", zones = { "Dragonblight" }, npc = 32763, teach = 44723, money = 120000, rep = { "The Kalu'ak", 7 } },
 			} },
 		{ id = 70613, name = "Perky Pug", icon = "INV_Misc_Bone_01", npc = 37865, display = 31174, desc = "Although small, pugs are very dangerous when provoked.", items = { 49912 },
 			src = {
@@ -1390,7 +1402,7 @@ ZepCollectionsData = {
 			} },
 		{ id = 61350, name = "Proto-Drake Whelp", icon = "Ability_Mount_Drake_Proto", npc = 32592, display = 28217, desc = "These voracious whelps grow at an incredible rate and can devour nearly twice their weight in raw meat per day.", items = { 44721 },
 			src = {
-				{ k = "container", name = "Cracked Egg", item = 39883, teach = 44721, chance = 5, via = { { k = "use", name = "Mysterious Egg", item = 39878, via = { { k = "vendor", name = "Geen", zones = { "Sholazar Basin" }, npc = 31910, money = 30000 } } } } },
+				{ k = "container", name = "Cracked Egg", item = 39883, teach = 44721, chance = 5, via = { { k = "use", name = "Mysterious Egg", item = 39878, via = { { k = "vendor", name = "Geen", zones = { "Sholazar Basin" }, npc = 31910, money = 30000, rep = { "The Oracles", 6 } } } } } },
 			} },
 		{ id = 67418, name = "Ravasaur Hatchling", icon = "Ability_Mount_Raptor", npc = 35397, display = 29810, desc = "Larger than other raptor infants, these hatchlings grow into towering reptilian beasts capable of massive devastation.", items = { 48122 },
 			src = {
@@ -1423,8 +1435,8 @@ ZepCollectionsData = {
 			} },
 		{ id = 66096, name = "Shimmering Wyrmling", icon = "INV_Elemental_Primal_Mana", npc = 34724, display = 29372, desc = "This extremely rare species of mana wyrm is prized for its unique coloration and even temperament.", items = { 46820, 46821 },
 			src = {
-				{ k = "vendor", name = "Hiren Loresong", zones = { "Icecrown" }, npc = 34881, teach = 46820, side = "A", cur = { { 44990, 40, "Champion's Seal" } } },
-				{ k = "vendor", name = "Vasarin Redmorn", zones = { "Icecrown" }, npc = 34772, teach = 46821, side = "H", cur = { { 44990, 40, "Champion's Seal" } } },
+				{ k = "vendor", name = "Hiren Loresong", zones = { "Icecrown" }, npc = 34881, teach = 46820, side = "A", rep = { "The Silver Covenant", 7 }, cur = { { 44990, 40, "Champion's Seal" } } },
+				{ k = "vendor", name = "Vasarin Redmorn", zones = { "Icecrown" }, npc = 34772, teach = 46821, side = "H", rep = { "The Sunreavers", 7 }, cur = { { 44990, 40, "Champion's Seal" } } },
 			} },
 		{ id = 10677, name = "Siamese Cat", icon = "INV_Box_PetCarrier_01", npc = 7380, display = 5585, desc = "Known for its blue eyes. Also considered a delicacy by giant murlocs.", items = { 8490 },
 			src = {
@@ -1491,7 +1503,7 @@ ZepCollectionsData = {
 			} },
 		{ id = 61348, name = "Tickbird Hatchling", icon = "Ability_Hunter_Pet_Owl", npc = 32589, display = 28214, desc = "Unlike most of Geen the gorloc's 'mysterious eggs,' this one actually contained a living thing.", items = { 39896 },
 			src = {
-				{ k = "container", name = "Cracked Egg", item = 39883, teach = 39896, chance = 20, via = { { k = "use", name = "Mysterious Egg", item = 39878, via = { { k = "vendor", name = "Geen", zones = { "Sholazar Basin" }, npc = 31910, money = 30000 } } } } },
+				{ k = "container", name = "Cracked Egg", item = 39883, teach = 39896, chance = 20, via = { { k = "use", name = "Mysterious Egg", item = 39878, via = { { k = "vendor", name = "Geen", zones = { "Sholazar Basin" }, npc = 31910, money = 30000, rep = { "The Oracles", 6 } } } } } },
 			} },
 		{ id = 26045, name = "Tiny Snowman", icon = "INV_Misc_Bag_17", npc = 15710, display = 15671, desc = "He loves to dance and wave and play with you! He melts after Winter Veil, but don't worry; he'll be back again someday!", items = { 21309 },
 			src = {
@@ -1499,7 +1511,7 @@ ZepCollectionsData = {
 			} },
 		{ id = 45082, name = "Tiny Sporebat", icon = "Ability_Hunter_Pet_Sporebat", npc = 25062, display = 22855, desc = "Wild sporebats are vicious creatures, but if tamed at a young age, they can be loyal companions.", items = { 34478 },
 			src = {
-				{ k = "vendor", name = "Mycah", zones = { "Zangarmarsh" }, npc = 18382, teach = 34478, cur = { { 24245, 30, "Glowcap" } } },
+				{ k = "vendor", name = "Mycah", zones = { "Zangarmarsh" }, npc = 18382, teach = 34478, rep = { "Sporeggar", 7 }, cur = { { 24245, 30, "Glowcap" } } },
 			} },
 		{ id = 62510, name = "Tirisfal Batling", icon = "Ability_Hunter_Pet_Bat", npc = 33197, display = 4732, desc = "Can sense an opponent's heartbeat through echolocation.", items = { 44971 },
 			src = {
@@ -1525,6 +1537,10 @@ ZepCollectionsData = {
 			src = {
 				{ k = "drop", name = "Prince Tenris Mirkblood", zones = { "Karazhan" }, npc = 28194, teach = 38658, event = "Scourge Invasion", chance = 100 },
 			} },
+		{ id = 13548, name = "Westfall Chicken", icon = "Spell_Magic_PolymorphChicken", npc = 30379, display = 304, desc = "Don't call this bird chicken unless you want egg on your face.", items = { 11110 },
+			src = {
+				{ k = "object", name = "Farm Chicken Egg", zones = { "Westfall", "Elwynn Forest", "The Barrens", "Hillsbrad Foothills", "Azuremyst Isle", "Arathi Basin" }, go = 161513, teach = 11110, chance = 100, via = { { k = "quest", name = "CLUCK!", zones = { "Westfall", "Elwynn Forest", "The Barrens", "Hillsbrad Foothills", "Azuremyst Isle", "Arathi Basin" }, quest = 3861, by = "Chicken" } } },
+			} },
 		{ id = 28740, name = "Whiskers the Rat", icon = "inv_pet_ratcage", npc = 16549, display = 2176, desc = "A clever tactician, Whiskers will feign death to fool predators and bill collectors.", items = { 23015 },
 			src = {
 				{ k = "quest", name = "A Warden of the Alliance", quest = 171, teach = 23015, side = "A", event = "Children's Week", by = "Human Orphan" },
@@ -1540,11 +1556,12 @@ ZepCollectionsData = {
 			} },
 		{ id = 61349, name = "White Tickbird Hatchling", icon = "Ability_Hunter_Pet_Owl", npc = 32590, display = 28215, desc = "The rare albino tickbird is revered amongst the Oracles. It is seen as a sign of heavy rainstorms, good grub harvests, and hibernating wolvar.", items = { 39899 },
 			src = {
-				{ k = "container", name = "Cracked Egg", item = 39883, teach = 39899, chance = 20, via = { { k = "use", name = "Mysterious Egg", item = 39878, via = { { k = "vendor", name = "Geen", zones = { "Sholazar Basin" }, npc = 31910, money = 30000 } } } } },
+				{ k = "container", name = "Cracked Egg", item = 39883, teach = 39899, chance = 20, via = { { k = "use", name = "Mysterious Egg", item = 39878, via = { { k = "vendor", name = "Geen", zones = { "Sholazar Basin" }, npc = 31910, money = 30000, rep = { "The Oracles", 6 } } } } } },
 			} },
 		{ id = 40613, name = "Willy", icon = "inv_pet_sleepywilly", npc = 23231, display = 21381, desc = "He's slightly evil but extremely narcoleptic. Keep him away from critters!", items = { 32617 },
 			src = {
-				{ k = "quest", name = "Back to the Orphanage", quest = 10966, teach = 32617, event = "Children's Week", by = "Draenei Orphan" },
+				{ k = "quest", name = "Back to the Orphanage", quest = 10966, teach = 32617, side = "A", event = "Children's Week", by = "Draenei Orphan" },
+				{ k = "quest", name = "Back to the Orphanage", quest = 10967, teach = 32617, side = "H", event = "Children's Week", by = "Blood Elf Orphan" },
 			} },
 		{ id = 26529, name = "Winter Reindeer", icon = "INV_Misc_Bell_01", npc = 15706, display = 15904, desc = "Would rather not spend any more time inside a wrapped holiday gift box.", items = { 21308 },
 			src = {
@@ -2063,6 +2080,18 @@ ZepCollectionsData = {
 				{ k = "vendor", name = "Merill Pleasance", zones = { "Undercity" }, npc = 5190, side = "H", money = 9500 },
 				{ k = "vendor", name = "Kredis", zones = { "Silvermoon City" }, npc = 16610, side = "H", money = 9500 },
 				{ k = "vendor", name = "Doru Thunderhorn", zones = { "Icecrown" }, npc = 33556, side = "H", cur = { { 44990, 50, "Champion's Seal" } } },
+			} },
+		{ id = 58385, name = "Timbermaw Hold Tabard", icon = "INV_Shirt_GuildTabard_01", q = 1, display = 44433, rep = { "Timbermaw Hold", 5 },
+			src = {
+				{ k = "vendor", name = "Lyesa Steelbrow", zones = { "Ironforge" }, npc = 5049, side = "A", money = 10000 },
+				{ k = "vendor", name = "Garyl", zones = { "Orgrimmar" }, npc = 5188, side = "H", money = 10000 },
+				{ k = "vendor", name = "Thrumn", zones = { "Thunder Bluff" }, npc = 5189, side = "H", money = 10000 },
+				{ k = "vendor", name = "Merill Pleasance", zones = { "Undercity" }, npc = 5190, side = "H", money = 10000 },
+				{ k = "vendor", name = "Shalumon", zones = { "Darnassus" }, npc = 5191, side = "A", money = 10000 },
+				{ k = "vendor", name = "Rebecca Laughlin", zones = { "Stormwind City" }, npc = 5193, side = "A", money = 10000 },
+				{ k = "vendor", name = "Meilosh", zones = { "Felwood" }, npc = 11557, money = 10000 },
+				{ k = "vendor", name = "Kredis", zones = { "Silvermoon City" }, npc = 16610, side = "H", money = 10000 },
+				{ k = "vendor", name = "Issca", zones = { "Azuremyst Isle" }, npc = 16766, side = "A", money = 10000 },
 			} },
 		{ id = 58332, name = "Tranquillien Tabard", icon = "INV_Shirt_GuildTabard_01", q = 1, display = 35929, rep = { "Tranquillien", 5 },
 			src = {

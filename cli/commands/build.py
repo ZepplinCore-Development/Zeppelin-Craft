@@ -1742,7 +1742,8 @@ def build_collections(ctx, show, missing, dry_run):
 
     Writes Interface/FrameXML/ZepCollectionsData.lua into zpak zep-options (source- and parsed-assets), about 10
     seconds. Read-only on the databases. Each entry has where it comes from (vendor and price, quest, drop chance,
-    chest, craft, achievement, event), which races, classes, level and skill can use it, and its icon and model.
+    chest, craft, achievement, event) and the reputation that needs, which races, classes, level and skill can use it,
+    and its icon and model.
 
     \b
     Sources (all live): item_template, npc_vendor, every loot table and its references, quests, trainers,

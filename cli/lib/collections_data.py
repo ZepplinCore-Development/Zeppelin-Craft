@@ -14,7 +14,8 @@ and SCRIPT_ZONES)
   vendor       npc_vendor / game_event_npc_vendor, the vendor is spawned
   quest        reward item, choice item, reward spell or reward mail; the quest is enabled and has a working starter
   drop         creature loot (creature_template.lootid, NOT entry) and references, any depth; also pickpocket / skinning
-  object       chest or fishing node loot;   fishing = fishing_loot_template
+  object       chest or fishing node loot; one with no spawn that a quest's reward spell or an item's use summons counts
+               too (`via` = that quest or item);   fishing = fishing_loot_template
   container    item_loot_template of an item that itself has a source (`via` = where that item comes from)
   craft        a profession spell makes it and the recipe can be learned;   use = using another item makes it
   npc          a creature's SmartAI casts the spell that makes it. Kept only when it is the one source: the tabard
@@ -30,6 +31,9 @@ Who can use it
   mounts and companions = the gates of mod-accountbound's share list (auth.account_bound_mount_template /
   _companion_template), because the account shares them; a spell not on the list falls back to its item's gates.
   1101 / 690 there mean Alliance / Horde and include worgen / goblin.   tabards = the item's own race / class fields.
+  `rep` = the reputation an item asks for before it can be bought or used. It is on the source for mounts and companions
+  (the teaching items of one spell can name different factions, and once learned nobody needs it any more), on the entry
+  for tabards.
   `side` on a source = the one faction that can use that source (quest races, vendor's faction, team condition).
 """
 from __future__ import annotations
@@ -117,6 +121,7 @@ class Sources:
         self.icons = {r['id']: r['name'].replace('/', '\\').split('\\')[-1]
                       for r in self.db.d("SELECT id, name FROM spellicon") if r['name']}
         self.teaches, self.makes, self.summoned = defaultdict(set), defaultdict(set), set()
+        self.go_spell = defaultdict(set)    # object -> spells that summon it
         for sid, s in self.spells.items():
             for n in (1, 2, 3):
                 e = s[f'effect_{n}']
@@ -126,6 +131,8 @@ class Sources:
                     self.makes[s[f'effect_item_type_{n}']].add(sid)
                 elif e in (28, 56):
                     self.summoned.add(s[f'effect_misc_value_a_{n}'])
+                elif e in (50, 76, 104, 105, 106, 107):
+                    self.go_spell[s[f'effect_misc_value_a_{n}']].add(sid)
         self.skill_name = {r['id']: r['name_enus'] for r in self.db.d("SELECT id, name_enus FROM skillline")}
         self.profs = {r['id'] for r in self.db.d("SELECT id FROM skillline WHERE category IN (9, 11)")}
         self.lines = defaultdict(list)
@@ -274,7 +281,8 @@ class Sources:
             f"SELECT q.ID, q.LogTitle, q.AllowableRaces, IF(q.RewardSpell > 0, q.RewardSpell, "
             f"q.RewardDisplaySpell) RewardSpell, q.Flags, {', '.join('q.' + c for c in rew)}, "
             f"IFNULL(a.AllowableClasses, 0) cls, IFNULL(a.RewardMailTemplateID, 0) mail, "
-            f"IFNULL(a.SourceSpellID, 0) src, IFNULL(a.SpecialFlags, 0) sf, q.StartItem, q.QuestSortID "
+            f"IFNULL(a.SourceSpellID, 0) src, IFNULL(a.SpecialFlags, 0) sf, q.StartItem, q.QuestSortID, "
+            f"IFNULL(a.PrevQuestID, 0) prev "
             f"FROM quest_template q LEFT JOIN quest_template_addon a ON a.ID = q.ID")
             if r['ID'] not in off or r['ID'] in self.lfg}
         self.quest_item, self.quest_mail = defaultdict(set), defaultdict(set)
@@ -390,6 +398,23 @@ class Sources:
                 s['prog'] = v - 66000
         return s
 
+    def item_rep(self, item: int) -> Optional[tuple]:
+        """(faction name, rank) the item asks for, or None."""
+        i = self.items[item]
+        f = i['RequiredReputationFaction']
+        return (self.faction.get(f, '?'), i['RequiredReputationRank']) if f else None
+
+    def _go_summoned(self, go: int, depth: int) -> List[dict]:
+        """Sources of an object without a spawn: the quests whose reward spell, or the items whose use, summons it."""
+        out = []
+        for spell in sorted(self.go_spell.get(go, ())):
+            out += [self.quest_source(q, depth) for q in sorted(self.quest_spell.get(spell, ()))]
+            for i in self.used_by.get(spell, ()):
+                via = self.item(i, depth + 1)
+                if via:
+                    out.append({'k': 'use', 'item': i, 'name': self.items[i]['name'], 'via': via[:3]})
+        return self._unique([s for s in out if s])
+
     def _price(self, item: int, x: int) -> dict:
         i, c = self.items[item], self.cost.get(x)
         out = {}
@@ -402,11 +427,22 @@ class Sources:
                           if c[f'req_item_{n}']]
         return {k: v for k, v in out.items() if v}
 
+    def quest_side(self, q: int) -> Optional[str]:
+        """The one side that can take a quest: its own races, else those of the quests it follows on from."""
+        seen = set()
+        while q in self.quest and q not in seen:
+            seen.add(q)
+            side = _side(_races(self.quest[q]['AllowableRaces']))
+            if side:
+                return side
+            q = abs(self.quest[q]['prev'])
+        return None
+
     def quest_source(self, q: int, depth: int = 0) -> Optional[dict]:
         r = self.quest.get(q)
         if not r or not r['LogTitle']:
             return None
-        s = {'k': 'quest', 'quest': q, 'name': r['LogTitle'], 'side': _side(_races(r['AllowableRaces'])),
+        s = {'k': 'quest', 'quest': q, 'name': r['LogTitle'], 'side': self.quest_side(q),
              'event': self.season_quest.get(q)}
         if _races(r['AllowableRaces']) not in (ALL_RACES, A, H, 1101, 690):
             s['races'] = _races(r['AllowableRaces'])                # only these races get the quest
@@ -470,6 +506,7 @@ class Sources:
         for npc, x, ev in self.vendors.get(item, ()):
             s = self._npc('vendor', npc, ev, **self._price(item, x))
             if s:
+                s['rep'] = self.item_rep(item)
                 out.append(self._apply_cond(s, self.cond.get((23, npc, item), ())))
         out += [self.quest_source(q, depth) for q in sorted(self.quest_item.get(item, ()))]
         for a in self.ach_item.get(item, ()):
@@ -494,6 +531,11 @@ class Sources:
                     elif p:
                         out.append(self._apply_cond({'k': 'object', 'go': g, 'name': self.go[g]['name'], 'chance': c,
                                                      'zones': p['zones'][:MAX_ZONES], 'event': p['event']}, cond))
+                    else:
+                        via = self._go_summoned(g, depth)
+                        if via:
+                            out.append(self._apply_cond({'k': 'object', 'go': g, 'name': self.go[g]['name'], 'chance': c,
+                                                         'zones': via[0].get('zones') or [], 'via': via[:3]}, cond))
             elif t == 'fishing':
                 a = self.area.get(e)
                 out.append({'k': 'fishing', 'name': 'Fishing', 'zones': [a[1]] if a else [], 'chance': c})
@@ -580,7 +622,7 @@ class Sources:
             for s in self.item(i, depth):
                 if side and s.get('side') not in (None, side):
                     continue                    # the other side's vendor or quest: this side's item is no use there
-                out.append({**s, 'from': i, 'side': side or s.get('side')})
+                out.append({**s, 'from': i, 'side': side or s.get('side'), 'rep': self.item_rep(i) or s.get('rep')})
         out += [s for s in (self.quest_source(q, depth) for q in sorted(self.quest_teach.get(spell, ()))) if s]
         train = []
         for r in self.trainers.get(spell, ()):
@@ -605,7 +647,8 @@ class Sources:
         seen, out = set(), []
         for s in rows:
             key = (s['k'], s['name'], tuple(s.get('zones') or ()), s.get('side'), s.get('from'), s.get('event'),
-                   s.get('money'), str(s.get('cur')), s.get('honor'))
+                   s.get('money'), str(s.get('cur')), s.get('honor'), s.get('by'), s.get('races'), s.get('classes'),
+                   s.get('rep'))
             if key not in seen:
                 seen.add(key)
                 out.append(s)
@@ -733,8 +776,10 @@ def collect() -> dict:
         e = {'id': iid, 'name': it['name'], 'icon': icon.get(it['displayid']) or '', 'q': it['Quality'],
              'display': it['displayid'], 'races': races, 'classes': classes, 'level': it['RequiredLevel'],
              'src': sources}
-        if it['RequiredReputationFaction']:
-            e['rep'] = (src.faction.get(it['RequiredReputationFaction'], '?'), it['RequiredReputationRank'])
+        rep = src.item_rep(iid)
+        if rep:
+            e['rep'] = rep
+            e['src'] = [{**x, 'rep': None} if x.get('rep') == rep else x for x in sources]
         out['tabard'].append(e)
     for k in KINDS:
         out[k].sort(key=lambda e: (e['name'].lower(), e['id']))
@@ -827,11 +872,12 @@ def to_lua(data: dict) -> str:
            '-- ACF-251: every mount, companion and tabard obtainable here. Lists are in name order.',
            '-- entry: id (spell; tabard = item), name, icon, items = teaching items, npc / display = 3D model, desc,',
            '--   races / classes = bit masks of who can use it (left out = everyone), level, skill + rank, fly,',
-           '--   rep = { faction, rank 0-7 }, twin = the other faction\'s version, unshared = not on the account share list',
+           '--   rep = { faction, rank 0-7 } (tabards; a mount or companion has it on the source), twin = the other faction\'s version, unshared = not on the account share list',
            '-- src: k = vendor quest drop world object fishing container use craft trainer achievement npc arena racial,',
            '--   name, zones, side "A"/"H", races / classes, event, chance %, money (copper), honor, arena, cur = { {item, count, name} },',
            '--   diff = easiest mode that drops it, 1-3, when not the first (5-man: Heroic, Mythic; raid: 25, 10H, 25H),',
-           '--   by = quest giver, teach = item it gives, via = sources of the container, prog = progression stage needed',
+           '--   by = quest giver, teach = item it gives, rep = { faction, rank } that item needs, prog = progression stage needed,',
+           '--   via = sources of the container, or the quest / item that makes the object appear',
            'ZepCollectionsData = {']
     for kind in KINDS:
         out.append(f'\t{kind} = {{')
