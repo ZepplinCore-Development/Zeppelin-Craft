@@ -1,0 +1,21 @@
+{
+ "key": "guild_bank_summon",
+ "kicker": "New feature",
+ "title": "Summon Your Guild Bank",
+ "opener": "Every character can now summon the guild bank out in the field.",
+ "blurb": "Bags full in the middle of nowhere? Every character can now call the guild bank to them.",
+ "points": [
+  "Cast Summon Guild Bank from the .Perks tab of your spellbook",
+  "A golden Guild Vault appears in front of you. Right-click it to open your guild's bank",
+  "Put items and gold in or take them out, just as you would in a city",
+  "The vault stays for 5 minutes. The spell costs nothing and has no cooldown, but you cannot cast it in combat",
+  "You need to be in a guild to open it"
+ ],
+ "shots": [
+  {
+   "file": "/workspace/project/Zeppelin-Tools/f219-runs/acf184/card/vault_and_spellbook.png",
+   "caption": "The Guild Vault, and the spell in the .Perks tab"
+  }
+ ],
+ "issue": "ACF-184"
+}
