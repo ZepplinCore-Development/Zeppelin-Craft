@@ -808,11 +808,11 @@ def _sync_start_outfit_items(zpak_path: Path, dbc_config: DBCConfig) -> bool:
 def _preprocess_block_data(zpak: Dict[str, Any]) -> bool:
     """Generate ZepBlockData.lua from worldserver.conf + acore_world.zep_block_value_per_pct.
 
-    F-192 percentage block: the client character sheet (ElvUI_Enhanced) shows the block
+    F-192 percentage block: the client character sheet (zep-options ZepBlock.lua) shows the block
     damage-reduction % derived from block value. Rather than hardcode the scalars/curve in
-    the addon (which would drift), generate them here at build time so the display always
+    the UI (which would drift), generate them here at build time so the display always
     matches the live server. Written into the zpak's parsed-assets so it ships in the MPQ.
-    When Block.PercentMode is off, percentMode=0 is emitted and the addon shows the stock
+    When Block.PercentMode is off, percentMode=0 is emitted and the sheet shows the stock
     flat-block tooltip.
     """
     zpak_path = Path(zpak['path'])
@@ -881,12 +881,11 @@ def _preprocess_block_data(zpak: Dict[str, Any]) -> bool:
     content = '\n'.join(lines) + '\n'
 
     # Overwrite the parsed-assets copy that the resource parser already placed, found by
-    # name (case-insensitive) — the addon-dir casing varies by zpak (add-elvui keeps mixed
-    # case), so hardcoding a path can write to a dead location that never gets packed.
+    # name (case-insensitive): a hardcoded path can be a dead location that never gets packed.
     parsed_root = zpak_path / 'mpq' / 'parsed-assets'
     targets = [p for p in parsed_root.rglob('*') if p.is_file() and p.name.lower() == 'zepblockdata.lua']
     if not targets:
-        fallback = parsed_root / 'INTERFACE' / 'ADDONS' / 'ElvUI_Enhanced' / 'ZepBlockData.lua'
+        fallback = parsed_root / 'INTERFACE' / 'FRAMEXML' / 'ZEPBLOCKDATA.LUA'
         fallback.parent.mkdir(parents=True, exist_ok=True)
         targets = [fallback]
     for target in targets:

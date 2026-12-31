@@ -15,7 +15,8 @@
   ],
   "build": {
     "preprocessors": [
-      "journal-data"
+      "journal-data",
+      "block-data"
     ]
   }
 }
