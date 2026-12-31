@@ -222,10 +222,11 @@ UPDATE smart_scripts SET target_x = -755.114, target_y = -4323.08, target_z = 43
 UPDATE smart_scripts SET target_x = -755.114, target_y = -4323.08, target_z = 43.81373, target_o = 0.6331539
   WHERE entryorguid = 652501 AND source_type = 9 AND id = 24 AND action_type = 69;
 
--- guid 6526 (creature position already matches; just align SAI sleep target)
-UPDATE smart_scripts SET target_x = -370.284, target_y = -4015.48, target_z = 50.7604, target_o = 2.49231
+-- guid 6526 (z on the ground, ACI-679: the stock z 50.7604 is 0.13 yd above it)
+UPDATE creature SET position_z = 50.629 WHERE guid = 6526;
+UPDATE smart_scripts SET target_x = -370.284, target_y = -4015.48, target_z = 50.629, target_o = 2.49231
   WHERE entryorguid = 652600 AND source_type = 9 AND id = 20 AND action_type = 69;
-UPDATE smart_scripts SET target_x = -370.284, target_y = -4015.48, target_z = 50.7604, target_o = 2.49231
+UPDATE smart_scripts SET target_x = -370.284, target_y = -4015.48, target_z = 50.629, target_o = 2.49231
   WHERE entryorguid = 652601 AND source_type = 9 AND id = 24 AND action_type = 69;
 
 -- guid 7375
