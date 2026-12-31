@@ -45,6 +45,7 @@
     557,
     558,
     560,
+    564,
     565,
     568,
     574,
@@ -67,6 +68,7 @@
     668
   ],
   "own_words": [
+    564,
     568
   ],
   "casters": {
@@ -237,6 +239,38 @@
       "Kil'jaeden": {
         "Hand of the Deceiver": 25588,
         "Kil'jaeden": 25315
+      }
+    },
+    "564": {
+      "Shade of Akama": {
+        "Ashtongue Sorcerer": 23215,
+        "Ashtongue Defender": 23216,
+        "Ashtongue Rogue": 23318,
+        "Ashtongue Elementalist": 23523,
+        "Ashtongue Spiritbinder": 23524,
+        "Shade of Akama": 22841
+      },
+      "Teron Gorefiend": {
+        "Teron Gorefiend": 22871,
+        "Shadowy Construct": 23111,
+        "Vengeful Spirit": 23109
+      },
+      "Reliquary of Souls": {
+        "Essence of Suffering": 23418,
+        "Enslaved Soul": 23469,
+        "Essence of Desire": 23419,
+        "Essence of Anger": 23420
+      },
+      "The Illidari Council": {
+        "Gathios the Shatterer": 22949,
+        "High Nethermancer Zerevor": 22950,
+        "Lady Malande": 22951,
+        "Veras Darkshadow": 22952
+      },
+      "Illidan Stormrage": {
+        "Illidan Stormrage": 22917,
+        "Flame of Azzinoth": 22997,
+        "Shadow Demon": 23375
       }
     }
   },
@@ -415,6 +449,52 @@
     "boss_kiljaeden": {
       "45680": "above 25% health, every 40 sec",
       "46474": "about 37 sec after he is down to 25% health"
+    },
+    "boss_najentus": {
+      "39835": "10 sec after the pull, then every 15 sec"
+    },
+    "23111": {
+      "40327": "every 2 sec"
+    },
+    "23109": {
+      "40325": "",
+      "40157": "",
+      "40175": "15 sec cooldown",
+      "40314": "15 sec cooldown",
+      "40322": "90 sec cooldown"
+    },
+    "boss_gurtogg_bloodboil": {
+      "40593": "at the start of Fel Rage"
+    },
+    "boss_essence_of_suffering": {
+      "41294": "every 5 sec"
+    },
+    "23469": {
+      "41542": "on death"
+    },
+    "boss_mother_shahraz": {
+      "40827": "one of her four beams",
+      "40859": "one of her four beams",
+      "40860": "one of her four beams",
+      "40861": "one of her four beams"
+    },
+    "boss_gathios_the_shatterer": {
+      "41924": "after 15 min"
+    },
+    "boss_veras_darkshadow": {
+      "41487": "during Vanish, 1.5-3.5 sec after each Deadly Poison"
+    },
+    "boss_illidan_stormrage": {
+      "40932": "on the ground once both Flames are dead, every 24 sec",
+      "40506": "60 sec after he lands, and again later",
+      "41142": "in Demon Form, every 2 sec",
+      "40695": "below 30% health, 30 sec after Maiev joins, then every 45 sec"
+    },
+    "npc_flame_of_azzinoth": {
+      "39869": "when it is over 30 yards from its blade"
+    },
+    "23375": {
+      "41083": "as soon as it has picked a player"
     }
   },
   "timing": {
@@ -919,6 +999,126 @@
       "45921": "below 55% health, about every 40 sec and after each Darkness; below 25% health, about every 25 sec",
       "45664": "every 30 sec; below 25% health, about every 20 sec",
       "45641": "every 40 sec; below 25% health, about every 25 sec"
+    },
+    "boss_najentus": {
+      "40354": null,
+      "39992": null,
+      "26662": "after 8 min",
+      "39837": "21 sec after the pull, then every 20 sec"
+    },
+    "boss_supremus": {
+      "26662": "after 15 min",
+      "41926": "in the first minute and every other minute after it, every 1.5-15 sec",
+      "41922": "every other minute, from 60 sec on",
+      "40276": "while he chases, every 10-18 sec",
+      "41581": "while he chases, every 10 sec",
+      "40126": "20 sec after the pull, then every 15-20 sec"
+    },
+    "boss_shade_of_akama": {
+      "40955": null,
+      "41602": null,
+      "40607": null,
+      "39833": null
+    },
+    "npc_ashtongue_sorcerer": {
+      "40401": "while it stands by the Shade"
+    },
+    "boss_teron_gorefiend": {
+      "41999": null,
+      "45078": "after 10 min"
+    },
+    "boss_gurtogg_bloodboil": {
+      "40594": null,
+      "40595": null,
+      "40597": null,
+      "40599": null,
+      "40616": null,
+      "41625": null,
+      "46787": null,
+      "40569": null,
+      "40591": null,
+      "40604": "60 sec after the pull, then every 90 sec",
+      "42005": "every 10 sec, not during Fel Rage",
+      "40484": "with his melee hits, not during Fel Rage",
+      "40618": "at the start of Fel Rage",
+      "40602": "2 sec into Fel Rage",
+      "45078": "after 10 min"
+    },
+    "boss_essence_of_suffering": {
+      "41296": null,
+      "41623": null,
+      "41292": "the whole time"
+    },
+    "boss_essence_of_desire": {
+      "41350": "the whole time",
+      "41426": "every 1.2 sec"
+    },
+    "boss_essence_of_anger": {
+      "41337": "the whole time",
+      "41364": "when it turns to another target"
+    },
+    "boss_mother_shahraz": {
+      "40816": null,
+      "40867": null,
+      "40880": "every 15 sec, one of the six",
+      "45078": "after 10 min",
+      "40882": null,
+      "40883": null,
+      "40891": null,
+      "40896": null,
+      "40897": null
+    },
+    "boss_gathios_the_shatterer": {
+      "41341": null,
+      "41450": "every 30 sec",
+      "41451": "every 30 sec",
+      "41452": "every 2 min, in turn with Chromatic Resistance Aura",
+      "41453": "every 2 min, in turn with Devotion Aura",
+      "41469": "every 40 sec, in turn with Seal of Blood",
+      "41459": "every 40 sec, in turn with Seal of Command"
+    },
+    "boss_high_nethermancer_zerevor": {
+      "41341": null,
+      "41478": "on pull, then keeps it up",
+      "41524": "every 10 sec, if a player is within 10 yards"
+    },
+    "boss_lady_malande": {
+      "41341": null
+    },
+    "boss_veras_darkshadow": {
+      "41341": null,
+      "41479": null,
+      "41480": "during Vanish",
+      "41476": "10 sec after the pull, then every 60 sec"
+    },
+    "boss_illidan_stormrage": {
+      "42459": null,
+      "34098": null,
+      "41616": null,
+      "40403": null,
+      "40511": null,
+      "40760": null,
+      "41218": null,
+      "39849": null,
+      "39635": null,
+      "43689": null,
+      "40834": null,
+      "40832": "on the ground, every 26-35 sec",
+      "40904": "on the ground, every 32 sec",
+      "41917": "on the ground, every 25-30 sec",
+      "40598": "in the air, every 2.4 sec",
+      "40585": "in the air, at some of his stops",
+      "39908": "in the air, 25-45 sec after each stop",
+      "40647": "at 30% health",
+      "41117": "30 sec into Demon Form",
+      "41078": "in Demon Form, every 2.5 sec",
+      "41126": "in Demon Form, every 19.5 sec",
+      "40683": "below 30% health, every 100 sec",
+      "40693": null,
+      "45078": "after 25 min"
+    },
+    "npc_flame_of_azzinoth": {
+      "40610": "after each Flame Blast"
     }
   },
   "texts": {
@@ -2525,6 +2725,318 @@
       "text": "The portals close. For 30 sec Netherspite stays where he is and uses Netherbreath. Then he forgets all threat and the portals open again, often in other places.",
       "icon": 39833,
       "like": 0
+    },
+    "39835": {
+      "text": "Shoots three random players within 80 yards for $39835s1 Physical damage each. Every needle bursts for $39968s1 Frost damage to everyone within 6 yards."
+    },
+    "39837": {
+      "text": "Deals $39837s1 Physical damage to a random player and pins them down for $39837d, with $39837s2 more damage every 3 sec. An ally can pull the spine out, and keeps it to throw at his Tidal Shield."
+    },
+    "39869": {
+      "text": "Deals $39869s1% more damage and moves three times as fast."
+    },
+    "39872": {
+      "text": "He cannot be hurt for $39872d and heals 1% of his health every 2 sec. A spine thrown at him breaks the shield, and then it bursts for $39878s1 Frost damage to all enemies."
+    },
+    "39908": {
+      "text": "Draws a line across the room with his eyes: $40018s1 Shadow damage to everyone within 6 yards of it. The ground burns behind it for $40030s1 Fire damage every sec.",
+      "like": 0,
+      "icon": 39908
+    },
+    "40126": {
+      "text": "Sends a line of fire after a random player for 6-10 sec. The ground it crosses burns for $40253d: $40265s1 Fire damage every sec to everyone within 5 yards."
+    },
+    "40157": {
+      "text": "For the player who has become the spirit: $40157s1 Frost damage to a Construct, which moves 30% slower for $40157d. Stacks up to 3 times."
+    },
+    "40175": {
+      "text": "For the player who has become the spirit: $40175s1 Frost damage to all Constructs within 12 yards, which are held in place for $40175d."
+    },
+    "40188": {
+      "name": "Doom Blossom",
+      "text": "Raises a Doom Blossom that floats in the room for $40188d. Every 2 sec it shoots a random player within 100 yards for $40185s1 Shadow damage."
+    },
+    "40239": {
+      "text": "Deals $40239s1 Fire damage to a random player, and the same again every sec for $40239d. It is a magic effect that can be dispelled."
+    },
+    "40243": {
+      "text": "Five random players take $40243s1% more Shadow damage for $40243d."
+    },
+    "40251": {
+      "text": "Marks a player, but not the one he is fighting. After $40251d they die and fight on as a Vengeful Spirit for 60 sec, while four Shadowy Constructs rise and go for the living. The cast takes 1.5 sec."
+    },
+    "40276": {
+      "text": "A volcano breaks out under a player. For $42055d it deals $42052s1 Fire damage every sec to everyone within 15 yards."
+    },
+    "40314": {
+      "text": "For the player who has become the spirit: $40314s1 Frost damage to all Constructs within 12 yards."
+    },
+    "40322": {
+      "text": "For the player who has become the spirit: an ally is guarded from $40322s1 Shadow damage for $40322d."
+    },
+    "40325": {
+      "text": "For the player who has become the spirit: $40325s1 Frost damage to a Construct, which deals 10% less damage for $40325d."
+    },
+    "40327": {
+      "text": "Deals its weapon damage plus $40327s1 to its target, who attacks and casts 5% slower for $40327d. Stacks up to 10 times. Only a Vengeful Spirit can hurt a Construct."
+    },
+    "40401": {
+      "text": "Holds the Shade back. Each Channeler and Sorcerer who does this slows it by 30%. Once it is free it walks to Akama and attacks him."
+    },
+    "40457": {
+      "text": "Deals his weapon damage plus $40457s1 to all enemies in a cone up to 10 yards long in front of him. During Fel Rage it also halves healing on them for $40599d."
+    },
+    "40484": {
+      "text": "Deals $40481s1 Nature damage every 3 sec for $40481d to the enemy he hits, and lowers their armor by 500. Stacks up to 60 times."
+    },
+    "40486": {
+      "text": "Deals $40486s1 Physical damage to the enemy he is fighting, throws them back and lowers their threat. During Fel Rage it knocks them down for $40597d instead."
+    },
+    "40491": {
+      "text": "The enemy he is fighting wanders about confused and 60% slower for $40491d."
+    },
+    "40506": {
+      "text": "Turns into a demon for 60 sec, stands still and fights with spells."
+    },
+    "40508": {
+      "text": "Deals $40508s2 Nature damage to all enemies in a cone up to 15 yards long in front of him, and $40508s3 more every 5 sec for $40508d. The cast takes 2 sec. During Fel Rage it is instant, reaches 10 yards and deals $40595s3 every sec for $40595d."
+    },
+    "40585": {
+      "text": "Deals $40585s1 Shadow damage every sec for $40585d to a random player. The cast takes 3 sec."
+    },
+    "40593": {
+      "text": "Acid bursts out at the chosen player: $40593s1 Nature damage to everyone within 18 yards, who are thrown back."
+    },
+    "40598": {
+      "text": "Deals $40598s1 Fire damage to a random player and everyone within 10 yards of them. The cast takes 2 sec."
+    },
+    "40602": {
+      "text": "Charges the chosen player."
+    },
+    "40604": {
+      "text": "He fixes on a random player within 40 yards. That player has 30,000 more health and 15,000 more armor, deals 300% more damage and gets twice the healing for $40604d. He deals 85% more damage for $40594d, and gets faster as he fights."
+    },
+    "40610": {
+      "text": "The ground under the enemy it is fighting burns for $40610d: $40611s1 Fire damage every sec to everyone within 8 yards."
+    },
+    "40618": {
+      "text": "For $40618d nobody but the chosen player causes any threat."
+    },
+    "40631": {
+      "text": "Deals $40631s1 Fire damage to all enemies in a cone up to 15 yards long in front of it."
+    },
+    "40647": {
+      "text": "Holds all players for $40647d while Maiev Shadowsong arrives. She fights him from then on."
+    },
+    "40683": {
+      "text": "Deals 50% more Physical damage and attacks 30% faster for $40683d."
+    },
+    "40695": {
+      "name": "Cage Trap",
+      "text": "Maiev sets a trap. When he steps into it he is stunned for $40695d and takes 100% more damage. After that he turns into a demon."
+    },
+    "40810": {
+      "text": "Deals $40810s1 Physical damage, shared evenly between the enemy she is fighting and up to two others near them."
+    },
+    "40823": {
+      "text": "Silences everyone within 18 yards for $40823d."
+    },
+    "40827": {
+      "text": "Deals $40827s1 Shadow damage to an enemy and jumps on to up to nine others. Every 36 sec she picks one of her four beams and fires it three times, 9 sec apart."
+    },
+    "40832": {
+      "text": "Deals $40832s1 Fire damage to everyone within 10 yards of the enemy he is fighting. Blue fire stays there for 2 min: $40841s1 Fire damage every 2 sec to everyone within 7 yards."
+    },
+    "40859": {
+      "text": "Deals $40859s1 Shadow damage to an enemy and up to nine others, and throws them into the air."
+    },
+    "40860": {
+      "text": "Deals $40860s1 Shadow damage every 2 sec for $40860d to an enemy and up to nine others."
+    },
+    "40861": {
+      "text": "Burns $40861s1 mana of an enemy and up to nine others, and deals four times that as Shadow damage."
+    },
+    "40869": {
+      "text": "Throws up to three random players together, 30-50 yards away. Every sec each of them deals Shadow damage to allies within 15 yards: 1000, then 2000, then 3000. It ends once they are more than 25 yards apart."
+    },
+    "40880": {
+      "name": "Prismatic Aura",
+      "text": "All enemies deal 25% less damage of one school and 25% more of its opposite for $40880d. The pairs are Shadow and Holy, Fire and Frost, Nature and Arcane."
+    },
+    "40904": {
+      "text": "Deals $40904s1 Shadow damage to all enemies in front of him, and heals him for $40903s1 for each player hit. The cast takes 1.5 sec."
+    },
+    "40932": {
+      "text": "Deals $40932s1 Fire damage to a random player and everyone within 5 yards of them. They burn for $40932d: $40932s2 more every 5 sec."
+    },
+    "41078": {
+      "text": "Deals $41078s1 Shadow damage to his target and everyone within 20 yards of them. The cast takes 2 sec."
+    },
+    "41083": {
+      "text": "Stuns the player it has picked, walks to them and kills them when it arrives. Kill it first."
+    },
+    "41117": {
+      "text": "Calls four Shadow Demons. Each goes for one player."
+    },
+    "41126": {
+      "text": "A flame bursts from every player: $41131s1 Fire damage to all others within 5 yards of them."
+    },
+    "41142": {
+      "text": "Deals $41142s1 Shadow damage to everyone within 15 yards, who take 30% more Shadow damage for $41142d. Stacks."
+    },
+    "41177": {
+      "text": "Deals $41177s1 Physical damage to the target."
+    },
+    "41178": {
+      "text": "Deals normal weapon damage to the target and weakens its melee attacks by 75% for $41179d."
+    },
+    "41180": {
+      "text": "Deals $41180s2 Physical damage to a caster, interrupts the spell and locks its school for $41180d."
+    },
+    "41292": {
+      "text": "Nobody can be healed or regenerates health, armor is gone and defense is 500 lower."
+    },
+    "41294": {
+      "text": "Goes for the player nearest to it, who cannot be relieved by a taunt."
+    },
+    "41303": {
+      "text": "Three random players take $41303s1 Shadow damage and lose $41303s2 mana every 3 sec for $41303d. It is a magic effect that can be dispelled. The cast takes 1 sec."
+    },
+    "41305": {
+      "text": "Deals 97% more Physical damage and attacks 50% faster for $41305d. The cast takes 3 sec."
+    },
+    "41337": {
+      "text": "Deals Shadow damage to everyone every 3 sec, 100 more each time. Everyone also deals 5% more damage with each tick."
+    },
+    "41350": {
+      "text": "Healing is doubled, but half of all damage a player deals comes back at them. Everyone's maximum mana shrinks by 5% every 8 sec."
+    },
+    "41364": {
+      "text": "It attacks twice as fast for $41364d, and everyone causes three times the threat."
+    },
+    "41376": {
+      "text": "Three random players cannot be hurt for $41376d. Then each takes $41377s1 Nature damage."
+    },
+    "41410": {
+      "text": "The enemy it is fighting takes $41410s1% more damage for $41410d. The cast takes 1 sec."
+    },
+    "41426": {
+      "text": "Deals $41426s1 Arcane damage to the enemy it is fighting, who wanders about confused for $41426d. It can be interrupted."
+    },
+    "41431": {
+      "text": "Absorbs $41431s1 damage. While it holds, it attacks and casts twice as fast and cannot be interrupted. Mages can steal it, and others can dispel it."
+    },
+    "41450": {
+      "text": "One of the four cannot be hurt by physical attacks for $41450d."
+    },
+    "41451": {
+      "text": "One of the four cannot be hurt by spells for $41451d."
+    },
+    "41452": {
+      "text": "All four have 20% more armor for $41452d."
+    },
+    "41453": {
+      "text": "All four resist every school but Holy better, by $41453s1, for $41453d."
+    },
+    "41455": {
+      "text": "Heals all four for $41455s1. The cast takes 2.5 sec and can be interrupted."
+    },
+    "41459": {
+      "text": "His melee hits deal extra Holy damage for $41459d, until he uses the seal up with Judgement."
+    },
+    "41467": {
+      "text": "Uses up his seal on the enemy he is fighting. Seal of Command: $41470s1 Holy damage. Seal of Blood: $41461s1 Holy damage every sec for $41461d. The cast takes 2 sec."
+    },
+    "41468": {
+      "text": "Stuns the enemy he is fighting for $41468d, if they are 10-40 yards away."
+    },
+    "41469": {
+      "text": "His melee hits can deal extra Holy damage for $41469d, until he uses the seal up with Judgement."
+    },
+    "41471": {
+      "text": "Deals $41471s1 Holy damage to the enemy she is fighting. The cast takes 2 sec."
+    },
+    "41472": {
+      "text": "Deals $41472s1 Holy damage to an enemy and $41472s2 more every 2 sec for $41472d. The cast takes 2 sec."
+    },
+    "41475": {
+      "text": "Absorbs $41475s1 damage for up to $41475d and throws half of it back at the attacker."
+    },
+    "41476": {
+      "text": "Vanishes and hunts random players. He is back after 29 sec."
+    },
+    "41478": {
+      "text": "He takes 75% less magic damage for $41478d. Mages can steal it, and others can dispel it."
+    },
+    "41480": {
+      "name": "Deadly Poison",
+      "text": "Unseen, he poisons random players: $41485s1 Nature damage every sec for $41485d.",
+      "like": 0,
+      "icon": 41485
+    },
+    "41481": {
+      "text": "Deals $41481s1 Fire damage to everyone within 10 yards of the target spot. It burns on for $41481d: $41481s2 more every 2 sec. The cast takes 1.5 sec."
+    },
+    "41482": {
+      "text": "Ice falls on the target spot for $41482d: $41482s1 Frost damage every 2 sec to everyone within 10 yards."
+    },
+    "41483": {
+      "text": "Deals $41483s1 Arcane damage to the enemy he is fighting. The cast takes 2 sec."
+    },
+    "41487": {
+      "text": "Deals $41487s1 Nature damage to the poisoned player."
+    },
+    "41524": {
+      "text": "Deals $41524s1 Arcane damage to everyone within 10 yards."
+    },
+    "41541": {
+      "text": "The ground around him burns for $41541d: $41541s1 Holy damage every 3 sec to everyone within 10 yards."
+    },
+    "41542": {
+      "text": "Gives everyone within 10 yards $41542s1% of their health and mana back. The souls come between two essences, for 38 sec."
+    },
+    "41545": {
+      "text": "Deals $41545s1 Shadow damage to all enemies in a cone up to 10 yards long in front of it, and burns $41545s2 mana, or all rage, for more damage."
+    },
+    "41581": {
+      "text": "Charges the player he hunts if they are within 40 yards, and throws them back."
+    },
+    "41917": {
+      "text": "Deals $41917s1 Shadow damage every 2 sec for $41917d to a random player. Then two Parasitic Shadowfiends come out and look for other players to infect."
+    },
+    "41922": {
+      "name": "Chase",
+      "text": "For a minute he hunts one random player after another, changing every 10 sec. He walks 70% slower and cannot be taunted."
+    },
+    "41924": {
+      "text": "All four deal $41924s1% more damage and attack and cast faster."
+    },
+    "41926": {
+      "text": "Deals $41926s1 Physical damage to the player with the most health among those in melee range."
+    },
+    "41975": {
+      "text": "Deals $41975s1 Physical damage to the target."
+    },
+    "41978": {
+      "text": "Deals $41978s3 Nature damage to the target every 2 sec for $41978d, and it attacks and casts 50% slower."
+    },
+    "42003": {
+      "text": "Charges a player who is over 25 yards from both blades."
+    },
+    "42005": {
+      "text": "The five players farthest from him take $42005s1 Physical damage every sec for $42005d. This stacks."
+    },
+    "42023": {
+      "text": "Fire rains on the spot of a random enemy for $42023d: $42023s1 Fire damage every 2 sec to everyone within 10 yards."
+    },
+    "42024": {
+      "text": "Deals $42024s1 Nature damage to the target. The cast takes 1 sec."
+    },
+    "42025": {
+      "text": "Heals a wounded ally for $42025s1 every 2 sec for $42025d. It is a magic effect that can be dispelled."
+    },
+    "42027": {
+      "text": "Heals a wounded ally for $42027s1 and jumps on to up to four others. The cast takes 1 sec and can be interrupted."
     },
     "42377": {
       "text": "Turns into a bear for $42377d. He attacks 25% slower and uses other abilities."

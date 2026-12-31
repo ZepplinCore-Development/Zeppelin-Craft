@@ -62,7 +62,8 @@ def _config() -> dict:
 
 
 def own_words(m: int) -> bool:
-    """Retail's journal describes another version of this instance (Cataclysm's heroic Zul'Aman): none of its rows."""
+    """None of the retail journal's rows on this map: they describe another version (Cataclysm's heroic Zul'Aman), or repeat our
+    casts under every stage with timers that are not ours (Black Temple)."""
     return m in _config().get('own_words', [])
 
 
