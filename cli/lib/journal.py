@@ -1349,13 +1349,15 @@ def build(report: Optional[list] = None, refresh_retail: bool = False,
                 report.append(f"  no story: {e['creature']} {e['name']} (journal_stories.txt)")
     report += [f'  story of nothing in the journal: {k}' for k in sorted(set(story) - story_used)]
     report += [f'  place of nothing in the journal: {m}/{n}' for m, n in sorted({*placed, *also})]
-    # an encounter without a boss of its own (a chest, an event) still shows someone (journal_chests.json, models)
-    stand_in = {(x['map'], _norm(x['encounter_label'])): x['creature']
-                for x in json.loads(EXTRA_CHESTS_FILE.read_text()).get('models', [])}
+    # an encounter without a boss of its own (a chest, an event) still shows someone (journal_chests.json, models);
+    # `instead`: also when it has one, because that one is an invisible controller (the Illidari Council)
+    models = json.loads(EXTRA_CHESTS_FILE.read_text()).get('models', [])
+    stand_in = {(x['map'], _norm(x['encounter_label'])): x['creature'] for x in models}
+    instead = {(x['map'], _norm(x['encounter_label'])) for x in models if x.get('instead')}
     for i in out_inst:
         for k in i['enc']:
             e = out_enc[k - 1]
-            if not e['creature'] and not e.get('trash'):
+            if (not e['creature'] or (i['map'], _norm(e['name'])) in instead) and not e.get('trash'):
                 e['creature'] = stand_in.get((i['map'], _norm(e['name'])), 0)
                 if not e['creature']:
                     report.append(f"  no model: {i['name']} / {e['name']} (journal_chests.json, models)")

@@ -8,6 +8,7 @@
     {"encounter_label": "Faction Champions", "map": 649, "creature": 34458, "why": "Gorgrim Shadowcleave, one of them"},
     {"encounter_label": "Grand Champions", "map": 650, "creature": 34705, "why": "Marshal Jacob Alerius, one of them"},
     {"encounter_label": "Argent Champion", "map": 650, "creature": 35119, "why": "Eadric the Pure, one of the two"},
+    {"encounter_label": "The Illidari Council", "map": 564, "creature": 22949, "instead": true, "why": "Gathios, one of the four: the encounter's own creature 23426 is an invisible controller"},
     {"encounter_label": "Escaped from Arthas", "map": 668, "creature": 36954, "why": "the Lich King of the chase"}
   ],
   "chests": [

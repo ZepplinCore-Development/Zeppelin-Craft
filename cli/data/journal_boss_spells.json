@@ -488,7 +488,7 @@
       "40932": "on the ground once both Flames are dead, every 24 sec",
       "40506": "60 sec after he lands, and again later",
       "41142": "in Demon Form, every 2 sec",
-      "40695": "below 30% health, 30 sec after Maiev joins, then every 45 sec"
+      "40695": "below 30% health, 30 sec into each ground part"
     },
     "npc_flame_of_azzinoth": {
       "39869": "when it is over 30 yards from its blade"
@@ -1051,7 +1051,9 @@
     },
     "boss_essence_of_desire": {
       "41350": "the whole time",
-      "41426": "every 1.2 sec"
+      "41426": "every 1.2 sec",
+      "41410": "every 31 sec, if it is not casting Spirit Shock at that moment",
+      "41431": "every 15 sec, if it is not casting Spirit Shock at that moment"
     },
     "boss_essence_of_anger": {
       "41337": "the whole time",
@@ -1080,7 +1082,10 @@
     "boss_high_nethermancer_zerevor": {
       "41341": null,
       "41478": "on pull, then keeps it up",
-      "41524": "every 10 sec, if a player is within 10 yards"
+      "41524": "every 14-20 sec, if a player is within 10 yards",
+      "41483": "about every 5 sec",
+      "41482": "about every 65 sec",
+      "41481": "about every 65 sec"
     },
     "boss_lady_malande": {
       "41341": null
@@ -1104,7 +1109,7 @@
       "43689": null,
       "40834": null,
       "40832": "on the ground, every 26-35 sec",
-      "40904": "on the ground, every 32 sec",
+      "40904": "on the ground, every 32 sec; after his flight once in each ground part",
       "41917": "on the ground, every 25-30 sec",
       "40598": "in the air, every 2.4 sec",
       "40585": "in the air, at some of his stops",
@@ -1113,7 +1118,7 @@
       "41117": "30 sec into Demon Form",
       "41078": "in Demon Form, every 2.5 sec",
       "41126": "in Demon Form, every 19.5 sec",
-      "40683": "below 30% health, every 100 sec",
+      "40683": "below 30% health, 40 sec into each ground part, unless the trap catches him first",
       "40693": null,
       "45078": "after 25 min"
     },
@@ -2829,7 +2834,7 @@
       "text": "Holds all players for $40647d while Maiev Shadowsong arrives. She fights him from then on."
     },
     "40683": {
-      "text": "Deals 50% more Physical damage and attacks 30% faster for $40683d."
+      "text": "Deals 50% more damage and attacks 30% faster for $40683d."
     },
     "40695": {
       "name": "Cage Trap",
