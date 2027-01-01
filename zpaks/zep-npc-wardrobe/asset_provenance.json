@@ -1058,6 +1058,12 @@
    "sha256": "180f0ca5fef27b281560c8e01b93cca448f6ac6aba706391eeb79ef624943636"
   },
   {
+   "path": "Textures/BakedNpcTextures/CreatureDisplayExtra-900543_HD.blp",
+   "kind": "bake",
+   "display": 900543,
+   "sha256": "7cb50ae67738c9aeb742f3311342873a81462b292f5ade4db674a15a254ca879"
+  },
+  {
    "path": "Textures/BakedNpcTextures/CreatureDisplayExtra-900610_HD.blp",
    "kind": "bake",
    "display": 900610,

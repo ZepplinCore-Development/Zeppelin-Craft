@@ -532,3 +532,30 @@ INSERT INTO creature_template_addon SET
   entry = 902242,
   mount = 23383,
   bytes2 = 1;
+
+-- the Bat Rider Guard's own Horde troll (15242, Thrallmar) on the same bat as the Gurubashi rider
+
+DELETE FROM creature_template WHERE entry = 902243;
+INSERT INTO creature_template SET
+  `entry` = 902243,
+  `name` = 'F-220 Bat Rider Guard',
+  `subname` = 'rider preview, display 900543',
+  `minlevel` = 60,
+  `maxlevel` = 60,
+  `faction` = 35,
+  `unit_class` = 1,
+  `type` = 7,
+  `type_flags` = 2048;
+DELETE FROM creature_template_model WHERE CreatureID = 902243;
+INSERT INTO creature_template_model SET
+  CreatureID = 902243,
+  Idx = 0,
+  CreatureDisplayID = 900543,
+  DisplayScale = 1,
+  Probability = 1,
+  VerifiedBuild = 0;
+DELETE FROM creature_template_addon WHERE entry = 902243;
+INSERT INTO creature_template_addon SET
+  entry = 902243,
+  mount = 15303,
+  bytes2 = 1;

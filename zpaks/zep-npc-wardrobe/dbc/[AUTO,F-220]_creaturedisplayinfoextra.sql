@@ -50,6 +50,31 @@ INSERT INTO `creaturedisplayinfoextra` SET
   `can_equip` = 0,
   `texture` = 'CreatureDisplayExtra-900501_HD.blp';
 
+-- f220_bat_rider_guard: male
+DELETE FROM `creaturedisplayinfoextra` WHERE `id` = 900543;
+INSERT INTO `creaturedisplayinfoextra` SET
+  `id` = 900543,
+  `race` = 8,
+  `gender` = 0,
+  `skin_color` = 1,
+  `face_type` = 2,
+  `hair_style` = 3,
+  `hair_color` = 1,
+  `facial_hair` = 3,
+  `helm_id` = 0,
+  `shoulders_id` = 210000,
+  `shirt_id` = 0,
+  `chest_id` = 210001,
+  `belt_id` = 210003,
+  `legs_id` = 210004,
+  `boots_id` = 210005,
+  `wrists_id` = 0,
+  `gloves_id` = 210002,
+  `tabard_id` = 210217,
+  `cape_id` = 0,
+  `can_equip` = 0,
+  `texture` = 'CreatureDisplayExtra-900543_HD.blp';
+
 -- f220_felbat_trollbatriderskin_male_look: male
 DELETE FROM `creaturedisplayinfoextra` WHERE `id` = 900503;
 INSERT INTO `creaturedisplayinfoextra` SET

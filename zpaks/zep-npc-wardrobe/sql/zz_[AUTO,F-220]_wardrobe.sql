@@ -18,6 +18,15 @@ INSERT INTO creature_model_info SET
   DisplayID_Other_Gender = 0,
   VerifiedBuild = 0;
 
+DELETE FROM creature_model_info WHERE DisplayID = 900543;
+INSERT INTO creature_model_info SET
+  DisplayID = 900543,
+  BoundingRadius = 0.306,
+  CombatReach = 1.5,
+  Gender = 0,
+  DisplayID_Other_Gender = 0,
+  VerifiedBuild = 0;
+
 DELETE FROM creature_model_info WHERE DisplayID = 900503;
 INSERT INTO creature_model_info SET
   DisplayID = 900503,

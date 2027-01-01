@@ -40,6 +40,26 @@ INSERT INTO `creaturedisplayinfo` SET
   `creature_geoset_data` = 0,
   `obj_effect_package_id` = 0;
 
+-- f220_bat_rider_guard: model/sound of stock display 4083
+DELETE FROM `creaturedisplayinfo` WHERE `id` = 900543;
+INSERT INTO `creaturedisplayinfo` SET
+  `id` = 900543,
+  `model_id` = 185,
+  `sound_id` = 0,
+  `extended_display_info_id` = 900543,
+  `creature_model_scale` = 1.0,
+  `creature_model_alpha` = 255,
+  `texture_variation_1` = '',
+  `texture_variation_2` = '',
+  `texture_variation_3` = '',
+  `portrait_texture_name` = '',
+  `blood_level` = 1,
+  `blood_id` = 0,
+  `npc_sound_id` = 78,
+  `praticle_color_id` = 0,
+  `creature_geoset_data` = 0,
+  `obj_effect_package_id` = 0;
+
 -- f220_felbat_trollbatriderskin_male_look: model/sound of stock display 4083
 DELETE FROM `creaturedisplayinfo` WHERE `id` = 900503;
 INSERT INTO `creaturedisplayinfo` SET

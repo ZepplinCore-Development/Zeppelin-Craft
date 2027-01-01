@@ -1,0 +1,32 @@
+{
+  "task": "F-220",
+  "name": "f220_bat_rider_guard",
+  "kind": "unique",
+  "race": 8,
+  "_comment": "ACF-220 Bat Rider Guard (15242, Thrallmar): a Horde troll in the Orgrimmar guard set with the Thrallmar tabard, on bat 15303. Hand-made (not written by f220_gen_riders.py).",
+  "outfit": {
+    "items": {
+      "shoulders": 118366,
+      "chest": 118367,
+      "gloves": 118368,
+      "belt": 118369,
+      "legs": 118370,
+      "boots": 118371,
+      "tabard": 24004
+    }
+  },
+  "appearance": {
+    "gender": 0,
+    "skin_color": 1,
+    "face_type": 2,
+    "hair_style": 3,
+    "hair_color": 1,
+    "facial_hair": 3
+  },
+  "base_display": {
+    "0": 4083
+  },
+  "display_ids": [
+    900543
+  ]
+}
