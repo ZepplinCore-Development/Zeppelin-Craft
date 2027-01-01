@@ -63,6 +63,7 @@
     604,
     608,
     615,
+    616,
     619,
     632,
     650,
@@ -75,6 +76,7 @@
     564,
     568,
     615,
+    616,
     "533/0",
     "533/2"
   ],
@@ -409,6 +411,13 @@
       "Tenebron": {
         "Tenebron": 30452,
         "Twilight Whelp": 30890
+      }
+    },
+    "616": {
+      "Malygos": {
+        "Malygos": 28859,
+        "Nexus Lord": 30245,
+        "Scion of Eternity": 30249
       }
     }
   },
@@ -772,6 +781,13 @@
     },
     "30449": {
       "57874": "30 sec after the pull, then 30 sec after each Disciple dies"
+    },
+    "28859": {
+      "56152": "phase 1: 10-15 sec after he lands, then every 20-30 sec",
+      "59099": "phase 3: when the last Nexus Lord and Scion are dead"
+    },
+    "30245": {
+      "61421": "when a Nexus Lord or a Scion dies"
     }
   },
   "timing": {
@@ -1754,6 +1770,29 @@
     },
     "30890": {
       "60708": "within the first 15 sec, then every 15 sec"
+    },
+    "28859": {
+      "56046": null,
+      "55873": null,
+      "56105": null,
+      "60939": null,
+      "60936": null,
+      "56272": "phase 1: 9-12 sec after he lands, then every 12-15 sec",
+      "61693": "phase 1: 2-5 sec after he lands, then every 10-15 sec; phases 2 and 3: after 12-15 sec, then every 10-15 sec",
+      "56237": "phase 1: 30 sec after he lands, then 60 sec after each one ends",
+      "56430": "phase 2: 8 sec after the adds come, then every 15 sec, not around a Surge of Power",
+      "56505": "phase 2: about 1 min after the adds come, then about every 70 sec",
+      "57432": "phase 3: every 3 sec",
+      "57430": "phase 3: after 1-4 sec, then every 12 sec",
+      "57407": "phase 3: after 4-7 sec, then every 7 sec",
+      "64238": "10 min after he lands"
+    },
+    "30245": {
+      "57058": "3-10 sec after it attacks, then every 10-15 sec",
+      "57060": "8-14 sec after it attacks, then every 20-30 sec"
+    },
+    "30249": {
+      "56397": "20-25 sec after it comes, then every 5-8 sec"
     }
   },
   "page_texts": {
@@ -3067,6 +3106,88 @@
       },
       "60708": {
         "text": "Reduces the armor of the player it is fighting by 1500 for $60708d. Stacks up to 10 times."
+      }
+    },
+    "616": {
+      "56272": {
+        "text": "After a 1 sec cast, everyone in front of him within 40 yards takes $56272s1 Arcane and Frost damage. 5 sec later each of them explodes: $56279s1 more to them and to all players within 10 yards.",
+        "by": {
+          "1": {
+            "text": "After a 1 sec cast, everyone in front of him within 40 yards takes $60072s1 Arcane and Frost damage. 5 sec later each of them explodes: $61079s1 more to them and to all players within 10 yards.",
+            "like": 60072
+          }
+        }
+      },
+      "61693": {
+        "text": "Magic missiles hit five random players for $61693s1 Arcane damage each. In phase 3 they can hit the drakes.",
+        "by": {
+          "1": {
+            "text": "Magic missiles hit twelve random players for $61694s1 Arcane damage each. In phase 3 they can hit the drakes.",
+            "like": 61694
+          }
+        }
+      },
+      "56152": {
+        "text": "A spark flies towards him from one of four portals. If it comes within 12 yards of him, he deals $56152s1% more damage for $56152d. If it is killed first, players within 8 yards of where it fell deal $55849s1% more damage, for 1 min. Sparks stand still during a Vortex."
+      },
+      "56237": {
+        "text": "He flies up and pulls all players into a whirl for 10 sec: $56256s2 Arcane damage every sec. Then they drop back to the floor. He cannot be brought into phase 2 meanwhile.",
+        "like": 55853
+      },
+      "56430": {
+        "name": "Arcane Overload",
+        "text": "A bomb lands on a random spot of the platform: $56431s1 Arcane damage to players within 10 yards, who are thrown back. It leaves a field for 45 sec: players within 12 yards of its middle take 50% less magic damage. Players on a Hover Disk are not hit.",
+        "like": 56438
+      },
+      "56505": {
+        "text": "He flies to the middle and, after a 3 sec cast, all players take $56548s1 Arcane damage every sec for 5 sec. Players on a Hover Disk take none."
+      },
+      "59099": {
+        "name": "The Platform Breaks",
+        "text": "He destroys the platform and everyone falls. Each living player lands on a Wyrmrest Skytalon, a red drake with abilities of its own, and fights him from its back.",
+        "like": 0,
+        "icon": 57403
+      },
+      "57432": {
+        "text": "Deals $57432s1 Arcane damage to every drake within 30 yards of him."
+      },
+      "57430": {
+        "text": "A field appears at a random target and stays for 20 sec. Drakes within 30 yards of it take $57429s1 Arcane damage every sec."
+      },
+      "57407": {
+        "text": "He warns one random player. 3 sec later a beam deals $57407s1 Arcane damage to their drake every half sec for 3 sec.",
+        "by": {
+          "1": {
+            "text": "He warns three random players. 3 sec later a beam deals $60936s1 Arcane damage to each of their drakes every half sec for 3 sec.",
+            "like": 60936
+          }
+        },
+        "name": "Surge of Power (phase 3)"
+      },
+      "64238": {
+        "text": "Deals $64238s1% more damage and attacks $64238s2% faster."
+      },
+      "57058": {
+        "text": "Deals $57058s1 Arcane damage to the player it is fighting.",
+        "by": {
+          "1": {
+            "text": "Deals $60073s1 Arcane damage to the player it is fighting.",
+            "like": 60073
+          }
+        }
+      },
+      "57060": {
+        "text": "Attacks and moves 100% faster for $57060d."
+      },
+      "61421": {
+        "name": "Hover Disk",
+        "text": "Its disk sinks to the floor and a player can ride it: to reach the Scions in the air, and to be safe from Surge of Power and the bombs.",
+        "like": 0,
+        "icon": 57403
+      },
+      "56397": {
+        "text": "Deals $63934s1 Arcane damage to a random player who is not on a Hover Disk. The Scions circle above the platform and never land.",
+        "like": 63934
       }
     }
   },
