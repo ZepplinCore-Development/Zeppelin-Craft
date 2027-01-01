@@ -242,3 +242,44 @@ def wardrobe_fel_orc_bake(extra_id, tone, name, out):
     else:   # same byte count after a rebake: --parse-build would keep the old parsed copy
         (mpq / 'parsed-assets' / 'TEXTURES' / 'BAKEDNPCTEXTURES' / f'{name}.blp'.upper()).unlink(missing_ok=True)
     click.echo(f'{dest}')
+
+
+@wardrobe.command('extra-bake')
+@click.argument('extra_ids', type=int, nargs=-1, required=True)
+@click.option('--out', type=click.Path(file_okay=False, path_type=Path),
+              help='Write PNG + BLP here for a look, not into zep-npc-wardrobe')
+def wardrobe_extra_bake(extra_ids, out):
+    """Bake plain character NPCs from their own CreatureDisplayInfoExtra rows (ACT-216).
+
+    Some stock rows name no bake at all. The client then never sets the body texture, so the NPC draws without skin
+    or clothes. This composes the live row (HD skin, face, hair, items) to <CreatureDisplayExtra-id_HD>.blp.
+    The row must then name it: texture = 'CreatureDisplayExtra-<id>_HD.blp'.
+
+    \b
+    Example:
+        zep wardrobe extra-bake 10565 10566 --out /tmp/look
+        zep wardrobe extra-bake 10565 10566 ; zep build patch-mpq -p Z --parse-build
+    """
+    from lib.wardrobe import blp, extra_bake
+    from lib.wardrobe.compositor import FileResolver
+    q = _dbc_query_fn('live')
+    res = FileResolver(list(EXTERNAL_ROOTS))
+    idi = lambda did: next(iter(q(f'SELECT * FROM itemdisplayinfo WHERE id = {did}')), None)   # noqa: E731
+    mpq = CRAFT_ROOT / 'zpaks' / 'zep-npc-wardrobe' / 'mpq'
+    for extra_id in extra_ids:
+        rows = q(f'SELECT * FROM creaturedisplayinfoextra WHERE id = {extra_id}')
+        if not rows:
+            raise click.ClickException(f'no CreatureDisplayInfoExtra row {extra_id}')
+        sections = extra_bake.charsection_fn(q, int(rows[0]['race']), int(rows[0]['gender']))
+        img, log, problems = extra_bake.bake_extra(rows[0], sections, idi, res)
+        for line in log + [f'PROBLEM {p}' for p in problems]:
+            click.echo(f'  {line}')
+        name = f'CreatureDisplayExtra-{extra_id}_HD'
+        dest = (out or mpq / 'source-assets' / 'Textures' / 'BakedNpcTextures') / f'{name}.blp'
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        blp.write_blp_dxt(img, dest)
+        if out:
+            img.convert('RGB').save(dest.with_suffix('.png'))
+        else:   # same byte count after a rebake: --parse-build would keep the old parsed copy
+            (mpq / 'parsed-assets' / 'TEXTURES' / 'BAKEDNPCTEXTURES' / f'{name}.blp'.upper()).unlink(missing_ok=True)
+        click.echo(f'{dest}')

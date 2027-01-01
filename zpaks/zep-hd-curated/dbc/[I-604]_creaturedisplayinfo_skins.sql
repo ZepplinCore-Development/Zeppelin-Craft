@@ -53,3 +53,113 @@ UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'WolfSkinArctic' WHERE 
 
 -- Dreadsteed Spirit: no silver skin exists for the gorgon101 mesh, so it takes the Dreadsteed's own (14552, 14554 ...)
 UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'HorseSkinEvilRed' WHERE `id` = 14553;
+
+-- Displays no creature template uses (ACT-216): still on the stock skin name their HD mesh's folder does not have.
+-- They take the pack's own row for the display; where the pack uses another mesh, the matching set of the mesh we ship.
+-- amanitrollmalc
+UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'TrollSkinJungleBloodScalpMelee_armorcolor', `texture_variation_2` = 'TrollSkinJungleBloodScalpMelee_skincolor', `texture_variation_3` = 'TrollSkinJungleBloodScalpMelee_haircolor' WHERE `id` = 42;
+UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'TrollSkinJungleBloodScalpMelee_armorcolor', `texture_variation_2` = 'TrollSkinJungleBloodScalpMelee_skincolor', `texture_variation_3` = 'TrollSkinJungleBloodScalpMelee_haircolor' WHERE `id` = 1152;
+UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'TrollSkinJungleBloodScalpMelee_armorcolor', `texture_variation_2` = 'TrollSkinJungleBloodScalpMelee_skincolor', `texture_variation_3` = 'TrollSkinJungleBloodScalpMelee_haircolor' WHERE `id` = 1153;
+UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'TrollSkinJungleBloodScalpMelee_armorcolor', `texture_variation_2` = 'TrollSkinJungleBloodScalpMelee_skincolor', `texture_variation_3` = 'TrollSkinJungleBloodScalpMelee_haircolor' WHERE `id` = 1155;
+-- amanitrollmalc
+UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'TrollSkinGreen_armorcolor', `texture_variation_2` = 'TrollSkinGreen_skincolor', `texture_variation_3` = 'TrollSkinGreen_haircolor' WHERE `id` = 194;
+-- amanitrollmale
+UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'TrollSkinJungleSplitSkullMelee_armorcolor', `texture_variation_2` = 'TrollSkinJungleSplitSkullMelee_skincolor', `texture_variation_3` = 'TrollSkinJungleSplitSkullMelee_haircolor' WHERE `id` = 316;
+UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'TrollSkinJungleSplitSkullMelee_armorcolor', `texture_variation_2` = 'TrollSkinJungleSplitSkullMelee_skincolor', `texture_variation_3` = 'TrollSkinJungleSplitSkullMelee_haircolor' WHERE `id` = 634;
+UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'TrollSkinJungleSplitSkullMelee_armorcolor', `texture_variation_2` = 'TrollSkinJungleSplitSkullMelee_skincolor', `texture_variation_3` = 'TrollSkinJungleSplitSkullMelee_haircolor' WHERE `id` = 25702;
+-- amanitrollmalc
+UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'TrollSkinJungleSplitSkullCaster_armorcolor', `texture_variation_2` = 'TrollSkinJungleSplitSkullCaster_skincolor', `texture_variation_3` = 'TrollSkinJungleSplitSkullCaster_haircolor' WHERE `id` = 317;
+UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'TrollSkinJungleSplitSkullCaster_armorcolor', `texture_variation_2` = 'TrollSkinJungleSplitSkullCaster_skincolor', `texture_variation_3` = 'TrollSkinJungleSplitSkullCaster_haircolor' WHERE `id` = 692;
+-- amanitrollmals
+UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'TrollSkinJungleSplitSkullScout_armorcolor', `texture_variation_2` = 'TrollSkinJungleSplitSkullScout_skincolor', `texture_variation_3` = 'TrollSkinJungleSplitSkullScout_haircolor' WHERE `id` = 337;
+-- amanitrollmalb
+UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'TrollSkinJungleBloodScalpBoss_armorcolor', `texture_variation_2` = 'TrollSkinJungleBloodScalpBoss_skincolor', `texture_variation_3` = 'TrollSkinJungleBloodScalpBoss_haircolor' WHERE `id` = 591;
+UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'TrollSkinJungleBloodScalpBoss_armorcolor', `texture_variation_2` = 'TrollSkinJungleBloodScalpBoss_skincolor', `texture_variation_3` = 'TrollSkinJungleBloodScalpBoss_haircolor' WHERE `id` = 693;
+UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'TrollSkinJungleBloodScalpBoss_armorcolor', `texture_variation_2` = 'TrollSkinJungleBloodScalpBoss_skincolor', `texture_variation_3` = 'TrollSkinJungleBloodScalpBoss_haircolor' WHERE `id` = 1262;
+-- amanitrollmalb
+UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'TrollSkinJungleSplitSkullBoss_armorcolor', `texture_variation_2` = 'TrollSkinJungleSplitSkullBoss_skincolor', `texture_variation_3` = 'TrollSkinJungleSplitSkullBoss_haircolor' WHERE `id` = 593;
+UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'TrollSkinJungleSplitSkullBoss_armorcolor', `texture_variation_2` = 'TrollSkinJungleSplitSkullBoss_skincolor', `texture_variation_3` = 'TrollSkinJungleSplitSkullBoss_haircolor' WHERE `id` = 691;
+-- amanitrollmalc
+UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'TrollSkinArcticFrostManeScout_armorcolor', `texture_variation_2` = 'TrollSkinArcticFrostManeScout_skincolor', `texture_variation_3` = 'TrollSkinArcticFrostManeScout_haircolor' WHERE `id` = 605;
+UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'TrollSkinArcticFrostManeScout_armorcolor', `texture_variation_2` = 'TrollSkinArcticFrostManeScout_skincolor', `texture_variation_3` = 'TrollSkinArcticFrostManeScout_haircolor' WHERE `id` = 742;
+UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'TrollSkinArcticFrostManeScout_armorcolor', `texture_variation_2` = 'TrollSkinArcticFrostManeScout_skincolor', `texture_variation_3` = 'TrollSkinArcticFrostManeScout_haircolor' WHERE `id` = 743;
+UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'TrollSkinArcticFrostManeScout_armorcolor', `texture_variation_2` = 'TrollSkinArcticFrostManeScout_skincolor', `texture_variation_3` = 'TrollSkinArcticFrostManeScout_haircolor' WHERE `id` = 1031;
+UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'TrollSkinArcticFrostManeScout_armorcolor', `texture_variation_2` = 'TrollSkinArcticFrostManeScout_skincolor', `texture_variation_3` = 'TrollSkinArcticFrostManeScout_haircolor' WHERE `id` = 10316;
+UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'TrollSkinArcticFrostManeScout_armorcolor', `texture_variation_2` = 'TrollSkinArcticFrostManeScout_skincolor', `texture_variation_3` = 'TrollSkinArcticFrostManeScout_haircolor' WHERE `id` = 10319;
+-- amanitrollmalc
+UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'TrollSkinArcticFrostManeMelee_armorcolor', `texture_variation_2` = 'TrollSkinArcticFrostManeMelee_skincolor', `texture_variation_3` = 'TrollSkinArcticFrostManeMelee_haircolor' WHERE `id` = 636;
+UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'TrollSkinArcticFrostManeMelee_armorcolor', `texture_variation_2` = 'TrollSkinArcticFrostManeMelee_skincolor', `texture_variation_3` = 'TrollSkinArcticFrostManeMelee_haircolor' WHERE `id` = 23898;
+UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'TrollSkinArcticFrostManeMelee_armorcolor', `texture_variation_2` = 'TrollSkinArcticFrostManeMelee_skincolor', `texture_variation_3` = 'TrollSkinArcticFrostManeMelee_haircolor' WHERE `id` = 24042;
+-- amanitrollmalc
+UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'TrollSkinArcticFrostManeCaster_armorcolor', `texture_variation_2` = 'TrollSkinArcticFrostManeCaster_skincolor', `texture_variation_3` = 'TrollSkinArcticFrostManeCaster_haircolor' WHERE `id` = 661;
+UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'TrollSkinArcticFrostManeCaster_armorcolor', `texture_variation_2` = 'TrollSkinArcticFrostManeCaster_skincolor', `texture_variation_3` = 'TrollSkinArcticFrostManeCaster_haircolor' WHERE `id` = 1032;
+UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'TrollSkinArcticFrostManeCaster_armorcolor', `texture_variation_2` = 'TrollSkinArcticFrostManeCaster_skincolor', `texture_variation_3` = 'TrollSkinArcticFrostManeCaster_haircolor' WHERE `id` = 23871;
+UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'TrollSkinArcticFrostManeCaster_armorcolor', `texture_variation_2` = 'TrollSkinArcticFrostManeCaster_skincolor', `texture_variation_3` = 'TrollSkinArcticFrostManeCaster_haircolor' WHERE `id` = 24040;
+UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'TrollSkinArcticFrostManeCaster_armorcolor', `texture_variation_2` = 'TrollSkinArcticFrostManeCaster_skincolor', `texture_variation_3` = 'TrollSkinArcticFrostManeCaster_haircolor' WHERE `id` = 24156;
+UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'TrollSkinArcticFrostManeCaster_armorcolor', `texture_variation_2` = 'TrollSkinArcticFrostManeCaster_skincolor', `texture_variation_3` = 'TrollSkinArcticFrostManeCaster_haircolor' WHERE `id` = 24221;
+UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'TrollSkinArcticFrostManeCaster_armorcolor', `texture_variation_2` = 'TrollSkinArcticFrostManeCaster_skincolor', `texture_variation_3` = 'TrollSkinArcticFrostManeCaster_haircolor' WHERE `id` = 24396;
+-- amanitrollmalc
+UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'TrollSkinJungleBloodScalpScout_armorcolor', `texture_variation_2` = 'TrollSkinJungleBloodScalpScout_skincolor', `texture_variation_3` = 'TrollSkinJungleBloodScalpScout_haircolor' WHERE `id` = 1110;
+UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'TrollSkinJungleBloodScalpScout_armorcolor', `texture_variation_2` = 'TrollSkinJungleBloodScalpScout_skincolor', `texture_variation_3` = 'TrollSkinJungleBloodScalpScout_haircolor' WHERE `id` = 1114;
+UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'TrollSkinJungleBloodScalpScout_armorcolor', `texture_variation_2` = 'TrollSkinJungleBloodScalpScout_skincolor', `texture_variation_3` = 'TrollSkinJungleBloodScalpScout_haircolor' WHERE `id` = 1144;
+UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'TrollSkinJungleBloodScalpScout_armorcolor', `texture_variation_2` = 'TrollSkinJungleBloodScalpScout_skincolor', `texture_variation_3` = 'TrollSkinJungleBloodScalpScout_haircolor' WHERE `id` = 1151;
+UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'TrollSkinJungleBloodScalpScout_armorcolor', `texture_variation_2` = 'TrollSkinJungleBloodScalpScout_skincolor', `texture_variation_3` = 'TrollSkinJungleBloodScalpScout_haircolor' WHERE `id` = 1154;
+-- amanitrollmalc
+UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'TrollSkinJungleBloodScalpCaster_armorcolor', `texture_variation_2` = 'TrollSkinJungleBloodScalpCaster_skincolor', `texture_variation_3` = 'TrollSkinJungleBloodScalpCaster_haircolor' WHERE `id` = 1115;
+UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'TrollSkinJungleBloodScalpCaster_armorcolor', `texture_variation_2` = 'TrollSkinJungleBloodScalpCaster_skincolor', `texture_variation_3` = 'TrollSkinJungleBloodScalpCaster_haircolor' WHERE `id` = 1142;
+UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'TrollSkinJungleBloodScalpCaster_armorcolor', `texture_variation_2` = 'TrollSkinJungleBloodScalpCaster_skincolor', `texture_variation_3` = 'TrollSkinJungleBloodScalpCaster_haircolor' WHERE `id` = 1143;
+UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'TrollSkinJungleBloodScalpCaster_armorcolor', `texture_variation_2` = 'TrollSkinJungleBloodScalpCaster_skincolor', `texture_variation_3` = 'TrollSkinJungleBloodScalpCaster_haircolor' WHERE `id` = 1156;
+-- NorthrendDragon
+UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'DragonSkin1Red', `texture_variation_2` = 'DragonSkin2Red', `texture_variation_3` = 'DragonSkin3Red' WHERE `id` = 1686;
+-- RidingRaptor
+UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'RidingRaptorSkinTomato', `texture_variation_2` = '', `texture_variation_3` = '' WHERE `id` = 6470;
+-- PvPRidingRaptor
+UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'PvPRidingRaptorSkinBlack', `texture_variation_2` = 'SkinDarkBlack', `texture_variation_3` = 'SkinBlack1' WHERE `id` = 14340;
+-- PvPRidingRaptor
+UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'PvPRidingRaptorSkinCrimson', `texture_variation_2` = 'SkinYellow', `texture_variation_3` = 'SkinCrimson1' WHERE `id` = 14341;
+-- PvPRidingRaptor
+UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'PvPRidingRaptorSkinWhite', `texture_variation_2` = 'SkinDarkBlack', `texture_variation_3` = 'SkinWHite1' WHERE `id` = 14345;
+-- UndeadHorseNew
+UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'UndeadHorseNew', `texture_variation_2` = 'UndeadHorseNew2', `texture_variation_3` = '' WHERE `id` = 16039;
+UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'UndeadHorseNew', `texture_variation_2` = 'UndeadHorseNew2', `texture_variation_3` = '' WHERE `id` = 16045;
+-- arcanegolem2
+UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'arcanegolem2_frost', `texture_variation_2` = '', `texture_variation_3` = '' WHERE `id` = 16349;
+UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'arcanegolem2_frost', `texture_variation_2` = '', `texture_variation_3` = '' WHERE `id` = 17526;
+UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'arcanegolem2_frost', `texture_variation_2` = '', `texture_variation_3` = '' WHERE `id` = 19659;
+-- arcanegolem2
+UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'arcanegolem2_purple', `texture_variation_2` = '', `texture_variation_3` = '' WHERE `id` = 16953;
+-- bogbeast2
+UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'bogbeast2_green', `texture_variation_2` = 'bogbeast2_plants_green', `texture_variation_3` = 'bogbeast2_hair_green' WHERE `id` = 18315;
+UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'bogbeast2_green', `texture_variation_2` = 'bogbeast2_plants_green', `texture_variation_3` = 'bogbeast2_hair_green' WHERE `id` = 18317;
+-- kodobeastpvpt2
+UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'BlackWarKodo_skin', `texture_variation_2` = 'BlackWarKodo_armor', `texture_variation_3` = '' WHERE `id` = 19027;
+UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'BlackWarKodo_skin', `texture_variation_2` = 'BlackWarKodo_armor', `texture_variation_3` = '' WHERE `id` = 23484;
+UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'BlackWarKodo_skin', `texture_variation_2` = 'BlackWarKodo_armor', `texture_variation_3` = '' WHERE `id` = 23997;
+-- hawkstrider2_mount_noarmor
+UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'HawkStrider2_red_purple', `texture_variation_2` = 'HawkStrider2_armor_gold_red', `texture_variation_3` = '' WHERE `id` = 21147;
+-- amanitrollmalb
+UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'TrollSkinArcticFrostManeBoss_armorcolor', `texture_variation_2` = 'TrollSkinArcticFrostManeBoss_skincolor', `texture_variation_3` = 'TrollSkinArcticFrostManeBoss_haircolor' WHERE `id` = 24041;
+UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'TrollSkinArcticFrostManeBoss_armorcolor', `texture_variation_2` = 'TrollSkinArcticFrostManeBoss_skincolor', `texture_variation_3` = 'TrollSkinArcticFrostManeBoss_haircolor' WHERE `id` = 27455;
+UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'TrollSkinArcticFrostManeBoss_armorcolor', `texture_variation_2` = 'TrollSkinArcticFrostManeBoss_skincolor', `texture_variation_3` = 'TrollSkinArcticFrostManeBoss_haircolor' WHERE `id` = 27459;
+UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'TrollSkinArcticFrostManeBoss_armorcolor', `texture_variation_2` = 'TrollSkinArcticFrostManeBoss_skincolor', `texture_variation_3` = 'TrollSkinArcticFrostManeBoss_haircolor' WHERE `id` = 27461;
+-- amanitrollmalc
+UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'TrollSkinJungleSplitSkullMelee_armorcolor', `texture_variation_2` = 'TrollSkinJungleSplitSkullMelee_skincolor', `texture_variation_3` = 'TrollSkinJungleSplitSkullMelee_haircolor' WHERE `id` = 24186;
+-- arcanegolem2
+UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'arcanegolem2_black', `texture_variation_2` = '', `texture_variation_3` = '' WHERE `id` = 25031;
+-- DragonSpawnCaster2
+UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'dragonspawn2caster_body_bluenexus', `texture_variation_2` = 'dragonspawn2caster_armor_blue', `texture_variation_3` = '' WHERE `id` = 25246;
+-- amanitrollmale
+UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'TrollSkinArcticFrostManeMelee_armorcolor', `texture_variation_2` = 'TrollSkinArcticFrostManeMelee_skincolor', `texture_variation_3` = 'TrollSkinArcticFrostManeMelee_haircolor' WHERE `id` = 25259;
+-- revenant2_fire
+UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'revenant2_fire_body_yellow', `texture_variation_2` = 'revenant2_fire_glow_yellow', `texture_variation_3` = 'revenant2_fire_weapon_yellow' WHERE `id` = 25720;
+UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'revenant2_fire_body_yellow', `texture_variation_2` = 'revenant2_fire_glow_yellow', `texture_variation_3` = 'revenant2_fire_weapon_yellow' WHERE `id` = 25721;
+-- skeletonmale
+UPDATE `creaturedisplayinfo` SET `texture_variation_1` = 'skeleton2_bog', `texture_variation_2` = '', `texture_variation_3` = '' WHERE `id` = 27791;
+
+-- Character displays whose CreatureDisplayInfoExtra row stock does not have (no body texture at all): the nearest
+-- row of the same race and sex. 23886 and 29323 get their own row in zep-npc-wardrobe [I-604]_creaturedisplayinfoextra.sql
+UPDATE `creaturedisplayinfo` SET `extended_display_info_id` = 14041 WHERE `id` = 20392;  -- orc woman, as 20391
+UPDATE `creaturedisplayinfo` SET `extended_display_info_id` = 14943 WHERE `id` = 21951;  -- vrykul man in plain clothes
+UPDATE `creaturedisplayinfo` SET `extended_display_info_id` = 15993 WHERE `id` = 23290;  -- blood elf man, as 23291
+UPDATE `creaturedisplayinfo` SET `extended_display_info_id` = 15988 WHERE `id` = 23296;  -- draenei woman, as 23295
+UPDATE `creaturedisplayinfo` SET `extended_display_info_id` = 16385 WHERE `id` = 23836;  -- troll man in plain clothes

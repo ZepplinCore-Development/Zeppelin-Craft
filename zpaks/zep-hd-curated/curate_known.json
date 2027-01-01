@@ -1,0 +1,1641 @@
+{
+ "_readme": "Curate leftovers that change nothing in the look, sorted by hand (ACT-216). Rules: cli/lib/curate_known.py",
+ "textures": {
+  "creature/airelemental/airelemental.m2": {
+   "sha": "f50b52aab9f623cf",
+   "textures": {
+    "creature/airelemental/white8x8.blp": {
+     "why": "in the model's texture list, but no batch, ribbon or particle draws it"
+    }
+   }
+  },
+  "creature/arakkoaoutland/arakkoaoutlans.m2": {
+   "sha": "bed81b3779ca43da",
+   "textures": {
+    "creature/arakkoaoutland/arakkoa_sage_blackhead.blp": {
+     "why": "no batch of this mesh draws skin slot 2",
+     "slots": [
+      2
+     ]
+    },
+    "creature/arakkoaoutland/arakkoa_sage_greenhead.blp": {
+     "why": "no batch of this mesh draws skin slot 2",
+     "slots": [
+      2
+     ]
+    },
+    "creature/arakkoaoutland/arakkoa_sage_whitehead.blp": {
+     "why": "no batch of this mesh draws skin slot 2",
+     "slots": [
+      2
+     ]
+    }
+   }
+  },
+  "creature/arakkoaoutland/arakkoaoutlanw.m2": {
+   "sha": "bed81b3779ca43da",
+   "textures": {
+    "creature/arakkoaoutland/arakkoa_warrior_blackhead.blp": {
+     "why": "no batch of this mesh draws skin slot 2",
+     "slots": [
+      2
+     ]
+    }
+   }
+  },
+  "creature/boar/boararmored.m2": {
+   "sha": "c49741d85cd10cdf",
+   "textures": {
+    "creature/boar/armor.blp": {
+     "why": "skin slot 3 is not on this mesh",
+     "slots": [
+      3
+     ]
+    }
+   }
+  },
+  "creature/centaur2_male/centaur2_male_hunter.m2": {
+   "sha": "3bccf39ae52b1cb6",
+   "textures": {
+    "creature/ardenwealddryadmale/ardenwealddryadmale_gear_glow.blp": {
+     "why": "in the model's texture list, but no batch, ribbon or particle draws it"
+    },
+    "creature/ardenwealddryadmale/ardenwealddryadmale_glow.blp": {
+     "why": "in the model's texture list, but no batch, ribbon or particle draws it"
+    },
+    "creature/ardenwealddryadmale/ardenwealddryadmale_plate_ardenweald_d_01_fx1.blp": {
+     "why": "in the model's texture list, but no batch, ribbon or particle draws it"
+    },
+    "creature/ardenwealddryadmale/ardenwealddryadmale_plate_ardenweald_d_01_fx2.blp": {
+     "why": "in the model's texture list, but no batch, ribbon or particle draws it"
+    },
+    "creature/ardenwealddryadmale/armorreflect4.blp": {
+     "why": "in the model's texture list, but no batch, ribbon or particle draws it"
+    },
+    "creature/ardenwealddryadmale/armorreflect_organic01.blp": {
+     "why": "in the model's texture list, but no batch, ribbon or particle draws it"
+    }
+   }
+  },
+  "creature/centaur2female/centaur2female_hunter.m2": {
+   "sha": "082554acced9db36",
+   "textures": {
+    "creature/centaur2female/ardenwealddryadfemale_gear_green.blp": {
+     "why": "in the model's texture list, but no batch, ribbon or particle draws it"
+    }
+   }
+  },
+  "creature/centaur2male/centaur2male_caster.m2": {
+   "sha": "c72fc52424a0bd8b",
+   "textures": {
+    "creature/ardenwealddryadmale/ardenwealddryadmale_gear_glow.blp": {
+     "why": "in the model's texture list, but no batch, ribbon or particle draws it"
+    },
+    "creature/ardenwealddryadmale/ardenwealddryadmale_glow.blp": {
+     "why": "in the model's texture list, but no batch, ribbon or particle draws it"
+    },
+    "creature/ardenwealddryadmale/ardenwealddryadmale_plate_ardenweald_d_01_fx1.blp": {
+     "why": "in the model's texture list, but no batch, ribbon or particle draws it"
+    },
+    "creature/ardenwealddryadmale/ardenwealddryadmale_plate_ardenweald_d_01_fx2.blp": {
+     "why": "in the model's texture list, but no batch, ribbon or particle draws it"
+    },
+    "creature/ardenwealddryadmale/armorreflect4.blp": {
+     "why": "in the model's texture list, but no batch, ribbon or particle draws it"
+    },
+    "creature/ardenwealddryadmale/armorreflect_organic01.blp": {
+     "why": "in the model's texture list, but no batch, ribbon or particle draws it"
+    }
+   }
+  },
+  "creature/centaur2male/centaur2male_hunter.m2": {
+   "sha": "ce2cba89fd172016",
+   "textures": {
+    "creature/ardenwealddryadmale/ardenwealddryadmale_gear_glow.blp": {
+     "why": "in the model's texture list, but no batch, ribbon or particle draws it"
+    },
+    "creature/ardenwealddryadmale/ardenwealddryadmale_glow.blp": {
+     "why": "in the model's texture list, but no batch, ribbon or particle draws it"
+    },
+    "creature/ardenwealddryadmale/ardenwealddryadmale_plate_ardenweald_d_01_fx1.blp": {
+     "why": "in the model's texture list, but no batch, ribbon or particle draws it"
+    },
+    "creature/ardenwealddryadmale/ardenwealddryadmale_plate_ardenweald_d_01_fx2.blp": {
+     "why": "in the model's texture list, but no batch, ribbon or particle draws it"
+    },
+    "creature/ardenwealddryadmale/armorreflect4.blp": {
+     "why": "in the model's texture list, but no batch, ribbon or particle draws it"
+    },
+    "creature/ardenwealddryadmale/armorreflect_organic01.blp": {
+     "why": "in the model's texture list, but no batch, ribbon or particle draws it"
+    }
+   }
+  },
+  "creature/chicken/chicken.m2": {
+   "sha": "41f4f62b07bdc93d",
+   "textures": {
+    "creature/chicken2/armorreflect5.blp": {
+     "why": "in the model's texture list, but no batch, ribbon or particle draws it"
+    }
+   }
+  },
+  "creature/crackelf/crackelfmale.m2": {
+   "sha": "51db2ab784a2950c",
+   "textures": {
+    "creature/crackelf/crackelfskinblack1.blp": {
+     "why": "no batch of this mesh draws skin slot 2",
+     "slots": [
+      2
+     ]
+    }
+   }
+  },
+  "creature/crackelf/crackelfmaleblue.m2": {
+   "sha": "b67cf967776dadcc",
+   "textures": {
+    "creature/crackelf/crackelfskinblue1.blp": {
+     "why": "skin slot 2 paints a body part these displays do not show",
+     "displays": {
+      "22844": 286335505
+     }
+    }
+   }
+  },
+  "creature/crackelf/crackelfmalered.m2": {
+   "sha": "b67cf967776dadcc",
+   "textures": {
+    "creature/crackelf/crackelfskinred1.blp": {
+     "why": "skin slot 2 paints a body part these displays do not show",
+     "displays": {
+      "22845": 286335521
+     }
+    }
+   }
+  },
+  "creature/diemetradon/diemetradon.m2": {
+   "sha": "43d9caf42fbf3f3b",
+   "textures": {
+    "creature/diemetradon2/smoothreflect_round.blp": {
+     "why": "in the model's texture list, but no batch, ribbon or particle draws it"
+    }
+   }
+  },
+  "creature/doomguar2/doomguar2.m2": {
+   "sha": "7d88fa98ebbeaeb4",
+   "textures": {
+    "creature/doomguar2/black.blp": {
+     "why": "skin slot 3 is not on this mesh",
+     "slots": [
+      3
+     ]
+    },
+    "creature/doomguar2/blue.blp": {
+     "why": "skin slot 3 is not on this mesh",
+     "slots": [
+      3
+     ]
+    },
+    "creature/doomguar2/green.blp": {
+     "why": "skin slot 3 is not on this mesh",
+     "slots": [
+      3
+     ]
+    },
+    "creature/doomguar2/outland.blp": {
+     "why": "skin slot 3 is not on this mesh",
+     "slots": [
+      3
+     ]
+    },
+    "creature/doomguar2/purple.blp": {
+     "why": "skin slot 3 is not on this mesh",
+     "slots": [
+      3
+     ]
+    },
+    "creature/doomguar2/yellow.blp": {
+     "why": "skin slot 3 is not on this mesh",
+     "slots": [
+      3
+     ]
+    }
+   }
+  },
+  "creature/dragon_undead/dragon_undead.m2": {
+   "sha": "c06d749e4fa45170",
+   "textures": {
+    "creature/dragon_undead/dragon_undead_5099621.blp": {
+     "why": "in the model's texture list, but no batch, ribbon or particle draws it"
+    },
+    "creature/dragon_undead/dragon_undead_5099622.blp": {
+     "why": "in the model's texture list, but no batch, ribbon or particle draws it"
+    },
+    "creature/dragon_undead/dragon_undead_5099624.blp": {
+     "why": "in the model's texture list, but no batch, ribbon or particle draws it"
+    },
+    "creature/dragon_undead/dragon_undead_5099641.blp": {
+     "why": "in the model's texture list, but no batch, ribbon or particle draws it"
+    },
+    "creature/dragon_undead/dragonskin2emeriss.blp": {
+     "why": "skin slot 2 is not on this mesh",
+     "slots": [
+      2
+     ]
+    },
+    "creature/dragon_undead/dragonskin3emeriss.blp": {
+     "why": "skin slot 3 is not on this mesh",
+     "slots": [
+      3
+     ]
+    }
+   }
+  },
+  "creature/drake2/drake2.m2": {
+   "sha": "24148a4665165587",
+   "textures": {
+    "creature/drake2/drakeskin2.blp": {
+     "why": "no batch of this mesh draws skin slot 2",
+     "slots": [
+      2
+     ]
+    },
+    "creature/drake2/drakeskin3.blp": {
+     "why": "no batch of this mesh draws skin slot 3",
+     "slots": [
+      3
+     ]
+    },
+    "creature/drake2/drakeskinblack2.blp": {
+     "why": "no batch of this mesh draws skin slot 2",
+     "slots": [
+      2
+     ]
+    },
+    "creature/drake2/drakeskinblack3.blp": {
+     "why": "no batch of this mesh draws skin slot 3",
+     "slots": [
+      3
+     ]
+    },
+    "creature/drake2/drakeskinblue2.blp": {
+     "why": "no batch of this mesh draws skin slot 2",
+     "slots": [
+      2
+     ]
+    },
+    "creature/drake2/drakeskinblue3.blp": {
+     "why": "no batch of this mesh draws skin slot 3",
+     "slots": [
+      3
+     ]
+    },
+    "creature/drake2/drakeskinbronze2.blp": {
+     "why": "no batch of this mesh draws skin slot 2",
+     "slots": [
+      2
+     ]
+    },
+    "creature/drake2/drakeskinbronze3.blp": {
+     "why": "no batch of this mesh draws skin slot 3",
+     "slots": [
+      3
+     ]
+    },
+    "creature/drake2/drakeskinred2.blp": {
+     "why": "no batch of this mesh draws skin slot 2",
+     "slots": [
+      2
+     ]
+    },
+    "creature/drake2/drakeskinred3.blp": {
+     "why": "no batch of this mesh draws skin slot 3",
+     "slots": [
+      3
+     ]
+    },
+    "creature/drake2/twilightdrake2purple.blp": {
+     "why": "no batch of this mesh draws skin slot 2",
+     "slots": [
+      2
+     ]
+    },
+    "creature/drake2/twilightdrake3purple.blp": {
+     "why": "no batch of this mesh draws skin slot 3",
+     "slots": [
+      3
+     ]
+    }
+   }
+  },
+  "creature/drakemount2/drakemount2.m2": {
+   "sha": "d0fff69dd6ce823b",
+   "textures": {
+    "creature/drakemount2/drakeskinblack2.blp": {
+     "why": "no batch of this mesh draws skin slot 2",
+     "slots": [
+      2
+     ]
+    },
+    "creature/drakemount2/drakeskinblue2.blp": {
+     "why": "no batch of this mesh draws skin slot 2",
+     "slots": [
+      2
+     ]
+    },
+    "creature/drakemount2/drakeskinbronze2.blp": {
+     "why": "no batch of this mesh draws skin slot 2",
+     "slots": [
+      2
+     ]
+    },
+    "creature/drakemount2/drakeskingreen2.blp": {
+     "why": "no batch of this mesh draws skin slot 2",
+     "slots": [
+      2
+     ]
+    },
+    "creature/drakemount2/drakeskinred2.blp": {
+     "why": "no batch of this mesh draws skin slot 2",
+     "slots": [
+      2
+     ]
+    },
+    "creature/drakemount2/drakeskintwilightgreen_02.blp": {
+     "why": "no batch of this mesh draws skin slot 2",
+     "slots": [
+      2
+     ]
+    },
+    "creature/drakemount2/drakeskinwhite2.blp": {
+     "why": "no batch of this mesh draws skin slot 2",
+     "slots": [
+      2
+     ]
+    }
+   }
+  },
+  "creature/ent2/ent2.m2": {
+   "sha": "c0a733ef3d83fb1e",
+   "textures": {
+    "creature/ent2/botanibrown.blp": {
+     "why": "skin slot 2 is not on this mesh",
+     "slots": [
+      2
+     ]
+    }
+   }
+  },
+  "creature/fastridingraptor/pvpridingraptor.m2": {
+   "sha": "bc669183e02550e1",
+   "textures": {
+    "creature/fastridingraptor/skinaqua1.blp": {
+     "why": "skin slot 3 is not on this mesh",
+     "slots": [
+      3
+     ]
+    },
+    "creature/fastridingraptor/skinblack1.blp": {
+     "why": "skin slot 3 is not on this mesh",
+     "slots": [
+      3
+     ]
+    },
+    "creature/fastridingraptor/skincrimson1.blp": {
+     "why": "skin slot 3 is not on this mesh",
+     "slots": [
+      3
+     ]
+    },
+    "creature/fastridingraptor/skindarkblack1.blp": {
+     "why": "skin slot 3 is not on this mesh",
+     "slots": [
+      3
+     ]
+    },
+    "creature/fastridingraptor/skinorange1.blp": {
+     "why": "skin slot 3 is not on this mesh",
+     "slots": [
+      3
+     ]
+    },
+    "creature/fastridingraptor/skintourney1.blp": {
+     "why": "skin slot 3 is not on this mesh",
+     "slots": [
+      3
+     ]
+    },
+    "creature/fastridingraptor/skinwhite1.blp": {
+     "why": "skin slot 3 is not on this mesh",
+     "slots": [
+      3
+     ]
+    },
+    "creature/fastridingraptor/skinyellow1.blp": {
+     "why": "skin slot 3 is not on this mesh",
+     "slots": [
+      3
+     ]
+    }
+   }
+  },
+  "creature/flyingbomber/flyingbomber_02.m2": {
+   "sha": "ce7f09307e16b8ba",
+   "textures": {
+    "creature/flyingbomber/white_64.blp": {
+     "why": "only the far-detail file 01.skin draws it, and the client never loads that one"
+    }
+   }
+  },
+  "creature/flyingbomber/flyingbomber_02nonsmoke.m2": {
+   "sha": "550dc1d40e5e386a",
+   "textures": {
+    "creature/flyingbomber/white_64.blp": {
+     "why": "only the far-detail file 01.skin draws it, and the client never loads that one"
+    }
+   }
+  },
+  "creature/frostsabre/ridingfrostsabre.m2": {
+   "sha": "0c377c34a7e10302",
+   "textures": {
+    "creature/warnightsabermount/armorreflect4.blp": {
+     "why": "in the model's texture list, but no batch, ribbon or particle draws it"
+    }
+   }
+  },
+  "creature/gargoyle/gargoyle.m2": {
+   "sha": "07d8b40f96fbac62",
+   "textures": {
+    "creature/gargoyle/gargoyleskinblack_03.blp": {
+     "why": "skin slot 3 is not on this mesh",
+     "slots": [
+      3
+     ]
+    },
+    "creature/gargoyle/gargoyleskinblack_stone03.blp": {
+     "why": "skin slot 3 is not on this mesh",
+     "slots": [
+      3
+     ]
+    },
+    "creature/gargoyle/gargoyleskinblue_03.blp": {
+     "why": "skin slot 3 is not on this mesh",
+     "slots": [
+      3
+     ]
+    },
+    "creature/gargoyle/gargoyleskinblue_stone03.blp": {
+     "why": "skin slot 3 is not on this mesh",
+     "slots": [
+      3
+     ]
+    },
+    "creature/gargoyle/gargoyleskingray_03.blp": {
+     "why": "skin slot 3 is not on this mesh",
+     "slots": [
+      3
+     ]
+    },
+    "creature/gargoyle/gargoyleskingray_stone03.blp": {
+     "why": "skin slot 3 is not on this mesh",
+     "slots": [
+      3
+     ]
+    },
+    "creature/gargoyle/gargoyleskinivory_03.blp": {
+     "why": "skin slot 3 is not on this mesh",
+     "slots": [
+      3
+     ]
+    },
+    "creature/gargoyle/gargoyleskinivory_stone03.blp": {
+     "why": "skin slot 3 is not on this mesh",
+     "slots": [
+      3
+     ]
+    }
+   }
+  },
+  "creature/gorilla/gorilla.m2": {
+   "sha": "f08f44f6fbbd9e4b",
+   "textures": {
+    "creature/gorilla2/armorreflect3.blp": {
+     "why": "in the model's texture list, but no batch, ribbon or particle draws it"
+    },
+    "creature/gorilla2/armorreflect4.blp": {
+     "why": "in the model's texture list, but no batch, ribbon or particle draws it"
+    }
+   }
+  },
+  "creature/hippogryph2/hippogryph.m2": {
+   "sha": "cdce90bfee9307c8",
+   "textures": {
+    "creature/hippogryph2/hippogryphblueskin02.blp": {
+     "why": "skin slot 2 is not on this mesh",
+     "slots": [
+      2
+     ]
+    },
+    "creature/hippogryph2/hippogryphbrownskin02.blp": {
+     "why": "skin slot 2 is not on this mesh",
+     "slots": [
+      2
+     ]
+    },
+    "creature/hippogryph2/hippogryphpurpleskin02.blp": {
+     "why": "skin slot 2 is not on this mesh",
+     "slots": [
+      2
+     ]
+    },
+    "creature/hippogryph2/hippogryphskin02.blp": {
+     "why": "skin slot 2 is not on this mesh",
+     "slots": [
+      2
+     ]
+    },
+    "creature/hippogryph2/hippogryphwhiteskin02.blp": {
+     "why": "skin slot 2 is not on this mesh",
+     "slots": [
+      2
+     ]
+    }
+   }
+  },
+  "creature/horse/horse.m2": {
+   "sha": "d853b558fbc15bd8",
+   "textures": {
+    "creature/horse3/armorreflect_rainbow.blp": {
+     "why": "in the model's texture list, but no batch, ribbon or particle draws it"
+    }
+   }
+  },
+  "creature/horse/horse_hairy.m2": {
+   "sha": "564669b19741b898",
+   "textures": {
+    "creature/horse3/armorreflect_rainbow.blp": {
+     "why": "in the model's texture list, but no batch, ribbon or particle draws it"
+    }
+   }
+  },
+  "creature/horse/zebra.m2": {
+   "sha": "ae995723b268bf6a",
+   "textures": {
+    "creature/horse3/armorreflect_rainbow.blp": {
+     "why": "in the model's texture list, but no batch, ribbon or particle draws it"
+    }
+   }
+  },
+  "creature/infernal2/infernalh.m2": {
+   "sha": "f6253273f8860ed0",
+   "textures": {
+    "creature/infernal/fire_2x2_sharp_mod4x.blp": {
+     "why": "in the model's texture list, but no batch, ribbon or particle draws it"
+    },
+    "creature/infernal/fire_bright_mod2x_a_fel2.blp": {
+     "why": "in the model's texture list, but no batch, ribbon or particle draws it"
+    }
+   }
+  },
+  "creature/kodobeast2/kodobeastbrewfest2.m2": {
+   "sha": "ea3e0ae6cf427d85",
+   "textures": {
+    "creature/kodobeast2/fire_bright_mod2x_a.blp": {
+     "why": "in the model's texture list, but no batch, ribbon or particle draws it"
+    },
+    "creature/kodobeast2/t_vfx_fire_anim_stylized_desat_02.blp": {
+     "why": "in the model's texture list, but no batch, ribbon or particle draws it"
+    },
+    "creature/kodobeast2/viciouswarkodoglow.blp": {
+     "why": "in the model's texture list, but no batch, ribbon or particle draws it"
+    }
+   }
+  },
+  "creature/kodobeast2/kodobeastpvpt22.m2": {
+   "sha": "2fcdbdaf25cad9ff",
+   "textures": {
+    "creature/kodobeast2/fire_bright_mod2x_a.blp": {
+     "why": "in the model's texture list, but no batch, ribbon or particle draws it"
+    },
+    "creature/kodobeast2/t_vfx_fire_anim_stylized_desat_02.blp": {
+     "why": "in the model's texture list, but no batch, ribbon or particle draws it"
+    },
+    "creature/kodobeast2/viciouswarkodoglow.blp": {
+     "why": "in the model's texture list, but no batch, ribbon or particle draws it"
+    }
+   }
+  },
+  "creature/kraulspineogremagelord/ogremagelord.m2": {
+   "sha": "95e874a04ee73183",
+   "textures": {
+    "creature/kraulspineogremagelord/togablack.blp": {
+     "why": "skin slot 2 is not on this mesh",
+     "slots": [
+      2
+     ]
+    },
+    "creature/kraulspineogremagelord/togablue.blp": {
+     "why": "skin slot 2 is not on this mesh",
+     "slots": [
+      2
+     ]
+    },
+    "creature/kraulspineogremagelord/togagray.blp": {
+     "why": "skin slot 2 is not on this mesh",
+     "slots": [
+      2
+     ]
+    },
+    "creature/kraulspineogremagelord/togaorange.blp": {
+     "why": "skin slot 2 is not on this mesh",
+     "slots": [
+      2
+     ]
+    },
+    "creature/kraulspineogremagelord/togared.blp": {
+     "why": "skin slot 2 is not on this mesh",
+     "slots": [
+      2
+     ]
+    },
+    "creature/kraulspineogremagelord/togayellow.blp": {
+     "why": "skin slot 2 is not on this mesh",
+     "slots": [
+      2
+     ]
+    }
+   }
+  },
+  "creature/madscientist2/madscientist2.m2": {
+   "sha": "98b3c59c49ee7690",
+   "textures": {
+    "creature/madscientist2/hairgoggle.blp": {
+     "why": "skin slot 3 is not on this mesh",
+     "slots": [
+      3
+     ]
+    }
+   }
+  },
+  "creature/maghar_male/maghar_male_1.m2": {
+   "sha": "1c0e221e7bba805a",
+   "textures": {
+    "character/orc/male/orchairclans.blp": {
+     "why": "in the model's texture list, but no batch, ribbon or particle draws it"
+    },
+    "character/orc/male/orctest.blp": {
+     "why": "in the model's texture list, but no batch, ribbon or particle draws it"
+    }
+   }
+  },
+  "creature/maghar_male/maghar_male_2.m2": {
+   "sha": "553dfb52b28b7024",
+   "textures": {
+    "character/orc/male/orchairclans.blp": {
+     "why": "in the model's texture list, but no batch, ribbon or particle draws it"
+    },
+    "character/orc/male/orctest.blp": {
+     "why": "in the model's texture list, but no batch, ribbon or particle draws it"
+    }
+   }
+  },
+  "creature/maghar_male/maghar_male_3.m2": {
+   "sha": "9f41f152dbd007f6",
+   "textures": {
+    "character/orc/male/orchairclans.blp": {
+     "why": "in the model's texture list, but no batch, ribbon or particle draws it"
+    },
+    "character/orc/male/orctest.blp": {
+     "why": "in the model's texture list, but no batch, ribbon or particle draws it"
+    }
+   }
+  },
+  "creature/maghar_male/maghar_male_6.m2": {
+   "sha": "1185268857862921",
+   "textures": {
+    "character/orc/male/orchairclans.blp": {
+     "why": "in the model's texture list, but no batch, ribbon or particle draws it"
+    },
+    "character/orc/male/orctest.blp": {
+     "why": "in the model's texture list, but no batch, ribbon or particle draws it"
+    }
+   }
+  },
+  "creature/minespider/kristallspider.m2": {
+   "sha": "754e078af710aac3",
+   "textures": {
+    "creature/minespider2/fresnelreflection.blp": {
+     "why": "in the model's texture list, but no batch, ribbon or particle draws it"
+    }
+   }
+  },
+  "creature/minespider/minespider.m2": {
+   "sha": "f001e977d015832c",
+   "textures": {
+    "creature/minespider2/fresnelreflection.blp": {
+     "why": "in the model's texture list, but no batch, ribbon or particle draws it"
+    }
+   }
+  },
+  "creature/mountaingiantcrystal/mountaingiantcrystal.m2": {
+   "sha": "c5cb4200e6f98fea",
+   "textures": {
+    "creature/mountaingiantcrystal/mountaingiantcrystal_crystal_gold_a.blp": {
+     "why": "skin slot 2 is not on this mesh",
+     "slots": [
+      2
+     ]
+    },
+    "creature/mountaingiantcrystal/mountaingiantcrystal_crystal_green_a.blp": {
+     "why": "skin slot 2 is not on this mesh",
+     "slots": [
+      2
+     ]
+    },
+    "creature/mountaingiantcrystal/mountaingiantcrystal_crystal_purple_a.blp": {
+     "why": "skin slot 2 is not on this mesh",
+     "slots": [
+      2
+     ]
+    },
+    "creature/mountaingiantcrystal/mountaingiantcrystal_crystal_red_a.blp": {
+     "why": "skin slot 2 is not on this mesh",
+     "slots": [
+      2
+     ]
+    },
+    "creature/mountaingiantcrystal/mountaingiantcrystal_crystal_white_a.blp": {
+     "why": "skin slot 2 is not on this mesh",
+     "slots": [
+      2
+     ]
+    }
+   }
+  },
+  "creature/nightfallenmale/nightfallenmale.m2": {
+   "sha": "b67cf967776dadcc",
+   "textures": {
+    "creature/nightfallenmale/crackelfskinwhite1.blp": {
+     "why": "skin slot 2 paints a body part these displays do not show",
+     "displays": {
+      "15513": 286331153,
+      "15925": 286331153,
+      "15927": 286331153,
+      "16869": 286331153,
+      "22627": 286331153,
+      "22770": 286331153
+     }
+    }
+   }
+  },
+  "creature/quillboar/quillboar.m2": {
+   "sha": "e7aecf95942ab2ed",
+   "textures": {
+    "creature/quillboar2/armorreflect4.blp": {
+     "why": "in the model's texture list, but no batch, ribbon or particle draws it"
+    }
+   }
+  },
+  "creature/quillboar/quillboarcaster.m2": {
+   "sha": "cd9be8a3d2a7543c",
+   "textures": {
+    "creature/quillboar2/armorreflect4.blp": {
+     "why": "in the model's texture list, but no batch, ribbon or particle draws it"
+    }
+   }
+  },
+  "creature/ram/braufestram.m2": {
+   "sha": "9222d5ffe97d1710",
+   "textures": {
+    "creature/ram/smoke_04.blp": {
+     "why": "in the model's texture list, but no batch, ribbon or particle draws it"
+    }
+   }
+  },
+  "creature/ram2/ram.m2": {
+   "sha": "9588d13a7456a3d0",
+   "textures": {
+    "creature/ram2/ramskinblackalpha.blp": {
+     "why": "skin slot 2 is not on this mesh",
+     "slots": [
+      2
+     ]
+    },
+    "creature/ram2/ramskinbluealpha.blp": {
+     "why": "skin slot 2 is not on this mesh",
+     "slots": [
+      2
+     ]
+    },
+    "creature/ram2/ramskinbrownalpha.blp": {
+     "why": "skin slot 2 is not on this mesh",
+     "slots": [
+      2
+     ]
+    },
+    "creature/ram2/ramskingreyalpha.blp": {
+     "why": "skin slot 2 is not on this mesh",
+     "slots": [
+      2
+     ]
+    },
+    "creature/ram2/ramskinwhitealpha.blp": {
+     "why": "skin slot 2 is not on this mesh",
+     "slots": [
+      2
+     ]
+    }
+   }
+  },
+  "creature/ram2/ridingram.m2": {
+   "sha": "538816179e0caee4",
+   "textures": {
+    "creature/ram2/ramskinblackalpha.blp": {
+     "why": "skin slot 2 is not on this mesh",
+     "slots": [
+      2
+     ]
+    },
+    "creature/ram2/ramskinbluealpha.blp": {
+     "why": "skin slot 2 is not on this mesh",
+     "slots": [
+      2
+     ]
+    },
+    "creature/ram2/ramskinbrewfestalpha.blp": {
+     "why": "skin slot 2 is not on this mesh",
+     "slots": [
+      2
+     ]
+    },
+    "creature/ram2/ramskinbrownalpha.blp": {
+     "why": "skin slot 2 is not on this mesh",
+     "slots": [
+      2
+     ]
+    },
+    "creature/ram2/ramskingreyalpha.blp": {
+     "why": "skin slot 2 is not on this mesh",
+     "slots": [
+      2
+     ]
+    },
+    "creature/ram2/ramskinwhitealpha.blp": {
+     "why": "skin slot 2 is not on this mesh",
+     "slots": [
+      2
+     ]
+    }
+   }
+  },
+  "creature/revenant2_earth/revenant2_earth.m2": {
+   "sha": "2edbe356b0cb15f0",
+   "textures": {
+    "creature/revenant2_earth/t_vfx_frost_anim02_128_full_desat.blp": {
+     "why": "skin slot 2 is not on this mesh",
+     "slots": [
+      2
+     ]
+    }
+   }
+  },
+  "creature/skeletonnaked/skeletonnaked.m2": {
+   "sha": "26f9522b04738326",
+   "textures": {
+    "creature/skeleton2/armorreflect5.blp": {
+     "why": "in the model's texture list, but no batch, ribbon or particle draws it"
+    }
+   }
+  },
+  "creature/threshadon/threshadon.m2": {
+   "sha": "57848e0bc8e64d57",
+   "textures": {
+    "creature/threshadon2/oldglassglossy.blp": {
+     "why": "in the model's texture list, but no batch, ribbon or particle draws it"
+    }
+   }
+  },
+  "creature/thunderlizard/thunderlizard.m2": {
+   "sha": "5340d8ddf945fd3a",
+   "textures": {
+    "creature/thunderlizard2/armorreflect_hard.blp": {
+     "why": "in the model's texture list, but no batch, ribbon or particle draws it"
+    }
+   }
+  },
+  "creature/trolldire2/trolldire2.m2": {
+   "sha": "2b53d2f34d74d72a",
+   "textures": {
+    "creature/trolldire2/deeptrollskinblack1.blp": {
+     "why": "skin slot 2 is not on this mesh",
+     "slots": [
+      2
+     ]
+    },
+    "creature/trolldire2/deeptrollskinblack2.blp": {
+     "why": "skin slot 3 is not on this mesh",
+     "slots": [
+      3
+     ]
+    },
+    "creature/trolldire2/deeptrollskinblue1.blp": {
+     "why": "skin slot 2 is not on this mesh",
+     "slots": [
+      2
+     ]
+    },
+    "creature/trolldire2/deeptrollskinblue2.blp": {
+     "why": "skin slot 3 is not on this mesh",
+     "slots": [
+      3
+     ]
+    },
+    "creature/trolldire2/deeptrollskingray1.blp": {
+     "why": "skin slot 2 is not on this mesh",
+     "slots": [
+      2
+     ]
+    },
+    "creature/trolldire2/deeptrollskingray2.blp": {
+     "why": "skin slot 3 is not on this mesh",
+     "slots": [
+      3
+     ]
+    },
+    "creature/trolldire2/deeptrollskingreen1.blp": {
+     "why": "skin slot 2 is not on this mesh",
+     "slots": [
+      2
+     ]
+    },
+    "creature/trolldire2/deeptrollskingreen2.blp": {
+     "why": "skin slot 3 is not on this mesh",
+     "slots": [
+      3
+     ]
+    },
+    "creature/trolldire2/deeptrollskiniceblue1.blp": {
+     "why": "skin slot 2 is not on this mesh",
+     "slots": [
+      2
+     ]
+    },
+    "creature/trolldire2/deeptrollskiniceblue2.blp": {
+     "why": "skin slot 3 is not on this mesh",
+     "slots": [
+      3
+     ]
+    },
+    "creature/trolldire2/deeptrollskinred1.blp": {
+     "why": "skin slot 2 is not on this mesh",
+     "slots": [
+      2
+     ]
+    },
+    "creature/trolldire2/deeptrollskinred2.blp": {
+     "why": "skin slot 3 is not on this mesh",
+     "slots": [
+      3
+     ]
+    },
+    "creature/trolldire2/deeptrollskinstone1.blp": {
+     "why": "skin slot 2 is not on this mesh",
+     "slots": [
+      2
+     ]
+    },
+    "creature/trolldire2/deeptrollskinstone2.blp": {
+     "why": "skin slot 3 is not on this mesh",
+     "slots": [
+      3
+     ]
+    },
+    "creature/trolldire2/deeptrollskinwhite1.blp": {
+     "why": "skin slot 2 is not on this mesh",
+     "slots": [
+      2
+     ]
+    },
+    "creature/trolldire2/deeptrollskinwhite2.blp": {
+     "why": "skin slot 3 is not on this mesh",
+     "slots": [
+      3
+     ]
+    }
+   }
+  },
+  "creature/turtle/turtle.m2": {
+   "sha": "5a2089614fd4b166",
+   "textures": {
+    "creature/babyturtle/armorreflect4.blp": {
+     "why": "in the model's texture list, but no batch, ribbon or particle draws it"
+    }
+   }
+  },
+  "creature/windserpent/windserpent.m2": {
+   "sha": "5c7045931c2bd9cb",
+   "textures": {
+    "creature/windserpent2/arakkoa_spec1.blp": {
+     "why": "in the model's texture list, but no batch, ribbon or particle draws it"
+    },
+    "creature/windserpent2/arakkoa_spec2.blp": {
+     "why": "in the model's texture list, but no batch, ribbon or particle draws it"
+    }
+   }
+  },
+  "creature/wyvernnew/wyvern.m2": {
+   "sha": "e3fda485402a90ad",
+   "textures": {
+    "creature/wyvernnew/wyvernskin02.blp": {
+     "why": "skin slot 2 is not on this mesh",
+     "slots": [
+      2
+     ]
+    },
+    "creature/wyvernnew/wyvernskin02blue.blp": {
+     "why": "skin slot 2 is not on this mesh",
+     "slots": [
+      2
+     ]
+    },
+    "creature/wyvernnew/wyvernskin02green.blp": {
+     "why": "skin slot 2 is not on this mesh",
+     "slots": [
+      2
+     ]
+    }
+   }
+  },
+  "creature/wyvernnew/wyvern_armored.m2": {
+   "sha": "9a822cdaf8535ddf",
+   "textures": {
+    "creature/wyvernnew/wyvern_armored_skin02.blp": {
+     "why": "skin slot 2 is not on this mesh",
+     "slots": [
+      2
+     ]
+    },
+    "creature/wyvernnew/wyvernskin02blue.blp": {
+     "why": "skin slot 2 is not on this mesh",
+     "slots": [
+      2
+     ]
+    }
+   }
+  },
+  "creature/zombie/zombie.m2": {
+   "sha": "ac272b3b58812a22",
+   "textures": {
+    "creature/zombie2/orbreflectbright_greenish.blp": {
+     "why": "in the model's texture list, but no batch, ribbon or particle draws it"
+    }
+   }
+  },
+  "creature/zombie/zombiearm.m2": {
+   "sha": "f4703ab47fb0a084",
+   "textures": {
+    "creature/zombie2/orbreflectbright_greenish.blp": {
+     "why": "in the model's texture list, but no batch, ribbon or particle draws it"
+    }
+   }
+  },
+  "creature/zombie/zombiesword.m2": {
+   "sha": "a0add54f0642492f",
+   "textures": {
+    "creature/zombie2/orbreflectbright_greenish.blp": {
+     "why": "in the model's texture list, but no batch, ribbon or particle draws it"
+    }
+   }
+  },
+  "environments/stars/10drg_sky01.m2": {
+   "sha": "55b2dd12e91349cf",
+   "textures": {
+    "environments/stars/4579925_4616089.blp": {
+     "why": "in the model's texture list, but no batch, ribbon or particle draws it"
+    }
+   }
+  },
+  "environments/stars/8swa_sky01.m2": {
+   "sha": "b50542225c93e0be",
+   "textures": {
+    "environments/stars/8swa_sky_clouds01_night.blp": {
+     "why": "in the model's texture list, but no batch, ribbon or particle draws it"
+    },
+    "environments/stars/8swa_sky_clouds02_night.blp": {
+     "why": "in the model's texture list, but no batch, ribbon or particle draws it"
+    }
+   }
+  },
+  "environments/stars/8xp_lordaeronscenario_sky01.m2": {
+   "sha": "981b4a13e398cd1f",
+   "textures": {
+    "environments/stars/8xp_lordaeronscenario_overcast.blp": {
+     "why": "in the model's texture list, but no batch, ribbon or particle draws it"
+    }
+   }
+  },
+  "environments/stars/9ard_ardenwealdsky01.m2": {
+   "sha": "08ea27b999732572",
+   "textures": {
+    "environments/stars/9ard_ardenwealdsky01_3220728.blp": {
+     "why": "in the model's texture list, but no batch, ribbon or particle draws it"
+    }
+   }
+  },
+  "spells/fear_state_base.m2": {
+   "sha": "54f40e636f3f97d8",
+   "textures": {
+    "world/expansion04/doodads/pandaren/jademinecart/redwaves.blp": {
+     "why": "in the model's texture list, but no batch, ribbon or particle draws it"
+    }
+   }
+  },
+  "world/expansion09/doodads/festival/10xp_halloween_wickerman.m2": {
+   "sha": "af3d0d11404931b8",
+   "textures": {
+    "models/unktextures/cloud_puffy_mod_6215591.blp": {
+     "why": "in the model's texture list, but no batch, ribbon or particle draws it"
+    },
+    "models/unktextures/white8x8_6215589.blp": {
+     "why": "in the model's texture list, but no batch, ribbon or particle draws it"
+    }
+   }
+  },
+  "world/generic/human/passive doodads/signposts/humansignpost03.m2": {
+   "sha": "15516c84efd55834",
+   "textures": {
+    "world/expansion11/doodads/playerhousing/12ph_elwynn_navigation_signpost01_dyecolormap_7303877.blp": {
+     "why": "in the model's texture list, but no batch, ribbon or particle draws it"
+    },
+    "world/expansion11/doodads/playerhousing/12ph_elwynn_navigation_signpost01_dyeinfluencemap_7303880.blp": {
+     "why": "in the model's texture list, but no batch, ribbon or particle draws it"
+    }
+   }
+  },
+  "world/generic/human/passive doodads/signposts/woodsignpostnice01.m2": {
+   "sha": "15516c84efd55834",
+   "textures": {
+    "world/expansion11/doodads/playerhousing/12ph_elwynn_navigation_signpost01_dyecolormap_7303877.blp": {
+     "why": "in the model's texture list, but no batch, ribbon or particle draws it"
+    },
+    "world/expansion11/doodads/playerhousing/12ph_elwynn_navigation_signpost01_dyeinfluencemap_7303880.blp": {
+     "why": "in the model's texture list, but no batch, ribbon or particle draws it"
+    }
+   }
+  },
+  "world/generic/nightelf/passive doodads/lamps/darnassusstreetlamp02.m2": {
+   "sha": "0d91bf5567d0400b",
+   "textures": {
+    "world/expansion06/doodads/nightelf/7ne_ancient_lamppost01_glow.blp": {
+     "why": "in the model's texture list, but no batch, ribbon or particle draws it"
+    },
+    "world/expansion06/doodads/nightelf/armorreflect3.blp": {
+     "why": "in the model's texture list, but no batch, ribbon or particle draws it"
+    }
+   }
+  },
+  "world/generic/nightelf/passive doodads/pvpwalls/aszharapvp_walls_01.m2": {
+   "sha": "27caa927bb38b930",
+   "textures": {
+    "md20\b\u0001.blp": {
+     "why": "in the model's texture list, but no batch, ribbon or particle draws it"
+    }
+   }
+  },
+  "world/generic/nightelf/passive doodads/pvpwalls/aszharapvp_walls_02.m2": {
+   "sha": "e8f75a72b9fa4e44",
+   "textures": {
+    "md20\b\u0001.blp": {
+     "why": "in the model's texture list, but no batch, ribbon or particle draws it"
+    }
+   }
+  },
+  "world/generic/nightelf/passive doodads/pvpwalls/aszharapvp_walls_03.m2": {
+   "sha": "f9320c89527c8543",
+   "textures": {
+    "md20\b\u0001.blp": {
+     "why": "in the model's texture list, but no batch, ribbon or particle draws it"
+    }
+   }
+  }
+ },
+ "bakes": {
+  "15331": {
+   "bake": "CreatureDisplayExtra-10565_HD.blp",
+   "why": "stock has no bake for it: row and bake are ours (ACI-604)"
+  },
+  "15332": {
+   "bake": "CreatureDisplayExtra-10566_HD.blp",
+   "why": "stock has no bake for it: row and bake are ours (ACI-604)"
+  },
+  "15444": {
+   "bake": "CreatureDisplayExtra-06945_HD.blp",
+   "why": "stock has no bake for it: row and bake are ours (ACI-604)"
+  },
+  "17116": {
+   "bake": "CreatureDisplayExtra-11812_HD.blp",
+   "why": "stock has no bake for it: row and bake are ours (ACI-604)"
+  },
+  "20392": {
+   "bake": "CreatureDisplayExtra-14041_HD.blp",
+   "why": "stock has no bake for it: row and bake are ours (ACI-604)"
+  },
+  "21951": {
+   "bake": "CreatureDisplayExtra-14943.blp",
+   "why": "stock has no bake for it: row and bake are ours (ACI-604)"
+  },
+  "23290": {
+   "bake": "CreatureDisplayExtra-15993_HD.blp",
+   "why": "stock has no bake for it: row and bake are ours (ACI-604)"
+  },
+  "23296": {
+   "bake": "CreatureDisplayExtra-15988_HD.blp",
+   "why": "stock has no bake for it: row and bake are ours (ACI-604)"
+  },
+  "23836": {
+   "bake": "CreatureDisplayExtra-16385_HD.blp",
+   "why": "stock has no bake for it: row and bake are ours (ACI-604)"
+  },
+  "23886": {
+   "bake": "CreatureDisplayExtra-16377_HD.blp",
+   "why": "stock has no bake for it: row and bake are ours (ACI-604)"
+  },
+  "29323": {
+   "bake": "CreatureDisplayExtra-19387_HD.blp",
+   "why": "stock has no bake for it: row and bake are ours (ACI-604)"
+  },
+  "29345": {
+   "bake": "CreatureDisplayExtra-19498.blp",
+   "why": "our own row names a bake that ships, painted on the body layout of this mesh; only the pack search misses it"
+  },
+  "29346": {
+   "bake": "CreatureDisplayExtra-19500.blp",
+   "why": "our own row names a bake that ships, painted on the body layout of this mesh; only the pack search misses it"
+  },
+  "29385": {
+   "bake": "CreatureDisplayExtra-19436.blp",
+   "why": "our own row names a bake that ships, painted on the body layout of this mesh; only the pack search misses it"
+  },
+  "29386": {
+   "bake": "CreatureDisplayExtra-19437.blp",
+   "why": "our own row names a bake that ships, painted on the body layout of this mesh; only the pack search misses it"
+  },
+  "29472": {
+   "bake": "CreatureDisplayExtra-22822.blp",
+   "why": "our own row names a bake that ships, painted on the body layout of this mesh; only the pack search misses it"
+  },
+  "29473": {
+   "bake": "CreatureDisplayExtra-19511.blp",
+   "why": "our own row names a bake that ships, painted on the body layout of this mesh; only the pack search misses it"
+  },
+  "29482": {
+   "bake": "CreatureDisplayExtra-19556.blp",
+   "why": "our own row names a bake that ships, painted on the body layout of this mesh; only the pack search misses it"
+  },
+  "29554": {
+   "bake": "CreatureDisplayExtra-19580.blp",
+   "why": "our own row names a bake that ships, painted on the body layout of this mesh; only the pack search misses it"
+  },
+  "29564": {
+   "bake": "CreatureDisplayExtra-19585.blp",
+   "why": "our own row names a bake that ships, painted on the body layout of this mesh; only the pack search misses it"
+  },
+  "29566": {
+   "bake": "CreatureDisplayExtra-19586.blp",
+   "why": "our own row names a bake that ships, painted on the body layout of this mesh; only the pack search misses it"
+  },
+  "29587": {
+   "bake": "CreatureDisplayExtra-19604.blp",
+   "why": "our own row names a bake that ships, painted on the body layout of this mesh; only the pack search misses it"
+  },
+  "29622": {
+   "bake": "CreatureDisplayExtra-20206.blp",
+   "why": "our own row names a bake that ships, painted on the body layout of this mesh; only the pack search misses it"
+  },
+  "29631": {
+   "bake": "CreatureDisplayExtra-19660.blp",
+   "why": "our own row names a bake that ships, painted on the body layout of this mesh; only the pack search misses it"
+  },
+  "29633": {
+   "bake": "CreatureDisplayExtra-19661.blp",
+   "why": "our own row names a bake that ships, painted on the body layout of this mesh; only the pack search misses it"
+  },
+  "29663": {
+   "bake": "CreatureDisplayExtra-19666.blp",
+   "why": "our own row names a bake that ships, painted on the body layout of this mesh; only the pack search misses it"
+  },
+  "29665": {
+   "bake": "CreatureDisplayExtra-19667.blp",
+   "why": "our own row names a bake that ships, painted on the body layout of this mesh; only the pack search misses it"
+  },
+  "29669": {
+   "bake": "CreatureDisplayExtra-19663.blp",
+   "why": "our own row names a bake that ships, painted on the body layout of this mesh; only the pack search misses it"
+  },
+  "29676": {
+   "bake": "CreatureDisplayExtra-00996_HD.blp",
+   "why": "our own row names a bake that ships, painted on the body layout of this mesh; only the pack search misses it"
+  },
+  "29677": {
+   "bake": "CreatureDisplayExtra-09212_HD.blp",
+   "why": "our own row names a bake that ships, painted on the body layout of this mesh; only the pack search misses it"
+  },
+  "29678": {
+   "bake": "CreatureDisplayExtra-05936_HD.blp",
+   "why": "our own row names a bake that ships, painted on the body layout of this mesh; only the pack search misses it"
+  },
+  "29889": {
+   "bake": "CreatureDisplayExtra-19771.blp",
+   "why": "our own row names a bake that ships, painted on the body layout of this mesh; only the pack search misses it"
+  },
+  "29922": {
+   "bake": "CreatureDisplayExtra-19406.blp",
+   "why": "our own row names a bake that ships, painted on the body layout of this mesh; only the pack search misses it"
+  },
+  "29923": {
+   "bake": "CreatureDisplayExtra-19499.blp",
+   "why": "our own row names a bake that ships, painted on the body layout of this mesh; only the pack search misses it"
+  },
+  "29925": {
+   "bake": "CreatureDisplayExtra-19436.blp",
+   "why": "our own row names a bake that ships, painted on the body layout of this mesh; only the pack search misses it"
+  },
+  "29927": {
+   "bake": "CreatureDisplayExtra-19437.blp",
+   "why": "our own row names a bake that ships, painted on the body layout of this mesh; only the pack search misses it"
+  },
+  "29933": {
+   "bake": "CreatureDisplayExtra-02563_HD.blp",
+   "why": "our own row names a bake that ships, painted on the body layout of this mesh; only the pack search misses it"
+  },
+  "29936": {
+   "bake": "CreatureDisplayExtra-12203_HD.blp",
+   "why": "our own row names a bake that ships, painted on the body layout of this mesh; only the pack search misses it"
+  },
+  "29945": {
+   "bake": "CreatureDisplayExtra-17555_HD.blp",
+   "why": "our own row names a bake that ships, painted on the body layout of this mesh; only the pack search misses it"
+  },
+  "29950": {
+   "bake": "CreatureDisplayExtra-00078_HD.blp",
+   "why": "our own row names a bake that ships, painted on the body layout of this mesh; only the pack search misses it"
+  },
+  "29951": {
+   "bake": "CreatureDisplayExtra-01120_HD.blp",
+   "why": "our own row names a bake that ships, painted on the body layout of this mesh; only the pack search misses it"
+  },
+  "29952": {
+   "bake": "CreatureDisplayExtra-00096_HD.blp",
+   "why": "our own row names a bake that ships, painted on the body layout of this mesh; only the pack search misses it"
+  },
+  "29953": {
+   "bake": "CreatureDisplayExtra-00091_HD.blp",
+   "why": "our own row names a bake that ships, painted on the body layout of this mesh; only the pack search misses it"
+  },
+  "29954": {
+   "bake": "CreatureDisplayExtra-09486_HD.blp",
+   "why": "our own row names a bake that ships, painted on the body layout of this mesh; only the pack search misses it"
+  },
+  "29977": {
+   "bake": "CreatureDisplayExtra-19859.blp",
+   "why": "our own row names a bake that ships, painted on the body layout of this mesh; only the pack search misses it"
+  },
+  "29979": {
+   "bake": "CreatureDisplayExtra-00235_HD.blp",
+   "why": "our own row names a bake that ships, painted on the body layout of this mesh; only the pack search misses it"
+  },
+  "29980": {
+   "bake": "CreatureDisplayExtra-00180_HD.blp",
+   "why": "our own row names a bake that ships, painted on the body layout of this mesh; only the pack search misses it"
+  },
+  "29981": {
+   "bake": "CreatureDisplayExtra-00155_HD.blp",
+   "why": "our own row names a bake that ships, painted on the body layout of this mesh; only the pack search misses it"
+  },
+  "29982": {
+   "bake": "CreatureDisplayExtra-00869_HD.blp",
+   "why": "our own row names a bake that ships, painted on the body layout of this mesh; only the pack search misses it"
+  },
+  "29994": {
+   "bake": "CreatureDisplayExtra-02457_HD.blp",
+   "why": "our own row names a bake that ships, painted on the body layout of this mesh; only the pack search misses it"
+  },
+  "30010": {
+   "bake": "CreatureDisplayExtra-00235_HD.blp",
+   "why": "our own row names a bake that ships, painted on the body layout of this mesh; only the pack search misses it"
+  },
+  "30011": {
+   "bake": "CreatureDisplayExtra-00155_HD.blp",
+   "why": "our own row names a bake that ships, painted on the body layout of this mesh; only the pack search misses it"
+  },
+  "30012": {
+   "bake": "CreatureDisplayExtra-00869_HD.blp",
+   "why": "our own row names a bake that ships, painted on the body layout of this mesh; only the pack search misses it"
+  },
+  "30013": {
+   "bake": "CreatureDisplayExtra-00180_HD.blp",
+   "why": "our own row names a bake that ships, painted on the body layout of this mesh; only the pack search misses it"
+  },
+  "30014": {
+   "bake": "CreatureDisplayExtra-00077_HD.blp",
+   "why": "our own row names a bake that ships, painted on the body layout of this mesh; only the pack search misses it"
+  },
+  "30015": {
+   "bake": "CreatureDisplayExtra-11743_HD.blp",
+   "why": "our own row names a bake that ships, painted on the body layout of this mesh; only the pack search misses it"
+  },
+  "30016": {
+   "bake": "CreatureDisplayExtra-02652_HD.blp",
+   "why": "our own row names a bake that ships, painted on the body layout of this mesh; only the pack search misses it"
+  },
+  "30017": {
+   "bake": "CreatureDisplayExtra-06807_HD.blp",
+   "why": "our own row names a bake that ships, painted on the body layout of this mesh; only the pack search misses it"
+  },
+  "30018": {
+   "bake": "CreatureDisplayExtra-03060_HD.blp",
+   "why": "our own row names a bake that ships, painted on the body layout of this mesh; only the pack search misses it"
+  },
+  "30031": {
+   "bake": "CreatureDisplayExtra-00219_HD.blp",
+   "why": "our own row names a bake that ships, painted on the body layout of this mesh; only the pack search misses it"
+  },
+  "30032": {
+   "bake": "CreatureDisplayExtra-15540_HD.blp",
+   "why": "our own row names a bake that ships, painted on the body layout of this mesh; only the pack search misses it"
+  },
+  "30033": {
+   "bake": "CreatureDisplayExtra-02917_HD.blp",
+   "why": "our own row names a bake that ships, painted on the body layout of this mesh; only the pack search misses it"
+  },
+  "30034": {
+   "bake": "CreatureDisplayExtra-17094_HD.blp",
+   "why": "our own row names a bake that ships, painted on the body layout of this mesh; only the pack search misses it"
+  },
+  "30035": {
+   "bake": "CreatureDisplayExtra-00445_HD.blp",
+   "why": "our own row names a bake that ships, painted on the body layout of this mesh; only the pack search misses it"
+  },
+  "30104": {
+   "bake": "CreatureDisplayExtra-19948.blp",
+   "why": "our own row names a bake that ships, painted on the body layout of this mesh; only the pack search misses it"
+  },
+  "30114": {
+   "bake": "CreatureDisplayExtra-19956.blp",
+   "why": "our own row names a bake that ships, painted on the body layout of this mesh; only the pack search misses it"
+  },
+  "30116": {
+   "bake": "CreatureDisplayExtra-02458_HD.blp",
+   "why": "our own row names a bake that ships, painted on the body layout of this mesh; only the pack search misses it"
+  },
+  "31061": {
+   "bake": "CreatureDisplayExtra-15591.blp",
+   "why": "the naga bake of our own row, on the naga body layout it was painted for"
+  },
+  "31062": {
+   "bake": "CreatureDisplayExtra-15590.blp",
+   "why": "the naga bake of our own row, on the naga body layout it was painted for"
+  },
+  "31063": {
+   "bake": "CreatureDisplayExtra-15592.blp",
+   "why": "the naga bake of our own row, on the naga body layout it was painted for"
+  },
+  "31064": {
+   "bake": "CreatureDisplayExtra-15593.blp",
+   "why": "the naga bake of our own row, on the naga body layout it was painted for"
+  },
+  "31065": {
+   "bake": "CreatureDisplayExtra-15589.blp",
+   "why": "the naga bake of our own row, on the naga body layout it was painted for"
+  },
+  "31066": {
+   "bake": "CreatureDisplayExtra-15586.blp",
+   "why": "the naga bake of our own row, on the naga body layout it was painted for"
+  },
+  "31067": {
+   "bake": "CreatureDisplayExtra-15587.blp",
+   "why": "the naga bake of our own row, on the naga body layout it was painted for"
+  },
+  "31068": {
+   "bake": "CreatureDisplayExtra-15588.blp",
+   "why": "the naga bake of our own row, on the naga body layout it was painted for"
+  },
+  "31090": {
+   "bake": "CreatureDisplayExtra-22854.blp",
+   "why": "our own row names a bake that ships, painted on the body layout of this mesh; only the pack search misses it"
+  },
+  "31323": {
+   "bake": "CreatureDisplayExtra-00167_HD.blp",
+   "why": "our own row names a bake that ships, painted on the body layout of this mesh; only the pack search misses it"
+  },
+  "31448": {
+   "bake": "CreatureDisplayExtra-19948.blp",
+   "why": "our own row names a bake that ships, painted on the body layout of this mesh; only the pack search misses it"
+  },
+  "33958": {
+   "bake": "CreatureDisplayExtra-00488_HD.blp",
+   "why": "our own row names a bake that ships, painted on the body layout of this mesh; only the pack search misses it"
+  },
+  "33959": {
+   "bake": "CreatureDisplayExtra-09087_HD.blp",
+   "why": "our own row names a bake that ships, painted on the body layout of this mesh; only the pack search misses it"
+  },
+  "33960": {
+   "bake": "CreatureDisplayExtra-09524_HD.blp",
+   "why": "our own row names a bake that ships, painted on the body layout of this mesh; only the pack search misses it"
+  },
+  "33961": {
+   "bake": "CreatureDisplayExtra-16684_HD.blp",
+   "why": "our own row names a bake that ships, painted on the body layout of this mesh; only the pack search misses it"
+  },
+  "33964": {
+   "bake": "CreatureDisplayExtra-00795_HD.blp",
+   "why": "our own row names a bake that ships, painted on the body layout of this mesh; only the pack search misses it"
+  },
+  "36097": {
+   "bake": "CreatureDisplayExtra-23890.blp",
+   "why": "our own row names a bake that ships, painted on the body layout of this mesh; only the pack search misses it"
+  },
+  "36098": {
+   "bake": "CreatureDisplayExtra-23891.blp",
+   "why": "our own row names a bake that ships, painted on the body layout of this mesh; only the pack search misses it"
+  },
+  "36244": {
+   "bake": "CreatureDisplayExtra-23983.blp",
+   "why": "our own row names a bake that ships, painted on the body layout of this mesh; only the pack search misses it"
+  },
+  "36245": {
+   "bake": "CreatureDisplayExtra-23984.blp",
+   "why": "our own row names a bake that ships, painted on the body layout of this mesh; only the pack search misses it"
+  },
+  "36246": {
+   "bake": "CreatureDisplayExtra-23985.blp",
+   "why": "our own row names a bake that ships, painted on the body layout of this mesh; only the pack search misses it"
+  },
+  "36247": {
+   "bake": "CreatureDisplayExtra-23986.blp",
+   "why": "our own row names a bake that ships, painted on the body layout of this mesh; only the pack search misses it"
+  },
+  "36346": {
+   "bake": "CreatureDisplayExtra-24033.blp",
+   "why": "our own row names a bake that ships, painted on the body layout of this mesh; only the pack search misses it"
+  },
+  "36347": {
+   "bake": "CreatureDisplayExtra-24034.blp",
+   "why": "our own row names a bake that ships, painted on the body layout of this mesh; only the pack search misses it"
+  },
+  "36348": {
+   "bake": "CreatureDisplayExtra-24035.blp",
+   "why": "our own row names a bake that ships, painted on the body layout of this mesh; only the pack search misses it"
+  },
+  "36349": {
+   "bake": "CreatureDisplayExtra-24036.blp",
+   "why": "our own row names a bake that ships, painted on the body layout of this mesh; only the pack search misses it"
+  },
+  "36350": {
+   "bake": "CreatureDisplayExtra-24037.blp",
+   "why": "our own row names a bake that ships, painted on the body layout of this mesh; only the pack search misses it"
+  },
+  "36351": {
+   "bake": "CreatureDisplayExtra-24038.blp",
+   "why": "our own row names a bake that ships, painted on the body layout of this mesh; only the pack search misses it"
+  },
+  "36352": {
+   "bake": "CreatureDisplayExtra-24039.blp",
+   "why": "our own row names a bake that ships, painted on the body layout of this mesh; only the pack search misses it"
+  },
+  "36353": {
+   "bake": "CreatureDisplayExtra-24040.blp",
+   "why": "our own row names a bake that ships, painted on the body layout of this mesh; only the pack search misses it"
+  },
+  "36446": {
+   "bake": "CreatureDisplayExtra-24082.blp",
+   "why": "our own row names a bake that ships, painted on the body layout of this mesh; only the pack search misses it"
+  },
+  "37437": {
+   "bake": "CreatureDisplayExtra-24754.blp",
+   "why": "our own row names a bake that ships, painted on the body layout of this mesh; only the pack search misses it"
+  },
+  "900572": {
+   "bake": "CreatureDisplayExtra-900572_HD.blp",
+   "why": "our own row names a bake that ships, painted on the body layout of this mesh; only the pack search misses it"
+  },
+  "900651": {
+   "bake": "CreatureDisplayExtra-14627_HD.blp",
+   "why": "our own row names a bake that ships, painted on the body layout of this mesh; only the pack search misses it"
+  }
+ },
+ "fixes": {
+  "character/orc/male/orcmale01.skin": {
+   "sha": "1f6b07f7cd926bee",
+   "why": "orcmale.m2 has one detail level, so the client only loads orcmale00.skin, where the recipe does apply"
+  },
+  "character/orc/male/orcmale02.skin": {
+   "sha": "ad42f895213eaf05",
+   "why": "orcmale.m2 has one detail level, so the client only loads orcmale00.skin, where the recipe does apply"
+  },
+  "character/orc/male/orcmale03.skin": {
+   "sha": "5634684a20feb571",
+   "why": "orcmale.m2 has one detail level, so the client only loads orcmale00.skin, where the recipe does apply"
+  }
+ }
+}

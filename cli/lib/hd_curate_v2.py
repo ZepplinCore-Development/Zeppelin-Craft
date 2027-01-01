@@ -17,6 +17,7 @@ from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
 from lib import asset_index as ai
+from lib import curate_known as ck
 from lib import hd_curate as hc
 from lib import hd_curate_dbc as hd
 from lib import model_sources as ms
@@ -150,7 +151,8 @@ def resolve(result: dict, ix: ai.AssetIndex, choices: dict, zpaks: List[dict], l
     want: Dict[str, Optional[Path]] = _Tracked()
     wanted_rows: Dict[Tuple[str, tuple], Optional[dict]] = _traced_rows(log)
     report = {'meshes': 0, 'retail_meshes': 0, 'textures': 0, 'textures_unresolved': [], 'bakes': 0,
-              'bakes_changed': 0, 'bake_no_compatible': []}
+              'bakes_changed': 0, 'bake_no_compatible': [], 'known': {'textures': 0, 'bakes': 0, 'fixes': 0}}
+    known = ck.load(layers.root / 'zpaks' / hc.CURATED_ZPAK)      # leftovers sorted as harmless (ACT-216)
     layers.apply_row_fixes({s.name: s.assets for s in ix.sources})
     base_state = layers.live if live else (lambda t_: layers.state(t_, 'base'))   # the rows nobody asks to change
 
@@ -374,6 +376,9 @@ def resolve(result: dict, ix: ai.AssetIndex, choices: dict, zpaks: List[dict], l
                 # the file is paired with a model its recipe was not written for: by a later stage (second pass), or
                 # by the mesh pick itself (I-476: Reforged's orcmale01-03.skin are byte-identical to
                 # patch-hd-creatures-mounts', whose graft recipe needs that pack's orcmale.m2)
+                if ck.fix_known(known, fpath, ck.sha(f)):
+                    report['known']['fixes'] += 1
+                    continue
                 report.setdefault('fix_failed', []).append(f'{fpath}: {e}')
                 log(f'  fix skipped (recipe is for another model): {fpath}: {e}')
                 continue
@@ -894,7 +899,8 @@ def resolve(result: dict, ix: ai.AssetIndex, choices: dict, zpaks: List[dict], l
     cdi_now = layers.own_fixes('creaturedisplayinfo', {k_: r_ for k_, r_ in cdi_now.items() if r_})
     cmd_now = layers.own_fixes('creaturemodeldata', {k_: r_ for k_, r_ in cmd_now.items() if r_})
     skins_of: Dict[str, set] = {}
-    for r_ in cdi_now.values():
+    uses_of: Dict[Tuple[str, str], list] = {}            # (model, skin name) -> (display, slot, geoset data)
+    for k_, r_ in cdi_now.items():
         if not r_:
             continue
         mr_ = cmd_now.get((int(r_.get('model_id') or 0),))
@@ -905,6 +911,9 @@ def resolve(result: dict, ix: ai.AssetIndex, choices: dict, zpaks: List[dict], l
         if mp_:
             skins_of.setdefault(mp_, set()).update(
                 str(r_.get(f'texture_variation_{i}') or '').lower() for i in (1, 2, 3))
+            for i in (1, 2, 3):
+                uses_of.setdefault((mp_, str(r_.get(f'texture_variation_{i}') or '').lower()), []).append(
+                    (k_[0], i, int(r_.get('creature_geoset_data') or 0)))
     from lib.model_viewer_deploy import client_texture_name
     from lib.retail import CACHE as _RETAIL_CACHE
     for mp_, f_ in _shipped(('.m2', '.wmo')):
@@ -961,8 +970,26 @@ def resolve(result: dict, ix: ai.AssetIndex, choices: dict, zpaks: List[dict], l
             if src_f is not None:
                 want[tp_] = src_f
                 report['textures_closed'].append(tp_)
+            elif ck.texture_known(known, mp_, tp_, lambda: ck.sha(f_, _ships(mp_[:-3] + '00.skin')),
+                                  uses_of.get((mp_, tp_.rsplit('/', 1)[-1][:-4]), [])):
+                report['known']['textures'] += 1
             else:
                 report['textures_missing'].append(f'{mp_}: {tp_}')
+    # the bake a listed display draws today; our hand-written rows are in the live DBC state, not in the pack scan
+    xtr_ = result['effective_char_dbc'][0]
+
+    def _bake_ships(n_):
+        b_ = 'textures/bakednpctextures/' + n_.lower()
+        return _ships(b_) is not None or b_ in rest or b_ in ix.stock
+
+    open_ = []
+    for d_ in report['bake_no_compatible']:
+        x_ = xtr_.get(int((cdi_now.get((d_,)) or cdi_eff.get(d_) or {}).get('extended_display_info_id') or 0)) or {}
+        if ck.bake_known(known, d_, str(x_.get('texture') or ''), _bake_ships):
+            report['known']['bakes'] += 1
+        else:
+            open_.append(d_)
+    report['bake_no_compatible'] = open_
 
     # ---- recorded fixes, again: a later stage (display picks, alt models, closures) may have put a different pack
     # file at a fixed path. I-470: displays 240/496/517/553 pick the Reforged orcmale.m2 over the mesh pick AFTER the
