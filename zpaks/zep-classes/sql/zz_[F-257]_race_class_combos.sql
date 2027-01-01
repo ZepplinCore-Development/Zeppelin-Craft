@@ -26,3 +26,13 @@ INSERT INTO `playercreateinfo_action` (`raceMask`, `classMask`, `button`, `actio
 
 -- Glyphic Tablet (Gornek -> Mai'ah, Valley of Trials): was troll only (128), now orc + troll
 UPDATE `quest_template` SET `AllowableRaces` = 130 WHERE `ID` = 3086;
+
+-- Quest gear for the Orc Mage (also serves the other cloth wearers): Durotar had no cloth gloves, no
+-- cloth legs after level 5 and no wand. Each item is a stock quest reward of the same quality and about
+-- the same item level as the choices already there, added in the first free choice slot.
+-- Need for a Cure: Newly Weaved Pants (cloth legs, white)
+UPDATE `quest_template` SET `RewardChoiceItemID3` = 24444, `RewardChoiceItemQuantity3` = 1 WHERE `ID` = 812;
+-- Zalazane: Battle Worn Handguards (cloth gloves, white)
+UPDATE `quest_template` SET `RewardChoiceItemID3` = 24144, `RewardChoiceItemQuantity3` = 1 WHERE `ID` = 826;
+-- Skull Rock: Hoodoo Wand (wand, green)
+UPDATE `quest_template` SET `RewardChoiceItemID4` = 22971, `RewardChoiceItemQuantity4` = 1 WHERE `ID` = 827;
