@@ -1,0 +1,42 @@
+From b46e4915f96273d26d374f12cd6b7ee1c96d5867 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Sat, 2 Jan 2027 02:18:03 +0800
+Subject: [PATCH] WIP: ACF-035 - Maladaar's hunter Stolen Soul drops a trap
+ that goes off
+
+43444 costs 650 mana and the soul has none, so no trap was ever cast.
+Cast the hunter's own Explosive Trap (27025) triggered: it is owned by
+the soul, lands at its feet and deals level-appropriate fire damage.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJTqnFCFj7mc2AgHcU2
+---
+ .../Auchindoun/AuchenaiCrypts/boss_exarch_maladaar.cpp       | 5 +++--
+ 1 file changed, 3 insertions(+), 2 deletions(-)
+
+diff --git a/src/server/scripts/Outland/Auchindoun/AuchenaiCrypts/boss_exarch_maladaar.cpp b/src/server/scripts/Outland/Auchindoun/AuchenaiCrypts/boss_exarch_maladaar.cpp
+index 27bfe548ee..ac4bbf5df3 100644
+--- a/src/server/scripts/Outland/Auchindoun/AuchenaiCrypts/boss_exarch_maladaar.cpp
++++ b/src/server/scripts/Outland/Auchindoun/AuchenaiCrypts/boss_exarch_maladaar.cpp
+@@ -46,7 +46,7 @@ enum Spells
+     SPELL_FROSTSHOCK            = 37332,
+     SPELL_CURSE_OF_AGONY        = 37334,
+     SPELL_MORTAL_STRIKE         = 37335,
+-    SPELL_EXPLOSIVE_TRAP         = 43444,
++    SPELL_EXPLOSIVE_TRAP        = 27025,
+     SPELL_HAMMER_OF_JUSTICE     = 37369,
+     SPELL_PLAGUE_STRIKE         = 58839
+ };
+@@ -180,7 +180,8 @@ struct npc_stolen_soul : public ScriptedAI
+                 case CLASS_HUNTER:
+                     _scheduler.Schedule(0ms, [this](TaskContext context)
+                     {
+-                        DoCastVictim(SPELL_EXPLOSIVE_TRAP);
++                        // Triggered: this is the hunter spell, and the soul has no mana to pay for it
++                        DoCastVictim(SPELL_EXPLOSIVE_TRAP, true);
+                         context.Repeat(20s);
+                     });
+                     break;
+-- 
+2.34.1
+
