@@ -459,6 +459,7 @@ class _Text:
                 self.add_spells(more, ctx=False)
                 more = {self.spells[i][f'effect_trigger_spell_{k}'] for i in more if i in self.spells for k in (1, 2, 3)}
         told = [boss_spells.told(i) for i in ids]
+        told += [v for t in told for v in t.get('by', {}).values()]
         load(ids | {int(x) for t in told for x in re.findall(r'\$(\d+)', t.get('text', ''))} |
              {t[k] for t in told for k in ('like', 'icon') if t.get(k)})
         npcs = {n for i in want if i in self.spells for n in summoned(i)}
@@ -651,12 +652,14 @@ class _Text:
                     name = told.get('name') or sp['spell_name_enus']
                     # {"by": {"1": {"text", "like"}}}: other words (and tooltip spell) on that difficulty (Onyxia on 25 Player)
                     by = {int(d): v for d, v in told.get('by', {}).items() if not diffs or int(d) in diffs}
+                    ds = set(told['only']) if told.get('only') else ds       # {"only": [1]}: 25 Player only (Noth's Cripple)
                     o = ours.setdefault(_norm(name), {
                         'name': name, 'sid': like, 'icon': self.icon_of.get(told.get('icon') or like, ''), 'when': [],
                         'body': self.render(told['text'], like), 'own': True, 'diffs': set(ds) if ds else None,
                         'var': {d: v['like'] for d, v in by.items() if v.get('like')},
                         'vbody': {d: self.render(v['text'], v.get('like', like)) for d, v in by.items()}})
                     o['when'] += [w for w in when if w not in o['when']]
+                    o['diffs'] = None if o['diffs'] is None or ds is None else o['diffs'] | set(ds)   # 10 and 25 Player each with a spell of it
                     continue
                 # a passive proc aura on the template (apply aura 42 + trigger): describe the spell it triggers.
                 # A proc buff the boss CASTS (Seal of Reckoning below 20%) keeps its own name and timing.
@@ -761,7 +764,8 @@ class _Text:
                     continue
                 at = next((i for i, x in enumerate(out) if x[0] == 0 and x[1] == 1 and _norm(x[2]) == _norm(gname)), None)
                 if at is None:
-                    out.append((0, 1, gname, '', '', 0, '', None, {}))
+                    only = None if any(not x[7] for x in rows) else set().union(*(x[7] for x in rows))    # no empty header
+                    out.append((0, 1, gname, '', '', 0, '', only, {}))
                     out += rows
                 else:                                # after that header's own rows
                     end = at + 1

@@ -38,6 +38,7 @@ CAST_CALL = re.compile(r'\b(?:CastSpell|CastCustomSpell|\w*DoCast\w*|DoSpellAtta
 SPELL_IDENT = re.compile(r'\b(SPELL_\w+)\b')
 ENUM_VALUE = re.compile(r'\b(SPELL_\w+)\s*=\s*(\d+)\b')
 LITERAL_ID = re.compile(r'(?:^|[,(]\s*)(\d{3,7})\s*(?:[,)]|$)')
+SPELLVALUE = re.compile(r'\bSPELLVALUE_\w+\s*,\s*\d+\s*')     # CastCustomSpell(SPELL_X, SPELLVALUE_RADIUS_MOD, 20000, ..): no spell 20000 (Gluth)
 
 
 CONFIG_FILE = Path(__file__).resolve().parent.parent / 'data' / 'journal_boss_spells.json'
@@ -656,7 +657,7 @@ def _cpp(db, entries: Set[int], out: Dict[int, Dict[int, Ability]]):
                 for ident in SPELL_IDENT.findall(args):
                     if ident in enums:
                         _add(out[e], enums[ident], 'cpp', when, mode=mode)
-                for lit in LITERAL_ID.findall(_call_args(args)):
+                for lit in LITERAL_ID.findall(SPELLVALUE.sub('', _call_args(args))):
                     _add(out[e], int(lit), 'cpp', when, mode=mode)
             for m in re.finditer(r'\bScheduleEnrageTimer\s*\(\s*(SPELL_\w+)\s*,\s*' + DURATION, region):
                 if m.group(1) in enums:

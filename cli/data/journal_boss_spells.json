@@ -1,5 +1,5 @@
 {
-  "_comment": "ACF-248 / ACI-561 / ACI-663: instances (map ids) whose journal abilities come from what our bosses cast (cli/lib/boss_spells.py: SmartAI + C++ script + template auras) instead of the retail list. The other raids keep the retail text. own_words = maps where none of retail's rows are used, because retail describes another version (Cataclysm's heroic Zul'Aman). casters = map -> encounter -> {header: creature entry} when the fight is not simply the loot creature's (one creature = no header). partners = ScriptName -> variables in that script holding a partner whose casts belong to the page. extra = ScriptName (or creature entry) -> spell -> when: casts a spell script makes on the boss. timing = ScriptName -> spell -> when, instead of the timing read from the script (a cast of one phase only); null = not on this boss's page. texts = spell -> what the page says when the spell data does not (a server-side spell with a C++ spell script): text ($19516s1 = our numbers), name, when (instead of the timing read from the script), like (the spell whose icon and tooltip it shows), icon (only the icon of that spell), or hide (why it is not an ability). Write them from the script, never from memory. An instance that shares its map with another one is written 'map/expansion' (533/0 = Naxxramas for level 60) in maps, own_words and casters. timing also takes a creature entry. page_texts = instance -> texts that hold on its pages only (Naxxramas for level 60: its scripts give shared spells numbers of their own). A text can carry by = {difficulty: {text, like}}: other words and another tooltip spell there (Onyxia's Lair, 249: 10 and 25 Player).",
+  "_comment": "ACF-248 / ACI-561 / ACI-663: instances (map ids) whose journal abilities come from what our bosses cast (cli/lib/boss_spells.py: SmartAI + C++ script + template auras) instead of the retail list. The other raids keep the retail text. own_words = maps where none of retail's rows are used, because retail describes another version (Cataclysm's heroic Zul'Aman). casters = map -> encounter -> {header: creature entry} when the fight is not simply the loot creature's (one creature = no header). partners = ScriptName -> variables in that script holding a partner whose casts belong to the page. extra = ScriptName (or creature entry) -> spell -> when: casts a spell script makes on the boss. timing = ScriptName -> spell -> when, instead of the timing read from the script (a cast of one phase only); null = not on this boss's page. texts = spell -> what the page says when the spell data does not (a server-side spell with a C++ spell script): text ($19516s1 = our numbers), name, when (instead of the timing read from the script), like (the spell whose icon and tooltip it shows), icon (only the icon of that spell), or hide (why it is not an ability). Write them from the script, never from memory. An instance that shares its map with another one is written 'map/expansion' (533/0 = Naxxramas for level 60) in maps, own_words and casters. timing also takes a creature entry. page_texts = instance -> texts that hold on its pages only (Naxxramas for level 60: its scripts give shared spells numbers of their own). A text can carry by = {difficulty: {text, like}}: other words and another tooltip spell there (Onyxia's Lair, 249: 10 and 25 Player). only = [1]: on that difficulty only (25 Player).",
   "maps": [
     33,
     34,
@@ -67,12 +67,14 @@
     658,
     668,
     249,
-    "533/0"
+    "533/0",
+    "533/2"
   ],
   "own_words": [
     564,
     568,
-    "533/0"
+    "533/0",
+    "533/2"
   ],
   "casters": {
     "229": {
@@ -333,6 +335,67 @@
       "Onyxia": {
         "Onyxia": 10184,
         "Onyxian Lair Guard": 36561
+      }
+    },
+    "533/2": {
+      "Anub'Rekhan": {
+        "Anub'Rekhan": 15956,
+        "Crypt Guard": 16573
+      },
+      "Grand Widow Faerlina": {
+        "Grand Widow Faerlina": 15953,
+        "Naxxramas Worshipper": 16506,
+        "Naxxramas Follower": 16505
+      },
+      "Maexxna": {
+        "Maexxna": 15952,
+        "Maexxna Spiderling": 17055
+      },
+      "Noth the Plaguebringer": {
+        "Noth the Plaguebringer": 15954,
+        "Plagued Warrior": 16984,
+        "Plagued Champion": 16983,
+        "Plagued Guardian": 16981
+      },
+      "Loatheb": {
+        "Loatheb": 16011,
+        "Spore": 16286
+      },
+      "Gothik the Harvester": {
+        "Gothik the Harvester": 16060,
+        "Unrelenting Trainee": 16124,
+        "Unrelenting Death Knight": 16125,
+        "Unrelenting Rider": 16126,
+        "Spectral Trainee": 16127,
+        "Spectral Death Knight": 16148,
+        "Spectral Rider": 16150,
+        "Spectral Horse": 16149
+      },
+      "The Four Horsemen": {
+        "Thane Korth'azz": 16064,
+        "Baron Rivendare": 30549,
+        "Lady Blaumeux": 16065,
+        "Sir Zeliek": 16063
+      },
+      "Grobbulus": {
+        "Grobbulus": 15931,
+        "Fallout Slime": 16290
+      },
+      "Gluth": {
+        "Gluth": 15932,
+        "Zombie Chow": 16360
+      },
+      "Thaddius": {
+        "Stalagg": 15929,
+        "Feugen": 15930,
+        "Thaddius": 15928
+      },
+      "Kel'Thuzad": {
+        "Kel'Thuzad": 15990,
+        "Soldier of the Frozen Wastes": 16427,
+        "Unstoppable Abomination": 16428,
+        "Soul Weaver": 16429,
+        "Guardian of Icecrown": 16441
       }
     }
   },
@@ -626,6 +689,50 @@
       "17646": "when she takes off",
       "68968": "in the air, every 46 sec",
       "17731": "with each Bellowing Roar"
+    },
+    "15956": {
+      "90002": "when a Crypt Guard or a player dies"
+    },
+    "15952": {
+      "90012": "30 sec after the pull, then every 40 sec"
+    },
+    "15936": {
+      "29371": "on the floor, after 15 sec, then every 10 sec; on his platform, after 7 sec, then every 4 sec"
+    },
+    "16011": {
+      "90006": "15 sec after the pull, then every 35 sec"
+    },
+    "16061": {
+      "90013": ""
+    },
+    "15929": {
+      "28099": "when he is pulled more than 28 yards from his platform, every 1.5 sec"
+    },
+    "15930": {
+      "28099": "when he is pulled more than 28 yards from his platform, every 1.5 sec"
+    },
+    "15989": {
+      "28547": "on the ground, first 17 sec after the pull, then every 8 sec on 10 Player, every 6.5 sec on 25 Player"
+    },
+    "16064": {
+      "28832": "24 sec after he reaches his corner, then every 12 sec",
+      "28884": "10-15 sec after he reaches his corner, then every 15 sec"
+    },
+    "30549": {
+      "28834": "24 sec after he reaches his corner, then every 12 sec",
+      "28882": "10-15 sec after he reaches his corner, then every 15 sec"
+    },
+    "16065": {
+      "28833": "24 sec after she reaches her corner, then every 15 sec",
+      "57374": "all the time",
+      "28863": "15 sec after she reaches her corner, then every 15 sec",
+      "57381": "when no player is within 45 yards"
+    },
+    "16063": {
+      "28835": "24 sec after he reaches his corner, then every 15 sec",
+      "57376": "all the time",
+      "28883": "15 sec after he reaches his corner, then every 15 sec",
+      "57377": "when no player is within 45 yards"
     }
   },
   "timing": {
@@ -1417,6 +1524,166 @@
       "18392": "in the air, 3 to 5 times from each spot, every 3.6 sec",
       "22191": "with each Deep Breath",
       "18431": "when she lands (from 40% health), then every 22-26 sec"
+    },
+    "15956": {
+      "28783": "15 sec after the pull, then every 20 sec",
+      "28785": "70 sec to 2 min after the pull, then every 90 sec",
+      "26662": "after 10 min"
+    },
+    "15953": {
+      "28798": "60-80 sec after the pull, then every 60 sec"
+    },
+    "16506": {
+      "28732": ""
+    },
+    "15952": {
+      "28618": "20 sec after the pull, then every 40 sec",
+      "29484": "40 sec after the pull, then every 40 sec",
+      "54121": "5 sec after the pull, then every 30 sec",
+      "54123": "at 30% health"
+    },
+    "15954": {
+      "29231": null,
+      "29216": null,
+      "29208": null,
+      "29213": "on the ground, after 15 sec, then every 25 sec",
+      "29212": "on the ground, after 26 sec, then every 30 sec",
+      "29237": "on the ground, after 14 sec, then every 30 sec; on the balcony, after 8 sec, then every 30 sec",
+      "68378": "when he comes down for the third time"
+    },
+    "15936": {
+      "30211": null,
+      "29310": "on the floor, after 12-15 sec, then every 10 sec",
+      "29998": "on the floor, after 17 sec, then every 22-25 sec",
+      "29350": "after 90 sec on the floor, for 45 sec"
+    },
+    "16011": {
+      "29234": null,
+      "55593": "10 sec after the pull, then every 20 sec",
+      "29865": "5 sec after the pull, then every 30 sec",
+      "29204": "2 min after the pull, then every 30 sec, and every 15 sec from the sixth on",
+      "26662": "after 12 min"
+    },
+    "16061": {
+      "29125": null
+    },
+    "16060": {
+      "28025": null,
+      "29317": "once he has come down, all the time",
+      "28679": "5-15 sec after he comes down, then every 15 sec",
+      "28026": "every 20 sec, until 30% health"
+    },
+    "16124": {
+      "55604": "every 4-7 sec"
+    },
+    "16125": {
+      "27825": "every 5-7 sec"
+    },
+    "16126": {
+      "27831": "every 5 sec"
+    },
+    "16127": {
+      "27989": "every 2.5 sec"
+    },
+    "16148": {
+      "56408": "every 4-6 sec"
+    },
+    "16150": {
+      "27994": "every 8-12 sec",
+      "55648": "every 15-17 sec"
+    },
+    "16149": {
+      "27993": "every 4-9 sec"
+    },
+    "16028": {
+      "41926": "every sec",
+      "26662": "after 6 min",
+      "32309": "after 6 min, every 3 sec",
+      "28131": "at 5% health"
+    },
+    "15931": {
+      "28280": null,
+      "28157": "10 sec after the pull, then every 20 sec",
+      "26662": "after 12 min on 10 Player, 9 min on 25 Player",
+      "28169": "20 sec after the pull, then every 18 sec, down to every 6 sec as his health falls"
+    },
+    "15932": {
+      "26662": "after 6 min",
+      "28374": "every 110 sec on 10 Player, every 90 sec on 25 Player",
+      "28404": ""
+    },
+    "15929": {
+      "54529": "10 sec after the pull, then every 19 sec",
+      "28337": "every 20 sec",
+      "28135": null
+    },
+    "15930": {
+      "28135": "every 3 sec",
+      "28337": "every 20 sec",
+      "54529": null
+    },
+    "15928": {
+      "28160": null,
+      "28159": null,
+      "28136": null,
+      "27680": "6 min after he wakes",
+      "28167": "14 sec after he wakes, then every 15 sec",
+      "28089": "20 sec after he wakes, then every 30 sec",
+      "28299": "when no player is in melee range"
+    },
+    "15989": {
+      "29357": null,
+      "28522": null,
+      "30101": null,
+      "28531": "the whole fight",
+      "26662": "after 15 min",
+      "19983": "on the ground, every 10 sec",
+      "55697": "on the ground, every 10 sec",
+      "28542": "on the ground, first 17 sec after the pull, then every 24 sec",
+      "28526": "45 sec after the pull, then about every 80 sec, until 11% health",
+      "28524": "at the end of each flight"
+    },
+    "15990": {
+      "29423": null,
+      "28498": null,
+      "28478": "after 228 sec, every 2-10 sec",
+      "28479": "after 228 sec, every 15-30 sec",
+      "27810": "after 228 sec, every 25 sec",
+      "27808": "after 228 sec, every 45 sec",
+      "27819": "after 228 sec, every 30 sec",
+      "28410": "after 228 sec, every 90 sec"
+    },
+    "16427": {
+      "28467": null,
+      "28468": null,
+      "28470": null
+    },
+    "16428": {
+      "28470": null,
+      "28467": "every 15 sec",
+      "28468": "at 35% health"
+    },
+    "16429": {
+      "28467": null,
+      "28468": null,
+      "28470": null
+    },
+    "16441": {
+      "28467": null,
+      "28468": null,
+      "28470": "every 15 sec"
+    },
+    "16064": {
+      "26662": "after 10 min"
+    },
+    "30549": {
+      "26662": "after 10 min"
+    },
+    "16065": {
+      "26662": "after 10 min"
+    },
+    "16063": {
+      "26662": "after 10 min"
     }
   },
   "page_texts": {
@@ -1891,6 +2158,739 @@
           "1": {
             "text": "For 10 sec each melee hit also deals $68963s1 Fire damage to everyone within 5 yards of the target. He cannot do this while he is disarmed.",
             "like": 68964
+          }
+        }
+      }
+    },
+    "533/2": {
+      "28783": {
+        "text": "After a 1 sec cast, spikes break out of the ground in a line towards a random player. Everyone in the line takes $28783s2 Physical damage and is thrown into the air.",
+        "by": {
+          "1": {
+            "text": "After a 1 sec cast, spikes break out of the ground in a line towards a random player. Everyone in the line takes $56090s2 Physical damage and is thrown into the air.",
+            "like": 56090
+          }
+        }
+      },
+      "28785": {
+        "text": "After a 3 sec cast a swarm of locusts surrounds him for $28785d. Players within 25 yards take $28786s1 Nature damage every 2 sec, more with each new wave, and can neither attack nor cast. He moves 40% slower. A new Crypt Guard joins him 3 sec later. The first one comes 17 sec after the pull.",
+        "by": {
+          "1": {
+            "text": "After a 3 sec cast a swarm of locusts surrounds him for $54021d. Players within 30 yards take $54022s1 Nature damage every 2 sec, more with each new wave, and can neither attack nor cast. He moves 25% slower. A new Crypt Guard joins him 3 sec later. Two more fight beside him from the start.",
+            "like": 54021
+          }
+        }
+      },
+      "90002": {
+        "name": "Corpse Scarabs",
+        "text": "Ten Corpse Scarabs crawl out of a dead Crypt Guard, and five out of every player he kills.",
+        "like": 0,
+        "icon": 28785
+      },
+      "26662": {
+        "text": "Deals 500% more damage and moves and attacks 150% faster for $26662d. Cannot be taunted."
+      },
+      "40504": {
+        "text": "Hits its target and up to two enemies next to them for $40504s1% weapon damage."
+      },
+      "28969": {
+        "text": "Spits at the player it is fighting: $28969s1 Nature damage every 2 sec for $28969d. Stacks.",
+        "by": {
+          "1": {
+            "text": "Spits at the player it is fighting: $56098s1 Nature damage every 2 sec for $56098d. Stacks.",
+            "like": 56098
+          }
+        }
+      },
+      "8269": {
+        "text": "Attacks $8269s2% faster and hits a little harder for $8269d."
+      },
+      "28796": {
+        "text": "Hits every player for $28796s1 Nature damage, then $28796s2 more every 2 sec for $28796d. Stacks up to 3 times. Not while Widow's Embrace is on her.",
+        "by": {
+          "1": {
+            "text": "Hits every player for $54098s1 Nature damage, then $54098s2 more every 2 sec for $54098d. Stacks up to 3 times. Not while Widow's Embrace is on her.",
+            "like": 54098
+          }
+        }
+      },
+      "28794": {
+        "text": "Rains fire on a random player for $28794d: $28794s1 Fire damage every 2 sec to everyone within 10 yards.",
+        "by": {
+          "1": {
+            "text": "Rains fire on a random player for $54099d: $54099s1 Fire damage every 2 sec to everyone within 10 yards.",
+            "like": 54099
+          }
+        }
+      },
+      "28798": {
+        "text": "Deals 150% more Physical damage and attacks 50% faster until Widow's Embrace ends it. If the Embrace is already on her, the Frenzy comes 30 sec later.",
+        "by": {
+          "1": {
+            "text": "Deals 150% more Physical damage and attacks 75% faster until Widow's Embrace ends it. If the Embrace is already on her, the Frenzy comes 30 sec later.",
+            "like": 54100
+          }
+        }
+      },
+      "28732": {
+        "text": "A dying Worshipper weakens Faerlina if she stands within 15 yards: her Frenzy ends, the next one comes a minute later, and for $28732d she casts no Poison Bolt Volley.",
+        "only": [
+          0,
+          1
+        ],
+        "by": {
+          "1": {
+            "text": "Take control of a Worshipper and cast this within 15 yards of Faerlina; it kills the Worshipper: her Frenzy ends, the next one comes a minute later, and for $54097d she casts no Poison Bolt Volley.",
+            "like": 54097
+          }
+        }
+      },
+      "54095": {
+        "text": "Hurls a ball of fire at the player it is fighting for $54095s1 Fire damage. The cast takes 2.5 sec and can be interrupted.",
+        "by": {
+          "1": {
+            "text": "Hurls a ball of fire at the player it is fighting for $54096s1 Fire damage. The cast takes 2.5 sec and can be interrupted.",
+            "like": 54096
+          }
+        }
+      },
+      "56107": {
+        "text": "Charges a player 7 to 40 yards away for $56107s3 Physical damage and knocks them back.",
+        "only": [
+          1
+        ]
+      },
+      "54093": {
+        "text": "Silences all players within 10 yards for $54093d.",
+        "only": [
+          1
+        ]
+      },
+      "28618": {
+        "name": "Web Wrap",
+        "text": "Throws a random player, but not the one she is fighting, into the webs on the wall. They are stunned and take $28622s2 Nature damage every 2 sec until the others destroy the web.",
+        "like": 0,
+        "icon": 28622,
+        "by": {
+          "1": {
+            "text": "Throws two random players, but not the one she is fighting, into the webs on the wall. They are stunned and take $28622s2 Nature damage every 2 sec until the others destroy the web."
+          }
+        }
+      },
+      "29484": {
+        "text": "Stuns all players for $29484d and deals $29484s2 Nature damage to them.",
+        "by": {
+          "1": {
+            "text": "Stuns all players for $54125d and deals $54125s2 Nature damage to them.",
+            "like": 54125
+          }
+        }
+      },
+      "28741": {
+        "text": "Deals $28741s1 Nature damage to everyone in front of her within 30 yards.",
+        "by": {
+          "1": {
+            "text": "Deals $54122s1 Nature damage to everyone in front of her within 30 yards.",
+            "like": 54122
+          }
+        }
+      },
+      "54121": {
+        "text": "Poisons the target: healing on them is reduced by 75% for $54121d.",
+        "by": {
+          "1": {
+            "text": "Poisons the target: healing on them is reduced by 90% for $28776d.",
+            "like": 28776
+          }
+        }
+      },
+      "54123": {
+        "text": "Deals 50% more Physical damage and attacks 50% faster for $54123d.",
+        "by": {
+          "1": {
+            "text": "Deals 75% more Physical damage and attacks 50% faster for $54124d.",
+            "like": 54124
+          }
+        }
+      },
+      "90012": {
+        "name": "Spiderlings",
+        "text": "Eight Maexxna Spiderlings come out at once.",
+        "like": 0,
+        "icon": 54121
+      },
+      "29213": {
+        "text": "Curses up to three players for $29213d. If the curse is not removed in time, it deals $29214s1 Shadow damage to the player and all allies within 15 yards, then $29214s2 more every 2 sec for 10 sec.",
+        "by": {
+          "1": {
+            "text": "Curses up to ten players for $54835d. If the curse is not removed in time, it deals $54836s1 Shadow damage to the player and all allies within 30 yards, then $54836s2 more every 2 sec for 10 sec.",
+            "like": 54835
+          }
+        }
+      },
+      "29212": {
+        "text": "Players within 45 yards move 50% slower, attack at half speed and lose half their Strength for $54814d. Then he blinks away and forgets whom he was fighting.",
+        "like": 54814,
+        "only": [
+          1
+        ]
+      },
+      "29237": {
+        "name": "Raise Dead",
+        "text": "On the ground he raises two Plagued Warriors at a time. After 110 sec he goes to his balcony for 70 sec, out of reach, and each wave there is two strong: Champions the first time, Champions and Guardians the second, Guardians the third.",
+        "like": 0,
+        "icon": 46584,
+        "by": {
+          "1": {
+            "text": "On the ground he raises three Plagued Warriors at a time. After 110 sec he goes to his balcony for 70 sec, out of reach, and each wave there is four strong: Champions the first time, Champions and Guardians the second, Guardians the third."
+          }
+        }
+      },
+      "68378": {
+        "text": "Deals 900% more damage and attacks 150% faster."
+      },
+      "15496": {
+        "text": "Hits its target and one enemy next to them for $15496s1% weapon damage."
+      },
+      "32736": {
+        "text": "Deals normal weapon damage and reduces healing on the target by 50% for $32736d."
+      },
+      "30138": {
+        "text": "Deals $30138s1 Shadow damage to all players within 25 yards.",
+        "by": {
+          "1": {
+            "text": "Deals $54889s1 Shadow damage to all players within 25 yards.",
+            "like": 54889
+          }
+        }
+      },
+      "54890": {
+        "text": "Deals $54890s1 Arcane damage to all players within 30 yards after a 1.5 sec cast.",
+        "by": {
+          "1": {
+            "text": "Deals $54891s1 Arcane damage to all players within 30 yards after a 1.5 sec cast.",
+            "like": 54891
+          }
+        }
+      },
+      "29310": {
+        "text": "Spells of players within 30 yards take four times as long to cast for $29310d."
+      },
+      "29998": {
+        "text": "Halves the maximum health of all players within 20 yards for $29998d and deals $29998s2 Nature damage to them every 3 sec.",
+        "by": {
+          "1": {
+            "text": "Halves the maximum health of all players within 20 yards for $55011d and deals $55011s2 Nature damage to them every 3 sec.",
+            "like": 55011
+          }
+        }
+      },
+      "29371": {
+        "text": "Plague erupts from the floor for $29371s1 Nature damage. The floor has four zones, and only one stays safe each time. The safe zone moves on to the next one, back and forth."
+      },
+      "29350": {
+        "text": "He goes to his platform and fills it with a cloud that deals $30122s1 Nature damage every 2 sec to everyone within 21 yards. Meanwhile the floor erupts much faster.",
+        "like": 0,
+        "icon": 29350
+      },
+      "55593": {
+        "text": "No healing works on any player for $55593d. Heal in the 5 sec before the next one."
+      },
+      "29865": {
+        "text": "Deals $29865s1 Nature damage every sec to all players for $29865d, and $55594s1 more when it ends.",
+        "by": {
+          "1": {
+            "text": "Deals $55053s1 Nature damage every sec to all players for $55053d, and $55601s1 more when it ends.",
+            "like": 55053
+          }
+        }
+      },
+      "29204": {
+        "text": "Every player takes $29204s1 Shadow damage after $29204d.",
+        "by": {
+          "1": {
+            "text": "Every player takes $55052s1 Shadow damage after $55052d.",
+            "like": 55052
+          }
+        }
+      },
+      "90006": {
+        "name": "Summon Spore",
+        "text": "A Spore appears. Kill it next to the players who need its Fungal Creep.",
+        "like": 0,
+        "icon": 29232
+      },
+      "29232": {
+        "text": "Up to five players within 10 yards get 50% more critical strike chance for $29232d, and cause no threat."
+      },
+      "55470": {
+        "text": "Deals $55470s1% weapon damage to the player he is fighting and lowers their defense skill by 100 for $55470d."
+      },
+      "55543": {
+        "text": "Deals $55543s1 Physical damage to all players within 60 yards.",
+        "by": {
+          "1": {
+            "text": "Deals $29107s1 Physical damage to all players within 15 yards.",
+            "like": 29107
+          }
+        }
+      },
+      "55550": {
+        "text": "Throws a knife at a random player within 45 yards for $55550s1 Physical damage, then $55550s2 more every sec for $55550d."
+      },
+      "90013": {
+        "name": "Death Knight Understudies",
+        "text": "Two Understudies fight beside him. Use an Obedience Crystal in the room to control one and let it fight him, with Taunt and with Bone Barrier, which takes 75% off the damage.",
+        "like": 0,
+        "icon": 29061,
+        "by": {
+          "1": {
+            "text": "Four Understudies fight beside him. Take control of them and let them fight him, with Taunt and with Bone Barrier, which takes 75% off the damage."
+          }
+        }
+      },
+      "29317": {
+        "text": "Hurls bolts at the player he is fighting, one after another: $29317s1 Shadow damage each.",
+        "by": {
+          "1": {
+            "text": "Hurls bolts at the player he is fighting, one after another: $56405s1 Shadow damage each.",
+            "like": 56405
+          }
+        }
+      },
+      "28679": {
+        "text": "Lowers all stats of every player by 10% for $28679d. Stacks up to 9 times."
+      },
+      "28026": {
+        "name": "Teleport",
+        "text": "He goes back and forth between the living and the dead side of his hall. At 30% health he stops, and the gate between the sides opens. He can only be hurt once all his waves have come.",
+        "like": 0,
+        "icon": 29208
+      },
+      "55604": {
+        "text": "Deals $55604s1 Physical damage every 3 sec for $55604d. Stacks. Every living servant who dies rises again on the dead side.",
+        "by": {
+          "1": {
+            "text": "Deals $55645s1 Physical damage every 3 sec for $55645d. Stacks. Every living servant who dies rises again on the dead side.",
+            "like": 55645
+          }
+        }
+      },
+      "27825": {
+        "text": "Marks all players within 8 yards for $27825d. The Riders' Shadow Bolt Volley hits marked players only."
+      },
+      "27831": {
+        "text": "Deals $27831s1 Shadow damage to every player with a Shadow Mark after a 1.5 sec cast.",
+        "by": {
+          "1": {
+            "text": "Deals $55638s1 Shadow damage to every player with a Shadow Mark after a 1.5 sec cast.",
+            "like": 55638
+          }
+        }
+      },
+      "55606": {
+        "text": "Deals $55607s1 Shadow damage every 2 sec to all players within 45 yards.",
+        "by": {
+          "1": {
+            "text": "Deals $55609s1 Shadow damage every 2 sec to all players within 45 yards.",
+            "like": 55608
+          }
+        }
+      },
+      "27989": {
+        "text": "Deals $27989s1 Arcane damage to all players within 20 yards.",
+        "by": {
+          "1": {
+            "text": "Deals $56407s1 Arcane damage to all players within 20 yards.",
+            "like": 56407
+          }
+        }
+      },
+      "56408": {
+        "text": "Deals weapon damage to all players within 5 yards."
+      },
+      "27994": {
+        "text": "Drains $27994s1 health every sec for $27994d. The Rider is healed for four times that.",
+        "by": {
+          "1": {
+            "text": "Drains $55646s1 health every sec for $55646d. The Rider is healed for four times that.",
+            "like": 55646
+          }
+        }
+      },
+      "55648": {
+        "text": "Attacks 50% faster for $55648d."
+      },
+      "27993": {
+        "text": "Deals $27993s1 Physical damage to all players in front of it within 10 yards and slows them by 60% for $27993d."
+      },
+      "28832": {
+        "text": "Every player within 55 yards gets a mark for $28832d. From the second mark on each new one deals Shadow damage: 500, 1500, 4000, 12500, 20000, 20000, then 1000 more each time."
+      },
+      "28834": {
+        "text": "Every player within 55 yards gets a mark for $28834d. From the second mark on each new one deals Shadow damage: 500, 1500, 4000, 12500, 20000, 20000, then 1000 more each time."
+      },
+      "28833": {
+        "text": "Every player within 45 yards gets a mark for $28833d. From the second mark on each new one deals Shadow damage: 500, 1500, 4000, 12500, 20000, 20000, then 1000 more each time."
+      },
+      "28835": {
+        "text": "Every player within 45 yards gets a mark for $28835d. From the second mark on each new one deals Shadow damage: 500, 1500, 4000, 12500, 20000, 20000, then 1000 more each time."
+      },
+      "28884": {
+        "text": "After a 1.5 sec cast a meteor hits the player he is fighting: $28884s1 Fire damage, shared by everyone within 8 yards.",
+        "by": {
+          "1": {
+            "text": "After a 1.5 sec cast a meteor hits the player he is fighting: $57467s1 Fire damage, shared by everyone within 8 yards.",
+            "like": 57467
+          }
+        }
+      },
+      "28882": {
+        "text": "Deals $28882s1 Shadow damage to the player he is fighting, then $28882s2 more every sec for $28882d.",
+        "by": {
+          "1": {
+            "text": "Deals $57369s1 Shadow damage to the player he is fighting, then $57369s2 more every sec for $57369d.",
+            "like": 57369
+          }
+        }
+      },
+      "57374": {
+        "text": "She stays in her corner and hurls bolts at the nearest player within 45 yards, one after another: $57374s1 Shadow damage each. They cannot be interrupted.",
+        "by": {
+          "1": {
+            "text": "She stays in her corner and hurls bolts at the nearest player within 45 yards, one after another: $57464s1 Shadow damage each. They cannot be interrupted.",
+            "like": 57464
+          }
+        }
+      },
+      "57376": {
+        "text": "He stays in his corner and hurls bolts at the nearest player within 45 yards, one after another: $57376s1 Holy damage each. They cannot be interrupted.",
+        "by": {
+          "1": {
+            "text": "He stays in his corner and hurls bolts at the nearest player within 45 yards, one after another: $57465s1 Holy damage each. They cannot be interrupted.",
+            "like": 57465
+          }
+        }
+      },
+      "28863": {
+        "text": "A void zone opens under the nearest player for $28863d. It deals 3000 to 3200 Shadow damage every 2.5 sec to everyone within 2 yards.",
+        "by": {
+          "1": {
+            "text": "A void zone opens under the nearest player for $57463d. It deals 4500 to 4700 Shadow damage every 2.5 sec to everyone within 2 yards.",
+            "like": 57463
+          }
+        }
+      },
+      "57381": {
+        "text": "Deals $57381s1 Shadow damage to every player, again and again, until someone comes close."
+      },
+      "57377": {
+        "text": "Deals $57377s1 Holy damage to every player, again and again, until someone comes close."
+      },
+      "28883": {
+        "text": "A bolt of light jumps through up to ten players, the nearest one first. They take $28883s1 Holy damage, and each jump deals 50% more than the last.",
+        "by": {
+          "1": {
+            "text": "A bolt of light jumps through up to ten players, the nearest one first. They take $57466s1 Holy damage, and each jump deals 50% more than the last.",
+            "like": 57466
+          }
+        }
+      },
+      "41926": {
+        "text": "Deals $41926s1 Physical damage to the player in melee range who is next in threat after the one he is fighting. If only one player is in reach, that one is hit.",
+        "like": 0,
+        "icon": 13737,
+        "by": {
+          "1": {
+            "text": "Deals $41926s1 Physical damage to one of the next two players in threat in melee range after the one he is fighting, whichever has more health. If only one player is in reach, that one is hit."
+          }
+        }
+      },
+      "32309": {
+        "text": "Deals $32309s1 Nature damage to all players within 65 yards, then $32309s2 more every 3 sec for $32309d."
+      },
+      "28131": {
+        "text": "Attacks 40% faster and deals 25% more damage."
+      },
+      "28240": {
+        "text": "Leaves a cloud of poison where he stands. It grows to 15 yards within a minute and deals $28241s1 Nature damage every sec to everyone in it.",
+        "like": 0,
+        "icon": 28240,
+        "by": {
+          "1": {
+            "text": "Leaves a cloud of poison where he stands. It grows to 15 yards within a minute and deals $54363s1 Nature damage every sec to everyone in it."
+          }
+        }
+      },
+      "28157": {
+        "text": "Sprays slime over everyone in front of him within 45 yards for $28157s1 Nature damage. A Fallout Slime appears for each player it hits.",
+        "by": {
+          "1": {
+            "text": "Sprays slime over everyone in front of him within 45 yards for $54364s1 Nature damage. A Fallout Slime appears for each player it hits.",
+            "like": 54364
+          }
+        }
+      },
+      "28169": {
+        "text": "Infects a random player, but not the one he is fighting. After $28169d, or when the disease is removed, it bursts: $28206s1 Nature damage to everyone within 20 yards, and a poison cloud stays behind."
+      },
+      "28156": {
+        "text": "Deals $28153s1 Nature damage every 3 sec to all players within 15 yards.",
+        "like": 0,
+        "icon": 28156,
+        "by": {
+          "1": {
+            "text": "Deals $54368s1 Nature damage every 2 sec to all players within 15 yards."
+          }
+        }
+      },
+      "25646": {
+        "text": "Reduces the healing the target receives by 10% for $25646d. Stacks up to 10 times."
+      },
+      "28371": {
+        "text": "Attacks 25% faster and deals 25% more damage for $28371d.",
+        "by": {
+          "1": {
+            "text": "Attacks 100% faster and deals 50% more damage for $54427d.",
+            "like": 54427
+          }
+        }
+      },
+      "28374": {
+        "text": "Everyone in the room, his Zombie Chow too, drops to 5% health.",
+        "by": {
+          "1": {
+            "text": "Everyone in the room, his Zombie Chow too, drops to 5% health.",
+            "like": 54426
+          }
+        }
+      },
+      "28404": {
+        "name": "Eat Zombie",
+        "text": "One Zombie Chow comes out every 10 sec. He eats those that get near him and heals 5% of his health for each.",
+        "like": 0,
+        "icon": 29306,
+        "by": {
+          "1": {
+            "text": "Two Zombie Chow come out every 10 sec. He eats those that get near him and heals 5% of his health for each."
+          }
+        }
+      },
+      "29307": {
+        "name": "Infected Wound",
+        "text": "Each hit makes the target take 100 more damage from every physical hit for $29306d. Stacks.",
+        "like": 0,
+        "icon": 29306
+      },
+      "54529": {
+        "text": "Attacks 100% faster for $54529d. Kill both within 5 sec of each other: if one of them still lives, the other comes back.",
+        "by": {
+          "1": {
+            "text": "Attacks 200% faster for $28134d. Kill both within 5 sec of each other: if one of them still lives, the other comes back.",
+            "like": 28134
+          }
+        }
+      },
+      "28135": {
+        "text": "Deals $28135s1 Nature damage to every player within 60 yards.",
+        "by": {
+          "1": {
+            "text": "Deals $54528s1 Nature damage to every player within 60 yards.",
+            "like": 54528
+          }
+        }
+      },
+      "28337": {
+        "text": "Stalagg and Feugen pull each other's tanks over, so the two players change places."
+      },
+      "28099": {
+        "name": "Tesla Shock",
+        "text": "The coil beside him strikes a player and up to four others for $28099s1 Nature damage.",
+        "like": 0,
+        "icon": 28299
+      },
+      "28089": {
+        "text": "Gives every player a positive or a negative charge. Every 5 sec, players within 13 yards of each other with different charges deal $28062s1 Nature damage to each other. Players with the same charge who stand together deal more damage."
+      },
+      "28167": {
+        "text": "Lightning hits the player he is fighting and jumps to four more for $28167s1 Nature damage each.",
+        "by": {
+          "1": {
+            "text": "Lightning hits the player he is fighting and jumps to seven more for $54531s1 Nature damage each.",
+            "like": 54531
+          }
+        }
+      },
+      "28299": {
+        "text": "Hurls a ball of lightning at a player for $28299s1 Nature damage."
+      },
+      "27680": {
+        "text": "Deals 500% more damage and moves 150% faster for $27680d."
+      },
+      "28531": {
+        "text": "Deals $28531s1 Frost damage to all players every 2 sec.",
+        "by": {
+          "1": {
+            "text": "Deals $55799s1 Frost damage to all players every 2 sec.",
+            "like": 55799
+          }
+        }
+      },
+      "19983": {
+        "text": "Hits the player he is fighting and up to nine others next to them for normal damage plus 415.",
+        "like": 0,
+        "icon": 19983
+      },
+      "55697": {
+        "text": "Deals $55697s1 Physical damage to everyone behind him within 30 yards and knocks them back.",
+        "by": {
+          "1": {
+            "text": "Deals $55696s1 Physical damage to everyone behind him within 30 yards and knocks them back.",
+            "like": 55696
+          }
+        }
+      },
+      "28542": {
+        "text": "Curses two players for $28542d: each loses $28542s1 health every 3 sec, and he is healed for twice that.",
+        "by": {
+          "1": {
+            "text": "Curses five players for $55665d: each loses $55665s1 health every 3 sec, and he is healed for twice that.",
+            "like": 55665
+          }
+        }
+      },
+      "28547": {
+        "name": "Blizzard",
+        "text": "A blizzard appears at a random player and wanders about for 16 sec. Those it touches take $28547s1 Frost damage every 2 sec and move 50% slower.",
+        "by": {
+          "1": {
+            "text": "A blizzard appears at a random player and wanders about for 16 sec. Those it touches take $55699s1 Frost damage every 2 sec and move 50% slower.",
+            "like": 55699
+          }
+        }
+      },
+      "28526": {
+        "text": "He takes off and freezes two random players in blocks of ice, one after another. Each hit deals $28522s2 Frost damage to everyone within 10 yards.",
+        "by": {
+          "1": {
+            "text": "He takes off and freezes three random players in blocks of ice, one after another. Each hit deals $28522s2 Frost damage to everyone within 10 yards."
+          }
+        }
+      },
+      "28524": {
+        "text": "Kills everyone who does not stand behind a block of ice. It comes about 9 sec after the last Icebolt."
+      },
+      "28478": {
+        "text": "Deals $28478s1 Frost damage to the player he is fighting and slows them by 50% for $28478d. The cast takes 2 sec and can be interrupted.",
+        "by": {
+          "1": {
+            "text": "Deals $55802s1 Frost damage to the player he is fighting and slows them by 50% for $55802d. The cast takes 2 sec and can be interrupted.",
+            "like": 55802
+          }
+        }
+      },
+      "28479": {
+        "name": "Frostbolt Volley",
+        "text": "Deals $28479s1 Frost damage to all players and slows them by 50% for $28479d.",
+        "by": {
+          "1": {
+            "text": "Deals $55807s1 Frost damage to all players and slows them by 50% for $55807d.",
+            "like": 55807
+          }
+        }
+      },
+      "27810": {
+        "text": "A fissure opens under a random player. Those who still stand within 3 yards of it when it bursts are killed."
+      },
+      "27808": {
+        "text": "Freezes a random player, but not the one he is fighting, and everyone within 10 yards of them for $27808d. They take 26% of their maximum health as Frost damage every sec.",
+        "by": {
+          "1": {
+            "text": "Freezes a random player and everyone within 10 yards of them for $27808d. They take 26% of their maximum health as Frost damage every sec."
+          }
+        }
+      },
+      "27819": {
+        "text": "After $27819d a player with mana loses 10% of it. They and their allies within 10 yards take ten times that amount as Shadow damage."
+      },
+      "28410": {
+        "text": "Takes control of up to three random players for $28410d, but not of the one he is fighting. They deal 200% more damage and receive 500% more healing.",
+        "like": 0,
+        "icon": 28410,
+        "only": [
+          1
+        ]
+      },
+      "28458": {
+        "text": "Bursts when it hits a player: $28457s1 Shadow damage to every player within 100 yards. The Soldiers come every 3 sec before Kel'Thuzad joins the fight.",
+        "when": "passive",
+        "like": 0,
+        "icon": 28458,
+        "by": {
+          "1": {
+            "text": "Bursts when it hits a player: $55714s1 Shadow damage to every player within 100 yards. The Soldiers come every 3 sec before Kel'Thuzad joins the fight."
+          }
+        }
+      },
+      "28460": {
+        "name": "Wail of Souls",
+        "text": "Its hits deal $28459s1 Shadow damage to everyone in front of it within 30 yards and knock them back.",
+        "when": "passive, not more than once every 5 sec",
+        "like": 0,
+        "icon": 28460,
+        "by": {
+          "1": {
+            "text": "Its hits deal $55765s1 Shadow damage to everyone in front of it within 30 yards and knock them back."
+          }
+        }
+      },
+      "28467": {
+        "text": "Deals 150% weapon damage and reduces healing on the target by 10% for $28467d. Stacks up to 8 times."
+      },
+      "28468": {
+        "text": "Deals 150% more Physical damage."
+      },
+      "28470": {
+        "text": "Deals 125% weapon damage and makes the Guardian deal 15% more damage each time. Two Guardians come one after another once Kel'Thuzad is below 45% health.",
+        "by": {
+          "1": {
+            "text": "Deals 125% weapon damage and makes the Guardian deal 15% more damage each time. Four Guardians come one after another once Kel'Thuzad is below 45% health."
+          }
+        }
+      },
+      "56098": {
+        "text": "Spits at the player it is fighting: $28969s1 Nature damage every 2 sec for $28969d. Stacks.",
+        "by": {
+          "1": {
+            "text": "Spits at the player it is fighting: $56098s1 Nature damage every 2 sec for $56098d. Stacks.",
+            "like": 56098
+          }
+        }
+      },
+      "28776": {
+        "text": "Poisons the target: healing on them is reduced by 75% for $54121d.",
+        "by": {
+          "1": {
+            "text": "Poisons the target: healing on them is reduced by 90% for $28776d.",
+            "like": 28776
+          }
+        }
+      },
+      "54889": {
+        "text": "Deals $30138s1 Shadow damage to all players within 25 yards.",
+        "by": {
+          "1": {
+            "text": "Deals $54889s1 Shadow damage to all players within 25 yards.",
+            "like": 54889
+          }
+        }
+      },
+      "54891": {
+        "text": "Deals $54890s1 Arcane damage to all players within 30 yards after a 1.5 sec cast.",
+        "by": {
+          "1": {
+            "text": "Deals $54891s1 Arcane damage to all players within 30 yards after a 1.5 sec cast.",
+            "like": 54891
           }
         }
       }
