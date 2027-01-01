@@ -14,9 +14,10 @@ DELETE FROM conditions WHERE SourceTypeOrReferenceId = 10 AND SourceGroup BETWEE
 DELETE FROM conditions WHERE SourceTypeOrReferenceId = 10 AND SourceGroup BETWEEN 96500 AND 96599;
 
 -- =====================================================
--- HERBALISM CREATURES (9 unique loot tables)
+-- HERBALISM CREATURES (10 unique loot tables)
 -- Tool: Pruning Shears
 -- =====================================================
+-- Strange Tentacle (Loot Entry: 33420)
 -- Amanitar (Loot Entry: 80007)
 -- Blackmoss the Fetid (Loot Entry: 100040)
 -- Branch Snapper (Loot Entry: 100041)
@@ -27,370 +28,346 @@ DELETE FROM conditions WHERE SourceTypeOrReferenceId = 10 AND SourceGroup BETWEE
 -- Bog Giant (Loot Entry: 100046)
 -- Bog Giant (1) (Loot Entry: 100047)
 
+-- Strange Tentacle (Entry: 33420)
+-- Strange Tentacle - Journeyman Pruning Shears Bonus (Ref 96000)
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96000, 765, 25.264, 1, 0, 1, 3, 'Bonus from Journeyman Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96000, 785, 22.931, 1, 0, 1, 2, 'Bonus from Journeyman Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96000, 2447, 23.587, 1, 0, 1, 2, 'Bonus from Journeyman Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96000, 2449, 28.217, 1, 0, 1, 2, 'Bonus from Journeyman Pruning Shears');
+
+-- Strange Tentacle - Artisan Pruning Shears Bonus (Ref 96001)
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96001, 765, 25.264, 1, 0, 1, 3, 'Bonus from Artisan Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96001, 785, 22.931, 1, 0, 1, 2, 'Bonus from Artisan Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96001, 2447, 23.587, 1, 0, 1, 2, 'Bonus from Artisan Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96001, 2449, 28.217, 1, 0, 1, 2, 'Bonus from Artisan Pruning Shears');
+
+-- Strange Tentacle - Master Pruning Shears Bonus (Ref 96002)
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96002, 765, 25.264, 1, 0, 1, 3, 'Bonus from Master Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96002, 785, 22.931, 1, 0, 1, 2, 'Bonus from Master Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96002, 2447, 23.587, 1, 0, 1, 2, 'Bonus from Master Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96002, 2449, 28.217, 1, 0, 1, 2, 'Bonus from Master Pruning Shears');
+
+-- Strange Tentacle - Grand Master Pruning Shears Bonus (Ref 96003)
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96003, 765, 25.264, 1, 0, 1, 3, 'Bonus from Grand Master Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96003, 785, 22.931, 1, 0, 1, 2, 'Bonus from Grand Master Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96003, 2447, 23.587, 1, 0, 1, 2, 'Bonus from Grand Master Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96003, 2449, 28.217, 1, 0, 1, 2, 'Bonus from Grand Master Pruning Shears');
+
+
 -- Amanitar (Entry: 80007)
--- Amanitar - Journeyman Pruning Shears Bonus (Ref 96000)
+-- Amanitar - Journeyman Pruning Shears Bonus (Ref 96004)
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96000, 33452, 30.0, 0, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
+    (96004, 33452, 30.0, 0, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96000, 36901, 0.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
+    (96004, 36901, 0.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96000, 36902, 0.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
+    (96004, 36902, 0.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96000, 36903, 0.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
+    (96004, 36903, 0.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96000, 36904, 0.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
+    (96004, 36904, 0.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96000, 36905, 0.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
+    (96004, 36905, 0.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96000, 36906, 0.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
+    (96004, 36906, 0.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96000, 36907, 0.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
+    (96004, 36907, 0.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96000, 37704, 7.0, 0, 0, 1, 2, 'Bonus from Journeyman Pruning Shears');
+    (96004, 37704, 7.0, 0, 0, 1, 2, 'Bonus from Journeyman Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96000, 39516, 40.0, 0, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
+    (96004, 39516, 40.0, 0, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
 
--- Amanitar - Artisan Pruning Shears Bonus (Ref 96001)
+-- Amanitar - Artisan Pruning Shears Bonus (Ref 96005)
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96001, 33452, 30.0, 0, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
+    (96005, 33452, 30.0, 0, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96001, 36901, 0.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
+    (96005, 36901, 0.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96001, 36902, 0.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
+    (96005, 36902, 0.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96001, 36903, 0.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
+    (96005, 36903, 0.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96001, 36904, 0.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
+    (96005, 36904, 0.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96001, 36905, 0.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
+    (96005, 36905, 0.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96001, 36906, 0.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
+    (96005, 36906, 0.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96001, 36907, 0.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
+    (96005, 36907, 0.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96001, 37704, 7.0, 0, 0, 1, 2, 'Bonus from Artisan Pruning Shears');
+    (96005, 37704, 7.0, 0, 0, 1, 2, 'Bonus from Artisan Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96001, 39516, 40.0, 0, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
+    (96005, 39516, 40.0, 0, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
 
--- Amanitar - Master Pruning Shears Bonus (Ref 96002)
+-- Amanitar - Master Pruning Shears Bonus (Ref 96006)
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96002, 33452, 30.0, 0, 0, 1, 1, 'Bonus from Master Pruning Shears');
+    (96006, 33452, 30.0, 0, 0, 1, 1, 'Bonus from Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96002, 36901, 0.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
+    (96006, 36901, 0.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96002, 36902, 0.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
+    (96006, 36902, 0.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96002, 36903, 0.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
+    (96006, 36903, 0.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96002, 36904, 0.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
+    (96006, 36904, 0.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96002, 36905, 0.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
+    (96006, 36905, 0.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96002, 36906, 0.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
+    (96006, 36906, 0.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96002, 36907, 0.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
+    (96006, 36907, 0.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96002, 37704, 7.0, 0, 0, 1, 2, 'Bonus from Master Pruning Shears');
+    (96006, 37704, 7.0, 0, 0, 1, 2, 'Bonus from Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96002, 39516, 40.0, 0, 0, 1, 1, 'Bonus from Master Pruning Shears');
+    (96006, 39516, 40.0, 0, 0, 1, 1, 'Bonus from Master Pruning Shears');
 
--- Amanitar - Grand Master Pruning Shears Bonus (Ref 96003)
+-- Amanitar - Grand Master Pruning Shears Bonus (Ref 96007)
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96003, 33452, 30.0, 0, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
+    (96007, 33452, 30.0, 0, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96003, 36901, 0.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
+    (96007, 36901, 0.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96003, 36902, 0.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
+    (96007, 36902, 0.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96003, 36903, 0.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
+    (96007, 36903, 0.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96003, 36904, 0.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
+    (96007, 36904, 0.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96003, 36905, 0.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
+    (96007, 36905, 0.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96003, 36906, 0.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
+    (96007, 36906, 0.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96003, 36907, 0.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
+    (96007, 36907, 0.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96003, 37704, 7.0, 0, 0, 1, 2, 'Bonus from Grand Master Pruning Shears');
+    (96007, 37704, 7.0, 0, 0, 1, 2, 'Bonus from Grand Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96003, 39516, 40.0, 0, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
+    (96007, 39516, 40.0, 0, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
 
 
 -- Blackmoss the Fetid (Entry: 100040)
--- Blackmoss the Fetid - Journeyman Pruning Shears Bonus (Ref 96004)
+-- Blackmoss the Fetid - Journeyman Pruning Shears Bonus (Ref 96008)
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96004, 765, 0.0, 1, 0, 1, 3, 'Bonus from Journeyman Pruning Shears');
+    (96008, 765, 0.0, 1, 0, 1, 3, 'Bonus from Journeyman Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96004, 785, 0.0, 1, 0, 1, 3, 'Bonus from Journeyman Pruning Shears');
+    (96008, 785, 0.0, 1, 0, 1, 3, 'Bonus from Journeyman Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96004, 2447, 0.0, 1, 0, 1, 3, 'Bonus from Journeyman Pruning Shears');
+    (96008, 2447, 0.0, 1, 0, 1, 3, 'Bonus from Journeyman Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96004, 2449, 0.0, 1, 0, 1, 3, 'Bonus from Journeyman Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96004, 2450, 0.0, 1, 0, 1, 3, 'Bonus from Journeyman Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96004, 2452, 0.0, 1, 0, 1, 3, 'Bonus from Journeyman Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96004, 23331, 0.0, 1, 0, 1, 2, 'Bonus from Journeyman Pruning Shears');
-
--- Blackmoss the Fetid - Artisan Pruning Shears Bonus (Ref 96005)
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96005, 765, 0.0, 1, 0, 1, 3, 'Bonus from Artisan Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96005, 785, 0.0, 1, 0, 1, 3, 'Bonus from Artisan Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96005, 2447, 0.0, 1, 0, 1, 3, 'Bonus from Artisan Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96005, 2449, 0.0, 1, 0, 1, 3, 'Bonus from Artisan Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96005, 2450, 0.0, 1, 0, 1, 3, 'Bonus from Artisan Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96005, 2452, 0.0, 1, 0, 1, 3, 'Bonus from Artisan Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96005, 23331, 0.0, 1, 0, 1, 2, 'Bonus from Artisan Pruning Shears');
-
--- Blackmoss the Fetid - Master Pruning Shears Bonus (Ref 96006)
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96006, 765, 0.0, 1, 0, 1, 3, 'Bonus from Master Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96006, 785, 0.0, 1, 0, 1, 3, 'Bonus from Master Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96006, 2447, 0.0, 1, 0, 1, 3, 'Bonus from Master Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96006, 2449, 0.0, 1, 0, 1, 3, 'Bonus from Master Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96006, 2450, 0.0, 1, 0, 1, 3, 'Bonus from Master Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96006, 2452, 0.0, 1, 0, 1, 3, 'Bonus from Master Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96006, 23331, 0.0, 1, 0, 1, 2, 'Bonus from Master Pruning Shears');
-
--- Blackmoss the Fetid - Grand Master Pruning Shears Bonus (Ref 96007)
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96007, 765, 0.0, 1, 0, 1, 3, 'Bonus from Grand Master Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96007, 785, 0.0, 1, 0, 1, 3, 'Bonus from Grand Master Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96007, 2447, 0.0, 1, 0, 1, 3, 'Bonus from Grand Master Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96007, 2449, 0.0, 1, 0, 1, 3, 'Bonus from Grand Master Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96007, 2450, 0.0, 1, 0, 1, 3, 'Bonus from Grand Master Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96007, 2452, 0.0, 1, 0, 1, 3, 'Bonus from Grand Master Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96007, 23331, 0.0, 1, 0, 1, 2, 'Bonus from Grand Master Pruning Shears');
-
-
--- Branch Snapper (Entry: 100041)
--- Branch Snapper - Journeyman Pruning Shears Bonus (Ref 96008)
+    (96008, 2449, 0.0, 1, 0, 1, 3, 'Bonus from Journeyman Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
     (96008, 2450, 0.0, 1, 0, 1, 3, 'Bonus from Journeyman Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
     (96008, 2452, 0.0, 1, 0, 1, 3, 'Bonus from Journeyman Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96008, 2453, 0.0, 1, 0, 1, 3, 'Bonus from Journeyman Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96008, 3355, 0.0, 1, 0, 1, 3, 'Bonus from Journeyman Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96008, 3356, 0.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96008, 3369, 0.0, 1, 0, 1, 3, 'Bonus from Journeyman Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96008, 3820, 0.0, 1, 0, 1, 3, 'Bonus from Journeyman Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96008, 23331, 0.0, 1, 0, 1, 3, 'Bonus from Journeyman Pruning Shears');
+    (96008, 23331, 0.0, 1, 0, 1, 2, 'Bonus from Journeyman Pruning Shears');
 
--- Branch Snapper - Artisan Pruning Shears Bonus (Ref 96009)
+-- Blackmoss the Fetid - Artisan Pruning Shears Bonus (Ref 96009)
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96009, 765, 0.0, 1, 0, 1, 3, 'Bonus from Artisan Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96009, 785, 0.0, 1, 0, 1, 3, 'Bonus from Artisan Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96009, 2447, 0.0, 1, 0, 1, 3, 'Bonus from Artisan Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96009, 2449, 0.0, 1, 0, 1, 3, 'Bonus from Artisan Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
     (96009, 2450, 0.0, 1, 0, 1, 3, 'Bonus from Artisan Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
     (96009, 2452, 0.0, 1, 0, 1, 3, 'Bonus from Artisan Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96009, 2453, 0.0, 1, 0, 1, 3, 'Bonus from Artisan Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96009, 3355, 0.0, 1, 0, 1, 3, 'Bonus from Artisan Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96009, 3356, 0.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96009, 3369, 0.0, 1, 0, 1, 3, 'Bonus from Artisan Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96009, 3820, 0.0, 1, 0, 1, 3, 'Bonus from Artisan Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96009, 23331, 0.0, 1, 0, 1, 3, 'Bonus from Artisan Pruning Shears');
+    (96009, 23331, 0.0, 1, 0, 1, 2, 'Bonus from Artisan Pruning Shears');
 
--- Branch Snapper - Master Pruning Shears Bonus (Ref 96010)
+-- Blackmoss the Fetid - Master Pruning Shears Bonus (Ref 96010)
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96010, 765, 0.0, 1, 0, 1, 3, 'Bonus from Master Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96010, 785, 0.0, 1, 0, 1, 3, 'Bonus from Master Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96010, 2447, 0.0, 1, 0, 1, 3, 'Bonus from Master Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96010, 2449, 0.0, 1, 0, 1, 3, 'Bonus from Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
     (96010, 2450, 0.0, 1, 0, 1, 3, 'Bonus from Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
     (96010, 2452, 0.0, 1, 0, 1, 3, 'Bonus from Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96010, 2453, 0.0, 1, 0, 1, 3, 'Bonus from Master Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96010, 3355, 0.0, 1, 0, 1, 3, 'Bonus from Master Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96010, 3356, 0.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96010, 3369, 0.0, 1, 0, 1, 3, 'Bonus from Master Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96010, 3820, 0.0, 1, 0, 1, 3, 'Bonus from Master Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96010, 23331, 0.0, 1, 0, 1, 3, 'Bonus from Master Pruning Shears');
+    (96010, 23331, 0.0, 1, 0, 1, 2, 'Bonus from Master Pruning Shears');
 
--- Branch Snapper - Grand Master Pruning Shears Bonus (Ref 96011)
+-- Blackmoss the Fetid - Grand Master Pruning Shears Bonus (Ref 96011)
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96011, 765, 0.0, 1, 0, 1, 3, 'Bonus from Grand Master Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96011, 785, 0.0, 1, 0, 1, 3, 'Bonus from Grand Master Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96011, 2447, 0.0, 1, 0, 1, 3, 'Bonus from Grand Master Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96011, 2449, 0.0, 1, 0, 1, 3, 'Bonus from Grand Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
     (96011, 2450, 0.0, 1, 0, 1, 3, 'Bonus from Grand Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
     (96011, 2452, 0.0, 1, 0, 1, 3, 'Bonus from Grand Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96011, 2453, 0.0, 1, 0, 1, 3, 'Bonus from Grand Master Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96011, 3355, 0.0, 1, 0, 1, 3, 'Bonus from Grand Master Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96011, 3356, 0.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96011, 3369, 0.0, 1, 0, 1, 3, 'Bonus from Grand Master Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96011, 3820, 0.0, 1, 0, 1, 3, 'Bonus from Grand Master Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96011, 23331, 0.0, 1, 0, 1, 3, 'Bonus from Grand Master Pruning Shears');
+    (96011, 23331, 0.0, 1, 0, 1, 2, 'Bonus from Grand Master Pruning Shears');
 
 
--- Blackened Ancient (Entry: 100042)
--- Blackened Ancient - Journeyman Pruning Shears Bonus (Ref 96012)
+-- Branch Snapper (Entry: 100041)
+-- Branch Snapper - Journeyman Pruning Shears Bonus (Ref 96012)
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96012, 2450, 0.0, 1, 0, 1, 3, 'Bonus from Journeyman Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96012, 2452, 0.0, 1, 0, 1, 3, 'Bonus from Journeyman Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96012, 2453, 0.0, 1, 0, 1, 3, 'Bonus from Journeyman Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96012, 3355, 0.0, 1, 0, 1, 3, 'Bonus from Journeyman Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
     (96012, 3356, 0.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96012, 3357, 0.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
+    (96012, 3369, 0.0, 1, 0, 1, 3, 'Bonus from Journeyman Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96012, 3358, 0.0, 1, 0, 1, 3, 'Bonus from Journeyman Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96012, 3818, 0.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96012, 3821, 0.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
+    (96012, 3820, 0.0, 1, 0, 1, 3, 'Bonus from Journeyman Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
     (96012, 23331, 0.0, 1, 0, 1, 3, 'Bonus from Journeyman Pruning Shears');
 
--- Blackened Ancient - Artisan Pruning Shears Bonus (Ref 96013)
+-- Branch Snapper - Artisan Pruning Shears Bonus (Ref 96013)
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96013, 2450, 0.0, 1, 0, 1, 3, 'Bonus from Artisan Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96013, 2452, 0.0, 1, 0, 1, 3, 'Bonus from Artisan Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96013, 2453, 0.0, 1, 0, 1, 3, 'Bonus from Artisan Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96013, 3355, 0.0, 1, 0, 1, 3, 'Bonus from Artisan Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
     (96013, 3356, 0.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96013, 3357, 0.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
+    (96013, 3369, 0.0, 1, 0, 1, 3, 'Bonus from Artisan Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96013, 3358, 0.0, 1, 0, 1, 3, 'Bonus from Artisan Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96013, 3818, 0.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96013, 3821, 0.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
+    (96013, 3820, 0.0, 1, 0, 1, 3, 'Bonus from Artisan Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
     (96013, 23331, 0.0, 1, 0, 1, 3, 'Bonus from Artisan Pruning Shears');
 
--- Blackened Ancient - Master Pruning Shears Bonus (Ref 96014)
+-- Branch Snapper - Master Pruning Shears Bonus (Ref 96014)
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96014, 2450, 0.0, 1, 0, 1, 3, 'Bonus from Master Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96014, 2452, 0.0, 1, 0, 1, 3, 'Bonus from Master Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96014, 2453, 0.0, 1, 0, 1, 3, 'Bonus from Master Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96014, 3355, 0.0, 1, 0, 1, 3, 'Bonus from Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
     (96014, 3356, 0.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96014, 3357, 0.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
+    (96014, 3369, 0.0, 1, 0, 1, 3, 'Bonus from Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96014, 3358, 0.0, 1, 0, 1, 3, 'Bonus from Master Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96014, 3818, 0.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96014, 3821, 0.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
+    (96014, 3820, 0.0, 1, 0, 1, 3, 'Bonus from Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
     (96014, 23331, 0.0, 1, 0, 1, 3, 'Bonus from Master Pruning Shears');
 
--- Blackened Ancient - Grand Master Pruning Shears Bonus (Ref 96015)
+-- Branch Snapper - Grand Master Pruning Shears Bonus (Ref 96015)
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96015, 2450, 0.0, 1, 0, 1, 3, 'Bonus from Grand Master Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96015, 2452, 0.0, 1, 0, 1, 3, 'Bonus from Grand Master Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96015, 2453, 0.0, 1, 0, 1, 3, 'Bonus from Grand Master Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96015, 3355, 0.0, 1, 0, 1, 3, 'Bonus from Grand Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
     (96015, 3356, 0.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96015, 3357, 0.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
+    (96015, 3369, 0.0, 1, 0, 1, 3, 'Bonus from Grand Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96015, 3358, 0.0, 1, 0, 1, 3, 'Bonus from Grand Master Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96015, 3818, 0.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96015, 3821, 0.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
+    (96015, 3820, 0.0, 1, 0, 1, 3, 'Bonus from Grand Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
     (96015, 23331, 0.0, 1, 0, 1, 3, 'Bonus from Grand Master Pruning Shears');
 
 
--- Barbed Lasher (Entry: 100043)
--- Barbed Lasher - Journeyman Pruning Shears Bonus (Ref 96016)
+-- Blackened Ancient (Entry: 100042)
+-- Blackened Ancient - Journeyman Pruning Shears Bonus (Ref 96016)
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96016, 3356, 0.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96016, 3357, 0.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
     (96016, 3358, 0.0, 1, 0, 1, 3, 'Bonus from Journeyman Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96016, 3819, 0.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
+    (96016, 3818, 0.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
     (96016, 3821, 0.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96016, 4625, 0.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96016, 8831, 0.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96016, 8836, 0.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96016, 8838, 0.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
     (96016, 23331, 0.0, 1, 0, 1, 3, 'Bonus from Journeyman Pruning Shears');
 
--- Barbed Lasher - Artisan Pruning Shears Bonus (Ref 96017)
+-- Blackened Ancient - Artisan Pruning Shears Bonus (Ref 96017)
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96017, 3356, 0.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96017, 3357, 0.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
     (96017, 3358, 0.0, 1, 0, 1, 3, 'Bonus from Artisan Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96017, 3819, 0.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
+    (96017, 3818, 0.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
     (96017, 3821, 0.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96017, 4625, 0.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96017, 8831, 0.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96017, 8836, 0.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96017, 8838, 0.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
     (96017, 23331, 0.0, 1, 0, 1, 3, 'Bonus from Artisan Pruning Shears');
 
--- Barbed Lasher - Master Pruning Shears Bonus (Ref 96018)
+-- Blackened Ancient - Master Pruning Shears Bonus (Ref 96018)
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96018, 3356, 0.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96018, 3357, 0.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
     (96018, 3358, 0.0, 1, 0, 1, 3, 'Bonus from Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96018, 3819, 0.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
+    (96018, 3818, 0.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
     (96018, 3821, 0.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96018, 4625, 0.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96018, 8831, 0.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96018, 8836, 0.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96018, 8838, 0.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
     (96018, 23331, 0.0, 1, 0, 1, 3, 'Bonus from Master Pruning Shears');
 
--- Barbed Lasher - Grand Master Pruning Shears Bonus (Ref 96019)
+-- Blackened Ancient - Grand Master Pruning Shears Bonus (Ref 96019)
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96019, 3356, 0.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96019, 3357, 0.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
     (96019, 3358, 0.0, 1, 0, 1, 3, 'Bonus from Grand Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96019, 3819, 0.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
+    (96019, 3818, 0.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
     (96019, 3821, 0.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96019, 4625, 0.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96019, 8831, 0.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96019, 8836, 0.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96019, 8838, 0.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
     (96019, 23331, 0.0, 1, 0, 1, 3, 'Bonus from Grand Master Pruning Shears');
 
 
--- Bloodpetal Flayer (Entry: 100044)
--- Bloodpetal Flayer - Journeyman Pruning Shears Bonus (Ref 96020)
+-- Barbed Lasher (Entry: 100043)
+-- Barbed Lasher - Journeyman Pruning Shears Bonus (Ref 96020)
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96020, 3358, 0.0, 1, 0, 1, 3, 'Bonus from Journeyman Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96020, 3819, 0.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96020, 3821, 0.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96020, 4625, 0.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
     (96020, 8831, 0.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
@@ -398,21 +375,17 @@ INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
     (96020, 8838, 0.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96020, 8839, 0.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96020, 8845, 0.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96020, 8846, 0.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96020, 13463, 0.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96020, 13464, 0.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96020, 13465, 0.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
     (96020, 23331, 0.0, 1, 0, 1, 3, 'Bonus from Journeyman Pruning Shears');
 
--- Bloodpetal Flayer - Artisan Pruning Shears Bonus (Ref 96021)
+-- Barbed Lasher - Artisan Pruning Shears Bonus (Ref 96021)
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96021, 3358, 0.0, 1, 0, 1, 3, 'Bonus from Artisan Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96021, 3819, 0.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96021, 3821, 0.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96021, 4625, 0.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
     (96021, 8831, 0.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
@@ -420,21 +393,17 @@ INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
     (96021, 8838, 0.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96021, 8839, 0.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96021, 8845, 0.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96021, 8846, 0.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96021, 13463, 0.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96021, 13464, 0.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96021, 13465, 0.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
     (96021, 23331, 0.0, 1, 0, 1, 3, 'Bonus from Artisan Pruning Shears');
 
--- Bloodpetal Flayer - Master Pruning Shears Bonus (Ref 96022)
+-- Barbed Lasher - Master Pruning Shears Bonus (Ref 96022)
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96022, 3358, 0.0, 1, 0, 1, 3, 'Bonus from Master Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96022, 3819, 0.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96022, 3821, 0.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96022, 4625, 0.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
     (96022, 8831, 0.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
@@ -442,21 +411,17 @@ INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
     (96022, 8838, 0.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96022, 8839, 0.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96022, 8845, 0.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96022, 8846, 0.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96022, 13463, 0.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96022, 13464, 0.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96022, 13465, 0.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
     (96022, 23331, 0.0, 1, 0, 1, 3, 'Bonus from Master Pruning Shears');
 
--- Bloodpetal Flayer - Grand Master Pruning Shears Bonus (Ref 96023)
+-- Barbed Lasher - Grand Master Pruning Shears Bonus (Ref 96023)
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96023, 3358, 0.0, 1, 0, 1, 3, 'Bonus from Grand Master Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96023, 3819, 0.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96023, 3821, 0.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96023, 4625, 0.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
     (96023, 8831, 0.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
@@ -464,157 +429,161 @@ INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
     (96023, 8838, 0.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96023, 8839, 0.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96023, 8845, 0.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96023, 8846, 0.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96023, 13463, 0.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96023, 13464, 0.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96023, 13465, 0.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
     (96023, 23331, 0.0, 1, 0, 1, 3, 'Bonus from Grand Master Pruning Shears');
 
 
+-- Bloodpetal Flayer (Entry: 100044)
+-- Bloodpetal Flayer - Journeyman Pruning Shears Bonus (Ref 96024)
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96024, 8831, 0.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96024, 8836, 0.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96024, 8838, 0.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96024, 8839, 0.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96024, 8845, 0.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96024, 8846, 0.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96024, 13463, 0.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96024, 13464, 0.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96024, 13465, 0.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96024, 23331, 0.0, 1, 0, 1, 3, 'Bonus from Journeyman Pruning Shears');
+
+-- Bloodpetal Flayer - Artisan Pruning Shears Bonus (Ref 96025)
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96025, 8831, 0.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96025, 8836, 0.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96025, 8838, 0.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96025, 8839, 0.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96025, 8845, 0.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96025, 8846, 0.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96025, 13463, 0.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96025, 13464, 0.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96025, 13465, 0.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96025, 23331, 0.0, 1, 0, 1, 3, 'Bonus from Artisan Pruning Shears');
+
+-- Bloodpetal Flayer - Master Pruning Shears Bonus (Ref 96026)
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96026, 8831, 0.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96026, 8836, 0.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96026, 8838, 0.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96026, 8839, 0.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96026, 8845, 0.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96026, 8846, 0.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96026, 13463, 0.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96026, 13464, 0.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96026, 13465, 0.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96026, 23331, 0.0, 1, 0, 1, 3, 'Bonus from Master Pruning Shears');
+
+-- Bloodpetal Flayer - Grand Master Pruning Shears Bonus (Ref 96027)
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96027, 8831, 0.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96027, 8836, 0.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96027, 8838, 0.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96027, 8839, 0.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96027, 8845, 0.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96027, 8846, 0.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96027, 13463, 0.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96027, 13464, 0.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96027, 13465, 0.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96027, 23331, 0.0, 1, 0, 1, 3, 'Bonus from Grand Master Pruning Shears');
+
+
 -- Death Lash (Entry: 100045)
--- Death Lash - Journeyman Pruning Shears Bonus (Ref 96024)
+-- Death Lash - Journeyman Pruning Shears Bonus (Ref 96028)
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96024, 13463, 20.0, 0, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
+    (96028, 13463, 20.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96024, 13465, 20.0, 0, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
+    (96028, 13465, 20.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96024, 13466, 20.0, 0, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
+    (96028, 13466, 20.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96024, 13467, 20.0, 0, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
+    (96028, 13467, 20.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96024, 13468, 5.0, 0, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
+    (96028, 13468, 5.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96024, 23331, 15.0, 0, 0, 1, 3, 'Bonus from Journeyman Pruning Shears');
+    (96028, 23331, 15.0, 1, 0, 1, 3, 'Bonus from Journeyman Pruning Shears');
 
--- Death Lash - Artisan Pruning Shears Bonus (Ref 96025)
+-- Death Lash - Artisan Pruning Shears Bonus (Ref 96029)
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96025, 13463, 20.0, 0, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
+    (96029, 13463, 20.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96025, 13465, 20.0, 0, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
+    (96029, 13465, 20.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96025, 13466, 20.0, 0, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
+    (96029, 13466, 20.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96025, 13467, 20.0, 0, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
+    (96029, 13467, 20.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96025, 13468, 5.0, 0, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
+    (96029, 13468, 5.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96025, 23331, 15.0, 0, 0, 1, 3, 'Bonus from Artisan Pruning Shears');
+    (96029, 23331, 15.0, 1, 0, 1, 3, 'Bonus from Artisan Pruning Shears');
 
--- Death Lash - Master Pruning Shears Bonus (Ref 96026)
+-- Death Lash - Master Pruning Shears Bonus (Ref 96030)
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96026, 13463, 20.0, 0, 0, 1, 1, 'Bonus from Master Pruning Shears');
+    (96030, 13463, 20.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96026, 13465, 20.0, 0, 0, 1, 1, 'Bonus from Master Pruning Shears');
+    (96030, 13465, 20.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96026, 13466, 20.0, 0, 0, 1, 1, 'Bonus from Master Pruning Shears');
+    (96030, 13466, 20.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96026, 13467, 20.0, 0, 0, 1, 1, 'Bonus from Master Pruning Shears');
+    (96030, 13467, 20.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96026, 13468, 5.0, 0, 0, 1, 1, 'Bonus from Master Pruning Shears');
+    (96030, 13468, 5.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96026, 23331, 15.0, 0, 0, 1, 3, 'Bonus from Master Pruning Shears');
+    (96030, 23331, 15.0, 1, 0, 1, 3, 'Bonus from Master Pruning Shears');
 
--- Death Lash - Grand Master Pruning Shears Bonus (Ref 96027)
+-- Death Lash - Grand Master Pruning Shears Bonus (Ref 96031)
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96027, 13463, 20.0, 0, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
+    (96031, 13463, 20.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96027, 13465, 20.0, 0, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
+    (96031, 13465, 20.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96027, 13466, 20.0, 0, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
+    (96031, 13466, 20.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96027, 13467, 20.0, 0, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
+    (96031, 13467, 20.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96027, 13468, 5.0, 0, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
+    (96031, 13468, 5.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96027, 23331, 15.0, 0, 0, 1, 3, 'Bonus from Grand Master Pruning Shears');
+    (96031, 23331, 15.0, 1, 0, 1, 3, 'Bonus from Grand Master Pruning Shears');
 
 
 -- Bog Giant (Entry: 100046)
--- Bog Giant - Journeyman Pruning Shears Bonus (Ref 96028)
+-- Bog Giant - Journeyman Pruning Shears Bonus (Ref 96032)
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96028, 22575, 10.0, 0, 0, 1, 2, 'Bonus from Journeyman Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96028, 22785, 0.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96028, 22786, 0.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96028, 22787, 0.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96028, 22789, 0.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96028, 22790, 0.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96028, 22794, 1.0, 0, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96028, 24401, 0.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
-
--- Bog Giant - Artisan Pruning Shears Bonus (Ref 96029)
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96029, 22575, 10.0, 0, 0, 1, 2, 'Bonus from Artisan Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96029, 22785, 0.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96029, 22786, 0.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96029, 22787, 0.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96029, 22789, 0.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96029, 22790, 0.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96029, 22794, 1.0, 0, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96029, 24401, 0.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
-
--- Bog Giant - Master Pruning Shears Bonus (Ref 96030)
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96030, 22575, 10.0, 0, 0, 1, 2, 'Bonus from Master Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96030, 22785, 0.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96030, 22786, 0.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96030, 22787, 0.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96030, 22789, 0.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96030, 22790, 0.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96030, 22794, 1.0, 0, 0, 1, 1, 'Bonus from Master Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96030, 24401, 0.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
-
--- Bog Giant - Grand Master Pruning Shears Bonus (Ref 96031)
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96031, 22575, 10.0, 0, 0, 1, 2, 'Bonus from Grand Master Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96031, 22785, 0.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96031, 22786, 0.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96031, 22787, 0.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96031, 22789, 0.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96031, 22790, 0.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96031, 22794, 1.0, 0, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96031, 24401, 0.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
-
-
--- Bog Giant (1) (Entry: 100047)
--- Bog Giant (1) - Journeyman Pruning Shears Bonus (Ref 96032)
-INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96032, 22575, 20.0, 0, 0, 1, 3, 'Bonus from Journeyman Pruning Shears');
+    (96032, 22575, 10.0, 0, 0, 1, 2, 'Bonus from Journeyman Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
     (96032, 22785, 0.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
@@ -626,13 +595,13 @@ INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
     (96032, 22790, 0.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96032, 22793, 0.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
+    (96032, 22794, 1.0, 0, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96032, 22794, 2.0, 0, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
+    (96032, 24401, 0.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
 
--- Bog Giant (1) - Artisan Pruning Shears Bonus (Ref 96033)
+-- Bog Giant - Artisan Pruning Shears Bonus (Ref 96033)
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96033, 22575, 20.0, 0, 0, 1, 3, 'Bonus from Artisan Pruning Shears');
+    (96033, 22575, 10.0, 0, 0, 1, 2, 'Bonus from Artisan Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
     (96033, 22785, 0.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
@@ -644,13 +613,13 @@ INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
     (96033, 22790, 0.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96033, 22793, 0.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
+    (96033, 22794, 1.0, 0, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96033, 22794, 2.0, 0, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
+    (96033, 24401, 0.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
 
--- Bog Giant (1) - Master Pruning Shears Bonus (Ref 96034)
+-- Bog Giant - Master Pruning Shears Bonus (Ref 96034)
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96034, 22575, 20.0, 0, 0, 1, 3, 'Bonus from Master Pruning Shears');
+    (96034, 22575, 10.0, 0, 0, 1, 2, 'Bonus from Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
     (96034, 22785, 0.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
@@ -662,13 +631,13 @@ INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
     (96034, 22790, 0.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96034, 22793, 0.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
+    (96034, 22794, 1.0, 0, 0, 1, 1, 'Bonus from Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96034, 22794, 2.0, 0, 0, 1, 1, 'Bonus from Master Pruning Shears');
+    (96034, 24401, 0.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
 
--- Bog Giant (1) - Grand Master Pruning Shears Bonus (Ref 96035)
+-- Bog Giant - Grand Master Pruning Shears Bonus (Ref 96035)
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96035, 22575, 20.0, 0, 0, 1, 3, 'Bonus from Grand Master Pruning Shears');
+    (96035, 22575, 10.0, 0, 0, 1, 2, 'Bonus from Grand Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
     (96035, 22785, 0.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
@@ -680,1595 +649,1767 @@ INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
     (96035, 22790, 0.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96035, 22793, 0.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
+    (96035, 22794, 1.0, 0, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
 INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
-    (96035, 22794, 2.0, 0, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
+    (96035, 24401, 0.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
+
+
+-- Bog Giant (1) (Entry: 100047)
+-- Bog Giant (1) - Journeyman Pruning Shears Bonus (Ref 96036)
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96036, 22575, 20.0, 0, 0, 1, 3, 'Bonus from Journeyman Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96036, 22785, 0.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96036, 22786, 0.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96036, 22787, 0.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96036, 22789, 0.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96036, 22790, 0.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96036, 22793, 0.0, 1, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96036, 22794, 2.0, 0, 0, 1, 1, 'Bonus from Journeyman Pruning Shears');
+
+-- Bog Giant (1) - Artisan Pruning Shears Bonus (Ref 96037)
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96037, 22575, 20.0, 0, 0, 1, 3, 'Bonus from Artisan Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96037, 22785, 0.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96037, 22786, 0.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96037, 22787, 0.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96037, 22789, 0.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96037, 22790, 0.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96037, 22793, 0.0, 1, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96037, 22794, 2.0, 0, 0, 1, 1, 'Bonus from Artisan Pruning Shears');
+
+-- Bog Giant (1) - Master Pruning Shears Bonus (Ref 96038)
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96038, 22575, 20.0, 0, 0, 1, 3, 'Bonus from Master Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96038, 22785, 0.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96038, 22786, 0.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96038, 22787, 0.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96038, 22789, 0.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96038, 22790, 0.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96038, 22793, 0.0, 1, 0, 1, 1, 'Bonus from Master Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96038, 22794, 2.0, 0, 0, 1, 1, 'Bonus from Master Pruning Shears');
+
+-- Bog Giant (1) - Grand Master Pruning Shears Bonus (Ref 96039)
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96039, 22575, 20.0, 0, 0, 1, 3, 'Bonus from Grand Master Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96039, 22785, 0.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96039, 22786, 0.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96039, 22787, 0.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96039, 22789, 0.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96039, 22790, 0.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96039, 22793, 0.0, 1, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96039, 22794, 2.0, 0, 0, 1, 1, 'Bonus from Grand Master Pruning Shears');
 
 
 -- Link Herbalism creature references to skinning_loot_template
 
 INSERT INTO skinning_loot_template (Entry, Item, Reference, Chance, QuestRequired, LootMode, GroupId, MinCount, MaxCount, Comment) VALUES
-    (80007, 20000, 96000, 10, 0, 1, 0, 1, 1, 'Journeyman Pruning Shears Bonus');
+    (33420, 20000, 96000, 10, 0, 1, 0, 1, 1, 'Journeyman Pruning Shears Bonus');
 INSERT INTO skinning_loot_template (Entry, Item, Reference, Chance, QuestRequired, LootMode, GroupId, MinCount, MaxCount, Comment) VALUES
-    (80007, 20001, 96001, 20, 0, 1, 0, 1, 1, 'Artisan Pruning Shears Bonus');
+    (33420, 20001, 96001, 20, 0, 1, 0, 1, 1, 'Artisan Pruning Shears Bonus');
 INSERT INTO skinning_loot_template (Entry, Item, Reference, Chance, QuestRequired, LootMode, GroupId, MinCount, MaxCount, Comment) VALUES
-    (80007, 20002, 96002, 30, 0, 1, 0, 1, 1, 'Master Pruning Shears Bonus');
+    (33420, 20002, 96002, 30, 0, 1, 0, 1, 1, 'Master Pruning Shears Bonus');
 INSERT INTO skinning_loot_template (Entry, Item, Reference, Chance, QuestRequired, LootMode, GroupId, MinCount, MaxCount, Comment) VALUES
-    (80007, 20003, 96003, 40, 0, 1, 0, 1, 1, 'Grand Master Pruning Shears Bonus');
+    (33420, 20003, 96003, 40, 0, 1, 0, 1, 1, 'Grand Master Pruning Shears Bonus');
 
 INSERT INTO skinning_loot_template (Entry, Item, Reference, Chance, QuestRequired, LootMode, GroupId, MinCount, MaxCount, Comment) VALUES
-    (100040, 20004, 96004, 10, 0, 1, 0, 1, 1, 'Journeyman Pruning Shears Bonus');
+    (80007, 20004, 96004, 10, 0, 1, 0, 1, 1, 'Journeyman Pruning Shears Bonus');
 INSERT INTO skinning_loot_template (Entry, Item, Reference, Chance, QuestRequired, LootMode, GroupId, MinCount, MaxCount, Comment) VALUES
-    (100040, 20005, 96005, 20, 0, 1, 0, 1, 1, 'Artisan Pruning Shears Bonus');
+    (80007, 20005, 96005, 20, 0, 1, 0, 1, 1, 'Artisan Pruning Shears Bonus');
 INSERT INTO skinning_loot_template (Entry, Item, Reference, Chance, QuestRequired, LootMode, GroupId, MinCount, MaxCount, Comment) VALUES
-    (100040, 20006, 96006, 30, 0, 1, 0, 1, 1, 'Master Pruning Shears Bonus');
+    (80007, 20006, 96006, 30, 0, 1, 0, 1, 1, 'Master Pruning Shears Bonus');
 INSERT INTO skinning_loot_template (Entry, Item, Reference, Chance, QuestRequired, LootMode, GroupId, MinCount, MaxCount, Comment) VALUES
-    (100040, 20007, 96007, 40, 0, 1, 0, 1, 1, 'Grand Master Pruning Shears Bonus');
+    (80007, 20007, 96007, 40, 0, 1, 0, 1, 1, 'Grand Master Pruning Shears Bonus');
 
 INSERT INTO skinning_loot_template (Entry, Item, Reference, Chance, QuestRequired, LootMode, GroupId, MinCount, MaxCount, Comment) VALUES
-    (100041, 20008, 96008, 10, 0, 1, 0, 1, 1, 'Journeyman Pruning Shears Bonus');
+    (100040, 20008, 96008, 10, 0, 1, 0, 1, 1, 'Journeyman Pruning Shears Bonus');
 INSERT INTO skinning_loot_template (Entry, Item, Reference, Chance, QuestRequired, LootMode, GroupId, MinCount, MaxCount, Comment) VALUES
-    (100041, 20009, 96009, 20, 0, 1, 0, 1, 1, 'Artisan Pruning Shears Bonus');
+    (100040, 20009, 96009, 20, 0, 1, 0, 1, 1, 'Artisan Pruning Shears Bonus');
 INSERT INTO skinning_loot_template (Entry, Item, Reference, Chance, QuestRequired, LootMode, GroupId, MinCount, MaxCount, Comment) VALUES
-    (100041, 20010, 96010, 30, 0, 1, 0, 1, 1, 'Master Pruning Shears Bonus');
+    (100040, 20010, 96010, 30, 0, 1, 0, 1, 1, 'Master Pruning Shears Bonus');
 INSERT INTO skinning_loot_template (Entry, Item, Reference, Chance, QuestRequired, LootMode, GroupId, MinCount, MaxCount, Comment) VALUES
-    (100041, 20011, 96011, 40, 0, 1, 0, 1, 1, 'Grand Master Pruning Shears Bonus');
+    (100040, 20011, 96011, 40, 0, 1, 0, 1, 1, 'Grand Master Pruning Shears Bonus');
 
 INSERT INTO skinning_loot_template (Entry, Item, Reference, Chance, QuestRequired, LootMode, GroupId, MinCount, MaxCount, Comment) VALUES
-    (100042, 20012, 96012, 10, 0, 1, 0, 1, 1, 'Journeyman Pruning Shears Bonus');
+    (100041, 20012, 96012, 10, 0, 1, 0, 1, 1, 'Journeyman Pruning Shears Bonus');
 INSERT INTO skinning_loot_template (Entry, Item, Reference, Chance, QuestRequired, LootMode, GroupId, MinCount, MaxCount, Comment) VALUES
-    (100042, 20013, 96013, 20, 0, 1, 0, 1, 1, 'Artisan Pruning Shears Bonus');
+    (100041, 20013, 96013, 20, 0, 1, 0, 1, 1, 'Artisan Pruning Shears Bonus');
 INSERT INTO skinning_loot_template (Entry, Item, Reference, Chance, QuestRequired, LootMode, GroupId, MinCount, MaxCount, Comment) VALUES
-    (100042, 20014, 96014, 30, 0, 1, 0, 1, 1, 'Master Pruning Shears Bonus');
+    (100041, 20014, 96014, 30, 0, 1, 0, 1, 1, 'Master Pruning Shears Bonus');
 INSERT INTO skinning_loot_template (Entry, Item, Reference, Chance, QuestRequired, LootMode, GroupId, MinCount, MaxCount, Comment) VALUES
-    (100042, 20015, 96015, 40, 0, 1, 0, 1, 1, 'Grand Master Pruning Shears Bonus');
+    (100041, 20015, 96015, 40, 0, 1, 0, 1, 1, 'Grand Master Pruning Shears Bonus');
 
 INSERT INTO skinning_loot_template (Entry, Item, Reference, Chance, QuestRequired, LootMode, GroupId, MinCount, MaxCount, Comment) VALUES
-    (100043, 20016, 96016, 10, 0, 1, 0, 1, 1, 'Journeyman Pruning Shears Bonus');
+    (100042, 20016, 96016, 10, 0, 1, 0, 1, 1, 'Journeyman Pruning Shears Bonus');
 INSERT INTO skinning_loot_template (Entry, Item, Reference, Chance, QuestRequired, LootMode, GroupId, MinCount, MaxCount, Comment) VALUES
-    (100043, 20017, 96017, 20, 0, 1, 0, 1, 1, 'Artisan Pruning Shears Bonus');
+    (100042, 20017, 96017, 20, 0, 1, 0, 1, 1, 'Artisan Pruning Shears Bonus');
 INSERT INTO skinning_loot_template (Entry, Item, Reference, Chance, QuestRequired, LootMode, GroupId, MinCount, MaxCount, Comment) VALUES
-    (100043, 20018, 96018, 30, 0, 1, 0, 1, 1, 'Master Pruning Shears Bonus');
+    (100042, 20018, 96018, 30, 0, 1, 0, 1, 1, 'Master Pruning Shears Bonus');
 INSERT INTO skinning_loot_template (Entry, Item, Reference, Chance, QuestRequired, LootMode, GroupId, MinCount, MaxCount, Comment) VALUES
-    (100043, 20019, 96019, 40, 0, 1, 0, 1, 1, 'Grand Master Pruning Shears Bonus');
+    (100042, 20019, 96019, 40, 0, 1, 0, 1, 1, 'Grand Master Pruning Shears Bonus');
 
 INSERT INTO skinning_loot_template (Entry, Item, Reference, Chance, QuestRequired, LootMode, GroupId, MinCount, MaxCount, Comment) VALUES
-    (100044, 20020, 96020, 10, 0, 1, 0, 1, 1, 'Journeyman Pruning Shears Bonus');
+    (100043, 20020, 96020, 10, 0, 1, 0, 1, 1, 'Journeyman Pruning Shears Bonus');
 INSERT INTO skinning_loot_template (Entry, Item, Reference, Chance, QuestRequired, LootMode, GroupId, MinCount, MaxCount, Comment) VALUES
-    (100044, 20021, 96021, 20, 0, 1, 0, 1, 1, 'Artisan Pruning Shears Bonus');
+    (100043, 20021, 96021, 20, 0, 1, 0, 1, 1, 'Artisan Pruning Shears Bonus');
 INSERT INTO skinning_loot_template (Entry, Item, Reference, Chance, QuestRequired, LootMode, GroupId, MinCount, MaxCount, Comment) VALUES
-    (100044, 20022, 96022, 30, 0, 1, 0, 1, 1, 'Master Pruning Shears Bonus');
+    (100043, 20022, 96022, 30, 0, 1, 0, 1, 1, 'Master Pruning Shears Bonus');
 INSERT INTO skinning_loot_template (Entry, Item, Reference, Chance, QuestRequired, LootMode, GroupId, MinCount, MaxCount, Comment) VALUES
-    (100044, 20023, 96023, 40, 0, 1, 0, 1, 1, 'Grand Master Pruning Shears Bonus');
+    (100043, 20023, 96023, 40, 0, 1, 0, 1, 1, 'Grand Master Pruning Shears Bonus');
 
 INSERT INTO skinning_loot_template (Entry, Item, Reference, Chance, QuestRequired, LootMode, GroupId, MinCount, MaxCount, Comment) VALUES
-    (100045, 20024, 96024, 10, 0, 1, 0, 1, 1, 'Journeyman Pruning Shears Bonus');
+    (100044, 20024, 96024, 10, 0, 1, 0, 1, 1, 'Journeyman Pruning Shears Bonus');
 INSERT INTO skinning_loot_template (Entry, Item, Reference, Chance, QuestRequired, LootMode, GroupId, MinCount, MaxCount, Comment) VALUES
-    (100045, 20025, 96025, 20, 0, 1, 0, 1, 1, 'Artisan Pruning Shears Bonus');
+    (100044, 20025, 96025, 20, 0, 1, 0, 1, 1, 'Artisan Pruning Shears Bonus');
 INSERT INTO skinning_loot_template (Entry, Item, Reference, Chance, QuestRequired, LootMode, GroupId, MinCount, MaxCount, Comment) VALUES
-    (100045, 20026, 96026, 30, 0, 1, 0, 1, 1, 'Master Pruning Shears Bonus');
+    (100044, 20026, 96026, 30, 0, 1, 0, 1, 1, 'Master Pruning Shears Bonus');
 INSERT INTO skinning_loot_template (Entry, Item, Reference, Chance, QuestRequired, LootMode, GroupId, MinCount, MaxCount, Comment) VALUES
-    (100045, 20027, 96027, 40, 0, 1, 0, 1, 1, 'Grand Master Pruning Shears Bonus');
+    (100044, 20027, 96027, 40, 0, 1, 0, 1, 1, 'Grand Master Pruning Shears Bonus');
 
 INSERT INTO skinning_loot_template (Entry, Item, Reference, Chance, QuestRequired, LootMode, GroupId, MinCount, MaxCount, Comment) VALUES
-    (100046, 20028, 96028, 10, 0, 1, 0, 1, 1, 'Journeyman Pruning Shears Bonus');
+    (100045, 20028, 96028, 10, 0, 1, 0, 1, 1, 'Journeyman Pruning Shears Bonus');
 INSERT INTO skinning_loot_template (Entry, Item, Reference, Chance, QuestRequired, LootMode, GroupId, MinCount, MaxCount, Comment) VALUES
-    (100046, 20029, 96029, 20, 0, 1, 0, 1, 1, 'Artisan Pruning Shears Bonus');
+    (100045, 20029, 96029, 20, 0, 1, 0, 1, 1, 'Artisan Pruning Shears Bonus');
 INSERT INTO skinning_loot_template (Entry, Item, Reference, Chance, QuestRequired, LootMode, GroupId, MinCount, MaxCount, Comment) VALUES
-    (100046, 20030, 96030, 30, 0, 1, 0, 1, 1, 'Master Pruning Shears Bonus');
+    (100045, 20030, 96030, 30, 0, 1, 0, 1, 1, 'Master Pruning Shears Bonus');
 INSERT INTO skinning_loot_template (Entry, Item, Reference, Chance, QuestRequired, LootMode, GroupId, MinCount, MaxCount, Comment) VALUES
-    (100046, 20031, 96031, 40, 0, 1, 0, 1, 1, 'Grand Master Pruning Shears Bonus');
+    (100045, 20031, 96031, 40, 0, 1, 0, 1, 1, 'Grand Master Pruning Shears Bonus');
 
 INSERT INTO skinning_loot_template (Entry, Item, Reference, Chance, QuestRequired, LootMode, GroupId, MinCount, MaxCount, Comment) VALUES
-    (100047, 20032, 96032, 10, 0, 1, 0, 1, 1, 'Journeyman Pruning Shears Bonus');
+    (100046, 20032, 96032, 10, 0, 1, 0, 1, 1, 'Journeyman Pruning Shears Bonus');
 INSERT INTO skinning_loot_template (Entry, Item, Reference, Chance, QuestRequired, LootMode, GroupId, MinCount, MaxCount, Comment) VALUES
-    (100047, 20033, 96033, 20, 0, 1, 0, 1, 1, 'Artisan Pruning Shears Bonus');
+    (100046, 20033, 96033, 20, 0, 1, 0, 1, 1, 'Artisan Pruning Shears Bonus');
 INSERT INTO skinning_loot_template (Entry, Item, Reference, Chance, QuestRequired, LootMode, GroupId, MinCount, MaxCount, Comment) VALUES
-    (100047, 20034, 96034, 30, 0, 1, 0, 1, 1, 'Master Pruning Shears Bonus');
+    (100046, 20034, 96034, 30, 0, 1, 0, 1, 1, 'Master Pruning Shears Bonus');
 INSERT INTO skinning_loot_template (Entry, Item, Reference, Chance, QuestRequired, LootMode, GroupId, MinCount, MaxCount, Comment) VALUES
-    (100047, 20035, 96035, 40, 0, 1, 0, 1, 1, 'Grand Master Pruning Shears Bonus');
+    (100046, 20035, 96035, 40, 0, 1, 0, 1, 1, 'Grand Master Pruning Shears Bonus');
+
+INSERT INTO skinning_loot_template (Entry, Item, Reference, Chance, QuestRequired, LootMode, GroupId, MinCount, MaxCount, Comment) VALUES
+    (100047, 20036, 96036, 10, 0, 1, 0, 1, 1, 'Journeyman Pruning Shears Bonus');
+INSERT INTO skinning_loot_template (Entry, Item, Reference, Chance, QuestRequired, LootMode, GroupId, MinCount, MaxCount, Comment) VALUES
+    (100047, 20037, 96037, 20, 0, 1, 0, 1, 1, 'Artisan Pruning Shears Bonus');
+INSERT INTO skinning_loot_template (Entry, Item, Reference, Chance, QuestRequired, LootMode, GroupId, MinCount, MaxCount, Comment) VALUES
+    (100047, 20038, 96038, 30, 0, 1, 0, 1, 1, 'Master Pruning Shears Bonus');
+INSERT INTO skinning_loot_template (Entry, Item, Reference, Chance, QuestRequired, LootMode, GroupId, MinCount, MaxCount, Comment) VALUES
+    (100047, 20039, 96039, 40, 0, 1, 0, 1, 1, 'Grand Master Pruning Shears Bonus');
 
 -- Herbalism creature conditions (per-item with mutual exclusion)
 
--- Amanitar - Journeyman Pruning Shears conditions (Ref 96000)
+-- Strange Tentacle - Journeyman Pruning Shears conditions (Ref 96000)
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96000, 33452, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Amanitar');
+    (10, 96000, 765, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Strange Tentacle');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96000, 33452, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Amanitar');
+    (10, 96000, 765, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Strange Tentacle');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96000, 33452, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Amanitar');
+    (10, 96000, 765, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Strange Tentacle');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96000, 33452, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Amanitar');
+    (10, 96000, 765, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Strange Tentacle');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96000, 36901, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Amanitar');
+    (10, 96000, 785, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Strange Tentacle');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96000, 36901, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Amanitar');
+    (10, 96000, 785, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Strange Tentacle');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96000, 36901, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Amanitar');
+    (10, 96000, 785, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Strange Tentacle');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96000, 36901, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Amanitar');
+    (10, 96000, 785, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Strange Tentacle');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96000, 36902, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Amanitar');
+    (10, 96000, 2447, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Strange Tentacle');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96000, 36902, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Amanitar');
+    (10, 96000, 2447, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Strange Tentacle');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96000, 36902, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Amanitar');
+    (10, 96000, 2447, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Strange Tentacle');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96000, 36902, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Amanitar');
+    (10, 96000, 2447, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Strange Tentacle');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96000, 36903, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Amanitar');
+    (10, 96000, 2449, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Strange Tentacle');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96000, 36903, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Amanitar');
+    (10, 96000, 2449, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Strange Tentacle');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96000, 36903, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Amanitar');
+    (10, 96000, 2449, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Strange Tentacle');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96000, 36903, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Amanitar');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96000, 36904, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Amanitar');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96000, 36904, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Amanitar');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96000, 36904, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Amanitar');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96000, 36904, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Amanitar');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96000, 36905, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Amanitar');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96000, 36905, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Amanitar');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96000, 36905, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Amanitar');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96000, 36905, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Amanitar');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96000, 36906, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Amanitar');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96000, 36906, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Amanitar');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96000, 36906, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Amanitar');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96000, 36906, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Amanitar');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96000, 36907, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Amanitar');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96000, 36907, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Amanitar');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96000, 36907, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Amanitar');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96000, 36907, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Amanitar');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96000, 37704, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Amanitar');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96000, 37704, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Amanitar');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96000, 37704, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Amanitar');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96000, 37704, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Amanitar');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96000, 39516, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Amanitar');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96000, 39516, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Amanitar');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96000, 39516, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Amanitar');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96000, 39516, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Amanitar');
+    (10, 96000, 2449, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Strange Tentacle');
 
--- Amanitar - Artisan Pruning Shears conditions (Ref 96001)
+-- Strange Tentacle - Artisan Pruning Shears conditions (Ref 96001)
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96001, 33452, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Amanitar');
+    (10, 96001, 765, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Strange Tentacle');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96001, 33452, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Amanitar');
+    (10, 96001, 765, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Strange Tentacle');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96001, 33452, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Amanitar');
+    (10, 96001, 765, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Strange Tentacle');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96001, 36901, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Amanitar');
+    (10, 96001, 785, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Strange Tentacle');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96001, 36901, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Amanitar');
+    (10, 96001, 785, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Strange Tentacle');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96001, 36901, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Amanitar');
+    (10, 96001, 785, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Strange Tentacle');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96001, 36902, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Amanitar');
+    (10, 96001, 2447, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Strange Tentacle');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96001, 36902, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Amanitar');
+    (10, 96001, 2447, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Strange Tentacle');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96001, 36902, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Amanitar');
+    (10, 96001, 2447, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Strange Tentacle');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96001, 36903, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Amanitar');
+    (10, 96001, 2449, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Strange Tentacle');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96001, 36903, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Amanitar');
+    (10, 96001, 2449, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Strange Tentacle');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96001, 36903, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Amanitar');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96001, 36904, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Amanitar');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96001, 36904, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Amanitar');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96001, 36904, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Amanitar');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96001, 36905, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Amanitar');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96001, 36905, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Amanitar');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96001, 36905, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Amanitar');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96001, 36906, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Amanitar');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96001, 36906, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Amanitar');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96001, 36906, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Amanitar');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96001, 36907, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Amanitar');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96001, 36907, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Amanitar');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96001, 36907, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Amanitar');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96001, 37704, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Amanitar');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96001, 37704, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Amanitar');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96001, 37704, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Amanitar');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96001, 39516, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Amanitar');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96001, 39516, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Amanitar');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96001, 39516, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Amanitar');
+    (10, 96001, 2449, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Strange Tentacle');
 
--- Amanitar - Master Pruning Shears conditions (Ref 96002)
+-- Strange Tentacle - Master Pruning Shears conditions (Ref 96002)
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96002, 33452, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Amanitar');
+    (10, 96002, 765, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Strange Tentacle');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96002, 33452, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Amanitar');
+    (10, 96002, 765, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Strange Tentacle');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96002, 36901, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Amanitar');
+    (10, 96002, 785, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Strange Tentacle');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96002, 36901, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Amanitar');
+    (10, 96002, 785, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Strange Tentacle');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96002, 36902, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Amanitar');
+    (10, 96002, 2447, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Strange Tentacle');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96002, 36902, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Amanitar');
+    (10, 96002, 2447, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Strange Tentacle');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96002, 36903, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Amanitar');
+    (10, 96002, 2449, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Strange Tentacle');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96002, 36903, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Amanitar');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96002, 36904, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Amanitar');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96002, 36904, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Amanitar');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96002, 36905, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Amanitar');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96002, 36905, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Amanitar');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96002, 36906, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Amanitar');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96002, 36906, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Amanitar');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96002, 36907, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Amanitar');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96002, 36907, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Amanitar');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96002, 37704, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Amanitar');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96002, 37704, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Amanitar');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96002, 39516, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Amanitar');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96002, 39516, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Amanitar');
+    (10, 96002, 2449, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Strange Tentacle');
 
--- Amanitar - Grand Master Pruning Shears conditions (Ref 96003)
+-- Strange Tentacle - Grand Master Pruning Shears conditions (Ref 96003)
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96003, 33452, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Amanitar');
+    (10, 96003, 765, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Strange Tentacle');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96003, 36901, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Amanitar');
+    (10, 96003, 785, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Strange Tentacle');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96003, 36902, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Amanitar');
+    (10, 96003, 2447, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Strange Tentacle');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96003, 36903, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Amanitar');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96003, 36904, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Amanitar');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96003, 36905, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Amanitar');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96003, 36906, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Amanitar');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96003, 36907, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Amanitar');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96003, 37704, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Amanitar');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96003, 39516, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Amanitar');
+    (10, 96003, 2449, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Strange Tentacle');
 
 
--- Blackmoss the Fetid - Journeyman Pruning Shears conditions (Ref 96004)
+-- Amanitar - Journeyman Pruning Shears conditions (Ref 96004)
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96004, 765, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Blackmoss the Fetid');
+    (10, 96004, 33452, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Amanitar');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96004, 765, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Blackmoss the Fetid');
+    (10, 96004, 33452, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Amanitar');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96004, 765, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Blackmoss the Fetid');
+    (10, 96004, 33452, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Amanitar');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96004, 765, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Blackmoss the Fetid');
+    (10, 96004, 33452, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Amanitar');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96004, 785, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Blackmoss the Fetid');
+    (10, 96004, 36901, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Amanitar');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96004, 785, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Blackmoss the Fetid');
+    (10, 96004, 36901, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Amanitar');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96004, 785, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Blackmoss the Fetid');
+    (10, 96004, 36901, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Amanitar');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96004, 785, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Blackmoss the Fetid');
+    (10, 96004, 36901, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Amanitar');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96004, 2447, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Blackmoss the Fetid');
+    (10, 96004, 36902, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Amanitar');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96004, 2447, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Blackmoss the Fetid');
+    (10, 96004, 36902, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Amanitar');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96004, 2447, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Blackmoss the Fetid');
+    (10, 96004, 36902, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Amanitar');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96004, 2447, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Blackmoss the Fetid');
+    (10, 96004, 36902, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Amanitar');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96004, 2449, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Blackmoss the Fetid');
+    (10, 96004, 36903, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Amanitar');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96004, 2449, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Blackmoss the Fetid');
+    (10, 96004, 36903, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Amanitar');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96004, 2449, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Blackmoss the Fetid');
+    (10, 96004, 36903, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Amanitar');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96004, 2449, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Blackmoss the Fetid');
+    (10, 96004, 36903, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Amanitar');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96004, 2450, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Blackmoss the Fetid');
+    (10, 96004, 36904, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Amanitar');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96004, 2450, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Blackmoss the Fetid');
+    (10, 96004, 36904, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Amanitar');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96004, 2450, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Blackmoss the Fetid');
+    (10, 96004, 36904, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Amanitar');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96004, 2450, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Blackmoss the Fetid');
+    (10, 96004, 36904, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Amanitar');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96004, 2452, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Blackmoss the Fetid');
+    (10, 96004, 36905, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Amanitar');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96004, 2452, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Blackmoss the Fetid');
+    (10, 96004, 36905, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Amanitar');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96004, 2452, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Blackmoss the Fetid');
+    (10, 96004, 36905, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Amanitar');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96004, 2452, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Blackmoss the Fetid');
+    (10, 96004, 36905, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Amanitar');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96004, 23331, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Blackmoss the Fetid');
+    (10, 96004, 36906, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Amanitar');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96004, 23331, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Blackmoss the Fetid');
+    (10, 96004, 36906, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Amanitar');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96004, 23331, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Blackmoss the Fetid');
+    (10, 96004, 36906, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Amanitar');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96004, 23331, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Blackmoss the Fetid');
+    (10, 96004, 36906, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Amanitar');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96004, 36907, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Amanitar');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96004, 36907, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Amanitar');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96004, 36907, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Amanitar');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96004, 36907, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Amanitar');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96004, 37704, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Amanitar');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96004, 37704, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Amanitar');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96004, 37704, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Amanitar');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96004, 37704, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Amanitar');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96004, 39516, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Amanitar');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96004, 39516, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Amanitar');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96004, 39516, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Amanitar');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96004, 39516, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Amanitar');
 
--- Blackmoss the Fetid - Artisan Pruning Shears conditions (Ref 96005)
+-- Amanitar - Artisan Pruning Shears conditions (Ref 96005)
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96005, 765, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Blackmoss the Fetid');
+    (10, 96005, 33452, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Amanitar');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96005, 765, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Blackmoss the Fetid');
+    (10, 96005, 33452, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Amanitar');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96005, 765, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Blackmoss the Fetid');
+    (10, 96005, 33452, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Amanitar');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96005, 785, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Blackmoss the Fetid');
+    (10, 96005, 36901, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Amanitar');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96005, 785, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Blackmoss the Fetid');
+    (10, 96005, 36901, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Amanitar');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96005, 785, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Blackmoss the Fetid');
+    (10, 96005, 36901, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Amanitar');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96005, 2447, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Blackmoss the Fetid');
+    (10, 96005, 36902, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Amanitar');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96005, 2447, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Blackmoss the Fetid');
+    (10, 96005, 36902, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Amanitar');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96005, 2447, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Blackmoss the Fetid');
+    (10, 96005, 36902, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Amanitar');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96005, 2449, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Blackmoss the Fetid');
+    (10, 96005, 36903, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Amanitar');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96005, 2449, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Blackmoss the Fetid');
+    (10, 96005, 36903, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Amanitar');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96005, 2449, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Blackmoss the Fetid');
+    (10, 96005, 36903, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Amanitar');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96005, 2450, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Blackmoss the Fetid');
+    (10, 96005, 36904, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Amanitar');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96005, 2450, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Blackmoss the Fetid');
+    (10, 96005, 36904, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Amanitar');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96005, 2450, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Blackmoss the Fetid');
+    (10, 96005, 36904, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Amanitar');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96005, 2452, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Blackmoss the Fetid');
+    (10, 96005, 36905, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Amanitar');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96005, 2452, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Blackmoss the Fetid');
+    (10, 96005, 36905, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Amanitar');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96005, 2452, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Blackmoss the Fetid');
+    (10, 96005, 36905, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Amanitar');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96005, 23331, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Blackmoss the Fetid');
+    (10, 96005, 36906, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Amanitar');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96005, 23331, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Blackmoss the Fetid');
+    (10, 96005, 36906, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Amanitar');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96005, 23331, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Blackmoss the Fetid');
+    (10, 96005, 36906, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Amanitar');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96005, 36907, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Amanitar');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96005, 36907, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Amanitar');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96005, 36907, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Amanitar');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96005, 37704, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Amanitar');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96005, 37704, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Amanitar');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96005, 37704, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Amanitar');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96005, 39516, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Amanitar');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96005, 39516, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Amanitar');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96005, 39516, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Amanitar');
 
--- Blackmoss the Fetid - Master Pruning Shears conditions (Ref 96006)
+-- Amanitar - Master Pruning Shears conditions (Ref 96006)
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96006, 765, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Blackmoss the Fetid');
+    (10, 96006, 33452, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Amanitar');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96006, 765, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Blackmoss the Fetid');
+    (10, 96006, 33452, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Amanitar');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96006, 785, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Blackmoss the Fetid');
+    (10, 96006, 36901, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Amanitar');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96006, 785, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Blackmoss the Fetid');
+    (10, 96006, 36901, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Amanitar');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96006, 2447, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Blackmoss the Fetid');
+    (10, 96006, 36902, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Amanitar');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96006, 2447, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Blackmoss the Fetid');
+    (10, 96006, 36902, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Amanitar');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96006, 2449, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Blackmoss the Fetid');
+    (10, 96006, 36903, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Amanitar');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96006, 2449, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Blackmoss the Fetid');
+    (10, 96006, 36903, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Amanitar');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96006, 2450, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Blackmoss the Fetid');
+    (10, 96006, 36904, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Amanitar');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96006, 2450, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Blackmoss the Fetid');
+    (10, 96006, 36904, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Amanitar');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96006, 2452, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Blackmoss the Fetid');
+    (10, 96006, 36905, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Amanitar');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96006, 2452, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Blackmoss the Fetid');
+    (10, 96006, 36905, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Amanitar');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96006, 23331, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Blackmoss the Fetid');
+    (10, 96006, 36906, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Amanitar');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96006, 23331, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Blackmoss the Fetid');
+    (10, 96006, 36906, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Amanitar');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96006, 36907, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Amanitar');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96006, 36907, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Amanitar');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96006, 37704, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Amanitar');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96006, 37704, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Amanitar');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96006, 39516, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Amanitar');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96006, 39516, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Amanitar');
 
--- Blackmoss the Fetid - Grand Master Pruning Shears conditions (Ref 96007)
+-- Amanitar - Grand Master Pruning Shears conditions (Ref 96007)
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96007, 765, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Blackmoss the Fetid');
+    (10, 96007, 33452, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Amanitar');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96007, 785, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Blackmoss the Fetid');
+    (10, 96007, 36901, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Amanitar');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96007, 2447, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Blackmoss the Fetid');
+    (10, 96007, 36902, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Amanitar');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96007, 2449, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Blackmoss the Fetid');
+    (10, 96007, 36903, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Amanitar');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96007, 2450, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Blackmoss the Fetid');
+    (10, 96007, 36904, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Amanitar');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96007, 2452, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Blackmoss the Fetid');
+    (10, 96007, 36905, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Amanitar');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96007, 23331, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Blackmoss the Fetid');
-
-
--- Branch Snapper - Journeyman Pruning Shears conditions (Ref 96008)
+    (10, 96007, 36906, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Amanitar');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96008, 2450, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Branch Snapper');
+    (10, 96007, 36907, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Amanitar');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96008, 2450, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Branch Snapper');
+    (10, 96007, 37704, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Amanitar');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96008, 2450, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Branch Snapper');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96008, 2450, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Branch Snapper');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96008, 2452, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Branch Snapper');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96008, 2452, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Branch Snapper');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96008, 2452, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Branch Snapper');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96008, 2452, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Branch Snapper');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96008, 2453, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Branch Snapper');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96008, 2453, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Branch Snapper');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96008, 2453, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Branch Snapper');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96008, 2453, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Branch Snapper');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96008, 3355, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Branch Snapper');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96008, 3355, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Branch Snapper');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96008, 3355, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Branch Snapper');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96008, 3355, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Branch Snapper');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96008, 3356, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Branch Snapper');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96008, 3356, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Branch Snapper');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96008, 3356, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Branch Snapper');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96008, 3356, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Branch Snapper');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96008, 3369, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Branch Snapper');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96008, 3369, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Branch Snapper');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96008, 3369, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Branch Snapper');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96008, 3369, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Branch Snapper');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96008, 3820, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Branch Snapper');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96008, 3820, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Branch Snapper');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96008, 3820, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Branch Snapper');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96008, 3820, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Branch Snapper');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96008, 23331, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Branch Snapper');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96008, 23331, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Branch Snapper');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96008, 23331, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Branch Snapper');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96008, 23331, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Branch Snapper');
-
--- Branch Snapper - Artisan Pruning Shears conditions (Ref 96009)
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96009, 2450, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Branch Snapper');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96009, 2450, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Branch Snapper');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96009, 2450, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Branch Snapper');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96009, 2452, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Branch Snapper');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96009, 2452, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Branch Snapper');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96009, 2452, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Branch Snapper');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96009, 2453, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Branch Snapper');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96009, 2453, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Branch Snapper');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96009, 2453, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Branch Snapper');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96009, 3355, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Branch Snapper');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96009, 3355, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Branch Snapper');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96009, 3355, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Branch Snapper');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96009, 3356, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Branch Snapper');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96009, 3356, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Branch Snapper');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96009, 3356, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Branch Snapper');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96009, 3369, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Branch Snapper');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96009, 3369, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Branch Snapper');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96009, 3369, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Branch Snapper');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96009, 3820, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Branch Snapper');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96009, 3820, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Branch Snapper');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96009, 3820, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Branch Snapper');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96009, 23331, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Branch Snapper');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96009, 23331, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Branch Snapper');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96009, 23331, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Branch Snapper');
-
--- Branch Snapper - Master Pruning Shears conditions (Ref 96010)
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96010, 2450, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Branch Snapper');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96010, 2450, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Branch Snapper');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96010, 2452, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Branch Snapper');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96010, 2452, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Branch Snapper');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96010, 2453, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Branch Snapper');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96010, 2453, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Branch Snapper');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96010, 3355, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Branch Snapper');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96010, 3355, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Branch Snapper');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96010, 3356, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Branch Snapper');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96010, 3356, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Branch Snapper');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96010, 3369, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Branch Snapper');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96010, 3369, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Branch Snapper');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96010, 3820, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Branch Snapper');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96010, 3820, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Branch Snapper');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96010, 23331, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Branch Snapper');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96010, 23331, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Branch Snapper');
-
--- Branch Snapper - Grand Master Pruning Shears conditions (Ref 96011)
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96011, 2450, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Branch Snapper');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96011, 2452, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Branch Snapper');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96011, 2453, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Branch Snapper');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96011, 3355, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Branch Snapper');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96011, 3356, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Branch Snapper');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96011, 3369, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Branch Snapper');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96011, 3820, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Branch Snapper');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96011, 23331, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Branch Snapper');
+    (10, 96007, 39516, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Amanitar');
 
 
--- Blackened Ancient - Journeyman Pruning Shears conditions (Ref 96012)
+-- Blackmoss the Fetid - Journeyman Pruning Shears conditions (Ref 96008)
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96012, 3356, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Blackened Ancient');
+    (10, 96008, 765, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Blackmoss the Fetid');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96012, 3356, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Blackened Ancient');
+    (10, 96008, 765, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Blackmoss the Fetid');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96012, 3356, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Blackened Ancient');
+    (10, 96008, 765, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Blackmoss the Fetid');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96012, 3356, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Blackened Ancient');
+    (10, 96008, 765, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Blackmoss the Fetid');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96012, 3357, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Blackened Ancient');
+    (10, 96008, 785, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Blackmoss the Fetid');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96012, 3357, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Blackened Ancient');
+    (10, 96008, 785, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Blackmoss the Fetid');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96012, 3357, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Blackened Ancient');
+    (10, 96008, 785, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Blackmoss the Fetid');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96012, 3357, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Blackened Ancient');
+    (10, 96008, 785, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Blackmoss the Fetid');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96012, 3358, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Blackened Ancient');
+    (10, 96008, 2447, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Blackmoss the Fetid');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96012, 3358, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Blackened Ancient');
+    (10, 96008, 2447, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Blackmoss the Fetid');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96012, 3358, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Blackened Ancient');
+    (10, 96008, 2447, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Blackmoss the Fetid');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96012, 3358, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Blackened Ancient');
+    (10, 96008, 2447, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Blackmoss the Fetid');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96012, 3818, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Blackened Ancient');
+    (10, 96008, 2449, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Blackmoss the Fetid');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96012, 3818, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Blackened Ancient');
+    (10, 96008, 2449, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Blackmoss the Fetid');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96012, 3818, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Blackened Ancient');
+    (10, 96008, 2449, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Blackmoss the Fetid');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96012, 3818, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Blackened Ancient');
+    (10, 96008, 2449, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Blackmoss the Fetid');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96012, 3821, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Blackened Ancient');
+    (10, 96008, 2450, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Blackmoss the Fetid');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96012, 3821, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Blackened Ancient');
+    (10, 96008, 2450, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Blackmoss the Fetid');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96012, 3821, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Blackened Ancient');
+    (10, 96008, 2450, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Blackmoss the Fetid');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96012, 3821, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Blackened Ancient');
+    (10, 96008, 2450, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Blackmoss the Fetid');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96012, 23331, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Blackened Ancient');
+    (10, 96008, 2452, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Blackmoss the Fetid');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96012, 23331, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Blackened Ancient');
+    (10, 96008, 2452, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Blackmoss the Fetid');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96012, 23331, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Blackened Ancient');
+    (10, 96008, 2452, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Blackmoss the Fetid');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96012, 23331, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Blackened Ancient');
+    (10, 96008, 2452, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Blackmoss the Fetid');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96008, 23331, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Blackmoss the Fetid');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96008, 23331, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Blackmoss the Fetid');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96008, 23331, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Blackmoss the Fetid');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96008, 23331, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Blackmoss the Fetid');
 
--- Blackened Ancient - Artisan Pruning Shears conditions (Ref 96013)
+-- Blackmoss the Fetid - Artisan Pruning Shears conditions (Ref 96009)
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96013, 3356, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Blackened Ancient');
+    (10, 96009, 765, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Blackmoss the Fetid');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96013, 3356, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Blackened Ancient');
+    (10, 96009, 765, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Blackmoss the Fetid');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96013, 3356, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Blackened Ancient');
+    (10, 96009, 765, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Blackmoss the Fetid');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96013, 3357, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Blackened Ancient');
+    (10, 96009, 785, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Blackmoss the Fetid');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96013, 3357, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Blackened Ancient');
+    (10, 96009, 785, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Blackmoss the Fetid');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96013, 3357, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Blackened Ancient');
+    (10, 96009, 785, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Blackmoss the Fetid');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96013, 3358, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Blackened Ancient');
+    (10, 96009, 2447, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Blackmoss the Fetid');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96013, 3358, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Blackened Ancient');
+    (10, 96009, 2447, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Blackmoss the Fetid');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96013, 3358, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Blackened Ancient');
+    (10, 96009, 2447, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Blackmoss the Fetid');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96013, 3818, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Blackened Ancient');
+    (10, 96009, 2449, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Blackmoss the Fetid');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96013, 3818, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Blackened Ancient');
+    (10, 96009, 2449, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Blackmoss the Fetid');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96013, 3818, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Blackened Ancient');
+    (10, 96009, 2449, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Blackmoss the Fetid');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96013, 3821, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Blackened Ancient');
+    (10, 96009, 2450, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Blackmoss the Fetid');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96013, 3821, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Blackened Ancient');
+    (10, 96009, 2450, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Blackmoss the Fetid');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96013, 3821, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Blackened Ancient');
+    (10, 96009, 2450, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Blackmoss the Fetid');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96013, 23331, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Blackened Ancient');
+    (10, 96009, 2452, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Blackmoss the Fetid');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96013, 23331, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Blackened Ancient');
+    (10, 96009, 2452, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Blackmoss the Fetid');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96013, 23331, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Blackened Ancient');
+    (10, 96009, 2452, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Blackmoss the Fetid');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96009, 23331, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Blackmoss the Fetid');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96009, 23331, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Blackmoss the Fetid');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96009, 23331, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Blackmoss the Fetid');
 
--- Blackened Ancient - Master Pruning Shears conditions (Ref 96014)
+-- Blackmoss the Fetid - Master Pruning Shears conditions (Ref 96010)
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96014, 3356, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Blackened Ancient');
+    (10, 96010, 765, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Blackmoss the Fetid');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96014, 3356, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Blackened Ancient');
+    (10, 96010, 765, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Blackmoss the Fetid');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96014, 3357, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Blackened Ancient');
+    (10, 96010, 785, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Blackmoss the Fetid');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96014, 3357, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Blackened Ancient');
+    (10, 96010, 785, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Blackmoss the Fetid');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96014, 3358, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Blackened Ancient');
+    (10, 96010, 2447, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Blackmoss the Fetid');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96014, 3358, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Blackened Ancient');
+    (10, 96010, 2447, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Blackmoss the Fetid');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96014, 3818, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Blackened Ancient');
+    (10, 96010, 2449, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Blackmoss the Fetid');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96014, 3818, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Blackened Ancient');
+    (10, 96010, 2449, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Blackmoss the Fetid');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96014, 3821, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Blackened Ancient');
+    (10, 96010, 2450, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Blackmoss the Fetid');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96014, 3821, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Blackened Ancient');
+    (10, 96010, 2450, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Blackmoss the Fetid');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96014, 23331, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Blackened Ancient');
+    (10, 96010, 2452, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Blackmoss the Fetid');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96014, 23331, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Blackened Ancient');
+    (10, 96010, 2452, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Blackmoss the Fetid');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96010, 23331, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Blackmoss the Fetid');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96010, 23331, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Blackmoss the Fetid');
 
--- Blackened Ancient - Grand Master Pruning Shears conditions (Ref 96015)
+-- Blackmoss the Fetid - Grand Master Pruning Shears conditions (Ref 96011)
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96015, 3356, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Blackened Ancient');
+    (10, 96011, 765, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Blackmoss the Fetid');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96015, 3357, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Blackened Ancient');
+    (10, 96011, 785, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Blackmoss the Fetid');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96015, 3358, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Blackened Ancient');
+    (10, 96011, 2447, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Blackmoss the Fetid');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96015, 3818, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Blackened Ancient');
+    (10, 96011, 2449, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Blackmoss the Fetid');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96015, 3821, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Blackened Ancient');
+    (10, 96011, 2450, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Blackmoss the Fetid');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96015, 23331, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Blackened Ancient');
-
-
--- Barbed Lasher - Journeyman Pruning Shears conditions (Ref 96016)
+    (10, 96011, 2452, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Blackmoss the Fetid');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96016, 3358, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Barbed Lasher');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96016, 3358, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Barbed Lasher');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96016, 3358, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Barbed Lasher');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96016, 3358, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Barbed Lasher');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96016, 3819, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Barbed Lasher');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96016, 3819, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Barbed Lasher');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96016, 3819, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Barbed Lasher');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96016, 3819, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Barbed Lasher');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96016, 3821, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Barbed Lasher');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96016, 3821, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Barbed Lasher');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96016, 3821, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Barbed Lasher');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96016, 3821, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Barbed Lasher');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96016, 4625, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Barbed Lasher');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96016, 4625, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Barbed Lasher');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96016, 4625, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Barbed Lasher');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96016, 4625, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Barbed Lasher');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96016, 8831, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Barbed Lasher');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96016, 8831, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Barbed Lasher');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96016, 8831, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Barbed Lasher');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96016, 8831, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Barbed Lasher');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96016, 8836, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Barbed Lasher');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96016, 8836, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Barbed Lasher');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96016, 8836, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Barbed Lasher');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96016, 8836, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Barbed Lasher');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96016, 8838, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Barbed Lasher');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96016, 8838, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Barbed Lasher');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96016, 8838, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Barbed Lasher');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96016, 8838, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Barbed Lasher');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96016, 23331, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Barbed Lasher');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96016, 23331, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Barbed Lasher');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96016, 23331, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Barbed Lasher');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96016, 23331, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Barbed Lasher');
-
--- Barbed Lasher - Artisan Pruning Shears conditions (Ref 96017)
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96017, 3358, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Barbed Lasher');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96017, 3358, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Barbed Lasher');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96017, 3358, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Barbed Lasher');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96017, 3819, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Barbed Lasher');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96017, 3819, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Barbed Lasher');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96017, 3819, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Barbed Lasher');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96017, 3821, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Barbed Lasher');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96017, 3821, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Barbed Lasher');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96017, 3821, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Barbed Lasher');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96017, 4625, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Barbed Lasher');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96017, 4625, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Barbed Lasher');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96017, 4625, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Barbed Lasher');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96017, 8831, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Barbed Lasher');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96017, 8831, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Barbed Lasher');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96017, 8831, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Barbed Lasher');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96017, 8836, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Barbed Lasher');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96017, 8836, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Barbed Lasher');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96017, 8836, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Barbed Lasher');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96017, 8838, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Barbed Lasher');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96017, 8838, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Barbed Lasher');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96017, 8838, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Barbed Lasher');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96017, 23331, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Barbed Lasher');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96017, 23331, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Barbed Lasher');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96017, 23331, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Barbed Lasher');
-
--- Barbed Lasher - Master Pruning Shears conditions (Ref 96018)
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96018, 3358, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Barbed Lasher');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96018, 3358, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Barbed Lasher');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96018, 3819, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Barbed Lasher');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96018, 3819, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Barbed Lasher');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96018, 3821, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Barbed Lasher');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96018, 3821, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Barbed Lasher');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96018, 4625, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Barbed Lasher');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96018, 4625, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Barbed Lasher');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96018, 8831, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Barbed Lasher');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96018, 8831, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Barbed Lasher');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96018, 8836, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Barbed Lasher');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96018, 8836, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Barbed Lasher');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96018, 8838, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Barbed Lasher');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96018, 8838, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Barbed Lasher');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96018, 23331, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Barbed Lasher');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96018, 23331, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Barbed Lasher');
-
--- Barbed Lasher - Grand Master Pruning Shears conditions (Ref 96019)
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96019, 3358, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Barbed Lasher');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96019, 3819, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Barbed Lasher');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96019, 3821, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Barbed Lasher');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96019, 4625, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Barbed Lasher');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96019, 8831, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Barbed Lasher');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96019, 8836, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Barbed Lasher');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96019, 8838, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Barbed Lasher');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96019, 23331, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Barbed Lasher');
+    (10, 96011, 23331, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Blackmoss the Fetid');
 
 
--- Bloodpetal Flayer - Journeyman Pruning Shears conditions (Ref 96020)
+-- Branch Snapper - Journeyman Pruning Shears conditions (Ref 96012)
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96020, 8831, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Bloodpetal Flayer');
+    (10, 96012, 2450, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Branch Snapper');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96020, 8831, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Bloodpetal Flayer');
+    (10, 96012, 2450, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Branch Snapper');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96020, 8831, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Bloodpetal Flayer');
+    (10, 96012, 2450, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Branch Snapper');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96020, 8831, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Bloodpetal Flayer');
+    (10, 96012, 2450, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Branch Snapper');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96020, 8836, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Bloodpetal Flayer');
+    (10, 96012, 2452, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Branch Snapper');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96020, 8836, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Bloodpetal Flayer');
+    (10, 96012, 2452, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Branch Snapper');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96020, 8836, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Bloodpetal Flayer');
+    (10, 96012, 2452, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Branch Snapper');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96020, 8836, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Bloodpetal Flayer');
+    (10, 96012, 2452, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Branch Snapper');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96020, 8838, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Bloodpetal Flayer');
+    (10, 96012, 2453, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Branch Snapper');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96020, 8838, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Bloodpetal Flayer');
+    (10, 96012, 2453, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Branch Snapper');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96020, 8838, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Bloodpetal Flayer');
+    (10, 96012, 2453, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Branch Snapper');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96020, 8838, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Bloodpetal Flayer');
+    (10, 96012, 2453, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Branch Snapper');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96020, 8839, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Bloodpetal Flayer');
+    (10, 96012, 3355, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Branch Snapper');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96020, 8839, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Bloodpetal Flayer');
+    (10, 96012, 3355, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Branch Snapper');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96020, 8839, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Bloodpetal Flayer');
+    (10, 96012, 3355, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Branch Snapper');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96020, 8839, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Bloodpetal Flayer');
+    (10, 96012, 3355, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Branch Snapper');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96020, 8845, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Bloodpetal Flayer');
+    (10, 96012, 3356, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Branch Snapper');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96020, 8845, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Bloodpetal Flayer');
+    (10, 96012, 3356, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Branch Snapper');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96020, 8845, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Bloodpetal Flayer');
+    (10, 96012, 3356, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Branch Snapper');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96020, 8845, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Bloodpetal Flayer');
+    (10, 96012, 3356, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Branch Snapper');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96020, 8846, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Bloodpetal Flayer');
+    (10, 96012, 3369, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Branch Snapper');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96020, 8846, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Bloodpetal Flayer');
+    (10, 96012, 3369, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Branch Snapper');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96020, 8846, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Bloodpetal Flayer');
+    (10, 96012, 3369, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Branch Snapper');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96020, 8846, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Bloodpetal Flayer');
+    (10, 96012, 3369, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Branch Snapper');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96020, 13463, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Bloodpetal Flayer');
+    (10, 96012, 3820, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Branch Snapper');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96020, 13463, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Bloodpetal Flayer');
+    (10, 96012, 3820, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Branch Snapper');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96020, 13463, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Bloodpetal Flayer');
+    (10, 96012, 3820, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Branch Snapper');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96020, 13463, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Bloodpetal Flayer');
+    (10, 96012, 3820, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Branch Snapper');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96020, 13464, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Bloodpetal Flayer');
+    (10, 96012, 23331, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Branch Snapper');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96020, 13464, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Bloodpetal Flayer');
+    (10, 96012, 23331, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Branch Snapper');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96020, 13464, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Bloodpetal Flayer');
+    (10, 96012, 23331, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Branch Snapper');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96020, 13464, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Bloodpetal Flayer');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96020, 13465, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Bloodpetal Flayer');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96020, 13465, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Bloodpetal Flayer');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96020, 13465, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Bloodpetal Flayer');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96020, 13465, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Bloodpetal Flayer');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96020, 23331, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Bloodpetal Flayer');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96020, 23331, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Bloodpetal Flayer');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96020, 23331, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Bloodpetal Flayer');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96020, 23331, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Bloodpetal Flayer');
+    (10, 96012, 23331, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Branch Snapper');
 
--- Bloodpetal Flayer - Artisan Pruning Shears conditions (Ref 96021)
+-- Branch Snapper - Artisan Pruning Shears conditions (Ref 96013)
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96021, 8831, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Bloodpetal Flayer');
+    (10, 96013, 2450, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Branch Snapper');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96021, 8831, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Bloodpetal Flayer');
+    (10, 96013, 2450, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Branch Snapper');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96021, 8831, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Bloodpetal Flayer');
+    (10, 96013, 2450, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Branch Snapper');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96021, 8836, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Bloodpetal Flayer');
+    (10, 96013, 2452, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Branch Snapper');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96021, 8836, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Bloodpetal Flayer');
+    (10, 96013, 2452, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Branch Snapper');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96021, 8836, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Bloodpetal Flayer');
+    (10, 96013, 2452, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Branch Snapper');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96021, 8838, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Bloodpetal Flayer');
+    (10, 96013, 2453, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Branch Snapper');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96021, 8838, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Bloodpetal Flayer');
+    (10, 96013, 2453, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Branch Snapper');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96021, 8838, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Bloodpetal Flayer');
+    (10, 96013, 2453, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Branch Snapper');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96021, 8839, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Bloodpetal Flayer');
+    (10, 96013, 3355, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Branch Snapper');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96021, 8839, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Bloodpetal Flayer');
+    (10, 96013, 3355, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Branch Snapper');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96021, 8839, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Bloodpetal Flayer');
+    (10, 96013, 3355, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Branch Snapper');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96021, 8845, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Bloodpetal Flayer');
+    (10, 96013, 3356, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Branch Snapper');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96021, 8845, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Bloodpetal Flayer');
+    (10, 96013, 3356, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Branch Snapper');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96021, 8845, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Bloodpetal Flayer');
+    (10, 96013, 3356, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Branch Snapper');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96021, 8846, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Bloodpetal Flayer');
+    (10, 96013, 3369, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Branch Snapper');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96021, 8846, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Bloodpetal Flayer');
+    (10, 96013, 3369, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Branch Snapper');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96021, 8846, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Bloodpetal Flayer');
+    (10, 96013, 3369, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Branch Snapper');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96021, 13463, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Bloodpetal Flayer');
+    (10, 96013, 3820, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Branch Snapper');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96021, 13463, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Bloodpetal Flayer');
+    (10, 96013, 3820, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Branch Snapper');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96021, 13463, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Bloodpetal Flayer');
+    (10, 96013, 3820, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Branch Snapper');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96021, 13464, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Bloodpetal Flayer');
+    (10, 96013, 23331, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Branch Snapper');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96021, 13464, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Bloodpetal Flayer');
+    (10, 96013, 23331, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Branch Snapper');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96021, 13464, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Bloodpetal Flayer');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96021, 13465, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Bloodpetal Flayer');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96021, 13465, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Bloodpetal Flayer');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96021, 13465, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Bloodpetal Flayer');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96021, 23331, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Bloodpetal Flayer');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96021, 23331, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Bloodpetal Flayer');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96021, 23331, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Bloodpetal Flayer');
+    (10, 96013, 23331, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Branch Snapper');
 
--- Bloodpetal Flayer - Master Pruning Shears conditions (Ref 96022)
+-- Branch Snapper - Master Pruning Shears conditions (Ref 96014)
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96022, 8831, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Bloodpetal Flayer');
+    (10, 96014, 2450, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Branch Snapper');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96022, 8831, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Bloodpetal Flayer');
+    (10, 96014, 2450, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Branch Snapper');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96022, 8836, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Bloodpetal Flayer');
+    (10, 96014, 2452, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Branch Snapper');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96022, 8836, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Bloodpetal Flayer');
+    (10, 96014, 2452, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Branch Snapper');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96022, 8838, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Bloodpetal Flayer');
+    (10, 96014, 2453, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Branch Snapper');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96022, 8838, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Bloodpetal Flayer');
+    (10, 96014, 2453, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Branch Snapper');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96022, 8839, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Bloodpetal Flayer');
+    (10, 96014, 3355, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Branch Snapper');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96022, 8839, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Bloodpetal Flayer');
+    (10, 96014, 3355, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Branch Snapper');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96022, 8845, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Bloodpetal Flayer');
+    (10, 96014, 3356, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Branch Snapper');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96022, 8845, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Bloodpetal Flayer');
+    (10, 96014, 3356, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Branch Snapper');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96022, 8846, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Bloodpetal Flayer');
+    (10, 96014, 3369, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Branch Snapper');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96022, 8846, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Bloodpetal Flayer');
+    (10, 96014, 3369, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Branch Snapper');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96022, 13463, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Bloodpetal Flayer');
+    (10, 96014, 3820, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Branch Snapper');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96022, 13463, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Bloodpetal Flayer');
+    (10, 96014, 3820, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Branch Snapper');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96022, 13464, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Bloodpetal Flayer');
+    (10, 96014, 23331, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Branch Snapper');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96022, 13464, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Bloodpetal Flayer');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96022, 13465, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Bloodpetal Flayer');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96022, 13465, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Bloodpetal Flayer');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96022, 23331, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Bloodpetal Flayer');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96022, 23331, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Bloodpetal Flayer');
+    (10, 96014, 23331, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Branch Snapper');
 
--- Bloodpetal Flayer - Grand Master Pruning Shears conditions (Ref 96023)
+-- Branch Snapper - Grand Master Pruning Shears conditions (Ref 96015)
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96023, 8831, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Bloodpetal Flayer');
+    (10, 96015, 2450, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Branch Snapper');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96023, 8836, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Bloodpetal Flayer');
+    (10, 96015, 2452, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Branch Snapper');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96023, 8838, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Bloodpetal Flayer');
+    (10, 96015, 2453, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Branch Snapper');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96023, 8839, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Bloodpetal Flayer');
+    (10, 96015, 3355, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Branch Snapper');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96023, 8845, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Bloodpetal Flayer');
+    (10, 96015, 3356, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Branch Snapper');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96023, 8846, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Bloodpetal Flayer');
+    (10, 96015, 3369, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Branch Snapper');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96023, 13463, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Bloodpetal Flayer');
+    (10, 96015, 3820, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Branch Snapper');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96023, 13464, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Bloodpetal Flayer');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96023, 13465, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Bloodpetal Flayer');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96023, 23331, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Bloodpetal Flayer');
+    (10, 96015, 23331, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Branch Snapper');
 
 
--- Death Lash - Journeyman Pruning Shears conditions (Ref 96024)
+-- Blackened Ancient - Journeyman Pruning Shears conditions (Ref 96016)
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96024, 13463, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Death Lash');
+    (10, 96016, 3356, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Blackened Ancient');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96024, 13463, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Death Lash');
+    (10, 96016, 3356, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Blackened Ancient');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96024, 13463, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Death Lash');
+    (10, 96016, 3356, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Blackened Ancient');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96024, 13463, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Death Lash');
+    (10, 96016, 3356, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Blackened Ancient');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96024, 13465, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Death Lash');
+    (10, 96016, 3357, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Blackened Ancient');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96024, 13465, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Death Lash');
+    (10, 96016, 3357, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Blackened Ancient');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96024, 13465, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Death Lash');
+    (10, 96016, 3357, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Blackened Ancient');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96024, 13465, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Death Lash');
+    (10, 96016, 3357, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Blackened Ancient');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96024, 13466, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Death Lash');
+    (10, 96016, 3358, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Blackened Ancient');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96024, 13466, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Death Lash');
+    (10, 96016, 3358, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Blackened Ancient');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96024, 13466, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Death Lash');
+    (10, 96016, 3358, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Blackened Ancient');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96024, 13466, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Death Lash');
+    (10, 96016, 3358, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Blackened Ancient');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96024, 13467, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Death Lash');
+    (10, 96016, 3818, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Blackened Ancient');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96024, 13467, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Death Lash');
+    (10, 96016, 3818, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Blackened Ancient');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96024, 13467, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Death Lash');
+    (10, 96016, 3818, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Blackened Ancient');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96024, 13467, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Death Lash');
+    (10, 96016, 3818, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Blackened Ancient');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96024, 13468, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Death Lash');
+    (10, 96016, 3821, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Blackened Ancient');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96024, 13468, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Death Lash');
+    (10, 96016, 3821, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Blackened Ancient');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96024, 13468, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Death Lash');
+    (10, 96016, 3821, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Blackened Ancient');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96024, 13468, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Death Lash');
+    (10, 96016, 3821, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Blackened Ancient');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96024, 23331, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Death Lash');
+    (10, 96016, 23331, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Blackened Ancient');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96024, 23331, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Death Lash');
+    (10, 96016, 23331, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Blackened Ancient');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96024, 23331, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Death Lash');
+    (10, 96016, 23331, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Blackened Ancient');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96024, 23331, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Death Lash');
+    (10, 96016, 23331, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Blackened Ancient');
 
--- Death Lash - Artisan Pruning Shears conditions (Ref 96025)
+-- Blackened Ancient - Artisan Pruning Shears conditions (Ref 96017)
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96025, 13463, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Death Lash');
+    (10, 96017, 3356, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Blackened Ancient');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96025, 13463, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Death Lash');
+    (10, 96017, 3356, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Blackened Ancient');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96025, 13463, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Death Lash');
+    (10, 96017, 3356, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Blackened Ancient');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96025, 13465, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Death Lash');
+    (10, 96017, 3357, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Blackened Ancient');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96025, 13465, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Death Lash');
+    (10, 96017, 3357, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Blackened Ancient');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96025, 13465, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Death Lash');
+    (10, 96017, 3357, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Blackened Ancient');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96025, 13466, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Death Lash');
+    (10, 96017, 3358, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Blackened Ancient');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96025, 13466, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Death Lash');
+    (10, 96017, 3358, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Blackened Ancient');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96025, 13466, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Death Lash');
+    (10, 96017, 3358, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Blackened Ancient');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96025, 13467, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Death Lash');
+    (10, 96017, 3818, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Blackened Ancient');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96025, 13467, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Death Lash');
+    (10, 96017, 3818, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Blackened Ancient');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96025, 13467, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Death Lash');
+    (10, 96017, 3818, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Blackened Ancient');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96025, 13468, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Death Lash');
+    (10, 96017, 3821, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Blackened Ancient');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96025, 13468, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Death Lash');
+    (10, 96017, 3821, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Blackened Ancient');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96025, 13468, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Death Lash');
+    (10, 96017, 3821, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Blackened Ancient');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96025, 23331, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Death Lash');
+    (10, 96017, 23331, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Blackened Ancient');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96025, 23331, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Death Lash');
+    (10, 96017, 23331, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Blackened Ancient');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96025, 23331, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Death Lash');
+    (10, 96017, 23331, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Blackened Ancient');
 
--- Death Lash - Master Pruning Shears conditions (Ref 96026)
+-- Blackened Ancient - Master Pruning Shears conditions (Ref 96018)
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96026, 13463, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Death Lash');
+    (10, 96018, 3356, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Blackened Ancient');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96026, 13463, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Death Lash');
+    (10, 96018, 3356, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Blackened Ancient');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96026, 13465, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Death Lash');
+    (10, 96018, 3357, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Blackened Ancient');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96026, 13465, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Death Lash');
+    (10, 96018, 3357, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Blackened Ancient');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96026, 13466, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Death Lash');
+    (10, 96018, 3358, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Blackened Ancient');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96026, 13466, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Death Lash');
+    (10, 96018, 3358, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Blackened Ancient');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96026, 13467, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Death Lash');
+    (10, 96018, 3818, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Blackened Ancient');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96026, 13467, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Death Lash');
+    (10, 96018, 3818, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Blackened Ancient');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96026, 13468, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Death Lash');
+    (10, 96018, 3821, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Blackened Ancient');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96026, 13468, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Death Lash');
+    (10, 96018, 3821, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Blackened Ancient');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96026, 23331, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Death Lash');
+    (10, 96018, 23331, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Blackened Ancient');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96026, 23331, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Death Lash');
+    (10, 96018, 23331, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Blackened Ancient');
 
--- Death Lash - Grand Master Pruning Shears conditions (Ref 96027)
+-- Blackened Ancient - Grand Master Pruning Shears conditions (Ref 96019)
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96027, 13463, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Death Lash');
+    (10, 96019, 3356, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Blackened Ancient');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96027, 13465, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Death Lash');
+    (10, 96019, 3357, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Blackened Ancient');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96027, 13466, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Death Lash');
+    (10, 96019, 3358, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Blackened Ancient');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96027, 13467, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Death Lash');
+    (10, 96019, 3818, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Blackened Ancient');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96027, 13468, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Death Lash');
+    (10, 96019, 3821, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Blackened Ancient');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96027, 23331, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Death Lash');
-
-
--- Bog Giant - Journeyman Pruning Shears conditions (Ref 96028)
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96028, 22575, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Bog Giant');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96028, 22575, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Bog Giant');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96028, 22575, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Bog Giant');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96028, 22575, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Bog Giant');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96028, 22785, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Bog Giant');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96028, 22785, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Bog Giant');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96028, 22785, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Bog Giant');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96028, 22785, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Bog Giant');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96028, 22786, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Bog Giant');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96028, 22786, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Bog Giant');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96028, 22786, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Bog Giant');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96028, 22786, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Bog Giant');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96028, 22787, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Bog Giant');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96028, 22787, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Bog Giant');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96028, 22787, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Bog Giant');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96028, 22787, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Bog Giant');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96028, 22789, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Bog Giant');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96028, 22789, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Bog Giant');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96028, 22789, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Bog Giant');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96028, 22789, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Bog Giant');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96028, 22790, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Bog Giant');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96028, 22790, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Bog Giant');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96028, 22790, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Bog Giant');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96028, 22790, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Bog Giant');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96028, 22794, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Bog Giant');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96028, 22794, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Bog Giant');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96028, 22794, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Bog Giant');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96028, 22794, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Bog Giant');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96028, 24401, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Bog Giant');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96028, 24401, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Bog Giant');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96028, 24401, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Bog Giant');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96028, 24401, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Bog Giant');
-
--- Bog Giant - Artisan Pruning Shears conditions (Ref 96029)
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96029, 22575, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Bog Giant');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96029, 22575, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Bog Giant');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96029, 22575, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Bog Giant');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96029, 22785, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Bog Giant');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96029, 22785, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Bog Giant');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96029, 22785, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Bog Giant');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96029, 22786, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Bog Giant');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96029, 22786, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Bog Giant');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96029, 22786, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Bog Giant');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96029, 22787, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Bog Giant');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96029, 22787, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Bog Giant');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96029, 22787, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Bog Giant');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96029, 22789, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Bog Giant');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96029, 22789, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Bog Giant');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96029, 22789, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Bog Giant');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96029, 22790, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Bog Giant');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96029, 22790, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Bog Giant');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96029, 22790, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Bog Giant');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96029, 22794, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Bog Giant');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96029, 22794, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Bog Giant');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96029, 22794, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Bog Giant');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96029, 24401, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Bog Giant');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96029, 24401, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Bog Giant');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96029, 24401, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Bog Giant');
-
--- Bog Giant - Master Pruning Shears conditions (Ref 96030)
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96030, 22575, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Bog Giant');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96030, 22575, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Bog Giant');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96030, 22785, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Bog Giant');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96030, 22785, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Bog Giant');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96030, 22786, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Bog Giant');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96030, 22786, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Bog Giant');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96030, 22787, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Bog Giant');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96030, 22787, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Bog Giant');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96030, 22789, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Bog Giant');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96030, 22789, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Bog Giant');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96030, 22790, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Bog Giant');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96030, 22790, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Bog Giant');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96030, 22794, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Bog Giant');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96030, 22794, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Bog Giant');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96030, 24401, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Bog Giant');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96030, 24401, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Bog Giant');
-
--- Bog Giant - Grand Master Pruning Shears conditions (Ref 96031)
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96031, 22575, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Bog Giant');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96031, 22785, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Bog Giant');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96031, 22786, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Bog Giant');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96031, 22787, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Bog Giant');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96031, 22789, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Bog Giant');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96031, 22790, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Bog Giant');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96031, 22794, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Bog Giant');
-INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96031, 24401, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Bog Giant');
+    (10, 96019, 23331, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Blackened Ancient');
 
 
--- Bog Giant (1) - Journeyman Pruning Shears conditions (Ref 96032)
+-- Barbed Lasher - Journeyman Pruning Shears conditions (Ref 96020)
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96032, 22575, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Bog Giant (1)');
+    (10, 96020, 3358, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Barbed Lasher');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96032, 22575, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Bog Giant (1)');
+    (10, 96020, 3358, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Barbed Lasher');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96032, 22575, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Bog Giant (1)');
+    (10, 96020, 3358, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Barbed Lasher');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96032, 22575, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Bog Giant (1)');
+    (10, 96020, 3358, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Barbed Lasher');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96032, 22785, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Bog Giant (1)');
+    (10, 96020, 3819, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Barbed Lasher');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96032, 22785, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Bog Giant (1)');
+    (10, 96020, 3819, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Barbed Lasher');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96032, 22785, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Bog Giant (1)');
+    (10, 96020, 3819, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Barbed Lasher');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96032, 22785, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Bog Giant (1)');
+    (10, 96020, 3819, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Barbed Lasher');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96032, 22786, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Bog Giant (1)');
+    (10, 96020, 3821, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Barbed Lasher');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96032, 22786, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Bog Giant (1)');
+    (10, 96020, 3821, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Barbed Lasher');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96032, 22786, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Bog Giant (1)');
+    (10, 96020, 3821, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Barbed Lasher');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96032, 22786, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Bog Giant (1)');
+    (10, 96020, 3821, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Barbed Lasher');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96032, 22787, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Bog Giant (1)');
+    (10, 96020, 4625, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Barbed Lasher');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96032, 22787, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Bog Giant (1)');
+    (10, 96020, 4625, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Barbed Lasher');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96032, 22787, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Bog Giant (1)');
+    (10, 96020, 4625, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Barbed Lasher');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96032, 22787, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Bog Giant (1)');
+    (10, 96020, 4625, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Barbed Lasher');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96032, 22789, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Bog Giant (1)');
+    (10, 96020, 8831, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Barbed Lasher');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96032, 22789, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Bog Giant (1)');
+    (10, 96020, 8831, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Barbed Lasher');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96032, 22789, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Bog Giant (1)');
+    (10, 96020, 8831, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Barbed Lasher');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96032, 22789, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Bog Giant (1)');
+    (10, 96020, 8831, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Barbed Lasher');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96032, 22790, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Bog Giant (1)');
+    (10, 96020, 8836, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Barbed Lasher');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96032, 22790, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Bog Giant (1)');
+    (10, 96020, 8836, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Barbed Lasher');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96032, 22790, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Bog Giant (1)');
+    (10, 96020, 8836, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Barbed Lasher');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96032, 22790, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Bog Giant (1)');
+    (10, 96020, 8836, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Barbed Lasher');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96032, 22793, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Bog Giant (1)');
+    (10, 96020, 8838, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Barbed Lasher');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96032, 22793, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Bog Giant (1)');
+    (10, 96020, 8838, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Barbed Lasher');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96032, 22793, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Bog Giant (1)');
+    (10, 96020, 8838, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Barbed Lasher');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96032, 22793, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Bog Giant (1)');
+    (10, 96020, 8838, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Barbed Lasher');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96032, 22794, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Bog Giant (1)');
+    (10, 96020, 23331, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Barbed Lasher');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96032, 22794, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Bog Giant (1)');
+    (10, 96020, 23331, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Barbed Lasher');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96032, 22794, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Bog Giant (1)');
+    (10, 96020, 23331, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Barbed Lasher');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96032, 22794, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Bog Giant (1)');
+    (10, 96020, 23331, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Barbed Lasher');
 
--- Bog Giant (1) - Artisan Pruning Shears conditions (Ref 96033)
+-- Barbed Lasher - Artisan Pruning Shears conditions (Ref 96021)
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96033, 22575, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Bog Giant (1)');
+    (10, 96021, 3358, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Barbed Lasher');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96033, 22575, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Bog Giant (1)');
+    (10, 96021, 3358, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Barbed Lasher');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96033, 22575, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Bog Giant (1)');
+    (10, 96021, 3358, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Barbed Lasher');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96033, 22785, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Bog Giant (1)');
+    (10, 96021, 3819, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Barbed Lasher');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96033, 22785, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Bog Giant (1)');
+    (10, 96021, 3819, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Barbed Lasher');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96033, 22785, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Bog Giant (1)');
+    (10, 96021, 3819, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Barbed Lasher');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96033, 22786, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Bog Giant (1)');
+    (10, 96021, 3821, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Barbed Lasher');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96033, 22786, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Bog Giant (1)');
+    (10, 96021, 3821, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Barbed Lasher');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96033, 22786, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Bog Giant (1)');
+    (10, 96021, 3821, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Barbed Lasher');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96033, 22787, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Bog Giant (1)');
+    (10, 96021, 4625, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Barbed Lasher');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96033, 22787, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Bog Giant (1)');
+    (10, 96021, 4625, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Barbed Lasher');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96033, 22787, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Bog Giant (1)');
+    (10, 96021, 4625, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Barbed Lasher');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96033, 22789, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Bog Giant (1)');
+    (10, 96021, 8831, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Barbed Lasher');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96033, 22789, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Bog Giant (1)');
+    (10, 96021, 8831, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Barbed Lasher');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96033, 22789, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Bog Giant (1)');
+    (10, 96021, 8831, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Barbed Lasher');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96033, 22790, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Bog Giant (1)');
+    (10, 96021, 8836, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Barbed Lasher');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96033, 22790, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Bog Giant (1)');
+    (10, 96021, 8836, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Barbed Lasher');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96033, 22790, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Bog Giant (1)');
+    (10, 96021, 8836, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Barbed Lasher');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96033, 22793, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Bog Giant (1)');
+    (10, 96021, 8838, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Barbed Lasher');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96033, 22793, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Bog Giant (1)');
+    (10, 96021, 8838, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Barbed Lasher');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96033, 22793, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Bog Giant (1)');
+    (10, 96021, 8838, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Barbed Lasher');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96033, 22794, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Bog Giant (1)');
+    (10, 96021, 23331, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Barbed Lasher');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96033, 22794, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Bog Giant (1)');
+    (10, 96021, 23331, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Barbed Lasher');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96033, 22794, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Bog Giant (1)');
+    (10, 96021, 23331, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Barbed Lasher');
 
--- Bog Giant (1) - Master Pruning Shears conditions (Ref 96034)
+-- Barbed Lasher - Master Pruning Shears conditions (Ref 96022)
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96034, 22575, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Bog Giant (1)');
+    (10, 96022, 3358, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Barbed Lasher');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96034, 22575, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Bog Giant (1)');
+    (10, 96022, 3358, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Barbed Lasher');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96034, 22785, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Bog Giant (1)');
+    (10, 96022, 3819, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Barbed Lasher');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96034, 22785, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Bog Giant (1)');
+    (10, 96022, 3819, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Barbed Lasher');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96034, 22786, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Bog Giant (1)');
+    (10, 96022, 3821, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Barbed Lasher');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96034, 22786, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Bog Giant (1)');
+    (10, 96022, 3821, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Barbed Lasher');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96034, 22787, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Bog Giant (1)');
+    (10, 96022, 4625, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Barbed Lasher');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96034, 22787, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Bog Giant (1)');
+    (10, 96022, 4625, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Barbed Lasher');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96034, 22789, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Bog Giant (1)');
+    (10, 96022, 8831, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Barbed Lasher');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96034, 22789, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Bog Giant (1)');
+    (10, 96022, 8831, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Barbed Lasher');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96034, 22790, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Bog Giant (1)');
+    (10, 96022, 8836, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Barbed Lasher');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96034, 22790, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Bog Giant (1)');
+    (10, 96022, 8836, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Barbed Lasher');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96034, 22793, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Bog Giant (1)');
+    (10, 96022, 8838, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Barbed Lasher');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96034, 22793, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Bog Giant (1)');
+    (10, 96022, 8838, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Barbed Lasher');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96034, 22794, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Bog Giant (1)');
+    (10, 96022, 23331, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Barbed Lasher');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96034, 22794, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Bog Giant (1)');
+    (10, 96022, 23331, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Barbed Lasher');
 
--- Bog Giant (1) - Grand Master Pruning Shears conditions (Ref 96035)
+-- Barbed Lasher - Grand Master Pruning Shears conditions (Ref 96023)
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96035, 22575, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Bog Giant (1)');
+    (10, 96023, 3358, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Barbed Lasher');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96035, 22785, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Bog Giant (1)');
+    (10, 96023, 3819, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Barbed Lasher');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96035, 22786, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Bog Giant (1)');
+    (10, 96023, 3821, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Barbed Lasher');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96035, 22787, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Bog Giant (1)');
+    (10, 96023, 4625, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Barbed Lasher');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96035, 22789, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Bog Giant (1)');
+    (10, 96023, 8831, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Barbed Lasher');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96035, 22790, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Bog Giant (1)');
+    (10, 96023, 8836, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Barbed Lasher');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96035, 22793, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Bog Giant (1)');
+    (10, 96023, 8838, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Barbed Lasher');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
-    (10, 96035, 22794, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Bog Giant (1)');
+    (10, 96023, 23331, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Barbed Lasher');
+
+
+-- Bloodpetal Flayer - Journeyman Pruning Shears conditions (Ref 96024)
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96024, 8831, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Bloodpetal Flayer');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96024, 8831, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Bloodpetal Flayer');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96024, 8831, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Bloodpetal Flayer');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96024, 8831, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Bloodpetal Flayer');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96024, 8836, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Bloodpetal Flayer');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96024, 8836, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Bloodpetal Flayer');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96024, 8836, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Bloodpetal Flayer');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96024, 8836, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Bloodpetal Flayer');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96024, 8838, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Bloodpetal Flayer');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96024, 8838, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Bloodpetal Flayer');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96024, 8838, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Bloodpetal Flayer');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96024, 8838, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Bloodpetal Flayer');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96024, 8839, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Bloodpetal Flayer');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96024, 8839, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Bloodpetal Flayer');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96024, 8839, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Bloodpetal Flayer');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96024, 8839, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Bloodpetal Flayer');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96024, 8845, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Bloodpetal Flayer');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96024, 8845, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Bloodpetal Flayer');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96024, 8845, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Bloodpetal Flayer');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96024, 8845, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Bloodpetal Flayer');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96024, 8846, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Bloodpetal Flayer');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96024, 8846, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Bloodpetal Flayer');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96024, 8846, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Bloodpetal Flayer');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96024, 8846, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Bloodpetal Flayer');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96024, 13463, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Bloodpetal Flayer');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96024, 13463, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Bloodpetal Flayer');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96024, 13463, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Bloodpetal Flayer');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96024, 13463, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Bloodpetal Flayer');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96024, 13464, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Bloodpetal Flayer');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96024, 13464, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Bloodpetal Flayer');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96024, 13464, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Bloodpetal Flayer');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96024, 13464, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Bloodpetal Flayer');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96024, 13465, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Bloodpetal Flayer');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96024, 13465, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Bloodpetal Flayer');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96024, 13465, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Bloodpetal Flayer');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96024, 13465, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Bloodpetal Flayer');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96024, 23331, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Bloodpetal Flayer');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96024, 23331, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Bloodpetal Flayer');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96024, 23331, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Bloodpetal Flayer');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96024, 23331, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Bloodpetal Flayer');
+
+-- Bloodpetal Flayer - Artisan Pruning Shears conditions (Ref 96025)
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96025, 8831, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Bloodpetal Flayer');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96025, 8831, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Bloodpetal Flayer');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96025, 8831, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Bloodpetal Flayer');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96025, 8836, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Bloodpetal Flayer');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96025, 8836, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Bloodpetal Flayer');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96025, 8836, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Bloodpetal Flayer');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96025, 8838, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Bloodpetal Flayer');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96025, 8838, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Bloodpetal Flayer');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96025, 8838, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Bloodpetal Flayer');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96025, 8839, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Bloodpetal Flayer');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96025, 8839, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Bloodpetal Flayer');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96025, 8839, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Bloodpetal Flayer');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96025, 8845, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Bloodpetal Flayer');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96025, 8845, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Bloodpetal Flayer');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96025, 8845, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Bloodpetal Flayer');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96025, 8846, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Bloodpetal Flayer');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96025, 8846, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Bloodpetal Flayer');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96025, 8846, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Bloodpetal Flayer');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96025, 13463, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Bloodpetal Flayer');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96025, 13463, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Bloodpetal Flayer');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96025, 13463, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Bloodpetal Flayer');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96025, 13464, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Bloodpetal Flayer');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96025, 13464, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Bloodpetal Flayer');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96025, 13464, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Bloodpetal Flayer');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96025, 13465, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Bloodpetal Flayer');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96025, 13465, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Bloodpetal Flayer');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96025, 13465, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Bloodpetal Flayer');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96025, 23331, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Bloodpetal Flayer');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96025, 23331, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Bloodpetal Flayer');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96025, 23331, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Bloodpetal Flayer');
+
+-- Bloodpetal Flayer - Master Pruning Shears conditions (Ref 96026)
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96026, 8831, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Bloodpetal Flayer');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96026, 8831, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Bloodpetal Flayer');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96026, 8836, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Bloodpetal Flayer');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96026, 8836, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Bloodpetal Flayer');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96026, 8838, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Bloodpetal Flayer');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96026, 8838, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Bloodpetal Flayer');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96026, 8839, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Bloodpetal Flayer');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96026, 8839, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Bloodpetal Flayer');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96026, 8845, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Bloodpetal Flayer');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96026, 8845, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Bloodpetal Flayer');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96026, 8846, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Bloodpetal Flayer');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96026, 8846, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Bloodpetal Flayer');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96026, 13463, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Bloodpetal Flayer');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96026, 13463, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Bloodpetal Flayer');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96026, 13464, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Bloodpetal Flayer');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96026, 13464, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Bloodpetal Flayer');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96026, 13465, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Bloodpetal Flayer');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96026, 13465, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Bloodpetal Flayer');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96026, 23331, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Bloodpetal Flayer');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96026, 23331, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Bloodpetal Flayer');
+
+-- Bloodpetal Flayer - Grand Master Pruning Shears conditions (Ref 96027)
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96027, 8831, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Bloodpetal Flayer');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96027, 8836, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Bloodpetal Flayer');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96027, 8838, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Bloodpetal Flayer');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96027, 8839, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Bloodpetal Flayer');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96027, 8845, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Bloodpetal Flayer');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96027, 8846, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Bloodpetal Flayer');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96027, 13463, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Bloodpetal Flayer');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96027, 13464, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Bloodpetal Flayer');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96027, 13465, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Bloodpetal Flayer');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96027, 23331, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Bloodpetal Flayer');
+
+
+-- Death Lash - Journeyman Pruning Shears conditions (Ref 96028)
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96028, 13463, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Death Lash');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96028, 13463, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Death Lash');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96028, 13463, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Death Lash');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96028, 13463, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Death Lash');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96028, 13465, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Death Lash');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96028, 13465, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Death Lash');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96028, 13465, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Death Lash');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96028, 13465, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Death Lash');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96028, 13466, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Death Lash');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96028, 13466, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Death Lash');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96028, 13466, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Death Lash');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96028, 13466, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Death Lash');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96028, 13467, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Death Lash');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96028, 13467, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Death Lash');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96028, 13467, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Death Lash');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96028, 13467, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Death Lash');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96028, 13468, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Death Lash');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96028, 13468, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Death Lash');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96028, 13468, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Death Lash');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96028, 13468, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Death Lash');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96028, 23331, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Death Lash');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96028, 23331, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Death Lash');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96028, 23331, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Death Lash');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96028, 23331, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Death Lash');
+
+-- Death Lash - Artisan Pruning Shears conditions (Ref 96029)
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96029, 13463, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Death Lash');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96029, 13463, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Death Lash');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96029, 13463, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Death Lash');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96029, 13465, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Death Lash');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96029, 13465, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Death Lash');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96029, 13465, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Death Lash');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96029, 13466, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Death Lash');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96029, 13466, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Death Lash');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96029, 13466, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Death Lash');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96029, 13467, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Death Lash');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96029, 13467, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Death Lash');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96029, 13467, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Death Lash');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96029, 13468, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Death Lash');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96029, 13468, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Death Lash');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96029, 13468, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Death Lash');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96029, 23331, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Death Lash');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96029, 23331, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Death Lash');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96029, 23331, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Death Lash');
+
+-- Death Lash - Master Pruning Shears conditions (Ref 96030)
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96030, 13463, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Death Lash');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96030, 13463, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Death Lash');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96030, 13465, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Death Lash');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96030, 13465, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Death Lash');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96030, 13466, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Death Lash');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96030, 13466, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Death Lash');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96030, 13467, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Death Lash');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96030, 13467, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Death Lash');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96030, 13468, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Death Lash');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96030, 13468, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Death Lash');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96030, 23331, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Death Lash');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96030, 23331, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Death Lash');
+
+-- Death Lash - Grand Master Pruning Shears conditions (Ref 96031)
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96031, 13463, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Death Lash');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96031, 13465, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Death Lash');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96031, 13466, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Death Lash');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96031, 13467, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Death Lash');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96031, 13468, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Death Lash');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96031, 23331, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Death Lash');
+
+
+-- Bog Giant - Journeyman Pruning Shears conditions (Ref 96032)
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96032, 22575, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Bog Giant');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96032, 22575, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Bog Giant');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96032, 22575, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Bog Giant');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96032, 22575, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Bog Giant');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96032, 22785, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Bog Giant');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96032, 22785, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Bog Giant');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96032, 22785, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Bog Giant');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96032, 22785, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Bog Giant');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96032, 22786, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Bog Giant');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96032, 22786, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Bog Giant');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96032, 22786, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Bog Giant');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96032, 22786, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Bog Giant');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96032, 22787, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Bog Giant');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96032, 22787, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Bog Giant');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96032, 22787, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Bog Giant');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96032, 22787, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Bog Giant');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96032, 22789, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Bog Giant');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96032, 22789, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Bog Giant');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96032, 22789, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Bog Giant');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96032, 22789, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Bog Giant');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96032, 22790, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Bog Giant');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96032, 22790, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Bog Giant');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96032, 22790, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Bog Giant');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96032, 22790, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Bog Giant');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96032, 22794, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Bog Giant');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96032, 22794, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Bog Giant');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96032, 22794, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Bog Giant');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96032, 22794, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Bog Giant');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96032, 24401, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Bog Giant');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96032, 24401, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Bog Giant');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96032, 24401, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Bog Giant');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96032, 24401, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Bog Giant');
+
+-- Bog Giant - Artisan Pruning Shears conditions (Ref 96033)
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96033, 22575, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Bog Giant');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96033, 22575, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Bog Giant');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96033, 22575, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Bog Giant');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96033, 22785, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Bog Giant');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96033, 22785, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Bog Giant');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96033, 22785, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Bog Giant');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96033, 22786, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Bog Giant');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96033, 22786, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Bog Giant');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96033, 22786, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Bog Giant');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96033, 22787, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Bog Giant');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96033, 22787, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Bog Giant');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96033, 22787, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Bog Giant');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96033, 22789, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Bog Giant');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96033, 22789, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Bog Giant');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96033, 22789, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Bog Giant');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96033, 22790, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Bog Giant');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96033, 22790, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Bog Giant');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96033, 22790, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Bog Giant');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96033, 22794, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Bog Giant');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96033, 22794, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Bog Giant');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96033, 22794, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Bog Giant');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96033, 24401, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Bog Giant');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96033, 24401, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Bog Giant');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96033, 24401, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Bog Giant');
+
+-- Bog Giant - Master Pruning Shears conditions (Ref 96034)
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96034, 22575, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Bog Giant');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96034, 22575, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Bog Giant');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96034, 22785, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Bog Giant');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96034, 22785, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Bog Giant');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96034, 22786, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Bog Giant');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96034, 22786, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Bog Giant');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96034, 22787, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Bog Giant');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96034, 22787, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Bog Giant');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96034, 22789, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Bog Giant');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96034, 22789, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Bog Giant');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96034, 22790, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Bog Giant');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96034, 22790, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Bog Giant');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96034, 22794, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Bog Giant');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96034, 22794, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Bog Giant');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96034, 24401, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Bog Giant');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96034, 24401, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Bog Giant');
+
+-- Bog Giant - Grand Master Pruning Shears conditions (Ref 96035)
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96035, 22575, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Bog Giant');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96035, 22785, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Bog Giant');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96035, 22786, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Bog Giant');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96035, 22787, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Bog Giant');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96035, 22789, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Bog Giant');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96035, 22790, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Bog Giant');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96035, 22794, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Bog Giant');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96035, 24401, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Bog Giant');
+
+
+-- Bog Giant (1) - Journeyman Pruning Shears conditions (Ref 96036)
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96036, 22575, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Bog Giant (1)');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96036, 22575, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Bog Giant (1)');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96036, 22575, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Bog Giant (1)');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96036, 22575, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Bog Giant (1)');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96036, 22785, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Bog Giant (1)');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96036, 22785, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Bog Giant (1)');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96036, 22785, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Bog Giant (1)');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96036, 22785, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Bog Giant (1)');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96036, 22786, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Bog Giant (1)');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96036, 22786, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Bog Giant (1)');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96036, 22786, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Bog Giant (1)');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96036, 22786, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Bog Giant (1)');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96036, 22787, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Bog Giant (1)');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96036, 22787, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Bog Giant (1)');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96036, 22787, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Bog Giant (1)');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96036, 22787, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Bog Giant (1)');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96036, 22789, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Bog Giant (1)');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96036, 22789, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Bog Giant (1)');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96036, 22789, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Bog Giant (1)');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96036, 22789, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Bog Giant (1)');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96036, 22790, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Bog Giant (1)');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96036, 22790, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Bog Giant (1)');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96036, 22790, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Bog Giant (1)');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96036, 22790, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Bog Giant (1)');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96036, 22793, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Bog Giant (1)');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96036, 22793, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Bog Giant (1)');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96036, 22793, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Bog Giant (1)');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96036, 22793, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Bog Giant (1)');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96036, 22794, 0, 0, 1, 0, 91140, 0, 0, 0, 'Journeyman Pruning Shears - Bog Giant (1)');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96036, 22794, 0, 0, 1, 0, 91141, 0, 0, 1, 'Block Journeyman if Artisan active - Bog Giant (1)');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96036, 22794, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Journeyman if Master active - Bog Giant (1)');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96036, 22794, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Journeyman if Grand Master active - Bog Giant (1)');
+
+-- Bog Giant (1) - Artisan Pruning Shears conditions (Ref 96037)
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96037, 22575, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Bog Giant (1)');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96037, 22575, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Bog Giant (1)');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96037, 22575, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Bog Giant (1)');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96037, 22785, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Bog Giant (1)');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96037, 22785, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Bog Giant (1)');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96037, 22785, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Bog Giant (1)');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96037, 22786, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Bog Giant (1)');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96037, 22786, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Bog Giant (1)');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96037, 22786, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Bog Giant (1)');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96037, 22787, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Bog Giant (1)');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96037, 22787, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Bog Giant (1)');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96037, 22787, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Bog Giant (1)');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96037, 22789, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Bog Giant (1)');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96037, 22789, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Bog Giant (1)');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96037, 22789, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Bog Giant (1)');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96037, 22790, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Bog Giant (1)');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96037, 22790, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Bog Giant (1)');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96037, 22790, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Bog Giant (1)');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96037, 22793, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Bog Giant (1)');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96037, 22793, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Bog Giant (1)');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96037, 22793, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Bog Giant (1)');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96037, 22794, 0, 0, 1, 0, 91141, 0, 0, 0, 'Artisan Pruning Shears - Bog Giant (1)');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96037, 22794, 0, 0, 1, 0, 91142, 0, 0, 1, 'Block Artisan if Master active - Bog Giant (1)');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96037, 22794, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Artisan if Grand Master active - Bog Giant (1)');
+
+-- Bog Giant (1) - Master Pruning Shears conditions (Ref 96038)
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96038, 22575, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Bog Giant (1)');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96038, 22575, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Bog Giant (1)');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96038, 22785, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Bog Giant (1)');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96038, 22785, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Bog Giant (1)');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96038, 22786, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Bog Giant (1)');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96038, 22786, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Bog Giant (1)');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96038, 22787, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Bog Giant (1)');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96038, 22787, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Bog Giant (1)');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96038, 22789, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Bog Giant (1)');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96038, 22789, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Bog Giant (1)');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96038, 22790, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Bog Giant (1)');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96038, 22790, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Bog Giant (1)');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96038, 22793, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Bog Giant (1)');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96038, 22793, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Bog Giant (1)');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96038, 22794, 0, 0, 1, 0, 91142, 0, 0, 0, 'Master Pruning Shears - Bog Giant (1)');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96038, 22794, 0, 0, 1, 0, 91143, 0, 0, 1, 'Block Master if Grand Master active - Bog Giant (1)');
+
+-- Bog Giant (1) - Grand Master Pruning Shears conditions (Ref 96039)
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96039, 22575, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Bog Giant (1)');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96039, 22785, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Bog Giant (1)');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96039, 22786, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Bog Giant (1)');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96039, 22787, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Bog Giant (1)');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96039, 22789, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Bog Giant (1)');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96039, 22790, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Bog Giant (1)');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96039, 22793, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Bog Giant (1)');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96039, 22794, 0, 0, 1, 0, 91143, 0, 0, 0, 'Grand Master Pruning Shears - Bog Giant (1)');
 
 
 -- =====================================================

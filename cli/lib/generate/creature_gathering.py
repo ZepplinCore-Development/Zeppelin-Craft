@@ -123,6 +123,27 @@ def _query_items(entry: int) -> list:
     } for r in rows]
 
 
+# Independent rolls may come up empty this often before a bonus is turned into one group roll.
+MAX_EMPTY_BONUS = 0.2
+
+
+def _bonus_rows(items: list) -> list:
+    """(item, chance, group) for one bonus reference.
+
+    Zero-chance items share group 1 (one of them always drops); the others roll on their own.
+    When nothing is guaranteed and all rolls would miss in over 20% of bonuses (e.g. herb table
+    100045: 20/20/20/20/5/15 = 33% empty, so a 40% tool paid out 27%), the items become one
+    group scaled to 100%: every bonus then yields exactly one item, in the same proportions.
+    """
+    miss = 1.0
+    for item in items:
+        miss *= max(0.0, 1 - item['chance'] / 100) if item['chance'] else 0.0
+    if miss > MAX_EMPTY_BONUS:
+        total = sum(item['chance'] for item in items)
+        return [(item, round(item['chance'] * 100 / total, 3), 1) for item in items]
+    return [(item, item['chance'], 1 if item['chance'] == 0 else 0) for item in items]
+
+
 def _generate_for_type(lines: List[str], gt: dict, loot_tables: list):
     """Generate all 3 phases for a single gather type."""
     type_name = gt['name']
@@ -157,10 +178,9 @@ def _generate_for_type(lines: List[str], gt: dict, loot_tables: list):
             tier_ref_id = ref_id + (tier['tier_id'] - 1)
             tier_name = tier['name']
             lines.append(f"-- {name} - {tier_name} {tool} Bonus (Ref {tier_ref_id})")
-            for item in items:
-                group_id = 1 if item['chance'] == 0 else 0
+            for item, chance, group_id in _bonus_rows(items):
                 lines.append(f"INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES")
-                lines.append(f"    ({tier_ref_id}, {item['item']}, {item['chance']}, {group_id}, 0, {item['min_count']}, {item['max_count']}, 'Bonus from {tier_name} {tool}');")
+                lines.append(f"    ({tier_ref_id}, {item['item']}, {chance}, {group_id}, 0, {item['min_count']}, {item['max_count']}, 'Bonus from {tier_name} {tool}');")
             lines.append('')
 
         ref_id += 4
