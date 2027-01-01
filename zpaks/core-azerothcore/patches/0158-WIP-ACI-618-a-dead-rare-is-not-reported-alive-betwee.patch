@@ -1,0 +1,36 @@
+From 5f9e43db8430cce241f979625d84ed679a7286a5 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Fri, 1 Jan 2027 22:45:37 +0800
+Subject: [PATCH] WIP: ACI-618 - a dead rare is not reported alive between its
+ respawn time and the roll
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJUjP3rpVHmo4ccfurt
+---
+ src/server/game/Pools/ZepRares.cpp | 10 +++++++++-
+ 1 file changed, 9 insertions(+), 1 deletion(-)
+
+diff --git a/src/server/game/Pools/ZepRares.cpp b/src/server/game/Pools/ZepRares.cpp
+index 6ce88aa4a..87667f530 100644
+--- a/src/server/game/Pools/ZepRares.cpp
++++ b/src/server/game/Pools/ZepRares.cpp
+@@ -77,7 +77,15 @@ namespace
+     {
+         if (!pools.IsSpawnedObject<Creature>(spawnId))
+             return 'N';
+-        return pools.GetMap()->GetCreatureRespawnTime(spawnId) > GameTime::GetGameTime().count() ? 'D' : 'A';
++        Map* map = pools.GetMap();
++        time_t respawnTime = map->GetCreatureRespawnTime(spawnId);
++        if (!respawnTime)
++            return 'A';
++        if (respawnTime > GameTime::GetGameTime().count())
++            return 'D';
++        // The time is up, but the map looks for due respawns only every few seconds: dead until the pool has rolled
++        auto range = map->GetCreatureBySpawnIdStore().equal_range(spawnId);
++        return std::any_of(range.first, range.second, [](auto const& entry) { return entry.second->IsAlive(); }) ? 'A' : 'D';
+     }
+ 
+     struct SpawnedRare
+-- 
+2.34.1
+
