@@ -820,7 +820,13 @@ function WatchFrame_DisplayTrackedQuests (lineFrame, initialOffset, maxHeight, f
 				local link, item, charges = GetQuestLogSpecialItemInfo(questIndex);
 				-- ACI-590: a quest without objectives counts as complete from the moment it is taken, so stock never
 				-- showed its item (Knee-Deep's torch). Keep the button there; quests with objectives still drop it when done.
-				local showItem = item and ( not isComplete or numObjectives == 0 );
+				-- The client reports such a quest, once complete, as having one made-up objective of type "log".
+				local noObjectives = numObjectives == 0;
+				if ( numObjectives == 1 ) then
+					local _, objectiveType = GetQuestLogLeaderBoard(1, questIndex);
+					noObjectives = objectiveType == "log";
+				end
+				local showItem = item and ( not isComplete or noObjectives );
 				if ( requiredMoney > 0 ) then
 					WatchFrame.watchMoney = true;	-- for update event			
 				end
