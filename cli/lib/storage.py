@@ -183,6 +183,7 @@ def move(src, jobs=8):
     if in_use(src, busy_paths()):
         raise Refused(f'in use by a running process: {src}')
     os.rename(part, dst)
+    os.sync()                              # small files too: the host can crash right after the original goes
     old = src.with_name(src.name + '.moved-to-share')
     os.rename(src, old)
     try:
