@@ -3352,7 +3352,7 @@
       "text": "A cloud of poison stays where he stands for $23861d. It deals $23861s1 Nature damage every second to all enemies within 8 yards."
     },
     "23862": {
-      "hide": "never cast: the script casts it on himself, and it only takes an enemy as its target"
+      "text": "Spits poison at a random player within 30 yards for $23862s1 Nature damage, then $23862s2 more every $23862t2 sec for $23862d."
     },
     "23866": {
       "text": "Calls a Parasitic Serpent. Its bite deals $23865s1 Nature damage every $23865t1 sec for $23865d."
