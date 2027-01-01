@@ -276,9 +276,9 @@ INSERT INTO `spell` SET
     `spell_icon_id` = 5318,
     `spell_name_enus` = 'Wolf''s Hunger',
     `spell_name_flags` = 16712190,
-    `spell_desc_enus` = 'Embrace the spirit of the wolf, causing your attacks to ignore $s1% of your target''s armor for $d.',
+    `spell_desc_enus` = 'Embrace the spirit of the wolf, causing your attacks to ignore up to $s1% of your target''s armor for $d.',
     `spell_desc_flags` = 16712190,
-    `spell_tooltip_enus` = 'Your attacks ignore $s1% of your target''s armor.',
+    `spell_tooltip_enus` = 'Your attacks ignore up to $s1% of your target''s armor.',
     `spell_tooltip_flags` = 16712188,
     `spell_class_set` = 11,
     `effect_damage_multiplier_1` = 1.0,
@@ -287,7 +287,8 @@ INSERT INTO `spell` SET
 -- ----------------------------------------------------------------------------
 -- Improved Lava Lash (900217-900219) - Talent passive
 -- 3 ranks. Boosts Lava Lash crit damage (aura 108 misc 15) and crit chance
--- (aura 108 misc 7), masked to Lava Lash family (spell_class_mask_3 = 4).
+-- (aura 107 misc 7, flat: the core skips percent
+-- modifiers on crit chance), masked to Lava Lash family (spell_class_mask_3 = 4).
 -- ----------------------------------------------------------------------------
 -- Improved Lava Lash R1 (+10% crit damage, +2% crit chance)
 DELETE FROM `spell` WHERE `id` = 900217;
@@ -307,7 +308,7 @@ INSERT INTO `spell` SET
     `effect_implicit_target_a_1` = 1,
     `effect_implicit_target_a_2` = 1,
     `effect_apply_aura_name_1` = 108,
-    `effect_apply_aura_name_2` = 108,
+    `effect_apply_aura_name_2` = 107,
     `effect_misc_value_a_1` = 15,
     `effect_misc_value_a_2` = 7,
     `effect_spell_class_mask_a_3` = 4,
@@ -317,7 +318,7 @@ INSERT INTO `spell` SET
     `spell_name_flags` = 16712190,
     `spell_subtext_enus` = 'Rank 1',
     `spell_subtext_flags` = 16712190,
-    `spell_desc_enus` = 'Increases the critical strike damage of your Lava Lash by $s1% and its critical strike chance by $s2%.',
+    `spell_desc_enus` = 'Increases the critical strike damage bonus of your Lava Lash by $s1% and its critical strike chance by $s2%.',
     `spell_desc_flags` = 16712190,
     `spell_tooltip_flags` = 16712188,
     `spell_class_set` = 11,
@@ -343,7 +344,7 @@ INSERT INTO `spell` SET
     `effect_implicit_target_a_1` = 1,
     `effect_implicit_target_a_2` = 1,
     `effect_apply_aura_name_1` = 108,
-    `effect_apply_aura_name_2` = 108,
+    `effect_apply_aura_name_2` = 107,
     `effect_misc_value_a_1` = 15,
     `effect_misc_value_a_2` = 7,
     `effect_spell_class_mask_a_3` = 4,
@@ -353,7 +354,7 @@ INSERT INTO `spell` SET
     `spell_name_flags` = 16712190,
     `spell_subtext_enus` = 'Rank 2',
     `spell_subtext_flags` = 16712190,
-    `spell_desc_enus` = 'Increases the critical strike damage of your Lava Lash by $s1% and its critical strike chance by $s2%.',
+    `spell_desc_enus` = 'Increases the critical strike damage bonus of your Lava Lash by $s1% and its critical strike chance by $s2%.',
     `spell_desc_flags` = 16712190,
     `spell_tooltip_flags` = 16712188,
     `spell_class_set` = 11,
@@ -379,7 +380,7 @@ INSERT INTO `spell` SET
     `effect_implicit_target_a_1` = 1,
     `effect_implicit_target_a_2` = 1,
     `effect_apply_aura_name_1` = 108,
-    `effect_apply_aura_name_2` = 108,
+    `effect_apply_aura_name_2` = 107,
     `effect_misc_value_a_1` = 15,
     `effect_misc_value_a_2` = 7,
     `effect_spell_class_mask_a_3` = 4,
@@ -389,7 +390,7 @@ INSERT INTO `spell` SET
     `spell_name_flags` = 16712190,
     `spell_subtext_enus` = 'Rank 3',
     `spell_subtext_flags` = 16712190,
-    `spell_desc_enus` = 'Increases the critical strike damage of your Lava Lash by $s1% and its critical strike chance by $s2%.',
+    `spell_desc_enus` = 'Increases the critical strike damage bonus of your Lava Lash by $s1% and its critical strike chance by $s2%.',
     `spell_desc_flags` = 16712190,
     `spell_tooltip_flags` = 16712188,
     `spell_class_set` = 11,
