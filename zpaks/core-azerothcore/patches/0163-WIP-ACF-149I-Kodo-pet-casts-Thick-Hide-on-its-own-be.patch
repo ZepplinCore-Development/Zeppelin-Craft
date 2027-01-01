@@ -1,0 +1,123 @@
+From 09b8ba6f0afa1aac93ce33a8e4ee4f4a5519f985 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Sat, 2 Jan 2027 06:59:41 +0800
+Subject: [PATCH] WIP: ACF-149I - Kodo pet casts Thick Hide on its own below
+ 35% health
+
+- spell_hun_pet_thick_hide (901094): casts the pet's rank when a hit leaves it below 35% health, on the cast's own 40 s cooldown
+- Pet::addSpell: signature abilities of our own pet families (901001-901099) are learned with autocast off again (ACF-149)
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
+---
+ src/server/game/Entities/Pet/Pet.cpp       |  9 +++-
+ src/server/scripts/Spells/spell_hunter.cpp | 51 +++++++++++++++++++++-
+ 2 files changed, 58 insertions(+), 2 deletions(-)
+
+diff --git a/src/server/game/Entities/Pet/Pet.cpp b/src/server/game/Entities/Pet/Pet.cpp
+index c5c7160192..43dca53e20 100644
+--- a/src/server/game/Entities/Pet/Pet.cpp
++++ b/src/server/game/Entities/Pet/Pet.cpp
+@@ -1712,6 +1712,12 @@ void Pet::_SaveAuras(CharacterDatabaseTransaction trans)
+     }
+ }
+ 
++// Zeppelin (ACF-149): 901001-901099 holds the signature abilities of our own pet families, next to spells of other families
++static bool IsZeppelinPetSignatureSpell(SpellInfo const* spellInfo)
++{
++    return spellInfo->Id > 901000 && spellInfo->Id < 901100 && spellInfo->SpellFamilyName == SPELLFAMILY_HUNTER;
++}
++
+ bool Pet::addSpell(uint32 spellId, ActiveStates active /*= ACT_DECIDE*/, PetSpellState state /*= PETSPELL_NEW*/, PetSpellType type /*= PETSPELL_NORMAL*/)
+ {
+     SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(spellId);
+@@ -1758,8 +1764,9 @@ bool Pet::addSpell(uint32 spellId, ActiveStates active /*= ACT_DECIDE*/, PetSpel
+ 
+     if (active == ACT_DECIDE)                               // active was not used before, so we save it's autocast/passive state here
+     {
++        // Zeppelin (ACF-149): signature abilities of our own pet families are learned with autocast off
+         if (spellInfo->IsAutocastable())
+-            newspell.active = ACT_ENABLED;
++            newspell.active = IsZeppelinPetSignatureSpell(spellInfo) ? ACT_DISABLED : ACT_ENABLED;
+         else
+             newspell.active = ACT_PASSIVE;
+     }
+diff --git a/src/server/scripts/Spells/spell_hunter.cpp b/src/server/scripts/Spells/spell_hunter.cpp
+index d4ca8d4092..ff2e77542f 100644
+--- a/src/server/scripts/Spells/spell_hunter.cpp
++++ b/src/server/scripts/Spells/spell_hunter.cpp
+@@ -80,7 +80,8 @@ enum HunterSpells
+     SPELL_HUNTER_RAPID_RECUPERATION_MANA_R2         = 58882,
+     SPELL_HUNTER_PIERCING_SHOTS                     = 63468,
+     SPELL_HUNTER_T9_4P_GREATNESS                    = 68130,
+-    SPELL_HUNTER_COBRA_STRIKES_TRIGGERED            = 53257
++    SPELL_HUNTER_COBRA_STRIKES_TRIGGERED            = 53257,
++    SPELL_HUNTER_PET_THICK_HIDE_R1                  = 901069
+ };
+ 
+ enum HunterSpellIcons
+@@ -863,6 +864,53 @@ class spell_hun_pet_carrion_feeder : public SpellScript
+     }
+ };
+ 
++// 901094 - Thick Hide Trigger (Zeppelin, ACF-149I: hidden passive of every Kodo pet)
++// Casts the pet's own rank of Thick Hide when a hit leaves it below 35% health. Both ways share the spell's cooldown.
++class spell_hun_pet_thick_hide : public AuraScript
++{
++    PrepareAuraScript(spell_hun_pet_thick_hide);
++
++    bool Validate(SpellInfo const* /*spellInfo*/) override
++    {
++        return ValidateSpellInfo({ SPELL_HUNTER_PET_THICK_HIDE_R1 });
++    }
++
++    SpellInfo const* GetKnownRank() const
++    {
++        Unit const* pet = GetTarget();
++        for (SpellInfo const* rank = sSpellMgr->GetSpellInfo(SPELL_HUNTER_PET_THICK_HIDE_R1); rank; rank = rank->GetNextRankSpell())
++            if (pet->HasSpell(rank->Id))
++                return rank;
++
++        return nullptr;
++    }
++
++    bool CheckProc(ProcEventInfo& /*eventInfo*/)
++    {
++        Unit* pet = GetTarget();
++        if (!pet->IsAlive() || !pet->HealthBelowPct(35))
++            return false;
++
++        SpellInfo const* rank = GetKnownRank();
++        return rank && !pet->GetSpellHistory()->HasCooldown(rank);
++    }
++
++    void HandleProc(AuraEffect const* aurEff, ProcEventInfo& /*eventInfo*/)
++    {
++        PreventDefaultAction();
++
++        // Not ignoring cooldowns makes the cast start the cooldown and show it on the pet bar
++        if (SpellInfo const* rank = GetKnownRank())
++            GetTarget()->CastSpell(GetTarget(), rank, TriggerCastFlags(TRIGGERED_FULL_MASK & ~TRIGGERED_IGNORE_SPELL_AND_CATEGORY_CD), nullptr, aurEff);
++    }
++
++    void Register() override
++    {
++        DoCheckProc += AuraCheckProcFn(spell_hun_pet_thick_hide::CheckProc);
++        OnEffectProc += AuraEffectProcFn(spell_hun_pet_thick_hide::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
++    }
++};
++
+ // 34477 - Misdirection
+ class spell_hun_misdirection : public AuraScript
+ {
+@@ -1696,6 +1744,7 @@ void AddSC_hunter_spell_scripts()
+     RegisterSpellScript(spell_hun_misdirection_proc);
+     RegisterSpellScript(spell_hun_pet_carrion_feeder);
+     RegisterSpellScript(spell_hun_pet_heart_of_the_phoenix);
++    RegisterSpellScript(spell_hun_pet_thick_hide);
+     RegisterSpellScript(spell_hun_readiness);
+     RegisterSpellScript(spell_hun_scatter_shot);
+     RegisterSpellScript(spell_hun_sniper_training);
+-- 
+2.34.1
+
