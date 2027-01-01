@@ -37,6 +37,18 @@ EMITTABLE = {
     'creature': ['position_x', 'position_y', 'position_z', 'orientation'],
 }
 
+# (table, column) rows that hang off a spawn and go with it. All but gameobject_addon are
+# also deleted live by the core; left behind, they are boot errors, or end up on a later
+# spawn that gets the same guid.
+DEPENDENTS = {
+    'gameobject': [('gameobject_addon', 'guid'), ('game_event_gameobject', 'guid')],
+    'creature': [('creature_addon', 'guid'), ('creature_multispawn', 'spawnId'),
+                 ('game_event_creature', 'guid'), ('game_event_model_equip', 'guid')],
+}
+DEPENDENT_OF = {dep: table for table, deps in DEPENDENTS.items() for dep, _ in deps}
+
+NUMERIC_TYPES = {'tinyint', 'smallint', 'mediumint', 'int', 'bigint', 'float', 'double', 'decimal'}
+
 TASK_RE = re.compile(r'^((AC)?[FI]|ACT)-\d{3}[A-Z]?$')
 
 
@@ -107,18 +119,22 @@ def _collapse(entries: List[Dict[str, str]]) -> "OrderedDict":
 
     A builder nudges the same object many times; only the first `old_value` and
     the last `new_value` matter. Keyed (table, pk) -> {column: (old, new)}, with
-    the op recorded per target.
+    the op recorded per target. `existed` says whether the row was there before the
+    first of these edits: a spawn placed and deleted again is no edit at all.
     """
     targets: "OrderedDict[Tuple[str, int], Dict]" = OrderedDict()
     for e in entries:
         key = (e['table_name'], int(e['pk_value']))
-        target = targets.setdefault(key, {'op': e['op'], 'cols': OrderedDict(), 'ids': []})
+        target = targets.setdefault(key, {
+            'op': e['op'], 'cols': OrderedDict(), 'ids': [], 'entry': '',
+            'existed': e['op'] != 'insert'})
         target['ids'].append(int(e['id']))
 
         # insert/delete outrank an update on the same row: the row's existence
         # changed, so emitting a column UPDATE for it would be meaningless.
         if e['op'] in ('insert', 'delete'):
             target['op'] = e['op']
+            target['entry'] = e['old_value'] or e['new_value']
 
         if e['column_name'] == '*':
             continue
@@ -152,26 +168,48 @@ def _float32_text(value: str) -> str:
     return repr(number)
 
 
-def _live_row(table: str, guid: int) -> Optional[Dict[str, str]]:
-    """The live row, with FLOAT columns at full precision.
+def _live_row(table: str, guid: int) -> Optional[Dict[str, Optional[str]]]:
+    """The live row, exact: NULL as None, FLOAT at full precision, text unescaped.
 
     MySQL prints a FLOAT with 6 digits (16220.65137 -> 16220.7), which would move a
-    spawn by up to 5 cm. Adding 0e0 makes it a DOUBLE, printed in full.
+    spawn by up to 5 cm. Adding 0e0 makes it a DOUBLE, printed in full. Text comes as
+    hex, so a tab, a newline or the word NULL in it cannot be misread.
     """
     columns = _table_columns(table)
-    selected = ", ".join(f"`{c}` + 0e0 AS `{c}`" if t == 'float' else f"`{c}`" for c, t in columns)
+    selected = ", ".join(
+        f"`{c}` + 0e0 AS `{c}`" if t == 'float' else
+        f"`{c}`" if t in NUMERIC_TYPES else
+        f"HEX(CONVERT(`{c}` USING utf8mb4)) AS `{c}`" for c, t in columns)
     rows = _rows(f"SELECT {selected} FROM `{table}` WHERE `guid` = {guid}")
     if not rows:
         return None
+    live: Dict[str, Optional[str]] = {}
     for column, data_type in columns:
-        if data_type == 'float' and _isfloat(rows[0][column]):
-            rows[0][column] = _float32_text(rows[0][column])
-    return rows[0]
+        value = rows[0][column]
+        if value == 'NULL':
+            live[column] = None
+        elif data_type == 'float':
+            live[column] = _float32_text(value)
+        elif data_type in NUMERIC_TYPES:
+            live[column] = value
+        else:
+            live[column] = bytes.fromhex(value).decode('utf-8')
+    return live
 
+
+def _literal(data_type: str, value: Optional[str]) -> str:
+    """SQL literal for a live value, by column type (a comment of '123' stays text)."""
+    if value is None:
+        return 'NULL'
+    return value if data_type in NUMERIC_TYPES else _sql_str(value)
+
+
+# A comment, or a string literal (which may hold `--` or `;`).
+_COMMENT_OR_STRING = re.compile(r"--[^\n]*|'(?:[^'\\]|\\.|'')*'", re.S)
 
 _STATEMENT_RES = (
     re.compile(r"^UPDATE\s+`?(?P<table>\w+)`?\s+SET\s+(?P<sets>.*?)\s+WHERE\s+`?guid`?\s*=\s*(?P<guid>\d+)$", re.S | re.I),
-    re.compile(r"^DELETE\s+FROM\s+`?(?P<table>\w+)`?\s+WHERE\s+`?guid`?\s*=\s*(?P<guid>\d+)$", re.S | re.I),
+    re.compile(r"^DELETE\s+FROM\s+`?(?P<table>\w+)`?\s+WHERE\s+`?(?:guid|spawnId)`?\s*=\s*(?P<guid>\d+)$", re.S | re.I),
     re.compile(r"^INSERT\s+INTO\s+`?(?P<table>\w+)`?\s+SET\s+`?guid`?\s*=\s*(?P<guid>\d+)\s*,.*$", re.S | re.I),
 )
 
@@ -183,7 +221,8 @@ def _uncovered(sql_text: str, targets) -> List[str]:
     additions, or rows purged from the journal) would be lost.
     """
     lost = []
-    for statement in re.sub(r"--[^\n]*", "", sql_text).split(';'):
+    bare = _COMMENT_OR_STRING.sub(lambda m: "" if m[0].startswith('--') else "''", sql_text)
+    for statement in bare.split(';'):
         statement = statement.strip()
         if not statement:
             continue
@@ -192,8 +231,8 @@ def _uncovered(sql_text: str, targets) -> List[str]:
             lost.append(" ".join(statement.split())[:90])
             continue
         table, guid = match['table'], int(match['guid'])
-        target = targets.get((table, guid))
-        if target is None:
+        target = targets.get((DEPENDENT_OF.get(table, table), guid))
+        if target is None or (table in DEPENDENT_OF and target['op'] == 'update'):
             lost.append(f"{table}#{guid}")
         elif target['op'] == 'update':
             if not statement.upper().startswith('UPDATE'):
@@ -255,10 +294,17 @@ def edits_diff(task: Optional[str], entry_id: Optional[int], pending: bool):
     drift = 0
     for (table, guid), target in _collapse(entries).items():
         live = _live_row(table, guid)
+        if target['op'] == 'delete':
+            click.echo(f" {'!' if live else ' '} {table}#{guid} deleted in the editor"
+                       f"{', but the row is BACK in the live database' if live else ', and gone'}")
+            drift += bool(live)
+            continue
         if live is None:
-            click.echo(f"  {table}#{guid}: row is GONE from the live database")
+            click.echo(f" ! {table}#{guid}: row is GONE from the live database")
             drift += 1
             continue
+        if target['op'] == 'insert':
+            click.echo(f"   {table}#{guid} placed in the editor (entry {target['entry']})")
         for column, (old, new) in target['cols'].items():
             current = live.get(column, '')
             same = _same_value(current, new)
@@ -338,7 +384,8 @@ def edits_emit(ctx, task: str, zpak_name: str, filename: Optional[str], slug: st
     body, emitted_ids, skipped, drifted = _build_sql(task, targets)
     if not body:
         if not emitted_ids:
-            click.echo("Nothing emittable (all edits were on columns outside the allow-list).")
+            click.echo("\n".join(drifted) or
+                       "Nothing emittable (all edits were on columns outside the allow-list).")
             return
         body = "-- No net change left: every edit was moved back.\n"
 
@@ -363,7 +410,7 @@ def edits_emit(ctx, task: str, zpak_name: str, filename: Optional[str], slug: st
             "\n  WARNING: the live row no longer matches the journal for:", fg='yellow'))
         for d in drifted:
             click.echo(f"    {d}")
-        click.echo("  Emitting the LIVE value — it is what the server actually holds.")
+        click.echo("  Emitting the LIVE state — it is what the server actually holds.")
         click.echo("  If that is not what you intended, a regen or another editor may have")
         click.echo("  overwritten the work: check `zep world edits diff` before applying.\n")
 
@@ -406,23 +453,28 @@ def _build_sql(task: str, targets) -> Tuple[str, List[int], int, List[str]]:
             skipped += len(target['ids'])
             continue
 
+        removal = f"DELETE FROM `{table}` WHERE `guid` = {guid};\n"
+        if target['existed']:
+            removal += "".join(f"DELETE FROM `{dep}` WHERE `{column}` = {guid};\n"
+                               for dep, column in DEPENDENTS[table])
+
         if target['op'] == 'delete':
-            chunks.append(f"-- editor deleted this spawn\nDELETE FROM `{table}` WHERE `guid` = {guid};\n")
+            # Placed and deleted again: nothing to write. A DELETE would only be a trap
+            # for a later spawn that gets this guid.
+            if target['existed']:
+                chunks.append(f"-- editor deleted this spawn (entry {target['entry']})\n{removal}")
             emitted_ids.extend(target['ids'])
             continue
 
         if target['op'] == 'insert':
             live = _live_row(table, guid)
             if live is None:
-                skipped += len(target['ids'])
+                drifted.append(f"{table}#{guid}: placed in the editor, but the row is gone (not emitted)")
                 continue
-            cols = [c for c in live.keys()]
-            sets = ",\n".join(
-                f"  `{c}` = " + (live[c] if _isfloat(live[c]) and live[c] != '' else _sql_str(live[c]))
-                for c in cols if c != 'guid')
+            sets = ",\n".join(f"  `{c}` = {_literal(t, live[c])}"
+                              for c, t in _table_columns(table) if c != 'guid')
             chunks.append(
-                f"-- editor-placed spawn\n"
-                f"DELETE FROM `{table}` WHERE `guid` = {guid};\n"
+                f"-- editor-placed spawn\n{removal}"
                 f"INSERT INTO `{table}` SET\n  `guid` = {guid},\n{sets};\n")
             emitted_ids.extend(target['ids'])
             continue
