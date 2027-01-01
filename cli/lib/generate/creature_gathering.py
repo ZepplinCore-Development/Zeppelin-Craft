@@ -1,8 +1,8 @@
 """
-Generate bonus yield SQL for creatures gathered with herbalism/mining.
+Generate bonus yield SQL for creatures gathered with herbalism/mining/engineering.
 
-Some creatures use skinning_loot_template but are gathered with herbalism or mining
-(controlled by type_flags bits). The pruning shears and mining pick generators only
+Some creatures use skinning_loot_template but are gathered with herbalism or mining, or
+salvaged with engineering (controlled by type_flags bits). The pruning shears and mining pick generators only
 cover gameobject nodes, so this script extends bonus yield to creature gathering.
 
 Uses the same per-item SourceEntry + NegativeCondition condition pattern.
@@ -14,6 +14,7 @@ from typing import Dict, List
 from .common import (
     CREATURE_HERB_BONUS_GROUP,
     CREATURE_MINING_BONUS_GROUP,
+    CREATURE_SALVAGE_BONUS_GROUP,
     bonus_group,
     check_source_groups,
     default_output_path,
@@ -53,6 +54,23 @@ GATHER_TYPES = [
         ],
         'tool': 'Mining Pick',
     },
+    {
+        'name': 'Engineering',
+        'type_flag': 32768,
+        'ref_start': 96600,
+        'ref_end': 96699,
+        'slot_start': 21000,
+        'first_group': CREATURE_SALVAGE_BONUS_GROUP,
+        # Every bonus is exactly one item; the tables behind a reference row are included.
+        'one_item': True,
+        'tiers': [
+            {'name': 'Journeyman', 'spell': 91214, 'chance': 10, 'tier_id': 1},
+            {'name': 'Artisan', 'spell': 91215, 'chance': 20, 'tier_id': 2},
+            {'name': 'Master', 'spell': 91216, 'chance': 30, 'tier_id': 3},
+            {'name': 'Grand Master', 'spell': 91217, 'chance': 40, 'tier_id': 4},
+        ],
+        'tool': 'Tinkering Tools',
+    },
 ]
 
 OUTPUT_FILENAME = 'zz_[AUTO,F-001]_creature_gathering_loot.sql'
@@ -69,8 +87,8 @@ def generate(craft_root: Path, output: Path = None) -> Path:
     lines.append('-- =====================================================')
     lines.append('-- CREATURE GATHERING BONUS YIELD SYSTEM')
     lines.append('-- =====================================================')
-    lines.append('-- Extends pruning shears / mining pick bonus yield to creatures')
-    lines.append("-- that are 'skinned' using herbalism or mining (type_flags)")
+    lines.append('-- Extends pruning shears / mining pick / tinkering tools bonus yield to creatures')
+    lines.append("-- that are 'skinned' using herbalism, mining or engineering (type_flags)")
     lines.append('-- =====================================================')
     lines.append('')
 
@@ -78,10 +96,13 @@ def generate(craft_root: Path, output: Path = None) -> Path:
     lines.append('-- Cleanup existing entries')
     lines.append('DELETE FROM reference_loot_template WHERE Entry BETWEEN 96000 AND 96099;')
     lines.append('DELETE FROM reference_loot_template WHERE Entry BETWEEN 96500 AND 96599;')
+    lines.append('DELETE FROM reference_loot_template WHERE Entry BETWEEN 96600 AND 96699;')
     lines.append('DELETE FROM skinning_loot_template WHERE Reference BETWEEN 96000 AND 96099;')
     lines.append('DELETE FROM skinning_loot_template WHERE Reference BETWEEN 96500 AND 96599;')
+    lines.append('DELETE FROM skinning_loot_template WHERE Reference BETWEEN 96600 AND 96699;')
     lines.append('DELETE FROM conditions WHERE SourceTypeOrReferenceId = 10 AND SourceGroup BETWEEN 96000 AND 96099;')
     lines.append('DELETE FROM conditions WHERE SourceTypeOrReferenceId = 10 AND SourceGroup BETWEEN 96500 AND 96599;')
+    lines.append('DELETE FROM conditions WHERE SourceTypeOrReferenceId = 10 AND SourceGroup BETWEEN 96600 AND 96699;')
     lines.append('')
 
     total_tables = 0
@@ -138,6 +159,54 @@ def _query_items(entry: int) -> list:
 MAX_EMPTY_BONUS = 0.2
 
 
+def _query_salvage_items(entry: int) -> list:
+    """Items of a salvage table with their relative weight as `chance`, references included.
+
+    Weights are the chance to see the item on a corpse: its own chance, or an equal share of
+    what its group leaves over (chance 0), times the chance of the reference row it sits behind.
+    """
+    def read(table, table_entry, factor, depth):
+        rows = query_rows(f"""
+        SELECT Item, Reference, Chance, GroupId, MinCount, MaxCount FROM {table}
+        WHERE Entry = {table_entry} AND Reference NOT BETWEEN 96000 AND 96999
+        ORDER BY Item;
+        """)
+        used: Dict[int, float] = {}
+        equal: Dict[int, int] = {}
+        for _, _, chance, group, _, _ in rows:
+            used[int(group)] = used.get(int(group), 0) + float(chance)
+            equal[int(group)] = equal.get(int(group), 0) + (float(chance) == 0)
+        for item, ref, chance, group, min_count, max_count in rows:
+            weight = float(chance)
+            if not weight and int(group):
+                weight = max(0.0, 100 - used[int(group)]) / equal[int(group)]
+            if int(ref):
+                if depth >= 3:
+                    raise RuntimeError(f'salvage table {entry}: references nested too deep')
+                read('reference_loot_template', abs(int(ref)), factor * weight / 100, depth + 1)
+                continue
+            if int(item) in found:
+                # conditions bind to an item id, so an item may appear once per bonus table
+                raise RuntimeError(f'salvage table {entry}: item {item} listed twice')
+            found[int(item)] = {
+                'item': int(item), 'chance': factor * weight, 'quest_req': 0,
+                'min_count': int(min_count), 'max_count': int(max_count),
+            }
+
+    found: Dict[int, dict] = {}
+    read('skinning_loot_template', entry, 1.0, 0)
+    return [found[i] for i in sorted(found) if found[i]['chance'] > 0]
+
+
+def _one_item_rows(items: list, group: int) -> list:
+    """(item, chance, group) for a bonus of exactly one item, in the proportions of the table."""
+    total = sum(item['chance'] for item in items)
+    shares = [round(item['chance'] * 100 / total, 3) for item in items]
+    top = shares.index(max(shares))
+    shares[top] = round(shares[top] + 100 - sum(shares), 3)
+    return [(item, share, group) for item, share in zip(items, shares)]
+
+
 def _bonus_rows(items: list, group: int) -> list:
     """(item, chance, group) for one bonus reference.
 
@@ -170,6 +239,9 @@ def _generate_for_type(lines: List[str], gt: dict, loot_tables: list):
     lines.append('')
 
     # Phase 1: Create reference loot tables
+    if gt['ref_start'] + len(loot_tables) * len(tiers) - 1 > gt['ref_end']:
+        raise RuntimeError(f"{type_name}: {len(loot_tables)} loot tables do not fit the reference range")
+
     items_by_entry: Dict[int, list] = {}
     ref_id = gt['ref_start']
 
@@ -177,7 +249,7 @@ def _generate_for_type(lines: List[str], gt: dict, loot_tables: list):
         entry = lt['entry']
         name = lt['example_name']
 
-        items = _query_items(entry)
+        items = _query_salvage_items(entry) if gt.get('one_item') else _query_items(entry)
         items_by_entry[entry] = items
 
         if not items:
@@ -190,7 +262,8 @@ def _generate_for_type(lines: List[str], gt: dict, loot_tables: list):
             tier_name = tier['name']
             lines.append(f"-- {name} - {tier_name} {tool} Bonus (Ref {tier_ref_id})")
             group = bonus_group(gt['first_group'], tier['tier_id'])
-            for item, chance, group_id in _bonus_rows(items, group):
+            bonus_rows = _one_item_rows if gt.get('one_item') else _bonus_rows
+            for item, chance, group_id in bonus_rows(items, group):
                 lines.append(f"INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES")
                 lines.append(f"    ({tier_ref_id}, {item['item']}, {chance}, {group_id}, 0, {item['min_count']}, {item['max_count']}, 'Bonus from {tier_name} {tool}');")
             lines.append('')

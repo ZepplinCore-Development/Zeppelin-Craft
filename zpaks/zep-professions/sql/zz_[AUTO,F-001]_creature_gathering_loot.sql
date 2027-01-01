@@ -1,17 +1,20 @@
 -- =====================================================
 -- CREATURE GATHERING BONUS YIELD SYSTEM
 -- =====================================================
--- Extends pruning shears / mining pick bonus yield to creatures
--- that are 'skinned' using herbalism or mining (type_flags)
+-- Extends pruning shears / mining pick / tinkering tools bonus yield to creatures
+-- that are 'skinned' using herbalism, mining or engineering (type_flags)
 -- =====================================================
 
 -- Cleanup existing entries
 DELETE FROM reference_loot_template WHERE Entry BETWEEN 96000 AND 96099;
 DELETE FROM reference_loot_template WHERE Entry BETWEEN 96500 AND 96599;
+DELETE FROM reference_loot_template WHERE Entry BETWEEN 96600 AND 96699;
 DELETE FROM skinning_loot_template WHERE Reference BETWEEN 96000 AND 96099;
 DELETE FROM skinning_loot_template WHERE Reference BETWEEN 96500 AND 96599;
+DELETE FROM skinning_loot_template WHERE Reference BETWEEN 96600 AND 96699;
 DELETE FROM conditions WHERE SourceTypeOrReferenceId = 10 AND SourceGroup BETWEEN 96000 AND 96099;
 DELETE FROM conditions WHERE SourceTypeOrReferenceId = 10 AND SourceGroup BETWEEN 96500 AND 96599;
+DELETE FROM conditions WHERE SourceTypeOrReferenceId = 10 AND SourceGroup BETWEEN 96600 AND 96699;
 
 -- =====================================================
 -- HERBALISM CREATURES (10 unique loot tables)
@@ -5288,6 +5291,3306 @@ INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, Sourc
     (10, 96551, 23426, 0, 0, 1, 0, 91161, 0, 0, 0, 'Grand Master Mining Pick - Apexis Guardian');
 INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
     (10, 96551, 23427, 0, 0, 1, 0, 91161, 0, 0, 0, 'Grand Master Mining Pick - Apexis Guardian');
+
+
+-- =====================================================
+-- ENGINEERING CREATURES (15 unique loot tables)
+-- Tool: Tinkering Tools
+-- =====================================================
+-- Centrifuge Construct (Loot Entry: 27641)
+-- Stormforged War Golem (Loot Entry: 29380)
+-- Library Guardian (Loot Entry: 29724)
+-- Flame Leviathan (Loot Entry: 29725)
+-- 55-D Collect-a-tron (Loot Entry: 29726)
+-- Stormforged Reaver (Loot Entry: 29727)
+-- Lightning Construct (Loot Entry: 29728)
+-- Dirkee (Loot Entry: 29729)
+-- Parts Recovery Technician (Loot Entry: 29730)
+-- Arcane Patroller (Loot Entry: 100030)
+-- Arcane Nullifier X-21 (Loot Entry: 100031)
+-- 7:XT (Loot Entry: 100032)
+-- Heroic Molten War Golem (Loot Entry: 100033)
+-- Ar'kelos (Loot Entry: 100034)
+-- Arcane Protector (Loot Entry: 100035)
+
+-- Centrifuge Construct (Entry: 27641)
+-- Centrifuge Construct - Journeyman Tinkering Tools Bonus (Ref 96600)
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96600, 36813, 3.846, 41, 0, 1, 3, 'Bonus from Journeyman Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96600, 39681, 3.846, 41, 0, 2, 4, 'Bonus from Journeyman Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96600, 39682, 0.481, 41, 0, 1, 1, 'Bonus from Journeyman Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96600, 39684, 3.846, 41, 0, 1, 1, 'Bonus from Journeyman Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96600, 39685, 0.481, 41, 0, 1, 1, 'Bonus from Journeyman Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96600, 39690, 7.212, 41, 0, 1, 3, 'Bonus from Journeyman Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96600, 41337, 40.864, 41, 0, 1, 3, 'Bonus from Journeyman Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96600, 41338, 38.462, 41, 0, 1, 3, 'Bonus from Journeyman Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96600, 49050, 0.962, 41, 0, 1, 1, 'Bonus from Journeyman Tinkering Tools');
+
+-- Centrifuge Construct - Artisan Tinkering Tools Bonus (Ref 96601)
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96601, 36813, 3.846, 42, 0, 1, 3, 'Bonus from Artisan Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96601, 39681, 3.846, 42, 0, 2, 4, 'Bonus from Artisan Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96601, 39682, 0.481, 42, 0, 1, 1, 'Bonus from Artisan Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96601, 39684, 3.846, 42, 0, 1, 1, 'Bonus from Artisan Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96601, 39685, 0.481, 42, 0, 1, 1, 'Bonus from Artisan Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96601, 39690, 7.212, 42, 0, 1, 3, 'Bonus from Artisan Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96601, 41337, 40.864, 42, 0, 1, 3, 'Bonus from Artisan Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96601, 41338, 38.462, 42, 0, 1, 3, 'Bonus from Artisan Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96601, 49050, 0.962, 42, 0, 1, 1, 'Bonus from Artisan Tinkering Tools');
+
+-- Centrifuge Construct - Master Tinkering Tools Bonus (Ref 96602)
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96602, 36813, 3.846, 43, 0, 1, 3, 'Bonus from Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96602, 39681, 3.846, 43, 0, 2, 4, 'Bonus from Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96602, 39682, 0.481, 43, 0, 1, 1, 'Bonus from Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96602, 39684, 3.846, 43, 0, 1, 1, 'Bonus from Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96602, 39685, 0.481, 43, 0, 1, 1, 'Bonus from Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96602, 39690, 7.212, 43, 0, 1, 3, 'Bonus from Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96602, 41337, 40.864, 43, 0, 1, 3, 'Bonus from Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96602, 41338, 38.462, 43, 0, 1, 3, 'Bonus from Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96602, 49050, 0.962, 43, 0, 1, 1, 'Bonus from Master Tinkering Tools');
+
+-- Centrifuge Construct - Grand Master Tinkering Tools Bonus (Ref 96603)
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96603, 36813, 3.846, 44, 0, 1, 3, 'Bonus from Grand Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96603, 39681, 3.846, 44, 0, 2, 4, 'Bonus from Grand Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96603, 39682, 0.481, 44, 0, 1, 1, 'Bonus from Grand Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96603, 39684, 3.846, 44, 0, 1, 1, 'Bonus from Grand Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96603, 39685, 0.481, 44, 0, 1, 1, 'Bonus from Grand Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96603, 39690, 7.212, 44, 0, 1, 3, 'Bonus from Grand Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96603, 41337, 40.864, 44, 0, 1, 3, 'Bonus from Grand Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96603, 41338, 38.462, 44, 0, 1, 3, 'Bonus from Grand Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96603, 49050, 0.962, 44, 0, 1, 1, 'Bonus from Grand Master Tinkering Tools');
+
+
+-- Stormforged War Golem (Entry: 29380)
+-- Stormforged War Golem - Journeyman Tinkering Tools Bonus (Ref 96604)
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96604, 39681, 4.0, 41, 0, 2, 4, 'Bonus from Journeyman Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96604, 39682, 0.5, 41, 0, 1, 1, 'Bonus from Journeyman Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96604, 39690, 9.0, 41, 0, 1, 3, 'Bonus from Journeyman Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96604, 41337, 44.0, 41, 0, 1, 3, 'Bonus from Journeyman Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96604, 41338, 42.0, 41, 0, 1, 3, 'Bonus from Journeyman Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96604, 49050, 0.5, 41, 0, 1, 1, 'Bonus from Journeyman Tinkering Tools');
+
+-- Stormforged War Golem - Artisan Tinkering Tools Bonus (Ref 96605)
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96605, 39681, 4.0, 42, 0, 2, 4, 'Bonus from Artisan Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96605, 39682, 0.5, 42, 0, 1, 1, 'Bonus from Artisan Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96605, 39690, 9.0, 42, 0, 1, 3, 'Bonus from Artisan Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96605, 41337, 44.0, 42, 0, 1, 3, 'Bonus from Artisan Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96605, 41338, 42.0, 42, 0, 1, 3, 'Bonus from Artisan Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96605, 49050, 0.5, 42, 0, 1, 1, 'Bonus from Artisan Tinkering Tools');
+
+-- Stormforged War Golem - Master Tinkering Tools Bonus (Ref 96606)
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96606, 39681, 4.0, 43, 0, 2, 4, 'Bonus from Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96606, 39682, 0.5, 43, 0, 1, 1, 'Bonus from Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96606, 39690, 9.0, 43, 0, 1, 3, 'Bonus from Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96606, 41337, 44.0, 43, 0, 1, 3, 'Bonus from Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96606, 41338, 42.0, 43, 0, 1, 3, 'Bonus from Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96606, 49050, 0.5, 43, 0, 1, 1, 'Bonus from Master Tinkering Tools');
+
+-- Stormforged War Golem - Grand Master Tinkering Tools Bonus (Ref 96607)
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96607, 39681, 4.0, 44, 0, 2, 4, 'Bonus from Grand Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96607, 39682, 0.5, 44, 0, 1, 1, 'Bonus from Grand Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96607, 39690, 9.0, 44, 0, 1, 3, 'Bonus from Grand Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96607, 41337, 44.0, 44, 0, 1, 3, 'Bonus from Grand Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96607, 41338, 42.0, 44, 0, 1, 3, 'Bonus from Grand Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96607, 49050, 0.5, 44, 0, 1, 1, 'Bonus from Grand Master Tinkering Tools');
+
+
+-- Library Guardian (Entry: 29724)
+-- Library Guardian - Journeyman Tinkering Tools Bonus (Ref 96608)
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96608, 39681, 4.0, 41, 0, 2, 4, 'Bonus from Journeyman Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96608, 39682, 0.5, 41, 0, 1, 1, 'Bonus from Journeyman Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96608, 39686, 0.5, 41, 0, 1, 1, 'Bonus from Journeyman Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96608, 39690, 9.0, 41, 0, 1, 3, 'Bonus from Journeyman Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96608, 41337, 42.0, 41, 0, 1, 3, 'Bonus from Journeyman Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96608, 41338, 43.0, 41, 0, 1, 3, 'Bonus from Journeyman Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96608, 49050, 1.0, 41, 0, 1, 1, 'Bonus from Journeyman Tinkering Tools');
+
+-- Library Guardian - Artisan Tinkering Tools Bonus (Ref 96609)
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96609, 39681, 4.0, 42, 0, 2, 4, 'Bonus from Artisan Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96609, 39682, 0.5, 42, 0, 1, 1, 'Bonus from Artisan Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96609, 39686, 0.5, 42, 0, 1, 1, 'Bonus from Artisan Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96609, 39690, 9.0, 42, 0, 1, 3, 'Bonus from Artisan Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96609, 41337, 42.0, 42, 0, 1, 3, 'Bonus from Artisan Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96609, 41338, 43.0, 42, 0, 1, 3, 'Bonus from Artisan Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96609, 49050, 1.0, 42, 0, 1, 1, 'Bonus from Artisan Tinkering Tools');
+
+-- Library Guardian - Master Tinkering Tools Bonus (Ref 96610)
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96610, 39681, 4.0, 43, 0, 2, 4, 'Bonus from Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96610, 39682, 0.5, 43, 0, 1, 1, 'Bonus from Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96610, 39686, 0.5, 43, 0, 1, 1, 'Bonus from Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96610, 39690, 9.0, 43, 0, 1, 3, 'Bonus from Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96610, 41337, 42.0, 43, 0, 1, 3, 'Bonus from Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96610, 41338, 43.0, 43, 0, 1, 3, 'Bonus from Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96610, 49050, 1.0, 43, 0, 1, 1, 'Bonus from Master Tinkering Tools');
+
+-- Library Guardian - Grand Master Tinkering Tools Bonus (Ref 96611)
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96611, 39681, 4.0, 44, 0, 2, 4, 'Bonus from Grand Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96611, 39682, 0.5, 44, 0, 1, 1, 'Bonus from Grand Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96611, 39686, 0.5, 44, 0, 1, 1, 'Bonus from Grand Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96611, 39690, 9.0, 44, 0, 1, 3, 'Bonus from Grand Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96611, 41337, 42.0, 44, 0, 1, 3, 'Bonus from Grand Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96611, 41338, 43.0, 44, 0, 1, 3, 'Bonus from Grand Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96611, 49050, 1.0, 44, 0, 1, 1, 'Bonus from Grand Master Tinkering Tools');
+
+
+-- Flame Leviathan (Entry: 29725)
+-- Flame Leviathan - Journeyman Tinkering Tools Bonus (Ref 96612)
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96612, 35623, 15.868, 41, 0, 2, 6, 'Bonus from Journeyman Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96612, 35624, 15.498, 41, 0, 4, 10, 'Bonus from Journeyman Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96612, 35627, 15.867, 41, 0, 2, 10, 'Bonus from Journeyman Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96612, 36860, 15.498, 41, 0, 2, 6, 'Bonus from Journeyman Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96612, 39681, 7.749, 41, 0, 8, 10, 'Bonus from Journeyman Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96612, 39682, 8.118, 41, 0, 5, 5, 'Bonus from Journeyman Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96612, 39686, 9.594, 41, 0, 2, 3, 'Bonus from Journeyman Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96612, 39690, 11.07, 41, 0, 16, 19, 'Bonus from Journeyman Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96612, 49050, 0.738, 41, 0, 1, 1, 'Bonus from Journeyman Tinkering Tools');
+
+-- Flame Leviathan - Artisan Tinkering Tools Bonus (Ref 96613)
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96613, 35623, 15.868, 42, 0, 2, 6, 'Bonus from Artisan Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96613, 35624, 15.498, 42, 0, 4, 10, 'Bonus from Artisan Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96613, 35627, 15.867, 42, 0, 2, 10, 'Bonus from Artisan Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96613, 36860, 15.498, 42, 0, 2, 6, 'Bonus from Artisan Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96613, 39681, 7.749, 42, 0, 8, 10, 'Bonus from Artisan Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96613, 39682, 8.118, 42, 0, 5, 5, 'Bonus from Artisan Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96613, 39686, 9.594, 42, 0, 2, 3, 'Bonus from Artisan Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96613, 39690, 11.07, 42, 0, 16, 19, 'Bonus from Artisan Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96613, 49050, 0.738, 42, 0, 1, 1, 'Bonus from Artisan Tinkering Tools');
+
+-- Flame Leviathan - Master Tinkering Tools Bonus (Ref 96614)
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96614, 35623, 15.868, 43, 0, 2, 6, 'Bonus from Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96614, 35624, 15.498, 43, 0, 4, 10, 'Bonus from Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96614, 35627, 15.867, 43, 0, 2, 10, 'Bonus from Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96614, 36860, 15.498, 43, 0, 2, 6, 'Bonus from Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96614, 39681, 7.749, 43, 0, 8, 10, 'Bonus from Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96614, 39682, 8.118, 43, 0, 5, 5, 'Bonus from Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96614, 39686, 9.594, 43, 0, 2, 3, 'Bonus from Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96614, 39690, 11.07, 43, 0, 16, 19, 'Bonus from Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96614, 49050, 0.738, 43, 0, 1, 1, 'Bonus from Master Tinkering Tools');
+
+-- Flame Leviathan - Grand Master Tinkering Tools Bonus (Ref 96615)
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96615, 35623, 15.868, 44, 0, 2, 6, 'Bonus from Grand Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96615, 35624, 15.498, 44, 0, 4, 10, 'Bonus from Grand Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96615, 35627, 15.867, 44, 0, 2, 10, 'Bonus from Grand Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96615, 36860, 15.498, 44, 0, 2, 6, 'Bonus from Grand Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96615, 39681, 7.749, 44, 0, 8, 10, 'Bonus from Grand Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96615, 39682, 8.118, 44, 0, 5, 5, 'Bonus from Grand Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96615, 39686, 9.594, 44, 0, 2, 3, 'Bonus from Grand Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96615, 39690, 11.07, 44, 0, 16, 19, 'Bonus from Grand Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96615, 49050, 0.738, 44, 0, 1, 1, 'Bonus from Grand Master Tinkering Tools');
+
+
+-- 55-D Collect-a-tron (Entry: 29726)
+-- 55-D Collect-a-tron - Journeyman Tinkering Tools Bonus (Ref 96616)
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96616, 39681, 10.0, 41, 0, 1, 4, 'Bonus from Journeyman Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96616, 39686, 1.2, 41, 0, 1, 1, 'Bonus from Journeyman Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96616, 39690, 13.0, 41, 0, 1, 3, 'Bonus from Journeyman Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96616, 41337, 42.0, 41, 0, 1, 1, 'Bonus from Journeyman Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96616, 41338, 33.0, 41, 0, 1, 1, 'Bonus from Journeyman Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96616, 49050, 0.8, 41, 0, 1, 1, 'Bonus from Journeyman Tinkering Tools');
+
+-- 55-D Collect-a-tron - Artisan Tinkering Tools Bonus (Ref 96617)
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96617, 39681, 10.0, 42, 0, 1, 4, 'Bonus from Artisan Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96617, 39686, 1.2, 42, 0, 1, 1, 'Bonus from Artisan Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96617, 39690, 13.0, 42, 0, 1, 3, 'Bonus from Artisan Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96617, 41337, 42.0, 42, 0, 1, 1, 'Bonus from Artisan Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96617, 41338, 33.0, 42, 0, 1, 1, 'Bonus from Artisan Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96617, 49050, 0.8, 42, 0, 1, 1, 'Bonus from Artisan Tinkering Tools');
+
+-- 55-D Collect-a-tron - Master Tinkering Tools Bonus (Ref 96618)
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96618, 39681, 10.0, 43, 0, 1, 4, 'Bonus from Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96618, 39686, 1.2, 43, 0, 1, 1, 'Bonus from Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96618, 39690, 13.0, 43, 0, 1, 3, 'Bonus from Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96618, 41337, 42.0, 43, 0, 1, 1, 'Bonus from Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96618, 41338, 33.0, 43, 0, 1, 1, 'Bonus from Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96618, 49050, 0.8, 43, 0, 1, 1, 'Bonus from Master Tinkering Tools');
+
+-- 55-D Collect-a-tron - Grand Master Tinkering Tools Bonus (Ref 96619)
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96619, 39681, 10.0, 44, 0, 1, 4, 'Bonus from Grand Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96619, 39686, 1.2, 44, 0, 1, 1, 'Bonus from Grand Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96619, 39690, 13.0, 44, 0, 1, 3, 'Bonus from Grand Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96619, 41337, 42.0, 44, 0, 1, 1, 'Bonus from Grand Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96619, 41338, 33.0, 44, 0, 1, 1, 'Bonus from Grand Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96619, 49050, 0.8, 44, 0, 1, 1, 'Bonus from Grand Master Tinkering Tools');
+
+
+-- Stormforged Reaver (Entry: 29727)
+-- Stormforged Reaver - Journeyman Tinkering Tools Bonus (Ref 96620)
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96620, 39681, 9.5, 41, 0, 2, 4, 'Bonus from Journeyman Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96620, 39686, 0.5, 41, 0, 1, 1, 'Bonus from Journeyman Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96620, 39690, 9.5, 41, 0, 1, 3, 'Bonus from Journeyman Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96620, 41337, 40.0, 41, 0, 1, 3, 'Bonus from Journeyman Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96620, 41338, 40.0, 41, 0, 1, 3, 'Bonus from Journeyman Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96620, 49050, 0.5, 41, 0, 1, 1, 'Bonus from Journeyman Tinkering Tools');
+
+-- Stormforged Reaver - Artisan Tinkering Tools Bonus (Ref 96621)
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96621, 39681, 9.5, 42, 0, 2, 4, 'Bonus from Artisan Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96621, 39686, 0.5, 42, 0, 1, 1, 'Bonus from Artisan Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96621, 39690, 9.5, 42, 0, 1, 3, 'Bonus from Artisan Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96621, 41337, 40.0, 42, 0, 1, 3, 'Bonus from Artisan Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96621, 41338, 40.0, 42, 0, 1, 3, 'Bonus from Artisan Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96621, 49050, 0.5, 42, 0, 1, 1, 'Bonus from Artisan Tinkering Tools');
+
+-- Stormforged Reaver - Master Tinkering Tools Bonus (Ref 96622)
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96622, 39681, 9.5, 43, 0, 2, 4, 'Bonus from Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96622, 39686, 0.5, 43, 0, 1, 1, 'Bonus from Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96622, 39690, 9.5, 43, 0, 1, 3, 'Bonus from Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96622, 41337, 40.0, 43, 0, 1, 3, 'Bonus from Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96622, 41338, 40.0, 43, 0, 1, 3, 'Bonus from Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96622, 49050, 0.5, 43, 0, 1, 1, 'Bonus from Master Tinkering Tools');
+
+-- Stormforged Reaver - Grand Master Tinkering Tools Bonus (Ref 96623)
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96623, 39681, 9.5, 44, 0, 2, 4, 'Bonus from Grand Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96623, 39686, 0.5, 44, 0, 1, 1, 'Bonus from Grand Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96623, 39690, 9.5, 44, 0, 1, 3, 'Bonus from Grand Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96623, 41337, 40.0, 44, 0, 1, 3, 'Bonus from Grand Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96623, 41338, 40.0, 44, 0, 1, 3, 'Bonus from Grand Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96623, 49050, 0.5, 44, 0, 1, 1, 'Bonus from Grand Master Tinkering Tools');
+
+
+-- Lightning Construct (Entry: 29728)
+-- Lightning Construct - Journeyman Tinkering Tools Bonus (Ref 96624)
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96624, 39681, 5.0, 41, 0, 2, 4, 'Bonus from Journeyman Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96624, 39682, 0.5, 41, 0, 1, 1, 'Bonus from Journeyman Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96624, 39686, 0.5, 41, 0, 1, 1, 'Bonus from Journeyman Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96624, 39690, 8.0, 41, 0, 1, 3, 'Bonus from Journeyman Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96624, 41337, 42.0, 41, 0, 1, 3, 'Bonus from Journeyman Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96624, 41338, 43.5, 41, 0, 1, 3, 'Bonus from Journeyman Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96624, 49050, 0.5, 41, 0, 1, 1, 'Bonus from Journeyman Tinkering Tools');
+
+-- Lightning Construct - Artisan Tinkering Tools Bonus (Ref 96625)
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96625, 39681, 5.0, 42, 0, 2, 4, 'Bonus from Artisan Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96625, 39682, 0.5, 42, 0, 1, 1, 'Bonus from Artisan Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96625, 39686, 0.5, 42, 0, 1, 1, 'Bonus from Artisan Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96625, 39690, 8.0, 42, 0, 1, 3, 'Bonus from Artisan Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96625, 41337, 42.0, 42, 0, 1, 3, 'Bonus from Artisan Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96625, 41338, 43.5, 42, 0, 1, 3, 'Bonus from Artisan Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96625, 49050, 0.5, 42, 0, 1, 1, 'Bonus from Artisan Tinkering Tools');
+
+-- Lightning Construct - Master Tinkering Tools Bonus (Ref 96626)
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96626, 39681, 5.0, 43, 0, 2, 4, 'Bonus from Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96626, 39682, 0.5, 43, 0, 1, 1, 'Bonus from Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96626, 39686, 0.5, 43, 0, 1, 1, 'Bonus from Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96626, 39690, 8.0, 43, 0, 1, 3, 'Bonus from Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96626, 41337, 42.0, 43, 0, 1, 3, 'Bonus from Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96626, 41338, 43.5, 43, 0, 1, 3, 'Bonus from Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96626, 49050, 0.5, 43, 0, 1, 1, 'Bonus from Master Tinkering Tools');
+
+-- Lightning Construct - Grand Master Tinkering Tools Bonus (Ref 96627)
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96627, 39681, 5.0, 44, 0, 2, 4, 'Bonus from Grand Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96627, 39682, 0.5, 44, 0, 1, 1, 'Bonus from Grand Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96627, 39686, 0.5, 44, 0, 1, 1, 'Bonus from Grand Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96627, 39690, 8.0, 44, 0, 1, 3, 'Bonus from Grand Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96627, 41337, 42.0, 44, 0, 1, 3, 'Bonus from Grand Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96627, 41338, 43.5, 44, 0, 1, 3, 'Bonus from Grand Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96627, 49050, 0.5, 44, 0, 1, 1, 'Bonus from Grand Master Tinkering Tools');
+
+
+-- Dirkee (Entry: 29729)
+-- Dirkee - Journeyman Tinkering Tools Bonus (Ref 96628)
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96628, 39681, 3.0, 41, 0, 2, 4, 'Bonus from Journeyman Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96628, 39690, 10.0, 41, 0, 1, 3, 'Bonus from Journeyman Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96628, 41337, 44.5, 41, 0, 1, 3, 'Bonus from Journeyman Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96628, 41338, 42.0, 41, 0, 1, 3, 'Bonus from Journeyman Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96628, 49050, 0.5, 41, 0, 1, 1, 'Bonus from Journeyman Tinkering Tools');
+
+-- Dirkee - Artisan Tinkering Tools Bonus (Ref 96629)
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96629, 39681, 3.0, 42, 0, 2, 4, 'Bonus from Artisan Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96629, 39690, 10.0, 42, 0, 1, 3, 'Bonus from Artisan Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96629, 41337, 44.5, 42, 0, 1, 3, 'Bonus from Artisan Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96629, 41338, 42.0, 42, 0, 1, 3, 'Bonus from Artisan Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96629, 49050, 0.5, 42, 0, 1, 1, 'Bonus from Artisan Tinkering Tools');
+
+-- Dirkee - Master Tinkering Tools Bonus (Ref 96630)
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96630, 39681, 3.0, 43, 0, 2, 4, 'Bonus from Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96630, 39690, 10.0, 43, 0, 1, 3, 'Bonus from Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96630, 41337, 44.5, 43, 0, 1, 3, 'Bonus from Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96630, 41338, 42.0, 43, 0, 1, 3, 'Bonus from Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96630, 49050, 0.5, 43, 0, 1, 1, 'Bonus from Master Tinkering Tools');
+
+-- Dirkee - Grand Master Tinkering Tools Bonus (Ref 96631)
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96631, 39681, 3.0, 44, 0, 2, 4, 'Bonus from Grand Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96631, 39690, 10.0, 44, 0, 1, 3, 'Bonus from Grand Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96631, 41337, 44.5, 44, 0, 1, 3, 'Bonus from Grand Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96631, 41338, 42.0, 44, 0, 1, 3, 'Bonus from Grand Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96631, 49050, 0.5, 44, 0, 1, 1, 'Bonus from Grand Master Tinkering Tools');
+
+
+-- Parts Recovery Technician (Entry: 29730)
+-- Parts Recovery Technician - Journeyman Tinkering Tools Bonus (Ref 96632)
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96632, 39681, 4.0, 41, 0, 2, 4, 'Bonus from Journeyman Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96632, 39682, 0.5, 41, 0, 1, 1, 'Bonus from Journeyman Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96632, 39690, 9.0, 41, 0, 1, 3, 'Bonus from Journeyman Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96632, 41337, 44.0, 41, 0, 1, 3, 'Bonus from Journeyman Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96632, 41338, 42.0, 41, 0, 1, 3, 'Bonus from Journeyman Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96632, 49050, 0.5, 41, 0, 1, 1, 'Bonus from Journeyman Tinkering Tools');
+
+-- Parts Recovery Technician - Artisan Tinkering Tools Bonus (Ref 96633)
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96633, 39681, 4.0, 42, 0, 2, 4, 'Bonus from Artisan Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96633, 39682, 0.5, 42, 0, 1, 1, 'Bonus from Artisan Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96633, 39690, 9.0, 42, 0, 1, 3, 'Bonus from Artisan Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96633, 41337, 44.0, 42, 0, 1, 3, 'Bonus from Artisan Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96633, 41338, 42.0, 42, 0, 1, 3, 'Bonus from Artisan Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96633, 49050, 0.5, 42, 0, 1, 1, 'Bonus from Artisan Tinkering Tools');
+
+-- Parts Recovery Technician - Master Tinkering Tools Bonus (Ref 96634)
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96634, 39681, 4.0, 43, 0, 2, 4, 'Bonus from Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96634, 39682, 0.5, 43, 0, 1, 1, 'Bonus from Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96634, 39690, 9.0, 43, 0, 1, 3, 'Bonus from Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96634, 41337, 44.0, 43, 0, 1, 3, 'Bonus from Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96634, 41338, 42.0, 43, 0, 1, 3, 'Bonus from Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96634, 49050, 0.5, 43, 0, 1, 1, 'Bonus from Master Tinkering Tools');
+
+-- Parts Recovery Technician - Grand Master Tinkering Tools Bonus (Ref 96635)
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96635, 39681, 4.0, 44, 0, 2, 4, 'Bonus from Grand Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96635, 39682, 0.5, 44, 0, 1, 1, 'Bonus from Grand Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96635, 39690, 9.0, 44, 0, 1, 3, 'Bonus from Grand Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96635, 41337, 44.0, 44, 0, 1, 3, 'Bonus from Grand Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96635, 41338, 42.0, 44, 0, 1, 3, 'Bonus from Grand Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96635, 49050, 0.5, 44, 0, 1, 1, 'Bonus from Grand Master Tinkering Tools');
+
+
+-- Arcane Patroller (Entry: 100030)
+-- Arcane Patroller - Journeyman Tinkering Tools Bonus (Ref 96636)
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96636, 2840, 20.0, 41, 0, 1, 3, 'Bonus from Journeyman Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96636, 4357, 20.0, 41, 0, 1, 4, 'Bonus from Journeyman Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96636, 4359, 20.0, 41, 0, 1, 3, 'Bonus from Journeyman Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96636, 4361, 20.0, 41, 0, 1, 2, 'Bonus from Journeyman Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96636, 4363, 20.0, 41, 0, 1, 2, 'Bonus from Journeyman Tinkering Tools');
+
+-- Arcane Patroller - Artisan Tinkering Tools Bonus (Ref 96637)
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96637, 2840, 20.0, 42, 0, 1, 3, 'Bonus from Artisan Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96637, 4357, 20.0, 42, 0, 1, 4, 'Bonus from Artisan Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96637, 4359, 20.0, 42, 0, 1, 3, 'Bonus from Artisan Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96637, 4361, 20.0, 42, 0, 1, 2, 'Bonus from Artisan Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96637, 4363, 20.0, 42, 0, 1, 2, 'Bonus from Artisan Tinkering Tools');
+
+-- Arcane Patroller - Master Tinkering Tools Bonus (Ref 96638)
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96638, 2840, 20.0, 43, 0, 1, 3, 'Bonus from Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96638, 4357, 20.0, 43, 0, 1, 4, 'Bonus from Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96638, 4359, 20.0, 43, 0, 1, 3, 'Bonus from Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96638, 4361, 20.0, 43, 0, 1, 2, 'Bonus from Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96638, 4363, 20.0, 43, 0, 1, 2, 'Bonus from Master Tinkering Tools');
+
+-- Arcane Patroller - Grand Master Tinkering Tools Bonus (Ref 96639)
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96639, 2840, 20.0, 44, 0, 1, 3, 'Bonus from Grand Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96639, 4357, 20.0, 44, 0, 1, 4, 'Bonus from Grand Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96639, 4359, 20.0, 44, 0, 1, 3, 'Bonus from Grand Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96639, 4361, 20.0, 44, 0, 1, 2, 'Bonus from Grand Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96639, 4363, 20.0, 44, 0, 1, 2, 'Bonus from Grand Master Tinkering Tools');
+
+
+-- Arcane Nullifier X-21 (Entry: 100031)
+-- Arcane Nullifier X-21 - Journeyman Tinkering Tools Bonus (Ref 96640)
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96640, 2841, 25.0, 41, 0, 1, 3, 'Bonus from Journeyman Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96640, 4363, 10.0, 41, 0, 1, 1, 'Bonus from Journeyman Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96640, 4364, 25.0, 41, 0, 1, 3, 'Bonus from Journeyman Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96640, 4371, 10.0, 41, 0, 1, 1, 'Bonus from Journeyman Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96640, 4382, 10.0, 41, 0, 1, 1, 'Bonus from Journeyman Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96640, 4387, 10.0, 41, 0, 1, 1, 'Bonus from Journeyman Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96640, 4389, 10.0, 41, 0, 1, 1, 'Bonus from Journeyman Tinkering Tools');
+
+-- Arcane Nullifier X-21 - Artisan Tinkering Tools Bonus (Ref 96641)
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96641, 2841, 25.0, 42, 0, 1, 3, 'Bonus from Artisan Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96641, 4363, 10.0, 42, 0, 1, 1, 'Bonus from Artisan Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96641, 4364, 25.0, 42, 0, 1, 3, 'Bonus from Artisan Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96641, 4371, 10.0, 42, 0, 1, 1, 'Bonus from Artisan Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96641, 4382, 10.0, 42, 0, 1, 1, 'Bonus from Artisan Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96641, 4387, 10.0, 42, 0, 1, 1, 'Bonus from Artisan Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96641, 4389, 10.0, 42, 0, 1, 1, 'Bonus from Artisan Tinkering Tools');
+
+-- Arcane Nullifier X-21 - Master Tinkering Tools Bonus (Ref 96642)
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96642, 2841, 25.0, 43, 0, 1, 3, 'Bonus from Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96642, 4363, 10.0, 43, 0, 1, 1, 'Bonus from Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96642, 4364, 25.0, 43, 0, 1, 3, 'Bonus from Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96642, 4371, 10.0, 43, 0, 1, 1, 'Bonus from Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96642, 4382, 10.0, 43, 0, 1, 1, 'Bonus from Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96642, 4387, 10.0, 43, 0, 1, 1, 'Bonus from Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96642, 4389, 10.0, 43, 0, 1, 1, 'Bonus from Master Tinkering Tools');
+
+-- Arcane Nullifier X-21 - Grand Master Tinkering Tools Bonus (Ref 96643)
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96643, 2841, 25.0, 44, 0, 1, 3, 'Bonus from Grand Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96643, 4363, 10.0, 44, 0, 1, 1, 'Bonus from Grand Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96643, 4364, 25.0, 44, 0, 1, 3, 'Bonus from Grand Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96643, 4371, 10.0, 44, 0, 1, 1, 'Bonus from Grand Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96643, 4382, 10.0, 44, 0, 1, 1, 'Bonus from Grand Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96643, 4387, 10.0, 44, 0, 1, 1, 'Bonus from Grand Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96643, 4389, 10.0, 44, 0, 1, 1, 'Bonus from Grand Master Tinkering Tools');
+
+
+-- 7:XT (Entry: 100032)
+-- 7:XT - Journeyman Tinkering Tools Bonus (Ref 96644)
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96644, 3575, 12.5, 41, 0, 1, 1, 'Bonus from Journeyman Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96644, 3860, 12.5, 41, 0, 1, 1, 'Bonus from Journeyman Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96644, 4375, 10.0, 41, 0, 1, 3, 'Bonus from Journeyman Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96644, 4377, 12.5, 41, 0, 1, 1, 'Bonus from Journeyman Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96644, 7191, 10.0, 41, 0, 1, 1, 'Bonus from Journeyman Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96644, 10505, 12.5, 41, 0, 1, 1, 'Bonus from Journeyman Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96644, 10558, 10.0, 41, 0, 1, 1, 'Bonus from Journeyman Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96644, 10559, 10.0, 41, 0, 1, 1, 'Bonus from Journeyman Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96644, 10561, 10.0, 41, 0, 1, 1, 'Bonus from Journeyman Tinkering Tools');
+
+-- 7:XT - Artisan Tinkering Tools Bonus (Ref 96645)
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96645, 3575, 12.5, 42, 0, 1, 1, 'Bonus from Artisan Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96645, 3860, 12.5, 42, 0, 1, 1, 'Bonus from Artisan Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96645, 4375, 10.0, 42, 0, 1, 3, 'Bonus from Artisan Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96645, 4377, 12.5, 42, 0, 1, 1, 'Bonus from Artisan Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96645, 7191, 10.0, 42, 0, 1, 1, 'Bonus from Artisan Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96645, 10505, 12.5, 42, 0, 1, 1, 'Bonus from Artisan Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96645, 10558, 10.0, 42, 0, 1, 1, 'Bonus from Artisan Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96645, 10559, 10.0, 42, 0, 1, 1, 'Bonus from Artisan Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96645, 10561, 10.0, 42, 0, 1, 1, 'Bonus from Artisan Tinkering Tools');
+
+-- 7:XT - Master Tinkering Tools Bonus (Ref 96646)
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96646, 3575, 12.5, 43, 0, 1, 1, 'Bonus from Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96646, 3860, 12.5, 43, 0, 1, 1, 'Bonus from Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96646, 4375, 10.0, 43, 0, 1, 3, 'Bonus from Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96646, 4377, 12.5, 43, 0, 1, 1, 'Bonus from Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96646, 7191, 10.0, 43, 0, 1, 1, 'Bonus from Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96646, 10505, 12.5, 43, 0, 1, 1, 'Bonus from Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96646, 10558, 10.0, 43, 0, 1, 1, 'Bonus from Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96646, 10559, 10.0, 43, 0, 1, 1, 'Bonus from Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96646, 10561, 10.0, 43, 0, 1, 1, 'Bonus from Master Tinkering Tools');
+
+-- 7:XT - Grand Master Tinkering Tools Bonus (Ref 96647)
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96647, 3575, 12.5, 44, 0, 1, 1, 'Bonus from Grand Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96647, 3860, 12.5, 44, 0, 1, 1, 'Bonus from Grand Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96647, 4375, 10.0, 44, 0, 1, 3, 'Bonus from Grand Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96647, 4377, 12.5, 44, 0, 1, 1, 'Bonus from Grand Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96647, 7191, 10.0, 44, 0, 1, 1, 'Bonus from Grand Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96647, 10505, 12.5, 44, 0, 1, 1, 'Bonus from Grand Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96647, 10558, 10.0, 44, 0, 1, 1, 'Bonus from Grand Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96647, 10559, 10.0, 44, 0, 1, 1, 'Bonus from Grand Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96647, 10561, 10.0, 44, 0, 1, 1, 'Bonus from Grand Master Tinkering Tools');
+
+
+-- Heroic Molten War Golem (Entry: 100033)
+-- Heroic Molten War Golem - Journeyman Tinkering Tools Bonus (Ref 96648)
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96648, 12359, 25.0, 41, 0, 1, 1, 'Bonus from Journeyman Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96648, 15992, 25.0, 41, 0, 1, 1, 'Bonus from Journeyman Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96648, 15994, 25.0, 41, 0, 1, 3, 'Bonus from Journeyman Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96648, 16000, 25.0, 41, 0, 1, 1, 'Bonus from Journeyman Tinkering Tools');
+
+-- Heroic Molten War Golem - Artisan Tinkering Tools Bonus (Ref 96649)
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96649, 12359, 25.0, 42, 0, 1, 1, 'Bonus from Artisan Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96649, 15992, 25.0, 42, 0, 1, 1, 'Bonus from Artisan Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96649, 15994, 25.0, 42, 0, 1, 3, 'Bonus from Artisan Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96649, 16000, 25.0, 42, 0, 1, 1, 'Bonus from Artisan Tinkering Tools');
+
+-- Heroic Molten War Golem - Master Tinkering Tools Bonus (Ref 96650)
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96650, 12359, 25.0, 43, 0, 1, 1, 'Bonus from Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96650, 15992, 25.0, 43, 0, 1, 1, 'Bonus from Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96650, 15994, 25.0, 43, 0, 1, 3, 'Bonus from Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96650, 16000, 25.0, 43, 0, 1, 1, 'Bonus from Master Tinkering Tools');
+
+-- Heroic Molten War Golem - Grand Master Tinkering Tools Bonus (Ref 96651)
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96651, 12359, 25.0, 44, 0, 1, 1, 'Bonus from Grand Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96651, 15992, 25.0, 44, 0, 1, 1, 'Bonus from Grand Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96651, 15994, 25.0, 44, 0, 1, 3, 'Bonus from Grand Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96651, 16000, 25.0, 44, 0, 1, 1, 'Bonus from Grand Master Tinkering Tools');
+
+
+-- Ar'kelos (Entry: 100034)
+-- Ar'kelos - Journeyman Tinkering Tools Bonus (Ref 96652)
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96652, 22574, 14.493, 41, 0, 1, 3, 'Bonus from Journeyman Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96652, 23445, 36.231, 41, 0, 1, 3, 'Bonus from Journeyman Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96652, 23446, 36.232, 41, 0, 1, 3, 'Bonus from Journeyman Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96652, 23781, 3.623, 41, 0, 1, 4, 'Bonus from Journeyman Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96652, 23782, 3.623, 41, 0, 1, 1, 'Bonus from Journeyman Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96652, 23783, 3.623, 41, 0, 1, 3, 'Bonus from Journeyman Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96652, 23784, 0.725, 41, 0, 1, 1, 'Bonus from Journeyman Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96652, 23785, 0.725, 41, 0, 1, 1, 'Bonus from Journeyman Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96652, 23787, 0.725, 41, 0, 1, 1, 'Bonus from Journeyman Tinkering Tools');
+
+-- Ar'kelos - Artisan Tinkering Tools Bonus (Ref 96653)
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96653, 22574, 14.493, 42, 0, 1, 3, 'Bonus from Artisan Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96653, 23445, 36.231, 42, 0, 1, 3, 'Bonus from Artisan Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96653, 23446, 36.232, 42, 0, 1, 3, 'Bonus from Artisan Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96653, 23781, 3.623, 42, 0, 1, 4, 'Bonus from Artisan Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96653, 23782, 3.623, 42, 0, 1, 1, 'Bonus from Artisan Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96653, 23783, 3.623, 42, 0, 1, 3, 'Bonus from Artisan Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96653, 23784, 0.725, 42, 0, 1, 1, 'Bonus from Artisan Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96653, 23785, 0.725, 42, 0, 1, 1, 'Bonus from Artisan Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96653, 23787, 0.725, 42, 0, 1, 1, 'Bonus from Artisan Tinkering Tools');
+
+-- Ar'kelos - Master Tinkering Tools Bonus (Ref 96654)
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96654, 22574, 14.493, 43, 0, 1, 3, 'Bonus from Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96654, 23445, 36.231, 43, 0, 1, 3, 'Bonus from Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96654, 23446, 36.232, 43, 0, 1, 3, 'Bonus from Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96654, 23781, 3.623, 43, 0, 1, 4, 'Bonus from Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96654, 23782, 3.623, 43, 0, 1, 1, 'Bonus from Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96654, 23783, 3.623, 43, 0, 1, 3, 'Bonus from Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96654, 23784, 0.725, 43, 0, 1, 1, 'Bonus from Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96654, 23785, 0.725, 43, 0, 1, 1, 'Bonus from Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96654, 23787, 0.725, 43, 0, 1, 1, 'Bonus from Master Tinkering Tools');
+
+-- Ar'kelos - Grand Master Tinkering Tools Bonus (Ref 96655)
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96655, 22574, 14.493, 44, 0, 1, 3, 'Bonus from Grand Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96655, 23445, 36.231, 44, 0, 1, 3, 'Bonus from Grand Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96655, 23446, 36.232, 44, 0, 1, 3, 'Bonus from Grand Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96655, 23781, 3.623, 44, 0, 1, 4, 'Bonus from Grand Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96655, 23782, 3.623, 44, 0, 1, 1, 'Bonus from Grand Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96655, 23783, 3.623, 44, 0, 1, 3, 'Bonus from Grand Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96655, 23784, 0.725, 44, 0, 1, 1, 'Bonus from Grand Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96655, 23785, 0.725, 44, 0, 1, 1, 'Bonus from Grand Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96655, 23787, 0.725, 44, 0, 1, 1, 'Bonus from Grand Master Tinkering Tools');
+
+
+-- Arcane Protector (Entry: 100035)
+-- Arcane Protector - Journeyman Tinkering Tools Bonus (Ref 96656)
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96656, 22574, 20.979, 41, 0, 1, 3, 'Bonus from Journeyman Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96656, 23446, 62.938, 41, 0, 1, 3, 'Bonus from Journeyman Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96656, 23449, 6.993, 41, 0, 1, 1, 'Bonus from Journeyman Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96656, 23781, 6.993, 41, 0, 1, 4, 'Bonus from Journeyman Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96656, 23784, 0.699, 41, 0, 1, 1, 'Bonus from Journeyman Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96656, 23785, 0.699, 41, 0, 1, 1, 'Bonus from Journeyman Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96656, 23786, 0.699, 41, 0, 1, 1, 'Bonus from Journeyman Tinkering Tools');
+
+-- Arcane Protector - Artisan Tinkering Tools Bonus (Ref 96657)
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96657, 22574, 20.979, 42, 0, 1, 3, 'Bonus from Artisan Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96657, 23446, 62.938, 42, 0, 1, 3, 'Bonus from Artisan Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96657, 23449, 6.993, 42, 0, 1, 1, 'Bonus from Artisan Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96657, 23781, 6.993, 42, 0, 1, 4, 'Bonus from Artisan Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96657, 23784, 0.699, 42, 0, 1, 1, 'Bonus from Artisan Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96657, 23785, 0.699, 42, 0, 1, 1, 'Bonus from Artisan Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96657, 23786, 0.699, 42, 0, 1, 1, 'Bonus from Artisan Tinkering Tools');
+
+-- Arcane Protector - Master Tinkering Tools Bonus (Ref 96658)
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96658, 22574, 20.979, 43, 0, 1, 3, 'Bonus from Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96658, 23446, 62.938, 43, 0, 1, 3, 'Bonus from Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96658, 23449, 6.993, 43, 0, 1, 1, 'Bonus from Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96658, 23781, 6.993, 43, 0, 1, 4, 'Bonus from Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96658, 23784, 0.699, 43, 0, 1, 1, 'Bonus from Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96658, 23785, 0.699, 43, 0, 1, 1, 'Bonus from Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96658, 23786, 0.699, 43, 0, 1, 1, 'Bonus from Master Tinkering Tools');
+
+-- Arcane Protector - Grand Master Tinkering Tools Bonus (Ref 96659)
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96659, 22574, 20.979, 44, 0, 1, 3, 'Bonus from Grand Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96659, 23446, 62.938, 44, 0, 1, 3, 'Bonus from Grand Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96659, 23449, 6.993, 44, 0, 1, 1, 'Bonus from Grand Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96659, 23781, 6.993, 44, 0, 1, 4, 'Bonus from Grand Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96659, 23784, 0.699, 44, 0, 1, 1, 'Bonus from Grand Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96659, 23785, 0.699, 44, 0, 1, 1, 'Bonus from Grand Master Tinkering Tools');
+INSERT INTO reference_loot_template (Entry, Item, Chance, GroupId, QuestRequired, MinCount, MaxCount, Comment) VALUES
+    (96659, 23786, 0.699, 44, 0, 1, 1, 'Bonus from Grand Master Tinkering Tools');
+
+
+-- Link Engineering creature references to skinning_loot_template
+
+INSERT INTO skinning_loot_template (Entry, Item, Reference, Chance, QuestRequired, LootMode, GroupId, MinCount, MaxCount, Comment) VALUES
+    (27641, 21000, 96600, 10, 0, 1, 0, 1, 1, 'Journeyman Tinkering Tools Bonus');
+INSERT INTO skinning_loot_template (Entry, Item, Reference, Chance, QuestRequired, LootMode, GroupId, MinCount, MaxCount, Comment) VALUES
+    (27641, 21001, 96601, 20, 0, 1, 0, 1, 1, 'Artisan Tinkering Tools Bonus');
+INSERT INTO skinning_loot_template (Entry, Item, Reference, Chance, QuestRequired, LootMode, GroupId, MinCount, MaxCount, Comment) VALUES
+    (27641, 21002, 96602, 30, 0, 1, 0, 1, 1, 'Master Tinkering Tools Bonus');
+INSERT INTO skinning_loot_template (Entry, Item, Reference, Chance, QuestRequired, LootMode, GroupId, MinCount, MaxCount, Comment) VALUES
+    (27641, 21003, 96603, 40, 0, 1, 0, 1, 1, 'Grand Master Tinkering Tools Bonus');
+
+INSERT INTO skinning_loot_template (Entry, Item, Reference, Chance, QuestRequired, LootMode, GroupId, MinCount, MaxCount, Comment) VALUES
+    (29380, 21004, 96604, 10, 0, 1, 0, 1, 1, 'Journeyman Tinkering Tools Bonus');
+INSERT INTO skinning_loot_template (Entry, Item, Reference, Chance, QuestRequired, LootMode, GroupId, MinCount, MaxCount, Comment) VALUES
+    (29380, 21005, 96605, 20, 0, 1, 0, 1, 1, 'Artisan Tinkering Tools Bonus');
+INSERT INTO skinning_loot_template (Entry, Item, Reference, Chance, QuestRequired, LootMode, GroupId, MinCount, MaxCount, Comment) VALUES
+    (29380, 21006, 96606, 30, 0, 1, 0, 1, 1, 'Master Tinkering Tools Bonus');
+INSERT INTO skinning_loot_template (Entry, Item, Reference, Chance, QuestRequired, LootMode, GroupId, MinCount, MaxCount, Comment) VALUES
+    (29380, 21007, 96607, 40, 0, 1, 0, 1, 1, 'Grand Master Tinkering Tools Bonus');
+
+INSERT INTO skinning_loot_template (Entry, Item, Reference, Chance, QuestRequired, LootMode, GroupId, MinCount, MaxCount, Comment) VALUES
+    (29724, 21008, 96608, 10, 0, 1, 0, 1, 1, 'Journeyman Tinkering Tools Bonus');
+INSERT INTO skinning_loot_template (Entry, Item, Reference, Chance, QuestRequired, LootMode, GroupId, MinCount, MaxCount, Comment) VALUES
+    (29724, 21009, 96609, 20, 0, 1, 0, 1, 1, 'Artisan Tinkering Tools Bonus');
+INSERT INTO skinning_loot_template (Entry, Item, Reference, Chance, QuestRequired, LootMode, GroupId, MinCount, MaxCount, Comment) VALUES
+    (29724, 21010, 96610, 30, 0, 1, 0, 1, 1, 'Master Tinkering Tools Bonus');
+INSERT INTO skinning_loot_template (Entry, Item, Reference, Chance, QuestRequired, LootMode, GroupId, MinCount, MaxCount, Comment) VALUES
+    (29724, 21011, 96611, 40, 0, 1, 0, 1, 1, 'Grand Master Tinkering Tools Bonus');
+
+INSERT INTO skinning_loot_template (Entry, Item, Reference, Chance, QuestRequired, LootMode, GroupId, MinCount, MaxCount, Comment) VALUES
+    (29725, 21012, 96612, 10, 0, 1, 0, 1, 1, 'Journeyman Tinkering Tools Bonus');
+INSERT INTO skinning_loot_template (Entry, Item, Reference, Chance, QuestRequired, LootMode, GroupId, MinCount, MaxCount, Comment) VALUES
+    (29725, 21013, 96613, 20, 0, 1, 0, 1, 1, 'Artisan Tinkering Tools Bonus');
+INSERT INTO skinning_loot_template (Entry, Item, Reference, Chance, QuestRequired, LootMode, GroupId, MinCount, MaxCount, Comment) VALUES
+    (29725, 21014, 96614, 30, 0, 1, 0, 1, 1, 'Master Tinkering Tools Bonus');
+INSERT INTO skinning_loot_template (Entry, Item, Reference, Chance, QuestRequired, LootMode, GroupId, MinCount, MaxCount, Comment) VALUES
+    (29725, 21015, 96615, 40, 0, 1, 0, 1, 1, 'Grand Master Tinkering Tools Bonus');
+
+INSERT INTO skinning_loot_template (Entry, Item, Reference, Chance, QuestRequired, LootMode, GroupId, MinCount, MaxCount, Comment) VALUES
+    (29726, 21016, 96616, 10, 0, 1, 0, 1, 1, 'Journeyman Tinkering Tools Bonus');
+INSERT INTO skinning_loot_template (Entry, Item, Reference, Chance, QuestRequired, LootMode, GroupId, MinCount, MaxCount, Comment) VALUES
+    (29726, 21017, 96617, 20, 0, 1, 0, 1, 1, 'Artisan Tinkering Tools Bonus');
+INSERT INTO skinning_loot_template (Entry, Item, Reference, Chance, QuestRequired, LootMode, GroupId, MinCount, MaxCount, Comment) VALUES
+    (29726, 21018, 96618, 30, 0, 1, 0, 1, 1, 'Master Tinkering Tools Bonus');
+INSERT INTO skinning_loot_template (Entry, Item, Reference, Chance, QuestRequired, LootMode, GroupId, MinCount, MaxCount, Comment) VALUES
+    (29726, 21019, 96619, 40, 0, 1, 0, 1, 1, 'Grand Master Tinkering Tools Bonus');
+
+INSERT INTO skinning_loot_template (Entry, Item, Reference, Chance, QuestRequired, LootMode, GroupId, MinCount, MaxCount, Comment) VALUES
+    (29727, 21020, 96620, 10, 0, 1, 0, 1, 1, 'Journeyman Tinkering Tools Bonus');
+INSERT INTO skinning_loot_template (Entry, Item, Reference, Chance, QuestRequired, LootMode, GroupId, MinCount, MaxCount, Comment) VALUES
+    (29727, 21021, 96621, 20, 0, 1, 0, 1, 1, 'Artisan Tinkering Tools Bonus');
+INSERT INTO skinning_loot_template (Entry, Item, Reference, Chance, QuestRequired, LootMode, GroupId, MinCount, MaxCount, Comment) VALUES
+    (29727, 21022, 96622, 30, 0, 1, 0, 1, 1, 'Master Tinkering Tools Bonus');
+INSERT INTO skinning_loot_template (Entry, Item, Reference, Chance, QuestRequired, LootMode, GroupId, MinCount, MaxCount, Comment) VALUES
+    (29727, 21023, 96623, 40, 0, 1, 0, 1, 1, 'Grand Master Tinkering Tools Bonus');
+
+INSERT INTO skinning_loot_template (Entry, Item, Reference, Chance, QuestRequired, LootMode, GroupId, MinCount, MaxCount, Comment) VALUES
+    (29728, 21024, 96624, 10, 0, 1, 0, 1, 1, 'Journeyman Tinkering Tools Bonus');
+INSERT INTO skinning_loot_template (Entry, Item, Reference, Chance, QuestRequired, LootMode, GroupId, MinCount, MaxCount, Comment) VALUES
+    (29728, 21025, 96625, 20, 0, 1, 0, 1, 1, 'Artisan Tinkering Tools Bonus');
+INSERT INTO skinning_loot_template (Entry, Item, Reference, Chance, QuestRequired, LootMode, GroupId, MinCount, MaxCount, Comment) VALUES
+    (29728, 21026, 96626, 30, 0, 1, 0, 1, 1, 'Master Tinkering Tools Bonus');
+INSERT INTO skinning_loot_template (Entry, Item, Reference, Chance, QuestRequired, LootMode, GroupId, MinCount, MaxCount, Comment) VALUES
+    (29728, 21027, 96627, 40, 0, 1, 0, 1, 1, 'Grand Master Tinkering Tools Bonus');
+
+INSERT INTO skinning_loot_template (Entry, Item, Reference, Chance, QuestRequired, LootMode, GroupId, MinCount, MaxCount, Comment) VALUES
+    (29729, 21028, 96628, 10, 0, 1, 0, 1, 1, 'Journeyman Tinkering Tools Bonus');
+INSERT INTO skinning_loot_template (Entry, Item, Reference, Chance, QuestRequired, LootMode, GroupId, MinCount, MaxCount, Comment) VALUES
+    (29729, 21029, 96629, 20, 0, 1, 0, 1, 1, 'Artisan Tinkering Tools Bonus');
+INSERT INTO skinning_loot_template (Entry, Item, Reference, Chance, QuestRequired, LootMode, GroupId, MinCount, MaxCount, Comment) VALUES
+    (29729, 21030, 96630, 30, 0, 1, 0, 1, 1, 'Master Tinkering Tools Bonus');
+INSERT INTO skinning_loot_template (Entry, Item, Reference, Chance, QuestRequired, LootMode, GroupId, MinCount, MaxCount, Comment) VALUES
+    (29729, 21031, 96631, 40, 0, 1, 0, 1, 1, 'Grand Master Tinkering Tools Bonus');
+
+INSERT INTO skinning_loot_template (Entry, Item, Reference, Chance, QuestRequired, LootMode, GroupId, MinCount, MaxCount, Comment) VALUES
+    (29730, 21032, 96632, 10, 0, 1, 0, 1, 1, 'Journeyman Tinkering Tools Bonus');
+INSERT INTO skinning_loot_template (Entry, Item, Reference, Chance, QuestRequired, LootMode, GroupId, MinCount, MaxCount, Comment) VALUES
+    (29730, 21033, 96633, 20, 0, 1, 0, 1, 1, 'Artisan Tinkering Tools Bonus');
+INSERT INTO skinning_loot_template (Entry, Item, Reference, Chance, QuestRequired, LootMode, GroupId, MinCount, MaxCount, Comment) VALUES
+    (29730, 21034, 96634, 30, 0, 1, 0, 1, 1, 'Master Tinkering Tools Bonus');
+INSERT INTO skinning_loot_template (Entry, Item, Reference, Chance, QuestRequired, LootMode, GroupId, MinCount, MaxCount, Comment) VALUES
+    (29730, 21035, 96635, 40, 0, 1, 0, 1, 1, 'Grand Master Tinkering Tools Bonus');
+
+INSERT INTO skinning_loot_template (Entry, Item, Reference, Chance, QuestRequired, LootMode, GroupId, MinCount, MaxCount, Comment) VALUES
+    (100030, 21036, 96636, 10, 0, 1, 0, 1, 1, 'Journeyman Tinkering Tools Bonus');
+INSERT INTO skinning_loot_template (Entry, Item, Reference, Chance, QuestRequired, LootMode, GroupId, MinCount, MaxCount, Comment) VALUES
+    (100030, 21037, 96637, 20, 0, 1, 0, 1, 1, 'Artisan Tinkering Tools Bonus');
+INSERT INTO skinning_loot_template (Entry, Item, Reference, Chance, QuestRequired, LootMode, GroupId, MinCount, MaxCount, Comment) VALUES
+    (100030, 21038, 96638, 30, 0, 1, 0, 1, 1, 'Master Tinkering Tools Bonus');
+INSERT INTO skinning_loot_template (Entry, Item, Reference, Chance, QuestRequired, LootMode, GroupId, MinCount, MaxCount, Comment) VALUES
+    (100030, 21039, 96639, 40, 0, 1, 0, 1, 1, 'Grand Master Tinkering Tools Bonus');
+
+INSERT INTO skinning_loot_template (Entry, Item, Reference, Chance, QuestRequired, LootMode, GroupId, MinCount, MaxCount, Comment) VALUES
+    (100031, 21040, 96640, 10, 0, 1, 0, 1, 1, 'Journeyman Tinkering Tools Bonus');
+INSERT INTO skinning_loot_template (Entry, Item, Reference, Chance, QuestRequired, LootMode, GroupId, MinCount, MaxCount, Comment) VALUES
+    (100031, 21041, 96641, 20, 0, 1, 0, 1, 1, 'Artisan Tinkering Tools Bonus');
+INSERT INTO skinning_loot_template (Entry, Item, Reference, Chance, QuestRequired, LootMode, GroupId, MinCount, MaxCount, Comment) VALUES
+    (100031, 21042, 96642, 30, 0, 1, 0, 1, 1, 'Master Tinkering Tools Bonus');
+INSERT INTO skinning_loot_template (Entry, Item, Reference, Chance, QuestRequired, LootMode, GroupId, MinCount, MaxCount, Comment) VALUES
+    (100031, 21043, 96643, 40, 0, 1, 0, 1, 1, 'Grand Master Tinkering Tools Bonus');
+
+INSERT INTO skinning_loot_template (Entry, Item, Reference, Chance, QuestRequired, LootMode, GroupId, MinCount, MaxCount, Comment) VALUES
+    (100032, 21044, 96644, 10, 0, 1, 0, 1, 1, 'Journeyman Tinkering Tools Bonus');
+INSERT INTO skinning_loot_template (Entry, Item, Reference, Chance, QuestRequired, LootMode, GroupId, MinCount, MaxCount, Comment) VALUES
+    (100032, 21045, 96645, 20, 0, 1, 0, 1, 1, 'Artisan Tinkering Tools Bonus');
+INSERT INTO skinning_loot_template (Entry, Item, Reference, Chance, QuestRequired, LootMode, GroupId, MinCount, MaxCount, Comment) VALUES
+    (100032, 21046, 96646, 30, 0, 1, 0, 1, 1, 'Master Tinkering Tools Bonus');
+INSERT INTO skinning_loot_template (Entry, Item, Reference, Chance, QuestRequired, LootMode, GroupId, MinCount, MaxCount, Comment) VALUES
+    (100032, 21047, 96647, 40, 0, 1, 0, 1, 1, 'Grand Master Tinkering Tools Bonus');
+
+INSERT INTO skinning_loot_template (Entry, Item, Reference, Chance, QuestRequired, LootMode, GroupId, MinCount, MaxCount, Comment) VALUES
+    (100033, 21048, 96648, 10, 0, 1, 0, 1, 1, 'Journeyman Tinkering Tools Bonus');
+INSERT INTO skinning_loot_template (Entry, Item, Reference, Chance, QuestRequired, LootMode, GroupId, MinCount, MaxCount, Comment) VALUES
+    (100033, 21049, 96649, 20, 0, 1, 0, 1, 1, 'Artisan Tinkering Tools Bonus');
+INSERT INTO skinning_loot_template (Entry, Item, Reference, Chance, QuestRequired, LootMode, GroupId, MinCount, MaxCount, Comment) VALUES
+    (100033, 21050, 96650, 30, 0, 1, 0, 1, 1, 'Master Tinkering Tools Bonus');
+INSERT INTO skinning_loot_template (Entry, Item, Reference, Chance, QuestRequired, LootMode, GroupId, MinCount, MaxCount, Comment) VALUES
+    (100033, 21051, 96651, 40, 0, 1, 0, 1, 1, 'Grand Master Tinkering Tools Bonus');
+
+INSERT INTO skinning_loot_template (Entry, Item, Reference, Chance, QuestRequired, LootMode, GroupId, MinCount, MaxCount, Comment) VALUES
+    (100034, 21052, 96652, 10, 0, 1, 0, 1, 1, 'Journeyman Tinkering Tools Bonus');
+INSERT INTO skinning_loot_template (Entry, Item, Reference, Chance, QuestRequired, LootMode, GroupId, MinCount, MaxCount, Comment) VALUES
+    (100034, 21053, 96653, 20, 0, 1, 0, 1, 1, 'Artisan Tinkering Tools Bonus');
+INSERT INTO skinning_loot_template (Entry, Item, Reference, Chance, QuestRequired, LootMode, GroupId, MinCount, MaxCount, Comment) VALUES
+    (100034, 21054, 96654, 30, 0, 1, 0, 1, 1, 'Master Tinkering Tools Bonus');
+INSERT INTO skinning_loot_template (Entry, Item, Reference, Chance, QuestRequired, LootMode, GroupId, MinCount, MaxCount, Comment) VALUES
+    (100034, 21055, 96655, 40, 0, 1, 0, 1, 1, 'Grand Master Tinkering Tools Bonus');
+
+INSERT INTO skinning_loot_template (Entry, Item, Reference, Chance, QuestRequired, LootMode, GroupId, MinCount, MaxCount, Comment) VALUES
+    (100035, 21056, 96656, 10, 0, 1, 0, 1, 1, 'Journeyman Tinkering Tools Bonus');
+INSERT INTO skinning_loot_template (Entry, Item, Reference, Chance, QuestRequired, LootMode, GroupId, MinCount, MaxCount, Comment) VALUES
+    (100035, 21057, 96657, 20, 0, 1, 0, 1, 1, 'Artisan Tinkering Tools Bonus');
+INSERT INTO skinning_loot_template (Entry, Item, Reference, Chance, QuestRequired, LootMode, GroupId, MinCount, MaxCount, Comment) VALUES
+    (100035, 21058, 96658, 30, 0, 1, 0, 1, 1, 'Master Tinkering Tools Bonus');
+INSERT INTO skinning_loot_template (Entry, Item, Reference, Chance, QuestRequired, LootMode, GroupId, MinCount, MaxCount, Comment) VALUES
+    (100035, 21059, 96659, 40, 0, 1, 0, 1, 1, 'Grand Master Tinkering Tools Bonus');
+
+-- Engineering creature conditions (per-item with mutual exclusion)
+
+-- Centrifuge Construct - Journeyman Tinkering Tools conditions (Ref 96600)
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96600, 36813, 0, 0, 1, 0, 91214, 0, 0, 0, 'Journeyman Tinkering Tools - Centrifuge Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96600, 36813, 0, 0, 1, 0, 91215, 0, 0, 1, 'Block Journeyman if Artisan active - Centrifuge Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96600, 36813, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Journeyman if Master active - Centrifuge Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96600, 36813, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Journeyman if Grand Master active - Centrifuge Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96600, 39681, 0, 0, 1, 0, 91214, 0, 0, 0, 'Journeyman Tinkering Tools - Centrifuge Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96600, 39681, 0, 0, 1, 0, 91215, 0, 0, 1, 'Block Journeyman if Artisan active - Centrifuge Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96600, 39681, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Journeyman if Master active - Centrifuge Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96600, 39681, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Journeyman if Grand Master active - Centrifuge Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96600, 39682, 0, 0, 1, 0, 91214, 0, 0, 0, 'Journeyman Tinkering Tools - Centrifuge Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96600, 39682, 0, 0, 1, 0, 91215, 0, 0, 1, 'Block Journeyman if Artisan active - Centrifuge Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96600, 39682, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Journeyman if Master active - Centrifuge Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96600, 39682, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Journeyman if Grand Master active - Centrifuge Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96600, 39684, 0, 0, 1, 0, 91214, 0, 0, 0, 'Journeyman Tinkering Tools - Centrifuge Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96600, 39684, 0, 0, 1, 0, 91215, 0, 0, 1, 'Block Journeyman if Artisan active - Centrifuge Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96600, 39684, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Journeyman if Master active - Centrifuge Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96600, 39684, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Journeyman if Grand Master active - Centrifuge Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96600, 39685, 0, 0, 1, 0, 91214, 0, 0, 0, 'Journeyman Tinkering Tools - Centrifuge Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96600, 39685, 0, 0, 1, 0, 91215, 0, 0, 1, 'Block Journeyman if Artisan active - Centrifuge Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96600, 39685, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Journeyman if Master active - Centrifuge Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96600, 39685, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Journeyman if Grand Master active - Centrifuge Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96600, 39690, 0, 0, 1, 0, 91214, 0, 0, 0, 'Journeyman Tinkering Tools - Centrifuge Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96600, 39690, 0, 0, 1, 0, 91215, 0, 0, 1, 'Block Journeyman if Artisan active - Centrifuge Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96600, 39690, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Journeyman if Master active - Centrifuge Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96600, 39690, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Journeyman if Grand Master active - Centrifuge Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96600, 41337, 0, 0, 1, 0, 91214, 0, 0, 0, 'Journeyman Tinkering Tools - Centrifuge Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96600, 41337, 0, 0, 1, 0, 91215, 0, 0, 1, 'Block Journeyman if Artisan active - Centrifuge Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96600, 41337, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Journeyman if Master active - Centrifuge Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96600, 41337, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Journeyman if Grand Master active - Centrifuge Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96600, 41338, 0, 0, 1, 0, 91214, 0, 0, 0, 'Journeyman Tinkering Tools - Centrifuge Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96600, 41338, 0, 0, 1, 0, 91215, 0, 0, 1, 'Block Journeyman if Artisan active - Centrifuge Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96600, 41338, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Journeyman if Master active - Centrifuge Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96600, 41338, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Journeyman if Grand Master active - Centrifuge Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96600, 49050, 0, 0, 1, 0, 91214, 0, 0, 0, 'Journeyman Tinkering Tools - Centrifuge Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96600, 49050, 0, 0, 1, 0, 91215, 0, 0, 1, 'Block Journeyman if Artisan active - Centrifuge Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96600, 49050, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Journeyman if Master active - Centrifuge Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96600, 49050, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Journeyman if Grand Master active - Centrifuge Construct');
+
+-- Centrifuge Construct - Artisan Tinkering Tools conditions (Ref 96601)
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96601, 36813, 0, 0, 1, 0, 91215, 0, 0, 0, 'Artisan Tinkering Tools - Centrifuge Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96601, 36813, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Artisan if Master active - Centrifuge Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96601, 36813, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Artisan if Grand Master active - Centrifuge Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96601, 39681, 0, 0, 1, 0, 91215, 0, 0, 0, 'Artisan Tinkering Tools - Centrifuge Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96601, 39681, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Artisan if Master active - Centrifuge Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96601, 39681, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Artisan if Grand Master active - Centrifuge Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96601, 39682, 0, 0, 1, 0, 91215, 0, 0, 0, 'Artisan Tinkering Tools - Centrifuge Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96601, 39682, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Artisan if Master active - Centrifuge Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96601, 39682, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Artisan if Grand Master active - Centrifuge Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96601, 39684, 0, 0, 1, 0, 91215, 0, 0, 0, 'Artisan Tinkering Tools - Centrifuge Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96601, 39684, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Artisan if Master active - Centrifuge Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96601, 39684, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Artisan if Grand Master active - Centrifuge Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96601, 39685, 0, 0, 1, 0, 91215, 0, 0, 0, 'Artisan Tinkering Tools - Centrifuge Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96601, 39685, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Artisan if Master active - Centrifuge Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96601, 39685, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Artisan if Grand Master active - Centrifuge Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96601, 39690, 0, 0, 1, 0, 91215, 0, 0, 0, 'Artisan Tinkering Tools - Centrifuge Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96601, 39690, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Artisan if Master active - Centrifuge Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96601, 39690, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Artisan if Grand Master active - Centrifuge Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96601, 41337, 0, 0, 1, 0, 91215, 0, 0, 0, 'Artisan Tinkering Tools - Centrifuge Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96601, 41337, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Artisan if Master active - Centrifuge Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96601, 41337, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Artisan if Grand Master active - Centrifuge Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96601, 41338, 0, 0, 1, 0, 91215, 0, 0, 0, 'Artisan Tinkering Tools - Centrifuge Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96601, 41338, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Artisan if Master active - Centrifuge Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96601, 41338, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Artisan if Grand Master active - Centrifuge Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96601, 49050, 0, 0, 1, 0, 91215, 0, 0, 0, 'Artisan Tinkering Tools - Centrifuge Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96601, 49050, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Artisan if Master active - Centrifuge Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96601, 49050, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Artisan if Grand Master active - Centrifuge Construct');
+
+-- Centrifuge Construct - Master Tinkering Tools conditions (Ref 96602)
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96602, 36813, 0, 0, 1, 0, 91216, 0, 0, 0, 'Master Tinkering Tools - Centrifuge Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96602, 36813, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Master if Grand Master active - Centrifuge Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96602, 39681, 0, 0, 1, 0, 91216, 0, 0, 0, 'Master Tinkering Tools - Centrifuge Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96602, 39681, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Master if Grand Master active - Centrifuge Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96602, 39682, 0, 0, 1, 0, 91216, 0, 0, 0, 'Master Tinkering Tools - Centrifuge Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96602, 39682, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Master if Grand Master active - Centrifuge Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96602, 39684, 0, 0, 1, 0, 91216, 0, 0, 0, 'Master Tinkering Tools - Centrifuge Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96602, 39684, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Master if Grand Master active - Centrifuge Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96602, 39685, 0, 0, 1, 0, 91216, 0, 0, 0, 'Master Tinkering Tools - Centrifuge Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96602, 39685, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Master if Grand Master active - Centrifuge Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96602, 39690, 0, 0, 1, 0, 91216, 0, 0, 0, 'Master Tinkering Tools - Centrifuge Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96602, 39690, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Master if Grand Master active - Centrifuge Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96602, 41337, 0, 0, 1, 0, 91216, 0, 0, 0, 'Master Tinkering Tools - Centrifuge Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96602, 41337, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Master if Grand Master active - Centrifuge Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96602, 41338, 0, 0, 1, 0, 91216, 0, 0, 0, 'Master Tinkering Tools - Centrifuge Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96602, 41338, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Master if Grand Master active - Centrifuge Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96602, 49050, 0, 0, 1, 0, 91216, 0, 0, 0, 'Master Tinkering Tools - Centrifuge Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96602, 49050, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Master if Grand Master active - Centrifuge Construct');
+
+-- Centrifuge Construct - Grand Master Tinkering Tools conditions (Ref 96603)
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96603, 36813, 0, 0, 1, 0, 91217, 0, 0, 0, 'Grand Master Tinkering Tools - Centrifuge Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96603, 39681, 0, 0, 1, 0, 91217, 0, 0, 0, 'Grand Master Tinkering Tools - Centrifuge Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96603, 39682, 0, 0, 1, 0, 91217, 0, 0, 0, 'Grand Master Tinkering Tools - Centrifuge Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96603, 39684, 0, 0, 1, 0, 91217, 0, 0, 0, 'Grand Master Tinkering Tools - Centrifuge Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96603, 39685, 0, 0, 1, 0, 91217, 0, 0, 0, 'Grand Master Tinkering Tools - Centrifuge Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96603, 39690, 0, 0, 1, 0, 91217, 0, 0, 0, 'Grand Master Tinkering Tools - Centrifuge Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96603, 41337, 0, 0, 1, 0, 91217, 0, 0, 0, 'Grand Master Tinkering Tools - Centrifuge Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96603, 41338, 0, 0, 1, 0, 91217, 0, 0, 0, 'Grand Master Tinkering Tools - Centrifuge Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96603, 49050, 0, 0, 1, 0, 91217, 0, 0, 0, 'Grand Master Tinkering Tools - Centrifuge Construct');
+
+
+-- Stormforged War Golem - Journeyman Tinkering Tools conditions (Ref 96604)
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96604, 39681, 0, 0, 1, 0, 91214, 0, 0, 0, 'Journeyman Tinkering Tools - Stormforged War Golem');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96604, 39681, 0, 0, 1, 0, 91215, 0, 0, 1, 'Block Journeyman if Artisan active - Stormforged War Golem');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96604, 39681, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Journeyman if Master active - Stormforged War Golem');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96604, 39681, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Journeyman if Grand Master active - Stormforged War Golem');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96604, 39682, 0, 0, 1, 0, 91214, 0, 0, 0, 'Journeyman Tinkering Tools - Stormforged War Golem');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96604, 39682, 0, 0, 1, 0, 91215, 0, 0, 1, 'Block Journeyman if Artisan active - Stormforged War Golem');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96604, 39682, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Journeyman if Master active - Stormforged War Golem');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96604, 39682, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Journeyman if Grand Master active - Stormforged War Golem');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96604, 39690, 0, 0, 1, 0, 91214, 0, 0, 0, 'Journeyman Tinkering Tools - Stormforged War Golem');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96604, 39690, 0, 0, 1, 0, 91215, 0, 0, 1, 'Block Journeyman if Artisan active - Stormforged War Golem');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96604, 39690, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Journeyman if Master active - Stormforged War Golem');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96604, 39690, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Journeyman if Grand Master active - Stormforged War Golem');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96604, 41337, 0, 0, 1, 0, 91214, 0, 0, 0, 'Journeyman Tinkering Tools - Stormforged War Golem');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96604, 41337, 0, 0, 1, 0, 91215, 0, 0, 1, 'Block Journeyman if Artisan active - Stormforged War Golem');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96604, 41337, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Journeyman if Master active - Stormforged War Golem');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96604, 41337, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Journeyman if Grand Master active - Stormforged War Golem');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96604, 41338, 0, 0, 1, 0, 91214, 0, 0, 0, 'Journeyman Tinkering Tools - Stormforged War Golem');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96604, 41338, 0, 0, 1, 0, 91215, 0, 0, 1, 'Block Journeyman if Artisan active - Stormforged War Golem');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96604, 41338, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Journeyman if Master active - Stormforged War Golem');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96604, 41338, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Journeyman if Grand Master active - Stormforged War Golem');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96604, 49050, 0, 0, 1, 0, 91214, 0, 0, 0, 'Journeyman Tinkering Tools - Stormforged War Golem');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96604, 49050, 0, 0, 1, 0, 91215, 0, 0, 1, 'Block Journeyman if Artisan active - Stormforged War Golem');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96604, 49050, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Journeyman if Master active - Stormforged War Golem');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96604, 49050, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Journeyman if Grand Master active - Stormforged War Golem');
+
+-- Stormforged War Golem - Artisan Tinkering Tools conditions (Ref 96605)
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96605, 39681, 0, 0, 1, 0, 91215, 0, 0, 0, 'Artisan Tinkering Tools - Stormforged War Golem');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96605, 39681, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Artisan if Master active - Stormforged War Golem');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96605, 39681, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Artisan if Grand Master active - Stormforged War Golem');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96605, 39682, 0, 0, 1, 0, 91215, 0, 0, 0, 'Artisan Tinkering Tools - Stormforged War Golem');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96605, 39682, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Artisan if Master active - Stormforged War Golem');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96605, 39682, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Artisan if Grand Master active - Stormforged War Golem');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96605, 39690, 0, 0, 1, 0, 91215, 0, 0, 0, 'Artisan Tinkering Tools - Stormforged War Golem');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96605, 39690, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Artisan if Master active - Stormforged War Golem');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96605, 39690, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Artisan if Grand Master active - Stormforged War Golem');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96605, 41337, 0, 0, 1, 0, 91215, 0, 0, 0, 'Artisan Tinkering Tools - Stormforged War Golem');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96605, 41337, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Artisan if Master active - Stormforged War Golem');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96605, 41337, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Artisan if Grand Master active - Stormforged War Golem');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96605, 41338, 0, 0, 1, 0, 91215, 0, 0, 0, 'Artisan Tinkering Tools - Stormforged War Golem');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96605, 41338, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Artisan if Master active - Stormforged War Golem');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96605, 41338, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Artisan if Grand Master active - Stormforged War Golem');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96605, 49050, 0, 0, 1, 0, 91215, 0, 0, 0, 'Artisan Tinkering Tools - Stormforged War Golem');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96605, 49050, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Artisan if Master active - Stormforged War Golem');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96605, 49050, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Artisan if Grand Master active - Stormforged War Golem');
+
+-- Stormforged War Golem - Master Tinkering Tools conditions (Ref 96606)
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96606, 39681, 0, 0, 1, 0, 91216, 0, 0, 0, 'Master Tinkering Tools - Stormforged War Golem');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96606, 39681, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Master if Grand Master active - Stormforged War Golem');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96606, 39682, 0, 0, 1, 0, 91216, 0, 0, 0, 'Master Tinkering Tools - Stormforged War Golem');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96606, 39682, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Master if Grand Master active - Stormforged War Golem');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96606, 39690, 0, 0, 1, 0, 91216, 0, 0, 0, 'Master Tinkering Tools - Stormforged War Golem');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96606, 39690, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Master if Grand Master active - Stormforged War Golem');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96606, 41337, 0, 0, 1, 0, 91216, 0, 0, 0, 'Master Tinkering Tools - Stormforged War Golem');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96606, 41337, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Master if Grand Master active - Stormforged War Golem');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96606, 41338, 0, 0, 1, 0, 91216, 0, 0, 0, 'Master Tinkering Tools - Stormforged War Golem');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96606, 41338, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Master if Grand Master active - Stormforged War Golem');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96606, 49050, 0, 0, 1, 0, 91216, 0, 0, 0, 'Master Tinkering Tools - Stormforged War Golem');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96606, 49050, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Master if Grand Master active - Stormforged War Golem');
+
+-- Stormforged War Golem - Grand Master Tinkering Tools conditions (Ref 96607)
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96607, 39681, 0, 0, 1, 0, 91217, 0, 0, 0, 'Grand Master Tinkering Tools - Stormforged War Golem');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96607, 39682, 0, 0, 1, 0, 91217, 0, 0, 0, 'Grand Master Tinkering Tools - Stormforged War Golem');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96607, 39690, 0, 0, 1, 0, 91217, 0, 0, 0, 'Grand Master Tinkering Tools - Stormforged War Golem');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96607, 41337, 0, 0, 1, 0, 91217, 0, 0, 0, 'Grand Master Tinkering Tools - Stormforged War Golem');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96607, 41338, 0, 0, 1, 0, 91217, 0, 0, 0, 'Grand Master Tinkering Tools - Stormforged War Golem');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96607, 49050, 0, 0, 1, 0, 91217, 0, 0, 0, 'Grand Master Tinkering Tools - Stormforged War Golem');
+
+
+-- Library Guardian - Journeyman Tinkering Tools conditions (Ref 96608)
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96608, 39681, 0, 0, 1, 0, 91214, 0, 0, 0, 'Journeyman Tinkering Tools - Library Guardian');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96608, 39681, 0, 0, 1, 0, 91215, 0, 0, 1, 'Block Journeyman if Artisan active - Library Guardian');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96608, 39681, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Journeyman if Master active - Library Guardian');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96608, 39681, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Journeyman if Grand Master active - Library Guardian');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96608, 39682, 0, 0, 1, 0, 91214, 0, 0, 0, 'Journeyman Tinkering Tools - Library Guardian');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96608, 39682, 0, 0, 1, 0, 91215, 0, 0, 1, 'Block Journeyman if Artisan active - Library Guardian');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96608, 39682, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Journeyman if Master active - Library Guardian');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96608, 39682, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Journeyman if Grand Master active - Library Guardian');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96608, 39686, 0, 0, 1, 0, 91214, 0, 0, 0, 'Journeyman Tinkering Tools - Library Guardian');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96608, 39686, 0, 0, 1, 0, 91215, 0, 0, 1, 'Block Journeyman if Artisan active - Library Guardian');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96608, 39686, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Journeyman if Master active - Library Guardian');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96608, 39686, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Journeyman if Grand Master active - Library Guardian');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96608, 39690, 0, 0, 1, 0, 91214, 0, 0, 0, 'Journeyman Tinkering Tools - Library Guardian');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96608, 39690, 0, 0, 1, 0, 91215, 0, 0, 1, 'Block Journeyman if Artisan active - Library Guardian');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96608, 39690, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Journeyman if Master active - Library Guardian');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96608, 39690, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Journeyman if Grand Master active - Library Guardian');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96608, 41337, 0, 0, 1, 0, 91214, 0, 0, 0, 'Journeyman Tinkering Tools - Library Guardian');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96608, 41337, 0, 0, 1, 0, 91215, 0, 0, 1, 'Block Journeyman if Artisan active - Library Guardian');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96608, 41337, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Journeyman if Master active - Library Guardian');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96608, 41337, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Journeyman if Grand Master active - Library Guardian');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96608, 41338, 0, 0, 1, 0, 91214, 0, 0, 0, 'Journeyman Tinkering Tools - Library Guardian');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96608, 41338, 0, 0, 1, 0, 91215, 0, 0, 1, 'Block Journeyman if Artisan active - Library Guardian');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96608, 41338, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Journeyman if Master active - Library Guardian');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96608, 41338, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Journeyman if Grand Master active - Library Guardian');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96608, 49050, 0, 0, 1, 0, 91214, 0, 0, 0, 'Journeyman Tinkering Tools - Library Guardian');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96608, 49050, 0, 0, 1, 0, 91215, 0, 0, 1, 'Block Journeyman if Artisan active - Library Guardian');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96608, 49050, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Journeyman if Master active - Library Guardian');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96608, 49050, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Journeyman if Grand Master active - Library Guardian');
+
+-- Library Guardian - Artisan Tinkering Tools conditions (Ref 96609)
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96609, 39681, 0, 0, 1, 0, 91215, 0, 0, 0, 'Artisan Tinkering Tools - Library Guardian');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96609, 39681, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Artisan if Master active - Library Guardian');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96609, 39681, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Artisan if Grand Master active - Library Guardian');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96609, 39682, 0, 0, 1, 0, 91215, 0, 0, 0, 'Artisan Tinkering Tools - Library Guardian');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96609, 39682, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Artisan if Master active - Library Guardian');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96609, 39682, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Artisan if Grand Master active - Library Guardian');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96609, 39686, 0, 0, 1, 0, 91215, 0, 0, 0, 'Artisan Tinkering Tools - Library Guardian');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96609, 39686, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Artisan if Master active - Library Guardian');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96609, 39686, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Artisan if Grand Master active - Library Guardian');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96609, 39690, 0, 0, 1, 0, 91215, 0, 0, 0, 'Artisan Tinkering Tools - Library Guardian');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96609, 39690, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Artisan if Master active - Library Guardian');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96609, 39690, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Artisan if Grand Master active - Library Guardian');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96609, 41337, 0, 0, 1, 0, 91215, 0, 0, 0, 'Artisan Tinkering Tools - Library Guardian');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96609, 41337, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Artisan if Master active - Library Guardian');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96609, 41337, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Artisan if Grand Master active - Library Guardian');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96609, 41338, 0, 0, 1, 0, 91215, 0, 0, 0, 'Artisan Tinkering Tools - Library Guardian');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96609, 41338, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Artisan if Master active - Library Guardian');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96609, 41338, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Artisan if Grand Master active - Library Guardian');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96609, 49050, 0, 0, 1, 0, 91215, 0, 0, 0, 'Artisan Tinkering Tools - Library Guardian');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96609, 49050, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Artisan if Master active - Library Guardian');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96609, 49050, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Artisan if Grand Master active - Library Guardian');
+
+-- Library Guardian - Master Tinkering Tools conditions (Ref 96610)
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96610, 39681, 0, 0, 1, 0, 91216, 0, 0, 0, 'Master Tinkering Tools - Library Guardian');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96610, 39681, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Master if Grand Master active - Library Guardian');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96610, 39682, 0, 0, 1, 0, 91216, 0, 0, 0, 'Master Tinkering Tools - Library Guardian');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96610, 39682, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Master if Grand Master active - Library Guardian');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96610, 39686, 0, 0, 1, 0, 91216, 0, 0, 0, 'Master Tinkering Tools - Library Guardian');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96610, 39686, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Master if Grand Master active - Library Guardian');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96610, 39690, 0, 0, 1, 0, 91216, 0, 0, 0, 'Master Tinkering Tools - Library Guardian');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96610, 39690, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Master if Grand Master active - Library Guardian');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96610, 41337, 0, 0, 1, 0, 91216, 0, 0, 0, 'Master Tinkering Tools - Library Guardian');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96610, 41337, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Master if Grand Master active - Library Guardian');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96610, 41338, 0, 0, 1, 0, 91216, 0, 0, 0, 'Master Tinkering Tools - Library Guardian');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96610, 41338, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Master if Grand Master active - Library Guardian');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96610, 49050, 0, 0, 1, 0, 91216, 0, 0, 0, 'Master Tinkering Tools - Library Guardian');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96610, 49050, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Master if Grand Master active - Library Guardian');
+
+-- Library Guardian - Grand Master Tinkering Tools conditions (Ref 96611)
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96611, 39681, 0, 0, 1, 0, 91217, 0, 0, 0, 'Grand Master Tinkering Tools - Library Guardian');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96611, 39682, 0, 0, 1, 0, 91217, 0, 0, 0, 'Grand Master Tinkering Tools - Library Guardian');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96611, 39686, 0, 0, 1, 0, 91217, 0, 0, 0, 'Grand Master Tinkering Tools - Library Guardian');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96611, 39690, 0, 0, 1, 0, 91217, 0, 0, 0, 'Grand Master Tinkering Tools - Library Guardian');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96611, 41337, 0, 0, 1, 0, 91217, 0, 0, 0, 'Grand Master Tinkering Tools - Library Guardian');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96611, 41338, 0, 0, 1, 0, 91217, 0, 0, 0, 'Grand Master Tinkering Tools - Library Guardian');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96611, 49050, 0, 0, 1, 0, 91217, 0, 0, 0, 'Grand Master Tinkering Tools - Library Guardian');
+
+
+-- Flame Leviathan - Journeyman Tinkering Tools conditions (Ref 96612)
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96612, 35623, 0, 0, 1, 0, 91214, 0, 0, 0, 'Journeyman Tinkering Tools - Flame Leviathan');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96612, 35623, 0, 0, 1, 0, 91215, 0, 0, 1, 'Block Journeyman if Artisan active - Flame Leviathan');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96612, 35623, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Journeyman if Master active - Flame Leviathan');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96612, 35623, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Journeyman if Grand Master active - Flame Leviathan');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96612, 35624, 0, 0, 1, 0, 91214, 0, 0, 0, 'Journeyman Tinkering Tools - Flame Leviathan');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96612, 35624, 0, 0, 1, 0, 91215, 0, 0, 1, 'Block Journeyman if Artisan active - Flame Leviathan');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96612, 35624, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Journeyman if Master active - Flame Leviathan');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96612, 35624, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Journeyman if Grand Master active - Flame Leviathan');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96612, 35627, 0, 0, 1, 0, 91214, 0, 0, 0, 'Journeyman Tinkering Tools - Flame Leviathan');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96612, 35627, 0, 0, 1, 0, 91215, 0, 0, 1, 'Block Journeyman if Artisan active - Flame Leviathan');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96612, 35627, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Journeyman if Master active - Flame Leviathan');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96612, 35627, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Journeyman if Grand Master active - Flame Leviathan');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96612, 36860, 0, 0, 1, 0, 91214, 0, 0, 0, 'Journeyman Tinkering Tools - Flame Leviathan');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96612, 36860, 0, 0, 1, 0, 91215, 0, 0, 1, 'Block Journeyman if Artisan active - Flame Leviathan');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96612, 36860, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Journeyman if Master active - Flame Leviathan');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96612, 36860, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Journeyman if Grand Master active - Flame Leviathan');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96612, 39681, 0, 0, 1, 0, 91214, 0, 0, 0, 'Journeyman Tinkering Tools - Flame Leviathan');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96612, 39681, 0, 0, 1, 0, 91215, 0, 0, 1, 'Block Journeyman if Artisan active - Flame Leviathan');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96612, 39681, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Journeyman if Master active - Flame Leviathan');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96612, 39681, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Journeyman if Grand Master active - Flame Leviathan');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96612, 39682, 0, 0, 1, 0, 91214, 0, 0, 0, 'Journeyman Tinkering Tools - Flame Leviathan');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96612, 39682, 0, 0, 1, 0, 91215, 0, 0, 1, 'Block Journeyman if Artisan active - Flame Leviathan');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96612, 39682, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Journeyman if Master active - Flame Leviathan');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96612, 39682, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Journeyman if Grand Master active - Flame Leviathan');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96612, 39686, 0, 0, 1, 0, 91214, 0, 0, 0, 'Journeyman Tinkering Tools - Flame Leviathan');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96612, 39686, 0, 0, 1, 0, 91215, 0, 0, 1, 'Block Journeyman if Artisan active - Flame Leviathan');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96612, 39686, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Journeyman if Master active - Flame Leviathan');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96612, 39686, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Journeyman if Grand Master active - Flame Leviathan');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96612, 39690, 0, 0, 1, 0, 91214, 0, 0, 0, 'Journeyman Tinkering Tools - Flame Leviathan');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96612, 39690, 0, 0, 1, 0, 91215, 0, 0, 1, 'Block Journeyman if Artisan active - Flame Leviathan');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96612, 39690, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Journeyman if Master active - Flame Leviathan');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96612, 39690, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Journeyman if Grand Master active - Flame Leviathan');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96612, 49050, 0, 0, 1, 0, 91214, 0, 0, 0, 'Journeyman Tinkering Tools - Flame Leviathan');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96612, 49050, 0, 0, 1, 0, 91215, 0, 0, 1, 'Block Journeyman if Artisan active - Flame Leviathan');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96612, 49050, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Journeyman if Master active - Flame Leviathan');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96612, 49050, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Journeyman if Grand Master active - Flame Leviathan');
+
+-- Flame Leviathan - Artisan Tinkering Tools conditions (Ref 96613)
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96613, 35623, 0, 0, 1, 0, 91215, 0, 0, 0, 'Artisan Tinkering Tools - Flame Leviathan');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96613, 35623, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Artisan if Master active - Flame Leviathan');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96613, 35623, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Artisan if Grand Master active - Flame Leviathan');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96613, 35624, 0, 0, 1, 0, 91215, 0, 0, 0, 'Artisan Tinkering Tools - Flame Leviathan');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96613, 35624, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Artisan if Master active - Flame Leviathan');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96613, 35624, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Artisan if Grand Master active - Flame Leviathan');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96613, 35627, 0, 0, 1, 0, 91215, 0, 0, 0, 'Artisan Tinkering Tools - Flame Leviathan');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96613, 35627, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Artisan if Master active - Flame Leviathan');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96613, 35627, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Artisan if Grand Master active - Flame Leviathan');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96613, 36860, 0, 0, 1, 0, 91215, 0, 0, 0, 'Artisan Tinkering Tools - Flame Leviathan');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96613, 36860, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Artisan if Master active - Flame Leviathan');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96613, 36860, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Artisan if Grand Master active - Flame Leviathan');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96613, 39681, 0, 0, 1, 0, 91215, 0, 0, 0, 'Artisan Tinkering Tools - Flame Leviathan');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96613, 39681, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Artisan if Master active - Flame Leviathan');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96613, 39681, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Artisan if Grand Master active - Flame Leviathan');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96613, 39682, 0, 0, 1, 0, 91215, 0, 0, 0, 'Artisan Tinkering Tools - Flame Leviathan');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96613, 39682, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Artisan if Master active - Flame Leviathan');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96613, 39682, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Artisan if Grand Master active - Flame Leviathan');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96613, 39686, 0, 0, 1, 0, 91215, 0, 0, 0, 'Artisan Tinkering Tools - Flame Leviathan');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96613, 39686, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Artisan if Master active - Flame Leviathan');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96613, 39686, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Artisan if Grand Master active - Flame Leviathan');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96613, 39690, 0, 0, 1, 0, 91215, 0, 0, 0, 'Artisan Tinkering Tools - Flame Leviathan');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96613, 39690, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Artisan if Master active - Flame Leviathan');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96613, 39690, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Artisan if Grand Master active - Flame Leviathan');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96613, 49050, 0, 0, 1, 0, 91215, 0, 0, 0, 'Artisan Tinkering Tools - Flame Leviathan');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96613, 49050, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Artisan if Master active - Flame Leviathan');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96613, 49050, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Artisan if Grand Master active - Flame Leviathan');
+
+-- Flame Leviathan - Master Tinkering Tools conditions (Ref 96614)
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96614, 35623, 0, 0, 1, 0, 91216, 0, 0, 0, 'Master Tinkering Tools - Flame Leviathan');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96614, 35623, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Master if Grand Master active - Flame Leviathan');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96614, 35624, 0, 0, 1, 0, 91216, 0, 0, 0, 'Master Tinkering Tools - Flame Leviathan');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96614, 35624, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Master if Grand Master active - Flame Leviathan');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96614, 35627, 0, 0, 1, 0, 91216, 0, 0, 0, 'Master Tinkering Tools - Flame Leviathan');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96614, 35627, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Master if Grand Master active - Flame Leviathan');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96614, 36860, 0, 0, 1, 0, 91216, 0, 0, 0, 'Master Tinkering Tools - Flame Leviathan');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96614, 36860, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Master if Grand Master active - Flame Leviathan');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96614, 39681, 0, 0, 1, 0, 91216, 0, 0, 0, 'Master Tinkering Tools - Flame Leviathan');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96614, 39681, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Master if Grand Master active - Flame Leviathan');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96614, 39682, 0, 0, 1, 0, 91216, 0, 0, 0, 'Master Tinkering Tools - Flame Leviathan');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96614, 39682, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Master if Grand Master active - Flame Leviathan');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96614, 39686, 0, 0, 1, 0, 91216, 0, 0, 0, 'Master Tinkering Tools - Flame Leviathan');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96614, 39686, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Master if Grand Master active - Flame Leviathan');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96614, 39690, 0, 0, 1, 0, 91216, 0, 0, 0, 'Master Tinkering Tools - Flame Leviathan');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96614, 39690, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Master if Grand Master active - Flame Leviathan');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96614, 49050, 0, 0, 1, 0, 91216, 0, 0, 0, 'Master Tinkering Tools - Flame Leviathan');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96614, 49050, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Master if Grand Master active - Flame Leviathan');
+
+-- Flame Leviathan - Grand Master Tinkering Tools conditions (Ref 96615)
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96615, 35623, 0, 0, 1, 0, 91217, 0, 0, 0, 'Grand Master Tinkering Tools - Flame Leviathan');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96615, 35624, 0, 0, 1, 0, 91217, 0, 0, 0, 'Grand Master Tinkering Tools - Flame Leviathan');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96615, 35627, 0, 0, 1, 0, 91217, 0, 0, 0, 'Grand Master Tinkering Tools - Flame Leviathan');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96615, 36860, 0, 0, 1, 0, 91217, 0, 0, 0, 'Grand Master Tinkering Tools - Flame Leviathan');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96615, 39681, 0, 0, 1, 0, 91217, 0, 0, 0, 'Grand Master Tinkering Tools - Flame Leviathan');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96615, 39682, 0, 0, 1, 0, 91217, 0, 0, 0, 'Grand Master Tinkering Tools - Flame Leviathan');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96615, 39686, 0, 0, 1, 0, 91217, 0, 0, 0, 'Grand Master Tinkering Tools - Flame Leviathan');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96615, 39690, 0, 0, 1, 0, 91217, 0, 0, 0, 'Grand Master Tinkering Tools - Flame Leviathan');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96615, 49050, 0, 0, 1, 0, 91217, 0, 0, 0, 'Grand Master Tinkering Tools - Flame Leviathan');
+
+
+-- 55-D Collect-a-tron - Journeyman Tinkering Tools conditions (Ref 96616)
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96616, 39681, 0, 0, 1, 0, 91214, 0, 0, 0, 'Journeyman Tinkering Tools - 55-D Collect-a-tron');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96616, 39681, 0, 0, 1, 0, 91215, 0, 0, 1, 'Block Journeyman if Artisan active - 55-D Collect-a-tron');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96616, 39681, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Journeyman if Master active - 55-D Collect-a-tron');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96616, 39681, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Journeyman if Grand Master active - 55-D Collect-a-tron');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96616, 39686, 0, 0, 1, 0, 91214, 0, 0, 0, 'Journeyman Tinkering Tools - 55-D Collect-a-tron');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96616, 39686, 0, 0, 1, 0, 91215, 0, 0, 1, 'Block Journeyman if Artisan active - 55-D Collect-a-tron');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96616, 39686, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Journeyman if Master active - 55-D Collect-a-tron');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96616, 39686, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Journeyman if Grand Master active - 55-D Collect-a-tron');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96616, 39690, 0, 0, 1, 0, 91214, 0, 0, 0, 'Journeyman Tinkering Tools - 55-D Collect-a-tron');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96616, 39690, 0, 0, 1, 0, 91215, 0, 0, 1, 'Block Journeyman if Artisan active - 55-D Collect-a-tron');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96616, 39690, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Journeyman if Master active - 55-D Collect-a-tron');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96616, 39690, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Journeyman if Grand Master active - 55-D Collect-a-tron');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96616, 41337, 0, 0, 1, 0, 91214, 0, 0, 0, 'Journeyman Tinkering Tools - 55-D Collect-a-tron');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96616, 41337, 0, 0, 1, 0, 91215, 0, 0, 1, 'Block Journeyman if Artisan active - 55-D Collect-a-tron');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96616, 41337, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Journeyman if Master active - 55-D Collect-a-tron');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96616, 41337, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Journeyman if Grand Master active - 55-D Collect-a-tron');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96616, 41338, 0, 0, 1, 0, 91214, 0, 0, 0, 'Journeyman Tinkering Tools - 55-D Collect-a-tron');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96616, 41338, 0, 0, 1, 0, 91215, 0, 0, 1, 'Block Journeyman if Artisan active - 55-D Collect-a-tron');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96616, 41338, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Journeyman if Master active - 55-D Collect-a-tron');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96616, 41338, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Journeyman if Grand Master active - 55-D Collect-a-tron');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96616, 49050, 0, 0, 1, 0, 91214, 0, 0, 0, 'Journeyman Tinkering Tools - 55-D Collect-a-tron');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96616, 49050, 0, 0, 1, 0, 91215, 0, 0, 1, 'Block Journeyman if Artisan active - 55-D Collect-a-tron');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96616, 49050, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Journeyman if Master active - 55-D Collect-a-tron');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96616, 49050, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Journeyman if Grand Master active - 55-D Collect-a-tron');
+
+-- 55-D Collect-a-tron - Artisan Tinkering Tools conditions (Ref 96617)
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96617, 39681, 0, 0, 1, 0, 91215, 0, 0, 0, 'Artisan Tinkering Tools - 55-D Collect-a-tron');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96617, 39681, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Artisan if Master active - 55-D Collect-a-tron');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96617, 39681, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Artisan if Grand Master active - 55-D Collect-a-tron');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96617, 39686, 0, 0, 1, 0, 91215, 0, 0, 0, 'Artisan Tinkering Tools - 55-D Collect-a-tron');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96617, 39686, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Artisan if Master active - 55-D Collect-a-tron');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96617, 39686, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Artisan if Grand Master active - 55-D Collect-a-tron');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96617, 39690, 0, 0, 1, 0, 91215, 0, 0, 0, 'Artisan Tinkering Tools - 55-D Collect-a-tron');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96617, 39690, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Artisan if Master active - 55-D Collect-a-tron');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96617, 39690, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Artisan if Grand Master active - 55-D Collect-a-tron');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96617, 41337, 0, 0, 1, 0, 91215, 0, 0, 0, 'Artisan Tinkering Tools - 55-D Collect-a-tron');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96617, 41337, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Artisan if Master active - 55-D Collect-a-tron');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96617, 41337, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Artisan if Grand Master active - 55-D Collect-a-tron');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96617, 41338, 0, 0, 1, 0, 91215, 0, 0, 0, 'Artisan Tinkering Tools - 55-D Collect-a-tron');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96617, 41338, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Artisan if Master active - 55-D Collect-a-tron');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96617, 41338, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Artisan if Grand Master active - 55-D Collect-a-tron');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96617, 49050, 0, 0, 1, 0, 91215, 0, 0, 0, 'Artisan Tinkering Tools - 55-D Collect-a-tron');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96617, 49050, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Artisan if Master active - 55-D Collect-a-tron');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96617, 49050, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Artisan if Grand Master active - 55-D Collect-a-tron');
+
+-- 55-D Collect-a-tron - Master Tinkering Tools conditions (Ref 96618)
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96618, 39681, 0, 0, 1, 0, 91216, 0, 0, 0, 'Master Tinkering Tools - 55-D Collect-a-tron');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96618, 39681, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Master if Grand Master active - 55-D Collect-a-tron');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96618, 39686, 0, 0, 1, 0, 91216, 0, 0, 0, 'Master Tinkering Tools - 55-D Collect-a-tron');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96618, 39686, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Master if Grand Master active - 55-D Collect-a-tron');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96618, 39690, 0, 0, 1, 0, 91216, 0, 0, 0, 'Master Tinkering Tools - 55-D Collect-a-tron');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96618, 39690, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Master if Grand Master active - 55-D Collect-a-tron');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96618, 41337, 0, 0, 1, 0, 91216, 0, 0, 0, 'Master Tinkering Tools - 55-D Collect-a-tron');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96618, 41337, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Master if Grand Master active - 55-D Collect-a-tron');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96618, 41338, 0, 0, 1, 0, 91216, 0, 0, 0, 'Master Tinkering Tools - 55-D Collect-a-tron');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96618, 41338, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Master if Grand Master active - 55-D Collect-a-tron');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96618, 49050, 0, 0, 1, 0, 91216, 0, 0, 0, 'Master Tinkering Tools - 55-D Collect-a-tron');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96618, 49050, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Master if Grand Master active - 55-D Collect-a-tron');
+
+-- 55-D Collect-a-tron - Grand Master Tinkering Tools conditions (Ref 96619)
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96619, 39681, 0, 0, 1, 0, 91217, 0, 0, 0, 'Grand Master Tinkering Tools - 55-D Collect-a-tron');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96619, 39686, 0, 0, 1, 0, 91217, 0, 0, 0, 'Grand Master Tinkering Tools - 55-D Collect-a-tron');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96619, 39690, 0, 0, 1, 0, 91217, 0, 0, 0, 'Grand Master Tinkering Tools - 55-D Collect-a-tron');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96619, 41337, 0, 0, 1, 0, 91217, 0, 0, 0, 'Grand Master Tinkering Tools - 55-D Collect-a-tron');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96619, 41338, 0, 0, 1, 0, 91217, 0, 0, 0, 'Grand Master Tinkering Tools - 55-D Collect-a-tron');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96619, 49050, 0, 0, 1, 0, 91217, 0, 0, 0, 'Grand Master Tinkering Tools - 55-D Collect-a-tron');
+
+
+-- Stormforged Reaver - Journeyman Tinkering Tools conditions (Ref 96620)
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96620, 39681, 0, 0, 1, 0, 91214, 0, 0, 0, 'Journeyman Tinkering Tools - Stormforged Reaver');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96620, 39681, 0, 0, 1, 0, 91215, 0, 0, 1, 'Block Journeyman if Artisan active - Stormforged Reaver');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96620, 39681, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Journeyman if Master active - Stormforged Reaver');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96620, 39681, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Journeyman if Grand Master active - Stormforged Reaver');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96620, 39686, 0, 0, 1, 0, 91214, 0, 0, 0, 'Journeyman Tinkering Tools - Stormforged Reaver');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96620, 39686, 0, 0, 1, 0, 91215, 0, 0, 1, 'Block Journeyman if Artisan active - Stormforged Reaver');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96620, 39686, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Journeyman if Master active - Stormforged Reaver');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96620, 39686, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Journeyman if Grand Master active - Stormforged Reaver');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96620, 39690, 0, 0, 1, 0, 91214, 0, 0, 0, 'Journeyman Tinkering Tools - Stormforged Reaver');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96620, 39690, 0, 0, 1, 0, 91215, 0, 0, 1, 'Block Journeyman if Artisan active - Stormforged Reaver');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96620, 39690, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Journeyman if Master active - Stormforged Reaver');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96620, 39690, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Journeyman if Grand Master active - Stormforged Reaver');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96620, 41337, 0, 0, 1, 0, 91214, 0, 0, 0, 'Journeyman Tinkering Tools - Stormforged Reaver');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96620, 41337, 0, 0, 1, 0, 91215, 0, 0, 1, 'Block Journeyman if Artisan active - Stormforged Reaver');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96620, 41337, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Journeyman if Master active - Stormforged Reaver');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96620, 41337, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Journeyman if Grand Master active - Stormforged Reaver');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96620, 41338, 0, 0, 1, 0, 91214, 0, 0, 0, 'Journeyman Tinkering Tools - Stormforged Reaver');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96620, 41338, 0, 0, 1, 0, 91215, 0, 0, 1, 'Block Journeyman if Artisan active - Stormforged Reaver');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96620, 41338, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Journeyman if Master active - Stormforged Reaver');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96620, 41338, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Journeyman if Grand Master active - Stormforged Reaver');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96620, 49050, 0, 0, 1, 0, 91214, 0, 0, 0, 'Journeyman Tinkering Tools - Stormforged Reaver');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96620, 49050, 0, 0, 1, 0, 91215, 0, 0, 1, 'Block Journeyman if Artisan active - Stormforged Reaver');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96620, 49050, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Journeyman if Master active - Stormforged Reaver');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96620, 49050, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Journeyman if Grand Master active - Stormforged Reaver');
+
+-- Stormforged Reaver - Artisan Tinkering Tools conditions (Ref 96621)
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96621, 39681, 0, 0, 1, 0, 91215, 0, 0, 0, 'Artisan Tinkering Tools - Stormforged Reaver');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96621, 39681, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Artisan if Master active - Stormforged Reaver');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96621, 39681, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Artisan if Grand Master active - Stormforged Reaver');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96621, 39686, 0, 0, 1, 0, 91215, 0, 0, 0, 'Artisan Tinkering Tools - Stormforged Reaver');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96621, 39686, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Artisan if Master active - Stormforged Reaver');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96621, 39686, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Artisan if Grand Master active - Stormforged Reaver');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96621, 39690, 0, 0, 1, 0, 91215, 0, 0, 0, 'Artisan Tinkering Tools - Stormforged Reaver');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96621, 39690, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Artisan if Master active - Stormforged Reaver');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96621, 39690, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Artisan if Grand Master active - Stormforged Reaver');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96621, 41337, 0, 0, 1, 0, 91215, 0, 0, 0, 'Artisan Tinkering Tools - Stormforged Reaver');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96621, 41337, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Artisan if Master active - Stormforged Reaver');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96621, 41337, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Artisan if Grand Master active - Stormforged Reaver');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96621, 41338, 0, 0, 1, 0, 91215, 0, 0, 0, 'Artisan Tinkering Tools - Stormforged Reaver');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96621, 41338, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Artisan if Master active - Stormforged Reaver');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96621, 41338, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Artisan if Grand Master active - Stormforged Reaver');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96621, 49050, 0, 0, 1, 0, 91215, 0, 0, 0, 'Artisan Tinkering Tools - Stormforged Reaver');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96621, 49050, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Artisan if Master active - Stormforged Reaver');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96621, 49050, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Artisan if Grand Master active - Stormforged Reaver');
+
+-- Stormforged Reaver - Master Tinkering Tools conditions (Ref 96622)
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96622, 39681, 0, 0, 1, 0, 91216, 0, 0, 0, 'Master Tinkering Tools - Stormforged Reaver');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96622, 39681, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Master if Grand Master active - Stormforged Reaver');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96622, 39686, 0, 0, 1, 0, 91216, 0, 0, 0, 'Master Tinkering Tools - Stormforged Reaver');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96622, 39686, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Master if Grand Master active - Stormforged Reaver');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96622, 39690, 0, 0, 1, 0, 91216, 0, 0, 0, 'Master Tinkering Tools - Stormforged Reaver');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96622, 39690, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Master if Grand Master active - Stormforged Reaver');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96622, 41337, 0, 0, 1, 0, 91216, 0, 0, 0, 'Master Tinkering Tools - Stormforged Reaver');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96622, 41337, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Master if Grand Master active - Stormforged Reaver');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96622, 41338, 0, 0, 1, 0, 91216, 0, 0, 0, 'Master Tinkering Tools - Stormforged Reaver');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96622, 41338, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Master if Grand Master active - Stormforged Reaver');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96622, 49050, 0, 0, 1, 0, 91216, 0, 0, 0, 'Master Tinkering Tools - Stormforged Reaver');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96622, 49050, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Master if Grand Master active - Stormforged Reaver');
+
+-- Stormforged Reaver - Grand Master Tinkering Tools conditions (Ref 96623)
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96623, 39681, 0, 0, 1, 0, 91217, 0, 0, 0, 'Grand Master Tinkering Tools - Stormforged Reaver');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96623, 39686, 0, 0, 1, 0, 91217, 0, 0, 0, 'Grand Master Tinkering Tools - Stormforged Reaver');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96623, 39690, 0, 0, 1, 0, 91217, 0, 0, 0, 'Grand Master Tinkering Tools - Stormforged Reaver');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96623, 41337, 0, 0, 1, 0, 91217, 0, 0, 0, 'Grand Master Tinkering Tools - Stormforged Reaver');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96623, 41338, 0, 0, 1, 0, 91217, 0, 0, 0, 'Grand Master Tinkering Tools - Stormforged Reaver');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96623, 49050, 0, 0, 1, 0, 91217, 0, 0, 0, 'Grand Master Tinkering Tools - Stormforged Reaver');
+
+
+-- Lightning Construct - Journeyman Tinkering Tools conditions (Ref 96624)
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96624, 39681, 0, 0, 1, 0, 91214, 0, 0, 0, 'Journeyman Tinkering Tools - Lightning Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96624, 39681, 0, 0, 1, 0, 91215, 0, 0, 1, 'Block Journeyman if Artisan active - Lightning Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96624, 39681, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Journeyman if Master active - Lightning Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96624, 39681, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Journeyman if Grand Master active - Lightning Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96624, 39682, 0, 0, 1, 0, 91214, 0, 0, 0, 'Journeyman Tinkering Tools - Lightning Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96624, 39682, 0, 0, 1, 0, 91215, 0, 0, 1, 'Block Journeyman if Artisan active - Lightning Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96624, 39682, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Journeyman if Master active - Lightning Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96624, 39682, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Journeyman if Grand Master active - Lightning Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96624, 39686, 0, 0, 1, 0, 91214, 0, 0, 0, 'Journeyman Tinkering Tools - Lightning Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96624, 39686, 0, 0, 1, 0, 91215, 0, 0, 1, 'Block Journeyman if Artisan active - Lightning Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96624, 39686, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Journeyman if Master active - Lightning Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96624, 39686, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Journeyman if Grand Master active - Lightning Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96624, 39690, 0, 0, 1, 0, 91214, 0, 0, 0, 'Journeyman Tinkering Tools - Lightning Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96624, 39690, 0, 0, 1, 0, 91215, 0, 0, 1, 'Block Journeyman if Artisan active - Lightning Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96624, 39690, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Journeyman if Master active - Lightning Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96624, 39690, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Journeyman if Grand Master active - Lightning Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96624, 41337, 0, 0, 1, 0, 91214, 0, 0, 0, 'Journeyman Tinkering Tools - Lightning Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96624, 41337, 0, 0, 1, 0, 91215, 0, 0, 1, 'Block Journeyman if Artisan active - Lightning Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96624, 41337, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Journeyman if Master active - Lightning Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96624, 41337, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Journeyman if Grand Master active - Lightning Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96624, 41338, 0, 0, 1, 0, 91214, 0, 0, 0, 'Journeyman Tinkering Tools - Lightning Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96624, 41338, 0, 0, 1, 0, 91215, 0, 0, 1, 'Block Journeyman if Artisan active - Lightning Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96624, 41338, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Journeyman if Master active - Lightning Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96624, 41338, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Journeyman if Grand Master active - Lightning Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96624, 49050, 0, 0, 1, 0, 91214, 0, 0, 0, 'Journeyman Tinkering Tools - Lightning Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96624, 49050, 0, 0, 1, 0, 91215, 0, 0, 1, 'Block Journeyman if Artisan active - Lightning Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96624, 49050, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Journeyman if Master active - Lightning Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96624, 49050, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Journeyman if Grand Master active - Lightning Construct');
+
+-- Lightning Construct - Artisan Tinkering Tools conditions (Ref 96625)
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96625, 39681, 0, 0, 1, 0, 91215, 0, 0, 0, 'Artisan Tinkering Tools - Lightning Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96625, 39681, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Artisan if Master active - Lightning Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96625, 39681, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Artisan if Grand Master active - Lightning Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96625, 39682, 0, 0, 1, 0, 91215, 0, 0, 0, 'Artisan Tinkering Tools - Lightning Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96625, 39682, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Artisan if Master active - Lightning Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96625, 39682, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Artisan if Grand Master active - Lightning Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96625, 39686, 0, 0, 1, 0, 91215, 0, 0, 0, 'Artisan Tinkering Tools - Lightning Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96625, 39686, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Artisan if Master active - Lightning Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96625, 39686, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Artisan if Grand Master active - Lightning Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96625, 39690, 0, 0, 1, 0, 91215, 0, 0, 0, 'Artisan Tinkering Tools - Lightning Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96625, 39690, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Artisan if Master active - Lightning Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96625, 39690, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Artisan if Grand Master active - Lightning Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96625, 41337, 0, 0, 1, 0, 91215, 0, 0, 0, 'Artisan Tinkering Tools - Lightning Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96625, 41337, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Artisan if Master active - Lightning Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96625, 41337, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Artisan if Grand Master active - Lightning Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96625, 41338, 0, 0, 1, 0, 91215, 0, 0, 0, 'Artisan Tinkering Tools - Lightning Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96625, 41338, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Artisan if Master active - Lightning Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96625, 41338, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Artisan if Grand Master active - Lightning Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96625, 49050, 0, 0, 1, 0, 91215, 0, 0, 0, 'Artisan Tinkering Tools - Lightning Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96625, 49050, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Artisan if Master active - Lightning Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96625, 49050, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Artisan if Grand Master active - Lightning Construct');
+
+-- Lightning Construct - Master Tinkering Tools conditions (Ref 96626)
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96626, 39681, 0, 0, 1, 0, 91216, 0, 0, 0, 'Master Tinkering Tools - Lightning Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96626, 39681, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Master if Grand Master active - Lightning Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96626, 39682, 0, 0, 1, 0, 91216, 0, 0, 0, 'Master Tinkering Tools - Lightning Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96626, 39682, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Master if Grand Master active - Lightning Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96626, 39686, 0, 0, 1, 0, 91216, 0, 0, 0, 'Master Tinkering Tools - Lightning Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96626, 39686, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Master if Grand Master active - Lightning Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96626, 39690, 0, 0, 1, 0, 91216, 0, 0, 0, 'Master Tinkering Tools - Lightning Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96626, 39690, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Master if Grand Master active - Lightning Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96626, 41337, 0, 0, 1, 0, 91216, 0, 0, 0, 'Master Tinkering Tools - Lightning Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96626, 41337, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Master if Grand Master active - Lightning Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96626, 41338, 0, 0, 1, 0, 91216, 0, 0, 0, 'Master Tinkering Tools - Lightning Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96626, 41338, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Master if Grand Master active - Lightning Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96626, 49050, 0, 0, 1, 0, 91216, 0, 0, 0, 'Master Tinkering Tools - Lightning Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96626, 49050, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Master if Grand Master active - Lightning Construct');
+
+-- Lightning Construct - Grand Master Tinkering Tools conditions (Ref 96627)
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96627, 39681, 0, 0, 1, 0, 91217, 0, 0, 0, 'Grand Master Tinkering Tools - Lightning Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96627, 39682, 0, 0, 1, 0, 91217, 0, 0, 0, 'Grand Master Tinkering Tools - Lightning Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96627, 39686, 0, 0, 1, 0, 91217, 0, 0, 0, 'Grand Master Tinkering Tools - Lightning Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96627, 39690, 0, 0, 1, 0, 91217, 0, 0, 0, 'Grand Master Tinkering Tools - Lightning Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96627, 41337, 0, 0, 1, 0, 91217, 0, 0, 0, 'Grand Master Tinkering Tools - Lightning Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96627, 41338, 0, 0, 1, 0, 91217, 0, 0, 0, 'Grand Master Tinkering Tools - Lightning Construct');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96627, 49050, 0, 0, 1, 0, 91217, 0, 0, 0, 'Grand Master Tinkering Tools - Lightning Construct');
+
+
+-- Dirkee - Journeyman Tinkering Tools conditions (Ref 96628)
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96628, 39681, 0, 0, 1, 0, 91214, 0, 0, 0, 'Journeyman Tinkering Tools - Dirkee');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96628, 39681, 0, 0, 1, 0, 91215, 0, 0, 1, 'Block Journeyman if Artisan active - Dirkee');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96628, 39681, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Journeyman if Master active - Dirkee');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96628, 39681, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Journeyman if Grand Master active - Dirkee');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96628, 39690, 0, 0, 1, 0, 91214, 0, 0, 0, 'Journeyman Tinkering Tools - Dirkee');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96628, 39690, 0, 0, 1, 0, 91215, 0, 0, 1, 'Block Journeyman if Artisan active - Dirkee');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96628, 39690, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Journeyman if Master active - Dirkee');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96628, 39690, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Journeyman if Grand Master active - Dirkee');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96628, 41337, 0, 0, 1, 0, 91214, 0, 0, 0, 'Journeyman Tinkering Tools - Dirkee');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96628, 41337, 0, 0, 1, 0, 91215, 0, 0, 1, 'Block Journeyman if Artisan active - Dirkee');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96628, 41337, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Journeyman if Master active - Dirkee');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96628, 41337, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Journeyman if Grand Master active - Dirkee');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96628, 41338, 0, 0, 1, 0, 91214, 0, 0, 0, 'Journeyman Tinkering Tools - Dirkee');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96628, 41338, 0, 0, 1, 0, 91215, 0, 0, 1, 'Block Journeyman if Artisan active - Dirkee');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96628, 41338, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Journeyman if Master active - Dirkee');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96628, 41338, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Journeyman if Grand Master active - Dirkee');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96628, 49050, 0, 0, 1, 0, 91214, 0, 0, 0, 'Journeyman Tinkering Tools - Dirkee');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96628, 49050, 0, 0, 1, 0, 91215, 0, 0, 1, 'Block Journeyman if Artisan active - Dirkee');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96628, 49050, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Journeyman if Master active - Dirkee');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96628, 49050, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Journeyman if Grand Master active - Dirkee');
+
+-- Dirkee - Artisan Tinkering Tools conditions (Ref 96629)
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96629, 39681, 0, 0, 1, 0, 91215, 0, 0, 0, 'Artisan Tinkering Tools - Dirkee');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96629, 39681, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Artisan if Master active - Dirkee');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96629, 39681, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Artisan if Grand Master active - Dirkee');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96629, 39690, 0, 0, 1, 0, 91215, 0, 0, 0, 'Artisan Tinkering Tools - Dirkee');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96629, 39690, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Artisan if Master active - Dirkee');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96629, 39690, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Artisan if Grand Master active - Dirkee');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96629, 41337, 0, 0, 1, 0, 91215, 0, 0, 0, 'Artisan Tinkering Tools - Dirkee');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96629, 41337, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Artisan if Master active - Dirkee');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96629, 41337, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Artisan if Grand Master active - Dirkee');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96629, 41338, 0, 0, 1, 0, 91215, 0, 0, 0, 'Artisan Tinkering Tools - Dirkee');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96629, 41338, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Artisan if Master active - Dirkee');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96629, 41338, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Artisan if Grand Master active - Dirkee');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96629, 49050, 0, 0, 1, 0, 91215, 0, 0, 0, 'Artisan Tinkering Tools - Dirkee');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96629, 49050, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Artisan if Master active - Dirkee');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96629, 49050, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Artisan if Grand Master active - Dirkee');
+
+-- Dirkee - Master Tinkering Tools conditions (Ref 96630)
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96630, 39681, 0, 0, 1, 0, 91216, 0, 0, 0, 'Master Tinkering Tools - Dirkee');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96630, 39681, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Master if Grand Master active - Dirkee');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96630, 39690, 0, 0, 1, 0, 91216, 0, 0, 0, 'Master Tinkering Tools - Dirkee');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96630, 39690, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Master if Grand Master active - Dirkee');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96630, 41337, 0, 0, 1, 0, 91216, 0, 0, 0, 'Master Tinkering Tools - Dirkee');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96630, 41337, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Master if Grand Master active - Dirkee');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96630, 41338, 0, 0, 1, 0, 91216, 0, 0, 0, 'Master Tinkering Tools - Dirkee');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96630, 41338, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Master if Grand Master active - Dirkee');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96630, 49050, 0, 0, 1, 0, 91216, 0, 0, 0, 'Master Tinkering Tools - Dirkee');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96630, 49050, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Master if Grand Master active - Dirkee');
+
+-- Dirkee - Grand Master Tinkering Tools conditions (Ref 96631)
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96631, 39681, 0, 0, 1, 0, 91217, 0, 0, 0, 'Grand Master Tinkering Tools - Dirkee');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96631, 39690, 0, 0, 1, 0, 91217, 0, 0, 0, 'Grand Master Tinkering Tools - Dirkee');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96631, 41337, 0, 0, 1, 0, 91217, 0, 0, 0, 'Grand Master Tinkering Tools - Dirkee');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96631, 41338, 0, 0, 1, 0, 91217, 0, 0, 0, 'Grand Master Tinkering Tools - Dirkee');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96631, 49050, 0, 0, 1, 0, 91217, 0, 0, 0, 'Grand Master Tinkering Tools - Dirkee');
+
+
+-- Parts Recovery Technician - Journeyman Tinkering Tools conditions (Ref 96632)
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96632, 39681, 0, 0, 1, 0, 91214, 0, 0, 0, 'Journeyman Tinkering Tools - Parts Recovery Technician');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96632, 39681, 0, 0, 1, 0, 91215, 0, 0, 1, 'Block Journeyman if Artisan active - Parts Recovery Technician');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96632, 39681, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Journeyman if Master active - Parts Recovery Technician');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96632, 39681, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Journeyman if Grand Master active - Parts Recovery Technician');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96632, 39682, 0, 0, 1, 0, 91214, 0, 0, 0, 'Journeyman Tinkering Tools - Parts Recovery Technician');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96632, 39682, 0, 0, 1, 0, 91215, 0, 0, 1, 'Block Journeyman if Artisan active - Parts Recovery Technician');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96632, 39682, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Journeyman if Master active - Parts Recovery Technician');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96632, 39682, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Journeyman if Grand Master active - Parts Recovery Technician');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96632, 39690, 0, 0, 1, 0, 91214, 0, 0, 0, 'Journeyman Tinkering Tools - Parts Recovery Technician');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96632, 39690, 0, 0, 1, 0, 91215, 0, 0, 1, 'Block Journeyman if Artisan active - Parts Recovery Technician');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96632, 39690, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Journeyman if Master active - Parts Recovery Technician');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96632, 39690, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Journeyman if Grand Master active - Parts Recovery Technician');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96632, 41337, 0, 0, 1, 0, 91214, 0, 0, 0, 'Journeyman Tinkering Tools - Parts Recovery Technician');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96632, 41337, 0, 0, 1, 0, 91215, 0, 0, 1, 'Block Journeyman if Artisan active - Parts Recovery Technician');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96632, 41337, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Journeyman if Master active - Parts Recovery Technician');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96632, 41337, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Journeyman if Grand Master active - Parts Recovery Technician');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96632, 41338, 0, 0, 1, 0, 91214, 0, 0, 0, 'Journeyman Tinkering Tools - Parts Recovery Technician');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96632, 41338, 0, 0, 1, 0, 91215, 0, 0, 1, 'Block Journeyman if Artisan active - Parts Recovery Technician');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96632, 41338, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Journeyman if Master active - Parts Recovery Technician');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96632, 41338, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Journeyman if Grand Master active - Parts Recovery Technician');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96632, 49050, 0, 0, 1, 0, 91214, 0, 0, 0, 'Journeyman Tinkering Tools - Parts Recovery Technician');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96632, 49050, 0, 0, 1, 0, 91215, 0, 0, 1, 'Block Journeyman if Artisan active - Parts Recovery Technician');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96632, 49050, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Journeyman if Master active - Parts Recovery Technician');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96632, 49050, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Journeyman if Grand Master active - Parts Recovery Technician');
+
+-- Parts Recovery Technician - Artisan Tinkering Tools conditions (Ref 96633)
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96633, 39681, 0, 0, 1, 0, 91215, 0, 0, 0, 'Artisan Tinkering Tools - Parts Recovery Technician');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96633, 39681, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Artisan if Master active - Parts Recovery Technician');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96633, 39681, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Artisan if Grand Master active - Parts Recovery Technician');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96633, 39682, 0, 0, 1, 0, 91215, 0, 0, 0, 'Artisan Tinkering Tools - Parts Recovery Technician');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96633, 39682, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Artisan if Master active - Parts Recovery Technician');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96633, 39682, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Artisan if Grand Master active - Parts Recovery Technician');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96633, 39690, 0, 0, 1, 0, 91215, 0, 0, 0, 'Artisan Tinkering Tools - Parts Recovery Technician');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96633, 39690, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Artisan if Master active - Parts Recovery Technician');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96633, 39690, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Artisan if Grand Master active - Parts Recovery Technician');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96633, 41337, 0, 0, 1, 0, 91215, 0, 0, 0, 'Artisan Tinkering Tools - Parts Recovery Technician');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96633, 41337, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Artisan if Master active - Parts Recovery Technician');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96633, 41337, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Artisan if Grand Master active - Parts Recovery Technician');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96633, 41338, 0, 0, 1, 0, 91215, 0, 0, 0, 'Artisan Tinkering Tools - Parts Recovery Technician');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96633, 41338, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Artisan if Master active - Parts Recovery Technician');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96633, 41338, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Artisan if Grand Master active - Parts Recovery Technician');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96633, 49050, 0, 0, 1, 0, 91215, 0, 0, 0, 'Artisan Tinkering Tools - Parts Recovery Technician');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96633, 49050, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Artisan if Master active - Parts Recovery Technician');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96633, 49050, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Artisan if Grand Master active - Parts Recovery Technician');
+
+-- Parts Recovery Technician - Master Tinkering Tools conditions (Ref 96634)
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96634, 39681, 0, 0, 1, 0, 91216, 0, 0, 0, 'Master Tinkering Tools - Parts Recovery Technician');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96634, 39681, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Master if Grand Master active - Parts Recovery Technician');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96634, 39682, 0, 0, 1, 0, 91216, 0, 0, 0, 'Master Tinkering Tools - Parts Recovery Technician');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96634, 39682, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Master if Grand Master active - Parts Recovery Technician');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96634, 39690, 0, 0, 1, 0, 91216, 0, 0, 0, 'Master Tinkering Tools - Parts Recovery Technician');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96634, 39690, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Master if Grand Master active - Parts Recovery Technician');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96634, 41337, 0, 0, 1, 0, 91216, 0, 0, 0, 'Master Tinkering Tools - Parts Recovery Technician');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96634, 41337, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Master if Grand Master active - Parts Recovery Technician');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96634, 41338, 0, 0, 1, 0, 91216, 0, 0, 0, 'Master Tinkering Tools - Parts Recovery Technician');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96634, 41338, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Master if Grand Master active - Parts Recovery Technician');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96634, 49050, 0, 0, 1, 0, 91216, 0, 0, 0, 'Master Tinkering Tools - Parts Recovery Technician');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96634, 49050, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Master if Grand Master active - Parts Recovery Technician');
+
+-- Parts Recovery Technician - Grand Master Tinkering Tools conditions (Ref 96635)
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96635, 39681, 0, 0, 1, 0, 91217, 0, 0, 0, 'Grand Master Tinkering Tools - Parts Recovery Technician');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96635, 39682, 0, 0, 1, 0, 91217, 0, 0, 0, 'Grand Master Tinkering Tools - Parts Recovery Technician');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96635, 39690, 0, 0, 1, 0, 91217, 0, 0, 0, 'Grand Master Tinkering Tools - Parts Recovery Technician');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96635, 41337, 0, 0, 1, 0, 91217, 0, 0, 0, 'Grand Master Tinkering Tools - Parts Recovery Technician');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96635, 41338, 0, 0, 1, 0, 91217, 0, 0, 0, 'Grand Master Tinkering Tools - Parts Recovery Technician');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96635, 49050, 0, 0, 1, 0, 91217, 0, 0, 0, 'Grand Master Tinkering Tools - Parts Recovery Technician');
+
+
+-- Arcane Patroller - Journeyman Tinkering Tools conditions (Ref 96636)
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96636, 2840, 0, 0, 1, 0, 91214, 0, 0, 0, 'Journeyman Tinkering Tools - Arcane Patroller');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96636, 2840, 0, 0, 1, 0, 91215, 0, 0, 1, 'Block Journeyman if Artisan active - Arcane Patroller');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96636, 2840, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Journeyman if Master active - Arcane Patroller');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96636, 2840, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Journeyman if Grand Master active - Arcane Patroller');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96636, 4357, 0, 0, 1, 0, 91214, 0, 0, 0, 'Journeyman Tinkering Tools - Arcane Patroller');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96636, 4357, 0, 0, 1, 0, 91215, 0, 0, 1, 'Block Journeyman if Artisan active - Arcane Patroller');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96636, 4357, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Journeyman if Master active - Arcane Patroller');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96636, 4357, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Journeyman if Grand Master active - Arcane Patroller');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96636, 4359, 0, 0, 1, 0, 91214, 0, 0, 0, 'Journeyman Tinkering Tools - Arcane Patroller');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96636, 4359, 0, 0, 1, 0, 91215, 0, 0, 1, 'Block Journeyman if Artisan active - Arcane Patroller');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96636, 4359, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Journeyman if Master active - Arcane Patroller');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96636, 4359, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Journeyman if Grand Master active - Arcane Patroller');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96636, 4361, 0, 0, 1, 0, 91214, 0, 0, 0, 'Journeyman Tinkering Tools - Arcane Patroller');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96636, 4361, 0, 0, 1, 0, 91215, 0, 0, 1, 'Block Journeyman if Artisan active - Arcane Patroller');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96636, 4361, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Journeyman if Master active - Arcane Patroller');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96636, 4361, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Journeyman if Grand Master active - Arcane Patroller');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96636, 4363, 0, 0, 1, 0, 91214, 0, 0, 0, 'Journeyman Tinkering Tools - Arcane Patroller');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96636, 4363, 0, 0, 1, 0, 91215, 0, 0, 1, 'Block Journeyman if Artisan active - Arcane Patroller');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96636, 4363, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Journeyman if Master active - Arcane Patroller');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96636, 4363, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Journeyman if Grand Master active - Arcane Patroller');
+
+-- Arcane Patroller - Artisan Tinkering Tools conditions (Ref 96637)
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96637, 2840, 0, 0, 1, 0, 91215, 0, 0, 0, 'Artisan Tinkering Tools - Arcane Patroller');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96637, 2840, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Artisan if Master active - Arcane Patroller');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96637, 2840, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Artisan if Grand Master active - Arcane Patroller');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96637, 4357, 0, 0, 1, 0, 91215, 0, 0, 0, 'Artisan Tinkering Tools - Arcane Patroller');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96637, 4357, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Artisan if Master active - Arcane Patroller');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96637, 4357, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Artisan if Grand Master active - Arcane Patroller');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96637, 4359, 0, 0, 1, 0, 91215, 0, 0, 0, 'Artisan Tinkering Tools - Arcane Patroller');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96637, 4359, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Artisan if Master active - Arcane Patroller');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96637, 4359, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Artisan if Grand Master active - Arcane Patroller');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96637, 4361, 0, 0, 1, 0, 91215, 0, 0, 0, 'Artisan Tinkering Tools - Arcane Patroller');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96637, 4361, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Artisan if Master active - Arcane Patroller');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96637, 4361, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Artisan if Grand Master active - Arcane Patroller');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96637, 4363, 0, 0, 1, 0, 91215, 0, 0, 0, 'Artisan Tinkering Tools - Arcane Patroller');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96637, 4363, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Artisan if Master active - Arcane Patroller');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96637, 4363, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Artisan if Grand Master active - Arcane Patroller');
+
+-- Arcane Patroller - Master Tinkering Tools conditions (Ref 96638)
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96638, 2840, 0, 0, 1, 0, 91216, 0, 0, 0, 'Master Tinkering Tools - Arcane Patroller');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96638, 2840, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Master if Grand Master active - Arcane Patroller');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96638, 4357, 0, 0, 1, 0, 91216, 0, 0, 0, 'Master Tinkering Tools - Arcane Patroller');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96638, 4357, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Master if Grand Master active - Arcane Patroller');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96638, 4359, 0, 0, 1, 0, 91216, 0, 0, 0, 'Master Tinkering Tools - Arcane Patroller');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96638, 4359, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Master if Grand Master active - Arcane Patroller');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96638, 4361, 0, 0, 1, 0, 91216, 0, 0, 0, 'Master Tinkering Tools - Arcane Patroller');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96638, 4361, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Master if Grand Master active - Arcane Patroller');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96638, 4363, 0, 0, 1, 0, 91216, 0, 0, 0, 'Master Tinkering Tools - Arcane Patroller');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96638, 4363, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Master if Grand Master active - Arcane Patroller');
+
+-- Arcane Patroller - Grand Master Tinkering Tools conditions (Ref 96639)
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96639, 2840, 0, 0, 1, 0, 91217, 0, 0, 0, 'Grand Master Tinkering Tools - Arcane Patroller');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96639, 4357, 0, 0, 1, 0, 91217, 0, 0, 0, 'Grand Master Tinkering Tools - Arcane Patroller');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96639, 4359, 0, 0, 1, 0, 91217, 0, 0, 0, 'Grand Master Tinkering Tools - Arcane Patroller');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96639, 4361, 0, 0, 1, 0, 91217, 0, 0, 0, 'Grand Master Tinkering Tools - Arcane Patroller');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96639, 4363, 0, 0, 1, 0, 91217, 0, 0, 0, 'Grand Master Tinkering Tools - Arcane Patroller');
+
+
+-- Arcane Nullifier X-21 - Journeyman Tinkering Tools conditions (Ref 96640)
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96640, 2841, 0, 0, 1, 0, 91214, 0, 0, 0, 'Journeyman Tinkering Tools - Arcane Nullifier X-21');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96640, 2841, 0, 0, 1, 0, 91215, 0, 0, 1, 'Block Journeyman if Artisan active - Arcane Nullifier X-21');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96640, 2841, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Journeyman if Master active - Arcane Nullifier X-21');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96640, 2841, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Journeyman if Grand Master active - Arcane Nullifier X-21');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96640, 4363, 0, 0, 1, 0, 91214, 0, 0, 0, 'Journeyman Tinkering Tools - Arcane Nullifier X-21');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96640, 4363, 0, 0, 1, 0, 91215, 0, 0, 1, 'Block Journeyman if Artisan active - Arcane Nullifier X-21');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96640, 4363, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Journeyman if Master active - Arcane Nullifier X-21');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96640, 4363, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Journeyman if Grand Master active - Arcane Nullifier X-21');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96640, 4364, 0, 0, 1, 0, 91214, 0, 0, 0, 'Journeyman Tinkering Tools - Arcane Nullifier X-21');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96640, 4364, 0, 0, 1, 0, 91215, 0, 0, 1, 'Block Journeyman if Artisan active - Arcane Nullifier X-21');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96640, 4364, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Journeyman if Master active - Arcane Nullifier X-21');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96640, 4364, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Journeyman if Grand Master active - Arcane Nullifier X-21');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96640, 4371, 0, 0, 1, 0, 91214, 0, 0, 0, 'Journeyman Tinkering Tools - Arcane Nullifier X-21');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96640, 4371, 0, 0, 1, 0, 91215, 0, 0, 1, 'Block Journeyman if Artisan active - Arcane Nullifier X-21');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96640, 4371, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Journeyman if Master active - Arcane Nullifier X-21');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96640, 4371, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Journeyman if Grand Master active - Arcane Nullifier X-21');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96640, 4382, 0, 0, 1, 0, 91214, 0, 0, 0, 'Journeyman Tinkering Tools - Arcane Nullifier X-21');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96640, 4382, 0, 0, 1, 0, 91215, 0, 0, 1, 'Block Journeyman if Artisan active - Arcane Nullifier X-21');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96640, 4382, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Journeyman if Master active - Arcane Nullifier X-21');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96640, 4382, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Journeyman if Grand Master active - Arcane Nullifier X-21');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96640, 4387, 0, 0, 1, 0, 91214, 0, 0, 0, 'Journeyman Tinkering Tools - Arcane Nullifier X-21');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96640, 4387, 0, 0, 1, 0, 91215, 0, 0, 1, 'Block Journeyman if Artisan active - Arcane Nullifier X-21');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96640, 4387, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Journeyman if Master active - Arcane Nullifier X-21');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96640, 4387, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Journeyman if Grand Master active - Arcane Nullifier X-21');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96640, 4389, 0, 0, 1, 0, 91214, 0, 0, 0, 'Journeyman Tinkering Tools - Arcane Nullifier X-21');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96640, 4389, 0, 0, 1, 0, 91215, 0, 0, 1, 'Block Journeyman if Artisan active - Arcane Nullifier X-21');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96640, 4389, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Journeyman if Master active - Arcane Nullifier X-21');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96640, 4389, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Journeyman if Grand Master active - Arcane Nullifier X-21');
+
+-- Arcane Nullifier X-21 - Artisan Tinkering Tools conditions (Ref 96641)
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96641, 2841, 0, 0, 1, 0, 91215, 0, 0, 0, 'Artisan Tinkering Tools - Arcane Nullifier X-21');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96641, 2841, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Artisan if Master active - Arcane Nullifier X-21');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96641, 2841, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Artisan if Grand Master active - Arcane Nullifier X-21');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96641, 4363, 0, 0, 1, 0, 91215, 0, 0, 0, 'Artisan Tinkering Tools - Arcane Nullifier X-21');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96641, 4363, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Artisan if Master active - Arcane Nullifier X-21');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96641, 4363, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Artisan if Grand Master active - Arcane Nullifier X-21');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96641, 4364, 0, 0, 1, 0, 91215, 0, 0, 0, 'Artisan Tinkering Tools - Arcane Nullifier X-21');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96641, 4364, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Artisan if Master active - Arcane Nullifier X-21');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96641, 4364, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Artisan if Grand Master active - Arcane Nullifier X-21');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96641, 4371, 0, 0, 1, 0, 91215, 0, 0, 0, 'Artisan Tinkering Tools - Arcane Nullifier X-21');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96641, 4371, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Artisan if Master active - Arcane Nullifier X-21');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96641, 4371, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Artisan if Grand Master active - Arcane Nullifier X-21');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96641, 4382, 0, 0, 1, 0, 91215, 0, 0, 0, 'Artisan Tinkering Tools - Arcane Nullifier X-21');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96641, 4382, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Artisan if Master active - Arcane Nullifier X-21');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96641, 4382, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Artisan if Grand Master active - Arcane Nullifier X-21');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96641, 4387, 0, 0, 1, 0, 91215, 0, 0, 0, 'Artisan Tinkering Tools - Arcane Nullifier X-21');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96641, 4387, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Artisan if Master active - Arcane Nullifier X-21');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96641, 4387, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Artisan if Grand Master active - Arcane Nullifier X-21');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96641, 4389, 0, 0, 1, 0, 91215, 0, 0, 0, 'Artisan Tinkering Tools - Arcane Nullifier X-21');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96641, 4389, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Artisan if Master active - Arcane Nullifier X-21');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96641, 4389, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Artisan if Grand Master active - Arcane Nullifier X-21');
+
+-- Arcane Nullifier X-21 - Master Tinkering Tools conditions (Ref 96642)
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96642, 2841, 0, 0, 1, 0, 91216, 0, 0, 0, 'Master Tinkering Tools - Arcane Nullifier X-21');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96642, 2841, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Master if Grand Master active - Arcane Nullifier X-21');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96642, 4363, 0, 0, 1, 0, 91216, 0, 0, 0, 'Master Tinkering Tools - Arcane Nullifier X-21');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96642, 4363, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Master if Grand Master active - Arcane Nullifier X-21');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96642, 4364, 0, 0, 1, 0, 91216, 0, 0, 0, 'Master Tinkering Tools - Arcane Nullifier X-21');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96642, 4364, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Master if Grand Master active - Arcane Nullifier X-21');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96642, 4371, 0, 0, 1, 0, 91216, 0, 0, 0, 'Master Tinkering Tools - Arcane Nullifier X-21');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96642, 4371, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Master if Grand Master active - Arcane Nullifier X-21');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96642, 4382, 0, 0, 1, 0, 91216, 0, 0, 0, 'Master Tinkering Tools - Arcane Nullifier X-21');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96642, 4382, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Master if Grand Master active - Arcane Nullifier X-21');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96642, 4387, 0, 0, 1, 0, 91216, 0, 0, 0, 'Master Tinkering Tools - Arcane Nullifier X-21');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96642, 4387, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Master if Grand Master active - Arcane Nullifier X-21');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96642, 4389, 0, 0, 1, 0, 91216, 0, 0, 0, 'Master Tinkering Tools - Arcane Nullifier X-21');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96642, 4389, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Master if Grand Master active - Arcane Nullifier X-21');
+
+-- Arcane Nullifier X-21 - Grand Master Tinkering Tools conditions (Ref 96643)
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96643, 2841, 0, 0, 1, 0, 91217, 0, 0, 0, 'Grand Master Tinkering Tools - Arcane Nullifier X-21');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96643, 4363, 0, 0, 1, 0, 91217, 0, 0, 0, 'Grand Master Tinkering Tools - Arcane Nullifier X-21');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96643, 4364, 0, 0, 1, 0, 91217, 0, 0, 0, 'Grand Master Tinkering Tools - Arcane Nullifier X-21');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96643, 4371, 0, 0, 1, 0, 91217, 0, 0, 0, 'Grand Master Tinkering Tools - Arcane Nullifier X-21');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96643, 4382, 0, 0, 1, 0, 91217, 0, 0, 0, 'Grand Master Tinkering Tools - Arcane Nullifier X-21');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96643, 4387, 0, 0, 1, 0, 91217, 0, 0, 0, 'Grand Master Tinkering Tools - Arcane Nullifier X-21');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96643, 4389, 0, 0, 1, 0, 91217, 0, 0, 0, 'Grand Master Tinkering Tools - Arcane Nullifier X-21');
+
+
+-- 7:XT - Journeyman Tinkering Tools conditions (Ref 96644)
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96644, 3575, 0, 0, 1, 0, 91214, 0, 0, 0, 'Journeyman Tinkering Tools - 7:XT');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96644, 3575, 0, 0, 1, 0, 91215, 0, 0, 1, 'Block Journeyman if Artisan active - 7:XT');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96644, 3575, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Journeyman if Master active - 7:XT');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96644, 3575, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Journeyman if Grand Master active - 7:XT');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96644, 3860, 0, 0, 1, 0, 91214, 0, 0, 0, 'Journeyman Tinkering Tools - 7:XT');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96644, 3860, 0, 0, 1, 0, 91215, 0, 0, 1, 'Block Journeyman if Artisan active - 7:XT');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96644, 3860, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Journeyman if Master active - 7:XT');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96644, 3860, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Journeyman if Grand Master active - 7:XT');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96644, 4375, 0, 0, 1, 0, 91214, 0, 0, 0, 'Journeyman Tinkering Tools - 7:XT');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96644, 4375, 0, 0, 1, 0, 91215, 0, 0, 1, 'Block Journeyman if Artisan active - 7:XT');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96644, 4375, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Journeyman if Master active - 7:XT');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96644, 4375, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Journeyman if Grand Master active - 7:XT');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96644, 4377, 0, 0, 1, 0, 91214, 0, 0, 0, 'Journeyman Tinkering Tools - 7:XT');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96644, 4377, 0, 0, 1, 0, 91215, 0, 0, 1, 'Block Journeyman if Artisan active - 7:XT');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96644, 4377, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Journeyman if Master active - 7:XT');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96644, 4377, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Journeyman if Grand Master active - 7:XT');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96644, 7191, 0, 0, 1, 0, 91214, 0, 0, 0, 'Journeyman Tinkering Tools - 7:XT');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96644, 7191, 0, 0, 1, 0, 91215, 0, 0, 1, 'Block Journeyman if Artisan active - 7:XT');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96644, 7191, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Journeyman if Master active - 7:XT');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96644, 7191, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Journeyman if Grand Master active - 7:XT');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96644, 10505, 0, 0, 1, 0, 91214, 0, 0, 0, 'Journeyman Tinkering Tools - 7:XT');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96644, 10505, 0, 0, 1, 0, 91215, 0, 0, 1, 'Block Journeyman if Artisan active - 7:XT');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96644, 10505, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Journeyman if Master active - 7:XT');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96644, 10505, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Journeyman if Grand Master active - 7:XT');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96644, 10558, 0, 0, 1, 0, 91214, 0, 0, 0, 'Journeyman Tinkering Tools - 7:XT');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96644, 10558, 0, 0, 1, 0, 91215, 0, 0, 1, 'Block Journeyman if Artisan active - 7:XT');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96644, 10558, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Journeyman if Master active - 7:XT');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96644, 10558, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Journeyman if Grand Master active - 7:XT');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96644, 10559, 0, 0, 1, 0, 91214, 0, 0, 0, 'Journeyman Tinkering Tools - 7:XT');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96644, 10559, 0, 0, 1, 0, 91215, 0, 0, 1, 'Block Journeyman if Artisan active - 7:XT');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96644, 10559, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Journeyman if Master active - 7:XT');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96644, 10559, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Journeyman if Grand Master active - 7:XT');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96644, 10561, 0, 0, 1, 0, 91214, 0, 0, 0, 'Journeyman Tinkering Tools - 7:XT');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96644, 10561, 0, 0, 1, 0, 91215, 0, 0, 1, 'Block Journeyman if Artisan active - 7:XT');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96644, 10561, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Journeyman if Master active - 7:XT');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96644, 10561, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Journeyman if Grand Master active - 7:XT');
+
+-- 7:XT - Artisan Tinkering Tools conditions (Ref 96645)
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96645, 3575, 0, 0, 1, 0, 91215, 0, 0, 0, 'Artisan Tinkering Tools - 7:XT');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96645, 3575, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Artisan if Master active - 7:XT');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96645, 3575, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Artisan if Grand Master active - 7:XT');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96645, 3860, 0, 0, 1, 0, 91215, 0, 0, 0, 'Artisan Tinkering Tools - 7:XT');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96645, 3860, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Artisan if Master active - 7:XT');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96645, 3860, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Artisan if Grand Master active - 7:XT');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96645, 4375, 0, 0, 1, 0, 91215, 0, 0, 0, 'Artisan Tinkering Tools - 7:XT');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96645, 4375, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Artisan if Master active - 7:XT');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96645, 4375, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Artisan if Grand Master active - 7:XT');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96645, 4377, 0, 0, 1, 0, 91215, 0, 0, 0, 'Artisan Tinkering Tools - 7:XT');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96645, 4377, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Artisan if Master active - 7:XT');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96645, 4377, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Artisan if Grand Master active - 7:XT');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96645, 7191, 0, 0, 1, 0, 91215, 0, 0, 0, 'Artisan Tinkering Tools - 7:XT');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96645, 7191, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Artisan if Master active - 7:XT');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96645, 7191, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Artisan if Grand Master active - 7:XT');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96645, 10505, 0, 0, 1, 0, 91215, 0, 0, 0, 'Artisan Tinkering Tools - 7:XT');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96645, 10505, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Artisan if Master active - 7:XT');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96645, 10505, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Artisan if Grand Master active - 7:XT');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96645, 10558, 0, 0, 1, 0, 91215, 0, 0, 0, 'Artisan Tinkering Tools - 7:XT');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96645, 10558, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Artisan if Master active - 7:XT');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96645, 10558, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Artisan if Grand Master active - 7:XT');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96645, 10559, 0, 0, 1, 0, 91215, 0, 0, 0, 'Artisan Tinkering Tools - 7:XT');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96645, 10559, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Artisan if Master active - 7:XT');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96645, 10559, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Artisan if Grand Master active - 7:XT');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96645, 10561, 0, 0, 1, 0, 91215, 0, 0, 0, 'Artisan Tinkering Tools - 7:XT');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96645, 10561, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Artisan if Master active - 7:XT');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96645, 10561, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Artisan if Grand Master active - 7:XT');
+
+-- 7:XT - Master Tinkering Tools conditions (Ref 96646)
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96646, 3575, 0, 0, 1, 0, 91216, 0, 0, 0, 'Master Tinkering Tools - 7:XT');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96646, 3575, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Master if Grand Master active - 7:XT');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96646, 3860, 0, 0, 1, 0, 91216, 0, 0, 0, 'Master Tinkering Tools - 7:XT');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96646, 3860, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Master if Grand Master active - 7:XT');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96646, 4375, 0, 0, 1, 0, 91216, 0, 0, 0, 'Master Tinkering Tools - 7:XT');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96646, 4375, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Master if Grand Master active - 7:XT');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96646, 4377, 0, 0, 1, 0, 91216, 0, 0, 0, 'Master Tinkering Tools - 7:XT');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96646, 4377, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Master if Grand Master active - 7:XT');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96646, 7191, 0, 0, 1, 0, 91216, 0, 0, 0, 'Master Tinkering Tools - 7:XT');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96646, 7191, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Master if Grand Master active - 7:XT');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96646, 10505, 0, 0, 1, 0, 91216, 0, 0, 0, 'Master Tinkering Tools - 7:XT');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96646, 10505, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Master if Grand Master active - 7:XT');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96646, 10558, 0, 0, 1, 0, 91216, 0, 0, 0, 'Master Tinkering Tools - 7:XT');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96646, 10558, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Master if Grand Master active - 7:XT');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96646, 10559, 0, 0, 1, 0, 91216, 0, 0, 0, 'Master Tinkering Tools - 7:XT');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96646, 10559, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Master if Grand Master active - 7:XT');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96646, 10561, 0, 0, 1, 0, 91216, 0, 0, 0, 'Master Tinkering Tools - 7:XT');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96646, 10561, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Master if Grand Master active - 7:XT');
+
+-- 7:XT - Grand Master Tinkering Tools conditions (Ref 96647)
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96647, 3575, 0, 0, 1, 0, 91217, 0, 0, 0, 'Grand Master Tinkering Tools - 7:XT');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96647, 3860, 0, 0, 1, 0, 91217, 0, 0, 0, 'Grand Master Tinkering Tools - 7:XT');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96647, 4375, 0, 0, 1, 0, 91217, 0, 0, 0, 'Grand Master Tinkering Tools - 7:XT');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96647, 4377, 0, 0, 1, 0, 91217, 0, 0, 0, 'Grand Master Tinkering Tools - 7:XT');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96647, 7191, 0, 0, 1, 0, 91217, 0, 0, 0, 'Grand Master Tinkering Tools - 7:XT');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96647, 10505, 0, 0, 1, 0, 91217, 0, 0, 0, 'Grand Master Tinkering Tools - 7:XT');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96647, 10558, 0, 0, 1, 0, 91217, 0, 0, 0, 'Grand Master Tinkering Tools - 7:XT');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96647, 10559, 0, 0, 1, 0, 91217, 0, 0, 0, 'Grand Master Tinkering Tools - 7:XT');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96647, 10561, 0, 0, 1, 0, 91217, 0, 0, 0, 'Grand Master Tinkering Tools - 7:XT');
+
+
+-- Heroic Molten War Golem - Journeyman Tinkering Tools conditions (Ref 96648)
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96648, 12359, 0, 0, 1, 0, 91214, 0, 0, 0, 'Journeyman Tinkering Tools - Heroic Molten War Golem');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96648, 12359, 0, 0, 1, 0, 91215, 0, 0, 1, 'Block Journeyman if Artisan active - Heroic Molten War Golem');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96648, 12359, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Journeyman if Master active - Heroic Molten War Golem');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96648, 12359, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Journeyman if Grand Master active - Heroic Molten War Golem');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96648, 15992, 0, 0, 1, 0, 91214, 0, 0, 0, 'Journeyman Tinkering Tools - Heroic Molten War Golem');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96648, 15992, 0, 0, 1, 0, 91215, 0, 0, 1, 'Block Journeyman if Artisan active - Heroic Molten War Golem');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96648, 15992, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Journeyman if Master active - Heroic Molten War Golem');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96648, 15992, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Journeyman if Grand Master active - Heroic Molten War Golem');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96648, 15994, 0, 0, 1, 0, 91214, 0, 0, 0, 'Journeyman Tinkering Tools - Heroic Molten War Golem');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96648, 15994, 0, 0, 1, 0, 91215, 0, 0, 1, 'Block Journeyman if Artisan active - Heroic Molten War Golem');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96648, 15994, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Journeyman if Master active - Heroic Molten War Golem');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96648, 15994, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Journeyman if Grand Master active - Heroic Molten War Golem');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96648, 16000, 0, 0, 1, 0, 91214, 0, 0, 0, 'Journeyman Tinkering Tools - Heroic Molten War Golem');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96648, 16000, 0, 0, 1, 0, 91215, 0, 0, 1, 'Block Journeyman if Artisan active - Heroic Molten War Golem');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96648, 16000, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Journeyman if Master active - Heroic Molten War Golem');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96648, 16000, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Journeyman if Grand Master active - Heroic Molten War Golem');
+
+-- Heroic Molten War Golem - Artisan Tinkering Tools conditions (Ref 96649)
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96649, 12359, 0, 0, 1, 0, 91215, 0, 0, 0, 'Artisan Tinkering Tools - Heroic Molten War Golem');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96649, 12359, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Artisan if Master active - Heroic Molten War Golem');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96649, 12359, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Artisan if Grand Master active - Heroic Molten War Golem');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96649, 15992, 0, 0, 1, 0, 91215, 0, 0, 0, 'Artisan Tinkering Tools - Heroic Molten War Golem');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96649, 15992, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Artisan if Master active - Heroic Molten War Golem');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96649, 15992, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Artisan if Grand Master active - Heroic Molten War Golem');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96649, 15994, 0, 0, 1, 0, 91215, 0, 0, 0, 'Artisan Tinkering Tools - Heroic Molten War Golem');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96649, 15994, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Artisan if Master active - Heroic Molten War Golem');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96649, 15994, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Artisan if Grand Master active - Heroic Molten War Golem');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96649, 16000, 0, 0, 1, 0, 91215, 0, 0, 0, 'Artisan Tinkering Tools - Heroic Molten War Golem');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96649, 16000, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Artisan if Master active - Heroic Molten War Golem');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96649, 16000, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Artisan if Grand Master active - Heroic Molten War Golem');
+
+-- Heroic Molten War Golem - Master Tinkering Tools conditions (Ref 96650)
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96650, 12359, 0, 0, 1, 0, 91216, 0, 0, 0, 'Master Tinkering Tools - Heroic Molten War Golem');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96650, 12359, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Master if Grand Master active - Heroic Molten War Golem');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96650, 15992, 0, 0, 1, 0, 91216, 0, 0, 0, 'Master Tinkering Tools - Heroic Molten War Golem');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96650, 15992, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Master if Grand Master active - Heroic Molten War Golem');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96650, 15994, 0, 0, 1, 0, 91216, 0, 0, 0, 'Master Tinkering Tools - Heroic Molten War Golem');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96650, 15994, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Master if Grand Master active - Heroic Molten War Golem');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96650, 16000, 0, 0, 1, 0, 91216, 0, 0, 0, 'Master Tinkering Tools - Heroic Molten War Golem');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96650, 16000, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Master if Grand Master active - Heroic Molten War Golem');
+
+-- Heroic Molten War Golem - Grand Master Tinkering Tools conditions (Ref 96651)
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96651, 12359, 0, 0, 1, 0, 91217, 0, 0, 0, 'Grand Master Tinkering Tools - Heroic Molten War Golem');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96651, 15992, 0, 0, 1, 0, 91217, 0, 0, 0, 'Grand Master Tinkering Tools - Heroic Molten War Golem');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96651, 15994, 0, 0, 1, 0, 91217, 0, 0, 0, 'Grand Master Tinkering Tools - Heroic Molten War Golem');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96651, 16000, 0, 0, 1, 0, 91217, 0, 0, 0, 'Grand Master Tinkering Tools - Heroic Molten War Golem');
+
+
+-- Ar'kelos - Journeyman Tinkering Tools conditions (Ref 96652)
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96652, 22574, 0, 0, 1, 0, 91214, 0, 0, 0, 'Journeyman Tinkering Tools - Ar''kelos');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96652, 22574, 0, 0, 1, 0, 91215, 0, 0, 1, 'Block Journeyman if Artisan active - Ar''kelos');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96652, 22574, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Journeyman if Master active - Ar''kelos');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96652, 22574, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Journeyman if Grand Master active - Ar''kelos');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96652, 23445, 0, 0, 1, 0, 91214, 0, 0, 0, 'Journeyman Tinkering Tools - Ar''kelos');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96652, 23445, 0, 0, 1, 0, 91215, 0, 0, 1, 'Block Journeyman if Artisan active - Ar''kelos');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96652, 23445, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Journeyman if Master active - Ar''kelos');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96652, 23445, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Journeyman if Grand Master active - Ar''kelos');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96652, 23446, 0, 0, 1, 0, 91214, 0, 0, 0, 'Journeyman Tinkering Tools - Ar''kelos');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96652, 23446, 0, 0, 1, 0, 91215, 0, 0, 1, 'Block Journeyman if Artisan active - Ar''kelos');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96652, 23446, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Journeyman if Master active - Ar''kelos');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96652, 23446, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Journeyman if Grand Master active - Ar''kelos');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96652, 23781, 0, 0, 1, 0, 91214, 0, 0, 0, 'Journeyman Tinkering Tools - Ar''kelos');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96652, 23781, 0, 0, 1, 0, 91215, 0, 0, 1, 'Block Journeyman if Artisan active - Ar''kelos');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96652, 23781, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Journeyman if Master active - Ar''kelos');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96652, 23781, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Journeyman if Grand Master active - Ar''kelos');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96652, 23782, 0, 0, 1, 0, 91214, 0, 0, 0, 'Journeyman Tinkering Tools - Ar''kelos');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96652, 23782, 0, 0, 1, 0, 91215, 0, 0, 1, 'Block Journeyman if Artisan active - Ar''kelos');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96652, 23782, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Journeyman if Master active - Ar''kelos');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96652, 23782, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Journeyman if Grand Master active - Ar''kelos');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96652, 23783, 0, 0, 1, 0, 91214, 0, 0, 0, 'Journeyman Tinkering Tools - Ar''kelos');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96652, 23783, 0, 0, 1, 0, 91215, 0, 0, 1, 'Block Journeyman if Artisan active - Ar''kelos');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96652, 23783, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Journeyman if Master active - Ar''kelos');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96652, 23783, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Journeyman if Grand Master active - Ar''kelos');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96652, 23784, 0, 0, 1, 0, 91214, 0, 0, 0, 'Journeyman Tinkering Tools - Ar''kelos');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96652, 23784, 0, 0, 1, 0, 91215, 0, 0, 1, 'Block Journeyman if Artisan active - Ar''kelos');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96652, 23784, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Journeyman if Master active - Ar''kelos');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96652, 23784, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Journeyman if Grand Master active - Ar''kelos');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96652, 23785, 0, 0, 1, 0, 91214, 0, 0, 0, 'Journeyman Tinkering Tools - Ar''kelos');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96652, 23785, 0, 0, 1, 0, 91215, 0, 0, 1, 'Block Journeyman if Artisan active - Ar''kelos');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96652, 23785, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Journeyman if Master active - Ar''kelos');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96652, 23785, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Journeyman if Grand Master active - Ar''kelos');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96652, 23787, 0, 0, 1, 0, 91214, 0, 0, 0, 'Journeyman Tinkering Tools - Ar''kelos');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96652, 23787, 0, 0, 1, 0, 91215, 0, 0, 1, 'Block Journeyman if Artisan active - Ar''kelos');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96652, 23787, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Journeyman if Master active - Ar''kelos');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96652, 23787, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Journeyman if Grand Master active - Ar''kelos');
+
+-- Ar'kelos - Artisan Tinkering Tools conditions (Ref 96653)
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96653, 22574, 0, 0, 1, 0, 91215, 0, 0, 0, 'Artisan Tinkering Tools - Ar''kelos');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96653, 22574, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Artisan if Master active - Ar''kelos');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96653, 22574, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Artisan if Grand Master active - Ar''kelos');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96653, 23445, 0, 0, 1, 0, 91215, 0, 0, 0, 'Artisan Tinkering Tools - Ar''kelos');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96653, 23445, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Artisan if Master active - Ar''kelos');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96653, 23445, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Artisan if Grand Master active - Ar''kelos');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96653, 23446, 0, 0, 1, 0, 91215, 0, 0, 0, 'Artisan Tinkering Tools - Ar''kelos');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96653, 23446, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Artisan if Master active - Ar''kelos');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96653, 23446, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Artisan if Grand Master active - Ar''kelos');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96653, 23781, 0, 0, 1, 0, 91215, 0, 0, 0, 'Artisan Tinkering Tools - Ar''kelos');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96653, 23781, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Artisan if Master active - Ar''kelos');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96653, 23781, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Artisan if Grand Master active - Ar''kelos');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96653, 23782, 0, 0, 1, 0, 91215, 0, 0, 0, 'Artisan Tinkering Tools - Ar''kelos');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96653, 23782, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Artisan if Master active - Ar''kelos');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96653, 23782, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Artisan if Grand Master active - Ar''kelos');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96653, 23783, 0, 0, 1, 0, 91215, 0, 0, 0, 'Artisan Tinkering Tools - Ar''kelos');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96653, 23783, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Artisan if Master active - Ar''kelos');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96653, 23783, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Artisan if Grand Master active - Ar''kelos');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96653, 23784, 0, 0, 1, 0, 91215, 0, 0, 0, 'Artisan Tinkering Tools - Ar''kelos');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96653, 23784, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Artisan if Master active - Ar''kelos');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96653, 23784, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Artisan if Grand Master active - Ar''kelos');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96653, 23785, 0, 0, 1, 0, 91215, 0, 0, 0, 'Artisan Tinkering Tools - Ar''kelos');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96653, 23785, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Artisan if Master active - Ar''kelos');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96653, 23785, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Artisan if Grand Master active - Ar''kelos');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96653, 23787, 0, 0, 1, 0, 91215, 0, 0, 0, 'Artisan Tinkering Tools - Ar''kelos');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96653, 23787, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Artisan if Master active - Ar''kelos');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96653, 23787, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Artisan if Grand Master active - Ar''kelos');
+
+-- Ar'kelos - Master Tinkering Tools conditions (Ref 96654)
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96654, 22574, 0, 0, 1, 0, 91216, 0, 0, 0, 'Master Tinkering Tools - Ar''kelos');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96654, 22574, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Master if Grand Master active - Ar''kelos');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96654, 23445, 0, 0, 1, 0, 91216, 0, 0, 0, 'Master Tinkering Tools - Ar''kelos');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96654, 23445, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Master if Grand Master active - Ar''kelos');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96654, 23446, 0, 0, 1, 0, 91216, 0, 0, 0, 'Master Tinkering Tools - Ar''kelos');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96654, 23446, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Master if Grand Master active - Ar''kelos');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96654, 23781, 0, 0, 1, 0, 91216, 0, 0, 0, 'Master Tinkering Tools - Ar''kelos');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96654, 23781, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Master if Grand Master active - Ar''kelos');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96654, 23782, 0, 0, 1, 0, 91216, 0, 0, 0, 'Master Tinkering Tools - Ar''kelos');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96654, 23782, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Master if Grand Master active - Ar''kelos');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96654, 23783, 0, 0, 1, 0, 91216, 0, 0, 0, 'Master Tinkering Tools - Ar''kelos');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96654, 23783, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Master if Grand Master active - Ar''kelos');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96654, 23784, 0, 0, 1, 0, 91216, 0, 0, 0, 'Master Tinkering Tools - Ar''kelos');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96654, 23784, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Master if Grand Master active - Ar''kelos');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96654, 23785, 0, 0, 1, 0, 91216, 0, 0, 0, 'Master Tinkering Tools - Ar''kelos');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96654, 23785, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Master if Grand Master active - Ar''kelos');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96654, 23787, 0, 0, 1, 0, 91216, 0, 0, 0, 'Master Tinkering Tools - Ar''kelos');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96654, 23787, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Master if Grand Master active - Ar''kelos');
+
+-- Ar'kelos - Grand Master Tinkering Tools conditions (Ref 96655)
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96655, 22574, 0, 0, 1, 0, 91217, 0, 0, 0, 'Grand Master Tinkering Tools - Ar''kelos');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96655, 23445, 0, 0, 1, 0, 91217, 0, 0, 0, 'Grand Master Tinkering Tools - Ar''kelos');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96655, 23446, 0, 0, 1, 0, 91217, 0, 0, 0, 'Grand Master Tinkering Tools - Ar''kelos');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96655, 23781, 0, 0, 1, 0, 91217, 0, 0, 0, 'Grand Master Tinkering Tools - Ar''kelos');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96655, 23782, 0, 0, 1, 0, 91217, 0, 0, 0, 'Grand Master Tinkering Tools - Ar''kelos');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96655, 23783, 0, 0, 1, 0, 91217, 0, 0, 0, 'Grand Master Tinkering Tools - Ar''kelos');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96655, 23784, 0, 0, 1, 0, 91217, 0, 0, 0, 'Grand Master Tinkering Tools - Ar''kelos');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96655, 23785, 0, 0, 1, 0, 91217, 0, 0, 0, 'Grand Master Tinkering Tools - Ar''kelos');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96655, 23787, 0, 0, 1, 0, 91217, 0, 0, 0, 'Grand Master Tinkering Tools - Ar''kelos');
+
+
+-- Arcane Protector - Journeyman Tinkering Tools conditions (Ref 96656)
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96656, 22574, 0, 0, 1, 0, 91214, 0, 0, 0, 'Journeyman Tinkering Tools - Arcane Protector');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96656, 22574, 0, 0, 1, 0, 91215, 0, 0, 1, 'Block Journeyman if Artisan active - Arcane Protector');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96656, 22574, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Journeyman if Master active - Arcane Protector');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96656, 22574, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Journeyman if Grand Master active - Arcane Protector');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96656, 23446, 0, 0, 1, 0, 91214, 0, 0, 0, 'Journeyman Tinkering Tools - Arcane Protector');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96656, 23446, 0, 0, 1, 0, 91215, 0, 0, 1, 'Block Journeyman if Artisan active - Arcane Protector');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96656, 23446, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Journeyman if Master active - Arcane Protector');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96656, 23446, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Journeyman if Grand Master active - Arcane Protector');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96656, 23449, 0, 0, 1, 0, 91214, 0, 0, 0, 'Journeyman Tinkering Tools - Arcane Protector');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96656, 23449, 0, 0, 1, 0, 91215, 0, 0, 1, 'Block Journeyman if Artisan active - Arcane Protector');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96656, 23449, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Journeyman if Master active - Arcane Protector');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96656, 23449, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Journeyman if Grand Master active - Arcane Protector');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96656, 23781, 0, 0, 1, 0, 91214, 0, 0, 0, 'Journeyman Tinkering Tools - Arcane Protector');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96656, 23781, 0, 0, 1, 0, 91215, 0, 0, 1, 'Block Journeyman if Artisan active - Arcane Protector');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96656, 23781, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Journeyman if Master active - Arcane Protector');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96656, 23781, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Journeyman if Grand Master active - Arcane Protector');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96656, 23784, 0, 0, 1, 0, 91214, 0, 0, 0, 'Journeyman Tinkering Tools - Arcane Protector');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96656, 23784, 0, 0, 1, 0, 91215, 0, 0, 1, 'Block Journeyman if Artisan active - Arcane Protector');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96656, 23784, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Journeyman if Master active - Arcane Protector');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96656, 23784, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Journeyman if Grand Master active - Arcane Protector');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96656, 23785, 0, 0, 1, 0, 91214, 0, 0, 0, 'Journeyman Tinkering Tools - Arcane Protector');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96656, 23785, 0, 0, 1, 0, 91215, 0, 0, 1, 'Block Journeyman if Artisan active - Arcane Protector');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96656, 23785, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Journeyman if Master active - Arcane Protector');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96656, 23785, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Journeyman if Grand Master active - Arcane Protector');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96656, 23786, 0, 0, 1, 0, 91214, 0, 0, 0, 'Journeyman Tinkering Tools - Arcane Protector');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96656, 23786, 0, 0, 1, 0, 91215, 0, 0, 1, 'Block Journeyman if Artisan active - Arcane Protector');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96656, 23786, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Journeyman if Master active - Arcane Protector');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96656, 23786, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Journeyman if Grand Master active - Arcane Protector');
+
+-- Arcane Protector - Artisan Tinkering Tools conditions (Ref 96657)
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96657, 22574, 0, 0, 1, 0, 91215, 0, 0, 0, 'Artisan Tinkering Tools - Arcane Protector');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96657, 22574, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Artisan if Master active - Arcane Protector');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96657, 22574, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Artisan if Grand Master active - Arcane Protector');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96657, 23446, 0, 0, 1, 0, 91215, 0, 0, 0, 'Artisan Tinkering Tools - Arcane Protector');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96657, 23446, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Artisan if Master active - Arcane Protector');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96657, 23446, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Artisan if Grand Master active - Arcane Protector');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96657, 23449, 0, 0, 1, 0, 91215, 0, 0, 0, 'Artisan Tinkering Tools - Arcane Protector');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96657, 23449, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Artisan if Master active - Arcane Protector');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96657, 23449, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Artisan if Grand Master active - Arcane Protector');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96657, 23781, 0, 0, 1, 0, 91215, 0, 0, 0, 'Artisan Tinkering Tools - Arcane Protector');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96657, 23781, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Artisan if Master active - Arcane Protector');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96657, 23781, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Artisan if Grand Master active - Arcane Protector');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96657, 23784, 0, 0, 1, 0, 91215, 0, 0, 0, 'Artisan Tinkering Tools - Arcane Protector');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96657, 23784, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Artisan if Master active - Arcane Protector');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96657, 23784, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Artisan if Grand Master active - Arcane Protector');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96657, 23785, 0, 0, 1, 0, 91215, 0, 0, 0, 'Artisan Tinkering Tools - Arcane Protector');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96657, 23785, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Artisan if Master active - Arcane Protector');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96657, 23785, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Artisan if Grand Master active - Arcane Protector');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96657, 23786, 0, 0, 1, 0, 91215, 0, 0, 0, 'Artisan Tinkering Tools - Arcane Protector');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96657, 23786, 0, 0, 1, 0, 91216, 0, 0, 1, 'Block Artisan if Master active - Arcane Protector');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96657, 23786, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Artisan if Grand Master active - Arcane Protector');
+
+-- Arcane Protector - Master Tinkering Tools conditions (Ref 96658)
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96658, 22574, 0, 0, 1, 0, 91216, 0, 0, 0, 'Master Tinkering Tools - Arcane Protector');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96658, 22574, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Master if Grand Master active - Arcane Protector');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96658, 23446, 0, 0, 1, 0, 91216, 0, 0, 0, 'Master Tinkering Tools - Arcane Protector');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96658, 23446, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Master if Grand Master active - Arcane Protector');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96658, 23449, 0, 0, 1, 0, 91216, 0, 0, 0, 'Master Tinkering Tools - Arcane Protector');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96658, 23449, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Master if Grand Master active - Arcane Protector');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96658, 23781, 0, 0, 1, 0, 91216, 0, 0, 0, 'Master Tinkering Tools - Arcane Protector');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96658, 23781, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Master if Grand Master active - Arcane Protector');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96658, 23784, 0, 0, 1, 0, 91216, 0, 0, 0, 'Master Tinkering Tools - Arcane Protector');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96658, 23784, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Master if Grand Master active - Arcane Protector');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96658, 23785, 0, 0, 1, 0, 91216, 0, 0, 0, 'Master Tinkering Tools - Arcane Protector');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96658, 23785, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Master if Grand Master active - Arcane Protector');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96658, 23786, 0, 0, 1, 0, 91216, 0, 0, 0, 'Master Tinkering Tools - Arcane Protector');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96658, 23786, 0, 0, 1, 0, 91217, 0, 0, 1, 'Block Master if Grand Master active - Arcane Protector');
+
+-- Arcane Protector - Grand Master Tinkering Tools conditions (Ref 96659)
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96659, 22574, 0, 0, 1, 0, 91217, 0, 0, 0, 'Grand Master Tinkering Tools - Arcane Protector');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96659, 23446, 0, 0, 1, 0, 91217, 0, 0, 0, 'Grand Master Tinkering Tools - Arcane Protector');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96659, 23449, 0, 0, 1, 0, 91217, 0, 0, 0, 'Grand Master Tinkering Tools - Arcane Protector');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96659, 23781, 0, 0, 1, 0, 91217, 0, 0, 0, 'Grand Master Tinkering Tools - Arcane Protector');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96659, 23784, 0, 0, 1, 0, 91217, 0, 0, 0, 'Grand Master Tinkering Tools - Arcane Protector');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96659, 23785, 0, 0, 1, 0, 91217, 0, 0, 0, 'Grand Master Tinkering Tools - Arcane Protector');
+INSERT INTO conditions (SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, ConditionValue1, ConditionValue2, ConditionValue3, NegativeCondition, Comment) VALUES
+    (10, 96659, 23786, 0, 0, 1, 0, 91217, 0, 0, 0, 'Grand Master Tinkering Tools - Arcane Protector');
 
 
 -- Done!

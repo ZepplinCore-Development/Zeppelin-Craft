@@ -1,5 +1,5 @@
 -- LEVEL 1 - 15 LOOT TABLE
-DELETE FROM `skinning_loot_template` WHERE (`Entry` = 100030);
+DELETE FROM `skinning_loot_template` WHERE `Reference` < 93000 AND (`Entry` = 100030);
 INSERT INTO `skinning_loot_template` (`Entry`, `Item`, `Reference`, `Chance`, `QuestRequired`, `LootMode`, `GroupId`, `MinCount`, `MaxCount`, `Comment`) VALUES
 (100030, 4361, 0, 20, 0, 1, 1, 1, 2, 'Copper Tube'),
 (100030, 4359, 0, 20, 0, 1, 1, 1, 3, 'Handful of Copper Bolts'),
@@ -8,7 +8,7 @@ INSERT INTO `skinning_loot_template` (`Entry`, `Item`, `Reference`, `Chance`, `Q
 (100030, 4357, 0, 20, 0, 1, 1, 1, 4, 'Rough Blasting Powder');
 
 -- LEVEL 16 - 35 LOOT TABLE
-DELETE FROM `skinning_loot_template` WHERE (`Entry` = 100031);
+DELETE FROM `skinning_loot_template` WHERE `Reference` < 93000 AND (`Entry` = 100031);
 INSERT INTO `skinning_loot_template` (`Entry`, `Item`, `Reference`, `Chance`, `QuestRequired`, `LootMode`, `GroupId`, `MinCount`, `MaxCount`, `Comment`) VALUES
 (100031, 4387, 0, 20, 0, 1, 0, 1, 1, 'Iron Strut'),
 (100031, 4389, 0, 20, 0, 1, 0, 1, 1, 'Gyrochronatom'),
@@ -19,7 +19,7 @@ INSERT INTO `skinning_loot_template` (`Entry`, `Item`, `Reference`, `Chance`, `Q
 (100031, 4364, 0, 50, 0, 1, 1, 1, 3, 'Coarse Blasting Powder');
 
 -- LEVEL 36 - 50 LOOT TABLE
-DELETE FROM `skinning_loot_template` WHERE (`Entry` = 100032);
+DELETE FROM `skinning_loot_template` WHERE `Reference` < 93000 AND (`Entry` = 100032);
 INSERT INTO `skinning_loot_template` (`Entry`, `Item`, `Reference`, `Chance`, `QuestRequired`, `LootMode`, `GroupId`, `MinCount`, `MaxCount`, `Comment`) VALUES
 (100032, 10505, 0, 0, 0, 1, 1, 1, 1, 'Solid Blasting Powder'),
 (100032, 10559, 0, 0, 0, 1, 2, 1, 1, 'Mithril Tube'),
@@ -32,7 +32,7 @@ INSERT INTO `skinning_loot_template` (`Entry`, `Item`, `Reference`, `Chance`, `Q
 (100032, 3575, 0, 0, 0, 1, 1, 1, 1, 'Iron Bar');
 
 -- LEVEL 51 - 60 LOOT TABLE
-DELETE FROM `skinning_loot_template` WHERE (`Entry` = 100033);
+DELETE FROM `skinning_loot_template` WHERE `Reference` < 93000 AND (`Entry` = 100033);
 INSERT INTO `skinning_loot_template` (`Entry`, `Item`, `Reference`, `Chance`, `QuestRequired`, `LootMode`, `GroupId`, `MinCount`, `MaxCount`, `Comment`) VALUES
 (100033, 16000, 0, 0, 0, 1, 1, 1, 1, 'Thorium Tube'),
 (100033, 15992, 0, 0, 0, 1, 2, 1, 1, 'Dense Blasting Powder'),
@@ -40,7 +40,7 @@ INSERT INTO `skinning_loot_template` (`Entry`, `Item`, `Reference`, `Chance`, `Q
 (100033, 15994, 0, 0, 0, 1, 1, 1, 3, 'Thorium Widget');
 
 -- LEVEL 60 - 70 TBC LOOT TABLE
-DELETE FROM `skinning_loot_template` WHERE (`Entry` = 100034);
+DELETE FROM `skinning_loot_template` WHERE `Reference` < 93000 AND (`Entry` = 100034);
 INSERT INTO `skinning_loot_template` (`Entry`, `Item`, `Reference`, `Chance`, `QuestRequired`, `LootMode`, `GroupId`, `MinCount`, `MaxCount`, `Comment`) VALUES
 (100034, 23445, 0, 0, 0, 1, 1, 1, 3, 'Fel Iron Bar'),
 (100034, 23446, 0, 0, 0, 1, 1, 1, 3, 'Adamantite Bar'),
@@ -53,7 +53,7 @@ INSERT INTO `skinning_loot_template` (`Entry`, `Item`, `Reference`, `Chance`, `Q
 (100034, 23785, 0, 1, 0, 1, 2, 1, 1, 'Hardened Adamantite Tube');
 
 -- LEVEL 70+ TBC LOOT TABLE
-DELETE FROM `skinning_loot_template` WHERE (`Entry` = 100035);
+DELETE FROM `skinning_loot_template` WHERE `Reference` < 93000 AND (`Entry` = 100035);
 INSERT INTO `skinning_loot_template` (`Entry`, `Item`, `Reference`, `Chance`, `QuestRequired`, `LootMode`, `GroupId`, `MinCount`, `MaxCount`, `Comment`) VALUES
 (100035, 23446, 0, 90, 0, 1, 1, 1, 3, 'Adamantite Bar'),
 (100035, 23449, 0, 10, 0, 1, 1, 1, 1, 'Khorium Bar'),

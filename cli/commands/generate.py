@@ -74,7 +74,7 @@ def gen_skinning(ctx, output):
               help='Override output SQL file path.')
 @click.pass_context
 def gen_creature_gathering(ctx, output):
-    """Generate creature gathering (herb/mining creatures) bonus yield SQL."""
+    """Generate creature gathering (herb/mining/salvage creatures) bonus yield SQL."""
     from lib.generate.creature_gathering import generate as run
 
     craft_root = ctx.obj['craft_root']

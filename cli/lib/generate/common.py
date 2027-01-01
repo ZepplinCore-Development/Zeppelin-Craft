@@ -80,6 +80,7 @@ NODE_BONUS_GROUP = 11           # shears and picks on gameobjects
 KNIFE_BONUS_GROUP = 11
 CREATURE_HERB_BONUS_GROUP = 21
 CREATURE_MINING_BONUS_GROUP = 31
+CREATURE_SALVAGE_BONUS_GROUP = 41
 
 
 def bonus_group(first_group: int, tier_id: int) -> int:
