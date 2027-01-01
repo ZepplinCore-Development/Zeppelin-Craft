@@ -420,6 +420,7 @@
 2192 | Firecaller Radison studies fire with the Twilight's Hammer at the Master's Glaive. It has told him things, and he has not been the same since.
 2172 | This tallstrider guards the largest nest in Darkshore. Anyone who comes near her eggs gets sand in the eyes and a kick to follow it.
 7016 | Lady Vespira is a naga of the Darkshore coast. Forked lightning comes from her hands, and shipwrecks lie behind her.
+9441000 | Thistleback is a sick old bear that roams the woods around Bashal'Aran. Thistles have taken root in its sores, and everyone who strikes it is cut by the thorns.
 # Desolace
 18241 | Crusty is the old crab that rules the beach at Sar'theris Strand. Fishermen and travellers alike give it a wide berth.
 14225 | Prince Kellen leads the Hatefury satyrs of Sargeron. They serve the Burning Legion, and he is among the cruellest of them.

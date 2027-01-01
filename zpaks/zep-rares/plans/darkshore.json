@@ -368,6 +368,18 @@
       "area": "Roams the woods around Bashal'Aran",
       "abilities": [
         {
+          "spell": 12161,
+          "note": "Maul",
+          "first": [
+            4000,
+            6000
+          ],
+          "repeat": [
+            14000,
+            18000
+          ]
+        },
+        {
           "spell": 467,
           "note": "Thorns",
           "target": 1,
@@ -380,7 +392,8 @@
             60000
           ]
         }
-      ]
+      ],
+      "drop_sai": true
     }
   ],
   "stock": [
