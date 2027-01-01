@@ -70,6 +70,13 @@
         "place": "Auberdine in Darkshore",
         "x": 6506.4,
         "y": 489.3
+      },
+      "tharnariun": {
+        "npc": 3701,
+        "name": "Tharnariun Treetender",
+        "place": "Auberdine in Darkshore",
+        "x": 6437.5,
+        "y": 397.5
       }
     },
     "H": {}
@@ -83,7 +90,299 @@
     "rep_value": 5
   },
   "demote": [],
-  "rares": [],
+  "rares": [
+    {
+      "key": "thistleback",
+      "source": 2163,
+      "name": "Thistleback",
+      "subname": "",
+      "level": 13,
+      "size": 1.35,
+      "display": 1083,
+      "respawn": 14400,
+      "shape": "roaming",
+      "trophy": {
+        "name": "Thistleback's Thorny Pelt",
+        "display": 134891,
+        "description": "The thistles grow out of the skin, not into it."
+      },
+      "quests": {
+        "A": {
+          "ender_key": "tharnariun",
+          "title": "Thorn in the Side",
+          "details": "This pelt came from Thistleback, a huge bear that roamed the woods around Bashal'Aran. Its skin was covered in sores, thistles had taken root in them, and everyone who struck it was cut by the thorns.$B$BTharnariun Treetender in Auberdine has been trying to find out what makes the bears of Darkshore sick. This pelt may be worth a closer look.",
+          "objectives": "Bring Thistleback's Thorny Pelt to Tharnariun Treetender in Auberdine.",
+          "request": "Your hands are bleeding, $N. What did you carry here?",
+          "offer": "The roots go all the way through the hide. That poor animal must have been in pain with every step it took.$B$BI could not have cured this. But I can learn from it, $N, and the next bear may be luckier."
+        }
+      },
+      "green": {
+        "base": 15303,
+        "name": "Thistlehide Leggings",
+        "ilvl": 15,
+        "req": 10,
+        "class": "druid",
+        "role": "healer"
+      },
+      "blue": {
+        "base": 4564,
+        "name": "Thistleback's Thighbone",
+        "ilvl": 15,
+        "req": 10,
+        "class": "warrior",
+        "role": "melee"
+      },
+      "path": [
+        [
+          6510.52,
+          -60.67,
+          34.58
+        ],
+        [
+          6505.71,
+          -139.84,
+          36.46
+        ],
+        [
+          6552.46,
+          -213.01,
+          39.19
+        ],
+        [
+          6659.38,
+          -270.63,
+          47.7
+        ],
+        [
+          6795.72,
+          -241.52,
+          39.2
+        ],
+        [
+          6873.13,
+          -293.04,
+          40.38
+        ],
+        [
+          6873.61,
+          -230.56,
+          38.51
+        ],
+        [
+          6890.36,
+          -175.17,
+          36.15
+        ],
+        [
+          6969.87,
+          -146.26,
+          34.98
+        ],
+        [
+          7102.08,
+          -153.42,
+          28.19
+        ],
+        [
+          7149.51,
+          -242.42,
+          30.7
+        ],
+        [
+          7186.52,
+          -227.24,
+          30.68
+        ],
+        [
+          7262.8,
+          -182.15,
+          18.22
+        ],
+        [
+          7297.03,
+          -154.17,
+          13.6
+        ],
+        [
+          7246.89,
+          -82.72,
+          13.25
+        ],
+        [
+          7173.6,
+          -70.21,
+          15.89
+        ],
+        [
+          7181.8,
+          -22.39,
+          9.92
+        ],
+        [
+          7147.37,
+          4.19,
+          10.27
+        ],
+        [
+          7051.93,
+          13.74,
+          14.55
+        ],
+        [
+          6987.45,
+          5.71,
+          13.21
+        ],
+        [
+          6975.94,
+          56.97,
+          14.11
+        ],
+        [
+          7048.54,
+          80.95,
+          16.96
+        ],
+        [
+          7157.91,
+          99.31,
+          13.38
+        ],
+        [
+          7207.38,
+          91.62,
+          11.96
+        ],
+        [
+          7157.91,
+          99.31,
+          13.38
+        ],
+        [
+          7048.54,
+          80.95,
+          16.96
+        ],
+        [
+          6975.94,
+          56.97,
+          14.11
+        ],
+        [
+          6987.45,
+          5.71,
+          13.21
+        ],
+        [
+          7051.93,
+          13.74,
+          14.55
+        ],
+        [
+          7147.37,
+          4.19,
+          10.27
+        ],
+        [
+          7181.8,
+          -22.39,
+          9.92
+        ],
+        [
+          7173.6,
+          -70.21,
+          15.89
+        ],
+        [
+          7246.89,
+          -82.72,
+          13.25
+        ],
+        [
+          7297.03,
+          -154.17,
+          13.6
+        ],
+        [
+          7262.8,
+          -182.15,
+          18.22
+        ],
+        [
+          7186.52,
+          -227.24,
+          30.68
+        ],
+        [
+          7149.51,
+          -242.42,
+          30.7
+        ],
+        [
+          7102.08,
+          -153.42,
+          28.19
+        ],
+        [
+          6969.87,
+          -146.26,
+          34.98
+        ],
+        [
+          6890.36,
+          -175.17,
+          36.15
+        ],
+        [
+          6873.61,
+          -230.56,
+          38.51
+        ],
+        [
+          6873.13,
+          -293.04,
+          40.38
+        ],
+        [
+          6795.72,
+          -241.52,
+          39.2
+        ],
+        [
+          6659.38,
+          -270.63,
+          47.7
+        ],
+        [
+          6552.46,
+          -213.01,
+          39.19
+        ],
+        [
+          6505.71,
+          -139.84,
+          36.46
+        ]
+      ],
+      "long_legs": [],
+      "area": "Roams the woods around Bashal'Aran",
+      "abilities": [
+        {
+          "spell": 467,
+          "note": "Thorns",
+          "target": 1,
+          "first": [
+            1000,
+            2000
+          ],
+          "repeat": [
+            60000,
+            60000
+          ]
+        }
+      ]
+    }
+  ],
   "stock": [
     2175,
     2191,
