@@ -494,8 +494,8 @@ INSERT INTO `achievement_criteria` SET
   `achievement_id` = 5249,
   `type` = 11,
   `req_asset_id` = 148,
-  `req_asset_count` = 68,
-  `desc_enus` = 'Complete 68 quests in Darkshore',
+  `req_asset_count` = 69,
+  `desc_enus` = 'Complete 69 quests in Darkshore',
   `desc_flags` = 16712190,
   `flags` = 1,
   `ui_order` = 1;

@@ -846,7 +846,7 @@ INSERT INTO `achievement` SET
   `previous` = 0,
   `name_enus` = 'Darkshore Quests',
   `name_flags` = 16712190,
-  `desc_enus` = 'Complete 68 quests in Darkshore.',
+  `desc_enus` = 'Complete 69 quests in Darkshore.',
   `desc_flags` = 16712190,
   `category` = 14861,
   `points` = 10,

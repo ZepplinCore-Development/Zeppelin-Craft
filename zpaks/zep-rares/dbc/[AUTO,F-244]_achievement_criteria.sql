@@ -4479,3 +4479,14 @@ INSERT INTO `achievement_criteria` SET
   `desc_flags` = 16712190,
   `flags` = 0,
   `ui_order` = 10;
+
+INSERT INTO `achievement_criteria` SET
+  `id` = 14607,
+  `achievement_id` = 5428,
+  `type` = 0,
+  `req_asset_id` = 9441000,
+  `req_asset_count` = 1,
+  `desc_enus` = 'Thistleback',
+  `desc_flags` = 16712190,
+  `flags` = 0,
+  `ui_order` = 10;
