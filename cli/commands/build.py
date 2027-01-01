@@ -2219,7 +2219,7 @@ def build_wmo_minimap_check(zones, all_rows, fix, zpak_name, task_id, wmo_filter
         `zep dbc db apply --changed` + `zep build patch-mpq -p Z --parse-build`.
       * NOROW is fixed only where a stock tile of the room exists ("wants"); Cata ships no
         tile for many others. Render one with minimap-gen where the black is a problem.
-      * First run extracts every tile and WMO into Zeppelin-Tools/zone-audio-cache (~6 min).
+      * All zones, terrain tiles and grain: `zep build minimap-survey`.
 
     \b
     Examples:
@@ -2270,6 +2270,83 @@ def build_wmo_minimap_check(zones, all_rows, fix, zpak_name, task_id, wmo_filter
         rows = repair(recs, w.fs, zdir, sql, task_id)
         click.echo('%d row(s) written to %s' % (len(rows), sql))
     elif any(r['status'] in BAD for r in recs):
+        raise SystemExit(1)
+
+
+@build.command('minimap-survey')
+@click.argument('zones', nargs=-1, type=int)
+@click.option('--details', is_flag=True, help="List every bad tile / quad under its zone")
+@click.option('--stock/--no-stock', 'with_stock', default=False,
+              help="Also count defects that Blizzard's own 3.3.5a files have (default: only ours)")
+@click.option('--sheet', type=click.Path(), default=None,
+              help="PNG of the worst pictures (BLOCKS, GRAIN, EMPTY, WRONG), labelled, for the eye")
+@click.option('--report', type=click.Path(), default=None, help="Write every record as JSON")
+@click.option('--jobs', type=int, default=5, help="Parallel readers")
+@click.option('--trs-from-db', is_flag=True,
+              help="Judge rows from the live dbc.md5translate table instead of the served .trs")
+def build_minimap_survey(zones, details, with_stock, sheet, report, jobs, trs_from_db):
+    """Survey the minimap of ZONES (default: every zone) for missing parts and grain (ACT-217).
+
+    Reads the SERVED MPQs, terrain tiles and building interiors alike. One line per zone with a
+    defect of ours, worst first. Numbers are terrain tiles (533 x 533 yd) and interior quads
+    (one room or 128 x 128 yd of it).
+
+    \b
+    Missing sections
+      NOROW   terrain tile with no md5translate row: nothing is drawn there
+      BLOCKS  terrain tile with map chunks (33 yd squares) in a wrong or flat ground picture
+      HOLE    room without a picture in a building whose other rooms have one: black
+      EMPTY   room whose picture is black or clear
+      NOMAP   building without any picture: all black inside
+      GREEN   row whose file is absent or whose name is too long: solid green
+      WRONG   room that shows another room's picture (so its own is missing)
+    Grain
+      GRAIN   a regular fence / screen pattern over the ground or floor
+
+    \b
+    Rules and traps (full list in cli/lib/minimap_survey.py):
+      * Only what the client can ask for is counted: WMOAreaTable flags 0x20, 0x18 and 1 and the
+        portal walk decide which rooms use interior pictures at all.
+      * A building that stands in several zones is counted in each of them.
+      * Repair interiors with `zep build wmo-minimap-check ZONE --fix` and `minimap-gen`.
+      * Exit code 1 when a defect of ours is listed.
+
+    \b
+    Examples:
+      zep build minimap-survey                         # every zone, under a minute
+      zep build minimap-survey 12 --details            # Elwynn Forest, every bad tile
+      zep build minimap-survey 1519 --sheet /abs/sw.png
+    """
+    import collections
+    import json
+    from lib.minimap_survey import BAD_ORDER, run, write_sheet
+    sv, recs = run(list(zones), trs_from_db, jobs, log=lambda m: click.echo(m, err=True), with_stock=with_stock)
+    bad = [r for r in recs if r['status'] in BAD_ORDER and (with_stock or not r.get('stock'))]
+    per = collections.defaultdict(list)
+    for r in bad:
+        for z in r['zones']:
+            if not zones or z in zones:
+                per[z].append(r)
+    total = collections.Counter(z for r in recs for z in r['zones'])
+    click.echo('%5s %-28s %s' % ('zone', 'name', ' '.join('%6s' % s for s in BAD_ORDER)))
+    for z, rs in sorted(per.items(), key=lambda kv: -len(kv[1])):
+        c = collections.Counter(r['status'] for r in rs)
+        click.echo('%5d %-28s %s  of %d' % (z, sv.name(z)[:28], ' '.join('%6s' % (c[s] or '.') for s in BAD_ORDER), total[z]))
+        for r in sorted(rs, key=lambda r: (BAD_ORDER.index(r['status']), r['src'])) if details else ():
+            extra = ['%s %s' % (k, r[k]) for k in ('yd2', 'n', 'grain', 'lit', 'fit') if r.get(k) is not None]
+            if r.get('want'):
+                extra.append('wants %s' % r['want'].split('\\')[-1])
+            if r.get('go'):
+                x, y, z, m = r['go']
+                extra.append('.go xyz %s %s (map %s)' % (x, y, m) if z is None else '.go xyz %s %s %s %s' % (x, y, z, m))
+            click.echo('        %-6s %s  %s' % (r['status'], r['src'], ', '.join(extra)))
+    c = collections.Counter(r['status'] for r in bad)
+    click.echo('%d zone(s): %s' % (len(per), ', '.join('%s %d' % (s, c[s]) for s in BAD_ORDER if c[s]) or 'nothing wrong'))
+    if report:
+        Path(report).write_text(json.dumps(recs, indent=1, default=str))
+    if sheet:
+        click.echo('%d picture(s) in %s' % (write_sheet(sv, bad, sheet), sheet))
+    if bad:
         raise SystemExit(1)
 
 

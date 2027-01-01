@@ -55,6 +55,7 @@ Traps:
     Render those with `zep build minimap-gen`, or accept the black. NOROW without a want is
     normal: Cata itself ships no tile for many quads.
 """
+import functools
 import hashlib
 import math
 import os
@@ -123,6 +124,7 @@ def opaque_mask(data: bytes):
     return np.asarray(Image.fromarray(op.astype(np.uint8) * 255).resize((FIT_N, FIT_N), Image.BOX)) > 127
 
 
+@functools.lru_cache(maxsize=64)
 def room_mask(group: bytes, x: int, y: int, tx: int, ty: int):
     """FIT_N x FIT_N bool grid of a group's drawn triangles seen from above, over quad (x, y):
     columns = world X, rows = world Y with +Y up, from the MOGP bbox minimum."""
@@ -145,9 +147,12 @@ def room_mask(group: bytes, x: int, y: int, tx: int, ty: int):
     cw, ch = tx / 2.0, ty / 2.0
     px = (v[:, 0] - bbox[0] - x * cw) / cw * FIT_N
     py = (1 - (v[:, 1] - bbox[1] - y * ch) / ch) * FIT_N
-    draw = ImageDraw.Draw(im)
-    for t in tri[mat != 0xFF]:                          # 0xFF = collision only
-        draw.polygon([(px[i], py[i]) for i in t], fill=1)
+    p = np.stack([px, py], -1)[tri[mat != 0xFF]]        # 0xFF = collision only
+    p = p[((p.max(1) >= -1) & (p.min(1) <= FIT_N)).all(1)]      # the quad's own triangles
+    p = np.unique(np.round(p.reshape(-1, 6) * 4).astype(np.int32), axis=0) / 4.0
+    ink = ImageDraw.Draw(im).draw
+    for t in p.tolist():
+        ink.draw_polygon(t, 1, 1)
     return np.asarray(im)
 
 
@@ -186,7 +191,10 @@ def _cata_index() -> Dict[str, Path]:
 
 class WmoMinimapAudit:
     def __init__(self, audit: Optional[Audit] = None, trs_from_db: bool = False):
-        self.a = audit or Audit()
+        if audit is None:
+            from lib.mpq_read import FastFS
+            audit = Audit(fs=FastFS())
+        self.a = audit
         self.fs = self.a.fs
         from lib.trs_utils import parse_trs
         if trs_from_db:
@@ -213,7 +221,9 @@ class WmoMinimapAudit:
 
     def warm(self, paths) -> None:
         """Extract files into the cache four at a time (one mpqcli run per file; first runs of
-        a city are otherwise minutes of waiting)."""
+        a city are otherwise minutes of waiting). Nothing to do for lib.mpq_read.FastFS."""
+        if hasattr(self.fs, '_mpq'):
+            return
         from concurrent.futures import ThreadPoolExecutor
         with ThreadPoolExecutor(4) as pool:
             for _ in pool.map(lambda p: self.fs.read(p) and None, {norm(p) for p in paths}):
@@ -371,8 +381,9 @@ class WmoMinimapAudit:
         return out
 
     # -- per quad ------------------------------------------------------------------
-    def quads(self, wmo: str) -> List[dict]:
-        """Every quad the client can ask for inside `wmo` (non-exterior groups), classified."""
+    def quads(self, wmo: str, only=None) -> List[dict]:
+        """Every quad the client can ask for inside `wmo` (non-exterior groups, or exactly the
+        group numbers in `only`), classified."""
         root = self.fs.read(wmo)
         if root is None:
             return [dict(wmo=wmo, status='NOWMO')]
@@ -396,7 +407,7 @@ class WmoMinimapAudit:
                     break
             else:
                 continue
-            if flags & 0x8:
+            if flags & 0x8 if only is None else g not in only:
                 continue
             for x, y, tx, ty in group_quads(bbox):
                 src = '%s_%03d_%02d_%02d.blp' % (stem, g, x, y)
