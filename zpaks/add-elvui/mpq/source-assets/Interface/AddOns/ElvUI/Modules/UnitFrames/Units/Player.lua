@@ -41,6 +41,8 @@ function UF:Construct_PlayerFrame(frame)
 		end
 	end
 
+	frame.PlayerComboPoints = self:Construct_PlayerComboPoints(frame) --ZEPPELIN (ACF-033)
+
 	frame.MouseGlow = self:Construct_MouseGlow(frame)
 	frame.TargetGlow = self:Construct_TargetGlow(frame)
 	frame.RaidTargetIndicator = self:Construct_RaidIcon(frame)
@@ -127,6 +129,9 @@ function UF:Update_PlayerFrame(frame, db)
 
 	--Health
 	UF:Configure_HealthBar(frame)
+
+	--ZEPPELIN (ACF-033)
+	UF:Configure_PlayerComboPoints(frame)
 
 	--Name
 	UF:UpdateNameSettings(frame)

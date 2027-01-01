@@ -1,0 +1,40 @@
+From 40a8700ebae0a44af4e5a1ca77e80267d82c1709 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Sat, 2 Jan 2027 01:07:55 +0800
+Subject: [PATCH] feat: a rogue's or druid's combo points show whatever is
+ selected, or nothing (ACF-033)
+
+GetComboPoints compared the selected unit with the one in the last SMSG_UPDATE_COMBO_POINTS, so the
+pool the server keeps on the player showed 0 without a target. For rogues and druids the count no
+longer depends on the unit. Other classes and pets keep points bound to one target.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJTqnFCFj7mc2AgHcU2
+---
+ WoW/Source/Ui/GameUI.cpp | 10 ++++++++++
+ 1 file changed, 10 insertions(+)
+
+diff --git a/WoW/Source/Ui/GameUI.cpp b/WoW/Source/Ui/GameUI.cpp
+index 2a44edda..f4efe428 100644
+--- a/WoW/Source/Ui/GameUI.cpp
++++ b/WoW/Source/Ui/GameUI.cpp
+@@ -3091,6 +3091,16 @@ void CGGameUI::DisplayError(UIErrors error, ...) {
+ // VERIFY: 7aa17106 auto
+ // OFFSET: 0x00513920
+ uint8_t CGGameUI::GetComboPoints(WOWGUID target) {
++    // ZEPPELIN (ACF-033): rogues and druids own their points, so the count does not depend on the
++    // unit that is selected, or on one being selected at all. The server has the same rule
++    // (Unit::HasComboPointPool). Other classes keep points bound to one target.
++    CGPlayer_C* player = static_cast<CGPlayer_C*>(ClntObjMgrObjectPtr(ClntObjMgrGetActivePlayer(), TYPEMASK_PLAYER, __FILE__, __LINE__));
++    uint8_t classId = player ? player->m_unit->m_unitFieldBytes0[1] : 0;
++
++    if (classId == 4 || classId == 11) {
++        return CGGameUI::m_comboPoints;
++    }
++
+     if (!target) {
+         target = CGGameUI::m_lockedTarget;
+     }
+-- 
+2.34.1
+

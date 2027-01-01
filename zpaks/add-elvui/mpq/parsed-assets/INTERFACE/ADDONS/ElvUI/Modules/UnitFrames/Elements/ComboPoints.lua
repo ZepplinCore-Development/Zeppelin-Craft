@@ -1,7 +1,11 @@
 local E, L, V, P, G = unpack(select(2, ...)); --Import: Engine, Locales, PrivateDB, ProfileDB, GlobalDB
 local UF = E:GetModule("UnitFrames")
+local _, ns = ...
+local ElvUF = ns.oUF
 
 --Lua functions
+local unpack = unpack
+local max, min = math.max, math.min
 --WoW API / Variables
 local CreateFrame = CreateFrame
 local GetComboPoints = GetComboPoints
@@ -246,6 +250,11 @@ function UF:Configure_ComboPoints(frame)
 	if not frame:IsShown() then
 		ComboPoints:ForceUpdate()
 	end
+
+	--ZEPPELIN (ACF-033): the row on the player frame follows these settings
+	if ElvUF_Player and ElvUF_Player.VARIABLES_SET then
+		self:Configure_PlayerComboPoints(ElvUF_Player)
+	end
 end
 
 function UF:UpdateComboDisplay(event, unit)
@@ -298,4 +307,87 @@ function UF:UpdateComboDisplay(event, unit)
 		element:Hide()
 		UF.ToggleResourceBar(element)
 	end
+end
+
+-------------------------------------------------------------
+-- ZEPPELIN (ACF-033): points on the player frame
+-------------------------------------------------------------
+-- Rogues and druids own their points, with or without a target. The bar above is a child of the target
+-- frame and goes away with it, so the player frame has its own row of five, along the top of the health bar.
+-- It is there while there are points, in any form, and follows the combobar settings (enable, height, colours).
+-- A detached bar that is parented to UIParent shows without a target already, and replaces this row.
+local function PlayerComboPoints_Update(row)
+	local db = E.db.unitframe.units.target.combobar
+	local cp = 0
+
+	if db.enable and not (db.detachFromFrame and db.parent == "UIPARENT") and not UnitHasVehicleUI("player") then
+		cp = GetComboPoints("player", "target")
+	end
+
+	if cp == 0 then
+		row:Hide()
+		return
+	end
+
+	for i = 1, MAX_COMBO_POINTS do
+		local r, g, b = unpack(ElvUF.colors.ComboPoints[i])
+		if i > cp then
+			r, g, b = r * 0.2, g * 0.2, b * 0.2
+		end
+		row[i].tex:SetVertexColor(r, g, b)
+	end
+
+	row:Show()
+end
+
+function UF:Construct_PlayerComboPoints(frame)
+	if E.myclass ~= "ROGUE" and E.myclass ~= "DRUID" then return end
+
+	local row = CreateFrame("Frame", frame:GetName().."ComboPoints", frame)
+	row:Hide()
+
+	for i = 1, MAX_COMBO_POINTS do
+		local pip = CreateFrame("Frame", nil, row)
+		pip:CreateBackdrop("Default", nil, nil, UF.thinBorders, true)
+		pip.tex = pip:CreateTexture(nil, "ARTWORK")
+		pip.tex:SetAllPoints()
+		pip.tex:SetTexture(E.media.blankTex)
+		row[i] = pip
+	end
+
+	-- events on a frame of their own: a hidden row still has to hear them
+	local events = CreateFrame("Frame")
+	events:RegisterEvent("UNIT_COMBO_POINTS")
+	events:RegisterEvent("PLAYER_TARGET_CHANGED")
+	events:RegisterEvent("PLAYER_ENTERING_WORLD")
+	events:RegisterEvent("UNIT_ENTERED_VEHICLE")
+	events:RegisterEvent("UNIT_EXITED_VEHICLE")
+	events:SetScript("OnEvent", function() PlayerComboPoints_Update(row) end)
+
+	return row
+end
+
+function UF:Configure_PlayerComboPoints(frame)
+	local row = frame.PlayerComboPoints
+	if not row then return end
+
+	local border = frame.BORDER + frame.SPACING
+	local gap = 3 + border * 2
+	local height = max(4, min(E.db.unitframe.units.target.combobar.height - border * 2, 12))
+	local width = min(frame.CLASSBAR_WIDTH * 0.6, 160)
+	local pipWidth = (width - gap * (MAX_COMBO_POINTS - 1)) / MAX_COMBO_POINTS
+
+	-- The anchor is the health bar, which makes room for a druid's mana bar above it by itself.
+	row:ClearAllPoints()
+	row:Point("TOP", frame.Health, "TOP", 0, -(border + 1))
+	row:Size(width, height)
+	row:SetFrameLevel(50) --RaisedElementParent uses 100, we want it lower than this
+
+	for i = 1, MAX_COMBO_POINTS do
+		row[i]:ClearAllPoints()
+		row[i]:Size(pipWidth, height)
+		row[i]:Point("LEFT", row, "LEFT", (i - 1) * (pipWidth + gap), 0)
+	end
+
+	PlayerComboPoints_Update(row)
 end
