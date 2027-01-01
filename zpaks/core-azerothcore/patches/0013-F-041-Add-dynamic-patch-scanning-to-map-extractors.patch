@@ -1,4 +1,4 @@
-From 1fa14efebd8c9fea77a8cb3d970ff07d964994f0 Mon Sep 17 00:00:00 2001
+From 1dbe92010a4f9d7075fcd22dec1e95f18039bd91 Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Sun, 1 Feb 2026 00:33:21 +0000
 Subject: [PATCH] F-041: Add dynamic patch scanning to map extractors
@@ -23,7 +23,7 @@ Co-Authored-By: Claude <noreply@anthropic.com>
  3 files changed, 70 insertions(+), 10 deletions(-)
 
 diff --git a/.gitignore b/.gitignore
-index 8f26a9e16..10a4e1487 100644
+index 06eb154e92..5692012f82 100644
 --- a/.gitignore
 +++ b/.gitignore
 @@ -12,6 +12,7 @@
@@ -35,7 +35,7 @@ index 8f26a9e16..10a4e1487 100644
  !/var/build/.gitkeep
  !/var/ccache/.gitkeep
 diff --git a/src/tools/map_extractor/System.cpp b/src/tools/map_extractor/System.cpp
-index 635f55b0d..470878030 100644
+index 635f55b0d3..4708780309 100644
 --- a/src/tools/map_extractor/System.cpp
 +++ b/src/tools/map_extractor/System.cpp
 @@ -99,18 +99,13 @@ float CONF_float_to_int16_limit = 2048.0f;   // Max accuracy = val/65536
@@ -107,7 +107,7 @@ index 635f55b0d..470878030 100644
              new MPQArchive(filename);
      }
 diff --git a/src/tools/vmap4_extractor/vmapexport.cpp b/src/tools/vmap4_extractor/vmapexport.cpp
-index 3bd12de96..d2bde7f03 100644
+index 3bd12de968..d2bde7f038 100644
 --- a/src/tools/vmap4_extractor/vmapexport.cpp
 +++ b/src/tools/vmap4_extractor/vmapexport.cpp
 @@ -246,6 +246,7 @@ bool scan_patches(char* scanmatch, std::vector<std::string>& pArchiveNames)

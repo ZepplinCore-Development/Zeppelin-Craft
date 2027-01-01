@@ -1,4 +1,4 @@
-From d87a874ecb8f49bc54318ae8983b59a7e462181d Mon Sep 17 00:00:00 2001
+From 792663d5ceb50ee73ca708da01de739b39a77685 Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Sat, 26 Dec 2026 12:52:24 +0800
 Subject: [PATCH] WIP: ACI-527 - SmartAI kill credit pays each player once per
@@ -15,7 +15,7 @@ Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
  1 file changed, 19 insertions(+), 2 deletions(-)
 
 diff --git a/src/server/game/AI/SmartScripts/SmartScript.cpp b/src/server/game/AI/SmartScripts/SmartScript.cpp
-index f543634eb..8d8657f85 100644
+index f543634ebb..8d8657f856 100644
 --- a/src/server/game/AI/SmartScripts/SmartScript.cpp
 +++ b/src/server/game/AI/SmartScripts/SmartScript.cpp
 @@ -1218,6 +1218,9 @@ void SmartScript::ProcessAction(SmartScriptHolder& e, Unit* unit, uint32 var0, u

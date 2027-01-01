@@ -1,4 +1,4 @@
-From 042807e53e4e66a01a9bd97dc6fead3a56eaae3f Mon Sep 17 00:00:00 2001
+From 9c94f540ba8419fd3936fffa79f06767c17a003f Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Tue, 7 Jul 2026 14:32:23 +0000
 Subject: [PATCH] feat: F-194 Cata zone phasing progression (PhaseMgr backport)
@@ -29,7 +29,7 @@ Co-Authored-By: Claude <noreply@anthropic.com>
  create mode 100644 src/server/game/Maps/PhaseMgr.h
 
 diff --git a/src/server/game/Conditions/ConditionMgr.cpp b/src/server/game/Conditions/ConditionMgr.cpp
-index 3302b8d5a..194daccc2 100644
+index 3302b8d5ab..194daccc20 100644
 --- a/src/server/game/Conditions/ConditionMgr.cpp
 +++ b/src/server/game/Conditions/ConditionMgr.cpp
 @@ -988,7 +988,8 @@ bool ConditionMgr::CanHaveSourceGroupSet(ConditionSourceType sourceType) const
@@ -108,7 +108,7 @@ index 3302b8d5a..194daccc2 100644
      for (std::list<Condition*>::const_iterator itr = AllocatedMemoryStore.begin(); itr != AllocatedMemoryStore.end(); ++itr) delete *itr;
  
 diff --git a/src/server/game/Conditions/ConditionMgr.h b/src/server/game/Conditions/ConditionMgr.h
-index ad65af59b..3e6d17f27 100644
+index ad65af59b9..3e6d17f278 100644
 --- a/src/server/game/Conditions/ConditionMgr.h
 +++ b/src/server/game/Conditions/ConditionMgr.h
 @@ -267,6 +267,7 @@ public:
@@ -128,7 +128,7 @@ index ad65af59b..3e6d17f27 100644
  
  #define sConditionMgr ConditionMgr::instance()
 diff --git a/src/server/game/Entities/Player/Player.cpp b/src/server/game/Entities/Player/Player.cpp
-index 7c6f7c0b9..b62f0b200 100644
+index 7c6f7c0b92..b62f0b2002 100644
 --- a/src/server/game/Entities/Player/Player.cpp
 +++ b/src/server/game/Entities/Player/Player.cpp
 @@ -171,6 +171,8 @@ Player::Player(WorldSession* session): Unit(), m_mover(this), _cinematicMgr(*thi
@@ -141,7 +141,7 @@ index 7c6f7c0b9..b62f0b200 100644
  
      m_session = session;
 diff --git a/src/server/game/Entities/Player/Player.h b/src/server/game/Entities/Player/Player.h
-index bfdcd8ff2..387b78c90 100644
+index bfdcd8ff25..387b78c900 100644
 --- a/src/server/game/Entities/Player/Player.h
 +++ b/src/server/game/Entities/Player/Player.h
 @@ -52,6 +52,7 @@ struct VendorItem;
@@ -170,7 +170,7 @@ index bfdcd8ff2..387b78c90 100644
      typedef GuidSet RefundableItemsSet;
      RefundableItemsSet m_refundableItems;
 diff --git a/src/server/game/Entities/Player/PlayerQuest.cpp b/src/server/game/Entities/Player/PlayerQuest.cpp
-index 5e6eb2bef..d6269e65a 100644
+index 5e6eb2bef9..d6269e65a7 100644
 --- a/src/server/game/Entities/Player/PlayerQuest.cpp
 +++ b/src/server/game/Entities/Player/PlayerQuest.cpp
 @@ -25,6 +25,7 @@
@@ -202,7 +202,7 @@ index 5e6eb2bef..d6269e65a 100644
  
  void Player::RemoveActiveQuest(uint32 questId, bool update /*= true*/)
 diff --git a/src/server/game/Entities/Player/PlayerUpdates.cpp b/src/server/game/Entities/Player/PlayerUpdates.cpp
-index 5e7729ea9..b035a654c 100644
+index 5e7729ea97..b035a654c5 100644
 --- a/src/server/game/Entities/Player/PlayerUpdates.cpp
 +++ b/src/server/game/Entities/Player/PlayerUpdates.cpp
 @@ -30,6 +30,7 @@
@@ -224,7 +224,7 @@ index 5e7729ea9..b035a654c 100644
      UpdateArea(newArea);
  
 diff --git a/src/server/game/Globals/ObjectMgr.cpp b/src/server/game/Globals/ObjectMgr.cpp
-index 707dc6117..76ef20894 100644
+index 707dc61175..76ef208947 100644
 --- a/src/server/game/Globals/ObjectMgr.cpp
 +++ b/src/server/game/Globals/ObjectMgr.cpp
 @@ -8602,6 +8602,48 @@ void ObjectMgr::LoadPointsOfInterest()
@@ -277,7 +277,7 @@ index 707dc6117..76ef20894 100644
  {
      if (!sWorld->getBoolConfig(CONFIG_QUEST_POI_ENABLED))
 diff --git a/src/server/game/Globals/ObjectMgr.h b/src/server/game/Globals/ObjectMgr.h
-index 57aee4d7b..f45f37456 100644
+index 57aee4d7bf..f45f37456d 100644
 --- a/src/server/game/Globals/ObjectMgr.h
 +++ b/src/server/game/Globals/ObjectMgr.h
 @@ -42,6 +42,7 @@
@@ -310,7 +310,7 @@ index 57aee4d7b..f45f37456 100644
      std::unordered_map<uint8, std::vector<Trainer::Trainer const*>> _classTrainers;
 diff --git a/src/server/game/Maps/PhaseMgr.cpp b/src/server/game/Maps/PhaseMgr.cpp
 new file mode 100644
-index 000000000..483d197f9
+index 0000000000..483d197f9b
 --- /dev/null
 +++ b/src/server/game/Maps/PhaseMgr.cpp
 @@ -0,0 +1,49 @@
@@ -365,7 +365,7 @@ index 000000000..483d197f9
 +}
 diff --git a/src/server/game/Maps/PhaseMgr.h b/src/server/game/Maps/PhaseMgr.h
 new file mode 100644
-index 000000000..1c4535b06
+index 0000000000..1c4535b068
 --- /dev/null
 +++ b/src/server/game/Maps/PhaseMgr.h
 @@ -0,0 +1,63 @@
@@ -433,7 +433,7 @@ index 000000000..1c4535b06
 +
 +#endif // ZEPPELIN_PHASEMGR_H
 diff --git a/src/server/game/World/World.cpp b/src/server/game/World/World.cpp
-index 5543ee9b0..64d8abf6b 100644
+index 5543ee9b01..64d8abf6ba 100644
 --- a/src/server/game/World/World.cpp
 +++ b/src/server/game/World/World.cpp
 @@ -811,6 +811,9 @@ void World::SetInitialWorldSettings()

@@ -1,4 +1,4 @@
-From 7b7e6647be7fc5a8b14c4a922fe43a7705e9a671 Mon Sep 17 00:00:00 2001
+From bba90a9fffc5d42df35c665833c3fe518c0e16e3 Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Sun, 18 Oct 2026 06:33:13 +0000
 Subject: [PATCH] CUSTOM: send aura effect amounts with aura updates (F-227)
@@ -14,7 +14,7 @@ Claude-Session: https://claude.ai/code/session_01ByrZ7GxoHC9wfGdkRwtqCX
  2 files changed, 25 insertions(+)
 
 diff --git a/src/server/game/Server/Protocol/Opcodes.h b/src/server/game/Server/Protocol/Opcodes.h
-index 4158f160f..9ee30713a 100644
+index 4158f160f2..9ee30713a5 100644
 --- a/src/server/game/Server/Protocol/Opcodes.h
 +++ b/src/server/game/Server/Protocol/Opcodes.h
 @@ -960,6 +960,8 @@ enum Opcodes : uint16
@@ -27,7 +27,7 @@ index 4158f160f..9ee30713a 100644
      SMSG_ZEP_FAMILY_SPELL_MODIFIER                  = 0x3A4,
      SMSG_SET_EXTRA_AURA_INFO_NEED_UPDATE_OBSOLETE   = 0x3A5,
 diff --git a/src/server/game/Spells/Auras/SpellAuras.cpp b/src/server/game/Spells/Auras/SpellAuras.cpp
-index 6e18409d5..3d0224aa4 100644
+index 6e18409d50..3d0224aa4c 100644
 --- a/src/server/game/Spells/Auras/SpellAuras.cpp
 +++ b/src/server/game/Spells/Auras/SpellAuras.cpp
 @@ -238,6 +238,29 @@ void AuraApplication::ClientUpdate(bool remove)

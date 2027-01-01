@@ -1,4 +1,4 @@
-From 30c8f92e5a9ba761fad99e3d66e422f19cfca68b Mon Sep 17 00:00:00 2001
+From 033b33255d8b9bbcb31b0a38ba64d24c18b28edc Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Tue, 15 Dec 2026 00:50:18 +0000
 Subject: [PATCH] feat: character select shows a worgen's saved human form
@@ -18,7 +18,7 @@ Claude-Session: https://claude.ai/code/session_01UHcJJTszCPe7S31Jed8ChX
  4 files changed, 46 insertions(+), 10 deletions(-)
 
 diff --git a/src/server/database/Database/Implementation/CharacterDatabase.cpp b/src/server/database/Database/Implementation/CharacterDatabase.cpp
-index 1f35e058b..49c14a0b2 100644
+index 1f35e058b0..49c14a0b2f 100644
 --- a/src/server/database/Database/Implementation/CharacterDatabase.cpp
 +++ b/src/server/database/Database/Implementation/CharacterDatabase.cpp
 @@ -43,7 +43,8 @@ void CharacterDatabaseConnection::DoPrepareStatements()
@@ -51,7 +51,7 @@ index 1f35e058b..49c14a0b2 100644
  
  CharacterDatabaseConnection::CharacterDatabaseConnection(MySQLConnectionInfo& connInfo) : MySQLConnection(connInfo)
 diff --git a/src/server/game/Entities/Player/Player.h b/src/server/game/Entities/Player/Player.h
-index 30b650147..b01fa61e5 100644
+index 30b6501475..b01fa61e5b 100644
 --- a/src/server/game/Entities/Player/Player.h
 +++ b/src/server/game/Entities/Player/Player.h
 @@ -1628,6 +1628,9 @@ public:
@@ -65,7 +65,7 @@ index 30b650147..b01fa61e5 100644
      static bool HasZepCharSection(uint8 race, uint8 gender, uint8 section, uint8 variation, uint8 color);
      static void ValidateZepHumanLook(uint8 gender, uint8 (&look)[ZEP_LOOK_SIZE]);
 diff --git a/src/server/game/Entities/Player/PlayerStorage.cpp b/src/server/game/Entities/Player/PlayerStorage.cpp
-index 8927de903..1e00a78b8 100644
+index 8927de9037..1e00a78b83 100644
 --- a/src/server/game/Entities/Player/PlayerStorage.cpp
 +++ b/src/server/game/Entities/Player/PlayerStorage.cpp
 @@ -7291,6 +7291,16 @@ void Player::SaveToDB(CharacterDatabaseTransaction trans, bool create, bool logo
@@ -86,7 +86,7 @@ index 8927de903..1e00a78b8 100644
          _SaveMail(trans);
  
 diff --git a/src/server/game/Handlers/CharacterHandler.cpp b/src/server/game/Handlers/CharacterHandler.cpp
-index 01275d85e..1867fed70 100644
+index 01275d85ea..1867fed703 100644
 --- a/src/server/game/Handlers/CharacterHandler.cpp
 +++ b/src/server/game/Handlers/CharacterHandler.cpp
 @@ -284,9 +284,11 @@ void WorldSession::HandleCharEnum(PreparedQueryResult result)

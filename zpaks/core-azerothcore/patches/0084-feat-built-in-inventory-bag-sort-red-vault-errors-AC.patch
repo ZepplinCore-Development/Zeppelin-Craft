@@ -1,4 +1,4 @@
-From 29b500a55eeffd6640d410260272b3f0472a0a53 Mon Sep 17 00:00:00 2001
+From 262d1bac15bdf5418c01544f1b049a995330ddad Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Fri, 18 Dec 2026 13:39:34 +0000
 Subject: [PATCH] feat: built-in inventory bag sort, red vault errors (ACF-249)
@@ -15,7 +15,7 @@ Claude-Session: https://claude.ai/code/session_01UHcJJVJfHrSXsZ8woiSo5e
  2 files changed, 119 insertions(+), 1 deletion(-)
 
 diff --git a/src/server/game/Spells/ZepItemVault.cpp b/src/server/game/Spells/ZepItemVault.cpp
-index f6ceb47d0..197b791fd 100644
+index f6ceb47d03..197b791fd7 100644
 --- a/src/server/game/Spells/ZepItemVault.cpp
 +++ b/src/server/game/Spells/ZepItemVault.cpp
 @@ -18,6 +18,7 @@
@@ -160,7 +160,7 @@ index f6ceb47d0..197b791fd 100644
              recvData.rfinish();
              break;
 diff --git a/src/server/game/Spells/ZepItemVault.h b/src/server/game/Spells/ZepItemVault.h
-index 4345b7548..b93cc9cf3 100644
+index 4345b75487..b93cc9cf3f 100644
 --- a/src/server/game/Spells/ZepItemVault.h
 +++ b/src/server/game/Spells/ZepItemVault.h
 @@ -22,6 +22,8 @@

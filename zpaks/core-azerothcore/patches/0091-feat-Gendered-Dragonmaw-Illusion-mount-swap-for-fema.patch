@@ -1,4 +1,4 @@
-From 6a13cbdf358d93eb73b784bde6c5dc096a2395a2 Mon Sep 17 00:00:00 2001
+From 1196870daeca539ae3437f74826d053bc4984a2f Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Sun, 20 Dec 2026 09:15:22 +0000
 Subject: [PATCH] feat: Gendered Dragonmaw Illusion mount swap for female copy
@@ -16,7 +16,7 @@ Claude-Session: https://claude.ai/code/session_01UHcJJTszCPe7S31Jed8ChX
  1 file changed, 6 insertions(+), 6 deletions(-)
 
 diff --git a/src/server/game/Spells/Auras/SpellAuraEffects.cpp b/src/server/game/Spells/Auras/SpellAuraEffects.cpp
-index 73a98018f..72a3e86a5 100644
+index 73a98018f8..72a3e86a57 100644
 --- a/src/server/game/Spells/Auras/SpellAuraEffects.cpp
 +++ b/src/server/game/Spells/Auras/SpellAuraEffects.cpp
 @@ -2900,8 +2900,8 @@ void AuraEffect::HandleAuraTransform(AuraApplication const* aurApp, uint8 mode,

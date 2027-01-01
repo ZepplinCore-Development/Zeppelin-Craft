@@ -1,0 +1,49 @@
+From 1aa3dc332908ba43586335e4ac31a0ebf4005fbc Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Fri, 1 Jan 2027 22:55:23 +0800
+Subject: [PATCH] WIP: ACF-221 - playerbots database login falls back to the
+ characters login
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJTqnFCFj7mc2AgHcU2
+---
+ src/Script/Playerbots.cpp | 23 ++++++++++++++++++++++-
+ 1 file changed, 22 insertions(+), 1 deletion(-)
+
+diff --git a/src/Script/Playerbots.cpp b/src/Script/Playerbots.cpp
+index 0b000094..6c651679 100644
+--- a/src/Script/Playerbots.cpp
++++ b/src/Script/Playerbots.cpp
+@@ -40,7 +40,28 @@ public:
+ 
+     bool OnModuleDatabasesLoading() override
+     {
+-        std::string const dbString = sConfigMgr->GetOption<std::string>("PlayerbotsDatabaseInfo", "");
++        // Zeppelin: without a setting of its own, use the characters login with the database acore_playerbots, so the
++        // password stays in the container environment (AC_CHARACTER_DATABASE_INFO) and out of playerbots.conf
++        std::string dbString = sConfigMgr->GetOption<std::string>("PlayerbotsDatabaseInfo", "");
++        if (dbString.empty())
++        {
++            dbString = sConfigMgr->GetOption<std::string>("CharacterDatabaseInfo", "");
++
++            // host;port;user;password;database[;ssl]
++            std::size_t start = 0;
++            for (uint8 i = 0; i < 4 && start != std::string::npos; ++i)
++            {
++                start = dbString.find(';', start);
++                if (start != std::string::npos)
++                    ++start;
++            }
++
++            if (start == std::string::npos)
++                dbString.clear();
++            else
++                dbString.replace(start, dbString.find(';', start) - start, "acore_playerbots");
++        }
++
+         if (dbString.empty())
+         {
+             LOG_ERROR("server.playerbots", "Playerbots database is not specified in configuration file");
+-- 
+2.34.1
+

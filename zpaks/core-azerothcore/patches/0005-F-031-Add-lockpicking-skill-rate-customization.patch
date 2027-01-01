@@ -1,4 +1,4 @@
-From 6c0a1c6a921a48cf47671c507536704fd6dcddf0 Mon Sep 17 00:00:00 2001
+From 1e2ee65cce1d3818e2ff2a4f1a2a4df3c2c173be Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Fri, 30 Jan 2026 11:21:56 +0000
 Subject: [PATCH] F-031: Add lockpicking skill rate customization
@@ -13,7 +13,7 @@ Co-Authored-By: Claude <noreply@anthropic.com>
  1 file changed, 16 insertions(+), 4 deletions(-)
 
 diff --git a/src/server/game/Entities/Player/PlayerUpdates.cpp b/src/server/game/Entities/Player/PlayerUpdates.cpp
-index 77b39f241..85e6c169c 100644
+index 77b39f2419..85e6c169ce 100644
 --- a/src/server/game/Entities/Player/PlayerUpdates.cpp
 +++ b/src/server/game/Entities/Player/PlayerUpdates.cpp
 @@ -813,16 +813,28 @@ bool Player::UpdateGatherSkill(uint32 SkillId, uint32 SkillValue,

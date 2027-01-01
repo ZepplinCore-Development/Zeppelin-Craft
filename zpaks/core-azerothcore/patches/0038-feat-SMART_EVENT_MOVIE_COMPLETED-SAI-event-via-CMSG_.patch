@@ -1,4 +1,4 @@
-From 79918b9a444d410e763773a9bf0b9ccbbb63d5ad Mon Sep 17 00:00:00 2001
+From d4f9c3a2965e05773e641fc56ae709c0d3e59f81 Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Sun, 2 Aug 2026 07:43:09 +0000
 Subject: [PATCH] feat: SMART_EVENT_MOVIE_COMPLETED SAI event via
@@ -28,7 +28,7 @@ Co-Authored-By: Claude <noreply@anthropic.com>
  11 files changed, 67 insertions(+), 2 deletions(-)
 
 diff --git a/src/server/game/AI/CoreAI/UnitAI.h b/src/server/game/AI/CoreAI/UnitAI.h
-index 24ea6690c..4e154b662 100644
+index 24ea6690cd..4e154b6620 100644
 --- a/src/server/game/AI/CoreAI/UnitAI.h
 +++ b/src/server/game/AI/CoreAI/UnitAI.h
 @@ -427,6 +427,8 @@ public:
@@ -41,7 +41,7 @@ index 24ea6690c..4e154b662 100644
  
      virtual std::string GetDebugInfo() const;
 diff --git a/src/server/game/AI/SmartScripts/SmartAI.cpp b/src/server/game/AI/SmartScripts/SmartAI.cpp
-index b726afda8..d55002631 100644
+index b726afda85..d550026316 100644
 --- a/src/server/game/AI/SmartScripts/SmartAI.cpp
 +++ b/src/server/game/AI/SmartScripts/SmartAI.cpp
 @@ -1245,6 +1245,11 @@ void SmartAI::sQuestReward(Player* player, Quest const* quest, uint32 opt)
@@ -57,7 +57,7 @@ index b726afda8..d55002631 100644
  {
      if (on)
 diff --git a/src/server/game/AI/SmartScripts/SmartAI.h b/src/server/game/AI/SmartScripts/SmartAI.h
-index 3bc726929..b3ca394bf 100644
+index 3bc7269296..b3ca394bf1 100644
 --- a/src/server/game/AI/SmartScripts/SmartAI.h
 +++ b/src/server/game/AI/SmartScripts/SmartAI.h
 @@ -196,6 +196,7 @@ public:
@@ -69,7 +69,7 @@ index 3bc726929..b3ca394bf 100644
  
      uint32 mEscortQuestID;
 diff --git a/src/server/game/AI/SmartScripts/SmartScript.cpp b/src/server/game/AI/SmartScripts/SmartScript.cpp
-index 82d2bd6ed..f543634eb 100644
+index 82d2bd6edb..f543634ebb 100644
 --- a/src/server/game/AI/SmartScripts/SmartScript.cpp
 +++ b/src/server/game/AI/SmartScripts/SmartScript.cpp
 @@ -4758,6 +4758,15 @@ void SmartScript::ProcessEvent(SmartScriptHolder& e, Unit* unit, uint32 var0, ui
@@ -89,7 +89,7 @@ index 82d2bd6ed..f543634eb 100644
              {
                  if (e.event.transportAddCreature.creature && var0 != e.event.transportAddCreature.creature)
 diff --git a/src/server/game/AI/SmartScripts/SmartScriptMgr.cpp b/src/server/game/AI/SmartScripts/SmartScriptMgr.cpp
-index 1feb4b235..0f7b994f0 100644
+index 1feb4b235c..0f7b994f07 100644
 --- a/src/server/game/AI/SmartScripts/SmartScriptMgr.cpp
 +++ b/src/server/game/AI/SmartScripts/SmartScriptMgr.cpp
 @@ -420,6 +420,7 @@ void SmartAIMgr::CheckIfSmartAIInDatabaseExists()
@@ -117,7 +117,7 @@ index 1feb4b235..0f7b994f0 100644
              default:
                  LOG_ERROR("sql.sql", "SmartAIMgr: Not handled event_type({}), Entry {} SourceType {} Event {} Action {}, skipped.", e.GetEventType(), e.entryOrGuid, e.GetScriptType(), e.event_id, e.GetActionType());
 diff --git a/src/server/game/AI/SmartScripts/SmartScriptMgr.h b/src/server/game/AI/SmartScripts/SmartScriptMgr.h
-index 1fb43d3ab..a693caa00 100644
+index 1fb43d3ab8..a693caa006 100644
 --- a/src/server/game/AI/SmartScripts/SmartScriptMgr.h
 +++ b/src/server/game/AI/SmartScripts/SmartScriptMgr.h
 @@ -199,8 +199,9 @@ enum SMART_EVENT
@@ -152,7 +152,7 @@ index 1fb43d3ab..a693caa00 100644
  
  enum SmartEventFlags
 diff --git a/src/server/game/Entities/Player/Player.cpp b/src/server/game/Entities/Player/Player.cpp
-index 9bfc9604f..386bd3f53 100644
+index 9bfc9604f0..386bd3f53d 100644
 --- a/src/server/game/Entities/Player/Player.cpp
 +++ b/src/server/game/Entities/Player/Player.cpp
 @@ -5874,11 +5874,36 @@ void Player::SendCinematicStart(uint32 CinematicSequenceId) const
@@ -193,7 +193,7 @@ index 9bfc9604f..386bd3f53 100644
  {
      if (!IsAlive())
 diff --git a/src/server/game/Entities/Player/Player.h b/src/server/game/Entities/Player/Player.h
-index 387b78c90..70db2357e 100644
+index 387b78c900..70db2357e7 100644
 --- a/src/server/game/Entities/Player/Player.h
 +++ b/src/server/game/Entities/Player/Player.h
 @@ -2461,6 +2461,9 @@ public:
@@ -215,7 +215,7 @@ index 387b78c90..70db2357e 100644
      typedef GuidSet RefundableItemsSet;
      RefundableItemsSet m_refundableItems;
 diff --git a/src/server/game/Handlers/MiscHandler.cpp b/src/server/game/Handlers/MiscHandler.cpp
-index 59d48ea9c..c6c08cdd4 100644
+index 59d48ea9c8..c6c08cdd4f 100644
 --- a/src/server/game/Handlers/MiscHandler.cpp
 +++ b/src/server/game/Handlers/MiscHandler.cpp
 @@ -1001,6 +1001,14 @@ void WorldSession::HandleNextCinematicCamera(WorldPacket& /*recv_data*/)
@@ -234,7 +234,7 @@ index 59d48ea9c..c6c08cdd4 100644
  {
      uint8 ActionBar;
 diff --git a/src/server/game/Server/Protocol/Opcodes.cpp b/src/server/game/Server/Protocol/Opcodes.cpp
-index 2e70e2439..2b39cdbe2 100644
+index 2e70e2439f..2b39cdbe28 100644
 --- a/src/server/game/Server/Protocol/Opcodes.cpp
 +++ b/src/server/game/Server/Protocol/Opcodes.cpp
 @@ -1253,7 +1253,7 @@ void OpcodeTable::Initialize()
@@ -247,7 +247,7 @@ index 2e70e2439..2b39cdbe2 100644
      /*0x467*/ DEFINE_HANDLER(CMSG_SET_GLYPH,                                                        STATUS_NEVER,      PROCESS_INPLACE,        &WorldSession::Handle_NULL                              );
      /*0x468*/ DEFINE_SERVER_OPCODE_HANDLER(SMSG_ACHIEVEMENT_EARNED,                                 STATUS_NEVER);
 diff --git a/src/server/game/Server/WorldSession.h b/src/server/game/Server/WorldSession.h
-index fd7780488..5dc2644e5 100644
+index fd77804886..5dc2644e5a 100644
 --- a/src/server/game/Server/WorldSession.h
 +++ b/src/server/game/Server/WorldSession.h
 @@ -1069,6 +1069,7 @@ public:                                                 // opcodes handlers

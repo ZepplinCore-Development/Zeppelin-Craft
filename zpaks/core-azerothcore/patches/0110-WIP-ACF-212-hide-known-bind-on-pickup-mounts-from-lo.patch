@@ -1,4 +1,4 @@
-From 3ef5fbd1b9dd89a61d9dbf29516a6abbec7ef44e Mon Sep 17 00:00:00 2001
+From 75d293022dbe8369b7dbbbf240e71552aea10cfe Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Sun, 27 Dec 2026 07:39:50 +0800
 Subject: [PATCH] WIP: ACF-212 - hide known bind-on-pickup mounts from loot
@@ -18,7 +18,7 @@ Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
  5 files changed, 61 insertions(+), 3 deletions(-)
 
 diff --git a/src/server/game/Loot/LootMgr.cpp b/src/server/game/Loot/LootMgr.cpp
-index 80d34b68e..6c6fb32a1 100644
+index 80d34b68ea..6c6fb32a1a 100644
 --- a/src/server/game/Loot/LootMgr.cpp
 +++ b/src/server/game/Loot/LootMgr.cpp
 @@ -440,8 +440,42 @@ LootItem::LootItem(LootStoreItem const& li)
@@ -87,7 +87,7 @@ index 80d34b68e..6c6fb32a1 100644
                          uint8 slot_type = 0;
  
 diff --git a/src/server/game/Loot/LootMgr.h b/src/server/game/Loot/LootMgr.h
-index a1b91fecb..2627b2644 100644
+index a1b91fecba..2627b2644a 100644
 --- a/src/server/game/Loot/LootMgr.h
 +++ b/src/server/game/Loot/LootMgr.h
 @@ -177,7 +177,8 @@ struct LootItem
@@ -101,7 +101,7 @@ index a1b91fecb..2627b2644 100644
      [[nodiscard]] AllowedLooterSet const& GetAllowedLooters() const { return allowedGUIDs; }
  };
 diff --git a/src/server/game/Scripting/ScriptDefines/PlayerScript.cpp b/src/server/game/Scripting/ScriptDefines/PlayerScript.cpp
-index a904b788c..2842efaba 100644
+index a904b788c6..2842efaba3 100644
 --- a/src/server/game/Scripting/ScriptDefines/PlayerScript.cpp
 +++ b/src/server/game/Scripting/ScriptDefines/PlayerScript.cpp
 @@ -552,6 +552,11 @@ bool ScriptMgr::OnPlayerCanSendErrorAlreadyLooted(Player* player)
@@ -117,7 +117,7 @@ index a904b788c..2842efaba 100644
  {
      CALL_ENABLED_HOOKS(PlayerScript, PLAYERHOOK_ON_AFTER_CREATURE_LOOT, script->OnPlayerAfterCreatureLoot(player));
 diff --git a/src/server/game/Scripting/ScriptDefines/PlayerScript.h b/src/server/game/Scripting/ScriptDefines/PlayerScript.h
-index 689aa0c0a..8f23c3d35 100644
+index 689aa0c0a9..8f23c3d35f 100644
 --- a/src/server/game/Scripting/ScriptDefines/PlayerScript.h
 +++ b/src/server/game/Scripting/ScriptDefines/PlayerScript.h
 @@ -237,6 +237,7 @@ enum PlayerHook
@@ -147,7 +147,7 @@ index 689aa0c0a..8f23c3d35 100644
       * @brief It is used when an item is taken from a creature.
       *
 diff --git a/src/server/game/Scripting/ScriptMgr.h b/src/server/game/Scripting/ScriptMgr.h
-index 22970c2d8..170e0d1b1 100644
+index 22970c2d82..170e0d1b15 100644
 --- a/src/server/game/Scripting/ScriptMgr.h
 +++ b/src/server/game/Scripting/ScriptMgr.h
 @@ -467,6 +467,7 @@ public: /* PlayerScript */

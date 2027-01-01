@@ -1,4 +1,4 @@
-From a01cbf95a57db9ab96c6e5a6a85c42c7b770ae72 Mon Sep 17 00:00:00 2001
+From 9861186e7dfc0ce39a71f846c9836ba14021765b Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Tue, 6 Oct 2026 05:31:58 +0000
 Subject: [PATCH] CUSTOM: Heirloom shield armour slot bit 0x40000000 = 2.75 x
@@ -16,7 +16,7 @@ Claude-Session: https://claude.ai/code/session_01H4Ch7VpPResUX1y2oEkQEq
  1 file changed, 2 insertions(+), 1 deletion(-)
 
 diff --git a/src/server/shared/DataStores/DBCStructure.h b/src/server/shared/DataStores/DBCStructure.h
-index 5fbca624b..6393c2987 100644
+index 5fbca624b1..6393c29870 100644
 --- a/src/server/shared/DataStores/DBCStructure.h
 +++ b/src/server/shared/DataStores/DBCStructure.h
 @@ -1551,13 +1551,14 @@ struct ScalingStatValuesEntry

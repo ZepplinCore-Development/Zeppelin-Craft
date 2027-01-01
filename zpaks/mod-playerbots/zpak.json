@@ -1,0 +1,31 @@
+{
+  "$schema": "../../schemas/zpak.schema.json",
+  "name": "mod-playerbots",
+  "version": "0.1.0",
+  "description": "In-process player bots (mod-playerbots), used to fill battlegrounds (ACF-221)",
+  "author": "Zeppelin Team",
+  "type": "acore-extension",
+  "contents": {
+    "patches": [
+      "patches/*.patch"
+    ]
+  },
+  "acore": {
+    "module": "mod-playerbots",
+    "source": "https://github.com/mod-playerbots/mod-playerbots.git",
+    "branch": "master",
+    "patch_mode": "granular"
+  },
+  "enabled": true,
+  "priority": 600,
+  "feature_id": "ACF-221",
+  "sql_path": "../Zeppelin-Core/modules/mod-playerbots/data/sql/world/base",
+  "sql_updates_path": "../Zeppelin-Core/modules/mod-playerbots/data/sql/world/updates",
+  "sql_chars_path": "../Zeppelin-Core/modules/mod-playerbots/data/sql/characters/base",
+  "sql_chars_updates_path": "../Zeppelin-Core/modules/mod-playerbots/data/sql/characters/updates",
+  "sql_playerbots_path": "../Zeppelin-Core/modules/mod-playerbots/data/sql/playerbots",
+  "sql_updates_skip": {
+    "2025_08_27_03.sql": "adds spell 30758 to spell_dbc; our server Spell.dbc already has that row (ACF-221)",
+    "2025_09_25_01_playerbots_guild_tabard_fix.sql": "gives every guild without an emblem a random tabard, real player guilds included (ACF-221)"
+  }
+}

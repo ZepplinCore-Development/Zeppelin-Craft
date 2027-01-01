@@ -1,4 +1,4 @@
-From 64c4d4e00c5a87d801ccbbe7924b21caeee64bfe Mon Sep 17 00:00:00 2001
+From 091b6f12e4e9dba2132ba0fec0238df8da1833df Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Fri, 18 Dec 2026 13:13:39 +0000
 Subject: [PATCH] feat: worldserver aborts the boot on a stock data/dbc set
@@ -18,7 +18,7 @@ Claude-Session: https://claude.ai/code/session_01UHcJJTszCPe7S31Jed8ChX
  2 files changed, 72 insertions(+)
 
 diff --git a/src/server/apps/worldserver/worldserver.conf.dist b/src/server/apps/worldserver/worldserver.conf.dist
-index ac4c20545..b3ff0dafe 100644
+index 9f1e7ef4bd..1b98eb66fb 100644
 --- a/src/server/apps/worldserver/worldserver.conf.dist
 +++ b/src/server/apps/worldserver/worldserver.conf.dist
 @@ -184,6 +184,18 @@ Database.Reconnect.Attempts = 20
@@ -41,7 +41,7 @@ index ac4c20545..b3ff0dafe 100644
  #    LogsDir
  #        Description: Logs directory setting.
 diff --git a/src/server/game/World/World.cpp b/src/server/game/World/World.cpp
-index 64d8abf6b..5a53984c6 100644
+index 64d8abf6ba..5a53984c66 100644
 --- a/src/server/game/World/World.cpp
 +++ b/src/server/game/World/World.cpp
 @@ -116,6 +116,63 @@ float World::_maxVisibleDistanceInBGArenas   = DEFAULT_VISIBILITY_BGARENAS;

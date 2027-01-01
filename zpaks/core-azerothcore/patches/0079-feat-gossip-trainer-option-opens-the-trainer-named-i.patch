@@ -1,4 +1,4 @@
-From dd6e8a12019a7faf0b944f9ffe8807671bd50869 Mon Sep 17 00:00:00 2001
+From d6efb70f9d67bc3d789c324143204d26d144510c Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Thu, 17 Dec 2026 02:37:22 +0000
 Subject: [PATCH] feat: gossip trainer option opens the trainer named in
@@ -21,7 +21,7 @@ Claude-Session: https://claude.ai/code/session_01UHcJJTszCPe7S31Jed8ChX
  6 files changed, 39 insertions(+), 6 deletions(-)
 
 diff --git a/src/server/game/Entities/Player/PlayerGossip.cpp b/src/server/game/Entities/Player/PlayerGossip.cpp
-index dc6a48924..cce379c80 100644
+index dc6a489247..cce379c80e 100644
 --- a/src/server/game/Entities/Player/PlayerGossip.cpp
 +++ b/src/server/game/Entities/Player/PlayerGossip.cpp
 @@ -118,7 +118,10 @@ void Player::PrepareGossipMenu(WorldObject* source, uint32 menuId /*= 0*/, bool
@@ -47,7 +47,7 @@ index dc6a48924..cce379c80 100644
          case GOSSIP_OPTION_LEARNDUALSPEC:
              if (GetSpecsCount() == 1 && GetLevel() >= sWorld->getIntConfig(CONFIG_MIN_DUALSPEC_LEVEL))
 diff --git a/src/server/game/Globals/ObjectMgr.cpp b/src/server/game/Globals/ObjectMgr.cpp
-index f74bfe277..d2526d5ef 100644
+index f74bfe277a..d2526d5ef9 100644
 --- a/src/server/game/Globals/ObjectMgr.cpp
 +++ b/src/server/game/Globals/ObjectMgr.cpp
 @@ -10340,6 +10340,12 @@ Trainer::Trainer* ObjectMgr::GetTrainer(uint32 creatureId)
@@ -64,7 +64,7 @@ index f74bfe277..d2526d5ef 100644
  {
      // find all items from the reference vendor
 diff --git a/src/server/game/Globals/ObjectMgr.h b/src/server/game/Globals/ObjectMgr.h
-index 98479d1ed..3e696963a 100644
+index 98479d1ed9..3e696963a6 100644
 --- a/src/server/game/Globals/ObjectMgr.h
 +++ b/src/server/game/Globals/ObjectMgr.h
 @@ -1472,6 +1472,7 @@ public:
@@ -76,7 +76,7 @@ index 98479d1ed..3e696963a 100644
  
      [[nodiscard]] VendorItemData const* GetNpcVendorItemList(uint32 entry) const
 diff --git a/src/server/game/Handlers/NPCHandler.cpp b/src/server/game/Handlers/NPCHandler.cpp
-index f8a7682e1..cbddc71b7 100644
+index f8a7682e14..cbddc71b7b 100644
 --- a/src/server/game/Handlers/NPCHandler.cpp
 +++ b/src/server/game/Handlers/NPCHandler.cpp
 @@ -90,13 +90,20 @@ void WorldSession::HandleTrainerListOpcode(WorldPackets::NPC::Hello& packet)
@@ -117,7 +117,7 @@ index f8a7682e1..cbddc71b7 100644
          return;
  
 diff --git a/src/server/game/Server/WorldSession.cpp b/src/server/game/Server/WorldSession.cpp
-index 1ee9f1844..ad61b3c74 100644
+index 1ee9f1844e..ad61b3c74e 100644
 --- a/src/server/game/Server/WorldSession.cpp
 +++ b/src/server/game/Server/WorldSession.cpp
 @@ -139,6 +139,7 @@ WorldSession::WorldSession(uint32 id, std::string&& name, uint32 accountFlags, s
@@ -129,7 +129,7 @@ index 1ee9f1844..ad61b3c74 100644
      _addonMessageReceiveCount(0),
      _timeSyncClockDeltaQueue(6),
 diff --git a/src/server/game/Server/WorldSession.h b/src/server/game/Server/WorldSession.h
-index ab80ebd38..bf3248784 100644
+index ab80ebd388..bf32487841 100644
 --- a/src/server/game/Server/WorldSession.h
 +++ b/src/server/game/Server/WorldSession.h
 @@ -533,6 +533,11 @@ public:

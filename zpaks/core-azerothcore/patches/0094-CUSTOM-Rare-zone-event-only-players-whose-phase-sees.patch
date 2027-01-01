@@ -1,4 +1,4 @@
-From f9391dd1ca81d9d95715331ade2e886976d9b8f1 Mon Sep 17 00:00:00 2001
+From f7742d4335a74c12dbc3b345916db563a60fbf46 Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Fri, 25 Dec 2026 01:18:11 +0800
 Subject: [PATCH] CUSTOM: Rare zone event - only players whose phase sees the
@@ -19,7 +19,7 @@ Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
  3 files changed, 44 insertions(+), 11 deletions(-)
 
 diff --git a/src/server/game/Pools/ZepRares.cpp b/src/server/game/Pools/ZepRares.cpp
-index 32e8b9d9d..b32c12705 100644
+index 32e8b9d9d0..b32c127053 100644
 --- a/src/server/game/Pools/ZepRares.cpp
 +++ b/src/server/game/Pools/ZepRares.cpp
 @@ -102,11 +102,19 @@ namespace
@@ -95,7 +95,7 @@ index 32e8b9d9d..b32c12705 100644
      SendAddon(player, StateBody(player->GetMap(), state, zoneId, spawnId));
  }
 diff --git a/src/server/game/Pools/ZepRares.h b/src/server/game/Pools/ZepRares.h
-index ec01a3014..2a9b31600 100644
+index ec01a30140..2a9b316001 100644
 --- a/src/server/game/Pools/ZepRares.h
 +++ b/src/server/game/Pools/ZepRares.h
 @@ -16,6 +16,7 @@
@@ -119,7 +119,7 @@ index ec01a3014..2a9b31600 100644
      // Map state push for the player's current zone (".zeprare").
      void SendState(Player* player);
 diff --git a/src/server/scripts/Custom/zeppelin_rares.cpp b/src/server/scripts/Custom/zeppelin_rares.cpp
-index 091569de2..16c989a47 100644
+index 091569de26..16c989a477 100644
 --- a/src/server/scripts/Custom/zeppelin_rares.cpp
 +++ b/src/server/scripts/Custom/zeppelin_rares.cpp
 @@ -28,6 +28,17 @@ namespace

@@ -1,4 +1,4 @@
-From 43114be748e5a083661c18624004e81085bda210 Mon Sep 17 00:00:00 2001
+From c1917841586f1c15310291f61e2d1a657d92395d Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Thu, 31 Dec 2026 10:30:51 +0800
 Subject: [PATCH] WIP: ACI-698 - rare creatures always show their first model
@@ -15,7 +15,7 @@ Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
  2 files changed, 11 insertions(+), 1 deletion(-)
 
 diff --git a/src/server/game/Entities/Creature/CreatureData.h b/src/server/game/Entities/Creature/CreatureData.h
-index f902ea0dd..2f1b5bedb 100644
+index f902ea0dd6..2f1b5bedb1 100644
 --- a/src/server/game/Entities/Creature/CreatureData.h
 +++ b/src/server/game/Entities/Creature/CreatureData.h
 @@ -249,6 +249,12 @@ struct CreatureTemplate
@@ -32,7 +32,7 @@ index f902ea0dd..2f1b5bedb 100644
      {
          if (type_flags & CREATURE_TYPE_FLAG_SKIN_WITH_HERBALISM)
 diff --git a/src/server/game/Globals/ObjectMgr.cpp b/src/server/game/Globals/ObjectMgr.cpp
-index 10dd1c2b7..074c9b9ba 100644
+index 10dd1c2b71..074c9b9ba8 100644
 --- a/src/server/game/Globals/ObjectMgr.cpp
 +++ b/src/server/game/Globals/ObjectMgr.cpp
 @@ -1648,7 +1648,7 @@ CreatureModel const* ObjectMgr::ChooseDisplayId(CreatureTemplate const* cinfo, C

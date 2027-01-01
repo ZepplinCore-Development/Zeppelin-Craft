@@ -1,4 +1,4 @@
-From b7442b3bed2c0b25baf8cd6e1da422030824b405 Mon Sep 17 00:00:00 2001
+From 63cf6a9a673110643f0ce5c91178677e97521673 Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Sun, 16 Aug 2026 13:30:39 +0000
 Subject: [PATCH] fix: SMART_EVENT_RESPAWN fired twice on spawn (I-338)
@@ -23,7 +23,7 @@ Co-Authored-By: Claude <noreply@anthropic.com>
  1 file changed, 9 insertions(+), 1 deletion(-)
 
 diff --git a/src/server/game/AI/SmartScripts/SmartAI.cpp b/src/server/game/AI/SmartScripts/SmartAI.cpp
-index d55002631..ffe85f9cb 100644
+index d550026316..ffe85f9cba 100644
 --- a/src/server/game/AI/SmartScripts/SmartAI.cpp
 +++ b/src/server/game/AI/SmartScripts/SmartAI.cpp
 @@ -1112,7 +1112,15 @@ void SmartAI::InitializeAI()

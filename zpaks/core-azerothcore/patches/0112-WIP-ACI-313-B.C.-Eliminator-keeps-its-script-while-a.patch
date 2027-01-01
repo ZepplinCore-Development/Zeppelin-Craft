@@ -1,4 +1,4 @@
-From c2319c48d8e71f6238c4dce341c6fee371bcbd84 Mon Sep 17 00:00:00 2001
+From 6728ba093cabbbcf90da77475b65c09245b1fa87 Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Sun, 27 Dec 2026 12:44:54 +0800
 Subject: [PATCH] WIP: ACI-313 - B.C. Eliminator keeps its script while a
@@ -15,7 +15,7 @@ Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
  1 file changed, 12 insertions(+)
 
 diff --git a/src/server/scripts/Custom/zeppelin_goblin_creatures.cpp b/src/server/scripts/Custom/zeppelin_goblin_creatures.cpp
-index f02f6f3a8..49887b63e 100644
+index f02f6f3a81..49887b63e0 100644
 --- a/src/server/scripts/Custom/zeppelin_goblin_creatures.cpp
 +++ b/src/server/scripts/Custom/zeppelin_goblin_creatures.cpp
 @@ -84,6 +84,10 @@ static inline G3D::Vector3 ZepPt(float x, float y, float z)

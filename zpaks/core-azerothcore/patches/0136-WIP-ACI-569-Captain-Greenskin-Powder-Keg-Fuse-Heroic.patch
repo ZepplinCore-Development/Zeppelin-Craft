@@ -1,4 +1,4 @@
-From ee8e1e91bea0dcc47920df9731c5741e72981c81 Mon Sep 17 00:00:00 2001
+From 4cdab6aa0367ca81297943cd563865cfa2cfc1a6 Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Wed, 30 Dec 2026 18:13:47 +0800
 Subject: [PATCH] WIP: ACI-569 - Captain Greenskin: Powder Keg Fuse, Heroic and
@@ -17,7 +17,7 @@ Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
 
 diff --git a/src/server/scripts/EasternKingdoms/Deadmines/boss_captain_greenskin.cpp b/src/server/scripts/EasternKingdoms/Deadmines/boss_captain_greenskin.cpp
 new file mode 100644
-index 000000000..342dfd242
+index 0000000000..342dfd2420
 --- /dev/null
 +++ b/src/server/scripts/EasternKingdoms/Deadmines/boss_captain_greenskin.cpp
 @@ -0,0 +1,351 @@
@@ -373,7 +373,7 @@ index 000000000..342dfd242
 +    RegisterCreatureAIWithFactory(boss_captain_greenskin, GetDeadminesAI);
 +}
 diff --git a/src/server/scripts/EasternKingdoms/eastern_kingdoms_script_loader.cpp b/src/server/scripts/EasternKingdoms/eastern_kingdoms_script_loader.cpp
-index 9ee3c7bf8..2331cb4f1 100644
+index 9ee3c7bf81..2331cb4f10 100644
 --- a/src/server/scripts/EasternKingdoms/eastern_kingdoms_script_loader.cpp
 +++ b/src/server/scripts/EasternKingdoms/eastern_kingdoms_script_loader.cpp
 @@ -61,6 +61,7 @@ void AddSC_boss_flamegor();

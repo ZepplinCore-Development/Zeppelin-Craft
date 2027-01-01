@@ -1,4 +1,4 @@
-From 4116dee2cda803af5c592de7e09a80039ed64c4c Mon Sep 17 00:00:00 2001
+From 6b941001f00f15c7a746b975041c8bf324e443c3 Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Fri, 30 Jan 2026 11:51:51 +0000
 Subject: [PATCH] F-032: Add engineering to gathering skill level ups
@@ -12,7 +12,7 @@ Co-Authored-By: Claude <noreply@anthropic.com>
  1 file changed, 1 insertion(+)
 
 diff --git a/src/server/game/Entities/Player/PlayerUpdates.cpp b/src/server/game/Entities/Player/PlayerUpdates.cpp
-index 85e6c169c..5e7729ea9 100644
+index 85e6c169ce..5e7729ea97 100644
 --- a/src/server/game/Entities/Player/PlayerUpdates.cpp
 +++ b/src/server/game/Entities/Player/PlayerUpdates.cpp
 @@ -835,6 +835,7 @@ bool Player::UpdateGatherSkill(uint32 SkillId, uint32 SkillValue,

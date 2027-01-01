@@ -1,4 +1,4 @@
-From af0c57e18f99c4101631686010d7a521324e46d6 Mon Sep 17 00:00:00 2001
+From 605e3c1560a27cf882fc36f9d4d6bdb5226f7f9a Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Fri, 30 Oct 2026 23:09:05 +0000
 Subject: [PATCH] CUSTOM: worgen human form - stored human look, form swap,
@@ -36,7 +36,7 @@ Claude-Session: https://claude.ai/code/session_01URnr7tKsFMZq4VFsSKkj3S
  10 files changed, 286 insertions(+), 24 deletions(-)
 
 diff --git a/src/server/database/Database/Implementation/CharacterDatabase.cpp b/src/server/database/Database/Implementation/CharacterDatabase.cpp
-index e655e4dde..1f35e058b 100644
+index e655e4dde2..1f35e058b0 100644
 --- a/src/server/database/Database/Implementation/CharacterDatabase.cpp
 +++ b/src/server/database/Database/Implementation/CharacterDatabase.cpp
 @@ -683,6 +683,8 @@ void CharacterDatabaseConnection::DoPrepareStatements()
@@ -49,7 +49,7 @@ index e655e4dde..1f35e058b 100644
  
  CharacterDatabaseConnection::CharacterDatabaseConnection(MySQLConnectionInfo& connInfo) : MySQLConnection(connInfo)
 diff --git a/src/server/database/Database/Implementation/CharacterDatabase.h b/src/server/database/Database/Implementation/CharacterDatabase.h
-index b0f3b8a71..0461b77e3 100644
+index b0f3b8a71c..0461b77e3f 100644
 --- a/src/server/database/Database/Implementation/CharacterDatabase.h
 +++ b/src/server/database/Database/Implementation/CharacterDatabase.h
 @@ -564,6 +564,7 @@ enum CharacterDatabaseStatements : uint32
@@ -61,7 +61,7 @@ index b0f3b8a71..0461b77e3 100644
      MAX_CHARACTERDATABASE_STATEMENTS
  };
 diff --git a/src/server/game/Entities/Player/Player.cpp b/src/server/game/Entities/Player/Player.cpp
-index 725a85926..067ee8b68 100644
+index 725a85926b..067ee8b687 100644
 --- a/src/server/game/Entities/Player/Player.cpp
 +++ b/src/server/game/Entities/Player/Player.cpp
 @@ -4674,6 +4674,11 @@ Corpse* Player::CreateCorpse()
@@ -111,7 +111,7 @@ index 725a85926..067ee8b68 100644
          stmt->SetData(index++, GetByteValue(PLAYER_BYTES_2, 3));
          stmt->SetData(index++, GetPlayerFlags());
 diff --git a/src/server/game/Entities/Player/Player.h b/src/server/game/Entities/Player/Player.h
-index 870cd0e1e..30b650147 100644
+index 870cd0e1ea..30b6501475 100644
 --- a/src/server/game/Entities/Player/Player.h
 +++ b/src/server/game/Entities/Player/Player.h
 @@ -1619,6 +1619,25 @@ public:
@@ -155,7 +155,7 @@ index 870cd0e1e..30b650147 100644
  
      bool _expectingChangeTransport;
 diff --git a/src/server/game/Entities/Player/PlayerMisc.cpp b/src/server/game/Entities/Player/PlayerMisc.cpp
-index eaef8c1ba..c632b3a8a 100644
+index eaef8c1baa..c632b3a8a2 100644
 --- a/src/server/game/Entities/Player/PlayerMisc.cpp
 +++ b/src/server/game/Entities/Player/PlayerMisc.cpp
 @@ -16,6 +16,7 @@
@@ -344,7 +344,7 @@ index eaef8c1ba..c632b3a8a 100644
  
  // CUSTOM (F-230): zep[0] = jewellery (customization 5), zep[1 + s] = geoset slot s (customization 10 + s); 0 = unset, no row
 diff --git a/src/server/game/Entities/Player/PlayerStorage.cpp b/src/server/game/Entities/Player/PlayerStorage.cpp
-index 77dcd8348..8927de903 100644
+index 77dcd8348e..8927de9037 100644
 --- a/src/server/game/Entities/Player/PlayerStorage.cpp
 +++ b/src/server/game/Entities/Player/PlayerStorage.cpp
 @@ -5137,9 +5137,11 @@ bool Player::LoadFromDB(ObjectGuid playerGuid, CharacterDatabaseQueryHolder cons
@@ -361,7 +361,7 @@ index 77dcd8348..8927de903 100644
      }
      SetUInt32Value(OBJECT_FIELD_PADDING, zepPadding);
 diff --git a/src/server/game/Globals/ObjectMgr.cpp b/src/server/game/Globals/ObjectMgr.cpp
-index 23c62c3a4..f74bfe277 100644
+index 23c62c3a4a..f74bfe277a 100644
 --- a/src/server/game/Globals/ObjectMgr.cpp
 +++ b/src/server/game/Globals/ObjectMgr.cpp
 @@ -1890,9 +1890,9 @@ uint32 ObjectMgr::GetModelForShapeshift(ShapeshiftForm form, Player* player) con
@@ -377,7 +377,7 @@ index 23c62c3a4..f74bfe277 100644
      // getGender() tracks the active display model; real gender lives in PLAYER_BYTES_3
      uint8 gender = player->GetByteValue(PLAYER_BYTES_3, PLAYER_BYTES_3_OFFSET_GENDER);
 diff --git a/src/server/game/Handlers/CharacterHandler.cpp b/src/server/game/Handlers/CharacterHandler.cpp
-index 6a0c2822c..01275d85e 100644
+index 6a0c2822c0..01275d85ea 100644
 --- a/src/server/game/Handlers/CharacterHandler.cpp
 +++ b/src/server/game/Handlers/CharacterHandler.cpp
 @@ -88,6 +88,32 @@ static void ReadZepBlock(WorldPacket& recvData, bool& hasZep, uint8 (&zep)[7])
@@ -489,7 +489,7 @@ index 6a0c2822c..01275d85e 100644
      _player->UpdateAchievementCriteria(ACHIEVEMENT_CRITERIA_TYPE_VISIT_BARBER_SHOP, 1);
  
 diff --git a/src/server/game/Handlers/SpellHandler.cpp b/src/server/game/Handlers/SpellHandler.cpp
-index f530bd13a..21e6c6b29 100644
+index f530bd13a1..21e6c6b295 100644
 --- a/src/server/game/Handlers/SpellHandler.cpp
 +++ b/src/server/game/Handlers/SpellHandler.cpp
 @@ -881,10 +881,20 @@ void WorldSession::HandleMirrorImageDataRequest(WorldPacket& recvData)
@@ -516,7 +516,7 @@ index f530bd13a..21e6c6b29 100644
      data << uint8(creator->getClass());
  
 diff --git a/src/server/game/Server/WorldSession.h b/src/server/game/Server/WorldSession.h
-index 01a5c204d..ab80ebd38 100644
+index 01a5c204dc..ab80ebd388 100644
 --- a/src/server/game/Server/WorldSession.h
 +++ b/src/server/game/Server/WorldSession.h
 @@ -396,6 +396,10 @@ protected:

@@ -1,4 +1,4 @@
-From 7e7084450b3b2c01319b5f1ae6c1bd53bc17939e Mon Sep 17 00:00:00 2001
+From 9462c8e3833b30824c701a21e2f183aa4a096040 Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Thu, 31 Dec 2026 00:33:23 +0800
 Subject: [PATCH] WIP: ACI-690 - one Yarzill's Mutton draws every idle peon
@@ -15,7 +15,7 @@ Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
  1 file changed, 69 insertions(+), 14 deletions(-)
 
 diff --git a/src/server/scripts/Outland/zone_shadowmoon_valley.cpp b/src/server/scripts/Outland/zone_shadowmoon_valley.cpp
-index 462535193..7cc7fd6b2 100644
+index 4625351932..7cc7fd6b20 100644
 --- a/src/server/scripts/Outland/zone_shadowmoon_valley.cpp
 +++ b/src/server/scripts/Outland/zone_shadowmoon_valley.cpp
 @@ -610,9 +610,14 @@ enum DragonmawPeon

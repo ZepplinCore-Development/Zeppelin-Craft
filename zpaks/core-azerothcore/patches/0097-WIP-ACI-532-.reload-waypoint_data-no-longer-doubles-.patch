@@ -1,4 +1,4 @@
-From 24d15d805b72c060c61f491f6ad822c6ac3f819c Mon Sep 17 00:00:00 2001
+From 325473a8268850ea82bc86b269b729d8b69b2321 Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Fri, 25 Dec 2026 16:05:49 +0800
 Subject: [PATCH] WIP: ACI-532 - .reload waypoint_data no longer doubles every
@@ -15,7 +15,7 @@ Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
  3 files changed, 21 insertions(+), 4 deletions(-)
 
 diff --git a/src/server/game/Movement/MovementGenerators/WaypointMovementGenerator.cpp b/src/server/game/Movement/MovementGenerators/WaypointMovementGenerator.cpp
-index 056283e79..5da821246 100644
+index 056283e798..5da8212460 100644
 --- a/src/server/game/Movement/MovementGenerators/WaypointMovementGenerator.cpp
 +++ b/src/server/game/Movement/MovementGenerators/WaypointMovementGenerator.cpp
 @@ -365,6 +365,10 @@ bool WaypointMovementGenerator<Creature>::DoUpdate(Creature* creature, uint32 di
@@ -42,7 +42,7 @@ index 056283e79..5da821246 100644
  
      x = waypoint.X;
 diff --git a/src/server/game/Movement/Waypoints/WaypointMgr.cpp b/src/server/game/Movement/Waypoints/WaypointMgr.cpp
-index 0d0334d73..cafd00454 100644
+index 0d0334d73d..cafd00454a 100644
 --- a/src/server/game/Movement/Waypoints/WaypointMgr.cpp
 +++ b/src/server/game/Movement/Waypoints/WaypointMgr.cpp
 @@ -43,6 +43,7 @@ void WaypointMgr::Load()
@@ -78,7 +78,7 @@ index 0d0334d73..cafd00454 100644
      LOG_INFO("server.loading", " ");
  }
 diff --git a/src/server/scripts/Commands/cs_reload.cpp b/src/server/scripts/Commands/cs_reload.cpp
-index ba7d9c44d..ef8651366 100644
+index ba7d9c44d4..ef8651366b 100644
 --- a/src/server/scripts/Commands/cs_reload.cpp
 +++ b/src/server/scripts/Commands/cs_reload.cpp
 @@ -1042,6 +1042,7 @@ public:

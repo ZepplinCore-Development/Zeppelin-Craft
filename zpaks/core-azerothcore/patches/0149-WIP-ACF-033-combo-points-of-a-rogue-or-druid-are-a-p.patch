@@ -1,4 +1,4 @@
-From 9b54f8ed6e0eaff817b7a06b95debaa677233fde Mon Sep 17 00:00:00 2001
+From 5a87878db9ba7d0ed8069bf8b7ea9e0009bd4191 Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Fri, 1 Jan 2027 01:22:01 +0800
 Subject: [PATCH] WIP: ACF-033 - combo points of a rogue or druid are a pool
@@ -19,7 +19,7 @@ Claude-Session: https://claude.ai/code/session_01UHcJJSW8miXQhpX3b2yMte
  4 files changed, 51 insertions(+), 4 deletions(-)
 
 diff --git a/src/server/game/Entities/Player/Player.cpp b/src/server/game/Entities/Player/Player.cpp
-index 1b63012c4..1c18b64cc 100644
+index 1b63012c48..1c18b64cc2 100644
 --- a/src/server/game/Entities/Player/Player.cpp
 +++ b/src/server/game/Entities/Player/Player.cpp
 @@ -1799,6 +1799,7 @@ void Player::RemoveFromWorld()
@@ -42,10 +42,10 @@ index 1b63012c4..1c18b64cc 100644
          ArenaSpectator::SendCommand_GUID(FindMap(), GetGUID(), "TRG", guid);
  }
 diff --git a/src/server/game/Entities/Unit/Unit.cpp b/src/server/game/Entities/Unit/Unit.cpp
-index 23db0b6eb..0c2cceb27 100644
+index 5f756f4253..6643099b6c 100644
 --- a/src/server/game/Entities/Unit/Unit.cpp
 +++ b/src/server/game/Entities/Unit/Unit.cpp
-@@ -13165,6 +13165,18 @@ void Unit::AddComboPoints(Unit* target, int8 count)
+@@ -13164,6 +13164,18 @@ void Unit::AddComboPoints(Unit* target, int8 count)
          return;
      }
  
@@ -64,7 +64,7 @@ index 23db0b6eb..0c2cceb27 100644
      if (target && target != m_comboTarget)
      {
          if (m_comboTarget)
-@@ -13188,6 +13200,24 @@ void Unit::AddComboPoints(Unit* target, int8 count)
+@@ -13187,6 +13199,24 @@ void Unit::AddComboPoints(Unit* target, int8 count)
      SendComboPoints();
  }
  
@@ -89,7 +89,7 @@ index 23db0b6eb..0c2cceb27 100644
  void Unit::ClearComboPoints()
  {
      // points can outlive their target, see ReleaseComboPointHolders
-@@ -13247,15 +13277,20 @@ void Unit::SendComboPoints()
+@@ -13246,15 +13276,20 @@ void Unit::SendComboPoints()
      }
  }
  
@@ -114,7 +114,7 @@ index 23db0b6eb..0c2cceb27 100644
  void Unit::ReleaseComboPointHolders()
  {
 diff --git a/src/server/game/Entities/Unit/Unit.h b/src/server/game/Entities/Unit/Unit.h
-index 102966a14..4d8af6070 100644
+index 102966a147..4d8af60704 100644
 --- a/src/server/game/Entities/Unit/Unit.h
 +++ b/src/server/game/Entities/Unit/Unit.h
 @@ -1025,7 +1025,12 @@ public:
@@ -132,7 +132,7 @@ index 102966a14..4d8af6070 100644
      [[nodiscard]] Unit* GetComboTarget() const { return m_comboTarget; }
      [[nodiscard]] ObjectGuid const GetComboTargetGUID() const { return m_comboTarget ? m_comboTarget->GetGUID() : ObjectGuid::Empty; }
 diff --git a/src/server/game/Handlers/CombatHandler.cpp b/src/server/game/Handlers/CombatHandler.cpp
-index 9fd009c9f..97c2ea012 100644
+index 9fd009c9fd..97c2ea012f 100644
 --- a/src/server/game/Handlers/CombatHandler.cpp
 +++ b/src/server/game/Handlers/CombatHandler.cpp
 @@ -62,6 +62,8 @@ void WorldSession::HandleAttackSwingOpcode(WorldPacket& recvData)

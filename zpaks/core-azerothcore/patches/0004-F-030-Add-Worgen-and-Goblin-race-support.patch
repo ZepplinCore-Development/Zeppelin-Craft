@@ -1,4 +1,4 @@
-From 162df540cd1b526c6863a7fbdcfe35a494bfe231 Mon Sep 17 00:00:00 2001
+From 21780857fa359ca75435d5c88193574b8e53bbb4 Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Fri, 30 Jan 2026 11:13:41 +0000
 Subject: [PATCH] F-030: Add Worgen and Goblin race support
@@ -19,7 +19,7 @@ Co-Authored-By: Claude <noreply@anthropic.com>
  3 files changed, 25 insertions(+), 4 deletions(-)
 
 diff --git a/src/server/game/Entities/Player/Player.cpp b/src/server/game/Entities/Player/Player.cpp
-index cb236f6b7..8df303778 100644
+index cb236f6b74..8df303778c 100644
 --- a/src/server/game/Entities/Player/Player.cpp
 +++ b/src/server/game/Entities/Player/Player.cpp
 @@ -12528,6 +12528,11 @@ float Player::GetReputationPriceDiscount(FactionTemplateEntry const* factionTemp
@@ -35,7 +35,7 @@ index cb236f6b7..8df303778 100644
      {
          sScriptMgr->OnPlayerGetReputationPriceDiscount(this, factionTemplate, discount);
 diff --git a/src/server/game/Handlers/CharacterHandler.cpp b/src/server/game/Handlers/CharacterHandler.cpp
-index ce41c2d11..77f7d0d53 100644
+index ce41c2d116..77f7d0d53a 100644
 --- a/src/server/game/Handlers/CharacterHandler.cpp
 +++ b/src/server/game/Handlers/CharacterHandler.cpp
 @@ -2302,7 +2302,7 @@ void WorldSession::HandleCharFactionOrRaceChangeCallback(std::shared_ptr<Charact
@@ -48,7 +48,7 @@ index ce41c2d11..77f7d0d53 100644
              stmt = CharacterDatabase.GetPreparedStatement(CHAR_INS_CHAR_SKILL_LANGUAGE);
              stmt->SetData(0, lowGuid);
 diff --git a/src/server/shared/SharedDefines.h b/src/server/shared/SharedDefines.h
-index 502a8a743..988621405 100644
+index 502a8a7439..988621405e 100644
 --- a/src/server/shared/SharedDefines.h
 +++ b/src/server/shared/SharedDefines.h
 @@ -76,10 +76,11 @@ enum Races

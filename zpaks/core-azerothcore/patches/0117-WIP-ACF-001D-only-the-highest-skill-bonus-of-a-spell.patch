@@ -1,4 +1,4 @@
-From e94959077392a750665bbb9d79e9f268126f3ca2 Mon Sep 17 00:00:00 2001
+From 0526cc0690483c0e8d401b8d5cde4faa40458e6c Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Mon, 28 Dec 2026 05:31:33 +0800
 Subject: [PATCH] WIP: ACF-001D - only the highest skill bonus of a spell group
@@ -18,7 +18,7 @@ Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
  3 files changed, 59 insertions(+), 24 deletions(-)
 
 diff --git a/src/server/game/Entities/Player/Player.cpp b/src/server/game/Entities/Player/Player.cpp
-index 11d508d81..50dff2bd9 100644
+index 11d508d819..50dff2bd97 100644
 --- a/src/server/game/Entities/Player/Player.cpp
 +++ b/src/server/game/Entities/Player/Player.cpp
 @@ -5593,17 +5593,17 @@ void Player::SetSkill(uint16 id, uint16 step, uint16 newVal, uint16 maxVal)
@@ -135,7 +135,7 @@ index 11d508d81..50dff2bd9 100644
  }
  
 diff --git a/src/server/game/Entities/Player/Player.h b/src/server/game/Entities/Player/Player.h
-index 50d25960a..636078b48 100644
+index 50d25960ae..636078b48a 100644
 --- a/src/server/game/Entities/Player/Player.h
 +++ b/src/server/game/Entities/Player/Player.h
 @@ -2278,7 +2278,7 @@ public:
@@ -148,7 +148,7 @@ index 50d25960a..636078b48 100644
      void UpdateItemObtainSpells(Item* item, uint8 bag, uint8 slot);
      void RemoveOrphanedItemObtainSpells();
 diff --git a/src/server/game/Spells/Auras/SpellAuraEffects.cpp b/src/server/game/Spells/Auras/SpellAuraEffects.cpp
-index 72a3e86a5..d8eba17dc 100644
+index 72a3e86a57..d8eba17dce 100644
 --- a/src/server/game/Spells/Auras/SpellAuraEffects.cpp
 +++ b/src/server/game/Spells/Auras/SpellAuraEffects.cpp
 @@ -3416,6 +3416,12 @@ void AuraEffect::HandleAuraModSkill(AuraApplication const* aurApp, uint8 mode, b

@@ -1,4 +1,4 @@
-From 9ca7d897498abf69befdc3e527936374611fdb7c Mon Sep 17 00:00:00 2001
+From d8fce2423cf231421a678ee335c6fc768f53e226 Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Fri, 25 Dec 2026 21:39:01 +0800
 Subject: [PATCH] WIP: ACF-033 - combo points survive the old target's corpse
@@ -15,10 +15,10 @@ Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
  2 files changed, 22 insertions(+), 4 deletions(-)
 
 diff --git a/src/server/game/Entities/Unit/Unit.cpp b/src/server/game/Entities/Unit/Unit.cpp
-index 4623b7a09..cc0d4a9bb 100644
+index d5d91009b6..bc787b00b9 100644
 --- a/src/server/game/Entities/Unit/Unit.cpp
 +++ b/src/server/game/Entities/Unit/Unit.cpp
-@@ -12547,7 +12547,7 @@ void Unit::CleanupBeforeRemoveFromMap(bool finalCleanup)
+@@ -12546,7 +12546,7 @@ void Unit::CleanupBeforeRemoveFromMap(bool finalCleanup)
  
      CombatStop();
      ClearComboPoints();
@@ -27,7 +27,7 @@ index 4623b7a09..cc0d4a9bb 100644
      GetMotionMaster()->Clear(false);                    // remove different non-standard movement generators.
  }
  
-@@ -13190,7 +13190,8 @@ void Unit::AddComboPoints(Unit* target, int8 count)
+@@ -13189,7 +13189,8 @@ void Unit::AddComboPoints(Unit* target, int8 count)
  
  void Unit::ClearComboPoints()
  {
@@ -37,7 +37,7 @@ index 4623b7a09..cc0d4a9bb 100644
      {
          return;
      }
-@@ -13201,8 +13202,11 @@ void Unit::ClearComboPoints()
+@@ -13200,8 +13201,11 @@ void Unit::ClearComboPoints()
  
      m_comboPoints = 0;
      SendComboPoints();
@@ -51,7 +51,7 @@ index 4623b7a09..cc0d4a9bb 100644
  }
  
  void Unit::SendComboPoints()
-@@ -13251,6 +13255,19 @@ void Unit::ClearComboPointHolders()
+@@ -13250,6 +13254,19 @@ void Unit::ClearComboPointHolders()
      }
  }
  
@@ -72,7 +72,7 @@ index 4623b7a09..cc0d4a9bb 100644
  {
      for (uint8 i = 0; i < MAX_REACTIVE; ++i)
 diff --git a/src/server/game/Entities/Unit/Unit.h b/src/server/game/Entities/Unit/Unit.h
-index f8f5dae85..102966a14 100644
+index f8f5dae852..102966a147 100644
 --- a/src/server/game/Entities/Unit/Unit.h
 +++ b/src/server/game/Entities/Unit/Unit.h
 @@ -1037,6 +1037,7 @@ public:

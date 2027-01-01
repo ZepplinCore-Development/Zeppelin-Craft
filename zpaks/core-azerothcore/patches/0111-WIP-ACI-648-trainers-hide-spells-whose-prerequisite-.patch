@@ -1,4 +1,4 @@
-From e8a0dd2e0377e04d6223cfcc5817952303481bc2 Mon Sep 17 00:00:00 2001
+From 8f9b87af395c010d89d79a8aec4362e273384179 Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Sun, 27 Dec 2026 08:53:33 +0800
 Subject: [PATCH] WIP: ACI-648 - trainers hide spells whose prerequisite the
@@ -15,7 +15,7 @@ Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
  2 files changed, 45 insertions(+)
 
 diff --git a/src/server/game/Entities/Creature/Trainer.cpp b/src/server/game/Entities/Creature/Trainer.cpp
-index 074cc6dc9..b9a84755f 100644
+index 074cc6dc9c..b9a84755f5 100644
 --- a/src/server/game/Entities/Creature/Trainer.cpp
 +++ b/src/server/game/Entities/Creature/Trainer.cpp
 @@ -22,6 +22,8 @@
@@ -97,7 +97,7 @@ index 074cc6dc9..b9a84755f 100644
      {
          if (!GetTrainerRequirement())
 diff --git a/src/server/game/Entities/Creature/Trainer.h b/src/server/game/Entities/Creature/Trainer.h
-index 377274403..d2157d4a4 100644
+index 377274403b..d2157d4a45 100644
 --- a/src/server/game/Entities/Creature/Trainer.h
 +++ b/src/server/game/Entities/Creature/Trainer.h
 @@ -80,6 +80,8 @@ namespace Trainer

@@ -1,4 +1,4 @@
-From 693f0f2de1b2308ebbdb989e9f6acdcb00b9001f Mon Sep 17 00:00:00 2001
+From 858da196c5c864090d7518c84008a604125984c0 Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Fri, 26 Jun 2026 10:20:03 +0000
 Subject: [PATCH] feat(Core/Spells): Split Rocksteady family scripts from F-164
@@ -14,7 +14,7 @@ core-scripts commit into their own [F-164R] patch. No behaviour change.
  1 file changed, 85 insertions(+)
 
 diff --git a/src/server/scripts/Spells/spell_shaman.cpp b/src/server/scripts/Spells/spell_shaman.cpp
-index cfc1c7127..14ef404a6 100644
+index cfc1c71279..14ef404a65 100644
 --- a/src/server/scripts/Spells/spell_shaman.cpp
 +++ b/src/server/scripts/Spells/spell_shaman.cpp
 @@ -62,6 +62,8 @@ enum ShamanSpells

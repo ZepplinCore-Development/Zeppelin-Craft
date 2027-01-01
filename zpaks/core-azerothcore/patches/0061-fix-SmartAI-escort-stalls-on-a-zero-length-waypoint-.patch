@@ -1,4 +1,4 @@
-From 7a5636ddb77578ef67f9d5f67efeaa7b90a338d9 Mon Sep 17 00:00:00 2001
+From 33eb962fde2ed9267985e7cda0b5c86e4b254c7b Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Thu, 22 Oct 2026 07:45:51 +0000
 Subject: [PATCH] fix: SmartAI escort stalls on a zero-length waypoint (I-418)
@@ -15,7 +15,7 @@ Claude-Session: https://claude.ai/code/session_01UBPV6ZJQU8VTjnHQQesNg4
  1 file changed, 8 insertions(+)
 
 diff --git a/src/server/game/AI/SmartScripts/SmartAI.cpp b/src/server/game/AI/SmartScripts/SmartAI.cpp
-index ffe85f9cb..5dc963724 100644
+index ffe85f9cba..5dc963724a 100644
 --- a/src/server/game/AI/SmartScripts/SmartAI.cpp
 +++ b/src/server/game/AI/SmartScripts/SmartAI.cpp
 @@ -519,6 +519,14 @@ void SmartAI::UpdatePath(const uint32 diff)

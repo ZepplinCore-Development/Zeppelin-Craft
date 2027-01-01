@@ -1,4 +1,4 @@
-From d0241e4089271859b3f733f24726403a41242137 Mon Sep 17 00:00:00 2001
+From 82b3781d58ab0d6920c014cfcd53c241cfe1552c Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Fri, 1 Jan 2027 18:32:05 +0800
 Subject: [PATCH] WIP: ACI-618 - next rare of a zone is picked by need, level
@@ -19,7 +19,7 @@ Claude-Session: https://claude.ai/code/session_01UHcJJSgYLeaeB7jyRWPUCE
  4 files changed, 164 insertions(+), 39 deletions(-)
 
 diff --git a/src/server/apps/worldserver/worldserver.conf.dist b/src/server/apps/worldserver/worldserver.conf.dist
-index b3ff0dafe..c1562cdda 100644
+index 1b98eb66fb..c534504b89 100644
 --- a/src/server/apps/worldserver/worldserver.conf.dist
 +++ b/src/server/apps/worldserver/worldserver.conf.dist
 @@ -196,6 +196,33 @@ DataDir = "."
@@ -57,7 +57,7 @@ index b3ff0dafe..c1562cdda 100644
  #    LogsDir
  #        Description: Logs directory setting.
 diff --git a/src/server/game/Pools/PoolMgr.cpp b/src/server/game/Pools/PoolMgr.cpp
-index 59ce29a04..bf0c20f5a 100644
+index 59ce29a041..bf0c20f5a2 100644
 --- a/src/server/game/Pools/PoolMgr.cpp
 +++ b/src/server/game/Pools/PoolMgr.cpp
 @@ -373,16 +373,16 @@ void PoolGroup<T>::SpawnObject(SpawnedPoolData& spawns, uint32 limit, uint32 tri
@@ -82,7 +82,7 @@ index 59ce29a04..bf0c20f5a 100644
  
              Acore::Containers::RandomResize(rolledObjects, count);
 diff --git a/src/server/game/Pools/ZepRares.cpp b/src/server/game/Pools/ZepRares.cpp
-index 119b75f68..15ee7e722 100644
+index 119b75f68c..15ee7e7221 100644
 --- a/src/server/game/Pools/ZepRares.cpp
 +++ b/src/server/game/Pools/ZepRares.cpp
 @@ -5,6 +5,7 @@
@@ -272,7 +272,7 @@ index 119b75f68..15ee7e722 100644
      // The rare that just died is the only one needed: it comes back. Its respawn time is still stored at this point
      // (Map::ProcessCreatureRespawn clears it after the roll) and would load the new creature dead.
 diff --git a/src/server/game/Pools/ZepRares.h b/src/server/game/Pools/ZepRares.h
-index 15ac94bbe..544199942 100644
+index 15ac94bbe4..544199942a 100644
 --- a/src/server/game/Pools/ZepRares.h
 +++ b/src/server/game/Pools/ZepRares.h
 @@ -5,10 +5,14 @@

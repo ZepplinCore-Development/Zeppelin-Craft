@@ -1,4 +1,4 @@
-From 848cfd117e1631008ddbfa026cdfe843e1f6eb44 Mon Sep 17 00:00:00 2001
+From 41af56de29d2fab02f9da32a75f0d9fb5d2edb63 Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Sat, 26 Dec 2026 20:05:04 +0800
 Subject: [PATCH] WIP: ACI-645 - no new mail icon when the mailbox is empty
@@ -14,7 +14,7 @@ Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
  2 files changed, 12 insertions(+)
 
 diff --git a/src/server/game/Entities/Player/PlayerUpdates.cpp b/src/server/game/Entities/Player/PlayerUpdates.cpp
-index a39f8d129..e24aef66d 100644
+index a39f8d1294..e24aef66dd 100644
 --- a/src/server/game/Entities/Player/PlayerUpdates.cpp
 +++ b/src/server/game/Entities/Player/PlayerUpdates.cpp
 @@ -459,6 +459,10 @@ void Player::UpdateNextMailTimeAndUnreads()
@@ -29,7 +29,7 @@ index a39f8d129..e24aef66d 100644
          {
              if (!m_nextMailDelivereTime || m_nextMailDelivereTime > mail->deliver_time)
 diff --git a/src/server/game/Handlers/MailHandler.cpp b/src/server/game/Handlers/MailHandler.cpp
-index 09f159bd2..aae91adca 100644
+index 09f159bd28..aae91adcaa 100644
 --- a/src/server/game/Handlers/MailHandler.cpp
 +++ b/src/server/game/Handlers/MailHandler.cpp
 @@ -890,6 +890,10 @@ void WorldSession::HandleMailCreateTextItem(WorldPacket& recvData)

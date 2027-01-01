@@ -1,4 +1,4 @@
-From 376f324b56a3a3ab4550fc6f6ae9f98715ed6a11 Mon Sep 17 00:00:00 2001
+From 96447360e93791de9f1805e1e80923129e682c6e Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Thu, 31 Dec 2026 08:40:14 +0800
 Subject: [PATCH] WIP: ACI-569 - Miner Johnson: Pickaxe Boomerang, Mythic only
@@ -14,7 +14,7 @@ Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
  1 file changed, 293 insertions(+)
 
 diff --git a/src/server/scripts/Custom/zeppelin_deadmines.cpp b/src/server/scripts/Custom/zeppelin_deadmines.cpp
-index 3c1af9e65..ab8c87250 100644
+index 3c1af9e65f..ab8c87250e 100644
 --- a/src/server/scripts/Custom/zeppelin_deadmines.cpp
 +++ b/src/server/scripts/Custom/zeppelin_deadmines.cpp
 @@ -2,16 +2,20 @@

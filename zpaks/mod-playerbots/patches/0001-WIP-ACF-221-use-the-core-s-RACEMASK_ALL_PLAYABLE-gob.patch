@@ -1,0 +1,38 @@
+From 558514377bc749852fd72d59a929b22555f7d69b Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Fri, 1 Jan 2027 22:55:23 +0800
+Subject: [PATCH] WIP: ACF-221 - use the core's RACEMASK_ALL_PLAYABLE, goblin
+ and worgen included
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJTqnFCFj7mc2AgHcU2
+---
+ src/Mgr/Item/RandomItemMgr.cpp | 12 ------------
+ 1 file changed, 12 deletions(-)
+
+diff --git a/src/Mgr/Item/RandomItemMgr.cpp b/src/Mgr/Item/RandomItemMgr.cpp
+index c9c7e267..41fed5c3 100644
+--- a/src/Mgr/Item/RandomItemMgr.cpp
++++ b/src/Mgr/Item/RandomItemMgr.cpp
+@@ -1413,18 +1413,6 @@ bool RandomItemMgr::IsValidItem(ItemTemplate const* proto)
+     if ((proto->AllowableClass & CLASSMASK_ALL_PLAYABLE) == 0)
+         return false;
+ 
+-    constexpr uint32 RACEMASK_ALL_PLAYABLE =
+-        (1 << (RACE_HUMAN - 1))         |
+-        (1 << (RACE_ORC - 1))           |
+-        (1 << (RACE_DWARF - 1))         |
+-        (1 << (RACE_NIGHTELF - 1))      |
+-        (1 << (RACE_UNDEAD_PLAYER - 1)) |
+-        (1 << (RACE_TAUREN - 1))        |
+-        (1 << (RACE_GNOME - 1))         |
+-        (1 << (RACE_TROLL - 1))         |
+-        (1 << (RACE_BLOODELF - 1))      |
+-        (1 << (RACE_DRAENEI - 1));
+-
+     // check race-restricted items
+     if ((proto->AllowableRace & RACEMASK_ALL_PLAYABLE) == 0)
+         return false;
+-- 
+2.34.1
+

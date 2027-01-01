@@ -1,4 +1,4 @@
-From 64ed009a2a7dfcc2ffbaaaeb3525c853055fbf02 Mon Sep 17 00:00:00 2001
+From 05bb34a1b677244b4565fd62b314b911eb05b7d5 Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Thu, 29 Oct 2026 13:00:43 +0000
 Subject: [PATCH] CUSTOM: split facial features - geoset slots in
@@ -25,7 +25,7 @@ Claude-Session: https://claude.ai/code/session_01URnr7tKsFMZq4VFsSKkj3S
  8 files changed, 120 insertions(+), 13 deletions(-)
 
 diff --git a/src/server/database/Database/Implementation/CharacterDatabase.cpp b/src/server/database/Database/Implementation/CharacterDatabase.cpp
-index 245a54182..e655e4dde 100644
+index 245a541826..e655e4dde2 100644
 --- a/src/server/database/Database/Implementation/CharacterDatabase.cpp
 +++ b/src/server/database/Database/Implementation/CharacterDatabase.cpp
 @@ -42,18 +42,28 @@ void CharacterDatabaseConnection::DoPrepareStatements()
@@ -71,7 +71,7 @@ index 245a54182..e655e4dde 100644
  
  CharacterDatabaseConnection::CharacterDatabaseConnection(MySQLConnectionInfo& connInfo) : MySQLConnection(connInfo)
 diff --git a/src/server/database/Database/Implementation/CharacterDatabase.h b/src/server/database/Database/Implementation/CharacterDatabase.h
-index a24c010c3..b0f3b8a71 100644
+index a24c010c3c..b0f3b8a71c 100644
 --- a/src/server/database/Database/Implementation/CharacterDatabase.h
 +++ b/src/server/database/Database/Implementation/CharacterDatabase.h
 @@ -563,6 +563,7 @@ enum CharacterDatabaseStatements : uint32
@@ -83,7 +83,7 @@ index a24c010c3..b0f3b8a71 100644
      MAX_CHARACTERDATABASE_STATEMENTS
  };
 diff --git a/src/server/game/Entities/Object/Updates/UpdateFieldFlags.cpp b/src/server/game/Entities/Object/Updates/UpdateFieldFlags.cpp
-index b9ffa1e08..394b78ffa 100644
+index b9ffa1e089..394b78ffa0 100644
 --- a/src/server/game/Entities/Object/Updates/UpdateFieldFlags.cpp
 +++ b/src/server/game/Entities/Object/Updates/UpdateFieldFlags.cpp
 @@ -166,7 +166,7 @@ uint32 UnitUpdateFieldFlags[PLAYER_END] =
@@ -96,7 +96,7 @@ index b9ffa1e08..394b78ffa 100644
      UF_FLAG_PUBLIC,                                         // UNIT_FIELD_CHARM+1
      UF_FLAG_PUBLIC,                                         // UNIT_FIELD_SUMMON
 diff --git a/src/server/game/Entities/Player/Player.h b/src/server/game/Entities/Player/Player.h
-index b78cc625c..870cd0e1e 100644
+index b78cc625c0..870cd0e1ea 100644
 --- a/src/server/game/Entities/Player/Player.h
 +++ b/src/server/game/Entities/Player/Player.h
 @@ -1618,6 +1618,7 @@ public:
@@ -108,7 +108,7 @@ index b78cc625c..870cd0e1e 100644
      static void SavePositionInDB(WorldLocation const& loc, uint16 zoneId, ObjectGuid guid, CharacterDatabaseTransaction trans);
  
 diff --git a/src/server/game/Entities/Player/PlayerMisc.cpp b/src/server/game/Entities/Player/PlayerMisc.cpp
-index 676bd5524..eaef8c1ba 100644
+index 676bd55247..eaef8c1baa 100644
 --- a/src/server/game/Entities/Player/PlayerMisc.cpp
 +++ b/src/server/game/Entities/Player/PlayerMisc.cpp
 @@ -129,6 +129,35 @@ void Player::Customize(CharacterCustomizeInfo const* customizeInfo, CharacterDat
@@ -148,7 +148,7 @@ index 676bd5524..eaef8c1ba 100644
  
  void Player::SendAttackSwingDeadTarget()
 diff --git a/src/server/game/Entities/Player/PlayerStorage.cpp b/src/server/game/Entities/Player/PlayerStorage.cpp
-index 3e158c94e..77dcd8348 100644
+index 3e158c94ec..77dcd8348e 100644
 --- a/src/server/game/Entities/Player/PlayerStorage.cpp
 +++ b/src/server/game/Entities/Player/PlayerStorage.cpp
 @@ -5126,15 +5126,23 @@ bool Player::LoadFromDB(ObjectGuid playerGuid, CharacterDatabaseQueryHolder cons
@@ -177,7 +177,7 @@ index 3e158c94e..77dcd8348 100644
      SetByteValue(PLAYER_BYTES_3, 0, fields[5].Get<uint8>());
      SetByteValue(PLAYER_BYTES_3, 1, fields[54].Get<uint8>());
 diff --git a/src/server/game/Handlers/CharacterHandler.cpp b/src/server/game/Handlers/CharacterHandler.cpp
-index d3f335c81..6a0c2822c 100644
+index d3f335c81e..6a0c2822c0 100644
 --- a/src/server/game/Handlers/CharacterHandler.cpp
 +++ b/src/server/game/Handlers/CharacterHandler.cpp
 @@ -63,6 +63,31 @@
@@ -322,7 +322,7 @@ index d3f335c81..6a0c2822c 100644
  
      // Race Change
 diff --git a/src/server/game/Server/WorldSession.h b/src/server/game/Server/WorldSession.h
-index b569872a6..01a5c204d 100644
+index b569872a6e..01a5c204dc 100644
 --- a/src/server/game/Server/WorldSession.h
 +++ b/src/server/game/Server/WorldSession.h
 @@ -393,6 +393,9 @@ protected:

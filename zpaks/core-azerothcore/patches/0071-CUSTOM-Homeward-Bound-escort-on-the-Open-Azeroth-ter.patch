@@ -1,4 +1,4 @@
-From 9f2b8e759f4457b0c59388845ed91cc7842bb964 Mon Sep 17 00:00:00 2001
+From 69f86bb6978a26ae2ede19071d77101cad25b312 Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Mon, 14 Dec 2026 14:16:42 +0000
 Subject: [PATCH] CUSTOM: Homeward Bound escort on the Open Azeroth terrain
@@ -20,7 +20,7 @@ Claude-Session: https://claude.ai/code/session_01UHcJJU4LnZADvK3feAH2FJ
  1 file changed, 17 insertions(+), 5 deletions(-)
 
 diff --git a/src/server/scripts/Kalimdor/zone_thousand_needles.cpp b/src/server/scripts/Kalimdor/zone_thousand_needles.cpp
-index 3ec5cfead..aacb673a1 100644
+index 3ec5cfead4..aacb673a18 100644
 --- a/src/server/scripts/Kalimdor/zone_thousand_needles.cpp
 +++ b/src/server/scripts/Kalimdor/zone_thousand_needles.cpp
 @@ -129,7 +129,12 @@ enum Packa

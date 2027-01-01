@@ -1,4 +1,4 @@
-From 7478838cebe2a96ec11c86a2ed89acebe026d5e7 Mon Sep 17 00:00:00 2001
+From a017c8837d94b64a8024cdf50aba99f89910745b Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Thu, 31 Dec 2026 13:13:15 +0800
 Subject: [PATCH] WIP: ACF-031 - a practice lock is used up when it is picked
@@ -16,7 +16,7 @@ Claude-Session: https://claude.ai/code/session_01UHcJJTqnFCFj7mc2AgHcU2
  create mode 100644 src/server/scripts/Custom/zeppelin_professions.cpp
 
 diff --git a/src/server/scripts/Custom/custom_script_loader.cpp b/src/server/scripts/Custom/custom_script_loader.cpp
-index 936d6d827..b4e6067e2 100644
+index 936d6d8274..b4e6067e25 100644
 --- a/src/server/scripts/Custom/custom_script_loader.cpp
 +++ b/src/server/scripts/Custom/custom_script_loader.cpp
 @@ -23,6 +23,7 @@ void AddSC_zeppelin_rares();
@@ -35,7 +35,7 @@ index 936d6d827..b4e6067e2 100644
  }
 diff --git a/src/server/scripts/Custom/zeppelin_professions.cpp b/src/server/scripts/Custom/zeppelin_professions.cpp
 new file mode 100644
-index 000000000..75c256d88
+index 0000000000..75c256d886
 --- /dev/null
 +++ b/src/server/scripts/Custom/zeppelin_professions.cpp
 @@ -0,0 +1,63 @@

@@ -1,4 +1,4 @@
-From 94cb6efe5792eb7415d426152771f18ef43f98c2 Mon Sep 17 00:00:00 2001
+From dc2648f103d05f4cad2916e05039ad1ba4420697 Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Sun, 20 Dec 2026 05:35:23 +0000
 Subject: [PATCH] feat: bag sort fills from the front: tools, quality high to
@@ -11,7 +11,7 @@ Claude-Session: https://claude.ai/code/session_01UHcJJVJfHrSXsZ8woiSo5e
  1 file changed, 20 insertions(+), 5 deletions(-)
 
 diff --git a/src/server/game/Spells/ZepItemVault.cpp b/src/server/game/Spells/ZepItemVault.cpp
-index 24c70a0c8..1a611f820 100644
+index 24c70a0c87..1a611f8208 100644
 --- a/src/server/game/Spells/ZepItemVault.cpp
 +++ b/src/server/game/Spells/ZepItemVault.cpp
 @@ -346,8 +346,9 @@ void ZepItemVault::Withdraw(Player* player, uint32 itemId)

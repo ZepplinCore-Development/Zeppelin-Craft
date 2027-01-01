@@ -1,4 +1,4 @@
-From eee6b61358524a356664732d9a16b9663f12627a Mon Sep 17 00:00:00 2001
+From 02d0ffcf650007cb8a7277410bc48790201b93b9 Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Tue, 29 Dec 2026 22:18:03 +0800
 Subject: [PATCH] WIP: ACI-636 - Mature Netherwing Drake chews on the carcass
@@ -14,7 +14,7 @@ Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
  1 file changed, 22 insertions(+), 2 deletions(-)
 
 diff --git a/src/server/scripts/Outland/zone_shadowmoon_valley.cpp b/src/server/scripts/Outland/zone_shadowmoon_valley.cpp
-index b419d1b03..462535193 100644
+index b419d1b031..4625351932 100644
 --- a/src/server/scripts/Outland/zone_shadowmoon_valley.cpp
 +++ b/src/server/scripts/Outland/zone_shadowmoon_valley.cpp
 @@ -285,6 +285,8 @@ public:

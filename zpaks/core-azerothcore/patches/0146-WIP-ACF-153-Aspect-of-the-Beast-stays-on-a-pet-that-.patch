@@ -1,4 +1,4 @@
-From f25a4e2dc598824fc03480d6f19db3a5ed1934f3 Mon Sep 17 00:00:00 2001
+From c8c8b2860b04e3339d68e45ddf9996439a7db0c0 Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Thu, 31 Dec 2026 19:16:40 +0800
 Subject: [PATCH] WIP: ACF-153 - Aspect of the Beast stays on a pet that is
@@ -18,7 +18,7 @@ Claude-Session: https://claude.ai/code/session_01UHcJJTqnFCFj7mc2AgHcU2
  4 files changed, 29 insertions(+), 12 deletions(-)
 
 diff --git a/src/server/game/Entities/Player/Player.cpp b/src/server/game/Entities/Player/Player.cpp
-index 58b5cc249..1b63012c4 100644
+index 58b5cc2490..1b63012c48 100644
 --- a/src/server/game/Entities/Player/Player.cpp
 +++ b/src/server/game/Entities/Player/Player.cpp
 @@ -9784,6 +9784,9 @@ Pet* Player::CreatePet(Creature* creatureTarget, uint32 spellID /*= 0*/)
@@ -42,7 +42,7 @@ index 58b5cc249..1b63012c4 100644
      PetSpellInitialize();
  
 diff --git a/src/server/game/Spells/SpellEffects.cpp b/src/server/game/Spells/SpellEffects.cpp
-index ef6558375..d05bc358c 100644
+index ef6558375b..d05bc358c5 100644
 --- a/src/server/game/Spells/SpellEffects.cpp
 +++ b/src/server/game/Spells/SpellEffects.cpp
 @@ -3387,6 +3387,9 @@ void Spell::EffectTameCreature(SpellEffIndex /*effIndex*/)
@@ -66,7 +66,7 @@ index ef6558375..d05bc358c 100644
      {
          pet->SavePetToDB(PET_SAVE_AS_CURRENT);
 diff --git a/src/server/game/Spells/SpellInfoCorrections.cpp b/src/server/game/Spells/SpellInfoCorrections.cpp
-index a684967a7..2ca09ee3b 100644
+index a684967a72..2ca09ee3b1 100644
 --- a/src/server/game/Spells/SpellInfoCorrections.cpp
 +++ b/src/server/game/Spells/SpellInfoCorrections.cpp
 @@ -420,6 +420,13 @@ void SpellMgr::LoadSpellInfoCorrections()
@@ -84,7 +84,7 @@ index a684967a7..2ca09ee3b 100644
      ApplySpellFix({ 70893 }, [](SpellInfo* spellInfo)
      {
 diff --git a/src/server/scripts/Spells/spell_hunter.cpp b/src/server/scripts/Spells/spell_hunter.cpp
-index efc07304c..d4ca8d409 100644
+index efc07304ce..d4ca8d4092 100644
 --- a/src/server/scripts/Spells/spell_hunter.cpp
 +++ b/src/server/scripts/Spells/spell_hunter.cpp
 @@ -338,30 +338,28 @@ class spell_hun_aspect_of_the_beast : public AuraScript

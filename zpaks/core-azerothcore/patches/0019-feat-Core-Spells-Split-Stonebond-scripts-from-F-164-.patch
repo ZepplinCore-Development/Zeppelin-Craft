@@ -1,4 +1,4 @@
-From 63eb50b49169ff51e2e26bb0de3859581ba0024b Mon Sep 17 00:00:00 2001
+From 25b2541cf8b0d8a0c9bc7b6668bf870e5a2fde4d Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Sat, 27 Jun 2026 02:08:55 +0000
 Subject: [PATCH] feat(Core/Spells): Split Stonebond scripts from F-164
@@ -16,7 +16,7 @@ No behaviour change.
  2 files changed, 141 insertions(+), 6 deletions(-)
 
 diff --git a/src/server/scripts/Pet/pet_shaman.cpp b/src/server/scripts/Pet/pet_shaman.cpp
-index d5272513c..c9d9170a7 100644
+index d5272513c5..c9d9170a7d 100644
 --- a/src/server/scripts/Pet/pet_shaman.cpp
 +++ b/src/server/scripts/Pet/pet_shaman.cpp
 @@ -23,13 +23,18 @@
@@ -118,7 +118,7 @@ index d5272513c..c9d9170a7 100644
  
  struct npc_pet_shaman_fire_elemental : public ScriptedAI
 diff --git a/src/server/scripts/Spells/spell_shaman.cpp b/src/server/scripts/Spells/spell_shaman.cpp
-index 872e5e0d0..cfc1c7127 100644
+index 872e5e0d00..cfc1c71279 100644
 --- a/src/server/scripts/Spells/spell_shaman.cpp
 +++ b/src/server/scripts/Spells/spell_shaman.cpp
 @@ -61,6 +61,9 @@ enum ShamanSpells

@@ -1,4 +1,4 @@
-From a585a16fd9a54ad49be40801aa2faac9b50d2bdc Mon Sep 17 00:00:00 2001
+From 17deb24737efe51af77c2ee39a0258530ee3a832 Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Wed, 16 Dec 2026 08:09:57 +0000
 Subject: [PATCH] fix: personal summon of a personal summon is visible to the
@@ -18,7 +18,7 @@ Claude-Session: https://claude.ai/code/session_01UHcJJTszCPe7S31Jed8ChX
  2 files changed, 13 insertions(+), 1 deletion(-)
 
 diff --git a/src/server/game/Entities/Creature/TemporarySummon.h b/src/server/game/Entities/Creature/TemporarySummon.h
-index ed5947140..d6ed102b0 100644
+index ed5947140d..d6ed102b06 100644
 --- a/src/server/game/Entities/Creature/TemporarySummon.h
 +++ b/src/server/game/Entities/Creature/TemporarySummon.h
 @@ -70,6 +70,11 @@ public:
@@ -42,7 +42,7 @@ index ed5947140..d6ed102b0 100644
  
  class Minion : public TempSummon
 diff --git a/src/server/game/Entities/Object/Object.cpp b/src/server/game/Entities/Object/Object.cpp
-index 130535084..09990ee4b 100644
+index 1305350847..09990ee4ba 100644
 --- a/src/server/game/Entities/Object/Object.cpp
 +++ b/src/server/game/Entities/Object/Object.cpp
 @@ -1865,7 +1865,7 @@ bool WorldObject::CanSeeOrDetect(WorldObject const* obj, bool ignoreStealth, boo

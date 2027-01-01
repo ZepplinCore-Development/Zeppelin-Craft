@@ -1,4 +1,4 @@
-From 7ac318596aab04e092d89f2f48083886579a962f Mon Sep 17 00:00:00 2001
+From 052ed69305d7432d72b6492c3e8495738adcf188 Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Sun, 30 Aug 2026 12:58:25 +0000
 Subject: [PATCH] fix: Assistant Greely does not survive a restart or a death
@@ -50,7 +50,7 @@ Co-Authored-By: Claude <noreply@anthropic.com>
  1 file changed, 95 insertions(+), 1 deletion(-)
 
 diff --git a/src/server/scripts/Custom/zeppelin_goblin_start.cpp b/src/server/scripts/Custom/zeppelin_goblin_start.cpp
-index 83f51040e..3968ac574 100644
+index 83f51040ee..3968ac574f 100644
 --- a/src/server/scripts/Custom/zeppelin_goblin_start.cpp
 +++ b/src/server/scripts/Custom/zeppelin_goblin_start.cpp
 @@ -8,6 +8,7 @@

@@ -1,4 +1,4 @@
-From 67b628e4516e758aa8377a741bb581e86ba3e061 Mon Sep 17 00:00:00 2001
+From 3f3cff1cbf849986c24a2dada75acf31eea4dec2 Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Thu, 17 Dec 2026 23:22:20 +0000
 Subject: [PATCH] fix: creature_model_info row for a missing display no longer
@@ -15,7 +15,7 @@ Claude-Session: https://claude.ai/code/session_01UHcJJUe8HXZ2gu4TbEtwXX
  1 file changed, 5 insertions(+), 1 deletion(-)
 
 diff --git a/src/server/game/Globals/ObjectMgr.cpp b/src/server/game/Globals/ObjectMgr.cpp
-index d2526d5ef..9269cc8d7 100644
+index d2526d5ef9..9269cc8d79 100644
 --- a/src/server/game/Globals/ObjectMgr.cpp
 +++ b/src/server/game/Globals/ObjectMgr.cpp
 @@ -1762,7 +1762,11 @@ void ObjectMgr::LoadCreatureModelInfo()

@@ -1,4 +1,4 @@
-From 68c4ca3456be1481a85e4951313a89e942feead0 Mon Sep 17 00:00:00 2001
+From ba011197121c60ae454b41488a09ff83636232d4 Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Fri, 25 Dec 2026 20:54:47 +0800
 Subject: [PATCH] WIP: ACI-634 - item containers count only what their opener
@@ -18,7 +18,7 @@ Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
  4 files changed, 48 insertions(+), 5 deletions(-)
 
 diff --git a/src/server/game/Entities/Player/Player.cpp b/src/server/game/Entities/Player/Player.cpp
-index ede025074..455f22746 100644
+index ede0250746..455f227462 100644
 --- a/src/server/game/Entities/Player/Player.cpp
 +++ b/src/server/game/Entities/Player/Player.cpp
 @@ -8401,7 +8401,18 @@ void Player::SendLoot(ObjectGuid guid, LootType loot_type)
@@ -52,7 +52,7 @@ index ede025074..455f22746 100644
                      if (loot->gold > 0 || loot->unlootedCount > 0)
                          sLootItemStorage->AddNewStoredLoot(loot, this);
 diff --git a/src/server/game/Loot/LootItemStorage.cpp b/src/server/game/Loot/LootItemStorage.cpp
-index 2cff299da..dc0e95057 100644
+index 2cff299daf..dc0e95057d 100644
 --- a/src/server/game/Loot/LootItemStorage.cpp
 +++ b/src/server/game/Loot/LootItemStorage.cpp
 @@ -219,10 +219,9 @@ bool LootItemStorage::LoadStoredLoot(Item* item, Player* player)
@@ -70,7 +70,7 @@ index 2cff299da..dc0e95057 100644
      // Mark the item if it has loot so it won't be generated again on open
      item->m_lootGenerated = true;
 diff --git a/src/server/game/Loot/LootMgr.cpp b/src/server/game/Loot/LootMgr.cpp
-index c3c336d00..80d34b68e 100644
+index c3c336d00a..80d34b68ea 100644
 --- a/src/server/game/Loot/LootMgr.cpp
 +++ b/src/server/game/Loot/LootMgr.cpp
 @@ -781,6 +781,31 @@ void Loot::FillNotNormalLootFor(Player* player)
@@ -106,7 +106,7 @@ index c3c336d00..80d34b68e 100644
  {
      QuestItemList* ql = new QuestItemList();
 diff --git a/src/server/game/Loot/LootMgr.h b/src/server/game/Loot/LootMgr.h
-index 3231b96ad..a1b91fecb 100644
+index 3231b96ad6..a1b91fecba 100644
 --- a/src/server/game/Loot/LootMgr.h
 +++ b/src/server/game/Loot/LootMgr.h
 @@ -441,6 +441,11 @@ struct Loot

@@ -1,4 +1,4 @@
-From 98fb95ac225f390a95f7dca970941f414f9df77c Mon Sep 17 00:00:00 2001
+From 1c2bf22e61d00fb121e37f1e908acc3d8d0ed061 Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Sun, 18 Oct 2026 12:44:00 +0000
 Subject: [PATCH] CUSTOM: 100-slot quest log, slots 26-100 appended after
@@ -17,7 +17,7 @@ Claude-Session: https://claude.ai/code/session_01ByrZ7GxoHC9wfGdkRwtqCX
  4 files changed, 405 insertions(+), 20 deletions(-)
 
 diff --git a/src/server/game/Entities/Object/Updates/UpdateFieldFlags.cpp b/src/server/game/Entities/Object/Updates/UpdateFieldFlags.cpp
-index 149ca6da4..63a43ff8b 100644
+index 149ca6da4a..63a43ff8b1 100644
 --- a/src/server/game/Entities/Object/Updates/UpdateFieldFlags.cpp
 +++ b/src/server/game/Entities/Object/Updates/UpdateFieldFlags.cpp
 @@ -1487,6 +1487,381 @@ uint32 UnitUpdateFieldFlags[PLAYER_END] =
@@ -403,7 +403,7 @@ index 149ca6da4..63a43ff8b 100644
  
  uint32 GameObjectUpdateFieldFlags[GAMEOBJECT_END] =
 diff --git a/src/server/game/Entities/Object/Updates/UpdateFields.h b/src/server/game/Entities/Object/Updates/UpdateFields.h
-index 7f57183af..aa2c8c471 100644
+index 7f57183af4..aa2c8c471a 100644
 --- a/src/server/game/Entities/Object/Updates/UpdateFields.h
 +++ b/src/server/game/Entities/Object/Updates/UpdateFields.h
 @@ -389,7 +389,10 @@ enum EUnitFields
@@ -419,7 +419,7 @@ index 7f57183af..aa2c8c471 100644
  
  enum EGameObjectFields
 diff --git a/src/server/game/Entities/Player/Player.h b/src/server/game/Entities/Player/Player.h
-index 70db2357e..f3c7ed07a 100644
+index 70db2357e7..f3c7ed07a3 100644
 --- a/src/server/game/Entities/Player/Player.h
 +++ b/src/server/game/Entities/Player/Player.h
 @@ -1511,37 +1511,43 @@ public:
@@ -485,7 +485,7 @@ index 70db2357e..f3c7ed07a 100644
      }
      uint16 GetReqKillOrCastCurrentCount(uint32 quest_id, int32 entry);
 diff --git a/src/server/game/Quests/QuestDef.h b/src/server/game/Quests/QuestDef.h
-index c900e12ac..77e9ba658 100644
+index c900e12ac0..77e9ba6586 100644
 --- a/src/server/game/Quests/QuestDef.h
 +++ b/src/server/game/Quests/QuestDef.h
 @@ -30,7 +30,8 @@ class Player;

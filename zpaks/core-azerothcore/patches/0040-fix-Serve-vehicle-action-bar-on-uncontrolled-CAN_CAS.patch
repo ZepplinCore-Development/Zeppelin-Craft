@@ -1,4 +1,4 @@
-From 5d12a44edf01e4fe59b8f9a936fce92a5dc61142 Mon Sep 17 00:00:00 2001
+From 5552d4ae3f8f1af8ac7f25fe77a4f99b1e1e1a8b Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Tue, 4 Aug 2026 12:42:41 +0000
 Subject: [PATCH] fix: Serve vehicle action bar on uncontrolled CAN_CAST seats
@@ -23,7 +23,7 @@ Claude-Session: https://claude.ai/code/session_019RL6TAghunf5VUF8xXxEKd
  3 files changed, 57 insertions(+), 2 deletions(-)
 
 diff --git a/src/server/game/Entities/Vehicle/Vehicle.cpp b/src/server/game/Entities/Vehicle/Vehicle.cpp
-index b7466028f..eeaaec068 100644
+index b7466028fc..eeaaec068e 100644
 --- a/src/server/game/Entities/Vehicle/Vehicle.cpp
 +++ b/src/server/game/Entities/Vehicle/Vehicle.cpp
 @@ -35,6 +35,28 @@ enum PowerDisplayIds
@@ -86,7 +86,7 @@ index b7466028f..eeaaec068 100644
      if (_me->IsInWorld())
      {
 diff --git a/src/server/game/Handlers/MiscHandler.cpp b/src/server/game/Handlers/MiscHandler.cpp
-index c6c08cdd4..641f29281 100644
+index c6c08cdd4f..641f29281f 100644
 --- a/src/server/game/Handlers/MiscHandler.cpp
 +++ b/src/server/game/Handlers/MiscHandler.cpp
 @@ -1629,6 +1629,15 @@ void WorldSession::HandleRequestPetInfo(WorldPackets::Pet::RequestPetInfo& /*pac
@@ -106,7 +106,7 @@ index c6c08cdd4..641f29281 100644
  
  void WorldSession::HandleSetTaxiBenchmarkOpcode(WorldPacket& recv_data)
 diff --git a/src/server/game/Handlers/PetHandler.cpp b/src/server/game/Handlers/PetHandler.cpp
-index 7c079aff4..aeb9ee3a1 100644
+index 7c079aff4c..aeb9ee3a1b 100644
 --- a/src/server/game/Handlers/PetHandler.cpp
 +++ b/src/server/game/Handlers/PetHandler.cpp
 @@ -33,6 +33,7 @@

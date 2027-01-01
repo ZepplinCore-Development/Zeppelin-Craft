@@ -1,4 +1,4 @@
-From 2b9592535183b5cd498d646fddb544f1081714b9 Mon Sep 17 00:00:00 2001
+From 466726fc7185d5914275a89c522bbeb23f4e37c0 Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Fri, 1 Jan 2027 21:35:38 +0800
 Subject: [PATCH] WIP: ACI-618 - several rares alive at once per Rare Hunt zone
@@ -19,7 +19,7 @@ Claude-Session: https://claude.ai/code/session_01UHcJJUjP3rpVHmo4ccfurt
  5 files changed, 279 insertions(+), 114 deletions(-)
 
 diff --git a/src/server/apps/worldserver/worldserver.conf.dist b/src/server/apps/worldserver/worldserver.conf.dist
-index c1562cdda..9df066728 100644
+index c534504b89..317257679f 100644
 --- a/src/server/apps/worldserver/worldserver.conf.dist
 +++ b/src/server/apps/worldserver/worldserver.conf.dist
 @@ -196,6 +196,15 @@ DataDir = "."
@@ -39,7 +39,7 @@ index c1562cdda..9df066728 100644
  #    Zeppelin.RareHunt.LevelBelow
  #    Zeppelin.RareHunt.LevelAbove
 diff --git a/src/server/game/Pools/PoolMgr.cpp b/src/server/game/Pools/PoolMgr.cpp
-index bf0c20f5a..ec5970eef 100644
+index bf0c20f5a2..ec5970eef0 100644
 --- a/src/server/game/Pools/PoolMgr.cpp
 +++ b/src/server/game/Pools/PoolMgr.cpp
 @@ -373,16 +373,16 @@ void PoolGroup<T>::SpawnObject(SpawnedPoolData& spawns, uint32 limit, uint32 tri
@@ -78,7 +78,7 @@ index bf0c20f5a..ec5970eef 100644
  
  // Call to spawn a pool
 diff --git a/src/server/game/Pools/ZepRares.cpp b/src/server/game/Pools/ZepRares.cpp
-index 15ee7e722..6ce88aa4a 100644
+index 15ee7e7221..6ce88aa4a9 100644
 --- a/src/server/game/Pools/ZepRares.cpp
 +++ b/src/server/game/Pools/ZepRares.cpp
 @@ -34,6 +34,8 @@ namespace
@@ -559,7 +559,7 @@ index 15ee7e722..6ce88aa4a 100644
 +    SendZone(player, zoneId, SeenRares(player, zoneId, hidden));
  }
 diff --git a/src/server/game/Pools/ZepRares.h b/src/server/game/Pools/ZepRares.h
-index 544199942..fa12627a6 100644
+index 544199942a..fa12627a67 100644
 --- a/src/server/game/Pools/ZepRares.h
 +++ b/src/server/game/Pools/ZepRares.h
 @@ -1,28 +1,33 @@
@@ -636,7 +636,7 @@ index 544199942..fa12627a6 100644
      bool OnEnterZone(Player* player, uint32 zoneId);
  
 diff --git a/src/server/scripts/Custom/zeppelin_rares.cpp b/src/server/scripts/Custom/zeppelin_rares.cpp
-index 16c989a47..c7558f09b 100644
+index 16c989a477..c7558f09b7 100644
 --- a/src/server/scripts/Custom/zeppelin_rares.cpp
 +++ b/src/server/scripts/Custom/zeppelin_rares.cpp
 @@ -2,8 +2,8 @@

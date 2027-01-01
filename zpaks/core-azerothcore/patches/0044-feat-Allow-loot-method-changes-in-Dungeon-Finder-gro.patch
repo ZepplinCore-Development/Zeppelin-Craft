@@ -1,4 +1,4 @@
-From 7096c05d9ac0db6729ac7dde53bc7830d796d59c Mon Sep 17 00:00:00 2001
+From 56800879cb073dbe437cd27b737b425ef1c02dd7 Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Sat, 8 Aug 2026 12:18:25 +0000
 Subject: [PATCH] feat: Allow loot method changes in Dungeon Finder groups
@@ -24,10 +24,10 @@ Co-Authored-By: Claude <noreply@anthropic.com>
  2 files changed, 44 insertions(+), 2 deletions(-)
 
 diff --git a/src/server/apps/worldserver/worldserver.conf.dist b/src/server/apps/worldserver/worldserver.conf.dist
-index fd72dc59e..ac4c20545 100644
+index ce3870382c..9f1e7ef4bd 100644
 --- a/src/server/apps/worldserver/worldserver.conf.dist
 +++ b/src/server/apps/worldserver/worldserver.conf.dist
-@@ -5116,6 +5116,26 @@ Block.CritMult = 1.5
+@@ -5118,6 +5118,26 @@ Block.CritMult = 1.5
  #
  ###################################################################################################
  
@@ -55,7 +55,7 @@ index fd72dc59e..ac4c20545 100644
  #                                                                                                 #
  # GAME SETTINGS END                                                                               #
 diff --git a/src/server/game/Handlers/GroupHandler.cpp b/src/server/game/Handlers/GroupHandler.cpp
-index 5624c6963..71ca5d166 100644
+index 5624c6963c..71ca5d1661 100644
 --- a/src/server/game/Handlers/GroupHandler.cpp
 +++ b/src/server/game/Handlers/GroupHandler.cpp
 @@ -16,6 +16,7 @@

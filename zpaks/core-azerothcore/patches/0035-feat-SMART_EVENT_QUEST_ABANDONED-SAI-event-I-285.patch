@@ -1,4 +1,4 @@
-From 7c3642dd4eb64a9875790cf6197a4e29443cc4c8 Mon Sep 17 00:00:00 2001
+From e94257b4e2d9d062d4f471dae97e0d9876b4cda6 Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Sat, 1 Aug 2026 07:29:57 +0000
 Subject: [PATCH] feat: SMART_EVENT_QUEST_ABANDONED SAI event (I-285)
@@ -23,7 +23,7 @@ Claude-Session: https://claude.ai/code/session_01DaASnkBNWigBWmKxyaYuN8
  7 files changed, 60 insertions(+), 1 deletion(-)
 
 diff --git a/src/server/game/AI/CoreAI/UnitAI.h b/src/server/game/AI/CoreAI/UnitAI.h
-index 3d2eb09c3..24ea6690c 100644
+index 3d2eb09c3e..24ea6690cd 100644
 --- a/src/server/game/AI/CoreAI/UnitAI.h
 +++ b/src/server/game/AI/CoreAI/UnitAI.h
 @@ -425,6 +425,8 @@ public:
@@ -36,7 +36,7 @@ index 3d2eb09c3..24ea6690c 100644
  
      virtual std::string GetDebugInfo() const;
 diff --git a/src/server/game/AI/SmartScripts/SmartAI.cpp b/src/server/game/AI/SmartScripts/SmartAI.cpp
-index 55ef6428d..1388b5dca 100644
+index 55ef6428d9..1388b5dca7 100644
 --- a/src/server/game/AI/SmartScripts/SmartAI.cpp
 +++ b/src/server/game/AI/SmartScripts/SmartAI.cpp
 @@ -1230,6 +1230,11 @@ void SmartAI::sQuestAccept(Player* player, Quest const* quest)
@@ -52,7 +52,7 @@ index 55ef6428d..1388b5dca 100644
  {
      GetScript()->ProcessEventsFor(SMART_EVENT_REWARD_QUEST, player, quest->GetQuestId(), opt);
 diff --git a/src/server/game/AI/SmartScripts/SmartAI.h b/src/server/game/AI/SmartScripts/SmartAI.h
-index bb4b8f6ea..58cba313a 100644
+index bb4b8f6eaf..58cba313a1 100644
 --- a/src/server/game/AI/SmartScripts/SmartAI.h
 +++ b/src/server/game/AI/SmartScripts/SmartAI.h
 @@ -195,6 +195,7 @@ public:
@@ -64,7 +64,7 @@ index bb4b8f6ea..58cba313a 100644
  
      uint32 mEscortQuestID;
 diff --git a/src/server/game/AI/SmartScripts/SmartScript.cpp b/src/server/game/AI/SmartScripts/SmartScript.cpp
-index 9114a6518..a40f3f3b8 100644
+index 9114a6518c..a40f3f3b8d 100644
 --- a/src/server/game/AI/SmartScripts/SmartScript.cpp
 +++ b/src/server/game/AI/SmartScripts/SmartScript.cpp
 @@ -4742,6 +4742,21 @@ void SmartScript::ProcessEvent(SmartScriptHolder& e, Unit* unit, uint32 var0, ui
@@ -90,7 +90,7 @@ index 9114a6518..a40f3f3b8 100644
              {
                  if (e.event.transportAddCreature.creature && var0 != e.event.transportAddCreature.creature)
 diff --git a/src/server/game/AI/SmartScripts/SmartScriptMgr.cpp b/src/server/game/AI/SmartScripts/SmartScriptMgr.cpp
-index 31fad0ab2..50b77af47 100644
+index 31fad0ab2b..50b77af472 100644
 --- a/src/server/game/AI/SmartScripts/SmartScriptMgr.cpp
 +++ b/src/server/game/AI/SmartScripts/SmartScriptMgr.cpp
 @@ -418,6 +418,7 @@ void SmartAIMgr::CheckIfSmartAIInDatabaseExists()
@@ -124,7 +124,7 @@ index 31fad0ab2..50b77af47 100644
                  {
                      if (e.event.emote.emote && !IsTextEmoteValid(e, e.event.emote.emote))
 diff --git a/src/server/game/AI/SmartScripts/SmartScriptMgr.h b/src/server/game/AI/SmartScripts/SmartScriptMgr.h
-index d418de7a8..72f5e0fa7 100644
+index d418de7a83..72f5e0fa77 100644
 --- a/src/server/game/AI/SmartScripts/SmartScriptMgr.h
 +++ b/src/server/game/AI/SmartScripts/SmartScriptMgr.h
 @@ -197,8 +197,9 @@ enum SMART_EVENT
@@ -160,7 +160,7 @@ index d418de7a8..72f5e0fa7 100644
  
  enum SmartEventFlags
 diff --git a/src/server/game/Handlers/QuestHandler.cpp b/src/server/game/Handlers/QuestHandler.cpp
-index 674b69311..bd10c0c64 100644
+index 674b693117..bd10c0c64d 100644
 --- a/src/server/game/Handlers/QuestHandler.cpp
 +++ b/src/server/game/Handlers/QuestHandler.cpp
 @@ -17,8 +17,12 @@

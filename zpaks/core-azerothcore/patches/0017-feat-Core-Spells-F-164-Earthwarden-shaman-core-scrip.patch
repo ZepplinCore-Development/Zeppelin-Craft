@@ -1,4 +1,4 @@
-From 9ec10af16206e3940b4409ac0f4e614b908248c7 Mon Sep 17 00:00:00 2001
+From 278441b251256b310f7ed5ac94eb75336a0b682f Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Sun, 14 Jun 2026 04:40:38 +0000
 Subject: [PATCH] feat(Core/Spells): F-164 Earthwarden shaman core scripts
@@ -13,7 +13,7 @@ no C++ here.
  2 files changed, 127 insertions(+)
 
 diff --git a/src/server/game/Spells/SpellEffects.cpp b/src/server/game/Spells/SpellEffects.cpp
-index 8f15750ae..8e1e3b2db 100644
+index 8f15750ae8..8e1e3b2db1 100644
 --- a/src/server/game/Spells/SpellEffects.cpp
 +++ b/src/server/game/Spells/SpellEffects.cpp
 @@ -3174,6 +3174,25 @@ void Spell::EffectEnchantItemTmp(SpellEffIndex effIndex)
@@ -43,7 +43,7 @@ index 8f15750ae..8e1e3b2db 100644
                  LOG_ERROR("spells.effect", "Spell::EffectEnchantItemTmp: Damage {} not handled in S'RW", damage);
                  return;
 diff --git a/src/server/scripts/Spells/spell_shaman.cpp b/src/server/scripts/Spells/spell_shaman.cpp
-index dcc40da30..a9977ca98 100644
+index dcc40da304..a9977ca984 100644
 --- a/src/server/scripts/Spells/spell_shaman.cpp
 +++ b/src/server/scripts/Spells/spell_shaman.cpp
 @@ -23,6 +23,7 @@

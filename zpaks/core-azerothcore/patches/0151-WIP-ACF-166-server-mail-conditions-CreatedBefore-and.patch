@@ -1,4 +1,4 @@
-From 3a380f829f1b71aeea8fddde4d1324e4371f53f1 Mon Sep 17 00:00:00 2001
+From c2c584af88f93dbde12dc4ca6496b12d97656bb2 Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Fri, 1 Jan 2027 05:36:25 +0800
 Subject: [PATCH] WIP: ACF-166 - server mail conditions CreatedBefore and
@@ -15,7 +15,7 @@ Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
  2 files changed, 16 insertions(+), 1 deletion(-)
 
 diff --git a/src/server/game/Mails/ServerMailMgr.cpp b/src/server/game/Mails/ServerMailMgr.cpp
-index 32c8c425a..e32a775e1 100644
+index 32c8c425a2..e32a775e19 100644
 --- a/src/server/game/Mails/ServerMailMgr.cpp
 +++ b/src/server/game/Mails/ServerMailMgr.cpp
 @@ -275,6 +275,13 @@ void ServerMailMgr::LoadMailServerTemplatesConditions()
@@ -44,7 +44,7 @@ index 32c8c425a..e32a775e1 100644
          [[unlikely]] LOG_ERROR("server.mail", "Unknown server mail condition type '{}'", static_cast<uint32>(type));
          return false;
 diff --git a/src/server/game/Mails/ServerMailMgr.h b/src/server/game/Mails/ServerMailMgr.h
-index 892dfd4a0..b43c4a99d 100644
+index 892dfd4a0f..b43c4a99df 100644
 --- a/src/server/game/Mails/ServerMailMgr.h
 +++ b/src/server/game/Mails/ServerMailMgr.h
 @@ -54,6 +54,8 @@ enum class ServerMailConditionType : uint8

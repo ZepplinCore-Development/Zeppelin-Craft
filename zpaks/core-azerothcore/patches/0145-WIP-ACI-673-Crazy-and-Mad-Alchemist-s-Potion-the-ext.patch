@@ -1,4 +1,4 @@
-From 78724627d1fb2a4d8112ddbc1deeed92e38b4f05 Mon Sep 17 00:00:00 2001
+From 9cff31e1be19e03f19010842252f267f589b9cbc Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Thu, 31 Dec 2026 16:35:09 +0800
 Subject: [PATCH] WIP: ACI-673 - Crazy and Mad Alchemist's Potion: the extra
@@ -11,7 +11,7 @@ Claude-Session: https://claude.ai/code/session_01UHcJJTqnFCFj7mc2AgHcU2
  1 file changed, 4 insertions(+), 2 deletions(-)
 
 diff --git a/src/server/scripts/Spells/spell_item.cpp b/src/server/scripts/Spells/spell_item.cpp
-index 8f4872936..4eaced5b4 100644
+index 8f48729366..4eaced5b4d 100644
 --- a/src/server/scripts/Spells/spell_item.cpp
 +++ b/src/server/scripts/Spells/spell_item.cpp
 @@ -5045,8 +5045,9 @@ class spell_item_mad_alchemists_potion : public SpellScript

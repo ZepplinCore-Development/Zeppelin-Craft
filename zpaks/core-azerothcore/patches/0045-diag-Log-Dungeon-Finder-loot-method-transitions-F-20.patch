@@ -1,4 +1,4 @@
-From 062c57f7825ace32041ac67403a657eb0e9b87f7 Mon Sep 17 00:00:00 2001
+From e0ab03042b329b4cd6938730809b9cd7e74b730a Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Sun, 9 Aug 2026 13:08:31 +0000
 Subject: [PATCH] diag: Log Dungeon Finder loot method transitions (F-204)
@@ -18,7 +18,7 @@ Co-Authored-By: Claude <noreply@anthropic.com>
  1 file changed, 14 insertions(+)
 
 diff --git a/src/server/game/Groups/Group.cpp b/src/server/game/Groups/Group.cpp
-index c94c4c921..f49c4b799 100644
+index c94c4c921e..f49c4b799d 100644
 --- a/src/server/game/Groups/Group.cpp
 +++ b/src/server/game/Groups/Group.cpp
 @@ -338,6 +338,12 @@ void Group::ConvertToLFG(bool restricted /*= true*/)

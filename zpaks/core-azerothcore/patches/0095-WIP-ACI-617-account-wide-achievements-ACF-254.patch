@@ -1,4 +1,4 @@
-From f9f7357501acf1ac9b962b77a74faee3b669d4da Mon Sep 17 00:00:00 2001
+From aa9ef51c1ce7d5f99064badb1f15c63c4d9dbdad Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Fri, 25 Dec 2026 03:18:00 +0800
 Subject: [PATCH] WIP: ACI-617 - account-wide achievements (ACF-254)
@@ -22,7 +22,7 @@ Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
  8 files changed, 116 insertions(+), 3 deletions(-)
 
 diff --git a/src/server/database/Database/Implementation/CharacterDatabase.cpp b/src/server/database/Database/Implementation/CharacterDatabase.cpp
-index 49c14a0b2..3f37400e4 100644
+index 49c14a0b2f..3f37400e49 100644
 --- a/src/server/database/Database/Implementation/CharacterDatabase.cpp
 +++ b/src/server/database/Database/Implementation/CharacterDatabase.cpp
 @@ -687,6 +687,11 @@ void CharacterDatabaseConnection::DoPrepareStatements()
@@ -38,7 +38,7 @@ index 49c14a0b2..3f37400e4 100644
  
  CharacterDatabaseConnection::CharacterDatabaseConnection(MySQLConnectionInfo& connInfo) : MySQLConnection(connInfo)
 diff --git a/src/server/database/Database/Implementation/CharacterDatabase.h b/src/server/database/Database/Implementation/CharacterDatabase.h
-index 0461b77e3..b38bb79c0 100644
+index 0461b77e3f..b38bb79c0a 100644
 --- a/src/server/database/Database/Implementation/CharacterDatabase.h
 +++ b/src/server/database/Database/Implementation/CharacterDatabase.h
 @@ -566,6 +566,10 @@ enum CharacterDatabaseStatements : uint32
@@ -53,7 +53,7 @@ index 0461b77e3..b38bb79c0 100644
  };
  
 diff --git a/src/server/game/Achievements/AchievementMgr.cpp b/src/server/game/Achievements/AchievementMgr.cpp
-index 52f571b79..38f41eba7 100644
+index 52f571b796..38f41eba7e 100644
 --- a/src/server/game/Achievements/AchievementMgr.cpp
 +++ b/src/server/game/Achievements/AchievementMgr.cpp
 @@ -584,6 +584,13 @@ void AchievementMgr::SaveToDB(CharacterDatabaseTransaction trans)
@@ -197,7 +197,7 @@ index 52f571b79..38f41eba7 100644
  {
      if (sDisableMgr->IsDisabledFor(DISABLE_TYPE_ACHIEVEMENT_CRITERIA, criteria->ID, nullptr))
 diff --git a/src/server/game/Achievements/AchievementMgr.h b/src/server/game/Achievements/AchievementMgr.h
-index 268084e84..ca7cfa4b2 100644
+index 268084e840..ca7cfa4b26 100644
 --- a/src/server/game/Achievements/AchievementMgr.h
 +++ b/src/server/game/Achievements/AchievementMgr.h
 @@ -280,6 +280,7 @@ struct CompletedAchievementData
@@ -234,7 +234,7 @@ index 268084e84..ca7cfa4b2 100644
      CompletedAchievementMap _completedAchievements;
      typedef std::map<uint32, uint32> TimedAchievementMap;
 diff --git a/src/server/game/Entities/Player/Player.cpp b/src/server/game/Entities/Player/Player.cpp
-index 42bf5a545..ede025074 100644
+index 42bf5a545a..ede0250746 100644
 --- a/src/server/game/Entities/Player/Player.cpp
 +++ b/src/server/game/Entities/Player/Player.cpp
 @@ -14526,6 +14526,11 @@ bool Player::HasAchieved(uint32 achievementId) const
@@ -250,7 +250,7 @@ index 42bf5a545..ede025074 100644
  {
      m_achievementMgr->StartTimedAchievement(type, entry, timeLost);
 diff --git a/src/server/game/Entities/Player/Player.h b/src/server/game/Entities/Player/Player.h
-index 46ce75a1a..efefee87a 100644
+index 46ce75a1a5..efefee87a4 100644
 --- a/src/server/game/Entities/Player/Player.h
 +++ b/src/server/game/Entities/Player/Player.h
 @@ -882,6 +882,7 @@ enum PlayerLoginQueryIndex
@@ -271,7 +271,7 @@ index 46ce75a1a..efefee87a 100644
      void CheckAllAchievementCriteria();
      void ResetAchievementCriteria(AchievementCriteriaCondition condition, uint32 value, bool evenIfCriteriaComplete = false);
 diff --git a/src/server/game/Entities/Player/PlayerStorage.cpp b/src/server/game/Entities/Player/PlayerStorage.cpp
-index 1e00a78b8..99cd55582 100644
+index 1e00a78b83..99cd555826 100644
 --- a/src/server/game/Entities/Player/PlayerStorage.cpp
 +++ b/src/server/game/Entities/Player/PlayerStorage.cpp
 @@ -5112,6 +5112,7 @@ bool Player::LoadFromDB(ObjectGuid playerGuid, CharacterDatabaseQueryHolder cons
@@ -291,7 +291,7 @@ index 1e00a78b8..99cd55582 100644
      _LoadEquipmentSets(holder.GetPreparedResult(PLAYER_LOGIN_QUERY_LOAD_EQUIPMENT_SETS));
  
 diff --git a/src/server/game/Handlers/CharacterHandler.cpp b/src/server/game/Handlers/CharacterHandler.cpp
-index d01f0ab89..d4f51dc8b 100644
+index d01f0ab890..d4f51dc8b0 100644
 --- a/src/server/game/Handlers/CharacterHandler.cpp
 +++ b/src/server/game/Handlers/CharacterHandler.cpp
 @@ -200,6 +200,12 @@ bool LoginQueryHolder::Initialize()

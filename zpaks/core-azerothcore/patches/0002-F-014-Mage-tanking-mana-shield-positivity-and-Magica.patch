@@ -1,4 +1,4 @@
-From f886f706f8f33678e49da5066f497cc93d038183 Mon Sep 17 00:00:00 2001
+From eefa3c81fa7628a783a9a9840090567eaf83fd3b Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Tue, 24 Feb 2026 23:47:05 +0000
 Subject: [PATCH] F-014: Mage tanking - mana shield positivity and Magical
@@ -11,7 +11,7 @@ Co-Authored-By: Claude <noreply@anthropic.com>
  2 files changed, 50 insertions(+), 2 deletions(-)
 
 diff --git a/src/server/game/Spells/SpellInfo.cpp b/src/server/game/Spells/SpellInfo.cpp
-index 2ab8eb094..36ba20ad3 100644
+index 2ab8eb0947..36ba20ad38 100644
 --- a/src/server/game/Spells/SpellInfo.cpp
 +++ b/src/server/game/Spells/SpellInfo.cpp
 @@ -3095,7 +3095,7 @@ bool SpellInfo::_IsPositiveEffect(uint8 effIndex, bool deep) const
@@ -24,7 +24,7 @@ index 2ab8eb094..36ba20ad3 100644
      }
  
 diff --git a/src/server/scripts/Spells/spell_mage.cpp b/src/server/scripts/Spells/spell_mage.cpp
-index 866e58343..be5071eba 100644
+index 866e58343b..be5071eba0 100644
 --- a/src/server/scripts/Spells/spell_mage.cpp
 +++ b/src/server/scripts/Spells/spell_mage.cpp
 @@ -72,7 +72,9 @@ enum MageSpells

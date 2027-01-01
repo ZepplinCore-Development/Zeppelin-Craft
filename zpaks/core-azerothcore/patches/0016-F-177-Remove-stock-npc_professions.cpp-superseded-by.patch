@@ -1,4 +1,4 @@
-From 6932c95693f8c6406049bdcab39b78c52a9bede2 Mon Sep 17 00:00:00 2001
+From 996c42be3d4815a4f468b668ea832fe40cd76956 Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Sun, 14 Jun 2026 04:40:37 +0000
 Subject: [PATCH] F-177: Remove stock npc_professions.cpp, superseded by
@@ -17,7 +17,7 @@ Co-Authored-By: Claude <noreply@anthropic.com>
 
 diff --git a/src/server/scripts/World/npc_professions.cpp b/src/server/scripts/World/npc_professions.cpp
 deleted file mode 100644
-index dae6b13a1..000000000
+index dae6b13a1d..0000000000
 --- a/src/server/scripts/World/npc_professions.cpp
 +++ /dev/null
 @@ -1,1259 +0,0 @@
@@ -1281,7 +1281,7 @@ index dae6b13a1..000000000
 -    new go_evil_book_for_dummies();
 -}
 diff --git a/src/server/scripts/World/world_script_loader.cpp b/src/server/scripts/World/world_script_loader.cpp
-index 08cd25e91..f47e05241 100644
+index 08cd25e916..f47e05241a 100644
 --- a/src/server/scripts/World/world_script_loader.cpp
 +++ b/src/server/scripts/World/world_script_loader.cpp
 @@ -22,7 +22,6 @@ void AddSC_generic_creature();

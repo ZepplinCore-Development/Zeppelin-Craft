@@ -1,4 +1,4 @@
-From 2966922b6b21e4b346630553195ceee41438a0c7 Mon Sep 17 00:00:00 2001
+From d58b9dbf4434f90dc5f8d5d846cbbd277feecc97 Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Fri, 30 Oct 2026 13:57:38 +0000
 Subject: [PATCH] fix: DoT ticks refresh the creature leash timer (I-431)
@@ -17,7 +17,7 @@ Claude-Session: https://claude.ai/code/session_01UHcJJRUcD1t5LXxUADQBzF
  1 file changed, 3 insertions(+), 2 deletions(-)
 
 diff --git a/src/server/game/Entities/Unit/Unit.cpp b/src/server/game/Entities/Unit/Unit.cpp
-index 863a1898f..4623b7a09 100644
+index bf46c43691..d5d91009b6 100644
 --- a/src/server/game/Entities/Unit/Unit.cpp
 +++ b/src/server/game/Entities/Unit/Unit.cpp
 @@ -1394,8 +1394,9 @@ uint32 Unit::DealDamage(Unit* attacker, Unit* victim, uint32 damage, CleanDamage

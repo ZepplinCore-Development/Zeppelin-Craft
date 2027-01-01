@@ -1,4 +1,4 @@
-From f6d22a72c9e2b7bf62607a91aa9a863d825a0827 Mon Sep 17 00:00:00 2001
+From b0a136978a914b7f41758708094dcce11bc07fe7 Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Fri, 25 Dec 2026 21:09:21 +0800
 Subject: [PATCH] WIP: ACI-636 - Mature Netherwing Drake bites after it has
@@ -15,7 +15,7 @@ Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
  1 file changed, 18 insertions(+), 1 deletion(-)
 
 diff --git a/src/server/scripts/Outland/zone_shadowmoon_valley.cpp b/src/server/scripts/Outland/zone_shadowmoon_valley.cpp
-index 313a5a862..ca8208d36 100644
+index 313a5a8625..ca8208d365 100644
 --- a/src/server/scripts/Outland/zone_shadowmoon_valley.cpp
 +++ b/src/server/scripts/Outland/zone_shadowmoon_valley.cpp
 @@ -283,6 +283,7 @@ public:

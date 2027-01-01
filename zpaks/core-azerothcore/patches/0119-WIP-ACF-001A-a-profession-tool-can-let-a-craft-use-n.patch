@@ -1,4 +1,4 @@
-From 443df4b9d02297d1e1b85fd64eb2b4e7d053ef0e Mon Sep 17 00:00:00 2001
+From fde31b1b5e212d59d33b9e584c90d8c6e4634ffb Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Mon, 28 Dec 2026 11:05:19 +0800
 Subject: [PATCH] WIP: ACF-001A - a profession tool can let a craft use no
@@ -15,7 +15,7 @@ Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
  1 file changed, 21 insertions(+)
 
 diff --git a/src/server/game/Spells/Spell.cpp b/src/server/game/Spells/Spell.cpp
-index 00e0d940f..9ba613a44 100644
+index 00e0d940fa..9ba613a44a 100644
 --- a/src/server/game/Spells/Spell.cpp
 +++ b/src/server/game/Spells/Spell.cpp
 @@ -5791,6 +5791,23 @@ void Spell::TakeRunePower(bool didHit)

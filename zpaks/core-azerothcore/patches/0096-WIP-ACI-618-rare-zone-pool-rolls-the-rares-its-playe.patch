@@ -1,4 +1,4 @@
-From 215ffae968f740932b3ebe1bc6e90615923e2285 Mon Sep 17 00:00:00 2001
+From b9f72d189efba9cb3f4df3fba5815cc57f497336 Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Fri, 25 Dec 2026 03:54:24 +0800
 Subject: [PATCH] WIP: ACI-618 - rare zone pool rolls the rares its players
@@ -13,7 +13,7 @@ Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
  3 files changed, 142 insertions(+), 7 deletions(-)
 
 diff --git a/src/server/game/Pools/PoolMgr.cpp b/src/server/game/Pools/PoolMgr.cpp
-index 28840d735..59ce29a04 100644
+index 28840d735f..59ce29a041 100644
 --- a/src/server/game/Pools/PoolMgr.cpp
 +++ b/src/server/game/Pools/PoolMgr.cpp
 @@ -373,10 +373,17 @@ void PoolGroup<T>::SpawnObject(SpawnedPoolData& spawns, uint32 limit, uint32 tri
@@ -38,7 +38,7 @@ index 28840d735..59ce29a04 100644
              Acore::Containers::RandomResize(rolledObjects, count);
          }
 diff --git a/src/server/game/Pools/ZepRares.cpp b/src/server/game/Pools/ZepRares.cpp
-index b32c12705..1353e08a0 100644
+index b32c127053..1353e08a09 100644
 --- a/src/server/game/Pools/ZepRares.cpp
 +++ b/src/server/game/Pools/ZepRares.cpp
 @@ -4,15 +4,19 @@
@@ -227,7 +227,7 @@ index b32c12705..1353e08a0 100644
  {
      auto it = sRareZone.find(spawnId);
 diff --git a/src/server/game/Pools/ZepRares.h b/src/server/game/Pools/ZepRares.h
-index 2a9b31600..a32dcb0c4 100644
+index 2a9b316001..a32dcb0c46 100644
 --- a/src/server/game/Pools/ZepRares.h
 +++ b/src/server/game/Pools/ZepRares.h
 @@ -4,8 +4,10 @@

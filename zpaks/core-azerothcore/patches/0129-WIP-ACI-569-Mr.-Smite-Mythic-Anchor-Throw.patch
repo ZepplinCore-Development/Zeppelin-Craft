@@ -1,4 +1,4 @@
-From a4b04ad7435e11b8f1967395bd632a2f83184226 Mon Sep 17 00:00:00 2001
+From 1432ffbde4dc2924b71b46f5779f50bd9c799013 Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Wed, 30 Dec 2026 05:28:24 +0800
 Subject: [PATCH] WIP: ACI-569 - Mr. Smite Mythic: Anchor Throw
@@ -13,7 +13,7 @@ Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
  1 file changed, 142 insertions(+), 5 deletions(-)
 
 diff --git a/src/server/scripts/EasternKingdoms/Deadmines/boss_mr_smite.cpp b/src/server/scripts/EasternKingdoms/Deadmines/boss_mr_smite.cpp
-index 5f67a5a8f..8edea1258 100644
+index 5f67a5a8fd..8edea12589 100644
 --- a/src/server/scripts/EasternKingdoms/Deadmines/boss_mr_smite.cpp
 +++ b/src/server/scripts/EasternKingdoms/Deadmines/boss_mr_smite.cpp
 @@ -59,9 +59,27 @@ enum Spells

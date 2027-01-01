@@ -1,4 +1,4 @@
-From 002bf8ca13ecc4fc19e715f21b85fb3b8c0c8e01 Mon Sep 17 00:00:00 2001
+From 331a3f804a0c1804d0e861794127fcb95c189a1b Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Sat, 26 Dec 2026 13:38:00 +0800
 Subject: [PATCH] WIP: ACI-534 - optional group range on the SmartAI kill
@@ -16,7 +16,7 @@ Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
  2 files changed, 7 insertions(+), 3 deletions(-)
 
 diff --git a/src/server/game/AI/SmartScripts/SmartScript.cpp b/src/server/game/AI/SmartScripts/SmartScript.cpp
-index 8d8657f85..2fb3e4b5f 100644
+index 8d8657f856..2fb3e4b5f2 100644
 --- a/src/server/game/AI/SmartScripts/SmartScript.cpp
 +++ b/src/server/game/AI/SmartScripts/SmartScript.cpp
 @@ -1230,12 +1230,15 @@ void SmartScript::ProcessAction(SmartScriptHolder& e, Unit* unit, uint32 var0, u
@@ -38,7 +38,7 @@ index 8d8657f85..2fb3e4b5f 100644
                      }
                      else
 diff --git a/src/server/game/AI/SmartScripts/SmartScriptMgr.h b/src/server/game/AI/SmartScripts/SmartScriptMgr.h
-index a693caa00..73602dc73 100644
+index a693caa006..73602dc73a 100644
 --- a/src/server/game/AI/SmartScripts/SmartScriptMgr.h
 +++ b/src/server/game/AI/SmartScripts/SmartScriptMgr.h
 @@ -586,7 +586,7 @@ enum SMART_ACTION

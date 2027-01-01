@@ -1,4 +1,4 @@
-From 6cf15ebf884297f5750e3c729803d054304c7b20 Mon Sep 17 00:00:00 2001
+From 03b27e2b299fe735912844445fa43f37c5debc64 Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Sun, 20 Dec 2026 19:29:23 +0800
 Subject: [PATCH] fix: a new worgen shows its human form at character select
@@ -21,7 +21,7 @@ Claude-Session: https://claude.ai/code/session_01UHcJJTszCPe7S31Jed8ChX
  3 files changed, 54 insertions(+)
 
 diff --git a/src/server/game/Entities/Player/Player.h b/src/server/game/Entities/Player/Player.h
-index b01fa61e5..46ce75a1a 100644
+index b01fa61e5b..46ce75a1a5 100644
 --- a/src/server/game/Entities/Player/Player.h
 +++ b/src/server/game/Entities/Player/Player.h
 @@ -1635,6 +1635,10 @@ public:
@@ -36,7 +36,7 @@ index b01fa61e5..46ce75a1a 100644
      // index 0-4 of the native look (see above); the update fields outside the human form
      [[nodiscard]] uint8 GetNativeLookByte(uint8 index) const;
 diff --git a/src/server/game/Entities/Player/PlayerMisc.cpp b/src/server/game/Entities/Player/PlayerMisc.cpp
-index c632b3a8a..943d97c44 100644
+index c632b3a8a2..943d97c446 100644
 --- a/src/server/game/Entities/Player/PlayerMisc.cpp
 +++ b/src/server/game/Entities/Player/PlayerMisc.cpp
 @@ -16,6 +16,7 @@
@@ -97,7 +97,7 @@ index c632b3a8a..943d97c44 100644
  {
      if (on == _zepAltered)
 diff --git a/src/server/game/Handlers/CharacterHandler.cpp b/src/server/game/Handlers/CharacterHandler.cpp
-index 1867fed70..d01f0ab89 100644
+index 1867fed703..d01f0ab890 100644
 --- a/src/server/game/Handlers/CharacterHandler.cpp
 +++ b/src/server/game/Handlers/CharacterHandler.cpp
 @@ -741,6 +741,20 @@ void WorldSession::HandleCharCreateOpcode(WorldPacket& recvData)

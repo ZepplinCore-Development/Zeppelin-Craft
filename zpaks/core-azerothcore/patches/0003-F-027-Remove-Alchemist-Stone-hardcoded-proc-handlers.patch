@@ -1,4 +1,4 @@
-From 14d042f19d09ed1c05133b4651982ea627915ab6 Mon Sep 17 00:00:00 2001
+From 0828437e7adef9e4261a4f13dae56cb656e8f6db Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Fri, 20 Feb 2026 13:16:21 +0000
 Subject: [PATCH] F-027: Remove Alchemist Stone hardcoded proc handlers
@@ -15,7 +15,7 @@ Co-Authored-By: Claude <noreply@anthropic.com>
  1 file changed, 84 deletions(-)
 
 diff --git a/src/server/scripts/Spells/spell_item.cpp b/src/server/scripts/Spells/spell_item.cpp
-index 47bb5e937..8f4872936 100644
+index 47bb5e937f..8f48729366 100644
 --- a/src/server/scripts/Spells/spell_item.cpp
 +++ b/src/server/scripts/Spells/spell_item.cpp
 @@ -40,12 +40,6 @@ enum MassiveSeaforiumCharge

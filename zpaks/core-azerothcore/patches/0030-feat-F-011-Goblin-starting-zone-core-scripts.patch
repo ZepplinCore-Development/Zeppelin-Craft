@@ -1,4 +1,4 @@
-From 43e773dc6f5748ed88b6fb296caad8bfd7fc915b Mon Sep 17 00:00:00 2001
+From 6ae50a2a2e2d869b989e62be6fe5acfb2e75157f Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Mon, 27 Jul 2026 00:19:35 +0000
 Subject: [PATCH] feat: F-011 Goblin starting zone core scripts
@@ -18,7 +18,7 @@ Closes F-011
  create mode 100644 src/server/scripts/Custom/zeppelin_goblin_start.cpp
 
 diff --git a/src/server/scripts/Custom/custom_script_loader.cpp b/src/server/scripts/Custom/custom_script_loader.cpp
-index 8f381e96f..d5e7698a3 100644
+index 8f381e96f2..d5e7698a34 100644
 --- a/src/server/scripts/Custom/custom_script_loader.cpp
 +++ b/src/server/scripts/Custom/custom_script_loader.cpp
 @@ -17,10 +17,12 @@
@@ -36,7 +36,7 @@ index 8f381e96f..d5e7698a3 100644
  }
 diff --git a/src/server/scripts/Custom/zeppelin_goblin_start.cpp b/src/server/scripts/Custom/zeppelin_goblin_start.cpp
 new file mode 100644
-index 000000000..5def761d8
+index 0000000000..5def761d8f
 --- /dev/null
 +++ b/src/server/scripts/Custom/zeppelin_goblin_start.cpp
 @@ -0,0 +1,214 @@

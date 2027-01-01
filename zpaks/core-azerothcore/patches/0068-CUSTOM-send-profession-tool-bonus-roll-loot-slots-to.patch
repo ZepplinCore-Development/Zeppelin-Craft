@@ -1,4 +1,4 @@
-From 0f14424069003df8860b311348e8aa8ba96d3f88 Mon Sep 17 00:00:00 2001
+From 01515412a0e6243bf5b523dfbeca6d6669e44830 Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Sat, 12 Dec 2026 06:12:18 +0000
 Subject: [PATCH] CUSTOM: send profession tool bonus-roll loot slots to the
@@ -20,7 +20,7 @@ Claude-Session: https://claude.ai/code/session_01UHcJJT981JvpUmb1RRYq1X
  4 files changed, 73 insertions(+)
 
 diff --git a/src/server/game/Entities/Player/Player.cpp b/src/server/game/Entities/Player/Player.cpp
-index 067ee8b68..5deb894c3 100644
+index 067ee8b687..5deb894c38 100644
 --- a/src/server/game/Entities/Player/Player.cpp
 +++ b/src/server/game/Entities/Player/Player.cpp
 @@ -8620,6 +8620,9 @@ void Player::SendLoot(ObjectGuid guid, LootType loot_type)
@@ -34,7 +34,7 @@ index 067ee8b68..5deb894c3 100644
          data << guid;
          data << uint8(loot_type);
 diff --git a/src/server/game/Loot/LootMgr.cpp b/src/server/game/Loot/LootMgr.cpp
-index 43e397347..c3c336d00 100644
+index 43e3973470..c3c336d00a 100644
 --- a/src/server/game/Loot/LootMgr.cpp
 +++ b/src/server/game/Loot/LootMgr.cpp
 @@ -31,6 +31,7 @@
@@ -116,7 +116,7 @@ index 43e397347..c3c336d00 100644
  {
      b << uint32(li.itemid);
 diff --git a/src/server/game/Loot/LootMgr.h b/src/server/game/Loot/LootMgr.h
-index aaada3e21..3231b96ad 100644
+index aaada3e21f..3231b96ad6 100644
 --- a/src/server/game/Loot/LootMgr.h
 +++ b/src/server/game/Loot/LootMgr.h
 @@ -361,6 +361,10 @@ struct Loot
@@ -131,7 +131,7 @@ index aaada3e21..3231b96ad 100644
      std::vector<LootItem> quest_items;
      uint32 gold;
 diff --git a/src/server/game/Server/Protocol/Opcodes.h b/src/server/game/Server/Protocol/Opcodes.h
-index 9ee30713a..5c36799fd 100644
+index 9ee30713a5..5c36799fdf 100644
 --- a/src/server/game/Server/Protocol/Opcodes.h
 +++ b/src/server/game/Server/Protocol/Opcodes.h
 @@ -965,6 +965,8 @@ enum Opcodes : uint16

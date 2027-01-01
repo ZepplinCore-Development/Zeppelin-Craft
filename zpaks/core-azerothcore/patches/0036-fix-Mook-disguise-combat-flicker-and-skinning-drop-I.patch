@@ -1,4 +1,4 @@
-From ac34cb4698e7abbc3359671858c8a3639d56d7f4 Mon Sep 17 00:00:00 2001
+From 79c7328e68c94d2fe01e709c4e002a34874145c4 Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Sat, 1 Aug 2026 15:24:49 +0000
 Subject: [PATCH] fix: Mook disguise combat flicker and skinning drop (I-262)
@@ -20,7 +20,7 @@ Claude-Session: https://claude.ai/code/session_01WozCPUtucaVsV7ZZs1sb4w
  1 file changed, 29 insertions(+)
 
 diff --git a/src/server/scripts/Custom/zeppelin_goblin_start.cpp b/src/server/scripts/Custom/zeppelin_goblin_start.cpp
-index 379d60148..0f36b10bd 100644
+index 379d601481..0f36b10bdd 100644
 --- a/src/server/scripts/Custom/zeppelin_goblin_start.cpp
 +++ b/src/server/scripts/Custom/zeppelin_goblin_start.cpp
 @@ -200,6 +200,34 @@ class spell_zep_item_kajacola : public AuraScript

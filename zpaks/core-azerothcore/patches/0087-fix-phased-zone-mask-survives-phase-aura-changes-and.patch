@@ -1,4 +1,4 @@
-From c55d077bedf27f1ca9c3c7e8dcf558514cc4b70d Mon Sep 17 00:00:00 2001
+From cae92cf8603a57db03ec704c3647aa6c9b653a2c Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Sun, 20 Dec 2026 04:54:06 +0000
 Subject: [PATCH] fix: phased zone mask survives phase-aura changes and zone
@@ -23,7 +23,7 @@ Claude-Session: https://claude.ai/code/session_01UHcJJTszCPe7S31Jed8ChX
  4 files changed, 31 insertions(+), 1 deletion(-)
 
 diff --git a/src/server/game/Entities/Player/PlayerUpdates.cpp b/src/server/game/Entities/Player/PlayerUpdates.cpp
-index b035a654c..a39f8d129 100644
+index b035a654c5..a39f8d1294 100644
 --- a/src/server/game/Entities/Player/PlayerUpdates.cpp
 +++ b/src/server/game/Entities/Player/PlayerUpdates.cpp
 @@ -1438,6 +1438,12 @@ void Player::UpdateZone(uint32 newZone, uint32 newArea, bool force)
@@ -40,7 +40,7 @@ index b035a654c..a39f8d129 100644
  
  void Player::UpdateEquipSpellsAtFormChange()
 diff --git a/src/server/game/Maps/PhaseMgr.cpp b/src/server/game/Maps/PhaseMgr.cpp
-index 132cc490c..c8531b1f5 100644
+index 132cc490c0..c8531b1f59 100644
 --- a/src/server/game/Maps/PhaseMgr.cpp
 +++ b/src/server/game/Maps/PhaseMgr.cpp
 @@ -64,6 +64,15 @@ void PhaseMgr::Recalculate()
@@ -60,7 +60,7 @@ index 132cc490c..c8531b1f5 100644
  {
      // A player's mask is always exactly one definition's (every swap zone's rows OVERWRITE), so an
 diff --git a/src/server/game/Maps/PhaseMgr.h b/src/server/game/Maps/PhaseMgr.h
-index c3e5dd9ee..f0c8c34a0 100644
+index c3e5dd9eed..f0c8c34a0e 100644
 --- a/src/server/game/Maps/PhaseMgr.h
 +++ b/src/server/game/Maps/PhaseMgr.h
 @@ -81,6 +81,10 @@ public:
@@ -75,7 +75,7 @@ index c3e5dd9ee..f0c8c34a0 100644
      Player* _player;
      uint32 _appliedMask = 0; // Zeppelin ACI-575: last mask Recalculate applied in a phased zone, 0 = none
 diff --git a/src/server/game/Spells/Auras/SpellAuraEffects.cpp b/src/server/game/Spells/Auras/SpellAuraEffects.cpp
-index 0895ae38f..d806dd837 100644
+index 0895ae38ff..d806dd837b 100644
 --- a/src/server/game/Spells/Auras/SpellAuraEffects.cpp
 +++ b/src/server/game/Spells/Auras/SpellAuraEffects.cpp
 @@ -30,6 +30,7 @@

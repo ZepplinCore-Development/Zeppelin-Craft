@@ -1,4 +1,4 @@
-From 324a6712ac5a791c9415ca427308e251f2cc15d0 Mon Sep 17 00:00:00 2001
+From 7abf41b8df10d852e5687a104767764ee95a7c91 Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Fri, 31 Jul 2026 08:24:20 +0000
 Subject: [PATCH] fix: Quest chests stop being interactable once the objective
@@ -42,7 +42,7 @@ Claude-Session: https://claude.ai/code/session_01R3mVmezJCwwVP8EYZdfYUq
  5 files changed, 164 insertions(+), 1 deletion(-)
 
 diff --git a/src/server/game/Entities/GameObject/GameObject.cpp b/src/server/game/Entities/GameObject/GameObject.cpp
-index 8ce9403dc..f7bb20e8d 100644
+index 8ce9403dce..f7bb20e8d1 100644
 --- a/src/server/game/Entities/GameObject/GameObject.cpp
 +++ b/src/server/game/Entities/GameObject/GameObject.cpp
 @@ -1642,6 +1642,43 @@ bool GameObject::ActivateToQuest(Player* target) const
@@ -122,7 +122,7 @@ index 8ce9403dc..f7bb20e8d 100644
              }
              else
 diff --git a/src/server/game/Entities/GameObject/GameObject.h b/src/server/game/Entities/GameObject/GameObject.h
-index 8b8e50101..831f93ab7 100644
+index 8b8e50101c..831f93ab7a 100644
 --- a/src/server/game/Entities/GameObject/GameObject.h
 +++ b/src/server/game/Entities/GameObject/GameObject.h
 @@ -273,6 +273,8 @@ public:
@@ -135,7 +135,7 @@ index 8b8e50101..831f93ab7 100644
      // 0 = use `gameobject`.`spawntimesecs`
      void ResetDoorOrButton();
 diff --git a/src/server/game/Entities/Player/Player.cpp b/src/server/game/Entities/Player/Player.cpp
-index b62f0b200..9bfc9604f 100644
+index b62f0b2002..9bfc9604f0 100644
 --- a/src/server/game/Entities/Player/Player.cpp
 +++ b/src/server/game/Entities/Player/Player.cpp
 @@ -8220,6 +8220,17 @@ void Player::SendLoot(ObjectGuid guid, LootType loot_type)
@@ -157,7 +157,7 @@ index b62f0b200..9bfc9604f 100644
  
          // Xinef: loot was generated and respawntime has passed since then, allow to recreate loot
 diff --git a/src/server/game/Loot/LootMgr.cpp b/src/server/game/Loot/LootMgr.cpp
-index 2358c97b1..43e397347 100644
+index 2358c97b1b..43e3973470 100644
 --- a/src/server/game/Loot/LootMgr.cpp
 +++ b/src/server/game/Loot/LootMgr.cpp
 @@ -111,6 +111,7 @@ public:
@@ -283,7 +283,7 @@ index 2358c97b1..43e397347 100644
  bool LootTemplate::HasQuestDropForPlayer(LootTemplateMap const& store, Player const* player) const
  {
 diff --git a/src/server/game/Loot/LootMgr.h b/src/server/game/Loot/LootMgr.h
-index 0412053d3..aaada3e21 100644
+index 0412053d3b..aaada3e21f 100644
 --- a/src/server/game/Loot/LootMgr.h
 +++ b/src/server/game/Loot/LootMgr.h
 @@ -225,6 +225,8 @@ public:

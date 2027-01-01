@@ -1,4 +1,4 @@
-From 5f9e43db8430cce241f979625d84ed679a7286a5 Mon Sep 17 00:00:00 2001
+From 5a0cd296904da3054e39da16b1c4098ac6b4a96d Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Fri, 1 Jan 2027 22:45:37 +0800
 Subject: [PATCH] WIP: ACI-618 - a dead rare is not reported alive between its
@@ -11,7 +11,7 @@ Claude-Session: https://claude.ai/code/session_01UHcJJUjP3rpVHmo4ccfurt
  1 file changed, 9 insertions(+), 1 deletion(-)
 
 diff --git a/src/server/game/Pools/ZepRares.cpp b/src/server/game/Pools/ZepRares.cpp
-index 6ce88aa4a..87667f530 100644
+index 6ce88aa4a9..87667f5302 100644
 --- a/src/server/game/Pools/ZepRares.cpp
 +++ b/src/server/game/Pools/ZepRares.cpp
 @@ -77,7 +77,15 @@ namespace

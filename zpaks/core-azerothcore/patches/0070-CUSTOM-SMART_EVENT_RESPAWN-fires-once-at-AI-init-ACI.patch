@@ -1,4 +1,4 @@
-From b402e382025df590554d35e0ffa2c98d16b527e7 Mon Sep 17 00:00:00 2001
+From de513f449d1d8db2f7c2ef5e3b95f713613fc3b9 Mon Sep 17 00:00:00 2001
 From: Medviten <medviten@protonmail.com>
 Date: Sun, 13 Dec 2026 13:23:11 +0000
 Subject: [PATCH] CUSTOM: SMART_EVENT_RESPAWN fires once, at AI init (ACI-513)
@@ -33,7 +33,7 @@ Claude-Session: https://claude.ai/code/session_01UHcJJVH1KNqiyXUfF22Cvm
  3 files changed, 30 insertions(+), 8 deletions(-)
 
 diff --git a/src/server/game/AI/SmartScripts/SmartAI.cpp b/src/server/game/AI/SmartScripts/SmartAI.cpp
-index 9022168b0..f618aeeb6 100644
+index 9022168b07..f618aeeb65 100644
 --- a/src/server/game/AI/SmartScripts/SmartAI.cpp
 +++ b/src/server/game/AI/SmartScripts/SmartAI.cpp
 @@ -71,6 +71,7 @@ SmartAI::SmartAI(Creature* c) : CreatureAI(c)
@@ -99,7 +99,7 @@ index 9022168b0..f618aeeb6 100644
  }
  
 diff --git a/src/server/game/AI/SmartScripts/SmartAI.h b/src/server/game/AI/SmartScripts/SmartAI.h
-index b3ca394bf..092418ffb 100644
+index b3ca394bf1..092418ffb9 100644
 --- a/src/server/game/AI/SmartScripts/SmartAI.h
 +++ b/src/server/game/AI/SmartScripts/SmartAI.h
 @@ -270,6 +270,8 @@ private:
@@ -112,7 +112,7 @@ index b3ca394bf..092418ffb 100644
      bool mcanSpawn;
  
 diff --git a/src/server/game/Entities/Creature/Creature.h b/src/server/game/Entities/Creature/Creature.h
-index f924f1239..fbabf134d 100644
+index f924f12396..fbabf134de 100644
 --- a/src/server/game/Entities/Creature/Creature.h
 +++ b/src/server/game/Entities/Creature/Creature.h
 @@ -76,6 +76,8 @@ public:

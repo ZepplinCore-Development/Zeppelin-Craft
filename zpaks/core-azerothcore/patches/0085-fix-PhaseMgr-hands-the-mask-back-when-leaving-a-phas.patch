@@ -1,4 +1,4 @@
-From 3da1891c33245604054a13de24f1a24c45a53c0e Mon Sep 17 00:00:00 2001
+From 6a546b902db82a2af3f13dd0478b4a50835f3e16 Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Sat, 19 Dec 2026 12:31:39 +0000
 Subject: [PATCH] fix: PhaseMgr hands the mask back when leaving a phased zone
@@ -20,7 +20,7 @@ Claude-Session: https://claude.ai/code/session_01UHcJJTszCPe7S31Jed8ChX
  2 files changed, 20 insertions(+), 2 deletions(-)
 
 diff --git a/src/server/game/Maps/PhaseMgr.cpp b/src/server/game/Maps/PhaseMgr.cpp
-index abfb14256..132cc490c 100644
+index abfb14256a..132cc490c0 100644
 --- a/src/server/game/Maps/PhaseMgr.cpp
 +++ b/src/server/game/Maps/PhaseMgr.cpp
 @@ -16,10 +16,24 @@ void PhaseMgr::Recalculate()
@@ -59,7 +59,7 @@ index abfb14256..132cc490c 100644
  
  uint32 TerrainSwapInfo::Resolve(uint32 phaseMask) const
 diff --git a/src/server/game/Maps/PhaseMgr.h b/src/server/game/Maps/PhaseMgr.h
-index 3d118a807..c3e5dd9ee 100644
+index 3d118a8074..c3e5dd9eed 100644
 --- a/src/server/game/Maps/PhaseMgr.h
 +++ b/src/server/game/Maps/PhaseMgr.h
 @@ -73,7 +73,8 @@ public:

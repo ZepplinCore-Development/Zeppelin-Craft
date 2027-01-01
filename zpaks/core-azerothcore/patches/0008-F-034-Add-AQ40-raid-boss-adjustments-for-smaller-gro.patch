@@ -1,4 +1,4 @@
-From 89807e2383bb1e36105abbe988313ca8df0a1d99 Mon Sep 17 00:00:00 2001
+From 3d075e945ab3ade6aac71e0a06536e4e65eff4ca Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Fri, 30 Jan 2026 12:17:02 +0000
 Subject: [PATCH] F-034: Add AQ40 raid boss adjustments for smaller groups
@@ -27,7 +27,7 @@ Co-Authored-By: Claude <noreply@anthropic.com>
  4 files changed, 55 insertions(+), 13 deletions(-)
 
 diff --git a/src/server/scripts/Kalimdor/TempleOfAhnQiraj/boss_cthun.cpp b/src/server/scripts/Kalimdor/TempleOfAhnQiraj/boss_cthun.cpp
-index 782147459..d0039c3f8 100644
+index 782147459a..d0039c3f86 100644
 --- a/src/server/scripts/Kalimdor/TempleOfAhnQiraj/boss_cthun.cpp
 +++ b/src/server/scripts/Kalimdor/TempleOfAhnQiraj/boss_cthun.cpp
 @@ -97,6 +97,11 @@ enum Misc
@@ -131,7 +131,7 @@ index 782147459..d0039c3f8 100644
          //Body Phase
          uint8 _fleshTentaclesKilled;
 diff --git a/src/server/scripts/Kalimdor/TempleOfAhnQiraj/boss_ouro.cpp b/src/server/scripts/Kalimdor/TempleOfAhnQiraj/boss_ouro.cpp
-index 5f75366d8..8aca32834 100644
+index 5f75366d85..8aca328345 100644
 --- a/src/server/scripts/Kalimdor/TempleOfAhnQiraj/boss_ouro.cpp
 +++ b/src/server/scripts/Kalimdor/TempleOfAhnQiraj/boss_ouro.cpp
 @@ -152,7 +152,15 @@ struct boss_ouro : public BossAI
@@ -168,7 +168,7 @@ index 5f75366d8..8aca32834 100644
      bool IsPlayerWithinMeleeRange() const
      {
 diff --git a/src/server/scripts/Kalimdor/TempleOfAhnQiraj/boss_twinemperors.cpp b/src/server/scripts/Kalimdor/TempleOfAhnQiraj/boss_twinemperors.cpp
-index 9aaff7fd9..79412e5da 100644
+index 9aaff7fd9d..79412e5daf 100644
 --- a/src/server/scripts/Kalimdor/TempleOfAhnQiraj/boss_twinemperors.cpp
 +++ b/src/server/scripts/Kalimdor/TempleOfAhnQiraj/boss_twinemperors.cpp
 @@ -258,7 +258,7 @@ struct boss_twinemperorsAI : public BossAI
@@ -181,7 +181,7 @@ index 9aaff7fd9..79412e5da 100644
                  }
  
 diff --git a/src/server/scripts/Kalimdor/TempleOfAhnQiraj/boss_viscidus.cpp b/src/server/scripts/Kalimdor/TempleOfAhnQiraj/boss_viscidus.cpp
-index e3d2ddd6b..ff11fa99d 100644
+index e3d2ddd6be..ff11fa99d1 100644
 --- a/src/server/scripts/Kalimdor/TempleOfAhnQiraj/boss_viscidus.cpp
 +++ b/src/server/scripts/Kalimdor/TempleOfAhnQiraj/boss_viscidus.cpp
 @@ -71,13 +71,13 @@ enum Emotes

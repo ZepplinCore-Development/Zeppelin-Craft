@@ -1,4 +1,4 @@
-From 9ecf141320ec2c3d0e272058f392a3a64c20273b Mon Sep 17 00:00:00 2001
+From 2f13e06f7d373e2fa26aaa9d51ad4a10280a2f4a Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Wed, 16 Dec 2026 00:09:16 +0000
 Subject: [PATCH] fix: .respawn creature/gameobject guid crashed the
@@ -18,7 +18,7 @@ Claude-Session: https://claude.ai/code/session_01UHcJJTszCPe7S31Jed8ChX
  1 file changed, 12 insertions(+), 6 deletions(-)
 
 diff --git a/src/server/scripts/Commands/cs_misc.cpp b/src/server/scripts/Commands/cs_misc.cpp
-index 8fdedf405..658c259ff 100644
+index 8fdedf405e..658c259ffc 100644
 --- a/src/server/scripts/Commands/cs_misc.cpp
 +++ b/src/server/scripts/Commands/cs_misc.cpp
 @@ -2461,12 +2461,15 @@ public:

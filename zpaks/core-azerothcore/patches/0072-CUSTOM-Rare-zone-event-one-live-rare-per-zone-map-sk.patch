@@ -1,4 +1,4 @@
-From ae29a2aa3a5b4291fa5d8c5bb5acc9f0749b6af6 Mon Sep 17 00:00:00 2001
+From c6774b96077526cf292e5f43f0ded0b64713d64f Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Tue, 15 Dec 2026 00:34:34 +0000
 Subject: [PATCH] CUSTOM: Rare zone event - one live rare per zone, map skull
@@ -25,7 +25,7 @@ Claude-Session: https://claude.ai/code/session_01UHcJJU6ynuhUbVGaBPF1TR
  create mode 100644 src/server/scripts/Custom/zeppelin_rares.cpp
 
 diff --git a/src/server/game/Pools/PoolMgr.cpp b/src/server/game/Pools/PoolMgr.cpp
-index fca88f934..28840d735 100644
+index fca88f9347..28840d735f 100644
 --- a/src/server/game/Pools/PoolMgr.cpp
 +++ b/src/server/game/Pools/PoolMgr.cpp
 @@ -17,11 +17,13 @@
@@ -74,7 +74,7 @@ index fca88f934..28840d735 100644
  void PoolMgr::LoadQuestPools()
 diff --git a/src/server/game/Pools/ZepRares.cpp b/src/server/game/Pools/ZepRares.cpp
 new file mode 100644
-index 000000000..32e8b9d9d
+index 0000000000..32e8b9d9d0
 --- /dev/null
 +++ b/src/server/game/Pools/ZepRares.cpp
 @@ -0,0 +1,209 @@
@@ -289,7 +289,7 @@ index 000000000..32e8b9d9d
 +}
 diff --git a/src/server/game/Pools/ZepRares.h b/src/server/game/Pools/ZepRares.h
 new file mode 100644
-index 000000000..ec01a3014
+index 0000000000..ec01a30140
 --- /dev/null
 +++ b/src/server/game/Pools/ZepRares.h
 @@ -0,0 +1,52 @@
@@ -346,7 +346,7 @@ index 000000000..ec01a3014
 +
 +#endif
 diff --git a/src/server/scripts/Custom/custom_script_loader.cpp b/src/server/scripts/Custom/custom_script_loader.cpp
-index b7b61e254..565deb1f5 100644
+index b7b61e254b..565deb1f5f 100644
 --- a/src/server/scripts/Custom/custom_script_loader.cpp
 +++ b/src/server/scripts/Custom/custom_script_loader.cpp
 @@ -19,6 +19,7 @@
@@ -365,7 +365,7 @@ index b7b61e254..565deb1f5 100644
  }
 diff --git a/src/server/scripts/Custom/zeppelin_rares.cpp b/src/server/scripts/Custom/zeppelin_rares.cpp
 new file mode 100644
-index 000000000..091569de2
+index 0000000000..091569de26
 --- /dev/null
 +++ b/src/server/scripts/Custom/zeppelin_rares.cpp
 @@ -0,0 +1,105 @@

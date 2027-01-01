@@ -1,4 +1,4 @@
-From 139b8b055ba0b41aaa9c4edf0b3a196907f71c92 Mon Sep 17 00:00:00 2001
+From 81a3eb9c33ccfcc22d7df211c74254a591960154 Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Sun, 4 Oct 2026 20:38:53 +0000
 Subject: [PATCH] fix: Kezan Training Dummy takes no damage and drops combat
@@ -18,7 +18,7 @@ Claude-Session: https://claude.ai/code/session_0163Bc36HwqGJKSZN4vMnjM5
  1 file changed, 73 insertions(+)
 
 diff --git a/src/server/scripts/Custom/zeppelin_goblin_creatures.cpp b/src/server/scripts/Custom/zeppelin_goblin_creatures.cpp
-index 53434cb94..f891dbab6 100644
+index 53434cb946..f891dbab65 100644
 --- a/src/server/scripts/Custom/zeppelin_goblin_creatures.cpp
 +++ b/src/server/scripts/Custom/zeppelin_goblin_creatures.cpp
 @@ -51,6 +51,7 @@

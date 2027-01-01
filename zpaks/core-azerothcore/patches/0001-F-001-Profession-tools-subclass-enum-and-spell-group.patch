@@ -1,4 +1,4 @@
-From acd6ca52c477a12c41aa9952d0c255d35f7bf2d3 Mon Sep 17 00:00:00 2001
+From f86de8d36c8a560c2ad0818429fe4b2ba376dc37 Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Fri, 30 Jan 2026 10:47:20 +0000
 Subject: [PATCH] F-001: Profession tools - subclass enum and spell group fix
@@ -17,7 +17,7 @@ Co-Authored-By: Claude <noreply@anthropic.com>
  2 files changed, 28 insertions(+), 3 deletions(-)
 
 diff --git a/src/server/game/Entities/Item/ItemTemplate.h b/src/server/game/Entities/Item/ItemTemplate.h
-index add9c79d0..b5e915ffd 100644
+index add9c79d07..b5e915ffd0 100644
 --- a/src/server/game/Entities/Item/ItemTemplate.h
 +++ b/src/server/game/Entities/Item/ItemTemplate.h
 @@ -404,10 +404,11 @@ enum ItemSubclassArmor
@@ -35,7 +35,7 @@ index add9c79d0..b5e915ffd 100644
  enum ItemSubclassProjectile
  {
 diff --git a/src/server/game/Entities/Player/Player.cpp b/src/server/game/Entities/Player/Player.cpp
-index f162d8f40..cb236f6b7 100644
+index f162d8f407..cb236f6b74 100644
 --- a/src/server/game/Entities/Player/Player.cpp
 +++ b/src/server/game/Entities/Player/Player.cpp
 @@ -7324,7 +7324,31 @@ void Player::ApplyItemObtainSpells(Item* item, bool apply)

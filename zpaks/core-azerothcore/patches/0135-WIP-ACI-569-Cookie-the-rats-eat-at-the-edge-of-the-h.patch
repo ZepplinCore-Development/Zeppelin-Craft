@@ -1,4 +1,4 @@
-From ce2aa006d7e46158fcec0bf00762dbc6e4b08019 Mon Sep 17 00:00:00 2001
+From db14bd2f168df086a2dbe90086b855267cfd3953 Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Wed, 30 Dec 2026 15:50:27 +0800
 Subject: [PATCH] WIP: ACI-569 - Cookie: the rats eat at the edge of the heap
@@ -10,7 +10,7 @@ Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
  1 file changed, 3 insertions(+), 2 deletions(-)
 
 diff --git a/src/server/scripts/EasternKingdoms/Deadmines/boss_cookie.cpp b/src/server/scripts/EasternKingdoms/Deadmines/boss_cookie.cpp
-index 8e1b7c020..e2ff638ac 100644
+index 8e1b7c0205..e2ff638acc 100644
 --- a/src/server/scripts/EasternKingdoms/Deadmines/boss_cookie.cpp
 +++ b/src/server/scripts/EasternKingdoms/Deadmines/boss_cookie.cpp
 @@ -94,6 +94,7 @@ float constexpr SOUP_TO_DISH = 6.0f;             // nobody has to stand in the s

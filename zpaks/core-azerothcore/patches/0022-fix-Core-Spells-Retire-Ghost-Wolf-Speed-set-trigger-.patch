@@ -1,4 +1,4 @@
-From 6b37362601bdad0fca1f8b2c61dbea9bbab68b82 Mon Sep 17 00:00:00 2001
+From 12fa44cd9284505a838fb8fd0fb884cf8b08805d Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Wed, 24 Jun 2026 08:14:23 +0000
 Subject: [PATCH] fix(Core/Spells): Retire Ghost Wolf Speed set trigger, now a
@@ -16,7 +16,7 @@ Claude-Session: https://claude.ai/code/session_015qmedFMHJQaq91UUAWKWL2
  1 file changed, 6 insertions(+), 11 deletions(-)
 
 diff --git a/src/server/game/Spells/Auras/SpellAuras.cpp b/src/server/game/Spells/Auras/SpellAuras.cpp
-index f17b261f5..6e18409d5 100644
+index f17b261f52..6e18409d50 100644
 --- a/src/server/game/Spells/Auras/SpellAuras.cpp
 +++ b/src/server/game/Spells/Auras/SpellAuras.cpp
 @@ -1527,12 +1527,10 @@ void Aura::HandleAuraSpecificMods(AuraApplication const* aurApp, Unit* caster, b

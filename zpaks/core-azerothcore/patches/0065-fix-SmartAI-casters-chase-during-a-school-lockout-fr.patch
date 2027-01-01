@@ -1,4 +1,4 @@
-From 6697fb19da7ed66c8d764ab7fd17a946d35192e3 Mon Sep 17 00:00:00 2001
+From 0f60c043ff8efde3b566a207750e01ab3216b3f7 Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Thu, 29 Oct 2026 23:01:45 +0000
 Subject: [PATCH] fix: SmartAI casters chase during a school lockout from an
@@ -20,7 +20,7 @@ Claude-Session: https://claude.ai/code/session_01UHcJJR6GYwPcBkVcbHKeJa
  1 file changed, 9 insertions(+), 6 deletions(-)
 
 diff --git a/src/server/game/AI/SmartScripts/SmartAI.cpp b/src/server/game/AI/SmartScripts/SmartAI.cpp
-index 5dc963724..9022168b0 100644
+index 5dc963724a..9022168b07 100644
 --- a/src/server/game/AI/SmartScripts/SmartAI.cpp
 +++ b/src/server/game/AI/SmartScripts/SmartAI.cpp
 @@ -1479,13 +1479,16 @@ void SmartAI::OnSpellFailed(SpellInfo const* spell)

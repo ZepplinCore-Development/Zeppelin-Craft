@@ -1,4 +1,4 @@
-From c70e81e7755202064f543ab5b9a33b09d2d26a0f Mon Sep 17 00:00:00 2001
+From 437157be07ef089f30756f17e4a04172b8d4b0fd Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Thu, 31 Dec 2026 05:14:20 +0800
 Subject: [PATCH] WIP: ACI-569 - Edwin VanCleef: Vanish and Ambush, Mythic only
@@ -12,7 +12,7 @@ Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
  1 file changed, 164 insertions(+), 4 deletions(-)
 
 diff --git a/src/server/scripts/EasternKingdoms/Deadmines/boss_edwin_vancleef.cpp b/src/server/scripts/EasternKingdoms/Deadmines/boss_edwin_vancleef.cpp
-index 3f263f9d1..2a71aca55 100644
+index 3f263f9d1f..2a71aca559 100644
 --- a/src/server/scripts/EasternKingdoms/Deadmines/boss_edwin_vancleef.cpp
 +++ b/src/server/scripts/EasternKingdoms/Deadmines/boss_edwin_vancleef.cpp
 @@ -18,6 +18,8 @@

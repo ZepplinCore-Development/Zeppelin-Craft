@@ -1,4 +1,4 @@
-From b0b6bb517917c8efe373d0dfb433ed2bc3dbaa80 Mon Sep 17 00:00:00 2001
+From 3297b8e54a6e2de327b9662739fec9e1ae0a4614 Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Sat, 26 Dec 2026 17:00:18 +0800
 Subject: [PATCH] WIP: ACI-636 - Mature Netherwing Drake walks the last step to
@@ -16,7 +16,7 @@ Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
  1 file changed, 24 insertions(+), 6 deletions(-)
 
 diff --git a/src/server/scripts/Outland/zone_shadowmoon_valley.cpp b/src/server/scripts/Outland/zone_shadowmoon_valley.cpp
-index ca8208d36..754bf7136 100644
+index ca8208d365..754bf71367 100644
 --- a/src/server/scripts/Outland/zone_shadowmoon_valley.cpp
 +++ b/src/server/scripts/Outland/zone_shadowmoon_valley.cpp
 @@ -255,6 +255,7 @@ enum MatureNetherwing

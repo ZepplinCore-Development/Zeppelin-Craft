@@ -1,4 +1,4 @@
-From 87d77eed3a495e4899f08370040a751b969b5d66 Mon Sep 17 00:00:00 2001
+From 4dfa6b65290fffe3968b62d3c8e8e24708e1f9dc Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Mon, 21 Dec 2026 21:27:21 +0800
 Subject: [PATCH] WIP: ACI-089 - compile outside BuildKit: toolchain stage, -j
@@ -16,7 +16,7 @@ Claude-Session: https://claude.ai/code/session_01UHcJJVJfHrSXsZ8woiSo5e
  2 files changed, 40 insertions(+), 20 deletions(-)
 
 diff --git a/.dockerignore b/.dockerignore
-index 6945dbad0..0eec89e03 100644
+index 6945dbad03..0eec89e036 100644
 --- a/.dockerignore
 +++ b/.dockerignore
 @@ -12,3 +12,6 @@
@@ -27,7 +27,7 @@ index 6945dbad0..0eec89e03 100644
 +# Zeppelin: compiled dist from Zeppelin-Craft/Scripts/Docker/build.sh (Dockerfile stage "prebuilt")
 +!/var/zep-dist
 diff --git a/apps/docker/Dockerfile b/apps/docker/Dockerfile
-index 4f6d2eeff..291ffab04 100644
+index 4f6d2eeffe..291ffab048 100644
 --- a/apps/docker/Dockerfile
 +++ b/apps/docker/Dockerfile
 @@ -1,4 +1,8 @@

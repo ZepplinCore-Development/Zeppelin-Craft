@@ -1,4 +1,4 @@
-From 6ce196a9434436a491c99911b098ddad3feb9669 Mon Sep 17 00:00:00 2001
+From 688db0c31927578a8f670eb5a184b85bd183a427 Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Thu, 25 Jun 2026 08:06:26 +0000
 Subject: [PATCH] feat(Core/Spells): Stat-scaled damage via MiscValueB (F-188)
@@ -23,7 +23,7 @@ Claude-Session: https://claude.ai/code/session_015qmedFMHJQaq91UUAWKWL2
  2 files changed, 46 insertions(+)
 
 diff --git a/src/server/game/Spells/SpellEffects.cpp b/src/server/game/Spells/SpellEffects.cpp
-index 8e1e3b2db..c786367b6 100644
+index 8e1e3b2db1..c786367b68 100644
 --- a/src/server/game/Spells/SpellEffects.cpp
 +++ b/src/server/game/Spells/SpellEffects.cpp
 @@ -677,6 +677,32 @@ void Spell::EffectSchoolDMG(SpellEffIndex effIndex)
@@ -60,7 +60,7 @@ index 8e1e3b2db..c786367b6 100644
          {
              // Xinef: protection
 diff --git a/src/server/shared/SharedDefines.h b/src/server/shared/SharedDefines.h
-index 988621405..47fb4a9b5 100644
+index 988621405e..47fb4a9b52 100644
 --- a/src/server/shared/SharedDefines.h
 +++ b/src/server/shared/SharedDefines.h
 @@ -947,6 +947,26 @@ enum SpellEffects

@@ -1,4 +1,4 @@
-From ef4cc273c9e11573d295d02cf87afe555571ce8e Mon Sep 17 00:00:00 2001
+From 0155d319b7214ecef6392f977b3e00dd90a494cc Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Fri, 1 Jan 2027 18:19:00 +0800
 Subject: [PATCH] WIP: ACI-684 - Venoxis casts Venom Spit on a random player
@@ -13,7 +13,7 @@ Claude-Session: https://claude.ai/code/session_01UHcJJSW8miXQhpX3b2yMte
  1 file changed, 1 insertion(+), 1 deletion(-)
 
 diff --git a/src/server/scripts/EasternKingdoms/ZulGurub/boss_venoxis.cpp b/src/server/scripts/EasternKingdoms/ZulGurub/boss_venoxis.cpp
-index c4575fd81..939e4db0e 100644
+index c4575fd812..939e4db0e2 100644
 --- a/src/server/scripts/EasternKingdoms/ZulGurub/boss_venoxis.cpp
 +++ b/src/server/scripts/EasternKingdoms/ZulGurub/boss_venoxis.cpp
 @@ -135,7 +135,7 @@ public:

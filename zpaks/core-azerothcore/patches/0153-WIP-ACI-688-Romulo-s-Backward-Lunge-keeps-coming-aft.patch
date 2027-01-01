@@ -1,4 +1,4 @@
-From d554e0715073a0a925acae61fdebf7149b46ecde Mon Sep 17 00:00:00 2001
+From 944f40dedb6643a9c355e5d12ddd2b1e0efbf647 Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Fri, 1 Jan 2027 18:09:16 +0800
 Subject: [PATCH] WIP: ACI-688 - Romulo's Backward Lunge keeps coming after a
@@ -13,7 +13,7 @@ Claude-Session: https://claude.ai/code/session_01UHcJJSgYLeaeB7jyRWPUCE
  1 file changed, 1 insertion(+), 1 deletion(-)
 
 diff --git a/src/server/scripts/EasternKingdoms/Karazhan/bosses_opera.cpp b/src/server/scripts/EasternKingdoms/Karazhan/bosses_opera.cpp
-index 08c404e1b..e21cc490a 100644
+index 08c404e1b7..e21cc490a5 100644
 --- a/src/server/scripts/EasternKingdoms/Karazhan/bosses_opera.cpp
 +++ b/src/server/scripts/EasternKingdoms/Karazhan/bosses_opera.cpp
 @@ -1210,9 +1210,9 @@ struct boss_romulo : public ScriptedAI

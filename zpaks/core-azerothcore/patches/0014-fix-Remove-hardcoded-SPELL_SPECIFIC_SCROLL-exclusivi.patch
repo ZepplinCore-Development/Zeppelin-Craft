@@ -1,4 +1,4 @@
-From 14766a62553e01d44eddb31649132887e13b4d74 Mon Sep 17 00:00:00 2001
+From 371d394fde8594684a5dc756fafc96aebab4678f Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Tue, 10 Feb 2026 16:40:23 +0000
 Subject: [PATCH] fix: Remove hardcoded SPELL_SPECIFIC_SCROLL exclusivity
@@ -24,7 +24,7 @@ Co-Authored-By: Claude <noreply@anthropic.com>
  1 file changed, 17 insertions(+), 16 deletions(-)
 
 diff --git a/src/server/game/Spells/SpellInfo.cpp b/src/server/game/Spells/SpellInfo.cpp
-index 36ba20ad3..2154a8882 100644
+index 36ba20ad38..2154a8882e 100644
 --- a/src/server/game/Spells/SpellInfo.cpp
 +++ b/src/server/game/Spells/SpellInfo.cpp
 @@ -1426,7 +1426,7 @@ bool SpellInfo::IsAuraExclusiveBySpecificWith(SpellInfo const* spellInfo) const

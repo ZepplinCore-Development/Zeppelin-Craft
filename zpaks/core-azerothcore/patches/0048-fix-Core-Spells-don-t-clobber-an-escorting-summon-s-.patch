@@ -1,4 +1,4 @@
-From 4700483de26ce775da12fdbacad7570b5d22e6fa Mon Sep 17 00:00:00 2001
+From a71b05967c0bd8fe458245266ded2dcd565fc70a Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Thu, 27 Aug 2026 09:23:19 +0000
 Subject: [PATCH] fix(Core/Spells): don't clobber an escorting summon's
@@ -27,7 +27,7 @@ Co-Authored-By: Claude <noreply@anthropic.com>
  1 file changed, 6 insertions(+), 1 deletion(-)
 
 diff --git a/src/server/game/Spells/SpellEffects.cpp b/src/server/game/Spells/SpellEffects.cpp
-index c786367b6..ef6558375 100644
+index c786367b68..ef6558375b 100644
 --- a/src/server/game/Spells/SpellEffects.cpp
 +++ b/src/server/game/Spells/SpellEffects.cpp
 @@ -23,6 +23,7 @@

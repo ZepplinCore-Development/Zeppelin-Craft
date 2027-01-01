@@ -1,4 +1,4 @@
-From ee889b9e8a1114fc2ed88c18117ada9e96b3421a Mon Sep 17 00:00:00 2001
+From 1598e73f3184a0ce0f91056d8c59bef9de4ae03d Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Fri, 30 Jan 2026 12:17:49 +0000
 Subject: [PATCH] I-087: Disable swimming fatigue in dark water
@@ -12,7 +12,7 @@ Co-Authored-By: Claude <noreply@anthropic.com>
  1 file changed, 2 insertions(+), 2 deletions(-)
 
 diff --git a/src/server/game/Entities/Player/Player.cpp b/src/server/game/Entities/Player/Player.cpp
-index 8df303778..445104c76 100644
+index 8df303778c..445104c760 100644
 --- a/src/server/game/Entities/Player/Player.cpp
 +++ b/src/server/game/Entities/Player/Player.cpp
 @@ -945,8 +945,8 @@ void Player::HandleDrowning(uint32 time_diff)

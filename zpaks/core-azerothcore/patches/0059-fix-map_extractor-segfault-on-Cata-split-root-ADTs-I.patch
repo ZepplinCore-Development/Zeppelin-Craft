@@ -1,4 +1,4 @@
-From 537f9d739a384185c5265a6bfcdba67160344e8e Mon Sep 17 00:00:00 2001
+From b9db77eadbae6c168002f29695ae52a6d0d2f914 Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Tue, 20 Oct 2026 13:02:57 +0000
 Subject: [PATCH] fix: map_extractor segfault on Cata split root ADTs (I-417)
@@ -16,7 +16,7 @@ Claude-Session: https://claude.ai/code/session_01UBPV6ZJQU8VTjnHQQesNg4
  1 file changed, 4 insertions(+), 1 deletion(-)
 
 diff --git a/src/tools/map_extractor/adt.h b/src/tools/map_extractor/adt.h
-index 4cbbb20a0..dafef5946 100644
+index 4cbbb20a07..dafef59469 100644
 --- a/src/tools/map_extractor/adt.h
 +++ b/src/tools/map_extractor/adt.h
 @@ -376,7 +376,10 @@ public:

@@ -1,4 +1,4 @@
-From c9cc9c8c4dc127f0dbe705cd8f8296ff563ade6c Mon Sep 17 00:00:00 2001
+From 2170b57154fabb32ceb4bd78b2e4ef9057193724 Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Wed, 30 Dec 2026 09:29:04 +0800
 Subject: [PATCH] WIP: ACI-569 - Cookie: Feast Table replaces Cookie's Cooking
@@ -16,7 +16,7 @@ Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
 
 diff --git a/src/server/scripts/EasternKingdoms/Deadmines/boss_cookie.cpp b/src/server/scripts/EasternKingdoms/Deadmines/boss_cookie.cpp
 new file mode 100644
-index 000000000..eb9c2bb5c
+index 0000000000..eb9c2bb5cf
 --- /dev/null
 +++ b/src/server/scripts/EasternKingdoms/Deadmines/boss_cookie.cpp
 @@ -0,0 +1,349 @@
@@ -370,7 +370,7 @@ index 000000000..eb9c2bb5c
 +    RegisterCreatureAIWithFactory(boss_cookie, GetDeadminesAI);
 +}
 diff --git a/src/server/scripts/EasternKingdoms/eastern_kingdoms_script_loader.cpp b/src/server/scripts/EasternKingdoms/eastern_kingdoms_script_loader.cpp
-index 897d168e9..9ee3c7bf8 100644
+index 897d168e98..9ee3c7bf81 100644
 --- a/src/server/scripts/EasternKingdoms/eastern_kingdoms_script_loader.cpp
 +++ b/src/server/scripts/EasternKingdoms/eastern_kingdoms_script_loader.cpp
 @@ -61,6 +61,7 @@ void AddSC_boss_flamegor();

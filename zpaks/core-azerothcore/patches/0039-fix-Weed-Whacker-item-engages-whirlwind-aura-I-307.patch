@@ -1,4 +1,4 @@
-From 468019d0356591ddc6d30aea3728e7dee11c0992 Mon Sep 17 00:00:00 2001
+From a2736e8064ba4c696ce9c894c662dd6367c82008 Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Sun, 2 Aug 2026 12:39:51 +0000
 Subject: [PATCH] fix: Weed Whacker item engages whirlwind aura (I-307)
@@ -17,7 +17,7 @@ Claude-Session: https://claude.ai/code/session_01UjkDSozMzr68fiZwbgQnfc
  1 file changed, 27 insertions(+), 2 deletions(-)
 
 diff --git a/src/server/scripts/Custom/zeppelin_goblin_start.cpp b/src/server/scripts/Custom/zeppelin_goblin_start.cpp
-index 0f36b10bd..331ca8bb9 100644
+index 0f36b10bdd..331ca8bb9c 100644
 --- a/src/server/scripts/Custom/zeppelin_goblin_start.cpp
 +++ b/src/server/scripts/Custom/zeppelin_goblin_start.cpp
 @@ -22,11 +22,11 @@

@@ -1,4 +1,4 @@
-From cb0529d8eb7c1cd02bd2d16856091df29038274b Mon Sep 17 00:00:00 2001
+From 581891117e21d1da46d7bfde545d1783bcfc9bf7 Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Thu, 6 Aug 2026 13:31:04 +0000
 Subject: [PATCH] fix: Drop Cluster Cluck fixed-credit spell script (I-318)
@@ -21,7 +21,7 @@ Co-Authored-By: Claude <noreply@anthropic.com>
  1 file changed, 6 insertions(+), 3 deletions(-)
 
 diff --git a/src/server/scripts/Custom/zeppelin_goblin_start.cpp b/src/server/scripts/Custom/zeppelin_goblin_start.cpp
-index 331ca8bb9..d8f41db47 100644
+index 331ca8bb9c..d8f41db47b 100644
 --- a/src/server/scripts/Custom/zeppelin_goblin_start.cpp
 +++ b/src/server/scripts/Custom/zeppelin_goblin_start.cpp
 @@ -22,13 +22,11 @@

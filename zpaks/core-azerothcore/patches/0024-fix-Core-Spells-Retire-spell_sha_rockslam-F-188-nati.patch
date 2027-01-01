@@ -1,4 +1,4 @@
-From 53ec20c407f59676c20a06b2f597d9a10a052540 Mon Sep 17 00:00:00 2001
+From 367a87cccff23dbd653408232b64647d1be427b9 Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Thu, 25 Jun 2026 10:38:23 +0000
 Subject: [PATCH] fix(Core/Spells): Retire spell_sha_rockslam (F-188 native
@@ -17,7 +17,7 @@ Claude-Session: https://claude.ai/code/session_015qmedFMHJQaq91UUAWKWL2
  1 file changed, 3 insertions(+), 20 deletions(-)
 
 diff --git a/src/server/scripts/Spells/spell_shaman.cpp b/src/server/scripts/Spells/spell_shaman.cpp
-index 14ef404a6..47dd50c15 100644
+index 14ef404a65..47dd50c158 100644
 --- a/src/server/scripts/Spells/spell_shaman.cpp
 +++ b/src/server/scripts/Spells/spell_shaman.cpp
 @@ -1434,25 +1434,9 @@ class spell_sha_rockwall : public SpellScript

@@ -1,4 +1,4 @@
-From 9292c8ededdb2aaf0647fd34f01e8e60436dce67 Mon Sep 17 00:00:00 2001
+From e9d5ada1a0bf9b27271405643ad52e32f4dc2dcc Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Fri, 30 Jan 2026 12:17:36 +0000
 Subject: [PATCH] F-036: Adjust Ghostlands escort spawn locations
@@ -12,7 +12,7 @@ Co-Authored-By: Claude <noreply@anthropic.com>
  1 file changed, 5 insertions(+), 2 deletions(-)
 
 diff --git a/src/server/scripts/EasternKingdoms/zone_ghostlands.cpp b/src/server/scripts/EasternKingdoms/zone_ghostlands.cpp
-index 365d7fe6b..d167ee738 100644
+index 365d7fe6b4..d167ee7387 100644
 --- a/src/server/scripts/EasternKingdoms/zone_ghostlands.cpp
 +++ b/src/server/scripts/EasternKingdoms/zone_ghostlands.cpp
 @@ -70,8 +70,11 @@ struct npc_ranger_lilatha : public npc_escortAI

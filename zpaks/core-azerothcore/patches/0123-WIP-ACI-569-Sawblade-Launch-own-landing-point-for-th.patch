@@ -1,4 +1,4 @@
-From a03ce427423f47287a26e56b94f557bdf5342eb1 Mon Sep 17 00:00:00 2001
+From f2a1ad55b4196bbec3e5cc9db5fbeb589f1205f8 Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Tue, 29 Dec 2026 13:05:46 +0800
 Subject: [PATCH] WIP: ACI-569 - Sawblade Launch: own landing point for the
@@ -18,7 +18,7 @@ Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
  create mode 100644 src/server/scripts/Custom/zeppelin_deadmines.cpp
 
 diff --git a/src/server/scripts/Custom/custom_script_loader.cpp b/src/server/scripts/Custom/custom_script_loader.cpp
-index ace12bfed..936d6d827 100644
+index ace12bfed3..936d6d8274 100644
 --- a/src/server/scripts/Custom/custom_script_loader.cpp
 +++ b/src/server/scripts/Custom/custom_script_loader.cpp
 @@ -22,6 +22,7 @@ void AddSC_zeppelin_goblin_creatures();
@@ -37,7 +37,7 @@ index ace12bfed..936d6d827 100644
  }
 diff --git a/src/server/scripts/Custom/zeppelin_deadmines.cpp b/src/server/scripts/Custom/zeppelin_deadmines.cpp
 new file mode 100644
-index 000000000..ff6c7119d
+index 0000000000..ff6c7119db
 --- /dev/null
 +++ b/src/server/scripts/Custom/zeppelin_deadmines.cpp
 @@ -0,0 +1,100 @@

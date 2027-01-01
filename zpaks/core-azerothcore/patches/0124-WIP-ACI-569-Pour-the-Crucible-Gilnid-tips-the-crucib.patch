@@ -1,4 +1,4 @@
-From 747c17c7655843ce951cce73698fb5253780cac3 Mon Sep 17 00:00:00 2001
+From b34c9f78c2971fe55bd89558ce4d4aaf2cdb8f6c Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Tue, 29 Dec 2026 19:18:24 +0800
 Subject: [PATCH] WIP: ACI-569 - Pour the Crucible: Gilnid tips the crucible
@@ -11,7 +11,7 @@ Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
  1 file changed, 84 insertions(+)
 
 diff --git a/src/server/scripts/Custom/zeppelin_deadmines.cpp b/src/server/scripts/Custom/zeppelin_deadmines.cpp
-index ff6c7119d..3c1af9e65 100644
+index ff6c7119db..3c1af9e65f 100644
 --- a/src/server/scripts/Custom/zeppelin_deadmines.cpp
 +++ b/src/server/scripts/Custom/zeppelin_deadmines.cpp
 @@ -2,12 +2,20 @@

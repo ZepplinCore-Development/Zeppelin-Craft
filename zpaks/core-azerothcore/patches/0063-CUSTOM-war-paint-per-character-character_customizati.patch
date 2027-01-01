@@ -1,4 +1,4 @@
-From 88b0863149295f82a3fd14d96bf9829c6bc16551 Mon Sep 17 00:00:00 2001
+From effbfad6618ba24da18e59125615eb4628b8d436 Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Fri, 23 Oct 2026 05:55:41 +0000
 Subject: [PATCH] CUSTOM: war paint per character - character_customizations 4
@@ -16,7 +16,7 @@ Claude-Session: https://claude.ai/code/session_01URnr7tKsFMZq4VFsSKkj3S
  4 files changed, 20 insertions(+), 16 deletions(-)
 
 diff --git a/src/server/database/Database/Implementation/CharacterDatabase.cpp b/src/server/database/Database/Implementation/CharacterDatabase.cpp
-index 3ba58c136..245a54182 100644
+index 3ba58c136e..245a541826 100644
 --- a/src/server/database/Database/Implementation/CharacterDatabase.cpp
 +++ b/src/server/database/Database/Implementation/CharacterDatabase.cpp
 @@ -42,18 +42,18 @@ void CharacterDatabaseConnection::DoPrepareStatements()
@@ -43,7 +43,7 @@ index 3ba58c136..245a54182 100644
      PrepareStatement(CHAR_SEL_CHAR_ZONE, "SELECT zone FROM characters WHERE guid = ?", CONNECTION_SYNCH);
      PrepareStatement(CHAR_SEL_CHARACTER_NAME_DATA, "SELECT race, class, gender, level FROM characters WHERE guid = ?", CONNECTION_SYNCH);
 diff --git a/src/server/game/Entities/Player/PlayerStorage.cpp b/src/server/game/Entities/Player/PlayerStorage.cpp
-index 96ce9ed11..3e158c94e 100644
+index 96ce9ed11c..3e158c94ec 100644
 --- a/src/server/game/Entities/Player/PlayerStorage.cpp
 +++ b/src/server/game/Entities/Player/PlayerStorage.cpp
 @@ -5125,13 +5125,13 @@ bool Player::LoadFromDB(ObjectGuid playerGuid, CharacterDatabaseQueryHolder cons
@@ -63,7 +63,7 @@ index 96ce9ed11..3e158c94e 100644
          } while (customizations->NextRow());
      }
 diff --git a/src/server/game/Handlers/CharacterHandler.cpp b/src/server/game/Handlers/CharacterHandler.cpp
-index 53257fe73..d3f335c81 100644
+index 53257fe73b..d3f335c81e 100644
 --- a/src/server/game/Handlers/CharacterHandler.cpp
 +++ b/src/server/game/Handlers/CharacterHandler.cpp
 @@ -233,8 +233,8 @@ void WorldSession::HandleCharEnum(PreparedQueryResult result)
@@ -130,7 +130,7 @@ index 53257fe73..d3f335c81 100644
              {
                  CharacterDatabasePreparedStatement* customStmt = CharacterDatabase.GetPreparedStatement(CHAR_REP_CHARACTER_CUSTOMIZATION);
 diff --git a/src/server/game/Server/WorldSession.h b/src/server/game/Server/WorldSession.h
-index 1571ed140..b569872a6 100644
+index 1571ed140b..b569872a6e 100644
 --- a/src/server/game/Server/WorldSession.h
 +++ b/src/server/game/Server/WorldSession.h
 @@ -392,6 +392,7 @@ protected:

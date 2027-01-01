@@ -1,4 +1,4 @@
-From d7a3f4f38873b83d13e0961d0ffa6efc1f3bb6a6 Mon Sep 17 00:00:00 2001
+From ded5f4b4a7ee7d159a4b347392a3d16065dd44ba Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Mon, 28 Dec 2026 09:43:09 +0800
 Subject: [PATCH] WIP: ACF-223H - group members get each other's quests in log
@@ -20,7 +20,7 @@ Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
  5 files changed, 67 insertions(+)
 
 diff --git a/src/server/game/Entities/Player/Player.cpp b/src/server/game/Entities/Player/Player.cpp
-index 50dff2bd9..58b5cc249 100644
+index 50dff2bd97..58b5cc2490 100644
 --- a/src/server/game/Entities/Player/Player.cpp
 +++ b/src/server/game/Entities/Player/Player.cpp
 @@ -12038,6 +12038,54 @@ void Player::SendUpdateToOutOfRangeGroupMembers()
@@ -87,7 +87,7 @@ index 50dff2bd9..58b5cc249 100644
  
  void Player::RemoveFromBattlegroundOrBattlefieldRaid()
 diff --git a/src/server/game/Entities/Player/Player.h b/src/server/game/Entities/Player/Player.h
-index 636078b48..1f63297cb 100644
+index 636078b48a..1f63297cb8 100644
 --- a/src/server/game/Entities/Player/Player.h
 +++ b/src/server/game/Entities/Player/Player.h
 @@ -1538,8 +1538,16 @@ public:
@@ -127,7 +127,7 @@ index 636078b48..1f63297cb 100644
      bool m_bPassOnGroupLoot;
  
 diff --git a/src/server/game/Entities/Player/PlayerUpdates.cpp b/src/server/game/Entities/Player/PlayerUpdates.cpp
-index e24aef66d..d25322005 100644
+index e24aef66dd..d253220059 100644
 --- a/src/server/game/Entities/Player/PlayerUpdates.cpp
 +++ b/src/server/game/Entities/Player/PlayerUpdates.cpp
 @@ -391,6 +391,7 @@ void Player::Update(uint32 p_time)
@@ -139,7 +139,7 @@ index e24aef66d..d25322005 100644
      Pet* pet = GetPet();
      if (pet && !pet->IsWithinDistInMap(this, GetMap()->GetVisibilityRange()) &&
 diff --git a/src/server/game/Groups/Group.cpp b/src/server/game/Groups/Group.cpp
-index f49c4b799..418614658 100644
+index f49c4b799d..4186146587 100644
 --- a/src/server/game/Groups/Group.cpp
 +++ b/src/server/game/Groups/Group.cpp
 @@ -540,6 +540,8 @@ bool Group::AddMember(Player* player, uint8 roles /* = 0 */)
@@ -152,7 +152,7 @@ index f49c4b799..418614658 100644
      _cancelHomebindIfInstance(player);
  
 diff --git a/src/server/game/Server/Protocol/Opcodes.h b/src/server/game/Server/Protocol/Opcodes.h
-index 537925fc9..51dfa5f79 100644
+index 537925fc94..51dfa5f792 100644
 --- a/src/server/game/Server/Protocol/Opcodes.h
 +++ b/src/server/game/Server/Protocol/Opcodes.h
 @@ -413,6 +413,8 @@ enum Opcodes : uint16

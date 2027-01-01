@@ -1,4 +1,4 @@
-From 4372c1e4e6abb473cdb0ec80068932fd703503da Mon Sep 17 00:00:00 2001
+From f22e561df18beaa6e2d603ef41079ab0d89aa0be Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Thu, 31 Dec 2026 19:21:53 +0800
 Subject: [PATCH] WIP: ACF-164C - Rockbiter Weapon ranks 5-10 last 30 minutes,
@@ -14,7 +14,7 @@ Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
  1 file changed, 6 insertions(+)
 
 diff --git a/src/server/game/Spells/SpellEffects.cpp b/src/server/game/Spells/SpellEffects.cpp
-index d05bc358c..5434e7f40 100644
+index d05bc358c5..5434e7f408 100644
 --- a/src/server/game/Spells/SpellEffects.cpp
 +++ b/src/server/game/Spells/SpellEffects.cpp
 @@ -3301,6 +3301,12 @@ void Spell::EffectEnchantItemTmp(SpellEffIndex effIndex)

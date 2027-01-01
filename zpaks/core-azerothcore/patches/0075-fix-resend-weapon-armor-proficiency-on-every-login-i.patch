@@ -1,4 +1,4 @@
-From 879c6ebc1672e5120f49d9a3b371e8f49157b347 Mon Sep 17 00:00:00 2001
+From b0ad04dfcdb9ed67fbf2e85467e2db96fea4b3e6 Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Tue, 15 Dec 2026 02:46:22 +0000
 Subject: [PATCH] fix: resend weapon/armor proficiency on every login, incl.
@@ -14,7 +14,7 @@ Claude-Session: https://claude.ai/code/session_01UHcJJTszCPe7S31Jed8ChX
  1 file changed, 8 insertions(+)
 
 diff --git a/src/server/game/Entities/Player/Player.cpp b/src/server/game/Entities/Player/Player.cpp
-index 5deb894c3..ffd9f783b 100644
+index 5deb894c38..ffd9f783b3 100644
 --- a/src/server/game/Entities/Player/Player.cpp
 +++ b/src/server/game/Entities/Player/Player.cpp
 @@ -11799,6 +11799,14 @@ void Player::SendInitialPacketsBeforeAddToMap()

@@ -1,4 +1,4 @@
-From c4bb39fff292792cd702a8e758403dbc1cd5dc8e Mon Sep 17 00:00:00 2001
+From 62ba973e8885ed78927d86e6069d7e5f37e6828a Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Thu, 31 Dec 2026 20:40:20 +0800
 Subject: [PATCH] WIP: ACF-164S - Stonebond Stoneclaw Totem no longer pulls
@@ -14,7 +14,7 @@ Claude-Session: https://claude.ai/code/session_01UHcJJTqnFCFj7mc2AgHcU2
  1 file changed, 6 insertions(+)
 
 diff --git a/src/server/scripts/Spells/spell_shaman.cpp b/src/server/scripts/Spells/spell_shaman.cpp
-index 109c6d1c1..2147b5d40 100644
+index 109c6d1c19..2147b5d403 100644
 --- a/src/server/scripts/Spells/spell_shaman.cpp
 +++ b/src/server/scripts/Spells/spell_shaman.cpp
 @@ -1320,6 +1320,12 @@ class spell_sha_stonebond : public SpellScript

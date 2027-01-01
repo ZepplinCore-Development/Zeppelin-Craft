@@ -1,4 +1,4 @@
-From aafd9b0da4aee6519c560442678b3682ee9f81df Mon Sep 17 00:00:00 2001
+From 28dc77ec469822bcd6a10f1d127483d6a350693d Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Sat, 27 Jun 2026 02:08:39 +0000
 Subject: [PATCH] feat(Core/Spells): Split Living Guardian script from F-164
@@ -13,7 +13,7 @@ commit into their own [F-164L] patch. No behaviour change.
  1 file changed, 25 insertions(+)
 
 diff --git a/src/server/scripts/Spells/spell_shaman.cpp b/src/server/scripts/Spells/spell_shaman.cpp
-index a9977ca98..872e5e0d0 100644
+index a9977ca984..872e5e0d00 100644
 --- a/src/server/scripts/Spells/spell_shaman.cpp
 +++ b/src/server/scripts/Spells/spell_shaman.cpp
 @@ -2275,6 +2275,30 @@ class spell_sha_thunderborne_leap : public SpellScript

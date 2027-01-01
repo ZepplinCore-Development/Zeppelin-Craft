@@ -1,4 +1,4 @@
-From dd4e50cf210f66d23d9b8b9d44717fd95c81d7e0 Mon Sep 17 00:00:00 2001
+From dad9d10e8db5f2e06a2745b4a9c8204226546bdd Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Tue, 6 Oct 2026 08:03:16 +0000
 Subject: [PATCH] CUSTOM: Server-side terrain swap for
@@ -30,7 +30,7 @@ Claude-Session: https://claude.ai/code/session_01FZSZZGNXFU6HXsk17qtuSK
  13 files changed, 313 insertions(+), 12 deletions(-)
 
 diff --git a/src/server/game/Globals/ObjectMgr.cpp b/src/server/game/Globals/ObjectMgr.cpp
-index 76ef20894..23c62c3a4 100644
+index 76ef208947..23c62c3a4a 100644
 --- a/src/server/game/Globals/ObjectMgr.cpp
 +++ b/src/server/game/Globals/ObjectMgr.cpp
 @@ -8640,6 +8640,29 @@ void ObjectMgr::LoadPhaseDefinitions()
@@ -64,7 +64,7 @@ index 76ef20894..23c62c3a4 100644
      LOG_INFO("server.loading", " ");
  }
 diff --git a/src/server/game/Globals/ObjectMgr.h b/src/server/game/Globals/ObjectMgr.h
-index f45f37456..98479d1ed 100644
+index f45f37456d..98479d1ed9 100644
 --- a/src/server/game/Globals/ObjectMgr.h
 +++ b/src/server/game/Globals/ObjectMgr.h
 @@ -1132,6 +1132,11 @@ public:
@@ -88,7 +88,7 @@ index f45f37456..98479d1ed 100644
      CacheVendorItemContainer _cacheVendorItemStore;
      std::unordered_map<uint32, Trainer::Trainer> _trainers;
 diff --git a/src/server/game/Grids/GridTerrainLoader.cpp b/src/server/game/Grids/GridTerrainLoader.cpp
-index 5b9598522..7350dd4be 100644
+index 5b95985228..7350dd4be1 100644
 --- a/src/server/game/Grids/GridTerrainLoader.cpp
 +++ b/src/server/game/Grids/GridTerrainLoader.cpp
 @@ -2,6 +2,7 @@
@@ -142,7 +142,7 @@ index 5b9598522..7350dd4be 100644
  {
      int const vmapLoadResult = _map->GetMapCollisionData().LoadVMapTile(_grid.GetX(), _grid.GetY());
 diff --git a/src/server/game/Grids/GridTerrainLoader.h b/src/server/game/Grids/GridTerrainLoader.h
-index 99b4b89ef..724f839ed 100644
+index 99b4b89ef2..724f839edd 100644
 --- a/src/server/game/Grids/GridTerrainLoader.h
 +++ b/src/server/game/Grids/GridTerrainLoader.h
 @@ -35,6 +35,7 @@ public:
@@ -154,7 +154,7 @@ index 99b4b89ef..724f839ed 100644
      void LoadMMap();
  
 diff --git a/src/server/game/Grids/MapGrid.h b/src/server/game/Grids/MapGrid.h
-index 99758a5dd..95d37d4f2 100644
+index 99758a5dd7..95d37d4f2c 100644
 --- a/src/server/game/Grids/MapGrid.h
 +++ b/src/server/game/Grids/MapGrid.h
 @@ -21,6 +21,8 @@
@@ -193,7 +193,7 @@ index 99758a5dd..95d37d4f2 100644
  
  #endif
 diff --git a/src/server/game/Maps/Map.cpp b/src/server/game/Maps/Map.cpp
-index 06e675ab5..e6660499b 100644
+index 06e675ab54..e6660499bb 100644
 --- a/src/server/game/Maps/Map.cpp
 +++ b/src/server/game/Maps/Map.cpp
 @@ -1141,6 +1141,39 @@ GridTerrainData* Map::GetGridTerrainData(float x, float y)
@@ -324,7 +324,7 @@ index 06e675ab5..e6660499b 100644
          {
              destZ = gridHeight + unit->GetHoverHeight();
 diff --git a/src/server/game/Maps/Map.h b/src/server/game/Maps/Map.h
-index 1edae34e8..e226c4354 100644
+index 1edae34e82..e226c4354b 100644
 --- a/src/server/game/Maps/Map.h
 +++ b/src/server/game/Maps/Map.h
 @@ -65,6 +65,7 @@ class InstanceMap;
@@ -363,7 +363,7 @@ index 1edae34e8..e226c4354 100644
      template<class T> void InitializeObject(T* obj);
      void AddCreatureToMoveList(Creature* c);
 diff --git a/src/server/game/Maps/MapCollisionData.cpp b/src/server/game/Maps/MapCollisionData.cpp
-index bdce5edb2..ba37183d1 100644
+index bdce5edb25..ba37183d13 100644
 --- a/src/server/game/Maps/MapCollisionData.cpp
 +++ b/src/server/game/Maps/MapCollisionData.cpp
 @@ -21,6 +21,7 @@
@@ -449,7 +449,7 @@ index bdce5edb2..ba37183d1 100644
 +    return nullptr;
 +}
 diff --git a/src/server/game/Maps/MapCollisionData.h b/src/server/game/Maps/MapCollisionData.h
-index bb8a3cdac..b43fa6355 100644
+index bb8a3cdaca..b43fa63553 100644
 --- a/src/server/game/Maps/MapCollisionData.h
 +++ b/src/server/game/Maps/MapCollisionData.h
 @@ -22,6 +22,8 @@
@@ -503,7 +503,7 @@ index bb8a3cdac..b43fa6355 100644
      DynamicVMapCollisionData _dynamicVMapData;
      StaticVMapCollisionData _staticVMapData;
 diff --git a/src/server/game/Maps/PhaseMgr.cpp b/src/server/game/Maps/PhaseMgr.cpp
-index 483d197f9..abfb14256 100644
+index 483d197f9b..abfb14256a 100644
 --- a/src/server/game/Maps/PhaseMgr.cpp
 +++ b/src/server/game/Maps/PhaseMgr.cpp
 @@ -47,3 +47,34 @@ void PhaseMgr::Recalculate()
@@ -542,7 +542,7 @@ index 483d197f9..abfb14256 100644
 +    return found;
 +}
 diff --git a/src/server/game/Maps/PhaseMgr.h b/src/server/game/Maps/PhaseMgr.h
-index 1c4535b06..3d118a807 100644
+index 1c4535b068..3d118a8074 100644
 --- a/src/server/game/Maps/PhaseMgr.h
 +++ b/src/server/game/Maps/PhaseMgr.h
 @@ -4,9 +4,10 @@
@@ -606,10 +606,10 @@ index 1c4535b06..3d118a807 100644
  {
  public:
 diff --git a/src/server/game/Movement/MovementGenerators/PathGenerator.cpp b/src/server/game/Movement/MovementGenerators/PathGenerator.cpp
-index fddbb29d7..ee1df8882 100644
+index c2332e914e..4c51f2482c 100644
 --- a/src/server/game/Movement/MovementGenerators/PathGenerator.cpp
 +++ b/src/server/game/Movement/MovementGenerators/PathGenerator.cpp
-@@ -167,6 +167,8 @@ bool PathGenerator::CalculatePath(float x, float y, float z, float destX, float
+@@ -169,6 +169,8 @@ bool PathGenerator::CalculatePath(float x, float y, float z, float destX, float
  
      _forceDestination = forceDest;
  
@@ -618,7 +618,7 @@ index fddbb29d7..ee1df8882 100644
      // make sure navMesh works - we can run on map w/o mmap
      // check if the start and end point have a .mmtile loaded (can we pass via not loaded tile on the way?)
      Unit const* _sourceUnit = _source->ToUnit();
-@@ -814,6 +816,57 @@ NavTerrain PathGenerator::GetNavTerrain(float x, float y, float z) const
+@@ -836,6 +838,57 @@ NavTerrain PathGenerator::GetNavTerrain(float x, float y, float z) const
      }
  }
  
@@ -677,10 +677,10 @@ index fddbb29d7..ee1df8882 100644
  {
      int tx = -1, ty = -1;
 diff --git a/src/server/game/Movement/MovementGenerators/PathGenerator.h b/src/server/game/Movement/MovementGenerators/PathGenerator.h
-index 56b55d2f9..fd005935b 100644
+index a2390152be..5c4853ca64 100644
 --- a/src/server/game/Movement/MovementGenerators/PathGenerator.h
 +++ b/src/server/game/Movement/MovementGenerators/PathGenerator.h
-@@ -162,6 +162,7 @@ class PathGenerator
+@@ -180,6 +180,7 @@ class PathGenerator
          dtPolyRef GetPathPolyByPosition(dtPolyRef const* polyPath, uint32 polyPathSize, float const* Point, float* Distance = nullptr) const;
          dtPolyRef GetPolyByLocation(float const* Point, float* Distance) const;
          [[nodiscard]] bool HaveTile(G3D::Vector3 const& p) const;

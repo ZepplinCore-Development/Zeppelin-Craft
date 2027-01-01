@@ -1,4 +1,4 @@
-From ca270f8042336cbec74f0ba0dc586f4ef6163dd0 Mon Sep 17 00:00:00 2001
+From 821bbb089122274406d9b8a8f3f002344df4b279 Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Sat, 22 Aug 2026 12:07:32 +0000
 Subject: [PATCH] fix: Restore the Super Booster Rocket Boots ride (I-340)
@@ -38,7 +38,7 @@ Claude-Session: https://claude.ai/code/session_01YGRhqBv1boBttY8FxeQfhX
  2 files changed, 129 insertions(+), 19 deletions(-)
 
 diff --git a/src/server/scripts/Custom/zeppelin_goblin_creatures.cpp b/src/server/scripts/Custom/zeppelin_goblin_creatures.cpp
-index 5fb0d2fba..53434cb94 100644
+index 5fb0d2fbae..53434cb946 100644
 --- a/src/server/scripts/Custom/zeppelin_goblin_creatures.cpp
 +++ b/src/server/scripts/Custom/zeppelin_goblin_creatures.cpp
 @@ -188,10 +188,23 @@ private:
@@ -85,7 +85,7 @@ index 5fb0d2fba..53434cb94 100644
  
      void UpdateAI(uint32 /*diff*/) override
 diff --git a/src/server/scripts/Custom/zeppelin_goblin_start.cpp b/src/server/scripts/Custom/zeppelin_goblin_start.cpp
-index d8f41db47..83f51040e 100644
+index d8f41db47b..83f51040ee 100644
 --- a/src/server/scripts/Custom/zeppelin_goblin_start.cpp
 +++ b/src/server/scripts/Custom/zeppelin_goblin_start.cpp
 @@ -21,30 +21,118 @@

@@ -1,4 +1,4 @@
-From c5b9cb6071c6aa02fc7a8b52142dbcba9b6a9ce2 Mon Sep 17 00:00:00 2001
+From 7a76276dd208579854f0ce4c633d4bae88695ea9 Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Sun, 27 Dec 2026 13:11:06 +0800
 Subject: [PATCH] WIP: ACI-636 - netherwing drake eats beside the carcass, not
@@ -14,7 +14,7 @@ Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
  1 file changed, 30 insertions(+), 13 deletions(-)
 
 diff --git a/src/server/scripts/Outland/zone_shadowmoon_valley.cpp b/src/server/scripts/Outland/zone_shadowmoon_valley.cpp
-index 754bf7136..62c80575d 100644
+index 754bf71367..62c80575da 100644
 --- a/src/server/scripts/Outland/zone_shadowmoon_valley.cpp
 +++ b/src/server/scripts/Outland/zone_shadowmoon_valley.cpp
 @@ -285,7 +285,7 @@ public:

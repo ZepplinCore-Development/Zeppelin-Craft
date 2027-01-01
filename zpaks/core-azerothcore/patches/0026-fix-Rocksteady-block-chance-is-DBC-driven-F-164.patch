@@ -1,4 +1,4 @@
-From 0581042ca2f4019b1067f89dae313040b8a63d68 Mon Sep 17 00:00:00 2001
+From 59f264adc36f71aff80ba10a175417065f88e7f8 Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Sat, 27 Jun 2026 14:32:36 +0000
 Subject: [PATCH] fix: Rocksteady block chance is DBC-driven (F-164)
@@ -16,7 +16,7 @@ Claude-Session: https://claude.ai/code/session_01K3Frjmskg8zE2Z5wUdzwd6
  1 file changed, 10 insertions(+), 16 deletions(-)
 
 diff --git a/src/server/scripts/Spells/spell_shaman.cpp b/src/server/scripts/Spells/spell_shaman.cpp
-index 47dd50c15..92429c3ec 100644
+index 47dd50c158..92429c3ec2 100644
 --- a/src/server/scripts/Spells/spell_shaman.cpp
 +++ b/src/server/scripts/Spells/spell_shaman.cpp
 @@ -1354,22 +1354,17 @@ class spell_sha_stonebond_pulse : public AuraScript

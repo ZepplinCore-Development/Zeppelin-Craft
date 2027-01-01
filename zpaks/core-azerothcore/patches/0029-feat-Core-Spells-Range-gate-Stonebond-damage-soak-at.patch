@@ -1,4 +1,4 @@
-From 5ccb0fca06e2526c4fe8a289a8f6e29b8fdbc9d9 Mon Sep 17 00:00:00 2001
+From 734fa2bc676b0730320a8d3eceb33f5eaab28b6d Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Sun, 28 Jun 2026 13:01:19 +0000
 Subject: [PATCH] feat(Core/Spells): Range-gate Stonebond damage soak at 30 yds
@@ -19,7 +19,7 @@ Co-Authored-By: Claude <noreply@anthropic.com>
  1 file changed, 27 insertions(+)
 
 diff --git a/src/server/scripts/Spells/spell_shaman.cpp b/src/server/scripts/Spells/spell_shaman.cpp
-index 92429c3ec..109c6d1c1 100644
+index 92429c3ec2..109c6d1c19 100644
 --- a/src/server/scripts/Spells/spell_shaman.cpp
 +++ b/src/server/scripts/Spells/spell_shaman.cpp
 @@ -1353,6 +1353,32 @@ class spell_sha_stonebond_pulse : public AuraScript

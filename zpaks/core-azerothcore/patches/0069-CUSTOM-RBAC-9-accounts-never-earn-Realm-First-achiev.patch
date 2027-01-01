@@ -1,4 +1,4 @@
-From 997cd2d1566398605b6273b509ce78d5782212e4 Mon Sep 17 00:00:00 2001
+From a43d529d01e03791a67d92d34bffb4bb39a9bbf8 Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Sun, 13 Dec 2026 05:26:11 +0000
 Subject: [PATCH] CUSTOM: RBAC 9 accounts never earn Realm First achievements
@@ -15,7 +15,7 @@ Claude-Session: https://claude.ai/code/session_01UHcJJRRC5i36KGmcMhcXyN
  1 file changed, 7 insertions(+)
 
 diff --git a/src/server/game/Achievements/AchievementMgr.cpp b/src/server/game/Achievements/AchievementMgr.cpp
-index 210d7818e..52f571b79 100644
+index 210d7818ec..52f571b796 100644
 --- a/src/server/game/Achievements/AchievementMgr.cpp
 +++ b/src/server/game/Achievements/AchievementMgr.cpp
 @@ -2293,6 +2293,13 @@ void AchievementMgr::CompletedAchievement(AchievementEntry const* achievement)

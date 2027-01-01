@@ -1,4 +1,4 @@
-From 64d7b3f47ec16128ce0fb82421c7971cebe2f509 Mon Sep 17 00:00:00 2001
+From 74be3b717462b10cd8f524e2e34e6f20b9524ee4 Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Thu, 31 Dec 2026 03:59:31 +0800
 Subject: [PATCH] WIP: ACI-569 - Edwin VanCleef: Fan of Knives, Heroic and
@@ -16,7 +16,7 @@ Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
 
 diff --git a/src/server/scripts/EasternKingdoms/Deadmines/boss_edwin_vancleef.cpp b/src/server/scripts/EasternKingdoms/Deadmines/boss_edwin_vancleef.cpp
 new file mode 100644
-index 000000000..3f263f9d1
+index 0000000000..3f263f9d1f
 --- /dev/null
 +++ b/src/server/scripts/EasternKingdoms/Deadmines/boss_edwin_vancleef.cpp
 @@ -0,0 +1,227 @@
@@ -248,7 +248,7 @@ index 000000000..3f263f9d1
 +    RegisterCreatureAIWithFactory(boss_edwin_vancleef, GetDeadminesAI);
 +}
 diff --git a/src/server/scripts/EasternKingdoms/eastern_kingdoms_script_loader.cpp b/src/server/scripts/EasternKingdoms/eastern_kingdoms_script_loader.cpp
-index 2331cb4f1..6d80e8b62 100644
+index 2331cb4f10..6d80e8b621 100644
 --- a/src/server/scripts/EasternKingdoms/eastern_kingdoms_script_loader.cpp
 +++ b/src/server/scripts/EasternKingdoms/eastern_kingdoms_script_loader.cpp
 @@ -63,6 +63,7 @@ void AddSC_boss_nefarian();

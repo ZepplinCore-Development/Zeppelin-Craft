@@ -1,4 +1,4 @@
-From 917e4ae82c14bf69e6108aa104bc8b12303fac5b Mon Sep 17 00:00:00 2001
+From 6c45df65220759cb097672dc9134e2c325bfa1c8 Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Wed, 29 Jul 2026 23:58:21 +0000
 Subject: [PATCH] fix: Monkey Business bananas credit any target (I-281)
@@ -35,7 +35,7 @@ Co-Authored-By: Claude <noreply@anthropic.com>
  1 file changed, 3 insertions(+), 3 deletions(-)
 
 diff --git a/src/server/scripts/Custom/zeppelin_goblin_start.cpp b/src/server/scripts/Custom/zeppelin_goblin_start.cpp
-index 5def761d8..379d60148 100644
+index 5def761d8f..379d601481 100644
 --- a/src/server/scripts/Custom/zeppelin_goblin_start.cpp
 +++ b/src/server/scripts/Custom/zeppelin_goblin_start.cpp
 @@ -22,12 +22,10 @@

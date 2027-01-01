@@ -1,4 +1,4 @@
-From 6dfb8d4abbefc02d5af01b31da88759cf76b1cfa Mon Sep 17 00:00:00 2001
+From 090bdc67b54ef061d1907912741e2aca4e3f1948 Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Wed, 30 Dec 2026 14:09:52 +0800
 Subject: [PATCH] WIP: ACI-569 - Cookie: Rotten Ingredients, Mythic
@@ -14,7 +14,7 @@ Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
  1 file changed, 303 insertions(+), 32 deletions(-)
 
 diff --git a/src/server/scripts/EasternKingdoms/Deadmines/boss_cookie.cpp b/src/server/scripts/EasternKingdoms/Deadmines/boss_cookie.cpp
-index f901197c9..8e1b7c020 100644
+index f901197c92..8e1b7c0205 100644
 --- a/src/server/scripts/EasternKingdoms/Deadmines/boss_cookie.cpp
 +++ b/src/server/scripts/EasternKingdoms/Deadmines/boss_cookie.cpp
 @@ -18,6 +18,8 @@

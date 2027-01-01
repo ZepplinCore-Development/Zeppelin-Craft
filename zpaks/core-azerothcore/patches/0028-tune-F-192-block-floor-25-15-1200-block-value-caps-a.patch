@@ -1,4 +1,4 @@
-From c8ba07c9ef80795cf5b56d1efe0dd3838a125f1b Mon Sep 17 00:00:00 2001
+From 855f253d55cdbc188838f893d0ae81f6c97d4efa Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Sun, 28 Jun 2026 02:37:17 +0000
 Subject: [PATCH] tune: F-192 block floor 25%->15% (1200 block value caps at
@@ -15,10 +15,10 @@ Claude-Session: https://claude.ai/code/session_01K3Frjmskg8zE2Z5wUdzwd6
  1 file changed, 2 insertions(+), 2 deletions(-)
 
 diff --git a/src/server/apps/worldserver/worldserver.conf.dist b/src/server/apps/worldserver/worldserver.conf.dist
-index def7d8bd9..fd72dc59e 100644
+index 58eb403f20..ce3870382c 100644
 --- a/src/server/apps/worldserver/worldserver.conf.dist
 +++ b/src/server/apps/worldserver/worldserver.conf.dist
-@@ -5104,12 +5104,12 @@ Respawn.ForceCompatibilityMode = 0
+@@ -5106,12 +5106,12 @@ Respawn.ForceCompatibilityMode = 0
  #                     re-tune (Bulwark / Critical Block -> 10/20/30).
  #        Default:     0
  #

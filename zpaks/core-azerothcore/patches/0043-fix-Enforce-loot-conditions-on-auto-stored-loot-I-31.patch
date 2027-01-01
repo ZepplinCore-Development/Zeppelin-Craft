@@ -1,4 +1,4 @@
-From c3e98df347c345302c0b281121b7b5c7baca6a37 Mon Sep 17 00:00:00 2001
+From 6921b33b4a08fa61297ffa2b4847564c02b11b8c Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Sat, 8 Aug 2026 11:45:45 +0000
 Subject: [PATCH] fix: Enforce loot conditions on auto-stored loot (I-314)
@@ -21,7 +21,7 @@ Co-Authored-By: Claude <noreply@anthropic.com>
  2 files changed, 11 insertions(+)
 
 diff --git a/src/server/game/Entities/Player/Player.cpp b/src/server/game/Entities/Player/Player.cpp
-index 386bd3f53..1a62a17b2 100644
+index 386bd3f53d..1a62a17b2b 100644
 --- a/src/server/game/Entities/Player/Player.cpp
 +++ b/src/server/game/Entities/Player/Player.cpp
 @@ -13967,6 +13967,14 @@ void Player::AutoStoreLoot(uint8 bag, uint8 slot, uint32 loot_id, LootStore cons
@@ -40,7 +40,7 @@ index 386bd3f53..1a62a17b2 100644
          InventoryResult msg = CanStoreNewItem(bag, slot, dest, lootItem->itemid, lootItem->count);
          if (msg != EQUIP_ERR_OK && slot != NULL_SLOT)
 diff --git a/src/server/game/Groups/Group.cpp b/src/server/game/Groups/Group.cpp
-index 2791fbcfa..c94c4c921 100644
+index 2791fbcfa5..c94c4c921e 100644
 --- a/src/server/game/Groups/Group.cpp
 +++ b/src/server/game/Groups/Group.cpp
 @@ -1871,6 +1871,9 @@ void Group::CountTheRoll(Rolls::iterator rollI)

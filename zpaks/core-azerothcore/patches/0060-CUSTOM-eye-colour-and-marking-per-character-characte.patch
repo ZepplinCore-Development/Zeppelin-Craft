@@ -1,4 +1,4 @@
-From 0e1ff6ffdcd4b461a3a25044c8c04c76e3dbe003 Mon Sep 17 00:00:00 2001
+From 386f54816645765dd9e5276cf4aab830bc441fa4 Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Thu, 22 Oct 2026 04:55:44 +0000
 Subject: [PATCH] CUSTOM: eye colour and marking per character -
@@ -23,7 +23,7 @@ Claude-Session: https://claude.ai/code/session_01URnr7tKsFMZq4VFsSKkj3S
  8 files changed, 71 insertions(+), 5 deletions(-)
 
 diff --git a/src/server/database/Database/Implementation/CharacterDatabase.cpp b/src/server/database/Database/Implementation/CharacterDatabase.cpp
-index 31f8b3b5d..5006d7eeb 100644
+index 31f8b3b5d4..5006d7eeb6 100644
 --- a/src/server/database/Database/Implementation/CharacterDatabase.cpp
 +++ b/src/server/database/Database/Implementation/CharacterDatabase.cpp
 @@ -41,14 +41,19 @@ void CharacterDatabaseConnection::DoPrepareStatements()
@@ -63,7 +63,7 @@ index 31f8b3b5d..5006d7eeb 100644
  
  CharacterDatabaseConnection::CharacterDatabaseConnection(MySQLConnectionInfo& connInfo) : MySQLConnection(connInfo)
 diff --git a/src/server/database/Database/Implementation/CharacterDatabase.h b/src/server/database/Database/Implementation/CharacterDatabase.h
-index b96be8d9c..a24c010c3 100644
+index b96be8d9cd..a24c010c3c 100644
 --- a/src/server/database/Database/Implementation/CharacterDatabase.h
 +++ b/src/server/database/Database/Implementation/CharacterDatabase.h
 @@ -559,6 +559,11 @@ enum CharacterDatabaseStatements : uint32
@@ -79,7 +79,7 @@ index b96be8d9c..a24c010c3 100644
  };
  
 diff --git a/src/server/game/Entities/Object/Updates/UpdateFieldFlags.cpp b/src/server/game/Entities/Object/Updates/UpdateFieldFlags.cpp
-index 63a43ff8b..b9ffa1e08 100644
+index 63a43ff8b1..b9ffa1e089 100644
 --- a/src/server/game/Entities/Object/Updates/UpdateFieldFlags.cpp
 +++ b/src/server/game/Entities/Object/Updates/UpdateFieldFlags.cpp
 @@ -308,7 +308,7 @@ uint32 UnitUpdateFieldFlags[PLAYER_END] =
@@ -92,7 +92,7 @@ index 63a43ff8b..b9ffa1e08 100644
      UF_FLAG_PUBLIC,                                         // PLAYER_DUEL_ARBITER+1
      UF_FLAG_PUBLIC,                                         // PLAYER_FLAGS
 diff --git a/src/server/game/Entities/Player/Player.cpp b/src/server/game/Entities/Player/Player.cpp
-index 6f15db75a..725a85926 100644
+index 6f15db75af..725a85926b 100644
 --- a/src/server/game/Entities/Player/Player.cpp
 +++ b/src/server/game/Entities/Player/Player.cpp
 @@ -4170,6 +4170,10 @@ void Player::DeleteFromDB(ObjectGuid::LowType lowGuid, uint32 accountId, bool up
@@ -107,7 +107,7 @@ index 6f15db75a..725a85926 100644
                  stmt->SetData(0, lowGuid);
                  trans->Append(stmt);
 diff --git a/src/server/game/Entities/Player/Player.h b/src/server/game/Entities/Player/Player.h
-index f3c7ed07a..b78cc625c 100644
+index f3c7ed07a3..b78cc625c0 100644
 --- a/src/server/game/Entities/Player/Player.h
 +++ b/src/server/game/Entities/Player/Player.h
 @@ -881,6 +881,7 @@ enum PlayerLoginQueryIndex
@@ -119,7 +119,7 @@ index f3c7ed07a..b78cc625c 100644
  };
  
 diff --git a/src/server/game/Entities/Player/PlayerStorage.cpp b/src/server/game/Entities/Player/PlayerStorage.cpp
-index 00e2c0d40..65d145f7c 100644
+index 00e2c0d404..65d145f7c5 100644
 --- a/src/server/game/Entities/Player/PlayerStorage.cpp
 +++ b/src/server/game/Entities/Player/PlayerStorage.cpp
 @@ -5124,6 +5124,17 @@ bool Player::LoadFromDB(ObjectGuid playerGuid, CharacterDatabaseQueryHolder cons
@@ -141,7 +141,7 @@ index 00e2c0d40..65d145f7c 100644
      SetByteValue(PLAYER_BYTES_3, 0, fields[5].Get<uint8>());
      SetByteValue(PLAYER_BYTES_3, 1, fields[54].Get<uint8>());
 diff --git a/src/server/game/Handlers/CharacterHandler.cpp b/src/server/game/Handlers/CharacterHandler.cpp
-index 77f7d0d53..7b88045ba 100644
+index 77f7d0d53a..7b88045bac 100644
 --- a/src/server/game/Handlers/CharacterHandler.cpp
 +++ b/src/server/game/Handlers/CharacterHandler.cpp
 @@ -217,6 +217,11 @@ bool LoginQueryHolder::Initialize()
@@ -218,7 +218,7 @@ index 77f7d0d53..7b88045ba 100644
  
              LoginDatabasePreparedStatement* stmt = LoginDatabase.GetPreparedStatement(LOGIN_REP_REALM_CHARACTERS);
 diff --git a/src/server/game/Server/WorldSession.h b/src/server/game/Server/WorldSession.h
-index 5dc2644e5..68f525f1b 100644
+index 5dc2644e5a..68f525f1ba 100644
 --- a/src/server/game/Server/WorldSession.h
 +++ b/src/server/game/Server/WorldSession.h
 @@ -388,6 +388,9 @@ protected:

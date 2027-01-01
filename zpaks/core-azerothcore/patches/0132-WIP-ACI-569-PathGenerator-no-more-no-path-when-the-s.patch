@@ -1,4 +1,4 @@
-From bbeb6f397768b6c5471a624722f0b1e4604e0eab Mon Sep 17 00:00:00 2001
+From c210ca4fcf8ad99a04172729decccb9c9643b926 Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Wed, 30 Dec 2026 10:59:21 +0800
 Subject: [PATCH] WIP: ACI-569 - PathGenerator: no more "no path" when the
@@ -15,10 +15,10 @@ Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
  2 files changed, 60 insertions(+)
 
 diff --git a/src/server/game/Movement/MovementGenerators/PathGenerator.cpp b/src/server/game/Movement/MovementGenerators/PathGenerator.cpp
-index ee1df8882..ac6621922 100644
+index 4c51f2482c..e8f591540a 100644
 --- a/src/server/game/Movement/MovementGenerators/PathGenerator.cpp
 +++ b/src/server/game/Movement/MovementGenerators/PathGenerator.cpp
-@@ -650,6 +650,11 @@ void PathGenerator::BuildPointPath(float const* startPoint, float const* endPoin
+@@ -652,6 +652,11 @@ void PathGenerator::BuildPointPath(float const* startPoint, float const* endPoin
              pathPoints,         // [out] path corner points
              (int*)&pointCount,
              _pointPathLimit);    // maximum number of points
@@ -30,7 +30,7 @@ index ee1df8882..ac6621922 100644
      }
  
      // Special case with start and end positions very close to each other
-@@ -720,6 +725,59 @@ void PathGenerator::BuildPointPath(float const* startPoint, float const* endPoin
+@@ -722,6 +727,59 @@ void PathGenerator::BuildPointPath(float const* startPoint, float const* endPoin
      }
  }
  
@@ -91,10 +91,10 @@ index ee1df8882..ac6621922 100644
  {
      bool const snapBladeEdgeArenaRopes = _source->GetMapId() == MAP_BLADES_EDGE_ARENA;
 diff --git a/src/server/game/Movement/MovementGenerators/PathGenerator.h b/src/server/game/Movement/MovementGenerators/PathGenerator.h
-index fd005935b..43086e217 100644
+index 5c4853ca64..7e9aa66983 100644
 --- a/src/server/game/Movement/MovementGenerators/PathGenerator.h
 +++ b/src/server/game/Movement/MovementGenerators/PathGenerator.h
-@@ -179,6 +179,8 @@ class PathGenerator
+@@ -197,6 +197,8 @@ class PathGenerator
          dtStatus FindSmoothPath(float const* startPos, float const* endPos,
                                dtPolyRef const* polyPath, uint32 polyPathSize,
                                float* smoothPath, int* smoothPathSize, uint32 smoothPathMaxSize);

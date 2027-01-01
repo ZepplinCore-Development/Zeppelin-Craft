@@ -1,4 +1,4 @@
-From 1434a242a5649659dc1babfb02dca21e8c6d536e Mon Sep 17 00:00:00 2001
+From 9e1a25a754b45e1bb40ddf9302006e4de31386ae Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Wed, 30 Dec 2026 05:02:14 +0800
 Subject: [PATCH] WIP: ACI-572 - Doom'rel ends his engagement on evade, so
@@ -14,7 +14,7 @@ Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
  1 file changed, 3 insertions(+), 2 deletions(-)
 
 diff --git a/src/server/scripts/EasternKingdoms/BlackrockMountain/BlackrockDepths/boss_tomb_of_seven.cpp b/src/server/scripts/EasternKingdoms/BlackrockMountain/BlackrockDepths/boss_tomb_of_seven.cpp
-index 2600b34e8..0604dfff3 100644
+index 2600b34e8d..0604dfff34 100644
 --- a/src/server/scripts/EasternKingdoms/BlackrockMountain/BlackrockDepths/boss_tomb_of_seven.cpp
 +++ b/src/server/scripts/EasternKingdoms/BlackrockMountain/BlackrockDepths/boss_tomb_of_seven.cpp
 @@ -119,7 +119,7 @@ struct boss_doomrel : public ScriptedAI

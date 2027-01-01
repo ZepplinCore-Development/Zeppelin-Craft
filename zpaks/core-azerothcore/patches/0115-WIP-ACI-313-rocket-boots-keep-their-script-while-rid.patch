@@ -1,4 +1,4 @@
-From b0a8a1e010f67670404b2c7540641c974b4a74be Mon Sep 17 00:00:00 2001
+From 14f05430d2a0e49adba4b1be1c6545543405163f Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Mon, 28 Dec 2026 03:04:40 +0800
 Subject: [PATCH] WIP: ACI-313 - rocket boots keep their script while ridden,
@@ -15,7 +15,7 @@ Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
  2 files changed, 17 insertions(+), 31 deletions(-)
 
 diff --git a/src/server/scripts/Custom/zeppelin_goblin_creatures.cpp b/src/server/scripts/Custom/zeppelin_goblin_creatures.cpp
-index 49887b63e..cdea35142 100644
+index 49887b63e0..cdea351427 100644
 --- a/src/server/scripts/Custom/zeppelin_goblin_creatures.cpp
 +++ b/src/server/scripts/Custom/zeppelin_goblin_creatures.cpp
 @@ -198,32 +198,24 @@ private:
@@ -101,7 +101,7 @@ index 49887b63e..cdea35142 100644
          }
      }
 diff --git a/src/server/scripts/Custom/zeppelin_goblin_start.cpp b/src/server/scripts/Custom/zeppelin_goblin_start.cpp
-index 3968ac574..774a539c9 100644
+index 3968ac574f..774a539c98 100644
 --- a/src/server/scripts/Custom/zeppelin_goblin_start.cpp
 +++ b/src/server/scripts/Custom/zeppelin_goblin_start.cpp
 @@ -110,6 +110,7 @@ class spell_zep_q24942_zombies_booster : public SpellScript

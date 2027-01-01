@@ -1,4 +1,4 @@
-From 2e6148e8d4e38f782449b0718daea1cb2b832a77 Mon Sep 17 00:00:00 2001
+From a4e02cd9b3c6c5b19c9189526a70ce771c5aaf42 Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Sat, 26 Dec 2026 10:42:23 +0800
 Subject: [PATCH] WIP: ACI-618 - a looted zone rare respawns spawntimesecs
@@ -13,7 +13,7 @@ Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
  3 files changed, 20 insertions(+), 1 deletion(-)
 
 diff --git a/src/server/game/Entities/Creature/Creature.cpp b/src/server/game/Entities/Creature/Creature.cpp
-index 70a5d7ec5..0aff747ce 100644
+index 70a5d7ec56..0aff747ce1 100644
 --- a/src/server/game/Entities/Creature/Creature.cpp
 +++ b/src/server/game/Entities/Creature/Creature.cpp
 @@ -52,6 +52,7 @@
@@ -41,7 +41,7 @@ index 70a5d7ec5..0aff747ce 100644
  
  uint8 Creature::getLevelForTarget(WorldObject const* target) const
 diff --git a/src/server/game/Pools/ZepRares.cpp b/src/server/game/Pools/ZepRares.cpp
-index 1353e08a0..119b75f68 100644
+index 1353e08a09..119b75f68c 100644
 --- a/src/server/game/Pools/ZepRares.cpp
 +++ b/src/server/game/Pools/ZepRares.cpp
 @@ -231,6 +231,11 @@ uint32 ZepRares::ZoneOfPool(uint32 poolId)
@@ -57,7 +57,7 @@ index 1353e08a0..119b75f68 100644
  {
      uint32 zoneId = ZoneOfPool(zonePool);
 diff --git a/src/server/game/Pools/ZepRares.h b/src/server/game/Pools/ZepRares.h
-index a32dcb0c4..15ac94bbe 100644
+index a32dcb0c46..15ac94bbe4 100644
 --- a/src/server/game/Pools/ZepRares.h
 +++ b/src/server/game/Pools/ZepRares.h
 @@ -3,7 +3,8 @@

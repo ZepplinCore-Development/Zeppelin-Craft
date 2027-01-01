@@ -8,8 +8,8 @@
   "dbc_source": "mpq/source-assets/DBFilesClient",
   "acore": {
     "module": "azerothcore",
-    "source": "https://github.com/azerothcore/azerothcore-wotlk.git",
-    "branch": "master",
+    "source": "https://github.com/mod-playerbots/azerothcore-wotlk.git",
+    "branch": "Playerbot",
     "patch_mode": "granular"
   },
   "sql_path": "../Zeppelin-Core/data/sql/base/db_world",

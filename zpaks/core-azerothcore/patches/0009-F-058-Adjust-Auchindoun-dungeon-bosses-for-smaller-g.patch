@@ -1,4 +1,4 @@
-From 7ebbeeb5a987e4ddbfa6e430908042b743ed9d2c Mon Sep 17 00:00:00 2001
+From 045b0b21cbeea84def06506dc947ce3c569dedcf Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Fri, 30 Jan 2026 12:17:18 +0000
 Subject: [PATCH] F-058: Adjust Auchindoun dungeon bosses for smaller groups
@@ -20,7 +20,7 @@ Co-Authored-By: Claude <noreply@anthropic.com>
  3 files changed, 7 insertions(+), 5 deletions(-)
 
 diff --git a/src/server/scripts/Outland/Auchindoun/AuchenaiCrypts/boss_exarch_maladaar.cpp b/src/server/scripts/Outland/Auchindoun/AuchenaiCrypts/boss_exarch_maladaar.cpp
-index c753b4657..27bfe548e 100644
+index c753b46571..27bfe548ee 100644
 --- a/src/server/scripts/Outland/Auchindoun/AuchenaiCrypts/boss_exarch_maladaar.cpp
 +++ b/src/server/scripts/Outland/Auchindoun/AuchenaiCrypts/boss_exarch_maladaar.cpp
 @@ -46,7 +46,7 @@ enum Spells
@@ -42,7 +42,7 @@ index c753b4657..27bfe548e 100644
                      });
                      break;
 diff --git a/src/server/scripts/Outland/Auchindoun/ManaTombs/boss_nexusprince_shaffar.cpp b/src/server/scripts/Outland/Auchindoun/ManaTombs/boss_nexusprince_shaffar.cpp
-index 6b16391dc..d386f5b93 100644
+index 6b16391dca..d386f5b93a 100644
 --- a/src/server/scripts/Outland/Auchindoun/ManaTombs/boss_nexusprince_shaffar.cpp
 +++ b/src/server/scripts/Outland/Auchindoun/ManaTombs/boss_nexusprince_shaffar.cpp
 @@ -79,14 +79,16 @@ struct boss_nexusprince_shaffar : public BossAI
@@ -65,7 +65,7 @@ index 6b16391dc..d386f5b93 100644
          {
              DoCastVictim(RAND(SPELL_FROSTBOLT, SPELL_FIREBALL));
 diff --git a/src/server/scripts/Outland/Auchindoun/ManaTombs/boss_pandemonius.cpp b/src/server/scripts/Outland/Auchindoun/ManaTombs/boss_pandemonius.cpp
-index 04fc2baa3..76ba42b85 100644
+index 04fc2baa3c..76ba42b85f 100644
 --- a/src/server/scripts/Outland/Auchindoun/ManaTombs/boss_pandemonius.cpp
 +++ b/src/server/scripts/Outland/Auchindoun/ManaTombs/boss_pandemonius.cpp
 @@ -50,7 +50,7 @@ float const ROOM_PULL_RANGE    = 70.0f;

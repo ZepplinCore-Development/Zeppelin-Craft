@@ -1,4 +1,4 @@
-From a8e1ec369d55d88f634c54698bff77efd56c112a Mon Sep 17 00:00:00 2001
+From 45feed1b1acfae5334942ae7d4ef627e1e7b43d1 Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Sun, 27 Dec 2026 22:32:49 +0800
 Subject: [PATCH] WIP: ACF-233 - tool bag: inventory slots 150-165 for class 5,
@@ -27,7 +27,7 @@ Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
  10 files changed, 243 insertions(+), 25 deletions(-)
 
 diff --git a/src/server/game/Entities/Item/ItemTemplate.h b/src/server/game/Entities/Item/ItemTemplate.h
-index b5e915ffd..b2b54718a 100644
+index b5e915ffd0..b2b54718ad 100644
 --- a/src/server/game/Entities/Item/ItemTemplate.h
 +++ b/src/server/game/Entities/Item/ItemTemplate.h
 @@ -405,6 +405,7 @@ enum ItemSubclassArmor
@@ -47,7 +47,7 @@ index b5e915ffd..b2b54718a 100644
      [[nodiscard]] bool IsTemporary() const { return Duration > 0; }
  
 diff --git a/src/server/game/Entities/Object/Updates/UpdateFieldFlags.cpp b/src/server/game/Entities/Object/Updates/UpdateFieldFlags.cpp
-index 394b78ffa..d4af9808c 100644
+index 394b78ffa0..d4af9808c0 100644
 --- a/src/server/game/Entities/Object/Updates/UpdateFieldFlags.cpp
 +++ b/src/server/game/Entities/Object/Updates/UpdateFieldFlags.cpp
 @@ -1862,6 +1862,39 @@ uint32 UnitUpdateFieldFlags[PLAYER_END] =
@@ -91,7 +91,7 @@ index 394b78ffa..d4af9808c 100644
  
  uint32 GameObjectUpdateFieldFlags[GAMEOBJECT_END] =
 diff --git a/src/server/game/Entities/Object/Updates/UpdateFields.h b/src/server/game/Entities/Object/Updates/UpdateFields.h
-index aa2c8c471..93be90cb2 100644
+index aa2c8c471a..93be90cb2f 100644
 --- a/src/server/game/Entities/Object/Updates/UpdateFields.h
 +++ b/src/server/game/Entities/Object/Updates/UpdateFields.h
 @@ -392,7 +392,12 @@ enum EUnitFields
@@ -109,7 +109,7 @@ index aa2c8c471..93be90cb2 100644
  
  enum EGameObjectFields
 diff --git a/src/server/game/Entities/Player/Player.cpp b/src/server/game/Entities/Player/Player.cpp
-index 455f22746..11d508d81 100644
+index 455f227462..11d508d819 100644
 --- a/src/server/game/Entities/Player/Player.cpp
 +++ b/src/server/game/Entities/Player/Player.cpp
 @@ -174,7 +174,8 @@ Player::Player(WorldSession* session): Unit(), m_mover(this), _cinematicMgr(*thi
@@ -152,7 +152,7 @@ index 455f22746..11d508d81 100644
      {
          Bag* bag = GetBagByPos(i);
 diff --git a/src/server/game/Entities/Player/Player.h b/src/server/game/Entities/Player/Player.h
-index efefee87a..50d25960a 100644
+index efefee87a4..50d25960ae 100644
 --- a/src/server/game/Entities/Player/Player.h
 +++ b/src/server/game/Entities/Player/Player.h
 @@ -640,7 +640,7 @@ enum PlayerSlots
@@ -194,7 +194,7 @@ index efefee87a..50d25960a 100644
      void SendBuyError(BuyResult msg, Creature* creature, uint32 item, uint32 param);
      void SendSellError(SellResult msg, Creature* creature, ObjectGuid guid, uint32 param);
 diff --git a/src/server/game/Entities/Player/PlayerStorage.cpp b/src/server/game/Entities/Player/PlayerStorage.cpp
-index 99cd55582..644b9a1e1 100644
+index 99cd555826..644b9a1e19 100644
 --- a/src/server/game/Entities/Player/PlayerStorage.cpp
 +++ b/src/server/game/Entities/Player/PlayerStorage.cpp
 @@ -305,7 +305,7 @@ InventoryResult Player::CanUnequipItems(uint32 item, uint32 count) const
@@ -569,10 +569,10 @@ index 99cd55582..644b9a1e1 100644
          while (!problematicItems.empty())
          {
 diff --git a/src/server/game/Entities/Unit/Unit.cpp b/src/server/game/Entities/Unit/Unit.cpp
-index cc0d4a9bb..23db0b6eb 100644
+index bc787b00b9..5f756f4253 100644
 --- a/src/server/game/Entities/Unit/Unit.cpp
 +++ b/src/server/game/Entities/Unit/Unit.cpp
-@@ -16825,10 +16825,15 @@ void Unit::BuildValuesUpdate(uint8 updateType, ByteBuffer* data, Player* target)
+@@ -16824,10 +16824,15 @@ void Unit::BuildValuesUpdate(uint8 updateType, ByteBuffer* data, Player* target)
  
      ByteBuffer fieldBuffer(400);
  
@@ -591,7 +591,7 @@ index cc0d4a9bb..23db0b6eb 100644
          if (_fieldNotifyFlags & flags[index] ||
                  ((flags[index] & visibleFlag) & UF_FLAG_SPECIAL_INFO) ||
 diff --git a/src/server/game/Handlers/CharacterHandler.cpp b/src/server/game/Handlers/CharacterHandler.cpp
-index d4f51dc8b..dce0c8a05 100644
+index d4f51dc8b0..dce0c8a05f 100644
 --- a/src/server/game/Handlers/CharacterHandler.cpp
 +++ b/src/server/game/Handlers/CharacterHandler.cpp
 @@ -887,6 +887,12 @@ void WorldSession::HandlePlayerLoginOpcode(WorldPacket& recvData)
@@ -623,7 +623,7 @@ index d4f51dc8b..dce0c8a05 100644
              while (sess->GetPlayer() && (sess->GetPlayer()->IsBeingTeleportedFar() || (sess->GetPlayer()->IsInWorld() && sess->GetPlayer()->IsBeingTeleportedNear())))
              {
 diff --git a/src/server/game/Server/WorldSession.h b/src/server/game/Server/WorldSession.h
-index 9fa18eef6..57ab955a3 100644
+index 9fa18eef6c..57ab955a3c 100644
 --- a/src/server/game/Server/WorldSession.h
 +++ b/src/server/game/Server/WorldSession.h
 @@ -472,6 +472,8 @@ public:
@@ -644,7 +644,7 @@ index 9fa18eef6..57ab955a3 100644
      LocaleConstant m_sessionDbcLocale;
      LocaleConstant m_sessionDbLocaleIndex;
 diff --git a/src/server/scripts/Commands/cs_reset.cpp b/src/server/scripts/Commands/cs_reset.cpp
-index bc61aa5e0..2848fa4b3 100644
+index bc61aa5e09..2848fa4b3a 100644
 --- a/src/server/scripts/Commands/cs_reset.cpp
 +++ b/src/server/scripts/Commands/cs_reset.cpp
 @@ -564,6 +564,16 @@ private:

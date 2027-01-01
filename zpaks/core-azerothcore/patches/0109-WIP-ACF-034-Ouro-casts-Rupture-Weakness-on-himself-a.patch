@@ -1,4 +1,4 @@
-From 24abfe76355b5222e5548e82ed170e61b4369e13 Mon Sep 17 00:00:00 2001
+From 09274eaf4e8933aa985a05a423116c3b299a73a2 Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Sun, 27 Dec 2026 01:11:17 +0800
 Subject: [PATCH] WIP: ACF-034 - Ouro casts Rupture Weakness on himself as he
@@ -14,7 +14,7 @@ Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
  1 file changed, 3 insertions(+)
 
 diff --git a/src/server/scripts/Kalimdor/TempleOfAhnQiraj/boss_ouro.cpp b/src/server/scripts/Kalimdor/TempleOfAhnQiraj/boss_ouro.cpp
-index 8aca32834..689874264 100644
+index 8aca328345..6898742644 100644
 --- a/src/server/scripts/Kalimdor/TempleOfAhnQiraj/boss_ouro.cpp
 +++ b/src/server/scripts/Kalimdor/TempleOfAhnQiraj/boss_ouro.cpp
 @@ -34,6 +34,7 @@ enum Spells

@@ -541,6 +541,10 @@ def get_zpak_sql_paths(craft_root: Path, zpak_name: str, manifest: Dict) -> List
         updates_dir = (craft_root / manifest['sql_updates_path']).resolve()
         if updates_dir.exists():
             sql_paths.append((updates_dir, 'updates'))
+    if 'sql_chars_path' in manifest:
+        chars_base = (craft_root / manifest['sql_chars_path']).resolve()
+        if chars_base.exists():
+            sql_paths.append((chars_base, 'chars_base'))
     if 'sql_chars_updates_path' in manifest:
         chars_dir = (craft_root / manifest['sql_chars_updates_path']).resolve()
         if chars_dir.exists():

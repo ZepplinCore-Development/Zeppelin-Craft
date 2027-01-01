@@ -1,4 +1,4 @@
-From 3f5f306873a708a916a930fcd1adaf56c57c49cb Mon Sep 17 00:00:00 2001
+From b77ad64a4a52231b6ba631ba9ff7602369bc223d Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Sun, 14 Jun 2026 10:39:34 +0000
 Subject: [PATCH] feat(Core/Loot): Add Loot::AddNonNormalLootItemFor for AoE
@@ -19,7 +19,7 @@ Co-Authored-By: Claude <noreply@anthropic.com>
  2 files changed, 34 insertions(+)
 
 diff --git a/src/server/game/Loot/LootMgr.cpp b/src/server/game/Loot/LootMgr.cpp
-index 269a6df97..2358c97b1 100644
+index 269a6df974..2358c97b1b 100644
 --- a/src/server/game/Loot/LootMgr.cpp
 +++ b/src/server/game/Loot/LootMgr.cpp
 @@ -1030,6 +1030,33 @@ uint32 Loot::GetMaxSlotInLootFor(Player* player) const
@@ -57,7 +57,7 @@ index 269a6df97..2358c97b1 100644
  {
      // Gold is always lootable
 diff --git a/src/server/game/Loot/LootMgr.h b/src/server/game/Loot/LootMgr.h
-index 34ae90f80..0412053d3 100644
+index 34ae90f806..0412053d3b 100644
 --- a/src/server/game/Loot/LootMgr.h
 +++ b/src/server/game/Loot/LootMgr.h
 @@ -433,6 +433,13 @@ struct Loot

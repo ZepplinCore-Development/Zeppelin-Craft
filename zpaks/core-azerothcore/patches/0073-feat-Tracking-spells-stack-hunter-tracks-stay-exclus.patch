@@ -1,4 +1,4 @@
-From 224efc7159e3f3564adbc9a84023bcf7f0cc460b Mon Sep 17 00:00:00 2001
+From d40cc6e68c163529839b192d5ba58bf9de00baef Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Tue, 15 Dec 2026 00:38:04 +0000
 Subject: [PATCH] feat: Tracking spells stack, hunter tracks stay exclusive
@@ -15,7 +15,7 @@ Claude-Session: https://claude.ai/code/session_01UHcJJUh2fgKFw6m2ntYNa3
  1 file changed, 7 insertions(+)
 
 diff --git a/src/server/game/Spells/SpellInfo.cpp b/src/server/game/Spells/SpellInfo.cpp
-index 2154a8882..21daa6ffa 100644
+index 2154a8882e..21daa6ffa2 100644
 --- a/src/server/game/Spells/SpellInfo.cpp
 +++ b/src/server/game/Spells/SpellInfo.cpp
 @@ -1420,6 +1420,13 @@ bool SpellInfo::IsAuraExclusiveBySpecificWith(SpellInfo const* spellInfo) const

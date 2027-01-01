@@ -1,4 +1,4 @@
-From 0e9ace94f6b3fae9166af37f14a572e662520169 Mon Sep 17 00:00:00 2001
+From 9cfcc7e00cdc3f3638c9d9ecbf9a5b5e60f05e43 Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Wed, 30 Dec 2026 12:00:17 +0800
 Subject: [PATCH] WIP: ACI-569 - Cookie: Soup's On, Heroic and Mythic
@@ -14,7 +14,7 @@ Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
  1 file changed, 141 insertions(+), 28 deletions(-)
 
 diff --git a/src/server/scripts/EasternKingdoms/Deadmines/boss_cookie.cpp b/src/server/scripts/EasternKingdoms/Deadmines/boss_cookie.cpp
-index eb9c2bb5c..f901197c9 100644
+index eb9c2bb5cf..f901197c92 100644
 --- a/src/server/scripts/EasternKingdoms/Deadmines/boss_cookie.cpp
 +++ b/src/server/scripts/EasternKingdoms/Deadmines/boss_cookie.cpp
 @@ -17,7 +17,9 @@

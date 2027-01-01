@@ -1,4 +1,4 @@
-From e5b578efc5e6a3de496f903bffd151316e2ce57c Mon Sep 17 00:00:00 2001
+From 68c2698cf9265dcf5526924284b6dbf4e2ca1f5b Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Fri, 18 Dec 2026 12:12:49 +0000
 Subject: [PATCH] feat: native Item Vault deposit/withdraw and whitelist
@@ -21,7 +21,7 @@ Claude-Session: https://claude.ai/code/session_01UHcJJVJfHrSXsZ8woiSo5e
  6 files changed, 332 insertions(+), 6 deletions(-)
 
 diff --git a/src/server/game/Server/Protocol/Opcodes.cpp b/src/server/game/Server/Protocol/Opcodes.cpp
-index 2b39cdbe2..d7f06c7af 100644
+index 2b39cdbe28..d7f06c7af9 100644
 --- a/src/server/game/Server/Protocol/Opcodes.cpp
 +++ b/src/server/game/Server/Protocol/Opcodes.cpp
 @@ -776,7 +776,7 @@ void OpcodeTable::Initialize()
@@ -34,7 +34,7 @@ index 2b39cdbe2..d7f06c7af 100644
      /*0x28A*/ DEFINE_HANDLER(CMSG_DEL_PVP_MEDAL_CHEAT,                                              STATUS_NEVER,      PROCESS_INPLACE,        &WorldSession::Handle_NULL                              );
      /*0x28B*/ DEFINE_HANDLER(CMSG_SET_PVP_TITLE,                                                    STATUS_NEVER,      PROCESS_INPLACE,        &WorldSession::Handle_NULL                              );
 diff --git a/src/server/game/Server/Protocol/Opcodes.h b/src/server/game/Server/Protocol/Opcodes.h
-index c14db8494..537925fc9 100644
+index c14db84942..537925fc94 100644
 --- a/src/server/game/Server/Protocol/Opcodes.h
 +++ b/src/server/game/Server/Protocol/Opcodes.h
 @@ -676,6 +676,8 @@ enum Opcodes : uint16
@@ -47,7 +47,7 @@ index c14db8494..537925fc9 100644
      CMSG_DEL_PVP_MEDAL_CHEAT                        = 0x28A,
      CMSG_SET_PVP_TITLE                              = 0x28B,
 diff --git a/src/server/game/Server/WorldSession.h b/src/server/game/Server/WorldSession.h
-index bf3248784..9fa18eef6 100644
+index bf32487841..9fa18eef6c 100644
 --- a/src/server/game/Server/WorldSession.h
 +++ b/src/server/game/Server/WorldSession.h
 @@ -760,6 +760,7 @@ public:
@@ -59,7 +59,7 @@ index bf3248784..9fa18eef6 100644
      void Handle_ServerSide(WorldPacket& recvPacket);    // sever side only, can't be accepted from client
      void Handle_Deprecated(WorldPacket& recvPacket);    // never used anymore by client
 diff --git a/src/server/game/Spells/ZepItemVault.cpp b/src/server/game/Spells/ZepItemVault.cpp
-index 493835b7e..f6ceb47d0 100644
+index 493835b7e3..f6ceb47d03 100644
 --- a/src/server/game/Spells/ZepItemVault.cpp
 +++ b/src/server/game/Spells/ZepItemVault.cpp
 @@ -12,9 +12,15 @@
@@ -361,7 +361,7 @@ index 493835b7e..f6ceb47d0 100644
 +    }
 +}
 diff --git a/src/server/game/Spells/ZepItemVault.h b/src/server/game/Spells/ZepItemVault.h
-index 359f80b6b..4345b7548 100644
+index 359f80b6b8..4345b75487 100644
 --- a/src/server/game/Spells/ZepItemVault.h
 +++ b/src/server/game/Spells/ZepItemVault.h
 @@ -14,8 +14,18 @@
@@ -410,7 +410,7 @@ index 359f80b6b..4345b7548 100644
      bool AppliesTo(SpellInfo const* spellInfo);
  
 diff --git a/src/server/scripts/Custom/zeppelin_item_vault.cpp b/src/server/scripts/Custom/zeppelin_item_vault.cpp
-index 1e20dd84a..e1ab1666e 100644
+index 1e20dd84ae..e1ab1666ef 100644
 --- a/src/server/scripts/Custom/zeppelin_item_vault.cpp
 +++ b/src/server/scripts/Custom/zeppelin_item_vault.cpp
 @@ -1,10 +1,11 @@

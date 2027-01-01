@@ -1,4 +1,4 @@
-From a5f2873f22a365938a67c3063f10a4506ac934b3 Mon Sep 17 00:00:00 2001
+From 4adee1d12a98eb40e6d3baf5d227710e6d8aaa77 Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Thu, 25 Jun 2026 15:50:53 +0000
 Subject: [PATCH] feat(Core/Spells): MOD_STAT_OF_ARMOR aura - armor-scaled base
@@ -29,7 +29,7 @@ Claude-Session: https://claude.ai/code/session_01WFCGguUqQdgNM386i4SDxQ
  5 files changed, 43 insertions(+), 1 deletion(-)
 
 diff --git a/src/server/game/Entities/Unit/StatSystem.cpp b/src/server/game/Entities/Unit/StatSystem.cpp
-index 328fa206a..1b8fb120a 100644
+index 328fa206a3..1b8fb120a4 100644
 --- a/src/server/game/Entities/Unit/StatSystem.cpp
 +++ b/src/server/game/Entities/Unit/StatSystem.cpp
 @@ -300,6 +300,20 @@ void Player::UpdateArmor()
@@ -54,10 +54,10 @@ index 328fa206a..1b8fb120a 100644
  }
  
 diff --git a/src/server/game/Entities/Unit/Unit.cpp b/src/server/game/Entities/Unit/Unit.cpp
-index 81d6c45f8..b9238ff93 100644
+index 5ab142b759..f723e97deb 100644
 --- a/src/server/game/Entities/Unit/Unit.cpp
 +++ b/src/server/game/Entities/Unit/Unit.cpp
-@@ -11990,6 +11990,14 @@ float Unit::GetTotalStatValue(Stats stat, float additionalValue) const
+@@ -11989,6 +11989,14 @@ float Unit::GetTotalStatValue(Stats stat, float additionalValue) const
      value += GetFlatModifierValue(unitMod, TOTAL_VALUE) + additionalValue;
      value *= GetPctModifierValue(unitMod, TOTAL_PCT);
  
@@ -73,7 +73,7 @@ index 81d6c45f8..b9238ff93 100644
  }
  
 diff --git a/src/server/game/Spells/Auras/SpellAuraDefines.h b/src/server/game/Spells/Auras/SpellAuraDefines.h
-index 94b56501c..a2ce8a56d 100644
+index 94b56501c8..a2ce8a56d0 100644
 --- a/src/server/game/Spells/Auras/SpellAuraDefines.h
 +++ b/src/server/game/Spells/Auras/SpellAuraDefines.h
 @@ -377,7 +377,8 @@ enum AuraType
@@ -87,7 +87,7 @@ index 94b56501c..a2ce8a56d 100644
  
  enum AuraObjectType
 diff --git a/src/server/game/Spells/Auras/SpellAuraEffects.cpp b/src/server/game/Spells/Auras/SpellAuraEffects.cpp
-index b247f32a6..e63a75a2c 100644
+index b247f32a60..e63a75a2ce 100644
 --- a/src/server/game/Spells/Auras/SpellAuraEffects.cpp
 +++ b/src/server/game/Spells/Auras/SpellAuraEffects.cpp
 @@ -380,6 +380,7 @@ pAuraEffectHandler AuraEffectHandler[TOTAL_AURAS] =
@@ -123,7 +123,7 @@ index b247f32a6..e63a75a2c 100644
  /***        DAMAGE BONUS      ***/
  /********************************/
 diff --git a/src/server/game/Spells/Auras/SpellAuraEffects.h b/src/server/game/Spells/Auras/SpellAuraEffects.h
-index 0a419e5d4..807f528f3 100644
+index 0a419e5d40..807f528f3c 100644
 --- a/src/server/game/Spells/Auras/SpellAuraEffects.h
 +++ b/src/server/game/Spells/Auras/SpellAuraEffects.h
 @@ -294,6 +294,7 @@ public:

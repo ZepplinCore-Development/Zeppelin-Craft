@@ -1,4 +1,4 @@
-From d34dcd5c14aa758fb782ea23b7ac664b3d225eb6 Mon Sep 17 00:00:00 2001
+From ac8a5f8cc68a4475550e1bb0407282ec18ee08a9 Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Sun, 20 Dec 2026 07:56:38 +0000
 Subject: [PATCH] fix: .gm off lands on the PhaseMgr zone mask in phased zones
@@ -17,7 +17,7 @@ Claude-Session: https://claude.ai/code/session_01UHcJJTszCPe7S31Jed8ChX
  1 file changed, 8 insertions(+)
 
 diff --git a/src/server/game/Entities/Player/Player.cpp b/src/server/game/Entities/Player/Player.cpp
-index ffd9f783b..42bf5a545 100644
+index ffd9f783b3..42bf5a545a 100644
 --- a/src/server/game/Entities/Player/Player.cpp
 +++ b/src/server/game/Entities/Player/Player.cpp
 @@ -70,6 +70,7 @@

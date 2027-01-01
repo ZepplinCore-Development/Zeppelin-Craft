@@ -1,4 +1,4 @@
-From 35c73bf51a8e9a88c56e73b43c144441da6bbee0 Mon Sep 17 00:00:00 2001
+From 614029a234c44e21deab3c9aa169dba45c5c1bad Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Mon, 28 Dec 2026 15:42:53 +0800
 Subject: [PATCH] WIP: ACI-313 - Sassy drives the player to the yacht (quest
@@ -14,7 +14,7 @@ Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
  1 file changed, 232 insertions(+)
 
 diff --git a/src/server/scripts/Custom/zeppelin_goblin_creatures.cpp b/src/server/scripts/Custom/zeppelin_goblin_creatures.cpp
-index cdea35142..20b5ee6b4 100644
+index cdea351427..20b5ee6b4e 100644
 --- a/src/server/scripts/Custom/zeppelin_goblin_creatures.cpp
 +++ b/src/server/scripts/Custom/zeppelin_goblin_creatures.cpp
 @@ -48,6 +48,7 @@

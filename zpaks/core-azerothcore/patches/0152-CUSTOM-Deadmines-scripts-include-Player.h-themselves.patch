@@ -1,4 +1,4 @@
-From e72224ab6141bba77ee5679782e17422eadf309f Mon Sep 17 00:00:00 2001
+From b3165a74aad76b3fddc8b80e3270b79143facefb Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Fri, 1 Jan 2027 13:01:35 +0800
 Subject: [PATCH] CUSTOM: Deadmines scripts include Player.h themselves
@@ -14,7 +14,7 @@ Claude-Session: https://claude.ai/code/session_01UHcJJSgYLeaeB7jyRWPUCE
  2 files changed, 2 insertions(+)
 
 diff --git a/src/server/scripts/EasternKingdoms/Deadmines/boss_cookie.cpp b/src/server/scripts/EasternKingdoms/Deadmines/boss_cookie.cpp
-index e2ff638ac..a6060eaaa 100644
+index e2ff638acc..a6060eaaac 100644
 --- a/src/server/scripts/EasternKingdoms/Deadmines/boss_cookie.cpp
 +++ b/src/server/scripts/EasternKingdoms/Deadmines/boss_cookie.cpp
 @@ -25,6 +25,7 @@
@@ -26,7 +26,7 @@ index e2ff638ac..a6060eaaa 100644
  #include "Spell.h"
  #include "SpellInfo.h"
 diff --git a/src/server/scripts/EasternKingdoms/Deadmines/boss_mr_smite.cpp b/src/server/scripts/EasternKingdoms/Deadmines/boss_mr_smite.cpp
-index 8edea1258..43b441808 100644
+index 8edea12589..43b441808f 100644
 --- a/src/server/scripts/EasternKingdoms/Deadmines/boss_mr_smite.cpp
 +++ b/src/server/scripts/EasternKingdoms/Deadmines/boss_mr_smite.cpp
 @@ -17,6 +17,7 @@

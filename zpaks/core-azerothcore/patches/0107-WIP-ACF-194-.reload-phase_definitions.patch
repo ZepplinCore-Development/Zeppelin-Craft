@@ -1,4 +1,4 @@
-From e9fe27979e2bff8851c8122079587ffe2700e572 Mon Sep 17 00:00:00 2001
+From a1d99c5936297ff613daf710c172fda12a87b33d Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Sat, 26 Dec 2026 19:59:27 +0800
 Subject: [PATCH] WIP: ACF-194 - .reload phase_definitions
@@ -17,7 +17,7 @@ Claude-Session: https://claude.ai/code/session_01UHcJJUhGo5odj2BJTv1pNi
  4 files changed, 72 insertions(+), 13 deletions(-)
 
 diff --git a/src/server/game/Globals/ObjectMgr.cpp b/src/server/game/Globals/ObjectMgr.cpp
-index 9269cc8d7..10dd1c2b7 100644
+index 9269cc8d79..10dd1c2b71 100644
 --- a/src/server/game/Globals/ObjectMgr.cpp
 +++ b/src/server/game/Globals/ObjectMgr.cpp
 @@ -8608,22 +8608,26 @@ void ObjectMgr::LoadPointsOfInterest()
@@ -101,7 +101,7 @@ index 9269cc8d7..10dd1c2b7 100644
  
  void ObjectMgr::LoadQuestPOI()
 diff --git a/src/server/game/Globals/ObjectMgr.h b/src/server/game/Globals/ObjectMgr.h
-index 3e696963a..f5c7b52aa 100644
+index 3e696963a6..f5c7b52aa4 100644
 --- a/src/server/game/Globals/ObjectMgr.h
 +++ b/src/server/game/Globals/ObjectMgr.h
 @@ -1130,7 +1130,7 @@ public:
@@ -114,7 +114,7 @@ index 3e696963a..f5c7b52aa 100644
      [[nodiscard]] TerrainSwapInfo const* GetTerrainSwapInfo(uint32 mapId) const // I-385
      {
 diff --git a/src/server/game/Maps/PhaseMgr.h b/src/server/game/Maps/PhaseMgr.h
-index f0c8c34a0..a0fe8755d 100644
+index f0c8c34a0e..a0fe8755da 100644
 --- a/src/server/game/Maps/PhaseMgr.h
 +++ b/src/server/game/Maps/PhaseMgr.h
 @@ -15,6 +15,7 @@
@@ -150,7 +150,7 @@ index f0c8c34a0..a0fe8755d 100644
  {
  public:
 diff --git a/src/server/scripts/Commands/cs_reload.cpp b/src/server/scripts/Commands/cs_reload.cpp
-index ef8651366..a0d31b504 100644
+index ef8651366b..a0d31b5049 100644
 --- a/src/server/scripts/Commands/cs_reload.cpp
 +++ b/src/server/scripts/Commands/cs_reload.cpp
 @@ -31,6 +31,8 @@
