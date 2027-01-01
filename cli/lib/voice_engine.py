@@ -3,8 +3,8 @@ commands/voice.py starts it with one JSON job file.
 
 design   Qwen3-TTS VoiceDesign invents a voice from a description
 say      Qwen3-TTS Base speaks each line in the voice of one reference clip
-finish   RVC (known character) or a size change (invented voice), then loudness, then ogg
-check    faster-whisper transcript against the line, pitch, speaker similarity
+finish   RVC (known character), rasp (undead) or a size change (invented voice), then loudness, then ogg
+check    faster-whisper transcript against the line, sounds of the names (phoneme recogniser), pitch, speaker similarity
 Model files that are pickles are loaded with weights_only=True.
 """
 import glob, json, os, re, subprocess, sys, time
@@ -47,7 +47,7 @@ def say(job):
         for seed in ln['seeds']:
             t = time.time()
             torch.manual_seed(seed)
-            w, sr = m.generate_voice_clone(text=ln['text'], language='English', voice_clone_prompt=prompts[ln['voice']],
+            w, sr = m.generate_voice_clone(text=ln.get('say') or ln['text'], language='English', voice_clone_prompt=prompts[ln['voice']],
                                            max_new_tokens=60 + 2 * len(ln['text']))
             _write(ln['raw'] % seed, w[0], sr)
             print(os.path.basename(ln['raw'] % seed), f'{len(w[0]) / sr:.1f} s of speech in {time.time() - t:.0f} s', flush=True)
@@ -98,8 +98,25 @@ class Rvc:
         return o[p:p + int(n0 / 16000 * self.sr)], self.sr
 
 
+def rasp(path, f0, breath, growl):
+    """Damaged throat: growl = depth of an uneven beat at half the pitch, breath = share of the voice replaced by noise of the same tone colour."""
+    import librosa, numpy as np
+    from scipy.ndimage import gaussian_filter1d as smooth
+    x, _ = librosa.load(path, sr=16000); f = np.asarray(f0.infer_from_audio(x, thred=.03)).squeeze()
+    x, sr = librosa.load(path, sr=None); n = len(x); rng = np.random.default_rng(0)
+    rnd = lambda sec: smooth(rng.standard_normal(n), sr * sec) * np.sqrt(sr * sec * 3.54)   # smooth noise, standard deviation 1
+    f = np.interp(np.arange(n) / sr, np.arange(len(f)) * .01, f); voiced = smooth((f > 50).astype(float), sr * .01)
+    beat = .5 + .5 * np.cos(np.pi * np.cumsum(np.where(f > 50, f, 90) * (1 + .06 * rnd(.004))) / sr)
+    y = x * np.clip(1 - growl * voiced * beat * (1 + .3 * np.clip(rnd(.006), -1, 1)), 0, 1.5)
+    size = 1024 if sr < 30000 else 2048; st = dict(n_fft=size, hop_length=size // 8)
+    noise = librosa.stft(rng.standard_normal(n), **st)
+    env = np.exp(smooth(np.log(np.abs(librosa.stft(y, **st)) + 1e-6), 150 * size / sr, axis=0))
+    air = librosa.istft(noise / np.abs(noise).mean() * env, hop_length=size // 8, length=n)
+    return y * (1 - breath * voiced) + air * breath * 1.3 * voiced, sr
+
+
 def finish(job):
-    rvc = {}
+    rvc = {}; f0 = None
     for f in job['files']:
         src = f['raw']
         if f.get('rvc'):
@@ -108,6 +125,11 @@ def finish(job):
                 rvc[r['model']] = Rvc(r['model'])
             m = rvc[r['model']]
             w, sr = m(src, r['semitones'], r['index_rate']); src = f['raw'][:-4] + '.rvc.wav'; _write(src, w, sr)
+        if f.get('rasp'):
+            if f0 is None:
+                from backend.lib.predictors.RMVPE import RMVPE0Predictor
+                f0 = RMVPE0Predictor(MODELS + 'rvc/rmvpe.pt', device='cpu')
+            w, sr = rasp(src, f0, **f['rasp']); src = f['raw'][:-4] + '.rasp.wav'; _write(src, w, sr)
         af = []
         if f.get('size'):   # lower pitch AND formants together = a bigger body, then win back the speed
             q = 2 ** (f['size']['semitones'] / 12)
@@ -142,6 +164,21 @@ def words(s):
     return re.sub(r"[^a-z0-9' ]", ' ', s.lower().replace('’', "'").replace('honour', 'honor')).split()
 
 
+def _phones():
+    """Recording -> the sounds heard, as one IPA string."""
+    import librosa, torch
+    from transformers import Wav2Vec2ForCTC
+    vocab = {i: k for k, i in json.load(open(MODELS + 'phoneme/vocab.json')).items()}
+    m = Wav2Vec2ForCTC.from_pretrained(MODELS + 'phoneme', weights_only=True).eval()
+
+    def run(p):
+        x, _ = librosa.load(p, sr=16000)
+        with torch.no_grad():
+            ids = m(torch.from_numpy((x - x.mean()) / (x.std() + 1e-7))[None]).logits[0].argmax(-1).tolist()
+        return ''.join(vocab[i] for n, i in enumerate(ids) if (not n or i != ids[n - 1]) and not vocab[i].startswith('<') and vocab[i] != '|')
+    return run
+
+
 def check(job):
     import librosa, numpy as np
     from faster_whisper import WhisperModel
@@ -149,14 +186,21 @@ def check(job):
     wm = WhisperModel(job.get('whisper', 'small.en'), device='cpu', compute_type='int8', cpu_threads=4, download_root=MODELS + 'whisper')
     f0 = RMVPE0Predictor(MODELS + 'rvc/rmvpe.pt', device='cpu'); emb = _speaker()
     refs = {v: emb(p) for v, p in job.get('refs', {}).items()}; seen = {}; bad = 0
+    phones = _phones() if any(f.get('sounds') for f in job['files']) else None
     for f in job['files']:
         x, _ = librosa.load(f['out'], sr=16000)
         seg, _ = wm.transcribe(x, language='en', beam_size=5, initial_prompt=job.get('names'))
         heard = ' '.join(s.text.strip() for s in seg); ok = words(heard) == words(f['text']); bad += not ok
+        said = ''
+        if f.get('sounds'):
+            ipa = phones(f['out'])
+            for name, pat in f['sounds'].items():
+                hit = [h.group() for h in re.finditer(pat, ipa)]; good = len(hit) >= len(re.findall(rf'\b{name}\b', f['text'])); bad += not good
+                said += f" {name}={'/'.join(hit)}" if good else f' {name} SOUNDS WRONG in {ipa}'
         p = np.asarray(f0.infer_from_audio(x, thred=.03)).squeeze(); p = p[p > 0]
         e = emb(f['out']); seen.setdefault(f['voice'], []).append(e)
         sim = f" real {float(e @ refs[f['voice']]):.2f}" if f['voice'] in refs else ''
-        print('OK   ' if ok else 'WORDS', os.path.basename(f['out']), f'{len(x) / 16000:.1f} s {np.median(p):.0f} Hz{sim} | {heard}', flush=True)
+        print('OK   ' if ok else 'WORDS', os.path.basename(f['out']), f'{len(x) / 16000:.1f} s {np.median(p):.0f} Hz{sim}{said} | {heard}', flush=True)
     names = list(seen)
     for a in names:
         print(f'{a}: lowest similarity to', ', '.join(f'{b} {min(float(p @ q) for p in seen[a] for q in seen[b]):.2f}' for b in names))

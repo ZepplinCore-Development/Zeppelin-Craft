@@ -1,6 +1,7 @@
 """zep world voice: spoken audio for our own dialogue lines (ACT-259)."""
 import json
 import os
+import re
 import subprocess
 import tempfile
 from pathlib import Path
@@ -18,6 +19,7 @@ QWEN = ('config.json generation_config.json merges.txt preprocessor_config.json 
         'speech_tokenizer/model.safetensors').split()
 FILES = {f'{d}/{f}': f'{HF}Qwen/Qwen3-TTS-12Hz-1.7B-{n}/resolve/main/{f}' for d, n in (('design', 'VoiceDesign'), ('base', 'Base')) for f in QWEN}
 FILES.update({f'contentvec/{f}': f'{HF}IAHispano/Applio/resolve/main/Resources/embedders/contentvec/{f}' for f in ('config.json', 'pytorch_model.bin')})
+FILES.update({f'phoneme/{f}': f'{HF}facebook/wav2vec2-lv-60-espeak-cv-ft/resolve/main/{f}' for f in ('config.json', 'vocab.json', 'pytorch_model.bin')})
 FILES['rvc/rmvpe.pt'] = f'{HF}IAHispano/Applio/resolve/main/Resources/predictors/rmvpe.pt'
 FILES['sylvanas/Sylvanas_v2_e500.zip'] = f'{HF}Erosis/ErosisRVC/resolve/main/Sylvanas_v2_e500.zip'
 
@@ -56,7 +58,12 @@ def _lines(scene, only=()):
         e, g, i, text = row.split('\t', 3)
         key = f'{e}-{g}' + (f'-{i}' if i != '0' else '')
         if not only or any(key.startswith(o) for o in only):
-            res.append(dict(key=key, voice=sc['speakers'][e], text=text, take=sc['takes'].get(key)))
+            say, sounds = text, {}
+            for name, p in cast.get('pronounce', {}).items():
+                say, n = re.subn(rf'\b{name}\b', p['say'], say)
+                if n:
+                    sounds[name] = p['sounds']
+            res.append(dict(key=key, voice=sc['speakers'][e], text=text, say=say, sounds=sounds, take=sc['takes'].get(key)))
     return cast, res
 
 
@@ -66,8 +73,8 @@ def _files(cast, lines, out, scene, seeds):
         v = cast['voices'][ln['voice']]
         for s in seeds or [ln['take'] or 1]:
             name = ln['key'] if not seeds else f"{ln['key']}-take{s}"
-            yield dict(raw=str(raw / f"{ln['key']}-s{s}.wav"), out=str(Path(out) / f'{name}.ogg'), voice=ln['voice'], text=ln['text'],
-                       rvc=v.get('rvc'), size=v.get('size'))
+            yield dict(raw=str(raw / f"{ln['key']}-s{s}.wav"), out=str(Path(out) / f'{name}.ogg'), voice=ln['voice'], text=ln['text'], sounds=ln['sounds'],
+                       rvc=v.get('rvc'), rasp=v.get('rasp'), size=v.get('size'))
 
 
 def _seeds(s):
@@ -89,7 +96,16 @@ def voice():
       4. zep world voice finish SCENE OUTDIR --seeds 1,2,3 ; zep world voice check SCENE OUTDIR --seeds 1,2,3
       5. write the best take of each line into the scene's "takes", then finish + check without --seeds
     \b
+    Names the speech model gets wrong: "pronounce" in cast.json.
+      say    = the spelling the speech model reads (the NPC text stays as it is)
+      sounds = what the name must sound like (IPA pattern, taken from real game recordings); `check` fails on anything else
+    \b
+    Treatment of an invented voice, in cast.json:
+      size = semitones + tempo: smaller or bigger body (4 semitones down was "too deep" for an orc, Justin 2027-01-01)
+      rasp = breath + growl, 0 to 1: a damaged throat; the speech model alone stays far too clean for an undead
+    \b
     Traps:
+      * a transcript cannot catch a wrong pronunciation: it writes "Gilneas" for gil-NEE-us too
       * an RVC model does not read text, it re-voices a recording: "rvc" voices are spoken first, then converted
       * keep the RVC semitones so the pitch lands on the real character (Sylvanas about 210 Hz)
       * this writes audio files only; it does not ship or attach them to creature_text
@@ -139,7 +155,7 @@ def say(scene, seeds, only):
     raw = ROOT / 'scenes' / scene / 'raw'
     used = {ln['voice'] for ln in lines}
     _engine('say', dict(refs={v: dict(wav=str(DATA / 'refs' / cast['voices'][v]['ref']), text=cast['voices'][v]['design']['text']) for v in used},
-                        lines=[dict(voice=ln['voice'], text=ln['text'], seeds=_seeds(seeds) or [ln['take'] or 1],
+                        lines=[dict(voice=ln['voice'], text=ln['text'], say=ln['say'], seeds=_seeds(seeds) or [ln['take'] or 1],
                                     raw=str(raw / f"{ln['key']}-s%d.wav")) for ln in lines]), heavy=9)
 
 
@@ -149,7 +165,7 @@ def say(scene, seeds, only):
 @click.option('--seeds', default='')
 @click.option('--only', multiple=True)
 def finish(scene, outdir, seeds, only):
-    """Raw takes to finished .ogg files in OUTDIR: character model or size change, trim, equal loudness."""
+    """Raw takes to finished .ogg files in OUTDIR: character model, rasp or size change, trim, equal loudness."""
     cast, lines = _lines(scene, only)
     _engine('finish', dict(files=list(_files(cast, lines, os.path.abspath(outdir), scene, _seeds(seeds)))))
 
@@ -162,7 +178,7 @@ def finish(scene, outdir, seeds, only):
 @click.option('--real', multiple=True, help='VOICE=clip of the real character, to compare with (repeatable).')
 @click.option('--whisper', default='small.en', show_default=True)
 def check(scene, outdir, seeds, only, real, whisper):
-    """Word-for-word transcript check, pitch and speaker similarity. Exit 1 when a file does not say its line."""
+    """Word-for-word transcript check, sounds of the names, pitch and speaker similarity. Exit 1 when a file does not say its line."""
     cast, lines = _lines(scene, only)
     _engine('check', dict(files=list(_files(cast, lines, os.path.abspath(outdir), scene, _seeds(seeds))), whisper=whisper,
                           refs={v: os.path.abspath(p) for v, p in (r.split('=', 1) for r in real)},

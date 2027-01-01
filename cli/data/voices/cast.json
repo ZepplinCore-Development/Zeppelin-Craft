@@ -1,5 +1,10 @@
 {
   "names": ["Gilneas", "Gilneans", "Lordaeron", "Forsaken", "Undercity", "Warchief", "Thrall", "Sylvanas", "Alliance", "Horde"],
+  "pronounce": {
+    "Gilneans": {"say": "Gilnayans", "sounds": "ɡ[ɪɛ]lneɪənz"},
+    "Gilneas": {"say": "Gilnayus", "sounds": "ɡ[ɪɛ]lneɪəs"},
+    "Lordaeron": {"say": "Lorderon", "sounds": "l(ɔːɹ|ɔː|oːɹ|oː|oʊ)d(ɚ|ə)ɹ(ɔ|ɑː|ʌ)n"}
+  },
   "voices": {
     "sylvanas": {
       "ref": "sylvanas.flac",
@@ -17,18 +22,19 @@
         "instruct": "A veteran orc general in a dark fantasy drama. Male voice, very deep bass, rough, gravelly and guttural, a huge chest and a thick throat. Stern, blunt and disciplined, an old soldier who is respectful but firm. Measured pace, heavy emphasis.",
         "text": "I have buried too many good warriors to waste words with you. The Warchief sent me here with an order, and I will see it carried out before the sun goes down."
       },
-      "size": {"semitones": -4, "tempo": 1.18}
+      "size": {"semitones": -1.5, "tempo": 1.06}
     },
     "crenshaw": {
       "ref": "crenshaw.flac",
       "design": {
         "seed": 1,
-        "instruct": "An undead officer in a dark fantasy drama. Male voice, middle-aged, thin, dry and raspy like a corpse, hollow and slightly nasal, with a cold British accent. Obedient and scheming, eager to please his dark queen. Speaks with hushed, sinister courtesy.",
+        "instruct": "An undead zombie officer with a rotting throat. Male, extremely hoarse and gravelly, constant heavy vocal fry, a dry rattling croak, like a corpse speaking. Low pitch, slow, hollow, sinister. British accent.",
         "text": "The plague wagons are ready, my lady, and the men await your signal. Say the word, and nothing in this city will draw another breath."
-      }
+      },
+      "rasp": {"breath": 0.3, "growl": 0.5}
     }
   },
   "scenes": {
-    "24902": {"speakers": {"38530": "sylvanas", "38533": "warhowl", "38537": "crenshaw"}, "takes": {"38530-0": 1, "38530-1": 1, "38530-2": 1, "38530-3": 1, "38530-4": 1, "38533-0": 1, "38533-1": 1, "38533-2": 1, "38537-0": 1, "38537-1": 1}}
+    "24902": {"speakers": {"38530": "sylvanas", "38533": "warhowl", "38537": "crenshaw"}, "takes": {"38530-0": 2, "38530-1": 1, "38530-2": 1, "38530-3": 2, "38530-4": 4, "38533-0": 1, "38533-1": 1, "38533-2": 1, "38537-0": 2, "38537-1": 3}}
   }
 }
