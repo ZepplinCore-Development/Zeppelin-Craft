@@ -46,6 +46,13 @@ function pointsInTree(idx, points, treeId) {
   return n;
 }
 
+/* Points spent in the rows above `tier`. */
+function pointsAbove(idx, points, treeId, tier) {
+  let n = 0;
+  for (const t of idx.treeById[treeId].talents) if (t.tier < tier) n += points[t.id] || 0;
+  return n;
+}
+
 /* Why a point cannot be added — null if it can. Used for gating + tooltips. */
 function addBlockReason(idx, points, talentId) {
   const info = idx.talentById[talentId];
@@ -71,14 +78,16 @@ function canAdd(idx, points, talentId) {
 }
 
 /* A build is valid iff every learned talent still meets its tier + prereq
- * requirements. Used to reject removals that would orphan a dependent. */
+ * requirements. Used to reject removals that would orphan a dependent.
+ * Only points in the rows above count for the tier: a talent cannot pay for
+ * its own row, so a build that passes can always be spent point by point. */
 function isValid(idx, points) {
   for (const id in points) {
     if (!points[id]) continue;
     const info = idx.talentById[id];
     if (!info) return false;
     const t = info.talent;
-    if (pointsInTree(idx, points, info.treeId) < t.tier * 5) return false;
+    if (pointsAbove(idx, points, info.treeId, t.tier) < t.tier * 5) return false;
     for (const p of t.prereqs) {
       if ((points[p.talent_id] || 0) < p.rank) return false;
     }
@@ -452,7 +461,7 @@ if (typeof document !== 'undefined') {
 /* node-only export for unit tests */
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
-    buildIndexes, totalPoints, pointsInTree, addBlockReason, canAdd, isValid,
+    buildIndexes, totalPoints, pointsInTree, pointsAbove, addBlockReason, canAdd, isValid,
     addPoint, removePoint, sanitize, encodeBuild, decodeBuild, MAX_POINTS,
   };
 }
