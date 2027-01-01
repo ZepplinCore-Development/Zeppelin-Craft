@@ -1,7 +1,7 @@
 From 58c3c2c77812a60c84d201eebd4e4a5b6f150f8f Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Sun, 6 Sep 2026 05:30:40 +0000
-Subject: [PATCH 1/2] feat: Edit journal, task attribution and rotation
+Subject: [PATCH 1/3] feat: Edit journal, task attribution and rotation
  reconciliation (F-208)
 
 Fork of Grimoire's GObject Editor Tool for the Zeppelin server.
@@ -618,7 +618,7 @@ index 7524822..fb3c3fa 100644
 From b60efbbf2c86ab2fd6e62d8c3848bfa91d2014e2 Mon Sep 17 00:00:00 2001
 From: Justin <justurn@live.com>
 Date: Fri, 1 Jan 2027 01:37:12 +0800
-Subject: [PATCH 2/2] WIP: ACT-208 - creature path: move in place, ACF/ACI/ACT
+Subject: [PATCH 2/3] WIP: ACT-208 - creature path: move in place, ACF/ACI/ACT
  task ids, rotate undo, delete journalled
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -796,6 +796,50 @@ index fb3c3fa..eec0945 100644
          return;
      }
  
+-- 
+2.34.1
+
+
+From 034103f5ec243ac0cdd5adf2b3eda7d7014103b5 Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Sat, 2 Jan 2027 02:26:42 +0800
+Subject: [PATCH 3/3] WIP: ACT-208 - placed gameobjects keep their facing and
+ get the player's own phase, not every phase
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJSW8miXQhpX3b2yMte
+---
+ src/GObjectEditor.cpp | 7 +++++--
+ 1 file changed, 5 insertions(+), 2 deletions(-)
+
+diff --git a/src/GObjectEditor.cpp b/src/GObjectEditor.cpp
+index eec0945..5227401 100644
+--- a/src/GObjectEditor.cpp
++++ b/src/GObjectEditor.cpp
+@@ -864,7 +864,7 @@ static bool SpawnPlacedGameObject(Player* player, uint32 entry, ScanCandidate& o
+     float const x = player->GetPositionX() + std::cos(orientation) * placeDistance;
+     float const y = player->GetPositionY() + std::sin(orientation) * placeDistance;
+     float const z = player->GetPositionZ();
+-    uint32 const phaseMask = player->GetPhaseMask();
++    uint32 const phaseMask = player->GetPhaseMaskForSpawn(); // a GM's own mask is every phase
+ 
+     if (!MapMgr::IsValidMapCoord(player->GetMapId(), x, y, z))
+     {
+@@ -872,10 +872,13 @@ static bool SpawnPlacedGameObject(Player* player, uint32 entry, ScanCandidate& o
+         return false;
+     }
+ 
++    // An identity quaternion would render the object at facing 0 whatever its orientation (I-359).
++    G3D::Quat const rotation = G3D::Quat::fromAxisAngleRotation(G3D::Vector3::unitZ(), orientation);
++
+     GameObject* object = new GameObject();
+     ObjectGuid::LowType guidLow = map->GenerateLowGuid<HighGuid::GameObject>();
+ 
+-    if (!object->Create(guidLow, objectInfo->entry, map, phaseMask, x, y, z, orientation, G3D::Quat(), 0, GO_STATE_READY))
++    if (!object->Create(guidLow, objectInfo->entry, map, phaseMask, x, y, z, orientation, rotation, 0, GO_STATE_READY))
+     {
+         delete object;
+         SendAddonPayload(player, "PLACE_FAIL:GAMEOBJECT_CREATE_FAILED");
 -- 
 2.34.1
 
