@@ -1358,6 +1358,8 @@ INSERT INTO `spell` SET
     `effect_damage_multiplier_2` = 1.0,
     `effect_damage_multiplier_3` = 1.0,
     `totem_category_1` = 121,
+    `spell_class_set` = 14,
+    `spell_class_mask_1` = 1024,
     `school_mask` = 1;
 
 DELETE FROM `spell` WHERE `id` = 103301;
@@ -1394,6 +1396,8 @@ INSERT INTO `spell` SET
     `effect_damage_multiplier_2` = 1.0,
     `effect_damage_multiplier_3` = 1.0,
     `totem_category_1` = 121,
+    `spell_class_set` = 14,
+    `spell_class_mask_1` = 1024,
     `school_mask` = 1;
 
 DELETE FROM `spell` WHERE `id` = 103302;
@@ -1430,6 +1434,8 @@ INSERT INTO `spell` SET
     `effect_damage_multiplier_2` = 1.0,
     `effect_damage_multiplier_3` = 1.0,
     `totem_category_1` = 121,
+    `spell_class_set` = 14,
+    `spell_class_mask_1` = 1024,
     `school_mask` = 1;
 
 DELETE FROM `spell` WHERE `id` = 103303;
@@ -1466,6 +1472,8 @@ INSERT INTO `spell` SET
     `effect_damage_multiplier_2` = 1.0,
     `effect_damage_multiplier_3` = 1.0,
     `totem_category_1` = 121,
+    `spell_class_set` = 14,
+    `spell_class_mask_1` = 1024,
     `school_mask` = 1;
 
 DELETE FROM `spell` WHERE `id` = 103304;
@@ -1502,6 +1510,8 @@ INSERT INTO `spell` SET
     `effect_damage_multiplier_2` = 1.0,
     `effect_damage_multiplier_3` = 1.0,
     `totem_category_1` = 121,
+    `spell_class_set` = 14,
+    `spell_class_mask_1` = 1024,
     `school_mask` = 1;
 
 DELETE FROM `spell` WHERE `id` = 103305;
@@ -1538,6 +1548,8 @@ INSERT INTO `spell` SET
     `effect_damage_multiplier_2` = 1.0,
     `effect_damage_multiplier_3` = 1.0,
     `totem_category_1` = 121,
+    `spell_class_set` = 14,
+    `spell_class_mask_1` = 1024,
     `school_mask` = 1;
 
 DELETE FROM `spell` WHERE `id` = 103306;
@@ -1574,6 +1586,8 @@ INSERT INTO `spell` SET
     `effect_damage_multiplier_2` = 1.0,
     `effect_damage_multiplier_3` = 1.0,
     `totem_category_1` = 121,
+    `spell_class_set` = 14,
+    `spell_class_mask_1` = 1024,
     `school_mask` = 1;
 
 DELETE FROM `spell` WHERE `id` = 103307;
@@ -1610,6 +1624,8 @@ INSERT INTO `spell` SET
     `effect_damage_multiplier_2` = 1.0,
     `effect_damage_multiplier_3` = 1.0,
     `totem_category_1` = 121,
+    `spell_class_set` = 14,
+    `spell_class_mask_1` = 1024,
     `school_mask` = 1;
 
 DELETE FROM `spell` WHERE `id` = 103308;
@@ -1646,6 +1662,8 @@ INSERT INTO `spell` SET
     `effect_damage_multiplier_2` = 1.0,
     `effect_damage_multiplier_3` = 1.0,
     `totem_category_1` = 121,
+    `spell_class_set` = 14,
+    `spell_class_mask_1` = 1024,
     `school_mask` = 1;
 
 DELETE FROM `spell` WHERE `id` = 103309;
@@ -1682,6 +1700,8 @@ INSERT INTO `spell` SET
     `effect_damage_multiplier_2` = 1.0,
     `effect_damage_multiplier_3` = 1.0,
     `totem_category_1` = 121,
+    `spell_class_set` = 14,
+    `spell_class_mask_1` = 1024,
     `school_mask` = 1;
 
 DELETE FROM `spell` WHERE `id` = 103310;
@@ -1718,6 +1738,8 @@ INSERT INTO `spell` SET
     `effect_damage_multiplier_2` = 1.0,
     `effect_damage_multiplier_3` = 1.0,
     `totem_category_1` = 121,
+    `spell_class_set` = 14,
+    `spell_class_mask_1` = 1024,
     `school_mask` = 1;
 
 DELETE FROM `spell` WHERE `id` = 103311;
@@ -1754,6 +1776,8 @@ INSERT INTO `spell` SET
     `effect_damage_multiplier_2` = 1.0,
     `effect_damage_multiplier_3` = 1.0,
     `totem_category_1` = 121,
+    `spell_class_set` = 14,
+    `spell_class_mask_1` = 1024,
     `school_mask` = 1;
 
 DELETE FROM `spell` WHERE `id` = 103312;
@@ -1790,6 +1814,8 @@ INSERT INTO `spell` SET
     `effect_damage_multiplier_2` = 1.0,
     `effect_damage_multiplier_3` = 1.0,
     `totem_category_1` = 121,
+    `spell_class_set` = 14,
+    `spell_class_mask_1` = 1024,
     `school_mask` = 1;
 
 DELETE FROM `spell` WHERE `id` = 103313;
@@ -1826,6 +1852,8 @@ INSERT INTO `spell` SET
     `effect_damage_multiplier_2` = 1.0,
     `effect_damage_multiplier_3` = 1.0,
     `totem_category_1` = 121,
+    `spell_class_set` = 14,
+    `spell_class_mask_1` = 1024,
     `school_mask` = 1;
 
 DELETE FROM `spell` WHERE `id` = 103314;
@@ -1862,6 +1890,8 @@ INSERT INTO `spell` SET
     `effect_damage_multiplier_2` = 1.0,
     `effect_damage_multiplier_3` = 1.0,
     `totem_category_1` = 121,
+    `spell_class_set` = 14,
+    `spell_class_mask_1` = 1024,
     `school_mask` = 1;
 
 DELETE FROM `spell` WHERE `id` = 103315;
@@ -1898,6 +1928,8 @@ INSERT INTO `spell` SET
     `effect_damage_multiplier_2` = 1.0,
     `effect_damage_multiplier_3` = 1.0,
     `totem_category_1` = 121,
+    `spell_class_set` = 14,
+    `spell_class_mask_1` = 1024,
     `school_mask` = 1;
 
 DELETE FROM `spell` WHERE `id` = 103316;
@@ -1934,6 +1966,8 @@ INSERT INTO `spell` SET
     `effect_damage_multiplier_2` = 1.0,
     `effect_damage_multiplier_3` = 1.0,
     `totem_category_1` = 121,
+    `spell_class_set` = 14,
+    `spell_class_mask_1` = 1024,
     `school_mask` = 1;
 
 DELETE FROM `spell` WHERE `id` = 103317;
@@ -1970,6 +2004,8 @@ INSERT INTO `spell` SET
     `effect_damage_multiplier_2` = 1.0,
     `effect_damage_multiplier_3` = 1.0,
     `totem_category_1` = 121,
+    `spell_class_set` = 14,
+    `spell_class_mask_1` = 1024,
     `school_mask` = 1;
 
 DELETE FROM `spell` WHERE `id` = 103318;
@@ -2008,6 +2044,8 @@ INSERT INTO `spell` SET
     `effect_damage_multiplier_2` = 1.0,
     `effect_damage_multiplier_3` = 1.0,
     `totem_category_1` = 121,
+    `spell_class_set` = 14,
+    `spell_class_mask_1` = 1024,
     `school_mask` = 1;
 
 DELETE FROM `spell` WHERE `id` = 103319;
@@ -2046,6 +2084,8 @@ INSERT INTO `spell` SET
     `effect_damage_multiplier_2` = 1.0,
     `effect_damage_multiplier_3` = 1.0,
     `totem_category_1` = 121,
+    `spell_class_set` = 14,
+    `spell_class_mask_1` = 1024,
     `school_mask` = 1;
 
 DELETE FROM `spell` WHERE `id` = 103320;
@@ -2084,6 +2124,8 @@ INSERT INTO `spell` SET
     `effect_damage_multiplier_2` = 1.0,
     `effect_damage_multiplier_3` = 1.0,
     `totem_category_1` = 121,
+    `spell_class_set` = 14,
+    `spell_class_mask_1` = 1024,
     `school_mask` = 1;
 
 DELETE FROM `spell` WHERE `id` = 103321;
@@ -2122,6 +2164,8 @@ INSERT INTO `spell` SET
     `effect_damage_multiplier_2` = 1.0,
     `effect_damage_multiplier_3` = 1.0,
     `totem_category_1` = 121,
+    `spell_class_set` = 14,
+    `spell_class_mask_1` = 1024,
     `school_mask` = 1;
 
 DELETE FROM `spell` WHERE `id` = 103322;
@@ -2160,6 +2204,8 @@ INSERT INTO `spell` SET
     `effect_damage_multiplier_2` = 1.0,
     `effect_damage_multiplier_3` = 1.0,
     `totem_category_1` = 121,
+    `spell_class_set` = 14,
+    `spell_class_mask_1` = 1024,
     `school_mask` = 1;
 
 DELETE FROM `spell` WHERE `id` = 103323;
@@ -2196,6 +2242,8 @@ INSERT INTO `spell` SET
     `effect_damage_multiplier_2` = 1.0,
     `effect_damage_multiplier_3` = 1.0,
     `totem_category_1` = 121,
+    `spell_class_set` = 14,
+    `spell_class_mask_1` = 1024,
     `school_mask` = 1;
 
 DELETE FROM `spell` WHERE `id` = 103324;
@@ -2232,6 +2280,8 @@ INSERT INTO `spell` SET
     `effect_damage_multiplier_2` = 1.0,
     `effect_damage_multiplier_3` = 1.0,
     `totem_category_1` = 121,
+    `spell_class_set` = 14,
+    `spell_class_mask_1` = 1024,
     `school_mask` = 1;
 
 DELETE FROM `spell` WHERE `id` = 103325;
@@ -2268,6 +2318,8 @@ INSERT INTO `spell` SET
     `effect_damage_multiplier_2` = 1.0,
     `effect_damage_multiplier_3` = 1.0,
     `totem_category_1` = 121,
+    `spell_class_set` = 14,
+    `spell_class_mask_1` = 1024,
     `school_mask` = 1;
 
 DELETE FROM `spell` WHERE `id` = 103326;
@@ -2304,6 +2356,8 @@ INSERT INTO `spell` SET
     `effect_damage_multiplier_2` = 1.0,
     `effect_damage_multiplier_3` = 1.0,
     `totem_category_1` = 121,
+    `spell_class_set` = 14,
+    `spell_class_mask_1` = 1024,
     `school_mask` = 1;
 
 DELETE FROM `spell` WHERE `id` = 103327;
@@ -2340,6 +2394,8 @@ INSERT INTO `spell` SET
     `effect_damage_multiplier_2` = 1.0,
     `effect_damage_multiplier_3` = 1.0,
     `totem_category_1` = 121,
+    `spell_class_set` = 14,
+    `spell_class_mask_1` = 1024,
     `school_mask` = 1;
 
 DELETE FROM `spell` WHERE `id` = 103328;
@@ -2376,6 +2432,8 @@ INSERT INTO `spell` SET
     `effect_damage_multiplier_2` = 1.0,
     `effect_damage_multiplier_3` = 1.0,
     `totem_category_1` = 121,
+    `spell_class_set` = 14,
+    `spell_class_mask_1` = 1024,
     `school_mask` = 1;
 
 DELETE FROM `spell` WHERE `id` = 103329;
@@ -2412,6 +2470,8 @@ INSERT INTO `spell` SET
     `effect_damage_multiplier_2` = 1.0,
     `effect_damage_multiplier_3` = 1.0,
     `totem_category_1` = 121,
+    `spell_class_set` = 14,
+    `spell_class_mask_1` = 1024,
     `school_mask` = 1;
 
 DELETE FROM `spell` WHERE `id` = 103330;
@@ -2450,6 +2510,8 @@ INSERT INTO `spell` SET
     `effect_damage_multiplier_2` = 1.0,
     `effect_damage_multiplier_3` = 1.0,
     `totem_category_1` = 121,
+    `spell_class_set` = 14,
+    `spell_class_mask_1` = 1024,
     `school_mask` = 1;
 
 DELETE FROM `spell` WHERE `id` = 103331;
@@ -2488,6 +2550,8 @@ INSERT INTO `spell` SET
     `effect_damage_multiplier_2` = 1.0,
     `effect_damage_multiplier_3` = 1.0,
     `totem_category_1` = 121,
+    `spell_class_set` = 14,
+    `spell_class_mask_1` = 1024,
     `school_mask` = 1;
 
 DELETE FROM `spell` WHERE `id` = 103332;
@@ -2526,6 +2590,8 @@ INSERT INTO `spell` SET
     `effect_damage_multiplier_2` = 1.0,
     `effect_damage_multiplier_3` = 1.0,
     `totem_category_1` = 121,
+    `spell_class_set` = 14,
+    `spell_class_mask_1` = 1024,
     `school_mask` = 1;
 
 DELETE FROM `spell` WHERE `id` = 103333;
@@ -2564,6 +2630,8 @@ INSERT INTO `spell` SET
     `effect_damage_multiplier_2` = 1.0,
     `effect_damage_multiplier_3` = 1.0,
     `totem_category_1` = 121,
+    `spell_class_set` = 14,
+    `spell_class_mask_1` = 1024,
     `school_mask` = 1;
 
 DELETE FROM `spell` WHERE `id` = 103334;
@@ -2602,6 +2670,8 @@ INSERT INTO `spell` SET
     `effect_damage_multiplier_2` = 1.0,
     `effect_damage_multiplier_3` = 1.0,
     `totem_category_1` = 121,
+    `spell_class_set` = 14,
+    `spell_class_mask_1` = 1024,
     `school_mask` = 1;
 
 DELETE FROM `spell` WHERE `id` = 103335;
@@ -2638,6 +2708,8 @@ INSERT INTO `spell` SET
     `effect_damage_multiplier_2` = 1.0,
     `effect_damage_multiplier_3` = 1.0,
     `totem_category_1` = 121,
+    `spell_class_set` = 14,
+    `spell_class_mask_1` = 1024,
     `school_mask` = 1;
 
 DELETE FROM `spell` WHERE `id` = 103336;
@@ -2674,6 +2746,8 @@ INSERT INTO `spell` SET
     `effect_damage_multiplier_2` = 1.0,
     `effect_damage_multiplier_3` = 1.0,
     `totem_category_1` = 121,
+    `spell_class_set` = 14,
+    `spell_class_mask_1` = 1024,
     `school_mask` = 1;
 
 DELETE FROM `spell` WHERE `id` = 103337;
@@ -2710,6 +2784,8 @@ INSERT INTO `spell` SET
     `effect_damage_multiplier_2` = 1.0,
     `effect_damage_multiplier_3` = 1.0,
     `totem_category_1` = 121,
+    `spell_class_set` = 14,
+    `spell_class_mask_1` = 1024,
     `school_mask` = 1;
 
 DELETE FROM `spell` WHERE `id` = 103338;
@@ -2746,6 +2822,8 @@ INSERT INTO `spell` SET
     `effect_damage_multiplier_2` = 1.0,
     `effect_damage_multiplier_3` = 1.0,
     `totem_category_1` = 121,
+    `spell_class_set` = 14,
+    `spell_class_mask_1` = 1024,
     `school_mask` = 1;
 
 DELETE FROM `spell` WHERE `id` = 103339;
@@ -2782,6 +2860,8 @@ INSERT INTO `spell` SET
     `effect_damage_multiplier_2` = 1.0,
     `effect_damage_multiplier_3` = 1.0,
     `totem_category_1` = 121,
+    `spell_class_set` = 14,
+    `spell_class_mask_1` = 1024,
     `school_mask` = 1;
 
 DELETE FROM `spell` WHERE `id` = 103340;
@@ -2818,6 +2898,8 @@ INSERT INTO `spell` SET
     `effect_damage_multiplier_2` = 1.0,
     `effect_damage_multiplier_3` = 1.0,
     `totem_category_1` = 121,
+    `spell_class_set` = 14,
+    `spell_class_mask_1` = 1024,
     `school_mask` = 1;
 
 DELETE FROM `spell` WHERE `id` = 103341;
@@ -2854,6 +2936,8 @@ INSERT INTO `spell` SET
     `effect_damage_multiplier_2` = 1.0,
     `effect_damage_multiplier_3` = 1.0,
     `totem_category_1` = 121,
+    `spell_class_set` = 14,
+    `spell_class_mask_1` = 1024,
     `school_mask` = 1;
 
 DELETE FROM `spell` WHERE `id` = 103342;
@@ -2892,6 +2976,8 @@ INSERT INTO `spell` SET
     `effect_damage_multiplier_2` = 1.0,
     `effect_damage_multiplier_3` = 1.0,
     `totem_category_1` = 121,
+    `spell_class_set` = 14,
+    `spell_class_mask_1` = 1024,
     `school_mask` = 1;
 
 DELETE FROM `spell` WHERE `id` = 103343;
@@ -2930,6 +3016,8 @@ INSERT INTO `spell` SET
     `effect_damage_multiplier_2` = 1.0,
     `effect_damage_multiplier_3` = 1.0,
     `totem_category_1` = 121,
+    `spell_class_set` = 14,
+    `spell_class_mask_1` = 1024,
     `school_mask` = 1;
 
 DELETE FROM `spell` WHERE `id` = 103344;
@@ -2968,6 +3056,8 @@ INSERT INTO `spell` SET
     `effect_damage_multiplier_2` = 1.0,
     `effect_damage_multiplier_3` = 1.0,
     `totem_category_1` = 121,
+    `spell_class_set` = 14,
+    `spell_class_mask_1` = 1024,
     `school_mask` = 1;
 
 DELETE FROM `spell` WHERE `id` = 103345;
@@ -3006,6 +3096,8 @@ INSERT INTO `spell` SET
     `effect_damage_multiplier_2` = 1.0,
     `effect_damage_multiplier_3` = 1.0,
     `totem_category_1` = 121,
+    `spell_class_set` = 14,
+    `spell_class_mask_1` = 1024,
     `school_mask` = 1;
 
 DELETE FROM `spell` WHERE `id` = 103346;
@@ -3044,6 +3136,8 @@ INSERT INTO `spell` SET
     `effect_damage_multiplier_2` = 1.0,
     `effect_damage_multiplier_3` = 1.0,
     `totem_category_1` = 121,
+    `spell_class_set` = 14,
+    `spell_class_mask_1` = 1024,
     `school_mask` = 1;
 
 DELETE FROM `spell` WHERE `id` = 103347;
@@ -3080,6 +3174,8 @@ INSERT INTO `spell` SET
     `effect_damage_multiplier_2` = 1.0,
     `effect_damage_multiplier_3` = 1.0,
     `totem_category_1` = 121,
+    `spell_class_set` = 14,
+    `spell_class_mask_1` = 1024,
     `school_mask` = 1;
 
 -- Rename existing Scroll of Protection buffs to Warding: Protection
@@ -3231,6 +3327,8 @@ INSERT INTO `spell` SET
     `effect_damage_multiplier_2` = 1.0,
     `effect_damage_multiplier_3` = 1.0,
     `totem_category_1` = 121,
+    `spell_class_set` = 14,
+    `spell_class_mask_1` = 1024,
     `school_mask` = 1;
 
 -- Scroll of Armor Warding II -> Scroll of Protection II (1478)
@@ -3267,6 +3365,8 @@ INSERT INTO `spell` SET
     `effect_damage_multiplier_2` = 1.0,
     `effect_damage_multiplier_3` = 1.0,
     `totem_category_1` = 121,
+    `spell_class_set` = 14,
+    `spell_class_mask_1` = 1024,
     `school_mask` = 1;
 
 -- Scroll of Armor Warding III -> Scroll of Protection III (4421)
@@ -3303,6 +3403,8 @@ INSERT INTO `spell` SET
     `effect_damage_multiplier_2` = 1.0,
     `effect_damage_multiplier_3` = 1.0,
     `totem_category_1` = 121,
+    `spell_class_set` = 14,
+    `spell_class_mask_1` = 1024,
     `school_mask` = 1;
 
 -- Scroll of Armor Warding IV -> Scroll of Protection IV (10305) + Thorium Bar
@@ -3341,6 +3443,8 @@ INSERT INTO `spell` SET
     `effect_damage_multiplier_2` = 1.0,
     `effect_damage_multiplier_3` = 1.0,
     `totem_category_1` = 121,
+    `spell_class_set` = 14,
+    `spell_class_mask_1` = 1024,
     `school_mask` = 1;
 
 -- Scroll of Armor Warding V -> Scroll of Protection V (27500)
@@ -3377,6 +3481,8 @@ INSERT INTO `spell` SET
     `effect_damage_multiplier_2` = 1.0,
     `effect_damage_multiplier_3` = 1.0,
     `totem_category_1` = 121,
+    `spell_class_set` = 14,
+    `spell_class_mask_1` = 1024,
     `school_mask` = 1;
 
 -- Scroll of Armor Warding VI -> Scroll of Protection VI (33459) + Adamantite Bar
@@ -3415,6 +3521,8 @@ INSERT INTO `spell` SET
     `effect_damage_multiplier_2` = 1.0,
     `effect_damage_multiplier_3` = 1.0,
     `totem_category_1` = 121,
+    `spell_class_set` = 14,
+    `spell_class_mask_1` = 1024,
     `school_mask` = 1;
 
 -- Scroll of Armor Warding VII -> Scroll of Protection VII (43467)
@@ -3451,6 +3559,8 @@ INSERT INTO `spell` SET
     `effect_damage_multiplier_2` = 1.0,
     `effect_damage_multiplier_3` = 1.0,
     `totem_category_1` = 121,
+    `spell_class_set` = 14,
+    `spell_class_mask_1` = 1024,
     `school_mask` = 1;
 
 -- Scroll of Armor Warding VIII -> Scroll of Protection VIII (43468) + Saronite Bar
@@ -3489,5 +3599,7 @@ INSERT INTO `spell` SET
     `effect_damage_multiplier_2` = 1.0,
     `effect_damage_multiplier_3` = 1.0,
     `totem_category_1` = 121,
+    `spell_class_set` = 14,
+    `spell_class_mask_1` = 1024,
     `school_mask` = 1;
 
