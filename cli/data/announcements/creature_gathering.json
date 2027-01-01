@@ -1,0 +1,53 @@
+{
+ "key": "creature_gathering",
+ "kicker": "New feature",
+ "title": "Gather From Creatures",
+ "opener": "Miners, herbalists and engineers can now gather from 250 more kinds of creatures across Azeroth and Outland.",
+ "blurb": "Ore, herbs and machine parts no longer come only from the ground or the workbench. 250 more kinds of creatures across Azeroth and Outland can now be mined, picked or salvaged.",
+ "points": [
+  "Kill the creature and loot it first, then right-click the corpse again",
+  "Higher level creatures need more skill and give better materials, just like skinning",
+  "Gathering can raise your skill, Engineering included",
+  "Carry a Mining Pick to mine and an Arclight Spanner or Tinkering Tools to salvage"
+ ],
+ "issue": "ACF-032",
+ "panels": [
+  {
+   "columns": [
+    {
+     "image": "/workspace/project/Zeppelin-Tools/f219-runs/acf032/card/rock_elemental.png",
+     "title": "Mining",
+     "text": "Elementals and stone giants",
+     "items": [
+      2770,
+      3858,
+      10620,
+      23425
+     ]
+    },
+    {
+     "image": "/workspace/project/Zeppelin-Tools/f219-runs/acf032/card/elder_timberling.png",
+     "title": "Herbalism",
+     "text": "Treants, bog beasts and lashers",
+     "items": [
+      2447,
+      8838,
+      13463,
+      22785
+     ]
+    },
+    {
+     "image": "/workspace/project/Zeppelin-Tools/f219-runs/acf032/card/fel_reaver.png",
+     "title": "Engineering",
+     "text": "Golems, robots and fel reavers",
+     "items": [
+      4359,
+      4371,
+      10559,
+      23446
+     ]
+    }
+   ]
+  }
+ ]
+}

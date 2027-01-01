@@ -32,6 +32,9 @@ One JSON spec per announcement in cli/data/announcements/<key>.json:
             in a row). {heading, points} = a text section with its own heading, for a card whose bullets need more than
             the one 'How it works' list (leave the spec's points out then);
             without points it is only the title of the panel under it. Example azerite_shards.
+            {columns: [{image, title, text, items: [entry, ...]}, ...], caption} = 2 or 3 pictures side by side: each a
+            picture file (`zep model render` PNG; flat background), a gold title, one grey line of text and the items it gives as icons
+            with their names. Example creature_gathering.
   card      optional {blurb, points}: shorter wording for the CARD (keep the card succinct)
   issue     tracker (ACF-/ACI-), shown top right on the card and after the heading in the text; the post
             rule: announce only what passed its ACF-219 test
@@ -285,6 +288,61 @@ def icons_panel(pn: dict, width: int):
     return out
 
 
+def columns_panel(pn: dict, width: int):
+    """2 or 3 columns: a picture, a title, a line of text, then items as icon + name."""
+    from PIL import Image, ImageDraw, ImageFont
+    from lib import quest_render as qr
+    S, cols = qr.SCALE, pn['columns']
+    if len(cols) not in (2, 3):
+        raise ValueError('columns panel: give 2 or 3 columns')
+    ids = {int(e) for c in cols for e in c.get('items', [])}
+    rows = {int(r['entry']): r for r in qr._dicts(
+        f'SELECT entry, name, Quality, displayid FROM item_template WHERE entry IN ({qr._ids_sql(ids)})')} if ids else {}
+    if missing := sorted(ids - rows.keys()):
+        raise ValueError(f'columns panel: no item_template row for {missing}')
+    icons = {int(r['id']): r['icon_1'] for r in qr._dbc(
+        f"SELECT id, icon_1 FROM itemdisplayinfo WHERE id IN ({qr._ids_sql({int(r['displayid']) for r in rows.values()})})")} if ids else {}
+    font = lambda n: ImageFont.truetype(str(qr.FONT), n * S)  # noqa: E731
+    f_title, f_text = font(19), font(15)
+    pad, gap, icon, row_h, line_h = 16 * S, 12 * S, 32 * S, 40 * S, 20 * S
+    col = (width - 2 * pad - gap * (len(cols) - 1)) // len(cols)
+    pic_h = col
+    probe = ImageDraw.Draw(Image.new('RGB', (1, 1)))
+    texts = [qr._wrap(probe, c.get('text', ''), f_text, col) for c in cols]
+    names = {e: qr._wrap(probe, qr._unescape(r['name']), f_text, col - icon - 10 * S) for e, r in rows.items()}
+    top = (46 if pn.get('caption') else 16) * S
+    items_y = top + pic_h + 10 * S + 28 * S + max(map(len, texts)) * line_h + 10 * S
+    out = Image.new('RGB', (width, items_y + max(len(c.get('items', [])) for c in cols) * row_h + 8 * S), qr.BOX)
+    d = ImageDraw.Draw(out)
+    if pn.get('caption'):
+        d.text((pad, 12 * S), pn['caption'], font=font(16), fill=qr.GOLD)
+    for k, (c, lines) in enumerate(zip(cols, texts)):
+        x = pad + k * (col + gap)
+        im = Image.open(c['image']).convert('RGB')
+        bg = im.getpixel((0, 0))                                       # a render's own flat background fills the frame
+        im.thumbnail((col - 2 * S, pic_h - 2 * S), Image.LANCZOS)        # up to the frame: smoke cut off by the render ends there
+        d.rectangle([x, top, x + col - 1, top + pic_h - 1], fill=bg, outline=qr.INNER, width=S)
+        out.paste(im, (x + (col - im.width) // 2, top + (pic_h - im.height) // 2))
+        y = top + pic_h + 10 * S
+        d.text((x, y), c['title'], font=f_title, fill=qr.GOLD)
+        y += 28 * S
+        for ln in lines:
+            d.text((x, y), ln, font=f_text, fill=qr.GREY)
+            y += line_h
+        y = items_y
+        for e in map(int, c.get('items', [])):
+            r = rows[e]
+            colour = qr.QUALITY.get(int(r['Quality']), qr.TEXT)
+            d.rectangle([x, y, x + icon, y + icon], fill=colour)
+            out.paste(qr._icon(icons[int(r['displayid'])]).resize((icon - 2 * S + 1, icon - 2 * S + 1), Image.LANCZOS), (x + S, y + S))
+            ty = y + icon // 2 - (len(names[e]) - 1) * line_h // 2
+            for ln in names[e]:
+                d.text((x + icon + 10 * S, ty), ln, font=f_text, fill=colour, anchor='lm')
+                ty += line_h
+            y += row_h
+    return out
+
+
 def _bullets(d, y: int, heading: str, points, width: int) -> int:
     """A gold heading with its bullets; returns the y under them."""
     from PIL import ImageFont
@@ -391,6 +449,8 @@ def card(key: str) -> Path:
                 parts.append(item_panel(pn, W))
             elif pn.get('icons'):
                 parts.append(icons_panel(pn, W))
+            elif pn.get('columns'):
+                parts.append(columns_panel(pn, W))
             elif pn.get('heading'):
                 parts.append(text_panel(pn, W))
             elif pn.get('family'):
