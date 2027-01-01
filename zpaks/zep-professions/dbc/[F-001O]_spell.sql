@@ -1,5 +1,5 @@
 -- F-001O: Portable Forge (Mining)
--- 91276-91279 use spells, 91280-91283 recipes. 91284-91291 are kept for the Portable Anvil.
+-- 91276-91279 use spells, 91280-91283 recipes. The Portable Anvil is in [F-001O]_spell_anvil.sql.
 -- Use spells have no spell family: tool and racial cast time bonuses must not shorten the 5 seconds,
 -- and the shared cooldown only reaches spells of the same family.
 
