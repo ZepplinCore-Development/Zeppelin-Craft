@@ -155,7 +155,7 @@ VALUES
 -- NPC and hardcoded only the stock trainer ids (58/59/616/617/618, plus the
 -- I-225 combined trainers 6500/6501), so 6623 was never in its list.
 --
--- Scope: every trainer-taught spell owned by [F-001]_spell.sql -- skill lines
+-- Scope: every trainer-taught spell owned by the [F-001A], [F-001H] and [F-001J]_spell.sql -- skill lines
 -- 164/202/755, all of which 6623 already teaches. Costs and skill ranks mirror
 -- the canonical rows on the stock trainers exactly (verified identical across
 -- all existing trainers before copying).
@@ -164,7 +164,7 @@ VALUES
 -- F-001) and 91119 Silencing Shot (a hunter class spell that merely sits in the
 -- same 91xxx band).
 --
--- Owned here rather than in [F-001]_smithing_hammers.sql because this file owns
+-- Owned here rather than in [F-001A]_smithing_hammers.sql because this file owns
 -- trainer 6623's trainer_spell rows; splitting ownership would have the two
 -- files fight over the same trainer.
 DELETE FROM trainer_spell WHERE TrainerId = 6623 AND SpellId IN (

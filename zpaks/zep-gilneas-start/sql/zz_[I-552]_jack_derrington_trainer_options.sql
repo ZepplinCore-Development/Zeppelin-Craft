@@ -76,7 +76,7 @@ INSERT INTO npc_vendor (`entry`, `slot`, `item`, `maxcount`, `incrtime`, `Extend
 --   6514 Skinning      <- 643 (minus Expert Skinner 8620)
 -- Stock spells only (SpellId < 90000): custom recipes are owned by the file that
 -- creates them, which lists its trainers and deletes by SpellId on re-apply -
--- zz_[F-001]_jc_rivets_and_fasteners.sql (91256, 91267 -> 6512) and
+-- zz_[F-001J]_jewelers_kit_fasteners.sql (91256, 91267 -> 6512) and
 -- zz_[F-015]_resistance_scrolls.sql / zz_[F-015]_armor_scrolls.sql
 -- (103300-103305, 103348 -> 6511) in zep-professions.
 -- ------------------------------------------------------------

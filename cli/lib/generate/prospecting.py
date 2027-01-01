@@ -14,7 +14,7 @@ TIERS = [
 
 REF_START = 97000
 REF_END = 97999
-OUTPUT_FILENAME = 'zz_[AUTO,F-001]_jewelers_kit_prospecting_loot.sql'
+OUTPUT_FILENAME = 'zz_[AUTO,F-001J]_jewelers_kit_prospecting_loot.sql'
 
 
 def generate(craft_root: Path, output: Path = None) -> Path:

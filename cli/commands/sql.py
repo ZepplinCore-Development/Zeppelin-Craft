@@ -420,7 +420,7 @@ def execute_sql_file(sql_file: Path, dry_run: bool = False,
         # statement per row in INSERT SET / UPDATE SET form for readability, so a
         # generated file can be tens of thousands of statements — and under
         # autocommit that is tens of thousands of fsyncs.
-        # zz_[AUTO,F-001]_skinning_knife_loot.sql (28,808 statements): 49.3s -> 2.8s.
+        # zz_[AUTO,F-001D]_skinning_knife_loot.sql (28,808 statements): 49.3s -> 2.8s.
         # This buys the speed of batching with no change to how the SQL is written.
         #
         # Read as BYTES and hand the payload to the client, so nothing is decoded

@@ -7,7 +7,7 @@
 -- material cost of the original quest turn-in.
 -- Mirrors the leatherworking/mining/tailoring tool vendor pattern.
 
--- Prices (BuyPrice) are in the item rows: zz_[F-001]_writing_tables.sql
+-- Prices (BuyPrice) are in the item rows: zz_[F-001K]_writing_tables.sql
 
 -- ========================================
 -- NPC_VENDOR ENTRIES

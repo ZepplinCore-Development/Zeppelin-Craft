@@ -37,7 +37,7 @@ HERB_ITEMS = (
 REF_START = 91200
 REF_END = 91799
 SLOT_START = 9000
-OUTPUT_FILENAME = 'zz_[AUTO,F-001]_pruning_shears_loot.sql'
+OUTPUT_FILENAME = 'zz_[AUTO,F-001B]_pruning_shears_loot.sql'
 
 
 def generate(craft_root: Path, output: Path = None) -> Path:

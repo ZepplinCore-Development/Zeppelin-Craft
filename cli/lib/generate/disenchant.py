@@ -21,7 +21,7 @@ TIERS = [
 
 REF_START = 98000
 REF_END = 99999
-OUTPUT_FILENAME = 'zz_[AUTO,F-001]_runed_rod_disenchant_loot.sql'
+OUTPUT_FILENAME = 'zz_[AUTO,F-001I]_runed_rod_disenchant_loot.sql'
 
 
 def generate(craft_root: Path, output: Path = None) -> Path:

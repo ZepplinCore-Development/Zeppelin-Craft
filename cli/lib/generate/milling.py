@@ -15,7 +15,7 @@ TIERS = [
 # 96000-96599 is reserved by the creature-gathering generator; use a clear band.
 REF_START = 100000
 REF_END = 100999
-OUTPUT_FILENAME = 'zz_[AUTO,F-001]_writing_table_milling_loot.sql'
+OUTPUT_FILENAME = 'zz_[AUTO,F-001K]_writing_table_milling_loot.sql'
 
 
 def generate(craft_root: Path, output: Path = None) -> Path:

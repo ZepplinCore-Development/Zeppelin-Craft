@@ -1,0 +1,223 @@
+-- F-001F: Leathering Kits - spells
+
+DELETE FROM `spell` WHERE `id` = 91182;
+
+INSERT INTO `spell` SET
+    `id` = 91182,
+    `attributes` = 128,
+    `attributes_ex_1` = 268437504,
+    `cast_time_index` = 1,
+    `proc_flags` = 1,
+    `proc_chance` = 101,
+    `duration_index` = 21,
+    `range_index` = 1,
+    `stack_amount` = 1,
+    `equipped_item_class` = -1,
+    `effect_1` = 6,
+    `effect_2` = 6,
+    `effect_die_sides_1` = 1,
+    `effect_die_sides_2` = 1,
+    `effect_base_points_1` = -11,
+    `effect_base_points_2` = 3, -- free craft chance 4% (ACF-001F)
+    `effect_implicit_target_a_1` = 1,
+    `effect_implicit_target_a_2` = 1,
+    `effect_apply_aura_name_1` = 108,
+    `effect_apply_aura_name_2` = 4,
+    `effect_misc_value_a_1` = 10,
+    `effect_misc_value_a_2` = 165, -- skill line the free craft chance covers
+    `effect_spell_class_mask_a_1` = 16,
+    `spell_icon_id` = 341,
+    `spell_name_enus` = 'Journeyman Leathering Kit',
+    `spell_name_flags` = 16712190,
+    `spell_subtext_enus` = '',
+    `spell_subtext_flags` = 16712190,
+    `spell_desc_enus` = 'Reduces craft time for Leatherworking recipes by $s1% and gives them a $s2% chance to use no materials. Does not stack with other Leathering Kit effects.',
+    `spell_desc_flags` = 16712190,
+    `spell_tooltip_enus` = '',
+    `spell_tooltip_flags` = 16712190,
+    `spell_class_set` = 14,
+    `spell_class_mask_1` = 16,
+    `effect_damage_multiplier_1` = 1.0,
+    `effect_damage_multiplier_2` = 1.0,
+    `effect_damage_multiplier_3` = 1.0,
+    `school_mask` = 1,
+    `effect_bonus_multiplier_1` = 1.0;
+
+DELETE FROM `spell` WHERE `id` = 91183;
+
+INSERT INTO `spell` SET
+    `id` = 91183,
+    `attributes` = 128,
+    `attributes_ex_1` = 268437504,
+    `cast_time_index` = 1,
+    `proc_flags` = 1,
+    `proc_chance` = 101,
+    `duration_index` = 21,
+    `range_index` = 1,
+    `stack_amount` = 1,
+    `equipped_item_class` = -1,
+    `effect_1` = 6,
+    `effect_2` = 6,
+    `effect_die_sides_1` = 1,
+    `effect_die_sides_2` = 1,
+    `effect_base_points_1` = -21,
+    `effect_base_points_2` = 7, -- free craft chance 8% (ACF-001F)
+    `effect_implicit_target_a_1` = 1,
+    `effect_implicit_target_a_2` = 1,
+    `effect_apply_aura_name_1` = 108,
+    `effect_apply_aura_name_2` = 4,
+    `effect_misc_value_a_1` = 10,
+    `effect_misc_value_a_2` = 165, -- skill line the free craft chance covers
+    `effect_spell_class_mask_a_1` = 16,
+    `spell_icon_id` = 341,
+    `spell_name_enus` = 'Expert Leathering Kit',
+    `spell_name_flags` = 16712190,
+    `spell_subtext_enus` = '',
+    `spell_subtext_flags` = 16712190,
+    `spell_desc_enus` = 'Reduces craft time for Leatherworking recipes by $s1% and gives them an $s2% chance to use no materials. Does not stack with other Leathering Kit effects.',
+    `spell_desc_flags` = 16712190,
+    `spell_tooltip_enus` = '',
+    `spell_tooltip_flags` = 16712190,
+    `spell_class_set` = 14,
+    `spell_class_mask_1` = 16,
+    `effect_damage_multiplier_1` = 1.0,
+    `effect_damage_multiplier_2` = 1.0,
+    `effect_damage_multiplier_3` = 1.0,
+    `school_mask` = 1,
+    `effect_bonus_multiplier_1` = 1.0;
+
+DELETE FROM `spell` WHERE `id` = 91184;
+
+INSERT INTO `spell` SET
+    `id` = 91184,
+    `attributes` = 128,
+    `attributes_ex_1` = 268437504,
+    `cast_time_index` = 1,
+    `proc_flags` = 1,
+    `proc_chance` = 101,
+    `duration_index` = 21,
+    `range_index` = 1,
+    `stack_amount` = 1,
+    `equipped_item_class` = -1,
+    `effect_1` = 6,
+    `effect_2` = 6,
+    `effect_die_sides_1` = 1,
+    `effect_die_sides_2` = 1,
+    `effect_base_points_1` = -31,
+    `effect_base_points_2` = 11, -- free craft chance 12% (ACF-001F)
+    `effect_implicit_target_a_1` = 1,
+    `effect_implicit_target_a_2` = 1,
+    `effect_apply_aura_name_1` = 108,
+    `effect_apply_aura_name_2` = 4,
+    `effect_misc_value_a_1` = 10,
+    `effect_misc_value_a_2` = 165, -- skill line the free craft chance covers
+    `effect_spell_class_mask_a_1` = 16,
+    `spell_icon_id` = 341,
+    `spell_name_enus` = 'Artisan Leathering Kit',
+    `spell_name_flags` = 16712190,
+    `spell_subtext_enus` = '',
+    `spell_subtext_flags` = 16712190,
+    `spell_desc_enus` = 'Reduces craft time for Leatherworking recipes by $s1% and gives them a $s2% chance to use no materials. Does not stack with other Leathering Kit effects.',
+    `spell_desc_flags` = 16712190,
+    `spell_tooltip_enus` = '',
+    `spell_tooltip_flags` = 16712190,
+    `spell_class_set` = 14,
+    `spell_class_mask_1` = 16,
+    `effect_damage_multiplier_1` = 1.0,
+    `effect_damage_multiplier_2` = 1.0,
+    `effect_damage_multiplier_3` = 1.0,
+    `school_mask` = 1,
+    `effect_bonus_multiplier_1` = 1.0;
+
+DELETE FROM `spell` WHERE `id` = 91185;
+
+INSERT INTO `spell` SET
+    `id` = 91185,
+    `attributes` = 128,
+    `attributes_ex_1` = 268437504,
+    `cast_time_index` = 1,
+    `proc_flags` = 1,
+    `proc_chance` = 101,
+    `duration_index` = 21,
+    `range_index` = 1,
+    `stack_amount` = 1,
+    `equipped_item_class` = -1,
+    `effect_1` = 6,
+    `effect_2` = 6,
+    `effect_die_sides_1` = 1,
+    `effect_die_sides_2` = 1,
+    `effect_base_points_1` = -41,
+    `effect_base_points_2` = 15, -- free craft chance 16% (ACF-001F)
+    `effect_implicit_target_a_1` = 1,
+    `effect_implicit_target_a_2` = 1,
+    `effect_apply_aura_name_1` = 108,
+    `effect_apply_aura_name_2` = 4,
+    `effect_misc_value_a_1` = 10,
+    `effect_misc_value_a_2` = 165, -- skill line the free craft chance covers
+    `effect_spell_class_mask_a_1` = 16,
+    `spell_icon_id` = 341,
+    `spell_name_enus` = 'Master Leathering Kit',
+    `spell_name_flags` = 16712190,
+    `spell_subtext_enus` = '',
+    `spell_subtext_flags` = 16712190,
+    `spell_desc_enus` = 'Reduces craft time for Leatherworking recipes by $s1% and gives them a $s2% chance to use no materials. Does not stack with other Leathering Kit effects.',
+    `spell_desc_flags` = 16712190,
+    `spell_tooltip_enus` = '',
+    `spell_tooltip_flags` = 16712190,
+    `spell_class_set` = 14,
+    `spell_class_mask_1` = 16,
+    `effect_damage_multiplier_1` = 1.0,
+    `effect_damage_multiplier_2` = 1.0,
+    `effect_damage_multiplier_3` = 1.0,
+    `school_mask` = 1,
+    `effect_bonus_multiplier_1` = 1.0;
+
+DELETE FROM `spell` WHERE `id` = 91186;
+
+INSERT INTO `spell` SET
+    `id` = 91186,
+    `attributes` = 128,
+    `attributes_ex_1` = 268437504,
+    `cast_time_index` = 1,
+    `proc_flags` = 1,
+    `proc_chance` = 101,
+    `duration_index` = 21,
+    `range_index` = 1,
+    `stack_amount` = 1,
+    `equipped_item_class` = -1,
+    `effect_1` = 6,
+    `effect_2` = 6,
+    `effect_die_sides_1` = 1,
+    `effect_die_sides_2` = 1,
+    `effect_base_points_1` = -51,
+    `effect_base_points_2` = 19, -- free craft chance 20% (ACF-001F)
+    `effect_implicit_target_a_1` = 1,
+    `effect_implicit_target_a_2` = 1,
+    `effect_apply_aura_name_1` = 108,
+    `effect_apply_aura_name_2` = 4,
+    `effect_misc_value_a_1` = 10,
+    `effect_misc_value_a_2` = 165, -- skill line the free craft chance covers
+    `effect_spell_class_mask_a_1` = 16,
+    `spell_icon_id` = 341,
+    `spell_name_enus` = 'Grand Master Leathering Kit',
+    `spell_name_flags` = 16712190,
+    `spell_subtext_enus` = '',
+    `spell_subtext_flags` = 16712190,
+    `spell_desc_enus` = 'Reduces craft time for Leatherworking recipes by $s1% and gives them a $s2% chance to use no materials. Does not stack with other Leathering Kit effects.',
+    `spell_desc_flags` = 16712190,
+    `spell_tooltip_enus` = '',
+    `spell_tooltip_flags` = 16712190,
+    `spell_class_set` = 14,
+    `spell_class_mask_1` = 16,
+    `effect_damage_multiplier_1` = 1.0,
+    `effect_damage_multiplier_2` = 1.0,
+    `effect_damage_multiplier_3` = 1.0,
+    `school_mask` = 1,
+    `effect_bonus_multiplier_1` = 1.0;
+
+-- Recipe tag: stock recipes of the skill line get the spell family, or the tool has nothing to act on.
+-- Custom recipes (80000+) set family and mask in their own INSERT.
+-- Leatherworking crafting spells (skill_line 165) -> spell_class_set=14, spell_class_mask_1 bit 4
+UPDATE spell s JOIN skilllineability sla ON s.ID = sla.spell_id
+  SET s.spell_class_set = 14, s.spell_class_mask_1 = s.spell_class_mask_1 | 16
+  WHERE sla.skill_line = 165 AND s.effect_1 = 24 AND s.spell_class_set = 0;

@@ -31,7 +31,7 @@ NON_SKINNING_FLAGS = 256 | 512 | 32768
 REF_START = 93000
 REF_END = 95999
 SLOT_START = 10000
-OUTPUT_FILENAME = 'zz_[AUTO,F-001]_skinning_knife_loot.sql'
+OUTPUT_FILENAME = 'zz_[AUTO,F-001D]_skinning_knife_loot.sql'
 
 
 def generate(craft_root: Path, output: Path = None) -> Path:

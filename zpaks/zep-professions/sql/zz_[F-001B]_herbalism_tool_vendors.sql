@@ -5,7 +5,7 @@
 -- to herbalism supply vendors, gated by quest completion.
 -- Players who lose their tools can repurchase at approximate
 -- material cost of the original quest turn-in. Prices (BuyPrice) are in
--- the item rows of zz_[F-001]_pruning_shears.sql.
+-- the item rows of zz_[F-001B]_pruning_shears.sql.
 
 -- ========================================
 -- NPC FLAG UPDATES
