@@ -1,0 +1,51 @@
+From 456ce74227f92e2998344d84765048f6146eba5e Mon Sep 17 00:00:00 2001
+From: Justin <justurn@live.com>
+Date: Sat, 2 Jan 2027 04:25:46 +0800
+Subject: [PATCH] WIP: ACF-233 - tool bag login announces 20 tool slots
+ (capability bit 1)
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UHcJJSgYLeaeB7jyRWPUCE
+---
+ pkg/world/engine.go     | 2 +-
+ zeppelin/wow/objects.go | 4 ++--
+ 2 files changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/pkg/world/engine.go b/pkg/world/engine.go
+index d56ea66..b52bb6e 100644
+--- a/pkg/world/engine.go
++++ b/pkg/world/engine.go
+@@ -93,7 +93,7 @@ func (e *engine) loop(packets <-chan packet) error {
+ 			// the other bots keep the tools in their normal bags.
+ 			if os.Getenv("AGENT_WOW_TOOL_BAG") == "1" {
+ 				body = binary.LittleEndian.AppendUint32(body, 0x5450455A)
+-				body = binary.LittleEndian.AppendUint32(body, 1)
++				body = binary.LittleEndian.AppendUint32(body, 2) // bit 1 = 20 tool slots
+ 			}
+ 			if err := e.write(opcode.CMSGPlayerLogin, body); err != nil {
+ 				return err
+diff --git a/zeppelin/wow/objects.go b/zeppelin/wow/objects.go
+index 58ab8ce..3691b10 100644
+--- a/zeppelin/wow/objects.go
++++ b/zeppelin/wow/objects.go
+@@ -32,7 +32,7 @@ const (
+ 	FieldUnitBytes1     = objectEnd + 0x0044 // byte 0 = stand state
+ 	FieldPlayerInvSlot  = unitEnd + 0x00B0   // 23 x guid: equipment 0-18, bags 19-22
+ 	FieldPlayerPackSlot = unitEnd + 0x00DE   // 16 x guid: backpack (bag 255, slots 23-38)
+-	FieldPlayerToolSlot = unitEnd + 0x0612   // 16 x guid: Zeppelin tool bag (bag 255, slots 150-165, ACF-233)
++	FieldPlayerToolSlot = unitEnd + 0x0612   // 20 x guid: Zeppelin tool bag (bag 255, slots 150-169, ACF-233)
+ 	FieldPlayerFlags    = unitEnd + 0x0002   // 0x10 = ghost
+ 	FieldPlayerXP       = unitEnd + 0x01E6
+ 	FieldPlayerNextXP   = unitEnd + 0x01E7
+@@ -429,7 +429,7 @@ func (s *Store) Inventory() []InventoryItem {
+ 		add(guidAt(me.Values, uint16(FieldPlayerPackSlot+2*i)), BagBackpack, uint8(23+i))
+ 	}
+ 	// ACF-233: only filled when we logged in with AGENT_WOW_TOOL_BAG=1
+-	for i := 0; i < 16; i++ {
++	for i := 0; i < 20; i++ {
+ 		add(guidAt(me.Values, uint16(FieldPlayerToolSlot+2*i)), BagBackpack, uint8(150+i))
+ 	}
+ 	for b := 19; b <= 22; b++ {
+-- 
+2.34.1
+
