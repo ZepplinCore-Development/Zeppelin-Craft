@@ -970,7 +970,7 @@ def model_viewer(ctx, rebuild_index, reuse_index, spells_only):
     queued, and the running deploy does one more pass when it finishes.
 
     \b
-    --spells: after a change to spells or spell visuals (DBC database), rebuild data/v2/spells.json
+    --spells: after a change to spells or spell visuals (DBC database), rebuild data/v2/spells.json + spell_files.json
     (lib/spell_viewer.py, ACT-216A) and republish the page; every other tab keeps its data.
     """
     import fcntl
@@ -1004,7 +1004,7 @@ def model_viewer(ctx, rebuild_index, reuse_index, spells_only):
 
 
 def _model_viewer_spells(ctx):
-    """ACT-216A: the Spells tab's data and the picker page into the live viewer, nothing else."""
+    """ACT-216A: the Spells tab's data, the stock files of its scenes and the page files into the live viewer."""
     from lib import model_sources as ms, spell_viewer
     from lib.model_viewer_deploy import publish_page
     craft_root = ctx.obj['craft_root']
@@ -1012,7 +1012,8 @@ def _model_viewer_spells(ctx):
     if not (out / 'data' / 'v2').is_dir():
         raise click.ClickException('no deployed viewer yet - run `zep model viewer` first')
     spell_viewer.build(craft_root, ms.discover_sources(craft_root), out / 'data' / 'v2', click.echo)
-    publish_page('layers.html', out)
+    for f in ('glcache.js', 'glkeep.html', 'spellscene.js', 'pane.html', 'layers.html'):
+        publish_page(f, out)
     (out / 'layers.html').replace(out / 'index.html')
     click.echo('  Open /modelviewer/?layer=spell')
 
@@ -1112,7 +1113,7 @@ def _model_viewer_run(ctx, rebuild_index, reuse_index):
                       mount_riders=_mount_riders())
     from lib.model_viewer_deploy import publish_page
     # ONE picker: the layered page is /modelviewer/ itself (the old display-based page is retired)
-    for f in ('layers.html', 'pane.html', 'glkeep.html', 'glcache.js', 'blp.js', 'white.blp', 'water.js'):
+    for f in ('layers.html', 'pane.html', 'glkeep.html', 'glcache.js', 'blp.js', 'white.blp', 'water.js', 'spellscene.js'):
         publish_page(f, out)
     # animation names for the picker's animation menu (AnimationData.dbc)
     try:

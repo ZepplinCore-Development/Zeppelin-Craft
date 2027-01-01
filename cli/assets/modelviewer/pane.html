@@ -36,6 +36,7 @@
 </div>
 <script src="glcache.js?v=__GLC_V__"></script>
 <script src="water.js"></script>
+<script src="spellscene.js?v=__GLC_V__"></script>
 <script>
 // One WebWowViewerCpp instance per iframe (the emscripten Module is global).
 // ?src=<source>&model=<path.m2>&skins=<id,id,id>
@@ -96,11 +97,25 @@ async function fetchMap() {
   let ovr = {};
   try { ovr = JSON.parse(q.get('ovr') || '{}') || {}; } catch (e) {}
   const id = q.get('map');
+  if (SCENE) return buildScene();
   // no map (a retail pane): the overrides alone are the map, so a seated rider's files resolve (I-400)
   if (!id) { if (Object.keys(ovr).length) FILEMAP = ovr; return pullBlobs(); }
   FILEMAP = await xfetch('data/maps/' + encodeURIComponent(id) + '.json').then(r => r.ok ? r.json() : null).catch(() => null);
   Object.assign(FILEMAP || {}, ovr);
   return pullBlobs();
+}
+// ?spellscene=<spec> (ACT-216A): MODEL does not exist as a file - spellscene.js merges the stand-ins and the missile
+// into it here, from the stock files data/v2/spell_files.json names; the engine then loads it like any other model.
+const SCENE = (() => { try { return JSON.parse(q.get('spellscene') || 'null'); } catch (e) { return null; } })();
+async function buildScene() {
+  FILEMAP = await xfetch('data/v2/spell_files.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null) || {};
+  const load = (p) => FILEMAP[p] ? xfetch('files/cas/' + FILEMAP[p]).then(r => r.ok ? r.arrayBuffer() : null) : null;
+  try {
+    const sc = await mvSpellScene.build(SCENE, load, fixLegacySkin);
+    FILEMAP[MODEL] = URL.createObjectURL(new Blob([sc.m2]));
+    FILEMAP[MODEL.replace(/\.m2$/, '00.skin')] = URL.createObjectURL(new Blob([sc.skin]));
+    parent.postMessage({ type: 'pane-scene', src: SRC, loop: sc.loop, flight: sc.flight, anim: sc.anim, bones: sc.bones }, '*');
+  } catch (e) { fail('scene: ' + e.message); throw e; }
 }
 // A texture the page made (the editor's live bake) is a blob: URL of the PAGE's origin. Panes load from
 // another origin (I-401) and may not read it, so the page sends the bytes and the pane makes its own URL.
@@ -461,7 +476,7 @@ function frameStartSeq(buf) {
   CAM0.dist = dist;
   cam = JSON.parse(JSON.stringify(CAM0));
 }
-function fixLegacySkin(skinBuf, m2Buf) {
+function fixLegacySkin(skinBuf, m2Buf, playedSeq) {
   const m = new DataView(m2Buf), s = new DataView(skinBuf);
   const arr = (dv, at) => [dv.getUint32(at, true), dv.getUint32(at + 4, true)];
   const flags = m.getUint32(16, true);
@@ -503,6 +518,7 @@ function fixLegacySkin(skinBuf, m2Buf) {
   let seq = nSeqLk ? m.getInt16(oSeqLk, true) : 0;
   if (seq < 0 || seq >= nSeq) seq = 0;
   if (startSeq && m2Buf === rootM2) seq = startSeq.idx;   // the pane starts on another sequence (I-445)
+  if (playedSeq !== undefined) seq = playedSeq;           // a part of a spell scene
   const seqInline = nSeq > 0 && (m.getUint32(oSeq + 64 * seq + 12, true) & 0x20) !== 0;
   const [, oCol] = arr(m, 0x48), [nTr, oTr] = arr(m, 0x58), [, oTrLk] = arr(m, 0x90);
   const keyedZero = (t) => {                           // an M2Track<fixed16> whose keys in that sequence are all 0
@@ -1156,7 +1172,7 @@ XMLHttpRequest.prototype.open = function (method, url, ...rest) {
     } else if (/\d\d\.skin$/i.test(path)) {
       if (lpath.endsWith('/' + MODEL.toLowerCase().replace(/\.m2$/, '00.skin'))) sendRegions(this.response);
       const m2 = legacyM2[path.replace(/\d\d\.skin$/i, '')];
-      if (m2) {
+      if (m2 && !SCENE) {                                                  // a scene's skin is fixed part by part
         let sk = this.response.slice(0);
         if (lpath.endsWith('/' + MODEL.toLowerCase().replace(/\.m2$/, '00.skin'))) {
           if (q.get('scalp')) sk = promoteScalp(sk);
@@ -1211,7 +1227,12 @@ function applyMeshes() {
 
 // Orbit camera kept here (not in the engine) so every pane of a display can be
 // driven to exactly the same view. ?cam=tx,ty,tz,dist comes from the deploy step.
+// A spell scene opens from the side, far enough to hold both stand-ins whatever the card's shape (0.41: measured half
+// width per yard of distance at aspect 1).
+const sceneView = () => ({ yaw: -Math.PI / 2, pitch: 0.3, dist: Math.max(4.5, (SCENE.dist / 2 + 1.4) / (0.41 * Math.max(0.3, innerWidth / Math.max(1, innerHeight)))) });
 const CAM0 = (() => {
+  // placed there at once, a hair inside the safe (x > 0) side, instead of swinging round from the usual angle
+  if (SCENE) return { target: [0, 0, 1.1], ...sceneView(), yaw: -1.55 };
   const v = (q.get('cam') || '0,0,1,8').split(',').map(Number);
   // deploy's distance is 2.1x the in-game mesh radius; a little extra margin for the square mobile panes.
   // at least 1.6 yd: the engine clips everything nearer than 1 yd (small items vanished)
@@ -1296,6 +1317,7 @@ function measureCam() {
   return { yaw: Math.atan2(v[1], v[0]), pitch: Math.atan2(v[2], h), dist: Math.hypot(h, v[2]) };
 }
 function startView() {
+  if (SCENE) return sceneView();
   // CAM0's start position as an orbit target about the engine's (fixed) centre.
   const [tx, ty, tz] = CAM0.target, cp = Math.cos(CAM0.pitch);
   const p0 = [tx + CAM0.dist * cp * Math.cos(CAM0.yaw), ty + CAM0.dist * cp * Math.sin(CAM0.yaw), tz + CAM0.dist * Math.sin(CAM0.pitch)];
@@ -1319,6 +1341,7 @@ function placeStart() {
     if (VIEW.length >= 5) { panOff[0] = VIEW[3] || 0; panOff[1] = VIEW[4] || 0; }
     camLive = true; wmoPlace(); updateRuler(); return;
   }
+  if (SCENE) CAM0.dist = sceneView().dist;   // the card may have had no size yet when the page started
   const [tx, ty, tz] = CAM0.target, cp = Math.cos(CAM0.pitch);
   const p0 = [tx + CAM0.dist * cp * Math.cos(CAM0.yaw), ty + CAM0.dist * cp * Math.sin(CAM0.yaw), tz + CAM0.dist * Math.sin(CAM0.pitch)];
   camLive = false;
@@ -1331,6 +1354,7 @@ function placeStart() {
     camCentre = [e[0] - p0[0], e[1] - p0[1], e[2] - p0[2]];
     const m = measureCam();
     cam.yaw = m.yaw; cam.pitch = m.pitch; cam.dist = m.dist;
+    if (SCENE) Object.assign(cam, sceneView());
     // a restored view (?view=, the Display editor reloading its preview) is in this same orbit
     // frame: camStep steers the engine there
     if (VIEW.length >= 3 && VIEW.slice(0, 3).every(Number.isFinite)) { cam.yaw = VIEW[0]; cam.pitch = VIEW[1]; cam.dist = VIEW[2]; }
@@ -1495,7 +1519,7 @@ var Module = {
   },
   locateFile: (path) => 'engine/' + path,
   onAbort: (what) => fail('viewer aborted: ' + String(what || '').slice(0, 160)),
-  onRuntimeInitialized() { fetchMap().then(fetchItems).catch(() => {}).finally(() => startScene()); },
+  onRuntimeInitialized() { fetchMap().then(fetchItems).catch(() => {}).finally(() => { if (!(SCENE && failed)) startScene(); }); },
 };
 function startScene() {
   const ts = DIAG && performance.now();

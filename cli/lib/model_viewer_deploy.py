@@ -41,10 +41,10 @@ def publish_page(name: str, out_root: Path) -> None:
     src = ASSET_DIR / name
     h = lambda *fs: hashlib.sha1(b''.join((ASSET_DIR / f).read_bytes() for f in fs if (ASSET_DIR / f).exists())).hexdigest()[:10]
     if name in ('pane.html', 'glkeep.html'):
-        # they load glcache.js?v=__GLC_V__ (I-401)
-        (out_root / name).write_text(src.read_text().replace('__GLC_V__', h('glcache.js')))
+        # they load glcache.js?v=__GLC_V__ (I-401), the pane also spellscene.js (ACT-216A)
+        (out_root / name).write_text(src.read_text().replace('__GLC_V__', h('glcache.js', 'spellscene.js')))
     elif name.endswith('.html'):
-        (out_root / name).write_text(src.read_text().replace('__PANE_V__', h('pane.html', 'glcache.js', 'glkeep.html')))
+        (out_root / name).write_text(src.read_text().replace('__PANE_V__', h('pane.html', 'glcache.js', 'glkeep.html', 'spellscene.js')))
     else:
         shutil.copy2(src, out_root / name)
 

@@ -26,7 +26,15 @@ null = that source has no such row):
            missile = null or [file | -1, effect id, scale]
   kits     {source: {id: [start anim, anim, sound, [[slot, file | -1, effect id, scale]]]}}
   spells   [[id, name, subtext, visual 1, visual 2, speed, 1 = not a stock spell]]
+  flight   {live | stock: {id: [motion, cast offset x y z, impact offset x y z, 1 = raw attachment ids,
+           1 = follows the ground]}}  only visuals with a missile and a value set
+  motions  {SpellMissileMotion id: [name, missile count]}
+
+spell_files.json next to it = {path: name in files/cas/}: the stock files a missile scene is built from
+(assets/modelviewer/spellscene.js): every missile model of the live and stock rows, its first skin, the
+textures and models it names, and the two stand-ins (SCENE_ACTOR) with their skins.
 """
+import hashlib
 import json
 import struct
 import subprocess
@@ -56,6 +64,10 @@ TABLES = {
                               ('area_effect_size', 'scale', 'min_allowed_scale', 'max_allowed_scale')),
     'spellvisualkitareamodel': ('SpellVisualKitAreaModel.dbc', ('name',), ()),
 }
+SCENE_ACTOR = 'creature/humanmalewarriorlight/humanmalewarriorlight.m2'
+SCENE_EXTRA = [SCENE_ACTOR, 'creature/humanmalewarriorlight/humanmalewarriorlight_skin01.blp',
+               'creature/humanmalewarriorlight/humanmalewarriorlight_skin02.blp',
+               'item/objectcomponents/ammo/arrowflight_01.m2']      # the last: ammo and thrown weapons
 _ESC = {'\\\\': '\\', '\\t': '\t', '\\n': '\n', '\\0': '\0'}
 
 
@@ -192,6 +204,59 @@ def _stock_spell_ids() -> set:
     return {struct.unpack_from('<I', data, 20 + i * rs)[0] for i in range(n)}
 
 
+def _flight(rows: Dict[int, dict]) -> Dict[int, list]:
+    """What the missile's path needs beyond the visual row's compact form (see the docstring)."""
+    out = {}
+    for vid, v in rows.items():
+        if v['has_missile'] or v['missile_model']:
+            f = [v['missile_motion'], *(round(float(v[f'missile_{k}_offset_{a}']), 3) for k in ('cast', 'impact') for a in 'xyz'),
+                 int(bool(v['flags'] & 0x200)), v['missile_follow_ground_flags'] & 1]
+            if any(f):
+                out[vid] = f
+    return out
+
+
+def _motions(craft_root: Path) -> Dict[int, list]:
+    _, rows = _query(craft_root, 'SELECT id, name, missile_count FROM spellmissilemotion ORDER BY id')
+    return {int(r[0]): [r[1], int(r[2])] for r in rows}
+
+
+def _m2_names(b: bytes) -> List[str]:
+    """Files a v264 model names: its textures, and the models its particle emitters use."""
+    u = lambda o: struct.unpack_from('<I', b, o)[0]
+    if len(b) < 0x130 or b[:4] != b'MD20':
+        return []
+    at = [u(0x54) + 16 * i + 8 for i in range(u(0x50))] + [u(0x12C) + 476 * i + k for i in range(u(0x128)) for k in (24, 32)]
+    raw = [b[u(o + 4):u(o + 4) + u(o)].split(b'\0')[0].decode('latin-1') for o in at if u(o) > 1]
+    return [ms.norm(n) for n in raw if n]
+
+
+def publish_scene_files(paths: List[str], out_root: Path, out_dir: Path) -> Tuple[int, List[str]]:
+    """Copy the stock files of `paths` into files/cas/ and write out_dir/spell_files.json. -> (files, missing)"""
+    cas, out, missing = out_root / 'files' / 'cas', {}, []
+    todo, seen = list(paths), set(paths)
+    while todo:
+        p = todo.pop()
+        f = ms.stock_asset(p)
+        if f is None:
+            missing.append(p)
+            continue
+        b = f.read_bytes()
+        name = hashlib.sha1(b).hexdigest()[:20] + f.suffix.lower()      # viewer_v2.Store's naming
+        if not (cas / name).exists():
+            (cas / name).write_bytes(b)
+        out[p] = name
+        if p.endswith('.m2'):
+            for n in [p[:-3] + '00.skin', *_m2_names(b)]:
+                if n not in seen:
+                    seen.add(n)
+                    todo.append(n)
+    tmp = out_dir / 'spell_files.json.tmp'
+    tmp.write_text(json.dumps(out, separators=(',', ':')))
+    tmp.replace(out_dir / 'spell_files.json')
+    return len(out), missing
+
+
 def _live_owner(craft_root: Path, sources: list, paths: List[str]) -> Dict[str, str]:
     """path -> who ships the file in game: the enabled zpaks in client load order (zep-hd-curated names the
     pack it took the file from). Asset Library packs reach the game only through zep-hd-curated."""
@@ -255,7 +320,13 @@ def build(craft_root: Path, sources: list, out_dir: Path, log: Callable = print)
                                  'speed FROM spell ORDER BY id')
     spells = [[int(r[0]), r[1] if r[1] != 'NULL' else '', r[2] if r[2] != 'NULL' else '', int(r[3] or 0), int(r[4] or 0),
                round(float(r[5]), 2), int(int(r[0]) not in known)] for r in rows]
-    data = {'files': files.list, 'have': have, 'owner': {files.ix[p]: o for p, o in own.items()},
+    n_at = len(STAGES) + 1
+    mis = {r[n_at][0] for t in (lv, sv) for r in t.values() if r[n_at] and r[n_at][0] >= 0}
+    n_files, gone = publish_scene_files(sorted({files.list[i] for i in mis if st[files.list[i]]} | set(SCENE_EXTRA)),
+                                        out_dir.parent.parent, out_dir)
+    log(f'  spell scenes: {n_files:,} stock files' + (f', {len(gone)} named but not in stock: {", ".join(sorted(gone)[:6])}' if gone else ''))
+    data = {'flight': {'live': _flight(live['spellvisual']), 'stock': _flight(stock['spellvisual'])}, 'motions': _motions(craft_root),
+            'files': files.list, 'have': have, 'owner': {files.ix[p]: o for p, o in own.items()},
             'retail': {i: retail[p] for i, p in enumerate(files.list) if p in retail},
             'packs': [s.name for s in packs if s.name in have or s.name in tables], 'tables': tables,
             'stages': [[c, label] for c, label in STAGES], 'visuals': visuals, 'kits': kits, 'spells': spells}
