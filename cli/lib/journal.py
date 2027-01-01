@@ -65,6 +65,7 @@ DATA_REL = Path('Interface') / 'FrameXML' / 'ZepJournalData.lua'
 RETAIL_DIR = Path('/workspace/project/Zeppelin-Tools/wago-retail-cache/journal')
 RETAIL_TABLES = ('JournalInstance', 'JournalEncounter', 'JournalEncounterSection')
 EXPANSIONS = ['Classic', 'Burning Crusade', 'Wrath of the Lich King']
+HEROIC_AS_NORMAL = {631}    # Icecrown Citadel: no DungeonEncounter rows for 10/25 Player Heroic, no HEROIC in MapDifficulty
 MAX_DIFF = 3
 MAX_PLACES = 12                  # markers of one dungeon boss on its map
 
@@ -960,6 +961,8 @@ def build(report: Optional[list] = None, refresh_retail: bool = False,
         lf = lfg.get((m, d)) or lfg.get((m, 0))
         exp = lf['expansion'] if lf else maps.get(m, {}).get('expansion', 0)
         inst[(m, exp)][_norm(r['name_enus'])][d] = r
+        if m in HEROIC_AS_NORMAL:           # its encounter rows stop at 25 Player, the Heroic sizes share them
+            inst[(m, exp)][_norm(r['name_enus'])].setdefault(d + 2, r)
 
     out_inst, out_enc, used_items = [], [], set()
     map_floors, zone_tiles = _world_map_tiles()[:2]
@@ -1061,11 +1064,11 @@ def build(report: Optional[list] = None, refresh_retail: bool = False,
         name = re.sub(r'\s*\((Heroic|Mythic)\)$', '', lfg_name or mp.get('name_enus') or f'Map {m}')
         dlist = []
         for d in diffs:
-            lf = lfg.get((m, d)) or {}
+            lf = lfg.get((m, d)) or (lfg.get((m, d - 2)) if m in HEROIC_AS_NORMAL else None) or {}
             md = mapdiff.get((m, d)) or {}
             if raid:
                 label = f"{md.get('max_players') or mp.get('max_players') or ''} Player"
-                if 'HEROIC' in (md.get('difficulty_string') or '') and (md.get('max_players') or 0) < 40:
+                if ('HEROIC' in (md.get('difficulty_string') or '') or (m in HEROIC_AS_NORMAL and d > 1)) and (md.get('max_players') or 0) < 40:
                     label += ' Heroic'
             else:
                 label = ['Normal', 'Heroic', 'Mythic', 'Mythic+'][min(d, 3)]

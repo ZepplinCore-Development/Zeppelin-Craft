@@ -66,6 +66,7 @@
     616,
     619,
     624,
+    631,
     632,
     650,
     658,
@@ -79,6 +80,7 @@
     615,
     616,
     624,
+    631,
     "533/0",
     "533/2"
   ],
@@ -426,6 +428,69 @@
       "Emalon the Storm Watcher": {
         "Emalon the Storm Watcher": 33993,
         "Tempest Minion": 33998
+      }
+    },
+    "631": {
+      "Lord Marrowgar": {
+        "Lord Marrowgar": 36612
+      },
+      "Lady Deathwhisper": {
+        "Lady Deathwhisper": 36855,
+        "Cult Fanatic": 37890,
+        "Cult Adherent": 37949
+      },
+      "Icecrown Gunship Battle": {
+        "Enemy Captain": 36948,
+        "Riflemen or Axethrowers": 36969,
+        "Mortar Soldiers or Rocketeers": 36978,
+        "Sorcerer or Battle-Mage": 37116,
+        "Marines or Reavers": 36950,
+        "Sergeants": 36961,
+        "Your Gunship Cannon": 36839
+      },
+      "Deathbringer Saurfang": {
+        "Deathbringer Saurfang": 37813,
+        "Blood Beast": 38508
+      },
+      "Festergut": {
+        "Festergut": 36626
+      },
+      "Rotface": {
+        "Rotface": 36627,
+        "Little Ooze": 36897,
+        "Big Ooze": 36899
+      },
+      "Professor Putricide": {
+        "Professor Putricide": 36678,
+        "Volatile Ooze": 37697,
+        "Gas Cloud": 37562,
+        "Mutated Abomination": 37672
+      },
+      "Blood Council": {
+        "Prince Valanar": 37970,
+        "Prince Keleseth": 37972,
+        "Prince Taldaram": 37973
+      },
+      "Queen Lana'thel": {
+        "Queen Lana'thel": 37955
+      },
+      "Valithria Dreamwalker": {
+        "Valithria Dreamwalker": 36789,
+        "Gluttonous Abomination": 37886,
+        "Suppresser": 37863,
+        "Blistering Zombie": 37934,
+        "Risen Archmage": 37868,
+        "Blazing Skeleton": 36791
+      },
+      "Sindragosa": {
+        "Sindragosa": 36853
+      },
+      "The Lich King": {
+        "The Lich King": 36597,
+        "Shambling Horror": 37698,
+        "Raging Spirit": 36701,
+        "Val'kyr Shadowguard": 36609,
+        "Spirit Warden": 36824
       }
     }
   },
@@ -799,6 +864,46 @@
     },
     "33993": {
       "64217": "4 sec after one dies"
+    },
+    "36626": {
+      "69157": "passive",
+      "72297": "15-20 sec after the pull, then every 15-20 sec"
+    },
+    "36627": {
+      "69782": "8 sec after the pull, then every 25 sec",
+      "72272": "15-20 sec after the pull, then every 15-20 sec"
+    },
+    "36678": {
+      "72840": "at 80% and 35% health",
+      "71603": "phase 3"
+    },
+    "36789": {
+      "70873": "every 45-48 sec"
+    },
+    "36839": {
+      "70172": "your shot",
+      "69401": "your shot",
+      "69487": "at 100 Heat"
+    },
+    "36899": {
+      "69839": "at 5 stacks of Unstable Ooze"
+    },
+    "36950": {
+      "70403": "when no player is within its reach"
+    },
+    "36978": {
+      "69678": "every 9 sec"
+    },
+    "37672": {
+      "70360": "your ability",
+      "70539": "your ability",
+      "70542": "your ability"
+    },
+    "37973": {
+      "71807": "12-15 sec after the pull, then every 15-25 sec"
+    },
+    "38508": {
+      "72723": "passive"
     }
   },
   "timing": {
@@ -1836,6 +1941,301 @@
       "72090": "7 sec after the pull, then every 20 sec",
       "72091": "12 sec after the pull, then every 30 sec",
       "72034": "25 sec after the pull, then every 40 sec"
+    },
+    "36597": {
+      "70541": "phase 1: 5 sec after the pull, then every 22 sec; phase 2: after 14 sec, then every 22 sec",
+      "70337": "phase 1: 30 sec after the pull, then every 30 sec",
+      "70372": "phase 1: 15 sec after the pull, then every 60 sec",
+      "70358": "phase 1: 10 sec after the pull, then every 30 sec",
+      "73539": "phase 1: 15 sec after the pull, then every 15 sec",
+      "68981": "at 70% and 40% health, for 60 sec",
+      "72133": "in Remorseless Winter: after 3 sec, then every 2 sec (Heroic 1.5)",
+      "69104": "in Remorseless Winter: after 8 sec, then every 7 sec",
+      "69200": "in Remorseless Winter: after 4 sec, then every 20 sec (the second time 15)",
+      "69037": "phase 2: after 20 sec, then every 45 sec",
+      "69409": "phase 2 and 3: after 40 sec, then every 30 sec",
+      "72762": "phase 2 and 3: after 38 sec, then every 32 sec",
+      "70498": "phase 3: after 20 sec, then every 30 sec",
+      "68980": "phase 3: after 14 sec, then every 75 sec",
+      "73654": "phase 3: after 14 sec, then every 100-110 sec",
+      "72350": "at 10% health",
+      "47008": "after 15 min",
+      "73220": null,
+      "74081": null,
+      "72406": null,
+      "72259": null,
+      "72262": null,
+      "74361": null,
+      "75127": null,
+      "72846": null,
+      "73878": null
+    },
+    "36609": {
+      "73488": "below 50% health: every 2.5 sec",
+      "68576": null,
+      "74445": null,
+      "69030": null,
+      "1557": null,
+      "74352": null
+    },
+    "36612": {
+      "69055": "from 10 sec after the pull, and from 10 sec after each Bone Storm, with every swing",
+      "69057": "10-15 sec after the pull, then every 15-20 sec",
+      "69140": "5 sec after the pull, then every 5 sec, not during Bone Storm",
+      "69076": "45-50 sec after the pull, then every 90-95 sec",
+      "26662": "after 10 min",
+      "72705": null
+    },
+    "36626": {
+      "69165": "25-30 sec after the pull, then every 34 sec",
+      "69195": "instead of the fourth Inhale Blight",
+      "69278": "20-25 sec after the pull, then every 40-45 sec",
+      "69240": "30-40 sec after the pull, then every 28-35 sec",
+      "72219": "12-15 sec after the pull, then every 15-17 sec",
+      "47008": "after 5 min"
+    },
+    "36627": {
+      "69508": "20 sec after the pull, then every 20 sec",
+      "69674": "14 sec after the pull, then every 14 sec (on 25 Player faster and faster, at last every 6 sec)"
+    },
+    "36678": {
+      "70341": "10 sec after the pull, then every 35 sec",
+      "70351": "phase 1 and 2: 30-35 sec after the pull, then every 35-40 sec",
+      "71617": "at 80% and 35% health",
+      "70852": "phase 2 and 3: after 25-28 sec, then every 25-30 sec",
+      "71255": "phase 2 and 3: after 35-40 sec, then every 35-40 sec",
+      "70911": "20 sec after the pull, then every 90 sec",
+      "72451": "phase 3: every 10 sec",
+      "47008": "after 10 min",
+      "71770": null,
+      "71518": null,
+      "72618": null,
+      "69125": null,
+      "73170": null,
+      "71621": null,
+      "71893": null,
+      "71620": null,
+      "70917": null,
+      "74118": null,
+      "74119": null
+    },
+    "36701": {
+      "69242": "after 12-15 sec, then every 12-15 sec",
+      "69197": null,
+      "72846": null,
+      "73878": null
+    },
+    "36789": {
+      "71196": "from the start",
+      "72706": null,
+      "71189": null,
+      "71721": null,
+      "73843": null,
+      "72224": null,
+      "72724": null,
+      "70904": null
+    },
+    "36791": {
+      "70754": "every 2-4 sec while its target is out of reach",
+      "69325": "after 15-20 sec, then every 15-20 sec"
+    },
+    "36824": {
+      "69397": "after 12-15 sec, then every 23-27 sec",
+      "69383": "passive"
+    },
+    "36839": {
+      "69470": null
+    },
+    "36853": {
+      "70084": "passive",
+      "70109": "passive",
+      "69762": "9-14 sec after the pull, then every 30-35 sec",
+      "19983": "10 sec after the pull, then every 10-15 sec",
+      "71077": "20 sec after the pull, then every 22-27 sec",
+      "69649": "8-12 sec after the pull, then every 20-25 sec",
+      "70117": "33 sec after the pull, then 35-40 sec after each landing",
+      "70123": "1 sec after Icy Grip",
+      "70126": "air phase: 50 sec after the pull, then every 110 sec. Below 35% health: after 7-10 sec, then every 18-22 sec",
+      "69846": "air phase: 7 sec after she takes off, then every 6 sec, four times",
+      "70128": "below 35% health: every 6 sec",
+      "26662": "after 10 min",
+      "71039": null,
+      "72289": null,
+      "70608": null,
+      "69712": null,
+      "73061": null,
+      "69675": null
+    },
+    "36855": {
+      "70842": "phase 1",
+      "71254": "phase 1: every 2 sec",
+      "71001": "10 sec after the pull, then every 22-30 sec",
+      "71289": "30 sec after the pull, then every 40-45 sec",
+      "70896": "phase 1: 5 sec after the pull, then every 60 sec (45 on Heroic)",
+      "71420": "phase 2: after 10-12 sec, then every 12 sec",
+      "72905": "phase 2: after 19-21 sec, then every 13-15 sec",
+      "71204": "phase 2: every 6-9 sec",
+      "71363": "phase 2: after 12-15 sec, then every 12 sec",
+      "26662": "after 10 min",
+      "43897": null,
+      "70897": null,
+      "70895": null
+    },
+    "36897": {
+      "69750": "passive",
+      "69774": "after 5 sec, then every 15 sec",
+      "69537": null
+    },
+    "36899": {
+      "69774": "after 5 sec, then every 15 sec",
+      "69760": "passive",
+      "69558": "each time it merges with another ooze",
+      "69552": null,
+      "69611": null,
+      "70001": null
+    },
+    "36948": {
+      "69637": "passive",
+      "15284": "3-6 sec after you board, then every 4-8 sec",
+      "70309": "when his target is out of melee range",
+      "70339": null
+    },
+    "36950": {
+      "71201": "passive",
+      "69647": "at 25% health",
+      "70104": null
+    },
+    "36961": {
+      "69652": "after 13-18 sec, then every 25-30 sec",
+      "69651": "after 5-10 sec, then every 7-13 sec"
+    },
+    "36969": {
+      "70162": "again and again",
+      "70161": null
+    },
+    "37116": {
+      "69705": "45 sec after the battle begins, then 30-34 sec after the last caster dies",
+      "43897": null
+    },
+    "37562": {
+      "70672": "every time it has a new target"
+    },
+    "37697": {
+      "70447": "every time it has a new target"
+    },
+    "37698": {
+      "72149": "after 20-25 sec, then every 20-25 sec",
+      "72143": "after 11-14 sec, then every 20-25 sec",
+      "28747": "at 20% health"
+    },
+    "37813": {
+      "72178": "passive",
+      "72293": "at 100 Blood Power",
+      "72172": "30 sec after the pull, then every 40 sec",
+      "72385": "15 sec after the pull, then every 15-20 sec",
+      "72378": "17 sec after the pull, then every 20-25 sec",
+      "72410": "20 sec after the pull, then every 20-25 sec",
+      "72737": "at 30% health",
+      "26662": "after 8 min (6 on Heroic)",
+      "72242": null,
+      "72371": null,
+      "72256": null,
+      "72408": null,
+      "72928": null,
+      "72176": null,
+      "72723": null,
+      "72356": null
+    },
+    "37863": {
+      "70588": "again and again"
+    },
+    "37868": {
+      "70759": "after 5-15 sec, then every 8-15 sec",
+      "71179": "after 20-25 sec, then every 20-25 sec",
+      "70704": "after 10-20 sec, then every 15-25 sec",
+      "70602": null
+    },
+    "37886": {
+      "70633": "after 10-13 sec, then every 10-13 sec",
+      "70675": "at its death"
+    },
+    "37890": {
+      "70659": "after 10-12 sec, then every 11-13 sec",
+      "70670": "after 14-16 sec, then every 9-11 sec",
+      "70674": "after 20-27 sec",
+      "70900": "when she chooses it",
+      "71236": "when she chooses it",
+      "71235": null,
+      "70628": null,
+      "34098": null,
+      "17683": null
+    },
+    "37934": {
+      "70744": "at its death"
+    },
+    "37949": {
+      "67767": "after 10-12 sec, then every 9-13 sec",
+      "70594": "after 14-16 sec, then every 9-13 sec",
+      "70768": "after 32-39 sec, then every 27-32 sec",
+      "70901": "when she chooses it",
+      "70903": "when she chooses it",
+      "70906": null,
+      "71234": null,
+      "70628": null,
+      "34098": null,
+      "17683": null
+    },
+    "37955": {
+      "70986": "passive",
+      "71726": "once, 15 sec after the pull",
+      "70838": "from the start",
+      "71623": "10-12 sec after the pull, then every 20-24 sec",
+      "71340": "20 sec after the pull, then every 30 sec",
+      "71264": "30 sec after the pull, then every 30 sec",
+      "71818": "15-25 sec after the pull, then every 10-15 sec",
+      "73070": "2 min after the pull, then every 2 min (on 25 Player every 100 sec)",
+      "71772": "after Incite Terror",
+      "26662": "after 5 min 30 sec",
+      "71949": null,
+      "70939": null,
+      "72934": null,
+      "71322": null,
+      "71837": null,
+      "71510": null,
+      "71445": null
+    },
+    "37970": {
+      "70952": "first at the pull",
+      "72053": "18-24 sec after the pull, then every 30 sec (on 25 Player 20)",
+      "72037": "15-20 sec after the pull, then every 18-23 sec",
+      "72039": "instead of Shock Vortex while empowered",
+      "72998": "passive",
+      "26662": "after 10 min",
+      "73001": null,
+      "71596": null
+    },
+    "37972": {
+      "70981": "every 46 sec to one of them",
+      "26662": "after 10 min",
+      "71405": "again and again",
+      "71815": "instead of Shadow Lance while empowered",
+      "71943": "every 10-15 sec",
+      "72131": null,
+      "70939": null,
+      "72998": null,
+      "71596": null
+    },
+    "37973": {
+      "70982": "every 46 sec to one of them",
+      "26662": "after 10 min",
+      "71718": "20 sec after the pull, then every 20-25 sec",
+      "72040": "instead of Conjure Flame while empowered",
+      "72998": null,
+      "71596": null,
+      "71806": null
+    },
+    "38508": {
+      "72769": null
     }
   },
   "page_texts": {
@@ -3378,6 +3778,2775 @@
             "like": 72096
           }
         }
+      }
+    },
+    "631": {
+      "69055": {
+        "text": "Hits the player he is fighting and the players beside them for 200% of normal melee damage, split between two targets. With fewer targets each takes more.",
+        "like": 69055,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "by": {
+          "1": {
+            "text": "Hits the player he is fighting and the players beside them for 300% of normal melee damage, split between three targets. With fewer targets each takes more.",
+            "like": 70814
+          },
+          "3": {
+            "text": "Hits the player he is fighting and the players beside them for 300% of normal melee damage, split between three targets. With fewer targets each takes more.",
+            "like": 70814
+          }
+        }
+      },
+      "69057": {
+        "text": "After a 3 sec cast one random player is impaled on a bone spike, never his tank. They cannot act and lose 10% of their maximum health every sec until the spike is destroyed.",
+        "like": 69057,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "by": {
+          "1": {
+            "text": "After a 3 sec cast three random players are impaled on a bone spike, never his tank. They cannot act and lose 10% of their maximum health every sec until the spike is destroyed.",
+            "like": 69057
+          },
+          "2": {
+            "text": "After a 3 sec cast one random player is impaled on a bone spike, never his tank. They cannot act and lose 10% of their maximum health every sec until the spike is destroyed. He also does this during Bone Storm.",
+            "like": 69057
+          },
+          "3": {
+            "text": "After a 3 sec cast three random players are impaled on a bone spike, never his tank. They cannot act and lose 10% of their maximum health every sec until the spike is destroyed. He also does this during Bone Storm.",
+            "like": 69057
+          }
+        }
+      },
+      "69140": {
+        "text": "A line of cold fire creeps from him towards a random player who is not his tank, for 12 sec. Anyone standing in it takes $69146s1 Frost damage every sec. Each flame burns for 3 sec.",
+        "like": 69140,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "by": {
+          "1": {
+            "text": "A line of cold fire creeps from him towards a random player who is not his tank, for 12 sec. Anyone standing in it takes $70823s1 Frost damage every sec. Each flame burns for 3 sec.",
+            "like": 69140
+          },
+          "2": {
+            "text": "A line of cold fire creeps from him towards a random player who is not his tank, for 12 sec. Anyone standing in it takes $70824s1 Frost damage every sec. Each flame burns for 8 sec.",
+            "like": 69140
+          },
+          "3": {
+            "text": "A line of cold fire creeps from him towards a random player who is not his tank, for 12 sec. Anyone standing in it takes $70825s1 Frost damage every sec. Each flame burns for 8 sec.",
+            "like": 69140
+          }
+        }
+      },
+      "69076": {
+        "text": "After a 3 sec cast he spins for 20 sec. Everyone takes $69075s1 Physical damage every 2 sec, the less the further they are beyond 9 yards. He rushes to another player about every 5 sec, and sends out four lines of Coldflame wherever he stops.",
+        "like": 69076,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "by": {
+          "1": {
+            "text": "After a 3 sec cast he spins for 30 sec. Everyone takes $70834s1 Physical damage every 2 sec, the less the further they are beyond 9 yards. He rushes to another player about every 5 sec, and sends out four lines of Coldflame wherever he stops.",
+            "like": 69076
+          },
+          "2": {
+            "text": "After a 3 sec cast he spins for 20 sec. Everyone takes $70835s1 Physical damage every 2 sec, the less the further they are beyond 9 yards. He rushes to another player about every 5 sec, and sends out four lines of Coldflame wherever he stops.",
+            "like": 69076
+          },
+          "3": {
+            "text": "After a 3 sec cast he spins for 30 sec. Everyone takes $70836s1 Physical damage every 2 sec, the less the further they are beyond 9 yards. He rushes to another player about every 5 sec, and sends out four lines of Coldflame wherever he stops.",
+            "like": 69076
+          }
+        }
+      },
+      "26662": {
+        "text": "Deals 500% more damage and moves and attacks 150% faster for $26662d. Cannot be taunted.",
+        "like": 26662,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "70842": {
+        "text": "All damage she takes drains her mana instead of her health. Phase 2 begins when her mana is gone.",
+        "like": 70842,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "71254": {
+        "text": "Deals $71254s1 Shadow damage to the player highest on her threat list.",
+        "like": 71254,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "by": {
+          "1": {
+            "text": "Deals $72008s1 Shadow damage to the player highest on her threat list.",
+            "like": 72008
+          },
+          "2": {
+            "text": "Deals $72503s1 Shadow damage to the player highest on her threat list.",
+            "like": 72503
+          },
+          "3": {
+            "text": "Deals $72504s1 Shadow damage to the player highest on her threat list.",
+            "like": 72504
+          }
+        }
+      },
+      "71001": {
+        "text": "The ground under a random player turns deadly for 10 sec. Anyone within 8 yards takes $71001s1 Shadow damage every sec.",
+        "like": 71001,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "by": {
+          "1": {
+            "text": "The ground under a random player turns deadly for 10 sec. Anyone within 8 yards takes $72108s1 Shadow damage every sec.",
+            "like": 72108
+          },
+          "2": {
+            "text": "The ground under a random player turns deadly for 10 sec. Anyone within 8 yards takes $72109s1 Shadow damage every sec.",
+            "like": 72109
+          },
+          "3": {
+            "text": "The ground under a random player turns deadly for 10 sec. Anyone within 8 yards takes $72110s1 Shadow damage every sec.",
+            "like": 72110
+          }
+        }
+      },
+      "71289": {
+        "text": "Takes control of one random player for 12 sec. They deal 200% more damage and their healing is 500% stronger.",
+        "like": 71289,
+        "only": [
+          1,
+          2,
+          3
+        ],
+        "by": {
+          "3": {
+            "text": "Takes control of three random players for 12 sec. They deal 200% more damage and their healing is 500% stronger.",
+            "like": 71289
+          }
+        }
+      },
+      "70896": {
+        "name": "Cultists",
+        "text": "Three cultists, Fanatics and Adherents, join the fight. 20-30 sec after the pull, then every 18-25 sec, she empowers one of them, or kills one that then rises again.",
+        "like": 0,
+        "icon": 70900,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "by": {
+          "1": {
+            "text": "Seven cultists, Fanatics and Adherents, join the fight. 20-30 sec after the pull, then every 18-25 sec, she empowers one of them, or kills one that then rises again."
+          },
+          "2": {
+            "text": "Three cultists, Fanatics and Adherents, join the fight. 20-30 sec after the pull, then every 18-25 sec, she empowers one of them, or kills one that then rises again. In phase 2 one more cultist comes every 45 sec."
+          },
+          "3": {
+            "text": "Seven cultists, Fanatics and Adherents, join the fight. 20-30 sec after the pull, then every 18-25 sec, she empowers one of them, or kills one that then rises again. In phase 2 three more cultists come every 45 sec."
+          }
+        }
+      },
+      "71420": {
+        "text": "Deals $71420s1 Frost damage to her tank and slows them. Can be interrupted.",
+        "like": 71420,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "by": {
+          "1": {
+            "text": "Deals $72007s1 Frost damage to her tank and slows them. Can be interrupted.",
+            "like": 72007
+          },
+          "2": {
+            "text": "Deals $72501s1 Frost damage to her tank and slows them. Can be interrupted.",
+            "like": 72501
+          },
+          "3": {
+            "text": "Deals $72502s1 Frost damage to her tank and slows them. Can be interrupted.",
+            "like": 72502
+          }
+        }
+      },
+      "72905": {
+        "text": "Deals $72905s1 Frost damage to all players and slows them by 30% for 4 sec.",
+        "like": 72905,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "by": {
+          "1": {
+            "text": "Deals $72906s1 Frost damage to all players and slows them by 30% for 4 sec.",
+            "like": 72906
+          },
+          "2": {
+            "text": "Deals $72907s1 Frost damage to all players and slows them by 30% for 4 sec.",
+            "like": 72907
+          },
+          "3": {
+            "text": "Deals $72908s1 Frost damage to all players and slows them by 30% for 4 sec.",
+            "like": 72908
+          }
+        }
+      },
+      "71204": {
+        "text": "Her tank causes 20% less threat for 30 sec. Stacks up to 5 times.",
+        "like": 71204,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "by": {
+          "2": {
+            "text": "Her tank causes 20% less threat for 30 sec. Stacks up to 5 times. She cannot be taunted in phase 2.",
+            "like": 71204
+          },
+          "3": {
+            "text": "Her tank causes 20% less threat for 30 sec. Stacks up to 5 times. She cannot be taunted in phase 2.",
+            "like": 71204
+          }
+        }
+      },
+      "71363": {
+        "text": "Summons a Vengeful Shade that cannot be attacked and chases one player. When it reaches its player it explodes for $71544s1 Frost damage to everyone within 15 yards.",
+        "like": 0,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "name": "Vengeful Shade",
+        "by": {
+          "1": {
+            "text": "Summons two Vengeful Shades that cannot be attacked and each chase one player. When one reaches its player it explodes for $72010s1 Frost damage to everyone within 15 yards.",
+            "like": 0
+          },
+          "2": {
+            "text": "Summons a Vengeful Shade that cannot be attacked and chases one player. When it reaches its player it explodes for $72011s1 Frost damage to everyone within 15 yards.",
+            "like": 0
+          },
+          "3": {
+            "text": "Summons three Vengeful Shades that cannot be attacked and each chase one player. When one reaches its player it explodes for $72012s1 Frost damage to everyone within 20 yards.",
+            "like": 0
+          }
+        },
+        "icon": 71363
+      },
+      "70659": {
+        "text": "Deals 70% of weapon damage to its target and absorbs the next $70659s2 healing they receive.",
+        "like": 70659,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "by": {
+          "1": {
+            "text": "Deals 70% of weapon damage to its target and absorbs the next $72490s2 healing they receive.",
+            "like": 72490
+          },
+          "2": {
+            "text": "Deals 70% of weapon damage to its target and absorbs the next $72491s2 healing they receive.",
+            "like": 72491
+          },
+          "3": {
+            "text": "Deals 70% of weapon damage to its target and absorbs the next $72492s2 healing they receive.",
+            "like": 72492
+          }
+        }
+      },
+      "70670": {
+        "text": "Deals $70670s1 Shadow damage to the player it is fighting and those beside them.",
+        "like": 70670,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "by": {
+          "1": {
+            "text": "Deals $72006s1 Shadow damage to the player it is fighting and those beside them.",
+            "like": 72006
+          },
+          "2": {
+            "text": "Deals $72493s1 Shadow damage to the player it is fighting and those beside them.",
+            "like": 72493
+          },
+          "3": {
+            "text": "Deals $72494s1 Shadow damage to the player it is fighting and those beside them.",
+            "like": 72494
+          }
+        }
+      },
+      "70674": {
+        "text": "Deals 25% more damage for 15 sec and is healed for three times its own damage. Can be dispelled.",
+        "like": 70674,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "67767": {
+        "text": "Deals $67767s1 Frost damage every 3 sec. A disease.",
+        "like": 67767,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "by": {
+          "1": {
+            "text": "Deals $67932s1 Frost damage every 3 sec. A disease.",
+            "like": 67932
+          },
+          "2": {
+            "text": "Deals $67933s1 Frost damage every 3 sec. A disease.",
+            "like": 67933
+          },
+          "3": {
+            "text": "Deals $67934s1 Frost damage every 3 sec. A disease.",
+            "like": 67934
+          }
+        }
+      },
+      "70594": {
+        "text": "Deals $70594s1 Shadowfrost damage to its target. An empowered Adherent hits everyone within 10 yards of the target for $70906s1 instead.",
+        "like": 70594,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "by": {
+          "1": {
+            "text": "Deals $72005s1 Shadowfrost damage to its target. An empowered Adherent hits everyone within 10 yards of the target for $72485s1 instead.",
+            "like": 72005
+          },
+          "2": {
+            "text": "Deals $72488s1 Shadowfrost damage to its target. An empowered Adherent hits everyone within 10 yards of the target for $72486s1 instead.",
+            "like": 72488
+          },
+          "3": {
+            "text": "Deals $72489s1 Shadowfrost damage to its target. An empowered Adherent hits everyone within 10 yards of the target for $72487s1 instead.",
+            "like": 72489
+          }
+        }
+      },
+      "71237": {
+        "text": "The target's abilities take 15 sec longer to be ready again, for 15 sec. A curse.",
+        "like": 71237,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "70768": {
+        "text": "Absorbs 50000 damage, sends harmful spells back and cannot be interrupted while it holds.",
+        "like": 70768,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "70900": {
+        "text": "Deals 100% more damage and grows by half: a Deformed Fanatic.",
+        "like": 70900,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "70901": {
+        "text": "Its spells now hit an area and it cannot be interrupted: an Empowered Adherent.",
+        "like": 70901,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "71236": {
+        "text": "Dies and explodes: everyone within 15 yards takes $71236s1 Shadow damage. 6 sec later it rises again with full health and takes 99% less Physical damage.",
+        "like": 71236,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "name": "Dark Martyrdom",
+        "by": {
+          "1": {
+            "text": "Dies and explodes: everyone within 15 yards takes $72495s1 Shadow damage. 6 sec later it rises again with full health and takes 99% less Physical damage.",
+            "like": 72495
+          },
+          "2": {
+            "text": "Dies and explodes: everyone within 15 yards takes $72496s1 Shadow damage. 6 sec later it rises again with full health and takes 99% less Physical damage.",
+            "like": 72496
+          },
+          "3": {
+            "text": "Dies and explodes: everyone within 15 yards takes $72497s1 Shadow damage. 6 sec later it rises again with full health and takes 99% less Physical damage.",
+            "like": 72497
+          }
+        }
+      },
+      "70903": {
+        "text": "Dies and explodes: everyone within 15 yards takes $70903s1 Shadow damage. 6 sec later it rises again with full health and takes 99% less magic damage.",
+        "like": 70903,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "name": "Dark Martyrdom",
+        "by": {
+          "1": {
+            "text": "Dies and explodes: everyone within 15 yards takes $72498s1 Shadow damage. 6 sec later it rises again with full health and takes 99% less magic damage.",
+            "like": 72498
+          },
+          "2": {
+            "text": "Dies and explodes: everyone within 15 yards takes $72499s1 Shadow damage. 6 sec later it rises again with full health and takes 99% less magic damage.",
+            "like": 72499
+          },
+          "3": {
+            "text": "Dies and explodes: everyone within 15 yards takes $72500s1 Shadow damage. 6 sec later it rises again with full health and takes 99% less magic damage.",
+            "like": 72500
+          }
+        }
+      },
+      "69637": {
+        "text": "Each of his hits makes him deal $69638s1% more damage for 16 sec. Stacks up to 99 times.",
+        "like": 0,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "by": {
+          "1": {
+            "text": "Each of his hits makes him deal $72306s1% more damage for 16 sec. Stacks up to 99 times.",
+            "like": 0
+          },
+          "2": {
+            "text": "Each of his hits makes him deal $72307s1% more damage for 16 sec. Stacks up to 99 times.",
+            "like": 0
+          },
+          "3": {
+            "text": "Each of his hits makes him deal $72308s1% more damage for 16 sec. Stacks up to 99 times.",
+            "like": 0
+          }
+        },
+        "icon": 69637
+      },
+      "15284": {
+        "text": "Deals 110% of weapon damage to up to three players in front of him.",
+        "like": 15284,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "70309": {
+        "text": "Deals $70309s1 Physical damage and $70309s2 every 3 sec for 18 sec. Stacks.",
+        "like": 70309,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "69634": {
+        "text": "Takes 50% less damage and recovers 5% of his health every 2 sec for 10 sec.",
+        "like": 69634,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "70162": {
+        "text": "Deals $70162s1 Physical damage to a player on your ship. Riflemen shoot on the Horde's enemy ship, Axethrowers hurl axes on the Alliance's.",
+        "like": 70162,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "name": "Shoot or Hurl Axe",
+        "by": {
+          "1": {
+            "text": "Deals $72566s1 Physical damage to a player on your ship. Riflemen shoot on the Horde's enemy ship, Axethrowers hurl axes on the Alliance's.",
+            "like": 72566
+          },
+          "2": {
+            "text": "Deals $72567s1 Physical damage to a player on your ship. Riflemen shoot on the Horde's enemy ship, Axethrowers hurl axes on the Alliance's.",
+            "like": 72567
+          },
+          "3": {
+            "text": "Deals $72568s1 Physical damage to a player on your ship. Riflemen shoot on the Horde's enemy ship, Axethrowers hurl axes on the Alliance's.",
+            "like": 72568
+          }
+        }
+      },
+      "69678": {
+        "text": "A rocket lands 5 sec after it is aimed at a random player. Everyone within 4 yards, and your ship, takes $69680s1 Fire damage.",
+        "like": 69678,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "by": {
+          "1": {
+            "text": "A rocket lands 5 sec after it is aimed at a random player. Everyone within 4 yards, and your ship, takes $69687s1 Fire damage.",
+            "like": 69678
+          },
+          "2": {
+            "text": "A rocket lands 5 sec after it is aimed at a random player. Everyone within 4 yards, and your ship, takes $69688s1 Fire damage.",
+            "like": 69678
+          },
+          "3": {
+            "text": "A rocket lands 5 sec after it is aimed at a random player. Everyone within 4 yards, and your ship, takes $69689s1 Fire damage.",
+            "like": 69678
+          }
+        }
+      },
+      "69705": {
+        "text": "Freezes your cannons until the caster is killed.",
+        "like": 69705,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "71201": {
+        "text": "The longer it lives the stronger it gets: Experienced (30% more damage) after 100 sec, then Veteran (60%) and Elite (120%).",
+        "like": 71201,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "by": {
+          "2": {
+            "text": "The longer it lives the stronger it gets: Experienced (30% more damage) after 100 sec, then Veteran (60%) and Elite (120%), and at last Berserk (240%).",
+            "like": 71201
+          },
+          "3": {
+            "text": "The longer it lives the stronger it gets: Experienced (30% more damage) after 100 sec, then Veteran (60%) and Elite (120%), and at last Berserk (240%).",
+            "like": 71201
+          }
+        }
+      },
+      "69647": {
+        "text": "Gains $69647s1% more armor and attacks 60% faster for 30 sec.",
+        "like": 69647,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "by": {
+          "1": {
+            "text": "Gains $72536s1% more armor and attacks 60% faster for 30 sec.",
+            "like": 72536
+          },
+          "2": {
+            "text": "Gains $72537s1% more armor and attacks 60% faster for 30 sec.",
+            "like": 72537
+          },
+          "3": {
+            "text": "Gains $72538s1% more armor and attacks 60% faster for 30 sec.",
+            "like": 72538
+          }
+        }
+      },
+      "70403": {
+        "text": "Throws burning pitch onto your ship, which takes $70383s1 Fire damage.",
+        "like": 0,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "icon": 70403
+      },
+      "69652": {
+        "text": "Whirls for 6 sec and hits everyone near for 50% of weapon damage every sec.",
+        "like": 69652,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "69651": {
+        "text": "Deals 200% of weapon damage. The target receives $69651s2% less healing for 10 sec.",
+        "like": 69651,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "by": {
+          "1": {
+            "text": "Deals 200% of weapon damage. The target receives $72569s2% less healing for 10 sec.",
+            "like": 72569
+          },
+          "2": {
+            "text": "Deals 200% of weapon damage. The target receives $72570s2% less healing for 10 sec.",
+            "like": 72570
+          },
+          "3": {
+            "text": "Deals 200% of weapon damage. The target receives $72571s2% less healing for 10 sec.",
+            "like": 72571
+          }
+        }
+      },
+      "70172": {
+        "text": "Hits the enemy ship and everyone within 8 yards of the impact, and builds 6-10 Heat.",
+        "like": 70172,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "69401": {
+        "text": "Uses up all Heat. The more Heat, the harder it hits.",
+        "like": 69401,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "69487": {
+        "text": "The cannon cannot fire until it has cooled.",
+        "like": 69487,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "72178": {
+        "text": "Every hit by him, his abilities or his Blood Beasts on a player feeds him Blood Power. The more he has, the larger he grows and the harder he hits.",
+        "like": 72178,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "name": "Blood Power"
+      },
+      "72293": {
+        "text": "Marks a random player until the end of the fight and uses up his Blood Power. Each of his melee hits also deals $72255s1 Physical damage to every marked player. If one dies, he recovers health.",
+        "like": 72293,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "by": {
+          "1": {
+            "text": "Marks a random player until the end of the fight and uses up his Blood Power. Each of his melee hits also deals $72444s1 Physical damage to every marked player. If one dies, he recovers health.",
+            "like": 72293
+          },
+          "2": {
+            "text": "Marks a random player until the end of the fight and uses up his Blood Power. Each of his melee hits also deals $72445s1 Physical damage to every marked player. If one dies, he recovers health.",
+            "like": 72293
+          },
+          "3": {
+            "text": "Marks a random player until the end of the fight and uses up his Blood Power. Each of his melee hits also deals $72446s1 Physical damage to every marked player. If one dies, he recovers health.",
+            "like": 72293
+          }
+        }
+      },
+      "72172": {
+        "text": "Calls two Blood Beasts.",
+        "like": 72172,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "by": {
+          "1": {
+            "text": "Calls five Blood Beasts.",
+            "like": 72172
+          },
+          "2": {
+            "text": "Calls two Blood Beasts. 10 sec later Scent of Blood slows all players by 80% for 10 sec and makes the beasts deal 300% more damage.",
+            "like": 72172
+          },
+          "3": {
+            "text": "Calls five Blood Beasts. 10 sec later Scent of Blood slows all players by 80% for 10 sec and makes the beasts deal 300% more damage.",
+            "like": 72172
+          }
+        }
+      },
+      "72385": {
+        "text": "One random player, not his tank, takes 5000 Physical damage every 3 sec for 15 sec.",
+        "like": 72385,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "by": {
+          "1": {
+            "text": "Three random players, not his tank, take 5000 Physical damage every 3 sec for 15 sec.",
+            "like": 72441
+          },
+          "2": {
+            "text": "One random player, not his tank, takes 5000 Physical damage every 3 sec for 15 sec.",
+            "like": 72442
+          },
+          "3": {
+            "text": "Three random players, not his tank, take 5000 Physical damage every 3 sec for 15 sec.",
+            "like": 72443
+          }
+        }
+      },
+      "72378": {
+        "text": "Deals $72380s1 Physical damage to a random player, one at range if there are enough, and to everyone within 12 yards of them.",
+        "like": 72378,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "by": {
+          "1": {
+            "text": "Deals $72438s1 Physical damage to a random player, one at range if there are enough, and to everyone within 12 yards of them.",
+            "like": 73058
+          },
+          "2": {
+            "text": "Deals $72439s1 Physical damage to a random player, one at range if there are enough, and to everyone within 12 yards of them.",
+            "like": 72378
+          },
+          "3": {
+            "text": "Deals $72440s1 Physical damage to a random player, one at range if there are enough, and to everyone within 12 yards of them.",
+            "like": 73058
+          }
+        }
+      },
+      "72410": {
+        "text": "For 20 sec each of his hits on the marked tank also takes $72409s1 health and heals him for ten times as much.",
+        "like": 72410,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "by": {
+          "1": {
+            "text": "For 20 sec each of his hits on the marked tank also takes $72447s1 health and heals him for ten times as much.",
+            "like": 72410
+          },
+          "2": {
+            "text": "For 20 sec each of his hits on the marked tank also takes $72448s1 health and heals him for ten times as much.",
+            "like": 72410
+          },
+          "3": {
+            "text": "For 20 sec each of his hits on the marked tank also takes $72449s1 health and heals him for ten times as much.",
+            "like": 72410
+          }
+        }
+      },
+      "72737": {
+        "text": "Attacks 30% faster and grows by 20%.",
+        "like": 72737,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "72723": {
+        "text": "Takes 95% less damage from area attacks and 70% less from diseases.",
+        "like": 72723,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "69157": {
+        "text": "The room is full of gas. All players take $69159s1 Shadow damage every 2 sec, $69161s1 once he has inhaled some, $69163s1 after the second time and none after the third.",
+        "like": 0,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "name": "Gaseous Blight",
+        "icon": 69159,
+        "by": {
+          "1": {
+            "text": "The room is full of gas. All players take $70135s1 Shadow damage every 2 sec, $70138s1 once he has inhaled some, $70468s1 after the second time and none after the third.",
+            "like": 0
+          },
+          "2": {
+            "text": "The room is full of gas. All players take $70136s1 Shadow damage every 2 sec, $70139s1 once he has inhaled some, $70469s1 after the second time and none after the third.",
+            "like": 0
+          },
+          "3": {
+            "text": "The room is full of gas. All players take $70137s1 Shadow damage every 2 sec, $70140s1 once he has inhaled some, $70470s1 after the second time and none after the third.",
+            "like": 0
+          }
+        }
+      },
+      "69165": {
+        "text": "Sucks in the gas. The air gets thinner, but he deals 25% more Physical damage and attacks 25% faster, up to three times.",
+        "like": 69165,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "by": {
+          "1": {
+            "text": "Sucks in the gas. The air gets thinner, but he deals 30% more Physical damage and attacks 30% faster, up to three times.",
+            "like": 69165
+          },
+          "3": {
+            "text": "Sucks in the gas. The air gets thinner, but he deals 30% more Physical damage and attacks 30% faster, up to three times.",
+            "like": 69165
+          }
+        }
+      },
+      "69195": {
+        "text": "After a 3 sec cast he lets all the gas out: $69195s1 Shadow damage to all players. His Inhale Blight is gone and the room is full of gas again.",
+        "like": 69195,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "by": {
+          "1": {
+            "text": "After a 3 sec cast he lets all the gas out: $71219s1 Shadow damage to all players. His Inhale Blight is gone and the room is full of gas again.",
+            "like": 71219
+          },
+          "2": {
+            "text": "After a 3 sec cast he lets all the gas out: $73031s1 Shadow damage to all players. His Inhale Blight is gone and the room is full of gas again.",
+            "like": 73031
+          },
+          "3": {
+            "text": "After a 3 sec cast he lets all the gas out: $73032s1 Shadow damage to all players. His Inhale Blight is gone and the room is full of gas again.",
+            "like": 73032
+          }
+        }
+      },
+      "69278": {
+        "text": "Two random players get a spore that bursts after 12 sec. Everyone within 8 yards of it takes $69290s1 Shadow damage every sec for 6 sec, and then takes 25% less Shadow damage for 2 min. Stacks 3 times.",
+        "like": 69278,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "by": {
+          "1": {
+            "text": "Three random players get a spore that bursts after 12 sec. Everyone within 8 yards of it takes $71222s1 Shadow damage every sec for 6 sec, and then takes 25% less Shadow damage for 2 min. Stacks 3 times.",
+            "like": 69278
+          },
+          "2": {
+            "text": "Two random players get a spore that bursts after 12 sec. Everyone within 8 yards of it takes $73033s1 Shadow damage every sec for 6 sec, and then takes 25% less Shadow damage for 2 min. Stacks 3 times.",
+            "like": 69278
+          },
+          "3": {
+            "text": "Three random players get a spore that bursts after 12 sec. Everyone within 8 yards of it takes $73034s1 Shadow damage every sec for 6 sec, and then takes 25% less Shadow damage for 2 min. Stacks 3 times.",
+            "like": 69278
+          }
+        }
+      },
+      "69240": {
+        "text": "Random players, at range if enough stand there, take $69240s1 Shadow damage every 2 sec for 6 sec and vomit $69244s1 Shadow damage over those within 8 yards.",
+        "like": 69240,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "by": {
+          "1": {
+            "text": "Random players, at range if enough stand there, take $71218s1 Shadow damage every 2 sec for 6 sec and vomit $71288s1 Shadow damage over those within 8 yards.",
+            "like": 71218
+          },
+          "2": {
+            "text": "Random players, at range if enough stand there, take $73019s1 Shadow damage every 2 sec for 6 sec and vomit $73173s1 Shadow damage over those within 8 yards.",
+            "like": 73019
+          },
+          "3": {
+            "text": "Random players, at range if enough stand there, take $73020s1 Shadow damage every 2 sec for 6 sec and vomit $73174s1 Shadow damage over those within 8 yards.",
+            "like": 73020
+          }
+        }
+      },
+      "72219": {
+        "text": "Deals $72219s1 Shadow damage to his tank, who deals 10% more damage for 100 sec. Stacks. At 10 stacks the tank explodes, dies and deals $72227s1 damage to everyone within 10 yards.",
+        "like": 72219,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "by": {
+          "1": {
+            "text": "Deals $72551s1 Shadow damage to his tank, who deals 10% more damage for 100 sec. Stacks. At 10 stacks the tank explodes, dies and deals $72228s1 damage to everyone within 10 yards.",
+            "like": 72551
+          },
+          "2": {
+            "text": "Deals $72552s1 Shadow damage to his tank, who deals 10% more damage for 100 sec. Stacks. At 10 stacks the tank explodes, dies and deals $72229s1 damage to all players.",
+            "like": 72552
+          },
+          "3": {
+            "text": "Deals $72553s1 Shadow damage to his tank, who deals 10% more damage for 100 sec. Stacks. At 10 stacks the tank explodes, dies and deals $72230s1 damage to all players.",
+            "like": 72553
+          }
+        }
+      },
+      "72297": {
+        "text": "Throws goo at a random player. Everyone within 5 yards of where it lands takes $72549s1 Nature damage and casts and attacks 250% slower for 20 sec.",
+        "like": 72549,
+        "only": [
+          2,
+          3
+        ],
+        "by": {
+          "3": {
+            "text": "Throws goo at a random player. Everyone within 5 yards of where it lands takes $72550s1 Nature damage and casts and attacks 250% slower for 20 sec.",
+            "like": 72550
+          }
+        }
+      },
+      "47008": {
+        "text": "Deals $47008s1% more damage and attacks $47008s2% faster. Cannot be taunted.",
+        "like": 47008,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "69508": {
+        "text": "Turns to a random player who is not his tank and sprays slime for 5 sec. Everyone in front of him takes $69507s1 Shadow damage every sec.",
+        "like": 69508,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "by": {
+          "1": {
+            "text": "Turns to a random player who is not his tank and sprays slime for 5 sec. Everyone in front of him takes $71213s1 Shadow damage every sec.",
+            "like": 69508
+          },
+          "2": {
+            "text": "Turns to a random player who is not his tank and sprays slime for 5 sec. Everyone in front of him takes $73189s1 Shadow damage every sec.",
+            "like": 69508
+          },
+          "3": {
+            "text": "Turns to a random player who is not his tank and sprays slime for 5 sec. Everyone in front of him takes $73190s1 Shadow damage every sec.",
+            "like": 69508
+          }
+        }
+      },
+      "69674": {
+        "text": "A random player, never his tank, takes $69674s1 Shadow damage every sec for 12 sec and receives 50% less healing. When it ends or is cured, a Little Ooze comes out of them.",
+        "like": 69674,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "by": {
+          "1": {
+            "text": "A random player, never his tank, takes $71224s1 Shadow damage every sec for 12 sec and receives 50% less healing. When it ends or is cured, a Little Ooze comes out of them.",
+            "like": 71224
+          },
+          "2": {
+            "text": "A random player, never his tank, takes $73022s1 Shadow damage every sec for 12 sec and receives 75% less healing. When it ends or is cured, a Little Ooze comes out of them.",
+            "like": 73022
+          },
+          "3": {
+            "text": "A random player, never his tank, takes $73023s1 Shadow damage every sec for 12 sec and receives 75% less healing. When it ends or is cured, a Little Ooze comes out of them.",
+            "like": 73023
+          }
+        }
+      },
+      "69782": {
+        "text": "After 5 sec slime pours into one quarter of the room for 20 sec. Anyone in it takes $69789s1 Shadow damage every sec and moves 25% slower.",
+        "like": 0,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "name": "Ooze Flood",
+        "icon": 69789,
+        "by": {
+          "1": {
+            "text": "After 5 sec slime pours into one quarter of the room for 20 sec. Anyone in it takes $71215s1 Shadow damage every sec and moves 25% slower.",
+            "like": 0
+          },
+          "2": {
+            "text": "After 5 sec slime pours into one quarter of the room for 20 sec. Anyone in it takes $71587s1 Shadow damage every sec and moves 10% slower, stacking up to 10 times.",
+            "like": 0
+          },
+          "3": {
+            "text": "After 5 sec slime pours into one quarter of the room for 20 sec. Anyone in it takes $71588s1 Shadow damage every sec and moves 10% slower, stacking up to 10 times.",
+            "like": 0
+          }
+        }
+      },
+      "72272": {
+        "text": "A random player takes $73019s1 Shadow damage every 2 sec for 6 sec and vomits $73173s1 Shadow damage over those within 8 yards.",
+        "like": 72272,
+        "only": [
+          2,
+          3
+        ],
+        "by": {
+          "3": {
+            "text": "A random player takes $73020s1 Shadow damage every 2 sec for 6 sec and vomits $73174s1 Shadow damage over those within 8 yards.",
+            "like": 72273
+          }
+        }
+      },
+      "69750": {
+        "text": "Deals $69751s1 Shadow damage to everyone within 10 yards.",
+        "like": 69750,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "by": {
+          "1": {
+            "text": "Deals $71210s1 Shadow damage to everyone within 10 yards.",
+            "like": 69750
+          },
+          "2": {
+            "text": "Deals $73024s1 Shadow damage to everyone within 10 yards.",
+            "like": 69750
+          },
+          "3": {
+            "text": "Deals $73025s1 Shadow damage to everyone within 10 yards.",
+            "like": 69750
+          }
+        }
+      },
+      "69774": {
+        "text": "Leaves a puddle under a player. Anyone in it takes $69778s1 Nature damage and moves 50% slower.",
+        "like": 69774,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "by": {
+          "1": {
+            "text": "Leaves a puddle under a player. Anyone in it takes $71208s1 Nature damage and moves 50% slower.",
+            "like": 69774
+          },
+          "3": {
+            "text": "Leaves a puddle under a player. Anyone in it takes $71208s1 Nature damage and moves 50% slower.",
+            "like": 69774
+          }
+        }
+      },
+      "69760": {
+        "text": "Deals $69761s1 Shadow damage to everyone within 10 yards.",
+        "like": 69760,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "by": {
+          "1": {
+            "text": "Deals $71212s1 Shadow damage to everyone within 10 yards.",
+            "like": 69760
+          },
+          "2": {
+            "text": "Deals $73026s1 Shadow damage to everyone within 10 yards.",
+            "like": 69760
+          },
+          "3": {
+            "text": "Deals $73027s1 Shadow damage to everyone within 10 yards.",
+            "like": 69760
+          }
+        }
+      },
+      "69558": {
+        "text": "Two Little Oozes that meet become a Big Ooze. Each one it swallows after that makes it deal 20% more damage. At 5 it explodes.",
+        "like": 69558,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "69839": {
+        "text": "After a 4 sec cast it bursts. Slime flies to the places where players stood and deals $69833s1 Nature damage within 6 yards of each.",
+        "like": 69839,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "by": {
+          "1": {
+            "text": "After a 4 sec cast it bursts. Slime flies to the places where players stood and deals $71209s1 Nature damage within 6 yards of each.",
+            "like": 69839
+          },
+          "2": {
+            "text": "After a 4 sec cast it bursts. Slime flies to the places where players stood and deals $73029s1 Nature damage within 6 yards of each.",
+            "like": 69839
+          },
+          "3": {
+            "text": "After a 4 sec cast it bursts. Slime flies to the places where players stood and deals $73030s1 Nature damage within 6 yards of each.",
+            "like": 69839
+          }
+        }
+      },
+      "70341": {
+        "text": "Two random players each get a puddle at their feet that keeps growing. Anyone in it takes $70346s1 Nature damage every sec. The Mutated Abomination can eat it up.",
+        "like": 70341,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "by": {
+          "1": {
+            "text": "Two random players each get a puddle at their feet that keeps growing. Anyone in it takes $72456s1 Nature damage every sec. The Mutated Abomination can eat it up.",
+            "like": 70341
+          },
+          "2": {
+            "text": "Two random players each get a puddle at their feet that keeps growing. Anyone in it takes $72868s1 Nature damage every sec. The Mutated Abomination can eat it up.",
+            "like": 70341
+          },
+          "3": {
+            "text": "Two random players each get a puddle at their feet that keeps growing. Anyone in it takes $72869s1 Nature damage every sec. The Mutated Abomination can eat it up.",
+            "like": 70341
+          }
+        }
+      },
+      "70351": {
+        "text": "After a 2.5 sec cast a Volatile Ooze or a Gas Cloud comes out of the vats, in turn.",
+        "like": 70351,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "71617": {
+        "text": "At 80% and at 35% health he goes to his table and drinks a potion. Tear Gas stuns all players while he walks there.",
+        "like": 71617,
+        "only": [
+          0,
+          1
+        ]
+      },
+      "72840": {
+        "text": "At 80% and at 35% health he goes to his table and drinks a potion. Meanwhile a Volatile Ooze and a Gas Cloud attack together until he has finished, which takes 30 sec.",
+        "like": 0,
+        "only": [
+          2,
+          3
+        ],
+        "name": "Volatile Experiment",
+        "icon": 71621,
+        "by": {
+          "3": {
+            "text": "At 80% and at 35% health he goes to his table and drinks a potion. Meanwhile a Volatile Ooze and a Gas Cloud attack together, and each half of the raid can only fight one of them, until he has finished, which takes 30 sec the first time and 20 the second.",
+            "like": 0
+          }
+        }
+      },
+      "70852": {
+        "text": "Throws goo at a random player more than 7 yards away, never at his tank. Everyone within 5 yards of where it lands takes $70853s1 Nature damage and casts and attacks 200% slower for 15 sec.",
+        "like": 70852,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "by": {
+          "1": {
+            "text": "Throws goo at two random players more than 7 yards away, never at his tank. Everyone within 5 yards of where it lands takes $72458s1 Nature damage and casts and attacks 200% slower for 15 sec.",
+            "like": 70852
+          },
+          "2": {
+            "text": "Throws goo at a random player more than 7 yards away, never at his tank. Everyone within 5 yards of where it lands takes $72873s1 Nature damage and casts and attacks 250% slower for 20 sec.",
+            "like": 70852
+          },
+          "3": {
+            "text": "Throws goo at three random players more than 7 yards away, never at his tank. Everyone within 5 yards of where it lands takes $72874s1 Nature damage and casts and attacks 250% slower for 20 sec.",
+            "like": 70852
+          }
+        }
+      },
+      "71255": {
+        "text": "Drops two gas bombs near him. Anyone within 3 yards takes $71278s1 Shadow damage every sec and has a 75% lower chance to hit. After 10 sec each explodes for $71279s1 Shadow damage within 10 yards.",
+        "like": 71255,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "by": {
+          "1": {
+            "text": "Drops two gas bombs near him. Anyone within 3 yards takes $72460s1 Shadow damage every sec and has a 75% lower chance to hit. After 10 sec each explodes for $72459s1 Shadow damage within 10 yards.",
+            "like": 71255
+          },
+          "2": {
+            "text": "Drops two gas bombs near him. Anyone within 3 yards takes $72619s1 Shadow damage every sec and has a 100% lower chance to hit. After 10 sec each explodes for $72621s1 Shadow damage within 10 yards.",
+            "like": 71255
+          },
+          "3": {
+            "text": "Drops two gas bombs near him. Anyone within 3 yards takes $72620s1 Shadow damage every sec and has a 100% lower chance to hit. After 10 sec each explodes for $72622s1 Shadow damage within 10 yards.",
+            "like": 71255
+          }
+        }
+      },
+      "70911": {
+        "text": "A random player, not his tank, takes $72855s1 Shadow damage every sec for 60 sec, 25% more with each tick. It jumps to a player who comes near, and the last carrier then takes 250% more damage from it for 60 sec.",
+        "like": 72855,
+        "only": [
+          2,
+          3
+        ],
+        "by": {
+          "3": {
+            "text": "A random player, not his tank, takes $72856s1 Shadow damage every sec for 60 sec, 25% more with each tick. It jumps to a player who comes near, and the last carrier then takes 250% more damage from it for 60 sec.",
+            "like": 72856
+          }
+        }
+      },
+      "71603": {
+        "text": "Deals 50% more Physical damage and attacks 50% faster.",
+        "like": 71603,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "name": "Mutated Strength"
+      },
+      "72451": {
+        "text": "His tank gets a plague that deals Shadow damage to all players every 3 sec: about $72454s1, and two and a half times as much with each more stack. He is healed when it ends.",
+        "like": 72451,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "by": {
+          "1": {
+            "text": "His tank gets a plague that deals Shadow damage to all players every 3 sec: about $72464s1, and two and a half times as much with each more stack. He is healed when it ends.",
+            "like": 72451
+          },
+          "2": {
+            "text": "His tank gets a plague that deals Shadow damage to all players every 3 sec: about $72506s1, and two and a half times as much with each more stack. He is healed when it ends.",
+            "like": 72451
+          },
+          "3": {
+            "text": "His tank gets a plague that deals Shadow damage to all players every 3 sec: about $72507s1, and two and a half times as much with each more stack. He is healed when it ends.",
+            "like": 72451
+          }
+        }
+      },
+      "70447": {
+        "text": "Roots a random player, who takes $70447s1 Nature damage every sec. When it reaches them it erupts: $70492s1 Nature damage split between everyone within 10 yards, who are thrown back.",
+        "like": 70447,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "by": {
+          "1": {
+            "text": "Roots a random player, who takes $72836s1 Nature damage every sec. When it reaches them it erupts: $72505s1 Nature damage split between everyone within 10 yards, who are thrown back.",
+            "like": 72836
+          },
+          "2": {
+            "text": "Roots a random player, who takes $72837s1 Nature damage every sec. When it reaches them it erupts: $72624s1 Nature damage split between everyone within 10 yards, who are thrown back.",
+            "like": 72837
+          },
+          "3": {
+            "text": "Roots a random player, who takes $72838s1 Nature damage every sec. When it reaches them it erupts: $72625s1 Nature damage split between everyone within 10 yards, who are thrown back.",
+            "like": 72838
+          }
+        }
+      },
+      "70672": {
+        "text": "Follows a random player, who gets 10 stacks and loses one every 2 sec. Each stack deals $70672s1 Nature damage every 2 sec. If it catches them, all players take heavy Nature damage, the more the more stacks were left.",
+        "like": 70672,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "by": {
+          "1": {
+            "text": "Follows a random player, who gets 10 stacks and loses one every 2 sec. Each stack deals $72455s1 Nature damage every 2 sec. If it catches them, all players take heavy Nature damage, the more the more stacks were left.",
+            "like": 72455
+          },
+          "2": {
+            "text": "Follows a random player, who gets 10 stacks and loses one every 2 sec. Each stack deals $72832s1 Nature damage every 2 sec. If it catches them, all players take heavy Nature damage, the more the more stacks were left.",
+            "like": 72832
+          },
+          "3": {
+            "text": "Follows a random player, who gets 10 stacks and loses one every 2 sec. Each stack deals $72833s1 Nature damage every 2 sec. If it catches them, all players take heavy Nature damage, the more the more stacks were left.",
+            "like": 72833
+          }
+        }
+      },
+      "70360": {
+        "text": "A player who drinks the Mutated Transformation at his table becomes this abomination in phase 1 and 2. It eats the slime puddles and gains energy. While it lives all players take $70402s1 damage again and again.",
+        "like": 70360,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "by": {
+          "1": {
+            "text": "A player who drinks the Mutated Transformation at his table becomes this abomination in phase 1 and 2. It eats the slime puddles and gains energy. While it lives all players take $72511s1 damage again and again.",
+            "like": 72527
+          },
+          "2": {
+            "text": "A player who drinks the Mutated Transformation at his table becomes this abomination in phase 1 and 2. It eats the slime puddles and gains energy. While it lives all players take $72512s1 damage again and again.",
+            "like": 70360
+          },
+          "3": {
+            "text": "A player who drinks the Mutated Transformation at his table becomes this abomination in phase 1 and 2. It eats the slime puddles and gains energy. While it lives all players take $72513s1 damage again and again.",
+            "like": 72527
+          }
+        }
+      },
+      "70539": {
+        "text": "Slows an enemy by 50% and deals $70539s2 Nature damage every 2 sec for 20 sec. Costs energy.",
+        "like": 70539,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "by": {
+          "1": {
+            "text": "Slows an enemy by 50% and deals $72457s2 Nature damage every 2 sec for 20 sec. Costs energy.",
+            "like": 72457
+          },
+          "2": {
+            "text": "Slows an enemy by 50% and deals $72875s2 Nature damage every 2 sec for 20 sec. Costs energy.",
+            "like": 72875
+          },
+          "3": {
+            "text": "Slows an enemy by 50% and deals $72876s2 Nature damage every 2 sec for 20 sec. Costs energy.",
+            "like": 72876
+          }
+        }
+      },
+      "70542": {
+        "text": "Deals 100% of weapon damage and lowers the target's armor by 4% for 20 sec. Stacks 5 times.",
+        "like": 70542,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "70952": {
+        "text": "The three princes share their health, and only the empowered one can be hurt. Valanar is the first. The blood goes to another prince 45 sec after the pull, then every 46 sec. Empowered princes use stronger spells.",
+        "like": 70952,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "name": "Invocation of Blood"
+      },
+      "70981": {
+        "text": "While he is empowered he deals 100% more damage and his Shadow Lance hits much harder.",
+        "like": 70981,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "name": "Invocation of Blood"
+      },
+      "70982": {
+        "text": "While he is empowered he deals 100% more damage and conjures the bigger flame.",
+        "like": 70982,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "name": "Invocation of Blood"
+      },
+      "72053": {
+        "text": "A bomb sinks slowly to the ground. Hitting it pushes it up again. If it lands, everyone within 50 yards takes $72052s1 Shadow damage. It is gone after 60 sec.",
+        "like": 72053,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "name": "Kinetic Bomb",
+        "by": {
+          "1": {
+            "text": "A bomb sinks slowly to the ground. Hitting it pushes it up again. If it lands, everyone within 50 yards takes $72800s1 Shadow damage. It is gone after 60 sec.",
+            "like": 72053
+          },
+          "2": {
+            "text": "A bomb sinks slowly to the ground. Hitting it pushes it up again. If it lands, everyone within 50 yards takes $72801s1 Shadow damage. It is gone after 60 sec.",
+            "like": 72053
+          },
+          "3": {
+            "text": "A bomb sinks slowly to the ground. Hitting it pushes it up again. If it lands, everyone within 50 yards takes $72802s1 Shadow damage. It is gone after 60 sec.",
+            "like": 72053
+          }
+        }
+      },
+      "72037": {
+        "text": "A vortex opens at a random player. From 4.5 sec later it deals $71944s1 Physical damage to everyone within 12 yards and throws them back.",
+        "like": 72037,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "by": {
+          "1": {
+            "text": "A vortex opens at a random player. From 4.5 sec later it deals $72812s1 Physical damage to everyone within 12 yards and throws them back.",
+            "like": 72037
+          },
+          "2": {
+            "text": "A vortex opens at a random player. From 4.5 sec later it deals $72813s1 Physical damage to everyone within 12 yards and throws them back.",
+            "like": 72037
+          },
+          "3": {
+            "text": "A vortex opens at a random player. From 4.5 sec later it deals $72814s1 Physical damage to everyone within 12 yards and throws them back.",
+            "like": 72037
+          }
+        }
+      },
+      "72039": {
+        "text": "After a 4.5 sec cast everyone within 30 yards takes 5000 damage, and a vortex bursts around each player for $72038s1 Physical damage within 12 yards.",
+        "like": 72039,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "name": "Empowered Shock Vortex",
+        "by": {
+          "1": {
+            "text": "After a 4.5 sec cast everyone within 30 yards takes 5000 damage, and a vortex bursts around each player for $72815s1 Physical damage within 12 yards.",
+            "like": 73037
+          },
+          "2": {
+            "text": "After a 4 sec cast everyone within 30 yards takes 5000 damage, and a vortex bursts around each player for $72816s1 Physical damage within 12 yards.",
+            "like": 73038
+          },
+          "3": {
+            "text": "After a 4 sec cast everyone within 30 yards takes 5000 damage, and a vortex bursts around each player for $72817s1 Physical damage within 12 yards.",
+            "like": 73039
+          }
+        }
+      },
+      "72998": {
+        "text": "Every step costs: a moving player takes 350 Shadow damage and 500 more with each stack. The stacks are gone after standing still for 10 sec.",
+        "like": 0,
+        "only": [
+          2,
+          3
+        ],
+        "name": "Shadow Prison",
+        "icon": 72998
+      },
+      "71405": {
+        "text": "Deals $71405s1 Shadow damage to the player he is fighting.",
+        "like": 71405,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "by": {
+          "1": {
+            "text": "Deals $72804s1 Shadow damage to the player he is fighting.",
+            "like": 72804
+          },
+          "2": {
+            "text": "Deals $72805s1 Shadow damage to the player he is fighting.",
+            "like": 72805
+          },
+          "3": {
+            "text": "Deals $72806s1 Shadow damage to the player he is fighting.",
+            "like": 72806
+          }
+        }
+      },
+      "71815": {
+        "text": "Deals $71815s1 Shadow damage to the player he is fighting.",
+        "like": 71815,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "by": {
+          "1": {
+            "text": "Deals $72809s1 Shadow damage to the player he is fighting.",
+            "like": 72809
+          },
+          "2": {
+            "text": "Deals $72810s1 Shadow damage to the player he is fighting.",
+            "like": 72810
+          },
+          "3": {
+            "text": "Deals $72811s1 Shadow damage to the player he is fighting.",
+            "like": 72811
+          }
+        }
+      },
+      "71943": {
+        "text": "Summons a Dark Nucleus. It follows whoever hits it, and deals 1000 Shadow damage to them every 3 sec, but that player takes 35% less Shadow damage for each Nucleus.",
+        "like": 71943,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "name": "Shadow Resonance"
+      },
+      "71807": {
+        "text": "Players in front of him take $71807s2 Fire damage every 2 sec for 8 sec and move 20% slower. Can be dispelled.",
+        "like": 71807,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "by": {
+          "1": {
+            "text": "Players in front of him take $72796s2 Fire damage every 2 sec for 8 sec and move 20% slower. Can be dispelled.",
+            "like": 72796
+          },
+          "2": {
+            "text": "Players in front of him take $72797s2 Fire damage every 2 sec for 10 sec and move 40% slower. Can be dispelled.",
+            "like": 72797
+          },
+          "3": {
+            "text": "Players in front of him take $72798s2 Fire damage every 2 sec for 10 sec and move 40% slower. Can be dispelled.",
+            "like": 72798
+          }
+        }
+      },
+      "71718": {
+        "text": "A ball of flame chases a random player and explodes for 7500 Fire damage to everyone within 15 yards.",
+        "like": 71718,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "by": {
+          "1": {
+            "text": "A ball of flame chases a random player and explodes for 10000 Fire damage to everyone within 15 yards.",
+            "like": 71718
+          },
+          "2": {
+            "text": "A ball of flame chases a random player and explodes for 10000 Fire damage to everyone within 15 yards.",
+            "like": 71718
+          },
+          "3": {
+            "text": "A ball of flame chases a random player and explodes for 12000 Fire damage to everyone within 15 yards.",
+            "like": 71718
+          }
+        }
+      },
+      "72040": {
+        "text": "A much stronger ball of flame chases a random player. On its way it burns players within 10 yards for $71708s1 Fire damage at a time and grows weaker with each one. What is left of it explodes on the target.",
+        "like": 72040,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "by": {
+          "1": {
+            "text": "A much stronger ball of flame chases a random player. On its way it burns players within 10 yards for $72785s1 Fire damage at a time and grows weaker with each one. What is left of it explodes on the target.",
+            "like": 72040
+          },
+          "2": {
+            "text": "A much stronger ball of flame chases a random player. On its way it burns players within 10 yards for $72786s1 Fire damage at a time and grows weaker with each one. What is left of it explodes on the target.",
+            "like": 72040
+          },
+          "3": {
+            "text": "A much stronger ball of flame chases a random player. On its way it burns players within 10 yards for $72787s1 Fire damage at a time and grows weaker with each one. What is left of it explodes on the target.",
+            "like": 72040
+          }
+        }
+      },
+      "70986": {
+        "text": "All players within 40 yards take $70985s1 Shadow damage every 2 sec, 5% more for each vampire among them.",
+        "like": 70986,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "by": {
+          "1": {
+            "text": "All players within 40 yards take $71698s1 Shadow damage every 2 sec, 5% more for each vampire among them.",
+            "like": 70986
+          },
+          "2": {
+            "text": "All players within 40 yards take $71699s1 Shadow damage every 2 sec, 5% more for each vampire among them.",
+            "like": 70986
+          },
+          "3": {
+            "text": "All players within 40 yards take $71700s1 Shadow damage every 2 sec, 5% more for each vampire among them.",
+            "like": 70986
+          }
+        }
+      },
+      "71726": {
+        "text": "Bites the player highest on her threat list who is not a tank for $71726s1 Shadow damage. For 75 sec they deal 100% more damage, are healed for 10% of it and cause no threat. Then they have 15 sec to bite another player, or she controls them for the rest of the fight.",
+        "like": 71726,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "by": {
+          "1": {
+            "text": "Bites the player highest on her threat list who is not a tank for $71727s1 Shadow damage. For 60 sec they deal 100% more damage, are healed for 10% of it and cause no threat. Then they have 10 sec to bite another player, or she controls them for the rest of the fight.",
+            "like": 71727
+          },
+          "2": {
+            "text": "Bites the player highest on her threat list who is not a tank for $71728s1 Shadow damage. For 75 sec they deal 100% more damage, are healed for 10% of it and cause no threat. Then they have 15 sec to bite another player, or she controls them for the rest of the fight.",
+            "like": 71728
+          },
+          "3": {
+            "text": "Bites the player highest on her threat list who is not a tank for $71729s1 Shadow damage. For 60 sec they deal 100% more damage, are healed for 10% of it and cause no threat. Then they have 10 sec to bite another player, or she controls them for the rest of the fight.",
+            "like": 71729
+          }
+        }
+      },
+      "70838": {
+        "text": "The player closest to her tank is bound to them and takes the same damage as the tank.",
+        "like": 70838,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "71623": {
+        "text": "Deals 50% of weapon damage to the player bound by the Blood Mirror, or to her tank, and $71623s2 Physical damage every 3 sec for 15 sec.",
+        "like": 71623,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "by": {
+          "1": {
+            "text": "Deals 50% of weapon damage to the player bound by the Blood Mirror, or to her tank, and $71624s2 Physical damage every 3 sec for 15 sec.",
+            "like": 71624
+          },
+          "2": {
+            "text": "Deals 75% of weapon damage to the player bound by the Blood Mirror, or to her tank, and $71625s2 Physical damage every 3 sec for 15 sec.",
+            "like": 71625
+          },
+          "3": {
+            "text": "Deals 75% of weapon damage to the player bound by the Blood Mirror, or to her tank, and $71626s2 Physical damage every 3 sec for 15 sec.",
+            "like": 71626
+          }
+        }
+      },
+      "71340": {
+        "text": "Links two random players, never her tank or the player bound to them, for up to 28 sec. Every sec each of them deals 2500 Shadow damage to themselves and everyone within 10 yards, 500 more after every 5 sec, until they all stand within 5 yards of each other.",
+        "like": 71340,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "by": {
+          "1": {
+            "text": "Links three random players, never her tank or the player bound to them, for up to 28 sec. Every sec each of them deals 2500 Shadow damage to themselves and everyone within 10 yards, 500 more after every 5 sec, until they all stand within 5 yards of each other.",
+            "like": 71340
+          },
+          "2": {
+            "text": "Links two random players, never her tank or the player bound to them, for up to 28 sec. Every sec each of them deals 3500 Shadow damage to themselves and everyone within 10 yards, 500 more after every 5 sec, until they all stand within 5 yards of each other.",
+            "like": 71340
+          },
+          "3": {
+            "text": "Links three random players, never her tank or the player bound to them, for up to 28 sec. Every sec each of them deals 3500 Shadow damage to themselves and everyone within 10 yards, 500 more after every 5 sec, until they all stand within 5 yards of each other.",
+            "like": 71340
+          }
+        }
+      },
+      "71264": {
+        "text": "A random player, never her tank or the player bound to them, takes $71277s1 Shadow damage every sec for 6 sec and leaves burning shadows behind. Anyone within 4 yards of those takes $71268s1 Shadow damage.",
+        "like": 71264,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "by": {
+          "1": {
+            "text": "A random player, never her tank or the player bound to them, takes $72638s1 Shadow damage every sec for 6 sec and leaves burning shadows behind. Anyone within 4 yards of those takes $72635s1 Shadow damage.",
+            "like": 71264
+          },
+          "2": {
+            "text": "A random player, never her tank or the player bound to them, takes $72639s1 Shadow damage every sec for 6 sec and leaves burning shadows behind. Anyone within 4 yards of those takes $72636s1 Shadow damage.",
+            "like": 71264
+          },
+          "3": {
+            "text": "A random player, never her tank or the player bound to them, takes $72640s1 Shadow damage every sec for 6 sec and leaves burning shadows behind. Anyone within 4 yards of those takes $72637s1 Shadow damage.",
+            "like": 71264
+          }
+        }
+      },
+      "71818": {
+        "text": "Hits two random players, never her tank or the player bound to them, for $71818s1 Shadowfrost damage, and everyone within 6 yards of them for $71447s1.",
+        "like": 71818,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "by": {
+          "1": {
+            "text": "Hits four random players, never her tank or the player bound to them, for $71819s1 Shadowfrost damage, and everyone within 6 yards of them for $71481s1.",
+            "like": 71819
+          },
+          "2": {
+            "text": "Hits two random players, never her tank or the player bound to them, for $71820s1 Shadowfrost damage, and everyone within 6 yards of them for $71482s1.",
+            "like": 71820
+          },
+          "3": {
+            "text": "Hits four random players, never her tank or the player bound to them, for $71821s1 Shadowfrost damage, and everyone within 6 yards of them for $71483s1.",
+            "like": 71821
+          }
+        }
+      },
+      "73070": {
+        "text": "All players flee in fear for 4 sec while she flies up.",
+        "like": 73070,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "71772": {
+        "text": "From the air she throws bloodbolts for 6 sec. Every 2 sec a third of the players are hit for $71446s1 Shadowfrost damage, and so is everyone near them.",
+        "like": 71772,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "by": {
+          "1": {
+            "text": "From the air she throws bloodbolts for 6 sec. Every 2 sec a third of the players are hit for $71478s1 Shadowfrost damage, and so is everyone near them.",
+            "like": 71772
+          },
+          "2": {
+            "text": "From the air she throws bloodbolts for 6 sec. Every 2 sec a third of the players are hit for $71479s1 Shadowfrost damage, and so is everyone near them.",
+            "like": 71772
+          },
+          "3": {
+            "text": "From the air she throws bloodbolts for 6 sec. Every 2 sec a third of the players are hit for $71480s1 Shadowfrost damage, and so is everyone near them.",
+            "like": 71772
+          }
+        }
+      },
+      "71196": {
+        "name": "Save the Dreamwalker",
+        "text": "She starts at 50% health. Heal her to full and she destroys her captors. If she dies, the fight is lost. The Scourge attack in waves that come faster and faster.",
+        "like": 0,
+        "icon": 70873
+      },
+      "70873": {
+        "text": "Three portals open to the Emerald Dream. Inside, a cloud bursts when a player flies within 5 yards: 200 mana every 3 sec and 10% more damage and healing for 40 sec, stacking up to 100 times.",
+        "like": 70873,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "name": "Dream Portals",
+        "by": {
+          "1": {
+            "text": "Eight portals open to the Emerald Dream. Inside, a cloud bursts when a player flies within 5 yards: 200 mana every 3 sec and 10% more damage and healing for 40 sec, stacking up to 100 times.",
+            "like": 70873
+          },
+          "2": {
+            "text": "Three portals open to the Emerald Nightmare. Inside, a cloud bursts when a player flies within 5 yards: 200 mana every 3 sec and 10% more damage and healing for 40 sec, stacking up to 100 times. The Nightmare also deals damage to them, more with each stack.",
+            "like": 71941
+          },
+          "3": {
+            "text": "Eight portals open to the Emerald Nightmare. Inside, a cloud bursts when a player flies within 5 yards: 200 mana every 3 sec and 10% more damage and healing for 40 sec, stacking up to 100 times. The Nightmare also deals damage to them, more with each stack.",
+            "like": 71941
+          }
+        }
+      },
+      "70633": {
+        "text": "Deals $70633s1 Nature damage to players in front of it and $70633s2 every sec for 12 sec. They take 25% more Physical damage.",
+        "like": 70633,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "by": {
+          "1": {
+            "text": "Deals $71283s1 Nature damage to players in front of it and $71283s2 every sec for 12 sec. They take 25% more Physical damage.",
+            "like": 71283
+          },
+          "2": {
+            "text": "Deals $72025s1 Nature damage to players in front of it and $72025s2 every sec for 12 sec. They take 25% more Physical damage.",
+            "like": 72025
+          },
+          "3": {
+            "text": "Deals $72026s1 Nature damage to players in front of it and $72026s2 every sec for 12 sec. They take 25% more Physical damage.",
+            "like": 72026
+          }
+        }
+      },
+      "70675": {
+        "text": "Rot Worms crawl out. Their bites deal $72963s1 Nature damage every sec for 8 sec and stack.",
+        "like": 0,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "name": "Rot Worms",
+        "icon": 72963,
+        "by": {
+          "1": {
+            "text": "Rot Worms crawl out. Their bites deal $72964s1 Nature damage every sec for 8 sec and stack.",
+            "like": 0
+          },
+          "2": {
+            "text": "Rot Worms crawl out. Their bites deal $72965s1 Nature damage every sec for 8 sec and stack.",
+            "like": 0
+          },
+          "3": {
+            "text": "Rot Worms crawl out. Their bites deal $72966s1 Nature damage every sec for 8 sec and stack.",
+            "like": 0
+          }
+        }
+      },
+      "70588": {
+        "text": "Runs to Valithria. Each Suppresser lowers the healing she receives by 10%.",
+        "like": 70588,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "70744": {
+        "text": "Bursts after a moment: $70744s1 Nature damage to everyone within 15 yards, and $70744s2 every sec for 20 sec.",
+        "like": 70744,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "by": {
+          "1": {
+            "text": "Bursts after a moment: $71733s1 Nature damage to everyone within 15 yards, and $71733s2 every sec for 20 sec.",
+            "like": 71733
+          },
+          "2": {
+            "text": "Bursts after a moment: $72017s1 Nature damage to everyone within 15 yards, and $72017s2 every sec for 20 sec.",
+            "like": 72017
+          },
+          "3": {
+            "text": "Bursts after a moment: $72018s1 Nature damage to everyone within 15 yards, and $72018s2 every sec for 20 sec.",
+            "like": 72018
+          }
+        }
+      },
+      "70759": {
+        "text": "Deals $70759s1 Frost damage to all players within 40 yards and slows them by 50% for 8 sec. Can be interrupted.",
+        "like": 70759,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "by": {
+          "1": {
+            "text": "Deals $71889s1 Frost damage to all players within 40 yards and slows them by 50% for 8 sec. Can be interrupted.",
+            "like": 71889
+          },
+          "2": {
+            "text": "Deals $72015s1 Frost damage to all players within 40 yards and slows them by 50% for 8 sec. Can be interrupted.",
+            "like": 72015
+          },
+          "3": {
+            "text": "Deals $72016s1 Frost damage to all players within 40 yards and slows them by 50% for 8 sec. Can be interrupted.",
+            "like": 72016
+          }
+        }
+      },
+      "71179": {
+        "text": "Opens a mana void under a player with mana who stands further than 15 yards away. It burns $71086s1 mana every half sec within 6 yards.",
+        "like": 71179,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "by": {
+          "1": {
+            "text": "Opens a mana void under a player with mana who stands further than 15 yards away. It burns $71743s1 mana every half sec within 6 yards.",
+            "like": 71741
+          },
+          "2": {
+            "text": "Opens a mana void under a player with mana who stands further than 15 yards away. It burns $72029s1 mana every half sec within 6 yards.",
+            "like": 71179
+          },
+          "3": {
+            "text": "Opens a mana void under a player with mana who stands further than 15 yards away. It burns $72030s1 mana every half sec within 6 yards.",
+            "like": 71741
+          }
+        }
+      },
+      "70704": {
+        "text": "2 sec later a column of frost shoots up under a random player: $70702s1 Frost damage to everyone within 3 yards, who are thrown into the air.",
+        "like": 70704,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "by": {
+          "1": {
+            "text": "2 sec later a column of frost shoots up under a random player: $71746s1 Frost damage to everyone within 3 yards, who are thrown into the air.",
+            "like": 71747
+          },
+          "2": {
+            "text": "2 sec later a column of frost shoots up under a random player: $72019s1 Frost damage to everyone within 3 yards, who are thrown into the air.",
+            "like": 70704
+          },
+          "3": {
+            "text": "2 sec later a column of frost shoots up under a random player: $72020s1 Frost damage to everyone within 3 yards, who are thrown into the air.",
+            "like": 71747
+          }
+        }
+      },
+      "70754": {
+        "text": "Deals $70754s1 Fire damage.",
+        "like": 70754,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "by": {
+          "1": {
+            "text": "Deals $71748s1 Fire damage.",
+            "like": 71748
+          },
+          "2": {
+            "text": "Deals $72023s1 Fire damage.",
+            "like": 72023
+          },
+          "3": {
+            "text": "Deals $72024s1 Fire damage.",
+            "like": 72024
+          }
+        }
+      },
+      "69325": {
+        "text": "All players take $69326s1 Fire damage every 2 sec for 12 sec.",
+        "like": 69325,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "by": {
+          "1": {
+            "text": "All players take $71731s1 Fire damage every 2 sec for 12 sec.",
+            "like": 71730
+          },
+          "2": {
+            "text": "All players take $72027s1 Fire damage every 2 sec for 12 sec.",
+            "like": 69325
+          },
+          "3": {
+            "text": "All players take $72028s1 Fire damage every 2 sec for 12 sec.",
+            "like": 71730
+          }
+        }
+      },
+      "70084": {
+        "text": "All players take $70084s1 Frost damage every 3 sec.",
+        "like": 70084,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "by": {
+          "1": {
+            "text": "All players take $71050s1 Frost damage every 3 sec.",
+            "like": 71050
+          },
+          "2": {
+            "text": "All players take $71051s1 Frost damage every 3 sec.",
+            "like": 71051
+          },
+          "3": {
+            "text": "All players take $71052s1 Frost damage every 3 sec.",
+            "like": 71052
+          }
+        }
+      },
+      "70109": {
+        "text": "Players who hit her with Physical attacks may be chilled: 1000 Frost damage every 2 sec for 8 sec. Stacks.",
+        "like": 70109,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "69762": {
+        "text": "One healer and one damage caster are cursed for 30 sec. Each spell they cast gives a stack of Instability. 5 sec after the last one they take 2000 Arcane damage per stack.",
+        "like": 69762,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "by": {
+          "1": {
+            "text": "Three healers and three damage casters are cursed for 30 sec. Each spell they cast gives a stack of Instability. 5 sec after the last one they take 2000 Arcane damage per stack.",
+            "like": 69762
+          },
+          "2": {
+            "text": "One healer and one damage caster are cursed for 30 sec. Each spell they cast gives a stack of Instability. 5 sec after the last one they take 2000 Arcane damage per stack, and so does everyone within 20 yards.",
+            "like": 69762
+          },
+          "3": {
+            "text": "Three healers and three damage casters are cursed for 30 sec. Each spell they cast gives a stack of Instability. 5 sec after the last one they take 2000 Arcane damage per stack, and so does everyone within 20 yards.",
+            "like": 69762
+          }
+        }
+      },
+      "19983": {
+        "text": "Hits up to ten enemies in front of her for her normal melee damage and 50 more.",
+        "like": 19983,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "71077": {
+        "text": "Players behind her within 20 yards take $71077s1 Physical damage and are thrown back.",
+        "like": 71077,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "69649": {
+        "text": "Deals $69649s1 Frost damage to everyone in front of her. They attack 50% slower and, until she falls below 35% health, also move 15% slower. Stacks.",
+        "like": 69649,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "by": {
+          "1": {
+            "text": "Deals $71056s1 Frost damage to everyone in front of her. They attack 50% slower and, until she falls below 35% health, also move 15% slower. Stacks.",
+            "like": 71056
+          },
+          "2": {
+            "text": "Deals $71057s1 Frost damage to everyone in front of her. They attack 50% slower and, until she falls below 35% health, also move 15% slower. Stacks.",
+            "like": 71057
+          },
+          "3": {
+            "text": "Deals $71058s1 Frost damage to everyone in front of her. They attack 50% slower and, until she falls below 35% health, also move 15% slower. Stacks. Below 35% health it deals $73064s1.",
+            "like": 71058
+          }
+        }
+      },
+      "70117": {
+        "text": "Pulls all players within 100 yards to her. 1 sec later she begins Blistering Cold.",
+        "like": 70117,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "70123": {
+        "text": "After a 5 sec cast everyone within 25 yards takes $70123s1 Frost damage. Run.",
+        "like": 70123,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "by": {
+          "1": {
+            "text": "After a 5 sec cast everyone within 25 yards takes $71047s1 Frost damage. Run.",
+            "like": 71047
+          },
+          "2": {
+            "text": "After a 5 sec cast everyone within 25 yards takes $71048s1 Frost damage. Run.",
+            "like": 71048
+          },
+          "3": {
+            "text": "After a 5 sec cast everyone within 25 yards takes $71049s1 Frost damage. Run.",
+            "like": 71049
+          }
+        }
+      },
+      "70126": {
+        "text": "In the air she marks two random players, below 35% health one at a time and never her tank. After 7 sec each is frozen in an Ice Tomb with everyone within 10 yards, for $70157s1 Frost damage. After about 20 sec the frozen begin to choke. Break the tombs.",
+        "like": 70126,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "by": {
+          "1": {
+            "text": "In the air she marks five random players, below 35% health one at a time and never her tank. After 7 sec each is frozen in an Ice Tomb with everyone within 10 yards, for $70157s1 Frost damage. After about 20 sec the frozen begin to choke. Break the tombs.",
+            "like": 70126
+          },
+          "3": {
+            "text": "In the air she marks six random players, below 35% health one at a time and never her tank. After 7 sec each is frozen in an Ice Tomb with everyone within 10 yards, for $70157s1 Frost damage. After about 20 sec the frozen begin to choke. Break the tombs.",
+            "like": 70126
+          }
+        }
+      },
+      "69846": {
+        "text": "A bomb falls on a marked spot. All players who do not hide behind an Ice Tomb take $69845s1 Frost damage.",
+        "like": 0,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "by": {
+          "1": {
+            "text": "A bomb falls on a marked spot. All players who do not hide behind an Ice Tomb take $71053s1 Frost damage.",
+            "like": 0
+          },
+          "2": {
+            "text": "A bomb falls on a marked spot. All players who do not hide behind an Ice Tomb take $71054s1 Frost damage.",
+            "like": 0
+          },
+          "3": {
+            "text": "A bomb falls on a marked spot. All players who do not hide behind an Ice Tomb take $71055s1 Frost damage.",
+            "like": 0
+          }
+        },
+        "icon": 69846
+      },
+      "70128": {
+        "text": "All players who do not hide behind an Ice Tomb take $70127s1% more magic damage for 8 sec. Stacks.",
+        "like": 70128,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "by": {
+          "1": {
+            "text": "All players who do not hide behind an Ice Tomb take $72528s1% more magic damage for 8 sec. Stacks.",
+            "like": 70128
+          },
+          "2": {
+            "text": "All players who do not hide behind an Ice Tomb take $72529s1% more magic damage for 8 sec. Stacks.",
+            "like": 70128
+          },
+          "3": {
+            "text": "All players who do not hide behind an Ice Tomb take $72530s1% more magic damage for 8 sec. Stacks.",
+            "like": 70128
+          }
+        }
+      },
+      "70541": {
+        "text": "All players take $70541s2 Shadow damage, then $70541s1 every sec, 15% more with each tick, until they are healed above 90% health.",
+        "like": 70541,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "by": {
+          "1": {
+            "text": "All players take $73779s2 Shadow damage, then $73779s1 every sec, 15% more with each tick, until they are healed above 90% health.",
+            "like": 73779
+          },
+          "2": {
+            "text": "All players take $73780s2 Shadow damage, then $73780s1 every sec, 15% more with each tick, until they are healed above 90% health.",
+            "like": 73780
+          },
+          "3": {
+            "text": "All players take $73781s2 Shadow damage, then $73781s1 every sec, 15% more with each tick, until they are healed above 90% health.",
+            "like": 73781
+          }
+        }
+      },
+      "70337": {
+        "text": "A random player, never his tank, takes $70337s1 Shadow damage every 5 sec for 15 sec. When it kills someone, ends or is cured it jumps to someone within 10 yards, his own servants too, and gets stronger. Each jump makes him deal 2% more Physical damage for 30 sec.",
+        "like": 70337,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "by": {
+          "1": {
+            "text": "A random player, never his tank, takes $73912s1 Shadow damage every 5 sec for 15 sec. When it kills someone, ends or is cured it jumps to someone within 10 yards, his own servants too, and gets stronger. Each jump makes him deal 2% more Physical damage for 30 sec.",
+            "like": 73912
+          },
+          "2": {
+            "text": "A random player, never his tank, takes $73913s1 Shadow damage every 5 sec for 15 sec. When it kills someone, ends or is cured it jumps to someone within 10 yards, his own servants too, and gets stronger. Each jump makes him deal 2% more Physical damage for 30 sec.",
+            "like": 73913
+          },
+          "3": {
+            "text": "A random player, never his tank, takes $73914s1 Shadow damage every 5 sec for 15 sec. When it kills someone, ends or is cured it jumps to someone within 10 yards, his own servants too, and gets stronger. Each jump makes him deal 2% more Physical damage for 30 sec.",
+            "like": 73914
+          }
+        }
+      },
+      "70372": {
+        "text": "A Shambling Horror rises.",
+        "like": 70372,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "70358": {
+        "text": "Three Drudge Ghouls rise.",
+        "like": 70358,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "73539": {
+        "text": "Puts a trap under a random player. Whoever steps on it sets it off: $73529s1 Shadow damage to everyone within 10 yards, who are thrown far back.",
+        "like": 0,
+        "only": [
+          2,
+          3
+        ],
+        "icon": 73539
+      },
+      "68981": {
+        "text": "Goes to the middle. Players within 45 yards take $68983s1 Frost damage every sec: stay at the edge. Afterwards he shatters the edge, which falls away.",
+        "like": 68981,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "by": {
+          "1": {
+            "text": "Goes to the middle. Players within 45 yards take $73791s1 Frost damage every sec: stay at the edge. Afterwards he shatters the edge, which falls away.",
+            "like": 74270
+          },
+          "2": {
+            "text": "Goes to the middle. Players within 45 yards take $73792s1 Frost damage every sec: stay at the edge. Afterwards he shatters the edge, which falls away.",
+            "like": 74271
+          },
+          "3": {
+            "text": "Goes to the middle. Players within 45 yards take $73793s1 Frost damage every sec: stay at the edge. Afterwards he shatters the edge, which falls away.",
+            "like": 74272
+          }
+        }
+      },
+      "72133": {
+        "text": "Everyone between him and a random player and beyond takes $72133s2 Shadow damage and $72133s3 every sec for 3 sec. Stacks 5 times.",
+        "like": 72133,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "by": {
+          "1": {
+            "text": "Everyone between him and a random player and beyond takes $73788s2 Shadow damage and $73788s3 every sec for 3 sec. Stacks 5 times.",
+            "like": 73788
+          },
+          "2": {
+            "text": "Everyone between him and a random player and beyond takes $73789s2 Shadow damage and $73789s3 every sec for 3 sec. Stacks 5 times.",
+            "like": 73789
+          },
+          "3": {
+            "text": "Everyone between him and a random player and beyond takes $73790s2 Shadow damage and $73790s3 every sec for 3 sec. Stacks 5 times.",
+            "like": 73790
+          }
+        }
+      },
+      "69104": {
+        "text": "An ice sphere flies at a random player and deals $69099s1 Frost damage to them every 3 sec. If it arrives it bursts for $69108s2 Frost damage within 10 yards and throws everyone back.",
+        "like": 0,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "name": "Ice Sphere",
+        "icon": 69099,
+        "by": {
+          "1": {
+            "text": "An ice sphere flies at a random player and deals $73776s1 Frost damage to them every 3 sec. If it arrives it bursts for $73773s2 Frost damage within 10 yards and throws everyone back.",
+            "like": 0
+          },
+          "2": {
+            "text": "An ice sphere flies at a random player and deals $73777s1 Frost damage to them every 3 sec. If it arrives it bursts for $73774s2 Frost damage within 10 yards and throws everyone back.",
+            "like": 0
+          },
+          "3": {
+            "text": "An ice sphere flies at a random player and deals $73778s1 Frost damage to them every 3 sec. If it arrives it bursts for $73775s2 Frost damage within 10 yards and throws everyone back.",
+            "like": 0
+          }
+        }
+      },
+      "69200": {
+        "text": "Tears a Raging Spirit out of a random player.",
+        "like": 69200,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "69037": {
+        "text": "A Val'kyr comes and carries a random player off the edge.",
+        "like": 0,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "icon": 71844,
+        "by": {
+          "1": {
+            "text": "Three Val'kyr come and each carries a random player off the edge.",
+            "like": 0
+          },
+          "3": {
+            "text": "Three Val'kyr come and each carries a random player off the edge.",
+            "like": 0
+          }
+        }
+      },
+      "69409": {
+        "text": "Hits his tank for 50% of weapon damage, and 5 sec later for $69409s2 Shadow damage. He then attacks 100% faster for 5 sec.",
+        "like": 69409,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "by": {
+          "1": {
+            "text": "Hits his tank for 50% of weapon damage, and 5 sec later for $73797s2 Shadow damage. He then attacks 100% faster for 5 sec.",
+            "like": 73797
+          },
+          "2": {
+            "text": "Hits his tank for 50% of weapon damage, and 5 sec later for $73798s2 Shadow damage. He then attacks 100% faster for 5 sec.",
+            "like": 73798
+          },
+          "3": {
+            "text": "Hits his tank for 50% of weapon damage, and 5 sec later for $73799s2 Shadow damage. He then attacks 100% faster for 5 sec.",
+            "like": 73799
+          }
+        }
+      },
+      "72762": {
+        "text": "After a 2 sec cast darkness spreads under a random player. Anyone in it takes $72754s1 Shadow damage every sec, and it grows each time it hurts someone.",
+        "like": 72762,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "by": {
+          "1": {
+            "text": "After a 2 sec cast darkness spreads under a random player. Anyone in it takes $73708s1 Shadow damage every sec, and it grows each time it hurts someone.",
+            "like": 72762
+          },
+          "2": {
+            "text": "After a 2 sec cast darkness spreads under a random player. Anyone in it takes $73709s1 Shadow damage every sec, and it grows each time it hurts someone.",
+            "like": 72762
+          },
+          "3": {
+            "text": "After a 2 sec cast darkness spreads under a random player. Anyone in it takes $73710s1 Shadow damage every sec, and it grows each time it hurts someone.",
+            "like": 72762
+          }
+        }
+      },
+      "70498": {
+        "text": "Spirits rise over the platform. 15 sec later they fly at players and burst for $70503s1 Shadow damage within 5 yards.",
+        "like": 70498,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "by": {
+          "1": {
+            "text": "Spirits rise over the platform. 15 sec later they fly at players and burst for $73806s1 Shadow damage within 5 yards.",
+            "like": 70498
+          },
+          "2": {
+            "text": "Spirits rise over the platform. 15 sec later they fly at players and burst for $73807s1 Shadow damage within 5 yards.",
+            "like": 70498
+          },
+          "3": {
+            "text": "Spirits rise over the platform. 15 sec later they fly at players and burst for $73808s1 Shadow damage within 5 yards.",
+            "like": 70498
+          }
+        }
+      },
+      "68980": {
+        "text": "A random player, never his tank, takes $68980s1 Shadow damage every sec for 6 sec and is then drawn into Frostmourne. There they must help Terenas Menethil defeat the Spirit Warden within 60 sec.",
+        "like": 68980,
+        "only": [
+          0,
+          1
+        ],
+        "by": {
+          "1": {
+            "text": "A random player, never his tank, takes $74325s1 Shadow damage every sec for 6 sec and is then drawn into Frostmourne. There they must help Terenas Menethil defeat the Spirit Warden within 60 sec.",
+            "like": 74325
+          }
+        }
+      },
+      "73654": {
+        "text": "After 6 sec of $74296s1 Shadow damage every sec all players are drawn into Frostmourne. Dodge the spirits that fall on them there: each bursts for $73804s1 Shadow damage within 10 yards.",
+        "like": 74296,
+        "only": [
+          2,
+          3
+        ],
+        "by": {
+          "3": {
+            "text": "After 6 sec of $74297s1 Shadow damage every sec all players are drawn into Frostmourne. Dodge the spirits that fall on them there: each bursts for $73805s1 Shadow damage within 10 yards.",
+            "like": 74297
+          }
+        }
+      },
+      "72350": {
+        "text": "Kills all players. Terenas Menethil brings them back to life, and the fight is won.",
+        "like": 72350,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "72149": {
+        "text": "Hits everyone in front of it for 150% of weapon damage and stuns them.",
+        "like": 72149,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "by": {
+          "1": {
+            "text": "Hits everyone in front of it for 150% of weapon damage and stuns them.",
+            "like": 73794
+          },
+          "2": {
+            "text": "Hits everyone in front of it for 150% of weapon damage and stuns them.",
+            "like": 73795
+          },
+          "3": {
+            "text": "Hits everyone in front of it for 150% of weapon damage and stuns them.",
+            "like": 73796
+          }
+        }
+      },
+      "72143": {
+        "text": "Deals 200% more Physical damage for 6 sec. Can be calmed.",
+        "like": 72143,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "by": {
+          "1": {
+            "text": "Deals 200% more Physical damage for 5 sec. Can be calmed.",
+            "like": 72146
+          },
+          "2": {
+            "text": "Deals 200% more Physical damage for 5 sec. Can be calmed.",
+            "like": 72147
+          },
+          "3": {
+            "text": "Deals 200% more Physical damage for 5 sec. Can be calmed.",
+            "like": 72148
+          }
+        }
+      },
+      "28747": {
+        "text": "Deals 100% more Physical damage and attacks 50% faster.",
+        "like": 28747,
+        "only": [
+          2,
+          3
+        ]
+      },
+      "69242": {
+        "text": "Deals $69242s1 Shadow damage to everyone in front of it within 15 yards and silences them for 5 sec.",
+        "like": 69242,
+        "only": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "by": {
+          "1": {
+            "text": "Deals $73800s1 Shadow damage to everyone in front of it within 15 yards and silences them for 5 sec.",
+            "like": 73800
+          },
+          "2": {
+            "text": "Deals $73801s1 Shadow damage to everyone in front of it within 15 yards and silences them for 5 sec.",
+            "like": 73801
+          },
+          "3": {
+            "text": "Deals $73802s1 Shadow damage to everyone in front of it within 15 yards and silences them for 5 sec.",
+            "like": 73802
+          }
+        }
+      },
+      "73488": {
+        "text": "Lets go of its player, flies up and drains a random player for $73783s1 Shadow damage.",
+        "like": 73783,
+        "only": [
+          2,
+          3
+        ],
+        "by": {
+          "3": {
+            "text": "Lets go of its player, flies up and drains a random player for $73784s1 Shadow damage.",
+            "like": 73784
+          }
+        }
+      },
+      "69397": {
+        "text": "Hurts Terenas more and more for 8 sec. Interrupt it.",
+        "like": 69397,
+        "only": [
+          0,
+          1
+        ]
+      },
+      "69383": {
+        "text": "Its own damage heals it.",
+        "like": 69383,
+        "only": [
+          0,
+          1
+        ]
       }
     }
   },
