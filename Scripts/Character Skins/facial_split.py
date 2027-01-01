@@ -114,8 +114,8 @@ SLOTS = {
                 exclude=[(102, [1404]), (104, [1401, 1402, 1403, 1405])],
                 eyeglow='eyerow'),
     '6_0': dict(facial=('hidden', 0, None),
-                slots=[(0, 'BEARD', 1, 1, C(0, 102, 103, 104, 105, 107)), (1, 'HAIR', 2, 2, C(0, 202, 203, 204, 206)),
-                       (2, 'NOSERING', 3, 3, C(0, 302, 303, 306, 309))]),
+                slots=[(0, 'BEARD', 1, 1, C(0, 102, 103, 104, 105)), (1, 'HAIR', 2, 2, C(0, 202, 203, 204, 206)),
+                       (2, 'NOSERING', 3, 3, C(0, 302, 303, 306))]),
     '6_1': dict(facial=('hidden', 0, None),
                 slots=[(0, 'HAIR', 2, 2, C(0, 202, 203, 204, 205)), (1, 'EARRINGS', 3, 3, C(0, 302))]),
     # each legacy 1xx was brows + moustache + beard: cut into 1xx beard, 3xx moustache, 2xx eyebrows (103 / 108 have
@@ -247,11 +247,14 @@ GRAFT = {
                 slots=[(0, 'BEARD', 1, 1, C(0, 102, 104, 105, 106, 107, 109, 110, 111)),
                        (1, 'MOUSTACHE', 3, 1, C(0, *range(303, 309), *range(309, 314))),
                        (2, 'EYEBROWS', 2, 1, C(0, *range(202, 207), 207, 208, 209))]),
-    # our tauren is the retail rig x 20/27: retail facial hair 108-112 and hair 208/209 grafted scaled
-    '6_0': dict(grafted={108, 109, 110, 111, 112, 208, 209},
-                slots=[(0, 'BEARD', 1, 1, C(0, 102, 103, 104, 105, 107, *range(108, 113))),
+    # our tauren is the retail rig x 20/27: retail facial hair 108-112 and hair 208/209 grafted scaled. Not offered
+    # (ACF-230F): 107 = beard 108 + the braids of hair 202 in one geoset, it cut through the Hair row's own choice;
+    # 309 = ring 302 again (every point within 0.009 yd). Both stay in the model; stored values were moved by
+    # zep-skin-expansion/sql_characters/zz_[F-230]_tauren_male_choices.sql. Legacy look 6 = 108 + hair 202
+    '6_0': dict(grafted={108, 109, 110, 111, 112, 208, 209}, mig_paint={6: {1: 1}},
+                slots=[(0, 'BEARD', 1, 1, C(0, 102, 103, 104, 105, *range(108, 113))),
                        (1, 'HAIR', 2, 2, C(0, 202, 203, 204, 206, 208, 209)),
-                       (2, 'NOSERING', 3, 3, C(0, 302, 303, 306, 309))]),
+                       (2, 'NOSERING', 3, 3, C(0, 302, 303, 306))]),
     # retail nose rings 1602-1606 (slot 3; slot 2 is retired); beards / moustaches / brows: retail's are ours
     '3_0': dict(grafted={1602, 1603, 1604, 1605, 1606},
                 slots=[(0, 'BEARD', 1, 1, C(0, *range(102, 113))), (1, 'MOUSTACHE', 3, 3, C(0, *range(302, 311))),
@@ -315,7 +318,7 @@ ALIAS = {
     '2_1': {304: 0, 305: 302, 306: 303},
     '9_0': {209: 203, 210: 208, 211: 205, 212: 204, 213: 202, 309: 303, 310: 302, 311: 306},
     '9_1': {206: 205, 207: 205, 212: 205, 211: 209, 213: 209, 307: 302, 308: 303, 309: 304, 310: 304, 311: 304},
-    '6_0': {307: 303},
+    '6_0': {107: 108, 307: 303, 309: 302},
 }
 
 # the three stock CharacterFacialHairStyles rows F-230 edits (zep-skin-expansion/dbc/[F-230]_facial_split.sql):

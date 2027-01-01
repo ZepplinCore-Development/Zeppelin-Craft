@@ -212,7 +212,6 @@ choice 6 0 0 102
 choice 6 0 0 103
 choice 6 0 0 104
 choice 6 0 0 105
-choice 6 0 0 107
 choice 6 0 0 108
 choice 6 0 0 109
 choice 6 0 0 110
@@ -231,7 +230,6 @@ choice 6 0 2 0
 choice 6 0 2 302
 choice 6 0 2 303
 choice 6 0 2 306
-choice 6 0 2 309
 facial 6 1 hidden 0
 slot 6 1 0 13 2 2
 choice 6 1 0 0
