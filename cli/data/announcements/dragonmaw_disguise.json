@@ -1,0 +1,35 @@
+{
+ "key": "dragonmaw_disguise",
+ "kicker": "Improvement",
+ "title": "Dragonmaw Disguise for Women and Men",
+ "opener": "Female characters now become a female fel orc in the Dragonmaw disguise on Netherwing Ledge.",
+ "blurb": "On Netherwing Ledge in Shadowmoon Valley, the Dragonmaw disguise used to turn everyone into a male fel orc. Women now get a disguise of their own, and the men's has a new look.",
+ "points": [
+  "You get the disguise from the quest In Service of the Illidari, whatever your race",
+  "Your own helm, shoulders, cloak and weapons show on top of it",
+  "Hide your helm in the interface options to see the head underneath",
+  "Female fel orc model made by Spaceslam"
+ ],
+ "panels": [
+  {
+   "columns": [
+    {
+     "image": "/workspace/project/Zeppelin-Tools/f219-runs/acf229/card/female.png",
+     "title": "Women",
+     "text": "A fel orc in Dragonmaw armor"
+    },
+    {
+     "image": "/workspace/project/Zeppelin-Tools/f219-runs/acf229/card/male.png",
+     "title": "Men",
+     "text": "A red orc in Dragonmaw mail and tabard"
+    },
+    {
+     "image": "/workspace/project/Zeppelin-Tools/f219-runs/acf229/card/netherdrake.png",
+     "title": "In the air",
+     "text": "Your flying mount looks like a Dragonmaw netherdrake"
+    }
+   ]
+  }
+ ],
+ "issue": "ACF-229"
+}
